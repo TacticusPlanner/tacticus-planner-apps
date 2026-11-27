@@ -59,11 +59,23 @@ export {
   type PlanInsightsGoalOutlook,
   type PlanInsightsTotals,
   type PlanMissingResources,
+  type PlanSpareUpgrade,
+  type PlanUpgradeMaterial,
 } from "./model/insights/use-plan-insights.domain"
 export {
   useFarmUnlockPaths,
   type FarmUnlockPathViewModel,
 } from "./model/unlock-paths/use-farm-unlock-paths"
+export {
+  useCampaignTrackLabel,
+  useLockReasonText,
+} from "./model/unlock-paths/use-lock-reason-text"
+export {
+  useLockedNodes,
+  type LockedNode,
+} from "./model/unlock-paths/use-locked-nodes"
+export { farmUnlockDistance } from "./model/unlock-paths/farm-unlock-distance"
+export { LockedNodesOf } from "./ui/unlock-paths/locked-nodes-of"
 export { isOnlyMemberOf } from "./model/projects/project-removal"
 export { useGoalsProjectScope } from "./model/projects/use-goals-project-scope"
 export { useProjectsByGoalId } from "./model/projects/use-projects-by-goal-id"
@@ -90,11 +102,13 @@ export {
 } from "./model/deadline-fit/deadline-fit"
 export {
   useProjectDeadlineFit,
-  useProjectFitCounts,
+  useProjectCardOutlooks,
+  type ProjectCardProgress,
   type ProjectDeadlineFit,
   type ProjectFitCount,
 } from "./model/deadline-fit/use-project-deadline-fit"
 export {
+  orderRowsByDuration,
   orderRowsByFinishDate,
   orderRowsByGlobalPriority,
 } from "./model/shared/goal-row-order"

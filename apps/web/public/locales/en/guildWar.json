@@ -1,0 +1,252 @@
+{
+  "season": "Season {{name}}",
+  "level": "Level {{level}}",
+  "page": {
+    "loading": "Loading your war",
+    "loadError": "Couldn't load your war.",
+    "retry": "Retry",
+    "noSeasons": "Guild War data isn't available yet.",
+    "seasonNotListed": "The events calendar doesn't list the running Guild War season, so this war uses {{season}}.",
+    "apiNotice": "The Tacticus API doesn't return Guild War data, so attacks are logged by hand here.",
+    "apiNoticeDismiss": "Dismiss"
+  },
+  "target": {
+    "zone": "Zone",
+    "zonePlaceholder": "Pick a zone",
+    "rarityPlaceholder": "Pick a level and zone first",
+    "level": "Battlefield level",
+    "levelPlaceholder": "Pick a level",
+    "levelStale": "Your war changed on another device. It shows as it is now.",
+    "levelFailed": "Couldn't save the battlefield level. Try again."
+  },
+  "toolbar": {
+    "label": "Battlefield level, zone and defenders' rarity"
+  },
+  "summary": {
+    "tokens": "Tokens used",
+    "tokensValue": "{{used}} / {{max}}",
+    "results": "Won · lost",
+    "resultsValue": "{{won}} · {{lost}}",
+    "unitsLeft": "Characters left",
+    "attackLog_one": "Attack log ({{count}})",
+    "attackLog_other": "Attack log ({{count}})"
+  },
+  "history": {
+    "empty": "No past wars yet.",
+    "emptyDescription": "A war moves here when you start a new one from Offense.",
+    "totals": "Totals",
+    "byTier": "Win rate by zone tier",
+    "byZone": "Win rate by zone",
+    "byRarity": "Win rate by defender rarity",
+    "characters": "Most used characters",
+    "noCharacters": "No attacks logged yet.",
+    "lineups": "Lineups used more than once",
+    "noResults": "No results recorded yet.",
+    "noLineups": "No lineup used more than once yet.",
+    "enemies": "Enemies you lost to most",
+    "noEnemies": "No enemies noted in lost attacks yet.",
+    "winRate_one": "{{rate}}% · {{count}} attack",
+    "winRate_other": "{{rate}}% · {{count}} attacks",
+    "attackCount_one": "{{count}} attack",
+    "attackCount_other": "{{count}} attacks",
+    "lossCount_one": "{{count}} loss",
+    "lossCount_other": "{{count}} losses",
+    "warSummary": "{{season}} · Level {{level}} · <token/> {{tokens}} · {{won}} won · {{lost}} lost",
+    "noAttacks": "No attacks were logged in this war.",
+    "loading": "Loading past wars",
+    "loadError": "Couldn't load your past wars.",
+    "heading": "Past wars",
+    "loadMore": "Load more wars",
+    "overall": {
+      "attacks": "Attacks",
+      "won": "Won",
+      "lost": "Lost",
+      "unitsLost": "Units lost"
+    }
+  },
+  "tour": {
+    "target": {
+      "title": "Level, zone and rarity",
+      "content": "Pick your battlefield level and the zone you attack, once per war, then the defenders' rarity. Your units show capped at that rarity, and attacks are logged there."
+    },
+    "summary": {
+      "title": "Your war",
+      "content": "Tokens used of this war's attempts, units you still have per rarity, and attacks won and lost."
+    },
+    "teams": {
+      "title": "Offense teams",
+      "content": "Your War Offense teams: ready ones first, then the ones blocked by a unit that already attacked."
+    },
+    "units": {
+      "title": "Available units",
+      "content": "Your units that have not attacked in this war, capped at the defenders' rarity. Tap units or a team's Select, then Won or Lost to log the attack."
+    },
+    "log": {
+      "title": "Attack log",
+      "content": "Every attack of this war, newest first. Edit changes its details; Delete removes it and frees its units."
+    },
+    "totals": {
+      "title": "Totals",
+      "content": "Your attacks, won and lost; win rates by zone tier, zone and defender rarity; your most used characters and lineups; and the enemies you lost to most, across the wars loaded below."
+    },
+    "wars": {
+      "title": "Past wars",
+      "content": "Your ended wars, newest first. Open one to see its attacks."
+    }
+  },
+  "attack": {
+    "lineup": "Lineup",
+    "won": "Won",
+    "wonLost_one": "Won · {{count}} lost",
+    "wonLost_other": "Won · {{count}} lost",
+    "lost": "Lost",
+    "noResult": "No result",
+    "target": "{{zone}} · {{rarity}}",
+    "enemy": "Enemy",
+    "unitLost": "{{name}} (lost)"
+  },
+  "teams": {
+    "heading": "Offense teams",
+    "createTeam": "Create team",
+    "allTeams": "All teams",
+    "empty": "No War Offense teams yet.",
+    "select": "Select",
+    "selectTeam": "Select {{name}}",
+    "core": "Core units",
+    "flex": "Flex units",
+    "blocked_one": "{{names}} already attacked in this war.",
+    "blocked_other": "{{names}} already attacked in this war.",
+    "more_one": "{{count}} more",
+    "more_other": "{{count}} more",
+    "deployedUnit": "{{name}}, already attacked"
+  },
+  "units": {
+    "heading": "Available units",
+    "noRoster": "Sync with Tacticus to see the units you can attack with.",
+    "showDeployed": "Show deployed",
+    "deployed": "Deployed",
+    "deployedIn": "Attacked in {{zone}}",
+    "charactersFull_one": "{{count}} character picked",
+    "charactersFull_other": "{{count}} characters picked",
+    "mowsFull_one": "{{count}} Machine of War picked",
+    "mowsFull_other": "{{count}} Machines of War picked",
+    "showAll": "Show all ({{count}})",
+    "showLess": "Show less"
+  },
+  "select": {
+    "count_one": "{{count}} selected",
+    "count_other": "{{count}} selected",
+    "clear": "Clear selection",
+    "logDetails": "Log with details",
+    "lost": "Lost",
+    "won": "Won",
+    "blocked": {
+      "noCharacter": "Pick at least 1 character",
+      "tooManyCharacters": "Pick at most 5 characters",
+      "tooManyMows": "Pick at most 1 Machine of War",
+      "deployed": "{{name}} already attacked in this war",
+      "notOwned": "{{name}} isn't in your synced roster",
+      "noTokens": "No tokens left in this war",
+      "noZone": "Pick a zone to attack",
+      "noLevel": "Pick a battlefield level"
+    },
+    "noMow_one": "No Machine of War · {{count}} available",
+    "noMow_other": "No Machine of War · {{count}} available"
+  },
+  "log": {
+    "title": "Log attack",
+    "editTitle": "Edit attack",
+    "rarity": "Defenders' rarity",
+    "result": "Result",
+    "resultNone": "Not recorded",
+    "resultWon": "Won",
+    "resultLost": "Lost",
+    "tapLost": "Tap the units you lost",
+    "markLost": "{{name}} lost",
+    "changeLineup": "Change lineup",
+    "lineup": "Lineup",
+    "removeUnit": "Remove {{name}}",
+    "addCharacter": "Add a character",
+    "addMow": "Add a Machine of War",
+    "needCharacter": "Add at least one character to save the attack.",
+    "lineupDone": "Done",
+    "notes": "Notes",
+    "notesPlaceholder": "Optional: what happened, what to try next time",
+    "notesCount": "{{count}} / {{max}}",
+    "enemyDetails": "Enemy details (optional)",
+    "cancel": "Cancel",
+    "save": "Log attack",
+    "saveEdit": "Save",
+    "logged": "Attack logged.",
+    "saved": "Attack saved.",
+    "errors": {
+      "guildWarUnknownZone": "That zone isn't on this season's battlefield. Pick another zone.",
+      "guildWarUnknownUnit": "A unit in this attack isn't known. Check the lineup and enemy details.",
+      "guildWarUnitDeployed": "A unit in this lineup already attacked in this war.",
+      "guildWarTokensSpent": "This war has no tokens left.",
+      "stale": "This attack changed on another device. Save again to replace it with your changes.",
+      "failed": "Couldn't log the attack. Try again."
+    }
+  },
+  "enemy": {
+    "characters": "Enemy characters",
+    "addCharacter": "Add an enemy character",
+    "mow": "Enemy Machine of War",
+    "addMow": "Add an enemy Machine of War",
+    "noUnit": "No unit found.",
+    "remove": "Remove {{name}}",
+    "rarity": "Rarity of {{name}}",
+    "rarityAny": "Rarity not noted",
+    "rank": "Rank of {{name}}",
+    "rankAny": "Rank not noted",
+    "state": "Outcome for {{name}}",
+    "stateAny": "Not noted",
+    "states": {
+      "killed": "Killed",
+      "damaged": "Damaged"
+    },
+    "buffs": "Active zone buffs",
+    "buffInfo": "What {{name}} does",
+    "map": "Map",
+    "mapOption": "Map {{number}}",
+    "zoomMap": "Zoom in on map {{number}}",
+    "previousMap": "Previous map",
+    "nextMap": "Next map",
+    "pickMap": "Pick this map",
+    "mapPicked": "Picked"
+  },
+  "attackLog": {
+    "heading": "Attack log",
+    "edit": "Edit attack",
+    "delete": "Delete attack",
+    "deleteTitle": "Delete this attack?",
+    "deleteDescription": "Its token and units are freed. This can't be undone.",
+    "deleteConfirm": "Delete attack",
+    "deleteCancel": "Cancel",
+    "deleted": "Attack deleted.",
+    "deleteFailed": "Couldn't delete the attack. Try again."
+  },
+  "startWar": {
+    "action": "Start new war",
+    "title": "Start a new war?",
+    "description_one": "Your current war ends with {{count}} attack and moves to History.",
+    "description_other": "Your current war ends with {{count}} attacks and moves to History.",
+    "confirm": "Start new war",
+    "cancel": "Cancel",
+    "started": "New war started.",
+    "failed": "Couldn't start a new war. Try again."
+  },
+  "staged": {
+    "label": "Picked units"
+  },
+  "capFit": {
+    "under_one": "{{count}} under cap",
+    "under_other": "{{count}} under cap",
+    "over_one": "{{count}} over cap",
+    "over_other": "{{count}} over cap",
+    "underHint": "Under the {{rarity}} cap: their rank fits a lower cap.",
+    "overHint": "Over the {{rarity}} cap: they could fight at a higher cap.",
+    "unitRank": "{{name}}: {{rank}} ({{rarity}} rank)",
+    "unitRarity": "{{name}}: {{rarity}}"
+  }
+}

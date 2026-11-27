@@ -1,7 +1,15 @@
 import { useState } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { ChevronDown, ChevronRight, MoreHorizontal } from "lucide-react"
+import {
+  CalendarDays,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  MoreHorizontal,
+  Undo2,
+  X,
+} from "lucide-react"
 import { eventDay } from "@workspace/game-catalog"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -443,11 +451,16 @@ function ListRow({
 
   return (
     <li
-      className="flex flex-wrap items-center gap-2 rounded-md p-1 hover:bg-muted/40"
+      className="flex flex-wrap items-center gap-2 rounded-md p-1 hover:bg-muted/50"
       data-state={entry.state}
       data-testid={`event-shop-row-${entry.dayIndex}-${ref.slotIndex}`}
     >
-      <EntityIcon size="row" alt="" className="shrink-0" src={reward.iconUrl} />
+      <EntityIcon
+        size="icon-lg"
+        alt=""
+        className="shrink-0"
+        src={reward.iconUrl}
+      />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm">
           {reward.label}
@@ -557,6 +570,7 @@ function ListRow({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={() => onGoToDay(entry.dayIndex)}>
+            <CalendarDays />
             {t("list.goToDay")}
           </DropdownMenuItem>
           {entry.state === "needsReview" ? (
@@ -567,6 +581,7 @@ function ListRow({
                 controller.openDialog({ kind: "boughtSome", entry })
               }
             >
+              <Check />
               {t("list.boughtSome")}
             </DropdownMenuItem>
           ) : null}
@@ -575,6 +590,7 @@ function ListRow({
               disabled={disabled}
               onSelect={() => controller.undoBought(ref)}
             >
+              <Undo2 />
               {t("list.undoBought")}
             </DropdownMenuItem>
           ) : null}
@@ -583,6 +599,7 @@ function ListRow({
             onSelect={() => controller.remove(ref)}
             variant="destructive"
           >
+            <X />
             {t("list.remove")}
           </DropdownMenuItem>
         </DropdownMenuContent>

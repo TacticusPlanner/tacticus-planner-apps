@@ -58,7 +58,10 @@ export function TierTileStrategy({ unitId }: { unitId: string }) {
         {t("tierList.strategy.title")}
         <ChevronDown
           aria-hidden="true"
-          className={cn("size-4 transition-transform", open && "rotate-180")}
+          className={cn(
+            "size-icon-sm transition-transform",
+            open && "rotate-180"
+          )}
         />
       </button>
       {open ? (
@@ -89,12 +92,12 @@ export function TierTileStrategy({ unitId }: { unitId: string }) {
                 {strategy.teammates.map((teammate) => (
                   <li key={teammate}>
                     <Link
-                      className="flex items-center gap-1.5 rounded-md border border-border px-1.5 py-1 hover:bg-muted"
+                      className="flex items-center gap-1.5 rounded-md border border-border interactive-surface px-1.5 py-1"
                       data-testid="tier-strategy-teammate"
                       to={`/library/characters/${teammate}`}
                     >
                       <EntityIcon
-                        size="inline"
+                        size="icon"
                         alt=""
                         className="shrink-0 rounded-full"
                         src={characterIcon(teammate as UnitId)}

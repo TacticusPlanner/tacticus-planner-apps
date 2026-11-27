@@ -15,17 +15,26 @@ export function NavChildIcon({
       <img
         alt=""
         aria-hidden="true"
-        className={cn("size-5 shrink-0 rounded-full object-cover", className)}
+        className={cn(
+          "size-icon shrink-0 rounded-full object-cover",
+          className
+        )}
         src={child.iconSrc}
       />
     )
   }
+  // The game's nav art is detailed and wider than tall, so at 20px it reads smaller than the
+  // lucide glyphs beside it; it is drawn a step up, at `size-icon-md` (24px), like `NavItemIcon`
+  // below. `-my-0.5` keeps the row as tall as a 20px icon's row.
   if ("artSrc" in child && child.artSrc) {
     return (
       <img
         alt=""
         aria-hidden="true"
-        className={cn("size-5 shrink-0 object-contain", className)}
+        className={cn(
+          "-my-0.5 size-icon-md shrink-0 object-contain",
+          className
+        )}
         src={child.artSrc}
       />
     )
@@ -35,7 +44,7 @@ export function NavChildIcon({
     return (
       <Icon
         aria-hidden="true"
-        className={cn("size-4 shrink-0", className)}
+        className={cn("size-icon shrink-0", className)}
         data-testid="nav-child-icon"
       />
     )
@@ -56,13 +65,13 @@ export function NavItemIcon({
       <img
         alt=""
         aria-hidden="true"
-        className={cn("size-6 shrink-0 object-contain", className)}
+        className={cn("size-icon-md shrink-0 object-contain", className)}
         src={item.artSrc}
       />
     )
   }
   const Icon = item.icon
   return (
-    <Icon aria-hidden="true" className={cn("size-5 shrink-0", className)} />
+    <Icon aria-hidden="true" className={cn("size-icon shrink-0", className)} />
   )
 }

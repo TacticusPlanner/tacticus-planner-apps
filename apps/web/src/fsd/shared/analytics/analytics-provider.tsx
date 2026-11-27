@@ -52,6 +52,9 @@ const initOptions: Partial<PostHogConfig> = {
   capture_pageleave: true,
   disable_session_recording: true,
   person_profiles: "identified_only",
+  // localStorage only: the default also writes a cookie on the parent domain, which every
+  // tacticusplanner.app host (V1, staging, prod) then shares and sends with each request.
+  persistence: "localStorage",
   advanced_disable_flags: true,
   disable_external_dependency_loading: true,
   // Attribution names the shifted element, the slow interaction's target and the LCP element, so
@@ -466,6 +469,30 @@ export function useAnalyticsActions() {
         case "daily_raids_grouping_changed":
           client.capture(event.type, { grouping: event.grouping })
           break
+        case "navigation_search_opened":
+          client.capture(event.type, {
+            source: event.source,
+            view_mode: event.viewMode,
+          })
+          break
+        case "navigation_search_item_selected":
+          client.capture(event.type, {
+            item_kind: event.itemKind,
+            target: event.target,
+            group: event.group,
+            position: event.position,
+            query_length: event.queryLength,
+            method: event.method,
+            view_mode: event.viewMode,
+          })
+          break
+        case "navigation_search_dismissed":
+          client.capture(event.type, {
+            query_length: event.queryLength,
+            result_count: event.resultCount,
+            view_mode: event.viewMode,
+          })
+          break
         case "roster_snapshot_renamed":
         case "roster_snapshot_deleted":
         case "roster_snapshot_kept":
@@ -484,6 +511,8 @@ export function useAnalyticsActions() {
               trigger: event.trigger,
               method: event.method,
               fresh_login: event.freshLogin,
+              navigation_type: event.navigationType,
+              recorded_app_version: event.recordedAppVersion,
             },
             { timestamp: new Date(event.occurredAt) }
           )

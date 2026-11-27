@@ -275,7 +275,12 @@ import { MemoryRouter, useLocation, useNavigate } from "react-router"
 
 import { GoalsPage } from ".//goals-page"
 import { CreateGoalLauncherProvider } from "@/features/goal-planning"
-import { compareCodeUnits } from "@/shared/lib"
+import {
+  compareCodeUnits,
+  readPreference,
+  storedPreference,
+  writePreference,
+} from "@/shared/lib"
 
 const onLaunch = vi.fn()
 
@@ -396,7 +401,7 @@ describe("GoalsPage", () => {
     mobile.value = false
     onLaunch.mockReset()
     insightsResult.value = insightsResult.emptyResult
-    window.localStorage.setItem("goals.overview.view", "Table")
+    writePreference(storedPreference("goals", "view"), "Table")
   })
 
   it("does not render page-level creation actions", async () => {
@@ -468,7 +473,7 @@ describe("GoalsPage", () => {
 
     await user.click(within(group).getByRole("radio", { name: "Type" }))
     expect(within(group).getByRole("radio", { name: "Type" })).toBeChecked()
-    expect(localStorage.getItem("goals.overview.group")).toContain("type")
+    expect(readPreference(storedPreference("goals", "group"))).toContain("type")
   })
 
   it("sorts by Priority by default, listing Active and Paused goals in global priority order", async () => {
@@ -859,7 +864,7 @@ describe("GoalsPage", () => {
   })
 
   it("leads with the type holding the top-priority goal under Group by type", async () => {
-    window.localStorage.setItem("goals.overview.group", "type")
+    writePreference(storedPreference("goals", "group"), "type")
     listGoals.mockResolvedValue({
       goals: [
         { ...activeGoal, goalId: "goal-2", goalType: "Ability" },
@@ -878,7 +883,7 @@ describe("GoalsPage", () => {
   })
 
   it("collapses a goal type section and remembers it", async () => {
-    window.localStorage.setItem("goals.overview.group", "type")
+    writePreference(storedPreference("goals", "group"), "type")
     listGoals.mockResolvedValue({
       goals: [
         activeGoal,
@@ -902,8 +907,9 @@ describe("GoalsPage", () => {
       screen.queryByTestId(`goal-row-menu-${activeGoal.goalId}`)
     ).not.toBeInTheDocument()
     // Select-all only reaches the sections still open.
-    await user.click(screen.getByTestId("goals-select-toggle"))
-    await user.click(screen.getByTestId("goals-select-bar-all"))
+    const startSelect = screen.queryByTestId("goals-select-toggle")
+    if (startSelect) await user.click(startSelect)
+    await user.click(screen.getByTestId("goals-select-all"))
     expect(screen.getByTestId("goals-select-count")).toHaveTextContent(
       "1 selected"
     )
@@ -914,12 +920,12 @@ describe("GoalsPage", () => {
       await screen.findByRole("button", { name: "Rank 1 goal" })
     ).toHaveAttribute("aria-expanded", "false")
 
-    window.localStorage.removeItem("goals.overview.group")
-    window.localStorage.removeItem("goals.overview.collapsedGroups")
+    writePreference(storedPreference("goals", "group"), undefined)
+    window.localStorage.removeItem("tp.user.goals.collapsedGroups")
   })
 
   it("collapses and expands every section at once", async () => {
-    window.localStorage.setItem("goals.overview.group", "type")
+    writePreference(storedPreference("goals", "group"), "type")
     listGoals.mockResolvedValue({
       goals: [
         activeGoal,
@@ -948,8 +954,8 @@ describe("GoalsPage", () => {
     expect(screen.getAllByTestId("goal-row")).toHaveLength(2)
     expect(screen.getByRole("button", { name: "Collapse all" })).toBeVisible()
 
-    window.localStorage.removeItem("goals.overview.group")
-    window.localStorage.removeItem("goals.overview.collapsedGroups")
+    writePreference(storedPreference("goals", "group"), undefined)
+    window.localStorage.removeItem("tp.user.goals.collapsedGroups")
   })
 
   it("offers no Collapse all while the list is not grouped", async () => {
@@ -1060,7 +1066,7 @@ describe("GoalsPage", () => {
 
   it("opens scoped from a ?project= deep link and keeps status, type and group across scopes while counts follow the scope", async () => {
     twoProjects()
-    window.localStorage.setItem("goals.overview.group", "type")
+    writePreference(storedPreference("goals", "group"), "type")
     const user = userEvent.setup()
     renderPage("/plan/goals?project=proj-2")
 
@@ -1091,7 +1097,7 @@ describe("GoalsPage", () => {
     expect(
       await screen.findByRole("option", { name: "Unfulfilled (2)" })
     ).toBeInTheDocument()
-    window.localStorage.removeItem("goals.overview.group")
+    writePreference(storedPreference("goals", "group"), undefined)
   })
 
   it.each([
@@ -1302,8 +1308,8 @@ describe("GoalsPage", () => {
 
     afterEach(() => {
       vi.useRealTimers()
-      window.localStorage.removeItem("goals.overview.seasonFit")
-      window.localStorage.removeItem("goals.overview.group")
+      writePreference(storedPreference("goals", "seasonFit"), undefined)
+      writePreference(storedPreference("goals", "group"), undefined)
     })
 
     const fitOf = (goalId: string) =>
@@ -1368,7 +1374,7 @@ describe("GoalsPage", () => {
     })
 
     it("keeps the fit in a project scope and places the divider among that project's goals", async () => {
-      window.localStorage.setItem("goals.overview.seasonFit", "battlePass")
+      writePreference(storedPreference("goals", "seasonFit"), "battlePass")
       renderPage("/plan/goals?project=proj-2")
 
       await vi.waitFor(() =>
@@ -1381,8 +1387,8 @@ describe("GoalsPage", () => {
     })
 
     it("drops the divider but keeps the labels when the list is grouped", async () => {
-      window.localStorage.setItem("goals.overview.seasonFit", "battlePass")
-      window.localStorage.setItem("goals.overview.group", "type")
+      writePreference(storedPreference("goals", "seasonFit"), "battlePass")
+      writePreference(storedPreference("goals", "group"), "type")
       renderPage()
 
       await vi.waitFor(() => expect(fitOf(goalB.goalId)).toBe("1"))
@@ -1392,8 +1398,8 @@ describe("GoalsPage", () => {
 
     it("shows the same labels and divider on mobile cards", async () => {
       mobile.value = true
-      window.localStorage.setItem("goals.overview.view", "Cards")
-      window.localStorage.setItem("goals.overview.seasonFit", "battlePass")
+      writePreference(storedPreference("goals", "view"), "Cards")
+      writePreference(storedPreference("goals", "seasonFit"), "battlePass")
       renderPage()
 
       await vi.waitFor(() =>
@@ -1431,7 +1437,7 @@ describe("GoalsPage", () => {
             },
           ],
         })
-        window.localStorage.setItem("goals.overview.seasonFit", "battlePass")
+        writePreference(storedPreference("goals", "seasonFit"), "battlePass")
       })
 
       it("defaults Season fit to the project deadline and keeps the stored choice elsewhere", async () => {
@@ -1485,7 +1491,7 @@ describe("GoalsPage", () => {
 
         // The choice sticks for targeted scopes; the unscoped choice is untouched.
         view.unmount()
-        window.localStorage.setItem("goals.overview.seasonFit", "off")
+        writePreference(storedPreference("goals", "seasonFit"), "off")
         const again = renderPage("/plan/goals?project=proj-2")
         await vi.waitFor(() => expect(fitOf(goalB.goalId)).toBe("1"))
         expect(screen.queryByTestId("goals-deadline-fit")).toBeNull()
@@ -1711,7 +1717,7 @@ describe("GoalsPage bulk actions", () => {
     mobile.value = false
     onLaunch.mockReset()
     insightsResult.value = insightsResult.emptyResult
-    window.localStorage.setItem("goals.overview.view", "Table")
+    writePreference(storedPreference("goals", "view"), "Table")
     listGoals.mockResolvedValue({
       goals: [
         { ...activeGoal, globalPriority: 1 },
@@ -1733,7 +1739,7 @@ describe("GoalsPage bulk actions", () => {
     await startSelect(user)
     await user.click(screen.getByTestId(`goal-row-select-${id}`))
   }
-  /** The table header's select-all, which select mode shows. */
+  /** The top select bar's select-all checkbox. */
   const selectAll = async (user: ReturnType<typeof userEvent.setup>) => {
     await startSelect(user)
     await user.click(screen.getByTestId("goals-select-all"))
@@ -1765,22 +1771,62 @@ describe("GoalsPage bulk actions", () => {
     ).toBeTruthy()
   })
 
-  it("shows the bulk actions in the select bar only in select mode, enabling the applicable ones", async () => {
+  it("keeps the desktop table's checkboxes up without a select mode, select-all in the header, and shows the bar from the first pick", async () => {
     const user = userEvent.setup()
     renderPage()
-    await screen.findByTestId("goals-list-table")
+    const table = await screen.findByTestId("goals-list-table")
 
-    expect(screen.queryByTestId("goals-bulk-actions")).toBeNull()
-    expect(screen.queryByTestId("goal-row-select-goal-p")).toBeNull()
+    expect(screen.queryByTestId("goals-select-toggle")).toBeNull()
+    expect(screen.queryByTestId("goals-select-bar")).toBeNull()
+    expect(within(table).getByTestId("goals-select-all")).not.toBeChecked()
+    expect(screen.getByTestId("goal-row-select-goal-p")).not.toBeChecked()
 
     await select(user, "goal-p")
-    expect(screen.queryByTestId("goals-select-toggle")).toBeNull()
-    expect(screen.getByTestId("goals-select-bar")).toContainElement(
-      screen.getByTestId("goals-bulk-actions")
+    const bar = screen.getByTestId("goals-select-bar")
+    expect(bar).toHaveAttribute("data-placement", "top")
+    expect(bar).toContainElement(screen.getByTestId("goals-bulk-actions"))
+    expect(within(bar).queryByTestId("goals-select-all")).toBeNull()
+    expect(screen.queryByTestId("goals-select-menu")).toBeNull()
+    expect(screen.queryByTestId("goals-select-done")).toBeNull()
+    expect(screen.getByTestId("goals-select-count")).toHaveTextContent(
+      "1 selected"
     )
     expect(screen.getByTestId("goals-bulk-pause")).toBeDisabled()
     expect(screen.getByTestId("goals-bulk-resume")).toBeEnabled()
     expect(screen.getByTestId("goals-bulk-delete")).toBeEnabled()
+    expect(within(table).getByTestId("goals-select-all")).toHaveAttribute(
+      "data-state",
+      "indeterminate"
+    )
+  })
+
+  it("clears the table selection from Clear selection and from Escape", async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await screen.findByTestId("goals-list-table")
+
+    await select(user, "goal-1")
+    await user.click(screen.getByTestId("goals-select-clear"))
+    expect(screen.getByTestId("goal-row-select-goal-1")).not.toBeChecked()
+    expect(screen.queryByTestId("goals-select-bar")).toBeNull()
+
+    await select(user, "goal-1")
+    await user.keyboard("{Escape}")
+    expect(screen.getByTestId("goal-row-select-goal-1")).not.toBeChecked()
+  })
+
+  it("selects a range with Shift-click from the last ticked goal", async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await screen.findByTestId("goals-list-table")
+
+    await select(user, "goal-1")
+    await user.keyboard("{Shift>}")
+    await user.click(screen.getByTestId("goal-row-select-goal-p"))
+    await user.keyboard("{/Shift}")
+
+    for (const id of ["goal-1", "goal-b", "goal-p"])
+      expect(screen.getByTestId(`goal-row-select-${id}`)).toBeChecked()
   })
 
   it("bulk pause acts on the selected active goals only, then clears the selection", async () => {
@@ -1804,7 +1850,7 @@ describe("GoalsPage bulk actions", () => {
   })
 
   it("bulk pause acts on goals selected from their cards in Cards view", async () => {
-    window.localStorage.setItem("goals.overview.view", "Cards")
+    writePreference(storedPreference("goals", "view"), "Cards")
     const user = userEvent.setup()
     renderPage()
     await screen.findByTestId("goals-list-cards")
@@ -1821,18 +1867,32 @@ describe("GoalsPage bulk actions", () => {
     )
   })
 
-  it("selects every visible goal from the select bar's Select all in Cards view", async () => {
-    window.localStorage.setItem("goals.overview.view", "Cards")
+  it("selects every visible goal from the top bar's select-all in Cards view, ending with Done", async () => {
+    writePreference(storedPreference("goals", "view"), "Cards")
     const user = userEvent.setup()
     renderPage()
     await screen.findByTestId("goals-list-cards")
 
+    expect(screen.queryByTestId("goals-select-bar")).toBeNull()
     await startSelect(user)
-    await user.click(screen.getByTestId("goals-select-bar-all"))
+    // The bar and its actions show at once, disabled until a goal is picked.
+    const bar = screen.getByTestId("goals-select-bar")
+    expect(bar).toHaveAttribute("data-placement", "top")
+    expect(within(bar).getByTestId("goals-select-count")).toHaveTextContent(
+      "0 selected"
+    )
+    expect(within(bar).getByTestId("goals-bulk-delete")).toBeDisabled()
+    expect(within(bar).getByTestId("goals-select-clear")).toBeDisabled()
+    expect(within(bar).queryByTestId("goals-select-menu")).toBeNull()
+    await user.click(within(bar).getByTestId("goals-select-all"))
 
     for (const id of ["goal-1", "goal-b", "goal-p"])
       expect(screen.getByTestId(`goal-row-select-${id}`)).toBeChecked()
     expect(screen.getByTestId("goals-bulk-delete")).toBeEnabled()
+
+    await user.click(screen.getByTestId("goals-select-done"))
+    expect(screen.queryByTestId("goals-select-bar")).toBeNull()
+    expect(screen.queryByTestId("goal-row-select-goal-1")).toBeNull()
   })
 
   it("clears the selection when the status filter changes", async () => {
@@ -1846,7 +1906,7 @@ describe("GoalsPage bulk actions", () => {
     await user.click(await screen.findByRole("option", { name: /^Paused/ }))
 
     await vi.waitFor(() =>
-      expect(screen.getByTestId("goals-bulk-delete")).toBeDisabled()
+      expect(screen.queryByTestId("goals-bulk-actions")).toBeNull()
     )
     expect(screen.getByTestId("goal-row-select-goal-p")).not.toBeChecked()
   })
@@ -2079,7 +2139,7 @@ describe("GoalsPage bulk actions", () => {
   describe("on mobile", () => {
     beforeEach(() => {
       mobile.value = true
-      window.localStorage.setItem("goals.overview.view", "Cards")
+      writePreference(storedPreference("goals", "view"), "Cards")
     })
 
     it("enters select mode with a bar showing zero selected and disabled actions, and Done clears it", async () => {
@@ -2127,7 +2187,7 @@ describe("GoalsPage Goals view", () => {
     await seedGameCatalog({ characters: catalogCharacters })
     mobile.value = false
     insightsResult.value = insightsResult.emptyResult
-    window.localStorage.setItem("goals.overview.view", "Cards")
+    writePreference(storedPreference("goals", "view"), "Cards")
   })
 
   it("opens in the cards grid with Cards pressed", async () => {
@@ -2148,7 +2208,7 @@ describe("GoalsPage Goals view", () => {
   })
 
   it("renders the table for a stored Table view", async () => {
-    window.localStorage.setItem("goals.overview.view", "Table")
+    writePreference(storedPreference("goals", "view"), "Table")
     listGoals.mockResolvedValue({ goals: [activeGoal] })
     renderPage()
 
@@ -2169,7 +2229,7 @@ describe("GoalsPage Goals view", () => {
     await user.click(screen.getByTestId("goals-view-table"))
 
     expect(await screen.findByTestId("goals-list-table")).toBeInTheDocument()
-    expect(window.localStorage.getItem("goals.overview.view")).toBe("Table")
+    expect(readPreference(storedPreference("goals", "view"))).toBe("Table")
     expect(
       screen.getByTestId(`goal-row-select-${activeGoal.goalId}`)
     ).toBeChecked()
@@ -2181,7 +2241,7 @@ describe("GoalsPage Goals view", () => {
   it.each(["Cards", "Table"] as const)(
     "finds every desktop tour target in %s view",
     async (view) => {
-      window.localStorage.setItem("goals.overview.view", view)
+      writePreference(storedPreference("goals", "view"), view)
       listGoals.mockResolvedValue({
         goals: [
           { ...activeGoal, globalPriority: 1 },
@@ -2199,7 +2259,7 @@ describe("GoalsPage Goals view", () => {
         "goals-type-filter",
         "goals-season-fit",
         "goals-view-toggle",
-        "goals-select-toggle",
+        view === "Cards" ? "goals-select-toggle" : "goals-select-all",
         "goals-create-goal",
         "goals-planning-settings",
         "goals-page",
@@ -2247,7 +2307,7 @@ describe("GoalsPage Goals view", () => {
     })
 
     it("offers no drag handle or checkbox in the table until select mode", async () => {
-      window.localStorage.setItem("goals.overview.view", "Table")
+      writePreference(storedPreference("goals", "view"), "Table")
       listGoals.mockResolvedValue({ goals: [activeGoal] })
       const user = userEvent.setup()
       renderPage()
@@ -2272,7 +2332,7 @@ describe("GoalsPage Goals view", () => {
     })
 
     it("uses the collapsed reorder cards in reorder mode from the table", async () => {
-      window.localStorage.setItem("goals.overview.view", "Table")
+      writePreference(storedPreference("goals", "view"), "Table")
       listGoals.mockResolvedValue({
         goals: [
           { ...activeGoal, globalPriority: 1 },

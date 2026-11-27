@@ -65,7 +65,7 @@ export function BattleList({
           <span className="flex min-w-0 flex-1 items-baseline justify-between gap-2">
             <span className="flex items-center gap-1.5 font-semibold">
               <EntityIcon
-                size="inline"
+                size="icon"
                 alt=""
                 className="shrink-0"
                 src={rarityIcon(group.tier)}
@@ -107,7 +107,7 @@ export function BattleList({
                   <ChevronDownIcon
                     aria-hidden
                     className={cn(
-                      "size-4 shrink-0 transition-transform",
+                      "size-icon-sm shrink-0 transition-transform",
                       open && "rotate-180"
                     )}
                   />
@@ -140,7 +140,7 @@ export function BattleList({
                             number: battle.number,
                           })}
                           className={cn(
-                            "flex w-full min-w-0 items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                            "flex w-full min-w-0 items-center gap-2.5 rounded-xl border interactive-surface px-2.5 py-2 text-left",
                             selected === battle.number &&
                               "border-primary bg-muted"
                           )}
@@ -160,7 +160,7 @@ export function BattleList({
                               className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground"
                               data-testid="quest-battle-slots"
                             >
-                              <UsersIcon aria-hidden className="size-3.5" />
+                              <UsersIcon aria-hidden className="size-icon-sm" />
                               {t("quest:battles.slots", {
                                 count: battle.deploySlots,
                               })}
@@ -194,7 +194,7 @@ export function BattleList({
                                 {perfect ? (
                                   <>
                                     <EntityIcon
-                                      size="inline"
+                                      size="icon"
                                       alt=""
 
                                       src={heroStarIcon()}
@@ -213,7 +213,7 @@ export function BattleList({
                           </span>
                           <ChevronRightIcon
                             aria-hidden
-                            className="size-4 shrink-0 self-center text-muted-foreground"
+                            className="size-icon-sm shrink-0 self-center text-muted-foreground"
                           />
                         </button>
                       </li>

@@ -1,11 +1,18 @@
-import { Suspense } from "react"
+import { isValidElement, Suspense } from "react"
 import type { ReactNode } from "react"
-import { MemoryRouter, Route, Routes, useLocation } from "react-router"
+import {
+  MemoryRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router"
 import type { RouteObject } from "react-router"
 import { describe, expect, it, vi } from "vitest"
 
 import { InteractionStatus } from "@azure/msal-browser"
 
+import { redirectOnlyHandle } from "@/shared/analytics"
 import { render, screen } from "@/test/render"
 
 vi.mock("@azure/msal-react", () => ({
@@ -25,6 +32,10 @@ function findRoute(tree: RouteObject[], path: string): RouteObject | undefined {
     if (nested) return nested
   }
   return undefined
+}
+
+function flatten(tree: RouteObject[]): RouteObject[] {
+  return tree.flatMap((route) => [route, ...flatten(route.children ?? [])])
 }
 
 function Probe() {
@@ -59,6 +70,24 @@ describe("app routes", () => {
     }
   )
 
+  it("reports no page view for any route that only redirects", () => {
+    const redirectOnly = flatten(routes).filter(
+      (route) =>
+        isValidElement(route.element) && route.element.type === Navigate
+    )
+
+    // The bare /dailies, /library, /plan, /guild and /guild/war, and the old /dailies/shops.
+    expect(redirectOnly).toHaveLength(6)
+    for (const route of redirectOnly) {
+      expect(route.handle).toBe(redirectOnlyHandle)
+    }
+    // The bare /my-game too, whose redirect is wrapped in the public-page guard.
+    const myGameIndex = findRoute(routes, "/my-game")?.children?.find(
+      (route) => route.index
+    )
+    expect(myGameIndex?.handle).toBe(redirectOnlyHandle)
+  })
+
   it("registers /legendary-events with the hub and the event page as children", () => {
     const section = findRoute(routes, "/legendary-events")
     expect(section?.children?.map((child) => child.path ?? "index")).toEqual([
@@ -71,9 +100,27 @@ describe("app routes", () => {
     expect(findRoute(routes, "/events")).toBeUndefined()
   })
 
+  it("keeps the guild boundary on the Guild group and serves Guild War beside it", () => {
+    const section = findRoute(routes, "/guild")
+    const [guildGroup, war] = section?.children ?? []
+    // Pathless: Members and Settings stay at /guild/members and /guild/settings, inside the
+    // boundary element; Guild War is a sibling, outside it.
+    expect(guildGroup?.path).toBeUndefined()
+    expect(guildGroup?.children?.map((child) => child.path ?? "index")).toEqual(
+      ["index", "members", "settings"]
+    )
+    expect(war?.path).toBe("war")
+    expect(war?.children?.map((child) => child.path ?? "index")).toEqual([
+      "index",
+      "offense",
+      "history",
+    ])
+  })
+
   it.each([
     ["/plan", "/plan/goals"],
     ["/legendary-events", "/legendary-events/astarLysander"],
+    ["/guild", "/guild/war/offense"],
   ])("bounces an anonymous visitor from %s to sign-in", (path, entry) => {
     renderSection(path, findRoute(routes, path)?.element, entry)
 

@@ -535,6 +535,19 @@ describe("CreateGoalSheet", () => {
     ).toContainElement(screen.getByTestId("create-goal-submit"))
   })
 
+  it("points to Collection's select mode for goals on many units, closing itself", () => {
+    const onOpenChange = vi.fn()
+    render(<CreateGoalSheet open onOpenChange={onOpenChange} />)
+
+    const link = screen.getByRole("link", { name: "Select them in Collection" })
+    expect(link).toHaveAttribute("href", "/my-game/collection")
+    expect(screen.getByTestId("create-goal-many-units")).toHaveTextContent(
+      "Goals for many units?"
+    )
+    fireEvent.click(link)
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
   it("carries its own tour button, since the page header's sits behind the modal", () => {
     render(
       <CreateGoalSheet
@@ -1903,7 +1916,8 @@ describe("CreateGoalSheet", () => {
     expect(info).toHaveTextContent("3")
     expect(info).toHaveTextContent("2")
     expect(info).toHaveTextContent("Stone II")
-    expect(within(info).getByAltText(/ 1★$/)).toBeInTheDocument()
+    // The compact progression is one image named by its short text.
+    expect(within(info).getByRole("img", { name: / 1★$/ })).toBeInTheDocument()
   })
 
   it("shows only the Mythic Shard count once an owned character's progression reaches the Mythic tier", async () => {
@@ -2569,7 +2583,7 @@ describe("CreateGoalSheet", () => {
       expect(createProject).toHaveBeenCalledExactlyOnceWith({
         name: "Brand new",
         description: null,
-        color: null,
+        color: expect.stringMatching(/^#[\da-f]{6}$/),
       })
       // The goal draft is intact and nothing was submitted.
       expect(createCombinedGoals).not.toHaveBeenCalled()

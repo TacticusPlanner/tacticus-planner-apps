@@ -67,7 +67,9 @@ export function QuestTeamOptionsDialog({
             <li>
               <OptionRow
                 atCap={featured.atCap}
-                lead={<Pin aria-hidden className="size-4 text-(--primary)" />}
+                lead={
+                  <Pin aria-hidden className="size-icon text-(--primary)" />
+                }
                 name={`${nameOf(featured.unitId)} · ${t("team.featured")}`}
                 power={featured.power}
                 selected
@@ -85,7 +87,7 @@ export function QuestTeamOptionsDialog({
                     selected ? (
                       <Check
                         aria-hidden
-                        className="size-4 text-(--primary)"
+                        className="size-icon text-(--primary)"
                         data-testid="quest-team-option-selected"
                       />
                     ) : (
@@ -112,7 +114,7 @@ export function QuestTeamOptionsDialog({
           className="inline-flex items-center gap-1 text-sm tabular-nums max-md:basis-full md:mr-auto"
           data-testid="quest-team-options-power"
         >
-          <EntityIcon size="inline" alt="" src={powerIcon()} />
+          <EntityIcon size="icon" alt="" src={powerIcon()} />
           {t("team.optionsSelected", {
             count: picked.length,
             slots: team.openSlots,
@@ -163,7 +165,7 @@ function OptionRow({
       <span className="min-w-0 flex-1 truncate">{name}</span>
       {power === null ? null : (
         <span className="inline-flex items-center gap-1 tabular-nums">
-          <EntityIcon size="inline" alt="" src={powerIcon()} />
+          <EntityIcon size="icon" alt="" src={powerIcon()} />
           {number.format(power)}
         </span>
       )}
@@ -186,10 +188,7 @@ function OptionRow({
   return (
     <button
       aria-pressed={selected}
-      className={cn(
-        className,
-        "transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      )}
+      className={cn(className, "interactive-surface")}
       data-testid="quest-team-option"
       data-unit={unitId}
       onClick={onPress}

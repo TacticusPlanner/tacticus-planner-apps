@@ -6,6 +6,11 @@ import { legendaryEventResourceIcon } from "@workspace/game-catalog"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 
 import { useAnalyticsActions } from "@/shared/analytics"
 import { EntityIcon, IconLine } from "@/shared/ui"
@@ -14,16 +19,16 @@ import type { MilestoneGap } from "../lib/milestone-push"
 import type { RunForecast } from "../lib/run-forecast"
 import type { TokenPlanView } from "../lib/token-plan-view"
 import { MilestoneGapSection } from "./milestone-gap"
-import { useStoredOpen } from "../model/use-stored-open"
 import type { OpenTeamsHandler } from "./next-token-card"
-import { hasNode } from "@/shared/lib"
+import { hasNode, storedPreference, useStoredFlag } from "@/shared/lib"
+import type { StoredPreference } from "@/shared/lib"
 
 const tokensIcon = legendaryEventResourceIcon("tokens")
 const pointsIcon = legendaryEventResourceIcon("points")
 const chestsIcon = legendaryEventResourceIcon("chests")
 const shardsIcon = legendaryEventResourceIcon("shards")
 
-const OPEN_KEY = "legendaryEvents.runForecast.open"
+const OPEN = storedPreference("legendaryEvents", "runForecastOpen")
 const REGION_ID = "legendary-event-run-forecast-runs"
 
 /**
@@ -39,7 +44,7 @@ export function RunForecastSection({
   isMobile,
   runInputs,
   onOpenTeams,
-  openKey = OPEN_KEY,
+  openPreference = OPEN,
   defaultOpen = false,
   trackExpand = true,
 }: {
@@ -50,14 +55,14 @@ export function RunForecastSection({
   runInputs?: (run: RunForecast) => ReactNode
   onOpenTeams: OpenTeamsHandler
   /** Where the open state is remembered; another page keeps its own. */
-  openKey?: string
+  openPreference?: StoredPreference
   defaultOpen?: boolean
   /** Report expanding it to analytics (the event page's sections do). */
   trackExpand?: boolean
 }) {
   const { t } = useTranslation("legendaryEvents")
   const { captureEvent } = useAnalyticsActions()
-  const [open, setOpen] = useStoredOpen(openKey, defaultOpen)
+  const [open, setOpen] = useStoredFlag(openPreference, defaultOpen)
   if (view.kind === "loading") {
     return (
       <div data-testid="legendary-event-run-forecast-loading">
@@ -170,7 +175,7 @@ function GlyphLine({
     <li className="flex items-center gap-1.5" data-testid={testId}>
       <Icon
         aria-hidden="true"
-        className="size-4 shrink-0 text-muted-foreground"
+        className="size-icon shrink-0 text-muted-foreground"
       />
       <span className="min-w-0">{children}</span>
     </li>
@@ -214,20 +219,23 @@ function RunSummary({ run }: { run: RunForecast }) {
       data-testid="run-forecast-summary"
     >
       {items.map((item) => (
-        <span
-          className="inline-flex items-center gap-1"
-          data-stat={item.key}
-          key={item.key}
-          title={item.label}
-        >
-          <EntityIcon
-            size="inline"
-            alt={item.label}
-            className="shrink-0"
-            src={item.icon}
-          />
-          {item.value}
-        </span>
+        <Tooltip key={item.key}>
+          <TooltipTrigger asChild>
+            <span
+              className="inline-flex items-center gap-1"
+              data-stat={item.key}
+            >
+              <EntityIcon
+                size="icon"
+                alt={item.label}
+                className="shrink-0"
+                src={item.icon}
+              />
+              {item.value}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>{item.label}</TooltipContent>
+        </Tooltip>
       ))}
     </span>
   )

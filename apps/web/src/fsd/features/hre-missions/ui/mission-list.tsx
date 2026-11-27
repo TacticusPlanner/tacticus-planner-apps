@@ -57,7 +57,7 @@ export function MissionList({
                       className="flex items-center gap-1.5"
                     >
                       <EntityIcon
-                        size="inline"
+                        size="icon"
                         alt=""
                         className="shrink-0"
                         src={objectiveIcon?.(objective)}
@@ -69,12 +69,12 @@ export function MissionList({
                 {status === "done" ? (
                   <Check
                     aria-label={t("tracker.done")}
-                    className="size-4 shrink-0 text-primary"
+                    className="size-icon shrink-0 text-primary"
                     role="img"
                   />
                 ) : status === "locked" ? (
                   <EntityIcon
-                    size="inline"
+                    size="icon"
                     alt={t("tracker.locked")}
                     className="shrink-0"
                     src={lockIcon()}

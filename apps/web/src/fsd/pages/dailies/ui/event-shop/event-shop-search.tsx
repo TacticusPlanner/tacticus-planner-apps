@@ -89,7 +89,7 @@ function SearchInput({
     >
       <Search
         aria-hidden="true"
-        className="size-4 shrink-0 text-muted-foreground"
+        className="size-icon shrink-0 text-muted-foreground"
       />
       <input
         aria-label={t("search.title")}
@@ -109,7 +109,7 @@ function SearchInput({
           onClick={() => onQueryChange("")}
           type="button"
         >
-          <X aria-hidden="true" className="size-4" />
+          <X aria-hidden="true" className="size-icon" />
         </button>
       ) : null}
     </label>
@@ -148,7 +148,7 @@ function SearchResults({
         <li key={group.rewardType} className="flex flex-col gap-1.5 p-2">
           <span className="flex items-center gap-2">
             <EntityIcon
-              size="row"
+              size="icon-lg"
               alt=""
               className="shrink-0"
               src={format.reward(group.rewardType, group.unitId).iconUrl}
@@ -170,7 +170,7 @@ function SearchResults({
                     day.past ? `, ${t("search.past")}` : ""
                   }`}
                   className={cn(
-                    "flex flex-col items-start rounded-md border px-2 py-1 text-left text-xs hover:bg-muted",
+                    "flex flex-col items-start rounded-md border interactive-surface px-2 py-1 text-left text-xs",
                     day.past && "opacity-50",
                     day.index === controller.todayIndex && "border-primary"
                   )}

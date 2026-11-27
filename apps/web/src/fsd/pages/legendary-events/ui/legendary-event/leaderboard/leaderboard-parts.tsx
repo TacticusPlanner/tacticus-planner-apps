@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { Eye, Lock, MoreHorizontal } from "lucide-react"
+import { Eye, Lock, MoreHorizontal, Target, UserPlus } from "lucide-react"
 import { characterIcon, rankIcon, traitIcon } from "@workspace/game-catalog"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -9,8 +9,13 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 import { cn } from "@workspace/ui/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 
-import { ObjectiveIcon, rankTone } from "@/entities/legendary-event"
+import { rankTone } from "@/entities/legendary-event"
 import type {
   LeaderboardUnitRow,
   LegendaryEventLaneId,
@@ -23,6 +28,7 @@ import {
   EntityIcon,
   RankBadge,
   RarityIcon,
+  ObjectiveIcon,
 } from "@/shared/ui"
 
 import type { LeaderboardBody } from "./leaderboard.view-model"
@@ -69,34 +75,41 @@ export function LeaderboardUnit({
       {markers.map((trait) => {
         const label = t(`traits:${trait}`, { defaultValue: trait })
         return (
-          <span
-            className="inline-flex shrink-0"
-            data-testid="leaderboard-trait"
-            data-trait={trait}
-            key={trait}
-            title={label}
-          >
-            <EntityIcon size="inline" alt="" src={traitIcon(trait)} />
-            <span className="sr-only">{label}</span>
-          </span>
+          <Tooltip key={trait}>
+            <TooltipTrigger asChild>
+              <span
+                className="inline-flex shrink-0"
+                data-testid="leaderboard-trait"
+                data-trait={trait}
+              >
+                <EntityIcon size="icon" alt="" src={traitIcon(trait)} />
+                <span className="sr-only">{label}</span>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{label}</TooltipContent>
+          </Tooltip>
         )
       })}
       {previewed ? (
-        <span
-          className="inline-flex shrink-0 text-primary"
-          data-testid="leaderboard-preview-marker"
-          title={t("goalsPreview.marker")}
-        >
-          <Eye aria-hidden="true" className="size-4" />
-          <span className="sr-only">{t("goalsPreview.marker")}</span>
-        </span>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span
+              className="inline-flex shrink-0 text-primary"
+              data-testid="leaderboard-preview-marker"
+            >
+              <Eye aria-hidden="true" className="size-icon" />
+              <span className="sr-only">{t("goalsPreview.marker")}</span>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>{t("goalsPreview.marker")}</TooltipContent>
+        </Tooltip>
       ) : null}
       {row.ownership === "locked" ? (
         <span
           className="inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs text-muted-foreground"
           data-testid="leaderboard-locked"
         >
-          <Lock aria-hidden="true" className="size-3" />
+          <Lock aria-hidden="true" className="size-icon-sm" />
           {t("leaderboard.locked")}
         </span>
       ) : null}
@@ -145,6 +158,7 @@ export function LeaderboardRowActions({
           data-testid="leaderboard-create-goal"
           onSelect={onCreateGoal}
         >
+          <Target />
           {t("leaderboardActions.createGoal")}
         </DropdownMenuItem>
         {addToTeam?.laneIds.map((laneId) => (
@@ -154,6 +168,7 @@ export function LeaderboardRowActions({
             key={laneId}
             onSelect={() => addToTeam.onSelect(laneId)}
           >
+            <UserPlus />
             {addToTeam.nameLane
               ? t("leaderboardActions.addToTeamOnLane", {
                   lane: t(`lanes.${laneId}`),
@@ -198,16 +213,20 @@ export function LeaderboardRankTile({ row }: { row: LeaderboardUnitRow }) {
   if (!row.rank) return null
   const label = t(`ranks.${row.rank}`)
   return (
-    <span
-      className="inline-flex h-7 w-10 items-center justify-center rounded-md border"
-      data-rank={row.rank}
-      data-testid="leaderboard-rank"
-      style={rankTone(row.rank)}
-      title={label}
-    >
-      <EntityIcon size="inline" alt="" src={rankIcon(row.rank)} />
-      <span className="sr-only">{label}</span>
-    </span>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span
+          className="inline-flex h-7 w-10 items-center justify-center rounded-md border"
+          data-rank={row.rank}
+          data-testid="leaderboard-rank"
+          style={rankTone(row.rank)}
+        >
+          <EntityIcon size="icon" alt="" src={rankIcon(row.rank)} />
+          <span className="sr-only">{label}</span>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   )
 }
 
@@ -247,32 +266,32 @@ export function ObjectiveIndicator({
     { objective: label }
   )
   return (
-    <span
-      className={cn(
-        "inline-flex items-center justify-center",
-        size === "sm" ? "size-5" : "size-6"
-      )}
-      data-met={met}
-      data-testid="leaderboard-objective"
-      title={text}
-    >
-      {icon ? (
-        <ObjectiveIcon
-          className={size === "sm" ? "size-4" : "size-5"}
-          icon={icon}
-          muted={!met}
-        />
-      ) : (
+    <Tooltip>
+      <TooltipTrigger asChild>
         <span
-          aria-hidden="true"
           className={cn(
-            "size-2.5 rounded-full",
-            met ? "bg-(--event-legendary)" : "bg-muted-foreground/30"
+            "inline-flex items-center justify-center",
+            size === "sm" ? "size-5" : "size-6"
           )}
-        />
-      )}
-      <span className="sr-only">{text}</span>
-    </span>
+          data-met={met}
+          data-testid="leaderboard-objective"
+        >
+          {icon ? (
+            <ObjectiveIcon icon={icon} muted={!met} />
+          ) : (
+            <span
+              aria-hidden="true"
+              className={cn(
+                "size-2.5 rounded-full",
+                met ? "bg-(--event-legendary)" : "bg-muted-foreground/30"
+              )}
+            />
+          )}
+          <span className="sr-only">{text}</span>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{text}</TooltipContent>
+    </Tooltip>
   )
 }
 

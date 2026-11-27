@@ -311,6 +311,19 @@ On mobile (below 768px):
 - the chip row SHALL scroll sideways in one line;
 - the page SHALL NOT scroll horizontally at 420px.
 
+The standalone filter controls SHALL be split into five titled sections, in this order: **Unit** (Alliance, Faction, Unit type), **Progression** (Rarity, Rank range, Stars range), **Attack** (Attack type, Hits, Attack range, Damage types), **Abilities** (Ability role, Ability target, Ability attack, Summons) and **Traits and more** (Traits, Movement, Shard source). Each section title SHALL be followed by how many of its filters are set, counted as for the Filters badge (for example "Attack · 2"), and SHALL show the title alone while none is set. A divider SHALL separate consecutive sections. Section titles and field labels SHALL use the regular UI text size; muted text is kept for hints such as the synced-roster note. In the desktop dialog each section SHALL be a fixed three-column grid: a single control takes one column, a range takes two, and the control after a range starts a new row, so every row starts at the left edge. In the mobile sheet each section SHALL stack one control per row.
+
+#### Scenario: Filter sections show their active counts
+
+- **GIVEN** the attack type ranged and a hits range from 2 to 3 are set, and no other standalone filter
+- **WHEN** the user opens Filters
+- **THEN** the sections read Unit, Progression, Attack · 2, Abilities and Traits and more, in that order
+
+#### Scenario: A range ends its row in the desktop dialog
+
+- **WHEN** the user opens Filters at 1280px
+- **THEN** in Attack, Attack type and Hits share the first row, Attack range starts the second row, and Damage types starts the third
+
 #### Scenario: Quick-filter chips show their counts
 
 - **GIVEN** a synced player with the Xenos alliance filter set, of whose listed Xenos units 3 are ready to rank up
@@ -399,8 +412,8 @@ The Filters control SHALL offer these standalone filters; every set filter SHALL
 - **Rank range:** a lowest and a highest rank (inclusive, either end optional); only owned characters can match while it is set. A range whose lowest rank is above its highest is read with its ends swapped.
 - **Stars range:** a lowest and a highest progression step (rarity and stars, inclusive, either end optional); only owned units, characters and Machines of War, can match while it is set. A range set backwards is read with its ends swapped.
 - **Unit kind:** characters, Machines of War, or all.
-- **Summons:** no summons, optional summons, conditional summons, forced summons, or any. A unit, character or Machine of War, matches when its catalog `summons` equals the picked value: `optional` when only an active ability summons, `conditional` when a passive summons only while the player keeps up a condition they can avoid (Tan Gi'da's active switched on, Vynn repairing), `forced` when a passive ability summons on its own. It sits in the Combat group but, unlike the combat filters below, also applies to Machines of War.
-- **Ability role, Ability target and Ability attack:** each one value or any. Role is damage, support or utility; target is no target, single target or area (AoE); attack is melee or ranged. They read the catalog's hand-curated `abilities` (each active and passive, or a Machine of War's primary and secondary, with its roles, its target and whether it is a melee or ranged attack). A unit, character or Machine of War, matches when one of its abilities carries every set value, so damage with area finds a unit with an AoE damage ability, not one whose damage ability is single target and whose other ability is AoE. They sit in the Combat group and, like Summons, also apply to Machines of War.
+- **Summons:** no summons, optional summons, conditional summons, forced summons, or any. A unit, character or Machine of War, matches when its catalog `summons` equals the picked value: `optional` when only an active ability summons, `conditional` when a passive summons only while the player keeps up a condition they can avoid (Tan Gi'da's active switched on, Vynn repairing), `forced` when a passive ability summons on its own. It sits in the Abilities section but, unlike the combat filters below, also applies to Machines of War.
+- **Ability role, Ability target and Ability attack:** each one value or any. Role is damage, support or utility; target is no target, single target or area (AoE); attack is melee or ranged. They read the catalog's hand-curated `abilities` (each active and passive, or a Machine of War's primary and secondary, with its roles, its target and whether it is a melee or ranged attack). A unit, character or Machine of War, matches when one of its abilities carries every set value, so damage with area finds a unit with an AoE damage ability, not one whose damage ability is single target and whose other ability is AoE. They sit in the Abilities section and, like Summons, also apply to Machines of War.
 
 There is no Ownership filter: hiding unowned units is the toolbar's Owned only chip, a display setting (see "Owned only shows or hides units the player does not own"), and listing only unowned units is not offered.
 
@@ -501,7 +514,7 @@ The quick filters SHALL be Ready to rank up, Need to ascend, Can promote, Can as
 - **Need to ascend** (V1 rule extended to Mythic): an owned character whose rank equals the maximum rank for its rarity and that still has an ascension step ahead (every unit except one at Mythic wings). A Mythic character at Adamantine 2 below Mythic wings matches. Machines of War never match.
 - **Need to level** (V1 rule, with V2's caps): an owned character that does not need to ascend and whose XP level is below the level cap for its rarity. Machines of War never match.
 - **Can promote** (new in V2; V1 has no such filter): an owned character or Machine of War whose next step on the ascension ladder stays within its current rarity (one more star, or the next Mythic step) and whose held shards, mythic shards and ascension orbs cover that one step's cost. A unit on its rarity's last step (Common two stars, Uncommon four stars, Rare red one star, Epic red three stars, Legendary one blue star) never matches, since its next step is an ascension (see Can ascend); a unit at Mythic wings never matches.
-- **Can ascend** (V1 rule extended to Mythic, with orbs): an owned character or Machine of War with an ascension step ahead whose held shards, mythic shards and ascension orbs all cover the ascension cost from its current step up to and including the target step. Below Mythic the target is the first step of the next rarity; for a Mythic unit it is the next Mythic step (two blue stars, three blue stars, then Mythic wings). A unit at Mythic wings never matches.
+- **Can ascend** (V1 rule, with orbs): an owned character or Machine of War below Mythic whose held shards, mythic shards and ascension orbs all cover the ascension cost from its current step up to and including the first step of the next rarity. A Mythic unit never matches: Mythic has no higher rarity, so each Mythic star is a promotion (see Can promote), and no unit matches both Can promote and Can ascend.
 - **Blue star ready** (V1 rule, with orbs): an owned character or Machine of War below Legendary one blue star (and not Mythic) whose held shards and ascension orbs cover the ascension cost from its current step up to and including Legendary one blue star.
 - **Missing equipment** (new in V2): an owned character with fewer equipped items than the equipment slots the catalog gives it. Machines of War never match.
 - **Abilities behind level** (new in V2): an owned character with an active or passive ability level below its XP level, which is the cap on ability levels. Machines of War never match.
@@ -533,11 +546,11 @@ Assumptions:
 - **WHEN** the Can ascend quick filter is selected
 - **THEN** the path to Mythic one blue star costs 250 + 500 = 750 shards, 20 mythic shards, 15 + 20 = 35 Legendary orbs and 10 Mythic orbs; shards (800 ≥ 750) and orbs (40 ≥ 35, 10 ≥ 10) are covered but 15 < 20 mythic shards, so the unit is not listed
 
-#### Scenario: Can ascend within Mythic
+#### Scenario: A Mythic unit is in Can promote only
 
 - **GIVEN** a Xenos unit is owned at Mythic one blue star with 35 mythic shards, and the player holds 10 Xenos Mythic orbs
-- **WHEN** the Can ascend quick filter is selected
-- **THEN** the next step, Mythic two blue stars, costs 30 mythic shards and 10 Mythic orbs; 35 ≥ 30 and 10 ≥ 10, so the unit is listed; a unit at Mythic wings is never listed
+- **WHEN** the Can promote or the Can ascend quick filter is selected
+- **THEN** the next step, Mythic two blue stars, costs 30 mythic shards and 10 Mythic orbs; 35 ≥ 30 and 10 ≥ 10, so the unit is listed under Can promote and never under Can ascend; a unit at Legendary one blue star that covers Mythic one blue star is listed under Can ascend only
 
 #### Scenario: Orbs of another alliance do not count
 
@@ -928,11 +941,13 @@ The selected view SHALL be held in the page URL's `view` query parameter, and th
 
 ### Requirement: Collection has a select mode for creating goals
 
-Collection SHALL show a **Select units** button in the toolbar's Find slot when the player is signed in, the roster is available, at least one unit is listed and Compare is off, at every width; it SHALL be hidden while select mode is on. Pressing it SHALL enter select mode:
+Collection SHALL show a **Select units** button in the toolbar's Find slot when the player is signed in, the roster is available, at least one unit is listed and Compare is off, at every width, except in the Roster view at or above the mobile breakpoint (see below); it SHALL be hidden while select mode is on. Pressing it SHALL enter select mode:
 
 - every listed tile (Cards) and row (Roster, including the mobile expandable rows) SHALL show a checkbox, and activating the tile or row SHALL toggle its selection instead of opening the unit page;
 - each selectable item SHALL be a checkbox with an accessible name naming the unit and its checked state;
 - a bar pinned to the bottom of the viewport SHALL show the number of selected units, **Select all shown** (adds every listed unit), **Clear**, **Create goals** (disabled with nothing selected) and **Done**.
+
+At or above the mobile breakpoint the **Roster** view SHALL have no select mode, like the Goals table: under the same conditions every row SHALL always show a leading checkbox named for its unit, outside the row's link, so the row still opens the unit page; checking one SHALL show the bar, which stays while anything is selected.
 
 The selection SHALL survive search, sort, filter, quick filter, grouping and view changes, and SHALL count units no longer listed. Done, turning Compare on, or leaving the page SHALL end select mode and discard the selection. After the dialog creates every unit's goals, select mode SHALL end.
 
@@ -953,6 +968,14 @@ The selection SHALL survive search, sort, filter, quick filter, grouping and vie
 - **GIVEN** two units are selected
 - **WHEN** the player changes the faction filter so neither is listed
 - **THEN** the bar still reads "2 selected"
+
+#### Scenario: The desktop Roster always has checkboxes
+
+- **GIVEN** a signed-in, synced player on Collection in the Roster view on desktop
+- **WHEN** the page renders
+- **THEN** every row shows a checkbox, there is no Select units button, and activating a row's name still opens the unit page
+- **WHEN** the player checks Titus
+- **THEN** the bar appears reading "1 selected", and Done clears it and hides the bar
 
 #### Scenario: Not available without a roster
 

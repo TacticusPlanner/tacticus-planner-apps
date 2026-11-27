@@ -3,13 +3,20 @@ import { PanelLeftClose } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { CommandShortcut } from "@workspace/ui/components/command-shortcut"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { findActiveChild } from "./find-active-child"
 import { NavChildIcon } from "./nav-child-icon"
+import { NavGroupLabel } from "./nav-group-label"
+import { groupNavChildren } from "./nav-groups"
 import { NavLiveDot } from "./nav-live-dot"
-import { subItemLabel } from "./nav-items"
-import type { NavItem } from "./nav-items"
+import { subItemDescription, subItemLabel } from "./nav-items"
+import type { NavItem, NavSubItem } from "./nav-items"
 import { sectionShortcut } from "./section-shortcut"
 
 const LIST_ID = "desktop-section-navigation-list"
@@ -39,6 +46,39 @@ export function DesktopSectionNavigation({
   // The most specific match only, so a landing child at the section root is not also current.
   const activePath = findActiveChild(item.children, pathname)?.path
 
+  const renderChild = (child: NavSubItem) => {
+    const isActive = child.path === activePath
+
+    return (
+      <li key={child.path}>
+        {/* The label is on screen, so the tooltip adds the page's description. */}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Link
+              aria-current={isActive ? "page" : undefined}
+              className={cn(
+                "flex items-center rounded-md px-3 py-2 text-sm transition-colors",
+                isActive
+                  ? "bg-accent font-medium text-accent-foreground shadow-[inset_3px_0_0_0_var(--accent-foreground)]"
+                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+              )}
+              to={child.path}
+            >
+              <NavChildIcon child={child} className="mr-2" />
+              <span className="min-w-0 wrap-break-word">
+                {subItemLabel(t, child)}
+              </span>
+              <NavLiveDot item={child} />
+            </Link>
+          </TooltipTrigger>
+          <TooltipContent align="center" side="right">
+            {subItemDescription(t, child)}
+          </TooltipContent>
+        </Tooltip>
+      </li>
+    )
+  }
+
   // The column animates its width like the main rail (200ms linear, none for reduced motion). It
   // stays mounted so it can slide closed: `inert` and (after the transition) `invisible` take the
   // links out of the tab order and the accessibility tree, and the test id / toggle id move to the
@@ -47,7 +87,7 @@ export function DesktopSectionNavigation({
     <div
       aria-hidden={!expanded}
       className={cn(
-        "sticky top-12 h-[calc(100svh-3rem)] shrink-0 self-start overflow-hidden transition-[width,visibility] duration-200 ease-linear motion-reduce:transition-none",
+        "sticky top-(--desktop-top-bar-height) h-[calc(100svh-var(--desktop-top-bar-height))] shrink-0 self-start overflow-hidden transition-[width,visibility] duration-200 ease-linear motion-reduce:transition-none",
         expanded ? "w-52" : "invisible w-0"
       )}
       data-testid="desktop-section-column"
@@ -69,7 +109,6 @@ export function DesktopSectionNavigation({
             className="h-8 w-full justify-between px-2"
             data-testid={expanded ? "desktop-section-toggle" : undefined}
             onClick={() => onExpandedChange(false)}
-            title={`${toggleLabel} (${shortcut.hint})`}
             variant="ghost"
           >
             <span className="truncate text-sm font-semibold">{label}</span>
@@ -85,31 +124,24 @@ export function DesktopSectionNavigation({
           </Button>
         </div>
         <ul className="flex flex-col gap-0.5 px-2 pb-2" id={LIST_ID}>
-          {item.children?.map((child) => {
-            const isActive = child.path === activePath
-
-            return (
-              <li key={child.path}>
-                <Link
-                  aria-current={isActive ? "page" : undefined}
-                  className={cn(
-                    "flex items-center rounded-md px-3 py-2 text-sm transition-colors",
-                    isActive
-                      ? "bg-accent font-medium text-accent-foreground shadow-[inset_3px_0_0_0_var(--accent-foreground)]"
-                      : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                  )}
-                  title={subItemLabel(t, child)}
-                  to={child.path}
+          {groupNavChildren(item.children ?? []).map((group, index) =>
+            group.labelKey ? (
+              <li className="not-first:pt-2" key={group.labelKey}>
+                <NavGroupLabel
+                  id={`${LIST_ID}-group-${index}`}
+                  labelKey={group.labelKey}
+                />
+                <ul
+                  aria-labelledby={`${LIST_ID}-group-${index}`}
+                  className="flex flex-col gap-0.5"
                 >
-                  <NavChildIcon child={child} className="mr-2" />
-                  <span className="min-w-0 wrap-break-word">
-                    {subItemLabel(t, child)}
-                  </span>
-                  <NavLiveDot item={child} />
-                </Link>
+                  {group.children.map(renderChild)}
+                </ul>
               </li>
+            ) : (
+              group.children.map(renderChild)
             )
-          })}
+          )}
         </ul>
       </nav>
     </div>

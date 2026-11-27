@@ -3,10 +3,16 @@ import { abilityIcon, EquipmentIcons, rankIcon } from "@workspace/game-catalog"
 import { equipmentIdSchema } from "@workspace/game-domain"
 import type { Progression, Rank } from "@workspace/game-domain"
 import { cn } from "@workspace/ui/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 
 import { CompactProgression, EntityIcon } from "@/shared/ui"
 
 import type { ProgressionPart } from "../../../model/compare-chips"
+import { useAbilityName } from "../../../model/use-ability-name"
 
 /**
  * A before → after pair drawn with icons. The icons are decorative; `label` is the text a screen
@@ -24,17 +30,19 @@ export function FromToMarks({
   className?: string
 }) {
   return (
-    <span
-      className={cn("inline-flex items-center gap-1", className)}
-      title={label}
-    >
-      <span aria-hidden className="inline-flex items-center gap-1">
-        {from}
-        <span className="text-muted-foreground">→</span>
-        {to}
-      </span>
-      <span className="sr-only">{label}</span>
-    </span>
+    <Tooltip>
+      <TooltipTrigger asChild disableTouchToggle>
+        <span className={cn("inline-flex items-center gap-1", className)}>
+          <span aria-hidden className="inline-flex items-center gap-1">
+            {from}
+            <span className="text-muted-foreground">→</span>
+            {to}
+          </span>
+          <span className="sr-only">{label}</span>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   )
 }
 
@@ -64,20 +72,17 @@ export function ProgressionMark({
 
 export function RankMark({ rank }: { rank: Rank }) {
   return (
-    <EntityIcon
-      size="inline"
-      alt=""
-      src={rankIcon(rank)}
-      className="shrink-0"
-    />
+    <EntityIcon size="icon" alt="" src={rankIcon(rank)} className="shrink-0" />
   )
 }
 
+/** An ability's icon, named by the ability (the compare chips also say it in their label). */
 export function AbilityMark({ abilityId }: { abilityId: string }) {
+  const name = useAbilityName()(abilityId)
   return (
     <EntityIcon
-      size="inline"
-      alt=""
+      size="icon"
+      alt={name}
       src={abilityIcon(abilityId)}
       className="shrink-0 rounded-sm"
     />
@@ -93,7 +98,7 @@ export function ItemMark({
   level: number
 }) {
   return (
-    <span className="relative inline-flex size-7 shrink-0 overflow-hidden rounded-sm border bg-muted">
+    <span className="relative inline-flex size-8 shrink-0 overflow-hidden rounded-sm border bg-muted">
       <EntityIcon
         alt=""
         src={EquipmentIcons.icon(equipmentIdSchema.parse(equipmentId))}

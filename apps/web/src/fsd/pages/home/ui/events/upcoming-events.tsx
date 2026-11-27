@@ -9,24 +9,27 @@ import {
 } from "@workspace/ui/components/card"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import { formatEventCountdown, useDateLocale } from "@/shared/lib"
+import { CountdownChip } from "@/shared/ui"
 
+import { homeCardLimit } from "../../model/home-card-limit"
 import { collapseUpcoming } from "../../model/select-home-events"
 import type { HomeEventRow } from "../../model/select-home-events"
 import type { HomeEventsState } from "../../model/use-home-events"
-import { CountdownChip, HomeEventVisual } from "./home-event-visual"
+import { HomeEventTile } from "./home-event-tile"
 import { LegendaryEventPlanButton } from "./legendary-event-plan-button"
-import { useHomeEventName } from "./use-home-event-name"
 
 /** Home's "Upcoming events" card: the next occurrence of each kind (Home Screen Event, Legendary
- *  Event, Campaign Event, Incursion, Quest, Hero Release Event, event shop) by start; three rows
- *  until "Show more", the next Legendary Event pinned among them unless one is live. A shop with no
+ *  Event, Campaign Event, Incursion, Quest, Hero Release Event, event shop) by start, the next
+ *  Legendary Event pinned among the shown rows unless one is live. A shop with no
  *  start date yet reads "Start date TBA". Distinct from the Events calendar. Each row links to its
- *  own planner page. */
+ *  own planner page. Shows Home's card count (`homeCardLimit`) until "Show more". */
 export function UpcomingEvents({ events }: { events: HomeEventsState }) {
   const { t } = useTranslation("common")
   const [expanded, setExpanded] = useState(false)
+  const isMobile = useIsMobile()
 
   const body = (() => {
     if (events.status === "loading") {
@@ -53,7 +56,7 @@ export function UpcomingEvents({ events }: { events: HomeEventsState }) {
           ? t("home.events.openLegendaryEvents")
           : undefined
 
-    const collapsed = collapseUpcoming(events)
+    const collapsed = collapseUpcoming(events, homeCardLimit(isMobile))
     const hiddenCount = events.upcoming.length - collapsed.length
     const shown = expanded ? events.upcoming : collapsed
 
@@ -109,7 +112,9 @@ export function UpcomingEvents({ events }: { events: HomeEventsState }) {
 
   return (
     <Card data-testid="home-events-widget" id="home-upcoming">
-      <CardHeader>
+      {/* As tall as Daily raids' and Your projects' headers, whose action button makes them 30px,
+          so the three cards line up row for row. */}
+      <CardHeader className="min-h-7.5">
         <CardTitle>{t("home.events.title")}</CardTitle>
       </CardHeader>
       <CardContent>{body}</CardContent>
@@ -148,6 +153,8 @@ function EmptyBody() {
   )
 }
 
+/** An upcoming event as a list row in Right now's tile style: its name, then when it starts and a
+ *  short countdown. A Legendary Event keeps its plan action at the end of the row. */
 function UpcomingEventRow({
   nowMs,
   row,
@@ -157,47 +164,41 @@ function UpcomingEventRow({
 }) {
   const { t, i18n } = useTranslation("common")
   const dateLocale = useDateLocale()
-  const eventName = useHomeEventName()
   const dateTba = row.type === "eventShop" && row.dateTba
-  const startsIn = t("home.events.startsIn", {
-    when: formatEventCountdown(row.startMs, nowMs, i18n.language, {
+  const countdown = (narrow: boolean) =>
+    formatEventCountdown(row.startMs, nowMs, i18n.language, {
       withHours: true,
-    }),
-  })
+      narrow,
+    })
 
   return (
-    <div className="flex items-center gap-2 rounded-lg border p-2">
-      <Link
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-        data-live={row.live}
-        data-testid="home-events-row"
-        data-type={row.type}
-        to={row.destination}
-      >
-        <HomeEventVisual size="tile" row={row} />
-        <span className="min-w-0">
-          <span className="block truncate font-semibold">{eventName(row)}</span>
-          <span
-            className="block text-sm text-muted-foreground"
-            data-testid="home-events-start"
-          >
+    <HomeEventTile
+      action={
+        row.type === "legendaryEvent" ? (
+          <LegendaryEventPlanButton eventId={row.unitId} />
+        ) : undefined
+      }
+      details={
+        <>
+          <span className="whitespace-nowrap" data-testid="home-events-start">
             {dateTba
               ? t("home.events.startDateTba")
               : new Date(row.startMs).toLocaleString(dateLocale, {
-                  dateStyle: "medium",
-                  timeStyle: "short",
+                  month: "short",
+                  day: "numeric",
+                  hour: "numeric",
+                  minute: "2-digit",
                 })}
           </span>
-        </span>
-      </Link>
-      <div className="flex shrink-0 flex-col items-end gap-1.5">
-        {dateTba ? null : (
-          <CountdownChip className="text-muted-foreground" text={startsIn} />
-        )}
-        {row.type === "legendaryEvent" ? (
-          <LegendaryEventPlanButton eventId={row.unitId} />
-        ) : null}
-      </div>
-    </div>
+          {dateTba ? null : (
+            <CountdownChip
+              srText={t("home.events.startsIn", { when: countdown(false) })}
+              text={countdown(true)}
+            />
+          )}
+        </>
+      }
+      row={row}
+    />
   )
 }

@@ -282,7 +282,6 @@ function SortHead({
   label: string
   className?: string
 }) {
-  const { t } = useTranslation("legendaryEvents")
   const direction = sort?.key === sortKey ? sort.direction : undefined
   const Icon =
     direction === "desc"
@@ -306,13 +305,12 @@ function SortHead({
         data-sort={sortKey}
         data-testid="leaderboard-sort"
         onClick={() => onSort(sortKey)}
-        title={t("leaderboard.sortBy", { column: label })}
         type="button"
       >
         {label}
         <Icon
           aria-hidden
-          className={direction ? "size-3.5" : "size-3.5 opacity-40"}
+          className={direction ? "size-icon-sm" : "size-icon-sm opacity-40"}
         />
       </button>
     </TableHead>

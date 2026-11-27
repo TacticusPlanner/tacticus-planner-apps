@@ -6,6 +6,7 @@ import { deriveLegendaryEventLifecycle } from "@/entities/legendary-event"
 import type { LegendaryEventProgress } from "@/entities/legendary-event"
 
 import type { CalendarWindow } from "./calendar-window"
+import type { GuildWarPhase } from "./guild-war-phases"
 
 /** The fields the rows read from a Home Screen Event calendar entry. */
 export interface HomeScreenEventEntry {
@@ -51,6 +52,7 @@ interface HomeEventRowBase {
   live: boolean
   startMs: number
   endMs: number
+  /** Where the tile links. */
   destination: string
 }
 
@@ -72,6 +74,9 @@ export type HomeEventRow =
       type: "campaignEvent"
       /** The running campaign from the sync, for a live Campaign Event; the calendar names none. */
       campaignId: string | null
+      /** False for a projected calendar window: its end is the catalog's best guess, not the game's,
+       *  so Right now shows no countdown for it (as Today's campaign event line). */
+      endConfirmed: boolean
     })
   | (HomeEventRowBase & { type: "incursion" })
   | (HomeEventRowBase & {
@@ -93,12 +98,19 @@ export type HomeEventRow =
       /** True when the start date is not announced yet: `startMs`/`endMs` are then Infinity. */
       dateTba: boolean
     })
+  | (HomeEventRowBase & {
+      type: "guildWar"
+      /** Preparation (defenses are set) or war (attacks are made). */
+      phase: GuildWarPhase["phase"]
+      /** 1 for a season's first war. */
+      war: number
+    })
 
 const DAY_MS = 86_400_000
 
 export interface HomeEvents {
-  /** Running now: the live Home Screen Events, Legendary Event, Campaign Event, Incursion, Quest,
-   *  Hero Release Event, then event shop. */
+  /** Running now, soonest end first (see `compareLive`), so events that start and end together sit
+   *  side by side and the one about to expire leads. */
   live: HomeEventRow[]
   /** The next of each kind, by start (a shop with its start date TBA last). */
   upcoming: HomeEventRow[]
@@ -111,7 +123,9 @@ export interface HomeEvents {
  * Event or event shop off Home: the Home Screen Events that start first (several when they start
  * together), the next Legendary Event with a known start, Campaign Event, Incursion, Quest, Hero
  * Release Event, and the next dated event shop, else one whose start date is TBA. A shop with no date
- * is never live. Any source may be `null` when its read failed or is pending.
+ * is never live. A Guild War shows its running phase and the next one; a war phase opens Guild War
+ * Offense, a preparation phase opens nothing until Guild War Defense exists. Any source may be `null`
+ * when its read failed or is pending.
  */
 export function selectHomeEvents({
   homeScreen,
@@ -121,6 +135,7 @@ export function selectHomeEvents({
   quest = null,
   hre = null,
   eventShops = null,
+  guildWar = null,
   nowMs,
 }: {
   homeScreen: {
@@ -131,11 +146,16 @@ export function selectHomeEvents({
     events: readonly LegendaryEventEntry[]
     progress: readonly LegendaryEventProgress[]
   } | null
-  campaignEvent?: (CalendarWindow & { campaignId: string | null }) | null
+  campaignEvent?:
+    (CalendarWindow & { campaignId: string | null; confirmed: boolean }) | null
   incursion?: CalendarWindow | null
   quest?: LiveAndNext<FeaturedOccurrence> | null
   hre?: LiveAndNext<FeaturedOccurrence> | null
   eventShops?: readonly EventShopEntry[] | null
+  guildWar?: {
+    live: GuildWarPhase | null
+    next: GuildWarPhase | null
+  } | null
   nowMs: number
 }): HomeEvents {
   const hseRow = (
@@ -199,6 +219,7 @@ export function selectHomeEvents({
       type: "campaignEvent",
       key: `campaign-event:${campaignEvent.startMs}`,
       campaignId: isLive ? campaignEvent.campaignId : null,
+      endConfirmed: campaignEvent.confirmed,
       live: isLive,
       startMs: campaignEvent.startMs,
       endMs: campaignEvent.endMs,
@@ -286,14 +307,65 @@ export function selectHomeEvents({
   if (!nextShop && undated) nextShop = shopRow(undated, false)
   if (nextShop) upcoming.push(nextShop)
 
+  const guildWarRows = guildWarRowsOf(guildWar)
+  live.push(...guildWarRows.live)
+  upcoming.push(...guildWarRows.upcoming)
+
+  live.sort(compareLive)
   // Infinity − Infinity is NaN, so two TBA starts compare equal explicitly.
   upcoming.sort((a, b) => (a.startMs === b.startMs ? 0 : a.startMs - b.startMs))
 
   return { live, upcoming }
 }
 
-/** Upcoming rows shown before "Show more". */
-const UPCOMING_COLLAPSED_LIMIT = 3
+/** A Guild War phase's row. Every phase opens Guild War Offense; preparation moves to Guild War
+ *  Defense once that page exists. */
+function guildWarRow(phase: GuildWarPhase, isLive: boolean): HomeEventRow {
+  return {
+    type: "guildWar",
+    key: `guild-war:${phase.phase}:${phase.startMs}`,
+    phase: phase.phase,
+    war: phase.war,
+    live: isLive,
+    startMs: phase.startMs,
+    endMs: phase.endMs,
+    destination: "/guild/war/offense",
+  }
+}
+
+/** The running Guild War phase (live) and the next one (upcoming), as rows. */
+function guildWarRowsOf(
+  guildWar: { live: GuildWarPhase | null; next: GuildWarPhase | null } | null
+): { live: HomeEventRow[]; upcoming: HomeEventRow[] } {
+  return {
+    live: guildWar?.live ? [guildWarRow(guildWar.live, true)] : [],
+    upcoming: guildWar?.next ? [guildWarRow(guildWar.next, false)] : [],
+  }
+}
+
+/** Breaks ties between live events that end and start together, so the order is the same on every
+ *  visit. */
+const LIVE_TYPE_ORDER: readonly HomeEventRow["type"][] = [
+  "legendaryEvent",
+  "campaignEvent",
+  "incursion",
+  "homeScreen",
+  "quest",
+  "hre",
+  "eventShop",
+  "guildWar",
+]
+
+/** Live order: by end, then start, then a fixed type order, then the row key (stable between
+ *  visits). */
+function compareLive(a: HomeEventRow, b: HomeEventRow): number {
+  if (a.endMs !== b.endMs) return a.endMs - b.endMs
+  if (a.startMs !== b.startMs) return a.startMs - b.startMs
+  const byType =
+    LIVE_TYPE_ORDER.indexOf(a.type) - LIVE_TYPE_ORDER.indexOf(b.type)
+  if (byType !== 0) return byType
+  return a.key.localeCompare(b.key)
+}
 
 /**
  * The upcoming rows Home shows collapsed: the first `limit` by start, with the next Legendary Event
@@ -302,7 +374,7 @@ const UPCOMING_COLLAPSED_LIMIT = 3
  */
 export function collapseUpcoming(
   { live, upcoming }: HomeEvents,
-  limit = UPCOMING_COLLAPSED_LIMIT
+  limit: number
 ): HomeEventRow[] {
   const shown = upcoming.slice(0, limit)
   const hasLiveLegendary = live.some((row) => row.type === "legendaryEvent")

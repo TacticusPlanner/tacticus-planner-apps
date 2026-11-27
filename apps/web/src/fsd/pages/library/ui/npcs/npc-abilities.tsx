@@ -47,7 +47,7 @@ function AbilityChip({
   const chip = (
     <span className="flex items-center gap-1.5">
       <EntityIcon
-        size="row"
+        size="icon-lg"
         src={abilityIcon(id)}
         alt=""
         className="shrink-0"
@@ -74,16 +74,13 @@ function AbilityChip({
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className={cn(
-          rowClass,
-          "hover:bg-accent/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-        )}
+        className={cn(rowClass, "interactive-surface")}
       >
         {chip}
         <ChevronDown
           aria-hidden
           className={cn(
-            "ml-auto size-4 shrink-0 text-muted-foreground transition-transform",
+            "ml-auto size-icon-sm shrink-0 text-muted-foreground transition-transform",
             open && "rotate-180"
           )}
         />

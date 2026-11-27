@@ -86,6 +86,8 @@
     "seasonLabel": "Season {{season}}",
     "tier": "Tier {{tier}}",
     "set": "Set {{set}}",
+    "bossBadge": "Boss",
+    "primeBadge": "Prime",
     "seasonReference": "Season reference",
     "noSeasonReference": "No raid-boss season data is available.",
     "primarch": "Primarch",
@@ -370,7 +372,12 @@
     "hasRanged": "Has ranged",
     "clearOne": "Clear {{name}}",
     "anyDamageType": "Any damage type",
-    "anyTrait": "Any trait"
+    "anyTrait": "Any trait",
+    "sections": {
+      "enemies": "Enemies",
+      "playable": "Playable characters"
+    },
+    "seeCharacter": "See character"
   },
   "unit": {
     "nav": {
@@ -419,7 +426,9 @@
     "title": "Characters",
     "search": "Search characters",
     "noMatching": "No characters match your search.",
+    "noMatchingFilters": "No characters match your search and filters.",
     "clearSearch": "Clear search",
+    "clearFilters": "Clear search and filters",
     "tour": {
       "steps": {
         "search": {
@@ -437,6 +446,7 @@
     "title": "Machines of War",
     "search": "Search Machines of War",
     "noMatching": "No Machines of War match your search.",
+    "noMatchingFilters": "No Machines of War match your search and filters.",
     "tour": {
       "steps": {
         "search": {
@@ -526,6 +536,9 @@
         "rangedVsZeroArmour": "Ranged 0"
       },
       "percent": "{{value}}%",
+      "noRangedAttack": "No ranged attack",
+      "rangedOnly": "Compared only with characters that have a ranged attack.",
+      "rangedOnlyLabel": "About this comparison",
       "caption": "Percentiles: {{values}}.",
       "howToRead": "How to read this",
       "footnote": "Dashed = median character. {{value}}% armour means {{name}} has more armour than {{value}}% of characters at Mythic Wings, Adamantine II.",
@@ -565,7 +578,7 @@
         },
         "compare": {
           "title": "Compared with other characters",
-          "content": "How this character's stats rank among all characters, at Mythic Wings, Adamantine II."
+          "content": "How this character's stats rank among all characters, at Mythic Wings, Adamantine II. Ranged damage is ranked only among characters with a ranged attack."
         },
         "rankup": {
           "title": "Rank-up materials",

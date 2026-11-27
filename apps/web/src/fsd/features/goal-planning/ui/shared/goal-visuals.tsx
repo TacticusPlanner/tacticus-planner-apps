@@ -17,7 +17,7 @@ import { Field, FieldLabel } from "@workspace/ui/components/field"
 
 import { goalTypeIcon } from "@/entities/goal"
 import type { GoalKind } from "@/entities/goal"
-import { EntityIcon } from "@/shared/ui"
+import { EntityIcon, TruncatedText } from "@/shared/ui"
 import type { EntityIconSize } from "@/shared/ui"
 
 import type { GoalProject } from "../../model/shared/types"
@@ -104,7 +104,7 @@ export function GoalTypeToggleGroup({
             htmlFor={`${idPrefix}-${kind}`}
           >
             <EntityIcon
-              size="inline"
+              size="icon"
               alt=""
               className="shrink-0"
               src={goalTypeIcon(kind, entityType)}
@@ -148,7 +148,7 @@ export function GoalTypeCard({
   const title = (
     <>
       <EntityIcon
-        size="inline"
+        size="icon"
         alt=""
         className="shrink-0"
         src={goalTypeIcon(kind, entityType)}
@@ -200,7 +200,7 @@ export function GoalTypeCard({
               {title}
               <ChevronDownIcon
                 className={cn(
-                  "size-4 shrink-0 text-muted-foreground transition-transform",
+                  "size-icon-sm shrink-0 text-muted-foreground transition-transform",
                   issueCount === 0 && "ml-auto",
                   expanded && "rotate-180"
                 )}
@@ -239,12 +239,11 @@ export function GoalProjectBadges({
         <Badge
           className={cn("gap-1", truncate && "max-w-40")}
           key={project.projectId}
-          title={truncate ? project.name : undefined}
           variant="secondary"
         >
           <ProjectColorDot color={project.color} />
           {truncate ? (
-            <span className="truncate">{project.name}</span>
+            <TruncatedText className="min-w-0">{project.name}</TruncatedText>
           ) : (
             project.name
           )}

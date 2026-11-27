@@ -23,7 +23,7 @@ function MapImage({
         data-map={mapId}
         data-testid="battle-map-unavailable"
       >
-        <ImageOffIcon aria-hidden className="size-6" />
+        <ImageOffIcon aria-hidden className="size-icon-md" />
         {t("battles.map.unavailable")}
       </div>
     )
@@ -88,7 +88,10 @@ export function BoardMap({
         {toggleLabel ?? t("battles.map.toggle")}
         <ChevronDownIcon
           aria-hidden
-          className={cn("size-4 transition-transform", open && "rotate-180")}
+          className={cn(
+            "size-icon-sm transition-transform",
+            open && "rotate-180"
+          )}
         />
       </button>
       <div hidden={!open} id={disclosureId}>

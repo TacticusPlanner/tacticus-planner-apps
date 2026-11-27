@@ -3,11 +3,14 @@ import { useNavigate, useRouteError } from "react-router"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 
+import { isRedirectLeavingPage } from "@/shared/auth"
 import {
   isStaleBuildError,
   reloadOnceForStaleBuild,
   reportError,
 } from "@/shared/lib"
+
+import { openUserJotWidget } from "../providers/userjot-provider"
 
 /**
  * `errorElement` for the root route set and the AppShell route. A stale-build failure (chunk deleted
@@ -28,7 +31,14 @@ export function RouteErrorBoundary() {
   // reporter before this boundary's effects would run. React caught the error, so it never reaches
   // the window listeners (spec: client-error-reporting).
   const [reloading] = useState(() => {
-    if (isStaleBuildError(error) && reloadOnceForStaleBuild()) return true
+    // While a sign-in redirect leaves the page, its aborted module loads read as stale: render
+    // nothing and let the redirect replace the page, without spending this URL's reload.
+    if (
+      isStaleBuildError(error) &&
+      (isRedirectLeavingPage() || reloadOnceForStaleBuild())
+    ) {
+      return true
+    }
     reportError(error, "route render")
     return false
   })
@@ -68,6 +78,15 @@ export function RouteErrorBoundary() {
         <p className="text-sm text-muted-foreground">
           {t("appError.feedbackHint")}
         </p>
+        {/* The shell (and its feedback button) is gone here, so the report opens the widget's
+            submit form directly; the widget is the SDK's own overlay and works without the shell. */}
+        <Button
+          onClick={() => openUserJotWidget({ to: "feedback", compose: true })}
+          size="sm"
+          variant="ghost"
+        >
+          {t("appError.report")}
+        </Button>
       </div>
     </div>
   )

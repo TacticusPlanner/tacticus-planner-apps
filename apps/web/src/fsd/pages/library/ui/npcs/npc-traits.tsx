@@ -38,7 +38,7 @@ function TraitChip({
     "flex items-center gap-1.5 rounded-lg border bg-card px-2 py-1.5 text-sm"
   const chip = (
     <>
-      <EntityIcon size="inline" src={traitIcon(trait)} alt="" />
+      <EntityIcon size="icon" src={traitIcon(trait)} alt="" />
       <span>{label}</span>
     </>
   )
@@ -58,7 +58,7 @@ function TraitChip({
           <button
             type="button"
             aria-label={label}
-            className={`${chipClass} hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-primary`}
+            className={`${chipClass} interactive-surface`}
           >
             {chip}
           </button>

@@ -1,4 +1,4 @@
-import type { CampaignId, Rarity } from "@workspace/game-domain"
+import type { CampaignId, Rarity, UpgradeId } from "@workspace/game-domain"
 
 import type { CampaignInsight } from "@/entities/campaign-insight"
 
@@ -49,6 +49,29 @@ export interface PlanInsightsBottleneck {
   /** `energyToClear` at the user's daily energy. */
   days: number
   goalIds: string[]
+}
+
+/** One base upgrade material the scoped goals farm (Insights "Show": Missing / Required). */
+export interface PlanUpgradeMaterial {
+  id: UpgradeId
+  label: string
+  rarity: Rarity
+  /** The scoped goals' need before base stock is spent (owned crafted upgrades already count). */
+  required: number
+  /** Still to farm once stock and shop/Onslaught supply are spent in priority order. */
+  missing: number
+  /** To farm `missing`, at each goal's own node choice; 0 when nothing is missing or no node drops it. */
+  energyToClear: number
+  days: number
+  goalIds: string[]
+}
+
+/** An owned base upgrade material beyond what every active goal requires (Insights "Show": Spare). */
+export interface PlanSpareUpgrade {
+  id: UpgradeId
+  label: string
+  rarity: Rarity
+  spare: number
 }
 
 /** Something no farming can clear: a resource with no usable node, or a goal-wide block. */
@@ -191,12 +214,25 @@ export interface PlanInsightsResult {
    *  filtered out before estimation. Surfaces showing the date must show this alongside it, so a
    *  partial date never reads as covering the whole plan (see the `plan-completion-outlook` spec). */
   unestimatedGoalCount: number
+  /** Every planned goal's estimated finish date (ISO `yyyy-mm-dd`), scope or not: the goals a
+   *  project-scoped `completionDate` would be the latest of. Blocked and unestimated goals are absent. */
+  goalDates: ReadonlyMap<string, string>
+  /** Every goal the run planned (Active, in priority order), scope or not; the ones missing from
+   *  `goalDates` are what a scoped `unestimatedGoalCount` would count. */
+  plannedGoalIds: readonly string[]
+  /** The day the plan's Onslaught token wait ends, or null when it needs no wait. It extends a
+   *  completion date that is earlier, and never creates one. */
+  onslaughtWaitDate: string | null
   /** The scoped goals behind `completionDate`, latest finish first. */
   goalOutlook: PlanInsightsGoalOutlook[]
   /** The scoped goals `unestimatedGoalCount` counts, with their reason. */
   excludedGoals: PlanInsightsExcludedGoal[]
   bottlenecks: PlanInsightsBottleneck[]
   blockers: PlanInsightsBlocker[]
+  /** The scoped goals' base upgrade materials one by one, highest rarity first, slowest first. */
+  upgradeMaterials: PlanUpgradeMaterial[]
+  /** Owned base upgrade materials no active goal needs, ignoring the project scope. */
+  spareUpgrades: PlanSpareUpgrade[]
   campaignInsights: CampaignInsight<EstimateResourceId>[]
   eventInsights: CampaignInsight<EstimateResourceId>[]
   /** Each campaign/event insight's farming summary, by the insight's `id`. */
@@ -236,10 +272,15 @@ export const EMPTY_PLAN_INSIGHTS_RESULT: PlanInsightsResult = {
   levelPoolXpAvailableByGoalId: new Map(),
   completionDate: null,
   unestimatedGoalCount: 0,
+  goalDates: new Map(),
+  plannedGoalIds: [],
+  onslaughtWaitDate: null,
   goalOutlook: [],
   excludedGoals: [],
   bottlenecks: [],
   blockers: [],
+  upgradeMaterials: [],
+  spareUpgrades: [],
   campaignInsights: [],
   eventInsights: [],
   farmingSpotsByInsightId: new Map(),

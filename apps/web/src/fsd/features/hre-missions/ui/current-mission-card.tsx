@@ -126,7 +126,7 @@ export function CurrentMissionCard({
                   <div className="flex items-center gap-1">
                     <p className="flex items-center gap-2 text-sm font-medium">
                       <EntityIcon
-                        size="inline"
+                        size="icon"
                         alt=""
                         className="shrink-0"
                         src={objectiveIcon?.(objective)}
@@ -143,7 +143,7 @@ export function CurrentMissionCard({
                   {done ? (
                     <CheckCircle2
                       aria-label={t("tracker.objectiveDone")}
-                      className="size-4 shrink-0 text-primary"
+                      className="size-icon shrink-0 text-primary"
                       data-testid={`${testId}-done`}
                       role="img"
                     />

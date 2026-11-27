@@ -164,7 +164,8 @@
     "description": "Auf dieser Seite ist ein unerwarteter Fehler aufgetreten. Neu laden hilft meistens, besonders direkt nach einem Update.",
     "reload": "Neu laden",
     "goHome": "Zur Startseite",
-    "feedbackHint": "Wenn es weiterhin passiert, melde es uns über den Feedback-Button."
+    "feedbackHint": "Wenn es weiterhin passiert, sag uns Bescheid.",
+    "report": "Fehler melden"
   },
   "onboarding": {
     "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
@@ -296,6 +297,14 @@
     "navigation": "Navigation",
     "navigationHint": "Wähle eine Seite oder Schnellaktion oder filtere die Liste.",
     "noResults": "Keine passenden Seiten oder Aktionen gefunden.",
+    "clearSearch": "Suche löschen",
+    "youAreHere": "Du bist hier",
+    "palette": {
+      "move": "zum Bewegen",
+      "open": "zum Öffnen",
+      "close": "zum Schließen",
+      "anywhere": "überall"
+    },
     "search": "Seiten und Aktionen durchsuchen",
     "sync": "Sync",
     "syncCooldown": "{{minutes}} Min.",
@@ -314,11 +323,23 @@
       "feedbackLabel": "Feedback senden",
       "feedbackDescription": "Widget für Feedback, Roadmap und Neuigkeiten öffnen",
       "feedbackUnavailable": "Feedback ist gerade nicht verfügbar",
+      "reportBugLabel": "Fehler melden",
+      "reportBugDescription": "Öffne das Feedback-Formular, um ein Problem zu beschreiben",
       "tourDescription": "Die Funktionen dieser Seite kennenlernen",
       "tourRunning": "Eine Tour läuft bereits",
       "signInDescription": "Plane Ziele, Dailies, Legendary Events und Gildenraids mit deinem eigenen Roster",
       "signUpDescription": "Erstelle ein kostenloses Konto, um mit deinem eigenen Roster zu planen",
-      "signInBusy": "Die Anmeldung läuft bereits"
+      "signInBusy": "Die Anmeldung läuft bereits",
+      "switchThemeLabel": "Design wechseln",
+      "switchThemeDescription": "Zwischen hell und dunkel wechseln",
+      "accountSettingsLabel": "Kontoeinstellungen",
+      "accountSettingsDescription": "Tacticus-API-Schlüssel, Profil und deine Daten",
+      "signOutDescription": "Auf diesem Gerät abmelden",
+      "accountBusy": "Dein Konto ist gerade beschäftigt. Versuche es gleich noch einmal.",
+      "recentHeading": "Zuletzt besucht",
+      "createGoalFor": "Ziel für {{name}} erstellen",
+      "createGoalForDescription": "Das Zielformular mit dieser Einheit öffnen",
+      "findInCollection": "„{{query}}“ in der Sammlung suchen"
     },
     "breadcrumb": "Seitenpfad"
   },
@@ -446,11 +467,12 @@
           "missingEquipment": "Ausrüstung fehlt",
           "abilitiesBehindLevel": "Fähigkeiten unter Stufe"
         },
+        "quickHelpLabel": "Was die Schnellfilter tun",
         "quickHelp": {
           "readyToRankUp": "Dein Verbesserungsinventar deckt alle Materialien, die im aktuellen Rang noch fehlen.",
           "needToAscend": "Auf dem höchsten Rang seiner Seltenheit, mit einem noch ausstehenden Aufstieg.",
           "canPromote": "Deine Scherben und Orbs reichen für den nächsten Stern innerhalb der aktuellen Seltenheit.",
-          "canAscend": "Deine Scherben und Orbs reichen für die nächste Seltenheit (bei Mythisch für den nächsten Stern).",
+          "canAscend": "Deine Scherben und Orbs reichen für die nächste Seltenheit.",
           "needToLevel": "Unter der Stufenobergrenze seiner Seltenheit.",
           "blueStarReady": "Deine Scherben und Orbs reichen für alle Schritte bis zum ersten blauen Stern.",
           "missingEquipment": "Mindestens ein Ausrüstungsplatz ist leer.",
@@ -462,7 +484,11 @@
         "quickFailed": "{{filters}}: Die Spieldaten dafür konnten nicht geladen werden.",
         "rankRange": "Rangbereich",
         "groupUnit": "Einheit",
-        "groupCombat": "Kampf",
+        "groupProgression": "Fortschritt",
+        "groupAttack": "Angriff",
+        "groupAbilities": "Fähigkeiten",
+        "groupMore": "Eigenschaften und mehr",
+        "sectionCount": "{{section}} · {{count}}",
         "starsRange": "Sternebereich",
         "starsFrom": "Wenigste Sterne",
         "starsTo": "Meiste Sterne",
@@ -672,11 +698,18 @@
         "autoBadge": "Auto",
         "v1ImportBadge": "V1",
         "autoTitle": "Automatisch",
-        "autoHint": "Wird nach einer Synchronisierung erstellt, wenn es aus den letzten 30 Tagen keinen Snapshot deines Kaders gibt. Bis zu {{limit}} werden behalten; der älteste wird ersetzt.",
+        "autoHint": "Wird nach einer Synchronisierung erstellt, wenn es aus den letzten 30 Tagen keinen Snapshot und keinen Legendary-Event-Kader gibt. Bis zu {{limit}} werden behalten; der älteste wird ersetzt.",
         "keep": "Behalten",
         "keepLimitTooltip": "Lösche einen Snapshot, um diesen zu behalten",
         "keepFailed": "Der Snapshot konnte nicht behalten werden.",
-        "manageAll": "Snapshots verwalten"
+        "manageAll": "Snapshots verwalten",
+        "nextAutoAfter": "Nächster automatischer Snapshot nach dem {{date}}",
+        "nextAutoSync": "Nächster automatischer Snapshot bei der nächsten Synchronisierung",
+        "leTitle": "Legendary-Event-Kader",
+        "leHint": "Bei jeder Synchronisierung gespeichert, während ein Legendary Event läuft, geplant oder nicht. Du kannst sie vergleichen; sie zählen als aktuelle Snapshots.",
+        "leRow": "{{event}} · Durchlauf {{run}}",
+        "leNone": "Noch keine Legendary-Event-Kader.",
+        "leError": "Legendary-Event-Kader konnten nicht geladen werden."
       },
       "select": {
         "start": "Einheiten auswählen",
@@ -718,7 +751,20 @@
     "loadError": "Fortschrittsdaten sind unerwartet nicht verfügbar. Aktualisiere und versuche es erneut.",
     "campaigns": {
       "normal": "Normale Kampagnen",
-      "mirror": "Spiegelkampagnen"
+      "mirror": "Spiegelkampagnen",
+      "counters": {
+        "normal": "Normal",
+        "normalElite": "Normal Elite",
+        "mirror": "Spiegel",
+        "mirrorElite": "Spiegel Elite"
+      },
+      "unclaimedOnly": "Nicht abgeholte Belohnungen",
+      "unclaimedSummary_one": "Nicht abgeholte Belohnungen in {{count}} Strecke",
+      "unclaimedSummary_other": "Nicht abgeholte Belohnungen in {{count}} Strecken",
+      "toClaim_one": "{{count}} abzuholen",
+      "toClaim_other": "{{count}} abzuholen",
+      "percentBasisMedals": "Verdiente Medaillen und Blitzsiege: {{done}} von {{total}}",
+      "percentBasisBattles": "Abgeschlossene Kämpfe: {{done}} von {{total}}"
     },
     "events": {
       "regular": "Reguläre Kämpfe",
@@ -807,7 +853,9 @@
     },
     "projects": {
       "title": "Deine Projekte",
-      "moreCount": "+{{count}} weitere",
+      "showMore_one": "{{count}} weitere anzeigen",
+      "showMore_other": "{{count}} weitere anzeigen",
+      "showLess": "Weniger anzeigen",
       "summaryUnavailable": "Übersicht nicht verfügbar",
       "emptyTitle": "Noch keine Projekte",
       "emptyDescription": "Projekte fassen deine Ziele zusammen, damit du sie getrennt durchsuchen kannst.",
@@ -829,8 +877,8 @@
     },
     "events": {
       "title": "Kommende Events",
-      "live": "Live",
       "endsIn": "Endet in {{when}}",
+      "endUnconfirmed": "Endzeit nicht bestätigt",
       "startsIn": "Beginnt in {{when}}",
       "startDateTba": "Startdatum folgt",
       "empty": "Keine Events geplant.",
@@ -852,20 +900,6 @@
     },
     "calendar": {
       "title": "Ereigniskalender"
-    },
-    "betaPromo": {
-      "title": "Geschenk zum Beta-Start",
-      "body": "Danke, dass du die V2-Beta ausprobierst. Löse diesen Promo-Code bis zum {{date}} in Tacticus ein.",
-      "copy": "Code kopieren",
-      "copied": "Kopiert",
-      "copyFailed": "Kopieren fehlgeschlagen",
-      "dismiss": "Promo-Code ausblenden"
-    },
-    "incursion": {
-      "title": "Incursion",
-      "latest": "Neueste: {{mow}}",
-      "arrives": "{{mow}} kommt am {{date}}",
-      "track": "Verfolge deinen Fortschritt: markiere geschaffte Stufen und sieh, wie viele Splitter noch warten."
     }
   },
   "guild": {
@@ -956,7 +990,15 @@
       "members": "Mitglieder",
       "membersDescription": "Die Mitgliederliste deiner Gilde.",
       "settings": "Einstellungen",
-      "settingsDescription": "Die Planner-Einstellungen deiner Gilde."
+      "settingsDescription": "Die Planner-Einstellungen deiner Gilde.",
+      "warOffense": "Angriff",
+      "warOffenseDescription": "Erfasse deine Gildenkriegsangriffe und sieh, welche Einheiten und Teams noch frei sind.",
+      "warHistory": "Verlauf",
+      "warHistoryDescription": "Deine vergangenen Gildenkriege, ihre Angriffe und Siegquoten."
+    },
+    "groups": {
+      "guild": "Gilde",
+      "guildWar": "Gildenkrieg"
     },
     "members": {
       "empty": "Keine Mitglieder gefunden.",
@@ -1246,7 +1288,9 @@
       "doneBy": "Fertig am",
       "reorder": "Neu anordnen",
       "reorderHandle": "{{entity}} ziehen, um neu zu priorisieren",
-      "priority": "Priorität"
+      "priority": "Priorität",
+      "duration": "Dauer",
+      "durationHelp": "Raid-Tage, die dieses Ziel braucht, sobald es Energie bekommt."
     },
     "status": {
       "Draft": "Entwurf",
@@ -1310,7 +1354,8 @@
       "selectRow": "{{entity}} auswählen",
       "selectMode": "Ziele auswählen",
       "selectDone": "Fertig",
-      "removeFromProject": "Aus Projekt entfernen"
+      "removeFromProject": "Aus Projekt entfernen",
+      "clearSelection": "Auswahl aufheben"
     },
     "delete": {
       "title_one": "Dieses Ziel löschen?",
@@ -1351,9 +1396,7 @@
       "membershipConflict": "{{unit}} hat bereits ein aktives oder pausiertes {{type}}-Ziel.",
       "filterAll": "Alle Projekte",
       "archivedProjects": "Archivierte Projekte ({{count}})",
-      "unitGoalSummary": "{{units}} Einheiten · {{goals}} Ziele",
-      "reachedSummary": "{{count}} erreicht",
-      "blockedSummary": "{{count}} blockiert",
+      "unitGoalSummary": "{{units}} · {{goals}}",
       "completionSummary": "Fertig bis {{date}}",
       "summaryUnavailable": "Zusammenfassung nicht verfügbar — erneut versuchen",
       "moreActions": "Weitere Projektaktionen",
@@ -1434,7 +1477,28 @@
       "addToProjectsDescription": "Wähle ein oder mehrere Projekte für die ausgewählten Ziele oder erstelle ein neues.",
       "addToProjectsConfirm": "Zu Projekten hinzufügen",
       "addToProjectsConfirmCount": "Zu {{count}} Projekten hinzufügen",
-      "saveProjects": "Projekte speichern"
+      "saveProjects": "Projekte speichern",
+      "unitCount_one": "{{count}} Einheit",
+      "unitCount_other": "{{count}} Einheiten",
+      "goalCount_one": "{{count}} Ziel",
+      "goalCount_other": "{{count}} Ziele",
+      "reachedOf_one": "{{count}} von {{total}} erreicht",
+      "reachedOf_other": "{{count}} von {{total}} erreicht",
+      "noDate": "Kein Datum",
+      "blockedLink_one": "{{count}} blockiert",
+      "blockedLink_other": "{{count}} blockiert",
+      "blockedLinkLabel_one": "{{count}} blockiertes Ziel in {{name}} anzeigen",
+      "blockedLinkLabel_other": "{{count}} blockierte Ziele in {{name}} anzeigen",
+      "deadlineChip": {
+        "startsIn": "{{name}} · beginnt in {{when}}",
+        "endsIn": "{{name}} · endet in {{when}}",
+        "ended": "{{name}} · beendet",
+        "short": {
+          "startsIn": "beginnt in {{when}}",
+          "endsIn": "endet in {{when}}",
+          "ended": "beendet"
+        }
+      }
     },
     "toasts": {
       "statusConflict": "{{goal}} konnte nicht geändert werden: {{reason}}",
@@ -1463,6 +1527,8 @@
     },
     "create": {
       "title": "Ziel erstellen",
+      "manyUnits": "Ziele für viele Einheiten?",
+      "manyUnitsLink": "Wähle sie in der Sammlung aus",
       "entityType": {
         "unit": "Einheit"
       },
@@ -1755,7 +1821,11 @@
       "unlockDuringEvent": "während des Kampagnen-Events",
       "unlockMore_one": "+{{count}} weiterer Ort",
       "unlockMore_other": "+{{count}} weitere Orte",
-      "unlockFewer": "Weniger anzeigen"
+      "unlockFewer": "Weniger anzeigen",
+      "duration_one": "{{count}} Tag",
+      "duration_other": "{{count}} Tage",
+      "durationLabel_one": "{{count}} Raid-Tag",
+      "durationLabel_other": "{{count}} Raid-Tage"
     },
     "unlockFlavor": "Sammle die Scherben des Charakters und bereite ihn darauf vor, deinem Kader beizutreten.",
     "filters": {
@@ -1781,11 +1851,13 @@
       "sort": "Sortierung",
       "sortOptions": {
         "priority": "Priorität",
-        "finishDate": "Fertigstellung"
+        "finishDate": "Fertigstellung",
+        "duration": "Dauer"
       },
       "sortHelp": {
         "priority": "Deine Prioritätsreihenfolge. Ziehe Ziele, um sie umzuordnen.",
-        "finishDate": "Geschätztes Fertigstellungsdatum in deinem Plan, früheste zuerst."
+        "finishDate": "Geschätztes Fertigstellungsdatum in deinem Plan, früheste zuerst.",
+        "duration": "Raid-Tage, die jedes Ziel braucht, sobald es Energie bekommt, kürzeste zuerst."
       }
     },
     "seasonFit": {
@@ -1911,7 +1983,10 @@
         "levels": "{{count}} Stufen",
         "rankEnergy": "{{energy}} Energie",
         "coveredByEarlierGoal": "Durch ein früheres Ziel abgedeckt",
-        "shards": "{{count}} Scherben"
+        "shards": "{{count}} Scherben",
+        "upgradeSlots_one": "{{count}} Upgrade-Slot",
+        "upgradeSlots_other": "{{count}} Upgrade-Slots",
+        "xp": "{{xp}} EP"
       },
       "potentialIndicator": "↗ {{percent}}%",
       "progressDetails": "Fortschrittsdetails",
@@ -1928,7 +2003,8 @@
       "reachableCeilingReasonRarity": "begrenzt durch Seltenheit",
       "reachableCeilingReasonLevel": "begrenzt durch Stufe",
       "reachableCeilingReasonBoth": "begrenzt durch Seltenheit und Stufe",
-      "coveredBy": "Abgedeckt durch das Ziel {{type}} → {{target}}"
+      "coveredBy": "Abgedeckt durch das Ziel {{type}} → {{target}}",
+      "coveredByPriority": "Abgedeckt durch #{{priority}} · {{goal}}"
     },
     "insights": {
       "selectProject": "Wähle ein Projekt",
@@ -1974,6 +2050,7 @@
       "excludedTitle": "Ziele, die nicht in diesem Datum enthalten sind",
       "notEstimated": "Nichts mehr zu farmen, daher keine Farming-Schätzung.",
       "goalLabel": "{{name}} · {{goalType}}",
+      "goalLabelPriority": "#{{priority}} {{name}} · {{goalType}}",
       "unknownGoal": "Unbekanntes Ziel",
       "holdingBackTitle": "Was dich aufhält",
       "holdingBackDescription": "Was kein Farmen löst, danach die Ressourcen, die an deinen gewählten Knoten die meiste Energie kosten.",
@@ -2012,7 +2089,28 @@
       "lockRequiredCampaign_one": "Schließe zuerst {{campaign}} ab (noch {{count}} Kampf)",
       "lockRequiredCampaign_other": "Schließe zuerst {{campaign}} ab (noch {{count}} Kämpfe)",
       "lockPowerLevel": "Erreiche Machtstufe {{required}} (aktuell {{current}})",
-      "createUnlockGoal": "Freischalten-Ziel für {{unit}} anlegen"
+      "createUnlockGoal": "Freischalten-Ziel für {{unit}} anlegen",
+      "materials": {
+        "show": "Anzeigen",
+        "missing": "Fehlend",
+        "required": "Benötigt",
+        "spare": "Übrig",
+        "missingHint": "Was nach Verbrauch deines Bestands in Prioritätsreihenfolge fehlt",
+        "requiredHint": "Alles, was die Ziele brauchen, bevor Bestand verbraucht wird",
+        "spareHint": "Was du besitzt und kein aktives Ziel braucht",
+        "requiredTitle": "Insgesamt benötigt",
+        "spareTitle": "Übrig",
+        "requiredDescription": "Alle Upgrade-Materialien, die diese Ziele brauchen, bevor dein Inventar verbraucht wird. Fähigkeitsmaterialien, Kugeln, EP und Gold stehen unter Fehlend.",
+        "spareDescription": "Upgrade-Materialien, die du besitzt und die kein aktives Ziel braucht, in keinem Projekt: frei für andere Einheiten.",
+        "requiredNone": "Diese Ziele brauchen keine Upgrade-Materialien.",
+        "spareNone": "Jedes Upgrade-Material, das du besitzt, braucht ein aktives Ziel.",
+        "stillMissing": "{{count}} fehlen",
+        "cost": "{{days}} T · {{energy}} Energie",
+        "moreUnits": "+{{count}}",
+        "showMore_one": "{{count}} weiteres anzeigen",
+        "showMore_other": "{{count}} weitere anzeigen",
+        "showFewer": "Weniger anzeigen"
+      }
     },
     "target": {
       "title": "Ziel",
@@ -2063,7 +2161,8 @@
         "cancel": "Abbrechen"
       },
       "sortBlocksReorder": "Die Ziele sind nach Fertigstellung sortiert, daher kannst du sie nicht ziehen, um ihre Priorität zu ändern.",
-      "sortByPriority": "Nach Priorität sortieren"
+      "sortByPriority": "Nach Priorität sortieren",
+      "sortBlocksReorderDuration": "Die Ziele sind nach Dauer sortiert, daher kannst du sie nicht ziehen, um ihre Priorität zu ändern."
     },
     "edit": {
       "title": "Ziel bearbeiten",
@@ -2297,6 +2396,10 @@
         "select": {
           "title": "Ziele auswählen",
           "content": "Tippe auf Ziele auswählen und hake dann Ziele an oder nutze Alle Ziele auswählen. Pausiere, setze fort, füge sie einem Projekt hinzu oder lösche sie gemeinsam über die Leiste unten, und tippe auf Fertig."
+        },
+        "selectDesktop": {
+          "title": "Ziele auswählen",
+          "content": "Hake in der Tabelle Ziele an oder nutze das Kästchen zum Auswählen aller in der Kopfzeile; Umschalt-Klick hakt einen Bereich an. Sobald ein Ziel angehakt ist, pausiert, setzt fort, fügt einem Projekt hinzu oder löscht eine Leiste über der Liste sie gemeinsam; und drücke Esc oder Auswahl aufheben, um neu zu beginnen. In der Kartenansicht klicke zuerst auf Ziele auswählen."
         },
         "createGoal": {
           "title": "Ziel erstellen",

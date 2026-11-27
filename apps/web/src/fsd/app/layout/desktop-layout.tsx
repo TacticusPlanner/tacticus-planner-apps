@@ -218,7 +218,10 @@ function AppSidebar({
   }, [isAuthenticated, onCreateGoal])
 
   return (
-    <Sidebar className="top-12! h-[calc(100svh-3rem)]" collapsible="icon">
+    <Sidebar
+      className="top-(--desktop-top-bar-height)! h-[calc(100svh-var(--desktop-top-bar-height))]"
+      collapsible="icon"
+    >
       <SidebarHeader>
         {/* Rail tools come first: the expand/collapse toggle, then the general tour. */}
         <div
@@ -286,7 +289,7 @@ function RailToggle() {
   return (
     <button
       aria-expanded={open}
-      className="flex h-8 w-full items-center justify-end rounded-xl px-2 text-sidebar-foreground outline-hidden group-data-[collapsible=icon]:justify-start hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-3 focus-visible:ring-sidebar-ring [&>svg]:size-4"
+      className="flex h-8 w-full items-center justify-end rounded-xl px-2 text-sidebar-foreground outline-hidden group-data-[collapsible=icon]:justify-start hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-3 focus-visible:ring-sidebar-ring [&>svg]:size-icon"
       data-slot="sidebar-trigger"
       onClick={toggleSidebar}
       type="button"
@@ -310,6 +313,8 @@ function NavMenuItem({
   const { pathname } = useLocation()
   const compact = useSidebar().state === "collapsed"
   const isActive = matchesNavPath(pathname, item.path)
+  const label = t(item.labelKey)
+  const description = t(item.descriptionKey)
 
   return (
     <SidebarMenuItem>
@@ -317,7 +322,19 @@ function NavMenuItem({
         asChild
         data-testid={`desktop-nav-${item.path.slice(1)}`}
         isActive={isActive}
-        tooltip={t(item.labelKey)}
+        // Compact, the label is hidden, so the tooltip names the section and explains it; expanded,
+        // the label is on screen and the tooltip adds only the description.
+        tooltip={{
+          hidden: false,
+          children: compact ? (
+            <span className="flex flex-col gap-0.5">
+              <span className="font-semibold">{label}</span>
+              <span>{description}</span>
+            </span>
+          ) : (
+            description
+          ),
+        }}
       >
         <Link
           aria-current={pathname === item.path ? "page" : undefined}
@@ -329,7 +346,7 @@ function NavMenuItem({
             {compact ? <NavLiveDot corner item={item} /> : null}
           </span>
           <span>
-            {t(item.labelKey)}
+            {label}
             {compact ? null : <NavLiveDot item={item} />}
           </span>
         </Link>

@@ -9,8 +9,11 @@ import {
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
 
-import { ObjectiveIcon } from "@/entities/legendary-event"
-import { FILTER_CHIP_CLASS_NAME, FiltersControl } from "@/shared/ui"
+import {
+  FILTER_CHIP_CLASS_NAME,
+  FiltersControl,
+  ObjectiveIcon,
+} from "@/shared/ui"
 
 import type {
   LeaderboardControlsState,
@@ -133,7 +136,7 @@ export function LeaderboardControls({
               >
                 {goals.availability === "loading" ? (
                   <>
-                    <Spinner aria-hidden className="size-3" />
+                    <Spinner aria-hidden className="size-icon-sm" />
                     <span className="sr-only">{t("goalsPreview.loading")}</span>
                   </>
                 ) : null}
@@ -192,7 +195,7 @@ export function LeaderboardControls({
                       key={chip.key}
                       value={chip.key}
                     >
-                      <ObjectiveIcon className="size-4" icon={chip.icon} />
+                      <ObjectiveIcon icon={chip.icon} />
                       {chip.label}
                       {chip.count ? (
                         <span

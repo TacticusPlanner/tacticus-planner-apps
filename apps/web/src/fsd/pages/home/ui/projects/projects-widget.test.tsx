@@ -34,25 +34,36 @@ vi.mock("@/entities/project", async (importOriginal) => {
   }
 })
 
+// One result object, as the real hook keeps its result in state between renders.
+const planInsightsResult = {
+  result: {
+    estimates: new Map(),
+    goalDates: new Map(),
+    plannedGoalIds: [],
+    onslaughtWaitDate: null,
+  },
+  loading: false,
+  isError: false,
+}
 vi.mock("@/features/goal-planning/model/insights/use-plan-insights", () => ({
   usePlanInsights: (scope: unknown) => {
     planInsightsMock(scope)
-    return {
-      result: { estimates: new Map() },
-      loading: false,
-      isError: false,
-    }
+    return planInsightsResult
   },
 }))
 
-vi.mock("react-i18next", () => ({
-  initReactI18next: { type: "3rdParty", init: vi.fn() },
-  useTranslation: () => ({
+vi.mock("react-i18next", () => {
+  // One `t`, as the real hook's: the unit-name resolver behind the goal metrics memoises on it.
+  const translation = {
     t: (key: string, values?: Record<string, unknown>) =>
       values ? `${key}:${JSON.stringify(values)}` : key,
     i18n: { language: "en" },
-  }),
-}))
+  }
+  return {
+    initReactI18next: { type: "3rdParty", init: vi.fn() },
+    useTranslation: () => translation,
+  }
+})
 vi.mock("react-router", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-router")>()),
   useNavigate: () => navigateMock,
@@ -89,21 +100,13 @@ describe("ProjectsWidget", () => {
     isMobileRef.current = false
   })
 
-  it("requests an uncapped project list on desktop", () => {
-    useHomeProjectsMock.mockReturnValue({ status: "loading" })
-
-    render(<ProjectsWidget />, { route: "/" })
-
-    expect(useHomeProjectsMock).toHaveBeenCalledWith(null)
-  })
-
-  it("requests a capped (3) project list on mobile", () => {
+  it("reads every project, so Show more needs no other read", () => {
     isMobileRef.current = true
     useHomeProjectsMock.mockReturnValue({ status: "loading" })
 
     render(<ProjectsWidget />, { route: "/" })
 
-    expect(useHomeProjectsMock).toHaveBeenCalledWith(3)
+    expect(useHomeProjectsMock).toHaveBeenCalledWith(null)
   })
 
   it("shows a loading state", () => {
@@ -141,6 +144,13 @@ describe("ProjectsWidget", () => {
 
     render(<ProjectsWidget />, { route: "/" })
 
+    // One line of facts under the name; the units show as portraits, so only goals are counted.
+    expect(screen.getByTestId("project-status-p1")).toHaveTextContent(
+      'goals.project.goalCount:{"count":3}'
+    )
+    expect(screen.getByTestId("project-status-p1")).not.toHaveTextContent(
+      "goals.project.unitCount"
+    )
     screen.getByTestId("home-project-row-p1").click()
     expect(navigateMock).toHaveBeenCalledWith("/plan/goals?project=p1")
     expect(screen.queryByTestId("home-projects-more")).not.toBeInTheDocument()
@@ -172,23 +182,42 @@ describe("ProjectsWidget", () => {
     const portraits = screen.getByTestId("project-unit-portraits")
     const images = portraits.querySelectorAll("img")
     expect(images).toHaveLength(4)
-    expect(images[0]).toHaveClass("size-4", "pointer-coarse:size-5")
+    expect(images[0]).toHaveClass("size-icon")
     expect(portraits).toHaveTextContent("+2")
   })
 
-  it("shows a +N more control that navigates to the projects dashboard", () => {
-    useHomeProjectsMock.mockReturnValue({
-      status: "ready",
-      projects: [project({ projectId: "p1" })],
-      summaries: new Map(),
-      remainingCount: 2,
-    })
+  it.each([
+    [false, 5],
+    [true, 3],
+  ])(
+    "shows Home's card count (mobile %s: %i) of projects, then Show N more expands them in place",
+    async (isMobile, limit) => {
+      isMobileRef.current = isMobile
+      const projects = Array.from({ length: 7 }, (_, index) =>
+        project({ projectId: `p${index}`, name: `Project ${index}` })
+      )
+      useHomeProjectsMock.mockReturnValue({
+        status: "ready",
+        projects,
+        summaries: new Map(),
+        remainingCount: 0,
+      })
 
-    render(<ProjectsWidget />, { route: "/" })
+      render(<ProjectsWidget />, { route: "/" })
+      const rows = () => screen.getAllByTestId(/^home-project-row-/)
+      await waitFor(() => expect(rows()).toHaveLength(limit))
 
-    screen.getByTestId("home-projects-more").click()
-    expect(navigateMock).toHaveBeenCalledWith("/plan/projects")
-  })
+      const more = screen.getByTestId("home-projects-more")
+      expect(more).toHaveTextContent(
+        `home.projects.showMore:{"count":${7 - limit}}`
+      )
+      more.click()
+
+      await waitFor(() => expect(rows()).toHaveLength(7))
+      expect(more).toHaveTextContent("home.projects.showLess")
+      expect(navigateMock).not.toHaveBeenCalled()
+    }
+  )
 
   it("links to all projects from the header", () => {
     useHomeProjectsMock.mockReturnValue({ status: "loading" })
@@ -209,7 +238,17 @@ describe("ProjectsWidget", () => {
       remainingCount: 0,
     })
 
-    it("runs no plan when no listed project has a target", async () => {
+    it("runs the plan for Done by when a project holds a goal, target or not", async () => {
+      planInsightsMock.mockClear()
+      useHomeProjectsMock.mockReturnValue(
+        ready([project({ target: null, goalIds: ["g1"] })])
+      )
+      render(<ProjectsWidget />, { route: "/" })
+      await waitFor(() => expect(planInsightsMock).toHaveBeenCalled())
+      expect(planInsightsMock).toHaveBeenLastCalledWith(null)
+    })
+
+    it("runs no plan when no listed project holds a goal", async () => {
       planInsightsMock.mockClear()
       useHomeProjectsMock.mockReturnValue(
         ready([project({ target: null, goalIds: [] })])
@@ -248,11 +287,11 @@ describe("ProjectsWidget", () => {
         return deadlines?.get("p1")?.status
       }
 
-      const targeted = (eventId: string) =>
+      const targeted = (eventId: string, goalIds = ["g1"]) =>
         ready([
           project({
             target: { kind: "legendaryEvent", eventId },
-            goalIds: [],
+            goalIds,
           }),
         ])
 
@@ -264,11 +303,29 @@ describe("ProjectsWidget", () => {
         expect(planInsightsMock).toHaveBeenLastCalledWith(null)
       })
 
-      it("skips the plan once the deadline turns out unavailable", async () => {
-        useHomeProjectsMock.mockReturnValue(targeted("gone"))
+      it("skips the plan when the targeted project holds no goal", async () => {
+        useHomeProjectsMock.mockReturnValue(targeted("votanUthar", []))
         render(<ProjectsWidget />, { route: "/" })
-        await waitFor(() => expect(resolvedStatus()).toBe("unavailable"))
+        await waitFor(() => expect(resolvedStatus()).toBe("ready"))
         expect(planInsightsMock).toHaveBeenLastCalledWith([])
+      })
+
+      it("shows the deadline chip with its countdown alone, naming the event to screen readers", async () => {
+        useHomeProjectsMock.mockReturnValue(targeted("votanUthar"))
+        render(<ProjectsWidget />, { route: "/" })
+        await waitFor(() =>
+          expect(screen.getByTestId("home-project-target")).toHaveAttribute(
+            "data-state-timing",
+            "upcoming"
+          )
+        )
+        const chip = screen.getByTestId("home-project-target")
+        expect(chip).toHaveTextContent(
+          "goals.project.deadlineChip.short.startsIn"
+        )
+        expect(chip.querySelector(".sr-only")).toHaveTextContent(
+          "goals.project.deadlineChip.startsIn"
+        )
       })
     })
   })

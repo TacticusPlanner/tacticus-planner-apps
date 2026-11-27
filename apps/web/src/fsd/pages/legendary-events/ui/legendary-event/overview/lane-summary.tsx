@@ -4,13 +4,18 @@ import { ChevronRight } from "lucide-react"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { Progress } from "@workspace/ui/components/progress"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 
 import {
   LEGENDARY_EVENT_LANE_IDS,
-  ObjectiveIcon,
   objectiveClearedCounts,
   useObjectiveLabel,
 } from "@/entities/legendary-event"
+import { ObjectiveIcon } from "@/shared/ui"
 import type {
   LaneProgressView,
   LegendaryEvent,
@@ -109,7 +114,7 @@ function LaneSummaryRow({
       // button's accessible description, so assistive technology reads them too.
       aria-describedby={figuresId}
       aria-label={t("laneSummary.open", { lane })}
-      className="flex min-w-0 items-center gap-3 rounded-md px-2 py-2.5 text-left transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="flex min-w-0 items-center gap-3 rounded-md interactive-surface px-2 py-2.5 text-left"
       data-lane={laneId}
       data-testid="lane-summary-row"
       onClick={() => onJumpToLane(laneId)}
@@ -173,7 +178,7 @@ function LaneSummaryRow({
       </span>
       <ChevronRight
         aria-hidden="true"
-        className="size-4 shrink-0 text-muted-foreground"
+        className="size-icon-sm shrink-0 text-muted-foreground"
       />
     </button>
   )
@@ -210,28 +215,31 @@ function LaneObjectivesLine({
           total: number.format(total),
         })
         return (
-          <span
-            className="flex items-center gap-1 text-xs text-muted-foreground"
-            data-objective={objective.index}
-            data-testid="lane-summary-objective"
-            key={objective.index}
-            role="listitem"
-            title={text}
-          >
-            <ObjectiveIcon className="size-4" icon={icon} />
-            <span className="sr-only">{text}</span>
-            <span aria-hidden="true" className="tabular-nums">
-              {number.format(cleared)} / {number.format(total)}
-            </span>
-            <Progress
-              aria-hidden="true"
-              className="h-1 w-8"
-              data-testid="lane-summary-objective-bar"
-              indicatorClassName="bg-(--event-legendary)"
-              max={100}
-              value={total > 0 ? Math.min(100, (cleared / total) * 100) : 0}
-            />
-          </span>
+          <Tooltip key={objective.index}>
+            <TooltipTrigger asChild>
+              <span
+                className="flex items-center gap-1 text-xs text-muted-foreground"
+                data-objective={objective.index}
+                data-testid="lane-summary-objective"
+                role="listitem"
+              >
+                <ObjectiveIcon icon={icon} />
+                <span className="sr-only">{text}</span>
+                <span aria-hidden="true" className="tabular-nums">
+                  {number.format(cleared)} / {number.format(total)}
+                </span>
+                <Progress
+                  aria-hidden="true"
+                  className="h-1 w-8"
+                  data-testid="lane-summary-objective-bar"
+                  indicatorClassName="bg-(--event-legendary)"
+                  max={100}
+                  value={total > 0 ? Math.min(100, (cleared / total) * 100) : 0}
+                />
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{text}</TooltipContent>
+          </Tooltip>
         )
       })}
     </span>

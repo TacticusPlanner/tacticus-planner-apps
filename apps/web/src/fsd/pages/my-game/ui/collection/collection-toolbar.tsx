@@ -11,16 +11,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@workspace/ui/components/toggle-group"
+import { ToggleGroup } from "@workspace/ui/components/toggle-group"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import {
   FILTER_CHIP_CLASS_NAME,
   FiltersControl,
   GroupByControl,
+  HintedToggleGroupItem,
   PageToolbar,
   SearchField,
   SegmentedControl,
@@ -28,9 +26,13 @@ import {
 } from "@/shared/ui"
 
 import {
+  UnitFilterFields,
+  activeUnitFilterCount,
+  defaultUnitFilters,
+} from "@/features/unit-filters"
+import type { UnitFilterOptions } from "@/features/unit-filters"
+import {
   activeFilterCount,
-  activeStandaloneFilterCount,
-  clearedStandaloneFilters,
   collectionLayouts,
   collectionSorts,
   isCollectionSort,
@@ -41,9 +43,7 @@ import type {
   CollectionQuery,
   CollectionQuickFilter,
 } from "../../model/collection-query"
-import type { CollectionOptions } from "../../model/use-collection-options"
 import type { QuickFilterAvailability } from "../../model/use-collection-view"
-import { CollectionFilterFields } from "./collection-filter-fields"
 
 /** The search writes the URL, so it waits for a pause in typing. */
 const SEARCH_DELAY_MS = 200
@@ -53,7 +53,7 @@ export interface CollectionToolbarProps {
   query: CollectionQuery
   update: (patch: Partial<CollectionQuery>) => void
   clear: () => void
-  options: CollectionOptions
+  options: UnitFilterOptions
   rosterAvailable: boolean
   quickFilters: Record<CollectionQuickFilter, QuickFilterAvailability>
   /** How many units each quick filter would list, shown on its chip. */
@@ -121,13 +121,13 @@ export function CollectionToolbar(props: CollectionToolbarProps) {
             value={query.search}
           />
           <FiltersControl
-            count={activeStandaloneFilterCount(query)}
-            onClear={() => update(clearedStandaloneFilters)}
+            count={activeUnitFilterCount(query)}
+            onClear={() => update(defaultUnitFilters)}
             size="form"
             testId="collection-filters"
           >
-            <CollectionFilterFields
-              query={query}
+            <UnitFilterFields
+              filters={query}
               update={update}
               options={options}
               rosterAvailable={rosterAvailable}
@@ -275,17 +275,16 @@ function OwnedOnlyChip({
         onValueChange={(values) =>
           update({ hideUnowned: values.includes("owned") })
         }
-        disabled={!rosterAvailable}
       >
-        <ToggleGroupItem
+        <HintedToggleGroupItem
           value="owned"
           className={FILTER_CHIP_CLASS_NAME}
           aria-describedby={hint ? hintId : undefined}
           data-testid="owned-only-chip"
-          title={hint}
+          disabledReason={hint}
         >
           {t("myGame.collection.toolbar.ownedOnly")}
-        </ToggleGroupItem>
+        </HintedToggleGroupItem>
       </ToggleGroup>
       {hint ? (
         <span id={hintId} className="sr-only">

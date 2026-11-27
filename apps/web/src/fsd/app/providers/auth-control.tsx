@@ -48,8 +48,10 @@ import {
 } from "@/shared/auth"
 import { TourButton, useTourControlledPopoverOpen } from "@/shared/tour"
 
+import { useAccountSettingsRequest } from "./account-settings-request"
 import { useUserJot } from "./userjot-provider"
 import { hasNode } from "@/shared/lib"
+import { TruncatedText } from "@/shared/ui"
 
 type AuthOperation = "api-access" | "sign-out"
 
@@ -90,6 +92,7 @@ export function AuthControl() {
   const { state: accountState } = useCurrentUser()
   const {
     open: openUserJot,
+    openChangelog,
     status: feedbackStatus,
     unreadCount,
   } = useUserJot()
@@ -103,6 +106,11 @@ export function AuthControl() {
   const [manageAccountTab, setManageAccountTab] =
     useState<ManageAccountTab>("integration")
   const [menuOpen, setMenuOpen] = useTourControlledPopoverOpen()
+  // Navigation search's Account settings action opens the same dialog as the account menu's row.
+  useAccountSettingsRequest(() => {
+    setManageAccountTab("integration")
+    setIsManageAccountOpen(true)
+  })
   const install = useAppInstall()
   const installGuide = useInstallGuide("accountMenu", install)
   const handleSignOut = () => {
@@ -134,7 +142,8 @@ export function AuthControl() {
       <div className="flex min-w-0 items-center gap-2">
         <GuestAccountMenu
           changelogUnavailable={feedbackUnavailable}
-          onChangelog={() => openUserJot({ to: "updates" })}
+          onChangelog={openChangelog}
+          onRoadmap={() => openUserJot({ to: "roadmap" })}
           onOpenChange={setMenuOpen}
           open={menuOpen}
         />
@@ -193,11 +202,15 @@ export function AuthControl() {
       onEditName={() => openManageAccount("profile")}
       onFeedback={() => {
         setMenuOpen(false)
-        openUserJot()
+        openUserJot({ to: "feedback" })
       }}
       onChangelog={() => {
         setMenuOpen(false)
-        openUserJot({ to: "updates" })
+        openChangelog()
+      }}
+      onRoadmap={() => {
+        setMenuOpen(false)
+        openUserJot({ to: "roadmap" })
       }}
       changelogUnread={hasUnread}
       feedbackUnavailable={feedbackUnavailable}
@@ -294,7 +307,7 @@ export function AuthControl() {
           >
             <AccountAvatar
               applicationAccountId={applicationAccountId}
-              className="size-6 shrink-0 text-xs"
+              className="size-8 shrink-0 text-xs"
               displayName={accountName}
               pending={identityPending}
             />
@@ -309,19 +322,15 @@ export function AuthControl() {
                   role="status"
                 >
                   <LoaderCircle
-                    className="size-3 animate-spin"
+                    className="size-icon-sm animate-spin"
                     aria-hidden="true"
                   />
                   {t("auth.accountLoading")}
                 </div>
               ) : (
-                <div
-                  className="truncate"
-                  data-testid="auth-account-name"
-                  title={accountName}
-                >
+                <TruncatedText data-testid="auth-account-name">
                   {accountName}
-                </div>
+                </TruncatedText>
               )}
             </div>
           </button>

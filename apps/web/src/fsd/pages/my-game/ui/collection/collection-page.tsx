@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react"
 import { useIsAuthenticated } from "@azure/msal-react"
+import { useLocation } from "react-router"
 import {
   AlertTriangle,
   Eye,
@@ -16,6 +17,7 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@workspace/ui/components/alert"
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
@@ -27,6 +29,8 @@ import {
 } from "@/entities/roster-snapshot"
 import { BulkGoalDialog } from "@/features/goal-planning"
 import { usePlayerDataSyncStatus } from "@/features/player-data-sync"
+import { useUnitFilterOptions } from "@/features/unit-filters"
+import type { UnitFilterOptions } from "@/features/unit-filters"
 import { useSignInRedirect } from "@/shared/auth"
 import { useTourPageSteps } from "@/shared/tour"
 import { EmptyState } from "@/shared/ui"
@@ -36,11 +40,10 @@ import type {
   CollectionListedUnit,
   CollectionRosterState,
 } from "../../model/collection-view"
-import { useCollectionOptions } from "../../model/use-collection-options"
-import type { CollectionOptions } from "../../model/use-collection-options"
 import {
   toBulkGoalUnit,
   useCollectionSelection,
+  opensInSelectMode,
 } from "../../model/collection-selection"
 import type { CollectionSelection } from "../../model/collection-selection"
 import { useCollectionQuery } from "../../model/use-collection-query"
@@ -60,7 +63,7 @@ import { FactionHeader } from "./faction-header"
 import { SelectableUnit } from "./selectable-unit"
 
 // Before the catalog is read the toolbar is hidden anyway; this only keeps its props total.
-const EMPTY_OPTIONS: CollectionOptions = {
+const EMPTY_OPTIONS: UnitFilterOptions = {
   factions: [],
   hits: [],
   movements: [],
@@ -90,19 +93,24 @@ const ungroupedSlots =
  */
 export function CollectionPage() {
   const { t } = useTranslation("common")
-  const options = useCollectionOptions()
+  const options = useUnitFilterOptions()
   const { query, update, clear } = useCollectionQuery(options)
   const isAuthenticated = useIsAuthenticated()
+  const isMobile = useIsMobile()
   const compareQuery = useCompareQuery()
   const { state: compare, toRoster } = useCollectionCompare(compareQuery)
   const snapshots = useRosterSnapshots(isAuthenticated)
   const [takeOpen, setTakeOpen] = useState(false)
   const [manageOpen, setManageOpen] = useState(false)
   const [bulkOpen, setBulkOpen] = useState(false)
-  const selection = useCollectionSelection()
+  const location = useLocation()
+  const selection = useCollectionSelection(
+    opensInSelectMode(location.state, isAuthenticated)
+  )
   const comparing = compare.mode !== "off" && compare.mode !== "guest"
   // Turning Compare on ends select mode and discards the selection.
-  if (comparing && selection.active) selection.end()
+  if (comparing && (selection.active || selection.selected.size > 0))
+    selection.end()
   const bulkUnits = useMemo(
     () => [...selection.selected.values()].map(toBulkGoalUnit),
     [selection.selected]
@@ -140,7 +148,12 @@ export function CollectionPage() {
       hasUnowned,
       hasSnapshotActions: isAuthenticated,
       compareReady: compare.mode === "ready",
-      hasSelectToggle: hasSummary && isAuthenticated && !selection.active,
+      // The desktop Roster has no Select units: its rows always carry checkboxes.
+      hasSelectToggle:
+        hasSummary &&
+        isAuthenticated &&
+        !selection.active &&
+        (applied.view !== "roster" || isMobile),
     })
   )
   const view = state.status === "ready" ? state.view : undefined
@@ -187,9 +200,22 @@ export function CollectionPage() {
   const { quickFilters, retry } = state
   const listed = state.view
   const rosterAvailable = listed.rosterState === "available"
+  // The desktop Roster keeps a checkbox on every row, like the Goals table: no select mode there,
+  // and its bar shows once something is picked.
+  const rosterSelectable =
+    isAuthenticated &&
+    !isMobile &&
+    !comparing &&
+    rosterAvailable &&
+    listed.total > 0 &&
+    listed.query.view === "roster"
   // Select units sits in the toolbar while there are units to pick and select mode is off.
   const canSelect =
-    !comparing && !selection.active && rosterAvailable && listed.total > 0
+    !comparing &&
+    !selection.active &&
+    !rosterSelectable &&
+    rosterAvailable &&
+    listed.total > 0
 
   return (
     <div className="space-y-6" data-testid="collection-page">
@@ -257,6 +283,7 @@ export function CollectionPage() {
       {comparing || listed.groups.length === 0 ? null : !grouped ? (
         listed.query.view === "roster" ? (
           <CollectionRosterList
+            alwaysSelectable={rosterSelectable}
             units={listed.units}
             origins={origins}
             selection={selection}
@@ -270,6 +297,7 @@ export function CollectionPage() {
         )
       ) : listed.query.view === "roster" ? (
         <CollectionRoster
+          alwaysSelectable={rosterSelectable}
           groups={listed.groups}
           showOwned={rosterAvailable}
           origins={origins}
@@ -297,7 +325,8 @@ export function CollectionPage() {
       ) : (
         <NoMatches onClear={clear} />
       )}
-      {selection.active && !comparing ? (
+      {/* A pick survives a switch away from the Roster, so the bar stays while anything is picked. */}
+      {(selection.active || selection.selected.size > 0) && !comparing ? (
         <CollectionSelectBar
           count={selection.selected.size}
           onSelectAll={() =>
@@ -351,7 +380,7 @@ function SnapshotsSignInPrompt() {
       className="flex items-center gap-2 text-sm text-muted-foreground"
       data-testid="snapshots-sign-in-prompt"
     >
-      <History aria-hidden className="size-4 shrink-0" />
+      <History aria-hidden className="size-icon shrink-0" />
       {t("myGame.collection.snapshots.signIn")}
     </p>
   )

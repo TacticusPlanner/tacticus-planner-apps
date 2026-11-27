@@ -1,11 +1,16 @@
 import { useTranslation } from "react-i18next"
 import { cn } from "@workspace/ui/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 
 import { shopCurrencyIcon } from "@/entities/shops/reward"
 import { shopIcon } from "@workspace/game-catalog"
 import type { UpgradeId } from "@workspace/game-domain"
 
-import { EntityIcon, UpgradeIcon } from "@/shared/ui"
+import { EntityIcon, ListDivider, UpgradeIcon } from "@/shared/ui"
 import type { PlanShopPurchase } from "../../model/plan-day-cells"
 import { UnitIcon } from "../resource-card"
 
@@ -34,14 +39,11 @@ export function PlanShopPurchases({
 
   return (
     <>
-      <div
-        className="flex items-center gap-3 text-xs font-medium text-muted-foreground"
+      <ListDivider
         data-testid={`plan-day-${day}-shops-divider`}
-      >
-        <span aria-hidden="true" className="h-px flex-1 bg-border" />
-        <h3>{t("dailies:plan.shops")}</h3>
-        <span aria-hidden="true" className="h-px flex-1 bg-border" />
-      </div>
+        heading="h3"
+        label={t("dailies:plan.shops")}
+      />
       <ul className="space-y-1.5" data-testid={`plan-day-${day}-shops`}>
         {purchases.map((purchase) => {
           const dimmed =
@@ -92,7 +94,7 @@ export function PlanShopPurchases({
               <div className="min-w-0 flex-1 text-xs">
                 <div className="flex items-center gap-1 font-medium">
                   <EntityIcon
-                    size="inline"
+                    size="icon"
                     alt=""
                     className="shrink-0"
                     src={shopIcon(purchase.shopId)}
@@ -102,7 +104,7 @@ export function PlanShopPurchases({
                 <div className="flex items-center gap-1 truncate text-muted-foreground tabular-nums">
                   {material ? (
                     <UpgradeIcon
-                      size="inline"
+                      size="icon"
                       className="shrink-0"
                       id={purchase.rewardType as UpgradeId}
                       rarity="Mythic"
@@ -118,18 +120,20 @@ export function PlanShopPurchases({
                   </span>
                 </div>
               </div>
-              <span
-                className="flex shrink-0 items-center gap-1 text-xs tabular-nums"
-                title={currency}
-              >
-                <EntityIcon
-                  size="inline"
-                  alt=""
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="flex shrink-0 items-center gap-1 text-xs tabular-nums">
+                    <EntityIcon
+                      size="icon"
+                      alt=""
 
-                  src={shopCurrencyIcon(purchase.currency)}
-                />
-                {number.format(spend)}
-              </span>
+                      src={shopCurrencyIcon(purchase.currency)}
+                    />
+                    {number.format(spend)}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{currency}</TooltipContent>
+              </Tooltip>
             </li>
           )
         })}

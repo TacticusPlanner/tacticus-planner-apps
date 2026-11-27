@@ -2,15 +2,19 @@ import { Fragment, useId, useMemo, useState } from "react"
 import type { Ref } from "react"
 import { useTranslation } from "react-i18next"
 import { ShieldPlus } from "lucide-react"
-import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@workspace/ui/components/icon-button"
 import { Input } from "@workspace/ui/components/input"
 import { Switch } from "@workspace/ui/components/switch"
 import { cn } from "@workspace/ui/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 
 import { UnitGoalBadge } from "@/entities/goal"
 import {
   EventUnitChip,
-  ObjectiveIcon,
   ownedUnitChipData,
   unitEffectivePower,
   useObjectiveLabel,
@@ -41,6 +45,7 @@ import { SelectedChip } from "./team-picker-selected-chip"
 import { TeamPickerSort } from "./team-picker-sort"
 import { TeamPickerTileMarkers } from "./team-picker-tile-markers"
 import { TeamPickerUnitState } from "./team-picker-unit-state"
+import { ListDivider, ObjectiveIcon } from "@/shared/ui"
 
 /**
  * The editor's unit picker (design D7): the lane's allowed units as tiles (portrait, name, an owned
@@ -312,18 +317,10 @@ export function TeamUnitPicker({
               <Fragment key={id}>
                 {at === dividerAt ? (
                   <li
-                    className="col-span-full flex items-center gap-2 py-1 text-xs text-muted-foreground"
+                    className="col-span-full"
                     data-testid="team-picker-not-matching-divider"
                   >
-                    <span
-                      aria-hidden="true"
-                      className="h-px flex-1 bg-border"
-                    />
-                    {t("teams.picker.notMatchingDivider")}
-                    <span
-                      aria-hidden="true"
-                      className="h-px flex-1 bg-border"
-                    />
+                    <ListDivider label={t("teams.picker.notMatchingDivider")} />
                   </li>
                 ) : null}
                 <li
@@ -399,45 +396,50 @@ export function TeamUnitPicker({
                     <span className="flex flex-wrap justify-center gap-0.5">
                       {objectives.map((objective) => (
                         <ObjectiveIcon
-                          className="size-4"
+                          className="size-icon-sm"
                           icon={objectiveLabel(objective).icon}
                           key={objective.index}
                           muted={!tile.satisfied.includes(objective.index)}
                         />
                       ))}
                     </span>
-                    <span
-                      className="text-xs text-muted-foreground tabular-nums"
-                      data-testid="team-picker-points"
-                      title={t("teams.picker.pointsScope")}
-                    >
-                      {t("teams.picker.points", {
-                        points: number.format(tile.remainingPoints),
-                      })}
-                    </span>
+                    <Tooltip>
+                      <TooltipTrigger asChild disableTouchToggle>
+                        <span
+                          className="text-xs text-muted-foreground tabular-nums"
+                          data-testid="team-picker-points"
+                        >
+                          {t("teams.picker.points", {
+                            points: number.format(tile.remainingPoints),
+                          })}
+                        </span>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        {t("teams.picker.pointsScope")}
+                      </TooltipContent>
+                    </Tooltip>
                   </button>
                   <TeamPickerTileMarkers
                     tier={hordeTiers?.get(id) ?? null}
                     traits={tile.unit.traits}
                   />
-                  <Button
-                    aria-label={t(
+                  <IconButton
+                    aria-pressed={isReserve}
+                    className="absolute top-0.5 right-0.5"
+                    data-testid="team-picker-reserve"
+                    label={t(
                       isReserve
                         ? "teams.picker.unsetReserve"
                         : "teams.picker.setReserve",
                       { name }
                     )}
-                    aria-pressed={isReserve}
-                    className="absolute top-0.5 right-0.5"
-                    data-testid="team-picker-reserve"
                     onClick={() => onToggleReserve(id)}
                     size="icon-xs"
-                    title={t("teams.reserve")}
                     type="button"
                     variant={isReserve ? "secondary" : "ghost"}
                   >
                     <ShieldPlus />
-                  </Button>
+                  </IconButton>
                 </li>
               </Fragment>
             )

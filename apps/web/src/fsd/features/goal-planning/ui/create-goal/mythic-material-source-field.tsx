@@ -90,12 +90,7 @@ export function MythicMaterialSourceField({
             key={currency}
           >
             {icon ? (
-              <EntityIcon
-                size="inline"
-                alt=""
-                className="shrink-0"
-                src={icon}
-              />
+              <EntityIcon size="icon" alt="" className="shrink-0" src={icon} />
             ) : null}
             {t("goals.create.acquisitionSources.shopCurrencySpend", {
               amount,
@@ -136,7 +131,7 @@ function MaterialSection({
         type="button"
       >
         <UpgradeIcon
-          size="inline"
+          size="icon"
           className="shrink-0"
           id={materialId as UpgradeId}
           rarity="Mythic"
@@ -144,7 +139,7 @@ function MaterialSection({
         <span className="flex-1">
           {t(materialId, { defaultValue: materialId })}
         </span>
-        <Chevron className="size-4 shrink-0 text-muted-foreground" />
+        <Chevron className="size-icon-sm shrink-0 text-muted-foreground" />
       </button>
       {expanded ? <div className="grid gap-2">{children}</div> : null}
     </div>

@@ -79,6 +79,7 @@ export function InsightsPage() {
         entityType: member.goal.entityType,
         entityId: member.goal.entityId,
         goalType: member.goal.goalType,
+        globalPriority: member.goal.globalPriority,
       },
     ])
   )
@@ -187,7 +188,14 @@ export function InsightsPage() {
               />
             </div>
           </div>
-          <InsightsMissing missing={result.missing} totals={result.totals} />
+          <InsightsMissing
+            goalInfoById={goalInfoById}
+            missing={result.missing}
+            projectId={projectId}
+            spareUpgrades={result.spareUpgrades}
+            totals={result.totals}
+            upgrades={result.upgradeMaterials}
+          />
         </>
       )}
     </div>
@@ -210,7 +218,7 @@ function InsightsLocationsControl({
       options={INSIGHTS_LOCATIONS.map((option) => ({
         value: option,
         label: t(`goals.insights.locations.${option}`),
-        title: t(`goals.insights.locations.${option}Hint`),
+        hint: t(`goals.insights.locations.${option}Hint`),
         testId: `insights-locations-${option}`,
       }))}
       testId="insights-locations"

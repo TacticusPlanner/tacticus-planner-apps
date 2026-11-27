@@ -5,6 +5,7 @@ export { progressionText } from "./progression-text"
 export { EntityIcon } from "./entity-icon"
 export {
   entityIconClassName,
+  portraitBadgeSize,
   portraitClassName,
   type EntityIconSize,
   type PortraitSize,
@@ -13,6 +14,9 @@ export { CampaignLocationName } from "./campaign-location-name"
 export { IconLine } from "./icon-line"
 export { HowToRead } from "./how-to-read"
 export { IconCount } from "./icon-count"
+export { HintLines, HintTrigger } from "./hint-trigger"
+export { HintedToggleGroupItem } from "./hinted-toggle-group-item"
+export { TruncatedText } from "./truncated-text"
 export { energyIconUrl } from "./energy-icon"
 export { UpgradeIcon } from "./upgrade-icon"
 export { RankBadge } from "./rank-badge"
@@ -49,7 +53,12 @@ export {
 export { closestOverlayContent } from "./overlay-content"
 export { DetailsOverlay, DetailsSheet } from "./details-sheet"
 export { EventIcon } from "./event-icon"
+export { LiveBadge, LiveDot } from "./live-badge"
+export { CountdownChip } from "./countdown-chip"
 export { SortableList, type SortableRenderProps } from "./sortable-list"
+export { DragGrip, SORTABLE_ITEM_GROUP } from "./drag-grip"
+export { FLOATING_BAR_SURFACE, FloatingBar } from "./floating-bar"
+export { ListDivider } from "./list-divider"
 export { NumberStepper } from "./number-stepper"
 export { LevelChart } from "./level-chart"
 export { describeSeries } from "./level-chart.model"
@@ -81,3 +90,5 @@ export {
   ToolbarField,
 } from "./page-toolbar"
 export { useViewPlacement } from "./view-placement"
+export { ObjectiveIcon } from "./objective-icon"
+export type { ObjectiveIconSpec } from "./objective-icon"

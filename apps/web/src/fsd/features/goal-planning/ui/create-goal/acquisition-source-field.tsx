@@ -101,7 +101,7 @@ export function AcquisitionSourceField({
 
   const shardsPerDayNote = (shards: number, mythic: boolean) => (
     <span className="flex items-center gap-1.5">
-      <EntityIcon size="inline" alt="" className="shrink-0" src={SHARD_ICON} />
+      <EntityIcon size="icon" alt="" className="shrink-0" src={SHARD_ICON} />
       {t(
         mythic
           ? "goals.create.acquisitionSources.shardsPerDayMythic"
@@ -282,12 +282,12 @@ function SourceGroup({
           aria-label={t("goals.create.acquisitionSources.toggleGroup", {
             group: label,
           })}
-          className="relative rounded-full p-1 text-muted-foreground after:absolute after:-inset-1 hover:bg-muted"
+          className="relative rounded-full interactive-surface p-1 text-muted-foreground after:absolute after:-inset-1"
           data-testid={`create-goal-acquisition-group-${testId}-header`}
           onClick={() => setExpanded((current) => !current)}
           type="button"
         >
-          <Chevron className="size-4 shrink-0" />
+          <Chevron className="size-icon-sm shrink-0" />
         </button>
       </div>
       {hasNode(headerNote) ? (
@@ -336,14 +336,14 @@ export function ShopOfferRow({
         <span className="flex items-center gap-1.5">
           {isShardOffer(offer) ? (
             <EntityIcon
-              size="inline"
+              size="icon"
               alt=""
               className="shrink-0"
               src={SHARD_ICON}
             />
           ) : (
             <UpgradeIcon
-              size="inline"
+              size="icon"
               className="shrink-0"
               id={offer.rewardType as UpgradeId}
               rarity="Mythic"
@@ -354,7 +354,7 @@ export function ShopOfferRow({
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           {currencyIcon ? (
             <EntityIcon
-              size="inline"
+              size="icon"
               alt=""
               className="shrink-0"
               src={currencyIcon}

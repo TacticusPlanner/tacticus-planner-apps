@@ -7,6 +7,7 @@ import { ChevronDown } from "lucide-react"
 import {
   characterIcon,
   factionIcon,
+  mowBadgeIcon,
   mowIcon,
   progressionVisual,
   rankIcon,
@@ -16,7 +17,7 @@ import { progressionRarity } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { CompactStars, EntityIcon } from "@/shared/ui"
+import { CompactStars, EntityIcon, TruncatedText } from "@/shared/ui"
 
 import type {
   OwnedUnitTileData,
@@ -89,10 +90,9 @@ export function UnitRosterRow({
           aria-label={label}
           aria-expanded={expanded}
           aria-controls={panelId}
-          title={unit.name}
           onClick={onToggle}
           className={cn(
-            "grid h-12 w-full items-center gap-x-1.5 rounded-md px-2 text-left transition-colors hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-primary",
+            "grid h-12 w-full items-center gap-x-1.5 rounded-md interactive-surface px-2 text-left",
             faction ? expandableColumnsWithFaction : expandableColumns
           )}
         >
@@ -111,7 +111,7 @@ export function UnitRosterRow({
           <ChevronDown
             aria-hidden
             className={cn(
-              "size-4 text-muted-foreground transition-transform motion-reduce:transition-none",
+              "size-icon-sm text-muted-foreground transition-transform motion-reduce:transition-none",
               expanded && "rotate-180"
             )}
           />
@@ -167,23 +167,13 @@ export function UnitRosterRow({
       to={link.to}
       state={link.state}
       aria-label={label}
-      title={unit.name}
       {...rootData}
-      className={cn(
-        layout,
-        "rounded-md transition-colors hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-primary"
-      )}
+      className={cn(layout, "rounded-md interactive-surface")}
     >
       {content}
     </Link>
   ) : (
-    <div
-      role="group"
-      aria-label={label}
-      title={unit.name}
-      {...rootData}
-      className={layout}
-    >
+    <div role="group" aria-label={label} {...rootData} className={layout}>
       {content}
     </div>
   )
@@ -206,7 +196,7 @@ function Portrait({ unit }: { unit: UnitTileUnit }) {
   return (
     <span
       className={cn(
-        "block size-7 overflow-hidden rounded-full bg-portrait",
+        "block size-icon-lg overflow-hidden rounded-full bg-portrait",
         owned
           ? "border-2"
           : "border-2 border-dashed border-border opacity-60 grayscale"
@@ -234,20 +224,29 @@ function Portrait({ unit }: { unit: UnitTileUnit }) {
 
 function Name({ unit }: { unit: UnitTileUnit }) {
   return (
-    <span
+    <TruncatedText
       className={cn(
-        "min-w-0 truncate text-sm font-semibold",
+        "min-w-0 text-sm font-semibold",
         unit.data.state !== "owned" && "text-muted-foreground"
       )}
+      data-testid="unit-row-name"
     >
       {unit.name}
-    </span>
+    </TruncatedText>
   )
 }
 
 function RankCell({ kind, data }: { kind: UnitKind; data: OwnedUnitTileData }) {
-  return kind === "character" && data.rank ? (
-    <span className="block size-6" data-testid="unit-row-rank">
+  if (kind === "mow") {
+    // No rank: the game's MoW badge marks it apart from the characters around it.
+    return (
+      <span className="block size-icon-md" data-testid="unit-row-mow-badge">
+        <EntityIcon src={mowBadgeIcon()} alt="" className="size-full" />
+      </span>
+    )
+  }
+  return data.rank ? (
+    <span className="block size-icon-md" data-testid="unit-row-rank">
       <EntityIcon src={rankIcon(data.rank)} alt="" className="size-full" />
     </span>
   ) : (
@@ -349,7 +348,7 @@ function ExpandedPanel({
               }
             >
               <EntityIcon
-                size="inline"
+                size="icon"
                 src={shardIcon(
                   usesMythicShards(owned.progression) ? "Mythic" : "Regular"
                 )}

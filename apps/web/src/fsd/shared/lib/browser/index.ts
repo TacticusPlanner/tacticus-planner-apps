@@ -5,12 +5,28 @@ export {
   setErrorReporter,
 } from "./report-error"
 export { isMacPlatform } from "./is-mac-platform"
-export { useLongPress } from "./use-long-press"
 export {
-  accountStorageKey,
-  accountStoragePrefix,
-  migrateLegacyAccountKeys,
+  isLocalStorageEvent,
+  safeSessionStorage,
   safeStorage,
 } from "./safe-storage"
+export {
+  sessionStorageKeys,
+  staleReloadKey,
+  storageKeys,
+  userStoragePrefix,
+  type StorageKey,
+} from "./storage-keys"
+export { migrateStorageOnStart } from "./migrate-storage-on-start"
+export {
+  readPreference,
+  storedPreference,
+  useStoredFlag,
+  useStoredPreference,
+  writePreference,
+  type StoredPreference,
+} from "./stored-preference"
 export { usePersistedSelection } from "./use-persisted-selection"
 export { useSearchParamState } from "./use-search-param-state"
+export { useCoarsePointer } from "./use-coarse-pointer"
+export { readNow, useNow } from "./use-now"

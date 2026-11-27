@@ -158,7 +158,7 @@ describe("selectHomeEvents", () => {
     ])
   })
 
-  it("lists every running Home Screen Event", () => {
+  it("lists every running Home Screen Event, soonest end first", () => {
     const bloodTithe = hse(
       "hse-global-blood-tithe",
       "2026-10-02T08:00:00Z",
@@ -171,12 +171,50 @@ describe("selectHomeEvents", () => {
     })
 
     expect(summary(events.live)).toEqual([
-      ["hse-global-blood-tithe", true],
       ["hse-machine-hunt", true],
+      ["hse-global-blood-tithe", true],
     ])
   })
 
-  it("lists a live Incursion as live, after the other live events", () => {
+  it("orders live events by end, then start, then type, so events with one window sit together", () => {
+    // Three events end together (a Campaign Event, two HSEs); the Legendary Event ends later.
+    const endsAt = "2026-10-07T08:00:00Z"
+    const bloodTithe = hse(
+      "hse-global-blood-tithe",
+      "2026-10-02T08:00:00Z",
+      endsAt
+    )
+    const skullHarvest = hse(
+      "hse-skull-harvest",
+      "2026-10-02T08:00:00Z",
+      endsAt
+    )
+    const events = selectHomeEvents({
+      homeScreen: {
+        live: [skullHarvest, machineHunt, bloodTithe],
+        upcoming: [],
+      },
+      legendary: { events: [lysander], progress: [] },
+      campaignEvent: {
+        status: "live",
+        startMs: Date.parse("2026-10-02T08:00:00Z"),
+        endMs: Date.parse(endsAt),
+        campaignId: null,
+        confirmed: true,
+      },
+      nowMs: Date.parse("2026-10-03T12:00:00Z"),
+    })
+
+    expect(summary(events.live)).toEqual([
+      ["hse-machine-hunt", true],
+      ["astarLysander", true],
+      ["campaignEvent", true],
+      ["hse-global-blood-tithe", true],
+      ["hse-skull-harvest", true],
+    ])
+  })
+
+  it("lists a live Incursion as live, by its end among the other live events", () => {
     const events = selectHomeEvents({
       homeScreen: { live: [machineHunt], upcoming: [] },
       legendary: null,
@@ -189,10 +227,10 @@ describe("selectHomeEvents", () => {
     })
 
     expect(summary(events.live)).toEqual([
-      ["hse-machine-hunt", true],
       ["incursion", true],
+      ["hse-machine-hunt", true],
     ])
-    expect(events.live[1]).toMatchObject({ destination: "/my-game/incursions" })
+    expect(events.live[0]).toMatchObject({ destination: "/my-game/incursions" })
     expect(events.upcoming).toEqual([])
   })
 
@@ -205,7 +243,11 @@ describe("selectHomeEvents", () => {
     const events = selectHomeEvents({
       homeScreen: null,
       legendary: null,
-      campaignEvent: { ...window, campaignId: "eventCampaign1" },
+      campaignEvent: {
+        ...window,
+        campaignId: "eventCampaign1",
+        confirmed: true,
+      },
       incursion: window,
       nowMs: Date.parse("2026-10-03T12:00:00Z"),
     })
@@ -217,6 +259,27 @@ describe("selectHomeEvents", () => {
     expect(events.live[0]).toMatchObject({
       campaignId: "eventCampaign1",
       destination: "/my-game/campaign-events",
+      endConfirmed: true,
+    })
+  })
+
+  it("marks a projected Campaign Event window's end as unconfirmed", () => {
+    const events = selectHomeEvents({
+      homeScreen: null,
+      legendary: null,
+      campaignEvent: {
+        status: "live",
+        startMs: Date.parse("2026-10-02T00:00:00Z"),
+        endMs: Date.parse("2026-10-05T00:00:00Z"),
+        campaignId: "eventCampaign1",
+        confirmed: false,
+      },
+      nowMs: Date.parse("2026-10-03T12:00:00Z"),
+    })
+
+    expect(events.live[0]).toMatchObject({
+      type: "campaignEvent",
+      endConfirmed: false,
     })
   })
 
@@ -230,6 +293,7 @@ describe("selectHomeEvents", () => {
         endMs: Date.parse("2026-10-09T00:00:00Z"),
         // A stale sync names the previous event; it is not this one.
         campaignId: "eventCampaign1",
+        confirmed: true,
       },
       nowMs: Date.parse("2026-10-03T12:00:00Z"),
     })
@@ -241,7 +305,7 @@ describe("selectHomeEvents", () => {
     expect(events.upcoming[0]).toMatchObject({ campaignId: null })
   })
 
-  it("lists a live Quest Event after the other live events, linking to the Quest tab", () => {
+  it("lists a live Quest Event by its end, linking to the Quest tab", () => {
     const events = selectHomeEvents({
       homeScreen: { live: [machineHunt], upcoming: [] },
       legendary: null,
@@ -270,8 +334,8 @@ describe("selectHomeEvents", () => {
     })
 
     expect(summary(events.live)).toEqual([
-      ["hse-machine-hunt", true],
       ["incursion", true],
+      ["hse-machine-hunt", true],
       ["quest", true],
     ])
     expect(events.live[2]).toMatchObject({
@@ -527,6 +591,7 @@ describe("collapseUpcoming", () => {
         startMs: Date.parse("2026-10-05T00:00:00Z"),
         endMs: Date.parse("2026-10-08T00:00:00Z"),
         campaignId: null,
+        confirmed: true,
       },
       incursion: {
         status: "upcoming",
@@ -538,7 +603,7 @@ describe("collapseUpcoming", () => {
     })
 
     expect(events.upcoming).toHaveLength(4)
-    expect(summary(collapseUpcoming(events))).toEqual([
+    expect(summary(collapseUpcoming(events, 3))).toEqual([
       ["hse-a", false],
       ["campaignEvent", false],
       ["incursion", false],
@@ -554,6 +619,7 @@ describe("collapseUpcoming", () => {
         startMs: Date.parse("2026-10-05T00:00:00Z"),
         endMs: Date.parse("2026-10-08T00:00:00Z"),
         campaignId: null,
+        confirmed: true,
       },
       incursion: {
         status: "upcoming",
@@ -563,10 +629,68 @@ describe("collapseUpcoming", () => {
       nowMs,
     })
 
-    expect(summary(collapseUpcoming(events))).toEqual([
+    expect(summary(collapseUpcoming(events, 3))).toEqual([
       ["hse-a", false],
       ["campaignEvent", false],
       ["votanUthar", false],
     ])
+  })
+})
+
+const guildWarPhase = (
+  kind: "preparation" | "war",
+  war: number,
+  start: string
+) => ({
+  phase: kind,
+  war,
+  season: 29,
+  startMs: Date.parse(start),
+  endMs: Date.parse(start) + 36 * 3_600_000,
+})
+
+describe("selectHomeEvents Guild War", () => {
+  it("links every phase to Offense, preparation too", () => {
+    const events = selectHomeEvents({
+      homeScreen: null,
+      legendary: null,
+      guildWar: {
+        live: guildWarPhase("war", 1, "2026-11-28T09:00:00Z"),
+        next: guildWarPhase("preparation", 2, "2026-11-29T21:00:00Z"),
+      },
+      nowMs: Date.parse("2026-11-29T12:00:00Z"),
+    })
+    expect(events.live).toEqual([
+      expect.objectContaining({
+        type: "guildWar",
+        phase: "war",
+        war: 1,
+        live: true,
+        destination: "/guild/war/offense",
+      }),
+    ])
+    expect(events.upcoming).toEqual([
+      expect.objectContaining({
+        type: "guildWar",
+        phase: "preparation",
+        war: 2,
+        live: false,
+        destination: "/guild/war/offense",
+      }),
+    ])
+  })
+
+  it("adds no row for a missing phase", () => {
+    const events = selectHomeEvents({
+      homeScreen: null,
+      legendary: null,
+      guildWar: {
+        live: null,
+        next: guildWarPhase("preparation", 1, "2026-11-27T09:00:00Z"),
+      },
+      nowMs: Date.parse("2026-11-26T12:00:00Z"),
+    })
+    expect(events.live).toEqual([])
+    expect(events.upcoming).toHaveLength(1)
   })
 })

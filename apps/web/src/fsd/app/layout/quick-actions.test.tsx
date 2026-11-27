@@ -43,58 +43,44 @@ const signInRedirect = vi.hoisted(() => ({
   disabled: false,
   checkingSignIn: false,
 }))
+const signOut = vi.hoisted(() => vi.fn(() => Promise.resolve()))
 vi.mock("@/shared/auth", () => ({
   useSignInRedirect: () => signInRedirect,
+  signOut,
 }))
 
-import { filterQuickActions } from "./quick-actions"
+const msal = vi.hoisted(() => ({
+  accounts: [{ homeAccountId: "account-1" }],
+  inProgress: "none",
+  instance: { getActiveAccount: () => null },
+}))
+vi.mock("@azure/msal-react", () => ({ useMsal: () => msal }))
+
+const setTheme = vi.hoisted(() => vi.fn())
+vi.mock("@/shared/theme", () => ({ useTheme: () => ({ setTheme }) }))
+
+const requestAccountSettings = vi.hoisted(() => vi.fn())
+vi.mock("../providers/account-settings-request", () => ({
+  requestAccountSettings,
+}))
+
 import type { QuickAction } from "./quick-actions"
 import { useQuickActions } from "./use-quick-actions"
 import { hasNode } from "@/shared/lib"
 
-const action = (overrides: Partial<QuickAction>): QuickAction => ({
-  id: "sync",
-  icon: (() => null) as unknown as QuickAction["icon"],
-  label: "Sync with Tacticus",
-  description: "Refresh your Planner",
-  keywords: ["api"],
-  ...overrides,
-})
-
-describe("filterQuickActions", () => {
-  const actions = [
-    action({}),
-    action({
-      id: "createProject",
-      label: "New project",
-      description: "Blank form",
-      keywords: [],
-    }),
-  ]
-
-  it("keeps everything for an empty or whitespace-only query", () => {
-    expect(filterQuickActions(actions, "")).toHaveLength(2)
-    expect(filterQuickActions(actions, "   ")).toHaveLength(2)
-  })
-
-  it("matches trimmed, case-insensitive label, description, and keyword text", () => {
-    expect(filterQuickActions(actions, " PROJECT ")).toEqual([actions[1]])
-    expect(filterQuickActions(actions, "refresh")).toEqual([actions[0]])
-    expect(filterQuickActions(actions, "  Api ")).toEqual([actions[0]])
-  })
-
-  it("returns nothing when no action matches", () => {
-    expect(filterQuickActions(actions, "zzz")).toEqual([])
-  })
-})
-
 describe("useQuickActions", () => {
   const onCreateGoal = vi.fn()
   const onCreateProject = vi.fn()
+  const onCreateGoalFor = vi.fn()
   const setup = (isAuthenticated = true) =>
     renderHook(
       (props: { isAuthenticated: boolean }) =>
-        useQuickActions({ ...props, onCreateGoal, onCreateProject }),
+        useQuickActions({
+          ...props,
+          onCreateGoal,
+          onCreateGoalFor,
+          onCreateProject,
+        }),
       { initialProps: { isAuthenticated } }
     )
   const ids = (result: { current: { actions: QuickAction[] } }) =>
@@ -106,9 +92,11 @@ describe("useQuickActions", () => {
     Object.assign(sync, { isSyncing: false })
     Object.assign(userJot, { status: "ready" })
     signInRedirect.disabled = false
+    msal.inProgress = "none"
+    document.documentElement.classList.remove("dark")
   })
 
-  it("lists the five actions in order for a signed-in user on a page with a tour", () => {
+  it("lists the actions in order for a signed-in user on a page with a tour", () => {
     const { result } = setup()
 
     expect(ids(result)).toEqual([
@@ -116,8 +104,16 @@ describe("useQuickActions", () => {
       "createProject",
       "sync",
       "feedback",
+      "reportBug",
       "tourPage",
+      "switchTheme",
+      "accountSettings",
+      "signOut",
     ])
+    // Listed only when searched for, so the resting list stays short.
+    expect(
+      result.current.actions.filter((a) => a.searchOnly).map((a) => a.id)
+    ).toEqual(["reportBug", "switchTheme", "accountSettings", "signOut"])
     expect(
       result.current.actions.every((a) => !hasNode(a.disabledReason))
     ).toBe(true)
@@ -127,7 +123,13 @@ describe("useQuickActions", () => {
     tour.hasPageTour = false
     const { result } = setup(false)
 
-    expect(ids(result)).toEqual(["signIn", "signUp", "feedback"])
+    expect(ids(result)).toEqual([
+      "signIn",
+      "signUp",
+      "feedback",
+      "reportBug",
+      "switchTheme",
+    ])
   })
 
   it("runs the guest's sign-in and sign-up redirects", () => {
@@ -182,6 +184,9 @@ describe("useQuickActions", () => {
     expect(byId("feedback")?.disabledReason).toBe(
       "nav.quickActions.feedbackUnavailable"
     )
+    expect(byId("reportBug")?.disabledReason).toBe(
+      "nav.quickActions.feedbackUnavailable"
+    )
     expect(byId("tourPage")?.disabledReason).toBe(
       "nav.quickActions.tourRunning"
     )
@@ -212,8 +217,64 @@ describe("useQuickActions", () => {
 
     expect(onCreateGoal).toHaveBeenCalledTimes(1)
     expect(sync.syncNow).toHaveBeenCalledTimes(1)
-    expect(userJot.open).toHaveBeenCalledTimes(1)
+    expect(userJot.open).toHaveBeenCalledExactlyOnceWith({ to: "feedback" })
     expect(tour.startPageTour).toHaveBeenCalledTimes(1)
+  })
+
+  it("opens the widget's submit form from Report a bug", () => {
+    const { result } = setup()
+
+    result.current.select("reportBug")
+    act(() => result.current.flush())
+
+    expect(userJot.open).toHaveBeenCalledWith({
+      to: "feedback",
+      compose: true,
+    })
+  })
+
+  it("switches to the theme opposite the one showing", () => {
+    document.documentElement.classList.add("dark")
+    const { result } = setup()
+
+    result.current.select("switchTheme")
+    act(() => result.current.flush())
+
+    expect(setTheme).toHaveBeenCalledExactlyOnceWith("light")
+  })
+
+  it("opens Account settings and signs out of the active account", () => {
+    const { result } = setup()
+
+    result.current.select("accountSettings")
+    act(() => result.current.flush())
+    result.current.select("signOut")
+    act(() => result.current.flush())
+
+    expect(requestAccountSettings).toHaveBeenCalledTimes(1)
+    expect(signOut).toHaveBeenCalledExactlyOnceWith(msal.instance, "account-1")
+  })
+
+  it("disables Sign out while an account interaction is running", () => {
+    msal.inProgress = "logout"
+    const { result } = setup()
+
+    expect(result.current.select("signOut")).toBe(false)
+    expect(
+      result.current.actions.find((a) => a.id === "signOut")?.disabledReason
+    ).toBe("nav.quickActions.accountBusy")
+  })
+
+  it("opens the goal form for a unit once, and only for a signed-in user", () => {
+    const unit = { entityType: "Character", entityId: "ultraCalgar" } as const
+    const { result, rerender } = setup()
+
+    expect(result.current.select({ createGoalFor: unit as never })).toBe(true)
+    act(() => result.current.flush())
+    expect(onCreateGoalFor).toHaveBeenCalledExactlyOnceWith(unit)
+
+    rerender({ isAuthenticated: false })
+    expect(result.current.select({ createGoalFor: unit as never })).toBe(false)
   })
 
   it("re-checks eligibility at dispatch: authentication lost after selection", () => {

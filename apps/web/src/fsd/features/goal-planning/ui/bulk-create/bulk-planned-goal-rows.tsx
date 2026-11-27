@@ -99,7 +99,7 @@ function PlannedRow({
         {hasNode(start) && hasNode(end) ? (
           <>
             {start}
-            <ArrowRight className="size-3.5 shrink-0" />
+            <ArrowRight className="size-icon-sm shrink-0" />
             {end}
           </>
         ) : null}
@@ -119,7 +119,7 @@ function ProgressionIcons({ progression }: { progression: Progression }) {
 }
 
 function RankIcon({ rank }: { rank: Rank }) {
-  return <EntityIcon size="inline" alt="" src={rankIcon(rank)} />
+  return <EntityIcon size="icon" alt="" src={rankIcon(rank)} />
 }
 
 function Level({ value }: { value: number }) {

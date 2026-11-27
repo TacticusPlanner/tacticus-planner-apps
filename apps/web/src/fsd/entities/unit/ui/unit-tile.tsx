@@ -4,6 +4,7 @@ import {
   characterIcon,
   factionIcon,
   lockIcon,
+  mowBadgeIcon,
   mowIcon,
   progressionVisual,
   rankIcon,
@@ -12,7 +13,7 @@ import {
 import { progressionRarity } from "@workspace/game-domain"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { EntityIcon, entityIconClassName } from "@/shared/ui"
+import { EntityIcon, TruncatedText, entityIconClassName } from "@/shared/ui"
 
 import type {
   OwnedUnitTileData,
@@ -93,25 +94,26 @@ export function UnitTile({
             data-testid="unit-tile-faction"
             data-faction={faction.id}
           >
-            <EntityIcon size="badge-sm" src={factionIcon(faction.id)} alt="" />
+            <EntityIcon size="icon-sm" src={factionIcon(faction.id)} alt="" />
           </span>
         ) : null}
         {owned ? (
           <PortraitOverlays kind={unit.kind} data={owned} />
         ) : (
           <span className="absolute -top-1 -right-1 grid size-5.5 place-items-center rounded-full bg-overlay text-overlay-foreground">
-            <EntityIcon size="badge-sm" src={lockIcon()} alt="" />
+            <EntityIcon size="icon-sm" src={lockIcon()} alt="" />
           </span>
         )}
       </div>
-      <span
+      <TruncatedText
         className={cn(
-          "mt-1.5 w-full truncate text-center text-xs/4 font-semibold",
+          "mt-1.5 w-full text-center text-xs/4 font-semibold",
           !owned && "text-muted-foreground"
         )}
+        data-testid="unit-tile-name"
       >
         {unit.name}
-      </span>
+      </TruncatedText>
       <div className="mt-1 h-11 w-full">
         {owned ? (
           <OwnedDetails kind={unit.kind} data={owned} />
@@ -123,7 +125,6 @@ export function UnitTile({
   )
   const rootProps = {
     "aria-label": label,
-    title: unit.name,
     "data-testid": testId,
     "data-state": data.state,
   }
@@ -134,11 +135,7 @@ export function UnitTile({
       to={link.to}
       state={link.state}
       {...rootProps}
-      className={cn(
-        layout,
-        "rounded-lg transition-colors hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-primary",
-        className
-      )}
+      className={cn(layout, "rounded-lg interactive-surface", className)}
     >
       {content}
     </Link>
@@ -168,12 +165,7 @@ function PortraitOverlays({
         >
           {visual.kind === "stars" ? (
             Array.from({ length: visual.count }, (_, index) => (
-              <EntityIcon
-                size="badge-sm"
-                key={index}
-                src={visual.icon}
-                alt=""
-              />
+              <EntityIcon size="icon-sm" key={index} src={visual.icon} alt="" />
             ))
           ) : (
             <EntityIcon
@@ -190,11 +182,24 @@ function PortraitOverlays({
         <span
           className={cn(
             "absolute -bottom-1.5 -left-1.5 drop-shadow-[0_1px_2px_rgb(0_0_0/0.7)]",
-            entityIconClassName("badge-md")
+            entityIconClassName("icon")
           )}
           data-testid="unit-tile-rank"
         >
           <EntityIcon src={rankIcon(data.rank)} alt="" className="size-full" />
+        </span>
+      ) : null}
+      {/* A Machine of War has no rank: the game's MoW badge marks it there instead, so it stands
+          apart from the characters it is listed with. */}
+      {kind === "mow" ? (
+        <span
+          className={cn(
+            "absolute -bottom-1.5 -left-1.5 drop-shadow-[0_1px_2px_rgb(0_0_0/0.7)]",
+            entityIconClassName("icon")
+          )}
+          data-testid="unit-tile-mow-badge"
+        >
+          <EntityIcon src={mowBadgeIcon()} alt="" className="size-full" />
         </span>
       ) : null}
       {usesMythicShards(data.progression) ? (

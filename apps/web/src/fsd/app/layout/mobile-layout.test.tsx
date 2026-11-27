@@ -11,6 +11,32 @@ import { lazy } from "react"
 import { Link, MemoryRouter, Route, Routes } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+// The list loads lazily in the app; tests render it directly so they can query it synchronously.
+vi.mock("./navigation-palette-lazy", async () => ({
+  LazyNavigationPalette: (await import("./navigation-palette"))
+    .NavigationPalette,
+  preloadNavigationPalette: () => {},
+}))
+
+// The catalog-backed entity index reads IndexedDB through React Query; these tests give it directly.
+const entityIndex = vi.hoisted(() => ({
+  entities: [] as import("./entity-search").SearchEntity[],
+}))
+vi.mock("./use-entity-search-index", () => ({
+  useEntitySearchIndex: () => entityIndex.entities,
+}))
+
+const analytics = vi.hoisted(() => ({ captureEvent: vi.fn() }))
+vi.mock("@/shared/analytics", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/analytics")>()),
+  useAnalyticsActions: () => ({
+    captureEvent: analytics.captureEvent,
+    clearIdentity: () => {},
+    identifyUser: () => {},
+    isReady: true,
+  }),
+}))
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) =>
@@ -54,8 +80,14 @@ vi.mock("@/widgets/account-menu", async (importOriginal) => ({
   ),
 }))
 const openUserJot = vi.hoisted(() => vi.fn())
+const openChangelog = vi.hoisted(() => vi.fn())
 vi.mock("../providers/userjot-provider", () => ({
-  useUserJot: () => ({ open: openUserJot, status: "ready", unreadCount: 0 }),
+  useUserJot: () => ({
+    open: openUserJot,
+    openChangelog,
+    status: "ready",
+    unreadCount: 0,
+  }),
 }))
 vi.mock("@/widgets/account-menu/ui/theme-switcher", () => ({
   ThemeSwitcher: () => null,
@@ -93,8 +125,12 @@ vi.mock("@/features/player-data-sync", async (importOriginal) => ({
 import { MobileShell } from "./mobile-layout"
 import type { NavItem } from "./nav-items"
 import { filterVisibleNavItems, navItems } from "./nav-items"
-import type { QuickAction, QuickActionsController } from "./quick-actions"
-import { hasNode } from "@/shared/lib"
+import type {
+  QuickAction,
+  QuickActionsController,
+  QuickSelection,
+} from "./quick-actions"
+import { hasNode, storageKeys } from "@/shared/lib"
 
 const noQuickActions = { actions: [], select: () => false, flush: () => {} }
 
@@ -139,14 +175,15 @@ describe("MobileHeader", () => {
     })
   })
 
-  it("opens the widget's Updates and closes guest settings from the Changelog row", () => {
+  it("opens the Changelog and closes guest settings from the Changelog row", () => {
     openUserJot.mockClear()
+    openChangelog.mockClear()
     renderShell()
 
     fireEvent.click(screen.getByTestId("mobile-guest-settings"))
     fireEvent.click(screen.getByTestId("auth-changelog"))
 
-    expect(openUserJot).toHaveBeenCalledWith({ to: "updates" })
+    expect(openChangelog).toHaveBeenCalledTimes(1)
     expect(screen.queryByTestId("auth-changelog")).not.toBeInTheDocument()
   })
 
@@ -280,8 +317,10 @@ describe("MobileBottomNav actions", () => {
       target: { value: "events" },
     })
 
-    expect(drawer.getByText("nav.myGame")).toBeVisible()
+    // Ranked results are flat: the child stands alone, its section named as a breadcrumb.
+    expect(drawer.queryByText("nav.myGame")).not.toBeInTheDocument()
     expect(drawer.getByText("Campaign Events")).toBeVisible()
+    expect(drawer.getByText("· nav.myGame")).toBeVisible()
     expect(drawer.queryByText("myGame.tabs.campaigns")).not.toBeInTheDocument()
     expect(drawer.queryByText("library:section.label")).not.toBeInTheDocument()
     // Clicking the filtered result links directly to that child page's own route.
@@ -335,7 +374,7 @@ describe("MobileBottomNav actions", () => {
       target: { value: "library:collections.npcs.description" },
     })
 
-    expect(drawer.getByText("library:section.label")).toBeVisible()
+    expect(drawer.queryByText("library:section.label")).not.toBeInTheDocument()
     expect(drawer.getByText("library:collections.npcs.label")).toBeVisible()
     expect(
       drawer.queryByText("library:collections.characters.label")
@@ -507,25 +546,150 @@ describe("MobileBottomNav quick actions in Menu search", () => {
   }
   const controller = (actions: QuickAction[]) => ({
     actions,
-    select: vi.fn((id: QuickAction["id"]) => {
+    select: vi.fn((id: QuickSelection) => {
       const found = actions.find((action) => action.id === id)
       return !!found && !hasNode(found.disabledReason)
     }),
     flush: vi.fn(),
   })
 
-  it("shows the Quick actions group before Pages, with action buttons and page links", () => {
+  it("shows the quick actions as chips above Pages at rest, and as rows while searching", () => {
+    renderShell(
+      vi.fn(),
+      true,
+      "/",
+      undefined,
+      controller([
+        createGoalAction,
+        {
+          ...createGoalAction,
+          id: "signOut",
+          label: "Sign out",
+          searchOnly: true,
+        },
+      ])
+    )
+    fireEvent.click(screen.getByTestId("mobile-menu-trigger"))
+    const drawer = within(screen.getByTestId("mobile-menu"))
+
+    const chips = drawer.getByRole("group", {
+      name: "nav.quickActions.heading",
+    })
+    expect(
+      within(chips)
+        .getAllByRole("button")
+        .map((chip) => chip.textContent)
+    ).toEqual(["Create Goal"])
+    expect(drawer.queryByTestId("quick-actions")).not.toBeInTheDocument()
+    expect(drawer.getByRole("option", { name: /^nav\.home/ })).toHaveAttribute(
+      "href",
+      "/home"
+    )
+
+    fireEvent.change(screen.getByLabelText("nav.search"), {
+      target: { value: "sign out" },
+    })
+    expect(drawer.queryByTestId("quick-action-chips")).not.toBeInTheDocument()
+    expect(drawer.getByRole("option", { name: /Sign out/ })).toBeVisible()
+  })
+
+  it("reports the Menu's opening and a chip pick by its place in the chip row", () => {
+    analytics.captureEvent.mockClear()
+    renderShell(vi.fn(), true, "/", undefined, controller([createGoalAction]))
+    fireEvent.click(screen.getByTestId("mobile-menu-trigger"))
+
+    const chip = screen.getByTestId("quick-action-createGoal")
+    fireEvent.pointerDown(chip)
+    fireEvent.click(chip)
+
+    expect(analytics.captureEvent.mock.calls).toEqual([
+      [
+        {
+          type: "navigation_search_opened",
+          source: "mobileMenu",
+          viewMode: "mobile",
+        },
+      ],
+      [
+        {
+          type: "navigation_search_item_selected",
+          itemKind: "action",
+          target: "createGoal",
+          group: "chips",
+          position: 1,
+          queryLength: 0,
+          method: "pointer",
+          viewMode: "mobile",
+        },
+      ],
+    ])
+  })
+
+  it("reports closing the Menu without a pick", async () => {
+    analytics.captureEvent.mockClear()
+    renderShell(vi.fn(), true, "/", undefined, controller([createGoalAction]))
+    fireEvent.click(screen.getByTestId("mobile-menu-trigger"))
+    fireEvent.change(screen.getByLabelText("nav.search"), {
+      target: { value: "raids" },
+    })
+
+    fireEvent.click(
+      within(screen.getByTestId("mobile-menu")).getByRole("button", {
+        name: "common.close",
+      })
+    )
+
+    await waitFor(() =>
+      expect(analytics.captureEvent).toHaveBeenLastCalledWith({
+        type: "navigation_search_dismissed",
+        queryLength: 5,
+        resultCount: expect.any(Number) as number,
+        viewMode: "mobile",
+      })
+    )
+  })
+
+  it("titles the drawer Menu on one line and closes it from the header's X", () => {
     renderShell(vi.fn(), true, "/", undefined, controller([createGoalAction]))
     fireEvent.click(screen.getByTestId("mobile-menu-trigger"))
     const drawer = within(screen.getByTestId("mobile-menu"))
 
+    expect(drawer.getByRole("heading", { name: "nav.menu" })).toBeVisible()
     expect(
-      drawer
-        .getAllByRole("heading", { level: 3 })
-        .map((heading) => heading.textContent)
-    ).toEqual(["nav.quickActions.heading", "nav.quickActions.pagesHeading"])
-    expect(drawer.getByRole("button", { name: /Create Goal/ })).toBeVisible()
-    expect(drawer.getAllByRole("link").length).toBeGreaterThan(0)
+      drawer.getAllByRole("button", { name: "common.close" })
+    ).toHaveLength(1)
+    fireEvent.click(drawer.getByRole("button", { name: "common.close" }))
+    expect(screen.getByTestId("mobile-menu-trigger")).toHaveAttribute(
+      "data-state",
+      "closed"
+    )
+  })
+
+  it("lists the recent pages first, without the page you are on", () => {
+    localStorage.setItem(
+      storageKeys.userNavRecentPages,
+      JSON.stringify(["/library/machines-of-war", "/home", "/dailies/raids"])
+    )
+    try {
+      renderShell(
+        vi.fn(),
+        true,
+        "/home",
+        undefined,
+        controller([createGoalAction])
+      )
+      fireEvent.click(screen.getByTestId("mobile-menu-trigger"))
+
+      const recent = within(screen.getByTestId("recent-pages"))
+      expect(
+        recent.getAllByRole("option").map((row) => row.getAttribute("href"))
+      ).toEqual(["/library/machines-of-war", "/dailies/raids"])
+      expect(recent.getAllByRole("option")[1]).toHaveTextContent(
+        "· nav.dailies"
+      )
+    } finally {
+      localStorage.removeItem(storageKeys.userNavRecentPages)
+    }
   })
 
   it("selects an action, closes the drawer, and resets the query", () => {
@@ -536,7 +700,7 @@ describe("MobileBottomNav quick actions in Menu search", () => {
       target: { value: "goal" },
     })
 
-    fireEvent.click(screen.getByRole("button", { name: /Create Goal/ }))
+    fireEvent.click(screen.getByRole("option", { name: /Create Goal/ }))
 
     expect(quickActions.select).toHaveBeenCalledWith("createGoal")
     expect(screen.getByTestId("mobile-menu-trigger")).toHaveAttribute(
@@ -547,13 +711,28 @@ describe("MobileBottomNav quick actions in Menu search", () => {
     expect(screen.getByLabelText("nav.search")).toHaveValue("")
   })
 
+  it("ignores Enter in an empty field, where no row is highlighted, and opens the top hit once searching", () => {
+    const quickActions = controller([createGoalAction])
+    renderShell(vi.fn(), true, "/", undefined, quickActions)
+    fireEvent.click(screen.getByTestId("mobile-menu-trigger"))
+    const field = screen.getByLabelText("nav.search")
+
+    fireEvent.keyDown(field, { key: "Enter" })
+    expect(quickActions.select).not.toHaveBeenCalled()
+    expect(screen.getByTestId("mobile-menu")).toBeVisible()
+
+    fireEvent.change(field, { target: { value: "create" } })
+    fireEvent.keyDown(field, { key: "Enter" })
+    expect(quickActions.select).toHaveBeenCalledWith("createGoal")
+  })
+
   it("dispatches the selected action once after the drawer closes and never on a later close", () => {
     vi.useFakeTimers()
     try {
       const quickActions = controller([createGoalAction])
       renderShell(vi.fn(), true, "/", undefined, quickActions)
       fireEvent.click(screen.getByTestId("mobile-menu-trigger"))
-      fireEvent.click(screen.getByRole("button", { name: /Create Goal/ }))
+      fireEvent.click(screen.getByRole("button", { name: "Create Goal" }))
       expect(quickActions.flush).not.toHaveBeenCalled()
 
       act(() => void vi.advanceTimersByTime(600))
@@ -573,8 +752,16 @@ describe("MobileBottomNav quick actions in Menu search", () => {
     renderShell(vi.fn(), true, "/", undefined, quickActions)
     fireEvent.click(screen.getByTestId("mobile-menu-trigger"))
 
-    const row = screen.getByRole("button", { name: /Sync with Tacticus/ })
-    expect(row).toBeDisabled()
+    const chip = screen.getByRole("button", {
+      name: /^Sync with Tacticus: ?Syncing 1\/2$/,
+    })
+    expect(chip).toBeDisabled()
+    fireEvent.click(chip)
+    fireEvent.change(screen.getByLabelText("nav.search"), {
+      target: { value: "sync" },
+    })
+    const row = screen.getByRole("option", { name: /Sync with Tacticus/ })
+    expect(row).toHaveAttribute("aria-disabled", "true")
     expect(row).toHaveTextContent("Syncing 1/2")
     fireEvent.click(row)
     expect(quickActions.select).not.toHaveBeenCalled()
@@ -589,7 +776,7 @@ describe("MobileBottomNav quick actions in Menu search", () => {
     fireEvent.change(screen.getByLabelText("nav.search"), {
       target: { value: "new goal form" },
     })
-    expect(drawer.getByRole("button", { name: /Create Goal/ })).toBeVisible()
+    expect(drawer.getByRole("option", { name: /Create Goal/ })).toBeVisible()
     expect(drawer.queryByText("nav.noResults")).not.toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText("nav.search"), {
@@ -682,7 +869,7 @@ describe("MobileShell landmarks and focus", () => {
     await user.click(screen.getByTestId("mobile-menu-trigger"))
     const menu = await screen.findByTestId("mobile-menu")
     await user.click(
-      within(menu).getAllByRole("link", { name: /nav\.goals/ })[0]!
+      within(menu).getAllByRole("option", { name: /nav\.goals/ })[0]!
     )
 
     await waitFor(() =>

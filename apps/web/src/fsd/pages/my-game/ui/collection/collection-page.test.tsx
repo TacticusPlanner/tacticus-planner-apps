@@ -49,8 +49,9 @@ vi.mock("../../model/use-collection-view", () => ({
     viewState.build?.(query) ?? viewState.current,
 }))
 
-vi.mock("../../model/use-collection-options", () => ({
-  useCollectionOptions: () => ({
+vi.mock("@/features/unit-filters", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/unit-filters")>()),
+  useUnitFilterOptions: () => ({
     factions: [
       { id: "Ultramarines", name: "Ultramarines", alliance: "Imperial" },
       { id: "BlackLegion", name: "Black Legion", alliance: "Chaos" },
@@ -142,8 +143,14 @@ vi.mock("@/shared/tour", () => ({
 }))
 
 import { CollectionPage } from "./collection-page"
+import { readPreference, storedPreference, writePreference } from "@/shared/lib"
 
 /** Opens a Radix dropdown menu (it opens on pointer down, which jsdom's click does not send). */
+/** The name a tile or Roster row shows. */
+function shownName(unit: HTMLElement) {
+  return within(unit).getByTestId(/^unit-(tile|row)-name$/).textContent
+}
+
 function openMenu(trigger: HTMLElement) {
   fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false })
 }
@@ -389,7 +396,7 @@ describe.each([
     expect(
       ultramarines
         .getAllByRole("link")
-        .map((tile) => [tile.getAttribute("title"), tile.dataset.state])
+        .map((tile) => [shownName(tile), tile.dataset.state])
     ).toEqual([
       ["Titus", "owned"],
       // Nearest to unlock first: Calgar has a target, the Machine of War has none.
@@ -697,7 +704,7 @@ describe("CollectionPage toolbar on desktop", () => {
     expect(
       screen.getByRole("combobox", { name: "Sort: Rank" })
     ).toBeInTheDocument()
-    expect(localStorage.getItem("collection.sort")).toBe("rank")
+    expect(readPreference(storedPreference("collection", "sort"))).toBe("rank")
   })
 
   it("counts a standalone filter already set on the Filters button and opens the panel on demand", () => {
@@ -734,7 +741,7 @@ describe("CollectionPage toolbar on desktop", () => {
 
   it("reports the active filters and clears them in one action, keeping the sort", () => {
     ready(synced)
-    localStorage.setItem("collection.quick", "needToLevel")
+    writePreference(storedPreference("collection", "quick"), "needToLevel")
     renderPage(1280, "/my-game/collection?q=ti&alliance=Imperial&sort=rank")
 
     expect(
@@ -840,7 +847,9 @@ describe("CollectionPage toolbar on desktop", () => {
     )
 
     expect(screen.getByTestId("location")).toHaveTextContent("")
-    expect(localStorage.getItem("collection.quick")).toBe("needToLevel")
+    expect(readPreference(storedPreference("collection", "quick"))).toBe(
+      "needToLevel"
+    )
 
     first.unmount()
     renderPage(1280)
@@ -854,13 +863,13 @@ describe("CollectionPage toolbar on desktop", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }))
 
-    expect(localStorage.getItem("collection.quick")).toBe("")
+    expect(readPreference(storedPreference("collection", "quick"))).toBe("")
     expect(screen.getAllByRole("link")).toHaveLength(4)
   })
 
   it("disables the roster-dependent controls without a roster and says why", () => {
     ready({ state: "anonymous" })
-    localStorage.setItem("collection.quick", "canAscend")
+    writePreference(storedPreference("collection", "quick"), "canAscend")
     renderPage(1280, "/my-game/collection?alliance=Imperial")
 
     const quick = screen.getByRole("radiogroup", { name: "Quick filters" })
@@ -949,7 +958,9 @@ describe("CollectionPage toolbar on desktop", () => {
       screen.getByRole("button", { name: "Filters, 1 active" })
     ).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Filters, 1 active" }))
-    expect(screen.getByRole("region", { name: "Combat" })).toBeInTheDocument()
+    expect(
+      screen.getByRole("region", { name: "Traits and more · 1" })
+    ).toBeInTheDocument()
   })
 
   it("shows no toolbar while loading or after a catalog failure", () => {
@@ -1181,7 +1192,7 @@ const listedNames = () =>
     ...document.querySelectorAll<HTMLElement>(
       '[data-testid^="collection-owned-"],[data-testid^="collection-unowned-"]'
     ),
-  ].map((unit) => unit.getAttribute("title"))
+  ].map((unit) => shownName(unit))
 
 describe("CollectionPage when Owned only hides every match", () => {
   it("keeps the summary and offers to show unowned units, not to clear filters", () => {
@@ -1266,12 +1277,14 @@ describe("CollectionPage view switch and Roster on desktop", () => {
     expect(screen.getByTestId("collection-faction-owned")).toHaveTextContent(
       "1/3"
     )
-    expect(localStorage.getItem("collection.view")).toBe("roster")
+    expect(readPreference(storedPreference("collection", "view"))).toBe(
+      "roster"
+    )
   })
 
   it("keeps the Roster view when filters are cleared", () => {
     ready(synced)
-    localStorage.setItem("collection.quick", "needToLevel")
+    writePreference(storedPreference("collection", "quick"), "needToLevel")
     renderPage(1280, "/my-game/collection?q=ti&view=roster")
 
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }))
@@ -1386,7 +1399,7 @@ describe("CollectionPage Owned only chip", () => {
     renderPage(1280)
 
     const toggle = screen.getByRole("button", { name: "Owned only" })
-    expect(toggle).toBeDisabled()
+    expect(toggle).toHaveAttribute("aria-disabled", "true")
     expect(toggle).toHaveAttribute("aria-pressed", "false")
     expect(toggle).toHaveAccessibleDescription(
       "Hiding unowned units needs a synced roster."
@@ -1512,7 +1525,7 @@ describe("CollectionPage faction grouping", () => {
       "2 of 4 units owned"
     )
     expect(screen.getByRole("button", { name: "Filters" })).toBeInTheDocument()
-    expect(localStorage.getItem("collection.group")).toBe("none")
+    expect(readPreference(storedPreference("collection", "group"))).toBe("none")
   })
 
   it("opens a unit with the ungrouped order", () => {
@@ -1672,6 +1685,81 @@ describe("CollectionPage select mode", () => {
     expect(
       screen.queryByTestId("collection-select-bar")
     ).not.toBeInTheDocument()
+  })
+
+  it("keeps a checkbox on every desktop Roster row, without select mode, and the rows still link", () => {
+    msal.authenticated = true
+    ready(synced)
+    renderPage(1280, "/my-game/collection?view=roster")
+
+    expect(
+      screen.queryByTestId("collection-select-toggle")
+    ).not.toBeInTheDocument()
+    expect(tour.steps?.desktop.map((step) => step.target)).not.toContain(
+      '[data-testid="collection-select-toggle"]'
+    )
+    expect(screen.getAllByTestId("collection-select-unit")).toHaveLength(4)
+    expect(screen.getAllByTestId("collection-owned-row")[0]).toHaveAttribute(
+      "href"
+    )
+    expect(
+      screen.queryByTestId("collection-select-bar")
+    ).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Titus" }))
+    expect(screen.getByRole("checkbox", { name: "Select Titus" })).toBeChecked()
+    expect(screen.getByTestId("collection-select-count")).toHaveTextContent(
+      "1 selected"
+    )
+
+    fireEvent.click(screen.getByTestId("collection-select-done"))
+    expect(
+      screen.queryByTestId("collection-select-bar")
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole("checkbox", { name: "Select Titus" })
+    ).not.toBeChecked()
+  })
+
+  it("keeps select mode for the Roster on a phone", () => {
+    msal.authenticated = true
+    ready(synced)
+    renderPage(420, "/my-game/collection?view=roster")
+
+    expect(screen.getByTestId("collection-select-toggle")).toBeInTheDocument()
+    expect(
+      screen.queryByTestId("collection-select-unit")
+    ).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByTestId("collection-select-toggle"))
+    fireEvent.click(screen.getByRole("button", { name: "Select Titus" }))
+    expect(
+      screen.getByRole("button", { name: "Select Titus" })
+    ).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByTestId("collection-select-count")).toHaveTextContent(
+      "1 selected"
+    )
+    expect(screen.queryByTestId("unit-page")).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByTestId("collection-select-done"))
+    expect(
+      screen.queryByTestId("collection-select-bar")
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByTestId("collection-select-unit")
+    ).not.toBeInTheDocument()
+  })
+
+  it("keeps the bar while a Roster pick stays selected after leaving the Roster", () => {
+    msal.authenticated = true
+    ready(synced)
+    renderPage(1280, "/my-game/collection?view=roster")
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Titus" }))
+    fireEvent.click(screen.getByRole("radio", { name: "Cards" }))
+    expect(screen.getByTestId("collection-select-count")).toHaveTextContent(
+      "1 selected"
+    )
   })
 
   it("ends select mode when Compare is turned on", () => {

@@ -10,6 +10,21 @@ const { hseState, hreLive, questLive, signalReads } = vi.hoisted(() => ({
   signalReads: { count: 0 },
 }))
 // Pass-through that counts the renders of every live-signal reader (NavLiveDot).
+// The list loads lazily in the app; tests render it directly so they can query it synchronously.
+vi.mock("./navigation-palette-lazy", async () => ({
+  LazyNavigationPalette: (await import("./navigation-palette"))
+    .NavigationPalette,
+  preloadNavigationPalette: () => {},
+}))
+
+// The catalog-backed entity index reads IndexedDB through React Query; these tests give it directly.
+const entityIndex = vi.hoisted(() => ({
+  entities: [] as import("./entity-search").SearchEntity[],
+}))
+vi.mock("./use-entity-search-index", () => ({
+  useEntitySearchIndex: () => entityIndex.entities,
+}))
+
 vi.mock("./hse-live-context", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./hse-live-context")>()
   return {
@@ -223,6 +238,7 @@ describe.each([
         items={items}
         onOpenChange={vi.fn()}
         open
+        openedVia="topBar"
         quickActions={noQuickActions}
       />
     )
@@ -313,7 +329,7 @@ describe("nav live indicator accessibility", () => {
 
     expect(badge).toHaveTextContent("nav.live")
     expect(badge).toHaveAttribute("aria-hidden", "true")
-    expect(badge).toHaveAttribute("title", TEXT)
+    expect(within(tab).getByText(TEXT)).toHaveClass("sr-only")
     expect(badge).toHaveClass("bg-success", "text-success-foreground")
     expect(within(tab).getByTestId("nav-live-dot")).toHaveClass(
       "bg-success-foreground"
@@ -321,12 +337,12 @@ describe("nav live indicator accessibility", () => {
     expect(tab.innerHTML).not.toContain("red-")
   })
 
-  it("gives the icon-corner dot a tooltip instead of a badge", () => {
+  it("gives the icon-corner dot a screen-reader label instead of a badge", () => {
     hseState.current = ready(hunt)
     shell(<NavLiveDot corner item={{ liveIndicator: "hse" }} />)
     const dot = screen.getByTestId("nav-live-dot")
 
-    expect(dot).toHaveAttribute("title", TEXT)
+    expect(screen.getByText(TEXT)).toHaveClass("sr-only")
     expect(dot).toHaveClass("absolute", "bg-success-foreground")
     expect(screen.queryByTestId("nav-live-badge")).toBeNull()
   })

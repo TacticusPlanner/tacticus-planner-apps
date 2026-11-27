@@ -1,25 +1,36 @@
 import { createElement, useEffect, useRef } from "react"
 import {
+  Bug,
   HelpCircle,
   LogIn,
+  LogOut,
   MessageSquareText,
   PlusCircle,
   FolderPlus,
   RefreshCw,
+  SunMoon,
+  UserCog,
   UserPlus,
 } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { toast } from "sonner"
+import { InteractionStatus } from "@azure/msal-browser"
+import { useMsal } from "@azure/msal-react"
 
-import { useSignInRedirect } from "@/shared/auth"
+import { signOut, useSignInRedirect } from "@/shared/auth"
 import { usePlayerDataStatus } from "@/shared/player-data-status"
+import { useTheme } from "@/shared/theme"
 import { useTour } from "@/shared/tour"
 
 import { usePlayerDataSyncStatus } from "@/features/player-data-sync"
+import { requestAccountSettings } from "../providers/account-settings-request"
 import { useUserJot } from "../providers/userjot-provider"
 import type {
+  GoalUnit,
   QuickAction,
   QuickActionId,
   QuickActionsController,
+  QuickSelection,
 } from "./quick-actions"
 
 /**
@@ -30,10 +41,13 @@ import type {
 export function useQuickActions({
   isAuthenticated,
   onCreateGoal,
+  onCreateGoalFor,
   onCreateProject,
 }: {
   isAuthenticated: boolean
   onCreateGoal: () => void
+  /** Opens the new goal form with a unit selected (navigation search's unit results). */
+  onCreateGoalFor: (unit: GoalUnit) => void
   onCreateProject: () => void
 }): QuickActionsController {
   const { t } = useTranslation()
@@ -43,6 +57,8 @@ export function useQuickActions({
   const { hasPageTour, isRunning, startPageTour } = useTour()
   const { open: openFeedback, status: feedbackStatus } = useUserJot()
   const signInRedirect = useSignInRedirect()
+  const { setTheme } = useTheme()
+  const { accounts, inProgress, instance } = useMsal()
 
   const entries: { action: QuickAction; run: () => void }[] = []
   if (!isAuthenticated) {
@@ -108,6 +124,7 @@ export function useQuickActions({
             sync.status === "syncing" || sync.syncBlockedUntil !== null
               ? createElement(SyncStatusText)
               : undefined,
+          status: createElement(LastSyncText),
         },
         run: () => sync.syncNow(),
       }
@@ -125,7 +142,24 @@ export function useQuickActions({
           ? t("nav.quickActions.feedbackUnavailable")
           : undefined,
     },
-    run: () => openFeedback(),
+    run: () => openFeedback({ to: "feedback" }),
+  })
+  entries.push({
+    action: {
+      id: "reportBug",
+      icon: Bug,
+      label: t("nav.quickActions.reportBugLabel"),
+      description: t("nav.quickActions.reportBugDescription"),
+      keywords: ["bug", "problem", "issue", "broken", "error"],
+      disabledReason:
+        feedbackStatus === "failed"
+          ? t("nav.quickActions.feedbackUnavailable")
+          : undefined,
+      // Send feedback covers it at rest; the widget's form is one tap away from there.
+      searchOnly: true,
+    },
+    // Straight to the submit form, not the widget's home.
+    run: () => openFeedback({ to: "feedback", compose: true }),
   })
   if (hasPageTour) {
     entries.push({
@@ -142,32 +176,98 @@ export function useQuickActions({
       run: startPageTour,
     })
   }
+  entries.push({
+    action: {
+      id: "switchTheme",
+      icon: SunMoon,
+      label: t("nav.quickActions.switchThemeLabel"),
+      description: t("nav.quickActions.switchThemeDescription"),
+      keywords: ["dark", "light", "mode", "appearance"],
+      searchOnly: true,
+    },
+    // Flips what is showing now, so a "system" theme turns into the opposite fixed one.
+    run: () =>
+      setTheme(
+        document.documentElement.classList.contains("dark") ? "light" : "dark"
+      ),
+  })
+  const account = instance.getActiveAccount() ?? accounts[0]
+  if (isAuthenticated && account) {
+    entries.push(
+      {
+        action: {
+          id: "accountSettings",
+          icon: UserCog,
+          label: t("nav.quickActions.accountSettingsLabel"),
+          description: t("nav.quickActions.accountSettingsDescription"),
+          keywords: ["api key", "profile", "account", "settings"],
+          searchOnly: true,
+        },
+        run: requestAccountSettings,
+      },
+      {
+        action: {
+          id: "signOut",
+          icon: LogOut,
+          label: t("auth.signOut"),
+          description: t("nav.quickActions.signOutDescription"),
+          keywords: ["log out", "logout"],
+          disabledReason:
+            inProgress === InteractionStatus.None
+              ? undefined
+              : t("nav.quickActions.accountBusy"),
+          searchOnly: true,
+        },
+        run: () => {
+          void signOut(instance, account.homeAccountId).catch(() => {
+            toast.error(t("auth.error"))
+          })
+        },
+      }
+    )
+  }
 
   const latest = useRef(entries)
   useEffect(() => {
     latest.current = entries
   })
-  const pending = useRef<QuickActionId | null>(null)
+  const pending = useRef<QuickSelection | null>(null)
+  const latestCreateGoalFor = useRef(onCreateGoalFor)
+  useEffect(() => {
+    latestCreateGoalFor.current = onCreateGoalFor
+  })
   const enabledEntry = (id: QuickActionId) => {
     const entry = latest.current.find((candidate) => candidate.action.id === id)
     return entry && entry.action.disabledReason === undefined ? entry : null
   }
+  // "Create goal for <unit>" follows Create goal's eligibility (signed in).
+  const runnable = (selection: QuickSelection): (() => void) | null => {
+    if (typeof selection === "string")
+      return enabledEntry(selection)?.run ?? null
+    if (!enabledEntry("createGoal")) return null
+    return () => latestCreateGoalFor.current(selection.createGoalFor)
+  }
 
   return {
     actions: entries.map((entry) => entry.action),
-    select: (id) => {
-      if (!enabledEntry(id)) return false
-      pending.current = id
+    select: (selection) => {
+      if (!runnable(selection)) return false
+      pending.current = selection
       return true
     },
     flush: () => {
-      const id = pending.current
+      const selection = pending.current
       pending.current = null
-      if (id) enabledEntry(id)?.run()
+      if (selection !== null) runnable(selection)?.()
     },
   }
 }
 
 function SyncStatusText() {
   return usePlayerDataSyncStatus().statusText
+}
+
+/** Sync's row says when the last sync happened; it ticks on its own, not the shell. */
+function LastSyncText() {
+  return usePlayerDataSyncStatus().lastSyncText
 }

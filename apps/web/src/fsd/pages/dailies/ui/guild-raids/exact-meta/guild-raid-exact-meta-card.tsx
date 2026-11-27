@@ -3,6 +3,11 @@ import { useTranslation } from "react-i18next"
 import { Badge } from "@workspace/ui/components/badge"
 import { Card, CardContent, CardHeader } from "@workspace/ui/components/card"
 import { Progress } from "@workspace/ui/components/progress"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { EntityIcon, RankBadge } from "@/shared/ui"
@@ -111,13 +116,19 @@ function SlotTile({
     <span className="text-xs font-medium text-muted-foreground">
       {slotLabel(slot)}
       {slot.essential ? (
-        <span
-          className="text-primary"
-          title={t("guildRaids.exactMeta.essential")}
-        >
-          {" "}
-          ●
-        </span>
+        // Hover names the dot; a tap keeps opening the slot it sits on.
+        <Tooltip>
+          <TooltipTrigger asChild disableTouchToggle>
+            <span className="text-primary">
+              {" "}
+              <span aria-hidden="true">●</span>
+              <span className="sr-only">
+                {t("guildRaids.exactMeta.essential")}
+              </span>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>{t("guildRaids.exactMeta.essential")}</TooltipContent>
+        </Tooltip>
       ) : null}
     </span>
   )
@@ -131,7 +142,7 @@ function SlotTile({
       aria-controls={panelId}
       onClick={onToggle}
       className={cn(
-        "rounded-xl border bg-card text-left transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        "rounded-xl border bg-card interactive-surface text-left",
         expanded && "border-primary ring-1 ring-primary",
         empty && "border-dashed",
         isMobile
@@ -371,7 +382,7 @@ export function GuildRaidExactMetaCard({
       </Badge>
       {comps.map((comp) => (
         <Badge key={comp.id} variant="outline" className="gap-1">
-          <EntityIcon size="inline" src={comp.signature.portraitUrl} alt="" />
+          <EntityIcon size="icon" src={comp.signature.portraitUrl} alt="" />
           {t("guildRaids.exactMeta.comp", { name: comp.id })}
         </Badge>
       ))}

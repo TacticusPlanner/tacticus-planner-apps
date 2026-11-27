@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { render, screen, within } from "@/test/render"
+import { setViewportWidth } from "@/test/viewport"
 
 import { useHomeEvents } from "../../model/use-home-events"
 import { RightNow } from "../right-now/right-now"
@@ -16,7 +17,9 @@ const {
   incursionWindowMock,
   calendarMock,
   eventShopsMock,
+  definitionsMock,
 } = vi.hoisted(() => ({
+  definitionsMock: vi.fn((): unknown => ({ status: "loading" })),
   eventShopsMock: vi.fn((): unknown => ({ status: "loading" })),
   incursionWindowMock: vi.fn((): unknown => null),
   calendarMock: vi.fn((): unknown => ({ status: "loading" })),
@@ -69,17 +72,16 @@ vi.mock("@/shared/local-data", async (importOriginal) => {
         ? calendarMock()
         : dataset === "event-shops"
           ? eventShopsMock()
-          : (actual.useCatalogDataset as (...args: unknown[]) => unknown)(
-              dataset,
-              ...rest
-            ),
+          : dataset === "event-definitions"
+            ? definitionsMock()
+            : (actual.useCatalogDataset as (...args: unknown[]) => unknown)(
+                dataset,
+                ...rest
+              ),
   }
 })
 vi.mock("@/entities/incursion", () => ({
   useIncursionWindow: () => incursionWindowMock(),
-}))
-vi.mock("../right-now/incursion-tile", () => ({
-  IncursionTile: () => <span data-testid="home-incursion" />,
 }))
 // Tokens have their own tests; this file covers the events half of Right now.
 vi.mock("../token-availability/token-availability", () => ({
@@ -175,6 +177,25 @@ function renderWidget() {
 const currentPath = () => screen.getByTestId("current-path").textContent
 
 const liveTiles = () => screen.queryAllByTestId("home-live-event")
+const campaignTile = () => {
+  const tile = liveTiles().find((item) => item.dataset.type === "campaignEvent")
+  if (!tile) throw new Error("no live Campaign Event tile")
+  return tile
+}
+// A live Campaign Event calendar window, confirmed or projected.
+const campaignWindow = (confirmed: boolean) => ({
+  status: "ready",
+  data: [
+    {
+      ...entry(
+        "campaign-event",
+        "2026-10-02T00:00:00Z",
+        "2026-10-05T00:00:00Z"
+      ),
+      confirmed,
+    },
+  ],
+})
 const upcomingItems = () =>
   within(screen.getByTestId("home-events-widget")).queryAllByRole("listitem")
 
@@ -200,6 +221,7 @@ describe("Home events (Right now + Upcoming events)", () => {
   })
   afterEach(() => {
     vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
     vi.useRealTimers()
   })
 
@@ -210,10 +232,15 @@ describe("Home events (Right now + Upcoming events)", () => {
     expect(tiles).toHaveLength(2)
     expect(tiles[0]).toHaveAttribute("data-type", "homeScreen")
     expect(tiles[0]).toHaveTextContent("definitions.hse-machine-hunt")
-    expect(
-      within(tiles[0]!).getByTestId("home-events-live-badge")
-    ).toBeInTheDocument()
+    // Everything in Right now is live, so no tile carries a Live marker.
+    expect(screen.queryByTestId("home-events-live-badge")).toBeNull()
     expect(tiles[1]).toHaveAttribute("data-type", "legendaryEvent")
+    // The Legendary Event spans both columns, for its points and plan action.
+    expect(
+      within(screen.getByTestId("home-live-events"))
+        .getAllByRole("listitem")
+        .at(1)
+    ).toHaveClass("col-span-2")
     expect(tiles[1]).toHaveTextContent("Lysander")
     expect(
       within(tiles[1]!).getByTestId("home-events-synced")
@@ -230,7 +257,9 @@ describe("Home events (Right now + Upcoming events)", () => {
     const items = upcomingItems()
     expect(items).toHaveLength(2)
     expect(items[0]).toHaveTextContent("definitions.hse-training-rush")
+    // Read out in full; shown as a compact "5d 20h".
     expect(items[0]).toHaveTextContent("home.events.startsIn:5 days 20 hr")
+    expect(items[0]).toHaveTextContent("5d 20h")
     expect(items[1]).toHaveTextContent("Uthar")
     expect(
       within(screen.getByTestId("home-events-widget")).queryByTestId(
@@ -270,9 +299,36 @@ describe("Home events (Right now + Upcoming events)", () => {
     legendaryMock.mockReturnValue(legendaryReady([uthar]))
     renderWidget()
 
-    expect(screen.getByTestId("home-incursion")).toBeInTheDocument()
+    const incursion = liveTiles().find(
+      (tile) => tile.dataset.type === "incursion"
+    )
+    expect(within(incursion!).getByTestId("home-events-row")).toHaveAttribute(
+      "href",
+      "/my-game/incursions"
+    )
     expect(screen.queryByTestId("home-live-none")).toBeNull()
     incursionWindowMock.mockReturnValue(null)
+  })
+
+  it("shows a live Campaign Event's countdown only when its end is confirmed", () => {
+    hseMock.mockReturnValue(hseReady(null, [rush]))
+    legendaryMock.mockReturnValue(legendaryReady([uthar]))
+
+    calendarMock.mockReturnValue(campaignWindow(false))
+    const { unmount } = renderWidget()
+    expect(
+      within(campaignTile()).getByTestId("home-events-end-unconfirmed")
+    ).toHaveTextContent("home.events.endUnconfirmed")
+    expect(campaignTile()).not.toHaveTextContent("home.events.endsIn")
+    unmount()
+
+    calendarMock.mockReturnValue(campaignWindow(true))
+    renderWidget()
+    expect(campaignTile()).toHaveTextContent("home.events.endsIn")
+    expect(
+      within(campaignTile()).queryByTestId("home-events-end-unconfirmed")
+    ).toBeNull()
+    calendarMock.mockReturnValue({ status: "loading" })
   })
 
   it("lists a live Quest Event in Right now as Quest: <hero>, opening the Quest tab", async () => {
@@ -295,6 +351,57 @@ describe("Home events (Right now + Upcoming events)", () => {
     await userEvent.click(within(tile!).getByTestId("home-events-row"))
     expect(currentPath()).toBe("/dailies/quest")
     calendarMock.mockReturnValue({ status: "loading" })
+  })
+
+  it("lists the running Guild War phase in Right now and the next one in Upcoming events", async () => {
+    calendarMock.mockReturnValue({
+      status: "ready",
+      data: [
+        entry(
+          "guild-war-season",
+          "2026-10-02T00:00:00Z",
+          "2026-10-17T00:00:00Z"
+        ),
+      ],
+    })
+    definitionsMock.mockReturnValue({
+      status: "ready",
+      data: new Map([
+        [
+          "guild-war-season",
+          {
+            id: "guild-war-season",
+            type: "GuildWarSeason",
+            recurrence: null,
+            config: {
+              warsPerSeason: 6,
+              preparationPhaseHours: 24,
+              activeFightingPhaseHours: 36,
+            },
+          },
+        ],
+      ]),
+    })
+    renderWidget()
+
+    // War 1's war phase runs 10-03 00:00 to 10-04 12:00; war 2's preparation follows.
+    const upcoming = within(screen.getByTestId("home-events-widget"))
+      .getAllByTestId("home-events-row")
+      .find((row) => row.dataset.type === "guildWar")
+    expect(upcoming).toHaveTextContent(
+      "withWarPhase:definitions.guild-war-season,details.phases.row:2,details.phases.preparation"
+    )
+    // Preparation opens Offense too, until Guild War Defense exists.
+    expect(upcoming).toHaveAttribute("href", "/guild/war/offense")
+
+    const link = within(screen.getByTestId("home-live-events")).getByRole(
+      "link",
+      { name: /withWarPhase:.*details\.phases\.row:1,details\.phases\.war/ }
+    )
+    await userEvent.click(link)
+    expect(currentPath()).toBe("/guild/war/offense")
+    calendarMock.mockReturnValue({ status: "loading" })
+    definitionsMock.mockReturnValue({ status: "loading" })
   })
 
   it("lists an upcoming Quest Event without a hero in Upcoming events", () => {
@@ -371,7 +478,8 @@ describe("Home events (Right now + Upcoming events)", () => {
     )
   })
 
-  it("shows three upcoming rows until Show more", async () => {
+  it("shows three upcoming rows on a phone until Show more", async () => {
+    setViewportWidth(390)
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     calendarMock.mockReturnValue({
       status: "ready",
@@ -427,7 +535,7 @@ describe("Home events (Right now + Upcoming events)", () => {
     legendaryMock.mockReturnValue(legendaryReady([uthar]))
     renderWidget()
 
-    expect(screen.queryByTestId("home-incursion")).toBeNull()
+    expect(liveTiles()).toHaveLength(0)
     expect(screen.getByTestId("home-live-none")).toBeInTheDocument()
     expect(
       screen.getAllByTestId("home-events-row").map((row) => row.dataset.type)

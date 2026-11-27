@@ -23,9 +23,9 @@ import type {
 import { useRevisionedDraft } from "@/shared/api"
 import { useCatalogDataset } from "@/shared/local-data"
 import {
+  CompactProgression,
   EntityIcon,
   LocalReadFailure,
-  ProgressionBadge,
   UnsavedChangesBar,
   UnsavedChangesGuard,
 } from "@/shared/ui"
@@ -106,7 +106,7 @@ export function OnslaughtPage() {
   if (progressQuery.isPending || rewardsRead.status === "loading") {
     return (
       <div className="flex min-h-64 items-center justify-center">
-        <Spinner className="size-8" />
+        <Spinner className="size-icon-lg" />
       </div>
     )
   }
@@ -168,7 +168,7 @@ export function OnslaughtPage() {
                     className="px-3 py-2 text-center whitespace-nowrap"
                   >
                     <div className="flex justify-center">
-                      <ProgressionBadge value={rewardProgression[key]} />
+                      <CompactProgression value={rewardProgression[key]} />
                     </div>
                   </th>
                 ))}
@@ -200,7 +200,7 @@ export function OnslaughtPage() {
                         <div className="flex gap-1">
                           {active.map((alliance) => (
                             <EntityIcon
-                              size="row"
+                              size="icon-lg"
                               key={alliance}
                               src={onslaughtAllianceIcon(alliance)}
                               alt={

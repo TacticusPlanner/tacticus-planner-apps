@@ -24,10 +24,16 @@ const DEFAULT_GROUP_OPTIONS: readonly GoalGroupValue[] = [
 ]
 
 /** `priority`: the account-wide priority order (the only order goals can be dragged in).
- *  `finishDate`: the estimated finish date in that plan, soonest first; goals without one last. */
-export type GoalSortValue = "priority" | "finishDate"
+ *  `finishDate`: the estimated finish date in that plan, soonest first; goals without one last.
+ *  `duration`: the days of raids a goal needs once it starts getting energy, shortest first; goals
+ *  without raids last. */
+export type GoalSortValue = "priority" | "finishDate" | "duration"
 
-const GOAL_SORT_VALUES: readonly GoalSortValue[] = ["priority", "finishDate"]
+const GOAL_SORT_VALUES: readonly GoalSortValue[] = [
+  "priority",
+  "finishDate",
+  "duration",
+]
 
 /**
  * The Goals page's Type filter, a Find-slot select (goals-navigation spec, Decision 1). Filter
@@ -71,7 +77,7 @@ export function GoalFilters({
         <SelectItem value="all">{t("goals.filters.allTypes")}</SelectItem>
         {GOAL_TYPE_VALUES.map((type) => (
           <SelectItem key={type} value={type}>
-            <EntityIcon alt="" size="inline" src={goalTypeIcon(type)} />
+            <EntityIcon alt="" size="icon" src={goalTypeIcon(type)} />
             {t(`goals.create.goalTypes.${type}`)}
           </SelectItem>
         ))}

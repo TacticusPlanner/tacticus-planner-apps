@@ -1,12 +1,10 @@
 import {
   campaignIcon,
   characterIcon,
-  countdownIcon,
   eventIcon,
   gameMenuIcon,
 } from "@workspace/game-catalog"
 import type { CampaignId, UnitId } from "@workspace/game-domain"
-import { cn } from "@workspace/ui/lib/utils"
 
 import { EntityIcon, EventIcon } from "@/shared/ui"
 import type { EntityIconSize } from "@/shared/ui"
@@ -16,7 +14,7 @@ import type { HomeEventRow } from "../../model/select-home-events"
 /** A Home event's picture: the featured hero's portrait for a Legendary Event, the running
  *  campaign's icon (else the Campaign Events menu icon) for a Campaign Event, Incursion's icon, the
  *  featured hero's portrait (else the Quests menu icon) for a Quest Event, the featured hero's
- *  portrait (else the HRE icon) for a Hero Release Event, the event shop icon for an event shop, else
+ *  portrait (else the HRE icon) for a Hero Release Event, the event shop icon for an event shop, the Guild War icon for a Guild War phase, else
  *  the Home Screen Event's game medallion. Decorative; the row names the event. */
 export function HomeEventVisual({
   row,
@@ -93,6 +91,16 @@ export function HomeEventVisual({
       />
     )
   }
+  if (row.type === "guildWar") {
+    return (
+      <EventIcon
+        size={size}
+        className="shrink-0"
+        definitionId="guild-war-season"
+        definitionType="GuildWarSeason"
+      />
+    )
+  }
   if (row.type === "incursion") {
     return (
       <EntityIcon
@@ -111,26 +119,5 @@ export function HomeEventVisual({
       definitionType="HomeScreenEvent"
       parameters={row.parameters}
     />
-  )
-}
-
-/** A countdown chip with the game's timer icon. */
-export function CountdownChip({
-  text,
-  className,
-}: {
-  text: string
-  className?: string
-}) {
-  return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1 text-xs font-semibold whitespace-nowrap tabular-nums",
-        className
-      )}
-    >
-      <EntityIcon size="inline" alt="" src={countdownIcon()} />
-      {text}
-    </span>
   )
 }

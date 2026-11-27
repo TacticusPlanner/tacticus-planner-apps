@@ -2,25 +2,33 @@ import { useState } from "react"
 import type { CSSProperties } from "react"
 import { useTranslation } from "react-i18next"
 import {
+  ArrowDown,
+  ArrowUp,
   Check,
   ChevronRight,
-  GripVertical,
   MoreHorizontal,
   Pencil,
+  Trash2,
   TriangleAlert,
 } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@workspace/ui/components/icon-button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 import { cn } from "@workspace/ui/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 
 import {
   MIN_TEAM_MEMBERS,
-  ObjectiveIcon,
   useObjectiveLabel,
   EventUnitChip,
 } from "@/entities/legendary-event"
@@ -35,6 +43,12 @@ import {
 } from "@/features/legendary-event-plan"
 import type { DepthEstimateContext } from "@/features/legendary-event-plan"
 import { useDebouncedCommit } from "@/shared/lib"
+import {
+  DragGrip,
+  SORTABLE_ITEM_GROUP,
+  TruncatedText,
+  ObjectiveIcon,
+} from "@/shared/ui"
 import type { SortableRenderProps } from "@/shared/ui"
 
 import { PointsLeft, TeamPower } from "./team-card-figures"
@@ -121,9 +135,11 @@ export function TeamCard({
   return (
     <li
       className={cn(
+        SORTABLE_ITEM_GROUP,
         "@container/card flex min-w-0 scroll-mt-[calc(var(--mobile-header-height)+6.25rem)] flex-col gap-3 rounded-xl border bg-card p-3 md:scroll-mt-4",
         sortable?.isDragging && "relative z-10 shadow-lg"
       )}
+      data-dragging={sortable?.isDragging || undefined}
       data-team={card.id}
       data-testid="legendary-event-team-card"
       ref={sortable?.setNodeRef}
@@ -134,18 +150,16 @@ export function TeamCard({
           gives them a line of their own under the name rather than squeezing the name out. */}
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
         {sortable ? (
-          <DragHandle
-            handle={sortable.dragHandle}
+          <DragGrip
+            className="-ml-1"
+            data-testid="team-card-drag-handle"
+            dragHandle={sortable.dragHandle}
             label={t("teams.dragHandle", { name: card.name })}
           />
         ) : null}
         <span className="flex min-w-0 flex-1 items-center gap-2">
-          <h3
-            className="min-w-0 truncate font-semibold"
-            data-testid="team-card-name"
-            title={card.name}
-          >
-            {card.name}
+          <h3 className="min-w-0 font-semibold" data-testid="team-card-name">
+            <TruncatedText>{card.name}</TruncatedText>
           </h3>
           {card.memberCount < FULL_TEAM ? (
             <span
@@ -180,6 +194,7 @@ export function TeamCard({
               data-testid="team-card-edit"
               onSelect={actions.onEdit}
             >
+              <Pencil />
               {t("teams.menu.edit")}
             </DropdownMenuItem>
             {actions.onMoveUp ? (
@@ -187,6 +202,7 @@ export function TeamCard({
                 data-testid="team-card-move-up"
                 onSelect={actions.onMoveUp}
               >
+                <ArrowUp />
                 {t("teams.menu.moveUp")}
               </DropdownMenuItem>
             ) : null}
@@ -195,14 +211,17 @@ export function TeamCard({
                 data-testid="team-card-move-down"
                 onSelect={actions.onMoveDown}
               >
+                <ArrowDown />
                 {t("teams.menu.moveDown")}
               </DropdownMenuItem>
             ) : null}
+            <DropdownMenuSeparator />
             <DropdownMenuItem
               data-testid="team-card-delete"
               onSelect={actions.onDelete}
               variant="destructive"
             >
+              <Trash2 />
               {t("teams.menu.delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -230,25 +249,24 @@ export function TeamCard({
           className="flex items-center gap-1.5 text-xs font-medium text-destructive"
           data-testid="team-card-incomplete"
         >
-          <TriangleAlert aria-hidden className="size-4 shrink-0" />
+          <TriangleAlert aria-hidden className="size-icon-sm shrink-0" />
           {t("teams.incomplete", { min: MIN_TEAM_MEMBERS })}
         </span>
       ) : (
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <TeamDepthBar bar={bar} card={card} />
-            <Button
+            <IconButton
               aria-expanded={editorShown}
-              aria-label={t("teams.editDepth")}
               className="shrink-0"
               data-testid="team-card-depth-edit"
+              label={t("teams.editDepth")}
               onClick={() => setEditing((open) => !open)}
               size="icon-sm"
-              title={t("teams.editDepth")}
               variant={editorShown ? "secondary" : "ghost"}
             >
               <Pencil />
-            </Button>
+            </IconButton>
           </div>
           {/* The stepper stays mounted so a run of clicks survives closing it; it only shows
               while editing, or while the team has no depth at all to show. */}
@@ -284,7 +302,7 @@ export function TeamCard({
         <summary className="flex w-fit cursor-pointer list-none items-center gap-1 text-xs text-muted-foreground select-none hover:text-foreground">
           <ChevronRight
             aria-hidden
-            className="size-3.5 transition-transform group-open:rotate-90"
+            className="size-icon-sm transition-transform group-open:rotate-90"
           />
           {t("teams.details")}
         </summary>
@@ -339,20 +357,23 @@ function CoverageStrip({
         const entry = coverageByIndex.get(objective.index)
         if (!entry)
           return (
-            <li
-              className="flex w-9 min-w-0 shrink flex-col items-center opacity-25"
-              data-testid="team-card-objective-slot"
-              key={objective.index}
-              title={label}
-            >
-              <ObjectiveIcon className="size-5" icon={icon} muted />
-              <span aria-hidden="true" className="text-xs/3">
-                &nbsp;
-              </span>
-              <span className="sr-only">
-                {t("teams.objectiveUncovered", { objective: label })}
-              </span>
-            </li>
+            <Tooltip key={objective.index}>
+              <TooltipTrigger asChild>
+                <li
+                  className="flex w-9 min-w-0 shrink flex-col items-center opacity-25"
+                  data-testid="team-card-objective-slot"
+                >
+                  <ObjectiveIcon icon={icon} muted />
+                  <span aria-hidden="true" className="text-xs/3">
+                    &nbsp;
+                  </span>
+                  <span className="sr-only">
+                    {t("teams.objectiveUncovered", { objective: label })}
+                  </span>
+                </li>
+              </TooltipTrigger>
+              <TooltipContent>{label}</TooltipContent>
+            </Tooltip>
           )
         const muted = !entry.derived
         const cleared = !muted && entry.clearedThrough
@@ -361,47 +382,48 @@ function CoverageStrip({
             ? t("teams.clearedThrough", { battle: card.displayedDepth })
             : undefined
         return (
-          <li
-            className={cn(
-              "relative flex w-9 min-w-0 shrink flex-col items-center rounded-md border border-transparent py-0.5",
-              muted && "border-dashed border-border text-muted-foreground",
-              cleared && "text-muted-foreground"
-            )}
-            data-cleared={cleared ? "true" : undefined}
-            data-muted={muted ? "true" : undefined}
-            data-testid="team-card-objective"
-            key={objective.index}
-            title={[label, muted ? t("teams.notCovered") : clearedLabel]
-              .filter(Boolean)
-              .join(" · ")}
-          >
-            <ObjectiveIcon
-              className="size-5"
-              icon={icon}
-              muted={muted || cleared}
-            />
-            <span
-              className={cn(
-                "text-xs/3 font-semibold tabular-nums",
-                cleared && "line-through"
-              )}
-            >
-              {format(entry.points)}
-            </span>
-            {cleared ? (
-              <Check
-                aria-hidden
-                className="absolute -top-1 -right-0.5 size-3 text-success-foreground"
-              />
-            ) : null}
-            <span className="sr-only">{label}</span>
-            {muted ? (
-              <span className="sr-only">{t("teams.notCovered")}</span>
-            ) : null}
-            {clearedLabel ? (
-              <span className="sr-only">{clearedLabel}</span>
-            ) : null}
-          </li>
+          <Tooltip key={objective.index}>
+            <TooltipTrigger asChild>
+              <li
+                className={cn(
+                  "relative flex w-9 min-w-0 shrink flex-col items-center rounded-md border border-transparent py-0.5",
+                  muted && "border-dashed border-border text-muted-foreground",
+                  cleared && "text-muted-foreground"
+                )}
+                data-cleared={cleared ? "true" : undefined}
+                data-muted={muted ? "true" : undefined}
+                data-testid="team-card-objective"
+              >
+                <ObjectiveIcon icon={icon} muted={muted || cleared} />
+                <span
+                  className={cn(
+                    "text-xs/3 font-semibold tabular-nums",
+                    cleared && "line-through"
+                  )}
+                >
+                  {format(entry.points)}
+                </span>
+                {cleared ? (
+                  <Check
+                    aria-hidden
+                    className="absolute -top-1 -right-0.5 size-icon-xs text-success-foreground"
+                  />
+                ) : null}
+                <span className="sr-only">{label}</span>
+                {muted ? (
+                  <span className="sr-only">{t("teams.notCovered")}</span>
+                ) : null}
+                {clearedLabel ? (
+                  <span className="sr-only">{clearedLabel}</span>
+                ) : null}
+              </li>
+            </TooltipTrigger>
+            <TooltipContent>
+              {[label, muted ? t("teams.notCovered") : clearedLabel]
+                .filter(Boolean)
+                .join(" · ")}
+            </TooltipContent>
+          </Tooltip>
         )
       })}
     </ul>
@@ -510,64 +532,45 @@ function TeamDepthBar({
       >
         {headline}
       </span>
-      <span
-        aria-label={[label, hint].filter(Boolean).join(" · ")}
-        className="flex h-2 min-w-16 flex-1 gap-px"
-        role="img"
-        title={hint}
-      >
-        {Array.from({ length: bar.total }, (_, index) => (
+      <Tooltip>
+        <TooltipTrigger asChild>
           <span
-            className={cn(
-              "h-full flex-1 first:rounded-l-full last:rounded-r-full",
-              index < bar.filled ? TONE_CLASS[bar.tone] : "bg-muted"
-            )}
-            // Sure battles are solid; close ones (past sure, within the depth) are striped with
-            // gaps, and stretch ones (past the depth) are empty with thin stripes of the tone.
-            style={
-              index >= bar.sure && index < bar.filled
-                ? { backgroundImage: CLOSE_STRIPES }
-                : index >= bar.filled && index < bar.stretch
-                  ? { backgroundImage: stretchStripes(bar.tone) }
-                  : undefined
-            }
-            data-band={
-              index < bar.sure
-                ? "sure"
-                : index < bar.filled
-                  ? "close"
-                  : index < bar.stretch
-                    ? "stretch"
-                    : undefined
-            }
-            key={index}
-          />
-        ))}
-      </span>
+            aria-label={[label, hint].filter(Boolean).join(" · ")}
+            className="flex h-2 min-w-16 flex-1 gap-px"
+            role="img"
+          >
+            {Array.from({ length: bar.total }, (_, index) => (
+              <span
+                key={index}
+                className={cn(
+                  "h-full flex-1 first:rounded-l-full last:rounded-r-full",
+                  index < bar.filled ? TONE_CLASS[bar.tone] : "bg-muted"
+                )}
+                // Sure battles are solid; close ones (past sure, within the depth) are striped with
+                // gaps, and stretch ones (past the depth) are empty with thin stripes of the tone.
+                style={
+                  index >= bar.sure && index < bar.filled
+                    ? { backgroundImage: CLOSE_STRIPES }
+                    : index >= bar.filled && index < bar.stretch
+                      ? { backgroundImage: stretchStripes(bar.tone) }
+                      : undefined
+                }
+                data-band={
+                  index < bar.sure
+                    ? "sure"
+                    : index < bar.filled
+                      ? "close"
+                      : index < bar.stretch
+                        ? "stretch"
+                        : undefined
+                }
+              />
+            ))}
+          </span>
+        </TooltipTrigger>
+        {hint ? <TooltipContent>{hint}</TooltipContent> : null}
+      </Tooltip>
     </div>
-  )
-}
-
-function DragHandle({
-  handle,
-  label,
-}: {
-  handle: SortableRenderProps["dragHandle"]
-  label: string
-}) {
-  const { ref, attributes, listeners } = handle
-  return (
-    <button
-      {...attributes}
-      {...listeners}
-      aria-label={label}
-      className="-ml-1 cursor-grab touch-none rounded-sm p-0.5 text-muted-foreground"
-      data-testid="team-card-drag-handle"
-      ref={ref}
-      type="button"
-    >
-      <GripVertical className="size-4" />
-    </button>
   )
 }
 

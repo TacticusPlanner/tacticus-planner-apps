@@ -1,19 +1,17 @@
 import { useTranslation } from "react-i18next"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
+import { fitCountText } from "../model/project-status-text"
+import type { FitCountSummary } from "../model/project-status-text"
+
 /** A targeted project card's deadline fit count (project-deadline-fit), computed by the page from
- *  the one global-plan run: a skeleton while it loads, then "2 of 4 fit", or "All N done" once every
+ *  the one global-plan run: a skeleton while it loads, then "2 of 4 fit" (with "· 1 not estimated" when any are), or "All N done" once every
  *  goal is done and none is left unestimated. */
 export type ProjectCardFitCount =
   | { status: "loading" }
   | {
       status: "ready"
-      summary: {
-        fit: number
-        total: number
-        notEstimated: number
-        allDone: boolean
-      }
+      summary: FitCountSummary
     }
 
 export function ProjectFitCount({ count }: { count: ProjectCardFitCount }) {
@@ -23,15 +21,12 @@ export function ProjectFitCount({ count }: { count: ProjectCardFitCount }) {
       <Skeleton className="h-4 w-16" data-testid="project-fit-count-loading" />
     )
   }
-  const { summary } = count
   return (
     <span
       className="text-xs text-muted-foreground"
       data-testid="project-fit-count"
     >
-      {summary.allDone && summary.notEstimated === 0
-        ? t("goals.deadlineFit.header.allDone", { count: summary.total })
-        : t("goals.deadlineFit.header.count", summary)}
+      {fitCountText(t, count.summary)}
     </span>
   )
 }

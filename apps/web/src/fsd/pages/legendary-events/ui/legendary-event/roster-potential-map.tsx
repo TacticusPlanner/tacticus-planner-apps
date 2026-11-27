@@ -12,7 +12,8 @@ import {
 } from "@workspace/ui/components/tooltip"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { ObjectiveIcon, useObjectiveLabel } from "@/entities/legendary-event"
+import { useObjectiveLabel } from "@/entities/legendary-event"
+import { ObjectiveIcon } from "@/shared/ui"
 import type {
   LegendaryEventLane,
   PotentialCellState,
@@ -71,7 +72,7 @@ export function RosterPotentialMap({
         <div aria-hidden className="flex shrink-0 flex-col gap-px pt-0">
           {columns.map((column, row) => (
             <span className="flex h-3.5 items-center" key={row}>
-              <ObjectiveIcon className="size-3.5" icon={column.icon} />
+              <ObjectiveIcon className="size-icon-sm" icon={column.icon} />
             </span>
           ))}
         </div>

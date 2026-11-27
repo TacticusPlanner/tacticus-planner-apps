@@ -8,7 +8,7 @@ import {
 } from "@workspace/ui/components/popover"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { EntityIcon } from "@/shared/ui"
+import { EntityIcon, HintLines, HintTrigger } from "@/shared/ui"
 import { useGoalResourceChips } from "./use-goal-resource-chips"
 import type {
   GoalResourceChip,
@@ -67,14 +67,14 @@ ${chip.hint}`
                   aria-label={t("goals.resourceChips.byRarityLabel", {
                     label: tooltip(chip),
                   })}
-                  className="-mx-1 flex items-center gap-0.5 rounded-md px-1 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="-mx-1 flex items-center gap-0.5 rounded-md interactive-surface px-1"
                   data-testid="goal-resource-chip-group"
                   type="button"
                 >
-                  <ChipFace chip={chip} label={tooltip(chip)} />
+                  <ChipFace chip={chip} />
                   <ChevronDown
                     aria-hidden="true"
-                    className="size-3 text-muted-foreground"
+                    className="size-icon-sm text-muted-foreground"
                   />
                 </button>
               </PopoverTrigger>
@@ -103,7 +103,13 @@ ${chip.hint}`
               </PopoverContent>
             </Popover>
           ) : (
-            <ChipFace chip={chip} label={tooltip(chip)} />
+            <HintTrigger
+              className="gap-1 tabular-nums"
+              hint={<HintLines lines={tooltip(chip).split("\n")} />}
+              label={tooltip(chip)}
+            >
+              <ChipFace chip={chip} />
+            </HintTrigger>
           )}
         </li>
       ))}
@@ -114,11 +120,11 @@ ${chip.hint}`
 function ChipIcon({ chip }: { chip: GoalResourceChip }) {
   return (
     <span className="relative inline-flex shrink-0">
-      <EntityIcon size="inline" alt="" src={chip.icon} />
+      <EntityIcon size="icon" alt="" src={chip.icon} />
       {chip.overlay ? (
         <img
           alt=""
-          className="absolute top-1/2 left-1/2 size-3.5 -translate-1/2 object-contain"
+          className="absolute top-1/2 left-1/2 size-[70%] -translate-1/2 object-contain"
           src={chip.overlay}
         />
       ) : null}
@@ -126,16 +132,12 @@ function ChipIcon({ chip }: { chip: GoalResourceChip }) {
   )
 }
 
-function ChipFace({ chip, label }: { chip: GoalResourceChip; label: string }) {
+/** A chip's icon and figure. Its name is on the control around it (a hint or the rarity popover). */
+function ChipFace({ chip }: { chip: GoalResourceChip }) {
   return (
-    <span
-      aria-label={label}
-      className="flex items-center gap-1 tabular-nums"
-      role="img"
-      title={label}
-    >
+    <span aria-hidden className="flex items-center gap-1 tabular-nums">
       <ChipIcon chip={chip} />
-      <span aria-hidden>{chip.display ?? chip.text}</span>
+      <span>{chip.display ?? chip.text}</span>
     </span>
   )
 }

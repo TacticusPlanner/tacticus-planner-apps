@@ -5,14 +5,9 @@ import type { ResolvedShopOffer } from "@workspace/game-catalog"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Slider } from "@workspace/ui/components/slider"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@workspace/ui/components/tooltip"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { EntityIcon } from "@/shared/ui"
+import { EntityIcon, HintTrigger } from "@/shared/ui"
 
 import { DESTRUCTIVE_TEXT } from "./day-state-style"
 import { slotViews, useSlotLabelText } from "./slot-view"
@@ -57,7 +52,7 @@ export function Cost({
       className={cn("inline-flex items-center gap-1 tabular-nums", className)}
     >
       <EntityIcon
-        size="inline"
+        size="icon"
         alt=""
         className="shrink-0"
         src={format.currencyIcon(currency)}
@@ -68,33 +63,14 @@ export function Cost({
 }
 
 function SlotSubtitle({ view }: { view: SlotView }) {
-  const { t } = useTranslation("eventShops")
   const text = useSlotLabelText()(view.label)
   if (!text) return null
-  if (view.label?.kind === "tier") {
-    return (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            className="inline-flex min-h-6 max-w-full items-center gap-1 text-left text-xs text-muted-foreground"
-            type="button"
-          >
-            <span className="line-clamp-2">{text}</span>
-            <Info aria-hidden="true" className="size-3 shrink-0" />
-          </button>
-        </TooltipTrigger>
-        <TooltipContent className="max-w-72">
-          {t("slot.tierRule")}
-        </TooltipContent>
-      </Tooltip>
-    )
-  }
   if (view.label?.kind === "thenMythic") {
     // "Then mythic shards at max legendary", led by the mythic shard icon.
     return (
       <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">
         <EntityIcon
-          size="inline"
+          size="icon"
           alt=""
           className="shrink-0"
           src={shardIcon("Mythic")}
@@ -214,7 +190,7 @@ function BoughtTick({
       onClick={onToggle}
       type="button"
     >
-      <Check aria-hidden="true" className="size-4" strokeWidth={2.5} />
+      <Check aria-hidden="true" className="size-icon" strokeWidth={2.5} />
     </button>
   )
 }
@@ -381,7 +357,7 @@ export function CartControls({
             BOUGHT_TEXT
           )}
         >
-          <Check aria-hidden="true" className="size-4" strokeWidth={3} />
+          <Check aria-hidden="true" className="size-icon" strokeWidth={3} />
           {t("slot.boughtState", { count: quantity })}
         </p>
       ) : purchasedQuantity > 0 ? (
@@ -441,7 +417,12 @@ function OfferLine({
   const reward = format.reward(offer.rewardType, offer.unitId)
   return (
     <span className="flex min-w-0 items-center gap-2">
-      <EntityIcon size="row" alt="" className="shrink-0" src={reward.iconUrl} />
+      <EntityIcon
+        size="icon-lg"
+        alt=""
+        className="shrink-0"
+        src={reward.iconUrl}
+      />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm">{reward.label}</span>
         <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
@@ -487,7 +468,7 @@ function SlotCard({
     >
       <div className="flex flex-col items-center gap-2 text-center @[14rem]:flex-row @[14rem]:items-start @[14rem]:gap-3 @[14rem]:text-left">
         <EntityIcon
-          size="tile"
+          size="icon-2xl"
           alt=""
           className="shrink-0"
           src={reward.iconUrl}
@@ -544,7 +525,7 @@ function SlotCard({
               className="mt-1 h-auto max-w-full whitespace-normal"
               variant="secondary"
             >
-              <EntityIcon size="inline" alt="" src={free.iconUrl} />
+              <EntityIcon size="icon" alt="" src={free.iconUrl} />
               {t("slot.free", { reward: free.label, qty: view.freeQty })}
             </Badge>
           ) : null}
@@ -568,7 +549,7 @@ function SlotCard({
                 ) : planned ? (
                   <Check
                     aria-hidden="true"
-                    className="size-4 shrink-0 text-primary"
+                    className="size-icon shrink-0 text-primary"
                   />
                 ) : (
                   <Button
@@ -621,18 +602,41 @@ export function SlotGrid({
   if (views.length === 0) {
     return <p className="text-sm text-muted-foreground">{t("slot.noSlots")}</p>
   }
+  // One "i" for the list, beside its heading, instead of one on every tier-priced slot: the rule is
+  // the same for each.
+  const tiered = views.some((view) => view.label?.kind === "tier")
   return (
-    // Three a row at every width, like the in-game shop, so slot N sits where the player sees it.
-    <div className="grid grid-cols-3 gap-3" data-testid="event-shop-slots">
-      {views.map((view) => (
-        <SlotCard
-          key={view.ref.slotIndex}
-          controller={controller}
-          format={format}
-          view={view}
-        />
-      ))}
-    </div>
+    <section
+      aria-labelledby="event-shop-slots-heading"
+      className="flex flex-col gap-2"
+    >
+      <div className="flex items-center gap-1.5">
+        <h3 className="text-sm font-medium" id="event-shop-slots-heading">
+          {t("slot.heading")}
+        </h3>
+        {tiered ? (
+          <HintTrigger
+            className="size-6 justify-center text-muted-foreground pointer-coarse:size-12"
+            data-testid="event-shop-tier-rule"
+            hint={t("slot.tierRule")}
+            label={t("slot.tierRuleLabel")}
+          >
+            <Info aria-hidden="true" className="size-icon-sm" />
+          </HintTrigger>
+        ) : null}
+      </div>
+      {/* Three a row at every width, like the in-game shop, so slot N sits where the player sees it. */}
+      <div className="grid grid-cols-3 gap-3" data-testid="event-shop-slots">
+        {views.map((view) => (
+          <SlotCard
+            key={view.ref.slotIndex}
+            controller={controller}
+            format={format}
+            view={view}
+          />
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -672,7 +676,7 @@ function SlotTile({
       >
         <span className="relative">
           <EntityIcon
-            size="tile"
+            size="icon-2xl"
             alt=""
             className={cn(allBought && "opacity-60")}
             src={reward.iconUrl}
@@ -680,7 +684,11 @@ function SlotTile({
           {allBought ? (
             <span className="absolute inset-0 flex items-center justify-center">
               <span className="flex size-7 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm dark:bg-emerald-500">
-                <Check aria-hidden="true" className="size-4" strokeWidth={3} />
+                <Check
+                  aria-hidden="true"
+                  className="size-icon"
+                  strokeWidth={3}
+                />
               </span>
             </span>
           ) : null}
@@ -746,7 +754,7 @@ function SlotTile({
             )}
           >
             {allBought ? (
-              <Check aria-hidden="true" className="size-3.5" />
+              <Check aria-hidden="true" className="size-icon-xs" />
             ) : null}
           </span>
         </button>

@@ -3,8 +3,34 @@ import userEvent from "@testing-library/user-event"
 import { lazy, useState } from "react"
 import type { ComponentProps } from "react"
 import { Link, MemoryRouter, Route, Routes, useLocation } from "react-router"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { TooltipProvider } from "@workspace/ui/components/tooltip"
+
+// The list loads lazily in the app; tests render it directly so they can query it synchronously.
+vi.mock("./navigation-palette-lazy", async () => ({
+  LazyNavigationPalette: (await import("./navigation-palette"))
+    .NavigationPalette,
+  preloadNavigationPalette: () => {},
+}))
+
+// The catalog-backed entity index reads IndexedDB through React Query; these tests give it directly.
+const entityIndex = vi.hoisted(() => ({
+  entities: [] as import("./entity-search").SearchEntity[],
+}))
+vi.mock("./use-entity-search-index", () => ({
+  useEntitySearchIndex: () => entityIndex.entities,
+}))
+
+const analytics = vi.hoisted(() => ({ captureEvent: vi.fn() }))
+vi.mock("@/shared/analytics", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/analytics")>()),
+  useAnalyticsActions: () => ({
+    captureEvent: analytics.captureEvent,
+    clearIdentity: () => {},
+    identifyUser: () => {},
+    isReady: true,
+  }),
+}))
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -43,7 +69,7 @@ vi.mock("@/shared/tour", () => ({
 import { DesktopShell as ControlledDesktopShell } from "./desktop-layout"
 import type { NavItem } from "./nav-items"
 import { filterVisibleNavItems, navItems } from "./nav-items"
-import type { QuickAction } from "./quick-actions"
+import type { QuickAction, QuickSelection } from "./quick-actions"
 import { resolveActiveNavigation } from "./resolve-active-navigation"
 import { useSectionEntryPath } from "./use-section-entry-path"
 import { hasNode } from "@/shared/lib"
@@ -460,11 +486,15 @@ describe("DesktopShell", () => {
       </MemoryRouter>
     )
 
+    const sectionMenu = within(screen.getByTestId("desktop-section-navigation"))
+    expect(sectionMenu.getAllByRole("link")).toHaveLength(4)
+    // Guild's children sit in two labelled groups: Guild, then Guild War.
     expect(
-      within(screen.getByTestId("desktop-section-navigation")).getAllByRole(
-        "link"
-      )
-    ).toHaveLength(2)
+      sectionMenu.getAllByTestId("nav-group-label").map((l) => l.textContent)
+    ).toEqual(["guild.groups.guild", "guild.groups.guildWar"])
+    expect(
+      sectionMenu.getByRole("list", { name: "guild.groups.guildWar" })
+    ).toBeInTheDocument()
 
     rerender(
       <MemoryRouter initialEntries={["/guild/members"]}>
@@ -590,7 +620,7 @@ describe("DesktopShell", () => {
     expect(screen.getByTestId("desktop-section-navigation")).toBeInTheDocument()
   })
 
-  it("Ctrl+B moves focus to the reopen button when it hides the panel holding focus", () => {
+  it("Ctrl+B moves focus to the reopen button when it hides the panel holding focus", async () => {
     render(
       <MemoryRouter initialEntries={["/library/characters"]}>
         <TooltipProvider>
@@ -614,9 +644,10 @@ describe("DesktopShell", () => {
     fireEvent.keyDown(link, { ctrlKey: true, key: "b" })
 
     expect(screen.getByTestId("desktop-section-toggle")).toHaveFocus()
-    expect(
-      screen.getByTestId("desktop-section-toggle").getAttribute("title")
-    ).toMatch(/(Ctrl\+B|⌘B)\)$/)
+    // Focus shows its tooltip: the label, then the shortcut as a key.
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      /(Ctrl\+B|⌘B)$/
+    )
   })
 
   it("Ctrl+B does nothing on a childless page", () => {
@@ -679,6 +710,35 @@ describe("DesktopShell", () => {
       "aria-expanded",
       "false"
     )
+  })
+
+  it("shows a rail entry's label and description while compact, and only the description while expanded", async () => {
+    render(
+      <MemoryRouter initialEntries={["/library/characters"]}>
+        <TooltipProvider delayDuration={0}>
+          <DesktopShell
+            visibleItems={navItems}
+            activeSection={lookupItem}
+            pageDescription="Lookup description"
+            sectionTitle="Lookup"
+            onCreateGoal={vi.fn()}
+            getEntryPath={identityEntryPath}
+          />
+        </TooltipProvider>
+      </MemoryRouter>
+    )
+    const home = screen.getByTestId("desktop-nav-home")
+
+    await userEvent.hover(home)
+    const compactTip = await screen.findByRole("tooltip")
+    expect(compactTip).toHaveTextContent("nav.home")
+    expect(compactTip).toHaveTextContent("nav.homeDescription")
+    await userEvent.unhover(home)
+
+    fireEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }))
+    await userEvent.hover(home)
+    const expandedTip = await screen.findByRole("tooltip")
+    expect(expandedTip).toHaveTextContent(/^nav\.homeDescription$/)
   })
 
   it("starts compact even when an old sidebar cookie says expanded", () => {
@@ -838,20 +898,22 @@ describe("DesktopShell", () => {
     )
 
     fireEvent.click(screen.getByTestId("desktop-navigation-search"))
-    fireEvent.change(screen.getByRole("searchbox", { name: "nav.search" }), {
+    fireEvent.change(screen.getByRole("combobox", { name: "nav.search" }), {
       target: { value: "library:collections.machinesOfWar.label" },
     })
 
-    expect(
-      screen.getByRole("link", { name: /^library:section\.label/ })
-    ).toBeInTheDocument()
-    const mowResult = screen.getByRole("link", {
+    // Ranked results are one flat list: the child stands alone, its section as a breadcrumb.
+    const mowResult = screen.getByRole("option", {
       name: /^library:collections\.machinesOfWar\.label/,
     })
+    expect(mowResult).toHaveTextContent("· library:section.label")
     expect(mowResult).toHaveAttribute("aria-current", "page")
     expect(mowResult).toHaveAttribute("href", "/library/machines-of-war")
     expect(
-      screen.queryByRole("link", {
+      screen.queryByRole("option", { name: /^library:section\.label/ })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("option", {
         name: /^library:collections\.characters\.label/,
       })
     ).not.toBeInTheDocument()
@@ -901,12 +963,12 @@ describe("DesktopShell", () => {
     )
 
     fireEvent.click(screen.getByTestId("desktop-navigation-search"))
-    fireEvent.change(screen.getByRole("searchbox", { name: "nav.search" }), {
+    fireEvent.change(screen.getByRole("combobox", { name: "nav.search" }), {
       target: { value: "library:collections.npcs.description" },
     })
 
     expect(
-      screen.getByRole("link", { name: /^library:collections\.npcs\.label/ })
+      screen.getByRole("option", { name: /^library:collections\.npcs\.label/ })
     ).toBeInTheDocument()
   })
 
@@ -962,7 +1024,7 @@ describe("DesktopShell", () => {
     const launcher = screen.getByTestId("desktop-navigation-search")
     launcher.focus()
     fireEvent.click(launcher)
-    const input = screen.getByRole("searchbox", { name: "nav.search" })
+    const input = screen.getByRole("combobox", { name: "nav.search" })
     input.focus()
 
     fireEvent.keyDown(input, { key: "k", ctrlKey: true })
@@ -972,7 +1034,7 @@ describe("DesktopShell", () => {
 
     launcher.focus()
     fireEvent.click(launcher)
-    fireEvent.keyDown(screen.getByRole("searchbox", { name: "nav.search" }), {
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "nav.search" }), {
       key: "Escape",
     })
     expect(
@@ -1105,11 +1167,11 @@ describe("DesktopShell", () => {
     )
 
     fireEvent.click(screen.getByTestId("desktop-navigation-search"))
-    fireEvent.change(screen.getByRole("searchbox", { name: "nav.search" }), {
+    fireEvent.change(screen.getByRole("combobox", { name: "nav.search" }), {
       target: { value: "legendary" },
     })
 
-    const result = screen.getByRole("link", {
+    const result = screen.getByRole("option", {
       name: /^legendaryEvents\.tabs\.allEvents/,
     })
     expect(result).toHaveAttribute("href", "/legendary-events")
@@ -1157,7 +1219,7 @@ describe("DesktopShell quick actions in navigation search", () => {
   function renderWithActions(actions: QuickAction[]) {
     const quickActions = {
       actions,
-      select: vi.fn((id: QuickAction["id"]) => {
+      select: vi.fn((id: QuickSelection) => {
         const found = actions.find((action) => action.id === id)
         return !!found && !hasNode(found.disabledReason)
       }),
@@ -1182,17 +1244,44 @@ describe("DesktopShell quick actions in navigation search", () => {
     return quickActions
   }
 
-  it("lists Quick actions as buttons before the Pages links", () => {
+  it("lists Quick actions before the Pages links, with the first row highlighted", () => {
     renderWithActions([actionOf("createGoal", "Create Goal")])
     const dialog = within(screen.getByTestId("desktop-navigation-dialog"))
 
-    const headings = dialog.getAllByRole("heading", { level: 3 })
-    expect(headings.map((heading) => heading.textContent)).toEqual([
-      "nav.quickActions.heading",
-      "nav.quickActions.pagesHeading",
-    ])
-    expect(dialog.getByRole("button", { name: /Create Goal/ })).toBeVisible()
-    expect(dialog.getAllByRole("link").length).toBeGreaterThan(0)
+    expect(
+      dialog
+        .getAllByRole("group")
+        .map(
+          (group) =>
+            document.getElementById(group.getAttribute("aria-labelledby") ?? "")
+              ?.textContent
+        )
+    ).toEqual(["nav.quickActions.heading", "nav.quickActions.pagesHeading"])
+    const action = dialog.getByRole("option", { name: /Create Goal/ })
+    expect(action).toHaveAttribute("aria-selected", "true")
+    expect(dialog.getByRole("option", { name: /^nav\.home/ })).toHaveAttribute(
+      "href",
+      "/home"
+    )
+  })
+
+  it("moves the highlight with the arrow keys and opens the highlighted page with Enter", async () => {
+    renderWithActions([actionOf("createGoal", "Create Goal")])
+    const input = screen.getByRole("combobox", { name: "nav.search" })
+
+    fireEvent.keyDown(input, { key: "ArrowDown" })
+    const home = screen.getByRole("option", { name: /^nav\.home/ })
+    expect(home).toHaveAttribute("aria-selected", "true")
+    await vi.waitFor(() =>
+      expect(input).toHaveAttribute("aria-activedescendant", home.id)
+    )
+
+    fireEvent.keyDown(input, { key: "Enter" })
+    await vi.waitFor(() =>
+      expect(
+        screen.queryByTestId("desktop-navigation-dialog")
+      ).not.toBeInTheDocument()
+    )
   })
 
   it("selects an action on click, closes search, and dispatches only after the dialog has closed", async () => {
@@ -1200,7 +1289,7 @@ describe("DesktopShell quick actions in navigation search", () => {
       actionOf("createGoal", "Create Goal"),
     ])
 
-    fireEvent.click(screen.getByRole("button", { name: /Create Goal/ }))
+    fireEvent.click(screen.getByRole("option", { name: /Create Goal/ }))
 
     expect(quickActions.select).toHaveBeenCalledWith("createGoal")
     expect(
@@ -1212,24 +1301,28 @@ describe("DesktopShell quick actions in navigation search", () => {
     )
   })
 
-  it("does not run an action when typing or pressing Enter in the search input", () => {
+  it("runs nothing while typing, and runs the highlighted top hit on Enter", () => {
     const quickActions = renderWithActions([actionOf("sync", "Sync", {})])
-    const input = screen.getByRole("searchbox", { name: "nav.search" })
+    const input = screen.getByRole("combobox", { name: "nav.search" })
 
     fireEvent.change(input, { target: { value: "sync" } })
-    fireEvent.keyDown(input, { key: "Enter" })
-
     expect(quickActions.select).not.toHaveBeenCalled()
-    expect(screen.getByTestId("desktop-navigation-dialog")).toBeVisible()
+    expect(screen.getByRole("option", { name: /Sync/ })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    )
+
+    fireEvent.keyDown(input, { key: "Enter" })
+    expect(quickActions.select).toHaveBeenCalledExactlyOnceWith("sync")
   })
 
   it("keeps a disabled action visible with its explanation and leaves search open on click", () => {
     const quickActions = renderWithActions([
       actionOf("sync", "Sync", { disabledReason: "Syncing 1/2" }),
     ])
-    const row = screen.getByRole("button", { name: /Sync/ })
+    const row = screen.getByRole("option", { name: /Sync/ })
 
-    expect(row).toBeDisabled()
+    expect(row).toHaveAttribute("aria-disabled", "true")
     expect(row).toHaveTextContent("Syncing 1/2")
     fireEvent.click(row)
     expect(quickActions.select).not.toHaveBeenCalled()
@@ -1240,11 +1333,11 @@ describe("DesktopShell quick actions in navigation search", () => {
     renderWithActions([
       actionOf("createProject", "New project", { keywords: ["proj"] }),
     ])
-    const input = screen.getByRole("searchbox", { name: "nav.search" })
+    const input = screen.getByRole("combobox", { name: "nav.search" })
     const dialog = within(screen.getByTestId("desktop-navigation-dialog"))
 
     fireEvent.change(input, { target: { value: "new project" } })
-    expect(dialog.getByRole("button", { name: /New project/ })).toBeVisible()
+    expect(dialog.getByRole("option", { name: /New project/ })).toBeVisible()
     expect(
       dialog.queryByText("nav.quickActions.pagesHeading")
     ).not.toBeInTheDocument()
@@ -1252,7 +1345,221 @@ describe("DesktopShell quick actions in navigation search", () => {
 
     fireEvent.change(input, { target: { value: "zzzz-nothing" } })
     expect(dialog.getByText("nav.noResults")).toBeVisible()
-    expect(dialog.queryAllByRole("heading", { level: 3 })).toHaveLength(0)
+    expect(dialog.queryAllByRole("group")).toHaveLength(0)
+
+    fireEvent.click(dialog.getByRole("button", { name: "nav.clearSearch" }))
+    expect(input).toHaveValue("")
+    expect(dialog.getByRole("option", { name: /New project/ })).toBeVisible()
+  })
+})
+
+describe("DesktopShell game entities in navigation search", () => {
+  const calgar = {
+    kind: "characters" as const,
+    id: "ultraCalgar",
+    name: "Marneus Calgar",
+    searchNames: ["calgar"],
+    to: "/library/characters/ultraCalgar",
+  }
+  const createGoal: QuickAction = {
+    id: "createGoal",
+    icon: (() => null) as unknown as QuickAction["icon"],
+    label: "Create Goal",
+    description: "Open the new goal form",
+    keywords: [],
+  }
+
+  beforeEach(() => {
+    entityIndex.entities = [calgar]
+  })
+  afterEach(() => {
+    entityIndex.entities = []
+  })
+
+  const open = () => {
+    const quickActions = {
+      actions: [createGoal],
+      select: vi.fn(() => true),
+      flush: vi.fn(),
+    }
+    render(
+      <MemoryRouter>
+        <TooltipProvider>
+          <DesktopShell
+            activeSection={homeItem}
+            getEntryPath={identityEntryPath}
+            onCreateGoal={vi.fn()}
+            pageDescription="Home description"
+            quickActions={quickActions}
+            sectionTitle="Home"
+            visibleItems={navItems}
+          />
+        </TooltipProvider>
+      </MemoryRouter>
+    )
+    fireEvent.click(screen.getByTestId("desktop-navigation-search"))
+    return quickActions
+  }
+
+  it("finds a unit by name, offers a goal for it and Collection searched for the query", () => {
+    const quickActions = open()
+    const dialog = within(screen.getByTestId("desktop-navigation-dialog"))
+
+    fireEvent.change(screen.getByRole("combobox", { name: "nav.search" }), {
+      target: { value: "calgar" },
+    })
+
+    const characters = within(dialog.getByTestId("entities-characters"))
+    expect(
+      characters.getByRole("option", { name: /Marneus Calgar/ })
+    ).toHaveAttribute("href", "/library/characters/ultraCalgar")
+    expect(
+      characters.getByRole("option", { name: /findInCollection/ })
+    ).toHaveAttribute("href", "/my-game/collection?q=calgar")
+
+    fireEvent.click(dialog.getByTestId("quick-action-unitGoal"))
+    expect(quickActions.select).toHaveBeenCalledWith({
+      createGoalFor: { entityType: "Character", entityId: "ultraCalgar" },
+    })
+  })
+
+  it("lists no entities for a one-letter query", () => {
+    open()
+
+    fireEvent.change(screen.getByRole("combobox", { name: "nav.search" }), {
+      target: { value: "m" },
+    })
+
+    expect(screen.queryByTestId("entities-characters")).not.toBeInTheDocument()
+  })
+})
+
+describe("DesktopShell navigation search usage analytics", () => {
+  const calgar = {
+    kind: "characters" as const,
+    id: "ultraCalgar",
+    name: "Marneus Calgar",
+    searchNames: [],
+    to: "/library/characters/ultraCalgar",
+  }
+
+  beforeEach(() => {
+    analytics.captureEvent.mockClear()
+    entityIndex.entities = [calgar]
+  })
+  afterEach(() => {
+    entityIndex.entities = []
+  })
+
+  const renderShell = () =>
+    render(
+      <MemoryRouter>
+        <TooltipProvider>
+          <DesktopShell
+            activeSection={homeItem}
+            getEntryPath={identityEntryPath}
+            onCreateGoal={vi.fn()}
+            pageDescription="Home description"
+            sectionTitle="Home"
+            visibleItems={navItems}
+          />
+        </TooltipProvider>
+      </MemoryRouter>
+    )
+  const eventTypes = () =>
+    analytics.captureEvent.mock.calls.map(
+      (call: unknown[]) => (call[0] as { type: string }).type
+    )
+
+  it("reports the opening and a keyboard pick with the query's length, never its text", () => {
+    renderShell()
+    fireEvent.click(screen.getByTestId("desktop-navigation-search"))
+    const input = screen.getByRole("combobox", { name: "nav.search" })
+
+    fireEvent.change(input, { target: { value: "calgar" } })
+    fireEvent.keyDown(input, { key: "Enter" })
+
+    expect(analytics.captureEvent.mock.calls).toEqual([
+      [
+        {
+          type: "navigation_search_opened",
+          source: "topBar",
+          viewMode: "desktop",
+        },
+      ],
+      [
+        {
+          type: "navigation_search_item_selected",
+          itemKind: "characters",
+          target: "ultraCalgar",
+          group: "characters",
+          position: 1,
+          queryLength: 6,
+          method: "keyboard",
+          viewMode: "desktop",
+        },
+      ],
+    ])
+    expect(
+      screen.queryByTestId("desktop-navigation-dialog")
+    ).not.toBeInTheDocument()
+  })
+
+  it("reports a pointer pick of a page by its nav path", () => {
+    renderShell()
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true })
+
+    const home = screen.getByRole("option", { name: /^nav\.home/ })
+    fireEvent.pointerDown(home)
+    fireEvent.click(home)
+
+    expect(analytics.captureEvent).toHaveBeenCalledWith({
+      type: "navigation_search_opened",
+      source: "shortcut",
+      viewMode: "desktop",
+    })
+    expect(analytics.captureEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "navigation_search_item_selected",
+        itemKind: "page",
+        target: "/home",
+        group: "pages",
+        queryLength: 0,
+        method: "pointer",
+      })
+    )
+    expect(eventTypes()).not.toContain("navigation_search_dismissed")
+  })
+
+  it("reports a close without a pick with the query's length and the rows listed", () => {
+    renderShell()
+    fireEvent.click(screen.getByTestId("desktop-navigation-search"))
+    const input = screen.getByRole("combobox", { name: "nav.search" })
+
+    fireEvent.change(input, { target: { value: " zzq " } })
+    fireEvent.keyDown(input, { key: "Escape" })
+
+    expect(analytics.captureEvent).toHaveBeenLastCalledWith({
+      type: "navigation_search_dismissed",
+      queryLength: 3,
+      resultCount: 0,
+      viewMode: "desktop",
+    })
+    expect(eventTypes()).not.toContain("navigation_search_item_selected")
+  })
+
+  it("starts each opening with an empty field", () => {
+    renderShell()
+    fireEvent.click(screen.getByTestId("desktop-navigation-search"))
+    fireEvent.change(screen.getByRole("combobox", { name: "nav.search" }), {
+      target: { value: "raids" },
+    })
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "nav.search" }), {
+      key: "Escape",
+    })
+
+    fireEvent.click(screen.getByTestId("desktop-navigation-search"))
+    expect(screen.getByRole("combobox", { name: "nav.search" })).toHaveValue("")
   })
 })
 

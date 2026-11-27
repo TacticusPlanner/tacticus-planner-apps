@@ -1,3 +1,4 @@
+import { useId } from "react"
 import type { ComponentType, ReactNode } from "react"
 import {
   Check,
@@ -48,11 +49,11 @@ export function MenuLinkRow({
       target="_blank"
       {...props}
     >
-      <Icon className="size-4 shrink-0" />
+      <Icon className="size-icon shrink-0" />
       <span className="min-w-0 flex-1 truncate">{label}</span>
       <ExternalLink
         aria-hidden="true"
-        className="size-3.5 shrink-0 text-muted-foreground"
+        className="size-icon-sm shrink-0 text-muted-foreground"
       />
     </a>
   )
@@ -150,26 +151,40 @@ export function UnreadDot({
 export function MenuRow({
   chevron,
   className,
+  description,
   icon: Icon,
   label,
   trailing,
   ...props
-}: Omit<React.ComponentProps<"button">, "children"> & {
+}: Omit<React.ComponentProps<"button">, "children" | "title"> & {
   chevron?: boolean
+  /** A muted second line, such as why the row is disabled (a menu has no hover hint). */
+  description?: string
   icon?: LucideIcon
   label: string
   trailing?: ReactNode
 }) {
+  const descriptionId = useId()
   return (
     <button
+      aria-describedby={description ? descriptionId : undefined}
       aria-label={label}
       data-slot="menu-row"
       className={cn(menuRowClass, className)}
       type="button"
       {...props}
     >
-      {Icon ? <Icon className="size-4 shrink-0" /> : null}
-      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {Icon ? <Icon className="size-icon shrink-0" /> : null}
+      {description ? (
+        <span className="grid min-w-0 flex-1">
+          <span className="truncate">{label}</span>
+          <span className="text-xs text-muted-foreground" id={descriptionId}>
+            {description}
+          </span>
+        </span>
+      ) : (
+        <span className="min-w-0 flex-1 truncate">{label}</span>
+      )}
       {hasNode(trailing) ? (
         <span className="shrink-0 text-xs text-muted-foreground">
           {trailing}
@@ -178,7 +193,7 @@ export function MenuRow({
       {chevron ? (
         <ChevronRight
           aria-hidden="true"
-          className="size-4 shrink-0 text-muted-foreground"
+          className="size-icon-sm shrink-0 text-muted-foreground"
         />
       ) : null}
     </button>
@@ -273,7 +288,7 @@ export function LanguagePickerView({ onBack }: { onBack: () => void }) {
             role="radio"
             trailing={
               locale.code === language ? (
-                <Check aria-hidden="true" className="size-4" />
+                <Check aria-hidden="true" className="size-icon" />
               ) : undefined
             }
           />

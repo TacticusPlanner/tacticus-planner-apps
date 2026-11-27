@@ -1,8 +1,12 @@
 import { memo } from "react"
 import { useTranslation } from "react-i18next"
-import { GripVertical } from "lucide-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 
 import {
   TeamUnitPortrait,
@@ -10,6 +14,7 @@ import {
   useTeamModeLabel,
 } from "@/entities/team"
 import type { Team, TeamMode, TeamRoster } from "@/entities/team"
+import { DragGrip, TruncatedText } from "@/shared/ui"
 import type { SortableRenderProps } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
@@ -48,17 +53,20 @@ export function TeamUnitGroup({
           const view = teamUnitView(kind, id, roster)
           const name = unitName(kind === "mow" ? "Mow" : "Character", id)
           return (
-            <li
-              aria-label={
-                view.owned === false ? t("card.locked", { name }) : name
-              }
-              data-locked={view.owned === false ? "true" : undefined}
-              data-unit={id}
-              key={`${kind}:${id}`}
-              title={name}
-            >
-              <TeamUnitPortrait unit={view} />
-            </li>
+            <Tooltip key={`${kind}:${id}`}>
+              <TooltipTrigger asChild>
+                <li
+                  aria-label={
+                    view.owned === false ? t("card.locked", { name }) : name
+                  }
+                  data-locked={view.owned === false ? "true" : undefined}
+                  data-unit={id}
+                >
+                  <TeamUnitPortrait unit={view} />
+                </li>
+              </TooltipTrigger>
+              <TooltipContent>{name}</TooltipContent>
+            </Tooltip>
           )
         })}
       </ul>
@@ -66,36 +74,9 @@ export function TeamUnitGroup({
   )
 }
 
-/** A team's drag grip: 32px with a mouse, 48px on touch. */
-function TeamGrip({
-  dragHandle,
-  label,
-  disabled,
-}: {
-  dragHandle: SortableRenderProps["dragHandle"]
-  label: string
-  disabled: boolean
-}) {
-  const { ref, attributes, listeners } = dragHandle
-  return (
-    <button
-      {...attributes}
-      {...listeners}
-      aria-label={label}
-      className="grid size-8 shrink-0 cursor-grab touch-none place-items-center rounded-md text-muted-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring active:cursor-grabbing disabled:cursor-not-allowed pointer-coarse:size-12"
-      data-testid="team-card-drag"
-      disabled={disabled}
-      ref={ref}
-      type="button"
-    >
-      <GripVertical className="size-4" />
-    </button>
-  )
-}
-
 /**
- * A team's place in the order, as on the Goals board: its position number and, when the list can
- * be reordered, a drag grip (32px with a mouse, 48px on touch).
+ * A team's place in the order, as on the Goals board: when the list can be reordered the shared drag
+ * grip (shown on hover or keyboard focus, always on touch), then its position number.
  */
 export function TeamOrderHandle({
   team,
@@ -109,6 +90,14 @@ export function TeamOrderHandle({
   const { t } = useTranslation("teams")
   return (
     <span className="relative z-10 flex shrink-0 items-center">
+      {dragHandle ? (
+        <DragGrip
+          data-testid="team-card-drag"
+          disabled={disabled}
+          dragHandle={dragHandle}
+          label={t("card.drag", { name: team.name })}
+        />
+      ) : null}
       <span
         className="min-w-5 text-center text-xs font-semibold tabular-nums"
         data-testid="team-position"
@@ -116,13 +105,6 @@ export function TeamOrderHandle({
         <span className="sr-only">{t("card.positionLabel")} </span>
         {team.position}
       </span>
-      {dragHandle ? (
-        <TeamGrip
-          disabled={disabled}
-          dragHandle={dragHandle}
-          label={t("card.drag", { name: team.name })}
-        />
-      ) : null}
     </span>
   )
 }
@@ -176,13 +158,13 @@ export const TeamCard = memo(function TeamCard({
         <h2 className="min-w-0 flex-1 font-heading text-base/snug font-semibold">
           {/* As on Goals cards, the card opens nothing: Edit does, so a stray tap on a phone
               never opens the editor. */}
-          <span
-            className="line-clamp-2 wrap-break-word"
+          <TruncatedText
+            className="wrap-break-word"
             data-testid="team-card-name"
-            title={team.name}
+            lines={2}
           >
             {team.name}
-          </span>
+          </TruncatedText>
         </h2>
         <TeamActionButtons actions={actions} team={team} />
       </div>
@@ -198,11 +180,10 @@ export const TeamCard = memo(function TeamCard({
       ) : null}
       {context ? (
         <p
-          className="-mt-1 truncate text-xs text-muted-foreground"
+          className="-mt-1 min-w-0 text-xs text-muted-foreground"
           data-testid="team-card-context"
-          title={context}
         >
-          {context}
+          <TruncatedText>{context}</TruncatedText>
         </p>
       ) : null}
 
@@ -236,11 +217,10 @@ export const TeamCard = memo(function TeamCard({
       ) : null}
       {team.notes ? (
         <p
-          className="line-clamp-2 text-sm wrap-break-word text-muted-foreground italic"
+          className="min-w-0 text-sm wrap-break-word text-muted-foreground italic"
           data-testid="team-card-notes"
-          title={team.notes}
         >
-          {team.notes}
+          <TruncatedText lines={2}>{team.notes}</TruncatedText>
         </p>
       ) : null}
 

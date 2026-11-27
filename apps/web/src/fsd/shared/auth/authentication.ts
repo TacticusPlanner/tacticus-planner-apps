@@ -32,12 +32,14 @@ import {
 } from "./redirect-lock"
 import {
   authErrorCode,
+  currentNavigationType,
   markRedirectPending,
   recordAuthStep,
   setAuthJournalMethod,
   takePendingRedirect,
 } from "./auth-journal"
-import { safeStorage } from "../lib"
+import type { NavigationType } from "./auth-journal"
+import { safeStorage, storageKeys } from "../lib"
 
 let authentication: PublicClientApplication | undefined
 
@@ -51,7 +53,7 @@ export const SILENT_FRAME_TIMEOUT_MS = 6000
 
 // The one thing about the session kept on the device (spec: silent-sign-in): which account to
 // restore, kept apart from MSAL's own token cache so it survives that cache being cleared.
-const ACCOUNT_HINT_KEY = "tp.auth.accountHint"
+const ACCOUNT_HINT_KEY = storageKeys.authAccountHint
 
 // `signInMethod` is absent on hints written before it existed; those are treated as unknown.
 // `loginHint` (the ID token's opaque `login_hint` claim) and `sid` (its session id), when the app
@@ -109,7 +111,7 @@ export function forgetAccountHint() {
 // identity provider may be answering from a session we can't use (in production, one whose account
 // was deleted on another device), so the next interactive flow asks for a fresh login instead.
 // Kept in localStorage like the hint, so a new tab doesn't spend another failing round trip.
-const FRESH_LOGIN_KEY = "tp.auth.freshLogin"
+const FRESH_LOGIN_KEY = storageKeys.authFreshLogin
 
 export function forgetFreshLogin() {
   safeStorage.remove(FRESH_LOGIN_KEY)
@@ -126,7 +128,7 @@ function freshLoginPrompt(): { prompt?: string } {
 // cookies first-party: with a live session it comes straight back signed in, with none it comes
 // back with an error and the user lands signed out as before. Recorded here so the return trip is
 // recognized, and so a failed attempt is not repeated on every load.
-const QUIET_RENEWAL_KEY = "tp.auth.quietRenewal"
+const QUIET_RENEWAL_KEY = storageKeys.authQuietRenewal
 export const QUIET_RENEWAL_COOLDOWN_MS = 12 * 60 * 60 * 1000
 
 function readQuietRenewalStartedAt(): number | null {
@@ -262,6 +264,16 @@ export function takeSignInRedirectFailure(): SignInRedirectFailure | null {
   return failure
 }
 
+// The return step carries the sign-in method (from the account hint until a result names the
+// account) and how this page was loaded: a `reload` with no response means the page was reloaded
+// before the redirect ever left it.
+function prepareReturnStep(): { navigation?: NavigationType } {
+  const hint = readAccountHint()
+  if (hint) setAuthJournalMethod(hintSignInMethod(hint))
+  const navigation = currentNavigationType()
+  return navigation ? { navigation } : {}
+}
+
 // A sign-in the user abandons at the identity provider (cancelling the Google or username step,
 // backing out of sign-up) comes back as an error response, not a result. It must not stop the app
 // from starting: the user lands signed out and can try again. Entra reports a deliberate cancel as
@@ -275,6 +287,7 @@ async function completeRedirect(instance: PublicClientApplication) {
   const returnStep = quietRenewal
     ? ("quiet_renewal_returned" as const)
     : ("interactive_redirect_returned" as const)
+  const loaded = prepareReturnStep()
   try {
     const result = await instance.handleRedirectPromise().finally(
       // Whatever came back, tabs waiting on this one's redirect can go on.
@@ -282,9 +295,10 @@ async function completeRedirect(instance: PublicClientApplication) {
     )
     if (result) {
       safeStorage.remove(QUIET_RENEWAL_KEY)
-      recordAuthStep({ step: returnStep, outcome: "success" })
+      setAuthJournalMethod(getSignInMethod(result.account))
+      recordAuthStep({ step: returnStep, outcome: "success", ...loaded })
     } else if (pending) {
-      recordAuthStep({ step: returnStep, outcome: "no_response" })
+      recordAuthStep({ step: returnStep, outcome: "no_response", ...loaded })
     }
     return { result, quietRenewal }
   } catch (error) {
@@ -293,6 +307,7 @@ async function completeRedirect(instance: PublicClientApplication) {
         step: "quiet_renewal_returned",
         outcome: "no_session",
         errorCode: authErrorCode(error),
+        ...loaded,
       })
       // No live session to renew from: not a failed sign-in. The cached account and hint stay, the
       // marker stays as the cooldown, and the user lands signed out with no toast. Logged with
@@ -317,11 +332,13 @@ async function completeRedirect(instance: PublicClientApplication) {
             step: returnStep,
             outcome: "failed",
             errorCode: authErrorCode(error),
+            ...loaded,
           }
         : {
             step: returnStep,
             outcome: signInRedirectFailure,
             errorCode: authErrorCode(error),
+            ...loaded,
           }
     )
     // Either way, don't let a stale identity-provider session answer the next attempt: drop the
@@ -430,6 +447,20 @@ export async function acquireAccessToken() {
   return result.accessToken
 }
 
+const NETWORK_ERROR_CODES: ReadonlySet<string> = new Set([
+  BrowserAuthErrorCodes.noNetworkConnectivity,
+  BrowserAuthErrorCodes.postRequestFailed,
+  BrowserAuthErrorCodes.getRequestFailed,
+  // ClientAuthErrorCodes.endpointResolutionError, spelled out: importing that namespace pulls every
+  // client error code into the startup bundle.
+  "endpoints_resolution_error",
+])
+
+/** The identity provider could not be reached (offline, a failed request, no authority metadata). */
+function isNetworkError(error: unknown): boolean {
+  return error instanceof AuthError && NETWORK_ERROR_CODES.has(error.errorCode)
+}
+
 export function isInteractionRequired(error: unknown) {
   if (error instanceof InteractionRequiredAuthError) {
     return true
@@ -471,7 +502,7 @@ let interaction: Promise<void> | null = null
 // Loop guard (spec: redirect-authentication): automatic re-authentication redirects are capped per
 // device, so a redirect that keeps coming back without a usable response can't bounce the user
 // forever. A completed redirect sign-in resets it; a user's own Sign in is never capped.
-const AUTO_REDIRECTS_KEY = "tp.auth.autoRedirects"
+const AUTO_REDIRECTS_KEY = storageKeys.authAutoRedirects
 export const MAX_AUTO_REDIRECTS = 3
 export const AUTO_REDIRECT_WINDOW_MS = 10 * 60 * 1000
 
@@ -654,26 +685,12 @@ async function restoreSession(
   // Cached tokens first: a valid access token or refresh token restores the session with no
   // hidden frame at all, which is the common case for a returning user within the refresh token's
   // lifetime. Only when neither is usable is the IdP session checked through a frame.
-  try {
-    // Silent calls take the scopes only: the fresh-login prompt is for interactive flows.
-    const result = await instance.acquireTokenSilent({
-      scopes: loginRequest.scopes,
-      account: cachedAccount,
-      cacheLookupPolicy: CacheLookupPolicy.AccessTokenAndRefreshToken,
-    })
-
-    activateAccount(instance, result.account)
-    recordAuthStep({ step: "restore_cache", outcome: "success" })
-
-    return "success"
-  } catch (error) {
-    // Expected once the refresh token has expired; fall through to the IdP session check.
-    recordAuthStep({
-      step: "restore_cache",
-      outcome: "failed",
-      errorCode: authErrorCode(error),
-    })
-  }
+  const cached = await restoreFromCachedTokens(instance, cachedAccount)
+  if (cached === "success") return "success"
+  // The identity provider could not be reached, so nothing says the refresh token is spent: a
+  // hidden frame or a quiet renewal would fail the same way (and a renewal would start its
+  // cooldown). The cached account stays, and the first API call tries the refresh token again.
+  if (cached === "unreachable") return "failed"
 
   if (getSignInMethod(cachedAccount) === "google") {
     return skipSilentChecksForGoogle()
@@ -699,6 +716,34 @@ async function restoreSession(
   return outcome === "failed"
     ? renewQuietly(instance, cachedAccount, readAccountHint())
     : outcome
+}
+
+/** The app-load restore from cached tokens: "failed" when no token is usable (expected once the
+ *  refresh token has expired), "unreachable" when the identity provider could not be asked. */
+async function restoreFromCachedTokens(
+  instance: IPublicClientApplication,
+  account: AccountInfo
+): Promise<"success" | "failed" | "unreachable"> {
+  try {
+    // Silent calls take the scopes only: the fresh-login prompt is for interactive flows.
+    const result = await instance.acquireTokenSilent({
+      scopes: loginRequest.scopes,
+      account,
+      cacheLookupPolicy: CacheLookupPolicy.AccessTokenAndRefreshToken,
+    })
+
+    activateAccount(instance, result.account)
+    recordAuthStep({ step: "restore_cache", outcome: "success" })
+
+    return "success"
+  } catch (error) {
+    recordAuthStep({
+      step: "restore_cache",
+      outcome: "failed",
+      errorCode: authErrorCode(error),
+    })
+    return isNetworkError(error) ? "unreachable" : "failed"
+  }
 }
 
 /** Google accounts skip the hidden frame and the quiet renewal: neither ever finds their session

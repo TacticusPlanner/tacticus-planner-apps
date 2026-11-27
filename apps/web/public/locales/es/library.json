@@ -86,6 +86,8 @@
     "seasonLabel": "Temporada {{season}}",
     "tier": "Nivel {{tier}}",
     "set": "Conjunto {{set}}",
+    "bossBadge": "Jefe",
+    "primeBadge": "Prime",
     "seasonReference": "Referencia de temporada",
     "noSeasonReference": "No hay datos de temporada de jefes de incursión disponibles.",
     "primarch": "Primarca",
@@ -370,7 +372,12 @@
     "hasRanged": "Con ataque a distancia",
     "clearOne": "Borrar {{name}}",
     "anyDamageType": "Cualquier tipo de daño",
-    "anyTrait": "Cualquier rasgo"
+    "anyTrait": "Cualquier rasgo",
+    "sections": {
+      "enemies": "Enemigos",
+      "playable": "Personajes jugables"
+    },
+    "seeCharacter": "Ver personaje"
   },
   "unit": {
     "nav": {
@@ -419,7 +426,9 @@
     "title": "Personajes",
     "search": "Buscar personajes",
     "noMatching": "Ningún personaje coincide con tu búsqueda.",
+    "noMatchingFilters": "Ningún personaje coincide con tu búsqueda y tus filtros.",
     "clearSearch": "Borrar búsqueda",
+    "clearFilters": "Borrar búsqueda y filtros",
     "tour": {
       "steps": {
         "search": {
@@ -437,6 +446,7 @@
     "title": "Máquinas de Guerra",
     "search": "Buscar Máquinas de Guerra",
     "noMatching": "Ninguna Máquina de Guerra coincide con tu búsqueda.",
+    "noMatchingFilters": "Ninguna Máquina de Guerra coincide con tu búsqueda y tus filtros.",
     "tour": {
       "steps": {
         "search": {
@@ -526,6 +536,9 @@
         "rangedVsZeroArmour": "Distancia 0"
       },
       "percent": "{{value}} %",
+      "noRangedAttack": "Sin ataque a distancia",
+      "rangedOnly": "Solo se compara con personajes que tienen un ataque a distancia.",
+      "rangedOnlyLabel": "Acerca de esta comparación",
       "caption": "Percentiles: {{values}}.",
       "footnote": "Discontinua = personaje mediano. Un {{value}} % de armadura significa que {{name}} tiene más armadura que el {{value}} % de los personajes en Mythic Wings, Adamantino II.",
       "damageLink": "Cómo funciona el daño (wiki de Tacticus)",
@@ -565,7 +578,7 @@
         },
         "compare": {
           "title": "Comparado con otros personajes",
-          "content": "Cómo se sitúan las estadísticas de este personaje entre todos los personajes, en Mythic Wings, Adamantino II."
+          "content": "Cómo se sitúan las estadísticas de este personaje entre todos los personajes, en Mythic Wings, Adamantino II. El daño a distancia solo se compara con personajes que tienen un ataque a distancia."
         },
         "rankup": {
           "title": "Materiales de rango",

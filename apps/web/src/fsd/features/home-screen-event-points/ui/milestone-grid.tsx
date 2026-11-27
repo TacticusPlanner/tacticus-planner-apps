@@ -82,16 +82,16 @@ export function MilestoneGrid({
                     type="button"
                   >
                     {cell.endless ? (
-                      <span
-                        className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground"
-                        title={td("hse.details.endless")}
-                      >
-                        <InfinityIcon aria-hidden="true" className="size-3.5" />
+                      <span className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                        <InfinityIcon
+                          aria-hidden="true"
+                          className="size-icon-xs"
+                        />
                       </span>
                     ) : null}
                     <span className="flex items-center gap-1">
                       <EntityIcon
-                        size="row"
+                        size="icon-lg"
                         alt=""
 
                         src={cell.reward.iconUrl ?? genericRewardIcon}
@@ -108,7 +108,7 @@ export function MilestoneGrid({
                     >
                       {pointsIcon ? (
                         <EntityIcon
-                          size="inline"
+                          size="icon"
                           alt=""
                           className="shrink-0"
                           src={pointsIcon}

@@ -30,18 +30,18 @@ export function TopRarityChip({
             onClick()
           }
         }}
-        className="cursor-pointer gap-2 py-3 transition-colors hover:bg-accent/10 focus-visible:bg-accent/10 focus-visible:outline-none"
+        className="cursor-pointer gap-2 interactive-surface py-3"
       >
         <CardContent className="flex items-center gap-3 px-3">
           <UpgradeIcon
             id={upgrade.id}
             rarity={upgrade.rarity}
             crafted={upgrade.crafted}
-            size="tile"
+            size="icon-2xl"
           />
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium">{upgrade.label}</p>
-            <RarityIcon rarity={upgrade.rarity} size="row" />
+            <RarityIcon rarity={upgrade.rarity} size="icon-lg" />
           </div>
           <span className="text-lg font-semibold tabular-nums">
             ×{upgrade.count}
@@ -55,13 +55,13 @@ export function TopRarityChip({
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-2 rounded-xl border px-2 py-1.5 text-left transition-colors hover:bg-accent/10 focus-visible:bg-accent/10 focus-visible:outline-none"
+      className="flex items-center gap-2 rounded-xl border interactive-surface px-2 py-1.5 text-left"
     >
       <UpgradeIcon
         id={upgrade.id}
         rarity={upgrade.rarity}
         crafted={upgrade.crafted}
-        size="tile"
+        size="icon-2xl"
         className="shrink-0"
       />
       <div className="flex min-w-0 flex-col">

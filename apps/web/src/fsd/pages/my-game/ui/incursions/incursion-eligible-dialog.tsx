@@ -13,8 +13,8 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import {
+  CompactProgression,
   EntityIcon,
-  ProgressionBadge,
   RankBadge,
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -95,7 +95,7 @@ export function IncursionEligibleDialog({
                     setPicked((current) => toggleTeamMember(current, unit.id))
                   }
                   className={cn(
-                    "flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                    "flex w-full items-center gap-2 rounded-md border interactive-surface px-2 py-1.5 text-left text-sm",
                     selected && "border-primary/60 bg-primary/10"
                   )}
                   data-testid={`incursion-eligible-${unit.id}`}
@@ -103,7 +103,7 @@ export function IncursionEligibleDialog({
                   <span className="flex w-6 shrink-0 justify-end text-xs text-muted-foreground tabular-nums">
                     {selected ? (
                       <Check
-                        className="size-4 text-(--primary)"
+                        className="size-icon-sm text-(--primary)"
                         aria-hidden="true"
                         data-testid="incursion-eligible-selected"
                       />
@@ -122,7 +122,7 @@ export function IncursionEligibleDialog({
                     {unit.progression || unit.rank ? (
                       <span className="flex items-center gap-2">
                         {unit.progression ? (
-                          <ProgressionBadge value={unit.progression} />
+                          <CompactProgression value={unit.progression} />
                         ) : null}
                         {unit.rank ? (
                           <RankBadge
@@ -138,7 +138,7 @@ export function IncursionEligibleDialog({
                     unit.traits.includes(trait)
                   ).map((trait) => (
                     <EntityIcon
-                      size="inline"
+                      size="icon"
                       key={trait}
                       src={traitIcon(trait)}
                       alt={trait}
@@ -146,7 +146,7 @@ export function IncursionEligibleDialog({
                     />
                   ))}
                   <EntityIcon
-                    size="inline"
+                    size="icon"
                     src={factionIcon(unit.faction)}
                     alt={t(`factions:${unit.faction}`, {
                       defaultValue: unit.faction,
@@ -154,7 +154,7 @@ export function IncursionEligibleDialog({
                     className="shrink-0"
                   />
                   <span className="flex w-24 shrink-0 items-center justify-end gap-1 tabular-nums">
-                    <EntityIcon size="inline" src={powerIcon()} alt="" />
+                    <EntityIcon size="icon" src={powerIcon()} alt="" />
                     {number.format(Math.round(unit.power))}
                   </span>
                 </button>
@@ -168,7 +168,7 @@ export function IncursionEligibleDialog({
           className="inline-flex flex-wrap items-center gap-1 text-sm tabular-nums max-md:basis-full md:mr-auto"
           data-testid="incursion-eligible-power"
         >
-          <EntityIcon size="inline" alt="" src={powerIcon()} />
+          <EntityIcon size="icon" alt="" src={powerIcon()} />
           {t("eligible.selected", {
             count: team.length,
             power: number.format(Math.round(teamPowerOf(team))),
@@ -176,7 +176,7 @@ export function IncursionEligibleDialog({
           {hasSustain(team) ? (
             <>
               {" · "}
-              <EntityIcon size="inline" alt="" src={battleGlyphIcon("heal")} />
+              <EntityIcon size="icon" alt="" src={battleGlyphIcon("heal")} />
               {t("team.sustain")}
             </>
           ) : null}

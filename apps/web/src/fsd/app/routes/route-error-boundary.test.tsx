@@ -7,6 +7,14 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
 
+const openUserJotWidget = vi.fn()
+vi.mock("../providers/userjot-provider", () => ({
+  openUserJotWidget: (...args: unknown[]) => openUserJotWidget(...args),
+}))
+
+const redirect = vi.hoisted(() => ({ leaving: vi.fn(() => false) }))
+vi.mock("@/shared/auth", () => ({ isRedirectLeavingPage: redirect.leaving }))
+
 import { setErrorReporter } from "@/shared/lib"
 
 import { RouteErrorBoundary } from "./route-error-boundary"
@@ -86,8 +94,23 @@ describe("RouteErrorBoundary", () => {
     expect(screen.queryByTestId("app-error-page")).not.toBeInTheDocument()
   })
 
+  it("renders nothing and keeps the reload while a sign-in redirect leaves the page", async () => {
+    redirect.leaving.mockReturnValue(true)
+
+    renderRouter(
+      "/dailies",
+      new TypeError("error loading dynamically imported module: /assets/x.js")
+    )
+
+    await waitFor(() => expect(redirect.leaving).toHaveBeenCalled())
+    expect(reload).not.toHaveBeenCalled()
+    expect(screen.queryByTestId("app-error-page")).not.toBeInTheDocument()
+    expect(window.sessionStorage.getItem("tp.staleReload./dailies")).toBeNull()
+    redirect.leaving.mockReturnValue(false)
+  })
+
   it("shows the fallback page when the same URL already used its reload", async () => {
-    window.sessionStorage.setItem("tp:stale-reload:/dailies", "1")
+    window.sessionStorage.setItem("tp.staleReload./dailies", "1")
 
     renderRouter(
       "/dailies",
@@ -159,5 +182,19 @@ describe("RouteErrorBoundary", () => {
     await user.click(screen.getByTestId("app-error-home"))
     expect(await screen.findByTestId("home-page")).toBeVisible()
     expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it("Report a bug opens the feedback widget's submit form", async () => {
+    const user = userEvent.setup()
+    renderRouter("/dailies", new Error("boom"))
+
+    await user.click(
+      await screen.findByRole("button", { name: "appError.report" })
+    )
+
+    expect(openUserJotWidget).toHaveBeenCalledWith({
+      to: "feedback",
+      compose: true,
+    })
   })
 })

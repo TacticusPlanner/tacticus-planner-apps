@@ -90,7 +90,7 @@ export {
   type AbilityRole,
   type AbilityTarget,
   type UnitSummons,
-} from "./schemas/shared"
+} from "./schemas/unit-values"
 export {
   npcEncounterSources,
   type NpcEncounterBattle,
@@ -195,6 +195,7 @@ export {
   type ProgressionRulesStorageModel,
   type HreStorageModel,
   type IncursionStorageModel,
+  type GuildWarSeasonStorageModel,
   type NpcEncounterStorageModel,
 } from "./game-catalog.storage"
 
@@ -232,6 +233,7 @@ export {
   type LayeredIcon,
   characterIcon,
   mowIcon,
+  mowBadgeIcon,
   npcPortrait,
   legendaryEventMap,
   battleBoardImage,
@@ -270,6 +272,11 @@ export {
   incursionBoardImage,
   incursionEnhancementIcon,
   incursionTokenIcon,
+  guildWarBoardImage,
+  guildWarBoardImageLarge,
+  guildWarBuffIcon,
+  guildWarTokenIcon,
+  guildWarZoneIcon,
   raidBossPortrait,
   fieldNpcIcon,
   raidBossSplashPortrait,

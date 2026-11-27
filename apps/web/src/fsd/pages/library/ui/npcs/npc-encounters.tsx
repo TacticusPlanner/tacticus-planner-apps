@@ -30,7 +30,7 @@ import type {
 } from "@/entities/npc"
 import { useMinuteNow } from "@/entities/legendary-event"
 import { formatEstimateDate, localIsoDate, useDateLocale } from "@/shared/lib"
-import { EntityIcon } from "@/shared/ui"
+import { EntityIcon, TruncatedText } from "@/shared/ui"
 
 import { useEncounterGroupName } from "../../model/npcs/use-encounter-group-name"
 import { encounterGroupIcon } from "../../model/npcs/encounter-group-icon"
@@ -342,7 +342,7 @@ function Chevron({ open, className }: { open: boolean; className?: string }) {
     <ChevronDownIcon
       aria-hidden
       className={cn(
-        "size-4 shrink-0 text-muted-foreground transition-transform duration-200",
+        "size-icon-sm shrink-0 text-muted-foreground transition-transform duration-200",
         open && "rotate-180",
         className
       )}
@@ -410,12 +410,12 @@ function PlaceNpcs({
             const chip = cn(
               "flex max-w-full min-w-0 items-center gap-1.5 rounded-full border py-0.5 pr-2.5 pl-0.5 text-xs",
               current && "border-primary font-medium",
-              href && "hover:bg-muted"
+              href && "interactive-surface"
             )
             const content: ReactNode = (
               <>
-                <NpcPortrait variationId={id} name={name} size="inline" />
-                <span className="min-w-0 truncate">{name}</span>
+                <NpcPortrait variationId={id} name={name} size="icon" />
+                <TruncatedText className="min-w-0">{name}</TruncatedText>
                 {row ? (
                   <NpcLevelBadge row={row} className="shrink-0 gap-1" />
                 ) : null}
@@ -430,7 +430,7 @@ function PlaceNpcs({
               </>
             )
             return (
-              <li key={`${id}:${servedIndex}`} className="min-w-0" title={id}>
+              <li key={`${id}:${servedIndex}`} className="min-w-0">
                 {href ? (
                   <Link
                     to={href}
@@ -488,14 +488,14 @@ function DisclosureRow({
     <li className={cn("rounded-md", open && "bg-muted/50")}>
       <button
         type="button"
-        className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1 text-left hover:bg-muted/50"
+        className="flex w-full items-center justify-between gap-2 rounded-md interactive-surface px-2 py-1 text-left"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
         data-testid={testId}
       >
         <span className="flex min-w-0 items-baseline gap-2">
           <span className="flex min-w-0 items-center gap-1 self-center wrap-break-word">
-            {icon ? <EntityIcon size="inline" alt="" src={icon} /> : null}
+            {icon ? <EntityIcon size="icon" alt="" src={icon} /> : null}
             {label}
           </span>
           {detail ? (
@@ -619,7 +619,7 @@ function EncounterRow({
         <span className="flex min-w-0 items-center gap-1.5 md:self-center">
           {icon ? (
             <EntityIcon
-              size="inline"
+              size="icon"
               alt=""
               src={icon}
               className="rounded-sm object-contain"

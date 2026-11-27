@@ -1,5 +1,10 @@
 import { useTranslation } from "react-i18next"
 import { cn } from "@workspace/ui/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 
 import type {
   BattleProgressView,
@@ -12,6 +17,7 @@ import type { ProgressColumn } from "./progress-columns"
 import type { LaneMarks } from "./progress-marks"
 import { splitClearedBattles } from "./progress-order"
 import { ProgressCell, ProgressColumnIcon } from "./progress-parts"
+import { ListDivider } from "@/shared/ui"
 
 // One grid for the header and every row (rows are subgrids), so the auto-sized points column is
 // as wide as its widest entry and the six cell columns line up from row to row.
@@ -133,25 +139,25 @@ export function ProgressRows({
       >
         <span>#</span>
         {columns.map((column, index) => (
-          <span
-            className="flex flex-col items-center"
-            key={index}
-            title={column.label}
-          >
-            <ProgressColumnIcon column={column} />
-            <span className="tabular-nums">{column.points}</span>
-          </span>
+          <Tooltip key={index}>
+            <TooltipTrigger asChild>
+              <span className="flex flex-col items-center">
+                <ProgressColumnIcon column={column} />
+                <span className="tabular-nums">{column.points}</span>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{column.label}</TooltipContent>
+          </Tooltip>
         ))}
         <span className="text-right">{t("progress.points")}</span>
       </div>
       <ol className={cn(ROW_GRID, "min-w-0")}>
         {open.map(renderRow)}
         {cleared.length > 0 ? (
-          <li
-            className="col-span-full border-t-2 border-border pt-2 pb-0.5 text-xs text-muted-foreground"
-            data-testid="progress-cleared-divider"
-          >
-            {t("progress.clearedDivider", { count: cleared.length })}
+          <li className="col-span-full" data-testid="progress-cleared-divider">
+            <ListDivider
+              label={t("progress.clearedDivider", { count: cleared.length })}
+            />
           </li>
         ) : null}
         {cleared.map(renderRow)}

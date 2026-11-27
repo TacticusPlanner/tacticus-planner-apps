@@ -86,6 +86,8 @@
     "seasonLabel": "Saison {{season}}",
     "tier": "Palier {{tier}}",
     "set": "Ensemble {{set}}",
+    "bossBadge": "Boss",
+    "primeBadge": "Prime",
     "seasonReference": "Référence de saison",
     "noSeasonReference": "Aucune donnée de saison de boss de raid n'est disponible.",
     "primarch": "Primarque",
@@ -370,7 +372,12 @@
     "hasRanged": "Avec attaque à distance",
     "clearOne": "Effacer {{name}}",
     "anyDamageType": "N'importe quel type de dégâts",
-    "anyTrait": "N'importe quel trait"
+    "anyTrait": "N'importe quel trait",
+    "sections": {
+      "enemies": "Ennemis",
+      "playable": "Personnages jouables"
+    },
+    "seeCharacter": "Voir le personnage"
   },
   "unit": {
     "nav": {
@@ -419,7 +426,9 @@
     "title": "Personnages",
     "search": "Rechercher des personnages",
     "noMatching": "Aucun personnage ne correspond à votre recherche.",
+    "noMatchingFilters": "Aucun personnage ne correspond à votre recherche et à vos filtres.",
     "clearSearch": "Effacer la recherche",
+    "clearFilters": "Effacer la recherche et les filtres",
     "tour": {
       "steps": {
         "search": {
@@ -437,6 +446,7 @@
     "title": "Machines de guerre",
     "search": "Rechercher des Machines de guerre",
     "noMatching": "Aucune Machine de guerre ne correspond à votre recherche.",
+    "noMatchingFilters": "Aucune Machine de guerre ne correspond à votre recherche et à vos filtres.",
     "tour": {
       "steps": {
         "search": {
@@ -527,6 +537,9 @@
         "rangedVsZeroArmour": "Distance 0"
       },
       "percent": "{{value}} %",
+      "noRangedAttack": "Aucune attaque à distance",
+      "rangedOnly": "Comparé uniquement aux personnages dotés d'une attaque à distance.",
+      "rangedOnlyLabel": "À propos de cette comparaison",
       "caption": "Centiles : {{values}}.",
       "footnote": "Pointillés = personnage médian. {{value}} % d'armure signifie que {{name}} a plus d'armure que {{value}} % des personnages à Mythic Wings, Adamantium II.",
       "damageLink": "Fonctionnement des dégâts (wiki Tacticus)",
@@ -566,7 +579,7 @@
         },
         "compare": {
           "title": "Comparé aux autres personnages",
-          "content": "Comment les statistiques de ce personnage se classent parmi tous les personnages, à Mythic Wings, Adamantium II."
+          "content": "Comment les statistiques de ce personnage se classent parmi tous les personnages, à Mythic Wings, Adamantium II. Les dégâts à distance ne sont comparés qu'à ceux des personnages dotés d'une attaque à distance."
         },
         "rankup": {
           "title": "Matériaux de rang",

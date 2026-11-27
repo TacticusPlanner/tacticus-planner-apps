@@ -16,6 +16,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 
 import type { SignInMethod } from "@/shared/auth"
+import { TruncatedText } from "@/shared/ui"
 
 import { AccountAvatar } from "./account-avatar"
 import {
@@ -47,6 +48,7 @@ export function AccountCard({
   onEditName,
   onFeedback,
   onChangelog,
+  onRoadmap,
   changelogUnread = false,
   feedbackUnavailable,
   onImportV1,
@@ -70,6 +72,9 @@ export function AccountCard({
   onFeedback: () => void
   /** Opens the widget's Updates, so reading there clears the feedback button's unread dot. */
   onChangelog: () => void
+  /** Opens the widget's Roadmap, so the planner stays in place (and signed in to the board). While the widget is
+   *  unavailable the row falls back to the public board in a new tab. */
+  onRoadmap: () => void
   /** The widget reports unread activity: mark the Changelog row with a dot. */
   changelogUnread?: boolean
   /** Why the feedback row is disabled (the widget failed to load), or undefined when it works. */
@@ -78,7 +83,7 @@ export function AccountCard({
   /** Opens the install guide; the row is left out where the app is installed or cannot be. */
   onInstallApp?: () => void
   onOpenAccountSettings: () => void
-  /** Closes the menu when a row leaves it (Roadmap, Discord, Buy Me a Coffee, Privacy & cookies, Terms of use). */
+  /** Closes the menu when a row leaves it (the Roadmap fallback link, Discord, Buy Me a Coffee, Privacy & cookies, Terms of use). */
   onExternalLink?: () => void
   onSignOut: () => void
   signInMethod: SignInMethod
@@ -113,7 +118,7 @@ export function AccountCard({
             <Skeleton className="h-4 w-28 rounded-md" />
             <div className="flex items-center gap-1 text-xs text-muted-foreground">
               <LoaderCircle
-                className="size-3 animate-spin"
+                className="size-icon-sm animate-spin"
                 aria-hidden="true"
               />
               {t("auth.accountLoading")}
@@ -121,16 +126,11 @@ export function AccountCard({
           </div>
         ) : (
           <div className="min-w-0 flex-1 text-left leading-tight">
-            <div className="truncate font-medium" title={accountName}>
-              {accountName}
-            </div>
+            <TruncatedText className="font-medium">{accountName}</TruncatedText>
             {accountEmail ? (
-              <div
-                className="truncate text-xs text-muted-foreground"
-                title={accountEmail}
-              >
+              <TruncatedText className="text-xs text-muted-foreground">
                 {accountEmail}
-              </div>
+              </TruncatedText>
             ) : null}
             <div
               className="truncate text-xs text-muted-foreground"
@@ -177,24 +177,33 @@ export function AccountCard({
           disabled={Boolean(feedbackUnavailable)}
           icon={MessageSquareText}
           label={t("feedback.send")}
+          description={feedbackUnavailable}
           onClick={onFeedback}
-          title={feedbackUnavailable}
         />
         {tourRow}
-        <MenuLinkRow
-          data-testid="auth-roadmap"
-          onClick={onExternalLink}
-          href={USERJOT_ROADMAP_URL}
-          icon={MapIcon}
-          label={t("feedback.roadmap")}
-        />
+        {feedbackUnavailable ? (
+          <MenuLinkRow
+            data-testid="auth-roadmap"
+            onClick={onExternalLink}
+            href={USERJOT_ROADMAP_URL}
+            icon={MapIcon}
+            label={t("feedback.roadmap")}
+          />
+        ) : (
+          <MenuRow
+            data-testid="auth-roadmap"
+            icon={MapIcon}
+            label={t("feedback.roadmap")}
+            onClick={onRoadmap}
+          />
+        )}
         <MenuRow
           data-testid="auth-changelog"
           disabled={Boolean(feedbackUnavailable)}
           icon={Newspaper}
           label={t("feedback.changelog")}
+          description={feedbackUnavailable}
           onClick={onChangelog}
-          title={feedbackUnavailable}
           trailing={
             changelogUnread ? (
               <UnreadDot data-testid="auth-changelog-unread-indicator" />

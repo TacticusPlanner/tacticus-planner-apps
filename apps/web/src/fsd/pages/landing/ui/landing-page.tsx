@@ -15,7 +15,7 @@ import {
 } from "../model/landing-content"
 
 const cardLinkClass =
-  "group flex h-full flex-col gap-3 rounded-xl border bg-card p-5 text-left text-card-foreground transition-colors hover:border-primary/50 hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+  "group flex h-full flex-col gap-3 rounded-xl border bg-card p-5 text-left text-card-foreground interactive-surface"
 
 /** Why a signed-out visitor is here instead of the page they asked for: a sign-in-only address sent
  *  them (spec: landing-page). `pageTitle` names that page when the app knows it. */
@@ -84,7 +84,7 @@ function LandingHero({
               data-testid="landing-sign-in-required"
               role="status"
             >
-              <Lock aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+              <Lock aria-hidden="true" className="mt-0.5 size-icon shrink-0" />
               <div className="flex flex-col gap-1">
                 <p className="font-semibold">
                   {signInRequired.pageTitle
@@ -162,7 +162,7 @@ function LandingHero({
           <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
             {trustPoints.map((point) => (
               <li className="flex items-center gap-1.5" key={point}>
-                <Check aria-hidden="true" className="size-4 text-primary" />
+                <Check aria-hidden="true" className="size-icon text-primary" />
                 {point}
               </li>
             ))}
@@ -195,7 +195,7 @@ function ExamplePlanCard() {
           <li className="flex items-center gap-3 py-2.5" key={row.key}>
             <img
               alt=""
-              className="size-10 shrink-0 rounded-full bg-muted"
+              className="size-portrait-sm shrink-0 rounded-full bg-muted"
               height={40}
               src={row.portrait}
               width={40}
@@ -249,11 +249,11 @@ function FeaturesSection() {
           >
             <img
               alt=""
-              className="size-11 object-contain"
-              height={44}
+              className="size-icon-xl object-contain"
+              height={40}
               loading="lazy"
               src={feature.icon}
-              width={44}
+              width={40}
             />
             <h3 className="font-medium">
               {t(`features.items.${feature.key}.title`)}
@@ -292,7 +292,7 @@ function LibrarySection() {
             <Link className={cardLinkClass} to={card.to}>
               <img
                 alt=""
-                className="size-12 object-contain"
+                className="size-icon-2xl object-contain"
                 height={48}
                 loading="lazy"
                 src={card.icon}
@@ -302,7 +302,7 @@ function LibrarySection() {
                 {t(`library.${card.key}.title`)}
                 <ArrowRight
                   aria-hidden="true"
-                  className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                  className="size-icon text-muted-foreground transition-transform group-hover:translate-x-0.5"
                 />
               </h3>
               <p className="text-sm text-muted-foreground">
@@ -313,12 +313,12 @@ function LibrarySection() {
                   {card.previews.map((src) => (
                     <img
                       alt=""
-                      className="size-9 rounded-full border-2 border-card bg-muted"
-                      height={36}
+                      className="size-icon-lg rounded-full border-2 border-card bg-muted"
+                      height={32}
                       key={src}
                       loading="lazy"
                       src={src}
-                      width={36}
+                      width={32}
                     />
                   ))}
                 </span>

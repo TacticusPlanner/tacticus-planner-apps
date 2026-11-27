@@ -7,8 +7,8 @@ import { shardIcon } from "@workspace/game-catalog"
 import type { Progression, Rank } from "@workspace/game-domain"
 
 import {
+  CompactProgression,
   EntityIcon,
-  ProgressionBadge,
   RankBadge,
   ReadOnlyField,
 } from "@/shared/ui"
@@ -18,7 +18,7 @@ import {
  * any goal type — distinct from the per-goal-type "current" fields already shown inside
  * `RankGoalFields`/`AbilityGoalFields`/etc. once a card is expanded (this renders unconditionally
  * for the selected entity; those only render once their own goal type is toggled on). Reuses the
- * same `ReadOnlyField`/`RankBadge`/`ProgressionBadge` building blocks for visual consistency.
+ * same `ReadOnlyField`/`RankBadge`/`CompactProgression` building blocks for visual consistency.
  */
 export function UnitInfoCard({
   entityType,
@@ -61,7 +61,7 @@ export function UnitInfoCard({
       <div className="grid grid-cols-2 gap-2 @lg:grid-cols-3">
         <ReadOnlyField label={shardLabel}>
           <EntityIcon
-            size="inline"
+            size="icon"
             alt=""
 
             src={shardIcon(shardIsMythic ? "Mythic" : "Regular")}
@@ -100,7 +100,7 @@ export function UnitInfoCard({
               </ReadOnlyField>
             ) : null}
             <ReadOnlyField label={t("goals.create.ascension.start")}>
-              <ProgressionBadge value={progression} />
+              <CompactProgression value={progression} />
             </ReadOnlyField>
           </>
         ) : null}
@@ -135,7 +135,7 @@ export function UnitStatusSummary(props: Parameters<typeof UnitInfoCard>[0]) {
           {props.isOwned ? (
             <>
               {props.rank ? <RankBadge rank={props.rank} /> : null}
-              <ProgressionBadge value={props.progression} />
+              <CompactProgression value={props.progression} />
               {props.level !== undefined ? (
                 <span>
                   {t("goals.create.info.levelShort", { level: props.level })}
@@ -150,7 +150,7 @@ export function UnitStatusSummary(props: Parameters<typeof UnitInfoCard>[0]) {
         </span>
         <ChevronDownIcon
           className={cn(
-            "size-4 shrink-0 text-muted-foreground transition-transform",
+            "size-icon-sm shrink-0 text-muted-foreground transition-transform",
             expanded && "rotate-180"
           )}
         />

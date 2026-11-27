@@ -11,6 +11,11 @@ import type {
 } from "@/entities/legendary-event"
 import { EntityIcon } from "@/shared/ui"
 import { cn } from "@workspace/ui/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 
 import { gainsFromSteps } from "../lib/mission-gains"
 import type { TokenMissionStep } from "../lib/mission-order"
@@ -235,7 +240,7 @@ function TeamName({
       <span className="truncate">{teamName}</span>
       <Pencil
         aria-hidden="true"
-        className="size-3.5 shrink-0 text-muted-foreground group-hover:text-foreground"
+        className="size-icon-sm shrink-0 text-muted-foreground group-hover:text-foreground"
       />
     </button>
   )
@@ -246,21 +251,25 @@ function TokenCount({ count }: { count: number }) {
   const { t } = useTranslation("legendaryEvents")
   const label = t("tokenPlan.plan.tokens", { count })
   return (
-    <span
-      className="inline-flex shrink-0 items-center gap-0.5 text-muted-foreground tabular-nums"
-      data-count={count}
-      data-testid="token-plan-token-count"
-      title={label}
-    >
-      <EntityIcon
-        size="inline"
-        alt=""
-        className="shrink-0"
-        src={legendaryEventResourceIcon("tokens")}
-      />
-      <span aria-hidden="true">{count}</span>
-      <span className="sr-only">{label}</span>
-    </span>
+    <Tooltip>
+      <TooltipTrigger asChild disableTouchToggle>
+        <span
+          className="inline-flex shrink-0 items-center gap-0.5 text-muted-foreground tabular-nums"
+          data-count={count}
+          data-testid="token-plan-token-count"
+        >
+          <EntityIcon
+            size="icon"
+            alt=""
+            className="shrink-0"
+            src={legendaryEventResourceIcon("tokens")}
+          />
+          <span aria-hidden="true">{count}</span>
+          <span className="sr-only">{label}</span>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   )
 }
 
@@ -373,14 +382,14 @@ function TokenBattleRunRow({
         expanded ? "tokenPlan.plan.collapseRun" : "tokenPlan.plan.expandRun",
         { count: tokens.length }
       )}
-      className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm interactive-surface"
       data-testid="token-plan-run-toggle"
       onClick={() => setExpanded(!expanded)}
       type="button"
     >
       <ChevronRight
         aria-hidden="true"
-        className={expanded ? "size-4 rotate-90" : "size-4"}
+        className={expanded ? "size-icon-sm rotate-90" : "size-icon-sm"}
       />
     </button>
   )
@@ -531,7 +540,7 @@ function TokenMarkerList({
       className="inline-flex items-center gap-1 text-muted-foreground"
       key={key}
     >
-      <Flag aria-hidden="true" className="size-3 shrink-0" />
+      <Flag aria-hidden="true" className="size-icon-sm shrink-0" />
       {text}
     </li>
   )

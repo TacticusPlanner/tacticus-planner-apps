@@ -25,29 +25,29 @@ The authenticated home page SHALL render Your Projects after Upcoming events and
 - **WHEN** the user activates "All projects"
 - **THEN** `/plan/projects` opens
 
-### Requirement: The widget lists projects, Default first; mobile caps the list, desktop does not
+### Requirement: The widget lists projects, Default first, five on desktop and three on a phone
 
 The widget SHALL show the Default project first, followed by other non-archived projects, each ordered by the same ordering the Projects dashboard uses. Archived projects SHALL NOT appear in the widget.
 
-Below the 768px breakpoint, the widget SHALL cap the list to 3 project cards total and show a "+N more" control that navigates to `/plan/projects` when more than 3 non-archived projects exist. At or above 768px, the widget SHALL show every non-archived project uncapped, with no "+N more" control.
+The widget SHALL show the first 5 project cards at or above the 768px breakpoint and the first 3 below it (the Home card limit shared with Daily Raids and Upcoming events). When more non-archived projects exist it SHALL show a "Show N more" control (N the hidden count) that reveals the rest in place and becomes "Show less", exposing its state with `aria-expanded`. The expanded state is not persisted.
 
-#### Scenario: Desktop shows every project uncapped
+#### Scenario: Desktop shows five
 
-- **GIVEN** the player has 5 non-archived projects, one of which is the Default project
+- **GIVEN** the player has 7 non-archived projects, one of which is the Default project
 - **WHEN** the widget renders at or above the 768px breakpoint
-- **THEN** all 5 are shown, the Default project first, with no "+N more" control
+- **THEN** the Default project and the next 4 are shown with "Show 2 more"; activating it shows all 7 and the control reads "Show less"
 
-#### Scenario: Mobile truncates to 3 with a link to see more
+#### Scenario: Mobile shows three
 
 - **GIVEN** the player has 5 non-archived projects, one of which is the Default project
 - **WHEN** the widget renders below the 768px breakpoint
-- **THEN** the Default project appears first, 2 more projects follow it, and a "+2 more" control links to `/plan/projects`
+- **THEN** the Default project appears first, 2 more projects follow it, and "Show 2 more" reveals the other 2 in place
 
-#### Scenario: Mobile with three or fewer projects needs no truncation
+#### Scenario: Within the limit needs no toggle
 
 - **GIVEN** the player has 3 or fewer non-archived projects
-- **WHEN** the widget renders below the 768px breakpoint
-- **THEN** all of them are shown and no "+N more" control is displayed
+- **WHEN** the widget renders at any width
+- **THEN** all of them are shown and no "Show N more" control is displayed
 
 #### Scenario: Archived projects are excluded
 
@@ -57,27 +57,41 @@ Below the 768px breakpoint, the widget SHALL cap the list to 3 project cards tot
 
 ### Requirement: Project cards are condensed and identity-only
 
-Each card SHALL show that project's color, name, and a units/goals summary (the count of the project's in-flight goals and of the distinct units among them, derived from the project's `goalIds` joined with the loaded goals list — no per-project read), condensed for the smaller widget footprint. A card for a project with a resolvable, not-ended target SHALL also show its target chip and deadline fit count (`project-deadline-fit`). The home page computes it from one global-plan run, only when at least one listed project has such a target. Cards in this widget SHALL NOT render lifecycle actions (Make current, Edit, Archive/Restore) — the widget is for navigation and at-a-glance status only.
+Each card SHALL be two lines tall whatever it holds. The first line SHALL show the project's color, name and Default badge, and for a targeted project the deadline chip's timing alone ("starts in 18 days", `project-deadline`, without its link since the whole card is a button; the event's name moves to the chip's tooltip and accessible text). The second line SHALL show the unit portraits and one line of facts that truncates rather than wraps, most useful first: the deadline fit count for a resolvable, not-ended target (`project-deadline-fit`), "Done by" or "No date" (`plan-completion-outlook`, its not-estimated count left out when the fit count already gives it), then the goal count. The count of in-flight goals and of the distinct units among them come from the project's `goalIds` joined with the loaded goals list — no per-project read; the units show as portraits rather than a count. Reached and blocked counts are left out to keep the rows short. The home page computes these from one global-plan run, only when at least one listed project holds a goal. Cards in this widget SHALL NOT render lifecycle actions (Make current, Edit, Archive/Restore) — the widget is for navigation and at-a-glance status only.
 
-Implementation note: the estimate subsystem now lives in `features/goal-planning`, so `pages/home` can compose the fit count without relocating it. Projects without targets keep the units/goals count as their only summary.
+A card SHALL be as tall as a Daily Raids row and an Upcoming events row, so the three widgets are the same height at or above 1024px when each shows its card count with its "Show N more" control.
+
+Implementation note: the estimate subsystem now lives in `features/goal-planning`, so `pages/home` can compose the status line without relocating it.
 
 #### Scenario: Card shows identity and summary
 
 - **GIVEN** a project with a color, name, and the goals list loaded
 - **WHEN** its card renders in the widget
-- **THEN** the card shows the project's color, name, and its units/goals summary, without any action controls
+- **THEN** the card shows the project's color, name, unit portraits and goal count, without any action controls
 
 #### Scenario: Targeted card shows its fit count
 
 - **GIVEN** a project targeting the Legendary Event Uthar with 2 of 4 counted goals fitting
 - **WHEN** its card renders in the widget
-- **THEN** the card also shows "LE · Uthar" and "2 of 4 fit"
+- **THEN** the card's first line also shows "starts in 18 days" (read as "LE · Uthar · starts in 18 days" by a screen reader), and its facts start with "2 of 4 fit"
 
-#### Scenario: No target, no plan run
+#### Scenario: Cards match the other Home rows
 
-- **GIVEN** no listed project has a target
+- **GIVEN** Daily Raids, Your Projects and Upcoming events each have more items than Home's card count
+- **WHEN** a signed-in user opens `/home` at or above the 1024px breakpoint
+- **THEN** each card in the three widgets is the same height, whatever facts a project card holds, and the three widgets end level
+
+#### Scenario: No goals, no plan run
+
+- **GIVEN** no listed project holds a goal
 - **WHEN** the widget renders
 - **THEN** no plan run is computed for the widget
+
+#### Scenario: Done by on any card
+
+- **GIVEN** an untargeted project whose goals finish by Dec 26
+- **WHEN** its card renders in the widget
+- **THEN** it shows "Done by Dec 26"
 
 #### Scenario: Summary still loading
 
@@ -98,7 +112,7 @@ When the player has no projects, the widget SHALL explain that projects group un
 #### Scenario: Empty widget teaches projects
 
 - **WHEN** a user with no projects opens `/home`
-- **THEN** the widget shows explanatory copy and a labeled action to `/plan/projects`, with no project cards or "+N more" control
+- **THEN** the widget shows explanatory copy and a labeled action to `/plan/projects`, with no project cards or "Show N more" control
 
 ### Requirement: Distinct loading and failure states
 

@@ -18,6 +18,11 @@ import {
 } from "@workspace/ui/components/popover"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 
 import { unitLibraryPath, UnitTile } from "@/entities/unit"
 import { DetailsSheet, EntityIcon } from "@/shared/ui"
@@ -35,6 +40,7 @@ import type {
 } from "../../../model/compare-chips"
 import { formatSigned } from "../../../model/compare-labels"
 import type { CompareField, CompareItem } from "../../../model/compare-view"
+import { useAbilityName } from "../../../model/use-ability-name"
 import { useMarkLabels } from "../../../model/use-mark-labels"
 import {
   AbilityMark,
@@ -103,7 +109,7 @@ function DiffTile({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="flex w-full min-w-0 flex-col items-center rounded-lg transition-colors hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-primary"
+          className="flex w-full min-w-0 flex-col items-center rounded-lg interactive-surface"
           data-testid="compare-tile"
           data-unit={item.unit.unitId}
           data-changed={item.diff.changed}
@@ -239,13 +245,18 @@ function IconCount({
   label: string
 }) {
   return (
-    <span className="inline-flex items-center gap-0.5" title={label}>
-      <span aria-hidden className="inline-flex items-center gap-0.5">
-        {icon}
-        {value}
-      </span>
-      <span className="sr-only">{label}</span>
-    </span>
+    <Tooltip>
+      <TooltipTrigger asChild disableTouchToggle>
+        <span className="inline-flex items-center gap-0.5">
+          <span aria-hidden className="inline-flex items-center gap-0.5">
+            {icon}
+            {value}
+          </span>
+          <span className="sr-only">{label}</span>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   )
 }
 
@@ -263,6 +274,7 @@ function abilityLabelKey(unitKind: CompareItem["unit"]["kind"], slot: number) {
 
 function useChipContent(unitKind: CompareItem["unit"]["kind"]) {
   const { t, i18n } = useTranslation(["common", "progression"])
+  const abilityName = useAbilityName()
   const labels = useMarkLabels()
   const signed = (count: number) => formatSigned(count, i18n.language)
   const text = (
@@ -293,7 +305,7 @@ function useChipContent(unitKind: CompareItem["unit"]["kind"]) {
         )
       }
       case "ability": {
-        const name = t(abilityLabelKey(unitKind, chip.slot))
+        const name = `${t(abilityLabelKey(unitKind, chip.slot))} · ${abilityName(chip.abilityId)}`
         return (
           <FromToMarks
             from={
@@ -315,7 +327,7 @@ function useChipContent(unitKind: CompareItem["unit"]["kind"]) {
               <EntityIcon
                 alt=""
                 src={shardIcon(chip.kind === "shards" ? "Regular" : "Mythic")}
-                size="inline"
+                size="icon"
                 className="shrink-0"
               />
             }
@@ -331,7 +343,7 @@ function useChipContent(unitKind: CompareItem["unit"]["kind"]) {
               <EntityIcon
                 alt=""
                 src={powerIcon()}
-                size="inline"
+                size="icon"
                 className="shrink-0"
               />
             }
@@ -431,7 +443,7 @@ function UnitDiffDetails({
           key: `${row.kind}-${row.slotId}`,
           icon: slotIcon ? (
             <EntityIcon
-              size="inline"
+              size="icon"
               alt=""
               src={slotIcon}
               className="shrink-0"
@@ -469,7 +481,7 @@ function UnitDiffDetails({
           key: row.kind,
           icon: (
             <EntityIcon
-              size="inline"
+              size="icon"
               alt=""
               src={shardIcon(row.kind === "shards" ? "Regular" : "Mythic")}
               className="shrink-0"
@@ -496,7 +508,7 @@ function UnitDiffDetails({
           icon:
             row.kind === "power" ? (
               <EntityIcon
-                size="inline"
+                size="icon"
                 alt=""
                 src={powerIcon()}
                 className="shrink-0"
@@ -535,7 +547,7 @@ function UnitDiffDetails({
         className="inline-flex items-center gap-1 self-start text-sm font-medium text-primary hover:underline"
         data-testid="compare-library-link"
       >
-        <ExternalLink aria-hidden className="size-3.5" />
+        <ExternalLink aria-hidden className="size-icon-sm" />
         {t("myGame.collection.compare.details.openLibrary")}
       </Link>
     </div>

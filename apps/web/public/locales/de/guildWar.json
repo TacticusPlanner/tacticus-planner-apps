@@ -1,0 +1,252 @@
+{
+  "season": "Saison {{name}}",
+  "level": "Stufe {{level}}",
+  "page": {
+    "loading": "Dein Krieg wird geladen",
+    "loadError": "Dein Krieg konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "noSeasons": "Gildenkriegsdaten sind noch nicht verfügbar.",
+    "seasonNotListed": "Der Ereigniskalender führt die laufende Gildenkrieg-Saison nicht, daher nutzt dieser Krieg {{season}}.",
+    "apiNotice": "Die Tacticus-API liefert keine Gildenkriegsdaten, daher werden Angriffe hier von Hand erfasst.",
+    "apiNoticeDismiss": "Ausblenden"
+  },
+  "target": {
+    "zone": "Zone",
+    "zonePlaceholder": "Zone wählen",
+    "rarityPlaceholder": "Erst Stufe und Zone wählen",
+    "level": "Schlachtfeldstufe",
+    "levelPlaceholder": "Stufe wählen",
+    "levelStale": "Dein Krieg wurde auf einem anderen Gerät geändert. Er wird jetzt so angezeigt, wie er ist.",
+    "levelFailed": "Die Schlachtfeldstufe konnte nicht gespeichert werden. Versuch es erneut."
+  },
+  "toolbar": {
+    "label": "Schlachtfeldstufe, Zone und Verteidigerseltenheit"
+  },
+  "summary": {
+    "tokens": "Verbrauchte Marken",
+    "tokensValue": "{{used}} / {{max}}",
+    "results": "Gewonnen · verloren",
+    "resultsValue": "{{won}} · {{lost}}",
+    "unitsLeft": "Verbleibende Charaktere",
+    "attackLog_one": "Angriffsprotokoll ({{count}})",
+    "attackLog_other": "Angriffsprotokoll ({{count}})"
+  },
+  "history": {
+    "empty": "Noch keine vergangenen Kriege.",
+    "emptyDescription": "Ein Krieg landet hier, wenn du unter Angriff einen neuen startest.",
+    "totals": "Gesamtwerte",
+    "byTier": "Siegquote nach Zonenstufe",
+    "byZone": "Siegquote nach Zone",
+    "byRarity": "Siegquote nach Verteidigerseltenheit",
+    "characters": "Meistgenutzte Charaktere",
+    "noCharacters": "Noch keine Angriffe erfasst.",
+    "lineups": "Mehrfach genutzte Aufstellungen",
+    "noResults": "Noch keine Ergebnisse erfasst.",
+    "noLineups": "Noch keine Aufstellung mehr als einmal genutzt.",
+    "enemies": "Gegner, gegen die du am häufigsten verloren hast",
+    "noEnemies": "Noch keine Gegner in verlorenen Angriffen erfasst.",
+    "winRate_one": "{{rate}} % · {{count}} Angriff",
+    "winRate_other": "{{rate}} % · {{count}} Angriffe",
+    "attackCount_one": "{{count}} Angriff",
+    "attackCount_other": "{{count}} Angriffe",
+    "lossCount_one": "{{count}} Niederlage",
+    "lossCount_other": "{{count}} Niederlagen",
+    "warSummary": "{{season}} · Stufe {{level}} · <token/> {{tokens}} · {{won}} gewonnen · {{lost}} verloren",
+    "noAttacks": "In diesem Krieg wurden keine Angriffe erfasst.",
+    "loading": "Vergangene Kriege werden geladen",
+    "loadError": "Deine vergangenen Kriege konnten nicht geladen werden.",
+    "heading": "Vergangene Kriege",
+    "loadMore": "Weitere Kriege laden",
+    "overall": {
+      "attacks": "Angriffe",
+      "won": "Gewonnen",
+      "lost": "Verloren",
+      "unitsLost": "Verlorene Einheiten"
+    }
+  },
+  "tour": {
+    "target": {
+      "title": "Stufe, Zone und Seltenheit",
+      "content": "Wähle einmal pro Krieg deine Schlachtfeldstufe und die Zone, die du angreifst, dann die Seltenheit der Verteidiger. Deine Einheiten werden auf diese Seltenheit begrenzt angezeigt, und Angriffe werden dort erfasst."
+    },
+    "summary": {
+      "title": "Dein Krieg",
+      "content": "Verbrauchte Marken dieses Kriegs, deine verbleibenden Einheiten je Seltenheit sowie gewonnene und verlorene Angriffe."
+    },
+    "teams": {
+      "title": "Angriffsteams",
+      "content": "Deine Kriegsangriff-Teams: zuerst die bereiten, dann die, bei denen eine Einheit schon angegriffen hat."
+    },
+    "units": {
+      "title": "Verfügbare Einheiten",
+      "content": "Deine Einheiten, die in diesem Krieg noch nicht angegriffen haben, begrenzt auf die Verteidigerseltenheit. Tippe Einheiten oder bei einem Team auf Auswählen, dann auf Gewonnen oder Verloren, um den Angriff zu erfassen."
+    },
+    "log": {
+      "title": "Angriffsprotokoll",
+      "content": "Alle Angriffe dieses Kriegs, die neuesten zuerst. Bearbeiten ändert die Details; Löschen entfernt einen Angriff und gibt seine Einheiten frei."
+    },
+    "totals": {
+      "title": "Gesamtwerte",
+      "content": "Deine Angriffe, Siege und Niederlagen; Siegquoten nach Zonenstufe, Zone und Verteidigerseltenheit; deine meistgenutzten Charaktere und Aufstellungen; und die Gegner, gegen die du am häufigsten verloren hast, über die unten geladenen Kriege."
+    },
+    "wars": {
+      "title": "Vergangene Kriege",
+      "content": "Deine beendeten Kriege, die neuesten zuerst. Öffne einen, um seine Angriffe zu sehen."
+    }
+  },
+  "attack": {
+    "lineup": "Aufstellung",
+    "won": "Gewonnen",
+    "wonLost_one": "Gewonnen · {{count}} verloren",
+    "wonLost_other": "Gewonnen · {{count}} verloren",
+    "lost": "Verloren",
+    "noResult": "Kein Ergebnis",
+    "target": "{{zone}} · {{rarity}}",
+    "enemy": "Gegner",
+    "unitLost": "{{name}} (verloren)"
+  },
+  "teams": {
+    "heading": "Angriffsteams",
+    "createTeam": "Team erstellen",
+    "allTeams": "Alle Teams",
+    "empty": "Noch keine Kriegsangriff-Teams.",
+    "select": "Auswählen",
+    "selectTeam": "{{name}} auswählen",
+    "core": "Stammeinheiten",
+    "flex": "Flex-Einheiten",
+    "blocked_one": "{{names}} hat in diesem Krieg schon angegriffen.",
+    "blocked_other": "{{names}} haben in diesem Krieg schon angegriffen.",
+    "more_one": "{{count}} weiterer",
+    "more_other": "{{count}} weitere",
+    "deployedUnit": "{{name}}, hat schon angegriffen"
+  },
+  "units": {
+    "heading": "Verfügbare Einheiten",
+    "noRoster": "Synchronisiere mit Tacticus, um die Einheiten zu sehen, mit denen du angreifen kannst.",
+    "showDeployed": "Eingesetzte zeigen",
+    "deployed": "Eingesetzt",
+    "deployedIn": "Hat in {{zone}} angegriffen",
+    "charactersFull_one": "{{count}} Charakter gewählt",
+    "charactersFull_other": "{{count}} Charaktere gewählt",
+    "mowsFull_one": "{{count}} Kriegsmaschine gewählt",
+    "mowsFull_other": "{{count}} Kriegsmaschinen gewählt",
+    "showAll": "Alle zeigen ({{count}})",
+    "showLess": "Weniger zeigen"
+  },
+  "select": {
+    "count_one": "{{count}} ausgewählt",
+    "count_other": "{{count}} ausgewählt",
+    "clear": "Auswahl leeren",
+    "logDetails": "Mit Details erfassen",
+    "lost": "Verloren",
+    "won": "Gewonnen",
+    "blocked": {
+      "noCharacter": "Wähle mindestens 1 Charakter",
+      "tooManyCharacters": "Wähle höchstens 5 Charaktere",
+      "tooManyMows": "Wähle höchstens 1 Kriegsmaschine",
+      "deployed": "{{name}} hat in diesem Krieg schon angegriffen",
+      "notOwned": "{{name}} ist nicht in deinem synchronisierten Kader",
+      "noTokens": "In diesem Krieg sind keine Marken mehr übrig",
+      "noZone": "Wähle eine Zone zum Angreifen",
+      "noLevel": "Wähle eine Schlachtfeldstufe"
+    },
+    "noMow_one": "Keine Kriegsmaschine · {{count}} verfügbar",
+    "noMow_other": "Keine Kriegsmaschine · {{count}} verfügbar"
+  },
+  "log": {
+    "title": "Angriff erfassen",
+    "editTitle": "Angriff bearbeiten",
+    "rarity": "Seltenheit der Verteidiger",
+    "result": "Ergebnis",
+    "resultNone": "Nicht erfasst",
+    "resultWon": "Gewonnen",
+    "resultLost": "Verloren",
+    "tapLost": "Tippe auf die Einheiten, die du verloren hast",
+    "markLost": "{{name}} verloren",
+    "changeLineup": "Aufstellung ändern",
+    "lineup": "Aufstellung",
+    "removeUnit": "{{name}} entfernen",
+    "addCharacter": "Charakter hinzufügen",
+    "addMow": "Kriegsmaschine hinzufügen",
+    "needCharacter": "Füge mindestens einen Charakter hinzu, um den Angriff zu speichern.",
+    "lineupDone": "Fertig",
+    "notes": "Notizen",
+    "notesPlaceholder": "Optional: was passiert ist, was du nächstes Mal versuchst",
+    "notesCount": "{{count}} / {{max}}",
+    "enemyDetails": "Gegnerdetails (optional)",
+    "cancel": "Abbrechen",
+    "save": "Angriff erfassen",
+    "saveEdit": "Speichern",
+    "logged": "Angriff erfasst.",
+    "saved": "Angriff gespeichert.",
+    "errors": {
+      "guildWarUnknownZone": "Diese Zone gibt es auf dem Schlachtfeld dieser Saison nicht. Wähle eine andere Zone.",
+      "guildWarUnknownUnit": "Eine Einheit in diesem Angriff ist unbekannt. Prüfe Aufstellung und Gegnerdetails.",
+      "guildWarUnitDeployed": "Eine Einheit dieser Aufstellung hat in diesem Krieg schon angegriffen.",
+      "guildWarTokensSpent": "In diesem Krieg sind keine Marken mehr übrig.",
+      "stale": "Dieser Angriff wurde auf einem anderen Gerät geändert. Speichere erneut, um ihn durch deine Änderungen zu ersetzen.",
+      "failed": "Der Angriff konnte nicht erfasst werden. Versuch es erneut."
+    }
+  },
+  "enemy": {
+    "characters": "Gegnerische Charaktere",
+    "addCharacter": "Gegnerischen Charakter hinzufügen",
+    "mow": "Gegnerische Kriegsmaschine",
+    "addMow": "Gegnerische Kriegsmaschine hinzufügen",
+    "noUnit": "Keine Einheit gefunden.",
+    "remove": "{{name}} entfernen",
+    "rarity": "Seltenheit von {{name}}",
+    "rarityAny": "Seltenheit nicht erfasst",
+    "rank": "Rang von {{name}}",
+    "rankAny": "Rang nicht erfasst",
+    "state": "Ausgang für {{name}}",
+    "stateAny": "Nicht erfasst",
+    "states": {
+      "killed": "Getötet",
+      "damaged": "Beschädigt"
+    },
+    "buffs": "Aktive Zonenboni",
+    "buffInfo": "Was {{name}} bewirkt",
+    "map": "Karte",
+    "mapOption": "Karte {{number}}",
+    "zoomMap": "Karte {{number}} vergrößern",
+    "previousMap": "Vorherige Karte",
+    "nextMap": "Nächste Karte",
+    "pickMap": "Diese Karte wählen",
+    "mapPicked": "Gewählt"
+  },
+  "attackLog": {
+    "heading": "Angriffsprotokoll",
+    "edit": "Angriff bearbeiten",
+    "delete": "Angriff löschen",
+    "deleteTitle": "Diesen Angriff löschen?",
+    "deleteDescription": "Seine Marke und Einheiten werden freigegeben. Das kann nicht rückgängig gemacht werden.",
+    "deleteConfirm": "Angriff löschen",
+    "deleteCancel": "Abbrechen",
+    "deleted": "Angriff gelöscht.",
+    "deleteFailed": "Der Angriff konnte nicht gelöscht werden. Versuch es erneut."
+  },
+  "startWar": {
+    "action": "Neuen Krieg starten",
+    "title": "Neuen Krieg starten?",
+    "description_one": "Dein aktueller Krieg endet mit {{count}} Angriff und wandert in den Verlauf.",
+    "description_other": "Dein aktueller Krieg endet mit {{count}} Angriffen und wandert in den Verlauf.",
+    "confirm": "Neuen Krieg starten",
+    "cancel": "Abbrechen",
+    "started": "Neuer Krieg gestartet.",
+    "failed": "Es konnte kein neuer Krieg gestartet werden. Versuch es erneut."
+  },
+  "staged": {
+    "label": "Gewählte Einheiten"
+  },
+  "capFit": {
+    "under_one": "{{count}} unter der Grenze",
+    "under_other": "{{count}} unter der Grenze",
+    "over_one": "{{count}} über der Grenze",
+    "over_other": "{{count}} über der Grenze",
+    "underHint": "Unter der {{rarity}}-Grenze: Ihr Rang passt zu einer niedrigeren Grenze.",
+    "overHint": "Über der {{rarity}}-Grenze: Sie könnten bei einer höheren Grenze kämpfen.",
+    "unitRank": "{{name}}: {{rank}} ({{rarity}}-Rang)",
+    "unitRarity": "{{name}}: {{rarity}}"
+  }
+}
