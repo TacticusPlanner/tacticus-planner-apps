@@ -29,7 +29,7 @@ import {
   spendDay,
 } from "./estimate"
 import { onslaughtTokensFromSupply } from "./shop-supply"
-import { required } from "@/shared/lib"
+import { localToday, required } from "@/shared/lib"
 
 const MAX_DAYS = 1000
 const UNUSED_ENERGY_THRESHOLD = 60
@@ -207,7 +207,7 @@ function runPlanSchedule(
     battlesById,
     dailyEnergy,
     inventory,
-    referenceDate = new Date(),
+    referenceDate = localToday(),
     nodeFilter,
     attemptsLeftByBattle,
     energyUsedToday = 0,

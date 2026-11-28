@@ -18,7 +18,7 @@ import type {
 import { blocked, partiallyBlocked } from "./estimate-blocked"
 import { classifyNeed } from "./select-farm-nodes"
 import { onslaughtTokensFromSupply, shopSpendFromSupply } from "./shop-supply"
-import { firstDifference } from "@/shared/lib"
+import { firstDifference, localToday } from "@/shared/lib"
 
 // Day-by-day resource estimation engine — a "core scheduler" port of V1's
 // `UpgradesService.generateDailyRaidsList` (day loop budgeting energy against campaign nodes) and
@@ -310,7 +310,7 @@ export function estimateGoal({
   dailyEnergy,
   farmingLocationIds,
   flatSuppliers,
-  referenceDate = new Date(),
+  referenceDate = localToday(),
 }: {
   needs: UpgradeNeed[]
   upgradesById: ReadonlyMap<EstimateResourceId, EstimateUpgrade>

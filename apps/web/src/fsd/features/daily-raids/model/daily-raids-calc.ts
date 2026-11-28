@@ -40,6 +40,7 @@ import type {
   RaidPlanSchedule,
 } from "@/entities/goal-farming"
 import type { Battle } from "@/shared/lib"
+import { localToday } from "@/shared/lib"
 
 import { blockedGoalsOf } from "./blocked-goals"
 import {
@@ -173,7 +174,7 @@ export function calculateDailyRaids(
   )
   // One reference date for every goal's shop-supply projection in this pass, mirroring
   // plan-insights-calc.ts, so two goals sharing a shop offer see the same weekday schedule.
-  const referenceDate = params.referenceDate ?? new Date()
+  const referenceDate = params.referenceDate ?? localToday()
 
   // A canonical goal in several projects is one piece of work: count its demand once, however many
   // memberships list it (rank-milestone-planning: shared project membership is not duplicate work).

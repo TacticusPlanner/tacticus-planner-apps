@@ -241,7 +241,7 @@ describe("Schedule page", () => {
 
     const summary = within(screen.getByTestId("plan-summary"))
     expect(summary.getByText("Not available")).toBeInTheDocument()
-    expect(summary.queryByText("2026-01-06")).not.toBeInTheDocument()
+    expect(summary.queryByText("Jan 6")).not.toBeInTheDocument()
   })
 
   it("says which shop-only unlock goals the completion date ignores", () => {
@@ -258,7 +258,7 @@ describe("Schedule page", () => {
     render(<SchedulePage />)
 
     const summary = within(screen.getByTestId("plan-summary"))
-    expect(summary.getByText("2026-01-06")).toBeInTheDocument()
+    expect(summary.getByText("Jan 6")).toBeInTheDocument()
     expect(
       summary.getByText(
         `Completion date ignores 1 shop-only unlock goal (${goal.unitLabel}): its shards come from shops, not raids.`

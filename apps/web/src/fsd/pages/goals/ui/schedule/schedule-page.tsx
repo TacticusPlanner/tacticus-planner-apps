@@ -29,6 +29,7 @@ import {
   PageSettingsButton,
   PageToolbar,
 } from "@/shared/ui"
+import { formatEstimateDate, useDateLocale } from "@/shared/lib"
 import { useScheduleTutorial } from "./schedule-page.tutorial"
 
 /**
@@ -90,6 +91,7 @@ export function SchedulePage() {
 
 function SchedulePlan({ raids }: { raids: DailyRaidsReadyViewModel }) {
   const { t } = useTranslation("dailies")
+  const dateLocale = useDateLocale()
   const [selectedUnitId, setSelectedUnitId] = useState<string>()
   const [showAllDays, setShowAllDays] = useState(false)
   const [jumpTo, setJumpTo] = useState<{ day: number }>()
@@ -146,8 +148,10 @@ function SchedulePlan({ raids }: { raids: DailyRaidsReadyViewModel }) {
                 ],
                 [
                   "plan.summary.completion",
-                  raids.planSummary.completionDate ??
-                    t("plan.summary.noCompletion"),
+                  formatEstimateDate(
+                    raids.planSummary.completionDate,
+                    dateLocale
+                  ) ?? t("plan.summary.noCompletion"),
                   <CalendarClock key="completion" />,
                 ],
               ] as const

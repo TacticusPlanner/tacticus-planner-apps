@@ -15,6 +15,7 @@ export {
   formatEstimateDate,
   formatShortDate,
   localIsoDate,
+  localToday,
   formatEventCountdown,
   formatRelativeTime,
   getDeviceFirstDayOfWeek,

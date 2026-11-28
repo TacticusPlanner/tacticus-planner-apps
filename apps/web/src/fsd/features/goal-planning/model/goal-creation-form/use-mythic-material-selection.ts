@@ -10,6 +10,7 @@ import {
   useMythicMaterialShopOffers,
 } from "@/entities/goal-farming"
 import type { MythicMaterialCatalog } from "@/entities/goal-farming"
+import { localToday } from "@/shared/lib"
 import { summariseShopCurrencySpend } from "./use-progression-preview"
 
 function seedShopIds(seed: readonly AcquisitionSource[] | null | undefined) {
@@ -98,7 +99,7 @@ export function useMythicMaterialSelection(params: {
       return []
     const used = selectMythicMaterialOffers(acquisitionSources, offers)
     if (used.length === 0) return []
-    const referenceDate = params.referenceDate ?? new Date()
+    const referenceDate = params.referenceDate ?? localToday()
     const outcome = estimateGoal({
       needs: mythicNeeds.map((need) => ({
         id: need.id as UpgradeId,

@@ -54,7 +54,11 @@ import {
 } from "./orb-potential-allocation"
 import type { InventoryOrbs, OrbGoalNeed } from "./orb-potential-allocation"
 import { buildLevelPotentialProgress } from "./level-potential-progress"
-import { computeBottlenecks, netGoalNeeds } from "./plan-bottlenecks"
+import {
+  computeBottlenecks,
+  netGoalNeeds,
+  ownedShortfall,
+} from "./plan-bottlenecks"
 import { computeCampaignProgression } from "./plan-campaign-progression"
 import { buildFarmingInsights } from "./plan-farming-insights"
 import { createPlanMissingResources } from "./plan-missing-resources"
@@ -68,7 +72,7 @@ import type {
   PlanInsightsResult,
   PlanInsightsTotals,
 } from "./use-plan-insights.domain"
-import { firstDifference } from "@/shared/lib"
+import { firstDifference, localToday } from "@/shared/lib"
 
 type PlayerCharacter = PlayerDataChunkDto<"characters">[number]
 type PlayerMow = PlayerDataChunkDto<"mows">[number]
@@ -178,7 +182,7 @@ export function computePlanInsights(params: {
   let planOnslaughtTokens = 0
   // One reference date for every goal's shop-supply projection in this pass, so two goals sharing a
   // shop offer see the same weekday-probability schedule.
-  const referenceDate = new Date()
+  const referenceDate = localToday()
   const craftedInventory = createCraftedInventoryPool(
     params.inventoryUpgrades,
     params.upgradesById,
@@ -383,15 +387,18 @@ export function computePlanInsights(params: {
 
   // What each scoped goal still farms once owned stock is spent in priority order: the upgrade totals
   // and the campaign insights (with the goals each one helps) read this, never the gross need.
+  // "Missing" is what the goal still lacks beyond owned stock, before the shop/Onslaught supply the
+  // plan projects over its whole run: a long plan's daily shop offers would otherwise "cover" almost
+  // every shop-only Mythic upgrade and Missing would read ~0 (#846).
   const campaignNeeds: { id: EstimateResourceId; count: number }[] = []
   const missingById = new Map<EstimateResourceId, number>()
   for (const goal of goalNeeds) {
     if (!inScope(goal.goalId)) continue
-    const net = netGoalNeeds(
-      goal,
-      allocations.get(goal.goalId),
-      estimateResults.get(goal.goalId)
-    )
+    const allocation = allocations.get(goal.goalId)
+    for (const [id, count] of ownedShortfall(goal, allocation)) {
+      missingById.set(id, (missingById.get(id) ?? 0) + count)
+    }
+    const net = netGoalNeeds(goal, allocation, estimateResults.get(goal.goalId))
     for (const [id, count] of net) {
       // Only true upgrade ids carry an upgrade rarity; shard ids fall through.
       const rarity = params.upgradesById.get(id as UpgradeId)?.rarity
@@ -401,7 +408,6 @@ export function computePlanInsights(params: {
       }
       addProvenance(id, goal.goalId)
       campaignNeeds.push({ id, count })
-      missingById.set(id, (missingById.get(id) ?? 0) + count)
     }
   }
   const orbAllocations = allocateOrbInventory(
@@ -568,7 +574,7 @@ export function computePlanInsights(params: {
   const onslaughtDays = onslaughtTokens > 0 ? planOnslaughtDays : 0
   let onslaughtWaitDate: string | null = null
   if (planOnslaughtDays > 0) {
-    const onslaughtDate = new Date()
+    const onslaughtDate = new Date(referenceDate)
     onslaughtDate.setUTCDate(
       onslaughtDate.getUTCDate() + Math.ceil(planOnslaughtDays)
     )

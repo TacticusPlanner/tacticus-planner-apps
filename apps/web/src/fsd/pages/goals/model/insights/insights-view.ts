@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 
 import { useGoalCatalog } from "@/features/goal-planning"
+import { localToday } from "@/shared/lib"
 
 /** What the Insights sections need to name a goal: its unit and goal type. */
 export type InsightsGoalInfo = {
@@ -19,8 +20,9 @@ export function goalHref(goalId: string) {
   return `/plan/goals?goal=${encodeURIComponent(goalId)}`
 }
 
-/** Whole days from `today` to the ISO `yyyy-mm-dd` date, never negative (Day 1 is today). */
-export function daysUntil(isoDate: string, today = new Date()) {
+/** Whole days from `today` to the ISO `yyyy-mm-dd` date, never negative (Day 1 is today). `today` is
+ *  the viewer's own day, the one the estimate dates count from (#816). */
+export function daysUntil(isoDate: string, today = localToday()) {
   const [year = 0, month = 1, day = 1] = isoDate.split("-").map(Number)
   const target = Date.UTC(year, month - 1, day)
   const start = Date.UTC(

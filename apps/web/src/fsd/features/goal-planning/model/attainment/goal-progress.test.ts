@@ -388,7 +388,7 @@ describe("computeGoalProgress Upgrade", () => {
       } as never)
     ).toEqual({
       kind: "Upgrade",
-      ratio: 0.25,
+      ratio: 5 / 14,
       materials: [
         {
           upgradeId: "upgA",
@@ -408,6 +408,37 @@ describe("computeGoalProgress Upgrade", () => {
         },
       ],
     })
+  })
+
+  it("weighs each material by its quantity, so one big need dominates (Dreir: 1/28, 1/1, 1/1)", () => {
+    const progress = computeGoalProgress({
+      levelRules,
+      detail: upgradeDetail([
+        { upgradeId: "upgA", quantity: 28 },
+        { upgradeId: "upgB", quantity: 1 },
+        { upgradeId: "upgC", quantity: 1 },
+      ]),
+      inventoryUpgrades: [
+        { upgradeId: "upgA", amount: 1 },
+        { upgradeId: "upgB", amount: 1 },
+        { upgradeId: "upgC", amount: 1 },
+      ],
+    } as never)
+
+    expect(progress).toMatchObject({ kind: "Upgrade", ratio: 0.1 })
+  })
+
+  it("never lets a surplus of one material cover another", () => {
+    const progress = computeGoalProgress({
+      levelRules,
+      detail: upgradeDetail([
+        { upgradeId: "upgA", quantity: 4 },
+        { upgradeId: "upgB", quantity: 4 },
+      ]),
+      inventoryUpgrades: [{ upgradeId: "upgA", amount: 10 }],
+    } as never)
+
+    expect(progress).toMatchObject({ kind: "Upgrade", ratio: 0.5 })
   })
 
   it("keeps the materials but no ratio while the inventory hasn't loaded", () => {
