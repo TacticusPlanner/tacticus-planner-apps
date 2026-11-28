@@ -44,13 +44,13 @@ describe("ownedShortfall", () => {
   })
 })
 
-describe("netGoalNeeds", () => {
-  const supplying = (supplied: number) =>
-    ({
-      ...estimate,
-      flatSupplyTotal: new Map([[vbm, supplied]]),
-    }) as unknown as EstimateOutcome
+const supplying = (supplied: number) =>
+  ({
+    ...estimate,
+    flatSupplyTotal: new Map([[vbm, supplied]]),
+  }) as unknown as EstimateOutcome
 
+describe("netGoalNeeds", () => {
   it("also takes off the shop supply the plan projects, for what campaigns still farm", () => {
     expect(netGoalNeeds(goal, allocation, estimate).get(vbm)).toBe(5)
   })
