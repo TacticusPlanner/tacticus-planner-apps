@@ -398,12 +398,17 @@ export function computeGoalProgress(params: GoalProgressParams): GoalProgress {
       })
       if (materials.length === 0 || !ownedById)
         return { kind: "Upgrade", ratio: null, materials }
-      const ratios = materials.map((material) =>
-        clampRatio(material.owned ?? 0, material.quantity)
-      )
+      // Weighted by quantity, so 1/28 + 1/1 + 1/1 reads 3/30, not the mean of the three ratios
+      // (#670). Each material is capped at its own need: a surplus never covers another material.
+      let covered = 0
+      let needed = 0
+      for (const material of materials) {
+        covered += Math.min(material.owned ?? 0, material.quantity)
+        needed += material.quantity
+      }
       return {
         kind: "Upgrade",
-        ratio: ratios.reduce((sum, value) => sum + value, 0) / ratios.length,
+        ratio: clampRatio(covered, needed),
         materials,
       }
     }
