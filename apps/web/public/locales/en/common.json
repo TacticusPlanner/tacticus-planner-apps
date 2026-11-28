@@ -1024,6 +1024,12 @@
       "officer": "Officer",
       "member": "Member"
     },
+    "developmentRole": {
+      "label": "Development: see the guild as",
+      "gameRole": "My game role",
+      "hint": "Dev builds only. Kept until you pick your game role or the API restarts.",
+      "error": "Could not switch the role. Is the role switch on in the API?"
+    },
     "players": {
       "title": "Players",
       "description": "Name your guild's players and confirm which Planner account belongs to each member.",

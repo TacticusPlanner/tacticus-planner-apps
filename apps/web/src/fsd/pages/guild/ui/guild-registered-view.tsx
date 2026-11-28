@@ -18,6 +18,7 @@ import type { RegisteredGuild } from "@/entities/guild"
 import { formatRelativeTime } from "@/shared/lib"
 import { PageToolbar } from "@/shared/ui"
 import { GuildClaimNotice } from "./guild-claim-notice"
+import { GuildDevelopmentRoleSwitch } from "./guild-development-role-switch"
 import type { GuildOutletContext } from "./guild-outlet-context"
 import { GuildPurgeDialog } from "./guild-purge-dialog"
 
@@ -72,6 +73,8 @@ export function GuildRegisteredView({ guild, onSynced, onPurged }: Props) {
           testId="guild-toolbar"
         />
       ) : null}
+
+      <GuildDevelopmentRoleSwitch guild={guild} onChanged={onSynced} />
 
       <Card data-testid="guild-summary">
         <CardHeader>

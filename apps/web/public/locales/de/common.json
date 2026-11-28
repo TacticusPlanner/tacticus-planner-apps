@@ -1024,6 +1024,12 @@
       "officer": "Offizier",
       "member": "Mitglied"
     },
+    "developmentRole": {
+      "label": "Entwicklung: Gilde ansehen als",
+      "gameRole": "Meine Rolle im Spiel",
+      "hint": "Nur in Entwicklungs-Builds. Bleibt, bis du deine Rolle im Spiel wählst oder die API neu startet.",
+      "error": "Die Rolle konnte nicht gewechselt werden. Ist der Rollenwechsel in der API aktiviert?"
+    },
     "players": {
       "title": "Spieler",
       "description": "Benenne die Spieler deiner Gilde und bestätige, welches Planner-Konto zu welchem Mitglied gehört.",

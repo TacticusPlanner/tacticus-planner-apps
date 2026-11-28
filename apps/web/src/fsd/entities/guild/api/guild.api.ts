@@ -29,6 +29,16 @@ export function syncMyGuild() {
   return unwrap(apiClient().POST("/api/v1/guild/sync"))
 }
 
+/**
+ * Development only: the role the caller sees their guild as, or null for their game role. The API answers 404
+ * outside Development, so only a dev build calls it.
+ */
+export function setDevelopmentGuildRole(role: GuildRole | null) {
+  return unwrap(
+    apiClient().PUT("/api/v1/guild/development/role", { body: { role } })
+  )
+}
+
 export async function purgeGuild() {
   await unwrap(apiClient().DELETE("/api/v1/guild"))
 }

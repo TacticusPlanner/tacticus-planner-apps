@@ -1024,6 +1024,12 @@
       "officer": "Officier",
       "member": "Membre"
     },
+    "developmentRole": {
+      "label": "Développement : voir la guilde en tant que",
+      "gameRole": "Mon rôle en jeu",
+      "hint": "Builds de développement uniquement. Conservé jusqu’à ce que vous choisissiez votre rôle en jeu ou que l’API redémarre.",
+      "error": "Impossible de changer de rôle. Le changement de rôle est-il activé dans l’API ?"
+    },
     "players": {
       "title": "Joueurs",
       "description": "Nommez les joueurs de votre guilde et confirmez quel compte Planner appartient à chaque membre.",

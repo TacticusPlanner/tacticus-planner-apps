@@ -4,6 +4,7 @@ export {
   purgeGuild,
   registerGuild,
   rejectGuildClaim,
+  setDevelopmentGuildRole,
   setGuildPlayerName,
   type ConfirmGuildClaimsResult,
   type GuildClaimReference,

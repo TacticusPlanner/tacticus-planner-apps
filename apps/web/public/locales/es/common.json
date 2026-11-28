@@ -1024,6 +1024,12 @@
       "officer": "Oficial",
       "member": "Miembro"
     },
+    "developmentRole": {
+      "label": "Desarrollo: ver el gremio como",
+      "gameRole": "Mi rol en el juego",
+      "hint": "Solo en builds de desarrollo. Se mantiene hasta que elijas tu rol en el juego o la API se reinicie.",
+      "error": "No se pudo cambiar el rol. ¿Está activado el cambio de rol en la API?"
+    },
     "players": {
       "title": "Jugadores",
       "description": "Pon nombre a los jugadores de tu gremio y confirma qué cuenta de Planner pertenece a cada miembro.",
