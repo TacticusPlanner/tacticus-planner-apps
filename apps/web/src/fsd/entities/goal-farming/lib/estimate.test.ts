@@ -296,6 +296,34 @@ describe("selectFarmNodes", () => {
       ])
     })
 
+    it("puts a raidable tied node before one played by hand, whatever its expectedGold (#722)", () => {
+      const [foceId, foce] = battle("FoCE13", 10)
+      const nodes = selectFarmNodes(
+        { id: upgradeId("upgDmgC010"), count: 1 },
+        tiedUpgrade(137, 151.5),
+        new Map([
+          [foceId, foce],
+          [battleId("SHME19"), { ...battle("SHME19", 10)[1], manual: true }],
+        ])
+      )
+      expect(nodes.map((node) => [node.battleId, node.manual])).toEqual([
+        [battleId("FoCE13"), undefined],
+        [battleId("SHME19"), true],
+      ])
+    })
+
+    it("still picks a cheaper manual node over a costlier raidable one", () => {
+      const nodes = selectFarmNodes(
+        { id: upgradeId("upgDmgC010"), count: 1 },
+        tiedUpgrade(137, 151.5),
+        new Map([
+          battle("FoCE13", 12),
+          [battleId("SHME19"), { ...battle("SHME19", 10)[1], manual: true }],
+        ])
+      )
+      expect(nodes.map((node) => node.battleId)).toEqual([battleId("SHME19")])
+    })
+
     it("never lets expectedGold override a genuine efficiency difference", () => {
       const upgradesByIdLocal = new Map<
         ReturnType<typeof upgradeId>,

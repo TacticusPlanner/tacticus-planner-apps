@@ -34,10 +34,11 @@ export function dropRate(location: FarmLocation): number {
 /**
  * The farm node(s) to raid for one material need: every location restricted to `farmingLocationIds`
  * when the goal pins specific nodes, otherwise the least-`energyPerItem` node(s) across all its drop
- * locations that pass `nodeFilter`, every node tied on two-decimal `energyPerItem`, ordered higher `expectedGold` first (a port of V1
- * `CampaignsService.selectBestLocations`, which sorts `['energyPerItem', 'expectedGold']` ascending
- * then descending — a location with no `expectedGold` sorts lowest for this tie-break, never winning
- * over one that reports a value). Locations with no energy cost or no drop chance are never
+ * locations that pass `nodeFilter`, every node tied on two-decimal `energyPerItem`, raidable nodes
+ * before ones that must be played by hand (`manual`, tacticus-planner-apps#722), then higher
+ * `expectedGold` first (a port of V1 `CampaignsService.selectBestLocations`, which sorts
+ * `['energyPerItem', 'expectedGold']` ascending then descending — a location with no `expectedGold`
+ * sorts lowest for this tie-break, never winning over one that reports a value). Locations with no energy cost or no drop chance are never
  * selectable. Empty when the material can't be farmed at all.
  */
 export function selectFarmNodes(
@@ -108,7 +109,9 @@ function pickFarmNodes(
   return {
     candidates,
     nodes: cheapest.toSorted(
-      (a, b) => (b.expectedGold ?? -1) - (a.expectedGold ?? -1)
+      (a, b) =>
+        Number(a.manual ?? false) - Number(b.manual ?? false) ||
+        (b.expectedGold ?? -1) - (a.expectedGold ?? -1)
     ),
   }
 }
@@ -146,6 +149,7 @@ export function collectFarmNodes(
         dropRate: rate,
         dailyAttempts: battle.dailyAttempts,
         expectedGold: location.expectedGold,
+        ...(battle.manual ? { manual: true } : {}),
       })
     }
   }

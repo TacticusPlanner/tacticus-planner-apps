@@ -213,7 +213,10 @@ export function useDailyRaids(
           .filter((battle) => !raidableOnly || !manualBattleIds.has(battle.id))
           .map((battle) => [
             battle.id,
-            mapCampaignBattleStorageToDomain(battle),
+            // A manual battle stays farmable but loses a tie on energy per item to a raidable one.
+            manualBattleIds.has(battle.id)
+              ? { ...mapCampaignBattleStorageToDomain(battle), manual: true }
+              : mapCampaignBattleStorageToDomain(battle),
           ])
       ),
     [availableBattles, manualBattleIds, raidableOnly]
