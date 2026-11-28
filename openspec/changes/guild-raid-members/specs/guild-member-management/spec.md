@@ -8,7 +8,7 @@ Lets verified guild leaders name the guild's players and decide which Planner ac
 
 `/guild/settings` SHALL show a Players card when the guild's `canManageMembers` is true. Otherwise the card and its request SHALL be absent. While loading it SHALL show a loading state, and on failure an error with retry that leaves the other settings usable. A 403 `guildVerificationRequired` SHALL refresh the current guild.
 
-The card SHALL list current members, then a collapsed "Former players" group when there are any, in the API's order. Each player SHALL show the assigned name or else the masked id, and for members the role, level and claim. A player without a masked id SHALL be shown as an unknown player with the last hit date.
+The card SHALL list current members, then a collapsed "Former players" group when there are any, in the API's order, which lists current members as the Tacticus guild response does. Each player SHALL show the assigned name, else the synced Tacticus name of a claim that is not rejected, else the masked id; the masked id SHALL show under any name. Members SHALL also show the role, level and claim. A player without a masked id SHALL be shown as an unknown player with the last hit date.
 
 #### Scenario: Plain member opens settings
 
@@ -18,7 +18,13 @@ The card SHALL list current members, then a collapsed "Former players" group whe
 #### Scenario: Desktop layout
 
 - **WHEN** a verified leader opens the card on a viewport at or above 768px
-- **THEN** players are table rows with inline actions
+- **THEN** players are table rows whose Actions column holds Set name, edited in place, beside Confirm and Reject
+
+#### Scenario: Name from the game
+
+- **GIVEN** a member without an assigned name whose pending or verified claimant synced the Tacticus name "Kraken"
+- **WHEN** a verified leader opens the card
+- **THEN** the member reads "Kraken" with the masked id under it
 
 #### Scenario: Mobile layout
 

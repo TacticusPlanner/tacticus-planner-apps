@@ -9,6 +9,7 @@
 - [ ] 2.2 Add the table, the cards and the former group; verify component tests for both layouts, loading, failure and an absent card
 - [ ] 2.3 Add the name editor; verify tests for limit, clear, failed save, a draft kept over a refetch, and the duplicate warning
 - [ ] 2.4 Add confirm, reject and Confirm all; verify tests for dialogs, preview, result counts, `guildClaimChanged` and `guildVerificationRequired`
+- [x] 2.7 Label players by their synced Tacticus name before the masked id, except a rejected claimant's, and move Set name into the Actions column; verify row-model and card tests
 - [x] 2.6 Show assigned names on the Members tab through `displayLabel`; verify a members-list test for both layouts
 - [ ] 2.5 Show the card in Guild Settings; verify `pnpm lint:fsd` and the bundle budget pass
 

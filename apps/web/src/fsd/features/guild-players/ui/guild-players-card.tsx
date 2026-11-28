@@ -42,8 +42,8 @@ type Pending = { kind: "confirm" | "reject"; row: GuildPlayerRow } | null
 /**
  * Guild Settings' Players card (spec: guild-member-management), for callers with `canManageMembers`
  * only: the caller renders it under that flag, so the request is never made otherwise. Desktop is a
- * table with inline actions and name field; mobile is a card per player, with the name edited in a
- * dialog.
+ * table whose Actions column holds Set name, which edits in place, and the claim decisions; mobile is
+ * a card per player, with the name edited in a dialog.
  */
 export function GuildPlayersCard() {
   const { t } = useTranslation()
@@ -235,7 +235,7 @@ export function GuildPlayersCard() {
         >
           {confirmAllRows.map((row) => (
             <li key={row.playerId}>
-              {labelOf(row, t("guild.players.unknownPlayer"))}
+              {row.maskedId ?? labelOf(row, t("guild.players.unknownPlayer"))}
               {row.claim?.tacticusName ? (
                 <span className="text-muted-foreground">
                   {" "}
@@ -324,13 +324,6 @@ function PlayerTable({
           <TableRow data-testid="guild-player-row" key={row.playerId}>
             <TableCell className="align-top">
               <PlayerLabel row={row} />
-              <GuildPlayerNameField
-                compareRows={allRows ?? rows}
-                drafts={drafts}
-                onSave={(name) => actions.saveName(row, name)}
-                row={row}
-                setDrafts={setDrafts}
-              />
             </TableCell>
             <TableCell className="align-top">
               {row.role ? t(roleKey(row.role)) : null}
@@ -342,12 +335,21 @@ function PlayerTable({
               <ClaimText row={row} />
             </TableCell>
             <TableCell className="align-top">
-              <Decisions
-                actions={actions}
-                onConfirm={onConfirm}
-                onReject={onReject}
-                row={row}
-              />
+              <div className="flex flex-wrap items-start gap-2">
+                <GuildPlayerNameField
+                  compareRows={allRows ?? rows}
+                  drafts={drafts}
+                  onSave={(name) => actions.saveName(row, name)}
+                  row={row}
+                  setDrafts={setDrafts}
+                />
+                <Decisions
+                  actions={actions}
+                  onConfirm={onConfirm}
+                  onReject={onReject}
+                  row={row}
+                />
+              </div>
             </TableCell>
           </TableRow>
         ))}
@@ -442,7 +444,7 @@ function PlayerLabel({ row }: { row: GuildPlayerRow }) {
       <span className="font-medium">
         {row.label ?? t("guild.players.unknownPlayer")}
       </span>
-      {row.assignedName && row.maskedId ? (
+      {row.maskedId && row.label !== row.maskedId ? (
         <span className="text-xs text-muted-foreground">{row.maskedId}</span>
       ) : null}
       {row.status === "former" ? (
@@ -459,11 +461,20 @@ function PlayerLabel({ row }: { row: GuildPlayerRow }) {
 function ClaimText({ row }: { row: GuildPlayerRow }) {
   const { t } = useTranslation()
   if (row.status === "former") return null
-  const lines: ReactNode[] = [t(`guild.players.status.${row.status}`)]
   const claim = row.claim
-  if (claim?.state === "verified" && claim.method) {
-    lines.push(t(`guild.players.method.${claim.method}`))
-  }
+  // A confirmed claim's method follows its status on the same line, muted.
+  const method =
+    claim?.state === "verified" && claim.method
+      ? t(`guild.players.method.${claim.method}`)
+      : null
+  const lines: ReactNode[] = [
+    <>
+      {t(`guild.players.status.${row.status}`)}
+      {method ? (
+        <span className="text-muted-foreground"> · {method}</span>
+      ) : null}
+    </>,
+  ]
   if (claim && claim.state !== "verified") {
     lines.push(
       claim.tacticusName

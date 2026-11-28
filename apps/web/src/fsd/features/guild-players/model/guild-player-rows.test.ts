@@ -49,8 +49,18 @@ describe("toRow", () => {
     })
   })
 
-  it("labels a player by the assigned name before the masked id", () => {
+  it("labels a player by the assigned name, then the synced name, then the masked id", () => {
     expect(toRow(player({ assignedName: "Dark" })).label).toBe("Dark")
+    expect(toRow(player()).label).toBe("Bob")
+    expect(toRow(player({}, claim({ tacticusName: null }))).label).toBe(
+      "••••••••3bc4"
+    )
+  })
+
+  it("never labels a player by a rejected claimant's name", () => {
+    expect(toRow(player({}, claim({ state: "rejected" }))).label).toBe(
+      "••••••••3bc4"
+    )
   })
 
   it("treats a player without a membership as former", () => {

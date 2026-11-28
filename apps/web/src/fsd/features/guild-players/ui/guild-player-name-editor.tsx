@@ -101,7 +101,7 @@ function useNameEditor({
   }
 }
 
-/** Desktop: the name edited in place under the player's label. */
+/** Desktop: Set name in the Actions column, edited in place there. */
 export function GuildPlayerNameField(props: EditorProps) {
   const { t } = useTranslation()
   const editor = useNameEditor(props)
@@ -110,11 +110,10 @@ export function GuildPlayerNameField(props: EditorProps) {
   if (!editor.editing) {
     return (
       <Button
-        className="h-auto px-0"
         data-testid="guild-player-edit-name"
         onClick={editor.open}
         size="sm"
-        variant="link"
+        variant="outline"
       >
         {props.row.assignedName
           ? t("guild.players.actions.editName")
@@ -125,7 +124,7 @@ export function GuildPlayerNameField(props: EditorProps) {
 
   return (
     <form
-      className="mt-1 flex flex-col gap-2"
+      className="flex w-full min-w-48 flex-col gap-2"
       onSubmit={(event) => {
         event.preventDefault()
         if (!editor.tooLong) void editor.save()

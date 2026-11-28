@@ -1050,9 +1050,9 @@
         "rejected": "Refusé auparavant, peut encore être confirmé"
       },
       "method": {
-        "key": "Confirmé par l'enregistrement de la clé API de guilde",
-        "nameMatch": "Confirmé par un nom identique",
-        "leader": "Confirmé par un chef"
+        "key": "clé API",
+        "nameMatch": "nom identique",
+        "leader": "par un chef"
       },
       "tacticusName": "Nom Tacticus : {{name}}",
       "tacticusNameUnknown": "Nom Tacticus inconnu jusqu'à sa synchronisation",

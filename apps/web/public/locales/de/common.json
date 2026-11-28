@@ -1050,9 +1050,9 @@
         "rejected": "Früher abgelehnt, kann noch bestätigt werden"
       },
       "method": {
-        "key": "Bestätigt durch Speichern des Gilden-API-Schlüssels",
-        "nameMatch": "Bestätigt durch übereinstimmenden Namen",
-        "leader": "Von einem Anführer bestätigt"
+        "key": "API-Schlüssel",
+        "nameMatch": "gleicher Name",
+        "leader": "durch einen Anführer"
       },
       "tacticusName": "Tacticus-Name: {{name}}",
       "tacticusNameUnknown": "Tacticus-Name unbekannt, bis synchronisiert wird",

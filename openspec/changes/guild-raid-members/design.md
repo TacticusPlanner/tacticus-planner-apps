@@ -26,7 +26,7 @@ A pure function maps each API player to `{ label, status, actions, warning }`. T
 
 The Members tab needs no change of its own: the API's `displayLabel` already puts the assigned name first.
 
-Desktop is a table with inline buttons and an inline name field. Mobile is a card per player with the actions in a full-width row and the name edited in a dialog, because an inline field with three buttons does not fit. Tour targets differ: `guild-players-table` and `guild-players-cards`; both steps are optional, since most callers see neither.
+Desktop is a table whose Actions column holds Set name, which opens the name field in place, beside Confirm and Reject. Mobile is a card per player with the actions in a full-width row and the name edited in a dialog, because an inline field with three buttons does not fit. Tour targets differ: `guild-players-table` and `guild-players-cards`; both steps are optional, since most callers see neither.
 
 ### 4. State
 

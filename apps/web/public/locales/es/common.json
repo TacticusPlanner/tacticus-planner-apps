@@ -1050,9 +1050,9 @@
         "rejected": "Rechazado antes, aún se puede confirmar"
       },
       "method": {
-        "key": "Confirmado al guardar la clave de API del gremio",
-        "nameMatch": "Confirmado porque el nombre coincide",
-        "leader": "Confirmado por un líder"
+        "key": "clave de API",
+        "nameMatch": "nombre coincidente",
+        "leader": "por un líder"
       },
       "tacticusName": "Nombre en Tacticus: {{name}}",
       "tacticusNameUnknown": "Nombre en Tacticus desconocido hasta que sincronice",

@@ -1050,9 +1050,9 @@
         "rejected": "Rejected before, can still be confirmed"
       },
       "method": {
-        "key": "Confirmed by storing the Guild API key",
-        "nameMatch": "Confirmed by matching name",
-        "leader": "Confirmed by a leader"
+        "key": "API key",
+        "nameMatch": "matching name",
+        "leader": "by a leader"
       },
       "tacticusName": "Tacticus name: {{name}}",
       "tacticusNameUnknown": "Tacticus name unknown until they sync",

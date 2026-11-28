@@ -140,6 +140,34 @@ describe("GuildPlayersCard", () => {
       within(rowOf("Dark")).getByTestId("guild-player-warning")
     ).toHaveTextContent("guild.players.warning.differs")
     expect(within(rowOf("Me")).queryByTestId("guild-player-confirm")).toBeNull()
+    const confirmed = within(
+      within(rowOf("Me")).getByTestId("guild-player-claim")
+    ).getByText("guild.players.status.verified", { exact: false })
+    expect(confirmed).toHaveTextContent(
+      "guild.players.status.verified · guild.players.method.key"
+    )
+  })
+
+  it("labels a member by their in-game name and puts Set name among the actions", async () => {
+    serve(
+      player(
+        "2",
+        {},
+        claim({ profileClaimId: "claim-2", tacticusName: "Kraken" })
+      )
+    )
+    render(<GuildPlayersCard />)
+
+    const row = await waitFor(() => rowOf("Kraken"))
+    expect(within(row).getByText("••••••••0002")).toBeInTheDocument()
+    const actions = within(row).getAllByRole("cell").at(-1)
+    expect(actions).toBeDefined()
+    expect(
+      within(actions as HTMLElement).getByTestId("guild-player-edit-name")
+    ).toHaveTextContent("guild.players.actions.setName")
+    expect(
+      within(actions as HTMLElement).getByTestId("guild-player-confirm")
+    ).toBeInTheDocument()
   })
 
   it("lays players out as cards on mobile", async () => {

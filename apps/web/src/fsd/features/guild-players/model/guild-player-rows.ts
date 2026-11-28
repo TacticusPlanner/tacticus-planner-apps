@@ -19,7 +19,8 @@ export type GuildPlayerWarning = "differs" | "duplicate" | null
  *  cards and Confirm all's preview can never disagree. */
 export type GuildPlayerRow = {
   playerId: string
-  /** The assigned name, else the masked id; null for a player known only from old hits. */
+  /** The assigned name, else the synced Tacticus name of a claim not rejected, else the masked id;
+   *  null for a player known only from old hits. */
   label: string | null
   maskedId: string | null
   assignedName: string | null
@@ -73,7 +74,10 @@ export function toRow(player: GuildPlayer): GuildPlayerRow {
 
   return {
     playerId: player.playerId,
-    label: player.assignedName ?? player.maskedTacticusUserId,
+    label:
+      player.assignedName ??
+      (claim?.state === "rejected" ? null : claim?.tacticusName) ??
+      player.maskedTacticusUserId,
     maskedId: player.maskedTacticusUserId,
     assignedName: player.assignedName,
     lastHitAt: player.lastHitAt,
