@@ -1,0 +1,141 @@
+import type { GuildWarSeason } from "../lib/season"
+
+export type GuildWarBoard = NonNullable<GuildWarSeason["maps"][number]["board"]>
+
+/** The board art is square; the overlay works on it at this width, whatever size it is shipped at. */
+export const BOARD_ART_SIZE = 512
+
+/**
+ * Where the game's board art draws its grid, by the visual board's size (`columns`x`rows`), at
+ * `BOARD_ART_SIZE`. The art shows flat-top hexes: visual column c, row r sits at
+ * `originX + c * columnStep`, `originY - r * rowStep`, odd columns half a row higher. The camera
+ * looks down at an angle, so a row is not as tall as a regular hex would be. Raised hexes are drawn
+ * in place, not lifted, so the outlines never overlap. Fitted to the Guild War pool's water hexes
+ * against the transparent water of their art. A size not listed gets no overlay.
+ */
+const ART_FITS: Record<
+  string,
+  {
+    originX: number
+    originY: number
+    columnStep: number
+    rowStep: number
+  }
+> = {
+  "13x14": { originX: 38.2, originY: 523, columnStep: 36.4, rowStep: 39.3 },
+  "13x15": { originX: 23.4, originY: 485.5, columnStep: 37.3, rowStep: 31.5 },
+}
+
+// The picture is cropped to the grid plus half a hex on every side.
+const MARGIN_HEXES = 0.5
+
+/** What a hex shows: where each side deploys, a hex no unit can stand on, or an open hex. */
+export type BoardHexKind = "attacker" | "defender" | "blocked" | "open"
+
+interface BoardHex {
+  column: number
+  row: number
+  kind: BoardHexKind
+  /** The hex outline as SVG polygon points, on the art at `BOARD_ART_SIZE`. */
+  points: string
+}
+
+export interface BoardOverlay {
+  /** The part of the art to show: the grid and its margin, at `BOARD_ART_SIZE`. */
+  viewBox: { x: number; y: number; width: number; height: number }
+  hexes: BoardHex[]
+}
+
+const cellKey = (column: number, row: number) => `${column}:${row}`
+
+const round = (value: number) => Math.round(value * 10) / 10
+
+/**
+ * Where a board's battle grid falls on its art: each hex's outline and kind, and the crop that
+ * frames the grid. Undefined for a board whose art size has no fit, so the caller shows the plain
+ * picture.
+ */
+export function boardOverlay(board: GuildWarBoard): BoardOverlay | undefined {
+  const fit = ART_FITS[`${board.visualColumns}x${board.visualRows}`]
+  if (!fit) return undefined
+
+  const attackers = new Set(
+    board.attackerSpawns.map((cell) => cellKey(cell.column, cell.row))
+  )
+  const defenders = new Set(
+    board.defenderSpawns.map((cell) => cellKey(cell.column, cell.row))
+  )
+  const kindOf = (tile: GuildWarBoard["tiles"][number]): BoardHexKind => {
+    const key = cellKey(tile.column, tile.row)
+    if (attackers.has(key)) return "attacker"
+    if (defenders.has(key)) return "defender"
+    return tile.blocked ? "blocked" : "open"
+  }
+
+  // A flat-top hex is 4/3 of a column step wide (neighbouring columns interlock) and a row tall.
+  const halfWidth = (2 / 3) * fit.columnStep
+  const halfHeight = fit.rowStep / 2
+  const corners = (column: number, row: number) => {
+    const visualColumn = column + board.visualFirstColumn
+    const visualRow =
+      row + board.visualFirstRow + (visualColumn % 2 === 1 ? 0.5 : 0)
+    const x = fit.originX + visualColumn * fit.columnStep
+    const y = fit.originY - visualRow * fit.rowStep
+    return [
+      [x + halfWidth, y],
+      [x + halfWidth / 2, y + halfHeight],
+      [x - halfWidth / 2, y + halfHeight],
+      [x - halfWidth, y],
+      [x - halfWidth / 2, y - halfHeight],
+      [x + halfWidth / 2, y - halfHeight],
+    ] as const
+  }
+
+  const hexes = board.tiles.map((tile) => ({
+    column: tile.column,
+    row: tile.row,
+    kind: kindOf(tile),
+    corners: corners(tile.column, tile.row),
+  }))
+
+  const xs = hexes.flatMap((hex) => hex.corners.map(([x]) => x))
+  const ys = hexes.flatMap((hex) => hex.corners.map(([, y]) => y))
+  const marginX = MARGIN_HEXES * 2 * halfWidth
+  const marginY = MARGIN_HEXES * 2 * halfHeight
+  const left = Math.max(0, Math.min(...xs) - marginX)
+  const top = Math.max(0, Math.min(...ys) - marginY)
+  const right = Math.min(BOARD_ART_SIZE, Math.max(...xs) + marginX)
+  const bottom = Math.min(BOARD_ART_SIZE, Math.max(...ys) + marginY)
+
+  return {
+    viewBox: {
+      x: round(left),
+      y: round(top),
+      width: round(right - left),
+      height: round(bottom - top),
+    },
+    hexes: hexes.map(({ corners: points, ...hex }) => ({
+      ...hex,
+      points: points.map(([x, y]) => `${round(x)},${round(y)}`).join(" "),
+    })),
+  }
+}
+
+/**
+ * A square part of the art around a crop, for a square tile: as tall or wide as the crop and
+ * centred on it, so the whole grid shows with the art around it filling the sides (no letterbox),
+ * kept on the art.
+ */
+export function squareViewBox(
+  viewBox: BoardOverlay["viewBox"]
+): BoardOverlay["viewBox"] {
+  const side = Math.min(BOARD_ART_SIZE, Math.max(viewBox.width, viewBox.height))
+  const clamp = (start: number) =>
+    Math.min(BOARD_ART_SIZE - side, Math.max(0, start))
+  return {
+    x: round(clamp(viewBox.x + (viewBox.width - side) / 2)),
+    y: round(clamp(viewBox.y + (viewBox.height - side) / 2)),
+    width: round(side),
+    height: round(side),
+  }
+}
