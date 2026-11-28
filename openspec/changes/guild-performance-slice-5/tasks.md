@@ -18,8 +18,8 @@
 
 - [ ] 4.1 Add the `GuildPerformanceLayout` route under `/guild` (index → `damage`, unknown tab → `damage`, unregistered → `/guild`); verify route tests
 - [ ] 4.2 Add `usePerformanceFilters()` (parse, defaults, sorted pair serialisation, drop invalid values, drop `player` without `seesOthers`); verify a URL round-trip test and that a tab switch keeps the query
-- [ ] 4.3 Build the desktop rail (season switcher from `latest`/`seasons`, tab list, access card per level, freshness and leader-only refresh) and the mobile top bar (tab menu, season button, filter row, access row); verify tests per level and form
-- [ ] 4.4 Build the tab header (question, "?", player picker or locked chip, Filters with count, summary chips) and the filters popover and sheet with the boss × rarity grid (row/column toggles, unfought "·", checkbox roles and labels); verify component tests for toggles, count and summary wording
+- [ ] 4.3 Build the layout: `PageHeader`, underline tabs, and the per-tab `PageToolbar` (Season select from `latest`/`seasons`, freshness and leader-only Refresh), and the access notice with its "What you can see" hint per level; verify tests per level, and that mobile wraps the toolbar
+- [ ] 4.4 Build the toolbar's Filters (`FiltersControl` with the boss × rarity grid: row/column toggles, unfought "·", checkbox roles and labels; Encounters, Damage, Include killing blows), the Player select or locked chip, the tab question line and the filter summary chips; verify component tests for toggles, count and summary wording
 - [ ] 4.5 Add the shared state switch (loading skeletons, failure with Retry, no season, empty filter, no boss picked, unconfirmed banner, own-only note, no access in bare header, Former chip); verify a test per state
 
 ## 5. Tabs
@@ -31,7 +31,7 @@
 ## 6. Navigation, tours and copy
 
 - [ ] 6.1 Add Performance to the Guild group in `nav-items.ts` (art, keywords, active for `/guild/performance/*`); verify navigation and search tests
-- [ ] 6.2 Add the shell steps and one tour per tab (`*.tutorial.tsx`, desktop and mobile, `data-testid` targets, skipping steps hidden at the caller's level), with their `tour.guildPerformance.*` keys in en, de, es and fr; verify tour tests
+- [ ] 6.2 Add the page tour (`guild-performance.tutorial.ts`, desktop and mobile, `data-testid` targets): shell steps then the open tab's steps, optional where hidden at the caller's level, with their `tour.guildPerformance.*` keys in en, de, es and fr; verify tour tests
 - [ ] 6.3 Add the `guildPerformance` namespace in en, de, es and fr, register its resource type, and translate every key at the quality of the sibling namespaces; verify the i18n completeness test
 
 ## 7. Verification

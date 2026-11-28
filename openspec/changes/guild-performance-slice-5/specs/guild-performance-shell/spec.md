@@ -54,24 +54,24 @@ The switcher SHALL list the summary's `seasons`, newest first, as "Season 114 ·
 
 ### Requirement: The filter picks boss × rarity pairs
 
-The Filters control SHALL hold, in order:
+The Filters control SHALL be the shared `FiltersControl` in the toolbar's Find slot (form-width dialog on desktop, bottom sheet on mobile, changes applied as made, ghost "Clear filters" and "Done"), holding, in order:
 
 1. "Bosses in the data": a grid with one row per boss and one column per rarity, Common to Mythic. Each cell is a checkbox for that pair when the season fought it (the summary's `availableBosses`), and a muted "·" with a tooltip otherwise. Activating a boss name toggles its row; activating a rarity header toggles its column.
 2. Encounters: Boss · Primes · All.
 3. Damage: Battle · Bomb · All.
 4. Include killing blows: a switch, off by default.
 
-Rows SHALL follow fight order (rarity, then set). The filter summary under the header SHALL read "Legendary + Mythic bosses · boss · battle hits · no killing blows" for the default (naming the automatic rarities). A non-default value SHALL show as an amber removable chip: up to two picks by name, e.g. "Magnus (Legendary)", else "N picks". The Filters button SHALL carry a count of the four groups that differ from the default. Every grid cell SHALL be a `role="checkbox"` button with `aria-checked` and a label such as "Magnus, Legendary".
+Rows SHALL follow fight order (rarity, then set). A line under the toolbar SHALL read "Legendary + Mythic bosses · boss · battle hits · no killing blows" for the default (naming the automatic rarities). A non-default value SHALL show there as a removable chip: up to two picks by name, e.g. "Magnus (Legendary)", else "N picks". The Filters button SHALL carry a count badge of the four groups that differ from the default. Every grid cell SHALL be a `role="checkbox"` button with `aria-checked` and a label such as "Magnus, Legendary".
 
 #### Scenario: On desktop
 
 - **WHEN** a member presses Filters on desktop
-- **THEN** a 340px popover titled "Filters · every tab" opens under the button, with Reset all and Done, and each change applies at once
+- **THEN** a form-width dialog titled "Filters" opens, saying the filters apply to every tab, with "Clear filters" and "Done", and each change applies at once
 
 #### Scenario: On mobile
 
 - **WHEN** a member presses Filters on mobile
-- **THEN** a bottom sheet with a drag handle opens with the same contents, 40 × 44px grid cells, Reset and Done, and changes apply when the sheet closes
+- **THEN** a bottom sheet opens with the same contents, grid cells with a 48px hit area, "Clear filters" at the top of the body and "Done", and each change applies at once
 
 #### Scenario: Unfought pair
 
@@ -79,15 +79,20 @@ Rows SHALL follow fight order (rarity, then set). The filter summary under the h
 - **WHEN** the grid is shown
 - **THEN** that cell shows "·" with the tooltip "Not fought this season" and cannot be picked
 
-### Requirement: The shell differs between desktop and mobile
+### Requirement: The shell follows the app's page layout
 
-On desktop, a 248px rail SHALL hold, top to bottom: the guild tag and name and "Guild Performance"; the season switcher; the tab list (icon and label, 38px rows, the active one tinted); the access card, pushed to the bottom; and the freshness line ("Updated 5 min ago", exact time on hover) with a Refresh icon button for a verified Leader or Co-Leader, which spins while running and then reads "Updated just now". Each tab SHALL have a header with its name, its question, a "?" tour button, the player picker (Damage only in this change) and Filters, and the filter summary under it.
+The page SHALL use the app's standard page header (title "Guild Performance", "Tour this page", and the one-line description "How each member hit in the guild raid") and the app's underline tabs directly under it: Damage, Leaderboard, Loops. Each tab SHALL show its question as a `text-sm` line at the top of its body, and SHALL own a toolbar in the app's slots:
 
-On mobile (below 768px), a top bar SHALL replace the rail. It holds "[TAG] Guild Performance", the tab name as a menu button that lists every tab with its question, and a compact season button ("S114 · Live"). A second row holds the filter summary and Filters. Below Whole guild, a third row holds a lock icon, the level, and "Details", which opens the access card's content.
+| Slot    | Holds                                                                                                                                                                                   |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Find    | the Season select, then Filters (with its count badge), then the Player select on Damage                                                                                                |
+| Actions | the freshness line ("Updated 5 min ago", exact time on hover) and, for a verified Leader or Co-Leader, a Refresh icon button that spins while running and then reads "Updated just now" |
+
+Under the toolbar SHALL sit the filter summary line and the access notice (next requirement). On mobile the app's mobile header carries the title, the tabs stay underline tabs that scroll sideways, and the toolbar wraps per the app's rules (Season and Filters on row 1, Player on row 2). Tab, toolbar and overlays meet the app's 48px touch target.
 
 #### Scenario: Refresh
 
-- **GIVEN** a verified Leader on desktop
+- **GIVEN** a verified Leader
 - **WHEN** they press Refresh
 - **THEN** the guild's raid status refreshes, the icon spins until it ends, the summary and hits are read again, and the line reads "Updated just now"
 
@@ -98,7 +103,7 @@ On mobile (below 768px), a top bar SHALL replace the rail. It holds "[TAG] Guild
 
 ### Requirement: The player picker follows the level
 
-On Damage, the header SHALL show a "Player: Whole guild" select listing every player in the summary's `players` at Whole guild, which sets `player`. Below Whole guild it SHALL show a dashed, locked chip "<label> · You" instead.
+On Damage, the toolbar SHALL show a labelled "Player" select ("Whole guild" first) listing every player in the summary's `players` at Whole guild, which sets `player`. Below Whole guild it SHALL show a dashed, locked chip "<label> · You" instead.
 
 #### Scenario: Officer narrows to one player
 
@@ -109,7 +114,7 @@ On Damage, the header SHALL show a "Player: Whole guild" select listing every pl
 
 The caller's `callerRaidAccess` SHALL map to one level:
 
-| `callerRaidAccess` | Level                      | Rail card title          |
+| `callerRaidAccess` | Level                      | Notice title             |
 | ------------------ | -------------------------- | ------------------------ |
 | `WholeGuild`       | Whole guild                | Whole guild              |
 | `OwnAndAggregates` | Own hits and guild totals  | Your hits + guild totals |
@@ -117,28 +122,28 @@ The caller's `callerRaidAccess` SHALL map to one level:
 | `Own`              | Own hits only              | Your hits only           |
 | `None`             | No access                  | No access                |
 
-Every tab SHALL branch on flags derived from the level (`seesOthers`, `seesTotals`, `seesAverages`, `seesOwnHits`, `isUnconfirmed`, `noAccess`), and SHALL hide anything the level forbids even if a field arrives. Below Whole guild, another player's name SHALL read "Guildmate". A top hit whose `units` is null SHALL show a locked "Team hidden" pill with the tooltip "Team hidden: fewer than 3 players used it". The caller's rows SHALL carry a "You" chip and a blue tint. The access card SHALL show the handout's ✓/✕ lines and footer for each level; Leaders see "Change access in Raid settings" as plain text until Raid settings exists.
+Every tab SHALL branch on flags derived from the level (`seesOthers`, `seesTotals`, `seesAverages`, `seesOwnHits`, `isUnconfirmed`, `noAccess`), and SHALL hide anything the level forbids even if a field arrives. Below Whole guild, another player's name SHALL read "Guildmate". A top hit whose `units` is null SHALL show a locked "Team hidden" pill with the tooltip "Team hidden: fewer than 3 players used it". The caller's rows SHALL carry a "You" chip and a blue tint. The access notice SHALL sit under the toolbar on every tab: a lock icon (none at Whole guild), the title, and a "What you can see" hint that opens the handout's ✓/✕ lines and footer for the level. Leaders see "Change access in Raid settings" as plain text until Raid settings exists.
 
 #### Scenario: Member's card
 
 - **GIVEN** a confirmed Member with the default levels
-- **WHEN** they open the page on desktop
-- **THEN** the rail card reads "Your hits + guild totals" with ✓ Guild totals and averages, ✓ All your own hits, ✕ Other members' hits, ✕ Names on others' top hits, ✕ Teams fewer than 3 used, and "Set by your guild's leaders in Raid settings."
+- **WHEN** they open "What you can see"
+- **THEN** it reads "Your hits + guild totals" with ✓ Guild totals and averages, ✓ All your own hits, ✕ Other members' hits, ✕ Names on others' top hits, ✕ Teams fewer than 3 used, and "Set by your guild's leaders in Raid settings."
 
 ### Requirement: Every tab handles the shared states
 
-Each tab body SHALL show, while the rail and header stay:
+Each tab body SHALL show, while the header, tabs and toolbar stay:
 
-| State                    | When                                           | Body                                                                                                                                         |
-| ------------------------ | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Loading                  | a read is in flight                            | a skeleton of the tab's own layout, `aria-busy`, never a spinner alone                                                                       |
-| Load failure             | a read failed                                  | a red-bordered card "Couldn't load Season 114" with Retry; the season switcher stays usable                                                  |
-| No season yet            | `latest` answers 404 `guildRaidSeasonNotFound` | a dashed card "No raid data yet", saying hits appear after the first raid refresh, and that Leaders and Co-Leaders can refresh from the rail |
-| Empty filter             | the filter matches no hit                      | a dashed card "No hits match your filters", what was picked, and Reset filters                                                               |
-| No boss picked           | the pick is empty                              | "No bosses picked, so there's nothing to show." and Reset to default                                                                         |
-| Waiting for confirmation | level is Guild totals (unconfirmed)            | an amber banner above the body; the body shows what the level allows                                                                         |
-| Own hits only            | level is Own hits only                         | a dashed note that guild totals, best hits and other members' hits are hidden and averages are shown to compare                              |
-| No access                | level is No access                             | one centred notice with a lock icon; the header hides its filter controls                                                                    |
+| State                    | When                                           | Body                                                                                                                                            |
+| ------------------------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Loading                  | a read is in flight                            | a skeleton of the tab's own layout, `aria-busy`, never a spinner alone                                                                          |
+| Load failure             | a read failed                                  | a red-bordered card "Couldn't load Season 114" with Retry; the season switcher stays usable                                                     |
+| No season yet            | `latest` answers 404 `guildRaidSeasonNotFound` | a dashed card "No raid data yet", saying hits appear after the first raid refresh, and that Leaders and Co-Leaders can refresh from the toolbar |
+| Empty filter             | the filter matches no hit                      | a dashed card "No hits match your filters", what was picked, and Reset filters                                                                  |
+| No boss picked           | the pick is empty                              | "No bosses picked, so there's nothing to show." and Reset to default                                                                            |
+| Waiting for confirmation | level is Guild totals (unconfirmed)            | an amber banner above the body; the body shows what the level allows                                                                            |
+| Own hits only            | level is Own hits only                         | a dashed note that guild totals, best hits and other members' hits are hidden and averages are shown to compare                                 |
+| No access                | level is No access                             | one centred notice with a lock icon; the toolbar keeps only the Season select                                                                   |
 
 A player who left the guild SHALL keep their label with a "Former" chip in every table and chart.
 
@@ -180,7 +185,7 @@ Every table and chart card SHALL have a 30–32px outline capture button with an
 
 ### Requirement: Each tab has a tour
 
-The shell steps (tabs, season, filters, access, refresh) SHALL join the first tour a person sees on Guild Performance. Each tab SHALL have its own tour, following the handout's step list, on desktop and mobile, through the app's tour infrastructure (`useTourPageSteps`, `data-testid` targets). The "?" button SHALL replay the current tab's tour. A step whose target is not rendered at the caller's level SHALL be skipped.
+The page SHALL register one tour through the app's tour infrastructure (`useTourPageSteps`, `data-testid` targets), on desktop and mobile: the shell steps (tabs, season, filters, access, refresh), then the current tab's steps from the handout's list. "Tour this page" SHALL play it for the open tab. A step whose target is not rendered at the caller's level SHALL be skipped.
 
 #### Scenario: Member without refresh
 

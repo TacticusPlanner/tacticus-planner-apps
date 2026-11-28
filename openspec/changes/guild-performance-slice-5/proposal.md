@@ -4,7 +4,7 @@ V1's Guild Performance lets a guild see who hit how hard, the best hits per boss
 
 ## What Changes
 
-- New route `/guild/performance/:tab` with the handout's "Shell C". Desktop has a 248px left rail with the season switcher, tabs, an access card and freshness/refresh. Mobile has a top bar with a tab menu. Both share a tab header with the player picker and a Filters control.
+- New route `/guild/performance/:tab` in the app's standard page layout: page header, underline tabs, and a toolbar per tab holding the Season select, Filters, the Player select (Damage), freshness and a leader-only Refresh, with an access notice under it. The handout's "Shell C" rail was adapted to the V2 style guide.
 - One filter for every tab, in the URL: a boss × rarity pick, Encounters (Boss · Primes · All), Damage (Battle · Bomb · All) and Include killing blows. It persists across tabs, defaults to the API's automatic pick, and is edited in a popover on desktop and a bottom sheet on mobile.
 - **Damage**: a whole-season totals line with "Copy season summary"; an encounter list with "All encounters" first; a detail panel with stats, the best hit, a spread strip and a hit table that virtualises a full season.
 - **Leaderboard**: top hits per boss and per prime, top N capped at 5, rank badges, share-of-best bars.
@@ -20,7 +20,7 @@ Out of scope: Raid settings, the guild default filter and the default tab per ro
 
 ### New Capabilities
 
-- `guild-performance-shell`: the route, rail and mobile bar, header, filters and boss × rarity picker, URL state, access levels and their copy, shared states, number formats and bands, capture, and tours.
+- `guild-performance-shell`: the route, header, tabs and toolbar, filters and boss × rarity picker, URL state, access levels and their copy, shared states, number formats and bands, capture, and tours.
 - `guild-performance-damage`: the Damage tab.
 - `guild-performance-leaderboard`: the Leaderboard tab.
 - `guild-performance-loops`: the Loops tab.
