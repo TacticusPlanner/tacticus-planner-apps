@@ -167,15 +167,12 @@ describe("GuildWarLayout", () => {
       const action = inMenu
         ? await screen.findByRole("menuitem", { name: "Start new war" })
         : await screen.findByRole("button", { name: "Start new war" })
-      if (disabled) {
-        // Radix marks a disabled menu item with aria-disabled; a button is disabled outright.
-        expect(action).toHaveAttribute(
-          inMenu ? "aria-disabled" : "disabled",
-          inMenu ? "true" : ""
-        )
-      } else {
-        await user.click(action)
-      }
+      // Radix marks a disabled menu item with aria-disabled; a button is disabled outright.
+      expect(action.hasAttribute(inMenu ? "aria-disabled" : "disabled")).toBe(
+        disabled
+      )
+      // Activating a disabled control does nothing.
+      await user.click(action)
       expect(onStartWar).toHaveBeenCalledTimes(disabled ? 0 : 1)
     }
   )
