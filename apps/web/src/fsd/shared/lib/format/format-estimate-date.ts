@@ -1,8 +1,8 @@
 import { dateTimeFormat } from "./format-date-time"
 
 /**
- * Formats a farming estimate's completion date (an ISO `yyyy-mm-dd` string produced in UTC by
- * `estimate.ts`'s `formatDate`) as a locale-aware short date, e.g. "Oct 11".
+ * Formats a farming estimate's completion date (an ISO `yyyy-mm-dd` calendar day from
+ * `estimate.ts`'s `formatDate`, counted from `localToday()`) as a locale-aware short date, e.g. "Oct 11".
  *
  * The date's components are parsed explicitly through `Date.UTC` rather than handing the string to
  * `new Date(...)`: the value names a calendar day, not an instant, and letting the formatter apply
@@ -53,4 +53,13 @@ export function localIsoDate(ms: number): string {
   const month = String(date.getMonth() + 1).padStart(2, "0")
   const day = String(date.getDate()).padStart(2, "0")
   return `${date.getFullYear()}-${month}-${day}`
+}
+
+/**
+ * The viewer's own calendar day as a UTC-midnight `Date`: farming Day 1 for every estimate.
+ * Estimates add whole UTC days to it and print the UTC day, so Plan › Goals and Plan › Schedule both
+ * count from the day the viewer sees on their clock, never the UTC day (tacticus-planner-apps#816).
+ */
+export function localToday(now: Date = new Date()): Date {
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()))
 }

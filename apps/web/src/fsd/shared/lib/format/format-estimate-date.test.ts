@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { formatEstimateDate, localIsoDate } from "./format-estimate-date"
+import {
+  formatEstimateDate,
+  localIsoDate,
+  localToday,
+} from "./format-estimate-date"
 
 describe("formatEstimateDate", () => {
   it("formats an ISO completion date as a locale-aware short date", () => {
@@ -39,6 +43,43 @@ describe("localIsoDate", () => {
     try {
       expect(localIsoDate(Date.parse("2026-11-08T00:00:00Z"))).toBe(
         "2026-11-07"
+      )
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+})
+
+describe("localToday", () => {
+  const isoDay = (date: Date) => date.toISOString().slice(0, 10)
+
+  it("is the viewer's day east of UTC before local 08:00, where UTC is still yesterday", () => {
+    vi.stubEnv("TZ", "Asia/Shanghai")
+    try {
+      const today = localToday(new Date("2026-11-25T21:00:00Z"))
+      expect(isoDay(today)).toBe("2026-11-26")
+      expect(formatEstimateDate(isoDay(today), "en-US")).toBe("Nov 26")
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
+  it("is the viewer's day west of UTC in the evening, where UTC is already tomorrow", () => {
+    vi.stubEnv("TZ", "America/Los_Angeles")
+    try {
+      expect(isoDay(localToday(new Date("2026-11-26T04:00:00Z")))).toBe(
+        "2026-11-25"
+      )
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
+  it("is UTC midnight, so adding UTC days never crosses a DST change", () => {
+    vi.stubEnv("TZ", "Europe/Berlin")
+    try {
+      expect(localToday(new Date("2026-10-24T12:00:00Z")).toISOString()).toBe(
+        "2026-10-24T00:00:00.000Z"
       )
     } finally {
       vi.unstubAllEnvs()

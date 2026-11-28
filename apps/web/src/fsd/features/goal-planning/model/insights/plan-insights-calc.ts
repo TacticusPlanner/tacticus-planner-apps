@@ -68,7 +68,7 @@ import type {
   PlanInsightsResult,
   PlanInsightsTotals,
 } from "./use-plan-insights.domain"
-import { firstDifference } from "@/shared/lib"
+import { firstDifference, localToday } from "@/shared/lib"
 
 type PlayerCharacter = PlayerDataChunkDto<"characters">[number]
 type PlayerMow = PlayerDataChunkDto<"mows">[number]
@@ -178,7 +178,7 @@ export function computePlanInsights(params: {
   let planOnslaughtTokens = 0
   // One reference date for every goal's shop-supply projection in this pass, so two goals sharing a
   // shop offer see the same weekday-probability schedule.
-  const referenceDate = new Date()
+  const referenceDate = localToday()
   const craftedInventory = createCraftedInventoryPool(
     params.inventoryUpgrades,
     params.upgradesById,

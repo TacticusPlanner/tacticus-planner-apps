@@ -6,7 +6,11 @@ export {
   formatShortDate,
 } from "./format-date"
 export { dateTimeFormat } from "./format-date-time"
-export { formatEstimateDate, localIsoDate } from "./format-estimate-date"
+export {
+  formatEstimateDate,
+  localIsoDate,
+  localToday,
+} from "./format-estimate-date"
 export { formatEventCountdown } from "./format-event-countdown"
 export { formatRelativeTime } from "./format-relative-time"
 export { numberFormat } from "./format-number"

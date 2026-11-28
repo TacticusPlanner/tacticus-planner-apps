@@ -31,7 +31,7 @@ import {
   shopOfferPerDay,
   toOnslaughtRunsPerDay,
 } from "@/entities/goal-farming"
-import { readyData } from "@/shared/lib"
+import { localToday, readyData } from "@/shared/lib"
 import type { FlatSupplier } from "@/entities/goal-farming"
 import type { GoalAcquisitionPlan } from "./acquisition-plan"
 import {
@@ -146,7 +146,7 @@ export function useProgressionPreview(params: {
     // Selected shop offers each become a flat (energy-free) per-day supplier — spec: acquisition
     // sources are simulated concurrently across farming days, not as a separate estimate combined
     // afterward.
-    const referenceDate = new Date()
+    const referenceDate = localToday()
     const flatSuppliers: FlatSupplier[] = []
     if (params.plan.shops.enabled) {
       for (const offer of params.plan.shops.offers) {
