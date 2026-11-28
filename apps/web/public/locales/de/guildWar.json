@@ -1,6 +1,8 @@
 {
   "season": "Saison {{name}}",
   "level": "Stufe {{level}}",
+  "buffPerLevel": "({{step}} pro Stufe)",
+  "buffAtLevel2": "({{value}} auf Stufe 2)",
   "page": {
     "loading": "Dein Krieg wird geladen",
     "loadError": "Dein Krieg konnte nicht geladen werden.",
@@ -17,7 +19,9 @@
     "level": "Schlachtfeldstufe",
     "levelPlaceholder": "Stufe wählen",
     "levelStale": "Dein Krieg wurde auf einem anderen Gerät geändert. Er wird jetzt so angezeigt, wie er ist.",
-    "levelFailed": "Die Schlachtfeldstufe konnte nicht gespeichert werden. Versuch es erneut."
+    "levelFailed": "Die Schlachtfeldstufe konnte nicht gespeichert werden. Versuch es erneut.",
+    "edit": "Stufe, Zone oder Seltenheit ändern",
+    "done": "Fertig"
   },
   "toolbar": {
     "label": "Schlachtfeldstufe, Zone und Verteidigerseltenheit"
@@ -28,8 +32,7 @@
     "results": "Gewonnen · verloren",
     "resultsValue": "{{won}} · {{lost}}",
     "unitsLeft": "Verbleibende Charaktere",
-    "attackLog_one": "Angriffsprotokoll ({{count}})",
-    "attackLog_other": "Angriffsprotokoll ({{count}})"
+    "moreActions": "Weitere Kriegsaktionen"
   },
   "history": {
     "empty": "Noch keine vergangenen Kriege.",
@@ -123,6 +126,8 @@
   "units": {
     "heading": "Verfügbare Einheiten",
     "noRoster": "Synchronisiere mit Tacticus, um die Einheiten zu sehen, mit denen du angreifen kannst.",
+    "showLocked": "Gesperrte Einheiten zeigen",
+    "showLockedNeedsRoster": "Synchronisiere deinen Kader, um gesperrte Einheiten auszublenden.",
     "showDeployed": "Eingesetzte zeigen",
     "deployed": "Eingesetzt",
     "deployedIn": "Hat in {{zone}} angegriffen",
@@ -131,7 +136,8 @@
     "mowsFull_one": "{{count}} Kriegsmaschine gewählt",
     "mowsFull_other": "{{count}} Kriegsmaschinen gewählt",
     "showAll": "Alle zeigen ({{count}})",
-    "showLess": "Weniger zeigen"
+    "showLess": "Weniger zeigen",
+    "hint": "Wähle bis zu 5 Charaktere und 1 Kriegsmaschine und erfasse dann das Ergebnis."
   },
   "select": {
     "count_one": "{{count}} ausgewählt",
@@ -151,7 +157,10 @@
       "noLevel": "Wähle eine Schlachtfeldstufe"
     },
     "noMow_one": "Keine Kriegsmaschine · {{count}} verfügbar",
-    "noMow_other": "Keine Kriegsmaschine · {{count}} verfügbar"
+    "noMow_other": "Keine Kriegsmaschine · {{count}} verfügbar",
+    "noMowFit_one": "Keine Kriegsmaschine · {{count}} passt zur Obergrenze",
+    "noMowFit_other": "Keine Kriegsmaschine · {{count}} passen zur Obergrenze",
+    "logAttack": "Angriff erfassen"
   },
   "log": {
     "title": "Angriff erfassen",
@@ -173,6 +182,8 @@
     "notes": "Notizen",
     "notesPlaceholder": "Optional: was passiert ist, was du nächstes Mal versuchst",
     "notesCount": "{{count}} / {{max}}",
+    "sameEnemy": "Gleicher Gegner wie zuvor",
+    "sameEnemyHint": "In diesem Angriff getötete Gegner werden weggelassen.",
     "enemyDetails": "Gegnerdetails (optional)",
     "cancel": "Abbrechen",
     "save": "Angriff erfassen",
@@ -220,8 +231,13 @@
       "blocked": "Blockiert"
     }
   },
+  "repeat": {
+    "banner": "Erneuter Angriff auf {{zone}} · {{rarity}}. Wähle dein Team und trage dann das Ergebnis ein: Die verbliebenen Gegner werden übernommen.",
+    "cancel": "Erneuten Angriff abbrechen"
+  },
   "attackLog": {
     "heading": "Angriffsprotokoll",
+    "repeat": "Erneut angreifen",
     "edit": "Angriff bearbeiten",
     "delete": "Angriff löschen",
     "deleteTitle": "Diesen Angriff löschen?",
@@ -252,6 +268,11 @@
     "underHint": "Unter der {{rarity}}-Grenze: Ihr Rang passt zu einer niedrigeren Grenze.",
     "overHint": "Über der {{rarity}}-Grenze: Sie könnten bei einer höheren Grenze kämpfen.",
     "unitRank": "{{name}}: {{rank}} ({{rarity}}-Rang)",
-    "unitRarity": "{{name}}: {{rarity}}"
+    "unitAbilities": "{{name}}: Fähigkeiten {{primary}}/{{secondary}} ({{rarity}}-Stufe)"
+  },
+  "recent": {
+    "heading": "Letzte Angriffe",
+    "seeAll_one": "Alle Angriffe ({{count}})",
+    "seeAll_other": "Alle Angriffe ({{count}})"
   }
 }

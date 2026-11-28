@@ -49,8 +49,14 @@ function renderAt(path: string) {
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route element={<GuildWarLayout />} path="/guild/war">
-          <Route element={<WarSummary onShowLog={vi.fn()} />} path="offense" />
-          <Route element={<WarSummary onShowLog={vi.fn()} />} path="history" />
+          <Route
+            element={<WarSummary onStartWar={vi.fn()} startDisabled={false} />}
+            path="offense"
+          />
+          <Route
+            element={<WarSummary onStartWar={vi.fn()} startDisabled={false} />}
+            path="history"
+          />
         </Route>
       </Routes>
     </MemoryRouter>
@@ -124,28 +130,50 @@ describe("GuildWarLayout", () => {
     expect(screen.queryByTestId("guild-war-season-not-listed")).toBeNull()
   })
 
-  it("jumps to the attack log from the summary once the war has attacks", async () => {
-    const user = userEvent.setup()
-    api.current.mockResolvedValue({
-      war: war({ tokensUsed: 1, attacks: [{} as GuildWar["attacks"][number]] }),
-    })
-    const onShowLog = vi.fn()
-    render(
-      <MemoryRouter initialEntries={["/guild/war/offense"]}>
-        <Routes>
-          <Route element={<GuildWarLayout />} path="/guild/war">
-            <Route
-              element={<WarSummary onShowLog={onShowLog} />}
-              path="offense"
-            />
-          </Route>
-        </Routes>
-      </MemoryRouter>
-    )
+  it.each([
+    { tokensUsed: 1, inMenu: true, disabled: false },
+    { tokensUsed: 10, inMenu: false, disabled: false },
+    { tokensUsed: 1, inMenu: true, disabled: true },
+    { tokensUsed: 10, inMenu: false, disabled: true },
+  ])(
+    "offers Start new war from the summary (in a menu: $inMenu at $tokensUsed tokens used, disabled: $disabled)",
+    async ({ tokensUsed, inMenu, disabled }) => {
+      const user = userEvent.setup()
+      api.current.mockResolvedValue({ war: war({ tokensUsed }) })
+      const onStartWar = vi.fn()
+      render(
+        <MemoryRouter initialEntries={["/guild/war/offense"]}>
+          <Routes>
+            <Route element={<GuildWarLayout />} path="/guild/war">
+              <Route
+                element={
+                  <WarSummary
+                    onStartWar={onStartWar}
+                    startDisabled={disabled}
+                  />
+                }
+                path="offense"
+              />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      )
 
-    await user.click(
-      await screen.findByRole("button", { name: "Attack log (1)" })
-    )
-    expect(onShowLog).toHaveBeenCalledTimes(1)
-  })
+      if (inMenu) {
+        await user.click(
+          await screen.findByRole("button", { name: "More war actions" })
+        )
+      }
+      const action = inMenu
+        ? await screen.findByRole("menuitem", { name: "Start new war" })
+        : await screen.findByRole("button", { name: "Start new war" })
+      // Radix marks a disabled menu item with aria-disabled; a button is disabled outright.
+      expect(action.hasAttribute(inMenu ? "aria-disabled" : "disabled")).toBe(
+        disabled
+      )
+      // Activating a disabled control does nothing.
+      await user.click(action)
+      expect(onStartWar).toHaveBeenCalledTimes(disabled ? 0 : 1)
+    }
+  )
 })

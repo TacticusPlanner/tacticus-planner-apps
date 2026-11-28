@@ -1,5 +1,7 @@
-import { useId } from "react"
+import { useId, useRef, useState } from "react"
+import type { ComponentProps } from "react"
 import { useTranslation } from "react-i18next"
+import { Check, Pencil } from "lucide-react"
 import {
   guildWarBuffIcon,
   guildWarZoneIcon,
@@ -15,6 +17,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
+import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@workspace/ui/components/icon-button"
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import { EntityIcon, ToolbarField } from "@/shared/ui"
 
@@ -179,5 +184,101 @@ export function PageTargetFields({
         </Select>
       </ToolbarField>
     </>
+  )
+}
+
+/** The picked level, zone and rarity in one line ("Level 3 · Bunker · Epic"), with Change. */
+function TargetSummary({
+  season,
+  level,
+  zoneId,
+  rarity,
+  onEdit,
+  shownRef,
+}: {
+  season: GuildWarSeason | undefined
+  level: number
+  zoneId: string
+  rarity: Rarity
+  onEdit: () => void
+  /** Called with the summary once it shows (focus returns to its edit button). */
+  shownRef: (element: HTMLDivElement | null) => void
+}) {
+  const { t } = useTranslation(["guildWar", "progression"])
+  const { zoneName } = useGuildWarNames()
+  return (
+    <div
+      className="flex min-w-0 flex-1 items-center gap-2"
+      data-testid="guild-war-level-field"
+      ref={shownRef}
+    >
+      <p
+        className="flex min-w-0 items-center gap-1.5 text-sm/tight font-medium"
+        data-testid="guild-war-target-summary"
+      >
+        <EntityIcon alt="" size="icon" src={rarityIcon(rarity)} />
+        {/* Wraps to a second line rather than cut the rarity off beside Log attack. */}
+        <span className="min-w-0">
+          {[
+            t("guildWar:level", { level }),
+            zoneName(season, zoneId),
+            t(`progression:rarities.${rarity}`),
+          ].join(" · ")}
+        </span>
+      </p>
+      <IconButton label={t("guildWar:target.edit")} onClick={onEdit}>
+        <Pencil />
+      </IconButton>
+    </div>
+  )
+}
+
+/**
+ * `PageTargetFields`, which on phones fold into one summary line once the level, zone and rarity are
+ * all picked, so the units start higher up; Change opens the fields again and Done folds them.
+ */
+export function CollapsibleTargetFields(
+  props: ComponentProps<typeof PageTargetFields>
+) {
+  const { t } = useTranslation("guildWar")
+  const isMobile = useIsMobile()
+  const [editing, setEditing] = useState(false)
+  // Focus follows a switch the player makes (to the first field, or back to the edit button), not
+  // the first render.
+  const switched = useRef(false)
+  const focusOnSwitch = (element: HTMLElement | null) => {
+    if (!element || !switched.current) return
+    switched.current = false
+    element.querySelector<HTMLElement>("button:not(:disabled)")?.focus()
+  }
+  const switchTo = (next: boolean) => {
+    switched.current = true
+    setEditing(next)
+  }
+  const { level, zoneId, rarity } = props
+  const complete =
+    isMobile && level !== undefined && zoneId !== null && rarity !== undefined
+  if (complete && !editing) {
+    return (
+      <TargetSummary
+        level={level}
+        onEdit={() => switchTo(true)}
+        rarity={rarity}
+        season={props.season}
+        shownRef={focusOnSwitch}
+        zoneId={zoneId}
+      />
+    )
+  }
+  return (
+    <div className="contents" ref={focusOnSwitch}>
+      <PageTargetFields {...props} />
+      {complete ? (
+        <Button onClick={() => switchTo(false)} variant="outline">
+          <Check data-icon="inline-start" />
+          {t("target.done")}
+        </Button>
+      ) : null}
+    </div>
   )
 }

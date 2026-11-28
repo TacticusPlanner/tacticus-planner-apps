@@ -1,6 +1,8 @@
 {
   "season": "Saison {{name}}",
   "level": "Niveau {{level}}",
+  "buffPerLevel": "({{step}} par niveau)",
+  "buffAtLevel2": "({{value}} au niveau 2)",
   "page": {
     "loading": "Chargement de votre guerre",
     "loadError": "Impossible de charger votre guerre.",
@@ -17,7 +19,9 @@
     "level": "Niveau du champ de bataille",
     "levelPlaceholder": "Choisir un niveau",
     "levelStale": "Votre guerre a changé sur un autre appareil. Elle s'affiche telle qu'elle est maintenant.",
-    "levelFailed": "Impossible d'enregistrer le niveau du champ de bataille. Réessayez."
+    "levelFailed": "Impossible d'enregistrer le niveau du champ de bataille. Réessayez.",
+    "edit": "Changer le niveau, la zone ou la rareté",
+    "done": "Terminé"
   },
   "toolbar": {
     "label": "Niveau du champ de bataille, zone et rareté des défenseurs"
@@ -28,8 +32,7 @@
     "results": "Gagnées · perdues",
     "resultsValue": "{{won}} · {{lost}}",
     "unitsLeft": "Personnages restants",
-    "attackLog_one": "Journal des attaques ({{count}})",
-    "attackLog_other": "Journal des attaques ({{count}})"
+    "moreActions": "Autres actions de guerre"
   },
   "history": {
     "empty": "Aucune guerre passée pour l'instant.",
@@ -123,6 +126,8 @@
   "units": {
     "heading": "Unités disponibles",
     "noRoster": "Synchronisez avec Tacticus pour voir les unités avec lesquelles vous pouvez attaquer.",
+    "showLocked": "Afficher les unités verrouillées",
+    "showLockedNeedsRoster": "Synchronisez votre effectif pour masquer les unités verrouillées.",
     "showDeployed": "Afficher les unités déployées",
     "deployed": "Déployées",
     "deployedIn": "A attaqué en {{zone}}",
@@ -131,7 +136,8 @@
     "mowsFull_one": "{{count}} machine de guerre choisie",
     "mowsFull_other": "{{count}} machines de guerre choisies",
     "showAll": "Tout afficher ({{count}})",
-    "showLess": "Afficher moins"
+    "showLess": "Afficher moins",
+    "hint": "Choisis jusqu'à 5 personnages et 1 Machine de guerre, puis note le résultat."
   },
   "select": {
     "count_one": "{{count}} sélectionnée",
@@ -151,7 +157,10 @@
       "noLevel": "Choisissez un niveau du champ de bataille"
     },
     "noMow_one": "Aucune machine de guerre · {{count}} disponible",
-    "noMow_other": "Aucune machine de guerre · {{count}} disponibles"
+    "noMow_other": "Aucune machine de guerre · {{count}} disponibles",
+    "noMowFit_one": "Pas de machine de guerre · {{count}} correspond au plafond",
+    "noMowFit_other": "Pas de machine de guerre · {{count}} correspondent au plafond",
+    "logAttack": "Noter l'attaque"
   },
   "log": {
     "title": "Noter l'attaque",
@@ -173,6 +182,8 @@
     "notes": "Notes",
     "notesPlaceholder": "Facultatif : ce qui s'est passé, quoi essayer la prochaine fois",
     "notesCount": "{{count}} / {{max}}",
+    "sameEnemy": "Même ennemi qu'avant",
+    "sameEnemyHint": "Les ennemis tués lors de cette attaque sont retirés.",
     "enemyDetails": "Détails de l'ennemi (facultatif)",
     "cancel": "Annuler",
     "save": "Noter l'attaque",
@@ -220,8 +231,13 @@
       "blocked": "Bloqué"
     }
   },
+  "repeat": {
+    "banner": "Nouvelle attaque sur {{zone}} · {{rarity}}. Choisissez votre équipe, puis notez le résultat : les ennemis encore debout sont repris.",
+    "cancel": "Annuler la nouvelle attaque"
+  },
   "attackLog": {
     "heading": "Journal des attaques",
+    "repeat": "Attaquer à nouveau",
     "edit": "Modifier l'attaque",
     "delete": "Supprimer l'attaque",
     "deleteTitle": "Supprimer cette attaque ?",
@@ -252,6 +268,11 @@
     "underHint": "Sous le plafond {{rarity}} : leur rang correspond à un plafond inférieur.",
     "overHint": "Au-dessus du plafond {{rarity}} : ils pourraient combattre à un plafond supérieur.",
     "unitRank": "{{name}} : {{rank}} (rang {{rarity}})",
-    "unitRarity": "{{name}} : {{rarity}}"
+    "unitAbilities": "{{name}} : capacités {{primary}}/{{secondary}} (niveau {{rarity}})"
+  },
+  "recent": {
+    "heading": "Dernières attaques",
+    "seeAll_one": "Toutes les attaques ({{count}})",
+    "seeAll_other": "Toutes les attaques ({{count}})"
   }
 }

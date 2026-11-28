@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "@workspace/ui/lib/toast"
-import { Flag, RefreshCw } from "lucide-react"
+import { Plus, RefreshCw } from "lucide-react"
 import {
   Alert,
   AlertDescription,
@@ -27,7 +27,7 @@ import {
   RarityIcon,
 } from "@/shared/ui"
 
-import { maxAttempts, playedLevels } from "../../lib/season"
+import { maxAttempts, playedLevels, zoneKindId } from "../../lib/season"
 import { attackFields, NO_DETAILS } from "../../model/attack-draft"
 import { useGuildWarContext } from "../../model/guild-war-context"
 import {
@@ -38,7 +38,7 @@ import {
 import {
   charactersLeftByRarity,
   deployedZones,
-  freeMowCount,
+  freeMows,
   logBlock,
   offenseTeams,
   teamSelection,
@@ -47,6 +47,7 @@ import {
 import type { Selection } from "../../model/offense"
 import type { GuildWarAttack, GuildWarAttackFields } from "../../model/types"
 import { DEFAULT_OFFENSE_FILTERS } from "../../model/offense-filters"
+import { useRepeatAttack } from "../../model/use-repeat-attack"
 import type { OffenseFilters } from "../../model/offense-filters"
 import { usePageTarget } from "../../model/page-target"
 import {
@@ -58,14 +59,15 @@ import {
 } from "../../model/use-guild-war"
 import { tokensLeft } from "../../model/war-stats"
 import { useGuildWarTutorial } from "../guild-war.tutorial"
-import { AttackLog } from "./attack-log"
+import { AttackLog, RecentAttacks } from "./attack-log"
 import { LogAttackDialog } from "./log-attack-dialog"
 import type { LogAttackSubject } from "../../model/use-dialog-target"
 import { OffenseTeams } from "./offense-teams"
 import { OffenseUnitPicker } from "./offense-unit-picker"
 import { scrollToSection } from "./scroll-to-section"
 import { SelectionBar } from "./selection-bar"
-import { PageTargetFields } from "./target-fields"
+import { RepeatBanner } from "./repeat-banner"
+import { CollapsibleTargetFields } from "./target-fields"
 import { WarSummary } from "./war-summary"
 
 /** A new attack's dialog as the page keeps it: the selection it logs. Its zone and rarity are the
@@ -161,10 +163,13 @@ function AvailableUnits({
 
 /**
  * Guild War Offense: the toolbar with the battlefield level, zone and defenders' rarity (they cap
- * every unit shown; level and zone are picked once per war) and Start new war; the war's summary
- * with Attack log (N); the offense teams ready then blocked; the units that can attack; the
- * selection bar, where Won or Lost logs an attack in one tap; and the attack log with Edit and
- * Delete. With no current war the first logged attack (or a picked level) starts one.
+ * every unit shown; level and zone are picked once per war, and on phones fold into one line once
+ * picked) and Log attack; the war's summary with Start new war (in a menu until every token is
+ * used); the latest attacks with All attacks (N); the offense teams ready then blocked; the units
+ * that can attack; the selection bar, where Won or Lost logs an attack in one tap (on phones, Log
+ * attack opens the sheet); and the attack log with Attack again, Edit and Delete. Attack again moves the page to that attack's zone and rarity and carries its
+ * surviving enemy into the next attack logged. With no current war the first logged attack (or a
+ * picked level) starts one.
  */
 export function OffensePage() {
   const { t, i18n } = useTranslation("guildWar")
@@ -227,7 +232,8 @@ export function OffensePage() {
   const levels = played.includes(settings.battlefieldLevel)
     ? played
     : [settings.battlefieldLevel, ...played]
-  const freeMows = freeMowCount(selection, roster, deployed)
+  const mowReminder = freeMows(selection, roster, deployed, cap)
+  const repeating = useRepeatAttack(war, season, zoneId, cap)
 
   const toggle = (unit: PickerUnit) =>
     setSelection((current) => toggleSelection(current, unit.id, unit.kind))
@@ -268,6 +274,7 @@ export function OffensePage() {
         onSuccess: () => {
           closeDialog()
           setSelection(new Map())
+          repeating.clear()
           toast.success(t("log.logged"))
         },
         onError: (error) => {
@@ -285,10 +292,29 @@ export function OffensePage() {
         roster,
         zoneId,
         slot: target.slot,
-        details: { ...NO_DETAILS, result },
+        details: { ...NO_DETAILS, result, enemy: repeating.quickEnemy },
       }),
       true
     )
+  }
+  const openNewAttack = () => {
+    setDialogError(null)
+    setDialog({ kind: "new", selection })
+  }
+  // Log attack opens the sheet once the picks can be logged; until then the page goes to the units,
+  // where the hint and the selection bar say what is missing.
+  const startLogging = () => {
+    if (block === null) openNewAttack()
+    else scrollToSection("guild-war-units")
+  }
+  const repeat = (attack: GuildWarAttack) => {
+    pageTarget.pickTarget(zoneKindId(season, attack.zoneId))
+    pageTarget.setRarity(attack.rarityCap)
+    repeating.start(attack)
+    // With a team already picked the attack opens; else the page goes to the units to pick one.
+    const picked = [...selection.values()].includes("character")
+    if (picked) openNewAttack()
+    if (!picked) scrollToSection("guild-war-units")
   }
   const saveEdit = (attack: GuildWarAttack, fields: GuildWarAttackFields) => {
     if (!war) return
@@ -328,8 +354,9 @@ export function OffensePage() {
       {
         onSuccess: () => {
           setSelection(new Map())
-          // A new war starts with no level or zone picked.
+          // A new war starts with no level or zone picked, and nothing to attack again.
           pageTarget.resetPicks()
+          repeating.clear()
           toast.success(t("startWar.started"))
         },
         onError: () => toast.error(t("startWar.failed")),
@@ -337,20 +364,32 @@ export function OffensePage() {
     )
   }
 
+  const rowHandlers = {
+    season,
+    deleting: deleteAttack.isPending,
+    onRepeat: repeat,
+    onEdit: (attack: GuildWarAttack) => {
+      setDialogError(null)
+      setDialog({ kind: "edit", attack })
+    },
+    onDelete: setConfirmDelete,
+  }
+
   return (
     <div className="flex flex-col gap-5" data-testid="guild-war-offense">
       <PageToolbar
         actions={
           <Button
-            disabled={!war || startWar.isPending}
-            onClick={() => setConfirmStart(true)}
+            data-testid="guild-war-log-attack"
+            disabled={logAttack.isPending}
+            onClick={startLogging}
           >
-            <Flag data-icon="inline-start" />
-            {t("startWar.action")}
+            <Plus data-icon="inline-start" />
+            {t("select.logAttack")}
           </Button>
         }
         find={
-          <PageTargetFields
+          <CollapsibleTargetFields
             battlefieldLevel={settings.battlefieldLevel}
             level={levelPicked ? settings.battlefieldLevel : undefined}
             levelDisabled={!season || saveSettings.isPending}
@@ -366,9 +405,19 @@ export function OffensePage() {
         }
         label={t("toolbar.label")}
       />
-      <WarSummary onShowLog={() => scrollToSection("guild-war-attack-log")}>
+      <WarSummary
+        onStartWar={() => setConfirmStart(true)}
+        startDisabled={startWar.isPending}
+      >
         <UnitsLeft roster={roster} deployed={deployed} />
       </WarSummary>
+      {war ? (
+        <RecentAttacks
+          onShowAll={() => scrollToSection("guild-war-attack-log")}
+          war={war}
+          {...rowHandlers}
+        />
+      ) : null}
       {picker.status === "ready" && roster === null ? <SyncPrompt /> : null}
       <OffenseTeams
         cap={cap}
@@ -391,12 +440,19 @@ export function OffensePage() {
       ) : null}
       <section
         aria-labelledby="guild-war-units-heading"
-        className="flex flex-col gap-2"
+        className="flex scroll-mt-4 flex-col gap-2"
         data-testid="guild-war-units"
+        id="guild-war-units"
       >
         <h2 className="text-sm font-medium" id="guild-war-units-heading">
           {t("units.heading")}
         </h2>
+        <p className="text-sm text-muted-foreground">{t("units.hint")}</p>
+        <RepeatBanner
+          attack={repeating.repeatOf}
+          onCancel={repeating.clear}
+          season={season}
+        />
         <AvailableUnits
           cap={cap ?? DEFAULT_RARITY_CAP}
           deployed={deployedWhere}
@@ -413,30 +469,20 @@ export function OffensePage() {
         />
       </section>
       {war && war.attacks.length > 0 ? (
-        <AttackLog
-          deleting={deleteAttack.isPending}
-          onDelete={setConfirmDelete}
-          onEdit={(attack) => {
-            setDialogError(null)
-            setDialog({ kind: "edit", attack })
-          }}
-          season={season}
-          war={war}
-        />
+        <AttackLog war={war} {...rowHandlers} />
       ) : null}
       {selection.size > 0 ? (
         <SelectionBar
           block={block}
           cap={cap}
-          mowsAvailable={freeMows}
+          mowsAvailable={mowReminder}
           onShowMows={() => scrollToSection("guild-war-mows")}
           roster={roster}
           selection={selection}
           onClear={() => setSelection(new Map())}
           onLogDetails={() => {
             if (zoneId === null || !target) return
-            setDialogError(null)
-            setDialog({ kind: "new", selection })
+            openNewAttack()
           }}
           onQuickLog={quickLog}
           pending={logAttack.isPending}
@@ -455,6 +501,7 @@ export function OffensePage() {
           }}
           open
           deployed={deployed}
+          enemyFrom={repeating.enemyFrom}
           pending={logAttack.isPending || updateAttack.isPending}
           roster={roster}
           season={season}

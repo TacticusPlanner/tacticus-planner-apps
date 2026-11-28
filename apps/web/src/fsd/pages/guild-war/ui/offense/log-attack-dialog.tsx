@@ -5,6 +5,7 @@ import { rarityIcon } from "@workspace/game-catalog"
 import type { Rarity } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { Label } from "@workspace/ui/components/label"
+import { Switch } from "@workspace/ui/components/switch"
 import {
   Select,
   SelectTrigger,
@@ -41,7 +42,8 @@ import {
   NO_DETAILS,
 } from "../../model/attack-draft"
 import type { AttackDetails } from "../../model/attack-draft"
-import { capEnemy } from "../../model/enemy-draft"
+import { capEnemy, EMPTY_ENEMY } from "../../model/enemy-draft"
+import { newAttackDetails, survivingEnemy } from "../../model/repeat-attack"
 import {
   attackPicks,
   editedLineup,
@@ -54,11 +56,14 @@ import type { LogAttackSubject } from "../../model/use-dialog-target"
 import { zoneOwnBuff } from "../../model/zone-buffs"
 import type { ZoneRarity } from "../../model/attack-target"
 import { cappedView, lineupUnitView } from "../../model/capped-view"
+import { freeMows } from "../../model/offense"
 import type { Selection, UnitKind } from "../../model/offense"
-import type { GuildWarAttackFields } from "../../model/types"
+import type { GuildWarAttack, GuildWarAttackFields } from "../../model/types"
 import { useOverlayContainer } from "../use-overlay-container"
 import { EnemyDetails } from "./enemy-details"
+import { CapChips } from "./cap-chips"
 import { LineupEditor } from "./lineup-editor"
+import { MowReminder } from "./selection-bar"
 import { ZoneOptions } from "./target-fields"
 
 /** The attack's zone and defenders' rarity. */
@@ -207,11 +212,75 @@ function LineupPicker({
   )
 }
 
+/** A new attack's cap chips and Machine of War reminder for its lineup, as the desktop selection bar
+ *  shows them (the phone's bar has no room); the reminder opens the lineup editor. */
+function LineupWarnings({
+  show,
+  picks,
+  roster,
+  deployed,
+  rarity,
+  onAddMow,
+}: {
+  show: boolean
+  picks: Selection
+  roster: TeamRoster | null
+  deployed: ReadonlySet<string>
+  rarity: Rarity | undefined
+  onAddMow: () => void
+}) {
+  if (!show) return null
+  return (
+    <div
+      className="flex flex-wrap items-center gap-2 empty:hidden"
+      data-testid="guild-war-log-warnings"
+    >
+      <CapChips cap={rarity} roster={roster} selection={picks} />
+      <MowReminder
+        mows={freeMows(picks, roster, deployed, rarity)}
+        onShow={onAddMow}
+      />
+    </div>
+  )
+}
+
+/** "Same enemy as before": whether a continued attack's Enemy details start from the earlier
+ *  attack's surviving enemy. */
+function SameEnemySwitch({
+  checked,
+  onCheckedChange,
+}: {
+  checked: boolean
+  onCheckedChange: (checked: boolean) => void
+}) {
+  const { t } = useTranslation("guildWar")
+  const id = useId()
+  const hintId = useId()
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center justify-between gap-3">
+        <Label htmlFor={id}>{t("log.sameEnemy")}</Label>
+        <Switch
+          aria-describedby={hintId}
+          checked={checked}
+          id={id}
+          onCheckedChange={onCheckedChange}
+        />
+      </div>
+      <p className="text-xs text-muted-foreground" id={hintId}>
+        {t("log.sameEnemyHint")}
+      </p>
+    </div>
+  )
+}
+
 /**
  * Log attack with details, or Edit attack (a bottom sheet on phones). A new attack starts at the
  * page's zone and rarity and changes them for the page; an edited one changes only its own. Both
  * can change the lineup (units another attack of the war used cannot join it) and note the result
- * with the units lost, a short note, and the optional Enemy details.
+ * with the units lost, a short note, and the optional Enemy details. A new attack that continues an
+ * earlier one (`enemyFrom`: Attack again, or a lost attack at the same target) starts its Enemy
+ * details from that attack's surviving enemy, behind a "Same enemy as before" switch.
  */
 export function LogAttackDialog({
   open,
@@ -220,6 +289,7 @@ export function LogAttackDialog({
   units,
   roster,
   deployed,
+  enemyFrom = null,
   season,
   battlefieldLevel,
   pending,
@@ -233,6 +303,8 @@ export function LogAttackDialog({
   roster: TeamRoster | null
   /** Every unit that attacked in the war. */
   deployed: ReadonlySet<string>
+  /** For a new attack, the earlier attack on the same enemy it continues. */
+  enemyFrom?: GuildWarAttack | null
   season: GuildWarSeason | undefined
   battlefieldLevel: number
   pending: boolean
@@ -243,13 +315,19 @@ export function LogAttackDialog({
   const notesId = useId()
   const enemyId = useId()
   const editing = subject.kind === "edit" ? subject.attack : null
-  // A new attack starts as won, the usual outcome; an edited one starts as logged.
+  // A new attack starts as won, the usual outcome, and with the enemy it continues (if any); an
+  // edited one starts as logged.
+  const continued = editing ? null : enemyFrom
   const initial: AttackDetails = editing
     ? attackDetails(editing)
-    : { ...NO_DETAILS, result: "won" }
+    : newAttackDetails(continued)
   const [details, setDetails] = useState(initial)
   const [enemyOpen, setEnemyOpen] = useState(initial.enemy !== NO_DETAILS.enemy)
-  const [buffsTouched, setBuffsTouched] = useState(editing !== null)
+  const [sameEnemy, setSameEnemy] = useState(continued !== null)
+  // A continued attack keeps the buffs its enemy was noted with; one that noted no enemy has none.
+  const [buffsTouched, setBuffsTouched] = useState(
+    editing !== null || Boolean(continued?.enemy)
+  )
   const dialogTarget = useDialogTarget(subject, season, battlefieldLevel)
   const { target, saveTarget } = dialogTarget
 
@@ -323,6 +401,14 @@ export function LogAttackDialog({
           rarity={target?.rarity}
           season={season}
           zoneId={dialogTarget.zoneId}
+        />
+        <LineupWarnings
+          deployed={deployed}
+          onAddMow={() => setLineupOpen(true)}
+          picks={picks}
+          rarity={target?.rarity}
+          roster={roster}
+          show={!editing && !lineupOpen}
         />
         {lineupOpen ? (
           <LineupEditor
@@ -400,7 +486,19 @@ export function LogAttackDialog({
             />
           </Button>
           {enemyOpen ? (
-            <div id={enemyId}>
+            <div className="flex flex-col gap-3" id={enemyId}>
+              {continued ? (
+                <SameEnemySwitch
+                  checked={sameEnemy}
+                  onCheckedChange={(on) => {
+                    setSameEnemy(on)
+                    // Off starts from nothing again, with the zone's own buff following the zone;
+                    // so does on when the earlier attack noted no enemy.
+                    setBuffsTouched(on && Boolean(continued.enemy))
+                    set({ enemy: on ? survivingEnemy(continued) : EMPTY_ENEMY })
+                  }}
+                />
+              ) : null}
               <EnemyDetails
                 defenderRarity={target?.rarity}
                 onChange={(next) => {

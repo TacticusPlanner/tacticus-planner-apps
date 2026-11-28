@@ -1,6 +1,8 @@
 {
   "season": "Temporada {{name}}",
   "level": "Nivel {{level}}",
+  "buffPerLevel": "({{step}} por nivel)",
+  "buffAtLevel2": "({{value}} en nivel 2)",
   "page": {
     "loading": "Cargando tu guerra",
     "loadError": "No se pudo cargar tu guerra.",
@@ -17,7 +19,9 @@
     "level": "Nivel del campo de batalla",
     "levelPlaceholder": "Elige un nivel",
     "levelStale": "Tu guerra cambió en otro dispositivo. Se muestra tal como está ahora.",
-    "levelFailed": "No se pudo guardar el nivel del campo de batalla. Inténtalo de nuevo."
+    "levelFailed": "No se pudo guardar el nivel del campo de batalla. Inténtalo de nuevo.",
+    "edit": "Cambiar nivel, zona o rareza",
+    "done": "Listo"
   },
   "toolbar": {
     "label": "Nivel del campo de batalla, zona y rareza de los defensores"
@@ -28,8 +32,7 @@
     "results": "Ganados · perdidos",
     "resultsValue": "{{won}} · {{lost}}",
     "unitsLeft": "Personajes restantes",
-    "attackLog_one": "Registro de ataques ({{count}})",
-    "attackLog_other": "Registro de ataques ({{count}})"
+    "moreActions": "Más acciones de guerra"
   },
   "history": {
     "empty": "Aún no hay guerras pasadas.",
@@ -123,6 +126,8 @@
   "units": {
     "heading": "Unidades disponibles",
     "noRoster": "Sincroniza con Tacticus para ver las unidades con las que puedes atacar.",
+    "showLocked": "Mostrar unidades bloqueadas",
+    "showLockedNeedsRoster": "Sincroniza tu plantilla para ocultar las unidades bloqueadas.",
     "showDeployed": "Mostrar desplegadas",
     "deployed": "Desplegadas",
     "deployedIn": "Atacó en {{zone}}",
@@ -131,7 +136,8 @@
     "mowsFull_one": "{{count}} máquina de guerra elegida",
     "mowsFull_other": "{{count}} máquinas de guerra elegidas",
     "showAll": "Mostrar todos ({{count}})",
-    "showLess": "Mostrar menos"
+    "showLess": "Mostrar menos",
+    "hint": "Elige hasta 5 personajes y 1 Máquina de Guerra, y luego registra el resultado."
   },
   "select": {
     "count_one": "{{count}} seleccionada",
@@ -151,7 +157,10 @@
       "noLevel": "Elige un nivel del campo de batalla"
     },
     "noMow_one": "Sin máquina de guerra · {{count}} disponible",
-    "noMow_other": "Sin máquina de guerra · {{count}} disponibles"
+    "noMow_other": "Sin máquina de guerra · {{count}} disponibles",
+    "noMowFit_one": "Sin máquina de guerra · {{count}} encaja en el límite",
+    "noMowFit_other": "Sin máquina de guerra · {{count}} encajan en el límite",
+    "logAttack": "Registrar ataque"
   },
   "log": {
     "title": "Registrar ataque",
@@ -173,6 +182,8 @@
     "notes": "Notas",
     "notesPlaceholder": "Opcional: qué pasó, qué probar la próxima vez",
     "notesCount": "{{count}} / {{max}}",
+    "sameEnemy": "Mismo enemigo que antes",
+    "sameEnemyHint": "Se omiten los enemigos eliminados en ese ataque.",
     "enemyDetails": "Detalles del enemigo (opcional)",
     "cancel": "Cancelar",
     "save": "Registrar ataque",
@@ -220,8 +231,13 @@
       "blocked": "Bloqueado"
     }
   },
+  "repeat": {
+    "banner": "Atacando de nuevo en {{zone}} · {{rarity}}. Elige tu equipo y registra el resultado: los enemigos que siguen en pie se mantienen.",
+    "cancel": "Dejar de atacar de nuevo"
+  },
   "attackLog": {
     "heading": "Registro de ataques",
+    "repeat": "Atacar de nuevo",
     "edit": "Editar ataque",
     "delete": "Eliminar ataque",
     "deleteTitle": "¿Eliminar este ataque?",
@@ -252,6 +268,11 @@
     "underHint": "Bajo el límite {{rarity}}: su rango encaja en un límite inferior.",
     "overHint": "Sobre el límite {{rarity}}: podrían luchar en un límite superior.",
     "unitRank": "{{name}}: {{rank}} (rango {{rarity}})",
-    "unitRarity": "{{name}}: {{rarity}}"
+    "unitAbilities": "{{name}}: habilidades {{primary}}/{{secondary}} (nivel {{rarity}})"
+  },
+  "recent": {
+    "heading": "Últimos ataques",
+    "seeAll_one": "Todos los ataques ({{count}})",
+    "seeAll_other": "Todos los ataques ({{count}})"
   }
 }

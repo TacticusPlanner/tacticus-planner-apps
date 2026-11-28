@@ -12,6 +12,7 @@ import {
   seedPlayerData,
 } from "@/test/seed"
 import { setViewportWidth } from "@/test/viewport"
+import { deletePlayerDataDatabase } from "@workspace/player-data/testing"
 
 import type { GuildWar, GuildWarAttack } from "../../model/types"
 
@@ -545,6 +546,224 @@ describe("OffensePage", () => {
     )
   })
 
+  it("Attack again moves to the attack's target and carries its surviving enemy", async () => {
+    const user = userEvent.setup()
+    const lost = attack({
+      zoneId: "Armoury",
+      rarityCap: "Epic",
+      result: "lost",
+      lostUnitIds: ["ultraTitus"],
+      enemy: {
+        characters: [
+          { unitId: "ultraTigurius", rarity: "Epic", rank: null, state: null },
+          {
+            unitId: "ultraApothecary",
+            rarity: "Epic",
+            rank: null,
+            state: "killed",
+          },
+        ],
+        mow: null,
+        buffIds: ["EnvArmourSupplies_Regional"],
+        boardId: "C1_37",
+      },
+    })
+    api.current.mockResolvedValue({
+      war: war({
+        tokensUsed: 1,
+        deployedUnitIds: ["ultraTitus"],
+        attacks: [lost],
+      }),
+    })
+    api.createAttack.mockResolvedValue(
+      war({ tokensUsed: 2, deployedUnitIds: ["ultraTitus", "ultraCalgar"] })
+    )
+    renderOffense()
+
+    // From the latest attacks under the summary.
+    await user.click(
+      within(await screen.findByTestId("guild-war-recent")).getByRole(
+        "button",
+        { name: "Attack again" }
+      )
+    )
+    expect(
+      await screen.findByTestId("guild-war-repeat-banner")
+    ).toHaveTextContent("Armoury · Epic")
+    expect(screen.getByRole("combobox", { name: "Zone" })).toHaveTextContent(
+      "Armoury"
+    )
+
+    await user.click(await tile("ultraCalgar"))
+    await user.click(screen.getByRole("button", { name: "Log with details" }))
+    const dialog = await screen.findByTestId("guild-war-log-dialog")
+    expect(
+      within(dialog).getByRole("switch", { name: "Same enemy as before" })
+    ).toBeChecked()
+    await user.click(within(dialog).getByRole("button", { name: "Log attack" }))
+
+    await waitFor(() => expect(api.createAttack).toHaveBeenCalledTimes(1))
+    expect(api.createAttack).toHaveBeenCalledWith(
+      expect.objectContaining({
+        zoneId: "Armoury",
+        result: "won",
+        enemy: {
+          // The enemy that attack killed is left out.
+          characters: [
+            {
+              unitId: "ultraTigurius",
+              rarity: "Epic",
+              rank: null,
+              state: null,
+            },
+          ],
+          mow: null,
+          buffIds: ["EnvArmourSupplies_Regional"],
+          boardId: "C1_37",
+        },
+      })
+    )
+    await waitFor(() =>
+      expect(screen.queryByTestId("guild-war-repeat-banner")).toBeNull()
+    )
+  })
+
+  it("stops attacking again once another rarity is picked, and a quick log notes no enemy", async () => {
+    const user = userEvent.setup()
+    const lost = attack({
+      zoneId: "Armoury",
+      rarityCap: "Epic",
+      result: "lost",
+      enemy: {
+        characters: [
+          { unitId: "ultraTigurius", rarity: "Epic", rank: null, state: null },
+        ],
+        mow: null,
+        buffIds: [],
+        boardId: null,
+      },
+    })
+    api.current.mockResolvedValue({
+      war: war({
+        tokensUsed: 1,
+        deployedUnitIds: ["ultraTitus"],
+        attacks: [lost],
+      }),
+    })
+    api.createAttack.mockResolvedValue(war({ tokensUsed: 2 }))
+    renderOffense()
+
+    await user.click(
+      within(await screen.findByTestId("guild-war-recent")).getByRole(
+        "button",
+        { name: "Attack again" }
+      )
+    )
+    await screen.findByTestId("guild-war-repeat-banner")
+    await user.click(
+      screen.getByRole("combobox", { name: "Defenders' rarity" })
+    )
+    await user.click(await screen.findByRole("option", { name: /Legendary/ }))
+    expect(screen.queryByTestId("guild-war-repeat-banner")).toBeNull()
+
+    await user.click(await tile("ultraCalgar"))
+    await user.click(screen.getByRole("button", { name: "Won" }))
+    await waitFor(() => expect(api.createAttack).toHaveBeenCalledTimes(1))
+    expect(api.createAttack).toHaveBeenCalledWith(
+      expect.objectContaining({ result: "won", enemy: null })
+    )
+  })
+
+  it("offers the same enemy after a lost attack at the same target, and can start from nothing", async () => {
+    const user = userEvent.setup()
+    const lost = attack({
+      rarityCap: "Legendary",
+      result: "lost",
+      enemy: {
+        characters: [
+          { unitId: "ultraTigurius", rarity: "Epic", rank: null, state: null },
+        ],
+        mow: null,
+        buffIds: [],
+        boardId: null,
+      },
+    })
+    api.current.mockResolvedValue({
+      war: war({
+        tokensUsed: 1,
+        deployedUnitIds: ["ultraTitus"],
+        attacks: [lost],
+      }),
+    })
+    api.createAttack.mockResolvedValue(war({ tokensUsed: 2 }))
+    pickTarget()
+    renderOffense()
+
+    await user.click(await tile("ultraCalgar"))
+    await user.click(screen.getByRole("button", { name: "Log with details" }))
+    const dialog = await screen.findByTestId("guild-war-log-dialog")
+    const same = within(dialog).getByRole("switch", {
+      name: "Same enemy as before",
+    })
+    expect(same).toBeChecked()
+    await user.click(same)
+    await user.click(within(dialog).getByRole("button", { name: "Log attack" }))
+
+    await waitFor(() => expect(api.createAttack).toHaveBeenCalledTimes(1))
+    expect(api.createAttack).toHaveBeenCalledWith(
+      expect.objectContaining({
+        // Off again, the Armoury's own buff follows the zone.
+        enemy: expect.objectContaining({
+          characters: [],
+          buffIds: ["EnvArmourSupplies_Regional"],
+        }),
+      })
+    )
+  })
+
+  it("keeps the zone's own buff when attacking again after an attack that noted no enemy", async () => {
+    const user = userEvent.setup()
+    const lost = attack({
+      zoneId: "Armoury",
+      rarityCap: "Epic",
+      result: "lost",
+    })
+    api.current.mockResolvedValue({
+      war: war({
+        tokensUsed: 1,
+        deployedUnitIds: ["ultraTitus"],
+        attacks: [lost],
+      }),
+    })
+    renderOffense()
+
+    await user.click(
+      within(await screen.findByTestId("guild-war-recent")).getByRole(
+        "button",
+        { name: "Attack again" }
+      )
+    )
+    await user.click(await tile("ultraCalgar"))
+    await user.click(screen.getByRole("button", { name: "Log with details" }))
+    const dialog = await screen.findByTestId("guild-war-log-dialog")
+    await user.click(
+      within(dialog).getByRole("button", { name: "Enemy details (optional)" })
+    )
+    const buff = within(dialog).getByTestId(
+      "guild-war-buff-EnvArmourSupplies_Regional"
+    )
+    expect(buff).toBeChecked()
+    const same = within(dialog).getByRole("switch", {
+      name: "Same enemy as before",
+    })
+    await user.click(same)
+    await user.click(same)
+    expect(same).toBeChecked()
+    expect(
+      within(dialog).getByTestId("guild-war-buff-EnvArmourSupplies_Regional")
+    ).toBeChecked()
+  })
+
   it("needs a level and a zone before an attack can be logged", async () => {
     const user = userEvent.setup()
     api.current.mockResolvedValue({ war: war() })
@@ -607,7 +826,11 @@ describe("OffensePage", () => {
 
     const zone = await screen.findByRole("combobox", { name: "Zone" })
     expect(zone).toHaveTextContent("Armoury")
-    await user.click(screen.getByRole("button", { name: "Start new war" }))
+    // In the summary's menu while the war still has tokens.
+    await user.click(screen.getByRole("button", { name: "More war actions" }))
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Start new war" })
+    )
     await user.click(
       within(await screen.findByRole("dialog")).getByRole("button", {
         name: "Start new war",
@@ -638,8 +861,8 @@ describe("OffensePage", () => {
 
     await tile("ultraCalgar")
     expect(tileOf("ultraTitus")).toBeUndefined()
-    // Owned only is on from the start, and the badge counts it.
-    await user.click(screen.getByRole("button", { name: "Filters, 1 active" }))
+    // Locked units start hidden, and that default is not counted.
+    await user.click(screen.getByRole("button", { name: "Filters" }))
     await user.click(
       await screen.findByRole("switch", { name: "Show deployed" })
     )
@@ -652,8 +875,61 @@ describe("OffensePage", () => {
       within(deployed).getByTestId("guild-war-deployed-zone")
     ).toHaveTextContent("Armoury")
     expect(
-      screen.getByRole("button", { name: "Filters, 2 active" })
+      screen.getByRole("button", { name: "Filters, 1 active" })
     ).toBeInTheDocument()
+  })
+
+  it("hides locked units until Show locked units, and Clear filters hides them again", async () => {
+    const user = userEvent.setup()
+    // Every character but Tigurius is in the roster.
+    await seedPlayerData({
+      characters: CHARACTERS.filter((id) => id !== "ultraTigurius").map(
+        rosterUnit
+      ),
+      mows: [],
+    })
+    api.current.mockResolvedValue({ war: war() })
+    renderOffense()
+
+    await tile("ultraCalgar")
+    expect(tileOf("ultraTigurius")).toBeUndefined()
+
+    await user.click(screen.getByRole("button", { name: "Filters" }))
+    await user.click(
+      await screen.findByRole("switch", { name: "Show locked units" })
+    )
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(tileOf("ultraTigurius")).toBeDefined())
+    // A search is not a filter: Clear filters keeps it.
+    await user.type(screen.getByRole("searchbox"), "Tig")
+    await user.click(screen.getByRole("button", { name: "Filters, 1 active" }))
+
+    await user.click(
+      await screen.findByRole("button", { name: "Clear filters" })
+    )
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(tileOf("ultraTigurius")).toBeUndefined())
+    expect(screen.getByRole("button", { name: "Filters" })).toBeInTheDocument()
+    expect(screen.getByRole("searchbox")).toHaveValue("Tig")
+  })
+
+  it("without a synced roster, shows every unit and keeps Show locked units on", async () => {
+    const user = userEvent.setup()
+    await deletePlayerDataDatabase()
+    api.current.mockResolvedValue({ war: war() })
+    renderOffense()
+
+    await tile("ultraTigurius")
+    // Nothing is known to be locked, so it is not counted as a filter.
+    await user.click(screen.getByRole("button", { name: "Filters" }))
+    const showLocked = await screen.findByRole("switch", {
+      name: "Show locked units",
+    })
+    expect(showLocked).toBeChecked()
+    expect(showLocked).toBeDisabled()
+    expect(
+      screen.getByText("Sync your roster to hide locked units.")
+    ).toBeVisible()
   })
 
   it("shows 12 characters on phones until Show all, and every match for a search", async () => {
@@ -782,19 +1058,132 @@ describe("OffensePage", () => {
     ).toBeNull()
   })
 
-  it("goes to the attack log from the summary", async () => {
+  it("Log attack goes to the units until a team is picked, then opens the attack", async () => {
+    const user = userEvent.setup()
+    api.current.mockResolvedValue({ war: war() })
+    pickTarget()
+    renderOffense()
+
+    await user.click(await screen.findByRole("button", { name: "Log attack" }))
+    expect(screen.getByTestId("guild-war-units")).toHaveFocus()
+    expect(screen.queryByTestId("guild-war-log-dialog")).toBeNull()
+
+    await user.click(await tile("ultraCalgar"))
+    await user.click(screen.getByTestId("guild-war-log-attack"))
+    expect(await screen.findByTestId("guild-war-log-dialog")).toBeVisible()
+  })
+
+  it("on phones, folds the picked target into one line and logs from a compact bar", async () => {
+    const user = userEvent.setup()
+    setViewportWidth(390)
+    await seedPlayerData({
+      characters: CHARACTERS.map(rosterUnit),
+      mows: [
+        {
+          unitId: "ultraDreadnought",
+          progressionIndex: "Epic:RedOneStar",
+          xp: 0,
+          xpLevel: 1,
+          shards: 0,
+          mythicShards: 0,
+          abilities: [
+            { abilityId: "raw1", level: 30 },
+            { abilityId: "raw2", level: 28 },
+          ],
+          appliedUpgradeSlots: [],
+        },
+      ],
+    })
+    api.current.mockResolvedValue({ war: war() })
+    pickTarget()
+    renderOffense()
+
+    const summary = await screen.findByTestId("guild-war-target-summary")
+    expect(summary).toHaveTextContent("Level 5 · Armoury · Legendary")
+    expect(screen.queryByRole("combobox", { name: "Zone" })).toBeNull()
+    await user.click(
+      screen.getByRole("button", { name: "Change level, zone or rarity" })
+    )
+    expect(screen.getByRole("combobox", { name: "Zone" })).toBeVisible()
+    // Focus moves into the fields, and back to the edit button once done.
+    expect(
+      screen.getByRole("combobox", { name: "Battlefield level" })
+    ).toHaveFocus()
+    await user.click(screen.getByRole("button", { name: "Done" }))
+    expect(screen.queryByRole("combobox", { name: "Zone" })).toBeNull()
+    expect(
+      screen.getByRole("button", { name: "Change level, zone or rarity" })
+    ).toHaveFocus()
+
+    await user.click(await tile("ultraCalgar"))
+    const bar = screen.getByTestId("guild-war-selection-bar")
+    // One action on the bar; the reminder moves into the sheet.
+    expect(within(bar).queryByRole("button", { name: "Won" })).toBeNull()
+    expect(
+      within(bar).queryByRole("button", { name: /No Machine of War/ })
+    ).toBeNull()
+    await user.click(within(bar).getByRole("button", { name: "Log attack" }))
+
+    const dialog = await screen.findByTestId("guild-war-log-dialog")
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: "No Machine of War · 1 available",
+      })
+    )
+    expect(within(dialog).getByRole("button", { name: "Done" })).toBeVisible()
+  })
+
+  it("on phones, Change focuses the first field it can while a level is saving", async () => {
+    const user = userEvent.setup()
+    setViewportWidth(390)
+    api.current.mockResolvedValue({ war: war() })
+    // The level save never settles, so the level stays disabled.
+    api.setCurrent.mockReturnValue(new Promise(() => {}))
+    pickTarget()
+    renderOffense()
+
+    const change = await screen.findByRole("button", {
+      name: "Change level, zone or rarity",
+    })
+    await user.click(change)
+    await user.click(
+      screen.getByRole("combobox", { name: "Battlefield level" })
+    )
+    await user.click(await screen.findByRole("option", { name: "Level 3" }))
+    await waitFor(() =>
+      expect(
+        screen.getByRole("combobox", { name: "Battlefield level" })
+      ).toBeDisabled()
+    )
+    await user.click(screen.getByRole("button", { name: "Done" }))
+    await user.click(
+      screen.getByRole("button", { name: "Change level, zone or rarity" })
+    )
+    expect(screen.getByRole("combobox", { name: "Zone" })).toHaveFocus()
+  })
+
+  it("shows the latest 2 attacks under the summary and goes to the full log", async () => {
     const user = userEvent.setup()
     api.current.mockResolvedValue({
       war: war({
         tokensUsed: 1,
         deployedUnitIds: ["ultraTitus"],
-        attacks: [attack()],
+        attacks: [
+          attack({ id: "attack-1", notes: "first" }),
+          attack({ id: "attack-2", notes: "second" }),
+          attack({ id: "attack-3", notes: "third" }),
+        ],
       }),
     })
     renderOffense()
 
+    const recent = await screen.findByTestId("guild-war-recent")
+    const rows = within(recent).getAllByTestId("guild-war-attack")
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toHaveTextContent("third")
+    expect(rows[1]).toHaveTextContent("second")
     await user.click(
-      await screen.findByRole("button", { name: "Attack log (1)" })
+      within(recent).getByRole("button", { name: "All attacks (3)" })
     )
     expect(screen.getByTestId("guild-war-attack-log")).toHaveFocus()
   })
