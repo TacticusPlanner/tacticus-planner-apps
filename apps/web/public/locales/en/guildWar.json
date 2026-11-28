@@ -178,6 +178,8 @@
     "notes": "Notes",
     "notesPlaceholder": "Optional: what happened, what to try next time",
     "notesCount": "{{count}} / {{max}}",
+    "sameEnemy": "Same enemy as before",
+    "sameEnemyHint": "Enemies killed in that attack are left out.",
     "enemyDetails": "Enemy details (optional)",
     "cancel": "Cancel",
     "save": "Log attack",
@@ -225,8 +227,13 @@
       "blocked": "Blocked"
     }
   },
+  "repeat": {
+    "banner": "Attacking again at {{zone}} · {{rarity}}. Pick your team, then log the result: the enemies still standing carry over.",
+    "cancel": "Stop attacking again"
+  },
   "attackLog": {
     "heading": "Attack log",
+    "repeat": "Attack again",
     "edit": "Edit attack",
     "delete": "Delete attack",
     "deleteTitle": "Delete this attack?",

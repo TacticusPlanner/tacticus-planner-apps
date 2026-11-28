@@ -178,6 +178,8 @@
     "notes": "Notizen",
     "notesPlaceholder": "Optional: was passiert ist, was du nächstes Mal versuchst",
     "notesCount": "{{count}} / {{max}}",
+    "sameEnemy": "Gleicher Gegner wie zuvor",
+    "sameEnemyHint": "In diesem Angriff getötete Gegner werden weggelassen.",
     "enemyDetails": "Gegnerdetails (optional)",
     "cancel": "Abbrechen",
     "save": "Angriff erfassen",
@@ -225,8 +227,13 @@
       "blocked": "Blockiert"
     }
   },
+  "repeat": {
+    "banner": "Erneuter Angriff auf {{zone}} · {{rarity}}. Wähle dein Team und trage dann das Ergebnis ein: Die verbliebenen Gegner werden übernommen.",
+    "cancel": "Erneuten Angriff abbrechen"
+  },
   "attackLog": {
     "heading": "Angriffsprotokoll",
+    "repeat": "Erneut angreifen",
     "edit": "Angriff bearbeiten",
     "delete": "Angriff löschen",
     "deleteTitle": "Diesen Angriff löschen?",

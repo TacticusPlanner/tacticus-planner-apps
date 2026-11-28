@@ -178,6 +178,8 @@
     "notes": "Notes",
     "notesPlaceholder": "Facultatif : ce qui s'est passé, quoi essayer la prochaine fois",
     "notesCount": "{{count}} / {{max}}",
+    "sameEnemy": "Même ennemi qu'avant",
+    "sameEnemyHint": "Les ennemis tués lors de cette attaque sont retirés.",
     "enemyDetails": "Détails de l'ennemi (facultatif)",
     "cancel": "Annuler",
     "save": "Noter l'attaque",
@@ -225,8 +227,13 @@
       "blocked": "Bloqué"
     }
   },
+  "repeat": {
+    "banner": "Nouvelle attaque sur {{zone}} · {{rarity}}. Choisissez votre équipe, puis notez le résultat : les ennemis encore debout sont repris.",
+    "cancel": "Annuler la nouvelle attaque"
+  },
   "attackLog": {
     "heading": "Journal des attaques",
+    "repeat": "Attaquer à nouveau",
     "edit": "Modifier l'attaque",
     "delete": "Supprimer l'attaque",
     "deleteTitle": "Supprimer cette attaque ?",

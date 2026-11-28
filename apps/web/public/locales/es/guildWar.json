@@ -178,6 +178,8 @@
     "notes": "Notas",
     "notesPlaceholder": "Opcional: qué pasó, qué probar la próxima vez",
     "notesCount": "{{count}} / {{max}}",
+    "sameEnemy": "Mismo enemigo que antes",
+    "sameEnemyHint": "Se omiten los enemigos eliminados en ese ataque.",
     "enemyDetails": "Detalles del enemigo (opcional)",
     "cancel": "Cancelar",
     "save": "Registrar ataque",
@@ -225,8 +227,13 @@
       "blocked": "Bloqueado"
     }
   },
+  "repeat": {
+    "banner": "Atacando de nuevo en {{zone}} · {{rarity}}. Elige tu equipo y registra el resultado: los enemigos que siguen en pie se mantienen.",
+    "cancel": "Dejar de atacar de nuevo"
+  },
   "attackLog": {
     "heading": "Registro de ataques",
+    "repeat": "Atacar de nuevo",
     "edit": "Editar ataque",
     "delete": "Eliminar ataque",
     "deleteTitle": "¿Eliminar este ataque?",

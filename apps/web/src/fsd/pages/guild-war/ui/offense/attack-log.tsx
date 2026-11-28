@@ -5,18 +5,20 @@ import type { GuildWar, GuildWarAttack } from "../../model/types"
 import { AttackActions } from "../attack-actions"
 import { AttackRow } from "../attack-row"
 
-/** The current war's attacks, newest first, each with Edit and Delete (Delete asks first). Every
- *  Delete waits while one is in flight, so two never race. */
+/** The current war's attacks, newest first, each with Attack again, Edit and Delete (Delete asks
+ *  first). Every Delete waits while one is in flight, so two never race. */
 export function AttackLog({
   war,
   season,
   deleting,
+  onRepeat,
   onEdit,
   onDelete,
 }: {
   war: GuildWar
   season: GuildWarSeason | undefined
   deleting: boolean
+  onRepeat: (attack: GuildWarAttack) => void
   onEdit: (attack: GuildWarAttack) => void
   onDelete: (attack: GuildWarAttack) => void
 }) {
@@ -39,6 +41,7 @@ export function AttackLog({
                 deleting={deleting}
                 onDelete={() => onDelete(attack)}
                 onEdit={() => onEdit(attack)}
+                onRepeat={() => onRepeat(attack)}
               />
             }
             attack={attack}

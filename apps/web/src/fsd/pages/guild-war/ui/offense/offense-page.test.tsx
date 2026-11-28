@@ -541,6 +541,131 @@ describe("OffensePage", () => {
     )
   })
 
+  it("Attack again moves to the attack's target and carries its surviving enemy", async () => {
+    const user = userEvent.setup()
+    const lost = attack({
+      zoneId: "Armoury",
+      rarityCap: "Epic",
+      result: "lost",
+      lostUnitIds: ["ultraTitus"],
+      enemy: {
+        characters: [
+          { unitId: "ultraTigurius", rarity: "Epic", rank: null, state: null },
+          {
+            unitId: "ultraApothecary",
+            rarity: "Epic",
+            rank: null,
+            state: "killed",
+          },
+        ],
+        mow: null,
+        buffIds: ["EnvArmourSupplies_Regional"],
+        boardId: "C1_37",
+      },
+    })
+    api.current.mockResolvedValue({
+      war: war({
+        tokensUsed: 1,
+        deployedUnitIds: ["ultraTitus"],
+        attacks: [lost],
+      }),
+    })
+    api.createAttack.mockResolvedValue(
+      war({ tokensUsed: 2, deployedUnitIds: ["ultraTitus", "ultraCalgar"] })
+    )
+    renderOffense()
+
+    await user.click(
+      await screen.findByRole("button", { name: "Attack again" })
+    )
+    expect(
+      await screen.findByTestId("guild-war-repeat-banner")
+    ).toHaveTextContent("Armoury · Epic")
+    expect(screen.getByRole("combobox", { name: "Zone" })).toHaveTextContent(
+      "Armoury"
+    )
+
+    await user.click(await tile("ultraCalgar"))
+    await user.click(screen.getByRole("button", { name: "Log with details" }))
+    const dialog = await screen.findByTestId("guild-war-log-dialog")
+    expect(
+      within(dialog).getByRole("switch", { name: "Same enemy as before" })
+    ).toBeChecked()
+    await user.click(within(dialog).getByRole("button", { name: "Log attack" }))
+
+    await waitFor(() => expect(api.createAttack).toHaveBeenCalledTimes(1))
+    expect(api.createAttack).toHaveBeenCalledWith(
+      expect.objectContaining({
+        zoneId: "Armoury",
+        result: "won",
+        enemy: {
+          // The enemy that attack killed is left out.
+          characters: [
+            {
+              unitId: "ultraTigurius",
+              rarity: "Epic",
+              rank: null,
+              state: null,
+            },
+          ],
+          mow: null,
+          buffIds: ["EnvArmourSupplies_Regional"],
+          boardId: "C1_37",
+        },
+      })
+    )
+    await waitFor(() =>
+      expect(screen.queryByTestId("guild-war-repeat-banner")).toBeNull()
+    )
+  })
+
+  it("offers the same enemy after a lost attack at the same target, and can start from nothing", async () => {
+    const user = userEvent.setup()
+    const lost = attack({
+      rarityCap: "Legendary",
+      result: "lost",
+      enemy: {
+        characters: [
+          { unitId: "ultraTigurius", rarity: "Epic", rank: null, state: null },
+        ],
+        mow: null,
+        buffIds: [],
+        boardId: null,
+      },
+    })
+    api.current.mockResolvedValue({
+      war: war({
+        tokensUsed: 1,
+        deployedUnitIds: ["ultraTitus"],
+        attacks: [lost],
+      }),
+    })
+    api.createAttack.mockResolvedValue(war({ tokensUsed: 2 }))
+    pickTarget()
+    renderOffense()
+
+    await user.click(await tile("ultraCalgar"))
+    await user.click(screen.getByRole("button", { name: "Log with details" }))
+    const dialog = await screen.findByTestId("guild-war-log-dialog")
+    const same = within(dialog).getByRole("switch", {
+      name: "Same enemy as before",
+    })
+    expect(same).toBeChecked()
+    await user.click(same)
+    await user.click(within(dialog).getByRole("button", { name: "Log attack" }))
+
+    await waitFor(() => expect(api.createAttack).toHaveBeenCalledTimes(1))
+    expect(api.createAttack).toHaveBeenCalledWith(
+      expect.objectContaining({
+        // Off again, the Armoury's own buff follows the zone.
+        enemy: expect.objectContaining({
+          characters: [],
+          buffIds: ["EnvArmourSupplies_Regional"],
+        }),
+      })
+    )
+  })
+
   it("needs a level and a zone before an attack can be logged", async () => {
     const user = userEvent.setup()
     api.current.mockResolvedValue({ war: war() })
