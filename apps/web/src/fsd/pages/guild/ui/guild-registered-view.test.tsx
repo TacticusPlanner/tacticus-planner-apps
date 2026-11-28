@@ -83,6 +83,7 @@ const member = (
   lastActiveInGameOn: null,
   lastActiveInPlannerOn: null,
   displayLabel: "••••••••1234",
+  assignedName: null,
   ...overrides,
 })
 
@@ -95,6 +96,9 @@ const baseGuild: RegisteredGuild = {
   lastSyncSucceededAt: "2026-07-12T09:00:00.000Z",
   callerRole: "Leader",
   canSynchronize: true,
+  callerClaimState: "verified",
+  canManageMembers: true,
+  pendingClaimCount: 0,
   members: [member()],
 }
 

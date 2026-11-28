@@ -9,6 +9,13 @@ export type GuildRole = S["GuildRole"]
 export type GuildMemberSummary = S["GuildMemberSummary"]
 export type RegisteredGuild = S["RegisteredGuildResponse"]
 export type MyGuildResponse = S["MyGuildResponse"]
+export type GuildPlayer = S["GuildPlayerSummary"]
+export type GuildPlayerMembership = S["GuildPlayerMembership"]
+export type GuildPlayerClaim = S["GuildPlayerClaim"]
+export type GuildClaimStatus = S["GuildClaimStatus"]
+export type GuildNameMatch = S["GuildNameMatch"]
+export type GuildClaimReference = S["GuildClaimReference"]
+export type ConfirmGuildClaimsResult = S["ConfirmGuildClaimsResponse"]
 
 export function getMyGuild(signal?: AbortSignal) {
   return unwrap(apiClient().GET("/api/v1/guild", { signal }))
@@ -24,4 +31,46 @@ export function syncMyGuild() {
 
 export async function purgeGuild() {
   await unwrap(apiClient().DELETE("/api/v1/guild"))
+}
+
+/** The guild's players with their claims; for a confirmed Leader or Co-Leader only (`canManageMembers`). */
+export function getGuildPlayers(signal?: AbortSignal) {
+  return unwrap(apiClient().GET("/api/v1/guild/players", { signal }))
+}
+
+/** Sets a player's name; a blank or null name clears it. */
+export async function setGuildPlayerName(
+  playerId: string,
+  name: string | null
+) {
+  await unwrap(
+    apiClient().PUT("/api/v1/guild/players/{playerId}/name", {
+      params: { path: { playerId } },
+      body: { name },
+    })
+  )
+}
+
+export async function confirmGuildClaim(claim: GuildClaimReference) {
+  await unwrap(
+    apiClient().POST("/api/v1/guild/members/{guildMemberId}/confirm", {
+      params: { path: { guildMemberId: claim.guildMemberId } },
+      body: { profileClaimId: claim.profileClaimId },
+    })
+  )
+}
+
+export async function rejectGuildClaim(claim: GuildClaimReference) {
+  await unwrap(
+    apiClient().POST("/api/v1/guild/members/{guildMemberId}/reject", {
+      params: { path: { guildMemberId: claim.guildMemberId } },
+      body: { profileClaimId: claim.profileClaimId },
+    })
+  )
+}
+
+export function confirmGuildClaims(claims: GuildClaimReference[]) {
+  return unwrap(
+    apiClient().POST("/api/v1/guild/members/confirm", { body: { claims } })
+  )
 }

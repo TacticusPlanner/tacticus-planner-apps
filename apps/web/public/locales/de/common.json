@@ -934,7 +934,8 @@
       "tokenPlaceholder": "Füge deinen Gilden-API-Schlüssel ein",
       "register": "Gilde registrieren",
       "registering": "Wird registriert…",
-      "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+      "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+      "verificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen. Der gespeicherte Schlüssel wurde nicht geändert."
     },
     "apiKeySteps": {
       "title": "So bekommst du einen Gilden-API-Schlüssel",
@@ -953,7 +954,8 @@
         "replacing": "Wird ersetzt…",
         "replaced": "Gilden-API-Schlüssel ersetzt und Gilde synchronisiert.",
         "leadersOnly": "Nur der Anführer oder ein Ko-Anführer deiner Gilde kann den Gilden-API-Schlüssel ersetzen.",
-        "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+        "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+        "verificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen. Der gespeicherte Schlüssel wurde nicht geändert."
       }
     },
     "summary": {
@@ -983,7 +985,8 @@
         "roleCheckFailed": "Deine Rolle konnte nicht bei Tacticus geprüft werden: Tacticus hat den gespeicherten Gilden-API-Schlüssel abgelehnt oder Daten gesendet, die Planner nicht lesen konnte. Es wurde nichts gelöscht. Ersetze den Gilden-API-Schlüssel unter Gilde > Einstellungen und versuche es dann noch einmal.",
         "upstreamUnavailable": "Tacticus ist gerade nicht erreichbar, daher konnte deine Rolle nicht geprüft werden. Es wurde nichts gelöscht. Bitte versuche es später erneut.",
         "concurrency": "Die Mitgliederliste der Gilde hat sich während der Prüfung geändert. Es wurde nichts gelöscht. Bitte versuche es erneut.",
-        "rateLimited": "Zu viele Anfragen an Tacticus. Es wurde nichts gelöscht. Bitte warte einen Moment und versuche es erneut."
+        "rateLimited": "Zu viele Anfragen an Tacticus. Es wurde nichts gelöscht. Bitte warte einen Moment und versuche es erneut.",
+        "guildVerificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen. Es wurde nichts gelöscht."
       }
     },
     "tabs": {
@@ -1020,6 +1023,95 @@
       "coLeader": "Ko-Anführer",
       "officer": "Offizier",
       "member": "Mitglied"
+    },
+    "players": {
+      "title": "Spieler",
+      "description": "Benenne die Spieler deiner Gilde und bestätige, welches Planner-Konto zu welchem Mitglied gehört.",
+      "loading": "Spieler werden geladen…",
+      "loadError": "Die Spieler konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "columns": {
+        "player": "Spieler",
+        "role": "Rolle",
+        "level": "Stufe",
+        "claim": "Planner-Konto",
+        "actions": "Aktionen"
+      },
+      "unknownPlayer": "Unbekannter Spieler",
+      "lastHit": "Letzter Treffer {{time}}",
+      "noLastHit": "Keine Treffer gespeichert",
+      "former_one": "{{count}} ehemaligen Spieler anzeigen",
+      "former_other": "{{count}} ehemalige Spieler anzeigen",
+      "formerHide": "Ehemalige Spieler ausblenden",
+      "status": {
+        "noAccount": "Kein Planner-Konto",
+        "verified": "Bestätigt",
+        "pending": "Wartet auf Bestätigung",
+        "rejected": "Früher abgelehnt, kann noch bestätigt werden"
+      },
+      "method": {
+        "key": "Bestätigt durch Speichern des Gilden-API-Schlüssels",
+        "nameMatch": "Bestätigt durch übereinstimmenden Namen",
+        "leader": "Von einem Anführer bestätigt"
+      },
+      "tacticusName": "Tacticus-Name: {{name}}",
+      "tacticusNameUnknown": "Tacticus-Name unbekannt, bis synchronisiert wird",
+      "hint": {
+        "namesMatch": "Die Namen stimmen überein, aber Anführer und Co-Anführer muss ein Anführer bestätigen.",
+        "setsName": "Beim Bestätigen erhält das Mitglied den Namen {{name}}."
+      },
+      "warning": {
+        "differs": "Vergeben ist „{{assigned}}“, Tacticus meldet aber „{{tacticus}}“.",
+        "duplicate": "Dieser Name wird mehrfach verwendet und bestätigt daher niemanden automatisch."
+      },
+      "actions": {
+        "confirm": "Bestätigen",
+        "reject": "Ablehnen",
+        "editName": "Namen bearbeiten",
+        "setName": "Namen vergeben"
+      },
+      "name": {
+        "label": "Name",
+        "placeholder": "Spielername",
+        "save": "Speichern",
+        "cancel": "Abbrechen",
+        "clear": "Namen entfernen",
+        "tooLong": "Höchstens {{max}} Zeichen.",
+        "duplicate": "Ein anderes Mitglied hat diesen Namen bereits. Der automatische Abgleich ist für beide aus.",
+        "saveError": "Der Name konnte nicht gespeichert werden. Bitte versuche es erneut.",
+        "dialogTitle": "{{player}} benennen"
+      },
+      "confirmAsk": {
+        "title": "{{player}} trotzdem bestätigen?",
+        "differs": "Der vergebene Name und der Tacticus-Name stimmen nicht überein. Bestätige nur, wenn du weißt, dass das Konto dieser Person gehört.",
+        "duplicate": "Dieser Name wird mehrfach verwendet. Bestätige nur, wenn du weißt, dass das Konto dieser Person gehört.",
+        "submit": "Bestätigen"
+      },
+      "reject": {
+        "title": "Anspruch auf {{player}} ablehnen?",
+        "description": "Das Konto verliert seine Tacticus-Nutzer-ID in Planner und muss sie erneut eingeben. Danach kann es nur ein Anführer bestätigen.",
+        "submit": "Anspruch ablehnen"
+      },
+      "confirmAll": {
+        "button": "Alle bestätigen",
+        "title_one": "{{count}} Anspruch bestätigen?",
+        "title_other": "{{count}} Ansprüche bestätigen?",
+        "description": "Diese Mitglieder haben keinen vergebenen Namen. Jedes erhält den Tacticus-Namen des Kontos, sofern bekannt.",
+        "submit": "Alle bestätigen",
+        "result": "{{confirmed}} bestätigt, {{skipped}} übersprungen."
+      },
+      "claimChanged": "Dieser Anspruch hat sich inzwischen geändert, daher wurde nichts bestätigt oder abgelehnt. Die Liste wurde neu geladen.",
+      "actionError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+      "secondLeader": "Du bist der einzige bestätigte Anführer. Bestätige einen weiteren Anführer oder Co-Anführer, damit die Gilde nicht festhängt, wenn du weg bist."
+    },
+    "claim": {
+      "pending": "Ein Anführer hat dein Planner-Konto noch nicht bestätigt.",
+      "pendingLeader": "Das Speichern eines funktionierenden Gilden-API-Schlüssels bestätigt dich nur, solange die Gilde keinen bestätigten Anführer hat.",
+      "pendingMember": "Sobald ein Anführer dir deinen Tacticus-Namen gibt, bestätigt dich das Synchronisieren deiner Spielerdaten automatisch.",
+      "rejected": "Ein Anführer hat deinen Anspruch auf dieses Mitglied abgelehnt. Wende dich an einen Anführer, wenn es dein Konto ist.",
+      "waiting_one": "{{count}} Anspruch wartet auf Bestätigung.",
+      "waiting_other": "{{count}} Ansprüche warten auf Bestätigung.",
+      "review": "In den Einstellungen prüfen"
     }
   },
   "goals": {
@@ -2681,6 +2773,10 @@
         "apiKey": {
           "title": "Gilden-API-Schlüssel",
           "content": "Planner synchronisiert die Gilde mit diesem Schlüssel. Ein Anführer oder Ko-Anführer kann ihn hier ersetzen, nachdem er neu erstellt oder widerrufen wurde."
+        },
+        "players": {
+          "title": "Spieler",
+          "content": "Benenne die Spieler deiner Gilde und bestätige oder lehne die Planner-Konten ab, die sie beanspruchen. Nur bestätigte Anführer sehen das."
         }
       }
     }

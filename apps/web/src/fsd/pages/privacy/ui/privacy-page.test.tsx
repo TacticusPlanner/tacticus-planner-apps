@@ -39,6 +39,7 @@ describe("PrivacyPage", () => {
       "sections.signIn.title",
       "sections.apiKey.title",
       "sections.plannerData.title",
+      "sections.guildMembers.title",
       "sections.cookies.title",
       "sections.analytics.title",
       "sections.feedback.title",

@@ -14,6 +14,10 @@
       "title": "Datos del planificador",
       "body": "Para funcionar en todos tus dispositivos, el planificador guarda en su servidor tus datos de juego sincronizados, objetivos, proyectos, planes de eventos, datos de gremio y ajustes. Se guarda una copia en el almacenamiento local de tu navegador para que las páginas carguen rápido; al cerrar sesión se borra esa copia."
     },
+    "guildMembers": {
+      "title": "Nombres y reclamaciones del gremio",
+      "body": "Los líderes de gremio confirmados en el planificador pueden poner nombre a los jugadores de su gremio, incluidos los que no tienen cuenta en el planificador y los miembros que se fueron. Todos en el gremio ven estos nombres en su lista de miembros. Esos líderes ven el nombre de Tacticus que el planificador sincronizó para una cuenta que reclama a un miembro, y pueden rechazar la reclamación, lo que borra el ID de usuario de Tacticus de esa cuenta. Los nombres y los golpes de incursión se conservan, también después de que un jugador deje el gremio, hasta que se elimine el registro del gremio. Eliminar una cuenta confirmada también quita el nombre dado a ese jugador. Cualquiera puede pedirnos, a través del contacto indicado abajo, que quitemos un nombre."
+    },
     "cookies": {
       "title": "Cookies y almacenamiento del navegador",
       "body": "El planificador no usa cookies de publicidad. Guarda lo que necesita en el almacenamiento de tu navegador: tu sesión iniciada, tu idioma y tema, y la copia local de tus datos del planificador. Solo para los usuarios con sesión iniciada, la analítica de PostHog guarda su identificador seudónimo en una cookie propia y en el almacenamiento local. Las páginas de inicio de sesión de Microsoft usan sus propias cookies para mantener tu sesión, según la declaración de privacidad de Microsoft."

@@ -102,6 +102,11 @@ describe("GuildPurgeDialog", () => {
 
   it.each([
     [403, "forbidden", "guild.purge.errors.forbidden"],
+    [
+      403,
+      "guildVerificationRequired",
+      "guild.purge.errors.guildVerificationRequired",
+    ],
     [400, "validation", "guild.purge.errors.roleCheckFailed"],
     [503, "upstreamUnavailable", "guild.purge.errors.upstreamUnavailable"],
     [409, "concurrency", "guild.purge.errors.concurrency"],

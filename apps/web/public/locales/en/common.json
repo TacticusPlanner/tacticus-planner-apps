@@ -934,7 +934,8 @@
       "tokenPlaceholder": "Paste your Guild API key",
       "register": "Register guild",
       "registering": "Registering…",
-      "genericError": "Something went wrong. Please try again."
+      "genericError": "Something went wrong. Please try again.",
+      "verificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first. The stored key was not changed."
     },
     "apiKeySteps": {
       "title": "How to get a Guild API key",
@@ -953,7 +954,8 @@
         "replacing": "Replacing…",
         "replaced": "Guild API key replaced and guild synced.",
         "leadersOnly": "Only your guild's Leader or Co-Leader can replace the Guild API key.",
-        "genericError": "Something went wrong. Please try again."
+        "genericError": "Something went wrong. Please try again.",
+        "verificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first. The stored key was not changed."
       }
     },
     "summary": {
@@ -983,7 +985,8 @@
         "roleCheckFailed": "Your role couldn't be checked against Tacticus: it rejected this guild's stored Guild API key or sent back data Planner couldn't read. Nothing was deleted. Replace the Guild API key in Guild > Settings, then try again.",
         "upstreamUnavailable": "Tacticus is unavailable right now, so your role couldn't be checked. Nothing was deleted. Please try again later.",
         "concurrency": "The guild roster changed while it was being checked. Nothing was deleted. Please try again.",
-        "rateLimited": "Too many requests to Tacticus. Nothing was deleted. Please wait a moment and try again."
+        "rateLimited": "Too many requests to Tacticus. Nothing was deleted. Please wait a moment and try again.",
+        "guildVerificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first. Nothing was deleted."
       }
     },
     "tabs": {
@@ -1020,6 +1023,95 @@
       "coLeader": "Co-Leader",
       "officer": "Officer",
       "member": "Member"
+    },
+    "players": {
+      "title": "Players",
+      "description": "Name your guild's players and confirm which Planner account belongs to each member.",
+      "loading": "Loading players…",
+      "loadError": "Couldn't load the players.",
+      "retry": "Retry",
+      "columns": {
+        "player": "Player",
+        "role": "Role",
+        "level": "Level",
+        "claim": "Planner account",
+        "actions": "Actions"
+      },
+      "unknownPlayer": "Unknown player",
+      "lastHit": "Last hit {{time}}",
+      "noLastHit": "No hits stored",
+      "former_one": "Show {{count}} former player",
+      "former_other": "Show {{count}} former players",
+      "formerHide": "Hide former players",
+      "status": {
+        "noAccount": "No Planner account",
+        "verified": "Confirmed",
+        "pending": "Waiting for confirmation",
+        "rejected": "Rejected before, can still be confirmed"
+      },
+      "method": {
+        "key": "Confirmed by storing the Guild API key",
+        "nameMatch": "Confirmed by matching name",
+        "leader": "Confirmed by a leader"
+      },
+      "tacticusName": "Tacticus name: {{name}}",
+      "tacticusNameUnknown": "Tacticus name unknown until they sync",
+      "hint": {
+        "namesMatch": "Names match, but Leaders and Co-Leaders need a leader to confirm them.",
+        "setsName": "Confirming also names them {{name}}."
+      },
+      "warning": {
+        "differs": "Assigned \"{{assigned}}\", but Tacticus says \"{{tacticus}}\".",
+        "duplicate": "This name is used more than once, so it confirms nobody automatically."
+      },
+      "actions": {
+        "confirm": "Confirm",
+        "reject": "Reject",
+        "editName": "Edit name",
+        "setName": "Set name"
+      },
+      "name": {
+        "label": "Name",
+        "placeholder": "Player name",
+        "save": "Save",
+        "cancel": "Cancel",
+        "clear": "Clear name",
+        "tooLong": "Use at most {{max}} characters.",
+        "duplicate": "Another member already has this name. Automatic matching is off for both.",
+        "saveError": "Couldn't save the name. Please try again.",
+        "dialogTitle": "Name {{player}}"
+      },
+      "confirmAsk": {
+        "title": "Confirm {{player}} anyway?",
+        "differs": "The assigned name and the Tacticus name don't match. Confirm only if you know this account is theirs.",
+        "duplicate": "This name is used more than once. Confirm only if you know this account is theirs.",
+        "submit": "Confirm"
+      },
+      "reject": {
+        "title": "Reject the claim on {{player}}?",
+        "description": "The account loses its Tacticus user ID in Planner and must enter it again. After that, only a leader can confirm it.",
+        "submit": "Reject claim"
+      },
+      "confirmAll": {
+        "button": "Confirm all",
+        "title_one": "Confirm {{count}} claim?",
+        "title_other": "Confirm {{count}} claims?",
+        "description": "These members have no assigned name. Each gets the account's Tacticus name, when it's known.",
+        "submit": "Confirm all",
+        "result": "{{confirmed}} confirmed, {{skipped}} skipped."
+      },
+      "claimChanged": "This claim changed meanwhile, so nothing was confirmed or rejected. The list was reloaded.",
+      "actionError": "Something went wrong. Please try again.",
+      "secondLeader": "You're the only confirmed leader. Confirm another Leader or Co-Leader, so the guild isn't stuck while you're away."
+    },
+    "claim": {
+      "pending": "A leader hasn't confirmed your Planner account yet.",
+      "pendingLeader": "Storing a working Guild API key confirms you only while the guild has no confirmed leader.",
+      "pendingMember": "Once a leader gives you your Tacticus name, syncing your player data confirms you automatically.",
+      "rejected": "A leader rejected your claim on this member. Contact a leader if this is your account.",
+      "waiting_one": "{{count}} claim is waiting for confirmation.",
+      "waiting_other": "{{count}} claims are waiting for confirmation.",
+      "review": "Review in Settings"
     }
   },
   "goals": {
@@ -2681,6 +2773,10 @@
         "apiKey": {
           "title": "Guild API key",
           "content": "Planner syncs the guild with this key. A Leader or Co-Leader can replace it here after regenerating or revoking it."
+        },
+        "players": {
+          "title": "Players",
+          "content": "Name your guild's players and confirm or reject the Planner accounts that claim them. Only confirmed leaders see this."
         }
       }
     }

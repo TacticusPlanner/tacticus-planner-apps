@@ -59,18 +59,39 @@ describe("useGuildTutorial", () => {
     ])
   })
 
-  it("covers the Guild API key card on Settings", () => {
+  it("covers the Players table or cards and the Guild API key card on Settings", () => {
     renderHook(() => useGuildTutorial("settings"))
     const steps = lastSteps()
     expect(targets(steps.desktop)).toEqual([
       '[data-testid="guild-summary"]',
       '[data-testid="guild-toolbar"]',
+      '[data-testid="guild-players-table"]',
       '[data-testid="guild-settings"]',
     ])
+    expect(targets(steps.mobile)).toEqual([
+      '[data-testid="guild-summary"]',
+      '[data-testid="guild-toolbar"]',
+      '[data-testid="guild-players-cards"]',
+      '[data-testid="guild-settings"]',
+    ])
+    expect(steps.desktop[2]?.title).toBe(
+      "localized:tour.guild.steps.players.title"
+    )
     expect(steps.desktop.at(-1)?.title).toBe(
       "localized:tour.guild.steps.apiKey.title"
     )
-    expect(steps.mobile).toEqual(steps.desktop)
+  })
+
+  it("skips the Players step for a caller who cannot manage members", () => {
+    renderHook(() => useGuildTutorial("settings"))
+    const steps = lastSteps()
+
+    onPage("guild-summary", "guild-settings")
+    expect(shown(steps.desktop)).toEqual([
+      '[data-testid="guild-summary"]',
+      '[data-testid="guild-settings"]',
+    ])
+    expect(shown(steps.mobile)).toEqual(shown(steps.desktop))
   })
 
   it("skips the actions for a member and the member list for an empty guild, keeping the summary", () => {

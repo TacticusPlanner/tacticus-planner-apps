@@ -934,7 +934,8 @@
       "tokenPlaceholder": "Collez votre clé API de guilde",
       "register": "Enregistrer la guilde",
       "registering": "Enregistrement…",
-      "genericError": "Une erreur s'est produite. Veuillez réessayer."
+      "genericError": "Une erreur s'est produite. Veuillez réessayer.",
+      "verificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner. La clé enregistrée n'a pas été modifiée."
     },
     "apiKeySteps": {
       "title": "Comment obtenir une clé API de guilde",
@@ -953,7 +954,8 @@
         "replacing": "Remplacement…",
         "replaced": "Clé API de guilde remplacée et guilde synchronisée.",
         "leadersOnly": "Seul le chef ou un co-chef de votre guilde peut remplacer la clé API de guilde.",
-        "genericError": "Une erreur s'est produite. Veuillez réessayer."
+        "genericError": "Une erreur s'est produite. Veuillez réessayer.",
+        "verificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner. La clé enregistrée n'a pas été modifiée."
       }
     },
     "summary": {
@@ -983,7 +985,8 @@
         "roleCheckFailed": "Votre rôle n'a pas pu être vérifié auprès de Tacticus : il a refusé la clé API de guilde enregistrée ou renvoyé des données que Planner n'a pas pu lire. Rien n'a été supprimé. Remplacez la clé API de guilde dans Guilde > Paramètres, puis réessayez.",
         "upstreamUnavailable": "Tacticus est indisponible pour le moment, votre rôle n'a donc pas pu être vérifié. Rien n'a été supprimé. Veuillez réessayer plus tard.",
         "concurrency": "La liste des membres de la guilde a changé pendant la vérification. Rien n'a été supprimé. Veuillez réessayer.",
-        "rateLimited": "Trop de requêtes vers Tacticus. Rien n'a été supprimé. Patientez un instant et réessayez."
+        "rateLimited": "Trop de requêtes vers Tacticus. Rien n'a été supprimé. Patientez un instant et réessayez.",
+        "guildVerificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner. Rien n'a été supprimé."
       }
     },
     "tabs": {
@@ -1020,6 +1023,95 @@
       "coLeader": "Co-chef",
       "officer": "Officier",
       "member": "Membre"
+    },
+    "players": {
+      "title": "Joueurs",
+      "description": "Nommez les joueurs de votre guilde et confirmez quel compte Planner appartient à chaque membre.",
+      "loading": "Chargement des joueurs…",
+      "loadError": "Impossible de charger les joueurs.",
+      "retry": "Réessayer",
+      "columns": {
+        "player": "Joueur",
+        "role": "Rôle",
+        "level": "Niveau",
+        "claim": "Compte Planner",
+        "actions": "Actions"
+      },
+      "unknownPlayer": "Joueur inconnu",
+      "lastHit": "Dernière attaque {{time}}",
+      "noLastHit": "Aucune attaque enregistrée",
+      "former_one": "Afficher {{count}} ancien joueur",
+      "former_other": "Afficher {{count}} anciens joueurs",
+      "formerHide": "Masquer les anciens joueurs",
+      "status": {
+        "noAccount": "Aucun compte Planner",
+        "verified": "Confirmé",
+        "pending": "En attente de confirmation",
+        "rejected": "Refusé auparavant, peut encore être confirmé"
+      },
+      "method": {
+        "key": "Confirmé par l'enregistrement de la clé API de guilde",
+        "nameMatch": "Confirmé par un nom identique",
+        "leader": "Confirmé par un chef"
+      },
+      "tacticusName": "Nom Tacticus : {{name}}",
+      "tacticusNameUnknown": "Nom Tacticus inconnu jusqu'à sa synchronisation",
+      "hint": {
+        "namesMatch": "Les noms correspondent, mais les Chefs et Co-chefs doivent être confirmés par un chef.",
+        "setsName": "La confirmation lui donne aussi le nom {{name}}."
+      },
+      "warning": {
+        "differs": "Nom attribué « {{assigned}} », mais Tacticus indique « {{tacticus}} ».",
+        "duplicate": "Ce nom est utilisé plusieurs fois, il ne confirme donc personne automatiquement."
+      },
+      "actions": {
+        "confirm": "Confirmer",
+        "reject": "Refuser",
+        "editName": "Modifier le nom",
+        "setName": "Donner un nom"
+      },
+      "name": {
+        "label": "Nom",
+        "placeholder": "Nom du joueur",
+        "save": "Enregistrer",
+        "cancel": "Annuler",
+        "clear": "Retirer le nom",
+        "tooLong": "{{max}} caractères au maximum.",
+        "duplicate": "Un autre membre porte déjà ce nom. La correspondance automatique est désactivée pour les deux.",
+        "saveError": "Impossible d'enregistrer le nom. Veuillez réessayer.",
+        "dialogTitle": "Nommer {{player}}"
+      },
+      "confirmAsk": {
+        "title": "Confirmer {{player}} quand même ?",
+        "differs": "Le nom attribué et le nom Tacticus ne correspondent pas. Ne confirmez que si vous savez que ce compte est le sien.",
+        "duplicate": "Ce nom est utilisé plusieurs fois. Ne confirmez que si vous savez que ce compte est le sien.",
+        "submit": "Confirmer"
+      },
+      "reject": {
+        "title": "Refuser la revendication de {{player}} ?",
+        "description": "Le compte perd son ID utilisateur Tacticus dans Planner et doit le saisir à nouveau. Ensuite, seul un chef peut le confirmer.",
+        "submit": "Refuser la revendication"
+      },
+      "confirmAll": {
+        "button": "Tout confirmer",
+        "title_one": "Confirmer {{count}} revendication ?",
+        "title_other": "Confirmer {{count}} revendications ?",
+        "description": "Ces membres n'ont pas de nom attribué. Chacun reçoit le nom Tacticus du compte, s'il est connu.",
+        "submit": "Tout confirmer",
+        "result": "{{confirmed}} confirmées, {{skipped}} ignorées."
+      },
+      "claimChanged": "Cette revendication a changé entre-temps, rien n'a donc été confirmé ni refusé. La liste a été rechargée.",
+      "actionError": "Une erreur s'est produite. Veuillez réessayer.",
+      "secondLeader": "Vous êtes le seul chef confirmé. Confirmez un autre Chef ou Co-chef pour que la guilde ne soit pas bloquée en votre absence."
+    },
+    "claim": {
+      "pending": "Aucun chef n'a encore confirmé votre compte Planner.",
+      "pendingLeader": "Enregistrer une clé API de guilde valide ne vous confirme que tant que la guilde n'a aucun chef confirmé.",
+      "pendingMember": "Dès qu'un chef vous attribue votre nom Tacticus, synchroniser vos données de joueur vous confirme automatiquement.",
+      "rejected": "Un chef a refusé votre revendication sur ce membre. Contactez un chef s'il s'agit de votre compte.",
+      "waiting_one": "{{count}} revendication attend une confirmation.",
+      "waiting_other": "{{count}} revendications attendent une confirmation.",
+      "review": "Examiner dans les paramètres"
     }
   },
   "goals": {
@@ -2681,6 +2773,10 @@
         "apiKey": {
           "title": "Clé API de guilde",
           "content": "Planner synchronise la guilde avec cette clé. Un Chef ou Co-chef peut la remplacer ici après l’avoir régénérée ou révoquée."
+        },
+        "players": {
+          "title": "Joueurs",
+          "content": "Nommez les joueurs de votre guilde et confirmez ou refusez les comptes Planner qui les revendiquent. Seuls les chefs confirmés voient ceci."
         }
       }
     }

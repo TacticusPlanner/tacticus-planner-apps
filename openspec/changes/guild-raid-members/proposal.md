@@ -7,6 +7,7 @@ The API change `guild-raid-members` keeps each Guild Raid season's last hits and
 - Guild Settings gains a "Players" card for verified leaders: name players, confirm, reject, and confirm all.
 - The Guild page tells a caller whose claim is pending or rejected what to do, and tells leaders how many claims wait.
 - Key replacement and guild deletion explain the verification requirement when refused.
+- The Members tab shows the names leaders assigned instead of masked ids, to every guildmate.
 - The privacy page covers names and claims.
 - The committed API contract and generated types are refreshed from the API change.
 

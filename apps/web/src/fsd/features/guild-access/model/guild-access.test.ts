@@ -13,6 +13,9 @@ const guild: RegisteredGuild = {
   lastSyncSucceededAt: "2026-09-11T10:00:00.000Z",
   callerRole: "Leader",
   canSynchronize: true,
+  callerClaimState: "verified",
+  canManageMembers: true,
+  pendingClaimCount: 0,
   members: [],
 }
 

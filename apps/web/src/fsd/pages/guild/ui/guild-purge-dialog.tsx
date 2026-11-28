@@ -19,6 +19,7 @@ const PURGE_CONFIRMATION_WORD = "Confirm"
  *  each refusal (nothing was deleted) gets its own translated reason. */
 const PURGE_ERROR_KEYS = {
   forbidden: "guild.purge.errors.forbidden",
+  guildVerificationRequired: "guild.purge.errors.guildVerificationRequired",
   // 400 validation: Tacticus rejected the stored token, or sent guild data the API could not read.
   validation: "guild.purge.errors.roleCheckFailed",
   upstreamUnavailable: "guild.purge.errors.upstreamUnavailable",

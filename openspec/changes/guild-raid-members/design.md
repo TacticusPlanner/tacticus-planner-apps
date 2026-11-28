@@ -6,7 +6,7 @@ See proposal.md. `/guild/settings` holds only the key card. `GuildRegisteredView
 
 **Goals:** one list and one set of actions for both layouts; no new route.
 
-**Non-Goals:** showing assigned names on the Members tab (access levels decide that later); V1 parity, as V1's override editor kept API keys and is not ported.
+**Non-Goals:** V1 parity, as V1's override editor kept API keys and is not ported.
 
 ## Decisions
 
@@ -23,6 +23,8 @@ A feature keeps the settings route small and lets the later performance pages re
 A pure function maps each API player to `{ label, status, actions, warning }`. The table and the cards render that model, and Confirm all's preview filters the same rows, so the two layouts cannot disagree.
 
 ### 3. Desktop and mobile
+
+The Members tab needs no change of its own: the API's `displayLabel` already puts the assigned name first.
 
 Desktop is a table with inline buttons and an inline name field. Mobile is a card per player with the actions in a full-width row and the name edited in a dialog, because an inline field with three buttons does not fit. Tour targets differ: `guild-players-table` and `guild-players-cards`; both steps are optional, since most callers see neither.
 

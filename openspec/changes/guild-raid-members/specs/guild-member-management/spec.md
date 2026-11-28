@@ -72,6 +72,16 @@ When a name is saved that another listed current member has, the card SHALL warn
 - **WHEN** saving a name fails
 - **THEN** the editor stays open with the typed name and the error
 
+### Requirement: The Members tab shows assigned names
+
+The Members tab SHALL label each member with the API's `displayLabel`, which puts a leader's name for the player before the linked player name and the masked id. After a name is saved, the tab SHALL show it without a page reload.
+
+#### Scenario: Named member without an account
+
+- **GIVEN** a leader named an unlinked member "Kraken"
+- **WHEN** any guildmate opens `/guild/members`
+- **THEN** that member reads "Kraken" and not the masked id
+
 ### Requirement: Callers see their own claim
 
 On `/guild`, a caller with `callerClaimState` `pending` SHALL see a notice that a leader has yet to confirm them, and, as a Leader or Co-Leader, that storing a working key verifies them only when the guild has no verified leader. An Officer or Member SHALL also read that syncing their player data can verify them automatically. A `rejected` caller SHALL be told to contact a leader. A verified caller SHALL see no notice.

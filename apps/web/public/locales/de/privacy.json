@@ -14,6 +14,10 @@
       "title": "Planer-Daten",
       "body": "Damit der Planer auf all deinen Geräten funktioniert, speichert er deine synchronisierten Spieldaten, Ziele, Projekte, Event-Pläne, Gildendaten und Einstellungen auf seinem Server. Eine Kopie liegt im lokalen Speicher deines Browsers, damit Seiten schnell laden; beim Abmelden wird diese Kopie gelöscht."
     },
+    "guildMembers": {
+      "title": "Namen und Ansprüche in Gilden",
+      "body": "In Planner bestätigte Gildenanführer können den Spielern ihrer Gilde einen Namen geben, auch Spielern ohne Planner-Konto und Mitgliedern, die die Gilde verlassen haben. Alle in der Gilde sehen diese Namen in der Mitgliederliste. Diese Anführer sehen den von Planner synchronisierten Tacticus-Namen eines Kontos, das ein Mitglied beansprucht, und können den Anspruch ablehnen, wodurch die Tacticus-Nutzer-ID dieses Kontos entfernt wird. Namen und Raid-Treffer bleiben gespeichert, auch nachdem ein Spieler die Gilde verlassen hat, bis die Registrierung der Gilde gelöscht wird. Wird ein bestätigtes Konto gelöscht, wird auch der diesem Spieler gegebene Name entfernt. Jeder kann uns über den unten genannten Kontakt bitten, einen Namen zu entfernen."
+    },
     "cookies": {
       "title": "Cookies und Browserspeicher",
       "body": "Der Planer setzt keine Werbe-Cookies. Was er braucht, legt er im Speicher deines Browsers ab: deine Anmeldesitzung, Sprache und Design sowie die lokale Kopie deiner Planerdaten. Nur für angemeldete Nutzer speichert die PostHog-Analyse seine pseudonyme Kennung in einem Erstanbieter-Cookie und im lokalen Speicher. Die Anmeldeseiten von Microsoft setzen eigene Cookies, damit du angemeldet bleibst; dafür gilt die Datenschutzerklärung von Microsoft."

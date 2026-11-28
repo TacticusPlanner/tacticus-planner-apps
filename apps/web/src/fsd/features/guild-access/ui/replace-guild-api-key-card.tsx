@@ -22,7 +22,7 @@ import { Spinner } from "@workspace/ui/components/spinner"
 
 import { registerGuild } from "@/entities/guild"
 import type { RegisteredGuild } from "@/entities/guild"
-import { ApiError } from "@/shared/api"
+import { ApiError, apiIssue } from "@/shared/api"
 
 import { GuildApiKeySteps } from "./guild-api-key-steps"
 
@@ -41,9 +41,11 @@ export function ReplaceGuildApiKeyCard({ guild, onReplaced }: Props) {
   const [apiKey, setApiKey] = useState("")
   const replacement = useMutation({ mutationFn: registerGuild })
   const errorMessage = replacement.error
-    ? replacement.error instanceof ApiError
-      ? replacement.error.message
-      : t("guild.settings.apiKey.genericError")
+    ? apiIssue(replacement.error, "guildVerificationRequired")
+      ? t("guild.settings.apiKey.verificationRequired")
+      : replacement.error instanceof ApiError
+        ? replacement.error.message
+        : t("guild.settings.apiKey.genericError")
     : null
 
   const handleSubmit = (event: SubmitEvent) => {

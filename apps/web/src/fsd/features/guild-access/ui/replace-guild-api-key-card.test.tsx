@@ -15,11 +15,22 @@ vi.mock("@/entities/guild/api/guild.api", () => ({
 }))
 
 vi.mock("@/shared/api", () => ({
+  apiIssue: (error: unknown, ...codes: string[]) =>
+    error instanceof Error &&
+    codes.includes((error as { issueCode?: string }).issueCode ?? "")
+      ? error
+      : null,
   ApiError: class ApiError extends Error {
     status: number
-    constructor(status: number, message: string) {
+    issueCode?: string
+    constructor(
+      status: number,
+      message: string,
+      problem: { issueCode?: string } = {}
+    ) {
       super(message)
       this.status = status
+      this.issueCode = problem.issueCode
     }
   },
 }))
@@ -37,6 +48,9 @@ const guild: RegisteredGuild = {
   lastSyncSucceededAt: "2026-09-11T10:00:00.000Z",
   callerRole: "Leader",
   canSynchronize: true,
+  callerClaimState: "verified",
+  canManageMembers: true,
+  pendingClaimCount: 0,
   members: [],
 }
 
@@ -88,6 +102,23 @@ describe("ReplaceGuildApiKeyCard", () => {
 
     expect(await screen.findByText("Not a Co-Leader.")).toBeInTheDocument()
     expect(onReplaced).not.toHaveBeenCalled()
+  })
+
+  it("names the confirmation it needs and keeps the typed key", async () => {
+    registerGuild.mockRejectedValue(
+      new ApiError(403, "server text", {
+        issueCode: "guildVerificationRequired",
+      })
+    )
+    render(<ReplaceGuildApiKeyCard guild={guild} onReplaced={vi.fn()} />)
+
+    await userEvent.type(keyInput(), "new-key")
+    await userEvent.click(replaceButton())
+
+    expect(
+      await screen.findByText("guild.settings.apiKey.verificationRequired")
+    ).toBeInTheDocument()
+    expect(keyInput()).toHaveValue("new-key")
   })
 
   it("tells members only a Leader or Co-Leader can replace the key", () => {

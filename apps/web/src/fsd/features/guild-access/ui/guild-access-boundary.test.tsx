@@ -43,6 +43,11 @@ vi.mock("@/entities/guild/api/guild.api", () => ({
 }))
 
 vi.mock("@/shared/api", () => ({
+  apiIssue: (error: unknown, ...codes: string[]) =>
+    error instanceof Error &&
+    codes.includes((error as { issueCode?: string }).issueCode ?? "")
+      ? error
+      : null,
   ApiError: class ApiError extends Error {
     status: number
     issueCode?: string
@@ -71,6 +76,9 @@ const synchronizedGuild: RegisteredGuild = {
   lastSyncSucceededAt: "2026-09-11T10:00:00.000Z",
   callerRole: "Leader",
   canSynchronize: true,
+  callerClaimState: "verified",
+  canManageMembers: true,
+  pendingClaimCount: 0,
   members: [],
 }
 

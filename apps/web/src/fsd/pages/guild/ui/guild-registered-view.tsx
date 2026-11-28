@@ -17,6 +17,7 @@ import type { RegisteredGuild } from "@/entities/guild"
 
 import { formatRelativeTime } from "@/shared/lib"
 import { PageToolbar } from "@/shared/ui"
+import { GuildClaimNotice } from "./guild-claim-notice"
 import type { GuildOutletContext } from "./guild-outlet-context"
 import { GuildPurgeDialog } from "./guild-purge-dialog"
 
@@ -98,6 +99,8 @@ export function GuildRegisteredView({ guild, onSynced, onPurged }: Props) {
           </CardContent>
         ) : null}
       </Card>
+
+      <GuildClaimNotice guild={guild} />
 
       <Outlet
         context={

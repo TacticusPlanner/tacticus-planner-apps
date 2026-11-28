@@ -14,6 +14,10 @@
       "title": "Données du planificateur",
       "body": "Pour fonctionner sur tous vos appareils, le planificateur conserve sur son serveur vos données de jeu synchronisées, vos objectifs, projets, plans d'événements, données de guilde et paramètres. Une copie est gardée dans le stockage local de votre navigateur pour que les pages se chargent vite ; la déconnexion supprime cette copie."
     },
+    "guildMembers": {
+      "title": "Noms et revendications de guilde",
+      "body": "Les chefs de guilde confirmés dans le planificateur peuvent donner un nom aux joueurs de leur guilde, y compris aux joueurs sans compte et aux membres partis. Tous les membres de la guilde voient ces noms dans la liste des membres. Ces chefs voient le nom Tacticus que le planificateur a synchronisé pour un compte qui revendique un membre, et peuvent refuser la revendication, ce qui efface l'ID utilisateur Tacticus de ce compte. Les noms et les attaques de raid sont conservés, y compris après le départ d'un joueur, jusqu'à la suppression de l'inscription de la guilde. Supprimer un compte confirmé retire aussi le nom donné à ce joueur. Chacun peut nous demander, via le contact ci-dessous, de retirer un nom."
+    },
     "cookies": {
       "title": "Cookies et stockage du navigateur",
       "body": "Le planificateur ne dépose aucun cookie publicitaire. Il conserve ce dont il a besoin dans le stockage de votre navigateur : votre session de connexion, votre langue et votre thème, ainsi que la copie locale de vos données. Pour les utilisateurs connectés uniquement, l'analyse PostHog conserve son identifiant pseudonyme dans un cookie propriétaire et dans le stockage local. Les pages de connexion de Microsoft déposent leurs propres cookies pour vous garder connecté, selon la déclaration de confidentialité de Microsoft."

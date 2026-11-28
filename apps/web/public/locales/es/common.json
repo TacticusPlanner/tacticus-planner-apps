@@ -934,7 +934,8 @@
       "tokenPlaceholder": "Pega tu clave de API del gremio",
       "register": "Registrar gremio",
       "registering": "Registrando…",
-      "genericError": "Algo salió mal. Inténtalo de nuevo."
+      "genericError": "Algo salió mal. Inténtalo de nuevo.",
+      "verificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner. La clave guardada no se cambió."
     },
     "apiKeySteps": {
       "title": "Cómo obtener una clave de API del gremio",
@@ -953,7 +954,8 @@
         "replacing": "Reemplazando…",
         "replaced": "Clave de API del gremio reemplazada y gremio sincronizado.",
         "leadersOnly": "Solo el líder o un colíder de tu gremio puede reemplazar la clave de API del gremio.",
-        "genericError": "Algo salió mal. Inténtalo de nuevo."
+        "genericError": "Algo salió mal. Inténtalo de nuevo.",
+        "verificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner. La clave guardada no se cambió."
       }
     },
     "summary": {
@@ -983,7 +985,8 @@
         "roleCheckFailed": "No se pudo comprobar tu rol con Tacticus: rechazó la clave de API del gremio guardada o devolvió datos que Planner no pudo leer. No se eliminó nada. Reemplaza la clave de API del gremio en Gremio > Ajustes e inténtalo de nuevo.",
         "upstreamUnavailable": "Tacticus no está disponible ahora mismo, así que no se pudo comprobar tu rol. No se eliminó nada. Inténtalo de nuevo más tarde.",
         "concurrency": "La lista de miembros del gremio cambió mientras se comprobaba. No se eliminó nada. Inténtalo de nuevo.",
-        "rateLimited": "Demasiadas solicitudes a Tacticus. No se eliminó nada. Espera un momento e inténtalo de nuevo."
+        "rateLimited": "Demasiadas solicitudes a Tacticus. No se eliminó nada. Espera un momento e inténtalo de nuevo.",
+        "guildVerificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner. No se eliminó nada."
       }
     },
     "tabs": {
@@ -1020,6 +1023,95 @@
       "coLeader": "Colíder",
       "officer": "Oficial",
       "member": "Miembro"
+    },
+    "players": {
+      "title": "Jugadores",
+      "description": "Pon nombre a los jugadores de tu gremio y confirma qué cuenta de Planner pertenece a cada miembro.",
+      "loading": "Cargando jugadores…",
+      "loadError": "No se pudieron cargar los jugadores.",
+      "retry": "Reintentar",
+      "columns": {
+        "player": "Jugador",
+        "role": "Rol",
+        "level": "Nivel",
+        "claim": "Cuenta de Planner",
+        "actions": "Acciones"
+      },
+      "unknownPlayer": "Jugador desconocido",
+      "lastHit": "Último golpe {{time}}",
+      "noLastHit": "No hay golpes guardados",
+      "former_one": "Mostrar {{count}} jugador anterior",
+      "former_other": "Mostrar {{count}} jugadores anteriores",
+      "formerHide": "Ocultar jugadores anteriores",
+      "status": {
+        "noAccount": "Sin cuenta de Planner",
+        "verified": "Confirmado",
+        "pending": "Esperando confirmación",
+        "rejected": "Rechazado antes, aún se puede confirmar"
+      },
+      "method": {
+        "key": "Confirmado al guardar la clave de API del gremio",
+        "nameMatch": "Confirmado porque el nombre coincide",
+        "leader": "Confirmado por un líder"
+      },
+      "tacticusName": "Nombre en Tacticus: {{name}}",
+      "tacticusNameUnknown": "Nombre en Tacticus desconocido hasta que sincronice",
+      "hint": {
+        "namesMatch": "Los nombres coinciden, pero los Líderes y Colíderes necesitan que un líder los confirme.",
+        "setsName": "Al confirmar también recibe el nombre {{name}}."
+      },
+      "warning": {
+        "differs": "Asignado «{{assigned}}», pero Tacticus dice «{{tacticus}}».",
+        "duplicate": "Este nombre se usa más de una vez, así que no confirma a nadie automáticamente."
+      },
+      "actions": {
+        "confirm": "Confirmar",
+        "reject": "Rechazar",
+        "editName": "Editar nombre",
+        "setName": "Poner nombre"
+      },
+      "name": {
+        "label": "Nombre",
+        "placeholder": "Nombre del jugador",
+        "save": "Guardar",
+        "cancel": "Cancelar",
+        "clear": "Quitar nombre",
+        "tooLong": "Usa como máximo {{max}} caracteres.",
+        "duplicate": "Otro miembro ya tiene este nombre. La coincidencia automática queda desactivada para ambos.",
+        "saveError": "No se pudo guardar el nombre. Inténtalo de nuevo.",
+        "dialogTitle": "Nombre de {{player}}"
+      },
+      "confirmAsk": {
+        "title": "¿Confirmar a {{player}} de todos modos?",
+        "differs": "El nombre asignado y el nombre en Tacticus no coinciden. Confirma solo si sabes que la cuenta es suya.",
+        "duplicate": "Este nombre se usa más de una vez. Confirma solo si sabes que la cuenta es suya.",
+        "submit": "Confirmar"
+      },
+      "reject": {
+        "title": "¿Rechazar la reclamación de {{player}}?",
+        "description": "La cuenta pierde su ID de usuario de Tacticus en Planner y debe volver a introducirlo. Después, solo un líder puede confirmarla.",
+        "submit": "Rechazar reclamación"
+      },
+      "confirmAll": {
+        "button": "Confirmar todo",
+        "title_one": "¿Confirmar {{count}} reclamación?",
+        "title_other": "¿Confirmar {{count}} reclamaciones?",
+        "description": "Estos miembros no tienen nombre asignado. Cada uno recibe el nombre en Tacticus de la cuenta, si se conoce.",
+        "submit": "Confirmar todo",
+        "result": "{{confirmed}} confirmadas, {{skipped}} omitidas."
+      },
+      "claimChanged": "Esta reclamación cambió mientras tanto, así que no se confirmó ni rechazó nada. Se recargó la lista.",
+      "actionError": "Algo salió mal. Inténtalo de nuevo.",
+      "secondLeader": "Eres el único líder confirmado. Confirma a otro Líder o Colíder para que el gremio no se quede bloqueado si no estás."
+    },
+    "claim": {
+      "pending": "Un líder aún no ha confirmado tu cuenta de Planner.",
+      "pendingLeader": "Guardar una clave de API del gremio válida te confirma solo mientras el gremio no tenga un líder confirmado.",
+      "pendingMember": "Cuando un líder te asigne tu nombre en Tacticus, sincronizar tus datos de jugador te confirmará automáticamente.",
+      "rejected": "Un líder rechazó tu reclamación sobre este miembro. Contacta con un líder si esta es tu cuenta.",
+      "waiting_one": "{{count}} reclamación espera confirmación.",
+      "waiting_other": "{{count}} reclamaciones esperan confirmación.",
+      "review": "Revisar en Ajustes"
     }
   },
   "goals": {
@@ -2681,6 +2773,10 @@
         "apiKey": {
           "title": "Clave API del gremio",
           "content": "Planner sincroniza el gremio con esta clave. Un Líder o Colíder puede sustituirla aquí tras regenerarla o revocarla."
+        },
+        "players": {
+          "title": "Jugadores",
+          "content": "Pon nombre a los jugadores de tu gremio y confirma o rechaza las cuentas de Planner que los reclaman. Solo los líderes confirmados lo ven."
         }
       }
     }
