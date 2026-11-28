@@ -94,9 +94,10 @@ function BlockReason({
 }
 
 /**
- * The phone's selection bar: one row with the picked units (overlapped), Clear selection and Log
- * attack, which opens the sheet where the result is saved; the cap chips and the Machine of War
- * reminder show there. It keeps clear of the back-to-top button's column at the right.
+ * The phone's selection bar: the picked units, then the count, Clear selection and Log attack,
+ * which opens the sheet where the result is saved (six portraits and the buttons don't fit one
+ * row). The cap chips and the Machine of War reminder show in that sheet. It keeps clear of the
+ * back-to-top button's column at the right.
  */
 function PhoneSelectionBar({
   selection,
@@ -119,12 +120,12 @@ function PhoneSelectionBar({
   const reasonId = useId()
   return (
     <FloatingBar
-      className="sticky bottom-[calc(var(--mobile-nav-height)+1rem)] mr-14 flex flex-col gap-1 p-2"
+      className="sticky bottom-[calc(var(--mobile-nav-height)+1rem)] mr-14 flex flex-col gap-2 p-2"
       data-testid="guild-war-selection-bar"
     >
+      <StagedTeam cap={cap} roster={roster} selection={selection} />
       <div className="flex items-center gap-2">
-        <StagedTeam cap={cap} overlap roster={roster} selection={selection} />
-        <p aria-live="polite" className="sr-only">
+        <p aria-live="polite" className="pl-1 text-sm font-medium">
           {t("select.count", { count: selection.size })}
         </p>
         <span className="flex-1" />

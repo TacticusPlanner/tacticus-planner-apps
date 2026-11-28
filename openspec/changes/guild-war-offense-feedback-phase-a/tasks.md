@@ -22,7 +22,7 @@
 - [x] 5.1 Log attack as the toolbar action and the units hint.
 - [x] 5.2 Start new war in the summary's More war actions menu, a button once every token is used.
 - [x] 5.3 The two newest attacks under the summary with All attacks (N).
-- [x] 5.4 The phone's one-row selection bar clear of the back-to-top button; cap chips and MoW reminder in the Log attack dialog.
+- [x] 5.4 The phone's compact selection bar clear of the back-to-top button; cap chips and MoW reminder in the Log attack dialog.
 - [x] 5.5 The phone's folded target line with Change and Done.
 
 ## 6. Checks

@@ -957,7 +957,7 @@ describe("OffensePage", () => {
     expect(await screen.findByTestId("guild-war-log-dialog")).toBeVisible()
   })
 
-  it("on phones, folds the picked target into one line and logs from a one-row bar", async () => {
+  it("on phones, folds the picked target into one line and logs from a compact bar", async () => {
     const user = userEvent.setup()
     setViewportWidth(390)
     await seedPlayerData({
