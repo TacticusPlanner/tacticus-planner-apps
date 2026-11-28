@@ -6,27 +6,26 @@ export type GuildWarBoard = NonNullable<GuildWarSeason["maps"][number]["board"]>
 export const BOARD_ART_SIZE = 512
 
 /**
- * How the game's board art draws its grid, by the visual board's size (`columns`x`rows`): a hex at
- * world x, z sits at `originX + x * scaleX`, `originZ - z * scaleZ` on the art. The camera looks
- * down at an angle, so the two scales differ. Fitted by hand to the Guild War pool's boards (water
- * and dry-bush hexes against the art), at `BOARD_ART_SIZE`. A size not listed gets no overlay.
+ * Where the game's board art draws its grid, by the visual board's size (`columns`x`rows`), at
+ * `BOARD_ART_SIZE`. The art shows flat-top hexes: visual column c, row r sits at
+ * `originX + c * columnStep`, `originY - r * rowStep`, odd columns half a row higher. The camera
+ * looks down at an angle, so a row is not as tall as a regular hex would be. Raised hexes are drawn
+ * in place, not lifted, so the outlines never overlap. Fitted to the Guild War pool's water hexes
+ * against the transparent water of their art. A size not listed gets no overlay.
  */
 const ART_FITS: Record<
   string,
-  { scaleX: number; originX: number; scaleZ: number; originZ: number }
+  {
+    originX: number
+    originY: number
+    columnStep: number
+    rowStep: number
+  }
 > = {
-  "13x14": { scaleX: 9.75, originX: 14, scaleZ: 11.5, originZ: 506 },
-  "13x15": { scaleX: 9, originX: 26, scaleZ: 9.75, originZ: 491 },
+  "13x14": { originX: 38.2, originY: 523, columnStep: 36.4, rowStep: 39.3 },
+  "13x15": { originX: 23.4, originY: 485.5, columnStep: 37.3, rowStep: 31.5 },
 }
 
-// The game's hex grid in world units: pointy-top hexes 4 wide (apothem 2), odd visual rows shifted
-// half a hex right, row 0 at the bottom (the attacker's side).
-const APOTHEM = 2
-const RADIUS = (2 * APOTHEM) / Math.sqrt(3)
-const ROW_SPACING = 1.5 * RADIUS
-// Elevation 2 is the ground; the angled camera draws each level above it about this much higher.
-const GROUND = 2
-const RISE_PER_LEVEL = 0.9
 // The picture is cropped to the grid plus half a hex on every side.
 const MARGIN_HEXES = 0.5
 
@@ -73,36 +72,36 @@ export function boardOverlay(board: GuildWarBoard): BoardOverlay | undefined {
     return tile.blocked ? "blocked" : "open"
   }
 
-  const toArt = (x: number, z: number): [number, number] => [
-    fit.originX + x * fit.scaleX,
-    fit.originZ - z * fit.scaleZ,
-  ]
-  const corners = (column: number, row: number, elevation: number) => {
+  // A flat-top hex is 4/3 of a column step wide (neighbouring columns interlock) and a row tall.
+  const halfWidth = (2 / 3) * fit.columnStep
+  const halfHeight = fit.rowStep / 2
+  const corners = (column: number, row: number) => {
     const visualColumn = column + board.visualFirstColumn
-    const visualRow = row + board.visualFirstRow
-    const x = 2 * APOTHEM * visualColumn + (visualRow % 2 === 1 ? APOTHEM : 0)
-    const z = ROW_SPACING * visualRow + (elevation - GROUND) * RISE_PER_LEVEL
+    const visualRow =
+      row + board.visualFirstRow + (visualColumn % 2 === 1 ? 0.5 : 0)
+    const x = fit.originX + visualColumn * fit.columnStep
+    const y = fit.originY - visualRow * fit.rowStep
     return [
-      toArt(x, z + RADIUS),
-      toArt(x + APOTHEM, z + RADIUS / 2),
-      toArt(x + APOTHEM, z - RADIUS / 2),
-      toArt(x, z - RADIUS),
-      toArt(x - APOTHEM, z - RADIUS / 2),
-      toArt(x - APOTHEM, z + RADIUS / 2),
-    ]
+      [x + halfWidth, y],
+      [x + halfWidth / 2, y + halfHeight],
+      [x - halfWidth / 2, y + halfHeight],
+      [x - halfWidth, y],
+      [x - halfWidth / 2, y - halfHeight],
+      [x + halfWidth / 2, y - halfHeight],
+    ] as const
   }
 
   const hexes = board.tiles.map((tile) => ({
     column: tile.column,
     row: tile.row,
     kind: kindOf(tile),
-    corners: corners(tile.column, tile.row, tile.elevation),
+    corners: corners(tile.column, tile.row),
   }))
 
   const xs = hexes.flatMap((hex) => hex.corners.map(([x]) => x))
   const ys = hexes.flatMap((hex) => hex.corners.map(([, y]) => y))
-  const marginX = MARGIN_HEXES * 2 * APOTHEM * fit.scaleX
-  const marginY = MARGIN_HEXES * 2 * RADIUS * fit.scaleZ
+  const marginX = MARGIN_HEXES * 2 * halfWidth
+  const marginY = MARGIN_HEXES * 2 * halfHeight
   const left = Math.max(0, Math.min(...xs) - marginX)
   const top = Math.max(0, Math.min(...ys) - marginY)
   const right = Math.min(BOARD_ART_SIZE, Math.max(...xs) + marginX)

@@ -57,21 +57,24 @@ const hexAt = (
 describe("guild war board overlay", () => {
   it("places the grid's first hex on the art by the board size's fit", () => {
     const overlay = boardOverlay(board())
-    // Visual column 3, row 2: world x 12, z 2 * 3.464; on the 13x14 art 14 + x * 9.75, 506 - z * 11.5.
+    // Visual column 3 (odd, so half a row up), row 2: on the 13x14 art 38.2 + 3 * 36.4, 523 - 2.5 * 39.3.
     const [x, y] = centre(hexAt(overlay, 0, 0).points)
-    expect(x).toBeCloseTo(131, 0)
-    expect(y).toBeCloseTo(426.3, 0)
+    expect(x).toBeCloseTo(147.4, 0)
+    expect(y).toBeCloseTo(424.8, 0)
   })
 
-  it("shifts odd visual rows half a hex right and draws higher rows further up", () => {
+  it("lays flat-top hexes in columns, odd visual columns half a row higher", () => {
     const overlay = boardOverlay(board())
     const [x0, y0] = centre(hexAt(overlay, 0, 0).points)
-    const [x1, y1] = centre(hexAt(overlay, 0, 1).points)
-    expect(x1 - x0).toBeCloseTo(2 * 9.75, 0)
-    expect(y0 - y1).toBeCloseTo(3.464 * 11.5, 0)
+    const [xRight, yRight] = centre(hexAt(overlay, 1, 0).points)
+    const [xUp, yUp] = centre(hexAt(overlay, 0, 1).points)
+    expect(xRight - x0).toBeCloseTo(36.4, 0)
+    expect(yRight - y0).toBeCloseTo(39.3 / 2, 0)
+    expect(xUp).toBeCloseTo(x0, 1)
+    expect(y0 - yUp).toBeCloseTo(39.3, 0)
   })
 
-  it("draws a raised hex higher, as the angled camera shows it", () => {
+  it("draws a raised hex in place, so outlines never overlap", () => {
     const flat = boardOverlay(board())
     const raised = boardOverlay(
       board({
@@ -82,7 +85,7 @@ describe("guild war board overlay", () => {
     )
     const [, flatY] = centre(hexAt(flat, 1, 0).points)
     const [, raisedY] = centre(hexAt(raised, 1, 0).points)
-    expect(flatY - raisedY).toBeCloseTo(2 * 0.9 * 11.5, 0)
+    expect(raisedY).toBe(flatY)
   })
 
   it("marks deployment hexes before blocked ones", () => {
@@ -108,8 +111,9 @@ describe("guild war board overlay", () => {
     const box = required(overlay?.viewBox, "view box")
     expect(box.x).toBeGreaterThan(0)
     expect(box.x + box.width).toBeLessThanOrEqual(512)
-    // Seven hexes and a half-hex offset of 4 world units each, plus half a hex either side.
-    expect(box.width).toBeCloseTo((7 * 4 + 2 + 4) * 9.75, 0)
+    // Six column steps between the outer centres, half a hex (2/3 of a step) to each outer edge
+    // and half a hex of margin either side.
+    expect(box.width).toBeCloseTo((6 + 4 * (2 / 3)) * 36.4, 0)
   })
 
   it("serves the deploy screen's hexes of a pool board", () => {
