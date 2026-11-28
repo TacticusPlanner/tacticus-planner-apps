@@ -1,0 +1,188 @@
+## ADDED Requirements
+
+### Requirement: Guild Performance has one route with the tab in the path
+
+The app SHALL serve Guild Performance at `/guild/performance/:tab` for a signed-in user whose guild is registered, with `:tab` one of `damage`, `leaderboard` or `loops` in this change. `/guild/performance` and an unknown tab SHALL redirect to `/guild/performance/damage`, keeping the query. A user without a registered guild SHALL be redirected to `/guild`, which shows the existing guild onboarding. The page SHALL read `GET guild` for the caller's `callerRaidAccess` and leader rights, and SHALL call no raid read when that level is `None`.
+
+#### Scenario: Default tab
+
+- **WHEN** a member opens `/guild/performance`
+- **THEN** they land on `/guild/performance/damage`
+
+#### Scenario: No registered guild
+
+- **GIVEN** a signed-in user whose guild is not registered
+- **WHEN** they open `/guild/performance/loops`
+- **THEN** they are redirected to `/guild`
+
+### Requirement: Season, filters and player live in the URL and persist across tabs
+
+The page SHALL keep its view state in the query string, so a reload or a shared link reopens the same view:
+
+| Key         | Values                                                                           | Omitted means                       |
+| ----------- | -------------------------------------------------------------------------------- | ----------------------------------- |
+| `season`    | a stored season number                                                           | the newest stored season (`latest`) |
+| `bosses`    | comma-separated `<bossId>:<Difficulty>` pairs, sorted by difficulty then boss id | the API's automatic pick            |
+| `enc`       | `boss`, `primes`, `all`                                                          | `boss`                              |
+| `dmg`       | `battle`, `bomb`, `all`                                                          | `battle`                            |
+| `kills`     | `0`, `1`                                                                         | `0` (killing blows excluded)        |
+| `player`    | a guild player id, at Whole guild only                                           | the whole guild                     |
+| `encounter` | `all` or an encounter key, Damage only                                           | `all`                               |
+
+Switching tabs SHALL keep every key the destination tab uses. Equal picks SHALL serialise to equal strings. The guild default is the API's automatic pick until Raid settings exists. A value the page cannot use (an unknown season, a malformed pair) SHALL be dropped from the URL, and the default applies.
+
+#### Scenario: Pick survives a tab switch
+
+- **GIVEN** a member on Damage who picked Legendary Magnus and Mythic Mortarion
+- **WHEN** they switch to Leaderboard
+- **THEN** the URL still carries `bosses=guildBossAvatarMagnus:Legendary,guildBossAvatarMortarion:Mythic`, and Leaderboard shows those two bosses only
+
+#### Scenario: Reset
+
+- **WHEN** a member with `enc=all&kills=1` presses Reset
+- **THEN** `bosses`, `enc`, `dmg` and `kills` leave the URL and the automatic pick applies
+
+### Requirement: The season switcher lists every stored season
+
+The switcher SHALL list the summary's `seasons`, newest first, as "Season 114 · Live" for a season that is not final and "Season 113 · Final" for one that is. On first visit without `season`, the page SHALL read `latest` and show the season it answered for. Choosing a season SHALL set `season` and keep the filters.
+
+#### Scenario: Two seasons
+
+- **GIVEN** stored seasons 114 (live) and 113 (final)
+- **WHEN** a member opens the switcher
+- **THEN** it lists "Season 114 · Live" then "Season 113 · Final", with 114 selected
+
+### Requirement: The filter picks boss × rarity pairs
+
+The Filters control SHALL hold, in order:
+
+1. "Bosses in the data": a grid with one row per boss and one column per rarity, Common to Mythic. Each cell is a checkbox for that pair when the season fought it (the summary's `availableBosses`), and a muted "·" with a tooltip otherwise. Activating a boss name toggles its row; activating a rarity header toggles its column.
+2. Encounters: Boss · Primes · All.
+3. Damage: Battle · Bomb · All.
+4. Include killing blows: a switch, off by default.
+
+Rows SHALL follow fight order (rarity, then set). The filter summary under the header SHALL read "Legendary + Mythic bosses · boss · battle hits · no killing blows" for the default (naming the automatic rarities). A non-default value SHALL show as an amber removable chip: up to two picks by name, e.g. "Magnus (Legendary)", else "N picks". The Filters button SHALL carry a count of the four groups that differ from the default. Every grid cell SHALL be a `role="checkbox"` button with `aria-checked` and a label such as "Magnus, Legendary".
+
+#### Scenario: On desktop
+
+- **WHEN** a member presses Filters on desktop
+- **THEN** a 340px popover titled "Filters · every tab" opens under the button, with Reset all and Done, and each change applies at once
+
+#### Scenario: On mobile
+
+- **WHEN** a member presses Filters on mobile
+- **THEN** a bottom sheet with a drag handle opens with the same contents, 40 × 44px grid cells, Reset and Done, and changes apply when the sheet closes
+
+#### Scenario: Unfought pair
+
+- **GIVEN** a season that never fought Mythic Magnus
+- **WHEN** the grid is shown
+- **THEN** that cell shows "·" with the tooltip "Not fought this season" and cannot be picked
+
+### Requirement: The shell differs between desktop and mobile
+
+On desktop, a 248px rail SHALL hold, top to bottom: the guild tag and name and "Guild Performance"; the season switcher; the tab list (icon and label, 38px rows, the active one tinted); the access card, pushed to the bottom; and the freshness line ("Updated 5 min ago", exact time on hover) with a Refresh icon button for a verified Leader or Co-Leader, which spins while running and then reads "Updated just now". Each tab SHALL have a header with its name, its question, a "?" tour button, the player picker (Damage only in this change) and Filters, and the filter summary under it.
+
+On mobile (below 768px), a top bar SHALL replace the rail. It holds "[TAG] Guild Performance", the tab name as a menu button that lists every tab with its question, and a compact season button ("S114 · Live"). A second row holds the filter summary and Filters. Below Whole guild, a third row holds a lock icon, the level, and "Details", which opens the access card's content.
+
+#### Scenario: Refresh
+
+- **GIVEN** a verified Leader on desktop
+- **WHEN** they press Refresh
+- **THEN** the guild's raid status refreshes, the icon spins until it ends, the summary and hits are read again, and the line reads "Updated just now"
+
+#### Scenario: Member sees no refresh
+
+- **WHEN** a Member opens the page
+- **THEN** no Refresh button is shown
+
+### Requirement: The player picker follows the level
+
+On Damage, the header SHALL show a "Player: Whole guild" select listing every player in the summary's `players` at Whole guild, which sets `player`. Below Whole guild it SHALL show a dashed, locked chip "<label> · You" instead.
+
+#### Scenario: Officer narrows to one player
+
+- **WHEN** an Officer at Whole guild picks "Kaela" on Damage
+- **THEN** `player` is set and Damage's hit table and spread show Kaela's hits only
+
+### Requirement: Access levels map to flags and copy
+
+The caller's `callerRaidAccess` SHALL map to one level:
+
+| `callerRaidAccess` | Level                      | Rail card title          |
+| ------------------ | -------------------------- | ------------------------ |
+| `WholeGuild`       | Whole guild                | Whole guild              |
+| `OwnAndAggregates` | Own hits and guild totals  | Your hits + guild totals |
+| `GuildAggregates`  | Guild totals (unconfirmed) | Guild totals only        |
+| `Own`              | Own hits only              | Your hits only           |
+| `None`             | No access                  | No access                |
+
+Every tab SHALL branch on flags derived from the level (`seesOthers`, `seesTotals`, `seesAverages`, `seesOwnHits`, `isUnconfirmed`, `noAccess`), and SHALL hide anything the level forbids even if a field arrives. Below Whole guild, another player's name SHALL read "Guildmate". A top hit whose `units` is null SHALL show a locked "Team hidden" pill with the tooltip "Team hidden: fewer than 3 players used it". The caller's rows SHALL carry a "You" chip and a blue tint. The access card SHALL show the handout's ✓/✕ lines and footer for each level; Leaders see "Change access in Raid settings" as plain text until Raid settings exists.
+
+#### Scenario: Member's card
+
+- **GIVEN** a confirmed Member with the default levels
+- **WHEN** they open the page on desktop
+- **THEN** the rail card reads "Your hits + guild totals" with ✓ Guild totals and averages, ✓ All your own hits, ✕ Other members' hits, ✕ Names on others' top hits, ✕ Teams fewer than 3 used, and "Set by your guild's leaders in Raid settings."
+
+### Requirement: Every tab handles the shared states
+
+Each tab body SHALL show, while the rail and header stay:
+
+| State                    | When                                           | Body                                                                                                                                         |
+| ------------------------ | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Loading                  | a read is in flight                            | a skeleton of the tab's own layout, `aria-busy`, never a spinner alone                                                                       |
+| Load failure             | a read failed                                  | a red-bordered card "Couldn't load Season 114" with Retry; the season switcher stays usable                                                  |
+| No season yet            | `latest` answers 404 `guildRaidSeasonNotFound` | a dashed card "No raid data yet", saying hits appear after the first raid refresh, and that Leaders and Co-Leaders can refresh from the rail |
+| Empty filter             | the filter matches no hit                      | a dashed card "No hits match your filters", what was picked, and Reset filters                                                               |
+| No boss picked           | the pick is empty                              | "No bosses picked, so there's nothing to show." and Reset to default                                                                         |
+| Waiting for confirmation | level is Guild totals (unconfirmed)            | an amber banner above the body; the body shows what the level allows                                                                         |
+| Own hits only            | level is Own hits only                         | a dashed note that guild totals, best hits and other members' hits are hidden and averages are shown to compare                              |
+| No access                | level is No access                             | one centred notice with a lock icon; the header hides its filter controls                                                                    |
+
+A player who left the guild SHALL keep their label with a "Former" chip in every table and chart.
+
+#### Scenario: Unconfirmed member
+
+- **GIVEN** a member whose claim is pending
+- **WHEN** they open Damage
+- **THEN** the amber banner reads "Waiting for a leader to confirm your account. You can see guild totals now; your own hits appear once you're confirmed." above the guild figures
+
+### Requirement: Numbers and bands have one format
+
+Every figure SHALL use tabular numerals and these formats:
+
+| Thing                        | Format                                     | Example        |
+| ---------------------------- | ------------------------------------------ | -------------- |
+| Damage in tables             | full, grouped                              | 1,234,567      |
+| Damage in tiles and captions | compact, two decimals                      | 1.42M, 412.63M |
+| HP                           | compact pair and a 40px bar                | 2.10M/37.50M   |
+| Against the average          | signed whole percent                       | +12%, −8%      |
+| Times                        | short date and time in the viewer's locale | Nov 27, 14:05  |
+| Missing value                | em dash, never 0                           | —              |
+
+A value against a guild average SHALL fall in one band: above at +20% or more, around within ±20%, below under −20%. Each band has its own colour, and the value is always printed too. Colour is never the only signal; rarity always pairs its icon with its name in text or on hover.
+
+#### Scenario: Worked example
+
+- **GIVEN** a hit of 1,850,000 on Legendary `guildBossAvatarMortarion`, whose guild average in the filter is 1,420,000
+- **WHEN** the hit is shown
+- **THEN** its ratio is 1,850,000 / 1,420,000 = 1.3028, so "vs avg" reads "+30%" in the above band, and a caption shows the average as "1.42M"
+
+### Requirement: Cards can be saved as images
+
+Every table and chart card SHALL have a 30–32px outline capture button with an `aria-label` in its header. Pressing it SHALL save a PNG of the card with its title and without the button. A capture failure SHALL show a toast.
+
+#### Scenario: Capture
+
+- **WHEN** a member presses capture on the Damage detail card
+- **THEN** a PNG of that card downloads
+
+### Requirement: Each tab has a tour
+
+The shell steps (tabs, season, filters, access, refresh) SHALL join the first tour a person sees on Guild Performance. Each tab SHALL have its own tour, following the handout's step list, on desktop and mobile, through the app's tour infrastructure (`useTourPageSteps`, `data-testid` targets). The "?" button SHALL replay the current tab's tour. A step whose target is not rendered at the caller's level SHALL be skipped.
+
+#### Scenario: Member without refresh
+
+- **WHEN** a Member replays the tour
+- **THEN** the refresh step is skipped
