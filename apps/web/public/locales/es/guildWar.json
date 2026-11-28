@@ -123,6 +123,8 @@
   "units": {
     "heading": "Unidades disponibles",
     "noRoster": "Sincroniza con Tacticus para ver las unidades con las que puedes atacar.",
+    "showLocked": "Mostrar unidades bloqueadas",
+    "showLockedNeedsRoster": "Sincroniza tu plantilla para ocultar las unidades bloqueadas.",
     "showDeployed": "Mostrar desplegadas",
     "deployed": "Desplegadas",
     "deployedIn": "Atacó en {{zone}}",

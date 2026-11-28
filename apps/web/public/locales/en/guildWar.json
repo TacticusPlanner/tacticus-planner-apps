@@ -123,6 +123,8 @@
   "units": {
     "heading": "Available units",
     "noRoster": "Sync with Tacticus to see the units you can attack with.",
+    "showLocked": "Show locked units",
+    "showLockedNeedsRoster": "Sync your roster to hide locked units.",
     "showDeployed": "Show deployed",
     "deployed": "Deployed",
     "deployedIn": "Attacked in {{zone}}",

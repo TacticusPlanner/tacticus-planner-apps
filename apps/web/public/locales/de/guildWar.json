@@ -123,6 +123,8 @@
   "units": {
     "heading": "Verfügbare Einheiten",
     "noRoster": "Synchronisiere mit Tacticus, um die Einheiten zu sehen, mit denen du angreifen kannst.",
+    "showLocked": "Gesperrte Einheiten zeigen",
+    "showLockedNeedsRoster": "Synchronisiere deinen Kader, um gesperrte Einheiten auszublenden.",
     "showDeployed": "Eingesetzte zeigen",
     "deployed": "Eingesetzt",
     "deployedIn": "Hat in {{zone}} angegriffen",

@@ -634,8 +634,8 @@ describe("OffensePage", () => {
 
     await tile("ultraCalgar")
     expect(tileOf("ultraTitus")).toBeUndefined()
-    // Owned only is on from the start, and the badge counts it.
-    await user.click(screen.getByRole("button", { name: "Filters, 1 active" }))
+    // Locked units start hidden, and that default is not counted.
+    await user.click(screen.getByRole("button", { name: "Filters" }))
     await user.click(
       await screen.findByRole("switch", { name: "Show deployed" })
     )
@@ -648,8 +648,39 @@ describe("OffensePage", () => {
       within(deployed).getByTestId("guild-war-deployed-zone")
     ).toHaveTextContent("Armoury")
     expect(
-      screen.getByRole("button", { name: "Filters, 2 active" })
+      screen.getByRole("button", { name: "Filters, 1 active" })
     ).toBeInTheDocument()
+  })
+
+  it("hides locked units until Show locked units, and Clear filters hides them again", async () => {
+    const user = userEvent.setup()
+    // Every character but Tigurius is in the roster.
+    await seedPlayerData({
+      characters: CHARACTERS.filter((id) => id !== "ultraTigurius").map(
+        rosterUnit
+      ),
+      mows: [],
+    })
+    api.current.mockResolvedValue({ war: war() })
+    renderOffense()
+
+    await tile("ultraCalgar")
+    expect(tileOf("ultraTigurius")).toBeUndefined()
+
+    await user.click(screen.getByRole("button", { name: "Filters" }))
+    await user.click(
+      await screen.findByRole("switch", { name: "Show locked units" })
+    )
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(tileOf("ultraTigurius")).toBeDefined())
+    await user.click(screen.getByRole("button", { name: "Filters, 1 active" }))
+
+    await user.click(
+      await screen.findByRole("button", { name: "Clear filters" })
+    )
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(tileOf("ultraTigurius")).toBeUndefined())
+    expect(screen.getByRole("button", { name: "Filters" })).toBeInTheDocument()
   })
 
   it("shows 12 characters on phones until Show all, and every match for a search", async () => {
