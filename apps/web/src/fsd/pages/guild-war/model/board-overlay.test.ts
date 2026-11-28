@@ -57,10 +57,10 @@ const hexAt = (
 describe("guild war board overlay", () => {
   it("places the grid's first hex on the art by the board size's fit", () => {
     const overlay = boardOverlay(board())
-    // Visual column 3 (odd, so half a row up), row 2: on the 13x14 art 38.2 + 3 * 36.4, 523 - 2.5 * 39.3.
+    // Visual column 3 (odd, so half a row up), row 2: on the 13x14 art 25.2 + 3 * 38.4, 519.7 - 2.5 * 39.6.
     const [x, y] = centre(hexAt(overlay, 0, 0).points)
-    expect(x).toBeCloseTo(147.4, 0)
-    expect(y).toBeCloseTo(424.8, 0)
+    expect(x).toBeCloseTo(140.4, 0)
+    expect(y).toBeCloseTo(420.7, 0)
   })
 
   it("lays flat-top hexes in columns, odd visual columns half a row higher", () => {
@@ -68,13 +68,13 @@ describe("guild war board overlay", () => {
     const [x0, y0] = centre(hexAt(overlay, 0, 0).points)
     const [xRight, yRight] = centre(hexAt(overlay, 1, 0).points)
     const [xUp, yUp] = centre(hexAt(overlay, 0, 1).points)
-    expect(xRight - x0).toBeCloseTo(36.4, 0)
-    expect(yRight - y0).toBeCloseTo(39.3 / 2, 0)
+    expect(xRight - x0).toBeCloseTo(38.4, 0)
+    expect(yRight - y0).toBeCloseTo(39.6 / 2, 0)
     expect(xUp).toBeCloseTo(x0, 1)
-    expect(y0 - yUp).toBeCloseTo(39.3, 0)
+    expect(y0 - yUp).toBeCloseTo(39.6, 0)
   })
 
-  it("draws a raised hex in place, so outlines never overlap", () => {
+  it("draws a raised hex higher, as the art shows a platform's top", () => {
     const flat = boardOverlay(board())
     const raised = boardOverlay(
       board({
@@ -85,7 +85,7 @@ describe("guild war board overlay", () => {
     )
     const [, flatY] = centre(hexAt(flat, 1, 0).points)
     const [, raisedY] = centre(hexAt(raised, 1, 0).points)
-    expect(raisedY).toBe(flatY)
+    expect(flatY - raisedY).toBeCloseTo(2 * 6.1, 0)
   })
 
   it("marks deployment hexes before blocked ones", () => {
@@ -113,7 +113,7 @@ describe("guild war board overlay", () => {
     expect(box.x + box.width).toBeLessThanOrEqual(512)
     // Six column steps between the outer centres, half a hex (2/3 of a step) to each outer edge
     // and half a hex of margin either side.
-    expect(box.width).toBeCloseTo((6 + 4 * (2 / 3)) * 36.4, 0)
+    expect(box.width).toBeCloseTo((6 + 4 * (2 / 3)) * 38.4, 0)
   })
 
   it("serves the deploy screen's hexes of a pool board", () => {
@@ -121,7 +121,21 @@ describe("guild war board overlay", () => {
       (hex) => hex.kind
     )
     expect(kinds?.filter((kind) => kind === "attacker")).toHaveLength(5)
-    expect(kinds?.filter((kind) => kind === "defender")).toHaveLength(20)
+    expect(kinds?.filter((kind) => kind === "defender")).toHaveLength(5)
+  })
+
+  it("marks only as many defender spawn points as the attacker has, in the game's order", () => {
+    const overlay = boardOverlay(
+      board({
+        attackerSpawns: [{ column: 0, row: 0 }],
+        defenderSpawns: [
+          { column: 1, row: 1 },
+          { column: 0, row: 1 },
+        ],
+      })
+    )
+    expect(hexAt(overlay, 1, 1).kind).toBe("defender")
+    expect(hexAt(overlay, 0, 1).kind).toBe("open")
   })
 
   it("leaves a board whose art size has no fit without an overlay", () => {
