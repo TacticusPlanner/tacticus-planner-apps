@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "@workspace/ui/lib/toast"
-import { Flag, RefreshCw } from "lucide-react"
+import { Plus, RefreshCw } from "lucide-react"
 import {
   Alert,
   AlertDescription,
@@ -59,7 +59,7 @@ import {
 } from "../../model/use-guild-war"
 import { tokensLeft } from "../../model/war-stats"
 import { useGuildWarTutorial } from "../guild-war.tutorial"
-import { AttackLog } from "./attack-log"
+import { AttackLog, RecentAttacks } from "./attack-log"
 import { LogAttackDialog } from "./log-attack-dialog"
 import type { LogAttackSubject } from "../../model/use-dialog-target"
 import { OffenseTeams } from "./offense-teams"
@@ -67,7 +67,7 @@ import { OffenseUnitPicker } from "./offense-unit-picker"
 import { scrollToSection } from "./scroll-to-section"
 import { SelectionBar } from "./selection-bar"
 import { RepeatBanner } from "./repeat-banner"
-import { PageTargetFields } from "./target-fields"
+import { CollapsibleTargetFields } from "./target-fields"
 import { WarSummary } from "./war-summary"
 
 /** A new attack's dialog as the page keeps it: the selection it logs. Its zone and rarity are the
@@ -163,10 +163,11 @@ function AvailableUnits({
 
 /**
  * Guild War Offense: the toolbar with the battlefield level, zone and defenders' rarity (they cap
- * every unit shown; level and zone are picked once per war) and Start new war; the war's summary
- * with Attack log (N); the offense teams ready then blocked; the units that can attack; the
- * selection bar, where Won or Lost logs an attack in one tap; and the attack log with Attack again,
- * Edit and Delete. Attack again moves the page to that attack's zone and rarity and carries its
+ * every unit shown; level and zone are picked once per war, and on phones fold into one line once
+ * picked) and Log attack; the war's summary with Start new war (in a menu until every token is
+ * used); the latest attacks with All attacks (N); the offense teams ready then blocked; the units
+ * that can attack; the selection bar, where Won or Lost logs an attack in one tap (on phones, Log
+ * attack opens the sheet); and the attack log with Attack again, Edit and Delete. Attack again moves the page to that attack's zone and rarity and carries its
  * surviving enemy into the next attack logged. With no current war the first logged attack (or a
  * picked level) starts one.
  */
@@ -300,6 +301,12 @@ export function OffensePage() {
     setDialogError(null)
     setDialog({ kind: "new", selection })
   }
+  // Log attack opens the sheet once the picks can be logged; until then the page goes to the units,
+  // where the hint and the selection bar say what is missing.
+  const startLogging = () => {
+    if (block === null) openNewAttack()
+    else scrollToSection("guild-war-units")
+  }
   const repeat = (attack: GuildWarAttack) => {
     pageTarget.markLevelPicked()
     pageTarget.setZoneId(zoneKindId(season, attack.zoneId))
@@ -357,20 +364,32 @@ export function OffensePage() {
     )
   }
 
+  const rowHandlers = {
+    season,
+    deleting: deleteAttack.isPending,
+    onRepeat: repeat,
+    onEdit: (attack: GuildWarAttack) => {
+      setDialogError(null)
+      setDialog({ kind: "edit", attack })
+    },
+    onDelete: setConfirmDelete,
+  }
+
   return (
     <div className="flex flex-col gap-5" data-testid="guild-war-offense">
       <PageToolbar
         actions={
           <Button
-            disabled={!war || startWar.isPending}
-            onClick={() => setConfirmStart(true)}
+            data-testid="guild-war-log-attack"
+            disabled={logAttack.isPending}
+            onClick={startLogging}
           >
-            <Flag data-icon="inline-start" />
-            {t("startWar.action")}
+            <Plus data-icon="inline-start" />
+            {t("select.logAttack")}
           </Button>
         }
         find={
-          <PageTargetFields
+          <CollapsibleTargetFields
             battlefieldLevel={settings.battlefieldLevel}
             level={levelPicked ? settings.battlefieldLevel : undefined}
             levelDisabled={!season || saveSettings.isPending}
@@ -386,9 +405,19 @@ export function OffensePage() {
         }
         label={t("toolbar.label")}
       />
-      <WarSummary onShowLog={() => scrollToSection("guild-war-attack-log")}>
+      <WarSummary
+        onStartWar={() => setConfirmStart(true)}
+        startDisabled={startWar.isPending}
+      >
         <UnitsLeft roster={roster} deployed={deployed} />
       </WarSummary>
+      {war ? (
+        <RecentAttacks
+          onShowAll={() => scrollToSection("guild-war-attack-log")}
+          war={war}
+          {...rowHandlers}
+        />
+      ) : null}
       {picker.status === "ready" && roster === null ? <SyncPrompt /> : null}
       <OffenseTeams
         cap={cap}
@@ -418,6 +447,7 @@ export function OffensePage() {
         <h2 className="text-sm font-medium" id="guild-war-units-heading">
           {t("units.heading")}
         </h2>
+        <p className="text-sm text-muted-foreground">{t("units.hint")}</p>
         <RepeatBanner
           attack={repeating.repeatOf}
           onCancel={repeating.clear}
@@ -439,17 +469,7 @@ export function OffensePage() {
         />
       </section>
       {war && war.attacks.length > 0 ? (
-        <AttackLog
-          deleting={deleteAttack.isPending}
-          onDelete={setConfirmDelete}
-          onRepeat={repeat}
-          onEdit={(attack) => {
-            setDialogError(null)
-            setDialog({ kind: "edit", attack })
-          }}
-          season={season}
-          war={war}
-        />
+        <AttackLog war={war} {...rowHandlers} />
       ) : null}
       {selection.size > 0 ? (
         <SelectionBar

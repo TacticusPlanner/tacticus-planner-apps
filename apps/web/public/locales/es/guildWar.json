@@ -18,7 +18,9 @@
     "level": "Nivel del campo de batalla",
     "levelPlaceholder": "Elige un nivel",
     "levelStale": "Tu guerra cambió en otro dispositivo. Se muestra tal como está ahora.",
-    "levelFailed": "No se pudo guardar el nivel del campo de batalla. Inténtalo de nuevo."
+    "levelFailed": "No se pudo guardar el nivel del campo de batalla. Inténtalo de nuevo.",
+    "edit": "Cambiar nivel, zona o rareza",
+    "done": "Listo"
   },
   "toolbar": {
     "label": "Nivel del campo de batalla, zona y rareza de los defensores"
@@ -29,8 +31,7 @@
     "results": "Ganados · perdidos",
     "resultsValue": "{{won}} · {{lost}}",
     "unitsLeft": "Personajes restantes",
-    "attackLog_one": "Registro de ataques ({{count}})",
-    "attackLog_other": "Registro de ataques ({{count}})"
+    "moreActions": "Más acciones de guerra"
   },
   "history": {
     "empty": "Aún no hay guerras pasadas.",
@@ -134,7 +135,8 @@
     "mowsFull_one": "{{count}} máquina de guerra elegida",
     "mowsFull_other": "{{count}} máquinas de guerra elegidas",
     "showAll": "Mostrar todos ({{count}})",
-    "showLess": "Mostrar menos"
+    "showLess": "Mostrar menos",
+    "hint": "Elige hasta 5 personajes y 1 Máquina de Guerra, y luego registra el resultado."
   },
   "select": {
     "count_one": "{{count}} seleccionada",
@@ -156,7 +158,8 @@
     "noMow_one": "Sin máquina de guerra · {{count}} disponible",
     "noMow_other": "Sin máquina de guerra · {{count}} disponibles",
     "noMowFit_one": "Sin máquina de guerra · {{count}} encaja en el límite",
-    "noMowFit_other": "Sin máquina de guerra · {{count}} encajan en el límite"
+    "noMowFit_other": "Sin máquina de guerra · {{count}} encajan en el límite",
+    "logAttack": "Registrar ataque"
   },
   "log": {
     "title": "Registrar ataque",
@@ -265,5 +268,10 @@
     "overHint": "Sobre el límite {{rarity}}: podrían luchar en un límite superior.",
     "unitRank": "{{name}}: {{rank}} (rango {{rarity}})",
     "unitAbilities": "{{name}}: habilidades {{primary}}/{{secondary}} (nivel {{rarity}})"
+  },
+  "recent": {
+    "heading": "Últimos ataques",
+    "seeAll_one": "Todos los ataques ({{count}})",
+    "seeAll_other": "Todos los ataques ({{count}})"
   }
 }

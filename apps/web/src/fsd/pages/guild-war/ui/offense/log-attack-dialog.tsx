@@ -56,11 +56,14 @@ import type { LogAttackSubject } from "../../model/use-dialog-target"
 import { zoneOwnBuff } from "../../model/zone-buffs"
 import type { ZoneRarity } from "../../model/attack-target"
 import { cappedView, lineupUnitView } from "../../model/capped-view"
+import { freeMows } from "../../model/offense"
 import type { Selection, UnitKind } from "../../model/offense"
 import type { GuildWarAttack, GuildWarAttackFields } from "../../model/types"
 import { useOverlayContainer } from "../use-overlay-container"
 import { EnemyDetails } from "./enemy-details"
+import { CapChips } from "./cap-chips"
 import { LineupEditor } from "./lineup-editor"
+import { MowReminder } from "./selection-bar"
 import { ZoneOptions } from "./target-fields"
 
 /** The attack's zone and defenders' rarity. */
@@ -205,6 +208,38 @@ function LineupPicker({
           )
         })}
       </ToggleGroup>
+    </div>
+  )
+}
+
+/** A new attack's cap chips and Machine of War reminder for its lineup, as the desktop selection bar
+ *  shows them (the phone's bar has no room); the reminder opens the lineup editor. */
+function LineupWarnings({
+  show,
+  picks,
+  roster,
+  deployed,
+  rarity,
+  onAddMow,
+}: {
+  show: boolean
+  picks: Selection
+  roster: TeamRoster | null
+  deployed: ReadonlySet<string>
+  rarity: Rarity | undefined
+  onAddMow: () => void
+}) {
+  if (!show) return null
+  return (
+    <div
+      className="flex flex-wrap items-center gap-2 empty:hidden"
+      data-testid="guild-war-log-warnings"
+    >
+      <CapChips cap={rarity} roster={roster} selection={picks} />
+      <MowReminder
+        mows={freeMows(picks, roster, deployed, rarity)}
+        onShow={onAddMow}
+      />
     </div>
   )
 }
@@ -365,6 +400,14 @@ export function LogAttackDialog({
           rarity={target?.rarity}
           season={season}
           zoneId={dialogTarget.zoneId}
+        />
+        <LineupWarnings
+          deployed={deployed}
+          onAddMow={() => setLineupOpen(true)}
+          picks={picks}
+          rarity={target?.rarity}
+          roster={roster}
+          show={!editing && !lineupOpen}
         />
         {lineupOpen ? (
           <LineupEditor

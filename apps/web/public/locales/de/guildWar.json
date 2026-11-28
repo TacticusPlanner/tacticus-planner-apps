@@ -18,7 +18,9 @@
     "level": "Schlachtfeldstufe",
     "levelPlaceholder": "Stufe wählen",
     "levelStale": "Dein Krieg wurde auf einem anderen Gerät geändert. Er wird jetzt so angezeigt, wie er ist.",
-    "levelFailed": "Die Schlachtfeldstufe konnte nicht gespeichert werden. Versuch es erneut."
+    "levelFailed": "Die Schlachtfeldstufe konnte nicht gespeichert werden. Versuch es erneut.",
+    "edit": "Stufe, Zone oder Seltenheit ändern",
+    "done": "Fertig"
   },
   "toolbar": {
     "label": "Schlachtfeldstufe, Zone und Verteidigerseltenheit"
@@ -29,8 +31,7 @@
     "results": "Gewonnen · verloren",
     "resultsValue": "{{won}} · {{lost}}",
     "unitsLeft": "Verbleibende Charaktere",
-    "attackLog_one": "Angriffsprotokoll ({{count}})",
-    "attackLog_other": "Angriffsprotokoll ({{count}})"
+    "moreActions": "Weitere Kriegsaktionen"
   },
   "history": {
     "empty": "Noch keine vergangenen Kriege.",
@@ -134,7 +135,8 @@
     "mowsFull_one": "{{count}} Kriegsmaschine gewählt",
     "mowsFull_other": "{{count}} Kriegsmaschinen gewählt",
     "showAll": "Alle zeigen ({{count}})",
-    "showLess": "Weniger zeigen"
+    "showLess": "Weniger zeigen",
+    "hint": "Wähle bis zu 5 Charaktere und 1 Kriegsmaschine und erfasse dann das Ergebnis."
   },
   "select": {
     "count_one": "{{count}} ausgewählt",
@@ -156,7 +158,8 @@
     "noMow_one": "Keine Kriegsmaschine · {{count}} verfügbar",
     "noMow_other": "Keine Kriegsmaschine · {{count}} verfügbar",
     "noMowFit_one": "Keine Kriegsmaschine · {{count}} passt zur Obergrenze",
-    "noMowFit_other": "Keine Kriegsmaschine · {{count}} passen zur Obergrenze"
+    "noMowFit_other": "Keine Kriegsmaschine · {{count}} passen zur Obergrenze",
+    "logAttack": "Angriff erfassen"
   },
   "log": {
     "title": "Angriff erfassen",
@@ -265,5 +268,10 @@
     "overHint": "Über der {{rarity}}-Grenze: Sie könnten bei einer höheren Grenze kämpfen.",
     "unitRank": "{{name}}: {{rank}} ({{rarity}}-Rang)",
     "unitAbilities": "{{name}}: Fähigkeiten {{primary}}/{{secondary}} ({{rarity}}-Stufe)"
+  },
+  "recent": {
+    "heading": "Letzte Angriffe",
+    "seeAll_one": "Alle Angriffe ({{count}})",
+    "seeAll_other": "Alle Angriffe ({{count}})"
   }
 }

@@ -575,8 +575,12 @@ describe("OffensePage", () => {
     )
     renderOffense()
 
+    // From the latest attacks under the summary.
     await user.click(
-      await screen.findByRole("button", { name: "Attack again" })
+      within(await screen.findByTestId("guild-war-recent")).getByRole(
+        "button",
+        { name: "Attack again" }
+      )
     )
     expect(
       await screen.findByTestId("guild-war-repeat-banner")
@@ -728,7 +732,11 @@ describe("OffensePage", () => {
 
     const zone = await screen.findByRole("combobox", { name: "Zone" })
     expect(zone).toHaveTextContent("Armoury")
-    await user.click(screen.getByRole("button", { name: "Start new war" }))
+    // In the summary's menu while the war still has tokens.
+    await user.click(screen.getByRole("button", { name: "More war actions" }))
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Start new war" })
+    )
     await user.click(
       within(await screen.findByRole("dialog")).getByRole("button", {
         name: "Start new war",
@@ -934,19 +942,96 @@ describe("OffensePage", () => {
     ).toBeNull()
   })
 
-  it("goes to the attack log from the summary", async () => {
+  it("Log attack goes to the units until a team is picked, then opens the attack", async () => {
+    const user = userEvent.setup()
+    api.current.mockResolvedValue({ war: war() })
+    pickTarget()
+    renderOffense()
+
+    await user.click(await screen.findByRole("button", { name: "Log attack" }))
+    expect(screen.getByTestId("guild-war-units")).toHaveFocus()
+    expect(screen.queryByTestId("guild-war-log-dialog")).toBeNull()
+
+    await user.click(await tile("ultraCalgar"))
+    await user.click(screen.getByTestId("guild-war-log-attack"))
+    expect(await screen.findByTestId("guild-war-log-dialog")).toBeVisible()
+  })
+
+  it("on phones, folds the picked target into one line and logs from a one-row bar", async () => {
+    const user = userEvent.setup()
+    setViewportWidth(390)
+    await seedPlayerData({
+      characters: CHARACTERS.map(rosterUnit),
+      mows: [
+        {
+          unitId: "ultraDreadnought",
+          progressionIndex: "Epic:RedOneStar",
+          xp: 0,
+          xpLevel: 1,
+          shards: 0,
+          mythicShards: 0,
+          abilities: [
+            { abilityId: "raw1", level: 30 },
+            { abilityId: "raw2", level: 28 },
+          ],
+          appliedUpgradeSlots: [],
+        },
+      ],
+    })
+    api.current.mockResolvedValue({ war: war() })
+    pickTarget()
+    renderOffense()
+
+    const summary = await screen.findByTestId("guild-war-target-summary")
+    expect(summary).toHaveTextContent("Level 5 · Armoury · Legendary")
+    expect(screen.queryByRole("combobox", { name: "Zone" })).toBeNull()
+    await user.click(
+      screen.getByRole("button", { name: "Change level, zone or rarity" })
+    )
+    expect(screen.getByRole("combobox", { name: "Zone" })).toBeVisible()
+    await user.click(screen.getByRole("button", { name: "Done" }))
+    expect(screen.queryByRole("combobox", { name: "Zone" })).toBeNull()
+
+    await user.click(await tile("ultraCalgar"))
+    const bar = screen.getByTestId("guild-war-selection-bar")
+    // One action on the bar; the reminder moves into the sheet.
+    expect(within(bar).queryByRole("button", { name: "Won" })).toBeNull()
+    expect(
+      within(bar).queryByRole("button", { name: /No Machine of War/ })
+    ).toBeNull()
+    await user.click(within(bar).getByRole("button", { name: "Log attack" }))
+
+    const dialog = await screen.findByTestId("guild-war-log-dialog")
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: "No Machine of War · 1 available",
+      })
+    )
+    expect(within(dialog).getByRole("button", { name: "Done" })).toBeVisible()
+  })
+
+  it("shows the latest 2 attacks under the summary and goes to the full log", async () => {
     const user = userEvent.setup()
     api.current.mockResolvedValue({
       war: war({
         tokensUsed: 1,
         deployedUnitIds: ["ultraTitus"],
-        attacks: [attack()],
+        attacks: [
+          attack({ id: "attack-1", notes: "first" }),
+          attack({ id: "attack-2", notes: "second" }),
+          attack({ id: "attack-3", notes: "third" }),
+        ],
       }),
     })
     renderOffense()
 
+    const recent = await screen.findByTestId("guild-war-recent")
+    const rows = within(recent).getAllByTestId("guild-war-attack")
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toHaveTextContent("third")
+    expect(rows[1]).toHaveTextContent("second")
     await user.click(
-      await screen.findByRole("button", { name: "Attack log (1)" })
+      within(recent).getByRole("button", { name: "All attacks (3)" })
     )
     expect(screen.getByTestId("guild-war-attack-log")).toHaveFocus()
   })

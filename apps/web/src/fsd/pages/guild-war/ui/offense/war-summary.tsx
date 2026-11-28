@@ -1,7 +1,13 @@
 import { useTranslation } from "react-i18next"
-import { ScrollText } from "lucide-react"
+import { Flag, MoreHorizontal } from "lucide-react"
 import { guildWarTokenIcon } from "@workspace/game-catalog"
 import { Button } from "@workspace/ui/components/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu"
 
 import { EntityIcon } from "@/shared/ui"
 
@@ -9,54 +15,96 @@ import { maxAttempts } from "../../lib/season"
 import { useGuildWarContext } from "../../model/guild-war-context"
 import { attackResults } from "../../model/war-stats"
 
-/** The war at a glance: tokens used of the season's attempts and attacks won and lost, and once
- *  there are attacks, Attack log (N), which jumps to the log at the foot of the page. */
+/** Start new war: a plain button once every token is used (the war looks finished), else tucked in
+ *  a "More war actions" menu, so it is never taken for logging an attack. */
+function StartWarAction({
+  finished,
+  disabled,
+  onStart,
+}: {
+  finished: boolean
+  disabled: boolean
+  onStart: () => void
+}) {
+  const { t } = useTranslation("guildWar")
+  if (finished) {
+    return (
+      <Button disabled={disabled} onClick={onStart} variant="outline">
+        <Flag data-icon="inline-start" />
+        {t("startWar.action")}
+      </Button>
+    )
+  }
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          aria-label={t("summary.moreActions")}
+          data-testid="guild-war-more-actions"
+          size="icon"
+          variant="ghost"
+        >
+          <MoreHorizontal />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem disabled={disabled} onSelect={onStart}>
+          <Flag />
+          {t("startWar.action")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/** The war at a glance: tokens used of the season's attempts and attacks won and lost, with Start
+ *  new war at the corner (see `StartWarAction`). */
 export function WarSummary({
   children,
-  onShowLog,
+  startDisabled,
+  onStartWar,
 }: {
   children?: React.ReactNode
-  onShowLog: () => void
+  startDisabled: boolean
+  onStartWar: () => void
 }) {
   const { t } = useTranslation("guildWar")
   const { war, season } = useGuildWarContext()
   const { won, lost } = attackResults(war?.attacks ?? [])
+  const max = maxAttempts(season)
+  const used = war?.tokensUsed ?? 0
   return (
-    <dl
-      className="flex flex-wrap items-start gap-x-8 gap-y-3 rounded-xl border bg-card p-4"
+    <div
+      className="flex items-start gap-3 rounded-xl border bg-card p-4"
       data-testid="guild-war-summary"
     >
-      <div className="flex flex-col gap-0.5">
-        <dt className="text-xs text-muted-foreground">{t("summary.tokens")}</dt>
-        <dd className="flex items-center gap-1.5 text-xl font-semibold tabular-nums">
-          <EntityIcon alt="" size="icon" src={guildWarTokenIcon()} />
-          {t("summary.tokensValue", {
-            used: war?.tokensUsed ?? 0,
-            max: maxAttempts(season),
-          })}
-        </dd>
-      </div>
-      <div className="flex flex-col gap-0.5">
-        <dt className="text-xs text-muted-foreground">
-          {t("summary.results")}
-        </dt>
-        <dd className="text-xl font-semibold tabular-nums">
-          {t("summary.resultsValue", { won, lost })}
-        </dd>
-      </div>
-      {children}
-      {war && war.attacks.length > 0 ? (
-        <div className="flex self-center sm:ml-auto">
-          <Button
-            data-testid="guild-war-show-log"
-            onClick={onShowLog}
-            variant="outline"
-          >
-            <ScrollText data-icon="inline-start" />
-            {t("summary.attackLog", { count: war.attacks.length })}
-          </Button>
+      <dl className="flex flex-1 flex-wrap items-start gap-x-8 gap-y-3">
+        <div className="flex flex-col gap-0.5">
+          <dt className="text-xs text-muted-foreground">
+            {t("summary.tokens")}
+          </dt>
+          <dd className="flex items-center gap-1.5 text-xl font-semibold tabular-nums">
+            <EntityIcon alt="" size="icon" src={guildWarTokenIcon()} />
+            {t("summary.tokensValue", { used, max })}
+          </dd>
         </div>
+        <div className="flex flex-col gap-0.5">
+          <dt className="text-xs text-muted-foreground">
+            {t("summary.results")}
+          </dt>
+          <dd className="text-xl font-semibold tabular-nums">
+            {t("summary.resultsValue", { won, lost })}
+          </dd>
+        </div>
+        {children}
+      </dl>
+      {war ? (
+        <StartWarAction
+          disabled={startDisabled}
+          finished={max > 0 && used >= max}
+          onStart={onStartWar}
+        />
       ) : null}
-    </dl>
+    </div>
   )
 }

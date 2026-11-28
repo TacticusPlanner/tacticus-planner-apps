@@ -1,9 +1,10 @@
 import { useId } from "react"
 import { useTranslation } from "react-i18next"
-import { CircleAlert, FilePen, Skull, Trophy } from "lucide-react"
+import { CircleAlert, FilePen, Skull, Trophy, X } from "lucide-react"
 import { guildWarTokenIcon } from "@workspace/game-catalog"
 import type { Rarity } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@workspace/ui/components/icon-button"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -37,8 +38,116 @@ function useLogBlockText() {
   }
 }
 
+/** "No Machine of War · 2 available" while none is picked but one is free (a count of 0 shows
+ *  nothing). It never blocks logging; a tap goes to where one can be picked. */
+export function MowReminder({
+  mows,
+  onShow,
+}: {
+  mows: FreeMows
+  onShow: () => void
+}) {
+  const { t } = useTranslation("guildWar")
+  if (mows.count === 0) return null
+  return (
+    <Button
+      className="border-warning-foreground/60 bg-warning text-warning-foreground hover:bg-warning/80"
+      data-testid="guild-war-mow-reminder"
+      onClick={onShow}
+      size="sm"
+      variant="outline"
+    >
+      <CircleAlert data-icon="inline-start" />
+      {t(mows.fitting ? "select.noMowFit" : "select.noMow", {
+        count: mows.count,
+      })}
+    </Button>
+  )
+}
+
+/** Why Log attack is off, under the bar's buttons (a token when the war has none left). */
+function BlockReason({
+  block,
+  id,
+  className,
+}: {
+  block: LogBlock
+  id: string
+  className?: string
+}) {
+  const blockText = useLogBlockText()
+  return (
+    <p
+      className={cn(
+        "flex min-w-0 items-center gap-1.5 text-muted-foreground",
+        className
+      )}
+      data-testid="guild-war-log-blocked"
+      id={id}
+    >
+      {block.reason === "noTokens" ? (
+        <EntityIcon alt="" size="icon" src={guildWarTokenIcon()} />
+      ) : null}
+      {blockText(block)}
+    </p>
+  )
+}
+
 /**
- * The contextual bar while units are picked: the picked units, how many, the cap chips (under and
+ * The phone's selection bar: one row with the picked units (overlapped), Clear selection and Log
+ * attack, which opens the sheet where the result is saved; the cap chips and the Machine of War
+ * reminder show there. It keeps clear of the back-to-top button's column at the right.
+ */
+function PhoneSelectionBar({
+  selection,
+  roster,
+  cap,
+  block,
+  pending,
+  onClear,
+  onLog,
+}: {
+  selection: Selection
+  roster: TeamRoster | null
+  cap: Rarity | undefined
+  block: LogBlock | null
+  pending: boolean
+  onClear: () => void
+  onLog: () => void
+}) {
+  const { t } = useTranslation("guildWar")
+  const reasonId = useId()
+  return (
+    <FloatingBar
+      className="sticky bottom-[calc(var(--mobile-nav-height)+1rem)] mr-14 flex flex-col gap-1 p-2"
+      data-testid="guild-war-selection-bar"
+    >
+      <div className="flex items-center gap-2">
+        <StagedTeam cap={cap} overlap roster={roster} selection={selection} />
+        <p aria-live="polite" className="sr-only">
+          {t("select.count", { count: selection.size })}
+        </p>
+        <span className="flex-1" />
+        <IconButton label={t("select.clear")} onClick={onClear} variant="ghost">
+          <X />
+        </IconButton>
+        <Button
+          aria-describedby={block ? reasonId : undefined}
+          disabled={block !== null || pending}
+          onClick={onLog}
+        >
+          {t("select.logAttack")}
+        </Button>
+      </div>
+      {block ? (
+        <BlockReason block={block} className="px-1 text-xs" id={reasonId} />
+      ) : null}
+    </FloatingBar>
+  )
+}
+
+/**
+ * The contextual bar while units are picked (on phones, `PhoneSelectionBar`): the picked units, how many, the cap chips (under and
  * over the defenders' cap), why
  * logging is off, a reminder when no Machine of War is picked but one is free (it scrolls to them
  * and never blocks), Clear selection, Log with details, and Lost and Won, which log the attack at
@@ -69,20 +178,26 @@ export function SelectionBar({
   onQuickLog: (result: "won" | "lost") => void
 }) {
   const { t } = useTranslation("guildWar")
-  const blockText = useLogBlockText()
   const reasonId = useId()
   const isMobile = useIsMobile()
+  if (isMobile) {
+    return (
+      <PhoneSelectionBar
+        block={block}
+        cap={cap}
+        onClear={onClear}
+        onLog={onLogDetails}
+        pending={pending}
+        roster={roster}
+        selection={selection}
+      />
+    )
+  }
   const off = block !== null || pending
   const describedBy = block ? reasonId : undefined
   return (
     <FloatingBar
-      // Above the bottom nav on phones; the nav is not there on desktop.
-      className={cn(
-        "sticky flex flex-wrap items-center gap-x-3 gap-y-2 p-2 pl-4",
-        isMobile
-          ? "bottom-[calc(var(--mobile-nav-height)+0.75rem)]"
-          : "bottom-3"
-      )}
+      className="sticky bottom-3 flex flex-wrap items-center gap-x-3 gap-y-2 p-2 pl-4"
       data-testid="guild-war-selection-bar"
     >
       <StagedTeam cap={cap} roster={roster} selection={selection} />
@@ -90,31 +205,9 @@ export function SelectionBar({
         {t("select.count", { count: selection.size })}
       </p>
       <CapChips cap={cap} roster={roster} selection={selection} />
-      {mowsAvailable.count > 0 ? (
-        <Button
-          className="border-warning-foreground/60 bg-warning text-warning-foreground hover:bg-warning/80"
-          data-testid="guild-war-mow-reminder"
-          onClick={onShowMows}
-          size="sm"
-          variant="outline"
-        >
-          <CircleAlert data-icon="inline-start" />
-          {t(mowsAvailable.fitting ? "select.noMowFit" : "select.noMow", {
-            count: mowsAvailable.count,
-          })}
-        </Button>
-      ) : null}
+      <MowReminder mows={mowsAvailable} onShow={onShowMows} />
       {block ? (
-        <p
-          className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-muted-foreground"
-          data-testid="guild-war-log-blocked"
-          id={reasonId}
-        >
-          {block.reason === "noTokens" ? (
-            <EntityIcon alt="" size="icon" src={guildWarTokenIcon()} />
-          ) : null}
-          {blockText(block)}
-        </p>
+        <BlockReason block={block} className="flex-1 text-sm" id={reasonId} />
       ) : (
         <span className="flex-1" />
       )}

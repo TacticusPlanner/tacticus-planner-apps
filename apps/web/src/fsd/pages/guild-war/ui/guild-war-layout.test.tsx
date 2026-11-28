@@ -49,8 +49,14 @@ function renderAt(path: string) {
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route element={<GuildWarLayout />} path="/guild/war">
-          <Route element={<WarSummary onShowLog={vi.fn()} />} path="offense" />
-          <Route element={<WarSummary onShowLog={vi.fn()} />} path="history" />
+          <Route
+            element={<WarSummary onStartWar={vi.fn()} startDisabled={false} />}
+            path="offense"
+          />
+          <Route
+            element={<WarSummary onStartWar={vi.fn()} startDisabled={false} />}
+            path="history"
+          />
         </Route>
       </Routes>
     </MemoryRouter>
@@ -124,28 +130,43 @@ describe("GuildWarLayout", () => {
     expect(screen.queryByTestId("guild-war-season-not-listed")).toBeNull()
   })
 
-  it("jumps to the attack log from the summary once the war has attacks", async () => {
-    const user = userEvent.setup()
-    api.current.mockResolvedValue({
-      war: war({ tokensUsed: 1, attacks: [{} as GuildWar["attacks"][number]] }),
-    })
-    const onShowLog = vi.fn()
-    render(
-      <MemoryRouter initialEntries={["/guild/war/offense"]}>
-        <Routes>
-          <Route element={<GuildWarLayout />} path="/guild/war">
-            <Route
-              element={<WarSummary onShowLog={onShowLog} />}
-              path="offense"
-            />
-          </Route>
-        </Routes>
-      </MemoryRouter>
-    )
+  it.each([
+    { tokensUsed: 1, inMenu: true },
+    { tokensUsed: 10, inMenu: false },
+  ])(
+    "offers Start new war from the summary (in a menu: $inMenu at $tokensUsed tokens used)",
+    async ({ tokensUsed, inMenu }) => {
+      const user = userEvent.setup()
+      api.current.mockResolvedValue({ war: war({ tokensUsed }) })
+      const onStartWar = vi.fn()
+      render(
+        <MemoryRouter initialEntries={["/guild/war/offense"]}>
+          <Routes>
+            <Route element={<GuildWarLayout />} path="/guild/war">
+              <Route
+                element={
+                  <WarSummary onStartWar={onStartWar} startDisabled={false} />
+                }
+                path="offense"
+              />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      )
 
-    await user.click(
-      await screen.findByRole("button", { name: "Attack log (1)" })
-    )
-    expect(onShowLog).toHaveBeenCalledTimes(1)
-  })
+      if (inMenu) {
+        await user.click(
+          await screen.findByRole("button", { name: "More war actions" })
+        )
+        await user.click(
+          await screen.findByRole("menuitem", { name: "Start new war" })
+        )
+      } else {
+        await user.click(
+          await screen.findByRole("button", { name: "Start new war" })
+        )
+      }
+      expect(onStartWar).toHaveBeenCalledTimes(1)
+    }
+  )
 })

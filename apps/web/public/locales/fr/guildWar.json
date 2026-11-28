@@ -18,7 +18,9 @@
     "level": "Niveau du champ de bataille",
     "levelPlaceholder": "Choisir un niveau",
     "levelStale": "Votre guerre a changé sur un autre appareil. Elle s'affiche telle qu'elle est maintenant.",
-    "levelFailed": "Impossible d'enregistrer le niveau du champ de bataille. Réessayez."
+    "levelFailed": "Impossible d'enregistrer le niveau du champ de bataille. Réessayez.",
+    "edit": "Changer le niveau, la zone ou la rareté",
+    "done": "Terminé"
   },
   "toolbar": {
     "label": "Niveau du champ de bataille, zone et rareté des défenseurs"
@@ -29,8 +31,7 @@
     "results": "Gagnées · perdues",
     "resultsValue": "{{won}} · {{lost}}",
     "unitsLeft": "Personnages restants",
-    "attackLog_one": "Journal des attaques ({{count}})",
-    "attackLog_other": "Journal des attaques ({{count}})"
+    "moreActions": "Autres actions de guerre"
   },
   "history": {
     "empty": "Aucune guerre passée pour l'instant.",
@@ -134,7 +135,8 @@
     "mowsFull_one": "{{count}} machine de guerre choisie",
     "mowsFull_other": "{{count}} machines de guerre choisies",
     "showAll": "Tout afficher ({{count}})",
-    "showLess": "Afficher moins"
+    "showLess": "Afficher moins",
+    "hint": "Choisis jusqu'à 5 personnages et 1 Machine de guerre, puis note le résultat."
   },
   "select": {
     "count_one": "{{count}} sélectionnée",
@@ -156,7 +158,8 @@
     "noMow_one": "Aucune machine de guerre · {{count}} disponible",
     "noMow_other": "Aucune machine de guerre · {{count}} disponibles",
     "noMowFit_one": "Pas de machine de guerre · {{count}} correspond au plafond",
-    "noMowFit_other": "Pas de machine de guerre · {{count}} correspondent au plafond"
+    "noMowFit_other": "Pas de machine de guerre · {{count}} correspondent au plafond",
+    "logAttack": "Noter l'attaque"
   },
   "log": {
     "title": "Noter l'attaque",
@@ -265,5 +268,10 @@
     "overHint": "Au-dessus du plafond {{rarity}} : ils pourraient combattre à un plafond supérieur.",
     "unitRank": "{{name}} : {{rank}} (rang {{rarity}})",
     "unitAbilities": "{{name}} : capacités {{primary}}/{{secondary}} (niveau {{rarity}})"
+  },
+  "recent": {
+    "heading": "Dernières attaques",
+    "seeAll_one": "Toutes les attaques ({{count}})",
+    "seeAll_other": "Toutes les attaques ({{count}})"
   }
 }
