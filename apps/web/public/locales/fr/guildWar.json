@@ -154,7 +154,9 @@
       "noLevel": "Choisissez un niveau du champ de bataille"
     },
     "noMow_one": "Aucune machine de guerre · {{count}} disponible",
-    "noMow_other": "Aucune machine de guerre · {{count}} disponibles"
+    "noMow_other": "Aucune machine de guerre · {{count}} disponibles",
+    "noMowFit_one": "Pas de machine de guerre · {{count}} correspond au plafond",
+    "noMowFit_other": "Pas de machine de guerre · {{count}} correspondent au plafond"
   },
   "log": {
     "title": "Noter l'attaque",
@@ -255,6 +257,6 @@
     "underHint": "Sous le plafond {{rarity}} : leur rang correspond à un plafond inférieur.",
     "overHint": "Au-dessus du plafond {{rarity}} : ils pourraient combattre à un plafond supérieur.",
     "unitRank": "{{name}} : {{rank}} (rang {{rarity}})",
-    "unitRarity": "{{name}} : {{rarity}}"
+    "unitAbilities": "{{name}} : capacités {{primary}}/{{secondary}} (niveau {{rarity}})"
   }
 }

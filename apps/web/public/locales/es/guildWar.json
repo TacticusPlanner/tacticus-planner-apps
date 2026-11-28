@@ -154,7 +154,9 @@
       "noLevel": "Elige un nivel del campo de batalla"
     },
     "noMow_one": "Sin máquina de guerra · {{count}} disponible",
-    "noMow_other": "Sin máquina de guerra · {{count}} disponibles"
+    "noMow_other": "Sin máquina de guerra · {{count}} disponibles",
+    "noMowFit_one": "Sin máquina de guerra · {{count}} encaja en el límite",
+    "noMowFit_other": "Sin máquina de guerra · {{count}} encajan en el límite"
   },
   "log": {
     "title": "Registrar ataque",
@@ -255,6 +257,6 @@
     "underHint": "Bajo el límite {{rarity}}: su rango encaja en un límite inferior.",
     "overHint": "Sobre el límite {{rarity}}: podrían luchar en un límite superior.",
     "unitRank": "{{name}}: {{rank}} (rango {{rarity}})",
-    "unitRarity": "{{name}}: {{rarity}}"
+    "unitAbilities": "{{name}}: habilidades {{primary}}/{{secondary}} (nivel {{rarity}})"
   }
 }

@@ -11,7 +11,7 @@ import type { TeamRoster } from "@/entities/team"
 import { EntityIcon, FloatingBar } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
-import type { LogBlock, Selection } from "../../model/offense"
+import type { FreeMows, LogBlock, Selection } from "../../model/offense"
 import { CapChips } from "./cap-chips"
 import { StagedTeam } from "./staged-team"
 
@@ -59,8 +59,8 @@ export function SelectionBar({
   selection: Selection
   roster: TeamRoster | null
   cap: Rarity | undefined
-  /** Free Machines of War when none is picked; 0 shows no reminder. */
-  mowsAvailable: number
+  /** Free Machines of War when none is picked; a count of 0 shows no reminder. */
+  mowsAvailable: FreeMows
   onShowMows: () => void
   block: LogBlock | null
   pending: boolean
@@ -90,7 +90,7 @@ export function SelectionBar({
         {t("select.count", { count: selection.size })}
       </p>
       <CapChips cap={cap} roster={roster} selection={selection} />
-      {mowsAvailable > 0 ? (
+      {mowsAvailable.count > 0 ? (
         <Button
           className="border-warning-foreground/60 bg-warning text-warning-foreground hover:bg-warning/80"
           data-testid="guild-war-mow-reminder"
@@ -99,7 +99,9 @@ export function SelectionBar({
           variant="outline"
         >
           <CircleAlert data-icon="inline-start" />
-          {t("select.noMow", { count: mowsAvailable })}
+          {t(mowsAvailable.fitting ? "select.noMowFit" : "select.noMow", {
+            count: mowsAvailable.count,
+          })}
         </Button>
       ) : null}
       {block ? (

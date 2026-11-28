@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import type { TeamRosterUnit } from "@/entities/team"
 
-import { capFit, rankCapRarity } from "./cap-fit"
+import { abilityCapRarity, capFit, rankCapRarity } from "./cap-fit"
 
 const unit = (overrides: Partial<TeamRosterUnit>): TeamRosterUnit => ({
   progression: "Legendary:RedFiveStars",
@@ -12,8 +12,12 @@ const unit = (overrides: Partial<TeamRosterUnit>): TeamRosterUnit => ({
   ...overrides,
 })
 
-const mow = (progression: TeamRosterUnit["progression"]) =>
-  unit({ progression, rank: undefined })
+const mow = (abilityLevels: [number, number]) =>
+  unit({
+    progression: "Legendary:RedFiveStars",
+    rank: undefined,
+    abilityLevels,
+  })
 
 describe("capFit", () => {
   it("is over a Rare cap only once the rank reaches Epic's Gold 1", () => {
@@ -55,16 +59,26 @@ describe("capFit", () => {
     expect(capFit("character", unit({ rank: "Stone1" }), "Common")).toBeNull()
   })
 
-  it("judges a Machine of War by its rarity", () => {
-    expect(capFit("mow", mow("Epic:RedOneStar"), "Rare")).toEqual({
-      fit: "over",
-      rarity: "Epic",
-    })
-    expect(capFit("mow", mow("Rare:RedOneStar"), "Epic")).toEqual({
+  it("judges a Machine of War by its ability levels, not its rarity", () => {
+    // A Legendary Machine of War with low abilities fills a lower cap.
+    expect(capFit("mow", mow([20, 20]), "Epic")).toEqual({
       fit: "under",
       rarity: "Rare",
     })
-    expect(capFit("mow", mow("Epic:RedOneStar"), "Epic")).toBeNull()
+    // Both abilities reach Epic's cap (35) on a Rare slot.
+    expect(capFit("mow", mow([35, 40]), "Rare")).toEqual({
+      fit: "over",
+      rarity: "Epic",
+    })
+    // One ability high and one low fits.
+    expect(capFit("mow", mow([40, 20]), "Rare")).toBeNull()
+    expect(capFit("mow", mow([26, 26]), "Rare")).toBeNull()
+  })
+
+  it("finds the rarity whose ability cap a level belongs to", () => {
+    expect(abilityCapRarity(26)).toBe("Rare")
+    expect(abilityCapRarity(27)).toBe("Epic")
+    expect(abilityCapRarity(60)).toBe("Mythic")
   })
 
   it("is null without a synced unit or a cap", () => {

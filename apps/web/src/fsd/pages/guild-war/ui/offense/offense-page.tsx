@@ -38,7 +38,7 @@ import {
 import {
   charactersLeftByRarity,
   deployedZones,
-  freeMowCount,
+  freeMows,
   logBlock,
   offenseTeams,
   teamSelection,
@@ -227,7 +227,7 @@ export function OffensePage() {
   const levels = played.includes(settings.battlefieldLevel)
     ? played
     : [settings.battlefieldLevel, ...played]
-  const freeMows = freeMowCount(selection, roster, deployed)
+  const mowReminder = freeMows(selection, roster, deployed, cap)
 
   const toggle = (unit: PickerUnit) =>
     setSelection((current) => toggleSelection(current, unit.id, unit.kind))
@@ -428,7 +428,7 @@ export function OffensePage() {
         <SelectionBar
           block={block}
           cap={cap}
-          mowsAvailable={freeMows}
+          mowsAvailable={mowReminder}
           onShowMows={() => scrollToSection("guild-war-mows")}
           roster={roster}
           selection={selection}

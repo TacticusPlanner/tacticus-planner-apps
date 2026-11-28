@@ -154,7 +154,9 @@
       "noLevel": "Pick a battlefield level"
     },
     "noMow_one": "No Machine of War · {{count}} available",
-    "noMow_other": "No Machine of War · {{count}} available"
+    "noMow_other": "No Machine of War · {{count}} available",
+    "noMowFit_one": "No Machine of War · {{count}} fits the cap",
+    "noMowFit_other": "No Machine of War · {{count}} fit the cap"
   },
   "log": {
     "title": "Log attack",
@@ -255,6 +257,6 @@
     "underHint": "Under the {{rarity}} cap: their rank fits a lower cap.",
     "overHint": "Over the {{rarity}} cap: they could fight at a higher cap.",
     "unitRank": "{{name}}: {{rank}} ({{rarity}} rank)",
-    "unitRarity": "{{name}}: {{rarity}}"
+    "unitAbilities": "{{name}}: abilities {{primary}}/{{secondary}} ({{rarity}} level)"
   }
 }

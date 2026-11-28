@@ -154,7 +154,9 @@
       "noLevel": "Wähle eine Schlachtfeldstufe"
     },
     "noMow_one": "Keine Kriegsmaschine · {{count}} verfügbar",
-    "noMow_other": "Keine Kriegsmaschine · {{count}} verfügbar"
+    "noMow_other": "Keine Kriegsmaschine · {{count}} verfügbar",
+    "noMowFit_one": "Keine Kriegsmaschine · {{count}} passt zur Obergrenze",
+    "noMowFit_other": "Keine Kriegsmaschine · {{count}} passen zur Obergrenze"
   },
   "log": {
     "title": "Angriff erfassen",
@@ -255,6 +257,6 @@
     "underHint": "Unter der {{rarity}}-Grenze: Ihr Rang passt zu einer niedrigeren Grenze.",
     "overHint": "Über der {{rarity}}-Grenze: Sie könnten bei einer höheren Grenze kämpfen.",
     "unitRank": "{{name}}: {{rank}} ({{rarity}}-Rang)",
-    "unitRarity": "{{name}}: {{rarity}}"
+    "unitAbilities": "{{name}}: Fähigkeiten {{primary}}/{{secondary}} ({{rarity}}-Stufe)"
   }
 }
