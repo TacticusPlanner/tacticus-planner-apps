@@ -308,8 +308,7 @@ export function OffensePage() {
     else scrollToSection("guild-war-units")
   }
   const repeat = (attack: GuildWarAttack) => {
-    pageTarget.markLevelPicked()
-    pageTarget.setZoneId(zoneKindId(season, attack.zoneId))
+    pageTarget.pickTarget(zoneKindId(season, attack.zoneId))
     pageTarget.setRarity(attack.rarityCap)
     repeating.start(attack)
     // With a team already picked the attack opens; else the page goes to the units to pick one.
@@ -355,8 +354,9 @@ export function OffensePage() {
       {
         onSuccess: () => {
           setSelection(new Map())
-          // A new war starts with no level or zone picked.
+          // A new war starts with no level or zone picked, and nothing to attack again.
           pageTarget.resetPicks()
+          repeating.clear()
           toast.success(t("startWar.started"))
         },
         onError: () => toast.error(t("startWar.failed")),

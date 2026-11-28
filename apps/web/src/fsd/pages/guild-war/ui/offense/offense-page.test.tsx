@@ -12,6 +12,7 @@ import {
   seedPlayerData,
 } from "@/test/seed"
 import { setViewportWidth } from "@/test/viewport"
+import { deletePlayerDataDatabase } from "@workspace/player-data/testing"
 
 import type { GuildWar, GuildWarAttack } from "../../model/types"
 
@@ -623,6 +624,52 @@ describe("OffensePage", () => {
     )
   })
 
+  it("stops attacking again once another rarity is picked, and a quick log notes no enemy", async () => {
+    const user = userEvent.setup()
+    const lost = attack({
+      zoneId: "Armoury",
+      rarityCap: "Epic",
+      result: "lost",
+      enemy: {
+        characters: [
+          { unitId: "ultraTigurius", rarity: "Epic", rank: null, state: null },
+        ],
+        mow: null,
+        buffIds: [],
+        boardId: null,
+      },
+    })
+    api.current.mockResolvedValue({
+      war: war({
+        tokensUsed: 1,
+        deployedUnitIds: ["ultraTitus"],
+        attacks: [lost],
+      }),
+    })
+    api.createAttack.mockResolvedValue(war({ tokensUsed: 2 }))
+    renderOffense()
+
+    await user.click(
+      within(await screen.findByTestId("guild-war-recent")).getByRole(
+        "button",
+        { name: "Attack again" }
+      )
+    )
+    await screen.findByTestId("guild-war-repeat-banner")
+    await user.click(
+      screen.getByRole("combobox", { name: "Defenders' rarity" })
+    )
+    await user.click(await screen.findByRole("option", { name: /Legendary/ }))
+    expect(screen.queryByTestId("guild-war-repeat-banner")).toBeNull()
+
+    await user.click(await tile("ultraCalgar"))
+    await user.click(screen.getByRole("button", { name: "Won" }))
+    await waitFor(() => expect(api.createAttack).toHaveBeenCalledTimes(1))
+    expect(api.createAttack).toHaveBeenCalledWith(
+      expect.objectContaining({ result: "won", enemy: null })
+    )
+  })
+
   it("offers the same enemy after a lost attack at the same target, and can start from nothing", async () => {
     const user = userEvent.setup()
     const lost = attack({
@@ -806,6 +853,8 @@ describe("OffensePage", () => {
     )
     await user.keyboard("{Escape}")
     await waitFor(() => expect(tileOf("ultraTigurius")).toBeDefined())
+    // A search is not a filter: Clear filters keeps it.
+    await user.type(screen.getByRole("searchbox"), "Tig")
     await user.click(screen.getByRole("button", { name: "Filters, 1 active" }))
 
     await user.click(
@@ -814,6 +863,26 @@ describe("OffensePage", () => {
     await user.keyboard("{Escape}")
     await waitFor(() => expect(tileOf("ultraTigurius")).toBeUndefined())
     expect(screen.getByRole("button", { name: "Filters" })).toBeInTheDocument()
+    expect(screen.getByRole("searchbox")).toHaveValue("Tig")
+  })
+
+  it("without a synced roster, shows every unit and keeps Show locked units on", async () => {
+    const user = userEvent.setup()
+    await deletePlayerDataDatabase()
+    api.current.mockResolvedValue({ war: war() })
+    renderOffense()
+
+    await tile("ultraTigurius")
+    // Nothing is known to be locked, so it is not counted as a filter.
+    await user.click(screen.getByRole("button", { name: "Filters" }))
+    const showLocked = await screen.findByRole("switch", {
+      name: "Show locked units",
+    })
+    expect(showLocked).toBeChecked()
+    expect(showLocked).toBeDisabled()
+    expect(
+      screen.getByText("Sync your roster to hide locked units.")
+    ).toBeVisible()
   })
 
   it("shows 12 characters on phones until Show all, and every match for a search", async () => {
@@ -989,8 +1058,15 @@ describe("OffensePage", () => {
       screen.getByRole("button", { name: "Change level, zone or rarity" })
     )
     expect(screen.getByRole("combobox", { name: "Zone" })).toBeVisible()
+    // Focus moves into the fields, and back to the edit button once done.
+    expect(
+      screen.getByRole("combobox", { name: "Battlefield level" })
+    ).toHaveFocus()
     await user.click(screen.getByRole("button", { name: "Done" }))
     expect(screen.queryByRole("combobox", { name: "Zone" })).toBeNull()
+    expect(
+      screen.getByRole("button", { name: "Change level, zone or rarity" })
+    ).toHaveFocus()
 
     await user.click(await tile("ultraCalgar"))
     const bar = screen.getByTestId("guild-war-selection-bar")

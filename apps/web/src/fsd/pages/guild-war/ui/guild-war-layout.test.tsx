@@ -131,11 +131,13 @@ describe("GuildWarLayout", () => {
   })
 
   it.each([
-    { tokensUsed: 1, inMenu: true },
-    { tokensUsed: 10, inMenu: false },
+    { tokensUsed: 1, inMenu: true, disabled: false },
+    { tokensUsed: 10, inMenu: false, disabled: false },
+    { tokensUsed: 1, inMenu: true, disabled: true },
+    { tokensUsed: 10, inMenu: false, disabled: true },
   ])(
-    "offers Start new war from the summary (in a menu: $inMenu at $tokensUsed tokens used)",
-    async ({ tokensUsed, inMenu }) => {
+    "offers Start new war from the summary (in a menu: $inMenu at $tokensUsed tokens used, disabled: $disabled)",
+    async ({ tokensUsed, inMenu, disabled }) => {
       const user = userEvent.setup()
       api.current.mockResolvedValue({ war: war({ tokensUsed }) })
       const onStartWar = vi.fn()
@@ -145,7 +147,10 @@ describe("GuildWarLayout", () => {
             <Route element={<GuildWarLayout />} path="/guild/war">
               <Route
                 element={
-                  <WarSummary onStartWar={onStartWar} startDisabled={false} />
+                  <WarSummary
+                    onStartWar={onStartWar}
+                    startDisabled={disabled}
+                  />
                 }
                 path="offense"
               />
@@ -158,15 +163,20 @@ describe("GuildWarLayout", () => {
         await user.click(
           await screen.findByRole("button", { name: "More war actions" })
         )
-        await user.click(
-          await screen.findByRole("menuitem", { name: "Start new war" })
+      }
+      const action = inMenu
+        ? await screen.findByRole("menuitem", { name: "Start new war" })
+        : await screen.findByRole("button", { name: "Start new war" })
+      if (disabled) {
+        // Radix marks a disabled menu item with aria-disabled; a button is disabled outright.
+        expect(action).toHaveAttribute(
+          inMenu ? "aria-disabled" : "disabled",
+          inMenu ? "true" : ""
         )
       } else {
-        await user.click(
-          await screen.findByRole("button", { name: "Start new war" })
-        )
+        await user.click(action)
       }
-      expect(onStartWar).toHaveBeenCalledTimes(1)
+      expect(onStartWar).toHaveBeenCalledTimes(disabled ? 0 : 1)
     }
   )
 })

@@ -5,29 +5,50 @@ import type { GuildWarSeason } from "./season"
 /** A `{[variable]}` slot, with the "%" the game writes after it when there is one. */
 const SLOT = /\{\[(\w+)\]\}(%?)/g
 
+/** How a growing value's later levels are worded: its step per level ("(+1 per level)"), or, when
+ *  the steps differ, its level 2 value ("(3 at level 2)"). */
+export interface BuffLevelWording {
+  perLevel: (step: string) => string
+  atLevel2: (value: string) => string
+}
+
+/** Whether every level adds the same amount, so one step per level holds for all of them. */
+function growsEvenly(values: readonly number[]): boolean {
+  const steps = values
+    .slice(1)
+    .map((value, index) => value - (values[index] ?? value))
+  return steps.every((step) => step === steps[0])
+}
+
 /**
  * A number the game ships for every buff level, as the defenders meet it with one zone giving the
  * buff: its level 1 value ("2"). When the value grows with the level (each further zone giving the
- * buff adds one), the step to level 2 follows, worded by `perLevel` ("2 (+1 per level)"). The war's
- * battlefield level does not change it.
+ * buff adds one), its step per level follows when every level adds the same ("2 (+1 per level)"),
+ * else its level 2 value ("2 (3 at level 2)"), so the hint never claims a step later levels break.
+ * The war's battlefield level does not change it.
  */
 function figure(
   values: readonly number[] | undefined,
   unit: string,
-  perLevel: (step: string) => string
+  wording: BuffLevelWording
 ): string | undefined {
   const [first, second] = values ?? []
-  if (first === undefined) return undefined
+  if (first === undefined || !values) return undefined
   const value = `${first}${unit}`
-  if (second === undefined || second === first) return value
+  if (second === undefined || values.every((entry) => entry === first)) {
+    return value
+  }
+  if (!growsEvenly(values)) {
+    return `${value} ${wording.atLevel2(`${second}${unit}`)}`
+  }
   const step = second - first
-  return `${value} ${perLevel(`${step > 0 ? "+" : ""}${step}${unit}`)}`
+  return `${value} ${wording.perLevel(`${step > 0 ? "+" : ""}${step}${unit}`)}`
 }
 
 /**
  * A buff's description with its `{[variable]}` slots filled from the season's buff abilities: the
  * ability for the defenders' rarity when the game keys them by rarity, else its only one. Each slot
- * shows its level 1 value and, when it grows, its step per level (`perLevel` words it). A slot the
+ * shows its level 1 value and, when it grows, how later levels differ (`wording`). A slot the
  * season gives no value for reads "?". Undefined without a description.
  */
 export function fillBuffDescription(
@@ -35,7 +56,7 @@ export function fillBuffDescription(
   season: GuildWarSeason | undefined,
   buffId: string,
   rarity: Rarity | undefined,
-  perLevel: (step: string) => string
+  wording: BuffLevelWording
 ): string | undefined {
   if (!template) return undefined
   const abilities =
@@ -47,6 +68,6 @@ export function fillBuffDescription(
   return template.replaceAll(
     SLOT,
     (_, name: string, unit: string) =>
-      figure(ability?.variables[name], unit, perLevel) ?? `?${unit}`
+      figure(ability?.variables[name], unit, wording) ?? `?${unit}`
   )
 }

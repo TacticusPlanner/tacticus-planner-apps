@@ -6,7 +6,10 @@ import { required } from "@/shared/lib"
 import { fillBuffDescription } from "./buff-description"
 
 const seasonA = required(guildWarFixture[0], "season A")
-const perLevel = (step: string) => `(${step} per level)`
+const wording = {
+  perLevel: (step: string) => `(${step} per level)`,
+  atLevel2: (value: string) => `(${value} at level 2)`,
+}
 
 describe("fillBuffDescription", () => {
   it("fills a value the game keeps the same at every level", () => {
@@ -16,7 +19,7 @@ describe("fillBuffDescription", () => {
         seasonA,
         "EnvFortified_Local",
         undefined,
-        perLevel
+        wording
       )
     ).toBe("10% Armour and 10% Damage.")
   })
@@ -28,9 +31,38 @@ describe("fillBuffDescription", () => {
         seasonA,
         "EnvArmourSupplies_Regional",
         "Legendary",
-        perLevel
+        wording
       )
     ).toBe("10% (+5% per level) increased Armour.")
+  })
+
+  it("gives the level 2 value instead of a step when the levels grow unevenly", () => {
+    const uneven = {
+      ...seasonA,
+      buffs: seasonA.buffs.map((buff) =>
+        buff.id === "EnvArmourSupplies_Regional"
+          ? {
+              ...buff,
+              abilities: buff.abilities.map((ability) => ({
+                ...ability,
+                variables: {
+                  ...ability.variables,
+                  extraArmorPct: [10, 15, 25],
+                },
+              })),
+            }
+          : buff
+      ),
+    }
+    expect(
+      fillBuffDescription(
+        "{[extraArmorPct]}% increased Armour.",
+        uneven,
+        "EnvArmourSupplies_Regional",
+        "Legendary",
+        wording
+      )
+    ).toBe("10% (15% at level 2) increased Armour.")
   })
 
   it("takes the ability of the defenders' rarity when the game keys them by rarity", () => {
@@ -40,7 +72,7 @@ describe("fillBuffDescription", () => {
         seasonA,
         "EnvGarrison_Global",
         "Uncommon",
-        perLevel
+        wording
       )
     ).toBe("Level 9")
     expect(
@@ -49,7 +81,7 @@ describe("fillBuffDescription", () => {
         seasonA,
         "EnvGarrison_Global",
         "Common",
-        perLevel
+        wording
       )
     ).toBe("Level 4")
   })
@@ -61,17 +93,11 @@ describe("fillBuffDescription", () => {
         seasonA,
         "EnvFortified_Local",
         undefined,
-        perLevel
+        wording
       )
     ).toBe("?%")
     expect(
-      fillBuffDescription(
-        "",
-        seasonA,
-        "EnvFortified_Local",
-        undefined,
-        perLevel
-      )
+      fillBuffDescription("", seasonA, "EnvFortified_Local", undefined, wording)
     ).toBeUndefined()
   })
 })

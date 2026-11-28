@@ -95,6 +95,16 @@ export function usePageTarget(
     setPicksWar(warId ?? NONE)
     if (!current) setStoredZone(NONE)
   }, [setStoredLevel, setPicksWar, setStoredZone, warId, current])
+  /** Picks the zone and marks the level picked in one go (Attack again), so neither undoes the
+   *  other when the picks came from another war. */
+  const pickTarget = useCallback(
+    (next: string) => {
+      setStoredZone(next)
+      setStoredLevel(PICKED)
+      setPicksWar(warId ?? NONE)
+    },
+    [setStoredZone, setStoredLevel, setPicksWar, warId]
+  )
   const resetPicks = useCallback(() => {
     setStoredZone(NONE)
     setStoredLevel(NONE)
@@ -110,6 +120,7 @@ export function usePageTarget(
     setZoneId,
     levelPicked,
     markLevelPicked,
+    pickTarget,
     resetPicks,
     rarities,
     target,

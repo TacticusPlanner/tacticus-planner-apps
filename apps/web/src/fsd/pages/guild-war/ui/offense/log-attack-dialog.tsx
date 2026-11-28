@@ -324,8 +324,9 @@ export function LogAttackDialog({
   const [details, setDetails] = useState(initial)
   const [enemyOpen, setEnemyOpen] = useState(initial.enemy !== NO_DETAILS.enemy)
   const [sameEnemy, setSameEnemy] = useState(continued !== null)
+  // A continued attack keeps the buffs its enemy was noted with; one that noted no enemy has none.
   const [buffsTouched, setBuffsTouched] = useState(
-    editing !== null || continued !== null
+    editing !== null || Boolean(continued?.enemy)
   )
   const dialogTarget = useDialogTarget(subject, season, battlefieldLevel)
   const { target, saveTarget } = dialogTarget

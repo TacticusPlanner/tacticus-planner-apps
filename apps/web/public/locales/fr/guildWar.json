@@ -2,6 +2,7 @@
   "season": "Saison {{name}}",
   "level": "Niveau {{level}}",
   "buffPerLevel": "({{step}} par niveau)",
+  "buffAtLevel2": "({{value}} au niveau 2)",
   "page": {
     "loading": "Chargement de votre guerre",
     "loadError": "Impossible de charger votre guerre.",
