@@ -50,9 +50,9 @@ describe("localIsoDate", () => {
   })
 })
 
-describe("localToday", () => {
-  const isoDay = (date: Date) => date.toISOString().slice(0, 10)
+const isoDay = (date: Date) => date.toISOString().slice(0, 10)
 
+describe("localToday", () => {
   it("is the viewer's day east of UTC before local 08:00, where UTC is still yesterday", () => {
     vi.stubEnv("TZ", "Asia/Shanghai")
     try {

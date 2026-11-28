@@ -467,7 +467,9 @@ export function buildCombinedGoalSpecs(params: {
         config: {
           // Only a Machine of War Ability card offers a strategy. The shared form value can still hold
           // one picked on a Rank card, and the API rejects it on a character Ability goal (#671).
-          farmingStrategy: params.isMow ? params.farmingStrategy : "TotalUpgrades",
+          farmingStrategy: params.isMow
+            ? params.farmingStrategy
+            : "TotalUpgrades",
           ...(params.isMow ? mythicMaterialSources : {}),
           ability: {
             activeStart: params.abilityActiveStart,

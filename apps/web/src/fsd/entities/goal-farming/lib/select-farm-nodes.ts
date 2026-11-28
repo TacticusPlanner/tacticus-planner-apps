@@ -108,11 +108,12 @@ function pickFarmNodes(
   }
   return {
     candidates,
-    nodes: cheapest.toSorted(
-      (a, b) =>
-        Number(a.manual ?? false) - Number(b.manual ?? false) ||
-        (b.expectedGold ?? -1) - (a.expectedGold ?? -1)
-    ),
+    nodes: cheapest.toSorted((a, b) => {
+      const byManual = Number(a.manual ?? false) - Number(b.manual ?? false)
+      return byManual === 0
+        ? (b.expectedGold ?? -1) - (a.expectedGold ?? -1)
+        : byManual
+    }),
   }
 }
 

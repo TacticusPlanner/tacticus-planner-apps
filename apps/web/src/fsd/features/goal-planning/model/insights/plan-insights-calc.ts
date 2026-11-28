@@ -398,11 +398,7 @@ export function computePlanInsights(params: {
     for (const [id, count] of ownedShortfall(goal, allocation)) {
       missingById.set(id, (missingById.get(id) ?? 0) + count)
     }
-    const net = netGoalNeeds(
-      goal,
-      allocation,
-      estimateResults.get(goal.goalId)
-    )
+    const net = netGoalNeeds(goal, allocation, estimateResults.get(goal.goalId))
     for (const [id, count] of net) {
       // Only true upgrade ids carry an upgrade rarity; shard ids fall through.
       const rarity = params.upgradesById.get(id as UpgradeId)?.rarity
