@@ -7,11 +7,14 @@ export const BOARD_ART_SIZE = 512
 
 /**
  * Where the game's board art draws its grid, by the visual board's size (`columns`x`rows`), at
- * `BOARD_ART_SIZE`. The art shows flat-top hexes: visual column c, row r sits at
- * `originX + c * columnStep`, `originY - r * rowStep`, odd columns half a row higher. The camera
- * looks down at an angle, so a row is not as tall as a regular hex would be. Raised hexes are drawn
- * in place, not lifted, so the outlines never overlap. Fitted to the Guild War pool's water hexes
- * against the transparent water of their art. A size not listed gets no overlay.
+ * `BOARD_ART_SIZE`. The art is the game's own battle view (the deploy screen shows it scaled, with
+ * no other distortion) and draws flat-top hexes: visual column c, row r at ground level sits at
+ * `originX + c * columnStep`, `originY - r * rowStep`, odd columns half a row higher, and each level
+ * above the ground `risePerLevel` higher (a raised platform's top shows higher on the art). The
+ * camera looks down at an angle, so a row is not as tall as a regular hex would be. Fitted against
+ * the game: 13x15 to the deploy screen's deployment hexes, mapped onto its art, and 13x14 to its
+ * art's border notches (one per row, half a column outside the grid) and raised platform rims. A
+ * size not listed gets no overlay.
  */
 const ART_FITS: Record<
   string,
@@ -20,12 +23,27 @@ const ART_FITS: Record<
     originY: number
     columnStep: number
     rowStep: number
+    risePerLevel: number
   }
 > = {
-  "13x14": { originX: 38.2, originY: 523, columnStep: 36.4, rowStep: 39.3 },
-  "13x15": { originX: 23.4, originY: 485.5, columnStep: 37.3, rowStep: 31.5 },
+  "13x14": {
+    originX: 25.2,
+    originY: 519.7,
+    columnStep: 38.4,
+    rowStep: 39.6,
+    risePerLevel: 6.1,
+  },
+  "13x15": {
+    originX: 47.8,
+    originY: 503.4,
+    columnStep: 34.5,
+    rowStep: 35.5,
+    risePerLevel: 5.5,
+  },
 }
 
+// Elevation 2 is the ground; water sits a level below it, platforms one or two above.
+const GROUND = 2
 // The picture is cropped to the grid plus half a hex on every side.
 const MARGIN_HEXES = 0.5
 
@@ -62,8 +80,12 @@ export function boardOverlay(board: GuildWarBoard): BoardOverlay | undefined {
   const attackers = new Set(
     board.attackerSpawns.map((cell) => cellKey(cell.column, cell.row))
   )
+  // The game fills the defender's spawn points in order, one per unit, and a side fields as many
+  // units as the attacker has spawn points: the rest are spares the deploy screen never uses.
   const defenders = new Set(
-    board.defenderSpawns.map((cell) => cellKey(cell.column, cell.row))
+    board.defenderSpawns
+      .slice(0, board.attackerSpawns.length)
+      .map((cell) => cellKey(cell.column, cell.row))
   )
   const kindOf = (tile: GuildWarBoard["tiles"][number]): BoardHexKind => {
     const key = cellKey(tile.column, tile.row)
@@ -75,12 +97,15 @@ export function boardOverlay(board: GuildWarBoard): BoardOverlay | undefined {
   // A flat-top hex is 4/3 of a column step wide (neighbouring columns interlock) and a row tall.
   const halfWidth = (2 / 3) * fit.columnStep
   const halfHeight = fit.rowStep / 2
-  const corners = (column: number, row: number) => {
+  const corners = (column: number, row: number, elevation: number) => {
     const visualColumn = column + board.visualFirstColumn
     const visualRow =
       row + board.visualFirstRow + (visualColumn % 2 === 1 ? 0.5 : 0)
     const x = fit.originX + visualColumn * fit.columnStep
-    const y = fit.originY - visualRow * fit.rowStep
+    const y =
+      fit.originY -
+      visualRow * fit.rowStep -
+      (elevation - GROUND) * fit.risePerLevel
     return [
       [x + halfWidth, y],
       [x + halfWidth / 2, y + halfHeight],
@@ -95,7 +120,7 @@ export function boardOverlay(board: GuildWarBoard): BoardOverlay | undefined {
     column: tile.column,
     row: tile.row,
     kind: kindOf(tile),
-    corners: corners(tile.column, tile.row),
+    corners: corners(tile.column, tile.row, tile.elevation),
   }))
 
   const xs = hexes.flatMap((hex) => hex.corners.map(([x]) => x))

@@ -62,7 +62,13 @@ function MapViewer({
     >
       <ResponsiveDialogHeader>
         <ResponsiveDialogTitle>
-          {t("enemy.mapOption", { number: index + 1 })}
+          {t("enemy.mapOption", { number: index + 1 })}{" "}
+          <span
+            className="font-normal text-muted-foreground"
+            data-testid="guild-war-map-name"
+          >
+            · {map.boardId}
+          </span>
         </ResponsiveDialogTitle>
       </ResponsiveDialogHeader>
       <ResponsiveDialogBody>
@@ -169,6 +175,13 @@ export function MapPicker({
                     {index + 1}
                   </span>
                 )}
+                {/* The game's board name, so a board can be told apart and looked up by it. */}
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 bottom-0 truncate bg-background/80 px-1 text-xs text-foreground"
+                >
+                  {map.boardId}
+                </span>
               </ToggleGroupItem>
               {image ? (
                 <IconButton

@@ -490,8 +490,9 @@ describe("OffensePage", () => {
       "href",
       "/game_catalog/curated/guild_war_boards/C1_37.webp"
     )
-    // A tile marks only C1_37's 5 attacker, 20 defender and 5 blocked hexes.
-    expect(within(board).getAllByTestId("guild-war-board-hex")).toHaveLength(30)
+    // A tile marks only C1_37's 5 attacker, 5 defender and 5 blocked hexes, and names the board.
+    expect(within(board).getAllByTestId("guild-war-board-hex")).toHaveLength(15)
+    expect(board).toHaveTextContent("C1_37")
     await user.click(board)
     expect(board).toHaveAttribute("data-state", "on")
     // A board's magnifier opens it large; Next and Pick this map pick another from there.
@@ -499,6 +500,9 @@ describe("OffensePage", () => {
       within(dialog).getByRole("button", { name: "Zoom in on map 1" })
     )
     const viewer = await screen.findByTestId("guild-war-map-viewer")
+    expect(within(viewer).getByTestId("guild-war-map-name")).toHaveTextContent(
+      "EC1_09"
+    )
     const large = within(viewer).getByRole("img", { name: "Map 1" })
     expect(within(large).getByTestId("guild-war-board-art")).toHaveAttribute(
       "href",
