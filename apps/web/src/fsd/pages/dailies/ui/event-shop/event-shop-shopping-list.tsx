@@ -537,15 +537,18 @@ function ListRow({
           </Button>
         </div>
       ) : entry.state === "upcoming" ? (
+        // Short label so the name and date keep the width on a phone (#817); the count is already in
+        // the status line and stays in the accessible name. Below sm the label may wrap to two lines.
         <Button
-          className={cn("shrink-0", TOUCH_SM)}
+          aria-label={t("slot.markBought", { count: quantity })}
+          className="shrink-0 max-sm:h-auto max-sm:max-w-24 max-sm:py-1 max-sm:leading-tight max-sm:whitespace-normal"
           data-testid={`event-shop-row-bought-${entry.dayIndex}-${ref.slotIndex}`}
           disabled={disabled}
           onClick={() => controller.markBought(ref)}
           size="sm"
           variant="outline"
         >
-          {t("slot.markBought", { count: quantity })}
+          {t("list.markBought")}
         </Button>
       ) : null}
       <DropdownMenu>

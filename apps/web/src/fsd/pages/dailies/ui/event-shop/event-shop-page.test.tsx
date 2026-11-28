@@ -809,6 +809,15 @@ describe("shopping list", () => {
     })
   })
 
+  it("keeps an upcoming row's button short and names the count for screen readers", () => {
+    storedPlan = plan([cartEntry("FRI", 2, "abilityTokenUncommon_Imperial", 2)])
+    renderPage("/plan/event-shop/october-2026")
+
+    const button = screen.getByTestId("event-shop-row-bought-4-2")
+    expect(button).toHaveTextContent("list.markBought")
+    expect(button).toHaveAccessibleName('slot.markBought:{"count":2}')
+  })
+
   it("marks all of today bought", async () => {
     storedPlan = plan([cartEntry("THU", 2, "abilityTokenUncommon_Imperial", 2)])
     renderPage("/plan/event-shop/october-2026")
