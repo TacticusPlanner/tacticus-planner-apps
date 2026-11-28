@@ -45,7 +45,28 @@ describe("ownedShortfall", () => {
 })
 
 describe("netGoalNeeds", () => {
+  const supplying = (supplied: number) =>
+    ({
+      ...estimate,
+      flatSupplyTotal: new Map([[vbm, supplied]]),
+    }) as unknown as EstimateOutcome
+
   it("also takes off the shop supply the plan projects, for what campaigns still farm", () => {
     expect(netGoalNeeds(goal, allocation, estimate).get(vbm)).toBe(5)
   })
+
+  it("keeps the owned shortfall when the goal has no estimate or a blocked one", () => {
+    const blocked = { status: "Blocked" } as unknown as EstimateOutcome
+    expect(netGoalNeeds(goal, allocation, undefined).get(vbm)).toBe(336)
+    expect(netGoalNeeds(goal, allocation, blocked).get(vbm)).toBe(336)
+  })
+
+  it.each([336, 400])(
+    "drops a resource the supply fully covers (%i supplied)",
+    (supplied) => {
+      expect(netGoalNeeds(goal, allocation, supplying(supplied)).has(vbm)).toBe(
+        false
+      )
+    }
+  )
 })
