@@ -1,6 +1,7 @@
 {
   "season": "Temporada {{name}}",
   "level": "Nivel {{level}}",
+  "buffPerLevel": "({{step}} por nivel)",
   "page": {
     "loading": "Cargando tu guerra",
     "loadError": "No se pudo cargar tu guerra.",

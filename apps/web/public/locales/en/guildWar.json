@@ -1,6 +1,7 @@
 {
   "season": "Season {{name}}",
   "level": "Level {{level}}",
+  "buffPerLevel": "({{step}} per level)",
   "page": {
     "loading": "Loading your war",
     "loadError": "Couldn't load your war.",

@@ -1,6 +1,7 @@
 {
   "season": "Saison {{name}}",
   "level": "Stufe {{level}}",
+  "buffPerLevel": "({{step}} pro Stufe)",
   "page": {
     "loading": "Dein Krieg wird geladen",
     "loadError": "Dein Krieg konnte nicht geladen werden.",
