@@ -574,7 +574,7 @@ export function computePlanInsights(params: {
   const onslaughtDays = onslaughtTokens > 0 ? planOnslaughtDays : 0
   let onslaughtWaitDate: string | null = null
   if (planOnslaughtDays > 0) {
-    const onslaughtDate = new Date()
+    const onslaughtDate = new Date(referenceDate)
     onslaughtDate.setUTCDate(
       onslaughtDate.getUTCDate() + Math.ceil(planOnslaughtDays)
     )
