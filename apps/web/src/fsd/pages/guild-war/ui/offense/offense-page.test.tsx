@@ -717,6 +717,49 @@ describe("OffensePage", () => {
     )
   })
 
+  it("keeps the zone's own buff when attacking again after an attack that noted no enemy", async () => {
+    const user = userEvent.setup()
+    const lost = attack({
+      zoneId: "Armoury",
+      rarityCap: "Epic",
+      result: "lost",
+    })
+    api.current.mockResolvedValue({
+      war: war({
+        tokensUsed: 1,
+        deployedUnitIds: ["ultraTitus"],
+        attacks: [lost],
+      }),
+    })
+    renderOffense()
+
+    await user.click(
+      within(await screen.findByTestId("guild-war-recent")).getByRole(
+        "button",
+        { name: "Attack again" }
+      )
+    )
+    await user.click(await tile("ultraCalgar"))
+    await user.click(screen.getByRole("button", { name: "Log with details" }))
+    const dialog = await screen.findByTestId("guild-war-log-dialog")
+    await user.click(
+      within(dialog).getByRole("button", { name: "Enemy details (optional)" })
+    )
+    const buff = within(dialog).getByTestId(
+      "guild-war-buff-EnvArmourSupplies_Regional"
+    )
+    expect(buff).toBeChecked()
+    const same = within(dialog).getByRole("switch", {
+      name: "Same enemy as before",
+    })
+    await user.click(same)
+    await user.click(same)
+    expect(same).toBeChecked()
+    expect(
+      within(dialog).getByTestId("guild-war-buff-EnvArmourSupplies_Regional")
+    ).toBeChecked()
+  })
+
   it("needs a level and a zone before an attack can be logged", async () => {
     const user = userEvent.setup()
     api.current.mockResolvedValue({ war: war() })
@@ -1084,6 +1127,35 @@ describe("OffensePage", () => {
       })
     )
     expect(within(dialog).getByRole("button", { name: "Done" })).toBeVisible()
+  })
+
+  it("on phones, Change focuses the first field it can while a level is saving", async () => {
+    const user = userEvent.setup()
+    setViewportWidth(390)
+    api.current.mockResolvedValue({ war: war() })
+    // The level save never settles, so the level stays disabled.
+    api.setCurrent.mockReturnValue(new Promise(() => {}))
+    pickTarget()
+    renderOffense()
+
+    const change = await screen.findByRole("button", {
+      name: "Change level, zone or rarity",
+    })
+    await user.click(change)
+    await user.click(
+      screen.getByRole("combobox", { name: "Battlefield level" })
+    )
+    await user.click(await screen.findByRole("option", { name: "Level 3" }))
+    await waitFor(() =>
+      expect(
+        screen.getByRole("combobox", { name: "Battlefield level" })
+      ).toBeDisabled()
+    )
+    await user.click(screen.getByRole("button", { name: "Done" }))
+    await user.click(
+      screen.getByRole("button", { name: "Change level, zone or rarity" })
+    )
+    expect(screen.getByRole("combobox", { name: "Zone" })).toHaveFocus()
   })
 
   it("shows the latest 2 attacks under the summary and goes to the full log", async () => {

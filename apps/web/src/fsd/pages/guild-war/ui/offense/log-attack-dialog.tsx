@@ -492,8 +492,9 @@ export function LogAttackDialog({
                   checked={sameEnemy}
                   onCheckedChange={(on) => {
                     setSameEnemy(on)
-                    // Off starts from nothing again, with the zone's own buff following the zone.
-                    setBuffsTouched(on)
+                    // Off starts from nothing again, with the zone's own buff following the zone;
+                    // so does on when the earlier attack noted no enemy.
+                    setBuffsTouched(on && Boolean(continued.enemy))
                     set({ enemy: on ? survivingEnemy(continued) : EMPTY_ENEMY })
                   }}
                 />

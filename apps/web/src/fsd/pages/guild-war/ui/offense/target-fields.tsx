@@ -249,7 +249,7 @@ export function CollapsibleTargetFields(
   const focusOnSwitch = (element: HTMLElement | null) => {
     if (!element || !switched.current) return
     switched.current = false
-    element.querySelector<HTMLElement>("button")?.focus()
+    element.querySelector<HTMLElement>("button:not(:disabled)")?.focus()
   }
   const switchTo = (next: boolean) => {
     switched.current = true
