@@ -49,6 +49,7 @@ type NavLabelKey =
   | "legendaryEvents.tabs.masterTable"
   | "legendaryEvents.tabs.tierList"
   | "guild.tabs.members"
+  | "guild.tabs.performance"
   | "guild.tabs.settings"
   | "guild.tabs.warOffense"
   | "guild.tabs.warHistory"
@@ -389,6 +390,14 @@ export const navItems: NavItem[] = [
         artSrc: gameMenuIcon("guild"),
         labelKey: "guild.tabs.members",
         descriptionKey: "guild.tabs.membersDescription",
+        groupLabelKey: "guild.groups.guild",
+      },
+      {
+        path: "/guild/performance",
+        keywords: ["raid", "damage", "leaderboard", "loops"],
+        artSrc: gameMenuIcon("guildRaid"),
+        labelKey: "guild.tabs.performance",
+        descriptionKey: "guild.tabs.performanceDescription",
         groupLabelKey: "guild.groups.guild",
       },
       {

@@ -992,6 +992,8 @@
     "tabs": {
       "members": "Membres",
       "membersDescription": "La liste des membres de votre guilde.",
+      "performance": "Performances",
+      "performanceDescription": "Comment chaque membre a frappé dans le raid de guilde",
       "settings": "Paramètres",
       "settingsDescription": "Les paramètres du planificateur pour votre guilde.",
       "warOffense": "Attaque",
@@ -2933,5 +2935,8 @@
   "searchField": {
     "placeholder": "Rechercher par nom",
     "clear": "Effacer la recherche"
+  },
+  "capture": {
+    "failed": "Impossible d’enregistrer l’image. Réessayez."
   }
 }

@@ -1759,8 +1759,8 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Lists a stored raid season's hits, as far as the caller's raid access allows.
-     * @description WholeGuild: every hit. Own and OwnAndAggregates: the caller's own. Completion order. Never calls the Tacticus API and returns no hash, full Tacticus user id or profile id.
+     * Lists a stored raid season's hits in a filter, as far as the caller's raid access allows.
+     * @description Takes the summary's filter, with the same defaults. WholeGuild: every hit in the filter. Own and OwnAndAggregates: the caller's own. Completion order. Never calls the Tacticus API and returns no hash, full Tacticus user id or profile id.
      */
     get: operations["TacticusPlannerApiFeaturesGuildsGetGuildRaidHitsEndpoint"]
     put?: never
@@ -1780,7 +1780,7 @@ export interface paths {
     }
     /**
      * Summarizes a stored raid season over a filter, as far as the caller's raid access allows.
-     * @description Computed from stored hits at read time; nothing derived is stored. The guild figures and every PI use every hit in the filter; the caller's level only decides which sections and rows come back. A lineup fewer than three players used is never in comps. Never calls the Tacticus API.
+     * @description Computed from stored hits at read time; nothing derived is stored. The guild figures and every PI use every hit in the filter; the caller's level only decides which sections and rows come back. Own gets the guild's average per enemy but no other guild figure. A lineup fewer than three players used is never in comps. Never calls the Tacticus API.
      */
     get: operations["TacticusPlannerApiFeaturesGuildsGetGuildRaidSummaryEndpoint"]
     put?: never
@@ -4561,6 +4561,16 @@ export interface components {
     }
     /** @enum {string} */
     GuildRaidAttackUnitKind: "hero" | "machineOfWar"
+    GuildRaidAvailableBoss: {
+      bossId: string
+      difficulty: components["schemas"]["GuildRaidDifficulty"]
+      /** Format: int32 */
+      set: number
+    }
+    GuildRaidBossPick: {
+      bossId: string
+      difficulty: components["schemas"]["GuildRaidDifficulty"]
+    }
     GuildRaidBossStatusResponse: {
       unitSetId: string
       /** Format: int32 */
@@ -4598,15 +4608,21 @@ export interface components {
       unitSetId: string
       difficulty: components["schemas"]["GuildRaidDifficulty"]
       encounterType: components["schemas"]["GuildRaidEncounterType"]
+      bossId: string
       /** Format: int32 */
-      hits: number
+      set: number
       /** Format: int32 */
-      players: number
+      encounterIndex: number
+      /** Format: int32 */
+      hits: null | number
+      /** Format: int32 */
+      players: null | number
       /** Format: double */
       averageDamage: number
       /** Format: int32 */
-      maxDamage: number
-      topHits: components["schemas"]["IReadOnlyListOfGuildRaidTopHit"]
+      maxDamage: null | number
+      /** @constant */
+      topHits: null | components["schemas"]["GuildRaidTopHit"][]
     }
     /** @enum {string} */
     GuildRaidFreshness: "fresh" | "stale"
@@ -4639,6 +4655,7 @@ export interface components {
     GuildRaidHitsResponse: {
       /** Format: int32 */
       season: number
+      filter: components["schemas"]["GuildRaidSummaryFilter"]
       hits: components["schemas"]["IReadOnlyListOfGuildRaidHit"]
     }
     GuildRaidHitUnit: {
@@ -4651,6 +4668,8 @@ export interface components {
     }
     /** @enum {string} */
     GuildRaidKillsFilter: "Include" | "Exclude"
+    /** @enum {string} */
+    GuildRaidLoopOutcome: "Killed" | "Alive" | "Skipped" | "NotStarted"
     GuildRaidLoopSummary: {
       /** Format: int32 */
       loop: number
@@ -4664,6 +4683,21 @@ export interface components {
       leftPrimeHits: number
       /** Format: int32 */
       rightPrimeHits: number
+      bossOutcome: components["schemas"]["GuildRaidLoopOutcome"]
+      leftPrimeOutcome: components["schemas"]["GuildRaidLoopOutcome"]
+      rightPrimeOutcome: components["schemas"]["GuildRaidLoopOutcome"]
+      /** Format: int32 */
+      bombs: number
+      /** Format: int32 */
+      members: number
+      /** Format: int32 */
+      bossRemainingHp: null | number
+      /** Format: int32 */
+      bossMaximumHp: null | number
+      /** Format: date-time */
+      firstHitAt: string
+      /** Format: date-time */
+      lastHitAt: string
     }
     GuildRaidModifierStatusResponse: {
       modifierId: string
@@ -4678,6 +4712,18 @@ export interface components {
     }
     /** @enum {string} */
     GuildRaidObservationState: "active" | "noActiveSeason"
+    GuildRaidOverall: {
+      /** Format: int32 */
+      hits: null | number
+      /** Format: int32 */
+      players: null | number
+      /** Format: double */
+      averageDamage: number
+      /** Format: int32 */
+      maxDamage: null | number
+      /** @constant */
+      topHits: null | components["schemas"]["GuildRaidTopHit"][]
+    }
     GuildRaidPlayerEnemyFigures: {
       unitSetId: string
       difficulty: components["schemas"]["GuildRaidDifficulty"]
@@ -4754,7 +4800,8 @@ export interface components {
       season: null | components["schemas"]["GuildRaidSeasonStatusResponse"]
     }
     GuildRaidSummaryFilter: {
-      difficulties: components["schemas"]["IReadOnlyListOfGuildRaidDifficulty"]
+      bosses: components["schemas"]["IReadOnlyListOfGuildRaidBossPick"]
+      automatic: boolean
       encounters: components["schemas"]["GuildRaidEncounterFilter"]
       damage: components["schemas"]["GuildRaidDamageFilter"]
       kills: components["schemas"]["GuildRaidKillsFilter"]
@@ -4764,7 +4811,9 @@ export interface components {
       season: number
       seasons: components["schemas"]["IReadOnlyListOfGuildRaidSeasonRef"]
       filter: components["schemas"]["GuildRaidSummaryFilter"]
+      availableBosses: components["schemas"]["IReadOnlyListOfGuildRaidAvailableBoss"]
       totals: null | components["schemas"]["GuildRaidTotals"]
+      overall: null | components["schemas"]["GuildRaidOverall"]
       /** @constant */
       enemies: null | components["schemas"]["GuildRaidEnemySummary"][]
       /** @constant */
@@ -5076,14 +5125,14 @@ export interface components {
     IReadOnlyListOfGuildClaimReference: components["schemas"]["GuildClaimReference"][]
     IReadOnlyListOfGuildMemberSummary: components["schemas"]["GuildMemberSummary"][]
     IReadOnlyListOfGuildPlayerSummary: components["schemas"]["GuildPlayerSummary"][]
-    IReadOnlyListOfGuildRaidDifficulty: components["schemas"]["GuildRaidDifficulty"][]
+    IReadOnlyListOfGuildRaidAvailableBoss: components["schemas"]["GuildRaidAvailableBoss"][]
+    IReadOnlyListOfGuildRaidBossPick: components["schemas"]["GuildRaidBossPick"][]
     IReadOnlyListOfGuildRaidHit: components["schemas"]["GuildRaidHit"][]
     IReadOnlyListOfGuildRaidHitUnit: components["schemas"]["GuildRaidHitUnit"][]
     IReadOnlyListOfGuildRaidModifierStatusResponse: components["schemas"]["GuildRaidModifierStatusResponse"][]
     IReadOnlyListOfGuildRaidPlayerEnemyFigures: components["schemas"]["GuildRaidPlayerEnemyFigures"][]
     IReadOnlyListOfGuildRaidPrimeStatusResponse: components["schemas"]["GuildRaidPrimeStatusResponse"][]
     IReadOnlyListOfGuildRaidSeasonRef: components["schemas"]["GuildRaidSeasonRef"][]
-    IReadOnlyListOfGuildRaidTopHit: components["schemas"]["GuildRaidTopHit"][]
     IReadOnlyListOfGuildWarAttackResponse: components["schemas"]["GuildWarAttackResponse"][]
     IReadOnlyListOfGuildWarEnemyUnitDto: components["schemas"]["GuildWarEnemyUnitDto"][]
     IReadOnlyListOfGuildWarLineupUnitDto: components["schemas"]["GuildWarLineupUnitDto"][]
@@ -11504,7 +11553,12 @@ export interface operations {
   }
   TacticusPlannerApiFeaturesGuildsGetGuildRaidHitsEndpoint: {
     parameters: {
-      query?: never
+      query?: {
+        bosses?: null | string[]
+        encounters?: components["schemas"]["GuildRaidEncounterFilter"]
+        damage?: components["schemas"]["GuildRaidDamageFilter"]
+        kills?: components["schemas"]["GuildRaidKillsFilter"]
+      }
       header?: never
       path: {
         season: string
@@ -11513,13 +11567,22 @@ export interface operations {
     }
     requestBody?: never
     responses: {
-      /** @description The season's hits. */
+      /** @description The season's hits in the filter. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
           "application/json": components["schemas"]["GuildRaidHitsResponse"]
+        }
+      }
+      /** @description A filter value is unknown or a boss pick is malformed. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
         }
       }
       /** @description The request is missing required identity claims. */
@@ -11563,14 +11626,14 @@ export interface operations {
   TacticusPlannerApiFeaturesGuildsGetGuildRaidSummaryEndpoint: {
     parameters: {
       query?: {
-        difficulties?: null | components["schemas"]["GuildRaidDifficulty"][]
+        bosses?: null | string[]
         encounters?: components["schemas"]["GuildRaidEncounterFilter"]
         damage?: components["schemas"]["GuildRaidDamageFilter"]
         kills?: components["schemas"]["GuildRaidKillsFilter"]
       }
       header?: never
       path: {
-        season: number
+        season: string
       }
       cookie?: never
     }
@@ -11585,7 +11648,7 @@ export interface operations {
           "application/json": components["schemas"]["GuildRaidSummaryResponse"]
         }
       }
-      /** @description A filter value is unknown. */
+      /** @description A filter value is unknown or a boss pick is malformed. */
       400: {
         headers: {
           [name: string]: unknown

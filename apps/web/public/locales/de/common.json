@@ -992,6 +992,8 @@
     "tabs": {
       "members": "Mitglieder",
       "membersDescription": "Die Mitgliederliste deiner Gilde.",
+      "performance": "Leistung",
+      "performanceDescription": "Wie jedes Mitglied im Gildenraid getroffen hat",
       "settings": "Einstellungen",
       "settingsDescription": "Die Planner-Einstellungen deiner Gilde.",
       "warOffense": "Angriff",
@@ -2933,5 +2935,8 @@
   "searchField": {
     "placeholder": "Nach Namen suchen",
     "clear": "Suche zurücksetzen"
+  },
+  "capture": {
+    "failed": "Das Bild konnte nicht gespeichert werden. Versuche es erneut."
   }
 }

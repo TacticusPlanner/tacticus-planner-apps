@@ -157,6 +157,7 @@ describe("buildNavigationGroups", () => {
     ).toEqual([
       "guild.groups.guild",
       undefined,
+      undefined,
       "guild.groups.guildWar",
       undefined,
     ])
@@ -168,8 +169,8 @@ describe("buildNavigationGroups", () => {
       "Raids",
       "Guild Raids",
       "Guild Raid Bosses",
+      "performance",
       "Teams",
-      "Schedule",
     ])
   })
 

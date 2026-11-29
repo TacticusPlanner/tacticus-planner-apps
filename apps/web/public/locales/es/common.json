@@ -992,6 +992,8 @@
     "tabs": {
       "members": "Miembros",
       "membersDescription": "El plantel de miembros de tu gremio.",
+      "performance": "Rendimiento",
+      "performanceDescription": "Cómo golpeó cada miembro en la incursión del gremio",
       "settings": "Ajustes",
       "settingsDescription": "Los ajustes del planificador de tu gremio.",
       "warOffense": "Ataque",
@@ -2933,5 +2935,8 @@
   "searchField": {
     "placeholder": "Buscar por nombre",
     "clear": "Borrar búsqueda"
+  },
+  "capture": {
+    "failed": "No se pudo guardar la imagen. Inténtalo de nuevo."
   }
 }

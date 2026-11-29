@@ -6,14 +6,13 @@ import type {
 } from "@/entities/guild"
 
 /** Where a player's claim stands, as the card shows it. */
-export type GuildPlayerStatus =
+type GuildPlayerStatus =
   "noAccount" | "verified" | "pending" | "rejected" | "former"
 
 /** Why a pending claim waits, beyond "pending". */
-export type GuildPlayerHint =
-  "namesMatch" | "setsName" | "unknownUntilSync" | null
+type GuildPlayerHint = "namesMatch" | "setsName" | "unknownUntilSync" | null
 
-export type GuildPlayerWarning = "differs" | "duplicate" | null
+type GuildPlayerWarning = "differs" | "duplicate" | null
 
 /** One player as both layouts render it (spec: guild-member-management). Pure, so the table, the
  *  cards and Confirm all's preview can never disagree. */

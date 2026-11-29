@@ -133,6 +133,7 @@ describe("SectionTabs", () => {
     renderTabs(section("/guild"), "/guild/members")
     expect(tabIds()).toEqual([
       "section-tab-guild-members",
+      "section-tab-guild-performance",
       "section-tab-guild-settings",
     ])
   })

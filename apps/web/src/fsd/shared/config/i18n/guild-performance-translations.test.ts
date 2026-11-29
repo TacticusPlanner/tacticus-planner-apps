@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest"
+
+import { compareCodeUnits } from "../../lib"
+
+import deCommon from "../../../../../public/locales/de/common.json"
+import de from "../../../../../public/locales/de/guildPerformance.json"
+import enCommon from "../../../../../public/locales/en/common.json"
+import en from "../../../../../public/locales/en/guildPerformance.json"
+import esCommon from "../../../../../public/locales/es/common.json"
+import es from "../../../../../public/locales/es/guildPerformance.json"
+import frCommon from "../../../../../public/locales/fr/common.json"
+import fr from "../../../../../public/locales/fr/guildPerformance.json"
+
+function leaves(value: unknown, prefix = ""): [string, unknown][] {
+  if (typeof value !== "object" || value === null) return [[prefix, value]]
+  return Object.entries(value).flatMap(([key, child]) =>
+    leaves(child, prefix ? `${prefix}.${key}` : key)
+  )
+}
+
+const placeholders = (text: unknown) =>
+  (String(text).match(/\{\{\w+\}\}/g) ?? []).toSorted(compareCodeUnits)
+
+/** The Guild Performance copy that lives in `common.json`: its nav entry and the capture failure. */
+const commonPerformance = (locale: typeof enCommon) => ({
+  performance: locale.guild.tabs.performance,
+  performanceDescription: locale.guild.tabs.performanceDescription,
+  captureFailed: locale.capture.failed,
+})
+
+const sources = {
+  guildPerformance: { en, translated: { de, es, fr } },
+  common: {
+    en: commonPerformance(enCommon),
+    translated: {
+      de: commonPerformance(deCommon),
+      es: commonPerformance(esCommon),
+      fr: commonPerformance(frCommon),
+    },
+  },
+}
+
+// Placeholder-only formats, and words that read the same in a translation: Boss and Prime (game
+// words), Live (de), Team (de), Place (fr).
+const SAME_AS_ENGLISH = new Set([
+  "chips.live",
+  "damage.col.comp",
+  "damage.detailCaption",
+  "damage.raritySet",
+  "damage.slot.boss",
+  "filters.encounter.Boss",
+  "filters.encounter.Primes",
+  "filters.pair",
+  "leaderboard.primes",
+  "loops.cardTitle",
+  "loops.dialog.boss",
+  "loops.legend.boss",
+  "loops.tiles.raritySet",
+  "loops.tokensValue",
+  "placement.label",
+  "summary.pick",
+])
+
+describe.each(Object.entries(sources))(
+  "Guild Performance translations: %s",
+  (_name, source) => {
+    const english = new Map(leaves(source.en))
+
+    it.each(Object.entries(source.translated))(
+      "keeps %s aligned with English keys and placeholders",
+      (_locale, resource) => {
+        const translated = new Map(leaves(resource))
+        expect([...translated.keys()].toSorted(compareCodeUnits)).toEqual(
+          [...english.keys()].toSorted(compareCodeUnits)
+        )
+        for (const [key, text] of translated) {
+          expect(typeof text, key).toBe("string")
+          expect(String(text).trim(), key).not.toBe("")
+          expect(placeholders(text), key).toEqual(
+            placeholders(english.get(key))
+          )
+        }
+      }
+    )
+
+    it.each(Object.entries(source.translated))(
+      "actually translates %s",
+      (_locale, resource) => {
+        const copied = leaves(resource)
+          .filter(([key, text]) => english.get(key) === text)
+          .map(([key]) => key)
+          .filter((key) => !SAME_AS_ENGLISH.has(key))
+        expect(copied).toEqual([])
+      }
+    )
+  }
+)

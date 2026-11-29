@@ -1,0 +1,356 @@
+{
+  "tabs": {
+    "label": "Ansichten der Gildenleistung",
+    "damage": {
+      "label": "Schaden",
+      "question": "Wie hart hat jeder von uns getroffen, und womit?"
+    },
+    "leaderboard": {
+      "label": "Bestenliste",
+      "question": "Welches sind die besten Einzeltreffer auf jeden Boss, und welche Teams haben sie erzielt?"
+    },
+    "loops": {
+      "label": "Runden",
+      "question": "Wie viele Marken hat jeder Boss gekostet, Runde für Runde, und werden wir schneller?"
+    }
+  },
+  "toolbar": {
+    "label": "Steuerung der Gildenleistung",
+    "season": "Saison",
+    "seasonLoading": "Saisons werden geladen",
+    "seasonLive": "Saison {{season}} · Live",
+    "seasonFinal": "Saison {{season}} · Abgeschlossen",
+    "player": "Spieler",
+    "wholeGuild": "Ganze Gilde",
+    "playerYou": "{{label}} · Du",
+    "updated": "Aktualisiert {{time}}",
+    "refresh": "Raiddaten aktualisieren"
+  },
+  "access": {
+    "whatYouCanSee": "Was du sehen kannst",
+    "title": {
+      "wholeGuild": "Ganze Gilde",
+      "ownAndTotals": "Deine Treffer + Gildensummen",
+      "totalsUnconfirmed": "Nur Gildensummen",
+      "ownOnly": "Nur deine Treffer",
+      "none": "Kein Zugriff"
+    },
+    "line": {
+      "everything": "Jeder Treffer, jeder Name, jedes Team",
+      "totalsAndAverages": "Gildensummen und Durchschnitte",
+      "ownHits": "Alle deine eigenen Treffer",
+      "othersHits": "Treffer anderer Mitglieder",
+      "othersNames": "Namen bei den Spitzentreffern anderer",
+      "rareTeams": "Teams, die weniger als 3 Spieler genutzt haben",
+      "ownHitsUntilConfirmed": "Deine eigenen Treffer, bis ein Anführer dich bestätigt",
+      "averagesToCompare": "Gildendurchschnitte, damit du vergleichen kannst",
+      "totalsAndBest": "Gildensummen und Bestwerte",
+      "nothing": "Raiddaten"
+    },
+    "footer": {
+      "leader": "Anführer und Co-Anführer sehen immer die ganze Gilde. Ändere den Zugriff in den Raid-Einstellungen.",
+      "setByLeaders": "Von den Anführern deiner Gilde in den Raid-Einstellungen festgelegt.",
+      "unconfirmed": "Deine Werte erscheinen, sobald dich ein Anführer bestätigt.",
+      "none": "Bitte einen Gildenanführer, das in den Raid-Einstellungen zu ändern."
+    }
+  },
+  "state": {
+    "loading": "Raiddaten werden geladen",
+    "retry": "Erneut versuchen",
+    "failure": {
+      "title": "Saison {{season}} konnte nicht geladen werden",
+      "titleLatest": "Die Raiddaten konnten nicht geladen werden",
+      "body": "Die Raiddaten sind nicht angekommen. Versuche es erneut oder wähle eine andere Saison."
+    },
+    "noSeason": {
+      "title": "Noch keine Raiddaten",
+      "body": "Treffer erscheinen hier nach der ersten Raid-Aktualisierung für {{guild}}. Anführer und Co-Anführer können über die Werkzeugleiste aktualisieren."
+    },
+    "noAccess": {
+      "title": "Du hast keinen Zugriff auf Raiddaten",
+      "body": "Die Anführer deiner Gilde haben deiner Rolle keinen Zugriff gegeben. Bitte einen Gildenanführer, das in den Raid-Einstellungen zu ändern."
+    },
+    "noBoss": "Keine Bosse ausgewählt, daher gibt es nichts anzuzeigen.",
+    "resetToDefault": "Auf Standard zurücksetzen",
+    "emptyFilter": "Keine Treffer passen zu deinen Filtern",
+    "resetFilters": "Filter zurücksetzen",
+    "unconfirmed": "Warte darauf, dass ein Anführer dein Konto bestätigt. Gildensummen siehst du schon jetzt; deine eigenen Treffer erscheinen nach der Bestätigung.",
+    "ownOnly": "Gildensummen, Bestwerte und die Treffer anderer Mitglieder sind durch die Einstellungen deiner Gilde ausgeblendet. Gildendurchschnitte werden zum Vergleichen angezeigt."
+  },
+  "filters": {
+    "everyTab": "Diese Filter gelten für jeden Tab.",
+    "bosses": "Bosse in den Daten",
+    "toggleRarity": "Jeden {{rarity}}-Boss wählen",
+    "pair": "{{boss}}, {{rarity}}",
+    "notFought": "{{pair}}: in dieser Saison nicht bekämpft",
+    "encounters": "Begegnungen",
+    "encounter": {
+      "Boss": "Boss",
+      "Primes": "Primes",
+      "All": "Alle"
+    },
+    "damage": "Schaden",
+    "damageType": {
+      "Battle": "Kampf",
+      "Bomb": "Bombe",
+      "All": "Alle"
+    },
+    "kills": "Todesstöße einbeziehen"
+  },
+  "summary": {
+    "default": "Standardansicht: {{rarities}}-Bosse · Boss · Kampftreffer · keine Todesstöße",
+    "pick": "{{boss}} ({{rarity}})",
+    "picks_one": "{{count}} Auswahl",
+    "picks_other": "{{count}} Auswahlen",
+    "noBosses": "Keine Bosse",
+    "damage": {
+      "Battle": "Kampftreffer",
+      "Bomb": "Bomben",
+      "All": "Kampftreffer und Bomben"
+    },
+    "withKills": "Mit Todesstößen",
+    "remove": "Filter entfernen: {{filter}}"
+  },
+  "capture": "{{name}} als Bild speichern",
+  "damage": {
+    "emptyPicked": "Bossauswahl, Begegnungen, Schaden und Todesstöße passen zusammen auf keinen Treffer.",
+    "totals": {
+      "damage": "Kampfschaden",
+      "hits": "Kampftreffer",
+      "bombs": "Bomben",
+      "kills": "Hauptboss-Kills",
+      "caption": "Ganze Saison, ohne Filter"
+    },
+    "copy": "Saisonübersicht kopieren",
+    "copyLine": "Saison {{season}} · {{rarity}}: {{hits}} Treffer · Ø {{average}} · Bestwert {{best}} ({{by}})",
+    "copyYou": "du",
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "guildmate": "Gildenmitglied",
+    "encounters": "Begegnungen",
+    "allEncounters": "Alle Begegnungen",
+    "raritySet": "{{rarity}} {{set}}",
+    "hitsAvg_one": "{{count}} Treffer · Ø {{average}}",
+    "hitsAvg_other": "{{count}} Treffer · Ø {{average}}",
+    "yourHits_one": "{{count}} deiner Treffer",
+    "yourHits_other": "{{count}} deiner Treffer",
+    "guildAvg": "Gilden-Ø {{average}}",
+    "detailCaption": "{{rarity}} {{set}} · {{slot}}",
+    "slot": {
+      "boss": "Boss",
+      "left": "Linker Prime",
+      "right": "Rechter Prime"
+    },
+    "stat": {
+      "hits": "Treffer",
+      "players": "Spieler",
+      "guildAvg": "Gilden-Ø pro Treffer",
+      "best": "Bester Treffer",
+      "yourHits": "Deine Treffer",
+      "yourAvg": "Dein Ø",
+      "yourBest": "Dein Bestwert"
+    },
+    "bestHit": "Bester Treffer",
+    "confirmToSee": "Deine eigenen Treffer erscheinen, sobald ein Anführer dein Konto bestätigt.",
+    "hiddenHits_one": "{{count}} Treffer eines anderen Mitglieds ist ausgeblendet",
+    "hiddenHits_other": "{{count}} Treffer anderer Mitglieder sind ausgeblendet",
+    "notHitYet": "Du hast diese Begegnung in dieser Saison noch nicht getroffen.",
+    "everyHit": "Jeder Treffer",
+    "hitsOn": "Treffer auf {{name}}",
+    "showAll_one": "{{count}} Treffer anzeigen",
+    "showAll_other": "Alle {{count}} Treffer anzeigen",
+    "loadMore": "Mehr Treffer laden",
+    "col": {
+      "player": "Spieler · Ziel",
+      "comp": "Team",
+      "time": "Zeit",
+      "damage": "Schaden",
+      "vsAvg": "ggü. Ø",
+      "hp": "Rest-LP"
+    }
+  },
+  "leaderboard": {
+    "bossTop": "Boss-Top",
+    "primeTop": "Prime-Top",
+    "fewer": "Weniger",
+    "more": "Mehr",
+    "max": "Höchstens 5 pro Begegnung",
+    "counts": "{{bosses}} Bosse · {{primes}} Primes aus deiner Bossauswahl",
+    "bosses": "Bosse",
+    "primes": "Primes",
+    "best": "Bestwert {{damage}}",
+    "showPrimes_one": "{{count}} Prime anzeigen",
+    "showPrimes_other": "{{count}} Primes anzeigen",
+    "ownOnly": "Die Bestwerte der Gilde sind durch die Einstellungen deiner Gilde ausgeblendet. Jede Karte zeigt deinen eigenen besten Treffer."
+  },
+  "loops": {
+    "metric": "Kennzahl",
+    "metrics": {
+      "tokens": {
+        "label": "Marken",
+        "definition": "Ausgegebene Marken: Boss-Marken, mit jedem Prime daneben."
+      },
+      "efficiency": {
+        "label": "Effizienz",
+        "definition": "Marken pro 10 Mio. Boss-LP: Kosten nach Bossgröße, damit ein harter Boss sich von einem bloß großen abhebt."
+      },
+      "players": {
+        "label": "Spieler",
+        "definition": "Mitglieder, die am Boss und seinen Primes teilgenommen haben."
+      },
+      "bombs": {
+        "label": "Bomben",
+        "definition": "Bombentreffer: Bomben verursachen Schaden, ohne eine Marke zu verbrauchen."
+      }
+    },
+    "scale": "Balkenskala",
+    "scales": {
+      "board": "Alle Bosse",
+      "boss": "Pro Boss",
+      "boardHint": "Jeder Balken gegen die aufwendigste Runde überhaupt, damit Längen zwischen Karten vergleichbar sind.",
+      "bossHint": "Jede Karte gegen ihre eigene aufwendigste Runde, damit sich der Verlauf eines Bosses zeigt."
+    },
+    "legend": {
+      "title": "Legende",
+      "left": "Linker Prime",
+      "boss": "Boss",
+      "right": "Rechter Prime"
+    },
+    "atAGlance": "Saison auf einen Blick",
+    "atAGlanceNote": "Ein Balken pro Runde, älteste zuerst. Öffne einen Boss für die volle Aufschlüsselung.",
+    "none": "In dieser Saison wurden noch keine legendären oder mythischen Bossbegegnungen erfasst.",
+    "cardTitle": "{{rarity}} {{set}} — {{name}}",
+    "unknownBoss": "Unbekannter Boss",
+    "loop": "Runde {{loop}}",
+    "tokensValue": "{{boss}} · {{left}}/{{right}}",
+    "notReached": "In dieser Runde nicht erreicht",
+    "tiles": {
+      "title": "Saisonübersicht",
+      "completed": "Abgeschlossene Runden",
+      "nowAt": "Jetzt bei {{rarity}} {{set}} · bisher {{days}} Tage pro Runde",
+      "tokensPerLoop": "Marken pro Runde",
+      "down": "Gesunken von {{tokens}} in Runde 1",
+      "up": "Gestiegen von {{tokens}} in Runde 1",
+      "needsLoop": "Braucht eine abgeschlossene Runde",
+      "leastEfficient": "Ineffizientester Boss",
+      "leastEfficientCaption": "{{name}}: am teuersten pro LP-Einheit, nicht einfach der größte",
+      "raritySet": "{{rarity}} {{set}}",
+      "primesSkipped": "Übersprungene Primes",
+      "noneSkipped": "Keine übersprungen",
+      "skipped": "{{rarity}} {{set}} {{side}} (Runde {{loop}})"
+    },
+    "dialog": {
+      "boss": "Boss {{tokens}}",
+      "left": "Links {{tokens}}",
+      "right": "Rechts {{tokens}}",
+      "bombsMembers": "{{bombs}} Bomben · {{members}} Mitglieder",
+      "seasonTokens": "Marken der Saison",
+      "bossVsPrimes": "Boss vs. Primes",
+      "primesCaption": "{{left}} links · {{right}} rechts",
+      "killed": "Besiegt",
+      "efficiency": "Marken pro 10 Mio. LP"
+    }
+  },
+  "team": {
+    "hidden": "Team verborgen",
+    "hiddenReason": "Team verborgen: weniger als 3 Spieler haben es genutzt",
+    "none": "Kein Team erfasst"
+  },
+  "placement": {
+    "label": "Platz {{place}}"
+  },
+  "outcome": {
+    "Killed": "Besiegt",
+    "Alive": "Lebt noch",
+    "Skipped": "Übersprungen",
+    "NotStarted": "Nicht begonnen"
+  },
+  "spread": {
+    "label_one": "{{count}} Treffer um den Gildendurchschnitt von {{average}}",
+    "label_other": "{{count}} Treffer um den Gildendurchschnitt von {{average}}",
+    "average": "Gildendurchschnitt"
+  },
+  "chips": {
+    "you": "Du",
+    "former": "Ehemalig",
+    "live": "Live",
+    "final": "Abgeschlossen",
+    "now": "Jetzt",
+    "battle": "Kampf",
+    "bomb": "Bombe"
+  },
+  "tour": {
+    "tabs": {
+      "title": "Deine Ansichten",
+      "content": "Jeder Tab beantwortet eine Frage zum Raid. Saison und Filter bleiben beim Wechseln erhalten."
+    },
+    "season": {
+      "title": "Saison",
+      "content": "Jede gespeicherte Saison, neueste zuerst. Live ist die laufende."
+    },
+    "filters": {
+      "title": "Filter",
+      "content": "Wähle, welche Bosse und Seltenheiten zählen. Deine Auswahl folgt dir über alle Tabs; Filter zurücksetzen kehrt zum Standard zurück."
+    },
+    "access": {
+      "title": "Was du sehen kannst",
+      "content": "Deine Gilde entscheidet, wer was sieht. Hier steht, was verborgen ist und warum."
+    },
+    "refresh": {
+      "title": "Aktualisieren",
+      "content": "Holt die neuesten Treffer aus dem Spiel."
+    },
+    "dmgTotals": {
+      "title": "Saisonsummen",
+      "content": "Die ganze Saison, egal was die Filter sagen. Kopiere hier eine Übersicht für Discord."
+    },
+    "dmgEncounters": {
+      "title": "Wähle eine Begegnung",
+      "content": "Beginne mit Alle Begegnungen oder wähle einen Boss oder Prime in Kampfreihenfolge."
+    },
+    "dmgStats": {
+      "title": "Begegnung auf einen Blick",
+      "content": "Treffer, Spieler, Gildendurchschnitt und der beste Treffer mit seinem Team."
+    },
+    "dmgSpread": {
+      "title": "Streuung",
+      "content": "Jeder Treffer als Punkt um den Gildendurchschnitt, damit Ausreißer auffallen."
+    },
+    "dmgHits": {
+      "title": "Jeder Treffer",
+      "content": "Sortiere jede Spalte. Deine eigenen Treffer tragen ein Du-Kennzeichen."
+    },
+    "capture": {
+      "title": "Als Bild speichern",
+      "content": "Speichert die Karte mit ihrem Titel, bereit zum Teilen."
+    },
+    "lbTopN": {
+      "title": "Wie viele",
+      "content": "Zeige die besten 1–5 Treffer pro Boss und pro Prime."
+    },
+    "lbCard": {
+      "title": "Bestwerte pro Begegnung",
+      "content": "Zuerst Bosse, dann Primes, in Kampfreihenfolge."
+    },
+    "lbBar": {
+      "title": "Eine Zeile lesen",
+      "content": "Der blasse Balken ist der Treffer als Anteil am Bestwert der Karte."
+    },
+    "loopsMetric": {
+      "title": "Was gemessen wird",
+      "content": "Marken, Marken pro 10 Mio. LP, Spieler oder Bomben."
+    },
+    "loopsScale": {
+      "title": "Karten vergleichen",
+      "content": "Alle Bosse macht Balkenlängen zwischen Karten vergleichbar."
+    },
+    "loopsCard": {
+      "title": "Ein Balken pro Runde",
+      "content": "Öffne einen Boss für jede Runde, die Prime-Ergebnisse und die Rest-LP."
+    },
+    "loopsSummary": {
+      "title": "Werden wir schneller?",
+      "content": "Marken pro Runde im Vergleich zur ersten Runde."
+    }
+  }
+}

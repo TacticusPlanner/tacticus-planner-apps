@@ -1,0 +1,373 @@
+import { useMemo, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
+import { useVirtualizer } from "@tanstack/react-virtual"
+import { ArrowDown, ArrowUp } from "lucide-react"
+import { Button } from "@workspace/ui/components/button"
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
+import { cn } from "@workspace/ui/lib/utils"
+
+import {
+  band,
+  bandTextClass,
+  displayName,
+  fmtFull,
+  fmtHp,
+  fmtSignedPct,
+  fmtTime,
+  ratioTo,
+  StatusChip,
+  TeamStrip,
+} from "@/entities/guild-raid/performance"
+import type { GuildRaidHit } from "@/entities/guild-raid/performance"
+import { useRaidBossDisplay } from "@/entities/raid-boss"
+
+import { usePerformanceContext } from "../../model/performance-context"
+import { enemyKey } from "../../model/damage-view"
+
+type SortKey = "player" | "time" | "damage" | "vsAvg" | "hp"
+type Sort = { key: SortKey; descending: boolean }
+
+const TOP = 10
+const PAGE = 20
+const ROW_REM = 2.75
+const GRID =
+  "grid grid-cols-[minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.6fr)_minmax(0,1fr)] items-center gap-2"
+
+/**
+ * The selection's hits. All encounters: every hit, newest first, virtualised. One encounter: by damage,
+ * the top 10 and "Show all N hits". Every column but the team sorts. Mobile shows cards instead.
+ */
+export function HitList({
+  hits,
+  averages,
+  byDamage,
+  title,
+}: {
+  hits: readonly GuildRaidHit[]
+  averages: Map<string, number>
+  byDamage: boolean
+  title: string
+}) {
+  const { t } = useTranslation("guildPerformance")
+  const isMobile = useIsMobile()
+  const [sort, setSort] = useState<Sort>(
+    byDamage
+      ? { key: "damage", descending: true }
+      : { key: "time", descending: true }
+  )
+  const [showAll, setShowAll] = useState(false)
+  const [shown, setShown] = useState(PAGE)
+
+  const sorted = useMemo(() => {
+    const value = (hit: GuildRaidHit): number | string => {
+      switch (sort.key) {
+        case "player":
+          return hit.player.label ?? ""
+        case "time":
+          return hit.completedAt
+        case "damage":
+          return hit.damageDealt
+        case "vsAvg":
+          return ratioTo(hit.damageDealt, averages.get(enemyKey(hit))) ?? -1
+        case "hp":
+          return hit.remainingHp
+      }
+    }
+    return hits.toSorted((a, b) => {
+      const left = value(a)
+      const right = value(b)
+      const order = left < right ? -1 : left > right ? 1 : 0
+      return sort.descending ? -order : order
+    })
+  }, [hits, sort, averages])
+
+  const limited = byDamage && !showAll ? sorted.slice(0, TOP) : sorted
+
+  if (isMobile) {
+    return (
+      <div className="flex flex-col gap-2" data-testid="gp-dmg-hits">
+        {sorted.slice(0, shown).map((hit, index) => (
+          <HitCard
+            averages={averages}
+            hit={hit}
+            key={`${hit.completedAt}-${index}`}
+          />
+        ))}
+        {shown < sorted.length ? (
+          <Button
+            onClick={() => setShown((count) => count + PAGE)}
+            variant="outline"
+          >
+            {t("damage.loadMore")}
+          </Button>
+        ) : null}
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-2" data-testid="gp-dmg-hits">
+      <h3 className="text-sm font-medium">
+        {byDamage ? t("damage.hitsOn", { name: title }) : t("damage.everyHit")}
+      </h3>
+      <HitGrid
+        averages={averages}
+        hits={limited}
+        onSort={(key) =>
+          setSort((current) => ({
+            key,
+            descending:
+              current.key === key ? !current.descending : key !== "player",
+          }))
+        }
+        sort={sort}
+        virtual={!byDamage}
+      />
+      {byDamage && !showAll && sorted.length > TOP ? (
+        <Button
+          className="self-start"
+          onClick={() => setShowAll(true)}
+          variant="outline"
+        >
+          {t("damage.showAll", { count: sorted.length })}
+        </Button>
+      ) : null}
+    </div>
+  )
+}
+
+function HitGrid({
+  hits,
+  averages,
+  sort,
+  onSort,
+  virtual,
+}: {
+  hits: readonly GuildRaidHit[]
+  averages: Map<string, number>
+  sort: Sort
+  onSort: (key: SortKey) => void
+  virtual: boolean
+}) {
+  const { t } = useTranslation("guildPerformance")
+  const scroller = useRef<HTMLDivElement>(null)
+  const rowPx = ROW_REM * 16
+  const virtualizer = useVirtualizer({
+    count: hits.length,
+    getScrollElement: () => scroller.current,
+    estimateSize: () => rowPx,
+    overscan: 8,
+    enabled: virtual,
+  })
+
+  const header = (key: SortKey | null, label: string, alignEnd = false) => (
+    <span
+      aria-sort={
+        key && sort.key === key
+          ? sort.descending
+            ? "descending"
+            : "ascending"
+          : undefined
+      }
+      role="columnheader"
+    >
+      {key ? (
+        <button
+          className={cn(
+            "inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground",
+            alignEnd && "ml-auto"
+          )}
+          onClick={() => onSort(key)}
+          type="button"
+        >
+          {label}
+          {sort.key === key ? (
+            sort.descending ? (
+              <ArrowDown aria-hidden className="size-icon-sm" />
+            ) : (
+              <ArrowUp aria-hidden className="size-icon-sm" />
+            )
+          ) : null}
+        </button>
+      ) : (
+        <span className="text-xs font-medium text-muted-foreground">
+          {label}
+        </span>
+      )}
+    </span>
+  )
+
+  const rows = virtual
+    ? virtualizer.getVirtualItems()
+    : hits.map((_, index) => ({ index, start: index * rowPx, key: index }))
+
+  return (
+    <div
+      aria-rowcount={hits.length + 1}
+      className="rounded-lg border"
+      role="table"
+    >
+      <div className={cn(GRID, "border-b bg-muted/50 px-3 py-2")} role="row">
+        {header("player", t("damage.col.player"))}
+        {header(null, t("damage.col.comp"))}
+        {header("time", t("damage.col.time"))}
+        {header("damage", t("damage.col.damage"), true)}
+        {header("vsAvg", t("damage.col.vsAvg"), true)}
+        {header("hp", t("damage.col.hp"))}
+      </div>
+      <div className={cn(virtual && "h-110 overflow-y-auto")} ref={scroller}>
+        <div
+          className="relative"
+          style={virtual ? { height: virtualizer.getTotalSize() } : undefined}
+        >
+          {rows.map((row) => {
+            const hit = hits[row.index]
+            if (!hit) return null
+            return (
+              <HitRow
+                averages={averages}
+                hit={hit}
+                key={row.key}
+                rowIndex={row.index + 2}
+                style={
+                  virtual
+                    ? {
+                        position: "absolute",
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        transform: `translateY(${row.start}px)`,
+                      }
+                    : undefined
+                }
+              />
+            )
+          })}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function HitRow({
+  hit,
+  averages,
+  style,
+  rowIndex,
+}: {
+  hit: GuildRaidHit
+  averages: Map<string, number>
+  style?: React.CSSProperties
+  rowIndex: number
+}) {
+  const { t } = useTranslation("guildPerformance")
+  const { flags, locale } = usePerformanceContext()
+  const display = useRaidBossDisplay()
+  const who = displayName(hit.player, flags)
+  const ratio = ratioTo(hit.damageDealt, averages.get(enemyKey(hit)))
+  const tone =
+    ratio == null ? "text-muted-foreground" : bandTextClass[band(ratio)]
+  const hpShare =
+    hit.maximumHp > 0 ? (hit.remainingHp / hit.maximumHp) * 100 : 0
+
+  return (
+    <div
+      aria-rowindex={rowIndex}
+      className={cn(
+        GRID,
+        "h-11 border-b px-3 text-sm last:border-b-0",
+        hit.player.isCaller && "bg-primary/10"
+      )}
+      role="row"
+      style={style}
+    >
+      <span className="flex min-w-0 flex-col" role="cell">
+        <span className="flex min-w-0 items-center gap-1">
+          <span className="truncate">
+            {who.kind === "named" ? who.label : t("damage.guildmate")}
+          </span>
+          {who.kind === "named" && who.isCaller ? (
+            <StatusChip kind="you" />
+          ) : null}
+          {who.kind === "named" && who.isFormer ? (
+            <StatusChip kind="former" />
+          ) : null}
+        </span>
+        <span className="truncate text-xs text-muted-foreground">
+          {display.name(hit.unitSetId)}
+        </span>
+      </span>
+      <span role="cell">
+        <TeamStrip size="icon" units={hit.units} />
+      </span>
+      <span className="text-xs text-muted-foreground tabular-nums" role="cell">
+        {fmtTime(hit.completedAt, locale)}
+      </span>
+      <span
+        className={cn("text-right font-medium tabular-nums", tone)}
+        role="cell"
+      >
+        {fmtFull(hit.damageDealt, locale)}
+      </span>
+      <span className={cn("text-right tabular-nums", tone)} role="cell">
+        {fmtSignedPct(ratio, locale)}
+      </span>
+      <span className="flex items-center gap-1.5" role="cell">
+        <span
+          aria-hidden
+          className="h-1.5 w-10 shrink-0 overflow-hidden rounded-full bg-muted"
+        >
+          <span
+            className="block h-full bg-band-below"
+            style={{ width: `${hpShare}%` }}
+          />
+        </span>
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {fmtHp(hit.remainingHp, hit.maximumHp, locale)}
+        </span>
+      </span>
+    </div>
+  )
+}
+
+function HitCard({
+  hit,
+  averages,
+}: {
+  hit: GuildRaidHit
+  averages: Map<string, number>
+}) {
+  const { t } = useTranslation("guildPerformance")
+  const { flags, locale } = usePerformanceContext()
+  const display = useRaidBossDisplay()
+  const who = displayName(hit.player, flags)
+  const ratio = ratioTo(hit.damageDealt, averages.get(enemyKey(hit)))
+  const tone =
+    ratio == null ? "text-muted-foreground" : bandTextClass[band(ratio)]
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-1 rounded-lg border p-3",
+        hit.player.isCaller && "bg-primary/10"
+      )}
+    >
+      <div className="flex items-baseline gap-2">
+        <span className={cn("text-lg font-semibold tabular-nums", tone)}>
+          {fmtFull(hit.damageDealt, locale)}
+        </span>
+        <span className={cn("text-sm tabular-nums", tone)}>
+          {fmtSignedPct(ratio, locale)}
+        </span>
+      </div>
+      <span className="flex items-center gap-1 text-sm">
+        {who.kind === "named" ? who.label : t("damage.guildmate")}
+        {who.kind === "named" && who.isCaller ? (
+          <StatusChip kind="you" />
+        ) : null}
+      </span>
+      <span className="text-xs text-muted-foreground">
+        {display.name(hit.unitSetId)} · {fmtTime(hit.completedAt, locale)}
+      </span>
+    </div>
+  )
+}

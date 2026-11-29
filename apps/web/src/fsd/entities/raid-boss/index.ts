@@ -17,11 +17,13 @@ export {
   type RaidBossSeasonBoard,
 } from "./lib/season-reference"
 export { useRaidBossLabels } from "./lib/use-raid-boss-labels"
+export { useRaidBossDisplay } from "./lib/use-raid-boss-display"
 export {
   useRaidBossAbilityText,
   useRaidBossTraitText,
 } from "./lib/use-raid-boss-text"
 export { RaidBossPortrait } from "./ui/raid-boss-portrait"
+export { EncounterIcon } from "./ui/encounter-icon"
 export {
   describeModifier,
   humanizeToken,

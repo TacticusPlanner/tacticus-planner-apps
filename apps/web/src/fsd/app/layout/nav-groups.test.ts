@@ -18,7 +18,10 @@ describe("nav groups", () => {
         group.children.map((child) => child.path),
       ])
     ).toEqual([
-      ["guild.groups.guild", ["/guild/members", "/guild/settings"]],
+      [
+        "guild.groups.guild",
+        ["/guild/members", "/guild/performance", "/guild/settings"],
+      ],
       ["guild.groups.guildWar", ["/guild/war/offense", "/guild/war/history"]],
     ])
   })
@@ -35,7 +38,7 @@ describe("nav groups", () => {
     ).toEqual(["/guild/war/offense", "/guild/war/history"])
     expect(
       childrenOfActiveGroup(guild, "/guild/members").map((c) => c.path)
-    ).toEqual(["/guild/members", "/guild/settings"])
+    ).toEqual(["/guild/members", "/guild/performance", "/guild/settings"])
     expect(childrenOfActiveGroup(library, "/library/npcs")).toHaveLength(
       library.length
     )

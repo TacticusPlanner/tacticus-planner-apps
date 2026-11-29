@@ -99,6 +99,10 @@ const baseGuild: RegisteredGuild = {
   callerClaimState: "verified",
   canManageMembers: true,
   pendingClaimCount: 0,
+
+  raidAccess: { officer: "WholeGuild", member: "OwnAndAggregates" },
+
+  callerRaidAccess: "WholeGuild",
   members: [member()],
 }
 

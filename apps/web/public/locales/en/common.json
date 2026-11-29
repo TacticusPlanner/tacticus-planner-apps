@@ -992,6 +992,8 @@
     "tabs": {
       "members": "Members",
       "membersDescription": "Your guild's member roster.",
+      "performance": "Performance",
+      "performanceDescription": "How each member hit in the guild raid",
       "settings": "Settings",
       "settingsDescription": "Your guild's planner settings.",
       "warOffense": "Offense",
@@ -2933,5 +2935,8 @@
   "searchField": {
     "placeholder": "Search by name",
     "clear": "Clear search"
+  },
+  "capture": {
+    "failed": "Couldn't save the image. Try again."
   }
 }

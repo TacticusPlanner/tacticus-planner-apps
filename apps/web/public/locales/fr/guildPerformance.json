@@ -1,0 +1,356 @@
+{
+  "tabs": {
+    "label": "Vues des performances de la guilde",
+    "damage": {
+      "label": "Dégâts",
+      "question": "Avec quelle force chacun de nous a-t-il frappé, et avec quoi ?"
+    },
+    "leaderboard": {
+      "label": "Classement",
+      "question": "Quelles sont les meilleures frappes sur chaque boss, et quelles équipes les ont portées ?"
+    },
+    "loops": {
+      "label": "Boucles",
+      "question": "Combien de jetons chaque boss a-t-il coûté, boucle par boucle, et allons-nous plus vite ?"
+    }
+  },
+  "toolbar": {
+    "label": "Commandes des performances de la guilde",
+    "season": "Saison",
+    "seasonLoading": "Chargement des saisons",
+    "seasonLive": "Saison {{season}} · En cours",
+    "seasonFinal": "Saison {{season}} · Terminée",
+    "player": "Joueur",
+    "wholeGuild": "Toute la guilde",
+    "playerYou": "{{label}} · Vous",
+    "updated": "Mis à jour {{time}}",
+    "refresh": "Actualiser les données du raid"
+  },
+  "access": {
+    "whatYouCanSee": "Ce que vous pouvez voir",
+    "title": {
+      "wholeGuild": "Toute la guilde",
+      "ownAndTotals": "Vos frappes + totaux de la guilde",
+      "totalsUnconfirmed": "Totaux de la guilde seulement",
+      "ownOnly": "Vos frappes seulement",
+      "none": "Aucun accès"
+    },
+    "line": {
+      "everything": "Chaque frappe, chaque nom, chaque équipe",
+      "totalsAndAverages": "Totaux et moyennes de la guilde",
+      "ownHits": "Toutes vos frappes",
+      "othersHits": "Les frappes des autres membres",
+      "othersNames": "Les noms sur les meilleures frappes des autres",
+      "rareTeams": "Les équipes utilisées par moins de 3 joueurs",
+      "ownHitsUntilConfirmed": "Vos frappes, jusqu’à ce qu’un chef vous confirme",
+      "averagesToCompare": "Les moyennes de la guilde, pour comparer",
+      "totalsAndBest": "Les totaux et meilleures frappes de la guilde",
+      "nothing": "Les données du raid"
+    },
+    "footer": {
+      "leader": "Les chefs et co-chefs voient toujours toute la guilde. Modifiez l’accès dans les paramètres du raid.",
+      "setByLeaders": "Défini par les chefs de votre guilde dans les paramètres du raid.",
+      "unconfirmed": "Vos chiffres apparaissent dès qu’un chef vous confirme.",
+      "none": "Demandez à un chef de guilde de le modifier dans les paramètres du raid."
+    }
+  },
+  "state": {
+    "loading": "Chargement des données du raid",
+    "retry": "Réessayer",
+    "failure": {
+      "title": "Impossible de charger la saison {{season}}",
+      "titleLatest": "Impossible de charger les données du raid",
+      "body": "Les données du raid ne sont pas arrivées. Réessayez ou choisissez une autre saison."
+    },
+    "noSeason": {
+      "title": "Pas encore de données de raid",
+      "body": "Les frappes apparaissent ici après la première actualisation du raid pour {{guild}}. Les chefs et co-chefs peuvent actualiser depuis la barre d’outils."
+    },
+    "noAccess": {
+      "title": "Vous n’avez pas accès aux données du raid",
+      "body": "Les chefs de votre guilde ont retiré l’accès à votre rôle. Demandez à un chef de guilde de le modifier dans les paramètres du raid."
+    },
+    "noBoss": "Aucun boss choisi, il n’y a donc rien à afficher.",
+    "resetToDefault": "Revenir à la valeur par défaut",
+    "emptyFilter": "Aucune frappe ne correspond à vos filtres",
+    "resetFilters": "Réinitialiser les filtres",
+    "unconfirmed": "En attente de la confirmation de votre compte par un chef. Vous voyez déjà les totaux de la guilde ; vos frappes apparaîtront une fois confirmé.",
+    "ownOnly": "Les totaux de la guilde, les meilleures frappes et les frappes des autres membres sont masqués par les paramètres de votre guilde. Les moyennes de la guilde restent affichées pour comparer."
+  },
+  "filters": {
+    "everyTab": "Ces filtres s’appliquent à chaque onglet.",
+    "bosses": "Boss dans les données",
+    "toggleRarity": "Choisir tous les boss {{rarity}}",
+    "pair": "{{boss}}, {{rarity}}",
+    "notFought": "{{pair}} : pas combattu cette saison",
+    "encounters": "Rencontres",
+    "encounter": {
+      "Boss": "Boss",
+      "Primes": "Primes",
+      "All": "Toutes"
+    },
+    "damage": "Dégâts",
+    "damageType": {
+      "Battle": "Combat",
+      "Bomb": "Bombe",
+      "All": "Tous"
+    },
+    "kills": "Inclure les coups de grâce"
+  },
+  "summary": {
+    "default": "Vue par défaut : boss {{rarities}} · boss · frappes de combat · sans coups de grâce",
+    "pick": "{{boss}} ({{rarity}})",
+    "picks_one": "{{count}} choix",
+    "picks_other": "{{count}} choix",
+    "noBosses": "Aucun boss",
+    "damage": {
+      "Battle": "Frappes de combat",
+      "Bomb": "Bombes",
+      "All": "Frappes de combat et bombes"
+    },
+    "withKills": "Avec coups de grâce",
+    "remove": "Retirer le filtre : {{filter}}"
+  },
+  "capture": "Enregistrer {{name}} comme image",
+  "damage": {
+    "emptyPicked": "Le choix de boss, les rencontres, les dégâts et les coups de grâce ne correspondent ensemble à aucune frappe.",
+    "totals": {
+      "damage": "Dégâts de combat",
+      "hits": "Frappes de combat",
+      "bombs": "Bombes",
+      "kills": "Boss principaux tués",
+      "caption": "Toute la saison, sans les filtres"
+    },
+    "copy": "Copier le résumé de la saison",
+    "copyLine": "Saison {{season}} · {{rarity}} : {{hits}} frappes · moy. {{average}} · meilleure {{best}} ({{by}})",
+    "copyYou": "vous",
+    "copied": "Copié",
+    "copyFailed": "Impossible de copier",
+    "guildmate": "Membre de la guilde",
+    "encounters": "Rencontres",
+    "allEncounters": "Toutes les rencontres",
+    "raritySet": "{{rarity}} {{set}}",
+    "hitsAvg_one": "{{count}} frappe · moy. {{average}}",
+    "hitsAvg_other": "{{count}} frappes · moy. {{average}}",
+    "yourHits_one": "{{count}} de vos frappes",
+    "yourHits_other": "{{count}} de vos frappes",
+    "guildAvg": "Moy. de la guilde {{average}}",
+    "detailCaption": "{{rarity}} {{set}} · {{slot}}",
+    "slot": {
+      "boss": "Boss",
+      "left": "Prime gauche",
+      "right": "Prime droit"
+    },
+    "stat": {
+      "hits": "Frappes",
+      "players": "Joueurs",
+      "guildAvg": "Moy. de la guilde par frappe",
+      "best": "Meilleure frappe",
+      "yourHits": "Vos frappes",
+      "yourAvg": "Votre moy.",
+      "yourBest": "Votre meilleure"
+    },
+    "bestHit": "Meilleure frappe",
+    "confirmToSee": "Vos frappes apparaissent dès qu’un chef confirme votre compte.",
+    "hiddenHits_one": "{{count}} frappe d’un autre membre est masquée",
+    "hiddenHits_other": "{{count}} frappes d’autres membres sont masquées",
+    "notHitYet": "Vous n’avez pas frappé cette rencontre cette saison.",
+    "everyHit": "Toutes les frappes",
+    "hitsOn": "Frappes sur {{name}}",
+    "showAll_one": "Afficher {{count}} frappe",
+    "showAll_other": "Afficher les {{count}} frappes",
+    "loadMore": "Charger plus de frappes",
+    "col": {
+      "player": "Joueur · cible",
+      "comp": "Équipe",
+      "time": "Heure",
+      "damage": "Dégâts",
+      "vsAvg": "vs moy.",
+      "hp": "PV restants"
+    }
+  },
+  "leaderboard": {
+    "bossTop": "Top boss",
+    "primeTop": "Top prime",
+    "fewer": "Moins",
+    "more": "Plus",
+    "max": "5 au maximum par rencontre",
+    "counts": "{{bosses}} boss · {{primes}} primes de votre choix de boss",
+    "bosses": "Boss",
+    "primes": "Primes",
+    "best": "meilleure {{damage}}",
+    "showPrimes_one": "Afficher {{count}} prime",
+    "showPrimes_other": "Afficher {{count}} primes",
+    "ownOnly": "Les meilleures frappes de la guilde sont masquées par les paramètres de votre guilde. Chaque carte affiche votre meilleure frappe."
+  },
+  "loops": {
+    "metric": "Mesure",
+    "metrics": {
+      "tokens": {
+        "label": "Jetons",
+        "definition": "Jetons dépensés : ceux du boss, avec chaque prime à côté."
+      },
+      "efficiency": {
+        "label": "Efficacité",
+        "definition": "Jetons par 10 M de PV du boss : le coût selon la taille du boss, pour distinguer un boss difficile d’un boss simplement gros."
+      },
+      "players": {
+        "label": "Joueurs",
+        "definition": "Membres ayant participé au boss et à ses primes."
+      },
+      "bombs": {
+        "label": "Bombes",
+        "definition": "Frappes de bombe : les bombes infligent des dégâts sans dépenser de jeton."
+      }
+    },
+    "scale": "Échelle des barres",
+    "scales": {
+      "board": "Tous les boss",
+      "boss": "Par boss",
+      "boardHint": "Chaque barre face à la boucle la plus coûteuse de toutes, pour comparer les longueurs entre les cartes.",
+      "bossHint": "Chaque carte face à sa propre boucle la plus coûteuse, pour voir la tendance d’un boss."
+    },
+    "legend": {
+      "title": "Légende",
+      "left": "Prime gauche",
+      "boss": "Boss",
+      "right": "Prime droit"
+    },
+    "atAGlance": "La saison en un coup d’œil",
+    "atAGlanceNote": "Une barre par boucle, la plus ancienne d’abord. Ouvrez un boss pour le détail complet.",
+    "none": "Aucune rencontre avec un boss légendaire ou mythique n’a encore été enregistrée cette saison.",
+    "cardTitle": "{{rarity}} {{set}} — {{name}}",
+    "unknownBoss": "Boss inconnu",
+    "loop": "Boucle {{loop}}",
+    "tokensValue": "{{boss}} · {{left}}/{{right}}",
+    "notReached": "Non atteint dans cette boucle",
+    "tiles": {
+      "title": "Résumé de la saison",
+      "completed": "Boucles terminées",
+      "nowAt": "Actuellement à {{rarity}} {{set}} · {{days}} jours par boucle jusqu’ici",
+      "tokensPerLoop": "Jetons par boucle",
+      "down": "En baisse depuis {{tokens}} à la boucle 1",
+      "up": "En hausse depuis {{tokens}} à la boucle 1",
+      "needsLoop": "Nécessite une boucle terminée",
+      "leastEfficient": "Boss le moins efficace",
+      "leastEfficientCaption": "{{name}} : le plus cher par unité de PV, pas simplement le plus gros",
+      "raritySet": "{{rarity}} {{set}}",
+      "primesSkipped": "Primes sautés",
+      "noneSkipped": "Aucun sauté",
+      "skipped": "{{rarity}} {{set}} {{side}} (boucle {{loop}})"
+    },
+    "dialog": {
+      "boss": "Boss {{tokens}}",
+      "left": "Gauche {{tokens}}",
+      "right": "Droite {{tokens}}",
+      "bombsMembers": "{{bombs}} bombes · {{members}} membres",
+      "seasonTokens": "Jetons de la saison",
+      "bossVsPrimes": "Boss contre primes",
+      "primesCaption": "{{left}} gauche · {{right}} droite",
+      "killed": "Tué",
+      "efficiency": "Jetons par 10 M de PV"
+    }
+  },
+  "team": {
+    "hidden": "Équipe masquée",
+    "hiddenReason": "Équipe masquée : moins de 3 joueurs l’ont utilisée",
+    "none": "Aucune équipe enregistrée"
+  },
+  "placement": {
+    "label": "Place {{place}}"
+  },
+  "outcome": {
+    "Killed": "Tué",
+    "Alive": "Encore en vie",
+    "Skipped": "Sauté",
+    "NotStarted": "Pas commencé"
+  },
+  "spread": {
+    "label_one": "{{count}} frappe autour de la moyenne de la guilde de {{average}}",
+    "label_other": "{{count}} frappes autour de la moyenne de la guilde de {{average}}",
+    "average": "Moyenne de la guilde"
+  },
+  "chips": {
+    "you": "Vous",
+    "former": "Ancien",
+    "live": "En cours",
+    "final": "Terminée",
+    "now": "Maintenant",
+    "battle": "Combat",
+    "bomb": "Bombe"
+  },
+  "tour": {
+    "tabs": {
+      "title": "Vos vues",
+      "content": "Chaque onglet répond à une question sur le raid. La saison et les filtres sont conservés quand vous changez d’onglet."
+    },
+    "season": {
+      "title": "Saison",
+      "content": "Chaque saison enregistrée, la plus récente d’abord. En cours est celle qui se joue."
+    },
+    "filters": {
+      "title": "Filtres",
+      "content": "Choisissez quels boss et quelles raretés comptent. Votre choix vous suit dans tous les onglets ; Réinitialiser les filtres revient à la valeur par défaut."
+    },
+    "access": {
+      "title": "Ce que vous pouvez voir",
+      "content": "Votre guilde décide qui voit quoi. Ceci indique ce qui est masqué et pourquoi."
+    },
+    "refresh": {
+      "title": "Actualiser",
+      "content": "Récupère les dernières frappes depuis le jeu."
+    },
+    "dmgTotals": {
+      "title": "Totaux de la saison",
+      "content": "Toute la saison, quels que soient les filtres. Copiez ici un résumé pour Discord."
+    },
+    "dmgEncounters": {
+      "title": "Choisissez une rencontre",
+      "content": "Commencez par Toutes les rencontres ou choisissez un boss ou un prime dans l’ordre du combat."
+    },
+    "dmgStats": {
+      "title": "La rencontre en un coup d’œil",
+      "content": "Frappes, joueurs, la moyenne de la guilde et la meilleure frappe avec son équipe."
+    },
+    "dmgSpread": {
+      "title": "Dispersion",
+      "content": "Chaque frappe comme un point autour de la moyenne de la guilde, pour repérer les valeurs extrêmes."
+    },
+    "dmgHits": {
+      "title": "Toutes les frappes",
+      "content": "Triez n’importe quelle colonne. Vos frappes portent une étiquette Vous."
+    },
+    "capture": {
+      "title": "Enregistrer comme image",
+      "content": "Enregistre la carte avec son titre, prête à partager."
+    },
+    "lbTopN": {
+      "title": "Combien",
+      "content": "Affiche les 1 à 5 meilleures frappes par boss et par prime."
+    },
+    "lbCard": {
+      "title": "Meilleures frappes par rencontre",
+      "content": "Les boss d’abord, puis les primes, dans l’ordre du combat."
+    },
+    "lbBar": {
+      "title": "Lire une ligne",
+      "content": "La barre pâle représente la frappe en part de la meilleure de la carte."
+    },
+    "loopsMetric": {
+      "title": "Que mesurer",
+      "content": "Jetons, jetons par 10 M de PV, joueurs ou bombes."
+    },
+    "loopsScale": {
+      "title": "Comparer les cartes",
+      "content": "Tous les boss rend les longueurs de barre comparables entre les cartes."
+    },
+    "loopsCard": {
+      "title": "Une barre par boucle",
+      "content": "Ouvrez un boss pour chaque boucle, le résultat des primes et les PV restants."
+    },
+    "loopsSummary": {
+      "title": "Allons-nous plus vite ?",
+      "content": "Jetons par boucle par rapport à la première boucle."
+    }
+  }
+}

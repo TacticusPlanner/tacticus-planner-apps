@@ -1,0 +1,85 @@
+import type {
+  GuildRaidDifficulty,
+  GuildRaidEnemySummary,
+  GuildRaidHit,
+  GuildRaidSummary,
+  GuildRaidTopHit,
+} from "@/entities/guild-raid/performance"
+
+import { DIFFICULTIES } from "./performance-filters"
+
+/** `<unitSetId>:<Difficulty>`, the Damage selection's key in the URL. */
+export const enemyKey = (enemy: {
+  unitSetId: string
+  difficulty: GuildRaidDifficulty
+}) => `${enemy.unitSetId}:${enemy.difficulty}`
+
+/** Each enemy's guild average by key, for "vs avg" and the spread colours. */
+export function averagesByEnemy(
+  enemies: readonly GuildRaidEnemySummary[] | null | undefined
+) {
+  return new Map(
+    (enemies ?? []).map((enemy) => [enemyKey(enemy), enemy.averageDamage])
+  )
+}
+
+/** The hits of one selection: one encounter, or all; one player, or everyone. */
+export function selectHits(
+  hits: readonly GuildRaidHit[],
+  encounter: string | null,
+  player: string | null
+) {
+  return hits.filter(
+    (hit) =>
+      (encounter === null || enemyKey(hit) === encounter) &&
+      (player === null || hit.player.playerId === player)
+  )
+}
+
+export type RarityLine = {
+  difficulty: GuildRaidDifficulty
+  hits: number
+  average: number
+  best: number
+  /** The best hit's player label, "you", or null (a guildmate). */
+  bestBy: string | null
+}
+
+/**
+ * The "Copy season summary" figures: one line per rarity in the filter, over its main bosses. The
+ * average is weighted by hits; the best hit is the rarity's highest.
+ */
+export function rarityLines(summary: GuildRaidSummary): RarityLine[] {
+  const enemies = summary.enemies ?? []
+  return DIFFICULTIES.flatMap((difficulty) => {
+    const rows = enemies.filter((enemy) => enemy.difficulty === difficulty)
+    const hits = rows.reduce((sum, enemy) => sum + (enemy.hits ?? 0), 0)
+    if (rows.length === 0 || hits === 0) return []
+    const average =
+      rows.reduce(
+        (sum, enemy) => sum + enemy.averageDamage * (enemy.hits ?? 0),
+        0
+      ) / hits
+    const best = rows
+      .flatMap((enemy) => enemy.topHits ?? [])
+      .reduce<GuildRaidTopHit | null>(
+        (top, hit) => (top === null || hit.damage > top.damage ? hit : top),
+        null
+      )
+    return [
+      {
+        difficulty,
+        hits,
+        average,
+        best:
+          best?.damage ??
+          Math.max(...rows.map((enemy) => enemy.maxDamage ?? 0)),
+        bestBy: best?.player
+          ? best.player.isCaller
+            ? "you"
+            : best.player.label
+          : null,
+      },
+    ]
+  })
+}
