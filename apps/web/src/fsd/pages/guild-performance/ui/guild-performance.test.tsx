@@ -1,6 +1,6 @@
 import userEvent from "@testing-library/user-event"
 import { Link, MemoryRouter, Route, Routes, useLocation } from "react-router"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type {
   GuildRaidAccess,
@@ -8,19 +8,27 @@ import type {
 } from "@/entities/guild-raid/performance"
 import { ApiError } from "@/shared/api"
 import { render, screen, waitFor, within } from "@/test/render"
+import { setViewportWidth } from "@/test/viewport"
 
 const api = vi.hoisted(() => ({
   guild: vi.fn(),
   summary: vi.fn(),
   hits: vi.fn(),
   calls: [] as string[],
+  observedAt: "2026-11-28T10:00:00Z",
 }))
+const toasts = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
+
+vi.mock("sonner", () => ({ toast: toasts }))
 
 vi.mock("@/shared/tour", () => ({ useTourPageSteps: vi.fn() }))
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, options?: Record<string, unknown>) =>
-      options && "count" in options ? `${key}:${String(options.count)}` : key,
+      (options && "count" in options
+        ? `${key}:${String(options.count)}`
+        : key) +
+      (options && "average" in options ? `|${String(options.average)}` : ""),
     i18n: { language: "en" },
   }),
 }))
@@ -34,9 +42,15 @@ vi.mock("@/shared/api", async (importOriginal) => {
       if (call.path.endsWith("/summary")) return api.summary(call.params)
       if (call.path.endsWith("/hits")) return api.hits(call.params)
       if (call.path.startsWith("/api/v1/guild/raid-status")) {
+        // Each refresh observes the raid again, a minute later.
+        if (call.method === "POST") {
+          api.observedAt = new Date(
+            Date.parse(api.observedAt) + 60_000
+          ).toISOString()
+        }
         return {
           state: "noActiveSeason",
-          observedAt: "2026-11-28T10:00:00Z",
+          observedAt: api.observedAt,
           freshness: "fresh",
           lastGuildSyncSucceededAt: null,
           season: null,
@@ -60,7 +74,11 @@ const varro = {
   isFormer: false,
 }
 
-function guild(access: GuildRaidAccess, leader = false) {
+function guild(
+  access: GuildRaidAccess,
+  leader = false,
+  role: string = leader ? "Leader" : "Member"
+) {
   return {
     state: "registered",
     guild: {
@@ -70,7 +88,7 @@ function guild(access: GuildRaidAccess, leader = false) {
       name: "Iron Wake",
       level: 40,
       lastSyncSucceededAt: null,
-      callerRole: leader ? "Leader" : "Member",
+      callerRole: role,
       canSynchronize: leader,
       callerClaimState: "verified",
       canManageMembers: leader,
@@ -82,7 +100,7 @@ function guild(access: GuildRaidAccess, leader = false) {
   }
 }
 
-const magnus = {
+const magnus: NonNullable<GuildRaidSummary["enemies"]>[number] = {
   unitSetId: "guildBossAvatarMagnus",
   difficulty: "Legendary",
   encounterType: "Boss",
@@ -98,7 +116,7 @@ const magnus = {
     { damage: 2_480_000, units: [], player: varro },
     { damage: 2_480_000, units: [], player: me },
   ],
-} as const
+}
 
 function summary(overrides: Partial<GuildRaidSummary> = {}): GuildRaidSummary {
   return {
@@ -222,8 +240,14 @@ function renderAt(path: string) {
   )
 }
 
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
 beforeEach(() => {
   api.calls.length = 0
+  toasts.success.mockReset()
+  toasts.error.mockReset()
   api.guild.mockReset()
   api.summary.mockReset().mockResolvedValue(summary())
   api.hits.mockReset().mockResolvedValue({
@@ -421,5 +445,197 @@ describe("Leaderboard and Loops", () => {
     api.summary.mockResolvedValue(summary({ loops: null, totals: null }))
     renderAt("/guild/raid/loops")
     expect(await screen.findByTestId("gp-own-only")).toBeInTheDocument()
+  })
+})
+
+describe("Damage scenarios", () => {
+  it("copies the season summary and says so, or says it could not", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    })
+    api.guild.mockResolvedValue(guild("WholeGuild", false, "Officer"))
+    renderAt("/guild/raid/damage")
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "guildPerformance:damage.copy",
+      })
+    )
+    await waitFor(() =>
+      expect(toasts.success).toHaveBeenCalledWith(
+        "guildPerformance:damage.copied"
+      )
+    )
+    expect(writeText).toHaveBeenCalledOnce()
+
+    writeText.mockRejectedValue(new Error("denied"))
+    await userEvent.click(
+      screen.getByRole("button", { name: "guildPerformance:damage.copy" })
+    )
+    await waitFor(() =>
+      expect(toasts.error).toHaveBeenCalledWith(
+        "guildPerformance:damage.copyFailed"
+      )
+    )
+  })
+
+  it("indents a prime under its boss in the encounter list", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    api.summary.mockResolvedValue(
+      summary({
+        enemies: [
+          magnus,
+          {
+            ...magnus,
+            unitSetId: "guildBossMagnusPrimeLeft",
+            encounterType: "SideBoss",
+            encounterIndex: 1,
+            hits: 9,
+            averageDamage: 610_000,
+            topHits: [{ damage: 900_000, units: [], player: varro }],
+          },
+        ],
+      })
+    )
+    renderAt("/guild/raid/damage?enc=all")
+
+    const list = await screen.findByTestId("gp-dmg-encounters")
+    const rows = within(list).getAllByRole("button")
+    expect(rows).toHaveLength(3)
+    expect(rows[1]).not.toHaveClass("ml-6")
+    expect(rows[2]).toHaveClass("ml-6")
+  })
+
+  it("tells a member they have not hit the selected encounter", async () => {
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    const own = summary().players![0]!
+    api.summary.mockResolvedValue(
+      summary({ players: [{ ...own, hits: 0, enemies: [] }] })
+    )
+    api.hits.mockResolvedValue({
+      season: 114,
+      filter: summary().filter,
+      hits: [],
+    })
+    renderAt("/guild/raid/damage?encounter=guildBossAvatarMagnus:Legendary")
+
+    expect(
+      await screen.findByText("guildPerformance:damage.notHitYet")
+    ).toBeInTheDocument()
+  })
+
+  it("stacks the encounters as a sideways picker on mobile", async () => {
+    setViewportWidth(390)
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    renderAt("/guild/raid/damage")
+
+    expect(
+      await screen.findByTestId("gp-mobile-encounter-picker")
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId("gp-dmg-encounters")).not.toBeInTheDocument()
+  })
+})
+
+describe("Leaderboard and Loops scenarios", () => {
+  it("jumps to a boss's card from its chip on mobile", async () => {
+    setViewportWidth(390)
+    const scrollIntoView = vi.fn()
+    vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(
+      scrollIntoView
+    )
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    api.summary.mockResolvedValue(
+      summary({
+        enemies: [
+          magnus,
+          {
+            ...magnus,
+            unitSetId: "guildBossAvatarMortarion",
+            bossId: "guildBossAvatarMortarion",
+            set: 3,
+          },
+        ],
+      })
+    )
+    renderAt("/guild/raid/leaderboard")
+
+    const chips = await screen.findByTestId("gp-mobile-lb-jump")
+    await userEvent.click(within(chips).getAllByRole("button")[1]!)
+    expect(scrollIntoView).toHaveBeenCalledOnce()
+  })
+
+  it("opens a boss's loop breakdown from its card header", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    renderAt("/guild/raid/loops")
+
+    const card = await screen.findByTestId("gp-loops-card")
+    await userEvent.click(within(card).getAllByRole("button")[0]!)
+    expect(await screen.findByRole("dialog")).toBeInTheDocument()
+  })
+
+  it("stacks the cards on mobile, with the metric and no bar scale", async () => {
+    setViewportWidth(390)
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    renderAt("/guild/raid/loops")
+
+    expect(await screen.findByTestId("gp-loops-card")).toBeInTheDocument()
+    expect(screen.getByTestId("gp-loops-metric")).toBeInTheDocument()
+    expect(screen.queryByTestId("gp-loops-scale")).not.toBeInTheDocument()
+  })
+})
+
+describe("Shell scenarios", () => {
+  it("lists the live season, then the final one, with the live one picked", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    renderAt("/guild/raid/damage")
+
+    await screen.findByTestId("gp-dmg-totals")
+    await userEvent.click(
+      screen.getByRole("combobox", { name: "toolbar.season" })
+    )
+    const options = await screen.findAllByRole("option")
+    expect(options.map((option) => option.textContent)).toEqual([
+      "toolbar.seasonLive",
+      "toolbar.seasonFinal",
+    ])
+    expect(options[0]).toHaveAttribute("aria-selected", "true")
+  })
+
+  it("refreshes the raid and reads the figures again for a leader", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    renderAt("/guild/raid/damage")
+    await screen.findByTestId("gp-dmg-totals")
+    const posts = () =>
+      api.calls.filter((call) => call.startsWith("POST")).length
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "toolbar.refresh" })
+      ).toBeEnabled()
+    )
+    const before = { posts: posts(), reads: api.summary.mock.calls.length }
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "toolbar.refresh" })
+    )
+
+    await waitFor(() => expect(posts()).toBe(before.posts + 1))
+    await waitFor(() =>
+      expect(api.summary.mock.calls.length).toBeGreaterThan(before.reads)
+    )
+  })
+
+  it("lets an Officer at Whole guild narrow Damage to one player", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", false, "Officer"))
+    renderAt("/guild/raid/damage")
+
+    await screen.findByTestId("gp-dmg-totals")
+    await userEvent.click(
+      screen.getByRole("combobox", { name: "toolbar.player" })
+    )
+    await userEvent.click(await screen.findByRole("option", { name: "Kaela" }))
+
+    expect(screen.getByTestId("location")).toHaveTextContent("player=p-me")
   })
 })

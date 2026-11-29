@@ -31,7 +31,7 @@ Out of scope: Raid settings, the guild default filter and the default tab per ro
 
 ## Impact
 
-- **New page slice** `pages/guild-performance`, and a new entity `guild-raid-performance` (API reads, query keys, formatters, access flags, raid display pieces).
+- **New page slice** `pages/guild-performance`, and a new entity `guild-raid/performance` (API reads, query keys, formatters, access flags, raid display pieces).
 - **New dependencies**: `@tanstack/react-virtual` (the hit table) and `modern-screenshot` (capture, as in V1).
 - **New i18n namespace** `guildPerformance` in all four locales, plus tour keys.
 - **API**: pins the companion `tacticus-planner-api` change `guild-performance-slice-5`, which applies first. It adds the `latest` season, loop outcomes, fight-order fields and `overall` to the reads that `guild-raid-access` added.

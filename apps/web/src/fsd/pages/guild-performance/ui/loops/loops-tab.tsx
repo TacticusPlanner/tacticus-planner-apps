@@ -157,7 +157,7 @@ export function LoopsTab() {
         <p className="text-xs text-muted-foreground">
           {t("loops.atAGlanceNote")}
         </p>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {cards.map((card, index) => (
             <LoopCard
               card={card}

@@ -185,6 +185,13 @@ describe("buildNavigationGroups", () => {
     expect(entriesOf("raids")[0]).toMatchObject({ crumb: "Dailies" })
   })
 
+  it("finds the Guild Raid Leaderboard under its group", () => {
+    expect(entriesOf("leaderboard")[0]).toMatchObject({
+      to: "/guild/raid/leaderboard",
+      crumb: "Guild Raid",
+    })
+  })
+
   it("finds pages by the shorthand players type", () => {
     expect(labelOf(entriesOf("gw")[0])).toBe("Offense")
     expect(labelOf(entriesOf("lre")[0])).toBe("Legendary Events")

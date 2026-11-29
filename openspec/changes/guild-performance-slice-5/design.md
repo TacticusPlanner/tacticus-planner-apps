@@ -18,8 +18,9 @@ The build handout fixes what the screens do (it wins over its design canvas, whi
 ### Slices: one page, one new entity
 
 - `pages/guild-performance`: the shared layout (question, toolbar, filters, access notice), the three Guild Raid pages, the URL hook and the tours. The pages are nested routes of one FSD page slice, so they share the layout without page-to-page imports.
-- `entities/guild-raid-performance`: the API reads and query options (`summary`, `hits`, keyed by season and the serialised filter), `useRaidAccess()` (flags from `callerRaidAccess`), `displayName()` and `teamVisible()`, the formatters and `band()`, and raid display pieces (`TeamStrip`, `LockedTeam`, `EncounterIcon`, `PlacementBadge`, `SpreadStrip`, `OutcomeMark`). Slice 6 tabs and Raid settings will consume these through its public API.
-- `shared/ui` gains `StatTile`, `StatusChip`, `CaptureButton` and `NoticeCard`, which carry no raid meaning. The leaderboard's place badge is `PlacementBadge`, because `shared/ui`'s `RankBadge` already means a character's rank.
+- `entities/guild-raid/performance` (a slice in the `guild-raid` group, because Steiger allows 20 ungrouped entity slices): the API reads and query options (`summary`, `hits`, keyed by season and the serialised filter), `raidAccessFlags()` (flags from `callerRaidAccess`), `displayName()`, the formatters and `band()`, and raid display pieces (`TeamStrip`, which shows the locked team itself for a null team, `PlacementBadge`, `SpreadStrip`, `OutcomeMark`, `StatusChip`). Slice 6 pages and Raid settings will consume these through its public API.
+- `entities/raid-boss` gains `useRaidBossDisplay()` (boss and prime names and portraits, moved from Dailies' Guild Raids so both pages share it) and `EncounterIcon`.
+- `shared/ui` gains `StatTile` and `CaptureButton`, which carry no raid meaning. `StatusChip` stays in the entity, because its kinds (you, former, live, final, now, battle, bomb) are raid words; notices reuse the app's existing notice pattern, so no `NoticeCard` was needed. The leaderboard's place badge is `PlacementBadge`, because `shared/ui`'s `RankBadge` already means a character's rank.
 
 ### Route as a sibling layout under `/guild`
 
@@ -45,7 +46,7 @@ TanStack Query caches by `[season, filterKey]`, so Damage, Leaderboard and Loops
 
 ### Access in one place
 
-`useRaidAccess()` maps the five levels to `seesOthers`, `seesTotals`, `seesAverages`, `seesOwnHits`, `isUnconfirmed` and `noAccess`. Tabs branch on flags only. `displayName(player, flags)` returns the label or "Guildmate" (and "You" handling), and `teamVisible(units)` is false for a null `units`. The API already trims per level; the web still hides anything a flag forbids.
+`raidAccessFlags(level)`, a plain function over `callerRaidAccess`, maps the five levels to `seesOthers`, `seesTotals`, `seesAverages`, `seesOwnHits`, `isUnconfirmed` and `noAccess`. Tabs branch on flags only. `displayName(player, flags)` returns the label or "Guildmate" (and "You" handling); `TeamStrip` shows the locked team for a null `units`. The API already trims per level; the web still hides anything a flag forbids.
 
 ### Shell adapted to the V2 page layout (decided with the user)
 
@@ -53,16 +54,16 @@ Shell C's left rail, per-tab H1 and mobile tab menu break the style guide (one t
 
 ### Desktop and mobile are two forms
 
-| Piece             | Desktop                                               | Mobile                                       | Tour target                                        |
-| ----------------- | ----------------------------------------------------- | -------------------------------------------- | -------------------------------------------------- |
-| Header and pages  | shell header; section menu's Guild Raid group         | the app's mobile header; section tabs        | (none)                                             |
-| Toolbar           | one row: Season, Filters, Player · freshness, Refresh | Season and Filters on row 1, Player on row 2 | `gp-season`, `gp-filters`                          |
-| Filters           | form-width dialog, applies at once                    | bottom sheet, applies at once                | `gp-filters`                                       |
-| Damage encounters | 300px list beside the detail                          | horizontal card scroller                     | `gp-dmg-encounters` / `gp-mobile-encounter-picker` |
-| Damage hits       | virtualised table                                     | hit cards with "Load more hits"              | `gp-dmg-hits`                                      |
-| Leaderboard       | 3-across grid                                         | jump chips, one card per row                 | `gp-lb-card` / `gp-mobile-lb-jump`                 |
-| Loops             | 2-across cards, scale control                         | stacked cards, metric select, no scale       | `gp-loops-card`                                    |
-| Boss dialog       | dialog                                                | full-height sheet                            | (none)                                             |
+| Piece             | Desktop                                               | Mobile                                     | Tour target                                        |
+| ----------------- | ----------------------------------------------------- | ------------------------------------------ | -------------------------------------------------- |
+| Header and pages  | shell header; section menu's Guild Raid group         | the app's mobile header; section tabs      | (none)                                             |
+| Toolbar           | one row: Season, Filters, Player · freshness, Refresh | Season, Filters and Player wrap row by row | `gp-season`, `gp-filters`                          |
+| Filters           | form-width dialog, applies at once                    | bottom sheet, applies at once              | `gp-filters`                                       |
+| Damage encounters | 300px list beside the detail                          | horizontal card scroller                   | `gp-dmg-encounters` / `gp-mobile-encounter-picker` |
+| Damage hits       | virtualised table                                     | hit cards with "Load more hits"            | `gp-dmg-hits`                                      |
+| Leaderboard       | 3-across grid                                         | jump chips, one card per row               | `gp-lb-card` / `gp-mobile-lb-jump`                 |
+| Loops             | 2-across cards, scale control                         | stacked cards, metric select, no scale     | `gp-loops-card`                                    |
+| Boss dialog       | dialog                                                | full-height sheet                          | (none)                                             |
 
 Targets use `data-testid` as the app's tours do, not the handout's `data-tour` attribute. The filters close with "Done" instead of "Show N hits", because a live count would need a read per change. One page tour holds the shell steps and the open tab's steps; "Tour this page" replaces the handout's per-tab "?" button.
 

@@ -3,16 +3,16 @@
 - [ ] 1.1 Pin the companion API change: `pnpm api:pull <sha>` once `guild-performance-slice-5` lands on the API branch (`--local` while building); verify `schema.d.ts` has the `latest` season, loop outcomes, fight-order fields and `overall`
 - [x] 1.2 Add `@tanstack/react-virtual` and `modern-screenshot` to `apps/web`; verify the vulnerability scan and `knip` pass
 
-## 2. Entity `guild-raid-performance`
+## 2. Entity `guild-raid/performance`
 
 - [x] 2.1 Add the API reads (`summary`, `hits`, `latest` support) and query options keyed by season and serialised filter; verify unit tests for the keys of equal picks
 - [x] 2.2 Add the formatters (`fmtFull`, `fmtCompact`, `fmtHp`, `fmtSignedPct`, `fmtTime`) and `band()`; verify unit tests including the spec's worked examples (+30% above, 18.72M/31.00M, 2.40 tokens per 10M HP)
-- [x] 2.3 Add `useRaidAccess()`, `displayName()` and `teamVisible()`; verify unit tests for all five levels
+- [x] 2.3 Add `raidAccessFlags()` and `displayName()`; verify unit tests for all five levels
 - [x] 2.4 Add `TeamStrip`, `LockedTeam`, `EncounterIcon`, `PlacementBadge`, `SpreadStrip` and `OutcomeMark` with id-based boss, hero, Machine of War and rarity icons; verify component tests
 
 ## 3. Shared UI and theme
 
-- [x] 3.1 Add `StatTile`, `StatusChip`, `CaptureButton` (via `modern-screenshot`) and `NoticeCard` to `shared/ui`; add the band, slot and placement tokens (and `--warning` if missing) to the theme; verify component tests and that capture excludes its own button
+- [x] 3.1 Add `StatTile` and `CaptureButton` (via `modern-screenshot`) to `shared/ui`, and `StatusChip` to the entity; add the band, slot and placement tokens (and `--warning` if missing) to the theme; verify component tests and that capture excludes its own button
 
 ## 4. Shell
 
@@ -37,4 +37,4 @@
 ## 7. Verification
 
 - [x] 7.1 Run `pnpm --filter web typecheck`, `lint`, `lint:fsd` and `test:run`; verify all pass
-- [ ] 7.2 On the local Aspire stack, walk each tab on desktop (1280px) and mobile (390px) as Leader, Officer and Member (the dev role switch) and as an unconfirmed member; verify the handout's acceptance checklist items for the shell, access and Slice 5 tabs
+- [x] 7.2 On the local Aspire stack, walk each tab on desktop (1280px) and mobile (390px) as Leader, Officer and Member (the dev role switch) and as an unconfirmed member; verify the handout's acceptance checklist items for the shell, access and Slice 5 tabs

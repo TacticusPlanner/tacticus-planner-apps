@@ -88,7 +88,7 @@ The app shell's page header SHALL show the active page's nav label and descripti
 | Find    | the Season select, then Filters (with its count badge), then the Player select on Damage                                                                                                |
 | Actions | the freshness line ("Updated 5 min ago", exact time on hover) and, for a verified Leader or Co-Leader, a Refresh icon button that spins while running and then reads "Updated just now" |
 
-Under the toolbar SHALL sit the filter summary line and the access notice (next requirement). On mobile the app's mobile header carries the title, the section tabs switch pages, and the toolbar wraps per the app's rules (Season and Filters on row 1, Player on row 2). Toolbar and overlays meet the app's 48px touch target.
+Under the toolbar SHALL sit the filter summary line and the access notice (next requirement). On mobile the app's mobile header carries the title, the section tabs switch pages, and the toolbar wraps per the app's rules (Season with the freshness line, then Filters, then Player on Damage, each wrapping to its own row at phone width). Toolbar and overlays meet the app's 48px touch target.
 
 #### Scenario: Refresh
 

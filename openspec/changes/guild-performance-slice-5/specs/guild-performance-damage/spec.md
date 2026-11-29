@@ -67,10 +67,10 @@ On mobile, Damage SHALL stack: totals as a 4-up strip; the encounter picker as a
 
 ### Requirement: Edge values read as missing
 
-When every hit on an encounter was a kill and kills are excluded, its average SHALL read "—". A label longer than its column SHALL truncate with an ellipsis and show in full on hover.
+An encounter whose every hit is a kill SHALL not be listed while kills are excluded, because the summary lists only encounters with hits in the filter; any figure the API leaves out SHALL read "—". A label longer than its column SHALL truncate with an ellipsis and show in full on hover.
 
 #### Scenario: Only kills
 
 - **GIVEN** an encounter whose only hits are kills, with kills excluded
-- **WHEN** the list shows it
-- **THEN** its average reads "—"
+- **WHEN** the list is shown
+- **THEN** the encounter is not in it, and including kills brings it back
