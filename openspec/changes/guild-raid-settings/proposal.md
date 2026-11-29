@@ -1,0 +1,34 @@
+## Why
+
+The Guild Raid pages open on Damage with the API's automatic filter for everyone, and a guild has nowhere to record the boss and prime modifiers it plays around. Leaders need to set where their guild lands, which view each page opens with, and the season's modifiers, and everyone should get those choices without doing anything. The companion API change `guild-raid-settings` stores them.
+
+## What Changes
+
+- **Raid defaults card** in Guild Settings, for confirmed Leaders and Co-Leaders:
+  - the first Guild Raid page for Leaders, Co-Leaders and Officers, and for Members;
+  - the default filters: Bosses Automatic or a custom boss × rarity pick, plus Encounters, Damage and Kills;
+  - Save and Discard, "Last changed by" and a conflict message.
+- **Boss and prime modifiers card** in Guild Settings, for the same leaders: a text field per Legendary and Mythic encounter of the latest stored season, "Copy from Season N", and Save and Discard.
+- **First page:** `/guild/raid` opens the caller's role group's first page. A page the app has not built yet opens Damage.
+- **Default filters:** a Guild Raid page with no filter in its URL uses the guild's default filters instead of the API's automatic pick. The filter count, the "Default view" summary line and Reset all measure against that default.
+- **Loops dialog:** the boss dialog on Loops shows the season's modifiers under the boss and each prime, and hides empty ones.
+- **Shared filter pieces:** the boss × rarity grid and the filter body move from `pages/guild-performance` to a new `features/guild-raid-filters`, so Guild Settings can reuse them.
+- **Tour and strings:** Guild Settings' tour gains a step per card. The new strings come in en, de, es and fr.
+
+## Capabilities
+
+### New Capabilities
+
+- `guild-raid-settings`: the two Guild Settings cards, the first-page landing, the guild default filters on the Guild Raid pages, and the modifiers in the Loops dialog.
+
+### Modified Capabilities
+
+(none). The first page and the default filters refine `guild-performance-shell` from the in-flight change `guild-performance-slice-5`, which is not in the main specs yet. They are written here as new requirements, and design.md says which shell defaults they replace.
+
+## Impact
+
+- **API contract and settings slice:** `openapi/api.json` and `schema.d.ts` pulled from the API change. A new `entities/guild-raid/settings` slice holds the reads, writes and query keys.
+- **Filter feature:** `features/guild-raid-filters` holds the moved grid and filter body, plus the Raid defaults card. `features/guild-raid-modifiers` holds the modifiers card.
+- **Pages:** `pages/guild` (Guild Settings route and tour) and `pages/guild-performance` (index route, layout defaults, Loops dialog).
+- **Locales:** `common` and `guildPerformance` in en, de, es and fr.
+- **Order:** builds on `guild-performance-slice-5` (the Guild Raid pages) and on this repo's `guild-raid-access` change, whose raid access card sits above the new cards. The companion API change `guild-raid-settings` applies first.
