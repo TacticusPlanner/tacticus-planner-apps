@@ -16,8 +16,8 @@
 
 ## 4. Guild Settings cards
 
-- [ ] 4.1 Build `GuildRaidDefaultsCard`: the first-page selects (an unbuilt stored page shown as such), the Bosses Automatic/Custom grid, the three filter controls, the last-change line, Save, Discard and the 409 conflict line; verify component tests for each, including no stored season
-- [ ] 4.2 Build `GuildRaidModifiersCard`: encounters grouped by rarity and set, the 60-character fields, Copy from season, Save, Discard, and the loading, failure and no-season states; verify component tests for each
+- [ ] 4.1 Build `GuildRaidDefaultsCard` saving as it changes: the first-page selects (an unbuilt stored page shown as coming soon), the Bosses Automatic/Custom segmented control and grid, the three filter controls, the last-change line, the failed-save rollback and the 409 conflict line; verify component tests for each, including serialised quick changes and no stored season
+- [ ] 4.2 Build `GuildRaidModifiersCard`: encounters grouped by rarity and set with `portrait-sm` portraits, 60-character fields that save on Enter or blur and revert on Escape, the "Copy from season" menu with its replace confirmation, and the loading, failure and `EmptyState` no-season states; verify component tests for each
 - [ ] 4.3 Render both cards in `GuildSettingsRoute` below the raid access card, for confirmed Leaders and Co-Leaders only; verify route tests for a Leader, an Officer and a Member
 
 ## 5. Text and tour

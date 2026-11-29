@@ -17,7 +17,7 @@ See proposal.md for why. Guild Settings (`pages/guild/ui/guild-settings-route.ts
 ### One feature slice, `features/guild-raid-access`
 
 - **Card:** `GuildRaidAccessCard` takes the guild and an `onGuildUpdated` callback, like the key card.
-- **Hook:** `useGuildRaidAccessForm` owns the draft levels, the dirty check, the Members `WholeGuild` confirmation and the save.
+- **Hook:** `useGuildRaidAccessForm` owns the save-on-change (the style guide saves planner settings as they change, with no Save button), the Members `WholeGuild` confirmation before that save, and putting the previous level back on failure.
 - **Switch:** `GuildRaidReadinessSwitch` and `useRaidReadinessShare` (a copy of `useShowPaidOptions`'s shape) live in the same slice.
 
 The page only places them. The request and types go in `entities/guild`. Pages never import features from each other, and no sibling feature imports these.

@@ -5,8 +5,8 @@
 
 ## 2. Raid access card
 
-- [ ] 2.1 Add the level-name map and `useGuildRaidAccessForm` in `features/guild-raid-access`; verify unit tests for the dirty check, the Members `WholeGuild` confirmation and cancelling it
-- [ ] 2.2 Add `GuildRaidAccessCard`; verify component tests for a plain member (read-only), a pending and a rejected caller, a leader saving, the 403 refresh, and a failed save keeping the choices
+- [ ] 2.1 Add the level-name map and `useGuildRaidAccessForm` in `features/guild-raid-access`; verify unit tests for saving on change, the Members `WholeGuild` confirmation, cancelling it without a save, and the rollback on failure
+- [ ] 2.2 Add `GuildRaidAccessCard`; verify component tests for a plain member (read-only), a pending and a rejected caller, a leader's choice saving at once, the 403 refresh, and a failed save putting the previous level back
 - [ ] 2.3 Render the card in Guild Settings for every linked member; verify a route test and `pnpm lint:fsd`
 
 ## 3. Raid readiness switch

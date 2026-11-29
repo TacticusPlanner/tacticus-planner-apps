@@ -7,8 +7,8 @@ The Guild Raid pages open on Damage with the API's automatic filter for everyone
 - **Raid defaults card** in Guild Settings, for confirmed Leaders and Co-Leaders:
   - the first Guild Raid page for Leaders, Co-Leaders and Officers, and for Members;
   - the default filters: Bosses Automatic or a custom boss × rarity pick, plus Encounters, Damage and Kills;
-  - Save and Discard, "Last changed by" and a conflict message.
-- **Boss and prime modifiers card** in Guild Settings, for the same leaders: a text field per Legendary and Mythic encounter of the latest stored season, "Copy from Season N", and Save and Discard.
+  - each field saves as it changes (no Save button), with "Last changed by" and a conflict message.
+- **Boss and prime modifiers card** in Guild Settings, for the same leaders: a text field per Legendary and Mythic encounter of the latest stored season that saves on Enter or when left, and a "Copy from season" menu.
 - **First page:** `/guild/raid` opens the caller's role group's first page. A page the app has not built yet opens Damage.
 - **Default filters:** a Guild Raid page with no filter in its URL uses the guild's default filters instead of the API's automatic pick. The filter count, the "Default view" summary line and Reset all measure against that default.
 - **Loops dialog:** the boss dialog on Loops shows the season's modifiers under the boss and each prime, and hides empty ones.

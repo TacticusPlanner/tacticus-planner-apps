@@ -24,24 +24,24 @@ Levels SHALL be named: `None` "No access", `Own` "Own hits only", `OwnAndAggrega
 
 ### Requirement: Confirmed leaders change the levels
 
-When the guild's `canManageMembers` is true, the card SHALL offer a choice of level for Officers and for Members and a Save button, enabled only once a choice differs from the stored levels. Saving SHALL send `PUT guild/raid-access`. Choosing `WholeGuild` for Members SHALL ask for confirmation first, saying that every member will see everyone's hits; cancelling SHALL keep the previous choice. While saving, the controls SHALL be disabled. After saving, the card and the caller's guild SHALL show the stored levels without a reload. A 403 `guildVerificationRequired` SHALL refresh the guild, which hides the controls; any other failure SHALL show an error and keep the choices.
+When the guild's `canManageMembers` is true, the card SHALL offer a choice of level for Officers and for Members. Like every planner setting, a choice SHALL save as soon as it is made, with no Save button, by sending `PUT guild/raid-access` with both levels. Choosing `WholeGuild` for Members SHALL ask for confirmation first, saying that every member will see everyone's hits; cancelling SHALL keep the previous choice and save nothing. While a save runs, the controls SHALL be disabled. After it, the card and the caller's guild SHALL show the stored levels without a reload. A 403 `guildVerificationRequired` SHALL refresh the guild, which hides the controls; any other failure SHALL show "Couldn't save the change" and put the previous level back.
 
 #### Scenario: Leader lowers Officers
 
 - **GIVEN** a verified Leader of a guild with the default levels
-- **WHEN** they choose Officers "Own hits only" and save
-- **THEN** `PUT guild/raid-access` is sent with Officer `Own` and Member `OwnAndAggregates`, and the card shows the new level
+- **WHEN** they choose Officers "Own hits only"
+- **THEN** `PUT guild/raid-access` is sent at once with Officer `Own` and Member `OwnAndAggregates`, and the card shows the new level
 
 #### Scenario: Opening the guild to Members asks first
 
 - **GIVEN** a verified Co-Leader
 - **WHEN** they choose Members "Whole guild"
-- **THEN** a confirmation says every member will see everyone's hits, and cancelling restores "Own hits and guild totals"
+- **THEN** a confirmation says every member will see everyone's hits before anything is sent, and cancelling restores "Own hits and guild totals"
 
 #### Scenario: Save fails
 
 - **WHEN** `PUT guild/raid-access` fails with a server error
-- **THEN** an error shows and the chosen levels stay selected
+- **THEN** "Couldn't save the change" shows and the previous level is selected again
 
 ### Requirement: Each player can keep their raid readiness private
 

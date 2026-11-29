@@ -8,31 +8,37 @@ The Guild Raid settings a guild's leaders set for everyone: the first Guild Raid
 
 Guild Settings SHALL show a **Raid defaults** card, below the raid access card, to a confirmed Leader or Co-Leader, and to no one else. It SHALL hold:
 
-| Field                                           | Control                                                                                                                          |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| First page for Leaders, Co-Leaders and Officers | select of the Guild Raid pages the app has built (Damage, Leaderboard, Loops in this change)                                     |
-| First page for Members                          | the same select                                                                                                                  |
-| Bosses                                          | Automatic ("the two highest rarities with a boss hit") or Custom, which opens the boss × rarity grid of the latest stored season |
-| Encounters, Damage, Kills                       | the same segmented controls and switch as the Guild Raid filters                                                                 |
+| Field                                           | Control                                                                                                                                                |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| First page for Leaders, Co-Leaders and Officers | select of the Guild Raid pages the app has built (Damage, Leaderboard, Loops in this change)                                                           |
+| First page for Members                          | the same select                                                                                                                                        |
+| Bosses                                          | a segmented control, Automatic ("the two highest rarities with a boss hit") or Custom; Custom shows the boss × rarity grid of the latest stored season |
+| Encounters, Damage, Kills                       | the same segmented controls and switch as the Guild Raid filters                                                                                       |
 
-A stored first page the app has not built yet (for example Overview) SHALL show as that page's name with "Not built yet, opens Damage". Under the fields SHALL sit "Last changed by <player> · <date, time>", or "Not changed yet", and the Save and Discard buttons. Both are disabled while nothing has changed, and Save shows progress while saving. A saved change SHALL apply on everyone's next visit.
+A stored first page the app has not built yet (for example Overview) SHALL show as that page's name with "coming soon · opens Damage until then". Like every planner setting, a field SHALL save as soon as it changes, with no Save or Discard button: the card shows the new value at once, and a failed save puts the previous value back with "Couldn't save the change". Changes made in quick succession SHALL be saved one after another, each on the revision the previous save returned. Under the fields SHALL sit "Last changed by <player> · <date, time>", or "Not changed yet". A saved change SHALL apply on everyone's next visit.
 
 #### Scenario: Leader changes the Members' first page
 
 - **GIVEN** a confirmed Leader on Guild Settings
-- **WHEN** they pick Loops for Members and press Save
-- **THEN** the card shows "Last changed by" with their player name and the time, and a Member who next opens `/guild/raid` lands on Loops
+- **WHEN** they pick Loops for Members
+- **THEN** it is saved without a Save button, the card shows "Last changed by" with their player name and the time, and a Member who next opens `/guild/raid` lands on Loops
 
 #### Scenario: Someone else saved first
 
 - **GIVEN** two Leaders who opened Guild Settings at the same revision
-- **WHEN** the first saves and then the second saves
-- **THEN** the second sees "Another leader changed these settings. Their values are shown now.", the card shows the stored values, and nothing of theirs is saved
+- **WHEN** the first changes a field and then the second changes one
+- **THEN** the second sees "Another leader changed these settings. Their values are shown now.", the card shows the stored values, and the second's change is not saved
 
 #### Scenario: Officer
 
 - **WHEN** a confirmed Officer opens Guild Settings
 - **THEN** no Raid defaults card is shown
+
+#### Scenario: Failed save
+
+- **GIVEN** a Leader whose connection drops
+- **WHEN** they switch Kills to Include
+- **THEN** the switch goes back to Exclude and "Couldn't save the change" shows
 
 #### Scenario: No stored season
 
@@ -42,15 +48,29 @@ A stored first page the app has not built yet (for example Overview) SHALL show 
 
 ### Requirement: Leaders edit the season's modifiers in Guild Settings
 
-Guild Settings SHALL show a **Boss and prime modifiers** card to a confirmed Leader or Co-Leader, for the guild's latest stored season. It lists the season's Legendary and Mythic encounters in fight order, grouped by rarity and set, each with its portrait, name and a text field (at most 60 characters, placeholder "Add a modifier"). "Copy from Season N" SHALL offer the guild's earlier stored seasons. Picking one fills the fields of the encounters both seasons share and leaves the rest as they are, without saving. Save and Discard work as on the Raid defaults card. Texts are shown as typed and are not translated.
+Guild Settings SHALL show a **Boss and prime modifiers** card to a confirmed Leader or Co-Leader, for the guild's latest stored season. It lists the season's Legendary and Mythic encounters in fight order, grouped by rarity and set, each with its portrait (`portrait-sm`), name and a text field (at most 60 characters, placeholder "Add a modifier"). A field SHALL save its encounter alone when the leader presses Enter or leaves it, Escape SHALL put the stored text back, and a failed save SHALL keep the typed text with "Couldn't save the modifier". Texts are shown as typed and are not translated.
 
-The card SHALL show a skeleton while loading, "Couldn't load the modifiers" with Retry on failure, and "Modifiers open once the guild has a stored raid season" when there is none.
+A "Copy from season" menu SHALL list the guild's earlier stored seasons. Picking one SHALL save, at once, that season's texts for the encounters both seasons share, and leave the rest as they are. When that would replace texts already typed, it SHALL first ask "Replace N modifiers?" with "Replace modifiers" and "Cancel".
+
+The card SHALL show a skeleton while loading, "Couldn't load the modifiers" with Retry on failure, and the shared empty state "Modifiers open once the guild has a stored raid season" when there is none.
 
 #### Scenario: Copy from last season
 
 - **GIVEN** season 114 with empty fields and season 113 with a modifier on Legendary set 2's boss
-- **WHEN** a Leader picks "Copy from Season 113"
-- **THEN** that boss's field in season 114 holds the text, Save becomes enabled, and nothing is stored until they press it
+- **WHEN** a Leader picks Season 113 in "Copy from season"
+- **THEN** that boss's text is saved for season 114 at once, without a question, and the other fields stay empty
+
+#### Scenario: Copy would replace typed texts
+
+- **GIVEN** season 114 already has a text on that boss
+- **WHEN** a Leader picks Season 113 in "Copy from season"
+- **THEN** they are asked "Replace 1 modifier?", and Cancel leaves season 114 unchanged
+
+#### Scenario: Another leader edits another encounter
+
+- **GIVEN** two Leaders on the modifiers card
+- **WHEN** one saves the boss's text and the other then saves the left prime's
+- **THEN** both texts are stored
 
 ### Requirement: The Guild Raid landing opens the role's first page
 

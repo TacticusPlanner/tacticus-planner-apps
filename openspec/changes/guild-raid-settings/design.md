@@ -14,8 +14,7 @@ Companion: API change `guild-raid-settings`. It adds `GET`/`PUT guild/raid/setti
 **Non-Goals:**
 
 - Token and readiness settings (Slice 6b).
-- The handout's one save bar for the whole settings page. V2's Guild Settings saves each card on its own, so each card keeps its own Save and Discard.
-- A leave-with-unsaved-changes prompt. The other Guild Settings cards have none, and the cards keep their edits until Discard or a reload.
+- The handout's save bar. The style guide saves planner settings as they change, with no Save or Discard button (`ui-style-guide` rule 3), so there is no unsaved state and no leave prompt.
 
 ## Decisions
 
@@ -43,9 +42,11 @@ Alternative considered: applying the default on the server when parameters are a
 
 The `/guild/raid` index element becomes a small component in the page slice. It reads the guild and the settings, calls `firstPageFor`, and redirects with the query kept. `firstPageFor` maps `Leader`, `CoLeader` and `Officer` to `firstPage.leaders` and `Member` to `firstPage.members`. It returns `damage` for any page outside `BUILT_PAGES` (Damage, Leaderboard, Loops; Slice 6 extends it).
 
-### Cards are forms over one revision
+### Cards save as they change
 
-Each card copies the stored values into local form state, tracks dirty fields, and sends the full object with the revision it read. A 409 `concurrency` refetches the settings, replaces the form with them, and shows the conflict line. The modifiers card sends every encounter's text, as the API's replace-all expects. Copy from season reads that season's modifiers through the same query. It overwrites a field only when the other season has a text for the same `(difficulty, set, encounterIndex)`.
+Each settings field writes the moment it changes: `useSaveGuildRaidSettings` applies the change to the cached settings at once, sends the full object with the cached revision, and on success stores the returned settings (with their new revision). A failure rolls the cache back and toasts; a 409 `concurrency` refetches and shows the conflict line. Saves are serialised through one mutation scope, so a quick run of grid clicks goes out one after another, each on the revision the previous one returned, and never conflicts with itself.
+
+A modifier field is the player-name editor's pattern: a local draft that commits on Enter or blur and reverts on Escape. It sends only its own encounter, which the API merges, so two leaders editing different encounters never overwrite each other. "Copy from season" reads that season's modifiers through the same query, computes the encounters both seasons share, asks first with `ConfirmationDialog` when any of them already has a text in the shown season, and then sends those encounters in one merge.
 
 ### Loops dialog
 
