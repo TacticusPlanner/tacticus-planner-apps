@@ -992,8 +992,12 @@
     "tabs": {
       "members": "Membres",
       "membersDescription": "La liste des membres de votre guilde.",
-      "performance": "Performances",
-      "performanceDescription": "Comment chaque membre a frappé dans le raid de guilde",
+      "raidDamage": "Dégâts",
+      "raidDamageDescription": "Avec quelle force chaque membre a frappé, et avec quelle équipe.",
+      "raidLeaderboard": "Classement",
+      "raidLeaderboardDescription": "Les meilleures frappes sur chaque boss et les équipes qui les ont portées.",
+      "raidLoops": "Boucles",
+      "raidLoopsDescription": "Combien de jetons chaque boss a coûté, boucle par boucle.",
       "settings": "Paramètres",
       "settingsDescription": "Les paramètres du planificateur pour votre guilde.",
       "warOffense": "Attaque",
@@ -1003,6 +1007,7 @@
     },
     "groups": {
       "guild": "Guilde",
+      "guildRaid": "Raid de guilde",
       "guildWar": "Guerre de guilde"
     },
     "members": {

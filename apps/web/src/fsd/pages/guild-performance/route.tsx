@@ -29,13 +29,13 @@ const loadLoops = () =>
   import("./ui/loops/loops-tab").then((m) => ({ default: m.LoopsTab }))
 const LoopsTab = lazy(loadLoops)
 
-// Nested under "/guild/performance" — see app/routes.tsx, which owns the path, the layout element and the
+// Nested under "/guild/raid" — see app/routes.tsx, which owns the path, the layout element and the
 // ProtectedRoute wrapping, and splices this array in as `children`. An unknown tab renders nothing here:
 // the layout redirects it to Damage, keeping the query.
 export const routes: RouteObject[] = [
   {
     index: true,
-    element: <Navigate replace to="/guild/performance/damage" />,
+    element: <Navigate replace to="/guild/raid/damage" />,
     // Only redirects: no page view of its own.
     handle: redirectOnlyHandle,
   },

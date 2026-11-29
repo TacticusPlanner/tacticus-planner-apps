@@ -1,16 +1,12 @@
 {
   "tabs": {
-    "label": "Ansichten der Gildenleistung",
     "damage": {
-      "label": "Schaden",
       "question": "Wie hart hat jeder von uns getroffen, und womit?"
     },
     "leaderboard": {
-      "label": "Bestenliste",
       "question": "Welches sind die besten Einzeltreffer auf jeden Boss, und welche Teams haben sie erzielt?"
     },
     "loops": {
-      "label": "Runden",
       "question": "Wie viele Marken hat jeder Boss gekostet, Runde für Runde, und werden wir schneller?"
     }
   },
@@ -280,10 +276,6 @@
     "bomb": "Bombe"
   },
   "tour": {
-    "tabs": {
-      "title": "Deine Ansichten",
-      "content": "Jeder Tab beantwortet eine Frage zum Raid. Saison und Filter bleiben beim Wechseln erhalten."
-    },
     "season": {
       "title": "Saison",
       "content": "Jede gespeicherte Saison, neueste zuerst. Live ist die laufende."

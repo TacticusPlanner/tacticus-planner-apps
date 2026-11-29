@@ -307,7 +307,7 @@ const appRoutes: RouteObject[] = [
             loader: preloadGuildPage,
           },
           {
-            path: "performance",
+            path: "raid",
             element: <GuildPerformanceLayout />,
             children: guildPerformanceRoutes,
             loader: preloadGuildPerformanceLayout,

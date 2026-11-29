@@ -27,7 +27,6 @@ describe("useGuildPerformanceTutorial", () => {
     }
 
     expect(targets(leader.desktop)).toEqual([
-      "gp-tabs",
       "gp-season",
       "gp-filters",
       "gp-access",

@@ -1,23 +1,23 @@
 ## ADDED Requirements
 
-### Requirement: Guild Performance has one route with the tab in the path
+### Requirement: The Guild Raid pages share one route and layout
 
-The app SHALL serve Guild Performance at `/guild/performance/:tab` for a signed-in user whose guild is registered, with `:tab` one of `damage`, `leaderboard` or `loops` in this change. `/guild/performance` and an unknown tab SHALL redirect to `/guild/performance/damage`, keeping the query. A user without a registered guild SHALL be redirected to `/guild`, which shows the existing guild onboarding. The page SHALL read `GET guild` for the caller's `callerRaidAccess` and leader rights, and SHALL call no raid read when that level is `None`.
+The app SHALL serve the Guild Raid pages at `/guild/raid/:page` under one shared layout, for a signed-in user whose guild is registered, with `:page` one of `damage`, `leaderboard` or `loops` in this change. `/guild/raid` and an unknown page SHALL redirect to `/guild/raid/damage`, keeping the query. A user without a registered guild SHALL be redirected to `/guild`, which shows the existing guild onboarding. The page SHALL read `GET guild` for the caller's `callerRaidAccess` and leader rights, and SHALL call no raid read when that level is `None`.
 
 #### Scenario: Default tab
 
-- **WHEN** a member opens `/guild/performance`
-- **THEN** they land on `/guild/performance/damage`
+- **WHEN** a member opens `/guild/raid`
+- **THEN** they land on `/guild/raid/damage`
 
 #### Scenario: No registered guild
 
 - **GIVEN** a signed-in user whose guild is not registered
-- **WHEN** they open `/guild/performance/loops`
+- **WHEN** they open `/guild/raid/loops`
 - **THEN** they are redirected to `/guild`
 
-### Requirement: Season, filters and player live in the URL and persist across tabs
+### Requirement: Season, filters and player live in the URL and persist across pages
 
-The page SHALL keep its view state in the query string, so a reload or a shared link reopens the same view:
+The page SHALL keep its view state in the query string, so a reload or a shared link reopens the same view. Because the nav links carry no query, opening another Guild Raid page from the nav SHALL keep the view the previous page had; a change on the same page, a reset to the defaults included, SHALL be taken as it is:
 
 | Key         | Values                                                                           | Omitted means                       |
 | ----------- | -------------------------------------------------------------------------------- | ----------------------------------- |
@@ -81,14 +81,14 @@ Rows SHALL follow fight order (rarity, then set). A line under the toolbar SHALL
 
 ### Requirement: The shell follows the app's page layout
 
-The page SHALL use the app's standard page header (title "Guild Performance", "Tour this page", and the one-line description "How each member hit in the guild raid") and the app's underline tabs directly under it: Damage, Leaderboard, Loops. Each tab SHALL show its question as a `text-sm` line at the top of its body, and SHALL own a toolbar in the app's slots:
+The app shell's page header SHALL show the active page's nav label and description, with "Tour this page"; the pages are switched from the Guild Raid nav group (desktop section menu, mobile section tabs), not from tabs inside the page. Each page SHALL show its question as a `text-sm` line at the top of its body, and SHALL own a toolbar in the app's slots:
 
 | Slot    | Holds                                                                                                                                                                                   |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Find    | the Season select, then Filters (with its count badge), then the Player select on Damage                                                                                                |
 | Actions | the freshness line ("Updated 5 min ago", exact time on hover) and, for a verified Leader or Co-Leader, a Refresh icon button that spins while running and then reads "Updated just now" |
 
-Under the toolbar SHALL sit the filter summary line and the access notice (next requirement). On mobile the app's mobile header carries the title, the tabs stay underline tabs that scroll sideways, and the toolbar wraps per the app's rules (Season and Filters on row 1, Player on row 2). Tab, toolbar and overlays meet the app's 48px touch target.
+Under the toolbar SHALL sit the filter summary line and the access notice (next requirement). On mobile the app's mobile header carries the title, the section tabs switch pages, and the toolbar wraps per the app's rules (Season and Filters on row 1, Player on row 2). Toolbar and overlays meet the app's 48px touch target.
 
 #### Scenario: Refresh
 
@@ -185,7 +185,7 @@ Every table and chart card SHALL have a 30–32px outline capture button with an
 
 ### Requirement: Each tab has a tour
 
-The page SHALL register one tour through the app's tour infrastructure (`useTourPageSteps`, `data-testid` targets), on desktop and mobile: the shell steps (tabs, season, filters, access, refresh), then the current tab's steps from the handout's list. "Tour this page" SHALL play it for the open tab. A step whose target is not rendered at the caller's level SHALL be skipped.
+The page SHALL register one tour through the app's tour infrastructure (`useTourPageSteps`, `data-testid` targets), on desktop and mobile: the shell steps (season, filters, access, refresh), then the current tab's steps from the handout's list. "Tour this page" SHALL play it for the open tab. A step whose target is not rendered at the caller's level SHALL be skipped.
 
 #### Scenario: Member without refresh
 

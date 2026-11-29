@@ -21,10 +21,15 @@ function leaves(value: unknown, prefix = ""): [string, unknown][] {
 const placeholders = (text: unknown) =>
   (String(text).match(/\{\{\w+\}\}/g) ?? []).toSorted(compareCodeUnits)
 
-/** The Guild Performance copy that lives in `common.json`: its nav entry and the capture failure. */
+/** The Guild Raid copy that lives in `common.json`: its nav group and pages, and the capture failure. */
 const commonPerformance = (locale: typeof enCommon) => ({
-  performance: locale.guild.tabs.performance,
-  performanceDescription: locale.guild.tabs.performanceDescription,
+  group: locale.guild.groups.guildRaid,
+  damage: locale.guild.tabs.raidDamage,
+  damageDescription: locale.guild.tabs.raidDamageDescription,
+  leaderboard: locale.guild.tabs.raidLeaderboard,
+  leaderboardDescription: locale.guild.tabs.raidLeaderboardDescription,
+  loops: locale.guild.tabs.raidLoops,
+  loopsDescription: locale.guild.tabs.raidLoopsDescription,
   captureFailed: locale.capture.failed,
 })
 

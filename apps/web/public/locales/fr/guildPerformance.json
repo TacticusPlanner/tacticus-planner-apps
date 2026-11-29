@@ -1,16 +1,12 @@
 {
   "tabs": {
-    "label": "Vues des performances de la guilde",
     "damage": {
-      "label": "Dégâts",
       "question": "Avec quelle force chacun de nous a-t-il frappé, et avec quoi ?"
     },
     "leaderboard": {
-      "label": "Classement",
       "question": "Quelles sont les meilleures frappes sur chaque boss, et quelles équipes les ont portées ?"
     },
     "loops": {
-      "label": "Boucles",
       "question": "Combien de jetons chaque boss a-t-il coûté, boucle par boucle, et allons-nous plus vite ?"
     }
   },
@@ -280,10 +276,6 @@
     "bomb": "Bombe"
   },
   "tour": {
-    "tabs": {
-      "title": "Vos vues",
-      "content": "Chaque onglet répond à une question sur le raid. La saison et les filtres sont conservés quand vous changez d’onglet."
-    },
     "season": {
       "title": "Saison",
       "content": "Chaque saison enregistrée, la plus récente d’abord. En cours est celle qui se joue."

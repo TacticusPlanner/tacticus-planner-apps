@@ -992,8 +992,12 @@
     "tabs": {
       "members": "Mitglieder",
       "membersDescription": "Die Mitgliederliste deiner Gilde.",
-      "performance": "Leistung",
-      "performanceDescription": "Wie jedes Mitglied im Gildenraid getroffen hat",
+      "raidDamage": "Schaden",
+      "raidDamageDescription": "Wie hart jedes Mitglied getroffen hat, und mit welchem Team.",
+      "raidLeaderboard": "Bestenliste",
+      "raidLeaderboardDescription": "Die besten Einzeltreffer auf jeden Boss und die Teams dahinter.",
+      "raidLoops": "Runden",
+      "raidLoopsDescription": "Was jeder Boss an Marken gekostet hat, Runde für Runde.",
       "settings": "Einstellungen",
       "settingsDescription": "Die Planner-Einstellungen deiner Gilde.",
       "warOffense": "Angriff",
@@ -1003,6 +1007,7 @@
     },
     "groups": {
       "guild": "Gilde",
+      "guildRaid": "Gildenraid",
       "guildWar": "Gildenkrieg"
     },
     "members": {

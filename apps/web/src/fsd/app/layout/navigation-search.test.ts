@@ -23,7 +23,11 @@ const LABELS: Record<string, string> = {
   "dailies:tabs.raidsDescription": "Spend today's energy on your goals.",
   "dailies:tabs.guild-raids": "Guild Raids",
   "nav.guild": "Guild",
+  "guild.groups.guildRaid": "Guild Raid",
   "guild.groups.guildWar": "Guild War",
+  "guild.tabs.raidDamage": "Damage",
+  "guild.tabs.raidLeaderboard": "Leaderboard",
+  "guild.tabs.raidLoops": "Loops",
   "guild.tabs.warOffense": "Offense",
   "library:section.label": "Library",
   "library:collections.raidBosses.label": "Guild Raid Bosses",
@@ -157,6 +161,8 @@ describe("buildNavigationGroups", () => {
     ).toEqual([
       "guild.groups.guild",
       undefined,
+      "guild.groups.guildRaid",
+      undefined,
       undefined,
       "guild.groups.guildWar",
       undefined,
@@ -169,8 +175,8 @@ describe("buildNavigationGroups", () => {
       "Raids",
       "Guild Raids",
       "Guild Raid Bosses",
-      "performance",
       "Teams",
+      "Schedule",
     ])
   })
 

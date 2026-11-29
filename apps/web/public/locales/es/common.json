@@ -992,8 +992,12 @@
     "tabs": {
       "members": "Miembros",
       "membersDescription": "El plantel de miembros de tu gremio.",
-      "performance": "Rendimiento",
-      "performanceDescription": "Cómo golpeó cada miembro en la incursión del gremio",
+      "raidDamage": "Daño",
+      "raidDamageDescription": "Con qué fuerza golpeó cada miembro, y con qué equipo.",
+      "raidLeaderboard": "Clasificación",
+      "raidLeaderboardDescription": "Los mejores golpes individuales a cada jefe y los equipos que los lograron.",
+      "raidLoops": "Vueltas",
+      "raidLoopsDescription": "Cuántas fichas costó cada jefe, vuelta a vuelta.",
       "settings": "Ajustes",
       "settingsDescription": "Los ajustes del planificador de tu gremio.",
       "warOffense": "Ataque",
@@ -1003,6 +1007,7 @@
     },
     "groups": {
       "guild": "Gremio",
+      "guildRaid": "Incursión del gremio",
       "guildWar": "Guerra de gremios"
     },
     "members": {

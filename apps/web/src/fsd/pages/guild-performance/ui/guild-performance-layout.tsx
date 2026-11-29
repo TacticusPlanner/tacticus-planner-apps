@@ -17,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
-import { Tabs } from "@workspace/ui/components/tabs"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { guildQueries } from "@/entities/guild"
@@ -34,12 +33,7 @@ import type {
 import { useGuildRaidStatus } from "@/entities/guild-raid-status"
 import { apiIssue } from "@/shared/api"
 import { formatRelativeTime, useDateLocale, useNow } from "@/shared/lib"
-import {
-  PageTabsList,
-  PageTabsTrigger,
-  PageToolbar,
-  ToolbarField,
-} from "@/shared/ui"
+import { PageToolbar, ToolbarField } from "@/shared/ui"
 import { PageContainer } from "@/widgets/page-container"
 
 import { TABS } from "../model/performance-context"
@@ -66,16 +60,43 @@ const isTab = (value: string | undefined): value is PerformanceTab =>
   TABS.includes(value as PerformanceTab)
 
 /**
- * Guild Performance (spec: guild-performance-shell): underline tabs, then each tab's toolbar (Season,
- * Filters, Player on Damage · freshness and a leaders-only Refresh), the access notice and the filter
- * summary, then the tab. The URL holds the view; the layout reads the summary once for every tab.
+ * Guild Raid (spec: guild-performance-shell): each page is a child of the Guild Raid nav group, so the app
+ * shell draws its header. The layout adds the page's question, its toolbar (Season, Filters, Player on
+ * Damage · freshness and a leaders-only Refresh), the access notice and the filter summary, then the page.
+ * The URL holds the view; the layout reads the summary once for every page.
  */
 export function GuildPerformanceLayout() {
   const { t } = useTranslation("guildPerformance")
   const locale = useDateLocale()
-  const tab = useLocation().pathname.split("/").filter(Boolean).at(2)
+  const location = useLocation()
+  const tab = location.pathname.split("/").filter(Boolean).at(2)
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
+
+  // The nav links carry no query, so moving to another Guild Raid page keeps the view the last one had.
+  // A change on the same page (a reset to the defaults included) is taken as it is.
+  const lastView = useRef({
+    pathname: location.pathname,
+    search: location.search,
+  })
+  useEffect(() => {
+    const previous = lastView.current
+    if (
+      location.pathname !== previous.pathname &&
+      location.search === "" &&
+      previous.search !== ""
+    ) {
+      void navigate(
+        { pathname: location.pathname, search: previous.search },
+        { replace: true }
+      )
+      return
+    }
+    lastView.current = {
+      pathname: location.pathname,
+      search: location.search,
+    }
+  }, [location.pathname, location.search, navigate])
   const guildQuery = useQuery(guildQueries.current())
   const guild =
     guildQuery.data?.state === "registered" ? guildQuery.data.guild : null
@@ -114,7 +135,7 @@ export function GuildPerformanceLayout() {
     return (
       <Navigate
         replace
-        to={`/guild/performance/damage${params.size > 0 ? `?${params}` : ""}`}
+        to={`/guild/raid/damage${params.size > 0 ? `?${params}` : ""}`}
       />
     )
   }
@@ -159,23 +180,6 @@ export function GuildPerformanceLayout() {
 
   return (
     <PageContainer className="gap-4" data-testid="guild-performance">
-      <Tabs
-        onValueChange={(next) =>
-          void navigate({
-            pathname: `/guild/performance/${next}`,
-            search: params.toString(),
-          })
-        }
-        value={tab}
-      >
-        <PageTabsList aria-label={t("tabs.label")} data-testid="gp-tabs">
-          {TABS.map((key) => (
-            <PageTabsTrigger key={key} value={key}>
-              {t(`tabs.${key}.label`)}
-            </PageTabsTrigger>
-          ))}
-        </PageTabsList>
-      </Tabs>
       <p className="text-sm text-muted-foreground">
         {t(`tabs.${tab}.question`)}
       </p>

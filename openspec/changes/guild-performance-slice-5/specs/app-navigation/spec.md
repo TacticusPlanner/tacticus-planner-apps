@@ -1,15 +1,15 @@
 ## ADDED Requirements
 
-### Requirement: The Guild section has a Performance child
+### Requirement: The Guild section has a Guild Raid group
 
-The Guild section SHALL list **Performance** in its Guild group, after Members and before Settings, linking to `/guild/performance`. It SHALL carry the guild-raid menu art, a localized label and description ("How each member hit in the guild raid") in every supported locale, and the search keywords "raid", "damage", "leaderboard" and "loops". It SHALL be the active child for every `/guild/performance/*` path, and the page header SHALL show its description there. It follows the section's existing last-visited-child, breadcrumb and document-title rules.
+The Guild section SHALL hold a **Guild Raid** group between its Guild group (Members, Settings) and its Guild War group, listing **Damage** (`/guild/raid/damage`), **Leaderboard** (`/guild/raid/leaderboard`) and **Loops** (`/guild/raid/loops`) in that order. Each SHALL carry a localized label and one-line description in every supported locale, art or an icon, and search keywords including "gr" and "guild raid". The page header SHALL show the active page's label and description, and on mobile the section tabs SHALL list the group's pages. The group follows the section's existing last-visited-child, breadcrumb and document-title rules. Slice 6 adds its remaining pages to the same group.
 
-#### Scenario: Active on a tab
+#### Scenario: Active page
 
-- **WHEN** a member is on `/guild/performance/loops`
-- **THEN** the Guild section menu marks Performance as active
+- **WHEN** a member is on `/guild/raid/loops`
+- **THEN** the Guild section menu marks Loops as active under Guild Raid, and the mobile section tabs show Damage, Leaderboard and Loops
 
 #### Scenario: Search
 
 - **WHEN** a member searches "leaderboard"
-- **THEN** Performance is among the results
+- **THEN** the Guild Raid Leaderboard is among the results, with "Guild Raid" as its breadcrumb

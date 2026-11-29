@@ -1,16 +1,12 @@
 {
   "tabs": {
-    "label": "Guild Performance views",
     "damage": {
-      "label": "Damage",
       "question": "How hard did each of us hit, and with what?"
     },
     "leaderboard": {
-      "label": "Leaderboard",
       "question": "What are the best single hits on each boss, and which teams landed them?"
     },
     "loops": {
-      "label": "Loops",
       "question": "How many tokens did each boss cost, loop by loop, and are we getting faster?"
     }
   },
@@ -280,10 +276,6 @@
     "bomb": "Bomb"
   },
   "tour": {
-    "tabs": {
-      "title": "Your views",
-      "content": "Each tab answers one question about the raid. Your season and filters are kept when you switch."
-    },
     "season": {
       "title": "Season",
       "content": "Every stored season, newest first. Live is the one running now."

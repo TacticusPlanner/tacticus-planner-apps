@@ -1,16 +1,12 @@
 {
   "tabs": {
-    "label": "Vistas del rendimiento del gremio",
     "damage": {
-      "label": "Daño",
       "question": "¿Con qué fuerza golpeó cada uno de nosotros, y con qué?"
     },
     "leaderboard": {
-      "label": "Clasificación",
       "question": "¿Cuáles son los mejores golpes individuales a cada jefe, y qué equipos los lograron?"
     },
     "loops": {
-      "label": "Vueltas",
       "question": "¿Cuántas fichas costó cada jefe, vuelta a vuelta, y vamos más rápido?"
     }
   },
@@ -280,10 +276,6 @@
     "bomb": "Bomba"
   },
   "tour": {
-    "tabs": {
-      "title": "Tus vistas",
-      "content": "Cada pestaña responde a una pregunta sobre la incursión. La temporada y los filtros se mantienen al cambiar."
-    },
     "season": {
       "title": "Temporada",
       "content": "Todas las temporadas guardadas, la más reciente primero. En curso es la que se está jugando."

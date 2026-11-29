@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event"
-import { MemoryRouter, Route, Routes, useLocation } from "react-router"
+import { Link, MemoryRouter, Route, Routes, useLocation } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type {
@@ -205,7 +205,7 @@ function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route element={<GuildPerformanceLayout />} path="/guild/performance">
+        <Route element={<GuildPerformanceLayout />} path="/guild/raid">
           <Route element={<DamageTab />} path="damage" />
           <Route element={<LeaderboardTab />} path="leaderboard" />
           <Route element={<LoopsTab />} path="loops" />
@@ -215,6 +215,9 @@ function renderAt(path: string) {
         <Route element={<p>guild onboarding</p>} path="/guild" />
       </Routes>
       <Location />
+      {/* Stands in for the nav links, which carry no query. */}
+      <Link to="/guild/raid/loops">nav loops</Link>
+      <Link to="/guild/raid/damage">nav damage</Link>
     </MemoryRouter>
   )
 }
@@ -231,16 +234,14 @@ beforeEach(() => {
 })
 
 describe("Guild Performance shell", () => {
-  it("shows a Whole guild leader the tabs, the toolbar with Refresh and every name", async () => {
+  it("shows a Whole guild leader the page question, the toolbar with Refresh and every name", async () => {
     api.guild.mockResolvedValue(guild("WholeGuild", true))
-    renderAt("/guild/performance/damage")
+    renderAt("/guild/raid/damage")
 
     expect(
       await screen.findByText("access.title.wholeGuild")
     ).toBeInTheDocument()
-    expect(
-      screen.getByRole("tab", { name: "tabs.damage.label" })
-    ).toHaveAttribute("data-state", "active")
+    expect(screen.getByText("tabs.damage.question")).toBeInTheDocument()
     expect(
       screen.getByRole("button", { name: "toolbar.refresh" })
     ).toBeInTheDocument()
@@ -255,38 +256,54 @@ describe("Guild Performance shell", () => {
 
   it("redirects an unknown tab to Damage and keeps the query", async () => {
     api.guild.mockResolvedValue(guild("WholeGuild"))
-    renderAt("/guild/performance/nope?enc=all")
+    renderAt("/guild/raid/nope?enc=all")
 
     await waitFor(() =>
       expect(screen.getByTestId("location")).toHaveTextContent(
-        "/guild/performance/damage?enc=all"
+        "/guild/raid/damage?enc=all"
       )
     )
   })
 
-  it("keeps the filters when switching tabs", async () => {
+  it("keeps the filters when a nav link opens another page", async () => {
     api.guild.mockResolvedValue(guild("WholeGuild"))
-    renderAt("/guild/performance/damage?enc=all&kills=1")
+    renderAt("/guild/raid/damage?enc=all&kills=1")
+    await screen.findByTestId("gp-dmg-totals")
+
+    await userEvent.click(screen.getByRole("link", { name: "nav loops" }))
+
+    await waitFor(() =>
+      expect(screen.getByTestId("location")).toHaveTextContent(
+        "/guild/raid/loops?enc=all&kills=1"
+      )
+    )
+  })
+
+  it("keeps a reset to the defaults on the same page", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    renderAt("/guild/raid/damage?bosses=")
 
     await userEvent.click(
-      await screen.findByRole("tab", { name: "tabs.loops.label" })
+      await screen.findByRole("button", { name: "state.resetToDefault" })
     )
 
-    expect(screen.getByTestId("location")).toHaveTextContent(
-      "/guild/performance/loops?enc=all&kills=1"
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        "/guild/raid/damage"
+      )
     )
   })
 
   it("sends an unregistered caller to the guild onboarding", async () => {
     api.guild.mockResolvedValue({ state: "unregistered", guild: null })
-    renderAt("/guild/performance/damage")
+    renderAt("/guild/raid/damage")
 
     expect(await screen.findByText("guild onboarding")).toBeInTheDocument()
   })
 
   it("shows No access without reading raid data", async () => {
     api.guild.mockResolvedValue(guild("None"))
-    renderAt("/guild/performance/damage")
+    renderAt("/guild/raid/damage")
 
     expect(await screen.findByTestId("gp-no-access")).toBeInTheDocument()
     expect(api.summary).not.toHaveBeenCalled()
@@ -297,14 +314,14 @@ describe("Guild Performance shell", () => {
     api.summary.mockRejectedValue(
       new ApiError(404, "none", { issueCode: "guildRaidSeasonNotFound" })
     )
-    renderAt("/guild/performance/damage")
+    renderAt("/guild/raid/damage")
 
     expect(await screen.findByTestId("gp-no-season")).toBeInTheDocument()
   })
 
   it("asks to reset when no boss is picked", async () => {
     api.guild.mockResolvedValue(guild("WholeGuild"))
-    renderAt("/guild/performance/damage?bosses=")
+    renderAt("/guild/raid/damage?bosses=")
 
     expect(await screen.findByTestId("gp-no-boss")).toBeInTheDocument()
   })
@@ -313,9 +330,7 @@ describe("Guild Performance shell", () => {
 describe("Damage by level", () => {
   it("shows a member their own hits, the hidden count and a locked player chip", async () => {
     api.guild.mockResolvedValue(guild("OwnAndAggregates"))
-    renderAt(
-      "/guild/performance/damage?encounter=guildBossAvatarMagnus:Legendary"
-    )
+    renderAt("/guild/raid/damage?encounter=guildBossAvatarMagnus:Legendary")
 
     expect(
       await screen.findByText("guildPerformance:damage.hiddenHits:37")
@@ -334,7 +349,7 @@ describe("Damage by level", () => {
 
   it("tells an unconfirmed member their hits come after confirmation", async () => {
     api.guild.mockResolvedValue(guild("GuildAggregates"))
-    renderAt("/guild/performance/damage")
+    renderAt("/guild/raid/damage")
 
     expect(await screen.findByTestId("gp-unconfirmed")).toBeInTheDocument()
     expect(
@@ -368,7 +383,7 @@ describe("Damage by level", () => {
         ],
       })
     )
-    renderAt("/guild/performance/damage")
+    renderAt("/guild/raid/damage")
 
     expect(await screen.findByTestId("gp-own-only")).toBeInTheDocument()
     expect(screen.queryByTestId("gp-dmg-totals")).not.toBeInTheDocument()
@@ -381,7 +396,7 @@ describe("Damage by level", () => {
 describe("Leaderboard and Loops", () => {
   it("unnames others below Whole guild, shares tied places and names the caller", async () => {
     api.guild.mockResolvedValue(guild("OwnAndAggregates"))
-    renderAt("/guild/performance/leaderboard")
+    renderAt("/guild/raid/leaderboard")
 
     const card = await screen.findByTestId("gp-lb-card")
     expect(
@@ -394,7 +409,7 @@ describe("Leaderboard and Loops", () => {
 
   it("shows loop cards with outcomes for a member, and the note at Own hits only", async () => {
     api.guild.mockResolvedValue(guild("OwnAndAggregates"))
-    const { unmount } = renderAt("/guild/performance/loops")
+    const { unmount } = renderAt("/guild/raid/loops")
 
     expect(await screen.findByTestId("gp-loops-card")).toBeInTheDocument()
     expect(
@@ -404,7 +419,7 @@ describe("Leaderboard and Loops", () => {
 
     api.guild.mockResolvedValue(guild("Own"))
     api.summary.mockResolvedValue(summary({ loops: null, totals: null }))
-    renderAt("/guild/performance/loops")
+    renderAt("/guild/raid/loops")
     expect(await screen.findByTestId("gp-own-only")).toBeInTheDocument()
   })
 })

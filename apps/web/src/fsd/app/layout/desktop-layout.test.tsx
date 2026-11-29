@@ -487,11 +487,15 @@ describe("DesktopShell", () => {
     )
 
     const sectionMenu = within(screen.getByTestId("desktop-section-navigation"))
-    expect(sectionMenu.getAllByRole("link")).toHaveLength(5)
-    // Guild's children sit in two labelled groups: Guild, then Guild War.
+    expect(sectionMenu.getAllByRole("link")).toHaveLength(7)
+    // Guild's children sit in three labelled groups: Guild, Guild Raid, then Guild War.
     expect(
       sectionMenu.getAllByTestId("nav-group-label").map((l) => l.textContent)
-    ).toEqual(["guild.groups.guild", "guild.groups.guildWar"])
+    ).toEqual([
+      "guild.groups.guild",
+      "guild.groups.guildRaid",
+      "guild.groups.guildWar",
+    ])
     expect(
       sectionMenu.getByRole("list", { name: "guild.groups.guildWar" })
     ).toBeInTheDocument()

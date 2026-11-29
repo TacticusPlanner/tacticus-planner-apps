@@ -7,7 +7,7 @@ import { useTourPageSteps } from "@/shared/tour"
 
 import type { PerformanceTab } from "../model/performance-context"
 
-type ShellStep = "tabs" | "season" | "filters" | "access" | "refresh"
+type ShellStep = "season" | "filters" | "access" | "refresh"
 type TabStep =
   | "dmgTotals"
   | "dmgEncounters"
@@ -47,7 +47,6 @@ export function useGuildPerformanceTutorial(
       ...(optional ? { data: { optional: true } } : {}),
     })
     const shell = [
-      step("gp-tabs", "tabs"),
       step("gp-season", "season", true),
       step("gp-filters", "filters", true),
       step("gp-access", "access"),

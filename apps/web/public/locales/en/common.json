@@ -992,8 +992,12 @@
     "tabs": {
       "members": "Members",
       "membersDescription": "Your guild's member roster.",
-      "performance": "Performance",
-      "performanceDescription": "How each member hit in the guild raid",
+      "raidDamage": "Damage",
+      "raidDamageDescription": "How hard each member hit, and with which team.",
+      "raidLeaderboard": "Leaderboard",
+      "raidLeaderboardDescription": "The best single hits on each boss, and the teams behind them.",
+      "raidLoops": "Loops",
+      "raidLoopsDescription": "What each boss cost in tokens, loop by loop.",
       "settings": "Settings",
       "settingsDescription": "Your guild's planner settings.",
       "warOffense": "Offense",
@@ -1003,6 +1007,7 @@
     },
     "groups": {
       "guild": "Guild",
+      "guildRaid": "Guild Raid",
       "guildWar": "Guild War"
     },
     "members": {

@@ -76,7 +76,7 @@ describe("app routes", () => {
         isValidElement(route.element) && route.element.type === Navigate
     )
 
-    // The bare /dailies, /library, /plan, /guild, /guild/performance and /guild/war, and the old
+    // The bare /dailies, /library, /plan, /guild, /guild/raid and /guild/war, and the old
     // /dailies/shops.
     expect(redirectOnly).toHaveLength(7)
     for (const route of redirectOnly) {
@@ -103,18 +103,22 @@ describe("app routes", () => {
 
   it("keeps the guild boundary on the Guild group and serves Guild War beside it", () => {
     const section = findRoute(routes, "/guild")
-    const [guildGroup, performance, war] = section?.children ?? []
+    const [guildGroup, raid, war] = section?.children ?? []
     // Pathless: Members and Settings stay at /guild/members and /guild/settings, inside the
-    // boundary element; Performance and Guild War are siblings, outside it.
+    // boundary element; Guild Raid and Guild War are siblings, outside it.
     expect(guildGroup?.path).toBeUndefined()
     expect(guildGroup?.children?.map((child) => child.path ?? "index")).toEqual(
       ["index", "members", "settings"]
     )
-    expect(performance?.path).toBe("performance")
+    expect(raid?.path).toBe("raid")
 
-    expect(
-      performance?.children?.map((child) => child.path ?? "index")
-    ).toEqual(["index", "damage", "leaderboard", "loops", "*"])
+    expect(raid?.children?.map((child) => child.path ?? "index")).toEqual([
+      "index",
+      "damage",
+      "leaderboard",
+      "loops",
+      "*",
+    ])
     expect(war?.path).toBe("war")
     expect(war?.children?.map((child) => child.path ?? "index")).toEqual([
       "index",

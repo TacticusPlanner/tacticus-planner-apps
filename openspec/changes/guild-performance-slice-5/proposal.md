@@ -4,7 +4,7 @@ V1's Guild Performance lets a guild see who hit how hard, the best hits per boss
 
 ## What Changes
 
-- New route `/guild/performance/:tab` in the app's standard page layout: page header, underline tabs, and a toolbar per tab holding the Season select, Filters, the Player select (Damage), freshness and a leader-only Refresh, with an access notice under it. The handout's "Shell C" rail was adapted to the V2 style guide.
+- New pages Damage, Leaderboard and Loops at `/guild/raid/*`, in a **Guild Raid** nav group of the Guild section, sharing one layout with a toolbar per page holding the Season select, Filters, the Player select (Damage), freshness and a leader-only Refresh, with an access notice under it. The handout's "Shell C" rail was adapted to the V2 style guide.
 - One filter for every tab, in the URL: a boss × rarity pick, Encounters (Boss · Primes · All), Damage (Battle · Bomb · All) and Include killing blows. It persists across tabs, defaults to the API's automatic pick, and is edited in a popover on desktop and a bottom sheet on mobile.
 - **Damage**: a whole-season totals line with "Copy season summary"; an encounter list with "All encounters" first; a detail panel with stats, the best hit, a spread strip and a hit table that virtualises a full season.
 - **Leaderboard**: top hits per boss and per prime, top N capped at 5, rank badges, share-of-best bars.
