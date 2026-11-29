@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { render, screen, waitFor } from "@/test/render"
 import userEvent from "@testing-library/user-event"
+import { QueryClient } from "@tanstack/react-query"
 
 import type { RegisteredGuild } from "@/entities/guild"
 
@@ -22,6 +23,7 @@ const guild = { callerRole: "Officer" } as RegisteredGuild
 
 afterEach(() => {
   vi.unstubAllEnvs()
+  vi.restoreAllMocks()
   setDevelopmentGuildRole.mockReset()
 })
 
@@ -38,6 +40,7 @@ describe("GuildDevelopmentRoleSwitch", () => {
 
   it("shows the caller's role and stores the picked one", async () => {
     const user = userEvent.setup()
+    const invalidate = vi.spyOn(QueryClient.prototype, "invalidateQueries")
     const onChanged = vi.fn()
     const updated = { callerRole: "Leader" } as RegisteredGuild
     setDevelopmentGuildRole.mockResolvedValue(updated)
@@ -50,6 +53,10 @@ describe("GuildDevelopmentRoleSwitch", () => {
 
     await waitFor(() => expect(onChanged).toHaveBeenCalledWith(updated))
     expect(setDevelopmentGuildRole.mock.calls[0]?.[0]).toBe("Leader")
+    // The new role changes the raid access, so the Guild Raid figures are read again.
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: ["guild-raid-performance"],
+    })
   })
 
   it("sends null for the game role", async () => {

@@ -281,7 +281,11 @@ function LoopCard({
           type="button"
         >
           {card.unitSetId ? (
-            <EncounterIcon size="icon-lg" slot={0} unitSetId={card.unitSetId} />
+            <EncounterIcon
+              size="portrait-sm"
+              slot={0}
+              unitSetId={card.unitSetId}
+            />
           ) : null}
           <span className="truncate font-semibold">{title}</span>
         </button>

@@ -115,7 +115,6 @@ export function LeaderboardTab() {
                   .getElementById(`lb-${enemyKey(enemy)}`)
                   ?.scrollIntoView({ behavior: "smooth" })
               }
-              size="sm"
               variant="outline"
             >
               {display.name(enemy.unitSetId)}
@@ -227,7 +226,7 @@ function LeaderboardCard({
     >
       <header className="flex items-center gap-3">
         <EncounterIcon
-          size="icon-lg"
+          size="portrait-sm"
           slot={enemy.encounterIndex}
           unitSetId={enemy.unitSetId}
         />

@@ -13,6 +13,7 @@ import {
   setDevelopmentGuildRole,
 } from "@/entities/guild"
 import type { GuildRole, RegisteredGuild } from "@/entities/guild"
+import { guildRaidPerformanceKeys } from "@/entities/guild-raid/performance"
 
 type Props = {
   guild: RegisteredGuild
@@ -51,7 +52,13 @@ function RoleSwitch({ guild, onChanged }: Props) {
     mutationFn: setDevelopmentGuildRole,
     onSuccess: async (updated) => {
       onChanged(updated)
-      await invalidateGuildMembers(queryClient)
+      // The role decides the raid access, so the Guild Raid figures read before the switch are out of date.
+      await Promise.all([
+        invalidateGuildMembers(queryClient),
+        queryClient.invalidateQueries({
+          queryKey: guildRaidPerformanceKeys.all,
+        }),
+      ])
     },
   })
 

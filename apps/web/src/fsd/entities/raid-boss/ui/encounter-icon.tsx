@@ -23,7 +23,7 @@ const slotBorder: Record<EncounterSlot, string> = {
 export function EncounterIcon({
   unitSetId,
   slot,
-  size = "icon-lg",
+  size = "portrait-sm",
   className,
 }: {
   unitSetId: string

@@ -243,7 +243,7 @@ function EncounterList({
           enemyKey(enemy),
           <>
             <EncounterIcon
-              size="icon-lg"
+              size="portrait-sm"
               slot={enemy.encounterIndex}
               unitSetId={enemy.unitSetId}
             />
@@ -362,7 +362,7 @@ function EncounterDetail({
       <header className="flex items-center gap-3">
         {enemy ? (
           <EncounterIcon
-            size="icon-2xl"
+            size="portrait-md"
             slot={enemy.encounterIndex}
             unitSetId={enemy.unitSetId}
           />
