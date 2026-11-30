@@ -29,15 +29,17 @@ const toBattlesById = (records: CampaignBattleStorageModel[]) =>
  * The Upgrades tab's data: every catalog material as a row (held from the synced inventory, need and
  * short from the goals' plan run, what can be crafted now), plus the lookups its details sheet uses.
  * `status` covers the catalog read; the goal needs load on their own (`needs`), so the held counts
- * show at once and the need columns fill in when the plan run is done.
+ * show at once and the need columns fill in when the plan run is done. `scopeGoalIds` narrows the
+ * needs to a project's goals (null for every goal).
  */
 export function useInventoryUpgrades(
-  inventory: readonly { upgradeId: string; amount: number }[]
+  inventory: readonly { upgradeId: string; amount: number }[],
+  scopeGoalIds: readonly string[] | null = null
 ) {
   const { t } = useTranslation("upgrades")
   const upgradesRead = useCatalogDataset("upgrades", toUpgrades)
   const battlesRead = useCatalogDataset("campaign-battles", toBattlesById)
-  const plan = usePlanItemNeeds()
+  const plan = usePlanItemNeeds(scopeGoalIds)
 
   const upgrades =
     upgradesRead.status === "ready" ? upgradesRead.data : undefined

@@ -149,5 +149,8 @@
       "blessed": "Blessed requisition orders",
       "resetStones": "Reset stones"
     }
+  },
+  "project": {
+    "label": "Project"
   }
 }

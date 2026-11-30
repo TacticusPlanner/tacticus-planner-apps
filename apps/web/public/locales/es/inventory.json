@@ -149,5 +149,8 @@
       "blessed": "Órdenes de requisición benditas",
       "resetStones": "Piedras de reinicio"
     }
+  },
+  "project": {
+    "label": "Proyecto"
   }
 }

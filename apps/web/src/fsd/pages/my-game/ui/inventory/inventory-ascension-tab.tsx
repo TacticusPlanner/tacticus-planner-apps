@@ -26,7 +26,7 @@ import {
 } from "@/entities/planning-setting"
 import { usePlanItemNeeds } from "@/features/goal-planning"
 import { usePlayerChunk } from "@/shared/local-data"
-import { EntityIcon, HintTrigger, RarityIcon } from "@/shared/ui"
+import { EntityIcon, HintTrigger, PageToolbar, RarityIcon } from "@/shared/ui"
 
 import {
   allianceRarityCounts,
@@ -40,6 +40,8 @@ import type {
   AscensionCount,
   XpBooksView,
 } from "../../model/inventory-ascension"
+import { useInventoryProject } from "../../model/use-inventory-project"
+import { InventoryProjectSelect } from "./inventory-project-select"
 import { InventoryReadGate } from "./inventory-read-gate"
 import { useInventoryTutorial } from "./inventory.tutorial"
 import type { InventoryTabStep } from "./inventory.tutorial"
@@ -65,12 +67,22 @@ export function InventoryAscensionTab() {
 
 function AscensionContent({ inventory }: { inventory: Inventory }) {
   const { t } = useTranslation("inventory")
-  const plan = usePlanItemNeeds()
+  const project = useInventoryProject()
+  const plan = usePlanItemNeeds(project.goalIds)
   const needsReady = !plan.loading && !plan.isError
   const { needs } = plan
 
   return (
     <div className="flex flex-col gap-4">
+      <PageToolbar
+        find={
+          <InventoryProjectSelect
+            project={project}
+            testId="inventory-ascension-project"
+          />
+        }
+        testId="inventory-ascension-toolbar"
+      />
       {plan.isError ? (
         <p
           className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"

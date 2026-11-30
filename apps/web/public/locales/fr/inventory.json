@@ -149,5 +149,8 @@
       "blessed": "Ordres de réquisition bénis",
       "resetStones": "Pierres de réinitialisation"
     }
+  },
+  "project": {
+    "label": "Projet"
   }
 }
