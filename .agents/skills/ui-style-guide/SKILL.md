@@ -224,6 +224,11 @@ by the page. The same on mouse and touch.
   sits, never by rounding: a solid icon (the rarity hexagon) fills its box, so
   beside an `icon-lg` rank emblem, whose art leaves space around it, it reads
   the same at 24px.
+- A table that is the other layout of a grid or card list (Layout: Grid /
+  Table, Cards / Table) shows its row icon at the grid's size (`icon-2xl`), so
+  switching layout keeps the same icon. A plain list row (Reclaim, a suggestion
+  row) that leads with the item and carries its details also uses `icon-2xl`;
+  `icon-lg` stays for compact rows where the item is one column among many.
 - Item icons at `icon-lg` and `icon-2xl` sit on their rarity frame
   (`ui_frame_upgrades_*`); `icon` items next to text never have a frame.
 - Portrait badges: `portrait-sm` shows one (rank or stars), `portrait-md`
@@ -234,6 +239,17 @@ by the page. The same on mouse and touch.
   and accessible name. Text alone only inside a sentence that can't hold an
   icon. Never show a raw id (`guild_boss_season_config_1`,
   `necroBossWardenLEG`): name it, or number it ("Season 1", "Other 2").
+- A list of icons that can grow past a row (allowed factions, traits, units in
+  a summary) shows its first 3, then a "+N" count, in one `HintTrigger` whose
+  accessible name lists them all and whose hint shows every icon with its
+  name. "+1" saves no room, so one over the limit shows whole. Sort by name.
+  A read-only list like this sits beside the controls it explains, not in a row
+  of its own. Allowed factions are always `AllowedFactionsChip`
+  (`@/shared/ui`), with any related rule ("No Machines of War") as its `note`.
+- Where the same few rewards repeat across a page (event points, event
+  currency on the Survival page), show them as icon and amount with the name
+  in the hint (`RewardText compact`, or `CompactRewards` around the page),
+  not "1,000 Event points" again on every line.
 
 ## 7. Copy
 
@@ -254,6 +270,7 @@ Short, true right now, written for players — not developers.
 | 11  | Dates, durations and counts come from one shared formatter        | "Nov 22, 2026 to Dec 6, 2026" and "Nov 22 – Dec 6" on one page                         | "Nov 22 – Dec 6" (year only if not this year), "in 4 days", "12,590" |
 | 12  | "Create" makes a new record; "Add" puts a thing into another      | "Add goal", "Add team", "New project"                                                  | "Create goal", "Create team"; "Add to project"                       |
 | 13  | A count beside a label is a `CountBadge`, not parentheses         | "Resume (2)"                                                                           | "Resume" with a 2 badge                                              |
+| 14  | Say a field's limits when they are broken, not up front           | "3–40 characters" under an empty name field                                            | The limit as the field's error, once a save is tried                 |
 
 Copy rule 11 in code: numbers use `useNumberFormat()` (or `numberFormat(locale)` outside a
 component) from `@/shared/lib`, which formats in the app language and caches the format; dates,
@@ -303,6 +320,14 @@ shows on touch or to keyboard users. Pick the wrapper by what carries the name:
   users reach it; on touch a tap opens the same text in a popover. Never put
   it inside another button or link: name the outer control in its
   `aria-label` instead.
+- How a page or a rule works (the logic behind a list, why a slot is locked):
+  `InfoPopover` (`@/shared/ui`), an "i" glyph that opens a popover on every
+  device so its "Read more on the wiki" link can be clicked. Its `label` names
+  the glyph and heads the popover ("How suggestions work"). Put it right after
+  what it explains: in the toolbar's Find slot after Filters for the whole
+  page, after a line's text, or in a `ListDivider`'s `addon` for a section
+  (never inside the heading). Wiki links come from `TACTICUS_WIKI_URLS`
+  (`@/shared/config`); a link outside a popover is `WikiLink`.
 - Text cut off by `truncate` or `line-clamp`: `TruncatedText` (`@/shared/ui`).
   The tooltip opens only while the text is cut off; inside a link or button a
   tap keeps its own job.
@@ -531,6 +556,7 @@ brings its own hover, focus and press styles, and lint rejects it in
 - [ ] Clickable cards, tiles and rows use `interactive-surface` (rule 9); no solid or page-specific hover.
 - [ ] Other icons are 20px (`size-icon`) unless they fall under an exception in `ui-sizing`.
 - [ ] Every game entity with an icon shows it; no raw ids reach the screen.
+- [ ] An icon list that can outgrow its row shows 3 and "+N", all of them in a hint (rule 6).
 - [ ] Loading states follow rule 11: a `Skeleton` in the content's shape, `Spinner` in the pressed control, no home-made spinner and no bare "Loading…".
 - [ ] Status colours are tokens (rule 12); messages pick toast, `Alert` or `LocalReadFailure` by rule 13.
 - [ ] No raw `<button>`: `Button`, `Button variant="link"`, `IconButton` or `Pressable` (rule 14).
