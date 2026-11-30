@@ -73,7 +73,7 @@ export function AbilityPanel({
   iconClassName?: string
   /** Start the chart's y axis near the lowest value instead of 0 (relic values change little). */
   chartFromZero?: boolean
-  headingLevel?: "h2" | "h3"
+  headingLevel?: "h2" | "h3" | "h4"
   /** A line under the name, e.g. which other characters share a relic. */
   note?: ReactNode
   /** Replaces the stepper, for a level the panel doesn't set (a MoW's mythic ability follows its blue

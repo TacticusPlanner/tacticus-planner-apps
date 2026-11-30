@@ -563,7 +563,8 @@
       "noneShort": "Keins",
       "unique": "Einzigartiges Relikt",
       "shared": "Geteiltes Relikt",
-      "sharedWith": "Auch ausrüstbar für {{names}}"
+      "sharedWith": "Auch ausrüstbar für {{names}}",
+      "valuesFor": "Werte für {{name}}"
     },
     "tour": {
       "steps": {
@@ -730,7 +731,8 @@
       "ladder": "Verbesserungskosten",
       "step": "Bis zu dieser Stufe",
       "total": "Wiederverwertungswert",
-      "totalHint": "Was ein Exemplar dieser Stufe beim Wiederverwerten zurückgibt: Das Spiel erstattet das dafür ausgegebene Bergungsgut und die Münzen."
+      "totalHint": "Was ein Exemplar dieser Stufe beim Wiederverwerten zurückgibt: Das Spiel erstattet das dafür ausgegebene Bergungsgut und die Münzen.",
+      "ability": "Fähigkeit"
     },
     "tour": {
       "find": {

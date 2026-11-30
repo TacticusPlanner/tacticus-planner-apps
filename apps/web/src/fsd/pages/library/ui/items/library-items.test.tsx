@@ -46,6 +46,7 @@ const equipment = [
   item("X_Relic", "Test Relic", {
     rarity: "Mythic",
     isRelic: true,
+    abilityId: "TestRelicAbility",
     allowedUnits: ["ultraTitus"],
     allowedFactions: [],
   }),
@@ -139,6 +140,27 @@ describe("Library Items", () => {
       "href",
       "/library/characters/ultraTitus"
     )
+  })
+
+  it("shows the ability a relic gives, for the character it is for", async () => {
+    await renderAt("/library/items/X_Relic", "item")
+    const ability = await screen.findByTestId("library-item-ability")
+    expect(
+      within(ability).getByRole("heading", { name: "Ability" })
+    ).toBeInTheDocument()
+    const panel = within(ability).getByTestId("library-item-relic")
+    expect(
+      within(panel).getByRole("heading", { name: "Test Relic" })
+    ).toBeInTheDocument()
+    expect(
+      within(panel).getByTestId("library-item-relic-note")
+    ).toHaveTextContent(/^Values for /)
+  })
+
+  it("shows no ability section for an item that isn't a relic", async () => {
+    await renderAt("/library/items/X_Crit_E001", "item")
+    await screen.findByTestId("library-item-stats")
+    expect(screen.queryByTestId("library-item-ability")).not.toBeInTheDocument()
   })
 
   it("goes back to the list for an item the game data doesn't have", async () => {

@@ -9,8 +9,8 @@ import { progressionRulesFixture } from "@workspace/game-catalog/testing"
 import { createTestI18n } from "@/test/i18n"
 import type { AbilityTextEntry, RulesText } from "@/shared/ability-text"
 
-import enLibrary from "../../../../../../public/locales/en/library.json"
-import stormOfWrathFile from "../../../../../../public/locales/en/npcAbilityText/StormOfWrath.json"
+import enLibrary from "../../../../../public/locales/en/library.json"
+import stormOfWrathFile from "../../../../../public/locales/en/npcAbilityText/StormOfWrath.json"
 import { AbilityPanel } from "./ability-panel"
 
 // The served progression rules (rarity factors), without the catalog read behind them.

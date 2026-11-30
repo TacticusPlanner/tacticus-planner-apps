@@ -563,7 +563,8 @@
       "noneShort": "Ninguna",
       "unique": "Reliquia única",
       "shared": "Reliquia compartida",
-      "sharedWith": "También la pueden equipar {{names}}"
+      "sharedWith": "También la pueden equipar {{names}}",
+      "valuesFor": "Valores para {{name}}"
     },
     "tour": {
       "steps": {
@@ -730,7 +731,8 @@
       "ladder": "Costes de mejora",
       "step": "Para alcanzarlo",
       "total": "Valor al reclamar",
-      "totalHint": "Lo que devuelve una copia de este nivel al reclamarla: el juego reembolsa los objetos recuperables y monedas gastados en ella."
+      "totalHint": "Lo que devuelve una copia de este nivel al reclamarla: el juego reembolsa los objetos recuperables y monedas gastados en ella.",
+      "ability": "Habilidad"
     },
     "tour": {
       "find": {

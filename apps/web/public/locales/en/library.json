@@ -563,7 +563,8 @@
       "noneShort": "None",
       "unique": "Unique relic",
       "shared": "Shared relic",
-      "sharedWith": "Also equippable by {{names}}"
+      "sharedWith": "Also equippable by {{names}}",
+      "valuesFor": "Values for {{name}}"
     },
     "tour": {
       "steps": {
@@ -730,7 +731,8 @@
       "ladder": "Upgrade costs",
       "step": "To reach it",
       "total": "Reclaim value",
-      "totalHint": "What one copy at this level returns when reclaimed: the game refunds the salvage and coins spent on it."
+      "totalHint": "What one copy at this level returns when reclaimed: the game refunds the salvage and coins spent on it.",
+      "ability": "Ability"
     },
     "tour": {
       "find": {

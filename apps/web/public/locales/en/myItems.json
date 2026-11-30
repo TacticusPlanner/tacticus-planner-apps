@@ -120,7 +120,8 @@
       "everyone": "Every faction",
       "nobody": "No character can wear it yet",
       "ownedSummary": "{{spare}}, {{worn}}",
-      "openInLibrary": "Open in Library"
+      "openInLibrary": "Open in Library",
+      "ability": "Ability"
     },
     "none": {
       "title": "No items yet",

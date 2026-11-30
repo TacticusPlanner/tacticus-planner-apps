@@ -46,16 +46,29 @@ const owned: OwnedItems<EquipmentStorageModel> = {
   unknownCopies: 3,
 }
 
-const outlet = { owned }
+const relic = {
+  ...testItem("X_Relic", {
+    name: "Relic Blade",
+    rarity: "Mythic",
+    isRelic: true,
+    allowedUnits: ["ultraTitus"],
+    levels: 10,
+  }),
+  isUniqueRelic: true,
+  abilityId: "TestRelicAbility",
+} as unknown as EquipmentStorageModel
+
+const catalog = new Map([
+  [sword.id, sword],
+  [shield.id, shield],
+])
+const outlet = { owned, itemsById: catalog }
 
 vi.mock("./items-outlet", () => ({
   useItemsOutlet: () => ({
     owned: outlet.owned,
-    itemsById: new Map([
-      [sword.id, sword],
-      [shield.id, shield],
-    ]),
-    charactersById: new Map(),
+    itemsById: outlet.itemsById,
+    charactersById: new Map([["ultraTitus", { faction: "Ultramarines" }]]),
   }),
 }))
 
@@ -73,6 +86,7 @@ const renderTab = (search = "") =>
 describe("ItemsPiecesTab", () => {
   afterEach(() => {
     outlet.owned = owned
+    outlet.itemsById = catalog
   })
 
   it("lists every owned item with its levels, spares and wearers", async () => {
@@ -125,5 +139,38 @@ describe("ItemsPiecesTab", () => {
     expect(
       await screen.findByTestId("items-pieces-no-match")
     ).toBeInTheDocument()
+  })
+
+  it("shows the ability a relic gives, for its wearer", async () => {
+    outlet.itemsById = new Map([...catalog, [relic.id, relic]])
+    outlet.owned = {
+      ...owned,
+      pieces: [
+        ...owned.pieces,
+        {
+          item: relic,
+          levels: [{ level: 3, spare: 0, wearers: ["ultraTitus"] }],
+          spare: 0,
+          worn: 1,
+        },
+      ],
+    }
+    renderTab("?piece=X_Relic")
+    const dialog = await screen.findByTestId("items-piece-details")
+    const ability = within(dialog).getByTestId("items-piece-ability")
+    expect(
+      within(ability).getByRole("heading", { name: "Relic Blade" })
+    ).toBeInTheDocument()
+    expect(
+      within(ability).getByTestId("items-piece-relic-note")
+    ).toHaveTextContent("Values for Marneus Calgar")
+  })
+
+  it("shows no ability for an item that isn't a relic", async () => {
+    renderTab("?piece=X_Crit_E001")
+    const dialog = await screen.findByTestId("items-piece-details")
+    expect(
+      within(dialog).queryByTestId("items-piece-ability")
+    ).not.toBeInTheDocument()
   })
 })

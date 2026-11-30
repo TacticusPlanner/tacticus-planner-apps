@@ -17,7 +17,7 @@ import type {
 } from "@/entities/raid-boss"
 import { AbilityText, rulesTextPending } from "@/shared/ability-text"
 
-import { RulesTextNote } from "../unit/rules-text-note"
+import { RulesTextNote } from "@/widgets/ability-panel"
 
 // Internal engine ability with no player-facing description — V1 hides it the same way.
 const HIDDEN_ABILITY_IDS = new Set(["GuildBossRunAway"])
