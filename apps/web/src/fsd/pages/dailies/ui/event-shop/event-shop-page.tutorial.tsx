@@ -17,7 +17,7 @@ type StepKey =
   | "sideColumn"
   | "listButton"
   | "planTab"
-  | "stillToBuy"
+  | "listTotal"
   | "coverage"
   | "rewards"
   | "search"
@@ -69,7 +69,7 @@ export function useEventShopTutorial({
       ...(hasSlots ? [step("event-shop-tiles", "tiles")] : []),
       ...(hasTick ? [step("event-shop-tick-", "tick")] : []),
       step("event-shop-tab-plan", "planTab"),
-      step("event-shop-still-to-buy-bar", "stillToBuy"),
+      step("event-shop-list-total-bar", "listTotal"),
       step("event-shop-tab-rewards", "rewards"),
       step("event-shop-search-open", "search"),
     ]

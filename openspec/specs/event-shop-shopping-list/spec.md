@@ -137,7 +137,7 @@ The planned supply used by Coverage SHALL be, per resource, Σ over entries of `
 
 ### Requirement: A budget compares the plan's spend with the event's income
 
-When every week of the event has an estimated income (served `estimatedWeeklyIncome`), the list SHALL show a Budget block under its totals: what the plan spends, Bought + Still to buy (Missed packs were never paid for), and two lines comparing it with the event's estimated income summed over all weeks — the free income, and the free income plus the bonus shipment — each showing the income and what is left, or how far over the plan goes, highlighted when over. When any week has no estimate the block SHALL NOT be shown, so a partial sum never reads as the event's budget.
+When every week of the event has an estimated income (served `estimatedWeeklyIncome`), the list SHALL show a Budget block under its totals: what the plan spends, the List total, Bought + Still to buy (Missed packs were never paid for), and two lines comparing it with the event's estimated income summed over all weeks — the free income, and the free income plus the bonus shipment — each showing the income and what is left, or how far over the plan goes, highlighted when over. When any week has no estimate the block SHALL NOT be shown, so a partial sum never reads as the event's budget.
 
 #### Scenario: The plan fits the free income
 

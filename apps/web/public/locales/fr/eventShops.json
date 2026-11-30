@@ -159,7 +159,7 @@
       "inCart": "Prévu"
     },
     "budget": {
-      "title": "Acheté + reste à acheter",
+      "title": "Total de la liste (acheté + reste à acheter)",
       "free": "≈ gratuits",
       "withBonus": "≈ avec livraison bonus",
       "left": "restants",
@@ -188,8 +188,10 @@
     "ended": "Cet événement est terminé. La liste en est le bilan.",
     "toReview_one": "{{count}} à vérifier",
     "toReview_other": "{{count}} à vérifier",
-    "button": "Liste d'achats · {{amount}} à acheter",
-    "stillToBuyBar": "Reste à acheter {{amount}}",
+    "button": "Liste d'achats · {{amount}} au total",
+    "totalBar": "Total de la liste {{amount}}",
+    "freeLeft": "≈ {{amount}} gratuits restants",
+    "freeOver": "≈ {{amount}} de plus que les gratuits",
     "missAll": "Marquer le reste comme manqué",
     "needsReviewCount": "À vérifier ({{count}})",
     "showAll": "Tout afficher ({{count}})",

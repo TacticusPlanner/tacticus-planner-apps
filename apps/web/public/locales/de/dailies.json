@@ -519,15 +519,15 @@
         },
         "listButton": {
           "title": "Einkaufsliste",
-          "content": "Öffne deine Einkaufsliste und die Abdeckung. Die Schaltfläche zeigt, was noch zu kaufen ist und wie viele Einträge zu prüfen sind."
+          "content": "Öffne deine Einkaufsliste und die Abdeckung. Die Schaltfläche zeigt deine Listensumme, wie sie zum Gratis-Einkommen passt und wie viele Einträge zu prüfen sind."
         },
         "planTab": {
           "title": "Einkaufsliste",
           "content": "Deine Einkaufsliste und die Abdeckung. Das Abzeichen zählt die Einträge, die zu prüfen sind."
         },
-        "stillToBuy": {
-          "title": "Noch zu kaufen",
-          "content": "Was dein Plan noch kostet. Tippe, um deinen Plan zu öffnen."
+        "listTotal": {
+          "title": "Listensumme",
+          "content": "Was deine Einkaufsliste kostet, gekauft plus noch zu kaufen, verglichen mit dem Gratis-Einkommen des Events. Tippe, um deine Einkaufsliste zu öffnen."
         },
         "coverage": {
           "title": "Abdeckung",

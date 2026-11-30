@@ -12,6 +12,12 @@ export interface EventShopBudget {
   withBonus: number
 }
 
+/** The shopping list total: what the plan spends, bought plus still to buy. Missed packs were never
+ *  paid for, so they don't count. */
+export function listTotal(totals: { bought: number; stillToBuy: number }) {
+  return totals.bought + totals.stillToBuy
+}
+
 /**
  * The budget, or null when any week of the event has no estimated income: a partial sum would read
  * as a budget for the whole event and understate it.
@@ -30,7 +36,7 @@ export function eventShopBudget(
     bonus += income.bonusShipment
   }
   return {
-    spend: totals.bought + totals.stillToBuy,
+    spend: listTotal(totals),
     free,
     withBonus: free + bonus,
   }
