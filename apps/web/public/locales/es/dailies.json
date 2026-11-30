@@ -11,9 +11,9 @@
   "tabs": {
     "raids": "Incursiones",
     "raidsDescription": "Gasta la energía de hoy en tus objetivos activos por orden de prioridad.",
-    "hse": "EPI",
+    "hse": "HSE",
     "hseDescription": "Haz incursiones donde el evento de pantalla de inicio actual da puntos.",
-    "hre": "ELH",
+    "hre": "HRE",
     "hreDescription": "Haz incursiones para tus misiones del evento de lanzamiento de héroe con la menor energía.",
     "quest": "Misiones",
     "questDescription": "Tu puntuación del Evento de Misión y el mapa, los enemigos y el botín de cada batalla.",
@@ -552,7 +552,7 @@
   },
   "raidsFilters": {
     "title": "Filtros",
-    "description": "Se aplica a Hoy, las incursiones extra y las pestañas EPI y ELH, no al plan ni a los objetivos.",
+    "description": "Se aplica a Hoy, las incursiones extra y las pestañas HSE y HRE, no al plan ni a los objetivos.",
     "sections": {
       "allies": "Aliados",
       "enemies": "Enemigos",

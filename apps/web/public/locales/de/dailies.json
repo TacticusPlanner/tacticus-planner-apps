@@ -11,7 +11,7 @@
   "tabs": {
     "raids": "Raids",
     "raidsDescription": "Nutze die heutige Energie für deine aktiven Ziele in Prioritätsreihenfolge.",
-    "hse": "SBE",
+    "hse": "HSE",
     "hseDescription": "Raide dort, wo das aktuelle Startbildschirm-Event Punkte bringt.",
     "hre": "HRE",
     "hreDescription": "Raide mit möglichst wenig Energie für deine Helden-Release-Event-Missionen.",
@@ -552,7 +552,7 @@
   },
   "raidsFilters": {
     "title": "Filter",
-    "description": "Gilt für Heute, Bonus-Raids und die SBE- und HRE-Tabs, nicht für Plan und Ziele.",
+    "description": "Gilt für Heute, Bonus-Raids und die HSE- und HRE-Tabs, nicht für Plan und Ziele.",
     "sections": {
       "allies": "Verbündete",
       "enemies": "Gegner",
