@@ -1,0 +1,9 @@
+{
+  "Bridge": "Tile accessible from only 2 directions",
+  "BrokenIce": "Units passing over Broken Ice need to stop, excluding Flying and Unstoppable units. As soon as a unit standing on Broken Ice is defeated or moves away, the Broken Ice hex becomes impassable for 2 rounds.",
+  "DryBush": "Units in this hex receive fewer hits from any ranged attacks, down to a minimum of 1.\n\nFire has a chance to spread among Tall Grass.",
+  "Grass": "Normal terrain doesn’t provide any special advantages but also no disadvantages",
+  "HighGround": "Units attacking from a higher elevation deal +50% Damage",
+  "Swamp": "Units entering a hex with Razor Wire end their movement, excluding Flying and Unstoppable units. Units take 50% more Damage while on Razor Wire.",
+  "Trench": "Units in Trenches take less Damage from attacks passing over a trench edge. Does not apply to attacks with the Indirect Fire trait. Elevation has no effect on units in trenches."
+}

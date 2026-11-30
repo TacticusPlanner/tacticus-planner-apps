@@ -1,0 +1,13 @@
+{
+  "Block": "Obstacle",
+  "Bridge": "Pont",
+  "BrokenIce": "Glace brisée",
+  "DryBush": "Hautes herbes",
+  "FirstAid": "Hexagone guérisseur",
+  "Grass": "Terrain normal",
+  "HighGround": "En hauteur",
+  "Shrub": "Buissons",
+  "Swamp": "Fils-rasoirs",
+  "Trench": "Tranchées",
+  "Water": "Eau"
+}

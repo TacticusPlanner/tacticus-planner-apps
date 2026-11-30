@@ -138,6 +138,31 @@ describe("battle board geometry", () => {
     expect(hexAt(geometry, 0, 1).kind).toBe("open")
   })
 
+  it("numbers the defender slots in the order the game fills them", () => {
+    const geometry = boardGeometry(
+      board({
+        attackerSpawns: [
+          { column: 0, row: 0 },
+          { column: 1, row: 0 },
+        ],
+        defenderSpawns: [
+          { column: 1, row: 1 },
+          { column: 0, row: 1 },
+        ],
+      })
+    )
+    expect(hexAt(geometry, 1, 1).slot).toBe(1)
+    expect(hexAt(geometry, 0, 1).slot).toBe(2)
+    expect(hexAt(geometry, 0, 0).slot).toBeUndefined()
+  })
+
+  it("gives each hex its centre, where a unit on it is drawn", () => {
+    const hex = hexAt(boardGeometry(board()), 0, 0)
+    const [x, y] = centre(hex.points)
+    expect(hex.centre.x).toBeCloseTo(x, 0)
+    expect(hex.centre.y).toBeCloseTo(y, 0)
+  })
+
   it("gives a board whose art size has no fit no geometry", () => {
     expect(boardGeometry(board({ visualColumns: 15, visualRows: 15 }))).toBe(
       undefined

@@ -51,19 +51,27 @@ const ART_FITS: Record<
 }
 
 /** Elevation 2 is the ground; water sits a level below it, platforms one or two above. */
-const GROUND = 2
+export const GROUND = 2
 // The picture is cropped to the grid plus half a hex on every side.
 const MARGIN_HEXES = 0.5
 
 /** What a hex shows: where each side deploys, a hex no unit can stand on, or an open hex. */
 export type BoardHexKind = "attacker" | "defender" | "blocked" | "open"
 
-interface BoardHex {
+/** A hex of a board's logical grid: column and row (row 0 on the attacker's side). */
+export interface BoardCell {
   column: number
   row: number
+}
+
+interface BoardHex extends BoardCell {
   kind: BoardHexKind
+  /** A defender hex's slot, 1 to 5: the order the game fills the defender's spawn points in. */
+  slot?: number
   /** The hex outline as SVG polygon points, on the art at `BOARD_ART_SIZE`. */
   points: string
+  /** The hex's centre on the art, where a unit standing on it is drawn. */
+  centre: { x: number; y: number }
 }
 
 interface BoardViewBox {
@@ -77,9 +85,33 @@ interface BoardGeometry {
   /** The part of the art to show: the grid and its margin, at `BOARD_ART_SIZE`. */
   viewBox: BoardViewBox
   hexes: BoardHex[]
+  /** A hex's height on the art (a row step): how large a unit on it is drawn. */
+  hexHeight: number
 }
 
-const cellKey = (column: number, row: number) => `${column}:${row}`
+export const cellKey = (column: number, row: number) => `${column}:${row}`
+
+/**
+ * Where each side deploys: the attacker's spawn points, and the defender's that the game fills, by
+ * slot (1-based). The game fills the defender's spawn points in order, one per unit, and a side
+ * fields as many units as the attacker has spawn points: the rest are spares the deploy screen never
+ * uses.
+ */
+export function deployment(board: BattleBoardGrid): {
+  attackers: Set<string>
+  defenderSlots: Map<string, number>
+} {
+  return {
+    attackers: new Set(
+      board.attackerSpawns.map((cell) => cellKey(cell.column, cell.row))
+    ),
+    defenderSlots: new Map(
+      board.defenderSpawns
+        .slice(0, board.attackerSpawns.length)
+        .map((cell, index) => [cellKey(cell.column, cell.row), index + 1])
+    ),
+  }
+}
 
 const round = (value: number) => Math.round(value * 10) / 10
 
@@ -94,26 +126,18 @@ export function boardGeometry(
   const fit = ART_FITS[`${board.visualColumns}x${board.visualRows}`]
   if (!fit) return undefined
 
-  const attackers = new Set(
-    board.attackerSpawns.map((cell) => cellKey(cell.column, cell.row))
-  )
-  // The game fills the defender's spawn points in order, one per unit, and a side fields as many
-  // units as the attacker has spawn points: the rest are spares the deploy screen never uses.
-  const defenders = new Set(
-    board.defenderSpawns
-      .slice(0, board.attackerSpawns.length)
-      .map((cell) => cellKey(cell.column, cell.row))
-  )
+  const { attackers, defenderSlots } = deployment(board)
   const kindOf = (tile: BattleBoardGrid["tiles"][number]): BoardHexKind => {
     const key = cellKey(tile.column, tile.row)
     if (attackers.has(key)) return "attacker"
-    if (defenders.has(key)) return "defender"
+    if (defenderSlots.has(key)) return "defender"
     return tile.blocked ? "blocked" : "open"
   }
 
   // A flat-top hex is 4/3 of a column step wide (neighbouring columns interlock) and a row tall.
   const halfWidth = (2 / 3) * fit.columnStep
   const halfHeight = fit.rowStep / 2
+  // The centre, then the six corners.
   const corners = (column: number, row: number, elevation: number) => {
     const visualColumn = column + board.visualFirstColumn
     const visualRow =
@@ -124,6 +148,7 @@ export function boardGeometry(
       visualRow * fit.rowStep -
       (elevation - GROUND) * fit.risePerLevel
     return [
+      [x, y],
       [x + halfWidth, y],
       [x + halfWidth / 2, y + halfHeight],
       [x - halfWidth / 2, y + halfHeight],
@@ -133,12 +158,22 @@ export function boardGeometry(
     ] as const
   }
 
-  const hexes = board.tiles.map((tile) => ({
-    column: tile.column,
-    row: tile.row,
-    kind: kindOf(tile),
-    corners: corners(tile.column, tile.row, tile.elevation),
-  }))
+  const hexes = board.tiles.map((tile) => {
+    const [centre, ...hexCorners] = corners(
+      tile.column,
+      tile.row,
+      tile.elevation
+    )
+    const slot = defenderSlots.get(cellKey(tile.column, tile.row))
+    return {
+      column: tile.column,
+      row: tile.row,
+      kind: kindOf(tile),
+      ...(slot === undefined ? {} : { slot }),
+      centre: { x: round(centre[0]), y: round(centre[1]) },
+      corners: hexCorners,
+    }
+  })
 
   const xs = hexes.flatMap((hex) => hex.corners.map(([x]) => x))
   const ys = hexes.flatMap((hex) => hex.corners.map(([, y]) => y))
@@ -160,6 +195,7 @@ export function boardGeometry(
       ...hex,
       points: points.map(([x, y]) => `${round(x)},${round(y)}`).join(" "),
     })),
+    hexHeight: fit.rowStep,
   }
 }
 

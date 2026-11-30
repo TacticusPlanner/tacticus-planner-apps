@@ -5,7 +5,7 @@ import { compareCodeUnits } from "../../lib/compare"
 
 // The namespaces `scripts/generate-game-names-i18n.mjs` writes from the pinned datamine.
 const files = import.meta.glob<Record<string, string>>(
-  "../../../../../public/locales/*/{upgrades,abilities,equipmentItems,characters,mows,traits,factions,mythicQuestTasks}.json",
+  "../../../../../public/locales/*/{upgrades,abilities,equipmentItems,characters,mows,traits,factions,mythicQuestTasks,terrain}.json",
   { eager: true, import: "default" }
 )
 
@@ -26,6 +26,7 @@ describe("game name translations", () => {
       "factions",
       "mows",
       "mythicQuestTasks",
+      "terrain",
       "traits",
       "upgrades",
     ])
