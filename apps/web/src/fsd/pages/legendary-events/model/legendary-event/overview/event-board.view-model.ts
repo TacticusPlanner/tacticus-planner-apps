@@ -181,6 +181,19 @@ export function serializeVisibleLanes(
   ).join(",")
 }
 
+/** The lanes shown after showing or hiding `laneId`, in lane order; `null` when that would hide the
+ *  last one, which stays. */
+export function toggleVisibleLane(
+  current: readonly LegendaryEventLaneId[],
+  laneId: LegendaryEventLaneId,
+  show: boolean
+): LegendaryEventLaneId[] | null {
+  const next = LEGENDARY_EVENT_LANE_IDS.filter((id) =>
+    id === laneId ? show : current.includes(id)
+  )
+  return next.length > 0 ? next : null
+}
+
 export function isVisibleLanesValue(value: unknown): value is string {
   return typeof value === "string" && parseVisibleLanes(value).length > 0
 }

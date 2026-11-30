@@ -12,6 +12,7 @@ import {
   isVisibleLanesValue,
   parseVisibleLanes,
   serializeVisibleLanes,
+  toggleVisibleLane,
 } from "./event-board.view-model"
 
 const LEADERBOARD_LANES_KEY = storedPreference(
@@ -40,10 +41,8 @@ export function useLeaderboardLanes(): {
       const current = parseVisibleLanes(
         isVisibleLanesValue(stored) ? stored : ALL_LANES
       )
-      const next = LEGENDARY_EVENT_LANE_IDS.filter((id) =>
-        id === laneId ? shown : current.includes(id)
-      )
-      if (next.length > 0) setRaw(serializeVisibleLanes(next))
+      const next = toggleVisibleLane(current, laneId, shown)
+      if (next) setRaw(serializeVisibleLanes(next))
     },
     [setRaw]
   )

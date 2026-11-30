@@ -53,10 +53,12 @@ export function RaidsWidget() {
   const battleDialog = useCampaignBattleDialog()
   const today = raids.status === "ready" ? homeRaidLocations(raids) : null
   // As many placeholder rows as there were locations last time (none for a message), so the card
-  // doesn't grow on arrival.
+  // doesn't grow on arrival. A failed read keeps the last count: next time's list is likely back.
   const remembered = useRememberedCount(
     homeRememberedCounts.raidLocations,
-    raids.status === "loading" ? null : (today?.locations.length ?? 0)
+    raids.status === "loading" || raids.status === "error"
+      ? null
+      : (today?.locations.length ?? 0)
   )
 
   const body = (() => {

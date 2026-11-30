@@ -49,6 +49,21 @@ describe("useHoldForFirstPlan", () => {
     expect(result.current).toBe(false)
   })
 
+  it("keeps the first wait's deadline when the goals empty and refill", () => {
+    const { result, rerender } = render({ goalsReady: true, planPending: true })
+    act(() => {
+      vi.advanceTimersByTime(FIRST_PLAN_MAX_WAIT_MS - 400)
+    })
+    rerender({ goalsReady: false, planPending: true })
+    rerender({ goalsReady: true, planPending: true })
+
+    act(() => {
+      vi.advanceTimersByTime(400)
+    })
+
+    expect(result.current).toBe(false)
+  })
+
   it("doesn't hold again for a later recompute", () => {
     const { result, rerender } = render({ goalsReady: true, planPending: true })
     rerender({ goalsReady: true, planPending: false })

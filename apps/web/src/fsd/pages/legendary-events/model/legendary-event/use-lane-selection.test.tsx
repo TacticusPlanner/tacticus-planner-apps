@@ -55,6 +55,35 @@ describe("useLaneSelection", () => {
       const { onToggle } = result.current
       startTransition(() => onToggle("beta", false))
       startTransition(() => onToggle("gamma", false))
+      // The last lane stays, though this render's selection still shows three.
+      startTransition(() => onToggle("alpha", false))
+    })
+
+    expect(result.current.shown).toEqual(["alpha"])
+    expect(
+      readPreference(storedPreference("legendaryEvents", "eventBoardLanes"))
+    ).toBe("alpha")
+  })
+
+  it("reveals a lane hidden by a toggle that has not rendered yet", () => {
+    const { result } = renderHook(() => useLaneSelection(false))
+
+    act(() => {
+      const { onToggle, reveal } = result.current
+      startTransition(() => onToggle("beta", false))
+      reveal("beta")
+    })
+
+    expect(result.current.shown).toEqual(["alpha", "beta", "gamma"])
+  })
+
+  it("reveals a lane on mobile though a pick has not rendered yet", () => {
+    const { result } = renderHook(() => useLaneSelection(true))
+
+    act(() => {
+      const { onPick, reveal } = result.current
+      startTransition(() => onPick("gamma"))
+      reveal("alpha")
     })
 
     expect(result.current.shown).toEqual(["alpha"])

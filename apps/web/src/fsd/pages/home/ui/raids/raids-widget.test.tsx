@@ -115,6 +115,19 @@ describe("RaidsWidget", () => {
     localStorage.clear()
   })
 
+  it("keeps the remembered rows when the plan fails to load", () => {
+    localStorage.clear()
+    writePreference(storedPreference("home", "raidLocationCount"), 5)
+    useDailyRaidsMock.mockReturnValue({ status: "error" })
+
+    render(<RaidsWidget />, { route: "/" })
+
+    expect(readPreference(storedPreference("home", "raidLocationCount"))).toBe(
+      5
+    )
+    localStorage.clear()
+  })
+
   it("shows an empty state when there is nothing to raid", () => {
     useDailyRaidsMock.mockReturnValue({ status: "no-farmable" })
 

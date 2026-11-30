@@ -12,6 +12,8 @@ import {
 import { LEGENDARY_EVENT_LANE_IDS } from "@/entities/legendary-event"
 import type { LegendaryEventLaneId } from "@/entities/legendary-event"
 
+import { toggleVisibleLane } from "../../../model/legendary-event/overview/event-board.view-model"
+
 /** The leaderboard's lane multi-select: a dropdown of lane checkboxes, naming the one lane shown,
  *  "All lanes" or the count. The last checked lane stays checked. */
 export function LeaderboardLanePicker({
@@ -57,9 +59,7 @@ export function LeaderboardLanePicker({
               onCheckedChange={(next) =>
                 startTransition(() => {
                   showLanes(
-                    LEGENDARY_EVENT_LANE_IDS.filter((id) =>
-                      id === laneId ? next === true : shown.includes(id)
-                    )
+                    toggleVisibleLane(shown, laneId, next === true) ?? shown
                   )
                   onToggle(laneId, next === true)
                 })

@@ -51,6 +51,8 @@ export function UpcomingEvents({ events }: { events: HomeEventsState }) {
       return (
         <HomeListSkeleton
           data-testid="home-events-loading"
+          // The empty state's two lines: its message and the planner links.
+          messageClassName="h-11 w-full"
           {...listSkeletonShape(remembered, limit)}
         >
           <span className="sr-only">{t("home.events.loading")}</span>

@@ -220,6 +220,15 @@ describe("TodayDashboard", () => {
     expect(screen.queryByTestId("todays-attempts")).not.toBeInTheDocument()
   })
 
+  it.each([
+    ["ready", ready()],
+    ["failed", { status: "error" } as DailyRaidsViewModel],
+  ])("shows Shops once the raids are %s", (_, raids) => {
+    renderDashboard(raids)
+
+    expect(screen.getByTestId("today-shops-slot")).not.toHaveClass("hidden")
+  })
+
   it("shows the plan's error state inside the plan card, not as a card of its own", () => {
     renderDashboard({ status: "error" })
 

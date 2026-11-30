@@ -232,12 +232,24 @@ export function reservesProgressLegend(
   const reserved =
     shown ||
     (props.progressPending === true &&
-      rows.some(
-        (row) =>
-          !isReachedRow(row, props.reachedByGoalId) &&
-          row.goalType !== "Ascension"
-      ))
+      rows.some((row) => mayDrawPotentialBar(row, props)))
   return { shown, reserved }
+}
+
+/** Whether a card could draw a potential bar once the plan lands: not an Ascension card, and an
+ *  Ability card only on its level row (kept while its metrics are still unknown). */
+function mayDrawPotentialBar(
+  row: GoalRow,
+  {
+    metrics,
+    reachedByGoalId,
+  }: Pick<GoalsListProps, "metrics" | "reachedByGoalId">
+) {
+  if (isReachedRow(row, reachedByGoalId) || row.goalType === "Ascension")
+    return false
+  if (row.goalType !== "Ability") return true
+  const goalMetrics = metrics?.get(row.goalId)
+  return goalMetrics === undefined || !!goalMetrics.levelRequirement
 }
 
 export function sameRowSlice<P extends RowSliceProps>(
