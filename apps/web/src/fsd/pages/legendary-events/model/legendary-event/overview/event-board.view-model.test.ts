@@ -19,6 +19,7 @@ import {
   isVisibleLanesValue,
   parseVisibleLanes,
   serializeVisibleLanes,
+  toggleVisibleLane,
 } from "./event-board.view-model"
 import { compareCodeUnits } from "@/shared/lib"
 
@@ -285,5 +286,17 @@ describe("visible lanes", () => {
     expect(isVisibleLanesValue("beta")).toBe(true)
     expect(isVisibleLanesValue("")).toBe(false)
     expect(isVisibleLanesValue(3)).toBe(false)
+  })
+
+  it("shows or hides a lane in lane order and keeps the last one", () => {
+    expect(toggleVisibleLane(["gamma"], "alpha", true)).toEqual([
+      "alpha",
+      "gamma",
+    ])
+    expect(toggleVisibleLane(["alpha", "beta"], "alpha", false)).toEqual([
+      "beta",
+    ])
+    expect(toggleVisibleLane(["beta"], "beta", true)).toEqual(["beta"])
+    expect(toggleVisibleLane(["beta"], "beta", false)).toBeNull()
   })
 })

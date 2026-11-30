@@ -50,20 +50,37 @@ export function useHreTeamRecommendations(input: {
     [read]
   )
 
-  return input.plans.map((plan): HreTeamViewModel => {
-    if (read.status === "loading" || unitPowerLoading)
-      return { status: "loading" }
-    if (read.status === "error") return { status: "error", retry: read.retry }
-    const team = buildHreTeam({
-      plan,
-      alliance: input.alliance,
-      featuredCharacterId: input.featuredCharacterId,
-      roster: read.data[0],
-      catalog: read.data[1],
-      summoners,
+  const { plans, alliance, featuredCharacterId, hseTrackersFor } = input
+  // Kept until an input changes: the HRE page re-renders on every keystroke in its pace card, and
+  // building a team ranks the whole roster. Pass `plans` and `hseTrackersFor` with stable identity.
+  return useMemo(
+    () =>
+      plans.map((plan): HreTeamViewModel => {
+        if (read.status === "loading" || unitPowerLoading)
+          return { status: "loading" }
+        if (read.status === "error")
+          return { status: "error", retry: read.retry }
+        const team = buildHreTeam({
+          plan,
+          alliance,
+          featuredCharacterId,
+          roster: read.data[0],
+          catalog: read.data[1],
+          summoners,
+          unitPower,
+          hseTrackers: hseTrackersFor?.(plan.mode) ?? null,
+        })
+        return team ? { status: "ready", team } : { status: "hidden" }
+      }),
+    [
+      plans,
+      alliance,
+      featuredCharacterId,
+      hseTrackersFor,
+      read,
+      unitPowerLoading,
       unitPower,
-      hseTrackers: input.hseTrackersFor?.(plan.mode) ?? null,
-    })
-    return team ? { status: "ready", team } : { status: "hidden" }
-  })
+      summoners,
+    ]
+  )
 }

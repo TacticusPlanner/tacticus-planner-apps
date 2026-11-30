@@ -111,11 +111,12 @@ export function TodayDashboard({
           </div>
           <div className="flex min-w-0 flex-col gap-3.5">
             {bonusBeside ? bonusCard(false) : null}
-            {/* On one track Shops sits below the plan card, which grows when the plan arrives and
-              would push Shops down the screen (layout shift), so there it waits for the plan. Side
-              by side (two or four tracks) it shows while the plan loads. */}
+            {/* Shops waits for the plan at every width: on one or two tracks it sits below the plan
+              card, which grows when the plan arrives, and on four the Bonus raids card lands above
+              it; either way it moved down the screen (layout shift). Arriving with the plan, it
+              moves nothing. */}
             <div
-              className={cn(raids.status === "loading" && "hidden @2xl:block")}
+              className={cn(raids.status === "loading" && "hidden")}
               data-testid="today-shops-slot"
             >
               <TodayShops recommendations={shopRecommendations} />

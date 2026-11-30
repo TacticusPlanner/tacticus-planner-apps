@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useSyncExternalStore } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { isSessionStorageEvent, safeStorage } from "./safe-storage"
 import { preferenceRecordKey } from "./storage-keys"
@@ -121,17 +121,44 @@ export function writePreference(
  * change at once. `parse` turns the stored value (`undefined` when unset, or anything a different
  * build wrote) into the value to use, falling back to a default. A `parse` that builds an object
  * should be a module-level function: the result is kept until the stored value or `parse` changes.
+ *
+ * The value is a React-state copy rather than `useSyncExternalStore`: React renders an external
+ * store's update synchronously even inside `startTransition`, so a caller's transition would block
+ * the tap that started it. A write notifies every reader in the caller's scope, so a write made
+ * inside `startTransition` re-renders all of them as a transition.
  */
 export function useStoredPreference<T>(
   preference: StoredPreference,
   parse: (stored: unknown) => T
 ): [T, (next: T) => void] {
   const { record, field } = preference
-  const stored = useSyncExternalStore(
-    subscribePreferences,
-    () => readPreferenceRecord(record)[field],
-    () => undefined
-  )
+  const [copy, setCopy] = useState(() => ({
+    record,
+    field,
+    stored: readPreferenceRecord(record)[field],
+  }))
+  // A different preference passed in: read it now instead of showing the old one's value.
+  const current = copy.record === record && copy.field === field
+  const stored = current ? copy.stored : readPreferenceRecord(record)[field]
+  if (!current) setCopy({ record, field, stored })
+  useEffect(() => {
+    const sync = () => {
+      const next = readPreferenceRecord(record)[field]
+      setCopy((previous) =>
+        previous.record === record &&
+        previous.field === field &&
+        Object.is(previous.stored, next)
+          ? previous
+          : { record, field, stored: next }
+      )
+    }
+    const unsubscribe = subscribePreferences(sync)
+    // A write between this render and the subscription (another reader's effect, another tab).
+    // Re-subscribing when `stored` changes is cheap and keeps this check on the rendered value.
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-external-store-subscription -- useSyncExternalStore renders synchronously inside transitions (see above)
+    if (!Object.is(readPreferenceRecord(record)[field], stored)) sync()
+    return unsubscribe
+  }, [record, field, stored])
   const set = useCallback(
     (next: T) => {
       writePreference({ record, field }, next)

@@ -18,6 +18,25 @@ export const homeRememberedCounts = {
     fallback: 0,
     max: 5,
   },
+  /** Upcoming events (all of them, before "Show more"); before the first count, a full card with
+   *  "Show more" under it, as most players see. */
+  upcomingEvents: {
+    preference: storedPreference("home", "upcomingEventCount"),
+    fallback: 6,
+    max: 20,
+  },
+  /** Daily raids' locations for today; 0 for a one-line message (no goals, nothing to farm). */
+  raidLocations: {
+    preference: storedPreference("home", "raidLocationCount"),
+    fallback: 6,
+    max: 20,
+  },
+  /** Projects in Your projects; before the first count, the Default project alone. */
+  projects: {
+    preference: storedPreference("home", "projectCount"),
+    fallback: 1,
+    max: 20,
+  },
 } as const
 
 type RememberedCount =
@@ -42,4 +61,13 @@ export function rememberCount(
   count: number
 ) {
   writePreference(preference, Math.min(count, max))
+}
+
+/** What a list card's loading placeholder draws for `count` items: as many rows as the card shows
+ *  before "Show more" (`limit`), and the "Show more" button when the rest is hidden behind it. */
+export function listSkeletonShape(
+  count: number,
+  limit: number
+): { rows: number; more: boolean } {
+  return { rows: Math.min(count, limit), more: count > limit }
 }

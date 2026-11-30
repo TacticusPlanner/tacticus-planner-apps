@@ -79,6 +79,8 @@ export function toggleGoalStatus(
 
 export type GoalsListProps = {
   rows: GoalRow[]
+  /** The plan's progress estimates are still on their way (nothing computed yet). */
+  progressPending?: boolean
   /** The Season fit being shown (goal-season-fit), or in a targeted scope the project deadline fit
    *  (project-deadline-fit); null or absent while Off. */
   seasonFit?: GoalFitView | null
@@ -211,6 +213,43 @@ export function drawsPotentialBar(
   if (view === "Table") return onProgressBar || onLevelRow
   if (row.goalType === "Ascension") return false
   return onLevelRow || (row.goalType !== "Ability" && onProgressBar)
+}
+
+/** Whether the cards keep the progress legend's row: when a card draws a potential bar, and while
+ *  the plan is still computing and one of them might, so the grid isn't pushed down when it lands. */
+export function reservesProgressLegend(
+  rows: readonly GoalRow[],
+  props: Pick<
+    GoalsListProps,
+    | "metrics"
+    | "potentialProgress"
+    | "levelPotentialProgress"
+    | "reachedByGoalId"
+    | "progressPending"
+  >
+): { shown: boolean; reserved: boolean } {
+  const shown = rows.some((row) => drawsPotentialBar(row, props, "Cards"))
+  const reserved =
+    shown ||
+    (props.progressPending === true &&
+      rows.some((row) => mayDrawPotentialBar(row, props)))
+  return { shown, reserved }
+}
+
+/** Whether a card could draw a potential bar once the plan lands: not an Ascension card, and an
+ *  Ability card only on its level row (kept while its metrics are still unknown). */
+function mayDrawPotentialBar(
+  row: GoalRow,
+  {
+    metrics,
+    reachedByGoalId,
+  }: Pick<GoalsListProps, "metrics" | "reachedByGoalId">
+) {
+  if (isReachedRow(row, reachedByGoalId) || row.goalType === "Ascension")
+    return false
+  if (row.goalType !== "Ability") return true
+  const goalMetrics = metrics?.get(row.goalId)
+  return goalMetrics === undefined || !!goalMetrics.levelRequirement
 }
 
 export function sameRowSlice<P extends RowSliceProps>(

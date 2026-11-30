@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import type { GoalRow } from "@/features/goal-planning"
+import type { GoalOverviewMetrics, GoalRow } from "@/features/goal-planning"
 import {
   buildCascadeContext,
   cascadeTargets,
   goalXpBookFigure,
+  reservesProgressLegend,
 } from "./goal-row-utils"
 
 function row(overrides: Partial<GoalRow> = {}): GoalRow {
@@ -139,5 +140,61 @@ describe("goalXpBookFigure", () => {
   it("is undefined when the goal needs no level-up", () => {
     expect(goalXpBookFigure(undefined, 100_000, legendary)).toBeUndefined()
     expect(goalXpBookFigure(0, 100_000, legendary)).toBeUndefined()
+  })
+})
+
+/** A goal's overview metrics with only its level requirement set. */
+function levelMetrics(levelRequirement: unknown) {
+  return new Map([
+    ["goal-1", { levelRequirement } as unknown as GoalOverviewMetrics],
+  ])
+}
+
+describe("reservesProgressLegend", () => {
+  it("shows the legend once a card draws a potential bar", () => {
+    expect(
+      reservesProgressLegend([row()], {
+        potentialProgress: new Map([["goal-1", 0.5]]),
+      })
+    ).toEqual({ shown: true, reserved: true })
+  })
+
+  it("holds its row while the plan computes and a card might draw one", () => {
+    expect(
+      reservesProgressLegend([row()], {
+        potentialProgress: new Map(),
+        progressPending: true,
+      })
+    ).toEqual({ shown: false, reserved: true })
+  })
+
+  it("holds nothing for Ascension cards, which draw no potential bar", () => {
+    expect(
+      reservesProgressLegend([row({ goalType: "Ascension" })], {
+        progressPending: true,
+      })
+    ).toEqual({ shown: false, reserved: false })
+  })
+
+  it("holds nothing for an Ability card with no level row", () => {
+    const ability = row({ goalType: "Ability" })
+    expect(
+      reservesProgressLegend([ability], {
+        metrics: levelMetrics(null),
+        progressPending: true,
+      })
+    ).toEqual({ shown: false, reserved: false })
+    expect(
+      reservesProgressLegend([ability], {
+        metrics: levelMetrics({ kind: "LevelRequirement" }),
+        progressPending: true,
+      })
+    ).toEqual({ shown: false, reserved: true })
+  })
+
+  it("drops the row once the plan has landed without a bar", () => {
+    expect(
+      reservesProgressLegend([row()], { potentialProgress: new Map() })
+    ).toEqual({ shown: false, reserved: false })
   })
 })

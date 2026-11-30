@@ -58,6 +58,7 @@ import { GoalsLateNotices } from "./goals-estimates-error"
 import { GoalsPageStates } from "./goals-page-states"
 import { ProjectSelect, useProjects } from "@/entities/project"
 import { GoalsList } from "./goals-list"
+import { useHoldForFirstPlan } from "../../model/goals-board/use-hold-for-first-plan"
 import { jumpToGoalRow } from "./jump-to-goal"
 import { GoalGroupSection } from "./goal-group-section"
 import { GoalsBulkControls } from "./goals-bulk-controls"
@@ -452,7 +453,7 @@ export function GoalsPage() {
   const menuMoves = reorderAvailable
     ? goalMenuMoves(rows, priorityOrder)
     : undefined
-  const isLoading = isGoalsListLoading({
+  const membershipLoading = isGoalsListLoading({
     goalsLoading: selectedGoals.isLoading,
     tab,
     requestedProjectId: scope.requestedProjectId,
@@ -460,6 +461,13 @@ export function GoalsPage() {
     attainmentPending,
     hasCandidateGoals: filteredNonArchivedRows.length > 0,
   })
+  // Goal cards grow when the plan's estimates land, so the list waits for the first plan (briefly).
+  const holdingForPlan = useHoldForFirstPlan({
+    goalsReady: !membershipLoading && rows.length > 0,
+    planPending:
+      insightsRun.loading && stableEstimates.size === 0 && !insightsRun.isError,
+  })
+  const isLoading = membershipLoading || holdingForPlan
   const fetchError =
     selectedGoals.fetchState.status === "error"
       ? selectedGoals.fetchState.message
@@ -682,6 +690,10 @@ export function GoalsPage() {
               onSelectRange={selectRange}
               onToggleSelected={onToggleSelected}
               potentialProgress={insights.potentialProgressByGoalId}
+              progressPending={
+                insightsRun.loading &&
+                insights.potentialProgressByGoalId.size === 0
+              }
               projectRemoval={projectRemoval}
               reachedByGoalId={reachedByGoalId}
               reorderEnabled={reorderAvailable}

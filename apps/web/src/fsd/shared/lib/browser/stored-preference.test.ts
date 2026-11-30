@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, renderHook } from "@testing-library/react"
+import { useTransition } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
@@ -86,6 +87,70 @@ describe("useStoredPreference", () => {
           storageArea: localStorage,
         })
       )
+    })
+
+    expect(result.current[0]).toBe("rank")
+  })
+
+  it("renders a write made inside a transition as a transition", () => {
+    const renders: string[] = []
+    const { result } = renderHook(() => {
+      const [isPending, start] = useTransition()
+      const [value, set] = useStoredPreference(sort, parseSort)
+      renders.push(`${isPending ? "pending" : "idle"}:${value}`)
+      return { start, set }
+    })
+    renders.length = 0
+
+    act(() => result.current.start(() => result.current.set("power")))
+
+    // The urgent render keeps the old value while the transition is pending; an external-store
+    // read would have shown "power" there (rendered synchronously).
+    expect(renders).not.toContain("pending:power")
+    expect(renders).toContain("pending:name")
+    expect(renders.at(-1)).toBe("idle:power")
+  })
+
+  it("updates other readers inside the same transition", () => {
+    const renders: string[] = []
+    const writer = renderHook(() => {
+      const [, start] = useTransition()
+      const [, set] = useStoredPreference(sort, parseSort)
+      return { start, set }
+    })
+    renderHook(() => {
+      const [value] = useStoredPreference(sort, parseSort)
+      renders.push(value)
+    })
+    renders.length = 0
+
+    act(() =>
+      writer.result.current.start(() => writer.result.current.set("power"))
+    )
+
+    expect(renders).toEqual(["power"])
+  })
+
+  it("reads the new preference when the hook is given a different one", () => {
+    writePreference(view, "table")
+    const { result, rerender } = renderHook(
+      ({ preference }) => useStoredPreference(preference, parseSort),
+      { initialProps: { preference: sort } }
+    )
+    expect(result.current[0]).toBe("name")
+
+    rerender({ preference: view })
+
+    expect(result.current[0]).toBe("table")
+  })
+
+  it("picks up a write made between rendering and subscribing", () => {
+    const { result } = renderHook(() => {
+      const value = useStoredPreference(sort, parseSort)
+      // Stands in for a write landing after this render but before the subscription.
+      if (value[0] === "name")
+        localStorage.setItem("tp.collection", '{"sort":"rank"}')
+      return value
     })
 
     expect(result.current[0]).toBe("rank")
