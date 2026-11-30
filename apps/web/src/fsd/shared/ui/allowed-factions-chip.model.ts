@@ -1,4 +1,4 @@
-/** How many faction icons the picker's Allowed chip shows before it says "+N". */
+/** How many faction icons the Allowed factions chip shows before it says "+N". */
 const ALLOWED_PREVIEW_COUNT = 3
 
 export interface NamedFaction {

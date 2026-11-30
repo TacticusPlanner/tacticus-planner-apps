@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { allowedFactionsPreview } from "./allowed-factions-preview"
+import { allowedFactionsPreview } from "./allowed-factions-chip.model"
 
 const nameOf = (faction: string) => faction.toUpperCase()
 

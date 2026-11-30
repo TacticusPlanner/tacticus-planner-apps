@@ -271,6 +271,15 @@ describe("SurvivalLayout", () => {
     expect(screen.getByText(/line\.running/)).toBeInTheDocument()
   })
 
+  it("shows the allowed factions as the team editor's chip, the Machine of War rule in its hint", () => {
+    renderPage("/plan/survival/enemies?event=december-2026")
+    const chip = screen.getByTestId("survival-factions")
+    expect(chip).toHaveAccessibleName(
+      /^common:allowedFactions\.label: .*\. line\.(noMows|mows)$/
+    )
+    expect(screen.queryByText(/^line\.(noMows|mows)$/)).toBeNull()
+  })
+
   it("says when there are no events", () => {
     events = []
     renderPage("/plan/survival/enemies")

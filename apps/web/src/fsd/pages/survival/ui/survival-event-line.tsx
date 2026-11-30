@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { characterIcon, factionIcon } from "@workspace/game-catalog"
+import { characterIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
 
 import type {
@@ -7,16 +7,16 @@ import type {
   SurvivalEventStatus,
 } from "../model/survival-event"
 import {
+  AllowedFactionsChip,
   EntityIcon,
-  HintTrigger,
   HowToRead,
   formatEventWindow,
 } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
 /**
- * One line under the switcher: the featured hero, the dates (or "Dates to be announced"), the allowed
- * factions as icons named in hints, and the Machine of War rule.
+ * One line under the switcher: the featured hero, the dates (or "Dates to be announced"), and the
+ * allowed factions as the team editor's chip, the Machine of War rule in its hint.
  */
 export function SurvivalEventLine({
   event,
@@ -51,24 +51,12 @@ export function SurvivalEventLine({
           : t("line.tba")}
         {status === "running" ? ` · ${t("line.running")}` : null}
       </span>
-      <span className="flex flex-wrap items-center gap-1">
-        <span className="text-muted-foreground">{t("line.factions")}</span>
-        <ul className="contents" data-testid="survival-factions">
-          {rules.allowedFactionIds.map((faction) => {
-            const name = t(`factions:${faction}`, { defaultValue: faction })
-            return (
-              <li key={faction}>
-                <HintTrigger label={name}>
-                  <EntityIcon alt="" size="icon" src={factionIcon(faction)} />
-                </HintTrigger>
-              </li>
-            )
-          })}
-        </ul>
-      </span>
-      <span className="text-muted-foreground">
-        {rules.mowsAllowed ? t("line.mows") : t("line.noMows")}
-      </span>
+      {/* The same chip as the team editor's, with the Machine of War rule in its hint. */}
+      <AllowedFactionsChip
+        data-testid="survival-factions"
+        factions={rules.allowedFactionIds}
+        note={rules.mowsAllowed ? t("line.mows") : t("line.noMows")}
+      />
     </div>
   )
 }

@@ -2842,5 +2842,10 @@
   "searchField": {
     "placeholder": "Nach Namen suchen",
     "clear": "Suche zurücksetzen"
+  },
+  "allowedFactions": {
+    "label": "Erlaubte Fraktionen",
+    "short": "Erlaubt",
+    "more": "+{{count}}"
   }
 }

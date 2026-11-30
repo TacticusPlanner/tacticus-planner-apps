@@ -238,8 +238,9 @@ by the page. The same on mouse and touch.
   a summary) shows its first 3, then a "+N" count, in one `HintTrigger` whose
   accessible name lists them all and whose hint shows every icon with its
   name. "+1" saves no room, so one over the limit shows whole. Sort by name.
-  A read-only list like this sits beside the controls it explains (the Allowed
-  factions chip beside the team picker's search), not in a row of its own.
+  A read-only list like this sits beside the controls it explains, not in a row
+  of its own. Allowed factions are always `AllowedFactionsChip`
+  (`@/shared/ui`), with any related rule ("No Machines of War") as its `note`.
 - Where the same few rewards repeat across a page (event points, event
   currency on the Survival page), show them as icon and amount with the name
   in the hint (`RewardText compact`, or `CompactRewards` around the page),

@@ -5,7 +5,7 @@ import type { Rarity } from "@workspace/game-domain"
 import { cn } from "@workspace/ui/lib/utils"
 
 import type { TeamRoster } from "@/entities/team"
-import { SearchField } from "@/shared/ui"
+import { AllowedFactionsChip, SearchField } from "@/shared/ui"
 
 import { filterPickerUnits, pickerFilterOptions } from "../model/unit-picker"
 import type { PickerFilters, PickerUnit } from "../model/unit-picker"
@@ -13,7 +13,6 @@ import {
   TeamPickerFiltersButton,
   TeamPickerFiltersPanel,
 } from "./team-picker-filters"
-import { AllowedFactionsChip } from "./allowed-factions-chip"
 import { UnitTile } from "./unit-tile"
 import { useRovingGrid } from "./use-roving-grid"
 
@@ -197,7 +196,10 @@ export function TeamUnitPicker({
           open={filtersOpen}
           panelId={filtersPanelId}
         />
-        <AllowedFactionsChip factions={allowedFactions} />
+        <AllowedFactionsChip
+          data-testid="team-allowed-factions"
+          factions={allowedFactions}
+        />
       </div>
       {roster ? null : (
         <p
