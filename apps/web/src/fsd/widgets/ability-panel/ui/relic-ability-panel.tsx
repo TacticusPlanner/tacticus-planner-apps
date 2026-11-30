@@ -55,6 +55,16 @@ export function RelicAbilityPanel({
 }) {
   const { t } = useTranslation(["library", "equipmentItems"])
   const sharedWith = relic.allowedUnits.filter((id) => id !== characterId)
+  const notes: string[] = []
+  if (namesUnit)
+    notes.push(t("characterUnit.relic.valuesFor", { name: unitName }))
+  if (!relic.isUniqueRelic && sharedWith.length > 0)
+    notes.push(
+      t("characterUnit.relic.sharedWith", {
+        names: sharedWith.map(nameOf).join(", "),
+      })
+    )
+  const note = notes.length > 0 ? notes.join(" · ") : undefined
   const icon = abilityIcon(relic.abilityId)
   return (
     <AbilityPanel
@@ -63,20 +73,7 @@ export function RelicAbilityPanel({
           ? "characterUnit.relic.unique"
           : "characterUnit.relic.shared"
       )}
-      note={
-        [
-          namesUnit
-            ? t("characterUnit.relic.valuesFor", { name: unitName })
-            : undefined,
-          !relic.isUniqueRelic && sharedWith.length > 0
-            ? t("characterUnit.relic.sharedWith", {
-                names: sharedWith.map(nameOf).join(", "),
-              })
-            : undefined,
-        ]
-          .filter(Boolean)
-          .join(" · ") || undefined
-      }
+      note={note}
       name={t(`equipmentItems:${relic.id}`, { defaultValue: relic.name })}
       iconSrc={icon}
       // The relic's ability art is round, so its frame is too.
