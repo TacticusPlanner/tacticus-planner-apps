@@ -154,6 +154,7 @@
   "picker": {
     "label": "Ajouter des unités",
     "search": "Rechercher des unités",
+    "searchPlaceholder": "Rechercher",
     "allowed": "Factions autorisées",
     "allowedShort": "Autorisées",
     "allowedMore": "+{{count}}",

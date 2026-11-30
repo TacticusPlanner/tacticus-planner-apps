@@ -46,6 +46,7 @@ const SAME_AS_ENGLISH: Record<string, readonly string[]> = {
     "alliances.imperial",
     "alliances.xenos",
     "coverage.cost",
+    "rewards.chainTotal",
   ],
   fr: [
     "rewards.chainLabel",
@@ -62,6 +63,7 @@ const SAME_AS_ENGLISH: Record<string, readonly string[]> = {
     "coverage.cost",
     "coverage.xp",
     "rewards.points",
+    "rewards.chainTotal",
   ],
 }
 

@@ -26,7 +26,11 @@ import type {
   LegendaryEventRosterUnit,
   LegendaryEventUnit,
 } from "@/entities/legendary-event"
-import { useUnitName, useUnitSearchNames } from "@/shared/unit-name"
+import {
+  useUnitFactionName,
+  useUnitName,
+  useUnitSearchNames,
+} from "@/shared/unit-name"
 
 import { MAX_TEAM_MEMBERS } from "../model/team-editor-draft"
 import {
@@ -106,6 +110,7 @@ export function TeamUnitPicker({
   const { t, i18n } = useTranslation("legendaryEvents")
   const unitName = useUnitName()
   const searchNamesOf = useUnitSearchNames()
+  const factionNameOf = useUnitFactionName()
   const objectiveLabel = useObjectiveLabel()
   const [search, setSearch] = useState("")
   const [onlyUnlocked, setOnlyUnlocked] = useState(onlyUnlockedDefault)
@@ -179,6 +184,7 @@ export function TeamUnitPicker({
     selected,
     nameOf,
     searchNamesOf,
+    factionNameOf,
   })
   const dividerAt = notMatchingStart(shown, selectedObjectives)
   // A saved member or reserve the lane no longer allows has no tile: list it with a remove button

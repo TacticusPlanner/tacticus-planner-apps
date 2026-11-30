@@ -154,6 +154,7 @@
   "picker": {
     "label": "Add units",
     "search": "Search units",
+    "searchPlaceholder": "Search",
     "allowed": "Allowed factions",
     "allowedShort": "Allowed",
     "allowedMore": "+{{count}}",

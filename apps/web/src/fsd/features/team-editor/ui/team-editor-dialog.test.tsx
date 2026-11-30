@@ -728,6 +728,17 @@ describe("TeamEditorDialog", () => {
       expect(tile("ultraTitus")).not.toBeNull()
       expect(tile("ultraCalgar")).toBeNull()
       await user.clear(screen.getByRole("searchbox", { name: "Search units" }))
+      // A faction's name finds its units, as in goal creation; the box says just "Search".
+      expect(
+        screen.getByRole("searchbox", { name: "Search units" })
+      ).toHaveAttribute("placeholder", "Search")
+      await user.type(
+        screen.getByRole("searchbox", { name: "Search units" }),
+        "Black"
+      )
+      expect(tile("blackAbaddon")).not.toBeNull()
+      expect(tile("ultraTitus")).toBeNull()
+      await user.clear(screen.getByRole("searchbox", { name: "Search units" }))
 
       // Owned only is the first switch in the Filters panel, and counts in its badge.
       await user.click(screen.getByRole("button", { name: "Filters" }))

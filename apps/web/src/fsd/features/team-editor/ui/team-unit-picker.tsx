@@ -186,6 +186,8 @@ export function TeamUnitPicker({
           className="min-w-0 sm:max-w-none"
           label={t("picker.search")}
           onChange={(search) => onFiltersChange({ search })}
+          // It finds units by faction too ("Black"), so not "Search by name".
+          placeholder={t("picker.searchPlaceholder")}
           value={filters.search}
         />
         <TeamPickerFiltersButton

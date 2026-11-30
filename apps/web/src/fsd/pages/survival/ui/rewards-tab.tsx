@@ -108,7 +108,7 @@ function PointsPanel({
         }
         label={t("rewards.points.battleHintLabel")}
       >
-        <Info aria-hidden="true" className="size-3.5" />
+        <Info aria-hidden="true" className="size-icon-sm" />
       </HintTrigger>
     ) : null
   const group = (

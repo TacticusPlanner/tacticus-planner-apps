@@ -1,5 +1,5 @@
 import {
-  anyNameIncludes,
+  matchesUnitSearch,
   normalizeSearchText,
   firstDifference,
 } from "@/shared/lib"
@@ -161,7 +161,8 @@ export function buildHordeTierList(
   filters: HordeTierListFilters,
   nameOf: (unitId: string) => string,
   locale?: string,
-  searchNamesOf: (unitId: string) => readonly string[] = () => []
+  searchNamesOf: (unitId: string) => readonly string[] = () => [],
+  factionNameOf: (unitId: string) => string | undefined = () => undefined
 ): HordeTierList | null {
   if (!tierList) return null
   const owned = roster
@@ -171,12 +172,14 @@ export function buildHordeTierList(
   const keep = (character: Pick<LegendaryEventUnit, "id" | "alliance">) =>
     (filters.alliance === "all" || character.alliance === filters.alliance) &&
     (!filters.onlyOwned || !owned || owned.has(character.id)) &&
-    (!needle ||
-      anyNameIncludes(
-        [nameOf(character.id), ...searchNamesOf(character.id)],
-        needle,
-        locale
-      ))
+    matchesUnitSearch(
+      {
+        names: [nameOf(character.id), ...searchNamesOf(character.id)],
+        factionName: factionNameOf(character.id),
+      },
+      needle,
+      locale
+    )
   const byName = (a: { unitId: string }, b: { unitId: string }) =>
     nameOf(a.unitId).localeCompare(nameOf(b.unitId), locale)
   const ownedOf = (unitId: string) => (owned ? owned.has(unitId) : undefined)

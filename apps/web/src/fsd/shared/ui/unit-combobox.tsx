@@ -19,7 +19,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { characterIcon, lockIcon } from "@workspace/game-catalog"
 import type { FactionGroup, UnitId } from "@workspace/game-domain"
 
-import { anyNameIncludes, normalizeSearchText } from "../lib"
+import { matchesUnitSearch, normalizeSearchText } from "../lib"
 import { useUnitSearchNames } from "../unit-name"
 
 import { useCommandListId } from "./command-list-id"
@@ -133,14 +133,15 @@ export function UnitCombobox({
 
     return groups
       .map((group) => {
-        const factionMatches = normalizeSearchText(group.factionName).includes(
-          query
+        const members = group.members.filter((member) =>
+          matchesUnitSearch(
+            {
+              names: [member.name, ...searchNamesOf(member.id)],
+              factionName: group.factionName,
+            },
+            query
+          )
         )
-        const members = factionMatches
-          ? group.members
-          : group.members.filter((member) =>
-              anyNameIncludes([member.name, ...searchNamesOf(member.id)], query)
-            )
         return { ...group, members }
       })
       .filter((group) => group.members.length > 0)

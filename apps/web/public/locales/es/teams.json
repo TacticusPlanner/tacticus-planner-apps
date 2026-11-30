@@ -154,6 +154,7 @@
   "picker": {
     "label": "Añadir unidades",
     "search": "Buscar unidades",
+    "searchPlaceholder": "Buscar",
     "allowed": "Facciones permitidas",
     "allowedShort": "Permitidas",
     "allowedMore": "+{{count}}",

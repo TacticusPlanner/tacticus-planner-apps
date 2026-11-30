@@ -31,3 +31,37 @@ export function matchesSearch(
   const needle = normalizeSearchText(query, locale)
   return !needle || normalizeSearchText(text, locale).includes(needle)
 }
+
+/**
+ * Whether `needle` (already normalized) starts one of `text`'s words, read on to the end: "black"
+ * and "legion" find "Black Legion", "bloodang" finds "Blood Angels", but "dan" doesn't (it is only
+ * inside "bloodangels").
+ */
+function startsAWord(
+  text: string,
+  needle: string,
+  locale?: string
+): boolean {
+  const words = text.split(/\s+/)
+  return words.some((_, index) =>
+    normalizeSearchText(words.slice(index).join(""), locale).startsWith(needle)
+  )
+}
+
+/**
+ * The one way the app finds a Character or MoW (goal creation, team pickers, lists, tables): its
+ * names (shown, short, full; see `useUnitSearchNames`) contain the search, or its faction's name
+ * starts with it, so "Black" lists the Black Legion. `needle` is already normalized; blank matches.
+ */
+export function matchesUnitSearch(
+  unit: { names: readonly string[]; factionName?: string },
+  needle: string,
+  locale?: string
+): boolean {
+  return (
+    !needle ||
+    anyNameIncludes(unit.names, needle, locale) ||
+    (unit.factionName !== undefined &&
+      startsAWord(unit.factionName, needle, locale))
+  )
+}
