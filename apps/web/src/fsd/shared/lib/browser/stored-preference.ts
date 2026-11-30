@@ -154,11 +154,11 @@ export function useStoredPreference<T>(
     }
     const unsubscribe = subscribePreferences(sync)
     // A write between this render and the subscription (another reader's effect, another tab).
+    // Re-subscribing when `stored` changes is cheap and keeps this check on the rendered value.
     // eslint-disable-next-line react-you-might-not-need-an-effect/no-external-store-subscription -- useSyncExternalStore renders synchronously inside transitions (see above)
     if (!Object.is(readPreferenceRecord(record)[field], stored)) sync()
     return unsubscribe
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `stored` is only compared when subscribing; later changes arrive through `sync`
-  }, [record, field])
+  }, [record, field, stored])
   const set = useCallback(
     (next: T) => {
       writePreference({ record, field }, next)
