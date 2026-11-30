@@ -4,38 +4,27 @@ import { Link } from "react-router"
 import { EmptyState, EntityIcon } from "@/shared/ui"
 import {
   RewardText,
-  rewardAmount,
   sumRewards,
   useEventRewardFormat,
 } from "@/widgets/event-rewards"
-import { numberFormat } from "@/shared/lib"
 
 import { useSurvivalContext } from "../model/survival-context"
 import type { SurvivalOffer } from "../model/survival-event"
 import { survivalTabHref } from "../model/survival-tabs"
-
-/** "$9.99": the US store price. */
-function usePrice() {
-  const { i18n } = useTranslation()
-  const price = numberFormat(i18n.language, {
-    style: "currency",
-    currency: "USD",
-  })
-  return (cents: number) => price.format(cents / 100)
-}
+import { useOfferPrice } from "../model/use-offer-price"
 
 function OfferCard({ offer }: { offer: SurvivalOffer }) {
   const { t } = useTranslation("survival")
   const { event } = useSurvivalContext()
   const format = useEventRewardFormat()
-  const price = usePrice()
+  const price = useOfferPrice()
   const name = t(`offers.kinds.${offer.kind}` as never, {
     defaultValue: offer.kind,
   })
-  // What the premium chains the pass unlocks pay in event currency.
-  const currency = sumRewards(
+  // What the premium chains the pass unlocks pay: event points and event currency.
+  const premium = sumRewards(
     event.missions.premium.flatMap((chain) => chain.missions)
-  ).find((reward) => reward.type === event.currency)
+  )
   return (
     <li
       className="flex flex-col gap-3 rounded-lg border bg-card p-4"
@@ -76,11 +65,12 @@ function OfferCard({ offer }: { offer: SurvivalOffer }) {
           ))}
       </ul>
       {offer.kind === "pass" ? (
-        <p className="text-sm">
-          {t("offers.passUnlocks", {
-            points: format.number(event.points.premiumMissions),
-            currency: currency ? rewardAmount(currency, format) : "0",
-          })}{" "}
+        <p
+          className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm"
+          data-testid="survival-offer-pass-unlocks"
+        >
+          <span>{t("offers.passUnlocks")}</span>
+          <RewardText format={format} rewards={premium} />
           <Link
             className="font-medium text-primary underline-offset-4 hover:underline"
             to={survivalTabHref("missions", event.id)}

@@ -116,21 +116,30 @@
     "chests": "Progress chests",
     "noChests": "No progress chests in this event.",
     "chest": "Chest {{level}}",
+    "chestsNote": "Each chest costs event currency to open. Open them in order.",
+    "costToOpen": "Chest · cost to open",
+    "chestRewards": "What it holds",
+    "chestsTotal": "All chests",
     "cost": "Costs {{amount}} event currency",
-    "rarityMilestones": "Featured hero rarity rewards",
     "points": {
       "summary": "Where points come from",
       "lead": "Points unlock the milestones below. These are the most each source pays.",
       "free": "Free",
-      "withPass": "With the Season Pass",
+      "withPass": "With offers",
       "freeMissions": "Free missions",
       "premiumMissions": "Premium missions",
       "survivalFree": "Survival battles",
       "survivalPremium": "Extra Survival battle points",
+      "offer": "{{offer}} · {{price}}",
+      "offerTimes": "{{offer}} ×{{count}} · {{price}} each",
       "max": "Most points in the event",
       "freeReach_one": "Free points reach {{count}} of {{total}} milestones",
       "freeReach_other": "Free points reach {{count}} of {{total}} milestones",
-      "passOnly": "Season Pass"
+      "passOnly": "Season Pass",
+      "battleHintLabel": "How Survival battles pay event points",
+      "battleHint": "Each Survival battle pays up to {{points}} event points:",
+      "battleMedal": "{{medal}} medal (wave {{wave}}): {{points}}",
+      "battleRarity": "Featured hero reaches {{rarity}}: {{points}}"
     }
   },
   "missions": {
@@ -146,7 +155,7 @@
     },
     "purchases_one": "Can be bought once",
     "purchases_other": "Can be bought {{count}} times",
-    "passUnlocks": "Unlocks the premium missions: {{points}} event points and {{currency}} event currency.",
+    "passUnlocks": "Unlocks the premium missions:",
     "seeMissions": "See missions",
     "currencyBonus": "+{{pct}}% event currency"
   },
@@ -189,7 +198,7 @@
     },
     "points": {
       "title": "Where points come from",
-      "content": "What a free player can earn, what the Season Pass adds, and the event's most points."
+      "content": "What a free player can earn, what each offer adds, and the event's most points."
     },
     "missions": {
       "title": "Missions",

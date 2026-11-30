@@ -5,7 +5,7 @@ export {
   gameAssetUrl,
 } from "./asset-path"
 export type { GameIcon, IconLayer, LayeredIcon } from "./layered"
-export { UpgradeIcons } from "./upgrade"
+export { UpgradeIcons, upgradeLayeredIcon } from "./upgrade"
 export { rarityIcon } from "./rarity"
 export { rankIcon } from "./rank"
 export {

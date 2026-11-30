@@ -116,21 +116,30 @@
     "chests": "Cofres de progreso",
     "noChests": "No hay cofres de progreso en este evento.",
     "chest": "Cofre {{level}}",
+    "chestsNote": "Cada cofre cuesta moneda del evento para abrirse. Ábrelos en orden.",
+    "costToOpen": "Cofre · coste para abrir",
+    "chestRewards": "Contenido",
+    "chestsTotal": "Todos los cofres",
     "cost": "Cuesta {{amount}} de moneda del evento",
-    "rarityMilestones": "Recompensas de rareza del héroe destacado",
     "points": {
       "summary": "De dónde salen los puntos",
       "lead": "Los puntos desbloquean los hitos de abajo. Es lo máximo que da cada fuente.",
       "free": "Gratis",
-      "withPass": "Con el Pase de temporada",
+      "withPass": "Con ofertas",
       "freeMissions": "Misiones gratuitas",
       "premiumMissions": "Misiones prémium",
       "survivalFree": "Batallas de Supervivencia",
       "survivalPremium": "Puntos extra de batallas de Supervivencia",
+      "offer": "{{offer}} · {{price}}",
+      "offerTimes": "{{offer}} ×{{count}} · {{price}} cada una",
       "max": "Máximo de puntos del evento",
       "freeReach_one": "Los puntos gratis alcanzan {{count}} de {{total}} hitos",
       "freeReach_other": "Los puntos gratis alcanzan {{count}} de {{total}} hitos",
-      "passOnly": "Pase de temporada"
+      "passOnly": "Pase de temporada",
+      "battleHintLabel": "Cómo dan puntos del evento las batallas de Supervivencia",
+      "battleHint": "Cada batalla de Supervivencia da hasta {{points}} puntos del evento:",
+      "battleMedal": "Medalla {{medal}} (oleada {{wave}}): {{points}}",
+      "battleRarity": "El héroe destacado llega a {{rarity}}: {{points}}"
     }
   },
   "missions": {
@@ -146,7 +155,7 @@
     },
     "purchases_one": "Se puede comprar una vez",
     "purchases_other": "Se puede comprar {{count}} veces",
-    "passUnlocks": "Desbloquea las misiones prémium: {{points}} puntos del evento y {{currency}} de moneda del evento.",
+    "passUnlocks": "Desbloquea las misiones prémium:",
     "seeMissions": "Ver misiones",
     "currencyBonus": "+{{pct}} % de bonificación de moneda del evento"
   },
@@ -189,7 +198,7 @@
     },
     "points": {
       "title": "De dónde salen los puntos",
-      "content": "Lo que un jugador gana gratis, lo que añade el Pase de temporada y el máximo de puntos del evento."
+      "content": "Lo que un jugador gana gratis, lo que añade cada oferta y el máximo de puntos del evento."
     },
     "missions": {
       "title": "Misiones",

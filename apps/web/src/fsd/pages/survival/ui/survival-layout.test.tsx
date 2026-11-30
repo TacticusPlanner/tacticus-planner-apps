@@ -158,6 +158,10 @@ describe("SurvivalLayout", () => {
     expect(screen.getByTestId("survival-points")).toBeInTheDocument()
     expect(screen.getByTestId("survival-points-free")).toBeInTheDocument()
     expect(screen.getByTestId("survival-points-pass")).toBeInTheDocument()
+    // Survival battle points explain what a battle pays, on both the free and extra rows.
+    expect(screen.getAllByTestId("survival-points-battle-hint")).toHaveLength(2)
+    // The chests end with what they all cost and pay.
+    expect(screen.getByTestId("survival-chests-total")).toBeInTheDocument()
   })
 
   it("keeps the picked event across tabs", async () => {
@@ -192,6 +196,31 @@ describe("SurvivalLayout", () => {
     ).toBeInTheDocument()
     // The premium missions are described in the pass's note, not as a reward line.
     expect(within(pass).queryByText(/premiumMissions/)).not.toBeInTheDocument()
+    // The note shows what they pay as rewards (icons and amounts), not words.
+    expect(
+      within(pass).getByTestId("survival-offer-pass-unlocks")
+    ).toHaveTextContent(
+      /\d+ rewards\.eventPoints.*\d shops:reward\.seasonalEventCurrency/
+    )
+  })
+
+  it("links each paid point source to its offer, with its price", async () => {
+    const user = userEvent.setup()
+    renderPage("/plan/survival/rewards?event=december-2026")
+
+    const pass = screen.getByTestId("survival-points-pass")
+    expect(
+      within(pass).getByTestId("survival-points-offer-pass")
+    ).toHaveTextContent(/rewards\.points\.offer:.*"price":"\$9\.99"/)
+    // The Play more bundle can be bought three times.
+    expect(
+      within(pass).getByTestId("survival-points-offer-playmore")
+    ).toHaveTextContent(/rewards\.points\.offerTimes:.*"count":3/)
+
+    await user.click(within(pass).getByTestId("survival-points-offer-pass"))
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/plan/survival/offers?event=december-2026"
+    )
   })
 
   it.each([

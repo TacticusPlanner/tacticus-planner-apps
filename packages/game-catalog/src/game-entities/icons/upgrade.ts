@@ -1,6 +1,7 @@
 import type { Rarity, UpgradeId } from "@workspace/game-domain"
 
 import { curatedAssetUrl, datamineAssetUrl } from "./asset-path"
+import type { LayeredIcon } from "./layered"
 
 export const UpgradeIcons = {
   fallback: datamineAssetUrl(`atlases/ui_icon_upgrade_unknown.webp`),
@@ -18,3 +19,33 @@ export const UpgradeIcons = {
     )
   },
 } as const
+
+/**
+ * An upgrade material as the game draws it, as one layered icon: the underlay plate, the material,
+ * the rarity frame when the rarity is known, and the crafted badge for a crafted material. The same
+ * stack as the web app's `UpgradeIcon`, for places that take an icon rather than a component.
+ */
+export function upgradeLayeredIcon(
+  id: UpgradeId,
+  { rarity, crafted = false }: { rarity?: Rarity; crafted?: boolean } = {}
+): LayeredIcon {
+  const full = { left: 0, top: 0, width: 100, height: 100 }
+  return {
+    layers: [
+      { src: UpgradeIcons.underlay, ...full },
+      { src: UpgradeIcons.icon(id), left: 11, top: 11, width: 78, height: 78 },
+      ...(rarity ? [{ src: UpgradeIcons.frame(rarity), ...full }] : []),
+      ...(crafted
+        ? [
+            {
+              src: UpgradeIcons.craftedBadge,
+              left: 0,
+              top: 60,
+              width: 40,
+              height: 40,
+            },
+          ]
+        : []),
+    ],
+  }
+}

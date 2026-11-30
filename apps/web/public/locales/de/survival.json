@@ -116,21 +116,30 @@
     "chests": "Fortschrittstruhen",
     "noChests": "Keine Fortschrittstruhen in diesem Event.",
     "chest": "Truhe {{level}}",
+    "chestsNote": "Jede Truhe kostet Eventwährung zum Öffnen. Öffne sie der Reihe nach.",
+    "costToOpen": "Truhe · Kosten zum Öffnen",
+    "chestRewards": "Inhalt",
+    "chestsTotal": "Alle Truhen",
     "cost": "Kostet {{amount}} Eventwährung",
-    "rarityMilestones": "Seltenheitsbelohnungen des vorgestellten Helden",
     "points": {
       "summary": "Woher die Punkte kommen",
       "lead": "Punkte schalten die Meilensteine unten frei. Das ist das Maximum jeder Quelle.",
       "free": "Kostenlos",
-      "withPass": "Mit dem Saisonpass",
+      "withPass": "Mit Angeboten",
       "freeMissions": "Kostenlose Missionen",
       "premiumMissions": "Premium-Missionen",
       "survivalFree": "Überlebenskämpfe",
       "survivalPremium": "Zusätzliche Punkte aus Überlebenskämpfen",
+      "offer": "{{offer}} · {{price}}",
+      "offerTimes": "{{offer}} ×{{count}} · je {{price}}",
       "max": "Höchstpunktzahl im Event",
       "freeReach_one": "Kostenlose Punkte erreichen {{count}} von {{total}} Meilensteinen",
       "freeReach_other": "Kostenlose Punkte erreichen {{count}} von {{total}} Meilensteinen",
-      "passOnly": "Saisonpass"
+      "passOnly": "Saisonpass",
+      "battleHintLabel": "So zahlen Überlebenskämpfe Eventpunkte",
+      "battleHint": "Jeder Überlebenskampf zahlt bis zu {{points}} Eventpunkte:",
+      "battleMedal": "Medaille {{medal}} (Welle {{wave}}): {{points}}",
+      "battleRarity": "Held erreicht {{rarity}}: {{points}}"
     }
   },
   "missions": {
@@ -146,7 +155,7 @@
     },
     "purchases_one": "Einmal kaufbar",
     "purchases_other": "{{count}}-mal kaufbar",
-    "passUnlocks": "Schaltet die Premium-Missionen frei: {{points}} Eventpunkte und {{currency}} Eventwährung.",
+    "passUnlocks": "Schaltet die Premium-Missionen frei:",
     "seeMissions": "Missionen ansehen",
     "currencyBonus": "+{{pct}} % Bonus auf Eventwährung"
   },
@@ -189,7 +198,7 @@
     },
     "points": {
       "title": "Woher die Punkte kommen",
-      "content": "Was Spieler kostenlos verdienen, was der Saisonpass hinzufügt, und die meisten Punkte des Events."
+      "content": "Was Spieler kostenlos verdienen, was jedes Angebot hinzufügt, und die meisten Punkte des Events."
     },
     "missions": {
       "title": "Missionen",

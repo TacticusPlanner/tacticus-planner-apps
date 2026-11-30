@@ -5,6 +5,7 @@ export {
   datamineAssetUrl,
   gameAssetUrl,
   UpgradeIcons,
+  upgradeLayeredIcon,
   rarityIcon,
   rankIcon,
   onslaughtTierIcon,

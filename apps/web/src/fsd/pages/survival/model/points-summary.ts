@@ -1,3 +1,5 @@
+import { sumRanges } from "@/shared/lib"
+
 /** A Survival event's most points per source, as the catalog serves them. */
 export interface SurvivalPointSources {
   freeMissions: number
@@ -44,5 +46,94 @@ export function freeMilestoneReach(
       (milestone) => milestone.requiredProgress <= freePoints
     ).length,
     total: milestones.length,
+  }
+}
+
+/** The offer each paid point source comes from: the Season Pass unlocks the premium missions, the Play
+ *  more bundle adds Survival battles. */
+const OFFER_BY_SOURCE = { missions: "pass", battles: "playmore" } as const
+
+/** The offer that pays a paid point source, when the event sells it. */
+export function offerForPointSource<Offer extends { kind: string }>(
+  offers: readonly Offer[],
+  source: keyof typeof OFFER_BY_SOURCE
+): Offer | undefined {
+  return offers.find((offer) => offer.kind === OFFER_BY_SOURCE[source])
+}
+
+interface RewardRange {
+  type: string
+  min: number
+  max: number
+}
+
+const EVENT_POINTS = new Set(["xp_seasonal", "xp_seasonalCrescendo"])
+
+const eventPoints = (rewards: readonly RewardRange[]) =>
+  rewards
+    .filter((reward) => EVENT_POINTS.has(reward.type))
+    .reduce((sum, reward) => sum + reward.max, 0)
+
+/** What one Survival battle pays in event points: each medal that pays them, and the featured hero
+ *  reaching each rarity. Both the free and the extra battle points are battles like this. */
+export interface BattlePoints {
+  perBattle: number
+  medals: { medal: string; wave: number; points: number }[]
+  rarities: { rarity: string; points: number }[]
+}
+
+export function battlePoints(scoring: {
+  medals: readonly {
+    medal: string
+    wave: number
+    rewards: readonly RewardRange[]
+  }[]
+  rarityMilestones: readonly {
+    rarity: string
+    rewards: readonly RewardRange[]
+  }[]
+}): BattlePoints {
+  const medals = scoring.medals
+    .map((medal) => ({
+      medal: medal.medal,
+      wave: medal.wave,
+      points: eventPoints(medal.rewards),
+    }))
+    .filter((medal) => medal.points > 0)
+  const rarities = scoring.rarityMilestones
+    .map((milestone) => ({
+      rarity: milestone.rarity,
+      points: eventPoints(milestone.rewards),
+    }))
+    .filter((milestone) => milestone.points > 0)
+  return {
+    perBattle: [...medals, ...rarities].reduce(
+      (sum, source) => sum + source.points,
+      0
+    ),
+    medals,
+    rarities,
+  }
+}
+
+/** What opening every progress chest costs (they all cost the event currency) and pays in total;
+ *  `null` without chests. */
+export function chestTotal(
+  chests: readonly {
+    cost: { type: string; amount: number }
+    rewards: readonly RewardRange[]
+  }[]
+): { cost: { type: string; amount: number }; rewards: RewardRange[] } | null {
+  const first = chests[0]
+  if (!first) return null
+  return {
+    cost: {
+      type: first.cost.type,
+      amount: chests.reduce((sum, chest) => sum + chest.cost.amount, 0),
+    },
+    rewards: sumRanges(
+      chests.flatMap((chest) => chest.rewards),
+      (reward) => reward.type
+    ),
   }
 }
