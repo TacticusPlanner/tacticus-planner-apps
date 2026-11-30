@@ -59,7 +59,11 @@ function OfferCard({ offer }: { offer: SurvivalOffer }) {
                   </span>
                 </span>
               ) : (
-                <RewardText format={format} rewards={[reward]} />
+                <RewardText
+                  compact={false}
+                  format={format}
+                  rewards={[reward]}
+                />
               )}
             </li>
           ))}

@@ -197,6 +197,12 @@ describe("SurvivalLayout", () => {
     expect(
       within(pass).getByText(/^offers\.currencyBonus:\{"pct":\d+\}$/)
     ).toBeInTheDocument()
+    // An offer lists different items one a line, so each keeps its name in the text.
+    expect(
+      within(screen.getByTestId("survival-offer-playmore")).getAllByText(
+        /shops:reward\.|rewards\./
+      ).length
+    ).toBeGreaterThan(0)
     // The premium missions are described in the pass's note, not as a reward line.
     expect(within(pass).queryByText(/premiumMissions/)).not.toBeInTheDocument()
     // The note shows what they pay as icons and amounts, the names in hints, as everywhere on
