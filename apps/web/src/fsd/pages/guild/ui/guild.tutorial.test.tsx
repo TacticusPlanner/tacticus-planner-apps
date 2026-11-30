@@ -59,21 +59,31 @@ describe("useGuildTutorial", () => {
     ])
   })
 
-  it("covers the Players table or cards and the Guild API key card on Settings", () => {
+  it("covers the Players table or cards, raid access and readiness, and the Guild API key card on Settings", () => {
     renderHook(() => useGuildTutorial("settings"))
     const steps = lastSteps()
     expect(targets(steps.desktop)).toEqual([
       '[data-testid="guild-summary"]',
       '[data-testid="guild-toolbar"]',
       '[data-testid="guild-players-table"]',
+      '[data-testid="guild-raid-access"]',
+      '[data-testid="guild-raid-readiness"]',
       '[data-testid="guild-settings"]',
     ])
     expect(targets(steps.mobile)).toEqual([
       '[data-testid="guild-summary"]',
       '[data-testid="guild-toolbar"]',
       '[data-testid="guild-players-cards"]',
+      '[data-testid="guild-raid-access"]',
+      '[data-testid="guild-raid-readiness"]',
       '[data-testid="guild-settings"]',
     ])
+    expect(steps.mobile[3]?.title).toBe(
+      "localized:tour.guild.steps.raidAccess.title"
+    )
+    expect(steps.mobile[4]?.title).toBe(
+      "localized:tour.guild.steps.raidReadiness.title"
+    )
     expect(steps.desktop[2]?.title).toBe(
       "localized:tour.guild.steps.players.title"
     )
@@ -86,9 +96,16 @@ describe("useGuildTutorial", () => {
     renderHook(() => useGuildTutorial("settings"))
     const steps = lastSteps()
 
-    onPage("guild-summary", "guild-settings")
+    onPage(
+      "guild-summary",
+      "guild-raid-access",
+      "guild-raid-readiness",
+      "guild-settings"
+    )
     expect(shown(steps.desktop)).toEqual([
       '[data-testid="guild-summary"]',
+      '[data-testid="guild-raid-access"]',
+      '[data-testid="guild-raid-readiness"]',
       '[data-testid="guild-settings"]',
     ])
     expect(shown(steps.mobile)).toEqual(shown(steps.desktop))

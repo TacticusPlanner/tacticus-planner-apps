@@ -18,6 +18,10 @@
       "title": "Guild names and claims",
       "body": "Guild leaders confirmed in the planner can give their guild's players a name, including players without a planner account and members who have left. Everyone in the guild sees these names on its member list. Those leaders see the Tacticus name the planner synced for an account that claims a member, and can reject the claim, which clears that account's Tacticus user ID. Names and raid hits are kept, also after a player leaves the guild, until the guild's registration is deleted. Deleting a confirmed account also removes the name given to that player. Anyone can ask us, through the contact below, to remove a name."
     },
+    "guildRaidAccess": {
+      "title": "Who sees guild raid hits",
+      "body": "Guild leaders confirmed in the planner choose how much of the guild's stored raid hits its Officers and Members can read: nothing, their own hits, their own hits with the guild's totals, or every member's hits. By default, Officers read every member's hits and Members read their own with the guild's totals. Leaders and Co-Leaders confirmed in the planner always read every member's hits, and an account still waiting for confirmation reads only the guild's totals. A team used by fewer than three players is shown only to those who can read every member's hits. Each player can keep their raid tokens and bomb readiness from their guild in Guild Settings."
+    },
     "cookies": {
       "title": "Cookies and browser storage",
       "body": "The planner sets no advertising cookies. It keeps what it needs in your browser's storage: your sign-in session, your language and theme, and the local copy of your planner data. For signed-in users only, PostHog analytics keeps its pseudonymous id in a first-party cookie and local storage. Microsoft's sign-in pages set their own cookies to keep you signed in, under Microsoft's privacy statement."

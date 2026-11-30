@@ -1125,6 +1125,41 @@
       "waiting_one": "{{count}} reclamación espera confirmación.",
       "waiting_other": "{{count}} reclamaciones esperan confirmación.",
       "review": "Revisar en Ajustes"
+    },
+    "raidAccess": {
+      "title": "Acceso a la incursión",
+      "description": "Cuánto ve cada rol de los golpes de la incursión de gremio.",
+      "roles": {
+        "officer": "Oficiales",
+        "member": "Miembros"
+      },
+      "levels": {
+        "None": "Sin acceso",
+        "Own": "Solo sus golpes",
+        "OwnAndAggregates": "Sus golpes y los totales del gremio",
+        "WholeGuild": "Todo el gremio"
+      },
+      "leadersAlways": "Los líderes y colíderes siempre ven todo el gremio.",
+      "caller": {
+        "level": "Ves: {{level}}.",
+        "unconfirmed": "Ves los totales del gremio hasta que un líder o colíder te confirme.",
+        "rejected": "No ves nada hasta que un líder o colíder te confirme."
+      },
+      "saveFailed": "No se pudo guardar el cambio",
+      "confirmWholeGuild": {
+        "title": "¿Mostrar todo el gremio a los miembros?",
+        "description": "Cada miembro verá los golpes de todos. Los golpes que ya hayan visto no se pueden volver a ocultar.",
+        "confirm": "Mostrar todo el gremio a los miembros",
+        "cancel": "Cancelar"
+      }
+    },
+    "raidReadiness": {
+      "title": "Preparación para la incursión",
+      "description": "Si tu gremio ve tus fichas de incursión y tus bombas.",
+      "label": "Compartir mis fichas de incursión y mi preparación de bombas con mi gremio",
+      "hint": "Tu gremio lo verá en una próxima actualización de Rendimiento del gremio.",
+      "loadFailed": "No se pudieron cargar tus ajustes.",
+      "saveFailed": "No se pudo guardar el cambio"
     }
   },
   "goals": {
@@ -2790,6 +2825,14 @@
         "players": {
           "title": "Jugadores",
           "content": "Pon nombre a los jugadores de tu gremio y confirma o rechaza las cuentas de Planner que los reclaman. Solo los líderes confirmados lo ven."
+        },
+        "raidAccess": {
+          "title": "Acceso a la incursión",
+          "content": "Cuánto ven los oficiales y los miembros de los golpes del gremio, y lo que ves tú. Los líderes confirmados lo cambian aquí."
+        },
+        "raidReadiness": {
+          "title": "Preparación para la incursión",
+          "content": "Elige si tu gremio ve tus fichas de incursión y tu preparación de bombas."
         }
       }
     }

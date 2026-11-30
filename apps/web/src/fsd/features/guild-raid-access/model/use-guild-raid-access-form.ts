@@ -1,0 +1,75 @@
+import { useState } from "react"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+
+import { guildQueries, setGuildRaidAccess } from "@/entities/guild"
+import type {
+  GuildRaidAccessLevel,
+  GuildRaidAccessSettings,
+  RegisteredGuild,
+} from "@/entities/guild"
+import { apiIssue } from "@/shared/api"
+
+type Role = keyof GuildRaidAccessSettings
+
+/**
+ * The Raid access card's levels. A choice saves at once (planner settings have no Save button), except Members
+ * "Whole guild", which waits for `confirm`. While a save runs the card shows the chosen levels; a failure puts the
+ * stored ones back, and a 403 refreshes the guild so the controls go away.
+ */
+export function useGuildRaidAccessForm(
+  guild: RegisteredGuild,
+  onGuildUpdated: (guild: RegisteredGuild) => void
+) {
+  const queryClient = useQueryClient()
+  const [saving, setSaving] = useState<GuildRaidAccessSettings | null>(null)
+  const [confirming, setConfirming] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const mutation = useMutation({ mutationFn: setGuildRaidAccess })
+  const levels = saving ?? guild.raidAccess
+
+  const save = (next: GuildRaidAccessSettings) => {
+    setFailed(false)
+    setSaving(next)
+    mutation.mutate(next, {
+      onSuccess: (result) => {
+        onGuildUpdated({
+          ...guild,
+          raidAccess: result.raidAccess,
+          callerRaidAccess: result.callerRaidAccess,
+        })
+      },
+      onError: (error) => {
+        if (apiIssue(error, "guildVerificationRequired")) {
+          void queryClient.invalidateQueries({
+            queryKey: guildQueries.current().queryKey,
+          })
+        } else {
+          setFailed(true)
+        }
+      },
+      onSettled: () => setSaving(null),
+    })
+  }
+
+  return {
+    levels,
+    pending: mutation.isPending,
+    /** The last save failed and the stored levels are shown again. */
+    failed,
+    /** The Members "Whole guild" confirmation is open. */
+    confirming,
+    choose: (role: Role, level: GuildRaidAccessLevel) => {
+      if (level === levels[role]) return
+      if (role === "member" && level === "WholeGuild") {
+        setConfirming(true)
+        return
+      }
+      save({ ...levels, [role]: level })
+    },
+    confirm: () => {
+      setConfirming(false)
+      save({ ...levels, member: "WholeGuild" })
+    },
+    cancel: () => setConfirming(false),
+  }
+}

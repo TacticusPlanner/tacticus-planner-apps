@@ -1125,6 +1125,41 @@
       "waiting_one": "{{count}} claim is waiting for confirmation.",
       "waiting_other": "{{count}} claims are waiting for confirmation.",
       "review": "Review in Settings"
+    },
+    "raidAccess": {
+      "title": "Raid access",
+      "description": "How much of the guild's Guild Raid hits each role can see.",
+      "roles": {
+        "officer": "Officers",
+        "member": "Members"
+      },
+      "levels": {
+        "None": "No access",
+        "Own": "Own hits only",
+        "OwnAndAggregates": "Own hits and guild totals",
+        "WholeGuild": "Whole guild"
+      },
+      "leadersAlways": "Leaders and Co-Leaders always see the whole guild.",
+      "caller": {
+        "level": "You see: {{level}}.",
+        "unconfirmed": "You see guild totals until a Leader or Co-Leader confirms you.",
+        "rejected": "You see nothing until a Leader or Co-Leader confirms you."
+      },
+      "saveFailed": "Couldn't save the change",
+      "confirmWholeGuild": {
+        "title": "Give Members the whole guild?",
+        "description": "Every member will see everyone's hits. Hits they have already seen can't be hidden again.",
+        "confirm": "Give Members the whole guild",
+        "cancel": "Cancel"
+      }
+    },
+    "raidReadiness": {
+      "title": "Raid readiness",
+      "description": "Whether your guild sees your raid tokens and bombs.",
+      "label": "Share my raid tokens and bomb readiness with my guild",
+      "hint": "Your guild will see this in a later Guild Performance update.",
+      "loadFailed": "Couldn't load your settings.",
+      "saveFailed": "Couldn't save the change"
     }
   },
   "goals": {
@@ -2790,6 +2825,14 @@
         "players": {
           "title": "Players",
           "content": "Name your guild's players and confirm or reject the Planner accounts that claim them. Only confirmed leaders see this."
+        },
+        "raidAccess": {
+          "title": "Raid access",
+          "content": "How much of the guild's raid hits Officers and Members see, and what you see. Confirmed leaders change it here."
+        },
+        "raidReadiness": {
+          "title": "Raid readiness",
+          "content": "Choose whether your guild sees your raid tokens and bomb readiness."
         }
       }
     }

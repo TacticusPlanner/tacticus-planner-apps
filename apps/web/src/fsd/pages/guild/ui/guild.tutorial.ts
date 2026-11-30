@@ -4,13 +4,21 @@ import type { Step } from "react-joyride"
 
 import { useTourPageSteps } from "@/shared/tour"
 
-type StepKey = "summary" | "actions" | "members" | "players" | "apiKey"
+type StepKey =
+  | "summary"
+  | "actions"
+  | "members"
+  | "players"
+  | "raidAccess"
+  | "raidReadiness"
+  | "apiKey"
 
 /**
  * Joyride tours for the Guild tabs. Both start with the guild summary and the Sync / Delete actions
  * (an optional step: only a Leader or Co-Leader sees them). Members then covers the member table on
  * desktop or the member cards on mobile (optional: neither renders for an empty guild); Settings
- * covers the Players table or cards (optional: only a confirmed leader sees them) and the Guild API key card.
+ * covers the Players table or cards (optional: only a confirmed leader sees them), the Raid access card, the Raid
+ * readiness switch and the Guild API key card.
  */
 export function useGuildTutorial(tab: "members" | "settings") {
   const { t } = useTranslation()
@@ -27,15 +35,21 @@ export function useGuildTutorial(tab: "members" | "settings") {
       step("guild-toolbar", "actions", true),
     ]
     if (tab === "settings") {
+      const raid = [
+        step("guild-raid-access", "raidAccess"),
+        step("guild-raid-readiness", "raidReadiness"),
+      ]
       return {
         desktop: [
           ...lead,
           step("guild-players-table", "players", true),
+          ...raid,
           step("guild-settings", "apiKey"),
         ],
         mobile: [
           ...lead,
           step("guild-players-cards", "players", true),
+          ...raid,
           step("guild-settings", "apiKey"),
         ],
       }

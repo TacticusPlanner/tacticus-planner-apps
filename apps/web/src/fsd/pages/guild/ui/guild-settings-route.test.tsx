@@ -14,6 +14,11 @@ vi.mock("@/features/guild-players", () => ({
   GuildPlayersCard: () => <div data-testid="guild-players" />,
 }))
 
+vi.mock("@/features/guild-raid-access", () => ({
+  GuildRaidAccessCard: () => <div data-testid="guild-raid-access" />,
+  GuildRaidReadinessSwitch: () => <div data-testid="guild-raid-readiness" />,
+}))
+
 vi.mock("@/features/guild-access", () => ({
   ReplaceGuildApiKeyCard: () => <div data-testid="guild-api-key-card" />,
 }))
@@ -48,6 +53,14 @@ describe("GuildSettingsRoute", () => {
 
     expect(screen.getByTestId("guild-players")).toBeInTheDocument()
     expect(screen.getByTestId("guild-api-key-card")).toBeInTheDocument()
+  })
+
+  it("shows every linked member the Raid access card and the Raid readiness switch", () => {
+    outlet.guild = { ...guild, canManageMembers: false, callerRole: "Member" }
+    render(<GuildSettingsRoute />)
+
+    expect(screen.getByTestId("guild-raid-access")).toBeInTheDocument()
+    expect(screen.getByTestId("guild-raid-readiness")).toBeInTheDocument()
   })
 
   it("leaves the Players card, and so its request, out for everyone else", () => {

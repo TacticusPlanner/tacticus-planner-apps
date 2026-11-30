@@ -1125,6 +1125,41 @@
       "waiting_one": "{{count}} revendication attend une confirmation.",
       "waiting_other": "{{count}} revendications attendent une confirmation.",
       "review": "Examiner dans les paramètres"
+    },
+    "raidAccess": {
+      "title": "Accès au raid",
+      "description": "Ce que chaque rôle voit des coups du raid de guilde.",
+      "roles": {
+        "officer": "Officiers",
+        "member": "Membres"
+      },
+      "levels": {
+        "None": "Aucun accès",
+        "Own": "Ses coups uniquement",
+        "OwnAndAggregates": "Ses coups et les totaux de la guilde",
+        "WholeGuild": "Toute la guilde"
+      },
+      "leadersAlways": "Les chefs et co-chefs voient toujours toute la guilde.",
+      "caller": {
+        "level": "Vous voyez : {{level}}.",
+        "unconfirmed": "Vous voyez les totaux de la guilde jusqu'à ce qu'un chef ou co-chef vous confirme.",
+        "rejected": "Vous ne voyez rien jusqu'à ce qu'un chef ou co-chef vous confirme."
+      },
+      "saveFailed": "Impossible d'enregistrer la modification",
+      "confirmWholeGuild": {
+        "title": "Montrer toute la guilde aux membres ?",
+        "description": "Chaque membre verra les coups de tous. Les coups déjà vus ne peuvent pas être masqués à nouveau.",
+        "confirm": "Montrer toute la guilde aux membres",
+        "cancel": "Annuler"
+      }
+    },
+    "raidReadiness": {
+      "title": "Préparation au raid",
+      "description": "Si votre guilde voit vos jetons de raid et vos bombes.",
+      "label": "Partager mes jetons de raid et ma préparation des bombes avec ma guilde",
+      "hint": "Votre guilde le verra dans une prochaine mise à jour de Performance de guilde.",
+      "loadFailed": "Impossible de charger vos paramètres.",
+      "saveFailed": "Impossible d'enregistrer la modification"
     }
   },
   "goals": {
@@ -2790,6 +2825,14 @@
         "players": {
           "title": "Joueurs",
           "content": "Nommez les joueurs de votre guilde et confirmez ou refusez les comptes Planner qui les revendiquent. Seuls les chefs confirmés voient ceci."
+        },
+        "raidAccess": {
+          "title": "Accès au raid",
+          "content": "Ce que les officiers et les membres voient des coups de raid de la guilde, et ce que vous voyez. Les chefs confirmés le modifient ici."
+        },
+        "raidReadiness": {
+          "title": "Préparation au raid",
+          "content": "Choisissez si votre guilde voit vos jetons de raid et votre préparation des bombes."
         }
       }
     }

@@ -13,6 +13,11 @@ export type GuildPlayer = S["GuildPlayerSummary"]
 export type GuildPlayerClaim = S["GuildPlayerClaim"]
 export type GuildClaimReference = S["GuildClaimReference"]
 export type ConfirmGuildClaimsResult = S["ConfirmGuildClaimsResponse"]
+/** What a role may read of the guild's raid hits; Leaders and Co-Leaders always read the whole guild. */
+export type GuildRaidAccessLevel = S["GuildRaidAccessLevel"]
+export type GuildRaidAccessSettings = S["GuildRaidAccessSettings"]
+/** What the caller reads: their role's level, capped while their claim is unconfirmed. */
+export type GuildCallerRaidAccess = S["GuildRaidAccess"]
 
 export function getMyGuild(signal?: AbortSignal) {
   return unwrap(apiClient().GET("/api/v1/guild", { signal }))
@@ -74,6 +79,11 @@ export async function rejectGuildClaim(claim: GuildClaimReference) {
       body: { profileClaimId: claim.profileClaimId },
     })
   )
+}
+
+/** Sets both levels at once; for a confirmed Leader or Co-Leader (`canManageMembers`). */
+export function setGuildRaidAccess(levels: GuildRaidAccessSettings) {
+  return unwrap(apiClient().PUT("/api/v1/guild/raid-access", { body: levels }))
 }
 
 export function confirmGuildClaims(claims: GuildClaimReference[]) {

@@ -1125,6 +1125,41 @@
       "waiting_one": "{{count}} Anspruch wartet auf Bestätigung.",
       "waiting_other": "{{count}} Ansprüche warten auf Bestätigung.",
       "review": "In den Einstellungen prüfen"
+    },
+    "raidAccess": {
+      "title": "Raid-Zugriff",
+      "description": "Wie viel jede Rolle von den Gildenraid-Treffern der Gilde sieht.",
+      "roles": {
+        "officer": "Offiziere",
+        "member": "Mitglieder"
+      },
+      "levels": {
+        "None": "Kein Zugriff",
+        "Own": "Nur eigene Treffer",
+        "OwnAndAggregates": "Eigene Treffer und Gildensummen",
+        "WholeGuild": "Ganze Gilde"
+      },
+      "leadersAlways": "Anführer und Ko-Anführer sehen immer die ganze Gilde.",
+      "caller": {
+        "level": "Du siehst: {{level}}.",
+        "unconfirmed": "Du siehst Gildensummen, bis ein Anführer oder Ko-Anführer dich bestätigt.",
+        "rejected": "Du siehst nichts, bis ein Anführer oder Ko-Anführer dich bestätigt."
+      },
+      "saveFailed": "Die Änderung konnte nicht gespeichert werden",
+      "confirmWholeGuild": {
+        "title": "Mitgliedern die ganze Gilde zeigen?",
+        "description": "Jedes Mitglied sieht dann die Treffer aller. Bereits gesehene Treffer lassen sich nicht wieder verbergen.",
+        "confirm": "Mitgliedern die ganze Gilde zeigen",
+        "cancel": "Abbrechen"
+      }
+    },
+    "raidReadiness": {
+      "title": "Raid-Bereitschaft",
+      "description": "Ob deine Gilde deine Raid-Marken und Bomben sieht.",
+      "label": "Meine Raid-Marken und Bombenbereitschaft mit meiner Gilde teilen",
+      "hint": "Deine Gilde sieht das in einem späteren Update von Gildenleistung.",
+      "loadFailed": "Deine Einstellungen konnten nicht geladen werden.",
+      "saveFailed": "Die Änderung konnte nicht gespeichert werden"
     }
   },
   "goals": {
@@ -2790,6 +2825,14 @@
         "players": {
           "title": "Spieler",
           "content": "Benenne die Spieler deiner Gilde und bestätige oder lehne die Planner-Konten ab, die sie beanspruchen. Nur bestätigte Anführer sehen das."
+        },
+        "raidAccess": {
+          "title": "Raid-Zugriff",
+          "content": "Wie viel Offiziere und Mitglieder von den Raid-Treffern der Gilde sehen und was du siehst. Bestätigte Anführer ändern es hier."
+        },
+        "raidReadiness": {
+          "title": "Raid-Bereitschaft",
+          "content": "Wähle, ob deine Gilde deine Raid-Marken und Bombenbereitschaft sieht."
         }
       }
     }

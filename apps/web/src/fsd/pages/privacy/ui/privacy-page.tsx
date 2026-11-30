@@ -3,13 +3,14 @@ import { useTranslation } from "react-i18next"
 import { LegalDocument } from "@/shared/ui"
 
 /** Bump with any change to what the notice says; shown as the "last updated" date. */
-const LAST_UPDATED = new Date(Date.UTC(2026, 10, 27))
+const LAST_UPDATED = new Date(Date.UTC(2026, 10, 30))
 
 const SECTIONS = [
   "signIn",
   "apiKey",
   "plannerData",
   "guildMembers",
+  "guildRaidAccess",
   "cookies",
   "analytics",
   "feedback",
