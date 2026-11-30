@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from "react"
+import type { PointerEvent as ReactPointerEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { characterIcon, mowIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
@@ -13,20 +15,33 @@ import { EntityIcon, HintTrigger } from "@/shared/ui"
 
 import type { GuildRaidHitUnit } from "../api/guild-raid-performance.api"
 
-type StripSize = "icon" | "icon-md" | "icon-lg"
+/**
+ * `full`: the six portraits side by side, 2px apart (250px). `stack`: each overlaps the one before by 16px (160px),
+ * the lead hero on top; for places the full strip doesn't fit (handout: Team strips).
+ */
+export type TeamStripLayout = "full" | "stack"
+
+type PortraitData = {
+  key: string
+  name: string
+  label: string
+  src: string | undefined
+  square: boolean
+}
 
 /**
- * A hit's team: its heroes in slot order (round), then its Machine of War (square), each named on hover.
- * `null` units mean the API hid the team (fewer than 3 players used it); an empty list means the hit
- * carried no team.
+ * A hit's team at the row portrait size (`portrait-sm`, style guide rule 6): its heroes in slot order (round), then
+ * its Machine of War (square). Each portrait is a button named in its tooltip; hover, keyboard focus or a touch lifts
+ * it forward, and on touch, sliding across the strip lifts each portrait in turn.
+ * `null` units mean the API hid the team (fewer than 3 players used it); an empty list means the hit carried no team.
  */
 export function TeamStrip({
   units,
-  size = "icon-md",
+  layout = "full",
   className,
 }: {
   units: readonly GuildRaidHitUnit[] | null | undefined
-  size?: StripSize
+  layout?: TeamStripLayout
   className?: string
 }) {
   const { t } = useTranslation(["guildPerformance", "characters", "mows"])
@@ -44,77 +59,175 @@ export function TeamStrip({
     .filter((unit) => unit.kind === "hero")
     .toSorted((a, b) => a.position - b.position)
   const machine = units.find((unit) => unit.kind === "machineOfWar")
-  const names = [
-    ...heroes.map((unit) =>
-      t(`characters:${unit.unitId}`, { defaultValue: unit.unitId })
-    ),
-    ...(machine
-      ? [t(`mows:${machine.unitId}`, { defaultValue: machine.unitId })]
-      : []),
-  ]
+  const portraits: PortraitData[] = heroes.map((unit, index) => {
+    const name = t(`characters:${unit.unitId}`, { defaultValue: unit.unitId })
+    return {
+      key: `${unit.unitId}-${unit.position}`,
+      name,
+      label: t("guildPerformance:team.hero", { n: index + 1, name }),
+      src: characterIcon(unit.unitId as UnitId),
+      square: false,
+    }
+  })
+  if (machine) {
+    const name = t(`mows:${machine.unitId}`, { defaultValue: machine.unitId })
+    portraits.push({
+      key: `${machine.unitId}-mow`,
+      name,
+      label: t("guildPerformance:team.machineOfWar", { name }),
+      src: mowIcon(machine.unitId as UnitId),
+      square: true,
+    })
+  }
 
   return (
-    <span
-      aria-label={names.join(", ")}
-      className={cn("inline-flex items-center gap-0.5", className)}
-      role="img"
-    >
-      {heroes.map((unit, index) => (
-        <UnitIcon
-          key={`${unit.unitId}-${unit.position}`}
-          name={names[index] ?? unit.unitId}
-          size={size}
-          src={characterIcon(unit.unitId as UnitId)}
-        />
-      ))}
-      {machine ? (
-        <UnitIcon
-          name={names.at(-1) ?? machine.unitId}
-          size={size}
-          square
-          src={mowIcon(machine.unitId as UnitId)}
-        />
-      ) : null}
-    </span>
+    <Portraits
+      className={className}
+      label={t("guildPerformance:team.label")}
+      layout={layout}
+      portraits={portraits}
+    />
   )
 }
 
-function UnitIcon({
-  name,
-  src,
-  size,
-  square = false,
+function Portraits({
+  portraits,
+  layout,
+  label,
+  className,
 }: {
-  name: string
-  src: string | undefined
-  size: StripSize
-  square?: boolean
+  portraits: readonly PortraitData[]
+  layout: TeamStripLayout
+  label: string
+  className?: string
 }) {
+  const strip = useRef<HTMLDivElement>(null)
+  const [lifted, setLifted] = useState<number | null>(null)
+  const [touched, setTouched] = useState(false)
+
+  // A touch leaves its portrait lifted until the next tap elsewhere.
+  useEffect(() => {
+    if (!touched) return
+    const clear = (event: PointerEvent) => {
+      if (!strip.current?.contains(event.target as Node)) {
+        setLifted(null)
+        setTouched(false)
+      }
+    }
+    document.addEventListener("pointerdown", clear)
+    return () => document.removeEventListener("pointerdown", clear)
+  }, [touched])
+
+  // Touch input stays captured by the pressed element, so the portrait under the finger comes from its position.
+  const liftUnderFinger = (event: ReactPointerEvent) => {
+    if (event.pointerType !== "touch") return
+    const element = document
+      .elementFromPoint(event.clientX, event.clientY)
+      ?.closest<HTMLElement>("[data-portrait]")
+    if (element && strip.current?.contains(element)) {
+      setLifted(Number(element.dataset.portrait))
+      setTouched(true)
+    }
+  }
+
   return (
-    <Tooltip>
+    <div
+      aria-label={label}
+      className={cn(
+        "inline-flex shrink-0 touch-pan-y items-center",
+        layout === "full" && "gap-0.5",
+        className
+      )}
+      onPointerDown={liftUnderFinger}
+      onPointerMove={(event) => {
+        if (event.buttons > 0) liftUnderFinger(event)
+      }}
+      ref={strip}
+      role="group"
+    >
+      {portraits.map((portrait, index) => (
+        <Portrait
+          index={index}
+          key={portrait.key}
+          lifted={lifted === index}
+          onLift={(on) => {
+            if (touched) return
+            setLifted((current) =>
+              on ? index : current === index ? null : current
+            )
+          }}
+          overlapped={layout === "stack"}
+          portrait={portrait}
+          stackOrder={portraits.length - index}
+        />
+      ))}
+    </div>
+  )
+}
+
+function Portrait({
+  portrait,
+  index,
+  overlapped,
+  lifted,
+  stackOrder,
+  onLift,
+}: {
+  portrait: PortraitData
+  index: number
+  overlapped: boolean
+  lifted: boolean
+  /** Higher sits on top; the lead hero is highest. */
+  stackOrder: number
+  onLift: (on: boolean) => void
+}) {
+  const shape = portrait.square ? "rounded-sm" : "rounded-full"
+  return (
+    <Tooltip open={lifted}>
       <TooltipTrigger asChild>
-        <span className="inline-flex">
+        <button
+          aria-label={portrait.label}
+          className={cn(
+            "relative inline-flex shrink-0 transition-transform duration-150 outline-none motion-reduce:transition-none",
+            shape,
+            overlapped && "ring-2 ring-card",
+            overlapped && index > 0 && "-ml-4",
+            lifted && "-translate-y-1 scale-108 ring-2 ring-accent"
+          )}
+          data-portrait={index}
+          onBlur={() => onLift(false)}
+          onClick={() => onLift(true)}
+          onFocus={() => onLift(true)}
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") onLift(true)
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") onLift(false)
+          }}
+          style={{ zIndex: lifted ? 10 : stackOrder }}
+          type="button"
+        >
           <EntityIcon
             alt=""
-            className={cn("bg-muted", square ? "rounded-sm" : "rounded-full")}
-            fallback={name}
-            size={size}
-            src={src}
+            className={cn("bg-muted", shape)}
+            fallback={portrait.name}
+            size="portrait-sm"
+            src={portrait.src}
           />
-        </span>
+        </button>
       </TooltipTrigger>
-      <TooltipContent>{name}</TooltipContent>
+      <TooltipContent side="bottom">{portrait.name}</TooltipContent>
     </Tooltip>
   )
 }
 
-/** A dashed "Team hidden" pill whose hint says why (a team fewer than 3 players used). */
+/** A 28px dashed "Team hidden" pill whose hint says why (a team fewer than 3 players used). */
 function LockedTeam({ className }: { className?: string }) {
   const { t } = useTranslation("guildPerformance")
   return (
     <HintTrigger
       className={cn(
-        "gap-1 rounded-full border border-dashed border-border px-2 py-0.5 text-xs text-muted-foreground",
+        "h-7 gap-1 rounded-full border border-dashed border-border px-2.5 text-xs text-muted-foreground",
         className
       )}
       hint={t("team.hiddenReason")}

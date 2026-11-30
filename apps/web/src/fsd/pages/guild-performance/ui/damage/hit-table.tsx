@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useVirtualizer } from "@tanstack/react-virtual"
 import { ArrowDown, ArrowUp } from "lucide-react"
@@ -29,13 +29,16 @@ type Sort = { key: SortKey; descending: boolean }
 
 const TOP = 10
 const PAGE = 20
-const ROW_REM = 2.75
+const ROW_REM = 3.25
+/** Below this width the table's columns don't fit next to a full team, so the list shows cards instead. */
+const TABLE_MIN_REM = 48
+/** The team column is fixed at the full strip's 250px (15.625rem) (handout: Team strips). */
 const GRID =
-  "grid grid-cols-[minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.6fr)_minmax(0,1fr)] items-center gap-2"
+  "grid grid-cols-[minmax(0,1.6fr)_15.625rem_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.6fr)_minmax(0,1fr)] items-center gap-2"
 
 /**
  * The selection's hits. All encounters: every hit, newest first, virtualised. One encounter: by damage,
- * the top 10 and "Show all N hits". Every column but the team sorts. Mobile shows cards instead.
+ * the top 10 and "Show all N hits". Every column but the team sorts. Phones, and a list too narrow for the table, show cards instead.
  */
 export function HitList({
   hits,
@@ -50,6 +53,8 @@ export function HitList({
 }) {
   const { t } = useTranslation("guildPerformance")
   const isMobile = useIsMobile()
+  const [list, setList] = useState<HTMLDivElement | null>(null)
+  const fitsTable = useFitsWidth(list, TABLE_MIN_REM * 16)
   const [sort, setSort] = useState<Sort>(
     byDamage
       ? { key: "damage", descending: true }
@@ -83,9 +88,13 @@ export function HitList({
 
   const limited = byDamage && !showAll ? sorted.slice(0, TOP) : sorted
 
-  if (isMobile) {
+  if (isMobile || !fitsTable) {
     return (
-      <div className="flex flex-col gap-2" data-testid="gp-dmg-hits">
+      <div
+        className="flex flex-col gap-2"
+        data-testid="gp-dmg-hits"
+        ref={setList}
+      >
         {sorted.slice(0, shown).map((hit, index) => (
           <HitCard
             averages={averages}
@@ -106,7 +115,11 @@ export function HitList({
   }
 
   return (
-    <div className="flex flex-col gap-2" data-testid="gp-dmg-hits">
+    <div
+      className="flex flex-col gap-2"
+      data-testid="gp-dmg-hits"
+      ref={setList}
+    >
       <h3 className="text-sm font-medium">
         {byDamage ? t("damage.hitsOn", { name: title }) : t("damage.everyHit")}
       </h3>
@@ -134,6 +147,20 @@ export function HitList({
       ) : null}
     </div>
   )
+}
+
+/** Whether `element` is at least `width` px wide; true until it has been measured. */
+function useFitsWidth(element: HTMLElement | null, width: number) {
+  const [fits, setFits] = useState(true)
+  useEffect(() => {
+    if (!element) return
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setFits(entry.contentRect.width >= width)
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [element, width])
+  return fits
 }
 
 function HitGrid({
@@ -275,7 +302,7 @@ function HitRow({
       aria-rowindex={rowIndex}
       className={cn(
         GRID,
-        "h-11 border-b px-3 text-sm last:border-b-0",
+        "h-13 border-b px-3 text-sm last:border-b-0",
         hit.player.isCaller && "bg-primary/10"
       )}
       role="row"
@@ -298,7 +325,7 @@ function HitRow({
         </span>
       </span>
       <span role="cell">
-        <TeamStrip size="icon" units={hit.units} />
+        <TeamStrip units={hit.units} />
       </span>
       <span className="text-xs text-muted-foreground tabular-nums" role="cell">
         {fmtTime(hit.completedAt, locale)}
@@ -312,10 +339,10 @@ function HitRow({
       <span className={cn("text-right tabular-nums", tone)} role="cell">
         {fmtSignedPct(ratio, locale)}
       </span>
-      <span className="flex items-center gap-1.5" role="cell">
+      <span className="flex min-w-0 flex-col items-start gap-1" role="cell">
         <span
           aria-hidden
-          className="h-1.5 w-10 shrink-0 overflow-hidden rounded-full bg-muted"
+          className="h-1.5 w-full max-w-20 overflow-hidden rounded-full bg-muted"
         >
           <span
             className="block h-full bg-band-below"
@@ -345,29 +372,74 @@ function HitCard({
   const tone =
     ratio == null ? "text-muted-foreground" : bandTextClass[band(ratio)]
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-1 rounded-lg border p-3",
-        hit.player.isCaller && "bg-primary/10"
-      )}
-    >
-      <div className="flex items-baseline gap-2">
-        <span className={cn("text-lg font-semibold tabular-nums", tone)}>
-          {fmtFull(hit.damageDealt, locale)}
-        </span>
-        <span className={cn("text-sm tabular-nums", tone)}>
-          {fmtSignedPct(ratio, locale)}
-        </span>
+    <HitCardFrame
+      highlight={hit.player.isCaller}
+      team={hit.units}
+      text={
+        <>
+          <span className="flex items-baseline gap-2">
+            <span className={cn("text-lg font-semibold tabular-nums", tone)}>
+              {fmtFull(hit.damageDealt, locale)}
+            </span>
+            <span className={cn("text-sm tabular-nums", tone)}>
+              {fmtSignedPct(ratio, locale)}
+            </span>
+          </span>
+          <span className="flex min-w-0 items-center gap-1 text-sm">
+            <span className="truncate">
+              {who.kind === "named" ? who.label : t("damage.guildmate")}
+            </span>
+            {who.kind === "named" && who.isCaller ? (
+              <StatusChip kind="you" />
+            ) : null}
+          </span>
+          <span className="truncate text-xs text-muted-foreground">
+            {display.name(hit.unitSetId)} · {fmtTime(hit.completedAt, locale)}
+          </span>
+        </>
+      }
+    />
+  )
+}
+
+/**
+ * A hit card: 88px tall at every width so the list stays simple, the words on the left and the team on the right:
+ * the full strip once the card is 480px wide, the overlapped stack below that (handout: Team strips).
+ */
+export function HitCardFrame({
+  text,
+  team,
+  highlight = false,
+  muted = false,
+}: {
+  text: React.ReactNode
+  team: GuildRaidHit["units"] | null | undefined
+  /** The caller's own hit. */
+  highlight?: boolean
+  /** A summary card (Best hit) rather than a row of the list. */
+  muted?: boolean
+}) {
+  return (
+    <div className="@container">
+      <div
+        className={cn(
+          "flex h-22 items-center gap-3 rounded-lg border px-3",
+          muted && "bg-muted/50",
+          highlight && "bg-primary/10"
+        )}
+      >
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">{text}</div>
+        <TeamStrip
+          className="@min-[30rem]:hidden"
+          layout="stack"
+          units={team}
+        />
+        <TeamStrip
+          className="hidden @min-[30rem]:inline-flex"
+          layout="full"
+          units={team}
+        />
       </div>
-      <span className="flex items-center gap-1 text-sm">
-        {who.kind === "named" ? who.label : t("damage.guildmate")}
-        {who.kind === "named" && who.isCaller ? (
-          <StatusChip kind="you" />
-        ) : null}
-      </span>
-      <span className="text-xs text-muted-foreground">
-        {display.name(hit.unitSetId)} · {fmtTime(hit.completedAt, locale)}
-      </span>
     </div>
   )
 }

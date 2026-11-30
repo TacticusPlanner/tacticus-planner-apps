@@ -250,7 +250,10 @@
   "team": {
     "hidden": "Équipe masquée",
     "hiddenReason": "Équipe masquée : moins de 3 joueurs l’ont utilisée",
-    "none": "Aucune équipe enregistrée"
+    "none": "Aucune équipe enregistrée",
+    "label": "Équipe",
+    "hero": "Héros {{n}} : {{name}}",
+    "machineOfWar": "Machine de guerre : {{name}}"
   },
   "placement": {
     "label": "Place {{place}}"

@@ -250,7 +250,10 @@
   "team": {
     "hidden": "Team verborgen",
     "hiddenReason": "Team verborgen: weniger als 3 Spieler haben es genutzt",
-    "none": "Kein Team erfasst"
+    "none": "Kein Team erfasst",
+    "label": "Team",
+    "hero": "Held {{n}}: {{name}}",
+    "machineOfWar": "Kriegsmaschine: {{name}}"
   },
   "placement": {
     "label": "Platz {{place}}"

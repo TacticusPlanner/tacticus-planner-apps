@@ -250,7 +250,10 @@
   "team": {
     "hidden": "Team hidden",
     "hiddenReason": "Team hidden: fewer than 3 players used it",
-    "none": "No team recorded"
+    "none": "No team recorded",
+    "label": "Team",
+    "hero": "Hero {{n}}: {{name}}",
+    "machineOfWar": "Machine of War: {{name}}"
   },
   "placement": {
     "label": "Place {{place}}"

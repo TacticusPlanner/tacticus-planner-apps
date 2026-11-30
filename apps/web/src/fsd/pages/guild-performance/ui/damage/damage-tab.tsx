@@ -15,7 +15,6 @@ import {
   guildRaidPerformanceQueries,
   SpreadStrip,
   StatusChip,
-  TeamStrip,
 } from "@/entities/guild-raid/performance"
 import type {
   GuildRaidEnemySummary,
@@ -35,7 +34,7 @@ import {
   selectHits,
 } from "../../model/damage-view"
 import { EmptyFilter, OwnOnlyNote } from "../performance-states"
-import { HitList } from "./hit-table"
+import { HitCardFrame, HitList } from "./hit-table"
 
 /** Damage (spec: guild-performance-damage): totals, an encounter list, and the selection's detail. */
 export function DamageTab() {
@@ -449,19 +448,28 @@ function BestHit({
   const { flags, locale } = usePerformanceContext()
   const who = displayName(best.player, flags)
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-lg bg-muted/50 p-2 text-sm">
-      <span className="text-muted-foreground">{t("damage.bestHit")}</span>
-      <span className="flex items-center gap-1 font-medium">
-        {who.kind === "named" ? who.label : t("damage.guildmate")}
-        {who.kind === "named" && who.isCaller ? (
-          <StatusChip kind="you" />
-        ) : null}
-      </span>
-      <TeamStrip size="icon" units={best.units} />
-      <span className="ml-auto font-semibold tabular-nums">
-        {fmtFull(best.damage, locale)}
-      </span>
-    </div>
+    <HitCardFrame
+      muted
+      team={best.units}
+      text={
+        <>
+          <span className="text-xs text-muted-foreground">
+            {t("damage.bestHit")}
+          </span>
+          <span className="text-lg font-semibold tabular-nums">
+            {fmtFull(best.damage, locale)}
+          </span>
+          <span className="flex min-w-0 items-center gap-1 text-sm">
+            <span className="truncate">
+              {who.kind === "named" ? who.label : t("damage.guildmate")}
+            </span>
+            {who.kind === "named" && who.isCaller ? (
+              <StatusChip kind="you" />
+            ) : null}
+          </span>
+        </>
+      }
+    />
   )
 }
 

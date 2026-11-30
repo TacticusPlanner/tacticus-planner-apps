@@ -250,7 +250,10 @@
   "team": {
     "hidden": "Equipo oculto",
     "hiddenReason": "Equipo oculto: lo usaron menos de 3 jugadores",
-    "none": "Sin equipo registrado"
+    "none": "Sin equipo registrado",
+    "label": "Equipo",
+    "hero": "Héroe {{n}}: {{name}}",
+    "machineOfWar": "Máquina de guerra: {{name}}"
   },
   "placement": {
     "label": "Puesto {{place}}"

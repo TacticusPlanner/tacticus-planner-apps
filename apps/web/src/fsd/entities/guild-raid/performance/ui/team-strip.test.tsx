@@ -1,14 +1,25 @@
 import { describe, expect, it, vi } from "vitest"
-import { render, screen } from "@/test/render"
+import userEvent from "@testing-library/user-event"
+import { fireEvent, render, screen, within } from "@/test/render"
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, options?: { defaultValue?: string; place?: number }) =>
+    t: (
+      key: string,
+      options?: {
+        defaultValue?: string
+        place?: number
+        n?: number
+        name?: string
+      }
+    ) =>
       key.startsWith("characters:") || key.startsWith("mows:")
         ? (options?.defaultValue ?? key)
         : options?.place !== undefined
           ? `${key}:${options.place}`
-          : key,
+          : options?.name !== undefined
+            ? `${key}:${options.n ?? ""}:${options.name}`
+            : key,
   }),
 }))
 
@@ -22,14 +33,68 @@ const units = [
 ] as const
 
 describe("TeamStrip", () => {
-  it("names the heroes in slot order, then the Machine of War", () => {
+  it("is a button per portrait: the heroes in slot order, then the Machine of War", () => {
     render(<TeamStrip units={[...units]} />)
 
+    const team = screen.getByRole("group", {
+      name: "guildPerformance:team.label",
+    })
     expect(
-      screen.getByRole("img", {
-        name: "ultraTitus, ultraCalgar, ultraLandRaider",
-      })
-    ).toBeInTheDocument()
+      within(team)
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-label"))
+    ).toEqual([
+      "guildPerformance:team.hero:1:ultraTitus",
+      "guildPerformance:team.hero:2:ultraCalgar",
+      "guildPerformance:team.machineOfWar::ultraLandRaider",
+    ])
+  })
+
+  it("lifts a hovered portrait forward and names it, leaving the others in place", async () => {
+    const user = userEvent.setup()
+    render(<TeamStrip layout="stack" units={[...units]} />)
+    const [lead, second] = screen.getAllByRole("button")
+
+    expect(Number(lead?.style.zIndex)).toBeGreaterThan(
+      Number(second?.style.zIndex)
+    )
+    await user.hover(second!)
+
+    expect(second?.style.zIndex).toBe("10")
+    expect(second).toHaveClass("-translate-y-1")
+    expect(lead).not.toHaveClass("-translate-y-1")
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("ultraCalgar")
+  })
+
+  it("lifts a portrait on keyboard focus", async () => {
+    const user = userEvent.setup()
+    render(<TeamStrip units={[...units]} />)
+
+    await user.tab()
+
+    expect(screen.getAllByRole("button")[0]).toHaveClass("-translate-y-1")
+  })
+
+  it("keeps a touched portrait lifted until a tap elsewhere", () => {
+    render(
+      <>
+        <TeamStrip layout="stack" units={[...units]} />
+        <p>elsewhere</p>
+      </>
+    )
+    const second = screen.getAllByRole("button")[1]!
+    const original = document.elementFromPoint
+    document.elementFromPoint = () => second
+
+    fireEvent.pointerDown(second, { pointerType: "touch" })
+    fireEvent.pointerUp(second, { pointerType: "touch" })
+    expect(second).toHaveClass("-translate-y-1")
+
+    fireEvent.pointerDown(screen.getByText("elsewhere"), {
+      pointerType: "touch",
+    })
+    expect(second).not.toHaveClass("-translate-y-1")
+    document.elementFromPoint = original
   })
 
   it("shows a locked team when the API hid it", () => {

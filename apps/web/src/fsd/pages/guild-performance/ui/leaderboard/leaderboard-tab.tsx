@@ -259,7 +259,7 @@ function LeaderboardCard({
           return (
             <li
               className={cn(
-                "relative overflow-hidden rounded-md px-2 py-1.5",
+                "relative rounded-md px-2 py-1.5 transition-colors hover:bg-accent/10",
                 isCaller && "bg-primary/10"
               )}
               data-testid={first && index === 0 ? "gp-lb-bar" : undefined}
@@ -267,25 +267,35 @@ function LeaderboardCard({
             >
               <span
                 aria-hidden
-                className="absolute inset-y-0 left-0 bg-primary/10"
+                className="absolute inset-y-0 left-0 rounded-md bg-primary/10"
                 style={{ width: `${shareOfBest(hit.damage, best)}%` }}
               />
-              <span className="relative flex flex-wrap items-center gap-2 text-sm">
+              {/* 24px badge · name over damage · the 160px stack (handout: Team strips, Leaderboard row). */}
+              <span
+                className={cn(
+                  "relative grid min-h-15 items-center gap-3 text-sm",
+                  flags.level === "ownOnly"
+                    ? "grid-cols-[1.5rem_minmax(0,1fr)]"
+                    : "grid-cols-[1.5rem_minmax(0,1fr)_10rem]"
+                )}
+              >
                 <PlacementBadge place={places[index] ?? index + 1} />
-                <span className="flex min-w-0 flex-1 items-center gap-1">
-                  <span className="truncate">
-                    {who.kind === "named"
-                      ? who.label
-                      : t("guildPerformance:damage.guildmate")}
+                <span className="flex min-w-0 flex-col">
+                  <span className="flex min-w-0 items-center gap-1">
+                    <span className="truncate">
+                      {who.kind === "named"
+                        ? who.label
+                        : t("guildPerformance:damage.guildmate")}
+                    </span>
+                    {isCaller ? <StatusChip kind="you" /> : null}
                   </span>
-                  {isCaller ? <StatusChip kind="you" /> : null}
+                  <span className="font-semibold tabular-nums">
+                    {fmtFull(hit.damage, locale)}
+                  </span>
                 </span>
                 {flags.level === "ownOnly" ? null : (
-                  <TeamStrip size="icon" units={hit.units} />
+                  <TeamStrip layout="stack" units={hit.units} />
                 )}
-                <span className="font-semibold tabular-nums">
-                  {fmtFull(hit.damage, locale)}
-                </span>
               </span>
             </li>
           )
