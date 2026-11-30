@@ -1,5 +1,7 @@
 import type { TeamRoster } from "@/entities/team"
 
+import type { GridCell } from "../lib/battlefield"
+
 import { EMPTY_ENEMY, enemyDraft, enemyFields } from "./enemy-draft"
 import type { EnemyDraft } from "./enemy-draft"
 import { lineupUnit } from "./offense"
@@ -21,6 +23,8 @@ export interface AttackDetails {
   lostIds: ReadonlySet<string>
   notes: string
   enemy: EnemyDraft
+  /** The earlier attack on the same defenders this one continues. */
+  previousAttackId: string | null
 }
 
 /** Nothing noted: no result, no units lost, no note and no enemy. */
@@ -29,6 +33,7 @@ export const NO_DETAILS: AttackDetails = {
   lostIds: new Set(),
   notes: "",
   enemy: EMPTY_ENEMY,
+  previousAttackId: null,
 }
 
 /** The details an attack was logged with, for Edit. */
@@ -38,17 +43,25 @@ export function attackDetails(attack: GuildWarAttack): AttackDetails {
     lostIds: new Set(attack.lostUnitIds ?? []),
     notes: attack.notes ?? "",
     enemy: enemyDraft(attack.enemy),
+    previousAttackId: attack.previousAttackId,
   }
 }
 
+/** Where an attack is saved: its zone and slot, and the battlefield cell it struck (null for none). */
+export interface AttackTarget {
+  zoneId: string
+  slot: number
+  cell: GridCell | null
+}
+
 /** The fields an attack is saved with from its lineup, target and details: the units lost only
- *  with a result (in lineup order), the trimmed note (null when blank) and the enemy (null when
- *  none was entered). */
+ *  with a result (in lineup order), the trimmed note (null when blank), the enemy (null when
+ *  none was entered), the attack it continues and its cell. */
 function fieldsOf(
   characters: GuildWarLineupUnit[],
   mow: GuildWarLineupUnit | null,
-  target: { zoneId: string; slot: number },
-  { result, lostIds, notes, enemy }: AttackDetails
+  target: AttackTarget,
+  { result, lostIds, notes, enemy, previousAttackId }: AttackDetails
 ): GuildWarAttackFields {
   const lineupIds = [...characters, ...(mow ? [mow] : [])].map(
     (unit) => unit.unitId
@@ -64,6 +77,9 @@ function fieldsOf(
       result === "none" ? null : lineupIds.filter((id) => lostIds.has(id)),
     notes: note === "" ? null : note,
     enemy: enemyFields(enemy),
+    previousAttackId,
+    row: target.cell?.row ?? null,
+    column: target.cell?.column ?? null,
   }
 }
 
@@ -74,12 +90,14 @@ export function attackFields({
   roster,
   zoneId,
   slot,
+  cell = null,
   details,
 }: {
   selection: Selection
   roster: TeamRoster | null
   zoneId: string
   slot: number
+  cell?: GridCell | null
   details: AttackDetails
 }): GuildWarAttackFields {
   const lineup = [...selection].flatMap(([id, kind]) => {
@@ -91,16 +109,16 @@ export function attackFields({
   return fieldsOf(
     ofKind("character"),
     ofKind("mow")[0] ?? null,
-    { zoneId, slot },
+    { zoneId, slot, cell },
     details
   )
 }
 
 /** An edited attack: its lineup (as logged unless changed, `editedLineup`), the (possibly changed)
- *  zone and slot, and its details. */
+ *  zone, slot and cell, and its details. */
 export function editedAttackFields(
   attack: GuildWarAttack,
-  target: { zoneId: string; slot: number },
+  target: AttackTarget,
   details: AttackDetails,
   lineup: {
     characters: readonly GuildWarLineupUnit[]

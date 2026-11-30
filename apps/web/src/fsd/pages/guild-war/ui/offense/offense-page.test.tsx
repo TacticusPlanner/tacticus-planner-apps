@@ -142,6 +142,9 @@ const attack = (overrides: Partial<GuildWarAttack> = {}): GuildWarAttack => ({
   lostUnitIds: ["ultraTitus"],
   notes: null,
   enemy: null,
+  previousAttackId: null,
+  row: null,
+  column: null,
   ...overrides,
 })
 
@@ -303,7 +306,7 @@ describe("OffensePage", () => {
       within(toolbar).getByRole("combobox", { name: "Battlefield level" })
     ).toHaveTextContent("Level 1")
     expect(
-      within(toolbar).getByRole("combobox", { name: "Zone" })
+      within(toolbar).getByRole("button", { name: "Zone" })
     ).toHaveTextContent("Armoury")
     expect(
       within(toolbar).getByRole("combobox", { name: "Defenders' rarity" })
@@ -342,6 +345,10 @@ describe("OffensePage", () => {
       lostUnitIds: [],
       notes: null,
       enemy: null,
+      previousAttackId: null,
+      // The Armoury's cell on the game's own battlefield layout.
+      row: 3,
+      column: 2,
       attackedAt: null,
     })
     await waitFor(() =>
@@ -394,8 +401,8 @@ describe("OffensePage", () => {
     const dialog = await screen.findByTestId("guild-war-log-dialog")
     // It starts at the page's zone and, at level 5, the Armoury's highest cap, Legendary.
     expect(
-      within(dialog).getByRole("combobox", { name: "Zone" })
-    ).toHaveTextContent("Armoury")
+      within(dialog).getByRole("radio", { name: "Armoury, row 3 right" })
+    ).toBeChecked()
     expect(
       within(dialog).getByRole("radio", { name: "Legendary" })
     ).toBeChecked()
@@ -439,10 +446,13 @@ describe("OffensePage", () => {
               rarity: "Epic",
               rank: "Gold1",
               state: "killed",
+              healthLeft: null,
+              healthMax: null,
             },
           ],
           mow: null,
           buffIds: ["EnvArmourSupplies_Regional"],
+          buffs: [{ id: "EnvArmourSupplies_Regional", count: 1 }],
           boardId: null,
         },
       })
@@ -555,16 +565,26 @@ describe("OffensePage", () => {
       lostUnitIds: ["ultraTitus"],
       enemy: {
         characters: [
-          { unitId: "ultraTigurius", rarity: "Epic", rank: null, state: null },
+          {
+            unitId: "ultraTigurius",
+            rarity: "Epic",
+            rank: null,
+            state: null,
+            healthLeft: null,
+            healthMax: null,
+          },
           {
             unitId: "ultraApothecary",
             rarity: "Epic",
             rank: null,
             state: "killed",
+            healthLeft: null,
+            healthMax: null,
           },
         ],
         mow: null,
         buffIds: ["EnvArmourSupplies_Regional"],
+        buffs: null,
         boardId: "C1_37",
       },
     })
@@ -590,7 +610,7 @@ describe("OffensePage", () => {
     expect(
       await screen.findByTestId("guild-war-repeat-banner")
     ).toHaveTextContent("Armoury · Epic")
-    expect(screen.getByRole("combobox", { name: "Zone" })).toHaveTextContent(
+    expect(screen.getByRole("button", { name: "Zone" })).toHaveTextContent(
       "Armoury"
     )
 
@@ -607,18 +627,31 @@ describe("OffensePage", () => {
       expect.objectContaining({
         zoneId: "Armoury",
         result: "won",
+        // It continues the attack it repeats, at that attack's cell.
+        previousAttackId: "attack-1",
         enemy: {
-          // The enemy that attack killed is left out.
+          // The enemy that attack killed shows as killed earlier.
           characters: [
             {
               unitId: "ultraTigurius",
               rarity: "Epic",
               rank: null,
               state: null,
+              healthLeft: null,
+              healthMax: null,
+            },
+            {
+              unitId: "ultraApothecary",
+              rarity: "Epic",
+              rank: null,
+              state: "killedEarlier",
+              healthLeft: null,
+              healthMax: null,
             },
           ],
           mow: null,
           buffIds: ["EnvArmourSupplies_Regional"],
+          buffs: [{ id: "EnvArmourSupplies_Regional", count: 1 }],
           boardId: "C1_37",
         },
       })
@@ -636,10 +669,18 @@ describe("OffensePage", () => {
       result: "lost",
       enemy: {
         characters: [
-          { unitId: "ultraTigurius", rarity: "Epic", rank: null, state: null },
+          {
+            unitId: "ultraTigurius",
+            rarity: "Epic",
+            rank: null,
+            state: null,
+            healthLeft: null,
+            healthMax: null,
+          },
         ],
         mow: null,
         buffIds: [],
+        buffs: null,
         boardId: null,
       },
     })
@@ -681,10 +722,18 @@ describe("OffensePage", () => {
       result: "lost",
       enemy: {
         characters: [
-          { unitId: "ultraTigurius", rarity: "Epic", rank: null, state: null },
+          {
+            unitId: "ultraTigurius",
+            rarity: "Epic",
+            rank: null,
+            state: null,
+            healthLeft: null,
+            healthMax: null,
+          },
         ],
         mow: null,
         buffIds: [],
+        buffs: null,
         boardId: null,
       },
     })
@@ -716,6 +765,7 @@ describe("OffensePage", () => {
         enemy: expect.objectContaining({
           characters: [],
           buffIds: ["EnvArmourSupplies_Regional"],
+          buffs: [{ id: "EnvArmourSupplies_Regional", count: 1 }],
         }),
       })
     )
@@ -786,8 +836,10 @@ describe("OffensePage", () => {
       "Pick a zone to attack"
     )
 
-    await user.click(screen.getByRole("combobox", { name: "Zone" }))
-    await user.click(await screen.findByRole("option", { name: /Armoury/ }))
+    await user.click(screen.getByRole("button", { name: "Zone" }))
+    await user.click(
+      await screen.findByRole("radio", { name: "Armoury, row 3 right" })
+    )
     expect(screen.getByRole("button", { name: "Won" })).toBeEnabled()
     expect(
       screen.getByRole("combobox", { name: "Defenders' rarity" })
@@ -824,7 +876,7 @@ describe("OffensePage", () => {
     pickTarget()
     renderOffense()
 
-    const zone = await screen.findByRole("combobox", { name: "Zone" })
+    const zone = await screen.findByRole("button", { name: "Zone" })
     expect(zone).toHaveTextContent("Armoury")
     // In the summary's menu while the war still has tokens.
     await user.click(screen.getByRole("button", { name: "More war actions" }))
@@ -839,7 +891,7 @@ describe("OffensePage", () => {
 
     await waitFor(() => expect(api.startWar).toHaveBeenCalledTimes(1))
     await waitFor(() =>
-      expect(screen.getByRole("combobox", { name: "Zone" })).toHaveTextContent(
+      expect(screen.getByRole("button", { name: "Zone" })).toHaveTextContent(
         "Pick a zone"
       )
     )
@@ -1099,18 +1151,20 @@ describe("OffensePage", () => {
     renderOffense()
 
     const summary = await screen.findByTestId("guild-war-target-summary")
-    expect(summary).toHaveTextContent("Level 5 · Armoury · Legendary")
-    expect(screen.queryByRole("combobox", { name: "Zone" })).toBeNull()
+    expect(summary).toHaveTextContent(
+      "Level 5 · Armoury, row 3 right · Legendary"
+    )
+    expect(screen.queryByRole("button", { name: "Zone" })).toBeNull()
     await user.click(
       screen.getByRole("button", { name: "Change level, zone or rarity" })
     )
-    expect(screen.getByRole("combobox", { name: "Zone" })).toBeVisible()
+    expect(screen.getByRole("button", { name: "Zone" })).toBeVisible()
     // Focus moves into the fields, and back to the edit button once done.
     expect(
       screen.getByRole("combobox", { name: "Battlefield level" })
     ).toHaveFocus()
     await user.click(screen.getByRole("button", { name: "Done" }))
-    expect(screen.queryByRole("combobox", { name: "Zone" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Zone" })).toBeNull()
     expect(
       screen.getByRole("button", { name: "Change level, zone or rarity" })
     ).toHaveFocus()
@@ -1159,7 +1213,7 @@ describe("OffensePage", () => {
     await user.click(
       screen.getByRole("button", { name: "Change level, zone or rarity" })
     )
-    expect(screen.getByRole("combobox", { name: "Zone" })).toHaveFocus()
+    expect(screen.getByRole("button", { name: "Zone" })).toHaveFocus()
   })
 
   it("shows the latest 2 attacks under the summary and goes to the full log", async () => {
@@ -1205,6 +1259,81 @@ describe("OffensePage", () => {
     ).toHaveAttribute("aria-pressed", "true")
   })
 
+  it("groups attacks on the same defenders in the log, with their cell and the Health enemies started on", async () => {
+    const first = attack({
+      result: "lost",
+      lostUnitIds: [],
+      row: 3,
+      column: 2,
+      enemy: {
+        characters: [
+          {
+            unitId: "ultraTigurius",
+            rarity: "Epic",
+            rank: null,
+            state: "damaged",
+            healthLeft: 240,
+            healthMax: 1206,
+          },
+          {
+            unitId: "ultraApothecary",
+            rarity: "Epic",
+            rank: null,
+            state: "killed",
+            healthLeft: null,
+            healthMax: null,
+          },
+        ],
+        mow: null,
+        buffIds: ["EnvFortified_Local"],
+        buffs: [{ id: "EnvFortified_Local", count: 2 }],
+        boardId: null,
+      },
+    })
+    const second = attack({
+      id: "attack-2",
+      characters: first.characters.map((unit) => ({
+        ...unit,
+        unitId: "ultraCalgar",
+      })),
+      lostUnitIds: [],
+      previousAttackId: "attack-1",
+      row: 3,
+      column: 2,
+      enemy: {
+        characters: [
+          {
+            unitId: "ultraTigurius",
+            rarity: "Epic",
+            rank: null,
+            state: "killed",
+            healthLeft: 0,
+            healthMax: 1206,
+          },
+        ],
+        mow: null,
+        buffIds: [],
+        buffs: [],
+        boardId: null,
+      },
+    })
+    api.current.mockResolvedValue({
+      war: war({
+        tokensUsed: 2,
+        deployedUnitIds: ["ultraTitus", "ultraCalgar"],
+        attacks: [first, second],
+      }),
+    })
+    renderOffense()
+
+    const log = await screen.findByTestId("guild-war-attack-log")
+    const chain = within(log).getByTestId("guild-war-attack-chain")
+    expect(chain).toHaveTextContent("Lost, 1 killed, then Won, 1 killed")
+    expect(chain).toHaveTextContent("Armoury, row 3 right · Epic")
+    expect(chain).toHaveTextContent("started at 240 / 1,206")
+    expect(chain).toHaveTextContent("Fortified ×2")
+  })
+
   it("edits an attack's result and note from the log", async () => {
     const user = userEvent.setup()
     const logged = attack({ notes: "Close one." })
@@ -1243,6 +1372,9 @@ describe("OffensePage", () => {
         lostUnitIds: ["ultraTitus"],
         notes: "Wrong lineup",
         enemy: null,
+        previousAttackId: null,
+        row: null,
+        column: null,
         revision: 1,
       })
     )

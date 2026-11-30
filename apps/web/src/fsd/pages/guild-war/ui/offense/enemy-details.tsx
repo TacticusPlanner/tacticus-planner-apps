@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { Info, ShieldHalf, Skull, X } from "lucide-react"
+import { Info, Shield, ShieldHalf, Skull, X } from "lucide-react"
 import type { ReactNode } from "react"
 import {
   characterIcon,
@@ -12,7 +12,12 @@ import { groupByFaction } from "@workspace/game-domain"
 import type { FactionId, Rarity, UnitId } from "@workspace/game-domain"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { IconButton } from "@workspace/ui/components/icon-button"
+import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@workspace/ui/components/toggle-group"
 import {
   Select,
   SelectContent,
@@ -28,14 +33,18 @@ import { useUnitName } from "@/shared/unit-name"
 import type { GuildWarSeason } from "../../lib/season"
 import {
   MAX_ENEMY_CHARACTERS,
+  MAX_ENEMY_HEALTH,
   enemyRanks,
   enemyRarities,
   enemyUnit,
+  setBuffCount,
+  toggleBuff,
+  withHealth,
 } from "../../model/enemy-draft"
 import type { EnemyDraft } from "../../model/enemy-draft"
-import type { GuildWarEnemyUnit } from "../../model/types"
+import type { GuildWarEnemyState, GuildWarEnemyUnit } from "../../model/types"
 import { useGuildWarNames } from "../../model/use-guild-war-names"
-import { zoneBuffOptions } from "../../model/zone-buffs"
+import { buffCopies, zoneBuffOptions } from "../../model/zone-buffs"
 import { useOverlayContainer } from "../use-overlay-container"
 import { MapPicker } from "./map-picker"
 
@@ -91,15 +100,78 @@ function OptionalSelect<T extends string>({
   )
 }
 
-/** How an enemy character ended the fight, each with its icon. */
-const STATE_ICONS = {
+/** How an enemy character ended the fight, each with its icon, in the order offered. */
+const STATE_ICONS: Record<GuildWarEnemyState, ReactNode> = {
   killed: <Skull aria-hidden="true" className="text-destructive" />,
   damaged: <ShieldHalf aria-hidden="true" />,
-} as const
+  untouched: <Shield aria-hidden="true" />,
+  killedEarlier: <Skull aria-hidden="true" className="text-muted-foreground" />,
+}
+const STATES = ["killed", "damaged", "untouched", "killedEarlier"] as const
+
+/** A typed Health value: a whole number, or null when the field is empty. */
+function healthValue(text: string): number | null {
+  if (text.trim() === "") return null
+  const value = Number(text)
+  return Number.isFinite(value) ? value : null
+}
+
+/** An enemy unit's Health as the result screen showed it: what it was left on, of its most. */
+function HealthFields({
+  unit,
+  name,
+  onChange,
+}: {
+  unit: GuildWarEnemyUnit
+  name: string
+  onChange: (unit: GuildWarEnemyUnit) => void
+}) {
+  const { t } = useTranslation("guildWar")
+  return (
+    <div className="order-last col-span-3 flex items-center gap-2 @lg:col-span-full">
+      <span className="text-xs text-muted-foreground">{t("enemy.health")}</span>
+      <Input
+        aria-label={t("enemy.healthLeft", { name })}
+        className="w-24 tabular-nums"
+        data-testid="guild-war-enemy-health-left"
+        inputMode="numeric"
+        max={MAX_ENEMY_HEALTH}
+        min={0}
+        onChange={(event) =>
+          onChange(
+            withHealth(unit, healthValue(event.target.value), unit.healthMax)
+          )
+        }
+        placeholder={t("enemy.healthLeftPlaceholder")}
+        type="number"
+        value={unit.healthLeft ?? ""}
+      />
+      <span aria-hidden="true" className="text-muted-foreground">
+        /
+      </span>
+      <Input
+        aria-label={t("enemy.healthMax", { name })}
+        className="w-24 tabular-nums"
+        data-testid="guild-war-enemy-health-max"
+        inputMode="numeric"
+        max={MAX_ENEMY_HEALTH}
+        min={1}
+        onChange={(event) =>
+          onChange(
+            withHealth(unit, unit.healthLeft, healthValue(event.target.value))
+          )
+        }
+        placeholder={t("enemy.healthMaxPlaceholder")}
+        type="number"
+        value={unit.healthMax ?? ""}
+      />
+    </div>
+  )
+}
 
 /** One enemy unit: who, its rarity and rank when noted (none above the defenders' cap, nor a rank
- *  above its rarity's), and (a character only: a Machine of War is never killed) whether it was
- *  killed or left damaged. */
+ *  above its rarity's), (a character only: a Machine of War is never killed) how it ended the
+ *  fight, and the Health it was left on. */
 function EnemyUnitRow({
   unit,
   kind,
@@ -120,7 +192,7 @@ function EnemyUnitRow({
   return (
     <li
       aria-label={name}
-      className="grid grid-cols-[auto_1fr_auto] items-center gap-2 rounded-lg border p-2 @lg:grid-cols-[auto_minmax(0,1fr)_repeat(3,minmax(0,8rem))_auto]"
+      className="grid grid-cols-[auto_1fr_auto] items-center gap-2 rounded-lg border p-2 @lg:grid-cols-[auto_minmax(0,1fr)_repeat(3,minmax(0,9rem))_auto]"
       data-testid="guild-war-enemy-unit"
     >
       <EntityIcon
@@ -178,7 +250,7 @@ function EnemyUnitRow({
             label={t("enemy.state", { name })}
             noneLabel={t("enemy.stateAny")}
             onChange={(state) => onChange({ ...unit, state })}
-            options={(["killed", "damaged"] as const).map((state) => ({
+            options={STATES.map((state) => ({
               value: state,
               label: t(`enemy.states.${state}`),
               icon: STATE_ICONS[state],
@@ -188,6 +260,7 @@ function EnemyUnitRow({
           />
         ) : null}
       </div>
+      <HealthFields name={name} onChange={onChange} unit={unit} />
     </li>
   )
 }
@@ -228,7 +301,11 @@ export function EnemyDetails({
         })),
       factionName
     )
-  const buffs = zoneBuffOptions(season, zoneId, value.buffIds)
+  const buffs = zoneBuffOptions(
+    season,
+    zoneId,
+    value.buffs.map((buff) => buff.id)
+  )
   const takenCharacters = value.characters.map((unit) => unit.unitId)
   const characterGroups = groupsOf("character", takenCharacters)
   const mowGroups = groupsOf("mow", [])
@@ -318,25 +395,28 @@ export function EnemyDetails({
           </legend>
           <div className="grid gap-2 @md:grid-cols-2">
             {buffs.map((buff) => {
-              const checked = value.buffIds.includes(buff.id)
+              const ticked = value.buffs.find((entry) => entry.id === buff.id)
+              const copies = buffCopies(season, buff.id)
               const description = buffDescription(
                 season,
                 buff.id,
-                defenderRarity
+                defenderRarity,
+                ticked && copies > 1 ? ticked.count : undefined
               )
               return (
                 <div className="flex items-center gap-2" key={buff.id}>
                   <Label className="flex min-w-0 items-center gap-2 text-sm font-normal">
                     <Checkbox
-                      checked={checked}
+                      checked={ticked !== undefined}
                       data-testid={`guild-war-buff-${buff.id}`}
                       onCheckedChange={(next) =>
                         onChange({
                           ...value,
-                          buffIds:
+                          buffs: toggleBuff(
+                            value.buffs,
+                            buff.id,
                             next === true
-                              ? [...value.buffIds, buff.id]
-                              : value.buffIds.filter((id) => id !== buff.id),
+                          ),
                         })
                       }
                     />
@@ -356,6 +436,41 @@ export function EnemyDetails({
                     >
                       <Info aria-hidden="true" className="size-icon-sm" />
                     </HintTrigger>
+                  ) : null}
+                  {/* A buff more than one zone gives stacks: how many gave it. */}
+                  {ticked && copies > 1 ? (
+                    <ToggleGroup
+                      aria-label={t("enemy.buffCount", {
+                        name: buffName(buff.id),
+                      })}
+                      className="ml-auto"
+                      data-testid={`guild-war-buff-count-${buff.id}`}
+                      onValueChange={(next) => {
+                        if (next) {
+                          onChange({
+                            ...value,
+                            buffs: setBuffCount(
+                              value.buffs,
+                              buff.id,
+                              Number(next)
+                            ),
+                          })
+                        }
+                      }}
+                      size="sm"
+                      type="single"
+                      value={String(ticked.count)}
+                      variant="outline"
+                    >
+                      {Array.from(
+                        { length: copies },
+                        (_, index) => index + 1
+                      ).map((count) => (
+                        <ToggleGroupItem key={count} value={String(count)}>
+                          {t("enemy.buffTimes", { count })}
+                        </ToggleGroupItem>
+                      ))}
+                    </ToggleGroup>
                   ) : null}
                 </div>
               )

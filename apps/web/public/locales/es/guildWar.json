@@ -21,7 +21,19 @@
     "levelStale": "Tu guerra cambió en otro dispositivo. Se muestra tal como está ahora.",
     "levelFailed": "No se pudo guardar el nivel del campo de batalla. Inténtalo de nuevo.",
     "edit": "Cambiar nivel, zona o rareza",
-    "done": "Listo"
+    "done": "Listo",
+    "cell": "{{zone}}, fila {{row}} {{side}}",
+    "sides": {
+      "left": "izquierda",
+      "middle": "centro",
+      "right": "derecha"
+    },
+    "grid": "Campo de batalla",
+    "gridHint": "Las trincheras del frente están abajo (fila 0).",
+    "moveZones": "Mover zonas",
+    "moveDone": "Listo",
+    "moveHint": "Toca una zona y luego la casilla con la que intercambiarla. Las zonas que atacaste no se mueven.",
+    "attackedHere": "Atacada aquí"
   },
   "toolbar": {
     "label": "Nivel del campo de batalla, zona y rareza de los defensores"
@@ -106,7 +118,11 @@
     "noResult": "Sin resultado",
     "target": "{{zone}} · {{rarity}}",
     "enemy": "Enemigo",
-    "unitLost": "{{name}} (perdida)"
+    "unitLost": "{{name}} (perdida)",
+    "health": "{{left}} / {{max}}",
+    "startedAt": "empezó con {{left}} / {{max}}",
+    "unitHealth": "{{name}}: {{health}}",
+    "buffTimes": "{{name}} ×{{count}}"
   },
   "teams": {
     "heading": "Equipos de ataque",
@@ -183,7 +199,7 @@
     "notesPlaceholder": "Opcional: qué pasó, qué probar la próxima vez",
     "notesCount": "{{count}} / {{max}}",
     "sameEnemy": "Mismo enemigo que antes",
-    "sameEnemyHint": "Se omiten los enemigos eliminados en ese ataque.",
+    "sameEnemyHint": "Los enemigos eliminados antes aparecen como eliminados antes, y su salud se mantiene.",
     "enemyDetails": "Detalles del enemigo (opcional)",
     "cancel": "Cancelar",
     "save": "Registrar ataque",
@@ -196,7 +212,9 @@
       "guildWarUnitDeployed": "Una unidad de esta alineación ya atacó en esta guerra.",
       "guildWarTokensSpent": "No quedan fichas en esta guerra.",
       "stale": "Este ataque cambió en otro dispositivo. Guarda de nuevo para reemplazarlo con tus cambios.",
-      "failed": "No se pudo registrar el ataque. Inténtalo de nuevo."
+      "failed": "No se pudo registrar el ataque. Inténtalo de nuevo.",
+      "guildWarUnknownPreviousAttack": "El ataque que este continúa ya no está en esta guerra. Desactiva «Mismo enemigo que antes» y guarda de nuevo.",
+      "guildWarPositionConflict": "Esa casilla no encaja en el campo de batalla: ahí se atacó otra zona, o esta zona no tiene casillas libres. Elige otra casilla."
     }
   },
   "enemy": {
@@ -214,7 +232,9 @@
     "stateAny": "Sin registrar",
     "states": {
       "killed": "Eliminado",
-      "damaged": "Dañado"
+      "damaged": "Dañado",
+      "killedEarlier": "Eliminado antes",
+      "untouched": "Intacto"
     },
     "buffs": "Mejoras de zona activas",
     "buffInfo": "Qué hace {{name}}",
@@ -229,7 +249,14 @@
       "attacker": "Tu despliegue",
       "defender": "Despliegue enemigo",
       "blocked": "Bloqueado"
-    }
+    },
+    "health": "Salud",
+    "healthLeft": "Salud restante de {{name}}",
+    "healthMax": "Salud máxima de {{name}}",
+    "healthLeftPlaceholder": "Restante",
+    "healthMaxPlaceholder": "Máx.",
+    "buffCount": "Cuántas zonas dieron {{name}}",
+    "buffTimes": "×{{count}}"
   },
   "repeat": {
     "banner": "Atacando de nuevo en {{zone}} · {{rarity}}. Elige tu equipo y registra el resultado: los enemigos que siguen en pie se mantienen.",
@@ -245,7 +272,10 @@
     "deleteConfirm": "Eliminar ataque",
     "deleteCancel": "Cancelar",
     "deleted": "Ataque eliminado.",
-    "deleteFailed": "No se pudo eliminar el ataque. Inténtalo de nuevo."
+    "deleteFailed": "No se pudo eliminar el ataque. Inténtalo de nuevo.",
+    "chainKills_one": "{{result}}, {{count}} eliminado",
+    "chainKills_other": "{{result}}, {{count}} eliminados",
+    "chainThen": ", luego "
   },
   "startWar": {
     "action": "Empezar nueva guerra",

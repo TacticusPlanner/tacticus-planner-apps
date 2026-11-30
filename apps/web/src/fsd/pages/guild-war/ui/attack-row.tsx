@@ -11,14 +11,22 @@ import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { TeamUnitPortrait } from "@/entities/team"
-import { formatShortDate } from "@/shared/lib"
+import { formatShortDate, useNumberFormat } from "@/shared/lib"
 import { EntityIcon, HintTrigger } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
+import { asCell } from "../lib/battlefield"
 import type { GuildWarSeason } from "../lib/season"
 import { lineupUnitView } from "../model/capped-view"
-import type { GuildWarAttack, GuildWarLineupUnit } from "../model/types"
+import { enemyBuffs } from "../model/enemy-draft"
+import { startingHealth } from "../model/repeat-attack"
+import type {
+  GuildWarAttack,
+  GuildWarEnemyUnit,
+  GuildWarLineupUnit,
+} from "../model/types"
 import { useGuildWarNames } from "../model/use-guild-war-names"
+import { useCellLabel } from "./offense/use-cell-label"
 
 function LineupPortrait({
   unit,
@@ -98,8 +106,8 @@ function AttackResultBadge({ attack }: { attack: GuildWarAttack }) {
   return <Badge variant="outline">{t("attack.noResult")}</Badge>
 }
 
-/** Zone and the defenders' rarity of an attack: the zone's picture, "Armoury · Epic" and the Epic
- *  icon. */
+/** Zone, cell and the defenders' rarity of an attack: the zone's picture, "Armoury, row 3 right ·
+ *  Epic" and the Epic icon. */
 function AttackTargetText({
   attack,
   season,
@@ -108,7 +116,7 @@ function AttackTargetText({
   season: GuildWarSeason | undefined
 }) {
   const { t } = useTranslation(["guildWar", "progression"])
-  const { zoneName } = useGuildWarNames()
+  const cellLabel = useCellLabel()
   const visualId = season?.zones.find(
     (zone) => zone.id === attack.zoneId
   )?.visualId
@@ -121,7 +129,11 @@ function AttackTargetText({
         src={visualId ? guildWarZoneIcon(visualId) : undefined}
       />
       {t("attack.target", {
-        zone: zoneName(season, attack.zoneId),
+        zone: cellLabel(
+          season,
+          attack.zoneId,
+          asCell(attack.row, attack.column)
+        ),
         rarity: t(`progression:rarities.${attack.rarityCap}`),
       })}
       <EntityIcon alt="" size="icon" src={rarityIcon(attack.rarityCap)} />
@@ -129,13 +141,57 @@ function AttackTargetText({
   )
 }
 
-/** The enemy an attack met, when any was entered: its units with their rarity, rank and outcome,
- *  the zone buffs that were active, and the map. */
+/** Whether an enemy unit was dead at the end of the attack (killed there or before it). */
+const isDead = (unit: GuildWarEnemyUnit) =>
+  unit.state === "killed" || unit.state === "killedEarlier"
+
+/** "Aun'Shi: 0 / 1,206 · started at 240 / 1,206": a unit's Health at the end of the attack and,
+ *  when the attack continues one that left it hurt, what it started on. Nothing when neither is
+ *  known. */
+function HealthLine({
+  name,
+  unit,
+  started,
+}: {
+  name: string
+  unit: GuildWarEnemyUnit
+  started: { left: number; max: number } | null
+}) {
+  const { t } = useTranslation("guildWar")
+  const numbers = useNumberFormat()
+  const format = (value: number) => numbers.format(value)
+  const parts = [
+    unit.healthLeft !== null && unit.healthMax !== null
+      ? t("attack.health", {
+          left: format(unit.healthLeft),
+          max: format(unit.healthMax),
+        })
+      : null,
+    started && started.left < started.max
+      ? t("attack.startedAt", {
+          left: format(started.left),
+          max: format(started.max),
+        })
+      : null,
+  ].filter((part): part is string => part !== null)
+  if (parts.length === 0) return null
+  return (
+    <li className="text-xs text-muted-foreground tabular-nums">
+      {t("attack.unitHealth", { name, health: parts.join(" · ") })}
+    </li>
+  )
+}
+
+/** The enemy an attack met, when any was entered: its units with their rarity, rank, outcome and
+ *  Health (and the Health they started on when the attack continues another), the zone buffs that
+ *  were active (×2 when two zones gave one), and the map. */
 function AttackEnemy({
   attack,
+  attacks,
   season,
 }: {
   attack: GuildWarAttack
+  attacks: readonly GuildWarAttack[]
   season: GuildWarSeason | undefined
 }) {
   const { t } = useTranslation("guildWar")
@@ -151,86 +207,114 @@ function AttackEnemy({
     (map) => map.boardId === enemy.boardId
   )
   const knownMap = mapIndex !== undefined && mapIndex >= 0
-  if (units.length === 0 && enemy.buffIds.length === 0 && !knownMap) {
+  const buffs = enemyBuffs(enemy)
+  if (units.length === 0 && buffs.length === 0 && !knownMap) {
     return null
   }
+  const nameOf = (unit: GuildWarEnemyUnit, kind: "character" | "mow") =>
+    unitName(kind === "mow" ? "Mow" : "Character", unit.unitId)
   return (
-    <div
-      className="flex flex-wrap items-center gap-x-3 gap-y-1"
-      data-testid="attack-enemy"
-    >
-      <span className="text-xs text-muted-foreground">{t("attack.enemy")}</span>
-      {units.length > 0 ? (
-        <ul aria-label={t("attack.enemy")} className="flex flex-wrap gap-1">
-          {units.map(({ unit, kind }) => {
-            const name = unitName(
-              kind === "mow" ? "Mow" : "Character",
-              unit.unitId
-            )
-            const label = unit.state
-              ? `${name} (${t(`enemy.states.${unit.state}`)})`
-              : name
-            return (
-              <li
-                aria-label={label}
-                className="relative flex"
-                data-state={unit.state ?? undefined}
-                key={unit.unitId}
-              >
-                <TeamUnitPortrait
-                  className={cn(
-                    unit.state === "killed" && "opacity-60 grayscale"
-                  )}
-                  unit={{
-                    kind,
-                    unitId: unit.unitId,
-                    owned: true,
-                    progression: unit.rarity
-                      ? startingProgression(unit.rarity)
-                      : undefined,
-                    rank: rankOrder.find((rank) => rank === unit.rank),
-                  }}
-                />
-                {unit.state === "killed" ? (
-                  <Skull
-                    aria-hidden="true"
-                    className="absolute -top-1 -left-1 size-icon-sm rounded-full bg-background p-0.5 text-destructive"
-                  />
-                ) : null}
-              </li>
-            )
-          })}
-        </ul>
-      ) : null}
-      {enemy.buffIds.map((id) => (
-        <HintTrigger
-          className="gap-1 text-xs"
-          hint={buffDescription(season, id, attack.rarityCap)}
-          key={id}
-          label={buffName(id)}
-        >
-          <EntityIcon alt="" size="icon" src={guildWarBuffIcon(id)} />
-          {buffName(id)}
-        </HintTrigger>
-      ))}
-      {/* A map outside the season's pool (an old war) has no number to show. */}
-      {knownMap ? (
+    <div className="flex flex-col gap-1" data-testid="attack-enemy">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="text-xs text-muted-foreground">
-          {t("enemy.mapOption", { number: mapIndex + 1 })}
+          {t("attack.enemy")}
         </span>
-      ) : null}
+        {units.length > 0 ? (
+          <ul aria-label={t("attack.enemy")} className="flex flex-wrap gap-1">
+            {units.map(({ unit, kind }) => {
+              const name = nameOf(unit, kind)
+              const label = unit.state
+                ? `${name} (${t(`enemy.states.${unit.state}`)})`
+                : name
+              return (
+                <li
+                  aria-label={label}
+                  className="relative flex"
+                  data-state={unit.state ?? undefined}
+                  key={unit.unitId}
+                >
+                  <TeamUnitPortrait
+                    className={cn(isDead(unit) && "opacity-60 grayscale")}
+                    unit={{
+                      kind,
+                      unitId: unit.unitId,
+                      owned: true,
+                      progression: unit.rarity
+                        ? startingProgression(unit.rarity)
+                        : undefined,
+                      rank: rankOrder.find((rank) => rank === unit.rank),
+                    }}
+                  />
+                  {isDead(unit) ? (
+                    <Skull
+                      aria-hidden="true"
+                      className={cn(
+                        "absolute -top-1 -left-1 size-icon-sm rounded-full bg-background p-0.5",
+                        unit.state === "killed"
+                          ? "text-destructive"
+                          : "text-muted-foreground"
+                      )}
+                    />
+                  ) : null}
+                </li>
+              )
+            })}
+          </ul>
+        ) : null}
+        {buffs.map(({ id, count }) => {
+          const name =
+            count > 1
+              ? t("attack.buffTimes", { name: buffName(id), count })
+              : buffName(id)
+          return (
+            <HintTrigger
+              className="gap-1 text-xs"
+              hint={buffDescription(
+                season,
+                id,
+                attack.rarityCap,
+                count > 1 ? count : undefined
+              )}
+              key={id}
+              label={name}
+            >
+              <EntityIcon alt="" size="icon" src={guildWarBuffIcon(id)} />
+              {name}
+            </HintTrigger>
+          )
+        })}
+        {/* A map outside the season's pool (an old war) has no number to show. */}
+        {knownMap ? (
+          <span className="text-xs text-muted-foreground">
+            {t("enemy.mapOption", { number: mapIndex + 1 })}
+          </span>
+        ) : null}
+      </div>
+      <ul className="flex flex-col gap-0.5 empty:hidden">
+        {units.map(({ unit, kind }) => (
+          <HealthLine
+            key={unit.unitId}
+            name={nameOf(unit, kind)}
+            started={startingHealth(attack, attacks, unit.unitId)}
+            unit={unit}
+          />
+        ))}
+      </ul>
     </div>
   )
 }
 
-/** One attack: target, when, result, lineup and enemy, plus the row's own actions. */
+/** One attack: target, when, result, lineup and enemy, plus the row's own actions. `attacks` are
+ *  its war's, for the Health its enemies started on. */
 export function AttackRow({
   attack,
+  attacks = [],
   season,
   locale,
   actions,
 }: {
   attack: GuildWarAttack
+  attacks?: readonly GuildWarAttack[]
   season: GuildWarSeason | undefined
   locale: string
   actions?: ReactNode
@@ -252,7 +336,7 @@ export function AttackRow({
         )}
       </div>
       <AttackLineup attack={attack} />
-      <AttackEnemy attack={attack} season={season} />
+      <AttackEnemy attack={attack} attacks={attacks} season={season} />
       {attack.notes ? (
         <p
           className="text-sm wrap-break-word text-muted-foreground italic"

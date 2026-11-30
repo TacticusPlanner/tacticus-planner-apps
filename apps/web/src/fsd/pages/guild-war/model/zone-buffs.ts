@@ -34,3 +34,13 @@ export function zoneBuffOptions(
       (given.has(buff.id) && (zoneId === null || buff.scope !== "Local"))
   )
 }
+
+/** How many of the season's zones give a buff: the most it can stack to (at least 1). */
+export function buffCopies(
+  season: GuildWarSeason | undefined,
+  buffId: string
+): number {
+  const copies =
+    season?.zones.filter((zone) => zone.buffId === buffId).length ?? 0
+  return Math.max(copies, 1)
+}

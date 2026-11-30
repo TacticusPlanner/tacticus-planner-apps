@@ -6,11 +6,6 @@ import type { Rarity } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select"
 import { Textarea } from "@workspace/ui/components/textarea"
 import {
   ToggleGroup,
@@ -23,7 +18,6 @@ import type { TeamRoster, TeamUnitView } from "@/entities/team"
 import type { PickerUnit } from "@/features/team-editor"
 import {
   EntityIcon,
-  FilterField,
   ResponsiveDialog,
   ResponsiveDialogBody,
   ResponsiveDialogFooter,
@@ -33,6 +27,7 @@ import {
 } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
+import type { BattlefieldLayout, GridCell } from "../../lib/battlefield"
 import type { GuildWarSeason } from "../../lib/season"
 import {
   attackDetails,
@@ -59,19 +54,28 @@ import { cappedView, lineupUnitView } from "../../model/capped-view"
 import { freeMows } from "../../model/offense"
 import type { Selection, UnitKind } from "../../model/offense"
 import type { GuildWarAttack, GuildWarAttackFields } from "../../model/types"
-import { useOverlayContainer } from "../use-overlay-container"
 import { EnemyDetails } from "./enemy-details"
 import { CapChips } from "./cap-chips"
 import { LineupEditor } from "./lineup-editor"
 import { MowReminder } from "./selection-bar"
-import { ZoneOptions } from "./target-fields"
+import { BattlefieldGrid } from "./battlefield-grid"
+import { useCellLabel } from "./use-cell-label"
 
-/** The attack's zone and defenders' rarity. */
+/** The war's battlefield as the page keeps it (see `useBattlefieldLayout`). */
+interface Battlefield {
+  layout: BattlefieldLayout
+  pinned: ReadonlyMap<number, string>
+  swap: (a: GridCell, b: GridCell) => void
+}
+
+/** The attack's zone, picked on the battlefield grid with its cell, and the defenders' rarity. */
 function TargetEditor({
   season,
   battlefieldLevel,
   zoneId,
+  cell,
   onZoneChange,
+  battlefield,
   rarities,
   rarity,
   onRarityChange,
@@ -79,43 +83,37 @@ function TargetEditor({
   season: GuildWarSeason | undefined
   battlefieldLevel: number
   zoneId: string
-  onZoneChange: (zoneId: string) => void
+  cell: GridCell | null
+  onZoneChange: (zoneId: string, cell: GridCell) => void
+  battlefield: Battlefield
   rarities: readonly ZoneRarity[]
   rarity: Rarity | undefined
   onRarityChange: (rarity: Rarity) => void
 }) {
   const { t } = useTranslation(["guildWar", "progression"])
-  const {
-    setTrigger,
-    container: overlayContainer,
-    onOpenChange: onOverlayOpenChange,
-  } = useOverlayContainer()
+  const cellLabel = useCellLabel()
   return (
     <div className="flex flex-col gap-3">
-      <FilterField label={t("target.zone")}>
-        {({ id, labelId }) => (
-          <Select
-            disabled={!season}
-            onOpenChange={onOverlayOpenChange}
-            onValueChange={onZoneChange}
-            value={zoneId}
-          >
-            <SelectTrigger
-              aria-labelledby={labelId}
-              className="w-full"
-              id={id}
-              ref={setTrigger}
-            >
-              <SelectValue placeholder={t("target.zonePlaceholder")} />
-            </SelectTrigger>
-            <ZoneOptions
-              battlefieldLevel={battlefieldLevel}
-              container={overlayContainer}
-              season={season}
-            />
-          </Select>
-        )}
-      </FilterField>
+      <div className="flex flex-col gap-1.5">
+        <p className="text-sm font-medium">
+          {t("target.zone")}
+          {zoneId ? (
+            <span className="font-normal text-muted-foreground">
+              {" · "}
+              {cellLabel(season, zoneId, cell)}
+            </span>
+          ) : null}
+        </p>
+        <BattlefieldGrid
+          battlefieldLevel={battlefieldLevel}
+          layout={battlefield.layout}
+          onPick={(picked, next) => onZoneChange(next, picked)}
+          onSwap={battlefield.swap}
+          pinned={battlefield.pinned}
+          season={season}
+          value={cell}
+        />
+      </div>
       {rarity ? (
         <SegmentedControl
           label={t("log.rarity")}
@@ -212,8 +210,8 @@ function LineupPicker({
   )
 }
 
-/** A new attack's cap chips and Machine of War reminder for its lineup, as the desktop selection bar
- *  shows them (the phone's bar has no room); the reminder opens the lineup editor. */
+/** The lineup's cap chips and Machine of War reminder, under the lineup, as the desktop selection
+ *  bar shows them (the phone's bar has no room); the reminder opens the lineup editor. */
 function LineupWarnings({
   show,
   picks,
@@ -292,6 +290,7 @@ export function LogAttackDialog({
   enemyFrom = null,
   season,
   battlefieldLevel,
+  battlefield,
   pending,
   error,
   onSave,
@@ -307,6 +306,7 @@ export function LogAttackDialog({
   enemyFrom?: GuildWarAttack | null
   season: GuildWarSeason | undefined
   battlefieldLevel: number
+  battlefield: Battlefield
   pending: boolean
   error: string | null
   onSave: (fields: GuildWarAttackFields) => void
@@ -348,7 +348,7 @@ export function LogAttackDialog({
   const enemy =
     buffsTouched || !enemyOpen
       ? details.enemy
-      : { ...details.enemy, buffIds: ownBuff ? [ownBuff] : [] }
+      : { ...details.enemy, buffs: ownBuff ? [{ id: ownBuff, count: 1 }] : [] }
   // Noted enemies stay within the defenders' cap, even after it is lowered here.
   const capped = { ...details, enemy: capEnemy(enemy, target?.rarity) }
   const set = (patch: Partial<AttackDetails>) =>
@@ -363,6 +363,7 @@ export function LogAttackDialog({
             roster,
             zoneId: saveTarget.zoneId,
             slot: saveTarget.slot,
+            cell: saveTarget.cell,
             details: capped,
           })
         : editedAttackFields(
@@ -394,21 +395,15 @@ export function LogAttackDialog({
       </ResponsiveDialogHeader>
       <ResponsiveDialogBody className="gap-5">
         <TargetEditor
+          battlefield={battlefield}
           battlefieldLevel={battlefieldLevel}
+          cell={dialogTarget.cell}
           onRarityChange={dialogTarget.onRarityChange}
           onZoneChange={dialogTarget.onZoneChange}
           rarities={dialogTarget.rarities}
           rarity={target?.rarity}
           season={season}
           zoneId={dialogTarget.zoneId}
-        />
-        <LineupWarnings
-          deployed={deployed}
-          onAddMow={() => setLineupOpen(true)}
-          picks={picks}
-          rarity={target?.rarity}
-          roster={roster}
-          show={!editing && !lineupOpen}
         />
         {lineupOpen ? (
           <LineupEditor
@@ -431,6 +426,14 @@ export function LogAttackDialog({
             view={unitView}
           />
         )}
+        <LineupWarnings
+          deployed={takenByOtherAttacks(deployed, editing)}
+          onAddMow={() => setLineupOpen(true)}
+          picks={picks}
+          rarity={target?.rarity}
+          roster={roster}
+          show={!lineupOpen}
+        />
         <SegmentedControl
           label={t("log.result")}
           onValueChange={(result) => set({ result })}
@@ -495,14 +498,17 @@ export function LogAttackDialog({
                     // Off starts from nothing again, with the zone's own buff following the zone;
                     // so does on when the earlier attack noted no enemy.
                     setBuffsTouched(on && Boolean(continued.enemy))
-                    set({ enemy: on ? survivingEnemy(continued) : EMPTY_ENEMY })
+                    set({
+                      enemy: on ? survivingEnemy(continued) : EMPTY_ENEMY,
+                      previousAttackId: on ? continued.id : null,
+                    })
                   }}
                 />
               ) : null}
               <EnemyDetails
                 defenderRarity={target?.rarity}
                 onChange={(next) => {
-                  if (next.buffIds !== capped.enemy.buffIds) {
+                  if (next.buffs !== capped.enemy.buffs) {
                     setBuffsTouched(true)
                   }
                   set({ enemy: next })

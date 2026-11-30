@@ -27,6 +27,7 @@ import {
   RarityIcon,
 } from "@/shared/ui"
 
+import { asCell, cellForZone } from "../../lib/battlefield"
 import { maxAttempts, playedLevels, zoneKindId } from "../../lib/season"
 import { attackFields, NO_DETAILS } from "../../model/attack-draft"
 import { useGuildWarContext } from "../../model/guild-war-context"
@@ -48,6 +49,7 @@ import type { Selection } from "../../model/offense"
 import type { GuildWarAttack, GuildWarAttackFields } from "../../model/types"
 import { DEFAULT_OFFENSE_FILTERS } from "../../model/offense-filters"
 import { useRepeatAttack } from "../../model/use-repeat-attack"
+import { useBattlefieldLayout } from "../../model/use-battlefield-layout"
 import type { OffenseFilters } from "../../model/offense-filters"
 import { usePageTarget } from "../../model/page-target"
 import {
@@ -186,6 +188,7 @@ export function OffensePage() {
     war?.id ?? null,
     settings.battlefieldLevel
   )
+  const battlefield = useBattlefieldLayout(season, war)
   const [selection, setSelection] = useState<Selection>(() => new Map())
   // Lifted here so selecting a team can show every character, its picks among them.
   const [charactersExpanded, setCharactersExpanded] = useState(false)
@@ -218,6 +221,9 @@ export function OffensePage() {
   const teams = offenseTeams(teamsQuery.data?.teams ?? [], deployed)
   const left = tokensLeft(war, maxAttempts(season))
   const { zoneId, target, levelPicked } = pageTarget
+  // The cell picked with the zone, else (a zone picked before the grid, or the layout changed since)
+  // the zone's first cell on the war's battlefield.
+  const cell = cellForZone(season, battlefield.layout, zoneId, pageTarget.cell)
   const cap = target?.rarity
   const block = logBlock({
     selection,
@@ -292,7 +298,13 @@ export function OffensePage() {
         roster,
         zoneId,
         slot: target.slot,
-        details: { ...NO_DETAILS, result, enemy: repeating.quickEnemy },
+        cell,
+        details: {
+          ...NO_DETAILS,
+          result,
+          enemy: repeating.quickEnemy,
+          previousAttackId: repeating.repeatOf?.id ?? null,
+        },
       }),
       true
     )
@@ -308,7 +320,10 @@ export function OffensePage() {
     else scrollToSection("guild-war-units")
   }
   const repeat = (attack: GuildWarAttack) => {
-    pageTarget.pickTarget(zoneKindId(season, attack.zoneId))
+    pageTarget.pickTarget(
+      zoneKindId(season, attack.zoneId),
+      asCell(attack.row, attack.column)
+    )
     pageTarget.setRarity(attack.rarityCap)
     repeating.start(attack)
     // With a team already picked the attack opens; else the page goes to the units to pick one.
@@ -391,12 +406,16 @@ export function OffensePage() {
         find={
           <CollapsibleTargetFields
             battlefieldLevel={settings.battlefieldLevel}
+            cell={cell}
+            layout={battlefield.layout}
             level={levelPicked ? settings.battlefieldLevel : undefined}
             levelDisabled={!season || saveSettings.isPending}
             levels={levels}
             onLevelChange={changeLevel}
             onRarityChange={pageTarget.setRarity}
+            onSwap={battlefield.swap}
             onZoneChange={pageTarget.setZoneId}
+            pinned={battlefield.pinned}
             rarities={pageTarget.rarities}
             rarity={cap}
             season={season}
@@ -490,6 +509,7 @@ export function OffensePage() {
       ) : null}
       {dialog ? (
         <LogAttackDialog
+          battlefield={battlefield}
           battlefieldLevel={settings.battlefieldLevel}
           error={dialogError}
           onOpenChange={(open) => {
@@ -511,6 +531,7 @@ export function OffensePage() {
                   ...dialog,
                   // Bound to the page's picks: a change in the dialog changes the page's too.
                   zoneId: zoneId ?? "",
+                  cell,
                   rarities: pageTarget.rarities,
                   target,
                   onZoneChange: pageTarget.setZoneId,

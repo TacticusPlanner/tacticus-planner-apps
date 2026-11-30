@@ -2080,12 +2080,32 @@ export interface paths {
     }
     /**
      * Lists the authenticated user's projects.
-     * @description Creates the default project ('My Goals') on first access, so this always returns at least one project. goalIds lists the member goals in global order: non-archived goals by default, only archived goals with ?archived=true (the selector filters goalIds, never the projects).
+     * @description Creates the default project ('My Goals') on first access, so this always returns at least one project. goalIds lists the member goals in global order: non-archived goals by default, only archived goals with ?archived=true (the selector filters goalIds, never the projects). Projects are in list order: the default project first, then the order set with PUT projects/order (new projects last).
      */
     get: operations["TacticusPlannerApiFeaturesProjectsListProjectsEndpoint"]
     put?: never
     /** Creates a new project. */
     post: operations["TacticusPlannerApiFeaturesProjectsCreateProjectEndpoint"]
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/projects/order": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Reorders the caller's projects.
+     * @description ProjectIds must be the exact, duplicate-free set of the caller's non-archived projects other than the default project, in the desired list order. The default project always stays first. Archived projects keep their place, so a restored project returns near where it was. A reorder changes no other field of any project, including its revision.
+     */
+    put: operations["TacticusPlannerApiFeaturesProjectsUpdateProjectOrderEndpoint"]
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -2444,6 +2464,21 @@ export interface components {
        * @constant
        */
       attackedAt: null | string
+      /**
+       * Format: uuid
+       * @constant
+       */
+      previousAttackId?: null | string
+      /**
+       * Format: int32
+       * @constant
+       */
+      row?: null | number
+      /**
+       * Format: int32
+       * @constant
+       */
+      column?: null | number
     }
     /** @constant */
     CreateLegendaryEventTeamRequest: {
@@ -4640,23 +4675,41 @@ export interface components {
       lostUnitIds: null | string[]
       enemy: null | components["schemas"]["GuildWarEnemyDto"]
       notes: null | string
+      /** Format: uuid */
+      previousAttackId: null | string
+      /** Format: int32 */
+      row: null | number
+      /** Format: int32 */
+      column: null | number
     }
     /** @enum {string} */
     GuildWarAttackResult: "won" | "lost"
+    GuildWarEnemyBuffDto: {
+      id: string
+      /** Format: int32 */
+      count: number
+    }
     GuildWarEnemyDto: {
       characters: components["schemas"]["IReadOnlyListOfGuildWarEnemyUnitDto"]
       mow: null | components["schemas"]["GuildWarEnemyUnitDto"]
-      buffIds: components["schemas"]["IReadOnlyListOfString"]
+      /** @constant */
+      buffIds: null | string[]
       boardId: null | string
+      /** @constant */
+      buffs: null | components["schemas"]["GuildWarEnemyBuffDto"][]
     }
     GuildWarEnemyUnitDto: {
       unitId: string
       rarity: null | components["schemas"]["GuildWarRarity"]
       rank: null | components["schemas"]["UnitRank"]
       state: null | components["schemas"]["GuildWarEnemyUnitState"]
+      /** Format: int32 */
+      healthLeft: null | number
+      /** Format: int32 */
+      healthMax: null | number
     }
     /** @enum {string} */
-    GuildWarEnemyUnitState: "killed" | "damaged"
+    GuildWarEnemyUnitState: "killed" | "damaged" | "killedEarlier" | "untouched"
     GuildWarLineupUnitDto: {
       unitId: string
       progression: components["schemas"]["UnitProgression"]
@@ -5221,6 +5274,9 @@ export interface components {
     ProjectGoalsResponse: {
       goals: components["schemas"]["ListOfProjectGoalEntryResponse"]
     }
+    ProjectOrderResponse: {
+      projectIds: components["schemas"]["ListOfGuid"]
+    }
     ProjectPriorityRequest: {
       /** Format: uuid */
       projectId: string
@@ -5575,6 +5631,21 @@ export interface components {
        * @constant
        */
       revision: number
+      /**
+       * Format: uuid
+       * @constant
+       */
+      previousAttackId?: null | string
+      /**
+       * Format: int32
+       * @constant
+       */
+      row?: null | number
+      /**
+       * Format: int32
+       * @constant
+       */
+      column?: null | number
     }
     /** @constant */
     UpdateIncursionProgressRequest: {
@@ -5717,6 +5788,9 @@ export interface components {
     UpdateProjectGoalsRequest: {
       goals: components["schemas"]["ListOfProjectGoalEntryRequest"]
       expectedGoalIds: components["schemas"]["ListOfGuid"]
+    }
+    UpdateProjectOrderRequest: {
+      projectIds: components["schemas"]["ListOfGuid"]
     }
     /** @constant */
     UpdateProjectRequest: {
@@ -10666,7 +10740,7 @@ export interface operations {
           "application/json": components["schemas"]["GuildWarResponse"]
         }
       }
-      /** @description The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnitDeployed, guildWarTokensSpent), or an invalid shape. */
+      /** @description The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnknownPreviousAttack, guildWarPositionConflict, guildWarUnitDeployed, guildWarTokensSpent), or an invalid shape. */
       400: {
         headers: {
           [name: string]: unknown
@@ -10738,7 +10812,7 @@ export interface operations {
           "application/json": components["schemas"]["GuildWarResponse"]
         }
       }
-      /** @description The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnitDeployed), or an invalid shape. */
+      /** @description The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnknownPreviousAttack, guildWarPositionConflict, guildWarUnitDeployed), or an invalid shape. */
       400: {
         headers: {
           [name: string]: unknown
@@ -12862,6 +12936,75 @@ export interface operations {
       }
       /** @description The authenticated account/profile has not been provisioned. */
       404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesProjectsUpdateProjectOrderEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateProjectOrderRequest"]
+      }
+    }
+    responses: {
+      /** @description The new project order. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["ProjectOrderResponse"]
+        }
+      }
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The authenticated account/profile has not been provisioned. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description projectOrderSetMismatch or projectOrderDuplicate; current is the order as it stands and nothing changed. */
+      409: {
         headers: {
           [name: string]: unknown
         }

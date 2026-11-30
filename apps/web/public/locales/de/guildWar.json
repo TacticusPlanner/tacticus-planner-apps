@@ -21,7 +21,19 @@
     "levelStale": "Dein Krieg wurde auf einem anderen Gerät geändert. Er wird jetzt so angezeigt, wie er ist.",
     "levelFailed": "Die Schlachtfeldstufe konnte nicht gespeichert werden. Versuch es erneut.",
     "edit": "Stufe, Zone oder Seltenheit ändern",
-    "done": "Fertig"
+    "done": "Fertig",
+    "cell": "{{zone}}, Reihe {{row}} {{side}}",
+    "sides": {
+      "left": "links",
+      "middle": "Mitte",
+      "right": "rechts"
+    },
+    "grid": "Schlachtfeld",
+    "gridHint": "Die Frontgräben sind unten (Reihe 0).",
+    "moveZones": "Zonen verschieben",
+    "moveDone": "Fertig",
+    "moveHint": "Tippe eine Zone an, dann das Feld, mit dem sie tauschen soll. Angegriffene Zonen bleiben stehen.",
+    "attackedHere": "Hier angegriffen"
   },
   "toolbar": {
     "label": "Schlachtfeldstufe, Zone und Verteidigerseltenheit"
@@ -106,7 +118,11 @@
     "noResult": "Kein Ergebnis",
     "target": "{{zone}} · {{rarity}}",
     "enemy": "Gegner",
-    "unitLost": "{{name}} (verloren)"
+    "unitLost": "{{name}} (verloren)",
+    "health": "{{left}} / {{max}}",
+    "startedAt": "Start bei {{left}} / {{max}}",
+    "unitHealth": "{{name}}: {{health}}",
+    "buffTimes": "{{name}} ×{{count}}"
   },
   "teams": {
     "heading": "Angriffsteams",
@@ -183,7 +199,7 @@
     "notesPlaceholder": "Optional: was passiert ist, was du nächstes Mal versuchst",
     "notesCount": "{{count}} / {{max}}",
     "sameEnemy": "Gleicher Gegner wie zuvor",
-    "sameEnemyHint": "In diesem Angriff getötete Gegner werden weggelassen.",
+    "sameEnemyHint": "Zuvor besiegte Gegner erscheinen als „Zuvor besiegt“, und ihre Gesundheit wird übernommen.",
     "enemyDetails": "Gegnerdetails (optional)",
     "cancel": "Abbrechen",
     "save": "Angriff erfassen",
@@ -196,7 +212,9 @@
       "guildWarUnitDeployed": "Eine Einheit dieser Aufstellung hat in diesem Krieg schon angegriffen.",
       "guildWarTokensSpent": "In diesem Krieg sind keine Marken mehr übrig.",
       "stale": "Dieser Angriff wurde auf einem anderen Gerät geändert. Speichere erneut, um ihn durch deine Änderungen zu ersetzen.",
-      "failed": "Der Angriff konnte nicht erfasst werden. Versuch es erneut."
+      "failed": "Der Angriff konnte nicht erfasst werden. Versuch es erneut.",
+      "guildWarUnknownPreviousAttack": "Der Angriff, den dieser fortsetzt, gehört nicht mehr zu diesem Krieg. Schalte „Gleicher Gegner wie zuvor“ aus und speichere erneut.",
+      "guildWarPositionConflict": "Dieses Feld passt nicht zum Schlachtfeld: Dort wurde eine andere Zone angegriffen, oder diese Zone hat kein freies Feld mehr. Wähle ein anderes Feld."
     }
   },
   "enemy": {
@@ -214,7 +232,9 @@
     "stateAny": "Nicht erfasst",
     "states": {
       "killed": "Getötet",
-      "damaged": "Beschädigt"
+      "damaged": "Beschädigt",
+      "killedEarlier": "Zuvor besiegt",
+      "untouched": "Unberührt"
     },
     "buffs": "Aktive Zonenboni",
     "buffInfo": "Was {{name}} bewirkt",
@@ -229,7 +249,14 @@
       "attacker": "Deine Aufstellung",
       "defender": "Gegnerische Aufstellung",
       "blocked": "Blockiert"
-    }
+    },
+    "health": "Gesundheit",
+    "healthLeft": "Verbleibende Gesundheit von {{name}}",
+    "healthMax": "Maximale Gesundheit von {{name}}",
+    "healthLeftPlaceholder": "Übrig",
+    "healthMaxPlaceholder": "Max",
+    "buffCount": "Wie viele Zonen {{name}} gaben",
+    "buffTimes": "×{{count}}"
   },
   "repeat": {
     "banner": "Erneuter Angriff auf {{zone}} · {{rarity}}. Wähle dein Team und trage dann das Ergebnis ein: Die verbliebenen Gegner werden übernommen.",
@@ -245,7 +272,10 @@
     "deleteConfirm": "Angriff löschen",
     "deleteCancel": "Abbrechen",
     "deleted": "Angriff gelöscht.",
-    "deleteFailed": "Der Angriff konnte nicht gelöscht werden. Versuch es erneut."
+    "deleteFailed": "Der Angriff konnte nicht gelöscht werden. Versuch es erneut.",
+    "chainKills_one": "{{result}}, {{count}} besiegt",
+    "chainKills_other": "{{result}}, {{count}} besiegt",
+    "chainThen": ", dann "
   },
   "startWar": {
     "action": "Neuen Krieg starten",
