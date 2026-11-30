@@ -5,6 +5,7 @@ import type {
 } from "../model/daily-raids.domain"
 import type { FlattenedRaidLocation } from "../model/flatten-today-locations"
 import { plannedRaidNeed } from "../model/planned-raid-need"
+import { CheaperThanEliteBadge } from "./cheaper-than-elite-badge"
 import { ManualBattleBadge } from "./manual-battle"
 import { PlannedRaidNeedBadge } from "./planned-raid-need-badge"
 import { RaidLocationName } from "./raid-location-name"
@@ -35,10 +36,11 @@ export function LocationRow({
 }) {
   return (
     <li
-      className="flex flex-wrap items-center gap-2 py-1.5"
+      className="flex items-center gap-2 py-1.5"
       data-testid={`home-raid-location-${entry.battleId}`}
     >
-      <div className="min-w-20 flex-1">
+      {/* Badges wrap under the name rather than sitting on it when the row is narrow. */}
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
         <RaidLocationName
           battleId={entry.battleId}
           fallbackLabel={entry.battleId}
@@ -46,19 +48,23 @@ export function LocationRow({
           nodeOnly
           onShow={onShowLocation}
         />
+        {location?.manual ? <ManualBattleBadge /> : null}
+        <CheaperThanEliteBadge
+          battleId={entry.battleId}
+          resourceId={entry.resourceId}
+        />
+        <PlannedRaidNeedBadge
+          compact
+          need={plannedRaidNeed({
+            resourceId: entry.resourceId,
+            raidsPerformed: entry.raidsToPerform,
+            dailyAttempts: entry.dailyAttempts,
+            remainingBefore: entry.remainingBefore,
+            materialNeed: entry.materialNeed,
+            dropRate: entry.dropRate,
+          })}
+        />
       </div>
-      {location?.manual ? <ManualBattleBadge /> : null}
-      <PlannedRaidNeedBadge
-        compact
-        need={plannedRaidNeed({
-          resourceId: entry.resourceId,
-          raidsPerformed: entry.raidsToPerform,
-          dailyAttempts: entry.dailyAttempts,
-          remainingBefore: entry.remainingBefore,
-          materialNeed: entry.materialNeed,
-          dropRate: entry.dropRate,
-        })}
-      />
       <span className="flex shrink-0 items-center gap-1">
         <ResourceIconWithTooltip
           size="icon-lg"

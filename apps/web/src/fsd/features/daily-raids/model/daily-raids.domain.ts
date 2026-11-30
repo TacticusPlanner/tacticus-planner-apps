@@ -20,6 +20,7 @@ import type {
   RaidPlanSummary,
 } from "@/entities/goal-farming"
 
+import type { CheaperThanElite } from "./cheaper-than-elite"
 import type { TodaysAttempt } from "./daily-raids-energy"
 import type { EventFarm } from "./home-screen-event-farm"
 import type { MissionGoalNode, MissionRaidPlan } from "./mission-raids"
@@ -223,6 +224,9 @@ export type DailyRaidsReadyViewModel = {
   sourcesByResource: ReadonlyMap<string, ResourceSources>
   /** The nodes the plan may raid (unlocked and allowed); an alternative outside it reads as locked. */
   eligibleBattleIds: ReadonlySet<BattleId>
+  /** Non-Elite nodes cheaper per item than any raidable Elite node for the same drop, keyed by
+   *  `cheaperThanEliteKey`: their rows say why Raids picks them over the Elite node. */
+  cheaperThanElite?: ReadonlyMap<string, CheaperThanElite>
   attemptsUsedByBattle: ReadonlyMap<BattleId, number>
   // Real, account-wide energy spent today per synced attempts at standing (non-event) campaign
   // nodes — independent of this project's simulated plan, and NOT capped at `dailyEnergy`.
@@ -253,6 +257,7 @@ export type DailyRaidsCalculationViewModel = Omit<
   | "resourceByBattleId"
   | "sourcesByResource"
   | "eligibleBattleIds"
+  | "cheaperThanElite"
   | "realEnergyUsedToday"
   | "attemptsLeftByBattle"
   | "todaysAttempts"

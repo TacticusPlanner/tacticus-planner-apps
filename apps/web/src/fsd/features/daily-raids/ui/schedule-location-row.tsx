@@ -9,6 +9,7 @@ import {
   materialNeed,
   plannedRaidNeedForEntry,
 } from "../model/planned-raid-need"
+import { CheaperThanEliteBadge } from "./cheaper-than-elite-badge"
 import { ManualBattleBadge } from "./manual-battle"
 import { PlannedRaidNeedBadge } from "./planned-raid-need-badge"
 import { RaidLocationName } from "./raid-location-name"
@@ -54,6 +55,10 @@ export function ScheduleLocationRow({
           onShow={onShowLocation}
         />
         {location?.manual ? <ManualBattleBadge /> : null}
+        <CheaperThanEliteBadge
+          battleId={entry.battleId}
+          resourceId={entry.resourceId}
+        />
         {showsProgress ? null : (
           <PlannedRaidNeedBadge
             compact

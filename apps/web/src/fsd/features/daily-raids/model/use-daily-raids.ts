@@ -46,6 +46,7 @@ import { buildRaidsFilterBattles } from "./raids-filters/campaign-type"
 import { useRaidsFilters } from "./raids-filters/use-raids-filters"
 import { useScopedGoalPlan } from "./use-scoped-goal-plan"
 import { buildLocationsByBattleId } from "./daily-raid-locations"
+import { buildCheaperThanElite } from "./cheaper-than-elite"
 import { buildResourceSources } from "./plan-cell-alternatives"
 import type {
   DailyRaidResourceLabels,
@@ -315,6 +316,15 @@ export function useDailyRaids(
     () => new Set(battlesById.keys()),
     [battlesById]
   )
+  const cheaperThanElite = useMemo(
+    () =>
+      buildCheaperThanElite({
+        upgrades: upgradesById?.values() ?? [],
+        characters: charactersById?.values() ?? [],
+        battlesById,
+      }),
+    [upgradesById, charactersById, battlesById]
+  )
   const battleAttemptIndex = useMemo(
     () => buildBattleAttemptIndex(allBattlesById),
     [allBattlesById]
@@ -500,6 +510,7 @@ export function useDailyRaids(
           resourceByBattleId,
           sourcesByResource,
           eligibleBattleIds,
+          cheaperThanElite,
           realEnergyUsedToday,
           attemptsLeftByBattle,
           todaysAttempts,
@@ -519,6 +530,7 @@ export function useDailyRaids(
     battlesById,
     campaignDefinitions,
     charactersById,
+    cheaperThanElite,
     combineGoals,
     dailyEnergy,
     eligibilityReady,
