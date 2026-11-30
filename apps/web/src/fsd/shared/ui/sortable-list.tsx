@@ -5,7 +5,9 @@ import {
   closestCenter,
   DndContext,
   KeyboardSensor,
+  MouseSensor,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core"
@@ -111,6 +113,7 @@ export function SortableList<T>({
   getLabel,
   disabled = false,
   strategy = "vertical",
+  pressToDrag = false,
   accessibilityContainer,
 }: {
   items: T[]
@@ -125,14 +128,32 @@ export function SortableList<T>({
   disabled?: boolean
   /** How items shift while dragging; the committed `onReorder` order is the same either way. */
   strategy?: SortableListStrategy
+  /** For an item that is its own drag surface (the whole card, not a grip): a touch drag starts only
+   *  after a short press and hold, so a swipe across the items still scrolls the page. A mouse drag
+   *  still starts on movement. */
+  pressToDrag?: boolean
   /** Where the screen-reader instructions and live region render. Leave unset to render them next
    *  to the items; pass `document.body` where an element there would break the markup, such as a
    *  `<tbody>` (not inside a modal dialog, which hides the rest of the page from screen readers). */
   accessibilityContainer?: Element
 }) {
+  const pointer = useSensor(PointerSensor, {
+    activationConstraint: { distance: 8 },
+  })
+  const mouse = useSensor(MouseSensor, {
+    activationConstraint: { distance: 8 },
+  })
+  const touch = useSensor(TouchSensor, {
+    activationConstraint: { delay: 200, tolerance: 8 },
+  })
+  const keyboard = useSensor(KeyboardSensor, {
+    coordinateGetter: sortableKeyboardCoordinates,
+  })
+  // Always three slots (nulls are dropped), so the sensor list keeps one shape across renders.
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    pressToDrag ? mouse : pointer,
+    pressToDrag ? touch : null,
+    keyboard
   )
   const ids = items.map(getId)
   const { t } = useTranslation("common")

@@ -4,6 +4,7 @@ import type {
   CreateProjectRequest,
   MoveProjectGoalRequest,
   UpdateProjectGoalsRequest,
+  UpdateProjectOrderRequest,
   UpdateProjectRequest,
 } from "../model/types"
 
@@ -25,6 +26,13 @@ export function updateProject(
       body: request,
     })
   )
+}
+
+/** Sets the project list order: `projectIds` is every non-archived, non-default project in the new order (the
+ *  Default project always stays first). Display order only; goal priority is untouched. A stale set is a 409
+ *  `projectOrderSetMismatch` with the current order under `current`. */
+export function updateProjectOrder(request: UpdateProjectOrderRequest) {
+  return unwrap(apiClient().PUT("/api/v1/projects/order", { body: request }))
 }
 
 /** Permanently deletes a custom project. A goal whose only project this was moves to the Default project, or

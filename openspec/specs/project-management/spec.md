@@ -207,6 +207,36 @@ Project actions SHALL NOT render as an always-visible inline icon cluster. Edit,
 - **WHEN** the user activates Delete and then cancels the confirmation
 - **THEN** nothing is sent and the project is unchanged
 
+### Requirement: Projects can be reordered
+
+The non-archived projects other than the Default project SHALL be reorderable on `/plan/projects` from each card's menu and in a reorder mode. The menu SHALL offer **Move up** and **Move down** where the project has a neighbour, and **Move to top** where it would differ from Move up. The page toolbar SHALL offer a **Reorder** button on every screen size, disabled with fewer than two reorderable projects. It turns the list into compact drag cards and becomes **Done**. In that mode the whole card SHALL be the drag surface, for mouse, keyboard and touch; on touch a drag SHALL start after a press and hold, so a swipe still scrolls. The Default project SHALL be shown first and fixed, and archived projects SHALL be hidden. On mobile a Done bar SHALL stay pinned to the bottom of the screen. Outside the mode the cards SHALL carry no drag grip. The Default project SHALL stay first, with no list moves, and archived projects SHALL have none. With fewer than two reorderable projects nothing SHALL be offered, and the mode SHALL end by itself. A move SHALL show at once and be saved as the complete order (`PUT projects/order`). Leaving the mode SHALL commit nothing further. A failed save SHALL put the previous order back with an error toast, and a stale one (the projects changed on another device) SHALL also refresh the list. The order is display order only: it SHALL NOT change goal priority, and every list that shows projects in list order (the Goals project scope, Home) SHALL follow it.
+
+#### Scenario: Move a new project to the top
+
+- **GIVEN** projects A, B and C listed after the Default project
+- **WHEN** the user chooses Move to top on C's menu
+- **THEN** the list shows the Default project, then C, A, B, and keeps that order after a reload
+
+#### Scenario: Drag a project in the reorder mode
+
+- **WHEN** the user chooses Reorder and drags B's card onto A's place
+- **THEN** B is listed before A after the Default project, and choosing Done shows the full cards in that order
+
+#### Scenario: Touch scrolling still works in the reorder mode
+
+- **WHEN** a user on a phone swipes across the reorder cards without pressing and holding
+- **THEN** the page scrolls and no card is picked up
+
+#### Scenario: The Default project stays first
+
+- **WHEN** the projects page renders with several projects
+- **THEN** the Default project's menu offers no list moves, and in the reorder mode it is shown first and cannot be dragged
+
+#### Scenario: A failed save is undone
+
+- **WHEN** a reorder fails to save
+- **THEN** the previous order returns and an error toast explains it
+
 ### Requirement: A project is viewed on the Goals page scoped to that project
 
 The system SHALL NOT present a per-project goal detail route. A project's goals SHALL be viewed on the Goals page (`/plan/goals`) with that project selected in its project scope (see `goals-navigation`, "Goals project scope is URL state"). `/plan/projects/{id}` SHALL NOT be a route; it falls through to the app's existing not-found handling. Wherever another spec says "project detail route", "Project Detail", "a project's page", or "the detail route", it means the Goals page scoped to that project.
@@ -218,7 +248,7 @@ The system SHALL NOT present a per-project goal detail route. A project's goals 
 
 ### Requirement: The Projects row menu hosts every project-specific action
 
-Each non-archived project row's overflow menu on `/plan/projects` SHALL offer, in order: **Create goal**, **Manage goals**, **Move goals…** (only when the project holds at least one in-flight goal; see `project-goal-moves`), **Edit**, **Archive**, then **Delete** (the Default project offers neither Archive nor Delete; see "The Default project is permanent"). An archived project row's menu SHALL offer **Edit**, **Restore** and **Delete** only. Create goal SHALL open goal creation with that row's project preselected (see `goal-creation-entry-points`). Manage goals SHALL open the bulk membership surface for that row's project. Activating Create goal, Manage goals or Move goals… SHALL NOT navigate away from the Projects page.
+Each non-archived project row's overflow menu on `/plan/projects` SHALL offer, in order: **Create goal**, **Manage goals**, **Move goals…** (only when the project holds at least one in-flight goal; see `project-goal-moves`), the list moves **Move to top**, **Move up** and **Move down** (see "Projects can be reordered"), **Edit**, **Archive**, then **Delete** (the Default project offers neither Archive nor Delete; see "The Default project is permanent"). An archived project row's menu SHALL offer **Edit**, **Restore** and **Delete** only. Create goal SHALL open goal creation with that row's project preselected (see `goal-creation-entry-points`). Manage goals SHALL open the bulk membership surface for that row's project. Activating Create goal, Manage goals or Move goals… SHALL NOT navigate away from the Projects page.
 
 #### Scenario: A live project's menu lists the four actions
 
