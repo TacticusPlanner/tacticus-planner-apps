@@ -9,15 +9,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
-import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import {
   CampaignGroupedList,
-  flattenTodayLocations,
   groupRowsByUpgradeCampaign,
   LocationRow,
-  selectTodayRaids,
   MaterialDetailsProvider,
   TODAY_PLAN_JUMP_STATE,
   useDailyRaids,
@@ -28,6 +25,13 @@ import {
 } from "@/widgets/battle-preview"
 
 import { homeCardLimit } from "../../model/home-card-limit"
+import {
+  homeRememberedCounts,
+  listSkeletonShape,
+} from "../../model/remembered-count"
+import { useRememberedCount } from "../../model/use-remembered-count"
+import { homeRaidLocations } from "../../model/home-raid-locations"
+import { HomeListSkeleton } from "../home-list-skeleton"
 import { HomeLockedNodes } from "./home-locked-nodes"
 
 /** Home dashboard's Daily Raids widget: today's real (energy-budget) schedule for the account's Active
@@ -47,14 +51,22 @@ export function RaidsWidget() {
   // The battle dialog's open state lives outside this page, so a location's info button
   // re-renders only the dialog.
   const battleDialog = useCampaignBattleDialog()
+  const today = raids.status === "ready" ? homeRaidLocations(raids) : null
+  // As many placeholder rows as there were locations last time (none for a message), so the card
+  // doesn't grow on arrival.
+  const remembered = useRememberedCount(
+    homeRememberedCounts.raidLocations,
+    raids.status === "loading" ? null : (today?.locations.length ?? 0)
+  )
 
   const body = (() => {
     if (raids.status === "loading") {
       return (
-        <div className="flex flex-col gap-2" data-testid="home-raids-loading">
-          <Skeleton className="h-12 w-full rounded-lg" />
-          <Skeleton className="h-12 w-full rounded-lg" />
-        </div>
+        <HomeListSkeleton
+          data-testid="home-raids-loading"
+          rowClassName="rounded-lg"
+          {...listSkeletonShape(remembered, visibleLocations)}
+        />
       )
     }
     if (raids.status === "no-goals") {
@@ -88,22 +100,8 @@ export function RaidsWidget() {
       )
     }
 
-    const selection = selectTodayRaids({
-      todayEntries: raids.today.entries,
-      bonusEntries: raids.bonus.entries,
-      raidsLeftTodayEntries: raids.raidsLeftToday.entries,
-      attemptsLeftByBattle: raids.attemptsLeftByBattle,
-      dailyEnergy: raids.dailyEnergy,
-      realEnergyUsedToday: raids.realEnergyUsedToday,
-    })
-    // Mirrors Today: Bonus Raids take the plan's place once the daily energy limit is spent, or
-    // once every plan node is raided out while bonus raids are left.
-    const locations = flattenTodayLocations(
-      selection.bonusReplacesPlan
-        ? selection.bonusEntries
-        : selection.planEntries,
-      raids.attemptsLeftByBattle
-    )
+    if (today === null) return null
+    const { selection, locations } = today
     const limitCaption = (() => {
       if (selection.energyLimitReached)
         return (

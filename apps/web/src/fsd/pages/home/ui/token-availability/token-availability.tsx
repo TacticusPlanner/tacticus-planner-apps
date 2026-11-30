@@ -230,10 +230,13 @@ export function TokenAvailability() {
               className="flex flex-col items-center gap-1"
               key={index}
             >
+              {/* A ring's lines: label, count, countdown, and "Full in", which wraps to two
+                  lines in a phone's narrow column. */}
               <Skeleton className="size-14 rounded-full" />
               <Skeleton className="h-4 w-10 rounded-md" />
               <Skeleton className="h-3.5 w-8 rounded-md" />
               <Skeleton className="h-4 w-12 rounded-md" />
+              <Skeleton className="h-7.5 w-12 rounded-md sm:h-3.75" />
             </div>
           ))}
         </div>

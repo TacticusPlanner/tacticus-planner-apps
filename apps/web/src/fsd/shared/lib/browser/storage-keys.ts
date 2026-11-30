@@ -28,7 +28,14 @@ export const preferenceRecords = {
   ],
   dailies: ["quickFilters", "raidGrouping", "raidSort", "raidsFilters"],
   guildWar: ["zone", "level", "picksWar", "rarity", "cell"],
-  home: ["calendarView", "liveEventCount", "tokenCount"],
+  home: [
+    "calendarView",
+    "liveEventCount",
+    "tokenCount",
+    "upcomingEventCount",
+    "raidLocationCount",
+    "projectCount",
+  ],
   legendaryEvents: [
     "eventBoardLanes",
     "mobileLane",

@@ -69,7 +69,8 @@ function LiveEvents({ events }: { events: HomeEventsState }) {
     return (
       <div className="grid grid-cols-2 gap-2" data-testid="home-live-loading">
         {Array.from({ length: placeholders }, (_, index) => (
-          <Skeleton className="h-12 w-full rounded-xl" key={index} />
+          // A compact tile's height: two lines of text in its padding and border.
+          <Skeleton className="h-13 w-full rounded-xl" key={index} />
         ))}
       </div>
     )
