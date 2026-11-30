@@ -212,10 +212,9 @@ describe("reclaimRowNote", () => {
       catalog: [critHero("a"), critHero("b"), critHero("c"), critHero("d")],
       reserved: new Map([["rareCrit", new Map([[1, 3]])]]),
     })
-    expect(reclaimRowNote(result.stacks[0]!)).toEqual({
-      kind: "allReserved",
-      count: 3,
-    })
+    expect(result.stacks.map(reclaimRowNote)).toEqual([
+      { kind: "allReserved", count: 3 },
+    ])
   })
 
   it("keeps the item's reason, with the reserved copies, when some are free", () => {
@@ -224,10 +223,8 @@ describe("reclaimRowNote", () => {
       catalog: [critHero("a"), critHero("b"), critHero("c"), critHero("d")],
       reserved: new Map([["rareCrit", new Map([[1, 1]])]]),
     })
-    expect(reclaimRowNote(result.stacks[0]!)).toEqual({
-      kind: "reason",
-      reason: { kind: "needed", users: 3 },
-      reserved: 1,
-    })
+    expect(result.stacks.map(reclaimRowNote)).toEqual([
+      { kind: "reason", reason: { kind: "needed", users: 3 }, reserved: 1 },
+    ])
   })
 })

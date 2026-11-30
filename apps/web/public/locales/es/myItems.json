@@ -15,7 +15,7 @@
   "tour": {
     "tabs": {
       "title": "Tres vistas",
-      "content": "Piezas muestra cada objeto que tienes o llevas. Sugerencias muestra qué equipar con los objetos que ya tienes. Reclamar muestra los repuestos que puedes convertir en objetos recuperables sin perder nada que vayas a usar."
+      "content": "Piezas muestra cada objeto del juego, con lo que tienes o llevas. Sugerencias muestra qué equipar con los objetos que ya tienes. Reclamar muestra los repuestos que puedes convertir en objetos recuperables sin perder nada que vayas a usar."
     },
     "piecesFind": {
       "title": "Buscar un objeto",
@@ -74,7 +74,8 @@
         "slot": "Ranura",
         "rarity": "Rareza",
         "none": "Ninguno"
-      }
+      },
+      "owned": "Solo los que tienes"
     },
     "level": "Nv. {{level}}",
     "spare_one": "{{count}} de repuesto",
@@ -122,7 +123,8 @@
     "none": {
       "title": "Aún no hay objetos",
       "description": "Los objetos que encuentres o ganes aparecerán aquí tras la próxima sincronización."
-    }
+    },
+    "notOwned": "No lo tienes"
   },
   "suggestions": {
     "toolbar": {

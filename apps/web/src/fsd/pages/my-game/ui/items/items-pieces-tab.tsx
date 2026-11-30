@@ -13,6 +13,7 @@ import {
   piecesQueryNarrows,
 } from "../../model/items/pieces-query"
 import type { PiecesCharacterIndex } from "../../model/items/pieces-query"
+import { withUnownedItems } from "../../model/items/owned-items"
 import { usePiecesQuery } from "../../model/items/use-pieces-query"
 import { useItemsOutlet } from "./items-outlet"
 import { PieceDetailsDialog } from "./pieces/piece-details-dialog"
@@ -23,8 +24,9 @@ import type { PiecesFilterOptions } from "./pieces/pieces-toolbar"
 import { SyncNowButton } from "./sync-now-button"
 
 /**
- * My game > Items > Pieces: every item the player holds or a character wears, one card (or table
- * row) per item with each owned level, its spares and its wearers. A card opens the item's details.
+ * My game > Items > Pieces: every item in the game, one card (or table row) per item with each owned
+ * level, its spares and its wearers; items not owned are muted ("Owned only" hides them). A card
+ * opens the item's details.
  */
 export function ItemsPiecesTab() {
   const { t, i18n } = useTranslation(["myItems", "factions"])
@@ -86,20 +88,25 @@ export function ItemsPiecesTab() {
     }
   }, [owned.characters, factionName, unitName, i18n.language])
 
+  // Every item in the game, as Inventory > Upgrades lists every material; "Owned only" narrows it.
+  const allPieces = useMemo(
+    () => withUnownedItems(owned.pieces, itemsById),
+    [owned.pieces, itemsById]
+  )
   const groups = useMemo(
     () =>
       groupPieces(
-        filterPieces(owned.pieces, query, {
+        filterPieces(allPieces, query, {
           nameOf: itemName,
           characters,
           locale: i18n.language,
         }),
         query.group
       ),
-    [owned.pieces, query, itemName, characters, i18n.language]
+    [allPieces, query, itemName, characters, i18n.language]
   )
   const selected = query.piece
-    ? owned.pieces.find((piece) => piece.item.id === query.piece)
+    ? allPieces.find((piece) => piece.item.id === query.piece)
     : undefined
 
   if (owned.pieces.length === 0) {

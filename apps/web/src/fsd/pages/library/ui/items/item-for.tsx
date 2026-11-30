@@ -1,24 +1,24 @@
 import { Link } from "react-router"
-import { characterIcon, factionIcon } from "@workspace/game-catalog"
+import { characterIcon } from "@workspace/game-catalog"
 import type {
   CharacterStorageModel,
   EquipmentStorageModel,
 } from "@workspace/game-catalog"
 
 import { UnitPortrait, unitLibraryPath } from "@/entities/unit"
-import { EntityIcon } from "@/shared/ui"
+import { AllowedFactionsChip } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
 /**
  * Who can use an item: a relic's characters (each linking to its Library page) or the item's
- * factions. `compact` shows icons only, up to three, for a list card; nothing when the item is for
+ * factions as the Allowed factions chip. `compact` (a list card) shows up to three faces and a chip
+ * without its own hint; nothing when the item is for
  * every faction or for no one. An item with no factions and no characters can't be worn by anyone
  * (the catalog gives a character an item only through one of the two lists).
  */
 export function ItemFor({
   item,
   charactersById,
-  factionName,
   factionCount,
   compact = false,
   everyoneLabel,
@@ -26,7 +26,6 @@ export function ItemFor({
 }: {
   item: EquipmentStorageModel
   charactersById: ReadonlyMap<string, CharacterStorageModel>
-  factionName: (id: string) => string
   factionCount: number
   compact?: boolean
   everyoneLabel?: string
@@ -85,28 +84,12 @@ export function ItemFor({
       <p className="text-sm text-muted-foreground">{everyoneLabel}</p>
     ) : null
   }
-  const shown = item.allowedFactions.slice(0, limit)
+  // A list card is a link that opens the item, so its chip has no hint of its own.
   return (
-    <ul
-      className={
-        compact ? "flex items-center gap-1" : "flex flex-wrap gap-x-4 gap-y-2"
-      }
-    >
-      {shown.map((id) => (
-        <li className="flex items-center gap-1.5 text-sm" key={id}>
-          <EntityIcon
-            alt={compact ? factionName(id) : ""}
-            size="icon"
-            src={factionIcon(id)}
-          />
-          {compact ? null : factionName(id)}
-        </li>
-      ))}
-      {item.allowedFactions.length > shown.length ? (
-        <li className="text-xs text-muted-foreground tabular-nums">
-          +{item.allowedFactions.length - shown.length}
-        </li>
-      ) : null}
-    </ul>
+    <AllowedFactionsChip
+      className="self-start"
+      factions={item.allowedFactions}
+      interactive={!compact}
+    />
   )
 }

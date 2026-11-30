@@ -15,7 +15,7 @@
   "tour": {
     "tabs": {
       "title": "Three views",
-      "content": "Pieces lists every item you hold or wear. Suggestions shows what to equip with items you already have. Reclaim shows the spares you can turn into salvage without losing anything you'd use."
+      "content": "Pieces lists every item in the game, with what you hold or wear. Suggestions shows what to equip with items you already have. Reclaim shows the spares you can turn into salvage without losing anything you'd use."
     },
     "piecesFind": {
       "title": "Find an item",
@@ -74,7 +74,8 @@
         "slot": "Slot",
         "rarity": "Rarity",
         "none": "None"
-      }
+      },
+      "owned": "Owned only"
     },
     "level": "Lv {{level}}",
     "spare_one": "{{count}} spare",
@@ -122,7 +123,8 @@
     "none": {
       "title": "No items yet",
       "description": "Items you find or win show up here after your next sync."
-    }
+    },
+    "notOwned": "Not owned"
   },
   "suggestions": {
     "toolbar": {

@@ -74,7 +74,7 @@ describe("library items query", () => {
 })
 
 describe("sortLibraryItems / groupLibraryItems", () => {
-  it("orders by slot, then highest rarity, then name, and groups that order", () => {
+  it("orders by slot, then highest rarity, then name, and groups that order (relics first)", () => {
     const sorted = sortLibraryItems(items, (entry) => entry.name, "en")
     expect(sorted.map((entry) => entry.id)).toEqual([
       "blade",
@@ -86,7 +86,7 @@ describe("sortLibraryItems / groupLibraryItems", () => {
       "I_Block",
     ])
     expect(groupLibraryItems(sorted, "rarity").map((g) => g.key)).toEqual([
-      "Mythic",
+      "relic",
       "Epic",
       "Rare",
     ])

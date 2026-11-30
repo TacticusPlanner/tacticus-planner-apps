@@ -15,7 +15,7 @@
   "tour": {
     "tabs": {
       "title": "Drei Ansichten",
-      "content": "Stücke zeigt jeden Gegenstand, den du hast oder trägst. Vorschläge zeigt, was du mit deinen Gegenständen ausrüsten kannst. Wiederverwerten zeigt die Ersatzstücke, die du zu Bergungsgut machen kannst, ohne etwas zu verlieren, das du brauchst."
+      "content": "Stücke zeigt jeden Gegenstand im Spiel, mit dem, was du hast oder trägst. Vorschläge zeigt, was du mit deinen Gegenständen ausrüsten kannst. Wiederverwerten zeigt die Ersatzstücke, die du zu Bergungsgut machen kannst, ohne etwas zu verlieren, das du brauchst."
     },
     "piecesFind": {
       "title": "Gegenstand finden",
@@ -74,7 +74,8 @@
         "slot": "Platz",
         "rarity": "Seltenheit",
         "none": "Keine"
-      }
+      },
+      "owned": "Nur im Besitz"
     },
     "level": "St. {{level}}",
     "spare_one": "{{count}} Ersatz",
@@ -122,7 +123,8 @@
     "none": {
       "title": "Noch keine Gegenstände",
       "description": "Gegenstände, die du findest oder gewinnst, erscheinen nach der nächsten Synchronisierung hier."
-    }
+    },
+    "notOwned": "Nicht im Besitz"
   },
   "suggestions": {
     "toolbar": {

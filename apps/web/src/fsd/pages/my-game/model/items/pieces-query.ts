@@ -1,7 +1,12 @@
 import type { Rarity } from "@workspace/game-domain"
-import { rarityOrder, rarityRank } from "@workspace/game-domain"
+import { rarityOrder } from "@workspace/game-domain"
 
-import { ITEM_SLOT_TYPES, itemSlotRank } from "@/shared/equipment"
+import {
+  ITEM_SLOT_TYPES,
+  compareItemRarityGroups,
+  itemRarityGroup,
+  itemSlotRank,
+} from "@/shared/equipment"
 
 import { comparePieces } from "./owned-items"
 import type { CatalogItem, OwnedPiece } from "./owned-items"
@@ -24,6 +29,8 @@ export type PiecesQuery = {
   relic: boolean
   /** Items with at least one spare copy. */
   spares: boolean
+  /** Items the player holds or wears (off: every item in the game). */
+  owned: boolean
   layout: PiecesLayout
   group: PiecesGroup
   /** The item whose details are open. */
@@ -38,6 +45,7 @@ export const DEFAULT_PIECES_QUERY: PiecesQuery = {
   character: [],
   relic: false,
   spares: false,
+  owned: false,
   layout: "cards",
   group: "slot",
   piece: null,
@@ -52,6 +60,7 @@ export const CLEARED_PIECES_FILTERS: Partial<PiecesQuery> = {
   character: [],
   relic: false,
   spares: false,
+  owned: false,
 }
 
 /** The Filters panel's fields, cleared (the search stays). */
@@ -62,6 +71,7 @@ export const CLEARED_PIECES_PANEL: Partial<PiecesQuery> = {
   character: [],
   relic: false,
   spares: false,
+  owned: false,
 }
 
 /** Reads the query from the URL; unknown values are dropped. */
@@ -78,6 +88,7 @@ export function readPiecesQuery(params: URLSearchParams): PiecesQuery {
     character: readList(params, "character"),
     relic: readFlag(params, "relic"),
     spares: readFlag(params, "spares"),
+    owned: readFlag(params, "owned"),
     layout: readOneOf(params.get("layout"), PIECES_LAYOUTS, "cards"),
     group: readOneOf(params.get("group"), PIECES_GROUPS, "slot"),
     piece: params.get("piece") || null,
@@ -94,6 +105,7 @@ export const writePiecesQuery = (
  *  with a value (the search is counted apart). */
 export function activePiecesFilterCount(query: PiecesQuery): number {
   return [
+    query.owned,
     query.spares,
     query.relic,
     ...[query.rarity, query.slot, query.faction, query.character].map(
@@ -146,11 +158,12 @@ export function filterPieces<Item extends CatalogItem>(
   const search = query.q.trim().toLocaleLowerCase(locale)
   return pieces
     .filter(
-      ({ item, spare }) =>
+      ({ item, spare, worn }) =>
         (search === "" ||
           nameOf(item).toLocaleLowerCase(locale).includes(search)) &&
         (!query.relic || item.isRelic) &&
         (!query.spares || spare > 0) &&
+        (!query.owned || spare + worn > 0) &&
         (query.rarity.length === 0 || query.rarity.includes(item.rarity)) &&
         (query.slot.length === 0 || query.slot.includes(item.type)) &&
         (query.faction.length === 0 ||
@@ -166,12 +179,13 @@ export function filterPieces<Item extends CatalogItem>(
 }
 
 export type PiecesGroupEntry<Item extends CatalogItem> = {
-  /** The slot type or rarity the group is for; "all" when not grouped. */
+  /** The slot type, rarity or "relic" the group is for; "all" when not grouped. */
   key: string
   pieces: OwnedPiece<Item>[]
 }
 
-/** The pieces in groups: by slot type (in slot order), by rarity (highest first), or one group. */
+/** The pieces in groups: by slot type (in slot order), by rarity (relics in their own group above
+ *  Mythic, then highest first), or one group. */
 export function groupPieces<Item extends CatalogItem>(
   pieces: readonly OwnedPiece<Item>[],
   group: PiecesGroup
@@ -179,7 +193,7 @@ export function groupPieces<Item extends CatalogItem>(
   if (group === "none")
     return pieces.length > 0 ? [{ key: "all", pieces: [...pieces] }] : []
   const keyOf = (piece: OwnedPiece<Item>) =>
-    group === "slot" ? piece.item.type : piece.item.rarity
+    group === "slot" ? piece.item.type : itemRarityGroup(piece.item)
   const groups = new Map<string, OwnedPiece<Item>[]>()
   for (const piece of pieces) {
     const key = keyOf(piece)
@@ -190,6 +204,6 @@ export function groupPieces<Item extends CatalogItem>(
     .toSorted((a, b) =>
       group === "slot"
         ? itemSlotRank(a.key) - itemSlotRank(b.key)
-        : rarityRank(b.key as Rarity) - rarityRank(a.key as Rarity)
+        : compareItemRarityGroups(a.key, b.key)
     )
 }

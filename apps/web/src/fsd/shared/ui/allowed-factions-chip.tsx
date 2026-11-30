@@ -15,12 +15,16 @@ export function AllowedFactionsChip({
   factions,
   note,
   className,
+  interactive = true,
   "data-testid": testId = "allowed-factions",
 }: {
   factions: Iterable<string> | undefined
   /** A line under the factions in the hint, and in the chip's accessible name. */
   note?: string
   className?: string
+  /** False inside a control that already opens the full list (a card that opens details): the
+   *  same pill without its own hint, since a button can't hold another button. */
+  interactive?: boolean
   "data-testid"?: string
 }) {
   const { t } = useTranslation(["common", "factions"])
@@ -33,37 +37,14 @@ export function AllowedFactionsChip({
   const phone = allowedFactionsPreview(set, nameOf, 1)
   const heading = t("common:allowedFactions.label")
   const names = all.map((entry) => entry.name).join(", ")
-  return (
-    <HintTrigger
-      className={cn(
-        "h-8 shrink-0 gap-1.5 rounded-2xl border bg-muted/30 px-2.5 text-sm text-muted-foreground pointer-coarse:min-h-10",
-        className
-      )}
-      data-testid={testId}
-      hint={
-        <span className="grid gap-1.5">
-          <span className="font-medium">{heading}</span>
-          <ul className="grid gap-1">
-            {all.map(({ faction, name }) => (
-              <li
-                className="flex items-center gap-2"
-                data-faction={faction}
-                key={faction}
-              >
-                <EntityIcon alt="" size="icon-md" src={factionIcon(faction)} />
-                {name}
-              </li>
-            ))}
-          </ul>
-          {note === undefined ? null : <span>{note}</span>}
-        </span>
-      }
-      label={
-        note === undefined
-          ? `${heading}: ${names}`
-          : `${heading}: ${names}. ${note}`
-      }
-    >
+  const label =
+    note === undefined
+      ? `${heading}: ${names}`
+      : `${heading}: ${names}. ${note}`
+  const chipClassName =
+    "h-8 shrink-0 gap-1.5 rounded-2xl border bg-muted/30 px-2.5 text-sm text-muted-foreground"
+  const content = (
+    <>
       <span aria-hidden className="max-sm:hidden">
         {t("common:allowedFactions.short")}
       </span>
@@ -88,6 +69,44 @@ export function AllowedFactionsChip({
           {t("common:allowedFactions.more", { count: phone.more })}
         </span>
       ) : null}
+    </>
+  )
+  if (!interactive) {
+    return (
+      <span
+        className={cn("inline-flex items-center", chipClassName, className)}
+        data-testid={testId}
+      >
+        <span className="sr-only">{label}</span>
+        {content}
+      </span>
+    )
+  }
+  return (
+    <HintTrigger
+      className={cn(chipClassName, "pointer-coarse:min-h-10", className)}
+      data-testid={testId}
+      hint={
+        <span className="grid gap-1.5">
+          <span className="font-medium">{heading}</span>
+          <ul className="grid gap-1">
+            {all.map(({ faction, name }) => (
+              <li
+                className="flex items-center gap-2"
+                data-faction={faction}
+                key={faction}
+              >
+                <EntityIcon alt="" size="icon-md" src={factionIcon(faction)} />
+                {name}
+              </li>
+            ))}
+          </ul>
+          {note === undefined ? null : <span>{note}</span>}
+        </span>
+      }
+      label={label}
+    >
+      {content}
     </HintTrigger>
   )
 }

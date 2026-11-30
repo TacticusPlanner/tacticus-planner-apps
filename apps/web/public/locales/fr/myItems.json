@@ -15,7 +15,7 @@
   "tour": {
     "tabs": {
       "title": "Trois vues",
-      "content": "Pièces liste chaque objet que vous possédez ou portez. Suggestions montre quoi équiper avec vos objets. Recycler montre les doublons à transformer en rebut sans rien perdre d'utile."
+      "content": "Pièces liste chaque objet du jeu, avec ceux que vous possédez ou portez. Suggestions montre quoi équiper avec vos objets. Recycler montre les doublons à transformer en rebut sans rien perdre d'utile."
     },
     "piecesFind": {
       "title": "Trouver un objet",
@@ -74,7 +74,8 @@
         "slot": "Emplacement",
         "rarity": "Rareté",
         "none": "Aucun"
-      }
+      },
+      "owned": "Possédés seulement"
     },
     "level": "Niv. {{level}}",
     "spare_one": "{{count}} en double",
@@ -122,7 +123,8 @@
     "none": {
       "title": "Pas encore d'objets",
       "description": "Les objets trouvés ou gagnés apparaîtront ici après la prochaine synchronisation."
-    }
+    },
+    "notOwned": "Non possédé"
   },
   "suggestions": {
     "toolbar": {

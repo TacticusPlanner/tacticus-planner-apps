@@ -1,7 +1,12 @@
 import type { Rarity } from "@workspace/game-domain"
 import { rarityOrder, rarityRank } from "@workspace/game-domain"
 
-import { ITEM_SLOT_TYPES, itemSlotRank } from "@/shared/equipment"
+import {
+  ITEM_SLOT_TYPES,
+  compareItemRarityGroups,
+  itemRarityGroup,
+  itemSlotRank,
+} from "@/shared/equipment"
 import {
   firstDifference,
   readFlag,
@@ -146,7 +151,8 @@ export function filterLibraryItems<Item extends LibraryItem>(
   )
 }
 
-/** Items in groups by slot or rarity (keeping their order), or one group. */
+/** Items in groups by slot or rarity (relics in their own group above Mythic), keeping their order,
+ *  or one group. */
 export function groupLibraryItems<Item extends LibraryItem>(
   items: readonly Item[],
   group: LibraryItemGroup
@@ -155,7 +161,7 @@ export function groupLibraryItems<Item extends LibraryItem>(
     return items.length > 0 ? [{ key: "all", items: [...items] }] : []
   const groups = new Map<string, Item[]>()
   for (const item of items) {
-    const key = group === "slot" ? item.type : item.rarity
+    const key = group === "slot" ? item.type : itemRarityGroup(item)
     groups.set(key, [...(groups.get(key) ?? []), item])
   }
   return [...groups]
@@ -163,7 +169,7 @@ export function groupLibraryItems<Item extends LibraryItem>(
     .toSorted((a, b) =>
       group === "slot"
         ? itemSlotRank(a.key) - itemSlotRank(b.key)
-        : rarityRank(b.key as Rarity) - rarityRank(a.key as Rarity)
+        : compareItemRarityGroups(a.key, b.key)
     )
 }
 

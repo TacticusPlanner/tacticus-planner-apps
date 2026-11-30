@@ -67,8 +67,8 @@ const optionIcon = (src: string | undefined) => (
 )
 
 /**
- * The Pieces tab's toolbar (ui-style-guide rule 2). Find: search, Filters ("Spares only" and
- * "Relics only" switches, then Rarity, Slot, Faction and Character, in a popover; a sheet on phones)
+ * The Pieces tab's toolbar (ui-style-guide rule 2). Find: search, Filters ("Owned only", "Spares
+ * only" and "Relics only" switches, then Rarity, Slot, Faction and Character, in a popover; a sheet on phones)
  * and, while anything narrows the list, Clear filters. View: Layout (Cards / Table) and Group by
  * (None / Slot / Rarity).
  */
@@ -148,31 +148,27 @@ export function PiecesToolbar({ query, update, options }: ToolbarProps) {
   )
 }
 
-const SWITCHES = ["spares", "relic"] as const
+const SWITCHES = ["owned", "spares", "relic"] as const
 
-/** "Spares only" and "Relics only" switches, then Rarity, Slot, Faction and Character, several of
- *  each at once. */
+const SWITCH_LABELS = {
+  owned: "pieces.toolbar.owned",
+  spares: "pieces.toolbar.spares",
+  relic: "pieces.toolbar.relics",
+} as const
+
+/** "Owned only", "Spares only" and "Relics only" switches, then Rarity, Slot, Faction and
+ *  Character, several of each at once. */
 function PiecesFilterFields({ query, update, options }: ToolbarProps) {
   const { t } = useTranslation(["myItems", "progression", "gameUi"])
   return (
     <div className="grid gap-3" data-testid="items-pieces-filter-fields">
       {SWITCHES.map((key) => (
-        <FilterField
-          inline
-          key={key}
-          label={t(
-            key === "spares" ? "pieces.toolbar.spares" : "pieces.toolbar.relics"
-          )}
-        >
+        <FilterField inline key={key} label={t(SWITCH_LABELS[key])}>
           {({ id }) => (
             <Switch
               checked={query[key]}
               id={id}
-              onCheckedChange={(checked) =>
-                update(
-                  key === "spares" ? { spares: checked } : { relic: checked }
-                )
-              }
+              onCheckedChange={(checked) => update({ [key]: checked })}
             />
           )}
         </FilterField>
