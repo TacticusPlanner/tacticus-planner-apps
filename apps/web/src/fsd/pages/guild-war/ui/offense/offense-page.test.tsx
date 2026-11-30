@@ -497,12 +497,12 @@ describe("OffensePage", () => {
     // The season's pool, each board by its picture cropped to its battle grid.
     expect(within(maps).getAllByRole("radio")).toHaveLength(4)
     const board = within(maps).getByRole("radio", { name: "Map 2" })
-    expect(within(board).getByTestId("guild-war-board-art")).toHaveAttribute(
+    expect(within(board).getByTestId("battle-board-art")).toHaveAttribute(
       "href",
       "/game_catalog/curated/guild_war_boards/C1_37.webp"
     )
     // A tile marks only C1_37's 5 attacker, 5 defender and 5 blocked hexes, and names the board.
-    expect(within(board).getAllByTestId("guild-war-board-hex")).toHaveLength(15)
+    expect(within(board).getAllByTestId("battle-board-hex")).toHaveLength(15)
     expect(board).toHaveTextContent("C1_37")
     await user.click(board)
     expect(board).toHaveAttribute("data-state", "on")
@@ -515,19 +515,19 @@ describe("OffensePage", () => {
       "EC1_09"
     )
     const large = within(viewer).getByRole("img", { name: "Map 1" })
-    expect(within(large).getByTestId("guild-war-board-art")).toHaveAttribute(
+    expect(within(large).getByTestId("battle-board-art")).toHaveAttribute(
       "href",
       "/game_catalog/curated/guild_war_boards_large/EC1_09.webp"
     )
     // EC1_09's spawn set 2: five attacker hexes, with a legend for what the fills mean.
     expect(
       within(large)
-        .getAllByTestId("guild-war-board-hex")
+        .getAllByTestId("battle-board-hex")
         .filter((hex) => hex.getAttribute("data-hex") === "attacker")
     ).toHaveLength(5)
-    expect(
-      within(viewer).getByTestId("guild-war-board-legend")
-    ).toHaveTextContent("Your deployment")
+    expect(within(viewer).getByTestId("battle-board-legend")).toHaveTextContent(
+      "Your deployment"
+    )
     await user.click(within(viewer).getByRole("button", { name: "Next map" }))
     expect(
       within(viewer).getByRole("button", { name: "Picked" })

@@ -1,8 +1,16 @@
-import type { GuildWarSeason } from "../lib/season"
+import type { GuildWarSeasonStorageModel } from "@workspace/game-catalog"
 
-export type GuildWarBoard = NonNullable<GuildWarSeason["maps"][number]["board"]>
+/**
+ * A battle board's grid as the game catalog serves it: the logical grid (`columns` x `rows`, row 0
+ * on the attacker's side), each hex's terrain, elevation and whether it is blocked, the visual board
+ * the art draws around it, and the hexes each side deploys on. Served on the Guild War map pool
+ * today; any board the catalog serves later has the same shape.
+ */
+export type BattleBoardGrid = NonNullable<
+  GuildWarSeasonStorageModel["maps"][number]["board"]
+>
 
-/** The board art is square; the overlay works on it at this width, whatever size it is shipped at. */
+/** The board art is square; the geometry works on it at this width, whatever size it is shipped at. */
 export const BOARD_ART_SIZE = 512
 
 /**
@@ -14,7 +22,7 @@ export const BOARD_ART_SIZE = 512
  * camera looks down at an angle, so a row is not as tall as a regular hex would be. Fitted against
  * the game: 13x15 to the deploy screen's deployment hexes, mapped onto its art, and 13x14 to its
  * art's border notches (one per row, half a column outside the grid) and raised platform rims. A
- * size not listed gets no overlay.
+ * size not listed (the 11x12 PvP boards) gets no geometry.
  */
 const ART_FITS: Record<
   string,
@@ -42,7 +50,7 @@ const ART_FITS: Record<
   },
 }
 
-// Elevation 2 is the ground; water sits a level below it, platforms one or two above.
+/** Elevation 2 is the ground; water sits a level below it, platforms one or two above. */
 const GROUND = 2
 // The picture is cropped to the grid plus half a hex on every side.
 const MARGIN_HEXES = 0.5
@@ -58,9 +66,16 @@ interface BoardHex {
   points: string
 }
 
-export interface BoardOverlay {
+interface BoardViewBox {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+interface BoardGeometry {
   /** The part of the art to show: the grid and its margin, at `BOARD_ART_SIZE`. */
-  viewBox: { x: number; y: number; width: number; height: number }
+  viewBox: BoardViewBox
   hexes: BoardHex[]
 }
 
@@ -73,7 +88,9 @@ const round = (value: number) => Math.round(value * 10) / 10
  * frames the grid. Undefined for a board whose art size has no fit, so the caller shows the plain
  * picture.
  */
-export function boardOverlay(board: GuildWarBoard): BoardOverlay | undefined {
+export function boardGeometry(
+  board: BattleBoardGrid
+): BoardGeometry | undefined {
   const fit = ART_FITS[`${board.visualColumns}x${board.visualRows}`]
   if (!fit) return undefined
 
@@ -87,7 +104,7 @@ export function boardOverlay(board: GuildWarBoard): BoardOverlay | undefined {
       .slice(0, board.attackerSpawns.length)
       .map((cell) => cellKey(cell.column, cell.row))
   )
-  const kindOf = (tile: GuildWarBoard["tiles"][number]): BoardHexKind => {
+  const kindOf = (tile: BattleBoardGrid["tiles"][number]): BoardHexKind => {
     const key = cellKey(tile.column, tile.row)
     if (attackers.has(key)) return "attacker"
     if (defenders.has(key)) return "defender"
@@ -151,9 +168,7 @@ export function boardOverlay(board: GuildWarBoard): BoardOverlay | undefined {
  * centred on it, so the whole grid shows with the art around it filling the sides (no letterbox),
  * kept on the art.
  */
-export function squareViewBox(
-  viewBox: BoardOverlay["viewBox"]
-): BoardOverlay["viewBox"] {
+export function squareViewBox(viewBox: BoardViewBox): BoardViewBox {
   const side = Math.min(BOARD_ART_SIZE, Math.max(viewBox.width, viewBox.height))
   const clamp = (start: number) =>
     Math.min(BOARD_ART_SIZE - side, Math.max(0, start))
