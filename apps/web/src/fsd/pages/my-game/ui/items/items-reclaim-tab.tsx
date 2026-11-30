@@ -13,7 +13,10 @@ import {
   groupReclaimStacks,
 } from "../../model/items/reclaim-query"
 import type { ReclaimQuery } from "../../model/items/reclaim-query"
-import { itemCharacterIndex } from "../../model/items/pieces-query"
+import {
+  factionFilterOptions,
+  itemCharacterIndex,
+} from "../../model/items/pieces-query"
 import { suggestedCopies } from "../../model/items/suggestions"
 import { useReclaimQuery } from "../../model/items/use-reclaim-query"
 import { useItemsOutlet } from "./items-outlet"
@@ -42,14 +45,16 @@ export function ItemsReclaimTab() {
     [owned, charactersById, itemsById, suggestions]
   )
   const characters = useMemo(
-    () => itemCharacterIndex(owned.characters),
-    [owned.characters]
+    () => itemCharacterIndex(owned.characters, charactersById.values()),
+    [owned.characters, charactersById]
   )
   const factions = useMemo(
     () =>
-      [...new Set(owned.characters.map((c) => c.faction))]
-        .map((id) => ({ id, name: t(`factions:${id}`, { defaultValue: id }) }))
-        .toSorted((a, b) => a.name.localeCompare(b.name, i18n.language)),
+      factionFilterOptions(
+        owned.characters,
+        (id) => t(`factions:${id}`, { defaultValue: id }),
+        i18n.language
+      ),
     [owned.characters, t, i18n.language]
   )
   const groups = useMemo(

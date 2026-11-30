@@ -124,19 +124,36 @@ export type PiecesCharacterIndex = ReadonlyMap<
   { faction: string; eligible: ReadonlySet<string> }
 >
 
-/** Each owned character's faction and the item ids its slots may take, for the item filters. */
+/** Each owned character's faction and the item ids its slots may take, for the item filters. The
+ *  catalog's other characters add only their faction (no item ids), so an item unique to a
+ *  character the player doesn't own still has a faction. */
 export function itemCharacterIndex(
-  characters: readonly Pick<OwnedCharacter, "id" | "faction" | "eligible">[]
+  characters: readonly Pick<OwnedCharacter, "id" | "faction" | "eligible">[],
+  catalogCharacters: Iterable<{ id: string; faction: string }> = []
 ): PiecesCharacterIndex {
-  return new Map(
-    characters.map((character) => [
-      character.id,
-      {
-        faction: character.faction,
-        eligible: new Set(character.eligible.flatMap((slot) => [...slot])),
-      },
-    ])
-  )
+  const index = new Map<
+    string,
+    { faction: string; eligible: ReadonlySet<string> }
+  >()
+  for (const character of catalogCharacters)
+    index.set(character.id, { faction: character.faction, eligible: new Set() })
+  for (const character of characters)
+    index.set(character.id, {
+      faction: character.faction,
+      eligible: new Set(character.eligible.flatMap((slot) => [...slot])),
+    })
+  return index
+}
+
+/** The owned characters' factions as filter options, named and in name order. */
+export function factionFilterOptions(
+  characters: readonly Pick<OwnedCharacter, "faction">[],
+  factionName: (id: string) => string,
+  locale: string
+): { id: string; name: string }[] {
+  return [...new Set(characters.map((character) => character.faction))]
+    .map((id) => ({ id, name: factionName(id) }))
+    .toSorted((a, b) => a.name.localeCompare(b.name, locale))
 }
 
 /** The factions an item is for: its allowed factions, or the factions of the characters it is

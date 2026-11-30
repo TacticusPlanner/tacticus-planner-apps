@@ -8,6 +8,7 @@ import { useUnitName } from "@/shared/unit-name"
 
 import {
   CLEARED_PIECES_FILTERS,
+  factionFilterOptions,
   filterPieces,
   groupPieces,
   itemCharacterIndex,
@@ -30,7 +31,7 @@ import { SyncNowButton } from "./sync-now-button"
  */
 export function ItemsPiecesTab() {
   const { t, i18n } = useTranslation(["myItems", "factions"])
-  const { owned, itemsById } = useItemsOutlet()
+  const { owned, itemsById, charactersById } = useItemsOutlet()
   const { query, update } = usePiecesQuery()
   const itemName = useItemName()
   const slotName = useItemSlotName()
@@ -45,8 +46,8 @@ export function ItemsPiecesTab() {
   )
 
   const characters = useMemo(
-    () => itemCharacterIndex(owned.characters),
-    [owned.characters]
+    () => itemCharacterIndex(owned.characters, charactersById.values()),
+    [owned.characters, charactersById]
   )
 
   const context: PiecesListContext = useMemo(() => {
@@ -70,9 +71,11 @@ export function ItemsPiecesTab() {
     const byName = (a: { name: string }, b: { name: string }) =>
       a.name.localeCompare(b.name, i18n.language)
     return {
-      factions: [...new Set(owned.characters.map((c) => c.faction))]
-        .map((id) => ({ id, name: factionName(id) }))
-        .toSorted(byName),
+      factions: factionFilterOptions(
+        owned.characters,
+        factionName,
+        i18n.language
+      ),
       characters: owned.characters
         .map((c) => ({ id: c.id, name: unitName(c.id) }))
         .toSorted(byName),
@@ -100,7 +103,9 @@ export function ItemsPiecesTab() {
     ? allPieces.find((piece) => piece.item.id === query.piece)
     : undefined
 
-  if (owned.pieces.length === 0) {
+  // Only an empty catalog leaves nothing to list: with no items owned yet, every item still shows
+  // (muted), and "Owned only" falls to the no-match state below.
+  if (allPieces.length === 0) {
     return (
       <EmptyState
         actions={<SyncNowButton />}

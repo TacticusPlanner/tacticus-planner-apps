@@ -77,7 +77,10 @@ const projectState = vi.hoisted(() => ({
 vi.mock("@/entities/project", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/project")>()),
   useProjects: () => ({
-    projects: [{ id: "p1", name: "Raids", color: "blue", goalCount: 1 }],
+    projects: [
+      { projectId: "p1", name: "Raids", color: "blue", goalCount: 1 },
+      { projectId: "p2", name: "Empty", color: "red", goalCount: 0 },
+    ],
     fetchState: { status: "success" },
     loading: false,
   }),
@@ -144,8 +147,22 @@ describe("InventoryAscensionTab", () => {
     unmount()
 
     projectState.projectId = "p1"
-    render(<InventoryAscensionTab />)
+    const raids = render(<InventoryAscensionTab />)
+    expect(screen.getByTestId("inventory-ascension-project")).toHaveTextContent(
+      "Raids"
+    )
     expect(planScope.goalIds.at(-1)).toEqual(["g1"])
+    raids.unmount()
+
+    // A project with no goals needs nothing, rather than everything.
+    projectState.projectId = "p2"
+    const empty = render(<InventoryAscensionTab />)
+    expect(planScope.goalIds.at(-1)).toEqual([])
+    empty.unmount()
+
+    projectState.projectId = undefined
+    render(<InventoryAscensionTab />)
+    expect(planScope.goalIds.at(-1)).toBeNull()
   })
 
   it("adds the XP books up and prices what the goals still need in the planned rarity", async () => {

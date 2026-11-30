@@ -6,8 +6,10 @@ import type { CatalogItem, OwnedPiece } from "./owned-items"
 import {
   DEFAULT_PIECES_QUERY,
   activePiecesFilterCount,
+  factionFilterOptions,
   filterPieces,
   groupPieces,
+  itemCharacterIndex,
   itemFactions,
   piecesQueryNarrows,
   readPiecesQuery,
@@ -127,6 +129,56 @@ describe("itemFactions", () => {
   it("takes the item's factions, or those of the characters a relic is for", () => {
     expect(itemFactions(block, characters)).toEqual(["Orks"])
     expect(itemFactions(relic, characters)).toEqual(["Ultramarines"])
+  })
+
+  it("finds the faction of a relic's character the player doesn't own in the catalog", () => {
+    const index = itemCharacterIndex(
+      [],
+      [{ id: "ultraTitus", faction: "Ultramarines" }]
+    )
+    expect(itemFactions(relic, index)).toEqual(["Ultramarines"])
+    expect(index.get("ultraTitus")?.eligible.size).toBe(0)
+    expect(itemFactions(relic, itemCharacterIndex([]))).toEqual([])
+  })
+})
+
+describe("factionFilterOptions", () => {
+  it("names each owned faction once, in name order", () => {
+    expect(
+      factionFilterOptions(
+        [{ faction: "Orks" }, { faction: "Ultramarines" }, { faction: "Orks" }],
+        (id) => (id === "Orks" ? "Zz Orks" : id),
+        "en"
+      )
+    ).toEqual([
+      { id: "Ultramarines", name: "Ultramarines" },
+      { id: "Orks", name: "Zz Orks" },
+    ])
+  })
+})
+
+describe("withUnownedItems", () => {
+  it("adds catalog items not owned once, after the owned ones", () => {
+    const unowned = testItem("unowned", { name: "Bolt Pistol" })
+    const all = withUnownedItems(
+      pieces,
+      new Map([
+        [crit.id, crit],
+        ["unowned", unowned],
+      ])
+    )
+    expect(all.map(({ item }) => item.id)).toEqual([
+      "crit",
+      "block",
+      "relic",
+      "unowned",
+    ])
+    expect(all[0]).toBe(pieces[0])
+    expect(all[3]).toEqual({ item: unowned, levels: [], spare: 0, worn: 0 })
+    expect(withUnownedItems([], new Map([["unowned", unowned]]))).toHaveLength(
+      1
+    )
+    expect(withUnownedItems(pieces, new Map())).toEqual(pieces)
   })
 })
 

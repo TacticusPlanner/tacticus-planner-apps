@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { ExternalLink, Info } from "lucide-react"
-import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@workspace/ui/components/icon-button"
 import {
   Popover,
   PopoverContent,
@@ -61,15 +61,14 @@ export function InfoPopover({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button
-          aria-label={label}
+        <IconButton
           className={cn("text-muted-foreground", className)}
           data-testid={testId}
+          label={label}
           size="icon-xs"
-          variant="ghost"
         >
           <Info aria-hidden />
-        </Button>
+        </IconButton>
       </PopoverTrigger>
       <PopoverContent className="grid gap-2 text-sm">
         <PopoverTitle>{label}</PopoverTitle>

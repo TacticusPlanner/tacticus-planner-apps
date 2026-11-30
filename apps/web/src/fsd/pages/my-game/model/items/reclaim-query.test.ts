@@ -121,5 +121,6 @@ describe("reclaim query", () => {
       groupReclaimStacks([...stacks, epic, relic], "rarity").map((g) => g.key)
     ).toEqual(["relic", "Epic", "Rare"])
     expect(groupReclaimStacks(stacks, "none")).toEqual([{ key: "all", stacks }])
+    expect(groupReclaimStacks([], "none")).toEqual([])
   })
 })

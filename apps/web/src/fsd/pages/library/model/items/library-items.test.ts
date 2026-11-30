@@ -90,6 +90,19 @@ describe("sortLibraryItems / groupLibraryItems", () => {
       "Epic",
       "Rare",
     ])
+    // A Mythic item that isn't a relic stays in Mythic, below the relics.
+    const mythic = item("hammer", { rarity: "Mythic" })
+    expect(
+      groupLibraryItems([...sorted, mythic], "rarity").map((g) => [
+        g.key,
+        g.items.map((entry) => entry.id),
+      ])
+    ).toEqual([
+      ["relic", ["blade"]],
+      ["Mythic", ["hammer"]],
+      ["Epic", ["shield"]],
+      ["Rare", ["knife"]],
+    ])
   })
 })
 
