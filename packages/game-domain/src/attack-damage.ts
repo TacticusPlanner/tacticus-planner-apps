@@ -121,7 +121,7 @@ function meanOverRoll(
     pierce > 0 ? block / pierce : Number.NaN,
   ]
     .filter((x) => x > low && x < high)
-    .toSorted((a, b) => a - b)
+    .sort((a, b) => a - b)
   const points = [low, ...kinks, high]
   let area = 0
   for (let index = 1; index < points.length; index += 1) {
