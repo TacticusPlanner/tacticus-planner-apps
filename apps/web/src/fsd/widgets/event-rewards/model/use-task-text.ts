@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 import type { GameCatalogEventShopTask } from "@workspace/game-catalog"
 
 import { fillGameText } from "../lib/event-mission-text"
+import { missionTaskParts } from "../lib/mission-task-parts"
 
 import { numberFormat } from "@/shared/lib"
 
@@ -34,14 +35,24 @@ export function useTaskText() {
   }
   const template = (task: GameCatalogEventShopTask) =>
     read(`tasks.${task.taskId}`) ?? task.taskId
+  const target = (task: GameCatalogEventShopTask) =>
+    numberFormat(i18n.language).format(task.target)
   return {
     task: (task: GameCatalogEventShopTask) =>
       fillGameText(
         template(task),
         {
           ...values(task),
-          TARGET_AMOUNT: numberFormat(i18n.language).format(task.target),
+          TARGET_AMOUNT: target(task),
         },
+        task.target
+      ),
+    /** The task's text in parts: the target, parameters and keywords stressed, with their icons. */
+    parts: (task: GameCatalogEventShopTask) =>
+      missionTaskParts(
+        template(task),
+        { ...values(task), TARGET_AMOUNT: target(task) },
+        task.parameters ?? {},
         task.target
       ),
     /** "Deal Damage using Abilities": the chain's task without one mission's target. */

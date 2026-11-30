@@ -547,8 +547,10 @@ describe("desktop", () => {
     renderPage("/plan/event-shop/october-2026?tab=missions")
     const daily = screen.getByTestId("event-shop-daily-missions")
     expect(daily).toHaveTextContent("Traverse 150 hexes with your characters")
-    expect(daily).toHaveTextContent('rewards.dailyLabel:{"count":1}')
-    expect(daily).toHaveTextContent("rewards.aDay")
+    expect(daily).toHaveTextContent("rewards.dailyLabel")
+    expect(daily).toHaveTextContent("rewards.inTotal")
+    // One mission a day: the first runs on the event's first day.
+    expect(daily).toHaveTextContent(/rewards\.missionDay:\{"day":1,/)
     const chain = screen.getByTestId("event-shop-chain-october_2026_free_1")
     expect(chain).toHaveTextContent(
       'rewards.chainLabel:{"kind":"rewards.free","count":1}'

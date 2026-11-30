@@ -92,7 +92,7 @@ export function SurvivalLayout() {
       />
     )
   } else {
-    const context: SurvivalContext = { event, status }
+    const context: SurvivalContext = { event, status, now }
     content = (
       <>
         <div className="flex flex-col gap-3">

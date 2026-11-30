@@ -16,7 +16,7 @@ import { useSurvivalContext } from "../model/survival-context"
  */
 export function MissionsTab() {
   const { t, i18n } = useTranslation("survival")
-  const { event } = useSurvivalContext()
+  const { event, now } = useSurvivalContext()
   const isMobile = useIsMobile()
   const format = useEventRewardFormat()
   const { missions, rules } = event
@@ -38,6 +38,11 @@ export function MissionsTab() {
         format={format}
         missions={missions.daily}
         phone={isMobile}
+        schedule={
+          event.startUtc === null
+            ? undefined
+            : { startMs: Date.parse(event.startUtc), now }
+        }
         testIdPrefix="survival"
       />
       {chains.length === 0 ? null : (

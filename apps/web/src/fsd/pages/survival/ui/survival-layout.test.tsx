@@ -164,10 +164,22 @@ describe("SurvivalLayout", () => {
     const user = userEvent.setup()
     renderPage("/plan/survival/missions?event=december-2026")
     expect(screen.getByTestId("survival-missions")).toBeInTheDocument()
+    // Daily missions run one a day from the event's start (December 3).
+    expect(
+      screen.getByTestId("survival-mission-december_2026_daily_01")
+    ).toHaveTextContent(/rewards\.missionDay:\{"day":1,"date":".*3/)
     // The free chain mixes tasks, so its missions are listed, not drawn as bars.
     expect(
       screen.getAllByTestId("survival-chain-steps").length
     ).toBeGreaterThan(0)
+    // Every mission of the free chain pays the same, so it's said once, above the missions.
+    const free = screen.getByTestId("survival-chain-december_2026_free_1")
+    const each = within(free).getByTestId("survival-chain-each")
+    expect(
+      each.compareDocumentPosition(
+        within(free).getByTestId("survival-chain-steps")
+      ) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
 
     await user.click(screen.getByRole("tab", { name: "tabs.offers" }))
 

@@ -5,6 +5,28 @@
 import { sumRanges } from "@/shared/lib"
 
 /**
+ * Picks a game text template's plural form: `[i2p_One]` for a count of 1 and `[i2p_Plural]`
+ * otherwise. A template without the markers is returned as is.
+ */
+export function pickGameTextForm(template: string, count?: number): string {
+  if (!template.includes("[i2p_")) return template
+  // "[i2p_Plural]A[i2p_One]B" splits into "" (the prefix) and ["Plural", "A", "One", "B"].
+  const [prefix = "", ...parts] = template.split(/\[i2p_(\w+)\]/)
+  const forms = new Map<string, string>()
+  for (let index = 0; index + 1 < parts.length; index += 2) {
+    const key = parts[index]
+    const value = parts[index + 1]
+    if (key !== undefined && value !== undefined) forms.set(key, value)
+  }
+  // Text before the first marker ("Daily: ") is kept, as `resolveI2p` in shared/ability-text does.
+  // That helper is not reused because it reads the count from the template's first placeholder at an
+  // ability level; mission text passes its count explicitly.
+  const form =
+    (count === 1 ? forms.get("One") : forms.get("Plural")) ?? parts[1]
+  return form === undefined ? template : prefix + form
+}
+
+/**
  * Fills a game text template: picks the `[i2p_One]` form for a count of 1 and `[i2p_Plural]`
  * otherwise, replaces `{[NAME]}` placeholders and drops `<style=…>` tags. A placeholder without a
  * value stays as written.
@@ -14,24 +36,7 @@ export function fillGameText(
   values: Readonly<Record<string, string | number>>,
   count?: number
 ): string {
-  let text = template
-  if (text.includes("[i2p_")) {
-    // "[i2p_Plural]A[i2p_One]B" splits into "" (the prefix) and ["Plural", "A", "One", "B"].
-    const [prefix = "", ...parts] = text.split(/\[i2p_(\w+)\]/)
-    const forms = new Map<string, string>()
-    for (let index = 0; index + 1 < parts.length; index += 2) {
-      const key = parts[index]
-      const value = parts[index + 1]
-      if (key !== undefined && value !== undefined) forms.set(key, value)
-    }
-    // Text before the first marker ("Daily: ") is kept, as `resolveI2p` in shared/ability-text does.
-    // That helper is not reused because it reads the count from the template's first placeholder at an
-    // ability level; mission text passes its count explicitly.
-    const form =
-      (count === 1 ? forms.get("One") : forms.get("Plural")) ?? parts[1]
-    text = form === undefined ? text : prefix + form
-  }
-  return text
+  return pickGameTextForm(template, count)
     .replaceAll(/\{\[(\w+)\]\}/g, (placeholder, name: string) =>
       name in values ? String(values[name]) : placeholder
     )

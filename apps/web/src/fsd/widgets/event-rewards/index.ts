@@ -7,6 +7,7 @@ export {
   type RewardDisplay,
 } from "./model/use-event-reward-format"
 export { sumRewards } from "./lib/event-mission-text"
+export type { DailySchedule } from "./lib/daily-schedule"
 export { rewardAmount } from "./lib/reward-amount"
 export { RewardPanel, RewardText } from "./ui/reward-panel"
 export { RewardLadder } from "./ui/reward-ladder"
