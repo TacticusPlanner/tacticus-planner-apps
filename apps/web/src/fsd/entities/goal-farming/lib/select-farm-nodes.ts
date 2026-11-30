@@ -64,7 +64,7 @@ export function selectFarmNodes(
  * Common materials). A goal's pinned locations are filtered like any other set; a material is only
  * filtered out when no candidate passes. `fewerRaids` (Today's "Fewer raids" quick filter) keeps only
  * the costliest per battle of the tied cheapest nodes; pinned locations are used as chosen.
- * `preferredBattleIds` (Today's "CE nodes first" quick filter) narrows the pick to those nodes when
+ * `preferredBattleIds` (the HRE mission's cheap nodes) narrows the pick to those nodes when
  * any of them passes, even at a worse energy per item; the material falls back to the usual pick
  * when none of its nodes is preferred.
  */

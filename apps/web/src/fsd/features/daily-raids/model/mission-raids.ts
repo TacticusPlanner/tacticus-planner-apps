@@ -147,9 +147,6 @@ export type PlanMissionRaidsInput = MissionRaidsRequest & {
   eventPointsByBattle?: ReadonlyMap<BattleId, number>
   /** Today's "Combine goals": goal priority no longer breaks ties between nodes. */
   combineGoals?: boolean
-  /** "CE nodes first": the running campaign event's reached nodes, ranked ahead of the others that
-   * feed a goal the same way (or none), even when they cost more energy. */
-  preferredBattleIds?: ReadonlySet<BattleId>
   /** Plan as if energy were unlimited: only attempts and the objective bound the suggestions. */
   unlimitedEnergy?: boolean
   /** Today's raids under the mission's node rules (`missionTodayNodes`), in Today's order: the
@@ -170,8 +167,7 @@ export type PlanMissionRaidsInput = MissionRaidsRequest & {
 const descending = (a: number, b: number) => b - a
 
 /**
- * Suggestion order: a node feeding an in-scope goal first; then, with "CE nodes first", the running
- * campaign event's nodes; then energy cost; then more points in a running Home Screen Event; then more HRE
+ * Suggestion order: a node feeding an in-scope goal first; then energy cost; then more points in a running Home Screen Event; then more HRE
  * points (a lightning-victory condition, then more enemy power); then a node feeding an in-scope goal; among those, the higher drop rate of the goal's resource (common and
  * uncommon drop more often), then more gold, then the goal's priority (skipped with `combineGoals`);
  * other nodes by gold; then battle id.
@@ -179,11 +175,8 @@ const descending = (a: number, b: number) => b - a
 function compareCandidates(
   goalNodes: ReadonlyMap<BattleId, MissionGoalNode>,
   eventPoints: ReadonlyMap<BattleId, number> | undefined,
-  combineGoals = false,
-  preferred?: ReadonlySet<BattleId>
+  combineGoals = false
 ): (a: MissionRaidBattle, b: MissionRaidBattle) => number {
-  const later = (battle: MissionRaidBattle) =>
-    preferred ? Number(!preferred.has(battle.id)) : 0
   const points = (battle: MissionRaidBattle) => eventPoints?.get(battle.id) ?? 0
   const rate = (
     battle: MissionRaidBattle,
@@ -195,7 +188,6 @@ function compareCandidates(
     // Nodes that feed a goal come first of all (Severyn, 2026-10), then the cheapest.
     return firstDifference(
       Number(!goalA) - Number(!goalB),
-      later(a) - later(b),
       a.energyCost - b.energyCost,
       descending(points(a), points(b)),
       Number(a.lightningCondition === false) -
@@ -232,8 +224,7 @@ export function planMissionRaids(
   const sort = compareCandidates(
     input.goalNodesByBattle,
     input.eventPointsByBattle,
-    input.combineGoals,
-    input.preferredBattleIds
+    input.combineGoals
   )
   const battles = input.manual
     ? planMissionBattles(input, input.manual, energyBudget, sort)
@@ -479,21 +470,17 @@ function fillRaids(
   return { rows, attemptsBlocked: rows.length === 0 && attemptsBlocked }
 }
 
-/** `compareCandidates` with the nodes still feeding a goal (`open`) first, then "CE nodes first",
- * then among goal nodes the least energy per expected drop of the goal's resource. */
+/** `compareCandidates` with the nodes still feeding a goal (`open`) first, then among goal nodes
+ * the least energy per expected drop of the goal's resource. */
 function openGoalSort(
   open: ReadonlyMap<BattleId, MissionGoalNode>,
   input: PlanMissionRaidsInput
 ): (a: MissionRaidBattle, b: MissionRaidBattle) => number {
-  const preferred = input.preferredBattleIds
   const base = compareCandidates(
     open,
     input.eventPointsByBattle,
-    input.combineGoals,
-    preferred
+    input.combineGoals
   )
-  const later = (battle: MissionRaidBattle) =>
-    preferred ? Number(!preferred.has(battle.id)) : 0
   const perItem = (battle: MissionRaidBattle) => {
     const goal = open.get(battle.id)
     const rate = goal ? (battle.dropRates.get(goal.resourceId) ?? 0) : 0
@@ -502,7 +489,6 @@ function openGoalSort(
   return (a, b) =>
     firstDifference(
       Number(!open.has(a.id)) - Number(!open.has(b.id)),
-      later(a) - later(b),
       perItem(a) - perItem(b),
       base(a, b)
     )

@@ -263,33 +263,6 @@ describe("planMissionRaids quick filters and energy", () => {
   })
 })
 
-describe("planMissionRaids with CE nodes first", () => {
-  it("ranks the running campaign event's nodes ahead of cheaper ones", () => {
-    const event = node("E10", 6, 10, { isEvent: true })
-    const plan = planMissionRaids(
-      base({
-        battlesToGo: 12,
-        battles: [...indomitus, event],
-        preferredBattleIds: new Set([id("E10")]),
-      })
-    )
-    expect(raidsOf(plan.rows)).toEqual({ E10: 10, I15: 2 })
-  })
-
-  it("still puts a node feeding a goal first", () => {
-    const event = node("E10", 6, 10, { isEvent: true })
-    const plan = planMissionRaids(
-      base({
-        battlesToGo: 12,
-        battles: [...indomitus, event],
-        goalNodesByBattle: new Map([[id("I20"), goal("dropI20")]]),
-        preferredBattleIds: new Set([id("E10")]),
-      })
-    )
-    expect(plan.rows.map((row) => row.battleId)).toEqual(["I20", "E10"])
-  })
-})
-
 describe("planMissionRaids stops favouring a covered goal resource", () => {
   it("takes only the raids that cover the need, then fills by energy", () => {
     // 6 stimms needed: the 10-energy Extremis node drops one every raid, two 5-energy nodes too.

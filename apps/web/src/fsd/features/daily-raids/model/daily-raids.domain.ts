@@ -213,7 +213,7 @@ export type DailyRaidsReadyViewModel = {
   /** Today's schedule raids at least one battle that must be played manually — Today shows the
    *  "Raidable only" quick filter only then (or while it is on). */
   hasManualRaids: boolean
-  /** The player has reached nodes of a running campaign event — Today offers the "CE nodes first"
+  /** The player has reached nodes of a running campaign event — Today offers the "CE nodes only"
    *  quick filter only then (or while it is on). */
   hasActiveEventBattles: boolean
   // What every raidable node drops, straight from the catalog and independent of this project's
@@ -267,7 +267,7 @@ export type DailyRaidsCalculationViewModel = Omit<
 type MissionRaidsOnly = {
   missionRaids?: MissionRaidPlan
   locationsByBattleId?: ReadonlyMap<BattleId, DailyRaidLocationViewModel>
-  /** As on the ready view: HRE offers "CE nodes first" without a goal plan too. */
+  /** As on the ready view: HRE offers "CE nodes only" without a goal plan too. */
   hasActiveEventBattles?: boolean
 }
 

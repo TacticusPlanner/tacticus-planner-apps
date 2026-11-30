@@ -45,7 +45,7 @@ export type HreRaids = {
   rowsView: RaidRowsView
   /** "{event} is running too", when a running HSE ranks some of the suggested nodes. */
   hseNote: string | null
-  /** The player has reached nodes of a running campaign event: "CE nodes first" is offered. */
+  /** The player has reached nodes of a running campaign event: "CE nodes only" is offered. */
   hasActiveEventBattles: boolean
 }
 

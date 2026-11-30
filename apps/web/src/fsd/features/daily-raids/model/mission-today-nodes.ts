@@ -15,8 +15,7 @@ export type MissionTodayNodes = {
  * How the HRE tab narrows Today's run for the current mission, like a quick filter (Severyn,
  * 2026-11): for lightning victories only event-campaign nodes count, so only they are raided; for
  * campaign wins and raids any node counts, so each material is farmed at a cheap node (5 or 6
- * energy) when one drops it, for more battles per energy, or at the running campaign event's node
- * with "CE nodes first" on. Battles fought by hand for the manual objectives start from the same
+ * energy) when one drops it, for more battles per energy. Battles fought by hand for the manual objectives start from the same
  * run. None without battles to go or a manual objective.
  */
 export function missionTodayNodes(
@@ -26,8 +25,7 @@ export function missionTodayNodes(
     campaignGroupId: string
     energyCost: number
   }[],
-  eventGroupIds: ReadonlySet<string>,
-  ceNodesFirst?: ReadonlySet<BattleId>
+  eventGroupIds: ReadonlySet<string>
 ): MissionTodayNodes | undefined {
   if (!request || (request.battlesToGo <= 0 && !request.manual))
     return undefined
@@ -39,7 +37,6 @@ export function missionTodayNodes(
     )
     return { nodeFilter: (battleId) => eventIds.has(battleId) }
   }
-  if (ceNodesFirst) return { preferredBattleIds: ceNodesFirst }
   return {
     preferredBattleIds: new Set(
       battles
