@@ -1,3 +1,4 @@
+import { startTransition, useOptimistic } from "react"
 import { useTranslation } from "react-i18next"
 import { ChevronDown } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
@@ -21,13 +22,16 @@ export function LeaderboardLanePicker({
   onToggle: (laneId: LegendaryEventLaneId, shown: boolean) => void
 }) {
   const { t } = useTranslation("legendaryEvents")
-  const [onlyLane] = laneIds
+  // The checkboxes show a tap at once; the leaderboard follows in a transition, so a tap never
+  // waits on its re-render.
+  const [shown, showLanes] = useOptimistic(laneIds)
+  const [onlyLane] = shown
   const summary =
-    laneIds.length === LEGENDARY_EVENT_LANE_IDS.length
+    shown.length === LEGENDARY_EVENT_LANE_IDS.length
       ? t("leaderboard.lanesAll")
-      : laneIds.length === 1 && onlyLane
+      : shown.length === 1 && onlyLane
         ? t(`lanes.${onlyLane}`)
-        : t("leaderboard.lanesCount", { count: laneIds.length })
+        : t("leaderboard.lanesCount", { count: shown.length })
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -42,15 +46,24 @@ export function LeaderboardLanePicker({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         {LEGENDARY_EVENT_LANE_IDS.map((laneId) => {
-          const checked = laneIds.includes(laneId)
+          const checked = shown.includes(laneId)
           return (
             <DropdownMenuCheckboxItem
               checked={checked}
               data-lane={laneId}
               data-testid="leaderboard-lane-option"
-              disabled={checked && laneIds.length === 1}
+              disabled={checked && shown.length === 1}
               key={laneId}
-              onCheckedChange={(next) => onToggle(laneId, next === true)}
+              onCheckedChange={(next) =>
+                startTransition(() => {
+                  showLanes(
+                    LEGENDARY_EVENT_LANE_IDS.filter((id) =>
+                      id === laneId ? next === true : shown.includes(id)
+                    )
+                  )
+                  onToggle(laneId, next === true)
+                })
+              }
               // Keeps the menu open so several lanes can be toggled in one go.
               onSelect={(event) => event.preventDefault()}
             >

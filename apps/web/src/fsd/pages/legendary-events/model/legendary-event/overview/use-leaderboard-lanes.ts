@@ -2,7 +2,11 @@ import { useCallback, useMemo } from "react"
 
 import { LEGENDARY_EVENT_LANE_IDS } from "@/entities/legendary-event"
 import type { LegendaryEventLaneId } from "@/entities/legendary-event"
-import { storedPreference, usePersistedSelection } from "@/shared/lib"
+import {
+  readPreference,
+  storedPreference,
+  usePersistedSelection,
+} from "@/shared/lib"
 
 import {
   isVisibleLanesValue,
@@ -30,12 +34,18 @@ export function useLeaderboardLanes(): {
   const laneIds = useMemo(() => parseVisibleLanes(raw), [raw])
   const onToggle = useCallback(
     (laneId: LegendaryEventLaneId, shown: boolean) => {
+      // From what is stored, not the rendered lanes: a toggle runs in a transition, so a second
+      // toggle can come before the first one's render.
+      const stored = readPreference(LEADERBOARD_LANES_KEY)
+      const current = parseVisibleLanes(
+        isVisibleLanesValue(stored) ? stored : ALL_LANES
+      )
       const next = LEGENDARY_EVENT_LANE_IDS.filter((id) =>
-        id === laneId ? shown : laneIds.includes(id)
+        id === laneId ? shown : current.includes(id)
       )
       if (next.length > 0) setRaw(serializeVisibleLanes(next))
     },
-    [laneIds, setRaw]
+    [setRaw]
   )
   return { laneIds, onToggle }
 }
