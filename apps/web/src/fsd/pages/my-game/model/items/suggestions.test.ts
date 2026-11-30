@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import type { DefenceLean } from "./defence-lean"
 import { testItem, testOwnedCharacter } from "./items-fixtures"
 import type { Loadout, LoadoutScorer } from "./loadout"
 import type { CatalogItem, OwnedCharacter, OwnedItems } from "./owned-items"
@@ -446,5 +447,134 @@ describe("compareCopies", () => {
       { itemId: "rareCrit", level: 5 },
       { itemId: "rareCrit20", level: 5 },
     ])
+  })
+})
+
+/** A Defensive item whose every level gives `stats` (`hp`, `armor`). */
+const defensive = (
+  id: string,
+  stats: Record<string, number>,
+  rarity: CatalogItem["rarity"] = "Legendary"
+): CatalogItem => ({
+  ...testItem(id, { type: "I_Defensive", rarity }),
+  levels: Array.from({ length: 5 }, (_, index) => ({
+    stats: Object.fromEntries(
+      Object.entries(stats).map(([stat, value]) => [stat, value + index])
+    ),
+  })),
+})
+
+const healthHeavy = defensive("healthHeavy", { hp: 964, armor: 242 })
+const balanced = defensive("balanced", { hp: 568, armor: 318 })
+const armourOnly = defensive("armourOnly", { armor: 438 })
+const epicArmour = defensive("epicArmour", { armor: 260 }, "Epic")
+const DEFENSIVE_ITEMS = [healthHeavy, balanced, armourOnly, epicArmour]
+
+const tank = (worn: OwnedCharacter["worn"] = []) =>
+  testOwnedCharacter(
+    "titus",
+    ["I_Defensive"],
+    DEFENSIVE_ITEMS.map((item) => item.id),
+    { worn }
+  )
+
+const leaning = (
+  characters: OwnedCharacter[],
+  stacks: Stack[],
+  lean: DefenceLean | undefined,
+  scorer?: LoadoutScorer
+) =>
+  suggestItems(
+    owned(characters, stacks),
+    new Map(DEFENSIVE_ITEMS.map((item) => [item.id, item])),
+    scorer,
+    lean ? new Map([["titus", lean]]) : undefined
+  ).characters[0]?.suggestions[0]
+
+describe("suggestItems on Defensive slots", () => {
+  const spares: Stack[] = [
+    [healthHeavy, 1, 1],
+    [balanced, 1, 1],
+    [armourOnly, 1, 1],
+  ]
+
+  it("keeps the rarity and level order when the character has no lean", () => {
+    const suggestion = leaning([tank()], spares, undefined)
+    expect(suggestion?.next.itemId).toBe("healthHeavy")
+    expect(suggestion?.lean).toBeUndefined()
+  })
+
+  it("favours the most Armour or Health among spares of the same rarity", () => {
+    const armour: DefenceLean = { stat: "armour", above: 80 }
+    expect(leaning([tank()], spares, armour)).toEqual(
+      expect.objectContaining({
+        next: { itemId: "armourOnly", level: 1 },
+        reason: { kind: "empty" },
+        lean: armour,
+      })
+    )
+    expect(
+      leaning([tank()], spares, { stat: "health", above: 70 })?.next.itemId
+    ).toBe("healthHeavy")
+  })
+
+  it("counts the level's stats: a higher level can give more of the stat", () => {
+    const suggestion = leaning(
+      [tank()],
+      [
+        [balanced, 5, 1],
+        [healthHeavy, 1, 1],
+      ],
+      { stat: "health", above: 70 }
+    )
+    expect(suggestion?.next).toEqual({ itemId: "healthHeavy", level: 1 })
+  })
+
+  it("never drops a rarity for the stat", () => {
+    const suggestion = leaning(
+      [tank()],
+      [
+        [healthHeavy, 1, 1],
+        [epicArmour, 5, 1],
+      ],
+      { stat: "armour", above: 80 }
+    )
+    expect(suggestion?.next.itemId).toBe("healthHeavy")
+    expect(suggestion?.lean).toBeUndefined()
+  })
+
+  it("with power, takes the stat over the most Power among spares that still add Power", () => {
+    const armour: DefenceLean = { stat: "armour", above: 80 }
+    const scorer = fakeScorer({ healthHeavy: 30, balanced: 25, armourOnly: 20 })
+    expect(leaning([tank()], spares, undefined, scorer)?.next.itemId).toBe(
+      "healthHeavy"
+    )
+    expect(
+      leaning(
+        [tank([{ slotIndex: 0, itemId: "healthHeavy", level: 1 }])],
+        [[armourOnly, 1, 1]],
+        armour,
+        fakeScorer({ healthHeavy: 30, armourOnly: 20 })
+      )
+    ).toBeUndefined()
+    expect(
+      leaning(
+        [tank([{ slotIndex: 0, itemId: "balanced", level: 1 }])],
+        [
+          [healthHeavy, 1, 1],
+          [armourOnly, 1, 1],
+        ],
+        armour,
+        fakeScorer({ healthHeavy: 40, balanced: 20, armourOnly: 30 })
+      )
+    ).toEqual(
+      expect.objectContaining({
+        next: { itemId: "armourOnly", level: 1 },
+        reason: { kind: "stat", stat: "armour" },
+        power: { from: 1020, to: 1030 },
+        gain: 10,
+        lean: armour,
+      })
+    )
   })
 })

@@ -78,6 +78,7 @@ export function ItemsSuggestionsTab() {
             wikiHref={TACTICUS_WIKI_URLS.equipment}
           >
             <p>{t("suggestions.info.spares")}</p>
+            <p>{t("suggestions.info.defence")}</p>
             <p>{t("suggestions.info.order")}</p>
             <p>{t("suggestions.info.block")}</p>
           </InfoPopover>

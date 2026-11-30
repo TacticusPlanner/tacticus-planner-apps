@@ -4,10 +4,13 @@ import type {
   EquipmentStorageModel,
 } from "@workspace/game-catalog"
 
+import { toughnessStandings } from "@/entities/unit"
 import { combineReadStates } from "@/shared/lib"
 import { toById, useCatalogDataset, usePlayerChunk } from "@/shared/local-data"
 import { useUnitPowerContext } from "@/shared/unit-power"
 
+import { defenceLean } from "./defence-lean"
+import type { DefenceLean } from "./defence-lean"
 import { loadoutScorer } from "./item-power"
 
 import { buildOwnedItems } from "./owned-items"
@@ -32,7 +35,8 @@ export type MyItemsData =
  * Everything the Items tabs read: the catalog's equipment and characters, and the synced roster and
  * inventory items, joined into one entry per owned item (`buildOwnedItems`), and what to equip with
  * the spares (`suggestItems`, which Reclaim also reads to keep the copies it hands out). Suggestions
- * rank spares by the power they add; while the power data loads the tabs wait, and without it
+ * rank spares by the power they add, and Defensive slots favour Armour or Health when a character
+ * is short of it next to other characters; while the power data loads the tabs wait, and without it
  * (absent or failed to load) Suggestions falls back to rarity, level and chance.
  */
 export function useMyItemsData(): MyItemsData {
@@ -68,10 +72,26 @@ export function useMyItemsData(): MyItemsData {
     [itemsById, charactersById, syncedCharacters, inventory]
   )
 
+  // Each character's Health and Armour next to every character's, for Defensive items to favour
+  // the one it is short of.
+  const leans = useMemo(() => {
+    if (!charactersById) return undefined
+    const leansById = new Map<string, DefenceLean>()
+    for (const [id, standing] of toughnessStandings([
+      ...charactersById.values(),
+    ])) {
+      const lean = defenceLean(standing)
+      if (lean) leansById.set(id, lean)
+    }
+    return leansById
+  }, [charactersById])
+
   const suggestions = useMemo(
     () =>
-      owned && itemsById ? suggestItems(owned, itemsById, scorer) : undefined,
-    [owned, itemsById, scorer]
+      owned && itemsById
+        ? suggestItems(owned, itemsById, scorer, leans)
+        : undefined,
+    [owned, itemsById, scorer, leans]
   )
 
   if (read.status === "loading" || powerRead.status === "loading")
