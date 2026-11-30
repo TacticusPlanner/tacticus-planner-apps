@@ -28,7 +28,8 @@ import {
 import type { TeamDraft } from "../model/team-draft"
 import { useUnderCapText } from "../model/use-under-cap-text"
 import { useLineupMarks } from "../model/lineup-unit"
-import type { LineupUnitProps } from "../model/lineup-unit"
+import type { LineupFeatured, LineupUnitProps } from "../model/lineup-unit"
+import { FeaturedSlot } from "./featured-slot"
 import { RoleSwitch } from "./role-switch"
 import { UnitAbilities } from "./unit-abilities"
 
@@ -221,8 +222,11 @@ function BandRow({
   onToggleRole,
   onRemove,
   className,
+  featured = null,
 }: {
   className?: string
+  /** The Survival event's featured hero, fixed before the sortable slots. */
+  featured?: LineupFeatured | null
   kind: Kind
   label: string
   count: string
@@ -257,6 +261,14 @@ function BandRow({
           kind === "mow" ? "team-lineup-mow-row" : "team-lineup-character-row"
         }
       >
+        {featured ? (
+          <FeaturedSlot
+            featured={featured}
+            rarityCap={props.rarityCap}
+            roster={props.roster}
+            variant="band"
+          />
+        ) : null}
         <SortableList
           getId={(id) => id}
           getLabel={(id) =>
@@ -307,6 +319,8 @@ function BandRow({
  */
 export function TeamLineupBand({
   draft,
+  featured = null,
+  maxCharacters = null,
   sizeLimited,
   props,
   onArrangeCharacters,
@@ -319,6 +333,10 @@ export function TeamLineupBand({
   onRemoveMow,
 }: {
   draft: TeamDraft
+  /** A Survival event's featured hero, first and fixed; not counted. */
+  featured?: LineupFeatured | null
+  /** A Survival event's character cap, for the "7 of 10" count; null when the team has none. */
+  maxCharacters?: number | null
   /** Whether a selected mode caps the core, for the "5 of 5" count. */
   sizeLimited: boolean
   props: LineupUnitProps
@@ -334,7 +352,10 @@ export function TeamLineupBand({
   const { t } = useTranslation("teams")
   const characters = lineupSections(draft)
   const mowLineup = mowSections(draft)
-  const empty = draft.characterIds.length === 0 && draft.mowIds.length === 0
+  const empty =
+    featured === null &&
+    draft.characterIds.length === 0 &&
+    draft.mowIds.length === 0
   const coreCount = (core: number, max: number) =>
     sizeLimited
       ? t("lineup.coreOfMax", { count: core, max })
@@ -348,16 +369,24 @@ export function TeamLineupBand({
         <p className="text-sm text-muted-foreground">{t("lineup.empty")}</p>
       ) : (
         <div className="flex items-start gap-6">
-          {draft.characterIds.length > 0 ? (
+          {draft.characterIds.length > 0 || featured ? (
             <BandRow
               className="flex-1"
               canCore={(unitId) => canMakeCore(draft, unitId)}
               canFlex={(unitId) => canMakeFlex(draft, unitId)}
               core={characters.core}
-              count={coreCount(
-                characters.core.length,
-                TEAM_LIMITS.maxWarCoreCharacters
-              )}
+              count={
+                maxCharacters === null
+                  ? coreCount(
+                      characters.core.length,
+                      TEAM_LIMITS.maxWarCoreCharacters
+                    )
+                  : t("lineup.charactersOfMax", {
+                      count: draft.characterIds.length,
+                      max: maxCharacters,
+                    })
+              }
+              featured={featured}
               flex={characters.flex}
               kind="character"
               label={t("lineup.characters")}

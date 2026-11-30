@@ -50,6 +50,7 @@ import {
   makeFlex,
   makeMowCore,
   makeMowFlex,
+  nameFieldError,
   removeCharacter,
   removeMow,
   setIncursions,
@@ -62,6 +63,7 @@ import {
 import type { TeamDraft } from "../model/team-draft"
 import { defaultPickerFilters } from "../model/unit-picker"
 import type { PickerFilters, PickerUnit } from "../model/unit-picker"
+import { useSurvivalLineup } from "../model/use-survival-lineup"
 import { useTeamEditorData } from "../model/use-team-editor-data"
 import type { TeamEditorData } from "../model/use-team-editor-data"
 import { TeamEditorLineup } from "./team-editor-lineup"
@@ -120,15 +122,14 @@ function EditorBody({
   const concerned = charactersConcerned(fields, facts)
   const allowed = allowedFactions(fields, facts)
   const mows = takesMows(draft, facts)
+  const { featured, maxCharacters, tileState } = useSurvivalLineup(draft, facts)
   // A Survival event's featured hero always fights and is never stored, so the picker leaves it out.
-  const featuredId = draft.survivalEventKey
-    ? facts.survivalEvents.get(draft.survivalEventKey)?.featuredCharacterId
-    : undefined
+  const featuredId = featured === null ? null : featured.unitId
   const pickerUnits = useMemo(
     () =>
-      featuredId
-        ? data.units.filter((unit) => unit.id !== featuredId)
-        : data.units,
+      featuredId === null
+        ? data.units
+        : data.units.filter((unit) => unit.id !== featuredId),
     [data.units, featuredId]
   )
   const campaignCore = useMemo(
@@ -157,7 +158,7 @@ function EditorBody({
         ? toggleMow(before, unit.id)
         : before.characterIds.includes(unit.id)
           ? removeCharacter(before, unit.id)
-          : addCharacter(before, unit.id)
+          : addCharacter(before, unit.id, maxCharacters)
     if (next === before) return
     setDraft(() => next)
     const name = unitName(unit.kind === "mow" ? "Mow" : "Character", unit.id)
@@ -254,6 +255,7 @@ function EditorBody({
       roster={data.roster}
       selectedIds={selectedIds}
       show={show}
+      tileState={tileState}
       units={pickerUnits}
       usage={usage}
     />
@@ -319,7 +321,9 @@ function EditorBody({
         <TabsContent className="flex flex-col gap-3" value="lineup">
           <TeamEditorLineup
             draft={draft}
+            featured={featured}
             knownUnit={knownUnit}
+            maxCharacters={maxCharacters}
             lockedIds={campaignCore}
             missingCore={concerned.missingCore}
             notAllowed={concerned.notAllowed}
@@ -392,6 +396,8 @@ function EditorBody({
       ) : null}
       <TeamLineupBand
         draft={draft}
+        featured={featured}
+        maxCharacters={maxCharacters}
         onArrangeCharacters={(order) =>
           setDraft((current) => arrangeCharacters(current, order, campaignCore))
         }
@@ -594,11 +600,15 @@ export function TeamEditorDialog({
     }
   }
 
-  const characters = draft.characterIds.length
-  const mows = draft.mowIds.length
   const dirty = JSON.stringify(fields) !== initialFields
   const showIssues = attempted && data !== undefined && broken.length > 0
   const nameError = nameTaken ? t("editor.nameTaken") : null
+  // The name's own field says what's wrong with it: taken, or (once a save was tried) its length.
+  const nameFieldText = nameFieldError(
+    nameError,
+    { shown: showIssues, broken },
+    t("rules.nameLength.reason")
+  )
   // Cancel, the close control and Escape ask before discarding changes; outside clicks never close.
   const requestClose = () => {
     if (saving) return
@@ -632,7 +642,7 @@ export function TeamEditorDialog({
           <EditorBody
             data={editorData.data}
             draft={draft}
-            nameError={nameError}
+            nameError={nameFieldText}
             onTabChange={setTab}
             setDraft={setDraft}
             tab={tab}
@@ -647,8 +657,8 @@ export function TeamEditorDialog({
         )}
       </ResponsiveDialogBody>
       <ResponsiveDialogFooter>
-        {/* The summary at the left on desktop, its own row on a phone: why a save did not go
-            through, or else the lineup count. */}
+        {/* At the left on desktop, its own row on a phone: why a save did not go through. The
+            lineup counts itself, so nothing shows otherwise. */}
         <div className="min-w-0 max-md:basis-full md:mr-auto">
           {deleted ? (
             <div
@@ -676,17 +686,7 @@ export function TeamEditorDialog({
               </p>
               <TeamIssueList codes={broken} team={fields} />
             </div>
-          ) : (
-            <span
-              aria-live="polite"
-              className="text-sm text-muted-foreground tabular-nums"
-              data-testid="team-editor-count"
-            >
-              {t("editor.lineupCharacters", { count: characters })}
-              {" · "}
-              {t("editor.lineupMows", { count: mows })}
-            </span>
-          )}
+          ) : null}
         </div>
         <Button
           disabled={saving}

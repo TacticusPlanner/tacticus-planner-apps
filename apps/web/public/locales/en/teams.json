@@ -75,14 +75,9 @@
     "createTitle": "Create team",
     "editTitle": "Edit {{name}}",
     "name": "Name",
-    "nameHint": "{{min}}–{{max}} characters",
     "notes": "Notes",
     "notesCount": "{{count}} / {{max}}",
     "modes": "Modes",
-    "lineupCharacters_one": "{{count}} character",
-    "lineupCharacters_other": "{{count}} characters",
-    "lineupMows_one": "{{count}} Machine of War",
-    "lineupMows_other": "{{count}} Machines of War",
     "save": "Save team",
     "saving": "Saving…",
     "cancel": "Cancel",
@@ -134,33 +129,32 @@
     "coreOfMax": "{{count}} of {{max}} core",
     "coreCount_one": "{{count}} core",
     "coreCount_other": "{{count}} core",
-    "role": "Role of {{name}}"
+    "role": "Role of {{name}}",
+    "featured": "Always fights",
+    "charactersOfMax": "{{count}} of {{max}}"
   },
   "campaign": {
     "label": "Campaign",
     "placeholder": "Choose a campaign",
-    "allowed": "Allowed factions",
     "replaces": "Choosing a campaign replaces the lineup with its core characters."
   },
   "incursion": {
     "label": "Incursions",
     "addPlaceholder": "Add an Incursion",
     "remove": "Remove {{name}}",
-    "allowed": "Allowed factions",
     "noShared": "These Incursions have no faction in common.",
     "clears": "Changing the Incursions clears the lineup."
   },
   "survival": {
-    "label": "Survival event",
     "featured": "{{hero}} always fights and isn't part of the team.",
     "caps": "Up to {{characters}} characters, Machines of War allowed.",
     "capsNoMows": "Up to {{characters}} characters, no Machines of War.",
-    "allowed": "Allowed factions",
     "unknown": "This Survival event isn't in the game data."
   },
   "picker": {
     "label": "Add units",
     "search": "Search units",
+    "searchPlaceholder": "Search",
     "ownedOnly": "Owned only",
     "ownedOnlyNeedsRoster": "Owned only needs a synced roster.",
     "characters": "Characters",
@@ -195,7 +189,8 @@
       "rank": "rank",
       "level": "level",
       "abilities": "abilities"
-    }
+    },
+    "teamFull": "The team is full ({{count}}/{{max}}). Remove a character to add another."
   },
   "rarityCap": {
     "label": "Rarity cap",

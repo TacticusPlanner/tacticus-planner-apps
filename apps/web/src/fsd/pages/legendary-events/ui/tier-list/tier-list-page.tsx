@@ -17,7 +17,11 @@ import {
 import type { HordeTierList } from "@/entities/legendary-event"
 import { useAnalyticsActions } from "@/shared/analytics"
 import { useTourPageSteps } from "@/shared/tour"
-import { useUnitName, useUnitSearchNames } from "@/shared/unit-name"
+import {
+  useUnitFactionName,
+  useUnitName,
+  useUnitSearchNames,
+} from "@/shared/unit-name"
 
 import { EmptyState, PageTabsList, PageTabsTrigger } from "@/shared/ui"
 
@@ -110,6 +114,7 @@ function HeroTierList() {
   const tiers = useHordeModeTiers()
   const unitName = useUnitName()
   const searchNamesOf = useUnitSearchNames()
+  const factionNameOf = useUnitFactionName()
   const { captureEvent } = useAnalyticsActions()
   const [searchParams, setSearchParams] = useSearchParams()
   const filters = parseTierListFilters(searchParams)
@@ -140,7 +145,8 @@ function HeroTierList() {
           filters,
           nameOf,
           i18n.language,
-          searchNamesOf
+          searchNamesOf,
+          factionNameOf
         )
       : undefined
   // A `?owned=1` link waits for the roster (loading state) rather than flashing every character.

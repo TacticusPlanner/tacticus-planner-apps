@@ -7,7 +7,13 @@ import {
   coreCount,
   coreMowCount,
 } from "@/entities/team"
-import type { Team, TeamFields, TeamMode, TeamRuleFacts } from "@/entities/team"
+import type {
+  Team,
+  TeamFields,
+  TeamMode,
+  TeamRuleCode,
+  TeamRuleFacts,
+} from "@/entities/team"
 
 /** The team being edited: the request fields, with notes as typed. */
 export interface TeamDraft {
@@ -137,10 +143,18 @@ export function nextPlacement(
 
 /**
  * Adds a character: last in core while the selected modes leave room, else first in flex. Flex
- * characters stay flex.
+ * characters stay flex. A team already holding `maxCharacters` takes no more.
  */
-export function addCharacter(draft: TeamDraft, unitId: string): TeamDraft {
+export function addCharacter(
+  draft: TeamDraft,
+  unitId: string,
+  /** The most characters the team may hold (a Survival event's cap); null for no cap. */
+  maxCharacters: number | null = null
+): TeamDraft {
   if (draft.characterIds.includes(unitId)) return draft
+  if (maxCharacters !== null && draft.characterIds.length >= maxCharacters) {
+    return draft
+  }
   const { core, flex } = lineupSections(draft)
   return nextPlacement(draft, "character") === "core"
     ? withSections(draft, [...core, unitId], flex)
@@ -453,4 +467,19 @@ export function unitPlacement(
   if (sections.core.includes(unitId)) return "core"
   if (sections.flex.includes(unitId)) return "flex"
   return null
+}
+
+/**
+ * What the name field says is wrong: a refused save's "taken", or, once a save was tried, the
+ * name's length. The limits aren't shown before then.
+ */
+export function nameFieldError(
+  taken: string | null,
+  issues: { shown: boolean; broken: readonly TeamRuleCode[] },
+  lengthReason: string
+): string | null {
+  if (taken) return taken
+  return issues.shown && issues.broken.includes("nameLength")
+    ? lengthReason
+    : null
 }

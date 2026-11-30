@@ -119,6 +119,21 @@ describe("shopRewardDisplay", () => {
     )
   })
 
+  it("names Blackstone and raid tickets and gives them the game's icons", () => {
+    expect(shopRewardDisplay("gems", undefined, ctx)).toEqual({
+      kind: "other",
+      iconUrl:
+        "/game_catalog/datamines/atlases/ui_icon_resource_gem_medium.webp",
+      label: "shops:reward.gems",
+    })
+    expect(shopRewardDisplay("raidTicket", undefined, ctx)).toEqual({
+      kind: "other",
+      iconUrl:
+        "/game_catalog/datamines/atlases/ui_icon_resource_raid_large.webp",
+      label: "shops:reward.raidTickets",
+    })
+  })
+
   it("maps a specific relic reward to the equipment item asset", () => {
     const display = shopRewardDisplay("R_Crit_Vitarus", undefined, ctx)
     expect(display.kind).toBe("equipment")

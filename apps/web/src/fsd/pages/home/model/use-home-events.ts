@@ -21,6 +21,7 @@ import type {
   FeaturedOccurrence,
   HomeEventRow,
   LiveAndNext,
+  SurvivalOccurrence,
 } from "./select-home-events"
 
 /** The calendar's definition id for a Campaign Event window; it names no campaign. */
@@ -29,6 +30,8 @@ const CAMPAIGN_EVENT_DEFINITION_ID = "campaign-event"
 const QUEST_DEFINITION_ID = "quest"
 /** The calendar's definition id for a Hero Release Event; its occurrence names the featured hero. */
 const HRE_DEFINITION_ID = "new-character-event"
+/** The calendar's definition id for a Survival event; its occurrence names the event. */
+const SURVIVAL_DEFINITION_ID = "survival"
 
 type CalendarEntry = {
   occurrenceId?: string | null
@@ -62,6 +65,36 @@ function featuredLiveAndNext(
   return {
     live: live.map(featuredOccurrence),
     next: next && featuredOccurrence(next),
+  }
+}
+
+function survivalOccurrence({
+  startMs,
+  endMs,
+  entry,
+}: CalendarOccurrence<CalendarEntry>): SurvivalOccurrence {
+  const id = entry.parameters?.survivalEventId
+  return {
+    startMs,
+    endMs,
+    survivalEventId: typeof id === "string" ? id : null,
+  }
+}
+
+/** The running and next Survival events, once the calendar is read. */
+function survivalLiveAndNext(
+  calendar: ReadState<readonly CalendarEntry[]>,
+  nowMs: number
+): LiveAndNext<SurvivalOccurrence> | null {
+  if (calendar.status !== "ready") return null
+  const { live, next } = calendarLiveAndNext(
+    calendar.data,
+    SURVIVAL_DEFINITION_ID,
+    nowMs
+  )
+  return {
+    live: live.map(survivalOccurrence),
+    next: next && survivalOccurrence(next),
   }
 }
 
@@ -165,6 +198,7 @@ export function useHomeEvents(): HomeEventsState {
     calendar.status === "ready"
       ? featuredLiveAndNext(calendar.data, HRE_DEFINITION_ID, nowMs)
       : null
+  const survival = survivalLiveAndNext(calendar, nowMs)
   const guildWar = guildWarPhases(calendar, definitions, nowMs)
   const { live, upcoming } = selectHomeEvents({
     homeScreen:
@@ -189,6 +223,7 @@ export function useHomeEvents(): HomeEventsState {
     incursion,
     quest,
     hre,
+    survival,
     eventShops: eventShops.status === "ready" ? eventShops.data : null,
     guildWar,
     nowMs,

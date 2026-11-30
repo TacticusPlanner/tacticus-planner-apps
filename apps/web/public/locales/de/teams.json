@@ -75,14 +75,9 @@
     "createTitle": "Team erstellen",
     "editTitle": "{{name}} bearbeiten",
     "name": "Name",
-    "nameHint": "{{min}}–{{max}} Zeichen",
     "notes": "Notizen",
     "notesCount": "{{count}} / {{max}}",
     "modes": "Modi",
-    "lineupCharacters_one": "{{count}} Charakter",
-    "lineupCharacters_other": "{{count}} Charaktere",
-    "lineupMows_one": "{{count}} Kriegsmaschine",
-    "lineupMows_other": "{{count}} Kriegsmaschinen",
     "save": "Team speichern",
     "saving": "Wird gespeichert…",
     "cancel": "Abbrechen",
@@ -134,33 +129,32 @@
     "coreOfMax": "{{count}} von {{max}} Kern",
     "coreCount_one": "{{count}} Kern",
     "coreCount_other": "{{count}} Kern",
-    "role": "Rolle von {{name}}"
+    "role": "Rolle von {{name}}",
+    "featured": "Kämpft immer mit",
+    "charactersOfMax": "{{count}} von {{max}}"
   },
   "campaign": {
     "label": "Kampagne",
     "placeholder": "Kampagne wählen",
-    "allowed": "Erlaubte Fraktionen",
     "replaces": "Die Wahl einer Kampagne ersetzt die Aufstellung durch ihre Kern-Charaktere."
   },
   "incursion": {
     "label": "Incursions",
     "addPlaceholder": "Incursion hinzufügen",
     "remove": "{{name}} entfernen",
-    "allowed": "Erlaubte Fraktionen",
     "noShared": "Diese Incursions haben keine gemeinsame Fraktion.",
     "clears": "Eine Änderung der Incursions leert die Aufstellung."
   },
   "survival": {
-    "label": "Überlebensevent",
     "featured": "{{hero}} kämpft immer mit und gehört nicht zum Team.",
     "caps": "Bis zu {{characters}} Charaktere, Kriegsmaschinen erlaubt.",
     "capsNoMows": "Bis zu {{characters}} Charaktere, keine Kriegsmaschinen.",
-    "allowed": "Erlaubte Fraktionen",
     "unknown": "Dieses Überlebensevent ist nicht in den Spieldaten."
   },
   "picker": {
     "label": "Einheiten hinzufügen",
     "search": "Einheiten suchen",
+    "searchPlaceholder": "Suchen",
     "ownedOnly": "Nur freigeschaltete",
     "ownedOnlyNeedsRoster": "„Nur freigeschaltete“ braucht einen synchronisierten Kader.",
     "characters": "Charaktere",
@@ -195,7 +189,8 @@
       "rank": "Rang",
       "level": "Stufe",
       "abilities": "Fähigkeiten"
-    }
+    },
+    "teamFull": "Das Team ist voll ({{count}}/{{max}}). Entferne einen Charakter, um einen anderen hinzuzufügen."
   },
   "rarityCap": {
     "label": "Seltenheitsgrenze",

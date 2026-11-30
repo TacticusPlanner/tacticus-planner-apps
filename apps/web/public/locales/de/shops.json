@@ -47,6 +47,8 @@
     "energy": "Energie",
     "generic": "{{name}}",
     "mowAmmo": "Kriegsmaschinen-Munition",
+    "gems": "Schwarzstein",
+    "raidTickets": "Überfall-Tickets",
     "alliance": {
       "Chaos": "Chaos",
       "Imperial": "Imperium",

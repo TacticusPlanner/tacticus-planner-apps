@@ -4,14 +4,16 @@ import {
   datamineAssetUrl,
   gameModeTokenIcon,
   resourceGlyphIcon,
+  upgradeLayeredIcon,
 } from "@workspace/game-catalog"
-import type { GameIcon } from "@workspace/game-catalog"
+import type { GameCatalogUpgradeView, GameIcon } from "@workspace/game-catalog"
 
 import { shopCurrencyIcon, shopRewardDisplay } from "@/entities/shops/reward"
 import { toById, useCatalogDataset } from "@/shared/local-data"
 import { numberFormat } from "@/shared/lib"
 
 const NO_NAMES = new Map<string, { name: string }>()
+const NO_UPGRADES = new Map<string, GameCatalogUpgradeView>()
 
 /** A reward's planner label and icon. */
 export interface RewardDisplay {
@@ -83,10 +85,12 @@ export function useEventRewardFormat(): EventRewardFormat {
   const characters = useCatalogDataset("characters", toById)
   const mows = useCatalogDataset("mows", toById)
   const equipment = useCatalogDataset("equipment", toById)
+  const upgrades = useCatalogDataset("upgrades", toById)
   const charactersById =
     characters.status === "ready" ? characters.data : NO_NAMES
   const mowsById = mows.status === "ready" ? mows.data : NO_NAMES
   const equipmentById = equipment.status === "ready" ? equipment.data : NO_NAMES
+  const upgradesById = upgrades.status === "ready" ? upgrades.data : NO_UPGRADES
   const language = i18n.language
 
   return useMemo(() => {
@@ -136,6 +140,18 @@ export function useEventRewardFormat(): EventRewardFormat {
         }
       }
       const display = shopRewardDisplay(rewardType, unitId, context)
+      // An upgrade material as the game draws it: plate, material, rarity frame, crafted badge.
+      const upgrade =
+        display.kind === "upgrade" ? upgradesById.get(rewardType) : undefined
+      if (upgrade) {
+        return {
+          label: display.label,
+          iconUrl: upgradeLayeredIcon(upgrade.id, {
+            rarity: upgrade.rarity,
+            crafted: upgrade.craftable,
+          }),
+        }
+      }
       return { label: display.label, iconUrl: display.iconUrl }
     }
 
@@ -144,5 +160,14 @@ export function useEventRewardFormat(): EventRewardFormat {
       currencyIcon: shopCurrencyIcon,
       number: (value) => numbers.format(value),
     }
-  }, [language, t, tShop, tFactions, charactersById, mowsById, equipmentById])
+  }, [
+    language,
+    t,
+    tShop,
+    tFactions,
+    charactersById,
+    mowsById,
+    equipmentById,
+    upgradesById,
+  ])
 }

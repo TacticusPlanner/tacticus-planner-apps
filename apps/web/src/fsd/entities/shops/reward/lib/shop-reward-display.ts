@@ -18,6 +18,8 @@ import {
   curatedAssetUrl,
   datamineAssetUrl,
   goldIcon,
+  gemIcon,
+  raidTicketIcon,
 } from "@workspace/game-catalog"
 import type { GameIcon } from "@workspace/game-catalog"
 import { unitIdSchema } from "@workspace/game-domain"
@@ -82,6 +84,14 @@ const RARITY_SUFFIXES = [
 type RaritySuffix = (typeof RARITY_SUFFIXES)[number]
 
 /** XP-book asset index by rarity (`ui_icon_consumable_xp_book_{0..5}.webp`). */
+/** Resources a seasonal offer pays, by reward type: their icon and `shops:reward.*` label. */
+const NAMED_RESOURCES: Partial<
+  Record<string, { icon: () => string; key: "gems" | "raidTickets" }>
+> = {
+  gems: { icon: gemIcon, key: "gems" },
+  raidTicket: { icon: raidTicketIcon, key: "raidTickets" },
+}
+
 /** Humanizes a raw reward type for the reward vocabularies with no dedicated label. */
 function prettifyRewardType(rewardType: string): string {
   return rewardType
@@ -378,6 +388,15 @@ export function shopRewardDisplay(
       kind: "other",
       iconUrl: energyIcon(),
       label: t("shops:reward.energy"),
+    }
+  }
+
+  const resource = NAMED_RESOURCES[rewardType]
+  if (resource) {
+    return {
+      kind: "other",
+      iconUrl: resource.icon(),
+      label: t(`shops:reward.${resource.key}`),
     }
   }
 

@@ -162,6 +162,11 @@ export function EventShopMissions({
         format={format}
         missions={daily}
         phone={phone}
+        schedule={{
+          startMs: Date.parse(controller.event.startUtc),
+          firstDay: (controller.selectedDay.week - 1) * 7,
+          now: controller.now,
+        }}
       />
       {chains.length === 0 ? (
         none

@@ -26,7 +26,7 @@ import { HomeEventTile } from "./home-event-tile"
 import { LegendaryEventPlanButton } from "./legendary-event-plan-button"
 
 /** Home's "Upcoming events" card: the next occurrence of each kind (Home Screen Event, Legendary
- *  Event, Campaign Event, Incursion, Quest, Hero Release Event, event shop) by start, the next
+ *  Event, Campaign Event, Incursion, Quest, Hero Release Event, Survival, event shop) by start, the next
  *  Legendary Event pinned among the shown rows unless one is live. A shop with no
  *  start date yet reads "Start date TBA". Distinct from the Events calendar. Each row links to its
  *  own planner page. Shows Home's card count (`homeCardLimit`) until "Show more". */

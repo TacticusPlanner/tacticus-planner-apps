@@ -17,6 +17,10 @@ export interface GoalLabels {
   rank: (value: Rank) => string
   /** One badge line per goal: "Rank to Gold II", "Ascension to Legendary Red Three Stars". */
   badgeLines: (target: LegendaryEventGoalTarget | undefined) => string[]
+  /** The same lines with the goal each one is about, so a page can link to it. */
+  badgeGoals: (
+    target: LegendaryEventGoalTarget | undefined
+  ) => { goalId: string; label: string }[]
   /** "Unlock", "Rank to Gold II", "Ascension to Epic Red Three Stars". */
   step: (step: UpgradeStep) => string
 }
@@ -68,6 +72,11 @@ export function useGoalLabels(): GoalLabels {
         (target?.goals ?? []).flatMap((goal) => {
           const line = goalLine(goal)
           return line ? [line] : []
+        }),
+      badgeGoals: (target) =>
+        (target?.goals ?? []).flatMap((goal) => {
+          const label = goalLine(goal)
+          return label ? [{ goalId: goal.goalId, label }] : []
         }),
       step: (step) => {
         if (step.kind === "unlock") return t("upgradeImpact.unlock")

@@ -21,7 +21,6 @@
     "featured": "Héros vedette : {{hero}}",
     "tba": "Dates à venir",
     "running": "En cours",
-    "factions": "Factions autorisées",
     "mows": "Machines de guerre autorisées",
     "noMows": "Aucune machine de guerre"
   },
@@ -78,10 +77,13 @@
     "loadError": "Impossible de charger tes équipes. Réessaie plus tard.",
     "newName": "Survie · {{name}}",
     "goals": "Objectifs pour cette équipe",
+    "goalsCount_one": "{{count}} sur {{total}} a des objectifs",
+    "goalsCount_other": "{{count}} sur {{total}} ont des objectifs",
     "goalsFailed": "Impossible de charger tes objectifs.",
     "noGoals": "Aucun objectif",
     "createGoal": "Créer un objectif",
-    "createGoalFor": "Créer un objectif pour {{name}}"
+    "createGoalFor": "Créer un objectif pour {{name}}",
+    "openGoal": "Ouvrir l'objectif : {{goal}}"
   },
   "enemies": {
     "intro": "Terminer une vague et chaque élimination rapportent des points ; chaque tour passé rapporte {{skipped}}.",
@@ -113,15 +115,30 @@
     "chests": "Coffres de progression",
     "noChests": "Aucun coffre de progression dans cet événement.",
     "chest": "Coffre {{level}}",
+    "chestsNote": "Chaque coffre coûte de la monnaie d'événement à ouvrir. Ouvrez-les dans l'ordre.",
+    "costToOpen": "Coffre · coût d'ouverture",
+    "chestRewards": "Contenu",
+    "chestsTotal": "Tous les coffres",
     "cost": "Coûte {{amount}} de monnaie d'événement",
-    "rarityMilestones": "Récompenses de rareté du héros vedette",
     "points": {
       "summary": "D'où viennent les points",
+      "lead": "Les points débloquent les paliers ci-dessous. C'est le maximum de chaque source.",
+      "free": "Gratuit",
+      "withPass": "Avec les offres",
       "freeMissions": "Missions gratuites",
       "premiumMissions": "Missions premium",
       "survivalFree": "Combats de Survie",
-      "survivalPremium": "Combats de Survie avec le Pass de saison",
-      "max": "Maximum de points de l'événement"
+      "survivalPremium": "Points bonus des combats de Survie",
+      "offer": "{{offer}} · {{price}}",
+      "offerTimes": "{{offer}} ×{{count}} · {{price}} chacune",
+      "max": "Maximum de points de l'événement",
+      "freeReach_one": "Les points gratuits atteignent {{count}} palier sur {{total}}",
+      "freeReach_other": "Les points gratuits atteignent {{count}} paliers sur {{total}}",
+      "passOnly": "Pass de saison",
+      "battleHintLabel": "Comment les combats de Survie rapportent des points d'événement",
+      "battleHint": "Chaque combat de Survie rapporte jusqu'à {{points}} points d'événement :",
+      "battleMedal": "Médaille {{medal}} (vague {{wave}}) : {{points}}",
+      "battleRarity": "Le héros vedette atteint {{rarity}} : {{points}}"
     }
   },
   "missions": {
@@ -137,7 +154,7 @@
     },
     "purchases_one": "Achetable une fois",
     "purchases_other": "Achetable {{count}} fois",
-    "passUnlocks": "Débloque les missions premium : {{points}} points d'événement et {{currency}} de monnaie d'événement.",
+    "passUnlocks": "Débloque les missions premium :",
     "seeMissions": "Voir les missions",
     "currencyBonus": "+{{pct}} % de bonus de monnaie d'événement"
   },
@@ -180,7 +197,7 @@
     },
     "points": {
       "title": "D'où viennent les points",
-      "content": "Le maximum de points rapporté par chaque source."
+      "content": "Ce qu'un joueur gagne gratuitement, ce qu'ajoute chaque offre et le maximum de points de l'événement."
     },
     "missions": {
       "title": "Missions",

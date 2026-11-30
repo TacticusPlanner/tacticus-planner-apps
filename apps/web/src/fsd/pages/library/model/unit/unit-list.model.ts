@@ -4,7 +4,7 @@ import type { Alliance, FactionId, UnitId } from "@workspace/game-domain"
 import { unitFilterMatcher } from "@/features/unit-filters"
 import type { FilterableUnit, UnitFilters } from "@/features/unit-filters"
 import {
-  anyNameIncludes,
+  matchesUnitSearch,
   normalizeSearchText,
   firstDifference,
 } from "@/shared/lib"
@@ -33,8 +33,8 @@ export function orderUnits<Item extends UnitListItem>(
   )
 }
 
-/** Loose name search over `name` and `searchNames` (see `normalizeSearchText`); an empty query keeps
- *  everything. */
+/** Loose name search over `name` and `searchNames`, or the start of a word of the faction name
+ *  (`matchesUnitSearch`); an empty query keeps everything. */
 export function searchUnits<Item extends UnitListItem>(
   items: readonly Item[],
   query: string,
@@ -43,7 +43,14 @@ export function searchUnits<Item extends UnitListItem>(
   const needle = normalizeSearchText(query, locale)
   if (!needle) return [...items]
   return items.filter((item) =>
-    anyNameIncludes([item.name, ...(item.searchNames ?? [])], needle, locale)
+    matchesUnitSearch(
+      {
+        names: [item.name, ...(item.searchNames ?? [])],
+        factionName: item.factionName,
+      },
+      needle,
+      locale
+    )
   )
 }
 

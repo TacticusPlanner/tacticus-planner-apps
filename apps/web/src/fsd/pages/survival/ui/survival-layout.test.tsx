@@ -154,16 +154,39 @@ describe("SurvivalLayout", () => {
     )
     expect(screen.getByTestId("survival-milestones")).toBeInTheDocument()
     expect(screen.getByTestId("survival-chests")).toBeInTheDocument()
+    // Points lead the tab, split into what's free and what the Season Pass adds.
+    expect(screen.getByTestId("survival-points")).toBeInTheDocument()
+    expect(screen.getByTestId("survival-points-free")).toBeInTheDocument()
+    expect(screen.getByTestId("survival-points-pass")).toBeInTheDocument()
+    // Survival battle points explain what a battle pays, on both the free and extra rows.
+    expect(screen.getAllByTestId("survival-points-battle-hint")).toHaveLength(2)
+    // The chests end with what they all cost and pay.
+    expect(screen.getByTestId("survival-chests-total")).toBeInTheDocument()
   })
 
   it("keeps the picked event across tabs", async () => {
     const user = userEvent.setup()
     renderPage("/plan/survival/missions?event=december-2026")
     expect(screen.getByTestId("survival-missions")).toBeInTheDocument()
+    // Daily missions run one a day from the event's start (December 3).
+    expect(
+      screen.getByTestId("survival-mission-december_2026_daily_01")
+    ).toHaveTextContent(/rewards\.missionDay:\{"day":1,"date":".*3/)
     // The free chain mixes tasks, so its missions are listed, not drawn as bars.
     expect(
       screen.getAllByTestId("survival-chain-steps").length
     ).toBeGreaterThan(0)
+    // Every mission of the free chain pays the same, so it's said once, above the missions, and
+    // apart from the chain's total.
+    const free = screen.getByTestId("survival-chain-december_2026_free_1")
+    expect(free).toHaveTextContent(/rewards\.chainTotal.*rewards\.chainEach/)
+    expect(within(free).getByTestId("survival-chain-total")).toBeInTheDocument()
+    const each = within(free).getByTestId("survival-chain-each")
+    expect(
+      each.compareDocumentPosition(
+        within(free).getByTestId("survival-chain-steps")
+      ) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
 
     await user.click(screen.getByRole("tab", { name: "tabs.offers" }))
 
@@ -174,8 +197,45 @@ describe("SurvivalLayout", () => {
     expect(
       within(pass).getByText(/^offers\.currencyBonus:\{"pct":\d+\}$/)
     ).toBeInTheDocument()
+    // An offer lists different items one a line, so each keeps its name in the text.
+    expect(
+      within(screen.getByTestId("survival-offer-playmore")).getAllByText(
+        /shops:reward\.|rewards\./
+      ).length
+    ).toBeGreaterThan(0)
     // The premium missions are described in the pass's note, not as a reward line.
     expect(within(pass).queryByText(/premiumMissions/)).not.toBeInTheDocument()
+    // The note shows what they pay as icons and amounts, the names in hints, as everywhere on
+    // the page.
+    const unlocks = within(pass).getByTestId("survival-offer-pass-unlocks")
+    expect(unlocks).not.toHaveTextContent(/rewards\.eventPoints/)
+    expect(
+      within(unlocks).getByRole("button", { name: /\d+ rewards\.eventPoints/ })
+    ).toBeInTheDocument()
+    expect(
+      within(unlocks).getByRole("button", {
+        name: /\d+ shops:reward\.seasonalEventCurrency/,
+      })
+    ).toBeInTheDocument()
+  })
+
+  it("links each paid point source to its offer, with its price", async () => {
+    const user = userEvent.setup()
+    renderPage("/plan/survival/rewards?event=december-2026")
+
+    const pass = screen.getByTestId("survival-points-pass")
+    expect(
+      within(pass).getByTestId("survival-points-offer-pass")
+    ).toHaveTextContent(/rewards\.points\.offer:.*"price":"\$9\.99"/)
+    // The Play more bundle can be bought three times.
+    expect(
+      within(pass).getByTestId("survival-points-offer-playmore")
+    ).toHaveTextContent(/rewards\.points\.offerTimes:.*"count":3/)
+
+    await user.click(within(pass).getByTestId("survival-points-offer-pass"))
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/plan/survival/offers?event=december-2026"
+    )
   })
 
   it.each([
@@ -209,6 +269,15 @@ describe("SurvivalLayout", () => {
     })
 
     expect(screen.getByText(/line\.running/)).toBeInTheDocument()
+  })
+
+  it("shows the allowed factions as the team editor's chip, the Machine of War rule in its hint", () => {
+    renderPage("/plan/survival/enemies?event=december-2026")
+    const chip = screen.getByTestId("survival-factions")
+    expect(chip).toHaveAccessibleName(
+      /^common:allowedFactions\.label: .*\. line\.(noMows|mows)$/
+    )
+    expect(screen.queryByText(/^line\.(noMows|mows)$/)).toBeNull()
   })
 
   it("says when there are no events", () => {

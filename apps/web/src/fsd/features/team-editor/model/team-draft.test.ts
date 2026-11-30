@@ -20,6 +20,7 @@ import {
   makeFlex,
   makeMowCore,
   makeMowFlex,
+  nameFieldError,
   modeBlock,
   mowSections,
   nextPlacement,
@@ -438,5 +439,23 @@ describe("lineup band order", () => {
     expect(next.mowFlexStartIndex).toBe(0)
     expect(unitPlacement(next, "mow", "M1")).toBe("flex")
     expect(unitPlacement(next, "mow", "X")).toBeNull()
+  })
+})
+
+describe("nameFieldError", () => {
+  const reason = "The name must be 3 to 40 characters."
+  it("says a taken name at once", () => {
+    expect(nameFieldError("Taken", { shown: false, broken: [] }, reason)).toBe(
+      "Taken"
+    )
+  })
+
+  it("says the length only once a save was tried", () => {
+    const broken = ["nameLength"] as const
+    expect(nameFieldError(null, { shown: false, broken }, reason)).toBeNull()
+    expect(nameFieldError(null, { shown: true, broken }, reason)).toBe(reason)
+    expect(
+      nameFieldError(null, { shown: true, broken: ["noMode"] }, reason)
+    ).toBeNull()
   })
 })

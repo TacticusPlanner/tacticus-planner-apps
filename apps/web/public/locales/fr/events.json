@@ -43,6 +43,7 @@
   },
   "withFaction": "{{name}} : {{faction}}",
   "withCharacter": "{{name}} : {{character}}",
+  "withEventName": "{{name}} : {{event}}",
   "withVersion": "{{name}} {{version}}",
   "withIteration": "{{name}} (Itération {{iteration}})",
   "withSeason": "{{name}} Saison {{season}}",
@@ -99,7 +100,8 @@
     "anniversary-event": "Événement Anniversaire",
     "crusade-season": "Saison de Croisade",
     "armageddon-shop": "Boutique d'Armageddon",
-    "skull-harvest-shop": "Récolte de Crânes"
+    "skull-harvest-shop": "Récolte de Crânes",
+    "survival": "Survie"
   },
   "families": {
     "campaigns": "Campagnes",

@@ -117,6 +117,11 @@ export function guildXpIcon(): string {
   return datamineAssetUrl(`atlases/ui_icon_resource_score_guild_xp_medium.webp`)
 }
 
+/** Gems, the game's premium currency. */
+export function gemIcon(): string {
+  return datamineAssetUrl(`atlases/ui_icon_resource_gem_medium.webp`)
+}
+
 export function raidTicketIcon(): string {
   return datamineAssetUrl(`atlases/ui_icon_resource_raid_large.webp`)
 }

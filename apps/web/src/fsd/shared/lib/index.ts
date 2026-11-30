@@ -79,6 +79,7 @@ export {
 export {
   anyNameIncludes,
   matchesSearch,
+  matchesUnitSearch,
   normalizeSearchText,
 } from "./search-text"
 export { compareCodeUnits, firstDifference } from "./compare"

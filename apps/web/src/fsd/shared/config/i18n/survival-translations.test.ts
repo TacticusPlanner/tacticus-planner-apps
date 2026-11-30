@@ -53,6 +53,8 @@ const SAME_AS_ENGLISH = new Set([
   "enemies.enemyCount",
   "tour.missions.title",
   "tour.missions.content",
+  // "Season Pass · $9.99": names and a price, no words.
+  "rewards.points.offer",
 ])
 
 describe.each(Object.entries(sources))(

@@ -1,6 +1,9 @@
-import { Fragment } from "react"
+import { Fragment, createContext, use } from "react"
 import type { ReactNode } from "react"
-import type { GameCatalogEventShopRewardRange } from "@workspace/game-catalog"
+import type {
+  GameCatalogEventShopRewardRange,
+  GameIcon,
+} from "@workspace/game-catalog"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { hasNode } from "@/shared/lib"
@@ -52,8 +55,33 @@ export function RewardPanel({
   )
 }
 
+/** "[icon] 90 Event points": a reward's icon, amount and name. */
+function PlainReward({
+  amount,
+  label,
+  iconUrl,
+}: {
+  amount: string
+  label: string
+  iconUrl?: GameIcon
+}) {
+  return (
+    <span className="inline-flex items-center gap-1">
+      {iconUrl === undefined ? null : (
+        <EntityIcon size="icon" alt="" src={iconUrl} />
+      )}
+      <span>
+        <span className="font-semibold text-foreground tabular-nums">
+          {amount}
+        </span>{" "}
+        {label}
+      </span>
+    </span>
+  )
+}
+
 /** "[icon] 90 + [icon] 50": each reward's icon and amount, its name in a tooltip (a single item
- *  shows its icon alone). */
+ *  shows its icon alone). A reward with no icon keeps its name in the text. */
 function CompactReward({
   reward,
   format,
@@ -65,6 +93,8 @@ function CompactReward({
   const amount = rewardAmount(reward, format)
   const single = reward.min === 1 && reward.max === 1
   const label = single ? text.label : `${amount} ${text.label}`
+  if (text.iconUrl === undefined)
+    return <PlainReward amount={amount} label={text.label} />
   return (
     <HintTrigger className="gap-1" label={label}>
       <EntityIcon size="icon" alt="" src={text.iconUrl} />
@@ -77,18 +107,28 @@ function CompactReward({
   )
 }
 
-/** "[icon] 90 Event points + [icon] 50 Event currency"; `compact` drops the names into hints. */
+const CompactRewardsContext = createContext(false)
+
+/** Shows every RewardText inside it compact: icons and amounts, the names in hints (the Survival
+ *  page, where the same few rewards repeat). */
+export function CompactRewards({ children }: { children: ReactNode }) {
+  return <CompactRewardsContext value>{children}</CompactRewardsContext>
+}
+
+/** "[icon] 90 Event points + [icon] 50 Event currency"; `compact` (or a surrounding
+ *  CompactRewards) drops the names into hints. */
 export function RewardText({
   rewards,
   format,
   suffix,
-  compact = false,
+  compact: compactProp,
 }: {
   rewards: readonly Reward[]
   format: EventRewardFormat
   suffix?: string
   compact?: boolean
 }) {
+  const compact = compactProp ?? use(CompactRewardsContext)
   return (
     <span className="inline-flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
       {rewards.map((reward, index) => {
@@ -104,15 +144,11 @@ export function RewardText({
         return (
           <Fragment key={reward.type}>
             {index > 0 ? <span aria-hidden="true">+</span> : null}
-            <span className="inline-flex items-center gap-1">
-              <EntityIcon size="icon" alt="" src={text.iconUrl} />
-              <span>
-                <span className="font-semibold text-foreground tabular-nums">
-                  {rewardAmount(reward, format)}
-                </span>{" "}
-                {text.label}
-              </span>
-            </span>
+            <PlainReward
+              amount={rewardAmount(reward, format)}
+              iconUrl={text.iconUrl}
+              label={text.label}
+            />
           </Fragment>
         )
       })}

@@ -2842,5 +2842,10 @@
   "searchField": {
     "placeholder": "Rechercher par nom",
     "clear": "Effacer la recherche"
+  },
+  "allowedFactions": {
+    "label": "Factions autorisées",
+    "short": "Autorisées",
+    "more": "+{{count}}"
   }
 }

@@ -10,11 +10,17 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
+import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { dateTimeFormat } from "@/shared/lib"
+
+import { dailyMissionDays } from "../lib/daily-schedule"
+import type { DailySchedule } from "../lib/daily-schedule"
 import { sumRewards } from "../lib/event-mission-text"
 import type { EventRewardFormat } from "../model/use-event-reward-format"
 import { useTaskText } from "../model/use-task-text"
+import { MissionTasks } from "./mission-task-text"
 import { RewardPanel, RewardText } from "./reward-panel"
 
 type Reward = Pick<GameCatalogEventShopRewardRange, "type" | "min" | "max">
@@ -82,9 +88,25 @@ export function MissionChainCard({
         kind: t(`rewards.${kind}`),
         count: last,
       })}
-      note={<RewardText format={format} rewards={sumRewards(missions)} />}
       testId={`${testIdPrefix}-chain-${chain.id}`}
     >
+      {/* The chain's total, and when every mission pays the same, that pay, said once before the
+          missions. Each row is named, as the two would otherwise read alike; the rewards are
+          icons with their names in hints. */}
+      <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 text-xs">
+        <dt className="text-muted-foreground">{t("rewards.chainTotal")}</dt>
+        <dd data-testid={`${testIdPrefix}-chain-total`}>
+          <RewardText format={format} rewards={sumRewards(missions)} />
+        </dd>
+        {each ? (
+          <>
+            <dt className="text-muted-foreground">{t("rewards.chainEach")}</dt>
+            <dd data-testid={`${testIdPrefix}-chain-each`}>
+              <RewardText format={format} rewards={each} />
+            </dd>
+          </>
+        ) : null}
+      </dl>
       {oneTask ? (
         <>
           <p className="text-sm font-semibold">{taskNames.join(" · ")}</p>
@@ -134,16 +156,16 @@ export function MissionChainCard({
               <span className="w-6 shrink-0 text-right text-muted-foreground tabular-nums">
                 {index + 1}
               </span>
-              <span>
-                {mission.tasks.map((task) => text.task(task)).join(" · ")}
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <MissionTasks tasks={mission.tasks} />
+                {each ? null : (
+                  <RewardText format={format} rewards={mission.rewards} />
+                )}
               </span>
             </li>
           ))}
         </ol>
       )}
-      {each ? (
-        <RewardText format={format} rewards={each} suffix={t("rewards.each")} />
-      ) : null}
       {children}
       {/* Every mission in words for assistive tech; the bars show the same. */}
       {oneTask ? (
@@ -160,12 +182,14 @@ export function MissionChainCard({
   )
 }
 
-/** The daily missions as tiles (a list on a phone), with what they pay a day in the heading. */
+/** The daily missions as tiles (a list on a phone): one a day, each with its event day and date when
+ *  the event is dated, today's marked and past ones dimmed; their total in the heading. */
 export function DailyMissions({
   missions,
   format,
   phone,
   empty,
+  schedule,
   testIdPrefix = "event-shop",
 }: {
   missions: readonly GameCatalogEventShopMission[]
@@ -173,19 +197,27 @@ export function DailyMissions({
   phone: boolean
   /** Shown when there is no daily mission. */
   empty: string
+  /** When the missions run; omitted for an undated event, whose missions show no day. */
+  schedule?: DailySchedule
   testIdPrefix?: string
 }) {
-  const { t } = useTranslation("eventShops")
-  const text = useTaskText()
+  const { t, i18n } = useTranslation("eventShops")
+  const days = schedule ? dailyMissionDays(missions.length, schedule) : null
+  const dateFormat = dateTimeFormat(i18n.language, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  })
   return (
     <RewardPanel
-      label={t("rewards.dailyLabel", { count: missions.length })}
+      label={t("rewards.dailyLabel")}
       note={
         missions.length > 0 ? (
           <RewardText
             format={format}
             rewards={sumRewards(missions)}
-            suffix={t("rewards.aDay")}
+            suffix={t("rewards.inTotal")}
           />
         ) : undefined
       }
@@ -201,23 +233,46 @@ export function DailyMissions({
               : "grid grid-cols-2 gap-1.5 lg:grid-cols-3"
           )}
         >
-          {missions.map((mission) => (
-            <li
-              key={mission.id}
-              className={cn(
-                "flex min-w-0 gap-1",
-                phone
-                  ? "items-center justify-between py-2"
-                  : "flex-col rounded-md border p-2"
-              )}
-              data-testid={`${testIdPrefix}-mission-${mission.id}`}
-            >
-              <span className="text-sm font-medium">
-                {mission.tasks.map((task) => text.task(task)).join(", ")}
-              </span>
-              <RewardText format={format} rewards={mission.rewards} />
-            </li>
-          ))}
+          {missions.map((mission, index) => {
+            const day = days?.[index]
+            return (
+              <li
+                key={mission.id}
+                aria-current={day?.state === "today" ? "date" : undefined}
+                className={cn(
+                  "flex min-w-0 flex-col gap-1",
+                  phone ? "py-2" : "rounded-md border p-2",
+                  day?.state === "today" && !phone && "border-primary",
+                  day?.state === "past" && "opacity-60"
+                )}
+                data-state={day?.state}
+                data-testid={`${testIdPrefix}-mission-${mission.id}`}
+              >
+                {day ? (
+                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    {t("rewards.missionDay", {
+                      day: day.day,
+                      date: dateFormat.format(day.dateMs),
+                    })}
+                    {day.state === "today" ? (
+                      <Badge variant="default">
+                        {t("rewards.missionToday")}
+                      </Badge>
+                    ) : null}
+                  </span>
+                ) : null}
+                <div
+                  className={cn(
+                    "flex min-w-0 gap-1",
+                    phone ? "items-center justify-between" : "flex-col"
+                  )}
+                >
+                  <MissionTasks tasks={mission.tasks} />
+                  <RewardText format={format} rewards={mission.rewards} />
+                </div>
+              </li>
+            )
+          })}
         </ul>
       )}
     </RewardPanel>

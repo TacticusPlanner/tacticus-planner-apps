@@ -15,6 +15,7 @@ import {
   PageTabsList,
   PageTabsTrigger,
 } from "@/shared/ui"
+import { CompactRewards } from "@/widgets/event-rewards"
 import { PageContainer } from "@/widgets/page-container"
 
 import type { SurvivalContext } from "../model/survival-context"
@@ -92,7 +93,7 @@ export function SurvivalLayout() {
       />
     )
   } else {
-    const context: SurvivalContext = { event, status }
+    const context: SurvivalContext = { event, status, now }
     content = (
       <>
         <div className="flex flex-col gap-3">
@@ -127,7 +128,10 @@ export function SurvivalLayout() {
             ))}
           </PageTabsList>
         </Tabs>
-        <Outlet context={context} />
+        {/* The same few rewards repeat across the tabs, so they show as icons, named in hints. */}
+        <CompactRewards>
+          <Outlet context={context} />
+        </CompactRewards>
       </>
     )
   }

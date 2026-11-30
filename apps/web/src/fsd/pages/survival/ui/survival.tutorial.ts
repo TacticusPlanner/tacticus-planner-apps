@@ -48,9 +48,9 @@ export function useSurvivalTutorial(tab: SurvivalTab) {
       ],
       enemies: [step("survival-waves", "waves")],
       rewards: [
+        step("survival-points", "points"),
         step("survival-milestones", "milestones"),
         step("survival-chests", "chests"),
-        step("survival-points", "points"),
       ],
       missions: [step("survival-missions", "missions")],
       offers: [step("survival-offers", "offers", true)],

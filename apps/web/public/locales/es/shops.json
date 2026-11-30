@@ -47,6 +47,8 @@
     "energy": "Energía",
     "generic": "{{name}}",
     "mowAmmo": "Munición de máquina de guerra",
+    "gems": "Piedranegra",
+    "raidTickets": "Boletos de Asalto",
     "alliance": {
       "Chaos": "Caos",
       "Imperial": "Imperio",

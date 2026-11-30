@@ -116,6 +116,8 @@ const iconByDefinitionType: Record<string, string> = {
   GuildWarSeason: "atlases/ui_icon_guildwars",
   ShopEvent: "liveevents/ui_gamemodeicon_anniversary",
   CrusadeSeason: "ui/ui_crusade_game_mode_icon",
+  // Survival spends the standard battle token, the art its own token shows.
+  Survival: "atlases/ui_icon_resource_token_battle_standard",
 }
 
 function targetFactionId(

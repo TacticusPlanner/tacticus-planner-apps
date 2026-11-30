@@ -16,7 +16,7 @@ import type { PlayerDataChunkDto } from "@workspace/player-data"
 
 import type { UnitKind, UnitTileUnit } from "@/entities/unit"
 import {
-  anyNameIncludes,
+  matchesUnitSearch,
   normalizeSearchText,
   firstDifference,
   required,
@@ -117,7 +117,8 @@ export interface CollectionLabels {
   /** The localized unit name; `fallback` is the catalog's English name. */
   unitName: (kind: UnitKind, unitId: string, fallback: string) => string
   factionName: (factionId: string) => string
-  /** The unit's other names the search matches too (see `useUnitSearchNames`). */
+  /** The unit's other names the search matches too (see `useUnitSearchNames`); the search also
+   *  matches the start of a word of the faction's name (`matchesUnitSearch`). */
   searchNames?: (unitId: string) => readonly string[]
   locale: string
 }
@@ -384,7 +385,7 @@ export function buildCollectionView(
 function rowMatcher(
   query: CollectionQuery,
   extras: CollectionExtras,
-  { locale, searchNames = () => [] }: CollectionLabels
+  { locale, factionName, searchNames = () => [] }: CollectionLabels
 ): (row: CollectionRow) => boolean {
   const needle = normalizeSearchText(query.search, locale)
   const low = query.rankMin === null ? -1 : rankIndex(query.rankMin)
@@ -403,9 +404,15 @@ function rowMatcher(
   return (row) => {
     const isOwned = row.unit.data.state === "owned"
     if (
-      needle &&
-      !anyNameIncludes(
-        [row.unit.name, row.catalogName, ...searchNames(row.unit.unitId)],
+      !matchesUnitSearch(
+        {
+          names: [
+            row.unit.name,
+            row.catalogName,
+            ...searchNames(row.unit.unitId),
+          ],
+          factionName: factionName(row.factionId),
+        },
         needle,
         locale
       )

@@ -10,7 +10,7 @@ import type {
   LegendaryEventUnit,
 } from "@/entities/legendary-event"
 import {
-  anyNameIncludes,
+  matchesUnitSearch,
   normalizeSearchText,
   firstDifference,
 } from "@/shared/lib"
@@ -132,24 +132,27 @@ export function filterPickerTiles(
     selected,
     nameOf,
     searchNamesOf = () => [],
+    factionNameOf = () => undefined,
   }: {
     search: string
     onlyUnlocked: boolean
     selected: ReadonlySet<string>
     nameOf: (unit: LegendaryEventUnit) => string
     searchNamesOf?: (unitId: string) => readonly string[]
+    /** The unit's faction name, which a search matches by the start of a word. */
+    factionNameOf?: (unitId: string) => string | undefined
   }
 ): PickerTile[] {
   const needle = normalizeSearchText(search)
   return tiles.filter((tile) => {
     if (selected.has(tile.unit.id)) return true
     if (onlyUnlocked && tile.owned === false) return false
-    return (
-      !needle ||
-      anyNameIncludes(
-        [nameOf(tile.unit), ...searchNamesOf(tile.unit.id)],
-        needle
-      )
+    return matchesUnitSearch(
+      {
+        names: [nameOf(tile.unit), ...searchNamesOf(tile.unit.id)],
+        factionName: factionNameOf(tile.unit.id),
+      },
+      needle
     )
   })
 }

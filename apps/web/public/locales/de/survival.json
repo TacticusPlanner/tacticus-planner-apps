@@ -21,7 +21,6 @@
     "featured": "Vorgestellter Held: {{hero}}",
     "tba": "Termine folgen",
     "running": "Läuft gerade",
-    "factions": "Erlaubte Fraktionen",
     "mows": "Kriegsmaschinen erlaubt",
     "noMows": "Keine Kriegsmaschinen"
   },
@@ -78,10 +77,13 @@
     "loadError": "Deine Teams konnten nicht geladen werden. Versuche es später erneut.",
     "newName": "Überleben · {{name}}",
     "goals": "Ziele für dieses Team",
+    "goalsCount_one": "{{count}} von {{total}} hat Ziele",
+    "goalsCount_other": "{{count}} von {{total}} haben Ziele",
     "goalsFailed": "Deine Ziele konnten nicht geladen werden.",
     "noGoals": "Keine Ziele",
     "createGoal": "Ziel erstellen",
-    "createGoalFor": "Ziel für {{name}} erstellen"
+    "createGoalFor": "Ziel für {{name}} erstellen",
+    "openGoal": "Ziel öffnen: {{goal}}"
   },
   "enemies": {
     "intro": "Eine abgeschlossene Welle und jeder Abschuss bringen Punkte; jeder übersprungene Zug bringt {{skipped}}.",
@@ -113,15 +115,30 @@
     "chests": "Fortschrittstruhen",
     "noChests": "Keine Fortschrittstruhen in diesem Event.",
     "chest": "Truhe {{level}}",
+    "chestsNote": "Jede Truhe kostet Eventwährung zum Öffnen. Öffne sie der Reihe nach.",
+    "costToOpen": "Truhe · Kosten zum Öffnen",
+    "chestRewards": "Inhalt",
+    "chestsTotal": "Alle Truhen",
     "cost": "Kostet {{amount}} Eventwährung",
-    "rarityMilestones": "Seltenheitsbelohnungen des vorgestellten Helden",
     "points": {
       "summary": "Woher die Punkte kommen",
+      "lead": "Punkte schalten die Meilensteine unten frei. Das ist das Maximum jeder Quelle.",
+      "free": "Kostenlos",
+      "withPass": "Mit Angeboten",
       "freeMissions": "Kostenlose Missionen",
       "premiumMissions": "Premium-Missionen",
       "survivalFree": "Überlebenskämpfe",
-      "survivalPremium": "Überlebenskämpfe mit dem Saisonpass",
-      "max": "Höchstpunktzahl im Event"
+      "survivalPremium": "Zusätzliche Punkte aus Überlebenskämpfen",
+      "offer": "{{offer}} · {{price}}",
+      "offerTimes": "{{offer}} ×{{count}} · je {{price}}",
+      "max": "Höchstpunktzahl im Event",
+      "freeReach_one": "Kostenlose Punkte erreichen {{count}} von {{total}} Meilensteinen",
+      "freeReach_other": "Kostenlose Punkte erreichen {{count}} von {{total}} Meilensteinen",
+      "passOnly": "Saisonpass",
+      "battleHintLabel": "So zahlen Überlebenskämpfe Eventpunkte",
+      "battleHint": "Jeder Überlebenskampf zahlt bis zu {{points}} Eventpunkte:",
+      "battleMedal": "Medaille {{medal}} (Welle {{wave}}): {{points}}",
+      "battleRarity": "Held erreicht {{rarity}}: {{points}}"
     }
   },
   "missions": {
@@ -137,7 +154,7 @@
     },
     "purchases_one": "Einmal kaufbar",
     "purchases_other": "{{count}}-mal kaufbar",
-    "passUnlocks": "Schaltet die Premium-Missionen frei: {{points}} Eventpunkte und {{currency}} Eventwährung.",
+    "passUnlocks": "Schaltet die Premium-Missionen frei:",
     "seeMissions": "Missionen ansehen",
     "currencyBonus": "+{{pct}} % Bonus auf Eventwährung"
   },
@@ -180,7 +197,7 @@
     },
     "points": {
       "title": "Woher die Punkte kommen",
-      "content": "Die meisten Punkte, die jede Quelle bringt."
+      "content": "Was Spieler kostenlos verdienen, was jedes Angebot hinzufügt, und die meisten Punkte des Events."
     },
     "missions": {
       "title": "Missionen",

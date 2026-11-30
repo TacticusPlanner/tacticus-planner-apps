@@ -12,3 +12,4 @@ export {
   useRulesText,
   type RulesText,
 } from "./use-rules-text"
+export { styleIcon } from "./style-icon"

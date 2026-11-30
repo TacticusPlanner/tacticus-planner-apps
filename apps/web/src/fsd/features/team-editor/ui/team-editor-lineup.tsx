@@ -28,6 +28,8 @@ import {
 import type { TeamDraft } from "../model/team-draft"
 import { useUnderCapText } from "../model/use-under-cap-text"
 import { useLineupMarks } from "../model/lineup-unit"
+import type { LineupFeatured } from "../model/lineup-unit"
+import { FeaturedSlot } from "./featured-slot"
 import { RoleSwitch } from "./role-switch"
 import { UnitAbilities } from "./unit-abilities"
 
@@ -41,6 +43,8 @@ import { UnitAbilities } from "./unit-abilities"
  */
 export function TeamEditorLineup({
   draft,
+  featured = null,
+  maxCharacters = null,
   roster,
   rarityCap,
   knownUnit,
@@ -57,6 +61,10 @@ export function TeamEditorLineup({
   onArrangeMows,
 }: {
   draft: TeamDraft
+  /** A Survival event's featured hero, first and fixed; not counted. */
+  featured?: LineupFeatured | null
+  /** A Survival event's character cap, for the "7 of 10" count; null when the team has none. */
+  maxCharacters?: number | null
   roster: TeamRoster | null
   rarityCap: Rarity
   knownUnit: (kind: TeamUnitView["kind"], unitId: string) => boolean
@@ -80,7 +88,10 @@ export function TeamEditorLineup({
   const marksOf = useLineupMarks({ knownUnit, notAllowed, missingCore })
   const { core, flex } = lineupSections(draft)
   const mows = mowSections(draft)
-  const empty = draft.characterIds.length === 0 && draft.mowIds.length === 0
+  const empty =
+    featured === null &&
+    draft.characterIds.length === 0 &&
+    draft.mowIds.length === 0
 
   const row = (
     kind: TeamUnitView["kind"],
@@ -241,11 +252,28 @@ export function TeamEditorLineup({
     label: string,
     sections: { core: string[]; flex: string[] },
     actions: (unitId: string, isFlex: boolean) => React.ReactNode,
-    onArrange: (order: string[]) => void
+    onArrange: (order: string[]) => void,
+    count?: string,
+    first?: LineupFeatured | null
   ) => (
     <section aria-label={label} className="flex flex-col gap-1">
-      <h4 className="text-sm font-medium">{label}</h4>
+      <h4 className="flex items-baseline gap-2 text-sm font-medium">
+        {label}
+        {count ? (
+          <span className="text-xs font-normal text-muted-foreground tabular-nums">
+            {count}
+          </span>
+        ) : null}
+      </h4>
       <ul className="grid gap-1">
+        {first ? (
+          <FeaturedSlot
+            featured={first}
+            rarityCap={rarityCap}
+            roster={roster}
+            variant="row"
+          />
+        ) : null}
         <SortableList
           getId={(id) => id}
           getLabel={(id) =>
@@ -278,13 +306,20 @@ export function TeamEditorLineup({
       {empty ? (
         <p className="text-sm text-muted-foreground">{t("lineup.empty")}</p>
       ) : null}
-      {draft.characterIds.length > 0
+      {draft.characterIds.length > 0 || featured
         ? list(
             "character",
             t("lineup.characters"),
             { core, flex },
             characterActions,
-            onArrangeCharacters
+            onArrangeCharacters,
+            maxCharacters === null
+              ? undefined
+              : t("lineup.charactersOfMax", {
+                  count: draft.characterIds.length,
+                  max: maxCharacters,
+                }),
+            featured
           )
         : null}
       {draft.mowIds.length > 0
