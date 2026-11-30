@@ -11,15 +11,15 @@ const upgrade = (rarity: "Common" | "Legendary" | "Mythic") => ({
 })
 
 describe("raritySortRank", () => {
-  it("ranks upgrades by rarity and puts shards and unknown resources below every upgrade", () => {
+  it("puts shards above every upgrade, upgrades by rarity, and unknown resources last", () => {
+    expect(
+      raritySortRank({ kind: "shard", unitId: "hero" as never })
+    ).toBeGreaterThan(raritySortRank(upgrade("Mythic")))
     expect(raritySortRank(upgrade("Mythic"))).toBeGreaterThan(
       raritySortRank(upgrade("Legendary"))
     )
     expect(raritySortRank(upgrade("Common"))).toBeGreaterThan(
-      raritySortRank({ kind: "shard", unitId: "hero" as never })
-    )
-    expect(raritySortRank(undefined)).toBe(
-      raritySortRank({ kind: "shard", unitId: "hero" as never })
+      raritySortRank(undefined)
     )
   })
 })
@@ -27,7 +27,7 @@ describe("raritySortRank", () => {
 describe("sortRaidResources", () => {
   const ranks = new Map([
     ["common", 0],
-    ["shard", -1],
+    ["shard", 6],
     ["mythic", 5],
     ["legendary-a", 4],
     ["legendary-b", 4],
@@ -43,7 +43,7 @@ describe("sortRaidResources", () => {
   it("puts the highest rarity first and keeps the plan's order within a rarity", () => {
     expect(
       sortRaidResources(items, "rarity", (item) => ranks.get(item) ?? -1)
-    ).toEqual(["mythic", "legendary-b", "legendary-a", "common", "shard"])
+    ).toEqual(["shard", "mythic", "legendary-b", "legendary-a", "common"])
   })
 })
 

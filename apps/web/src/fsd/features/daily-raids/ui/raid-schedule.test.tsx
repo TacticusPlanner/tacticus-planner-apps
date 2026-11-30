@@ -1045,12 +1045,12 @@ describe("RaidSchedule raid sort", () => {
     expect(cardOrder()).toEqual(["shards", "common", "legendary", "mythic"])
   })
 
-  it("puts the highest rarity first, shards last, once Rarity is picked", () => {
+  it("puts shards first, then the highest rarity, once Rarity is picked", () => {
     writePreference(storedPreference("dailies", "raidGrouping"), "upgrade")
     writePreference(storedPreference("dailies", "raidSort"), "rarity")
     renderSchedule("location")
 
-    expect(cardOrder()).toEqual(["mythic", "legendary", "common", "shards"])
+    expect(cardOrder()).toEqual(["shards", "mythic", "legendary", "common"])
   })
 
   it("orders the campaign groups by rarity too", () => {
@@ -1062,10 +1062,10 @@ describe("RaidSchedule raid sort", () => {
         .getAllByRole("listitem")
         .map((row) => row.dataset.testid)
     ).toEqual([
+      "raid-location-B1",
       "raid-location-B4",
       "raid-location-B3",
       "raid-location-B2",
-      "raid-location-B1",
     ])
   })
 

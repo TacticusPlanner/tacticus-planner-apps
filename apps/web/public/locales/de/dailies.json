@@ -625,7 +625,7 @@
     "rarity": "Seltenheit",
     "help": {
       "time": "Upgrades mit der längsten Restdauer zuerst. Gilt für Heute und Bonus-Raids auf diesem Gerät.",
-      "rarity": "Höchste Seltenheit zuerst (Mythisch bis Gewöhnlich), dann nach Restdauer; Splitter zuletzt. Schalte Ziele kombinieren ein, um über alle Ziele hinweg zu sortieren. Nur die Reihenfolge ändert sich, nicht was geraidet wird."
+      "rarity": "Splitter zuerst, dann höchste Seltenheit (Mythisch bis Gewöhnlich), dann nach Restdauer. Schalte Ziele kombinieren ein, um über alle Ziele hinweg zu sortieren. Nur die Reihenfolge ändert sich, nicht was geraidet wird."
     }
   },
   "quickFilters": {

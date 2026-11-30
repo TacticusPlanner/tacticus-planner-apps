@@ -5,7 +5,7 @@ Players want to see the upgrades they raid in order of rarity, so the Mythic and
 ## What Changes
 
 - Dailies › Raids gets **Sort: Time to finish | Rarity** in the page toolbar's View slot, after Group by, remembered per browser (`tp.dailies.raidSort`).
-- **Rarity** orders the upgrades inside each goal (or the one Combine goals list) Mythic to Common, ties keeping the time-to-finish order, shards last. With Campaign grouping, rows follow the same order: a campaign group never pulls a lower-rarity row above a higher-rarity one.
+- **Rarity** orders the resources inside each goal (or the one Combine goals list) shards first, then upgrades Mythic to Common, ties keeping the time-to-finish order. With Campaign grouping, rows follow the same order: a campaign group never pulls a lower-rarity row above a higher-rarity one.
 - Display only: goal priority, energy and what gets raided stay as planned. Combine goals plus Rarity lists every goal's upgrades in one list by rarity.
 - Each change reports `daily_raids_sort_changed` with the picked sort.
 

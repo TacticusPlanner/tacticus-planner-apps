@@ -625,7 +625,7 @@
     "rarity": "Rareté",
     "help": {
       "time": "Les améliorations les plus longues à terminer d'abord. S'applique à Aujourd'hui et aux raids bonus sur cet appareil.",
-      "rarity": "La rareté la plus haute d'abord (de Mythique à Commun), puis le temps restant ; les fragments à la fin. Activez Combiner les objectifs pour trier sur tous les objectifs. Seul l'ordre change, pas ce qui est raidé."
+      "rarity": "Les fragments d'abord, puis la rareté la plus haute (de Mythique à Commun), puis le temps restant. Activez Combiner les objectifs pour trier sur tous les objectifs. Seul l'ordre change, pas ce qui est raidé."
     }
   },
   "quickFilters": {

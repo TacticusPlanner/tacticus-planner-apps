@@ -1,4 +1,4 @@
-import { rarityRank } from "@workspace/game-domain"
+import { rarityOrder, rarityRank } from "@workspace/game-domain"
 
 import type { DailyRaidResourceVisual } from "../daily-raids.domain"
 
@@ -21,13 +21,16 @@ export function isRaidSort(value: unknown): value is RaidSort {
 }
 
 /**
- * A resource's place in the rarity sort: higher first. Upgrades rank by rarity (Common 0 … Mythic
- * 5); shards and resources with no known visual rank below every upgrade.
+ * A resource's place in the rarity sort: higher first. Shards rank above every upgrade, upgrades
+ * rank by rarity (Common 0 … Mythic 5), and a resource with no known visual ranks last.
  */
 export function raritySortRank(
   visual: DailyRaidResourceVisual | undefined
 ): number {
-  return visual?.kind === "upgrade" ? rarityRank(visual.rarity) : -1
+  if (visual === undefined) return -1
+  return visual.kind === "shard"
+    ? rarityOrder.length
+    : rarityRank(visual.rarity)
 }
 
 /**

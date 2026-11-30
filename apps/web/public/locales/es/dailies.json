@@ -625,7 +625,7 @@
     "rarity": "Rareza",
     "help": {
       "time": "Primero las mejoras que más tardan en completarse. Se aplica a Hoy y a las incursiones extra en este dispositivo.",
-      "rarity": "Primero la rareza más alta (de Mítico a Común), luego el tiempo restante; los fragmentos al final. Activa Combinar objetivos para ordenar entre todos los objetivos. Solo cambia el orden, no lo que se incursiona."
+      "rarity": "Primero los fragmentos, luego la rareza más alta (de Mítico a Común) y después el tiempo restante. Activa Combinar objetivos para ordenar entre todos los objetivos. Solo cambia el orden, no lo que se incursiona."
     }
   },
   "quickFilters": {
