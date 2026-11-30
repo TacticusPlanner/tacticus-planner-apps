@@ -913,6 +913,10 @@
     "menu": "Ortsoptionen",
     "cantRaid": "{{location}} nicht raidbar?"
   },
+  "cheaperThanElite": {
+    "badge": "Günstiger als Elite",
+    "help": "Hier {{energy}} Energie pro Gegenstand, {{elite}} an deinem günstigsten Elite-Knoten. Raids wählt die wenigste Energie pro Gegenstand."
+  },
   "locationDetails": {
     "open": "Gegner anzeigen",
     "loading": "Kampf wird geladen…",

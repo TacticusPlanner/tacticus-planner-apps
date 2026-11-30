@@ -913,6 +913,10 @@
     "menu": "Location options",
     "cantRaid": "Can't raid {{location}}?"
   },
+  "cheaperThanElite": {
+    "badge": "Cheaper than Elite",
+    "help": "{{energy}} energy per item here, {{elite}} at your cheapest Elite node. Raids picks the least energy per item."
+  },
   "locationDetails": {
     "open": "Show enemies",
     "loading": "Loading battle…",

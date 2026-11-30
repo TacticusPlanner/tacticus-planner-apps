@@ -913,6 +913,10 @@
     "menu": "Options du lieu",
     "cantRaid": "Impossible de raider {{location}} ?"
   },
+  "cheaperThanElite": {
+    "badge": "Moins cher qu'en Élite",
+    "help": "{{energy}} d'énergie par objet ici, {{elite}} sur votre nœud Élite le moins cher. Les raids choisissent le moins d'énergie par objet."
+  },
   "locationDetails": {
     "open": "Voir les ennemis",
     "loading": "Chargement du combat…",

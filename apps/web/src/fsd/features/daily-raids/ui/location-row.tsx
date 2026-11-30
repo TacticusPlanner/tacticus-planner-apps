@@ -5,6 +5,7 @@ import type {
 } from "../model/daily-raids.domain"
 import type { FlattenedRaidLocation } from "../model/flatten-today-locations"
 import { plannedRaidNeed } from "../model/planned-raid-need"
+import { CheaperThanEliteBadge } from "./cheaper-than-elite-badge"
 import { ManualBattleBadge } from "./manual-battle"
 import { PlannedRaidNeedBadge } from "./planned-raid-need-badge"
 import { RaidLocationName } from "./raid-location-name"
@@ -48,6 +49,10 @@ export function LocationRow({
         />
       </div>
       {location?.manual ? <ManualBattleBadge /> : null}
+      <CheaperThanEliteBadge
+        battleId={entry.battleId}
+        resourceId={entry.resourceId}
+      />
       <PlannedRaidNeedBadge
         compact
         need={plannedRaidNeed({
