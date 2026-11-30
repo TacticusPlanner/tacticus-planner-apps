@@ -120,7 +120,8 @@
       "everyone": "Jede Fraktion",
       "nobody": "Noch kann kein Charakter ihn tragen",
       "ownedSummary": "{{spare}}, {{worn}}",
-      "openInLibrary": "In der Bibliothek öffnen"
+      "openInLibrary": "In der Bibliothek öffnen",
+      "ability": "Fähigkeit"
     },
     "none": {
       "title": "Noch keine Gegenstände",

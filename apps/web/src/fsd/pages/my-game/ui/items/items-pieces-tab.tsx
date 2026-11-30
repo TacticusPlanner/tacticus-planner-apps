@@ -157,6 +157,7 @@ export function ItemsPiecesTab() {
         </p>
       ) : null}
       <PieceDetailsDialog
+        characters={charactersById}
         context={context}
         onOpenChange={(open) => {
           if (!open) update({ piece: null })

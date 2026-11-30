@@ -29,7 +29,7 @@ import type { TraitTextEntry } from "@/shared/ability-text"
 import { describeSeries, EntityIcon, LevelChart } from "@/shared/ui"
 
 import { usePierceRatios } from "../../model/use-pierce-ratios"
-import { RulesTextNote } from "../unit/rules-text-note"
+import { RulesTextNote } from "@/widgets/ability-panel"
 import { ladderRanks } from "../../model/character-unit/character-unit.view-model"
 import type { StatsFigure } from "../../model/character-unit/character-unit.view-model"
 import { EquipmentSlots } from "./equipment-slots"

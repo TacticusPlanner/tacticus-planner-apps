@@ -31,6 +31,7 @@ import {
   ResponsiveDialogTitle,
 } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
+import { RelicAbility } from "@/widgets/ability-panel"
 
 import type { OwnedPiece } from "../../../model/items/owned-items"
 import { CostRow } from "../item-cost"
@@ -42,13 +43,16 @@ type Item = EquipmentStorageModel
 type DetailsProps = {
   piece: OwnedPiece<Item> | undefined
   context: PiecesListContext
+  /** The catalog's characters (their factions), for a relic's ability text. */
+  characters: ReadonlyMap<string, { faction: string }>
   onOpenChange: (open: boolean) => void
 }
 
 /**
  * One item's details (opened from a card or row, kept in `?piece=`): who can wear it, each owned
  * level with its spares and wearers, its stats at those levels and at the top level, and what
- * upgrading the highest copy to the next level and to the top costs.
+ * upgrading the highest copy to the next level and to the top costs. A relic also shows the
+ * ability it gives, at the highest level owned and for its wearer when worn.
  */
 export function PieceDetailsDialog(props: DetailsProps) {
   const { piece, onOpenChange } = props
@@ -75,6 +79,7 @@ export function PieceDetailsDialog(props: DetailsProps) {
 function DetailsContent({
   piece,
   context,
+  characters,
   onOpenChange,
 }: DetailsProps & { piece: OwnedPiece<Item> }) {
   const { t } = useTranslation(["myItems", "progression"])
@@ -104,6 +109,23 @@ function DetailsContent({
       </ResponsiveDialogHeader>
       <ResponsiveDialogBody className="gap-5">
         <WhoCanWear context={context} item={item} />
+        {item.isRelic ? (
+          <Section
+            testId="items-piece-ability"
+            title={t("pieces.details.ability")}
+          >
+            <RelicAbility
+              characters={characters}
+              data-testid="items-piece-relic"
+              headingLevel="h4"
+              initialLevel={piece.levels[0]?.level}
+              key={item.id}
+              playerLevel={piece.levels[0]?.level}
+              preferred={piece.levels.flatMap((level) => level.wearers)[0]}
+              relic={item}
+            />
+          </Section>
+        ) : null}
         <OwnedCopies context={context} piece={piece} />
         <StatsTable piece={piece} />
         <UpgradeCosts piece={piece} />

@@ -24,6 +24,7 @@ import {
 } from "@/shared/equipment"
 import { HintTrigger, LocalReadFailure } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
+import { RelicAbility } from "@/widgets/ability-panel"
 
 import {
   allFactionCount,
@@ -42,7 +43,8 @@ import {
 /**
  * `/library/items/:entityId`: one item's page. The unit top bar (back to the list, Previous / Next
  * through every item in list order), then its art, rarity, slot and relic flags, who can use it,
- * its stats at every level and its full upgrade cost ladder with the reclaim value at each level.
+ * for a relic the ability it gives by level, its stats at every level and its full upgrade cost
+ * ladder with the reclaim value at each level.
  */
 export function ItemPage() {
   const { entityId } = useParams()
@@ -151,6 +153,21 @@ function ItemDetail({
           item={item}
         />
       </section>
+      {item.isRelic ? (
+        <section
+          className="flex flex-col gap-2"
+          data-testid="library-item-ability"
+        >
+          <h3 className="text-lg font-semibold">{t("items.detail.ability")}</h3>
+          <RelicAbility
+            characters={charactersById}
+            data-testid="library-item-relic"
+            headingLevel="h4"
+            key={item.id}
+            relic={item}
+          />
+        </section>
+      ) : null}
       <StatsTable item={item} />
       <CostLadder item={item} />
     </div>

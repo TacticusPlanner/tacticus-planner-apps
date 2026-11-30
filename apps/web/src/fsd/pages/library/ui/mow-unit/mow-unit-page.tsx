@@ -25,7 +25,7 @@ import {
   useMowListItems,
   useMowsCatalog,
 } from "../../model/mows/use-mows-catalog"
-import { AbilityPanel } from "../unit/ability-panel"
+import { AbilityPanel } from "@/widgets/ability-panel"
 import { UnitHeader } from "../unit/unit-header"
 import type { ValuesMode } from "../unit/unit-header"
 import { UnitCreateGoalButton } from "../unit/unit-create-goal-button"

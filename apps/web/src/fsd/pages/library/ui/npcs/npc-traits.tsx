@@ -12,7 +12,7 @@ import { useNpcTraitText } from "@/entities/npc"
 import { AbilityText, rulesTextPending } from "@/shared/ability-text"
 import { EntityIcon } from "@/shared/ui"
 
-import { RulesTextNote } from "../unit/rules-text-note"
+import { RulesTextNote } from "@/widgets/ability-panel"
 
 /**
  * Trait chips: icon + localized name, always visible — an icon-only chip is unreadable on touch.

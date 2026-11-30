@@ -564,7 +564,8 @@
       "noneShort": "Aucune",
       "unique": "Relique unique",
       "shared": "Relique partagée",
-      "sharedWith": "Également équipable par {{names}}"
+      "sharedWith": "Également équipable par {{names}}",
+      "valuesFor": "Valeurs pour {{name}}"
     },
     "tour": {
       "steps": {
@@ -732,7 +733,8 @@
       "ladder": "Coûts d'amélioration",
       "step": "Pour l'atteindre",
       "total": "Valeur de recyclage",
-      "totalHint": "Ce que rend un exemplaire de ce niveau une fois recyclé : le jeu rembourse le rebut et les pièces dépensés pour lui."
+      "totalHint": "Ce que rend un exemplaire de ce niveau une fois recyclé : le jeu rembourse le rebut et les pièces dépensés pour lui.",
+      "ability": "Capacité"
     },
     "tour": {
       "find": {

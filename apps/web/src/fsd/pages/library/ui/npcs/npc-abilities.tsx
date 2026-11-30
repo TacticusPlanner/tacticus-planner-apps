@@ -11,7 +11,7 @@ import { useNpcAbilityText } from "@/entities/npc"
 import { AbilityText, rulesTextPending } from "@/shared/ability-text"
 import { EntityIcon } from "@/shared/ui"
 
-import { RulesTextNote } from "../unit/rules-text-note"
+import { RulesTextNote } from "@/widgets/ability-panel"
 
 /**
  * The variation's abilities as name + icon chips in an Active / Passive column pair — 81% of units

@@ -120,7 +120,8 @@
       "everyone": "Toutes les factions",
       "nobody": "Aucun personnage ne peut encore le porter",
       "ownedSummary": "{{spare}}, {{worn}}",
-      "openInLibrary": "Ouvrir dans la Bibliothèque"
+      "openInLibrary": "Ouvrir dans la Bibliothèque",
+      "ability": "Capacité"
     },
     "none": {
       "title": "Pas encore d'objets",
