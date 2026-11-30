@@ -17,10 +17,6 @@
         "title": "Upgrades and Ascension",
         "content": "Upgrades lists every upgrade material. Ascension has XP books, badges, orbs and the other resources."
       },
-      "sync": {
-        "title": "From your last sync",
-        "content": "Counts come from the game. Sync again after raiding or crafting to update them."
-      },
       "upgradesToolbar": {
         "title": "Find a material",
         "content": "Search by name, filter by rarity, stat or kind, and show only what your goals need or what you own."

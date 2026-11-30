@@ -5,9 +5,7 @@
     "reclaim": "Recycler"
   },
   "page": {
-    "tabsLabel": "Vues des objets",
-    "synced": "Synchronisé {{time}}",
-    "notSynced": "Pas encore synchronisé"
+    "tabsLabel": "Vues des objets"
   },
   "empty": {
     "title": "Pas encore d'équipement",

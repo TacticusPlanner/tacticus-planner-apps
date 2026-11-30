@@ -5,9 +5,7 @@
     "reclaim": "Reclaim"
   },
   "page": {
-    "tabsLabel": "Items views",
-    "synced": "Synced {{time}}",
-    "notSynced": "Not synced yet"
+    "tabsLabel": "Items views"
   },
   "empty": {
     "title": "No equipment yet",

@@ -17,10 +17,6 @@
         "title": "Verbesserungen und Aufwertung",
         "content": "Verbesserungen listet alle Verbesserungsmaterialien. Aufwertung zeigt EP-Bücher, Abzeichen, Kugeln und die übrigen Ressourcen."
       },
-      "sync": {
-        "title": "Aus deiner letzten Synchronisierung",
-        "content": "Die Zahlen kommen aus dem Spiel. Synchronisiere nach Raids oder Herstellen erneut, um sie zu aktualisieren."
-      },
       "upgradesToolbar": {
         "title": "Material finden",
         "content": "Suche nach Namen, filtere nach Seltenheit, Wert oder Art und zeige nur, was deine Ziele brauchen oder was du besitzt."

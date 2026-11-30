@@ -2,7 +2,6 @@ import { Outlet, useMatch, useNavigate } from "react-router"
 import { useTranslation } from "react-i18next"
 import { Tabs } from "@workspace/ui/components/tabs"
 
-import { usePlayerDataSyncStatus } from "@/features/player-data-sync"
 import { PageTabsList, PageTabsTrigger } from "@/shared/ui"
 
 import {
@@ -14,7 +13,7 @@ import {
 /**
  * My game > Inventory: what the player holds, read from the last sync, with what their goals still
  * need. The page's tabs (Upgrades, Ascension) are routes and use the game's own names; each tab owns
- * its toolbar. A muted line under the tabs says how old the counts are, beside the shell's Sync.
+ * its toolbar. How old the counts are shows on the shell's Sync control.
  */
 export function InventoryPage() {
   const { t } = useTranslation(["inventory", "gameUi"])
@@ -41,22 +40,7 @@ export function InventoryPage() {
           ))}
         </PageTabsList>
       </Tabs>
-      <SyncNote />
       <Outlet />
     </div>
-  )
-}
-
-/** "Last synced 12 min ago" (or the running sync's progress), from the shared sync status. */
-function SyncNote() {
-  const { statusText } = usePlayerDataSyncStatus()
-  return (
-    <p
-      className="text-xs text-muted-foreground"
-      data-testid="inventory-sync-note"
-      role="status"
-    >
-      {statusText}
-    </p>
   )
 }

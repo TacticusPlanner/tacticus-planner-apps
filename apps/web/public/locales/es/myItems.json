@@ -5,9 +5,7 @@
     "reclaim": "Reclamar"
   },
   "page": {
-    "tabsLabel": "Vistas de objetos",
-    "synced": "Sincronizado {{time}}",
-    "notSynced": "Aún sin sincronizar"
+    "tabsLabel": "Vistas de objetos"
   },
   "empty": {
     "title": "Aún no hay equipo",

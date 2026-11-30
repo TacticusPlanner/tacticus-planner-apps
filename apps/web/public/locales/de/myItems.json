@@ -5,9 +5,7 @@
     "reclaim": "Wiederverwerten"
   },
   "page": {
-    "tabsLabel": "Ansichten für Gegenstände",
-    "synced": "Synchronisiert {{time}}",
-    "notSynced": "Noch nicht synchronisiert"
+    "tabsLabel": "Ansichten für Gegenstände"
   },
   "empty": {
     "title": "Noch keine Ausrüstung",
