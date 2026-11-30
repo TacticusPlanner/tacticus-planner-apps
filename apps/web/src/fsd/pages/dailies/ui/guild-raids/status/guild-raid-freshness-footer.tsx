@@ -1,7 +1,10 @@
 import { useTranslation } from "react-i18next"
 
 import { formatRelativeTime } from "@/shared/lib"
-import type { GuildRaidFreshness } from "@/entities/guild-raid-status"
+import type {
+  GuildRaidFreshness,
+  GuildRaidKeyIssue,
+} from "@/entities/guild-raid-status"
 
 import { GuildRaidRefreshButton } from "./guild-raid-refresh-button"
 
@@ -12,7 +15,7 @@ export function GuildRaidFreshnessFooter({
   refresh,
   isRefreshing,
   hasRefreshError,
-  isKeyRejected,
+  keyIssue,
 }: {
   freshness: GuildRaidFreshness
   observedAtMs: number
@@ -20,7 +23,7 @@ export function GuildRaidFreshnessFooter({
   refresh: () => void
   isRefreshing: boolean
   hasRefreshError: boolean
-  isKeyRejected: boolean
+  keyIssue: GuildRaidKeyIssue | null
 }) {
   const { t, i18n } = useTranslation("dailies")
   const observed = formatRelativeTime(observedAtMs, i18n.language)
@@ -47,12 +50,14 @@ export function GuildRaidFreshnessFooter({
             {t("guildRaids.status.staleWarning")}
           </span>
         ) : null}
-        {hasRefreshError || isKeyRejected ? (
+        {hasRefreshError || keyIssue ? (
           <span data-testid="guild-raid-refresh-error">
             {t(
-              isKeyRejected
+              keyIssue === "rejected"
                 ? "guildRaids.status.keyRejected"
-                : "guildRaids.status.refreshFailed"
+                : keyIssue === "ownerNotInGuild"
+                  ? "guildRaids.status.keyOwnerNotInGuild"
+                  : "guildRaids.status.refreshFailed"
             )}
           </span>
         ) : null}

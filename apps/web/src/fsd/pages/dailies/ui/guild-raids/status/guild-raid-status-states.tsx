@@ -16,6 +16,8 @@ import {
 } from "@workspace/ui/components/card"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
+import type { GuildRaidKeyIssue } from "@/entities/guild-raid-status"
+
 export function GuildRaidStatusLoading() {
   return (
     <div
@@ -50,16 +52,36 @@ export function GuildRaidStatusNeverObserved() {
   )
 }
 
-/** Replaces the never-observed "syncing" card once Tacticus refuses the key: waiting can't fix this. */
-export function GuildRaidKeyRejected() {
+/** Replaces the never-observed "syncing" card once Tacticus won't serve raids for the key: waiting can't fix this. */
+export function GuildRaidKeyIssueAlert({
+  issue,
+}: {
+  issue: GuildRaidKeyIssue
+}) {
   const { t } = useTranslation("dailies")
+  const ownerNotInGuild = issue === "ownerNotInGuild"
 
   return (
-    <Alert data-testid="guild-raid-key-rejected" variant="destructive">
+    <Alert
+      data-testid={
+        ownerNotInGuild
+          ? "guild-raid-key-owner-not-in-guild"
+          : "guild-raid-key-rejected"
+      }
+      variant="destructive"
+    >
       <AlertTriangle aria-hidden="true" />
-      <AlertTitle>{t("guildRaids.keyRejected.title")}</AlertTitle>
+      <AlertTitle>
+        {ownerNotInGuild
+          ? t("guildRaids.keyOwnerNotInGuild.title")
+          : t("guildRaids.keyRejected.title")}
+      </AlertTitle>
       <AlertDescription className="flex flex-col items-start gap-3">
-        <p>{t("guildRaids.keyRejected.description")}</p>
+        <p>
+          {ownerNotInGuild
+            ? t("guildRaids.keyOwnerNotInGuild.description")
+            : t("guildRaids.keyRejected.description")}
+        </p>
         <Button asChild size="sm" variant="outline">
           <Link to="/guild/settings">{t("guildRaids.keyRejected.action")}</Link>
         </Button>

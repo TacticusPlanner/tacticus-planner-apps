@@ -64,7 +64,8 @@
       "refresh": "Actualiser le statut",
       "refreshing": "Actualisation…",
       "refreshFailed": "Échec de l'actualisation. Affichage du dernier statut connu.",
-      "keyRejected": "Tacticus a refusé la clé API de cette guilde. Affichage du dernier statut connu. Un chef ou co-chef doit la remplacer dans les paramètres de guilde."
+      "keyRejected": "Tacticus a refusé la clé API de cette guilde. Affichage du dernier statut connu. Un chef ou co-chef doit la remplacer dans les paramètres de guilde.",
+      "keyOwnerNotInGuild": "Le joueur dont cette guilde utilise la clé API n'est plus dans une guilde. Affichage du dernier statut connu. Un chef ou co-chef doit la remplacer dans les paramètres de guilde."
     },
     "noActiveSeason": {
       "title": "Aucune saison de Raid de guilde active",
@@ -74,6 +75,10 @@
       "title": "Clé API de guilde refusée",
       "description": "Tacticus a refusé la clé API de cette guilde, le statut du raid ne peut donc pas être mis à jour. Un chef ou co-chef doit la remplacer par une clé disposant des portées Guild et Guild Raid.",
       "action": "Ouvrir les paramètres de guilde"
+    },
+    "keyOwnerNotInGuild": {
+      "title": "Le propriétaire de la clé API de guilde a quitté la guilde",
+      "description": "Le joueur qui a créé la clé API de cette guilde n'est plus dans une guilde, le statut du raid ne peut donc pas être mis à jour. Un chef ou co-chef doit la remplacer par une clé d'un membre actuel disposant des portées Guild et Guild Raid."
     },
     "neverObserved": {
       "title": "Synchronisation du statut du Raid de guilde",

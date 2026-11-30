@@ -28,7 +28,7 @@ async function readLiveProgressObservedAt() {
 /** Combines persisted Guild Raid status, the local raid-boss catalog, and synced player resources into
  * the single view model the desktop/mobile Guild Raids regions render from. */
 export function useGuildRaidsViewModel(): GuildRaidsViewModel {
-  const { query, refresh, isRefreshing, refreshError, isKeyRejected } =
+  const { query, refresh, isRefreshing, refreshError, keyIssue } =
     useGuildRaidStatus()
   const catalog = useGuildRaidCatalog()
   // A failed read shows no resources, like a read still loading.
@@ -67,6 +67,6 @@ export function useGuildRaidsViewModel(): GuildRaidsViewModel {
     refresh,
     isRefreshing,
     hasRefreshError: refreshError !== null,
-    isKeyRejected,
+    keyIssue,
   }
 }

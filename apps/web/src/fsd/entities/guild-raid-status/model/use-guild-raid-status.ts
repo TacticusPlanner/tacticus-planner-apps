@@ -17,13 +17,25 @@ import {
 // matters while the Guild Raids page is open, unlike player data the whole app depends on.
 export const guildRaidAutoRefreshAfterMs = 60 * 60 * 1000
 
+/**
+ * Why Tacticus won't serve raids for the guild's stored API key, so only replacing the key fixes the refresh:
+ * `rejected` when Tacticus refused the key itself, `ownerNotInGuild` when the player who created it is no
+ * longer in a guild.
+ */
+export type GuildRaidKeyIssue = "rejected" | "ownerNotInGuild"
+
 export type UseGuildRaidStatusResult = {
   query: UseQueryResult<GuildRaidStatusResult>
   refresh: () => void
   isRefreshing: boolean
   refreshError: unknown
-  /** Tacticus refused the guild's stored API key, so only replacing the key can fix the refresh. */
-  isKeyRejected: boolean
+  keyIssue: GuildRaidKeyIssue | null
+}
+
+function keyIssueOf(error: unknown): GuildRaidKeyIssue | null {
+  if (apiIssue(error, "guildRaidTokenRejected")) return "rejected"
+  if (apiIssue(error, "guildRaidKeyOwnerNotInGuild")) return "ownerNotInGuild"
+  return null
 }
 
 function isDue(result: GuildRaidStatusResult, now: number): boolean {
@@ -50,7 +62,7 @@ export function useGuildRaidStatus(): UseGuildRaidStatusResult {
   const isRefreshingRef = useRef(false)
   // Kept apart from `mutation.error`: a retry inside the API's one-minute cooldown doesn't ask Tacticus
   // (it answers 503, or 200 with the saved status marked stale), which says nothing new about the key.
-  const [isKeyRejected, setIsKeyRejected] = useState(false)
+  const [keyIssue, setKeyIssue] = useState<GuildRaidKeyIssue | null>(null)
 
   const mutation = useMutation({
     mutationFn: () => refreshGuildRaidStatus(),
@@ -58,12 +70,13 @@ export function useGuildRaidStatus(): UseGuildRaidStatusResult {
       const observed: GuildRaidStatusResult = { kind: "observed", status }
       queryClient.setQueryData(guildRaidStatusQueryKey, observed)
       if (status.freshness === "fresh") {
-        setIsKeyRejected(false)
+        setKeyIssue(null)
       }
     },
     onError: (error) => {
-      if (apiIssue(error, "guildRaidTokenRejected")) {
-        setIsKeyRejected(true)
+      const issue = keyIssueOf(error)
+      if (issue) {
+        setKeyIssue(issue)
       }
     },
     onSettled: () => {
@@ -97,6 +110,6 @@ export function useGuildRaidStatus(): UseGuildRaidStatusResult {
     refresh: startRefresh,
     isRefreshing: mutation.isPending,
     refreshError: mutation.error,
-    isKeyRejected,
+    keyIssue,
   }
 }

@@ -4,7 +4,7 @@ import { GuildRaidBossCard } from "./guild-raid-boss-card"
 import { GuildRaidPrimeCard } from "./guild-raid-prime-card"
 import {
   GuildRaidCatalogWarning,
-  GuildRaidKeyRejected,
+  GuildRaidKeyIssueAlert,
   GuildRaidStatusError,
   GuildRaidStatusLoading,
   GuildRaidStatusNeverObserved,
@@ -19,8 +19,7 @@ export function GuildRaidStatusRegion({
   isMobile: boolean
   viewModel: GuildRaidsViewModel
 }) {
-  const { status, refresh, isRefreshing, hasRefreshError, isKeyRejected } =
-    viewModel
+  const { status, refresh, isRefreshing, hasRefreshError, keyIssue } = viewModel
 
   if (status.kind === "loading") {
     return <GuildRaidStatusLoading />
@@ -33,8 +32,8 @@ export function GuildRaidStatusRegion({
   if (status.kind === "neverObserved") {
     return (
       <div className="flex flex-col gap-3">
-        {isKeyRejected ? (
-          <GuildRaidKeyRejected />
+        {keyIssue ? (
+          <GuildRaidKeyIssueAlert issue={keyIssue} />
         ) : (
           <GuildRaidStatusNeverObserved />
         )}

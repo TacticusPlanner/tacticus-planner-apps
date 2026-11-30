@@ -64,7 +64,8 @@
       "refresh": "Status aktualisieren",
       "refreshing": "Wird aktualisiert…",
       "refreshFailed": "Aktualisierung fehlgeschlagen. Zeigt den letzten bekannten Status.",
-      "keyRejected": "Tacticus hat den API-Schlüssel dieser Gilde abgelehnt. Zeigt den letzten bekannten Status. Der Anführer oder ein Ko-Anführer muss ihn in den Gildeneinstellungen ersetzen."
+      "keyRejected": "Tacticus hat den API-Schlüssel dieser Gilde abgelehnt. Zeigt den letzten bekannten Status. Der Anführer oder ein Ko-Anführer muss ihn in den Gildeneinstellungen ersetzen.",
+      "keyOwnerNotInGuild": "Der Spieler, dessen API-Schlüssel diese Gilde verwendet, ist in keiner Gilde mehr. Zeigt den letzten bekannten Status. Der Anführer oder ein Ko-Anführer muss ihn in den Gildeneinstellungen ersetzen."
     },
     "noActiveSeason": {
       "title": "Keine aktive Gilden-Raid-Saison",
@@ -74,6 +75,10 @@
       "title": "Gilden-API-Schlüssel abgelehnt",
       "description": "Tacticus hat den API-Schlüssel dieser Gilde abgelehnt, daher kann der Raid-Status nicht aktualisiert werden. Der Anführer oder ein Ko-Anführer muss ihn durch einen Schlüssel mit den Bereichen Guild und Guild Raid ersetzen.",
       "action": "Gildeneinstellungen öffnen"
+    },
+    "keyOwnerNotInGuild": {
+      "title": "Besitzer des Gilden-API-Schlüssels hat die Gilde verlassen",
+      "description": "Der Spieler, der den API-Schlüssel dieser Gilde erstellt hat, ist in keiner Gilde mehr, daher kann der Raid-Status nicht aktualisiert werden. Der Anführer oder ein Ko-Anführer muss ihn durch einen Schlüssel eines aktuellen Mitglieds mit den Bereichen Guild und Guild Raid ersetzen."
     },
     "neverObserved": {
       "title": "Gilden-Raid-Status deiner Gilde wird synchronisiert",

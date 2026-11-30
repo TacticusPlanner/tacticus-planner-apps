@@ -64,7 +64,8 @@
       "refresh": "Actualizar estado",
       "refreshing": "Actualizando…",
       "refreshFailed": "Error al actualizar. Mostrando el último estado conocido.",
-      "keyRejected": "Tacticus rechazó la clave de API de este gremio. Mostrando el último estado conocido. Un líder o colíder debe reemplazarla en los ajustes del gremio."
+      "keyRejected": "Tacticus rechazó la clave de API de este gremio. Mostrando el último estado conocido. Un líder o colíder debe reemplazarla en los ajustes del gremio.",
+      "keyOwnerNotInGuild": "El jugador cuya clave de API usa este gremio ya no está en un gremio. Mostrando el último estado conocido. Un líder o colíder debe reemplazarla en los ajustes del gremio."
     },
     "noActiveSeason": {
       "title": "No hay temporada de Incursión de gremio activa",
@@ -74,6 +75,10 @@
       "title": "Clave de API del gremio rechazada",
       "description": "Tacticus rechazó la clave de API de este gremio, por lo que el estado de la incursión no puede actualizarse. Un líder o colíder debe reemplazarla por una clave con los permisos Guild y Guild Raid.",
       "action": "Abrir ajustes del gremio"
+    },
+    "keyOwnerNotInGuild": {
+      "title": "El dueño de la clave de API del gremio dejó el gremio",
+      "description": "El jugador que creó la clave de API de este gremio ya no está en un gremio, por lo que el estado de la incursión no puede actualizarse. Un líder o colíder debe reemplazarla por una clave de un miembro actual con los permisos Guild y Guild Raid."
     },
     "neverObserved": {
       "title": "Sincronizando el estado de la Incursión de gremio",
