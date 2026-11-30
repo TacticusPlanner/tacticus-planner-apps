@@ -180,9 +180,10 @@ export function TeamUnitPicker({
       )}
       data-testid="team-unit-picker"
     >
-      <div className="flex flex-wrap items-center gap-2">
+      {/* One row on every width: the search gives way to Filters and the allowed factions. */}
+      <div className="flex items-center gap-2">
         <SearchField
-          className="sm:max-w-none"
+          className="min-w-0 sm:max-w-none"
           label={t("picker.search")}
           onChange={(search) => onFiltersChange({ search })}
           value={filters.search}

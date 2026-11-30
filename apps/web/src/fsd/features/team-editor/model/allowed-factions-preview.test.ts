@@ -27,4 +27,14 @@ describe("allowedFactionsPreview", () => {
     expect(preview.shown).toHaveLength(4)
     expect(preview.more).toBe(0)
   })
+
+  it("shows one icon on a phone", () => {
+    const preview = allowedFactionsPreview(
+      new Set(["orks", "eldar", "necrons"]),
+      nameOf,
+      1
+    )
+    expect(preview.shown.map((entry) => entry.faction)).toEqual(["eldar"])
+    expect(preview.more).toBe(2)
+  })
 })

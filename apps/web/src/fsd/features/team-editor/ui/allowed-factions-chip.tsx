@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next"
 import { factionIcon } from "@workspace/game-catalog"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { EntityIcon, HintTrigger } from "@/shared/ui"
 
@@ -17,9 +18,11 @@ export function AllowedFactionsChip({
 }) {
   const { t } = useTranslation(["teams", "factions"])
   if (!factions || factions.size === 0) return null
-  const { all, shown, more } = allowedFactionsPreview(factions, (faction) =>
+  const nameOf = (faction: string) =>
     t(`factions:${faction}`, { defaultValue: faction })
-  )
+  const { all, shown, more } = allowedFactionsPreview(factions, nameOf)
+  // A phone keeps the chip in the search row by showing one icon and counting the rest.
+  const phone = allowedFactionsPreview(factions, nameOf, 1)
   const heading = t("picker.allowed")
   return (
     <HintTrigger
@@ -48,9 +51,10 @@ export function AllowedFactionsChip({
         {t("picker.allowedShort")}
       </span>
       <span aria-hidden className="flex items-center gap-0.5">
-        {shown.map(({ faction }) => (
+        {shown.map(({ faction }, index) => (
           <EntityIcon
             alt=""
+            className={cn(index >= phone.shown.length && "max-sm:hidden")}
             key={faction}
             size="icon"
             src={factionIcon(faction)}
@@ -58,8 +62,13 @@ export function AllowedFactionsChip({
         ))}
       </span>
       {more > 0 ? (
-        <span aria-hidden className="tabular-nums">
+        <span aria-hidden className="tabular-nums max-sm:hidden">
           {t("picker.allowedMore", { count: more })}
+        </span>
+      ) : null}
+      {phone.more > 0 ? (
+        <span aria-hidden className="tabular-nums sm:hidden">
+          {t("picker.allowedMore", { count: phone.more })}
         </span>
       ) : null}
     </HintTrigger>
