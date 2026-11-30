@@ -134,6 +134,7 @@ export function useDailyRaids(
     availableBattles,
     manualBattleIds,
     liveProgress,
+    todaysBattleAttempts,
     ready: eligibilityReady,
     isError: eligibilityError,
   } = useEligibleCampaignBattles(battles, campaignDefinitions)
@@ -322,27 +323,19 @@ export function useDailyRaids(
   const realEnergyUsedToday = useMemo(
     () =>
       calculateRealEnergyUsedToday(
-        liveProgress?.battleAttempts ?? [],
+        todaysBattleAttempts,
         battleAttemptIndex,
         allBattlesById
       ),
-    [liveProgress, battleAttemptIndex, allBattlesById]
+    [todaysBattleAttempts, battleAttemptIndex, allBattlesById]
   )
   const attemptsLeftByBattle = useMemo(
-    () =>
-      buildAttemptsLeftByBattle(
-        liveProgress?.battleAttempts ?? [],
-        battleAttemptIndex
-      ),
-    [liveProgress, battleAttemptIndex]
+    () => buildAttemptsLeftByBattle(todaysBattleAttempts, battleAttemptIndex),
+    [todaysBattleAttempts, battleAttemptIndex]
   )
   const todaysAttempts = useMemo(
-    () =>
-      buildTodaysAttempts(
-        liveProgress?.battleAttempts ?? [],
-        battleAttemptIndex
-      ),
-    [liveProgress, battleAttemptIndex]
+    () => buildTodaysAttempts(todaysBattleAttempts, battleAttemptIndex),
+    [todaysBattleAttempts, battleAttemptIndex]
   )
 
   const failed =

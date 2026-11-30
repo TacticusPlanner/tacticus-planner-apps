@@ -1,10 +1,12 @@
-import { useMemo } from "react"
+import { useContext, useMemo } from "react"
 import { useIsAuthenticated } from "@azure/msal-react"
 import type {
   CampaignDefinitionStorageModel,
   CampaignBattleStorageModel,
 } from "@workspace/game-catalog"
 import { usePlayerChunk } from "@/shared/local-data"
+import { useNow } from "@/shared/lib"
+import { PlayerDataContext } from "@/shared/player-data-status"
 import {
   availableCampaignBattles,
   buildCampaignProgressByKey,
@@ -15,6 +17,10 @@ import { useQuery } from "@tanstack/react-query"
 import { battleProgressQueries } from "../api/battle-progress.queries"
 import { campaignEventProgressQueries } from "../api/campaign-event-progress.queries"
 import { buildEffectiveCampaignEventProgress } from "./campaign-event-progress"
+import {
+  lastDailyResetAt,
+  todaysBattleAttempts,
+} from "./todays-battle-attempts"
 
 /**
  * The single place that reads the live-progress, campaign-events-progress (with the player's
@@ -25,7 +31,9 @@ import { buildEffectiveCampaignEventProgress } from "./campaign-event-progress"
  * leaves only the frontiers manual rather than blocking planning. Until a chunk loads it counts as empty: event nodes are ineligible and only the first
  * standing node of each track is reachable (no false date before hydration). `liveProgress`
  * (undefined until read, null before its first sync), `ready` and `isError` (a failed chunk read or
- * override load) let callers tell whether hydration finished.
+ * override load) let callers tell whether hydration finished. `todaysBattleAttempts` are the synced
+ * battle attempts that count for today: none while they are a previous day's (see
+ * `todaysBattleAttempts`), so energy spent and attempts left start fresh after the daily reset.
  */
 export function useEligibleCampaignBattles(
   battles: CampaignBattleStorageModel[] | undefined,
@@ -42,6 +50,15 @@ export function useEligibleCampaignBattles(
   })
   const liveProgress =
     liveProgressRead.status === "ready" ? liveProgressRead.data : undefined
+  // Read without usePlayerDataStatus, which throws outside PlayerDataProvider: with no provider there
+  // is no known sync time, and only the sync's own stale flag applies.
+  const lastSyncedAt = useContext(PlayerDataContext)?.lastSyncedAt ?? null
+  // Changes only when the day turns over, so an open page drops the old day's attempts at the reset.
+  const lastResetAt = useNow(60_000, lastDailyResetAt)
+  const todaysAttempts = useMemo(
+    () => todaysBattleAttempts(liveProgress, lastSyncedAt, lastResetAt),
+    [liveProgress, lastSyncedAt, lastResetAt]
+  )
   const campaignProgress =
     campaignProgressRead.status === "ready"
       ? campaignProgressRead.data
@@ -110,6 +127,7 @@ export function useEligibleCampaignBattles(
     manualBattleIds: manualIds,
     campaignProgressByKey,
     liveProgress,
+    todaysBattleAttempts: todaysAttempts,
     ready:
       liveProgressRead.status === "ready" &&
       campaignProgressRead.status === "ready" &&

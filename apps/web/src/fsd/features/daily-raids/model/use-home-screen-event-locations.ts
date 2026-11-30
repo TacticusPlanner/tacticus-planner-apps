@@ -90,7 +90,7 @@ export function useHomeScreenEventLocations(
   const {
     availableBattles,
     manualBattleIds,
-    liveProgress,
+    todaysBattleAttempts,
     ready: eligibilityReady,
   } = useEligibleCampaignBattles(battles, campaignDefinitions)
   const inventoryUpgradesRead = usePlayerChunk("inventory-upgrades")
@@ -151,10 +151,10 @@ export function useHomeScreenEventLocations(
   const attemptsLeftByBattle = useMemo(
     () =>
       buildAttemptsLeftByBattle(
-        liveProgress?.battleAttempts ?? [],
+        todaysBattleAttempts,
         buildBattleAttemptIndex(allBattlesById)
       ),
-    [liveProgress, allBattlesById]
+    [todaysBattleAttempts, allBattlesById]
   )
 
   const passesFilter = useMemo(
