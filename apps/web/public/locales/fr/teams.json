@@ -75,14 +75,9 @@
     "createTitle": "Créer une équipe",
     "editTitle": "Modifier {{name}}",
     "name": "Nom",
-    "nameHint": "{{min}} à {{max}} caractères",
     "notes": "Notes",
     "notesCount": "{{count}} / {{max}}",
     "modes": "Modes",
-    "lineupCharacters_one": "{{count}} personnage",
-    "lineupCharacters_other": "{{count}} personnages",
-    "lineupMows_one": "{{count}} machine de guerre",
-    "lineupMows_other": "{{count}} machines de guerre",
     "save": "Enregistrer l'équipe",
     "saving": "Enregistrement…",
     "cancel": "Annuler",
@@ -141,14 +136,12 @@
   "campaign": {
     "label": "Campagne",
     "placeholder": "Choisir une campagne",
-    "allowed": "Factions autorisées",
     "replaces": "Choisir une campagne remplace la composition par ses personnages principaux."
   },
   "incursion": {
     "label": "Incursions",
     "addPlaceholder": "Ajouter une Incursion",
     "remove": "Retirer {{name}}",
-    "allowed": "Factions autorisées",
     "noShared": "Ces Incursions n'ont aucune faction en commun.",
     "clears": "Changer les Incursions vide la composition."
   },
@@ -156,12 +149,14 @@
     "featured": "{{hero}} combat toujours et ne fait pas partie de l'équipe.",
     "caps": "Jusqu'à {{characters}} personnages, machines de guerre autorisées.",
     "capsNoMows": "Jusqu'à {{characters}} personnages, sans machines de guerre.",
-    "allowed": "Factions autorisées",
     "unknown": "Cet événement de Survie n'est pas dans les données du jeu."
   },
   "picker": {
     "label": "Ajouter des unités",
     "search": "Rechercher des unités",
+    "allowed": "Factions autorisées",
+    "allowedShort": "Autorisées",
+    "allowedMore": "+{{count}}",
     "ownedOnly": "Débloquées uniquement",
     "ownedOnlyNeedsRoster": "« Débloquées uniquement » nécessite un effectif synchronisé.",
     "characters": "Personnages",

@@ -7,6 +7,6 @@ export {
   type RewardDisplay,
 } from "./model/use-event-reward-format"
 export { sumRewards } from "./lib/event-mission-text"
-export { RewardPanel, RewardText } from "./ui/reward-panel"
+export { CompactRewards, RewardPanel, RewardText } from "./ui/reward-panel"
 export { RewardLadder } from "./ui/reward-ladder"
 export { DailyMissions, MissionChainCard } from "./ui/mission-list"

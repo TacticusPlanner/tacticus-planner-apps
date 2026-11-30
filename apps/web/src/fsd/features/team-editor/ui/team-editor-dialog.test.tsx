@@ -333,15 +333,25 @@ describe("TeamEditorDialog", () => {
       )
     })
 
-    it("shows the name limits, the notes count and the lineup count", async () => {
+    it("says the name's limits only once a save is tried, and counts the notes", async () => {
       const user = await openEditor()
-      expect(screen.getByText("3–40 characters")).toBeInTheDocument()
+      expect(screen.queryByText(/3.*40 characters/)).toBeNull()
+      expect(screen.queryByTestId("team-name-error")).toBeNull()
+      // The lineup counts itself, so the footer says nothing until a save is tried.
+      expect(screen.queryByTestId("team-editor-count")).toBeNull()
+      await user.click(save())
+      expect(screen.getByTestId("team-name-error")).toHaveTextContent(
+        "The name must be 3 to 40 characters."
+      )
+      expect(screen.getByLabelText("Name")).toHaveAttribute(
+        "aria-invalid",
+        "true"
+      )
+      await user.type(screen.getByLabelText("Name"), "Boss team")
+      expect(screen.queryByTestId("team-name-error")).toBeNull()
       await user.click(screen.getByTestId("team-notes-button"))
       await user.type(await screen.findByLabelText("Notes"), "Use on boss")
       expect(screen.getByText("11 / 300")).toBeInTheDocument()
-      expect(screen.getByTestId("team-editor-count")).toHaveTextContent(
-        "0 characters · 0 Machines of War"
-      )
     })
 
     it("explains why a war mode is unavailable with six core characters", async () => {
@@ -436,16 +446,10 @@ describe("TeamEditorDialog", () => {
       ).toBeNull()
       // A campaign's core character can't be made flex.
       expect(roleOption("Tigurius", "Flex")).toBeDisabled()
-      // Each allowed faction is an icon named by its tooltip.
-      expect(screen.getByTestId("team-allowed-factions")).toHaveTextContent(
-        "Allowed factions"
+      // The allowed factions sit beside the search, named in the chip's hint.
+      expect(screen.getByTestId("team-allowed-factions")).toHaveAccessibleName(
+        /^Allowed factions: .*Ultramarines/
       )
-      expect(
-        within(screen.getByTestId("team-allowed-factions")).getByRole(
-          "button",
-          { name: "Ultramarines" }
-        )
-      ).toBeInTheDocument()
       expect(tile("orksNob")).toBeNull()
       expect(screen.queryByTestId("team-picker-mows")).toBeNull()
     })
@@ -481,13 +485,9 @@ describe("TeamEditorDialog", () => {
       expect(tile("ultraCalgar")).not.toBeNull()
       expect(tile("templHelbrecht")).not.toBeNull()
       expect(tile("adeptCanoness")).toBeNull()
-      const factions = within(screen.getByTestId("team-allowed-factions"))
-      expect(
-        factions.getByRole("button", { name: "Black Templars" })
-      ).toBeInTheDocument()
-      expect(
-        factions.queryByRole("button", { name: "Adepta Sororitas" })
-      ).toBeNull()
+      const factions = screen.getByTestId("team-allowed-factions")
+      expect(factions).toHaveAccessibleName(/Black Templars/)
+      expect(factions).not.toHaveAccessibleName(/Adepta Sororitas/)
       await user.click(screen.getByTestId("team-incursion-add"))
       const offered = (await screen.findAllByRole("option")).map(
         (option) => option.textContent
@@ -549,14 +549,14 @@ describe("TeamEditorDialog", () => {
       expect(
         screen.getByRole("region", { name: "Characters" })
       ).toHaveTextContent("1 of 2")
-      // The event block is gone; only the allowed factions remain, as icons.
+      // The event block is gone; its allowed factions sit beside the picker's search.
       expect(screen.queryByText("Survival event")).toBeNull()
+      expect(screen.queryByTestId("team-survival")).toBeNull()
       expect(
-        within(screen.getByTestId("team-allowed-factions")).getByRole(
-          "button",
-          { name: "Black Templars" }
+        within(screen.getByTestId("team-unit-picker")).getByTestId(
+          "team-allowed-factions"
         )
-      ).toBeInTheDocument()
+      ).toHaveAccessibleName(/Black Templars/)
     })
 
     it("blocks more characters once the team is at the event's cap", async () => {

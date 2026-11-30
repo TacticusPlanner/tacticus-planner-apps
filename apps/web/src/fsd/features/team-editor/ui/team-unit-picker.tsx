@@ -13,6 +13,7 @@ import {
   TeamPickerFiltersButton,
   TeamPickerFiltersPanel,
 } from "./team-picker-filters"
+import { AllowedFactionsChip } from "./allowed-factions-chip"
 import { UnitTile } from "./unit-tile"
 import { useRovingGrid } from "./use-roving-grid"
 
@@ -193,6 +194,7 @@ export function TeamUnitPicker({
           open={filtersOpen}
           panelId={filtersPanelId}
         />
+        <AllowedFactionsChip factions={allowedFactions} />
       </div>
       {roster ? null : (
         <p

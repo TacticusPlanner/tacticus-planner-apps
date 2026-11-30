@@ -1,7 +1,7 @@
 import { useId, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { NotebookPen, TriangleAlert, X } from "lucide-react"
-import { factionIcon, mowIcon, rarityIcon } from "@workspace/game-catalog"
+import { mowIcon, rarityIcon } from "@workspace/game-catalog"
 import { rarityOrder } from "@workspace/game-domain"
 import type { Rarity, UnitId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
@@ -24,13 +24,12 @@ import { cn } from "@workspace/ui/lib/utils"
 import {
   TEAM_LIMITS,
   TEAM_MODES,
-  allowedFactions,
   sharedIncursionFactions,
   teamModeIcon,
   useTeamModeLabel,
 } from "@/entities/team"
 import type { TeamMode, TeamRuleFacts } from "@/entities/team"
-import { EntityIcon, FILTER_CHIP_CLASS_NAME, HintTrigger } from "@/shared/ui"
+import { EntityIcon, FILTER_CHIP_CLASS_NAME } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
 import { modeBlock } from "../model/team-draft"
@@ -49,44 +48,8 @@ const NO_CAP = "none"
 const isExclusiveReason = (block: ModeBlock | null) =>
   block?.reason === "exclusive" || block?.reason === "exclusiveBlocked"
 
-/** The allowed factions for a campaign, the chosen Incursions or a Survival event: each faction's
- *  icon, named in its tooltip (and to screen readers), so a long list stays one short row. */
-function FactionNote({
-  factions,
-  labelKey,
-}: {
-  factions: ReadonlySet<string> | undefined
-  labelKey: "campaign.allowed" | "incursion.allowed" | "survival.allowed"
-}) {
-  const { t } = useTranslation(["teams", "factions"])
-  const labelId = useId()
-  if (!factions || factions.size === 0) return null
-  const named = [...factions]
-    .map((faction) => ({
-      faction,
-      name: t(`factions:${faction}`, { defaultValue: faction }),
-    }))
-    .toSorted((a, b) => a.name.localeCompare(b.name))
-  return (
-    <div
-      className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground"
-      data-testid="team-allowed-factions"
-    >
-      <span id={labelId}>{t(labelKey)}</span>
-      <ul aria-labelledby={labelId} className="contents">
-        {named.map(({ faction, name }) => (
-          <li className="flex" data-faction={faction} key={faction}>
-            <HintTrigger label={name}>
-              <EntityIcon alt="" size="icon-md" src={factionIcon(faction)} />
-            </HintTrigger>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-/** The name, with its limits or the server's message (another team has it). */
+/** The name, with what's wrong with it once a save was tried (too short or long) or refused (taken).
+ *  The limits aren't shown up front; the input stops at the longest name. */
 export function TeamNameField({
   name,
   nameError,
@@ -100,12 +63,12 @@ export function TeamNameField({
 }) {
   const { t } = useTranslation("teams")
   const id = useId()
-  const hintId = useId()
+  const errorId = useId()
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <Label htmlFor={id}>{t("editor.name")}</Label>
       <Input
-        aria-describedby={hintId}
+        aria-describedby={nameError ? errorId : undefined}
         aria-invalid={nameError !== null}
         autoComplete="off"
         id={id}
@@ -113,19 +76,15 @@ export function TeamNameField({
         onChange={(event) => onNameChange(event.target.value)}
         value={name}
       />
-      <p
-        className={cn(
-          "text-xs",
-          nameError ? "text-destructive" : "text-muted-foreground"
-        )}
-        id={hintId}
-      >
-        {nameError ??
-          t("editor.nameHint", {
-            min: TEAM_LIMITS.minNameLength,
-            max: TEAM_LIMITS.maxNameLength,
-          })}
-      </p>
+      {nameError ? (
+        <p
+          className="text-xs text-destructive"
+          data-testid="team-name-error"
+          id={errorId}
+        >
+          {nameError}
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -384,9 +343,9 @@ export function TeamRarityCapField({
 }
 
 /**
- * A Survival team's allowed factions. The event itself is fixed for the team and named in the
- * editor's title, and the lineup shows its featured hero and caps, so only the factions are said
- * here; an event missing from the game data says so.
+ * A Survival team's event when it is missing from the game data. The event is fixed for the team
+ * and named in the editor's title, the lineup shows its featured hero and caps, and its factions
+ * sit beside the picker's search, so a known event needs nothing here.
  */
 function TeamSurvivalField({
   survivalEventKey,
@@ -396,20 +355,15 @@ function TeamSurvivalField({
   facts: TeamRuleFacts
 }) {
   const { t } = useTranslation("teams")
-  const survival = facts.survivalEvents.get(survivalEventKey)
+  if (facts.survivalEvents.has(survivalEventKey)) return null
   return (
-    <div className="flex flex-col gap-1.5" data-testid="team-survival">
-      {survival ? (
-        <FactionNote
-          factions={survival.allowedFactions}
-          labelKey="survival.allowed"
-        />
-      ) : (
-        <p className="text-sm text-destructive" role="alert">
-          {t("survival.unknown")}
-        </p>
-      )}
-    </div>
+    <p
+      className="text-sm text-destructive"
+      data-testid="team-survival"
+      role="alert"
+    >
+      {t("survival.unknown")}
+    </p>
   )
 }
 
@@ -493,10 +447,6 @@ export function TeamContextFields({
           <p className="text-xs text-muted-foreground">
             {t("campaign.replaces")}
           </p>
-          <FactionNote
-            factions={allowedFactions(draft, facts)}
-            labelKey="campaign.allowed"
-          />
         </div>
       ) : null}
 
@@ -569,9 +519,7 @@ export function TeamContextFields({
             <p className="text-sm text-destructive">
               {t("incursion.noShared")}
             </p>
-          ) : (
-            <FactionNote factions={shared} labelKey="incursion.allowed" />
-          )}
+          ) : null}
         </div>
       ) : null}
     </div>

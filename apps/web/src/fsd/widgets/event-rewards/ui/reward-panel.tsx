@@ -1,4 +1,4 @@
-import { Fragment } from "react"
+import { Fragment, createContext, use } from "react"
 import type { ReactNode } from "react"
 import type { GameCatalogEventShopRewardRange } from "@workspace/game-catalog"
 import { cn } from "@workspace/ui/lib/utils"
@@ -77,18 +77,28 @@ function CompactReward({
   )
 }
 
-/** "[icon] 90 Event points + [icon] 50 Event currency"; `compact` drops the names into hints. */
+const CompactRewardsContext = createContext(false)
+
+/** Shows every RewardText inside it compact: icons and amounts, the names in hints (the Survival
+ *  page, where the same few rewards repeat). */
+export function CompactRewards({ children }: { children: ReactNode }) {
+  return <CompactRewardsContext value>{children}</CompactRewardsContext>
+}
+
+/** "[icon] 90 Event points + [icon] 50 Event currency"; `compact` (or a surrounding
+ *  CompactRewards) drops the names into hints. */
 export function RewardText({
   rewards,
   format,
   suffix,
-  compact = false,
+  compact: compactProp,
 }: {
   rewards: readonly Reward[]
   format: EventRewardFormat
   suffix?: string
   compact?: boolean
 }) {
+  const compact = compactProp ?? use(CompactRewardsContext)
   return (
     <span className="inline-flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
       {rewards.map((reward, index) => {

@@ -50,6 +50,7 @@ import {
   makeFlex,
   makeMowCore,
   makeMowFlex,
+  nameFieldError,
   removeCharacter,
   removeMow,
   setIncursions,
@@ -599,11 +600,15 @@ export function TeamEditorDialog({
     }
   }
 
-  const characters = draft.characterIds.length
-  const mows = draft.mowIds.length
   const dirty = JSON.stringify(fields) !== initialFields
   const showIssues = attempted && data !== undefined && broken.length > 0
   const nameError = nameTaken ? t("editor.nameTaken") : null
+  // The name's own field says what's wrong with it: taken, or (once a save was tried) its length.
+  const nameFieldText = nameFieldError(
+    nameError,
+    { shown: showIssues, broken },
+    t("rules.nameLength.reason")
+  )
   // Cancel, the close control and Escape ask before discarding changes; outside clicks never close.
   const requestClose = () => {
     if (saving) return
@@ -637,7 +642,7 @@ export function TeamEditorDialog({
           <EditorBody
             data={editorData.data}
             draft={draft}
-            nameError={nameError}
+            nameError={nameFieldText}
             onTabChange={setTab}
             setDraft={setDraft}
             tab={tab}
@@ -652,8 +657,8 @@ export function TeamEditorDialog({
         )}
       </ResponsiveDialogBody>
       <ResponsiveDialogFooter>
-        {/* The summary at the left on desktop, its own row on a phone: why a save did not go
-            through, or else the lineup count. */}
+        {/* At the left on desktop, its own row on a phone: why a save did not go through. The
+            lineup counts itself, so nothing shows otherwise. */}
         <div className="min-w-0 max-md:basis-full md:mr-auto">
           {deleted ? (
             <div
@@ -681,17 +686,7 @@ export function TeamEditorDialog({
               </p>
               <TeamIssueList codes={broken} team={fields} />
             </div>
-          ) : (
-            <span
-              aria-live="polite"
-              className="text-sm text-muted-foreground tabular-nums"
-              data-testid="team-editor-count"
-            >
-              {t("editor.lineupCharacters", { count: characters })}
-              {" · "}
-              {t("editor.lineupMows", { count: mows })}
-            </span>
-          )}
+          ) : null}
         </div>
         <Button
           disabled={saving}

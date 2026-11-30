@@ -558,7 +558,7 @@ describe("desktop", () => {
     expect(chain).toHaveTextContent(
       'rewards.step:{"position":1,"target":"7,500"}'
     )
-    expect(chain).toHaveTextContent("rewards.each")
+    expect(chain).toHaveTextContent("rewards.chainEach")
   })
 
   it("switches the week of the rewards tabs with their own week picker", async () => {

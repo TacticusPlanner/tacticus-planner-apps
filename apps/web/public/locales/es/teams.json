@@ -75,14 +75,9 @@
     "createTitle": "Crear equipo",
     "editTitle": "Editar {{name}}",
     "name": "Nombre",
-    "nameHint": "{{min}}–{{max}} caracteres",
     "notes": "Notas",
     "notesCount": "{{count}} / {{max}}",
     "modes": "Modos",
-    "lineupCharacters_one": "{{count}} personaje",
-    "lineupCharacters_other": "{{count}} personajes",
-    "lineupMows_one": "{{count}} Máquina de Guerra",
-    "lineupMows_other": "{{count}} Máquinas de Guerra",
     "save": "Guardar equipo",
     "saving": "Guardando…",
     "cancel": "Cancelar",
@@ -141,14 +136,12 @@
   "campaign": {
     "label": "Campaña",
     "placeholder": "Elige una campaña",
-    "allowed": "Facciones permitidas",
     "replaces": "Elegir una campaña sustituye la alineación por sus personajes principales."
   },
   "incursion": {
     "label": "Incursiones",
     "addPlaceholder": "Añadir una Incursión",
     "remove": "Quitar {{name}}",
-    "allowed": "Facciones permitidas",
     "noShared": "Estas Incursiones no tienen ninguna facción en común.",
     "clears": "Cambiar las Incursiones vacía la alineación."
   },
@@ -156,12 +149,14 @@
     "featured": "{{hero}} siempre lucha y no forma parte del equipo.",
     "caps": "Hasta {{characters}} personajes, Máquinas de Guerra permitidas.",
     "capsNoMows": "Hasta {{characters}} personajes, sin Máquinas de Guerra.",
-    "allowed": "Facciones permitidas",
     "unknown": "Este evento de Supervivencia no está en los datos del juego."
   },
   "picker": {
     "label": "Añadir unidades",
     "search": "Buscar unidades",
+    "allowed": "Facciones permitidas",
+    "allowedShort": "Permitidas",
+    "allowedMore": "+{{count}}",
     "ownedOnly": "Solo desbloqueadas",
     "ownedOnlyNeedsRoster": "«Solo desbloqueadas» necesita una plantilla sincronizada.",
     "characters": "Personajes",

@@ -7,7 +7,13 @@ import {
   coreCount,
   coreMowCount,
 } from "@/entities/team"
-import type { Team, TeamFields, TeamMode, TeamRuleFacts } from "@/entities/team"
+import type {
+  Team,
+  TeamFields,
+  TeamMode,
+  TeamRuleCode,
+  TeamRuleFacts,
+} from "@/entities/team"
 
 /** The team being edited: the request fields, with notes as typed. */
 export interface TeamDraft {
@@ -461,4 +467,19 @@ export function unitPlacement(
   if (sections.core.includes(unitId)) return "core"
   if (sections.flex.includes(unitId)) return "flex"
   return null
+}
+
+/**
+ * What the name field says is wrong: a refused save's "taken", or, once a save was tried, the
+ * name's length. The limits aren't shown before then.
+ */
+export function nameFieldError(
+  taken: string | null,
+  issues: { shown: boolean; broken: readonly TeamRuleCode[] },
+  lengthReason: string
+): string | null {
+  if (taken) return taken
+  return issues.shown && issues.broken.includes("nameLength")
+    ? lengthReason
+    : null
 }

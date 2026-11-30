@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest"
+
+import { allowedFactionsPreview } from "./allowed-factions-preview"
+
+const nameOf = (faction: string) => faction.toUpperCase()
+
+describe("allowedFactionsPreview", () => {
+  it("shows the first three by name and counts the rest", () => {
+    const preview = allowedFactionsPreview(
+      new Set(["orks", "eldar", "necrons", "tau", "chaos"]),
+      nameOf
+    )
+    expect(preview.shown.map((entry) => entry.faction)).toEqual([
+      "chaos",
+      "eldar",
+      "necrons",
+    ])
+    expect(preview.more).toBe(2)
+    expect(preview.all).toHaveLength(5)
+  })
+
+  it("shows a list one over the limit whole", () => {
+    const preview = allowedFactionsPreview(
+      new Set(["orks", "eldar", "necrons", "tau"]),
+      nameOf
+    )
+    expect(preview.shown).toHaveLength(4)
+    expect(preview.more).toBe(0)
+  })
+})

@@ -88,19 +88,25 @@ export function MissionChainCard({
         kind: t(`rewards.${kind}`),
         count: last,
       })}
-      note={<RewardText format={format} rewards={sumRewards(missions)} />}
       testId={`${testIdPrefix}-chain-${chain.id}`}
     >
-      {/* Every mission pays the same, so it's said once, before the missions. */}
-      {each ? (
-        <div data-testid={`${testIdPrefix}-chain-each`}>
-          <RewardText
-            format={format}
-            rewards={each}
-            suffix={t("rewards.each")}
-          />
-        </div>
-      ) : null}
+      {/* The chain's total, and when every mission pays the same, that pay, said once before the
+          missions. Each row is named, as the two would otherwise read alike; the rewards are
+          icons with their names in hints. */}
+      <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 text-xs">
+        <dt className="text-muted-foreground">{t("rewards.chainTotal")}</dt>
+        <dd data-testid={`${testIdPrefix}-chain-total`}>
+          <RewardText format={format} rewards={sumRewards(missions)} />
+        </dd>
+        {each ? (
+          <>
+            <dt className="text-muted-foreground">{t("rewards.chainEach")}</dt>
+            <dd data-testid={`${testIdPrefix}-chain-each`}>
+              <RewardText format={format} rewards={each} />
+            </dd>
+          </>
+        ) : null}
+      </dl>
       {oneTask ? (
         <>
           <p className="text-sm font-semibold">{taskNames.join(" · ")}</p>

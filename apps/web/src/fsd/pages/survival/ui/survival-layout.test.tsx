@@ -176,8 +176,11 @@ describe("SurvivalLayout", () => {
     expect(
       screen.getAllByTestId("survival-chain-steps").length
     ).toBeGreaterThan(0)
-    // Every mission of the free chain pays the same, so it's said once, above the missions.
+    // Every mission of the free chain pays the same, so it's said once, above the missions, and
+    // apart from the chain's total.
     const free = screen.getByTestId("survival-chain-december_2026_free_1")
+    expect(free).toHaveTextContent(/rewards\.chainTotal.*rewards\.chainEach/)
+    expect(within(free).getByTestId("survival-chain-total")).toBeInTheDocument()
     const each = within(free).getByTestId("survival-chain-each")
     expect(
       each.compareDocumentPosition(
@@ -196,12 +199,18 @@ describe("SurvivalLayout", () => {
     ).toBeInTheDocument()
     // The premium missions are described in the pass's note, not as a reward line.
     expect(within(pass).queryByText(/premiumMissions/)).not.toBeInTheDocument()
-    // The note shows what they pay as rewards (icons and amounts), not words.
+    // The note shows what they pay as icons and amounts, the names in hints, as everywhere on
+    // the page.
+    const unlocks = within(pass).getByTestId("survival-offer-pass-unlocks")
+    expect(unlocks).not.toHaveTextContent(/rewards\.eventPoints/)
     expect(
-      within(pass).getByTestId("survival-offer-pass-unlocks")
-    ).toHaveTextContent(
-      /\d+ rewards\.eventPoints.*\d shops:reward\.seasonalEventCurrency/
-    )
+      within(unlocks).getByRole("button", { name: /\d+ rewards\.eventPoints/ })
+    ).toBeInTheDocument()
+    expect(
+      within(unlocks).getByRole("button", {
+        name: /\d+ shops:reward\.seasonalEventCurrency/,
+      })
+    ).toBeInTheDocument()
   })
 
   it("links each paid point source to its offer, with its price", async () => {
