@@ -19,6 +19,7 @@ import {
 } from "@/features/team-editor"
 import type { PickerUnit } from "@/features/team-editor"
 import { DEFAULT_RARITY_CAP, useTeams } from "@/entities/team"
+import { BATTLE_BOARD_NAMESPACES } from "@/shared/battle-board"
 import type { Team, TeamMode, TeamRoster } from "@/entities/team"
 import {
   ConfirmationDialog,
@@ -204,9 +205,12 @@ export function OffensePage() {
   )
   const [newTeamOpen, setNewTeamOpen] = useState(false)
   useGuildWarTutorial("offense")
-  // The picker's copy (filters, factions, traits) loads with the page.
+  // The picker's copy (filters, factions, traits) and the map viewer's (terrain) load with the page.
   useEffect(() => {
-    void i18n.loadNamespaces([...TEAM_EDITOR_NAMESPACES])
+    void i18n.loadNamespaces([
+      ...TEAM_EDITOR_NAMESPACES,
+      ...BATTLE_BOARD_NAMESPACES,
+    ])
   }, [i18n])
 
   const roster = picker.status === "ready" ? picker.data.roster : null

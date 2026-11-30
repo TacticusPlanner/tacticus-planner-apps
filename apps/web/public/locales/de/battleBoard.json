@@ -1,0 +1,20 @@
+{
+  "legend": {
+    "attacker": "Deine Aufstellung",
+    "defender": "Gegnerische Aufstellung",
+    "blocked": "Blockiert"
+  },
+  "hex": "Spalte {{column}}, Reihe {{row}}",
+  "hexDetails": "Felddetails",
+  "pickHex": "Tippe auf ein Feld, um sein Terrain zu sehen.",
+  "yourDeployment": "Dein Aufstellungsfeld",
+  "enemySlot": "Gegnerplatz {{slot}}",
+  "unitOnSlot": "{{name}}, Gegnerplatz {{slot}}",
+  "impassable": "Keine Einheit kann dieses Feld betreten.",
+  "ground": "Bodenhöhe",
+  "levelsUp_one": "{{count}} Ebene über dem Boden",
+  "levelsUp_other": "{{count}} Ebenen über dem Boden",
+  "levelsDown_one": "{{count}} Ebene unter dem Boden",
+  "levelsDown_other": "{{count}} Ebenen unter dem Boden",
+  "enemiesInOrder": "Gegner aus deinen Notizen stehen in der Reihenfolge, in der du sie eingetragen hast, auf den Gegnerplätzen."
+}

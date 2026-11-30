@@ -1,0 +1,20 @@
+{
+  "legend": {
+    "attacker": "Your deployment",
+    "defender": "Enemy deployment",
+    "blocked": "Blocked"
+  },
+  "hex": "Column {{column}}, row {{row}}",
+  "hexDetails": "Hex details",
+  "pickHex": "Tap a hex to see its terrain.",
+  "yourDeployment": "Your deployment hex",
+  "enemySlot": "Enemy slot {{slot}}",
+  "unitOnSlot": "{{name}}, enemy slot {{slot}}",
+  "impassable": "No unit can enter this hex.",
+  "ground": "Ground level",
+  "levelsUp_one": "{{count}} level above the ground",
+  "levelsUp_other": "{{count}} levels above the ground",
+  "levelsDown_one": "{{count}} level below the ground",
+  "levelsDown_other": "{{count}} levels below the ground",
+  "enemiesInOrder": "Enemies from your notes stand on the enemy slots in the order you listed them."
+}

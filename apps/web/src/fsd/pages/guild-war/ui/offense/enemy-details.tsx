@@ -484,6 +484,7 @@ export function EnemyDetails({
             {t("enemy.map")}
           </Label>
           <MapPicker
+            enemies={takenCharacters}
             onChange={(boardId) => onChange({ ...value, boardId })}
             season={season}
             value={value.boardId}

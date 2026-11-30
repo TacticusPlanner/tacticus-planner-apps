@@ -1,0 +1,9 @@
+{
+  "Bridge": "Feld nur aus 2 Richtungen zugänglich",
+  "BrokenIce": "Einheiten, die Gebrochenes Eis überqueren, müssen anhalten (ausgenommen Fliegende und Unaufhaltsame Einheiten). Sobald eine Einheit, die auf Gebrochenem Eis steht, besiegt wird oder sich wegbewegt, wird das Gebrochene Eisfeld für 2 Runden unpassierbar.",
+  "DryBush": "Einheiten auf diesem Feld erleiden weniger Treffer durch alle Fernkampfangriffe (bis zu einem Minimum von 1).\n\nAuf Feldern mit Hohem Gras kann sich ein Brand ausbreiten.",
+  "Grass": "Normales Terrain bietet keine besonderen Vorteile, aber auch keine Nachteile.",
+  "HighGround": "Einheiten, die von erhöhtem Terrain angreifen, verursachen +50 % Schaden.",
+  "Swamp": "Einheiten, die sich auf ein Feld mit Stacheldraht bewegen, beenden ihre Bewegung, mit Ausnahme von Fliegenden und Unaufhaltsamen Einheiten. Einheiten erleiden 50 % mehr Schaden, während sie auf Stacheldraht stehen.",
+  "Trench": "Einheiten in Schützengräben nehmen weniger Schaden durch Angriffe über Grabenkanten hinweg. Gilt nicht für Angriffe mit der Eigenschaft Indirektes Feuer. Erhöhtes Terrain hat keinen Effekt auf Einheiten in Schützengräben."
+}

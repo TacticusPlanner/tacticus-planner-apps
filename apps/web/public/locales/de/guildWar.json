@@ -246,11 +246,6 @@
     "nextMap": "Nächste Karte",
     "pickMap": "Diese Karte wählen",
     "mapPicked": "Gewählt",
-    "mapHexes": {
-      "attacker": "Deine Aufstellung",
-      "defender": "Gegnerische Aufstellung",
-      "blocked": "Blockiert"
-    },
     "health": "Gesundheit",
     "healthLeft": "Verbleibende Gesundheit von {{name}}",
     "healthMax": "Maximale Gesundheit von {{name}}",

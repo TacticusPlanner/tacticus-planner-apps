@@ -2,9 +2,11 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Check, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react"
 import {
+  characterIcon,
   guildWarBoardImage,
   guildWarBoardImageLarge,
 } from "@workspace/game-catalog"
+import type { UnitId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { IconButton } from "@workspace/ui/components/icon-button"
 import {
@@ -14,9 +16,12 @@ import {
 
 import {
   BattleBoard,
+  BattleBoardHexDetails,
   BattleBoardLegend,
   boardGeometry,
 } from "@/shared/battle-board"
+import type { BoardCell } from "@/shared/battle-board"
+import { useUnitName } from "@/shared/unit-name"
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -26,12 +31,15 @@ import {
 } from "@/shared/ui"
 
 import type { GuildWarSeason } from "../../lib/season"
+import { enemiesOnBoard } from "../../model/board-enemies"
 
 /**
  * One board at full dialog width (a full-screen sheet on phones, where it grows into the sheet's
  * whole height instead of a square), from the 1080 px art cropped to its battle grid with the
- * deployment and blocked hexes marked (and what they mean), with the previous and next board of the
- * pool and Pick this map (Picked once it is the attack's).
+ * deployment and blocked hexes marked (and what they mean) and the enemy's slots numbered, with the
+ * previous and next board of the pool and Pick this map (Picked once it is the attack's). A hex
+ * can be picked to see its terrain, and the enemy characters noted for the attack stand on the
+ * enemy slots in the order they were listed.
  */
 function MapViewer({
   season,
@@ -40,6 +48,7 @@ function MapViewer({
   value,
   onPick,
   onClose,
+  enemies,
 }: {
   season: GuildWarSeason
   index: number
@@ -47,14 +56,38 @@ function MapViewer({
   value: string | null
   onPick: (boardId: string) => void
   onClose: () => void
+  enemies: readonly string[]
 }) {
-  const { t } = useTranslation("guildWar")
+  const { t } = useTranslation(["guildWar", "battleBoard"])
+  const unitName = useUnitName()
+  // The picked hex, of the board it was picked on: moving to another board clears it.
+  const [picked, setPicked] = useState<{
+    index: number
+    cell: BoardCell
+  } | null>(null)
   const count = season.maps.length
   const map = season.maps[index]
   const large = map ? guildWarBoardImageLarge(map.boardId) : undefined
   if (!map || !large) return null
-  const picked = map.boardId === value
+  const isPicked = map.boardId === value
   const step = (by: number) => onIndexChange((index + by + count) % count)
+  const board = map.board && boardGeometry(map.board) ? map.board : undefined
+  const selected = picked?.index === index ? picked.cell : null
+  const units = board
+    ? enemiesOnBoard(board, enemies).flatMap((enemy) => {
+        const src = characterIcon(enemy.unitId as UnitId)
+        if (!src) return []
+        const name = unitName("Character", enemy.unitId)
+        return [
+          {
+            column: enemy.column,
+            row: enemy.row,
+            src,
+            label: t("battleBoard:unitOnSlot", { name, slot: enemy.slot }),
+          },
+        ]
+      })
+    : []
   return (
     <ResponsiveDialog
       data-testid="guild-war-map-viewer"
@@ -81,16 +114,22 @@ function MapViewer({
           board={map.board}
           className="w-full rounded-lg max-md:min-h-0 max-md:flex-1 md:aspect-square"
           fit="contain"
+          numberSlots
+          onSelect={(cell) => setPicked({ index, cell })}
+          selected={selected}
           src={large}
+          units={units}
         />
-        {map.board && boardGeometry(map.board) ? (
-          <BattleBoardLegend
-            labels={{
-              attacker: t("enemy.mapHexes.attacker"),
-              defender: t("enemy.mapHexes.defender"),
-              blocked: t("enemy.mapHexes.blocked"),
-            }}
-          />
+        {board ? (
+          <>
+            <BattleBoardLegend />
+            <BattleBoardHexDetails board={board} cell={selected} />
+            {units.length > 0 ? (
+              <p className="text-xs text-muted-foreground">
+                {t("battleBoard:enemiesInOrder")}
+              </p>
+            ) : null}
+          </>
         ) : null}
       </ResponsiveDialogBody>
       <ResponsiveDialogFooter>
@@ -110,14 +149,14 @@ function MapViewer({
         </IconButton>
         <span className="flex-1" />
         <Button
-          disabled={picked}
+          disabled={isPicked}
           onClick={() => {
             onPick(map.boardId)
             onClose()
           }}
         >
-          {picked ? <Check data-icon="inline-start" /> : null}
-          {picked ? t("enemy.mapPicked") : t("enemy.pickMap")}
+          {isPicked ? <Check data-icon="inline-start" /> : null}
+          {isPicked ? t("enemy.mapPicked") : t("enemy.pickMap")}
         </Button>
       </ResponsiveDialogFooter>
     </ResponsiveDialog>
@@ -135,10 +174,14 @@ export function MapPicker({
   season,
   value,
   onChange,
+  enemies = [],
 }: {
   season: GuildWarSeason
   value: string | null
   onChange: (boardId: string | null) => void
+  /** The enemy characters noted for the attack, in the order listed: the large viewer stands them on
+   *  the enemy slots. */
+  enemies?: readonly string[]
 }) {
   const { t } = useTranslation("guildWar")
   const [viewing, setViewing] = useState<number | null>(null)
@@ -204,6 +247,7 @@ export function MapPicker({
       </ToggleGroup>
       {viewing === null ? null : (
         <MapViewer
+          enemies={enemies}
           index={viewing}
           onClose={() => setViewing(null)}
           onIndexChange={setViewing}

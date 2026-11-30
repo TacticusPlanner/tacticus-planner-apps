@@ -514,7 +514,7 @@ describe("OffensePage", () => {
     expect(within(viewer).getByTestId("guild-war-map-name")).toHaveTextContent(
       "EC1_09"
     )
-    const large = within(viewer).getByRole("img", { name: "Map 1" })
+    const large = within(viewer).getByRole("group", { name: "Map 1" })
     expect(within(large).getByTestId("battle-board-art")).toHaveAttribute(
       "href",
       "/game_catalog/curated/guild_war_boards_large/EC1_09.webp"
@@ -528,6 +528,14 @@ describe("OffensePage", () => {
     expect(within(viewer).getByTestId("battle-board-legend")).toHaveTextContent(
       "Your deployment"
     )
+    // The enemy's five slots are numbered, and a tapped hex says what it is.
+    expect(within(large).getAllByTestId("battle-board-slot")).toHaveLength(5)
+    await user.click(
+      within(large).getByRole("button", { name: /Enemy slot 1$/ })
+    )
+    expect(
+      within(viewer).getByRole("region", { name: "Hex details" })
+    ).toHaveTextContent("Enemy slot 1")
     await user.click(within(viewer).getByRole("button", { name: "Next map" }))
     expect(
       within(viewer).getByRole("button", { name: "Picked" })

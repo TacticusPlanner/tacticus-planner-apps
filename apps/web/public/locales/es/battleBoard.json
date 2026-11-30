@@ -1,0 +1,20 @@
+{
+  "legend": {
+    "attacker": "Tu despliegue",
+    "defender": "Despliegue enemigo",
+    "blocked": "Bloqueado"
+  },
+  "hex": "Columna {{column}}, fila {{row}}",
+  "hexDetails": "Detalles del hexágono",
+  "pickHex": "Toca un hexágono para ver su terreno.",
+  "yourDeployment": "Tu hexágono de despliegue",
+  "enemySlot": "Posición enemiga {{slot}}",
+  "unitOnSlot": "{{name}}, posición enemiga {{slot}}",
+  "impassable": "Ninguna unidad puede entrar en este hexágono.",
+  "ground": "Nivel del suelo",
+  "levelsUp_one": "{{count}} nivel sobre el suelo",
+  "levelsUp_other": "{{count}} niveles sobre el suelo",
+  "levelsDown_one": "{{count}} nivel bajo el suelo",
+  "levelsDown_other": "{{count}} niveles bajo el suelo",
+  "enemiesInOrder": "Los enemigos de tus notas ocupan las posiciones enemigas en el orden en que los anotaste."
+}

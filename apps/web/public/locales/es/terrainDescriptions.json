@@ -1,0 +1,9 @@
+{
+  "Bridge": "Casilla a la que solo se puede acceder desde 2 direcciones.",
+  "BrokenIce": "Las unidades deben detenerse al atravesar el Hielo roto, a menos que sean Voladoras o Imparables. En cuanto una unidad que se encuentre sobre el Hielo roto sea derrotada o salga de este, el hexágono de Hielo roto se vuelve intransitable durante 2 rondas.",
+  "DryBush": "Las unidades que estén en este hexágono reciben menos impactos de cualquier ataque a distancia, hasta un mínimo de 1.\n\nEl Fuego tiene una probabilidad de propagarse entre la Hierba alta.",
+  "Grass": "El Terreno normal no otorga ninguna ventaja especial, pero tampoco tiene desventajas.",
+  "HighGround": "Las unidades que ataquen desde una altura mayor hacen +50 % de Daño.",
+  "Swamp": "Las unidades terminan su movimiento al entrar en un hexágono con Alambre de púas, a menos que sean Voladoras o Imparables. Las unidades reciben un 50 % más de Daño al estar en el Alambre de púas.",
+  "Trench": "Las unidades en Trincheras reciben menos Daño de ataques que pasen junto al borde de la trinchera. No se aplica a los ataques con el rasgo Fuego indirecto. La altura no afecta a las unidades en trincheras."
+}

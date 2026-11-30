@@ -246,11 +246,6 @@
     "nextMap": "Mapa siguiente",
     "pickMap": "Elegir este mapa",
     "mapPicked": "Elegido",
-    "mapHexes": {
-      "attacker": "Tu despliegue",
-      "defender": "Despliegue enemigo",
-      "blocked": "Bloqueado"
-    },
     "health": "Salud",
     "healthLeft": "Salud restante de {{name}}",
     "healthMax": "Salud máxima de {{name}}",

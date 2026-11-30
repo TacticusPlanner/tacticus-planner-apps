@@ -13,6 +13,10 @@
 //   public/locales/{en,de,es,fr}/guildWarBuffDescriptions.json
 //                                                        Guild War buff id -> the game's description, its
 //                                                        {[variable]} slots kept for the page to fill
+//   public/locales/{en,de,es,fr}/terrain.json           battle board tile id (and HighGround) -> name
+//   public/locales/{en,de,es,fr}/terrainDescriptions.json
+//                                                        battle board tile id (and HighGround) -> the game's
+//                                                        description of what it does, where it has one
 //   public/locales/{en,de,es,fr}/mythicQuestTasks.json  task loca key       -> template
 //   public/locales/{en,de,es,fr}/eventMissions.json     seasonal event mission task templates, chain names,
 //                                                        game modes and event names ({ tasks, chains, gameModes,
@@ -133,6 +137,27 @@ const idsOfKeys = (prefix, suffix) =>
     .filter((key) => key.startsWith(prefix) && key.endsWith(suffix))
     .map((key) => key.slice(prefix.length, key.length - suffix.length))
 
+/** The game's language keys naming and describing each battle board terrain (see `terrain`). */
+const TERRAIN_TEXT = {
+  Grass: { name: "Tiles/Grass", description: "Tiles/GrassDescription" },
+  DryBush: { name: "Tiles/DryBush", description: "Keywords/TileGrass" },
+  Swamp: { name: "Tiles/Swamp", description: "Keywords/TileRazorwire" },
+  Trench: { name: "Tiles/Trench", description: "Keywords/TileTrench" },
+  BrokenIce: {
+    name: "Tiles/BrokenIce",
+    description: "Tiles/BrokenIceDescription",
+  },
+  Bridge: { name: "Tiles/Bridge", description: "Tiles/BridgeDescription" },
+  FirstAid: { name: "Tiles/FirstAid" },
+  Shrub: { name: "Tiles/Shrub" },
+  Water: { name: [] },
+  Block: { name: [] },
+  HighGround: {
+    name: "UI/DamageInfoHud_Detailed_ElevationBonus_Tooltip_Title",
+    description: "Tips/tip_Elevation",
+  },
+}
+
 const NAMESPACES = {
   upgrades: {
     ids: Object.keys(config("upgrades.json")),
@@ -217,6 +242,20 @@ const NAMESPACES = {
     ids: Object.keys(guildWarBuffs),
     key: (id) =>
       `Abilities/${guildWarBuffs[id].abilityId}_CurrentLevelDescription`,
+    optional: true,
+    clean: gameDescription,
+  },
+  // A battle board hex's terrain (`TileId` as the board config names it), as the game's hex info names
+  // it, plus `HighGround` for elevation. Water and Block have no game name (curated).
+  terrain: {
+    ids: Object.keys(TERRAIN_TEXT),
+    key: (id) => TERRAIN_TEXT[id].name,
+  },
+  // What a terrain does, in the game's words. Its glossary text (`Keywords/Tile*`) where the hex
+  // info's own text has `{[variable]}` slots; none for the few the game only describes with slots.
+  terrainDescriptions: {
+    ids: Object.keys(TERRAIN_TEXT),
+    key: (id) => TERRAIN_TEXT[id].description ?? [],
     optional: true,
     clean: gameDescription,
   },
