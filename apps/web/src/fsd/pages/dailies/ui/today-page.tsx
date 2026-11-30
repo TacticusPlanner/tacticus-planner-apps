@@ -11,6 +11,7 @@ import {
 import type { BattleId } from "@workspace/game-domain"
 
 import { PlanningSettingsDialog } from "@/entities/planning-setting"
+import { useTodayPlanJump } from "../model/today/use-today-plan-jump"
 import type { DailiesOutletContext } from "./dailies-layout"
 import { TodayControls } from "./today/today-controls"
 import { TodayDashboard } from "./today/today-dashboard"
@@ -45,6 +46,7 @@ export function TodayPage() {
       : (["preferEvent"] as const)),
   ]
   useTodayTutorial()
+  useTodayPlanJump(raids.status !== "loading")
   // A new project or filter set is a new Bonus raids list, so the dashboard starts over: Bonus
   // raids opens on its top 3 again instead of keeping the previous list's expansion.
   const selectionKey = JSON.stringify([

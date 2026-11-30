@@ -149,6 +149,12 @@ The widget header SHALL carry an "Open Today" link to `/dailies/raids`. The card
 - **WHEN** the user activates "Open Today"
 - **THEN** Today (`/dailies/raids`) opens; the widget passes no project to it
 
+#### Scenario: Header opens Today at its plan on a phone
+
+- **WHEN** the user activates "Open Today" on a phone
+- **THEN** Today opens and, once its plan has loaded, scrolls the plan area (Today's plan, or Bonus raids in its place) into view below the sticky header, once for that visit
+- **AND** on desktop Today opens at the top as before
+
 #### Scenario: Card body does not navigate
 
 - **WHEN** the user clicks the card outside the link and the toggle

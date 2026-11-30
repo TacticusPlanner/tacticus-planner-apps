@@ -19,6 +19,7 @@ import {
   LocationRow,
   selectTodayRaids,
   MaterialDetailsProvider,
+  TODAY_PLAN_JUMP_STATE,
   useDailyRaids,
 } from "@/features/daily-raids"
 import {
@@ -34,10 +35,11 @@ import { HomeLockedNodes } from "./home-locked-nodes"
  * limit, the Bonus Raids that Today then lists alone (`selectTodayRaids`) — flattened to one row per battle location regardless
  * of which goal it's for, with already-raided/exhausted locations excluded (home-raids-widget spec).
  * The list shows Home's card count of locations (`homeCardLimit`), one per row, expandable in place;
- * the header link opens the full Today page. */
+ * the header link opens the full Today page, on a phone scrolled to its plan. */
 export function RaidsWidget() {
   const { t } = useTranslation("common")
-  const visibleLocations = homeCardLimit(useIsMobile())
+  const isMobile = useIsMobile()
+  const visibleLocations = homeCardLimit(isMobile)
   const raids = useDailyRaids()
   const [expanded, setExpanded] = useState(false)
   // The location whose battle and enemies are open (tapping its name).
@@ -185,7 +187,13 @@ export function RaidsWidget() {
         <CardTitle>{t("home.raids.title")}</CardTitle>
         <CardAction>
           <Button asChild size="sm" variant="ghost">
-            <Link data-testid="home-raids-open-today" to="/dailies/raids">
+            {/* On a phone Today's controls and glance tiles push the plan below the fold, so the
+                link asks Today to scroll it into view. */}
+            <Link
+              data-testid="home-raids-open-today"
+              state={isMobile ? TODAY_PLAN_JUMP_STATE : undefined}
+              to="/dailies/raids"
+            >
               {t("home.raids.openToday")}
             </Link>
           </Button>
