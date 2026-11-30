@@ -9,7 +9,7 @@ export interface DailySchedule {
   now: number
 }
 
-export type DailyMissionState = "past" | "today" | "upcoming"
+type DailyMissionState = "past" | "today" | "upcoming"
 
 export interface DailyMissionDay {
   /** 1-based event day. */
