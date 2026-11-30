@@ -52,6 +52,12 @@ const SAME_AS_ENGLISH = new Set([
   "log.notes",
   "target.zone",
   "tour.log.title",
+  "attack.health",
+  "attack.unitHealth",
+  "attack.buffTimes",
+  "enemy.buffTimes",
+  // "Max" in German and French.
+  "enemy.healthMaxPlaceholder",
 ])
 
 describe.each(Object.entries(sources))(

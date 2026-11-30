@@ -253,7 +253,7 @@
     "health": "Santé",
     "healthLeft": "Santé restante de {{name}}",
     "healthMax": "Santé maximale de {{name}}",
-    "healthLeftPlaceholder": "Restante",
+    "healthLeftPlaceholder": "Restant",
     "healthMaxPlaceholder": "Max",
     "buffCount": "Combien de zones ont donné {{name}}",
     "buffTimes": "×{{count}}"
