@@ -129,36 +129,41 @@ function UpgradeRowItem({
 
   return (
     <li
-      className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm"
+      className="flex items-center gap-2 text-sm"
       data-testid={`insights-upgrade-${row.id}`}
     >
-      <span className="flex min-w-0 flex-1 items-center gap-2">
-        <PlannedMaterialDetails
-          LockedNodes={LockedNodesOf}
-          label={row.label}
-          plan={row.plan ?? null}
-          projectId={projectId}
-          resourceId={row.id}
-          visual={{
-            kind: "upgrade",
-            id: row.id,
-            rarity: row.rarity,
-            crafted: false,
-          }}
-        />
-        <span className="min-w-0 wrap-break-word">{row.label}</span>
-        <span className="font-semibold tabular-nums">{fmt(row.count)}</span>
-        {row.missing !== undefined && row.missing > 0 ? (
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {t("goals.insights.materials.stillMissing", {
-              count: row.missing,
-            })}
-          </span>
-        ) : null}
-      </span>
-      <span className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+      <PlannedMaterialDetails
+        LockedNodes={LockedNodesOf}
+        label={row.label}
+        plan={row.plan ?? null}
+        projectId={projectId}
+        resourceId={row.id}
+        visual={{
+          kind: "upgrade",
+          id: row.id,
+          rarity: row.rarity,
+          crafted: false,
+        }}
+      />
+      {/* Name and counts, then the plan's estimate on its own line, so a long estimate never
+          squeezes the name in a narrow column. */}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          <span className="min-w-0 wrap-break-word">{row.label}</span>
+          <span className="font-semibold tabular-nums">{fmt(row.count)}</span>
+          {row.missing !== undefined && row.missing > 0 ? (
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {t("goals.insights.materials.stillMissing", {
+                count: row.missing,
+              })}
+            </span>
+          ) : null}
+        </span>
         {row.plan?.status === "Planned" ? (
-          <span data-testid={`insights-upgrade-${row.id}-plan`}>
+          <span
+            className="text-xs text-muted-foreground tabular-nums"
+            data-testid={`insights-upgrade-${row.id}-plan`}
+          >
             {t("goals.insights.materials.doneBy", {
               date: formatEstimateDate(row.plan.doneDate, dateLocale),
               count: row.plan.raids,
@@ -169,12 +174,14 @@ function UpgradeRowItem({
         ) : null}
         {row.plan?.status === "Blocked" ? (
           <span
-            className="text-warning-foreground"
+            className="text-xs text-warning-foreground"
             data-testid={`insights-upgrade-${row.id}-plan`}
           >
             {t("goals.insights.materials.cantFarm")}
           </span>
         ) : null}
+      </span>
+      <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
         {units.slice(0, PORTRAIT_LIMIT).map((unit) => (
           <EntityIcon
             alt=""
