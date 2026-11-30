@@ -17,7 +17,6 @@ export {
   scaleCost,
   upgradeCost,
   type ItemCost,
-  type ItemStatDelta,
   type LadderItem,
 } from "./item-levels"
 export { itemLibraryPath } from "./item-path"
@@ -26,7 +25,6 @@ export {
   compareItemRarityGroups,
   itemRarityGroup,
   rarityGroupIconRarity,
-  type ItemRarityGroup,
 } from "./item-rarity-group"
 export { useItemName, useItemSlotName } from "./use-item-names"
 export { ItemIcon } from "./item-icon"

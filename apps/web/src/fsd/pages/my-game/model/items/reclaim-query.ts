@@ -15,7 +15,7 @@ import type { PiecesCharacterIndex } from "./pieces-query"
 import { compareStacks } from "./reclaim"
 import type { ReclaimStack } from "./reclaim"
 
-export const RECLAIM_GROUPS = ["none", "slot", "rarity"] as const
+const RECLAIM_GROUPS = ["none", "slot", "rarity"] as const
 export type ReclaimGroup = (typeof RECLAIM_GROUPS)[number]
 
 /** The Reclaim tab's search, chips, Filters and Group by, carried in the URL. */
