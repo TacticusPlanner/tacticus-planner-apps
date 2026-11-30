@@ -2,13 +2,18 @@ import { useId, useRef, useState } from "react"
 import type { ComponentProps } from "react"
 import { useTranslation } from "react-i18next"
 import { Check, Pencil } from "lucide-react"
-import { rarityIcon } from "@workspace/game-catalog"
+import {
+  guildWarBuffIcon,
+  guildWarZoneIcon,
+  rarityIcon,
+} from "@workspace/game-catalog"
 import type { Rarity } from "@workspace/game-domain"
 import {
   Select,
   SelectContent,
   SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
@@ -18,12 +23,61 @@ import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import { EntityIcon, ToolbarField } from "@/shared/ui"
 
+import { cellForZone } from "../../lib/battlefield"
 import type { GridCell } from "../../lib/battlefield"
+import { zonesByTier } from "../../lib/season"
 import type { GuildWarSeason } from "../../lib/season"
 import type { ZoneRarity } from "../../model/attack-target"
-import { ZoneGridField } from "./battlefield-grid"
+import type { GuildWarAttack } from "../../model/types"
+import { useGuildWarNames } from "../../model/use-guild-war-names"
+import { LocationField } from "./battlefield-grid"
 import { useCellLabel } from "./use-cell-label"
-import type { BattlefieldGridProps } from "./battlefield-grid"
+
+/** A zone picker's options: zone kinds grouped by their tier at the war's level, each with its
+ *  picture and buff. */
+export function ZoneOptions({
+  season,
+  battlefieldLevel,
+  container,
+}: {
+  season: GuildWarSeason | undefined
+  battlefieldLevel: number
+  /** The dialog or sheet the select opens in (see `useOverlayContainer`). */
+  container?: HTMLElement
+}) {
+  const { zoneName, tierName, buffName } = useGuildWarNames()
+  const groups = season ? zonesByTier(season, battlefieldLevel) : []
+  return (
+    <SelectContent container={container} position="popper">
+      {groups.map((group) => (
+        <SelectGroup key={group.tierId}>
+          <SelectLabel>{tierName(group.tierId)}</SelectLabel>
+          {group.zones.map((zone) => (
+            <SelectItem key={zone.id} value={zone.id}>
+              <EntityIcon
+                alt=""
+                className="object-contain"
+                size="icon"
+                src={guildWarZoneIcon(zone.visualId)}
+              />
+              {zoneName(season, zone.id)}
+              {zone.buffId ? (
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <EntityIcon
+                    alt=""
+                    size="icon"
+                    src={guildWarBuffIcon(zone.buffId)}
+                  />
+                  {buffName(zone.buffId)}
+                </span>
+              ) : null}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      ))}
+    </SelectContent>
+  )
+}
 
 /** A defenders' rarity picker's options: the zone's caps, highest first, each with its icon. */
 function RarityOptions({ rarities }: { rarities: readonly ZoneRarity[] }) {
@@ -43,10 +97,10 @@ function RarityOptions({ rarities }: { rarities: readonly ZoneRarity[] }) {
 }
 
 /**
- * The Offense toolbar's Find slot: the battlefield level, the zone (picked on the battlefield grid,
- * with its cell) and the defenders' rarity the page attacks at. The level and zone are picked once
- * per war; the rarity follows from them. They cap the units the page shows and are what Won, Lost
- * and Log with details log at.
+ * The Offense toolbar's Find slot: the battlefield level, the zone with its location on the
+ * battlefield (optional) and the defenders' rarity the page attacks at. The level and zone are
+ * picked once per war; the rarity follows from them. They cap the units the page shows and are what
+ * Won, Lost and Log with details log at.
  */
 export function PageTargetFields({
   season,
@@ -58,13 +112,11 @@ export function PageTargetFields({
   zoneId,
   cell,
   onZoneChange,
-  layout,
-  pinned,
-  onSwap,
+  attacks,
   rarities,
   rarity,
   onRarityChange,
-}: Pick<BattlefieldGridProps, "layout" | "pinned" | "onSwap"> & {
+}: {
   season: GuildWarSeason | undefined
   /** The levels offered (played levels, and a stored level 0 so it still shows). */
   levels: readonly number[]
@@ -75,9 +127,11 @@ export function PageTargetFields({
   /** The war's level, which groups the zones by tier even before a level is picked. */
   battlefieldLevel: number
   zoneId: string | null
-  /** The cell the zone was picked in. */
+  /** Where on the battlefield the zone is, when picked. */
   cell: GridCell | null
-  onZoneChange: (zoneId: string, cell: GridCell) => void
+  onZoneChange: (zoneId: string, cell: GridCell | null) => void
+  /** The war's attacks, for the cells they were logged in. */
+  attacks: readonly GuildWarAttack[]
   rarities: readonly ZoneRarity[]
   rarity: Rarity | undefined
   onRarityChange: (rarity: Rarity) => void
@@ -85,6 +139,7 @@ export function PageTargetFields({
   const { t } = useTranslation("guildWar")
   const levelLabelId = useId()
   const zoneLabelId = useId()
+  const locationLabelId = useId()
   const rarityLabelId = useId()
   return (
     <>
@@ -115,14 +170,31 @@ export function PageTargetFields({
         labelId={zoneLabelId}
         testId="guild-war-zone-field"
       >
-        <ZoneGridField
-          battlefieldLevel={battlefieldLevel}
+        <Select
           disabled={!season}
-          labelId={zoneLabelId}
-          layout={layout}
-          onPick={(picked, next) => onZoneChange(next, picked)}
-          onSwap={onSwap}
-          pinned={pinned}
+          onValueChange={(next) =>
+            onZoneChange(next, cellForZone(season, next, cell, attacks))
+          }
+          value={zoneId ?? ""}
+        >
+          <SelectTrigger aria-labelledby={zoneLabelId} className="min-w-40">
+            <SelectValue placeholder={t("target.zonePlaceholder")} />
+          </SelectTrigger>
+          <ZoneOptions battlefieldLevel={battlefieldLevel} season={season} />
+        </Select>
+      </ToolbarField>
+      <ToolbarField
+        label={t("target.location")}
+        labelId={locationLabelId}
+        testId="guild-war-location-field"
+      >
+        <LocationField
+          attacks={attacks}
+          disabled={!season}
+          labelId={locationLabelId}
+          onChange={(next) => {
+            if (zoneId) onZoneChange(zoneId, next)
+          }}
           season={season}
           value={cell}
           zoneId={zoneId}

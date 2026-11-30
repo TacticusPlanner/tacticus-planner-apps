@@ -5,6 +5,11 @@ import { rarityIcon } from "@workspace/game-catalog"
 import type { Rarity } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { Label } from "@workspace/ui/components/label"
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/select"
 import { Switch } from "@workspace/ui/components/switch"
 import { Textarea } from "@workspace/ui/components/textarea"
 import {
@@ -18,6 +23,7 @@ import type { TeamRoster, TeamUnitView } from "@/entities/team"
 import type { PickerUnit } from "@/features/team-editor"
 import {
   EntityIcon,
+  FilterField,
   ResponsiveDialog,
   ResponsiveDialogBody,
   ResponsiveDialogFooter,
@@ -27,7 +33,8 @@ import {
 } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
-import type { BattlefieldLayout, GridCell } from "../../lib/battlefield"
+import { cellForZone } from "../../lib/battlefield"
+import type { GridCell } from "../../lib/battlefield"
 import type { GuildWarSeason } from "../../lib/season"
 import {
   attackDetails,
@@ -54,28 +61,23 @@ import { cappedView, lineupUnitView } from "../../model/capped-view"
 import { freeMows } from "../../model/offense"
 import type { Selection, UnitKind } from "../../model/offense"
 import type { GuildWarAttack, GuildWarAttackFields } from "../../model/types"
+import { useOverlayContainer } from "../use-overlay-container"
 import { EnemyDetails } from "./enemy-details"
 import { CapChips } from "./cap-chips"
 import { LineupEditor } from "./lineup-editor"
 import { MowReminder } from "./selection-bar"
-import { BattlefieldGrid } from "./battlefield-grid"
-import { useCellLabel } from "./use-cell-label"
+import { LocationGrid } from "./battlefield-grid"
+import { ZoneOptions } from "./target-fields"
+import { useLocationLabel } from "./use-cell-label"
 
-/** The war's battlefield as the page keeps it (see `useBattlefieldLayout`). */
-interface Battlefield {
-  layout: BattlefieldLayout
-  pinned: ReadonlyMap<number, string>
-  swap: (a: GridCell, b: GridCell) => void
-}
-
-/** The attack's zone, picked on the battlefield grid with its cell, and the defenders' rarity. */
+/** The attack's zone, where on the battlefield it is (optional), and the defenders' rarity. */
 function TargetEditor({
   season,
   battlefieldLevel,
   zoneId,
   cell,
   onZoneChange,
-  battlefield,
+  attacks,
   rarities,
   rarity,
   onRarityChange,
@@ -84,34 +86,62 @@ function TargetEditor({
   battlefieldLevel: number
   zoneId: string
   cell: GridCell | null
-  onZoneChange: (zoneId: string, cell: GridCell) => void
-  battlefield: Battlefield
+  onZoneChange: (zoneId: string, cell: GridCell | null) => void
+  /** The war's other attacks, for the cells they were logged in. */
+  attacks: readonly GuildWarAttack[]
   rarities: readonly ZoneRarity[]
   rarity: Rarity | undefined
   onRarityChange: (rarity: Rarity) => void
 }) {
   const { t } = useTranslation(["guildWar", "progression"])
-  const cellLabel = useCellLabel()
+  const locationLabel = useLocationLabel()
+  const {
+    setTrigger,
+    container: overlayContainer,
+    onOpenChange: onOverlayOpenChange,
+  } = useOverlayContainer()
   return (
     <div className="flex flex-col gap-3">
+      <FilterField label={t("target.zone")}>
+        {({ id, labelId }) => (
+          <Select
+            disabled={!season}
+            onOpenChange={onOverlayOpenChange}
+            onValueChange={(next) =>
+              onZoneChange(next, cellForZone(season, next, cell, attacks))
+            }
+            value={zoneId}
+          >
+            <SelectTrigger
+              aria-labelledby={labelId}
+              className="w-full"
+              id={id}
+              ref={setTrigger}
+            >
+              <SelectValue placeholder={t("target.zonePlaceholder")} />
+            </SelectTrigger>
+            <ZoneOptions
+              battlefieldLevel={battlefieldLevel}
+              container={overlayContainer}
+              season={season}
+            />
+          </Select>
+        )}
+      </FilterField>
       <div className="flex flex-col gap-1.5">
         <p className="text-sm font-medium">
-          {t("target.zone")}
-          {zoneId ? (
-            <span className="font-normal text-muted-foreground">
-              {" · "}
-              {cellLabel(season, zoneId, cell)}
-            </span>
-          ) : null}
+          {t("target.location")}
+          <span className="font-normal text-muted-foreground">
+            {" · "}
+            {cell ? locationLabel(cell) : t("target.locationPlaceholder")}
+          </span>
         </p>
-        <BattlefieldGrid
-          battlefieldLevel={battlefieldLevel}
-          layout={battlefield.layout}
-          onPick={(picked, next) => onZoneChange(next, picked)}
-          onSwap={battlefield.swap}
-          pinned={battlefield.pinned}
+        <LocationGrid
+          attacks={attacks}
+          onChange={(next) => onZoneChange(zoneId, next)}
           season={season}
           value={cell}
+          zoneId={zoneId || null}
         />
       </div>
       {rarity ? (
@@ -290,7 +320,7 @@ export function LogAttackDialog({
   enemyFrom = null,
   season,
   battlefieldLevel,
-  battlefield,
+  attacks,
   pending,
   error,
   onSave,
@@ -306,7 +336,8 @@ export function LogAttackDialog({
   enemyFrom?: GuildWarAttack | null
   season: GuildWarSeason | undefined
   battlefieldLevel: number
-  battlefield: Battlefield
+  /** The war's attacks, for the cells they were logged in. */
+  attacks: readonly GuildWarAttack[]
   pending: boolean
   error: string | null
   onSave: (fields: GuildWarAttackFields) => void
@@ -395,7 +426,7 @@ export function LogAttackDialog({
       </ResponsiveDialogHeader>
       <ResponsiveDialogBody className="gap-5">
         <TargetEditor
-          battlefield={battlefield}
+          attacks={attacks.filter((attack) => attack.id !== editing?.id)}
           battlefieldLevel={battlefieldLevel}
           cell={dialogTarget.cell}
           onRarityChange={dialogTarget.onRarityChange}

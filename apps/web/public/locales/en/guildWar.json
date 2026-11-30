@@ -29,11 +29,12 @@
       "right": "right"
     },
     "grid": "Battlefield",
-    "gridHint": "The Frontline trenches are at the bottom (row 0).",
-    "moveZones": "Move zones",
-    "moveDone": "Done",
-    "moveHint": "Tap a zone, then the cell to swap it with. Zones you attacked stay put.",
-    "attackedHere": "Attacked here"
+    "gridHint": "The bottom row (0) is the Frontline trenches. Tap the picked cell again to clear it.",
+    "location": "Location",
+    "locationPlaceholder": "Any cell",
+    "locationCell": "Row {{row}} {{side}}",
+    "locationAttacked": "{{location}}: {{zone}} attacked",
+    "locationNeedsZone": "Pick a zone first"
   },
   "toolbar": {
     "label": "Battlefield level, zone and defenders' rarity"

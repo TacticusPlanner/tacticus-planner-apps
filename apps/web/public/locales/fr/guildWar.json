@@ -29,11 +29,12 @@
       "right": "droite"
     },
     "grid": "Champ de bataille",
-    "gridHint": "Les tranchées du front sont en bas (rangée 0).",
-    "moveZones": "Déplacer les zones",
-    "moveDone": "Terminé",
-    "moveHint": "Touchez une zone, puis la case avec laquelle l’échanger. Les zones attaquées restent en place.",
-    "attackedHere": "Attaquée ici"
+    "gridHint": "La rangée du bas (0) correspond aux tranchées du front. Touchez à nouveau la case choisie pour l’effacer.",
+    "location": "Emplacement",
+    "locationPlaceholder": "N’importe quelle case",
+    "locationCell": "Rangée {{row}} {{side}}",
+    "locationAttacked": "{{location}} : {{zone}} attaquée",
+    "locationNeedsZone": "Choisissez d’abord une zone"
   },
   "toolbar": {
     "label": "Niveau du champ de bataille, zone et rareté des défenseurs"

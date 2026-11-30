@@ -49,7 +49,6 @@ import type { Selection } from "../../model/offense"
 import type { GuildWarAttack, GuildWarAttackFields } from "../../model/types"
 import { DEFAULT_OFFENSE_FILTERS } from "../../model/offense-filters"
 import { useRepeatAttack } from "../../model/use-repeat-attack"
-import { useBattlefieldLayout } from "../../model/use-battlefield-layout"
 import type { OffenseFilters } from "../../model/offense-filters"
 import { usePageTarget } from "../../model/page-target"
 import {
@@ -80,6 +79,7 @@ type NewAttackDialog = Pick<
 >
 
 const NO_UNITS: readonly PickerUnit[] = []
+const NO_ATTACKS: readonly GuildWarAttack[] = []
 /** A team made from this page starts as a War Offense team. */
 const WAR_OFFENSE: readonly TeamMode[] = ["warOffense"]
 
@@ -188,7 +188,6 @@ export function OffensePage() {
     war?.id ?? null,
     settings.battlefieldLevel
   )
-  const battlefield = useBattlefieldLayout(season, war)
   const [selection, setSelection] = useState<Selection>(() => new Map())
   // Lifted here so selecting a team can show every character, its picks among them.
   const [charactersExpanded, setCharactersExpanded] = useState(false)
@@ -221,9 +220,9 @@ export function OffensePage() {
   const teams = offenseTeams(teamsQuery.data?.teams ?? [], deployed)
   const left = tokensLeft(war, maxAttempts(season))
   const { zoneId, target, levelPicked } = pageTarget
-  // The cell picked with the zone, else (a zone picked before the grid, or the layout changed since)
-  // the zone's first cell on the war's battlefield.
-  const cell = cellForZone(season, battlefield.layout, zoneId, pageTarget.cell)
+  const attacks = war?.attacks ?? NO_ATTACKS
+  // The location picked with the zone, while the zone can still be attacked there.
+  const cell = cellForZone(season, zoneId, pageTarget.cell, attacks)
   const cap = target?.rarity
   const block = logBlock({
     selection,
@@ -406,16 +405,14 @@ export function OffensePage() {
         find={
           <CollapsibleTargetFields
             battlefieldLevel={settings.battlefieldLevel}
+            attacks={attacks}
             cell={cell}
-            layout={battlefield.layout}
             level={levelPicked ? settings.battlefieldLevel : undefined}
             levelDisabled={!season || saveSettings.isPending}
             levels={levels}
             onLevelChange={changeLevel}
             onRarityChange={pageTarget.setRarity}
-            onSwap={battlefield.swap}
             onZoneChange={pageTarget.setZoneId}
-            pinned={battlefield.pinned}
             rarities={pageTarget.rarities}
             rarity={cap}
             season={season}
@@ -509,7 +506,7 @@ export function OffensePage() {
       ) : null}
       {dialog ? (
         <LogAttackDialog
-          battlefield={battlefield}
+          attacks={attacks}
           battlefieldLevel={settings.battlefieldLevel}
           error={dialogError}
           onOpenChange={(open) => {

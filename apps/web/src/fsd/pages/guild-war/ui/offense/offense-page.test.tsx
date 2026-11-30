@@ -306,7 +306,7 @@ describe("OffensePage", () => {
       within(toolbar).getByRole("combobox", { name: "Battlefield level" })
     ).toHaveTextContent("Level 1")
     expect(
-      within(toolbar).getByRole("button", { name: "Zone" })
+      within(toolbar).getByRole("combobox", { name: "Zone" })
     ).toHaveTextContent("Armoury")
     expect(
       within(toolbar).getByRole("combobox", { name: "Defenders' rarity" })
@@ -346,9 +346,9 @@ describe("OffensePage", () => {
       notes: null,
       enemy: null,
       previousAttackId: null,
-      // The Armoury's cell on the game's own battlefield layout.
-      row: 3,
-      column: 2,
+      // No location was picked.
+      row: null,
+      column: null,
       attackedAt: null,
     })
     await waitFor(() =>
@@ -401,8 +401,8 @@ describe("OffensePage", () => {
     const dialog = await screen.findByTestId("guild-war-log-dialog")
     // It starts at the page's zone and, at level 5, the Armoury's highest cap, Legendary.
     expect(
-      within(dialog).getByRole("radio", { name: "Armoury, row 3 right" })
-    ).toBeChecked()
+      within(dialog).getByRole("combobox", { name: "Zone" })
+    ).toHaveTextContent("Armoury")
     expect(
       within(dialog).getByRole("radio", { name: "Legendary" })
     ).toBeChecked()
@@ -610,7 +610,7 @@ describe("OffensePage", () => {
     expect(
       await screen.findByTestId("guild-war-repeat-banner")
     ).toHaveTextContent("Armoury · Epic")
-    expect(screen.getByRole("button", { name: "Zone" })).toHaveTextContent(
+    expect(screen.getByRole("combobox", { name: "Zone" })).toHaveTextContent(
       "Armoury"
     )
 
@@ -836,11 +836,19 @@ describe("OffensePage", () => {
       "Pick a zone to attack"
     )
 
-    await user.click(screen.getByRole("button", { name: "Zone" }))
-    await user.click(
-      await screen.findByRole("radio", { name: "Armoury, row 3 right" })
-    )
+    expect(screen.getByRole("button", { name: "Location" })).toBeDisabled()
+    await user.click(screen.getByRole("combobox", { name: "Zone" }))
+    await user.click(await screen.findByRole("option", { name: /Armoury/ }))
     expect(screen.getByRole("button", { name: "Won" })).toBeEnabled()
+    // The location is optional; the Frontline row is off for any other zone.
+    await user.click(screen.getByRole("button", { name: "Location" }))
+    expect(
+      await screen.findByRole("radio", { name: "Row 0 left" })
+    ).toBeDisabled()
+    await user.click(screen.getByRole("radio", { name: "Row 3 right" }))
+    expect(screen.getByRole("button", { name: "Location" })).toHaveTextContent(
+      "Row 3 right"
+    )
     expect(
       screen.getByRole("combobox", { name: "Defenders' rarity" })
     ).toHaveTextContent("Legendary")
@@ -876,7 +884,7 @@ describe("OffensePage", () => {
     pickTarget()
     renderOffense()
 
-    const zone = await screen.findByRole("button", { name: "Zone" })
+    const zone = await screen.findByRole("combobox", { name: "Zone" })
     expect(zone).toHaveTextContent("Armoury")
     // In the summary's menu while the war still has tokens.
     await user.click(screen.getByRole("button", { name: "More war actions" }))
@@ -891,7 +899,7 @@ describe("OffensePage", () => {
 
     await waitFor(() => expect(api.startWar).toHaveBeenCalledTimes(1))
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Zone" })).toHaveTextContent(
+      expect(screen.getByRole("combobox", { name: "Zone" })).toHaveTextContent(
         "Pick a zone"
       )
     )
@@ -1151,20 +1159,18 @@ describe("OffensePage", () => {
     renderOffense()
 
     const summary = await screen.findByTestId("guild-war-target-summary")
-    expect(summary).toHaveTextContent(
-      "Level 5 · Armoury, row 3 right · Legendary"
-    )
-    expect(screen.queryByRole("button", { name: "Zone" })).toBeNull()
+    expect(summary).toHaveTextContent("Level 5 · Armoury · Legendary")
+    expect(screen.queryByRole("combobox", { name: "Zone" })).toBeNull()
     await user.click(
       screen.getByRole("button", { name: "Change level, zone or rarity" })
     )
-    expect(screen.getByRole("button", { name: "Zone" })).toBeVisible()
+    expect(screen.getByRole("combobox", { name: "Zone" })).toBeVisible()
     // Focus moves into the fields, and back to the edit button once done.
     expect(
       screen.getByRole("combobox", { name: "Battlefield level" })
     ).toHaveFocus()
     await user.click(screen.getByRole("button", { name: "Done" }))
-    expect(screen.queryByRole("button", { name: "Zone" })).toBeNull()
+    expect(screen.queryByRole("combobox", { name: "Zone" })).toBeNull()
     expect(
       screen.getByRole("button", { name: "Change level, zone or rarity" })
     ).toHaveFocus()
@@ -1213,7 +1219,7 @@ describe("OffensePage", () => {
     await user.click(
       screen.getByRole("button", { name: "Change level, zone or rarity" })
     )
-    expect(screen.getByRole("button", { name: "Zone" })).toHaveFocus()
+    expect(screen.getByRole("combobox", { name: "Zone" })).toHaveFocus()
   })
 
   it("shows the latest 2 attacks under the summary and goes to the full log", async () => {

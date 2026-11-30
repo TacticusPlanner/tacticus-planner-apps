@@ -11,22 +11,9 @@ export interface GridCell {
   column: number
 }
 
-/** Which zone sits in each cell, row by row from row 0 (index `row * GRID_COLUMNS + column`). An
- *  empty string is a cell no zone of the season sits in. */
-export type BattlefieldLayout = readonly string[]
-
-const CELLS = GRID_ROWS * GRID_COLUMNS
-
+/** A cell's place in a row-by-row list from row 0. */
 export const cellIndex = ({ row, column }: GridCell) =>
   row * GRID_COLUMNS + column
-
-export const indexCell = (index: number): GridCell => ({
-  row: Math.floor(index / GRID_COLUMNS),
-  column: index % GRID_COLUMNS,
-})
-
-const sameCell = (a: GridCell, b: GridCell) =>
-  a.row === b.row && a.column === b.column
 
 /** Whether a stored row and column name a cell of the battlefield. */
 export function asCell(
@@ -45,155 +32,77 @@ export function asCell(
   return inside ? { row, column } : null
 }
 
-/** The game's own layout: each zone in the cell the season places it in. */
-export function defaultLayout(season: GuildWarSeason): BattlefieldLayout {
-  const layout = Array.from({ length: CELLS }, () => "")
-  for (const zone of season.zones) {
-    const cell = asCell(zone.row, zone.column)
-    if (cell) layout[cellIndex(cell)] = zone.id
-  }
-  return layout
+/** A logged attack's zone and cell, as the battlefield rules read it. */
+interface PlacedAttack {
+  zoneId: string
+  row?: number | null
+  column?: number | null
 }
 
-/** Whether a zone keeps its cell (the Frontline trenches can't be moved). */
-function fixedZone(season: GuildWarSeason, zoneId: string): boolean {
-  return season.zones.find((zone) => zone.id === zoneId)?.canBeMoved === false
-}
-
-/** Whether a stored layout still fits the season: every zone once, the trenches where the game
- *  puts them. */
-function fitsSeason(
-  season: GuildWarSeason,
-  layout: BattlefieldLayout
-): boolean {
-  if (layout.length !== CELLS) return false
-  const placed = layout.filter((zoneId) => zoneId !== "")
-  const ids = season.zones.map((zone) => zone.id)
-  const sameZones =
-    placed.length === ids.length &&
-    new Set(placed).size === placed.length &&
-    placed.every((zoneId) => ids.includes(zoneId))
-  return (
-    sameZones &&
-    season.zones.every(
-      (zone) =>
-        zone.canBeMoved ||
-        layout[cellIndex({ row: zone.row, column: zone.column })] === zone.id
-    )
-  )
+/** The war's attacks that were logged with a cell: each cell's index and the zone kind attacked. */
+function placed(season: GuildWarSeason, attacks: readonly PlacedAttack[]) {
+  return attacks.flatMap((attack) => {
+    const cell = asCell(attack.row, attack.column)
+    return cell
+      ? [{ index: cellIndex(cell), kind: zoneKindId(season, attack.zoneId) }]
+      : []
+  })
 }
 
 /** The cells the war's attacks were logged in, each with the zone kind attacked there (oldest
  *  attack first; a later one in a taken cell does not count). */
 export function attackedCells(
   season: GuildWarSeason | undefined,
-  attacks: readonly {
-    zoneId: string
-    row?: number | null
-    column?: number | null
-  }[]
+  attacks: readonly PlacedAttack[]
 ): Map<number, string> {
   const cells = new Map<number, string>()
-  for (const attack of attacks) {
-    const cell = asCell(attack.row, attack.column)
-    if (!cell || cells.has(cellIndex(cell))) continue
-    cells.set(cellIndex(cell), zoneKindId(season, attack.zoneId))
+  if (!season) return cells
+  for (const { index, kind } of placed(season, attacks)) {
+    if (!cells.has(index)) cells.set(index, kind)
   }
   return cells
 }
 
-const swapped = (layout: BattlefieldLayout, a: number, b: number) =>
-  layout.map((zoneId, index) =>
-    index === a ? (layout[b] ?? "") : index === b ? (layout[a] ?? "") : zoneId
-  )
-
 /**
- * The war's battlefield: the layout last arranged on this device (`stored`, when it still fits the
- * season), else the game's, with each cell an attack was logged in holding the zone kind attacked
- * there (a copy of that kind moves in from a cell no attack holds).
+ * Whether a zone can be attacked at a cell, as the API checks it: the Frontline trenches (the
+ * season's fixed zones) only in row 0 and every other zone above them, no other zone kind attacked
+ * in that cell this war, and no more cells for a kind than the battlefield has copies of it.
+ * `attacks` are the war's other attacks.
  */
-export function warLayout(
-  season: GuildWarSeason,
-  stored: BattlefieldLayout | null,
-  attacks: Parameters<typeof attackedCells>[1]
-): BattlefieldLayout {
-  let layout =
-    stored && fitsSeason(season, stored) ? stored : defaultLayout(season)
-  const pinned = attackedCells(season, attacks)
-  const kindAt = (index: number) => zoneKindId(season, layout[index] ?? "")
-  for (const [index, kind] of pinned) {
-    if (kindAt(index) === kind) continue
-    if (fixedZone(season, layout[index] ?? "")) continue
-    const from = layout.findIndex(
-      (zoneId, at) =>
-        zoneId !== "" &&
-        zoneKindId(season, zoneId) === kind &&
-        !fixedZone(season, zoneId) &&
-        pinned.get(at) !== kind
-    )
-    if (from >= 0) layout = swapped(layout, index, from)
-  }
-  return layout
-}
-
-/** Whether two cells can trade zones: they hold different kinds, neither a fixed zone (the
- *  trenches), and no attack was logged in either. */
-export function canSwap(
-  season: GuildWarSeason,
-  layout: BattlefieldLayout,
-  pinned: ReadonlyMap<number, string>,
-  a: GridCell,
-  b: GridCell
+export function cellFits(
+  season: GuildWarSeason | undefined,
+  zoneId: string | null,
+  cell: GridCell,
+  attacks: readonly PlacedAttack[]
 ): boolean {
-  if (sameCell(a, b)) return false
-  const [first, second] = [layout[cellIndex(a)], layout[cellIndex(b)]]
-  if (!first || !second) return false
-  if (fixedZone(season, first) || fixedZone(season, second)) return false
-  if (zoneKindId(season, first) === zoneKindId(season, second)) return false
-  return !pinned.has(cellIndex(a)) && !pinned.has(cellIndex(b))
+  const zone = season?.zones.find((entry) => entry.id === zoneId)
+  if (!season || !zone) return false
+  if ((zone.canBeMoved === false) !== (cell.row === 0)) return false
+  const kind = zoneKindId(season, zone.id)
+  const index = cellIndex(cell)
+  const taken = placed(season, attacks)
+  if (taken.some((entry) => entry.index === index && entry.kind !== kind)) {
+    return false
+  }
+  const cells = new Set(
+    taken.filter((entry) => entry.kind === kind).map((entry) => entry.index)
+  ).add(index)
+  const copies = season.zones.filter(
+    (entry) => zoneKindId(season, entry.id) === kind
+  ).length
+  return cells.size <= copies
 }
 
-/** The layout with two cells' zones traded. */
-export function swapCells(
-  layout: BattlefieldLayout,
-  a: GridCell,
-  b: GridCell
-): BattlefieldLayout {
-  return swapped(layout, cellIndex(a), cellIndex(b))
-}
-
-/** The zone in a cell, or undefined for an empty one. */
-export function zoneAt(
-  layout: BattlefieldLayout,
-  cell: GridCell
-): string | undefined {
-  return layout[cellIndex(cell)] || undefined
-}
-
-/** The cell to attack a zone kind at: `preferred` when that cell holds the kind, else the kind's
- *  first cell; none without a zone. */
+/** The cell to log a zone at: `preferred` while the zone can be attacked there, else none. */
 export function cellForZone(
   season: GuildWarSeason | undefined,
-  layout: BattlefieldLayout,
   zoneId: string | null,
-  preferred: GridCell | null
+  preferred: GridCell | null,
+  attacks: readonly PlacedAttack[]
 ): GridCell | null {
-  if (zoneId === null) return null
-  const kind = zoneKindId(season, zoneId)
-  const holds = (index: number) =>
-    zoneKindId(season, layout[index] ?? "") === kind
-  if (preferred && holds(cellIndex(preferred))) return preferred
-  const index = layout.findIndex((_, at) => holds(at))
-  return index >= 0 ? indexCell(index) : null
-}
-
-/** A layout as one stored string (cells joined by ","). */
-export const layoutText = (layout: BattlefieldLayout) => layout.join(",")
-
-/** A stored layout string back as a layout; null when it is not one. */
-export function parseLayout(text: string): BattlefieldLayout | null {
-  const cells = text.split(",")
-  return cells.length === CELLS ? cells : null
+  return preferred && cellFits(season, zoneId, preferred, attacks)
+    ? preferred
+    : null
 }
 
 /** A cell as one stored string ("row,column"). */

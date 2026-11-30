@@ -34,7 +34,6 @@ import { useSeasonName } from "../../model/use-season-name"
 import { attackResults } from "../../model/war-stats"
 import { AttackActions } from "../attack-actions"
 import { AttackRow } from "../attack-row"
-import { useBattlefieldLayout } from "../../model/use-battlefield-layout"
 import { useGuildWarTutorial } from "../guild-war.tutorial"
 import { LogAttackDialog } from "../offense/log-attack-dialog"
 import { HistoryTotals } from "./history-totals"
@@ -133,12 +132,6 @@ export function HistoryPage() {
   const wars = past.wars ?? []
   const seasonOf = (war: GuildWar) =>
     seasonList.find((entry) => entry.id === war.seasonId)
-  // An ended war's battlefield, for the edit dialog's grid; never kept as the current war's.
-  const battlefield = useBattlefieldLayout(
-    editing ? seasonOf(editing.war) : undefined,
-    editing?.war ?? null,
-    false
-  )
 
   const closeEdit = () => {
     setEditing(null)
@@ -252,7 +245,7 @@ export function HistoryPage() {
       {content}
       {editing ? (
         <LogAttackDialog
-          battlefield={battlefield}
+          attacks={editing.war.attacks}
           battlefieldLevel={editing.war.battlefieldLevel}
           error={editError}
           onOpenChange={(open) => {

@@ -23,3 +23,13 @@ export function useCellLabel() {
     })
   }
 }
+
+/** "Row 2 left": a battlefield cell on its own. */
+export function useLocationLabel() {
+  const { t } = useTranslation("guildWar")
+  return (cell: GridCell) =>
+    t("target.locationCell", {
+      row: cell.row,
+      side: t(`target.sides.${COLUMN_SIDES[cell.column] ?? "middle"}`),
+    })
+}

@@ -29,11 +29,12 @@
       "right": "rechts"
     },
     "grid": "Schlachtfeld",
-    "gridHint": "Die Frontgräben sind unten (Reihe 0).",
-    "moveZones": "Zonen verschieben",
-    "moveDone": "Fertig",
-    "moveHint": "Tippe eine Zone an, dann das Feld, mit dem sie tauschen soll. Angegriffene Zonen bleiben stehen.",
-    "attackedHere": "Hier angegriffen"
+    "gridHint": "Die unterste Reihe (0) sind die Frontgräben. Tippe das gewählte Feld erneut an, um es zu leeren.",
+    "location": "Position",
+    "locationPlaceholder": "Beliebiges Feld",
+    "locationCell": "Reihe {{row}} {{side}}",
+    "locationAttacked": "{{location}}: {{zone}} angegriffen",
+    "locationNeedsZone": "Erst eine Zone wählen"
   },
   "toolbar": {
     "label": "Schlachtfeldstufe, Zone und Verteidigerseltenheit"

@@ -29,11 +29,12 @@
       "right": "derecha"
     },
     "grid": "Campo de batalla",
-    "gridHint": "Las trincheras del frente están abajo (fila 0).",
-    "moveZones": "Mover zonas",
-    "moveDone": "Listo",
-    "moveHint": "Toca una zona y luego la casilla con la que intercambiarla. Las zonas que atacaste no se mueven.",
-    "attackedHere": "Atacada aquí"
+    "gridHint": "La fila de abajo (0) son las trincheras del frente. Toca de nuevo la casilla elegida para quitarla.",
+    "location": "Ubicación",
+    "locationPlaceholder": "Cualquier casilla",
+    "locationCell": "Fila {{row}} {{side}}",
+    "locationAttacked": "{{location}}: {{zone}} atacada",
+    "locationNeedsZone": "Elige primero una zona"
   },
   "toolbar": {
     "label": "Nivel del campo de batalla, zona y rareza de los defensores"

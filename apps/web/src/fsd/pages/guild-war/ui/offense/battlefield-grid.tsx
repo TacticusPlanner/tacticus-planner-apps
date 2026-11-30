@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { ArrowLeftRight, Check, ChevronDown, Swords } from "lucide-react"
+import { ChevronDown } from "lucide-react"
 import { guildWarZoneIcon } from "@workspace/game-catalog"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -19,188 +19,146 @@ import { EntityIcon } from "@/shared/ui"
 import {
   GRID_COLUMNS,
   GRID_ROWS,
-  canSwap,
+  attackedCells,
+  cellFits,
   cellIndex,
-  indexCell,
-  zoneAt,
 } from "../../lib/battlefield"
-import type { BattlefieldLayout, GridCell } from "../../lib/battlefield"
-import { zoneTierId } from "../../lib/season"
+import type { GridCell } from "../../lib/battlefield"
 import type { GuildWarSeason } from "../../lib/season"
 import { useGuildWarNames } from "../../model/use-guild-war-names"
+import type { GuildWarAttack } from "../../model/types"
 import { useOverlayContainer } from "../use-overlay-container"
-import { useCellLabel } from "./use-cell-label"
+import { useLocationLabel } from "./use-cell-label"
 
 /** The rows top to bottom: the back row first, the Frontline trenches (row 0) at the bottom, as the
  *  game shows the battlefield. */
-const CELLS_TOP_DOWN: GridCell[] = Array.from(
-  { length: GRID_ROWS * GRID_COLUMNS },
-  (_, index) => ({
-    row: GRID_ROWS - 1 - Math.floor(index / GRID_COLUMNS),
-    column: index % GRID_COLUMNS,
-  })
+const ROWS_TOP_DOWN = Array.from(
+  { length: GRID_ROWS },
+  (_, index) => GRID_ROWS - 1 - index
 )
+const COLUMNS = Array.from({ length: GRID_COLUMNS }, (_, index) => index)
 
 /** A cell as a toggle value ("row-column"), and back. */
 const cellKey = ({ row, column }: GridCell) => `${row}-${column}`
-const keyCell = (key: string): GridCell | null =>
-  CELLS_TOP_DOWN.find((cell) => cellKey(cell) === key) ?? null
+function keyCell(key: string): GridCell | null {
+  const [row, column] = key.split("-").map(Number)
+  return row === undefined || column === undefined ? null : { row, column }
+}
 
-export interface BattlefieldGridProps {
+export interface LocationGridProps {
   season: GuildWarSeason | undefined
-  battlefieldLevel: number
-  layout: BattlefieldLayout
-  /** The cells attacks were logged in, with the zone kind attacked there. */
-  pinned: ReadonlyMap<number, string>
+  /** The zone the attack is at; the cells it can't be in are off. */
+  zoneId: string | null
+  /** The war's other attacks: the cells they were logged in show the zone attacked there. */
+  attacks: readonly GuildWarAttack[]
   value: GridCell | null
-  onPick: (cell: GridCell, zoneId: string) => void
-  onSwap: (a: GridCell, b: GridCell) => void
+  onChange: (cell: GridCell | null) => void
 }
 
 /**
- * The battlefield as a 3 × 5 grid, the Frontline trenches at the bottom: a tap picks the zone in a
- * cell (and the cell). Move zones rearranges it to match the war's battlefield: tap a zone, then the
- * cell to trade it with. The trenches stay put, and so do zones an attack was logged in.
+ * Where on the battlefield the zone is, as a 3 × 5 grid with the Frontline trenches at the bottom.
+ * Optional: tapping the picked cell again clears it. Cells an attack was logged in show that zone,
+ * and a cell the zone can't be in (the trenches for any other zone, another zone's cell, or more
+ * cells than the zone has copies) is off.
  */
-export function BattlefieldGrid({
+export function LocationGrid({
   season,
-  battlefieldLevel,
-  layout,
-  pinned,
+  zoneId,
+  attacks,
   value,
-  onPick,
-  onSwap,
-}: BattlefieldGridProps) {
+  onChange,
+}: LocationGridProps) {
   const { t } = useTranslation("guildWar")
-  const { zoneName, tierName } = useGuildWarNames()
-  const cellLabel = useCellLabel()
-  const [moving, setMoving] = useState(false)
-  const [moveFrom, setMoveFrom] = useState<GridCell | null>(null)
-  const swappable = (a: GridCell, b: GridCell) =>
-    season !== undefined && canSwap(season, layout, pinned, a, b)
-  // Moving, a cell is offered while it can trade with another (with the source once one is picked).
-  const movable = (cell: GridCell) =>
-    moveFrom
-      ? cellIndex(moveFrom) === cellIndex(cell) || swappable(moveFrom, cell)
-      : layout.some((_, index) => swappable(cell, indexCell(index)))
-  const tierAt = (zoneId: string | undefined) =>
-    season && zoneId ? zoneTierId(season, battlefieldLevel, zoneId) : undefined
-
-  const pickedKey = moving
-    ? moveFrom && cellKey(moveFrom)
-    : value && cellKey(value)
-  const change = (next: string) => {
-    const cell = keyCell(next)
-    const zoneId = cell && zoneAt(layout, cell)
-    if (!moving) {
-      // Tapping the picked cell again keeps it picked.
-      if (cell && zoneId) onPick(cell, zoneId)
-      return
-    }
-    if (moveFrom && cell) onSwap(moveFrom, cell)
-    setMoveFrom(moveFrom ? null : cell)
-  }
-
+  const { zoneName } = useGuildWarNames()
+  const locationLabel = useLocationLabel()
+  const attacked = attackedCells(season, attacks)
+  const zoneOf = (id: string | undefined) =>
+    season?.zones.find((entry) => entry.id === id)
+  const picked = zoneOf(zoneId ?? undefined)
   return (
     <div className="flex flex-col gap-2" data-testid="guild-war-grid">
       <ToggleGroup
         aria-label={t("target.grid")}
         className="grid w-full grid-cols-3 items-stretch"
-        onValueChange={change}
+        onValueChange={(next) => onChange(keyCell(next))}
         spacing={1.5}
         type="single"
-        value={pickedKey ?? ""}
+        value={value ? cellKey(value) : ""}
       >
-        {CELLS_TOP_DOWN.map((cell) => {
-          const zoneId = zoneAt(layout, cell)
-          const zone = season?.zones.find((entry) => entry.id === zoneId)
-          const tierId = tierAt(zoneId)
-          const offered = moving ? movable(cell) : tierId !== undefined
-          return (
-            <ToggleGroupItem
-              aria-label={zoneId ? cellLabel(season, zoneId, cell) : undefined}
-              className={cn(
-                "relative h-auto min-h-16 w-full min-w-0 flex-col gap-0.5 rounded-lg border p-1",
-                cell.row === 0 && "bg-muted",
-                "data-[state=on]:border-primary"
-              )}
-              data-testid={`guild-war-cell-${cell.row}-${cell.column}`}
-              disabled={!zone || !offered}
-              key={cellKey(cell)}
-              value={cellKey(cell)}
-            >
-              {zone ? (
-                <EntityIcon
-                  alt=""
-                  className="object-contain"
-                  size="icon-md"
-                  src={guildWarZoneIcon(zone.visualId)}
-                />
-              ) : null}
-              <span className="line-clamp-2 w-full text-xs/tight font-medium wrap-break-word whitespace-normal">
-                {zoneId ? zoneName(season, zoneId) : ""}
-              </span>
-              {tierId ? (
-                <span className="w-full truncate text-xs/tight text-muted-foreground">
-                  {tierName(tierId)}
-                </span>
-              ) : null}
-              {pinned.has(cellIndex(cell)) ? (
-                <Swords
-                  aria-label={t("target.attackedHere")}
-                  className="absolute top-1 right-1 size-icon-sm text-muted-foreground"
-                />
-              ) : null}
-            </ToggleGroupItem>
-          )
-        })}
+        {ROWS_TOP_DOWN.flatMap((row) =>
+          COLUMNS.map((column) => {
+            const cell = { row, column }
+            const here = zoneOf(attacked.get(cellIndex(cell)))
+            const isPicked = value?.row === row && value.column === column
+            const shown = isPicked ? (picked ?? here) : here
+            const location = locationLabel(cell)
+            return (
+              <ToggleGroupItem
+                aria-label={
+                  here
+                    ? t("target.locationAttacked", {
+                        location,
+                        zone: zoneName(season, here.id),
+                      })
+                    : location
+                }
+                className={cn(
+                  "relative h-auto min-h-14 w-full min-w-0 flex-col gap-0.5 rounded-lg border p-1",
+                  row === 0 && "bg-muted",
+                  "data-[state=on]:border-primary"
+                )}
+                data-testid={`guild-war-cell-${row}-${column}`}
+                disabled={!cellFits(season, zoneId, cell, attacks)}
+                key={cellKey(cell)}
+                value={cellKey(cell)}
+              >
+                {shown ? (
+                  <>
+                    <EntityIcon
+                      alt=""
+                      className="object-contain"
+                      size="icon-md"
+                      src={guildWarZoneIcon(shown.visualId)}
+                    />
+                    <span className="line-clamp-2 w-full text-xs/tight font-medium wrap-break-word whitespace-normal">
+                      {zoneName(season, shown.id)}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-xs text-muted-foreground">
+                    {location}
+                  </span>
+                )}
+              </ToggleGroupItem>
+            )
+          })
+        )}
       </ToggleGroup>
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
-          {moving ? t("target.moveHint") : t("target.gridHint")}
-        </p>
-        <Button
-          onClick={() => {
-            setMoving((current) => !current)
-            setMoveFrom(null)
-          }}
-          size="sm"
-          variant="ghost"
-        >
-          {moving ? (
-            <Check data-icon="inline-start" />
-          ) : (
-            <ArrowLeftRight data-icon="inline-start" />
-          )}
-          {moving ? t("target.moveDone") : t("target.moveZones")}
-        </Button>
-      </div>
+      <p className="text-xs text-muted-foreground">{t("target.gridHint")}</p>
     </div>
   )
 }
 
-/** The toolbar's zone field: the picked zone and cell, opening the battlefield grid to pick
- *  another. */
-export function ZoneGridField({
+/** The toolbar's location field: the picked cell, opening the battlefield grid to pick another. */
+export function LocationField({
   labelId,
-  zoneId,
   disabled,
   ...grid
-}: Omit<BattlefieldGridProps, "onPick"> & {
+}: LocationGridProps & {
   labelId: string
-  zoneId: string | null
   disabled: boolean
-  onPick: (cell: GridCell, zoneId: string) => void
 }) {
   const { t } = useTranslation("guildWar")
-  const cellLabel = useCellLabel()
+  const locationLabel = useLocationLabel()
   const [open, setOpen] = useState(false)
   const {
     setTrigger,
     container,
     onOpenChange: onOverlayOpenChange,
   } = useOverlayContainer()
-  const zone = grid.season?.zones.find((entry) => entry.id === zoneId)
+  let text = t("target.locationPlaceholder")
+  if (grid.value) text = locationLabel(grid.value)
+  else if (!grid.zoneId) text = t("target.locationNeedsZone")
   return (
     <Popover
       onOpenChange={(next) => {
@@ -212,27 +170,13 @@ export function ZoneGridField({
       <PopoverTrigger asChild>
         <Button
           aria-labelledby={labelId}
-          className="min-w-40 justify-between"
-          data-testid="guild-war-zone-trigger"
-          disabled={disabled}
+          className="min-w-32 justify-between"
+          data-testid="guild-war-location-trigger"
+          disabled={disabled || !grid.zoneId}
           ref={setTrigger}
           variant="outline"
         >
-          <span className="flex min-w-0 items-center gap-1.5">
-            {zone ? (
-              <EntityIcon
-                alt=""
-                className="object-contain"
-                size="icon"
-                src={guildWarZoneIcon(zone.visualId)}
-              />
-            ) : null}
-            <span className="truncate">
-              {zoneId
-                ? cellLabel(grid.season, zoneId, grid.value)
-                : t("target.zonePlaceholder")}
-            </span>
-          </span>
+          <span className="truncate">{text}</span>
           <ChevronDown aria-hidden="true" className="text-muted-foreground" />
         </Button>
       </PopoverTrigger>
@@ -242,10 +186,10 @@ export function ZoneGridField({
         className="w-80 max-w-[calc(100vw-2rem)]"
         container={container}
       >
-        <BattlefieldGrid
+        <LocationGrid
           {...grid}
-          onPick={(cell, picked) => {
-            grid.onPick(cell, picked)
+          onChange={(cell) => {
+            grid.onChange(cell)
             setOpen(false)
           }}
         />
