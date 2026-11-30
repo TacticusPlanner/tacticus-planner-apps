@@ -1,10 +1,11 @@
-import type { BattleId } from "@workspace/game-domain"
+import type { BattleId, UpgradeId } from "@workspace/game-domain"
 
 import {
   collectFarmNodes,
   mythicShardResourceId,
   shardResourceId,
 } from "@/entities/goal-farming"
+import type { EstimateResourceId } from "@/entities/goal-farming"
 import type { Battle, FarmLocation } from "@/shared/lib"
 
 const ELITE_TYPES: ReadonlySet<string> = new Set(["Elite", "EliteMirror"])
@@ -17,7 +18,10 @@ export type CheaperThanElite = {
   eliteEnergyPerItem: number
 }
 
-type DropSource = { resourceId: string; farmLocations: readonly FarmLocation[] }
+type DropSource = {
+  resourceId: EstimateResourceId
+  farmLocations: readonly FarmLocation[]
+}
 
 /** Key of one node's drop in the map `buildCheaperThanElite` returns. */
 export function cheaperThanEliteKey(battleId: BattleId, resourceId: string) {
@@ -39,7 +43,7 @@ export function buildCheaperThanElite({
   characters,
   battlesById,
 }: {
-  upgrades: Iterable<{ id: string; farmLocations: readonly FarmLocation[] }>
+  upgrades: Iterable<{ id: UpgradeId; farmLocations: readonly FarmLocation[] }>
   characters: Iterable<{
     id: string
     shardLocations: readonly FarmLocation[]

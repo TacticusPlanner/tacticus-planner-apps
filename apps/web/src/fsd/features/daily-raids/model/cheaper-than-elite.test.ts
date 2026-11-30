@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { battleIdSchema, campaignIdSchema } from "@workspace/game-domain"
+import {
+  battleIdSchema,
+  campaignIdSchema,
+  upgradeIdSchema,
+} from "@workspace/game-domain"
 import type { BattleId } from "@workspace/game-domain"
 
 import type { Battle, FarmLocation } from "@/shared/lib"
@@ -48,7 +52,7 @@ describe("buildCheaperThanElite", () => {
       // 5 / 0.4 = 12.5 energy per item against 10 / 0.6 = 16.67 at the Elite node.
       upgrades: [
         {
-          id: "purity-seal",
+          id: upgradeIdSchema.parse("purity-seal"),
           farmLocations: [drop(normal, 0.4), drop(elite, 0.6)],
         },
       ],
@@ -65,10 +69,16 @@ describe("buildCheaperThanElite", () => {
 
   it("lists nothing when the Elite node is as cheap or cheaper, or not raidable", () => {
     const upgrades = [
-      { id: "tie", farmLocations: [drop(normal, 0.5), drop(elite, 1)] },
-      { id: "elite-wins", farmLocations: [drop(normal, 0.2), drop(elite, 1)] },
       {
-        id: "locked-elite",
+        id: upgradeIdSchema.parse("tie"),
+        farmLocations: [drop(normal, 0.5), drop(elite, 1)],
+      },
+      {
+        id: upgradeIdSchema.parse("elite-wins"),
+        farmLocations: [drop(normal, 0.2), drop(elite, 1)],
+      },
+      {
+        id: upgradeIdSchema.parse("locked-elite"),
         farmLocations: [drop(normal, 0.5), drop(id("X"), 1)],
       },
     ]
