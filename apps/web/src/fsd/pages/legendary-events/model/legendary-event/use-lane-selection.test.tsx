@@ -1,4 +1,5 @@
 import { act, renderHook } from "@testing-library/react"
+import { startTransition } from "react"
 import { beforeEach, describe, expect, it } from "vitest"
 
 import { useLaneSelection } from "./use-lane-selection"
@@ -44,5 +45,18 @@ describe("useLaneSelection", () => {
 
     const second = renderHook(() => useLaneSelection(true))
     expect(second.result.current.shown).toEqual(["gamma"])
+  })
+
+  it("keeps both of two desktop toggles made before the first one renders", () => {
+    const { result } = renderHook(() => useLaneSelection(false))
+
+    act(() => {
+      // One render's handler for both taps, as when the first tap's transition is still pending.
+      const { onToggle } = result.current
+      startTransition(() => onToggle("beta", false))
+      startTransition(() => onToggle("gamma", false))
+    })
+
+    expect(result.current.shown).toEqual(["alpha"])
   })
 })

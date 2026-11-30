@@ -2,7 +2,11 @@ import { startTransition, useCallback, useMemo } from "react"
 
 import { LEGENDARY_EVENT_LANE_IDS } from "@/entities/legendary-event"
 import type { LegendaryEventLaneId } from "@/entities/legendary-event"
-import { storedPreference, usePersistedSelection } from "@/shared/lib"
+import {
+  readPreference,
+  storedPreference,
+  usePersistedSelection,
+} from "@/shared/lib"
 
 import {
   isVisibleLanesValue,
@@ -59,15 +63,21 @@ export function useLaneSelection(isMobile: boolean): LaneSelection {
   )
   const onToggle = useCallback(
     (laneId: LegendaryEventLaneId, show: boolean) => {
+      // From what is stored, not the rendered selection: a toggle runs in a transition, so a
+      // second toggle can come before the first one's render.
+      const stored = readPreference(SHOWN_LANES_KEY)
+      const current = parseVisibleLanes(
+        isVisibleLanesValue(stored) ? stored : ALL_LANES
+      )
       const next = show
-        ? [...selected, laneId]
-        : selected.filter((id) => id !== laneId)
+        ? [...current.filter((id) => id !== laneId), laneId]
+        : current.filter((id) => id !== laneId)
       if (next.length === 0) return
       // A transition: the switch repaints at once (LaneSelector shows it optimistically) and the
       // lane blocks re-render after, so a tap never waits on them (web vitals plan item 6).
       startTransition(() => setRaw(serializeVisibleLanes(next)))
     },
-    [selected, setRaw]
+    [setRaw]
   )
   const onPick = useCallback(
     (laneId: LegendaryEventLaneId) =>
