@@ -65,6 +65,7 @@ export {
   npcPower,
   UnitPowerDataError,
   itemCombatStats,
+  characterCombatStats,
   expectedChainedProcs,
   mostWeaponHits,
   type ItemCombatStats,
@@ -80,6 +81,14 @@ export {
   type PowerNpc,
   type PowerNpcRow,
 } from "./unit-power"
+export {
+  armourMargin,
+  expectedAttackDamage,
+  type ArmourMargin,
+  type AttackDamage,
+  type AttackProfile,
+  type DefenceProfile,
+} from "./attack-damage"
 export {
   factionOrder,
   factionRank,

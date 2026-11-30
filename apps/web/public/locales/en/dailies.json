@@ -167,6 +167,42 @@
       "essential": "Essential",
       "noReplacement": "No substitute authored",
       "unavailable": "Variant rules unavailable — sync Guild Raid Meta to see substitutions."
+    },
+    "damage": {
+      "title": "Your damage per attack",
+      "target": "Target",
+      "boss": "Boss",
+      "armour": "Armor {{value}}",
+      "armourLowered": "Armor {{value}} (down from {{base}} by the primes)",
+      "block": "Blocks {{chance}}% of hits for {{damage}}",
+      "noBlock": "No block",
+      "attack": {
+        "melee_one": "Melee · {{damageType}} · {{count}} hit",
+        "melee_other": "Melee · {{damageType}} · {{count}} hits",
+        "ranged_one": "Ranged · {{damageType}} · {{count}} hit",
+        "ranged_other": "Ranged · {{damageType}} · {{count}} hits"
+      },
+      "notes": {
+        "near": "Barely past armor",
+        "nearHint": "Low damage rolls fall under this target's armor breakpoint, where a hit deals only its pierce share.",
+        "below": "Under armor",
+        "belowHint": "Every hit is under this target's armor breakpoint: only the pierce share gets through, plus crits big enough to lift a hit over it.",
+        "blockLoss": "Block −{{percent}}%",
+        "blockLossHint": "This target's blocks take about {{percent}}% of the attack's damage.",
+        "swap": "{{item}}: +{{percent}}%",
+        "swapHint": "Wearing {{to}} instead of {{from}} (level {{level}}) adds about {{percent}}% damage per attack on this target."
+      },
+      "showAll": "Show all {{count}} heroes",
+      "showFewer": "Show fewer",
+      "unavailable": "Damage estimates aren't available for this boss yet.",
+      "notSynced": "Sync your roster to see each hero's damage on this boss.",
+      "how": {
+        "summary": "How damage is worked out",
+        "scope": "One normal attack with the hero's best weapon and the items it wears, at its synced rank and stars. Abilities, buffs and team effects aren't counted, so use it to compare heroes on this target, not to predict a score.",
+        "hits": "Each hit rolls ±20% of Damage, plus crit damage on a crit, then loses the target's armor, but never drops below the weapon's pierce share. A blocked hit then loses the target's block damage. Psychic damage can't be blocked.",
+        "chain": "Crits and blocks chain: a hit can only crit, or be blocked, if the hit before it did. A target blocks about as many hits of a 6-hit attack as of a 2-hit one, so heroes with few hits close to the block damage lose the most.",
+        "swap": "Item tips compare the other crit items of the same rarity at the level worn, and show one that adds at least 5% on this target."
+      }
     }
   },
   "project": {

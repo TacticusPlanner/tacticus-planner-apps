@@ -167,6 +167,42 @@
       "essential": "Essentiel",
       "noReplacement": "Aucun remplaçant défini",
       "unavailable": "Règles de variantes indisponibles — synchronisez Guild Raid Meta pour voir les remplacements."
+    },
+    "damage": {
+      "title": "Vos dégâts par attaque",
+      "target": "Cible",
+      "boss": "Boss",
+      "armour": "Armure {{value}}",
+      "armourLowered": "Armure {{value}} (au lieu de {{base}}, réduite par les primes)",
+      "block": "Bloque {{chance}} % des coups pour {{damage}}",
+      "noBlock": "Aucun blocage",
+      "attack": {
+        "melee_one": "Mêlée · {{damageType}} · {{count}} coup",
+        "melee_other": "Mêlée · {{damageType}} · {{count}} coups",
+        "ranged_one": "Distance · {{damageType}} · {{count}} coup",
+        "ranged_other": "Distance · {{damageType}} · {{count}} coups"
+      },
+      "notes": {
+        "near": "Juste au-dessus de l'armure",
+        "nearHint": "Les jets de dégâts faibles passent sous le seuil d'armure de cette cible, où un coup n'inflige que sa part de perforation.",
+        "below": "Sous l'armure",
+        "belowHint": "Chaque coup est sous le seuil d'armure de cette cible : seule la part de perforation passe, plus les critiques assez forts pour franchir le seuil.",
+        "blockLoss": "Blocage −{{percent}} %",
+        "blockLossHint": "Les blocages de cette cible retirent environ {{percent}} % des dégâts de l'attaque.",
+        "swap": "{{item}} : +{{percent}} %",
+        "swapHint": "Porter {{to}} au lieu de {{from}} (niveau {{level}}) ajoute environ {{percent}} % de dégâts par attaque contre cette cible."
+      },
+      "showAll": "Afficher les {{count}} héros",
+      "showFewer": "Afficher moins",
+      "unavailable": "Les estimations de dégâts ne sont pas encore disponibles pour ce boss.",
+      "notSynced": "Synchronisez votre effectif pour voir les dégâts de chaque héros contre ce boss.",
+      "how": {
+        "summary": "Comment les dégâts sont calculés",
+        "scope": "Une attaque normale avec la meilleure arme du héros et les objets qu'il porte, à son rang et à ses étoiles synchronisés. Les capacités, les bonus et les effets d'équipe ne sont pas comptés : servez-vous-en pour comparer les héros contre cette cible, pas pour prédire un score.",
+        "hits": "Chaque coup tire ±20 % des Dégâts, plus les dégâts critiques en cas de critique, puis perd l'armure de la cible, sans jamais descendre sous la part de perforation de l'arme. Un coup bloqué perd ensuite les dégâts de blocage de la cible. Les dégâts psychiques ne peuvent pas être bloqués.",
+        "chain": "Les critiques et les blocages s'enchaînent : un coup ne peut être critique, ou bloqué, que si le coup précédent l'a été. Une cible bloque à peu près autant de coups d'une attaque à 6 coups que d'une attaque à 2 coups, donc les héros avec peu de coups proches des dégâts de blocage perdent le plus.",
+        "swap": "Les conseils d'objets comparent les autres objets critiques de même rareté au niveau porté, et en indiquent un qui ajoute au moins 5 % contre cette cible."
+      }
     }
   },
   "project": {

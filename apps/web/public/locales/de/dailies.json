@@ -167,6 +167,42 @@
       "essential": "Unverzichtbar",
       "noReplacement": "Kein Ersatz hinterlegt",
       "unavailable": "Varianten-Regeln nicht verfügbar — synchronisiere Guild Raid Meta, um Ersatzoptionen zu sehen."
+    },
+    "damage": {
+      "title": "Dein Schaden pro Angriff",
+      "target": "Ziel",
+      "boss": "Boss",
+      "armour": "Rüstung {{value}}",
+      "armourLowered": "Rüstung {{value}} (von {{base}} durch die Primes gesenkt)",
+      "block": "Blockt {{chance}} % der Treffer um {{damage}}",
+      "noBlock": "Kein Block",
+      "attack": {
+        "melee_one": "Nahkampf · {{damageType}} · {{count}} Treffer",
+        "melee_other": "Nahkampf · {{damageType}} · {{count}} Treffer",
+        "ranged_one": "Fernkampf · {{damageType}} · {{count}} Treffer",
+        "ranged_other": "Fernkampf · {{damageType}} · {{count}} Treffer"
+      },
+      "notes": {
+        "near": "Knapp über der Rüstung",
+        "nearHint": "Niedrige Schadenswürfe fallen unter den Rüstungsschwellenwert dieses Ziels; dort verursacht ein Treffer nur seinen Durchschlagsanteil.",
+        "below": "Unter der Rüstung",
+        "belowHint": "Jeder Treffer liegt unter dem Rüstungsschwellenwert dieses Ziels: Nur der Durchschlagsanteil kommt durch, dazu kritische Treffer, die einen Treffer darüber heben.",
+        "blockLoss": "Block −{{percent}} %",
+        "blockLossHint": "Die Blocks dieses Ziels nehmen etwa {{percent}} % des Angriffsschadens weg.",
+        "swap": "{{item}}: +{{percent}} %",
+        "swapHint": "{{to}} statt {{from}} (Stufe {{level}}) bringt gegen dieses Ziel etwa {{percent}} % mehr Schaden pro Angriff."
+      },
+      "showAll": "Alle {{count}} Helden anzeigen",
+      "showFewer": "Weniger anzeigen",
+      "unavailable": "Für diesen Boss gibt es noch keine Schadensschätzung.",
+      "notSynced": "Synchronisiere deinen Kader, um den Schaden jedes Helden gegen diesen Boss zu sehen.",
+      "how": {
+        "summary": "So wird der Schaden berechnet",
+        "scope": "Ein normaler Angriff mit der besten Waffe des Helden und den getragenen Gegenständen, auf seinem synchronisierten Rang und seinen Sternen. Fähigkeiten, Buffs und Teameffekte zählen nicht mit: Vergleiche damit Helden gegen dieses Ziel, aber sag keine Punktzahl voraus.",
+        "hits": "Jeder Treffer würfelt ±20 % des Schadens, bei einem kritischen Treffer plus kritischem Schaden, und verliert dann die Rüstung des Ziels, fällt aber nie unter den Durchschlagsanteil der Waffe. Ein geblockter Treffer verliert danach den Blockschaden des Ziels. Psychischer Schaden kann nicht geblockt werden.",
+        "chain": "Kritische Treffer und Blocks bauen aufeinander auf: Ein Treffer kann nur kritisch sein oder geblockt werden, wenn der vorherige es war. Ein Ziel blockt bei 6 Treffern etwa so viele wie bei 2, daher verlieren Helden mit wenigen Treffern nahe am Blockschaden am meisten.",
+        "swap": "Gegenstandstipps vergleichen die anderen Krit-Gegenstände derselben Seltenheit auf der getragenen Stufe und zeigen einen, der gegen dieses Ziel mindestens 5 % bringt."
+      }
     }
   },
   "project": {

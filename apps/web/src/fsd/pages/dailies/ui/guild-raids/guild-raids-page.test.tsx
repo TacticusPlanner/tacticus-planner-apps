@@ -28,8 +28,14 @@ vi.mock("@/features/guild-access", () => ({
   }) => children({ name: "My Guild" }),
 }))
 
+// The damage region reads the roster and catalog itself; its own test covers it.
+vi.mock("./damage/guild-raid-damage-region", () => ({
+  GuildRaidDamageRegion: () => <div data-testid="guild-raid-damage-stub" />,
+}))
+
 const loadingViewModel: GuildRaidsViewModel = {
   status: { kind: "loading" },
+  liveSeason: null,
   resources: { kind: "unavailable" },
   refresh: vi.fn(),
   isRefreshing: false,
@@ -93,6 +99,7 @@ function activeViewModel(): GuildRaidsViewModel {
         primes: [],
       },
     },
+    liveSeason: null,
     resources: { kind: "unavailable" },
     refresh: vi.fn(),
     isRefreshing: false,
@@ -179,6 +186,21 @@ describe("GuildRaidsPage", () => {
     expect(
       screen.queryByTestId("guild-raid-exact-meta-section")
     ).not.toBeInTheDocument()
+    expect(
+      screen.queryByTestId("guild-raid-damage-section")
+    ).not.toBeInTheDocument()
+  })
+
+  it("renders the damage section for the active boss, below the exact-Meta section", () => {
+    viewModel = activeViewModel()
+    render(<GuildRaidsPage />)
+
+    const exactMetaSection = screen.getByTestId("guild-raid-exact-meta-section")
+    const damageSection = screen.getByTestId("guild-raid-damage-section")
+    expect(
+      exactMetaSection.compareDocumentPosition(damageSection) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
   })
 
   it("renders the exact-Meta section for the active boss, below the status section", () => {

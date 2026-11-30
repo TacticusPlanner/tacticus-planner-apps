@@ -12,6 +12,7 @@ import type {
 } from "@/entities/guild-raid-status"
 
 import { resourceCountdown, seasonEndCountdown } from "./guild-raid-countdowns"
+import type { LiveRaidSeason } from "./damage/raid-targets"
 import type { GuildRaidCountdown } from "./guild-raid-countdowns"
 
 export type GuildRaidModifierView = {
@@ -93,6 +94,9 @@ export type GuildRaidResourcesView =
 
 export type GuildRaidsViewModel = {
   status: GuildRaidStatusView
+  /** The live season as the API sent it (stats, steps and active modifiers), for the damage
+   *  estimates; null without an active season. */
+  liveSeason: LiveRaidSeason | null
   resources: GuildRaidResourcesView
   refresh: () => void
   isRefreshing: boolean

@@ -3,6 +3,7 @@ import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { useGuildRaidExactReadiness } from "@/entities/guild-raid-meta"
 import { GuildAccessBoundary } from "@/features/guild-access"
 
+import { GuildRaidDamageRegion } from "./damage/guild-raid-damage-region"
 import { GuildRaidExactMetaRegion } from "./exact-meta/guild-raid-exact-meta-region"
 import { useGuildRaidReadinessThreshold } from "../../model/guild-raids/exact-meta/use-guild-raid-readiness-threshold"
 import { useGuildRaidsTutorial } from "./guild-raids.tutorial"
@@ -66,6 +67,11 @@ function GuildRaidsReadyContent({ isMobile }: { isMobile: boolean }) {
       <GuildRaidExactMetaRegion isMobile={isMobile} query={exactMetaQuery} />
     </div>
   ) : null
+  const damageSection = activeBossUnitSetId ? (
+    <div data-testid="guild-raid-damage-section">
+      <GuildRaidDamageRegion liveSeason={viewModel.liveSeason} />
+    </div>
+  ) : null
 
   if (isMobile) {
     return (
@@ -75,6 +81,7 @@ function GuildRaidsReadyContent({ isMobile }: { isMobile: boolean }) {
           <GuildRaidStatusRegion isMobile={true} viewModel={viewModel} />
         </div>
         {exactMetaSection}
+        {damageSection}
       </div>
     )
   }
@@ -89,6 +96,7 @@ function GuildRaidsReadyContent({ isMobile }: { isMobile: boolean }) {
           <GuildRaidStatusRegion isMobile={false} viewModel={viewModel} />
         </div>
         {exactMetaSection}
+        {damageSection}
       </div>
     </div>
   )

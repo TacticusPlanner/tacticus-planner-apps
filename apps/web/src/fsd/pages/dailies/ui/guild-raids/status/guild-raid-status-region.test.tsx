@@ -85,6 +85,7 @@ function activeViewModel(
       },
       ...overrides,
     },
+    liveSeason: null,
     resources: { kind: "unavailable" },
     refresh: vi.fn(),
     isRefreshing: false,
@@ -97,6 +98,7 @@ describe("GuildRaidStatusRegion", () => {
   it("renders the loading state", () => {
     const viewModel: GuildRaidsViewModel = {
       status: { kind: "loading" },
+      liveSeason: null,
       resources: { kind: "unavailable" },
       refresh: vi.fn(),
       isRefreshing: false,
@@ -111,6 +113,7 @@ describe("GuildRaidStatusRegion", () => {
     const retry = vi.fn()
     const viewModel: GuildRaidsViewModel = {
       status: { kind: "error", retry },
+      liveSeason: null,
       resources: { kind: "unavailable" },
       refresh: vi.fn(),
       isRefreshing: false,
@@ -124,6 +127,7 @@ describe("GuildRaidStatusRegion", () => {
   it("replaces the syncing state with the fix when the key is rejected", () => {
     const viewModel: GuildRaidsViewModel = {
       status: { kind: "neverObserved" },
+      liveSeason: null,
       resources: { kind: "unavailable" },
       refresh: vi.fn(),
       isRefreshing: false,
@@ -147,6 +151,7 @@ describe("GuildRaidStatusRegion", () => {
   it("explains a key whose owner left the guild instead of calling it rejected", () => {
     const viewModel: GuildRaidsViewModel = {
       status: { kind: "neverObserved" },
+      liveSeason: null,
       resources: { kind: "unavailable" },
       refresh: vi.fn(),
       isRefreshing: false,
@@ -173,6 +178,7 @@ describe("GuildRaidStatusRegion", () => {
   it("renders the never-observed syncing state", () => {
     const viewModel: GuildRaidsViewModel = {
       status: { kind: "neverObserved" },
+      liveSeason: null,
       resources: { kind: "unavailable" },
       refresh: vi.fn(),
       isRefreshing: true,
@@ -193,6 +199,7 @@ describe("GuildRaidStatusRegion", () => {
         observedAtMs: NOW,
         lastGuildSyncSucceededAtMs: NOW,
       },
+      liveSeason: null,
       resources: { kind: "unavailable" },
       refresh: vi.fn(),
       isRefreshing: false,
