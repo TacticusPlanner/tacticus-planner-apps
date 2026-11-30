@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { rankEntities, unitOfPath } from "./entity-search"
+import {
+  itemSearchPath,
+  rankEntities,
+  unitOfPath,
+  upgradeSearchPath,
+} from "./entity-search"
 import type { SearchEntity } from "./entity-search"
 
 const entity = (
@@ -57,5 +62,35 @@ describe("unitOfPath", () => {
 
     expect(unitOfPath([calgar, boss], calgar.to)).toBe(calgar)
     expect(unitOfPath([calgar, boss], boss.to)).toBeUndefined()
+  })
+})
+
+describe("item and upgrade results", () => {
+  it("open their list searched for the name, items in the Library when signed out", () => {
+    expect(itemSearchPath("Bolt Pistol", true)).toBe(
+      "/my-game/items/pieces?q=Bolt+Pistol"
+    )
+    expect(itemSearchPath("Bolt Pistol", false)).toBe(
+      "/library/items?q=Bolt+Pistol"
+    )
+    expect(upgradeSearchPath("Lasgun & Scope")).toBe(
+      "/my-game/inventory/upgrades?q=Lasgun+%26+Scope"
+    )
+  })
+
+  it("list after the unit and event groups", () => {
+    const ranked = rankEntities(
+      [
+        entity("upgrades", "Bolt Shells"),
+        entity("items", "Bolt Pistol"),
+        entity("characters", "Boltor"),
+      ],
+      "bolt"
+    )
+    expect(ranked.map((group) => group.kind)).toEqual([
+      "characters",
+      "items",
+      "upgrades",
+    ])
   })
 })
