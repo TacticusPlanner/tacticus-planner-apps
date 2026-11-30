@@ -18,6 +18,8 @@ import {
 import { groupScheduleByCampaign } from "../model/campaign-groups"
 import { isLocationVisible } from "../model/location-visibility"
 import { useRaidGrouping } from "../model/raid-grouping/use-raid-grouping"
+import { raritySortRank, sortRaidResources } from "../model/raid-sort/raid-sort"
+import { useRaidSort } from "../model/raid-sort/use-raid-sort"
 import { CampaignGroup } from "./campaign-group"
 import type { RaidLocationTarget } from "./raid-location-name"
 import { GoalTargetBadge, ResourceCard, UnitIcon } from "./resource-card"
@@ -83,8 +85,13 @@ export function RaidSchedule({
   // The location lists (Today, Bonus Raids) follow the grouping picked on Dailies > Raids: one card
   // per upgrade, or one group per campaign. The material lists (Raids Plan) are always by upgrade.
   const byCampaign = emphasis === "location" && raidGrouping === "campaign"
+  // Today and Bonus Raids also follow the Sort picked there; the Raids Plan keeps the plan's order.
+  const [pickedSort] = useRaidSort()
+  const sort = emphasis === "location" ? pickedSort : "time"
+  const rankOf = (resourceId: string) =>
+    sort === "rarity" ? raritySortRank(resourceVisuals.get(resourceId)) : 0
   const group = (groupedEntries: RaidBreakdownEntry[]) =>
-    grouping === "combined"
+    (grouping === "combined"
       ? combineEntries(groupedEntries)
       : groupEntries(
           groupedEntries,
@@ -92,6 +99,12 @@ export function RaidSchedule({
           resourceUrgencyByGoalAndResource,
           locationsByBattleId
         )
+    ).map((goalGroup) => ({
+      ...goalGroup,
+      resources: sortRaidResources(goalGroup.resources, sort, (resource) =>
+        rankOf(resource.resourceId)
+      ),
+    }))
   const grouped = group(entries)
   const bonusGrouped = bonusEntries ? group(bonusEntries) : []
 
@@ -152,7 +165,8 @@ export function RaidSchedule({
             ? groupScheduleByCampaign(
                 resources,
                 (battleId) => locationsByBattleId.get(battleId)?.campaignKey,
-                (entry) => isLocationVisible(entry, attemptsLeftByBattle)
+                (entry) => isLocationVisible(entry, attemptsLeftByBattle),
+                rankOf
               ).map((campaignGroup) => {
                 const first = campaignGroup.items[0]
                 return (

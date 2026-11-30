@@ -17,6 +17,9 @@ export { todayQuickFilterOptions } from "./model/today-quick-filters/today-quick
 // by every raid list inside this slice.
 export { RaidGroupingSwitch } from "./ui/raid-grouping-switch"
 export { useRaidGrouping } from "./model/raid-grouping/use-raid-grouping"
+// Upgrade order on Today and Bonus Raids (time to finish or rarity): picked on Today, remembered
+// per browser.
+export { RaidSortSwitch } from "./ui/raid-sort-switch"
 // Dailies > HSE: the active event, the instance switcher, its raid-point rules and the tab's sections.
 export { useActiveHomeScreenEvent } from "./model/use-active-home-screen-event"
 export {

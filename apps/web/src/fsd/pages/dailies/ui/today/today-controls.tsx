@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { ProjectSelect } from "@/entities/project"
 import {
   RaidGroupingSwitch,
+  RaidSortSwitch,
   RaidsFiltersTrigger,
   TodayQuickFilterChips,
 } from "@/features/daily-raids"
@@ -20,8 +21,8 @@ type QuickFilters = ReturnType<typeof useTodayQuickFilters>[0]
 /**
  * Today's page toolbar (ui-style-guide rule 2). Find: the project selector and Filters (Raids
  * Filters); the quick filter chips on the row below, each chip that is on adding its note. View:
- * Group by (the only place the raid grouping is picked; every raid list follows it). Planning
- * settings is the page header's Settings button.
+ * Group by (the only place the raid grouping is picked; every raid list follows it), then Sort (the
+ * upgrade order on Today and Bonus Raids). Planning settings is the page header's Settings button.
  */
 export function TodayControls({
   context,
@@ -68,7 +69,12 @@ export function TodayControls({
           </>
         }
         testId="today-controls"
-        view={<RaidGroupingSwitch />}
+        view={
+          <>
+            <RaidGroupingSwitch />
+            <RaidSortSwitch />
+          </>
+        }
       />
     </>
   )

@@ -619,6 +619,15 @@
       "campaign": "Eine Überschrift pro Kampagne mit einer Zeile pro Kampf, damit du in einer Kampagne bleibst. Gilt für alle Raid-Listen auf diesem Gerät."
     }
   },
+  "raidSort": {
+    "label": "Sortierung",
+    "time": "Restdauer",
+    "rarity": "Seltenheit",
+    "help": {
+      "time": "Upgrades mit der längsten Restdauer zuerst. Gilt für Heute und Bonus-Raids auf diesem Gerät.",
+      "rarity": "Höchste Seltenheit zuerst (Mythisch bis Gewöhnlich), dann nach Restdauer; Splitter zuletzt. Schalte Ziele kombinieren ein, um über alle Ziele hinweg zu sortieren. Nur die Reihenfolge ändert sich, nicht was geraidet wird."
+    }
+  },
   "quickFilters": {
     "label": "Planoptionen",
     "helpLabel": "Was die Planoptionen tun",
