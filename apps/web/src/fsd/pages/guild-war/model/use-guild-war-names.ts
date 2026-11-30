@@ -35,12 +35,14 @@ export function useGuildWarNames() {
     [t]
   )
   /** What a buff does, in the game's words, at the defenders' rarity when known: each value at
-   *  level 1 (one zone giving the buff), with how it grows (see `fillBuffDescription`). */
+   *  level 1 (one zone giving the buff), with how it grows, or exactly at `level` zones (see
+   *  `fillBuffDescription`). */
   const buffDescription = useCallback(
     (
       season: GuildWarSeason | undefined,
       buffId: string,
-      rarity: Rarity | undefined
+      rarity: Rarity | undefined,
+      level?: number
     ) =>
       fillBuffDescription(
         t(`guildWarBuffDescriptions:${buffId}`, { defaultValue: "" }),
@@ -50,7 +52,8 @@ export function useGuildWarNames() {
         {
           perLevel: (step) => t("guildWar:buffPerLevel", { step }),
           atLevel2: (value) => t("guildWar:buffAtLevel2", { value }),
-        }
+        },
+        level
       ),
     [t]
   )

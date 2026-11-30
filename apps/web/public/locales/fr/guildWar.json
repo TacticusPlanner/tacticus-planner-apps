@@ -21,7 +21,20 @@
     "levelStale": "Votre guerre a changé sur un autre appareil. Elle s'affiche telle qu'elle est maintenant.",
     "levelFailed": "Impossible d'enregistrer le niveau du champ de bataille. Réessayez.",
     "edit": "Changer le niveau, la zone ou la rareté",
-    "done": "Terminé"
+    "done": "Terminé",
+    "cell": "{{zone}}, rangée {{row}} {{side}}",
+    "sides": {
+      "left": "gauche",
+      "middle": "centre",
+      "right": "droite"
+    },
+    "grid": "Champ de bataille",
+    "gridHint": "La rangée du bas (0) correspond aux tranchées du front. Touchez à nouveau la case choisie pour l’effacer.",
+    "location": "Emplacement",
+    "locationPlaceholder": "N’importe quelle case",
+    "locationCell": "Rangée {{row}} {{side}}",
+    "locationAttacked": "{{location}} : {{zone}} attaquée",
+    "locationNeedsZone": "Choisissez d’abord une zone"
   },
   "toolbar": {
     "label": "Niveau du champ de bataille, zone et rareté des défenseurs"
@@ -106,7 +119,11 @@
     "noResult": "Pas de résultat",
     "target": "{{zone}} · {{rarity}}",
     "enemy": "Ennemi",
-    "unitLost": "{{name}} (perdue)"
+    "unitLost": "{{name}} (perdue)",
+    "health": "{{left}} / {{max}}",
+    "startedAt": "début à {{left}} / {{max}}",
+    "unitHealth": "{{name}} : {{health}}",
+    "buffTimes": "{{name}} ×{{count}}"
   },
   "teams": {
     "heading": "Équipes d'attaque",
@@ -183,7 +200,7 @@
     "notesPlaceholder": "Facultatif : ce qui s'est passé, quoi essayer la prochaine fois",
     "notesCount": "{{count}} / {{max}}",
     "sameEnemy": "Même ennemi qu'avant",
-    "sameEnemyHint": "Les ennemis tués lors de cette attaque sont retirés.",
+    "sameEnemyHint": "Les ennemis tués avant apparaissent comme tués plus tôt, et leur santé est reprise.",
     "enemyDetails": "Détails de l'ennemi (facultatif)",
     "cancel": "Annuler",
     "save": "Noter l'attaque",
@@ -196,7 +213,9 @@
       "guildWarUnitDeployed": "Une unité de cette composition a déjà attaqué dans cette guerre.",
       "guildWarTokensSpent": "Cette guerre n'a plus de jetons.",
       "stale": "Cette attaque a changé sur un autre appareil. Enregistrez à nouveau pour la remplacer par vos modifications.",
-      "failed": "Impossible de noter l'attaque. Réessayez."
+      "failed": "Impossible de noter l'attaque. Réessayez.",
+      "guildWarUnknownPreviousAttack": "L’attaque que celle-ci poursuit ne fait plus partie de cette guerre. Désactivez « Même ennemi qu'avant » et enregistrez à nouveau.",
+      "guildWarPositionConflict": "Cette case ne correspond pas au champ de bataille : une autre zone y a été attaquée, ou cette zone n’a plus de case libre. Choisissez une autre case."
     }
   },
   "enemy": {
@@ -214,7 +233,9 @@
     "stateAny": "Non noté",
     "states": {
       "killed": "Tuée",
-      "damaged": "Endommagée"
+      "damaged": "Endommagée",
+      "killedEarlier": "Tué plus tôt",
+      "untouched": "Intact"
     },
     "buffs": "Bonus de zone actifs",
     "buffInfo": "Effet de {{name}}",
@@ -229,7 +250,14 @@
       "attacker": "Votre déploiement",
       "defender": "Déploiement ennemi",
       "blocked": "Bloqué"
-    }
+    },
+    "health": "Santé",
+    "healthLeft": "Santé restante de {{name}}",
+    "healthMax": "Santé maximale de {{name}}",
+    "healthLeftPlaceholder": "Restant",
+    "healthMaxPlaceholder": "Max",
+    "buffCount": "Combien de zones ont donné {{name}}",
+    "buffTimes": "×{{count}}"
   },
   "repeat": {
     "banner": "Nouvelle attaque sur {{zone}} · {{rarity}}. Choisissez votre équipe, puis notez le résultat : les ennemis encore debout sont repris.",
@@ -245,7 +273,10 @@
     "deleteConfirm": "Supprimer l'attaque",
     "deleteCancel": "Annuler",
     "deleted": "Attaque supprimée.",
-    "deleteFailed": "Impossible de supprimer l'attaque. Réessayez."
+    "deleteFailed": "Impossible de supprimer l'attaque. Réessayez.",
+    "chainKills_one": "{{result}}, {{count}} tué",
+    "chainKills_other": "{{result}}, {{count}} tués",
+    "chainThen": ", puis "
   },
   "startWar": {
     "action": "Commencer une nouvelle guerre",

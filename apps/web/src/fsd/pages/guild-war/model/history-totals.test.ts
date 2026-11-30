@@ -17,6 +17,8 @@ const enemy = (unitId: string) => ({
   rarity: null,
   rank: null,
   state: null,
+  healthLeft: null,
+  healthMax: null,
 })
 
 let next = 0
@@ -43,9 +45,13 @@ const attack = (
           characters: [enemy("x"), enemy("y")],
           mow: null,
           buffIds: [],
+          buffs: [],
           boardId: null,
         }
       : null,
+  previousAttackId: null,
+  row: null,
+  column: null,
 })
 
 const war = (

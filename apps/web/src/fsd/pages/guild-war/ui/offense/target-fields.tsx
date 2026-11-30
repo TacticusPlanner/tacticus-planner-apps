@@ -23,10 +23,15 @@ import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import { EntityIcon, ToolbarField } from "@/shared/ui"
 
+import { cellForZone } from "../../lib/battlefield"
+import type { GridCell } from "../../lib/battlefield"
 import { zonesByTier } from "../../lib/season"
 import type { GuildWarSeason } from "../../lib/season"
 import type { ZoneRarity } from "../../model/attack-target"
+import type { GuildWarAttack } from "../../model/types"
 import { useGuildWarNames } from "../../model/use-guild-war-names"
+import { LocationField } from "./battlefield-grid"
+import { useCellLabel } from "./use-cell-label"
 
 /** A zone picker's options: zone kinds grouped by their tier at the war's level, each with its
  *  picture and buff. */
@@ -92,9 +97,10 @@ function RarityOptions({ rarities }: { rarities: readonly ZoneRarity[] }) {
 }
 
 /**
- * The Offense toolbar's Find slot: the battlefield level, the zone and the defenders' rarity the page
- * attacks at. The level and zone are picked once per war; the rarity follows from them. They cap the
- * units the page shows and are what Won, Lost and Log with details log at.
+ * The Offense toolbar's Find slot: the battlefield level, the zone with its location on the
+ * battlefield (optional) and the defenders' rarity the page attacks at. The level and zone are
+ * picked once per war; the rarity follows from them. They cap the units the page shows and are what
+ * Won, Lost and Log with details log at.
  */
 export function PageTargetFields({
   season,
@@ -104,7 +110,9 @@ export function PageTargetFields({
   levelDisabled,
   battlefieldLevel,
   zoneId,
+  cell,
   onZoneChange,
+  attacks,
   rarities,
   rarity,
   onRarityChange,
@@ -119,7 +127,11 @@ export function PageTargetFields({
   /** The war's level, which groups the zones by tier even before a level is picked. */
   battlefieldLevel: number
   zoneId: string | null
-  onZoneChange: (zoneId: string) => void
+  /** Where on the battlefield the zone is, when picked. */
+  cell: GridCell | null
+  onZoneChange: (zoneId: string, cell: GridCell | null) => void
+  /** The war's attacks, for the cells they were logged in. */
+  attacks: readonly GuildWarAttack[]
   rarities: readonly ZoneRarity[]
   rarity: Rarity | undefined
   onRarityChange: (rarity: Rarity) => void
@@ -127,6 +139,7 @@ export function PageTargetFields({
   const { t } = useTranslation("guildWar")
   const levelLabelId = useId()
   const zoneLabelId = useId()
+  const locationLabelId = useId()
   const rarityLabelId = useId()
   return (
     <>
@@ -159,7 +172,9 @@ export function PageTargetFields({
       >
         <Select
           disabled={!season}
-          onValueChange={onZoneChange}
+          onValueChange={(next) =>
+            onZoneChange(next, cellForZone(season, next, cell, attacks))
+          }
           value={zoneId ?? ""}
         >
           <SelectTrigger aria-labelledby={zoneLabelId} className="min-w-40">
@@ -167,6 +182,23 @@ export function PageTargetFields({
           </SelectTrigger>
           <ZoneOptions battlefieldLevel={battlefieldLevel} season={season} />
         </Select>
+      </ToolbarField>
+      <ToolbarField
+        label={t("target.location")}
+        labelId={locationLabelId}
+        testId="guild-war-location-field"
+      >
+        <LocationField
+          attacks={attacks}
+          disabled={!season}
+          labelId={locationLabelId}
+          onChange={(next) => {
+            if (zoneId) onZoneChange(zoneId, next)
+          }}
+          season={season}
+          value={cell}
+          zoneId={zoneId}
+        />
       </ToolbarField>
       <ToolbarField label={t("log.rarity")} labelId={rarityLabelId}>
         <Select
@@ -187,11 +219,13 @@ export function PageTargetFields({
   )
 }
 
-/** The picked level, zone and rarity in one line ("Level 3 · Bunker · Epic"), with Change. */
+/** The picked level, zone and rarity in one line ("Level 3 · Bunker, row 1 left · Epic"), with
+ *  Change. */
 function TargetSummary({
   season,
   level,
   zoneId,
+  cell,
   rarity,
   onEdit,
   shownRef,
@@ -199,13 +233,14 @@ function TargetSummary({
   season: GuildWarSeason | undefined
   level: number
   zoneId: string
+  cell: GridCell | null
   rarity: Rarity
   onEdit: () => void
   /** Called with the summary once it shows (focus returns to its edit button). */
   shownRef: (element: HTMLDivElement | null) => void
 }) {
   const { t } = useTranslation(["guildWar", "progression"])
-  const { zoneName } = useGuildWarNames()
+  const cellLabel = useCellLabel()
   return (
     <div
       className="flex min-w-0 flex-1 items-center gap-2"
@@ -221,7 +256,7 @@ function TargetSummary({
         <span className="min-w-0">
           {[
             t("guildWar:level", { level }),
-            zoneName(season, zoneId),
+            cellLabel(season, zoneId, cell),
             t(`progression:rarities.${rarity}`),
           ].join(" · ")}
         </span>
@@ -263,6 +298,7 @@ export function CollapsibleTargetFields(
       <TargetSummary
         level={level}
         onEdit={() => switchTo(true)}
+        cell={props.cell}
         rarity={rarity}
         season={props.season}
         shownRef={focusOnSwitch}

@@ -93,6 +93,7 @@ function PastWar({
               <AttackRow
                 actions={<AttackActions onEdit={() => onEdit(attack)} />}
                 attack={attack}
+                attacks={war.attacks}
                 key={attack.id}
                 locale={i18n.language}
                 season={season}
@@ -244,6 +245,7 @@ export function HistoryPage() {
       {content}
       {editing ? (
         <LogAttackDialog
+          attacks={editing.war.attacks}
           battlefieldLevel={editing.war.battlefieldLevel}
           error={editError}
           onOpenChange={(open) => {

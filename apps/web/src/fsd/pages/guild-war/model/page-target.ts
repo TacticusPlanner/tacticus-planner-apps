@@ -4,6 +4,8 @@ import type { Rarity } from "@workspace/game-domain"
 
 import { storedPreference, usePersistedSelection } from "@/shared/lib"
 
+import { cellText, parseCell } from "../lib/battlefield"
+import type { GridCell } from "../lib/battlefield"
 import type { GuildWarSeason } from "../lib/season"
 import { resolveZone, zoneRarities } from "./attack-target"
 import type { ZoneRarity } from "./attack-target"
@@ -15,6 +17,8 @@ const LEVEL_STORAGE_KEY = storedPreference("guildWar", "level")
 /** The war the zone and level were picked in ("" before it exists): picks from another war don't
  *  count, so a new war never inherits the last war's zone. */
 const PICKS_WAR_STORAGE_KEY = storedPreference("guildWar", "picksWar")
+/** The battlefield cell picked with the zone ("row,column"), per device. */
+const CELL_STORAGE_KEY = storedPreference("guildWar", "cell")
 /** The defenders' rarity last picked, per device (it carries over between wars). */
 const LAST_RARITY_STORAGE_KEY = storedPreference("guildWar", "rarity")
 const NONE = ""
@@ -39,7 +43,8 @@ function picksCount(picksWarId: string, warId: string | null): boolean {
 }
 
 /**
- * The battlefield level, zone and defenders' rarity the Offense page attacks at. The level and zone
+ * The battlefield level, zone (with the cell it was picked in) and defenders' rarity the Offense
+ * page attacks at. The level and zone
  * are picked once per war and kept per device; Start new war clears them (`resetPicks`), and so does
  * a war started on another device. The rarity is the zone's cap last picked (else its highest) and
  * carries over. The rarity needs a picked level and zone; it caps the units the page shows, and the
@@ -70,8 +75,14 @@ export function usePageTarget(
     isStoredRarity,
     NONE
   )
+  const [storedCell, setStoredCell] = usePersistedSelection(
+    CELL_STORAGE_KEY,
+    isStoredString,
+    NONE
+  )
   const current = picksCount(picksWar, warId)
   const zoneId = current ? resolveZone(storedZone, season) : null
+  const cell = current ? parseCell(storedCell) : null
   const levelPicked = current && storedLevel === PICKED
   const rarities = levelPicked
     ? zoneRarities(season, battlefieldLevel, zoneId)
@@ -81,14 +92,16 @@ export function usePageTarget(
     storedRarity === NONE ? undefined : storedRarity
   )
 
+  /** Picks the zone, and the battlefield cell it was picked in (none when it wasn't). */
   const setZoneId = useCallback(
-    (next: string) => {
+    (next: string, nextCell: GridCell | null = null) => {
       setStoredZone(next)
+      setStoredCell(nextCell ? cellText(nextCell) : NONE)
       setPicksWar(warId ?? NONE)
       // Carried over from another war, a picked level does not count either.
       if (!current) setStoredLevel(NONE)
     },
-    [setStoredZone, setPicksWar, setStoredLevel, warId, current]
+    [setStoredZone, setStoredCell, setPicksWar, setStoredLevel, warId, current]
   )
   const markLevelPicked = useCallback(() => {
     setStoredLevel(PICKED)
@@ -98,18 +111,20 @@ export function usePageTarget(
   /** Picks the zone and marks the level picked in one go (Attack again), so neither undoes the
    *  other when the picks came from another war. */
   const pickTarget = useCallback(
-    (next: string) => {
+    (next: string, nextCell: GridCell | null = null) => {
       setStoredZone(next)
+      setStoredCell(nextCell ? cellText(nextCell) : NONE)
       setStoredLevel(PICKED)
       setPicksWar(warId ?? NONE)
     },
-    [setStoredZone, setStoredLevel, setPicksWar, warId]
+    [setStoredZone, setStoredCell, setStoredLevel, setPicksWar, warId]
   )
   const resetPicks = useCallback(() => {
     setStoredZone(NONE)
+    setStoredCell(NONE)
     setStoredLevel(NONE)
     setPicksWar(NONE)
-  }, [setStoredZone, setStoredLevel, setPicksWar])
+  }, [setStoredZone, setStoredCell, setStoredLevel, setPicksWar])
   const setRarity = useCallback(
     (rarity: Rarity) => setStoredRarity(rarity),
     [setStoredRarity]
@@ -117,6 +132,7 @@ export function usePageTarget(
 
   return {
     zoneId,
+    cell,
     setZoneId,
     levelPicked,
     markLevelPicked,

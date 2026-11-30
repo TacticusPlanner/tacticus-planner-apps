@@ -27,7 +27,7 @@ export const preferenceRecords = {
     "insightsMaterials",
   ],
   dailies: ["quickFilters", "raidGrouping", "raidSort", "raidsFilters"],
-  guildWar: ["zone", "level", "picksWar", "rarity"],
+  guildWar: ["zone", "level", "picksWar", "rarity", "cell"],
   home: ["calendarView", "liveEventCount", "tokenCount"],
   legendaryEvents: [
     "eventBoardLanes",

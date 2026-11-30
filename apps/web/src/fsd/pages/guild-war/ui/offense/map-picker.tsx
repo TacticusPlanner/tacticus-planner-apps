@@ -25,9 +25,10 @@ import { boardOverlay } from "../../model/board-overlay"
 import { BoardLegend, BoardPicture } from "./board-picture"
 
 /**
- * One board at full dialog width (a full-screen sheet on phones), from the 1080 px art cropped to
- * its battle grid with the deployment and blocked hexes marked (and what they mean), with the
- * previous and next board of the pool and Pick this map (Picked once it is the attack's).
+ * One board at full dialog width (a full-screen sheet on phones, where it grows into the sheet's
+ * whole height instead of a square), from the 1080 px art cropped to its battle grid with the
+ * deployment and blocked hexes marked (and what they mean), with the previous and next board of the
+ * pool and Pick this map (Picked once it is the attack's).
  */
 function MapViewer({
   season,
@@ -71,11 +72,11 @@ function MapViewer({
           </span>
         </ResponsiveDialogTitle>
       </ResponsiveDialogHeader>
-      <ResponsiveDialogBody>
+      <ResponsiveDialogBody className="gap-2 max-md:px-2">
         <BoardPicture
           alt={t("enemy.mapOption", { number: index + 1 })}
           board={map.board}
-          className="aspect-square w-full rounded-lg"
+          className="w-full rounded-lg max-md:min-h-0 max-md:flex-1 md:aspect-square"
           fit="contain"
           src={large}
         />

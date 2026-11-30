@@ -21,7 +21,20 @@
     "levelStale": "Your war changed on another device. It shows as it is now.",
     "levelFailed": "Couldn't save the battlefield level. Try again.",
     "edit": "Change level, zone or rarity",
-    "done": "Done"
+    "done": "Done",
+    "cell": "{{zone}}, row {{row}} {{side}}",
+    "sides": {
+      "left": "left",
+      "middle": "middle",
+      "right": "right"
+    },
+    "grid": "Battlefield",
+    "gridHint": "The bottom row (0) is the Frontline trenches. Tap the picked cell again to clear it.",
+    "location": "Location",
+    "locationPlaceholder": "Any cell",
+    "locationCell": "Row {{row}} {{side}}",
+    "locationAttacked": "{{location}}: {{zone}} attacked",
+    "locationNeedsZone": "Pick a zone first"
   },
   "toolbar": {
     "label": "Battlefield level, zone and defenders' rarity"
@@ -106,7 +119,11 @@
     "noResult": "No result",
     "target": "{{zone}} · {{rarity}}",
     "enemy": "Enemy",
-    "unitLost": "{{name}} (lost)"
+    "unitLost": "{{name}} (lost)",
+    "health": "{{left}} / {{max}}",
+    "startedAt": "started at {{left}} / {{max}}",
+    "unitHealth": "{{name}}: {{health}}",
+    "buffTimes": "{{name}} ×{{count}}"
   },
   "teams": {
     "heading": "Offense teams",
@@ -183,7 +200,7 @@
     "notesPlaceholder": "Optional: what happened, what to try next time",
     "notesCount": "{{count}} / {{max}}",
     "sameEnemy": "Same enemy as before",
-    "sameEnemyHint": "Enemies killed in that attack are left out.",
+    "sameEnemyHint": "Enemies killed before show as killed earlier, and their Health carries over.",
     "enemyDetails": "Enemy details (optional)",
     "cancel": "Cancel",
     "save": "Log attack",
@@ -196,7 +213,9 @@
       "guildWarUnitDeployed": "A unit in this lineup already attacked in this war.",
       "guildWarTokensSpent": "This war has no tokens left.",
       "stale": "This attack changed on another device. Save again to replace it with your changes.",
-      "failed": "Couldn't log the attack. Try again."
+      "failed": "Couldn't log the attack. Try again.",
+      "guildWarUnknownPreviousAttack": "The attack this one continues isn't in this war anymore. Turn off Same enemy as before and save again.",
+      "guildWarPositionConflict": "That cell doesn't fit the battlefield: another zone was attacked there, or this zone has no free cell left. Pick another cell."
     }
   },
   "enemy": {
@@ -214,7 +233,9 @@
     "stateAny": "Not noted",
     "states": {
       "killed": "Killed",
-      "damaged": "Damaged"
+      "damaged": "Damaged",
+      "killedEarlier": "Killed earlier",
+      "untouched": "Untouched"
     },
     "buffs": "Active zone buffs",
     "buffInfo": "What {{name}} does",
@@ -229,7 +250,14 @@
       "attacker": "Your deployment",
       "defender": "Enemy deployment",
       "blocked": "Blocked"
-    }
+    },
+    "health": "Health",
+    "healthLeft": "Health left of {{name}}",
+    "healthMax": "Most Health of {{name}}",
+    "healthLeftPlaceholder": "Left",
+    "healthMaxPlaceholder": "Max",
+    "buffCount": "How many zones gave {{name}}",
+    "buffTimes": "×{{count}}"
   },
   "repeat": {
     "banner": "Attacking again at {{zone}} · {{rarity}}. Pick your team, then log the result: the enemies still standing carry over.",
@@ -245,7 +273,10 @@
     "deleteConfirm": "Delete attack",
     "deleteCancel": "Cancel",
     "deleted": "Attack deleted.",
-    "deleteFailed": "Couldn't delete the attack. Try again."
+    "deleteFailed": "Couldn't delete the attack. Try again.",
+    "chainKills_one": "{{result}}, {{count}} killed",
+    "chainKills_other": "{{result}}, {{count}} killed",
+    "chainThen": ", then "
   },
   "startWar": {
     "action": "Start new war",

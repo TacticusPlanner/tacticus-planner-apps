@@ -4,24 +4,53 @@ import { guildWarFixture } from "@workspace/game-catalog/testing"
 import { required } from "@/shared/lib"
 
 import { EMPTY_ENEMY } from "./enemy-draft"
-import { lostAttackToContinue, survivingEnemy } from "./repeat-attack"
+import {
+  lostAttackToContinue,
+  newAttackDetails,
+  startingHealth,
+  survivingEnemy,
+} from "./repeat-attack"
 import type { GuildWar, GuildWarAttack, GuildWarEnemy } from "./types"
 
 const season = required(guildWarFixture[0], "season A")
 
+const NO_HEALTH = { healthLeft: null, healthMax: null }
+
 const enemy: GuildWarEnemy = {
   characters: [
-    { unitId: "ultraCalgar", rarity: "Rare", rank: "Silver1", state: null },
-    { unitId: "ultraTitus", rarity: "Rare", rank: "Silver1", state: "killed" },
+    {
+      unitId: "ultraCalgar",
+      rarity: "Rare",
+      rank: "Silver1",
+      state: null,
+      ...NO_HEALTH,
+    },
+    {
+      unitId: "ultraTitus",
+      rarity: "Rare",
+      rank: "Silver1",
+      state: "killed",
+      healthLeft: 0,
+      healthMax: 1206,
+    },
     {
       unitId: "ultraTigurius",
       rarity: "Rare",
       rank: "Silver1",
       state: "damaged",
+      healthLeft: 240,
+      healthMax: 980,
     },
   ],
-  mow: { unitId: "ultraDreadnought", rarity: "Rare", rank: null, state: null },
-  buffIds: ["EnvDefenderHealthBuff2_Global"],
+  mow: {
+    unitId: "ultraDreadnought",
+    rarity: "Rare",
+    rank: null,
+    state: null,
+    ...NO_HEALTH,
+  },
+  buffIds: null,
+  buffs: [{ id: "EnvDefenderHealthBuff2_Global", count: 2 }],
   boardId: "EC1_09",
 }
 
@@ -38,6 +67,9 @@ const attack = (overrides: Partial<GuildWarAttack> = {}): GuildWarAttack => ({
   lostUnitIds: [],
   notes: null,
   enemy,
+  previousAttackId: null,
+  row: null,
+  column: null,
   ...overrides,
 })
 
@@ -54,21 +86,46 @@ const war = (attacks: GuildWarAttack[]): GuildWar => ({
 })
 
 describe("survivingEnemy", () => {
-  it("leaves out the killed characters and clears the survivors' outcome", () => {
+  it("marks the killed characters killed earlier and clears the survivors' outcome, keeping Health and buff counts", () => {
     expect(survivingEnemy(attack())).toEqual({
       characters: [
-        { unitId: "ultraCalgar", rarity: "Rare", rank: "Silver1", state: null },
+        {
+          unitId: "ultraCalgar",
+          rarity: "Rare",
+          rank: "Silver1",
+          state: null,
+          ...NO_HEALTH,
+        },
+        {
+          unitId: "ultraTitus",
+          rarity: "Rare",
+          rank: "Silver1",
+          state: "killedEarlier",
+          healthLeft: 0,
+          healthMax: 1206,
+        },
         {
           unitId: "ultraTigurius",
           rarity: "Rare",
           rank: "Silver1",
           state: null,
+          healthLeft: 240,
+          healthMax: 980,
         },
       ],
       mow: enemy.mow,
-      buffIds: ["EnvDefenderHealthBuff2_Global"],
+      buffs: [{ id: "EnvDefenderHealthBuff2_Global", count: 2 }],
       boardId: "EC1_09",
     })
+  })
+
+  it("reads an older attack's buff ids at a count of 1", () => {
+    const older = attack({
+      enemy: { ...enemy, buffs: null, buffIds: ["EnvFlakFire_Regional"] },
+    })
+    expect(survivingEnemy(older).buffs).toEqual([
+      { id: "EnvFlakFire_Regional", count: 1 },
+    ])
   })
 
   it("is empty when the attack noted no enemy", () => {
@@ -110,5 +167,25 @@ describe("lostAttackToContinue", () => {
     expect(lostAttackToContinue(null, season, "Trenches1", "Rare")).toBe(
       undefined
     )
+  })
+})
+
+describe("newAttackDetails", () => {
+  it("links a continued attack to the one it continues", () => {
+    expect(newAttackDetails(attack()).previousAttackId).toBe("attack-1")
+    expect(newAttackDetails(null).previousAttackId).toBeNull()
+  })
+})
+
+describe("startingHealth", () => {
+  it("is the Health the attack it continues left the unit on", () => {
+    const first = attack()
+    const second = attack({ id: "attack-2", previousAttackId: "attack-1" })
+    expect(startingHealth(second, [first, second], "ultraTigurius")).toEqual({
+      left: 240,
+      max: 980,
+    })
+    expect(startingHealth(second, [first, second], "ultraCalgar")).toBeNull()
+    expect(startingHealth(first, [first, second], "ultraTigurius")).toBeNull()
   })
 })

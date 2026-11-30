@@ -45,18 +45,31 @@ function figure(
   return `${value} ${wording.perLevel(`${step > 0 ? "+" : ""}${step}${unit}`)}`
 }
 
+/** A number at one buff level (how many zones give the buff): exactly the game's value there, its
+ *  last when the game ships fewer levels. */
+function figureAt(
+  values: readonly number[] | undefined,
+  unit: string,
+  level: number
+): string | undefined {
+  const value = values?.[Math.min(level, values.length) - 1]
+  return value === undefined ? undefined : `${value}${unit}`
+}
+
 /**
  * A buff's description with its `{[variable]}` slots filled from the season's buff abilities: the
  * ability for the defenders' rarity when the game keys them by rarity, else its only one. Each slot
- * shows its level 1 value and, when it grows, how later levels differ (`wording`). A slot the
- * season gives no value for reads "?". Undefined without a description.
+ * shows its level 1 value and, when it grows, how later levels differ (`wording`); with a `level`
+ * (how many zones gave it), exactly its value at that level. A slot the season gives no value for
+ * reads "?". Undefined without a description.
  */
 export function fillBuffDescription(
   template: string | undefined,
   season: GuildWarSeason | undefined,
   buffId: string,
   rarity: Rarity | undefined,
-  wording: BuffLevelWording
+  wording: BuffLevelWording,
+  level?: number
 ): string | undefined {
   if (!template) return undefined
   const abilities =
@@ -68,6 +81,8 @@ export function fillBuffDescription(
   return template.replaceAll(
     SLOT,
     (_, name: string, unit: string) =>
-      figure(ability?.variables[name], unit, wording) ?? `?${unit}`
+      (level === undefined
+        ? figure(ability?.variables[name], unit, wording)
+        : figureAt(ability?.variables[name], unit, level)) ?? `?${unit}`
   )
 }

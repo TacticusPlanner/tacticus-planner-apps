@@ -13,6 +13,12 @@ export type GuildWarLineupUnit = S["GuildWarLineupUnitDto"]
 export type GuildWarEnemy = S["GuildWarEnemyDto"]
 export type GuildWarEnemyUnit = S["GuildWarEnemyUnitDto"]
 
+/** An active zone buff and how many of the enemy's zones gave it (its level). */
+export type GuildWarEnemyBuff = S["GuildWarEnemyBuffDto"]
+
+/** How an enemy unit ended the attack. */
+export type GuildWarEnemyState = NonNullable<GuildWarEnemyUnit["state"]>
+
 /** A page of ended wars, newest first, and the cursor of the next (older) page. */
 export type PastGuildWars = S["PastGuildWarsResponse"]
 
@@ -38,6 +44,8 @@ export const guildWarIssues = {
   unknownLevel: "guildWarUnknownLevel",
   unknownZone: "guildWarUnknownZone",
   unknownUnit: "guildWarUnknownUnit",
+  unknownPreviousAttack: "guildWarUnknownPreviousAttack",
+  positionConflict: "guildWarPositionConflict",
   unitDeployed: "guildWarUnitDeployed",
   tokensSpent: "guildWarTokensSpent",
   hasAttacks: "guildWarHasAttacks",
@@ -47,6 +55,8 @@ export const guildWarIssues = {
 export const GUILD_WAR_ATTACK_RULES = [
   guildWarIssues.unknownZone,
   guildWarIssues.unknownUnit,
+  guildWarIssues.unknownPreviousAttack,
+  guildWarIssues.positionConflict,
   guildWarIssues.unitDeployed,
   guildWarIssues.tokensSpent,
 ] as const

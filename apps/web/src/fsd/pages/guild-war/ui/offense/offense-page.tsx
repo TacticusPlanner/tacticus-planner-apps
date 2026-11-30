@@ -27,6 +27,7 @@ import {
   RarityIcon,
 } from "@/shared/ui"
 
+import { asCell, cellForZone } from "../../lib/battlefield"
 import { maxAttempts, playedLevels, zoneKindId } from "../../lib/season"
 import { attackFields, NO_DETAILS } from "../../model/attack-draft"
 import { useGuildWarContext } from "../../model/guild-war-context"
@@ -78,6 +79,7 @@ type NewAttackDialog = Pick<
 >
 
 const NO_UNITS: readonly PickerUnit[] = []
+const NO_ATTACKS: readonly GuildWarAttack[] = []
 /** A team made from this page starts as a War Offense team. */
 const WAR_OFFENSE: readonly TeamMode[] = ["warOffense"]
 
@@ -218,6 +220,9 @@ export function OffensePage() {
   const teams = offenseTeams(teamsQuery.data?.teams ?? [], deployed)
   const left = tokensLeft(war, maxAttempts(season))
   const { zoneId, target, levelPicked } = pageTarget
+  const attacks = war?.attacks ?? NO_ATTACKS
+  // The location picked with the zone, while the zone can still be attacked there.
+  const cell = cellForZone(season, zoneId, pageTarget.cell, attacks)
   const cap = target?.rarity
   const block = logBlock({
     selection,
@@ -292,7 +297,13 @@ export function OffensePage() {
         roster,
         zoneId,
         slot: target.slot,
-        details: { ...NO_DETAILS, result, enemy: repeating.quickEnemy },
+        cell,
+        details: {
+          ...NO_DETAILS,
+          result,
+          enemy: repeating.quickEnemy,
+          previousAttackId: repeating.repeatOf?.id ?? null,
+        },
       }),
       true
     )
@@ -308,7 +319,10 @@ export function OffensePage() {
     else scrollToSection("guild-war-units")
   }
   const repeat = (attack: GuildWarAttack) => {
-    pageTarget.pickTarget(zoneKindId(season, attack.zoneId))
+    pageTarget.pickTarget(
+      zoneKindId(season, attack.zoneId),
+      asCell(attack.row, attack.column)
+    )
     pageTarget.setRarity(attack.rarityCap)
     repeating.start(attack)
     // With a team already picked the attack opens; else the page goes to the units to pick one.
@@ -391,6 +405,8 @@ export function OffensePage() {
         find={
           <CollapsibleTargetFields
             battlefieldLevel={settings.battlefieldLevel}
+            attacks={attacks}
+            cell={cell}
             level={levelPicked ? settings.battlefieldLevel : undefined}
             levelDisabled={!season || saveSettings.isPending}
             levels={levels}
@@ -490,6 +506,7 @@ export function OffensePage() {
       ) : null}
       {dialog ? (
         <LogAttackDialog
+          attacks={attacks}
           battlefieldLevel={settings.battlefieldLevel}
           error={dialogError}
           onOpenChange={(open) => {
@@ -511,6 +528,7 @@ export function OffensePage() {
                   ...dialog,
                   // Bound to the page's picks: a change in the dialog changes the page's too.
                   zoneId: zoneId ?? "",
+                  cell,
                   rarities: pageTarget.rarities,
                   target,
                   onZoneChange: pageTarget.setZoneId,

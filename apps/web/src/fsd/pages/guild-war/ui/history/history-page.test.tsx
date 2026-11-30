@@ -55,6 +55,9 @@ const attack = (
   lostUnitIds: [],
   notes: null,
   enemy: null,
+  previousAttackId: null,
+  row: null,
+  column: null,
   ...overrides,
 })
 
@@ -116,10 +119,13 @@ describe("HistoryPage", () => {
                   rarity: "Epic",
                   rank: null,
                   state: "killed",
+                  healthLeft: null,
+                  healthMax: null,
                 },
               ],
               mow: null,
               buffIds: ["EnvFortified_Local"],
+              buffs: null,
               boardId: null,
             },
           }),

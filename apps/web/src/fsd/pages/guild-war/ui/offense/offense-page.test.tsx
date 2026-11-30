@@ -142,6 +142,9 @@ const attack = (overrides: Partial<GuildWarAttack> = {}): GuildWarAttack => ({
   lostUnitIds: ["ultraTitus"],
   notes: null,
   enemy: null,
+  previousAttackId: null,
+  row: null,
+  column: null,
   ...overrides,
 })
 
@@ -342,6 +345,10 @@ describe("OffensePage", () => {
       lostUnitIds: [],
       notes: null,
       enemy: null,
+      previousAttackId: null,
+      // No location was picked.
+      row: null,
+      column: null,
       attackedAt: null,
     })
     await waitFor(() =>
@@ -439,10 +446,13 @@ describe("OffensePage", () => {
               rarity: "Epic",
               rank: "Gold1",
               state: "killed",
+              healthLeft: null,
+              healthMax: null,
             },
           ],
           mow: null,
           buffIds: ["EnvArmourSupplies_Regional"],
+          buffs: [{ id: "EnvArmourSupplies_Regional", count: 1 }],
           boardId: null,
         },
       })
@@ -555,16 +565,26 @@ describe("OffensePage", () => {
       lostUnitIds: ["ultraTitus"],
       enemy: {
         characters: [
-          { unitId: "ultraTigurius", rarity: "Epic", rank: null, state: null },
+          {
+            unitId: "ultraTigurius",
+            rarity: "Epic",
+            rank: null,
+            state: null,
+            healthLeft: null,
+            healthMax: null,
+          },
           {
             unitId: "ultraApothecary",
             rarity: "Epic",
             rank: null,
             state: "killed",
+            healthLeft: null,
+            healthMax: null,
           },
         ],
         mow: null,
         buffIds: ["EnvArmourSupplies_Regional"],
+        buffs: null,
         boardId: "C1_37",
       },
     })
@@ -607,18 +627,31 @@ describe("OffensePage", () => {
       expect.objectContaining({
         zoneId: "Armoury",
         result: "won",
+        // It continues the attack it repeats, at that attack's cell.
+        previousAttackId: "attack-1",
         enemy: {
-          // The enemy that attack killed is left out.
+          // The enemy that attack killed shows as killed earlier.
           characters: [
             {
               unitId: "ultraTigurius",
               rarity: "Epic",
               rank: null,
               state: null,
+              healthLeft: null,
+              healthMax: null,
+            },
+            {
+              unitId: "ultraApothecary",
+              rarity: "Epic",
+              rank: null,
+              state: "killedEarlier",
+              healthLeft: null,
+              healthMax: null,
             },
           ],
           mow: null,
           buffIds: ["EnvArmourSupplies_Regional"],
+          buffs: [{ id: "EnvArmourSupplies_Regional", count: 1 }],
           boardId: "C1_37",
         },
       })
@@ -636,10 +669,18 @@ describe("OffensePage", () => {
       result: "lost",
       enemy: {
         characters: [
-          { unitId: "ultraTigurius", rarity: "Epic", rank: null, state: null },
+          {
+            unitId: "ultraTigurius",
+            rarity: "Epic",
+            rank: null,
+            state: null,
+            healthLeft: null,
+            healthMax: null,
+          },
         ],
         mow: null,
         buffIds: [],
+        buffs: null,
         boardId: null,
       },
     })
@@ -681,10 +722,18 @@ describe("OffensePage", () => {
       result: "lost",
       enemy: {
         characters: [
-          { unitId: "ultraTigurius", rarity: "Epic", rank: null, state: null },
+          {
+            unitId: "ultraTigurius",
+            rarity: "Epic",
+            rank: null,
+            state: null,
+            healthLeft: null,
+            healthMax: null,
+          },
         ],
         mow: null,
         buffIds: [],
+        buffs: null,
         boardId: null,
       },
     })
@@ -716,6 +765,7 @@ describe("OffensePage", () => {
         enemy: expect.objectContaining({
           characters: [],
           buffIds: ["EnvArmourSupplies_Regional"],
+          buffs: [{ id: "EnvArmourSupplies_Regional", count: 1 }],
         }),
       })
     )
@@ -786,9 +836,19 @@ describe("OffensePage", () => {
       "Pick a zone to attack"
     )
 
+    expect(screen.getByRole("button", { name: "Location" })).toBeDisabled()
     await user.click(screen.getByRole("combobox", { name: "Zone" }))
     await user.click(await screen.findByRole("option", { name: /Armoury/ }))
     expect(screen.getByRole("button", { name: "Won" })).toBeEnabled()
+    // The location is optional; the Frontline row is off for any other zone.
+    await user.click(screen.getByRole("button", { name: "Location" }))
+    expect(
+      await screen.findByRole("radio", { name: "Row 0 left" })
+    ).toBeDisabled()
+    await user.click(screen.getByRole("radio", { name: "Row 3 right" }))
+    expect(screen.getByRole("button", { name: "Location" })).toHaveTextContent(
+      "Row 3 right"
+    )
     expect(
       screen.getByRole("combobox", { name: "Defenders' rarity" })
     ).toHaveTextContent("Legendary")
@@ -1205,6 +1265,81 @@ describe("OffensePage", () => {
     ).toHaveAttribute("aria-pressed", "true")
   })
 
+  it("groups attacks on the same defenders in the log, with their cell and the Health enemies started on", async () => {
+    const first = attack({
+      result: "lost",
+      lostUnitIds: [],
+      row: 3,
+      column: 2,
+      enemy: {
+        characters: [
+          {
+            unitId: "ultraTigurius",
+            rarity: "Epic",
+            rank: null,
+            state: "damaged",
+            healthLeft: 240,
+            healthMax: 1206,
+          },
+          {
+            unitId: "ultraApothecary",
+            rarity: "Epic",
+            rank: null,
+            state: "killed",
+            healthLeft: null,
+            healthMax: null,
+          },
+        ],
+        mow: null,
+        buffIds: ["EnvFortified_Local"],
+        buffs: [{ id: "EnvFortified_Local", count: 2 }],
+        boardId: null,
+      },
+    })
+    const second = attack({
+      id: "attack-2",
+      characters: first.characters.map((unit) => ({
+        ...unit,
+        unitId: "ultraCalgar",
+      })),
+      lostUnitIds: [],
+      previousAttackId: "attack-1",
+      row: 3,
+      column: 2,
+      enemy: {
+        characters: [
+          {
+            unitId: "ultraTigurius",
+            rarity: "Epic",
+            rank: null,
+            state: "killed",
+            healthLeft: 0,
+            healthMax: 1206,
+          },
+        ],
+        mow: null,
+        buffIds: [],
+        buffs: [],
+        boardId: null,
+      },
+    })
+    api.current.mockResolvedValue({
+      war: war({
+        tokensUsed: 2,
+        deployedUnitIds: ["ultraTitus", "ultraCalgar"],
+        attacks: [first, second],
+      }),
+    })
+    renderOffense()
+
+    const log = await screen.findByTestId("guild-war-attack-log")
+    const chain = within(log).getByTestId("guild-war-attack-chain")
+    expect(chain).toHaveTextContent("Lost, 1 killed, then Won, 1 killed")
+    expect(chain).toHaveTextContent("Armoury, row 3 right · Epic")
+    expect(chain).toHaveTextContent("started at 240 / 1,206")
+    expect(chain).toHaveTextContent("Fortified ×2")
+  })
+
   it("edits an attack's result and note from the log", async () => {
     const user = userEvent.setup()
     const logged = attack({ notes: "Close one." })
@@ -1243,6 +1378,9 @@ describe("OffensePage", () => {
         lostUnitIds: ["ultraTitus"],
         notes: "Wrong lineup",
         enemy: null,
+        previousAttackId: null,
+        row: null,
+        column: null,
         revision: 1,
       })
     )
