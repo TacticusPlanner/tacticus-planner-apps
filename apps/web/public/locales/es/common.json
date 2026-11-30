@@ -1400,6 +1400,8 @@
       "membershipConflict": "{{unit}} ya tiene un objetivo {{type}} activo o pausado.",
       "filterAll": "Todos los proyectos",
       "archivedProjects": "Proyectos archivados ({{count}})",
+      "reorderHandle": "Arrastrar {{name}} para reordenar",
+      "orderStale": "Tus proyectos cambiaron en otro dispositivo. La lista se actualizó, inténtalo de nuevo.",
       "unitGoalSummary": "{{units}} · {{goals}}",
       "completionSummary": "Listo el {{date}}",
       "summaryUnavailable": "Resumen no disponible — reintentar",

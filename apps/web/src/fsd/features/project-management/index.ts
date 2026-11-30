@@ -1,4 +1,5 @@
 export { useProjectActions } from "./model/use-project-actions"
+export { useProjectOrder } from "./model/use-project-order"
 export { useHomeProjects } from "./model/use-home-projects"
 export { useProjectsWithGoals } from "./model/use-projects-with-goals"
 export {

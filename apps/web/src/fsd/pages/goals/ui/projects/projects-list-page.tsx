@@ -17,6 +17,7 @@ import {
   orderDefaultFirst,
   projectPortraitUnits,
   useProjectActions,
+  useProjectOrder,
   useProjectsWithGoals,
   withCardProgress,
 } from "@/features/project-management"
@@ -61,6 +62,8 @@ export function ProjectsListPage() {
     ProjectSummary | undefined
   >(undefined)
   const projectActions = useProjectActions()
+  // Drag a live project by its grip or move it from its menu (project-order); Default stays first.
+  const projectOrder = useProjectOrder()
   const launchCreateGoal = useCreateGoalLauncher()
   const createGoalIn = (project: ProjectSummary) =>
     launchCreateGoal({ projectIds: [project.projectId] })
@@ -181,6 +184,10 @@ export function ProjectsListPage() {
               onMoveGoals={setMoveGoalsProject}
               onSelect={openProjectOnGoals}
               projects={available}
+              reorder={{
+                onReorder: projectOrder.reorder,
+                pending: projectOrder.pending,
+              }}
               summaries={cardSummaries}
               fitCounts={fitCounts}
             />

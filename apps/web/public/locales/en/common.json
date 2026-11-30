@@ -1400,6 +1400,8 @@
       "membershipConflict": "{{unit}} already has an active or paused {{type}} goal.",
       "filterAll": "All projects",
       "archivedProjects": "Archived projects ({{count}})",
+      "reorderHandle": "Drag {{name}} to reorder",
+      "orderStale": "Your projects changed on another device. The list was refreshed, so try again.",
       "unitGoalSummary": "{{units}} · {{goals}}",
       "completionSummary": "Done by {{date}}",
       "summaryUnavailable": "Summary unavailable — retry",

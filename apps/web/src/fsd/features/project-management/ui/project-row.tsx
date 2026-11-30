@@ -3,7 +3,10 @@ import { useTranslation } from "react-i18next"
 import {
   Archive,
   ArchiveRestore,
+  ArrowDown,
+  ArrowUp,
   ArrowUpDown,
+  ArrowUpToLine,
   ListChecks,
   MoreHorizontal,
   Pencil,
@@ -16,8 +19,11 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
+import type { LucideIcon } from "lucide-react"
+import { cn } from "@workspace/ui/lib/utils"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Pressable } from "@workspace/ui/components/pressable"
 import { ProjectColorDot } from "@/entities/project"
@@ -29,6 +35,22 @@ import { ProjectUnitPortraits } from "./project-unit-portraits"
 import { unitGoalSummaryText } from "../model/unit-goal-summary"
 import type { ProjectCardFitCount } from "./project-fit-count"
 import { ProjectStatusLine } from "./project-status-line"
+import { DragGrip, SORTABLE_ITEM_GROUP } from "@/shared/ui"
+import type { SortableRenderProps } from "@/shared/ui"
+import type { ProjectMoveDirection } from "../model/project-order"
+
+const MOVE_LABEL_KEYS = {
+  top: "goals.actions.moveToTop",
+  up: "goals.actions.moveUp",
+  down: "goals.actions.moveDown",
+} as const satisfies Record<ProjectMoveDirection, string>
+
+/** The same icons the goal row menu uses for the same moves. */
+const MOVE_ICONS: Record<ProjectMoveDirection, LucideIcon> = {
+  top: ArrowUpToLine,
+  up: ArrowUp,
+  down: ArrowDown,
+}
 
 type Props = {
   project: ProjectSummary
@@ -47,6 +69,16 @@ type Props = {
   summary?: ProjectCardSummary
   /** The deadline fit count beside the target chip (project-deadline-fit); absent shows none. */
   fitCount?: ProjectCardFitCount
+  /** Present where the row is in the reorderable list (project-order): its drag wiring and grip. */
+  sortable?: SortableRenderProps
+  /** The list moves its menu offers (Move to top / up / down); absent or empty offers none. */
+  moves?: readonly ProjectMoveDirection[]
+  onMove?: (direction: ProjectMoveDirection) => void
+  /** While a reorder saves, the grip and the moves are disabled. */
+  movePending?: boolean
+  /** Keeps a grip-wide gap on a fixed row (the Default project) in a reorderable list, so its content
+   *  lines up with the rows that have a grip. */
+  reserveGripSpace?: boolean
 }
 
 export type ProjectCardSummary =
@@ -89,6 +121,11 @@ export function ProjectRow({
   onSelect,
   summary,
   fitCount,
+  sortable,
+  moves,
+  onMove,
+  movePending = false,
+  reserveGripSpace = false,
 }: Props) {
   const { t } = useTranslation()
   const archived = project.status === "Archived"
@@ -130,9 +167,15 @@ export function ProjectRow({
 
   return (
     <li
-      className="flex items-center justify-between gap-2 rounded-2xl border p-3"
       data-testid={`project-row-${project.projectId}`}
+      {...sortableRowProps(sortable)}
     >
+      <ProjectDragGrip
+        disabled={movePending}
+        project={project}
+        reserveSpace={reserveGripSpace}
+        sortable={sortable}
+      />
       <div className="min-w-0 flex-1">
         {onSelect ? (
           <Pressable
@@ -217,6 +260,12 @@ export function ProjectRow({
                 </span>
               </DropdownMenuItem>
             ) : null}
+            <ProjectMoveItems
+              disabled={movePending}
+              moves={moves}
+              onMove={onMove}
+              projectId={project.projectId}
+            />
             <DropdownMenuItem
               data-testid={`project-row-edit-${project.projectId}`}
               onSelect={() => onEdit(project)}
@@ -278,5 +327,92 @@ export function ProjectRow({
         )}
       </div>
     </li>
+  )
+}
+
+/** The row's root props: its sortable wiring when in the reorderable list, lifted while dragged over the cards
+ *  it passes. */
+function sortableRowProps(sortable?: SortableRenderProps) {
+  return sortable
+    ? {
+        className: cn(ROW_CLASS, SORTABLE_ROW_CLASS),
+        "data-dragging": sortable.isDragging || undefined,
+        ref: sortable.setNodeRef,
+        style: sortable.style,
+      }
+    : { className: ROW_CLASS }
+}
+
+const ROW_CLASS =
+  "flex items-center justify-between gap-2 rounded-2xl border p-3"
+
+const SORTABLE_ROW_CLASS = cn(
+  SORTABLE_ITEM_GROUP,
+  "data-dragging:relative data-dragging:z-10 data-dragging:border-ring data-dragging:bg-card data-dragging:shadow-lg"
+)
+
+/** The row's drag grip (project-order); nothing outside the reorderable list. */
+function ProjectDragGrip({
+  project,
+  sortable,
+  disabled,
+  reserveSpace,
+}: {
+  project: ProjectSummary
+  sortable?: SortableRenderProps
+  disabled: boolean
+  reserveSpace: boolean
+}) {
+  const { t } = useTranslation()
+  if (!sortable) {
+    // The grip's own footprint (DragGrip: 32px, 44px on touch), empty.
+    return reserveSpace ? (
+      <span aria-hidden className="size-8 shrink-0 pointer-coarse:size-11" />
+    ) : null
+  }
+  return (
+    <DragGrip
+      className="self-start"
+      data-testid={`project-row-drag-handle-${project.projectId}`}
+      disabled={disabled}
+      dragHandle={sortable.dragHandle}
+      label={t("goals.project.reorderHandle", { name: project.name })}
+    />
+  )
+}
+
+/** Move to top / up / down in the row menu (project-order), between separators; nothing when none applies. */
+function ProjectMoveItems({
+  projectId,
+  moves,
+  onMove,
+  disabled,
+}: {
+  projectId: string
+  moves?: readonly ProjectMoveDirection[]
+  onMove?: (direction: ProjectMoveDirection) => void
+  disabled: boolean
+}) {
+  const { t } = useTranslation()
+  if (!onMove || !moves || moves.length === 0) return null
+  return (
+    <>
+      <DropdownMenuSeparator />
+      {moves.map((direction) => {
+        const Icon = MOVE_ICONS[direction]
+        return (
+          <DropdownMenuItem
+            data-testid={`project-row-move-${direction}-${projectId}`}
+            disabled={disabled}
+            key={direction}
+            onSelect={() => onMove(direction)}
+          >
+            <Icon />
+            {t(MOVE_LABEL_KEYS[direction])}
+          </DropdownMenuItem>
+        )
+      })}
+      <DropdownMenuSeparator />
+    </>
   )
 }

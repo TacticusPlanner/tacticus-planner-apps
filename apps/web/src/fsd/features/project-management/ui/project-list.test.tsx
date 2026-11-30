@@ -103,4 +103,91 @@ describe("ProjectList", () => {
     expect(onEdit).toHaveBeenCalledWith(otherProject)
     expect(onSelect).not.toHaveBeenCalled()
   })
+
+  describe("reordering", () => {
+    const third = { ...otherProject, projectId: "third", name: "Third plan" }
+    const fourth = { ...otherProject, projectId: "fourth", name: "Fourth plan" }
+
+    it("gives every orderable project a grip and leaves the Default project fixed", () => {
+      render(
+        <ProjectList
+          actions={actionsHarness()}
+          onEdit={vi.fn()}
+          onSelect={vi.fn()}
+          projects={[defaultProject, otherProject, third]}
+          reorder={{ onReorder: vi.fn(), pending: false }}
+        />
+      )
+
+      expect(
+        screen.queryByTestId("project-row-drag-handle-default")
+      ).not.toBeInTheDocument()
+      expect(
+        screen.getByTestId("project-row-drag-handle-other")
+      ).toBeInTheDocument()
+      expect(
+        screen.getByTestId("project-row-drag-handle-third")
+      ).toBeInTheDocument()
+    })
+
+    it("moves a project to the top from its menu", async () => {
+      const user = userEvent.setup()
+      const onReorder = vi.fn()
+      render(
+        <ProjectList
+          actions={actionsHarness()}
+          onEdit={vi.fn()}
+          onSelect={vi.fn()}
+          projects={[defaultProject, otherProject, third, fourth]}
+          reorder={{ onReorder, pending: false }}
+        />
+      )
+
+      await user.click(screen.getByTestId("project-row-actions-fourth"))
+      await user.click(screen.getByTestId("project-row-move-top-fourth"))
+
+      expect(onReorder).toHaveBeenCalledWith(["fourth", "other", "third"])
+    })
+
+    it("offers only the moves a project has room for", async () => {
+      const user = userEvent.setup()
+      render(
+        <ProjectList
+          actions={actionsHarness()}
+          onEdit={vi.fn()}
+          onSelect={vi.fn()}
+          projects={[defaultProject, otherProject, third]}
+          reorder={{ onReorder: vi.fn(), pending: false }}
+        />
+      )
+
+      await user.click(screen.getByTestId("project-row-actions-other"))
+
+      expect(
+        screen.getByTestId("project-row-move-down-other")
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByTestId("project-row-move-up-other")
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByTestId("project-row-move-top-other")
+      ).not.toBeInTheDocument()
+    })
+
+    it("offers no reordering with a single orderable project", () => {
+      render(
+        <ProjectList
+          actions={actionsHarness()}
+          onEdit={vi.fn()}
+          onSelect={vi.fn()}
+          projects={[defaultProject, otherProject]}
+          reorder={{ onReorder: vi.fn(), pending: false }}
+        />
+      )
+
+      expect(
+        screen.queryByTestId("project-row-drag-handle-other")
+      ).not.toBeInTheDocument()
+    })
+  })
 })
