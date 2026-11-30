@@ -462,6 +462,45 @@ describe("selectHomeEvents", () => {
     ])
   })
 
+  it("lists a running Survival event and the next one, opening the Survival page on each", () => {
+    const events = selectHomeEvents({
+      homeScreen: null,
+      legendary: null,
+      survival: {
+        live: [
+          {
+            startMs: Date.parse("2026-12-03T00:00:00Z"),
+            endMs: Date.parse("2026-12-10T00:00:00Z"),
+            survivalEventId: "december-2026",
+          },
+        ],
+        next: {
+          startMs: Date.parse("2027-01-07T00:00:00Z"),
+          endMs: Date.parse("2027-01-14T00:00:00Z"),
+          survivalEventId: null,
+        },
+      },
+      nowMs: Date.parse("2026-12-05T12:00:00Z"),
+    })
+
+    expect(events.live).toMatchObject([
+      {
+        type: "survival",
+        live: true,
+        survivalEventId: "december-2026",
+        destination: "/plan/survival?event=december-2026",
+      },
+    ])
+    expect(events.upcoming).toMatchObject([
+      {
+        type: "survival",
+        live: false,
+        survivalEventId: null,
+        destination: "/plan/survival",
+      },
+    ])
+  })
+
   describe("event shops", () => {
     const nowMs = Date.parse("2026-10-03T12:00:00Z")
 

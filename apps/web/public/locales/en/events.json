@@ -43,6 +43,7 @@
   },
   "withFaction": "{{name}}: {{faction}}",
   "withCharacter": "{{name}}: {{character}}",
+  "withEventName": "{{name}}: {{event}}",
   "withVersion": "{{name}} {{version}}",
   "withIteration": "{{name}} (Iteration {{iteration}})",
   "withSeason": "{{name}} Season {{season}}",
@@ -99,7 +100,8 @@
     "anniversary-event": "Anniversary Event",
     "crusade-season": "Crusade Season",
     "armageddon-shop": "Armageddon Shop",
-    "skull-harvest-shop": "Skull Harvest"
+    "skull-harvest-shop": "Skull Harvest",
+    "survival": "Survival"
   },
   "families": {
     "campaigns": "Campaigns",

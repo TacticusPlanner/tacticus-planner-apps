@@ -35,6 +35,15 @@ export interface FeaturedOccurrence {
   featuredCharacterId: string | null
 }
 
+/** A Survival calendar occurrence; it names its event (`december-2026`), not a hero. */
+export interface SurvivalOccurrence {
+  startMs: number
+  endMs: number
+  /** The Survival event's id (`survivalEventId`), for its name and the page's `?event=`; null when
+   *  the occurrence names none. */
+  survivalEventId: string | null
+}
+
 /** Running occurrences, by start, and the next one to start. */
 export interface LiveAndNext<T> {
   live: readonly T[]
@@ -91,6 +100,11 @@ export type HomeEventRow =
       featuredCharacterId: string | null
     })
   | (HomeEventRowBase & {
+      type: "survival"
+      /** The Survival event's id (`december-2026`); null when the occurrence names none. */
+      survivalEventId: string | null
+    })
+  | (HomeEventRowBase & {
       type: "eventShop"
       /** The calendar definition (names the shop); null while its start date is TBA. */
       definitionId: string | null
@@ -121,7 +135,7 @@ export interface HomeEvents {
  * the next occurrence of each kind, so a run of Home Screen Events never pushes a Quest, Hero Release
  * Event or event shop off Home: the Home Screen Events that start first (several when they start
  * together), the next Legendary Event with a known start, Campaign Event, Incursion, Quest, Hero
- * Release Event, and the next dated event shop, else one whose start date is TBA. A shop with no date
+ * Release Event, Survival, and the next dated event shop, else one whose start date is TBA. A shop with no date
  * is never live. A Guild War shows its running phase and the next one; a war phase opens Guild War
  * Offense, a preparation phase opens nothing until Guild War Defense exists. Any source may be `null`
  * when its read failed or is pending.
@@ -133,6 +147,7 @@ export function selectHomeEvents({
   incursion = null,
   quest = null,
   hre = null,
+  survival = null,
   eventShops = null,
   guildWar = null,
   nowMs,
@@ -150,6 +165,7 @@ export function selectHomeEvents({
   incursion?: CalendarWindow | null
   quest?: LiveAndNext<FeaturedOccurrence> | null
   hre?: LiveAndNext<FeaturedOccurrence> | null
+  survival?: LiveAndNext<SurvivalOccurrence> | null
   eventShops?: readonly EventShopEntry[] | null
   guildWar?: {
     live: GuildWarPhase | null
@@ -271,6 +287,25 @@ export function selectHomeEvents({
   for (const occurrence of hre?.live ?? []) live.push(hreRow(occurrence, true))
   if (hre?.next) upcoming.push(hreRow(hre.next, false))
 
+  const survivalRow = (
+    occurrence: SurvivalOccurrence,
+    isLive: boolean
+  ): HomeEventRow => ({
+    type: "survival",
+    key: `survival:${occurrence.startMs}`,
+    survivalEventId: occurrence.survivalEventId,
+    live: isLive,
+    startMs: occurrence.startMs,
+    endMs: occurrence.endMs,
+    // Opens the Survival page on this event; without one it opens on the running or next event.
+    destination: occurrence.survivalEventId
+      ? `/plan/survival?event=${encodeURIComponent(occurrence.survivalEventId)}`
+      : "/plan/survival",
+  })
+  const survivalRows = liveAndNextRows(survival, survivalRow)
+  live.push(...survivalRows.live)
+  upcoming.push(...survivalRows.upcoming)
+
   const shopRow = (shop: EventShopEntry, isLive: boolean): HomeEventRow => {
     const startMs =
       shop.startUtc === null
@@ -317,6 +352,20 @@ export function selectHomeEvents({
   return { live, upcoming }
 }
 
+/** The rows of a calendar kind's running occurrences (live) and its next one (upcoming). */
+function liveAndNextRows<T>(
+  source: LiveAndNext<T> | null,
+  toRow: (occurrence: T, isLive: boolean) => HomeEventRow
+): { live: HomeEventRow[]; upcoming: HomeEventRow[] } {
+  return {
+    live: (source?.live ?? []).map((occurrence) => toRow(occurrence, true)),
+    upcoming:
+      source?.next === undefined || source.next === null
+        ? []
+        : [toRow(source.next, false)],
+  }
+}
+
 /** A Guild War phase's row. Every phase opens Guild War Offense; preparation moves to Guild War
  *  Defense once that page exists. */
 function guildWarRow(phase: GuildWarPhase, isLive: boolean): HomeEventRow {
@@ -351,6 +400,7 @@ const LIVE_TYPE_ORDER: readonly HomeEventRow["type"][] = [
   "homeScreen",
   "quest",
   "hre",
+  "survival",
   "eventShop",
   "guildWar",
 ]
