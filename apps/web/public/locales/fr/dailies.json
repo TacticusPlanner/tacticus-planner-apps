@@ -619,6 +619,15 @@
       "campaign": "Un en-tête par campagne avec une ligne par bataille, pour rester dans une campagne. S'applique à toutes les listes de raids sur cet appareil."
     }
   },
+  "raidSort": {
+    "label": "Tri",
+    "time": "Temps restant",
+    "rarity": "Rareté",
+    "help": {
+      "time": "Les améliorations les plus longues à terminer d'abord. S'applique à Aujourd'hui et aux raids bonus sur cet appareil.",
+      "rarity": "Les fragments d'abord, puis la rareté la plus haute (de Mythique à Commun), puis le temps restant. Activez Combiner les objectifs pour trier sur tous les objectifs. Seul l'ordre change, pas ce qui est raidé."
+    }
+  },
   "quickFilters": {
     "label": "Options du plan",
     "helpLabel": "Ce que font les options du plan",

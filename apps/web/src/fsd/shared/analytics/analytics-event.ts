@@ -440,6 +440,13 @@ type DailyRaidsGroupingChangedEvent = {
   grouping: "upgrade" | "campaign"
 }
 
+/** The upgrade order on Today and Bonus Raids was switched on Dailies > Raids (time to finish or
+ *  rarity). It applies on that browser, so the latest event per person is their current choice. */
+type DailyRaidsSortChangedEvent = {
+  type: "daily_raids_sort_changed"
+  sort: "time" | "rarity"
+}
+
 /** How navigation search was opened: the Ctrl/⌘ K shortcut, the desktop top bar's search button,
  *  or the phone's Menu. */
 type NavigationSearchSource = "shortcut" | "topBar" | "mobileMenu"
@@ -574,6 +581,7 @@ export type AnalyticsEvent =
   | RosterCompareMetricSelectedEvent
   | RosterSnapshotManagedEvent
   | DailyRaidsGroupingChangedEvent
+  | DailyRaidsSortChangedEvent
   | NavigationSearchOpenedEvent
   | NavigationSearchItemSelectedEvent
   | NavigationSearchDismissedEvent

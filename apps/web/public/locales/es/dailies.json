@@ -619,6 +619,15 @@
       "campaign": "Un encabezado por campaña con una fila por batalla, para quedarte en una campaña. Se aplica a todas las listas de incursiones en este dispositivo."
     }
   },
+  "raidSort": {
+    "label": "Orden",
+    "time": "Tiempo restante",
+    "rarity": "Rareza",
+    "help": {
+      "time": "Primero las mejoras que más tardan en completarse. Se aplica a Hoy y a las incursiones extra en este dispositivo.",
+      "rarity": "Primero los fragmentos, luego la rareza más alta (de Mítico a Común) y después el tiempo restante. Activa Combinar objetivos para ordenar entre todos los objetivos. Solo cambia el orden, no lo que se incursiona."
+    }
+  },
   "quickFilters": {
     "label": "Opciones del plan",
     "helpLabel": "Qué hacen las opciones del plan",

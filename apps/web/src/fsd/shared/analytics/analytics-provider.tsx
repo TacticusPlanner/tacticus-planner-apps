@@ -475,6 +475,9 @@ export function useAnalyticsActions() {
         case "daily_raids_grouping_changed":
           client.capture(event.type, { grouping: event.grouping })
           break
+        case "daily_raids_sort_changed":
+          client.capture(event.type, { sort: event.sort })
+          break
         case "navigation_search_opened":
           client.capture(event.type, {
             source: event.source,

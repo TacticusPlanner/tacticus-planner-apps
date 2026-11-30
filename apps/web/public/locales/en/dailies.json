@@ -619,6 +619,15 @@
       "campaign": "One header per campaign with a row per battle, so you stay in one campaign. Applies to every raid list on this device."
     }
   },
+  "raidSort": {
+    "label": "Sort",
+    "time": "Time to finish",
+    "rarity": "Rarity",
+    "help": {
+      "time": "Upgrades that take longest to finish first. Applies to Today and Bonus raids on this device.",
+      "rarity": "Shards first, then highest rarity (Mythic to Common), then time to finish. Turn on Combine goals to sort across all goals. Only the order changes, not what gets raided."
+    }
+  },
   "quickFilters": {
     "label": "Plan options",
     "helpLabel": "What the plan options do",
