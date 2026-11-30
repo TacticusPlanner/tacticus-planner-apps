@@ -51,6 +51,7 @@ const suggestions: ItemSuggestions<EquipmentStorageModel> = {
           next: { itemId: armour.id, level: 2 },
           reason: { kind: "empty" },
           gain: 302,
+          lean: { stat: "armour", above: 80 },
         },
       ],
     },
@@ -121,6 +122,9 @@ describe("ItemsSuggestionsTab", () => {
     expect(rows).toHaveLength(2)
     expect(rows[1]).toHaveTextContent("Equip Carapace Lv 2")
     expect(rows[1]).toHaveTextContent("Once the third slot opens")
+    expect(
+      within(rows[1] as HTMLElement).getByTestId("item-suggestion-lean")
+    ).toHaveTextContent("Favours Armour: 80% of characters have more")
     expect(
       within(rows[1] as HTMLElement).getByRole("button", {
         name: "About locked slots",

@@ -145,10 +145,18 @@
       "rarity": "{{to}} schlägt {{from}}",
       "level": "St. {{to}} schlägt St. {{from}}",
       "chance": "{{to}} % Chance schlägt {{from}} %",
-      "power": "Bringt die meiste Macht"
+      "power": "Bringt die meiste Macht",
+      "stat": {
+        "armour": "Mehr Panzerung",
+        "health": "Mehr Leben"
+      }
     },
     "powerGain": "+{{gain}} Macht",
     "crits": "Krits pro Angriff mit {{hits}} Treffern: {{from}} → {{to}}",
+    "lean": {
+      "armour": "Bevorzugt Panzerung: {{share}} % der Charaktere haben mehr",
+      "health": "Bevorzugt Leben: {{share}} % der Charaktere haben mehr"
+    },
     "locked": "Sobald der dritte Platz bei Selten 4 Sternen frei wird",
     "none": {
       "title": "Gerade nichts auszurüsten",
@@ -174,6 +182,7 @@
     "info": {
       "label": "So funktionieren Vorschläge",
       "spares": "Vorschläge nutzen nur übrige Gegenstände, die du schon besitzt. Leere Plätze jedes Charakters werden gefüllt, und getragene Gegenstände werden gegen den übrigen getauscht, der die meiste Macht bringt. Macht zählt die Treffer des Charakters: Krits verketten sich, ein Treffer kann nur kritisch sein, wenn der vorige es war. Charaktere mit vielen Treffern gewinnen daher meist mehr durch höhere Kritchance als durch größeren Kritschaden. Ist Macht nicht verfügbar, gewinnt höhere Seltenheit, dann höhere Stufe, dann höhere Krit- oder Blockchance.",
+      "defence": "Defensive Gegenstände stärken, was dem Charakter fehlt. Liegt seine Basis-Panzerung im Vergleich zu anderen Charakteren niedrig (wie in den Wertperzentilen der Bibliothek), gewinnt der übrige Gegenstand gleicher Seltenheit mit der meisten Panzerung; liegt sein Leben niedrig, der mit dem meisten Leben. Panzerung hilft am meisten gegen viele Treffer mit geringer Durchschlagskraft, Leben gegen Psi- und andere Angriffe mit hoher Durchschlagskraft, die durch Panzerung gehen.",
       "order": "Deine am weitesten entwickelten Charaktere wählen zuerst, und jeder übrige Gegenstand geht an nur einen Charakter. Getragene mythische Gegenstände bleiben. Charaktere mit dem größten Gewinn stehen oben.",
       "block": "Block-Gegenstände helfen nicht gegen psychischen Schaden, der sich nicht blocken lässt.",
       "lockedLabel": "Zu gesperrten Plätzen",

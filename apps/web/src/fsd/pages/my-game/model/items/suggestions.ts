@@ -9,6 +9,8 @@ import {
 } from "@/shared/equipment"
 import { firstDifference } from "@/shared/lib"
 
+import { defenceStatAt } from "./defence-lean"
+import type { DefenceLean, DefenceStat } from "./defence-lean"
 import type { ItemCopy, Loadout, LoadoutScorer } from "./loadout"
 import { openSlotCount } from "./owned-items"
 import type {
@@ -28,6 +30,8 @@ export type SuggestionReason =
   | { kind: "chance"; from: number; to: number }
   /** Only the power formula prefers it, e.g. a bigger crit over a higher crit chance. */
   | { kind: "power" }
+  /** A Defensive item of the same rarity with more of the stat the character is short of. */
+  | { kind: "stat"; stat: DefenceStat }
 
 /** One slot to fill or improve with a spare copy. */
 export type Suggestion = {
@@ -46,6 +50,9 @@ export type Suggestion = {
   /** Crits expected per attack with the character's most-hit weapon, before and after (a Crit or
    *  Crit Booster slot on a character with two or more hits). */
   crits?: { hits: number; from: number; to: number }
+  /** A Defensive slot whose pick favoured the stat the character is short of next to other
+   *  characters, among spares of the same rarity. */
+  lean?: DefenceLean
 }
 
 export type CharacterSuggestions = {
@@ -194,12 +201,24 @@ type SlotPick = {
   reason: SuggestionReason
   gain: number
   power?: { from: number; to: number }
+  lean?: DefenceLean
+}
+
+/** A candidate that beats what the slot holds: why (when rarity, level or chance says so), how much
+ *  it gains, and the character's power after when power ranked it. */
+type Option = {
+  next: ItemCopy
+  reason?: SuggestionReason
+  gain: number
+  to?: number
 }
 
 /** Crits per attack to two decimals, as shown. */
 const roundCrits = (value: number) => Math.round(value * 100) / 100
 
 const CRIT_SLOTS: ReadonlySet<string> = new Set(["I_Crit", "I_Booster_Crit"])
+
+const DEFENSIVE_SLOT = "I_Defensive"
 
 const toCopy = (worn: WornItem | undefined): ItemCopy | undefined =>
   worn ? { itemId: worn.itemId, level: worn.level } : undefined
@@ -210,15 +229,18 @@ class CharacterPlan {
   readonly character: OwnedCharacter
   private readonly itemOf: (id: string) => CatalogItem | undefined
   private readonly scorer: LoadoutScorer | undefined
+  private readonly lean: DefenceLean | undefined
 
   constructor(
     character: OwnedCharacter,
     itemOf: (id: string) => CatalogItem | undefined,
-    scorer?: LoadoutScorer
+    scorer?: LoadoutScorer,
+    lean?: DefenceLean
   ) {
     this.character = character
     this.itemOf = itemOf
     this.scorer = scorer
+    this.lean = lean
     const open = openSlotCount(character.progression, character.slots.length)
     this.slots = character.slots.map((_, index) => ({
       worn: character.worn.find((item) => item.slotIndex === index),
@@ -262,7 +284,10 @@ class CharacterPlan {
     const base = this.base(type)
     const locked = !slot.open || base.locked
     if (!base.filled || (locked && !lockedPass)) return
-    const pick = this.pick(index, toCopy(current), this.candidates(pool, index))
+    const pick = this.pick(
+      this.options(index, toCopy(current), this.candidates(pool, index)),
+      type === DEFENSIVE_SLOT ? this.lean : undefined
+    )
     if (!pick) return
     pool.take(pick.next)
     const crits = CRIT_SLOTS.has(type)
@@ -299,50 +324,108 @@ class CharacterPlan {
       .toSorted((a, b) => compareCopies(a, b, this.itemOf))
   }
 
-  /** The spare to put in: the one that raises the character's power most, or, when power can't be
-   *  worked out, the first candidate if it beats what the slot holds. */
+  /** The spare to put in: the option that raises the character's power most, or, when power can't
+   *  be worked out, the first. On a Defensive slot of a character short of Armour or Health, the
+   *  option of the same rarity that gives the most of that stat instead. */
   private pick(
+    ranked: { options: Option[]; from?: number },
+    lean: DefenceLean | undefined
+  ): SlotPick | undefined {
+    const { options, from } = ranked
+    const best = options.reduce<Option | undefined>(
+      (top, option) =>
+        top && (option.to ?? 0) <= (top.to ?? 0) ? top : option,
+      undefined
+    )
+    if (!best) return undefined
+    const leaned = lean && this.leanPick(lean.stat, best, options)
+    const choice = leaned ?? best
+    const reason: SuggestionReason =
+      choice.reason ??
+      (lean && choice !== best
+        ? { kind: "stat", stat: lean.stat }
+        : { kind: "power" })
+    return {
+      next: choice.next,
+      reason,
+      gain: choice.gain,
+      ...(from !== undefined && choice.to !== undefined
+        ? { power: { from, to: choice.to } }
+        : {}),
+      ...(lean && leaned ? { lean } : {}),
+    }
+  }
+
+  /** Among the options of `best`'s rarity, the one with the most of `stat` (more power, then the
+   *  rarity, level and chance order breaking ties); undefined when they all give the same. */
+  private leanPick(
+    stat: DefenceStat,
+    best: Option,
+    options: readonly Option[]
+  ): Option | undefined {
+    const rarity = this.itemOf(best.next.itemId)?.rarity
+    const amount = (option: Option) => {
+      const item = this.itemOf(option.next.itemId)
+      return item ? defenceStatAt(item, option.next.level, stat) : 0
+    }
+    const tier = options.filter(
+      (option) => this.itemOf(option.next.itemId)?.rarity === rarity
+    )
+    if (new Set(tier.map((option) => amount(option))).size < 2) return undefined
+    return tier.reduce((top, option) =>
+      firstDifference(
+        amount(option) - amount(top),
+        (option.to ?? 0) - (top.to ?? 0)
+      ) > 0
+        ? option
+        : top
+    )
+  }
+
+  /** The candidates that beat what the slot holds, in the rarity, level and chance order: those
+   *  that raise the character's power (with `from`, its power now), or, when power can't be worked
+   *  out (no scorer, an unknown unit or item), those that beat it on rarity, level or chance. */
+  private options(
     index: number,
     current: ItemCopy | undefined,
     candidates: readonly ItemCopy[]
-  ): SlotPick | undefined {
-    const ranked = this.byPower(index, current, candidates)
-    if (ranked === null) return undefined
-    if (ranked) {
-      const { next, from, to } = ranked
-      return {
-        next,
-        reason: improvement(next, current, this.itemOf)?.reason ?? {
-          kind: "power",
-        },
-        gain: to - from,
-        power: { from, to },
-      }
+  ): { options: Option[]; from?: number } {
+    const byPower = this.byPower(index, current, candidates)
+    if (byPower) return byPower
+    const options: Option[] = []
+    for (const next of candidates) {
+      const better = improvement(next, current, this.itemOf)
+      if (better) options.push({ next, ...better })
     }
-    const best = candidates[0]
-    const better = best ? improvement(best, current, this.itemOf) : undefined
-    return best && better ? { next: best, ...better } : undefined
+    return { options }
   }
 
-  /** The candidate that raises the character's power most, with its power before and after; null
-   *  when none raises it, undefined when power can't be worked out (no scorer, an unknown unit or
-   *  item). Equal power keeps the rarity, level and chance order. */
+  /** Each candidate that raises the character's power, with its power after, and the power now;
+   *  undefined when power can't be worked out. */
   private byPower(
     index: number,
     current: ItemCopy | undefined,
     candidates: readonly ItemCopy[]
-  ): { next: ItemCopy; from: number; to: number } | null | undefined {
+  ): { options: Option[]; from: number } | undefined {
     if (!this.scorer || candidates.length === 0) return undefined
     const id = this.character.id
     const from = this.scorer.power(id, this.loadout(index, current))
     if (from === null) return undefined
-    let best: { next: ItemCopy; from: number; to: number } | null = null
+    const options: Option[] = []
     for (const next of candidates) {
       const to = this.scorer.power(id, this.loadout(index, next))
       if (to === null) return undefined
-      if (to > (best?.to ?? from)) best = { next, from, to }
+      if (to > from) {
+        const reason = improvement(next, current, this.itemOf)?.reason
+        options.push({
+          next,
+          to,
+          gain: to - from,
+          ...(reason ? { reason } : {}),
+        })
+      }
     }
-    return best
+    return { options, from }
   }
 
   /** Crits expected per attack before and after the swap; undefined below two hits, when it
@@ -423,15 +506,18 @@ function unwornRelics<Item extends CatalogItem>(
  * What to equip with the spares already held. Each owned character's slots are filled or improved
  * with the spare that raises its power most (with `scorer`; the game's power formula counts hits,
  * chained crits and blocks, and boosters), or, when power can't be worked out, the best by higher
- * rarity, then level, then crit or block chance. Characters share
- * one pool of spares: the most progressed characters pick first, open slots before slots that open
- * later. A booster needs its base slot filled; a worn Mythic item stays; relics are never put in
- * a slot here and are listed apart with who could wear them.
+ * rarity, then level, then crit or block chance. A Defensive slot of a character short of Armour
+ * or Health next to other characters (`leans`) takes, among those spares of the best one's rarity,
+ * the one giving the most of that stat. Characters share one pool of spares: the most progressed
+ * characters pick first, open slots before slots that open later. A booster needs its base slot
+ * filled; a worn Mythic item stays; relics are never put in a slot here and are listed apart with
+ * who could wear them.
  */
 export function suggestItems<Item extends CatalogItem>(
   owned: OwnedItems<Item>,
   itemsById: ReadonlyMap<string, CatalogItem>,
-  scorer?: LoadoutScorer
+  scorer?: LoadoutScorer,
+  leans?: ReadonlyMap<string, DefenceLean>
 ): ItemSuggestions<Item> {
   const itemOf = (id: string) => itemsById.get(id)
   const pool = new SparePool(owned)
@@ -440,7 +526,10 @@ export function suggestItems<Item extends CatalogItem>(
       (a, b) =>
         progressionIndex(b.progression) - progressionIndex(a.progression)
     )
-    .map((character) => new CharacterPlan(character, itemOf, scorer))
+    .map(
+      (character) =>
+        new CharacterPlan(character, itemOf, scorer, leans?.get(character.id))
+    )
   for (const plan of plans) plan.fill(pool, false)
   for (const plan of plans) plan.fill(pool, true)
   return {

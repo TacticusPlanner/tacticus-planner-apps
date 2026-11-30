@@ -111,11 +111,15 @@ function useReasonText() {
       case "power": {
         return t("suggestions.reasons.power")
       }
+      case "stat": {
+        return t(`suggestions.reasons.stat.${reason.stat}`)
+      }
     }
   }
 }
 
-/** The power a suggestion adds and how its crits per attack change, when power ranked it. */
+/** The power a suggestion adds, how its crits per attack change when power ranked it, and the stat a
+ *  Defensive pick favoured. */
 function useOutlookText() {
   const { t, i18n } = useTranslation("myItems")
   const whole = numberFormat(i18n.language, { maximumFractionDigits: 0 })
@@ -134,6 +138,11 @@ function useOutlookText() {
           hits: suggestion.crits.hits,
           from: crits.format(suggestion.crits.from),
           to: crits.format(suggestion.crits.to),
+        })
+      : undefined,
+    lean: suggestion.lean
+      ? t(`suggestions.lean.${suggestion.lean.stat}`, {
+          share: whole.format(suggestion.lean.above),
         })
       : undefined,
   })
@@ -310,6 +319,14 @@ function SuggestionRow({
             data-testid="item-suggestion-crits"
           >
             {outlook.crits}
+          </span>
+        ) : null}
+        {outlook.lean ? (
+          <span
+            className="text-xs text-muted-foreground tabular-nums"
+            data-testid="item-suggestion-lean"
+          >
+            {outlook.lean}
           </span>
         ) : null}
         {suggestion.locked ? (

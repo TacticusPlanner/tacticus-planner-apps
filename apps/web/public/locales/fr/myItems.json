@@ -145,10 +145,18 @@
       "rarity": "{{to}} bat {{from}}",
       "level": "Niv. {{to}} bat niv. {{from}}",
       "chance": "{{to}} % de chance bat {{from}} %",
-      "power": "Ajoute le plus de puissance"
+      "power": "Ajoute le plus de puissance",
+      "stat": {
+        "armour": "Plus d'armure",
+        "health": "Plus de santé"
+      }
     },
     "powerGain": "+{{gain}} puissance",
     "crits": "Critiques par attaque de {{hits}} coups : {{from}} → {{to}}",
+    "lean": {
+      "armour": "Privilégie l'armure : {{share}} % des personnages en ont plus",
+      "health": "Privilégie la santé : {{share}} % des personnages en ont plus"
+    },
     "locked": "Quand le troisième emplacement s'ouvre à Rare 4 étoiles",
     "none": {
       "title": "Rien à équiper pour l'instant",
@@ -174,6 +182,7 @@
     "info": {
       "label": "Comment marchent les suggestions",
       "spares": "Les suggestions n'utilisent que les objets en surplus que vous possédez déjà. Les emplacements vides de chaque personnage sont remplis, et les objets portés sont échangés contre le surplus qui ajoute le plus de puissance. La puissance tient compte des coups du personnage : les critiques s'enchaînent, un coup ne peut être critique que si le précédent l'était. Les personnages qui frappent souvent gagnent donc en général plus avec une meilleure chance de critique qu'avec de plus gros critiques. Sans puissance disponible, la rareté la plus haute l'emporte, puis le niveau, puis la chance de critique ou de blocage.",
+      "defence": "Les objets défensifs renforcent ce qui manque au personnage. Si son armure de base est faible par rapport aux autres personnages (comme dans les percentiles de statistiques de la Bibliothèque), le surplus de même rareté avec le plus d'armure l'emporte ; si sa santé est faible, celui avec le plus de santé. L'armure aide surtout contre de nombreux coups peu perforants ; la santé, contre les attaques psychiques et autres attaques très perforantes qui traversent l'armure.",
       "order": "Vos personnages les plus avancés choisissent en premier, et chaque surplus ne va qu'à un personnage. Les objets mythiques portés restent. Les personnages qui gagnent le plus sont en tête.",
       "block": "Les objets de blocage ne servent à rien contre les dégâts psychiques, qui ne peuvent pas être bloqués.",
       "lockedLabel": "À propos des emplacements verrouillés",
