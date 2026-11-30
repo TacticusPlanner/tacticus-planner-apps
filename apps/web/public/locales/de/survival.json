@@ -78,10 +78,13 @@
     "loadError": "Deine Teams konnten nicht geladen werden. Versuche es später erneut.",
     "newName": "Überleben · {{name}}",
     "goals": "Ziele für dieses Team",
+    "goalsCount_one": "{{count}} von {{total}} hat Ziele",
+    "goalsCount_other": "{{count}} von {{total}} haben Ziele",
     "goalsFailed": "Deine Ziele konnten nicht geladen werden.",
     "noGoals": "Keine Ziele",
     "createGoal": "Ziel erstellen",
-    "createGoalFor": "Ziel für {{name}} erstellen"
+    "createGoalFor": "Ziel für {{name}} erstellen",
+    "openGoal": "Ziel öffnen: {{goal}}"
   },
   "enemies": {
     "intro": "Eine abgeschlossene Welle und jeder Abschuss bringen Punkte; jeder übersprungene Zug bringt {{skipped}}.",

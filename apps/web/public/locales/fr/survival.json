@@ -78,10 +78,13 @@
     "loadError": "Impossible de charger tes équipes. Réessaie plus tard.",
     "newName": "Survie · {{name}}",
     "goals": "Objectifs pour cette équipe",
+    "goalsCount_one": "{{count}} sur {{total}} a des objectifs",
+    "goalsCount_other": "{{count}} sur {{total}} ont des objectifs",
     "goalsFailed": "Impossible de charger tes objectifs.",
     "noGoals": "Aucun objectif",
     "createGoal": "Créer un objectif",
-    "createGoalFor": "Créer un objectif pour {{name}}"
+    "createGoalFor": "Créer un objectif pour {{name}}",
+    "openGoal": "Ouvrir l'objectif : {{goal}}"
   },
   "enemies": {
     "intro": "Terminer une vague et chaque élimination rapportent des points ; chaque tour passé rapporte {{skipped}}.",

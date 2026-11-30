@@ -78,10 +78,13 @@
     "loadError": "Your teams couldn't be loaded. Try again later.",
     "newName": "Survival · {{name}}",
     "goals": "Goals for this team",
+    "goalsCount_one": "{{count}} of {{total}} has goals",
+    "goalsCount_other": "{{count}} of {{total}} have goals",
     "goalsFailed": "Your goals couldn't be loaded.",
     "noGoals": "No goals",
     "createGoal": "Create goal",
-    "createGoalFor": "Create goal for {{name}}"
+    "createGoalFor": "Create goal for {{name}}",
+    "openGoal": "Open goal: {{goal}}"
   },
   "enemies": {
     "intro": "Clearing a wave and each kill score points; each skipped turn scores {{skipped}}.",

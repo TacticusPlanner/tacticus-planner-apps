@@ -1,9 +1,11 @@
 import { Suspense, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { Link } from "react-router"
 import { Pencil, Plus } from "lucide-react"
 import type { UnitId } from "@workspace/game-domain"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@workspace/ui/components/icon-button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { useCreateGoalLauncher } from "@/entities/goal"
@@ -28,6 +30,7 @@ import { EmptyState } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
 import { useSurvivalContext } from "../model/survival-context"
+import { orderByGoals } from "../model/team-goal-units"
 
 const HORDE = ["horde"] as const
 
@@ -94,7 +97,9 @@ function Lineup({ units }: { units: readonly LineupUnit[] }) {
 
 /**
  * "Goals for this team" (plan option 8): each lineup unit with its active goals and a Create goal that
- * opens the goal sheet with the unit picked.
+ * opens the goal sheet with the unit picked. The units with goals come first (after the featured
+ * hero), each goal a chip that opens it on Goals, and the heading counts them. A unit without goals
+ * says so and keeps the full Create goal button; one with goals has it as an icon button.
  */
 function TeamGoals({ units }: { units: readonly LineupUnit[] }) {
   const { t } = useTranslation("survival")
@@ -108,50 +113,96 @@ function TeamGoals({ units }: { units: readonly LineupUnit[] }) {
   const targets = useLegendaryEventGoalTargets(unitIds)
   const roster = useTeamRoster()
   const rosterData = roster.status === "ready" ? roster.data : null
+  const goalsOf = (unit: LineupUnit) =>
+    targets.status === "ready"
+      ? goalLabels.badgeGoals(targets.byUnit.get(unit.unitId))
+      : []
+  const ordered = orderByGoals(units, (unit) => goalsOf(unit).length > 0)
+  const withGoals = ordered.filter((unit) => goalsOf(unit).length > 0).length
   return (
     <section className="flex flex-col gap-2" data-testid="survival-goals">
-      <h2 className="text-lg font-semibold">{t("team.goals")}</h2>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 className="text-lg font-semibold">{t("team.goals")}</h2>
+        {targets.status === "ready" ? (
+          <span
+            className="text-sm text-muted-foreground tabular-nums"
+            data-testid="survival-goals-count"
+          >
+            {t("team.goalsCount", { count: withGoals, total: units.length })}
+          </span>
+        ) : null}
+      </div>
       {targets.status === "loading" ? (
         <Skeleton className="h-24 w-full" />
       ) : targets.status === "failed" ? (
         <p className="text-sm text-destructive">{t("team.goalsFailed")}</p>
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-          {units.map((unit) => {
+          {ordered.map((unit) => {
             const name = unitName(
               unit.kind === "mow" ? "Mow" : "Character",
               unit.unitId
             )
-            const lines = goalLabels.badgeLines(targets.byUnit.get(unit.unitId))
+            const goals = goalsOf(unit)
+            const create = () =>
+              launchCreateGoal({
+                entityType: unit.kind === "mow" ? "Mow" : "Character",
+                entityId: unit.unitId as UnitId,
+              })
             return (
               <li
                 className="flex items-center gap-3 rounded-lg border bg-card p-2"
+                data-has-goals={goals.length > 0 ? "true" : undefined}
                 data-testid="survival-goal-unit"
                 key={`${unit.kind}-${unit.unitId}`}
               >
                 <TeamUnitPortrait
                   unit={teamUnitView(unit.kind, unit.unitId, rosterData)}
                 />
-                <span className="flex min-w-0 flex-1 flex-col">
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="truncate text-sm font-medium">{name}</span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    {lines.length > 0 ? lines.join(" · ") : t("team.noGoals")}
-                  </span>
+                  {goals.length > 0 ? (
+                    <span className="flex flex-wrap gap-1">
+                      {goals.map((goal) => (
+                        <Badge asChild key={goal.goalId}>
+                          <Link
+                            aria-label={t("team.openGoal", {
+                              goal: `${name}: ${goal.label}`,
+                            })}
+                            data-testid="survival-goal-chip"
+                            to={`/plan/goals?goal=${encodeURIComponent(goal.goalId)}`}
+                          >
+                            {goal.label}
+                          </Link>
+                        </Badge>
+                      ))}
+                    </span>
+                  ) : (
+                    <span className="truncate text-xs text-muted-foreground">
+                      {t("team.noGoals")}
+                    </span>
+                  )}
                 </span>
-                <Button
-                  aria-label={t("team.createGoalFor", { name })}
-                  onClick={() =>
-                    launchCreateGoal({
-                      entityType: unit.kind === "mow" ? "Mow" : "Character",
-                      entityId: unit.unitId as UnitId,
-                    })
-                  }
-                  size="sm"
-                  variant="outline"
-                >
-                  <Plus aria-hidden />
-                  {t("team.createGoal")}
-                </Button>
+                {goals.length > 0 ? (
+                  <IconButton
+                    label={t("team.createGoalFor", { name })}
+                    onClick={create}
+                    size="icon-sm"
+                    variant="outline"
+                  >
+                    <Plus />
+                  </IconButton>
+                ) : (
+                  <Button
+                    aria-label={t("team.createGoalFor", { name })}
+                    onClick={create}
+                    size="sm"
+                    variant="outline"
+                  >
+                    <Plus aria-hidden />
+                    {t("team.createGoal")}
+                  </Button>
+                )}
               </li>
             )
           })}

@@ -78,10 +78,13 @@
     "loadError": "No se pudieron cargar tus equipos. Inténtalo más tarde.",
     "newName": "Supervivencia · {{name}}",
     "goals": "Objetivos para este equipo",
+    "goalsCount_one": "{{count}} de {{total}} tiene objetivos",
+    "goalsCount_other": "{{count}} de {{total}} tienen objetivos",
     "goalsFailed": "No se pudieron cargar tus objetivos.",
     "noGoals": "Sin objetivos",
     "createGoal": "Crear objetivo",
-    "createGoalFor": "Crear objetivo para {{name}}"
+    "createGoalFor": "Crear objetivo para {{name}}",
+    "openGoal": "Abrir objetivo: {{goal}}"
   },
   "enemies": {
     "intro": "Superar una oleada y cada baja dan puntos; cada turno omitido da {{skipped}}.",
