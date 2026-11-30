@@ -144,8 +144,11 @@
       "empty": "Ranura vacía",
       "rarity": "{{to}} supera a {{from}}",
       "level": "Nv. {{to}} supera a Nv. {{from}}",
-      "chance": "{{to}} % de probabilidad supera a {{from}} %"
+      "chance": "{{to}} % de probabilidad supera a {{from}} %",
+      "power": "Suma el mayor poder"
     },
+    "powerGain": "+{{gain}} de poder",
+    "crits": "Críticos por ataque de {{hits}} golpes: {{from}} → {{to}}",
     "locked": "Cuando se abra la tercera ranura con Raro 4 estrellas",
     "none": {
       "title": "Nada que equipar ahora",
@@ -170,8 +173,9 @@
     "itemHint": "Nv. {{level}} · {{rarity}}",
     "info": {
       "label": "Cómo funcionan las sugerencias",
-      "spares": "Las sugerencias solo usan objetos sobrantes que ya tienes. Se llenan las ranuras vacías de cada personaje y los objetos equipados se cambian por un sobrante mejor: primero mayor rareza, luego mayor nivel y luego mayor probabilidad de crítico o bloqueo.",
+      "spares": "Las sugerencias solo usan objetos sobrantes que ya tienes. Se llenan las ranuras vacías de cada personaje y los objetos equipados se cambian por el sobrante que más poder suma. El poder cuenta los golpes del personaje: los críticos se encadenan, un golpe solo puede ser crítico si el anterior lo fue. Por eso los personajes con muchos golpes suelen ganar más con mayor probabilidad de crítico que con críticos más grandes. Si el poder no está disponible, gana la mayor rareza, luego el mayor nivel y luego la mayor probabilidad de crítico o bloqueo.",
       "order": "Tus personajes más avanzados eligen primero, y cada sobrante va a un solo personaje. Los objetos míticos equipados se quedan. Los personajes que más ganan aparecen primero.",
+      "block": "Los objetos de bloqueo no sirven contra el daño psíquico, que no se puede bloquear.",
       "lockedLabel": "Sobre las ranuras bloqueadas",
       "locked": "La tercera ranura de objeto se abre con Raro 4 estrellas. Un potenciador también necesita antes un objeto en su ranura base: un potenciador de crítico necesita un objeto de crítico, y uno de bloqueo un objeto de bloqueo. Activa Mostrar ranuras bloqueadas en Filtros para planificar.",
       "relicsLabel": "Sobre las reliquias",

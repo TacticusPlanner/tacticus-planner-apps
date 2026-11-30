@@ -144,8 +144,11 @@
       "empty": "Emplacement vide",
       "rarity": "{{to}} bat {{from}}",
       "level": "Niv. {{to}} bat niv. {{from}}",
-      "chance": "{{to}} % de chance bat {{from}} %"
+      "chance": "{{to}} % de chance bat {{from}} %",
+      "power": "Ajoute le plus de puissance"
     },
+    "powerGain": "+{{gain}} puissance",
+    "crits": "Critiques par attaque de {{hits}} coups : {{from}} → {{to}}",
     "locked": "Quand le troisième emplacement s'ouvre à Rare 4 étoiles",
     "none": {
       "title": "Rien à équiper pour l'instant",
@@ -170,8 +173,9 @@
     "itemHint": "Niv. {{level}} · {{rarity}}",
     "info": {
       "label": "Comment marchent les suggestions",
-      "spares": "Les suggestions n'utilisent que les objets en surplus que vous possédez déjà. Les emplacements vides de chaque personnage sont remplis, et les objets portés sont échangés contre un meilleur surplus : d'abord une rareté plus haute, puis un niveau plus haut, puis une meilleure chance de critique ou de blocage.",
+      "spares": "Les suggestions n'utilisent que les objets en surplus que vous possédez déjà. Les emplacements vides de chaque personnage sont remplis, et les objets portés sont échangés contre le surplus qui ajoute le plus de puissance. La puissance tient compte des coups du personnage : les critiques s'enchaînent, un coup ne peut être critique que si le précédent l'était. Les personnages qui frappent souvent gagnent donc en général plus avec une meilleure chance de critique qu'avec de plus gros critiques. Sans puissance disponible, la rareté la plus haute l'emporte, puis le niveau, puis la chance de critique ou de blocage.",
       "order": "Vos personnages les plus avancés choisissent en premier, et chaque surplus ne va qu'à un personnage. Les objets mythiques portés restent. Les personnages qui gagnent le plus sont en tête.",
+      "block": "Les objets de blocage ne servent à rien contre les dégâts psychiques, qui ne peuvent pas être bloqués.",
       "lockedLabel": "À propos des emplacements verrouillés",
       "locked": "Le troisième emplacement d'objet s'ouvre à Rare 4 étoiles. Un booster demande aussi d'abord un objet dans son emplacement de base : un booster de critique un objet de critique, un booster de blocage un objet de blocage. Activez Afficher les emplacements verrouillés dans les filtres pour anticiper.",
       "relicsLabel": "À propos des reliques",

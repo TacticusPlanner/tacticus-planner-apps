@@ -79,6 +79,7 @@ export function ItemsSuggestionsTab() {
           >
             <p>{t("suggestions.info.spares")}</p>
             <p>{t("suggestions.info.order")}</p>
+            <p>{t("suggestions.info.block")}</p>
           </InfoPopover>
         }
         query={query}

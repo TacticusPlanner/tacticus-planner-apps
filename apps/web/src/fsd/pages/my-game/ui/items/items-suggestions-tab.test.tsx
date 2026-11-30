@@ -40,7 +40,9 @@ const suggestions: ItemSuggestions<EquipmentStorageModel> = {
           current: { itemId: knife.id, level: 3 },
           next: { itemId: sword.id, level: 1 },
           reason: { kind: "rarity", from: "Rare", to: "Epic" },
-          gain: 100,
+          gain: 120,
+          power: { from: 16_672, to: 16_792 },
+          crits: { hits: 6, from: 0.35, to: 0.69 },
         },
         {
           slotIndex: 2,
@@ -94,7 +96,10 @@ describe("ItemsSuggestionsTab", () => {
     expect(within(card).getByText("Marneus Calgar")).toBeInTheDocument()
     expect(within(card).getAllByTestId("item-suggestion")).toHaveLength(1)
     expect(card).toHaveTextContent("Swap Knife Lv 3 for Sword Lv 1")
-    expect(card).toHaveTextContent("Epic beats Rare")
+    expect(card).toHaveTextContent("Epic beats Rare · +120 Power")
+    expect(within(card).getByTestId("item-suggestion-crits")).toHaveTextContent(
+      "Crits per 6-hit attack: 0.35 → 0.69"
+    )
     // The items are named in their icons' hints, with the stat change beside them.
     expect(
       within(card).getByRole("button", { name: "Knife, Lv 3 · Rare" })
@@ -132,6 +137,9 @@ describe("ItemsSuggestionsTab", () => {
     await user.click(
       screen.getByRole("button", { name: "How suggestions work" })
     )
+    expect(
+      await screen.findByText(/Block items do nothing against Psychic damage/)
+    ).toBeInTheDocument()
     expect(
       await screen.findByRole("link", { name: "Read more on the wiki" })
     ).toHaveAttribute("href", "https://tacticus.wiki.gg/wiki/Equipment")
