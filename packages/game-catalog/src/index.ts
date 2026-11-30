@@ -225,6 +225,7 @@ export {
   guildXpIcon,
   mythicSalvageIcon,
   salvageIcon,
+  gemIcon,
   raidTicketIcon,
   mowAmmoIcon,
   xpBookIcon,

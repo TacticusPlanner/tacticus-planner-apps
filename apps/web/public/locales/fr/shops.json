@@ -47,6 +47,8 @@
     "energy": "Énergie",
     "generic": "{{name}}",
     "mowAmmo": "Munitions de machine de guerre",
+    "gems": "Sombreroche",
+    "raidTickets": "Tickets de raid",
     "alliance": {
       "Chaos": "Chaos",
       "Imperial": "Impérium",

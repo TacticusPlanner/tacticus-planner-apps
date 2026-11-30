@@ -18,6 +18,8 @@ import {
   curatedAssetUrl,
   datamineAssetUrl,
   goldIcon,
+  gemIcon,
+  raidTicketIcon,
 } from "@workspace/game-catalog"
 import type { GameIcon } from "@workspace/game-catalog"
 import { unitIdSchema } from "@workspace/game-domain"
@@ -378,6 +380,18 @@ export function shopRewardDisplay(
       kind: "other",
       iconUrl: energyIcon(),
       label: t("shops:reward.energy"),
+    }
+  }
+
+  if (rewardType === "gems") {
+    return { kind: "other", iconUrl: gemIcon(), label: t("shops:reward.gems") }
+  }
+
+  if (rewardType === "raidTicket") {
+    return {
+      kind: "other",
+      iconUrl: raidTicketIcon(),
+      label: t("shops:reward.raidTickets"),
     }
   }
 

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
 
-import { EmptyState } from "@/shared/ui"
+import { EmptyState, EntityIcon } from "@/shared/ui"
 import {
   RewardText,
   rewardAmount,
@@ -59,8 +59,15 @@ function OfferCard({ offer }: { offer: SurvivalOffer }) {
           .map((reward) => (
             <li key={reward.type}>
               {reward.type === "seasonalEcBonus" ? (
-                <span className="text-xs">
-                  {t("offers.currencyBonus", { pct: reward.min })}
+                <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                  <EntityIcon
+                    alt=""
+                    size="icon"
+                    src={format.currencyIcon(event.currency)}
+                  />
+                  <span className="font-semibold text-foreground">
+                    {t("offers.currencyBonus", { pct: reward.min })}
+                  </span>
                 </span>
               ) : (
                 <RewardText format={format} rewards={[reward]} />
