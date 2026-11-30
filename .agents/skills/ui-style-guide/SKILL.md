@@ -229,8 +229,17 @@ by the page. The same on mouse and touch.
   switching layout keeps the same icon. A plain list row (Reclaim, a suggestion
   row) that leads with the item and carries its details also uses `icon-2xl`;
   `icon-lg` stays for compact rows where the item is one column among many.
-- Item icons at `icon-lg` and `icon-2xl` sit on their rarity frame
-  (`ui_frame_upgrades_*`); `icon` items next to text never have a frame.
+- Items and upgrade materials are always drawn as the game draws them, at
+  every size and in every place (lists, tables, tiles, rewards, shops, the
+  command palette): an upgrade on its background plate with its rarity frame
+  (and the crafted badge), an item with its rarity frame (and the relic frame
+  on a relic). Use `UpgradeIcon` (`@/shared/ui`) and `ItemIcon`
+  (`@/shared/equipment`) with the rarity from the catalog; where a prop takes
+  an icon value (`GameIcon`: reward rows, search results), use
+  `upgradeLayeredIcon` / `equipmentLayeredIcon` (`@workspace/game-catalog`).
+  Never render `UpgradeIcons.icon()` or `EquipmentIcons.icon()` on its own,
+  or put the bare art in a box of its own (a coloured border, `bg-muted`).
+  Slot-type and crafted-badge glyphs in filters are labels, not item art.
 - Portrait badges: `portrait-sm` shows one (rank or stars), `portrait-md`
   two, `portrait-lg` and up all.
 - When a game entity has an icon (unit, faction, alliance, rarity, rank,

@@ -1,8 +1,8 @@
 import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import {
-  EquipmentIcons,
-  UpgradeIcons,
+  equipmentLayeredIcon,
+  upgradeLayeredIcon,
   characterIcon,
   mowIcon,
   raidBossPortrait,
@@ -160,7 +160,10 @@ export function useEntitySearchIndex({
         name,
         searchNames: [],
         to: itemSearchPath(name, withMyItems),
-        iconSrc: EquipmentIcons.icon(record.id),
+        iconSrc: equipmentLayeredIcon(record.id, {
+          rarity: record.rarity,
+          isRelic: record.isRelic,
+        }),
       })
     }
     for (const record of upgradeRecords ?? []) {
@@ -172,7 +175,10 @@ export function useEntitySearchIndex({
         name,
         searchNames: [],
         to: upgradeSearchPath(name),
-        iconSrc: UpgradeIcons.icon(record.id),
+        iconSrc: upgradeLayeredIcon(record.id, {
+          rarity: record.rarity,
+          crafted: record.craftable,
+        }),
       })
     }
     return entities

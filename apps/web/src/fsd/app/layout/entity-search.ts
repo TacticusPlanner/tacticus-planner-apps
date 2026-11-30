@@ -1,3 +1,5 @@
+import type { GameIcon } from "@workspace/game-catalog"
+
 import { matchTier } from "./match-tier"
 
 /** The kinds of game entity navigation search finds, in the order their groups are listed. */
@@ -24,7 +26,8 @@ export interface SearchEntity {
   searchNames: readonly string[]
   /** The entity's page. */
   to: string
-  iconSrc?: string
+  /** A portrait URL, or an item or upgrade drawn as the game does (art, background, frame). */
+  iconSrc?: GameIcon
 }
 
 /** At most this many entities are listed per kind. */

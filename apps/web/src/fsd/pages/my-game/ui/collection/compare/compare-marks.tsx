@@ -1,6 +1,5 @@
 import type { ReactNode } from "react"
-import { abilityIcon, EquipmentIcons, rankIcon } from "@workspace/game-catalog"
-import { equipmentIdSchema } from "@workspace/game-domain"
+import { abilityIcon, rankIcon } from "@workspace/game-catalog"
 import type { Progression, Rank } from "@workspace/game-domain"
 import { cn } from "@workspace/ui/lib/utils"
 import {
@@ -9,6 +8,8 @@ import {
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
 
+import { ItemIcon } from "@/shared/equipment"
+import { toById, useCatalogDataset } from "@/shared/local-data"
 import { CompactProgression, EntityIcon } from "@/shared/ui"
 
 import type { ProgressionPart } from "../../../model/compare-chips"
@@ -89,7 +90,7 @@ export function AbilityMark({ abilityId }: { abilityId: string }) {
   )
 }
 
-/** An item's icon with its level in the corner, as the unit tiles draw equipped items. */
+/** An item as the game draws it (art and rarity frame), with its level in the corner. */
 export function ItemMark({
   equipmentId,
   level,
@@ -97,17 +98,13 @@ export function ItemMark({
   equipmentId: string
   level: number
 }) {
+  const read = useCatalogDataset("equipment", toById)
+  const item = read.status === "ready" ? read.data.get(equipmentId) : undefined
   return (
-    <span className="relative inline-flex size-8 shrink-0 overflow-hidden rounded-sm border bg-muted">
-      <EntityIcon
-        alt=""
-        src={EquipmentIcons.icon(equipmentIdSchema.parse(equipmentId))}
-        fallback={EquipmentIcons.fallback}
-        className="size-full object-contain"
-      />
-      <span className="absolute right-0.5 bottom-0 text-2xs leading-none font-bold text-white tabular-nums [text-shadow:0_0_2px_black]">
-        {level}
-      </span>
-    </span>
+    <ItemIcon
+      item={item ?? { id: equipmentId, rarity: undefined, isRelic: false }}
+      level={level}
+      size="icon-lg"
+    />
   )
 }

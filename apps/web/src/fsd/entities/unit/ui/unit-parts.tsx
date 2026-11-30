@@ -1,41 +1,27 @@
-import type { CSSProperties } from "react"
 import { useTranslation } from "react-i18next"
-import { EquipmentIcons, shardIcon } from "@workspace/game-catalog"
-import { cn } from "@workspace/ui/lib/utils"
+import { shardIcon } from "@workspace/game-catalog"
 
+import { ItemIcon } from "@/shared/equipment"
 import { EntityIcon } from "@/shared/ui"
 
 import type { UnitTileEquipment, UnownedUnitTileData } from "../model/types"
-import { outlinedText, rarityColor } from "./unit-styles"
 
 // The pieces a unit's Cards tile and its Roster row draw the same way.
 
-/** An equipped item: its icon in a frame of its rarity colour, with the item level. */
+/** An equipped item as the game draws it (art and rarity frame, the relic frame on a relic), with
+ *  the item level in the corner. */
 export function EquipmentSlot({ item }: { item: UnitTileEquipment }) {
-  const style: CSSProperties | undefined = item.rarity
-    ? { borderColor: rarityColor(item.rarity) }
-    : undefined
-
   return (
-    <span
-      className="relative h-6 overflow-hidden rounded-sm border-2 bg-muted"
-      style={style}
-      data-testid="unit-tile-item"
-    >
-      <EntityIcon
-        src={EquipmentIcons.icon(item.equipmentId)}
-        fallback={EquipmentIcons.fallback}
-        alt=""
-        className="absolute inset-0 m-auto size-full object-contain"
+    <span className="mx-auto inline-flex" data-testid="unit-tile-item">
+      <ItemIcon
+        item={{
+          id: item.equipmentId,
+          rarity: item.rarity,
+          isRelic: item.isRelic,
+        }}
+        level={item.level}
+        size="icon-md"
       />
-      <span
-        className={cn(
-          "absolute right-px bottom-0 text-xs leading-none font-bold text-overlay-foreground tabular-nums",
-          outlinedText
-        )}
-      >
-        {item.level}
-      </span>
     </span>
   )
 }

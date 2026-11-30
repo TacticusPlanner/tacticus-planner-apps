@@ -89,7 +89,11 @@ export { damageTypeIcon } from "./damage-type"
 export { unitEffectIcon, type UnitEffectIcon } from "./unit-effect"
 export { tileIcon, type TileIcon } from "./tile"
 export { medalIcon, milestoneMedalIcon, type MilestoneMedal } from "./medal"
-export { equipmentSlotIcon, EquipmentIcons } from "./equipment"
+export {
+  equipmentLayeredIcon,
+  equipmentSlotIcon,
+  EquipmentIcons,
+} from "./equipment"
 export { statIcon, type StatIconKind } from "./stat"
 export {
   heroStarIcon,

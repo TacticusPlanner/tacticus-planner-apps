@@ -88,6 +88,7 @@ export {
   milestoneMedalIcon,
   equipmentSlotIcon,
   EquipmentIcons,
+  equipmentLayeredIcon,
   statIcon,
   progressionVisual,
   starsVisual,

@@ -298,6 +298,7 @@ export {
   milestoneMedalIcon,
   equipmentSlotIcon,
   EquipmentIcons,
+  equipmentLayeredIcon,
   statIcon,
   type StatIconKind,
   progressionVisual,

@@ -13,7 +13,7 @@ import {
 } from "@workspace/ui/components/command"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { EmptyState } from "@/shared/ui"
+import { EmptyState, EntityIcon } from "@/shared/ui"
 
 import { matchesNavPath } from "./find-active-child"
 
@@ -610,6 +610,17 @@ function goalUnitOf(unit: SearchEntity): GoalUnit {
 
 /** A game entity's round portrait, or its initial when it has none. */
 function EntityPortrait({ entity }: { entity: SearchEntity }) {
+  // An item or upgrade keeps the game's background and frame (ui-style-guide: item and upgrade icons).
+  if (typeof entity.iconSrc === "object") {
+    return (
+      <EntityIcon
+        alt=""
+        className="-my-0.5 shrink-0"
+        size="icon-md"
+        src={entity.iconSrc}
+      />
+    )
+  }
   if (entity.iconSrc) {
     return (
       <img

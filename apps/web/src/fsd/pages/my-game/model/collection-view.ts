@@ -110,7 +110,10 @@ export interface CollectionCatalog {
   mows: CatalogMow[]
   unlockShardCosts: Pick<UnlockShardCostStorageModel, "rarity" | "shards">[]
   /** Only the rarity is read, to frame each equipped item. */
-  equipmentRarity: ReadonlyMap<string, Pick<EquipmentStorageModel, "rarity">>
+  equipmentRarity: ReadonlyMap<
+    string,
+    Pick<EquipmentStorageModel, "rarity" | "isRelic">
+  >
 }
 
 export interface CollectionLabels {
@@ -580,6 +583,7 @@ function ownedCharacterRow(
         equipment: record.equippedItems.map((item) => ({
           equipmentId: item.equipmentId,
           rarity: catalog.equipmentRarity.get(item.equipmentId)?.rarity,
+          isRelic: catalog.equipmentRarity.get(item.equipmentId)?.isRelic,
           level: item.level,
         })),
         shards: record.shards,
