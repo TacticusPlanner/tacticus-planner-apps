@@ -5,6 +5,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import {
   FilteredOutNotice,
   MaterialDetailsProvider,
+  TODAY_PLAN_ID,
 } from "@/features/daily-raids"
 import { LockedNodesOf } from "@/features/goal-planning"
 import type { DailyRaidsViewModel } from "@/features/daily-raids"
@@ -58,10 +59,7 @@ export function TodayDashboard({
   // Bonus raids take the plan's place once the energy limit is spent, and whenever the plan shows no
   // node (empty, or every node raided out) but bonus raids are left (as the old lanes showed only
   // Bonus raids then).
-  const bonusInPlanArea =
-    view !== undefined &&
-    (view.selection.energyLimitReached ||
-      (view.planNodeCount === 0 && view.selection.bonusEntries.length > 0))
+  const bonusInPlanArea = view !== undefined && view.selection.bonusReplacesPlan
   const bonusBeside =
     view !== undefined &&
     !bonusInPlanArea &&
@@ -94,9 +92,11 @@ export function TodayDashboard({
           )}
           data-testid="today-grid"
         >
+          {/* Home's "Open today's raids" on a phone scrolls here (`useTodayPlanJump`). */}
           <div
-            className="min-w-0 @2xl:col-span-2"
+            className="min-w-0 scroll-mt-[calc(var(--mobile-header-height)+1rem)] md:scroll-mt-4 @2xl:col-span-2"
             data-testid="today-plan-area"
+            id={TODAY_PLAN_ID}
           >
             {bonusInPlanArea ? (
               bonusCard(true)

@@ -872,6 +872,7 @@
       "error": "Die heutigen Raids konnten nicht geladen werden.",
       "noGoals": "Noch keine aktiven Ziele. Füge Ziele hinzu, um deine Raids zu planen.",
       "limitReached": "Tägliches Energielimit erreicht – Bonus-Raids:",
+      "planDone": "Nichts mehr im heutigen Plan – Bonus-Raids:",
       "openToday": "Heutige Raids öffnen",
       "showMore_one": "{{count}} weitere anzeigen",
       "showMore_other": "{{count}} weitere anzeigen",
