@@ -164,7 +164,9 @@
         "hasRelic": "Wears a relic",
         "notOwned": "Not owned"
       }
-    }
+    },
+    "emptySlot": "Empty slot",
+    "itemHint": "Lv {{level}} · {{rarity}}"
   },
   "reclaim": {
     "toolbar": {

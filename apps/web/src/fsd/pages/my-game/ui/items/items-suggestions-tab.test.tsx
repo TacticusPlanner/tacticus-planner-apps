@@ -11,7 +11,9 @@ import { ItemsSuggestionsTab } from "./items-suggestions-tab"
 const asItem = (item: ReturnType<typeof testItem>) =>
   item as unknown as EquipmentStorageModel
 const knife = asItem(testItem("X_Crit_R001", { name: "Knife", rarity: "Rare" }))
-const sword = asItem(testItem("X_Crit_E001", { name: "Sword", rarity: "Epic" }))
+const sword = asItem(
+  testItem("X_Crit_E001", { name: "Sword", rarity: "Epic", chance: 30 })
+)
 const armour = asItem(
   testItem("X_Def_R001", { name: "Carapace", type: "I_Defensive" })
 )
@@ -93,6 +95,16 @@ describe("ItemsSuggestionsTab", () => {
     expect(within(card).getAllByTestId("item-suggestion")).toHaveLength(1)
     expect(card).toHaveTextContent("Swap Knife Lv 3 for Sword Lv 1")
     expect(card).toHaveTextContent("Epic beats Rare")
+    // The items are named in their icons' hints, with the stat change beside them.
+    expect(
+      within(card).getByRole("button", { name: "Knife, Lv 3 · Rare" })
+    ).toBeInTheDocument()
+    expect(
+      within(card).getByRole("button", { name: "Sword, Lv 1 · Epic" })
+    ).toBeInTheDocument()
+    expect(within(card).getByTestId("item-suggestion-stats")).toHaveTextContent(
+      "Crit chance +10%"
+    )
 
     await user.click(screen.getByRole("button", { name: "Filters" }))
     await user.click(

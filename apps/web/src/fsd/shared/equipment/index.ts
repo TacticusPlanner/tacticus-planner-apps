@@ -10,12 +10,14 @@ export {
   compareByRarityThenLevel,
   isPercentStat,
   itemChanceAt,
+  itemStatDeltas,
   itemStatsAt,
   maxItemLevel,
   reclaimValue,
   scaleCost,
   upgradeCost,
   type ItemCost,
+  type ItemStatDelta,
   type LadderItem,
 } from "./item-levels"
 export { itemLibraryPath } from "./item-path"

@@ -164,7 +164,9 @@
         "hasRelic": "Lleva una reliquia",
         "notOwned": "No lo tienes"
       }
-    }
+    },
+    "emptySlot": "Ranura vacía",
+    "itemHint": "Nv. {{level}} · {{rarity}}"
   },
   "reclaim": {
     "toolbar": {

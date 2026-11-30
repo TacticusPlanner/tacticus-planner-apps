@@ -4,6 +4,7 @@ import {
   clampItemLevel,
   compareByRarityThenLevel,
   itemChanceAt,
+  itemStatDeltas,
   itemStatsAt,
   reclaimValue,
   upgradeCost,
@@ -159,6 +160,48 @@ describe("levels and stats", () => {
       { rarity: "Legendary", level: 1 },
       { rarity: "Epic", level: 9 },
       { rarity: "Epic", level: 3 },
+    ])
+  })
+})
+
+describe("itemStatDeltas", () => {
+  const rareKnife: LadderItem = {
+    ...epicKnife,
+    rarity: "Rare",
+    levels: [{ stats: { critChance: 30, critDamage: 250 } }],
+  }
+
+  it("is the next copy's change over the current one, unchanged stats left out", () => {
+    expect(
+      itemStatDeltas(
+        { item: rareKnife, level: 1 },
+        { item: epicKnife, level: 2 }
+      )
+    ).toEqual([
+      { stat: "critChance", delta: 5 },
+      { stat: "critDamage", delta: 3 },
+    ])
+    expect(
+      itemStatDeltas(
+        { item: epicKnife, level: 1 },
+        { item: epicKnife, level: 3 }
+      )
+    ).toEqual([{ stat: "critDamage", delta: 102 }])
+  })
+
+  it("counts an empty slot as zero, and keeps a loss", () => {
+    expect(itemStatDeltas(undefined, { item: rareKnife, level: 1 })).toEqual([
+      { stat: "critChance", delta: 30 },
+      { stat: "critDamage", delta: 250 },
+    ])
+    expect(
+      itemStatDeltas(
+        { item: epicKnife, level: 9 },
+        { item: rareKnife, level: 1 }
+      )
+    ).toEqual([
+      { stat: "critChance", delta: -5 },
+      { stat: "critDamage", delta: -360 },
     ])
   })
 })

@@ -164,7 +164,9 @@
         "hasRelic": "Trägt ein Relikt",
         "notOwned": "Nicht im Besitz"
       }
-    }
+    },
+    "emptySlot": "Leerer Platz",
+    "itemHint": "St. {{level}} · {{rarity}}"
   },
   "reclaim": {
     "toolbar": {

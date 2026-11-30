@@ -6,8 +6,19 @@ import type { Rarity } from "@workspace/game-domain"
 
 import { numberFormat } from "@/shared/lib"
 import { UnitPortrait } from "@/entities/unit"
-import { ItemIcon } from "@/shared/equipment"
-import { CountBadge, EntityIcon, ListDivider, TruncatedText } from "@/shared/ui"
+import {
+  ItemIcon,
+  isPercentStat,
+  itemStatDeltas,
+  itemStatsAt,
+} from "@/shared/equipment"
+import {
+  CountBadge,
+  EntityIcon,
+  HintTrigger,
+  ListDivider,
+  TruncatedText,
+} from "@/shared/ui"
 
 import type {
   CharacterSuggestions,
@@ -99,7 +110,22 @@ function useReasonText() {
   }
 }
 
-/** The item in a slot now, or an empty dashed frame. */
+/** An item's stats at a level, one per line, for its hint. */
+function useStatLines() {
+  const { t, i18n } = useTranslation("library")
+  const format = numberFormat(i18n.language, { maximumFractionDigits: 1 })
+  return (stats: Readonly<Record<string, number>>, signed = false) =>
+    Object.entries(stats).map(([stat, value]) => ({
+      stat,
+      label: t(`characterUnit.glance.itemStats.${stat}`, {
+        defaultValue: stat,
+      }),
+      value: `${signed && value > 0 ? "+" : ""}${format.format(value)}${isPercentStat(stat) ? "%" : ""}`,
+    }))
+}
+
+/** The item in a slot (now, or suggested) with its name, level, rarity and stats in a hint, or an
+ *  empty dashed frame named "Empty slot". */
 function SlotItem({
   copy,
   context,
@@ -107,19 +133,93 @@ function SlotItem({
   copy: ItemCopy | undefined
   context: SuggestionsContext
 }) {
+  const { t } = useTranslation(["myItems", "progression"])
+  const statLines = useStatLines()
   const item = copy ? context.itemOf(copy.itemId) : undefined
   if (!copy || !item) {
     return (
-      <span
-        aria-hidden="true"
-        className="size-icon-lg shrink-0 rounded-md border-2 border-dashed"
-      />
+      <HintTrigger label={t("suggestions.emptySlot")}>
+        <span
+          aria-hidden="true"
+          className="size-icon-2xl shrink-0 rounded-md border-2 border-dashed"
+        />
+      </HintTrigger>
     )
   }
-  return <ItemIcon item={item} level={copy.level} size="icon-lg" />
+  const name = context.itemName(item)
+  const summary = t("suggestions.itemHint", {
+    level: copy.level,
+    rarity: t(`progression:rarities.${item.rarity}`, {
+      defaultValue: item.rarity,
+    }),
+  })
+  const lines = statLines(itemStatsAt(item, copy.level))
+  return (
+    <HintTrigger
+      hint={
+        <span className="grid gap-1">
+          <span className="font-medium">{name}</span>
+          <span>{summary}</span>
+          {lines.map((line) => (
+            <span className="tabular-nums" key={line.stat}>
+              {line.label} {line.value}
+            </span>
+          ))}
+        </span>
+      }
+      label={`${name}, ${summary}`}
+    >
+      <ItemIcon item={item} level={copy.level} size="icon-2xl" />
+    </HintTrigger>
+  )
 }
 
-/** One slot: what it holds, the spare to put in, and why it's better. */
+/** How each stat changes with the suggested copy: gains in the success colour, losses in the
+ *  destructive one, each with its sign. */
+function StatDeltas({
+  suggestion,
+  current,
+  next,
+}: {
+  suggestion: Suggestion
+  current: Item | undefined
+  next: Item
+}) {
+  const statLines = useStatLines()
+  const deltas = itemStatDeltas(
+    suggestion.current && current
+      ? { item: current, level: suggestion.current.level }
+      : undefined,
+    { item: next, level: suggestion.next.level }
+  )
+  if (deltas.length === 0) return null
+  const lines = statLines(
+    Object.fromEntries(deltas.map(({ stat, delta }) => [stat, delta])),
+    true
+  )
+  return (
+    <span
+      className="flex flex-wrap gap-x-3 gap-y-0.5 text-sm font-medium tabular-nums"
+      data-testid="item-suggestion-stats"
+    >
+      {lines.map((line, index) => (
+        <span
+          className={
+            (deltas[index]?.delta ?? 0) > 0
+              ? "text-success-foreground"
+              : "text-destructive"
+          }
+          key={line.stat}
+        >
+          {line.label} {line.value}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/** One slot: what it holds and the spare to put in (named in their hints), how the stats change,
+ *  and why it's better. The full "Swap … for …" stays for screen readers. */
 function SuggestionRow({
   suggestion,
   context,
@@ -157,7 +257,8 @@ function SuggestionRow({
         <SlotItem context={context} copy={suggestion.next} />
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-sm font-medium">{title}</span>
+        <span className="sr-only">{title}</span>
+        <StatDeltas current={current} next={next} suggestion={suggestion} />
         <span className="flex items-center gap-1 text-xs text-muted-foreground">
           <EntityIcon
             alt=""

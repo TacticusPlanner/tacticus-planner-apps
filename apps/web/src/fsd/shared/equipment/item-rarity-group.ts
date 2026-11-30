@@ -12,11 +12,14 @@ export const itemRarityGroup = (item: {
   isRelic: boolean
 }): ItemRarityGroup => (item.isRelic ? RELIC_GROUP : item.rarity)
 
+const groupRank = (key: string) =>
+  key === RELIC_GROUP ? Number.POSITIVE_INFINITY : rarityRank(key as Rarity)
+
 /** Relics first, then the highest rarity. */
 export function compareItemRarityGroups(a: string, b: string): number {
-  const rank = (key: string) =>
-    key === RELIC_GROUP ? Number.POSITIVE_INFINITY : rarityRank(key as Rarity)
-  return rank(b) === rank(a) ? 0 : rank(b) > rank(a) ? 1 : -1
+  const rankA = groupRank(a)
+  const rankB = groupRank(b)
+  return rankA === rankB ? 0 : rankB > rankA ? 1 : -1
 }
 
 /** The rarity whose icon heads a rarity group: relics reuse Mythic's. */
