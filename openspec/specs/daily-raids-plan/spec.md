@@ -250,6 +250,28 @@ Hovering a material cell on desktop SHALL show a tooltip with the localized mate
 - **WHEN** the user taps a material cell below the 768px breakpoint
 - **THEN** the same details open in a bottom sheet titled with the material's name, with no tooltip
 
+### Requirement: Material details say when the plan is done farming it
+
+The material details (Plan > Schedule cells, the material icons of Dailies > Raids and Home's Daily raids, and Plan > Insights) SHALL show, below the have / need and "Needed by" lines, one line on what the plan does for the material:
+
+- "In your plan: done by <date> · N raids · N energy" when the plan raids it: the date of the last plan day on which a raid farms it (items farmed above zero), and the raids and energy summed over every plan day that farms it.
+- "In your plan: can't be farmed", with the block reason beneath, when a goal in the plan is blocked on it (a blocker names it, or the goal is blocked as a whole while it raids the material).
+- "Not in your plan" when the plan never raids it.
+
+The plan SHALL be the page's own run (the selected project's on Raids, Schedule and Home); Insights passes its own estimate (`goals-insights-materials`).
+
+#### Scenario: A material the plan raids
+
+- **GIVEN** a plan that raids Ceramite 1,240 times for 7,440 energy, last on January 9
+- **WHEN** the player opens Ceramite's details
+- **THEN** they show "In your plan: done by Jan 9 · 1,240 raids · 7,440 energy"
+
+#### Scenario: A material the plan doesn't raid
+
+- **GIVEN** a plan that never raids Ceramite
+- **WHEN** the player opens Ceramite's details
+- **THEN** they show "Not in your plan"
+
 ### Requirement: Material details list every source
 
 The material details (Plan > Schedule cells, and the material icons of Dailies > Raids and Home's Daily raids, see `daily-raids-today` "Material icons open their details") SHALL list, for an upgrade material or character shards, under "Also available from", the resource's other catalog sources in three separately labelled groups, each omitted when empty:

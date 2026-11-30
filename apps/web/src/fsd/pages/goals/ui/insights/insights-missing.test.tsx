@@ -1,6 +1,7 @@
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
+import type { MaterialPlanEstimate } from "@/entities/goal-farming"
 import type { PlanUpgradeMaterial } from "@/features/goal-planning"
 import { render, screen, within } from "@/test/render"
 
@@ -21,8 +22,7 @@ const upgrade = (
   rarity: string,
   required: number,
   missing: number,
-  days = 0,
-  energyToClear = 0
+  plan?: MaterialPlanEstimate
 ) =>
   ({
     id,
@@ -30,10 +30,20 @@ const upgrade = (
     rarity,
     required,
     missing,
-    days,
-    energyToClear,
+    days: 0,
+    energyToClear: 0,
+    plan,
     goalIds: ["g1"],
   }) as PlanUpgradeMaterial
+
+const planned = (raids: number, energy: number): MaterialPlanEstimate => ({
+  status: "Planned",
+  firstDay: 1,
+  lastDay: 12,
+  doneDate: "2026-01-12",
+  raids,
+  energy,
+})
 
 describe("InsightsMissing", () => {
   it("groups the missing resources by kind, then by alliance", () => {
@@ -114,8 +124,11 @@ describe("InsightsMissing", () => {
         missing={empty}
         totals={{ upgradesByRarity: {}, shards: 30, mythicShards: 0 }}
         upgrades={[
-          upgrade("plasma", "Epic", 6, 6, 4.2, 900),
-          upgrade("purity", "Common", 40, 12, 2, 420),
+          upgrade("plasma", "Epic", 6, 6, planned(90, 900.4)),
+          upgrade("purity", "Common", 40, 12, {
+            status: "Blocked",
+            reason: "NoFarmLocation",
+          }),
           upgrade("seal", "Common", 10, 0),
         ]}
       />
@@ -128,10 +141,10 @@ describe("InsightsMissing", () => {
         .map((group) => group.getAttribute("aria-label"))
     ).toEqual(["Epic upgrades", "Common upgrades"])
     expect(screen.getByTestId("insights-upgrade-plasma")).toHaveTextContent(
-      "plasma65 d · 900 energy"
+      /^plasma6Done by Jan 12(, 2026)? · 90 raids · 900 energy$/
     )
     expect(screen.getByTestId("insights-upgrade-purity")).toHaveTextContent(
-      "purity122 d · 420 energy"
+      "purity12Can't be farmed"
     )
     expect(
       screen.queryByTestId("insights-upgrade-seal")
@@ -152,7 +165,7 @@ describe("InsightsMissing", () => {
     const props = {
       missing: { ...empty, gold: 500 },
       upgrades: [
-        upgrade("purity", "Common", 40, 12, 2, 420),
+        upgrade("purity", "Common", 40, 12, planned(1, 10)),
         upgrade("seal", "Common", 10, 0),
       ],
     }
@@ -163,7 +176,7 @@ describe("InsightsMissing", () => {
       "Total required"
     )
     expect(screen.getByTestId("insights-upgrade-purity")).toHaveTextContent(
-      "purity4012 missing2 d · 420 energy"
+      /^purity4012 missingDone by Jan 12(, 2026)? · 1 raid · 10 energy$/
     )
     expect(screen.getByTestId("insights-upgrade-seal")).toHaveTextContent(
       "seal10"

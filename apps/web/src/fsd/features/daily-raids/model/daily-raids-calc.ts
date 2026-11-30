@@ -26,6 +26,7 @@ import {
   estimateGoal,
   estimatePlanSchedule,
   estimateTodayRun,
+  materialPlanEstimates,
   relabelHreOutcomes,
 } from "@/entities/goal-farming"
 import type {
@@ -393,10 +394,11 @@ export function calculateDailyRaids(
         (id) => params.upgradesById.get(id as UpgradeId)?.rarity
       )
     : undefined
-  const blockedGoals = blockedGoalsOf(
-    goals,
-    relabelHreOutcomes(plan.outcomes, params.hreShardReasons ?? new Map())
+  const planOutcomes = relabelHreOutcomes(
+    plan.outcomes,
+    params.hreShardReasons ?? new Map()
   )
+  const blockedGoals = blockedGoalsOf(goals, planOutcomes)
   // Nothing to raid and nothing to explain: no plan. A goal blocked outright still gets a plan view
   // so its blockers are reported rather than silently dropped, and so does a filter that removed
   // every node (the filtered-out notice is the only way back to an unfiltered Today).
@@ -416,6 +418,11 @@ export function calculateDailyRaids(
     raidsLeftToday,
     planDays: plan.days,
     planSummary: plan.summary,
+    materialPlan: materialPlanEstimates({
+      days: plan.days,
+      outcomes: planOutcomes,
+      referenceDate: params.referenceDate ?? localToday(),
+    }),
     blockedGoals,
     filteredOut,
     eventFarm,

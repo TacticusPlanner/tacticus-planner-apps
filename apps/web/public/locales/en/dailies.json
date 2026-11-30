@@ -993,6 +993,10 @@
     "showMore_one": "Show {{count}} more",
     "showMore_other": "Show {{count}} more",
     "showFewer": "Show fewer",
-    "unavailable": "Today's raids aren't available for this material."
+    "unavailable": "Today's raids aren't available for this material.",
+    "planDone_one": "In your plan: done by {{date}} · {{raids}} raid · {{energy}} energy",
+    "planDone_other": "In your plan: done by {{date}} · {{raids}} raids · {{energy}} energy",
+    "planNone": "Not in your plan",
+    "planBlocked": "In your plan: can't be farmed"
   }
 }

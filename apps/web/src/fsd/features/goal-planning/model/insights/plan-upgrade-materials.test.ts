@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest"
 import type { UpgradeId } from "@workspace/game-domain"
 
-import type { EstimateResourceId } from "@/entities/goal-farming"
+import type {
+  EstimateResourceId,
+  MaterialPlanEstimate,
+} from "@/entities/goal-farming"
 import type { UpgradeWithFarmLocations } from "@/entities/rank-lookup"
 
 import { computePlanUpgradeMaterials } from "./plan-upgrade-materials"
@@ -38,6 +41,15 @@ const goalNeeds = [
   { goalId: "a2", priority: 3, needs: [need("shard:calgar", 50)] },
 ]
 
+const purityPlan = {
+  status: "Planned" as const,
+  firstDay: 4,
+  lastDay: 9,
+  doneDate: "2026-01-09",
+  raids: 42,
+  energy: 420,
+}
+
 describe("computePlanUpgradeMaterials", () => {
   const result = computePlanUpgradeMaterials({
     goalNeeds,
@@ -50,6 +62,7 @@ describe("computePlanUpgradeMaterials", () => {
       [need("purity", 0).id, { energyToClear: 420, days: 3 }],
       [need("plasma", 0).id, { energyToClear: 900, days: 5 }],
     ]),
+    materialPlanById: new Map([[need("purity", 0).id, purityPlan]]),
     upgradesById,
     inventoryUpgrades: [
       { upgradeId: "purity", amount: 45 },
@@ -78,6 +91,7 @@ describe("computePlanUpgradeMaterials", () => {
         missing: 12,
         energyToClear: 420,
         days: 3,
+        plan: purityPlan,
         goalIds: ["a"],
       },
     ])
@@ -88,5 +102,32 @@ describe("computePlanUpgradeMaterials", () => {
     expect(result.spareUpgrades).toEqual([
       { id: "seal", label: "seal", rarity: "Common", spare: 20 },
     ])
+  })
+
+  it("sorts within a rarity by when the plan is done with it, blocked first", () => {
+    const upgrades = computePlanUpgradeMaterials({
+      goalNeeds: [
+        {
+          goalId: "a",
+          priority: 1,
+          needs: [need("purity", 5), need("seal", 5), need("other", 5)],
+        },
+      ],
+      inScope: () => true,
+      missingById: new Map(),
+      // Standalone days say purity is the slowest; the plan reaches seal later.
+      costsById: new Map([
+        [need("purity", 0).id, { energyToClear: 900, days: 9 }],
+        [need("seal", 0).id, { energyToClear: 100, days: 1 }],
+      ]),
+      materialPlanById: new Map<EstimateResourceId, MaterialPlanEstimate>([
+        [need("purity", 0).id, purityPlan],
+        [need("seal", 0).id, { ...purityPlan, lastDay: 20 }],
+        [need("other", 0).id, { status: "Blocked", reason: "NoFarmLocation" }],
+      ]),
+      upgradesById: new Map([...upgradesById, upgrade("other", "Common")]),
+      inventoryUpgrades: [],
+    }).upgrades
+    expect(upgrades.map((item) => item.id)).toEqual(["other", "seal", "purity"])
   })
 })

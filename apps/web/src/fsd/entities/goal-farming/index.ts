@@ -16,6 +16,10 @@ export {
 } from "./lib/estimate-plan"
 export { goalRaidDuration } from "./lib/raid-duration"
 export {
+  materialPlanEstimates,
+  type MaterialPlanEstimate,
+} from "./lib/material-plan"
+export {
   calculateGoalFarmingStages,
   calculateGoalResourceNeed,
   createUnitCoverage,

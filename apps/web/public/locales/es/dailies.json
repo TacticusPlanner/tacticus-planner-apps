@@ -993,6 +993,10 @@
     "showMore_one": "Mostrar {{count}} más",
     "showMore_other": "Mostrar {{count}} más",
     "showFewer": "Mostrar menos",
-    "unavailable": "Las incursiones de hoy no están disponibles para este material."
+    "unavailable": "Las incursiones de hoy no están disponibles para este material.",
+    "planDone_one": "En tu plan: listo el {{date}} · {{raids}} incursión · {{energy}} de energía",
+    "planDone_other": "En tu plan: listo el {{date}} · {{raids}} incursiones · {{energy}} de energía",
+    "planNone": "No está en tu plan",
+    "planBlocked": "En tu plan: no se puede farmear"
   }
 }

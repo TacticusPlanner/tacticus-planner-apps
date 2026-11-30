@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Pressable } from "@workspace/ui/components/pressable"
 
+import type { MaterialPlanEstimate } from "@/entities/goal-farming"
 import { DetailsOverlay } from "@/shared/ui"
 
 import type { DailyRaidResourceVisual } from "../model/daily-raids.domain"
@@ -12,7 +13,8 @@ import { ResourceIcon } from "./resource-icon"
 
 /**
  * A material's icon outside the Raids pages (Plan > Insights): opens the same material details as
- * Raids, reading the project's plan run only once the details are open.
+ * Raids, reading the project's plan run only once the details are open. `plan` replaces that run's
+ * "In your plan" line, so the details agree with the page's own estimate (`null`: not in the plan).
  */
 export function PlannedMaterialDetails({
   projectId,
@@ -20,12 +22,14 @@ export function PlannedMaterialDetails({
   label,
   visual,
   LockedNodes,
+  plan,
 }: {
   projectId: string | null
   resourceId: string
   label: string
   visual: DailyRaidResourceVisual
   LockedNodes?: MaterialDetailsSource["LockedNodes"]
+  plan?: MaterialPlanEstimate | null
 }) {
   return (
     <DetailsOverlay
@@ -43,6 +47,7 @@ export function PlannedMaterialDetails({
     >
       <PlannedMaterialDetailsBody
         LockedNodes={LockedNodes}
+        plan={plan}
         projectId={projectId}
         resourceId={resourceId}
       />
@@ -54,10 +59,12 @@ function PlannedMaterialDetailsBody({
   projectId,
   resourceId,
   LockedNodes,
+  plan,
 }: {
   projectId: string | null
   resourceId: string
   LockedNodes?: MaterialDetailsSource["LockedNodes"]
+  plan?: MaterialPlanEstimate | null
 }) {
   const { t } = useTranslation("dailies")
   const raids = useDailyRaids(projectId ?? undefined)
@@ -82,6 +89,7 @@ function PlannedMaterialDetailsBody({
   }
   return (
     <TodaysMaterialDetails
+      plan={plan}
       resourceId={resourceId}
       source={{ raids, LockedNodes }}
       testId={`material-details-${resourceId}`}
