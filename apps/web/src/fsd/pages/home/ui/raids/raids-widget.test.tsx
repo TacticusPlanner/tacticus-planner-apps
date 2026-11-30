@@ -272,6 +272,35 @@ describe("RaidsWidget", () => {
     ).not.toBeInTheDocument()
   })
 
+  it("lists Bonus Raids in the plan's place once every plan node is raided out, as Today does", () => {
+    useDailyRaidsMock.mockReturnValue({
+      status: "ready",
+      today: { entries: [entry({ battleId: "node-1" })] },
+      bonus: { entries: [entry({ battleId: "node-bonus" })] },
+      dailyEnergy: 288,
+      realEnergyUsedToday: 120,
+      raidsLeftToday: { entries: [] },
+      attemptsLeftByBattle: new Map([["node-1" as BattleId, 0]]),
+      locationsByBattleId: new Map(),
+      resourceLabels: new Map(),
+      resourceVisuals: new Map(),
+      resourceTotals: new Map(),
+    })
+
+    render(<RaidsWidget />, { route: "/" })
+
+    expect(screen.getByTestId("home-raids-plan-done")).toHaveTextContent(
+      "home.raids.planDone"
+    )
+    expect(
+      screen.queryByTestId("home-raids-energy-limit-reached")
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByTestId("home-raid-location-node-bonus")
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId("home-raids-empty")).not.toBeInTheDocument()
+  })
+
   it("reads a lone location exactly as Today does — campaign, tier and battle on one row, with its X/Y", () => {
     useDailyRaidsMock.mockReturnValue({
       status: "ready",

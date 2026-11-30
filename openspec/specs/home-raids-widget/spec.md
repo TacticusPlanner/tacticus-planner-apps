@@ -22,7 +22,7 @@ The authenticated home page SHALL render Daily Raids directly after Right now. A
 
 ### Requirement: The widget shows the real (energy-budget) schedule only, one row per location
 
-The widget SHALL show only the locations included in today's real energy-budget schedule (the same schedule Today's main list computes) — it SHALL NOT include Today's Attempts, and it SHALL NOT include Bonus Raids while today's real energy spend is below the daily energy limit. Once that spend reaches or exceeds the limit, the widget SHALL mirror Today (see `daily-raids-today` — "Bonus Raids"): it SHALL show the Bonus Raids locations instead of the real schedule's, preceded by a short caption stating that the daily energy limit has been reached, and when no Bonus Raids location remains it SHALL show that caption with its explicit empty message. It decides this with the same rule Today uses, so both surfaces always agree. Each row SHALL represent one battle location, not one goal or one character: the location, the same "upgrades left" label Today shows for it (see `daily-raids-today` — "Today's raid schedule shows what is left to farm"; none when the node is planned up to its daily cap or a full day of its attempts would not cover the need), and its primary reward's icon followed by what the player holds of it against its target over the goals ("X/Y", as on Today; nothing when no goal targets it), with no unit portrait, goal-type icon, or character/goal label.
+The widget SHALL show only the locations included in today's real energy-budget schedule (the same schedule Today's main list computes) — it SHALL NOT include Today's Attempts, and it SHALL NOT include Bonus Raids while today's real energy spend is below the daily energy limit and the schedule still has a location to raid. Once every schedule location is raided out (or the schedule is empty) while Bonus Raids locations remain, the widget SHALL show those Bonus Raids locations instead, preceded by a short caption stating that nothing is left in today's plan, as Today shows Bonus Raids in the plan's place. Once that spend reaches or exceeds the limit, the widget SHALL mirror Today (see `daily-raids-today` — "Bonus Raids"): it SHALL show the Bonus Raids locations instead of the real schedule's, preceded by a short caption stating that the daily energy limit has been reached, and when no Bonus Raids location remains it SHALL show that caption with its explicit empty message. It decides this with the same rule Today uses, so both surfaces always agree. Each row SHALL represent one battle location, not one goal or one character: the location, the same "upgrades left" label Today shows for it (see `daily-raids-today` — "Today's raid schedule shows what is left to farm"; none when the node is planned up to its daily cap or a full day of its attempts would not cover the need), and its primary reward's icon followed by what the player holds of it against its target over the goals ("X/Y", as on Today; nothing when no goal targets it), with no unit portrait, goal-type icon, or character/goal label.
 
 Each row SHALL present its location exactly as Today's own rows do (see `daily-raids-today` — "Campaign locations use the Character Lookup presentation"): the rows SHALL be grouped by campaign (with its difficulty) the way Today groups the same upgrades ("Today groups raids by campaign"), a group of several rows under one header with the campaign icon and the campaign's name, mirror qualifier and difficulty word ("Indomitus Mirror Elite") and each row naming just its battle ("Battle 36", with a challenge node's "B" suffix), and a lone row naming its location in full after the campaign icon. The widget SHALL NOT use a differently-formatted or compact location label, so that a location reads identically on Home and on Today.
 
@@ -32,7 +32,7 @@ Assumptions:
 
 - "Real energy-budget schedule" and node exhaustion follow the same daily-attempt-cap, shared-inventory, and real-synced-attempts rules already defined for Today's main schedule.
 - The location presentation is owned by `daily-raids-today`; this requirement adopts it rather than defining a second one.
-- When Bonus Raids replace the schedule (the daily energy limit being spent) is owned by `daily-raids-today`; this requirement adopts it rather than defining a second rule.
+- When Bonus Raids replace the schedule (the daily energy limit being spent, or no schedule location left to raid) is owned by `daily-raids-today`; this requirement adopts it rather than defining a second rule.
 
 #### Scenario: A location shows a plain row
 
@@ -54,7 +54,7 @@ Assumptions:
 
 #### Scenario: Bonus Raids and Today's Attempts are excluded
 
-- **GIVEN** today's data includes Bonus Raids entries and Today's Attempts entries, and today's real energy spend is below the daily energy limit
+- **GIVEN** today's data includes Bonus Raids entries and Today's Attempts entries, today's real energy spend is below the daily energy limit, and the real schedule has a location with attempts left
 - **WHEN** the widget renders
 - **THEN** neither Bonus Raids nor Today's Attempts entries appear — only the real main schedule — and no limit-reached caption is shown
 
@@ -63,6 +63,12 @@ Assumptions:
 - **GIVEN** the daily energy limit is 288, the player's synced attempts today have spent 300 energy, and Bonus Raids has an entry at a location with attempts left
 - **WHEN** the widget renders
 - **THEN** it shows a caption saying the daily energy limit is reached followed by that Bonus Raids location as a row, no real-schedule locations, and Bonus Raids locations that are exhausted are still excluded
+
+#### Scenario: Bonus Raids replace a raided-out schedule
+
+- **GIVEN** today's real energy spend is below the daily energy limit, every real-schedule location is exhausted, and Bonus Raids has an entry at a location with attempts left
+- **WHEN** the widget renders
+- **THEN** it shows a caption saying nothing is left in today's plan followed by that Bonus Raids location as a row, and no limit-reached caption
 
 ### Requirement: Locations shared by more than one goal are combined into a single row
 

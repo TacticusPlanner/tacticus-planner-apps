@@ -48,6 +48,7 @@ describe("selectTodayRaids", () => {
       planEntries: today,
       bonusEntries: bonus,
       energyLimitReached: false,
+      bonusReplacesPlan: false,
     })
   })
 
@@ -64,7 +65,36 @@ describe("selectTodayRaids", () => {
       planEntries: [],
       bonusEntries: raidsLeft,
       energyLimitReached: true,
+      bonusReplacesPlan: true,
     })
+  })
+
+  it("puts Bonus Raids in the plan's place once every plan node is raided out", () => {
+    const result = selectTodayRaids(
+      input({ attemptsLeftByBattle: new Map([[planNode, 0]]) })
+    )
+
+    expect(result.energyLimitReached).toBe(false)
+    expect(result.bonusReplacesPlan).toBe(true)
+  })
+
+  it("puts Bonus Raids in the plan's place when the plan is empty", () => {
+    expect(
+      selectTodayRaids(input({ todayEntries: [] })).bonusReplacesPlan
+    ).toBe(true)
+  })
+
+  it("keeps the plan's place when neither plan nor bonus raids are left", () => {
+    const result = selectTodayRaids(
+      input({
+        attemptsLeftByBattle: new Map([
+          [planNode, 0],
+          [bonusNode, 0],
+        ]),
+      })
+    )
+
+    expect(result.bonusReplacesPlan).toBe(false)
   })
 
   it("treats spend above the limit as reached", () => {

@@ -59,10 +59,7 @@ export function TodayDashboard({
   // Bonus raids take the plan's place once the energy limit is spent, and whenever the plan shows no
   // node (empty, or every node raided out) but bonus raids are left (as the old lanes showed only
   // Bonus raids then).
-  const bonusInPlanArea =
-    view !== undefined &&
-    (view.selection.energyLimitReached ||
-      (view.planNodeCount === 0 && view.selection.bonusEntries.length > 0))
+  const bonusInPlanArea = view !== undefined && view.selection.bonusReplacesPlan
   const bonusBeside =
     view !== undefined &&
     !bonusInPlanArea &&

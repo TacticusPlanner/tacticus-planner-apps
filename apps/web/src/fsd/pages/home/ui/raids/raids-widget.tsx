@@ -32,7 +32,8 @@ import { HomeLockedNodes } from "./home-locked-nodes"
 
 /** Home dashboard's Daily Raids widget: today's real (energy-budget) schedule for the account's Active
  * goals in global order (the same run as Today) — or, once today's real energy spend reaches the daily
- * limit, the Bonus Raids that Today then lists alone (`selectTodayRaids`) — flattened to one row per battle location regardless
+ * limit or once every plan node is raided out, the Bonus Raids that Today then lists in the plan's place
+ * (`selectTodayRaids`) — flattened to one row per battle location regardless
  * of which goal it's for, with already-raided/exhausted locations excluded (home-raids-widget spec).
  * The list shows Home's card count of locations (`homeCardLimit`), one per row, expandable in place;
  * the header link opens the full Today page, on a phone scrolled to its plan. */
@@ -95,21 +96,35 @@ export function RaidsWidget() {
       dailyEnergy: raids.dailyEnergy,
       realEnergyUsedToday: raids.realEnergyUsedToday,
     })
-    // Mirrors Today: once the daily energy limit is spent, Bonus Raids are the only list.
+    // Mirrors Today: Bonus Raids take the plan's place once the daily energy limit is spent, or
+    // once every plan node is raided out while bonus raids are left.
     const locations = flattenTodayLocations(
-      selection.energyLimitReached
+      selection.bonusReplacesPlan
         ? selection.bonusEntries
         : selection.planEntries,
       raids.attemptsLeftByBattle
     )
-    const limitCaption = selection.energyLimitReached ? (
-      <p
-        className="text-sm text-muted-foreground"
-        data-testid="home-raids-energy-limit-reached"
-      >
-        {t("home.raids.limitReached")}
-      </p>
-    ) : null
+    const limitCaption = (() => {
+      if (selection.energyLimitReached)
+        return (
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid="home-raids-energy-limit-reached"
+          >
+            {t("home.raids.limitReached")}
+          </p>
+        )
+      if (selection.bonusReplacesPlan)
+        return (
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid="home-raids-plan-done"
+          >
+            {t("home.raids.planDone")}
+          </p>
+        )
+      return null
+    })()
     if (locations.length === 0) {
       return (
         <div className="flex flex-col gap-2">

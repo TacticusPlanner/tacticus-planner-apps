@@ -872,6 +872,7 @@
       "error": "Impossible de charger les raids du jour.",
       "noGoals": "Aucun objectif actif pour l'instant. Ajoutez des objectifs pour planifier vos raids.",
       "limitReached": "Limite d'énergie quotidienne atteinte — raids bonus :",
+      "planDone": "Plus rien dans le plan du jour — raids bonus :",
       "openToday": "Ouvrir les raids du jour",
       "showMore_one": "Afficher {{count}} de plus",
       "showMore_other": "Afficher {{count}} de plus",
