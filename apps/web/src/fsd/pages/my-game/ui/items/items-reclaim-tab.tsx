@@ -8,10 +8,12 @@ import { EmptyState } from "@/shared/ui"
 import { planReclaim } from "../../model/items/reclaim"
 import {
   DEFAULT_RECLAIM_QUERY,
+  activeReclaimFilterCount,
   filterReclaimStacks,
   groupReclaimStacks,
 } from "../../model/items/reclaim-query"
 import type { ReclaimQuery } from "../../model/items/reclaim-query"
+import { itemCharacterIndex } from "../../model/items/pieces-query"
 import { suggestedCopies } from "../../model/items/suggestions"
 import { useReclaimQuery } from "../../model/items/use-reclaim-query"
 import { useItemsOutlet } from "./items-outlet"
@@ -23,7 +25,7 @@ import { ReclaimToolbar } from "./reclaim/reclaim-toolbar"
  * return, and why each stack is or isn't safe. It only advises: the player reclaims in the game.
  */
 export function ItemsReclaimTab() {
-  const { i18n } = useTranslation("myItems")
+  const { t, i18n } = useTranslation(["myItems", "factions"])
   const { owned, suggestions, itemsById, charactersById } = useItemsOutlet()
   const { query, update } = useReclaimQuery()
   const itemName = useItemName()
@@ -39,23 +41,41 @@ export function ItemsReclaimTab() {
       }),
     [owned, charactersById, itemsById, suggestions]
   )
+  const characters = useMemo(
+    () => itemCharacterIndex(owned.characters),
+    [owned.characters]
+  )
+  const factions = useMemo(
+    () =>
+      [...new Set(owned.characters.map((c) => c.faction))]
+        .map((id) => ({ id, name: t(`factions:${id}`, { defaultValue: id }) }))
+        .toSorted((a, b) => a.name.localeCompare(b.name, i18n.language)),
+    [owned.characters, t, i18n.language]
+  )
   const groups = useMemo(
     () =>
       groupReclaimStacks(
         filterReclaimStacks(plan.stacks, query, {
           nameOf: itemName,
           locale: i18n.language,
-        })
+          characters,
+        }),
+        query.group
       ),
-    [plan.stacks, query, itemName, i18n.language]
+    [plan.stacks, query, itemName, i18n.language, characters]
   )
 
   return (
     <div className="flex flex-col gap-4">
-      <ReclaimToolbar query={query} update={update} />
+      <ReclaimToolbar factions={factions} query={query} update={update} />
       <ReclaimSummary plan={plan} />
       {groups.length > 0 ? (
-        <ReclaimList groups={groups} itemName={itemName} slotName={slotName} />
+        <ReclaimList
+          group={query.group}
+          groups={groups}
+          itemName={itemName}
+          slotName={slotName}
+        />
       ) : (
         <ReclaimEmpty query={query} update={update} />
       )}
@@ -76,11 +96,12 @@ function ReclaimEmpty({
   update: (patch: Partial<ReclaimQuery>) => void
 }) {
   const { t } = useTranslation("myItems")
-  if (query.upgraded || query.q.trim() !== "") {
+  const filtered = query.upgraded || activeReclaimFilterCount(query) > 0
+  if (filtered || query.q.trim() !== "") {
     return (
       <EmptyState
         actions={
-          query.upgraded ? (
+          filtered ? (
             <Button
               onClick={() => update(DEFAULT_RECLAIM_QUERY)}
               variant="outline"

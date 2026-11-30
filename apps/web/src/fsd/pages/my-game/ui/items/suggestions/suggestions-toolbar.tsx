@@ -1,42 +1,62 @@
 import { useCallback } from "react"
 import { useTranslation } from "react-i18next"
 import { X } from "lucide-react"
-import { factionIcon } from "@workspace/game-catalog"
 import { Button } from "@workspace/ui/components/button"
 import { Switch } from "@workspace/ui/components/switch"
 
 import {
-  EntityIcon,
   FilterField,
   FiltersControl,
-  MultiSelect,
   PageToolbar,
   SearchField,
 } from "@/shared/ui"
 
 import {
+  CLEARED_SUGGESTIONS_PANEL,
   DEFAULT_SUGGESTIONS_QUERY,
-  suggestionsQueryNarrows,
+  activeSuggestionsFilterCount,
 } from "../../../model/items/suggestions-query"
 import type { SuggestionsQuery } from "../../../model/items/suggestions-query"
+import {
+  FactionFilterField,
+  RarityFilterField,
+  SlotFilterField,
+} from "../item-filter-fields"
+import type { ItemFilterOption } from "../item-filter-fields"
 
 /** The search writes the URL, so it waits for a pause in typing. */
 const SEARCH_DELAY_MS = 200
 
+/** The Filters panel's switches, in order: each a query flag and its label key. */
+const SWITCHES = [
+  { key: "empty", label: "suggestions.toolbar.empty" },
+  { key: "locked", label: "suggestions.toolbar.locked" },
+] as const
+
 type ToolbarProps = {
   query: SuggestionsQuery
   update: (patch: Partial<SuggestionsQuery>) => void
-  factions: readonly { id: string; name: string }[]
+  factions: readonly ItemFilterOption[]
+  /** Sits after the search, before Filters (the "How suggestions work" hint). */
+  info?: React.ReactNode
 }
 
 /**
  * The Suggestions tab's toolbar (ui-style-guide rule 2). Find: a character search and Filters
- * (a "Show locked slots" switch, off by default, then Faction), then Clear filters while anything
- * differs from the defaults. Nothing to switch in View.
+ * ("Empty slots only" and "Show locked slots" switches, both off by default, then Faction, and the
+ * suggested item's Slot and Rarity), then Clear filters while anything differs from the defaults.
+ * Nothing to switch in View.
  */
-export function SuggestionsToolbar({ query, update, factions }: ToolbarProps) {
+export function SuggestionsToolbar({
+  query,
+  update,
+  factions,
+  info,
+}: ToolbarProps) {
   const { t } = useTranslation("myItems")
   const setSearch = useCallback((q: string) => update({ q }), [update])
+  const count = activeSuggestionsFilterCount(query)
+  const checked = { empty: query.empty, locked: !query.unlocked }
 
   return (
     <PageToolbar
@@ -55,60 +75,51 @@ export function SuggestionsToolbar({ query, update, factions }: ToolbarProps) {
             value={query.q}
           />
           <FiltersControl
-            count={
-              (query.unlocked ? 0 : 1) + (query.faction.length > 0 ? 1 : 0)
-            }
-            onClear={() =>
-              update({
-                unlocked: DEFAULT_SUGGESTIONS_QUERY.unlocked,
-                faction: DEFAULT_SUGGESTIONS_QUERY.faction,
-              })
-            }
+            count={count}
+            onClear={() => update(CLEARED_SUGGESTIONS_PANEL)}
             size="compact"
             testId="items-suggestions-filters"
           >
-            <FilterField inline label={t("suggestions.toolbar.locked")}>
-              {({ id }) => (
-                <Switch
-                  checked={!query.unlocked}
-                  id={id}
-                  onCheckedChange={(locked) => update({ unlocked: !locked })}
-                />
-              )}
-            </FilterField>
-            <FilterField
-              icon="faction"
-              label={t("suggestions.toolbar.faction")}
-            >
-              <MultiSelect
-                clearLabel={t("suggestions.toolbar.clearFactions")}
-                data-testid="items-suggestions-faction-filter"
-                label={t("suggestions.toolbar.faction")}
-                onChange={(faction) => update({ faction })}
-                options={factions.map((faction) => ({
-                  value: faction.id,
-                  label: faction.name,
-                  icon: (
-                    <EntityIcon
-                      alt=""
-                      className="shrink-0"
-                      size="icon"
-                      src={factionIcon(faction.id)}
-                    />
-                  ),
-                }))}
-                placeholder={t("suggestions.toolbar.allFactions")}
-                value={query.faction}
-              />
-            </FilterField>
+            {SWITCHES.map(({ key, label }) => (
+              <FilterField inline key={key} label={t(label)}>
+                {({ id }) => (
+                  <Switch
+                    checked={checked[key]}
+                    data-testid={`items-suggestions-${key}`}
+                    id={id}
+                    onCheckedChange={(on) =>
+                      update(
+                        key === "empty" ? { empty: on } : { unlocked: !on }
+                      )
+                    }
+                  />
+                )}
+              </FilterField>
+            ))}
+            <FactionFilterField
+              onChange={(faction) => update({ faction })}
+              options={factions}
+              testId="items-suggestions-faction-filter"
+              value={query.faction}
+            />
+            <SlotFilterField
+              onChange={(slot) => update({ slot })}
+              testId="items-suggestions-slot-filter"
+              value={query.slot}
+            />
+            <RarityFilterField
+              onChange={(rarity) => update({ rarity })}
+              testId="items-suggestions-rarity-filter"
+              value={query.rarity}
+            />
           </FiltersControl>
-          {suggestionsQueryNarrows(query) || !query.unlocked ? (
+          {info}
+          {query.q.trim() !== "" || count > 0 ? (
             <Button
               onClick={() =>
                 update({
+                  ...CLEARED_SUGGESTIONS_PANEL,
                   q: DEFAULT_SUGGESTIONS_QUERY.q,
-                  unlocked: DEFAULT_SUGGESTIONS_QUERY.unlocked,
-                  faction: DEFAULT_SUGGESTIONS_QUERY.faction,
                 })
               }
               variant="ghost"

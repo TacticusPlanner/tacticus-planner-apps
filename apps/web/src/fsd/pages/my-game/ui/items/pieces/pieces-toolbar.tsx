@@ -2,16 +2,9 @@ import { useCallback } from "react"
 import { useTranslation } from "react-i18next"
 import { LayoutGrid, Table2, X } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
-import {
-  equipmentSlotIcon,
-  factionIcon,
-  rarityIcon,
-} from "@workspace/game-catalog"
-import { rarityOrder } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { Switch } from "@workspace/ui/components/switch"
 
-import { ITEM_SLOT_TYPES } from "@/shared/equipment"
 import {
   EntityIcon,
   FilterField,
@@ -30,6 +23,12 @@ import {
   activePiecesFilterCount,
   piecesQueryNarrows,
 } from "../../../model/items/pieces-query"
+import {
+  FactionFilterField,
+  RarityFilterField,
+  SlotFilterField,
+} from "../item-filter-fields"
+import type { ItemFilterOption } from "../item-filter-fields"
 import { portraitSrc } from "../portrait-src"
 import type {
   PiecesGroup,
@@ -48,12 +47,9 @@ const LAYOUT_ICONS: Record<PiecesLayout, LucideIcon> = {
 /** None first, as on every page's Group by. */
 const GROUP_ORDER: readonly PiecesGroup[] = ["none", "slot", "rarity"]
 
-/** One filter option: a name and the game art for it. */
-type PiecesFilterOption = { id: string; name: string }
-
 export type PiecesFilterOptions = {
-  factions: readonly PiecesFilterOption[]
-  characters: readonly PiecesFilterOption[]
+  factions: readonly ItemFilterOption[]
+  characters: readonly ItemFilterOption[]
 }
 
 type ToolbarProps = {
@@ -136,7 +132,7 @@ export function PiecesToolbar({ query, update, options }: ToolbarProps) {
             onValueChange={(group) => update({ group })}
             options={GROUP_ORDER.map((group) => ({
               value: group,
-              label: t(`pieces.toolbar.groups.${group}`),
+              label: t(`filters.groups.${group}`),
             }))}
             testId="items-pieces-group-by"
             value={query.group}
@@ -159,7 +155,7 @@ const SWITCH_LABELS = {
 /** "Owned only", "Spares only" and "Relics only" switches, then Rarity, Slot, Faction and
  *  Character, several of each at once. */
 function PiecesFilterFields({ query, update, options }: ToolbarProps) {
-  const { t } = useTranslation(["myItems", "progression", "gameUi"])
+  const { t } = useTranslation("myItems")
   return (
     <div className="grid gap-3" data-testid="items-pieces-filter-fields">
       {SWITCHES.map((key) => (
@@ -173,53 +169,22 @@ function PiecesFilterFields({ query, update, options }: ToolbarProps) {
           )}
         </FilterField>
       ))}
-      <FilterField icon="rarity" label={t("pieces.toolbar.rarity")}>
-        <MultiSelect
-          clearLabel={t("pieces.toolbar.clearRarities")}
-          data-testid="items-pieces-rarity-filter"
-          label={t("pieces.toolbar.rarity")}
-          onChange={(rarity) => update({ rarity })}
-          options={rarityOrder.map((rarity) => ({
-            value: rarity,
-            label: t(`progression:rarities.${rarity}`, {
-              defaultValue: rarity,
-            }),
-            icon: optionIcon(rarityIcon(rarity)),
-          }))}
-          placeholder={t("pieces.toolbar.allRarities")}
-          value={query.rarity}
-        />
-      </FilterField>
-      <FilterField icon="itemSlot" label={t("pieces.toolbar.slot")}>
-        <MultiSelect
-          clearLabel={t("pieces.toolbar.clearSlots")}
-          data-testid="items-pieces-slot-filter"
-          label={t("pieces.toolbar.slot")}
-          onChange={(slot) => update({ slot })}
-          options={ITEM_SLOT_TYPES.map((slot) => ({
-            value: slot,
-            label: t(`gameUi:items.slots.${slot}`),
-            icon: optionIcon(equipmentSlotIcon(slot)),
-          }))}
-          placeholder={t("pieces.toolbar.allSlots")}
-          value={query.slot}
-        />
-      </FilterField>
-      <FilterField icon="faction" label={t("pieces.toolbar.faction")}>
-        <MultiSelect
-          clearLabel={t("pieces.toolbar.clearFactions")}
-          data-testid="items-pieces-faction-filter"
-          label={t("pieces.toolbar.faction")}
-          onChange={(faction) => update({ faction })}
-          options={options.factions.map((faction) => ({
-            value: faction.id,
-            label: faction.name,
-            icon: optionIcon(factionIcon(faction.id)),
-          }))}
-          placeholder={t("pieces.toolbar.allFactions")}
-          value={query.faction}
-        />
-      </FilterField>
+      <RarityFilterField
+        onChange={(rarity) => update({ rarity })}
+        testId="items-pieces-rarity-filter"
+        value={query.rarity}
+      />
+      <SlotFilterField
+        onChange={(slot) => update({ slot })}
+        testId="items-pieces-slot-filter"
+        value={query.slot}
+      />
+      <FactionFilterField
+        onChange={(faction) => update({ faction })}
+        options={options.factions}
+        testId="items-pieces-faction-filter"
+        value={query.faction}
+      />
       <FilterField icon="unitType" label={t("pieces.toolbar.character")}>
         <MultiSelect
           clearLabel={t("pieces.toolbar.clearCharacters")}

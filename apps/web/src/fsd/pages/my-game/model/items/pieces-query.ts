@@ -9,7 +9,7 @@ import {
 } from "@/shared/equipment"
 
 import { comparePieces } from "./owned-items"
-import type { CatalogItem, OwnedPiece } from "./owned-items"
+import type { CatalogItem, OwnedCharacter, OwnedPiece } from "./owned-items"
 import { readFlag, readList, readOneOf, writeUrlQuery } from "@/shared/lib"
 
 export const PIECES_LAYOUTS = ["cards", "table"] as const
@@ -123,6 +123,21 @@ export type PiecesCharacterIndex = ReadonlyMap<
   string,
   { faction: string; eligible: ReadonlySet<string> }
 >
+
+/** Each owned character's faction and the item ids its slots may take, for the item filters. */
+export function itemCharacterIndex(
+  characters: readonly Pick<OwnedCharacter, "id" | "faction" | "eligible">[]
+): PiecesCharacterIndex {
+  return new Map(
+    characters.map((character) => [
+      character.id,
+      {
+        faction: character.faction,
+        eligible: new Set(character.eligible.flatMap((slot) => [...slot])),
+      },
+    ])
+  )
+}
 
 /** The factions an item is for: its allowed factions, or the factions of the characters it is
  *  unique to. */

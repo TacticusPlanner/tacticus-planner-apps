@@ -46,19 +46,26 @@
       "content": "Combien d'exemplaires recycler sans risque, et pourquoi. Le recyclage se fait dans le jeu."
     }
   },
+  "filters": {
+    "rarity": "Rareté",
+    "allRarities": "Toutes les raretés",
+    "clearRarities": "Effacer les raretés",
+    "slot": "Emplacement",
+    "allSlots": "Tous les emplacements",
+    "clearSlots": "Effacer les emplacements",
+    "faction": "Faction",
+    "allFactions": "Toutes les factions",
+    "clearFactions": "Effacer les factions",
+    "groups": {
+      "slot": "Emplacement",
+      "rarity": "Rareté",
+      "none": "Aucun"
+    }
+  },
   "pieces": {
     "toolbar": {
       "label": "Trouver des objets",
       "search": "Chercher des objets",
-      "rarity": "Rareté",
-      "allRarities": "Toutes les raretés",
-      "clearRarities": "Effacer les raretés",
-      "slot": "Emplacement",
-      "allSlots": "Tous les emplacements",
-      "clearSlots": "Effacer les emplacements",
-      "faction": "Faction",
-      "allFactions": "Toutes les factions",
-      "clearFactions": "Effacer les factions",
       "character": "Personnage",
       "allCharacters": "Tous les personnages",
       "clearCharacters": "Effacer les personnages",
@@ -69,11 +76,6 @@
       "layouts": {
         "cards": "Cartes",
         "table": "Tableau"
-      },
-      "groups": {
-        "slot": "Emplacement",
-        "rarity": "Rareté",
-        "none": "Aucun"
       },
       "owned": "Possédés seulement"
     },
@@ -130,11 +132,9 @@
     "toolbar": {
       "label": "Trouver des personnages",
       "search": "Chercher des personnages",
-      "faction": "Faction",
-      "allFactions": "Toutes les factions",
-      "clearFactions": "Effacer les factions",
       "locked": "Afficher les emplacements verrouillés",
-      "clearFilters": "Effacer les filtres"
+      "clearFilters": "Effacer les filtres",
+      "empty": "Emplacements vides seulement"
     },
     "slot": "Emplacement : {{slot}}",
     "equip": "Équiper {{item}} niv. {{level}}",

@@ -10,9 +10,9 @@ import {
   CLEARED_PIECES_FILTERS,
   filterPieces,
   groupPieces,
+  itemCharacterIndex,
   piecesQueryNarrows,
 } from "../../model/items/pieces-query"
-import type { PiecesCharacterIndex } from "../../model/items/pieces-query"
 import { withUnownedItems } from "../../model/items/owned-items"
 import { usePiecesQuery } from "../../model/items/use-pieces-query"
 import { useItemsOutlet } from "./items-outlet"
@@ -44,17 +44,8 @@ export function ItemsPiecesTab() {
     [t]
   )
 
-  const characters: PiecesCharacterIndex = useMemo(
-    () =>
-      new Map(
-        owned.characters.map((character) => [
-          character.id,
-          {
-            faction: character.faction,
-            eligible: new Set(character.eligible.flatMap((slot) => [...slot])),
-          },
-        ])
-      ),
+  const characters = useMemo(
+    () => itemCharacterIndex(owned.characters),
     [owned.characters]
   )
 

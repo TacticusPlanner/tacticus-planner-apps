@@ -46,19 +46,26 @@
       "content": "Cuántas copias puedes reclamar con seguridad, y por qué. Las reclamas en el juego."
     }
   },
+  "filters": {
+    "rarity": "Rareza",
+    "allRarities": "Todas las rarezas",
+    "clearRarities": "Borrar rarezas",
+    "slot": "Ranura",
+    "allSlots": "Todas las ranuras",
+    "clearSlots": "Borrar ranuras",
+    "faction": "Facción",
+    "allFactions": "Todas las facciones",
+    "clearFactions": "Borrar facciones",
+    "groups": {
+      "slot": "Ranura",
+      "rarity": "Rareza",
+      "none": "Ninguno"
+    }
+  },
   "pieces": {
     "toolbar": {
       "label": "Buscar objetos",
       "search": "Buscar objetos",
-      "rarity": "Rareza",
-      "allRarities": "Todas las rarezas",
-      "clearRarities": "Borrar rarezas",
-      "slot": "Ranura",
-      "allSlots": "Todas las ranuras",
-      "clearSlots": "Borrar ranuras",
-      "faction": "Facción",
-      "allFactions": "Todas las facciones",
-      "clearFactions": "Borrar facciones",
       "character": "Personaje",
       "allCharacters": "Todos los personajes",
       "clearCharacters": "Borrar personajes",
@@ -69,11 +76,6 @@
       "layouts": {
         "cards": "Tarjetas",
         "table": "Tabla"
-      },
-      "groups": {
-        "slot": "Ranura",
-        "rarity": "Rareza",
-        "none": "Ninguno"
       },
       "owned": "Solo los que tienes"
     },
@@ -130,11 +132,9 @@
     "toolbar": {
       "label": "Buscar personajes",
       "search": "Buscar personajes",
-      "faction": "Facción",
-      "allFactions": "Todas las facciones",
-      "clearFactions": "Borrar facciones",
       "locked": "Mostrar ranuras bloqueadas",
-      "clearFilters": "Borrar filtros"
+      "clearFilters": "Borrar filtros",
+      "empty": "Solo ranuras vacías"
     },
     "slot": "Ranura: {{slot}}",
     "equip": "Equipar {{item}} Nv. {{level}}",

@@ -46,19 +46,26 @@
       "content": "Wie viele Exemplare du sicher wiederverwerten kannst, und warum. Das Wiederverwerten machst du im Spiel."
     }
   },
+  "filters": {
+    "rarity": "Seltenheit",
+    "allRarities": "Alle Seltenheiten",
+    "clearRarities": "Seltenheiten löschen",
+    "slot": "Platz",
+    "allSlots": "Alle Plätze",
+    "clearSlots": "Plätze löschen",
+    "faction": "Fraktion",
+    "allFactions": "Alle Fraktionen",
+    "clearFactions": "Fraktionen löschen",
+    "groups": {
+      "slot": "Platz",
+      "rarity": "Seltenheit",
+      "none": "Keine"
+    }
+  },
   "pieces": {
     "toolbar": {
       "label": "Gegenstände finden",
       "search": "Gegenstände suchen",
-      "rarity": "Seltenheit",
-      "allRarities": "Alle Seltenheiten",
-      "clearRarities": "Seltenheiten löschen",
-      "slot": "Platz",
-      "allSlots": "Alle Plätze",
-      "clearSlots": "Plätze löschen",
-      "faction": "Fraktion",
-      "allFactions": "Alle Fraktionen",
-      "clearFactions": "Fraktionen löschen",
       "character": "Charakter",
       "allCharacters": "Alle Charaktere",
       "clearCharacters": "Charaktere löschen",
@@ -69,11 +76,6 @@
       "layouts": {
         "cards": "Karten",
         "table": "Tabelle"
-      },
-      "groups": {
-        "slot": "Platz",
-        "rarity": "Seltenheit",
-        "none": "Keine"
       },
       "owned": "Nur im Besitz"
     },
@@ -130,11 +132,9 @@
     "toolbar": {
       "label": "Charaktere finden",
       "search": "Charaktere suchen",
-      "faction": "Fraktion",
-      "allFactions": "Alle Fraktionen",
-      "clearFactions": "Fraktionen löschen",
       "locked": "Gesperrte Plätze zeigen",
-      "clearFilters": "Filter löschen"
+      "clearFilters": "Filter löschen",
+      "empty": "Nur leere Plätze"
     },
     "slot": "Platz: {{slot}}",
     "equip": "{{item}} St. {{level}} ausrüsten",

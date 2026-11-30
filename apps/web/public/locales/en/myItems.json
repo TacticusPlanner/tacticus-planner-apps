@@ -46,19 +46,26 @@
       "content": "How many copies are safe to reclaim, and why. You reclaim them in the game."
     }
   },
+  "filters": {
+    "rarity": "Rarity",
+    "allRarities": "All rarities",
+    "clearRarities": "Clear rarities",
+    "slot": "Slot",
+    "allSlots": "All slots",
+    "clearSlots": "Clear slots",
+    "faction": "Faction",
+    "allFactions": "All factions",
+    "clearFactions": "Clear factions",
+    "groups": {
+      "slot": "Slot",
+      "rarity": "Rarity",
+      "none": "None"
+    }
+  },
   "pieces": {
     "toolbar": {
       "label": "Find items",
       "search": "Search items",
-      "rarity": "Rarity",
-      "allRarities": "All rarities",
-      "clearRarities": "Clear rarities",
-      "slot": "Slot",
-      "allSlots": "All slots",
-      "clearSlots": "Clear slots",
-      "faction": "Faction",
-      "allFactions": "All factions",
-      "clearFactions": "Clear factions",
       "character": "Character",
       "allCharacters": "All characters",
       "clearCharacters": "Clear characters",
@@ -69,11 +76,6 @@
       "layouts": {
         "cards": "Cards",
         "table": "Table"
-      },
-      "groups": {
-        "slot": "Slot",
-        "rarity": "Rarity",
-        "none": "None"
       },
       "owned": "Owned only"
     },
@@ -130,11 +132,9 @@
     "toolbar": {
       "label": "Find characters",
       "search": "Search characters",
-      "faction": "Faction",
-      "allFactions": "All factions",
-      "clearFactions": "Clear factions",
       "locked": "Show locked slots",
-      "clearFilters": "Clear filters"
+      "clearFilters": "Clear filters",
+      "empty": "Empty slots only"
     },
     "slot": "{{slot}} slot",
     "equip": "Equip {{item}} Lv {{level}}",

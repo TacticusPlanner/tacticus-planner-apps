@@ -2,8 +2,13 @@ import { useTranslation } from "react-i18next"
 import { equipmentSlotIcon } from "@workspace/game-catalog"
 import type { EquipmentStorageModel } from "@workspace/game-catalog"
 
-import { ItemIcon, scaleCost } from "@/shared/equipment"
-import { CountBadge, EntityIcon, ListDivider } from "@/shared/ui"
+import {
+  ItemIcon,
+  RELIC_GROUP,
+  rarityGroupIconRarity,
+  scaleCost,
+} from "@/shared/equipment"
+import { CountBadge, EntityIcon, ListDivider, RarityIcon } from "@/shared/ui"
 
 import { reclaimRowNote } from "../../../model/items/reclaim"
 import type {
@@ -11,6 +16,7 @@ import type {
   ReclaimReason,
   ReclaimStack,
 } from "../../../model/items/reclaim"
+import type { ReclaimGroup } from "../../../model/items/reclaim-query"
 import { CostAmounts } from "../item-cost"
 
 type Item = EquipmentStorageModel
@@ -84,39 +90,54 @@ function useReasonText() {
   }
 }
 
-/** The stacks by slot, as the game's Reclaim items screen groups them. */
+/** The stacks by slot (as the game's Reclaim items screen groups them), by rarity, or in one list. */
 export function ReclaimList({
+  group,
   groups,
   itemName,
   slotName,
 }: {
-  groups: readonly { slot: string; stacks: ReclaimStack<Item>[] }[]
+  group: ReclaimGroup
+  groups: readonly { key: string; stacks: ReclaimStack<Item>[] }[]
   itemName: (item: Item) => string
   slotName: (type: string) => string
 }) {
+  const { t } = useTranslation(["progression", "gameUi"])
+  const labelOf = (key: string) =>
+    group === "slot"
+      ? slotName(key)
+      : key === RELIC_GROUP
+        ? t("gameUi:items.relicItems")
+        : t(`progression:rarities.${key}`, { defaultValue: key })
   return (
     <div className="flex flex-col gap-4" data-testid="items-reclaim-list">
-      {groups.map((group) => (
-        <section className="flex flex-col gap-2" key={group.slot}>
-          <ListDivider
-            aria-label={slotName(group.slot)}
-            heading="h3"
-            icon={
-              <EntityIcon
-                alt=""
-                size="icon"
-                src={equipmentSlotIcon(group.slot)}
-              />
-            }
-            label={
-              <span className="flex items-center gap-2">
-                {slotName(group.slot)}
-                <CountBadge count={group.stacks.length} />
-              </span>
-            }
-          />
+      {groups.map((entry) => (
+        <section className="flex flex-col gap-2" key={entry.key}>
+          {group === "none" ? null : (
+            <ListDivider
+              aria-label={labelOf(entry.key)}
+              heading="h3"
+              icon={
+                group === "slot" ? (
+                  <EntityIcon
+                    alt=""
+                    size="icon"
+                    src={equipmentSlotIcon(entry.key)}
+                  />
+                ) : (
+                  <RarityIcon rarity={rarityGroupIconRarity(entry.key)} />
+                )
+              }
+              label={
+                <span className="flex items-center gap-2">
+                  {labelOf(entry.key)}
+                  <CountBadge count={entry.stacks.length} />
+                </span>
+              }
+            />
+          )}
           <ul className="flex flex-col divide-y rounded-lg border bg-card">
-            {group.stacks.map((stack) => (
+            {entry.stacks.map((stack) => (
               <StackRow
                 itemName={itemName}
                 key={`${stack.item.id}-${stack.level}`}
