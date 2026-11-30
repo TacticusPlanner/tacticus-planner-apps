@@ -519,15 +519,15 @@
         },
         "listButton": {
           "title": "Shopping list",
-          "content": "Open your shopping list and Coverage. The button shows what is still to buy and how many items need review."
+          "content": "Open your shopping list and Coverage. The button shows your list total, how it compares with the free income, and how many items need review."
         },
         "planTab": {
           "title": "Shopping list",
           "content": "Your shopping list and Coverage. The badge counts items that need review."
         },
-        "stillToBuy": {
-          "title": "Still to buy",
-          "content": "What your plan still costs. Tap to open your plan."
+        "listTotal": {
+          "title": "List total",
+          "content": "What your shopping list costs, bought plus still to buy, against the event's free income. Tap to open your shopping list."
         },
         "coverage": {
           "title": "Coverage",

@@ -519,15 +519,15 @@
         },
         "listButton": {
           "title": "Liste d'achats",
-          "content": "Ouvrez votre liste d'achats et la couverture. Le bouton indique ce qu'il reste à acheter et combien d'éléments sont à vérifier."
+          "content": "Ouvrez votre liste d'achats et la couverture. Le bouton indique le total de votre liste, sa comparaison avec les revenus gratuits et combien d'éléments sont à vérifier."
         },
         "planTab": {
           "title": "Liste d'achats",
           "content": "Votre liste d'achats et la couverture. Le badge compte les éléments à vérifier."
         },
-        "stillToBuy": {
-          "title": "Reste à acheter",
-          "content": "Ce que coûte encore votre plan. Touchez pour ouvrir votre plan."
+        "listTotal": {
+          "title": "Total de la liste",
+          "content": "Ce que coûte votre liste d'achats, acheté plus reste à acheter, face aux revenus gratuits de l'événement. Touchez pour ouvrir votre liste d'achats."
         },
         "coverage": {
           "title": "Couverture",

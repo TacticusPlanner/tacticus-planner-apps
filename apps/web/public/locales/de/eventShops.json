@@ -159,7 +159,7 @@
       "inCart": "Geplant"
     },
     "budget": {
-      "title": "Gekauft + noch zu kaufen",
+      "title": "Listensumme (gekauft + noch zu kaufen)",
       "free": "≈ gratis",
       "withBonus": "≈ mit Bonuslieferung",
       "left": "übrig",
@@ -188,8 +188,10 @@
     "ended": "Dieses Event ist beendet. Die Liste ist seine Bilanz.",
     "toReview_one": "{{count}} zu prüfen",
     "toReview_other": "{{count}} zu prüfen",
-    "button": "Einkaufsliste · {{amount}} zu kaufen",
-    "stillToBuyBar": "Noch zu kaufen {{amount}}",
+    "button": "Einkaufsliste · {{amount}} gesamt",
+    "totalBar": "Listensumme {{amount}}",
+    "freeLeft": "≈ {{amount}} gratis übrig",
+    "freeOver": "≈ {{amount}} über gratis",
     "missAll": "Rest als verpasst markieren",
     "needsReviewCount": "Zu prüfen ({{count}})",
     "showAll": "Alle {{count}} anzeigen",

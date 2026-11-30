@@ -159,7 +159,7 @@
       "inCart": "Planificado"
     },
     "budget": {
-      "title": "Comprado + por comprar",
+      "title": "Total de la lista (comprado + por comprar)",
       "free": "≈ gratis",
       "withBonus": "≈ con envío extra",
       "left": "de sobra",
@@ -188,8 +188,10 @@
     "ended": "Este evento ha terminado. La lista es su resumen.",
     "toReview_one": "{{count}} por revisar",
     "toReview_other": "{{count}} por revisar",
-    "button": "Lista de compras · {{amount}} por comprar",
-    "stillToBuyBar": "Por comprar {{amount}}",
+    "button": "Lista de compras · {{amount}} en total",
+    "totalBar": "Total de la lista {{amount}}",
+    "freeLeft": "≈ {{amount}} gratis de sobra",
+    "freeOver": "≈ {{amount}} más que lo gratis",
     "missAll": "Marcar el resto como perdido",
     "needsReviewCount": "Por revisar ({{count}})",
     "showAll": "Mostrar los {{count}}",

@@ -159,7 +159,7 @@
       "inCart": "Planned"
     },
     "budget": {
-      "title": "Bought + still to buy",
+      "title": "List total (bought + still to buy)",
       "free": "≈ free income",
       "withBonus": "≈ with bonus shipment",
       "left": "left",
@@ -188,8 +188,10 @@
     "ended": "This event has ended. The list is its recap.",
     "toReview_one": "{{count}} to review",
     "toReview_other": "{{count}} to review",
-    "button": "Shopping list · {{amount}} to buy",
-    "stillToBuyBar": "Still to buy {{amount}}",
+    "button": "Shopping list · {{amount}} total",
+    "totalBar": "List total {{amount}}",
+    "freeLeft": "≈ {{amount}} left of free income",
+    "freeOver": "≈ {{amount}} over free income",
     "missAll": "Mark the rest missed",
     "needsReviewCount": "Needs review ({{count}})",
     "showAll": "Show all {{count}}",

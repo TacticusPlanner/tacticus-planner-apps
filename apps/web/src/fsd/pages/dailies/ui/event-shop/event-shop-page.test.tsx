@@ -626,7 +626,7 @@ describe("needs review and the ended event", () => {
     vi.setSystemTime(Date.parse("2026-11-20T12:00:00Z"))
     setViewportWidth(390)
     renderPage("/plan/event-shop/october-2026")
-    expect(screen.queryByTestId("event-shop-still-to-buy-bar")).toBeNull()
+    expect(screen.queryByTestId("event-shop-list-total-bar")).toBeNull()
   })
 })
 
@@ -806,6 +806,43 @@ describe("shopping list", () => {
       renderPage("/plan/event-shop/october-2026")
 
       expect(screen.queryByTestId("event-shop-budget")).toBeNull()
+    })
+
+    it("shows the list total and the free income left on the phone bar", () => {
+      setViewportWidth(390)
+      events = [endedEvent, withIncome(750, 1000), upcomingEvent]
+      storedPlan = cart()
+      renderPage("/plan/event-shop/october-2026")
+
+      const bar = screen.getByTestId("event-shop-list-total-bar")
+      expect(bar).toHaveTextContent('list.totalBar:{"amount":"45"}')
+      expect(
+        within(bar).getByTestId("event-shop-list-total-free")
+      ).toHaveTextContent('list.freeLeft:{"amount":"1,455"}')
+    })
+
+    it("shows how far over the free income the list goes on the tablet button", () => {
+      setViewportWidth(900)
+      events = [endedEvent, withIncome(10, 5), upcomingEvent]
+      storedPlan = cart()
+      renderPage("/plan/event-shop/october-2026")
+
+      const button = screen.getByTestId("event-shop-list-button")
+      expect(button).toHaveTextContent('list.button:{"amount":"45"}')
+      expect(
+        within(button).getByTestId("event-shop-list-total-free")
+      ).toHaveTextContent('list.freeOver:{"amount":"25"}')
+    })
+
+    it("shows only the list total while a week has no income estimate", () => {
+      setViewportWidth(390)
+      storedPlan = cart()
+      renderPage("/plan/event-shop/october-2026")
+
+      expect(screen.getByTestId("event-shop-list-total-bar")).toHaveTextContent(
+        'list.totalBar:{"amount":"45"}'
+      )
+      expect(screen.queryByTestId("event-shop-list-total-free")).toBeNull()
     })
   })
 
@@ -1046,10 +1083,10 @@ describe("phone", () => {
     expect(screen.getByTestId("event-shop-missions")).toBeInTheDocument()
   })
 
-  it("opens Plan from the Still to buy bar", async () => {
+  it("opens Plan from the List total bar", async () => {
     storedPlan = plan([cartEntry("FRI", 2, "abilityTokenUncommon_Imperial", 2)])
     renderPage("/plan/event-shop/october-2026")
-    await userEvent.click(screen.getByTestId("event-shop-still-to-buy-bar"))
+    await userEvent.click(screen.getByTestId("event-shop-list-total-bar"))
     expect(location()).toContain("tab=plan")
   })
 })
