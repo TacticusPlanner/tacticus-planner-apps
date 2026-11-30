@@ -154,6 +154,10 @@ describe("SurvivalLayout", () => {
     )
     expect(screen.getByTestId("survival-milestones")).toBeInTheDocument()
     expect(screen.getByTestId("survival-chests")).toBeInTheDocument()
+    // Points lead the tab, split into what's free and what the Season Pass adds.
+    expect(screen.getByTestId("survival-points")).toBeInTheDocument()
+    expect(screen.getByTestId("survival-points-free")).toBeInTheDocument()
+    expect(screen.getByTestId("survival-points-pass")).toBeInTheDocument()
   })
 
   it("keeps the picked event across tabs", async () => {

@@ -120,11 +120,17 @@
     "rarityMilestones": "Featured hero rarity rewards",
     "points": {
       "summary": "Where points come from",
+      "lead": "Points unlock the milestones below. These are the most each source pays.",
+      "free": "Free",
+      "withPass": "With the Season Pass",
       "freeMissions": "Free missions",
       "premiumMissions": "Premium missions",
       "survivalFree": "Survival battles",
-      "survivalPremium": "Survival battles with the Season Pass",
-      "max": "Most points in the event"
+      "survivalPremium": "Extra Survival battle points",
+      "max": "Most points in the event",
+      "freeReach_one": "Free points reach {{count}} of {{total}} milestones",
+      "freeReach_other": "Free points reach {{count}} of {{total}} milestones",
+      "passOnly": "Season Pass"
     }
   },
   "missions": {
@@ -183,7 +189,7 @@
     },
     "points": {
       "title": "Where points come from",
-      "content": "The most points each source pays."
+      "content": "What a free player can earn, what the Season Pass adds, and the event's most points."
     },
     "missions": {
       "title": "Missions",

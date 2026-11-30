@@ -3,39 +3,134 @@ import { rarityIcon } from "@workspace/game-catalog"
 import type { Rarity } from "@workspace/game-domain"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
-import { EmptyState, EntityIcon, HowToRead } from "@/shared/ui"
+import { EmptyState, EntityIcon } from "@/shared/ui"
 import {
   RewardLadder,
   RewardPanel,
   RewardText,
   useEventRewardFormat,
 } from "@/widgets/event-rewards"
+import type { EventRewardFormat } from "@/widgets/event-rewards"
 
+import { freeMilestoneReach, pointsSummary } from "../model/points-summary"
+import type { PointsSummary } from "../model/points-summary"
 import { useSurvivalContext } from "../model/survival-context"
 
 /**
- * Rewards: the event milestones as tiles, the progress chests as rows (cost, then rewards), the featured
- * hero's rarity rewards, and "Where points come from" (plan option 13).
+ * Where points come from (plan option 13), at the top of Rewards: what a free player can earn, what
+ * the Season Pass adds, and the event's most points, each with its sources.
+ */
+function PointsPanel({
+  summary,
+  freeReach,
+  format,
+}: {
+  summary: PointsSummary
+  freeReach: { reached: number; total: number }
+  format: EventRewardFormat
+}) {
+  const { t } = useTranslation("survival")
+  const group = (
+    key: "free" | "pass",
+    title: string,
+    rows: readonly { label: string; value: number }[]
+  ) => (
+    <section
+      aria-label={title}
+      className="flex flex-col gap-1 rounded-md border p-3"
+      data-testid={`survival-points-${key}`}
+    >
+      <h4 className="flex items-baseline justify-between gap-3 text-sm font-semibold">
+        {title}
+        <span className="tabular-nums">
+          {key === "pass" ? "+" : ""}
+          {format.number(summary[key].total)}
+        </span>
+      </h4>
+      <ul className="flex flex-col gap-0.5 text-sm text-muted-foreground">
+        {rows.map((row) => (
+          <li className="flex justify-between gap-3" key={row.label}>
+            <span>{row.label}</span>
+            <span className="tabular-nums">{format.number(row.value)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+  return (
+    <RewardPanel
+      label={t("rewards.points.summary")}
+      note={
+        freeReach.total > 0
+          ? t("rewards.points.freeReach", {
+              count: freeReach.reached,
+              total: freeReach.total,
+            })
+          : undefined
+      }
+      testId="survival-points"
+    >
+      <p className="text-sm text-muted-foreground">
+        {t("rewards.points.lead")}
+      </p>
+      <div className="grid gap-2 md:grid-cols-2">
+        {group("free", t("rewards.points.free"), [
+          {
+            label: t("rewards.points.freeMissions"),
+            value: summary.free.missions,
+          },
+          {
+            label: t("rewards.points.survivalFree"),
+            value: summary.free.battles,
+          },
+        ])}
+        {group("pass", t("rewards.points.withPass"), [
+          {
+            label: t("rewards.points.premiumMissions"),
+            value: summary.pass.missions,
+          },
+          {
+            label: t("rewards.points.survivalPremium"),
+            value: summary.pass.battles,
+          },
+        ])}
+      </div>
+      <p className="flex justify-between gap-3 text-sm font-semibold">
+        <span>{t("rewards.points.max")}</span>
+        <span className="tabular-nums">{format.number(summary.max)}</span>
+      </p>
+    </RewardPanel>
+  )
+}
+
+/**
+ * Rewards: where points come from (free, Season Pass, total), the event milestones as tiles (those
+ * free points can't reach marked), the progress chests as rows (cost, then rewards), and the featured
+ * hero's rarity rewards.
  */
 export function RewardsTab() {
   const { t } = useTranslation(["survival", "progression"])
   const { event } = useSurvivalContext()
   const isMobile = useIsMobile()
   const format = useEventRewardFormat()
-  const { points } = event
-  const sources = [
-    { key: "freeMissions", value: points.freeMissions },
-    { key: "premiumMissions", value: points.premiumMissions },
-    { key: "survivalFree", value: points.survivalFree },
-    { key: "survivalPremium", value: points.survivalPremium },
-  ] as const
+  const summary = pointsSummary(event.points)
+  const freeReach = freeMilestoneReach(event.milestones, summary.free.total)
   return (
     <div className="flex flex-col gap-4">
+      <PointsPanel format={format} freeReach={freeReach} summary={summary} />
       <RewardLadder
         empty={t("survival:rewards.none")}
         format={format}
         label={t("survival:rewards.milestones")}
         phone={isMobile}
+        reach={
+          freeReach.reached < freeReach.total
+            ? {
+                points: summary.free.total,
+                tag: t("survival:rewards.points.passOnly"),
+              }
+            : undefined
+        }
         testId="survival-milestones"
         tiers={event.milestones}
       />
@@ -107,25 +202,6 @@ export function RewardsTab() {
           </ul>
         </RewardPanel>
       ) : null}
-      <HowToRead
-        data-testid="survival-points"
-        summary={t("survival:rewards.points.summary")}
-      >
-        <ul className="flex flex-col gap-1">
-          {sources.map((source) => (
-            <li className="flex justify-between gap-3" key={source.key}>
-              <span>{t(`survival:rewards.points.${source.key}`)}</span>
-              <span className="tabular-nums">
-                {format.number(source.value)}
-              </span>
-            </li>
-          ))}
-          <li className="flex justify-between gap-3 font-medium text-foreground">
-            <span>{t("survival:rewards.points.max")}</span>
-            <span className="tabular-nums">{format.number(points.max)}</span>
-          </li>
-        </ul>
-      </HowToRead>
     </div>
   )
 }

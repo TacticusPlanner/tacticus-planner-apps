@@ -37,9 +37,12 @@ function useCompactNumber() {
 function TierTile({
   tile,
   format,
+  beyondReach,
 }: {
   tile: LadderTile
   format: EventRewardFormat
+  /** Set when this tier needs more points than a free player can earn: its tag ("Season Pass"). */
+  beyondReach?: string
 }) {
   const { t } = useTranslation("eventShops")
   const compact = useCompactNumber()
@@ -62,16 +65,23 @@ function TierTile({
         <li
           aria-label={`${t("rewards.points", {
             points: format.number(tile.requiredProgress),
-          })}: ${label}`}
+          })}${beyondReach === undefined ? "" : ` (${beyondReach})`}: ${label}`}
           className={cn(
             "flex min-w-0 flex-col gap-0.5 rounded-md border bg-card p-2",
             // A highlighted tier spans two columns: its rewards are named, not just counted.
-            tile.special && "col-span-2 border-primary bg-primary/10"
+            tile.special && "col-span-2 border-primary bg-primary/10",
+            beyondReach !== undefined && "border-dashed"
           )}
+          data-beyond-reach={beyondReach === undefined ? undefined : "true"}
           data-special={tile.special ? "true" : "false"}
         >
-          <span className="text-xs font-bold text-muted-foreground tabular-nums">
+          <span className="flex flex-wrap items-baseline justify-between gap-x-1 text-xs font-bold text-muted-foreground tabular-nums">
             {format.number(tile.requiredProgress)}
+            {beyondReach === undefined ? null : (
+              <span className="font-medium text-warning-foreground">
+                {beyondReach}
+              </span>
+            )}
           </span>
           {main ? (
             <span className="flex min-w-0 items-start gap-1 text-sm font-bold">
@@ -121,6 +131,7 @@ export function RewardLadder({
   testId,
   phone,
   empty,
+  reach,
 }: {
   label: string
   tiers: readonly GameCatalogEventShopRewardTier[]
@@ -129,6 +140,8 @@ export function RewardLadder({
   phone: boolean
   /** Shown when the ladder has no tier. */
   empty: string
+  /** The most points a free player can earn: tiers above it carry `tag` and a dashed border. */
+  reach?: { points: number; tag: string }
 }) {
   const { t } = useTranslation("eventShops")
   const view = ladderView(tiers)
@@ -165,7 +178,16 @@ export function RewardLadder({
           )}
         >
           {view.tiles.map((tile) => (
-            <TierTile key={tile.requiredProgress} format={format} tile={tile} />
+            <TierTile
+              beyondReach={
+                reach !== undefined && tile.requiredProgress > reach.points
+                  ? reach.tag
+                  : undefined
+              }
+              format={format}
+              key={tile.requiredProgress}
+              tile={tile}
+            />
           ))}
         </ol>
       )}

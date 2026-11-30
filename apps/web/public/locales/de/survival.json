@@ -120,11 +120,17 @@
     "rarityMilestones": "Seltenheitsbelohnungen des vorgestellten Helden",
     "points": {
       "summary": "Woher die Punkte kommen",
+      "lead": "Punkte schalten die Meilensteine unten frei. Das ist das Maximum jeder Quelle.",
+      "free": "Kostenlos",
+      "withPass": "Mit dem Saisonpass",
       "freeMissions": "Kostenlose Missionen",
       "premiumMissions": "Premium-Missionen",
       "survivalFree": "Überlebenskämpfe",
-      "survivalPremium": "Überlebenskämpfe mit dem Saisonpass",
-      "max": "Höchstpunktzahl im Event"
+      "survivalPremium": "Zusätzliche Punkte aus Überlebenskämpfen",
+      "max": "Höchstpunktzahl im Event",
+      "freeReach_one": "Kostenlose Punkte erreichen {{count}} von {{total}} Meilensteinen",
+      "freeReach_other": "Kostenlose Punkte erreichen {{count}} von {{total}} Meilensteinen",
+      "passOnly": "Saisonpass"
     }
   },
   "missions": {
@@ -183,7 +189,7 @@
     },
     "points": {
       "title": "Woher die Punkte kommen",
-      "content": "Die meisten Punkte, die jede Quelle bringt."
+      "content": "Was Spieler kostenlos verdienen, was der Saisonpass hinzufügt, und die meisten Punkte des Events."
     },
     "missions": {
       "title": "Missionen",

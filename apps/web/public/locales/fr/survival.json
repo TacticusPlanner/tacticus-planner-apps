@@ -120,11 +120,17 @@
     "rarityMilestones": "Récompenses de rareté du héros vedette",
     "points": {
       "summary": "D'où viennent les points",
+      "lead": "Les points débloquent les paliers ci-dessous. C'est le maximum de chaque source.",
+      "free": "Gratuit",
+      "withPass": "Avec le Pass de saison",
       "freeMissions": "Missions gratuites",
       "premiumMissions": "Missions premium",
       "survivalFree": "Combats de Survie",
-      "survivalPremium": "Combats de Survie avec le Pass de saison",
-      "max": "Maximum de points de l'événement"
+      "survivalPremium": "Points bonus des combats de Survie",
+      "max": "Maximum de points de l'événement",
+      "freeReach_one": "Les points gratuits atteignent {{count}} palier sur {{total}}",
+      "freeReach_other": "Les points gratuits atteignent {{count}} paliers sur {{total}}",
+      "passOnly": "Pass de saison"
     }
   },
   "missions": {
@@ -183,7 +189,7 @@
     },
     "points": {
       "title": "D'où viennent les points",
-      "content": "Le maximum de points rapporté par chaque source."
+      "content": "Ce qu'un joueur gagne gratuitement, ce qu'ajoute le Pass de saison et le maximum de points de l'événement."
     },
     "missions": {
       "title": "Missions",
