@@ -1,7 +1,11 @@
 import { rarityOrder } from "@workspace/game-domain"
 import type { Rarity, UpgradeId } from "@workspace/game-domain"
 
-import type { EstimateResourceId, GoalNeed } from "@/entities/goal-farming"
+import type {
+  EstimateResourceId,
+  GoalNeed,
+  MaterialPlanEstimate,
+} from "@/entities/goal-farming"
 import type { UpgradeWithFarmLocations } from "@/entities/rank-lookup"
 
 import type {
@@ -13,9 +17,9 @@ import type {
  * Insights' farmed upgrades one by one (idea: Missing / Required / Spare). For the scoped goals, each
  * base upgrade material's `required` amount (the goals' need before base stock is spent; owned
  * crafted upgrades already count, as in Missing) beside what is still `missing` once stock and
- * suppliers are spent, with the energy and days left to farm it. `spare` is owned minus what every
- * active goal requires, so an item another project needs is never spare. Highest rarity first, then
- * the slowest to farm, then by name.
+ * suppliers are spent, with the energy and days left to farm it and when the plan's schedule farms it.
+ * `spare` is owned minus what every active goal requires, so an item another project needs is never
+ * spare. Highest rarity first, then the last to be done in the plan (blocked first), then by name.
  */
 type GoalUpgradeNeeds = {
   requiredScoped: Map<UpgradeId, number>
@@ -24,6 +28,12 @@ type GoalUpgradeNeeds = {
 }
 
 const rank = (rarity: Rarity) => rarityOrder.indexOf(rarity)
+
+/** The plan day a material is done: blocked sorts after every day, never raided before day 1. */
+const doneDay = (plan: MaterialPlanEstimate | undefined) => {
+  if (!plan) return 0
+  return plan.status === "Blocked" ? Infinity : plan.lastDay
+}
 
 const addTo = <K>(map: Map<K, number>, key: K, amount: number) => {
   map.set(key, (map.get(key) ?? 0) + amount)
@@ -63,6 +73,7 @@ export function computePlanUpgradeMaterials(params: {
     EstimateResourceId,
     { energyToClear: number; days: number }
   >
+  materialPlanById: ReadonlyMap<EstimateResourceId, MaterialPlanEstimate>
   upgradesById: ReadonlyMap<UpgradeId, UpgradeWithFarmLocations>
   inventoryUpgrades: readonly { upgradeId: string; amount: number }[]
 }): { upgrades: PlanUpgradeMaterial[]; spareUpgrades: PlanSpareUpgrade[] } {
@@ -89,12 +100,15 @@ export function computePlanUpgradeMaterials(params: {
       missing: params.missingById.get(id) ?? 0,
       energyToClear: cost?.energyToClear ?? 0,
       days: cost?.days ?? 0,
+      plan: params.materialPlanById.get(id),
       goalIds: [...(goalIdsById.get(id) ?? [])],
     })
   }
   upgrades.sort((a, b) => {
     const byRarity = rank(b.rarity) - rank(a.rarity)
     if (byRarity !== 0) return byRarity
+    const byDone = doneDay(b.plan) - doneDay(a.plan)
+    if (byDone !== 0 && !Number.isNaN(byDone)) return byDone
     if (a.days !== b.days) return b.days - a.days
     return a.label.localeCompare(b.label)
   })

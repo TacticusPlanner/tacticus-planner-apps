@@ -35,7 +35,10 @@ export function PlanMaterialCell({
   label: string
   raids: Pick<
     DailyRaidsReadyViewModel,
-    "sourcesByResource" | "eligibleBattleIds" | "locationsByBattleId"
+    | "sourcesByResource"
+    | "eligibleBattleIds"
+    | "locationsByBattleId"
+    | "materialPlan"
   >
   testId: string
   visual: DailyRaidResourceVisual | undefined

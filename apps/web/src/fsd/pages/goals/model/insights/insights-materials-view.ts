@@ -1,6 +1,7 @@
 import { rarityOrder } from "@workspace/game-domain"
 import type { Rarity, UpgradeId } from "@workspace/game-domain"
 
+import type { MaterialPlanEstimate } from "@/entities/goal-farming"
 import type {
   PlanSpareUpgrade,
   PlanUpgradeMaterial,
@@ -21,8 +22,9 @@ export type UpgradeRow = {
   count: number
   /** Required only: how many of `count` are still missing (shown muted when above 0). */
   missing?: number
-  /** Missing and Required: the days and energy left to farm it; absent when nothing is left. */
-  cost?: { days: number; energy: number }
+  /** Missing and Required, while some is missing: when the plan's schedule is done farming it (its
+   *  last raid day, raids and energy) or why it can't be; absent when the schedule never raids it. */
+  plan?: MaterialPlanEstimate
   goalIds: readonly string[]
 }
 
@@ -51,13 +53,7 @@ export function upgradeRowsByRarity(
             rarity: item.rarity,
             count: show === "missing" ? item.missing : item.required,
             missing: show === "required" ? item.missing : undefined,
-            cost:
-              item.energyToClear > 0
-                ? {
-                    days: Math.ceil(item.days),
-                    energy: Math.round(item.energyToClear),
-                  }
-                : undefined,
+            plan: item.missing > 0 ? item.plan : undefined,
             goalIds: item.goalIds,
           }))
   return rarityOrder

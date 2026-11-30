@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import type { MaterialPlanEstimate } from "@/entities/goal-farming"
 import type {
   PlanSpareUpgrade,
   PlanUpgradeMaterial,
@@ -12,8 +13,7 @@ const material = (
   rarity: string,
   required: number,
   missing: number,
-  days = 0,
-  energy = 0
+  plan?: MaterialPlanEstimate
 ): PlanUpgradeMaterial =>
   ({
     id,
@@ -21,21 +21,34 @@ const material = (
     rarity,
     required,
     missing,
-    days,
-    energyToClear: energy,
+    days: 0,
+    energyToClear: 0,
+    plan,
     goalIds: ["g1"],
   }) as PlanUpgradeMaterial
+const plasmaPlan: MaterialPlanEstimate = {
+  status: "Planned",
+  firstDay: 3,
+  lastDay: 12,
+  doneDate: "2026-01-12",
+  raids: 90,
+  energy: 900,
+}
 const upgrades = [
-  material("plasma", "Epic", 6, 6, 4.2, 900.4),
-  material("purity", "Common", 40, 12, 2.5, 420),
-  material("seal", "Common", 10, 0),
+  material("plasma", "Epic", 6, 6, plasmaPlan),
+  material("purity", "Common", 40, 12, {
+    status: "Blocked",
+    reason: "NoFarmLocation",
+  }),
+  // Nothing missing: a stale plan entry is not shown.
+  material("seal", "Common", 10, 0, plasmaPlan),
 ]
 const spare = [
   { id: "auspex", label: "auspex", rarity: "Rare", spare: 7 },
 ] as PlanSpareUpgrade[]
 
 describe("upgradeRowsByRarity", () => {
-  it("Missing lists only what is still missing, with the days and energy left", () => {
+  it("Missing lists only what is still missing, with when the plan is done farming it", () => {
     expect(upgradeRowsByRarity("missing", upgrades, spare)).toEqual([
       {
         rarity: "Epic",
@@ -46,14 +59,20 @@ describe("upgradeRowsByRarity", () => {
             rarity: "Epic",
             count: 6,
             missing: undefined,
-            cost: { days: 5, energy: 900 },
+            plan: plasmaPlan,
             goalIds: ["g1"],
           },
         ],
       },
       {
         rarity: "Common",
-        rows: [expect.objectContaining({ id: "purity", count: 12 })],
+        rows: [
+          expect.objectContaining({
+            id: "purity",
+            count: 12,
+            plan: { status: "Blocked", reason: "NoFarmLocation" },
+          }),
+        ],
       },
     ])
   })
@@ -66,7 +85,7 @@ describe("upgradeRowsByRarity", () => {
         id: "seal",
         count: 10,
         missing: 0,
-        cost: undefined,
+        plan: undefined,
       }),
     ])
   })

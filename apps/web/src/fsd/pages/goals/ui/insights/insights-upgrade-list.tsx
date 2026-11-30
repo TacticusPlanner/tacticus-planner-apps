@@ -7,7 +7,7 @@ import { Button } from "@workspace/ui/components/button"
 import { PlannedMaterialDetails } from "@/features/daily-raids"
 import { LockedNodesOf } from "@/features/goal-planning"
 import { EntityIcon } from "@/shared/ui"
-import { numberFormat } from "@/shared/lib"
+import { formatEstimateDate, numberFormat, useDateLocale } from "@/shared/lib"
 
 import type { UpgradeRow } from "../../model/insights/insights-materials-view"
 import type { InsightsGoalInfo } from "../../model/insights/insights-view"
@@ -18,9 +18,9 @@ const PORTRAIT_LIMIT = 2
 
 /**
  * Farmed upgrades one by one, in rarity groups (highest first): icon (opening the material's
- * details), name and count, then, muted, how many are still missing (Required), the days and energy
- * left to farm it, and up to two portraits of the units that need it. Each group shows ten rows,
- * then "Show N more".
+ * details), name and count, then, muted, how many are still missing (Required), when the plan's
+ * schedule is done farming it with its raids and energy ("Can't be farmed" when it can't be), and up
+ * to two portraits of the units that need it. Each group shows ten rows, then "Show N more".
  */
 export function InsightsUpgradeList({
   groups,
@@ -114,6 +114,7 @@ function UpgradeRowItem({
   projectId: string | null
 }) {
   const { t, i18n } = useTranslation()
+  const dateLocale = useDateLocale()
   const fmt = (value: number) =>
     numberFormat(i18n.resolvedLanguage).format(value)
   const units = [
@@ -135,6 +136,7 @@ function UpgradeRowItem({
         <PlannedMaterialDetails
           LockedNodes={LockedNodesOf}
           label={row.label}
+          plan={row.plan ?? null}
           projectId={projectId}
           resourceId={row.id}
           visual={{
@@ -155,12 +157,22 @@ function UpgradeRowItem({
         ) : null}
       </span>
       <span className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
-        {row.cost ? (
-          <span>
-            {t("goals.insights.materials.cost", {
-              days: fmt(row.cost.days),
-              energy: fmt(row.cost.energy),
+        {row.plan?.status === "Planned" ? (
+          <span data-testid={`insights-upgrade-${row.id}-plan`}>
+            {t("goals.insights.materials.doneBy", {
+              date: formatEstimateDate(row.plan.doneDate, dateLocale),
+              count: row.plan.raids,
+              raids: fmt(row.plan.raids),
+              energy: fmt(Math.round(row.plan.energy)),
             })}
+          </span>
+        ) : null}
+        {row.plan?.status === "Blocked" ? (
+          <span
+            className="text-warning-foreground"
+            data-testid={`insights-upgrade-${row.id}-plan`}
+          >
+            {t("goals.insights.materials.cantFarm")}
           </span>
         ) : null}
         {units.slice(0, PORTRAIT_LIMIT).map((unit) => (

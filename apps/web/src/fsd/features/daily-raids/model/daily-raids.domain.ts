@@ -15,6 +15,7 @@ import type { GoalKind } from "@/entities/goal"
 import type {
   EstimateBlocker,
   FilteredOutNeed,
+  MaterialPlanEstimate,
   RaidBreakdownEntry,
   RaidDaySchedule,
   RaidPlanSummary,
@@ -182,6 +183,9 @@ export type DailyRaidsReadyViewModel = {
   raidsLeftToday: RaidDaySchedule
   planDays: RaidDaySchedule[]
   planSummary: RaidPlanSummary
+  /** Per material, when this run's plan is done farming it, or why it can't (material details'
+   *  "In your plan" line); a material the plan never raids has no entry. */
+  materialPlan: ReadonlyMap<string, MaterialPlanEstimate>
   /** Goals whose plan outcome is Blocked, in priority order — same result the schedule came from. */
   blockedGoals: DailyRaidBlockedGoal[]
   /** Needs the applied Raids Filters left with no allowed node in Today's run. Today only: the Plan

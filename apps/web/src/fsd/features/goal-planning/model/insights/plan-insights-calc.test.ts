@@ -1817,6 +1817,41 @@ describe("computePlanInsights", () => {
       )
     })
 
+    it("dates each still-missing upgrade by when the global run farms it for the project", () => {
+      const whole = computePlanInsights({
+        levelRules,
+        ...params,
+        details,
+        priorityByGoalId,
+      })
+      const projectB = computePlanInsights({
+        levelRules,
+        ...params,
+        details,
+        priorityByGoalId,
+        scopeGoalIds: new Set(["b"]),
+      })
+
+      const [wholeMaterial] = whole.upgradeMaterials
+      expect(wholeMaterial?.plan).toMatchObject({
+        status: "Planned",
+        firstDay: 1,
+        lastDay: 2,
+        raids: 2,
+      })
+      // On its own B's material is one day of raids; in the plan it waits a day behind A.
+      const [material] = projectB.upgradeMaterials
+      expect(material?.days).toBe(1)
+      expect(material?.plan).toMatchObject({
+        status: "Planned",
+        firstDay: 2,
+        lastDay: 2,
+        doneDate: (projectB.estimates.get("b") as { date: string }).date,
+        raids: 1,
+        energy: 10,
+      })
+    })
+
     it("has nothing to report for a scope holding none of the plan's goals", () => {
       const nothing = computePlanInsights({
         levelRules,

@@ -26,7 +26,8 @@ import type { OnslaughtProgress } from "@/entities/player-data-override"
 import {
   allocatePlanInventory,
   createCraftedInventoryPool,
-  estimatePlan,
+  estimatePlanSchedule,
+  materialPlanEstimates,
   resourceLabel,
   calculateGoalFarmingStages,
   calculateGoalResourceNeed,
@@ -37,6 +38,7 @@ import {
   relabelHreOutcomes,
 } from "@/entities/goal-farming"
 import type {
+  EstimatePlanParams,
   EstimateResourceId,
   EstimateUpgrade,
   GoalNeed,
@@ -99,13 +101,13 @@ export function computePlanInsights(params: {
    *  Omitting it treats every goal as if no books were owned (no Potential ratio computed). */
   inventoryXpBooks?: readonly { xpBookId: string; amount: number }[]
   upgradesById: ReadonlyMap<UpgradeId, UpgradeWithFarmLocations>
-  battlesById: Parameters<typeof estimatePlan>[0]["battlesById"]
+  battlesById: EstimatePlanParams["battlesById"]
   /** The nodes the Insights farming cards rank over: `reached` (by progress, event nodes included
    *  while their event is not running) and `all` (every catalog node). Estimates, dates and
    *  bottlenecks keep reading the eligible `battlesById`; without it the cards use it too. */
   insightBattles?: {
-    reached: Parameters<typeof estimatePlan>[0]["battlesById"]
-    all: Parameters<typeof estimatePlan>[0]["battlesById"]
+    reached: EstimatePlanParams["battlesById"]
+    all: EstimatePlanParams["battlesById"]
   }
   charactersById: ReadonlyMap<string, CharacterStorageModel>
   mowsById: ReadonlyMap<string, MowStorageModel>
@@ -367,16 +369,25 @@ export function computePlanInsights(params: {
     count: entry.amount,
   }))
 
+  const schedule = estimatePlanSchedule({
+    goals: goalNeeds,
+    upgradesById: combinedUpgradesById,
+    battlesById: params.battlesById,
+    dailyEnergy: params.dailyEnergy ?? 288,
+    inventory,
+    referenceDate,
+  })
   const estimateResults = relabelHreOutcomes(
-    estimatePlan({
-      goals: goalNeeds,
-      upgradesById: combinedUpgradesById,
-      battlesById: params.battlesById,
-      dailyEnergy: params.dailyEnergy ?? 288,
-      inventory,
-    }),
+    schedule.outcomes,
     params.hreShardReasons ?? new Map()
   )
+  // When the schedule really farms each material for the scoped goals (Still missing's "Done by").
+  const materialPlanById = materialPlanEstimates({
+    days: schedule.days,
+    outcomes: estimateResults,
+    referenceDate,
+    inScope,
+  })
   const standaloneByGoalId = standalone.resolve({
     upgradesById: combinedUpgradesById,
     battlesById: params.battlesById,
@@ -520,12 +531,13 @@ export function computePlanInsights(params: {
       inScope,
       missingById,
       costsById,
+      materialPlanById,
       upgradesById: params.upgradesById,
       inventoryUpgrades: params.inventoryUpgrades,
     })
 
   const farmingInsightsOver = (
-    battlesById: Parameters<typeof estimatePlan>[0]["battlesById"]
+    battlesById: EstimatePlanParams["battlesById"]
   ) =>
     buildFarmingInsights({
       needs: campaignNeeds,

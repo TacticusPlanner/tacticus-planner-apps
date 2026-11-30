@@ -7,6 +7,7 @@ import type {
   EstimateBlockedReason,
   EstimateOutcome,
   EstimateResourceId,
+  MaterialPlanEstimate,
   RankSlotAllocation,
 } from "@/entities/goal-farming"
 
@@ -94,7 +95,11 @@ export interface PlanUpgradeMaterial {
   missing: number
   /** To farm `missing`, at each goal's own node choice; 0 when nothing is missing or no node drops it. */
   energyToClear: number
+  /** `energyToClear` on its own at the daily energy, ignoring priority and shared energy. */
   days: number
+  /** When the global plan's schedule farms it for the scoped goals (its last raid day, raids and
+   *  energy), or why a scoped goal can't finish it; absent when the schedule never raids it. */
+  plan?: MaterialPlanEstimate
   goalIds: string[]
 }
 
