@@ -199,11 +199,15 @@ describe("LocationRow", () => {
     )
     const hint = screen.getByTestId(`cheaper-than-elite-${battleId}`)
     expect(hint).toHaveTextContent("Cheaper than Elite")
-    await user.hover(hint)
+    await user.click(hint)
     expect(
-      await screen.findAllByText(
+      await screen.findByText(
         /12.5 energy per item here, 16.7 at your cheapest Elite node/
       )
-    ).not.toHaveLength(0)
+    ).toBeInTheDocument()
+    expect(screen.getByTestId("cheaper-than-elite-wiki-link")).toHaveAttribute(
+      "href",
+      "https://tacticus.wiki.gg/wiki/HDTW_DropRate#Average_Energy_Per_Drop"
+    )
   })
 })

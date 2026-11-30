@@ -915,7 +915,8 @@
   },
   "cheaperThanElite": {
     "badge": "Más barato que Élite",
-    "help": "{{energy}} de energía por objeto aquí, {{elite}} en tu nodo Élite más barato. Las incursiones eligen la menor energía por objeto."
+    "help": "{{energy}} de energía por objeto aquí, {{elite}} en tu nodo Élite más barato. Las incursiones eligen la menor energía por objeto.",
+    "wikiLink": "Energía por botín en la wiki de Tacticus"
   },
   "locationDetails": {
     "open": "Ver enemigos",
