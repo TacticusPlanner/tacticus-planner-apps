@@ -134,7 +134,9 @@
     "coreOfMax": "{{count}} principaux sur {{max}}",
     "coreCount_one": "{{count}} principal",
     "coreCount_other": "{{count}} principaux",
-    "role": "Rôle de {{name}}"
+    "role": "Rôle de {{name}}",
+    "featured": "Combat toujours",
+    "charactersOfMax": "{{count}} sur {{max}}"
   },
   "campaign": {
     "label": "Campagne",
@@ -151,7 +153,6 @@
     "clears": "Changer les Incursions vide la composition."
   },
   "survival": {
-    "label": "Événement de Survie",
     "featured": "{{hero}} combat toujours et ne fait pas partie de l'équipe.",
     "caps": "Jusqu'à {{characters}} personnages, machines de guerre autorisées.",
     "capsNoMows": "Jusqu'à {{characters}} personnages, sans machines de guerre.",
@@ -195,7 +196,8 @@
       "rank": "rang",
       "level": "niveau",
       "abilities": "capacités"
-    }
+    },
+    "teamFull": "L'équipe est complète ({{count}}/{{max}}). Retirez un personnage pour en ajouter un autre."
   },
   "rarityCap": {
     "label": "Plafond de rareté",

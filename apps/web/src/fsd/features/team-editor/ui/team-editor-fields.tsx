@@ -1,12 +1,7 @@
 import { useId, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { NotebookPen, TriangleAlert, X } from "lucide-react"
-import {
-  characterIcon,
-  factionIcon,
-  mowIcon,
-  rarityIcon,
-} from "@workspace/game-catalog"
+import { factionIcon, mowIcon, rarityIcon } from "@workspace/game-catalog"
 import { rarityOrder } from "@workspace/game-domain"
 import type { Rarity, UnitId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
@@ -32,11 +27,10 @@ import {
   allowedFactions,
   sharedIncursionFactions,
   teamModeIcon,
-  useSurvivalEventName,
   useTeamModeLabel,
 } from "@/entities/team"
 import type { TeamMode, TeamRuleFacts } from "@/entities/team"
-import { EntityIcon, FILTER_CHIP_CLASS_NAME } from "@/shared/ui"
+import { EntityIcon, FILTER_CHIP_CLASS_NAME, HintTrigger } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
 import { modeBlock } from "../model/team-draft"
@@ -55,7 +49,8 @@ const NO_CAP = "none"
 const isExclusiveReason = (block: ModeBlock | null) =>
   block?.reason === "exclusive" || block?.reason === "exclusiveBlocked"
 
-/** The allowed factions, each with its icon, for a campaign or the chosen Incursions. */
+/** The allowed factions for a campaign, the chosen Incursions or a Survival event: each faction's
+ *  icon, named in its tooltip (and to screen readers), so a long list stays one short row. */
 function FactionNote({
   factions,
   labelKey,
@@ -74,15 +69,16 @@ function FactionNote({
     .toSorted((a, b) => a.name.localeCompare(b.name))
   return (
     <div
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground"
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground"
       data-testid="team-allowed-factions"
     >
       <span id={labelId}>{t(labelKey)}</span>
       <ul aria-labelledby={labelId} className="contents">
         {named.map(({ faction, name }) => (
-          <li className="flex items-center gap-1" key={faction}>
-            <EntityIcon alt="" size="icon" src={factionIcon(faction)} />
-            {name}
+          <li className="flex" data-faction={faction} key={faction}>
+            <HintTrigger label={name}>
+              <EntityIcon alt="" size="icon-md" src={factionIcon(faction)} />
+            </HintTrigger>
           </li>
         ))}
       </ul>
@@ -388,8 +384,9 @@ export function TeamRarityCapField({
 }
 
 /**
- * A Survival team's event, fixed for the team: its featured hero (always fights, never stored), its
- * caps and its allowed factions.
+ * A Survival team's allowed factions. The event itself is fixed for the team and named in the
+ * editor's title, and the lineup shows its featured hero and caps, so only the factions are said
+ * here; an event missing from the game data says so.
  */
 function TeamSurvivalField({
   survivalEventKey,
@@ -399,43 +396,18 @@ function TeamSurvivalField({
   facts: TeamRuleFacts
 }) {
   const { t } = useTranslation("teams")
-  const unitName = useUnitName()
-  const eventName = useSurvivalEventName()
   const survival = facts.survivalEvents.get(survivalEventKey)
   return (
     <div className="flex flex-col gap-1.5" data-testid="team-survival">
-      <span className="text-sm font-medium">{t("survival.label")}</span>
-      <p className="flex items-center gap-2 text-sm">
-        {survival ? (
-          <EntityIcon
-            alt=""
-            size="portrait-sm"
-            src={characterIcon(survival.featuredCharacterId as UnitId)}
-          />
-        ) : null}
-        <span className="font-medium">{eventName(survivalEventKey)}</span>
-      </p>
       {survival ? (
-        <>
-          <p className="text-xs text-muted-foreground">
-            {t("survival.featured", {
-              hero: unitName("Character", survival.featuredCharacterId),
-            })}{" "}
-            {survival.mowsAllowed
-              ? t("survival.caps", {
-                  characters: survival.maxCharacters,
-                })
-              : t("survival.capsNoMows", {
-                  characters: survival.maxCharacters,
-                })}
-          </p>
-          <FactionNote
-            factions={survival.allowedFactions}
-            labelKey="survival.allowed"
-          />
-        </>
+        <FactionNote
+          factions={survival.allowedFactions}
+          labelKey="survival.allowed"
+        />
       ) : (
-        <p className="text-sm text-destructive">{t("survival.unknown")}</p>
+        <p className="text-sm text-destructive" role="alert">
+          {t("survival.unknown")}
+        </p>
       )}
     </div>
   )

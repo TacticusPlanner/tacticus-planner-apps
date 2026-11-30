@@ -62,6 +62,7 @@ import {
 import type { TeamDraft } from "../model/team-draft"
 import { defaultPickerFilters } from "../model/unit-picker"
 import type { PickerFilters, PickerUnit } from "../model/unit-picker"
+import { useSurvivalLineup } from "../model/use-survival-lineup"
 import { useTeamEditorData } from "../model/use-team-editor-data"
 import type { TeamEditorData } from "../model/use-team-editor-data"
 import { TeamEditorLineup } from "./team-editor-lineup"
@@ -120,15 +121,14 @@ function EditorBody({
   const concerned = charactersConcerned(fields, facts)
   const allowed = allowedFactions(fields, facts)
   const mows = takesMows(draft, facts)
+  const { featured, maxCharacters, tileState } = useSurvivalLineup(draft, facts)
   // A Survival event's featured hero always fights and is never stored, so the picker leaves it out.
-  const featuredId = draft.survivalEventKey
-    ? facts.survivalEvents.get(draft.survivalEventKey)?.featuredCharacterId
-    : undefined
+  const featuredId = featured === null ? null : featured.unitId
   const pickerUnits = useMemo(
     () =>
-      featuredId
-        ? data.units.filter((unit) => unit.id !== featuredId)
-        : data.units,
+      featuredId === null
+        ? data.units
+        : data.units.filter((unit) => unit.id !== featuredId),
     [data.units, featuredId]
   )
   const campaignCore = useMemo(
@@ -157,7 +157,7 @@ function EditorBody({
         ? toggleMow(before, unit.id)
         : before.characterIds.includes(unit.id)
           ? removeCharacter(before, unit.id)
-          : addCharacter(before, unit.id)
+          : addCharacter(before, unit.id, maxCharacters)
     if (next === before) return
     setDraft(() => next)
     const name = unitName(unit.kind === "mow" ? "Mow" : "Character", unit.id)
@@ -254,6 +254,7 @@ function EditorBody({
       roster={data.roster}
       selectedIds={selectedIds}
       show={show}
+      tileState={tileState}
       units={pickerUnits}
       usage={usage}
     />
@@ -319,7 +320,9 @@ function EditorBody({
         <TabsContent className="flex flex-col gap-3" value="lineup">
           <TeamEditorLineup
             draft={draft}
+            featured={featured}
             knownUnit={knownUnit}
+            maxCharacters={maxCharacters}
             lockedIds={campaignCore}
             missingCore={concerned.missingCore}
             notAllowed={concerned.notAllowed}
@@ -392,6 +395,8 @@ function EditorBody({
       ) : null}
       <TeamLineupBand
         draft={draft}
+        featured={featured}
+        maxCharacters={maxCharacters}
         onArrangeCharacters={(order) =>
           setDraft((current) => arrangeCharacters(current, order, campaignCore))
         }

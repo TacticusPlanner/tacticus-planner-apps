@@ -30,3 +30,10 @@ export function useLineupMarks({
       knownUnit(kind, unitId) ? null : t("lineup.unknown"),
     ].filter((mark): mark is string => mark !== null)
 }
+
+/** A Survival event's featured hero: fights in every battle, shown first in the lineup, never stored
+ *  or counted. `hint` says so, with the event's caps. */
+export interface LineupFeatured {
+  unitId: string
+  hint: string
+}

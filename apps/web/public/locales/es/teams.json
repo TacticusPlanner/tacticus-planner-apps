@@ -134,7 +134,9 @@
     "coreOfMax": "{{count}} de {{max}} principales",
     "coreCount_one": "{{count}} principal",
     "coreCount_other": "{{count}} principales",
-    "role": "Rol de {{name}}"
+    "role": "Rol de {{name}}",
+    "featured": "Siempre lucha",
+    "charactersOfMax": "{{count}} de {{max}}"
   },
   "campaign": {
     "label": "Campaña",
@@ -151,7 +153,6 @@
     "clears": "Cambiar las Incursiones vacía la alineación."
   },
   "survival": {
-    "label": "Evento de Supervivencia",
     "featured": "{{hero}} siempre lucha y no forma parte del equipo.",
     "caps": "Hasta {{characters}} personajes, Máquinas de Guerra permitidas.",
     "capsNoMows": "Hasta {{characters}} personajes, sin Máquinas de Guerra.",
@@ -195,7 +196,8 @@
       "rank": "rango",
       "level": "nivel",
       "abilities": "habilidades"
-    }
+    },
+    "teamFull": "El equipo está completo ({{count}}/{{max}}). Quita un personaje para añadir otro."
   },
   "rarityCap": {
     "label": "Límite de rareza",

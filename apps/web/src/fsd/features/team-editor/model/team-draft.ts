@@ -137,10 +137,18 @@ export function nextPlacement(
 
 /**
  * Adds a character: last in core while the selected modes leave room, else first in flex. Flex
- * characters stay flex.
+ * characters stay flex. A team already holding `maxCharacters` takes no more.
  */
-export function addCharacter(draft: TeamDraft, unitId: string): TeamDraft {
+export function addCharacter(
+  draft: TeamDraft,
+  unitId: string,
+  /** The most characters the team may hold (a Survival event's cap); null for no cap. */
+  maxCharacters: number | null = null
+): TeamDraft {
   if (draft.characterIds.includes(unitId)) return draft
+  if (maxCharacters !== null && draft.characterIds.length >= maxCharacters) {
+    return draft
+  }
   const { core, flex } = lineupSections(draft)
   return nextPlacement(draft, "character") === "core"
     ? withSections(draft, [...core, unitId], flex)

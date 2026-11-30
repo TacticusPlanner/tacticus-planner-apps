@@ -134,7 +134,9 @@
     "coreOfMax": "{{count}} von {{max}} Kern",
     "coreCount_one": "{{count}} Kern",
     "coreCount_other": "{{count}} Kern",
-    "role": "Rolle von {{name}}"
+    "role": "Rolle von {{name}}",
+    "featured": "Kämpft immer mit",
+    "charactersOfMax": "{{count}} von {{max}}"
   },
   "campaign": {
     "label": "Kampagne",
@@ -151,7 +153,6 @@
     "clears": "Eine Änderung der Incursions leert die Aufstellung."
   },
   "survival": {
-    "label": "Überlebensevent",
     "featured": "{{hero}} kämpft immer mit und gehört nicht zum Team.",
     "caps": "Bis zu {{characters}} Charaktere, Kriegsmaschinen erlaubt.",
     "capsNoMows": "Bis zu {{characters}} Charaktere, keine Kriegsmaschinen.",
@@ -195,7 +196,8 @@
       "rank": "Rang",
       "level": "Stufe",
       "abilities": "Fähigkeiten"
-    }
+    },
+    "teamFull": "Das Team ist voll ({{count}}/{{max}}). Entferne einen Charakter, um einen anderen hinzuzufügen."
   },
   "rarityCap": {
     "label": "Seltenheitsgrenze",

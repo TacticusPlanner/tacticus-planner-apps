@@ -134,7 +134,9 @@
     "coreOfMax": "{{count}} of {{max}} core",
     "coreCount_one": "{{count}} core",
     "coreCount_other": "{{count}} core",
-    "role": "Role of {{name}}"
+    "role": "Role of {{name}}",
+    "featured": "Always fights",
+    "charactersOfMax": "{{count}} of {{max}}"
   },
   "campaign": {
     "label": "Campaign",
@@ -151,7 +153,6 @@
     "clears": "Changing the Incursions clears the lineup."
   },
   "survival": {
-    "label": "Survival event",
     "featured": "{{hero}} always fights and isn't part of the team.",
     "caps": "Up to {{characters}} characters, Machines of War allowed.",
     "capsNoMows": "Up to {{characters}} characters, no Machines of War.",
@@ -195,7 +196,8 @@
       "rank": "rank",
       "level": "level",
       "abilities": "abilities"
-    }
+    },
+    "teamFull": "The team is full ({{count}}/{{max}}). Remove a character to add another."
   },
   "rarityCap": {
     "label": "Rarity cap",

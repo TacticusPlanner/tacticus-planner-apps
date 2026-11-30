@@ -5,7 +5,7 @@ import type { Rarity } from "@workspace/game-domain"
 import { cn } from "@workspace/ui/lib/utils"
 
 import type { TeamRoster } from "@/entities/team"
-import { SearchField, OwnedOnlyChip } from "@/shared/ui"
+import { SearchField } from "@/shared/ui"
 
 import { filterPickerUnits, pickerFilterOptions } from "../model/unit-picker"
 import type { PickerFilters, PickerUnit } from "../model/unit-picker"
@@ -88,8 +88,9 @@ export function TeamPickerGrid({
 }
 
 /**
- * The editor's unit picker (design D2): a name search, the "Filters" button and the "Owned only"
- * chip (as on Collection), then the characters and MoWs that fit, in V1's order. A tap adds or removes a unit.
+ * The editor's unit picker (design D2): a name search and the "Filters" button (Owned only is the
+ * first switch in its panel), then the characters and MoWs that fit, in V1's order. A tap adds or
+ * removes a unit; `tileState` blocks a tile with a reason (a full Survival team).
  * A unit in another team of a selected Guild War mode is flagged and stays selectable. Without a
  * synced roster every unit is listed. On desktop the characters and MoWs are two columns that
  * scroll on their own; on a phone the editor's tabs show one of them (`show`).
@@ -107,6 +108,7 @@ export function TeamUnitPicker({
   lockedIds,
   rarityCap,
   onToggle,
+  tileState,
 }: {
   units: readonly PickerUnit[]
   roster: TeamRoster | null
@@ -124,6 +126,8 @@ export function TeamUnitPicker({
   /** The cap units show at: the saved one, or Mythic (as they are) when there is none. */
   rarityCap: Rarity
   onToggle: (unit: PickerUnit) => void
+  /** Blocks a tile with a reason, such as a full Survival team. */
+  tileState?: (unit: PickerUnit) => PickerTileState | undefined
 }) {
   const { t, i18n } = useTranslation("teams")
   const options = useMemo(() => pickerFilterOptions(units), [units])
@@ -158,6 +162,7 @@ export function TeamUnitPicker({
       roster={roster}
       selectedIds={selectedIds}
       testId={testId}
+      tileState={tileState}
       units={list}
       usage={usage}
     />
@@ -183,16 +188,10 @@ export function TeamUnitPicker({
         />
         <TeamPickerFiltersButton
           filters={filters}
+          hasRoster={roster !== null}
           onOpenChange={setFiltersOpen}
           open={filtersOpen}
           panelId={filtersPanelId}
-        />
-        <OwnedOnlyChip
-          disabledReason={roster ? undefined : t("picker.ownedOnlyNeedsRoster")}
-          label={t("picker.ownedOnly")}
-          on={roster !== null && filters.ownedOnly}
-          onChange={(ownedOnly) => onFiltersChange({ ownedOnly })}
-          testId="team-picker-owned-only"
         />
       </div>
       {roster ? null : (
@@ -207,6 +206,7 @@ export function TeamUnitPicker({
       <div className="flex min-h-0 flex-1 flex-col gap-4 @3xl/editor:flex-row">
         <TeamPickerFiltersPanel
           filters={filters}
+          hasRoster={roster !== null}
           onChange={onFiltersChange}
           open={filtersOpen}
           options={options}
