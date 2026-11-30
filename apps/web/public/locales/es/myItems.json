@@ -166,7 +166,16 @@
       }
     },
     "emptySlot": "Ranura vacía",
-    "itemHint": "Nv. {{level}} · {{rarity}}"
+    "itemHint": "Nv. {{level}} · {{rarity}}",
+    "info": {
+      "label": "Cómo funcionan las sugerencias",
+      "spares": "Las sugerencias solo usan objetos sobrantes que ya tienes. Se llenan las ranuras vacías de cada personaje y los objetos equipados se cambian por un sobrante mejor: primero mayor rareza, luego mayor nivel y luego mayor probabilidad de crítico o bloqueo.",
+      "order": "Tus personajes más avanzados eligen primero, y cada sobrante va a un solo personaje. Los objetos míticos equipados se quedan. Los personajes que más ganan aparecen primero.",
+      "lockedLabel": "Sobre las ranuras bloqueadas",
+      "locked": "La tercera ranura de objeto se abre con Raro 4 estrellas. Un potenciador también necesita antes un objeto en su ranura base: un potenciador de crítico necesita un objeto de crítico, y uno de bloqueo un objeto de bloqueo. Activa Mostrar ranuras bloqueadas en Filtros para planificar.",
+      "relicsLabel": "Sobre las reliquias",
+      "relics": "Una reliquia está hecha para unos pocos personajes. Solo un personaje mítico puede llevarla, y cada personaje lleva una reliquia a la vez, así que las reliquias aparecen aquí y no en las tarjetas de arriba."
+    }
   },
   "reclaim": {
     "toolbar": {

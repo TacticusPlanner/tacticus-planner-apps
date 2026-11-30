@@ -12,9 +12,11 @@ import {
   itemStatDeltas,
   itemStatsAt,
 } from "@/shared/equipment"
+import { TACTICUS_WIKI_URLS } from "@/shared/config"
 import {
   CountBadge,
   EntityIcon,
+  InfoPopover,
   HintTrigger,
   ListDivider,
   TruncatedText,
@@ -276,6 +278,13 @@ function SuggestionRow({
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
             <Lock aria-hidden="true" className="size-icon-sm" />
             {t("suggestions.locked")}
+            <InfoPopover
+              data-testid="items-suggestions-locked-info"
+              label={t("suggestions.info.lockedLabel")}
+              wikiHref={TACTICUS_WIKI_URLS.equipment}
+            >
+              <p>{t("suggestions.info.locked")}</p>
+            </InfoPopover>
           </span>
         ) : null}
       </span>
@@ -296,6 +305,15 @@ export function UnwornRelics({
   return (
     <section className="flex flex-col gap-2" data-testid="items-unworn-relics">
       <ListDivider
+        addon={
+          <InfoPopover
+            data-testid="items-suggestions-relics-info"
+            label={t("suggestions.info.relicsLabel")}
+            wikiHref={TACTICUS_WIKI_URLS.relics}
+          >
+            <p>{t("suggestions.info.relics")}</p>
+          </InfoPopover>
+        }
         aria-label={t("suggestions.relics.title")}
         heading="h2"
         label={

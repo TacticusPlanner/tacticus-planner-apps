@@ -320,6 +320,14 @@ shows on touch or to keyboard users. Pick the wrapper by what carries the name:
   users reach it; on touch a tap opens the same text in a popover. Never put
   it inside another button or link: name the outer control in its
   `aria-label` instead.
+- How a page or a rule works (the logic behind a list, why a slot is locked):
+  `InfoPopover` (`@/shared/ui`), an "i" glyph that opens a popover on every
+  device so its "Read more on the wiki" link can be clicked. Its `label` names
+  the glyph and heads the popover ("How suggestions work"). Put it right after
+  what it explains: in the toolbar's Find slot after Filters for the whole
+  page, after a line's text, or in a `ListDivider`'s `addon` for a section
+  (never inside the heading). Wiki links come from `TACTICUS_WIKI_URLS`
+  (`@/shared/config`); a link outside a popover is `WikiLink`.
 - Text cut off by `truncate` or `line-clamp`: `TruncatedText` (`@/shared/ui`).
   The tooltip opens only while the text is cut off; inside a link or button a
   tap keeps its own job.

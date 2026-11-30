@@ -166,7 +166,16 @@
       }
     },
     "emptySlot": "Empty slot",
-    "itemHint": "Lv {{level}} · {{rarity}}"
+    "itemHint": "Lv {{level}} · {{rarity}}",
+    "info": {
+      "label": "How suggestions work",
+      "spares": "Suggestions only use spare items you already hold. Each character's empty slots get filled, and worn items get swapped for a better spare: higher rarity first, then higher level, then higher crit or block chance.",
+      "order": "Your most progressed characters pick first, and each spare goes to one character only. Worn Mythic items stay. Characters who gain the most are listed first.",
+      "lockedLabel": "About locked slots",
+      "locked": "The third item slot opens at Rare 4 stars. A booster also needs an item in its base slot first: a Crit Booster needs a Crit item, a Block Booster a Block item. Turn on Show locked slots in Filters to plan ahead.",
+      "relicsLabel": "About relics",
+      "relics": "A relic is made for a few characters. Only a Mythic character can wear one, and a character wears one relic at a time, so relics are listed here instead of in the cards above."
+    }
   },
   "reclaim": {
     "toolbar": {

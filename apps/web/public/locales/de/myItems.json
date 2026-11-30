@@ -166,7 +166,16 @@
       }
     },
     "emptySlot": "Leerer Platz",
-    "itemHint": "St. {{level}} · {{rarity}}"
+    "itemHint": "St. {{level}} · {{rarity}}",
+    "info": {
+      "label": "So funktionieren Vorschläge",
+      "spares": "Vorschläge nutzen nur übrige Gegenstände, die du schon besitzt. Leere Plätze jedes Charakters werden gefüllt, und getragene Gegenstände werden gegen bessere übrige getauscht: zuerst höhere Seltenheit, dann höhere Stufe, dann höhere Krit- oder Blockchance.",
+      "order": "Deine am weitesten entwickelten Charaktere wählen zuerst, und jeder übrige Gegenstand geht an nur einen Charakter. Getragene mythische Gegenstände bleiben. Charaktere mit dem größten Gewinn stehen oben.",
+      "lockedLabel": "Zu gesperrten Plätzen",
+      "locked": "Der dritte Gegenstandsplatz öffnet sich bei Selten 4 Sternen. Ein Booster braucht außerdem zuerst einen Gegenstand in seinem Grundplatz: ein Krit-Booster einen Krit-Gegenstand, ein Block-Booster einen Block-Gegenstand. Schalte in den Filtern „Gesperrte Plätze zeigen“ ein, um vorauszuplanen.",
+      "relicsLabel": "Zu Relikten",
+      "relics": "Ein Relikt ist für wenige Charaktere gemacht. Nur ein mythischer Charakter kann eins tragen, und jeder Charakter trägt nur ein Relikt, deshalb stehen Relikte hier statt in den Karten oben."
+    }
   },
   "reclaim": {
     "toolbar": {

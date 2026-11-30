@@ -116,6 +116,25 @@ describe("ItemsSuggestionsTab", () => {
     expect(rows).toHaveLength(2)
     expect(rows[1]).toHaveTextContent("Equip Carapace Lv 2")
     expect(rows[1]).toHaveTextContent("Once the third slot opens")
+    expect(
+      within(rows[1] as HTMLElement).getByRole("button", {
+        name: "About locked slots",
+      })
+    ).toBeInTheDocument()
+  })
+
+  it("narrows to empty slots, and explains how suggestions work with a wiki link", async () => {
+    const user = userEvent.setup()
+    renderTab("?empty=1")
+    expect(
+      await screen.findByTestId("items-suggestions-no-match")
+    ).toBeInTheDocument()
+    await user.click(
+      screen.getByRole("button", { name: "How suggestions work" })
+    )
+    expect(
+      await screen.findByRole("link", { name: "Read more on the wiki" })
+    ).toHaveAttribute("href", "https://tacticus.wiki.gg/wiki/Equipment")
   })
 
   it("lists spare relics with who could wear them", async () => {

@@ -2847,5 +2847,8 @@
     "label": "Factions autorisées",
     "short": "Autorisées",
     "more": "+{{count}}"
+  },
+  "infoPopover": {
+    "wikiLink": "En savoir plus sur le wiki"
   }
 }

@@ -26,6 +26,7 @@ export function ListDivider({
   chip = false,
   lineClassName,
   className,
+  addon,
   "aria-label": ariaLabel,
   "data-testid": testId,
 }: {
@@ -37,6 +38,8 @@ export function ListDivider({
   chip?: boolean
   lineClassName?: string
   className?: string
+  /** A control right after the label, outside the heading (an info popover). */
+  addon?: ReactNode
   /** The separator's name, when `label` is not plain text. */
   "aria-label"?: string
   "data-testid"?: string
@@ -66,6 +69,7 @@ export function ListDivider({
         {icon}
         {label}
       </Label>
+      {addon}
       <span
         aria-hidden="true"
         className={cn("h-px min-w-4 flex-1 bg-border", lineClassName)}

@@ -13,6 +13,7 @@ export {
 export { CampaignLocationName } from "./campaign-location-name"
 export { IconLine } from "./icon-line"
 export { HowToRead } from "./how-to-read"
+export { InfoPopover, WikiLink } from "./info-popover"
 export { IconCount } from "./icon-count"
 export { AllowedFactionsChip } from "./allowed-factions-chip"
 export { HintLines, HintTrigger } from "./hint-trigger"

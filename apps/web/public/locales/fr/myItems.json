@@ -166,7 +166,16 @@
       }
     },
     "emptySlot": "Emplacement vide",
-    "itemHint": "Niv. {{level}} · {{rarity}}"
+    "itemHint": "Niv. {{level}} · {{rarity}}",
+    "info": {
+      "label": "Comment marchent les suggestions",
+      "spares": "Les suggestions n'utilisent que les objets en surplus que vous possédez déjà. Les emplacements vides de chaque personnage sont remplis, et les objets portés sont échangés contre un meilleur surplus : d'abord une rareté plus haute, puis un niveau plus haut, puis une meilleure chance de critique ou de blocage.",
+      "order": "Vos personnages les plus avancés choisissent en premier, et chaque surplus ne va qu'à un personnage. Les objets mythiques portés restent. Les personnages qui gagnent le plus sont en tête.",
+      "lockedLabel": "À propos des emplacements verrouillés",
+      "locked": "Le troisième emplacement d'objet s'ouvre à Rare 4 étoiles. Un booster demande aussi d'abord un objet dans son emplacement de base : un booster de critique un objet de critique, un booster de blocage un objet de blocage. Activez Afficher les emplacements verrouillés dans les filtres pour anticiper.",
+      "relicsLabel": "À propos des reliques",
+      "relics": "Une relique est faite pour quelques personnages. Seul un personnage mythique peut en porter une, et chaque personnage n'en porte qu'une à la fois : les reliques sont donc listées ici plutôt que dans les cartes ci-dessus."
+    }
   },
   "reclaim": {
     "toolbar": {
