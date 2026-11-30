@@ -616,6 +616,20 @@ Today SHALL show, in its Daily energy used glance tile, the energy actually spen
 
 An event-campaign attempt's energy cost is included using the same per-node pricing as a standing-campaign attempt, resolved to the correct tier (Standard vs Extremis) via the attempt record's `type`.
 
+Synced attempts count only when they belong to today. They SHALL count as none (0 energy used, every node's attempts left at its full cap, nothing in Today's Attempts) while the `live-progress` chunk is flagged `battleAttemptsStale` (the Tacticus API replays the previous day's counters after the daily reset until the player opens the game), or while the last player-data sync happened before the most recent daily reset at 00:00 UTC. The same applies to every reader of real attempts left: Bonus Raids, the Home raids widget and the Home Screen Event locations.
+
+#### Scenario: Attempts replayed from before the daily reset count as none
+
+- **GIVEN** the last sync happened after today's 00:00 UTC reset and returned yesterday's counters, which spent 305 energy, flagged `battleAttemptsStale`
+- **WHEN** Today loads with a daily energy of 638
+- **THEN** the energy-usage indicator shows "0 / 638" and Today's Attempts lists nothing
+
+#### Scenario: The last sync was before the daily reset
+
+- **GIVEN** the last sync happened at 23:45 UTC yesterday, when the player's synced attempts had spent 305 energy
+- **WHEN** Today loads after 00:00 UTC, before the next sync
+- **THEN** the energy-usage indicator shows 0 of the daily energy and every node has its full attempts left
+
 #### Scenario: Usage reflects real attempts across the whole account
 
 - **GIVEN** the player has real synced attempts recorded today at standing-campaign nodes outside the current project's schedule

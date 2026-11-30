@@ -189,6 +189,10 @@ const liveProgressSchema = z.looseObject({
       attemptsUsed: z.number(),
     })
   ),
+  // True when battleAttempts are a previous day's counters, which the Tacticus API keeps returning
+  // after the daily reset until the player opens the game. Absent from chunks synced before the API
+  // served it.
+  battleAttemptsStale: z.boolean().optional(),
   activeCampaignEventId: campaignIdSchema.nullable(),
   gameModeTokens: gameModeTokensSchema,
 })
