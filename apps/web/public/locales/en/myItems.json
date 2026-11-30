@@ -144,8 +144,11 @@
       "empty": "Empty slot",
       "rarity": "{{to}} beats {{from}}",
       "level": "Lv {{to}} beats Lv {{from}}",
-      "chance": "{{to}}% chance beats {{from}}%"
+      "chance": "{{to}}% chance beats {{from}}%",
+      "power": "Adds the most Power"
     },
+    "powerGain": "+{{gain}} Power",
+    "crits": "Crits per {{hits}}-hit attack: {{from}} → {{to}}",
     "locked": "Once the third slot opens at Rare 4 stars",
     "none": {
       "title": "Nothing to equip right now",
@@ -170,8 +173,9 @@
     "itemHint": "Lv {{level}} · {{rarity}}",
     "info": {
       "label": "How suggestions work",
-      "spares": "Suggestions only use spare items you already hold. Each character's empty slots get filled, and worn items get swapped for a better spare: higher rarity first, then higher level, then higher crit or block chance.",
+      "spares": "Suggestions only use spare items you already hold. Each character's empty slots get filled, and worn items get swapped for the spare that adds the most Power. Power counts the character's hits: crits chain, so a hit can only crit if the hit before it did, and characters with many hits usually gain more from a higher crit chance than from bigger crits. When Power isn't available, higher rarity wins, then higher level, then higher crit or block chance.",
       "order": "Your most progressed characters pick first, and each spare goes to one character only. Worn Mythic items stay. Characters who gain the most are listed first.",
+      "block": "Block items do nothing against Psychic damage, which can't be blocked.",
       "lockedLabel": "About locked slots",
       "locked": "The third item slot opens at Rare 4 stars. A booster also needs an item in its base slot first: a Crit Booster needs a Crit item, a Block Booster a Block item. Turn on Show locked slots in Filters to plan ahead.",
       "relicsLabel": "About relics",

@@ -144,8 +144,11 @@
       "empty": "Leerer Platz",
       "rarity": "{{to}} schlägt {{from}}",
       "level": "St. {{to}} schlägt St. {{from}}",
-      "chance": "{{to}} % Chance schlägt {{from}} %"
+      "chance": "{{to}} % Chance schlägt {{from}} %",
+      "power": "Bringt die meiste Macht"
     },
+    "powerGain": "+{{gain}} Macht",
+    "crits": "Krits pro Angriff mit {{hits}} Treffern: {{from}} → {{to}}",
     "locked": "Sobald der dritte Platz bei Selten 4 Sternen frei wird",
     "none": {
       "title": "Gerade nichts auszurüsten",
@@ -170,8 +173,9 @@
     "itemHint": "St. {{level}} · {{rarity}}",
     "info": {
       "label": "So funktionieren Vorschläge",
-      "spares": "Vorschläge nutzen nur übrige Gegenstände, die du schon besitzt. Leere Plätze jedes Charakters werden gefüllt, und getragene Gegenstände werden gegen bessere übrige getauscht: zuerst höhere Seltenheit, dann höhere Stufe, dann höhere Krit- oder Blockchance.",
+      "spares": "Vorschläge nutzen nur übrige Gegenstände, die du schon besitzt. Leere Plätze jedes Charakters werden gefüllt, und getragene Gegenstände werden gegen den übrigen getauscht, der die meiste Macht bringt. Macht zählt die Treffer des Charakters: Krits verketten sich, ein Treffer kann nur kritisch sein, wenn der vorige es war. Charaktere mit vielen Treffern gewinnen daher meist mehr durch höhere Kritchance als durch größeren Kritschaden. Ist Macht nicht verfügbar, gewinnt höhere Seltenheit, dann höhere Stufe, dann höhere Krit- oder Blockchance.",
       "order": "Deine am weitesten entwickelten Charaktere wählen zuerst, und jeder übrige Gegenstand geht an nur einen Charakter. Getragene mythische Gegenstände bleiben. Charaktere mit dem größten Gewinn stehen oben.",
+      "block": "Block-Gegenstände helfen nicht gegen psychischen Schaden, der sich nicht blocken lässt.",
       "lockedLabel": "Zu gesperrten Plätzen",
       "locked": "Der dritte Gegenstandsplatz öffnet sich bei Selten 4 Sternen. Ein Booster braucht außerdem zuerst einen Gegenstand in seinem Grundplatz: ein Krit-Booster einen Krit-Gegenstand, ein Block-Booster einen Block-Gegenstand. Schalte in den Filtern „Gesperrte Plätze zeigen“ ein, um vorauszuplanen.",
       "relicsLabel": "Zu Relikten",

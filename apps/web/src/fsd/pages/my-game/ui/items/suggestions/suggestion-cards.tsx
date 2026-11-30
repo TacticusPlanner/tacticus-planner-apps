@@ -108,8 +108,35 @@ function useReasonText() {
           to: percent(reason.to),
         })
       }
+      case "power": {
+        return t("suggestions.reasons.power")
+      }
     }
   }
+}
+
+/** The power a suggestion adds and how its crits per attack change, when power ranked it. */
+function useOutlookText() {
+  const { t, i18n } = useTranslation("myItems")
+  const whole = numberFormat(i18n.language, { maximumFractionDigits: 0 })
+  const crits = numberFormat(i18n.language, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+  return (suggestion: Suggestion) => ({
+    gain: suggestion.power
+      ? t("suggestions.powerGain", {
+          gain: whole.format(suggestion.power.to - suggestion.power.from),
+        })
+      : undefined,
+    crits: suggestion.crits
+      ? t("suggestions.crits", {
+          hits: suggestion.crits.hits,
+          from: crits.format(suggestion.crits.from),
+          to: crits.format(suggestion.crits.to),
+        })
+      : undefined,
+  })
 }
 
 /** An item's stats at a level, one per line, for its hint. */
@@ -231,11 +258,13 @@ function SuggestionRow({
 }) {
   const { t } = useTranslation("myItems")
   const reasonText = useReasonText()
+  const outlookText = useOutlookText()
   const next = context.itemOf(suggestion.next.itemId)
   const current = suggestion.current
     ? context.itemOf(suggestion.current.itemId)
     : undefined
   if (!next) return null
+  const outlook = outlookText(suggestion)
   const title =
     suggestion.current && current
       ? t("suggestions.swap", {
@@ -272,8 +301,17 @@ function SuggestionRow({
               slot: context.slotName(suggestion.slotType),
             })}{" "}
             · {reasonText(suggestion.reason)}
+            {outlook.gain ? ` · ${outlook.gain}` : null}
           </span>
         </span>
+        {outlook.crits ? (
+          <span
+            className="text-xs text-muted-foreground tabular-nums"
+            data-testid="item-suggestion-crits"
+          >
+            {outlook.crits}
+          </span>
+        ) : null}
         {suggestion.locked ? (
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
             <Lock aria-hidden="true" className="size-icon-sm" />

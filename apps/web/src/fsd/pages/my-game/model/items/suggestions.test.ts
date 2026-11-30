@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { testItem, testOwnedCharacter } from "./items-fixtures"
+import type { Loadout, LoadoutScorer } from "./loadout"
 import type { CatalogItem, OwnedCharacter, OwnedItems } from "./owned-items"
 import { compareCopies, suggestItems, suggestedCopies } from "./suggestions"
 
@@ -269,6 +270,165 @@ describe("suggestItems", () => {
     expect(suggestedCopies(result)).toEqual(
       new Map([["rareCrit", new Map([[2, 2]])]])
     )
+  })
+})
+
+/** A scorer whose power is 1,000 plus each worn copy's `value` (by item id) times its level, and
+ *  whose crits per attack are the worn copies' `crits` summed over `hits` hits. */
+function fakeScorer(
+  value: Record<string, number>,
+  {
+    hits = 6,
+    crits = {},
+    unknown = [],
+  }: {
+    hits?: number
+    crits?: Record<string, number>
+    unknown?: string[]
+  } = {}
+): LoadoutScorer & { seen: Loadout[] } {
+  const seen: Loadout[] = []
+  const copies = (loadout: Loadout) =>
+    loadout.filter((copy) => copy !== undefined)
+  return {
+    seen,
+    power(characterId, loadout) {
+      seen.push(loadout)
+      if (unknown.includes(characterId)) return null
+      return copies(loadout).reduce(
+        (sum, copy) => sum + (value[copy.itemId] ?? 0) * copy.level,
+        1000
+      )
+    },
+    crits(characterId, loadout) {
+      if (unknown.includes(characterId)) return null
+      return {
+        hits,
+        expected: copies(loadout).reduce(
+          (sum, copy) => sum + (crits[copy.itemId] ?? 0),
+          0
+        ),
+      }
+    },
+  }
+}
+
+const scored = (
+  characters: OwnedCharacter[],
+  stacks: Stack[],
+  scorer: LoadoutScorer
+) =>
+  suggestItems(
+    owned(characters, stacks),
+    new Map(ALL_ITEMS.map((item) => [item.id, item])),
+    scorer
+  )
+
+describe("suggestItems with power", () => {
+  it("picks the spare that adds the most power, even at a lower chance", () => {
+    const result = scored(
+      [worn("rareCrit20", 1)],
+      [[rareCrit, 1, 1]],
+      fakeScorer({ rareCrit20: 30, rareCrit: 20 })
+    )
+    expect(result.characters).toEqual([])
+
+    const knife = scored(
+      [worn("rareCrit", 1)],
+      [[rareCrit20, 1, 1]],
+      fakeScorer({ rareCrit20: 30, rareCrit: 20 })
+    )
+    expect(knife.characters[0]?.suggestions[0]).toEqual(
+      expect.objectContaining({
+        next: { itemId: "rareCrit20", level: 1 },
+        reason: { kind: "power" },
+        power: { from: 1020, to: 1030 },
+        gain: 10,
+      })
+    )
+  })
+
+  it("skips a higher rarity that lowers power, and keeps the reason when it raises it", () => {
+    expect(
+      scored(
+        [worn("rareCrit", 5)],
+        [[epicCrit, 1, 1]],
+        fakeScorer({ rareCrit: 20, epicCrit: 50 })
+      ).characters
+    ).toEqual([])
+    expect(
+      scored(
+        [worn("rareCrit", 1)],
+        [[epicCrit, 1, 1]],
+        fakeScorer({ rareCrit: 20, epicCrit: 50 })
+      ).characters[0]?.suggestions[0]?.reason
+    ).toEqual({ kind: "rarity", from: "Rare", to: "Epic" })
+  })
+
+  it("keeps rarity, level and chance order between spares of equal power", () => {
+    const result = scored(
+      [hero("titus")],
+      [
+        [rareCrit20, 1, 1],
+        [rareCrit, 1, 1],
+      ],
+      fakeScorer({ rareCrit20: 10, rareCrit: 10 })
+    )
+    expect(result.characters[0]?.suggestions[0]?.next.itemId).toBe("rareCrit")
+  })
+
+  it("falls back to rarity, level and chance when power is unavailable", () => {
+    const result = scored(
+      [worn("rareCrit", 5)],
+      [[epicCrit, 1, 1]],
+      fakeScorer({ rareCrit: 20, epicCrit: 1 }, { unknown: ["titus"] })
+    )
+    const suggestion = result.characters[0]?.suggestions[0]
+    expect(suggestion?.reason).toEqual({
+      kind: "rarity",
+      from: "Rare",
+      to: "Epic",
+    })
+    expect(suggestion?.power).toBeUndefined()
+    expect(suggestion?.crits).toBeUndefined()
+  })
+
+  it("shows crits per attack for a crit slot on a multi-hit character only", () => {
+    const options = { crits: { rareCrit20: 0.35, rareCrit: 0.69 } }
+    const values = { rareCrit20: 10, rareCrit: 20 }
+    expect(
+      scored(
+        [worn("rareCrit20", 1)],
+        [[rareCrit, 1, 1]],
+        fakeScorer(values, options)
+      ).characters[0]?.suggestions[0]?.crits
+    ).toEqual({ hits: 6, from: 0.35, to: 0.69 })
+    expect(
+      scored(
+        [worn("rareCrit20", 1)],
+        [[rareCrit, 1, 1]],
+        fakeScorer(values, { ...options, hits: 1 })
+      ).characters[0]?.suggestions[0]?.crits
+    ).toBeUndefined()
+  })
+
+  it("scores a booster with the crit item planned for its base slot", () => {
+    const scorer = fakeScorer({ rareCrit: 20, critBooster: 5 })
+    const result = scored(
+      [typed("titus", ["I_Crit", "I_Booster_Crit"])],
+      [
+        [rareCrit, 1, 1],
+        [critBooster, 1, 1],
+      ],
+      scorer
+    )
+    expect(
+      result.characters[0]?.suggestions.map(({ next }) => next.itemId)
+    ).toEqual(["rareCrit", "critBooster"])
+    expect(scorer.seen).toContainEqual([
+      { itemId: "rareCrit", level: 1 },
+      { itemId: "critBooster", level: 1 },
+    ])
   })
 })
 

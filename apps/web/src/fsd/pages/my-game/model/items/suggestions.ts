@@ -9,6 +9,7 @@ import {
 } from "@/shared/equipment"
 import { firstDifference } from "@/shared/lib"
 
+import type { ItemCopy, Loadout, LoadoutScorer } from "./loadout"
 import { openSlotCount } from "./owned-items"
 import type {
   CatalogItem,
@@ -17,8 +18,7 @@ import type {
   WornItem,
 } from "./owned-items"
 
-/** One copy of an item at a level. */
-export type ItemCopy = { itemId: string; level: number }
+export type { ItemCopy } from "./loadout"
 
 /** Why a suggestion is better than what the slot holds. */
 export type SuggestionReason =
@@ -26,6 +26,8 @@ export type SuggestionReason =
   | { kind: "rarity"; from: Rarity; to: Rarity }
   | { kind: "level"; from: number; to: number }
   | { kind: "chance"; from: number; to: number }
+  /** Only the power formula prefers it, e.g. a bigger crit over a higher crit chance. */
+  | { kind: "power" }
 
 /** One slot to fill or improve with a spare copy. */
 export type Suggestion = {
@@ -36,8 +38,14 @@ export type Suggestion = {
   current?: ItemCopy
   next: ItemCopy
   reason: SuggestionReason
-  /** How much the slot gains: empty slots and rarity steps count most, then levels. */
+  /** How much the slot gains: the power it adds when power ranked the spares, otherwise a score
+   *  where empty slots and rarity steps count most, then levels. */
   gain: number
+  /** The character's power before and after, when power ranked the spares. */
+  power?: { from: number; to: number }
+  /** Crits expected per attack with the character's most-hit weapon, before and after (a Crit or
+   *  Crit Booster slot on a character with two or more hits). */
+  crits?: { hits: number; from: number; to: number }
 }
 
 export type CharacterSuggestions = {
@@ -180,18 +188,37 @@ function slotOrder(character: OwnedCharacter): number[] {
 
 type Planned = { suggestion?: Suggestion; worn?: WornItem; open: boolean }
 
+/** The spare a slot takes and why. */
+type SlotPick = {
+  next: ItemCopy
+  reason: SuggestionReason
+  gain: number
+  power?: { from: number; to: number }
+}
+
+/** Crits per attack to two decimals, as shown. */
+const roundCrits = (value: number) => Math.round(value * 100) / 100
+
+const CRIT_SLOTS: ReadonlySet<string> = new Set(["I_Crit", "I_Booster_Crit"])
+
+const toCopy = (worn: WornItem | undefined): ItemCopy | undefined =>
+  worn ? { itemId: worn.itemId, level: worn.level } : undefined
+
 /** What one character's slots hold and what has been planned for them so far. */
 class CharacterPlan {
   readonly slots: Planned[]
   readonly character: OwnedCharacter
   private readonly itemOf: (id: string) => CatalogItem | undefined
+  private readonly scorer: LoadoutScorer | undefined
 
   constructor(
     character: OwnedCharacter,
-    itemOf: (id: string) => CatalogItem | undefined
+    itemOf: (id: string) => CatalogItem | undefined,
+    scorer?: LoadoutScorer
   ) {
     this.character = character
     this.itemOf = itemOf
+    this.scorer = scorer
     const open = openSlotCount(character.progression, character.slots.length)
     this.slots = character.slots.map((_, index) => ({
       worn: character.worn.find((item) => item.slotIndex === index),
@@ -235,10 +262,12 @@ class CharacterPlan {
     const base = this.base(type)
     const locked = !slot.open || base.locked
     if (!base.filled || (locked && !lockedPass)) return
-    const best = this.best(pool, index)
-    const better = best ? improvement(best, current, this.itemOf) : undefined
-    if (!best || !better) return
-    pool.take(best)
+    const pick = this.pick(index, toCopy(current), this.candidates(pool, index))
+    if (!pick) return
+    pool.take(pick.next)
+    const crits = CRIT_SLOTS.has(type)
+      ? this.critChange(index, toCopy(current), pick.next)
+      : undefined
     slot.suggestion = {
       slotIndex: index,
       slotType: type,
@@ -246,16 +275,16 @@ class CharacterPlan {
       ...(current
         ? { current: { itemId: current.itemId, level: current.level } }
         : {}),
-      next: best,
-      ...better,
+      ...pick,
+      ...(crits ? { crits } : {}),
     }
   }
 
-  /** The best spare the slot may take: eligible, not a relic, and at or below the character's
-   *  rarity. */
-  private best(pool: SparePool, index: number): ItemCopy | undefined {
+  /** The spares the slot may take, best first by rarity, level and chance: eligible, not a relic,
+   *  and at or below the character's rarity. */
+  private candidates(pool: SparePool, index: number): ItemCopy[] {
     const eligible = this.character.eligible[index]
-    if (!eligible) return undefined
+    if (!eligible) return []
     const characterRank = rarityRank(this.character.rarity)
     return pool
       .offers(eligible)
@@ -267,7 +296,80 @@ class CharacterPlan {
           rarityRank(item.rarity) <= characterRank
         )
       })
-      .toSorted((a, b) => compareCopies(a, b, this.itemOf))[0]
+      .toSorted((a, b) => compareCopies(a, b, this.itemOf))
+  }
+
+  /** The spare to put in: the one that raises the character's power most, or, when power can't be
+   *  worked out, the first candidate if it beats what the slot holds. */
+  private pick(
+    index: number,
+    current: ItemCopy | undefined,
+    candidates: readonly ItemCopy[]
+  ): SlotPick | undefined {
+    const ranked = this.byPower(index, current, candidates)
+    if (ranked === null) return undefined
+    if (ranked) {
+      const { next, from, to } = ranked
+      return {
+        next,
+        reason: improvement(next, current, this.itemOf)?.reason ?? {
+          kind: "power",
+        },
+        gain: to - from,
+        power: { from, to },
+      }
+    }
+    const best = candidates[0]
+    const better = best ? improvement(best, current, this.itemOf) : undefined
+    return best && better ? { next: best, ...better } : undefined
+  }
+
+  /** The candidate that raises the character's power most, with its power before and after; null
+   *  when none raises it, undefined when power can't be worked out (no scorer, an unknown unit or
+   *  item). Equal power keeps the rarity, level and chance order. */
+  private byPower(
+    index: number,
+    current: ItemCopy | undefined,
+    candidates: readonly ItemCopy[]
+  ): { next: ItemCopy; from: number; to: number } | null | undefined {
+    if (!this.scorer || candidates.length === 0) return undefined
+    const id = this.character.id
+    const from = this.scorer.power(id, this.loadout(index, current))
+    if (from === null) return undefined
+    let best: { next: ItemCopy; from: number; to: number } | null = null
+    for (const next of candidates) {
+      const to = this.scorer.power(id, this.loadout(index, next))
+      if (to === null) return undefined
+      if (to > (best?.to ?? from)) best = { next, from, to }
+    }
+    return best
+  }
+
+  /** Crits expected per attack before and after the swap; undefined below two hits, when it
+   *  doesn't change, or when it can't be worked out. */
+  private critChange(
+    index: number,
+    current: ItemCopy | undefined,
+    next: ItemCopy
+  ): Suggestion["crits"] {
+    if (!this.scorer) return undefined
+    const id = this.character.id
+    const before = this.scorer.crits(id, this.loadout(index, current))
+    const after = this.scorer.crits(id, this.loadout(index, next))
+    if (!before || !after || after.hits < 2) return undefined
+    const from = roundCrits(before.expected)
+    const to = roundCrits(after.expected)
+    return from === to ? undefined : { hits: after.hits, from, to }
+  }
+
+  /** What the character would wear with `copy` in slot `index`: planned spares elsewhere, else
+   *  what each slot holds (an item the catalog doesn't know counts as empty). */
+  private loadout(index: number, copy: ItemCopy | undefined): Loadout {
+    return this.slots.map((slot, position) => {
+      if (position === index) return copy
+      if (slot.suggestion) return slot.suggestion.next
+      return slot.worn?.unknown ? undefined : toCopy(slot.worn)
+    })
   }
 
   suggestions(): Suggestion[] {
@@ -319,14 +421,17 @@ function unwornRelics<Item extends CatalogItem>(
 
 /**
  * What to equip with the spares already held. Each owned character's slots are filled or improved
- * with the best spare it may wear (higher rarity, then level, then crit or block chance), sharing
+ * with the spare that raises its power most (with `scorer`; the game's power formula counts hits,
+ * chained crits and blocks, and boosters), or, when power can't be worked out, the best by higher
+ * rarity, then level, then crit or block chance. Characters share
  * one pool of spares: the most progressed characters pick first, open slots before slots that open
  * later. A booster needs its base slot filled; a worn Mythic item stays; relics are never put in
  * a slot here and are listed apart with who could wear them.
  */
 export function suggestItems<Item extends CatalogItem>(
   owned: OwnedItems<Item>,
-  itemsById: ReadonlyMap<string, CatalogItem>
+  itemsById: ReadonlyMap<string, CatalogItem>,
+  scorer?: LoadoutScorer
 ): ItemSuggestions<Item> {
   const itemOf = (id: string) => itemsById.get(id)
   const pool = new SparePool(owned)
@@ -335,7 +440,7 @@ export function suggestItems<Item extends CatalogItem>(
       (a, b) =>
         progressionIndex(b.progression) - progressionIndex(a.progression)
     )
-    .map((character) => new CharacterPlan(character, itemOf))
+    .map((character) => new CharacterPlan(character, itemOf, scorer))
   for (const plan of plans) plan.fill(pool, false)
   for (const plan of plans) plan.fill(pool, true)
   return {
