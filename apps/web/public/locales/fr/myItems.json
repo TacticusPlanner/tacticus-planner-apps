@@ -182,14 +182,18 @@
     },
     "reclaim": "Recycler {{safe}} sur {{spare}}",
     "keep": "Garder les {{count}}",
-    "reserved_one": "{{count}} gardé pour les Suggestions",
-    "reserved_other": "{{count}} gardés pour les Suggestions",
+    "reserved_one": "{{count}} équipé par les Suggestions",
+    "reserved_other": "{{count}} équipés par les Suggestions",
     "reasons": {
       "covered": "Tous ceux qui peuvent l'utiliser portent {{rarity}} ou mieux",
-      "surplus_one": "Vous en avez {{held}} ; {{count}} personnage pourrait encore en utiliser un",
-      "surplus_other": "Vous en avez {{held}} ; {{count}} personnages pourraient encore en utiliser un",
+      "surplus_one": "{{count}} personnage pourrait encore en utiliser un · {{extra}} en trop",
+      "surplus_other": "{{count}} personnages pourraient encore en utiliser un · {{extra}} en trop",
       "relic": "Les reliques ne sont jamais marquées sûres",
-      "mythic": "Les objets Mythiques ne sont jamais marqués sûrs"
+      "mythic": "Les objets Mythiques ne sont jamais marqués sûrs",
+      "needed_one": "{{count}} personnage pourrait encore en utiliser un",
+      "needed_other": "{{count}} personnages pourraient encore en utiliser un",
+      "allReserved_one": "Les Suggestions l'équipent",
+      "allReserved_other": "Les Suggestions équipent les {{count}}"
     },
     "none": {
       "title": "Rien à recycler sans risque",

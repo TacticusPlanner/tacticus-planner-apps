@@ -182,14 +182,18 @@
     },
     "reclaim": "{{safe}} von {{spare}} wiederverwerten",
     "keep": "Alle {{count}} behalten",
-    "reserved_one": "{{count}} für Vorschläge behalten",
-    "reserved_other": "{{count}} für Vorschläge behalten",
+    "reserved_one": "{{count}} von Vorschlägen ausgerüstet",
+    "reserved_other": "{{count}} von Vorschlägen ausgerüstet",
     "reasons": {
       "covered": "Alle, die ihn nutzen können, tragen {{rarity}} oder besser",
-      "surplus_one": "Du hast {{held}}; {{count}} Charakter könnte noch einen nutzen",
-      "surplus_other": "Du hast {{held}}; {{count}} Charaktere könnten noch einen nutzen",
+      "surplus_one": "{{count}} Charakter könnte noch einen nutzen · {{extra}} übrig",
+      "surplus_other": "{{count}} Charaktere könnten noch einen nutzen · {{extra}} übrig",
       "relic": "Relikte gelten nie als sicher",
-      "mythic": "Mythische Gegenstände gelten nie als sicher"
+      "mythic": "Mythische Gegenstände gelten nie als sicher",
+      "needed_one": "{{count}} Charakter könnte noch einen nutzen",
+      "needed_other": "{{count}} Charaktere könnten noch einen nutzen",
+      "allReserved_one": "Vorschläge rüsten ihn aus",
+      "allReserved_other": "Vorschläge rüsten alle {{count}} aus"
     },
     "none": {
       "title": "Nichts sicher wiederverwertbar",

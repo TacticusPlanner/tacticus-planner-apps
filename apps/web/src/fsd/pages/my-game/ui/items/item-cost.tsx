@@ -15,9 +15,12 @@ import { EntityIcon, HintTrigger } from "@/shared/ui"
 export function CostAmounts({
   cost,
   className,
+  iconSize = "icon",
 }: {
   cost: ItemCost
   className?: string
+  /** `icon-md` beside a 48px item (Reclaim rows); `icon` next to text elsewhere. */
+  iconSize?: "icon" | "icon-md"
 }) {
   const { t, i18n } = useTranslation("gameUi")
   const format = (value: number) => numberFormat(i18n.language).format(value)
@@ -46,7 +49,7 @@ export function CostAmounts({
       {parts.map((part) => (
         <span className="flex items-center gap-1" key={part.key}>
           <HintTrigger label={part.name}>
-            <EntityIcon alt="" size="icon" src={part.icon} />
+            <EntityIcon alt="" size={iconSize} src={part.icon} />
           </HintTrigger>
           {format(part.amount)}
         </span>

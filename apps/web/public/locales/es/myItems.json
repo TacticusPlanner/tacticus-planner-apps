@@ -182,14 +182,18 @@
     },
     "reclaim": "Reclamar {{safe}} de {{spare}}",
     "keep": "Conservar los {{count}}",
-    "reserved_one": "{{count}} reservado para Sugerencias",
-    "reserved_other": "{{count}} reservados para Sugerencias",
+    "reserved_one": "{{count}} equipado por Sugerencias",
+    "reserved_other": "{{count}} equipados por Sugerencias",
     "reasons": {
       "covered": "Todos los que pueden usarlo llevan {{rarity}} o mejor",
-      "surplus_one": "Tienes {{held}}; {{count}} personaje aún podría usar uno",
-      "surplus_other": "Tienes {{held}}; {{count}} personajes aún podrían usar uno",
+      "surplus_one": "{{count}} personaje aún podría usar uno · {{extra}} de sobra",
+      "surplus_other": "{{count}} personajes aún podrían usar uno · {{extra}} de sobra",
       "relic": "Las reliquias nunca se marcan como seguras",
-      "mythic": "Los objetos Míticos nunca se marcan como seguros"
+      "mythic": "Los objetos Míticos nunca se marcan como seguros",
+      "needed_one": "{{count}} personaje aún podría usar uno",
+      "needed_other": "{{count}} personajes aún podrían usar uno",
+      "allReserved_one": "Sugerencias lo equipa",
+      "allReserved_other": "Sugerencias equipa los {{count}}"
     },
     "none": {
       "title": "Nada seguro para reclamar",

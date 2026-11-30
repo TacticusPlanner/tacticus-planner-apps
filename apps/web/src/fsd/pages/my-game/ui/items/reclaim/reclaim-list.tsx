@@ -5,6 +5,7 @@ import type { EquipmentStorageModel } from "@workspace/game-catalog"
 import { ItemIcon, scaleCost } from "@/shared/equipment"
 import { CountBadge, EntityIcon, ListDivider } from "@/shared/ui"
 
+import { reclaimRowNote } from "../../../model/items/reclaim"
 import type {
   ReclaimPlan,
   ReclaimReason,
@@ -33,7 +34,7 @@ export function ReclaimSummary({ plan }: { plan: ReclaimPlan<Item> }) {
             >
               {t("reclaim.summary.items", { count: plan.safe.copies })}
             </span>
-            <CostAmounts cost={plan.safe.value} />
+            <CostAmounts cost={plan.safe.value} iconSize="icon-md" />
           </dd>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
@@ -42,7 +43,7 @@ export function ReclaimSummary({ plan }: { plan: ReclaimPlan<Item> }) {
             <span className="tabular-nums">
               {t("reclaim.summary.items", { count: plan.all.copies })}
             </span>
-            <CostAmounts cost={plan.all.value} />
+            <CostAmounts cost={plan.all.value} iconSize="icon-md" />
           </dd>
         </div>
       </dl>
@@ -64,12 +65,14 @@ function useReasonText() {
           }),
         })
       }
-      case "surplus":
-      case "needed": {
+      case "surplus": {
         return t("reclaim.reasons.surplus", {
-          held: reason.held,
           count: reason.users,
+          extra: reason.extra,
         })
+      }
+      case "needed": {
+        return t("reclaim.reasons.needed", { count: reason.users })
       }
       case "relic": {
         return t("reclaim.reasons.relic")
@@ -137,20 +140,22 @@ function StackRow({
 }) {
   const { t } = useTranslation("myItems")
   const reasonText = useReasonText()
+  const note = reclaimRowNote(stack)
   return (
     <li
       className="flex flex-wrap items-center gap-3 p-3"
       data-item-id={stack.item.id}
       data-testid="item-reclaim-stack"
     >
-      <ItemIcon item={stack.item} level={stack.level} size="icon-lg" />
+      <ItemIcon item={stack.item} level={stack.level} size="icon-2xl" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-sm font-medium">{itemName(stack.item)}</span>
         <span className="text-xs text-muted-foreground">
-          {reasonText(stack.reason)}
-          {stack.reserved > 0
-            ? ` · ${t("reclaim.reserved", { count: stack.reserved })}`
-            : null}
+          {note.kind === "allReserved"
+            ? t("reclaim.reasons.allReserved", { count: note.count })
+            : note.reserved > 0
+              ? `${reasonText(note.reason)} · ${t("reclaim.reserved", { count: note.reserved })}`
+              : reasonText(note.reason)}
         </span>
       </span>
       <span className="flex flex-col items-end gap-0.5 text-sm">
@@ -167,8 +172,9 @@ function StackRow({
         </span>
         {stack.safe > 0 ? (
           <CostAmounts
-            className="text-xs text-muted-foreground"
+            className="text-muted-foreground"
             cost={scaleCost(stack.value, stack.safe)}
+            iconSize="icon-md"
           />
         ) : null}
       </span>

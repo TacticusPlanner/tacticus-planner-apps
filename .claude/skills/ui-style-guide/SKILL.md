@@ -224,6 +224,11 @@ by the page. The same on mouse and touch.
   sits, never by rounding: a solid icon (the rarity hexagon) fills its box, so
   beside an `icon-lg` rank emblem, whose art leaves space around it, it reads
   the same at 24px.
+- A table that is the other layout of a grid or card list (Layout: Grid /
+  Table, Cards / Table) shows its row icon at the grid's size (`icon-2xl`), so
+  switching layout keeps the same icon. A plain list row (Reclaim, a suggestion
+  row) that leads with the item and carries its details also uses `icon-2xl`;
+  `icon-lg` stays for compact rows where the item is one column among many.
 - Item icons at `icon-lg` and `icon-2xl` sit on their rarity frame
   (`ui_frame_upgrades_*`); `icon` items next to text never have a frame.
 - Portrait badges: `portrait-sm` shows one (rank or stars), `portrait-md`

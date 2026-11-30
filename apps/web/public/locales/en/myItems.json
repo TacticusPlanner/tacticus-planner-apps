@@ -182,14 +182,18 @@
     },
     "reclaim": "Reclaim {{safe}} of {{spare}}",
     "keep": "Keep all {{count}}",
-    "reserved_one": "{{count}} kept for Suggestions",
-    "reserved_other": "{{count}} kept for Suggestions",
+    "reserved_one": "{{count}} equipped by Suggestions",
+    "reserved_other": "{{count}} equipped by Suggestions",
     "reasons": {
       "covered": "Everyone who can use it wears {{rarity}} or better",
-      "surplus_one": "You hold {{held}}; {{count}} character could still use one",
-      "surplus_other": "You hold {{held}}; {{count}} characters could still use one",
+      "surplus_one": "{{count}} character could still use one · {{extra}} extra",
+      "surplus_other": "{{count}} characters could still use one · {{extra}} extra",
       "relic": "Relics are never marked safe",
-      "mythic": "Mythic items are never marked safe"
+      "mythic": "Mythic items are never marked safe",
+      "needed_one": "{{count}} character could still use one",
+      "needed_other": "{{count}} characters could still use one",
+      "allReserved_one": "Suggestions equips it",
+      "allReserved_other": "Suggestions equips all {{count}}"
     },
     "none": {
       "title": "Nothing safe to reclaim",

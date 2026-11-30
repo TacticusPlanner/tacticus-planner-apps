@@ -11,7 +11,7 @@ import type {
   OwnedCharacter,
   OwnedItems,
 } from "./owned-items"
-import { planReclaim } from "./reclaim"
+import { planReclaim, reclaimRowNote } from "./reclaim"
 
 const rareCrit = testItem("rareCrit", { rarity: "Rare" })
 const epicCrit = testItem("epicCrit", { rarity: "Epic" })
@@ -71,7 +71,7 @@ describe("planReclaim", () => {
     })
     expect(result.stacks[0]).toMatchObject({
       safe: 5,
-      reason: { kind: "surplus", held: 8, users: 3 },
+      reason: { kind: "surplus", users: 3, extra: 5 },
     })
   })
 
@@ -124,7 +124,7 @@ describe("planReclaim", () => {
     })
     expect(result.stacks[0]).toMatchObject({
       safe: 1,
-      reason: { kind: "surplus", held: 2, users: 1 },
+      reason: { kind: "surplus", users: 1, extra: 1 },
     })
   })
 
@@ -201,6 +201,33 @@ describe("planReclaim", () => {
       salvage: 360,
       gold: 1750,
       mythicSalvage: 0,
+    })
+  })
+})
+
+describe("reclaimRowNote", () => {
+  it("says Suggestions equips every copy when all of a row's copies are reserved", () => {
+    const result = plan({
+      stacks: [[rareCrit, 1, 3]],
+      catalog: [critHero("a"), critHero("b"), critHero("c"), critHero("d")],
+      reserved: new Map([["rareCrit", new Map([[1, 3]])]]),
+    })
+    expect(reclaimRowNote(result.stacks[0]!)).toEqual({
+      kind: "allReserved",
+      count: 3,
+    })
+  })
+
+  it("keeps the item's reason, with the reserved copies, when some are free", () => {
+    const result = plan({
+      stacks: [[rareCrit, 1, 3]],
+      catalog: [critHero("a"), critHero("b"), critHero("c"), critHero("d")],
+      reserved: new Map([["rareCrit", new Map([[1, 1]])]]),
+    })
+    expect(reclaimRowNote(result.stacks[0]!)).toEqual({
+      kind: "reason",
+      reason: { kind: "needed", users: 3 },
+      reserved: 1,
     })
   })
 })

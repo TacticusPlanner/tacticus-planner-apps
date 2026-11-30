@@ -349,12 +349,12 @@ function PiecesTable({
                 <Button
                   variant="link"
                   aria-haspopup="dialog"
-                  className="flex h-auto min-w-48 items-center gap-2 rounded-sm p-0 text-left text-[length:inherit] font-normal whitespace-normal text-current underline-offset-2 hover:underline"
+                  className="flex h-auto min-w-48 items-center justify-start gap-2 rounded-sm p-0 text-left text-[length:inherit] font-normal whitespace-normal text-current underline-offset-2 hover:underline"
                   data-item-id={piece.item.id}
                   data-testid="item-piece"
                   onClick={() => onOpen(piece)}
                 >
-                  <ItemIcon item={piece.item} size="icon-lg" />
+                  <ItemIcon item={piece.item} size="icon-2xl" />
                   <span className="font-medium">
                     {context.itemName(piece.item)}
                   </span>
