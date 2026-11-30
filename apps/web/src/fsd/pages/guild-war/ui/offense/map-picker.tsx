@@ -13,6 +13,11 @@ import {
 } from "@workspace/ui/components/toggle-group"
 
 import {
+  BattleBoard,
+  BattleBoardLegend,
+  boardGeometry,
+} from "@/shared/battle-board"
+import {
   ResponsiveDialog,
   ResponsiveDialogBody,
   ResponsiveDialogFooter,
@@ -21,8 +26,6 @@ import {
 } from "@/shared/ui"
 
 import type { GuildWarSeason } from "../../lib/season"
-import { boardOverlay } from "../../model/board-overlay"
-import { BoardLegend, BoardPicture } from "./board-picture"
 
 /**
  * One board at full dialog width (a full-screen sheet on phones, where it grows into the sheet's
@@ -73,15 +76,15 @@ function MapViewer({
         </ResponsiveDialogTitle>
       </ResponsiveDialogHeader>
       <ResponsiveDialogBody className="gap-2 max-md:px-2">
-        <BoardPicture
+        <BattleBoard
           alt={t("enemy.mapOption", { number: index + 1 })}
           board={map.board}
           className="w-full rounded-lg max-md:min-h-0 max-md:flex-1 md:aspect-square"
           fit="contain"
           src={large}
         />
-        {map.board && boardOverlay(map.board) ? (
-          <BoardLegend
+        {map.board && boardGeometry(map.board) ? (
+          <BattleBoardLegend
             labels={{
               attacker: t("enemy.mapHexes.attacker"),
               defender: t("enemy.mapHexes.defender"),
@@ -163,7 +166,7 @@ export function MapPicker({
                 value={map.boardId}
               >
                 {image ? (
-                  <BoardPicture
+                  <BattleBoard
                     alt=""
                     board={map.board}
                     className="size-full"

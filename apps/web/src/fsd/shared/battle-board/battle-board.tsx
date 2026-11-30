@@ -1,32 +1,30 @@
 import { useId, useMemo } from "react"
 import { cn } from "@workspace/ui/lib/utils"
 
-import {
-  BOARD_ART_SIZE,
-  boardOverlay,
-  squareViewBox,
-} from "../../model/board-overlay"
-import type { BoardHexKind, GuildWarBoard } from "../../model/board-overlay"
+import { BOARD_ART_SIZE, boardGeometry, squareViewBox } from "./board-geometry"
+import type { BattleBoardGrid, BoardHexKind } from "./board-geometry"
 
 // Kept light, as the game's own deploy screen is: a faint grid, the attacker's deployment hexes
 // outlined in the game's blue, the defender's in a thinner red and blocked hexes only shaded, so
 // the board art stays readable underneath.
 const hexStyles: Record<BoardHexKind, { className: string; width: number }> = {
   open: {
-    className: "fill-transparent stroke-(--guild-war-grid)/35",
+    className: "fill-transparent stroke-(--battle-board-grid)/35",
     width: 1,
   },
   blocked: {
-    className: "fill-(--guild-war-blocked)/30 stroke-(--guild-war-grid)/20",
+    className:
+      "fill-(--battle-board-blocked)/30 stroke-(--battle-board-grid)/20",
     width: 1,
   },
   defender: {
     className:
-      "fill-(--guild-war-defender)/10 stroke-(--guild-war-defender)/80",
+      "fill-(--battle-board-defender)/10 stroke-(--battle-board-defender)/80",
     width: 1.5,
   },
   attacker: {
-    className: "fill-(--guild-war-attacker)/20 stroke-(--guild-war-attacker)",
+    className:
+      "fill-(--battle-board-attacker)/20 stroke-(--battle-board-attacker)",
     width: 2.5,
   },
 }
@@ -35,12 +33,14 @@ const hexStyles: Record<BoardHexKind, { className: string; width: number }> = {
 const drawOrder: BoardHexKind[] = ["open", "blocked", "defender", "attacker"]
 
 /**
- * A map-pool board's art cropped to its battle grid, with a faint hex grid, the attacker's and
- * defender's deployment hexes outlined and the blocked hexes shaded, so it reads like the game's
- * deploy screen. `fit` "cover" fills a square tile (the picker) with the grid and the art around it,
- * marking only the deployment and blocked hexes; "contain" shows the whole grid (the zoomed view). Without a board grid (or one whose art size has no fit), the plain art.
+ * A battle board's art (the game's square top-down render of it) cropped to its battle grid, with a
+ * faint hex grid, the attacker's and defender's deployment hexes outlined and the blocked hexes
+ * shaded, so it reads like the game's deploy screen. `fit` "cover" fills a square tile (a picker)
+ * with the grid and the art around it, marking only the deployment and blocked hexes; "contain"
+ * shows the whole grid (a zoomed view). Without a board grid (or one whose art size has no fit),
+ * the plain art.
  */
-export function BoardPicture({
+export function BattleBoard({
   src,
   board,
   alt,
@@ -49,18 +49,18 @@ export function BoardPicture({
   lazy = false,
 }: {
   src: string
-  board: GuildWarBoard | undefined
+  board: BattleBoardGrid | undefined
   alt: string
   fit: "cover" | "contain"
   className?: string
   lazy?: boolean
 }) {
   const clipId = useId()
-  const overlay = useMemo(
-    () => (board ? boardOverlay(board) : undefined),
+  const geometry = useMemo(
+    () => (board ? boardGeometry(board) : undefined),
     [board]
   )
-  if (!overlay) {
+  if (!geometry) {
     return (
       <img
         alt={alt}
@@ -78,9 +78,9 @@ export function BoardPicture({
   // on a square around the grid.
   const tile = fit === "cover"
   const { x, y, width, height } = tile
-    ? squareViewBox(overlay.viewBox)
-    : overlay.viewBox
-  const hexes = overlay.hexes
+    ? squareViewBox(geometry.viewBox)
+    : geometry.viewBox
+  const hexes = geometry.hexes
     .filter((hex) => !tile || hex.kind !== "open")
     .toSorted((a, b) => drawOrder.indexOf(a.kind) - drawOrder.indexOf(b.kind))
   return (
@@ -88,7 +88,7 @@ export function BoardPicture({
       aria-label={alt || undefined}
       aria-hidden={alt ? undefined : true}
       className={className}
-      data-testid="guild-war-board-grid"
+      data-testid="battle-board-grid"
       preserveAspectRatio="xMidYMid meet"
       role={alt ? "img" : undefined}
       viewBox={`${x} ${y} ${width} ${height}`}
@@ -99,14 +99,14 @@ export function BoardPicture({
       </clipPath>
       <g clipPath={`url(#${clipId})`}>
         <rect
-          className="fill-(--guild-war-water)"
+          className="fill-(--battle-board-water)"
           height={height}
           width={width}
           x={x}
           y={y}
         />
         <image
-          data-testid="guild-war-board-art"
+          data-testid="battle-board-art"
           height={BOARD_ART_SIZE}
           href={src}
           preserveAspectRatio="none"
@@ -116,7 +116,7 @@ export function BoardPicture({
           <polygon
             className={hexStyles[hex.kind].className}
             data-hex={hex.kind}
-            data-testid="guild-war-board-hex"
+            data-testid="battle-board-hex"
             key={`${hex.column}:${hex.row}`}
             points={hex.points}
             strokeLinejoin="round"
@@ -136,21 +136,21 @@ const legendSwatches: {
   {
     kind: "attacker",
     className:
-      "border-2 border-(--guild-war-attacker) bg-(--guild-war-attacker)/20",
+      "border-2 border-(--battle-board-attacker) bg-(--battle-board-attacker)/20",
   },
   {
     kind: "defender",
     className:
-      "border border-(--guild-war-defender)/80 bg-(--guild-war-defender)/10",
+      "border border-(--battle-board-defender)/80 bg-(--battle-board-defender)/10",
   },
   {
     kind: "blocked",
-    className: "border border-border bg-(--guild-war-blocked)/30",
+    className: "border border-border bg-(--battle-board-blocked)/30",
   },
 ]
 
-/** What the marked hexes of `BoardPicture` mean. */
-export function BoardLegend({
+/** What the marked hexes of `BattleBoard` mean. */
+export function BattleBoardLegend({
   labels,
 }: {
   labels: Record<Exclude<BoardHexKind, "open">, string>
@@ -158,7 +158,7 @@ export function BoardLegend({
   return (
     <ul
       className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
-      data-testid="guild-war-board-legend"
+      data-testid="battle-board-legend"
     >
       {legendSwatches.map(({ kind, className }) => (
         <li className="flex items-center gap-1.5" key={kind}>
