@@ -167,6 +167,42 @@
       "essential": "Esencial",
       "noReplacement": "No hay sustituto definido",
       "unavailable": "Reglas de variante no disponibles — sincroniza Guild Raid Meta para ver las sustituciones."
+    },
+    "damage": {
+      "title": "Tu daño por ataque",
+      "target": "Objetivo",
+      "boss": "Jefe",
+      "armour": "Armadura {{value}}",
+      "armourLowered": "Armadura {{value}} (bajada desde {{base}} por los primes)",
+      "block": "Bloquea el {{chance}} % de los golpes por {{damage}}",
+      "noBlock": "Sin bloqueo",
+      "attack": {
+        "melee_one": "Cuerpo a cuerpo · {{damageType}} · {{count}} golpe",
+        "melee_other": "Cuerpo a cuerpo · {{damageType}} · {{count}} golpes",
+        "ranged_one": "A distancia · {{damageType}} · {{count}} golpe",
+        "ranged_other": "A distancia · {{damageType}} · {{count}} golpes"
+      },
+      "notes": {
+        "near": "Apenas supera la armadura",
+        "nearHint": "Las tiradas de daño bajas quedan por debajo del umbral de armadura de este objetivo, donde un golpe solo inflige su parte de perforación.",
+        "below": "Bajo la armadura",
+        "belowHint": "Cada golpe queda por debajo del umbral de armadura de este objetivo: solo pasa la parte de perforación, más los críticos que elevan un golpe por encima.",
+        "blockLoss": "Bloqueo −{{percent}} %",
+        "blockLossHint": "Los bloqueos de este objetivo quitan cerca del {{percent}} % del daño del ataque.",
+        "swap": "{{item}}: +{{percent}} %",
+        "swapHint": "Llevar {{to}} en lugar de {{from}} (nivel {{level}}) añade cerca de un {{percent}} % de daño por ataque contra este objetivo."
+      },
+      "showAll": "Mostrar los {{count}} héroes",
+      "showFewer": "Mostrar menos",
+      "unavailable": "Aún no hay estimaciones de daño para este jefe.",
+      "notSynced": "Sincroniza tu plantilla para ver el daño de cada héroe contra este jefe.",
+      "how": {
+        "summary": "Cómo se calcula el daño",
+        "scope": "Un ataque normal con la mejor arma del héroe y los objetos que lleva, con su rango y estrellas sincronizados. No se cuentan habilidades, mejoras ni efectos de equipo: úsalo para comparar héroes contra este objetivo, no para predecir una puntuación.",
+        "hits": "Cada golpe tira ±20 % del Daño, más el daño crítico si es crítico, y luego pierde la armadura del objetivo, sin bajar nunca de la parte de perforación del arma. Un golpe bloqueado pierde después el daño de bloqueo del objetivo. El daño psíquico no se puede bloquear.",
+        "chain": "Los críticos y los bloqueos se encadenan: un golpe solo puede ser crítico, o bloqueado, si el anterior lo fue. Un objetivo bloquea más o menos los mismos golpes de un ataque de 6 golpes que de uno de 2, así que los héroes con pocos golpes cercanos al daño de bloqueo pierden más.",
+        "swap": "Los consejos de objetos comparan los otros objetos críticos de la misma rareza al nivel que se lleva, y muestran uno que añade al menos un 5 % contra este objetivo."
+      }
     }
   },
   "project": {

@@ -1,4 +1,5 @@
 import {
+  characterCombatStats,
   characterPower,
   characterStats,
   mowPower,
@@ -8,6 +9,7 @@ import {
 import type {
   CharacterPowerState,
   CharacterStats,
+  ItemCombatStats,
   PowerNpcRow,
   Progression,
   Rank,
@@ -86,6 +88,26 @@ export function characterPowerAt(
     const state = powerState(values, context)
     if (!character || !state) return null
     return characterPower(
+      context.tables,
+      character,
+      state,
+      context.upgradeStats
+    )
+  })
+}
+
+/** The stats a character fights with (items and their crit and block included); null when
+ *  unavailable (unknown unit or item, or game data out of range). */
+export function characterCombatStatsAt(
+  characterId: string,
+  values: CharacterPowerValues,
+  context: UnitPowerContext
+): (CharacterStats & ItemCombatStats) | null {
+  return unlessMissing(() => {
+    const character = context.characters.get(characterId)
+    const state = powerState(values, context)
+    if (!character || !state) return null
+    return characterCombatStats(
       context.tables,
       character,
       state,

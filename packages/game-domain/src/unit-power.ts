@@ -219,6 +219,27 @@ export function characterStats(
   return stats
 }
 
+/** A character's Health, Damage and Armour with `statFactor` and items applied, plus the crit and
+ *  block stats its items give (chances in percent): the stats it fights with, before abilities. */
+export function characterCombatStats(
+  tables: UnitPowerTables,
+  character: PowerCharacter,
+  state: CharacterPowerState,
+  upgradeStats: ReadonlyMap<string, UpgradeStat>
+): CharacterStats & ItemCombatStats {
+  const unscaled = characterStats(tables, character, state, upgradeStats)
+  const factor = state.statFactor ?? 1
+  const base =
+    factor === 1
+      ? unscaled
+      : {
+          health: Math.trunc(unscaled.health * factor),
+          damage: Math.trunc(unscaled.damage * factor),
+          armour: Math.trunc(unscaled.armour * factor),
+        }
+  return withItems(base, state.items ?? [])
+}
+
 /** A character's in-game power at the given state, items included. */
 export function characterPower(
   tables: UnitPowerTables,
@@ -232,18 +253,8 @@ export function characterPower(
     progressionIndex(state.progression),
     character.id
   )
-  const unscaled = characterStats(tables, character, state, upgradeStats)
-  const factor = state.statFactor ?? 1
-  const base =
-    factor === 1
-      ? unscaled
-      : {
-          health: Math.trunc(unscaled.health * factor),
-          damage: Math.trunc(unscaled.damage * factor),
-          armour: Math.trunc(unscaled.armour * factor),
-        }
   const items = state.items ?? []
-  const stats = withItems(base, items)
+  const stats = characterCombatStats(tables, character, state, upgradeStats)
   const relicLevel = items.reduce(
     (level, { item, level: itemLevel }) => (item.abilityId ? itemLevel : level),
     0

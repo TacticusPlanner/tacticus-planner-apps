@@ -42,6 +42,7 @@ export {
 } from "./lib/encounters"
 export {
   computeAbilityAdjustments,
+  computeStatAdjustments,
   applyAbilityVariableAdjustments,
   applyAbilityConstantAdjustments,
   applyStatAdjustment,

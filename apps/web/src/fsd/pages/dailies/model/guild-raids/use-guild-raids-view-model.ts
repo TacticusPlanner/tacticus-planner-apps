@@ -61,8 +61,14 @@ export function useGuildRaidsViewModel(): GuildRaidsViewModel {
     nowMs,
   })
 
+  const liveSeason =
+    query.data?.kind === "observed" && query.data.status.state === "active"
+      ? query.data.status.season
+      : null
+
   return {
     status,
+    liveSeason,
     resources,
     refresh,
     isRefreshing,

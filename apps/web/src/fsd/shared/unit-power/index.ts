@@ -4,6 +4,7 @@ export {
   type UnitPowerContext,
 } from "./unit-power-context"
 export {
+  characterCombatStatsAt,
   characterPowerAt,
   characterStatsAt,
   mowPowerAt,
