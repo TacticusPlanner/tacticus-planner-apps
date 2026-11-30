@@ -220,7 +220,7 @@ The HSE tab SHALL always be reachable. It SHALL render the selected instance (se
 
 ### Requirement: HSE tab layout and localization
 
-The tab SHALL order its sections as: status line, event details, points projection, then (for a rule-bearing event) the raid lists. On desktop (at or above 768px) the event details and the projection SHALL sit side by side above the raid lists, and the farm list SHALL sit beside a column holding the overall top-10 list and, when shown, the event-campaign top-10 list below it; on mobile every section SHALL stack in the order above, with the raid lists in the order farm list, overall top 10, event-campaign top 10. The tab label SHALL be the localized abbreviation of Home Screen Event in en, de, es and fr, with a description that spells it out, and all HSE-tab strings, description templates and the event names for every definition id SHALL exist in all four locales.
+The tab SHALL order its sections as: status line, event details, points projection, then (for a rule-bearing event) the raid lists. On desktop (at or above 768px) the event details and the projection SHALL sit side by side above the raid lists, and the farm list SHALL sit beside a column holding the overall top-10 list and, when shown, the event-campaign top-10 list below it; on mobile every section SHALL stack in the order above, with the raid lists in the order farm list, overall top 10, event-campaign top 10. The tab label SHALL be the community abbreviation "HSE" in en, de, es and fr (the game's and players' term, not a translated acronym), with a localized description that spells it out, and all HSE-tab strings, description templates and the event names for every definition id SHALL exist in all four locales.
 
 #### Scenario: Mobile layout
 

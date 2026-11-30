@@ -88,7 +88,7 @@ Every primary tab SHALL be addressable by its own URL path, not by client-only t
 
 ### Requirement: Dailies has an HSE tab
 
-The `/dailies` section SHALL include an HSE tab (label: the localized abbreviation of Home Screen Event) at `/dailies/hse`. The tab SHALL appear in section tabs, the desktop section menu and navigation search, and SHALL be shown whether or not an event is active.
+The `/dailies` section SHALL include an HSE tab (label: the community abbreviation "HSE" in every locale, with the localized full name in its description) at `/dailies/hse`. The tab SHALL appear in section tabs, the desktop section menu and navigation search, and SHALL be shown whether or not an event is active.
 
 #### Scenario: Tab shown without an active event
 
@@ -112,7 +112,7 @@ The HSE tab SHALL show the shared live indicator (see `app-navigation` "Navigati
 
 ### Requirement: Dailies has an HRE tab
 
-The `/dailies` section SHALL include an HRE tab, labelled with the localized abbreviation of Hero Release Event, at `/dailies/hre`. The tab SHALL appear in section tabs, the desktop section menu and navigation search. It SHALL be shown whether or not an HRE is running.
+The `/dailies` section SHALL include an HRE tab, labelled with the community abbreviation "HRE" in every locale (the localized full name goes in its description), at `/dailies/hre`. The tab SHALL appear in section tabs, the desktop section menu and navigation search. It SHALL be shown whether or not an HRE is running.
 
 #### Scenario: Tab shown without an event
 
