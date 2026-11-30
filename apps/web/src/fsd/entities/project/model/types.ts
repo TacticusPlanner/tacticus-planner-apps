@@ -25,3 +25,7 @@ export type UpdateProjectGoalsRequest = S["UpdateProjectGoalsRequest"]
 /** Moves `goalId` to the global position `displacedGoalId` holds (both in-flight members of the
  * project); goals between them shift one place toward the vacated slot. */
 export type MoveProjectGoalRequest = S["UpdateProjectGoalOrderRequest"]
+
+/** `PUT /projects/order`: every non-archived, non-default project id in the desired list order (project-order).
+ *  A set that no longer matches is a 409 `projectOrderSetMismatch` carrying the current order. */
+export type UpdateProjectOrderRequest = S["UpdateProjectOrderRequest"]

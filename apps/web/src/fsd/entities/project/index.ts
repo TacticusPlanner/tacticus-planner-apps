@@ -2,6 +2,7 @@ export {
   createProject,
   deleteProject,
   updateProject,
+  updateProjectOrder,
   moveProjectGoal,
   updateProjectGoals,
 } from "./api/project.api"

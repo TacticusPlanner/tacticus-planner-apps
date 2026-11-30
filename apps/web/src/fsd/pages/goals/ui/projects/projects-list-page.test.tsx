@@ -195,6 +195,58 @@ describe("ProjectsListPage", () => {
     expect(screen.queryByText("goals.project.makeCurrent")).toBeNull()
   })
 
+  it("reorders in a mode of its own: compact drag cards, the Default fixed first, archived hidden", async () => {
+    const user = userEvent.setup()
+    listProjects.mockResolvedValue({
+      projects: [
+        project(),
+        project({ projectId: "proj-b", name: "Project B", isDefault: false }),
+        project({ projectId: "proj-c", name: "Project C", isDefault: false }),
+        project({
+          projectId: "proj-old",
+          name: "Old plan",
+          isDefault: false,
+          status: "Archived",
+        }),
+      ],
+    })
+    renderPage()
+
+    await user.click(await screen.findByTestId("projects-reorder-toggle"))
+
+    expect(screen.getByTestId("project-reorder-list")).toBeInTheDocument()
+    expect(screen.queryByTestId("project-list")).not.toBeInTheDocument()
+    expect(
+      screen.getByTestId("project-reorder-fixed-proj-1")
+    ).toBeInTheDocument()
+    expect(
+      screen.getByTestId("project-reorder-card-proj-b")
+    ).toBeInTheDocument()
+    expect(
+      screen.getByTestId("project-reorder-card-proj-c")
+    ).toBeInTheDocument()
+    expect(screen.queryByText("Old plan")).not.toBeInTheDocument()
+
+    await user.click(screen.getByTestId("projects-reorder-toggle"))
+
+    // The live list and the archived one are back.
+    expect(screen.getAllByTestId("project-list")).toHaveLength(2)
+    expect(screen.queryByTestId("project-reorder-list")).not.toBeInTheDocument()
+  })
+
+  it("keeps Reorder disabled until two projects besides the Default can be ordered", async () => {
+    listProjects.mockResolvedValue({
+      projects: [
+        project(),
+        project({ projectId: "proj-b", name: "Project B", isDefault: false }),
+      ],
+    })
+    renderPage()
+
+    expect(await screen.findByText("Project B")).toBeInTheDocument()
+    expect(screen.getByTestId("projects-reorder-toggle")).toBeDisabled()
+  })
+
   it("lists every project, including archived ones, with no page heading", async () => {
     const projectA = project()
     const archived = project({
