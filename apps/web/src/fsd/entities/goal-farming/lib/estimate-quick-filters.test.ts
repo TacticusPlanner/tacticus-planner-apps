@@ -120,7 +120,7 @@ describe("Fewer raids quick filter", () => {
   })
 })
 
-describe("CE nodes first quick filter", () => {
+describe("preferred nodes (the HRE mission's cheap nodes)", () => {
   // STD costs 6 energy per item, EVENT 10; `other` only drops at STD.
   const battlesById = new Map([node("STD", 6), node("EVENT", 10)])
   const upgradesById = new Map<EstimateResourceId, EstimateUpgrade>([

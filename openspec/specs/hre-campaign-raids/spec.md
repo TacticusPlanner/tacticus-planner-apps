@@ -81,7 +81,7 @@ Assumptions:
 The suggestions SHALL start from Today's plan, run again with the same goals, Raids Filters, quick filters (except "Fewer raids"), energy left today and attempts, plus the current mission's node rules, like a quick filter (Severyn, 2026-11):
 
 - For a `lightningVictories` objective, only event-campaign nodes count, so only they SHALL be raided in that run.
-- For a `campaignWins` or `campaignRaids` objective, any node counts, so each material SHALL be farmed at a 5 or 6 energy node when one drops it (more battles for the energy), or, with "CE nodes first" on, at the running campaign event's node.
+- For a `campaignWins` or `campaignRaids` objective, any node counts, so each material SHALL be farmed at a 5 or 6 energy node when one drops it (more battles for the energy).
 - For a mission with only manual objectives open, the run SHALL use the same 5 or 6 energy rule; it orders the battles fought by hand (see "Manual objectives get a list of battles to fight by hand").
 
 That run's raids at candidate nodes SHALL be listed first, one row per node in Today's order, within each node's attempts left, until the battles to go are reached; the last row SHALL be cut to what is left. A row SHALL show the resource Today raids the node for. Battles still left SHALL then be filled as "Suggestions serve goals first, then minimise energy, and fill to the limits" says, and a node already listed keeps its place with the raids added.
@@ -106,11 +106,10 @@ That run's raids at candidate nodes SHALL be listed first, one row per node in T
 Battles still left after Today's raids (see "Suggestions start from Today's raids under the mission's rules") SHALL use only candidates that drop something. Candidates SHALL be ordered as follows:
 
 1. A node that drops a resource an in-scope goal still needs SHALL come first, whatever its energy cost (Severyn, 2026-10). An Epic or higher upgrade SHALL count only on Elite nodes (a storyline Elite or Elite Mirror node, or an event's Extremis node): a standard or Mirror node drops it too rarely to farm it there, so for that upgrade it is not a goal node (Severyn, 2026-11). A goal's pinned farm locations keep counting whatever their tier. A node feeds its goal only until the raids already suggested are expected to drop what the in-scope goals still need of its resource (raids times drop rate): it SHALL get no more raids for the goal than that, and once the resource is covered every node dropping it SHALL rank as a node that feeds no goal (Severyn, 2026-11).
-2. With "CE nodes first" on (see "The HRE tab has raid list controls"), the running campaign event's reached nodes SHALL come next, ahead of cheaper nodes, among goal nodes and among the others alike.
-3. Among nodes still feeding a goal, the least energy per expected drop of the goal's resource (energy cost divided by drop rate) SHALL come next (Severyn, 2026-11). Then energy cost ascending, then the event-point tie-breaks (see "Event points break ties among equal costs").
-4. Among goal nodes, a higher drop rate for the goal's resource SHALL come next, because common and uncommon materials drop more often. A higher average guaranteed gold comes next, then the goal's best priority.
-5. Other nodes SHALL be ordered by average guaranteed gold, descending.
-6. Battle id breaks any remaining tie.
+2. Among nodes still feeding a goal, the least energy per expected drop of the goal's resource (energy cost divided by drop rate) SHALL come next (Severyn, 2026-11). Then energy cost ascending, then the event-point tie-breaks (see "Event points break ties among equal costs").
+3. Among goal nodes, a higher drop rate for the goal's resource SHALL come next, because common and uncommon materials drop more often. A higher average guaranteed gold comes next, then the goal's best priority.
+4. Other nodes SHALL be ordered by average guaranteed gold, descending.
+5. Battle id breaks any remaining tie.
 
 Each node, in order, SHALL get as many raids as its attempts left, the remaining budget and the battles left for suggestions allow. A node that does not fit SHALL be skipped. Rows with 0 raids SHALL NOT be shown. A row whose node feeds a goal SHALL show the goal resource's icon with the player's "owned/target" for it, as on the HSE tab. The totals of raids and energy SHALL be shown, and the energy total SHALL NOT exceed the budget.
 

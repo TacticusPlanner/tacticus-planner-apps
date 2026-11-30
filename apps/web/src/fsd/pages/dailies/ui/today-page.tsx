@@ -33,16 +33,16 @@ export function TodayPage() {
     quickFilters: todayQuickFilterOptions(quickFilters),
   })
   const [raidsFilters] = useRaidsFilters()
-  // "Raidable only" is offered only when today's plan raids a manual battle, and "CE nodes first"
+  // "Raidable only" is offered only when today's plan raids a manual battle, and "CE nodes only"
   // only while a campaign event with reached nodes is running; each also while it is on.
   const ready = raids.status === "ready" ? raids : null
   const hiddenQuickFilters = [
     ...(ready?.hasManualRaids || quickFilters.includes("raidableOnly")
       ? []
       : (["raidableOnly"] as const)),
-    ...(ready?.hasActiveEventBattles || quickFilters.includes("preferEvent")
+    ...(ready?.hasActiveEventBattles || quickFilters.includes("ceNodesOnly")
       ? []
-      : (["preferEvent"] as const)),
+      : (["ceNodesOnly"] as const)),
   ]
   useTodayTutorial()
   // A new project or filter set is a new Bonus raids list, so the dashboard starts over: Bonus

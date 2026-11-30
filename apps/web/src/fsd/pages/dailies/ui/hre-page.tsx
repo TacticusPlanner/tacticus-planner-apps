@@ -95,7 +95,7 @@ const EVENT_PARAM = "event"
  * after the event pace. Beside it the event pace, the suggestions, the tokens the remaining missions
  * need and the campaign outlook; a preview shows the tokens and the outlook for the whole
  * event. Every event lists all missions. The raids follow the Dailies project, Filters and the
- * quick filters ("CE nodes first" among them), picked in the page toolbar with the event picker.
+ * quick filters ("CE nodes only" among them), picked in the page toolbar with the event picker.
  * Desktop: missions on the left, the rest on the right, the pace first, then the suggestions.
  * Mobile: one column in the same order, the mission list last, collapsed behind "All missions".
  */
@@ -571,12 +571,12 @@ export function HrePage() {
             ? {
                 quickFilters,
                 onQuickFiltersChange: setQuickFilters,
-                // "CE nodes first" only while a campaign event with reached nodes runs, or while on.
+                // "CE nodes only" only while a campaign event with reached nodes runs, or while on.
                 hiddenQuickFilters:
                   raids.hasActiveEventBattles ||
-                  quickFilters.includes("preferEvent")
+                  quickFilters.includes("ceNodesOnly")
                     ? HRE_HIDDEN_QUICK_FILTERS
-                    : [...HRE_HIDDEN_QUICK_FILTERS, "preferEvent"],
+                    : [...HRE_HIDDEN_QUICK_FILTERS, "ceNodesOnly"],
               }
             : null
         }

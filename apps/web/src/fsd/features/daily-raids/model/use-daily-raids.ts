@@ -89,7 +89,6 @@ export function useDailyRaids(
   const fewerRaids = options?.quickFilters?.fewerRaids ?? false
   const combineGoals = options?.quickFilters?.combineGoals ?? false
   const raidableOnly = options?.quickFilters?.raidableOnly ?? false
-  const preferEvent = options?.quickFilters?.preferEvent ?? false
   const eventFarmOrder = options?.eventFarmOrder ?? "points"
   const { t } = useTranslation([
     "dailies",
@@ -221,7 +220,7 @@ export function useDailyRaids(
       ),
     [availableBattles, manualBattleIds, raidableOnly]
   )
-  // The active campaign event's reached nodes: what "CE nodes first" prefers and what offers it.
+  // The active campaign event's reached nodes: whether Today offers "CE nodes only".
   const activeEventBattleIds = useMemo(() => {
     const activeId = liveProgress?.activeCampaignEventId
     return new Set(
@@ -242,18 +241,9 @@ export function useDailyRaids(
           (campaignDefinitions ?? [])
             .filter((definition) => definition.releaseType === "event")
             .map((definition) => definition.groupId)
-        ),
-        preferEvent && activeEventBattleIds.size > 0
-          ? activeEventBattleIds
-          : undefined
+        )
       ),
-    [
-      missionRequest,
-      availableBattles,
-      campaignDefinitions,
-      preferEvent,
-      activeEventBattleIds,
-    ]
+    [missionRequest, availableBattles, campaignDefinitions]
   )
   const locationsByBattleId = useMemo(
     () =>
@@ -411,10 +401,6 @@ export function useDailyRaids(
             eventPointsByBattleId,
             enemyStatsByBattleId,
             combineGoals,
-            preferredBattleIds:
-              preferEvent && activeEventBattleIds.size > 0
-                ? activeEventBattleIds
-                : undefined,
             raidableOnly: raidableOnly ? manualBattleIds : undefined,
           })
         : undefined
@@ -469,10 +455,6 @@ export function useDailyRaids(
       raidsFilters,
       filterBattlesById,
       quickFilters: { fewerRaids, combineGoals },
-      preferredBattleIds:
-        preferEvent && activeEventBattleIds.size > 0
-          ? activeEventBattleIds
-          : undefined,
       attemptsLeftByBattle,
       energyUsedToday: realEnergyUsedToday,
       eventFarm: farm
@@ -550,7 +532,6 @@ export function useDailyRaids(
     planLoading,
     playerCharacterById,
     playerMowById,
-    preferEvent,
     raidsFilters,
     raidableOnly,
     realEnergyUsedToday,
