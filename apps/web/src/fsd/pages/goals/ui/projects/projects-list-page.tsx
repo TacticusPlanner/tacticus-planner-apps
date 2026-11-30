@@ -18,6 +18,7 @@ import {
   projectPortraitUnits,
   useProjectActions,
   useProjectOrder,
+  useProjectReorderMode,
   useProjectsWithGoals,
   withCardProgress,
 } from "@/features/project-management"
@@ -32,6 +33,10 @@ import {
 } from "@/features/goal-planning"
 import { PageToolbar } from "@/shared/ui"
 import { useProjectsListTutorial } from "./projects-list-page.tutorial"
+import {
+  ProjectsReorderMode,
+  ProjectsReorderToggle,
+} from "./projects-reorder-controls"
 
 /**
  * The dedicated project-management surface (project-management spec: "The list route shows every
@@ -52,6 +57,7 @@ export function ProjectsListPage() {
   // empty state, so the intro (the page's LCP text) paints at once and the list fills in below it
   // without the empty card swapping out (web vitals plan item 10).
   const projectsPending = projects.loading && !hasProjects
+  const listShown = hasProjects || projectsPending
   const [sheetOpen, setSheetOpen] = useState(false)
   const [archivedOpen, setArchivedOpen] = useState(false)
   const [sheetProject, setSheetProject] = useState<ProjectSummary | undefined>(
@@ -62,7 +68,7 @@ export function ProjectsListPage() {
     ProjectSummary | undefined
   >(undefined)
   const projectActions = useProjectActions()
-  // Drag a live project by its grip or move it from its menu (project-order); Default stays first.
+  // Move a live project from its menu, or drag it in the reorder mode (project-order); Default stays first.
   const projectOrder = useProjectOrder()
   const launchCreateGoal = useCreateGoalLauncher()
   const createGoalIn = (project: ProjectSummary) =>
@@ -71,6 +77,7 @@ export function ProjectsListPage() {
   const archived = projects.projects.filter(
     (project) => project.status === "Archived"
   )
+  const reorderMode = useProjectReorderMode(available)
   // Counts come from the goals list joined by each project's `goalIds` (no per-project read); one
   // goals-list failure makes every summary unavailable with one retry.
   const summaryProjects = projectsWithGoals.projects.filter(
@@ -149,10 +156,20 @@ export function ProjectsListPage() {
       {/* The page toolbar (ui-style-guide rule 2): nothing to find or view, so only the Actions
           slot, with New project. */}
       <PageToolbar
-        actions={<NewProjectButton onClick={openNewProject} />}
+        actions={
+          <>
+            {listShown ? (
+              <ProjectsReorderToggle
+                loading={projectsPending}
+                mode={reorderMode}
+              />
+            ) : null}
+            <NewProjectButton onClick={openNewProject} />
+          </>
+        }
         testId="projects-toolbar"
       />
-      {hasProjects || projectsPending ? (
+      {listShown ? (
         <div className="grid gap-8">
           {/* Static page copy, not a tooltip or a dismissible callout: the question it answers is
               asked on arrival, and a dismissed callout stops answering it for exactly the people who
@@ -174,6 +191,13 @@ export function ProjectsListPage() {
               <Skeleton className="h-20 w-full rounded-xl" />
               <Skeleton className="h-20 w-full rounded-xl" />
             </div>
+          ) : reorderMode.active ? (
+            <ProjectsReorderMode
+              onDone={reorderMode.exit}
+              onReorder={projectOrder.reorder}
+              pending={projectOrder.pending}
+              projects={available}
+            />
           ) : (
             <ProjectList
               actions={projectActions}
@@ -192,7 +216,7 @@ export function ProjectsListPage() {
               fitCounts={fitCounts}
             />
           )}
-          {archived.length > 0 ? (
+          {archived.length > 0 && !reorderMode.active ? (
             <details
               onToggle={(event) => setArchivedOpen(event.currentTarget.open)}
               open={archivedOpen}

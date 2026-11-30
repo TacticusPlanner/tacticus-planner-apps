@@ -209,7 +209,7 @@ Project actions SHALL NOT render as an always-visible inline icon cluster. Edit,
 
 ### Requirement: Projects can be reordered
 
-The non-archived projects other than the Default project SHALL be reorderable on `/plan/projects`, by dragging a card's grip (mouse, touch and keyboard) and from each card's menu: **Move up** and **Move down** where the project has a neighbour, and **Move to top** where it would differ from Move up. The Default project SHALL stay first, with no grip and no list moves; archived projects SHALL have neither. With fewer than two reorderable projects nothing SHALL be offered. A move SHALL show at once and be saved as the complete order (`PUT projects/order`); a failed save SHALL put the previous order back with an error toast, and a stale one (the projects changed on another device) SHALL also refresh the list. The order is display order only: it SHALL NOT change goal priority, and every list that shows projects in list order (the Goals project scope, Home) SHALL follow it.
+The non-archived projects other than the Default project SHALL be reorderable on `/plan/projects` from each card's menu and in a reorder mode. The menu SHALL offer **Move up** and **Move down** where the project has a neighbour, and **Move to top** where it would differ from Move up. The page toolbar SHALL offer a **Reorder** button on every screen size, disabled with fewer than two reorderable projects. It turns the list into compact drag cards and becomes **Done**. In that mode the whole card SHALL be the drag surface, for mouse, keyboard and touch; on touch a drag SHALL start after a press and hold, so a swipe still scrolls. The Default project SHALL be shown first and fixed, and archived projects SHALL be hidden. On mobile a Done bar SHALL stay pinned to the bottom of the screen. Outside the mode the cards SHALL carry no drag grip. The Default project SHALL stay first, with no list moves, and archived projects SHALL have none. With fewer than two reorderable projects nothing SHALL be offered, and the mode SHALL end by itself. A move SHALL show at once and be saved as the complete order (`PUT projects/order`). Leaving the mode SHALL commit nothing further. A failed save SHALL put the previous order back with an error toast, and a stale one (the projects changed on another device) SHALL also refresh the list. The order is display order only: it SHALL NOT change goal priority, and every list that shows projects in list order (the Goals project scope, Home) SHALL follow it.
 
 #### Scenario: Move a new project to the top
 
@@ -217,15 +217,20 @@ The non-archived projects other than the Default project SHALL be reorderable on
 - **WHEN** the user chooses Move to top on C's menu
 - **THEN** the list shows the Default project, then C, A, B, and keeps that order after a reload
 
-#### Scenario: Drag a project
+#### Scenario: Drag a project in the reorder mode
 
-- **WHEN** the user drags B's grip onto A's place
-- **THEN** B is listed before A after the Default project
+- **WHEN** the user chooses Reorder and drags B's card onto A's place
+- **THEN** B is listed before A after the Default project, and choosing Done shows the full cards in that order
+
+#### Scenario: Touch scrolling still works in the reorder mode
+
+- **WHEN** a user on a phone swipes across the reorder cards without pressing and holding
+- **THEN** the page scrolls and no card is picked up
 
 #### Scenario: The Default project stays first
 
 - **WHEN** the projects page renders with several projects
-- **THEN** the Default project shows no grip and its menu offers no list moves
+- **THEN** the Default project's menu offers no list moves, and in the reorder mode it is shown first and cannot be dragged
 
 #### Scenario: A failed save is undone
 

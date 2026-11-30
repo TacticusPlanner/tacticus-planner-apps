@@ -14,9 +14,12 @@ import { FloatingBar } from "@/shared/ui"
 export function MobileReorderBar({
   onDone,
   pending,
+  hint,
 }: {
   onDone: () => void
   pending: boolean
+  /** The idle status line; defaults to the goal list's drag hint. */
+  hint?: string
 }) {
   const { t } = useTranslation()
   return (
@@ -35,7 +38,7 @@ export function MobileReorderBar({
             {t("goals.order.saving")}
           </>
         ) : (
-          t("goals.order.dragHint")
+          (hint ?? t("goals.order.dragHint"))
         )}
       </p>
       <Button
