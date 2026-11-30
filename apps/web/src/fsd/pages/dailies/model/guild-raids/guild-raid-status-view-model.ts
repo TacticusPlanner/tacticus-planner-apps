@@ -6,6 +6,7 @@ import type {
 import type {
   GuildRaidDifficulty,
   GuildRaidFreshness,
+  GuildRaidKeyIssue,
   GuildRaidModifierStatus,
   GuildRaidStatusResult,
 } from "@/entities/guild-raid-status"
@@ -96,7 +97,7 @@ export type GuildRaidsViewModel = {
   refresh: () => void
   isRefreshing: boolean
   hasRefreshError: boolean
-  isKeyRejected: boolean
+  keyIssue: GuildRaidKeyIssue | null
 }
 
 export type GuildRaidTokenBucket = {

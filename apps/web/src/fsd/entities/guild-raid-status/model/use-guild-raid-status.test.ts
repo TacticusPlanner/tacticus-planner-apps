@@ -218,7 +218,7 @@ describe("useGuildRaidStatus", () => {
     await waitFor(() => expect(result.current.refreshError).not.toBeNull())
 
     expect(result.current.query.data).toEqual(dataBefore)
-    expect(result.current.isKeyRejected).toBe(false)
+    expect(result.current.keyIssue).toBeNull()
   })
 
   it("keeps a rejected key flagged through a cooldown retry until a refresh succeeds", async () => {
@@ -232,26 +232,48 @@ describe("useGuildRaidStatus", () => {
       new ApiError(502, "rejected", { issueCode: "guildRaidTokenRejected" })
     )
     await act(async () => result.current.refresh())
-    await waitFor(() => expect(result.current.isKeyRejected).toBe(true))
+    await waitFor(() => expect(result.current.keyIssue).toBe("rejected"))
 
     refreshGuildRaidStatusMock.mockRejectedValueOnce(
       new ApiError(503, "cooldown", { issueCode: "upstreamUnavailable" })
     )
     await act(async () => result.current.refresh())
     await waitFor(() => expect(result.current.isRefreshing).toBe(false))
-    expect(result.current.isKeyRejected).toBe(true)
+    expect(result.current.keyIssue).toBe("rejected")
 
     refreshGuildRaidStatusMock.mockResolvedValueOnce(
       statusResponse({ freshness: "stale" })
     )
     await act(async () => result.current.refresh())
     await waitFor(() => expect(result.current.isRefreshing).toBe(false))
-    expect(result.current.isKeyRejected).toBe(true)
+    expect(result.current.keyIssue).toBe("rejected")
 
     refreshGuildRaidStatusMock.mockResolvedValueOnce(
       statusResponse({ freshness: "fresh" })
     )
     await act(async () => result.current.refresh())
-    await waitFor(() => expect(result.current.isKeyRejected).toBe(false))
+    await waitFor(() => expect(result.current.keyIssue).toBeNull())
+  })
+
+  it("tells a key owner who left the guild apart from a rejected key", async () => {
+    getGuildRaidStatusMock.mockResolvedValue(observedStatus())
+    const { result } = renderHook(() => useGuildRaidStatus(), {
+      wrapper: createWrapper(),
+    })
+    await waitFor(() => expect(result.current.query.isSuccess).toBe(true))
+
+    refreshGuildRaidStatusMock.mockRejectedValueOnce(
+      new ApiError(502, "not in a guild", {
+        issueCode: "guildRaidKeyOwnerNotInGuild",
+      })
+    )
+    await act(async () => result.current.refresh())
+    await waitFor(() => expect(result.current.keyIssue).toBe("ownerNotInGuild"))
+
+    refreshGuildRaidStatusMock.mockRejectedValueOnce(
+      new ApiError(502, "rejected", { issueCode: "guildRaidTokenRejected" })
+    )
+    await act(async () => result.current.refresh())
+    await waitFor(() => expect(result.current.keyIssue).toBe("rejected"))
   })
 })

@@ -29,7 +29,7 @@ function GuildRaidSidebar({ viewModel }: { viewModel: GuildRaidsViewModel }) {
             freshnessStatus.lastGuildSyncSucceededAtMs
           }
           hasRefreshError={viewModel.hasRefreshError}
-          isKeyRejected={viewModel.isKeyRejected}
+          keyIssue={viewModel.keyIssue}
           isRefreshing={viewModel.isRefreshing}
           refresh={viewModel.refresh}
         />

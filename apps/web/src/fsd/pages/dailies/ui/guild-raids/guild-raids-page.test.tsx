@@ -34,7 +34,7 @@ const loadingViewModel: GuildRaidsViewModel = {
   refresh: vi.fn(),
   isRefreshing: false,
   hasRefreshError: false,
-  isKeyRejected: false,
+  keyIssue: null,
 }
 let viewModel: GuildRaidsViewModel = loadingViewModel
 vi.mock("../../model/guild-raids/use-guild-raids-view-model", () => ({
@@ -97,7 +97,7 @@ function activeViewModel(): GuildRaidsViewModel {
     refresh: vi.fn(),
     isRefreshing: false,
     hasRefreshError: false,
-    isKeyRejected: false,
+    keyIssue: null,
   }
 }
 

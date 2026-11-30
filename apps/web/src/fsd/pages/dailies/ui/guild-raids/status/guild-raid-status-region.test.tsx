@@ -89,7 +89,7 @@ function activeViewModel(
     refresh: vi.fn(),
     isRefreshing: false,
     hasRefreshError: false,
-    isKeyRejected: false,
+    keyIssue: null,
   }
 }
 
@@ -101,7 +101,7 @@ describe("GuildRaidStatusRegion", () => {
       refresh: vi.fn(),
       isRefreshing: false,
       hasRefreshError: false,
-      isKeyRejected: false,
+      keyIssue: null,
     }
     render(<GuildRaidStatusRegion isMobile={false} viewModel={viewModel} />)
     expect(screen.getByTestId("guild-raid-status-loading")).toBeInTheDocument()
@@ -115,7 +115,7 @@ describe("GuildRaidStatusRegion", () => {
       refresh: vi.fn(),
       isRefreshing: false,
       hasRefreshError: false,
-      isKeyRejected: false,
+      keyIssue: null,
     }
     render(<GuildRaidStatusRegion isMobile={false} viewModel={viewModel} />)
     expect(screen.getByTestId("guild-raid-status-error")).toBeInTheDocument()
@@ -128,7 +128,7 @@ describe("GuildRaidStatusRegion", () => {
       refresh: vi.fn(),
       isRefreshing: false,
       hasRefreshError: true,
-      isKeyRejected: true,
+      keyIssue: "rejected",
     }
     render(
       <MemoryRouter>
@@ -144,6 +144,32 @@ describe("GuildRaidStatusRegion", () => {
     ).toHaveAttribute("href", "/guild/settings")
   })
 
+  it("explains a key whose owner left the guild instead of calling it rejected", () => {
+    const viewModel: GuildRaidsViewModel = {
+      status: { kind: "neverObserved" },
+      resources: { kind: "unavailable" },
+      refresh: vi.fn(),
+      isRefreshing: false,
+      hasRefreshError: true,
+      keyIssue: "ownerNotInGuild",
+    }
+    render(
+      <MemoryRouter>
+        <GuildRaidStatusRegion isMobile={false} viewModel={viewModel} />
+      </MemoryRouter>
+    )
+
+    expect(
+      screen.getByTestId("guild-raid-key-owner-not-in-guild")
+    ).toHaveTextContent("guildRaids.keyOwnerNotInGuild.title")
+    expect(
+      screen.queryByTestId("guild-raid-key-rejected")
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "guildRaids.keyRejected.action" })
+    ).toHaveAttribute("href", "/guild/settings")
+  })
+
   it("renders the never-observed syncing state", () => {
     const viewModel: GuildRaidsViewModel = {
       status: { kind: "neverObserved" },
@@ -151,7 +177,7 @@ describe("GuildRaidStatusRegion", () => {
       refresh: vi.fn(),
       isRefreshing: true,
       hasRefreshError: false,
-      isKeyRejected: false,
+      keyIssue: null,
     }
     render(<GuildRaidStatusRegion isMobile={false} viewModel={viewModel} />)
     expect(
@@ -171,7 +197,7 @@ describe("GuildRaidStatusRegion", () => {
       refresh: vi.fn(),
       isRefreshing: false,
       hasRefreshError: false,
-      isKeyRejected: false,
+      keyIssue: null,
     }
     render(<GuildRaidStatusRegion isMobile={false} viewModel={viewModel} />)
     expect(
