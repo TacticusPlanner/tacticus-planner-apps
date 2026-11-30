@@ -37,11 +37,7 @@ export function matchesSearch(
  * and "legion" find "Black Legion", "bloodang" finds "Blood Angels", but "dan" doesn't (it is only
  * inside "bloodangels").
  */
-function startsAWord(
-  text: string,
-  needle: string,
-  locale?: string
-): boolean {
+function startsAWord(text: string, needle: string, locale?: string): boolean {
   const words = text.split(/\s+/)
   return words.some((_, index) =>
     normalizeSearchText(words.slice(index).join(""), locale).startsWith(needle)
