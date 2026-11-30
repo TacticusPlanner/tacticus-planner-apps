@@ -1,4 +1,4 @@
-import { ExternalLink, Zap } from "lucide-react"
+import { Zap } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import type { BattleId } from "@workspace/game-domain"
 import {
@@ -9,6 +9,7 @@ import {
 import { Pressable } from "@workspace/ui/components/pressable"
 
 import { useNumberFormat } from "@/shared/lib"
+import { WikiLink } from "@/shared/ui"
 
 import { cheaperThanEliteKey } from "../model/cheaper-than-elite"
 import type { CheaperThanElite } from "../model/cheaper-than-elite"
@@ -67,16 +68,12 @@ function CheaperThanEliteHint({
             elite: number.format(cheaper.eliteEnergyPerItem),
           })}
         </p>
-        <a
-          className="inline-flex items-center gap-1 self-start text-xs font-semibold text-primary underline-offset-2 hover:underline"
+        <WikiLink
           data-testid="cheaper-than-elite-wiki-link"
           href={ENERGY_PER_DROP_WIKI_URL}
-          rel="noopener noreferrer"
-          target="_blank"
         >
           {t("cheaperThanElite.wikiLink")}
-          <ExternalLink aria-hidden className="size-icon-sm" />
-        </a>
+        </WikiLink>
       </PopoverContent>
     </Popover>
   )

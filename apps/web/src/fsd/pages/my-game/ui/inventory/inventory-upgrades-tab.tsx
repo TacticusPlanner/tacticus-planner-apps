@@ -18,11 +18,13 @@ import {
 } from "../../model/inventory-upgrades-query"
 import { useInventoryUpgrades } from "../../model/use-inventory-upgrades"
 import { useInventoryUpgradesQuery } from "../../model/use-inventory-upgrades-query"
+import { useInventoryProject } from "../../model/use-inventory-project"
 import { InventoryReadGate } from "./inventory-read-gate"
 import { useInventoryTutorial } from "./inventory.tutorial"
 import type { InventoryTabStep } from "./inventory.tutorial"
 import { MaterialDetailsDialog } from "./upgrades/material-details-dialog"
 import { UpgradesList } from "./upgrades/upgrades-list"
+import { InventoryProjectSelect } from "./inventory-project-select"
 import { UpgradesToolbar } from "./upgrades/upgrades-toolbar"
 
 const TOUR_STEPS: readonly InventoryTabStep[] = [
@@ -48,7 +50,8 @@ function UpgradesContent({
 }) {
   const { t } = useTranslation("inventory")
   const { query, update } = useInventoryUpgradesQuery()
-  const data = useInventoryUpgrades(inventory)
+  const project = useInventoryProject()
+  const data = useInventoryUpgrades(inventory, project.goalIds)
   // The button that opened the details, to hand focus back to when they close.
   const opener = useRef<HTMLElement | null>(null)
   const needsReady = data.needs.ready
@@ -76,7 +79,16 @@ function UpgradesContent({
 
   return (
     <div className="flex flex-col gap-4">
-      <UpgradesToolbar query={query} update={update} />
+      <UpgradesToolbar
+        project={
+          <InventoryProjectSelect
+            project={project}
+            testId="inventory-upgrades-project"
+          />
+        }
+        query={query}
+        update={update}
+      />
       {data.needs.isError ? (
         <p
           className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"

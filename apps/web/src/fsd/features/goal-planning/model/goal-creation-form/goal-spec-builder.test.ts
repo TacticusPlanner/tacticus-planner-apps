@@ -721,6 +721,7 @@ describe("computeUpgradeGoalNeed", () => {
       {
         id: upgradeId("h1"),
         label: "Health Base",
+        rarity: "Common",
         required: 5,
         inventoryContribution: 2,
         missing: 3,
@@ -742,6 +743,7 @@ describe("computeUpgradeGoalNeed", () => {
         {
           id: upgradeId("h1"),
           label: "Health Base",
+          rarity: "Common",
           required: 2,
           inventoryContribution: 2,
           missing: 0,

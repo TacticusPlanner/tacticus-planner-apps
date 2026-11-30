@@ -17,10 +17,6 @@
         "title": "Améliorations et Transcendance",
         "content": "Améliorations liste tous les matériaux d'amélioration. Transcendance regroupe les livres d'XP, insignes, orbes et autres ressources."
       },
-      "sync": {
-        "title": "Depuis votre dernière synchronisation",
-        "content": "Les quantités viennent du jeu. Resynchronisez après des raids ou de la fabrication pour les mettre à jour."
-      },
       "upgradesToolbar": {
         "title": "Trouver un matériau",
         "content": "Recherchez par nom, filtrez par rareté, statistique ou type, et n'affichez que ce que vos objectifs requièrent ou ce que vous possédez."
@@ -153,5 +149,8 @@
       "blessed": "Ordres de réquisition bénis",
       "resetStones": "Pierres de réinitialisation"
     }
+  },
+  "project": {
+    "label": "Projet"
   }
 }

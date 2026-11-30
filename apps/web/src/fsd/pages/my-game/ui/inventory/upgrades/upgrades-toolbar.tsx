@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react"
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { LayoutGrid, Table2, X } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
@@ -66,15 +67,17 @@ const optionIcon = (src: string | undefined) => (
 type ToolbarProps = {
   query: InventoryUpgradesQuery
   update: (patch: Partial<InventoryUpgradesQuery>) => void
+  /** The project the needs are for, first in Find. */
+  project?: ReactNode
 }
 
 /**
- * The Upgrades tab's toolbar (ui-style-guide rule 2). Find: search, then Filters ("Needed for goals"
+ * The Upgrades tab's toolbar (ui-style-guide rule 2). Find: the project, search, then Filters ("Needed for goals"
  * and "Owned only" switches, off by default on phones too, then Rarity, Stat and Kind; a popover, a
  * sheet on phones) and, while anything narrows the list, Clear filters. View: Layout (Grid / Table),
  * Group by (None / Rarity / Stat) and Sort.
  */
-export function UpgradesToolbar({ query, update }: ToolbarProps) {
+export function UpgradesToolbar({ query, update, project }: ToolbarProps) {
   const { t } = useTranslation(["inventory", "common"])
   const setSearch = useCallback(
     (search: string) => update({ search }),
@@ -92,6 +95,7 @@ export function UpgradesToolbar({ query, update }: ToolbarProps) {
           className="flex min-w-0 flex-1 flex-wrap items-center gap-2"
           role="search"
         >
+          {project}
           <SearchField
             debounceMs={SEARCH_DELAY_MS}
             key={searchKey}

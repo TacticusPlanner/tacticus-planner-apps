@@ -13,7 +13,7 @@ import {
 } from "@workspace/ui/components/command"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { EmptyState } from "@/shared/ui"
+import { EmptyState, EntityIcon } from "@/shared/ui"
 
 import { matchesNavPath } from "./find-active-child"
 
@@ -115,10 +115,15 @@ export function NavigationPalette({
     .slice(0, RECENT_PAGES_SHOWN)
   const isSearching = search.trim() !== ""
   const showChips = actionsAsChips && !isSearching
+  const childPaths = new Set(
+    items.flatMap((item) => item.children ?? []).map((child) => child.path)
+  )
   const entities = useEntitySearchIndex({
     withLegendaryEvents: items.some(
       (item) => item.path === "/legendary-events"
     ),
+    withMyItems: childPaths.has("/my-game/items"),
+    withInventory: childPaths.has("/my-game/inventory"),
   })
   // Creating a goal for a unit follows Create goal (signed in only).
   const canCreateGoals = quickActions.actions.some(
@@ -316,6 +321,8 @@ function PaletteGroup({
     npcs: t("library:collections.npcs.label"),
     raidBosses: t("library:collections.raidBosses.label"),
     legendaryEvents: t("nav.legendaryEvents"),
+    items: t("gameUi:items.title"),
+    upgrades: t("gameUi:inventory.tabs.upgrades"),
   }[group.id]
   // A recent page says where it lives, as search results do; the tree shows that by nesting.
   const showCrumb = isSearching || group.id === "recent"
@@ -603,6 +610,17 @@ function goalUnitOf(unit: SearchEntity): GoalUnit {
 
 /** A game entity's round portrait, or its initial when it has none. */
 function EntityPortrait({ entity }: { entity: SearchEntity }) {
+  // An item or upgrade keeps the game's background and frame (ui-style-guide: item and upgrade icons).
+  if (typeof entity.iconSrc === "object") {
+    return (
+      <EntityIcon
+        alt=""
+        className="-my-0.5 shrink-0"
+        size="icon-md"
+        src={entity.iconSrc}
+      />
+    )
+  }
   if (entity.iconSrc) {
     return (
       <img

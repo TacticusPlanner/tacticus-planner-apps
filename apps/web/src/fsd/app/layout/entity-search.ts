@@ -1,3 +1,5 @@
+import type { GameIcon } from "@workspace/game-catalog"
+
 import { matchTier } from "./match-tier"
 
 /** The kinds of game entity navigation search finds, in the order their groups are listed. */
@@ -7,11 +9,14 @@ const ENTITY_KINDS = [
   "npcs",
   "raidBosses",
   "legendaryEvents",
+  "items",
+  "upgrades",
 ] as const
 
 export type EntityKind = (typeof ENTITY_KINDS)[number]
 
-/** One game entity navigation search can open: a unit, NPC, raid boss or Legendary Event. */
+/** One game entity navigation search can open: a unit, NPC, raid boss, Legendary Event, item or
+ *  upgrade material. */
 export interface SearchEntity {
   kind: EntityKind
   id: string
@@ -21,7 +26,8 @@ export interface SearchEntity {
   searchNames: readonly string[]
   /** The entity's page. */
   to: string
-  iconSrc?: string
+  /** A portrait URL, or an item or upgrade drawn as the game does (art, background, frame). */
+  iconSrc?: GameIcon
 }
 
 /** At most this many entities are listed per kind. */
@@ -66,6 +72,19 @@ export function rankEntities(
     return entries.length > 0 ? [{ kind, entries }] : []
   })
 }
+
+/** A list page searched for `name`. */
+const listSearchPath = (path: string, name: string) =>
+  `${path}?${new URLSearchParams({ q: name }).toString()}`
+
+/** Where an item result opens: My game › Items › Pieces when signed in (it lists every item, owned
+ *  or not), else Library › Items; either searched for the item's name. */
+export const itemSearchPath = (name: string, signedIn: boolean): string =>
+  listSearchPath(signedIn ? "/my-game/items/pieces" : "/library/items", name)
+
+/** Where an upgrade material result opens: My game › Inventory › Upgrades searched for its name. */
+export const upgradeSearchPath = (name: string): string =>
+  listSearchPath("/my-game/inventory/upgrades", name)
 
 /** A unit (character or Machine of War) can be the target of a new goal. */
 export function isGoalUnit(entity: SearchEntity): boolean {

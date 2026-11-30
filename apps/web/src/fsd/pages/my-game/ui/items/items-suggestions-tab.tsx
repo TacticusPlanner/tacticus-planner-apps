@@ -3,10 +3,13 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 
 import { useItemName, useItemSlotName } from "@/shared/equipment"
-import { EmptyState } from "@/shared/ui"
+import { TACTICUS_WIKI_URLS } from "@/shared/config"
+import { EmptyState, InfoPopover } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
 import {
+  CLEARED_SUGGESTIONS_PANEL,
+  activeSuggestionsFilterCount,
   suggestionsQueryNarrows,
   visibleSuggestions,
 } from "../../model/items/suggestions-query"
@@ -57,14 +60,30 @@ export function ItemsSuggestionsTab() {
       visibleSuggestions(suggestions.characters, query, {
         nameOf: unitName,
         locale: i18n.language,
+        rarityOf: (id) => itemsById.get(id)?.rarity,
       }),
-    [suggestions.characters, query, unitName, i18n.language]
+    [suggestions.characters, query, unitName, i18n.language, itemsById]
   )
 
   const narrowed = suggestionsQueryNarrows(query)
+  const filtered = activeSuggestionsFilterCount(query) > 0
   return (
     <div className="flex flex-col gap-4">
-      <SuggestionsToolbar factions={factions} query={query} update={update} />
+      <SuggestionsToolbar
+        factions={factions}
+        info={
+          <InfoPopover
+            data-testid="items-suggestions-info"
+            label={t("suggestions.info.label")}
+            wikiHref={TACTICUS_WIKI_URLS.equipment}
+          >
+            <p>{t("suggestions.info.spares")}</p>
+            <p>{t("suggestions.info.order")}</p>
+          </InfoPopover>
+        }
+        query={query}
+        update={update}
+      />
       {visible.length > 0 ? (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(20rem,1fr))] gap-2">
           {visible.map((entry) => (
@@ -79,12 +98,12 @@ export function ItemsSuggestionsTab() {
             <Button
               onClick={() =>
                 update(
-                  query.faction.length > 0 ? { q: "", faction: [] } : { q: "" }
+                  filtered ? { ...CLEARED_SUGGESTIONS_PANEL, q: "" } : { q: "" }
                 )
               }
               variant="outline"
             >
-              {query.faction.length > 0
+              {filtered
                 ? t("suggestions.toolbar.clearFilters")
                 : t("suggestions.noMatch.clearSearch")}
             </Button>

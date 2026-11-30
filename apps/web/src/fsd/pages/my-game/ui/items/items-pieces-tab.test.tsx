@@ -1,6 +1,6 @@
 import userEvent from "@testing-library/user-event"
 import type { EquipmentStorageModel } from "@workspace/game-catalog"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { render, screen, within } from "@/test/render"
 
@@ -46,9 +46,11 @@ const owned: OwnedItems<EquipmentStorageModel> = {
   unknownCopies: 3,
 }
 
+const outlet = { owned }
+
 vi.mock("./items-outlet", () => ({
   useItemsOutlet: () => ({
-    owned,
+    owned: outlet.owned,
     itemsById: new Map([
       [sword.id, sword],
       [shield.id, shield],
@@ -69,6 +71,10 @@ const renderTab = (search = "") =>
   })
 
 describe("ItemsPiecesTab", () => {
+  afterEach(() => {
+    outlet.owned = owned
+  })
+
   it("lists every owned item with its levels, spares and wearers", async () => {
     renderTab()
     const cards = await screen.findAllByTestId("item-piece")
@@ -106,5 +112,18 @@ describe("ItemsPiecesTab", () => {
     expect(within(dialog).getByTestId("items-piece-upgrade")).toHaveTextContent(
       "Lv 4"
     )
+  })
+
+  it("lists the whole catalog before anything is owned, and Owned only narrows it to nothing", async () => {
+    outlet.owned = { pieces: [], characters: [], unknownCopies: 0 }
+    const { unmount } = renderTab()
+    expect(await screen.findAllByTestId("item-piece")).toHaveLength(2)
+    expect(screen.queryByTestId("items-pieces-none")).not.toBeInTheDocument()
+    unmount()
+
+    renderTab("?owned=1")
+    expect(
+      await screen.findByTestId("items-pieces-no-match")
+    ).toBeInTheDocument()
   })
 })

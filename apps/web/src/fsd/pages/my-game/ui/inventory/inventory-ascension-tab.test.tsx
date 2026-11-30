@@ -59,11 +59,40 @@ vi.mock("@/shared/local-data", () => ({
   usePlayerChunk: () => ({ ...read, retry: readRetry }),
 }))
 
+const planScope = vi.hoisted(() => ({ goalIds: [] as unknown[] }))
 vi.mock("@/features/goal-planning", () => ({
-  usePlanItemNeeds: () => ({
-    needs: needsState.loading || needsState.isError ? emptyNeeds : needs,
-    ...needsState,
-    retry: needsRetry,
+  usePlanItemNeeds: (scopeGoalIds: unknown) => {
+    planScope.goalIds.push(scopeGoalIds)
+    return {
+      needs: needsState.loading || needsState.isError ? emptyNeeds : needs,
+      ...needsState,
+      retry: needsRetry,
+    }
+  },
+}))
+
+const projectState = vi.hoisted(() => ({
+  projectId: undefined as string | undefined,
+}))
+vi.mock("@/entities/project", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/project")>()),
+  useProjects: () => ({
+    projects: [
+      { projectId: "p1", name: "Raids", color: "blue", goalCount: 1 },
+      { projectId: "p2", name: "Empty", color: "red", goalCount: 0 },
+    ],
+    fetchState: { status: "success" },
+    loading: false,
+  }),
+  useSelectedProjectId: () => [projectState.projectId, () => {}],
+}))
+vi.mock("@/entities/goal", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/goal")>()),
+  useGlobalGoalPlan: () => ({
+    entries: [
+      { goal: { goalId: "g1", projectIds: ["p1"] } },
+      { goal: { goalId: "g2", projectIds: [] } },
+    ],
   }),
 }))
 
@@ -105,6 +134,35 @@ describe("InventoryAscensionTab", () => {
     xpBookRarity = "Legendary"
     readRetry.mockClear()
     needsRetry.mockClear()
+    planScope.goalIds = []
+    projectState.projectId = undefined
+  })
+
+  it("scopes the goals' needs to the chosen project, every goal by default", () => {
+    const { unmount } = render(<InventoryAscensionTab />)
+    expect(screen.getByTestId("inventory-ascension-project")).toHaveTextContent(
+      "All projects"
+    )
+    expect(planScope.goalIds.at(-1)).toBeNull()
+    unmount()
+
+    projectState.projectId = "p1"
+    const raids = render(<InventoryAscensionTab />)
+    expect(screen.getByTestId("inventory-ascension-project")).toHaveTextContent(
+      "Raids"
+    )
+    expect(planScope.goalIds.at(-1)).toEqual(["g1"])
+    raids.unmount()
+
+    // A project with no goals needs nothing, rather than everything.
+    projectState.projectId = "p2"
+    const empty = render(<InventoryAscensionTab />)
+    expect(planScope.goalIds.at(-1)).toEqual([])
+    empty.unmount()
+
+    projectState.projectId = undefined
+    render(<InventoryAscensionTab />)
+    expect(planScope.goalIds.at(-1)).toBeNull()
   })
 
   it("adds the XP books up and prices what the goals still need in the planned rarity", async () => {

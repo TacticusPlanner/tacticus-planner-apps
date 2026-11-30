@@ -1,7 +1,7 @@
 import { useId, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
-import { EquipmentIcons, equipmentSlotIcon } from "@workspace/game-catalog"
+import { equipmentSlotIcon } from "@workspace/game-catalog"
 import type { EquipmentStorageModel } from "@workspace/game-catalog"
 import { rarityOrder } from "@workspace/game-domain"
 import {
@@ -12,7 +12,7 @@ import {
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
-import { itemLibraryPath } from "@/shared/equipment"
+import { ItemIcon, itemLibraryPath } from "@/shared/equipment"
 import { EntityIcon } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
@@ -20,25 +20,6 @@ import { itemStatLines } from "../../model/character-unit/character-unit.view-mo
 
 /** Highest rarity first, as the game lists equipment. */
 const RARITIES_HIGH_TO_LOW = [...rarityOrder].reverse()
-
-/** An item's art centred at 70% inside its rarity frame, as V1's equipment icon draws it. */
-function ItemIcon({ item }: { item: EquipmentStorageModel }) {
-  return (
-    <span className="relative size-9 shrink-0">
-      <EntityIcon
-        src={EquipmentIcons.icon(item.id)}
-        fallback={EquipmentIcons.fallback}
-        alt=""
-        className="absolute inset-[15%] size-[70%]"
-      />
-      <EntityIcon
-        src={EquipmentIcons.frame(item.rarity)}
-        alt=""
-        className="absolute inset-0 size-full"
-      />
-    </span>
-  )
-}
 
 /** One item: icon and name, linking to its Library page, with its stats (level 1 → last level) on
  *  hover or focus. */
@@ -61,7 +42,7 @@ function ItemEntry({ item }: { item: EquipmentStorageModel }) {
             data-testid={`unit-item-${item.id}`}
             to={itemLibraryPath(item.id)}
           >
-            <ItemIcon item={item} />
+            <ItemIcon item={item} size="icon-lg" />
             {name}
           </Link>
         </TooltipTrigger>

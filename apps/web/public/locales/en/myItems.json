@@ -5,9 +5,7 @@
     "reclaim": "Reclaim"
   },
   "page": {
-    "tabsLabel": "Items views",
-    "synced": "Synced {{time}}",
-    "notSynced": "Not synced yet"
+    "tabsLabel": "Items views"
   },
   "empty": {
     "title": "No equipment yet",
@@ -17,7 +15,7 @@
   "tour": {
     "tabs": {
       "title": "Three views",
-      "content": "Pieces lists every item you hold or wear. Suggestions shows what to equip with items you already have. Reclaim shows the spares you can turn into salvage without losing anything you'd use."
+      "content": "Pieces lists every item in the game, with what you hold or wear. Suggestions shows what to equip with items you already have. Reclaim shows the spares you can turn into salvage without losing anything you'd use."
     },
     "piecesFind": {
       "title": "Find an item",
@@ -48,19 +46,26 @@
       "content": "How many copies are safe to reclaim, and why. You reclaim them in the game."
     }
   },
+  "filters": {
+    "rarity": "Rarity",
+    "allRarities": "All rarities",
+    "clearRarities": "Clear rarities",
+    "slot": "Slot",
+    "allSlots": "All slots",
+    "clearSlots": "Clear slots",
+    "faction": "Faction",
+    "allFactions": "All factions",
+    "clearFactions": "Clear factions",
+    "groups": {
+      "slot": "Slot",
+      "rarity": "Rarity",
+      "none": "None"
+    }
+  },
   "pieces": {
     "toolbar": {
       "label": "Find items",
       "search": "Search items",
-      "rarity": "Rarity",
-      "allRarities": "All rarities",
-      "clearRarities": "Clear rarities",
-      "slot": "Slot",
-      "allSlots": "All slots",
-      "clearSlots": "Clear slots",
-      "faction": "Faction",
-      "allFactions": "All factions",
-      "clearFactions": "Clear factions",
       "character": "Character",
       "allCharacters": "All characters",
       "clearCharacters": "Clear characters",
@@ -72,11 +77,7 @@
         "cards": "Cards",
         "table": "Table"
       },
-      "groups": {
-        "slot": "Slot",
-        "rarity": "Rarity",
-        "none": "None"
-      }
+      "owned": "Owned only"
     },
     "level": "Lv {{level}}",
     "spare_one": "{{count}} spare",
@@ -124,17 +125,16 @@
     "none": {
       "title": "No items yet",
       "description": "Items you find or win show up here after your next sync."
-    }
+    },
+    "notOwned": "Not owned"
   },
   "suggestions": {
     "toolbar": {
       "label": "Find characters",
       "search": "Search characters",
-      "faction": "Faction",
-      "allFactions": "All factions",
-      "clearFactions": "Clear factions",
       "locked": "Show locked slots",
-      "clearFilters": "Clear filters"
+      "clearFilters": "Clear filters",
+      "empty": "Empty slots only"
     },
     "slot": "{{slot}} slot",
     "equip": "Equip {{item}} Lv {{level}}",
@@ -164,6 +164,17 @@
         "hasRelic": "Wears a relic",
         "notOwned": "Not owned"
       }
+    },
+    "emptySlot": "Empty slot",
+    "itemHint": "Lv {{level}} · {{rarity}}",
+    "info": {
+      "label": "How suggestions work",
+      "spares": "Suggestions only use spare items you already hold. Each character's empty slots get filled, and worn items get swapped for a better spare: higher rarity first, then higher level, then higher crit or block chance.",
+      "order": "Your most progressed characters pick first, and each spare goes to one character only. Worn Mythic items stay. Characters who gain the most are listed first.",
+      "lockedLabel": "About locked slots",
+      "locked": "The third item slot opens at Rare 4 stars. A booster also needs an item in its base slot first: a Crit Booster needs a Crit item, a Block Booster a Block item. Turn on Show locked slots in Filters to plan ahead.",
+      "relicsLabel": "About relics",
+      "relics": "A relic is made for a few characters. Only a Mythic character can wear one, and a character wears one relic at a time, so relics are listed here instead of in the cards above."
     }
   },
   "reclaim": {
@@ -184,14 +195,18 @@
     },
     "reclaim": "Reclaim {{safe}} of {{spare}}",
     "keep": "Keep all {{count}}",
-    "reserved_one": "{{count}} kept for Suggestions",
-    "reserved_other": "{{count}} kept for Suggestions",
+    "reserved_one": "{{count}} equipped by Suggestions",
+    "reserved_other": "{{count}} equipped by Suggestions",
     "reasons": {
       "covered": "Everyone who can use it wears {{rarity}} or better",
-      "surplus_one": "You hold {{held}}; {{count}} character could still use one",
-      "surplus_other": "You hold {{held}}; {{count}} characters could still use one",
+      "surplus_one": "{{count}} character could still use one · {{extra}} extra",
+      "surplus_other": "{{count}} characters could still use one · {{extra}} extra",
       "relic": "Relics are never marked safe",
-      "mythic": "Mythic items are never marked safe"
+      "mythic": "Mythic items are never marked safe",
+      "needed_one": "{{count}} character could still use one",
+      "needed_other": "{{count}} characters could still use one",
+      "allReserved_one": "Suggestions equips it",
+      "allReserved_other": "Suggestions equips all {{count}}"
     },
     "none": {
       "title": "Nothing safe to reclaim",

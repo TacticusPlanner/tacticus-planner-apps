@@ -5,9 +5,7 @@
     "reclaim": "Recycler"
   },
   "page": {
-    "tabsLabel": "Vues des objets",
-    "synced": "Synchronisé {{time}}",
-    "notSynced": "Pas encore synchronisé"
+    "tabsLabel": "Vues des objets"
   },
   "empty": {
     "title": "Pas encore d'équipement",
@@ -17,7 +15,7 @@
   "tour": {
     "tabs": {
       "title": "Trois vues",
-      "content": "Pièces liste chaque objet que vous possédez ou portez. Suggestions montre quoi équiper avec vos objets. Recycler montre les doublons à transformer en rebut sans rien perdre d'utile."
+      "content": "Pièces liste chaque objet du jeu, avec ceux que vous possédez ou portez. Suggestions montre quoi équiper avec vos objets. Recycler montre les doublons à transformer en rebut sans rien perdre d'utile."
     },
     "piecesFind": {
       "title": "Trouver un objet",
@@ -48,19 +46,26 @@
       "content": "Combien d'exemplaires recycler sans risque, et pourquoi. Le recyclage se fait dans le jeu."
     }
   },
+  "filters": {
+    "rarity": "Rareté",
+    "allRarities": "Toutes les raretés",
+    "clearRarities": "Effacer les raretés",
+    "slot": "Emplacement",
+    "allSlots": "Tous les emplacements",
+    "clearSlots": "Effacer les emplacements",
+    "faction": "Faction",
+    "allFactions": "Toutes les factions",
+    "clearFactions": "Effacer les factions",
+    "groups": {
+      "slot": "Emplacement",
+      "rarity": "Rareté",
+      "none": "Aucun"
+    }
+  },
   "pieces": {
     "toolbar": {
       "label": "Trouver des objets",
       "search": "Chercher des objets",
-      "rarity": "Rareté",
-      "allRarities": "Toutes les raretés",
-      "clearRarities": "Effacer les raretés",
-      "slot": "Emplacement",
-      "allSlots": "Tous les emplacements",
-      "clearSlots": "Effacer les emplacements",
-      "faction": "Faction",
-      "allFactions": "Toutes les factions",
-      "clearFactions": "Effacer les factions",
       "character": "Personnage",
       "allCharacters": "Tous les personnages",
       "clearCharacters": "Effacer les personnages",
@@ -72,11 +77,7 @@
         "cards": "Cartes",
         "table": "Tableau"
       },
-      "groups": {
-        "slot": "Emplacement",
-        "rarity": "Rareté",
-        "none": "Aucun"
-      }
+      "owned": "Possédés seulement"
     },
     "level": "Niv. {{level}}",
     "spare_one": "{{count}} en double",
@@ -124,17 +125,16 @@
     "none": {
       "title": "Pas encore d'objets",
       "description": "Les objets trouvés ou gagnés apparaîtront ici après la prochaine synchronisation."
-    }
+    },
+    "notOwned": "Non possédé"
   },
   "suggestions": {
     "toolbar": {
       "label": "Trouver des personnages",
       "search": "Chercher des personnages",
-      "faction": "Faction",
-      "allFactions": "Toutes les factions",
-      "clearFactions": "Effacer les factions",
       "locked": "Afficher les emplacements verrouillés",
-      "clearFilters": "Effacer les filtres"
+      "clearFilters": "Effacer les filtres",
+      "empty": "Emplacements vides seulement"
     },
     "slot": "Emplacement : {{slot}}",
     "equip": "Équiper {{item}} niv. {{level}}",
@@ -164,6 +164,17 @@
         "hasRelic": "Porte une relique",
         "notOwned": "Non possédé"
       }
+    },
+    "emptySlot": "Emplacement vide",
+    "itemHint": "Niv. {{level}} · {{rarity}}",
+    "info": {
+      "label": "Comment marchent les suggestions",
+      "spares": "Les suggestions n'utilisent que les objets en surplus que vous possédez déjà. Les emplacements vides de chaque personnage sont remplis, et les objets portés sont échangés contre un meilleur surplus : d'abord une rareté plus haute, puis un niveau plus haut, puis une meilleure chance de critique ou de blocage.",
+      "order": "Vos personnages les plus avancés choisissent en premier, et chaque surplus ne va qu'à un personnage. Les objets mythiques portés restent. Les personnages qui gagnent le plus sont en tête.",
+      "lockedLabel": "À propos des emplacements verrouillés",
+      "locked": "Le troisième emplacement d'objet s'ouvre à Rare 4 étoiles. Un booster demande aussi d'abord un objet dans son emplacement de base : un booster de critique un objet de critique, un booster de blocage un objet de blocage. Activez Afficher les emplacements verrouillés dans les filtres pour anticiper.",
+      "relicsLabel": "À propos des reliques",
+      "relics": "Une relique est faite pour quelques personnages. Seul un personnage mythique peut en porter une, et chaque personnage n'en porte qu'une à la fois : les reliques sont donc listées ici plutôt que dans les cartes ci-dessus."
     }
   },
   "reclaim": {
@@ -184,14 +195,18 @@
     },
     "reclaim": "Recycler {{safe}} sur {{spare}}",
     "keep": "Garder les {{count}}",
-    "reserved_one": "{{count}} gardé pour les Suggestions",
-    "reserved_other": "{{count}} gardés pour les Suggestions",
+    "reserved_one": "{{count}} équipé par les Suggestions",
+    "reserved_other": "{{count}} équipés par les Suggestions",
     "reasons": {
       "covered": "Tous ceux qui peuvent l'utiliser portent {{rarity}} ou mieux",
-      "surplus_one": "Vous en avez {{held}} ; {{count}} personnage pourrait encore en utiliser un",
-      "surplus_other": "Vous en avez {{held}} ; {{count}} personnages pourraient encore en utiliser un",
+      "surplus_one": "{{count}} personnage pourrait encore en utiliser un · {{extra}} en trop",
+      "surplus_other": "{{count}} personnages pourraient encore en utiliser un · {{extra}} en trop",
       "relic": "Les reliques ne sont jamais marquées sûres",
-      "mythic": "Les objets Mythiques ne sont jamais marqués sûrs"
+      "mythic": "Les objets Mythiques ne sont jamais marqués sûrs",
+      "needed_one": "{{count}} personnage pourrait encore en utiliser un",
+      "needed_other": "{{count}} personnages pourraient encore en utiliser un",
+      "allReserved_one": "Les Suggestions l'équipent",
+      "allReserved_other": "Les Suggestions équipent les {{count}}"
     },
     "none": {
       "title": "Rien à recycler sans risque",

@@ -5,9 +5,7 @@
     "reclaim": "Reclamar"
   },
   "page": {
-    "tabsLabel": "Vistas de objetos",
-    "synced": "Sincronizado {{time}}",
-    "notSynced": "Aún sin sincronizar"
+    "tabsLabel": "Vistas de objetos"
   },
   "empty": {
     "title": "Aún no hay equipo",
@@ -17,7 +15,7 @@
   "tour": {
     "tabs": {
       "title": "Tres vistas",
-      "content": "Piezas muestra cada objeto que tienes o llevas. Sugerencias muestra qué equipar con los objetos que ya tienes. Reclamar muestra los repuestos que puedes convertir en objetos recuperables sin perder nada que vayas a usar."
+      "content": "Piezas muestra cada objeto del juego, con lo que tienes o llevas. Sugerencias muestra qué equipar con los objetos que ya tienes. Reclamar muestra los repuestos que puedes convertir en objetos recuperables sin perder nada que vayas a usar."
     },
     "piecesFind": {
       "title": "Buscar un objeto",
@@ -48,19 +46,26 @@
       "content": "Cuántas copias puedes reclamar con seguridad, y por qué. Las reclamas en el juego."
     }
   },
+  "filters": {
+    "rarity": "Rareza",
+    "allRarities": "Todas las rarezas",
+    "clearRarities": "Borrar rarezas",
+    "slot": "Ranura",
+    "allSlots": "Todas las ranuras",
+    "clearSlots": "Borrar ranuras",
+    "faction": "Facción",
+    "allFactions": "Todas las facciones",
+    "clearFactions": "Borrar facciones",
+    "groups": {
+      "slot": "Ranura",
+      "rarity": "Rareza",
+      "none": "Ninguno"
+    }
+  },
   "pieces": {
     "toolbar": {
       "label": "Buscar objetos",
       "search": "Buscar objetos",
-      "rarity": "Rareza",
-      "allRarities": "Todas las rarezas",
-      "clearRarities": "Borrar rarezas",
-      "slot": "Ranura",
-      "allSlots": "Todas las ranuras",
-      "clearSlots": "Borrar ranuras",
-      "faction": "Facción",
-      "allFactions": "Todas las facciones",
-      "clearFactions": "Borrar facciones",
       "character": "Personaje",
       "allCharacters": "Todos los personajes",
       "clearCharacters": "Borrar personajes",
@@ -72,11 +77,7 @@
         "cards": "Tarjetas",
         "table": "Tabla"
       },
-      "groups": {
-        "slot": "Ranura",
-        "rarity": "Rareza",
-        "none": "Ninguno"
-      }
+      "owned": "Solo los que tienes"
     },
     "level": "Nv. {{level}}",
     "spare_one": "{{count}} de repuesto",
@@ -124,17 +125,16 @@
     "none": {
       "title": "Aún no hay objetos",
       "description": "Los objetos que encuentres o ganes aparecerán aquí tras la próxima sincronización."
-    }
+    },
+    "notOwned": "No lo tienes"
   },
   "suggestions": {
     "toolbar": {
       "label": "Buscar personajes",
       "search": "Buscar personajes",
-      "faction": "Facción",
-      "allFactions": "Todas las facciones",
-      "clearFactions": "Borrar facciones",
       "locked": "Mostrar ranuras bloqueadas",
-      "clearFilters": "Borrar filtros"
+      "clearFilters": "Borrar filtros",
+      "empty": "Solo ranuras vacías"
     },
     "slot": "Ranura: {{slot}}",
     "equip": "Equipar {{item}} Nv. {{level}}",
@@ -164,6 +164,17 @@
         "hasRelic": "Lleva una reliquia",
         "notOwned": "No lo tienes"
       }
+    },
+    "emptySlot": "Ranura vacía",
+    "itemHint": "Nv. {{level}} · {{rarity}}",
+    "info": {
+      "label": "Cómo funcionan las sugerencias",
+      "spares": "Las sugerencias solo usan objetos sobrantes que ya tienes. Se llenan las ranuras vacías de cada personaje y los objetos equipados se cambian por un sobrante mejor: primero mayor rareza, luego mayor nivel y luego mayor probabilidad de crítico o bloqueo.",
+      "order": "Tus personajes más avanzados eligen primero, y cada sobrante va a un solo personaje. Los objetos míticos equipados se quedan. Los personajes que más ganan aparecen primero.",
+      "lockedLabel": "Sobre las ranuras bloqueadas",
+      "locked": "La tercera ranura de objeto se abre con Raro 4 estrellas. Un potenciador también necesita antes un objeto en su ranura base: un potenciador de crítico necesita un objeto de crítico, y uno de bloqueo un objeto de bloqueo. Activa Mostrar ranuras bloqueadas en Filtros para planificar.",
+      "relicsLabel": "Sobre las reliquias",
+      "relics": "Una reliquia está hecha para unos pocos personajes. Solo un personaje mítico puede llevarla, y cada personaje lleva una reliquia a la vez, así que las reliquias aparecen aquí y no en las tarjetas de arriba."
     }
   },
   "reclaim": {
@@ -184,14 +195,18 @@
     },
     "reclaim": "Reclamar {{safe}} de {{spare}}",
     "keep": "Conservar los {{count}}",
-    "reserved_one": "{{count}} reservado para Sugerencias",
-    "reserved_other": "{{count}} reservados para Sugerencias",
+    "reserved_one": "{{count}} equipado por Sugerencias",
+    "reserved_other": "{{count}} equipados por Sugerencias",
     "reasons": {
       "covered": "Todos los que pueden usarlo llevan {{rarity}} o mejor",
-      "surplus_one": "Tienes {{held}}; {{count}} personaje aún podría usar uno",
-      "surplus_other": "Tienes {{held}}; {{count}} personajes aún podrían usar uno",
+      "surplus_one": "{{count}} personaje aún podría usar uno · {{extra}} de sobra",
+      "surplus_other": "{{count}} personajes aún podrían usar uno · {{extra}} de sobra",
       "relic": "Las reliquias nunca se marcan como seguras",
-      "mythic": "Los objetos Míticos nunca se marcan como seguros"
+      "mythic": "Los objetos Míticos nunca se marcan como seguros",
+      "needed_one": "{{count}} personaje aún podría usar uno",
+      "needed_other": "{{count}} personajes aún podrían usar uno",
+      "allReserved_one": "Sugerencias lo equipa",
+      "allReserved_other": "Sugerencias equipa los {{count}}"
     },
     "none": {
       "title": "Nada seguro para reclamar",

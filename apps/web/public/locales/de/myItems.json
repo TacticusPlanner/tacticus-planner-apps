@@ -5,9 +5,7 @@
     "reclaim": "Wiederverwerten"
   },
   "page": {
-    "tabsLabel": "Ansichten für Gegenstände",
-    "synced": "Synchronisiert {{time}}",
-    "notSynced": "Noch nicht synchronisiert"
+    "tabsLabel": "Ansichten für Gegenstände"
   },
   "empty": {
     "title": "Noch keine Ausrüstung",
@@ -17,7 +15,7 @@
   "tour": {
     "tabs": {
       "title": "Drei Ansichten",
-      "content": "Stücke zeigt jeden Gegenstand, den du hast oder trägst. Vorschläge zeigt, was du mit deinen Gegenständen ausrüsten kannst. Wiederverwerten zeigt die Ersatzstücke, die du zu Bergungsgut machen kannst, ohne etwas zu verlieren, das du brauchst."
+      "content": "Stücke zeigt jeden Gegenstand im Spiel, mit dem, was du hast oder trägst. Vorschläge zeigt, was du mit deinen Gegenständen ausrüsten kannst. Wiederverwerten zeigt die Ersatzstücke, die du zu Bergungsgut machen kannst, ohne etwas zu verlieren, das du brauchst."
     },
     "piecesFind": {
       "title": "Gegenstand finden",
@@ -48,19 +46,26 @@
       "content": "Wie viele Exemplare du sicher wiederverwerten kannst, und warum. Das Wiederverwerten machst du im Spiel."
     }
   },
+  "filters": {
+    "rarity": "Seltenheit",
+    "allRarities": "Alle Seltenheiten",
+    "clearRarities": "Seltenheiten löschen",
+    "slot": "Platz",
+    "allSlots": "Alle Plätze",
+    "clearSlots": "Plätze löschen",
+    "faction": "Fraktion",
+    "allFactions": "Alle Fraktionen",
+    "clearFactions": "Fraktionen löschen",
+    "groups": {
+      "slot": "Platz",
+      "rarity": "Seltenheit",
+      "none": "Keine"
+    }
+  },
   "pieces": {
     "toolbar": {
       "label": "Gegenstände finden",
       "search": "Gegenstände suchen",
-      "rarity": "Seltenheit",
-      "allRarities": "Alle Seltenheiten",
-      "clearRarities": "Seltenheiten löschen",
-      "slot": "Platz",
-      "allSlots": "Alle Plätze",
-      "clearSlots": "Plätze löschen",
-      "faction": "Fraktion",
-      "allFactions": "Alle Fraktionen",
-      "clearFactions": "Fraktionen löschen",
       "character": "Charakter",
       "allCharacters": "Alle Charaktere",
       "clearCharacters": "Charaktere löschen",
@@ -72,11 +77,7 @@
         "cards": "Karten",
         "table": "Tabelle"
       },
-      "groups": {
-        "slot": "Platz",
-        "rarity": "Seltenheit",
-        "none": "Keine"
-      }
+      "owned": "Nur im Besitz"
     },
     "level": "St. {{level}}",
     "spare_one": "{{count}} Ersatz",
@@ -124,17 +125,16 @@
     "none": {
       "title": "Noch keine Gegenstände",
       "description": "Gegenstände, die du findest oder gewinnst, erscheinen nach der nächsten Synchronisierung hier."
-    }
+    },
+    "notOwned": "Nicht im Besitz"
   },
   "suggestions": {
     "toolbar": {
       "label": "Charaktere finden",
       "search": "Charaktere suchen",
-      "faction": "Fraktion",
-      "allFactions": "Alle Fraktionen",
-      "clearFactions": "Fraktionen löschen",
       "locked": "Gesperrte Plätze zeigen",
-      "clearFilters": "Filter löschen"
+      "clearFilters": "Filter löschen",
+      "empty": "Nur leere Plätze"
     },
     "slot": "Platz: {{slot}}",
     "equip": "{{item}} St. {{level}} ausrüsten",
@@ -164,6 +164,17 @@
         "hasRelic": "Trägt ein Relikt",
         "notOwned": "Nicht im Besitz"
       }
+    },
+    "emptySlot": "Leerer Platz",
+    "itemHint": "St. {{level}} · {{rarity}}",
+    "info": {
+      "label": "So funktionieren Vorschläge",
+      "spares": "Vorschläge nutzen nur übrige Gegenstände, die du schon besitzt. Leere Plätze jedes Charakters werden gefüllt, und getragene Gegenstände werden gegen bessere übrige getauscht: zuerst höhere Seltenheit, dann höhere Stufe, dann höhere Krit- oder Blockchance.",
+      "order": "Deine am weitesten entwickelten Charaktere wählen zuerst, und jeder übrige Gegenstand geht an nur einen Charakter. Getragene mythische Gegenstände bleiben. Charaktere mit dem größten Gewinn stehen oben.",
+      "lockedLabel": "Zu gesperrten Plätzen",
+      "locked": "Der dritte Gegenstandsplatz öffnet sich bei Selten 4 Sternen. Ein Booster braucht außerdem zuerst einen Gegenstand in seinem Grundplatz: ein Krit-Booster einen Krit-Gegenstand, ein Block-Booster einen Block-Gegenstand. Schalte in den Filtern „Gesperrte Plätze zeigen“ ein, um vorauszuplanen.",
+      "relicsLabel": "Zu Relikten",
+      "relics": "Ein Relikt ist für wenige Charaktere gemacht. Nur ein mythischer Charakter kann eins tragen, und jeder Charakter trägt nur ein Relikt, deshalb stehen Relikte hier statt in den Karten oben."
     }
   },
   "reclaim": {
@@ -184,14 +195,18 @@
     },
     "reclaim": "{{safe}} von {{spare}} wiederverwerten",
     "keep": "Alle {{count}} behalten",
-    "reserved_one": "{{count}} für Vorschläge behalten",
-    "reserved_other": "{{count}} für Vorschläge behalten",
+    "reserved_one": "{{count}} von Vorschlägen ausgerüstet",
+    "reserved_other": "{{count}} von Vorschlägen ausgerüstet",
     "reasons": {
       "covered": "Alle, die ihn nutzen können, tragen {{rarity}} oder besser",
-      "surplus_one": "Du hast {{held}}; {{count}} Charakter könnte noch einen nutzen",
-      "surplus_other": "Du hast {{held}}; {{count}} Charaktere könnten noch einen nutzen",
+      "surplus_one": "{{count}} Charakter könnte noch einen nutzen · {{extra}} übrig",
+      "surplus_other": "{{count}} Charaktere könnten noch einen nutzen · {{extra}} übrig",
       "relic": "Relikte gelten nie als sicher",
-      "mythic": "Mythische Gegenstände gelten nie als sicher"
+      "mythic": "Mythische Gegenstände gelten nie als sicher",
+      "needed_one": "{{count}} Charakter könnte noch einen nutzen",
+      "needed_other": "{{count}} Charaktere könnten noch einen nutzen",
+      "allReserved_one": "Vorschläge rüsten ihn aus",
+      "allReserved_other": "Vorschläge rüsten alle {{count}} aus"
     },
     "none": {
       "title": "Nichts sicher wiederverwertbar",

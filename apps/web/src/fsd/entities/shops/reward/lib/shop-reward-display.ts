@@ -3,8 +3,8 @@ import {
   abilityBadgeIcon,
   allianceOrbIcon,
   characterIcon,
-  EquipmentIcons,
   energyIcon,
+  equipmentLayeredIcon,
   equipmentPoolIcon,
   equipmentSlotIcon,
   heroShardPoolIcon,
@@ -14,7 +14,7 @@ import {
   mowIcon,
   resourceGlyphIcon,
   seasonalEventCurrencyIcon,
-  UpgradeIcons,
+  upgradeLayeredIcon,
   curatedAssetUrl,
   datamineAssetUrl,
   goldIcon,
@@ -23,6 +23,7 @@ import {
 } from "@workspace/game-catalog"
 import type { GameIcon } from "@workspace/game-catalog"
 import { unitIdSchema } from "@workspace/game-domain"
+import type { Rarity } from "@workspace/game-domain"
 import { required } from "@/shared/lib"
 
 // The V2 equivalent of V1's `3-features/shops/rewards` `rewardInfo` / `summarizeSlotItems`: resolves a
@@ -68,8 +69,15 @@ export interface ShopRewardDisplayContext {
   /** Catalog unit name maps, for resolving a shard reward's unit label + portrait. */
   charactersById: ReadonlyMap<string, { name: string }>
   mowsById: ReadonlyMap<string, { name: string }>
-  /** Catalog equipment/relic map: its English `name` is the fallback for a missing translation. */
-  equipmentById: ReadonlyMap<string, { name: string }>
+  /** Catalog equipment/relic map: its English `name` is the fallback for a missing translation; its
+   *  rarity and relic flag draw the item's frame. */
+  equipmentById: ReadonlyMap<
+    string,
+    { name: string; rarity?: Rarity; isRelic?: boolean }
+  >
+  /** Catalog upgrade materials, for the rarity frame and crafted badge; without it an upgrade shows
+   *  its background plate only. */
+  upgradesById?: ReadonlyMap<string, { rarity?: Rarity; crafted?: boolean }>
 }
 
 const RARITY_SUFFIXES = [
@@ -195,7 +203,10 @@ export function shopRewardDisplay(
   if (rewardType.startsWith("upg")) {
     return {
       kind: "upgrade",
-      iconUrl: UpgradeIcons.icon(rewardType as never),
+      iconUrl: upgradeLayeredIcon(rewardType as never, {
+        rarity: ctx.upgradesById?.get(rewardType)?.rarity,
+        crafted: ctx.upgradesById?.get(rewardType)?.crafted,
+      }),
       label: t(`upgrades:${rewardType}`, {
         defaultValue: prettifyRewardType(rewardType),
       }),
@@ -319,7 +330,10 @@ export function shopRewardDisplay(
   if (rewardType.startsWith("I_") || rewardType.startsWith("R_")) {
     return {
       kind: "equipment",
-      iconUrl: EquipmentIcons.icon(rewardType as never),
+      iconUrl: equipmentLayeredIcon(rewardType as never, {
+        rarity: ctx.equipmentById.get(rewardType)?.rarity,
+        isRelic: ctx.equipmentById.get(rewardType)?.isRelic,
+      }),
       label: t("shops:reward.generic", {
         name: t(`equipmentItems:${rewardType}`, {
           defaultValue:

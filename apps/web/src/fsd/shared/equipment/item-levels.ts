@@ -126,3 +126,23 @@ export function compareByRarityThenLevel(
     b.level - a.level
   )
 }
+
+/** How much one stat changes when a slot swaps one copy for another. */
+export type ItemStatDelta = { stat: string; delta: number }
+
+/**
+ * How each stat changes when a slot swaps `current` for `next` (an empty slot counts as zero), in
+ * the next item's stat order, then any stat only the current item has. Unchanged stats are left
+ * out.
+ */
+export function itemStatDeltas(
+  current: { item: LadderItem; level: number } | undefined,
+  next: { item: LadderItem; level: number }
+): ItemStatDelta[] {
+  const from = current ? itemStatsAt(current.item, current.level) : {}
+  const to = itemStatsAt(next.item, next.level)
+  const stats = [...new Set([...Object.keys(to), ...Object.keys(from)])]
+  return stats
+    .map((stat) => ({ stat, delta: (to[stat] ?? 0) - (from[stat] ?? 0) }))
+    .filter(({ delta }) => delta !== 0)
+}

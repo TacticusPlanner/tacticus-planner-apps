@@ -10,4 +10,5 @@ export {
   BUY_ME_A_COFFEE_URL,
   DISCORD_INVITE_URL,
   GITHUB_ORG_URL,
+  TACTICUS_WIKI_URLS,
 } from "./external-links"

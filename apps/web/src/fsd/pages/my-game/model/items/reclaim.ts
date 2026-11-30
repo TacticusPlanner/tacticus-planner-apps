@@ -24,10 +24,10 @@ export type ReclaimReason =
   /** Nobody could use it: every slot that may take it, owned or not, already holds this rarity or
    *  better. */
   | { kind: "covered"; rarity: Rarity }
-  /** More spare copies than slots that could still use one: the extra copies are safe. */
-  | { kind: "surplus"; held: number; users: number }
-  /** No more spare copies than slots that could still use one. */
-  | { kind: "needed"; held: number; users: number }
+  /** More free spare copies than slots that could still use one: the `extra` copies are safe. */
+  | { kind: "surplus"; users: number; extra: number }
+  /** No more free spare copies than slots that could still use one. */
+  | { kind: "needed"; users: number }
   /** Never suggested: relics and Mythic items. */
   | { kind: "relic" }
   | { kind: "mythic" }
@@ -123,8 +123,20 @@ function reasonFor(
   if (item.rarity === "Mythic") return { kind: "mythic" }
   if (users === 0) return { kind: "covered", rarity: item.rarity }
   return held > users
-    ? { kind: "surplus", held, users }
-    : { kind: "needed", held, users }
+    ? { kind: "surplus", users, extra: held - users }
+    : { kind: "needed", users }
+}
+
+/** What a Reclaim row says under the item: Suggestions equips every copy, or the item's reason
+ *  with how many of this row's copies Suggestions equips. */
+export type ReclaimRowNote =
+  | { kind: "allReserved"; count: number }
+  | { kind: "reason"; reason: ReclaimReason; reserved: number }
+
+export function reclaimRowNote(stack: ReclaimStack): ReclaimRowNote {
+  return stack.reserved > 0 && stack.reserved >= stack.spare
+    ? { kind: "allReserved", count: stack.spare }
+    : { kind: "reason", reason: stack.reason, reserved: stack.reserved }
 }
 
 const sumTotal = (

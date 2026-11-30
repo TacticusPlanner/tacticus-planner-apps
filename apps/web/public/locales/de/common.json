@@ -2847,5 +2847,8 @@
     "label": "Erlaubte Fraktionen",
     "short": "Erlaubt",
     "more": "+{{count}}"
+  },
+  "infoPopover": {
+    "wikiLink": "Mehr dazu im Wiki"
   }
 }

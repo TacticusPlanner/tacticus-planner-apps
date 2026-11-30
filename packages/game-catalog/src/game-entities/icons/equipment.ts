@@ -1,6 +1,7 @@
 import type { EquipmentId, Rarity } from "@workspace/game-domain"
 
 import { datamineAssetUrl } from "./asset-path"
+import type { LayeredIcon } from "./layered"
 
 // Slot codes are free-form strings on the character record (e.g. "I_Crit") — there is no closed
 // enum server-side, so unrecognized codes fall back to `undefined` rather than throwing.
@@ -41,3 +42,28 @@ export const EquipmentIcons = {
   },
   relicFrame: datamineAssetUrl(`atlases/ui_frame_items_relic.webp`),
 } as const
+
+/**
+ * An item as the game draws it, as one layered icon: the art centred at 70%, the rarity frame when
+ * the rarity is known, and the relic frame over a relic. The same stack as the web app's `ItemIcon`,
+ * for places that take an icon rather than a component.
+ */
+export function equipmentLayeredIcon(
+  id: EquipmentId,
+  { rarity, isRelic = false }: { rarity?: Rarity; isRelic?: boolean } = {}
+): LayeredIcon {
+  const full = { left: 0, top: 0, width: 100, height: 100 }
+  return {
+    layers: [
+      {
+        src: EquipmentIcons.icon(id),
+        left: 15,
+        top: 15,
+        width: 70,
+        height: 70,
+      },
+      ...(rarity ? [{ src: EquipmentIcons.frame(rarity), ...full }] : []),
+      ...(isRelic ? [{ src: EquipmentIcons.relicFrame, ...full }] : []),
+    ],
+  }
+}

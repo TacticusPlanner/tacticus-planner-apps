@@ -56,7 +56,6 @@ export function ItemPage() {
   return (
     <ItemDetail
       charactersById={data.charactersById}
-      factionName={data.factionName}
       item={item}
       itemName={data.itemName}
       items={data.items}
@@ -69,13 +68,11 @@ function ItemDetail({
   items,
   charactersById,
   itemName,
-  factionName,
 }: {
   item: EquipmentStorageModel
   items: readonly EquipmentStorageModel[]
   charactersById: ReadonlyMap<string, CharacterStorageModel>
   itemName: (item: EquipmentStorageModel) => string
-  factionName: (id: string) => string
 }) {
   const { t } = useTranslation(["library", "progression", "gameUi"])
   const isMobile = useIsMobile()
@@ -151,7 +148,6 @@ function ItemDetail({
           everyoneLabel={t("items.detail.everyone")}
           nobodyLabel={t("items.detail.nobody")}
           factionCount={allFactionCount(items)}
-          factionName={factionName}
           item={item}
         />
       </section>

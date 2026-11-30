@@ -477,6 +477,8 @@ type NavigationSearchItemSelectedEvent = {
     | "npcs"
     | "raidBosses"
     | "legendaryEvents"
+    | "items"
+    | "upgrades"
   target: string
   group: string
   position: number

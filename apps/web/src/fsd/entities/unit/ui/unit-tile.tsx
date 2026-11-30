@@ -297,7 +297,7 @@ function OwnedDetails({
             ) : (
               <span
                 key={index}
-                className="h-6 rounded-sm border-2 border-dashed"
+                className="mx-auto size-icon-md rounded-sm border-2 border-dashed"
                 data-testid="unit-tile-empty-slot"
               />
             )

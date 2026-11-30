@@ -11,7 +11,6 @@ import type {
   CharacterStorageModel,
   EquipmentStorageModel,
 } from "@workspace/game-catalog"
-import type { Rarity } from "@workspace/game-domain"
 import { rarityOrder } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { Switch } from "@workspace/ui/components/switch"
@@ -19,7 +18,9 @@ import { Switch } from "@workspace/ui/components/switch"
 import {
   ITEM_SLOT_TYPES,
   ItemIcon,
+  RELIC_GROUP,
   maxItemLevel,
+  rarityGroupIconRarity,
   useItemSlotName,
 } from "@/shared/equipment"
 import { useUrlQuery } from "@/shared/lib"
@@ -213,9 +214,11 @@ function ItemsList({
           {groups.map((group) => {
             const label =
               query.group === "rarity"
-                ? t(`progression:rarities.${group.key}`, {
-                    defaultValue: group.key,
-                  })
+                ? group.key === RELIC_GROUP
+                  ? t("gameUi:items.relicItems")
+                  : t(`progression:rarities.${group.key}`, {
+                      defaultValue: group.key,
+                    })
                 : slotName(group.key)
             return (
               <section className="flex flex-col gap-2" key={group.key}>
@@ -225,7 +228,7 @@ function ItemsList({
                     heading="h2"
                     icon={
                       query.group === "rarity" ? (
-                        <RarityIcon rarity={group.key as Rarity} />
+                        <RarityIcon rarity={rarityGroupIconRarity(group.key)} />
                       ) : (
                         optionIcon(equipmentSlotIcon(group.key))
                       )
@@ -271,7 +274,6 @@ function ItemsList({
                             charactersById={charactersById}
                             compact
                             factionCount={factionCount}
-                            factionName={factionName}
                             item={item}
                           />
                         </span>

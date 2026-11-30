@@ -86,7 +86,7 @@ describe("ItemsReclaimTab", () => {
     expect(stacks).toHaveLength(1)
     expect(stacks[0]).toHaveTextContent("Reclaim 3 of 4")
     expect(stacks[0]).toHaveTextContent(
-      "You hold 5; 2 characters could still use one"
+      "2 characters could still use one · 3 extra"
     )
   })
 

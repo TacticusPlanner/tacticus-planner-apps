@@ -6,12 +6,27 @@ import { ToggleGroup } from "@workspace/ui/components/toggle-group"
 
 import {
   FILTER_CHIP_CLASS_NAME,
+  FiltersControl,
+  GroupByControl,
   HintedToggleGroupItem,
   PageToolbar,
   SearchField,
 } from "@/shared/ui"
 
-import type { ReclaimQuery } from "../../../model/items/reclaim-query"
+import {
+  CLEARED_RECLAIM_PANEL,
+  activeReclaimFilterCount,
+} from "../../../model/items/reclaim-query"
+import type {
+  ReclaimGroup,
+  ReclaimQuery,
+} from "../../../model/items/reclaim-query"
+import {
+  FactionFilterField,
+  RarityFilterField,
+  SlotFilterField,
+} from "../item-filter-fields"
+import type { ItemFilterOption } from "../item-filter-fields"
 
 /** The search writes the URL, so it waits for a pause in typing. */
 const SEARCH_DELAY_MS = 200
@@ -20,13 +35,18 @@ const CHIPS = ["safe", "upgraded"] as const
 type ToolbarProps = {
   query: ReclaimQuery
   update: (patch: Partial<ReclaimQuery>) => void
+  factions: readonly ItemFilterOption[]
 }
 
+/** None first, as on every page's Group by. */
+const GROUP_ORDER: readonly ReclaimGroup[] = ["none", "slot", "rarity"]
+
 /**
- * The Reclaim tab's toolbar (ui-style-guide rule 2): an item search (with Clear search while one is
- * typed), then "Safe only" (on by default) and "Upgraded only" in the Quick filters row.
+ * The Reclaim tab's toolbar (ui-style-guide rule 2): an item search and Filters (Rarity, Slot and
+ * Faction, as on Pieces), with Clear filters while either narrows the list; "Safe only" (on by
+ * default) and "Upgraded only" in the Quick filters row; Group by (None / Slot / Rarity) in View.
  */
-export function ReclaimToolbar({ query, update }: ToolbarProps) {
+export function ReclaimToolbar({ query, update, factions }: ToolbarProps) {
   const { t } = useTranslation("myItems")
   const setSearch = useCallback((q: string) => update({ q }), [update])
   const labelId = useId()
@@ -77,7 +97,40 @@ export function ReclaimToolbar({ query, update }: ToolbarProps) {
             testId="items-reclaim-search"
             value={query.q}
           />
-          {query.q.trim() === "" ? null : (
+          <FiltersControl
+            count={activeReclaimFilterCount(query)}
+            onClear={() => update(CLEARED_RECLAIM_PANEL)}
+            size="compact"
+            testId="items-reclaim-filters"
+          >
+            <div className="grid gap-3">
+              <RarityFilterField
+                onChange={(rarity) => update({ rarity })}
+                testId="items-reclaim-rarity-filter"
+                value={query.rarity}
+              />
+              <SlotFilterField
+                onChange={(slot) => update({ slot })}
+                testId="items-reclaim-slot-filter"
+                value={query.slot}
+              />
+              <FactionFilterField
+                onChange={(faction) => update({ faction })}
+                options={factions}
+                testId="items-reclaim-faction-filter"
+                value={query.faction}
+              />
+            </div>
+          </FiltersControl>
+          {activeReclaimFilterCount(query) > 0 ? (
+            <Button
+              onClick={() => update({ q: "", ...CLEARED_RECLAIM_PANEL })}
+              variant="ghost"
+            >
+              <X aria-hidden />
+              {t("reclaim.toolbar.clearFilters")}
+            </Button>
+          ) : query.q.trim() === "" ? null : (
             <Button onClick={() => update({ q: "" })} variant="ghost">
               <X aria-hidden />
               {t("reclaim.noMatch.clearSearch")}
@@ -86,6 +139,18 @@ export function ReclaimToolbar({ query, update }: ToolbarProps) {
         </div>
       }
       testId="items-reclaim-toolbar"
+      view={
+        <GroupByControl
+          onValueChange={(group) => update({ group })}
+          options={GROUP_ORDER.map((group) => ({
+            value: group,
+            label: t(`filters.groups.${group}`),
+          }))}
+          testId="items-reclaim-group-by"
+          value={query.group}
+        />
+      }
+      viewTestId="items-reclaim-view"
     />
   )
 }

@@ -8,11 +8,13 @@ import { useUnitName } from "@/shared/unit-name"
 
 import {
   CLEARED_PIECES_FILTERS,
+  factionFilterOptions,
   filterPieces,
   groupPieces,
+  itemCharacterIndex,
   piecesQueryNarrows,
 } from "../../model/items/pieces-query"
-import type { PiecesCharacterIndex } from "../../model/items/pieces-query"
+import { withUnownedItems } from "../../model/items/owned-items"
 import { usePiecesQuery } from "../../model/items/use-pieces-query"
 import { useItemsOutlet } from "./items-outlet"
 import { PieceDetailsDialog } from "./pieces/piece-details-dialog"
@@ -23,12 +25,13 @@ import type { PiecesFilterOptions } from "./pieces/pieces-toolbar"
 import { SyncNowButton } from "./sync-now-button"
 
 /**
- * My game > Items > Pieces: every item the player holds or a character wears, one card (or table
- * row) per item with each owned level, its spares and its wearers. A card opens the item's details.
+ * My game > Items > Pieces: every item in the game, one card (or table row) per item with each owned
+ * level, its spares and its wearers; items not owned are muted ("Owned only" hides them). A card
+ * opens the item's details.
  */
 export function ItemsPiecesTab() {
   const { t, i18n } = useTranslation(["myItems", "factions"])
-  const { owned, itemsById } = useItemsOutlet()
+  const { owned, itemsById, charactersById } = useItemsOutlet()
   const { query, update } = usePiecesQuery()
   const itemName = useItemName()
   const slotName = useItemSlotName()
@@ -42,18 +45,9 @@ export function ItemsPiecesTab() {
     [t]
   )
 
-  const characters: PiecesCharacterIndex = useMemo(
-    () =>
-      new Map(
-        owned.characters.map((character) => [
-          character.id,
-          {
-            faction: character.faction,
-            eligible: new Set(character.eligible.flatMap((slot) => [...slot])),
-          },
-        ])
-      ),
-    [owned.characters]
+  const characters = useMemo(
+    () => itemCharacterIndex(owned.characters, charactersById.values()),
+    [owned.characters, charactersById]
   )
 
   const context: PiecesListContext = useMemo(() => {
@@ -77,32 +71,41 @@ export function ItemsPiecesTab() {
     const byName = (a: { name: string }, b: { name: string }) =>
       a.name.localeCompare(b.name, i18n.language)
     return {
-      factions: [...new Set(owned.characters.map((c) => c.faction))]
-        .map((id) => ({ id, name: factionName(id) }))
-        .toSorted(byName),
+      factions: factionFilterOptions(
+        owned.characters,
+        factionName,
+        i18n.language
+      ),
       characters: owned.characters
         .map((c) => ({ id: c.id, name: unitName(c.id) }))
         .toSorted(byName),
     }
   }, [owned.characters, factionName, unitName, i18n.language])
 
+  // Every item in the game, as Inventory > Upgrades lists every material; "Owned only" narrows it.
+  const allPieces = useMemo(
+    () => withUnownedItems(owned.pieces, itemsById),
+    [owned.pieces, itemsById]
+  )
   const groups = useMemo(
     () =>
       groupPieces(
-        filterPieces(owned.pieces, query, {
+        filterPieces(allPieces, query, {
           nameOf: itemName,
           characters,
           locale: i18n.language,
         }),
         query.group
       ),
-    [owned.pieces, query, itemName, characters, i18n.language]
+    [allPieces, query, itemName, characters, i18n.language]
   )
   const selected = query.piece
-    ? owned.pieces.find((piece) => piece.item.id === query.piece)
+    ? allPieces.find((piece) => piece.item.id === query.piece)
     : undefined
 
-  if (owned.pieces.length === 0) {
+  // Only an empty catalog leaves nothing to list: with no items owned yet, every item still shows
+  // (muted), and "Owned only" falls to the no-match state below.
+  if (allPieces.length === 0) {
     return (
       <EmptyState
         actions={<SyncNowButton />}

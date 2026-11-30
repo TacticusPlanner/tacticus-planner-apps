@@ -2,14 +2,21 @@ import { useTranslation } from "react-i18next"
 import { equipmentSlotIcon } from "@workspace/game-catalog"
 import type { EquipmentStorageModel } from "@workspace/game-catalog"
 
-import { ItemIcon, scaleCost } from "@/shared/equipment"
-import { CountBadge, EntityIcon, ListDivider } from "@/shared/ui"
+import {
+  ItemIcon,
+  RELIC_GROUP,
+  rarityGroupIconRarity,
+  scaleCost,
+} from "@/shared/equipment"
+import { CountBadge, EntityIcon, ListDivider, RarityIcon } from "@/shared/ui"
 
+import { reclaimRowNote } from "../../../model/items/reclaim"
 import type {
   ReclaimPlan,
   ReclaimReason,
   ReclaimStack,
 } from "../../../model/items/reclaim"
+import type { ReclaimGroup } from "../../../model/items/reclaim-query"
 import { CostAmounts } from "../item-cost"
 
 type Item = EquipmentStorageModel
@@ -33,7 +40,7 @@ export function ReclaimSummary({ plan }: { plan: ReclaimPlan<Item> }) {
             >
               {t("reclaim.summary.items", { count: plan.safe.copies })}
             </span>
-            <CostAmounts cost={plan.safe.value} />
+            <CostAmounts cost={plan.safe.value} iconSize="icon-md" />
           </dd>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
@@ -42,7 +49,7 @@ export function ReclaimSummary({ plan }: { plan: ReclaimPlan<Item> }) {
             <span className="tabular-nums">
               {t("reclaim.summary.items", { count: plan.all.copies })}
             </span>
-            <CostAmounts cost={plan.all.value} />
+            <CostAmounts cost={plan.all.value} iconSize="icon-md" />
           </dd>
         </div>
       </dl>
@@ -64,12 +71,14 @@ function useReasonText() {
           }),
         })
       }
-      case "surplus":
-      case "needed": {
+      case "surplus": {
         return t("reclaim.reasons.surplus", {
-          held: reason.held,
           count: reason.users,
+          extra: reason.extra,
         })
+      }
+      case "needed": {
+        return t("reclaim.reasons.needed", { count: reason.users })
       }
       case "relic": {
         return t("reclaim.reasons.relic")
@@ -81,39 +90,54 @@ function useReasonText() {
   }
 }
 
-/** The stacks by slot, as the game's Reclaim items screen groups them. */
+/** The stacks by slot (as the game's Reclaim items screen groups them), by rarity, or in one list. */
 export function ReclaimList({
+  group,
   groups,
   itemName,
   slotName,
 }: {
-  groups: readonly { slot: string; stacks: ReclaimStack<Item>[] }[]
+  group: ReclaimGroup
+  groups: readonly { key: string; stacks: ReclaimStack<Item>[] }[]
   itemName: (item: Item) => string
   slotName: (type: string) => string
 }) {
+  const { t } = useTranslation(["progression", "gameUi"])
+  const labelOf = (key: string) =>
+    group === "slot"
+      ? slotName(key)
+      : key === RELIC_GROUP
+        ? t("gameUi:items.relicItems")
+        : t(`progression:rarities.${key}`, { defaultValue: key })
   return (
     <div className="flex flex-col gap-4" data-testid="items-reclaim-list">
-      {groups.map((group) => (
-        <section className="flex flex-col gap-2" key={group.slot}>
-          <ListDivider
-            aria-label={slotName(group.slot)}
-            heading="h3"
-            icon={
-              <EntityIcon
-                alt=""
-                size="icon"
-                src={equipmentSlotIcon(group.slot)}
-              />
-            }
-            label={
-              <span className="flex items-center gap-2">
-                {slotName(group.slot)}
-                <CountBadge count={group.stacks.length} />
-              </span>
-            }
-          />
+      {groups.map((entry) => (
+        <section className="flex flex-col gap-2" key={entry.key}>
+          {group === "none" ? null : (
+            <ListDivider
+              aria-label={labelOf(entry.key)}
+              heading="h3"
+              icon={
+                group === "slot" ? (
+                  <EntityIcon
+                    alt=""
+                    size="icon"
+                    src={equipmentSlotIcon(entry.key)}
+                  />
+                ) : (
+                  <RarityIcon rarity={rarityGroupIconRarity(entry.key)} />
+                )
+              }
+              label={
+                <span className="flex items-center gap-2">
+                  {labelOf(entry.key)}
+                  <CountBadge count={entry.stacks.length} />
+                </span>
+              }
+            />
+          )}
           <ul className="flex flex-col divide-y rounded-lg border bg-card">
-            {group.stacks.map((stack) => (
+            {entry.stacks.map((stack) => (
               <StackRow
                 itemName={itemName}
                 key={`${stack.item.id}-${stack.level}`}
@@ -137,20 +161,22 @@ function StackRow({
 }) {
   const { t } = useTranslation("myItems")
   const reasonText = useReasonText()
+  const note = reclaimRowNote(stack)
   return (
     <li
       className="flex flex-wrap items-center gap-3 p-3"
       data-item-id={stack.item.id}
       data-testid="item-reclaim-stack"
     >
-      <ItemIcon item={stack.item} level={stack.level} size="icon-lg" />
+      <ItemIcon item={stack.item} level={stack.level} size="icon-2xl" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-sm font-medium">{itemName(stack.item)}</span>
         <span className="text-xs text-muted-foreground">
-          {reasonText(stack.reason)}
-          {stack.reserved > 0
-            ? ` · ${t("reclaim.reserved", { count: stack.reserved })}`
-            : null}
+          {note.kind === "allReserved"
+            ? t("reclaim.reasons.allReserved", { count: note.count })
+            : note.reserved > 0
+              ? `${reasonText(note.reason)} · ${t("reclaim.reserved", { count: note.reserved })}`
+              : reasonText(note.reason)}
         </span>
       </span>
       <span className="flex flex-col items-end gap-0.5 text-sm">
@@ -167,8 +193,9 @@ function StackRow({
         </span>
         {stack.safe > 0 ? (
           <CostAmounts
-            className="text-xs text-muted-foreground"
+            className="text-muted-foreground"
             cost={scaleCost(stack.value, stack.safe)}
+            iconSize="icon-md"
           />
         ) : null}
       </span>

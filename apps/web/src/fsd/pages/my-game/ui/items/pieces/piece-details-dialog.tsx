@@ -1,7 +1,6 @@
 import { useRef } from "react"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
-import { factionIcon } from "@workspace/game-catalog"
 import type { EquipmentStorageModel } from "@workspace/game-catalog"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -23,7 +22,7 @@ import {
 } from "@/shared/equipment"
 import { UnitPortrait } from "@/entities/unit"
 import {
-  EntityIcon,
+  AllowedFactionsChip,
   ResponsiveDialog,
   ResponsiveDialogBody,
   ResponsiveDialogDescription,
@@ -174,14 +173,10 @@ function WhoCanWear({
           ))}
         </ul>
       ) : (
-        <ul className="flex flex-wrap gap-x-4 gap-y-2">
-          {item.allowedFactions.map((id) => (
-            <li className="flex items-center gap-1.5 text-sm" key={id}>
-              <EntityIcon alt="" size="icon" src={factionIcon(id)} />
-              {context.factionName(id)}
-            </li>
-          ))}
-        </ul>
+        <AllowedFactionsChip
+          className="self-start"
+          factions={item.allowedFactions}
+        />
       )}
     </Section>
   )
@@ -198,7 +193,10 @@ function OwnedCopies({
   const { t } = useTranslation("myItems")
   return (
     <Section testId="items-piece-owned" title={t("pieces.details.owned")}>
-      <ul className="flex flex-col gap-2">
+      {piece.levels.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t("pieces.notOwned")}</p>
+      ) : null}
+      <ul className="flex flex-col gap-2 empty:hidden">
         {piece.levels.map((level) => (
           <li className="flex flex-col gap-1.5" key={level.level}>
             <span className="flex items-center gap-2 text-sm">
@@ -236,14 +234,17 @@ function OwnedCopies({
   )
 }
 
-/** The item's stats at each owned level, and at the top level when no copy is there yet. */
+/** The item's stats at each owned level (level 1 for an item not owned), and at the top level when
+ *  no copy is there yet. */
 function StatsTable({ piece }: { piece: OwnedPiece<Item> }) {
   const { t, i18n } = useTranslation(["myItems", "library"])
   const { item } = piece
   const max = maxItemLevel(item)
   const levels = [
     ...(piece.levels.some((level) => level.level >= max) ? [] : [max]),
-    ...piece.levels.map((level) => level.level),
+    ...(piece.levels.length === 0
+      ? [1]
+      : piece.levels.map((level) => level.level)),
   ]
   const stats = Object.keys(itemStatsAt(item, max))
   if (stats.length === 0) return null

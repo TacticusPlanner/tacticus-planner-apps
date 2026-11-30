@@ -229,6 +229,7 @@ function UpgradesTable({
                       crafted={row.crafted}
                       id={row.id}
                       rarity={row.rarity}
+                      size="icon-2xl"
                     />
                     <span className="font-medium">{row.name}</span>
                   </Button>

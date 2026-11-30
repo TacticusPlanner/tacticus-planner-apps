@@ -66,7 +66,13 @@ export function useShopRecommendations(
       mowsById,
       equipmentById,
     } = needsState
-    const rewardContext = { t, charactersById, mowsById, equipmentById }
+    const rewardContext = {
+      t,
+      charactersById,
+      mowsById,
+      equipmentById,
+      upgradesById,
+    }
 
     return buildShopRecommendations({
       shops,

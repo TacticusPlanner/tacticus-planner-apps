@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { equipmentSlotIcon, factionIcon } from "@workspace/game-catalog"
+import { equipmentSlotIcon } from "@workspace/game-catalog"
 import type { EquipmentStorageModel } from "@workspace/game-catalog"
 import type { Rarity } from "@workspace/game-domain"
 import {
@@ -20,14 +20,20 @@ import { Pressable } from "@workspace/ui/components/pressable"
 import { Button } from "@workspace/ui/components/button"
 
 import { numberFormat } from "@/shared/lib"
-import { ItemIcon } from "@/shared/equipment"
+import {
+  ItemIcon,
+  RELIC_GROUP,
+  rarityGroupIconRarity,
+} from "@/shared/equipment"
 import { UnitPortrait } from "@/entities/unit"
 import {
+  AllowedFactionsChip,
   CountBadge,
   EntityIcon,
   ListDivider,
   RarityIcon,
   TruncatedText,
+  useFitCount,
 } from "@/shared/ui"
 
 import { portraitSrc } from "../portrait-src"
@@ -40,9 +46,12 @@ import type {
 
 type Item = EquipmentStorageModel
 
-/** How many faces or icons a card shows before it says "+N". */
+/** How many faces a card shows before it can measure its rows, and before a relic's "+N". */
 const MAX_FACES = 4
 const MAX_FOR_ICONS = 3
+/** The wearers row's gap (`gap-1`) and its "+N" count's width, in px, for fitting the faces. */
+const FACE_GAP = 4
+const MORE_WIDTH = 28
 
 /** What the list needs to name and draw things. */
 export type PiecesListContext = {
@@ -109,10 +118,12 @@ function GroupDivider({
   group: PiecesGroup
   context: PiecesListContext
 }) {
-  const { t } = useTranslation("progression")
+  const { t } = useTranslation(["progression", "gameUi"])
   const label =
     group === "rarity"
-      ? t(`rarities.${entry.key}`, { defaultValue: entry.key })
+      ? entry.key === RELIC_GROUP
+        ? t("gameUi:items.relicItems")
+        : t(`progression:rarities.${entry.key}`, { defaultValue: entry.key })
       : context.slotName(entry.key)
   return (
     <ListDivider
@@ -121,7 +132,7 @@ function GroupDivider({
       heading="h3"
       icon={
         group === "rarity" ? (
-          <RarityIcon rarity={entry.key as Rarity} />
+          <RarityIcon rarity={rarityGroupIconRarity(entry.key)} />
         ) : (
           <EntityIcon alt="" size="icon" src={equipmentSlotIcon(entry.key)} />
         )
@@ -173,57 +184,23 @@ function Named({ name, children }: { name: string; children: ReactNode }) {
   )
 }
 
-/** Who an item is for, as faces or faction icons, each named in a tooltip. */
+/** Who an item is for: a relic's characters as faces (each named in a tooltip), or its factions as
+ *  the Allowed factions chip. The card opens the full list, so the chip has no hint of its own. */
 function ItemFor({
   item,
   context,
-  limit = MAX_FOR_ICONS,
 }: {
   item: Item
   context: PiecesListContext
-  limit?: number
 }) {
   const { kind, ids } = itemForIds(item, context)
   if (ids.length === 0) return null
+  if (kind === "faction")
+    return <AllowedFactionsChip factions={ids} interactive={false} />
   return (
     <span className="flex items-center gap-1">
-      {ids.slice(0, limit).map((id) =>
-        kind === "unit" ? (
-          <Named key={id} name={context.unitName(id)}>
-            <UnitPortrait
-              alt={context.unitName(id)}
-              rarity={context.rarityOf(id)}
-              size="portrait-sm"
-              src={portraitSrc(id)}
-            />
-          </Named>
-        ) : (
-          <Named key={id} name={context.factionName(id)}>
-            <EntityIcon
-              alt={context.factionName(id)}
-              size="icon"
-              src={factionIcon(id)}
-            />
-          </Named>
-        )
-      )}
-      <More count={ids.length - limit} />
-    </span>
-  )
-}
-
-/** A row of wearers' faces, then "+N". */
-function Wearers({
-  ids,
-  context,
-}: {
-  ids: readonly string[]
-  context: PiecesListContext
-}) {
-  return (
-    <span className="flex items-center gap-1">
-      {ids.slice(0, MAX_FACES).map((id, index) => (
-        <Named key={`${id}-${index}`} name={context.unitName(id)}>
+      {ids.slice(0, MAX_FOR_ICONS).map((id) => (
+        <Named key={id} name={context.unitName(id)}>
           <UnitPortrait
             alt={context.unitName(id)}
             rarity={context.rarityOf(id)}
@@ -232,7 +209,47 @@ function Wearers({
           />
         </Named>
       ))}
-      <More count={ids.length - MAX_FACES} />
+      <More count={ids.length - MAX_FOR_ICONS} />
+    </span>
+  )
+}
+
+/** A row of wearers' faces, as many as the row has room for, then "+N". */
+function Wearers({
+  ids,
+  context,
+}: {
+  ids: readonly string[]
+  context: PiecesListContext
+}) {
+  const { ref, count } = useFitCount<HTMLSpanElement>({
+    total: ids.length,
+    gap: FACE_GAP,
+    moreWidth: MORE_WIDTH,
+    fallback: MAX_FACES,
+  })
+  return (
+    <span
+      className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden"
+      ref={ref}
+    >
+      {ids.slice(0, count).map((id, index) => (
+        <span
+          className="inline-flex shrink-0"
+          data-fit-item
+          key={`${id}-${index}`}
+        >
+          <Named name={context.unitName(id)}>
+            <UnitPortrait
+              alt={context.unitName(id)}
+              rarity={context.rarityOf(id)}
+              size="portrait-sm"
+              src={portraitSrc(id)}
+            />
+          </Named>
+        </span>
+      ))}
+      <More count={ids.length - count} />
     </span>
   )
 }
@@ -254,11 +271,14 @@ function PieceCard({
   const forNames = forIds.ids.map(
     forIds.kind === "unit" ? context.unitName : context.factionName
   )
-  const label = t("pieces.cardLabel", {
-    name,
-    spare: t("pieces.spare", { count: piece.spare }),
-    worn: t("pieces.worn", { count: piece.worn }),
-  })
+  const owned = piece.levels.length > 0
+  const label = owned
+    ? t("pieces.cardLabel", {
+        name,
+        spare: t("pieces.spare", { count: piece.spare }),
+        worn: t("pieces.worn", { count: piece.worn }),
+      })
+    : `${name}, ${t("pieces.notOwned")}`
   return (
     <Pressable
       aria-haspopup="dialog"
@@ -273,7 +293,11 @@ function PieceCard({
       onClick={() => onOpen(piece)}
     >
       <span className="flex items-start gap-3">
-        <ItemIcon item={item} size="icon-2xl" />
+        <ItemIcon
+          className={owned ? undefined : "opacity-60"}
+          item={item}
+          size="icon-2xl"
+        />
         <span className="flex min-w-0 flex-col gap-1">
           <TruncatedText className="text-sm font-medium" lines={2}>
             {name}
@@ -288,7 +312,12 @@ function PieceCard({
           <ItemFor context={context} item={item} />
         </span>
       </span>
-      <ul className="flex flex-col gap-1.5 border-t pt-2">
+      {owned ? null : (
+        <p className="border-t pt-2 text-sm text-muted-foreground">
+          {t("pieces.notOwned")}
+        </p>
+      )}
+      <ul className="flex flex-col gap-1.5 border-t pt-2 empty:hidden">
         {piece.levels.map((level) => (
           <li
             className="flex min-h-10 items-center gap-2 text-sm"
@@ -349,12 +378,18 @@ function PiecesTable({
                 <Button
                   variant="link"
                   aria-haspopup="dialog"
-                  className="flex h-auto min-w-48 items-center gap-2 rounded-sm p-0 text-left text-[length:inherit] font-normal whitespace-normal text-current underline-offset-2 hover:underline"
+                  className="flex h-auto min-w-48 items-center justify-start gap-2 rounded-sm p-0 text-left text-[length:inherit] font-normal whitespace-normal text-current underline-offset-2 hover:underline"
                   data-item-id={piece.item.id}
                   data-testid="item-piece"
                   onClick={() => onOpen(piece)}
                 >
-                  <ItemIcon item={piece.item} size="icon-lg" />
+                  <ItemIcon
+                    className={
+                      piece.levels.length === 0 ? "opacity-60" : undefined
+                    }
+                    item={piece.item}
+                    size="icon-2xl"
+                  />
                   <span className="font-medium">
                     {context.itemName(piece.item)}
                   </span>
@@ -374,9 +409,11 @@ function PiecesTable({
                 <RarityIcon rarity={piece.item.rarity} size="icon-md" />
               </TableCell>
               <TableCell className="tabular-nums">
-                {piece.levels
-                  .map((level) => t("pieces.level", { level: level.level }))
-                  .join(", ")}
+                {piece.levels.length === 0
+                  ? "–"
+                  : piece.levels
+                      .map((level) => t("pieces.level", { level: level.level }))
+                      .join(", ")}
               </TableCell>
               <TableCell className="text-right tabular-nums">
                 {format(piece.spare)}

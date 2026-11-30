@@ -86,7 +86,9 @@ const catalog: CollectionCatalog = {
     { rarity: "Epic", shards: 250 },
     { rarity: "Legendary", shards: 400 },
   ],
-  equipmentRarity: new Map([["I_Crit_L001", { rarity: "Legendary" }]]),
+  equipmentRarity: new Map([
+    ["I_Crit_L001", { rarity: "Legendary", isRelic: false }],
+  ]),
 }
 
 const names: Record<string, string> = {
@@ -182,7 +184,12 @@ describe("buildCollectionView", () => {
         xpLevel: 45,
         abilityLevels: [40, 38],
         equipment: [
-          { equipmentId: "I_Crit_L001", rarity: "Legendary", level: 10 },
+          {
+            equipmentId: "I_Crit_L001",
+            rarity: "Legendary",
+            isRelic: false,
+            level: 10,
+          },
           { equipmentId: "I_Block_L001", rarity: undefined, level: 9 },
           { equipmentId: "I_Defensive_L001", rarity: undefined, level: 8 },
         ],

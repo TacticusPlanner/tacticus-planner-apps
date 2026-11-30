@@ -240,3 +240,21 @@ export function buildOwnedItems<Item extends CatalogItem>({
   pieces.sort(comparePieces((item) => item.name, "en"))
   return { pieces, characters, unknownCopies }
 }
+
+/**
+ * Every item in the catalog as a piece: the owned ones as they are, the rest with no levels and no
+ * copies, so the Pieces tab can list every item in the game as Inventory > Upgrades lists every
+ * material.
+ */
+export function withUnownedItems<Item extends CatalogItem>(
+  pieces: readonly OwnedPiece<Item>[],
+  catalogItems: ReadonlyMap<string, Item>
+): OwnedPiece<Item>[] {
+  const owned = new Set(pieces.map((piece) => piece.item.id))
+  return [
+    ...pieces,
+    ...[...catalogItems.values()]
+      .filter((item) => !owned.has(item.id))
+      .map((item) => ({ item, levels: [], spare: 0, worn: 0 })),
+  ]
+}

@@ -12,6 +12,8 @@ export interface UnitTileEquipment {
   equipmentId: EquipmentId
   /** Absent when the catalog does not know the item; the tile then draws no rarity frame. */
   rarity?: Rarity
+  /** A relic draws the relic frame over its rarity frame. */
+  isRelic?: boolean
   level: number
 }
 

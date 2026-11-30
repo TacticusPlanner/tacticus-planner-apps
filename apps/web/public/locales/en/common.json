@@ -2847,5 +2847,8 @@
     "label": "Allowed factions",
     "short": "Allowed",
     "more": "+{{count}}"
+  },
+  "infoPopover": {
+    "wikiLink": "Read more on the wiki"
   }
 }

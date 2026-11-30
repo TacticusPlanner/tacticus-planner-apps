@@ -4,7 +4,7 @@ import type { Step } from "react-joyride"
 
 import { useTourPageSteps } from "@/shared/tour"
 
-type StepKey = "tabs" | "sync"
+type StepKey = "tabs"
 
 /** A step a tab adds after the page's own: its target's test id and its copy under `tour.steps`. */
 export type InventoryTabStep = {
@@ -15,7 +15,7 @@ export type InventoryTabStep = {
 }
 
 /**
- * Joyride tour for the Inventory page: the Upgrades / Ascension tabs and the sync note, then the open
+ * Joyride tour for the Inventory page: the Upgrades / Ascension tabs, then the open
  * tab's own steps. Each tab calls it with its steps (a module constant, so the registration is
  * stable), since the page tour holds one list at a time.
  */
@@ -34,7 +34,6 @@ export function useInventoryTutorial(tabSteps: readonly InventoryTabStep[]) {
     })
     const shared: Step[] = [
       step("inventory-tabs", "tabs"),
-      step("inventory-sync-note", "sync"),
       ...tabSteps.map((entry) => step(entry.target, entry.key, entry.optional)),
     ]
     return { desktop: shared, mobile: shared }
