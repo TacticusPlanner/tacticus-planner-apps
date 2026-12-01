@@ -158,6 +158,8 @@
       "health": "Prioriza salud: el {{share}} % de los personajes tiene más"
     },
     "locked": "Cuando se abra la tercera ranura con Raro 4 estrellas",
+    "binds": "Equiparlo lo vincula a {{name}}",
+    "rebinds": "Lo vincula a {{name}} y desvincula la copia Nv. {{level}}",
     "none": {
       "title": "Nada que equipar ahora",
       "description": "Cada personaje ya lleva los mejores repuestos que tienes."
@@ -183,10 +185,13 @@
       "label": "Cómo funcionan las sugerencias",
       "spares": "Las sugerencias solo usan objetos sobrantes que ya tienes. Se llenan las ranuras vacías de cada personaje y los objetos equipados se cambian por el sobrante que más poder suma. El poder cuenta los golpes del personaje: los críticos se encadenan, un golpe solo puede ser crítico si el anterior lo fue. Por eso los personajes con muchos golpes suelen ganar más con mayor probabilidad de crítico que con críticos más grandes. Si el poder no está disponible, gana la mayor rareza, luego el mayor nivel y luego la mayor probabilidad de crítico o bloqueo.",
       "defence": "Los objetos defensivos refuerzan lo que le falta al personaje. Si su armadura base es baja frente a otros personajes (como en los percentiles de estadísticas de la Biblioteca), gana el sobrante de la misma rareza con más armadura; si su salud es baja, el que tiene más salud. La armadura ayuda más contra muchos golpes de poca penetración; la salud, contra ataques psíquicos y otros de alta penetración que atraviesan la armadura.",
-      "order": "Tus personajes más avanzados eligen primero, y cada sobrante va a un solo personaje. Los objetos míticos equipados se quedan. Los personajes que más ganan aparecen primero.",
+      "order": "Tus personajes más avanzados eligen primero, y cada sobrante va a un solo personaje. Un objeto mítico equipado solo se cambia por una copia del mismo objeto de mayor nivel. Los personajes que más ganan aparecen primero.",
       "block": "Los objetos de bloqueo no sirven contra el daño psíquico, que no se puede bloquear.",
       "lockedLabel": "Sobre las ranuras bloqueadas",
       "locked": "La tercera ranura de objeto se abre con Raro 4 estrellas. Un potenciador también necesita antes un objeto en su ranura base: un potenciador de crítico necesita un objeto de crítico, y uno de bloqueo un objeto de bloqueo. Activa Mostrar ranuras bloqueadas en Filtros para planificar.",
+      "bindingLabel": "Sobre la vinculación",
+      "binding": "Los objetos míticos se vinculan al primer personaje que los equipa. Un objeto vinculado se puede quitar, pero solo ese personaje puede volver a equiparlo hasta que lo desvincules en la Forja, lo que cuesta materiales míticos. Vincular una copia del mismo objeto de mayor nivel en la misma ranura desvincula gratis la copia antigua.",
+      "bindingUnknown": "El juego no le dice al planificador qué objetos míticos sobrantes están vinculados. Si este sobrante ya está vinculado a otro personaje, el juego no te dejará equiparlo aquí.",
       "relicsLabel": "Sobre las reliquias",
       "relics": "Una reliquia está hecha para unos pocos personajes. Solo un personaje mítico puede llevarla, y cada personaje lleva una reliquia a la vez, así que las reliquias aparecen aquí y no en las tarjetas de arriba."
     }

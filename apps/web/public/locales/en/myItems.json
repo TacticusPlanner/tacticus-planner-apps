@@ -158,6 +158,8 @@
       "health": "Favours Health: {{share}}% of characters have more"
     },
     "locked": "Once the third slot opens at Rare 4 stars",
+    "binds": "Equipping binds it to {{name}}",
+    "rebinds": "Binds it to {{name}} and unbinds the Lv {{level}} copy",
     "none": {
       "title": "Nothing to equip right now",
       "description": "Every character already wears the best spares you hold."
@@ -183,10 +185,13 @@
       "label": "How suggestions work",
       "spares": "Suggestions only use spare items you already hold. Each character's empty slots get filled, and worn items get swapped for the spare that adds the most Power. Power counts the character's hits: crits chain, so a hit can only crit if the hit before it did, and characters with many hits usually gain more from a higher crit chance than from bigger crits. When Power isn't available, higher rarity wins, then higher level, then higher crit or block chance.",
       "defence": "Defensive items favour what the character lacks. When its base Armour ranks low next to other characters (as in the Library's stat percentiles), the spare of the same rarity with the most Armour wins; when its Health ranks low, the one with the most Health. Armour helps most against many low-pierce hits; Health against Psychic and other high-pierce attacks that go through armour.",
-      "order": "Your most progressed characters pick first, and each spare goes to one character only. Worn Mythic items stay. Characters who gain the most are listed first.",
+      "order": "Your most progressed characters pick first, and each spare goes to one character only. A worn Mythic item is only swapped for a higher level copy of the same item. Characters who gain the most are listed first.",
       "block": "Block items do nothing against Psychic damage, which can't be blocked.",
       "lockedLabel": "About locked slots",
       "locked": "The third item slot opens at Rare 4 stars. A booster also needs an item in its base slot first: a Crit Booster needs a Crit item, a Block Booster a Block item. Turn on Show locked slots in Filters to plan ahead.",
+      "bindingLabel": "About binding",
+      "binding": "Mythic items bind to the first character who equips them. A bound item can be unequipped, but only that character can equip it again until you unbind it in the Forge, which costs Mythic materials. Binding a higher level copy of the same item in the same slot unbinds the old copy for free.",
+      "bindingUnknown": "The game doesn't tell the planner which spare Mythic items are bound. If this spare is already bound to another character, the game won't let you equip it here.",
       "relicsLabel": "About relics",
       "relics": "A relic is made for a few characters. Only a Mythic character can wear one, and a character wears one relic at a time, so relics are listed here instead of in the cards above."
     }

@@ -158,6 +158,8 @@
       "health": "Bevorzugt Leben: {{share}} % der Charaktere haben mehr"
     },
     "locked": "Sobald der dritte Platz bei Selten 4 Sternen frei wird",
+    "binds": "Ausrüsten bindet es an {{name}}",
+    "rebinds": "Bindet es an {{name}} und löst die Kopie mit St. {{level}}",
     "none": {
       "title": "Gerade nichts auszurüsten",
       "description": "Jeder Charakter trägt schon die besten Ersatzstücke, die du hast."
@@ -183,10 +185,13 @@
       "label": "So funktionieren Vorschläge",
       "spares": "Vorschläge nutzen nur übrige Gegenstände, die du schon besitzt. Leere Plätze jedes Charakters werden gefüllt, und getragene Gegenstände werden gegen den übrigen getauscht, der die meiste Macht bringt. Macht zählt die Treffer des Charakters: Krits verketten sich, ein Treffer kann nur kritisch sein, wenn der vorige es war. Charaktere mit vielen Treffern gewinnen daher meist mehr durch höhere Kritchance als durch größeren Kritschaden. Ist Macht nicht verfügbar, gewinnt höhere Seltenheit, dann höhere Stufe, dann höhere Krit- oder Blockchance.",
       "defence": "Defensive Gegenstände stärken, was dem Charakter fehlt. Liegt seine Basis-Panzerung im Vergleich zu anderen Charakteren niedrig (wie in den Wertperzentilen der Bibliothek), gewinnt der übrige Gegenstand gleicher Seltenheit mit der meisten Panzerung; liegt sein Leben niedrig, der mit dem meisten Leben. Panzerung hilft am meisten gegen viele Treffer mit geringer Durchschlagskraft, Leben gegen Psi- und andere Angriffe mit hoher Durchschlagskraft, die durch Panzerung gehen.",
-      "order": "Deine am weitesten entwickelten Charaktere wählen zuerst, und jeder übrige Gegenstand geht an nur einen Charakter. Getragene mythische Gegenstände bleiben. Charaktere mit dem größten Gewinn stehen oben.",
+      "order": "Deine am weitesten entwickelten Charaktere wählen zuerst, und jeder übrige Gegenstand geht an nur einen Charakter. Ein getragener mythischer Gegenstand wird nur gegen eine Kopie desselben Gegenstands mit höherer Stufe getauscht. Charaktere mit dem größten Gewinn stehen oben.",
       "block": "Block-Gegenstände helfen nicht gegen psychischen Schaden, der sich nicht blocken lässt.",
       "lockedLabel": "Zu gesperrten Plätzen",
       "locked": "Der dritte Gegenstandsplatz öffnet sich bei Selten 4 Sternen. Ein Booster braucht außerdem zuerst einen Gegenstand in seinem Grundplatz: ein Krit-Booster einen Krit-Gegenstand, ein Block-Booster einen Block-Gegenstand. Schalte in den Filtern „Gesperrte Plätze zeigen“ ein, um vorauszuplanen.",
+      "bindingLabel": "Zum Binden",
+      "binding": "Mythische Gegenstände werden an den ersten Charakter gebunden, der sie ausrüstet. Ein gebundener Gegenstand lässt sich ablegen, aber nur dieser Charakter kann ihn wieder ausrüsten, bis du ihn in der Schmiede löst, was mythische Materialien kostet. Bindest du eine Kopie desselben Gegenstands mit höherer Stufe im selben Platz, wird die alte Kopie kostenlos gelöst.",
+      "bindingUnknown": "Das Spiel verrät dem Planer nicht, welche übrigen mythischen Gegenstände gebunden sind. Ist dieser bereits an einen anderen Charakter gebunden, lässt das Spiel ihn hier nicht ausrüsten.",
       "relicsLabel": "Zu Relikten",
       "relics": "Ein Relikt ist für wenige Charaktere gemacht. Nur ein mythischer Charakter kann eins tragen, und jeder Charakter trägt nur ein Relikt, deshalb stehen Relikte hier statt in den Karten oben."
     }

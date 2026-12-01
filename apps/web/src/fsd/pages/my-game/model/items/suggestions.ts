@@ -53,6 +53,9 @@ export type Suggestion = {
   /** A Defensive slot whose pick favoured the stat the character is short of next to other
    *  characters, among spares of the same rarity. */
   lean?: DefenceLean
+  /** The spare is a Mythic item, which binds to the character when equipped; `unbinds` is the
+   *  level of the worn copy of the same item that binding it unbinds. */
+  binds?: { unbinds?: number }
 }
 
 export type CharacterSuggestions = {
@@ -106,6 +109,13 @@ class SparePool {
       offers.push({ itemId, level })
     }
     return offers
+  }
+
+  /** Puts a copy back on offer (a worn Mythic item that a higher level copy unbinds). */
+  give({ itemId, level }: ItemCopy) {
+    const levels = this.counts.get(itemId) ?? new Map<number, number>()
+    levels.set(level, (levels.get(level) ?? 0) + 1)
+    this.counts.set(itemId, levels)
   }
 
   take({ itemId, level }: ItemCopy) {
@@ -274,22 +284,28 @@ class CharacterPlan {
     const type = this.character.slots[index]
     if (!slot || type === undefined || slot.suggestion) return
     const current = slot.worn
-    // A worn Mythic item can't be taken off, and relics stay where the player put them. An item
-    // the catalog doesn't know can't be compared, so its slot is left alone.
-    if (
-      current &&
-      (current.unknown || this.itemOf(current.itemId)?.rarity === "Mythic")
-    )
-      return
+    // An item the catalog doesn't know can't be compared, so its slot is left alone.
+    if (current?.unknown) return
+    const boundCopy = this.isMythic(current?.itemId)
+      ? toCopy(current)
+      : undefined
     const base = this.base(type)
     const locked = !slot.open || base.locked
     if (!base.filled || (locked && !lockedPass)) return
     const pick = this.pick(
-      this.options(index, toCopy(current), this.candidates(pool, index)),
+      this.options(
+        index,
+        toCopy(current),
+        this.candidates(pool, index, boundCopy)
+      ),
       type === DEFENSIVE_SLOT ? this.lean : undefined
     )
     if (!pick) return
     pool.take(pick.next)
+    if (boundCopy) pool.give(boundCopy)
+    const binds = this.isMythic(pick.next.itemId)
+      ? { ...(boundCopy ? { unbinds: boundCopy.level } : {}) }
+      : undefined
     const crits = CRIT_SLOTS.has(type)
       ? this.critChange(index, toCopy(current), pick.next)
       : undefined
@@ -302,12 +318,25 @@ class CharacterPlan {
         : {}),
       ...pick,
       ...(crits ? { crits } : {}),
+      ...(binds ? { binds } : {}),
     }
   }
 
+  private isMythic(itemId: string | undefined): boolean {
+    return itemId !== undefined && this.itemOf(itemId)?.rarity === "Mythic"
+  }
+
   /** The spares the slot may take, best first by rarity, level and chance: eligible, not a relic,
-   *  and at or below the character's rarity. */
-  private candidates(pool: SparePool, index: number): ItemCopy[] {
+   *  at or below the character's rarity, and, for a Mythic item, not a copy of one the character
+   *  wears or is planned in another slot (the game binds one copy of an item per character). A
+   *  slot holding `bound` (a worn Mythic item, bound to the character) takes only a higher level
+   *  copy of it: anything else would leave it bound and useless to everyone else, while binding
+   *  that copy in the same slot unbinds the old one for free. */
+  private candidates(
+    pool: SparePool,
+    index: number,
+    bound: ItemCopy | undefined
+  ): ItemCopy[] {
     const eligible = this.character.eligible[index]
     if (!eligible) return []
     const characterRank = rarityRank(this.character.rarity)
@@ -318,7 +347,10 @@ class CharacterPlan {
         return (
           item !== undefined &&
           !item.isRelic &&
-          rarityRank(item.rarity) <= characterRank
+          rarityRank(item.rarity) <= characterRank &&
+          (item.rarity !== "Mythic" ||
+            !this.holdsElsewhere(index, copy.itemId)) &&
+          (!bound || (copy.itemId === bound.itemId && copy.level > bound.level))
         )
       })
       .toSorted((a, b) => compareCopies(a, b, this.itemOf))
@@ -445,6 +477,13 @@ class CharacterPlan {
     return from === to ? undefined : { hits: after.hits, from, to }
   }
 
+  /** Whether a slot other than `index` holds or is planned a copy of `itemId`. */
+  private holdsElsewhere(index: number, itemId: string): boolean {
+    return this.loadout(index, undefined).some(
+      (copy) => copy?.itemId === itemId
+    )
+  }
+
   /** What the character would wear with `copy` in slot `index`: planned spares elsewhere, else
    *  what each slot holds (an item the catalog doesn't know counts as empty). */
   private loadout(index: number, copy: ItemCopy | undefined): Loadout {
@@ -510,8 +549,10 @@ function unwornRelics<Item extends CatalogItem>(
  * or Health next to other characters (`leans`) takes, among those spares of the best one's rarity,
  * the one giving the most of that stat. Characters share one pool of spares: the most progressed
  * characters pick first, open slots before slots that open later. A booster needs its base slot
- * filled; a worn Mythic item stays; relics are never put in a slot here and are listed apart with
- * who could wear them.
+ * filled. Mythic items bind to the character who equips them (marked `binds`): a worn one is only
+ * replaced by a higher level copy of the same item, which unbinds it and puts it back on offer, and
+ * a character never gets two copies of one Mythic item. Relics are never put in a slot here and
+ * are listed apart with who could wear them.
  */
 export function suggestItems<Item extends CatalogItem>(
   owned: OwnedItems<Item>,
