@@ -49,6 +49,7 @@ import {
 import type { CollectionSelection } from "../../model/collection-selection"
 import { useCollectionQuery } from "../../model/use-collection-query"
 import { useCollectionView } from "../../model/use-collection-view"
+import { useCollectionTeams } from "../../model/use-collection-teams"
 import { COMPARE_CURRENT } from "../../model/compare-query"
 import { useCollectionCompare } from "../../model/use-collection-compare"
 import { useCompareQuery } from "../../model/use-compare-query"
@@ -95,7 +96,8 @@ const ungroupedSlots =
 export function CollectionPage() {
   const { t } = useTranslation("common")
   const options = useUnitFilterOptions()
-  const { query, update, clear } = useCollectionQuery(options)
+  const teams = useCollectionTeams()
+  const { query, update, clear } = useCollectionQuery(options, teams.ids)
   const isAuthenticated = useIsAuthenticated()
   const isMobile = useIsMobile()
   const compareQuery = useCompareQuery()
@@ -125,7 +127,7 @@ export function CollectionPage() {
         : query,
     [comparing, compareOrder, query]
   )
-  const state = useCollectionView(viewQuery, toRoster)
+  const state = useCollectionView(viewQuery, toRoster, teams.state)
   // Compare mode replaces the list, so the list's tour steps are off while it is on.
   const listing = !comparing && state.status === "ready"
   const hasGroups = listing && state.view.groups.length > 0
@@ -231,6 +233,7 @@ export function CollectionPage() {
         clear={clear}
         options={options ?? EMPTY_OPTIONS}
         rosterAvailable={rosterAvailable}
+        teams={teams.offered}
         quickFilters={quickFilters}
         quickCounts={listed.quickCounts}
         onRetry={retry}

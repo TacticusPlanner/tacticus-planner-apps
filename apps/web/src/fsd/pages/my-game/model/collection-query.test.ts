@@ -1,17 +1,16 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  activeUnitFilterCount,
-  defaultUnitFilters,
-} from "@/features/unit-filters"
+import { activeUnitFilterCount } from "@/features/unit-filters"
 
 import {
   activeFilterCount,
+  clearedPanelFilters,
   defaultCollectionQuery,
   isCollectionGrouping,
   isCollectionLayout,
   isCollectionQuickFilter,
   isCollectionSort,
+  panelFilterCount,
 } from "./collection-query"
 import type { CollectionQuery } from "./collection-query"
 
@@ -78,6 +77,7 @@ describe("activeFilterCount", () => {
   it("clears every panel filter but keeps the search, quick filter, Owned only and view", () => {
     const query: CollectionQuery = {
       search: "ti",
+      teams: ["team-1"],
       alliance: "Imperial",
       factions: ["Ultramarines"],
       rarities: ["Epic"],
@@ -105,7 +105,7 @@ describe("activeFilterCount", () => {
       view: "roster",
       group: "none",
     }
-    const cleared = { ...query, ...defaultUnitFilters }
+    const cleared = { ...query, ...clearedPanelFilters }
     expect(cleared).toEqual({
       ...defaultCollectionQuery,
       search: "ti",
@@ -116,8 +116,16 @@ describe("activeFilterCount", () => {
       group: "none",
     })
     expect(activeUnitFilterCount(cleared)).toBe(0)
+    expect(panelFilterCount(cleared)).toBe(0)
     // Clearing again changes nothing.
-    expect({ ...cleared, ...defaultUnitFilters }).toEqual(cleared)
+    expect({ ...cleared, ...clearedPanelFilters }).toEqual(cleared)
+  })
+
+  it("counts the Teams filter once in the panel and overall, however many teams are picked", () => {
+    const query = { ...defaultCollectionQuery, teams: ["a", "b"] }
+    expect(panelFilterCount(query)).toBe(1)
+    expect(activeFilterCount(query)).toBe(1)
+    expect(activeUnitFilterCount(query)).toBe(0)
   })
 
   it("does not count Hide unowned as a filter", () => {

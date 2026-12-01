@@ -39,6 +39,9 @@ export type CollectionQuickFilter = (typeof collectionQuickFilters)[number]
 /** What the Collection toolbar asks of the list; `null`/empty means "not set". */
 export interface CollectionQuery extends UnitFilters {
   search: string
+  /** The ids of the player's teams (My Game › Teams) whose units are listed; empty lists every
+   *  unit. Picking several lists the units in any of them. */
+  teams: string[]
   /** Lists owned units only: a display setting, kept in `?owned=owned`; the counts are unchanged. */
   hideUnowned: boolean
   quick: CollectionQuickFilter | null
@@ -52,6 +55,7 @@ export interface CollectionQuery extends UnitFilters {
 export const defaultCollectionQuery: CollectionQuery = {
   ...defaultUnitFilters,
   search: "",
+  teams: [],
   hideUnowned: false,
   quick: null,
   sort: defaultCollectionSort,
@@ -69,13 +73,24 @@ export const isCollectionLayout = includes(collectionLayouts)
 export const isCollectionGrouping = includes(collectionGroupings)
 export const isCollectionQuickFilter = includes(collectionQuickFilters)
 
+/** What the Filters panel's "Clear filters" resets: every unit filter and the Teams filter. */
+export const clearedPanelFilters: Partial<CollectionQuery> = {
+  ...defaultUnitFilters,
+  teams: [],
+}
+
+/** How many filters the Filters panel has set: the unit filters and the Teams filter. */
+export function panelFilterCount(query: CollectionQuery): number {
+  return activeUnitFilterCount(query) + (query.teams.length > 0 ? 1 : 0)
+}
+
 /**
  * How many filters are active: the search, each standalone filter that is set and the quick
  * filter. The sort, the view and the grouping are not filters.
  */
 export function activeFilterCount(query: CollectionQuery): number {
   return (
-    activeUnitFilterCount(query) +
+    panelFilterCount(query) +
     (query.search.trim() === "" ? 0 : 1) +
     (query.quick === null ? 0 : 1)
   )

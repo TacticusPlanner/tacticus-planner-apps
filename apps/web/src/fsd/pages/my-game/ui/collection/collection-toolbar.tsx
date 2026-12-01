@@ -1,4 +1,4 @@
-import { useCallback } from "react"
+import { useCallback, useMemo } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { LayoutGrid, List, X } from "lucide-react"
@@ -23,14 +23,14 @@ import {
   OwnedOnlyChip,
 } from "@/shared/ui"
 
-import {
-  UnitFilterFields,
-  activeUnitFilterCount,
-  defaultUnitFilters,
-} from "@/features/unit-filters"
+import type { Team } from "@/entities/team"
+
+import { UnitFilterFields } from "@/features/unit-filters"
 import type { UnitFilterOptions } from "@/features/unit-filters"
 import {
   activeFilterCount,
+  clearedPanelFilters,
+  panelFilterCount,
   collectionLayouts,
   collectionSorts,
   isCollectionSort,
@@ -53,6 +53,8 @@ export interface CollectionToolbarProps {
   clear: () => void
   options: UnitFilterOptions
   rosterAvailable: boolean
+  /** The player's teams, offered as the Team filter; none (a guest, or none saved) leaves it out. */
+  teams: readonly Pick<Team, "id" | "name">[]
   quickFilters: Record<CollectionQuickFilter, QuickFilterAvailability>
   /** How many units each quick filter would list, shown on its chip. */
   quickCounts?: Record<CollectionQuickFilter, number>
@@ -76,6 +78,7 @@ export function CollectionToolbar(props: CollectionToolbarProps) {
     clear,
     options,
     rosterAvailable,
+    teams,
     quickFilters,
     quickCounts,
     onRetry,
@@ -86,6 +89,10 @@ export function CollectionToolbar(props: CollectionToolbarProps) {
   const setSearch = useCallback(
     (search: string) => update({ search }),
     [update]
+  )
+  const teamOptions = useMemo(
+    () => teams.map((team) => ({ value: team.id, label: team.name })),
+    [teams]
   )
 
   return (
@@ -126,8 +133,8 @@ export function CollectionToolbar(props: CollectionToolbarProps) {
             value={query.search}
           />
           <FiltersControl
-            count={activeUnitFilterCount(query)}
-            onClear={() => update(defaultUnitFilters)}
+            count={panelFilterCount(query)}
+            onClear={() => update(clearedPanelFilters)}
             size="form"
             testId="collection-filters"
           >
@@ -136,6 +143,11 @@ export function CollectionToolbar(props: CollectionToolbarProps) {
               update={update}
               options={options}
               rosterAvailable={rosterAvailable}
+              teams={{
+                options: teamOptions,
+                value: query.teams,
+                onChange: (next) => update({ teams: next }),
+              }}
               layout={isMobile ? "sheet" : "panel"}
             />
           </FiltersControl>
