@@ -160,6 +160,8 @@ export function InsightsPage() {
                 blockers={result.blockers}
                 bottlenecks={result.bottlenecks}
                 goalInfoById={goalInfoById}
+                projectId={projectId}
+                upgrades={result.upgradeMaterials}
               />
             </div>
             <div className="flex flex-col gap-6" data-testid="insights-farming">

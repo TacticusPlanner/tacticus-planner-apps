@@ -325,6 +325,7 @@
         "shops": "Shops"
       },
       "locked": "Locked",
+      "usedUp": "Used up today",
       "shopQty": "{{qty}}× for",
       "shopPrice": "{{qty}} for {{cost}} {{currency}}"
     },

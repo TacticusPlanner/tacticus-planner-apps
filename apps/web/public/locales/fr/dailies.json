@@ -325,6 +325,7 @@
         "shops": "Boutiques"
       },
       "locked": "Verrouillé",
+      "usedUp": "Épuisé aujourd’hui",
       "shopQty": "{{qty}}× pour",
       "shopPrice": "{{qty}} pour {{cost}} {{currency}}"
     },

@@ -12,26 +12,35 @@ import { energyIconUrl, EntityIcon } from "@/shared/ui"
 import type {
   PlanInsightsBlocker,
   PlanInsightsBottleneck,
+  PlanUpgradeMaterial,
 } from "@/features/goal-planning"
 import { numberFormat } from "@/shared/lib"
 
 import { FarmUnlockPaths } from "../shared/farm-unlock-paths"
-import { GoalResourceIcon } from "../shared/goal-resource-icon"
+import { GoalResourceDetails } from "../shared/goal-resource-details"
 import { GoalLink } from "./insights-goal-link"
+import { insightsResourcePlan } from "../../model/insights/insights-materials-view"
 import { useGoalLabel } from "../../model/insights/insights-view"
 import type { InsightsGoalInfo } from "../../model/insights/insights-view"
 
 /** "What's holding you back": what no farming clears (blockers, with where each unlocks and the goals
  *  they stop), then the farmable resources that take the most energy, each with the goals waiting on
- *  it. Materials show their icon and goals their unit's portrait and goal-type icon. */
+ *  it. Materials show their icon, which opens where to get them (as on Raids), and goals their
+ *  unit's portrait and goal-type icon. */
 export function InsightsHoldingBack({
   blockers,
   bottlenecks,
   goalInfoById,
+  projectId = null,
+  upgrades,
 }: {
   blockers: PlanInsightsBlocker[]
   bottlenecks: PlanInsightsBottleneck[]
   goalInfoById: ReadonlyMap<string, InsightsGoalInfo>
+  /** The plan run a material's details read (the page's project selection; none: every goal). */
+  projectId?: string | null
+  /** The farmed upgrades, whose plan line a material's details show. */
+  upgrades: readonly PlanUpgradeMaterial[]
 }) {
   const { t, i18n } = useTranslation()
   const fmt = (value: number) =>
@@ -93,9 +102,12 @@ export function InsightsHoldingBack({
                   key={blocker.key}
                 >
                   {blocker.resourceId !== null ? (
-                    <GoalResourceIcon
-                      size="icon-2xl"
+                    <GoalResourceDetails
+                      label={blocker.label ?? blocker.resourceId}
+                      plan={insightsResourcePlan(blocker.resourceId, upgrades)}
+                      projectId={projectId}
                       resourceId={blocker.resourceId}
+                      size="icon-2xl"
                     />
                   ) : null}
                   <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -155,9 +167,12 @@ export function InsightsHoldingBack({
                   data-testid="insights-bottleneck"
                   key={bottleneck.id}
                 >
-                  <GoalResourceIcon
-                    size="icon-2xl"
+                  <GoalResourceDetails
+                    label={bottleneck.label}
+                    plan={insightsResourcePlan(bottleneck.id, upgrades)}
+                    projectId={projectId}
                     resourceId={bottleneck.id}
+                    size="icon-2xl"
                   />
                   <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                     <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">

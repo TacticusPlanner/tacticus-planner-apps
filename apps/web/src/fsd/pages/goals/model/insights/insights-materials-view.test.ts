@@ -6,7 +6,10 @@ import type {
   PlanUpgradeMaterial,
 } from "@/features/goal-planning"
 
-import { upgradeRowsByRarity } from "./insights-materials-view"
+import {
+  insightsResourcePlan,
+  upgradeRowsByRarity,
+} from "./insights-materials-view"
 
 const material = (
   id: string,
@@ -105,5 +108,21 @@ describe("upgradeRowsByRarity", () => {
         ],
       },
     ])
+  })
+})
+
+describe("insightsResourcePlan", () => {
+  const upgrades = [
+    material("plasma", "Rare", 10, 4, plasmaPlan),
+    material("ceramite", "Common", 5, 5),
+  ]
+
+  it("is a farmed upgrade's plan, or null when the schedule never raids it", () => {
+    expect(insightsResourcePlan("plasma", upgrades)).toBe(plasmaPlan)
+    expect(insightsResourcePlan("ceramite", upgrades)).toBeNull()
+  })
+
+  it("is undefined for a resource that isn't a farmed upgrade", () => {
+    expect(insightsResourcePlan("shard:unit-a", upgrades)).toBeUndefined()
   })
 })

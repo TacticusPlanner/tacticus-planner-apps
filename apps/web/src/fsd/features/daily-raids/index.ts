@@ -70,6 +70,7 @@ export type {
   DailyRaidBattleResource,
   DailyRaidLocationViewModel,
   DailyRaidResourceProgress,
+  DailyRaidResourceVisual,
   DailyRaidsReadyViewModel,
   DailyRaidsViewModel,
 } from "./model/daily-raids.domain"
