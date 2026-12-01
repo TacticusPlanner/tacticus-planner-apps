@@ -18,12 +18,14 @@ type StepKey =
 /**
  * Joyride tours for the Guild tabs. Both start with the guild summary and the Sync / Delete actions
  * (an optional step: only a Leader or Co-Leader sees them). Members then covers the member table on
- * desktop or the member cards on mobile (optional: neither renders for an empty guild); Settings
- * covers the Players table or cards (optional: only a confirmed leader sees them), the Raid access card, the Raid
- * defaults and modifiers cards (optional: only a confirmed leader sees them), the Raid readiness switch and the
- * Guild API key card, in page order.
+ * desktop or the member cards on mobile (optional: neither renders for an empty guild). Each Settings category
+ * has its own tour: General covers the Players table or cards (optional: only a confirmed leader sees them) and
+ * the Guild API key card; Raid the Raid access card and the Raid defaults and modifiers cards (optional: only a
+ * confirmed leader sees them); Personal the Raid readiness switch.
  */
-export function useGuildTutorial(tab: "members" | "settings") {
+export function useGuildTutorial(
+  tab: "members" | "settingsGeneral" | "settingsRaid" | "settingsPersonal"
+) {
   const { t } = useTranslation()
 
   const steps = useMemo(() => {
@@ -37,27 +39,32 @@ export function useGuildTutorial(tab: "members" | "settings") {
       step("guild-summary", "summary"),
       step("guild-toolbar", "actions", true),
     ]
-    if (tab === "settings") {
-      const raid = [
-        step("guild-raid-access", "raidAccess"),
-        step("guild-raid-defaults", "raidDefaults", true),
-        step("guild-raid-modifiers", "raidModifiers", true),
-        step("guild-raid-readiness", "raidReadiness"),
-      ]
+    if (tab === "settingsGeneral") {
       return {
         desktop: [
           ...lead,
           step("guild-players-table", "players", true),
-          ...raid,
-          step("guild-settings", "apiKey"),
+          step("guild-settings-api-key", "apiKey"),
         ],
         mobile: [
           ...lead,
           step("guild-players-cards", "players", true),
-          ...raid,
-          step("guild-settings", "apiKey"),
+          step("guild-settings-api-key", "apiKey"),
         ],
       }
+    }
+    if (tab === "settingsRaid") {
+      const raid = [
+        ...lead,
+        step("guild-raid-access", "raidAccess"),
+        step("guild-raid-defaults", "raidDefaults", true),
+        step("guild-raid-modifiers", "raidModifiers", true),
+      ]
+      return { desktop: raid, mobile: raid }
+    }
+    if (tab === "settingsPersonal") {
+      const personal = [...lead, step("guild-raid-readiness", "raidReadiness")]
+      return { desktop: personal, mobile: personal }
     }
     return {
       desktop: [...lead, step("guild-members-table", "members", true)],

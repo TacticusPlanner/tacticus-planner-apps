@@ -80,7 +80,7 @@ describe("GuildClaimNotice", () => {
     )
     expect(
       screen.getByRole("link", { name: "guild.claim.review" })
-    ).toHaveAttribute("href", "/guild/settings")
+    ).toHaveAttribute("href", "/guild/settings/general")
   })
 
   it("shows nothing to a verified caller with nothing waiting", () => {

@@ -33,7 +33,12 @@ vi.mock("@/features/guild-access", () => ({
 
 vi.mock("./guild.tutorial", () => ({ useGuildTutorial: vi.fn() }))
 
-import { GuildSettingsRoute } from "./guild-settings-route"
+import {
+  GuildSettingsGeneral,
+  GuildSettingsPersonal,
+  GuildSettingsRaid,
+  GuildSettingsRoute,
+} from "./guild-settings-route"
 
 const guild: RegisteredGuild = {
   guildId: "guild-1",
@@ -55,20 +60,31 @@ const guild: RegisteredGuild = {
 }
 
 describe("GuildSettingsRoute", () => {
-  it("shows the Players card to a caller who can manage members", () => {
+  it("shows the General, Raid and Personal tabs with the URL's category selected", () => {
     outlet.guild = guild
-    render(<GuildSettingsRoute />)
+    render(<GuildSettingsRoute />, { route: "/guild/settings/raid" })
+
+    expect(
+      screen.getAllByRole("tab").map((tab) => tab.getAttribute("data-testid"))
+    ).toEqual([
+      "guild-settings-tab-general",
+      "guild-settings-tab-raid",
+      "guild-settings-tab-personal",
+    ])
+    expect(screen.getByTestId("guild-settings-tab-raid")).toHaveAttribute(
+      "aria-selected",
+      "true"
+    )
+  })
+})
+
+describe("GuildSettingsGeneral", () => {
+  it("shows a caller who can manage members the Players card and the Guild API key", () => {
+    outlet.guild = guild
+    render(<GuildSettingsGeneral />)
 
     expect(screen.getByTestId("guild-players")).toBeInTheDocument()
     expect(screen.getByTestId("guild-api-key-card")).toBeInTheDocument()
-  })
-
-  it("shows every linked member the Raid access card and the Raid readiness switch", () => {
-    outlet.guild = { ...guild, canManageMembers: false, callerRole: "Member" }
-    render(<GuildSettingsRoute />)
-
-    expect(screen.getByTestId("guild-raid-access")).toBeInTheDocument()
-    expect(screen.getByTestId("guild-raid-readiness")).toBeInTheDocument()
   })
 
   it("leaves the Players card, and so its request, out for everyone else", () => {
@@ -77,37 +93,48 @@ describe("GuildSettingsRoute", () => {
       callerClaimState: "pending",
       canManageMembers: false,
     }
-    render(<GuildSettingsRoute />)
+    render(<GuildSettingsGeneral />)
 
     expect(screen.queryByTestId("guild-players")).toBeNull()
     expect(screen.getByTestId("guild-api-key-card")).toBeInTheDocument()
   })
+})
 
+describe("GuildSettingsRaid", () => {
   it("shows a confirmed Leader the Raid defaults and modifiers cards below Raid access", () => {
     outlet.guild = guild
-    render(<GuildSettingsRoute />)
+    render(<GuildSettingsRaid />)
 
     const order = [
-      ...screen.getByTestId("guild-settings").querySelectorAll("[data-testid]"),
+      ...screen
+        .getByTestId("guild-settings-raid")
+        .querySelectorAll("[data-testid]"),
     ].map((element) => element.getAttribute("data-testid"))
     expect(order).toEqual([
-      "guild-players",
       "guild-raid-access",
       "guild-raid-defaults",
       "guild-raid-modifiers",
-      "guild-raid-readiness",
-      "guild-api-key-card",
     ])
   })
 
   it.each(["Officer", "Member"] as const)(
-    "leaves the Raid defaults and modifiers cards out for a %s",
+    "shows a %s the Raid access card without the defaults and modifiers",
     (callerRole) => {
       outlet.guild = { ...guild, callerRole, canManageMembers: false }
-      render(<GuildSettingsRoute />)
+      render(<GuildSettingsRaid />)
 
+      expect(screen.getByTestId("guild-raid-access")).toBeInTheDocument()
       expect(screen.queryByTestId("guild-raid-defaults")).toBeNull()
       expect(screen.queryByTestId("guild-raid-modifiers")).toBeNull()
     }
   )
+})
+
+describe("GuildSettingsPersonal", () => {
+  it("shows every linked member their Raid readiness switch", () => {
+    outlet.guild = { ...guild, canManageMembers: false, callerRole: "Member" }
+    render(<GuildSettingsPersonal />)
+
+    expect(screen.getByTestId("guild-raid-readiness")).toBeInTheDocument()
+  })
 })

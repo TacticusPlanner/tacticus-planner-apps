@@ -1005,6 +1005,12 @@
       "warHistory": "Verlauf",
       "warHistoryDescription": "Deine vergangenen Gildenkriege, ihre Angriffe und Siegquoten."
     },
+    "settingsTabs": {
+      "label": "Einstellungsbereiche",
+      "general": "Allgemein",
+      "raid": "Raid",
+      "personal": "Persönlich"
+    },
     "groups": {
       "guild": "Gilde",
       "guildRaid": "Gildenraid",

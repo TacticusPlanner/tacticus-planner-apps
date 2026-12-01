@@ -118,12 +118,12 @@ The Loops boss dialog SHALL show the shown season's modifier under the boss and 
 
 ### Requirement: Guild Settings' tour covers the new cards
 
-The Guild Settings tour SHALL add one step for the Raid defaults card and one for the modifiers card, on desktop and mobile, shown only to callers who see the cards. Their text SHALL exist in en, de, es and fr.
+Each Guild Settings category SHALL have its own tour, which starts with the guild summary and the Sync and Delete actions. Raid's tour SHALL cover the Raid access card, then one step for the Raid defaults card and one for the modifiers card, on desktop and mobile, shown only to callers who see the cards. General's tour covers the Players table or cards and the Guild API key, and Personal's the Raid readiness switch. Their text SHALL exist in en, de, es and fr.
 
 #### Scenario: Leader replays the tour
 
-- **WHEN** a confirmed Leader replays the Guild Settings tour
-- **THEN** it highlights the Raid defaults card and then the modifiers card after the existing steps
+- **WHEN** a confirmed Leader replays the tour on Guild Settings' Raid tab
+- **THEN** it highlights the Raid access card, then the Raid defaults card and then the modifiers card
 
 ### Requirement: Raid encounters go by their in-game names
 
@@ -134,3 +134,18 @@ Wherever a Guild Raid page or Guild Settings names an encounter, a prime that is
 - **GIVEN** season 114, whose Mythic 2 primes are both Menhir in the config
 - **WHEN** a member opens Leaderboard with all encounters
 - **THEN** the Mythic 2 row reads "Menhir – Hapthatra", "Silent King" and "Menhir – Mesophet", each card with Menhir's portrait
+
+### Requirement: Guild Settings is split into categories
+
+Guild Settings SHALL show its cards under underline tabs, one route per category, below the guild summary: **General** (`/guild/settings/general`: the Players card for confirmed leaders and the Guild API key), **Raid** (`/guild/settings/raid`: Raid access, then for confirmed leaders the Raid defaults and modifiers cards) and **Personal** (`/guild/settings/personal`: the caller's Raid readiness switch). `/guild/settings` SHALL redirect to General, and links into Guild Settings SHALL open the category that holds what they point at. The Guild menu's Settings item SHALL stay selected on every category. A Tokens category joins with Slice 6b. The tabs SHALL stay tabs on a phone and scroll sideways when they don't fit.
+
+#### Scenario: A link to review claims
+
+- **GIVEN** a confirmed Leader with player claims waiting
+- **WHEN** they follow "Review" in the claims notice
+- **THEN** Guild Settings opens on General, where the Players card is
+
+#### Scenario: Opening the raid settings
+
+- **WHEN** a confirmed Leader opens `/guild/settings/raid`
+- **THEN** the Raid tab is selected and shows Raid access, Raid defaults and the modifiers card, in that order

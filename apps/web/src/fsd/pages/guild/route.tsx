@@ -29,6 +29,16 @@ const loadGuildSettingsRoute = () =>
     default: m.GuildSettingsRoute,
   }))
 const GuildSettingsRoute = lazy(loadGuildSettingsRoute)
+// The categories ship in the same chunk as the Settings layout.
+const GuildSettingsGeneral = lazy(() =>
+  import("./ui/guild-page").then((m) => ({ default: m.GuildSettingsGeneral }))
+)
+const GuildSettingsRaid = lazy(() =>
+  import("./ui/guild-page").then((m) => ({ default: m.GuildSettingsRaid }))
+)
+const GuildSettingsPersonal = lazy(() =>
+  import("./ui/guild-page").then((m) => ({ default: m.GuildSettingsPersonal }))
+)
 
 // Nested under "/guild" — see app/routes.tsx, which owns the top-level path, the layout element,
 // and the ProtectedRoute wrapping, and just splices this array in as `children`.
@@ -47,5 +57,15 @@ export const routes: RouteObject[] = [
     path: "settings",
     element: <GuildSettingsRoute />,
     loader: preloadOnMatch(loadGuildSettingsRoute),
+    children: [
+      {
+        index: true,
+        element: <Navigate replace to="/guild/settings/general" />,
+        handle: redirectOnlyHandle,
+      },
+      { path: "general", element: <GuildSettingsGeneral /> },
+      { path: "raid", element: <GuildSettingsRaid /> },
+      { path: "personal", element: <GuildSettingsPersonal /> },
+    ],
   },
 ]

@@ -141,7 +141,7 @@ describe("GuildRaidStatusRegion", () => {
     ).not.toBeInTheDocument()
     expect(
       screen.getByRole("link", { name: "guildRaids.keyRejected.action" })
-    ).toHaveAttribute("href", "/guild/settings")
+    ).toHaveAttribute("href", "/guild/settings/general")
   })
 
   it("renders the never-observed syncing state", () => {

@@ -1005,6 +1005,12 @@
       "warHistory": "Historial",
       "warHistoryDescription": "Tus Guerras de gremios pasadas, sus ataques y porcentajes de victoria."
     },
+    "settingsTabs": {
+      "label": "Categorías de ajustes",
+      "general": "General",
+      "raid": "Incursión",
+      "personal": "Personal"
+    },
     "groups": {
       "guild": "Gremio",
       "guildRaid": "Incursión del gremio",

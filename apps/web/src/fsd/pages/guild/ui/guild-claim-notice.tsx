@@ -45,7 +45,7 @@ export function GuildClaimNotice({ guild }: Props) {
           <span>
             {t("guild.claim.waiting", { count: guild.pendingClaimCount })}
           </span>
-          <Link className="font-medium underline" to="/guild/settings">
+          <Link className="font-medium underline" to="/guild/settings/general">
             {t("guild.claim.review")}
           </Link>
         </AlertDescription>

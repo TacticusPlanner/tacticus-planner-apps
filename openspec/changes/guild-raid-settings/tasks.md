@@ -48,3 +48,9 @@
 - [x] 9.5 Raid defaults: Automatic reads "the loop", Custom needs a boss hit in the latest season and starts from the loop's pairs with hits; the summary line names the automatic pick "loop bosses"; strings in every locale
 - [x] 9.6 Name a prime that is a playable character by that character (`useRaidBossDisplay().name`), and Silent King's two Menhir primes "Menhir – Hapthatra" and "Menhir – Mesophet" by slot (`encounterName`), keeping Menhir's portrait; verify the hook test
 - [x] 9.7 On the local stack: verify Loops shows only the loop's five cards side by side, Leaderboard shows Silent King's two Menhirs in one row, and both read well at 420px
+
+## 10. Guild Settings categories
+
+- [x] 10.1 Split Guild Settings into General, Raid and Personal tabs, one route each under `/guild/settings` (index redirects to General), with `guild.settingsTabs.*` in every locale; verify route tests for the tabs, each category's cards and the redirect count
+- [x] 10.2 Give each category its own tour (General: players, API key; Raid: access, defaults, modifiers; Personal: readiness); verify the tutorial tests
+- [x] 10.3 Point the claims notice and the Dailies key-rejected link at `/guild/settings/general`; verify their tests and the three tabs on the local stack at desktop width and 420px

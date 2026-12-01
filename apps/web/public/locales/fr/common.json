@@ -1005,6 +1005,12 @@
       "warHistory": "Historique",
       "warHistoryDescription": "Vos Guerres de guilde passées, leurs attaques et taux de victoire."
     },
+    "settingsTabs": {
+      "label": "Catégories de paramètres",
+      "general": "Général",
+      "raid": "Raid",
+      "personal": "Personnel"
+    },
     "groups": {
       "guild": "Guilde",
       "guildRaid": "Raid de guilde",

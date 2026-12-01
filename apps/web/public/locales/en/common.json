@@ -1005,6 +1005,12 @@
       "warHistory": "History",
       "warHistoryDescription": "Your past Guild Wars, their attacks and win rates."
     },
+    "settingsTabs": {
+      "label": "Settings categories",
+      "general": "General",
+      "raid": "Raid",
+      "personal": "Personal"
+    },
     "groups": {
       "guild": "Guild",
       "guildRaid": "Guild Raid",
