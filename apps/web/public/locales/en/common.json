@@ -903,6 +903,12 @@
     },
     "calendar": {
       "title": "Events calendar"
+    },
+    "survey": {
+      "title": "Help shape V2",
+      "body": "Tell us what keeps you on V1, what works in V2, and what we should fix first. Takes 5–10 minutes.",
+      "open": "Take the survey",
+      "dismiss": "Dismiss"
     }
   },
   "guild": {

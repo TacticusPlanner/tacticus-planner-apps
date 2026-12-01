@@ -903,6 +903,12 @@
     },
     "calendar": {
       "title": "Ereigniskalender"
+    },
+    "survey": {
+      "title": "Gestalte V2 mit",
+      "body": "Sag uns, was dich bei V1 hält, was in V2 gut funktioniert und was wir zuerst verbessern sollten. Dauert 5–10 Minuten.",
+      "open": "An der Umfrage teilnehmen",
+      "dismiss": "Ausblenden"
     }
   },
   "guild": {

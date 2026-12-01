@@ -52,7 +52,12 @@ export const preferenceRecords = {
     "planWizardTokenPlanOpen",
     "planWizardRunForecastOpen",
   ],
-  dismissed: ["appInstallCard", "tourAutoStarted", "guildWarApiNotice"],
+  dismissed: [
+    "appInstallCard",
+    "tourAutoStarted",
+    "guildWarApiNotice",
+    "v2SurveyDec2026",
+  ],
 } as const
 
 export type PreferenceRecord = keyof typeof preferenceRecords

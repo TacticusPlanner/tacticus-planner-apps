@@ -22,6 +22,9 @@ vi.mock("./projects/projects-widget", () => ({
 vi.mock("./raids/raids-widget", () => ({
   RaidsWidget: () => <div data-testid="home-raids-widget" />,
 }))
+vi.mock("./survey/v2-survey-banner", () => ({
+  V2SurveyBanner: () => <div data-testid="home-v2-survey" />,
+}))
 vi.mock("./events-calendar/events-calendar", () => ({
   EventsCalendar: () => <div data-testid="events-calendar" />,
 }))
@@ -36,13 +39,14 @@ describe("HomePage layout", () => {
     expect(page).toHaveClass("p-4", "sm:p-6")
   })
 
-  it("orders Right now, then the widgets row, then the calendar", () => {
+  it("orders the survey banner, Right now, the widgets row, then the calendar", () => {
     render(<HomePage />)
     const order = [...screen.getByTestId("home-page").children].map((section) =>
       section.getAttribute("data-testid")
     )
 
     expect(order).toEqual([
+      "home-v2-survey",
       "home-right-now",
       "home-widgets-row",
       "events-calendar",
