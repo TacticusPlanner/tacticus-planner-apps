@@ -21,6 +21,8 @@ import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
 import { Spinner } from "@workspace/ui/components/spinner"
 
+import { BulkGoalDialog, bulkUnitKey } from "@/features/goal-planning"
+import type { BulkGoalUnit } from "@/features/goal-planning"
 import { usePlayerDataSyncStatus } from "@/features/player-data-sync"
 import {
   TEAM_EDITOR_NAMESPACES,
@@ -73,6 +75,7 @@ import type { TeamsQuickFilters } from "./teams-toolbar"
 import { useTeamsTutorial } from "./teams-page.tutorial"
 import { useTeamStatus } from "../../model/teams/use-team-status"
 import type { TeamStatusItem } from "../../model/teams/use-team-status"
+import { useTeamGoalUnits } from "../../model/teams/use-team-goal-units"
 
 /** Per device, like the app's other quick filters (#638). */
 const TEAMS_MODE_STORAGE_KEY = storedPreference("teams", "mode")
@@ -235,7 +238,8 @@ function TeamsBody({
  * Mode and quick-filter chips, and optionally grouped by mode. As on the Goals board, every team
  * shows its position and a drag grip at its top left: dragging reorders the teams shown, among the
  * positions they hold (a filter or a section moves only its own teams). Each team shows its status
- * chips and its Edit and Delete buttons; opening it edits it too.
+ * chips and its Create goals, Edit and Delete buttons; opening it edits it too. Create goals opens
+ * the bulk goal dialog on the team's characters and Machines of War.
  */
 export function TeamsPage() {
   const { t, i18n } = useTranslation(["teams", "common"])
@@ -270,11 +274,15 @@ export function TeamsPage() {
   const reorder = useReorderTeams()
   const remove = useDeleteTeam()
   const [deleting, setDeleting] = useState<Team | null>(null)
+  // Create goals' units, taken when it opens; removing one changes only the dialog's list.
+  const [goalUnits, setGoalUnits] = useState<readonly BulkGoalUnit[]>([])
+  const [goalsOpen, setGoalsOpen] = useState(false)
 
   const teams = useMemo(() => teamsQuery.data?.teams ?? [], [teamsQuery.data])
   const rosterData = roster.status === "ready" ? roster.data : null
   const shared = useMemo(() => sharedUnitsByTeam(teams), [teams])
   const statusOf = useTeamStatus(shared, rosterData)
+  const toGoalUnits = useTeamGoalUnits(rosterData)
   // Moves happen only among the listed teams' positions (design D5).
   const byMode = useMemo(() => filterTeamsByMode(teams, mode), [teams, mode])
   const listed = useMemo(
@@ -314,8 +322,14 @@ export function TeamsPage() {
     () => ({
       onEdit: (team) => launcher.openTeamEditor({ team }),
       onDelete: (team) => setDeleting(team),
+      onCreateGoals: rosterData
+        ? (team) => {
+            setGoalUnits(toGoalUnits(team) ?? [])
+            setGoalsOpen(true)
+          }
+        : undefined,
     }),
-    [launcher]
+    [launcher, rosterData, toGoalUnits]
   )
 
   const confirmDelete = () => {
@@ -481,6 +495,18 @@ export function TeamsPage() {
       ) : null}
       {content}
       <TeamEditorHost launcher={launcher} teams={teams} />
+      <BulkGoalDialog
+        onCreated={() => setGoalUnits([])}
+        onOpenChange={setGoalsOpen}
+        onRemoveUnit={(key) =>
+          setGoalUnits((units) =>
+            units.filter((unit) => bulkUnitKey(unit) !== key)
+          )
+        }
+        open={goalsOpen}
+        source="team"
+        units={goalUnits}
+      />
       <ConfirmationDialog
         cancelLabel={t("delete.cancel")}
         confirmLabel={t("delete.confirm")}

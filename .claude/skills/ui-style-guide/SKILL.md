@@ -552,6 +552,21 @@ brings its own hover, focus and press styles, and lint rejects it in
   tab and the link's role. Put the stretched link inside the card and the
   `interactive-surface` hover on the card (rule 9).
 
+**Actions on a card or row.** Count the actions one card, table row or list
+row offers (a drag grip, a select checkbox and the card's own tap are not
+actions):
+
+- One or two: labelled `IconButton`s, always visible at the card's top right.
+- Three or more: one "…" menu instead, never icons beside a menu. The trigger
+  is `Button variant="ghost" size="icon-sm"` with `MoreHorizontal`, 48px on
+  touch (`pointer-coarse:size-12`), named "More actions for {name}". Every
+  item has an icon and a short verb label ("Create goals", "Edit team"); the
+  order is create or open first, then edit, then moves, then a separator and
+  the destructive item (`variant="destructive"`) last. A disabled item stays
+  listed with its reason on a muted second line (rule 8 Tooltips); an action
+  that can't apply yet (data not synced) is left out.
+- Examples: Goals board rows, My Game › Teams cards and rows, LRE team cards.
+
 ## Review checklist
 
 - [ ] Page has the standard header; settings (if any) is the labelled button at its right.
@@ -569,6 +584,7 @@ brings its own hover, focus and press styles, and lint rejects it in
 - [ ] Loading states follow rule 11: a `Skeleton` in the content's shape, `Spinner` in the pressed control, no home-made spinner and no bare "Loading…".
 - [ ] Status colours are tokens (rule 12); messages pick toast, `Alert` or `LocalReadFailure` by rule 13.
 - [ ] No raw `<button>`: `Button`, `Button variant="link"`, `IconButton` or `Pressable` (rule 14).
+- [ ] A card or row with three or more actions puts them all in one "…" menu (rule 14).
 - [ ] Numbers go through `useNumberFormat()` and dates through the shared date helpers (copy rule 11).
 - [ ] Tables follow rule 10: `Table` primitives for fixed-order or small tables, the shared `DataTable` for column sort, filter or paging; sortable headers set `aria-sort`.
 - [ ] Each overlay is the one rule 8 names for its job, with a title, a rule 8 footer and one of the three widths.

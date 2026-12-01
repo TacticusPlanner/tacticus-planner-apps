@@ -53,11 +53,16 @@
     "incursions": "Incursiones: {{names}}",
     "survival": "Supervivencia: {{name}}",
     "locked": "{{name}} (bloqueada)",
-    "editTeam": "Editar {{name}}",
     "drag": "Arrastra {{name}} para reordenar",
     "noUnits": "Sin unidades",
     "positionLabel": "Posición",
-    "deleteTeam": "Eliminar {{name}}"
+    "menu": {
+      "label": "Más acciones para {{name}}",
+      "createGoals": "Crear objetivos",
+      "createGoalsNoUnits": "Este equipo no tiene unidades",
+      "edit": "Editar equipo",
+      "delete": "Eliminar equipo"
+    }
   },
   "reorder": {
     "failed": "No se guardó tu nuevo orden. Inténtalo de nuevo.",
@@ -297,7 +302,7 @@
         },
         "card": {
           "title": "Un equipo",
-          "content": "Sus modos, personajes principales y flexibles, y sus Máquinas de Guerra. Un equipo que incumple una regla te dice cómo corregirlo."
+          "content": "Sus modos, personajes principales y flexibles, y sus Máquinas de Guerra. Desde su menú … creas objetivos para sus unidades, lo editas o lo eliminas. Un equipo que incumple una regla te dice cómo corregirlo."
         },
         "reorder": {
           "title": "Ordenar tus equipos",

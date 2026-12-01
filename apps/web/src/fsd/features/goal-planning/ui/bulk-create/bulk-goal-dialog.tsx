@@ -30,6 +30,7 @@ import type {
 import type { BulkUnitStatus } from "../../model/bulk-create/bulk-goal-submit"
 import { useBulkGoalForm } from "../../model/bulk-create/use-bulk-goal-form"
 import { useBulkGoalSubmit } from "../../model/bulk-create/use-bulk-goal-submit"
+import type { BulkGoalSource } from "../../model/bulk-create/use-bulk-goal-submit"
 import { GoalProjectsField } from "../projects/goal-projects-field"
 import { BulkPlannedGoalRows } from "./bulk-planned-goal-rows"
 
@@ -44,6 +45,7 @@ const STATUS_ICON = { pending: CircleDashed, done: Check, failed: X } as const
  * Creates goals for every selected unit with one shared target (goal-creation-entry-points spec):
  * the targets and project, each unit's plan (goals and skips, removable), then each unit's status
  * with Retry failed. `onCreated` runs when the player closes it after every unit succeeded.
+ * `source` names the entry point in the run's analytics event.
  */
 export function BulkGoalDialog({
   open,
@@ -51,14 +53,16 @@ export function BulkGoalDialog({
   units,
   onRemoveUnit,
   onCreated,
+  source = "collection",
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   units: readonly BulkGoalUnit[]
   onRemoveUnit: (key: string) => void
   onCreated: () => void
+  source?: BulkGoalSource
 }) {
-  const submit = useBulkGoalSubmit()
+  const submit = useBulkGoalSubmit(source)
   // The plans as sent, with their projects: the goals list refreshes after each run, which would
   // re-plan sent units as "already a goal".
   const [sent, setSent] = useState<SentPlans | null>(null)

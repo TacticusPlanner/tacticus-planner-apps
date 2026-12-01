@@ -53,11 +53,16 @@
     "incursions": "Incursions: {{names}}",
     "survival": "Survival: {{name}}",
     "locked": "{{name}} (locked)",
-    "editTeam": "Edit {{name}}",
     "drag": "Drag {{name}} to reorder",
     "noUnits": "No units",
     "positionLabel": "Position",
-    "deleteTeam": "Delete {{name}}"
+    "menu": {
+      "label": "More actions for {{name}}",
+      "createGoals": "Create goals",
+      "createGoalsNoUnits": "This team has no units",
+      "edit": "Edit team",
+      "delete": "Delete team"
+    }
   },
   "reorder": {
     "failed": "Your new order wasn't saved. Try again.",
@@ -297,7 +302,7 @@
         },
         "card": {
           "title": "A team",
-          "content": "Its modes, core and flex characters, and Machines of War. A team that breaks a rule says how to fix it."
+          "content": "Its modes, core and flex characters, and Machines of War. Its … menu creates goals for its units, edits it or deletes it. A team that breaks a rule says how to fix it."
         },
         "reorder": {
           "title": "Order your teams",
