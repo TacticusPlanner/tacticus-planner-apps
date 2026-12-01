@@ -1644,6 +1644,20 @@ describe("CollectionPage faction grouping", () => {
     expect(await screen.findByRole("tooltip")).toHaveTextContent(
       "Tiers follow the Rarity, Rank and Abilities sorts."
     )
+    // The Tier choice is kept while blocked, so a sort with tiers brings the sections back.
+    expect(screen.getByTestId("location")).toHaveTextContent("group=tier")
+
+    const sort = screen.getByRole("combobox", { name: "Sort: Shards" })
+    sort.focus()
+    fireEvent.keyDown(sort, { key: "Enter" })
+    fireEvent.click(screen.getByRole("option", { name: "Rank" }))
+
+    expect(within(groupBy).getByRole("radio", { name: "Tier" })).toBeChecked()
+    expect(
+      screen
+        .getAllByTestId("collection-tier-group")
+        .map((section) => section.getAttribute("data-tier"))
+    ).toEqual(["rarity:Mythic", "rarity:Epic", "locked"])
   })
 
   it.each([
