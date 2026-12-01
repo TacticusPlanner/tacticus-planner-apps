@@ -53,13 +53,16 @@
     "incursions": "Incursions: {{names}}",
     "survival": "Überleben: {{name}}",
     "locked": "{{name}} (gesperrt)",
-    "editTeam": "{{name}} bearbeiten",
     "drag": "{{name}} zum Sortieren ziehen",
     "noUnits": "Keine Einheiten",
     "positionLabel": "Position",
-    "deleteTeam": "{{name}} löschen",
-    "createGoals": "Ziele für {{name}} erstellen",
-    "createGoalsNoUnits": "Dieses Team hat keine Einheiten"
+    "menu": {
+      "label": "Weitere Aktionen für {{name}}",
+      "createGoals": "Ziele erstellen",
+      "createGoalsNoUnits": "Dieses Team hat keine Einheiten",
+      "edit": "Team bearbeiten",
+      "delete": "Team löschen"
+    }
   },
   "reorder": {
     "failed": "Deine neue Reihenfolge wurde nicht gespeichert. Versuche es erneut.",
@@ -299,7 +302,7 @@
         },
         "card": {
           "title": "Ein Team",
-          "content": "Seine Modi, Kern- und Flex-Charaktere und Kriegsmaschinen. Erstelle Ziele für seine Einheiten, bearbeite oder lösche es. Ein Team, das gegen eine Regel verstößt, sagt dir, wie du es behebst."
+          "content": "Seine Modi, Kern- und Flex-Charaktere und Kriegsmaschinen. Über sein …-Menü erstellst du Ziele für seine Einheiten, bearbeitest oder löschst es. Ein Team, das gegen eine Regel verstößt, sagt dir, wie du es behebst."
         },
         "reorder": {
           "title": "Teams sortieren",

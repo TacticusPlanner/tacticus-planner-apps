@@ -1,6 +1,13 @@
 import { useTranslation } from "react-i18next"
-import { Pencil, Target, Trash2 } from "lucide-react"
-import { IconButton } from "@workspace/ui/components/icon-button"
+import { MoreHorizontal, Pencil, Target, Trash2 } from "lucide-react"
+import { Button } from "@workspace/ui/components/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu"
 import { cn } from "@workspace/ui/lib/utils"
 
 import type { Team } from "@/entities/team"
@@ -17,9 +24,9 @@ export interface TeamActions {
 }
 
 /**
- * A team's Create goals, Edit and Delete, always visible on its card or row as labelled icon
- * buttons (32px with a mouse, 48px on touch). Create goals is disabled for a team with no units and
- * hidden until the roster has synced. Edit is the only way into the editor; Delete asks first.
+ * A team's "…" menu on its card or row (32px with a mouse, 48px on touch): Create goals, Edit,
+ * then a destructive Delete. Create goals is disabled, with its reason, for a team with no units
+ * and left out until the roster has synced. Edit is the only way into the editor; Delete asks first.
  */
 export function TeamActionButtons({
   team,
@@ -31,47 +38,57 @@ export function TeamActionButtons({
   className?: string
 }) {
   const { t } = useTranslation("teams")
-  const edit = t("card.editTeam", { name: team.name })
-  const remove = t("card.deleteTeam", { name: team.name })
-  const createGoals = t("card.createGoals", { name: team.name })
   const { onCreateGoals } = actions
+  const hasUnits = teamHasGoalUnits(team)
   return (
     <span
       className={cn("relative z-10 flex shrink-0 items-center", className)}
       data-testid="team-actions"
     >
-      {onCreateGoals ? (
-        <IconButton
-          className="text-muted-foreground hover:text-foreground pointer-coarse:size-12"
-          disabledReason={
-            teamHasGoalUnits(team) ? undefined : t("card.createGoalsNoUnits")
-          }
-          label={createGoals}
-          onClick={() => onCreateGoals(team)}
-          size="icon-sm"
-          type="button"
-        >
-          <Target />
-        </IconButton>
-      ) : null}
-      <IconButton
-        className="text-muted-foreground hover:text-foreground pointer-coarse:size-12"
-        label={edit}
-        onClick={() => actions.onEdit(team)}
-        size="icon-sm"
-        type="button"
-      >
-        <Pencil />
-      </IconButton>
-      <IconButton
-        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive pointer-coarse:size-12"
-        label={remove}
-        onClick={() => actions.onDelete(team)}
-        size="icon-sm"
-        type="button"
-      >
-        <Trash2 />
-      </IconButton>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            aria-label={t("card.menu.label", { name: team.name })}
+            className="text-muted-foreground hover:text-foreground pointer-coarse:size-12"
+            data-testid="team-actions-trigger"
+            size="icon-sm"
+            variant="ghost"
+          >
+            <MoreHorizontal />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {onCreateGoals ? (
+            <DropdownMenuItem
+              disabled={!hasUnits}
+              onSelect={() => onCreateGoals(team)}
+            >
+              <Target />
+              {/* A disabled item names its reason on a second line: menus have no hover hint. */}
+              <span className="grid">
+                {t("card.menu.createGoals")}
+                {hasUnits ? null : (
+                  <span className="text-xs text-muted-foreground">
+                    {t("card.menu.createGoalsNoUnits")}
+                  </span>
+                )}
+              </span>
+            </DropdownMenuItem>
+          ) : null}
+          <DropdownMenuItem onSelect={() => actions.onEdit(team)}>
+            <Pencil />
+            {t("card.menu.edit")}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            onSelect={() => actions.onDelete(team)}
+            variant="destructive"
+          >
+            <Trash2 />
+            {t("card.menu.delete")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </span>
   )
 }
