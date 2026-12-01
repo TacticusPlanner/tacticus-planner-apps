@@ -903,6 +903,12 @@
     },
     "calendar": {
       "title": "Calendario de eventos"
+    },
+    "survey": {
+      "title": "Ayúdanos a dar forma a la V2",
+      "body": "Cuéntanos qué te mantiene en la V1, qué funciona en la V2 y qué deberíamos arreglar primero. Lleva entre 5 y 10 minutos.",
+      "open": "Responder la encuesta",
+      "dismiss": "Descartar"
     }
   },
   "guild": {

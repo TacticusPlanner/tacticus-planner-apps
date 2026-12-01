@@ -903,6 +903,12 @@
     },
     "calendar": {
       "title": "Calendrier des événements"
+    },
+    "survey": {
+      "title": "Aidez-nous à façonner la V2",
+      "body": "Dites-nous ce qui vous retient sur la V1, ce qui fonctionne dans la V2 et ce que nous devrions corriger en priorité. Comptez 5 à 10 minutes.",
+      "open": "Répondre au sondage",
+      "dismiss": "Masquer"
     }
   },
   "guild": {
