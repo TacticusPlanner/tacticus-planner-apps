@@ -206,7 +206,7 @@ describe("useCollectionView", () => {
     await seedSyncedRoster()
     const { result } = renderCollectionView(
       { ...defaultCollectionQuery, teams: ["raid"] },
-      { status: "error" }
+      { status: "unavailable" }
     )
     await waitFor(() => expect(result.current.status).toBe("ready"))
     expect(ready(result.current)?.view).toMatchObject({

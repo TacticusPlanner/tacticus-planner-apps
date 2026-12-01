@@ -190,13 +190,14 @@ export function useCollectionView(
   const quickStatus = query.quick ? quickFilters[query.quick] : undefined
   const teamsStatus = query.teams.length > 0 ? teams.status : undefined
   // A quick filter that cannot be offered does not narrow the list; one still loading holds it.
-  // Picked teams that could not be read do not narrow it either; while they load they hold it.
+  // Picked teams that are unavailable (signed out, unreadable) do not narrow it either; while they
+  // load they hold it.
   const effectiveQuery = useMemo(() => {
     const quickDropped =
       query.quick !== null &&
       quickStatus !== "available" &&
       quickStatus !== "loading"
-    const teamsDropped = teamsStatus === "error"
+    const teamsDropped = teamsStatus === "unavailable"
     if (!quickDropped && !teamsDropped) return query
     return {
       ...query,

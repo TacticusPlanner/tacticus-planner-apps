@@ -5,21 +5,22 @@ import { useTeams } from "@/entities/team"
 import type { Team } from "@/entities/team"
 
 /**
- * The player's teams for Collection's Teams filter: `loading` while they are read, `error` when
- * they could not be (the filter is then not offered or applied), and `ready` with none for a guest.
+ * The player's teams for Collection's Teams filter: `loading` while they are read, `unavailable`
+ * signed out or when they could not be read (the filter is then neither offered nor applied, but
+ * `?team=` is kept: sign-in can still be starting up on a reload), else `ready`.
  */
 export type CollectionTeamsState =
   | { status: "loading" }
-  | { status: "error" }
+  | { status: "unavailable" }
   | { status: "ready"; teams: readonly Team[] }
 
-export const NO_TEAMS: CollectionTeamsState = { status: "ready", teams: [] }
+export const NO_TEAMS: CollectionTeamsState = { status: "unavailable" }
 
 export interface CollectionTeams {
   state: CollectionTeamsState
-  /** The teams the filter offers: none while they load or could not be read. */
+  /** The teams the filter offers: none until they are read. */
   offered: readonly Team[]
-  /** Their ids, which `?team=` is checked against; `undefined` until they are known. */
+  /** Their ids, which `?team=` is checked against; `undefined` until they are read. */
   ids: readonly string[] | undefined
 }
 
@@ -32,7 +33,7 @@ export function useCollectionTeams(): CollectionTeams {
       ? NO_TEAMS
       : data
         ? { status: "ready", teams: data.teams }
-        : { status: isError ? "error" : "loading" }
+        : { status: isError ? "unavailable" : "loading" }
     const offered = state.status === "ready" ? state.teams : []
     return {
       state,

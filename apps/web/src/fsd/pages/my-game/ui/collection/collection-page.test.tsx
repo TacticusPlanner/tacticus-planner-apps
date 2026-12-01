@@ -53,13 +53,15 @@ vi.mock("../../model/use-collection-view", () => ({
 
 // The player's teams; the default is a guest's (none).
 const teamsState = vi.hoisted(() => ({
-  current: { status: "ready", teams: [] } as CollectionTeamsState,
+  current: { status: "unavailable" } as CollectionTeamsState,
 }))
 vi.mock("../../model/use-collection-teams", () => ({
   useCollectionTeams: () => {
     const state = teamsState.current
     const offered = state.status === "ready" ? state.teams : []
-    return { state, offered, ids: offered.map((team) => team.id) }
+    const ids =
+      state.status === "ready" ? offered.map((team) => team.id) : undefined
+    return { state, offered, ids }
   },
 }))
 
@@ -296,15 +298,20 @@ function ready(
     view: buildCollectionView(catalog, roster, labels),
   }
   viewState.current = state
-  viewState.build = (query) => ({
-    ...state,
-    view: buildCollectionView(catalog, roster, labels, query, {
-      teams:
-        teamsState.current.status === "ready"
-          ? teamsState.current.teams
-          : undefined,
-    }),
-  })
+  // Like the real hook, teams that are not read do not narrow the list.
+  viewState.build = (query) => {
+    const teams = teamsState.current
+    return {
+      ...state,
+      view: buildCollectionView(
+        catalog,
+        roster,
+        labels,
+        teams.status === "ready" ? query : { ...query, teams: [] },
+        { teams: teams.status === "ready" ? teams.teams : undefined }
+      ),
+    }
+  }
 }
 
 const synced: CollectionRoster = {
@@ -328,7 +335,7 @@ beforeEach(() => {
   msal.loginRedirect.mockReset().mockResolvedValue(undefined)
   msal.authenticated = false
   compareState.current = { mode: "off" }
-  teamsState.current = { status: "ready", teams: [] }
+  teamsState.current = { status: "unavailable" }
   // The shared sign-in request reads the API scope when a button spreads it.
   vi.stubEnv("VITE_API_SCOPE", "api://test/access_as_user")
 })
@@ -1071,6 +1078,15 @@ describe("CollectionPage Teams filter", () => {
     expect(screen.getAllByRole("link")).toHaveLength(1)
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }))
     expect(screen.getAllByRole("link")).toHaveLength(4)
+  })
+
+  it("keeps a team link while signed out (sign-in may still be starting) without applying it", () => {
+    teamsState.current = { status: "unavailable" }
+    ready(synced)
+    renderPage(1280, "/my-game/collection?team=arena")
+
+    expect(screen.getAllByRole("link")).toHaveLength(4)
+    expect(screen.getByTestId("location")).toHaveTextContent("?team=arena")
   })
 
   it("leaves the Team filter out for a player without teams", () => {

@@ -161,7 +161,7 @@ export interface CollectionQueryState {
  * values are dropped from the URL (a list keeps its valid items) and a backwards range is swapped.
  * `options` validates the values only the catalog knows; while it is `undefined` (catalog loading)
  * those raw values are kept and not applied yet. `teamIds` (the player's teams) validates `?team=`
- * the same way: `undefined` while they load keeps the ids, `[]` (signed out) drops them. The last selected sort, view and grouping are
+ * the same way: `undefined` until they are read (loading, signed out) keeps the ids. The last selected sort, view and grouping are
  * remembered in this browser and apply when the URL carries none; a value arriving in a link is
  * shown without being remembered. The quick filter is remembered in this browser only, not in the
  * URL.

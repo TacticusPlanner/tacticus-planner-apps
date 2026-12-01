@@ -252,7 +252,7 @@ describe("useCollectionQuery", () => {
       expect(result.current.location.search).toBe("?team=team-a,later")
     })
 
-    it("drops every team for a player with none (signed out)", () => {
+    it("drops every team for a player with none", () => {
       const { result } = renderAt("/my-game/collection?team=team-a&kind=mow", {
         teamIds: [],
       })
