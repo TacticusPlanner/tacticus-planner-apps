@@ -54,7 +54,7 @@ export interface LeaderboardFilterInput {
 
 /** Keeps the rows whose localized name, another of the unit's names or faction name matches the
  *  search, as the Master table's search does (`matchesUnitSearch`). */
-export function searchLeaderboard<Row extends { unit: LegendaryEventUnit }>(
+function searchLeaderboard<Row extends { unit: LegendaryEventUnit }>(
   rows: readonly Row[],
   {
     query,
