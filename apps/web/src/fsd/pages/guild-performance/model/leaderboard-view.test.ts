@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { byRarityThenSet, encounterRows } from "./leaderboard-view"
+import {
+  byEncounterHighestFirst,
+  encounterRows,
+  highestFirst,
+} from "./leaderboard-view"
 
 const enemy = (
   difficulty: "Legendary" | "Mythic",
@@ -14,7 +18,7 @@ const enemy = (
 })
 
 describe("encounterRows", () => {
-  it("puts the highest rarity first, a rarity's sets in fight order, each as left prime, boss, right prime", () => {
+  it("puts the highest set first, each as left prime, boss, right prime", () => {
     const rows = encounterRows([
       enemy("Legendary", 1, 0),
       enemy("Legendary", 0, 2),
@@ -27,8 +31,8 @@ describe("encounterRows", () => {
       rows.map((row) => [row.left?.id, row.boss?.id, row.right?.id])
     ).toEqual([
       [undefined, "Mythic-0-0", undefined],
-      ["Legendary-0-1", "Legendary-0-0", "Legendary-0-2"],
       [undefined, "Legendary-1-0", undefined],
+      ["Legendary-0-1", "Legendary-0-0", "Legendary-0-2"],
     ])
   })
 
@@ -40,20 +44,40 @@ describe("encounterRows", () => {
   })
 })
 
-describe("byRarityThenSet", () => {
-  it("sorts Mythic before Legendary, then by set", () => {
+describe("highestFirst", () => {
+  it("sorts the highest set first: Mythic before Legendary, the higher set first", () => {
     const sorted = [
       enemy("Legendary", 1, 0),
       enemy("Mythic", 2, 0),
       enemy("Legendary", 0, 0),
       enemy("Mythic", 0, 0),
-    ].toSorted(byRarityThenSet)
+    ].toSorted(highestFirst)
+
+    expect(sorted.map((item) => item.id)).toEqual([
+      "Mythic-2-0",
+      "Mythic-0-0",
+      "Legendary-1-0",
+      "Legendary-0-0",
+    ])
+  })
+})
+
+describe("byEncounterHighestFirst", () => {
+  it("puts the highest set first, each boss before its primes", () => {
+    const sorted = [
+      enemy("Legendary", 3, 2),
+      enemy("Legendary", 4, 0),
+      enemy("Legendary", 3, 0),
+      enemy("Mythic", 0, 1),
+      enemy("Mythic", 0, 0),
+    ].toSorted(byEncounterHighestFirst)
 
     expect(sorted.map((item) => item.id)).toEqual([
       "Mythic-0-0",
-      "Mythic-2-0",
-      "Legendary-0-0",
-      "Legendary-1-0",
+      "Mythic-0-1",
+      "Legendary-4-0",
+      "Legendary-3-0",
+      "Legendary-3-2",
     ])
   })
 })

@@ -59,3 +59,8 @@
 
 - [x] 11.1 Replace the boss × rarity grid with the set picker (`BossSetPicker`): a row per rarity, the highest first, a chip per fought set led by its code (M1, L4) over the portrait and name, rarity labels toggling their row, and the presets The loop, Legendary + Mythic and Clear; used by Filters and the Raid defaults Custom pick; strings in every locale; verify the picker tests and the defaults card test
 - [x] 11.2 Verify the picker on the local stack in the Filters dialog at desktop width and as the sheet at 420px
+
+## 12. Order and defaults
+
+- [x] 12.1 Loops cards in fight order left to right; Leaderboard rows and the Damage encounter list the highest set first, each boss before its primes; verify the model tests
+- [x] 12.2 Default Encounters to All (with the API change), and read the third options "Boss + primes" and "Battle + bombs" in every locale; verify the filter, summary and page tests

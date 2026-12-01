@@ -8,7 +8,7 @@ import type {
 /** The API's automatic filter, and the guild's default filters until a leader changes them. */
 export const AUTOMATIC_FILTER: GuildRaidFilterRequest = {
   bosses: null,
-  encounters: "Boss",
+  encounters: "All",
   damage: "Battle",
   kills: "Exclude",
 }

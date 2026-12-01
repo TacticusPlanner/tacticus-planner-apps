@@ -39,7 +39,7 @@ describe("FilterSummary", () => {
     expect(line).toHaveTextContent(/^guildPerformance:summary\.default/)
     expect(line).toHaveTextContent("guildPerformance:summary.parts.loop")
     expect(line).toHaveTextContent(
-      "guildPerformance:summary.parts.encounters.Boss"
+      "guildPerformance:summary.parts.encounters.All"
     )
   })
 
@@ -88,7 +88,7 @@ describe("FilterSummary", () => {
       <FilterSummary
         appliedBosses={[]}
         base={DEFAULT_FILTER}
-        filter={{ ...DEFAULT_FILTER, encounters: "All", kills: "Include" }}
+        filter={{ ...DEFAULT_FILTER, encounters: "Primes", kills: "Include" }}
         onChange={onChange}
       />
     )
@@ -98,7 +98,7 @@ describe("FilterSummary", () => {
     await userEvent.click(chips[1]!)
     expect(onChange).toHaveBeenCalledWith({
       ...DEFAULT_FILTER,
-      encounters: "All",
+      encounters: "Primes",
     })
   })
 

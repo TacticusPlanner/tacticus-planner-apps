@@ -60,6 +60,7 @@ const SAME_AS_ENGLISH = new Set([
   "damage.detailCaption",
   "damage.raritySet",
   "damage.slot.boss",
+  "filters.encounter.All",
   "filters.encounter.Boss",
   "filters.encounter.Primes",
   "filters.code.Common",

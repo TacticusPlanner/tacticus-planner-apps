@@ -735,7 +735,7 @@ describe("Guild default filters", () => {
 
     expect(await screen.findByTestId("gp-dmg-totals")).toBeInTheDocument()
     expect(api.summary.mock.calls[0]?.[0]).toMatchObject({
-      query: { encounters: "Boss", damage: "Battle", kills: "Exclude" },
+      query: { encounters: "All", damage: "Battle", kills: "Exclude" },
     })
   })
 })

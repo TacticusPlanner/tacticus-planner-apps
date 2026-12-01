@@ -81,13 +81,13 @@
     "encounter": {
       "Boss": "Boss",
       "Primes": "Primes",
-      "All": "Alle"
+      "All": "Boss + Primes"
     },
     "damage": "Schaden",
     "damageType": {
       "Battle": "Kampf",
       "Bomb": "Bombe",
-      "All": "Alle"
+      "All": "Kampf + Bomben"
     },
     "kills": "Todesstöße einbeziehen",
     "code": {

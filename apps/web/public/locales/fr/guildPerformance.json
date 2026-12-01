@@ -81,13 +81,13 @@
     "encounter": {
       "Boss": "Boss",
       "Primes": "Primes",
-      "All": "Toutes"
+      "All": "Boss + primes"
     },
     "damage": "Dégâts",
     "damageType": {
       "Battle": "Combat",
       "Bomb": "Bombe",
-      "All": "Tous"
+      "All": "Combat + bombes"
     },
     "kills": "Inclure les coups de grâce",
     "code": {

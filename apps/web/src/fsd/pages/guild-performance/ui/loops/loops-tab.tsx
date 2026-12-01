@@ -51,7 +51,6 @@ import type {
   LoopMetric,
   LoopModifiers,
 } from "../../model/loops-view"
-import { byRarityThenSet } from "../../model/leaderboard-view"
 import { OwnOnlyNote } from "../performance-states"
 
 const METRICS: readonly LoopMetric[] = [
@@ -176,12 +175,12 @@ export function LoopsTab() {
         <p className="text-xs text-muted-foreground">
           {t("loops.atAGlanceNote")}
         </p>
-        {/* Side by side, the highest rarity first: the loop's bosses compare across in one row. */}
+        {/* Side by side in fight order (L4, L5, M1 ...): the loop's bosses compare across in one row. */}
         <div
           className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] md:overflow-visible md:px-0 md:pb-0"
           data-testid="gp-loops-cards"
         >
-          {cards.toSorted(byRarityThenSet).map((card, index) => (
+          {cards.map((card, index) => (
             <LoopCard
               card={card}
               count={count}

@@ -12,7 +12,8 @@ The Guild Raid pages open on Damage with the API's automatic filter for everyone
 - **First page:** `/guild/raid` opens the caller's role group's first page. A page the app has not built yet opens Damage.
 - **Default filters:** a Guild Raid page with no filter in its URL uses the guild's default filters instead of the API's automatic pick. The filter count, the "Default view" summary line and Reset all measure against that default.
 - **Loop and enemy positions (with the API change):** the API's automatic pick becomes the loop (the season's five highest sets), and an enemy is keyed by its position instead of its unit, so Silent King's two Menhir primes are two enemies. The web keys enemies by `<Difficulty>:<set>:<encounterIndex>` and words Automatic as "the loop".
-- **Leaderboard and Loops layout:** Leaderboard shows one row per boss set (left prime, boss, right prime), the highest rarity first. Loops shows the pick's boss cards side by side, the highest rarity first, with compact loop rows; on mobile they scroll sideways.
+- **Leaderboard and Loops layout:** Leaderboard shows one row per boss set (left prime, boss, right prime). Loops shows the pick's boss cards side by side with compact loop rows; on mobile they scroll sideways.
+- **Order and defaults:** Loops reads in fight order left to right (L4, L5, M1, M2, M3); Leaderboard and the Damage encounter list read the highest set first (M3 at the top). Encounters defaults to boss and primes, and the third Encounters and Damage options read "Boss + primes" and "Battle + bombs" instead of "All".
 - **Loops dialog:** the boss dialog on Loops shows the season's modifiers under the boss and each prime, and hides empty ones.
 - **Shared filter pieces:** the boss × rarity grid and the filter body move from `pages/guild-performance` to a new `features/guild-raid-filters`, so Guild Settings can reuse them.
 - **Tour and strings:** Guild Settings' tour gains a step per card. The new strings come in en, de, es and fr.
@@ -25,7 +26,7 @@ The Guild Raid pages open on Damage with the API's automatic filter for everyone
 
 ### Modified Capabilities
 
-- `guild-performance-leaderboard`, `guild-performance-loops` and `guild-performance-shell` (from `guild-performance-slice-5`, which archives first): the set rows, the card order, the side-by-side Loops cards, and the boss picker by position (a row per rarity, a chip per set led by its code).
+- `guild-performance-damage`, `guild-performance-leaderboard`, `guild-performance-loops` and `guild-performance-shell` (from `guild-performance-slice-5`, which archives first): the set rows, the card order, the side-by-side Loops cards, and the boss picker by position (a row per rarity, a chip per set led by its code).
 
 The first page and the default filters refine `guild-performance-shell` from the in-flight change `guild-performance-slice-5`, which is not in the main specs yet. They are written here as new requirements, and design.md says which shell defaults they replace.
 

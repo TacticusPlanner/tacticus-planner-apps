@@ -4,7 +4,7 @@
 
 The Leaderboard tab SHALL answer "What are the best single hits on each boss, and which teams landed them?" from the summary's `enemies[].topHits`. A control bar SHALL hold a Boss top N stepper (1–5, default 5), a Prime top N stepper (1–5, default 3), the note "Max 5 per encounter", and "6 bosses · 12 primes from your boss pick". The tab SHALL have no boss control of its own; the shell's pick decides the cards.
 
-The cards SHALL come the highest rarity first and a rarity's sets in fight order (Mythic 1, 2, 3, then Legendary 1 to 5). With primes in the filter, each boss set SHALL be one row as it stands in the game: left prime, boss, right prime, three across on desktop; a slot with no hits in the filter keeps its column empty. Two primes with the same unit (Silent King's two Menhirs) SHALL be two cards. With no prime in the filter, the boss cards SHALL sit under a "Bosses" heading, three across on desktop.
+The cards SHALL come the highest set first, top to bottom: Mythic 3, 2, 1, then Legendary 5 down to 1. With primes in the filter, each boss set SHALL be one row as it stands in the game: left prime, boss, right prime, three across on desktop; a slot with no hits in the filter keeps its column empty. Two primes with the same unit (Silent King's two Menhirs) SHALL be two cards. With no prime in the filter, the boss cards SHALL sit under a "Bosses" heading, three across on desktop.
 
 A card SHALL show the encounter icon, name, rarity, set and HP, and a capture button. Its rows show a rank badge (gold, silver, bronze for 1–3, then neutral), the label with a "You" chip, a team strip (18px) or "Team hidden", and damage. A faint bar behind each row shows its share of the card's top hit. Ties SHALL share a rank. A card shows only real rows, and a card with no hits in the filter SHALL be left out.
 
@@ -18,4 +18,4 @@ A card SHALL show the encounter icon, name, rarity, set and HP, and a capture bu
 
 - **GIVEN** the filter's encounters are All and Mythic 2 is Silent King with Menhir as both primes
 - **WHEN** a member opens Leaderboard on desktop
-- **THEN** the Mythic 2 row reads Menhir (left prime), Silent King, Menhir (right prime), each with its own hits, and it sits above every Legendary row
+- **THEN** the Mythic 2 row reads Menhir (left prime), Silent King, Menhir (right prime), each with its own hits, below the Mythic 3 row and above every Legendary row

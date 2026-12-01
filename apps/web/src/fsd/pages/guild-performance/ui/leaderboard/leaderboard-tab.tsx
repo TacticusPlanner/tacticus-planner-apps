@@ -22,8 +22,8 @@ import { CaptureButton, NumberStepper } from "@/shared/ui"
 import { usePerformanceContext } from "../../model/performance-context"
 import { enemyKey } from "../../model/damage-view"
 import {
-  byRarityThenSet,
   encounterRows,
+  highestFirst,
   placements,
   shareOfBest,
 } from "../../model/leaderboard-view"
@@ -32,8 +32,8 @@ import { EmptyFilter } from "../performance-states"
 const MAX = 5
 
 /**
- * Leaderboard (spec: guild-performance-leaderboard): the best hits per encounter, the highest rarity
- * first, one row per boss set as it stands in the game (left prime, boss, right prime). With no prime in
+ * Leaderboard (spec: guild-performance-leaderboard): the best hits per encounter, the highest set
+ * first (M3 at the top), one row per boss set as it stands in the game (left prime, boss, right prime). With no prime in
  * the data, or on a phone until the primes are shown, the bosses alone.
  */
 export function LeaderboardTab() {
@@ -59,7 +59,7 @@ export function LeaderboardTab() {
   const withHits = enemies.filter((enemy) => topOf(enemy).length > 0)
   const bosses = withHits
     .filter((enemy) => enemy.encounterIndex === 0)
-    .toSorted(byRarityThenSet)
+    .toSorted(highestFirst)
   const primes = withHits.filter((enemy) => enemy.encounterIndex > 0)
 
   if (withHits.length === 0) {

@@ -21,11 +21,17 @@ type Encounter = {
 
 type BossSet = { difficulty: GuildRaidDifficulty; set: number }
 
-/** The highest rarity first, then a rarity's sets in fight order. */
-export function byRarityThenSet(a: BossSet, b: BossSet): number {
+/** The highest set first: the highest rarity, then its highest set (M3, M2, M1, L5, L4 ...). */
+export function highestFirst(a: BossSet, b: BossSet): number {
   const byRarity =
     DIFFICULTIES.indexOf(b.difficulty) - DIFFICULTIES.indexOf(a.difficulty)
-  return byRarity === 0 ? a.set - b.set : byRarity
+  return byRarity === 0 ? b.set - a.set : byRarity
+}
+
+/** The highest set first, each set's boss before its left and right primes (the Damage encounter list). */
+export function byEncounterHighestFirst(a: Encounter, b: Encounter): number {
+  const bySet = highestFirst(a, b)
+  return bySet === 0 ? a.encounterIndex - b.encounterIndex : bySet
 }
 
 /** One boss set as it stands in the game: left prime, boss, right prime. A slot without hits is null. */
@@ -36,7 +42,7 @@ export type EncounterRow<T> = {
   right: T | null
 }
 
-/** The encounters as one row per boss set, the highest rarity first (encounter 0 is the boss, 1 and 2 its primes). */
+/** The encounters as one row per boss set, the highest set first (encounter 0 is the boss, 1 and 2 its primes). */
 export function encounterRows<T extends Encounter>(
   encounters: readonly T[]
 ): EncounterRow<T>[] {
@@ -58,6 +64,6 @@ export function encounterRows<T extends Encounter>(
     rows.set(key, row)
   }
   return [...rows.values()]
-    .toSorted(byRarityThenSet)
+    .toSorted(highestFirst)
     .map(({ key, left, boss, right }) => ({ key, left, boss, right }))
 }

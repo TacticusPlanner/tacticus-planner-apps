@@ -33,6 +33,7 @@ import {
   rarityLines,
   selectHits,
 } from "../../model/damage-view"
+import { byEncounterHighestFirst } from "../../model/leaderboard-view"
 import { EmptyFilter, OwnOnlyNote } from "../performance-states"
 import { HitCardFrame, HitList } from "./hit-table"
 
@@ -82,7 +83,7 @@ export function DamageTab() {
         )}
       >
         <EncounterList
-          enemies={enemies}
+          enemies={enemies.toSorted(byEncounterHighestFirst)}
           onSelect={(key) => setView({ encounter: key })}
           ownRow={flags.level === "ownOnly" ? ownRow : null}
           overall={summary.overall}

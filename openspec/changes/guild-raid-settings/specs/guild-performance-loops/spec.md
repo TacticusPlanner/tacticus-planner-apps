@@ -9,7 +9,7 @@
 
 The Loops tab SHALL answer "How many tokens did each boss cost, loop by loop, and are we getting faster?" from the summary's `loops`. Those count Legendary and Mythic only, season-wide, ignoring the encounters, damage and kills filters; the boss pick still chooses which boss cards show. With the automatic pick that is the loop, the season's five highest sets, so the sets fought only on the first pass (Legendary 1 to 3 today) have no card. A control bar SHALL hold the Metric (Tokens · Efficiency · Players · Bombs), the Bar scale (All bosses · Per boss, default All bosses), the legend (left prime, boss and right prime colours; killed, alive and skipped marks), and a definition line that changes with the metric.
 
-"Season at a glance" SHALL show one card per boss, side by side in one row on desktop, the highest rarity first and a rarity's sets in fight order (Mythic 1, 2, 3, then Legendary 4, 5). The card header is a button that opens the boss dialog and shows the boss's name over its rarity and set. Each loop row shows its label (with an amber "NOW" on the running loop) and its value on one line, then a bar and three outcome marks (left prime, boss, right prime; filled = killed, ring = alive, dash = skipped, none = not started). The running loop is the last loop of a live season, and its bar is striped. A loop that never reached the boss's set reads "Not reached in this loop".
+"Season at a glance" SHALL show one card per boss, side by side in one row on desktop, in fight order from left to right (Legendary 4, 5, then Mythic 1, 2, 3). The card header is a button that opens the boss dialog and shows the boss's name over its rarity and set. Each loop row shows its label (with an amber "NOW" on the running loop) and its value on one line, then a bar and three outcome marks (left prime, boss, right prime; filled = killed, ring = alive, dash = skipped, none = not started). The running loop is the last loop of a live season, and its bar is striped. A loop that never reached the boss's set reads "Not reached in this loop".
 
 | Metric     | Bar                                                 | Value                                     |
 | ---------- | --------------------------------------------------- | ----------------------------------------- |
@@ -32,7 +32,7 @@ Assumptions: a raid token is one battle hit and bombs spend none; primes are opt
 
 - **GIVEN** a season whose loop is Mythic 3 to Legendary 4 and the automatic pick
 - **WHEN** a member opens Loops on desktop
-- **THEN** five cards sit in one row, Mythic 1, 2, 3, then Legendary 4, 5, and there is no card for Legendary 1 to 3
+- **THEN** five cards sit in one row, Legendary 4, 5, then Mythic 1, 2, 3, and there is no card for Legendary 1 to 3
 
 ### Requirement: Loops on mobile scrolls the cards sideways
 
