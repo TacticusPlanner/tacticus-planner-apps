@@ -6,7 +6,7 @@ import type {
   GuildRaidFilterRequest,
 } from "@/entities/guild-raid/performance"
 import {
-  BossRarityGrid,
+  BossSetPicker,
   GuildRaidFilterFields,
 } from "@/features/guild-raid-filters"
 import { FilterField, FiltersControl } from "@/shared/ui"
@@ -45,7 +45,7 @@ export function PerformanceFiltersControl({
       <GuildRaidFilterFields
         bosses={
           <FilterField label={t("filters.bosses")}>
-            <BossRarityGrid
+            <BossSetPicker
               available={available}
               onChange={(bosses) => onChange({ ...filter, bosses })}
               picked={filter.bosses ?? appliedBosses}

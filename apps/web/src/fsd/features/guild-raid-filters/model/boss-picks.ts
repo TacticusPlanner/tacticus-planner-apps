@@ -35,16 +35,42 @@ export function sortPicks(
   })
 }
 
-/** Boss rows in fight order: by the earliest rarity and set each boss was fought at. */
-export function bossRows(available: readonly GuildRaidAvailableBoss[]) {
-  const rows = new Map<string, { bossId: string; order: number }>()
-  for (const pair of available) {
-    const order = DIFFICULTIES.indexOf(pair.difficulty) * 1000 + pair.set
-    const row = rows.get(pair.bossId)
-    if (!row || order < row.order)
-      rows.set(pair.bossId, { bossId: pair.bossId, order })
-  }
-  return [...rows.values()]
-    .toSorted((a, b) => a.order - b.order)
-    .map((row) => row.bossId)
+/** A rarity's fought sets, in fight order. */
+export type SetRow = {
+  difficulty: GuildRaidDifficulty
+  pairs: GuildRaidAvailableBoss[]
+}
+
+/** The fought pairs as a row per rarity, the highest first, each row's sets in fight order. */
+export function setRows(
+  available: readonly GuildRaidAvailableBoss[]
+): SetRow[] {
+  return DIFFICULTIES.toReversed()
+    .map((difficulty) => ({
+      difficulty,
+      pairs: available
+        .filter((pair) => pair.difficulty === difficulty)
+        .toSorted((a, b) => a.set - b.set),
+    }))
+    .filter((row) => row.pairs.length > 0)
+}
+
+/** How many of a season's highest sets repeat after the first pass, as the API's automatic pick counts them. */
+const LOOP_SETS = 5
+
+/** The loop among the fought pairs: the five highest sets, by rarity then set. */
+export function loopPicks(
+  available: readonly GuildRaidAvailableBoss[]
+): GuildRaidBossPick[] {
+  return sortPicks(
+    available
+      .toSorted((a, b) => {
+        const byRarity =
+          DIFFICULTIES.indexOf(b.difficulty) -
+          DIFFICULTIES.indexOf(a.difficulty)
+        return byRarity === 0 ? b.set - a.set : byRarity
+      })
+      .slice(0, LOOP_SETS)
+      .map(({ bossId, difficulty }) => ({ bossId, difficulty }))
+  )
 }

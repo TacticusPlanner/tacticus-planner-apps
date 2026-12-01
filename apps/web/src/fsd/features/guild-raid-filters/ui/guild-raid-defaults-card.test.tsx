@@ -20,6 +20,7 @@ vi.mock("@/entities/raid-boss", () => ({
     hasName: () => true,
     portrait: () => undefined,
   }),
+  RaidBossPortrait: () => <span />,
 }))
 vi.mock("@/shared/api", async (importOriginal) => {
   const { fakeApiClient } = await import("@/test/fake-api-client")

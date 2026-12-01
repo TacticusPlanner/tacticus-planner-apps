@@ -54,3 +54,8 @@
 - [x] 10.1 Split Guild Settings into General, Raid and Personal tabs, one route each under `/guild/settings` (index redirects to General), with `guild.settingsTabs.*` in every locale; verify route tests for the tabs, each category's cards and the redirect count
 - [x] 10.2 Give each category its own tour (General: players, API key; Raid: access, defaults, modifiers; Personal: readiness); verify the tutorial tests
 - [x] 10.3 Point the claims notice and the Dailies key-rejected link at `/guild/settings/general`; verify their tests and the three tabs on the local stack at desktop width and 420px
+
+## 11. Boss picker by position
+
+- [x] 11.1 Replace the boss × rarity grid with the set picker (`BossSetPicker`): a row per rarity, the highest first, a chip per fought set led by its code (M1, L4) over the portrait and name, rarity labels toggling their row, and the presets The loop, Legendary + Mythic and Clear; used by Filters and the Raid defaults Custom pick; strings in every locale; verify the picker tests and the defaults card test
+- [x] 11.2 Verify the picker on the local stack in the Filters dialog at desktop width and as the sheet at 420px

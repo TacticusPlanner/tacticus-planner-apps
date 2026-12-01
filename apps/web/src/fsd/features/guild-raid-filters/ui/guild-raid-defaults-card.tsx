@@ -37,7 +37,7 @@ import { useDateLocale } from "@/shared/lib"
 import { SegmentedControl } from "@/shared/ui"
 
 import { AUTOMATIC_FILTER } from "../model/boss-picks"
-import { BossRarityGrid } from "./boss-rarity-grid"
+import { BossSetPicker } from "./boss-set-picker"
 import { GuildRaidFilterFields } from "./guild-raid-filter-fields"
 
 type RoleGroup = keyof GuildRaidSettings["firstPage"]
@@ -288,22 +288,18 @@ function BossesDefault({
         </p>
       ) : season ? (
         <>
-          <div className="overflow-x-auto">
-            <div className="min-w-72">
-              <BossRarityGrid
-                available={season.availableBosses}
-                onChange={(picks) => {
-                  if (picks.length === 0) {
-                    setEmptied(true)
-                    return
-                  }
-                  setEmptied(false)
-                  onChange(picks)
-                }}
-                picked={value ?? []}
-              />
-            </div>
-          </div>
+          <BossSetPicker
+            available={season.availableBosses}
+            onChange={(picks) => {
+              if (picks.length === 0) {
+                setEmptied(true)
+                return
+              }
+              setEmptied(false)
+              onChange(picks)
+            }}
+            picked={value ?? []}
+          />
           {emptied ? (
             <p className="text-sm text-muted-foreground" role="status">
               {t("guild.raidDefaults.bosses.keepOne")}

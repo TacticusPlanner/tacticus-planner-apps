@@ -77,8 +77,6 @@
     "everyTab": "Ces filtres s’appliquent à chaque onglet.",
     "bosses": "Boss dans les données",
     "toggleRarity": "Choisir tous les boss {{rarity}}",
-    "pair": "{{boss}}, {{rarity}}",
-    "notFought": "{{pair}} : pas combattu cette saison",
     "encounters": "Rencontres",
     "encounter": {
       "Boss": "Boss",
@@ -91,7 +89,21 @@
       "Bomb": "Bombe",
       "All": "Tous"
     },
-    "kills": "Inclure les coups de grâce"
+    "kills": "Inclure les coups de grâce",
+    "code": {
+      "Common": "C{{set}}",
+      "Uncommon": "U{{set}}",
+      "Rare": "R{{set}}",
+      "Epic": "E{{set}}",
+      "Legendary": "L{{set}}",
+      "Mythic": "M{{set}}"
+    },
+    "setPick": "{{code}} · {{boss}}",
+    "presets": {
+      "loop": "La boucle",
+      "legendaryMythic": "Légendaire + Mythique",
+      "clear": "Effacer"
+    }
   },
   "summary": {
     "default": "Vue par défaut : {{parts}}",

@@ -8,12 +8,12 @@ The Guild Raid settings a guild's leaders set for everyone: the first Guild Raid
 
 Guild Settings SHALL show a **Raid defaults** card, below the raid access card, to a confirmed Leader or Co-Leader, and to no one else. It SHALL hold:
 
-| Field                                           | Control                                                                                                                                                  |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| First page for Leaders, Co-Leaders and Officers | select of the Guild Raid pages the app has built (Damage, Leaderboard, Loops in this change)                                                             |
-| First page for Members                          | the same select                                                                                                                                          |
-| Bosses                                          | a segmented control, Automatic ("the loop: the season's five highest bosses") or Custom; Custom shows the boss × rarity grid of the latest stored season |
-| Encounters, Damage, Kills                       | the same segmented controls and switch as the Guild Raid filters                                                                                         |
+| Field                                           | Control                                                                                                                                                                                             |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First page for Leaders, Co-Leaders and Officers | select of the Guild Raid pages the app has built (Damage, Leaderboard, Loops in this change)                                                                                                        |
+| First page for Members                          | the same select                                                                                                                                                                                     |
+| Bosses                                          | a segmented control, Automatic ("the loop: the season's five highest bosses") or Custom; Custom shows the set picker (a row per rarity, a chip per set led by its code) of the latest stored season |
+| Encounters, Damage, Kills                       | the same segmented controls and switch as the Guild Raid filters                                                                                                                                    |
 
 Custom SHALL be offered once the latest stored season has a boss hit, and a switch to it SHALL start from the loop's pairs that have hits. Without a stored season it reads "Available once the guild has a stored raid season"; with one that has no boss hit yet, "Available once Season N has a boss hit".
 

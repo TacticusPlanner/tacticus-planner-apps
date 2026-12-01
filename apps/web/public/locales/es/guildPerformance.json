@@ -77,8 +77,6 @@
     "everyTab": "Estos filtros se aplican a todas las pestañas.",
     "bosses": "Jefes en los datos",
     "toggleRarity": "Elegir todos los jefes {{rarity}}",
-    "pair": "{{boss}}, {{rarity}}",
-    "notFought": "{{pair}}: no combatido esta temporada",
     "encounters": "Encuentros",
     "encounter": {
       "Boss": "Jefe",
@@ -91,7 +89,21 @@
       "Bomb": "Bomba",
       "All": "Todos"
     },
-    "kills": "Incluir golpes de gracia"
+    "kills": "Incluir golpes de gracia",
+    "code": {
+      "Common": "C{{set}}",
+      "Uncommon": "U{{set}}",
+      "Rare": "R{{set}}",
+      "Epic": "E{{set}}",
+      "Legendary": "L{{set}}",
+      "Mythic": "M{{set}}"
+    },
+    "setPick": "{{code}} · {{boss}}",
+    "presets": {
+      "loop": "El bucle",
+      "legendaryMythic": "Legendario + Mítico",
+      "clear": "Borrar"
+    }
   },
   "summary": {
     "default": "Vista predeterminada: {{parts}}",

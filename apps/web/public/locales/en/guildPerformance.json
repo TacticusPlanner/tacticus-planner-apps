@@ -77,8 +77,6 @@
     "everyTab": "These filters apply to every tab.",
     "bosses": "Bosses in the data",
     "toggleRarity": "Pick every {{rarity}} boss",
-    "pair": "{{boss}}, {{rarity}}",
-    "notFought": "{{pair}}: not fought this season",
     "encounters": "Encounters",
     "encounter": {
       "Boss": "Boss",
@@ -91,7 +89,21 @@
       "Bomb": "Bomb",
       "All": "All"
     },
-    "kills": "Include killing blows"
+    "kills": "Include killing blows",
+    "code": {
+      "Common": "C{{set}}",
+      "Uncommon": "U{{set}}",
+      "Rare": "R{{set}}",
+      "Epic": "E{{set}}",
+      "Legendary": "L{{set}}",
+      "Mythic": "M{{set}}"
+    },
+    "setPick": "{{code}} · {{boss}}",
+    "presets": {
+      "loop": "The loop",
+      "legendaryMythic": "Legendary + Mythic",
+      "clear": "Clear"
+    }
   },
   "summary": {
     "default": "Default view: {{parts}}",

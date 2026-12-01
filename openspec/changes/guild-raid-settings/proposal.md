@@ -25,7 +25,7 @@ The Guild Raid pages open on Damage with the API's automatic filter for everyone
 
 ### Modified Capabilities
 
-- `guild-performance-leaderboard` and `guild-performance-loops` (from `guild-performance-slice-5`, which archives first): the set rows, the card order and the side-by-side Loops cards.
+- `guild-performance-leaderboard`, `guild-performance-loops` and `guild-performance-shell` (from `guild-performance-slice-5`, which archives first): the set rows, the card order, the side-by-side Loops cards, and the boss picker by position (a row per rarity, a chip per set led by its code).
 
 The first page and the default filters refine `guild-performance-shell` from the in-flight change `guild-performance-slice-5`, which is not in the main specs yet. They are written here as new requirements, and design.md says which shell defaults they replace.
 
