@@ -13,6 +13,7 @@ import {
   FILTER_CHIP_CLASS_NAME,
   FiltersControl,
   ObjectiveIcon,
+  SearchField,
 } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
@@ -27,7 +28,8 @@ import {
 } from "../../../model/legendary-event/leaderboard/leaderboard-filters"
 
 /**
- * The one controls bar shared by the lane and Overview leaderboards (design D7): "Only unlocked"
+ * The one controls bar shared by the lane and Overview leaderboards (design D7): a name search
+ * first (matched like the Master table's, not counted as a filter), then "Only unlocked"
  * (disabled while ownership is unknown), "Only in my teams" (disabled while the plan is
  * unavailable), "Deduct scored points", "Goals Preview" (disabled while
  * goals load, failed or none target the event's units) and the objective multi-select
@@ -82,6 +84,12 @@ export function LeaderboardControls({
       data-testid="leaderboard-controls"
     >
       <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <SearchField
+          label={t("leaderboard.search")}
+          onChange={state.onQueryChange}
+          testId="leaderboard-search"
+          value={state.query}
+        />
         {leading}
         <FiltersControl
           count={active}

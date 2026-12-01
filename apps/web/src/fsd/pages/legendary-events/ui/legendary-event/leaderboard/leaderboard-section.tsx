@@ -6,6 +6,7 @@ import type {
   LegendaryEvent,
   LegendaryEventLaneId,
 } from "@/entities/legendary-event"
+import { useUnitFactionName, useUnitSearchNames } from "@/shared/unit-name"
 
 import type {
   LeaderboardViewModel,
@@ -47,6 +48,8 @@ export function LeaderboardSection({
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const nameOf = useLeaderboardUnitName()
+  const searchNamesOf = useUnitSearchNames()
+  const factionNameOf = useUnitFactionName()
   const objectiveChips = useObjectiveChips()
   const ready = leaderboard.kind === "ready"
   const rosterAvailable = ready && leaderboard.rosterAvailable
@@ -54,6 +57,7 @@ export function LeaderboardSection({
   const objectives = groups[0]?.chips ?? []
   const figure = leaderboardFigure(leaderboard)
   const clearFilter = () => clearLeaderboardFilters(leaderboard)
+  const clearSearch = () => leaderboard.onQueryChange("")
   const clearsOf = laneClearsOf(leaderboard.clears, laneId)
 
   let body: ReactNode
@@ -75,6 +79,9 @@ export function LeaderboardSection({
     )
   } else {
     const result = laneLeaderboardBody(leaderboard.rowsByLane[laneId], {
+      query: leaderboard.query,
+      searchNamesOf,
+      factionNameOf,
       onlyUnlocked: rosterAvailable && leaderboard.onlyUnlocked,
       objectiveKeys: leaderboard.selectedObjectives,
       teamUnitIds: shownTeamUnitIds(leaderboard, [laneId]),
@@ -108,7 +115,11 @@ export function LeaderboardSection({
           />
         )
       ) : (
-        <LeaderboardEmptyBody body={result} onClearFilter={clearFilter} />
+        <LeaderboardEmptyBody
+          body={result}
+          onClearFilter={clearFilter}
+          onClearSearch={clearSearch}
+        />
       )
   }
 

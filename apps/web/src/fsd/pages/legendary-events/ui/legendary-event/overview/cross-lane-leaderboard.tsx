@@ -22,6 +22,7 @@ import type {
   LegendaryEventUnit,
 } from "@/entities/legendary-event"
 import { numberFormat } from "@/shared/lib"
+import { useUnitFactionName, useUnitSearchNames } from "@/shared/unit-name"
 
 import { LeaderboardControls } from "../leaderboard/leaderboard-controls"
 import {
@@ -90,12 +91,15 @@ export function CrossLaneLeaderboard({
   }
   const { t, i18n } = useTranslation("legendaryEvents")
   const nameOf = useLeaderboardUnitName()
+  const searchNamesOf = useUnitSearchNames()
+  const factionNameOf = useUnitFactionName()
   const objectiveChips = useObjectiveChips()
   const ready = leaderboard.kind === "ready"
   const rosterAvailable = ready && leaderboard.rosterAvailable
   const figure = leaderboardFigure(leaderboard)
   const groups = objectiveChips(event, laneIds, progressGrid)
   const clearFilter = () => clearLeaderboardFilters(leaderboard)
+  const clearSearch = () => leaderboard.onQueryChange("")
 
   let body: ReactNode
   if (leaderboard.kind === "loading") {
@@ -118,6 +122,9 @@ export function CrossLaneLeaderboard({
     const result = crossLaneLeaderboardBody(
       leaderboard.crossLaneRows,
       {
+        query: leaderboard.query,
+        searchNamesOf,
+        factionNameOf,
         onlyUnlocked: rosterAvailable && leaderboard.onlyUnlocked,
         objectiveKeys: leaderboard.selectedObjectives,
         teamUnitIds: shownTeamUnitIds(leaderboard, laneIds),
@@ -155,7 +162,11 @@ export function CrossLaneLeaderboard({
           />
         )
       ) : (
-        <LeaderboardEmptyBody body={result} onClearFilter={clearFilter} />
+        <LeaderboardEmptyBody
+          body={result}
+          onClearFilter={clearFilter}
+          onClearSearch={clearSearch}
+        />
       )
   }
 

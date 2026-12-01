@@ -220,6 +220,9 @@ export type LeaderboardRowsViewModel =
 /** The filter and toggle state shared by the lane and Overview leaderboards (design D7), owned by
  *  the page orchestrator. */
 export interface LeaderboardControlsState {
+  /** The name search (not counted as a filter on the Filters button). */
+  query: string
+  onQueryChange: (query: string) => void
   onlyUnlocked: boolean
   onOnlyUnlockedChange: (onlyUnlocked: boolean) => void
   /** "Only in my teams": keep the units the shown lanes' teams use (members and reserve). */

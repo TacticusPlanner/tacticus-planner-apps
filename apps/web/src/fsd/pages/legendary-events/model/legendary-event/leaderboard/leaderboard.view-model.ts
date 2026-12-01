@@ -1,6 +1,7 @@
 import { useCallback } from "react"
 import { useTranslation } from "react-i18next"
 
+import { matchesUnitSearch, normalizeSearchText } from "@/shared/lib"
 import {
   filterLeaderboard,
   objectiveClearedCounts,
@@ -13,6 +14,7 @@ import type {
   CrossLaneLeaderboardRow,
   LeaderboardFigure,
   LeaderboardRow,
+  LeaderboardUnitRow,
   LegendaryEvent,
   LegendaryEventLaneId,
   LegendaryEventUnit,
@@ -31,9 +33,16 @@ export type LeaderboardBody<Row> =
   | { kind: "noUnlocked" }
   | { kind: "noneInTeams" }
   | { kind: "noneMatch" }
+  | { kind: "noneMatchSearch"; query: string }
   | { kind: "rows"; rows: Row[] }
 
 export interface LeaderboardFilterInput {
+  /** The name search; blank keeps every row. */
+  query: string
+  /** The unit's other names (`useUnitSearchNames`), matched besides `nameOf`. */
+  searchNamesOf?: (unitId: string) => readonly string[]
+  /** The unit's faction name (`useUnitFactionName`): a query that starts one of its words keeps the unit. */
+  factionNameOf?: (unitId: string) => string | undefined
   onlyUnlocked: boolean
   objectiveKeys: ReadonlySet<string>
   /** "Only in my teams": the unit ids the shown lanes' teams use; absent while it is off. */
@@ -41,6 +50,35 @@ export interface LeaderboardFilterInput {
   figure: LeaderboardFigure
   nameOf: (unit: LegendaryEventUnit) => string
   locale: string
+}
+
+/** Keeps the rows whose localized name, another of the unit's names or faction name matches the
+ *  search, as the Master table's search does (`matchesUnitSearch`). */
+export function searchLeaderboard<Row extends { unit: LegendaryEventUnit }>(
+  rows: readonly Row[],
+  {
+    query,
+    nameOf,
+    searchNamesOf,
+    factionNameOf,
+    locale,
+  }: Pick<
+    LeaderboardFilterInput,
+    "query" | "nameOf" | "searchNamesOf" | "factionNameOf" | "locale"
+  >
+): Row[] {
+  const needle = normalizeSearchText(query, locale)
+  if (!needle) return [...rows]
+  return rows.filter((row) =>
+    matchesUnitSearch(
+      {
+        names: [nameOf(row.unit), ...(searchNamesOf?.(row.unit.id) ?? [])],
+        factionName: factionNameOf?.(row.unit.id),
+      },
+      needle,
+      locale
+    )
+  )
 }
 
 function classify<Row extends { ownership: string; unit: { id: string } }>(
@@ -63,6 +101,26 @@ function classify<Row extends { ownership: string; unit: { id: string } }>(
     : { kind: "noUnlocked" }
 }
 
+/** The search, then the shared filters, then `sort`; an empty result says which step emptied it.
+ *  The search is checked first, so a name no unit has reads "No unit matches" whatever the filters. */
+function leaderboardBody<Row extends LeaderboardUnitRow>(
+  rows: readonly Row[],
+  input: LeaderboardFilterInput,
+  sort: (rows: Row[]) => Row[]
+): LeaderboardBody<Row> {
+  if (rows.length === 0) return { kind: "noEligible" }
+  const searched = searchLeaderboard(rows, input)
+  if (searched.length === 0)
+    return { kind: "noneMatchSearch", query: input.query.trim() }
+  const filtered = filterLeaderboard(searched, input)
+  return (
+    classify(searched, input, filtered) ?? {
+      kind: "rows",
+      rows: sort(filtered),
+    }
+  )
+}
+
 /** The ids the teams of `laneIds` use while "Only in my teams" is on and the plan is read;
  *  `undefined` (no filtering) otherwise. */
 export function shownTeamUnitIds(
@@ -74,27 +132,23 @@ export function shownTeamUnitIds(
   return new Set(laneIds.flatMap((laneId) => [...byLane[laneId]]))
 }
 
-/** Applies "Only unlocked" (drops `locked` rows; unknown ownership is never filtered), "Only in
- *  my teams", the objective selection and the shown figure's order, naming units by their localized name. */
+/** Applies the name search, "Only unlocked" (drops `locked` rows; unknown ownership is never
+ *  filtered), "Only in my teams", the objective selection and the shown figure's order, naming
+ *  units by their localized name. */
 export function laneLeaderboardBody(
   rows: readonly LeaderboardRow[],
   input: LeaderboardFilterInput
 ): LeaderboardBody<LeaderboardRow> {
-  const filtered = filterLeaderboard(rows, input)
-  return (
-    classify(rows, input, filtered) ?? {
-      kind: "rows",
-      rows: sortLeaderboard(
-        filtered,
-        input.figure,
-        (row) => input.nameOf(row.unit),
-        input.locale
-      ),
-    }
+  return leaderboardBody(rows, input, (filtered) =>
+    sortLeaderboard(
+      filtered,
+      input.figure,
+      (row) => input.nameOf(row.unit),
+      input.locale
+    )
   )
 }
 
-/** The Overview counterpart of `laneLeaderboardBody`, ordered by the figures' sum. */
 /** The cross-lane body over the shown lanes: a unit no shown lane allows is left out, and the
  *  order is the sum over the shown lanes. */
 export function crossLaneLeaderboardBody(
@@ -105,18 +159,14 @@ export function crossLaneLeaderboardBody(
   const rows = allRows.filter((row) =>
     laneIds.some((laneId) => row.lanes[laneId])
   )
-  const filtered = filterLeaderboard(rows, input)
-  return (
-    classify(rows, input, filtered) ?? {
-      kind: "rows",
-      rows: sortCrossLaneLeaderboard(
-        filtered,
-        input.figure,
-        (row) => input.nameOf(row.unit),
-        input.locale,
-        laneIds
-      ),
-    }
+  return leaderboardBody(rows, input, (filtered) =>
+    sortCrossLaneLeaderboard(
+      filtered,
+      input.figure,
+      (row) => input.nameOf(row.unit),
+      input.locale,
+      laneIds
+    )
   )
 }
 

@@ -115,6 +115,7 @@ function Harness({
   wholeSelection?: boolean
   teamUnitIds?: Record<"alpha" | "beta" | "gamma", ReadonlySet<string>>
 }) {
+  const [query, setQuery] = useState("")
   const [onlyUnlocked, setOnlyUnlocked] = useState(false)
   const [onlyInTeams, setOnlyInTeams] = useState(false)
   const [deductScored, setDeductScored] = useState(true)
@@ -127,6 +128,8 @@ function Harness({
       layout={layout}
       leaderboard={{
         ...rows,
+        query,
+        onQueryChange: setQuery,
         onlyUnlocked,
         onOnlyUnlockedChange: setOnlyUnlocked,
         onlyInTeams,
@@ -483,6 +486,17 @@ describe("CrossLaneLeaderboard", () => {
       fireEvent.click(screen.getByTestId("leaderboard-clear-filter"))
     })
     expect(units()).toEqual(["bloodDante", "other"])
+  })
+
+  it("searches the units by name next to the lane picker", () => {
+    renderOverview()
+    const search = screen.getByRole("searchbox", { name: "Search units" })
+    fireEvent.change(search, { target: { value: "dante" } })
+    expect(units()).toEqual(["bloodDante"])
+    fireEvent.change(search, { target: { value: "nobody" } })
+    expect(
+      screen.getByTestId("leaderboard-none-match-search")
+    ).toHaveTextContent("No unit matches “nobody”.")
   })
 
   it("builds real rows from the catalog: Farsight only on Beta", () => {
