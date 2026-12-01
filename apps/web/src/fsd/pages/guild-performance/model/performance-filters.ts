@@ -6,6 +6,11 @@ import type {
   GuildRaidFilterRequest,
   GuildRaidSeasonRef,
 } from "@/entities/guild-raid/performance"
+import {
+  AUTOMATIC_FILTER,
+  DIFFICULTIES,
+  sortPicks,
+} from "@/features/guild-raid-filters"
 
 /** Everything the page keeps in its query string (spec: guild-performance-shell). */
 export type PerformanceView = {
@@ -16,15 +21,6 @@ export type PerformanceView = {
   /** `<unitSetId>:<Difficulty>` of the Damage selection, or null for All encounters. */
   encounter: string | null
 }
-
-export const DIFFICULTIES: readonly GuildRaidDifficulty[] = [
-  "Common",
-  "Uncommon",
-  "Rare",
-  "Epic",
-  "Legendary",
-  "Mythic",
-]
 
 const encounterValues = {
   boss: "Boss",
@@ -40,12 +36,11 @@ const damageValues = {
 const keyOf = <T extends string>(record: Record<string, T>, value: T) =>
   Object.entries(record).find(([, entry]) => entry === value)?.[0]
 
-export const DEFAULT_FILTER: GuildRaidFilterRequest = {
-  bosses: null,
-  encounters: "Boss",
-  damage: "Battle",
-  kills: "Exclude",
-}
+/** The API's automatic filter: the base when the guild's default filters cannot be read. */
+export const DEFAULT_FILTER: GuildRaidFilterRequest = AUTOMATIC_FILTER
+
+/** `bosses=auto` asks for the API's automatic pick where the guild's default is a custom one. */
+const AUTO_BOSSES = "auto"
 
 function parsePick(text: string): GuildRaidBossPick | null {
   const separator = text.lastIndexOf(":")
@@ -59,35 +54,46 @@ function parsePick(text: string): GuildRaidBossPick | null {
     : null
 }
 
-/** Sorted by difficulty then boss id, so equal picks give equal URLs. */
-export function sortPicks(
-  picks: readonly GuildRaidBossPick[]
-): GuildRaidBossPick[] {
-  return picks.toSorted((a, b) => {
-    const byRarity =
-      DIFFICULTIES.indexOf(a.difficulty) - DIFFICULTIES.indexOf(b.difficulty)
-    if (byRarity !== 0) return byRarity
-    return a.bossId < b.bossId ? -1 : a.bossId > b.bossId ? 1 : 0
-  })
+const picksText = (picks: readonly GuildRaidBossPick[]) =>
+  sortPicks(picks)
+    .map((pick) => `${pick.bossId}:${pick.difficulty}`)
+    .join(",")
+
+/** Whether two boss picks are the same, whatever their order; `null` (automatic) equals only itself. */
+export function sameBosses(
+  a: readonly GuildRaidBossPick[] | null,
+  b: readonly GuildRaidBossPick[] | null
+): boolean {
+  if (a === null || b === null) return a === b
+  return picksText(a) === picksText(b)
 }
 
-/** Reads the view from the query string; anything the page cannot use falls back to its default. */
-export function parseView(params: URLSearchParams): PerformanceView {
+/**
+ * Reads the view from the query string. An omitted filter key means the guild's default filter
+ * (`base`); anything the page cannot use falls back to it too.
+ */
+export function parseView(
+  params: URLSearchParams,
+  base: GuildRaidFilterRequest
+): PerformanceView {
   const seasonText = params.get("season")
   const season =
     seasonText && /^\d+$/.test(seasonText) ? Number(seasonText) : "latest"
 
   const bossesText = params.get("bosses")
-  let bosses: GuildRaidBossPick[] | null = null
-  if (bossesText !== null) {
+  let bosses = base.bosses
+  if (bossesText === AUTO_BOSSES) {
+    bosses = null
+  } else if (bossesText !== null) {
     const parts = bossesText.split(",").filter(Boolean)
     const picks = parts.map(parsePick)
-    // A malformed pair drops the whole pick: the automatic default applies.
-    bosses = picks.every((pick) => pick !== null) ? sortPicks(picks) : null
+    // A malformed pair drops the whole pick: the default applies.
+    if (picks.every((pick) => pick !== null)) bosses = sortPicks(picks)
   }
 
   const enc = params.get("enc")
   const dmg = params.get("dmg")
+  const kills = params.get("kills")
   return {
     season,
     filter: {
@@ -95,49 +101,55 @@ export function parseView(params: URLSearchParams): PerformanceView {
       encounters:
         enc && enc in encounterValues
           ? encounterValues[enc as keyof typeof encounterValues]
-          : DEFAULT_FILTER.encounters,
+          : base.encounters,
       damage:
         dmg && dmg in damageValues
           ? damageValues[dmg as keyof typeof damageValues]
-          : DEFAULT_FILTER.damage,
-      kills: params.get("kills") === "1" ? "Include" : "Exclude",
+          : base.damage,
+      kills: kills === "1" ? "Include" : kills === "0" ? "Exclude" : base.kills,
     },
     player: params.get("player") || null,
     encounter: params.get("encounter") || null,
   }
 }
 
-/** Writes the view back, leaving out every value that is its default. */
-export function writeView(view: PerformanceView): URLSearchParams {
+/** Writes the view back, leaving out every filter equal to the guild's default (`base`). */
+export function writeView(
+  view: PerformanceView,
+  base: GuildRaidFilterRequest
+): URLSearchParams {
   const params = new URLSearchParams()
   if (view.season !== "latest") params.set("season", String(view.season))
   const { filter } = view
-  if (filter.bosses !== null) {
+  if (!sameBosses(filter.bosses, base.bosses)) {
     params.set(
       "bosses",
-      sortPicks(filter.bosses)
-        .map((pick) => `${pick.bossId}:${pick.difficulty}`)
-        .join(",")
+      filter.bosses === null ? AUTO_BOSSES : picksText(filter.bosses)
     )
   }
-  if (filter.encounters !== DEFAULT_FILTER.encounters) {
+  if (filter.encounters !== base.encounters) {
     params.set("enc", keyOf(encounterValues, filter.encounters) ?? "boss")
   }
-  if (filter.damage !== DEFAULT_FILTER.damage) {
+  if (filter.damage !== base.damage) {
     params.set("dmg", keyOf(damageValues, filter.damage) ?? "battle")
   }
-  if (filter.kills === "Include") params.set("kills", "1")
+  if (filter.kills !== base.kills) {
+    params.set("kills", filter.kills === "Include" ? "1" : "0")
+  }
   if (view.player) params.set("player", view.player)
   if (view.encounter) params.set("encounter", view.encounter)
   return params
 }
 
-/** How many of the four filter groups differ from the default (the Filters badge). */
-export function changedFilterCount(filter: GuildRaidFilterRequest): number {
+/** How many of the four filter groups differ from the guild's default (the Filters badge). */
+export function changedFilterCount(
+  filter: GuildRaidFilterRequest,
+  base: GuildRaidFilterRequest
+): number {
   return [
-    filter.bosses !== null,
-    filter.encounters !== DEFAULT_FILTER.encounters,
-    filter.damage !== DEFAULT_FILTER.damage,
-    filter.kills !== DEFAULT_FILTER.kills,
+    !sameBosses(filter.bosses, base.bosses),
+    filter.encounters !== base.encounters,
+    filter.damage !== base.damage,
+    filter.kills !== base.kills,
   ].filter(Boolean).length
 }

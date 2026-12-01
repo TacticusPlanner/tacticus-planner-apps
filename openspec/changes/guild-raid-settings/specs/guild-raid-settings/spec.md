@@ -8,12 +8,14 @@ The Guild Raid settings a guild's leaders set for everyone: the first Guild Raid
 
 Guild Settings SHALL show a **Raid defaults** card, below the raid access card, to a confirmed Leader or Co-Leader, and to no one else. It SHALL hold:
 
-| Field                                           | Control                                                                                                                                                |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| First page for Leaders, Co-Leaders and Officers | select of the Guild Raid pages the app has built (Damage, Leaderboard, Loops in this change)                                                           |
-| First page for Members                          | the same select                                                                                                                                        |
-| Bosses                                          | a segmented control, Automatic ("the two highest rarities with a boss hit") or Custom; Custom shows the boss × rarity grid of the latest stored season |
-| Encounters, Damage, Kills                       | the same segmented controls and switch as the Guild Raid filters                                                                                       |
+| Field                                           | Control                                                                                                                                                  |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First page for Leaders, Co-Leaders and Officers | select of the Guild Raid pages the app has built (Damage, Leaderboard, Loops in this change)                                                             |
+| First page for Members                          | the same select                                                                                                                                          |
+| Bosses                                          | a segmented control, Automatic ("the loop: the season's five highest bosses") or Custom; Custom shows the boss × rarity grid of the latest stored season |
+| Encounters, Damage, Kills                       | the same segmented controls and switch as the Guild Raid filters                                                                                         |
+
+Custom SHALL be offered once the latest stored season has a boss hit, and a switch to it SHALL start from the loop's pairs that have hits. Without a stored season it reads "Available once the guild has a stored raid season"; with one that has no boss hit yet, "Available once Season N has a boss hit".
 
 A stored first page the app has not built yet (for example Overview) SHALL show as that page's name with "coming soon · opens Damage until then". Like every planner setting, a field SHALL save as soon as it changes, with no Save or Discard button: the card shows the new value at once, and a failed save puts the previous value back with "Couldn't save the change". Changes made in quick succession SHALL be saved one after another, each on the revision the previous save returned. Under the fields SHALL sit "Last changed by <player> · <date, time>", or "Not changed yet". A saved change SHALL apply on everyone's next visit.
 
@@ -48,7 +50,7 @@ A stored first page the app has not built yet (for example Overview) SHALL show 
 
 ### Requirement: Leaders edit the season's modifiers in Guild Settings
 
-Guild Settings SHALL show a **Boss and prime modifiers** card to a confirmed Leader or Co-Leader, for the guild's latest stored season. It lists the season's Legendary and Mythic encounters in fight order, grouped by rarity and set, each with its portrait (`portrait-sm`), name and a text field (at most 60 characters, placeholder "Add a modifier"). A field SHALL save its encounter alone when the leader presses Enter or leaves it, Escape SHALL put the stored text back, and a failed save SHALL keep the typed text with "Couldn't save the modifier". Texts are shown as typed and are not translated.
+Guild Settings SHALL show a **Boss and prime modifiers** card to a confirmed Leader or Co-Leader, for the guild's latest stored season. It lists the season's Legendary and Mythic encounters grouped by rarity and set, the highest rarity first and a rarity's sets in fight order (Mythic 1 to 3, then Legendary 1 to 5). Each set SHALL be one row as it stands in the game, left prime, boss, right prime, stacked below 768px, and each encounter shows its portrait (`portrait-sm`), name and a text field (at most 60 characters, placeholder "Add a modifier"). A field SHALL save its encounter alone when the leader presses Enter or leaves it, Escape SHALL put the stored text back, and a failed save SHALL keep the typed text with "Couldn't save the modifier". Texts are shown as typed and are not translated.
 
 A "Copy from season" menu SHALL list the guild's earlier stored seasons. Picking one SHALL save, at once, that season's texts for the encounters both seasons share, and leave the rest as they are. When that would replace texts already typed, it SHALL first ask "Replace N modifiers?" with "Replace modifiers" and "Cancel".
 
@@ -122,3 +124,13 @@ The Guild Settings tour SHALL add one step for the Raid defaults card and one fo
 
 - **WHEN** a confirmed Leader replays the Guild Settings tour
 - **THEN** it highlights the Raid defaults card and then the modifiers card after the existing steps
+
+### Requirement: Raid encounters go by their in-game names
+
+Wherever a Guild Raid page or Guild Settings names an encounter, a prime that is a playable character SHALL go by that character's name from the catalog, as the game and V1 do (Blightbringer reads "Corrodius", Terminator "Baraqiel", Companion "Forcas"); any other encounter keeps its unit name. Where the game's config gives both primes of a set one unit, the name SHALL add the side's character: Silent King's primes read "Menhir – Hapthatra" (left) and "Menhir – Mesophet" (right), and both keep Menhir's portrait.
+
+#### Scenario: Silent King's two primes
+
+- **GIVEN** season 114, whose Mythic 2 primes are both Menhir in the config
+- **WHEN** a member opens Leaderboard with all encounters
+- **THEN** the Mythic 2 row reads "Menhir – Hapthatra", "Silent King" and "Menhir – Mesophet", each card with Menhir's portrait

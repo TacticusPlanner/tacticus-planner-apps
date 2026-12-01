@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 
+import type { GuildRaidFilterRequest } from "@/entities/guild-raid/performance"
+
 import {
   changedFilterCount,
   DEFAULT_FILTER,
@@ -7,7 +9,8 @@ import {
   writeView,
 } from "./performance-filters"
 
-const parse = (query: string) => parseView(new URLSearchParams(query))
+const parse = (query: string, base = DEFAULT_FILTER) =>
+  parseView(new URLSearchParams(query), base)
 
 describe("performance view in the URL", () => {
   it("reads nothing as the defaults and writes them back as nothing", () => {
@@ -19,7 +22,7 @@ describe("performance view in the URL", () => {
       player: null,
       encounter: null,
     })
-    expect(writeView(view).toString()).toBe("")
+    expect(writeView(view, DEFAULT_FILTER).toString()).toBe("")
   })
 
   it("round-trips a full view with sorted picks", () => {
@@ -37,15 +40,17 @@ describe("performance view in the URL", () => {
       damage: "Bomb",
       kills: "Include",
     })
-    expect(writeView(view).toString()).toBe(
+    expect(writeView(view, DEFAULT_FILTER).toString()).toBe(
       "season=113&bosses=guildBossAvatarMagnus%3ALegendary%2CguildBossAvatarMortarion%3AMythic&enc=all&dmg=bomb&kills=1&player=p-1&encounter=guildBossAvatarMagnus%3ALegendary"
     )
-    expect(changedFilterCount(view.filter)).toBe(4)
+    expect(changedFilterCount(view.filter, DEFAULT_FILTER)).toBe(4)
   })
 
   it("keeps an empty pick apart from the automatic one", () => {
     expect(parse("bosses=").filter.bosses).toEqual([])
-    expect(writeView(parse("bosses=")).toString()).toBe("bosses=")
+    expect(writeView(parse("bosses="), DEFAULT_FILTER).toString()).toBe(
+      "bosses="
+    )
   })
 
   it("drops values it cannot use", () => {
@@ -55,6 +60,54 @@ describe("performance view in the URL", () => {
 
     expect(view.season).toBe("latest")
     expect(view.filter).toEqual(DEFAULT_FILTER)
-    expect(changedFilterCount(view.filter)).toBe(0)
+    expect(changedFilterCount(view.filter, DEFAULT_FILTER)).toBe(0)
+  })
+})
+
+describe("performance view against the guild's default filters", () => {
+  const allEncounters: GuildRaidFilterRequest = {
+    ...DEFAULT_FILTER,
+    encounters: "All",
+  }
+
+  it("reads an omitted key as the guild default and leaves it out of the URL", () => {
+    const view = parse("", allEncounters)
+
+    expect(view.filter.encounters).toBe("All")
+    expect(writeView(view, allEncounters).toString()).toBe("")
+    expect(changedFilterCount(view.filter, allEncounters)).toBe(0)
+  })
+
+  it("writes and counts a narrowing to Boss, and Reset goes back to All", () => {
+    const narrowed = parse("", allEncounters)
+    narrowed.filter = { ...narrowed.filter, encounters: "Boss" }
+
+    expect(writeView(narrowed, allEncounters).toString()).toBe("enc=boss")
+    expect(changedFilterCount(narrowed.filter, allEncounters)).toBe(1)
+
+    const reset = parse(
+      writeView(
+        { ...narrowed, filter: allEncounters },
+        allEncounters
+      ).toString(),
+      allEncounters
+    )
+    expect(reset.filter.encounters).toBe("All")
+  })
+
+  it("keeps the automatic pick and Exclude kills apart from a guild default that differs", () => {
+    const custom: GuildRaidFilterRequest = {
+      ...DEFAULT_FILTER,
+      bosses: [{ bossId: "magnus", difficulty: "Mythic" }],
+      kills: "Include",
+    }
+    const view = parse("", custom)
+    expect(view.filter).toEqual(custom)
+
+    const automatic = { ...view, filter: DEFAULT_FILTER }
+    const query = writeView(automatic, custom).toString()
+    expect(query).toBe("bosses=auto&kills=0")
+    expect(parse(query, custom).filter).toEqual(DEFAULT_FILTER)
+    expect(changedFilterCount(DEFAULT_FILTER, custom)).toBe(2)
   })
 })

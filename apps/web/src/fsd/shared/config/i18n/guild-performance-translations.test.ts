@@ -21,7 +21,10 @@ function leaves(value: unknown, prefix = ""): [string, unknown][] {
 const placeholders = (text: unknown) =>
   (String(text).match(/\{\{\w+\}\}/g) ?? []).toSorted(compareCodeUnits)
 
-/** The Guild Raid copy that lives in `common.json`: its nav group and pages, and the capture failure. */
+/**
+ * The Guild Raid copy that lives in `common.json`: its nav group and pages, the capture failure, and
+ * Guild Settings' Raid defaults and modifiers cards with their tour steps.
+ */
 const commonPerformance = (locale: typeof enCommon) => ({
   group: locale.guild.groups.guildRaid,
   damage: locale.guild.tabs.raidDamage,
@@ -31,6 +34,10 @@ const commonPerformance = (locale: typeof enCommon) => ({
   loops: locale.guild.tabs.raidLoops,
   loopsDescription: locale.guild.tabs.raidLoopsDescription,
   captureFailed: locale.capture.failed,
+  raidDefaults: locale.guild.raidDefaults,
+  raidModifiers: locale.guild.raidModifiers,
+  tourRaidDefaults: locale.tour.guild.steps.raidDefaults,
+  tourRaidModifiers: locale.tour.guild.steps.raidModifiers,
 })
 
 const sources = {
@@ -46,7 +53,7 @@ const sources = {
 }
 
 // Placeholder-only formats, and words that read the same in a translation: Boss and Prime (game
-// words), Live (de), Team (de), Place (fr).
+// words), Live (de), Team and Tokens (de), Place (fr).
 const SAME_AS_ENGLISH = new Set([
   "chips.live",
   "damage.col.comp",
@@ -63,7 +70,13 @@ const SAME_AS_ENGLISH = new Set([
   "loops.tiles.raritySet",
   "loops.tokensValue",
   "placement.label",
+  "raidDefaults.pages.tokens",
+  "raidModifiers.group",
+  "raidModifiers.slots.boss",
+  "summary.parts.encounters.Boss",
+  "summary.parts.encounters.Primes",
   "summary.pick",
+  "team.label",
 ])
 
 describe.each(Object.entries(sources))(

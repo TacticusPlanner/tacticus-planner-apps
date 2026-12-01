@@ -1,40 +1,50 @@
 ## 1. Contract and entity
 
-- [ ] 1.1 Pull the API contract from the companion change (`pnpm --filter web api:pull <sha>`, or `--local` until it is pushed) and run `api:types`; verify `schema.d.ts` has the four settings and modifiers operations
-- [ ] 1.2 Add `entities/guild-raid/settings`: the reads and writes, query keys, `firstPageFor` and `BUILT_PAGES`; verify unit tests for `firstPageFor` per role and for an unbuilt page
+- [x] 1.1 Pull the API contract from the companion change (`pnpm --filter web api:pull <sha>`, or `--local` until it is pushed) and run `api:types`; verify `schema.d.ts` has the four settings and modifiers operations
+- [x] 1.2 Add `entities/guild-raid/settings`: the reads and writes, query keys, `firstPageFor` and `BUILT_PAGES`; verify unit tests for `firstPageFor` per role and for an unbuilt page
 
 ## 2. Shared filter feature
 
-- [ ] 2.1 Move `BossRarityGrid`, `bossRows`, `sortPicks`, `DIFFICULTIES` and the filter body from `pages/guild-performance` into `features/guild-raid-filters`, with their tests; verify the page's filter tests still pass and `pnpm lint:fsd` is clean
-- [ ] 2.2 Make `parseView`, `writeView`, `changedFilterCount` and the filter summary take the guild default as their base; verify unit tests where a guild default of Encounters All is omitted from the URL, counted as 0 and restored by Reset
+- [x] 2.1 Move `BossRarityGrid`, `bossRows`, `sortPicks`, `DIFFICULTIES` and the filter body from `pages/guild-performance` into `features/guild-raid-filters`, with their tests; verify the page's filter tests still pass and `pnpm lint:fsd` is clean
+- [x] 2.2 Make `parseView`, `writeView`, `changedFilterCount` and the filter summary take the guild default as their base; verify unit tests where a guild default of Encounters All is omitted from the URL, counted as 0 and restored by Reset
 
 ## 3. Guild Raid pages
 
-- [ ] 3.1 Read the settings in `GuildPerformanceLayout` and use them as the base: skeleton while loading, automatic filter on failure, the full filter sent to the API; verify page tests for a guild default, a narrowed filter, the loading skeleton and a failed settings read
-- [ ] 3.2 Replace the `/guild/raid` index redirect with the first-page component; verify tests for a Member with defaults (→ Damage), an Officer with Leaderboard set, the query kept, loading and failure
-- [ ] 3.3 Show the season's modifiers in the Loops boss dialog; verify tests for a boss text, an empty prime, and a 403 or failed read showing none
+- [x] 3.1 Read the settings in `GuildPerformanceLayout` and use them as the base: skeleton while loading, automatic filter on failure, the full filter sent to the API; verify page tests for a guild default, a narrowed filter, the loading skeleton and a failed settings read
+- [x] 3.2 Replace the `/guild/raid` index redirect with the first-page component; verify tests for a Member with defaults (→ Damage), an Officer with Leaderboard set, the query kept, loading and failure
+- [x] 3.3 Show the season's modifiers in the Loops boss dialog; verify tests for a boss text, an empty prime, and a 403 or failed read showing none
 
 ## 4. Guild Settings cards
 
-- [ ] 4.1 Build `GuildRaidDefaultsCard` saving as it changes: the first-page selects (an unbuilt stored page shown as coming soon), the Bosses Automatic/Custom segmented control and grid, the three filter controls, the last-change line, the failed-save rollback and the 409 conflict line; verify component tests for each, including serialised quick changes and no stored season
-- [ ] 4.2 Build `GuildRaidModifiersCard`: encounters grouped by rarity and set with `portrait-sm` portraits, 60-character fields that save on Enter or blur and revert on Escape, the "Copy from season" menu with its replace confirmation, and the loading, failure and `EmptyState` no-season states; verify component tests for each
-- [ ] 4.3 Render both cards in `GuildSettingsRoute` below the raid access card, for confirmed Leaders and Co-Leaders only; verify route tests for a Leader, an Officer and a Member
+- [x] 4.1 Build `GuildRaidDefaultsCard` saving as it changes: the first-page selects (an unbuilt stored page shown as coming soon), the Bosses Automatic/Custom segmented control and grid, the three filter controls, the last-change line, the failed-save rollback and the 409 conflict line; verify component tests for each, including serialised quick changes and no stored season
+- [x] 4.2 Build `GuildRaidModifiersCard`: encounters grouped by rarity and set with `portrait-sm` portraits, 60-character fields that save on Enter or blur and revert on Escape, the "Copy from season" menu with its replace confirmation, and the loading, failure and `EmptyState` no-season states; verify component tests for each
+- [x] 4.3 Render both cards in `GuildSettingsRoute` below the raid access card, for confirmed Leaders and Co-Leaders only; verify route tests for a Leader, an Officer and a Member
 
 ## 5. Text and tour
 
-- [ ] 5.1 Add the cards' and dialog's strings to `common` and `guildPerformance` in en, de, es and fr, translated at the quality of the sibling namespaces; verify the translation completeness tests
-- [ ] 5.2 Add the two optional steps to the Guild Settings tour (`guild.tutorial.ts`) on desktop and mobile, with `tour.guild.steps.*` in every locale; verify the tutorial test shows them for a Leader and not for a Member
+- [x] 5.1 Add the cards' and dialog's strings to `common` and `guildPerformance` in en, de, es and fr, translated at the quality of the sibling namespaces; verify the translation completeness tests
+- [x] 5.2 Add the two optional steps to the Guild Settings tour (`guild.tutorial.ts`) on desktop and mobile, with `tour.guild.steps.*` in every locale; verify the tutorial test shows them for a Leader and not for a Member
 
 ## 6. Desktop verification (at or above 768px)
 
-- [ ] 6.1 On the local Aspire stack, as a Leader of a guild with stored seasons (dev role switch): save Members' first page Loops and default Encounters All; reload; verify the card shows them with "Last changed by" and the tour highlights both cards
-- [ ] 6.2 Switch to Member: verify `/guild/raid` lands on Loops, Damage opens with Encounters All and a 0 count, and a Loops dialog shows a modifier typed as the Leader
+- [x] 6.1 On the local Aspire stack, as a Leader of a guild with stored seasons (dev role switch): save Members' first page Loops and default Encounters All; reload; verify the card shows them with "Last changed by" and the tour highlights both cards
+- [x] 6.2 Switch to Member: verify `/guild/raid` lands on Loops, Damage opens with Encounters All and a 0 count, and a Loops dialog shows a modifier typed as the Leader
 
 ## 7. Mobile verification (below 768px)
 
 - [ ] 7.1 In a 420px same-origin iframe of `/guild/settings` as the Leader: verify both cards reflow, the grid scrolls sideways, modifier rows stack, saving works, and the tour steps target both cards
-- [ ] 7.2 In the same iframe as a Member: verify `/guild/raid` lands on the first page and the Loops dialog shows the modifier
+- [x] 7.2 In the same iframe as a Member: verify `/guild/raid` lands on the first page and the Loops dialog shows the modifier
 
 ## 8. Gates
 
-- [ ] 8.1 Run `pnpm test:run`, `pnpm typecheck`, `pnpm lint`, `pnpm lint:fsd`, `pnpm lint:knip` and `git diff --check`; verify all pass
+- [x] 8.1 Run `pnpm test:run`, `pnpm typecheck`, `pnpm lint`, `pnpm lint:fsd`, `pnpm lint:knip` and `git diff --check`; verify all pass
+
+## 9. Loop, enemy positions and layouts
+
+- [x] 9.1 Pull the API's position fields; key enemies by `<Difficulty>:<set>:<encounterIndex>` in `enemyKey`; verify a test that two same-unit primes get two keys
+- [x] 9.2 Leaderboard: set rows (left prime, boss, right prime) with `encounterRows`, the highest rarity first, the plain boss grid without primes; verify model tests for the order and a set without its boss
+- [x] 9.3 Loops: the pick's cards side by side, the highest rarity first, with name over rarity and set and two-line loop rows; scroll sideways with snap on mobile
+- [x] 9.4 Modifiers card: the highest rarity first, a row of left prime, boss, right prime per set; verify the order tests
+- [x] 9.5 Raid defaults: Automatic reads "the loop", Custom needs a boss hit in the latest season and starts from the loop's pairs with hits; the summary line names the automatic pick "loop bosses"; strings in every locale
+- [x] 9.6 Name a prime that is a playable character by that character (`useRaidBossDisplay().name`), and Silent King's two Menhir primes "Menhir – Hapthatra" and "Menhir – Mesophet" by slot (`encounterName`), keeping Menhir's portrait; verify the hook test
+- [x] 9.7 On the local stack: verify Loops shows only the loop's five cards side by side, Leaderboard shows Silent King's two Menhirs in one row, and both read well at 420px

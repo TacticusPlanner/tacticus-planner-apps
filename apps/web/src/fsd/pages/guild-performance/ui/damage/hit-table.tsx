@@ -321,7 +321,7 @@ function HitRow({
           ) : null}
         </span>
         <span className="truncate text-xs text-muted-foreground">
-          {display.name(hit.unitSetId)}
+          {display.encounterName(hit.unitSetId, hit.encounterIndex)}
         </span>
       </span>
       <span role="cell">
@@ -394,7 +394,8 @@ function HitCard({
             ) : null}
           </span>
           <span className="truncate text-xs text-muted-foreground">
-            {display.name(hit.unitSetId)} · {fmtTime(hit.completedAt, locale)}
+            {display.encounterName(hit.unitSetId, hit.encounterIndex)} ·{" "}
+            {fmtTime(hit.completedAt, locale)}
           </span>
         </>
       }

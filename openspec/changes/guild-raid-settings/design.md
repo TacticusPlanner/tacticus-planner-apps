@@ -52,12 +52,20 @@ A modifier field is the player-name editor's pattern: a local draft that commits
 
 `LoopsTab` reads `guildRaidSettingsQueries.modifiers(season)` once per shown season, with `retry: false`. It passes the texts, keyed by position, into the boss dialog, which renders them under each encounter's name. A 403 or a failed read means no texts.
 
+### Leaderboard, Loops and the enemy key
+
+The API now keys an enemy by `(difficulty, set, encounterIndex)` and adds those fields to comps and player rows, so `enemyKey` becomes `<Difficulty>:<set>:<encounterIndex>` everywhere: Damage's selection (an old `encounter` URL value just selects nothing), the averages, the Leaderboard's own-best lookup and the hit tables.
+
+Leaderboard groups its cards into set rows with `encounterRows` (pages model), keeping a slot's column when a prime has no hits. With no prime in the filter a row would be a lone boss, so it keeps the plain boss grid.
+
+Loops already showed only the pick's cards; the automatic pick (the loop) now leaves out the first-pass sets. Its cards sort by `byRarityThenSet` for display only, because the tiles' "now at" relies on `groupLoops`' fight order. The cards use `auto-fit` columns of at least 11rem, so the five loop cards share one row on desktop, and they scroll sideways with snap on mobile.
+
 ### Desktop and mobile
 
 Both cards reflow and need no separate mobile form:
 
 - **Grid:** it scrolls sideways inside the card on narrow screens, as in the filter sheet.
-- **Modifier rows:** they stack name over field below 768px.
+- **Modifier rows:** each set is a row of three (left prime, boss, right prime) from 768px up, and the three stack below it. Each encounter shows its name over its field.
 
 The tour targets are `data-testid="guild-raid-defaults"` and `data-testid="guild-raid-modifiers"` on both forms. Both steps are optional, because Officers and Members never see the cards.
 

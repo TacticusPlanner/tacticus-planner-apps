@@ -76,12 +76,17 @@ describe("app routes", () => {
         isValidElement(route.element) && route.element.type === Navigate
     )
 
-    // The bare /dailies, /library, /plan, /guild, /guild/raid and /guild/war, and the old
-    // /dailies/shops.
-    expect(redirectOnly).toHaveLength(7)
+    // The bare /dailies, /library, /plan, /guild and /guild/war, and the old /dailies/shops.
+    expect(redirectOnly).toHaveLength(6)
     for (const route of redirectOnly) {
       expect(route.handle).toBe(redirectOnlyHandle)
     }
+    // The bare /guild/raid too, which redirects to the role's first page once the settings load.
+    const raid = findRoute(routes, "/guild")?.children?.find(
+      (route) => route.path === "raid"
+    )
+    const raidIndex = raid?.children?.find((route) => route.index)
+    expect(raidIndex?.handle).toBe(redirectOnlyHandle)
     // The bare /my-game too, whose redirect is wrapped in the public-page guard.
     const myGameIndex = findRoute(routes, "/my-game")?.children?.find(
       (route) => route.index

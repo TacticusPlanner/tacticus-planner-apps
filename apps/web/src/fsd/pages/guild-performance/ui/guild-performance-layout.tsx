@@ -26,10 +26,12 @@ import {
   raidAccessFlags,
 } from "@/entities/guild-raid/performance"
 import type {
+  GuildRaidFilterRequest,
   GuildRaidPlayerFigures,
   GuildRaidSummary,
   RaidAccessFlags,
 } from "@/entities/guild-raid/performance"
+import { guildRaidSettingsQueries } from "@/entities/guild-raid/setting"
 import { useGuildRaidStatus } from "@/entities/guild-raid-status"
 import { apiIssue } from "@/shared/api"
 import { formatRelativeTime, useDateLocale, useNow } from "@/shared/lib"
@@ -41,7 +43,11 @@ import type {
   PerformanceContext,
   PerformanceTab,
 } from "../model/performance-context"
-import { parseView, writeView } from "../model/performance-filters"
+import {
+  DEFAULT_FILTER,
+  parseView,
+  writeView,
+} from "../model/performance-filters"
 import type { PerformanceView } from "../model/performance-filters"
 import { useGuildPerformanceTutorial } from "./guild-performance.tutorial"
 import { AccessNotice } from "./access-notice"
@@ -102,16 +108,26 @@ export function GuildPerformanceLayout() {
     guildQuery.data?.state === "registered" ? guildQuery.data.guild : null
   const flags = guild ? raidAccessFlags(guild.callerRaidAccess) : null
 
-  const parsed = parseView(params)
+  // The guild's default filters are what an omitted filter key means; until they load the page waits,
+  // so it never shows the API's automatic view first. A failed read falls back to the automatic filter.
+  const settingsQuery = useQuery({
+    ...guildRaidSettingsQueries.settings(),
+    enabled: guild !== null,
+  })
+  const base: GuildRaidFilterRequest =
+    settingsQuery.data?.defaultFilter ?? DEFAULT_FILTER
+  const settingsPending = guild !== null && settingsQuery.isPending
+
+  const parsed = parseView(params, base)
   // Other players are Whole guild only: a player pick below it is dropped.
   const view: PerformanceView =
     flags?.seesOthers === false ? { ...parsed, player: null } : parsed
   const setView = (update: Partial<PerformanceView>) =>
-    setParams(writeView({ ...view, ...update }), { replace: true })
+    setParams(writeView({ ...view, ...update }, base), { replace: true })
 
   const summaryQuery = useQuery({
     ...guildRaidPerformanceQueries.summary(view.season, view.filter),
-    enabled: flags !== null && !flags.noAccess,
+    enabled: flags !== null && !flags.noAccess && !settingsPending,
   })
   const summary = summaryQuery.data
   useGuildPerformanceTutorial(
@@ -120,7 +136,7 @@ export function GuildPerformanceLayout() {
     guild?.canManageMembers ?? false
   )
 
-  if (guildQuery.isPending) {
+  if (guildQuery.isPending || settingsPending) {
     return (
       <PageContainer>
         <PerformanceSkeleton />
@@ -131,6 +147,8 @@ export function GuildPerformanceLayout() {
     return <LoadFailure retry={() => void guildQuery.refetch()} season={null} />
   }
   if (!guild || !flags) return <Navigate replace to="/guild" />
+  // `/guild/raid` itself: its index route opens the role's first page.
+  if (tab === undefined) return <Outlet />
   if (!isTab(tab)) {
     return (
       <Navigate
@@ -159,7 +177,9 @@ export function GuildPerformanceLayout() {
   } else if (view.filter.bosses !== null && view.filter.bosses.length === 0) {
     body = (
       <NoBossPicked
-        reset={() => setView({ filter: { ...view.filter, bosses: null } })}
+        reset={() =>
+          setView({ filter: { ...view.filter, bosses: base.bosses } })
+        }
       />
     )
   } else {
@@ -184,6 +204,7 @@ export function GuildPerformanceLayout() {
         {t(`tabs.${tab}.question`)}
       </p>
       <PerformanceToolbar
+        base={base}
         canRefresh={guild.canManageMembers}
         flags={flags}
         setView={setView}
@@ -195,6 +216,7 @@ export function GuildPerformanceLayout() {
       {summary && !flags.noAccess ? (
         <FilterSummary
           appliedBosses={summary.filter.bosses}
+          base={base}
           filter={view.filter}
           onChange={(filter) => setView({ filter })}
         />
@@ -205,6 +227,7 @@ export function GuildPerformanceLayout() {
 }
 
 function PerformanceToolbar({
+  base,
   tab,
   view,
   setView,
@@ -212,6 +235,7 @@ function PerformanceToolbar({
   flags,
   canRefresh,
 }: {
+  base: GuildRaidFilterRequest
   tab: PerformanceTab
   view: PerformanceView
   setView: (update: Partial<PerformanceView>) => void
@@ -309,6 +333,7 @@ function PerformanceToolbar({
           {summary && !flags.noAccess ? (
             <PerformanceFiltersControl
               appliedBosses={summary.filter.bosses}
+              base={base}
               available={summary.availableBosses}
               filter={view.filter}
               onChange={(filter) => setView({ filter })}

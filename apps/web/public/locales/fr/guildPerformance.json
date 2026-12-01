@@ -94,7 +94,7 @@
     "kills": "Inclure les coups de grâce"
   },
   "summary": {
-    "default": "Vue par défaut : boss {{rarities}} · boss · frappes de combat · sans coups de grâce",
+    "default": "Vue par défaut : {{parts}}",
     "pick": "{{boss}} ({{rarity}})",
     "picks_one": "{{count}} choix",
     "picks_other": "{{count}} choix",
@@ -104,8 +104,30 @@
       "Bomb": "Bombes",
       "All": "Frappes de combat et bombes"
     },
-    "withKills": "Avec coups de grâce",
-    "remove": "Retirer le filtre : {{filter}}"
+    "remove": "Retirer le filtre : {{filter}}",
+    "autoBosses": "Boss automatiques",
+    "kills": {
+      "Include": "Avec coups de grâce",
+      "Exclude": "Sans coups de grâce"
+    },
+    "parts": {
+      "loop": "boss de la boucle",
+      "bosses": "boss {{rarities}}",
+      "encounters": {
+        "Boss": "boss",
+        "Primes": "primes",
+        "All": "boss et primes"
+      },
+      "damage": {
+        "Battle": "frappes de combat",
+        "Bomb": "bombes",
+        "All": "frappes de combat et bombes"
+      },
+      "kills": {
+        "Exclude": "sans coups de grâce",
+        "Include": "avec coups de grâce"
+      }
+    }
   },
   "capture": "Enregistrer {{name}} comme image",
   "damage": {
@@ -244,7 +266,8 @@
       "bossVsPrimes": "Boss contre primes",
       "primesCaption": "{{left}} gauche · {{right}} droite",
       "killed": "Tué",
-      "efficiency": "Jetons par 10 M de PV"
+      "efficiency": "Jetons par 10 M de PV",
+      "modifiers": "Modificateurs"
     }
   },
   "team": {

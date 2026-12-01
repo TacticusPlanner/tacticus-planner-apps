@@ -94,7 +94,7 @@
     "kills": "Todesstöße einbeziehen"
   },
   "summary": {
-    "default": "Standardansicht: {{rarities}}-Bosse · Boss · Kampftreffer · keine Todesstöße",
+    "default": "Standardansicht: {{parts}}",
     "pick": "{{boss}} ({{rarity}})",
     "picks_one": "{{count}} Auswahl",
     "picks_other": "{{count}} Auswahlen",
@@ -104,8 +104,30 @@
       "Bomb": "Bomben",
       "All": "Kampftreffer und Bomben"
     },
-    "withKills": "Mit Todesstößen",
-    "remove": "Filter entfernen: {{filter}}"
+    "remove": "Filter entfernen: {{filter}}",
+    "autoBosses": "Automatische Bosse",
+    "kills": {
+      "Include": "Mit Todesstößen",
+      "Exclude": "Ohne Todesstöße"
+    },
+    "parts": {
+      "loop": "Loop-Bosse",
+      "bosses": "{{rarities}}-Bosse",
+      "encounters": {
+        "Boss": "Boss",
+        "Primes": "Primes",
+        "All": "Boss und Primes"
+      },
+      "damage": {
+        "Battle": "Kampftreffer",
+        "Bomb": "Bomben",
+        "All": "Kampftreffer und Bomben"
+      },
+      "kills": {
+        "Exclude": "keine Todesstöße",
+        "Include": "mit Todesstößen"
+      }
+    }
   },
   "capture": "{{name}} als Bild speichern",
   "damage": {
@@ -244,7 +266,8 @@
       "bossVsPrimes": "Boss vs. Primes",
       "primesCaption": "{{left}} links · {{right}} rechts",
       "killed": "Besiegt",
-      "efficiency": "Marken pro 10 Mio. LP"
+      "efficiency": "Marken pro 10 Mio. LP",
+      "modifiers": "Modifikatoren"
     }
   },
   "team": {

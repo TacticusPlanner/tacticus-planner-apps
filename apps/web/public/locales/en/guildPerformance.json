@@ -94,7 +94,7 @@
     "kills": "Include killing blows"
   },
   "summary": {
-    "default": "Default view: {{rarities}} bosses · boss · battle hits · no killing blows",
+    "default": "Default view: {{parts}}",
     "pick": "{{boss}} ({{rarity}})",
     "picks_one": "{{count}} pick",
     "picks_other": "{{count}} picks",
@@ -104,8 +104,30 @@
       "Bomb": "Bombs",
       "All": "Battle hits and bombs"
     },
-    "withKills": "With killing blows",
-    "remove": "Remove filter: {{filter}}"
+    "remove": "Remove filter: {{filter}}",
+    "autoBosses": "Automatic bosses",
+    "kills": {
+      "Include": "With killing blows",
+      "Exclude": "Without killing blows"
+    },
+    "parts": {
+      "loop": "loop bosses",
+      "bosses": "{{rarities}} bosses",
+      "encounters": {
+        "Boss": "boss",
+        "Primes": "primes",
+        "All": "boss and primes"
+      },
+      "damage": {
+        "Battle": "battle hits",
+        "Bomb": "bombs",
+        "All": "battle hits and bombs"
+      },
+      "kills": {
+        "Exclude": "no killing blows",
+        "Include": "with killing blows"
+      }
+    }
   },
   "capture": "Save {{name}} as an image",
   "damage": {
@@ -244,7 +266,8 @@
       "bossVsPrimes": "Boss vs primes",
       "primesCaption": "{{left}} left · {{right}} right",
       "killed": "Killed",
-      "efficiency": "Tokens per 10M HP"
+      "efficiency": "Tokens per 10M HP",
+      "modifiers": "Modifiers"
     }
   },
   "team": {

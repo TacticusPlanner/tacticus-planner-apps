@@ -18,9 +18,7 @@ vi.mock("@/entities/raid-boss", () => ({
   }),
 }))
 
-import { DEFAULT_FILTER } from "../../model/performance-filters"
 import { BossRarityGrid } from "./boss-rarity-grid"
-import { FilterSummary } from "./filter-summary"
 
 const available = [
   { bossId: "magnus", difficulty: "Legendary", set: 2 },
@@ -69,43 +67,5 @@ describe("BossRarityGrid", () => {
     expect(
       screen.getByRole("button", { name: /filters\.notFought/ })
     ).toBeInTheDocument()
-  })
-})
-
-describe("FilterSummary", () => {
-  it("names the default view by its automatic rarities", () => {
-    render(
-      <FilterSummary
-        appliedBosses={[
-          { bossId: "magnus", difficulty: "Legendary" },
-          { bossId: "magnus", difficulty: "Mythic" },
-        ]}
-        filter={DEFAULT_FILTER}
-        onChange={vi.fn()}
-      />
-    )
-
-    expect(screen.getByTestId("gp-filter-summary")).toHaveTextContent(
-      'guildPerformance:summary.default:{"rarities":"progression:rarities.Legendary:{\\"defaultValue\\":\\"Legendary\\"} + progression:rarities.Mythic:{\\"defaultValue\\":\\"Mythic\\"}"}'
-    )
-  })
-
-  it("shows each changed group as a removable chip", async () => {
-    const onChange = vi.fn()
-    render(
-      <FilterSummary
-        appliedBosses={[]}
-        filter={{ ...DEFAULT_FILTER, encounters: "All", kills: "Include" }}
-        onChange={onChange}
-      />
-    )
-
-    const chips = screen.getAllByRole("button")
-    expect(chips).toHaveLength(2)
-    await userEvent.click(chips[1]!)
-    expect(onChange).toHaveBeenCalledWith({
-      ...DEFAULT_FILTER,
-      encounters: "All",
-    })
   })
 })

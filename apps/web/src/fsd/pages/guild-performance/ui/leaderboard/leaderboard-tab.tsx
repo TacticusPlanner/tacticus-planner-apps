@@ -21,12 +21,21 @@ import { CaptureButton, NumberStepper } from "@/shared/ui"
 
 import { usePerformanceContext } from "../../model/performance-context"
 import { enemyKey } from "../../model/damage-view"
-import { placements, shareOfBest } from "../../model/leaderboard-view"
+import {
+  byRarityThenSet,
+  encounterRows,
+  placements,
+  shareOfBest,
+} from "../../model/leaderboard-view"
 import { EmptyFilter } from "../performance-states"
 
 const MAX = 5
 
-/** Leaderboard (spec: guild-performance-leaderboard): the best hits per boss, then per prime. */
+/**
+ * Leaderboard (spec: guild-performance-leaderboard): the best hits per encounter, the highest rarity
+ * first, one row per boss set as it stands in the game (left prime, boss, right prime). With no prime in
+ * the data, or on a phone until the primes are shown, the bosses alone.
+ */
 export function LeaderboardTab() {
   const { t } = useTranslation("guildPerformance")
   const { summary, setView, flags } = usePerformanceContext()
@@ -48,7 +57,9 @@ export function LeaderboardTab() {
       : []
   }
   const withHits = enemies.filter((enemy) => topOf(enemy).length > 0)
-  const bosses = withHits.filter((enemy) => enemy.encounterIndex === 0)
+  const bosses = withHits
+    .filter((enemy) => enemy.encounterIndex === 0)
+    .toSorted(byRarityThenSet)
   const primes = withHits.filter((enemy) => enemy.encounterIndex > 0)
 
   if (withHits.length === 0) {
@@ -69,7 +80,9 @@ export function LeaderboardTab() {
     )
   }
 
-  const visiblePrimes = isMobile && !showPrimes ? [] : primes
+  const primesShown = primes.length > 0 && (!isMobile || showPrimes)
+  const bossCount = ownOnly ? 1 : bossTop
+  const primeCount = ownOnly ? 1 : primeTop
   return (
     <div className="flex flex-col gap-4">
       {ownOnly ? (
@@ -122,27 +135,27 @@ export function LeaderboardTab() {
           ))}
         </div>
       ) : null}
-      <h2 className="text-lg font-semibold">{t("leaderboard.bosses")}</h2>
-      <CardGrid enemies={bosses} top={ownOnly ? 1 : bossTop} topOf={topOf} />
-      {primes.length > 0 ? (
+      {primesShown ? (
+        <EncounterRows
+          bossCount={bossCount}
+          enemies={withHits}
+          primeCount={primeCount}
+          topOf={topOf}
+        />
+      ) : (
         <>
-          <h2 className="text-lg font-semibold">{t("leaderboard.primes")}</h2>
-          {isMobile && !showPrimes ? (
-            <Button
-              className="self-start"
-              onClick={() => setShowPrimes(true)}
-              variant="outline"
-            >
-              {t("leaderboard.showPrimes", { count: primes.length })}
-            </Button>
-          ) : (
-            <CardGrid
-              enemies={visiblePrimes}
-              top={ownOnly ? 1 : primeTop}
-              topOf={topOf}
-            />
-          )}
+          <h2 className="text-lg font-semibold">{t("leaderboard.bosses")}</h2>
+          <CardGrid enemies={bosses} top={bossCount} topOf={topOf} />
         </>
+      )}
+      {primes.length > 0 && !primesShown ? (
+        <Button
+          className="self-start"
+          onClick={() => setShowPrimes(true)}
+          variant="outline"
+        >
+          {t("leaderboard.showPrimes", { count: primes.length })}
+        </Button>
       ) : null}
     </div>
   )
@@ -173,6 +186,45 @@ function Stepper({
         value={value}
       />
     </span>
+  )
+}
+
+/** One row per boss set: left prime, boss, right prime. A slot without hits keeps its column. */
+function EncounterRows({
+  enemies,
+  bossCount,
+  primeCount,
+  topOf,
+}: {
+  enemies: readonly GuildRaidEnemySummary[]
+  bossCount: number
+  primeCount: number
+  topOf: (enemy: GuildRaidEnemySummary) => GuildRaidTopHit[]
+}) {
+  const rows = encounterRows(enemies)
+  const firstBoss = rows.find((row) => row.boss)?.boss ?? null
+  return (
+    <div className="flex flex-col gap-6" data-testid="gp-lb-rows">
+      {rows.map((row) => (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3" key={row.key}>
+          {([row.left, row.boss, row.right] as const).map((enemy, slot) =>
+            enemy ? (
+              <LeaderboardCard
+                enemy={enemy}
+                first={enemy === firstBoss}
+                hits={topOf(enemy).slice(
+                  0,
+                  enemy.encounterIndex === 0 ? bossCount : primeCount
+                )}
+                key={enemyKey(enemy)}
+              />
+            ) : (
+              <div aria-hidden className="hidden md:block" key={slot} />
+            )
+          )}
+        </div>
+      ))}
+    </div>
   )
 }
 
@@ -212,7 +264,7 @@ function LeaderboardCard({
   const { flags, locale } = usePerformanceContext()
   const display = useRaidBossDisplay()
   const card = useRef<HTMLElement>(null)
-  const name = display.name(enemy.unitSetId)
+  const name = display.encounterName(enemy.unitSetId, enemy.encounterIndex)
   const best = hits[0]?.damage ?? 0
   const places = placements(hits.map((hit) => hit.damage))
 

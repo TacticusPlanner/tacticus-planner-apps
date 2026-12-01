@@ -3,7 +3,12 @@ import { describe, expect, it } from "vitest"
 import type { GuildRaidLoopSummary } from "@/entities/guild-raid/performance"
 
 import { placements, shareOfBest } from "./leaderboard-view"
-import { groupLoops, loopTiles, metricValue } from "./loops-view"
+import {
+  groupLoops,
+  loopTiles,
+  metricValue,
+  modifiersByCard,
+} from "./loops-view"
 
 const row = (
   loop: number,
@@ -75,6 +80,32 @@ describe("loops view", () => {
     expect(tiles.nowAt).toEqual({ difficulty: "Legendary", set: 0 })
   })
 
+  it("names the least efficient boss and the skipped primes among the shown cards only", () => {
+    const loops = [
+      // A first-pass set off the cards: costly and with a skipped prime, but not shown.
+      row(1, 90, "2026-11-20T10:00:00Z", "2026-11-20T11:00:00Z", {
+        leftPrimeOutcome: "Skipped",
+      }),
+      row(1, 20, "2026-11-20T12:00:00Z", "2026-11-20T13:00:00Z", {
+        difficulty: "Mythic",
+        set: 2,
+      }),
+      row(2, 10, "2026-11-21T10:00:00Z", "2026-11-21T11:00:00Z", {
+        difficulty: "Mythic",
+        set: 2,
+      }),
+    ]
+
+    const tiles = loopTiles(loops, (card) => card.difficulty === "Mythic")
+
+    expect(tiles.leastEfficient).toMatchObject({
+      difficulty: "Mythic",
+      set: 2,
+    })
+    expect(tiles.skippedPrimes).toEqual([])
+    expect(tiles.tokensPerLoop).toBe(110)
+  })
+
   it("orders boss cards by rarity then set", () => {
     const cards = groupLoops([
       row(1, 1, "2026-11-20T10:00:00Z", "2026-11-20T10:00:00Z", {
@@ -101,5 +132,37 @@ describe("leaderboard view", () => {
         shareOfBest(damage, 3_100_000)
       )
     ).toEqual([100, 80, 80])
+  })
+})
+
+describe("modifiersByCard", () => {
+  const encounter = (
+    difficulty: "Legendary" | "Mythic",
+    set: number,
+    encounterIndex: number,
+    text: string | null
+  ) => ({
+    difficulty,
+    set,
+    encounterIndex,
+    encounterType:
+      encounterIndex === 0 ? ("Boss" as const) : ("SideBoss" as const),
+    unitSetId: "x",
+    text,
+  })
+
+  it("keys the texts by boss card and leaves out the empty ones", () => {
+    const cards = modifiersByCard([
+      encounter("Legendary", 2, 0, "+50% crit damage"),
+      encounter("Legendary", 2, 1, "  "),
+      encounter("Legendary", 2, 2, "Immune to bleed"),
+      encounter("Mythic", 0, 1, null),
+    ])
+
+    expect(cards.get("Legendary:2")).toEqual({
+      boss: "+50% crit damage",
+      right: "Immune to bleed",
+    })
+    expect(cards.has("Mythic:0")).toBe(false)
   })
 })

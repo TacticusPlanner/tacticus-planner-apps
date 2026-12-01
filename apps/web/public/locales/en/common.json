@@ -1160,6 +1160,73 @@
       "hint": "Your guild will see this in a later Guild Performance update.",
       "loadFailed": "Couldn't load your settings.",
       "saveFailed": "Couldn't save the change"
+    },
+    "raidDefaults": {
+      "title": "Raid defaults",
+      "description": "Where Guild Raid opens and the filters every Guild Raid page starts with. Changes apply on everyone's next visit.",
+      "loadFailed": "Couldn't load the raid defaults",
+      "firstPage": {
+        "title": "First page",
+        "leaders": "Leaders, Co-Leaders and Officers",
+        "members": "Members",
+        "comingSoon": "{{page}}: coming soon · opens Damage until then"
+      },
+      "pages": {
+        "overview": "Overview",
+        "yourOverview": "Your overview",
+        "damage": "Damage",
+        "leaderboard": "Leaderboard",
+        "loops": "Loops",
+        "performance": "Performance",
+        "history": "History",
+        "tokens": "Tokens",
+        "readiness": "Readiness"
+      },
+      "filters": {
+        "title": "Default filters"
+      },
+      "bosses": {
+        "auto": "Automatic",
+        "custom": "Custom",
+        "autoHint": "The loop: the season's five highest bosses.",
+        "noSeason": "Available once the guild has a stored raid season",
+        "noBossHits": "Available once Season {{season}} has a boss hit",
+        "loading": "Loading the season's bosses",
+        "keepOne": "Keep at least one boss, or switch to Automatic.",
+        "notInSeason": "Not in Season {{season}}: {{pairs}}"
+      },
+      "lastChanged": "Last changed by {{name}} · {{time}}",
+      "notChanged": "Not changed yet",
+      "someone": "a former member",
+      "saveFailed": "Couldn't save the change",
+      "conflict": "Another leader changed these settings. Their values are shown now."
+    },
+    "raidModifiers": {
+      "title": "Boss and prime modifiers",
+      "description": "The modifiers your guild plays around in Season {{season}}, shown in the Loops boss dialog. Texts are shown as typed.",
+      "descriptionNoSeason": "The modifiers your guild plays around, shown in the Loops boss dialog.",
+      "loadFailed": "Couldn't load the modifiers",
+      "noSeason": "Modifiers open once the guild has a stored raid season",
+      "noEncounters": "This season has no Legendary or Mythic encounters yet.",
+      "group": "{{rarity}} {{set}}",
+      "slots": {
+        "boss": "Boss",
+        "left": "Left prime",
+        "right": "Right prime"
+      },
+      "placeholder": "Add a modifier",
+      "saveFailed": "Couldn't save the modifier",
+      "copy": "Copy from season",
+      "season": "Season {{season}}",
+      "copyNothing": "Season {{season}} has no modifiers to copy.",
+      "copyFailed": "Couldn't copy the modifiers",
+      "replace": {
+        "title_one": "Replace {{count}} modifier?",
+        "title_other": "Replace {{count}} modifiers?",
+        "description": "Season {{season}}'s texts replace the ones already typed for the same encounters.",
+        "confirm": "Replace modifiers",
+        "cancel": "Cancel"
+      }
     }
   },
   "goals": {
@@ -2833,6 +2900,14 @@
         "raidReadiness": {
           "title": "Raid readiness",
           "content": "Choose whether your guild sees your raid tokens and bomb readiness."
+        },
+        "raidDefaults": {
+          "title": "Raid defaults",
+          "content": "Choose the first Guild Raid page for leaders and for members, and the filters every Guild Raid page opens with. Each change saves at once."
+        },
+        "raidModifiers": {
+          "title": "Boss and prime modifiers",
+          "content": "Note this season's boss and prime modifiers. Everyone sees them in the Loops boss dialog."
         }
       }
     }

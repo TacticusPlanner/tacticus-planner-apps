@@ -19,6 +19,14 @@ vi.mock("@/features/guild-raid-access", () => ({
   GuildRaidReadinessSwitch: () => <div data-testid="guild-raid-readiness" />,
 }))
 
+vi.mock("@/features/guild-raid-filters", () => ({
+  GuildRaidDefaultsCard: () => <div data-testid="guild-raid-defaults" />,
+}))
+
+vi.mock("@/features/guild-raid-modifiers", () => ({
+  GuildRaidModifiersCard: () => <div data-testid="guild-raid-modifiers" />,
+}))
+
 vi.mock("@/features/guild-access", () => ({
   ReplaceGuildApiKeyCard: () => <div data-testid="guild-api-key-card" />,
 }))
@@ -74,4 +82,32 @@ describe("GuildSettingsRoute", () => {
     expect(screen.queryByTestId("guild-players")).toBeNull()
     expect(screen.getByTestId("guild-api-key-card")).toBeInTheDocument()
   })
+
+  it("shows a confirmed Leader the Raid defaults and modifiers cards below Raid access", () => {
+    outlet.guild = guild
+    render(<GuildSettingsRoute />)
+
+    const order = [
+      ...screen.getByTestId("guild-settings").querySelectorAll("[data-testid]"),
+    ].map((element) => element.getAttribute("data-testid"))
+    expect(order).toEqual([
+      "guild-players",
+      "guild-raid-access",
+      "guild-raid-defaults",
+      "guild-raid-modifiers",
+      "guild-raid-readiness",
+      "guild-api-key-card",
+    ])
+  })
+
+  it.each(["Officer", "Member"] as const)(
+    "leaves the Raid defaults and modifiers cards out for a %s",
+    (callerRole) => {
+      outlet.guild = { ...guild, callerRole, canManageMembers: false }
+      render(<GuildSettingsRoute />)
+
+      expect(screen.queryByTestId("guild-raid-defaults")).toBeNull()
+      expect(screen.queryByTestId("guild-raid-modifiers")).toBeNull()
+    }
+  )
 })

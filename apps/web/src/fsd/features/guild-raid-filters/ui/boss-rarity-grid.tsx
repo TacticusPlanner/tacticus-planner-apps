@@ -10,8 +10,7 @@ import type {
 import { useRaidBossDisplay } from "@/entities/raid-boss"
 import { EntityIcon, HintTrigger } from "@/shared/ui"
 
-import { bossRows } from "../../model/boss-rows"
-import { DIFFICULTIES, sortPicks } from "../../model/performance-filters"
+import { bossRows, DIFFICULTIES, sortPicks } from "../model/boss-picks"
 
 const pairKey = (bossId: string, difficulty: GuildRaidDifficulty) =>
   `${bossId}:${difficulty}`

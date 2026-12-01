@@ -59,7 +59,7 @@ describe("useGuildTutorial", () => {
     ])
   })
 
-  it("covers the Players table or cards, raid access and readiness, and the Guild API key card on Settings", () => {
+  it("covers the Players table or cards, raid access, defaults, modifiers and readiness, and the Guild API key card on Settings", () => {
     renderHook(() => useGuildTutorial("settings"))
     const steps = lastSteps()
     expect(targets(steps.desktop)).toEqual([
@@ -67,6 +67,8 @@ describe("useGuildTutorial", () => {
       '[data-testid="guild-toolbar"]',
       '[data-testid="guild-players-table"]',
       '[data-testid="guild-raid-access"]',
+      '[data-testid="guild-raid-defaults"]',
+      '[data-testid="guild-raid-modifiers"]',
       '[data-testid="guild-raid-readiness"]',
       '[data-testid="guild-settings"]',
     ])
@@ -75,6 +77,8 @@ describe("useGuildTutorial", () => {
       '[data-testid="guild-toolbar"]',
       '[data-testid="guild-players-cards"]',
       '[data-testid="guild-raid-access"]',
+      '[data-testid="guild-raid-defaults"]',
+      '[data-testid="guild-raid-modifiers"]',
       '[data-testid="guild-raid-readiness"]',
       '[data-testid="guild-settings"]',
     ])
@@ -82,6 +86,12 @@ describe("useGuildTutorial", () => {
       "localized:tour.guild.steps.raidAccess.title"
     )
     expect(steps.mobile[4]?.title).toBe(
+      "localized:tour.guild.steps.raidDefaults.title"
+    )
+    expect(steps.mobile[5]?.title).toBe(
+      "localized:tour.guild.steps.raidModifiers.title"
+    )
+    expect(steps.mobile[6]?.title).toBe(
       "localized:tour.guild.steps.raidReadiness.title"
     )
     expect(steps.desktop[2]?.title).toBe(
@@ -92,7 +102,28 @@ describe("useGuildTutorial", () => {
     )
   })
 
-  it("skips the Players step for a caller who cannot manage members", () => {
+  it("shows a Leader the Raid defaults and modifiers steps", () => {
+    renderHook(() => useGuildTutorial("settings"))
+    const steps = lastSteps()
+
+    onPage(
+      "guild-summary",
+      "guild-toolbar",
+      "guild-players-table",
+      "guild-players-cards",
+      "guild-raid-access",
+      "guild-raid-defaults",
+      "guild-raid-modifiers",
+      "guild-raid-readiness",
+      "guild-settings"
+    )
+    for (const form of [steps.desktop, steps.mobile]) {
+      expect(shown(form)).toContain('[data-testid="guild-raid-defaults"]')
+      expect(shown(form)).toContain('[data-testid="guild-raid-modifiers"]')
+    }
+  })
+
+  it("skips the Players, Raid defaults and modifiers steps for a caller who cannot manage members", () => {
     renderHook(() => useGuildTutorial("settings"))
     const steps = lastSteps()
 

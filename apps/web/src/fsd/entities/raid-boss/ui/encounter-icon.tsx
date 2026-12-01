@@ -32,7 +32,7 @@ export function EncounterIcon({
   className?: string
 }) {
   const display = useRaidBossDisplay()
-  const name = display.name(unitSetId)
+  const name = display.encounterName(unitSetId, slot)
   const border = slotBorder[slot === 1 || slot === 2 ? slot : 0]
 
   return (

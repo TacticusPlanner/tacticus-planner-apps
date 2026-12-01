@@ -94,7 +94,7 @@
     "kills": "Incluir golpes de gracia"
   },
   "summary": {
-    "default": "Vista predeterminada: jefes {{rarities}} · jefe · golpes de combate · sin golpes de gracia",
+    "default": "Vista predeterminada: {{parts}}",
     "pick": "{{boss}} ({{rarity}})",
     "picks_one": "{{count}} elección",
     "picks_other": "{{count}} elecciones",
@@ -104,8 +104,30 @@
       "Bomb": "Bombas",
       "All": "Golpes de combate y bombas"
     },
-    "withKills": "Con golpes de gracia",
-    "remove": "Quitar filtro: {{filter}}"
+    "remove": "Quitar filtro: {{filter}}",
+    "autoBosses": "Jefes automáticos",
+    "kills": {
+      "Include": "Con golpes de gracia",
+      "Exclude": "Sin golpes de gracia"
+    },
+    "parts": {
+      "loop": "jefes del bucle",
+      "bosses": "jefes {{rarities}}",
+      "encounters": {
+        "Boss": "jefe",
+        "Primes": "primes",
+        "All": "jefe y primes"
+      },
+      "damage": {
+        "Battle": "golpes de combate",
+        "Bomb": "bombas",
+        "All": "golpes de combate y bombas"
+      },
+      "kills": {
+        "Exclude": "sin golpes de gracia",
+        "Include": "con golpes de gracia"
+      }
+    }
   },
   "capture": "Guardar {{name}} como imagen",
   "damage": {
@@ -244,7 +266,8 @@
       "bossVsPrimes": "Jefe frente a primes",
       "primesCaption": "{{left}} izquierdo · {{right}} derecho",
       "killed": "Derrotado",
-      "efficiency": "Fichas por 10 M de PV"
+      "efficiency": "Fichas por 10 M de PV",
+      "modifiers": "Modificadores"
     }
   },
   "team": {

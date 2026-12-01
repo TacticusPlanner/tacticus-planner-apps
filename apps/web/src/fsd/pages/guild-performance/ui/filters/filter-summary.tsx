@@ -7,19 +7,23 @@ import type {
   GuildRaidFilterRequest,
 } from "@/entities/guild-raid/performance"
 import { useRaidBossDisplay } from "@/entities/raid-boss"
+import { DIFFICULTIES } from "@/features/guild-raid-filters"
 
-import { DEFAULT_FILTER, DIFFICULTIES } from "../../model/performance-filters"
+import { sameBosses } from "../../model/performance-filters"
 
 /**
- * The line under the toolbar: the default view in words ("Legendary + Mythic bosses · boss · battle hits
- * · no killing blows"), or each changed filter group as a removable chip.
+ * The line under the toolbar: the guild's default view in words ("Legendary + Mythic bosses · boss ·
+ * battle hits · no killing blows"), or each filter group that differs from it as a removable chip.
  */
 export function FilterSummary({
   filter,
+  base,
   appliedBosses,
   onChange,
 }: {
   filter: GuildRaidFilterRequest
+  /** The guild's default filters. */
+  base: GuildRaidFilterRequest
   appliedBosses: readonly GuildRaidBossPick[]
   onChange: (filter: GuildRaidFilterRequest) => void
 }) {
@@ -29,46 +33,47 @@ export function FilterSummary({
     t(`progression:rarities.${difficulty}`, { defaultValue: difficulty })
 
   const chips: { key: string; label: string; clear: () => void }[] = []
-  if (filter.bosses !== null) {
+  if (!sameBosses(filter.bosses, base.bosses)) {
     const picks = filter.bosses
     chips.push({
       key: "bosses",
       label:
-        picks.length === 0
-          ? t("guildPerformance:summary.noBosses")
-          : picks.length <= 2
-            ? picks
-                .map((pick) =>
-                  t("guildPerformance:summary.pick", {
-                    boss: display.name(pick.bossId),
-                    rarity: rarity(pick.difficulty),
-                  })
-                )
-                .join(", ")
-            : t("guildPerformance:summary.picks", { count: picks.length }),
-      clear: () => onChange({ ...filter, bosses: null }),
+        picks === null
+          ? t("guildPerformance:summary.autoBosses")
+          : picks.length === 0
+            ? t("guildPerformance:summary.noBosses")
+            : picks.length <= 2
+              ? picks
+                  .map((pick) =>
+                    t("guildPerformance:summary.pick", {
+                      boss: display.name(pick.bossId),
+                      rarity: rarity(pick.difficulty),
+                    })
+                  )
+                  .join(", ")
+              : t("guildPerformance:summary.picks", { count: picks.length }),
+      clear: () => onChange({ ...filter, bosses: base.bosses }),
     })
   }
-  if (filter.encounters !== DEFAULT_FILTER.encounters) {
+  if (filter.encounters !== base.encounters) {
     chips.push({
       key: "enc",
       label: t(`guildPerformance:filters.encounter.${filter.encounters}`),
-      clear: () =>
-        onChange({ ...filter, encounters: DEFAULT_FILTER.encounters }),
+      clear: () => onChange({ ...filter, encounters: base.encounters }),
     })
   }
-  if (filter.damage !== DEFAULT_FILTER.damage) {
+  if (filter.damage !== base.damage) {
     chips.push({
       key: "dmg",
       label: t(`guildPerformance:summary.damage.${filter.damage}`),
-      clear: () => onChange({ ...filter, damage: DEFAULT_FILTER.damage }),
+      clear: () => onChange({ ...filter, damage: base.damage }),
     })
   }
-  if (filter.kills !== DEFAULT_FILTER.kills) {
+  if (filter.kills !== base.kills) {
     chips.push({
       key: "kills",
-      label: t("guildPerformance:summary.withKills"),
-      clear: () => onChange({ ...filter, kills: DEFAULT_FILTER.kills }),
+      label: t(`guildPerformance:summary.kills.${filter.kills}`),
+      clear: () => onChange({ ...filter, kills: base.kills }),
     })
   }
 
@@ -76,14 +81,23 @@ export function FilterSummary({
     const rarities = DIFFICULTIES.filter((difficulty) =>
       appliedBosses.some((pick) => pick.difficulty === difficulty)
     ).map(rarity)
+    const parts = [
+      // The automatic pick is the loop (the season's five highest sets), not a set of rarities.
+      base.bosses === null
+        ? t("guildPerformance:summary.parts.loop")
+        : t("guildPerformance:summary.parts.bosses", {
+            rarities: rarities.join(" + "),
+          }),
+      t(`guildPerformance:summary.parts.encounters.${base.encounters}`),
+      t(`guildPerformance:summary.parts.damage.${base.damage}`),
+      t(`guildPerformance:summary.parts.kills.${base.kills}`),
+    ]
     return (
       <p
         className="text-sm text-muted-foreground"
         data-testid="gp-filter-summary"
       >
-        {t("guildPerformance:summary.default", {
-          rarities: rarities.join(" + "),
-        })}
+        {t("guildPerformance:summary.default", { parts: parts.join(" · ") })}
       </p>
     )
   }

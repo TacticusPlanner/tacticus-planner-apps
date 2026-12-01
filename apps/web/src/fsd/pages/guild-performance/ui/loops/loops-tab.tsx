@@ -1,5 +1,6 @@
 import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { useQuery } from "@tanstack/react-query"
 import { Info } from "lucide-react"
 import {
   Select,
@@ -19,7 +20,11 @@ import {
   StatusChip,
   tokensPer10M,
 } from "@/entities/guild-raid/performance"
-import type { GuildRaidLoopSummary } from "@/entities/guild-raid/performance"
+import type {
+  GuildRaidDifficulty,
+  GuildRaidLoopSummary,
+} from "@/entities/guild-raid/performance"
+import { guildRaidSettingsQueries } from "@/entities/guild-raid/setting"
 import { EncounterIcon, useRaidBossDisplay } from "@/entities/raid-boss"
 import {
   CaptureButton,
@@ -38,9 +43,15 @@ import {
   loopCount,
   loopTiles,
   metricValue,
+  modifiersByCard,
   rowTokens,
 } from "../../model/loops-view"
-import type { BossLoops, LoopMetric } from "../../model/loops-view"
+import type {
+  BossLoops,
+  LoopMetric,
+  LoopModifiers,
+} from "../../model/loops-view"
+import { byRarityThenSet } from "../../model/leaderboard-view"
 import { OwnOnlyNote } from "../performance-states"
 
 const METRICS: readonly LoopMetric[] = [
@@ -59,6 +70,14 @@ export function LoopsTab() {
   const [metric, setMetric] = useState<LoopMetric>("tokens")
   const [scale, setScale] = useState<Scale>("board")
   const [open, setOpen] = useState<string | null>(null)
+  // The leaders' modifiers for the shown season; a caller without access or a failed read shows none.
+  const modifiersQuery = useQuery({
+    ...guildRaidSettingsQueries.modifiers(summary.season),
+    retry: false,
+  })
+  const modifiers = modifiersQuery.data
+    ? modifiersByCard(modifiersQuery.data.encounters)
+    : null
 
   if (!summary.loops) return <OwnOnlyNote />
 
@@ -157,8 +176,12 @@ export function LoopsTab() {
         <p className="text-xs text-muted-foreground">
           {t("loops.atAGlanceNote")}
         </p>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {cards.map((card, index) => (
+        {/* Side by side, the highest rarity first: the loop's bosses compare across in one row. */}
+        <div
+          className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] md:overflow-visible md:px-0 md:pb-0"
+          data-testid="gp-loops-cards"
+        >
+          {cards.toSorted(byRarityThenSet).map((card, index) => (
             <LoopCard
               card={card}
               count={count}
@@ -181,12 +204,20 @@ export function LoopsTab() {
           ))}
         </div>
       </section>
-      <SummaryTiles loops={summary.loops} />
+      <SummaryTiles
+        loops={summary.loops}
+        shown={(row) =>
+          cards.some(
+            (card) => card.difficulty === row.difficulty && card.set === row.set
+          )
+        }
+      />
       {openCard ? (
         <BossDialog
           card={openCard}
           count={count}
           live={live}
+          modifiers={modifiers?.get(openCard.key) ?? null}
           onClose={() => setOpen(null)}
         />
       ) : null}
@@ -262,19 +293,20 @@ function LoopCard({
   first: boolean
   onOpen: () => void
 }) {
-  const { t } = useTranslation("guildPerformance")
+  const { t } = useTranslation(["guildPerformance", "progression"])
   const { locale } = usePerformanceContext()
+  const display = useRaidBossDisplay()
   const ref = useRef<HTMLElement>(null)
   const title = useCardTitle(card)
 
   return (
     <section
       aria-label={title}
-      className="flex flex-col gap-2 rounded-lg border bg-card p-4"
+      className="flex w-60 shrink-0 snap-start flex-col gap-2 rounded-lg border bg-card p-3 md:w-auto"
       data-testid={first ? "gp-loops-card" : undefined}
       ref={ref}
     >
-      <header className="flex items-center gap-2">
+      <header className="flex items-center gap-1">
         <button
           className="flex min-w-0 flex-1 items-center gap-2 rounded-md interactive-surface p-1 text-left"
           onClick={onOpen}
@@ -287,7 +319,21 @@ function LoopCard({
               unitSetId={card.unitSetId}
             />
           ) : null}
-          <span className="truncate font-semibold">{title}</span>
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate font-semibold">
+              {card.unitSetId
+                ? display.name(card.unitSetId)
+                : t("guildPerformance:loops.unknownBoss")}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {t("guildPerformance:damage.raritySet", {
+                rarity: t(`progression:rarities.${card.difficulty}`, {
+                  defaultValue: card.difficulty,
+                }),
+                set: card.set + 1,
+              })}
+            </span>
+          </span>
         </button>
         <CaptureButton
           fileName={`loops-${card.key}`}
@@ -300,18 +346,14 @@ function LoopCard({
           const row = card.rows.get(loop)
           const running = live && loop === count
           return (
-            <li
-              className="grid grid-cols-[6.5rem_minmax(0,1fr)_auto] items-center gap-2 text-sm"
-              key={loop}
-            >
-              <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                {t("loops.loop", { loop })}
-                {running ? <StatusChip kind="now" /> : null}
-              </span>
-              {row ? (
-                <>
-                  <Bar max={max} metric={metric} row={row} running={running} />
-                  <span className="flex items-center gap-1.5 tabular-nums">
+            <li className="flex flex-col gap-1 text-sm" key={loop}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  {t("loops.loop", { loop })}
+                  {running ? <StatusChip kind="now" /> : null}
+                </span>
+                {row ? (
+                  <span className="tabular-nums">
                     {metric === "tokens"
                       ? t("loops.tokensValue", {
                           boss: row.bossHits,
@@ -321,13 +363,25 @@ function LoopCard({
                       : metric === "efficiency"
                         ? fmtDecimal(metricValue(row, metric), 2, locale)
                         : fmtFull(metricValue(row, metric), locale)}
-                    <OutcomeMark outcome={row.leftPrimeOutcome} />
-                    <OutcomeMark outcome={row.bossOutcome} />
-                    <OutcomeMark outcome={row.rightPrimeOutcome} />
                   </span>
-                </>
+                ) : null}
+              </div>
+              {row ? (
+                <div className="flex items-center gap-1.5">
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <Bar
+                      max={max}
+                      metric={metric}
+                      row={row}
+                      running={running}
+                    />
+                  </span>
+                  <OutcomeMark outcome={row.leftPrimeOutcome} />
+                  <OutcomeMark outcome={row.bossOutcome} />
+                  <OutcomeMark outcome={row.rightPrimeOutcome} />
+                </div>
               ) : (
-                <span className="col-span-2 text-xs text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {t("loops.notReached")}
                 </span>
               )}
@@ -385,11 +439,17 @@ function Bar({
   )
 }
 
-function SummaryTiles({ loops }: { loops: readonly GuildRaidLoopSummary[] }) {
+function SummaryTiles({
+  loops,
+  shown,
+}: {
+  loops: readonly GuildRaidLoopSummary[]
+  shown: (row: { difficulty: GuildRaidDifficulty; set: number }) => boolean
+}) {
   const { t } = useTranslation(["guildPerformance", "progression"])
   const { locale } = usePerformanceContext()
   const display = useRaidBossDisplay()
-  const tiles = loopTiles(loops)
+  const tiles = loopTiles(loops, shown)
   const rarity = (difficulty: string) =>
     t(`progression:rarities.${difficulty}`, { defaultValue: difficulty })
   const ref = useRef<HTMLElement>(null)
@@ -489,11 +549,13 @@ function BossDialog({
   card,
   count,
   live,
+  modifiers,
   onClose,
 }: {
   card: BossLoops
   count: number
   live: boolean
+  modifiers: LoopModifiers | null
   onClose: () => void
 }) {
   const { t } = useTranslation("guildPerformance")
@@ -524,6 +586,7 @@ function BossDialog({
         <ResponsiveDialogTitle>{title}</ResponsiveDialogTitle>
       </ResponsiveDialogHeader>
       <ResponsiveDialogBody className="flex flex-col gap-4">
+        {modifiers ? <ModifierLines modifiers={modifiers} /> : null}
         <ol className="flex flex-col divide-y">
           {Array.from({ length: count }, (_, index) => index + 1).map(
             (loop) => {
@@ -594,5 +657,33 @@ function BossDialog({
         </div>
       </ResponsiveDialogBody>
     </ResponsiveDialog>
+  )
+}
+
+/** The leaders' modifiers under the boss and each prime; an empty one is left out. Shown as typed. */
+function ModifierLines({ modifiers }: { modifiers: LoopModifiers }) {
+  const { t } = useTranslation("guildPerformance")
+  const lines = (["boss", "left", "right"] as const).flatMap((side) => {
+    const text = modifiers[side]
+    return text ? [{ side, text }] : []
+  })
+  return (
+    <section
+      aria-label={t("loops.dialog.modifiers")}
+      className="flex flex-col gap-1.5 rounded-lg border bg-muted/40 p-3"
+      data-testid="gp-loops-modifiers"
+    >
+      <h3 className="text-sm font-medium">{t("loops.dialog.modifiers")}</h3>
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
+        {lines.map((line) => (
+          <div className="contents" key={line.side}>
+            <dt className="text-muted-foreground">
+              {t(`loops.legend.${line.side}`)}
+            </dt>
+            <dd className="wrap-break-word">{line.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   )
 }

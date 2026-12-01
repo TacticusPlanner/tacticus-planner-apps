@@ -90,7 +90,9 @@ export function DamageTab() {
         />
         <EncounterDetail
           averages={averages}
-          displayName={(id) => display.name(id)}
+          displayName={(enemy) =>
+            display.encounterName(enemy.unitSetId, enemy.encounterIndex)
+          }
           enemy={selected}
           hits={hitsQuery.data?.hits ?? null}
           hitsLoading={hitsQuery.isPending && flags.seesOwnHits}
@@ -248,7 +250,7 @@ function EncounterList({
             />
             <span className="flex min-w-0 flex-col">
               <span className="truncate font-medium">
-                {display.name(enemy.unitSetId)}
+                {display.encounterName(enemy.unitSetId, enemy.encounterIndex)}
               </span>
               <span className="truncate text-xs text-muted-foreground">
                 {t("guildPerformance:damage.raritySet", {
@@ -292,7 +294,7 @@ function EncounterDetail({
   hitsLoading: boolean
   averages: Map<string, number>
   ownRow: GuildRaidPlayerFigures | null
-  displayName: (unitSetId: string) => string
+  displayName: (enemy: { unitSetId: string; encounterIndex: number }) => string
 }) {
   const { t } = useTranslation(["guildPerformance", "progression"])
   const { flags, view, locale } = usePerformanceContext()
@@ -300,7 +302,7 @@ function EncounterDetail({
   const figures = enemy ?? overall
   const key = enemy ? enemyKey(enemy) : null
   const title = enemy
-    ? nameOf(enemy.unitSetId)
+    ? nameOf(enemy)
     : t("guildPerformance:damage.allEncounters")
   const best = figures.topHits?.[0] ?? null
   const own = enemy

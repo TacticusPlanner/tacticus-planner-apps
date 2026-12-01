@@ -5,14 +5,17 @@ import type {
   GuildRaidSummary,
   GuildRaidTopHit,
 } from "@/entities/guild-raid/performance"
+import { DIFFICULTIES } from "@/features/guild-raid-filters"
 
-import { DIFFICULTIES } from "./performance-filters"
-
-/** `<unitSetId>:<Difficulty>`, the Damage selection's key in the URL. */
+/**
+ * An enemy's position, `<Difficulty>:<set>:<encounterIndex>`: the Damage selection's key in the URL. Two slots
+ * with the same unit (Silent King's two Menhir primes) are two enemies.
+ */
 export const enemyKey = (enemy: {
-  unitSetId: string
   difficulty: GuildRaidDifficulty
-}) => `${enemy.unitSetId}:${enemy.difficulty}`
+  set: number
+  encounterIndex: number
+}) => `${enemy.difficulty}:${enemy.set}:${enemy.encounterIndex}`
 
 /** Each enemy's guild average by key, for "vs avg" and the spread colours. */
 export function averagesByEnemy(

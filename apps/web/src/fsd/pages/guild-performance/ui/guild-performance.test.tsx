@@ -14,6 +14,8 @@ const api = vi.hoisted(() => ({
   guild: vi.fn(),
   summary: vi.fn(),
   hits: vi.fn(),
+  settings: vi.fn(),
+  modifiers: vi.fn(),
   calls: [] as string[],
   observedAt: "2026-11-28T10:00:00Z",
 }))
@@ -41,6 +43,8 @@ vi.mock("@/shared/api", async (importOriginal) => {
       if (call.path === "/api/v1/guild") return api.guild()
       if (call.path.endsWith("/summary")) return api.summary(call.params)
       if (call.path.endsWith("/hits")) return api.hits(call.params)
+      if (call.path === "/api/v1/guild/raid/settings") return api.settings()
+      if (call.path.endsWith("/modifiers")) return api.modifiers(call.params)
       if (call.path.startsWith("/api/v1/guild/raid-status")) {
         // Each refresh observes the raid again, a minute later.
         if (call.method === "POST") {
@@ -65,6 +69,7 @@ import { GuildPerformanceLayout } from "./guild-performance-layout"
 import { DamageTab } from "./damage/damage-tab"
 import { LeaderboardTab } from "./leaderboard/leaderboard-tab"
 import { LoopsTab } from "./loops/loops-tab"
+import { GuildRaidLanding } from "./guild-raid-landing"
 
 const me = { playerId: "p-me", label: "Kaela", isCaller: true, isFormer: false }
 const varro = {
@@ -182,6 +187,8 @@ function summary(overrides: Partial<GuildRaidSummary> = {}): GuildRaidSummary {
           {
             unitSetId: "guildBossAvatarMagnus",
             difficulty: "Legendary",
+            set: 2,
+            encounterIndex: 0,
             hits: 4,
             averageDamage: 1_500_000,
             maxDamage: 2_480_000,
@@ -192,6 +199,22 @@ function summary(overrides: Partial<GuildRaidSummary> = {}): GuildRaidSummary {
     ],
     ...overrides,
   } as GuildRaidSummary
+}
+
+function settings(overrides: Record<string, unknown> = {}) {
+  return {
+    firstPage: { leaders: "overview", members: "yourOverview" },
+    defaultFilter: {
+      bosses: null,
+      encounters: "Boss",
+      damage: "Battle",
+      kills: "Exclude",
+    },
+    revision: 0,
+    updatedAt: null,
+    updatedBy: null,
+    ...overrides,
+  }
 }
 
 const hit = (player: typeof me, damage: number) => ({
@@ -228,7 +251,7 @@ function renderAt(path: string) {
           <Route element={<LeaderboardTab />} path="leaderboard" />
           <Route element={<LoopsTab />} path="loops" />
           <Route element={null} path="*" />
-          <Route element={null} index />
+          <Route element={<GuildRaidLanding />} index />
         </Route>
         <Route element={<p>guild onboarding</p>} path="/guild" />
       </Routes>
@@ -250,6 +273,8 @@ beforeEach(() => {
   toasts.error.mockReset()
   api.guild.mockReset()
   api.summary.mockReset().mockResolvedValue(summary())
+  api.settings.mockReset().mockResolvedValue(settings())
+  api.modifiers.mockReset().mockResolvedValue({ season: 114, encounters: [] })
   api.hits.mockReset().mockResolvedValue({
     season: 114,
     filter: summary().filter,
@@ -637,5 +662,199 @@ describe("Shell scenarios", () => {
     await userEvent.click(await screen.findByRole("option", { name: "Kaela" }))
 
     expect(screen.getByTestId("location")).toHaveTextContent("player=p-me")
+  })
+})
+
+describe("Guild default filters", () => {
+  const allEncounters = {
+    bosses: null,
+    encounters: "All",
+    damage: "Battle",
+    kills: "Exclude",
+  }
+
+  it("reads the summary with the guild's default and counts it as no change", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    api.settings.mockResolvedValue(settings({ defaultFilter: allEncounters }))
+    renderAt("/guild/raid/damage")
+
+    expect(await screen.findByTestId("gp-dmg-totals")).toBeInTheDocument()
+    expect(api.summary.mock.calls[0]?.[0]).toMatchObject({
+      query: { encounters: "All", damage: "Battle", kills: "Exclude" },
+    })
+    expect(
+      screen.queryByRole("button", { name: /summary\.remove/ })
+    ).not.toBeInTheDocument()
+    expect(screen.getByTestId("location").textContent).toBe(
+      "/guild/raid/damage"
+    )
+  })
+
+  it("keeps a narrowing in the URL and Reset goes back to the guild default", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    api.settings.mockResolvedValue(settings({ defaultFilter: allEncounters }))
+    renderAt("/guild/raid/damage?enc=boss")
+
+    await screen.findByTestId("gp-dmg-totals")
+    expect(api.summary.mock.calls[0]?.[0]).toMatchObject({
+      query: { encounters: "Boss" },
+    })
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /summary\.remove/ })
+    )
+
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        "/guild/raid/damage"
+      )
+    )
+    await waitFor(() =>
+      expect(api.summary.mock.lastCall?.[0]).toMatchObject({
+        query: { encounters: "All" },
+      })
+    )
+  })
+
+  it("waits for the settings before reading the summary", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    api.settings.mockReturnValue(new Promise(() => {}))
+    renderAt("/guild/raid/damage")
+
+    await waitFor(() =>
+      expect(api.calls).toContain("GET /api/v1/guild/raid/settings")
+    )
+    expect(screen.queryByTestId("guild-performance")).not.toBeInTheDocument()
+    expect(api.summary).not.toHaveBeenCalled()
+  })
+
+  it("falls back to the automatic filter when the settings fail to load", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    api.settings.mockRejectedValue(new ApiError(403, "forbidden"))
+    renderAt("/guild/raid/damage")
+
+    expect(await screen.findByTestId("gp-dmg-totals")).toBeInTheDocument()
+    expect(api.summary.mock.calls[0]?.[0]).toMatchObject({
+      query: { encounters: "Boss", damage: "Battle", kills: "Exclude" },
+    })
+  })
+})
+
+describe("First page", () => {
+  it("opens Damage for a Member while the Members' first page is not built yet", async () => {
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    renderAt("/guild/raid")
+
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        "/guild/raid/damage"
+      )
+    )
+  })
+
+  it("opens the Leaders setting for an Officer, keeping the query", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", false, "Officer"))
+    api.settings.mockResolvedValue(
+      settings({ firstPage: { leaders: "leaderboard", members: "loops" } })
+    )
+    renderAt("/guild/raid?season=113")
+
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        "/guild/raid/leaderboard?season=113"
+      )
+    )
+  })
+
+  it("opens the Members setting for a Member", async () => {
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    api.settings.mockResolvedValue(
+      settings({ firstPage: { leaders: "leaderboard", members: "loops" } })
+    )
+    renderAt("/guild/raid")
+
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        "/guild/raid/loops"
+      )
+    )
+  })
+
+  it("stays put while the settings load", async () => {
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    api.settings.mockReturnValue(new Promise(() => {}))
+    renderAt("/guild/raid")
+
+    await waitFor(() =>
+      expect(api.calls).toContain("GET /api/v1/guild/raid/settings")
+    )
+    expect(screen.getByTestId("location").textContent).toBe("/guild/raid")
+  })
+
+  it("opens Damage when the settings fail to load", async () => {
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    api.settings.mockRejectedValue(new ApiError(403, "forbidden"))
+    renderAt("/guild/raid")
+
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        "/guild/raid/damage"
+      )
+    )
+  })
+})
+
+describe("Loops dialog modifiers", () => {
+  const encounter = (encounterIndex: number, text: string | null) => ({
+    difficulty: "Legendary",
+    set: 2,
+    encounterIndex,
+    encounterType: encounterIndex === 0 ? "Boss" : "SideBoss",
+    unitSetId: "guildBossAvatarMagnus",
+    text,
+  })
+
+  async function openDialog() {
+    const card = await screen.findByTestId("gp-loops-card")
+    await userEvent.click(within(card).getAllByRole("button")[0]!)
+    return screen.findByRole("dialog")
+  }
+
+  it("shows the boss's modifier and no line for an empty prime", async () => {
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    api.modifiers.mockResolvedValue({
+      season: 114,
+      encounters: [
+        encounter(0, "+50% crit damage"),
+        encounter(1, ""),
+        encounter(2, null),
+      ],
+    })
+    renderAt("/guild/raid/loops")
+
+    const dialog = await openDialog()
+    const lines = await within(dialog).findByTestId("gp-loops-modifiers")
+    expect(lines).toHaveTextContent("loops.legend.boss")
+    expect(lines).toHaveTextContent("+50% crit damage")
+    expect(lines).not.toHaveTextContent("loops.legend.left")
+    expect(lines).not.toHaveTextContent("loops.legend.right")
+    expect(api.modifiers.mock.calls[0]?.[0]).toMatchObject({
+      path: { season: "114" },
+    })
+  })
+
+  it("shows no modifiers, and no error, when the read is refused", async () => {
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    api.modifiers.mockRejectedValue(
+      new ApiError(403, "forbidden", { issueCode: "guildRaidAccessDenied" })
+    )
+    renderAt("/guild/raid/loops")
+
+    const dialog = await openDialog()
+    await waitFor(() => expect(api.modifiers).toHaveBeenCalled())
+    expect(
+      within(dialog).queryByTestId("gp-loops-modifiers")
+    ).not.toBeInTheDocument()
+    expect(screen.queryByTestId("gp-load-error")).not.toBeInTheDocument()
   })
 })

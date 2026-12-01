@@ -3,8 +3,8 @@ import type {
   GuildRaidDifficulty,
   GuildRaidLoopSummary,
 } from "@/entities/guild-raid/performance"
-
-import { DIFFICULTIES } from "./performance-filters"
+import type { GuildRaidEncounterModifier } from "@/entities/guild-raid/setting"
+import { DIFFICULTIES } from "@/features/guild-raid-filters"
 
 export type LoopMetric = "tokens" | "efficiency" | "players" | "bombs"
 
@@ -93,8 +93,17 @@ export type LoopTiles = {
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-/** The season summary tiles under the boss cards (spec: guild-performance-loops). */
-export function loopTiles(loops: readonly GuildRaidLoopSummary[]): LoopTiles {
+/**
+ * The season summary tiles under the boss cards (spec: guild-performance-loops). The loop counts, days and tokens are
+ * season-wide; the least efficient boss and the skipped primes cover only the shown cards (`shown`, by default all).
+ */
+export function loopTiles(
+  loops: readonly GuildRaidLoopSummary[],
+  shown: (row: {
+    difficulty: GuildRaidDifficulty
+    set: number
+  }) => boolean = () => true
+): LoopTiles {
   const count = loopCount(loops)
   const completed = Math.max(0, count - 1)
   const tokensByLoop = new Map<number, number>()
@@ -124,7 +133,7 @@ export function loopTiles(loops: readonly GuildRaidLoopSummary[]): LoopTiles {
   const latest =
     groupLoops(loops.filter((row) => row.loop === count)).at(-1) ?? null
 
-  const efficiency = groupLoops(loops)
+  const efficiency = groupLoops(loops.filter(shown))
     .map((card) => {
       const values = [...card.rows.values()]
         .map((row) => tokensPer10M(rowTokens(row), row.bossMaximumHp))
@@ -157,7 +166,7 @@ export function loopTiles(loops: readonly GuildRaidLoopSummary[]): LoopTiles {
         worst === null || entry.value > worst.value ? entry : worst,
       null
     ),
-    skippedPrimes: loops.flatMap((row) => [
+    skippedPrimes: loops.filter(shown).flatMap((row) => [
       ...(row.leftPrimeOutcome === "Skipped"
         ? [
             {
@@ -182,4 +191,24 @@ export function loopTiles(loops: readonly GuildRaidLoopSummary[]): LoopTiles {
         : []),
     ]),
   }
+}
+
+/** A boss card's modifier texts: only the encounters that have one. */
+export type LoopModifiers = { boss?: string; left?: string; right?: string }
+
+const MODIFIER_SIDES = ["boss", "left", "right"] as const
+
+/** The season's modifiers by boss card key (`<Difficulty>:<set>`); encounter 0 is the boss, 1 and 2 its primes. */
+export function modifiersByCard(
+  encounters: readonly GuildRaidEncounterModifier[]
+): Map<string, LoopModifiers> {
+  const cards = new Map<string, LoopModifiers>()
+  for (const encounter of encounters) {
+    const text = encounter.text?.trim()
+    const side = MODIFIER_SIDES[encounter.encounterIndex]
+    if (!text || !side) continue
+    const key = `${encounter.difficulty}:${encounter.set}`
+    cards.set(key, { ...cards.get(key), [side]: text })
+  }
+  return cards
 }
