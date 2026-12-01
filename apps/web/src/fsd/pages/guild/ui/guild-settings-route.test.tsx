@@ -3,7 +3,14 @@ import { describe, expect, it, vi } from "vitest"
 
 import type { RegisteredGuild } from "@/entities/guild"
 
-const { outlet } = vi.hoisted(() => ({ outlet: { guild: null as unknown } }))
+const { outlet, flags } = vi.hoisted(() => ({
+  outlet: { guild: null as unknown },
+  flags: { raid: true },
+}))
+
+vi.mock("@/shared/feature-flags", () => ({
+  useFeatureFlag: () => flags.raid,
+}))
 
 vi.mock("react-router", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-router")>()),
@@ -62,6 +69,7 @@ const guild: RegisteredGuild = {
 describe("GuildSettingsRoute", () => {
   it("shows the General, Raid and Personal tabs with the URL's category selected", () => {
     outlet.guild = guild
+    flags.raid = true
     render(<GuildSettingsRoute />, { route: "/guild/settings/raid" })
 
     expect(
@@ -75,6 +83,15 @@ describe("GuildSettingsRoute", () => {
       "aria-selected",
       "true"
     )
+  })
+
+  it("shows no tabs while GuildRaidPerformance is off, General being the only category", () => {
+    outlet.guild = guild
+    flags.raid = false
+    render(<GuildSettingsRoute />, { route: "/guild/settings/general" })
+
+    expect(screen.queryByTestId("guild-settings-tabs")).not.toBeInTheDocument()
+    expect(screen.getByTestId("guild-settings")).toBeInTheDocument()
   })
 })
 

@@ -17,6 +17,7 @@ The Guild Raid pages open on Damage with the API's automatic filter for everyone
 - **Loops dialog:** the boss dialog on Loops shows the season's modifiers under the boss and each prime, and hides empty ones.
 - **Shared filter pieces:** the boss × rarity grid and the filter body move from `pages/guild-performance` to a new `features/guild-raid-filters`, so Guild Settings can reuse them.
 - **Tour and strings:** Guild Settings' tour gains a step per card. The new strings come in en, de, es and fr.
+- **Feature flag:** everything Guild Raid sits behind `GuildRaidPerformance` until it ships. With it off, the Damage, Leaderboard and Loops nav entries are hidden, `/guild/raid` falls back to Members, and Guild Settings shows General alone, with no tabs (Raid and Personal fall back to General).
 
 ## Capabilities
 

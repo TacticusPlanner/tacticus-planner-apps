@@ -407,6 +407,7 @@ export const navItems: NavItem[] = [
       },
       {
         path: "/guild/raid/damage",
+        featureFlag: "GuildRaidPerformance",
         keywords: ["gr", "guild raid", "performance", "hits"],
         artSrc: gameMenuIcon("guildRaid"),
         labelKey: "guild.tabs.raidDamage",
@@ -415,6 +416,7 @@ export const navItems: NavItem[] = [
       },
       {
         path: "/guild/raid/leaderboard",
+        featureFlag: "GuildRaidPerformance",
         keywords: ["gr", "guild raid", "best hits", "top"],
         icon: Trophy,
         labelKey: "guild.tabs.raidLeaderboard",
@@ -423,6 +425,7 @@ export const navItems: NavItem[] = [
       },
       {
         path: "/guild/raid/loops",
+        featureFlag: "GuildRaidPerformance",
         keywords: ["gr", "guild raid", "tokens", "bombs"],
         icon: Repeat,
         labelKey: "guild.tabs.raidLoops",

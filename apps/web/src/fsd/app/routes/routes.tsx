@@ -4,7 +4,7 @@
 import { lazy } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { Outlet } from "react-router"
+import { Navigate, Outlet } from "react-router"
 import type { RouteObject } from "react-router"
 
 import { useIsAuthenticated } from "@azure/msal-react"
@@ -52,6 +52,7 @@ import {
   publicRoutes as myGamePublicRoutes,
 } from "@/pages/my-game"
 import { isUiKitEnabled } from "@/shared/config"
+import { FeatureGate } from "@/shared/feature-flags"
 import { preloadOnMatch } from "@/shared/lib"
 
 import { accountSetupRoutes } from "./account-setup-routes"
@@ -308,7 +309,17 @@ const appRoutes: RouteObject[] = [
           },
           {
             path: "raid",
-            element: <GuildPerformanceLayout />,
+            // Behind the GuildRaidPerformance flag: once the flags fetch settles with it off, the
+            // path falls back to Members.
+            element: (
+              <FeatureGate
+                fallback={<Navigate replace to="/guild/members" />}
+                flag="GuildRaidPerformance"
+                pending={null}
+              >
+                <GuildPerformanceLayout />
+              </FeatureGate>
+            ),
             children: guildPerformanceRoutes,
             loader: preloadGuildPerformanceLayout,
           },

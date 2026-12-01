@@ -156,6 +156,27 @@ describe("useNavItems", () => {
     )
   })
 
+  it("lists the Guild Raid pages only while GuildRaidPerformance is on", async () => {
+    const guildChildren = (items: Awaited<ReturnType<typeof renderNavItems>>) =>
+      items
+        .find((item) => item.path === "/guild")
+        ?.children?.map((child) => child.path)
+    const raidPages = [
+      "/guild/raid/damage",
+      "/guild/raid/leaderboard",
+      "/guild/raid/loops",
+    ]
+
+    flags.enabled = []
+    const off = guildChildren(await renderNavItems())
+    flags.enabled = ["GuildRaidPerformance"]
+    const on = guildChildren(await renderNavItems())
+
+    for (const page of raidPages) expect(off).not.toContain(page)
+    expect(on).toEqual(expect.arrayContaining(raidPages))
+    expect(off).toContain("/guild/members")
+  })
+
   it("leaves every other section untouched", async () => {
     const items = await renderNavItems()
     expect(items.find((item) => item.path === "/plan")?.children).toHaveLength(
