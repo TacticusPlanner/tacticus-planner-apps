@@ -935,6 +935,80 @@ describe("buildCollectionView with a query", () => {
     })
   })
 
+  describe("Teams filter", () => {
+    const teams = [
+      {
+        id: "raid",
+        characterIds: ["ultraTitus", "ultraCalgar"],
+        mowIds: ["ultraDreadnought"],
+      },
+      { id: "war", characterIds: ["ultraTitus", "blackAbaddon"], mowIds: [] },
+      { id: "empty", characterIds: [], mowIds: [] },
+    ]
+    const roster = signedIn({
+      characters: [
+        character("ultraTitus"),
+        character("ultraTigurius", { rank: "Gold1" }),
+      ],
+      mows: [],
+      shards: [],
+    })
+    const listed = (
+      overrides: Partial<CollectionQuery>,
+      extras: Parameters<typeof buildCollectionView>[4] = { teams }
+    ) => buildCollectionView(catalog, roster, labels, query(overrides), extras)
+
+    it("lists the characters and Machines of War of one team", () => {
+      expect(
+        listed({ teams: ["raid"] }).units.map((u) => u.unit.unitId)
+      ).toEqual(["ultraTitus", "ultraCalgar", "ultraDreadnought"])
+    })
+
+    it("lists the units in any picked team, each once", () => {
+      const view = listed({ teams: ["raid", "war"] })
+      expect(ids(view).toSorted((a, b) => a.localeCompare(b))).toEqual([
+        "blackAbaddon",
+        "ultraCalgar",
+        "ultraDreadnought",
+        "ultraTitus",
+      ])
+      expect(view).toMatchObject({ total: 4, owned: 1, filtered: true })
+    })
+
+    it("lists nothing for a team without units or one it cannot find", () => {
+      expect(listed({ teams: ["empty"] }).total).toBe(0)
+      expect(listed({ teams: ["raid"] }, {}).total).toBe(0)
+    })
+
+    it("combines with the other filters, Hide unowned and the quick counts", () => {
+      expect(ids(listed({ teams: ["raid"], kind: "mow" }))).toEqual([
+        "ultraDreadnought",
+      ])
+      const hidden = listed({ teams: ["raid", "war"], hideUnowned: true })
+      expect(ids(hidden)).toEqual(["ultraTitus"])
+      expect(hidden.total).toBe(4)
+      // Tigurius needs to ascend but is in neither team, so the chip's count leaves him out.
+      expect(listed({}).quickCounts.needToAscend).toBe(1)
+      expect(listed({ teams: ["raid", "war"] }).quickCounts.needToAscend).toBe(
+        0
+      )
+    })
+
+    it("applies without a roster", () => {
+      const view = buildCollectionView(
+        catalog,
+        { state: "anonymous" },
+        labels,
+        query({ teams: ["war"] }),
+        { teams }
+      )
+      expect(ids(view).toSorted((a, b) => a.localeCompare(b))).toEqual([
+        "blackAbaddon",
+        "ultraTitus",
+      ])
+    })
+  })
+
   it("applies quick filters to owned units only", () => {
     const ladder = ascensionLadder([
       {

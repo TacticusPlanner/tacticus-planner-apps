@@ -13,6 +13,7 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router"
 import type { Rarity, UnitId } from "@workspace/game-domain"
 import type { PlayerDataChunkDto } from "@workspace/player-data"
 
+import type { Team } from "@/entities/team"
 import { readUnitOrigin } from "@/entities/unit"
 import type { TourPageSteps } from "@/shared/tour"
 import { createTestI18n } from "@/test/i18n"
@@ -33,6 +34,7 @@ import type {
   CollectionRoster,
 } from "../../model/collection-view"
 import type { CollectionCompareState } from "../../model/use-collection-compare"
+import type { CollectionTeamsState } from "../../model/use-collection-teams"
 import type {
   CollectionViewState,
   QuickFilterAvailability,
@@ -47,6 +49,18 @@ const viewState = vi.hoisted(() => ({
 vi.mock("../../model/use-collection-view", () => ({
   useCollectionView: (query: CollectionQuery) =>
     viewState.build?.(query) ?? viewState.current,
+}))
+
+// The player's teams; the default is a guest's (none).
+const teamsState = vi.hoisted(() => ({
+  current: { status: "ready", teams: [] } as CollectionTeamsState,
+}))
+vi.mock("../../model/use-collection-teams", () => ({
+  useCollectionTeams: () => {
+    const state = teamsState.current
+    const offered = state.status === "ready" ? state.teams : []
+    return { state, offered, ids: offered.map((team) => team.id) }
+  },
 }))
 
 vi.mock("@/features/unit-filters", async (importOriginal) => ({
@@ -284,7 +298,12 @@ function ready(
   viewState.current = state
   viewState.build = (query) => ({
     ...state,
-    view: buildCollectionView(catalog, roster, labels, query),
+    view: buildCollectionView(catalog, roster, labels, query, {
+      teams:
+        teamsState.current.status === "ready"
+          ? teamsState.current.teams
+          : undefined,
+    }),
   })
 }
 
@@ -309,6 +328,7 @@ beforeEach(() => {
   msal.loginRedirect.mockReset().mockResolvedValue(undefined)
   msal.authenticated = false
   compareState.current = { mode: "off" }
+  teamsState.current = { status: "ready", teams: [] }
   // The shared sign-in request reads the API scope when a button spreads it.
   vi.stubEnv("VITE_API_SCOPE", "api://test/access_as_user")
 })
@@ -1006,6 +1026,63 @@ describe("CollectionPage toolbar on mobile", () => {
     expect(
       screen.getByRole("button", { name: "Filters, 1 active" })
     ).toBeInTheDocument()
+  })
+})
+
+const team = (id: string, name: string, characterIds: string[]) =>
+  ({ id, name, characterIds, mowIds: [] }) as unknown as Team
+
+describe("CollectionPage Teams filter", () => {
+  beforeEach(() => {
+    msal.authenticated = true
+    teamsState.current = {
+      status: "ready",
+      teams: [
+        team("raid", "Lavistodes", ["ultraTitus", "blackHaarken"]),
+        team("arena", "Arena", ["ultraCalgar"]),
+      ],
+    }
+  })
+
+  it("lists only the units of the picked teams and counts the filter once", () => {
+    ready(synced)
+    renderPage(1280)
+
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }))
+    const panel = screen.getByRole("dialog", { name: "Filters" })
+    fireEvent.click(within(panel).getByRole("combobox", { name: "Team" }))
+    fireEvent.click(screen.getByRole("option", { name: "Lavistodes" }))
+    fireEvent.click(screen.getByRole("option", { name: "Arena" }))
+    fireEvent.click(within(panel).getByRole("button", { name: "Done" }))
+
+    expect(screen.getAllByRole("link")).toHaveLength(3)
+    expect(
+      screen.getByRole("button", { name: "Filters, 1 active" })
+    ).toBeInTheDocument()
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "?team=raid%2Carena"
+    )
+  })
+
+  it("reads a team from a link and clears it with Clear filters", () => {
+    ready(synced)
+    renderPage(1280, "/my-game/collection?team=arena")
+
+    expect(screen.getAllByRole("link")).toHaveLength(1)
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }))
+    expect(screen.getAllByRole("link")).toHaveLength(4)
+  })
+
+  it("leaves the Team filter out for a player without teams", () => {
+    teamsState.current = { status: "ready", teams: [] }
+    ready(synced)
+    renderPage(1280)
+
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }))
+    const panel = screen.getByRole("dialog", { name: "Filters" })
+    expect(
+      within(panel).queryByRole("combobox", { name: "Team" })
+    ).not.toBeInTheDocument()
   })
 })
 

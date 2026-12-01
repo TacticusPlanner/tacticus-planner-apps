@@ -242,3 +242,10 @@ export function offersUnitFilterField(
   }
   return true
 }
+
+/** The Team filter's choices (the player's teams, by name) and selection, for a list that has them. */
+export interface UnitFilterTeams {
+  options: readonly { value: string; label: string }[]
+  value: readonly string[]
+  onChange: (ids: string[]) => void
+}

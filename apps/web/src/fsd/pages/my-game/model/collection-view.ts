@@ -14,6 +14,7 @@ import {
 import type { Alliance, Rarity, UnitId } from "@workspace/game-domain"
 import type { PlayerDataChunkDto } from "@workspace/player-data"
 
+import type { Team } from "@/entities/team"
 import type { UnitKind, UnitTileUnit } from "@/entities/unit"
 import {
   matchesUnitSearch,
@@ -139,7 +140,12 @@ export interface CollectionExtras {
   rankUpReady?: ReadonlySet<string>
   /** Power sort: an owned unit's in-game power, null when unavailable (it then sorts last). */
   power?: CollectionPower
+  /** The Teams filter: the player's teams; a picked team missing here lists none of its units. */
+  teams?: readonly CollectionTeam[]
 }
+
+/** A team's members as the Teams filter reads them (its Incursion MoWs pick Incursions, not units). */
+type CollectionTeam = Pick<Team, "id" | "characterIds" | "mowIds">
 
 /** Computes an owned unit's in-game power (see `@/shared/unit-power`). */
 export interface CollectionPower {
@@ -403,6 +409,8 @@ function rowMatcher(
     query.starsMax === null ? null : progressionIndex(query.starsMax)
   )
   const matchesUnit = unitFilterMatcher(query)
+  const teamUnits =
+    query.teams.length > 0 ? teamUnitIds(query.teams, extras.teams) : null
 
   return (row) => {
     const isOwned = row.unit.data.state === "owned"
@@ -423,6 +431,7 @@ function rowMatcher(
       return false
     }
     if (!matchesUnit({ ...row, kind: row.unit.kind })) return false
+    if (teamUnits && !teamUnits.has(row.unit.unitId)) return false
     if (
       rankRange &&
       (!isOwned ||
@@ -437,6 +446,19 @@ function rowMatcher(
       return false
     return true
   }
+}
+
+/** Every character and MoW in any of the picked teams, each once. */
+function teamUnitIds(
+  picked: readonly string[],
+  teams: readonly CollectionTeam[] = []
+): ReadonlySet<string> {
+  const ids = new Set(picked)
+  return new Set(
+    teams
+      .filter((team) => ids.has(team.id))
+      .flatMap((team) => [...team.characterIds, ...team.mowIds])
+  )
 }
 
 function matchesQuick(

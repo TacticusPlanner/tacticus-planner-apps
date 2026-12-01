@@ -60,6 +60,7 @@ import {
   unitFilterSummons,
 } from "../model/unit-filters"
 import type {
+  UnitFilterTeams,
   UnitFilterField,
   UnitFilterScope,
   UnitFilterShardSource,
@@ -125,6 +126,7 @@ export function UnitFilterFields({
   scope = "roster",
   kind = null,
   rosterAvailable = true,
+  teams,
   layout,
 }: {
   filters: UnitFilters
@@ -136,6 +138,8 @@ export function UnitFilterFields({
   kind?: UnitKind | null
   /** Roster scope: without a synced roster the roster filters are disabled and explained. */
   rosterAvailable?: boolean
+  /** The player's teams to filter by (each lists the units in it); left out when there are none. */
+  teams?: UnitFilterTeams
   layout: "panel" | "sheet"
 }) {
   const { t } = useTranslation(["common", "progression"])
@@ -160,6 +164,8 @@ export function UnitFilterFields({
   }))
   const wide = layout === "panel" ? "col-span-2" : undefined
   const counts = sectionFilterCounts(filters)
+  const offersTeams = teams !== undefined && teams.options.length > 0
+  const teamCount = offersTeams && teams.value.length > 0 ? 1 : 0
 
   return (
     <div
@@ -170,9 +176,9 @@ export function UnitFilterFields({
       data-testid="unit-filter-fields"
     >
       <FieldGroup
-        shown={offersAny("alliance", "factions", "kind")}
+        shown={offersAny("alliance", "factions", "kind") || offersTeams}
         title={label("groupUnit")}
-        count={counts.unit}
+        count={counts.unit + teamCount}
         layout={layout}
       >
         <Field
@@ -244,6 +250,28 @@ export function UnitFilterFields({
               }
             />
           )}
+        </Field>
+        <Field
+          offered={offersTeams}
+          label={label("team")}
+          icon="team"
+          labelsControl={false}
+        >
+          {() =>
+            teams ? (
+              <MultiSelect
+                label={label("team")}
+                placeholder={label("allTeams")}
+                searchPlaceholder={label("searchTeams")}
+                emptyText={label("noTeams")}
+                clearLabel={label("clearTeams")}
+                options={teams.options}
+                value={teams.value}
+                onChange={teams.onChange}
+                data-testid="unit-team-filter"
+              />
+            ) : null
+          }
         </Field>
       </FieldGroup>
       <FieldGroup
