@@ -14,11 +14,19 @@ import { sendBulkPlans } from "./bulk-goal-submit"
 import type { BulkUnitStatus } from "./bulk-goal-submit"
 import { runWithCleanup } from "@/shared/lib"
 
+/** Where the bulk dialog was opened: Collection's select mode or a team on the Teams page. */
+export type BulkGoalSource = "collection" | "team"
+
+const CREATED_EVENT = {
+  collection: "collection_bulk_goals_created",
+  team: "team_bulk_goals_created",
+} as const
+
 /**
  * Creates the plans' goals one unit at a time, keeping each unit's status for the dialog. Retry
  * failed sends only the units whose request failed. Resolves to true when every unit sent was done.
  */
-export function useBulkGoalSubmit() {
+export function useBulkGoalSubmit(source: BulkGoalSource = "collection") {
   const { t } = useTranslation()
   const getUnitName = useUnitName()
   const queryClient = useQueryClient()
@@ -49,7 +57,7 @@ export function useBulkGoalSubmit() {
             setStatuses((previous) => new Map(previous).set(key, status)),
         })
         captureEvent({
-          type: "collection_bulk_goals_created",
+          type: CREATED_EVENT[source],
           unitCount: sent.length,
           goalCount: sent.reduce((sum, plan) => sum + plan.specs.length, 0),
           failedUnitCount: failed,

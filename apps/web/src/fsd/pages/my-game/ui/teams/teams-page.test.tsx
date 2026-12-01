@@ -48,6 +48,36 @@ vi.mock("@workspace/ui/lib/toast", () => ({
 }))
 
 vi.mock("@/shared/tour", () => ({ useTourPageSteps: vi.fn() }))
+// The dialog's own behavior is covered by its feature tests; here it lists the units it was given.
+vi.mock("@/features/goal-planning", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/goal-planning")>()),
+  BulkGoalDialog: ({
+    open,
+    units,
+    onRemoveUnit,
+    source,
+  }: {
+    open: boolean
+    units: readonly { kind: string; unitId: string; owned: boolean }[]
+    onRemoveUnit: (key: string) => void
+    source: string
+  }) =>
+    open ? (
+      <div data-source={source} data-testid="bulk-goal-dialog">
+        {units
+          .map((unit) => `${unit.unitId}:${unit.owned ? "owned" : "new"}`)
+          .join(", ")}
+        <button
+          onClick={() =>
+            onRemoveUnit(`${units[0]?.kind ?? ""}:${units[0]?.unitId ?? ""}`)
+          }
+          type="button"
+        >
+          remove first
+        </button>
+      </div>
+    ) : null,
+}))
 vi.mock("@/features/player-data-sync", () => ({
   usePlayerDataSyncStatus: () => ({
     isSyncing: false,
@@ -110,6 +140,26 @@ function drop(orderedIds: string[]) {
   if (!onReorder) throw new Error(`no drag list holds ${orderedIds.join(",")}`)
   act(() => onReorder(orderedIds, orderedIds[0] ?? ""))
 }
+
+/** A synced roster with only Marneus Calgar. */
+const seedCalgar = () =>
+  seedPlayerData({
+    characters: [
+      {
+        unitId: "ultraCalgar",
+        progressionIndex: "Legendary:RedFiveStars",
+        rank: "Diamond1",
+        xp: 0,
+        xpLevel: 45,
+        shards: 0,
+        mythicShards: 0,
+        abilities: [],
+        appliedUpgradeSlots: [],
+        equippedItems: [],
+      },
+    ],
+    mows: [],
+  })
 
 describe("TeamsPage", () => {
   beforeEach(() => {
@@ -772,6 +822,69 @@ describe("TeamsPage", () => {
       for (const target of targets) {
         expect(document.querySelector(target), target).not.toBeNull()
       }
+    })
+  })
+
+  describe("create goals", () => {
+    it("opens Create goals on the team's characters and MoWs, without its Incursion MoWs", async () => {
+      await seedCalgar()
+      api.list.mockResolvedValue(
+        list(
+          team("A", {
+            characterIds: ["ultraCalgar", "ultraTitus"],
+            flexStartIndex: 1,
+            mowIds: ["ultraDreadnought"],
+            incursionMowIds: ["orksBigTrakk"],
+          })
+        )
+      )
+      const user = userEvent.setup()
+      await renderPage()
+      const card = await screen.findByRole("listitem", { name: "Team A" })
+      await user.click(
+        await within(card).findByRole("button", {
+          name: "Create goals for Team A",
+        })
+      )
+      const dialog = screen.getByTestId("bulk-goal-dialog")
+      expect(dialog).toHaveAttribute("data-source", "team")
+      expect(dialog).toHaveTextContent(
+        "ultraCalgar:owned, ultraTitus:new, ultraDreadnought:new"
+      )
+      // Removing a unit changes only the dialog's list, not the team.
+      await user.click(
+        within(dialog).getByRole("button", { name: "remove first" })
+      )
+      expect(dialog).toHaveTextContent("ultraTitus:new, ultraDreadnought:new")
+      expect(dialog).not.toHaveTextContent("ultraCalgar")
+      expect(
+        // eslint-disable-next-line testing-library/no-node-access -- a unit's list item is found by its unit id, which is not its accessible name
+        card.querySelector('li[data-unit="ultraCalgar"]')
+      ).toBeInTheDocument()
+    })
+
+    it("hides Create goals until the roster has synced", async () => {
+      api.list.mockResolvedValue(list(team("A")))
+      await renderPage()
+      const card = await screen.findByRole("listitem", { name: "Team A" })
+      expect(await screen.findByTestId("teams-sync-prompt")).toBeInTheDocument()
+      expect(
+        within(card).queryByRole("button", { name: "Create goals for Team A" })
+      ).toBeNull()
+    })
+
+    it("makes Create goals unavailable for a team with no units", async () => {
+      await seedCalgar()
+      api.list.mockResolvedValue(list(team("A", { characterIds: [] })))
+      const user = userEvent.setup()
+      await renderPage()
+      const card = await screen.findByRole("listitem", { name: "Team A" })
+      const button = await within(card).findByRole("button", {
+        name: "Create goals for Team A",
+      })
+      expect(button).toHaveAttribute("aria-disabled", "true")
+      await user.click(button)
+      expect(screen.queryByTestId("bulk-goal-dialog")).toBeNull()
     })
   })
 

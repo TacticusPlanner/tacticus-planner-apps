@@ -57,7 +57,9 @@
     "drag": "Faites glisser {{name}} pour réordonner",
     "noUnits": "Aucune unité",
     "positionLabel": "Position",
-    "deleteTeam": "Supprimer {{name}}"
+    "deleteTeam": "Supprimer {{name}}",
+    "createGoals": "Créer des objectifs pour {{name}}",
+    "createGoalsNoUnits": "Cette équipe n'a aucune unité"
   },
   "reorder": {
     "failed": "Votre nouvel ordre n'a pas été enregistré. Réessayez.",
@@ -297,7 +299,7 @@
         },
         "card": {
           "title": "Une équipe",
-          "content": "Ses modes, ses personnages principaux et flexibles, et ses machines de guerre. Une équipe qui enfreint une règle indique comment la corriger."
+          "content": "Ses modes, ses personnages principaux et flexibles, et ses machines de guerre. Créez des objectifs pour ses unités, modifiez-la ou supprimez-la. Une équipe qui enfreint une règle indique comment la corriger."
         },
         "reorder": {
           "title": "Ordonner vos équipes",

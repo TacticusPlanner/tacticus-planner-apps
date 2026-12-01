@@ -57,7 +57,9 @@
     "drag": "{{name}} zum Sortieren ziehen",
     "noUnits": "Keine Einheiten",
     "positionLabel": "Position",
-    "deleteTeam": "{{name}} löschen"
+    "deleteTeam": "{{name}} löschen",
+    "createGoals": "Ziele für {{name}} erstellen",
+    "createGoalsNoUnits": "Dieses Team hat keine Einheiten"
   },
   "reorder": {
     "failed": "Deine neue Reihenfolge wurde nicht gespeichert. Versuche es erneut.",
@@ -297,7 +299,7 @@
         },
         "card": {
           "title": "Ein Team",
-          "content": "Seine Modi, Kern- und Flex-Charaktere und Kriegsmaschinen. Ein Team, das gegen eine Regel verstößt, sagt dir, wie du es behebst."
+          "content": "Seine Modi, Kern- und Flex-Charaktere und Kriegsmaschinen. Erstelle Ziele für seine Einheiten, bearbeite oder lösche es. Ein Team, das gegen eine Regel verstößt, sagt dir, wie du es behebst."
         },
         "reorder": {
           "title": "Teams sortieren",

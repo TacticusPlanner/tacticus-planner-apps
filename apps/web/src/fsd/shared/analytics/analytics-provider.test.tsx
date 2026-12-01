@@ -421,6 +421,23 @@ describe("useAnalyticsActions", () => {
     )
   })
 
+  it("captures a team's bulk goal creation with the same properties", async () => {
+    const { result } = await renderReady()
+
+    result.current.captureEvent({
+      type: "team_bulk_goals_created",
+      unitCount: 5,
+      goalCount: 9,
+      failedUnitCount: 0,
+    })
+
+    expect(sdk.client.capture).toHaveBeenCalledWith("team_bulk_goals_created", {
+      unit_count: 5,
+      goal_count: 9,
+      failed_unit_count: 0,
+    })
+  })
+
   it("captures the Library unit page's Create goal with only the declared properties", async () => {
     const { result } = await renderReady()
 

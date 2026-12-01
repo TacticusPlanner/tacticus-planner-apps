@@ -57,7 +57,9 @@
     "drag": "Drag {{name}} to reorder",
     "noUnits": "No units",
     "positionLabel": "Position",
-    "deleteTeam": "Delete {{name}}"
+    "deleteTeam": "Delete {{name}}",
+    "createGoals": "Create goals for {{name}}",
+    "createGoalsNoUnits": "This team has no units"
   },
   "reorder": {
     "failed": "Your new order wasn't saved. Try again.",
@@ -297,7 +299,7 @@
         },
         "card": {
           "title": "A team",
-          "content": "Its modes, core and flex characters, and Machines of War. A team that breaks a rule says how to fix it."
+          "content": "Its modes, core and flex characters, and Machines of War. Create goals for its units, edit it or delete it. A team that breaks a rule says how to fix it."
         },
         "reorder": {
           "title": "Order your teams",

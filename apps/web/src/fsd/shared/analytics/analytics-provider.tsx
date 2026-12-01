@@ -322,6 +322,7 @@ export function useAnalyticsActions() {
           })
           break
         case "collection_bulk_goals_created":
+        case "team_bulk_goals_created":
           client.capture(event.type, {
             unit_count: event.unitCount,
             goal_count: event.goalCount,
