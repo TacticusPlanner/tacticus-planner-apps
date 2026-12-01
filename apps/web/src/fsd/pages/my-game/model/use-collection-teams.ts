@@ -1,7 +1,8 @@
 import { useMemo } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { useIsAuthenticated } from "@azure/msal-react"
 
-import { useTeams } from "@/entities/team"
+import { teamQueries } from "@/entities/team"
 import type { Team } from "@/entities/team"
 
 /**
@@ -20,15 +21,24 @@ export interface CollectionTeams {
   state: CollectionTeamsState
   /** The teams the filter offers: none until they are read. */
   offered: readonly Team[]
-  /** Their ids, which `?team=` is checked against; `undefined` until they are read, and while a
-   *  cached list is being refetched (a team made elsewhere since would otherwise be dropped). */
+  /** Their ids, which `?team=` is checked against; `undefined` until a list read from the server
+   *  on this visit arrives. A cached list is offered meanwhile, but checking a link against it
+   *  could drop a team made on another device since. */
   ids: readonly string[] | undefined
 }
 
-/** The signed-in player's teams (My Game › Teams); a guest has none and requests none. */
+/**
+ * The signed-in player's teams (My Game › Teams); a guest has none and requests none. The list is
+ * always read again on opening the page, however fresh the cached one, so `ids` reflect the server.
+ */
 export function useCollectionTeams(): CollectionTeams {
   const isAuthenticated = useIsAuthenticated()
-  const { data, isError, isFetching } = useTeams(isAuthenticated)
+  const { data, isError, isFetching, isFetchedAfterMount } = useQuery({
+    ...teamQueries.list(),
+    enabled: isAuthenticated,
+    refetchOnMount: "always",
+  })
+  const current = isFetchedAfterMount && !isFetching && !isError
   return useMemo<CollectionTeams>(() => {
     const state: CollectionTeamsState = !isAuthenticated
       ? NO_TEAMS
@@ -40,9 +50,9 @@ export function useCollectionTeams(): CollectionTeams {
       state,
       offered,
       ids:
-        state.status === "ready" && !isFetching
+        state.status === "ready" && current
           ? offered.map((team) => team.id)
           : undefined,
     }
-  }, [isAuthenticated, data, isError, isFetching])
+  }, [isAuthenticated, data, isError, current])
 }
