@@ -1004,7 +1004,7 @@ describe("buildCollectionView with a query", () => {
   })
 
   describe("tier grouping", () => {
-    it("splits owned characters by rarity, then owned Machines of War, then unowned units", () => {
+    it("splits owned units by rarity, Machines of War among the characters, then unowned units", () => {
       const view = buildCollectionView(
         catalog,
         signedIn({
@@ -1028,13 +1028,13 @@ describe("buildCollectionView with a query", () => {
       )
 
       const sections = tiers(view)
-      expect(sections.slice(0, 4)).toEqual([
+      expect(sections.slice(0, 3)).toEqual([
         { id: "rarity:Mythic", units: ["blackHaarken"] },
         { id: "rarity:Legendary", units: ["ultraTigurius", "ultraTitus"] },
-        { id: "rarity:Epic", units: ["ultraCalgar"] },
-        { id: "mows", units: ["ultraDreadnought"] },
+        { id: "rarity:Epic", units: ["ultraCalgar", "ultraDreadnought"] },
       ])
-      expect(sections.at(-1)?.id).toBe("locked")
+      expect(sections[3]?.id).toBe("locked")
+      expect(sections).toHaveLength(4)
       expect(view.tiers[0]?.tier).toEqual({ kind: "rarity", rarity: "Mythic" })
       // Every listed unit is in exactly one section, unowned ones in Locked in the list's order.
       expect(sections.flatMap((section) => section.units)).toHaveLength(
@@ -1058,7 +1058,7 @@ describe("buildCollectionView with a query", () => {
             character("ultraTigurius", { rank: "Gold2" }),
             character("eldarAutarch", { rank: "Stone2" }),
           ],
-          mows: [],
+          mows: [mowRecord("ultraDreadnought")],
           shards: [],
         }),
         labels,
@@ -1075,8 +1075,11 @@ describe("buildCollectionView with a query", () => {
         { kind: "rank", rarity: "Legendary", from: "Gold2", to: "Diamond3" },
         { kind: "rank", rarity: "Epic", from: "Silver2", to: "Gold1" },
         { kind: "rank", rarity: "Common", from: "Stone1", to: "Iron1" },
+        // Machines of War have no rank, so they get their own section.
+        { kind: "mows" },
       ])
       expect(tiers(view)[1]?.units).toEqual(["ultraTitus", "ultraTigurius"])
+      expect(tiers(view).at(-1)?.units).toEqual(["ultraDreadnought"])
     })
 
     it("splits by ability level at each rarity's ability cap, on the higher level", () => {
@@ -1091,7 +1094,12 @@ describe("buildCollectionView with a query", () => {
             character("blackHaarken", { abilities: abilities(1, 9) }),
             character("ultraTigurius", { abilities: abilities(8, 8) }),
           ],
-          mows: [],
+          // A Machine of War sits among the characters, on its higher level (26, Rare).
+          mows: [
+            mowRecord("ultraDreadnought", {
+              abilities: abilities(20, 26) as unknown as PlayerMow["abilities"],
+            }),
+          ],
           shards: [],
         }),
         labels,
@@ -1111,6 +1119,10 @@ describe("buildCollectionView with a query", () => {
         [
           { kind: "abilities", rarity: "Epic", from: 27, to: 35 },
           ["ultraCalgar"],
+        ],
+        [
+          { kind: "abilities", rarity: "Rare", from: 18, to: 26 },
+          ["ultraDreadnought"],
         ],
         [
           { kind: "abilities", rarity: "Uncommon", from: 9, to: 17 },

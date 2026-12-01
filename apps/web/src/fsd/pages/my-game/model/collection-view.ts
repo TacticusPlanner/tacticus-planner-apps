@@ -176,10 +176,11 @@ export interface CollectionListedUnit {
 }
 
 /**
- * What a tier section holds. Owned characters fall in the tier of their rarity (Rarity sort), of the
- * rarity whose rank cap their rank needs (Rank sort), or of the rarity whose ability cap their higher
- * ability level needs (Abilities sort); Rank and Abilities carry the range between the previous
- * rarity's cap and this one's. Owned Machines of War and every unowned unit get a section each.
+ * What a tier section holds. Owned units fall in the tier of their rarity (Rarity sort), of the
+ * rarity whose ability cap their higher ability level needs (Abilities sort), or, for characters, of
+ * the rarity whose rank cap their rank needs (Rank sort); Rank and Abilities carry the range between
+ * the previous rarity's cap and this one's. Unowned units get a section, and so do owned Machines of
+ * War under Rank, as they have no rank.
  */
 export type CollectionTier =
   | { kind: "rarity"; rarity: Rarity }
@@ -203,7 +204,7 @@ export interface CollectionView {
   /** The same units across factions, in one order: owned by the sort, then nearest to unlock. */
   units: CollectionListedUnit[]
   /** Tier grouping only (empty otherwise): the same units in tier sections, highest tier first,
-   *  then owned Machines of War, then unowned units. */
+   *  then (Rank only) owned Machines of War, then unowned units. */
   tiers: CollectionTierSection[]
   owned: number
   total: number
@@ -532,8 +533,9 @@ function matchesQuick(
 }
 
 /**
- * Splits the sorted list into tier sections, keeping its order inside each: owned characters by
- * tier, highest first, then owned Machines of War, then the unowned units.
+ * Splits the sorted list into tier sections, keeping its order inside each: owned units by tier,
+ * highest first, then the unowned units. Under Rank, owned Machines of War (which have no rank) get
+ * a section of their own before the unowned units.
  */
 function tierSections(
   sorted: readonly { row: CollectionRow; listed: CollectionListedUnit }[],
@@ -545,7 +547,8 @@ function tierSections(
   const locked: CollectionListedUnit[] = []
   for (const { row, listed } of sorted) {
     if (row.unit.data.state !== "owned") locked.push(listed)
-    else if (row.unit.kind === "mow") mows.push(listed)
+    // Machines of War have no rank, so under Rank they get their own section.
+    else if (row.unit.kind === "mow" && sort === "rank") mows.push(listed)
     else {
       const rarity = tierRarity(row, sort)
       const section = characters.get(rarity)
@@ -574,7 +577,7 @@ function tierSections(
   return sections
 }
 
-/** The rarity whose cap bounds an owned character's place in the sort. */
+/** The rarity whose cap bounds an owned unit's place in the sort (Rank: characters only). */
 function tierRarity(row: CollectionRow, sort: CollectionTierSort): Rarity {
   switch (sort) {
     case "rarity":
