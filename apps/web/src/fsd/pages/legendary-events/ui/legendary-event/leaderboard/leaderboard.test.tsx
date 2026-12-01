@@ -106,6 +106,7 @@ function Harness({
   onAddToTeam?: (unitId: string, laneId: LegendaryEventLaneId) => void
   teamUnitIds?: Record<LegendaryEventLaneId, ReadonlySet<string>>
 }) {
+  const [query, setQuery] = useState("")
   const [onlyUnlocked, setOnlyUnlocked] = useState(false)
   const [onlyInTeams, setOnlyInTeams] = useState(false)
   const [deductScored, setDeductScored] = useState(true)
@@ -119,6 +120,8 @@ function Harness({
       layout={layout}
       leaderboard={{
         ...rows,
+        query,
+        onQueryChange: setQuery,
         onlyUnlocked,
         onOnlyUnlockedChange: setOnlyUnlocked,
         onlyInTeams,
@@ -159,6 +162,7 @@ function renderLeaderboard(
 
 const rows = () => screen.queryAllByTestId("leaderboard-row")
 const units = () => rows().map((row) => row.dataset.unit)
+const search = () => screen.getByRole("searchbox", { name: "Search units" })
 const row = (unit: string) =>
   rows().find((entry) => entry.dataset.unit === unit)!
 const figure = (entry: HTMLElement) =>
@@ -506,6 +510,48 @@ describe("LeaderboardSection", () => {
         .getAllByTestId("leaderboard-objective-chip")
         .every((element) => element.dataset.state === "off")
     ).toBe(true)
+  })
+
+  it("finds a unit by name, ignoring case and accents, without counting as a filter", () => {
+    renderLeaderboard()
+    fireEvent.change(search(), { target: { value: "DÁNT" } })
+    expect(units()).toEqual(["bloodDante"])
+    // Each row still shows which objectives the unit fits.
+    expect(
+      within(row("bloodDante")).getAllByTestId("leaderboard-objective")
+    ).toHaveLength(lysanderEvent.alpha.unitsRestrictions.length)
+    expect(screen.getByRole("button", { name: "Filters" })).toBeInTheDocument()
+  })
+
+  it("combines the search with the filters", () => {
+    renderLeaderboard()
+    fireEvent.click(filterSwitch("Only unlocked"))
+    fireEvent.click(screen.getByRole("button", { name: "Done" }))
+    fireEvent.change(search(), { target: { value: "calgar" } })
+    expect(units()).toEqual(["ultraCalgar"])
+
+    // A locked unit's name finds it, and Only unlocked is what hides it.
+    const [locked] = lysanderEvent.alpha.availableUnitIds.filter(
+      (id) => id !== "bloodDante" && id !== "ultraCalgar"
+    )
+    fireEvent.change(search(), {
+      target: { value: i18n.t(locked ?? "", { ns: "characters" }) },
+    })
+    expect(screen.getByTestId("leaderboard-no-unlocked")).toBeInTheDocument()
+  })
+
+  it("says no unit matches the search and clears it", () => {
+    renderLeaderboard()
+    fireEvent.change(search(), { target: { value: "zzz" } })
+    expect(rows()).toHaveLength(0)
+    expect(
+      screen.getByTestId("leaderboard-none-match-search")
+    ).toHaveTextContent("No unit matches “zzz”.")
+    expect(screen.queryByTestId("leaderboard-clear-filter")).toBeNull()
+
+    fireEvent.click(screen.getByTestId("leaderboard-clear-search"))
+    expect(search()).toHaveValue("")
+    expect(rows()).toHaveLength(lysanderEvent.alpha.availableUnitIds.length)
   })
 
   it("marks a selected objective chip as pressed with the thick primary border and tint", () => {

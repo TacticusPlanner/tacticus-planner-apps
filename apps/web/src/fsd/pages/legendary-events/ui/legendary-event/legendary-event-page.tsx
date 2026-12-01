@@ -132,6 +132,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     viewBattles,
   } = useLaneJump(defaultTab, lanes, setBattlesLane)
   // Shared by every view of the leaderboard; discarded when the page unmounts.
+  const [leaderboardQuery, setLeaderboardQuery] = useState("")
   const [onlyUnlocked, setOnlyUnlocked] = useState(false)
   const [onlyInTeams, setOnlyInTeams] = useState(false)
   const [deductScored, setDeductScored] = useState(true)
@@ -581,6 +582,8 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
       battlesLane: { laneId: battlesLane, onChange: setBattlesLane },
       leaderboard: {
         ...(previewLeaderboardRows ?? leaderboardRows),
+        query: leaderboardQuery,
+        onQueryChange: setLeaderboardQuery,
         onlyUnlocked,
         onOnlyUnlockedChange: setOnlyUnlocked,
         onlyInTeams,
@@ -678,6 +681,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     setBattlesLane,
     previewLeaderboardRows,
     leaderboardRows,
+    leaderboardQuery,
     onlyUnlocked,
     onlyInTeams,
     teamUnitIds,
