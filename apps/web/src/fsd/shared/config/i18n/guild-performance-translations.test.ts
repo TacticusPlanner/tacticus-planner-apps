@@ -53,7 +53,7 @@ const sources = {
 }
 
 // Placeholder-only formats, and words that read the same in a translation: Boss and Prime (game
-// words), Live (de), Team and Tokens (de), Place (fr).
+// words), Live (de), Team and Tokens (de), Place and Page (fr).
 const SAME_AS_ENGLISH = new Set([
   "chips.live",
   "damage.col.comp",
@@ -78,6 +78,7 @@ const SAME_AS_ENGLISH = new Set([
   "loops.tokensValue",
   "placement.label",
   "raidDefaults.pages.tokens",
+  "raidDefaults.visibility.page",
   "raidModifiers.group",
   "raidModifiers.slots.boss",
   "summary.parts.encounters.Boss",

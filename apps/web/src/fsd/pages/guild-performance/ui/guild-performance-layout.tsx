@@ -31,7 +31,11 @@ import type {
   GuildRaidSummary,
   RaidAccessFlags,
 } from "@/entities/guild-raid/performance"
-import { guildRaidSettingsQueries } from "@/entities/guild-raid/setting"
+import {
+  firstPageFor,
+  guildRaidSettingsQueries,
+  hiddenPagesFor,
+} from "@/entities/guild-raid/setting"
 import { useGuildRaidStatus } from "@/entities/guild-raid-status"
 import { apiIssue } from "@/shared/api"
 import { formatRelativeTime, useDateLocale, useNow } from "@/shared/lib"
@@ -154,6 +158,25 @@ export function GuildPerformanceLayout() {
       <Navigate
         replace
         to={`/guild/raid/damage${params.size > 0 ? `?${params}` : ""}`}
+      />
+    )
+  }
+  // A page the guild hides from the caller's role opens the role's first visible page instead.
+  if (
+    settingsQuery.data &&
+    hiddenPagesFor(settingsQuery.data.hiddenPages, guild.callerRole).includes(
+      tab
+    )
+  ) {
+    const page = firstPageFor(settingsQuery.data, guild.callerRole)
+    return (
+      <Navigate
+        replace
+        to={
+          page === null
+            ? "/guild/members"
+            : `/guild/raid/${page}${params.size > 0 ? `?${params}` : ""}`
+        }
       />
     )
   }

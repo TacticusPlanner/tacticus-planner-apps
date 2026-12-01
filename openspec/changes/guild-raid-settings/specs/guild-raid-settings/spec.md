@@ -149,3 +149,21 @@ Guild Settings SHALL show its cards under underline tabs, one route per category
 
 - **WHEN** a confirmed Leader opens `/guild/settings/raid`
 - **THEN** the Raid tab is selected and shows Raid access, Raid defaults and the modifiers card, in that order
+
+### Requirement: Leaders choose which Guild Raid pages Officers and Members see
+
+The Raid defaults card SHALL hold "Who sees each page": a row per built Guild Raid page with a checkbox for Officers and one for Members, ticked when that group sees the page, saved as it changes like the card's other fields. Leaders and Co-Leaders SHALL see every page, and Your overview SHALL never be hidden, so it has no row. The guild Overview SHALL be hidden from Members until a leader shows it (the API's default).
+
+A page hidden from the caller's role SHALL be left out of the Guild nav once the guild pages have read the settings (the nav never reads them itself), and opening it SHALL send the caller to their role's first visible page, keeping the query. `/guild/raid` SHALL skip a first page that is hidden from the role in the same way. A role that sees no built page SHALL be sent to Guild Members.
+
+#### Scenario: Leader hides Loops from Members
+
+- **GIVEN** a confirmed Leader on Guild Settings › Raid
+- **WHEN** they untick Loops under Members
+- **THEN** the settings save with `hiddenPages.members` holding `loops`, and a Member no longer has Loops in the Guild nav
+
+#### Scenario: Officer opens a hidden page
+
+- **GIVEN** a guild that hides Damage from Officers
+- **WHEN** an Officer opens `/guild/raid/damage?season=113`
+- **THEN** they land on `/guild/raid/leaderboard?season=113`

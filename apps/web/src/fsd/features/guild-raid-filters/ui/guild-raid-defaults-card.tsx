@@ -2,6 +2,7 @@ import { useId, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
 import { Button } from "@workspace/ui/components/button"
+import { Checkbox } from "@workspace/ui/components/checkbox"
 import {
   Card,
   CardContent,
@@ -23,6 +24,7 @@ import { guildRaidPerformanceQueries } from "@/entities/guild-raid/performance"
 import type { GuildRaidBossPick } from "@/entities/guild-raid/performance"
 import {
   BUILT_PAGES,
+  canHidePage,
   guildRaidSettingsQueries,
   isBuiltPage,
   useSaveGuildRaidSettings,
@@ -41,11 +43,13 @@ import { BossSetPicker } from "./boss-set-picker"
 import { GuildRaidFilterFields } from "./guild-raid-filter-fields"
 
 type RoleGroup = keyof GuildRaidSettings["firstPage"]
+type HiddenGroup = keyof GuildRaidSettings["hiddenPages"]
 type BossMode = "auto" | "custom"
 
 /**
  * Guild Settings' Raid defaults (spec: guild-raid-settings), for confirmed Leaders and Co-Leaders: the
- * first Guild Raid page per role group and the default filters every Guild Raid page opens with. Each
+ * first Guild Raid page per role group, which pages Officers and Members see, and the default filters
+ * every Guild Raid page opens with. Each
  * field saves as it changes; a failed save puts the stored value back.
  */
 export function GuildRaidDefaultsCard() {
@@ -129,6 +133,23 @@ function DefaultsFields({
           ))}
         </div>
       </section>
+      <PageVisibility
+        hiddenPages={settings.hiddenPages}
+        onChange={(group, page, shown) =>
+          change((current) => {
+            const list = current.hiddenPages[group].filter(
+              (hidden) => hidden !== page
+            )
+            return {
+              ...current,
+              hiddenPages: {
+                ...current.hiddenPages,
+                [group]: shown ? list : [...list, page],
+              },
+            }
+          })
+        }
+      />
       <section className="flex flex-col gap-3">
         <h3 className="text-sm font-medium">
           {t("guild.raidDefaults.filters.title")}
@@ -162,6 +183,79 @@ function DefaultsFields({
         </p>
       ) : null}
     </>
+  )
+}
+
+/**
+ * Which built Guild Raid pages Officers and Members see: a checkbox per page and role group, ticked when
+ * the group sees it. Leaders and Co-Leaders see every page, and everyone sees Your overview.
+ */
+function PageVisibility({
+  hiddenPages,
+  onChange,
+}: {
+  hiddenPages: GuildRaidSettings["hiddenPages"]
+  onChange: (group: HiddenGroup, page: GuildRaidPage, shown: boolean) => void
+}) {
+  const { t } = useTranslation()
+  const groups = ["officers", "members"] as const
+
+  return (
+    <section
+      className="flex flex-col gap-3"
+      data-testid="guild-raid-page-visibility"
+    >
+      <div className="flex flex-col gap-1">
+        <h3 className="text-sm font-medium">
+          {t("guild.raidDefaults.visibility.title")}
+        </h3>
+        <p className="text-sm text-muted-foreground">
+          {t("guild.raidDefaults.visibility.hint")}
+        </p>
+      </div>
+      <table className="w-full max-w-md text-sm">
+        <thead>
+          <tr className="text-left text-muted-foreground">
+            <th className="py-1.5 pr-3 font-normal" scope="col">
+              {t("guild.raidDefaults.visibility.page")}
+            </th>
+            {groups.map((group) => (
+              <th
+                className="w-24 px-2 py-1.5 text-center font-normal"
+                key={group}
+                scope="col"
+              >
+                {t(`guild.raidDefaults.visibility.${group}`)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {BUILT_PAGES.filter(canHidePage).map((page) => (
+            <tr className="border-t" key={page}>
+              <th className="py-2 pr-3 text-left font-medium" scope="row">
+                {t(`guild.raidDefaults.pages.${page}`)}
+              </th>
+              {groups.map((group) => (
+                <td className="p-2 text-center" key={group}>
+                  <Checkbox
+                    aria-label={t("guild.raidDefaults.visibility.toggle", {
+                      page: t(`guild.raidDefaults.pages.${page}`),
+                      group: t(`guild.raidDefaults.visibility.${group}`),
+                    })}
+                    checked={!hiddenPages[group].includes(page)}
+                    data-testid={`guild-raid-visibility-${page}-${group}`}
+                    onCheckedChange={(checked) =>
+                      onChange(group, page, checked === true)
+                    }
+                  />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   )
 }
 

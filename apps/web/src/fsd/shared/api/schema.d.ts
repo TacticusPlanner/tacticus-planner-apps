@@ -1823,7 +1823,7 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Reads the guild's Guild Raid settings: the first page per role group and the default filters.
+     * Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, and the default filters.
      * @description For any linked member, whatever their role, claim or raid access: the defaults while none are stored. Never calls the Tacticus API.
      */
     get: operations["TacticusPlannerApiFeaturesGuildsGetGuildRaidSettingsEndpoint"]
@@ -4714,6 +4714,16 @@ export interface components {
     }
     /** @enum {string} */
     GuildRaidFreshness: "fresh" | "stale"
+    GuildRaidHiddenPages: {
+      officers: components["schemas"]["IReadOnlyListOfGuildRaidPage"]
+      members: components["schemas"]["IReadOnlyListOfGuildRaidPage"]
+    }
+    GuildRaidHiddenPagesRequest: {
+      /** @constant */
+      officers: null | components["schemas"]["GuildRaidPage"][]
+      /** @constant */
+      members: null | components["schemas"]["GuildRaidPage"][]
+    }
     GuildRaidHit: {
       player: components["schemas"]["GuildRaidPlayerRef"]
       /** Format: int32 */
@@ -4913,6 +4923,7 @@ export interface components {
     }
     GuildRaidSettingsResponse: {
       firstPage: components["schemas"]["GuildRaidFirstPage"]
+      hiddenPages: components["schemas"]["GuildRaidHiddenPages"]
       defaultFilter: components["schemas"]["GuildRaidDefaultFilter"]
       /** Format: int64 */
       revision: number
@@ -5261,6 +5272,7 @@ export interface components {
     IReadOnlyListOfGuildRaidHit: components["schemas"]["GuildRaidHit"][]
     IReadOnlyListOfGuildRaidHitUnit: components["schemas"]["GuildRaidHitUnit"][]
     IReadOnlyListOfGuildRaidModifierStatusResponse: components["schemas"]["GuildRaidModifierStatusResponse"][]
+    IReadOnlyListOfGuildRaidPage: components["schemas"]["GuildRaidPage"][]
     IReadOnlyListOfGuildRaidPlayerEnemyFigures: components["schemas"]["GuildRaidPlayerEnemyFigures"][]
     IReadOnlyListOfGuildRaidPrimeStatusResponse: components["schemas"]["GuildRaidPrimeStatusResponse"][]
     IReadOnlyListOfGuildRaidSeasonRef: components["schemas"]["GuildRaidSeasonRef"][]
@@ -5743,6 +5755,7 @@ export interface components {
       /** Format: int64 */
       revision: null | number
       firstPage: null | components["schemas"]["GuildRaidFirstPageRequest"]
+      hiddenPages: null | components["schemas"]["GuildRaidHiddenPagesRequest"]
       defaultFilter:
         null | components["schemas"]["GuildRaidDefaultFilterRequest"]
     }
@@ -12053,7 +12066,7 @@ export interface operations {
           "application/json": components["schemas"]["GuildRaidSettingsResponse"]
         }
       }
-      /** @description A field is missing or unknown, or the boss pairs are empty, over 40, duplicated or have a blank boss id. */
+      /** @description A field is missing or unknown, a hidden page is listed twice for a role group or is Your overview, or the boss pairs are empty, over 40, duplicated or have a blank boss id. */
       400: {
         headers: {
           [name: string]: unknown

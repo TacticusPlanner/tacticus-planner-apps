@@ -1188,6 +1188,14 @@
         "tokens": "Tokens",
         "readiness": "Bereitschaft"
       },
+      "visibility": {
+        "title": "Wer welche Seite sieht",
+        "hint": "Anführer und Ko-Anführer sehen jede Seite, und alle sehen Deine Übersicht. Die Übersicht der Gilde ist für Mitglieder ausgeblendet, bis du sie freigibst.",
+        "page": "Seite",
+        "officers": "Offiziere",
+        "members": "Mitglieder",
+        "toggle": "{{page}} für {{group}}"
+      },
       "filters": {
         "title": "Standardfilter"
       },

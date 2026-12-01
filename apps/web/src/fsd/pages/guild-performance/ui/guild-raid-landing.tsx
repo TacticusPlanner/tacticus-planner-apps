@@ -12,7 +12,8 @@ import { PerformanceSkeleton } from "./performance-states"
 
 /**
  * `/guild/raid`: opens the first page the guild set for the caller's role group, keeping the query.
- * A page the app has not built yet, or settings that fail to load, open Damage.
+ * A page the app has not built yet or the guild hides from the role opens the role's first visible
+ * page; settings that fail to load open Damage; a role that sees no page goes to Members.
  */
 export function GuildRaidLanding() {
   const location = useLocation()
@@ -37,8 +38,9 @@ export function GuildRaidLanding() {
 
   const page =
     guild && settingsQuery.data
-      ? firstPageFor(settingsQuery.data.firstPage, guild.callerRole)
+      ? firstPageFor(settingsQuery.data, guild.callerRole)
       : "damage"
+  if (page === null) return <Navigate replace to="/guild/members" />
   return (
     <Navigate
       replace

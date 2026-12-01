@@ -42,6 +42,7 @@ import { GuildRaidDefaultsCard } from "./guild-raid-defaults-card"
 
 type Settings = {
   firstPage: { leaders: string; members: string }
+  hiddenPages: { officers: string[]; members: string[] }
   defaultFilter: {
     bosses: { bossId: string; difficulty: string }[] | null
     encounters: string
@@ -55,6 +56,7 @@ type Settings = {
 
 const stored = (overrides: Partial<Settings> = {}): Settings => ({
   firstPage: { leaders: "overview", members: "yourOverview" },
+  hiddenPages: { officers: [], members: ["overview"] },
   defaultFilter: {
     bosses: null,
     encounters: "Boss",
@@ -134,6 +136,7 @@ describe("GuildRaidDefaultsCard", () => {
       expect(api.save).toHaveBeenCalledWith({
         revision: 3,
         firstPage: { leaders: "overview", members: "loops" },
+        hiddenPages: stored().hiddenPages,
         defaultFilter: stored().defaultFilter,
       })
     )
@@ -168,8 +171,48 @@ describe("GuildRaidDefaultsCard", () => {
     expect(api.save.mock.calls[1]?.[0]).toEqual({
       revision: 4,
       firstPage: { leaders: "overview", members: "loops" },
+      hiddenPages: stored().hiddenPages,
       defaultFilter: { ...stored().defaultFilter, kills: "Include" },
     })
+  })
+
+  it("hides a page from a role group and shows it again, keeping the others", async () => {
+    render(<GuildRaidDefaultsCard />)
+
+    const loopsForMembers = await screen.findByTestId(
+      "guild-raid-visibility-loops-members"
+    )
+    expect(loopsForMembers).toBeChecked()
+    expect(
+      screen.queryByTestId("guild-raid-visibility-yourOverview-members")
+    ).not.toBeInTheDocument()
+
+    await userEvent.click(loopsForMembers)
+
+    await waitFor(() =>
+      expect(api.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          hiddenPages: { officers: [], members: ["overview", "loops"] },
+        })
+      )
+    )
+    expect(
+      screen.getByTestId("guild-raid-visibility-loops-members")
+    ).not.toBeChecked()
+    expect(
+      screen.getByTestId("guild-raid-visibility-loops-officers")
+    ).toBeChecked()
+
+    await userEvent.click(
+      screen.getByTestId("guild-raid-visibility-loops-members")
+    )
+    await waitFor(() =>
+      expect(api.save).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          hiddenPages: { officers: [], members: ["overview"] },
+        })
+      )
+    )
   })
 
   it("puts the previous value back when a save fails", async () => {
@@ -228,7 +271,11 @@ describe("GuildRaidDefaultsCard", () => {
         { bossId: "magnus", difficulty: "Mythic" },
       ])
     )
-    expect(screen.getAllByRole("checkbox", { checked: true })).toHaveLength(1)
+    expect(
+      within(screen.getByTestId("boss-set-picker")).getAllByRole("checkbox", {
+        checked: true,
+      })
+    ).toHaveLength(1)
   })
 
   it("keeps Custom out of reach without a stored season, and every other field works", async () => {

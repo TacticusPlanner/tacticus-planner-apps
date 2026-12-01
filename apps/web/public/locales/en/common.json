@@ -1188,6 +1188,14 @@
         "tokens": "Tokens",
         "readiness": "Readiness"
       },
+      "visibility": {
+        "title": "Who sees each page",
+        "hint": "Leaders and Co-Leaders see every page, and everyone sees Your overview. The guild Overview is hidden from Members until you show it.",
+        "page": "Page",
+        "officers": "Officers",
+        "members": "Members",
+        "toggle": "{{page}} for {{group}}"
+      },
       "filters": {
         "title": "Default filters"
       },

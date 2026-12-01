@@ -64,3 +64,8 @@
 
 - [x] 12.1 Loops cards in fight order left to right; Leaderboard rows and the Damage encounter list the highest set first, each boss before its primes; verify the model tests
 - [x] 12.2 Default Encounters to All (with the API change), and read the third options "Boss + primes" and "Battle + bombs" in every locale; verify the filter, summary and page tests
+
+## 13. Who sees each page
+
+- [x] 13.1 Pull the contract with `hiddenPages` and send it on every save; add "Who sees each page" to the Raid defaults card (a checkbox per built page for Officers and Members, no Your overview row) with strings in every locale; verify the card test
+- [x] 13.2 Leave hidden pages out of the Guild nav from the cached settings, send a hidden page and a hidden first page to the role's first visible page (Guild Members when none), and verify the first-page, nav and page tests

@@ -1188,6 +1188,14 @@
         "tokens": "Jetons",
         "readiness": "Préparation"
       },
+      "visibility": {
+        "title": "Qui voit chaque page",
+        "hint": "Les chefs et co-chefs voient toutes les pages, et tout le monde voit Votre vue d'ensemble. La vue d'ensemble de la guilde est masquée pour les membres jusqu'à ce que vous l'affichiez.",
+        "page": "Page",
+        "officers": "Officiers",
+        "members": "Membres",
+        "toggle": "{{page}} pour {{group}}"
+      },
       "filters": {
         "title": "Filtres par défaut"
       },

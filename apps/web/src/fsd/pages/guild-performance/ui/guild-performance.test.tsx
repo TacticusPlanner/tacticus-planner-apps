@@ -204,6 +204,7 @@ function summary(overrides: Partial<GuildRaidSummary> = {}): GuildRaidSummary {
 function settings(overrides: Record<string, unknown> = {}) {
   return {
     firstPage: { leaders: "overview", members: "yourOverview" },
+    hiddenPages: { officers: [], members: ["overview"] },
     defaultFilter: {
       bosses: null,
       encounters: "Boss",
@@ -776,6 +777,37 @@ describe("First page", () => {
     await waitFor(() =>
       expect(screen.getByTestId("location").textContent).toBe(
         "/guild/raid/loops"
+      )
+    )
+  })
+
+  it("opens the first visible page when the Members' first page is hidden from them", async () => {
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    api.settings.mockResolvedValue(
+      settings({
+        firstPage: { leaders: "leaderboard", members: "loops" },
+        hiddenPages: { officers: [], members: ["damage", "loops"] },
+      })
+    )
+    renderAt("/guild/raid")
+
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        "/guild/raid/leaderboard"
+      )
+    )
+  })
+
+  it("sends a page hidden from the caller's role to the first visible one, keeping the query", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", false, "Officer"))
+    api.settings.mockResolvedValue(
+      settings({ hiddenPages: { officers: ["damage"], members: [] } })
+    )
+    renderAt("/guild/raid/damage?season=113")
+
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        "/guild/raid/leaderboard?season=113"
       )
     )
   })

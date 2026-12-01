@@ -39,6 +39,7 @@ export function useSaveGuildRaidSettings() {
       return setGuildRaidSettings({
         revision: base.revision,
         firstPage: next.firstPage,
+        hiddenPages: next.hiddenPages,
         defaultFilter: next.defaultFilter,
       })
     },

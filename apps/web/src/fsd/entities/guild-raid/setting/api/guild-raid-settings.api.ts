@@ -21,6 +21,7 @@ export type GuildRaidModifierChange = {
 export type GuildRaidSettingsChangeRequest = {
   revision: number
   firstPage: GuildRaidFirstPage
+  hiddenPages: S["GuildRaidHiddenPages"]
   defaultFilter: GuildRaidDefaultFilter
 }
 

@@ -1188,6 +1188,14 @@
         "tokens": "Fichas",
         "readiness": "Preparación"
       },
+      "visibility": {
+        "title": "Quién ve cada página",
+        "hint": "Los líderes y colíderes ven todas las páginas, y todos ven Tu resumen. El Resumen del gremio está oculto para los miembros hasta que lo muestres.",
+        "page": "Página",
+        "officers": "Oficiales",
+        "members": "Miembros",
+        "toggle": "{{page}} para {{group}}"
+      },
       "filters": {
         "title": "Filtros predeterminados"
       },
