@@ -20,14 +20,15 @@ export interface CollectionTeams {
   state: CollectionTeamsState
   /** The teams the filter offers: none until they are read. */
   offered: readonly Team[]
-  /** Their ids, which `?team=` is checked against; `undefined` until they are read. */
+  /** Their ids, which `?team=` is checked against; `undefined` until they are read, and while a
+   *  cached list is being refetched (a team made elsewhere since would otherwise be dropped). */
   ids: readonly string[] | undefined
 }
 
 /** The signed-in player's teams (My Game › Teams); a guest has none and requests none. */
 export function useCollectionTeams(): CollectionTeams {
   const isAuthenticated = useIsAuthenticated()
-  const { data, isError } = useTeams(isAuthenticated)
+  const { data, isError, isFetching } = useTeams(isAuthenticated)
   return useMemo<CollectionTeams>(() => {
     const state: CollectionTeamsState = !isAuthenticated
       ? NO_TEAMS
@@ -39,7 +40,9 @@ export function useCollectionTeams(): CollectionTeams {
       state,
       offered,
       ids:
-        state.status === "ready" ? offered.map((team) => team.id) : undefined,
+        state.status === "ready" && !isFetching
+          ? offered.map((team) => team.id)
+          : undefined,
     }
-  }, [isAuthenticated, data, isError])
+  }, [isAuthenticated, data, isError, isFetching])
 }

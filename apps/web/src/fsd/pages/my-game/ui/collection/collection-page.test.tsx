@@ -44,11 +44,19 @@ import type {
 const viewState = vi.hoisted(() => ({
   current: { status: "loading" } as CollectionViewState,
   build: undefined as
-    ((query: CollectionQuery) => CollectionViewState) | undefined,
+    | ((
+        query: CollectionQuery,
+        teams: CollectionTeamsState | undefined
+      ) => CollectionViewState)
+    | undefined,
 }))
 vi.mock("../../model/use-collection-view", () => ({
-  useCollectionView: (query: CollectionQuery) =>
-    viewState.build?.(query) ?? viewState.current,
+  // The teams come from the page's own call, so the page must pass them on.
+  useCollectionView: (
+    query: CollectionQuery,
+    _roster: unknown,
+    teams?: CollectionTeamsState
+  ) => viewState.build?.(query, teams) ?? viewState.current,
 }))
 
 // The player's teams; the default is a guest's (none).
@@ -299,8 +307,7 @@ function ready(
   }
   viewState.current = state
   // Like the real hook, teams that are not read do not narrow the list.
-  viewState.build = (query) => {
-    const teams = teamsState.current
+  viewState.build = (query, teams = { status: "unavailable" }) => {
     return {
       ...state,
       view: buildCollectionView(

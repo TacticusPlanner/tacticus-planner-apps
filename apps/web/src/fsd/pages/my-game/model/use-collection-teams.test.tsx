@@ -7,9 +7,10 @@ import { renderHook } from "@/test/render"
 import { useCollectionTeams } from "./use-collection-teams"
 
 const teamsQuery = vi.hoisted(() => ({
-  current: { data: undefined, isError: false } as {
+  current: { data: undefined, isError: false, isFetching: true } as {
     data: { teams: Team[] } | undefined
     isError: boolean
+    isFetching: boolean
   },
   enabled: undefined as boolean | undefined,
 }))
@@ -24,7 +25,7 @@ const raid = { id: "raid", name: "Raid" } as Team
 
 describe("useCollectionTeams", () => {
   beforeEach(() => {
-    teamsQuery.current = { data: undefined, isError: false }
+    teamsQuery.current = { data: undefined, isError: false, isFetching: true }
     setTestAuth({ authenticated: true })
   })
 
@@ -38,7 +39,11 @@ describe("useCollectionTeams", () => {
   })
 
   it("offers the player's teams and their ids once read", () => {
-    teamsQuery.current = { data: { teams: [raid] }, isError: false }
+    teamsQuery.current = {
+      data: { teams: [raid] },
+      isError: false,
+      isFetching: false,
+    }
     const { result } = renderHook(() => useCollectionTeams())
     expect(result.current).toEqual({
       state: { status: "ready", teams: [raid] },
@@ -47,8 +52,20 @@ describe("useCollectionTeams", () => {
     })
   })
 
+  it("offers a cached list but leaves team ids unchecked while it refetches", () => {
+    teamsQuery.current = {
+      data: { teams: [raid] },
+      isError: false,
+      isFetching: true,
+    }
+    const { result } = renderHook(() => useCollectionTeams())
+    expect(result.current.state).toEqual({ status: "ready", teams: [raid] })
+    expect(result.current.offered).toEqual([raid])
+    expect(result.current.ids).toBeUndefined()
+  })
+
   it("is unavailable when the teams cannot be read", () => {
-    teamsQuery.current = { data: undefined, isError: true }
+    teamsQuery.current = { data: undefined, isError: true, isFetching: false }
     const { result } = renderHook(() => useCollectionTeams())
     expect(result.current.state).toEqual({ status: "unavailable" })
     expect(result.current.ids).toBeUndefined()

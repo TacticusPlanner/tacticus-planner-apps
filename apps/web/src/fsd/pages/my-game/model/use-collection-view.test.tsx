@@ -192,14 +192,16 @@ describe("useCollectionView", () => {
         teams: [
           {
             id: "raid",
-            characterIds: [],
+            characterIds: ["testTitus"],
             mowIds: [],
           } as unknown as Team,
         ],
       },
     })
     await waitFor(() => expect(result.current.status).toBe("ready"))
-    expect(ready(result.current)?.view.total).toBe(0)
+    expect(
+      ready(result.current)?.view.units.map((entry) => entry.unit.unitId)
+    ).toEqual(["testTitus"])
   })
 
   it("does not narrow the list by teams it could not read", async () => {
