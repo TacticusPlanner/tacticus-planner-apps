@@ -95,6 +95,15 @@ const reason = (character: OwnedCharacter, stacks: Stack[]) =>
   run([character], stacks).characters[0]?.suggestions[0]?.reason
 const itemOf = (id: string) => ALL_ITEMS.find((item) => item.id === id)
 
+const mythicHero = (id: string, level?: number) =>
+  testOwnedCharacter(id, ["I_Crit"], [...crits, "otherMythic"], {
+    progression: "Mythic:OneBlueStar",
+    worn:
+      level === undefined
+        ? []
+        : [{ slotIndex: 0, itemId: "mythicCrit", level }],
+  })
+
 describe("suggestItems", () => {
   it("fills an empty slot with the best spare: rarity before level", () => {
     const result = run(
@@ -160,12 +169,62 @@ describe("suggestItems", () => {
     ).toEqual({ kind: "level", from: 3, to: 4 })
   })
 
-  it("leaves a worn Mythic item and skips items above the character's rarity", () => {
-    const mythicHero = hero("titus", {
-      progression: "Mythic:OneBlueStar",
-      worn: [{ slotIndex: 0, itemId: "mythicCrit", level: 1 }],
+  it("keeps a worn Mythic item bound unless a higher level copy of it is spare", () => {
+    const otherMythic = testItem("otherMythic", {
+      rarity: "Mythic",
+      chance: 40,
     })
-    expect(run([mythicHero], [[mythicCrit, 10, 1]]).characters).toEqual([])
+    expect(
+      run([mythicHero("titus", 3)], [[otherMythic, 10, 1]], [otherMythic])
+        .characters
+    ).toEqual([])
+    expect(
+      run([mythicHero("titus", 3)], [[mythicCrit, 2, 1]]).characters
+    ).toEqual([])
+
+    // The higher copy binds and unbinds the worn one, which goes to the next character.
+    const result = run(
+      [mythicHero("titus", 3), mythicHero("calgar")],
+      [[mythicCrit, 5, 1]]
+    )
+    expect(
+      result.characters.map(({ characterId, suggestions }) => ({
+        characterId,
+        next: suggestions[0]?.next,
+        binds: suggestions[0]?.binds,
+      }))
+    ).toEqual([
+      {
+        characterId: "titus",
+        next: { itemId: "mythicCrit", level: 5 },
+        binds: { unbinds: 3 },
+      },
+      {
+        characterId: "calgar",
+        next: { itemId: "mythicCrit", level: 3 },
+        binds: {},
+      },
+    ])
+  })
+
+  it("marks a Mythic spare as binding, and never plans two copies of one for a character", () => {
+    const twoSlots = testOwnedCharacter("titus", ["I_Crit", "I_Crit"], crits, {
+      progression: "Mythic:OneBlueStar",
+    })
+    const result = run([twoSlots], [[mythicCrit, 5, 2]])
+    expect(result.characters[0]?.suggestions).toEqual([
+      expect.objectContaining({
+        next: { itemId: "mythicCrit", level: 5 },
+        binds: {},
+      }),
+    ])
+    expect(
+      run([hero("calgar")], [[rareCrit, 1, 1]]).characters[0]?.suggestions[0]
+        ?.binds
+    ).toBeUndefined()
+  })
+
+  it("skips items above the character's rarity", () => {
     const epicHero = hero("calgar", { progression: "Epic:RedOneStar" })
     expect(
       run(

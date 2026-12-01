@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { ArrowRight, Lock } from "lucide-react"
+import { ArrowRight, Link2, Lock } from "lucide-react"
 import { equipmentSlotIcon } from "@workspace/game-catalog"
 import type { EquipmentStorageModel } from "@workspace/game-catalog"
 import type { Rarity } from "@workspace/game-domain"
@@ -70,6 +70,7 @@ export function SuggestionCard({
       <ul className="flex flex-col gap-3 border-t pt-3">
         {entry.suggestions.map((suggestion) => (
           <SuggestionRow
+            characterId={entry.characterId}
             context={context}
             key={suggestion.slotIndex}
             suggestion={suggestion}
@@ -259,9 +260,11 @@ function StatDeltas({
 /** One slot: what it holds and the spare to put in (named in their hints), how the stats change,
  *  and why it's better. The full "Swap … for …" stays for screen readers. */
 function SuggestionRow({
+  characterId,
   suggestion,
   context,
 }: {
+  characterId: string
   suggestion: Suggestion
   context: SuggestionsContext
 }) {
@@ -327,6 +330,29 @@ function SuggestionRow({
             data-testid="item-suggestion-lean"
           >
             {outlook.lean}
+          </span>
+        ) : null}
+        {suggestion.binds ? (
+          <span
+            className="flex items-center gap-1 text-xs text-muted-foreground"
+            data-testid="item-suggestion-binds"
+          >
+            <Link2 aria-hidden="true" className="size-icon-sm" />
+            {suggestion.binds.unbinds === undefined
+              ? t("suggestions.binds", {
+                  name: context.unitName(characterId),
+                })
+              : t("suggestions.rebinds", {
+                  name: context.unitName(characterId),
+                  level: suggestion.binds.unbinds,
+                })}
+            <InfoPopover
+              label={t("suggestions.info.bindingLabel")}
+              wikiHref={TACTICUS_WIKI_URLS.equipment}
+            >
+              <p>{t("suggestions.info.binding")}</p>
+              <p>{t("suggestions.info.bindingUnknown")}</p>
+            </InfoPopover>
           </span>
         ) : null}
         {suggestion.locked ? (
