@@ -195,7 +195,7 @@ function FirstPageSelect({
         >
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent position="popper">
           {isBuiltPage(value) ? null : (
             <SelectItem disabled value={value}>
               {t("guild.raidDefaults.firstPage.comingSoon", {

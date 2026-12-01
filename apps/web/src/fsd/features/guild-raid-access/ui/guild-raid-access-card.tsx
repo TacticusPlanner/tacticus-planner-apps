@@ -145,7 +145,7 @@ function RoleLevel({
         >
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent position="popper">
           {RAID_ACCESS_LEVELS.map((option) => (
             <SelectItem key={option} value={option}>
               {t(raidAccessLevelKey(option))}
