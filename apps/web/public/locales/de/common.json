@@ -414,6 +414,14 @@
       "catalogErrorBody": "Prüfe deine Verbindung und versuche es erneut.",
       "retry": "Erneut versuchen",
       "factionOwned": "{{owned}} von {{total}} im Besitz",
+      "tiers": {
+        "rank": "{{from}} – {{to}}",
+        "abilities": "Stufen {{from}}–{{to}}",
+        "mows": "Kriegsmaschinen",
+        "locked": "Nicht freigeschaltet",
+        "count_one": "{{count}} Einheit",
+        "count_other": "{{count}} Einheiten"
+      },
       "summaryFiltered": "{{owned}} von {{total}} passenden Einheiten im Besitz",
       "toolbar": {
         "label": "Einheiten suchen, sortieren und filtern",
@@ -432,8 +440,13 @@
         },
         "groupOptions": {
           "none": "Keine",
-          "faction": "Fraktion"
+          "faction": "Fraktion",
+          "tier": "Stufe"
         },
+        "groupHints": {
+          "tier": "Teilt die Liste an der Obergrenze jeder Seltenheit für die Sortierung: Seltenheit, Rang oder Fähigkeitsstufe."
+        },
+        "tierNeedsSort": "Stufen gibt es für die Sortierungen Seltenheit, Rang und Fähigkeiten.",
         "ownedOnly": "Nur freigeschaltete",
         "hideUnownedNeedsRoster": "Zum Ausblenden nicht freigeschalteter Einheiten braucht es einen synchronisierten Kader.",
         "filters": "Filter",

@@ -414,6 +414,14 @@
       "catalogErrorBody": "Check your connection and try again.",
       "retry": "Try again",
       "factionOwned": "{{owned}} of {{total}} owned",
+      "tiers": {
+        "rank": "{{from}} – {{to}}",
+        "abilities": "Levels {{from}}–{{to}}",
+        "mows": "Machines of War",
+        "locked": "Locked",
+        "count_one": "{{count}} unit",
+        "count_other": "{{count}} units"
+      },
       "summaryFiltered": "{{owned}} of {{total}} matching units owned",
       "toolbar": {
         "label": "Search, sort and filter units",
@@ -432,8 +440,13 @@
         },
         "groupOptions": {
           "none": "None",
-          "faction": "Faction"
+          "faction": "Faction",
+          "tier": "Tier"
         },
+        "groupHints": {
+          "tier": "Split the list at each rarity's cap for the sort: rarity, rank or ability level."
+        },
+        "tierNeedsSort": "Tiers follow the Rarity, Rank and Abilities sorts.",
         "ownedOnly": "Owned only",
         "hideUnownedNeedsRoster": "Hiding unowned units needs a synced roster.",
         "filters": "Filters",

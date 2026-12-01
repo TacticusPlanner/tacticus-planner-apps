@@ -40,6 +40,8 @@ import type {
   CollectionFactionGroup,
   CollectionListedUnit,
   CollectionRosterState,
+  CollectionTierSection,
+  CollectionView,
 } from "../../model/collection-view"
 import {
   toBulkGoalUnit,
@@ -53,7 +55,11 @@ import { COMPARE_CURRENT } from "../../model/compare-query"
 import { useCollectionCompare } from "../../model/use-collection-compare"
 import { useCompareQuery } from "../../model/use-compare-query"
 import { useCollectionTutorial } from "./collection.tutorial"
-import { CollectionRoster, CollectionRosterList } from "./collection-roster"
+import {
+  CollectionRoster,
+  CollectionRosterList,
+  CollectionRosterTiers,
+} from "./collection-roster"
 import { CollectionSelectBar } from "./collection-select-bar"
 import { CollectionToolbar } from "./collection-toolbar"
 import { SnapshotsMenu } from "./compare/compare-bar"
@@ -62,6 +68,7 @@ import { ManageSnapshotsSheet } from "./compare/manage-snapshots-sheet"
 import { TakeSnapshotDialog } from "./compare/take-snapshot-dialog"
 import { FactionHeader } from "./faction-header"
 import { SelectableUnit } from "./selectable-unit"
+import { TierSection } from "./tier-section"
 
 // Before the catalog is read the toolbar is hidden anyway; this only keeps its props total.
 const EMPTY_OPTIONS: UnitFilterOptions = {
@@ -81,9 +88,11 @@ const factionGrid =
   "grid items-stretch gap-2.5 sm:gap-3 grid-cols-[repeat(auto-fill,minmax(min(30rem,100%),1fr))]"
 const unitSlots =
   "grid grid-cols-5 gap-x-1.5 gap-y-3 px-2 pt-3 pb-2.5 md:grid-cols-7"
-// Without faction groups: one card of slots about as wide as a faction card's.
-const ungroupedSlots =
-  "grid gap-x-1.5 gap-y-3 rounded-lg border bg-card px-2 pt-3 pb-2.5 [grid-template-columns:repeat(auto-fill,minmax(4.25rem,1fr))]"
+// Without faction groups: one card of slots about as wide as a faction card's; a tier section is
+// such a card under its header.
+const flowingSlots =
+  "grid gap-x-1.5 gap-y-3 px-2 pt-3 pb-2.5 [grid-template-columns:repeat(auto-fill,minmax(4.25rem,1fr))]"
+const ungroupedSlots = `${flowingSlots} rounded-lg border bg-card`
 
 /**
  * My Game's Collection: every catalog unit grouped by faction, owned units with their synced
@@ -139,6 +148,7 @@ export function CollectionPage() {
     state.view.units.some((entry) => entry.unit.data.state !== "owned")
   const applied = state.status === "ready" ? state.view.query : query
   const grouped = applied.group === "faction"
+  const tiered = applied.group === "tier"
   useTourPageSteps(
     useCollectionTutorial({
       view: applied.view,
@@ -158,7 +168,8 @@ export function CollectionPage() {
     })
   )
   const view = state.status === "ready" ? state.view : undefined
-  // The order the page shows: faction group by faction group, or the one ungrouped list.
+  // The order the page shows: faction group by faction group, tier section by tier section, or the
+  // one ungrouped list.
   const origins = useMemo(
     () =>
       collectionOrigins(
@@ -166,9 +177,12 @@ export function CollectionPage() {
           ? []
           : grouped
             ? view.groups.flatMap((group) => group.units)
-            : view.units.map((entry) => entry.unit)
+            : (tiered
+                ? view.tiers.flatMap((section) => section.units)
+                : view.units
+              ).map((entry) => entry.unit)
       ),
-    [view, grouped]
+    [view, grouped, tiered]
   )
   // Compare lists every unit in one list, in the sort's order without faction grouping.
   const compareUnits = useMemo(
@@ -281,41 +295,14 @@ export function CollectionPage() {
           )}
         </p>
       ) : null}
-      {comparing || listed.groups.length === 0 ? null : !grouped ? (
-        listed.query.view === "roster" ? (
-          <CollectionRosterList
-            alwaysSelectable={rosterSelectable}
-            units={listed.units}
-            origins={origins}
-            selection={selection}
-          />
-        ) : (
-          <UngroupedCards
-            units={listed.units}
-            origins={origins}
-            selection={selection}
-          />
-        )
-      ) : listed.query.view === "roster" ? (
-        <CollectionRoster
-          alwaysSelectable={rosterSelectable}
-          groups={listed.groups}
+      {comparing || listed.groups.length === 0 ? null : (
+        <CollectionUnits
+          view={listed}
           showOwned={rosterAvailable}
+          alwaysSelectable={rosterSelectable}
           origins={origins}
           selection={selection}
         />
-      ) : (
-        <div className={factionGrid}>
-          {listed.groups.map((group) => (
-            <FactionGroupCard
-              key={group.factionId}
-              group={group}
-              showOwned={rosterAvailable}
-              origins={origins}
-              selection={selection}
-            />
-          ))}
-        </div>
       )}
       {comparing || listed.groups.length > 0 ? null : listed.total > 0 ? (
         <AllHidden
@@ -371,6 +358,81 @@ export function CollectionPage() {
       ) : null}
     </div>
   )
+}
+
+/**
+ * The listed units as the applied grouping lays them out: faction groups, tier sections or one
+ * list across factions, each in the Cards or Roster view.
+ */
+function CollectionUnits({
+  view,
+  showOwned,
+  alwaysSelectable,
+  origins,
+  selection,
+}: {
+  view: CollectionView
+  showOwned: boolean
+  /** The desktop Roster: every row carries its checkbox, with no select mode. */
+  alwaysSelectable: boolean
+  origins: Record<UnitKind, unknown>
+  selection: CollectionSelection
+}) {
+  const roster = view.query.view === "roster"
+  switch (view.query.group) {
+    case "tier":
+      return roster ? (
+        <CollectionRosterTiers
+          alwaysSelectable={alwaysSelectable}
+          sections={view.tiers}
+          origins={origins}
+          selection={selection}
+        />
+      ) : (
+        <TierCards
+          sections={view.tiers}
+          origins={origins}
+          selection={selection}
+        />
+      )
+    case "none":
+      return roster ? (
+        <CollectionRosterList
+          alwaysSelectable={alwaysSelectable}
+          units={view.units}
+          origins={origins}
+          selection={selection}
+        />
+      ) : (
+        <UngroupedCards
+          units={view.units}
+          origins={origins}
+          selection={selection}
+        />
+      )
+    case "faction":
+      return roster ? (
+        <CollectionRoster
+          alwaysSelectable={alwaysSelectable}
+          groups={view.groups}
+          showOwned={showOwned}
+          origins={origins}
+          selection={selection}
+        />
+      ) : (
+        <div className={factionGrid}>
+          {view.groups.map((group) => (
+            <FactionGroupCard
+              key={group.factionId}
+              group={group}
+              showOwned={showOwned}
+              origins={origins}
+              selection={selection}
+            />
+          ))}
+        </div>
+      )
+  }
 }
 
 /** Shown to guests in place of Compare and Take snapshot (snapshots live in the account). */
@@ -471,6 +533,54 @@ function UngroupedCards({
 }) {
   return (
     <ul className={ungroupedSlots} data-testid="collection-ungrouped">
+      <ListedTiles units={units} origins={origins} selection={selection} />
+    </ul>
+  )
+}
+
+/** The Cards view in tier sections: one full-width card per tier, its tiles showing their faction. */
+function TierCards({
+  sections,
+  origins,
+  selection,
+}: {
+  sections: readonly CollectionTierSection[]
+  origins: Record<UnitKind, unknown>
+  selection: CollectionSelection
+}) {
+  return (
+    <div className="flex flex-col gap-2.5 sm:gap-3">
+      {sections.map((section) => (
+        <TierSection
+          key={section.id}
+          section={section}
+          testId="collection-tier-group"
+        >
+          <ul className={flowingSlots}>
+            <ListedTiles
+              units={section.units}
+              origins={origins}
+              selection={selection}
+            />
+          </ul>
+        </TierSection>
+      ))}
+    </div>
+  )
+}
+
+/** The tiles of a list across factions, each showing its faction. */
+function ListedTiles({
+  units,
+  origins,
+  selection,
+}: {
+  units: readonly CollectionListedUnit[]
+  origins: Record<UnitKind, unknown>
+  selection: CollectionSelection
+}) {
+  return (
+    <>
       {units.map(({ unit, factionId, factionName }) => (
         <li key={`${unit.kind}:${unit.unitId}`} className="min-w-0">
           <SelectableUnit unit={unit} selection={selection}>
@@ -490,7 +600,7 @@ function UngroupedCards({
           </SelectableUnit>
         </li>
       ))}
-    </ul>
+    </>
   )
 }
 

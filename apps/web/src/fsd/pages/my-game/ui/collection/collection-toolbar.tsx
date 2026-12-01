@@ -34,6 +34,7 @@ import {
   collectionLayouts,
   collectionSorts,
   isCollectionSort,
+  isCollectionTierSort,
 } from "../../model/collection-query"
 import type {
   CollectionGrouping,
@@ -65,7 +66,7 @@ export interface CollectionToolbarProps {
 /**
  * Collection's page toolbar (ui-style-guide rule 2). Find: search and the "Filters" button (badge =
  * active count); the chip row below starts with "Owned only", then the quick filters. View: Layout
- * (Cards / Roster), Group by (None / Faction) and Sort, which mobile keeps in the View sheet.
+ * (Cards / Roster), Group by (None / Faction / Tier) and Sort, which mobile keeps in the View sheet.
  * Filters opens the shared `FiltersControl`: a form-width dialog on desktop, a bottom sheet on
  * mobile, with "Clear filters" and "Done" in its footer. The chips scroll sideways in one row.
  */
@@ -233,9 +234,12 @@ function LayoutControl({
 }
 
 /** None first, as on every page's Group by. */
-const groupOrder: readonly CollectionGrouping[] = ["none", "faction"]
+const groupOrder: readonly CollectionGrouping[] = ["none", "faction", "tier"]
 
-/** Group by: None lists every unit together across factions; Faction groups them. */
+/**
+ * Group by: None lists every unit together across factions; Faction groups them; Tier splits the
+ * list into sections at each rarity's cap for the sort, so it is blocked under Shards and Power.
+ */
 function GroupControl({
   query,
   update,
@@ -244,10 +248,22 @@ function GroupControl({
   return (
     <GroupByControl
       onValueChange={(group) => update({ group })}
-      options={groupOrder.map((group) => ({
-        value: group,
-        label: t(`myGame.collection.toolbar.groupOptions.${group}`),
-      }))}
+      options={groupOrder.map((group) =>
+        group === "tier"
+          ? {
+              value: group,
+              label: t("myGame.collection.toolbar.groupOptions.tier"),
+              hint: t("myGame.collection.toolbar.groupHints.tier"),
+              disabledReason: isCollectionTierSort(query.sort)
+                ? undefined
+                : t("myGame.collection.toolbar.tierNeedsSort"),
+              testId: "collection-group-tier",
+            }
+          : {
+              value: group,
+              label: t(`myGame.collection.toolbar.groupOptions.${group}`),
+            }
+      )}
       testId="collection-group-by"
       value={query.group}
     />
