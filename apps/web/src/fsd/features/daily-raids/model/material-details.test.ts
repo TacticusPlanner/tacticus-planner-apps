@@ -54,16 +54,17 @@ describe("materialAlternatives", () => {
     ])
   })
 
-  it("leaves out the day's own nodes and today's raided-out nodes", () => {
+  it("leaves out the day's own nodes and lists today's raided-out nodes, muted, before locked ones", () => {
     const { campaigns } = materialAlternatives(
       { resourceId: "U1", nodes: [{ battleId: battle, raidsPerformed: 4 }] },
       raids,
       new Set([offPlanBattle])
     )
-    expect(campaigns.map((alternative) => alternative.battleId)).toEqual([
-      unknown,
-      far,
-      near,
+    expect(campaigns).toEqual([
+      { battleId: offPlanBattle, locked: false, exhausted: true, notes: [] },
+      { battleId: unknown, locked: true, distance: undefined, notes: [] },
+      { battleId: far, locked: true, distance: undefined, notes: [] },
+      { battleId: near, locked: true, distance: undefined, notes: [] },
     ])
   })
 })

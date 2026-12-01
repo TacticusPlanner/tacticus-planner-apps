@@ -2,7 +2,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { render, screen, within } from "@/test/render"
-import { ready } from "@/test/fixtures/daily-raids"
+import { offPlanBattle, ready } from "@/test/fixtures/daily-raids"
 import { setViewportWidth } from "@/test/viewport"
 
 import { MaterialDetailsProvider } from "./material-details-provider"
@@ -128,5 +128,34 @@ describe("ResourceIconWithTooltip", () => {
   it("says when the plan doesn't raid the material", async () => {
     const line = await openDetails(ready())
     expect(line).toHaveTextContent("Not in your plan")
+  })
+
+  it("still lists a material's nodes once they are used up today, muted", async () => {
+    const user = userEvent.setup()
+    render(
+      <MaterialDetailsProvider
+        raids={ready({
+          sourcesByResource: new Map([
+            ["U3", { battleIds: [offPlanBattle], shops: [] }],
+          ]),
+          eligibleBattleIds: new Set([offPlanBattle]),
+          attemptsLeftByBattle: new Map([[offPlanBattle, 0]]),
+        })}
+      >
+        <ResourceIconWithTooltip
+          label="Plasteel"
+          resourceId="U3"
+          visual={visual}
+        />
+      </MaterialDetailsProvider>
+    )
+
+    await user.click(screen.getByRole("button", { name: "Plasteel" }))
+    const details = await screen.findByRole("dialog", { name: "Plasteel" })
+    const campaigns = within(details).getByRole("list", { name: "Campaigns" })
+    const node = within(campaigns).getByRole("listitem")
+    expect(node).toHaveTextContent("Death Guard")
+    expect(node).toHaveTextContent("Used up today")
+    expect(node).toHaveAttribute("data-exhausted", "true")
   })
 })

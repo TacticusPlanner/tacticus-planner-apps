@@ -64,3 +64,17 @@ export function upgradeRowsByRarity(
     }))
     .filter((group) => group.rows.length > 0)
 }
+
+/**
+ * The "In your plan" line a holding-back resource's details show, so they agree with the page's own
+ * estimate: a farmed upgrade's plan (`null`: the schedule never raids it), else `undefined` (shards:
+ * the details read their own plan run's line).
+ */
+export function insightsResourcePlan(
+  resourceId: string,
+  upgrades: readonly PlanUpgradeMaterial[]
+): MaterialPlanEstimate | null | undefined {
+  const upgrade = upgrades.find((item) => item.id === resourceId)
+  if (!upgrade) return undefined
+  return upgrade.plan ?? null
+}

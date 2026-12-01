@@ -118,21 +118,26 @@ describe("planCellAlternatives", () => {
     ])
   })
 
-  it("leaves out nodes whose attempts are spent today", () => {
+  it("flags nodes whose attempts are spent today, listing them after raidable and before locked ones", () => {
     const result = planCellAlternatives(
       { resourceId: "U1", nodes: [] },
       sources,
       new Set(["B1", "B2", "E1"].map(battle)),
       isEvent,
-      new Set(["B2", "E1"].map(battle))
+      // B3 is locked as well: locked wins, since the plan can't raid it tomorrow either.
+      new Set(["B2", "E1", "B3"].map(battle))
     )
 
-    expect(result.campaigns.map((node) => node.battleId)).toEqual([
-      "B1",
-      "B3",
-      "B4",
+    expect(result.campaigns).toEqual([
+      { battleId: "B1", locked: false },
+      { battleId: "B2", locked: false, exhausted: true },
+      { battleId: "B3", locked: true },
+      { battleId: "B4", locked: true },
     ])
-    expect(result.events.map((node) => node.battleId)).toEqual(["E2"])
+    expect(result.events).toEqual([
+      { battleId: "E1", locked: false, exhausted: true },
+      { battleId: "E2", locked: true },
+    ])
   })
 
   it("returns empty groups for a resource without catalog sources", () => {

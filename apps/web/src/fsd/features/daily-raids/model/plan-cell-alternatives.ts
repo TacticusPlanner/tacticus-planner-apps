@@ -32,6 +32,9 @@ export type PlanCellAlternative = {
    *  campaign event isn't running or reached, or a filter excludes it — so the engine could not
    *  pick it. */
   locked: boolean
+  /** Raidable, but its attempts are spent for today (Today only): listed after the raidable nodes so
+   *  a material whose every node is raided out still shows where it drops. */
+  exhausted?: true
 }
 
 /** A plan cell's other sources, grouped the way the Schedule tooltip lists them. */
@@ -129,7 +132,10 @@ export function buildResourceSources({
 }
 
 const byLock = (alternatives: PlanCellAlternative[]) => [
-  ...alternatives.filter((alternative) => !alternative.locked),
+  ...alternatives.filter(
+    (alternative) => !alternative.locked && !alternative.exhausted
+  ),
+  ...alternatives.filter((alternative) => alternative.exhausted),
   ...alternatives.filter((alternative) => alternative.locked),
 ]
 
@@ -137,9 +143,10 @@ const byLock = (alternatives: PlanCellAlternative[]) => [
  * The other sources of a plan cell's resource (feature request "Show alternative retrieval campaigns
  * for upgrades"): every catalog campaign node the day doesn't already raid for it, split into
  * standing campaigns and campaign events — within each, the nodes the plan could raid first, then
- * the locked ones, catalog order otherwise — plus every shop that sells it. `exhaustedBattleIds`
- * (Today only: nodes with no real attempts left) are left out — the plan dropped them for that reason,
- * not because another node is better.
+ * the ones used up today, then the locked ones, catalog order otherwise — plus every shop that sells
+ * it. `exhaustedBattleIds` (Today only: nodes with no real attempts left) are flagged `exhausted`
+ * rather than left out, so a material whose every node is raided out still lists where it drops
+ * (feature request "Show used-up nodes greyed out in a material's locations").
  */
 export function planCellAlternatives(
   cell: Pick<PlanCell, "resourceId" | "nodes">,
@@ -153,8 +160,12 @@ export function planCellAlternatives(
   const campaigns: PlanCellAlternative[] = []
   const events: PlanCellAlternative[] = []
   for (const battleId of sources?.battleIds ?? []) {
-    if (planned.has(battleId) || exhaustedBattleIds.has(battleId)) continue
-    const alternative = { battleId, locked: !eligibleBattleIds.has(battleId) }
+    if (planned.has(battleId)) continue
+    const locked = !eligibleBattleIds.has(battleId)
+    const alternative: PlanCellAlternative =
+      !locked && exhaustedBattleIds.has(battleId)
+        ? { battleId, locked, exhausted: true }
+        : { battleId, locked }
     ;(isEventBattle(battleId) ? events : campaigns).push(alternative)
   }
   return {

@@ -34,7 +34,7 @@ export type MaterialAlternatives = {
 
 /**
  * A material's other sources for its details popover: `planCellAlternatives` (raidable nodes first,
- * then locked ones), with each locked node's distance from `lockedNodes` and the locked nodes
+ * then the ones used up today, then locked ones), with each locked node's distance from `lockedNodes` and the locked nodes
  * reordered closest first. A locked node `lockedNodes` doesn't know (another filter excludes it)
  * keeps its place after them.
  */
@@ -90,7 +90,7 @@ export function materialAlternatives(
   }
 }
 
-/** Today's nodes whose real attempts are spent: they can't be an alternative until tomorrow. */
+/** Today's nodes whose real attempts are spent: they can't be raided again until tomorrow. */
 export function exhaustedBattleIdsOf(
   raids: Pick<DailyRaidsReadyViewModel, "attemptsLeftByBattle">
 ): ReadonlySet<BattleId> {

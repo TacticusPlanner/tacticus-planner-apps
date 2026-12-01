@@ -36,8 +36,9 @@ const LIST_LIMIT = 4
 /**
  * The body of a material's details popover (Raids, Plan > Schedule, Home): what the player holds of
  * it, the units that need it, when the plan is done farming it ("In your plan"), the day's raids for
- * it, then every other source ("Also available from"): campaigns and campaign events (raidable nodes first, then locked ones, closest first with
- * how far away they are) and shops. Each list shows four entries and a "Show N more" toggle. Built
+ * it, then every other source ("Also available from"): campaigns and campaign events (raidable nodes
+ * first, then the ones used up today, muted, then locked ones, closest first with how far away they
+ * are) and shops. Each list shows four entries and a "Show N more" toggle. Built
  * only while the popover is open, so long lists stay cheap.
  */
 export function MaterialDetails({
@@ -235,19 +236,24 @@ function BattleGroup({
       renderItem={(alternative) => (
         <li
           className="grid gap-0.5"
+          data-exhausted={alternative.exhausted}
           data-locked={alternative.locked || undefined}
           key={alternative.battleId}
         >
           <span
             className={cn(
               "flex flex-wrap items-center gap-1",
-              alternative.locked && "text-muted-foreground"
+              (alternative.locked || alternative.exhausted) &&
+                "text-muted-foreground"
             )}
           >
             <NodeLocation
               battleId={alternative.battleId}
               location={locationsByBattleId.get(alternative.battleId)}
             />
+            {alternative.exhausted ? (
+              <span className="text-xs">· {t("plan.cell.usedUp")}</span>
+            ) : null}
             {alternative.locked ? (
               <Lock
                 aria-label={t("plan.cell.locked")}

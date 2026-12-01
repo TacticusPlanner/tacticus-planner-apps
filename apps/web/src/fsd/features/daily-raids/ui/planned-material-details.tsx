@@ -14,7 +14,9 @@ import { ResourceIcon } from "./resource-icon"
 /**
  * A material's icon outside the Raids pages (Plan > Insights): opens the same material details as
  * Raids, reading the project's plan run only once the details are open. `plan` replaces that run's
- * "In your plan" line, so the details agree with the page's own estimate (`null`: not in the plan).
+ * "In your plan" line, so the details agree with the page's own estimate (`null`: not in the plan;
+ * left out: the run's own line). `size` is the icon's role: `icon-lg` in a list row (the default),
+ * `icon-2xl` beside a multi-line row.
  */
 export function PlannedMaterialDetails({
   projectId,
@@ -23,6 +25,7 @@ export function PlannedMaterialDetails({
   visual,
   LockedNodes,
   plan,
+  size = "icon-lg",
 }: {
   projectId: string | null
   resourceId: string
@@ -30,6 +33,7 @@ export function PlannedMaterialDetails({
   visual: DailyRaidResourceVisual
   LockedNodes?: MaterialDetailsSource["LockedNodes"]
   plan?: MaterialPlanEstimate | null
+  size?: "icon-lg" | "icon-2xl"
 }) {
   return (
     <DetailsOverlay
@@ -41,7 +45,7 @@ export function PlannedMaterialDetails({
           aria-label={label}
           className="shrink-0 rounded-sm border-0 bg-transparent p-0"
         >
-          <ResourceIcon label={label} size="icon-lg" visual={visual} />
+          <ResourceIcon label={label} size={size} visual={visual} />
         </Pressable>
       }
     >

@@ -325,6 +325,7 @@
         "shops": "Shops"
       },
       "locked": "Gesperrt",
+      "usedUp": "Heute aufgebraucht",
       "shopQty": "{{qty}}× für",
       "shopPrice": "{{qty}} für {{cost}} {{currency}}"
     },
