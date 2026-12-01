@@ -26,12 +26,11 @@ type PortraitData = {
   name: string
   label: string
   src: string | undefined
-  square: boolean
 }
 
 /**
- * A hit's team at the row portrait size (`portrait-sm`, style guide rule 6): its heroes in slot order (round), then
- * its Machine of War (square). Each portrait is a button named in its tooltip; hover, keyboard focus or a touch lifts
+ * A hit's team at the row portrait size (`portrait-sm`, style guide rule 6): its heroes in slot order, then
+ * its Machine of War, every portrait round. Each portrait is a button named in its tooltip; hover, keyboard focus or a touch lifts
  * it forward, and on touch, sliding across the strip lifts each portrait in turn.
  * `null` units mean the API hid the team (fewer than 3 players used it); an empty list means the hit carried no team.
  */
@@ -66,7 +65,6 @@ export function TeamStrip({
       name,
       label: t("guildPerformance:team.hero", { n: index + 1, name }),
       src: characterIcon(unit.unitId as UnitId),
-      square: false,
     }
   })
   if (machine) {
@@ -76,7 +74,6 @@ export function TeamStrip({
       name,
       label: t("guildPerformance:team.machineOfWar", { name }),
       src: mowIcon(machine.unitId as UnitId),
-      square: true,
     })
   }
 
@@ -181,7 +178,6 @@ function Portrait({
   stackOrder: number
   onLift: (on: boolean) => void
 }) {
-  const shape = portrait.square ? "rounded-sm" : "rounded-full"
   return (
     <Tooltip open={lifted}>
       <TooltipTrigger asChild>
@@ -189,7 +185,7 @@ function Portrait({
           aria-label={portrait.label}
           className={cn(
             "relative inline-flex shrink-0 transition-transform duration-150 outline-none motion-reduce:transition-none",
-            shape,
+            "rounded-full",
             overlapped && "ring-2 ring-card",
             overlapped && index > 0 && "-ml-4",
             lifted && "-translate-y-1 scale-108 ring-2 ring-accent"
@@ -209,7 +205,7 @@ function Portrait({
         >
           <EntityIcon
             alt=""
-            className={cn("bg-muted", shape)}
+            className="rounded-full bg-muted"
             fallback={portrait.name}
             size="portrait-sm"
             src={portrait.src}

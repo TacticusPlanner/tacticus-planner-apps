@@ -144,7 +144,6 @@ function SetChip({
     >
       <RaidBossPortrait
         name={name}
-        rounded="lg"
         size="icon"
         src={display.portrait(pair.bossId)}
       />

@@ -19,7 +19,7 @@ const slotBorder: Record<EncounterSlot, string> = {
   2: "border-slot-right",
 }
 
-/** A raid encounter's square portrait, bordered in its slot colour and named on hover. */
+/** A raid encounter's round portrait, ringed in its slot colour and named on hover. */
 export function EncounterIcon({
   unitSetId,
   slot,
@@ -41,7 +41,7 @@ export function EncounterIcon({
         <span
           aria-label={name}
           className={cn(
-            "inline-flex shrink-0 rounded-lg border-2",
+            "inline-flex shrink-0 rounded-full border-2",
             border,
             className
           )}
@@ -49,7 +49,6 @@ export function EncounterIcon({
         >
           <RaidBossPortrait
             name={name}
-            rounded="lg"
             size={size}
             src={display.portrait(unitSetId)}
           />

@@ -24,21 +24,17 @@ export function RaidBossPortrait({
   src,
   size,
   className,
-  rounded = "full",
 }: {
   name: string
   src?: string
   size: EntityIconSize
   className?: string
-  rounded?: "full" | "lg"
 }) {
-  const shape = rounded === "full" ? "rounded-full" : "rounded-lg"
-
+  // The portrait art is round, so the frame and its fallback badge are too.
   return (
     <span
       className={cn(
-        "flex shrink-0 items-center justify-center overflow-hidden bg-muted text-muted-foreground",
-        shape,
+        "flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-muted-foreground",
         entityIconClassName(size),
         className
       )}
