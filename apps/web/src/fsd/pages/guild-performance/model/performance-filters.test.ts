@@ -62,6 +62,10 @@ describe("performance view in the URL", () => {
     expect(view.filter).toEqual(DEFAULT_FILTER)
     expect(changedFilterCount(view.filter, DEFAULT_FILTER)).toBe(0)
   })
+
+  it("drops object keys that are not filter values", () => {
+    expect(parse("enc=toString&dmg=constructor").filter).toEqual(DEFAULT_FILTER)
+  })
 })
 
 describe("performance view against the guild's default filters", () => {

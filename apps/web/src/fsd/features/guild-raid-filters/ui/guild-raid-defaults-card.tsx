@@ -2,7 +2,6 @@ import { useId, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
 import { Button } from "@workspace/ui/components/button"
-import { Checkbox } from "@workspace/ui/components/checkbox"
 import {
   Card,
   CardContent,
@@ -19,6 +18,7 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Switch } from "@workspace/ui/components/switch"
 
 import { guildRaidPerformanceQueries } from "@/entities/guild-raid/performance"
 import type { GuildRaidBossPick } from "@/entities/guild-raid/performance"
@@ -187,8 +187,8 @@ function DefaultsFields({
 }
 
 /**
- * Which built Guild Raid pages Officers and Members see: a checkbox per page and role group, ticked when
- * the group sees it. Leaders and Co-Leaders see every page, and everyone sees Your overview.
+ * Which built Guild Raid pages Officers and Members see: a switch per page and role group, on when the
+ * group sees it. Leaders and Co-Leaders see every page, and everyone sees Your overview.
  */
 function PageVisibility({
   hiddenPages,
@@ -238,7 +238,7 @@ function PageVisibility({
               </th>
               {groups.map((group) => (
                 <td className="p-2 text-center" key={group}>
-                  <Checkbox
+                  <Switch
                     aria-label={t("guild.raidDefaults.visibility.toggle", {
                       page: t(`guild.raidDefaults.pages.${page}`),
                       group: t(`guild.raidDefaults.visibility.${group}`),
@@ -246,7 +246,7 @@ function PageVisibility({
                     checked={!hiddenPages[group].includes(page)}
                     data-testid={`guild-raid-visibility-${page}-${group}`}
                     onCheckedChange={(checked) =>
-                      onChange(group, page, checked === true)
+                      onChange(group, page, checked)
                     }
                   />
                 </td>

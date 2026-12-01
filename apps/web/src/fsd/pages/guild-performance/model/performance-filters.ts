@@ -18,7 +18,7 @@ export type PerformanceView = {
   filter: GuildRaidFilterRequest
   /** A guild player id, Whole guild only. */
   player: string | null
-  /** `<unitSetId>:<Difficulty>` of the Damage selection, or null for All encounters. */
+  /** `<Difficulty>:<set>:<encounterIndex>` of the Damage selection, or null for All encounters. */
   encounter: string | null
 }
 
@@ -99,11 +99,11 @@ export function parseView(
     filter: {
       bosses,
       encounters:
-        enc && enc in encounterValues
+        enc && Object.hasOwn(encounterValues, enc)
           ? encounterValues[enc as keyof typeof encounterValues]
           : base.encounters,
       damage:
-        dmg && dmg in damageValues
+        dmg && Object.hasOwn(damageValues, dmg)
           ? damageValues[dmg as keyof typeof damageValues]
           : base.damage,
       kills: kills === "1" ? "Include" : kills === "0" ? "Exclude" : base.kills,

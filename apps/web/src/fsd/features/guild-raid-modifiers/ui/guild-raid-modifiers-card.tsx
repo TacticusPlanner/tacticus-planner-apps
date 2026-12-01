@@ -193,8 +193,10 @@ function ModifierRow({
       return
     }
     setFailed(false)
-    onSave(draft).then(
-      () => setDraft(null),
+    const saved = draft
+    onSave(saved).then(
+      // Typing that went on while the save was out stays a draft.
+      () => setDraft((current) => (current === saved ? null : current)),
       () => setFailed(true)
     )
   }

@@ -271,11 +271,7 @@ describe("GuildRaidDefaultsCard", () => {
         { bossId: "magnus", difficulty: "Mythic" },
       ])
     )
-    expect(
-      within(screen.getByTestId("boss-set-picker")).getAllByRole("checkbox", {
-        checked: true,
-      })
-    ).toHaveLength(1)
+    expect(screen.getAllByRole("checkbox", { checked: true })).toHaveLength(1)
   })
 
   it("keeps Custom out of reach without a stored season, and every other field works", async () => {
