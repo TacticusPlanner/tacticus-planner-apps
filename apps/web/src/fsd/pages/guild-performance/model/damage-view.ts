@@ -26,17 +26,14 @@ export function averagesByEnemy(
   )
 }
 
-/** The hits of one selection: one encounter, or all; one player, or everyone. */
+/** The hits on one encounter, or all of them. */
 export function selectHits(
   hits: readonly GuildRaidHit[],
-  encounter: string | null,
-  player: string | null
+  encounter: string | null
 ) {
-  return hits.filter(
-    (hit) =>
-      (encounter === null || enemyKey(hit) === encounter) &&
-      (player === null || hit.player.playerId === player)
-  )
+  return encounter === null
+    ? hits
+    : hits.filter((hit) => enemyKey(hit) === encounter)
 }
 
 export type RarityLine = {

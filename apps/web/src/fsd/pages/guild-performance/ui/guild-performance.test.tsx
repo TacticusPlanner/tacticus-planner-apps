@@ -379,14 +379,14 @@ describe("Guild Performance shell", () => {
 })
 
 describe("Damage by level", () => {
-  it("shows a member their own hits, the hidden count and a locked player chip", async () => {
+  it("shows a member their own hits and the hidden count, without a player pick", async () => {
     api.guild.mockResolvedValue(guild("OwnAndAggregates"))
     renderAt("/guild/raid/damage?encounter=guildBossAvatarMagnus:Legendary")
 
     expect(
       await screen.findByText("guildPerformance:damage.hiddenHits:37")
     ).toBeInTheDocument()
-    expect(screen.getByText("toolbar.playerYou")).toBeInTheDocument()
+    expect(screen.queryByTestId("gp-player")).not.toBeInTheDocument()
     expect(
       screen.queryByRole("button", { name: "toolbar.refresh" })
     ).not.toBeInTheDocument()
@@ -696,19 +696,6 @@ describe("Shell scenarios", () => {
     await waitFor(() =>
       expect(api.summary.mock.calls.length).toBeGreaterThan(before.reads)
     )
-  })
-
-  it("lets an Officer at Whole guild narrow Damage to one player", async () => {
-    api.guild.mockResolvedValue(guild("WholeGuild", false, "Officer"))
-    renderAt("/guild/raid/damage")
-
-    await screen.findByTestId("gp-dmg-totals")
-    await userEvent.click(
-      screen.getByRole("combobox", { name: "toolbar.player" })
-    )
-    await userEvent.click(await screen.findByRole("option", { name: "Kaela" }))
-
-    expect(screen.getByTestId("location")).toHaveTextContent("player=p-me")
   })
 
   it("filters the hit list from the URL, says how many show, and clears", async () => {

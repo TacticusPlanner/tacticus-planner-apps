@@ -16,9 +16,6 @@
     "seasonLoading": "Chargement des saisons",
     "seasonLive": "Saison {{season}} · En cours",
     "seasonFinal": "Saison {{season}} · Terminée",
-    "player": "Joueur",
-    "wholeGuild": "Toute la guilde",
-    "playerYou": "{{label}} · Vous",
     "updated": "Mis à jour {{time}}",
     "refresh": "Actualiser les données du raid"
   },

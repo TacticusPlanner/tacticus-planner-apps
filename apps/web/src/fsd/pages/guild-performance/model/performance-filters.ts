@@ -19,8 +19,6 @@ import type { HitFilters } from "./hit-filters"
 export type PerformanceView = {
   season: GuildRaidSeasonRef
   filter: GuildRaidFilterRequest
-  /** A guild player id, Whole guild only. */
-  player: string | null
   /** The Damage hit list's own filters. */
   hits: HitFilters
 }
@@ -111,7 +109,6 @@ export function parseView(
           : base.damage,
       kills: kills === "1" ? "Include" : kills === "0" ? "Exclude" : base.kills,
     },
-    player: params.get("player") || null,
     hits: parseHitFilters(params),
   }
 }
@@ -139,7 +136,6 @@ export function writeView(
   if (filter.kills !== base.kills) {
     params.set("kills", filter.kills === "Include" ? "1" : "0")
   }
-  if (view.player) params.set("player", view.player)
   writeHitFilters(params, view.hits)
   return params
 }

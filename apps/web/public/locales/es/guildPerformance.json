@@ -16,9 +16,6 @@
     "seasonLoading": "Cargando temporadas",
     "seasonLive": "Temporada {{season}} · En curso",
     "seasonFinal": "Temporada {{season}} · Finalizada",
-    "player": "Jugador",
-    "wholeGuild": "Todo el gremio",
-    "playerYou": "{{label}} · Tú",
     "updated": "Actualizado {{time}}",
     "refresh": "Actualizar los datos de la incursión"
   },

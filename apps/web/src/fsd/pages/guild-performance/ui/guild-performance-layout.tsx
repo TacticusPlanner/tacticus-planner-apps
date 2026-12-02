@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react"
+import { useEffect, useRef } from "react"
 import { useTranslation } from "react-i18next"
 import {
   Navigate,
@@ -28,7 +28,6 @@ import {
 } from "@/entities/guild-raid/performance"
 import type {
   GuildRaidFilterRequest,
-  GuildRaidPlayerFigures,
   GuildRaidSummary,
   RaidAccessFlags,
 } from "@/entities/guild-raid/performance"
@@ -129,10 +128,7 @@ export function GuildPerformanceLayout() {
       )
     : null
 
-  const parsed = parseView(params, base)
-  // Other players are Whole guild only: a player pick below it is dropped.
-  const view: PerformanceView =
-    flags?.seesOthers === false ? { ...parsed, player: null } : parsed
+  const view: PerformanceView = parseView(params, base)
   const setView = (update: Partial<PerformanceView>) =>
     setParams(writeView({ ...view, ...update }, base), { replace: true })
 
@@ -239,7 +235,6 @@ export function GuildPerformanceLayout() {
         flags={flags}
         setView={setView}
         summary={summary}
-        tab={tab}
         view={view}
       />
       <AccessNotice
@@ -269,7 +264,6 @@ export function GuildPerformanceLayout() {
 
 function PerformanceToolbar({
   base,
-  tab,
   view,
   setView,
   summary,
@@ -277,7 +271,6 @@ function PerformanceToolbar({
   canRefresh,
 }: {
   base: GuildRaidFilterRequest
-  tab: PerformanceTab
   view: PerformanceView
   setView: (update: Partial<PerformanceView>) => void
   summary: GuildRaidSummary | undefined
@@ -379,71 +372,10 @@ function PerformanceToolbar({
               onChange={(filter) => setView({ filter })}
             />
           ) : null}
-          {tab === "damage" && summary ? (
-            <PlayerField
-              flags={flags}
-              players={summary.players ?? []}
-              setView={setView}
-              value={view.player}
-            />
-          ) : null}
         </>
       }
       label={t("toolbar.label")}
       testId="gp-toolbar"
     />
-  )
-}
-
-function PlayerField({
-  flags,
-  players,
-  value,
-  setView,
-}: {
-  flags: RaidAccessFlags
-  players: readonly GuildRaidPlayerFigures[]
-  value: string | null
-  setView: (update: Partial<PerformanceView>) => void
-}) {
-  const { t } = useTranslation("guildPerformance")
-  const sorted = useMemo(
-    () =>
-      players.toSorted((a, b) =>
-        (a.player.label ?? "").localeCompare(b.player.label ?? "")
-      ),
-    [players]
-  )
-  if (!flags.seesOthers) {
-    const me = players.find((row) => row.player.isCaller)?.player.label
-    return (
-      <ToolbarField label={t("toolbar.player")} testId="gp-player">
-        <span className="inline-flex items-center gap-1 rounded-md border border-dashed px-2 py-1 text-sm text-muted-foreground">
-          {me ? t("toolbar.playerYou", { label: me }) : t("chips.you")}
-        </span>
-      </ToolbarField>
-    )
-  }
-  return (
-    <ToolbarField label={t("toolbar.player")} testId="gp-player">
-      <Select
-        onValueChange={(next) =>
-          setView({ player: next === "all" ? null : next })
-        }
-        value={value ?? "all"}
-      >
-        <SelectTrigger aria-label={t("toolbar.player")}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent position="popper">
-          <SelectItem value="all">{t("toolbar.wholeGuild")}</SelectItem>
-          {sorted.map((row) => (
-            <SelectItem key={row.player.playerId} value={row.player.playerId}>
-              {row.player.label ?? row.player.playerId}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </ToolbarField>
   )
 }

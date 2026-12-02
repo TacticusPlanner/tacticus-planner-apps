@@ -20,13 +20,12 @@ describe("performance view in the URL", () => {
     expect(view).toEqual({
       season: "latest",
       filter: DEFAULT_FILTER,
-      player: null,
       hits: EMPTY_HIT_FILTERS,
     })
     expect(writeView(view, DEFAULT_FILTER).toString()).toBe("")
   })
 
-  it("round-trips a full view with sorted picks, an old encounter link becoming the Target filter", () => {
+  it("round-trips a full view with sorted picks, old encounter and player links becoming list filters", () => {
     const view = parse(
       "season=113&bosses=guildBossAvatarMortarion:Mythic,guildBossAvatarMagnus:Legendary&enc=primes&dmg=bomb&kills=1&player=p-1&encounter=guildBossAvatarMagnus:Legendary"
     )
@@ -42,7 +41,7 @@ describe("performance view in the URL", () => {
       kills: "Include",
     })
     expect(writeView(view, DEFAULT_FILTER).toString()).toBe(
-      "season=113&bosses=guildBossAvatarMagnus%3ALegendary%2CguildBossAvatarMortarion%3AMythic&enc=primes&dmg=bomb&kills=1&player=p-1&ht=guildBossAvatarMagnus%3ALegendary"
+      "season=113&bosses=guildBossAvatarMagnus%3ALegendary%2CguildBossAvatarMortarion%3AMythic&enc=primes&dmg=bomb&kills=1&hp=p-1&ht=guildBossAvatarMagnus%3ALegendary"
     )
     expect(changedFilterCount(view.filter, DEFAULT_FILTER)).toBe(4)
   })

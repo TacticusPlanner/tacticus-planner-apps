@@ -16,9 +16,6 @@
     "seasonLoading": "Saisons werden geladen",
     "seasonLive": "Saison {{season}} · Live",
     "seasonFinal": "Saison {{season}} · Abgeschlossen",
-    "player": "Spieler",
-    "wholeGuild": "Ganze Gilde",
-    "playerYou": "{{label}} · Du",
     "updated": "Aktualisiert {{time}}",
     "refresh": "Raiddaten aktualisieren"
   },

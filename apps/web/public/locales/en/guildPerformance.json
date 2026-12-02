@@ -16,9 +16,6 @@
     "seasonLoading": "Loading seasons",
     "seasonLive": "Season {{season}} · Live",
     "seasonFinal": "Season {{season}} · Final",
-    "player": "Player",
-    "wholeGuild": "Whole guild",
-    "playerYou": "{{label}} · You",
     "updated": "Updated {{time}}",
     "refresh": "Refresh raid data"
   },

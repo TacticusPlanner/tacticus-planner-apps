@@ -291,11 +291,8 @@ function EncounterDetail({
     : ownRow
   // The list keeps every encounter, so its Target filter can widen again; the figures' own hits are the
   // picked encounter's.
-  const selectedHits = hits ? selectHits(hits, null, view.player) : null
-  const figureHits = selectedHits ? selectHits(selectedHits, key, null) : null
-  const listedHits = selectedHits
-    ? applyHitFilters(selectedHits, view.hits)
-    : null
+  const figureHits = hits ? selectHits(hits, key) : null
+  const listedHits = hits ? applyHitFilters(hits, view.hits) : null
 
   const stats =
     flags.level === "ownOnly"
@@ -409,13 +406,13 @@ function EncounterDetail({
         <p className="text-sm text-muted-foreground" role="status">
           {t("guildPerformance:state.loading")}
         </p>
-      ) : selectedHits ? (
+      ) : hits ? (
         <>
           <div data-testid="gp-dmg-spread">
             <SpreadFor
               averages={averages}
               average={figures.averageDamage}
-              hits={listedHits ?? selectedHits}
+              hits={listedHits ?? hits}
             />
           </div>
           {hidden > 0 ? (
@@ -423,17 +420,17 @@ function EncounterDetail({
               {t("guildPerformance:damage.hiddenHits", { count: hidden })}
             </p>
           ) : null}
-          {selectedHits.length === 0 && !flags.seesOthers ? (
+          {hits.length === 0 && !flags.seesOthers ? (
             <p className="text-sm text-muted-foreground">
               {t("guildPerformance:damage.notHitYet")}
             </p>
           ) : (
             <HitList
-              allHits={selectedHits}
+              allHits={hits}
               averages={averages}
               byDamage={enemy !== null}
               filters={view.hits}
-              hits={listedHits ?? selectedHits}
+              hits={listedHits ?? hits}
               onFiltersChange={(next) => setView({ hits: next })}
               title={title}
             />
