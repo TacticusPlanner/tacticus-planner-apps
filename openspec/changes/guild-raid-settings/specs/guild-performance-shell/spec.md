@@ -58,11 +58,11 @@ Switching tabs SHALL keep every key the destination tab uses. An older link's `e
 
 ### Requirement: The shell follows the app's page layout
 
-The app shell's page header SHALL show the active page's nav label and description, with "Tour this page"; the pages are switched from the Guild Raid nav group (desktop section menu, mobile section tabs), not from tabs inside the page. Each page SHALL show its question as a `text-sm` line at the top of its body, and SHALL own a toolbar in the app's slots:
+The app shell's page header SHALL show the active page's nav label and description, with "Tour this page" and a "Settings" button that opens the pages' device-saved display settings (today "Highlight me"); the pages are switched from the Guild Raid nav group (desktop section menu, mobile section tabs), not from tabs inside the page. Each page SHALL show its question as a `text-sm` line at the top of its body, and SHALL own a toolbar in the app's slots:
 
 | Slot    | Holds                                                                                                                                                                                   |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Find    | the Season select, then Filters (with its count badge), then on Damage and Leaderboard a "Highlight me" switch                                                                          |
+| Find    | the Season select, then Filters (with its count badge)                                                                                                                                  |
 | Actions | the freshness line ("Updated 5 min ago", exact time on hover) and, for a verified Leader or Co-Leader, a Refresh icon button that spins while running and then reads "Updated just now" |
 
 Under the toolbar SHALL sit the filter summary line and the access notice (next requirement). On mobile the app's mobile header carries the title, the section tabs switch pages, and the toolbar wraps per the app's rules (Season with the freshness line, then Filters, each wrapping to its own row at phone width). Toolbar and overlays meet the app's 48px touch target.
