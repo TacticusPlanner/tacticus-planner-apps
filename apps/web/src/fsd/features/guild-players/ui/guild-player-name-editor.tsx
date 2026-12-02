@@ -63,20 +63,21 @@ function useNameEditor({
   const save = async (name: string) => {
     setSaving(true)
     setError(null)
+    // No `finally`: React Compiler cannot lower it.
+    let saved = false
     try {
       await onSave(name)
       close()
-      return true
+      saved = true
     } catch (failure) {
       setError(
         failure instanceof ApiError
           ? failure.message
           : t("guild.players.name.saveError")
       )
-      return false
-    } finally {
-      setSaving(false)
     }
+    setSaving(false)
+    return saved
   }
 
   return {

@@ -12,7 +12,6 @@ export {
   firstPageFor,
   hiddenPagesFor,
   isBuiltPage,
-  visiblePagesFor,
 } from "./model/first-page"
 export { useSaveGuildRaidSettings } from "./model/use-save-guild-raid-settings"
 export { useSaveGuildRaidModifiers } from "./model/use-save-guild-raid-modifiers"

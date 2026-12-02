@@ -55,20 +55,21 @@ export function useGuildPlayerActions() {
   ): Promise<boolean> => {
     setBusy((current) => new Set([...current, ...playerIds]))
     setNotice(null)
+    // No `finally`: React Compiler cannot lower it, so the release runs after the try on both paths.
+    let succeeded = true
     try {
       await action()
       await invalidateGuildMembers(queryClient)
-      return true
     } catch (error) {
+      succeeded = false
       await handleFailure(error)
-      return false
-    } finally {
-      setBusy((current) => {
-        const next = new Set(current)
-        for (const id of playerIds) next.delete(id)
-        return next
-      })
     }
+    setBusy((current) => {
+      const next = new Set(current)
+      for (const id of playerIds) next.delete(id)
+      return next
+    })
+    return succeeded
   }
 
   return {
@@ -110,23 +111,26 @@ export function useGuildPlayerActions() {
     /** Saves a name; the editor keeps the typed text and shows the error when it throws. */
     saveName: async (row: GuildPlayerRow, name: string) => {
       setBusy((current) => new Set([...current, row.playerId]))
+      // No `finally` (see `run`): the release runs on both paths, then a failure is rethrown.
+      const stored = name.trim() || null
+      let failure: { error: unknown } | null = null
       try {
-        await setGuildPlayerName(row.playerId, name.trim() || null)
+        await setGuildPlayerName(row.playerId, stored)
         await invalidateGuildMembers(queryClient)
       } catch (error) {
+        failure = { error }
         if (apiIssue(error, "guildVerificationRequired")) {
           await queryClient.invalidateQueries({
             queryKey: guildQueries.current().queryKey,
           })
         }
-        throw error
-      } finally {
-        setBusy((current) => {
-          const next = new Set(current)
-          next.delete(row.playerId)
-          return next
-        })
       }
+      setBusy((current) => {
+        const next = new Set(current)
+        next.delete(row.playerId)
+        return next
+      })
+      if (failure) throw failure.error
     },
   }
 }

@@ -7,6 +7,20 @@ import { IconButton } from "@workspace/ui/components/icon-button"
 
 import { CAPTURE_IGNORE } from "./capture-ignore"
 
+/** Downloads a PNG of `element`; outside the component so React Compiler need not lower the dynamic import. */
+async function savePng(element: HTMLElement, fileName: string) {
+  const { domToPng } = await import("modern-screenshot")
+  const url = await domToPng(element, {
+    scale: 2,
+    filter: (node) =>
+      !(node instanceof HTMLElement) || node.dataset.captureIgnore !== "true",
+  })
+  const link = document.createElement("a")
+  link.href = url
+  link.download = `${fileName}.png`
+  link.click()
+}
+
 /**
  * Saves a PNG of `target` (a card with its title), leaving out anything marked with `CAPTURE_IGNORE`,
  * including this button. A failure shows a toast. `modern-screenshot` loads on the first capture.
@@ -25,27 +39,13 @@ export function CaptureButton({
   const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
 
-  const capture = async () => {
+  const capture = () => {
     const element = target.current
     if (!element || busy) return
     setBusy(true)
-    try {
-      const { domToPng } = await import("modern-screenshot")
-      const url = await domToPng(element, {
-        scale: 2,
-        filter: (node) =>
-          !(node instanceof HTMLElement) ||
-          node.dataset.captureIgnore !== "true",
-      })
-      const link = document.createElement("a")
-      link.href = url
-      link.download = `${fileName}.png`
-      link.click()
-    } catch {
-      toast.error(t("capture.failed"))
-    } finally {
-      setBusy(false)
-    }
+    void savePng(element, fileName)
+      .catch(() => toast.error(t("capture.failed")))
+      .finally(() => setBusy(false))
   }
 
   return (
@@ -53,7 +53,7 @@ export function CaptureButton({
       {...CAPTURE_IGNORE}
       disabled={busy}
       label={label}
-      onClick={() => void capture()}
+      onClick={capture}
       variant="outline"
     >
       <Camera />
