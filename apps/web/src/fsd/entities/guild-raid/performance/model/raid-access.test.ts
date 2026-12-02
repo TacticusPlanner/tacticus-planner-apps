@@ -79,5 +79,7 @@ describe("displayName", () => {
     })
     expect(displayName(null, flags)).toEqual({ kind: "guildmate" })
     expect(raidAccessFlags("None", true).seesNames).toBe(false)
+    // An unconfirmed claim gets aggregates only, names included.
+    expect(raidAccessFlags("GuildAggregates", true).seesNames).toBe(false)
   })
 })

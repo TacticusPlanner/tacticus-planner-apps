@@ -11,7 +11,8 @@ export type RaidAccessFlags = {
   level: RaidAccessLevel
   /** Other players' names and teams. */
   seesOthers: boolean
-  /** Other players' names on top hits: at Whole guild, or below it when the guild shows them. */
+  /** Other players' names on top hits: at Whole guild, or below it when the guild shows them and the claim is
+   *  confirmed (an unconfirmed claim gets aggregates only). */
   seesNames: boolean
   /** Guild totals: counts, maxima, best hits, loops. */
   seesTotals: boolean
@@ -43,7 +44,9 @@ export function raidAccessFlags(
   return {
     level,
     seesOthers: level === "wholeGuild",
-    seesNames: level === "wholeGuild" || (showNames && level !== "none"),
+    seesNames:
+      level === "wholeGuild" ||
+      (showNames && level !== "none" && level !== "totalsUnconfirmed"),
     seesTotals:
       level === "wholeGuild" ||
       level === "ownAndTotals" ||

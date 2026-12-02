@@ -172,7 +172,7 @@ A page hidden from the caller's role SHALL be left out of the Guild nav once the
 
 The Raid defaults card SHALL hold "Privacy", saved as it changes like the card's other fields: "Show a team once this many players used it", a select from "1 player (every team)" to "10 players" (default 3), and a "Show names on others' top hits" switch (default off). The card SHALL say they apply to Officers and Members below Whole guild, and that the team minimum also decides the team breakdown.
 
-Below Whole guild, another player's top hit SHALL show their name when the guild shows names, and "Guildmate" otherwise or when the API leaves the player out. The "Team hidden" tooltip SHALL read "Team hidden: fewer than N players used it" with the guild's minimum. In the access notice's lines, "Names on others' top hits" SHALL be ticked when the guild shows names, and "Teams fewer than N players used" SHALL be crossed out, or replaced by a ticked "Every team" when the minimum is 1. Until the settings load, the page SHALL assume the defaults.
+Below Whole guild, another player's top hit SHALL show their name when the guild shows names and the caller's claim is confirmed, and "Guildmate" otherwise (an unconfirmed claim gets aggregates only) or when the API leaves the player out. The "Team hidden" tooltip SHALL read "Team hidden: fewer than N players used it" with the guild's minimum. In the access notice's lines, "Names on others' top hits" SHALL be ticked when the guild shows names, and "Teams fewer than N players used" SHALL be crossed out, or replaced by a ticked "Every team" when the minimum is 1. Until the settings load, the page SHALL assume the defaults.
 
 #### Scenario: Leader shows names
 
