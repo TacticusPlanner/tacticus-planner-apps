@@ -8,9 +8,9 @@
 export type GameIconSize =
   "icon-sm" | "icon" | "icon-md" | "icon-lg" | "icon-xl" | "icon-2xl"
 
-/** A `portrait-*` step (40, 64, 96, 128px). */
+/** A `portrait-*` step (32, 40, 64, 96, 128px); 32px only for units in an overlapped group. */
 export type PortraitSize =
-  "portrait-sm" | "portrait-md" | "portrait-lg" | "portrait-xl"
+  "portrait-xs" | "portrait-sm" | "portrait-md" | "portrait-lg" | "portrait-xl"
 
 /** An `EntityIcon` size: an icon step, or a portrait step for a bare (ringless) portrait. A ringed
  *  unit portrait is `UnitPortrait`. */
@@ -24,6 +24,7 @@ const CLASS_NAMES: Record<EntityIconSize, string> = {
   "icon-lg": "size-icon-lg",
   "icon-xl": "size-icon-xl",
   "icon-2xl": "size-icon-2xl",
+  "portrait-xs": "size-portrait-xs",
   "portrait-sm": "size-portrait-sm",
   "portrait-md": "size-portrait-md",
   "portrait-lg": "size-portrait-lg",
@@ -32,6 +33,7 @@ const CLASS_NAMES: Record<EntityIconSize, string> = {
 
 // A badge over a portrait is a third of it, never below 16px.
 const BADGE_SIZES: Record<PortraitSize, GameIconSize> = {
+  "portrait-xs": "icon-sm",
   "portrait-sm": "icon-sm",
   "portrait-md": "icon",
   "portrait-lg": "icon-lg",

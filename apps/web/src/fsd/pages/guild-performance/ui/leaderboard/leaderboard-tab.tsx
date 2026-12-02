@@ -346,7 +346,7 @@ function LeaderboardCard({
                   </span>
                 </span>
                 {flags.level === "ownOnly" ? null : (
-                  <TeamStrip layout="stack" units={hit.units} />
+                  <TeamStrip layout="compact" units={hit.units} />
                 )}
               </span>
             </li>

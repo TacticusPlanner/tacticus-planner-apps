@@ -61,7 +61,7 @@ describe("TeamStrip", () => {
     expect(buttons[0]).not.toHaveClass("-ml-3")
     expect(buttons[1]).toHaveClass("-ml-3")
     for (const button of buttons) {
-      expect(button.firstElementChild).toHaveClass("size-icon-lg")
+      expect(button.firstElementChild).toHaveClass("size-portrait-xs")
     }
   })
 

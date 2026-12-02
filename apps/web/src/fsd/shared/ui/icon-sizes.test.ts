@@ -4,7 +4,7 @@ import { classStrings, jsxOpeningTags } from "@/test/jsx-source-scan"
 
 // The ui-sizing skill's icon rule: every icon, a lucide glyph or game art, is sized by a step on
 // the icon ramp (`size-icon-xs` … `size-icon-2xl`, 20px `size-icon` the baseline) or the portrait
-// ramp (`size-portrait-sm` … `size-portrait-xl`). Game icon components take the step as their
+// ramp (`size-portrait-xs` … `size-portrait-xl`). Game icon components take the step as their
 // `size` prop. A raw size class (`size-4`, `size-8`, `h-6`) on an icon, or on the svgs a container
 // sizes, sidesteps the scale. Fills of a sized frame (`size-full`, fractions, `size-[78%]`) and wide
 // art sized by its height (`h-4 w-auto`) are fine.

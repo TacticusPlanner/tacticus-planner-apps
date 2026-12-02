@@ -33,6 +33,7 @@ screen width.
 | Icon exception: 12px (see Icons below)       | 12px                       | 12px                         | `size-icon-xs`                   |
 | Button / input height                        | 40px visual, 48px hit area | 32px (`sm` 28px in toolbars) | `h-10` / `h-8`                   |
 | Smallest tap target                          | 48px                       | 24px                         | —                                |
+| Portraits in an overlapped group in a row    | 32px                       | 32px                         | `size-portrait-xs`               |
 | Portrait in a list, chip or lane             | 40px                       | 40px                         | `size-portrait-sm`               |
 | Portrait in a grid                           | 64px                       | 64px                         | `size-portrait-md`               |
 | Portrait in a card                           | 96px                       | 96px                         | `size-portrait-lg`               |
@@ -82,12 +83,13 @@ Icon ramp, for lucide glyphs, spinners and game item icons:
 
 Portrait ramp, for unit, NPC and raid boss portraits only:
 
-| Token              | px  | Used for                    |
-| ------------------ | --- | --------------------------- |
-| `size-portrait-sm` | 40  | lists, team slots, pickers  |
-| `size-portrait-md` | 64  | cards, roster tiles         |
-| `size-portrait-lg` | 96  | unit page header on phones  |
-| `size-portrait-xl` | 128 | unit page header on desktop |
+| Token              | px  | Used for                                                                  |
+| ------------------ | --- | ------------------------------------------------------------------------- |
+| `size-portrait-xs` | 32  | units in an overlapped group in a row (a team stack beside other columns) |
+| `size-portrait-sm` | 40  | lists, team slots, pickers                                                |
+| `size-portrait-md` | 64  | cards, roster tiles                                                       |
+| `size-portrait-lg` | 96  | unit page header on phones                                                |
+| `size-portrait-xl` | 128 | unit page header on desktop                                               |
 
 The ramps overlap at 40px on purpose: a 40px portrait and a 40px glyph are
 different things, so a retune of one never moves the other.

@@ -23,6 +23,7 @@
   --spacing-icon-xl: 2.5rem;
   --spacing-icon-2xl: 3rem;
   /* Portrait sizes (ui-sizing skill): unit, NPC and raid boss portraits. */
+  --spacing-portrait-xs: 2rem;
   --spacing-portrait-sm: 2.5rem;
   --spacing-portrait-md: 4rem;
   --spacing-portrait-lg: 6rem;
