@@ -556,18 +556,22 @@ describe("Damage scenarios", () => {
     ).not.toBeInTheDocument()
   })
 
-  it("stacks the icons of the encounters in view, or of the picked targets, in the header", async () => {
+  it("heads every encounter as All encounters, and a combination of targets with their icons", async () => {
     api.guild.mockResolvedValue(guild("WholeGuild"))
     const prime = { ...magnus, encounterIndex: 1, unitSetId: "guildBossLeft" }
     const mythic = { ...magnus, difficulty: "Mythic" as const, set: 0 }
     api.summary.mockResolvedValue(summary({ enemies: [magnus, prime, mythic] }))
     const { unmount } = renderAt("/guild/raid/damage")
 
-    const stack = await screen.findByTestId("gp-dmg-stack")
-    expect(within(stack).getAllByRole("img")).toHaveLength(3)
     expect(
-      screen.getByText("guildPerformance:damage.encountersCaption:3")
+      await screen.findByText("guildPerformance:damage.encountersCaption:3")
     ).toBeInTheDocument()
+    expect(
+      screen.getByRole("heading", {
+        name: "guildPerformance:damage.allEncounters",
+      })
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId("gp-dmg-stack")).not.toBeInTheDocument()
     unmount()
 
     renderAt("/guild/raid/damage?ht=Legendary:2:0,Mythic:0:0")

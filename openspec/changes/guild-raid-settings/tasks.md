@@ -84,4 +84,4 @@
 
 - [x] 16.1 Add Player, Target, Time and Team filters to the Damage hit list (header buttons, labelled buttons over the cards), kept in the URL, applied in the browser to the list and its spread, with the count, chips, Clear all and the list-only note, in every locale; verify the model and page tests and check the table and cards in the browser
 - [x] 16.2 Remove the encounter list (and its phone picker) from Damage; one picked target shows that encounter's detail, and an old `encounter=` link becomes the Target filter; verify the view and page tests and check the page in the browser
-- [x] 16.3 Head the Damage detail with the encounters in view (picked targets, else all): overlapping icons with "+N", up to three names, and the count with each rarity's sets; verify the page test and check it in the browser
+- [x] 16.3 Head the Damage detail "All encounters" when no target is picked, and with the picked combination's overlapping icons ("+N") and up to three names otherwise, both with the count and each rarity's sets; verify the page test and check it in the browser

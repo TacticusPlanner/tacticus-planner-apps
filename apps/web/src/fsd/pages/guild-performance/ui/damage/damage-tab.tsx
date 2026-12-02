@@ -97,6 +97,7 @@ export function DamageTab() {
         enemy={selected}
         hits={hitsQuery.data?.hits ?? null}
         hitsLoading={hitsQuery.isPending && flags.seesOwnHits}
+        combination={picked.length > 1}
         inView={inView}
         overall={summary.overall}
         ownRow={ownRow}
@@ -253,11 +254,14 @@ function EncounterDetail({
   averages,
   ownRow,
   inView,
+  combination,
   displayName: nameOf,
 }: {
   enemy: GuildRaidEnemySummary | null
-  /** Without one picked target: the encounters the header shows. */
+  /** Without one picked target: the picked targets, else every encounter in the view. */
   inView: readonly GuildRaidEnemySummary[]
+  /** Two or more targets are picked: the header shows their icons and names, not "All encounters". */
+  combination: boolean
   overall: GuildRaidOverall
   hits: readonly GuildRaidHit[] | null
   hitsLoading: boolean
@@ -273,12 +277,14 @@ function EncounterDetail({
   const names = inView.map(nameOf)
   const title = enemy
     ? nameOf(enemy)
-    : names.length <= 3
-      ? names.join(", ")
-      : t("guildPerformance:damage.namesMore", {
-          names: names.slice(0, 3).join(", "),
-          more: names.length - 3,
-        })
+    : !combination
+      ? t("guildPerformance:damage.allEncounters")
+      : names.length <= 3
+        ? names.join(", ")
+        : t("guildPerformance:damage.namesMore", {
+            names: names.slice(0, 3).join(", "),
+            more: names.length - 3,
+          })
   const best = figures.topHits?.[0] ?? null
   const own = enemy
     ? (ownRow?.enemies.find((row) => enemyKey(row) === key) ?? null)
@@ -348,9 +354,9 @@ function EncounterDetail({
             slot={enemy.encounterIndex}
             unitSetId={enemy.unitSetId}
           />
-        ) : (
+        ) : combination ? (
           <EncounterStack enemies={inView} />
-        )}
+        ) : null}
         <div className="flex min-w-0 flex-col">
           <h2 className="truncate text-lg font-semibold">{title}</h2>
           {enemy ? (
