@@ -36,7 +36,7 @@ import type {
 } from "@/entities/guild-raid/setting"
 import { useRaidBossDisplay } from "@/entities/raid-boss"
 import { apiIssue } from "@/shared/api"
-import { useDateLocale } from "@/shared/lib"
+import { dateTimeFormat, useDateLocale } from "@/shared/lib"
 import { SegmentedControl } from "@/shared/ui"
 
 import { AUTOMATIC_FILTER } from "../model/boss-picks"
@@ -539,7 +539,7 @@ function LastChange({ settings }: { settings: GuildRaidSettings }) {
       </p>
     )
   }
-  const time = new Intl.DateTimeFormat(locale, {
+  const time = dateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(settings.updatedAt))

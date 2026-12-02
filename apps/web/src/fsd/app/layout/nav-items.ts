@@ -18,7 +18,11 @@ import {
   Users,
 } from "lucide-react"
 
-import { eventIcon, gameMenuIcon } from "@workspace/game-catalog"
+import {
+  eventIcon,
+  gameMenuIcon,
+  gameModeTokenIcon,
+} from "@workspace/game-catalog"
 
 import { isUiKitEnabled } from "@/shared/config"
 import type { FeatureFlag } from "@/shared/feature-flags"
@@ -41,7 +45,12 @@ type NavLabelKey =
   | "goals.tabs.projects"
   | "goals.tabs.insights"
   | "goals.tabs.schedule"
+  | "goals.tabs.survival"
   | "myGame.tabs.collection"
+  // The game's own name for its Inventory screen (generated `gameUi` namespace, preloaded).
+  | "gameUi:inventory.title"
+  // The game's own name for its Items screen (generated `gameUi` namespace, preloaded).
+  | "gameUi:items.title"
   | "myGame.tabs.onslaught"
   | "myGame.tabs.campaigns"
   | "myGame.tabs.campaign-events"
@@ -82,12 +91,17 @@ type NavDescriptionKey =
       | "library:collections.npcs.label"
       | "library:collections.raidBosses.label"
       | "library:collections.shops.label"
+      | "gameUi:inventory.title"
+      | "gameUi:items.title"
     >}Description`
+  | "myGame.tabs.inventoryDescription"
+  | "myGame.tabs.itemsDescription"
   | "library:section.description"
   | "library:collections.characters.description"
   | "library:collections.machinesOfWar.description"
   | "library:collections.npcs.description"
   | "library:collections.raidBosses.description"
+  | "library:collections.items.description"
   | "library:collections.shops.description"
 
 /** The label of a group of a section's children (see `NavSubItemBase.groupLabelKey`). */
@@ -207,6 +221,22 @@ export const navItems: NavItem[] = [
         descriptionKey: "myGame.tabs.collectionDescription",
       },
       {
+        path: "/my-game/inventory",
+        keywords: ["resources", "materials", "upgrades", "xp books", "orbs"],
+        artSrc: gameMenuIcon("inventory"),
+        labelKey: "gameUi:inventory.title",
+        descriptionKey: "myGame.tabs.inventoryDescription",
+        anonymousAllowed: false,
+      },
+      {
+        path: "/my-game/items",
+        keywords: ["equipment", "gear", "relics", "salvage", "reclaim"],
+        artSrc: gameMenuIcon("forge"),
+        labelKey: "gameUi:items.title",
+        descriptionKey: "myGame.tabs.itemsDescription",
+        anonymousAllowed: false,
+      },
+      {
         path: "/my-game/onslaught",
         artSrc: gameMenuIcon("onslaught"),
         labelKey: "myGame.tabs.onslaught",
@@ -290,6 +320,12 @@ export const navItems: NavItem[] = [
         artSrc: gameMenuIcon("shop"),
         labelKey: "dailies:tabs.eventShop",
         descriptionKey: "dailies:tabs.eventShopDescription",
+      },
+      {
+        path: "/plan/survival",
+        artSrc: gameModeTokenIcon("survival"),
+        labelKey: "goals.tabs.survival",
+        descriptionKey: "goals.tabs.survivalDescription",
       },
     ],
   },
@@ -472,6 +508,13 @@ export const navItems: NavItem[] = [
         artSrc: gameMenuIcon("machinesOfWar"),
         labelKey: "library:collections.machinesOfWar.label",
         descriptionKey: "library:collections.machinesOfWar.description",
+      },
+      {
+        path: "/library/items",
+        keywords: ["equipment", "gear", "relics"],
+        artSrc: gameMenuIcon("forge"),
+        labelKey: "gameUi:items.title",
+        descriptionKey: "library:collections.items.description",
       },
       {
         path: "/library/npcs",

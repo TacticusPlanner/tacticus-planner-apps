@@ -6,8 +6,9 @@ import type {
   LegendaryEventLaneId,
   LegendaryEventUnit,
 } from "@/entities/legendary-event"
+import { numberFormat } from "@/shared/lib"
 
-import type { LeaderboardGoalsViewModel } from "../legendary-event-page.view-model"
+import type { LeaderboardGoalsViewModel } from "../../../model/legendary-event/legendary-event-page.view-model"
 import {
   LeaderboardRank,
   LeaderboardRarity,
@@ -15,8 +16,11 @@ import {
   LeaderboardUnit,
   ObjectiveIndicator,
 } from "./leaderboard-parts"
-import { useClearsText } from "./leaderboard.view-model"
-import type { LeaderboardClears, ObjectiveChip } from "./leaderboard.view-model"
+import { useClearsText } from "../../../model/legendary-event/leaderboard/leaderboard.view-model"
+import type {
+  LeaderboardClears,
+  ObjectiveChip,
+} from "../../../model/legendary-event/leaderboard/leaderboard.view-model"
 
 /** Mobile: one lane's leaderboard as row cards (portrait, name, rarity and rank, the actions menu
  *  in the corner, the objective icon indicators, the shown points figure and "Objectives: N ·
@@ -41,7 +45,7 @@ export function LeaderboardList({
   onAddToTeam?: (unitId: string, laneId: LegendaryEventLaneId) => void
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const clearsText = useClearsText()
 
   return (

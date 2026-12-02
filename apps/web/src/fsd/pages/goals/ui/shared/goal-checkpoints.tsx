@@ -6,13 +6,14 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@workspace/ui/components/popover"
+import { Pressable } from "@workspace/ui/components/pressable"
 
-import { formatEstimateDate, useDateLocale } from "@/shared/lib"
+import { formatEstimateDate, useDateLocale, numberFormat } from "@/shared/lib"
 import { RankBadge } from "@/shared/ui"
 
 import type { EstimateOutcome } from "@/entities/goal-farming"
-import { goalCheckpointsView } from "./goal-checkpoints-view"
-import type { CheckpointRow } from "./goal-checkpoints-view"
+import { goalCheckpointsView } from "../../model/shared/goal-checkpoints-view"
+import type { CheckpointRow } from "../../model/shared/goal-checkpoints-view"
 
 function CheckpointLabel({ row }: { row: CheckpointRow }) {
   const { t } = useTranslation()
@@ -41,15 +42,14 @@ export function GoalCheckpoints({
   const dateLocale = useDateLocale()
   const view = goalCheckpointsView(estimate, goalType)
   if (!view) return null
-  const number = new Intl.NumberFormat(i18n.resolvedLanguage)
+  const number = numberFormat(i18n.resolvedLanguage)
 
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button
-          className="mt-1 flex items-center gap-1 rounded-md text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
+        <Pressable
+          className="mt-1 flex items-center gap-1 rounded-md text-xs text-muted-foreground hover:text-foreground"
           data-testid="goal-checkpoints-trigger"
-          type="button"
         >
           <Flag aria-hidden="true" className="size-icon-sm shrink-0" />
           <span>
@@ -64,7 +64,7 @@ export function GoalCheckpoints({
               {formatEstimateDate(view.next.date, dateLocale)}
             </span>
           ) : null}
-        </button>
+        </Pressable>
       </PopoverTrigger>
       <PopoverContent
         align="start"

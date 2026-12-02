@@ -1,4 +1,9 @@
-import type { Progression, Rank, UpgradeId } from "@workspace/game-domain"
+import type {
+  Progression,
+  Rank,
+  Rarity,
+  UpgradeId,
+} from "@workspace/game-domain"
 import { rankIndex } from "@workspace/game-domain"
 import type { MowStorageModel } from "@workspace/game-catalog"
 
@@ -41,6 +46,8 @@ import type { AbilityMilestone, GoalMilestones } from "./goal-milestones"
 export type MissingUpgradeEntry = {
   id: UpgradeId
   label: string
+  /** Draws the material's rarity frame; absent for a material the catalog doesn't know. */
+  rarity?: Rarity
   missing: number
   required: number
   inventoryContribution: number
@@ -119,6 +126,7 @@ export function computeMissingUpgrades(params: {
       return {
         id: need.id,
         label: upgradesById.get(need.id)?.label ?? need.id,
+        rarity: upgradesById.get(need.id)?.rarity,
         missing: need.count - contribution,
         required: need.count,
         inventoryContribution: contribution,
@@ -245,6 +253,7 @@ export function computeUpgradeGoalNeed(params: {
       return {
         id: need.id,
         label: upgradesById.get(need.id)?.label ?? need.id,
+        rarity: upgradesById.get(need.id)?.rarity,
         missing: need.count - contribution,
         required: need.count,
         inventoryContribution: contribution,
@@ -465,7 +474,11 @@ export function buildCombinedGoalSpecs(params: {
       specs.push({
         goalType: "Ability",
         config: {
-          farmingStrategy: params.farmingStrategy,
+          // Only a Machine of War Ability card offers a strategy. The shared form value can still hold
+          // one picked on a Rank card, and the API rejects it on a character Ability goal (#671).
+          farmingStrategy: params.isMow
+            ? params.farmingStrategy
+            : "TotalUpgrades",
           ...(params.isMow ? mythicMaterialSources : {}),
           ability: {
             activeStart: params.abilityActiveStart,

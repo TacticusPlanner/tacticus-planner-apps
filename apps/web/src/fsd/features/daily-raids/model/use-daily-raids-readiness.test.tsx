@@ -46,6 +46,7 @@ vi.mock("./raids-filters/use-raids-filters", () => ({
 const eligible = vi.hoisted(() => ({
   availableBattles: [],
   liveProgress: { battleAttempts: [] },
+  todaysBattleAttempts: [],
   ready: true,
   isError: false,
 }))

@@ -131,6 +131,28 @@ Data that crosses a boundary (network, IndexedDB, UI) follows the
 Dto / StorageModel / domain / ViewModel naming tiers — see the
 `naming-conventions` skill before naming a new boundary type or mapper.
 
+### Where logic lives in a slice
+
+In a slice (`entities`, `features`, `widgets`, `pages`), `ui/` holds the
+components (`.tsx`) and only the `.ts` files that serve rendering:
+
+- React contexts and route outlet contexts for its components
+  (`*-context.ts`, `*-outlet.ts`).
+- DOM and interaction hooks: focus, scrolling, portals, keyboard and drag
+  (`use-roving-grid.ts`, `use-drag-scroll.ts`, `use-lane-jump.ts`).
+- Class-name, icon and test-id maps (`day-state-style.ts`,
+  `rationale-icon.ts`, `hse-team-test-id.ts`).
+- Tour steps (`*.tutorial.ts`) and test fixtures.
+
+Everything that works out what to show goes in the slice's `model/`:
+view-models (`*.view-model.ts`), `*.model.ts`, data hooks (`use-*.ts` that
+read stores, query or compute), copy and label builders, sorting, filtering
+and analytics payloads. Keep the `ui/` sub-folder:
+`ui/legendary-event/teams/teams.view-model.ts` lives at
+`model/legendary-event/teams/teams.view-model.ts`, beside its test. The
+`shared` layer has no slices, so `shared/ui` keeps a component's own helpers
+next to it.
+
 ## UI & Styling
 
 This workspace uses shadcn/ui-style components, Radix primitives, lucide icons, and Tailwind CSS. Add shadcn components with:
@@ -196,6 +218,28 @@ review. It lists what to flag here, at what severity, and what to skip.
 The current Git history uses short imperative subjects such as `Setup project`. Keep commit messages concise and action-oriented. A lefthook pre-commit hook formats and lints staged files automatically (`pnpm prepare` installs it after `pnpm install`).
 
 Pull requests should include a brief summary, validation steps run (`pnpm lint`, `pnpm lint:fsd`, `pnpm typecheck`, `pnpm test:run`, `pnpm build`), linked issues when applicable, and screenshots or recordings for visible UI changes.
+
+### Screenshots in a pull request
+
+A PR description only shows images that are hosted somewhere. When you can't
+drag them into the GitHub editor (an agent, a CLI-only session), host them on
+the PR branch without adding them to the diff:
+
+1. Copy the PNGs into `pr-screenshots/` at the repo root, commit them
+   (`chore: add PR screenshots`) and push. Note the full commit SHA.
+2. In the next commit, delete the folder (`chore: remove PR screenshots`) and
+   push. The images are not in the final diff or the squash merge, but the first
+   commit stays reachable by its SHA: GitHub keeps every PR commit under
+   `refs/pull/<n>/head`, even after the merge or after the branch is deleted.
+3. Link each image in the PR body with the **full** SHA (a short SHA does not
+   resolve in a `blob` URL):
+   `![Enemies, desktop](https://github.com/TacticusPlanner/tacticus-planner-apps/blob/<full-sha>/pr-screenshots/desktop-enemies.png?raw=true)`
+4. Update the body (`gh pr edit <n> --body-file pr-body.md`, or the GitHub
+   API), then open each link once to check it returns the image.
+
+Desktop shots at 1440 px wide and phone shots at 390 px are enough; label each
+one. Screenshots of a signed-in page show that account's data, so take them with
+a test account.
 
 Open short-lived topic branches from `main` and squash-merge reviewed pull
 requests back into `main`. Delete topic branches after merging. For supported

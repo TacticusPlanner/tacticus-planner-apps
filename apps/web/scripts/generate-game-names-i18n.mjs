@@ -13,6 +13,10 @@
 //   public/locales/{en,de,es,fr}/guildWarBuffDescriptions.json
 //                                                        Guild War buff id -> the game's description, its
 //                                                        {[variable]} slots kept for the page to fill
+//   public/locales/{en,de,es,fr}/terrain.json           battle board tile id (and HighGround) -> name
+//   public/locales/{en,de,es,fr}/terrainDescriptions.json
+//                                                        battle board tile id (and HighGround) -> the game's
+//                                                        description of what it does, where it has one
 //   public/locales/{en,de,es,fr}/mythicQuestTasks.json  task loca key       -> template
 //   public/locales/{en,de,es,fr}/eventMissions.json     seasonal event mission task templates, chain names,
 //                                                        game modes and event names ({ tasks, chains, gameModes,
@@ -21,6 +25,9 @@
 //                                                        (the in-game task details minus the objective)
 //   public/locales/{en,de,es,fr}/unitSearchNames.json   character/MoW id    -> other names to search by
 //   public/locales/{en,de,es,fr}/progression.json       ranks and rarities (en also keeps its hand-written short forms)
+//   public/locales/{en,de,es,fr}/gameUi.json            the game's own names for the screens and tabs a page
+//                                                        mirrors (Inventory > Upgrades / Ascension; Inventory > Items, item
+//                                                        slots, Reclaim)
 //
 // Source: the pinned data-mines commit (datamine/REF, see scripts/datamine.mjs): the game config names
 // the ids, the game's language files name them. A term missing in one locale falls back to English.
@@ -130,6 +137,27 @@ const idsOfKeys = (prefix, suffix) =>
     .filter((key) => key.startsWith(prefix) && key.endsWith(suffix))
     .map((key) => key.slice(prefix.length, key.length - suffix.length))
 
+/** The game's language keys naming and describing each battle board terrain (see `terrain`). */
+const TERRAIN_TEXT = {
+  Grass: { name: "Tiles/Grass", description: "Tiles/GrassDescription" },
+  DryBush: { name: "Tiles/DryBush", description: "Keywords/TileGrass" },
+  Swamp: { name: "Tiles/Swamp", description: "Keywords/TileRazorwire" },
+  Trench: { name: "Tiles/Trench", description: "Keywords/TileTrench" },
+  BrokenIce: {
+    name: "Tiles/BrokenIce",
+    description: "Tiles/BrokenIceDescription",
+  },
+  Bridge: { name: "Tiles/Bridge", description: "Tiles/BridgeDescription" },
+  FirstAid: { name: "Tiles/FirstAid" },
+  Shrub: { name: "Tiles/Shrub" },
+  Water: { name: [] },
+  Block: { name: [] },
+  HighGround: {
+    name: "UI/DamageInfoHud_Detailed_ElevationBonus_Tooltip_Title",
+    description: "Tips/tip_Elevation",
+  },
+}
+
 const NAMESPACES = {
   upgrades: {
     ids: Object.keys(config("upgrades.json")),
@@ -214,6 +242,20 @@ const NAMESPACES = {
     ids: Object.keys(guildWarBuffs),
     key: (id) =>
       `Abilities/${guildWarBuffs[id].abilityId}_CurrentLevelDescription`,
+    optional: true,
+    clean: gameDescription,
+  },
+  // A battle board hex's terrain (`TileId` as the board config names it), as the game's hex info names
+  // it, plus `HighGround` for elevation. Water and Block have no game name (curated).
+  terrain: {
+    ids: Object.keys(TERRAIN_TEXT),
+    key: (id) => TERRAIN_TEXT[id].name,
+  },
+  // What a terrain does, in the game's words. Its glossary text (`Keywords/Tile*`) where the hex
+  // info's own text has `{[variable]}` slots; none for the few the game only describes with slots.
+  terrainDescriptions: {
+    ids: Object.keys(TERRAIN_TEXT),
+    key: (id) => TERRAIN_TEXT[id].description ?? [],
     optional: true,
     clean: gameDescription,
   },
@@ -477,6 +519,60 @@ tables.hreTaskHints = Object.fromEntries(
         .filter(([, hint]) => hint)
     ),
   ])
+)
+
+// ---- game UI terms -----------------------------------------------------------------------------------
+
+// A page that mirrors a game screen takes the screen's and its tabs' names from the game, in every
+// locale (Severyn, 2026-11), rather than a translation of our own. Nested by page; each leaf is the
+// game's language key. A key missing in a locale falls back to English; missing in English fails the run.
+const GAME_UI = {
+  inventory: {
+    title: "UI/HomeScreen_Button_Inventory",
+    tabs: {
+      upgrades: "UI/InventoryScreen_Tabs_Upgrades",
+      ascension: "UI/InventoryScreen_Tabs_Ascension",
+    },
+  },
+  items: {
+    // Inventory > Items, the game's tab the My game Items page mirrors.
+    title: "UI/InventoryScreen_Tabs_Items",
+    // The slot types (`itemType`), as the game's equip screen names them ("Crit Item").
+    slots: {
+      I_Crit: "UI/ItemSlot_I_Crit",
+      I_Block: "UI/ItemSlot_I_Block",
+      I_Booster_Crit: "UI/ItemSlot_I_Booster_Crit",
+      I_Booster_Block: "UI/ItemSlot_I_Booster_Block",
+      I_Defensive: "UI/ItemSlot_I_Defensive",
+    },
+    relic: "UI/ItemEquipmentPopup_Relics_Headline",
+    relicItems: "UI/ItemEquipment_List_Header_Relic",
+    reclaim: "UI/ItemEquipmentPopup_BurnPanel_Title",
+    salvage: "Resources/dust_One",
+    mythicSalvage: "Resources/mythicDust_One",
+    gold: "Resources/gold_Plural",
+  },
+}
+
+const gameUiTerm = (locale, key) => {
+  const term = (languages[locale][key] ?? languages.en[key])?.trim()
+  if (!term) {
+    console.log(`  NO TERM   gameUi/${key}`)
+    process.exit(1)
+  }
+  return term
+}
+const gameUiTerms = (locale, node) =>
+  Object.fromEntries(
+    Object.entries(node).map(([name, value]) => [
+      name,
+      typeof value === "string"
+        ? gameUiTerm(locale, value)
+        : gameUiTerms(locale, value),
+    ])
+  )
+tables.gameUi = Object.fromEntries(
+  LOCALES.map((locale) => [locale, gameUiTerms(locale, GAME_UI)])
 )
 
 // ---- write -------------------------------------------------------------------------------------------

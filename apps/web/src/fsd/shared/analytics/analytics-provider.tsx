@@ -322,6 +322,7 @@ export function useAnalyticsActions() {
           })
           break
         case "collection_bulk_goals_created":
+        case "team_bulk_goals_created":
           client.capture(event.type, {
             unit_count: event.unitCount,
             goal_count: event.goalCount,
@@ -408,6 +409,12 @@ export function useAnalyticsActions() {
             mission: event.mission,
           })
           break
+        case "survival_tab_viewed":
+          client.capture(event.type, {
+            tab: event.tab,
+            event_state: event.eventState,
+          })
+          break
         case "hre_event_switched":
           client.capture(event.type, { event_state: event.eventState })
           break
@@ -468,6 +475,9 @@ export function useAnalyticsActions() {
           break
         case "daily_raids_grouping_changed":
           client.capture(event.type, { grouping: event.grouping })
+          break
+        case "daily_raids_sort_changed":
+          client.capture(event.type, { sort: event.sort })
           break
         case "navigation_search_opened":
           client.capture(event.type, {

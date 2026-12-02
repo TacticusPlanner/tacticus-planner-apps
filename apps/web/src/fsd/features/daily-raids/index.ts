@@ -17,6 +17,9 @@ export { todayQuickFilterOptions } from "./model/today-quick-filters/today-quick
 // by every raid list inside this slice.
 export { RaidGroupingSwitch } from "./ui/raid-grouping-switch"
 export { useRaidGrouping } from "./model/raid-grouping/use-raid-grouping"
+// Upgrade order on Today and Bonus Raids (time to finish or rarity): picked on Today, remembered
+// per browser.
+export { RaidSortSwitch } from "./ui/raid-sort-switch"
 // Dailies > HSE: the active event, the instance switcher, its raid-point rules and the tab's sections.
 export { useActiveHomeScreenEvent } from "./model/use-active-home-screen-event"
 export {
@@ -36,7 +39,7 @@ export {
   homeScreenEventRaidRule,
 } from "./model/home-screen-event-raid-rule"
 export { EventSwitcher } from "./ui/home-screen-event/event-switcher"
-export { useHomeScreenEventName } from "./ui/home-screen-event/use-home-screen-event-name"
+export { useHomeScreenEventName } from "./model/home-screen-event/use-home-screen-event-name"
 export { EventPreviewBanner } from "./ui/home-screen-event/event-preview-banner"
 export { EventStatusLine } from "./ui/home-screen-event/event-status-line"
 export { EventFarmSection } from "./ui/home-screen-event/event-farm-section"
@@ -52,6 +55,12 @@ export { calculateDailyRaids } from "./model/daily-raids-calc"
 export { flattenTodayLocations } from "./model/flatten-today-locations"
 // Shared by Dailies > Today and the Home raids widget: promotes Bonus Raids into Today once the plan is done.
 export { selectTodayRaids } from "./model/select-today-raids"
+// Home's "Open today's raids" on a phone asks Today, through navigation state, to bring its plan into view.
+export {
+  TODAY_PLAN_ID,
+  TODAY_PLAN_JUMP_STATE,
+  wantsTodayPlanJump,
+} from "./model/today-plan-jump/today-plan-jump"
 // Combine goals: Today lists one combined list in pooled-urgency order instead of goal groups.
 export { orderCombinedEntries } from "./model/combined-raids-order"
 // The rule RaidSchedule uses to drop a location whose real attempts are spent; Today counts its
@@ -61,6 +70,7 @@ export type {
   DailyRaidBattleResource,
   DailyRaidLocationViewModel,
   DailyRaidResourceProgress,
+  DailyRaidResourceVisual,
   DailyRaidsReadyViewModel,
   DailyRaidsViewModel,
 } from "./model/daily-raids.domain"
@@ -97,7 +107,7 @@ export { HreCampaignOutlook } from "./ui/hre-missions/hre-raids-extras"
 export {
   type HreRaidsRequest,
   useHreRaids,
-} from "./ui/hre-missions/use-hre-raids"
+} from "./model/hre-missions/use-hre-raids"
 export { BattleProgressDialog } from "./ui/battle-progress-dialog"
 export { EventTrackMedals } from "./ui/event-track-medals"
 export { useSavedBattleProgress } from "./model/use-saved-battle-progress"

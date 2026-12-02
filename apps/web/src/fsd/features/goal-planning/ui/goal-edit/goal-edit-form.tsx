@@ -39,9 +39,10 @@ import { MythicMaterialSourceField } from "../create-goal/mythic-material-source
 import { GoalEditTarget } from "./goal-edit-target"
 import { GoalEditCard } from "./goal-edit-card"
 import { GoalLinksField } from "../shared/goal-links-field"
-import { useGoalEditEstimate } from "./use-goal-edit-estimate"
+import { useGoalEditEstimate } from "../../model/goal-edit/use-goal-edit-estimate"
 import { usePlayerChunk } from "@/shared/local-data"
-import { chunkOrUndefined, readyData } from "../../model/shared/read-data"
+import { readyData } from "@/shared/lib"
+import { chunkOrUndefined } from "../../model/shared/read-data"
 import { abilityCapForProgression, isProgression } from "@workspace/game-domain"
 
 /**
@@ -212,7 +213,7 @@ export function GoalEditForm({
   const dirty = isGoalEditDirty(changes)
   // Dirtiness also follows the acquisition and Mythic-material sub-hooks' own state, so it is
   // reported once it settles rather than from each edit handler.
-  // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-data-to-parent -- the dialog guards closing on it
+  // eslint-disable-next-line react-you-might-not-need-an-effect/no-pass-data-to-parent, react-you-might-not-need-an-effect/no-pass-live-state-to-parent -- the dialog guards closing on it
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange])
   const canSave =
     dirty &&

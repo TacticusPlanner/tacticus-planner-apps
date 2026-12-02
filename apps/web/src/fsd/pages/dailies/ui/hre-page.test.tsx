@@ -26,7 +26,7 @@ const { mocks } = vi.hoisted(() => ({
   },
 }))
 
-vi.mock("sonner", () => ({
+vi.mock("@workspace/ui/lib/toast", () => ({
   toast: Object.assign(
     (message: string, options: { action: { onClick: () => void } }) => {
       mocks.toasts.push([message, options])
@@ -349,9 +349,9 @@ describe("HRE tab", () => {
     expect(screen.queryByTestId("hre-planning-settings")).toBeNull()
   })
 
-  it("offers CE nodes first while a campaign event runs, and passes it to the raids", async () => {
+  it("offers CE nodes only while a campaign event runs, as a shortcut to the locations filter", async () => {
     const { unmount } = renderHre()
-    expect(screen.queryByTestId("today-quick-filter-preferEvent")).toBeNull()
+    expect(screen.queryByTestId("today-quick-filter-ceNodesOnly")).toBeNull()
     expect(screen.queryByTestId("today-quick-filter-fewerRaids")).toBeNull()
     unmount()
     mocks.raids = {
@@ -359,10 +359,10 @@ describe("HRE tab", () => {
       hasActiveEventBattles: true,
     }
     renderHre()
-    await userEvent.click(screen.getByTestId("today-quick-filter-preferEvent"))
-    expect(mocks.raidsArgs.at(-1)?.[1]).toMatchObject({
-      quickFilters: { preferEvent: true },
-    })
+    await userEvent.click(screen.getByTestId("today-quick-filter-ceNodesOnly"))
+    expect(
+      screen.getByTestId("today-quick-filter-ceNodesOnly")
+    ).toHaveAttribute("data-state", "on")
   })
 
   it("ignores a running HSE that earns no raid points", async () => {
@@ -468,7 +468,6 @@ describe("HRE tab", () => {
         fewerRaids: false,
         combineGoals: false,
         raidableOnly: false,
-        preferEvent: false,
       },
       eventFarm: false,
       missionRaids: {
@@ -566,7 +565,6 @@ describe("HRE tab", () => {
         fewerRaids: false,
         combineGoals: false,
         raidableOnly: false,
-        preferEvent: false,
       },
       eventFarm: false,
       missionRaids: {

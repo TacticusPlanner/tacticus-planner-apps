@@ -1,4 +1,11 @@
-export { toById, useCatalogDataset, usePlayerChunk } from "./use-local-data"
+export {
+  firstRecord,
+  orEmpty,
+  toById,
+  toByUnitId,
+  useCatalogDataset,
+  usePlayerChunk,
+} from "./use-local-data"
 export {
   clearLocalDataCache,
   listenForLocalDataRefresh,

@@ -6,6 +6,7 @@ import {
 } from "@workspace/game-domain"
 
 import type { MowStorageModel } from "@workspace/game-catalog"
+import type { GoalKind } from "@/entities/goal"
 import type {
   Character,
   UpgradeWithFarmLocations,
@@ -285,6 +286,27 @@ describe("buildCombinedGoalSpecs", () => {
     })
 
     expect(specs[0]?.config.farmingStrategy).toBe("Milestones")
+  })
+
+  it("sends a Rank card's strategy only on Rank and MoW Ability goals, never a character Ability", () => {
+    const params = {
+      ...baseSpecParams,
+      enabledTypes: new Set<GoalKind>(["Ascension", "Ability", "Upgrade"]),
+      includesUnlock: false,
+      includesAscension: true,
+      abilityActiveStart: 35,
+      abilityActiveEnd: 50,
+      upgradeTargets: [{ upgradeId: upgradeId("upg-a"), quantity: 1 }],
+      farmingStrategy: "Milestones" as const,
+    }
+
+    const character = buildCombinedGoalSpecs(params)
+    const mow = buildCombinedGoalSpecs({ ...params, isMow: true })
+
+    const ability = (specs: typeof character) =>
+      specs.find((spec) => spec.goalType === "Ability")
+    expect(ability(character)?.config.farmingStrategy).toBe("TotalUpgrades")
+    expect(ability(mow)?.config.farmingStrategy).toBe("Milestones")
   })
 
   it("builds an Upgrade spec from the target list, depending on Unlock when included", () => {
@@ -699,6 +721,7 @@ describe("computeUpgradeGoalNeed", () => {
       {
         id: upgradeId("h1"),
         label: "Health Base",
+        rarity: "Common",
         required: 5,
         inventoryContribution: 2,
         missing: 3,
@@ -720,6 +743,7 @@ describe("computeUpgradeGoalNeed", () => {
         {
           id: upgradeId("h1"),
           label: "Health Base",
+          rarity: "Common",
           required: 2,
           inventoryContribution: 2,
           missing: 0,

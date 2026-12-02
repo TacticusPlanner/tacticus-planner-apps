@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import {
   band,
@@ -295,7 +296,7 @@ function HitGrid({
       role="columnheader"
     >
       {key ? (
-        <button
+        <Pressable
           className={cn(
             "inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground",
             alignEnd && "ml-auto"
@@ -311,7 +312,7 @@ function HitGrid({
               <ArrowUp aria-hidden className="size-icon-sm" />
             )
           ) : null}
-        </button>
+        </Pressable>
       ) : (
         <span className="text-xs font-medium text-muted-foreground">
           {label}

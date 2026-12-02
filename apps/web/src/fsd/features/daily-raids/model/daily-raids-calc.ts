@@ -26,6 +26,7 @@ import {
   estimateGoal,
   estimatePlanSchedule,
   estimateTodayRun,
+  materialPlanEstimates,
   relabelHreOutcomes,
 } from "@/entities/goal-farming"
 import type {
@@ -40,6 +41,7 @@ import type {
   RaidPlanSchedule,
 } from "@/entities/goal-farming"
 import type { Battle } from "@/shared/lib"
+import { localToday } from "@/shared/lib"
 
 import { blockedGoalsOf } from "./blocked-goals"
 import {
@@ -97,9 +99,6 @@ export type DailyRaidsCalculationInput = {
   /** Today's quick filters (Fewer raids, Combine goals). Like the Raids Filters they change Today and
    *  Bonus Raids only. */
   quickFilters?: TodayQuickFilterOptions
-  /** The battles "CE nodes first" prefers (the active campaign event's reached nodes), set only
-   *  while that quick filter is on. Today and Bonus Raids only, like the quick filters. */
-  preferredBattleIds?: ReadonlySet<BattleId>
   /** The player's real attempts left today per node (none synced: every node is fresh). Today,
    *  Bonus Raids and the Plan's day 1 cap each node at it, so a need whose nodes were raided out
    *  today moves to tomorrow instead of being planned again at an exhausted node. */
@@ -122,8 +121,8 @@ export type DailyRaidsCalculationInput = {
   /** The Dailies > HRE tab only: also run Today again under the current mission's node rules and
    *  return its entries (`missionTodayEntries`), the base of the HRE raid suggestions. `nodeFilter`
    *  narrows the nodes further (lightning victories: event-campaign nodes only); `preferredBattleIds`
-   *  replaces "CE nodes first"'s set (a material is farmed at one of them when any drops it). "Fewer
-   *  raids" is off, since each raid counts one battle. */
+   *  are the nodes a material is farmed at when any of them drops it. "Fewer raids" is off, since
+   *  each raid counts one battle. */
   missionToday?: {
     nodeFilter?: (battleId: BattleId) => boolean
     preferredBattleIds?: ReadonlySet<BattleId>
@@ -173,7 +172,7 @@ export function calculateDailyRaids(
   )
   // One reference date for every goal's shop-supply projection in this pass, mirroring
   // plan-insights-calc.ts, so two goals sharing a shop offer see the same weekday schedule.
-  const referenceDate = params.referenceDate ?? new Date()
+  const referenceDate = params.referenceDate ?? localToday()
 
   // A canonical goal in several projects is one piece of work: count its demand once, however many
   // memberships list it (rank-milestone-planning: shared project membership is not duplicate work).
@@ -362,7 +361,6 @@ export function calculateDailyRaids(
     ...calculation,
     nodeFilter,
     fewerRaids: params.quickFilters?.fewerRaids,
-    preferredBattleIds: params.preferredBattleIds,
     combineGoals: params.quickFilters?.combineGoals,
   }
   const { today, filteredOut } = estimateTodayRun(filteredCalculation)
@@ -396,10 +394,11 @@ export function calculateDailyRaids(
         (id) => params.upgradesById.get(id as UpgradeId)?.rarity
       )
     : undefined
-  const blockedGoals = blockedGoalsOf(
-    goals,
-    relabelHreOutcomes(plan.outcomes, params.hreShardReasons ?? new Map())
+  const planOutcomes = relabelHreOutcomes(
+    plan.outcomes,
+    params.hreShardReasons ?? new Map()
   )
+  const blockedGoals = blockedGoalsOf(goals, planOutcomes)
   // Nothing to raid and nothing to explain: no plan. A goal blocked outright still gets a plan view
   // so its blockers are reported rather than silently dropped, and so does a filter that removed
   // every node (the filtered-out notice is the only way back to an unfiltered Today).
@@ -419,6 +418,11 @@ export function calculateDailyRaids(
     raidsLeftToday,
     planDays: plan.days,
     planSummary: plan.summary,
+    materialPlan: materialPlanEstimates({
+      days: plan.days,
+      outcomes: planOutcomes,
+      referenceDate: params.referenceDate ?? localToday(),
+    }),
     blockedGoals,
     filteredOut,
     eventFarm,
@@ -466,7 +470,7 @@ export function calculateDailyRaids(
 
 /**
  * Today's run under the HRE mission's node rules: the Raids Filters and `mission.nodeFilter` both
- * apply, `mission.preferredBattleIds` replaces "CE nodes first"'s set, and "Fewer raids" is off.
+ * apply, `mission.preferredBattleIds` are preferred, and "Fewer raids" is off.
  */
 function estimateMissionToday(
   today: EstimatePlanParams,
@@ -482,7 +486,7 @@ function estimateMissionToday(
     ...today,
     nodeFilter,
     fewerRaids: false,
-    preferredBattleIds: preferredBattleIds ?? today.preferredBattleIds,
+    preferredBattleIds,
   }).today.entries
 }
 

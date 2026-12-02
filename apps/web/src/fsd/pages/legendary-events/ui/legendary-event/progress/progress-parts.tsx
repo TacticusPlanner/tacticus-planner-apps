@@ -21,10 +21,11 @@ import {
   AnnotationMenu,
   BattleAnnotationMenu,
 } from "@/features/legendary-event-plan"
+import { numberFormat } from "@/shared/lib"
 
-import type { ProgressColumn } from "./progress-columns"
-import { progressHeadingId } from "./progress-heading"
-import type { LaneMarks } from "./progress-marks"
+import type { ProgressColumn } from "../../../model/legendary-event/progress/progress-columns"
+import { progressHeadingId } from "../../../model/legendary-event/progress/progress-heading"
+import type { LaneMarks } from "../../../model/legendary-event/progress/progress-marks"
 
 export function ProgressColumnIcon({ column }: { column: ProgressColumn }) {
   if (!column.icon) return <Circle aria-hidden="true" className="size-icon" />
@@ -189,7 +190,7 @@ export function LaneProgressHeader({
   progress: LaneProgressView
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const earned = number.format(progress.pointsEarned)
   const max = number.format(progress.maxPoints)
   const percent =

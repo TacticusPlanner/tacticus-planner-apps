@@ -48,6 +48,39 @@ const loadIncursionTierPage = () =>
     default: m.IncursionTierPage,
   }))
 const IncursionTierPage = lazy(loadIncursionTierPage)
+const loadInventoryPage = () =>
+  import("./ui/inventory/inventory-page").then((m) => ({
+    default: m.InventoryPage,
+  }))
+const InventoryPage = lazy(loadInventoryPage)
+const loadInventoryUpgradesTab = () =>
+  import("./ui/inventory/inventory-upgrades-tab").then((m) => ({
+    default: m.InventoryUpgradesTab,
+  }))
+const InventoryUpgradesTab = lazy(loadInventoryUpgradesTab)
+const loadInventoryAscensionTab = () =>
+  import("./ui/inventory/inventory-ascension-tab").then((m) => ({
+    default: m.InventoryAscensionTab,
+  }))
+const InventoryAscensionTab = lazy(loadInventoryAscensionTab)
+const loadItemsPage = () =>
+  import("./ui/items/items-page").then((m) => ({ default: m.ItemsPage }))
+const ItemsPage = lazy(loadItemsPage)
+const loadItemsPiecesTab = () =>
+  import("./ui/items/items-pieces-tab").then((m) => ({
+    default: m.ItemsPiecesTab,
+  }))
+const ItemsPiecesTab = lazy(loadItemsPiecesTab)
+const loadItemsSuggestionsTab = () =>
+  import("./ui/items/items-suggestions-tab").then((m) => ({
+    default: m.ItemsSuggestionsTab,
+  }))
+const ItemsSuggestionsTab = lazy(loadItemsSuggestionsTab)
+const loadItemsReclaimTab = () =>
+  import("./ui/items/items-reclaim-tab").then((m) => ({
+    default: m.ItemsReclaimTab,
+  }))
+const ItemsReclaimTab = lazy(loadItemsReclaimTab)
 const loadTeamsPage = () =>
   import("./ui/teams/teams-page").then((m) => ({ default: m.TeamsPage }))
 const TeamsPage = lazy(loadTeamsPage)
@@ -72,6 +105,57 @@ export const publicRoutes: RouteObject[] = [
 ]
 
 export const protectedRoutes: RouteObject[] = [
+  {
+    path: "inventory",
+    element: <InventoryPage />,
+    loader: preloadOnMatch(loadInventoryPage),
+    // Each tab is its own route, so a tab can be linked and keeps its own query.
+    children: [
+      {
+        index: true,
+        element: <Navigate replace to="/my-game/inventory/upgrades" />,
+        handle: redirectOnlyHandle,
+      },
+      {
+        path: "upgrades",
+        element: <InventoryUpgradesTab />,
+        loader: preloadOnMatch(loadInventoryUpgradesTab),
+      },
+      {
+        path: "ascension",
+        element: <InventoryAscensionTab />,
+        loader: preloadOnMatch(loadInventoryAscensionTab),
+      },
+    ],
+  },
+  {
+    path: "items",
+    element: <ItemsPage />,
+    loader: preloadOnMatch(loadItemsPage),
+    // The page reads and joins the synced items once; its tabs share them through the outlet.
+    children: [
+      {
+        index: true,
+        element: <Navigate replace to="/my-game/items/pieces" />,
+        handle: redirectOnlyHandle,
+      },
+      {
+        path: "pieces",
+        element: <ItemsPiecesTab />,
+        loader: preloadOnMatch(loadItemsPiecesTab),
+      },
+      {
+        path: "suggestions",
+        element: <ItemsSuggestionsTab />,
+        loader: preloadOnMatch(loadItemsSuggestionsTab),
+      },
+      {
+        path: "reclaim",
+        element: <ItemsReclaimTab />,
+        loader: preloadOnMatch(loadItemsReclaimTab),
+      },
+    ],
+  },
   {
     path: "campaigns",
     element: <CampaignsPage />,

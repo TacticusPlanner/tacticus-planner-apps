@@ -107,6 +107,8 @@ export interface FarmNode {
   /** The battle's expected gold payout, used only to break a tie in `selectFarmNodes` when two
    *  candidates are otherwise equally energy-efficient. `null`/absent sorts lowest. */
   expectedGold?: number | null
+  /** The battle must be played by hand (`Battle.manual`): ranked after a raidable node it ties with. */
+  manual?: boolean
 }
 
 export interface RaidBreakdownEntry {

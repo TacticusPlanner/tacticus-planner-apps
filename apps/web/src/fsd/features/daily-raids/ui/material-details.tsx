@@ -7,8 +7,10 @@ import type { BattleId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
+import type { MaterialPlanEstimate } from "@/entities/goal-farming"
 import { shopCurrencyIcon } from "@/entities/shops/reward"
 import { CampaignLocationName, EntityIcon } from "@/shared/ui"
+import { formatEstimateDate, numberFormat, useDateLocale } from "@/shared/lib"
 
 import type {
   DailyRaidLocationViewModel,
@@ -33,9 +35,10 @@ const LIST_LIMIT = 4
 
 /**
  * The body of a material's details popover (Raids, Plan > Schedule, Home): what the player holds of
- * it, the units that need it, the day's raids for it, then every other source ("Also available
- * from"): campaigns and campaign events (raidable nodes first, then locked ones, closest first with
- * how far away they are) and shops. Each list shows four entries and a "Show N more" toggle. Built
+ * it, the units that need it, when the plan is done farming it ("In your plan"), the day's raids for
+ * it, then every other source ("Also available from"): campaigns and campaign events (raidable nodes
+ * first, then the ones used up today, muted, then locked ones, closest first with how far away they
+ * are) and shops. Each list shows four entries and a "Show N more" toggle. Built
  * only while the popover is open, so long lists stay cheap.
  */
 export function MaterialDetails({
@@ -43,18 +46,29 @@ export function MaterialDetails({
   raids,
   exhaustedBattleIds,
   lockedNodes,
+  plan,
   testId,
 }: {
   cell: PlanCell
   raids: Pick<
     DailyRaidsReadyViewModel,
-    "sourcesByResource" | "eligibleBattleIds" | "locationsByBattleId"
+    | "sourcesByResource"
+    | "eligibleBattleIds"
+    | "locationsByBattleId"
+    | "materialPlan"
   >
   exhaustedBattleIds: ReadonlySet<BattleId>
   lockedNodes?: readonly MaterialLockedNode[]
+  /** Replaces this run's own plan line (Insights passes the global plan's); `null` reads as not in
+   *  the plan. */
+  plan?: MaterialPlanEstimate | null
   testId: string
 }) {
   const { t } = useTranslation("dailies")
+  const estimate =
+    plan === undefined
+      ? raids.materialPlan.get(cell.resourceId)
+      : (plan ?? undefined)
   const { campaigns, events, shops } = materialAlternatives(
     cell,
     raids,
@@ -78,6 +92,7 @@ export function MaterialDetails({
             })}
           </span>
         ) : null}
+        <MaterialPlanLine estimate={estimate} testId={`${testId}-plan`} />
       </div>
       {cell.nodes.length > 0 ? (
         <DetailsGroup
@@ -116,6 +131,49 @@ export function MaterialDetails({
         </div>
       ) : null}
     </div>
+  )
+}
+
+/** "In your plan: done by <date> · N raids · N energy", why the plan can't farm it, or "Not in
+ *  your plan". */
+function MaterialPlanLine({
+  estimate,
+  testId,
+}: {
+  estimate: MaterialPlanEstimate | undefined
+  testId: string
+}) {
+  const { t, i18n } = useTranslation(["dailies", "common"])
+  const dateLocale = useDateLocale()
+  const number = numberFormat(i18n.resolvedLanguage)
+  if (!estimate) {
+    return (
+      <span className="text-muted-foreground" data-testid={testId}>
+        {t("dailies:materialDetails.planNone")}
+      </span>
+    )
+  }
+  if (estimate.status === "Blocked") {
+    return (
+      <span className="grid gap-0.5" data-testid={testId}>
+        <span className="text-warning-foreground">
+          {t("dailies:materialDetails.planBlocked")}
+        </span>
+        <span className="text-xs text-muted-foreground">
+          {t(`common:goals.estimate.blocked.${estimate.reason}`)}
+        </span>
+      </span>
+    )
+  }
+  return (
+    <span className="text-muted-foreground tabular-nums" data-testid={testId}>
+      {t("dailies:materialDetails.planDone", {
+        date: formatEstimateDate(estimate.doneDate, dateLocale),
+        count: estimate.raids,
+        raids: number.format(estimate.raids),
+        energy: number.format(Math.round(estimate.energy)),
+      })}
+    </span>
   )
 }
 
@@ -178,19 +236,24 @@ function BattleGroup({
       renderItem={(alternative) => (
         <li
           className="grid gap-0.5"
+          data-exhausted={alternative.exhausted}
           data-locked={alternative.locked || undefined}
           key={alternative.battleId}
         >
           <span
             className={cn(
               "flex flex-wrap items-center gap-1",
-              alternative.locked && "text-muted-foreground"
+              (alternative.locked || alternative.exhausted) &&
+                "text-muted-foreground"
             )}
           >
             <NodeLocation
               battleId={alternative.battleId}
               location={locationsByBattleId.get(alternative.battleId)}
             />
+            {alternative.exhausted ? (
+              <span className="text-xs">· {t("plan.cell.usedUp")}</span>
+            ) : null}
             {alternative.locked ? (
               <Lock
                 aria-label={t("plan.cell.locked")}
@@ -203,7 +266,7 @@ function BattleGroup({
             ) : null}
           </span>
           {alternative.notes.length > 0 ? (
-            <ul className="ps-5 text-xs text-amber-800 dark:text-amber-400">
+            <ul className="ps-5 text-xs text-warning-foreground">
               {alternative.notes.map((note) => (
                 <li key={note}>{note}</li>
               ))}
@@ -224,7 +287,7 @@ function ShopGroup({
   testId: string
 }) {
   const { t, i18n } = useTranslation(["dailies", "shops"])
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   return (
     <DetailsGroup
       items={shops}
@@ -302,10 +365,13 @@ function NodeLocation({
 export function TodaysMaterialDetails({
   source,
   resourceId,
+  plan,
   testId,
 }: {
   source: MaterialDetailsSource
   resourceId: string
+  /** See `MaterialDetails`. */
+  plan?: MaterialPlanEstimate | null
   testId: string
 }) {
   const { raids } = source
@@ -316,6 +382,7 @@ export function TodaysMaterialDetails({
           cell={todaysMaterialCell(raids, resourceId)}
           exhaustedBattleIds={exhaustedBattleIdsOf(raids)}
           lockedNodes={lockedNodes}
+          plan={plan}
           raids={raids}
           testId={testId}
         />

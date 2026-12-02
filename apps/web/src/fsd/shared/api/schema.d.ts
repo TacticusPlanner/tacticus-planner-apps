@@ -1270,6 +1270,40 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/api/v1/game-catalog/survival-events": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Gets the Survival events. */
+    get: operations["TacticusPlannerApiFeaturesGameCatalogGetGameCatalogSurvivalEventsEndpoint1"]
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/game-catalog/survival-events/{envelopeHash}": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Gets the Survival events. */
+    get: operations["TacticusPlannerApiFeaturesGameCatalogGetGameCatalogSurvivalEventsEndpoint2"]
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   "/api/v1/game-catalog/unit-power": {
     parameters: {
       query?: never
@@ -2274,12 +2308,32 @@ export interface paths {
     }
     /**
      * Lists the authenticated user's projects.
-     * @description Creates the default project ('My Goals') on first access, so this always returns at least one project. goalIds lists the member goals in global order: non-archived goals by default, only archived goals with ?archived=true (the selector filters goalIds, never the projects).
+     * @description Creates the default project ('My Goals') on first access, so this always returns at least one project. goalIds lists the member goals in global order: non-archived goals by default, only archived goals with ?archived=true (the selector filters goalIds, never the projects). Projects are in list order: the default project first, then the order set with PUT projects/order (new projects last).
      */
     get: operations["TacticusPlannerApiFeaturesProjectsListProjectsEndpoint"]
     put?: never
     /** Creates a new project. */
     post: operations["TacticusPlannerApiFeaturesProjectsCreateProjectEndpoint"]
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/projects/order": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Reorders the caller's projects.
+     * @description ProjectIds must be the exact, duplicate-free set of the caller's non-archived projects other than the default project, in the desired list order. The default project always stays first. Archived projects keep their place, so a restored project returns near where it was. A reorder changes no other field of any project, including its revision.
+     */
+    put: operations["TacticusPlannerApiFeaturesProjectsUpdateProjectOrderEndpoint"]
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -2538,7 +2592,6 @@ export interface components {
       type: string
       /** Format: int32 */
       completedBattleCount: null | number
-      /** @constant */
       completedChallengeBattlesIds: null | string[]
     }
     CampaignEventProgressOverrideResponse: {
@@ -2546,7 +2599,6 @@ export interface components {
       type: string
       /** Format: int32 */
       completedBattleCount: null | number
-      /** @constant */
       completedChallengeBattlesIds: null | string[]
     }
     CampaignEventProgressOverridesResponse: {
@@ -2559,10 +2611,8 @@ export interface components {
       config: components["schemas"]["CreateGoalConfigRequest"]
       dependsOnIndex: components["schemas"]["ListOfInt32"]
       snapshot?: null | components["schemas"]["CreateGoalSnapshotRequest"]
-      /** @constant */
       dependsOnGoalIds?: null | string[]
       notes?: null | string
-      /** @constant */
       linkedGoalIds?: null | string[]
     }
     ConfirmGuildClaimsRequest: {
@@ -2572,23 +2622,14 @@ export interface components {
       confirmed: components["schemas"]["IReadOnlyListOfGuid"]
       skipped: components["schemas"]["IReadOnlyListOfGuid"]
     }
-    /** @constant */
     CreateCombinedGoalsRequest: {
       entityType: components["schemas"]["GoalEntityType"]
-      /** @constant */
       entityId: string
-      /** @constant */
       projects: null | components["schemas"]["ProjectPriorityRequest"][]
       goals: components["schemas"]["ListOfCombinedGoalSpec"]
-      /**
-       * @default false
-       * @constant
-       */
+      /** @default false */
       startPaused?: boolean
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       position?: null | number
     }
     CreateCombinedGoalsResponse: {
@@ -2598,10 +2639,8 @@ export interface components {
       rank?: null | components["schemas"]["RankTargetRequest"]
       progression?: null | components["schemas"]["ProgressionTargetRequest"]
       ability?: null | components["schemas"]["AbilityTargetRequest"]
-      /** @constant */
       farmingLocationIds?: null | string[]
       farmingStrategy?: null | components["schemas"]["FarmingStrategy"]
-      /** @constant */
       acquisitionSources?:
         null | components["schemas"]["AcquisitionSourceRequest"][]
       upgrade?: null | components["schemas"]["UpgradeTargetRequest"]
@@ -2613,81 +2652,61 @@ export interface components {
       initialActiveAbilityLevel?: null | number
       /** Format: int32 */
       initialPassiveAbilityLevel?: null | number
-      /** @constant */
       initialRequirement?:
         null | components["schemas"]["GoalSnapshotResourceRequest"][]
-      /** @constant */
       initialInventoryContribution?:
         null | components["schemas"]["GoalSnapshotResourceRequest"][]
     }
-    /** @constant */
     CreateGuildWarAttackRequest: {
-      /** @constant */
       zoneId: string
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       slot: number
       characters: components["schemas"]["IReadOnlyListOfGuildWarLineupUnitDto"]
-      /** @constant */
       mow: null | components["schemas"]["GuildWarLineupUnitDto"]
-      /** @constant */
       result: null | components["schemas"]["GuildWarAttackResult"]
-      /** @constant */
       lostUnitIds: null | string[]
-      /** @constant */
       enemy: null | components["schemas"]["GuildWarEnemyDto"]
-      /** @constant */
       notes: null | string
-      /**
-       * Format: date-time
-       * @constant
-       */
+      /** Format: date-time */
       attackedAt: null | string
-    }
-    /** @constant */
-    CreateLegendaryEventTeamRequest: {
       /**
-       * Format: int64
+       * Format: uuid
        * @constant
        */
+      previousAttackId?: null | string
+      /**
+       * Format: int32
+       * @constant
+       */
+      row?: null | number
+      /**
+       * Format: int32
+       * @constant
+       */
+      column?: null | number
+    }
+    CreateLegendaryEventTeamRequest: {
+      /** Format: int64 */
       expectedRevision: number
       laneId: components["schemas"]["LegendaryEventLaneId"]
-      /** @constant */
       name: string
       memberUnitIds: components["schemas"]["IReadOnlyListOfString"]
-      /** @constant */
       reserveUnitId: null | string
       objectiveIndexes: components["schemas"]["IReadOnlyListOfInt32"]
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       run: number
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       expectedBattleClears: null | number
-      /** @constant */
       expectedBattleClearsSource:
         null | components["schemas"]["LegendaryEventDepthSource"]
     }
-    /** @constant */
     CreatePersonalRosterSnapshotRequest: {
-      /** @constant */
       name?: null | string
     }
-    /** @constant */
     CreateProjectRequest: {
-      /** @constant */
       name: string
-      /** @constant */
       description: null | string
-      /** @constant */
       color: null | string
-      /** @constant */
       target?: null | components["schemas"]["ProjectTargetDto"]
     }
     CreateStagingTransferCodeResponse: {
@@ -2695,30 +2714,20 @@ export interface components {
       /** Format: date-time */
       expiresAt: string
     }
-    /** @constant */
     CreateTeamRequest: {
-      /** @constant */
       name: string
       modes: components["schemas"]["IReadOnlyListOfTeamMode"]
       characterIds: components["schemas"]["IReadOnlyListOfString"]
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       flexStartIndex: null | number
       mowIds: components["schemas"]["IReadOnlyListOfString"]
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       mowFlexStartIndex: null | number
-      /** @constant */
       campaignGroupId: null | string
       incursionMowIds: components["schemas"]["IReadOnlyListOfString"]
-      /** @constant */
       notes: null | string
-      /** @constant */
       rarityCap: null | components["schemas"]["TeamRarityCap"]
+      survivalEventKey?: null | string
     }
     CurrentGuildWarResponse: {
       war: null | components["schemas"]["GuildWarResponse"]
@@ -2740,17 +2749,11 @@ export interface components {
       /** Format: int64 */
       expectedOrderRevision: number
     }
-    /** @constant */
     EditGoalRequest: {
-      /** @constant */
       target?: null | components["schemas"]["UpdateGoalTargetRequest"]
-      /** @constant */
       details?: null | components["schemas"]["UpdateGoalRequest"]
-      /** @constant */
       projectIds?: null | string[]
-      /** @constant */
       priority?: null | components["schemas"]["EditGoalPriorityRequest"]
-      /** @constant */
       linkedGoalIds?: null | string[]
     }
     EditGoalResponse: {
@@ -2770,6 +2773,7 @@ export interface components {
        * @default One or more errors occurred!
        */
       message?: string
+      /** @description the collection of errors for the current context */
       errors?: {
         [key: string]: string[]
       }
@@ -3025,7 +3029,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogAscensionCostView"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogCampaignBattleView: {
@@ -3035,7 +3038,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogCampaignBattleView"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogCampaignDefinitionView: {
@@ -3045,7 +3047,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogCampaignDefinitionView"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogCharacterAbilityCostView: {
@@ -3055,7 +3056,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data:
         null | components["schemas"]["GameCatalogCharacterAbilityCostView"][]
     }
@@ -3066,7 +3066,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogCharacterView"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogDamageType: {
@@ -3076,7 +3075,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogDamageType"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogEquipmentView: {
@@ -3086,7 +3084,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogEquipmentView"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogEventDefinition: {
@@ -3096,7 +3093,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogEventDefinition"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogEventShopView: {
@@ -3106,7 +3102,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogEventShopView"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogFaction: {
@@ -3116,7 +3111,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogFaction"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogGlobalValues: {
@@ -3126,7 +3120,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogGlobalValues"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogGuildWarSeason: {
@@ -3136,7 +3129,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogGuildWarSeason"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogHordeModeTiers: {
@@ -3146,7 +3138,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogHordeModeTiers"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogHre: {
@@ -3156,7 +3147,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogHre"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogIncursion: {
@@ -3166,7 +3156,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogIncursion"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogLreBattleView: {
@@ -3176,7 +3165,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogLreBattleView"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogLreView: {
@@ -3186,7 +3174,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogLreView"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogMow: {
@@ -3196,7 +3183,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogMow"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogMowUpgradeCostView: {
@@ -3206,7 +3192,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogMowUpgradeCostView"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogMythicQuestsView: {
@@ -3216,7 +3201,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogMythicQuestsView"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogNpc: {
@@ -3226,7 +3210,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogNpc"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogNpcEncounter: {
@@ -3236,7 +3219,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogNpcEncounter"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogNpcTiers: {
@@ -3246,7 +3228,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogNpcTiers"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogOnslaughtReward: {
@@ -3256,7 +3237,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogOnslaughtReward"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogProgressionRules: {
@@ -3266,7 +3246,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogProgressionRules"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogQuestCrate: {
@@ -3276,7 +3255,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogQuestCrate"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogQuestEventView: {
@@ -3286,7 +3264,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogQuestEventView"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogShopView: {
@@ -3296,8 +3273,16 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogShopView"][]
+    }
+    GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogSurvivalEvent: {
+      version: string
+      schemaHash: string
+      gameVersion: string
+      sourceHash: string
+      datasetKey: string
+      datasetHash: string
+      data: null | components["schemas"]["GameCatalogSurvivalEvent"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogUnitPower: {
       version: string
@@ -3306,7 +3291,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogUnitPower"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogUnlockShardCostView: {
@@ -3316,7 +3300,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogUnlockShardCostView"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogUpgradeView: {
@@ -3326,7 +3309,6 @@ export interface components {
       sourceHash: string
       datasetKey: string
       datasetHash: string
-      /** @constant */
       data: null | components["schemas"]["GameCatalogUpgradeView"][]
     }
     GameCatalogEquipmentLevel: {
@@ -3529,6 +3511,23 @@ export interface components {
       bosses: components["schemas"]["IReadOnlyListOfGameCatalogGuildRaidMetaBossView"]
       primes: components["schemas"]["IReadOnlyListOfGameCatalogGuildRaidMetaPrimeView"]
     }
+    GameCatalogGuildWarBoard: {
+      /** Format: int32 */
+      columns: number
+      /** Format: int32 */
+      rows: number
+      /** Format: int32 */
+      visualColumns: number
+      /** Format: int32 */
+      visualRows: number
+      /** Format: int32 */
+      visualFirstColumn: number
+      /** Format: int32 */
+      visualFirstRow: number
+      tiles: components["schemas"]["IReadOnlyListOfGameCatalogGuildWarTile"]
+      attackerSpawns: components["schemas"]["IReadOnlyListOfGameCatalogGuildWarCell"]
+      defenderSpawns: components["schemas"]["IReadOnlyListOfGameCatalogGuildWarCell"]
+    }
     GameCatalogGuildWarBuff: {
       id: string
       scope: string
@@ -3538,6 +3537,12 @@ export interface components {
       abilityId: string
       rarity: null | string
       variables: components["schemas"]["IReadOnlyDictionaryOfStringAndIReadOnlyListOfInt32"]
+    }
+    GameCatalogGuildWarCell: {
+      /** Format: int32 */
+      column: number
+      /** Format: int32 */
+      row: number
     }
     GameCatalogGuildWarLevel: {
       /** Format: int32 */
@@ -3564,6 +3569,7 @@ export interface components {
       boardId: string
       /** Format: int32 */
       spawnPointsSet: number
+      board: components["schemas"]["GameCatalogGuildWarBoard"]
     }
     GameCatalogGuildWarPowerCap: {
       rarity: string
@@ -3591,6 +3597,16 @@ export interface components {
     GameCatalogGuildWarTier: {
       id: string
       rarityCaps: components["schemas"]["IReadOnlyListOfString"]
+    }
+    GameCatalogGuildWarTile: {
+      /** Format: int32 */
+      column: number
+      /** Format: int32 */
+      row: number
+      terrain: string
+      /** Format: int32 */
+      elevation: number
+      blocked: boolean
     }
     GameCatalogGuildWarZone: {
       id: string
@@ -3634,9 +3650,7 @@ export interface components {
       tier: string
       /** Format: double */
       multiplier?: null | number
-      /** @constant */
       synergies?: null | string[]
-      /** @constant */
       relics?: null | components["schemas"]["GameCatalogHordeModeRelic"][]
     }
     GameCatalogHordeModeRelic: {
@@ -4304,15 +4318,10 @@ export interface components {
       /** Format: int32 */
       movement: number
       statProgression: components["schemas"]["IReadOnlyListOfGameCatalogRaidBossStatStepView"]
-      /** @constant */
       weapons: null | components["schemas"]["GameCatalogRaidBossWeaponView"][]
-      /** @constant */
       activeAbilityIds: null | string[]
-      /** @constant */
       passiveAbilityIds: null | string[]
-      /** @constant */
       relicAbilityIds: null | string[]
-      /** @constant */
       traitIds: null | string[]
       questUnitId: null | string
     }
@@ -4396,6 +4405,167 @@ export interface components {
       /** Format: int32 */
       gems: number
     }
+    GameCatalogSurvivalChest: {
+      /** Format: int32 */
+      level: number
+      cost: components["schemas"]["GameCatalogSurvivalCost"]
+      rewards: components["schemas"]["IReadOnlyListOfGameCatalogRewardRangeView"]
+    }
+    GameCatalogSurvivalCost: {
+      type: string
+      /** Format: int32 */
+      amount: number
+    }
+    GameCatalogSurvivalEvent: {
+      id: string
+      eventKey: string
+      definitionId: null | string
+      /** Format: date-time */
+      startUtc: null | string
+      /** Format: date-time */
+      endUtc: null | string
+      featuredCharacterId: string
+      currency: string
+      rules: components["schemas"]["GameCatalogSurvivalRules"]
+      waves: components["schemas"]["IReadOnlyListOfGameCatalogSurvivalWave"]
+      scoring: components["schemas"]["GameCatalogSurvivalScoring"]
+      points: components["schemas"]["GameCatalogSurvivalPoints"]
+      milestones: components["schemas"]["IReadOnlyListOfGameCatalogRewardTierView"]
+      chests: components["schemas"]["IReadOnlyListOfGameCatalogSurvivalChest"]
+      missions: components["schemas"]["GameCatalogEventShopMissionsView"]
+      offers: components["schemas"]["IReadOnlyListOfGameCatalogSurvivalOffer"]
+    }
+    GameCatalogSurvivalKillScore: {
+      npcId: string
+      /** Format: int32 */
+      statsIndex: number
+      /** Format: int32 */
+      score: number
+    }
+    GameCatalogSurvivalLastStand: {
+      buffId: string
+      /** Format: int32 */
+      strategicMultiplier: number
+    }
+    GameCatalogSurvivalMedal: {
+      medal: string
+      /** Format: int32 */
+      wave: number
+      rewards: components["schemas"]["IReadOnlyListOfGameCatalogRewardRangeView"]
+    }
+    GameCatalogSurvivalOffer: {
+      id: string
+      kind: string
+      /** Format: int32 */
+      priceCents: number
+      /** Format: int32 */
+      maxPurchases: null | number
+      rewards: components["schemas"]["IReadOnlyListOfGameCatalogRewardRangeView"]
+    }
+    GameCatalogSurvivalPoints: {
+      /** Format: int32 */
+      max: number
+      /** Format: int32 */
+      freeMissions: number
+      /** Format: int32 */
+      premiumMissions: number
+      /** Format: int32 */
+      survivalFree: number
+      /** Format: int32 */
+      survivalPremium: number
+    }
+    GameCatalogSurvivalPowerUp: {
+      id: string
+      npcId: null | string
+      /** Format: int32 */
+      statsIndex: null | number
+      /** Format: int32 */
+      count: number
+    }
+    GameCatalogSurvivalRarityMilestone: {
+      rarity: string
+      rewards: components["schemas"]["IReadOnlyListOfGameCatalogRewardRangeView"]
+    }
+    GameCatalogSurvivalRarityWave: {
+      rarity: string
+      /** Format: int32 */
+      wave: number
+    }
+    GameCatalogSurvivalRules: {
+      allowedFactionIds: components["schemas"]["IReadOnlyListOfString"]
+      mowsAllowed: boolean
+      /** Format: int32 */
+      maxCharacters: number
+      stamina: components["schemas"]["GameCatalogSurvivalStamina"]
+      /** Format: int32 */
+      statBoostPct: number
+      statBoostStats: components["schemas"]["IReadOnlyListOfString"]
+      lastStand: null | components["schemas"]["GameCatalogSurvivalLastStand"]
+      summon: null | components["schemas"]["GameCatalogSurvivalSummon"]
+      persistentRarityUps: components["schemas"]["IReadOnlyListOfGameCatalogSurvivalRarityWave"]
+      featuredHeroStats: components["schemas"]["IReadOnlyListOfGameCatalogSurvivalStatOverride"]
+    }
+    GameCatalogSurvivalScoring: {
+      medals: components["schemas"]["IReadOnlyListOfGameCatalogSurvivalMedal"]
+      killScores: components["schemas"]["IReadOnlyListOfGameCatalogSurvivalKillScore"]
+      /** Format: int32 */
+      cloneWaveScore: null | number
+      /** Format: int32 */
+      skippedTurnScore: number
+      rarityMilestones: components["schemas"]["IReadOnlyListOfGameCatalogSurvivalRarityMilestone"]
+    }
+    GameCatalogSurvivalStamina: {
+      /** Format: int32 */
+      start: number
+      /** Format: int32 */
+      max: number
+      /** Format: int32 */
+      regenSeconds: number
+      /** Format: int32 */
+      regenAmount: number
+    }
+    GameCatalogSurvivalStatOverride: {
+      rarity: string
+      /** Format: int32 */
+      critChance: number
+      /** Format: int32 */
+      critDamage: number
+      /** Format: int32 */
+      blockChance: number
+      /** Format: int32 */
+      blockDamage: number
+    }
+    GameCatalogSurvivalSummon: {
+      unitId: string
+      levels: components["schemas"]["IReadOnlyListOfGameCatalogSurvivalSummonLevel"]
+    }
+    GameCatalogSurvivalSummonLevel: {
+      rarityCap: string
+      /** Format: int32 */
+      abilityLevel: number
+    }
+    GameCatalogSurvivalUnitCount: {
+      npcId: string
+      /** Format: int32 */
+      statsIndex: number
+      /** Format: int32 */
+      count: number
+    }
+    GameCatalogSurvivalWave: {
+      /** Format: int32 */
+      wave: number
+      /** Format: int32 */
+      round: number
+      /** Format: int64 */
+      power: number
+      /** Format: int32 */
+      score: number
+      /** Format: int32 */
+      cloneHealthPct: null | number
+      enemies: components["schemas"]["IReadOnlyListOfGameCatalogSurvivalUnitCount"]
+      enemyRarityOnClear: null | string
+      powerUpsOnClear: components["schemas"]["IReadOnlyListOfGameCatalogSurvivalPowerUp"]
+    }
     GameCatalogTraitPowerModifier: {
       traitId: string
       /** Format: int32 */
@@ -4433,7 +4603,6 @@ export interface components {
       material: string
       /** Format: int32 */
       count: number
-      /** @constant */
       recipe?:
         null | components["schemas"]["GameCatalogUpgradeRecipeIngredient"][]
     }
@@ -4464,10 +4633,8 @@ export interface components {
       rank: null | components["schemas"]["RankTargetResponse"]
       progression: null | components["schemas"]["ProgressionTargetResponse"]
       ability: null | components["schemas"]["AbilityTargetResponse"]
-      /** @constant */
       farmingLocationIds: null | string[]
       farmingStrategy: components["schemas"]["FarmingStrategy"]
-      /** @constant */
       acquisitionSources:
         null | components["schemas"]["AcquisitionSourceResponse"][]
       upgrade: null | components["schemas"]["UpgradeTargetResponse"]
@@ -5008,27 +5175,44 @@ export interface components {
       characters: components["schemas"]["IReadOnlyListOfGuildWarLineupUnitDto"]
       mow: null | components["schemas"]["GuildWarLineupUnitDto"]
       result: null | components["schemas"]["GuildWarAttackResult"]
-      /** @constant */
       lostUnitIds: null | string[]
       enemy: null | components["schemas"]["GuildWarEnemyDto"]
       notes: null | string
+      /** Format: uuid */
+      previousAttackId: null | string
+      /** Format: int32 */
+      row: null | number
+      /** Format: int32 */
+      column: null | number
     }
     /** @enum {string} */
     GuildWarAttackResult: "won" | "lost"
+    GuildWarEnemyBuffDto: {
+      id: string
+      /** Format: int32 */
+      count: number
+    }
     GuildWarEnemyDto: {
       characters: components["schemas"]["IReadOnlyListOfGuildWarEnemyUnitDto"]
       mow: null | components["schemas"]["GuildWarEnemyUnitDto"]
-      buffIds: components["schemas"]["IReadOnlyListOfString"]
+      /** @constant */
+      buffIds: null | string[]
       boardId: null | string
+      /** @constant */
+      buffs: null | components["schemas"]["GuildWarEnemyBuffDto"][]
     }
     GuildWarEnemyUnitDto: {
       unitId: string
       rarity: null | components["schemas"]["GuildWarRarity"]
       rank: null | components["schemas"]["UnitRank"]
       state: null | components["schemas"]["GuildWarEnemyUnitState"]
+      /** Format: int32 */
+      healthLeft: null | number
+      /** Format: int32 */
+      healthMax: null | number
     }
     /** @enum {string} */
-    GuildWarEnemyUnitState: "killed" | "damaged"
+    GuildWarEnemyUnitState: "killed" | "damaged" | "killedEarlier" | "untouched"
     GuildWarLineupUnitDto: {
       unitId: string
       progression: components["schemas"]["UnitProgression"]
@@ -5057,9 +5241,7 @@ export interface components {
       deployedUnitIds: components["schemas"]["IReadOnlyListOfString"]
       attacks: components["schemas"]["IReadOnlyListOfGuildWarAttackResponse"]
     }
-    /** @constant */
     ImportFromProductionRequest: {
-      /** @constant */
       code: string
     }
     ImportFromProductionResponse: {
@@ -5089,13 +5271,9 @@ export interface components {
     }
     /** @enum {string} */
     ImportPartStatus: "Imported" | "Skipped" | "Failed"
-    /** @constant */
     ImportV1ProfileRequest: {
-      /** @constant */
       username: string
-      /** @constant */
       password: string
-      /** @constant */
       import: null | components["schemas"]["ImportV1Selection"]
     }
     ImportV1ProfileResponse: {
@@ -5212,12 +5390,14 @@ export interface components {
     IReadOnlyListOfGameCatalogGuildRaidMetaRecommendationView: components["schemas"]["GameCatalogGuildRaidMetaRecommendationView"][]
     IReadOnlyListOfGameCatalogGuildWarBuff: components["schemas"]["GameCatalogGuildWarBuff"][]
     IReadOnlyListOfGameCatalogGuildWarBuffAbility: components["schemas"]["GameCatalogGuildWarBuffAbility"][]
+    IReadOnlyListOfGameCatalogGuildWarCell: components["schemas"]["GameCatalogGuildWarCell"][]
     IReadOnlyListOfGameCatalogGuildWarLevel: components["schemas"]["GameCatalogGuildWarLevel"][]
     IReadOnlyListOfGameCatalogGuildWarLevelZone: components["schemas"]["GameCatalogGuildWarLevelZone"][]
     IReadOnlyListOfGameCatalogGuildWarLineupScore: components["schemas"]["GameCatalogGuildWarLineupScore"][]
     IReadOnlyListOfGameCatalogGuildWarMap: components["schemas"]["GameCatalogGuildWarMap"][]
     IReadOnlyListOfGameCatalogGuildWarPowerCap: components["schemas"]["GameCatalogGuildWarPowerCap"][]
     IReadOnlyListOfGameCatalogGuildWarTier: components["schemas"]["GameCatalogGuildWarTier"][]
+    IReadOnlyListOfGameCatalogGuildWarTile: components["schemas"]["GameCatalogGuildWarTile"][]
     IReadOnlyListOfGameCatalogGuildWarZone: components["schemas"]["GameCatalogGuildWarZone"][]
     IReadOnlyListOfGameCatalogHeroPowerStep: components["schemas"]["GameCatalogHeroPowerStep"][]
     IReadOnlyListOfGameCatalogHeroProgressionRule: components["schemas"]["GameCatalogHeroProgressionRule"][]
@@ -5267,6 +5447,17 @@ export interface components {
     IReadOnlyListOfGameCatalogShopSlotView: components["schemas"]["GameCatalogShopSlotView"][]
     IReadOnlyListOfGameCatalogShopVariantView: components["schemas"]["GameCatalogShopVariantView"][]
     IReadOnlyListOfGameCatalogStaminaShopTier: components["schemas"]["GameCatalogStaminaShopTier"][]
+    IReadOnlyListOfGameCatalogSurvivalChest: components["schemas"]["GameCatalogSurvivalChest"][]
+    IReadOnlyListOfGameCatalogSurvivalKillScore: components["schemas"]["GameCatalogSurvivalKillScore"][]
+    IReadOnlyListOfGameCatalogSurvivalMedal: components["schemas"]["GameCatalogSurvivalMedal"][]
+    IReadOnlyListOfGameCatalogSurvivalOffer: components["schemas"]["GameCatalogSurvivalOffer"][]
+    IReadOnlyListOfGameCatalogSurvivalPowerUp: components["schemas"]["GameCatalogSurvivalPowerUp"][]
+    IReadOnlyListOfGameCatalogSurvivalRarityMilestone: components["schemas"]["GameCatalogSurvivalRarityMilestone"][]
+    IReadOnlyListOfGameCatalogSurvivalRarityWave: components["schemas"]["GameCatalogSurvivalRarityWave"][]
+    IReadOnlyListOfGameCatalogSurvivalStatOverride: components["schemas"]["GameCatalogSurvivalStatOverride"][]
+    IReadOnlyListOfGameCatalogSurvivalSummonLevel: components["schemas"]["GameCatalogSurvivalSummonLevel"][]
+    IReadOnlyListOfGameCatalogSurvivalUnitCount: components["schemas"]["GameCatalogSurvivalUnitCount"][]
+    IReadOnlyListOfGameCatalogSurvivalWave: components["schemas"]["GameCatalogSurvivalWave"][]
     IReadOnlyListOfGameCatalogTraitPowerModifier: components["schemas"]["GameCatalogTraitPowerModifier"][]
     IReadOnlyListOfGameCatalogUnitAbility: components["schemas"]["GameCatalogUnitAbility"][]
     IReadOnlyListOfGameCatalogUnitPowerUnit: components["schemas"]["GameCatalogUnitPowerUnit"][]
@@ -5372,15 +5563,12 @@ export interface components {
       highScore: number
     }
     LegendaryEventRunRecordLanesResponse: {
-      /** @constant */
       alpha:
         | null
         | components["schemas"]["LegendaryEventRunRecordEncounterResponse"][]
-      /** @constant */
       beta:
         | null
         | components["schemas"]["LegendaryEventRunRecordEncounterResponse"][]
-      /** @constant */
       gamma:
         | null
         | components["schemas"]["LegendaryEventRunRecordEncounterResponse"][]
@@ -5464,12 +5652,10 @@ export interface components {
       /** Format: int64 */
       orderRevision: number
     }
-    /** @constant */
     ListOfCombinedGoalSpec: components["schemas"]["CombinedGoalSpec"][]
     ListOfGoalDetailResponse: components["schemas"]["GoalDetailResponse"][]
     ListOfGoalSnapshotResourceResponse: components["schemas"]["GoalSnapshotResourceResponse"][]
     ListOfGuid: string[]
-    /** @constant */
     ListOfGuid__op9477E6AA2E5A: string[]
     ListOfInt32: number[]
     ListOfProjectGoalEntryRequest: components["schemas"]["ProjectGoalEntryRequest"][]
@@ -5491,13 +5677,9 @@ export interface components {
     /** @enum {string} */
     MyGuildState: "tacticusUserIdRequired" | "unregistered" | "registered"
     NullableOfJsonElement: unknown
-    /** @constant */
     OnslaughtAllianceProgressRequest: {
       sector: components["schemas"]["OnslaughtSector"]
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       tier: number
     }
     OnslaughtAllianceProgressResponse: {
@@ -5590,6 +5772,9 @@ export interface components {
     ProjectGoalsResponse: {
       goals: components["schemas"]["ListOfProjectGoalEntryResponse"]
     }
+    ProjectOrderResponse: {
+      projectIds: components["schemas"]["ListOfGuid"]
+    }
     ProjectPriorityRequest: {
       /** Format: uuid */
       projectId: string
@@ -5622,7 +5807,6 @@ export interface components {
     PutEventShopPlanRequest: {
       /** Format: int64 */
       expectedRevision: null | number
-      /** @constant */
       entries: null | components["schemas"]["EventShopCartEntryRequest"][]
     }
     RankEndTargetRequest: {
@@ -5733,19 +5917,11 @@ export interface components {
     }
     /** @enum {string} */
     RosterSnapshotSource: "manual" | "auto" | "v1Import"
-    /** @constant */
     SetCurrentGuildWarRequest: {
-      /** @constant */
       seasonId: string
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       battlefieldLevel: number
-      /**
-       * Format: int64
-       * @constant
-       */
+      /** Format: int64 */
       revision: number
     }
     SetGuildDevelopmentRoleRequest: {
@@ -5809,6 +5985,7 @@ export interface components {
       incursionMowIds: components["schemas"]["IReadOnlyListOfString"]
       notes: null | string
       rarityCap: null | components["schemas"]["TeamRarityCap"]
+      survivalEventKey: null | string
       issues: components["schemas"]["IReadOnlyListOfTeamRuleCode"]
     }
     /** @enum {string} */
@@ -5828,6 +6005,10 @@ export interface components {
       | "incursionRequired"
       | "unknownIncursion"
       | "noSharedIncursionFaction"
+      | "survivalModeRequired"
+      | "unknownSurvivalEvent"
+      | "survivalFeaturedCharacter"
+      | "survivalTooManyCharacters"
     UnitId: string
     /** @enum {string} */
     UnitProgression:
@@ -5874,22 +6055,14 @@ export interface components {
       | "Adamantine1"
       | "Adamantine2"
       | "Adamantine3"
-    /** @constant */
     UpdateBattleProgressRequest: {
       battles: components["schemas"]["IReadOnlyListOfBattleProgressOverrideRequest"]
-      /**
-       * Format: int64
-       * @constant
-       */
+      /** Format: int64 */
       revision: number
     }
-    /** @constant */
     UpdateCampaignEventProgressRequest: {
       progress: components["schemas"]["IReadOnlyListOfCampaignEventProgressOverrideRequest"]
-      /**
-       * Format: int64
-       * @constant
-       */
+      /** Format: int64 */
       revision: number
     }
     UpdateDisplayNameRequest: {
@@ -5898,35 +6071,22 @@ export interface components {
     UpdateDisplayNameResponse: {
       displayName: string
     }
-    /** @constant */
     UpdateGoalOrderRequest: {
       goalIds: components["schemas"]["ListOfGuid"]
-      /**
-       * Format: int64
-       * @constant
-       */
+      /** Format: int64 */
       expectedRevision: number
     }
-    /** @constant */
     UpdateGoalRequest: {
-      /** @constant */
       notes: null | string
-      /** @constant */
       farmingLocationIds: null | string[]
-      /** @constant */
       farmingStrategy?: null | components["schemas"]["FarmingStrategy"]
-      /** @constant */
       acquisitionSources?:
         null | components["schemas"]["AcquisitionSourceRequest"][]
     }
-    /** @constant */
     UpdateGoalsStatusRequest: {
       goalIds: components["schemas"]["ListOfGuid__op9477E6AA2E5A"]
       status: components["schemas"]["GoalStatus"]
-      /**
-       * Format: int64
-       * @constant
-       */
+      /** Format: int64 */
       expectedOrderRevision?: null | number
     }
     UpdateGoalsStatusResponse: {
@@ -5934,198 +6094,122 @@ export interface components {
       /** Format: int64 */
       orderRevision: number
     }
-    /** @constant */
     UpdateGoalTargetRequest: {
-      /**
-       * Format: int64
-       * @constant
-       */
+      /** Format: int64 */
       expectedRevision: number
       target: components["schemas"]["GoalTargetEditRequest"]
     }
-    /** @constant */
     UpdateGuildWarAttackRequest: {
-      /** @constant */
       zoneId: string
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       slot: number
       characters: components["schemas"]["IReadOnlyListOfGuildWarLineupUnitDto"]
-      /** @constant */
       mow: null | components["schemas"]["GuildWarLineupUnitDto"]
-      /** @constant */
       result: null | components["schemas"]["GuildWarAttackResult"]
-      /** @constant */
       lostUnitIds: null | string[]
-      /** @constant */
       enemy: null | components["schemas"]["GuildWarEnemyDto"]
-      /** @constant */
       notes: null | string
+      /** Format: int64 */
+      revision: number
       /**
-       * Format: int64
+       * Format: uuid
        * @constant
        */
-      revision: number
+      previousAttackId?: null | string
+      /**
+       * Format: int32
+       * @constant
+       */
+      row?: null | number
+      /**
+       * Format: int32
+       * @constant
+       */
+      column?: null | number
     }
-    /** @constant */
     UpdateIncursionProgressRequest: {
       battles: components["schemas"]["IReadOnlyListOfIncursionBattleProgressOverrideRequest"]
-      /**
-       * Format: int64
-       * @constant
-       */
+      /** Format: int64 */
       revision: number
     }
-    /** @constant */
     UpdateLegendaryEventAnnotationsRequest: {
-      /**
-       * Format: int64
-       * @constant
-       */
+      /** Format: int64 */
       expectedRevision: number
       laneId: components["schemas"]["LegendaryEventLaneId"]
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       battleIndex: number
       objectiveIds: components["schemas"]["IReadOnlyListOfInt32"]
-      /** @constant */
       status: null | components["schemas"]["LegendaryEventAnnotationStatus"]
     }
-    /** @constant */
     UpdateLegendaryEventPlanRequest: {
-      /**
-       * Format: int64
-       * @constant
-       */
+      /** Format: int64 */
       expectedRevision: number
-      /** @constant */
       notes: null | string
-      /** @constant */
       showPaidOptions: boolean
     }
-    /** @constant */
     UpdateLegendaryEventRunInputsRequest: {
-      /**
-       * Format: int64
-       * @constant
-       */
+      /** Format: int64 */
       expectedRevision: number
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       regularMissions: number
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       premiumMissions: number
-      /** @constant */
       bundlePurchased: boolean
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       closeShards: number
-      /** @constant */
       completedRegularMissions?: null | number[]
-      /** @constant */
       completedPremiumMissions?: null | number[]
     }
-    /** @constant */
     UpdateLegendaryEventTeamOrderRequest: {
-      /**
-       * Format: int64
-       * @constant
-       */
+      /** Format: int64 */
       expectedRevision: number
       laneId: components["schemas"]["LegendaryEventLaneId"]
       teamIds: components["schemas"]["IReadOnlyListOfGuid"]
     }
-    /** @constant */
     UpdateLegendaryEventTeamRequest: {
-      /**
-       * Format: int64
-       * @constant
-       */
+      /** Format: int64 */
       expectedRevision: number
-      /** @constant */
       name: string
       memberUnitIds: components["schemas"]["IReadOnlyListOfString"]
-      /** @constant */
       reserveUnitId: null | string
       objectiveIndexes: components["schemas"]["IReadOnlyListOfInt32"]
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       run: number
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       expectedBattleClears: null | number
-      /** @constant */
       expectedBattleClearsSource:
         null | components["schemas"]["LegendaryEventDepthSource"]
-      /** @constant */
       laneId?: null | components["schemas"]["LegendaryEventLaneId"]
     }
-    /** @constant */
     UpdateOnslaughtProgressRequest: {
-      /** @constant */
       imperial: null | components["schemas"]["OnslaughtAllianceProgressRequest"]
-      /** @constant */
       xenos: null | components["schemas"]["OnslaughtAllianceProgressRequest"]
-      /** @constant */
       chaos: null | components["schemas"]["OnslaughtAllianceProgressRequest"]
-      /**
-       * Format: int64
-       * @constant
-       */
+      /** Format: int64 */
       revision: number
     }
-    /** @constant */
     UpdateProjectGoalOrderRequest: {
-      /**
-       * Format: uuid
-       * @constant
-       */
+      /** Format: uuid */
       goalId: string
-      /**
-       * Format: uuid
-       * @constant
-       */
+      /** Format: uuid */
       displacedGoalId: string
-      /**
-       * Format: int64
-       * @constant
-       */
+      /** Format: int64 */
       expectedRevision: number
     }
     UpdateProjectGoalsRequest: {
       goals: components["schemas"]["ListOfProjectGoalEntryRequest"]
       expectedGoalIds: components["schemas"]["ListOfGuid"]
     }
-    /** @constant */
+    UpdateProjectOrderRequest: {
+      projectIds: components["schemas"]["ListOfGuid"]
+    }
     UpdateProjectRequest: {
-      /** @constant */
       name: string
-      /** @constant */
       description: null | string
-      /** @constant */
       color: null | string
       status: components["schemas"]["ProjectStatus"]
-      /**
-       * Format: int64
-       * @constant
-       */
+      /** Format: int64 */
       revision: number
-      /** @constant */
       target?: null | components["schemas"]["ProjectTargetDto"]
     }
     UpdateTacticusIntegrationRequest: {
@@ -6149,50 +6233,29 @@ export interface components {
     UpdateTeamOrderRequest: {
       teamIds: components["schemas"]["IReadOnlyListOfGuid"]
     }
-    /** @constant */
     UpdateTeamRequest: {
-      /** @constant */
       name: string
       modes: components["schemas"]["IReadOnlyListOfTeamMode"]
       characterIds: components["schemas"]["IReadOnlyListOfString"]
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       flexStartIndex: null | number
       mowIds: components["schemas"]["IReadOnlyListOfString"]
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       mowFlexStartIndex: null | number
-      /** @constant */
       campaignGroupId: null | string
       incursionMowIds: components["schemas"]["IReadOnlyListOfString"]
-      /** @constant */
       notes: null | string
-      /** @constant */
       rarityCap: null | components["schemas"]["TeamRarityCap"]
-      /**
-       * Format: int64
-       * @constant
-       */
+      /** Format: int64 */
       revision: number
+      survivalEventKey?: null | string
     }
-    /** @constant */
     UpdateUserSettingsRequest: {
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       dailyEnergy: number
       xpBookRarity: components["schemas"]["XpBookRarity"]
-      /**
-       * Format: int64
-       * @constant
-       */
+      /** Format: int64 */
       revision: number
-      /** @constant */
       preferences?: null | components["schemas"]["UserPreference"][]
     }
     UpgradeMaterialTargetRequest: {
@@ -6257,7 +6320,6 @@ export interface components {
       goalId: null | string
       sourceGoalId: null | string
       upgradeId: null | string
-      /** @constant */
       linkedSourceGoalIds: null | string[]
       /** Format: int32 */
       upgradeQuantity: null | number
@@ -9874,6 +9936,98 @@ export interface operations {
       }
     }
   }
+  TacticusPlannerApiFeaturesGameCatalogGetGameCatalogSurvivalEventsEndpoint1: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description One record per seasonal event with Survival, ordered by id (december-2026, crescendo-a, ...): the featured hero, the team rules (allowed factions, character and MoW caps, stamina, stat boost, Last Stand, global summon), the waves with grouped enemies, clone waves and what each wave grants, scoring (medals, points per kill), the points each source pays, milestones, progress chests, missions and offers with their US price. Dates come from the calendar's survival occurrences and are null while undated. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogSurvivalEvent"]
+        }
+      }
+      /** @description The dataset has not changed. */
+      304: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The envelope hash is not the current release's. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGameCatalogGetGameCatalogSurvivalEventsEndpoint2: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        envelopeHash: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description One record per seasonal event with Survival, ordered by id (december-2026, crescendo-a, ...): the featured hero, the team rules (allowed factions, character and MoW caps, stamina, stat boost, Last Stand, global summon), the waves with grouped enemies, clone waves and what each wave grants, scoring (medals, points per kill), the points each source pays, milestones, progress chests, missions and offers with their US price. Dates come from the calendar's survival occurrences and are null while undated. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogSurvivalEvent"]
+        }
+      }
+      /** @description The dataset has not changed. */
+      304: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The envelope hash is not the current release's. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
   TacticusPlannerApiFeaturesGameCatalogGetGameCatalogUnitPowerEndpoint1: {
     parameters: {
       query?: never
@@ -10967,7 +11121,7 @@ export interface operations {
           "application/json": components["schemas"]["GuildWarResponse"]
         }
       }
-      /** @description The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnitDeployed, guildWarTokensSpent), or an invalid shape. */
+      /** @description The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnknownPreviousAttack, guildWarPositionConflict, guildWarUnitDeployed, guildWarTokensSpent), or an invalid shape. */
       400: {
         headers: {
           [name: string]: unknown
@@ -11039,7 +11193,7 @@ export interface operations {
           "application/json": components["schemas"]["GuildWarResponse"]
         }
       }
-      /** @description The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnitDeployed), or an invalid shape. */
+      /** @description The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnknownPreviousAttack, guildWarPositionConflict, guildWarUnitDeployed), or an invalid shape. */
       400: {
         headers: {
           [name: string]: unknown
@@ -14013,6 +14167,75 @@ export interface operations {
       }
       /** @description The authenticated account/profile has not been provisioned. */
       404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesProjectsUpdateProjectOrderEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateProjectOrderRequest"]
+      }
+    }
+    responses: {
+      /** @description The new project order. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["ProjectOrderResponse"]
+        }
+      }
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The authenticated account/profile has not been provisioned. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description projectOrderSetMismatch or projectOrderDuplicate; current is the order as it stands and nothing changed. */
+      409: {
         headers: {
           [name: string]: unknown
         }

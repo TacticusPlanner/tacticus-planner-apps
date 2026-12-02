@@ -51,12 +51,18 @@
     "mows": "Machines of War",
     "campaign": "Campaign: {{name}}",
     "incursions": "Incursions: {{names}}",
+    "survival": "Survival: {{name}}",
     "locked": "{{name}} (locked)",
-    "editTeam": "Edit {{name}}",
     "drag": "Drag {{name}} to reorder",
     "noUnits": "No units",
     "positionLabel": "Position",
-    "deleteTeam": "Delete {{name}}"
+    "menu": {
+      "label": "More actions for {{name}}",
+      "createGoals": "Create goals",
+      "createGoalsNoUnits": "This team has no units",
+      "edit": "Edit team",
+      "delete": "Delete team"
+    }
   },
   "reorder": {
     "failed": "Your new order wasn't saved. Try again.",
@@ -74,14 +80,9 @@
     "createTitle": "Create team",
     "editTitle": "Edit {{name}}",
     "name": "Name",
-    "nameHint": "{{min}}–{{max}} characters",
     "notes": "Notes",
     "notesCount": "{{count}} / {{max}}",
     "modes": "Modes",
-    "lineupCharacters_one": "{{count}} character",
-    "lineupCharacters_other": "{{count}} characters",
-    "lineupMows_one": "{{count}} Machine of War",
-    "lineupMows_other": "{{count}} Machines of War",
     "save": "Save team",
     "saving": "Saving…",
     "cancel": "Cancel",
@@ -133,25 +134,32 @@
     "coreOfMax": "{{count}} of {{max}} core",
     "coreCount_one": "{{count}} core",
     "coreCount_other": "{{count}} core",
-    "role": "Role of {{name}}"
+    "role": "Role of {{name}}",
+    "featured": "Always fights",
+    "charactersOfMax": "{{count}} of {{max}}"
   },
   "campaign": {
     "label": "Campaign",
     "placeholder": "Choose a campaign",
-    "allowed": "Allowed factions",
     "replaces": "Choosing a campaign replaces the lineup with its core characters."
   },
   "incursion": {
     "label": "Incursions",
     "addPlaceholder": "Add an Incursion",
     "remove": "Remove {{name}}",
-    "allowed": "Allowed factions",
     "noShared": "These Incursions have no faction in common.",
     "clears": "Changing the Incursions clears the lineup."
+  },
+  "survival": {
+    "featured": "{{hero}} always fights and isn't part of the team.",
+    "caps": "Up to {{characters}} characters, Machines of War allowed.",
+    "capsNoMows": "Up to {{characters}} characters, no Machines of War.",
+    "unknown": "This Survival event isn't in the game data."
   },
   "picker": {
     "label": "Add units",
     "search": "Search units",
+    "searchPlaceholder": "Search",
     "ownedOnly": "Owned only",
     "ownedOnlyNeedsRoster": "Owned only needs a synced roster.",
     "characters": "Characters",
@@ -186,7 +194,8 @@
       "rank": "rank",
       "level": "level",
       "abilities": "abilities"
-    }
+    },
+    "teamFull": "The team is full ({{count}}/{{max}}). Remove a character to add another."
   },
   "rarityCap": {
     "label": "Rarity cap",
@@ -226,7 +235,7 @@
       "fix_other": "Make {{count}} Machines of War flex."
     },
     "mowsNotAllowed": {
-      "reason": "Campaign and Incursion teams have no Machine of War.",
+      "reason": "This team can't have Machines of War.",
       "fix": "Remove the Machines of War."
     },
     "campaignRequired": {
@@ -256,6 +265,24 @@
     "noSharedIncursionFaction": {
       "reason": "These Incursions have no faction in common.",
       "fix": "Remove an Incursion."
+    },
+    "survivalModeRequired": {
+      "reason": "A Survival team plays Horde mode only.",
+      "fix": "Keep only the Horde mode."
+    },
+    "unknownSurvivalEvent": {
+      "reason": "This Survival event isn't in the game data.",
+      "fix": "Create the team again from the Survival page."
+    },
+    "survivalFeaturedCharacter": {
+      "reason": "The event's featured hero always fights, so it isn't part of the team.",
+      "fix": "Remove the featured hero."
+    },
+    "survivalTooManyCharacters": {
+      "reason": "A Survival team can have at most {{max}} characters besides the featured hero.",
+      "reason_unknown": "This Survival team has more characters than its event allows.",
+      "fix": "Remove characters until {{max}} are left.",
+      "fix_unknown": "Remove characters."
     }
   },
   "tour": {
@@ -275,7 +302,7 @@
         },
         "card": {
           "title": "A team",
-          "content": "Its modes, core and flex characters, and Machines of War. A team that breaks a rule says how to fix it."
+          "content": "Its modes, core and flex characters, and Machines of War. Its … menu creates goals for its units, edits it or deletes it. A team that breaks a rule says how to fix it."
         },
         "reorder": {
           "title": "Order your teams",
@@ -314,6 +341,11 @@
       "incursionRequired": "Incursion missing",
       "unknownIncursion": "Unknown Incursion",
       "noSharedIncursionFaction": "No shared faction",
+      "survivalModeRequired": "Horde only",
+      "unknownSurvivalEvent": "Unknown Survival event",
+      "survivalFeaturedCharacter": "Featured hero in team",
+      "survivalTooManyCharacters": "Over {{max}} characters",
+      "survivalTooManyCharacters_unknown": "Too many characters",
       "tooFewCharacters_one": "{{count}} character (min {{min}})",
       "tooFewCharacters_other": "{{count}} characters (min {{min}})"
     }

@@ -5,6 +5,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import type {
   BattleProgressView,
@@ -13,11 +14,12 @@ import type {
 
 import { BattleAnnotationMenu } from "@/features/legendary-event-plan"
 
-import type { ProgressColumn } from "./progress-columns"
-import type { LaneMarks } from "./progress-marks"
-import { splitClearedBattles } from "./progress-order"
+import type { ProgressColumn } from "../../../model/legendary-event/progress/progress-columns"
+import type { LaneMarks } from "../../../model/legendary-event/progress/progress-marks"
+import { splitClearedBattles } from "../../../model/legendary-event/progress/progress-order"
 import { ProgressCell, ProgressColumnIcon } from "./progress-parts"
 import { ListDivider } from "@/shared/ui"
+import { numberFormat } from "@/shared/lib"
 
 // One grid for the header and every row (rows are subgrids), so the auto-sized points column is
 // as wide as its widest entry and the six cell columns line up from row to row.
@@ -40,7 +42,7 @@ export function ProgressRows({
   marks?: LaneMarks
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const { open, cleared } = splitClearedBattles(progress.battles)
   const renderRow = (battle: BattleProgressView) => (
     <li
@@ -61,16 +63,16 @@ export function ProgressRows({
           onChange={(status) => marks.onMarkBattle(battle, status)}
           touch
           trigger={
-            <button
+            <Pressable
+              variant="art"
               aria-label={t("annotations.rowAction", {
                 battle: battle.index + 1,
               })}
               className="inline-flex size-10 items-center justify-center rounded-md border text-sm font-medium tabular-nums"
               data-testid="progress-row-action"
-              type="button"
             >
               {battle.index + 1}
-            </button>
+            </Pressable>
           }
         />
       ) : (

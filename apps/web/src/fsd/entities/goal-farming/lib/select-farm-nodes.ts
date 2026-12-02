@@ -34,10 +34,11 @@ export function dropRate(location: FarmLocation): number {
 /**
  * The farm node(s) to raid for one material need: every location restricted to `farmingLocationIds`
  * when the goal pins specific nodes, otherwise the least-`energyPerItem` node(s) across all its drop
- * locations that pass `nodeFilter`, every node tied on two-decimal `energyPerItem`, ordered higher `expectedGold` first (a port of V1
- * `CampaignsService.selectBestLocations`, which sorts `['energyPerItem', 'expectedGold']` ascending
- * then descending — a location with no `expectedGold` sorts lowest for this tie-break, never winning
- * over one that reports a value). Locations with no energy cost or no drop chance are never
+ * locations that pass `nodeFilter`, every node tied on two-decimal `energyPerItem`, raidable nodes
+ * before ones that must be played by hand (`manual`, tacticus-planner-apps#722), then higher
+ * `expectedGold` first (a port of V1 `CampaignsService.selectBestLocations`, which sorts
+ * `['energyPerItem', 'expectedGold']` ascending then descending — a location with no `expectedGold`
+ * sorts lowest for this tie-break, never winning over one that reports a value). Locations with no energy cost or no drop chance are never
  * selectable. Empty when the material can't be farmed at all.
  */
 export function selectFarmNodes(
@@ -63,7 +64,7 @@ export function selectFarmNodes(
  * Common materials). A goal's pinned locations are filtered like any other set; a material is only
  * filtered out when no candidate passes. `fewerRaids` (Today's "Fewer raids" quick filter) keeps only
  * the costliest per battle of the tied cheapest nodes; pinned locations are used as chosen.
- * `preferredBattleIds` (Today's "CE nodes first" quick filter) narrows the pick to those nodes when
+ * `preferredBattleIds` (the HRE mission's cheap nodes) narrows the pick to those nodes when
  * any of them passes, even at a worse energy per item; the material falls back to the usual pick
  * when none of its nodes is preferred.
  */
@@ -107,9 +108,12 @@ function pickFarmNodes(
   }
   return {
     candidates,
-    nodes: cheapest.toSorted(
-      (a, b) => (b.expectedGold ?? -1) - (a.expectedGold ?? -1)
-    ),
+    nodes: cheapest.toSorted((a, b) => {
+      const byManual = Number(a.manual ?? false) - Number(b.manual ?? false)
+      return byManual === 0
+        ? (b.expectedGold ?? -1) - (a.expectedGold ?? -1)
+        : byManual
+    }),
   }
 }
 
@@ -146,6 +150,7 @@ export function collectFarmNodes(
         dropRate: rate,
         dailyAttempts: battle.dailyAttempts,
         expectedGold: location.expectedGold,
+        ...(battle.manual ? { manual: true } : {}),
       })
     }
   }

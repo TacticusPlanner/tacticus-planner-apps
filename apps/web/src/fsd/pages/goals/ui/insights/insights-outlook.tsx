@@ -7,7 +7,7 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 
-import { formatEstimateDate, useDateLocale } from "@/shared/lib"
+import { formatEstimateDate, useDateLocale, numberFormat } from "@/shared/lib"
 import { energyIconUrl, EntityIcon } from "@/shared/ui"
 
 import type {
@@ -16,8 +16,12 @@ import type {
 } from "@/features/goal-planning"
 
 import { GoalLink } from "./insights-goal-link"
-import { criticalGoals, daysUntil, useGoalLabel } from "./insights-view"
-import type { InsightsGoalInfo } from "./insights-view"
+import {
+  criticalGoals,
+  daysUntil,
+  useGoalLabel,
+} from "../../model/insights/insights-view"
+import type { InsightsGoalInfo } from "../../model/insights/insights-view"
 
 /** The Insights headline: when the plan is done, at what energy, which goals set that date, and
  *  which goals the date leaves out and why. */
@@ -42,7 +46,7 @@ export function InsightsOutlook({
   const dateLocale = useDateLocale()
   const locale = dateLocale
   const fmt = (value: number) =>
-    new Intl.NumberFormat(i18n.resolvedLanguage).format(value)
+    numberFormat(i18n.resolvedLanguage).format(value)
   const goalLabel = useGoalLabel(goalInfoById)
   const date = formatEstimateDate(completionDate, locale)
   const critical = criticalGoals(goalOutlook)

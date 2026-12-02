@@ -31,7 +31,7 @@ import {
   ObjectiveIcon,
 } from "@/shared/ui"
 
-import type { LeaderboardBody } from "./leaderboard.view-model"
+import type { LeaderboardBody } from "../../../model/legendary-event/leaderboard/leaderboard.view-model"
 
 /** The traits a leaderboard marks after the unit's name (spec: trait markers). */
 const LEADERBOARD_TRAIT_MARKERS = ["Healer", "Mechanic"] as const
@@ -299,9 +299,11 @@ export function ObjectiveIndicator({
 export function LeaderboardEmptyBody({
   body,
   onClearFilter,
+  onClearSearch,
 }: {
   body: Exclude<LeaderboardBody<unknown>, { kind: "rows" }>
   onClearFilter: () => void
+  onClearSearch: () => void
 }) {
   const { t } = useTranslation("legendaryEvents")
   const message = {
@@ -316,6 +318,25 @@ export function LeaderboardEmptyBody({
     noneInTeams: "leaderboard-none-in-teams",
     noneMatch: "leaderboard-none-match",
   } as const
+  // No unit has the searched name: clearing the search, not the filters, brings rows back.
+  if (body.kind === "noneMatchSearch") {
+    return (
+      <EmptyState
+        actions={
+          <Button
+            data-testid="leaderboard-clear-search"
+            onClick={onClearSearch}
+            variant="outline"
+          >
+            {t("leaderboard.clearSearch")}
+          </Button>
+        }
+        description={t("leaderboard.noneMatchSearch", { query: body.query })}
+        testId="leaderboard-none-match-search"
+        variant="no-match"
+      />
+    )
+  }
   // No unit can play here at all: nothing to clear. Every other body comes from a filter.
   if (body.kind === "noEligible") {
     return (

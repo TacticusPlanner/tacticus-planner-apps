@@ -57,7 +57,8 @@ import type { GoalRow } from "@/features/goal-planning"
 import { GoalsLateNotices } from "./goals-estimates-error"
 import { GoalsPageStates } from "./goals-page-states"
 import { ProjectSelect, useProjects } from "@/entities/project"
-import { GoalsList } from ".//goals-list"
+import { GoalsList } from "./goals-list"
+import { useHoldForFirstPlan } from "../../model/goals-board/use-hold-for-first-plan"
 import { jumpToGoalRow } from "./jump-to-goal"
 import { GoalGroupSection } from "./goal-group-section"
 import { GoalsBulkControls } from "./goals-bulk-controls"
@@ -66,15 +67,15 @@ import { GoalsCreateButton } from "./goals-create-button"
 import { GoalsToolbar } from "./goals-toolbar"
 import { GoalsViewToggle } from "./goals-view-toggle"
 import { GoalsCollapseAllToggle } from "./goals-collapse-all-toggle"
-import { useGoalsView } from "./use-goals-view"
+import { useGoalsView } from "../../model/goals-board/use-goals-view"
 import { SeasonFitSelect } from "./season-fit-select"
 import {
   TARGETED_FIT,
   effectiveSeasonFitMode,
   isTargetedFitChoice,
-} from "./targeted-fit-choice"
+} from "../../model/goals-board/targeted-fit-choice"
 import { DeadlineFitHeader } from "./deadline-fit-header"
-import type { GoalFitView } from "./season-fit-copy"
+import type { GoalFitView } from "../../model/goals-board/season-fit-copy"
 import {
   orderDefaultFirst,
   useEventTargetName,
@@ -86,8 +87,8 @@ import { useEscapeToClear } from "./use-escape-to-clear"
 import { SortBlocksReorderNotice } from "./sort-blocks-reorder-notice"
 import { GoalsMoveProjectGoalsButton } from "./goals-move-project-goals-button"
 import { goalRaidDuration, useLevelRules } from "@/entities/goal-farming"
-import { buildCascadeContext } from "./goal-row-utils"
-import type { SelectedXpBook } from "./goal-row-utils"
+import { buildCascadeContext } from "../../model/goals-board/goal-row-utils"
+import type { SelectedXpBook } from "../../model/goals-board/goal-row-utils"
 import { PageTourButton } from "@/shared/tour"
 import { PageSettingsButton } from "@/shared/ui"
 import { useGoalsOverviewTutorial } from "./goals-page.tutorial"
@@ -452,7 +453,7 @@ export function GoalsPage() {
   const menuMoves = reorderAvailable
     ? goalMenuMoves(rows, priorityOrder)
     : undefined
-  const isLoading = isGoalsListLoading({
+  const membershipLoading = isGoalsListLoading({
     goalsLoading: selectedGoals.isLoading,
     tab,
     requestedProjectId: scope.requestedProjectId,
@@ -460,6 +461,13 @@ export function GoalsPage() {
     attainmentPending,
     hasCandidateGoals: filteredNonArchivedRows.length > 0,
   })
+  // Goal cards grow when the plan's estimates land, so the list waits for the first plan (briefly).
+  const holdingForPlan = useHoldForFirstPlan({
+    goalsReady: !membershipLoading && rows.length > 0,
+    planPending:
+      insightsRun.loading && stableEstimates.size === 0 && !insightsRun.isError,
+  })
+  const isLoading = membershipLoading || holdingForPlan
   const fetchError =
     selectedGoals.fetchState.status === "error"
       ? selectedGoals.fetchState.message
@@ -682,6 +690,10 @@ export function GoalsPage() {
               onSelectRange={selectRange}
               onToggleSelected={onToggleSelected}
               potentialProgress={insights.potentialProgressByGoalId}
+              progressPending={
+                insightsRun.loading &&
+                insights.potentialProgressByGoalId.size === 0
+              }
               projectRemoval={projectRemoval}
               reachedByGoalId={reachedByGoalId}
               reorderEnabled={reorderAvailable}

@@ -9,6 +9,7 @@ import {
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
 import { cn } from "@workspace/ui/lib/utils"
+import { Pressable } from "@workspace/ui/components/pressable"
 import { Lock } from "lucide-react"
 
 import { EntityIcon, HintTrigger } from "@/shared/ui"
@@ -187,7 +188,8 @@ function Portrait({
   return (
     <Tooltip open={lifted}>
       <TooltipTrigger asChild>
-        <button
+        <Pressable
+          variant="art"
           aria-label={portrait.label}
           className={cn(
             "relative inline-flex shrink-0 transition-transform duration-150 outline-none motion-reduce:transition-none",
@@ -216,7 +218,7 @@ function Portrait({
             size={compact ? "portrait-xs" : "portrait-sm"}
             src={portrait.src}
           />
-        </button>
+        </Pressable>
       </TooltipTrigger>
       <TooltipContent side="bottom">{portrait.name}</TooltipContent>
     </Tooltip>

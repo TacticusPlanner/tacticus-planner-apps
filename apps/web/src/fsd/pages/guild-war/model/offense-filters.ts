@@ -6,7 +6,8 @@ export interface OffenseFilters extends PickerFilters {
   showDeployed: boolean
 }
 
-/** Owned only starts on (only owned units can attack); deployed units start hidden. */
+/** Locked units start hidden (`ownedOnly`: only owned units can attack), shown by the page's Show
+ *  locked units switch; deployed units start hidden too. Clear filters returns here. */
 export const DEFAULT_OFFENSE_FILTERS: OffenseFilters = {
   ...defaultPickerFilters,
   ownedOnly: true,

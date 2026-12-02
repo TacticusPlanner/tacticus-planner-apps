@@ -69,6 +69,15 @@ describe("resolveEventPlannerPath", () => {
     expect(resolveEventPlannerPath(entry("ShopEvent"))).toBe("/plan/event-shop")
   })
 
+  it("opens the Survival page on the occurrence's event", () => {
+    expect(
+      resolveEventPlannerPath(
+        entry("Survival", { parameters: { survivalEventId: "december-2026" } })
+      )
+    ).toBe("/plan/survival?event=december-2026")
+    expect(resolveEventPlannerPath(entry("Survival"))).toBe("/plan/survival")
+  })
+
   it("has no link for an event without a planner page", () => {
     expect(resolveEventPlannerPath(entry("BattlePass"))).toBeUndefined()
     expect(resolveEventPlannerPath(entry("TournamentArena"))).toBeUndefined()

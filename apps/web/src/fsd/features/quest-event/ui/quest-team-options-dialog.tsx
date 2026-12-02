@@ -6,6 +6,7 @@ import { characterIcon, powerIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import {
   EntityIcon,
@@ -16,6 +17,7 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "@/shared/ui"
+import { numberFormat } from "@/shared/lib"
 
 import { questPickedPower, toggleQuestPick } from "../model/quest-team"
 import type { QuestTeam } from "../model/quest-team"
@@ -38,7 +40,7 @@ export function QuestTeamOptionsDialog({
   nameOf: (unitId: string) => string
 }) {
   const { t, i18n } = useTranslation("quest")
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const featured = team.members.find((member) => member.featured)
   const suggested = team.members
     .filter((member) => !member.featured)
@@ -150,7 +152,7 @@ function OptionRow({
   onPress?: () => void
 }) {
   const { t, i18n } = useTranslation("quest")
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const body = (
     <>
       <span className="flex w-6 shrink-0 justify-end text-xs text-muted-foreground tabular-nums">
@@ -186,15 +188,16 @@ function OptionRow({
     )
   }
   return (
-    <button
-      aria-pressed={selected}
-      className={cn(className, "interactive-surface")}
+    <Pressable
+      // Picking several, so each item is a checkbox (ui-style-guide rule 3).
+      role="checkbox"
+      aria-checked={selected}
+      className={className}
       data-testid="quest-team-option"
       data-unit={unitId}
       onClick={onPress}
-      type="button"
     >
       {body}
-    </button>
+    </Pressable>
   )
 }

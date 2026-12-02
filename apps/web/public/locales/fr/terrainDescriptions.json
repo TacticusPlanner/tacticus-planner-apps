@@ -1,0 +1,9 @@
+{
+  "Bridge": "Case accessible uniquement depuis 2 directions.",
+  "BrokenIce": "Les unités traversant de la Glace brisée doivent s'arrêter, sauf les unités volantes et implacables. Dès qu'une unité située sur de la Glace brisée est vaincue ou se déplace, cet hexagone de Glace brisée devient infranchissable pendant 2 manches.",
+  "DryBush": "Les unités dans cet hexagone reçoivent moins de coups des attaques à distance, jusqu'à un minimum de 1.\n\nLe feu a une chance de se propager dans les Hautes herbes.",
+  "Grass": "Le Terrain normal n'apporte ni avantage, ni inconvénient spécifique.",
+  "HighGround": "Les unités attaquant depuis une élévation supérieure infligent +50 % de dégâts",
+  "Swamp": "Les unités qui arrivent sur un hexagone de Fils-rasoirs interrompent leur déplacement, sauf les unités volantes et implacables. Les unités qui se trouvent dans les Fils-rasoirs subissent 50 % de dégâts supplémentaires.",
+  "Trench": "Les unités dans des Tranchées subissent moins de dégâts des attaques passant au-dessus de la bordure le leur retranchement. Ne s'applique pas aux attaques bénéficiant du trait Tir indirect. L'élévation n'a aucun effet sur les unités dans des tranchées."
+}

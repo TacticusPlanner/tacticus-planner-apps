@@ -6,7 +6,7 @@ import {
 import type { Rank, Rarity } from "@workspace/game-domain"
 
 import type { TeamRoster, TeamRosterUnit } from "@/entities/team"
-import { anyNameIncludes, normalizeSearchText } from "@/shared/lib"
+import { matchesUnitSearch, normalizeSearchText } from "@/shared/lib"
 
 /** A catalog character, with the fields the picker filters on. */
 export interface PickerCatalogCharacter {
@@ -39,6 +39,8 @@ export interface PickerUnit {
   /** Every name a search matches: the shown one and the game's other names for it. */
   searchNames: readonly string[]
   faction: string
+  /** The faction's name, which a search also matches by the start of a word ("Black"). */
+  factionName?: string
   alliance: string
   /** The roster's rarity when owned, else the catalog's starting rarity (MoWs: Common). */
   rarity: Rarity
@@ -76,12 +78,14 @@ export function buildPickerUnits({
   roster,
   nameOf,
   searchNamesOf,
+  factionNameOf,
 }: {
   characters: readonly PickerCatalogCharacter[]
   mows: readonly PickerCatalogMow[]
   roster: TeamRoster | null
   nameOf: (kind: "character" | "mow", id: string) => string
   searchNamesOf: (id: string) => readonly string[]
+  factionNameOf?: (faction: string) => string
 }): PickerUnit[] {
   const characterUnits = characters.map((character): PickerUnit => {
     const owned = roster?.characters.get(character.id)
@@ -92,6 +96,7 @@ export function buildPickerUnits({
       name,
       searchNames: [name, character.id, ...searchNamesOf(character.id)],
       faction: character.faction,
+      factionName: factionNameOf?.(character.faction),
       alliance: character.alliance,
       rarity: owned
         ? progressionRarity(owned.progression)
@@ -127,6 +132,7 @@ export function buildPickerUnits({
       name,
       searchNames: [name, mow.id, ...searchNamesOf(mow.id)],
       faction: mow.faction,
+      factionName: factionNameOf?.(mow.faction),
       alliance: mow.alliance,
       rarity: owned ? progressionRarity(owned.progression) : "Common",
       owned: roster ? owned !== undefined : undefined,
@@ -309,7 +315,13 @@ export function filterPickerUnits(
       return false
     }
     if (filters.ownedOnly && unit.owned === false) return false
-    if (needle && !anyNameIncludes(unit.searchNames, needle, locale)) {
+    if (
+      !matchesUnitSearch(
+        { names: unit.searchNames, factionName: unit.factionName },
+        needle,
+        locale
+      )
+    ) {
       return false
     }
     if (filters.faction !== null && unit.faction !== filters.faction)

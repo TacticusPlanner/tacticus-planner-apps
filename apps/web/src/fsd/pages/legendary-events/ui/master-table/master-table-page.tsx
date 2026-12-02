@@ -25,7 +25,11 @@ import type {
 } from "@/entities/legendary-event"
 import { useAnalyticsActions } from "@/shared/analytics"
 import { useTourPageSteps } from "@/shared/tour"
-import { useUnitName, useUnitSearchNames } from "@/shared/unit-name"
+import {
+  useUnitFactionName,
+  useUnitName,
+  useUnitSearchNames,
+} from "@/shared/unit-name"
 import { useUnitPowerContext } from "@/shared/unit-power"
 
 import { EmptyState, HowToRead } from "@/shared/ui"
@@ -42,12 +46,12 @@ import {
   nextMasterTableParams,
   parseMasterTableQuery,
   resolveMasterTableState,
-} from "./master-table.view-model"
+} from "../../model/master-table/master-table.view-model"
 import type {
   MasterTablePickerEvent,
   MasterTableState,
   UnitSetAvailability,
-} from "./master-table.view-model"
+} from "../../model/master-table/master-table.view-model"
 
 /** How long the search box waits after a keystroke before writing `q` to the URL. */
 const SEARCH_COMMIT_MS = 200
@@ -62,6 +66,7 @@ export function MasterTablePage() {
   const isMobile = useIsMobile()
   const unitName = useUnitName()
   const searchNamesOf = useUnitSearchNames()
+  const factionNameOf = useUnitFactionName()
   const { captureEvent } = useAnalyticsActions()
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -229,14 +234,15 @@ export function MasterTablePage() {
               q,
               nameOf,
               i18n.language,
-              searchNamesOf
+              searchNamesOf,
+              factionNameOf
             ),
             state.sort,
             nameOf,
             i18n.language
           )
         : [],
-    [table, q, state.sort, nameOf, i18n.language, searchNamesOf]
+    [table, q, state.sort, nameOf, i18n.language, searchNamesOf, factionNameOf]
   )
 
   // Recorded once every read the effective unit set and points mode depend on has settled, so

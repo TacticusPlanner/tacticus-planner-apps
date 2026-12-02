@@ -9,13 +9,14 @@ import {
 
 import { formatEstimateDate, useDateLocale } from "@/shared/lib"
 import { Checkbox } from "@workspace/ui/components/checkbox"
+import { Pressable } from "@workspace/ui/components/pressable"
 import { HintTrigger } from "@/shared/ui"
 
 import { goalRaidDuration } from "@/entities/goal-farming"
 import type { EstimateOutcome } from "@/entities/goal-farming"
 import type { GoalRow } from "@/features/goal-planning"
 import { useGoalCatalog } from "@/features/goal-planning"
-import { isInFlightStatus } from "./goal-row-utils"
+import { isInFlightStatus } from "../../model/goals-board/goal-row-utils"
 
 /** A goal's days of raids once it starts getting energy (`goalRaidDuration`): the table's Duration
  *  column, and an hourglass on the card's date line, whose tooltip says what the figure means. A goal
@@ -55,15 +56,14 @@ export function GoalDuration({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <button
+        <Pressable
           aria-label={t("goals.estimate.durationLabel", { count: duration })}
-          className="inline-flex cursor-default items-center gap-1 rounded-sm whitespace-nowrap tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="inline-flex cursor-default items-center gap-1 rounded-sm whitespace-nowrap tabular-nums"
           data-testid="goal-duration"
-          type="button"
         >
           <Hourglass aria-hidden="true" className="size-icon shrink-0" />
           {text}
-        </button>
+        </Pressable>
       </TooltipTrigger>
       <TooltipContent>{t("goals.columns.durationHelp")}</TooltipContent>
     </Tooltip>
@@ -90,7 +90,7 @@ export function EstimateCell({
   // A Blocked estimate has no date; its reasons and materials live in the Blocked badge's tooltip.
   if (estimate.status === "Blocked") return null
   // Shared with the project surfaces, which render the same date from the features layer and so
-  // cannot import it from here — see `shared/lib/format-time/format-estimate-date`, which also documents the
+  // cannot import it from here — see `shared/lib/format/format-estimate-date`, which also documents the
   // UTC parsing this value needs.
   const formattedDate = formatEstimateDate(estimate.date, dateLocale)
   // The short date's tooltip: the same day with its weekday and year.
@@ -187,9 +187,7 @@ export function GoalNameLink({
     <Tooltip>
       {/* Focusable so the tooltip stays reachable by keyboard now the name is not a button. */}
       <TooltipTrigger asChild>
-        <button className="font-medium" type="button">
-          {name}
-        </button>
+        <Pressable className="font-medium">{name}</Pressable>
       </TooltipTrigger>
       <TooltipContent>{tooltipText}</TooltipContent>
     </Tooltip>

@@ -47,12 +47,17 @@ const SAME_AS_ENGLISH = new Set([
   "summary.tokensValue",
   "summary.resultsValue",
   "attack.target",
-  "capFit.unitRarity",
   "log.notesCount",
   // "Notes" in French.
   "log.notes",
   "target.zone",
   "tour.log.title",
+  "attack.health",
+  "attack.unitHealth",
+  "attack.buffTimes",
+  "enemy.buffTimes",
+  // "Max" in German and French.
+  "enemy.healthMaxPlaceholder",
 ])
 
 describe.each(Object.entries(sources))(

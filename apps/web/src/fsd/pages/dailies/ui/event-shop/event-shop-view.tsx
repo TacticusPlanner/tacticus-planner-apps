@@ -32,8 +32,8 @@ import { ShoppingList } from "./event-shop-shopping-list"
 import { SlotSheet } from "./event-shop-slot-sheet"
 import { SlotGrid, SlotTiles } from "./event-shop-slots"
 import { useEventShopTutorial } from "./event-shop-page.tutorial"
-import type { EventShopController } from "./use-event-shop-controller"
-import { useEventShopFormat } from "./use-event-shop-format"
+import type { EventShopController } from "../../model/event-shop/use-event-shop-controller"
+import { useEventShopFormat } from "../../model/event-shop/use-event-shop-format"
 
 export interface EventShopViewProps {
   controller: EventShopController
@@ -97,7 +97,7 @@ export function EventShopView(props: EventShopViewProps) {
         {t("tabs.plan")}
         <Badge
           aria-label={t("list.toReview", { count: reviewCount })}
-          className="h-5 min-w-5 border-transparent bg-amber-500 px-1.5 text-amber-950"
+          className="h-5 min-w-5 border-transparent bg-warning-foreground px-1.5 text-background"
           data-testid="event-shop-review-badge"
         >
           {reviewCount}

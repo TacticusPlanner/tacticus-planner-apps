@@ -40,7 +40,7 @@ vi.mock("@/shared/ui", async (importOriginal) => {
   }
 })
 
-vi.mock("sonner", () => ({
+vi.mock("@workspace/ui/lib/toast", () => ({
   toast: {
     error: (message: string) => api.toastError(message),
     success: (message: string) => api.toastSuccess(message),
@@ -48,6 +48,36 @@ vi.mock("sonner", () => ({
 }))
 
 vi.mock("@/shared/tour", () => ({ useTourPageSteps: vi.fn() }))
+// The dialog's own behavior is covered by its feature tests; here it lists the units it was given.
+vi.mock("@/features/goal-planning", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/goal-planning")>()),
+  BulkGoalDialog: ({
+    open,
+    units,
+    onRemoveUnit,
+    source,
+  }: {
+    open: boolean
+    units: readonly { kind: string; unitId: string; owned: boolean }[]
+    onRemoveUnit: (key: string) => void
+    source: string
+  }) =>
+    open ? (
+      <div data-source={source} data-testid="bulk-goal-dialog">
+        {units
+          .map((unit) => `${unit.unitId}:${unit.owned ? "owned" : "new"}`)
+          .join(", ")}
+        <button
+          onClick={() =>
+            onRemoveUnit(`${units[0]?.kind ?? ""}:${units[0]?.unitId ?? ""}`)
+          }
+          type="button"
+        >
+          remove first
+        </button>
+      </div>
+    ) : null,
+}))
 vi.mock("@/features/player-data-sync", () => ({
   usePlayerDataSyncStatus: () => ({
     isSyncing: false,
@@ -88,6 +118,7 @@ const team = (id: string, overrides: Partial<Team> = {}): Team => ({
   incursionMowIds: [],
   notes: null,
   rarityCap: null,
+  survivalEventKey: null,
   issues: [],
   ...overrides,
 })
@@ -109,6 +140,38 @@ function drop(orderedIds: string[]) {
   if (!onReorder) throw new Error(`no drag list holds ${orderedIds.join(",")}`)
   act(() => onReorder(orderedIds, orderedIds[0] ?? ""))
 }
+
+/** Opens a team's "…" menu and picks one of its items. */
+async function pickTeamAction(
+  user: ReturnType<typeof userEvent.setup>,
+  teamName: string,
+  item: string
+) {
+  await user.click(
+    await screen.findByRole("button", { name: `More actions for ${teamName}` })
+  )
+  await user.click(await screen.findByRole("menuitem", { name: item }))
+}
+
+/** A synced roster with only Marneus Calgar. */
+const seedCalgar = () =>
+  seedPlayerData({
+    characters: [
+      {
+        unitId: "ultraCalgar",
+        progressionIndex: "Legendary:RedFiveStars",
+        rank: "Diamond1",
+        xp: 0,
+        xpLevel: 45,
+        shards: 0,
+        mythicShards: 0,
+        abilities: [],
+        appliedUpgradeSlots: [],
+        equippedItems: [],
+      },
+    ],
+    mows: [],
+  })
 
 describe("TeamsPage", () => {
   beforeEach(() => {
@@ -198,7 +261,7 @@ describe("TeamsPage", () => {
       const user = userEvent.setup()
       await renderPage()
       await user.click(await screen.findByTestId("teams-chip-needs-fixes"))
-      await user.click(screen.getByRole("button", { name: "Delete Team B" }))
+      await pickTeamAction(user, "Team B", "Delete team")
       await user.click(
         within(await screen.findByRole("dialog")).getByRole("button", {
           name: "Delete team",
@@ -628,7 +691,7 @@ describe("TeamsPage", () => {
         team("C", { modes: ["horde"] })
       )
 
-    it("shows each team's position and drag grip at its top left, and Edit and Delete on it, with no menu", async () => {
+    it("shows each team's position and drag grip at its top left, and its actions in a … menu", async () => {
       api.list.mockResolvedValue(abc())
       const user = userEvent.setup()
       await renderPage()
@@ -637,17 +700,18 @@ describe("TeamsPage", () => {
       expect(
         within(card).getByRole("button", { name: "Drag Team B to reorder" })
       ).toBeInTheDocument()
-      expect(
-        within(card).getByRole("button", { name: "Delete Team B" })
-      ).toBeInTheDocument()
       expect(screen.queryByRole("button", { name: "Reorder" })).toBeNull()
-      expect(screen.queryByRole("button", { name: /More actions/ })).toBeNull()
       // Like Goals cards, a tap on the card itself opens nothing; Edit does.
       await user.click(within(card).getByTestId("team-card-name"))
       expect(screen.queryByTestId("team-editor")).toBeNull()
       await user.click(
-        within(card).getByRole("button", { name: "Edit Team B" })
+        within(card).getByRole("button", { name: "More actions for Team B" })
       )
+      // No synced roster here, so Create goals is left out.
+      expect(
+        screen.getAllByRole("menuitem").map((item) => item.textContent)
+      ).toEqual(["Edit team", "Delete team"])
+      await user.click(screen.getByRole("menuitem", { name: "Edit team" }))
       expect(await screen.findByTestId("team-editor")).toBeInTheDocument()
     })
 
@@ -774,14 +838,78 @@ describe("TeamsPage", () => {
     })
   })
 
+  describe("create goals", () => {
+    it("opens Create goals on the team's characters and MoWs, without its Incursion MoWs", async () => {
+      await seedCalgar()
+      api.list.mockResolvedValue(
+        list(
+          team("A", {
+            characterIds: ["ultraCalgar", "ultraTitus"],
+            flexStartIndex: 1,
+            mowIds: ["ultraDreadnought"],
+            incursionMowIds: ["orksBigTrakk"],
+          })
+        )
+      )
+      const user = userEvent.setup()
+      await renderPage()
+      const card = await screen.findByRole("listitem", { name: "Team A" })
+      await pickTeamAction(user, "Team A", "Create goals")
+      const dialog = screen.getByTestId("bulk-goal-dialog")
+      expect(dialog).toHaveAttribute("data-source", "team")
+      expect(dialog).toHaveTextContent(
+        "ultraCalgar:owned, ultraTitus:new, ultraDreadnought:new"
+      )
+      // Removing a unit changes only the dialog's list, not the team.
+      await user.click(
+        within(dialog).getByRole("button", { name: "remove first" })
+      )
+      expect(dialog).toHaveTextContent("ultraTitus:new, ultraDreadnought:new")
+      expect(dialog).not.toHaveTextContent("ultraCalgar")
+      expect(
+        // eslint-disable-next-line testing-library/no-node-access -- a unit's list item is found by its unit id, which is not its accessible name
+        card.querySelector('li[data-unit="ultraCalgar"]')
+      ).toBeInTheDocument()
+    })
+
+    it("hides Create goals until the roster has synced", async () => {
+      api.list.mockResolvedValue(list(team("A")))
+      const user = userEvent.setup()
+      await renderPage()
+      expect(await screen.findByTestId("teams-sync-prompt")).toBeInTheDocument()
+      await user.click(
+        screen.getByRole("button", { name: "More actions for Team A" })
+      )
+      expect(screen.getByRole("menuitem", { name: "Edit team" })).toBeVisible()
+      expect(
+        screen.queryByRole("menuitem", { name: /Create goals/ })
+      ).toBeNull()
+    })
+
+    it("makes Create goals unavailable for a team with no units", async () => {
+      await seedCalgar()
+      api.list.mockResolvedValue(list(team("A", { characterIds: [] })))
+      const user = userEvent.setup()
+      await renderPage()
+      await user.click(
+        await screen.findByRole("button", { name: "More actions for Team A" })
+      )
+      const item = await screen.findByRole("menuitem", {
+        name: /Create goals/,
+      })
+      expect(item).toHaveAttribute("aria-disabled", "true")
+      expect(item).toHaveTextContent("This team has no units")
+      await user.click(item)
+      expect(screen.queryByTestId("bulk-goal-dialog")).toBeNull()
+    })
+  })
+
   describe("delete and the limit", () => {
     it("deletes nothing when the confirmation is cancelled", async () => {
       api.list.mockResolvedValue(list(team("A")))
       const user = userEvent.setup()
       await renderPage()
-      await user.click(
-        await screen.findByRole("button", { name: "Delete Team A" })
-      )
+      await pickTeamAction(user, "Team A", "Delete team")
       const dialog = await screen.findByRole("dialog")
       expect(dialog).toHaveTextContent("Delete Team A?")
       await user.click(within(dialog).getByRole("button", { name: "Cancel" }))
@@ -796,9 +924,7 @@ describe("TeamsPage", () => {
       api.remove.mockResolvedValue(undefined)
       const user = userEvent.setup()
       await renderPage()
-      await user.click(
-        await screen.findByRole("button", { name: "Delete Team A" })
-      )
+      await pickTeamAction(user, "Team A", "Delete team")
       await user.click(
         within(await screen.findByRole("dialog")).getByRole("button", {
           name: "Delete team",

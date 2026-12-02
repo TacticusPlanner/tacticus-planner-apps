@@ -12,3 +12,9 @@ export { UnitTile } from "./ui/unit-tile"
 export { UnitPortrait } from "./ui/unit-portrait"
 export { UnitRosterRow } from "./ui/unit-roster-row"
 export { forcedSummonerIds } from "./model/summoners"
+export {
+  percentileBelow,
+  statAtReference,
+  toughnessStandings,
+  type ToughnessStanding,
+} from "./model/stat-percentiles"

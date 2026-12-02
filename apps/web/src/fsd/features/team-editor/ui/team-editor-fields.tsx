@@ -1,7 +1,7 @@
 import { useId, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { NotebookPen, TriangleAlert, X } from "lucide-react"
-import { factionIcon, mowIcon, rarityIcon } from "@workspace/game-catalog"
+import { mowIcon, rarityIcon } from "@workspace/game-catalog"
 import { rarityOrder } from "@workspace/game-domain"
 import type { Rarity, UnitId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
@@ -24,7 +24,6 @@ import { cn } from "@workspace/ui/lib/utils"
 import {
   TEAM_LIMITS,
   TEAM_MODES,
-  allowedFactions,
   sharedIncursionFactions,
   teamModeIcon,
   useTeamModeLabel,
@@ -49,42 +48,8 @@ const NO_CAP = "none"
 const isExclusiveReason = (block: ModeBlock | null) =>
   block?.reason === "exclusive" || block?.reason === "exclusiveBlocked"
 
-/** The allowed factions, each with its icon, for a campaign or the chosen Incursions. */
-function FactionNote({
-  factions,
-  labelKey,
-}: {
-  factions: ReadonlySet<string> | undefined
-  labelKey: "campaign.allowed" | "incursion.allowed"
-}) {
-  const { t } = useTranslation(["teams", "factions"])
-  const labelId = useId()
-  if (!factions || factions.size === 0) return null
-  const named = [...factions]
-    .map((faction) => ({
-      faction,
-      name: t(`factions:${faction}`, { defaultValue: faction }),
-    }))
-    .toSorted((a, b) => a.name.localeCompare(b.name))
-  return (
-    <div
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground"
-      data-testid="team-allowed-factions"
-    >
-      <span id={labelId}>{t(labelKey)}</span>
-      <ul aria-labelledby={labelId} className="contents">
-        {named.map(({ faction, name }) => (
-          <li className="flex items-center gap-1" key={faction}>
-            <EntityIcon alt="" size="icon" src={factionIcon(faction)} />
-            {name}
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-/** The name, with its limits or the server's message (another team has it). */
+/** The name, with what's wrong with it once a save was tried (too short or long) or refused (taken).
+ *  The limits aren't shown up front; the input stops at the longest name. */
 export function TeamNameField({
   name,
   nameError,
@@ -98,12 +63,12 @@ export function TeamNameField({
 }) {
   const { t } = useTranslation("teams")
   const id = useId()
-  const hintId = useId()
+  const errorId = useId()
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <Label htmlFor={id}>{t("editor.name")}</Label>
       <Input
-        aria-describedby={hintId}
+        aria-describedby={nameError ? errorId : undefined}
         aria-invalid={nameError !== null}
         autoComplete="off"
         id={id}
@@ -111,19 +76,15 @@ export function TeamNameField({
         onChange={(event) => onNameChange(event.target.value)}
         value={name}
       />
-      <p
-        className={cn(
-          "text-xs",
-          nameError ? "text-destructive" : "text-muted-foreground"
-        )}
-        id={hintId}
-      >
-        {nameError ??
-          t("editor.nameHint", {
-            min: TEAM_LIMITS.minNameLength,
-            max: TEAM_LIMITS.maxNameLength,
-          })}
-      </p>
+      {nameError ? (
+        <p
+          className="text-xs text-destructive"
+          data-testid="team-name-error"
+          id={errorId}
+        >
+          {nameError}
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -295,7 +256,7 @@ export function TeamModesField({
       {sizeReason ? (
         // The lineup itself keeps these modes out: a warning, with how to fix it.
         <p
-          className="flex items-start gap-1.5 text-xs text-amber-800 dark:text-amber-400"
+          className="flex items-start gap-1.5 text-xs text-warning-foreground"
           data-testid="team-modes-size-reason"
           id={sizeReasonId}
         >
@@ -381,7 +342,33 @@ export function TeamRarityCapField({
   )
 }
 
-/** A Campaign team's campaign, or an Incursion team's Incursions; nothing for other modes. */
+/**
+ * A Survival team's event when it is missing from the game data. The event is fixed for the team
+ * and named in the editor's title, the lineup shows its featured hero and caps, and its factions
+ * sit beside the picker's search, so a known event needs nothing here.
+ */
+function TeamSurvivalField({
+  survivalEventKey,
+  facts,
+}: {
+  survivalEventKey: string
+  facts: TeamRuleFacts
+}) {
+  const { t } = useTranslation("teams")
+  if (facts.survivalEvents.has(survivalEventKey)) return null
+  return (
+    <p
+      className="text-sm text-destructive"
+      data-testid="team-survival"
+      role="alert"
+    >
+      {t("survival.unknown")}
+    </p>
+  )
+}
+
+/** A Campaign team's campaign, an Incursion team's Incursions or a Survival team's event; nothing
+ *  for other teams. */
 export function TeamContextFields({
   draft,
   facts,
@@ -421,6 +408,14 @@ export function TeamContextFields({
     container: incursionContainer,
     onOpenChange: incursionOpenChange,
   } = useOverlayPortal()
+  if (draft.survivalEventKey) {
+    return (
+      <TeamSurvivalField
+        facts={facts}
+        survivalEventKey={draft.survivalEventKey}
+      />
+    )
+  }
   if (!campaignSelected && !incursionSelected) return null
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -452,10 +447,6 @@ export function TeamContextFields({
           <p className="text-xs text-muted-foreground">
             {t("campaign.replaces")}
           </p>
-          <FactionNote
-            factions={allowedFactions(draft, facts)}
-            labelKey="campaign.allowed"
-          />
         </div>
       ) : null}
 
@@ -528,9 +519,7 @@ export function TeamContextFields({
             <p className="text-sm text-destructive">
               {t("incursion.noShared")}
             </p>
-          ) : (
-            <FactionNote factions={shared} labelKey="incursion.allowed" />
-          )}
+          ) : null}
         </div>
       ) : null}
     </div>

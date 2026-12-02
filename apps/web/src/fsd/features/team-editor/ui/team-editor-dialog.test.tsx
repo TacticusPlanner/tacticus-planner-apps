@@ -7,6 +7,7 @@ import { compareCodeUnits } from "@/shared/lib"
 import { act, render, screen, waitFor, within } from "@/test/render"
 import { seedGameCatalog, seedPlayerData } from "@/test/seed"
 import { setViewportWidth } from "@/test/viewport"
+import { survivalEventsFixture } from "@workspace/game-catalog/testing"
 
 const api = vi.hoisted(() => ({
   create: vi.fn(),
@@ -16,7 +17,7 @@ const api = vi.hoisted(() => ({
   toast: vi.fn(),
 }))
 
-vi.mock("sonner", () => ({
+vi.mock("@workspace/ui/lib/toast", () => ({
   toast: Object.assign(
     (message: string, options?: unknown) => api.toast(message, options),
     {
@@ -180,9 +181,18 @@ const savedTeam = (overrides: Partial<Team> = {}): Team => ({
   incursionMowIds: [],
   notes: null,
   rarityCap: null,
+  survivalEventKey: null,
   issues: [],
   ...overrides,
 })
+
+/** A saved Survival team for the seeded `test-survival` event. */
+const survivalTeam = (characterIds: string[]) =>
+  savedTeam({
+    name: "Survival · Test",
+    characterIds,
+    survivalEventKey: "test-survival",
+  })
 
 const onClose = vi.fn()
 
@@ -323,15 +333,25 @@ describe("TeamEditorDialog", () => {
       )
     })
 
-    it("shows the name limits, the notes count and the lineup count", async () => {
+    it("says the name's limits only once a save is tried, and counts the notes", async () => {
       const user = await openEditor()
-      expect(screen.getByText("3–40 characters")).toBeInTheDocument()
+      expect(screen.queryByText(/3.*40 characters/)).toBeNull()
+      expect(screen.queryByTestId("team-name-error")).toBeNull()
+      // The lineup counts itself, so the footer says nothing until a save is tried.
+      expect(screen.queryByTestId("team-editor-count")).toBeNull()
+      await user.click(save())
+      expect(screen.getByTestId("team-name-error")).toHaveTextContent(
+        "The name must be 3 to 40 characters."
+      )
+      expect(screen.getByLabelText("Name")).toHaveAttribute(
+        "aria-invalid",
+        "true"
+      )
+      await user.type(screen.getByLabelText("Name"), "Boss team")
+      expect(screen.queryByTestId("team-name-error")).toBeNull()
       await user.click(screen.getByTestId("team-notes-button"))
       await user.type(await screen.findByLabelText("Notes"), "Use on boss")
       expect(screen.getByText("11 / 300")).toBeInTheDocument()
-      expect(screen.getByTestId("team-editor-count")).toHaveTextContent(
-        "0 characters · 0 Machines of War"
-      )
     })
 
     it("explains why a war mode is unavailable with six core characters", async () => {
@@ -426,8 +446,9 @@ describe("TeamEditorDialog", () => {
       ).toBeNull()
       // A campaign's core character can't be made flex.
       expect(roleOption("Tigurius", "Flex")).toBeDisabled()
-      expect(screen.getByTestId("team-allowed-factions")).toHaveTextContent(
-        /Allowed factions\s*Ultramarines/
+      // The allowed factions sit beside the search, named in the chip's hint.
+      expect(screen.getByTestId("team-allowed-factions")).toHaveAccessibleName(
+        /^Allowed factions: .*Ultramarines/
       )
       expect(tile("orksNob")).toBeNull()
       expect(screen.queryByTestId("team-picker-mows")).toBeNull()
@@ -464,12 +485,9 @@ describe("TeamEditorDialog", () => {
       expect(tile("ultraCalgar")).not.toBeNull()
       expect(tile("templHelbrecht")).not.toBeNull()
       expect(tile("adeptCanoness")).toBeNull()
-      expect(screen.getByTestId("team-allowed-factions")).toHaveTextContent(
-        "Black Templars"
-      )
-      expect(screen.getByTestId("team-allowed-factions")).not.toHaveTextContent(
-        "Adepta Sororitas"
-      )
+      const factions = screen.getByTestId("team-allowed-factions")
+      expect(factions).toHaveAccessibleName(/Black Templars/)
+      expect(factions).not.toHaveAccessibleName(/Adepta Sororitas/)
       await user.click(screen.getByTestId("team-incursion-add"))
       const offered = (await screen.findAllByRole("option")).map(
         (option) => option.textContent
@@ -494,6 +512,79 @@ describe("TeamEditorDialog", () => {
         "Tson'ji"
       )
       expect(lineupIds("core")).toEqual([])
+    })
+  })
+
+  describe("Survival", () => {
+    beforeEach(async () => {
+      const [base] = survivalEventsFixture
+      await seedGameCatalog({
+        "survival-events": [
+          {
+            ...base,
+            id: "test-survival",
+            featuredCharacterId: "templHelbrecht",
+            rules: {
+              ...base?.rules,
+              allowedFactionIds: ["Ultramarines", "BlackTemplars"],
+              mowsAllowed: false,
+              maxCharacters: 2,
+            },
+          },
+        ],
+      })
+    })
+
+    it("shows the featured hero first, fixed and uncounted, with the event's caps", async () => {
+      await openEditor(survivalTeam(["ultraCalgar"]))
+      const featured = await screen.findByTestId("team-lineup-featured")
+      expect(featured).toHaveAttribute("data-unit", "templHelbrecht")
+      expect(
+        within(featured).getByRole("button", {
+          name: /always fights and isn't part of the team\. Up to 2 characters, no Machines of War\./,
+        })
+      ).toBeInTheDocument()
+      // No remove or role switch on the featured hero, and it is not in the count.
+      expect(within(featured).queryByRole("radio")).toBeNull()
+      expect(
+        screen.getByRole("region", { name: "Characters" })
+      ).toHaveTextContent("1 of 2")
+      // The event block is gone; its allowed factions sit beside the picker's search.
+      expect(screen.queryByText("Survival event")).toBeNull()
+      expect(screen.queryByTestId("team-survival")).toBeNull()
+      expect(
+        within(screen.getByTestId("team-unit-picker")).getByTestId(
+          "team-allowed-factions"
+        )
+      ).toHaveAccessibleName(/Black Templars/)
+    })
+
+    it("blocks more characters once the team is at the event's cap", async () => {
+      const user = await openEditor(survivalTeam(["ultraCalgar"]))
+      await user.click(pickButton("ultraTitus"))
+      expect(lineupIds("core")).toEqual(["ultraCalgar", "ultraTitus"])
+
+      // Full: the other tiles say why and adding does nothing; a picked tile can still be removed.
+      expect(pickButton("ultraApothecary")).toHaveAttribute(
+        "aria-disabled",
+        "true"
+      )
+      await user.click(pickButton("ultraApothecary"))
+      expect(lineupIds("core")).toEqual(["ultraCalgar", "ultraTitus"])
+      await user.click(pickButton("ultraTitus"))
+      expect(lineupIds("core")).toEqual(["ultraCalgar"])
+      expect(pickButton("ultraApothecary")).not.toHaveAttribute("aria-disabled")
+    })
+
+    it("lets a team over the cap only remove characters", async () => {
+      await openEditor(
+        survivalTeam(["ultraCalgar", "ultraTitus", "ultraApothecary"])
+      )
+      expect(pickButton("ultraTigurius")).toHaveAttribute(
+        "aria-disabled",
+        "true"
+      )
+      expect(pickButton("ultraTitus")).not.toHaveAttribute("aria-disabled")
     })
   })
 
@@ -637,19 +728,34 @@ describe("TeamEditorDialog", () => {
       expect(tile("ultraTitus")).not.toBeNull()
       expect(tile("ultraCalgar")).toBeNull()
       await user.clear(screen.getByRole("searchbox", { name: "Search units" }))
+      // A faction's name finds its units, as in goal creation; the box says just "Search".
+      expect(
+        screen.getByRole("searchbox", { name: "Search units" })
+      ).toHaveAttribute("placeholder", "Search")
+      await user.type(
+        screen.getByRole("searchbox", { name: "Search units" }),
+        "Black"
+      )
+      expect(tile("blackAbaddon")).not.toBeNull()
+      expect(tile("ultraTitus")).toBeNull()
+      await user.clear(screen.getByRole("searchbox", { name: "Search units" }))
 
-      await user.click(screen.getByRole("button", { name: "Owned only" }))
+      // Owned only is the first switch in the Filters panel, and counts in its badge.
+      await user.click(screen.getByRole("button", { name: "Filters" }))
+      await user.click(screen.getByRole("switch", { name: "Owned only" }))
       await waitFor(() => expect(tile("ultraTitus")).toBeNull())
       expect(tile("ultraCalgar")).not.toBeNull()
+      expect(screen.getByTestId("team-picker-filters-badge")).toHaveTextContent(
+        "1"
+      )
 
-      await user.click(screen.getByRole("button", { name: "Filters" }))
       await chooseOption(
         user,
         await screen.findByTestId("team-filter-faction"),
         "Ultramarines"
       )
       expect(screen.getByTestId("team-picker-filters-badge")).toHaveTextContent(
-        "1"
+        "2"
       )
     })
 
@@ -807,6 +913,7 @@ describe("TeamEditorDialog", () => {
         "name",
         "notes",
         "rarityCap",
+        "survivalEventKey",
       ])
       expect(body.rarityCap).toBe("Epic")
     })

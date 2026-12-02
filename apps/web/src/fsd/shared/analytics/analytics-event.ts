@@ -57,10 +57,11 @@ type LibraryUnitCreateGoalOpenedEvent = {
   goalType: "Unlock" | null
 }
 
-/** Collection's bulk goal creation finished a run (a first Create or a Retry failed). Counts only:
- *  the units sent, the goals they asked for, and the units whose request failed. */
-type CollectionBulkGoalsCreatedEvent = {
-  type: "collection_bulk_goals_created"
+/** Bulk goal creation finished a run (a first Create or a Retry failed), from Collection's select
+ *  mode or a team on the Teams page. Counts only: the units sent, the goals they asked for, and the
+ *  units whose request failed. */
+type BulkGoalsCreatedEvent = {
+  type: "collection_bulk_goals_created" | "team_bulk_goals_created"
   unitCount: number
   goalCount: number
   failedUnitCount: number
@@ -320,6 +321,19 @@ type HreTabViewedEvent = {
   mission: number | null
 }
 
+/** A Survival tab of Plan > Survival. */
+type SurvivalTab = "team" | "enemies" | "rewards" | "missions" | "offers"
+
+/** A Survival event's state at the time: running, upcoming, past, or not dated yet. */
+type SurvivalEventState = "running" | "upcoming" | "past" | "undated"
+
+/** Plan > Survival tab shown (once per visit, tab and event). */
+type SurvivalTabViewedEvent = {
+  type: "survival_tab_viewed"
+  tab: SurvivalTab
+  eventState: SurvivalEventState
+}
+
 /** Another HRE was picked in the event switcher. */
 type HreEventSwitchedEvent = {
   type: "hre_event_switched"
@@ -427,6 +441,13 @@ type DailyRaidsGroupingChangedEvent = {
   grouping: "upgrade" | "campaign"
 }
 
+/** The upgrade order on Today and Bonus Raids was switched on Dailies > Raids (time to finish or
+ *  rarity). It applies on that browser, so the latest event per person is their current choice. */
+type DailyRaidsSortChangedEvent = {
+  type: "daily_raids_sort_changed"
+  sort: "time" | "rarity"
+}
+
 /** How navigation search was opened: the Ctrl/⌘ K shortcut, the desktop top bar's search button,
  *  or the phone's Menu. */
 type NavigationSearchSource = "shortcut" | "topBar" | "mobileMenu"
@@ -457,6 +478,8 @@ type NavigationSearchItemSelectedEvent = {
     | "npcs"
     | "raidBosses"
     | "legendaryEvents"
+    | "items"
+    | "upgrades"
   target: string
   group: string
   position: number
@@ -522,7 +545,7 @@ export type AnalyticsEvent =
   | LegendaryEventGoalsPreviewToggledEvent
   | LegendaryEventCreateGoalOpenedEvent
   | LibraryUnitCreateGoalOpenedEvent
-  | CollectionBulkGoalsCreatedEvent
+  | BulkGoalsCreatedEvent
   | LegendaryEventUpgradeImpactExpandedEvent
   | LegendaryEventTeamSuggestionsOpenedEvent
   | LegendaryEventDepthSetEvent
@@ -546,6 +569,7 @@ export type AnalyticsEvent =
   | LegendaryEventTierListViewedEvent
   | LegendaryEventTierListUnitOpenedEvent
   | HreTabViewedEvent
+  | SurvivalTabViewedEvent
   | HreEventSwitchedEvent
   | HreObjectiveProgressChangedEvent
   | HreFoldOpenedEvent
@@ -560,6 +584,7 @@ export type AnalyticsEvent =
   | RosterCompareMetricSelectedEvent
   | RosterSnapshotManagedEvent
   | DailyRaidsGroupingChangedEvent
+  | DailyRaidsSortChangedEvent
   | NavigationSearchOpenedEvent
   | NavigationSearchItemSelectedEvent
   | NavigationSearchDismissedEvent

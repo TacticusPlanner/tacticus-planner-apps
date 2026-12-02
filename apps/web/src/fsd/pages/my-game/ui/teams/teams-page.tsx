@@ -8,7 +8,7 @@ import {
 } from "react"
 import { Link, useLocation } from "react-router"
 import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
+import { toast } from "@workspace/ui/lib/toast"
 import { Plus, RefreshCw } from "lucide-react"
 import {
   Alert,
@@ -19,12 +19,18 @@ import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
+import { Spinner } from "@workspace/ui/components/spinner"
 
+import { BulkGoalDialog, bulkUnitKey } from "@/features/goal-planning"
+import type { BulkGoalUnit } from "@/features/goal-planning"
 import { usePlayerDataSyncStatus } from "@/features/player-data-sync"
 import {
   TEAM_EDITOR_NAMESPACES,
   TeamEditorDialog,
+  useOpenTeamEditor,
+  useTeamEditorLauncher,
 } from "@/features/team-editor"
+import type { TeamEditorLauncher } from "@/features/team-editor"
 import { v1ImportReturnState } from "@/features/v1-import"
 import {
   TEAM_LIMITS,
@@ -61,19 +67,15 @@ import type {
 } from "../../model/teams-view"
 import type { TeamActions } from "./team-actions"
 import { TeamCard } from "./team-card"
-import {
-  useOpenTeamEditor,
-  useTeamEditorLauncher,
-} from "./team-editor-launcher"
-import type { TeamEditorLauncher } from "./team-editor-launcher"
 import { TeamListRow } from "./team-list-row"
 import { TeamsModeSection } from "./teams-sections"
 import { TeamsTable } from "./teams-table"
 import { TeamsToolbar } from "./teams-toolbar"
 import type { TeamsQuickFilters } from "./teams-toolbar"
 import { useTeamsTutorial } from "./teams-page.tutorial"
-import { useTeamStatus } from "./use-team-status"
-import type { TeamStatusItem } from "./use-team-status"
+import { useTeamStatus } from "../../model/teams/use-team-status"
+import type { TeamStatusItem } from "../../model/teams/use-team-status"
+import { useTeamGoalUnits } from "../../model/teams/use-team-goal-units"
 
 /** Per device, like the app's other quick filters (#638). */
 const TEAMS_MODE_STORAGE_KEY = storedPreference("teams", "mode")
@@ -93,10 +95,11 @@ function SyncPrompt() {
       <AlertDescription>
         <div className="flex flex-wrap items-center gap-3">
           <Button disabled={syncDisabled} onClick={() => syncNow()} size="sm">
-            <RefreshCw
-              aria-hidden="true"
-              className={isSyncing ? "motion-safe:animate-spin" : undefined}
-            />
+            {isSyncing ? (
+              <Spinner aria-hidden="true" />
+            ) : (
+              <RefreshCw aria-hidden="true" />
+            )}
             {t("common:nav.syncWithTacticus")}
           </Button>
           <span className="text-xs text-muted-foreground" role="status">
@@ -113,7 +116,7 @@ function TeamEditorHost({
   launcher,
   teams,
 }: {
-  launcher: TeamEditorLauncher
+  launcher: TeamEditorLauncher<{ team: Team | null }>
   teams: readonly Team[]
 }) {
   const editor = useOpenTeamEditor(launcher)
@@ -133,7 +136,7 @@ function TeamEditorHost({
       <TeamEditorDialog
         deleted={deleted}
         key={editor.key}
-        onClose={launcher.close}
+        onClose={launcher.closeTeamEditor}
         team={current ?? opened}
         teams={teams}
       />
@@ -235,7 +238,8 @@ function TeamsBody({
  * Mode and quick-filter chips, and optionally grouped by mode. As on the Goals board, every team
  * shows its position and a drag grip at its top left: dragging reorders the teams shown, among the
  * positions they hold (a filter or a section moves only its own teams). Each team shows its status
- * chips and its Edit and Delete buttons; opening it edits it too.
+ * chips and its Create goals, Edit and Delete buttons; opening it edits it too. Create goals opens
+ * the bulk goal dialog on the team's characters and Machines of War.
  */
 export function TeamsPage() {
   const { t, i18n } = useTranslation(["teams", "common"])
@@ -266,15 +270,19 @@ export function TeamsPage() {
   const [search, setSearch] = useState("")
   const deferredSearch = useDeferredValue(search)
   const [quick, setQuick] = useState<TeamsQuickFilters>(NO_QUICK_FILTERS)
-  const launcher = useTeamEditorLauncher()
+  const launcher = useTeamEditorLauncher<{ team: Team | null }>()
   const reorder = useReorderTeams()
   const remove = useDeleteTeam()
   const [deleting, setDeleting] = useState<Team | null>(null)
+  // Create goals' units, taken when it opens; removing one changes only the dialog's list.
+  const [goalUnits, setGoalUnits] = useState<readonly BulkGoalUnit[]>([])
+  const [goalsOpen, setGoalsOpen] = useState(false)
 
   const teams = useMemo(() => teamsQuery.data?.teams ?? [], [teamsQuery.data])
   const rosterData = roster.status === "ready" ? roster.data : null
   const shared = useMemo(() => sharedUnitsByTeam(teams), [teams])
   const statusOf = useTeamStatus(shared, rosterData)
+  const toGoalUnits = useTeamGoalUnits(rosterData)
   // Moves happen only among the listed teams' positions (design D5).
   const byMode = useMemo(() => filterTeamsByMode(teams, mode), [teams, mode])
   const listed = useMemo(
@@ -312,10 +320,16 @@ export function TeamsPage() {
   )
   const actions = useMemo<TeamActions>(
     () => ({
-      onEdit: (team) => launcher.open(team),
+      onEdit: (team) => launcher.openTeamEditor({ team }),
       onDelete: (team) => setDeleting(team),
+      onCreateGoals: rosterData
+        ? (team) => {
+            setGoalUnits(toGoalUnits(team) ?? [])
+            setGoalsOpen(true)
+          }
+        : undefined,
     }),
-    [launcher]
+    [launcher, rosterData, toGoalUnits]
   )
 
   const confirmDelete = () => {
@@ -343,7 +357,7 @@ export function TeamsPage() {
       layout={layout}
       mode={mode}
       needsFixesCount={needsFixesCount}
-      onCreate={() => launcher.open(null)}
+      onCreate={() => launcher.openTeamEditor({ team: null })}
       onGroupBy={setGroupBy}
       onLayout={setLayout}
       onMode={setMode}
@@ -402,7 +416,10 @@ export function TeamsPage() {
     content = (
       <EmptyState
         actions={
-          <Button onClick={() => launcher.open(null)} variant="outline">
+          <Button
+            onClick={() => launcher.openTeamEditor({ team: null })}
+            variant="outline"
+          >
             <Plus data-icon="inline-start" />
             {t("page.create")}
           </Button>
@@ -478,6 +495,18 @@ export function TeamsPage() {
       ) : null}
       {content}
       <TeamEditorHost launcher={launcher} teams={teams} />
+      <BulkGoalDialog
+        onCreated={() => setGoalUnits([])}
+        onOpenChange={setGoalsOpen}
+        onRemoveUnit={(key) =>
+          setGoalUnits((units) =>
+            units.filter((unit) => bulkUnitKey(unit) !== key)
+          )
+        }
+        open={goalsOpen}
+        source="team"
+        units={goalUnits}
+      />
       <ConfirmationDialog
         cancelLabel={t("delete.cancel")}
         confirmLabel={t("delete.confirm")}

@@ -14,6 +14,7 @@ import {
 } from "@workspace/ui/components/tooltip"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import { abilityIcon } from "@workspace/game-catalog"
 
@@ -27,13 +28,14 @@ import type { EntityIconSize } from "@/shared/ui"
 
 import type { ResourceNeed } from "@/entities/goal-farming"
 import type { GoalProgress, GoalTargetPreview } from "@/features/goal-planning"
+import { numberFormat } from "@/shared/lib"
 import { reachableCeilingLabel } from "./ceiling-marker"
-import type { GoalAbilityIds } from "./goal-ability-ids"
+import type { GoalAbilityIds } from "../../model/shared/goal-ability-ids"
 import {
   formatGenericRemainingText,
   formatGoalRemainingText,
   formatProgressTooltipText,
-} from "./goal-remaining-text"
+} from "../../model/shared/goal-remaining-text"
 import { StackedProgressBar } from "./stacked-progress-bar"
 import { UpgradeTargetMaterials } from "./upgrade-target-materials"
 
@@ -41,7 +43,7 @@ import { UpgradeTargetMaterials } from "./upgrade-target-materials"
  *  popover's per-line remaining-count clauses) — mirrors `goal-remaining-text.ts`'s own formatting so
  *  the same figure never reads "1,674" in one place and "1674" in another. */
 function formatNumber(language: string | undefined, value: number): string {
-  return new Intl.NumberFormat(language).format(value)
+  return numberFormat(language).format(value)
 }
 
 /** Rounds a 0–1 ratio to a whole percent for display without ever showing "100%" unless the ratio has
@@ -602,13 +604,12 @@ export function GoalProgressDisplay({
   const percentWithTooltip = tooltipText ? (
     <Tooltip>
       <TooltipTrigger asChild>
-        <button
+        <Pressable
           className="cursor-default"
           data-testid="goal-progress-percent"
-          type="button"
         >
           {percentLabel}
-        </button>
+        </Pressable>
       </TooltipTrigger>
       <TooltipContent data-testid="goal-remaining-text">
         {tooltipText}
@@ -658,16 +659,15 @@ export function GoalProgressDisplay({
   // The level line is one compact row, so its potential-only bar carries no footer text.
   const mobileFooter = showPotentialOnly ? null : hasExplanation ? (
     <div className="grid gap-1">
-      <button
+      <Pressable
         aria-expanded={mobileExpanded}
         className="flex items-center gap-1 text-left text-xs text-muted-foreground"
         data-testid="goal-progress-mobile-footer"
         onClick={() => setMobileExpanded((value) => !value)}
-        type="button"
       >
         {remainingText ?? t("goals.overview.progressDetails")}
         <Info className="size-icon-sm shrink-0" />
-      </button>
+      </Pressable>
       {mobileExpanded ? (
         <div data-testid="goal-progress-mobile-explanation">{explanation}</div>
       ) : null}

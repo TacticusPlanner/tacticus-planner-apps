@@ -11,6 +11,7 @@ import {
 import type { BattleId } from "@workspace/game-domain"
 
 import { PlanningSettingsDialog } from "@/entities/planning-setting"
+import { useTodayPlanJump } from "../model/today/use-today-plan-jump"
 import type { DailiesOutletContext } from "./dailies-layout"
 import { TodayControls } from "./today/today-controls"
 import { TodayDashboard } from "./today/today-dashboard"
@@ -33,18 +34,19 @@ export function TodayPage() {
     quickFilters: todayQuickFilterOptions(quickFilters),
   })
   const [raidsFilters] = useRaidsFilters()
-  // "Raidable only" is offered only when today's plan raids a manual battle, and "CE nodes first"
+  // "Raidable only" is offered only when today's plan raids a manual battle, and "CE nodes only"
   // only while a campaign event with reached nodes is running; each also while it is on.
   const ready = raids.status === "ready" ? raids : null
   const hiddenQuickFilters = [
     ...(ready?.hasManualRaids || quickFilters.includes("raidableOnly")
       ? []
       : (["raidableOnly"] as const)),
-    ...(ready?.hasActiveEventBattles || quickFilters.includes("preferEvent")
+    ...(ready?.hasActiveEventBattles || quickFilters.includes("ceNodesOnly")
       ? []
-      : (["preferEvent"] as const)),
+      : (["ceNodesOnly"] as const)),
   ]
   useTodayTutorial()
+  useTodayPlanJump(raids.status !== "loading")
   // A new project or filter set is a new Bonus raids list, so the dashboard starts over: Bonus
   // raids opens on its top 3 again instead of keeping the previous list's expansion.
   const selectionKey = JSON.stringify([

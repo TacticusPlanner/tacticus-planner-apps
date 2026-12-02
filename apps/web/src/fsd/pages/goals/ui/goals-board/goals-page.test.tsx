@@ -110,7 +110,7 @@ vi.mock("@/entities/planning-setting", async (importOriginal) => {
   }
 })
 
-vi.mock("sonner", () => ({
+vi.mock("@workspace/ui/lib/toast", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }))
 
@@ -273,7 +273,7 @@ vi.mock("@workspace/ui/hooks/use-mobile", () => ({
 
 import { MemoryRouter, useLocation, useNavigate } from "react-router"
 
-import { GoalsPage } from ".//goals-page"
+import { GoalsPage } from "./goals-page"
 import { CreateGoalLauncherProvider } from "@/features/goal-planning"
 import {
   compareCodeUnits,

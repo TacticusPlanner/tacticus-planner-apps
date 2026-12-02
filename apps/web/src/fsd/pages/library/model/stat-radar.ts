@@ -1,3 +1,5 @@
+import { percentileBelow, statAtReference } from "@/entities/unit"
+
 import type { PierceRatios } from "./pierce-ratios"
 
 /**
@@ -50,12 +52,6 @@ export type RadarCharacter = {
   rangedHits: number | null
 }
 
-// V1 `calculateStat` at Adamantine II and Mythic Wings: rank factor 1.252^17 (Diamond III) plus a
-// linear 5 per rank past it, times the star factor 1 + 0.1 × 14.
-const referenceFactor = (1.252 ** 17 + 5 * 2) * (1 + 0.1 * 14)
-
-const atReference = (base: number) => Math.round(base * referenceFactor)
-
 /**
  * Damage × hits × pierce has at most two decimals (pierce ratios are whole percentages), so this only
  * removes floating-point error, which would split equal values.
@@ -66,7 +62,7 @@ function axisValues(
   character: RadarCharacter,
   pierceRatios: PierceRatios
 ): Record<RadarAxis, number | null> {
-  const damage = atReference(character.damage)
+  const damage = statAtReference(character.damage)
   const meleeHits = character.meleeHits
   const rangedHits = character.rangedHits ?? 0
   // An unknown damage type pierces nothing, as in V1.
@@ -76,8 +72,8 @@ function axisValues(
     : null
 
   return {
-    health: atReference(character.health),
-    armour: atReference(character.armour),
+    health: statAtReference(character.health),
+    armour: statAtReference(character.armour),
     meleeVsInfiniteArmour: exactDamage(damage * meleeHits * meleePierce),
     meleeVsZeroArmour: damage * meleeHits,
     rangedVsInfiniteArmour:
@@ -86,16 +82,6 @@ function axisValues(
         : exactDamage(damage * rangedHits * rangedPierce),
     rangedVsZeroArmour: rangedPierce === null ? null : damage * rangedHits,
   }
-}
-
-/** Ties don't count as lower. */
-function percentileOf(value: number, population: readonly number[]): number {
-  if (population.length === 0) return 0
-  return (
-    (population.filter((candidate) => candidate < value).length /
-      population.length) *
-    100
-  )
 }
 
 /** Each axis's compared values (only shooters' on the ranged axes), computed once per catalog. */
@@ -125,7 +111,8 @@ export function buildStatRadar(
     return {
       axis,
       value,
-      percentile: value === null ? null : percentileOf(value, population[axis]),
+      percentile:
+        value === null ? null : percentileBelow(value, population[axis]),
     }
   })
 }

@@ -3,12 +3,13 @@ import { useTranslation } from "react-i18next"
 import { resolveShopSlotsForDay, todayDow } from "@workspace/game-catalog"
 import type { ShopDayOfWeek } from "@workspace/game-catalog"
 
+import { useUpgradesById } from "@/entities/rank-lookup"
 import { shopRewardDisplay } from "@/entities/shops/reward"
 import { combineReadStates } from "@/shared/lib"
 import { toById, useCatalogDataset } from "@/shared/local-data"
 
-import { buildLibraryShopSlots } from "../../ui/shops/library-shops.view-model"
-import type { LibraryShopSlotView } from "../../ui/shops/library-shops.view-model"
+import { buildLibraryShopSlots } from "./library-shops.view-model"
+import type { LibraryShopSlotView } from "./library-shops.view-model"
 
 export const LIBRARY_SHOP_IDS = [
   "guild",
@@ -45,14 +46,15 @@ export function useLibraryShops(): LibraryShopsViewModel {
     useCatalogDataset("shops", toById),
     useCatalogDataset("characters", toById),
     useCatalogDataset("mows", toById),
-    useCatalogDataset("equipment", toById)
+    useCatalogDataset("equipment", toById),
+    useUpgradesById()
   )
-  const [shops, characters, mows, equipment] =
+  const [shops, characters, mows, equipment, upgrades] =
     read.status === "ready" ? read.data : []
 
   // Keyed on each dataset (each referentially stable while unchanged), not on the combined tuple.
   const slots = useMemo<LibraryShopSlotView[] | null>(() => {
-    if (!shops || !characters || !mows || !equipment) return null
+    if (!shops || !characters || !mows || !equipment || !upgrades) return null
     const shop = shops.get(shopId)
     if (!shop) return []
 
@@ -61,6 +63,7 @@ export function useLibraryShops(): LibraryShopsViewModel {
       charactersById: characters,
       mowsById: mows,
       equipmentById: equipment,
+      upgradesById: upgrades,
     }
 
     return buildLibraryShopSlots(resolveShopSlotsForDay(shop, day), (offer) => {
@@ -71,7 +74,7 @@ export function useLibraryShops(): LibraryShopsViewModel {
       )
       return { label: display.label, iconUrl: display.iconUrl }
     })
-  }, [shops, characters, mows, equipment, shopId, day, t])
+  }, [shops, characters, mows, equipment, upgrades, shopId, day, t])
 
   if (read.status === "error") return { status: "error", retry: read.retry }
   if (!slots) return { status: "loading" }

@@ -23,7 +23,7 @@ import {
   upcomingEvent,
 } from "./event-shop.test-fixture"
 import { EventShopPage } from "./event-shop-page"
-import { localResetTime } from "./event-shop-name"
+import { localResetTime } from "../../model/event-shop/event-shop-name"
 
 const MISSION_TEXT: Record<string, string> = {
   "tasks.TraverseHexes":
@@ -218,7 +218,7 @@ describe("routes and page states", () => {
       "header.status.ended"
     )
     expect(screen.getByTestId("event-shop-day-13")).toHaveAttribute(
-      "aria-pressed",
+      "aria-checked",
       "true"
     )
     expect(screen.getByTestId("event-shop-add-2")).toBeEnabled()
@@ -299,7 +299,7 @@ describe("desktop", () => {
     expect(screen.getByTestId("event-shop-week-calendar")).toBeInTheDocument()
     expect(screen.getByTestId("event-shop-side-column")).toBeInTheDocument()
     expect(screen.getByTestId("event-shop-day-3")).toHaveAttribute(
-      "aria-pressed",
+      "aria-checked",
       "true"
     )
   })
@@ -399,9 +399,9 @@ describe("desktop", () => {
       within(card).queryByRole("button", { name: "slot.increase" })
     ).toBeNull()
 
-    const tick = within(card).getByRole("button", { name: "slot.tick" })
+    const tick = within(card).getByRole("checkbox", { name: "slot.tick" })
     await userEvent.click(tick)
-    expect(tick).toHaveAttribute("aria-pressed", "true")
+    expect(tick).toHaveAttribute("aria-checked", "true")
     expect(card).toHaveAttribute("data-purchase", "bought")
     await waitFor(() => expect(mutateAsync).toHaveBeenCalled())
     expect(mutateAsync).toHaveBeenLastCalledWith({
@@ -532,7 +532,7 @@ describe("desktop", () => {
   it("keeps the day in the URL and hides the calendar on Milestones", async () => {
     renderPage("/plan/event-shop/october-2026?day=8")
     expect(screen.getByTestId("event-shop-day-8")).toHaveAttribute(
-      "aria-pressed",
+      "aria-checked",
       "true"
     )
     await userEvent.click(screen.getByTestId("event-shop-day-9"))
@@ -547,8 +547,10 @@ describe("desktop", () => {
     renderPage("/plan/event-shop/october-2026?tab=missions")
     const daily = screen.getByTestId("event-shop-daily-missions")
     expect(daily).toHaveTextContent("Traverse 150 hexes with your characters")
-    expect(daily).toHaveTextContent('rewards.dailyLabel:{"count":1}')
-    expect(daily).toHaveTextContent("rewards.aDay")
+    expect(daily).toHaveTextContent("rewards.dailyLabel")
+    expect(daily).toHaveTextContent("rewards.inTotal")
+    // One mission a day: the first runs on the event's first day.
+    expect(daily).toHaveTextContent(/rewards\.missionDay:\{"day":1,/)
     const chain = screen.getByTestId("event-shop-chain-october_2026_free_1")
     expect(chain).toHaveTextContent(
       'rewards.chainLabel:{"kind":"rewards.free","count":1}'
@@ -556,7 +558,7 @@ describe("desktop", () => {
     expect(chain).toHaveTextContent(
       'rewards.step:{"position":1,"target":"7,500"}'
     )
-    expect(chain).toHaveTextContent("rewards.each")
+    expect(chain).toHaveTextContent("rewards.chainEach")
   })
 
   it("switches the week of the rewards tabs with their own week picker", async () => {
@@ -626,7 +628,7 @@ describe("needs review and the ended event", () => {
     vi.setSystemTime(Date.parse("2026-11-20T12:00:00Z"))
     setViewportWidth(390)
     renderPage("/plan/event-shop/october-2026")
-    expect(screen.queryByTestId("event-shop-still-to-buy-bar")).toBeNull()
+    expect(screen.queryByTestId("event-shop-list-total-bar")).toBeNull()
   })
 })
 
@@ -807,7 +809,60 @@ describe("shopping list", () => {
 
       expect(screen.queryByTestId("event-shop-budget")).toBeNull()
     })
+
+    it("shows the list total and the free income left on the phone bar", () => {
+      setViewportWidth(390)
+      events = [endedEvent, withIncome(750, 1000), upcomingEvent]
+      storedPlan = cart()
+      renderPage("/plan/event-shop/october-2026")
+
+      const bar = screen.getByTestId("event-shop-list-total-bar")
+      expect(bar).toHaveTextContent('list.totalBar:{"amount":"45"}')
+      expect(
+        within(bar).getByTestId("event-shop-list-total-free")
+      ).toHaveTextContent('list.freeLeft:{"amount":"1,455"}')
+    })
+
+    it("shows how far over the free income the list goes on the tablet button", () => {
+      setViewportWidth(900)
+      events = [endedEvent, withIncome(10, 5), upcomingEvent]
+      storedPlan = cart()
+      renderPage("/plan/event-shop/october-2026")
+
+      const button = screen.getByTestId("event-shop-list-button")
+      expect(button).toHaveTextContent('list.button:{"amount":"45"}')
+      expect(
+        within(button).getByTestId("event-shop-list-total-free")
+      ).toHaveTextContent('list.freeOver:{"amount":"25"}')
+    })
+
+    it("shows only the list total while a week has no income estimate", () => {
+      setViewportWidth(390)
+      storedPlan = cart()
+      renderPage("/plan/event-shop/october-2026")
+
+      expect(screen.getByTestId("event-shop-list-total-bar")).toHaveTextContent(
+        'list.totalBar:{"amount":"45"}'
+      )
+      expect(screen.queryByTestId("event-shop-list-total-free")).toBeNull()
+    })
   })
+
+  it.each([1, 3])(
+    "keeps an upcoming row's button short and names its %i planned for screen readers",
+    (quantity) => {
+      storedPlan = plan([
+        cartEntry("FRI", 2, "abilityTokenUncommon_Imperial", quantity),
+      ])
+      renderPage("/plan/event-shop/october-2026")
+
+      const button = screen.getByTestId("event-shop-row-bought-4-2")
+      expect(button).toHaveTextContent(/^list\.markBought$/)
+      expect(button).toHaveAccessibleName(
+        `slot.markBought:{"count":${quantity}}`
+      )
+    }
+  )
 
   it("marks all of today bought", async () => {
     storedPlan = plan([cartEntry("THU", 2, "abilityTokenUncommon_Imperial", 2)])
@@ -1030,10 +1085,10 @@ describe("phone", () => {
     expect(screen.getByTestId("event-shop-missions")).toBeInTheDocument()
   })
 
-  it("opens Plan from the Still to buy bar", async () => {
+  it("opens Plan from the List total bar", async () => {
     storedPlan = plan([cartEntry("FRI", 2, "abilityTokenUncommon_Imperial", 2)])
     renderPage("/plan/event-shop/october-2026")
-    await userEvent.click(screen.getByTestId("event-shop-still-to-buy-bar"))
+    await userEvent.click(screen.getByTestId("event-shop-list-total-bar"))
     expect(location()).toContain("tab=plan")
   })
 })

@@ -1,16 +1,18 @@
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@workspace/ui/components/popover"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import { NpcLevelBadge, NpcPortrait } from "@/entities/npc"
 import { DetailsSheet } from "@/shared/ui"
 
 import type { EnemyTileViewModel } from "../model/enemy-tile"
 import { EnemyDetail } from "./enemy-detail"
-import { useEnemyLabels } from "./enemy-label"
+import { useEnemyLabels } from "../model/enemy-label"
 
 /**
  * One served enemy entry of a wave (design D5): portrait, localized name, a "×N" badge when the
@@ -20,21 +22,23 @@ import { useEnemyLabels } from "./enemy-label"
 export function EnemyTile({
   tile,
   isMobile,
+  extra,
 }: {
   tile: EnemyTileViewModel
   isMobile: boolean
+  /** Shown under the enemy detail. */
+  extra?: ReactNode
 }) {
   const { t } = useTranslation("legendaryEvents")
   const { enemyName, tileLabel } = useEnemyLabels()
   const name = enemyName(tile)
   const trigger = (
-    <button
+    <Pressable
       aria-label={tileLabel(tile)}
-      className="flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg border bg-card interactive-surface p-2 text-left"
+      className="flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg border bg-card p-2 text-left"
       data-level={tile.level}
       data-npc={tile.npcId}
       data-testid="battle-enemy-tile"
-      type="button"
     >
       <NpcPortrait size="portrait-sm" name={name} variationId={tile.npcId} />
       <span className="flex min-w-0 flex-col gap-0.5">
@@ -57,7 +61,7 @@ export function EnemyTile({
           </span>
         ) : null}
       </span>
-    </button>
+    </Pressable>
   )
 
   if (isMobile) {
@@ -70,6 +74,7 @@ export function EnemyTile({
         trigger={trigger}
       >
         <EnemyDetail tile={tile} />
+        {extra}
       </DetailsSheet>
     )
   }
@@ -82,6 +87,7 @@ export function EnemyTile({
         data-testid="battle-enemy-popover"
       >
         <EnemyDetail tile={tile} />
+        {extra}
       </PopoverContent>
     </Popover>
   )

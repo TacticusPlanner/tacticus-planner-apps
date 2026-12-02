@@ -40,7 +40,11 @@ describe("shopRewardDisplay", () => {
   it("maps an upgrade reward to the upgrade-material icon", () => {
     const display = shopRewardDisplay("upgHpM001", undefined, ctx)
     expect(display.kind).toBe("upgrade")
-    expect(display.iconUrl).toContain("ui_icon_upgrade_upgHpM001")
+    // Drawn as the game does: the background plate, then the material.
+    expect(JSON.stringify(display.iconUrl)).toContain("ui_underlay_upgrades")
+    expect(JSON.stringify(display.iconUrl)).toContain(
+      "ui_icon_upgrade_upgHpM001"
+    )
   })
 
   it("maps a forge-badge reward to the rarity forge-badge asset", () => {
@@ -119,12 +123,31 @@ describe("shopRewardDisplay", () => {
     )
   })
 
+  it("names Blackstone and raid tickets and gives them the game's icons", () => {
+    expect(shopRewardDisplay("gems", undefined, ctx)).toEqual({
+      kind: "other",
+      iconUrl:
+        "/game_catalog/datamines/atlases/ui_icon_resource_gem_medium.webp",
+      label: "shops:reward.gems",
+    })
+    expect(shopRewardDisplay("raidTicket", undefined, ctx)).toEqual({
+      kind: "other",
+      iconUrl:
+        "/game_catalog/datamines/atlases/ui_icon_resource_raid_large.webp",
+      label: "shops:reward.raidTickets",
+    })
+  })
+
   it("maps a specific relic reward to the equipment item asset", () => {
     const display = shopRewardDisplay("R_Crit_Vitarus", undefined, ctx)
     expect(display.kind).toBe("equipment")
-    expect(display.iconUrl).toBe(
-      "/game_catalog/datamines/items/ui_icon_item_R_Crit_Vitarus.webp"
-    )
+    expect(display.iconUrl).toMatchObject({
+      layers: [
+        {
+          src: "/game_catalog/datamines/items/ui_icon_item_R_Crit_Vitarus.webp",
+        },
+      ],
+    })
   })
 
   it("uses the locale name for a specific equipment item", () => {
@@ -236,5 +259,29 @@ describe("shopRewardDisplay", () => {
     expect(display.iconUrl).toBe(
       "/game_catalog/datamines/atlases/ui_icon_resource_coin_small.webp"
     )
+  })
+
+  it("frames items and upgrades by their catalog rarity, with the relic frame on a relic", () => {
+    const framed: ShopRewardDisplayContext = {
+      ...ctx,
+      equipmentById: new Map([
+        [
+          "R_Crit_Vitarus",
+          { name: "Vitarus", rarity: "Mythic", isRelic: true },
+        ],
+      ]),
+      upgradesById: new Map([
+        ["upgHpM001", { rarity: "Mythic", crafted: true }],
+      ]),
+    }
+    const relic = JSON.stringify(
+      shopRewardDisplay("R_Crit_Vitarus", undefined, framed).iconUrl
+    )
+    expect(relic).toContain("ui_frame_items_mythic")
+    expect(relic).toContain("ui_frame_items_relic")
+    const upgrade = JSON.stringify(
+      shopRewardDisplay("upgHpM001", undefined, framed).iconUrl
+    )
+    expect(upgrade).toContain("ui_frame_upgrades_mythic")
   })
 })

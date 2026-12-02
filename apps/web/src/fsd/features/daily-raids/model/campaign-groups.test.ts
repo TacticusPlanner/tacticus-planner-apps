@@ -28,6 +28,39 @@ const shape = (groups: ReturnType<typeof groupScheduleByCampaign<Entry>>) =>
   }))
 
 describe("groupScheduleByCampaign", () => {
+  it("keeps each band's rows together, so a lower band never joins a higher band's campaign group", () => {
+    const bands = new Map([
+      ["A", 4],
+      ["C", 3],
+      ["B", 0],
+    ])
+    const resources = [
+      resource("A", "indo:1", "cadia:2"),
+      resource("C", "cadia:4"),
+      resource("B", "indo:3"),
+    ]
+
+    // Without bands, B (indo) joins A's cluster and shows before C.
+    expect(shape(groupScheduleByCampaign(resources, campaignOf))).toEqual([
+      { campaign: "indo", rows: ["indo:1/A", "indo:3/B"] },
+      { campaign: "cadia", rows: ["cadia:2/A", "cadia:4/C"] },
+    ])
+    expect(
+      shape(
+        groupScheduleByCampaign(
+          resources,
+          campaignOf,
+          undefined,
+          (resourceId) => bands.get(resourceId) ?? -1
+        )
+      )
+    ).toEqual([
+      { campaign: "indo", rows: ["indo:1/A"] },
+      { campaign: "cadia", rows: ["cadia:2/A", "cadia:4/C"] },
+      { campaign: "indo", rows: ["indo:3/B"] },
+    ])
+  })
+
   it("puts a cluster's locations under one header per campaign, in priority order", () => {
     // The Saim-Hann upgrades of a day: four farmed at Saim-Hann Elite, three of them also at a
     // Saim-Hann Mirror Elite node; then two Indomitus Elite upgrades; then one farmed at Saim-Hann

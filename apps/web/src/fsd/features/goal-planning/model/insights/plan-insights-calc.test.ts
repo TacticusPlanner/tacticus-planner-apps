@@ -533,6 +533,10 @@ describe("computePlanInsights", () => {
       expect(result.missing.abilityBadges).toEqual({
         Xenos: { Epic: 2 },
       })
+      // Inventory's have / need: the gross 32 beside the same 2 short.
+      expect(result.itemNeeds.abilityBadges).toEqual({
+        Xenos: { Epic: { need: 32, short: 2 } },
+      })
     })
 
     it("leaves the full need when nothing is held", () => {
@@ -610,6 +614,18 @@ describe("computePlanInsights", () => {
     expect(result.estimates.get("second")).toMatchObject({
       status: "Estimated",
       energyTotal: 20,
+    })
+    // Two crafted items asked for, the one owned covers the first goal; the second goal's base
+    // materials show as the base need.
+    expect(result.itemNeeds.upgrades.get(craftedId)).toEqual({
+      need: 2,
+      short: 1,
+      goalIds: ["first", "second"],
+    })
+    expect(result.itemNeeds.upgrades.get(baseId)).toMatchObject({
+      need: 2,
+      short: 2,
+      goalIds: ["second"],
     })
   })
 
@@ -1799,6 +1815,41 @@ describe("computePlanInsights", () => {
       expect(projectB.completionDate).toBe(
         (inGlobalRun as { date: string }).date
       )
+    })
+
+    it("dates each still-missing upgrade by when the global run farms it for the project", () => {
+      const whole = computePlanInsights({
+        levelRules,
+        ...params,
+        details,
+        priorityByGoalId,
+      })
+      const projectB = computePlanInsights({
+        levelRules,
+        ...params,
+        details,
+        priorityByGoalId,
+        scopeGoalIds: new Set(["b"]),
+      })
+
+      const [wholeMaterial] = whole.upgradeMaterials
+      expect(wholeMaterial?.plan).toMatchObject({
+        status: "Planned",
+        firstDay: 1,
+        lastDay: 2,
+        raids: 2,
+      })
+      // On its own B's material is one day of raids; in the plan it waits a day behind A.
+      const [material] = projectB.upgradeMaterials
+      expect(material?.days).toBe(1)
+      expect(material?.plan).toMatchObject({
+        status: "Planned",
+        firstDay: 2,
+        lastDay: 2,
+        doneDate: (projectB.estimates.get("b") as { date: string }).date,
+        raids: 1,
+        energy: 10,
+      })
     })
 
     it("has nothing to report for a scope holding none of the plan's goals", () => {

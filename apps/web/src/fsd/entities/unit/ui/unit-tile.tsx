@@ -25,7 +25,7 @@ import type {
 } from "../model/types"
 import { EquipmentSlot, UnownedDetails } from "./unit-parts"
 import { outlinedText, rarityColor } from "./unit-styles"
-import { usesMythicShards, useUnitTileLabel } from "./unit-tile-label"
+import { usesMythicShards, useUnitTileLabel } from "../model/unit-tile-label"
 
 /**
  * One unit of the player's collection as a game-style card: a round portrait ringed in its rarity
@@ -297,7 +297,7 @@ function OwnedDetails({
             ) : (
               <span
                 key={index}
-                className="h-6 rounded-sm border-2 border-dashed"
+                className="mx-auto size-icon-md rounded-sm border-2 border-dashed"
                 data-testid="unit-tile-empty-slot"
               />
             )

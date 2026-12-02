@@ -11,6 +11,7 @@ import {
 } from "@workspace/ui/components/select"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import {
   fmtDecimal,
@@ -306,8 +307,8 @@ function LoopCard({
       ref={ref}
     >
       <header className="flex items-center gap-1">
-        <button
-          className="flex min-w-0 flex-1 items-center gap-2 rounded-md interactive-surface p-1 text-left"
+        <Pressable
+          className="flex min-w-0 flex-1 items-center gap-2 rounded-md p-1 text-left"
           onClick={onOpen}
           type="button"
         >
@@ -333,7 +334,7 @@ function LoopCard({
               })}
             </span>
           </span>
-        </button>
+        </Pressable>
         <CaptureButton
           fileName={`loops-${card.key}`}
           label={t("capture", { name: title })}

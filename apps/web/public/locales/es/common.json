@@ -387,6 +387,8 @@
     "tabs": {
       "collection": "Colección",
       "collectionDescription": "Todos los personajes y Máquinas de Guerra, y cuánto ha progresado cada uno.",
+      "inventoryDescription": "Lo que tienes en el juego y lo que aún necesitan tus objetivos.",
+      "itemsDescription": "Tu equipo y qué equipar a continuación.",
       "onslaught": "Onslaught",
       "onslaughtDescription": "El sector y el nivel que farmeas en cada alianza.",
       "campaigns": "Campañas",
@@ -412,6 +414,14 @@
       "catalogErrorBody": "Comprueba tu conexión e inténtalo de nuevo.",
       "retry": "Reintentar",
       "factionOwned": "{{owned}} de {{total}} en tu poder",
+      "tiers": {
+        "rank": "{{from}} – {{to}}",
+        "abilities": "Niveles {{from}}–{{to}}",
+        "mows": "Máquinas de Guerra",
+        "locked": "Bloqueadas",
+        "count_one": "{{count}} unidad",
+        "count_other": "{{count}} unidades"
+      },
       "summaryFiltered": "{{owned}} de {{total}} unidades coincidentes en tu poder",
       "toolbar": {
         "label": "Buscar, ordenar y filtrar unidades",
@@ -430,8 +440,13 @@
         },
         "groupOptions": {
           "none": "Ninguno",
-          "faction": "Facción"
+          "faction": "Facción",
+          "tier": "Nivel"
         },
+        "groupHints": {
+          "tier": "Divide la lista en el tope de cada rareza según el orden: rareza, rango o nivel de habilidad."
+        },
+        "tierNeedsSort": "Los niveles están disponibles para los órdenes Rareza, Rango y Habilidades.",
         "ownedOnly": "Solo desbloqueadas",
         "hideUnownedNeedsRoster": "Para ocultar las unidades no desbloqueadas hace falta una plantilla sincronizada.",
         "filters": "Filtros",
@@ -452,6 +467,10 @@
         "searchRanks": "Buscar rangos",
         "noRanks": "Ningún rango coincide",
         "kind": "Tipo de unidad",
+        "team": "Equipo",
+        "allTeams": "Todas las unidades",
+        "searchTeams": "Buscar equipos",
+        "noTeams": "Ningún equipo coincide",
         "kindAll": "Todos los tipos",
         "character": "Personajes",
         "mow": "Máquinas de Guerra",
@@ -556,6 +575,7 @@
         "attackRange": "Alcance de ataque",
         "rangeJoin": "a",
         "clearFactions": "Quitar facciones",
+        "clearTeams": "Quitar equipos",
         "clearRarities": "Quitar rarezas",
         "clearDamageTypes": "Quitar tipos de daño",
         "clearTraits": "Quitar rasgos",
@@ -870,6 +890,7 @@
       "error": "No se pudieron cargar las incursiones de hoy.",
       "noGoals": "Aún no hay objetivos activos. Añade objetivos para planificar tus incursiones.",
       "limitReached": "Límite diario de energía alcanzado: incursiones extra:",
+      "planDone": "No queda nada en el plan de hoy: incursiones extra:",
       "openToday": "Abrir las incursiones de hoy",
       "showMore_one": "Mostrar {{count}} más",
       "showMore_other": "Mostrar {{count}} más",
@@ -900,6 +921,12 @@
     },
     "calendar": {
       "title": "Calendario de eventos"
+    },
+    "survey": {
+      "title": "Ayúdanos a dar forma a la V2",
+      "body": "Cuéntanos qué te mantiene en la V1, qué funciona en la V2 y qué deberíamos arreglar primero. Lleva entre 5 y 10 minutos.",
+      "open": "Responder la encuesta",
+      "dismiss": "Descartar"
     }
   },
   "guild": {
@@ -1501,6 +1528,8 @@
       "insightsDescription": "Recomendaciones de mejoras y campañas para tus objetivos.",
       "schedule": "Calendario",
       "scheduleDescription": "Incursiones día a día para tus objetivos activos hasta completarlos.",
+      "survival": "Supervivencia",
+      "survivalDescription": "Planifica tu equipo y tus recompensas para cada evento de Supervivencia.",
       "all": "Todos los estados",
       "toReach": "No cumplidos",
       "reached": "Alcanzados",
@@ -1626,6 +1655,9 @@
       "membershipConflict": "{{unit}} ya tiene un objetivo {{type}} activo o pausado.",
       "filterAll": "Todos los proyectos",
       "archivedProjects": "Proyectos archivados ({{count}})",
+      "reorderHint": "Arrastra un proyecto para moverlo. Cada cambio se guarda al instante.",
+      "reorderHintTouch": "Mantén pulsado un proyecto y luego arrástralo.",
+      "orderStale": "Tus proyectos cambiaron en otro dispositivo. La lista se actualizó, inténtalo de nuevo.",
       "unitGoalSummary": "{{units}} · {{goals}}",
       "completionSummary": "Listo el {{date}}",
       "summaryUnavailable": "Resumen no disponible — reintentar",
@@ -1642,6 +1674,7 @@
       "description": "Descripción",
       "color": "Color",
       "customColor": "Color personalizado",
+      "presetColors": "Colores predefinidos",
       "archive": "Archivar proyecto",
       "restore": "Restaurar proyecto",
       "delete": "Eliminar proyecto",
@@ -2335,7 +2368,9 @@
         "requiredNone": "Estos objetivos no necesitan materiales de mejora.",
         "spareNone": "Cada material de mejora que tienes lo necesita un objetivo activo.",
         "stillMissing": "faltan {{count}}",
-        "cost": "{{days}} d · {{energy}} de energía",
+        "doneBy_one": "Listo el {{date}} · {{raids}} incursión · {{energy}} de energía",
+        "doneBy_other": "Listo el {{date}} · {{raids}} incursiones · {{energy}} de energía",
+        "cantFarm": "No se puede farmear",
         "moreUnits": "+{{count}}",
         "showMore_one": "Mostrar {{count}} más",
         "showMore_other": "Mostrar {{count}} más",
@@ -3084,5 +3119,13 @@
   },
   "capture": {
     "failed": "No se pudo guardar la imagen. Inténtalo de nuevo."
+  },
+  "allowedFactions": {
+    "label": "Facciones permitidas",
+    "short": "Permitidas",
+    "more": "+{{count}}"
+  },
+  "infoPopover": {
+    "wikiLink": "Más información en la wiki"
   }
 }

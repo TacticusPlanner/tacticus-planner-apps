@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { upgradeIdSchema } from "@workspace/game-domain"
 
+import { battle, ready } from "@/test/fixtures/daily-raids"
+
 vi.mock(
   "@/features/goal-planning/model/unlock-paths/use-farm-unlock-paths",
   () => ({
@@ -42,6 +44,31 @@ vi.mock(
   })
 )
 
+// The plan run a material's details read once opened.
+vi.mock("@/features/daily-raids/model/use-daily-raids", () => ({
+  useDailyRaids: () =>
+    ready({
+      sourcesByResource: new Map([
+        ["mat2", { battleIds: [battle], shops: [] }],
+      ]),
+    }),
+}))
+
+// Material Two is a known Rare upgrade; Material One isn't in the catalog yet.
+vi.mock("@/features/goal-planning", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("@/features/goal-planning")>()
+  return {
+    ...original,
+    useGoalCatalog: () => ({
+      ...original.useGoalCatalog(),
+      upgradesById: new Map([
+        ["mat2", { id: "mat2", rarity: "Rare", crafted: false }],
+      ]),
+    }),
+  }
+})
+
 import { InsightsHoldingBack } from "./insights-holding-back"
 
 const goalInfoById = new Map([
@@ -74,6 +101,8 @@ describe("InsightsHoldingBack", () => {
           },
         ]}
         goalInfoById={goalInfoById}
+        projectId={null}
+        upgrades={[]}
       />,
       { route: "/plan/insights" }
     )
@@ -129,11 +158,82 @@ describe("InsightsHoldingBack", () => {
         blockers={[]}
         bottlenecks={[]}
         goalInfoById={goalInfoById}
+        projectId={null}
+        upgrades={[]}
       />
     )
 
     expect(
       screen.getByText("Nothing is holding these goals back.")
     ).toBeInTheDocument()
+  })
+
+  it("opens where to farm a bottleneck from its icon", async () => {
+    const user = userEvent.setup()
+    render(
+      <InsightsHoldingBack
+        blockers={[]}
+        bottlenecks={[
+          {
+            id: upgradeIdSchema.parse("mat2"),
+            label: "Material Two",
+            count: 12,
+            energyToClear: 600,
+            days: 600 / 288,
+            goalIds: ["g1"],
+          },
+        ]}
+        goalInfoById={goalInfoById}
+        projectId={null}
+        upgrades={[
+          {
+            id: upgradeIdSchema.parse("mat2"),
+            label: "Material Two",
+            rarity: "Rare",
+            required: 12,
+            missing: 12,
+            energyToClear: 600,
+            days: 600 / 288,
+            plan: { status: "Blocked", reason: "NoFarmLocation" },
+            goalIds: ["g1"],
+          },
+        ]}
+      />,
+      { route: "/plan/insights" }
+    )
+
+    await user.click(screen.getByRole("button", { name: "Material Two" }))
+    const details = await screen.findByRole("dialog", { name: "Material Two" })
+    // Where it drops, and the page's own plan line rather than the run's.
+    expect(
+      within(details).getByRole("list", { name: "Campaigns" })
+    ).toHaveTextContent("Indomitus")
+    expect(details).toHaveTextContent("In your plan: can't be farmed")
+  })
+
+  it("keeps a plain icon for a material the catalog doesn't know", () => {
+    render(
+      <InsightsHoldingBack
+        blockers={[
+          {
+            key: "NoFarmLocation:mat1",
+            reason: "NoFarmLocation",
+            resourceId: upgradeIdSchema.parse("mat1"),
+            label: "Material One",
+            remaining: 3,
+            goalIds: ["g1"],
+          },
+        ]}
+        bottlenecks={[]}
+        goalInfoById={goalInfoById}
+        projectId={null}
+        upgrades={[]}
+      />,
+      { route: "/plan/insights" }
+    )
+
+    expect(
+      screen.queryByRole("button", { name: "Material One" })
+    ).not.toBeInTheDocument()
   })
 })

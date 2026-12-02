@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from "@/test/render"
 
 const toastSuccess = vi.fn()
 const toastError = vi.fn()
-vi.mock("sonner", () => ({
+vi.mock("@workspace/ui/lib/toast", () => ({
   toast: {
     success: (...args: unknown[]) => toastSuccess(...args),
     error: (...args: unknown[]) => toastError(...args),
@@ -12,7 +12,7 @@ vi.mock("sonner", () => ({
 }))
 
 const shareCurrentLookupUrl = vi.fn()
-vi.mock("./character-lookup-share", () => ({
+vi.mock("../../model/character/character-lookup-share", () => ({
   shareCurrentLookupUrl: (...args: unknown[]) => shareCurrentLookupUrl(...args),
 }))
 

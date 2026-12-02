@@ -23,14 +23,24 @@ const options: UnitFilterOptions = {
   shardSources: ["Standard", "Elite", "none"],
 }
 
+const TEAM_IDS = ["team-a", "team-b"]
+
 function renderAt(
   entry: string,
-  { catalogLoading = false }: { catalogLoading?: boolean } = {}
+  {
+    catalogLoading = false,
+    teamIds = TEAM_IDS,
+  }: {
+    catalogLoading?: boolean
+    /** `"loading"`: the player's teams are not known yet. */
+    teamIds?: readonly string[] | "loading"
+  } = {}
 ) {
   const catalog = catalogLoading ? undefined : options
+  const teams = teamIds === "loading" ? undefined : teamIds
   return renderHook(
     () => ({
-      state: useCollectionQuery(catalog),
+      state: useCollectionQuery(catalog, teams),
       location: useLocation(),
       navigationType: useNavigationType(),
     }),
@@ -220,6 +230,46 @@ describe("useCollectionQuery", () => {
     })
     expect(result.current.state.query.factions).toEqual([])
     expect(result.current.location.search).toBe("?faction=Aeldari")
+  })
+
+  describe("teams", () => {
+    it("reads the picked teams from ?team=", () => {
+      const { result } = renderAt("/my-game/collection?team=team-b,team-a")
+      expect(result.current.state.query.teams).toEqual(["team-b", "team-a"])
+    })
+
+    it("drops a team the player no longer has and keeps the rest", () => {
+      const { result } = renderAt("/my-game/collection?team=team-a,deleted")
+      expect(result.current.state.query.teams).toEqual(["team-a"])
+      expect(result.current.location.search).toBe("?team=team-a")
+    })
+
+    it("keeps the ids as they are while the teams load", () => {
+      const { result } = renderAt("/my-game/collection?team=team-a,later", {
+        teamIds: "loading",
+      })
+      expect(result.current.state.query.teams).toEqual(["team-a", "later"])
+      expect(result.current.location.search).toBe("?team=team-a,later")
+    })
+
+    it("drops every team for a player with none", () => {
+      const { result } = renderAt("/my-game/collection?team=team-a&kind=mow", {
+        teamIds: [],
+      })
+      expect(result.current.state.query.teams).toEqual([])
+      expect(result.current.location.search).toBe("?kind=mow")
+    })
+
+    it("writes the picked teams to the URL and clears them with the other filters", () => {
+      const { result } = renderAt("/my-game/collection")
+      act(() => result.current.state.update({ teams: ["team-a", "team-b"] }))
+      expect(
+        new URLSearchParams(result.current.location.search).get("team")
+      ).toBe("team-a,team-b")
+      act(() => result.current.state.clear())
+      expect(result.current.state.query.teams).toEqual([])
+      expect(result.current.location.search).toBe("")
+    })
   })
 
   it("applies the remembered sort when the URL has none", () => {

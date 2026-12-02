@@ -10,7 +10,6 @@ import {
   TeamPickerFilterFields,
   TeamPickerGrid,
   activeFilterCount,
-  defaultPickerFilters,
   filterPickerUnits,
   pickerFilterOptions,
 } from "@/features/team-editor"
@@ -32,6 +31,7 @@ import {
   previewCharacters,
 } from "../../model/offense"
 import type { Selection } from "../../model/offense"
+import { DEFAULT_OFFENSE_FILTERS } from "../../model/offense-filters"
 import type { OffenseFilters } from "../../model/offense-filters"
 import { useGuildWarNames } from "../../model/use-guild-war-names"
 import { scrollToSection } from "./scroll-to-section"
@@ -76,9 +76,42 @@ function FilterSwitch({
   )
 }
 
+/** Show locked units and Show deployed, at the top of the Filters panel. Without a synced roster
+ *  nothing is known to be locked, so every unit shows and the switch is disabled. */
+function OffenseFilterSwitches({
+  filters,
+  onFiltersChange,
+  rosterSynced,
+}: {
+  filters: OffenseFilters
+  onFiltersChange: (patch: Partial<OffenseFilters>) => void
+  rosterSynced: boolean
+}) {
+  const { t } = useTranslation("guildWar")
+  return (
+    <>
+      <FilterSwitch
+        checked={!rosterSynced || !filters.ownedOnly}
+        disabled={!rosterSynced}
+        hint={rosterSynced ? undefined : t("units.showLockedNeedsRoster")}
+        label={t("units.showLocked")}
+        onCheckedChange={(show) => onFiltersChange({ ownedOnly: !show })}
+        testId="guild-war-show-locked"
+      />
+      <FilterSwitch
+        checked={filters.showDeployed}
+        label={t("units.showDeployed")}
+        onCheckedChange={(showDeployed) => onFiltersChange({ showDeployed })}
+        testId="guild-war-show-deployed"
+      />
+    </>
+  )
+}
+
 /**
  * The units that can attack, in the team editor's tiles capped at the defenders' rarity: a search
- * and the Filters dialog (Owned only and Show deployed at the top, then the team picker's fields),
+ * and the Filters dialog (Show locked units and Show deployed at the top, both off by default, then
+ * the team picker's fields; Clear goes back to those defaults),
  * the characters (the first 30 on desktop, 12 on phones, then Show all and, once expanded, Show
  * less; a search or filter shows every match), every Machine of War, and with Show deployed the units that already attacked,
  * dimmed and flagged with their zone. Once an attack has 5 characters (or 1 Machine of War) the
@@ -190,9 +223,11 @@ export function OffenseUnitPicker({
       usage={NO_USAGE}
     />
   )
+  // Locked units are hidden by default, so only showing them counts as a filter.
+  const showLocked = roster !== null && !filters.ownedOnly
   const filterCount =
     activeFilterCount(filters) +
-    (filters.ownedOnly ? 1 : 0) +
+    (showLocked ? 1 : 0) +
     (filters.showDeployed ? 1 : 0)
 
   return (
@@ -207,33 +242,17 @@ export function OffenseUnitPicker({
           count={filterCount}
           onClear={() =>
             onFiltersChange({
-              ...defaultPickerFilters,
+              ...DEFAULT_OFFENSE_FILTERS,
               search: filters.search,
-              showDeployed: false,
             })
           }
           size="form"
           testId="guild-war-filters"
         >
-          <FilterSwitch
-            checked={roster !== null && filters.ownedOnly}
-            disabled={roster === null}
-            hint={
-              roster === null
-                ? t("teams:picker.ownedOnlyNeedsRoster")
-                : undefined
-            }
-            label={t("teams:picker.ownedOnly")}
-            onCheckedChange={(ownedOnly) => onFiltersChange({ ownedOnly })}
-            testId="guild-war-owned-only"
-          />
-          <FilterSwitch
-            checked={filters.showDeployed}
-            label={t("guildWar:units.showDeployed")}
-            onCheckedChange={(showDeployed) =>
-              onFiltersChange({ showDeployed })
-            }
-            testId="guild-war-show-deployed"
+          <OffenseFilterSwitches
+            filters={filters}
+            onFiltersChange={onFiltersChange}
+            rosterSynced={roster !== null}
           />
           <TeamPickerFilterFields
             className="grid-cols-2"

@@ -154,7 +154,7 @@ export default defineConfig(({ command }) => {
     build: {
       // Read by scripts/bundle-budget.mjs.
       manifest: true,
-      rollupOptions: {
+      rolldownOptions: {
         // The MSAL redirect bridge (apps/web/redirect.html) is a standalone, unrouted page — it
         // needs its own build entry so `@azure/msal-browser/redirect-bridge` (a package subpath
         // export, not a browser-loadable URL) gets resolved and emitted as a real asset.

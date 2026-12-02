@@ -1,6 +1,8 @@
 {
   "season": "Temporada {{name}}",
   "level": "Nivel {{level}}",
+  "buffPerLevel": "({{step}} por nivel)",
+  "buffAtLevel2": "({{value}} en nivel 2)",
   "page": {
     "loading": "Cargando tu guerra",
     "loadError": "No se pudo cargar tu guerra.",
@@ -17,7 +19,22 @@
     "level": "Nivel del campo de batalla",
     "levelPlaceholder": "Elige un nivel",
     "levelStale": "Tu guerra cambió en otro dispositivo. Se muestra tal como está ahora.",
-    "levelFailed": "No se pudo guardar el nivel del campo de batalla. Inténtalo de nuevo."
+    "levelFailed": "No se pudo guardar el nivel del campo de batalla. Inténtalo de nuevo.",
+    "edit": "Cambiar nivel, zona o rareza",
+    "done": "Listo",
+    "cell": "{{zone}}, fila {{row}} {{side}}",
+    "sides": {
+      "left": "izquierda",
+      "middle": "centro",
+      "right": "derecha"
+    },
+    "grid": "Campo de batalla",
+    "gridHint": "La fila de abajo (0) son las trincheras del frente. Toca de nuevo la casilla elegida para quitarla.",
+    "location": "Ubicación",
+    "locationPlaceholder": "Cualquier casilla",
+    "locationCell": "Fila {{row}} {{side}}",
+    "locationAttacked": "{{location}}: {{zone}} atacada",
+    "locationNeedsZone": "Elige primero una zona"
   },
   "toolbar": {
     "label": "Nivel del campo de batalla, zona y rareza de los defensores"
@@ -28,8 +45,7 @@
     "results": "Ganados · perdidos",
     "resultsValue": "{{won}} · {{lost}}",
     "unitsLeft": "Personajes restantes",
-    "attackLog_one": "Registro de ataques ({{count}})",
-    "attackLog_other": "Registro de ataques ({{count}})"
+    "moreActions": "Más acciones de guerra"
   },
   "history": {
     "empty": "Aún no hay guerras pasadas.",
@@ -103,7 +119,11 @@
     "noResult": "Sin resultado",
     "target": "{{zone}} · {{rarity}}",
     "enemy": "Enemigo",
-    "unitLost": "{{name}} (perdida)"
+    "unitLost": "{{name}} (perdida)",
+    "health": "{{left}} / {{max}}",
+    "startedAt": "empezó con {{left}} / {{max}}",
+    "unitHealth": "{{name}}: {{health}}",
+    "buffTimes": "{{name}} ×{{count}}"
   },
   "teams": {
     "heading": "Equipos de ataque",
@@ -123,6 +143,8 @@
   "units": {
     "heading": "Unidades disponibles",
     "noRoster": "Sincroniza con Tacticus para ver las unidades con las que puedes atacar.",
+    "showLocked": "Mostrar unidades bloqueadas",
+    "showLockedNeedsRoster": "Sincroniza tu plantilla para ocultar las unidades bloqueadas.",
     "showDeployed": "Mostrar desplegadas",
     "deployed": "Desplegadas",
     "deployedIn": "Atacó en {{zone}}",
@@ -131,7 +153,8 @@
     "mowsFull_one": "{{count}} máquina de guerra elegida",
     "mowsFull_other": "{{count}} máquinas de guerra elegidas",
     "showAll": "Mostrar todos ({{count}})",
-    "showLess": "Mostrar menos"
+    "showLess": "Mostrar menos",
+    "hint": "Elige hasta 5 personajes y 1 Máquina de Guerra, y luego registra el resultado."
   },
   "select": {
     "count_one": "{{count}} seleccionada",
@@ -151,7 +174,10 @@
       "noLevel": "Elige un nivel del campo de batalla"
     },
     "noMow_one": "Sin máquina de guerra · {{count}} disponible",
-    "noMow_other": "Sin máquina de guerra · {{count}} disponibles"
+    "noMow_other": "Sin máquina de guerra · {{count}} disponibles",
+    "noMowFit_one": "Sin máquina de guerra · {{count}} encaja en el límite",
+    "noMowFit_other": "Sin máquina de guerra · {{count}} encajan en el límite",
+    "logAttack": "Registrar ataque"
   },
   "log": {
     "title": "Registrar ataque",
@@ -173,6 +199,8 @@
     "notes": "Notas",
     "notesPlaceholder": "Opcional: qué pasó, qué probar la próxima vez",
     "notesCount": "{{count}} / {{max}}",
+    "sameEnemy": "Mismo enemigo que antes",
+    "sameEnemyHint": "Los enemigos eliminados antes aparecen como eliminados antes, y su salud se mantiene.",
     "enemyDetails": "Detalles del enemigo (opcional)",
     "cancel": "Cancelar",
     "save": "Registrar ataque",
@@ -185,7 +213,9 @@
       "guildWarUnitDeployed": "Una unidad de esta alineación ya atacó en esta guerra.",
       "guildWarTokensSpent": "No quedan fichas en esta guerra.",
       "stale": "Este ataque cambió en otro dispositivo. Guarda de nuevo para reemplazarlo con tus cambios.",
-      "failed": "No se pudo registrar el ataque. Inténtalo de nuevo."
+      "failed": "No se pudo registrar el ataque. Inténtalo de nuevo.",
+      "guildWarUnknownPreviousAttack": "El ataque que este continúa ya no está en esta guerra. Desactiva «Mismo enemigo que antes» y guarda de nuevo.",
+      "guildWarPositionConflict": "Esa casilla no encaja en el campo de batalla: ahí se atacó otra zona, o esta zona no tiene casillas libres. Elige otra casilla."
     }
   },
   "enemy": {
@@ -203,7 +233,9 @@
     "stateAny": "Sin registrar",
     "states": {
       "killed": "Eliminado",
-      "damaged": "Dañado"
+      "damaged": "Dañado",
+      "killedEarlier": "Eliminado antes",
+      "untouched": "Intacto"
     },
     "buffs": "Mejoras de zona activas",
     "buffInfo": "Qué hace {{name}}",
@@ -213,10 +245,22 @@
     "previousMap": "Mapa anterior",
     "nextMap": "Mapa siguiente",
     "pickMap": "Elegir este mapa",
-    "mapPicked": "Elegido"
+    "mapPicked": "Elegido",
+    "health": "Salud",
+    "healthLeft": "Salud restante de {{name}}",
+    "healthMax": "Salud máxima de {{name}}",
+    "healthLeftPlaceholder": "Restante",
+    "healthMaxPlaceholder": "Máx.",
+    "buffCount": "Cuántas zonas dieron {{name}}",
+    "buffTimes": "×{{count}}"
+  },
+  "repeat": {
+    "banner": "Atacando de nuevo en {{zone}} · {{rarity}}. Elige tu equipo y registra el resultado: los enemigos que siguen en pie se mantienen.",
+    "cancel": "Dejar de atacar de nuevo"
   },
   "attackLog": {
     "heading": "Registro de ataques",
+    "repeat": "Atacar de nuevo",
     "edit": "Editar ataque",
     "delete": "Eliminar ataque",
     "deleteTitle": "¿Eliminar este ataque?",
@@ -224,7 +268,10 @@
     "deleteConfirm": "Eliminar ataque",
     "deleteCancel": "Cancelar",
     "deleted": "Ataque eliminado.",
-    "deleteFailed": "No se pudo eliminar el ataque. Inténtalo de nuevo."
+    "deleteFailed": "No se pudo eliminar el ataque. Inténtalo de nuevo.",
+    "chainKills_one": "{{result}}, {{count}} eliminado",
+    "chainKills_other": "{{result}}, {{count}} eliminados",
+    "chainThen": ", luego "
   },
   "startWar": {
     "action": "Empezar nueva guerra",
@@ -247,6 +294,11 @@
     "underHint": "Bajo el límite {{rarity}}: su rango encaja en un límite inferior.",
     "overHint": "Sobre el límite {{rarity}}: podrían luchar en un límite superior.",
     "unitRank": "{{name}}: {{rank}} (rango {{rarity}})",
-    "unitRarity": "{{name}}: {{rarity}}"
+    "unitAbilities": "{{name}}: habilidades {{primary}}/{{secondary}} (nivel {{rarity}})"
+  },
+  "recent": {
+    "heading": "Últimos ataques",
+    "seeAll_one": "Todos los ataques ({{count}})",
+    "seeAll_other": "Todos los ataques ({{count}})"
   }
 }

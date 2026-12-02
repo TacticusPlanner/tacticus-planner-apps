@@ -11,9 +11,9 @@
   "tabs": {
     "raids": "Raids",
     "raidsDescription": "Dépensez l'énergie du jour pour vos objectifs actifs par ordre de priorité.",
-    "hse": "ÉÉA",
+    "hse": "HSE",
     "hseDescription": "Raidez là où l'événement d'écran d'accueil en cours rapporte des points.",
-    "hre": "ÉSH",
+    "hre": "HRE",
     "hreDescription": "Raidez pour vos missions de l'événement de sortie de héros avec le moins d'énergie possible.",
     "quest": "Quêtes",
     "questDescription": "Votre score à l'Événement de Quête et la carte, les ennemis et le butin de chaque combat.",
@@ -64,7 +64,8 @@
       "refresh": "Actualiser le statut",
       "refreshing": "Actualisation…",
       "refreshFailed": "Échec de l'actualisation. Affichage du dernier statut connu.",
-      "keyRejected": "Tacticus a refusé la clé API de cette guilde. Affichage du dernier statut connu. Un chef ou co-chef doit la remplacer dans les paramètres de guilde."
+      "keyRejected": "Tacticus a refusé la clé API de cette guilde. Affichage du dernier statut connu. Un chef ou co-chef doit la remplacer dans les paramètres de guilde.",
+      "keyOwnerNotInGuild": "Le joueur dont cette guilde utilise la clé API n'est plus dans une guilde. Affichage du dernier statut connu. Un chef ou co-chef doit la remplacer dans les paramètres de guilde."
     },
     "noActiveSeason": {
       "title": "Aucune saison de Raid de guilde active",
@@ -74,6 +75,10 @@
       "title": "Clé API de guilde refusée",
       "description": "Tacticus a refusé la clé API de cette guilde, le statut du raid ne peut donc pas être mis à jour. Un chef ou co-chef doit la remplacer par une clé disposant des portées Guild et Guild Raid.",
       "action": "Ouvrir les paramètres de guilde"
+    },
+    "keyOwnerNotInGuild": {
+      "title": "Le propriétaire de la clé API de guilde a quitté la guilde",
+      "description": "Le joueur qui a créé la clé API de cette guilde n'est plus dans une guilde, le statut du raid ne peut donc pas être mis à jour. Un chef ou co-chef doit la remplacer par une clé d'un membre actuel disposant des portées Guild et Guild Raid."
     },
     "neverObserved": {
       "title": "Synchronisation du statut du Raid de guilde",
@@ -162,6 +167,42 @@
       "essential": "Essentiel",
       "noReplacement": "Aucun remplaçant défini",
       "unavailable": "Règles de variantes indisponibles — synchronisez Guild Raid Meta pour voir les remplacements."
+    },
+    "damage": {
+      "title": "Vos dégâts par attaque",
+      "target": "Cible",
+      "boss": "Boss",
+      "armour": "Armure {{value}}",
+      "armourLowered": "Armure {{value}} (au lieu de {{base}}, réduite par les primes)",
+      "block": "Bloque {{chance}} % des coups pour {{damage}}",
+      "noBlock": "Aucun blocage",
+      "attack": {
+        "melee_one": "Mêlée · {{damageType}} · {{count}} coup",
+        "melee_other": "Mêlée · {{damageType}} · {{count}} coups",
+        "ranged_one": "Distance · {{damageType}} · {{count}} coup",
+        "ranged_other": "Distance · {{damageType}} · {{count}} coups"
+      },
+      "notes": {
+        "near": "Juste au-dessus de l'armure",
+        "nearHint": "Les jets de dégâts faibles passent sous le seuil d'armure de cette cible, où un coup n'inflige que sa part de perforation.",
+        "below": "Sous l'armure",
+        "belowHint": "Chaque coup est sous le seuil d'armure de cette cible : seule la part de perforation passe, plus les critiques assez forts pour franchir le seuil.",
+        "blockLoss": "Blocage −{{percent}} %",
+        "blockLossHint": "Les blocages de cette cible retirent environ {{percent}} % des dégâts de l'attaque.",
+        "swap": "{{item}} : +{{percent}} %",
+        "swapHint": "Porter {{to}} au lieu de {{from}} (niveau {{level}}) ajoute environ {{percent}} % de dégâts par attaque contre cette cible."
+      },
+      "showAll": "Afficher les {{count}} héros",
+      "showFewer": "Afficher moins",
+      "unavailable": "Les estimations de dégâts ne sont pas encore disponibles pour ce boss.",
+      "notSynced": "Synchronisez votre effectif pour voir les dégâts de chaque héros contre ce boss.",
+      "how": {
+        "summary": "Comment les dégâts sont calculés",
+        "scope": "Une attaque normale avec la meilleure arme du héros et les objets qu'il porte, à son rang et à ses étoiles synchronisés. Les capacités, les bonus et les effets d'équipe ne sont pas comptés : servez-vous-en pour comparer les héros contre cette cible, pas pour prédire un score.",
+        "hits": "Chaque coup tire ±20 % des Dégâts, plus les dégâts critiques en cas de critique, puis perd l'armure de la cible, sans jamais descendre sous la part de perforation de l'arme. Un coup bloqué perd ensuite les dégâts de blocage de la cible. Les dégâts psychiques ne peuvent pas être bloqués.",
+        "chain": "Les critiques et les blocages s'enchaînent : un coup ne peut être critique, ou bloqué, que si le coup précédent l'a été. Une cible bloque à peu près autant de coups d'une attaque à 6 coups que d'une attaque à 2 coups, donc les héros avec peu de coups proches des dégâts de blocage perdent le plus.",
+        "swap": "Les conseils d'objets comparent les autres objets critiques de même rareté au niveau porté, et en indiquent un qui ajoute au moins 5 % contre cette cible."
+      }
     }
   },
   "project": {
@@ -284,6 +325,7 @@
         "shops": "Boutiques"
       },
       "locked": "Verrouillé",
+      "usedUp": "Épuisé aujourd’hui",
       "shopQty": "{{qty}}× pour",
       "shopPrice": "{{qty}} pour {{cost}} {{currency}}"
     },
@@ -519,15 +561,15 @@
         },
         "listButton": {
           "title": "Liste d'achats",
-          "content": "Ouvrez votre liste d'achats et la couverture. Le bouton indique ce qu'il reste à acheter et combien d'éléments sont à vérifier."
+          "content": "Ouvrez votre liste d'achats et la couverture. Le bouton indique le total de votre liste, sa comparaison avec les revenus gratuits et combien d'éléments sont à vérifier."
         },
         "planTab": {
           "title": "Liste d'achats",
           "content": "Votre liste d'achats et la couverture. Le badge compte les éléments à vérifier."
         },
-        "stillToBuy": {
-          "title": "Reste à acheter",
-          "content": "Ce que coûte encore votre plan. Touchez pour ouvrir votre plan."
+        "listTotal": {
+          "title": "Total de la liste",
+          "content": "Ce que coûte votre liste d'achats, acheté plus reste à acheter, face aux revenus gratuits de l'événement. Touchez pour ouvrir votre liste d'achats."
         },
         "coverage": {
           "title": "Couverture",
@@ -552,7 +594,7 @@
   },
   "raidsFilters": {
     "title": "Filtres",
-    "description": "S'applique à Aujourd'hui, aux raids bonus et aux onglets ÉÉA et ÉSH, pas au plan ni aux objectifs.",
+    "description": "S'applique à Aujourd'hui, aux raids bonus et aux onglets HSE et HRE, pas au plan ni aux objectifs.",
     "sections": {
       "allies": "Alliés",
       "enemies": "Ennemis",
@@ -619,6 +661,15 @@
       "campaign": "Un en-tête par campagne avec une ligne par bataille, pour rester dans une campagne. S'applique à toutes les listes de raids sur cet appareil."
     }
   },
+  "raidSort": {
+    "label": "Tri",
+    "time": "Temps restant",
+    "rarity": "Rareté",
+    "help": {
+      "time": "Les améliorations les plus longues à terminer d'abord. S'applique à Aujourd'hui et aux raids bonus sur cet appareil.",
+      "rarity": "Les fragments d'abord, puis la rareté la plus haute (de Mythique à Commun), puis le temps restant. Activez Combiner les objectifs pour trier sur tous les objectifs. Seul l'ordre change, pas ce qui est raidé."
+    }
+  },
   "quickFilters": {
     "label": "Options du plan",
     "helpLabel": "Ce que font les options du plan",
@@ -626,19 +677,19 @@
       "fewerRaids": "Moins de raids",
       "combineGoals": "Combiner les objectifs",
       "raidableOnly": "Raidables seulement",
-      "preferEvent": "Événement de campagne d'abord"
+      "ceNodesOnly": "Événement de campagne uniquement"
     },
     "help": {
       "fewerRaids": "Quand plusieurs lieux coûtent la même énergie par objet, ne raider que ceux qui coûtent le plus d'énergie par combat. Mêmes matériaux pour la même énergie, en moins de raids. Utile quand il vous reste peu de tickets de raid.",
       "combineGoals": "Combine les matériaux restants de tous les objectifs (seulement ceux du projet sélectionné s'il y en a un) et planifie les raids du jour comme s'il s'agissait d'un seul objectif : une seule liste sans groupes par objectif, les matériaux les plus longs à terminer en premier, et la priorité des objectifs est ignorée.",
       "raidableOnly": "Écarte les combats que vous ne pouvez pas encore raider (moins de 3 médailles) et raide d'autres lieux pour les mêmes matériaux. Un matériau sans lieu raidable apparaît comme bloqué.",
-      "preferEvent": "Pendant un événement de campagne, chaque matériau est farmé dans les batailles de l'événement que vous avez atteintes dès que l'une d'elles le donne, même si un autre lieu coûte moins d'énergie par objet. Plus d'énergie va aux points d'événement ; les autres matériaux sont farmés comme d'habitude."
+      "ceNodesOnly": "Raccourci pour Filtres › Lieux › Types : Standard et Extremis, les batailles de l'événement de campagne. Le désactiver vide les types."
     },
     "note": {
       "fewerRaids": "Moins de raids : les lieux à égalité qui coûtent plus d'énergie par combat sont utilisés, donc les mêmes matériaux demandent moins de raids.",
       "combineGoals": "Combiner les objectifs : les raids du jour traitent tous les objectifs comme une seule liste, les matériaux les plus longs à terminer en premier. Les dates de Plan et Objectifs suivent toujours la priorité des objectifs.",
       "raidableOnly": "Raidables seulement : les combats à jouer manuellement sont remplacés par des lieux raidables.",
-      "preferEvent": "Événement de campagne d'abord : les matériaux obtenus dans l'événement de campagne en cours sont farmés dans ses batailles."
+      "ceNodesOnly": "Événement de campagne uniquement : Filtres › Lieux › Types est sur Standard et Extremis."
     }
   },
   "hse": {
@@ -913,6 +964,11 @@
     "menu": "Options du lieu",
     "cantRaid": "Impossible de raider {{location}} ?"
   },
+  "cheaperThanElite": {
+    "badge": "Moins cher qu'en Élite",
+    "help": "{{energy}} d'énergie par objet ici, {{elite}} sur votre nœud Élite le moins cher. Les raids choisissent le moins d'énergie par objet.",
+    "wikiLink": "Énergie par butin sur le wiki Tacticus"
+  },
   "locationDetails": {
     "open": "Voir les ennemis",
     "loading": "Chargement du combat…",
@@ -979,6 +1035,10 @@
     "showMore_one": "Afficher {{count}} de plus",
     "showMore_other": "Afficher {{count}} de plus",
     "showFewer": "Afficher moins",
-    "unavailable": "Les raids du jour ne sont pas disponibles pour ce matériau."
+    "unavailable": "Les raids du jour ne sont pas disponibles pour ce matériau.",
+    "planDone_one": "Dans votre plan : terminé le {{date}} · {{raids}} raid · {{energy}} énergie",
+    "planDone_other": "Dans votre plan : terminé le {{date}} · {{raids}} raids · {{energy}} énergie",
+    "planNone": "Pas dans votre plan",
+    "planBlocked": "Dans votre plan : impossible à farmer"
   }
 }

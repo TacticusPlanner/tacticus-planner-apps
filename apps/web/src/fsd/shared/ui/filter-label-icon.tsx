@@ -2,6 +2,7 @@ import {
   battleGlyphIcon,
   campaignIcon,
   countdownIcon,
+  equipmentSlotIcon,
   factionIcon,
   gameMenuIcon,
   datamineAssetUrl,
@@ -12,6 +13,7 @@ import {
   shardIcon,
   statIcon,
   traitIcon,
+  UpgradeIcons,
 } from "@workspace/game-catalog"
 import type { GameIcon } from "@workspace/game-catalog"
 import { campaignIdSchema } from "@workspace/game-domain"
@@ -51,12 +53,21 @@ const FILTER_LABEL_ICONS = {
   damageType: [statIcon("damage")],
   trait: [traitIcon("Flying"), traitIcon("Psyker"), traitIcon("Mechanical")],
   shardSource: [shardIcon("Regular")],
+  // My Game › Teams' own art.
+  team: [gameMenuIcon("guildWar")],
   enemies: [battleGlyphIcon("kill")],
   // The game's hero count (a squad of figures): how many units a battle lets you deploy.
   deploymentSlots: [datamineAssetUrl("atlases/ui_icon_herocount.webp")],
   gameMode: [gameMenuIcon("battle")],
   runningNow: [countdownIcon()],
   campaignType: [campaignIcon(campaignIdSchema.parse("campaign1"), "Standard")],
+  upgradeStat: [statIcon("health"), statIcon("damage"), statIcon("armour")],
+  upgradeKind: [UpgradeIcons.craftedBadge],
+  itemSlot: [
+    equipmentSlotIcon("I_Crit"),
+    equipmentSlotIcon("I_Block"),
+    equipmentSlotIcon("I_Defensive"),
+  ],
 } satisfies Record<string, (GameIcon | undefined)[]>
 
 export type FilterLabelIconKind = keyof typeof FILTER_LABEL_ICONS

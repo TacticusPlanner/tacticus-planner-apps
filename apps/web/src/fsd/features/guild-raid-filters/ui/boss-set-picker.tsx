@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 import { rarityIcon } from "@workspace/game-catalog"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import type {
   GuildRaidAvailableBoss,
@@ -86,17 +87,17 @@ export function BossSetPicker({
             className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-3"
             key={row.difficulty}
           >
-            <button
+            <Pressable
               aria-label={t("guildPerformance:filters.toggleRarity", {
                 rarity: rarityName(row.difficulty),
               })}
-              className="flex items-center gap-1.5 self-start rounded-md interactive-surface p-1 text-left text-sm font-medium sm:w-28 sm:shrink-0 sm:py-2 pointer-coarse:py-2.5"
+              className="flex items-center gap-1.5 self-start rounded-md p-1 text-left text-sm font-medium sm:w-28 sm:shrink-0 sm:py-2 pointer-coarse:py-2.5"
               onClick={() => toggle(row.pairs)}
               type="button"
             >
               <EntityIcon alt="" size="icon" src={rarityIcon(row.difficulty)} />
               {rarityName(row.difficulty)}
-            </button>
+            </Pressable>
             <div className="flex min-w-0 flex-wrap gap-1.5">
               {row.pairs.map((pair) => (
                 <SetChip
@@ -129,14 +130,12 @@ function SetChip({
   const name = display.name(pair.bossId)
 
   return (
-    <button
+    <Pressable
       aria-checked={checked}
       aria-label={t("filters.setPick", { code, boss: name })}
       className={cn(
         "flex w-28 items-center gap-2 rounded-lg border p-1.5 text-left transition-colors pointer-coarse:p-2",
-        checked
-          ? "border-primary bg-primary/15"
-          : "border-border interactive-surface"
+        checked ? "border-primary bg-primary/15" : "border-border"
       )}
       onClick={onToggle}
       role="checkbox"
@@ -160,6 +159,6 @@ function SetChip({
           {name}
         </TruncatedText>
       </span>
-    </button>
+    </Pressable>
   )
 }

@@ -4,7 +4,7 @@ import { gameMenuIcon } from "@workspace/game-catalog"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Spinner } from "@workspace/ui/components/spinner"
 
-import { formatRelativeTime, useDateLocale } from "@/shared/lib"
+import { dateTimeFormat, formatRelativeTime, useDateLocale } from "@/shared/lib"
 import { EntityIcon, EventIcon } from "@/shared/ui"
 
 import { homeScreenEventInstanceKey } from "../../model/select-active-home-screen-event"
@@ -13,7 +13,7 @@ import type {
   HomeScreenEventInstance,
 } from "../../model/select-active-home-screen-event"
 import type { ActiveHomeScreenEventState } from "../../model/use-active-home-screen-event"
-import { useHomeScreenEventName } from "./use-home-screen-event-name"
+import { useHomeScreenEventName } from "../../model/home-screen-event/use-home-screen-event-name"
 
 /**
  * What the HSE tab says about the shown instance: a running one (name, remaining time, whether it
@@ -32,10 +32,10 @@ export function EventStatusLine({
   const dateLocale = useDateLocale()
   const eventName = useHomeScreenEventName()
   const formatDate = (ms: number) =>
-    new Date(ms).toLocaleString(dateLocale, {
+    dateTimeFormat(dateLocale, {
       dateStyle: "medium",
       timeStyle: "short",
-    })
+    }).format(ms)
 
   if (state.status === "loading") {
     return (

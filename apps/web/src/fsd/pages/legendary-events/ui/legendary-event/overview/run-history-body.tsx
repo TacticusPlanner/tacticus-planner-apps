@@ -18,10 +18,11 @@ import type {
 } from "../../../lib/run-history"
 import { EntityIcon } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
+import { numberFormat } from "@/shared/lib"
 
-import { RUN_COUNT } from "./last-run.view-model"
+import { RUN_COUNT } from "../../../model/legendary-event/overview/last-run.view-model"
 import { RunHistoryDeltas } from "./run-history-deltas"
-import { useRunDate } from "./use-run-date"
+import { useRunDate } from "../../../model/legendary-event/overview/use-run-date"
 
 /** One record's history (the Last run card and each Earlier runs entry): run, date and event
  *  points, the lanes with their teams, then the roster changes since. */
@@ -35,7 +36,7 @@ export function RunHistoryBody({
   since: "last" | "then"
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const date = useRunDate(history.progressAt)
   return (
     <div className="flex min-w-0 flex-col gap-4" data-testid="last-run-body">
@@ -93,7 +94,7 @@ function LaneHistory({
   showTeams: boolean
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const [open, setOpen] = useState(false)
   const teamsId = useId()
   const laneName = t(`lanes.${lane.laneId}`)

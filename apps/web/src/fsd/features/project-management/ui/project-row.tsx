@@ -3,7 +3,10 @@ import { useTranslation } from "react-i18next"
 import {
   Archive,
   ArchiveRestore,
+  ArrowDown,
+  ArrowUp,
   ArrowUpDown,
+  ArrowUpToLine,
   ListChecks,
   MoreHorizontal,
   Pencil,
@@ -16,9 +19,12 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
+import type { LucideIcon } from "lucide-react"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Pressable } from "@workspace/ui/components/pressable"
 import { ProjectColorDot } from "@/entities/project"
 import type { ProjectSummary } from "@/entities/project"
 import type { PortraitUnit } from "../model/project-unit-portraits"
@@ -28,6 +34,20 @@ import { ProjectUnitPortraits } from "./project-unit-portraits"
 import { unitGoalSummaryText } from "../model/unit-goal-summary"
 import type { ProjectCardFitCount } from "./project-fit-count"
 import { ProjectStatusLine } from "./project-status-line"
+import type { ProjectMoveDirection } from "../model/project-order"
+
+const MOVE_LABEL_KEYS = {
+  top: "goals.actions.moveToTop",
+  up: "goals.actions.moveUp",
+  down: "goals.actions.moveDown",
+} as const satisfies Record<ProjectMoveDirection, string>
+
+/** The same icons the goal row menu uses for the same moves. */
+const MOVE_ICONS: Record<ProjectMoveDirection, LucideIcon> = {
+  top: ArrowUpToLine,
+  up: ArrowUp,
+  down: ArrowDown,
+}
 
 type Props = {
   project: ProjectSummary
@@ -46,6 +66,11 @@ type Props = {
   summary?: ProjectCardSummary
   /** The deadline fit count beside the target chip (project-deadline-fit); absent shows none. */
   fitCount?: ProjectCardFitCount
+  /** The list moves its menu offers (Move to top / up / down); absent or empty offers none. */
+  moves?: readonly ProjectMoveDirection[]
+  onMove?: (direction: ProjectMoveDirection) => void
+  /** While a reorder saves, the moves are disabled. */
+  movePending?: boolean
 }
 
 export type ProjectCardSummary =
@@ -88,6 +113,9 @@ export function ProjectRow({
   onSelect,
   summary,
   fitCount,
+  moves,
+  onMove,
+  movePending = false,
 }: Props) {
   const { t } = useTranslation()
   const archived = project.status === "Archived"
@@ -134,13 +162,12 @@ export function ProjectRow({
     >
       <div className="min-w-0 flex-1">
         {onSelect ? (
-          <button
-            className="flex w-full min-w-0 cursor-pointer items-start gap-3 rounded-xl text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          <Pressable
+            className="flex w-full min-w-0 cursor-pointer items-start gap-3 rounded-xl text-left"
             onClick={onSelect}
-            type="button"
           >
             {projectContent}
-          </button>
+          </Pressable>
         ) : (
           <div className="flex min-w-0 items-start gap-3">{projectContent}</div>
         )}
@@ -158,13 +185,13 @@ export function ProjectRow({
           </div>
         ) : null}
         {summary?.status === "error" ? (
-          <button
-            className="mt-2 ml-7 text-sm text-destructive underline"
+          <Button
+            variant="link"
+            className="mt-2 ml-7 h-auto rounded-sm p-0 text-sm font-normal whitespace-normal text-destructive underline"
             onClick={summary.retry}
-            type="button"
           >
             {t("goals.project.summaryUnavailable")}
-          </button>
+          </Button>
         ) : null}
       </div>
 
@@ -217,6 +244,12 @@ export function ProjectRow({
                 </span>
               </DropdownMenuItem>
             ) : null}
+            <ProjectMoveItems
+              disabled={movePending}
+              moves={moves}
+              onMove={onMove}
+              projectId={project.projectId}
+            />
             <DropdownMenuItem
               data-testid={`project-row-edit-${project.projectId}`}
               onSelect={() => onEdit(project)}
@@ -278,5 +311,41 @@ export function ProjectRow({
         )}
       </div>
     </li>
+  )
+}
+
+/** Move to top / up / down in the row menu (project-order), between separators; nothing when none applies. */
+function ProjectMoveItems({
+  projectId,
+  moves,
+  onMove,
+  disabled,
+}: {
+  projectId: string
+  moves?: readonly ProjectMoveDirection[]
+  onMove?: (direction: ProjectMoveDirection) => void
+  disabled: boolean
+}) {
+  const { t } = useTranslation()
+  if (!onMove || !moves || moves.length === 0) return null
+  return (
+    <>
+      <DropdownMenuSeparator />
+      {moves.map((direction) => {
+        const Icon = MOVE_ICONS[direction]
+        return (
+          <DropdownMenuItem
+            data-testid={`project-row-move-${direction}-${projectId}`}
+            disabled={disabled}
+            key={direction}
+            onSelect={() => onMove(direction)}
+          >
+            <Icon />
+            {t(MOVE_LABEL_KEYS[direction])}
+          </DropdownMenuItem>
+        )
+      })}
+      <DropdownMenuSeparator />
+    </>
   )
 }

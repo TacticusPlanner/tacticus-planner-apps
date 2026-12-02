@@ -3,16 +3,18 @@ import { ArrowDown } from "lucide-react"
 import { characterIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
 import { cn } from "@workspace/ui/lib/utils"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import type {
   MasterTableRow,
   MasterTableUnitSet,
 } from "@/entities/legendary-event"
 import { EntityIcon } from "@/shared/ui"
+import { numberFormat } from "@/shared/lib"
 
 import { MasterTableUnit } from "./master-table-parts"
-import { useCellLanes } from "./use-cell-lanes"
-import { rowDetailTotal } from "./master-table.view-model"
+import { useCellLanes } from "../../model/master-table/use-cell-lanes"
+import { rowDetailTotal } from "../../model/master-table/master-table.view-model"
 
 /** What an event without teams shows in In teams instead of zeros. */
 const NO_TEAMS = "—"
@@ -44,7 +46,7 @@ export function MasterTableTable({
   eventName: (eventId: string) => string
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const lanesOf = useCellLanes()
   const detailLabel =
     unitSet === "inTeams"
@@ -62,17 +64,16 @@ export function MasterTableTable({
       colSpan={2}
       scope="colgroup"
     >
-      <button
+      <Pressable
         className="inline-flex items-center gap-2 rounded-md hover:text-foreground"
         data-testid={testId}
         onClick={() => onSortChange(key)}
-        type="button"
       >
         {label}
         {sort === key ? (
           <ArrowDown aria-hidden="true" className="size-icon-sm" />
         ) : null}
-      </button>
+      </Pressable>
     </th>
   )
 

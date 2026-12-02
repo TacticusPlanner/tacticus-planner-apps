@@ -18,6 +18,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import {
   LEGENDARY_EVENT_LANE_IDS,
@@ -35,26 +36,27 @@ import type {
 } from "@/entities/legendary-event"
 import { laneTeams } from "@/features/legendary-event-plan"
 import { useUnitName } from "@/shared/unit-name"
+import { numberFormat } from "@/shared/lib"
 
 import type {
   ProgressGridViewModel,
   ReadValue,
-} from "../legendary-event-page.view-model"
-import { rosterMap } from "../teams/teams.view-model"
+} from "../../../model/legendary-event/legendary-event-page.view-model"
+import { rosterMap } from "../../../model/legendary-event/teams/teams.view-model"
 import type {
   TeamPowerSource,
   TeamsSectionState,
-} from "../teams/teams.view-model"
+} from "../../../model/legendary-event/teams/teams.view-model"
 
 import {
   buildEventBoardLane,
   buildEventBoardTable,
-} from "./event-board.view-model"
+} from "../../../model/legendary-event/overview/event-board.view-model"
 import type {
   EventBoardLane,
   EventBoardObjective,
   EventBoardTableColumn,
-} from "./event-board.view-model"
+} from "../../../model/legendary-event/overview/event-board.view-model"
 
 /** The best-five line: V1 drew a dashed rule under the fifth unit of every column. */
 const TEAM_LINE = 5
@@ -616,7 +618,7 @@ function ObjectiveHeading({
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const objectiveLabel = useObjectiveLabel()
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const merged = entries.length > 1
   return (
     <div
@@ -640,17 +642,18 @@ function ObjectiveHeading({
         return (
           <Tooltip key={entry.objective.index}>
             <TooltipTrigger asChild disableTouchToggle>
-              <button
-                aria-pressed={isSelected}
+              <Pressable
+                // Picking several, so each item is a checkbox (ui-style-guide rule 3).
+                role="checkbox"
+                aria-checked={isSelected}
                 className={cn(
-                  "relative flex min-w-0 flex-col items-center gap-0.5 rounded-md border border-transparent interactive-surface px-0.5 py-1 text-center",
+                  "relative flex min-w-0 flex-col items-center gap-0.5 rounded-md border border-transparent px-0.5 py-1 text-center",
                   uncovered && "border-dashed border-muted-foreground/60",
                   isSelected && "bg-primary/15"
                 )}
                 data-testid="event-board-objective"
                 data-uncovered={uncovered ? "true" : undefined}
                 onClick={() => onToggle(entry.objective.index)}
-                type="button"
               >
                 {isSelected ? (
                   <Check
@@ -678,7 +681,7 @@ function ObjectiveHeading({
                     {t("eventBoard.noTeam")}
                   </span>
                 ) : null}
-              </button>
+              </Pressable>
             </TooltipTrigger>
             <TooltipContent>
               {[label, cleared, uncovered ? t("eventBoard.noTeam") : ""]

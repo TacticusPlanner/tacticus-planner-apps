@@ -44,7 +44,7 @@ vi.mock("../shared/goal-resource-chips", () => ({
   },
 }))
 
-vi.mock("../shared/use-goal-resource-chips", () => ({
+vi.mock("../../model/shared/use-goal-resource-chips", () => ({
   useGoalResourceChips: () => [],
 }))
 
@@ -64,7 +64,7 @@ vi.mock(
 )
 
 import type { GoalRow, useGoalActions } from "@/features/goal-planning"
-import { GoalsList } from ".//goals-list"
+import { GoalsList } from "./goals-list"
 
 const ROWS = 30
 const rows: GoalRow[] = Array.from({ length: ROWS }, (_, i) => ({

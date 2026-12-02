@@ -38,4 +38,7 @@ export interface Battle {
   // catalog's CampaignDenormalizer.DailyAttemptsForType). Shared across every material/shard farmed
   // from the same node within one simulated day (see estimate.ts's spendDay).
   dailyAttempts: number
+  // Must be played by hand today (the frontier battle, or one saved with fewer than 3 medals). Set
+  // only by Dailies › Raids; the node pick ranks such a battle after a raidable one it ties with.
+  manual?: boolean
 }

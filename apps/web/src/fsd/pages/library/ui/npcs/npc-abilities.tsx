@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { ChevronDown } from "lucide-react"
 import { abilityIcon } from "@workspace/game-catalog"
 import { cn } from "@workspace/ui/lib/utils"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import type { Rarity } from "@workspace/game-domain"
 
@@ -10,7 +11,7 @@ import { useNpcAbilityText } from "@/entities/npc"
 import { AbilityText, rulesTextPending } from "@/shared/ability-text"
 import { EntityIcon } from "@/shared/ui"
 
-import { RulesTextNote } from "../unit/rules-text-note"
+import { RulesTextNote } from "@/widgets/ability-panel"
 
 /**
  * The variation's abilities as name + icon chips in an Active / Passive column pair — 81% of units
@@ -70,11 +71,10 @@ function AbilityChip({
 
   return (
     <li className={cardClass} data-testid={`npc-ability-${id}`}>
-      <button
-        type="button"
+      <Pressable
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className={cn(rowClass, "interactive-surface")}
+        className={rowClass}
       >
         {chip}
         <ChevronDown
@@ -84,7 +84,7 @@ function AbilityChip({
             open && "rotate-180"
           )}
         />
-      </button>
+      </Pressable>
       {open ? (
         <div className="border-t px-2 py-1.5">
           {text ? (

@@ -17,8 +17,13 @@ import { EventTimingLines } from "../shared/event-timing-lines"
 import type {
   HubCardRunStatus,
   HubCardViewModel,
-} from "./legendary-events-hub.view-model"
-import { formatShortDate, useDateLocale } from "@/shared/lib"
+} from "../../model/legendary-events-hub/legendary-events-hub.view-model"
+import {
+  dateTimeFormat,
+  formatShortDate,
+  useDateLocale,
+  numberFormat,
+} from "@/shared/lib"
 
 /** The icon and text style that set each run's status apart; past runs are struck through. */
 const RUN_STATUS_STYLE: Record<
@@ -45,10 +50,10 @@ export function LegendaryEventCard({
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const dateLocale = useDateLocale()
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const portrait = characterIcon(card.eventId as UnitId)
   const { synced } = card
-  const month = new Intl.DateTimeFormat(dateLocale, {
+  const month = dateTimeFormat(dateLocale, {
     month: "short",
     year: "numeric",
   })

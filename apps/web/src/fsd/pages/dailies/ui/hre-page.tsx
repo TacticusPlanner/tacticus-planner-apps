@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react"
+import { useCallback, useDeferredValue, useEffect, useMemo } from "react"
 import type { ReactNode } from "react"
 import { useOutletContext, useSearchParams } from "react-router"
 import { useTranslation } from "react-i18next"
@@ -57,7 +57,12 @@ import {
   spareTokens,
   tokenNeedRows,
 } from "@/entities/hre-mission"
-import type { HreMission, HreObjective } from "@/entities/hre-mission"
+import type {
+  HreMission,
+  HreObjective,
+  HreProgress,
+  HreTeamPlan,
+} from "@/entities/hre-mission"
 
 import { useHreTeamRecommendations } from "@/features/team-recommendations"
 import {
@@ -95,7 +100,7 @@ const EVENT_PARAM = "event"
  * after the event pace. Beside it the event pace, the suggestions, the tokens the remaining missions
  * need and the campaign outlook; a preview shows the tokens and the outlook for the whole
  * event. Every event lists all missions. The raids follow the Dailies project, Filters and the
- * quick filters ("CE nodes first" among them), picked in the page toolbar with the event picker.
+ * quick filters ("CE nodes only" among them), picked in the page toolbar with the event picker.
  * Desktop: missions on the left, the rest on the right, the pace first, then the suggestions.
  * Mobile: one column in the same order, the mission list last, collapsed behind "All missions".
  */
@@ -152,60 +157,88 @@ export function HrePage() {
         defaultValue: hero.alliance,
       }) as string)
     : null
-  const tokenCounts = {
-    arena: tokens?.arena ?? null,
-    guildRaid: tokens?.guildRaid ?? null,
-    onslaught: tokens?.onslaught ?? null,
-    salvageRun: tokens?.salvageRun ?? null,
-  }
-  const spare = running ? spareTokens(progress, missions, tokenCounts) : {}
-  const spareArena = spare.arena ? spare.arena.held - spare.arena.need : 0
-  // Only the mission and its objective progress shape the raids request: typing points, rank or a
-  // target keeps the request (and the raids engine below) as it was.
+  const arenaTokens = tokens?.arena ?? null
+  const guildRaidTokens = tokens?.guildRaid ?? null
+  const onslaughtTokens = tokens?.onslaught ?? null
+  const salvageRunTokens = tokens?.salvageRun ?? null
+  const tokenCounts = useMemo(
+    () => ({
+      arena: arenaTokens,
+      guildRaid: guildRaidTokens,
+      onslaught: onslaughtTokens,
+      salvageRun: salvageRunTokens,
+    }),
+    [arenaTokens, guildRaidTokens, onslaughtTokens, salvageRunTokens]
+  )
+  // Only the mission and its objective progress shape the tokens, teams and raids below: typing
+  // points, rank, what the player holds or a target keeps them (and the raids engine) as they were,
+  // so a keystroke in the pace card re-renders the page without rebuilding its teams.
   const mission = progress.mission
   const [firstProgress, secondProgress] = progress.progress
+  const missionProgress = useMemo(
+    (): HreProgress => ({
+      ...DEFAULT_HRE_PROGRESS,
+      mission,
+      progress: [firstProgress, secondProgress],
+    }),
+    [mission, firstProgress, secondProgress]
+  )
+  const spare = useMemo(
+    () => (running ? spareTokens(missionProgress, missions, tokenCounts) : {}),
+    [running, missionProgress, missions, tokenCounts]
+  )
+  const spareArena = spare.arena ? spare.arena.held - spare.arena.need : 0
   const campaignPlan = useMemo(
     () =>
       running
-        ? selectCampaignPlan(
-            {
-              ...DEFAULT_HRE_PROGRESS,
-              mission,
-              progress: [firstProgress, secondProgress],
-            },
-            missions,
-            spareArena
-          )
+        ? selectCampaignPlan(missionProgress, missions, spareArena)
         : null,
-    [running, mission, firstProgress, secondProgress, missions, spareArena]
+    [running, missionProgress, missions, spareArena]
   )
-  const allTeamPlans = running ? selectTeamPlans(progress, missions, spare) : []
+  const allTeamPlans = useMemo(
+    () => (running ? selectTeamPlans(missionProgress, missions, spare) : []),
+    [running, missionProgress, missions, spare]
+  )
   // The campaign team plays the battles to fight by hand: it is built per campaign in that fold.
   const battlePlan = allTeamPlans.find((plan) => plan.mode === "battle") ?? null
-  const teamPlans = allTeamPlans.filter((plan) => plan.mode !== "battle")
+  const teamPlans = useMemo(
+    () => allTeamPlans.filter((plan) => plan.mode !== "battle"),
+    [allTeamPlans]
+  )
   const hses = useRunningHses()
+  const hseTrackersFor = useCallback(
+    (mode: HreTeamPlan["mode"]) => runningHseFor(hses, mode)?.trackers ?? null,
+    [hses]
+  )
   const teams = useHreTeamRecommendations({
     plans: teamPlans,
     alliance: hero?.alliance ?? null,
     featuredCharacterId: instance?.featuredCharacterId ?? null,
-    hseTrackersFor: (mode) => runningHseFor(hses, mode)?.trackers ?? null,
+    hseTrackersFor,
   })
-  const pace =
-    instance && ready && rules
-      ? hrePaceFor(rules.rewards, {
-          running,
-          startUtc: instance.entry.startUtc,
-          endUtc: instance.entry.endUtc,
-          nowMs: ready.nowMs,
-          points: progress.points,
-          rank: progress.rank,
-          rankAt: progress.rankAt,
-          mission: progress.mission,
-          owned: progress.owned,
-          target: progress.target,
-          startRarity: hero?.initialRarity ?? null,
-        })
-      : null
+  // The pace projection follows the inputs a step behind (deferred), so a keystroke or a step pick
+  // repaints its field first and the projection re-renders after, never blocking the tap.
+  const paceProgress = useDeferredValue(progress)
+  const startRarity = hero?.initialRarity ?? null
+  const pace = useMemo(
+    () =>
+      instance && ready && rules
+        ? hrePaceFor(rules.rewards, {
+            running,
+            startUtc: instance.entry.startUtc,
+            endUtc: instance.entry.endUtc,
+            nowMs: ready.nowMs,
+            points: paceProgress.points,
+            rank: paceProgress.rank,
+            rankAt: paceProgress.rankAt,
+            mission: paceProgress.mission,
+            owned: paceProgress.owned,
+            target: paceProgress.target,
+            startRarity,
+          })
+        : null,
+    [instance, ready, rules, running, paceProgress, startRarity]
+  )
 
   // A preview counts the whole event's need.
   const tokenRows =
@@ -571,12 +604,12 @@ export function HrePage() {
             ? {
                 quickFilters,
                 onQuickFiltersChange: setQuickFilters,
-                // "CE nodes first" only while a campaign event with reached nodes runs, or while on.
+                // "CE nodes only" only while a campaign event with reached nodes runs, or while on.
                 hiddenQuickFilters:
                   raids.hasActiveEventBattles ||
-                  quickFilters.includes("preferEvent")
+                  quickFilters.includes("ceNodesOnly")
                     ? HRE_HIDDEN_QUICK_FILTERS
-                    : [...HRE_HIDDEN_QUICK_FILTERS, "preferEvent"],
+                    : [...HRE_HIDDEN_QUICK_FILTERS, "ceNodesOnly"],
               }
             : null
         }

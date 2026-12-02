@@ -47,6 +47,8 @@
     "energy": "Energy",
     "generic": "{{name}}",
     "mowAmmo": "MoW ammo",
+    "gems": "Blackstone",
+    "raidTickets": "Raid tickets",
     "alliance": {
       "Chaos": "Chaos",
       "Imperial": "Imperial",

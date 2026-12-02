@@ -24,13 +24,11 @@ import type {
 
 const TOP_BOTTLENECKS = 5
 
-/** What a goal still has to source for each resource once the plan's inventory is spent in priority
- *  order (`allocations`) and its shop/Onslaught suppliers have covered their share (an estimated
- *  goal's `flatSupplyTotal`). */
-export function netGoalNeeds(
+/** What a goal still lacks for each resource once the plan's inventory is spent in priority order
+ *  (`allocations`), before any projected shop/Onslaught supply: Insights' "Missing" count (#846). */
+export function ownedShortfall(
   goal: GoalNeed,
-  allocation: GoalInventoryAllocation | undefined,
-  estimate: EstimateOutcome | undefined
+  allocation: GoalInventoryAllocation | undefined
 ): Map<EstimateResourceId, number> {
   const remaining = new Map<EstimateResourceId, number>()
   const stages = allocation?.stages ?? [{ remaining: goal.needs }]
@@ -39,6 +37,18 @@ export function netGoalNeeds(
       remaining.set(need.id, (remaining.get(need.id) ?? 0) + need.count)
     }
   }
+  return remaining
+}
+
+/** What a goal still has to source for each resource once the plan's inventory is spent in priority
+ *  order (`allocations`) and its shop/Onslaught suppliers have covered their share (an estimated
+ *  goal's `flatSupplyTotal`). */
+export function netGoalNeeds(
+  goal: GoalNeed,
+  allocation: GoalInventoryAllocation | undefined,
+  estimate: EstimateOutcome | undefined
+): Map<EstimateResourceId, number> {
+  const remaining = ownedShortfall(goal, allocation)
   const supplied =
     estimate && estimate.status !== "Blocked"
       ? estimate.flatSupplyTotal

@@ -13,6 +13,7 @@ import type {
   DailyRaidResourceVisual,
 } from "../model/daily-raids.domain"
 import { visibleLocationEntries } from "../model/location-visibility"
+import { CheaperThanEliteBadge } from "./cheaper-than-elite-badge"
 import { CantRaidMenu, ManualBattleBadge } from "./manual-battle"
 import {
   materialNeed,
@@ -180,6 +181,10 @@ export function ResourceCard({
                         />
                       </div>
                       {location?.manual ? <ManualBattleBadge /> : null}
+                      <CheaperThanEliteBadge
+                        battleId={entry.battleId}
+                        resourceId={resourceId}
+                      />
                       {/* The card's owned/target count already says what is needed. */}
                       {progress ? null : (
                         <PlannedRaidNeedBadge

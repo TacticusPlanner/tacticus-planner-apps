@@ -1,4 +1,4 @@
-import { ExternalLink, Info } from "lucide-react"
+import { Info } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { statIcon } from "@workspace/game-catalog"
 import {
@@ -6,10 +6,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import { radarAxisIcon } from "../../model/stat-radar"
 import type { RadarAxisResult } from "../../model/stat-radar"
-import { EntityIcon, HowToRead } from "@/shared/ui"
+import { EntityIcon, HowToRead, WikiLink } from "@/shared/ui"
 
 const RINGS = [0.25, 0.5, 0.75, 1]
 
@@ -188,14 +189,14 @@ export function StatRadarCard({
                 {radarAxisIcon(entry.axis) === "ranged" ? (
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <button
-                        type="button"
+                      <Pressable
+                        variant="art"
                         className="-m-1 shrink-0 rounded-sm p-1"
                         aria-label={t("characterUnit.compare.rangedOnlyLabel")}
                         data-testid={`unit-radar-${entry.axis}-info`}
                       >
                         <Info className="size-icon-sm" aria-hidden="true" />
-                      </button>
+                      </Pressable>
                     </TooltipTrigger>
                     <TooltipContent>
                       {t("characterUnit.compare.rangedOnly")}
@@ -236,16 +237,9 @@ export function StatRadarCard({
             name: unitName,
           })}
         </HowToRead>
-        <a
-          href={DAMAGE_WIKI_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 self-start text-xs font-semibold text-primary underline-offset-2 hover:underline"
-          data-testid="unit-radar-damage-link"
-        >
+        <WikiLink data-testid="unit-radar-damage-link" href={DAMAGE_WIKI_URL}>
           {t("characterUnit.compare.damageLink")}
-          <ExternalLink className="size-icon-sm" aria-hidden="true" />
-        </a>
+        </WikiLink>
       </div>
     </div>
   )

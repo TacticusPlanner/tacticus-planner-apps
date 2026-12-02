@@ -3,6 +3,7 @@ import {
   characterIcon,
   eventIcon,
   gameMenuIcon,
+  gameModeTokenIcon,
 } from "@workspace/game-catalog"
 import type { CampaignId, UnitId } from "@workspace/game-domain"
 
@@ -14,7 +15,7 @@ import type { HomeEventRow } from "../../model/select-home-events"
 /** A Home event's picture: the featured hero's portrait for a Legendary Event, the running
  *  campaign's icon (else the Campaign Events menu icon) for a Campaign Event, Incursion's icon, the
  *  featured hero's portrait (else the Quests menu icon) for a Quest Event, the featured hero's
- *  portrait (else the HRE icon) for a Hero Release Event, the event shop icon for an event shop, the Guild War icon for a Guild War phase, else
+ *  portrait (else the HRE icon) for a Hero Release Event, the Survival token for a Survival event, the event shop icon for an event shop, the Guild War icon for a Guild War phase, else
  *  the Home Screen Event's game medallion. Decorative; the row names the event. */
 export function HomeEventVisual({
   row,
@@ -78,6 +79,16 @@ export function HomeEventVisual({
         className="shrink-0"
         definitionId="new-character-event"
         definitionType="NewCharacterEvent"
+      />
+    )
+  }
+  if (row.type === "survival") {
+    return (
+      <EntityIcon
+        alt=""
+        size={size}
+        className="shrink-0"
+        src={gameModeTokenIcon("survival")}
       />
     )
   }

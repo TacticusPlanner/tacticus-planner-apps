@@ -131,7 +131,7 @@ describe("event node eligibility from effective progress", () => {
 
   it("reaches event nodes past node 1 despite a V1-imported 0 override", () => {
     // The V1 import saves V1's default 0 for every event track as a manual override. With nodes
-    // 1-3 synced as beaten, node 4 is reached, so "CE nodes first" can farm it.
+    // 1-3 synced as beaten, node 4 is reached, so "CE nodes only" can farm it.
     const battles = [
       battle("AMS1", "Standard", 1),
       battle("AMS4", "Standard", 4),

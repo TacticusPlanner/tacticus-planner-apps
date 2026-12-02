@@ -11,6 +11,7 @@ import {
   PopoverTrigger,
 } from "@workspace/ui/components/popover"
 import { cn } from "@workspace/ui/lib/utils"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import { fmtTime } from "@/entities/guild-raid/performance"
 import { SearchField } from "@/shared/ui"
@@ -355,16 +356,16 @@ export function HitFilterBar({
             {t("hitFilters.showing", { shown, total })}
           </span>
           {chips.map((chip) => (
-            <button
+            <Pressable
               aria-label={t("summary.remove", { filter: chip.label })}
-              className="inline-flex items-center gap-1 rounded-full border border-band-around interactive-surface px-2.5 py-0.5 text-sm text-band-around pointer-coarse:py-2"
+              className="inline-flex items-center gap-1 rounded-full border border-band-around px-2.5 py-0.5 text-sm text-band-around pointer-coarse:py-2"
               key={chip.key}
               onClick={chip.clear}
               type="button"
             >
               {chip.label}
               <X aria-hidden className="size-icon-sm" />
-            </button>
+            </Pressable>
           ))}
           <Button
             onClick={() => onChange(EMPTY_HIT_FILTERS)}

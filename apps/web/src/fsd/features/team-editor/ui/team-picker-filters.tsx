@@ -12,6 +12,7 @@ import {
 import { rankOrder, rarityOrder } from "@workspace/game-domain"
 import type { Rank, Rarity } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
+import { Switch } from "@workspace/ui/components/switch"
 import {
   Select,
   SelectContent,
@@ -295,14 +296,22 @@ export function TeamPickerFilterFields({
   )
 }
 
+/** The editor's active filter count: the panel's fields, and Owned only when it applies. */
+function editorFilterCount(filters: PickerFilters, hasRoster: boolean) {
+  return activeFilterCount(filters) + (hasRoster && filters.ownedOnly ? 1 : 0)
+}
+
 /** The "Filters" button: shows or hides the picker's filters panel, with the active count. */
 export function TeamPickerFiltersButton({
   filters,
+  hasRoster,
   open,
   onOpenChange,
   panelId,
 }: {
   filters: PickerFilters
+  /** Owned only applies (and counts) only with a synced roster. */
+  hasRoster: boolean
   open: boolean
   onOpenChange: (open: boolean) => void
   panelId: string
@@ -311,7 +320,7 @@ export function TeamPickerFiltersButton({
     <FiltersButton
       aria-controls={panelId}
       aria-expanded={open}
-      count={activeFilterCount(filters)}
+      count={editorFilterCount(filters, hasRoster)}
       onClick={() => onOpenChange(!open)}
       testId="team-picker-filters"
     />
@@ -323,30 +332,33 @@ export function TeamPickerFiltersButton({
  * overlay opens another (rule 8), so the fields sit inline: above the units on a narrow editor,
  * and on a wide one in a last column after the units, under the "Filters" button, scrolling on
  * its own so the units stay in view. It stays next to the button in the reading order.
- * "Clear filters" sits beside the heading. Changes apply as they are made.
+ * "Clear filters" sits beside the heading. Owned only is the first field, a switch (rule 3: a page
+ * with a Filters control keeps its on/off filters in the panel); without a synced roster it is off
+ * and says why. Changes apply as they are made.
  */
 export function TeamPickerFiltersPanel({
   filters,
+  hasRoster,
   options,
   onChange,
   open,
   panelId,
 }: {
   filters: PickerFilters
+  hasRoster: boolean
   options: ReturnType<typeof pickerFilterOptions>
   onChange: (patch: Partial<PickerFilters>) => void
   /** Closed, the panel renders nothing. */
   open: boolean
   panelId: string
 }) {
-  const { t } = useTranslation("common")
+  const { t } = useTranslation(["common", "teams"])
   const headingId = useId()
-  const count = activeFilterCount(filters)
+  const count = editorFilterCount(filters, hasRoster)
   const clear = () =>
     onChange({
       ...defaultPickerFilters,
       search: filters.search,
-      ownedOnly: filters.ownedOnly,
     })
 
   if (!open) return null
@@ -374,6 +386,24 @@ export function TeamPickerFiltersPanel({
           <X data-icon="inline-start" />
           {t("filtersControl.clear")}
         </Button>
+      </div>
+      <div className="flex flex-col gap-1">
+        <FilterField inline label={t("teams:picker.ownedOnly")}>
+          {({ id }) => (
+            <Switch
+              checked={hasRoster && filters.ownedOnly}
+              data-testid="team-picker-owned-only"
+              disabled={!hasRoster}
+              id={id}
+              onCheckedChange={(ownedOnly) => onChange({ ownedOnly })}
+            />
+          )}
+        </FilterField>
+        {hasRoster ? null : (
+          <p className="text-xs text-muted-foreground">
+            {t("teams:picker.ownedOnlyNeedsRoster")}
+          </p>
+        )}
       </div>
       <TeamPickerFilterFields
         className="grid-cols-2 @xl/editor:grid-cols-3 @3xl/editor:grid-cols-1"

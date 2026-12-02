@@ -26,10 +26,17 @@ export const preferenceRecords = {
     "sort",
     "insightsMaterials",
   ],
-  dailies: ["quickFilters", "raidGrouping", "raidsFilters"],
+  dailies: ["quickFilters", "raidGrouping", "raidSort", "raidsFilters"],
   guildRaid: ["highlightMe"],
-  guildWar: ["zone", "level", "picksWar", "rarity"],
-  home: ["calendarView", "liveEventCount", "tokenCount"],
+  guildWar: ["zone", "level", "picksWar", "rarity", "cell"],
+  home: [
+    "calendarView",
+    "liveEventCount",
+    "tokenCount",
+    "upcomingEventCount",
+    "raidLocationCount",
+    "projectCount",
+  ],
   legendaryEvents: [
     "eventBoardLanes",
     "mobileLane",
@@ -46,7 +53,12 @@ export const preferenceRecords = {
     "planWizardTokenPlanOpen",
     "planWizardRunForecastOpen",
   ],
-  dismissed: ["appInstallCard", "tourAutoStarted", "guildWarApiNotice"],
+  dismissed: [
+    "appInstallCard",
+    "tourAutoStarted",
+    "guildWarApiNotice",
+    "v2SurveyDec2026",
+  ],
 } as const
 
 export type PreferenceRecord = keyof typeof preferenceRecords

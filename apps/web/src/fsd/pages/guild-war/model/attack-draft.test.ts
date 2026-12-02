@@ -31,6 +31,7 @@ const details = (overrides: Partial<AttackDetails> = {}): AttackDetails => ({
   lostIds: new Set(["b", "m", "x"]),
   notes: "  Slow start.  ",
   enemy: EMPTY_ENEMY,
+  previousAttackId: null,
   ...overrides,
 })
 
@@ -68,6 +69,9 @@ const attack = {
   lostUnitIds: ["a"],
   enemy: null,
   notes: "Too slow",
+  previousAttackId: "attack-0",
+  row: 0,
+  column: 1,
 } as GuildWarAttack
 
 describe("attackFields", () => {
@@ -126,11 +130,14 @@ describe("editing an attack", () => {
   it("moves the attack to a new zone and slot, keeping its lineup", () => {
     const fields = editedAttackFields(
       attack,
-      { zoneId: "Armoury", slot: 4 },
+      { zoneId: "Armoury", slot: 4, cell: { row: 3, column: 2 } },
       attackDetails(attack)
     )
     expect(fields.zoneId).toBe("Armoury")
     expect(fields.slot).toBe(4)
+    expect([fields.row, fields.column]).toEqual([3, 2])
+    // The attack it continues stays linked.
+    expect(fields.previousAttackId).toBe("attack-0")
     expect(fields.characters).toEqual(attack.characters)
     expect(fields.mow).toEqual(attack.mow)
   })
@@ -138,7 +145,7 @@ describe("editing an attack", () => {
   it("keeps the logged lineup and sends the new details", () => {
     const fields = editedAttackFields(
       attack,
-      { zoneId: attack.zoneId, slot: attack.slot },
+      { zoneId: attack.zoneId, slot: attack.slot, cell: null },
       details({ result: "won", lostIds: new Set(["m"]), notes: "" })
     )
     expect(fields.characters).toEqual(attack.characters)

@@ -42,7 +42,7 @@ import {
   editStartsFromEstimate,
 } from "@/features/legendary-event-plan"
 import type { DepthEstimateContext } from "@/features/legendary-event-plan"
-import { useDebouncedCommit } from "@/shared/lib"
+import { useDebouncedCommit, numberFormat } from "@/shared/lib"
 import {
   DragGrip,
   SORTABLE_ITEM_GROUP,
@@ -52,9 +52,15 @@ import {
 import type { SortableRenderProps } from "@/shared/ui"
 
 import { PointsLeft, TeamPower } from "./team-card-figures"
-import { depthBandClauses, teamDepthBar } from "./team-depth-bar"
-import type { DepthBar, DepthTone } from "./team-depth-bar"
-import type { TeamCardViewModel } from "./teams.view-model"
+import {
+  depthBandClauses,
+  teamDepthBar,
+} from "../../../model/legendary-event/teams/team-depth-bar"
+import type {
+  DepthBar,
+  DepthTone,
+} from "../../../model/legendary-event/teams/team-depth-bar"
+import type { TeamCardViewModel } from "../../../model/legendary-event/teams/teams.view-model"
 
 const FULL_TEAM = 5
 
@@ -99,7 +105,7 @@ export function TeamCard({
   sortable?: SortableRenderProps
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const style: CSSProperties | undefined = sortable?.style
   // The settled write: clearing the manual depth while an estimate exists is Use estimate.
   const commitDepth = (next: number | null) => {

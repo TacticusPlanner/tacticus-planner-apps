@@ -1,6 +1,8 @@
 import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import {
+  equipmentLayeredIcon,
+  upgradeLayeredIcon,
   characterIcon,
   mowIcon,
   raidBossPortrait,
@@ -13,8 +15,9 @@ import {
   portraitVariationOf,
 } from "@/entities/npc"
 import { unitDisplayName } from "@/entities/raid-boss"
-import { useCatalogDataset } from "@/shared/local-data"
+import { useCatalogDataset, firstRecord } from "@/shared/local-data"
 
+import { itemSearchPath, upgradeSearchPath } from "./entity-search"
 import type { SearchEntity } from "./entity-search"
 
 // Namespaces that hold entity names, loaded on demand: the palette mounts on open, so a cold
@@ -25,19 +28,29 @@ const NAME_NAMESPACES = [
   "npcs",
   "raidBosses",
   "unitSearchNames",
+  "equipmentItems",
+  "upgrades",
 ] as const
 
-const firstRecord = <T>(records: T[]): T | null => records[0] ?? null
+/** The catalog's label for an upgrade slot with no material yet; the palette leaves these out. */
+const PLACEHOLDER_UPGRADE_LABEL = "Coming soon"
 
 /**
  * Every game entity navigation search can open, built from the synced catalog: characters,
  * Machines of War, NPCs (one per name, as the NPC Library lists them), guild raid bosses and primes,
- * and, when `withLegendaryEvents`, Legendary Events. A dataset that has not synced yet adds nothing.
+ * items, when `withLegendaryEvents` Legendary Events, and when `withInventory` upgrade materials.
+ * An item opens My game › Items searched for it when `withMyItems` (signed in), else Library ›
+ * Items; a material opens My game › Inventory › Upgrades searched for it. A dataset that has not
+ * synced yet adds nothing.
  */
 export function useEntitySearchIndex({
   withLegendaryEvents,
+  withMyItems = false,
+  withInventory = false,
 }: {
   withLegendaryEvents: boolean
+  withMyItems?: boolean
+  withInventory?: boolean
 }): SearchEntity[] {
   const { t } = useTranslation(NAME_NAMESPACES, { useSuspense: false })
   const characters = useCatalogDataset("characters")
@@ -45,6 +58,8 @@ export function useEntitySearchIndex({
   const npcs = useCatalogDataset("npcs")
   const raidBosses = useCatalogDataset("raid-bosses", firstRecord)
   const lres = useCatalogDataset("lres")
+  const equipment = useCatalogDataset("equipment")
+  const upgrades = useCatalogDataset("upgrades")
 
   const characterRecords =
     characters.status === "ready" ? characters.data : undefined
@@ -54,6 +69,9 @@ export function useEntitySearchIndex({
     raidBosses.status === "ready" ? raidBosses.data : undefined
   const lreRecords =
     withLegendaryEvents && lres.status === "ready" ? lres.data : undefined
+  const itemRecords = equipment.status === "ready" ? equipment.data : undefined
+  const upgradeRecords =
+    withInventory && upgrades.status === "ready" ? upgrades.data : undefined
 
   return useMemo(() => {
     const searchNames = (id: string): readonly string[] => {
@@ -132,6 +150,47 @@ export function useEntitySearchIndex({
         iconSrc: characterIcon(record.id as UnitId),
       })
     }
+    for (const record of itemRecords ?? []) {
+      const name = t(`equipmentItems:${record.id}`, {
+        defaultValue: record.name,
+      })
+      entities.push({
+        kind: "items",
+        id: record.id,
+        name,
+        searchNames: [],
+        to: itemSearchPath(name, withMyItems),
+        iconSrc: equipmentLayeredIcon(record.id, {
+          rarity: record.rarity,
+          isRelic: record.isRelic,
+        }),
+      })
+    }
+    for (const record of upgradeRecords ?? []) {
+      if (record.label === PLACEHOLDER_UPGRADE_LABEL) continue
+      const name = t(`upgrades:${record.id}`, { defaultValue: record.label })
+      entities.push({
+        kind: "upgrades",
+        id: record.id,
+        name,
+        searchNames: [],
+        to: upgradeSearchPath(name),
+        iconSrc: upgradeLayeredIcon(record.id, {
+          rarity: record.rarity,
+          crafted: record.craftable,
+        }),
+      })
+    }
     return entities
-  }, [t, characterRecords, mowRecords, npcRecords, bossPayload, lreRecords])
+  }, [
+    t,
+    characterRecords,
+    mowRecords,
+    npcRecords,
+    bossPayload,
+    lreRecords,
+    itemRecords,
+    upgradeRecords,
+    withMyItems,
+  ])
 }

@@ -40,7 +40,7 @@ import type {
   GoalNeed,
   UpgradeNeed,
 } from "@/entities/goal-farming"
-import { compareCodeUnits } from "@/shared/lib"
+import { compareCodeUnits, localToday } from "@/shared/lib"
 
 type PlayerCharacter = PlayerDataChunkDto<"characters">[number]
 type InventoryShard = PlayerDataChunkDto<"inventory-shards">[number]
@@ -289,7 +289,7 @@ function estimateChain(
 ): FarmingDays {
   const characterView = inputs.charactersById.get(request.unitId)
   if (!characterView) return null
-  const referenceDate = inputs.referenceDate ?? new Date()
+  const referenceDate = inputs.referenceDate ?? localToday()
   const today = referenceDate.toISOString().slice(0, 10)
 
   const unlockProgression = firstOfRarity(characterView.initialRarity)

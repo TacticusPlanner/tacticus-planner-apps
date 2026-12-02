@@ -18,6 +18,7 @@ import {
 } from "@workspace/ui/components/tooltip"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import {
   AbilityText,
@@ -28,11 +29,11 @@ import type { TraitTextEntry } from "@/shared/ability-text"
 import { describeSeries, EntityIcon, LevelChart } from "@/shared/ui"
 
 import { usePierceRatios } from "../../model/use-pierce-ratios"
-import { RulesTextNote } from "../unit/rules-text-note"
-import { ladderRanks } from "./character-unit.view-model"
-import type { StatsFigure } from "./character-unit.view-model"
+import { RulesTextNote } from "@/widgets/ability-panel"
+import { ladderRanks } from "../../model/character-unit/character-unit.view-model"
+import type { StatsFigure } from "../../model/character-unit/character-unit.view-model"
 import { EquipmentSlots } from "./equipment-slots"
-import { hasNode } from "@/shared/lib"
+import { hasNode, numberFormat } from "@/shared/lib"
 
 /** The cards every Details section sits in on desktop. */
 export function DetailsCard({
@@ -108,15 +109,14 @@ function AttackRow({
           {pierce !== undefined ? (
             <Tooltip>
               <TooltipTrigger asChild>
-                <button
-                  type="button"
+                <Pressable
                   className="relative ml-0.5 border-l pl-1.5 text-muted-foreground underline decoration-dotted underline-offset-2 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3"
                   data-testid={`unit-attack-${kind}-pierce`}
                 >
                   {t("characterUnit.glance.pierce", {
                     value: Math.round(pierce * 100),
                   })}
-                </button>
+                </Pressable>
               </TooltipTrigger>
               <TooltipContent>
                 {t("characterUnit.glance.pierceHint", {
@@ -157,7 +157,7 @@ export function AtAGlance({
   compact: boolean
 }) {
   const { t, i18n } = useTranslation("library")
-  const format = new Intl.NumberFormat(i18n.language)
+  const format = numberFormat(i18n.language)
   // No percentile lines: the radar's percentiles are at its fixed reference, not at these values.
   const shown = stats.status === "ready" ? stats.stats : undefined
   const boxes: {
@@ -317,7 +317,7 @@ export function StatsByRank({
     .map((rank, index) => ({ rank, index }))
     .filter(({ rank }) => rank.endsWith("1"))
     .map(({ index }) => index)
-  const format = new Intl.NumberFormat(locale)
+  const format = numberFormat(locale)
 
   if (stats.status === "loading") {
     return <Skeleton className="h-32 w-full rounded-lg" />

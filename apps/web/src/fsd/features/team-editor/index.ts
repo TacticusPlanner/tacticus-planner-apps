@@ -26,4 +26,10 @@ export const TEAM_EDITOR_NAMESPACES = [
   "characters",
   "mows",
   "unitSearchNames",
+  "survival",
 ] as const
+export {
+  useOpenTeamEditor,
+  useTeamEditorLauncher,
+  type TeamEditorLauncher,
+} from "./model/team-editor-launcher"

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
-import { Check, Loader2 } from "lucide-react"
+import { Check } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
+import { Spinner } from "@workspace/ui/components/spinner"
 
 import { FloatingBar } from "@/shared/ui"
 
@@ -13,9 +14,12 @@ import { FloatingBar } from "@/shared/ui"
 export function MobileReorderBar({
   onDone,
   pending,
+  hint,
 }: {
   onDone: () => void
   pending: boolean
+  /** The idle status line; defaults to the goal list's drag hint. */
+  hint?: string
 }) {
   const { t } = useTranslation()
   return (
@@ -30,11 +34,11 @@ export function MobileReorderBar({
       >
         {pending ? (
           <>
-            <Loader2 aria-hidden className="size-icon animate-spin" />
+            <Spinner aria-hidden />
             {t("goals.order.saving")}
           </>
         ) : (
-          t("goals.order.dragHint")
+          (hint ?? t("goals.order.dragHint"))
         )}
       </p>
       <Button

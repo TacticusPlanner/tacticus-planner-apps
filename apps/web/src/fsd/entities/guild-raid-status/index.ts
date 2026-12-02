@@ -6,4 +6,7 @@ export {
   type GuildRaidStatusResult,
 } from "./api/guild-raid-status.api"
 
-export { useGuildRaidStatus } from "./model/use-guild-raid-status"
+export {
+  type GuildRaidKeyIssue,
+  useGuildRaidStatus,
+} from "./model/use-guild-raid-status"

@@ -10,12 +10,15 @@ import {
 } from "../shared/goal-progress-visuals"
 import { GoalCard } from "./goal-card"
 import {
-  drawsPotentialBar,
   isReachedRow,
   REACHED_ROW_CLASS,
-} from "./goal-row-utils"
-import type { GoalsListProps } from "./goal-row-utils"
-import { goalFitOffset, SEASON_FIT_CARD_ACCENT } from "./season-fit-copy"
+  reservesProgressLegend,
+} from "../../model/goals-board/goal-row-utils"
+import type { GoalsListProps } from "../../model/goals-board/goal-row-utils"
+import {
+  goalFitOffset,
+  SEASON_FIT_CARD_ACCENT,
+} from "../../model/goals-board/season-fit-copy"
 import { SeasonCutoffItem } from "./season-fit-ui"
 
 const EMPTY_SELECTION: ReadonlySet<string> = new Set()
@@ -59,15 +62,16 @@ export function GoalsCards({
   seasonFit,
   seasonCutoffGoalId,
   eventEndCutoffGoalId,
+  progressPending,
 }: GoalsListProps & { isMobile: boolean }) {
   const { getEntityName } = useGoalCatalog()
-  const showLegend = rows.some((row) =>
-    drawsPotentialBar(
-      row,
-      { metrics, potentialProgress, levelPotentialProgress, reachedByGoalId },
-      "Cards"
-    )
-  )
+  const legend = reservesProgressLegend(rows, {
+    metrics,
+    potentialProgress,
+    levelPotentialProgress,
+    reachedByGoalId,
+    progressPending,
+  })
 
   const renderCard = (
     row: (typeof rows)[number],
@@ -136,8 +140,15 @@ export function GoalsCards({
 
   return (
     <div className="flex flex-col gap-3">
-      {showLegend ? (
-        <div className="flex items-center gap-1">
+      {/* Held (hidden) while the plan computes, so the cards don't move down when it lands. */}
+      {legend.reserved ? (
+        <div
+          aria-hidden={legend.shown ? undefined : true}
+          className={cn(
+            "flex items-center gap-1",
+            !legend.shown && "invisible"
+          )}
+        >
           <ProgressLegend />
           {/* The list's one "i"; a phone's cards keep their own footer explanation. */}
           {isMobile ? null : <ProgressExplainer />}

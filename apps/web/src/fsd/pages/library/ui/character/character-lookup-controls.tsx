@@ -1,6 +1,6 @@
 import { Share2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
+import { toast } from "@workspace/ui/lib/toast"
 import { Button } from "@workspace/ui/components/button"
 import { Label } from "@workspace/ui/components/label"
 import { Slider } from "@workspace/ui/components/slider"
@@ -11,7 +11,7 @@ import type { Progression, Rank } from "@workspace/game-domain"
 
 import { ProgressionSelect, RankBadge, RankSelect } from "@/shared/ui"
 
-import { shareCurrentLookupUrl } from "./character-lookup-share"
+import { shareCurrentLookupUrl } from "../../model/character/character-lookup-share"
 
 // lastRank is currently Adamantine2 — Adamantine3 is planned but not yet in the ladder at all (see
 // lastRank's own comment in @workspace/game-catalog).

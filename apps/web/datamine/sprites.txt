@@ -646,6 +646,7 @@ atlases/ui_icon_menu_quests.webp
 atlases/ui_icon_player_title.webp
 atlases/ui_icon_resource_coin_small.webp
 atlases/ui_icon_resource_elder_shop_currency_large.webp
+atlases/ui_icon_resource_gem_medium.webp
 atlases/ui_icon_resource_guild_credits_large.webp
 atlases/ui_icon_resource_machines_of_war_ammo_small.webp
 atlases/ui_icon_resource_mythic_salvage.webp
@@ -661,6 +662,7 @@ atlases/ui_icon_resource_token_battle_standard.webp
 atlases/ui_icon_resource_token_battle_treasureBeach.webp
 atlases/ui_icon_resource_token_battle_waves.webp
 atlases/ui_icon_resource_token_sync_pvp.webp
+atlases/ui_icon_resource_unit_reset_token_medium.webp
 atlases/ui_icon_star_herodetail_01.webp
 atlases/ui_icon_star_herodetail_epic_01.webp
 atlases/ui_icon_star_legendary_large_01.webp

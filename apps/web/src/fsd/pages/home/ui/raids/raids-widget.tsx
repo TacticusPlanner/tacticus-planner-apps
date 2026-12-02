@@ -9,16 +9,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
-import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import {
   CampaignGroupedList,
-  flattenTodayLocations,
   groupRowsByUpgradeCampaign,
   LocationRow,
-  selectTodayRaids,
   MaterialDetailsProvider,
+  TODAY_PLAN_JUMP_STATE,
   useDailyRaids,
 } from "@/features/daily-raids"
 import {
@@ -27,31 +25,50 @@ import {
 } from "@/widgets/battle-preview"
 
 import { homeCardLimit } from "../../model/home-card-limit"
+import {
+  homeRememberedCounts,
+  listSkeletonShape,
+} from "../../model/remembered-count"
+import { useRememberedCount } from "../../model/use-remembered-count"
+import { homeRaidLocations } from "../../model/home-raid-locations"
+import { HomeListSkeleton } from "../home-list-skeleton"
 import { HomeLockedNodes } from "./home-locked-nodes"
 
 /** Home dashboard's Daily Raids widget: today's real (energy-budget) schedule for the account's Active
  * goals in global order (the same run as Today) — or, once today's real energy spend reaches the daily
- * limit, the Bonus Raids that Today then lists alone (`selectTodayRaids`) — flattened to one row per battle location regardless
+ * limit or once every plan node is raided out, the Bonus Raids that Today then lists in the plan's place
+ * (`selectTodayRaids`) — flattened to one row per battle location regardless
  * of which goal it's for, with already-raided/exhausted locations excluded (home-raids-widget spec).
  * The list shows Home's card count of locations (`homeCardLimit`), one per row, expandable in place;
- * the header link opens the full Today page. */
+ * the header link opens the full Today page, on a phone scrolled to its plan. */
 export function RaidsWidget() {
   const { t } = useTranslation("common")
-  const visibleLocations = homeCardLimit(useIsMobile())
+  const isMobile = useIsMobile()
+  const visibleLocations = homeCardLimit(isMobile)
   const raids = useDailyRaids()
   const [expanded, setExpanded] = useState(false)
   // The location whose battle and enemies are open (tapping its name).
   // The battle dialog's open state lives outside this page, so a location's info button
   // re-renders only the dialog.
   const battleDialog = useCampaignBattleDialog()
+  const today = raids.status === "ready" ? homeRaidLocations(raids) : null
+  // As many placeholder rows as there were locations last time (none for a message), so the card
+  // doesn't grow on arrival. A failed read keeps the last count: next time's list is likely back.
+  const remembered = useRememberedCount(
+    homeRememberedCounts.raidLocations,
+    raids.status === "loading" || raids.status === "error"
+      ? null
+      : (today?.locations.length ?? 0)
+  )
 
   const body = (() => {
     if (raids.status === "loading") {
       return (
-        <div className="flex flex-col gap-2" data-testid="home-raids-loading">
-          <Skeleton className="h-12 w-full rounded-lg" />
-          <Skeleton className="h-12 w-full rounded-lg" />
-        </div>
+        <HomeListSkeleton
+          data-testid="home-raids-loading"
+          rowClassName="rounded-lg"
+          {...listSkeletonShape(remembered, visibleLocations)}
+        />
       )
     }
     if (raids.status === "no-goals") {
@@ -85,29 +102,29 @@ export function RaidsWidget() {
       )
     }
 
-    const selection = selectTodayRaids({
-      todayEntries: raids.today.entries,
-      bonusEntries: raids.bonus.entries,
-      raidsLeftTodayEntries: raids.raidsLeftToday.entries,
-      attemptsLeftByBattle: raids.attemptsLeftByBattle,
-      dailyEnergy: raids.dailyEnergy,
-      realEnergyUsedToday: raids.realEnergyUsedToday,
-    })
-    // Mirrors Today: once the daily energy limit is spent, Bonus Raids are the only list.
-    const locations = flattenTodayLocations(
-      selection.energyLimitReached
-        ? selection.bonusEntries
-        : selection.planEntries,
-      raids.attemptsLeftByBattle
-    )
-    const limitCaption = selection.energyLimitReached ? (
-      <p
-        className="text-sm text-muted-foreground"
-        data-testid="home-raids-energy-limit-reached"
-      >
-        {t("home.raids.limitReached")}
-      </p>
-    ) : null
+    if (today === null) return null
+    const { selection, locations } = today
+    const limitCaption = (() => {
+      if (selection.energyLimitReached)
+        return (
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid="home-raids-energy-limit-reached"
+          >
+            {t("home.raids.limitReached")}
+          </p>
+        )
+      if (selection.bonusReplacesPlan)
+        return (
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid="home-raids-plan-done"
+          >
+            {t("home.raids.planDone")}
+          </p>
+        )
+      return null
+    })()
     if (locations.length === 0) {
       return (
         <div className="flex flex-col gap-2">
@@ -185,7 +202,13 @@ export function RaidsWidget() {
         <CardTitle>{t("home.raids.title")}</CardTitle>
         <CardAction>
           <Button asChild size="sm" variant="ghost">
-            <Link data-testid="home-raids-open-today" to="/dailies/raids">
+            {/* On a phone Today's controls and glance tiles push the plan below the fold, so the
+                link asks Today to scroll it into view. */}
+            <Link
+              data-testid="home-raids-open-today"
+              state={isMobile ? TODAY_PLAN_JUMP_STATE : undefined}
+              to="/dailies/raids"
+            >
               {t("home.raids.openToday")}
             </Link>
           </Button>

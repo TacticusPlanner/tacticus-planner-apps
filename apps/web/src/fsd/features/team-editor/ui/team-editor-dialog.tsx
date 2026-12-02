@@ -1,6 +1,6 @@
 import { useCallback, useId, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
+import { toast } from "@workspace/ui/lib/toast"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
@@ -33,6 +33,7 @@ import {
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
+  PageLoading,
 } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
@@ -49,6 +50,7 @@ import {
   makeFlex,
   makeMowCore,
   makeMowFlex,
+  nameFieldError,
   removeCharacter,
   removeMow,
   setIncursions,
@@ -61,6 +63,7 @@ import {
 import type { TeamDraft } from "../model/team-draft"
 import { defaultPickerFilters } from "../model/unit-picker"
 import type { PickerFilters, PickerUnit } from "../model/unit-picker"
+import { useSurvivalLineup } from "../model/use-survival-lineup"
 import { useTeamEditorData } from "../model/use-team-editor-data"
 import type { TeamEditorData } from "../model/use-team-editor-data"
 import { TeamEditorLineup } from "./team-editor-lineup"
@@ -73,7 +76,7 @@ import {
   TeamRarityCapField,
 } from "./team-editor-fields"
 import { TeamLineupBand } from "./team-lineup-band"
-import type { LineupUnitProps } from "./lineup-unit"
+import type { LineupUnitProps } from "../model/lineup-unit"
 import { TeamUnitPicker } from "./team-unit-picker"
 
 /** Why the last save did not go through; a successful save closes the editor with a toast. */
@@ -118,7 +121,17 @@ function EditorBody({
   const fields = draftToFields(draft)
   const concerned = charactersConcerned(fields, facts)
   const allowed = allowedFactions(fields, facts)
-  const mows = takesMows(draft)
+  const mows = takesMows(draft, facts)
+  const { featured, maxCharacters, tileState } = useSurvivalLineup(draft, facts)
+  // A Survival event's featured hero always fights and is never stored, so the picker leaves it out.
+  const featuredId = featured === null ? null : featured.unitId
+  const pickerUnits = useMemo(
+    () =>
+      featuredId === null
+        ? data.units
+        : data.units.filter((unit) => unit.id !== featuredId),
+    [data.units, featuredId]
+  )
   const campaignCore = useMemo(
     () =>
       new Set(
@@ -145,7 +158,7 @@ function EditorBody({
         ? toggleMow(before, unit.id)
         : before.characterIds.includes(unit.id)
           ? removeCharacter(before, unit.id)
-          : addCharacter(before, unit.id)
+          : addCharacter(before, unit.id, maxCharacters)
     if (next === before) return
     setDraft(() => next)
     const name = unitName(unit.kind === "mow" ? "Mow" : "Character", unit.id)
@@ -199,7 +212,8 @@ function EditorBody({
     onMakeMowCore: (unitId: string) =>
       setDraft((current) => makeMowCore(current, unitId)),
   }
-  const modes = (
+  // A Survival team is a Horde team for its event: its mode is fixed, so the modes are not offered.
+  const modes = draft.survivalEventKey ? null : (
     <TeamModesField
       draft={draft}
       onToggleMode={(mode: TeamMode) =>
@@ -241,7 +255,8 @@ function EditorBody({
       roster={data.roster}
       selectedIds={selectedIds}
       show={show}
-      units={data.units}
+      tileState={tileState}
+      units={pickerUnits}
       usage={usage}
     />
   )
@@ -306,7 +321,9 @@ function EditorBody({
         <TabsContent className="flex flex-col gap-3" value="lineup">
           <TeamEditorLineup
             draft={draft}
+            featured={featured}
             knownUnit={knownUnit}
+            maxCharacters={maxCharacters}
             lockedIds={campaignCore}
             missingCore={concerned.missingCore}
             notAllowed={concerned.notAllowed}
@@ -372,11 +389,15 @@ function EditorBody({
         </div>
       ) : null}
       {modes}
-      {draft.modes.includes("campaign") || draft.modes.includes("incursion") ? (
+      {draft.modes.includes("campaign") ||
+      draft.modes.includes("incursion") ||
+      draft.survivalEventKey ? (
         <div className="max-w-xl">{context}</div>
       ) : null}
       <TeamLineupBand
         draft={draft}
+        featured={featured}
+        maxCharacters={maxCharacters}
         onArrangeCharacters={(order) =>
           setDraft((current) => arrangeCharacters(current, order, campaignCore))
         }
@@ -412,13 +433,7 @@ function EditorLoadState({
   const { t } = useTranslation("teams")
   if (status === "loading") {
     return (
-      <div
-        className="flex min-h-64 items-center justify-center gap-2 text-sm text-muted-foreground"
-        data-testid="team-editor-loading"
-      >
-        <Spinner />
-        {t("editor.loading")}
-      </div>
+      <PageLoading label={t("editor.loading")} testId="team-editor-loading" />
     )
   }
   return (
@@ -497,11 +512,17 @@ export function TeamEditorDialog({
   onClose,
   deleted = false,
   newTeamModes = [],
+  newTeamName,
+  newTeamSurvivalEventKey,
 }: {
   /** The team to edit, or null to create one. */
   team: Team | null
   /** The modes a new team starts with, for a page that creates teams for its own mode. */
   newTeamModes?: readonly TeamMode[]
+  /** The name a new team starts with. */
+  newTeamName?: string
+  /** The Survival event a new team is for (with the Horde mode), for the Survival page. */
+  newTeamSurvivalEventKey?: string
   /** The team was deleted elsewhere while open: the editor keeps showing it, and Save is off. */
   deleted?: boolean
   /** Every saved team, for the same-mode flags. */
@@ -512,7 +533,12 @@ export function TeamEditorDialog({
   const isMobile = useIsMobile()
   const editorData = useTeamEditorData()
   const [draft, setDraftState] = useState<TeamDraft>(() =>
-    team ? draftFromTeam(team) : emptyDraft(newTeamModes)
+    team
+      ? draftFromTeam(team)
+      : emptyDraft(newTeamModes, {
+          name: newTeamName,
+          survivalEventKey: newTeamSurvivalEventKey ?? null,
+        })
   )
   // What the draft started as, so closing can tell whether anything would be lost.
   const [initialFields] = useState(() => JSON.stringify(draftToFields(draft)))
@@ -535,7 +561,9 @@ export function TeamEditorDialog({
 
   const data = editorData.status === "ready" ? editorData.data : undefined
   const fields = draftToFields(draft)
-  const broken = data ? evaluateTeamRules(fields, data.facts) : []
+  const broken = data
+    ? evaluateTeamRules(fields, data.facts, team?.survivalEventKey)
+    : []
   const canTrySave = data !== undefined && !saving && !deleted
 
   const save = async () => {
@@ -572,11 +600,15 @@ export function TeamEditorDialog({
     }
   }
 
-  const characters = draft.characterIds.length
-  const mows = draft.mowIds.length
   const dirty = JSON.stringify(fields) !== initialFields
   const showIssues = attempted && data !== undefined && broken.length > 0
   const nameError = nameTaken ? t("editor.nameTaken") : null
+  // The name's own field says what's wrong with it: taken, or (once a save was tried) its length.
+  const nameFieldText = nameFieldError(
+    nameError,
+    { shown: showIssues, broken },
+    t("rules.nameLength.reason")
+  )
   // Cancel, the close control and Escape ask before discarding changes; outside clicks never close.
   const requestClose = () => {
     if (saving) return
@@ -610,7 +642,7 @@ export function TeamEditorDialog({
           <EditorBody
             data={editorData.data}
             draft={draft}
-            nameError={nameError}
+            nameError={nameFieldText}
             onTabChange={setTab}
             setDraft={setDraft}
             tab={tab}
@@ -625,8 +657,8 @@ export function TeamEditorDialog({
         )}
       </ResponsiveDialogBody>
       <ResponsiveDialogFooter>
-        {/* The summary at the left on desktop, its own row on a phone: why a save did not go
-            through, or else the lineup count. */}
+        {/* At the left on desktop, its own row on a phone: why a save did not go through. The
+            lineup counts itself, so nothing shows otherwise. */}
         <div className="min-w-0 max-md:basis-full md:mr-auto">
           {deleted ? (
             <div
@@ -654,17 +686,7 @@ export function TeamEditorDialog({
               </p>
               <TeamIssueList codes={broken} team={fields} />
             </div>
-          ) : (
-            <span
-              aria-live="polite"
-              className="text-sm text-muted-foreground tabular-nums"
-              data-testid="team-editor-count"
-            >
-              {t("editor.lineupCharacters", { count: characters })}
-              {" · "}
-              {t("editor.lineupMows", { count: mows })}
-            </span>
-          )}
+          ) : null}
         </div>
         <Button
           disabled={saving}

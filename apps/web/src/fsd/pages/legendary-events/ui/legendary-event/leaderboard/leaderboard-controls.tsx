@@ -13,20 +13,23 @@ import {
   FILTER_CHIP_CLASS_NAME,
   FiltersControl,
   ObjectiveIcon,
+  SearchField,
 } from "@/shared/ui"
+import { numberFormat } from "@/shared/lib"
 
 import type {
   LeaderboardControlsState,
   LeaderboardGoalsViewModel,
-} from "../legendary-event-page.view-model"
-import type { ObjectiveChipGroup } from "./leaderboard.view-model"
+} from "../../../model/legendary-event/legendary-event-page.view-model"
+import type { ObjectiveChipGroup } from "../../../model/legendary-event/leaderboard/leaderboard.view-model"
 import {
   clearLeaderboardFilters,
   leaderboardActiveFilterCount,
-} from "./leaderboard-filters"
+} from "../../../model/legendary-event/leaderboard/leaderboard-filters"
 
 /**
- * The one controls bar shared by the lane and Overview leaderboards (design D7): "Only unlocked"
+ * The one controls bar shared by the lane and Overview leaderboards (design D7): a name search
+ * first (matched like the Master table's, not counted as a filter), then "Only unlocked"
  * (disabled while ownership is unknown), "Only in my teams" (disabled while the plan is
  * unavailable), "Deduct scored points", "Goals Preview" (disabled while
  * goals load, failed or none target the event's units) and the objective multi-select
@@ -52,7 +55,7 @@ export function LeaderboardControls({
   leading?: ReactNode
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const unlockedId = useId()
   const inTeamsId = useId()
   const teamsAvailable = state.teamUnitIds !== undefined
@@ -81,6 +84,12 @@ export function LeaderboardControls({
       data-testid="leaderboard-controls"
     >
       <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <SearchField
+          label={t("leaderboard.search")}
+          onChange={state.onQueryChange}
+          testId="leaderboard-search"
+          value={state.query}
+        />
         {leading}
         <FiltersControl
           count={active}

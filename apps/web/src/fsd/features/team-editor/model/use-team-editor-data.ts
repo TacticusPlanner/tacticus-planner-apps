@@ -9,7 +9,11 @@ import {
 import type { TeamRoster, TeamRuleFacts } from "@/entities/team"
 import { combineReadStates, useCampaignDisplay } from "@/shared/lib"
 import { useCatalogDataset } from "@/shared/local-data"
-import { useUnitName, useUnitSearchNames } from "@/shared/unit-name"
+import {
+  useFactionName,
+  useUnitName,
+  useUnitSearchNames,
+} from "@/shared/unit-name"
 
 import { buildPickerUnits } from "./unit-picker"
 import type { PickerUnit } from "./unit-picker"
@@ -56,6 +60,7 @@ export function useTeamEditorData() {
   const definitions = useCatalogDataset("campaign-definitions")
   const unitName = useUnitName()
   const searchNamesOf = useUnitSearchNames()
+  const factionNameOf = useFactionName()
   const { campaignName } = useCampaignDisplay()
   const combined = combineReadStates(
     facts,
@@ -110,6 +115,7 @@ export function useTeamEditorData() {
         nameOf: (kind, id) =>
           unitName(kind === "mow" ? "Mow" : "Character", id),
         searchNamesOf,
+        factionNameOf,
       }),
       campaigns,
       incursionMowIds: [...factsData.incursionFactionsByMowId.keys()],
@@ -123,6 +129,7 @@ export function useTeamEditorData() {
     readyDefinitions,
     unitName,
     searchNamesOf,
+    factionNameOf,
     campaignName,
   ])
 

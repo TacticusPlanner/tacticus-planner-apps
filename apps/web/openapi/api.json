@@ -3764,6 +3764,100 @@
         }
       }
     },
+    "/api/v1/game-catalog/survival-events": {
+      "get": {
+        "tags": ["Game-Catalog"],
+        "summary": "Gets the Survival events.",
+        "operationId": "TacticusPlannerApiFeaturesGameCatalogGetGameCatalogSurvivalEventsEndpoint1",
+        "responses": {
+          "200": {
+            "description": "One record per seasonal event with Survival, ordered by id (december-2026, crescendo-a, ...): the featured hero, the team rules (allowed factions, character and MoW caps, stamina, stat boost, Last Stand, global summon), the waves with grouped enemies, clone waves and what each wave grants, scoring (medals, points per kill), the points each source pays, milestones, progress chests, missions and offers with their US price. Dates come from the calendar's survival occurrences and are null while undated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogSurvivalEvent"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The dataset has not changed."
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The envelope hash is not the current release's.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/game-catalog/survival-events/{envelopeHash}": {
+      "get": {
+        "tags": ["Game-Catalog"],
+        "summary": "Gets the Survival events.",
+        "operationId": "TacticusPlannerApiFeaturesGameCatalogGetGameCatalogSurvivalEventsEndpoint2",
+        "parameters": [
+          {
+            "name": "envelopeHash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One record per seasonal event with Survival, ordered by id (december-2026, crescendo-a, ...): the featured hero, the team rules (allowed factions, character and MoW caps, stamina, stat boost, Last Stand, global summon), the waves with grouped enemies, clone waves and what each wave grants, scoring (medals, points per kill), the points each source pays, milestones, progress chests, missions and offers with their US price. Dates come from the calendar's survival occurrences and are null while undated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogSurvivalEvent"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The dataset has not changed."
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The envelope hash is not the current release's.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/game-catalog/unit-power": {
       "get": {
         "tags": ["Game-Catalog"],
@@ -5047,7 +5141,7 @@
             }
           },
           "400": {
-            "description": "The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnitDeployed, guildWarTokensSpent), or an invalid shape.",
+            "description": "The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnknownPreviousAttack, guildWarPositionConflict, guildWarUnitDeployed, guildWarTokensSpent), or an invalid shape.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5150,7 +5244,7 @@
             }
           },
           "400": {
-            "description": "The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnitDeployed), or an invalid shape.",
+            "description": "The first broken rule (guildWarUnknownZone, guildWarUnknownUnit, guildWarUnknownPreviousAttack, guildWarPositionConflict, guildWarUnitDeployed), or an invalid shape.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -8907,7 +9001,7 @@
       "get": {
         "tags": ["Projects"],
         "summary": "Lists the authenticated user's projects.",
-        "description": "Creates the default project ('My Goals') on first access, so this always returns at least one project. goalIds lists the member goals in global order: non-archived goals by default, only archived goals with ?archived=true (the selector filters goalIds, never the projects).",
+        "description": "Creates the default project ('My Goals') on first access, so this always returns at least one project. goalIds lists the member goals in global order: non-archived goals by default, only archived goals with ?archived=true (the selector filters goalIds, never the projects). Projects are in list order: the default project first, then the order set with PUT projects/order (new projects last).",
         "operationId": "TacticusPlannerApiFeaturesProjectsListProjectsEndpoint",
         "parameters": [
           {
@@ -8951,6 +9045,91 @@
           },
           "404": {
             "description": "The authenticated account/profile has not been provisioned.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/order": {
+      "put": {
+        "tags": ["Projects"],
+        "summary": "Reorders the caller's projects.",
+        "description": "ProjectIds must be the exact, duplicate-free set of the caller's non-archived projects other than the default project, in the desired list order. The default project always stays first. Archived projects keep their place, so a restored project returns near where it was. A reorder changes no other field of any project, including its revision.",
+        "operationId": "TacticusPlannerApiFeaturesProjectsUpdateProjectOrderEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProjectOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The new project order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectOrderResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request is missing required identity claims.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The authenticated account/profile has not been provisioned.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "projectOrderSetMismatch or projectOrderDuplicate; current is the order as it stands and nothing changed.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -10096,10 +10275,8 @@
             "format": "int32"
           },
           "completedChallengeBattlesIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string"
             }
           }
@@ -10125,10 +10302,8 @@
             "format": "int32"
           },
           "completedChallengeBattlesIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string"
             }
           }
@@ -10171,10 +10346,8 @@
             ]
           },
           "dependsOnGoalIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string",
               "format": "uuid"
             }
@@ -10183,10 +10356,8 @@
             "type": ["null", "string"]
           },
           "linkedGoalIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string",
               "format": "uuid"
             }
@@ -10216,7 +10387,6 @@
         }
       },
       "CreateCombinedGoalsRequest": {
-        "const": null,
         "required": ["entityType", "entityId", "projects", "goals"],
         "type": "object",
         "properties": {
@@ -10224,13 +10394,11 @@
             "$ref": "#/components/schemas/GoalEntityType"
           },
           "entityId": {
-            "const": null,
             "maxLength": 128,
-            "minLength": 0,
+            "minLength": 1,
             "type": "string"
           },
           "projects": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/ProjectPriorityRequest"
@@ -10240,12 +10408,10 @@
             "$ref": "#/components/schemas/ListOfCombinedGoalSpec"
           },
           "startPaused": {
-            "const": null,
             "type": "boolean",
             "default": false
           },
           "position": {
-            "const": null,
             "type": ["null", "integer"],
             "format": "int32"
           }
@@ -10294,10 +10460,8 @@
             ]
           },
           "farmingLocationIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
@@ -10312,7 +10476,6 @@
             ]
           },
           "acquisitionSources": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/AcquisitionSourceRequest"
@@ -10362,14 +10525,12 @@
             "format": "int32"
           },
           "initialRequirement": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GoalSnapshotResourceRequest"
             }
           },
           "initialInventoryContribution": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GoalSnapshotResourceRequest"
@@ -10378,7 +10539,6 @@
         }
       },
       "CreateGuildWarAttackRequest": {
-        "const": null,
         "required": [
           "zoneId",
           "slot",
@@ -10393,13 +10553,11 @@
         "type": "object",
         "properties": {
           "zoneId": {
-            "const": null,
             "maxLength": 64,
-            "minLength": 0,
+            "minLength": 1,
             "type": "string"
           },
           "slot": {
-            "const": null,
             "maximum": 4,
             "minimum": 0,
             "type": "integer",
@@ -10409,10 +10567,8 @@
             "$ref": "#/components/schemas/IReadOnlyListOfGuildWarLineupUnitDto"
           },
           "mow": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -10421,10 +10577,8 @@
             ]
           },
           "result": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -10433,18 +10587,14 @@
             ]
           },
           "lostUnitIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
           "enemy": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -10453,20 +10603,32 @@
             ]
           },
           "notes": {
-            "const": null,
             "maxLength": 200,
             "minLength": 0,
             "type": ["null", "string"]
           },
           "attackedAt": {
-            "const": null,
             "type": ["null", "string"],
             "format": "date-time"
+          },
+          "previousAttackId": {
+            "const": null,
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "row": {
+            "const": null,
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "column": {
+            "const": null,
+            "type": ["null", "integer"],
+            "format": "int32"
           }
         }
       },
       "CreateLegendaryEventTeamRequest": {
-        "const": null,
         "required": [
           "expectedRevision",
           "laneId",
@@ -10481,7 +10643,6 @@
         "type": "object",
         "properties": {
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -10490,34 +10651,28 @@
             "$ref": "#/components/schemas/LegendaryEventLaneId"
           },
           "name": {
-            "const": null,
             "type": "string"
           },
           "memberUnitIds": {
             "$ref": "#/components/schemas/IReadOnlyListOfString"
           },
           "reserveUnitId": {
-            "const": null,
             "type": ["null", "string"]
           },
           "objectiveIndexes": {
             "$ref": "#/components/schemas/IReadOnlyListOfInt32"
           },
           "run": {
-            "const": null,
             "type": "integer",
             "format": "int32"
           },
           "expectedBattleClears": {
-            "const": null,
             "type": ["null", "integer"],
             "format": "int32"
           },
           "expectedBattleClearsSource": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -10528,43 +10683,35 @@
         }
       },
       "CreatePersonalRosterSnapshotRequest": {
-        "const": null,
         "type": "object",
         "properties": {
           "name": {
-            "const": null,
             "type": ["null", "string"]
           }
         }
       },
       "CreateProjectRequest": {
-        "const": null,
         "required": ["name", "description", "color"],
         "type": "object",
         "properties": {
           "name": {
-            "const": null,
             "maxLength": 120,
             "minLength": 0,
             "type": "string"
           },
           "description": {
-            "const": null,
             "maxLength": 2000,
             "minLength": 0,
             "type": ["null", "string"]
           },
           "color": {
-            "const": null,
             "maxLength": 16,
             "minLength": 0,
             "type": ["null", "string"]
           },
           "target": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -10588,7 +10735,6 @@
         }
       },
       "CreateTeamRequest": {
-        "const": null,
         "required": [
           "name",
           "modes",
@@ -10604,7 +10750,6 @@
         "type": "object",
         "properties": {
           "name": {
-            "const": null,
             "maxLength": 200,
             "minLength": 0,
             "type": "string"
@@ -10616,7 +10761,6 @@
             "$ref": "#/components/schemas/IReadOnlyListOfString"
           },
           "flexStartIndex": {
-            "const": null,
             "type": ["null", "integer"],
             "format": "int32"
           },
@@ -10624,12 +10768,10 @@
             "$ref": "#/components/schemas/IReadOnlyListOfString"
           },
           "mowFlexStartIndex": {
-            "const": null,
             "type": ["null", "integer"],
             "format": "int32"
           },
           "campaignGroupId": {
-            "const": null,
             "maxLength": 64,
             "minLength": 0,
             "type": ["null", "string"]
@@ -10638,22 +10780,24 @@
             "$ref": "#/components/schemas/IReadOnlyListOfString"
           },
           "notes": {
-            "const": null,
             "maxLength": 300,
             "minLength": 0,
             "type": ["null", "string"]
           },
           "rarityCap": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
                 "$ref": "#/components/schemas/TeamRarityCap"
               }
             ]
+          },
+          "survivalEventKey": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": ["null", "string"]
           }
         }
       },
@@ -10728,14 +10872,11 @@
         }
       },
       "EditGoalRequest": {
-        "const": null,
         "type": "object",
         "properties": {
           "target": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -10744,10 +10885,8 @@
             ]
           },
           "details": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -10756,19 +10895,15 @@
             ]
           },
           "projectIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string",
               "format": "uuid"
             }
           },
           "priority": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -10777,10 +10912,8 @@
             ]
           },
           "linkedGoalIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string",
               "format": "uuid"
             }
@@ -10827,7 +10960,8 @@
               "items": {
                 "type": "string"
               }
-            }
+            },
+            "description": "the collection of errors for the current context"
           }
         },
         "description": "the dto used to send an error response to the client"
@@ -11619,7 +11753,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogAscensionCostView"
@@ -11658,7 +11791,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogCampaignBattleView"
@@ -11697,7 +11829,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogCampaignDefinitionView"
@@ -11736,7 +11867,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogCharacterAbilityCostView"
@@ -11775,7 +11905,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogCharacterView"
@@ -11814,7 +11943,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogDamageType"
@@ -11853,7 +11981,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogEquipmentView"
@@ -11892,7 +12019,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogEventDefinition"
@@ -11931,7 +12057,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogEventShopView"
@@ -11970,7 +12095,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogFaction"
@@ -12009,7 +12133,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogGlobalValues"
@@ -12048,7 +12171,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogGuildWarSeason"
@@ -12087,7 +12209,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogHordeModeTiers"
@@ -12126,7 +12247,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogHre"
@@ -12165,7 +12285,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogIncursion"
@@ -12204,7 +12323,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogLreBattleView"
@@ -12243,7 +12361,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogLreView"
@@ -12282,7 +12399,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogMow"
@@ -12321,7 +12437,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogMowUpgradeCostView"
@@ -12360,7 +12475,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogMythicQuestsView"
@@ -12399,7 +12513,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogNpc"
@@ -12438,7 +12551,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogNpcEncounter"
@@ -12477,7 +12589,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogNpcTiers"
@@ -12516,7 +12627,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogOnslaughtReward"
@@ -12555,7 +12665,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogProgressionRules"
@@ -12594,7 +12703,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogQuestCrate"
@@ -12633,7 +12741,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogQuestEventView"
@@ -12672,10 +12779,47 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogShopView"
+            }
+          }
+        }
+      },
+      "GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogSurvivalEvent": {
+        "required": [
+          "version",
+          "schemaHash",
+          "gameVersion",
+          "sourceHash",
+          "datasetKey",
+          "datasetHash",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "schemaHash": {
+            "type": "string"
+          },
+          "gameVersion": {
+            "type": "string"
+          },
+          "sourceHash": {
+            "type": "string"
+          },
+          "datasetKey": {
+            "type": "string"
+          },
+          "datasetHash": {
+            "type": "string"
+          },
+          "data": {
+            "type": ["null", "array"],
+            "items": {
+              "$ref": "#/components/schemas/GameCatalogSurvivalEvent"
             }
           }
         }
@@ -12711,7 +12855,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogUnitPower"
@@ -12750,7 +12893,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogUnlockShardCostView"
@@ -12789,7 +12931,6 @@
             "type": "string"
           },
           "data": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogUpgradeView"
@@ -13430,6 +13571,55 @@
           }
         }
       },
+      "GameCatalogGuildWarBoard": {
+        "required": [
+          "columns",
+          "rows",
+          "visualColumns",
+          "visualRows",
+          "visualFirstColumn",
+          "visualFirstRow",
+          "tiles",
+          "attackerSpawns",
+          "defenderSpawns"
+        ],
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "visualColumns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "visualRows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "visualFirstColumn": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "visualFirstRow": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tiles": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogGuildWarTile"
+          },
+          "attackerSpawns": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogGuildWarCell"
+          },
+          "defenderSpawns": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogGuildWarCell"
+          }
+        }
+      },
       "GameCatalogGuildWarBuff": {
         "required": ["id", "scope", "abilities"],
         "type": "object",
@@ -13457,6 +13647,20 @@
           },
           "variables": {
             "$ref": "#/components/schemas/IReadOnlyDictionaryOfStringAndIReadOnlyListOfInt32"
+          }
+        }
+      },
+      "GameCatalogGuildWarCell": {
+        "required": ["column", "row"],
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "row": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -13517,7 +13721,7 @@
         }
       },
       "GameCatalogGuildWarMap": {
-        "required": ["boardId", "spawnPointsSet"],
+        "required": ["boardId", "spawnPointsSet", "board"],
         "type": "object",
         "properties": {
           "boardId": {
@@ -13526,6 +13730,9 @@
           "spawnPointsSet": {
             "type": "integer",
             "format": "int32"
+          },
+          "board": {
+            "$ref": "#/components/schemas/GameCatalogGuildWarBoard"
           }
         }
       },
@@ -13612,6 +13819,30 @@
           },
           "rarityCaps": {
             "$ref": "#/components/schemas/IReadOnlyListOfString"
+          }
+        }
+      },
+      "GameCatalogGuildWarTile": {
+        "required": ["column", "row", "terrain", "elevation", "blocked"],
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "row": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "terrain": {
+            "type": "string"
+          },
+          "elevation": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "blocked": {
+            "type": "boolean"
           }
         }
       },
@@ -13735,15 +13966,12 @@
             "format": "double"
           },
           "synergies": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
           "relics": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogHordeModeRelic"
@@ -15736,41 +15964,32 @@
             "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogRaidBossStatStepView"
           },
           "weapons": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogRaidBossWeaponView"
             }
           },
           "activeAbilityIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
           "passiveAbilityIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
           "relicAbilityIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
           "traitIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
@@ -16010,6 +16229,481 @@
           }
         }
       },
+      "GameCatalogSurvivalChest": {
+        "required": ["level", "cost", "rewards"],
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/GameCatalogSurvivalCost"
+          },
+          "rewards": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogRewardRangeView"
+          }
+        }
+      },
+      "GameCatalogSurvivalCost": {
+        "required": ["type", "amount"],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GameCatalogSurvivalEvent": {
+        "required": [
+          "id",
+          "eventKey",
+          "definitionId",
+          "startUtc",
+          "endUtc",
+          "featuredCharacterId",
+          "currency",
+          "rules",
+          "waves",
+          "scoring",
+          "points",
+          "milestones",
+          "chests",
+          "missions",
+          "offers"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "eventKey": {
+            "type": "string"
+          },
+          "definitionId": {
+            "type": ["null", "string"]
+          },
+          "startUtc": {
+            "type": ["null", "string"],
+            "format": "date-time"
+          },
+          "endUtc": {
+            "type": ["null", "string"],
+            "format": "date-time"
+          },
+          "featuredCharacterId": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/GameCatalogSurvivalRules"
+          },
+          "waves": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogSurvivalWave"
+          },
+          "scoring": {
+            "$ref": "#/components/schemas/GameCatalogSurvivalScoring"
+          },
+          "points": {
+            "$ref": "#/components/schemas/GameCatalogSurvivalPoints"
+          },
+          "milestones": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogRewardTierView"
+          },
+          "chests": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogSurvivalChest"
+          },
+          "missions": {
+            "$ref": "#/components/schemas/GameCatalogEventShopMissionsView"
+          },
+          "offers": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogSurvivalOffer"
+          }
+        }
+      },
+      "GameCatalogSurvivalKillScore": {
+        "required": ["npcId", "statsIndex", "score"],
+        "type": "object",
+        "properties": {
+          "npcId": {
+            "type": "string"
+          },
+          "statsIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "score": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GameCatalogSurvivalLastStand": {
+        "required": ["buffId", "strategicMultiplier"],
+        "type": "object",
+        "properties": {
+          "buffId": {
+            "type": "string"
+          },
+          "strategicMultiplier": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GameCatalogSurvivalMedal": {
+        "required": ["medal", "wave", "rewards"],
+        "type": "object",
+        "properties": {
+          "medal": {
+            "type": "string"
+          },
+          "wave": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rewards": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogRewardRangeView"
+          }
+        }
+      },
+      "GameCatalogSurvivalOffer": {
+        "required": ["id", "kind", "priceCents", "maxPurchases", "rewards"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "priceCents": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxPurchases": {
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "rewards": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogRewardRangeView"
+          }
+        }
+      },
+      "GameCatalogSurvivalPoints": {
+        "required": [
+          "max",
+          "freeMissions",
+          "premiumMissions",
+          "survivalFree",
+          "survivalPremium"
+        ],
+        "type": "object",
+        "properties": {
+          "max": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "freeMissions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "premiumMissions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "survivalFree": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "survivalPremium": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GameCatalogSurvivalPowerUp": {
+        "required": ["id", "npcId", "statsIndex", "count"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "npcId": {
+            "type": ["null", "string"]
+          },
+          "statsIndex": {
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GameCatalogSurvivalRarityMilestone": {
+        "required": ["rarity", "rewards"],
+        "type": "object",
+        "properties": {
+          "rarity": {
+            "type": "string"
+          },
+          "rewards": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogRewardRangeView"
+          }
+        }
+      },
+      "GameCatalogSurvivalRarityWave": {
+        "required": ["rarity", "wave"],
+        "type": "object",
+        "properties": {
+          "rarity": {
+            "type": "string"
+          },
+          "wave": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GameCatalogSurvivalRules": {
+        "required": [
+          "allowedFactionIds",
+          "mowsAllowed",
+          "maxCharacters",
+          "stamina",
+          "statBoostPct",
+          "statBoostStats",
+          "lastStand",
+          "summon",
+          "persistentRarityUps",
+          "featuredHeroStats"
+        ],
+        "type": "object",
+        "properties": {
+          "allowedFactionIds": {
+            "$ref": "#/components/schemas/IReadOnlyListOfString"
+          },
+          "mowsAllowed": {
+            "type": "boolean"
+          },
+          "maxCharacters": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stamina": {
+            "$ref": "#/components/schemas/GameCatalogSurvivalStamina"
+          },
+          "statBoostPct": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "statBoostStats": {
+            "$ref": "#/components/schemas/IReadOnlyListOfString"
+          },
+          "lastStand": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GameCatalogSurvivalLastStand"
+              }
+            ]
+          },
+          "summon": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GameCatalogSurvivalSummon"
+              }
+            ]
+          },
+          "persistentRarityUps": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogSurvivalRarityWave"
+          },
+          "featuredHeroStats": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogSurvivalStatOverride"
+          }
+        }
+      },
+      "GameCatalogSurvivalScoring": {
+        "required": [
+          "medals",
+          "killScores",
+          "cloneWaveScore",
+          "skippedTurnScore",
+          "rarityMilestones"
+        ],
+        "type": "object",
+        "properties": {
+          "medals": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogSurvivalMedal"
+          },
+          "killScores": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogSurvivalKillScore"
+          },
+          "cloneWaveScore": {
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "skippedTurnScore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rarityMilestones": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogSurvivalRarityMilestone"
+          }
+        }
+      },
+      "GameCatalogSurvivalStamina": {
+        "required": ["start", "max", "regenSeconds", "regenAmount"],
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "max": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "regenSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "regenAmount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GameCatalogSurvivalStatOverride": {
+        "required": [
+          "rarity",
+          "critChance",
+          "critDamage",
+          "blockChance",
+          "blockDamage"
+        ],
+        "type": "object",
+        "properties": {
+          "rarity": {
+            "type": "string"
+          },
+          "critChance": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "critDamage": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "blockChance": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "blockDamage": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GameCatalogSurvivalSummon": {
+        "required": ["unitId", "levels"],
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "type": "string"
+          },
+          "levels": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogSurvivalSummonLevel"
+          }
+        }
+      },
+      "GameCatalogSurvivalSummonLevel": {
+        "required": ["rarityCap", "abilityLevel"],
+        "type": "object",
+        "properties": {
+          "rarityCap": {
+            "type": "string"
+          },
+          "abilityLevel": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GameCatalogSurvivalUnitCount": {
+        "required": ["npcId", "statsIndex", "count"],
+        "type": "object",
+        "properties": {
+          "npcId": {
+            "type": "string"
+          },
+          "statsIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GameCatalogSurvivalWave": {
+        "required": [
+          "wave",
+          "round",
+          "power",
+          "score",
+          "cloneHealthPct",
+          "enemies",
+          "enemyRarityOnClear",
+          "powerUpsOnClear"
+        ],
+        "type": "object",
+        "properties": {
+          "wave": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "round": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "power": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cloneHealthPct": {
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "enemies": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogSurvivalUnitCount"
+          },
+          "enemyRarityOnClear": {
+            "type": ["null", "string"]
+          },
+          "powerUpsOnClear": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogSurvivalPowerUp"
+          }
+        }
+      },
       "GameCatalogTraitPowerModifier": {
         "required": ["traitId", "modifier"],
         "type": "object",
@@ -16124,7 +16818,6 @@
             "format": "int32"
           },
           "recipe": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GameCatalogUpgradeRecipeIngredient"
@@ -16250,10 +16943,8 @@
             ]
           },
           "farmingLocationIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
@@ -16261,7 +16952,6 @@
             "$ref": "#/components/schemas/FarmingStrategy"
           },
           "acquisitionSources": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/AcquisitionSourceResponse"
@@ -17943,7 +18633,10 @@
           "result",
           "lostUnitIds",
           "enemy",
-          "notes"
+          "notes",
+          "previousAttackId",
+          "row",
+          "column"
         ],
         "type": "object",
         "properties": {
@@ -17993,10 +18686,8 @@
             ]
           },
           "lostUnitIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
@@ -18012,6 +18703,18 @@
           },
           "notes": {
             "type": ["null", "string"]
+          },
+          "previousAttackId": {
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "row": {
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "column": {
+            "type": ["null", "integer"],
+            "format": "int32"
           }
         }
       },
@@ -18019,8 +18722,21 @@
         "enum": ["won", "lost"],
         "type": "string"
       },
+      "GuildWarEnemyBuffDto": {
+        "required": ["id", "count"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "GuildWarEnemyDto": {
-        "required": ["characters", "mow", "buffIds", "boardId"],
+        "required": ["characters", "mow", "buffIds", "boardId", "buffs"],
         "type": "object",
         "properties": {
           "characters": {
@@ -18037,15 +18753,34 @@
             ]
           },
           "buffIds": {
-            "$ref": "#/components/schemas/IReadOnlyListOfString"
+            "const": null,
+            "type": ["null", "array"],
+            "items": {
+              "const": null,
+              "type": "string"
+            }
           },
           "boardId": {
             "type": ["null", "string"]
+          },
+          "buffs": {
+            "const": null,
+            "type": ["null", "array"],
+            "items": {
+              "$ref": "#/components/schemas/GuildWarEnemyBuffDto"
+            }
           }
         }
       },
       "GuildWarEnemyUnitDto": {
-        "required": ["unitId", "rarity", "rank", "state"],
+        "required": [
+          "unitId",
+          "rarity",
+          "rank",
+          "state",
+          "healthLeft",
+          "healthMax"
+        ],
         "type": "object",
         "properties": {
           "unitId": {
@@ -18080,11 +18815,19 @@
                 "$ref": "#/components/schemas/GuildWarEnemyUnitState"
               }
             ]
+          },
+          "healthLeft": {
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "healthMax": {
+            "type": ["null", "integer"],
+            "format": "int32"
           }
         }
       },
       "GuildWarEnemyUnitState": {
-        "enum": ["killed", "damaged"],
+        "enum": ["killed", "damaged", "killedEarlier", "untouched"],
         "type": "string"
       },
       "GuildWarLineupUnitDto": {
@@ -18176,14 +18919,12 @@
         }
       },
       "ImportFromProductionRequest": {
-        "const": null,
         "required": ["code"],
         "type": "object",
         "properties": {
           "code": {
-            "const": null,
             "maxLength": 1024,
-            "minLength": 0,
+            "minLength": 1,
             "type": "string"
           }
         }
@@ -18263,25 +19004,20 @@
         "type": "string"
       },
       "ImportV1ProfileRequest": {
-        "const": null,
         "required": ["username", "password", "import"],
         "type": "object",
         "properties": {
           "username": {
-            "const": null,
             "minLength": 1,
             "type": "string"
           },
           "password": {
-            "const": null,
             "minLength": 1,
             "type": "string"
           },
           "import": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -18707,6 +19443,12 @@
           "$ref": "#/components/schemas/GameCatalogGuildWarBuffAbility"
         }
       },
+      "IReadOnlyListOfGameCatalogGuildWarCell": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogGuildWarCell"
+        }
+      },
       "IReadOnlyListOfGameCatalogGuildWarLevel": {
         "type": "array",
         "items": {
@@ -18741,6 +19483,12 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/GameCatalogGuildWarTier"
+        }
+      },
+      "IReadOnlyListOfGameCatalogGuildWarTile": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogGuildWarTile"
         }
       },
       "IReadOnlyListOfGameCatalogGuildWarZone": {
@@ -19035,6 +19783,72 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/GameCatalogStaminaShopTier"
+        }
+      },
+      "IReadOnlyListOfGameCatalogSurvivalChest": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogSurvivalChest"
+        }
+      },
+      "IReadOnlyListOfGameCatalogSurvivalKillScore": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogSurvivalKillScore"
+        }
+      },
+      "IReadOnlyListOfGameCatalogSurvivalMedal": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogSurvivalMedal"
+        }
+      },
+      "IReadOnlyListOfGameCatalogSurvivalOffer": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogSurvivalOffer"
+        }
+      },
+      "IReadOnlyListOfGameCatalogSurvivalPowerUp": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogSurvivalPowerUp"
+        }
+      },
+      "IReadOnlyListOfGameCatalogSurvivalRarityMilestone": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogSurvivalRarityMilestone"
+        }
+      },
+      "IReadOnlyListOfGameCatalogSurvivalRarityWave": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogSurvivalRarityWave"
+        }
+      },
+      "IReadOnlyListOfGameCatalogSurvivalStatOverride": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogSurvivalStatOverride"
+        }
+      },
+      "IReadOnlyListOfGameCatalogSurvivalSummonLevel": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogSurvivalSummonLevel"
+        }
+      },
+      "IReadOnlyListOfGameCatalogSurvivalUnitCount": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogSurvivalUnitCount"
+        }
+      },
+      "IReadOnlyListOfGameCatalogSurvivalWave": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogSurvivalWave"
         }
       },
       "IReadOnlyListOfGameCatalogTraitPowerModifier": {
@@ -19517,21 +20331,18 @@
         "type": "object",
         "properties": {
           "alpha": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/LegendaryEventRunRecordEncounterResponse"
             }
           },
           "beta": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/LegendaryEventRunRecordEncounterResponse"
             }
           },
           "gamma": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/LegendaryEventRunRecordEncounterResponse"
@@ -19784,7 +20595,6 @@
         }
       },
       "ListOfCombinedGoalSpec": {
-        "const": null,
         "minItems": 1,
         "type": "array",
         "items": {
@@ -19811,11 +20621,9 @@
         }
       },
       "ListOfGuid__op9477E6AA2E5A": {
-        "const": null,
         "minItems": 1,
         "type": "array",
         "items": {
-          "const": null,
           "type": "string",
           "format": "uuid"
         }
@@ -19906,7 +20714,6 @@
       },
       "NullableOfJsonElement": {},
       "OnslaughtAllianceProgressRequest": {
-        "const": null,
         "required": ["sector", "tier"],
         "type": "object",
         "properties": {
@@ -19914,7 +20721,6 @@
             "$ref": "#/components/schemas/OnslaughtSector"
           },
           "tier": {
-            "const": null,
             "maximum": 4,
             "minimum": 1,
             "type": "integer",
@@ -20181,6 +20987,15 @@
           }
         }
       },
+      "ProjectOrderResponse": {
+        "required": ["projectIds"],
+        "type": "object",
+        "properties": {
+          "projectIds": {
+            "$ref": "#/components/schemas/ListOfGuid"
+          }
+        }
+      },
       "ProjectPriorityRequest": {
         "required": ["projectId"],
         "type": "object",
@@ -20282,7 +21097,6 @@
             "format": "int64"
           },
           "entries": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/EventShopCartEntryRequest"
@@ -20610,21 +21424,17 @@
         "type": "string"
       },
       "SetCurrentGuildWarRequest": {
-        "const": null,
         "required": ["seasonId", "battlefieldLevel", "revision"],
         "type": "object",
         "properties": {
           "seasonId": {
-            "const": null,
             "type": "string"
           },
           "battlefieldLevel": {
-            "const": null,
             "type": "integer",
             "format": "int32"
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -20799,6 +21609,7 @@
           "incursionMowIds",
           "notes",
           "rarityCap",
+          "survivalEventKey",
           "issues"
         ],
         "type": "object",
@@ -20854,6 +21665,9 @@
               }
             ]
           },
+          "survivalEventKey": {
+            "type": ["null", "string"]
+          },
           "issues": {
             "$ref": "#/components/schemas/IReadOnlyListOfTeamRuleCode"
           }
@@ -20875,7 +21689,11 @@
           "factionNotAllowed",
           "incursionRequired",
           "unknownIncursion",
-          "noSharedIncursionFaction"
+          "noSharedIncursionFaction",
+          "survivalModeRequired",
+          "unknownSurvivalEvent",
+          "survivalFeaturedCharacter",
+          "survivalTooManyCharacters"
         ],
         "type": "string"
       },
@@ -20934,7 +21752,6 @@
         "type": "string"
       },
       "UpdateBattleProgressRequest": {
-        "const": null,
         "required": ["battles", "revision"],
         "type": "object",
         "properties": {
@@ -20942,7 +21759,6 @@
             "$ref": "#/components/schemas/IReadOnlyListOfBattleProgressOverrideRequest"
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -20950,7 +21766,6 @@
         }
       },
       "UpdateCampaignEventProgressRequest": {
-        "const": null,
         "required": ["progress", "revision"],
         "type": "object",
         "properties": {
@@ -20958,7 +21773,6 @@
             "$ref": "#/components/schemas/IReadOnlyListOfCampaignEventProgressOverrideRequest"
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -20984,7 +21798,6 @@
         }
       },
       "UpdateGoalOrderRequest": {
-        "const": null,
         "required": ["goalIds", "expectedRevision"],
         "type": "object",
         "properties": {
@@ -20992,7 +21805,6 @@
             "$ref": "#/components/schemas/ListOfGuid"
           },
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21000,29 +21812,23 @@
         }
       },
       "UpdateGoalRequest": {
-        "const": null,
         "required": ["notes", "farmingLocationIds"],
         "type": "object",
         "properties": {
           "notes": {
-            "const": null,
             "maxLength": 2000,
             "minLength": 0,
             "type": ["null", "string"]
           },
           "farmingLocationIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
           "farmingStrategy": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21031,7 +21837,6 @@
             ]
           },
           "acquisitionSources": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/AcquisitionSourceRequest"
@@ -21040,7 +21845,6 @@
         }
       },
       "UpdateGoalsStatusRequest": {
-        "const": null,
         "required": ["goalIds", "status"],
         "type": "object",
         "properties": {
@@ -21051,8 +21855,6 @@
             "$ref": "#/components/schemas/GoalStatus"
           },
           "expectedOrderRevision": {
-            "const": null,
-            "minimum": 0,
             "type": ["null", "integer"],
             "format": "int64"
           }
@@ -21072,12 +21874,10 @@
         }
       },
       "UpdateGoalTargetRequest": {
-        "const": null,
         "required": ["expectedRevision", "target"],
         "type": "object",
         "properties": {
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21088,7 +21888,6 @@
         }
       },
       "UpdateGuildWarAttackRequest": {
-        "const": null,
         "required": [
           "zoneId",
           "slot",
@@ -21103,13 +21902,11 @@
         "type": "object",
         "properties": {
           "zoneId": {
-            "const": null,
             "maxLength": 64,
-            "minLength": 0,
+            "minLength": 1,
             "type": "string"
           },
           "slot": {
-            "const": null,
             "maximum": 4,
             "minimum": 0,
             "type": "integer",
@@ -21119,10 +21916,8 @@
             "$ref": "#/components/schemas/IReadOnlyListOfGuildWarLineupUnitDto"
           },
           "mow": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21131,10 +21926,8 @@
             ]
           },
           "result": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21143,18 +21936,14 @@
             ]
           },
           "lostUnitIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
           "enemy": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21163,21 +21952,33 @@
             ]
           },
           "notes": {
-            "const": null,
             "maxLength": 200,
             "minLength": 0,
             "type": ["null", "string"]
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
+          },
+          "previousAttackId": {
+            "const": null,
+            "type": ["null", "string"],
+            "format": "uuid"
+          },
+          "row": {
+            "const": null,
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "column": {
+            "const": null,
+            "type": ["null", "integer"],
+            "format": "int32"
           }
         }
       },
       "UpdateIncursionProgressRequest": {
-        "const": null,
         "required": ["battles", "revision"],
         "type": "object",
         "properties": {
@@ -21185,7 +21986,6 @@
             "$ref": "#/components/schemas/IReadOnlyListOfIncursionBattleProgressOverrideRequest"
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21193,7 +21993,6 @@
         }
       },
       "UpdateLegendaryEventAnnotationsRequest": {
-        "const": null,
         "required": [
           "expectedRevision",
           "laneId",
@@ -21204,7 +22003,6 @@
         "type": "object",
         "properties": {
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21213,7 +22011,6 @@
             "$ref": "#/components/schemas/LegendaryEventLaneId"
           },
           "battleIndex": {
-            "const": null,
             "type": "integer",
             "format": "int32"
           },
@@ -21221,10 +22018,8 @@
             "$ref": "#/components/schemas/IReadOnlyListOfInt32"
           },
           "status": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21235,28 +22030,23 @@
         }
       },
       "UpdateLegendaryEventPlanRequest": {
-        "const": null,
         "required": ["expectedRevision", "notes", "showPaidOptions"],
         "type": "object",
         "properties": {
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
           },
           "notes": {
-            "const": null,
             "type": ["null", "string"]
           },
           "showPaidOptions": {
-            "const": null,
             "type": "boolean"
           }
         }
       },
       "UpdateLegendaryEventRunInputsRequest": {
-        "const": null,
         "required": [
           "expectedRevision",
           "regularMissions",
@@ -21267,44 +22057,35 @@
         "type": "object",
         "properties": {
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
           },
           "regularMissions": {
-            "const": null,
             "type": "integer",
             "format": "int32"
           },
           "premiumMissions": {
-            "const": null,
             "type": "integer",
             "format": "int32"
           },
           "bundlePurchased": {
-            "const": null,
             "type": "boolean"
           },
           "closeShards": {
-            "const": null,
             "type": "integer",
             "format": "int32"
           },
           "completedRegularMissions": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "integer",
               "format": "int32"
             }
           },
           "completedPremiumMissions": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "integer",
               "format": "int32"
             }
@@ -21312,12 +22093,10 @@
         }
       },
       "UpdateLegendaryEventTeamOrderRequest": {
-        "const": null,
         "required": ["expectedRevision", "laneId", "teamIds"],
         "type": "object",
         "properties": {
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21331,7 +22110,6 @@
         }
       },
       "UpdateLegendaryEventTeamRequest": {
-        "const": null,
         "required": [
           "expectedRevision",
           "name",
@@ -21345,40 +22123,33 @@
         "type": "object",
         "properties": {
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
           },
           "name": {
-            "const": null,
             "type": "string"
           },
           "memberUnitIds": {
             "$ref": "#/components/schemas/IReadOnlyListOfString"
           },
           "reserveUnitId": {
-            "const": null,
             "type": ["null", "string"]
           },
           "objectiveIndexes": {
             "$ref": "#/components/schemas/IReadOnlyListOfInt32"
           },
           "run": {
-            "const": null,
             "type": "integer",
             "format": "int32"
           },
           "expectedBattleClears": {
-            "const": null,
             "type": ["null", "integer"],
             "format": "int32"
           },
           "expectedBattleClearsSource": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21387,10 +22158,8 @@
             ]
           },
           "laneId": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21401,15 +22170,12 @@
         }
       },
       "UpdateOnslaughtProgressRequest": {
-        "const": null,
         "required": ["imperial", "xenos", "chaos", "revision"],
         "type": "object",
         "properties": {
           "imperial": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21418,10 +22184,8 @@
             ]
           },
           "xenos": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21430,10 +22194,8 @@
             ]
           },
           "chaos": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21442,7 +22204,6 @@
             ]
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21450,24 +22211,20 @@
         }
       },
       "UpdateProjectGoalOrderRequest": {
-        "const": null,
         "required": ["goalId", "displacedGoalId", "expectedRevision"],
         "type": "object",
         "properties": {
           "goalId": {
-            "const": null,
             "minLength": 1,
             "type": "string",
             "format": "uuid"
           },
           "displacedGoalId": {
-            "const": null,
             "minLength": 1,
             "type": "string",
             "format": "uuid"
           },
           "expectedRevision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
@@ -21486,38 +22243,40 @@
           }
         }
       },
+      "UpdateProjectOrderRequest": {
+        "required": ["projectIds"],
+        "type": "object",
+        "properties": {
+          "projectIds": {
+            "$ref": "#/components/schemas/ListOfGuid"
+          }
+        }
+      },
       "UpdateProjectRequest": {
-        "const": null,
         "required": ["name", "description", "color", "status", "revision"],
         "type": "object",
         "properties": {
           "name": {
-            "const": null,
             "minLength": 1,
             "type": "string"
           },
           "description": {
-            "const": null,
             "type": ["null", "string"]
           },
           "color": {
-            "const": null,
             "type": ["null", "string"]
           },
           "status": {
             "$ref": "#/components/schemas/ProjectStatus"
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
           },
           "target": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21594,7 +22353,6 @@
         }
       },
       "UpdateTeamRequest": {
-        "const": null,
         "required": [
           "name",
           "modes",
@@ -21611,7 +22369,6 @@
         "type": "object",
         "properties": {
           "name": {
-            "const": null,
             "maxLength": 200,
             "minLength": 0,
             "type": "string"
@@ -21623,7 +22380,6 @@
             "$ref": "#/components/schemas/IReadOnlyListOfString"
           },
           "flexStartIndex": {
-            "const": null,
             "type": ["null", "integer"],
             "format": "int32"
           },
@@ -21631,12 +22387,10 @@
             "$ref": "#/components/schemas/IReadOnlyListOfString"
           },
           "mowFlexStartIndex": {
-            "const": null,
             "type": ["null", "integer"],
             "format": "int32"
           },
           "campaignGroupId": {
-            "const": null,
             "maxLength": 64,
             "minLength": 0,
             "type": ["null", "string"]
@@ -21645,16 +22399,13 @@
             "$ref": "#/components/schemas/IReadOnlyListOfString"
           },
           "notes": {
-            "const": null,
             "maxLength": 300,
             "minLength": 0,
             "type": ["null", "string"]
           },
           "rarityCap": {
-            "const": null,
             "oneOf": [
               {
-                "const": null,
                 "type": "null"
               },
               {
@@ -21663,20 +22414,22 @@
             ]
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
+          },
+          "survivalEventKey": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": ["null", "string"]
           }
         }
       },
       "UpdateUserSettingsRequest": {
-        "const": null,
         "required": ["dailyEnergy", "xpBookRarity", "revision"],
         "type": "object",
         "properties": {
           "dailyEnergy": {
-            "const": null,
             "type": "integer",
             "format": "int32"
           },
@@ -21684,13 +22437,11 @@
             "$ref": "#/components/schemas/XpBookRarity"
           },
           "revision": {
-            "const": null,
             "minimum": 0,
             "type": "integer",
             "format": "int64"
           },
           "preferences": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/UserPreference"
@@ -21932,10 +22683,8 @@
             "type": ["null", "string"]
           },
           "linkedSourceGoalIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string"
             }
           },

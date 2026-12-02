@@ -5,6 +5,7 @@ import { battleIdSchema } from "@workspace/game-domain"
 import { render, screen, within } from "@/test/render"
 
 import { dailyRaidResourceKey } from "../model/daily-raids.domain"
+import type { DailyRaidResourceVisual } from "../model/daily-raids.domain"
 import { RaidSchedule } from "./raid-schedule"
 import { storedPreference, writePreference } from "@/shared/lib"
 
@@ -975,5 +976,103 @@ describe("RaidSchedule raid grouping", () => {
         .getAllByRole("heading", { level: 3 })
         .map((heading) => heading.textContent)
     ).toEqual(["Indomitus Elite"])
+  })
+})
+
+/** The upgrade cards of goal g1, top to bottom. */
+const cardOrder = () =>
+  [
+    ...screen
+      .getByTestId("raid-resource-grid-g1")
+      .querySelectorAll<HTMLElement>("[data-testid^='raid-card-g1-']"),
+  ].map((element) => element.dataset.testid?.replace("raid-card-g1-", ""))
+
+describe("RaidSchedule raid sort", () => {
+  const b3 = battleIdSchema.parse("B3")
+  const b4 = battleIdSchema.parse("B4")
+  const upgradeVisual = (
+    rarity: "Common" | "Epic" | "Legendary" | "Mythic"
+  ) => ({
+    kind: "upgrade" as const,
+    id: `u-${rarity}` as never,
+    rarity,
+    crafted: false,
+  })
+  const visuals = new Map<string, DailyRaidResourceVisual>([
+    ["common", upgradeVisual("Common")],
+    ["legendary", upgradeVisual("Legendary")],
+    ["mythic", upgradeVisual("Mythic")],
+    ["shards", { kind: "shard" as const, unitId: "hero1" as never }],
+  ])
+  const renderSchedule = (emphasis: "material" | "location") =>
+    render(
+      <RaidSchedule
+        attemptsUsedByBattle={new Map()}
+        emphasis={emphasis}
+        entries={[
+          { ...entry(b1, 1), resourceId: "shards" as never },
+          { ...entry(b2, 1), resourceId: "common" as never },
+          { ...entry(b3, 1), resourceId: "legendary" as never },
+          { ...entry(b4, 1), resourceId: "mythic" as never },
+        ]}
+        goalsById={new Map([["g1", { ...goal, unitId: "other" as never }]])}
+        locationsByBattleId={
+          new Map([
+            [b1, location("B1", "Indomitus", "Elite 1")],
+            [b2, location("B2", "Fall of Cadia", "Elite 2")],
+            [b3, location("B3", "Octarius", "Elite 3")],
+            [b4, location("B4", "Saim-Hann", "Elite 4")],
+          ])
+        }
+        resourceLabels={new Map()}
+        resourceProgress={new Map()}
+        resourceUrgencyByGoalAndResource={
+          new Map([
+            ["g1:shards", { days: 5, energyTotal: 60 }],
+            ["g1:common", { days: 4, energyTotal: 48 }],
+            ["g1:legendary", { days: 3, energyTotal: 36 }],
+            ["g1:mythic", { days: 2, energyTotal: 24 }],
+          ])
+        }
+        resourceVisuals={visuals}
+        testId="schedule"
+      />
+    )
+  it("keeps the time-to-finish order by default", () => {
+    writePreference(storedPreference("dailies", "raidGrouping"), "upgrade")
+    renderSchedule("location")
+
+    expect(cardOrder()).toEqual(["shards", "common", "legendary", "mythic"])
+  })
+
+  it("puts shards first, then the highest rarity, once Rarity is picked", () => {
+    writePreference(storedPreference("dailies", "raidGrouping"), "upgrade")
+    writePreference(storedPreference("dailies", "raidSort"), "rarity")
+    renderSchedule("location")
+
+    expect(cardOrder()).toEqual(["shards", "mythic", "legendary", "common"])
+  })
+
+  it("orders the campaign groups by rarity too", () => {
+    writePreference(storedPreference("dailies", "raidSort"), "rarity")
+    renderSchedule("location")
+
+    expect(
+      within(screen.getByTestId("raid-resource-grid-g1"))
+        .getAllByRole("listitem")
+        .map((row) => row.dataset.testid)
+    ).toEqual([
+      "raid-location-B1",
+      "raid-location-B4",
+      "raid-location-B3",
+      "raid-location-B2",
+    ])
+  })
+
+  it("leaves the Raids Plan's material lists in the plan's order", () => {
+    writePreference(storedPreference("dailies", "raidSort"), "rarity")
+    renderSchedule("material")
+
+    expect(cardOrder()).toEqual(["shards", "common", "legendary", "mythic"])
   })
 })

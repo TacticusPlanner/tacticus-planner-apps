@@ -7,9 +7,10 @@ import { Button } from "@workspace/ui/components/button"
 import { PlannedMaterialDetails } from "@/features/daily-raids"
 import { LockedNodesOf } from "@/features/goal-planning"
 import { EntityIcon } from "@/shared/ui"
+import { formatEstimateDate, numberFormat, useDateLocale } from "@/shared/lib"
 
-import type { UpgradeRow } from "./insights-materials-view"
-import type { InsightsGoalInfo } from "./insights-view"
+import type { UpgradeRow } from "../../model/insights/insights-materials-view"
+import type { InsightsGoalInfo } from "../../model/insights/insights-view"
 
 /** Rows a rarity group shows before its "Show N more". */
 const ROW_LIMIT = 10
@@ -17,9 +18,9 @@ const PORTRAIT_LIMIT = 2
 
 /**
  * Farmed upgrades one by one, in rarity groups (highest first): icon (opening the material's
- * details), name and count, then, muted, how many are still missing (Required), the days and energy
- * left to farm it, and up to two portraits of the units that need it. Each group shows ten rows,
- * then "Show N more".
+ * details), name and count, then, muted, how many are still missing (Required), when the plan's
+ * schedule is done farming it with its raids and energy ("Can't be farmed" when it can't be), and up
+ * to two portraits of the units that need it. Each group shows ten rows, then "Show N more".
  */
 export function InsightsUpgradeList({
   groups,
@@ -113,8 +114,9 @@ function UpgradeRowItem({
   projectId: string | null
 }) {
   const { t, i18n } = useTranslation()
+  const dateLocale = useDateLocale()
   const fmt = (value: number) =>
-    new Intl.NumberFormat(i18n.resolvedLanguage).format(value)
+    numberFormat(i18n.resolvedLanguage).format(value)
   const units = [
     ...new Map(
       row.goalIds.flatMap((goalId) => {
@@ -127,41 +129,59 @@ function UpgradeRowItem({
 
   return (
     <li
-      className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm"
+      className="flex items-center gap-2 text-sm"
       data-testid={`insights-upgrade-${row.id}`}
     >
-      <span className="flex min-w-0 flex-1 items-center gap-2">
-        <PlannedMaterialDetails
-          LockedNodes={LockedNodesOf}
-          label={row.label}
-          projectId={projectId}
-          resourceId={row.id}
-          visual={{
-            kind: "upgrade",
-            id: row.id,
-            rarity: row.rarity,
-            crafted: false,
-          }}
-        />
-        <span className="min-w-0 wrap-break-word">{row.label}</span>
-        <span className="font-semibold tabular-nums">{fmt(row.count)}</span>
-        {row.missing !== undefined && row.missing > 0 ? (
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {t("goals.insights.materials.stillMissing", {
-              count: row.missing,
+      <PlannedMaterialDetails
+        LockedNodes={LockedNodesOf}
+        label={row.label}
+        plan={row.plan ?? null}
+        projectId={projectId}
+        resourceId={row.id}
+        visual={{
+          kind: "upgrade",
+          id: row.id,
+          rarity: row.rarity,
+          crafted: false,
+        }}
+      />
+      {/* Name and counts, then the plan's estimate on its own line, so a long estimate never
+          squeezes the name in a narrow column. */}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          <span className="min-w-0 wrap-break-word">{row.label}</span>
+          <span className="font-semibold tabular-nums">{fmt(row.count)}</span>
+          {row.missing !== undefined && row.missing > 0 ? (
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {t("goals.insights.materials.stillMissing", {
+                count: row.missing,
+              })}
+            </span>
+          ) : null}
+        </span>
+        {row.plan?.status === "Planned" ? (
+          <span
+            className="text-xs text-muted-foreground tabular-nums"
+            data-testid={`insights-upgrade-${row.id}-plan`}
+          >
+            {t("goals.insights.materials.doneBy", {
+              date: formatEstimateDate(row.plan.doneDate, dateLocale),
+              count: row.plan.raids,
+              raids: fmt(row.plan.raids),
+              energy: fmt(Math.round(row.plan.energy)),
             })}
+          </span>
+        ) : null}
+        {row.plan?.status === "Blocked" ? (
+          <span
+            className="text-xs text-warning-foreground"
+            data-testid={`insights-upgrade-${row.id}-plan`}
+          >
+            {t("goals.insights.materials.cantFarm")}
           </span>
         ) : null}
       </span>
-      <span className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
-        {row.cost ? (
-          <span>
-            {t("goals.insights.materials.cost", {
-              days: fmt(row.cost.days),
-              energy: fmt(row.cost.energy),
-            })}
-          </span>
-        ) : null}
+      <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
         {units.slice(0, PORTRAIT_LIMIT).map((unit) => (
           <EntityIcon
             alt=""

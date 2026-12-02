@@ -1,4 +1,4 @@
-import { useCallback, useId } from "react"
+import { useCallback, useMemo } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { LayoutGrid, List, X } from "lucide-react"
@@ -11,31 +11,30 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
-import { ToggleGroup } from "@workspace/ui/components/toggle-group"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import {
-  FILTER_CHIP_CLASS_NAME,
   FiltersControl,
   GroupByControl,
-  HintedToggleGroupItem,
   PageToolbar,
   SearchField,
   SegmentedControl,
   useViewPlacement,
+  OwnedOnlyChip,
 } from "@/shared/ui"
 
-import {
-  UnitFilterFields,
-  activeUnitFilterCount,
-  defaultUnitFilters,
-} from "@/features/unit-filters"
+import type { Team } from "@/entities/team"
+
+import { UnitFilterFields } from "@/features/unit-filters"
 import type { UnitFilterOptions } from "@/features/unit-filters"
 import {
   activeFilterCount,
+  clearedPanelFilters,
+  panelFilterCount,
   collectionLayouts,
   collectionSorts,
   isCollectionSort,
+  isCollectionTierSort,
 } from "../../model/collection-query"
 import type {
   CollectionGrouping,
@@ -55,6 +54,8 @@ export interface CollectionToolbarProps {
   clear: () => void
   options: UnitFilterOptions
   rosterAvailable: boolean
+  /** The player's teams, offered as the Team filter; none (a guest, or none saved) leaves it out. */
+  teams: readonly Pick<Team, "id" | "name">[]
   quickFilters: Record<CollectionQuickFilter, QuickFilterAvailability>
   /** How many units each quick filter would list, shown on its chip. */
   quickCounts?: Record<CollectionQuickFilter, number>
@@ -67,7 +68,7 @@ export interface CollectionToolbarProps {
 /**
  * Collection's page toolbar (ui-style-guide rule 2). Find: search and the "Filters" button (badge =
  * active count); the chip row below starts with "Owned only", then the quick filters. View: Layout
- * (Cards / Roster), Group by (None / Faction) and Sort, which mobile keeps in the View sheet.
+ * (Cards / Roster), Group by (None / Faction / Tier) and Sort, which mobile keeps in the View sheet.
  * Filters opens the shared `FiltersControl`: a form-width dialog on desktop, a bottom sheet on
  * mobile, with "Clear filters" and "Done" in its footer. The chips scroll sideways in one row.
  */
@@ -78,6 +79,7 @@ export function CollectionToolbar(props: CollectionToolbarProps) {
     clear,
     options,
     rosterAvailable,
+    teams,
     quickFilters,
     quickCounts,
     onRetry,
@@ -88,6 +90,10 @@ export function CollectionToolbar(props: CollectionToolbarProps) {
   const setSearch = useCallback(
     (search: string) => update({ search }),
     [update]
+  )
+  const teamOptions = useMemo(
+    () => teams.map((team) => ({ value: team.id, label: team.name })),
+    [teams]
   )
 
   return (
@@ -101,9 +107,16 @@ export function CollectionToolbar(props: CollectionToolbarProps) {
           onRetry={onRetry}
           leading={
             <OwnedOnlyChip
-              query={query}
-              update={update}
-              rosterAvailable={rosterAvailable}
+              disabledReason={
+                rosterAvailable
+                  ? undefined
+                  : t("myGame.collection.toolbar.hideUnownedNeedsRoster")
+              }
+              label={t("myGame.collection.toolbar.ownedOnly")}
+              on={query.hideUnowned}
+              onChange={(hideUnowned) => update({ hideUnowned })}
+              size="sm"
+              testId="owned-only-chip"
             />
           }
         />
@@ -121,8 +134,8 @@ export function CollectionToolbar(props: CollectionToolbarProps) {
             value={query.search}
           />
           <FiltersControl
-            count={activeUnitFilterCount(query)}
-            onClear={() => update(defaultUnitFilters)}
+            count={panelFilterCount(query)}
+            onClear={() => update(clearedPanelFilters)}
             size="form"
             testId="collection-filters"
           >
@@ -131,6 +144,11 @@ export function CollectionToolbar(props: CollectionToolbarProps) {
               update={update}
               options={options}
               rosterAvailable={rosterAvailable}
+              teams={{
+                options: teamOptions,
+                value: query.teams,
+                onChange: (next) => update({ teams: next }),
+              }}
               layout={isMobile ? "sheet" : "panel"}
             />
           </FiltersControl>
@@ -228,9 +246,12 @@ function LayoutControl({
 }
 
 /** None first, as on every page's Group by. */
-const groupOrder: readonly CollectionGrouping[] = ["none", "faction"]
+const groupOrder: readonly CollectionGrouping[] = ["none", "faction", "tier"]
 
-/** Group by: None lists every unit together across factions; Faction groups them. */
+/**
+ * Group by: None lists every unit together across factions; Faction groups them; Tier splits the
+ * list into sections at each rarity's cap for the sort, so it is blocked under Shards and Power.
+ */
 function GroupControl({
   query,
   update,
@@ -239,58 +260,24 @@ function GroupControl({
   return (
     <GroupByControl
       onValueChange={(group) => update({ group })}
-      options={groupOrder.map((group) => ({
-        value: group,
-        label: t(`myGame.collection.toolbar.groupOptions.${group}`),
-      }))}
+      options={groupOrder.map((group) =>
+        group === "tier"
+          ? {
+              value: group,
+              label: t("myGame.collection.toolbar.groupOptions.tier"),
+              hint: t("myGame.collection.toolbar.groupHints.tier"),
+              disabledReason: isCollectionTierSort(query.sort)
+                ? undefined
+                : t("myGame.collection.toolbar.tierNeedsSort"),
+              testId: "collection-group-tier",
+            }
+          : {
+              value: group,
+              label: t(`myGame.collection.toolbar.groupOptions.${group}`),
+            }
+      )}
       testId="collection-group-by"
       value={query.group}
     />
-  )
-}
-
-/**
- * Lists only the units the player owns: a filter chip kept in `?owned=owned`. Without a roster
- * nothing can be owned, so it is disabled and says why on hover and to screen readers.
- */
-function OwnedOnlyChip({
-  query,
-  update,
-  rosterAvailable,
-}: Pick<CollectionToolbarProps, "query" | "update" | "rosterAvailable">) {
-  const { t } = useTranslation("common")
-  const hintId = useId()
-  const hint = rosterAvailable
-    ? undefined
-    : t("myGame.collection.toolbar.hideUnownedNeedsRoster")
-  return (
-    <>
-      <ToggleGroup
-        type="multiple"
-        variant="outline"
-        size="sm"
-        spacing={1}
-        className="shrink-0"
-        value={query.hideUnowned ? ["owned"] : []}
-        onValueChange={(values) =>
-          update({ hideUnowned: values.includes("owned") })
-        }
-      >
-        <HintedToggleGroupItem
-          value="owned"
-          className={FILTER_CHIP_CLASS_NAME}
-          aria-describedby={hint ? hintId : undefined}
-          data-testid="owned-only-chip"
-          disabledReason={hint}
-        >
-          {t("myGame.collection.toolbar.ownedOnly")}
-        </HintedToggleGroupItem>
-      </ToggleGroup>
-      {hint ? (
-        <span id={hintId} className="sr-only">
-          {hint}
-        </span>
-      ) : null}
-    </>
   )
 }

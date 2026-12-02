@@ -3,18 +3,22 @@
  * Every function takes the viewer's locale so digits and separators follow the language.
  */
 
+import { dateTimeFormat, numberFormat } from "@/shared/lib"
+
 /** Shown for a value that is missing; never a 0. */
 const MISSING = "—"
 
 /** Damage in a table: full and grouped, e.g. "1,234,567". */
 export function fmtFull(value: number | null | undefined, locale: string) {
-  return value == null ? MISSING : Math.round(value).toLocaleString(locale)
+  return value == null
+    ? MISSING
+    : numberFormat(locale).format(Math.round(value))
 }
 
 /** Damage in a tile or caption: compact with two decimals, e.g. "1.42M", "412.63M". */
 export function fmtCompact(value: number | null | undefined, locale: string) {
   if (value == null) return MISSING
-  return new Intl.NumberFormat(locale, {
+  return numberFormat(locale, {
     notation: "compact",
     minimumFractionDigits: Math.abs(value) >= 1000 ? 2 : 0,
     maximumFractionDigits: 2,
@@ -34,7 +38,7 @@ export function fmtHp(
 export function fmtSignedPct(ratio: number | null | undefined, locale: string) {
   if (ratio == null || !Number.isFinite(ratio)) return MISSING
   const percent = Math.round((ratio - 1) * 100)
-  const digits = Math.abs(percent).toLocaleString(locale)
+  const digits = numberFormat(locale).format(Math.abs(percent))
   return percent > 0
     ? `+${digits}%`
     : percent < 0
@@ -44,7 +48,7 @@ export function fmtSignedPct(ratio: number | null | undefined, locale: string) {
 
 /** A time as a short date and time in the viewer's locale, e.g. "Nov 27, 14:05". */
 export function fmtTime(value: string | number | Date, locale: string) {
-  return new Intl.DateTimeFormat(locale, {
+  return dateTimeFormat(locale, {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -59,10 +63,10 @@ export function fmtDecimal(
   locale: string
 ) {
   if (value == null || !Number.isFinite(value)) return MISSING
-  return value.toLocaleString(locale, {
+  return numberFormat(locale, {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
-  })
+  }).format(value)
 }
 
 export type Band = "above" | "around" | "below"

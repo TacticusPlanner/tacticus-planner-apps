@@ -2,14 +2,15 @@ import { useTranslation } from "react-i18next"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { ObjectiveIcon } from "@/shared/ui"
+import { numberFormat } from "@/shared/lib"
 
 import {
   isRestrictingObjective,
   objectiveIcon,
 } from "../model/quest-objectives"
 import type { QuestObjectiveBadge } from "../model/quest-team"
-import { useObjectiveWording } from "./use-objective-wording"
-import type { Objective } from "./use-objective-wording"
+import { useObjectiveWording } from "../model/use-objective-wording"
+import type { Objective } from "../model/use-objective-wording"
 
 /**
  * A battle's bonus objectives as chips with their score, each with the objective's icon as Legendary
@@ -30,7 +31,7 @@ export function ObjectiveChips({
 }) {
   const { t, i18n } = useTranslation("quest")
   const word = useObjectiveWording()
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   if (objectives.length === 0) return null
   return (
     <ul
@@ -64,7 +65,7 @@ export function ObjectiveChips({
             className={cn(
               "inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5",
               compact ? "text-xs" : "text-sm",
-              restriction && "border-amber-500/50 bg-amber-500/10"
+              restriction && "border-warning-foreground/50 bg-warning"
             )}
             data-restriction={restriction ? "true" : undefined}
             data-testid="quest-objective-chip"
@@ -83,7 +84,7 @@ export function ObjectiveChips({
                 className={cn(
                   "min-w-0 rounded-full px-1.5 text-xs font-medium",
                   badge?.kind === "met"
-                    ? "bg-green-600/15 text-green-800 dark:text-green-300"
+                    ? "bg-success text-success-foreground"
                     : "bg-muted text-muted-foreground"
                 )}
                 data-badge={badge?.kind}

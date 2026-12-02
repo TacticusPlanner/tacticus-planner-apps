@@ -15,7 +15,14 @@ export {
   type UpgradeId,
 } from "./game-ids"
 
-export { Alliance, allianceOrder, allianceRank } from "./alliance"
+export {
+  Alliance,
+  allianceOrder,
+  allianceRank,
+  isPlayableAlliance,
+  playableAlliances,
+  type PlayableAlliance,
+} from "./alliance"
 export { Rarity, rarityOrder, rarityRank } from "./rarity"
 export {
   Rank,
@@ -57,6 +64,11 @@ export {
   mowPower,
   npcPower,
   UnitPowerDataError,
+  itemCombatStats,
+  characterCombatStats,
+  expectedChainedProcs,
+  mostWeaponHits,
+  type ItemCombatStats,
   type UnitPowerRecord,
   type UnitPowerTables,
   type UpgradeStat,
@@ -69,6 +81,14 @@ export {
   type PowerNpc,
   type PowerNpcRow,
 } from "./unit-power"
+export {
+  armourMargin,
+  expectedAttackDamage,
+  type ArmourMargin,
+  type AttackDamage,
+  type AttackProfile,
+  type DefenceProfile,
+} from "./attack-damage"
 export {
   factionOrder,
   factionRank,

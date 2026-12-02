@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next"
-import { progressionRarity } from "@workspace/game-domain"
 import type { Rarity } from "@workspace/game-domain"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -7,20 +6,20 @@ import type { TeamRoster } from "@/entities/team"
 import { HintTrigger } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
-import { capFit, rankCapRarity } from "../../model/cap-fit"
+import { abilityCapRarity, capFit, rankCapRarity } from "../../model/cap-fit"
 import type { Selection } from "../../model/offense"
 
 const FIT_CLASS = {
   // Amber on its tint passes AA, as on the Teams page's status chips.
-  under:
-    "border-amber-600/45 bg-amber-500/12 text-amber-800 dark:text-amber-400",
+  under: "border-warning-foreground/45 bg-warning text-warning-foreground",
   over: "text-muted-foreground",
 } as const
 
 /**
  * The selection bar's cap chips: "2 under cap" (amber) for picked units whose rank only fills a
  * lower cap, and "1 over cap" for those that could fight at a higher one (`capFit`). Each chip's
- * hint (a tooltip, a popover on touch) lists the units and their rank (a Machine of War's rarity).
+ * hint (a tooltip, a popover on touch) lists the units and their rank (a Machine of War's ability
+ * levels).
  */
 export function CapChips({
   selection,
@@ -47,10 +46,12 @@ export function CapChips({
             rank: t(`progression:ranks.${unit.rank}`),
             rarity: t(`progression:rarities.${rankCapRarity(unit.rank)}`),
           })
-        : t("guildWar:capFit.unitRarity", {
+        : t("guildWar:capFit.unitAbilities", {
             name,
+            primary: unit.abilityLevels[0],
+            secondary: unit.abilityLevels[1],
             rarity: t(
-              `progression:rarities.${progressionRarity(unit.progression)}`
+              `progression:rarities.${abilityCapRarity(Math.min(...unit.abilityLevels))}`
             ),
           })
     )

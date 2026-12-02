@@ -29,5 +29,23 @@
         "fr": "Vaincre {[KILL_AMOUNT]} ennemis avec {[HERO_NAME]} sous l'effet <i>{[UNIT_EFFECT]}</i> en un seul combat"
       }
     }
+  },
+  "terrain": {
+    "values": {
+      "Water": {
+        "why": "No Tiles/ term in the game: its hex info shows no water hex (units cannot enter it).",
+        "en": "Water",
+        "de": "Wasser",
+        "es": "Agua",
+        "fr": "Eau"
+      },
+      "Block": {
+        "why": "No Tiles/ term in the game: a hex no unit can enter (rocks, walls, machinery).",
+        "en": "Obstacle",
+        "de": "Hindernis",
+        "es": "Obstáculo",
+        "fr": "Obstacle"
+      }
+    }
   }
 }

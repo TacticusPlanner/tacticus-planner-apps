@@ -13,7 +13,9 @@ import type { GuildWar, GuildWarAttack } from "../../model/types"
 const api = vi.hoisted(() => ({ past: vi.fn(), updateAttack: vi.fn() }))
 
 vi.mock("@/shared/tour", () => ({ useTourPageSteps: vi.fn() }))
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+vi.mock("@workspace/ui/lib/toast", () => ({
+  toast: { success: vi.fn(), error: vi.fn() },
+}))
 vi.mock("@/shared/api", async (importOriginal) => {
   const { fakeApiClient } = await import("@/test/fake-api-client")
   return {
@@ -53,6 +55,9 @@ const attack = (
   lostUnitIds: [],
   notes: null,
   enemy: null,
+  previousAttackId: null,
+  row: null,
+  column: null,
   ...overrides,
 })
 
@@ -114,10 +119,13 @@ describe("HistoryPage", () => {
                   rarity: "Epic",
                   rank: null,
                   state: "killed",
+                  healthLeft: null,
+                  healthMax: null,
                 },
               ],
               mow: null,
               buffIds: ["EnvFortified_Local"],
+              buffs: null,
               boardId: null,
             },
           }),

@@ -7,7 +7,13 @@ import {
   coreCount,
   coreMowCount,
 } from "@/entities/team"
-import type { Team, TeamFields, TeamMode, TeamRuleFacts } from "@/entities/team"
+import type {
+  Team,
+  TeamFields,
+  TeamMode,
+  TeamRuleCode,
+  TeamRuleFacts,
+} from "@/entities/team"
 
 /** The team being edited: the request fields, with notes as typed. */
 export interface TeamDraft {
@@ -25,11 +31,23 @@ export interface TeamDraft {
   incursionMowIds: string[]
   /** The rarity the team is prepared for, saved with it; null when it has none. */
   rarityCap: Rarity | null
+  /** The Survival event the team is for (a Horde team); null when none. */
+  survivalEventKey: string | null
 }
 
-export function emptyDraft(modes: readonly TeamMode[] = []): TeamDraft {
+/** A new team: with `survivalEventKey`, a Horde team for that Survival event. */
+export function emptyDraft(
+  modes: readonly TeamMode[] = [],
+  {
+    name = "",
+    survivalEventKey = null,
+  }: {
+    name?: string
+    survivalEventKey?: string | null
+  } = {}
+): TeamDraft {
   return {
-    name: "",
+    name,
     notes: "",
     modes: [...modes],
     characterIds: [],
@@ -39,6 +57,7 @@ export function emptyDraft(modes: readonly TeamMode[] = []): TeamDraft {
     campaignGroupId: null,
     incursionMowIds: [],
     rarityCap: null,
+    survivalEventKey,
   }
 }
 
@@ -55,6 +74,8 @@ export function draftFromTeam(team: Team): TeamDraft {
     campaignGroupId: team.campaignGroupId,
     incursionMowIds: [...team.incursionMowIds],
     rarityCap: team.rarityCap,
+    // An API that predates Survival teams leaves the field out.
+    survivalEventKey: team.survivalEventKey ?? null,
   }
 }
 
@@ -72,6 +93,7 @@ export function draftToFields(draft: TeamDraft): TeamFields {
     campaignGroupId: draft.campaignGroupId,
     incursionMowIds: [...draft.incursionMowIds],
     rarityCap: draft.rarityCap,
+    survivalEventKey: draft.survivalEventKey,
   }
 }
 
@@ -121,10 +143,18 @@ export function nextPlacement(
 
 /**
  * Adds a character: last in core while the selected modes leave room, else first in flex. Flex
- * characters stay flex.
+ * characters stay flex. A team already holding `maxCharacters` takes no more.
  */
-export function addCharacter(draft: TeamDraft, unitId: string): TeamDraft {
+export function addCharacter(
+  draft: TeamDraft,
+  unitId: string,
+  /** The most characters the team may hold (a Survival event's cap); null for no cap. */
+  maxCharacters: number | null = null
+): TeamDraft {
   if (draft.characterIds.includes(unitId)) return draft
+  if (maxCharacters !== null && draft.characterIds.length >= maxCharacters) {
+    return draft
+  }
   const { core, flex } = lineupSections(draft)
   return nextPlacement(draft, "character") === "core"
     ? withSections(draft, [...core, unitId], flex)
@@ -374,9 +404,19 @@ export function modeBlock(draft: TeamDraft, mode: TeamMode): ModeBlock | null {
   return null
 }
 
-/** Whether the team takes MoWs at all: Campaign and Incursion teams have none. */
-export function takesMows(draft: Pick<TeamDraft, "modes">) {
-  return draft.modes.every((mode) => !EXCLUSIVE_MODES.includes(mode))
+/** Whether the team takes MoWs at all: Campaign and Incursion teams have none, nor a Survival team
+ *  whose event bars them. */
+export function takesMows(
+  draft: Pick<TeamDraft, "modes" | "survivalEventKey">,
+  facts?: TeamRuleFacts
+) {
+  const survival = draft.survivalEventKey
+    ? facts?.survivalEvents.get(draft.survivalEventKey)
+    : undefined
+  return (
+    draft.modes.every((mode) => !EXCLUSIVE_MODES.includes(mode)) &&
+    survival?.mowsAllowed !== false
+  )
 }
 
 /** The id of the divider between core and flex in the lineup band's sortable order. */
@@ -427,4 +467,19 @@ export function unitPlacement(
   if (sections.core.includes(unitId)) return "core"
   if (sections.flex.includes(unitId)) return "flex"
   return null
+}
+
+/**
+ * What the name field says is wrong: a refused save's "taken", or, once a save was tried, the
+ * name's length. The limits aren't shown before then.
+ */
+export function nameFieldError(
+  taken: string | null,
+  issues: { shown: boolean; broken: readonly TeamRuleCode[] },
+  lengthReason: string
+): string | null {
+  if (taken) return taken
+  return issues.shown && issues.broken.includes("nameLength")
+    ? lengthReason
+    : null
 }

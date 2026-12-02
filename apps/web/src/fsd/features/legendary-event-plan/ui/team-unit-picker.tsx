@@ -11,6 +11,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import { UnitGoalBadge } from "@/entities/goal"
 import {
@@ -25,7 +26,11 @@ import type {
   LegendaryEventRosterUnit,
   LegendaryEventUnit,
 } from "@/entities/legendary-event"
-import { useUnitName, useUnitSearchNames } from "@/shared/unit-name"
+import {
+  useUnitFactionName,
+  useUnitName,
+  useUnitSearchNames,
+} from "@/shared/unit-name"
 
 import { MAX_TEAM_MEMBERS } from "../model/team-editor-draft"
 import {
@@ -46,6 +51,7 @@ import { TeamPickerSort } from "./team-picker-sort"
 import { TeamPickerTileMarkers } from "./team-picker-tile-markers"
 import { TeamPickerUnitState } from "./team-picker-unit-state"
 import { ListDivider, ObjectiveIcon } from "@/shared/ui"
+import { numberFormat } from "@/shared/lib"
 
 /**
  * The editor's unit picker (design D7): the lane's allowed units as tiles (portrait, name, an owned
@@ -104,6 +110,7 @@ export function TeamUnitPicker({
   const { t, i18n } = useTranslation("legendaryEvents")
   const unitName = useUnitName()
   const searchNamesOf = useUnitSearchNames()
+  const factionNameOf = useUnitFactionName()
   const objectiveLabel = useObjectiveLabel()
   const [search, setSearch] = useState("")
   const [onlyUnlocked, setOnlyUnlocked] = useState(onlyUnlockedDefault)
@@ -122,7 +129,7 @@ export function TeamUnitPicker({
       new Map((shownRoster ?? []).map((unit) => [unit.unitId as string, unit])),
     [shownRoster]
   )
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const nameOf = (unit: { id: string }) => unitName("Character", unit.id)
   const powerConfig =
     estimates !== "pending" && estimates?.config?.unitPower
@@ -177,6 +184,7 @@ export function TeamUnitPicker({
     selected,
     nameOf,
     searchNamesOf,
+    factionNameOf,
   })
   const dividerAt = notMatchingStart(shown, selectedObjectives)
   // A saved member or reserve the lane no longer allows has no tile: list it with a remove button
@@ -345,17 +353,15 @@ export function TeamUnitPicker({
                   data-testid="team-picker-tile"
                   data-unit={id}
                 >
-                  <button
+                  <Pressable
                     aria-label={t(
                       isMember ? "teams.picker.remove" : "teams.picker.add",
                       { name }
                     )}
                     aria-describedby={dimmed ? missingId : undefined}
-                    aria-pressed={isMember}
-                    className="flex min-w-0 flex-col items-center gap-1 p-1 text-center outline-none focus-visible:ring-2 focus-visible:ring-ring md:p-1.5"
+                    className="flex min-w-0 flex-col items-center gap-1 p-1 text-center md:p-1.5"
                     data-testid="team-picker-toggle"
                     onClick={() => onToggleMember(id)}
-                    type="button"
                   >
                     {dimmed ? (
                       <span className="sr-only" id={missingId}>
@@ -418,13 +424,14 @@ export function TeamUnitPicker({
                         {t("teams.picker.pointsScope")}
                       </TooltipContent>
                     </Tooltip>
-                  </button>
+                  </Pressable>
                   <TeamPickerTileMarkers
                     tier={hordeTiers?.get(id) ?? null}
                     traits={tile.unit.traits}
                   />
+                  {/* Both labels say the state ("Add"/"Remove", "Set"/"Unset reserve"), so
+                      neither control also carries aria-pressed. */}
                   <IconButton
-                    aria-pressed={isReserve}
                     className="absolute top-0.5 right-0.5"
                     data-testid="team-picker-reserve"
                     label={t(

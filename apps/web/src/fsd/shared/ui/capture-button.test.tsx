@@ -8,7 +8,7 @@ vi.mock("modern-screenshot", () => ({
   domToPng: (...args: unknown[]) => domToPng(...args),
 }))
 const toastError = vi.fn()
-vi.mock("sonner", () => ({
+vi.mock("@workspace/ui/lib/toast", () => ({
   toast: { error: (...args: unknown[]) => toastError(...args) },
 }))
 vi.mock("react-i18next", () => ({

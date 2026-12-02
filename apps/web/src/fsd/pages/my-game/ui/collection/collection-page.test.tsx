@@ -7,12 +7,14 @@ import {
   it,
   vi,
 } from "vitest"
+import userEvent from "@testing-library/user-event"
 import type { i18n as I18n } from "i18next"
 import { I18nextProvider } from "react-i18next"
 import { MemoryRouter, Route, Routes, useLocation } from "react-router"
 import type { Rarity, UnitId } from "@workspace/game-domain"
 import type { PlayerDataChunkDto } from "@workspace/player-data"
 
+import type { Team } from "@/entities/team"
 import { readUnitOrigin } from "@/entities/unit"
 import type { TourPageSteps } from "@/shared/tour"
 import { createTestI18n } from "@/test/i18n"
@@ -33,6 +35,7 @@ import type {
   CollectionRoster,
 } from "../../model/collection-view"
 import type { CollectionCompareState } from "../../model/use-collection-compare"
+import type { CollectionTeamsState } from "../../model/use-collection-teams"
 import type {
   CollectionViewState,
   QuickFilterAvailability,
@@ -42,11 +45,33 @@ import type {
 const viewState = vi.hoisted(() => ({
   current: { status: "loading" } as CollectionViewState,
   build: undefined as
-    ((query: CollectionQuery) => CollectionViewState) | undefined,
+    | ((
+        query: CollectionQuery,
+        teams: CollectionTeamsState | undefined
+      ) => CollectionViewState)
+    | undefined,
 }))
 vi.mock("../../model/use-collection-view", () => ({
-  useCollectionView: (query: CollectionQuery) =>
-    viewState.build?.(query) ?? viewState.current,
+  // The teams come from the page's own call, so the page must pass them on.
+  useCollectionView: (
+    query: CollectionQuery,
+    _roster: unknown,
+    teams?: CollectionTeamsState
+  ) => viewState.build?.(query, teams) ?? viewState.current,
+}))
+
+// The player's teams; the default is a guest's (none).
+const teamsState = vi.hoisted(() => ({
+  current: { status: "unavailable" } as CollectionTeamsState,
+}))
+vi.mock("../../model/use-collection-teams", () => ({
+  useCollectionTeams: () => {
+    const state = teamsState.current
+    const offered = state.status === "ready" ? state.teams : []
+    const ids =
+      state.status === "ready" ? offered.map((team) => team.id) : undefined
+    return { state, offered, ids }
+  },
 }))
 
 vi.mock("@/features/unit-filters", async (importOriginal) => ({
@@ -282,10 +307,19 @@ function ready(
     view: buildCollectionView(catalog, roster, labels),
   }
   viewState.current = state
-  viewState.build = (query) => ({
-    ...state,
-    view: buildCollectionView(catalog, roster, labels, query),
-  })
+  // Like the real hook, teams that are not read do not narrow the list.
+  viewState.build = (query, teams = { status: "unavailable" }) => {
+    return {
+      ...state,
+      view: buildCollectionView(
+        catalog,
+        roster,
+        labels,
+        teams.status === "ready" ? query : { ...query, teams: [] },
+        { teams: teams.status === "ready" ? teams.teams : undefined }
+      ),
+    }
+  }
 }
 
 const synced: CollectionRoster = {
@@ -309,6 +343,7 @@ beforeEach(() => {
   msal.loginRedirect.mockReset().mockResolvedValue(undefined)
   msal.authenticated = false
   compareState.current = { mode: "off" }
+  teamsState.current = { status: "unavailable" }
   // The shared sign-in request reads the API scope when a button spreads it.
   vi.stubEnv("VITE_API_SCOPE", "api://test/access_as_user")
 })
@@ -1009,6 +1044,72 @@ describe("CollectionPage toolbar on mobile", () => {
   })
 })
 
+const team = (id: string, name: string, characterIds: string[]) =>
+  ({ id, name, characterIds, mowIds: [] }) as unknown as Team
+
+describe("CollectionPage Teams filter", () => {
+  beforeEach(() => {
+    msal.authenticated = true
+    teamsState.current = {
+      status: "ready",
+      teams: [
+        team("raid", "Lavistodes", ["ultraTitus", "blackHaarken"]),
+        team("arena", "Arena", ["ultraCalgar"]),
+      ],
+    }
+  })
+
+  it("lists only the units of the picked teams and counts the filter once", () => {
+    ready(synced)
+    renderPage(1280)
+
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }))
+    const panel = screen.getByRole("dialog", { name: "Filters" })
+    fireEvent.click(within(panel).getByRole("combobox", { name: "Team" }))
+    fireEvent.click(screen.getByRole("option", { name: "Lavistodes" }))
+    fireEvent.click(screen.getByRole("option", { name: "Arena" }))
+    fireEvent.click(within(panel).getByRole("button", { name: "Done" }))
+
+    expect(screen.getAllByRole("link")).toHaveLength(3)
+    expect(
+      screen.getByRole("button", { name: "Filters, 1 active" })
+    ).toBeInTheDocument()
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "?team=raid%2Carena"
+    )
+  })
+
+  it("reads a team from a link and clears it with Clear filters", () => {
+    ready(synced)
+    renderPage(1280, "/my-game/collection?team=arena")
+
+    expect(screen.getAllByRole("link")).toHaveLength(1)
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }))
+    expect(screen.getAllByRole("link")).toHaveLength(4)
+  })
+
+  it("keeps a team link while signed out (sign-in may still be starting) without applying it", () => {
+    teamsState.current = { status: "unavailable" }
+    ready(synced)
+    renderPage(1280, "/my-game/collection?team=arena")
+
+    expect(screen.getAllByRole("link")).toHaveLength(4)
+    expect(screen.getByTestId("location")).toHaveTextContent("?team=arena")
+  })
+
+  it("leaves the Team filter out for a player without teams", () => {
+    teamsState.current = { status: "ready", teams: [] }
+    ready(synced)
+    renderPage(1280)
+
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }))
+    const panel = screen.getByRole("dialog", { name: "Filters" })
+    expect(
+      within(panel).queryByRole("combobox", { name: "Team" })
+    ).not.toBeInTheDocument()
+  })
+})
+
 describe("CollectionPage snapshots and compare", () => {
   it("tells a guest to sign in instead of offering Compare and Take snapshot", () => {
     ready({ state: "anonymous" })
@@ -1187,6 +1288,12 @@ const rosterSections = () =>
   screen
     .queryAllByTestId("collection-roster-section")
     .map((section) => section.getAttribute("data-faction"))
+const tierSections = (testId: string) =>
+  screen.queryAllByTestId(testId).map((section) => ({
+    tier: section.getAttribute("data-tier"),
+    name: section.getAttribute("aria-label"),
+    count: within(section).getByTestId("collection-tier-count").textContent,
+  }))
 const listedNames = () =>
   [
     ...document.querySelectorAll<HTMLElement>(
@@ -1570,6 +1677,89 @@ describe("CollectionPage faction grouping", () => {
     expect(factionsShown()).toEqual([])
   })
 
+  it("splits the list into rarity tiers, then Locked, with Group by Tier", () => {
+    ready(haarkenAhead)
+    renderPage(1280)
+
+    const groupBy = screen.getByRole("radiogroup", { name: "Group by" })
+    fireEvent.click(within(groupBy).getByRole("radio", { name: "Tier" }))
+
+    expect(within(groupBy).getByRole("radio", { name: "Tier" })).toBeChecked()
+    expect(factionsShown()).toEqual([])
+    expect(tierSections("collection-tier-group")).toEqual([
+      { tier: "rarity:Mythic", name: "Mythic", count: "1" },
+      { tier: "rarity:Legendary", name: "Legendary", count: "1" },
+      { tier: "locked", name: "Locked", count: "2" },
+    ])
+    expect(listedNames()).toEqual([
+      "Haarken",
+      "Titus",
+      "Marneus Calgar",
+      "Galatian",
+    ])
+    expect(screen.getAllByTestId("unit-tile-faction")).toHaveLength(4)
+    expect(screen.getByTestId("location")).toHaveTextContent("group=tier")
+  })
+
+  it("names Rank tiers by their rank range in the Roster view and opens units in that order", () => {
+    ready(haarkenAhead)
+    renderPage(1280, "/my-game/collection?group=tier&sort=rank&view=roster")
+
+    expect(tierSections("collection-roster-tier")).toEqual([
+      {
+        tier: "rarity:Mythic",
+        name: "Adamantine I – Adamantine II, Mythic",
+        count: "1",
+      },
+      { tier: "rarity:Epic", name: "Silver II – Gold I, Epic", count: "1" },
+      { tier: "locked", name: "Locked", count: "2" },
+    ])
+    expect(
+      screen.getByRole("region", { name: "Silver II – Gold I, Epic" })
+    ).toHaveTextContent("Titus")
+
+    fireEvent.click(screen.getByRole("link", { name: /^Titus,/ }))
+
+    expect(openedUnit()).toEqual({
+      path: "/library/characters/ultraTitus",
+      origin: {
+        kind: "collection",
+        ids: ["blackHaarken", "ultraTitus", "ultraCalgar"],
+      },
+    })
+  })
+
+  it("lists units as with None under Shards and blocks Tier with the reason", async () => {
+    ready(haarkenAhead)
+    renderPage(1280, "/my-game/collection?group=tier&sort=shards")
+
+    const groupBy = screen.getByRole("radiogroup", { name: "Group by" })
+    const tier = within(groupBy).getByRole("radio", { name: "Tier" })
+    expect(tier).toHaveAttribute("aria-disabled", "true")
+    expect(within(groupBy).getByRole("radio", { name: "None" })).toBeChecked()
+    expect(screen.queryAllByTestId("collection-tier-group")).toHaveLength(0)
+    expect(screen.getByTestId("collection-ungrouped")).toBeInTheDocument()
+
+    await userEvent.hover(tier)
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Tiers follow the Rarity, Rank and Abilities sorts."
+    )
+    // The Tier choice is kept while blocked, so a sort with tiers brings the sections back.
+    expect(screen.getByTestId("location")).toHaveTextContent("group=tier")
+
+    const sort = screen.getByRole("combobox", { name: "Sort: Shards" })
+    sort.focus()
+    fireEvent.keyDown(sort, { key: "Enter" })
+    fireEvent.click(screen.getByRole("option", { name: "Rank" }))
+
+    expect(within(groupBy).getByRole("radio", { name: "Tier" })).toBeChecked()
+    expect(
+      screen
+        .getAllByTestId("collection-tier-group")
+        .map((section) => section.getAttribute("data-tier"))
+    ).toEqual(["rarity:Mythic", "rarity:Epic", "locked"])
+  })
+
   it.each([
     ["desktop", 1280],
     ["mobile", 420],
@@ -1632,13 +1822,13 @@ describe("CollectionPage select mode", () => {
 
     fireEvent.click(screen.getByTestId("collection-select-toggle"))
     expect(screen.getByTestId("collection-select-create")).toBeDisabled()
-    fireEvent.click(screen.getByRole("button", { name: "Select Titus" }))
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Titus" }))
     fireEvent.click(
-      screen.getByRole("button", { name: "Select Marneus Calgar" })
+      screen.getByRole("checkbox", { name: "Select Marneus Calgar" })
     )
     expect(
-      screen.getByRole("button", { name: "Select Titus" })
-    ).toHaveAttribute("aria-pressed", "true")
+      screen.getByRole("checkbox", { name: "Select Titus" })
+    ).toHaveAttribute("aria-checked", "true")
     expect(screen.getByTestId("collection-select-count")).toHaveTextContent(
       "2 selected"
     )
@@ -1679,7 +1869,7 @@ describe("CollectionPage select mode", () => {
     renderPage(1280)
 
     fireEvent.click(screen.getByTestId("collection-select-toggle"))
-    fireEvent.click(screen.getByRole("button", { name: "Select Titus" }))
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Titus" }))
     fireEvent.click(screen.getByTestId("collection-select-create"))
     fireEvent.click(screen.getByRole("button", { name: "created" }))
     expect(
@@ -1732,10 +1922,10 @@ describe("CollectionPage select mode", () => {
     ).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByTestId("collection-select-toggle"))
-    fireEvent.click(screen.getByRole("button", { name: "Select Titus" }))
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Titus" }))
     expect(
-      screen.getByRole("button", { name: "Select Titus" })
-    ).toHaveAttribute("aria-pressed", "true")
+      screen.getByRole("checkbox", { name: "Select Titus" })
+    ).toHaveAttribute("aria-checked", "true")
     expect(screen.getByTestId("collection-select-count")).toHaveTextContent(
       "1 selected"
     )
@@ -1777,7 +1967,7 @@ describe("CollectionPage select mode", () => {
     const view = render(tree())
 
     fireEvent.click(screen.getByTestId("collection-select-toggle"))
-    fireEvent.click(screen.getByRole("button", { name: "Select Titus" }))
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Titus" }))
     compareState.current = { mode: "loading" }
     view.rerender(tree())
     compareState.current = { mode: "off" }

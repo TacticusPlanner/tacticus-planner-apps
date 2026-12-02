@@ -10,7 +10,7 @@ import { TodayDashboard } from "./today-dashboard"
 import { storedPreference, writePreference } from "@/shared/lib"
 
 // The shop card and the campaign event tile read their own data; their behaviour has its own tests.
-vi.mock("../today-shop-recommendations", () => ({
+vi.mock("../../model/today-shop-recommendations", () => ({
   TODAY_SHOPS_ID: "today-shops",
   useTodayShopRecommendations: () => ({ status: "no-goals" }),
 }))
@@ -204,21 +204,29 @@ describe("TodayDashboard", () => {
     )
   })
 
-  it("keeps the plan card and Shops while the raids load, Shops only beside the plan", () => {
+  it("keeps the plan card while the raids load, Shops mounted but hidden until the plan", () => {
     renderDashboard({ status: "loading" })
 
     expect(
       within(planCard()!).getByTestId("dailies-loading")
     ).toBeInTheDocument()
     expect(screen.getByTestId("today-shops")).toBeInTheDocument()
-    // Hidden on one track, where the arriving plan would push it down the screen.
-    expect(screen.getByTestId("today-shops-slot")).toHaveClass(
-      "hidden",
-      "@2xl:block"
-    )
+    // Hidden at every width: the arriving plan (or the Bonus raids card above it) would push it
+    // down the screen.
+    expect(screen.getByTestId("today-shops-slot")).toHaveClass("hidden")
+    expect(screen.getByTestId("today-shops-slot")).not.toHaveClass("@2xl:block")
     expect(bonusCards()).toHaveLength(0)
     expect(screen.queryByTestId("today-onslaught")).not.toBeInTheDocument()
     expect(screen.queryByTestId("todays-attempts")).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ["ready", ready()],
+    ["failed", { status: "error" } as DailyRaidsViewModel],
+  ])("shows Shops once the raids are %s", (_, raids) => {
+    renderDashboard(raids)
+
+    expect(screen.getByTestId("today-shops-slot")).not.toHaveClass("hidden")
   })
 
   it("shows the plan's error state inside the plan card, not as a card of its own", () => {

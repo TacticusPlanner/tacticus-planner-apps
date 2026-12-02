@@ -418,7 +418,7 @@ Assumptions this requirement depends on:
 - **GIVEN** the active campaign event is "T'au Empire" (`eventCampaign3`)
 - **AND** `campaign-events-progress` for `{eventCampaign3, Standard}` shows `completedBattleCount: 3`
 - **AND** the player's saved override for `{eventCampaign3, Standard}` has `completedBattleCount: 0` (from the V1 import)
-- **AND** "CE nodes first" is on and a needed material drops at node 4 of the Standard track (`TAS04`) and at standing campaign nodes
+- **AND** "CE nodes only" is on and a needed material drops at node 4 of the Standard track (`TAS04`) and at standing campaign nodes
 - **WHEN** Today calculates the schedule, Bonus Raids, or the raids left today once the energy limit is reached
 - **THEN** `TAS04` is eligible, since `4 <= 3 + 1`, and the material is farmed there
 
@@ -615,6 +615,20 @@ Rows inside a group SHALL be ordered by attempts, most first. A group of one row
 Today SHALL show, in its Daily energy used glance tile, the energy actually spent today against the player's configured daily energy (`planningSettings.dailyEnergy`): a progress bar and the value "used / daily" (for example "396 / 938"). The energy used is computed from the player's real synced attempt counts (not the plan's simulated schedule) across every campaign node on the account — standing or event-campaign, including nodes unrelated to the currently selected project — each priced at that node's energy cost. The energy used SHALL NOT be capped at the daily energy. The bar fills to at most 100%, and its accessible value text SHALL state the uncapped percentage of the daily energy used. When the daily energy is 0 (no limit), the value SHALL be the energy used alone, with no bar and no percentage. Once the daily energy limit is reached, the tile SHALL switch to its over-limit state (see "Today shows glance tiles").
 
 An event-campaign attempt's energy cost is included using the same per-node pricing as a standing-campaign attempt, resolved to the correct tier (Standard vs Extremis) via the attempt record's `type`.
+
+Synced attempts count only when they belong to today. They SHALL count as none (0 energy used, every node's attempts left at its full cap, nothing in Today's Attempts) while the `live-progress` chunk is flagged `battleAttemptsStale` (the Tacticus API replays the previous day's counters after the daily reset until the player opens the game), or while the last player-data sync happened before the most recent daily reset at 00:00 UTC. The same applies to every reader of real attempts left: Bonus Raids, the Home raids widget and the Home Screen Event locations.
+
+#### Scenario: Attempts replayed from before the daily reset count as none
+
+- **GIVEN** the last sync happened after today's 00:00 UTC reset and returned yesterday's counters, which spent 305 energy, flagged `battleAttemptsStale`
+- **WHEN** Today loads with a daily energy of 638
+- **THEN** the energy-usage indicator shows "0 / 638" and Today's Attempts lists nothing
+
+#### Scenario: The last sync was before the daily reset
+
+- **GIVEN** the last sync happened at 23:45 UTC yesterday, when the player's synced attempts had spent 305 energy
+- **WHEN** Today loads after 00:00 UTC, before the next sync
+- **THEN** the energy-usage indicator shows 0 of the daily energy and every node has its full attempts left
 
 #### Scenario: Usage reflects real attempts across the whole account
 
@@ -1179,20 +1193,27 @@ Every page that shows daily raids (Dailies › Raids, HSE, HRE and Quests, Home'
 - **WHEN** the player taps Dailies
 - **THEN** the Raids page is painted in its loading state first, and Today's plan appears once it has been calculated
 
-### Requirement: CE nodes first quick filter
+### Requirement: CE nodes only quick filter
 
-Today's quick filters SHALL include a **CE nodes first** chip. It SHALL be offered only while live progress names an active campaign event and the player has reached at least one of its nodes (per "Only the active campaign event is farmable"), and also while it is on so it can be turned off. Like the other chips it SHALL be remembered per device, carry a tooltip and show a note line while on.
+Today's quick filters SHALL include a **CE nodes only** chip. It SHALL be offered only while live progress names an active campaign event and the player has reached at least one of its nodes (per "Only the active campaign event is farmable"), and also while it is on so it can be turned off. It SHALL carry a tooltip and show a note line while on, like the other chips.
 
-While it is on and the active event has reached nodes, when choosing the nodes for a material Today SHALL first keep only the active event's reached nodes that pass the Raids Filters (and "Raidable only"). If any remain, the usual pick (least energy per item, then Fewer raids, then expected gold) SHALL run among those only, even when a standing node costs less energy per item. If none remain, the usual pick SHALL run over every node. A goal's pinned farm locations SHALL be used as chosen. It SHALL change only Today's plan and Bonus Raids, like the other chips. The HSE and HRE tabs SHALL hide it and compute as if it were off.
+It is a real quick filter, not a planning option (Severyn, 2026-11): a shortcut to the Raids Filters' Locations › Types. It SHALL be on exactly while the applied types are Standard and Extremis (the campaign event tracks) and nothing else. Turning it on SHALL set the types to Standard and Extremis, and turning it off SHALL clear the types; the other Raids Filters SHALL be kept either way. It SHALL NOT be stored with the other chips, and it SHALL NOT change how the plan picks nodes beyond what that filter does. The HSE tab SHALL hide it. It replaced "CE nodes first"; a stored "CE nodes first" choice is an unknown value and is dropped.
 
-#### Scenario: A material that drops in the running event is farmed there
+#### Scenario: Turning it on sets the location types
 
-- **GIVEN** a campaign event is running and the player has reached a node of it that drops a needed material at 10 energy per item, while a standing node drops it at 6
-- **WHEN** CE nodes first is on
-- **THEN** Today raids the event node for that material, and materials the event does not drop are raided at their usual nodes
+- **GIVEN** a campaign event is running and the player has reached a node of it, and the Raids Filters keep 5-slot Mirror nodes
+- **WHEN** the player turns on CE nodes only
+- **THEN** the Raids Filters keep 5-slot Standard and Extremis nodes
+- **WHEN** the player turns it off
+- **THEN** the Raids Filters keep 5-slot nodes of every type
+
+#### Scenario: Set from the Raids Filters
+
+- **GIVEN** the player picks Standard and Extremis as the only types in the Raids Filters
+- **THEN** the CE nodes only chip shows as on
 
 #### Scenario: No running event
 
 - **GIVEN** live progress names no active campaign event
-- **WHEN** Today loads with CE nodes first off
+- **WHEN** Today loads with CE nodes only off
 - **THEN** the chip is not offered

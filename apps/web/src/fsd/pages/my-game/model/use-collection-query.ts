@@ -36,6 +36,7 @@ type UrlQueryKey = Exclude<keyof CollectionQuery, "quick">
 const PARAM = {
   ...UNIT_FILTER_PARAMS,
   search: "q",
+  teams: "team",
   hideUnowned: "owned",
   sort: "sort",
   view: "view",
@@ -82,21 +83,42 @@ interface RememberedSettings {
 }
 
 /**
+ * The picked teams: while the player's team ids are unknown (`undefined`, still loading or not
+ * readable) every id is kept as it is; once known, an id that is not one of them (a deleted team,
+ * another player's) is dropped from the URL.
+ */
+function readTeams(
+  params: URLSearchParams,
+  teamIds: readonly string[] | undefined,
+  many: ReturnType<typeof paramReader>["many"]
+): string[] {
+  if (teamIds === undefined) {
+    const raw = params.get(PARAM.teams)
+    return raw === null ? [] : raw.split(",").filter((id) => id !== "")
+  }
+  const known = new Set(teamIds)
+  return many(PARAM.teams, (id: string): id is string => known.has(id))
+}
+
+/**
  * The query the URL holds, read in one pass, and the fixes that make the URL say the same: an
  * invalid value is removed, a list keeps only its valid items, and a range set backwards is swapped.
  * The values only the catalog can check (factions, the combat filters' numbers, damage types,
- * traits and shard sources) are kept as they are and not applied while `options` is `undefined`.
+ * traits and shard sources) are kept as they are and not applied while `options` is `undefined`;
+ * the picked teams likewise while `teamIds` is `undefined`.
  */
 function readCollectionQuery(
   params: URLSearchParams,
   options: UnitFilterOptions | undefined,
+  teamIds: readonly string[] | undefined,
   remembered: RememberedSettings
 ): { query: CollectionQuery; fixes: ParamFixes } {
   const fixes: ParamFixes = {}
-  const { one } = paramReader(params, fixes)
+  const { one, many } = paramReader(params, fixes)
   const query: CollectionQuery = {
     ...readUnitFilters(params, options, fixes),
     search: params.get(PARAM.search) ?? "",
+    teams: readTeams(params, teamIds, many),
     hideUnowned: one(PARAM.hideUnowned, isHideUnownedValue) !== null,
     quick: remembered.quick,
     sort: one(PARAM.sort, isCollectionSort) ?? remembered.sort,
@@ -133,18 +155,20 @@ export interface CollectionQueryState {
 }
 
 /**
- * The Collection toolbar's state, owned by the URL (`?q=&alliance=&faction=&rarity=&rankMin=
+ * The Collection toolbar's state, owned by the URL (`?q=&team=&alliance=&faction=&rarity=&rankMin=
  * &rankMax=&starsMin=&starsMax=&owned=&kind=&summons=&abilityRole=&abilityTarget=&abilityAttack=&attack=&hitsMin=&hitsMax=&move=&rangeMin=&rangeMax=
  * &damage=&trait=&source=&sort=&view=&group=`) so reload, Back and shared links restore it. Invalid
  * values are dropped from the URL (a list keeps its valid items) and a backwards range is swapped.
  * `options` validates the values only the catalog knows; while it is `undefined` (catalog loading)
- * those raw values are kept and not applied yet. The last selected sort, view and grouping are
+ * those raw values are kept and not applied yet. `teamIds` (the player's teams) validates `?team=`
+ * the same way: `undefined` until they are read (loading, signed out) keeps the ids. The last selected sort, view and grouping are
  * remembered in this browser and apply when the URL carries none; a value arriving in a link is
  * shown without being remembered. The quick filter is remembered in this browser only, not in the
  * URL.
  */
 export function useCollectionQuery(
-  options: UnitFilterOptions | undefined
+  options: UnitFilterOptions | undefined,
+  teamIds?: readonly string[]
 ): CollectionQueryState {
   const [params, setParams] = useSearchParams()
   const [rememberedSort, rememberSort] = usePersistedSelection<CollectionSort>(
@@ -172,7 +196,7 @@ export function useCollectionQuery(
     )
   const { query, fixes } = useMemo(
     () =>
-      readCollectionQuery(params, options, {
+      readCollectionQuery(params, options, teamIds, {
         sort: rememberedSort,
         view: rememberedView,
         group: rememberedGroup,
@@ -181,6 +205,7 @@ export function useCollectionQuery(
     [
       params,
       options,
+      teamIds,
       rememberedSort,
       rememberedView,
       rememberedGroup,

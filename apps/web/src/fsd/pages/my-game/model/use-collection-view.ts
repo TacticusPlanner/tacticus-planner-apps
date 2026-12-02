@@ -1,19 +1,17 @@
 import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import { useIsAuthenticated } from "@azure/msal-react"
-import type {
-  CharacterStorageModel,
-  UpgradeStorageModel,
-} from "@workspace/game-catalog"
+import type { CharacterStorageModel } from "@workspace/game-catalog"
 import { maxRankForProgression } from "@workspace/game-domain"
 import type { PlayerDataChunkDto } from "@workspace/player-data"
 
 import {
   inventoryBaseUpgrades,
   mapCharacterStorageToDomain,
-  mapUpgradeStorageToDomain,
   rankUpReadiness,
+  useUpgradesById,
 } from "@/entities/rank-lookup"
+import type { UpgradesById } from "@/entities/rank-lookup"
 import { combineReadStates } from "@/shared/lib"
 import type { ReadState } from "@/shared/lib"
 import { toById, useCatalogDataset, usePlayerChunk } from "@/shared/local-data"
@@ -38,6 +36,8 @@ import type {
   CollectionRoster,
   CollectionView,
 } from "./collection-view"
+import { NO_TEAMS } from "./use-collection-teams"
+import type { CollectionTeamsState } from "./use-collection-teams"
 
 /**
  * Whether a quick filter can be offered: `needsRoster` without a synced roster, `needsInventory`
@@ -80,11 +80,6 @@ export interface CollectionRosterOverride {
 const ANONYMOUS: CollectionRoster = { state: "anonymous" }
 const ROSTER_ERROR: CollectionRoster = { state: "error" }
 
-const toUpgradesById = (records: UpgradeStorageModel[]) =>
-  new Map(
-    records.map((record) => [record.id, mapUpgradeStorageToDomain(record)])
-  )
-
 /**
  * The Collection page's data: the catalog plus, for a signed-in user, their synced roster and
  * unowned-unit shard inventory, listed through `query`. A sync that lands while the page is open
@@ -96,7 +91,9 @@ const toUpgradesById = (records: UpgradeStorageModel[]) =>
 export function useCollectionView(
   query: CollectionQuery = defaultCollectionQuery,
   /** Lists this stored roster (a snapshot's) in place of the synced one; signed-in only. */
-  rosterOverride?: CollectionRosterOverride
+  rosterOverride?: CollectionRosterOverride,
+  /** The player's teams, which the Teams filter reads (see `useCollectionTeams`). */
+  teams: CollectionTeamsState = NO_TEAMS
 ): CollectionViewState {
   const { t, i18n } = useTranslation(["factions", "characters", "mows"])
   const searchNamesOf = useUnitSearchNames()
@@ -114,7 +111,7 @@ export function useCollectionView(
     usePlayerChunk("inventory-shards")
   )
   const ladderRead = useCatalogDataset("ascension-costs", ascensionLadder)
-  const upgradesRead = useCatalogDataset("upgrades", toUpgradesById)
+  const upgradesRead = useUpgradesById()
   const inventoryRead = usePlayerChunk("inventory")
   const inventoryUpgradesRead = usePlayerChunk("inventory-upgrades")
   const unitPowerRead = useUnitPowerContext()
@@ -191,14 +188,24 @@ export function useCollectionView(
     inventoryUpgradesRead,
   ])
   const quickStatus = query.quick ? quickFilters[query.quick] : undefined
+  const teamsStatus = query.teams.length > 0 ? teams.status : undefined
   // A quick filter that cannot be offered does not narrow the list; one still loading holds it.
-  const effectiveQuery = useMemo(
-    () =>
-      query.quick && quickStatus !== "available" && quickStatus !== "loading"
-        ? { ...query, quick: null }
-        : query,
-    [query, quickStatus]
-  )
+  // Picked teams that are unavailable (signed out, unreadable) do not narrow it either; while they
+  // load they hold it.
+  const effectiveQuery = useMemo(() => {
+    const quickDropped =
+      query.quick !== null &&
+      quickStatus !== "available" &&
+      quickStatus !== "loading"
+    const teamsDropped = teamsStatus === "unavailable"
+    if (!quickDropped && !teamsDropped) return query
+    return {
+      ...query,
+      ...(quickDropped ? { quick: null } : {}),
+      ...(teamsDropped ? { teams: [] } : {}),
+    }
+  }, [query, quickStatus, teamsStatus])
+  const teamList = teams.status === "ready" ? teams.teams : undefined
 
   const upgradesById =
     upgradesRead.status === "ready" ? upgradesRead.data : undefined
@@ -257,7 +264,7 @@ export function useCollectionView(
         locale: i18n.language,
       },
       effectiveQuery,
-      { ladder, orbs, rankUpReady, power }
+      { ladder, orbs, rankUpReady, power, teams: teamList }
     )
   }, [
     catalog,
@@ -270,10 +277,16 @@ export function useCollectionView(
     orbs,
     rankUpReady,
     power,
+    teamList,
   ])
 
   if (catalogRead.status === "error") return { status: "catalogError", retry }
-  if (!view || quickStatus === "loading" || powerLoading)
+  if (
+    !view ||
+    quickStatus === "loading" ||
+    teamsStatus === "loading" ||
+    powerLoading
+  )
     return { status: "loading" }
   return { status: "ready", view, quickFilters, retry }
 }
@@ -315,7 +328,7 @@ function readyToRankUp(
   characters: readonly CharacterStorageModel[],
   playerCharacters: PlayerDataChunkDto<"characters">,
   inventoryUpgrades: PlayerDataChunkDto<"inventory-upgrades">,
-  upgradesById: ReturnType<typeof toUpgradesById>
+  upgradesById: UpgradesById
 ): ReadonlySet<string> {
   const catalogById = new Map(characters.map((unit) => [unit.id, unit]))
   const ownedBase = inventoryBaseUpgrades(

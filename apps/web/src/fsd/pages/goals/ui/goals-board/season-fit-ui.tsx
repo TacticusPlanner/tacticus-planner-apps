@@ -7,14 +7,18 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
+import { Button } from "@workspace/ui/components/button"
 
 import {
   goalFitCopy,
   goalFitOffset,
   isDeadlineFitView,
   seasonCutoffText,
-} from "./season-fit-copy"
-import type { CutoffEdge, GoalFitView } from "./season-fit-copy"
+} from "../../model/goals-board/season-fit-copy"
+import type {
+  CutoffEdge,
+  GoalFitView,
+} from "../../model/goals-board/season-fit-copy"
 import type { SeasonFitOffset } from "@/features/goal-planning"
 import { useDateLocale } from "@/shared/lib"
 import { ListDivider } from "@/shared/ui"
@@ -38,18 +42,18 @@ export function SeasonFitLabel({
     <Tooltip>
       {/* Focusable so the deadline stays reachable by keyboard. */}
       <TooltipTrigger asChild>
-        <button
-          className="text-xs font-medium text-muted-foreground underline decoration-dotted underline-offset-2"
+        <Button
+          variant="link"
+          className="h-auto rounded-sm p-0 text-xs font-medium whitespace-normal text-muted-foreground underline decoration-dotted underline-offset-2"
           data-offset={offset}
           data-testid={
             seasonFit && isDeadlineFitView(seasonFit)
               ? "goal-deadline-fit"
               : "goal-season-fit"
           }
-          type="button"
         >
           {label}
-        </button>
+        </Button>
       </TooltipTrigger>
       <TooltipContent>{tooltip}</TooltipContent>
     </Tooltip>

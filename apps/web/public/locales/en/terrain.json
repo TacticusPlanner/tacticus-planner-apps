@@ -1,0 +1,13 @@
+{
+  "Block": "Obstacle",
+  "Bridge": "Bridge",
+  "BrokenIce": "Broken Ice",
+  "DryBush": "Tall Grass",
+  "FirstAid": "Healing hex",
+  "Grass": "Normal Terrain",
+  "HighGround": "High Ground",
+  "Shrub": "Shrub",
+  "Swamp": "Razor Wire",
+  "Trench": "Trench",
+  "Water": "Water"
+}

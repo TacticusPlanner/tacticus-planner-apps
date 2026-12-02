@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query"
 import { useIsAuthenticated } from "@azure/msal-react"
 import { unitIdSchema } from "@workspace/game-domain"
 import type { UnitId } from "@workspace/game-domain"
-import type { UpgradeStorageModel } from "@workspace/game-catalog"
 
 import { activeProjectMembers } from "@/entities/goal"
 import type { GoalDetail } from "@/entities/goal"
@@ -17,16 +16,20 @@ import { usePlanningSettings } from "@/entities/planning-setting"
 import {
   mapCampaignBattleStorageToDomain,
   mapCharacterStorageToDomain,
-  mapUpgradeStorageToDomain,
+  useUpgradesById,
 } from "@/entities/rank-lookup"
 import {
   hreShardReasons as toHreShardReasons,
   toOnslaughtRunsPerDay,
 } from "@/entities/goal-farming"
 import { useHreShardSources } from "@/entities/hre-mission"
-import { useCampaignDisplay } from "@/shared/lib"
-import type { ReadState } from "@/shared/lib"
-import { toById, useCatalogDataset, usePlayerChunk } from "@/shared/local-data"
+import { readyData, useCampaignDisplay } from "@/shared/lib"
+import {
+  toById,
+  toByUnitId,
+  useCatalogDataset,
+  usePlayerChunk,
+} from "@/shared/local-data"
 
 import { buildResourceByBattle } from "./daily-raid-battle-resources"
 import type { EventFarmOrder } from "./home-screen-event-farm"
@@ -43,6 +46,7 @@ import { buildRaidsFilterBattles } from "./raids-filters/campaign-type"
 import { useRaidsFilters } from "./raids-filters/use-raids-filters"
 import { useScopedGoalPlan } from "./use-scoped-goal-plan"
 import { buildLocationsByBattleId } from "./daily-raid-locations"
+import { buildCheaperThanElite } from "./cheaper-than-elite"
 import { buildResourceSources } from "./plan-cell-alternatives"
 import type {
   DailyRaidResourceLabels,
@@ -86,7 +90,6 @@ export function useDailyRaids(
   const fewerRaids = options?.quickFilters?.fewerRaids ?? false
   const combineGoals = options?.quickFilters?.combineGoals ?? false
   const raidableOnly = options?.quickFilters?.raidableOnly ?? false
-  const preferEvent = options?.quickFilters?.preferEvent ?? false
   const eventFarmOrder = options?.eventFarmOrder ?? "points"
   const { t } = useTranslation([
     "dailies",
@@ -104,7 +107,7 @@ export function useDailyRaids(
 
   const charactersRead = useCatalogDataset("characters", toById)
   const mowsRead = useCatalogDataset("mows", toById)
-  const upgradesRead = useCatalogDataset("upgrades", toUpgradesById)
+  const upgradesRead = useUpgradesById()
   const battlesRead = useCatalogDataset("campaign-battles")
   const campaignDefinitionsRead = useCatalogDataset("campaign-definitions")
   const ascensionCostsRead = useCatalogDataset("ascension-costs", toById)
@@ -122,32 +125,33 @@ export function useDailyRaids(
   const playerCharactersRead = usePlayerChunk("characters", toByUnitId)
   const playerMowsRead = usePlayerChunk("mows", toByUnitId)
   const inventoryShardsRead = usePlayerChunk("inventory-shards", toByUnitId)
-  const charactersById = dataOf(charactersRead)
-  const mowsById = dataOf(mowsRead)
-  const upgradesById = dataOf(upgradesRead)
-  const battles = dataOf(battlesRead)
-  const campaignDefinitions = dataOf(campaignDefinitionsRead)
+  const charactersById = readyData(charactersRead)
+  const mowsById = readyData(mowsRead)
+  const upgradesById = readyData(upgradesRead)
+  const battles = readyData(battlesRead)
+  const campaignDefinitions = readyData(campaignDefinitionsRead)
   const {
     availableBattles,
     manualBattleIds,
     liveProgress,
+    todaysBattleAttempts,
     ready: eligibilityReady,
     isError: eligibilityError,
   } = useEligibleCampaignBattles(battles, campaignDefinitions)
-  const ascensionCostsById = dataOf(ascensionCostsRead)
-  const unlockShardCostsById = dataOf(unlockShardCostsRead)
-  const onslaughtRewards = dataOf(onslaughtRewardsRead)
-  const onslaughtRunsPerDay = dataOf(onslaughtRunsPerDayRead)
-  const shops = dataOf(shopsRead)
-  const npcsById = dataOf(npcsRead)
+  const ascensionCostsById = readyData(ascensionCostsRead)
+  const unlockShardCostsById = readyData(unlockShardCostsRead)
+  const onslaughtRewards = readyData(onslaughtRewardsRead)
+  const onslaughtRunsPerDay = readyData(onslaughtRunsPerDayRead)
+  const shops = readyData(shopsRead)
+  const npcsById = readyData(npcsRead)
   const onslaughtProgressQuery = useQuery({
     ...onslaughtProgressQueries.current(),
     enabled: isAuthenticated,
   })
-  const inventoryUpgrades = dataOf(inventoryUpgradesRead)
-  const playerCharacterById = dataOf(playerCharactersRead)
-  const playerMowById = dataOf(playerMowsRead)
-  const inventoryShardById = dataOf(inventoryShardsRead)
+  const inventoryUpgrades = readyData(inventoryUpgradesRead)
+  const playerCharacterById = readyData(playerCharactersRead)
+  const playerMowById = readyData(playerMowsRead)
+  const inventoryShardById = readyData(inventoryShardsRead)
   const localReadFailed = [
     charactersRead,
     mowsRead,
@@ -210,12 +214,15 @@ export function useDailyRaids(
           .filter((battle) => !raidableOnly || !manualBattleIds.has(battle.id))
           .map((battle) => [
             battle.id,
-            mapCampaignBattleStorageToDomain(battle),
+            // A manual battle stays farmable but loses a tie on energy per item to a raidable one.
+            manualBattleIds.has(battle.id)
+              ? { ...mapCampaignBattleStorageToDomain(battle), manual: true }
+              : mapCampaignBattleStorageToDomain(battle),
           ])
       ),
     [availableBattles, manualBattleIds, raidableOnly]
   )
-  // The active campaign event's reached nodes: what "CE nodes first" prefers and what offers it.
+  // The active campaign event's reached nodes: whether Today offers "CE nodes only".
   const activeEventBattleIds = useMemo(() => {
     const activeId = liveProgress?.activeCampaignEventId
     return new Set(
@@ -236,18 +243,9 @@ export function useDailyRaids(
           (campaignDefinitions ?? [])
             .filter((definition) => definition.releaseType === "event")
             .map((definition) => definition.groupId)
-        ),
-        preferEvent && activeEventBattleIds.size > 0
-          ? activeEventBattleIds
-          : undefined
+        )
       ),
-    [
-      missionRequest,
-      availableBattles,
-      campaignDefinitions,
-      preferEvent,
-      activeEventBattleIds,
-    ]
+    [missionRequest, availableBattles, campaignDefinitions]
   )
   const locationsByBattleId = useMemo(
     () =>
@@ -309,6 +307,15 @@ export function useDailyRaids(
     () => new Set(battlesById.keys()),
     [battlesById]
   )
+  const cheaperThanElite = useMemo(
+    () =>
+      buildCheaperThanElite({
+        upgrades: upgradesById?.values() ?? [],
+        characters: charactersById?.values() ?? [],
+        battlesById,
+      }),
+    [upgradesById, charactersById, battlesById]
+  )
   const battleAttemptIndex = useMemo(
     () => buildBattleAttemptIndex(allBattlesById),
     [allBattlesById]
@@ -316,27 +323,19 @@ export function useDailyRaids(
   const realEnergyUsedToday = useMemo(
     () =>
       calculateRealEnergyUsedToday(
-        liveProgress?.battleAttempts ?? [],
+        todaysBattleAttempts,
         battleAttemptIndex,
         allBattlesById
       ),
-    [liveProgress, battleAttemptIndex, allBattlesById]
+    [todaysBattleAttempts, battleAttemptIndex, allBattlesById]
   )
   const attemptsLeftByBattle = useMemo(
-    () =>
-      buildAttemptsLeftByBattle(
-        liveProgress?.battleAttempts ?? [],
-        battleAttemptIndex
-      ),
-    [liveProgress, battleAttemptIndex]
+    () => buildAttemptsLeftByBattle(todaysBattleAttempts, battleAttemptIndex),
+    [todaysBattleAttempts, battleAttemptIndex]
   )
   const todaysAttempts = useMemo(
-    () =>
-      buildTodaysAttempts(
-        liveProgress?.battleAttempts ?? [],
-        battleAttemptIndex
-      ),
-    [liveProgress, battleAttemptIndex]
+    () => buildTodaysAttempts(todaysBattleAttempts, battleAttemptIndex),
+    [todaysBattleAttempts, battleAttemptIndex]
   )
 
   const failed =
@@ -405,10 +404,6 @@ export function useDailyRaids(
             eventPointsByBattleId,
             enemyStatsByBattleId,
             combineGoals,
-            preferredBattleIds:
-              preferEvent && activeEventBattleIds.size > 0
-                ? activeEventBattleIds
-                : undefined,
             raidableOnly: raidableOnly ? manualBattleIds : undefined,
           })
         : undefined
@@ -463,10 +458,6 @@ export function useDailyRaids(
       raidsFilters,
       filterBattlesById,
       quickFilters: { fewerRaids, combineGoals },
-      preferredBattleIds:
-        preferEvent && activeEventBattleIds.size > 0
-          ? activeEventBattleIds
-          : undefined,
       attemptsLeftByBattle,
       energyUsedToday: realEnergyUsedToday,
       eventFarm: farm
@@ -494,6 +485,7 @@ export function useDailyRaids(
           resourceByBattleId,
           sourcesByResource,
           eligibleBattleIds,
+          cheaperThanElite,
           realEnergyUsedToday,
           attemptsLeftByBattle,
           todaysAttempts,
@@ -513,6 +505,7 @@ export function useDailyRaids(
     battlesById,
     campaignDefinitions,
     charactersById,
+    cheaperThanElite,
     combineGoals,
     dailyEnergy,
     eligibilityReady,
@@ -544,7 +537,6 @@ export function useDailyRaids(
     planLoading,
     playerCharacterById,
     playerMowById,
-    preferEvent,
     raidsFilters,
     raidableOnly,
     realEnergyUsedToday,
@@ -562,19 +554,6 @@ export function useDailyRaids(
 
 const ERROR_STATE: DailyRaidsViewModel = { status: "error" }
 const LOADING_STATE: DailyRaidsViewModel = { status: "loading" }
-
-function dataOf<T>(read: ReadState<T>): T | undefined {
-  return read.status === "ready" ? read.data : undefined
-}
-
-const toUpgradesById = (records: UpgradeStorageModel[]) =>
-  new Map(records.map((item) => [item.id, mapUpgradeStorageToDomain(item)]))
-
-function toByUnitId<T extends { unitId: string }>(
-  chunk: readonly T[] | null
-): ReadonlyMap<string, T> {
-  return new Map((chunk ?? []).map((record) => [record.unitId, record]))
-}
 
 export function playerUnitIds(
   details: readonly Pick<GoalDetail, "entityId" | "entityType">[]

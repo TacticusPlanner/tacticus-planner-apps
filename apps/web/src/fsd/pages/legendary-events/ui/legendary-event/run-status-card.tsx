@@ -18,14 +18,18 @@ import type {
   LegendaryEventLifecycle,
 } from "@/entities/legendary-event"
 import { RunInputsDrawer } from "@/features/legendary-event-plan"
-import { formatEventCountdown, formatRelativeTime } from "@/shared/lib"
+import {
+  formatEventCountdown,
+  formatRelativeTime,
+  numberFormat,
+} from "@/shared/lib"
 import { IconLine } from "@/shared/ui"
 
 import type {
   RewardOutlookViewModel,
   RunInputsViewModel,
   RunStatusViewModel,
-} from "./legendary-event-page.view-model"
+} from "../../model/legendary-event/legendary-event-page.view-model"
 import { RewardOutlook } from "./reward-outlook"
 
 /** The event's run status from the last sync, the Inputs drawer (signed in) and the Reward
@@ -61,7 +65,7 @@ export function RunStatusCard({
   ) => ReactNode
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
 
   const body = (() => {
     if (runStatus.kind === "loading") {

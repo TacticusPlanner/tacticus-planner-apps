@@ -24,8 +24,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import { EntityIcon, progressionText } from "@/shared/ui"
+import { numberFormat } from "@/shared/lib"
 
 import type {
   QuestCrateView,
@@ -63,7 +65,7 @@ function CrateRewards({
   alliance: string | null
 }) {
   const { t, i18n } = useTranslation(["quest", "progression"])
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const rarity = (value: string | null | undefined) =>
     value ? t(`progression:rarities.${value as Rarity}`) : ""
   return (
@@ -120,7 +122,7 @@ function RewardsLeftStrip({
   alliance: string | null
 }) {
   const { t, i18n } = useTranslation("quest")
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   if (left.medals === 0 && left.crates === 0) {
     return (
       <p
@@ -185,7 +187,7 @@ function ShardsMeaningLine({
   hero: string
 }) {
   const { t, i18n } = useTranslation(["quest", "progression"])
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   if (meaning.kind === "unknown") {
     return (
       <p className="text-sm text-muted-foreground">
@@ -285,7 +287,7 @@ export function RewardsCard({
   left?: QuestRewardsLeft<CrateReward> | null
 }) {
   const { t, i18n } = useTranslation("quest")
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const [allCrates, setAllCrates] = useState(false)
   const shownCrates = crates
     ? allCrates
@@ -364,7 +366,7 @@ export function RewardsCard({
                     })}
                   </span>
                   {opened ? (
-                    <span className="inline-flex items-center gap-0.5 text-green-700 dark:text-green-400">
+                    <span className="inline-flex items-center gap-0.5 text-success-foreground">
                       <CheckIcon aria-hidden className="size-icon" />
                       {t("rewards.opened")}
                     </span>
@@ -408,13 +410,12 @@ export function RewardsCard({
     >
       {isMobile ? (
         <h3 id="quest-rewards-title">
-          <button
+          <Pressable
             aria-controls="quest-rewards-body"
             aria-expanded={open}
             className="flex min-h-11 w-full items-center justify-between font-semibold"
             data-testid="quest-rewards-toggle"
             onClick={() => onOpenChange(!open)}
-            type="button"
           >
             {t("rewards.toggle")}
             <ChevronDownIcon
@@ -424,7 +425,7 @@ export function RewardsCard({
                 open && "rotate-180"
               )}
             />
-          </button>
+          </Pressable>
         </h3>
       ) : (
         <h3 className="font-semibold" id="quest-rewards-title">

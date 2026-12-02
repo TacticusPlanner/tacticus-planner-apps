@@ -3,6 +3,7 @@ import type { Rarity } from "@workspace/game-domain"
 
 import type { Team, TeamRoster } from "@/entities/team"
 
+import { capFit } from "./cap-fit"
 import type { GuildWarAttack, GuildWarLineupUnit } from "./types"
 
 export type UnitKind = "character" | "mow"
@@ -227,15 +228,31 @@ export function charactersLeftByRarity(
   })
 }
 
+/** The selection bar's Machine of War reminder: how many are free and whether they all fit the cap. */
+export interface FreeMows {
+  count: number
+  /** True when `count` holds only the free Machines of War that fit the defenders' cap. */
+  fitting: boolean
+}
+
 /** The Machines of War still free to attack when the selection has characters but no Machine of
- *  War (what the selection bar's reminder counts); 0 otherwise. */
-export function freeMowCount(
+ *  War (what the selection bar's reminder counts): those that fit the defenders' cap by their
+ *  abilities (`capFit`), else, when none fits, every free one. A count of 0 shows no reminder. */
+export function freeMows(
   selection: Selection,
   roster: TeamRoster | null,
-  deployed: ReadonlySet<string>
-): number {
+  deployed: ReadonlySet<string>,
+  cap: Rarity | undefined
+): FreeMows {
   const picked = [...selection.values()]
-  if (!picked.includes("character") || picked.includes("mow")) return 0
-  return [...(roster?.mows.keys() ?? [])].filter((id) => !deployed.has(id))
-    .length
+  if (!picked.includes("character") || picked.includes("mow")) {
+    return { count: 0, fitting: false }
+  }
+  const free = [...(roster?.mows ?? [])].filter(([id]) => !deployed.has(id))
+  const fit = cap
+    ? free.filter(([, unit]) => capFit("mow", unit, cap) === null).length
+    : 0
+  return fit > 0
+    ? { count: fit, fitting: true }
+    : { count: free.length, fitting: false }
 }

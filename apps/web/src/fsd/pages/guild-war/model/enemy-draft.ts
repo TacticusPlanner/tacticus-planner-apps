@@ -7,21 +7,56 @@ import {
 } from "@workspace/game-domain"
 import type { Rank, Rarity } from "@workspace/game-domain"
 
-import type { GuildWarEnemy, GuildWarEnemyUnit } from "./types"
+import type {
+  GuildWarEnemy,
+  GuildWarEnemyBuff,
+  GuildWarEnemyUnit,
+} from "./types"
 
 /** The enemy details as the dialog edits them; empty means none were entered. */
 export interface EnemyDraft {
   characters: GuildWarEnemyUnit[]
   mow: GuildWarEnemyUnit | null
-  buffIds: string[]
+  buffs: GuildWarEnemyBuff[]
   boardId: string | null
 }
 
 export const EMPTY_ENEMY: EnemyDraft = {
   characters: [],
   mow: null,
-  buffIds: [],
+  buffs: [],
   boardId: null,
+}
+
+/** The most zones one buff can come from (the game ships its values for 15 levels). */
+const MAX_BUFF_COUNT = 15
+
+/** An enemy's active buffs with their counts; an attack logged before counts existed lists ids
+ *  only, each from one zone. */
+export function enemyBuffs(enemy: GuildWarEnemy): GuildWarEnemyBuff[] {
+  return enemy.buffs
+    ? [...enemy.buffs]
+    : (enemy.buffIds ?? []).map((id) => ({ id, count: 1 }))
+}
+
+/** The enemy's buffs with one ticked (from one zone) or cleared. */
+export function toggleBuff(
+  buffs: readonly GuildWarEnemyBuff[],
+  id: string,
+  on: boolean
+): GuildWarEnemyBuff[] {
+  const without = buffs.filter((buff) => buff.id !== id)
+  return on ? [...without, { id, count: 1 }] : without
+}
+
+/** The enemy's buffs with one buff's count changed (it stays ticked). */
+export function setBuffCount(
+  buffs: readonly GuildWarEnemyBuff[],
+  id: string,
+  count: number
+): GuildWarEnemyBuff[] {
+  const clamped = Math.min(Math.max(Math.round(count), 1), MAX_BUFF_COUNT)
+  return buffs.map((buff) => (buff.id === id ? { id, count: clamped } : buff))
 }
 
 /** The most enemy characters one lineup holds. */
@@ -45,7 +80,40 @@ export function enemyUnit(
         ? maxRankForProgression(startingProgression(defenderRarity))
         : null,
     state: kind === "character" ? "killed" : null,
+    healthLeft: null,
+    healthMax: null,
   }
+}
+
+/** The highest Health an enemy unit's noted Health may be (the API's limit). */
+export const MAX_ENEMY_HEALTH = 10_000_000
+
+/** An enemy unit with its Health noted (`left` of `max`), or cleared when either is missing. Left
+ *  is kept within 0 and max. */
+export function withHealth(
+  unit: GuildWarEnemyUnit,
+  left: number | null,
+  max: number | null
+): GuildWarEnemyUnit {
+  if (left === null && max === null) {
+    return { ...unit, healthLeft: null, healthMax: null }
+  }
+  const top =
+    max === null
+      ? null
+      : Math.min(Math.max(Math.round(max), 1), MAX_ENEMY_HEALTH)
+  const rest = left === null ? null : Math.max(Math.round(left), 0)
+  return {
+    ...unit,
+    healthLeft: rest === null || top === null ? rest : Math.min(rest, top),
+    healthMax: top,
+  }
+}
+
+/** A unit as it is saved: its Health only when both values are noted. */
+function health(unit: GuildWarEnemyUnit): GuildWarEnemyUnit {
+  const complete = (unit.healthLeft === null) === (unit.healthMax === null)
+  return complete ? unit : { ...unit, healthLeft: null, healthMax: null }
 }
 
 /** The highest rank a unit at a rarity can have: that rarity's rank cap. */
@@ -107,7 +175,7 @@ export function enemyDraft(enemy: GuildWarEnemy | null): EnemyDraft {
     ? {
         characters: [...enemy.characters],
         mow: enemy.mow,
-        buffIds: [...enemy.buffIds],
+        buffs: enemyBuffs(enemy),
         boardId: enemy.boardId,
       }
     : EMPTY_ENEMY
@@ -118,9 +186,16 @@ export function enemyFields(draft: EnemyDraft): GuildWarEnemy | null {
   const empty =
     draft.characters.length === 0 &&
     draft.mow === null &&
-    draft.buffIds.length === 0 &&
+    draft.buffs.length === 0 &&
     draft.boardId === null
   if (empty) return null
-  // A Machine of War has no outcome; an older attack may still store one.
-  return { ...draft, mow: draft.mow && { ...draft.mow, state: null } }
+  return {
+    characters: draft.characters.map(health),
+    // A Machine of War has no outcome; an older attack may still store one.
+    mow: draft.mow && { ...health(draft.mow), state: null },
+    buffs: draft.buffs,
+    // Kept beside the counts for API versions that read ids only.
+    buffIds: draft.buffs.map((buff) => buff.id),
+    boardId: draft.boardId,
+  }
 }

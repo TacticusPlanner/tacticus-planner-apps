@@ -6,14 +6,15 @@ import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Slider } from "@workspace/ui/components/slider"
 import { cn } from "@workspace/ui/lib/utils"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import { EntityIcon, HintTrigger } from "@/shared/ui"
 
 import { DESTRUCTIVE_TEXT } from "./day-state-style"
-import { slotViews, useSlotLabelText } from "./slot-view"
-import type { SlotView } from "./slot-view"
-import type { EventShopController } from "./use-event-shop-controller"
-import type { EventShopFormat } from "./use-event-shop-format"
+import { slotViews, useSlotLabelText } from "../../model/event-shop/slot-view"
+import type { SlotView } from "../../model/event-shop/slot-view"
+import type { EventShopController } from "../../model/event-shop/use-event-shop-controller"
+import type { EventShopFormat } from "../../model/event-shop/use-event-shop-format"
 
 type Purchase = "none" | "planned" | "partial" | "bought"
 
@@ -30,10 +31,9 @@ const PURCHASE_FRAME: Record<Purchase, string> = {
   none: "",
   planned: "border-primary ring-1 ring-primary",
   partial: "border-primary ring-1 ring-primary",
-  bought:
-    "border-emerald-600 bg-emerald-600/10 ring-1 ring-emerald-600 dark:border-emerald-400 dark:bg-emerald-400/10 dark:ring-emerald-400",
+  bought: "border-success-foreground bg-success ring-1 ring-success-foreground",
 }
-const BOUGHT_TEXT = "text-emerald-700 dark:text-emerald-400"
+const BOUGHT_TEXT = "text-success-foreground"
 
 /** `[currency] 45`. */
 export function Cost({
@@ -151,14 +151,14 @@ export function PacksSlider({
       {large ? (
         <div className="flex justify-between text-xs text-muted-foreground">
           <span>1</span>
-          <button
-            className="underline-offset-2 hover:underline disabled:no-underline"
+          <Button
+            variant="link"
+            className="h-auto rounded-sm p-0 text-[length:inherit] font-normal whitespace-normal text-current underline-offset-2 disabled:no-underline"
             disabled={disabled || atMax}
             onClick={max}
-            type="button"
           >
             {t("slot.maxValue", { count: cap })}
-          </button>
+          </Button>
         </div>
       ) : null}
     </div>
@@ -178,20 +178,22 @@ function BoughtTick({
   label: string
 }) {
   return (
-    <button
+    <Pressable
+      variant="art"
       aria-label={label}
-      aria-pressed={bought}
+      // A tick box, so a checkbox (ui-style-guide rule 3).
+      role="checkbox"
+      aria-checked={bought}
       className={cn(
         "flex size-7 shrink-0 items-center justify-center rounded-md border border-input bg-transparent text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground disabled:pointer-events-none disabled:opacity-50",
         bought &&
-          "border-emerald-600 bg-emerald-600 text-background hover:border-emerald-600 hover:text-background dark:border-emerald-400 dark:bg-emerald-400"
+          "border-success-foreground bg-success-foreground text-background hover:border-success-foreground hover:text-background"
       )}
       disabled={disabled}
       onClick={onToggle}
-      type="button"
     >
       <Check aria-hidden="true" className="size-icon" strokeWidth={2.5} />
-    </button>
+    </Pressable>
   )
 }
 
@@ -489,7 +491,7 @@ function SlotCard({
           {view.freebie && !unsyncedOptions ? (
             // The daily freebie costs nothing: no price, just "Free every day".
             <p
-              className="mt-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400"
+              className="mt-1 text-xs font-semibold text-success-foreground"
               data-testid={`event-shop-freebie-${view.ref.slotIndex}`}
             >
               {t("slot.freebieShort")}
@@ -543,7 +545,7 @@ function SlotCard({
                   offer={option}
                 />
                 {view.freebieOf(option.rewardType) ? (
-                  <span className="shrink-0 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                  <span className="shrink-0 text-xs font-medium text-success-foreground">
                     {t("slot.freebieShort")}
                   </span>
                 ) : planned ? (
@@ -668,11 +670,10 @@ function SlotTile({
       data-purchase={purchase}
       data-testid={`event-shop-tile-${view.ref.slotIndex}`}
     >
-      <button
+      <Pressable
         aria-label={t("slot.open", { reward: reward.label })}
         className="flex w-full flex-col items-center gap-1 p-2 pt-3 text-center"
         onClick={onOpen}
-        type="button"
       >
         <span className="relative">
           <EntityIcon
@@ -683,7 +684,7 @@ function SlotTile({
           />
           {allBought ? (
             <span className="absolute inset-0 flex items-center justify-center">
-              <span className="flex size-7 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm dark:bg-emerald-500">
+              <span className="flex size-7 items-center justify-center rounded-full bg-success-foreground text-background shadow-sm">
                 <Check
                   aria-hidden="true"
                   className="size-icon"
@@ -698,7 +699,7 @@ function SlotTile({
         </span>
         <span className="line-clamp-2 text-xs/tight">{reward.label}</span>
         {view.freebie ? (
-          <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+          <span className="text-xs font-semibold text-success-foreground">
             {t("slot.freebieShort")}
           </span>
         ) : (
@@ -729,10 +730,11 @@ function SlotTile({
                 : t("slot.planned", { count: entry.entry.quantity })}
           </span>
         ) : null}
-      </button>
+      </Pressable>
       {entry ? (
         // A 48 px hit area apart from the tile, so a tap on the tile still opens the sheet.
-        <button
+        <Pressable
+          variant="art"
           aria-checked={allBought}
           aria-label={allBought ? t("slot.untick") : t("slot.tick")}
           className="absolute top-0 right-0 flex size-12 items-start justify-end p-1.5"
@@ -744,20 +746,19 @@ function SlotTile({
               : controller.markBought(view.ref)
           }
           role="checkbox"
-          type="button"
         >
           <span
             className={cn(
               "flex size-5 items-center justify-center rounded-sm border-2 border-primary bg-background",
               allBought &&
-                "border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500"
+                "border-success-foreground bg-success-foreground text-background"
             )}
           >
             {allBought ? (
               <Check aria-hidden="true" className="size-icon-xs" />
             ) : null}
           </span>
-        </button>
+        </Pressable>
       ) : null}
     </div>
   )

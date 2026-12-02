@@ -11,6 +11,7 @@ import {
 import type { UnitId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import {
   CompactProgression,
@@ -23,6 +24,7 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "@/shared/ui"
+import { numberFormat } from "@/shared/lib"
 
 import {
   hasSustain,
@@ -60,7 +62,7 @@ export function IncursionEligibleDialog({
   const [picked, setPicked] = useState<string[]>(() =>
     suggested.map((member) => member.id)
   )
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const team = eligible.filter((unit) => picked.includes(unit.id))
   const mowName = t(`mows:${incursion.mowId}`, {
     defaultValue: incursion.mowId,
@@ -88,14 +90,15 @@ export function IncursionEligibleDialog({
             const selected = picked.includes(unit.id)
             return (
               <li key={unit.id}>
-                <button
-                  type="button"
-                  aria-pressed={selected}
+                <Pressable
+                  // Picking several, so each item is a checkbox (ui-style-guide rule 3).
+                  role="checkbox"
+                  aria-checked={selected}
                   onClick={() =>
                     setPicked((current) => toggleTeamMember(current, unit.id))
                   }
                   className={cn(
-                    "flex w-full items-center gap-2 rounded-md border interactive-surface px-2 py-1.5 text-left text-sm",
+                    "flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-left text-sm",
                     selected && "border-primary/60 bg-primary/10"
                   )}
                   data-testid={`incursion-eligible-${unit.id}`}
@@ -157,7 +160,7 @@ export function IncursionEligibleDialog({
                     <EntityIcon size="icon" src={powerIcon()} alt="" />
                     {number.format(Math.round(unit.power))}
                   </span>
-                </button>
+                </Pressable>
               </li>
             )
           })}

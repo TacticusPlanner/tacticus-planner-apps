@@ -1,11 +1,13 @@
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it, vi } from "vitest"
+import { MemoryRouter, Route, Routes, useLocation } from "react-router"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import type { BattleId } from "@workspace/game-domain"
 
 import { act, render, screen } from "@/test/render"
+import { setViewportWidth } from "@/test/viewport"
 
 import { RaidsWidget } from "./raids-widget"
-import { storedPreference, writePreference } from "@/shared/lib"
+import { readPreference, storedPreference, writePreference } from "@/shared/lib"
 
 const { useDailyRaidsMock } = vi.hoisted(() => ({
   useDailyRaidsMock: vi.fn(),
@@ -36,6 +38,31 @@ function entry(overrides: Record<string, unknown> = {}) {
   }
 }
 
+/** Today's stand-in: shows the navigation state the link arrived with. */
+function ArrivalState() {
+  return (
+    <span data-testid="arrival-state">
+      {JSON.stringify(useLocation().state)}
+    </span>
+  )
+}
+
+/** Opens Today from the widget's header link; returns the navigation state Today received. */
+async function openToday() {
+  const user = userEvent.setup()
+  useDailyRaidsMock.mockReturnValue({ status: "no-farmable" })
+  render(
+    <MemoryRouter initialEntries={["/home"]}>
+      <Routes>
+        <Route path="/home" element={<RaidsWidget />} />
+        <Route path="/dailies/raids" element={<ArrivalState />} />
+      </Routes>
+    </MemoryRouter>
+  )
+  await user.click(screen.getByTestId("home-raids-open-today"))
+  return screen.getByTestId("arrival-state").textContent
+}
+
 describe("RaidsWidget", () => {
   it("shows no-goals guidance when the account has no active goals", () => {
     useDailyRaidsMock.mockReturnValue({ status: "no-goals" })
@@ -60,6 +87,45 @@ describe("RaidsWidget", () => {
     render(<RaidsWidget />, { route: "/" })
 
     expect(screen.getByTestId("home-raids-loading")).toBeInTheDocument()
+  })
+
+  it("draws as many placeholder rows as there were locations last time", () => {
+    localStorage.clear()
+    writePreference(storedPreference("home", "raidLocationCount"), 2)
+    useDailyRaidsMock.mockReturnValue({ status: "loading" })
+
+    render(<RaidsWidget />, { route: "/" })
+
+    const loading = screen.getByTestId("home-raids-loading")
+    // Two two-line rows and no "Show more" (the card shows up to three on a phone, five otherwise).
+    // eslint-disable-next-line testing-library/no-node-access -- skeletons have no role or name
+    expect(loading.querySelectorAll("[data-slot=skeleton]")).toHaveLength(2)
+    localStorage.clear()
+  })
+
+  it("remembers a message as no rows for next time's placeholder", () => {
+    localStorage.clear()
+    useDailyRaidsMock.mockReturnValue({ status: "no-farmable" })
+
+    render(<RaidsWidget />, { route: "/" })
+
+    expect(readPreference(storedPreference("home", "raidLocationCount"))).toBe(
+      0
+    )
+    localStorage.clear()
+  })
+
+  it("keeps the remembered rows when the plan fails to load", () => {
+    localStorage.clear()
+    writePreference(storedPreference("home", "raidLocationCount"), 5)
+    useDailyRaidsMock.mockReturnValue({ status: "error" })
+
+    render(<RaidsWidget />, { route: "/" })
+
+    expect(readPreference(storedPreference("home", "raidLocationCount"))).toBe(
+      5
+    )
+    localStorage.clear()
   })
 
   it("shows an empty state when there is nothing to raid", () => {
@@ -245,6 +311,35 @@ describe("RaidsWidget", () => {
     ).not.toBeInTheDocument()
   })
 
+  it("lists Bonus Raids in the plan's place once every plan node is raided out, as Today does", () => {
+    useDailyRaidsMock.mockReturnValue({
+      status: "ready",
+      today: { entries: [entry({ battleId: "node-1" })] },
+      bonus: { entries: [entry({ battleId: "node-bonus" })] },
+      dailyEnergy: 288,
+      realEnergyUsedToday: 120,
+      raidsLeftToday: { entries: [] },
+      attemptsLeftByBattle: new Map([["node-1" as BattleId, 0]]),
+      locationsByBattleId: new Map(),
+      resourceLabels: new Map(),
+      resourceVisuals: new Map(),
+      resourceTotals: new Map(),
+    })
+
+    render(<RaidsWidget />, { route: "/" })
+
+    expect(screen.getByTestId("home-raids-plan-done")).toHaveTextContent(
+      "home.raids.planDone"
+    )
+    expect(
+      screen.queryByTestId("home-raids-energy-limit-reached")
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByTestId("home-raid-location-node-bonus")
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId("home-raids-empty")).not.toBeInTheDocument()
+  })
+
   it("reads a lone location exactly as Today does — campaign, tier and battle on one row, with its X/Y", () => {
     useDailyRaidsMock.mockReturnValue({
       status: "ready",
@@ -329,6 +424,24 @@ describe("RaidsWidget", () => {
       "href",
       "/dailies/raids"
     )
+  })
+
+  describe("Open today's raids", () => {
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    it("asks Today to scroll to its plan on a phone", async () => {
+      setViewportWidth(390)
+
+      expect(await openToday()).toBe(JSON.stringify({ jumpToTodayPlan: true }))
+    })
+
+    it("opens Today as is on desktop", async () => {
+      setViewportWidth(1280)
+
+      expect(await openToday()).toBe("null")
+    })
   })
 
   it("shows the first 5 locations and reveals the rest on demand", async () => {

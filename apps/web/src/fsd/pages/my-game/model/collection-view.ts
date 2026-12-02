@@ -6,17 +6,26 @@ import type {
   UnlockShardCostStorageModel,
 } from "@workspace/game-catalog"
 import {
+  abilityCapByRarity,
   allianceRank,
+  firstRank,
+  maxRankForProgression,
+  minProgressionForAbilityLevel,
+  minProgressionForRank,
   progressionIndex,
   progressionRarity,
+  rankAt,
   rankIndex,
+  rarityOrder,
+  startingProgression,
 } from "@workspace/game-domain"
-import type { Alliance, Rarity, UnitId } from "@workspace/game-domain"
+import type { Alliance, Rank, Rarity, UnitId } from "@workspace/game-domain"
 import type { PlayerDataChunkDto } from "@workspace/player-data"
 
+import type { Team } from "@/entities/team"
 import type { UnitKind, UnitTileUnit } from "@/entities/unit"
 import {
-  anyNameIncludes,
+  matchesUnitSearch,
   normalizeSearchText,
   firstDifference,
   required,
@@ -33,11 +42,13 @@ import {
   collectionQuickFilters,
   defaultCollectionQuery,
   activeFilterCount,
+  isCollectionTierSort,
 } from "./collection-query"
 import type {
   CollectionQuery,
   CollectionQuickFilter,
   CollectionSort,
+  CollectionTierSort,
 } from "./collection-query"
 import {
   abilitiesBehindLevel,
@@ -110,14 +121,18 @@ export interface CollectionCatalog {
   mows: CatalogMow[]
   unlockShardCosts: Pick<UnlockShardCostStorageModel, "rarity" | "shards">[]
   /** Only the rarity is read, to frame each equipped item. */
-  equipmentRarity: ReadonlyMap<string, Pick<EquipmentStorageModel, "rarity">>
+  equipmentRarity: ReadonlyMap<
+    string,
+    Pick<EquipmentStorageModel, "rarity" | "isRelic">
+  >
 }
 
 export interface CollectionLabels {
   /** The localized unit name; `fallback` is the catalog's English name. */
   unitName: (kind: UnitKind, unitId: string, fallback: string) => string
   factionName: (factionId: string) => string
-  /** The unit's other names the search matches too (see `useUnitSearchNames`). */
+  /** The unit's other names the search matches too (see `useUnitSearchNames`); the search also
+   *  matches the start of a word of the faction's name (`matchesUnitSearch`). */
   searchNames?: (unitId: string) => readonly string[]
   locale: string
 }
@@ -135,7 +150,12 @@ export interface CollectionExtras {
   rankUpReady?: ReadonlySet<string>
   /** Power sort: an owned unit's in-game power, null when unavailable (it then sorts last). */
   power?: CollectionPower
+  /** The Teams filter: the player's teams; a picked team missing here lists none of its units. */
+  teams?: readonly CollectionTeam[]
 }
+
+/** A team's members as the Teams filter reads them (its Incursion MoWs pick Incursions, not units). */
+type CollectionTeam = Pick<Team, "id" | "characterIds" | "mowIds">
 
 /** Computes an owned unit's in-game power (see `@/shared/unit-power`). */
 export interface CollectionPower {
@@ -161,12 +181,37 @@ export interface CollectionListedUnit {
   factionName: string
 }
 
+/**
+ * What a tier section holds. Owned units fall in the tier of their rarity (Rarity sort), of the
+ * rarity whose ability cap their higher ability level needs (Abilities sort), or, for characters, of
+ * the rarity whose rank cap their rank needs (Rank sort); Rank and Abilities carry the range between
+ * the previous rarity's cap and this one's. Unowned units get a section, and so do owned Machines of
+ * War under Rank, as they have no rank.
+ */
+export type CollectionTier =
+  | { kind: "rarity"; rarity: Rarity }
+  | { kind: "rank"; rarity: Rarity; from: Rank; to: Rank }
+  | { kind: "abilities"; rarity: Rarity; from: number; to: number }
+  | { kind: "mows" }
+  | { kind: "locked" }
+
+export interface CollectionTierSection {
+  /** Stable for a section: `rarity:Epic`, `mows` or `locked`. */
+  id: string
+  tier: CollectionTier
+  /** In the list's order, as without grouping. */
+  units: CollectionListedUnit[]
+}
+
 /** The one structure the page renders and the owned summary is derived from. */
 export interface CollectionView {
   rosterState: CollectionRosterState
   groups: CollectionFactionGroup[]
   /** The same units across factions, in one order: owned by the sort, then nearest to unlock. */
   units: CollectionListedUnit[]
+  /** Tier grouping only (empty otherwise): the same units in tier sections, highest tier first,
+   *  then (Rank only) owned Machines of War, then unowned units. */
+  tiers: CollectionTierSection[]
   owned: number
   total: number
   /** A search, filter or quick filter narrowed the list, so the counts cover matching units only. */
@@ -194,6 +239,8 @@ interface CollectionRow {
   progression: number
   rank: number
   abilities: number
+  /** Abilities tiers: the higher of the two ability levels, or -1 when unowned. */
+  topAbility: number
   /** Power sort: the in-game power, or -1 when unowned or unavailable. */
   power: number
   /** Shards sort: 1 at or past one blue star (ranked by mythic shards), else 0 (by shards). */
@@ -271,20 +318,7 @@ export function buildCollectionView(
     }),
   ]
 
-  // Without a roster nothing is owned, so the roster-dependent parts of the query cannot apply;
-  // they stay in the URL and apply once the roster arrives.
-  const effective: CollectionQuery =
-    rosterState === "available"
-      ? query
-      : {
-          ...query,
-          rankMin: null,
-          rankMax: null,
-          starsMin: null,
-          starsMax: null,
-          hideUnowned: false,
-          quick: null,
-        }
+  const effective = appliedQuery(query, rosterState)
   const matches = rowMatcher(effective, extras, labels)
   const quickCounts = Object.fromEntries(
     collectionQuickFilters.map((quick) => [quick, 0])
@@ -356,16 +390,21 @@ export function buildCollectionView(
     })
 
   // The ungrouped order: the same comparator as within a faction, across every listed faction.
-  const units = [...factions.values()]
+  const sorted = [...factions.values()]
     .flatMap(({ group, rows: factionRows }) =>
-      factionRows.map((row) => ({ row, factionName: group.factionName }))
+      factionRows.map((row) => ({
+        row,
+        listed: {
+          unit: row.unit,
+          factionId: row.factionId,
+          factionName: group.factionName,
+        },
+      }))
     )
     .toSorted((a, b) => compareRows(a.row, b.row, compareOwned, compareNames))
-    .map(({ row, factionName }) => ({
-      unit: row.unit,
-      factionId: row.factionId,
-      factionName,
-    }))
+  const units = sorted.map(({ listed }) => listed)
+  const tiers =
+    effective.group === "tier" ? tierSections(sorted, effective.sort) : []
 
   const ownedCount = groups.reduce((count, group) => count + group.owned, 0)
 
@@ -373,6 +412,7 @@ export function buildCollectionView(
     rosterState,
     groups,
     units,
+    tiers,
     owned: ownedCount,
     total,
     filtered: activeFilterCount(effective) > 0,
@@ -381,10 +421,36 @@ export function buildCollectionView(
   }
 }
 
+/**
+ * The query without the parts this roster cannot apply. Without a roster nothing is owned, so the
+ * roster-dependent parts cannot apply; they stay in the URL and apply once the roster arrives. Tier
+ * grouping needs a sort with tiers; under Shards and Power the units are listed as with None.
+ */
+function appliedQuery(
+  query: CollectionQuery,
+  rosterState: CollectionRosterState
+): CollectionQuery {
+  const applicable: CollectionQuery =
+    rosterState === "available"
+      ? query
+      : {
+          ...query,
+          rankMin: null,
+          rankMax: null,
+          starsMin: null,
+          starsMax: null,
+          hideUnowned: false,
+          quick: null,
+        }
+  return applicable.group === "tier" && !isCollectionTierSort(applicable.sort)
+    ? { ...applicable, group: "none" }
+    : applicable
+}
+
 function rowMatcher(
   query: CollectionQuery,
   extras: CollectionExtras,
-  { locale, searchNames = () => [] }: CollectionLabels
+  { locale, factionName, searchNames = () => [] }: CollectionLabels
 ): (row: CollectionRow) => boolean {
   const needle = normalizeSearchText(query.search, locale)
   const low = query.rankMin === null ? -1 : rankIndex(query.rankMin)
@@ -399,13 +465,21 @@ function rowMatcher(
     query.starsMax === null ? null : progressionIndex(query.starsMax)
   )
   const matchesUnit = unitFilterMatcher(query)
+  const teamUnits =
+    query.teams.length > 0 ? teamUnitIds(query.teams, extras.teams) : null
 
   return (row) => {
     const isOwned = row.unit.data.state === "owned"
     if (
-      needle &&
-      !anyNameIncludes(
-        [row.unit.name, row.catalogName, ...searchNames(row.unit.unitId)],
+      !matchesUnitSearch(
+        {
+          names: [
+            row.unit.name,
+            row.catalogName,
+            ...searchNames(row.unit.unitId),
+          ],
+          factionName: factionName(row.factionId),
+        },
         needle,
         locale
       )
@@ -413,6 +487,7 @@ function rowMatcher(
       return false
     }
     if (!matchesUnit({ ...row, kind: row.unit.kind })) return false
+    if (teamUnits && !teamUnits.has(row.unit.unitId)) return false
     if (
       rankRange &&
       (!isOwned ||
@@ -427,6 +502,19 @@ function rowMatcher(
       return false
     return true
   }
+}
+
+/** Every character and MoW in any of the picked teams, each once. */
+function teamUnitIds(
+  picked: readonly string[],
+  teams: readonly CollectionTeam[] = []
+): ReadonlySet<string> {
+  const ids = new Set(picked)
+  return new Set(
+    teams
+      .filter((team) => ids.has(team.id))
+      .flatMap((team) => [...team.characterIds, ...team.mowIds])
+  )
 }
 
 function matchesQuick(
@@ -463,6 +551,88 @@ function matchesQuick(
       return abilitiesBehindLevel(unit)
     case "readyToRankUp":
       return extras.rankUpReady?.has(row.unit.unitId) ?? false
+  }
+}
+
+/**
+ * Splits the sorted list into tier sections, keeping its order inside each: owned units by tier,
+ * highest first, then the unowned units. Under Rank, owned Machines of War (which have no rank) get
+ * a section of their own before the unowned units.
+ */
+function tierSections(
+  sorted: readonly { row: CollectionRow; listed: CollectionListedUnit }[],
+  sort: CollectionSort
+): CollectionTierSection[] {
+  if (!isCollectionTierSort(sort)) return []
+  const characters = new Map<Rarity, CollectionListedUnit[]>()
+  const mows: CollectionListedUnit[] = []
+  const locked: CollectionListedUnit[] = []
+  for (const { row, listed } of sorted) {
+    if (row.unit.data.state !== "owned") locked.push(listed)
+    // Machines of War have no rank, so under Rank they get their own section.
+    else if (row.unit.kind === "mow" && sort === "rank") mows.push(listed)
+    else {
+      const rarity = tierRarity(row, sort)
+      const section = characters.get(rarity)
+      if (section) section.push(listed)
+      else characters.set(rarity, [listed])
+    }
+  }
+  const sections: CollectionTierSection[] = rarityOrder
+    .toReversed()
+    .flatMap((rarity) => {
+      const sectionUnits = characters.get(rarity)
+      return sectionUnits
+        ? [
+            {
+              id: `rarity:${rarity}`,
+              tier: tierFor(sort, rarity),
+              units: sectionUnits,
+            },
+          ]
+        : []
+    })
+  if (mows.length > 0)
+    sections.push({ id: "mows", tier: { kind: "mows" }, units: mows })
+  if (locked.length > 0)
+    sections.push({ id: "locked", tier: { kind: "locked" }, units: locked })
+  return sections
+}
+
+/** The rarity whose cap bounds an owned unit's place in the sort (Rank: characters only). */
+function tierRarity(row: CollectionRow, sort: CollectionTierSort): Rarity {
+  switch (sort) {
+    case "rarity":
+      return required(row.rarity, "owned rarity")
+    case "rank":
+      return progressionRarity(minProgressionForRank(rankAt(row.rank)))
+    case "abilities":
+      return progressionRarity(minProgressionForAbilityLevel(row.topAbility))
+  }
+}
+
+const rankCap = (rarity: Rarity): Rank =>
+  maxRankForProgression(startingProgression(rarity))
+
+function tierFor(sort: CollectionTierSort, rarity: Rarity): CollectionTier {
+  const previous = rarityOrder[rarityOrder.indexOf(rarity) - 1]
+  switch (sort) {
+    case "rarity":
+      return { kind: "rarity", rarity }
+    case "rank":
+      return {
+        kind: "rank",
+        rarity,
+        from: previous ? rankAt(rankIndex(rankCap(previous)) + 1) : firstRank,
+        to: rankCap(rarity),
+      }
+    case "abilities":
+      return {
+        kind: "abilities",
+        rarity,
+        from: previous ? abilityCapByRarity[previous] + 1 : 1,
+        to: abilityCapByRarity[rarity],
+      }
   }
 }
 
@@ -527,6 +697,7 @@ function ownedKeys(record: PlayerCharacter | PlayerMow) {
     rarity: progressionRarity(record.progressionIndex),
     abilityLevels,
     abilities: abilityLevels[0] + abilityLevels[1],
+    topAbility: Math.max(...abilityLevels),
     shardTier: pastBlueStar ? 1 : 0,
     shardCount: pastBlueStar ? record.mythicShards : record.shards,
     unlock: -1,
@@ -573,6 +744,7 @@ function ownedCharacterRow(
         equipment: record.equippedItems.map((item) => ({
           equipmentId: item.equipmentId,
           rarity: catalog.equipmentRarity.get(item.equipmentId)?.rarity,
+          isRelic: catalog.equipmentRarity.get(item.equipmentId)?.isRelic,
           level: item.level,
         })),
         shards: record.shards,
@@ -645,6 +817,7 @@ function unownedRow(
     progression: -1,
     rank: -1,
     abilities: -1,
+    topAbility: -1,
     power: -1,
     shardTier: -1,
     shardCount: -1,

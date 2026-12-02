@@ -29,7 +29,7 @@ import {
   spendDay,
 } from "./estimate"
 import { onslaughtTokensFromSupply } from "./shop-supply"
-import { required } from "@/shared/lib"
+import { localToday, required } from "@/shared/lib"
 
 const MAX_DAYS = 1000
 const UNUSED_ENERGY_THRESHOLD = 60
@@ -55,9 +55,8 @@ export type EstimatePlanParams = {
   /** Today quick filter "Fewer raids": among nodes tied on least energy per item, keep only the
    *  costliest per battle. Only Today and Bonus Raids pass it. */
   fewerRaids?: boolean
-  /** Today quick filter "CE nodes first": the active campaign event's reached nodes. A material that
-   *  drops in any of them is farmed there (cheapest among them) instead of at a cheaper standing
-   *  node. Only Today and Bonus Raids pass it. */
+  /** Nodes a material is farmed at when any of them drops it (cheapest among them), instead of at
+   *  a cheaper other node. Only the HRE mission's run passes it (its cheap nodes). */
   preferredBattleIds?: ReadonlySet<BattleId>
   /** Today switch "Combine goals" (like V1's "By total materials" farm order): spend each day's
    *  energy on one pool of every goal's remaining need (all stages), longest-to-finish first, as if
@@ -207,7 +206,7 @@ function runPlanSchedule(
     battlesById,
     dailyEnergy,
     inventory,
-    referenceDate = new Date(),
+    referenceDate = localToday(),
     nodeFilter,
     attemptsLeftByBattle,
     energyUsedToday = 0,

@@ -59,29 +59,39 @@ export type ScheduleCampaignRow<Entry extends { battleId: BattleId }> = {
  * Elite group. A location of a later cluster is never pulled up into an earlier group: it starts a
  * group of its own, which only joins the group right before it when that is the same campaign.
  * `isRowVisible` drops a row (an exhausted location) after the clusters are formed, and a location
- * listed twice for one upgrade shows once.
+ * listed twice for one upgrade shows once. `bandOf` (the rarity sort) keeps a cluster inside one
+ * band: an upgrade of another band starts a new cluster, so a lower-rarity row is never pulled above
+ * a higher-rarity one.
  */
 export function groupScheduleByCampaign<Entry extends { battleId: BattleId }>(
   resources: readonly { resourceId: string; entries: Entry[] }[],
   campaignOf: (battleId: BattleId) => string | undefined,
-  isRowVisible: (entry: Entry) => boolean = () => true
+  isRowVisible: (entry: Entry) => boolean = () => true,
+  bandOf: (resourceId: string) => number = () => 0
 ): CampaignGroup<ScheduleCampaignRow<Entry>>[] {
   const clusters: (typeof resources)[number][][] = []
-  // Every campaign the current cluster's upgrades are farmed in.
+  // Every campaign the current cluster's upgrades are farmed in, and the cluster's band.
   let clusterCampaigns = new Set<string>()
+  let clusterBand: number | undefined
   for (const resource of resources) {
     const campaigns = new Set<string>()
     for (const entry of resource.entries) {
       const campaign = campaignOf(entry.battleId)
       if (campaign !== undefined) campaigns.add(campaign)
     }
+    const band = bandOf(resource.resourceId)
     const current = clusters.at(-1)
-    if (current && [...campaigns].some((c) => clusterCampaigns.has(c))) {
+    if (
+      current &&
+      band === clusterBand &&
+      [...campaigns].some((c) => clusterCampaigns.has(c))
+    ) {
       current.push(resource)
       for (const campaign of campaigns) clusterCampaigns.add(campaign)
     } else {
       clusters.push([resource])
       clusterCampaigns = campaigns
+      clusterBand = band
     }
   }
 

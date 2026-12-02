@@ -25,6 +25,9 @@ export type TodayRaidsSelection = {
   /** True once today's real energy spend has reached the daily energy limit: Bonus Raids are then
    *  the only raids list. */
   energyLimitReached: boolean
+  /** True when Bonus Raids take the plan's place as the one list: once the energy limit is reached,
+   *  or while no plan node is left to raid (empty, or every node raided out) but bonus raids are. */
+  bonusReplacesPlan: boolean
 }
 
 /** Today's real energy spend has reached the daily energy limit (a limit of 0 or less is none). */
@@ -57,9 +60,14 @@ export function selectTodayRaids({
   const visibleBonus = (
     energyLimitReached ? raidsLeftTodayEntries : bonusEntries
   ).filter((entry) => isLocationVisible(entry, attemptsLeftByBattle))
+  const planNodeLeft = todayEntries.some((entry) =>
+    isLocationVisible(entry, attemptsLeftByBattle)
+  )
   return {
     planEntries: energyLimitReached ? [] : [...todayEntries],
     bonusEntries: visibleBonus,
     energyLimitReached,
+    bonusReplacesPlan:
+      energyLimitReached || (!planNodeLeft && visibleBonus.length > 0),
   }
 }

@@ -4,6 +4,7 @@ export {
   type UnitPowerContext,
 } from "./unit-power-context"
 export {
+  characterCombatStatsAt,
   characterPowerAt,
   characterStatsAt,
   mowPowerAt,
@@ -11,5 +12,6 @@ export {
   npcPowerAtLadder,
   rosterCharacterPower,
   type CharacterPowerValues,
+  type RosterPowerCharacter,
 } from "./unit-power"
 export { useUnitPowerContext } from "./use-unit-power-context"

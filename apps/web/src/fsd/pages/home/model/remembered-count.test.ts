@@ -5,6 +5,7 @@ import { writePreference } from "@/shared/lib"
 
 import {
   homeRememberedCounts,
+  listSkeletonShape,
   rememberCount,
   rememberedCount,
 } from "./remembered-count"
@@ -45,5 +46,20 @@ describe("rememberedCount", () => {
 
     writePreference(liveEvents.preference, "lots")
     expect(rememberedCount(liveEvents)).toBe(2)
+  })
+})
+
+describe("listSkeletonShape", () => {
+  it("draws every row when they all fit", () => {
+    expect(listSkeletonShape(2, 3)).toEqual({ rows: 2, more: false })
+    expect(listSkeletonShape(3, 3)).toEqual({ rows: 3, more: false })
+  })
+
+  it("stops at the card's limit and adds Show more", () => {
+    expect(listSkeletonShape(6, 3)).toEqual({ rows: 3, more: true })
+  })
+
+  it("draws a message for nothing to list", () => {
+    expect(listSkeletonShape(0, 5)).toEqual({ rows: 0, more: false })
   })
 })

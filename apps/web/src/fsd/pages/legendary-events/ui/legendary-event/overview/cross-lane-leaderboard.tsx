@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import { crossLaneFigure } from "@/entities/legendary-event"
 import type {
@@ -20,6 +21,8 @@ import type {
   LegendaryEventLaneId,
   LegendaryEventUnit,
 } from "@/entities/legendary-event"
+import { numberFormat } from "@/shared/lib"
+import { useUnitFactionName, useUnitSearchNames } from "@/shared/unit-name"
 
 import { LeaderboardControls } from "../leaderboard/leaderboard-controls"
 import {
@@ -39,18 +42,24 @@ import {
   shownTeamUnitIds,
   useLeaderboardUnitName,
   useObjectiveChips,
-} from "../leaderboard/leaderboard.view-model"
-import type { ObjectiveChipGroup } from "../leaderboard/leaderboard.view-model"
+} from "../../../model/legendary-event/leaderboard/leaderboard.view-model"
+import type { ObjectiveChipGroup } from "../../../model/legendary-event/leaderboard/leaderboard.view-model"
 import type {
   LeaderboardGoalsViewModel,
   LeaderboardViewModel,
   ProgressGridViewModel,
-} from "../legendary-event-page.view-model"
-import { nextCrossLaneSort, sortCrossLaneRows } from "./cross-lane-sort"
-import type { CrossLaneSort, CrossLaneSortKey } from "./cross-lane-sort"
+} from "../../../model/legendary-event/legendary-event-page.view-model"
+import {
+  nextCrossLaneSort,
+  sortCrossLaneRows,
+} from "../../../model/legendary-event/overview/cross-lane-sort"
+import type {
+  CrossLaneSort,
+  CrossLaneSortKey,
+} from "../../../model/legendary-event/overview/cross-lane-sort"
 import { LeaderboardLanePicker } from "./leaderboard-lane-picker"
-import { useLeaderboardLanes } from "./use-leaderboard-lanes"
-import { clearLeaderboardFilters } from "../leaderboard/leaderboard-filters"
+import { useLeaderboardLanes } from "../../../model/legendary-event/overview/use-leaderboard-lanes"
+import { clearLeaderboardFilters } from "../../../model/legendary-event/leaderboard/leaderboard-filters"
 
 /**
  * The cross-lane Eligibility leaderboard (spec: one eligibility leaderboard on Teams): one row per
@@ -82,12 +91,15 @@ export function CrossLaneLeaderboard({
   }
   const { t, i18n } = useTranslation("legendaryEvents")
   const nameOf = useLeaderboardUnitName()
+  const searchNamesOf = useUnitSearchNames()
+  const factionNameOf = useUnitFactionName()
   const objectiveChips = useObjectiveChips()
   const ready = leaderboard.kind === "ready"
   const rosterAvailable = ready && leaderboard.rosterAvailable
   const figure = leaderboardFigure(leaderboard)
   const groups = objectiveChips(event, laneIds, progressGrid)
   const clearFilter = () => clearLeaderboardFilters(leaderboard)
+  const clearSearch = () => leaderboard.onQueryChange("")
 
   let body: ReactNode
   if (leaderboard.kind === "loading") {
@@ -110,6 +122,9 @@ export function CrossLaneLeaderboard({
     const result = crossLaneLeaderboardBody(
       leaderboard.crossLaneRows,
       {
+        query: leaderboard.query,
+        searchNamesOf,
+        factionNameOf,
         onlyUnlocked: rosterAvailable && leaderboard.onlyUnlocked,
         objectiveKeys: leaderboard.selectedObjectives,
         teamUnitIds: shownTeamUnitIds(leaderboard, laneIds),
@@ -147,7 +162,11 @@ export function CrossLaneLeaderboard({
           />
         )
       ) : (
-        <LeaderboardEmptyBody body={result} onClearFilter={clearFilter} />
+        <LeaderboardEmptyBody
+          body={result}
+          onClearFilter={clearFilter}
+          onClearSearch={clearSearch}
+        />
       )
   }
 
@@ -249,7 +268,7 @@ function LaneObjectives({
 /** A lane figure cell's text and accessible name. */
 function useLaneFigure(figure: LeaderboardFigure) {
   const { t, i18n } = useTranslation("legendaryEvents")
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   return (row: CrossLaneLeaderboardRow, laneId: LegendaryEventLaneId) => {
     const value = crossLaneFigure(row, laneId, figure)
     const lane = t(`lanes.${laneId}`)
@@ -300,19 +319,18 @@ function SortHead({
       }
       className={className}
     >
-      <button
-        className="inline-flex items-center gap-1 rounded-sm hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      <Pressable
+        className="inline-flex items-center gap-1 rounded-sm hover:text-foreground"
         data-sort={sortKey}
         data-testid="leaderboard-sort"
         onClick={() => onSort(sortKey)}
-        type="button"
       >
         {label}
         <Icon
           aria-hidden
           className={direction ? "size-icon-sm" : "size-icon-sm opacity-40"}
         />
-      </button>
+      </Pressable>
     </TableHead>
   )
 }

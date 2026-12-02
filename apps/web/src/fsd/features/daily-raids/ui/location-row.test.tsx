@@ -4,6 +4,9 @@ import { battleIdSchema } from "@workspace/game-domain"
 
 import { render, screen } from "@/test/render"
 
+import { cheaperThanEliteKey } from "../model/cheaper-than-elite"
+import type { DailyRaidsReadyViewModel } from "../model/daily-raids.domain"
+import { MaterialDetailsContext } from "../model/material-details-context"
 import { LocationRow } from "./location-row"
 
 const battleId = battleIdSchema.parse("B1")
@@ -137,5 +140,74 @@ describe("LocationRow", () => {
     expect(
       screen.queryByTestId(`raid-location-details-${battleId}`)
     ).not.toBeInTheDocument()
+  })
+
+  it("says why a non-Elite node beats the Elite one, only when the plan run says so", async () => {
+    const user = userEvent.setup()
+    const entry = {
+      battleId,
+      resourceId: "upgrade-1",
+      raidsToPerform: 3,
+      dailyAttempts: 10,
+      remainingBefore: 4,
+      materialNeed: 4,
+      dropRate: 0.4,
+    }
+    const raids = {
+      cheaperThanElite: new Map([
+        [
+          cheaperThanEliteKey(battleId, "upgrade-1"),
+          { energyPerItem: 12.5, eliteEnergyPerItem: 16.67 },
+        ],
+      ]),
+    } as unknown as DailyRaidsReadyViewModel
+    const { rerender } = render(
+      <LocationRow
+        entry={entry}
+        location={undefined}
+        resourceLabel="Upgrade"
+        resourceVisual={undefined}
+      />
+    )
+    expect(
+      screen.queryByTestId(`cheaper-than-elite-${battleId}`)
+    ).not.toBeInTheDocument()
+
+    rerender(
+      <MaterialDetailsContext.Provider value={{ raids }}>
+        <LocationRow
+          entry={{ ...entry, resourceId: "upgrade-2" }}
+          location={undefined}
+          resourceLabel="Upgrade"
+          resourceVisual={undefined}
+        />
+      </MaterialDetailsContext.Provider>
+    )
+    expect(
+      screen.queryByTestId(`cheaper-than-elite-${battleId}`)
+    ).not.toBeInTheDocument()
+
+    rerender(
+      <MaterialDetailsContext.Provider value={{ raids }}>
+        <LocationRow
+          entry={entry}
+          location={undefined}
+          resourceLabel="Upgrade"
+          resourceVisual={undefined}
+        />
+      </MaterialDetailsContext.Provider>
+    )
+    const hint = screen.getByTestId(`cheaper-than-elite-${battleId}`)
+    expect(hint).toHaveTextContent("Cheaper than Elite")
+    await user.click(hint)
+    expect(
+      await screen.findByText(
+        /12.5 energy per item here, 16.7 at your cheapest Elite node/
+      )
+    ).toBeInTheDocument()
+    expect(screen.getByTestId("cheaper-than-elite-wiki-link")).toHaveAttribute(
+      "href",
+      "https://tacticus.wiki.gg/wiki/HDTW_DropRate#Average_Energy_Per_Drop"
+    )
   })
 })

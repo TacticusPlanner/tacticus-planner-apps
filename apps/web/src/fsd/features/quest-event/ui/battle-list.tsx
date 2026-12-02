@@ -4,8 +4,10 @@ import { heroStarIcon, rarityIcon } from "@workspace/game-catalog"
 import type { UpgradeStorageModel } from "@workspace/game-catalog"
 import type { Rarity } from "@workspace/game-domain"
 import { cn } from "@workspace/ui/lib/utils"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import { EntityIcon, UpgradeIcon } from "@/shared/ui"
+import { numberFormat } from "@/shared/lib"
 
 import { battlesByTier } from "../model/quest-battles"
 import type { QuestBattle } from "../model/quest-battles"
@@ -42,7 +44,7 @@ export function BattleList({
   verdicts?: ReadonlyMap<number, QuestVerdict>
 }) {
   const { t, i18n } = useTranslation(["quest", "progression", "upgrades"])
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const scoreOf = (battle: number) =>
     score?.battles.find((entry) => entry.number === battle)
   return (
@@ -95,13 +97,12 @@ export function BattleList({
           >
             <h3 id={headingId}>
               {isMobile ? (
-                <button
+                <Pressable
                   aria-controls={`${headingId}-battles`}
                   aria-expanded={open}
                   className="flex min-h-11 w-full items-center gap-2 rounded-xl border px-3 text-left"
                   data-testid="quest-tier-toggle"
                   onClick={() => onToggleTier(group.tier)}
-                  type="button"
                 >
                   {heading}
                   <ChevronDownIcon
@@ -111,7 +112,7 @@ export function BattleList({
                       open && "rotate-180"
                     )}
                   />
-                </button>
+                </Pressable>
               ) : (
                 <span className="flex">{heading}</span>
               )}
@@ -132,7 +133,7 @@ export function BattleList({
                     })
                     return (
                       <li key={battle.number}>
-                        <button
+                        <Pressable
                           aria-current={
                             selected === battle.number ? "true" : undefined
                           }
@@ -140,14 +141,13 @@ export function BattleList({
                             number: battle.number,
                           })}
                           className={cn(
-                            "flex w-full min-w-0 items-center gap-2.5 rounded-xl border interactive-surface px-2.5 py-2 text-left",
+                            "flex w-full min-w-0 items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left",
                             selected === battle.number &&
                               "border-primary bg-muted"
                           )}
                           data-battle={battle.number}
                           data-testid="quest-battle-row"
                           onClick={() => onSelect(battle.number)}
-                          type="button"
                         >
                           <span
                             aria-hidden
@@ -215,7 +215,7 @@ export function BattleList({
                             aria-hidden
                             className="size-icon-sm shrink-0 self-center text-muted-foreground"
                           />
-                        </button>
+                        </Pressable>
                       </li>
                     )
                   })
@@ -229,8 +229,8 @@ export function BattleList({
 }
 
 const VERDICT_STYLES: Record<QuestVerdict, string> = {
-  clears: "bg-green-600/15 text-green-800 dark:text-green-300",
-  close: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
+  clears: "bg-success text-success-foreground",
+  close: "bg-warning text-warning-foreground",
   fails: "bg-destructive/15 text-destructive",
   unknown: "bg-muted text-muted-foreground",
   pending: "text-muted-foreground",

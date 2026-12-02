@@ -219,6 +219,27 @@ export function characterStats(
   return stats
 }
 
+/** A character's Health, Damage and Armour with `statFactor` and items applied, plus the crit and
+ *  block stats its items give (chances in percent): the stats it fights with, before abilities. */
+export function characterCombatStats(
+  tables: UnitPowerTables,
+  character: PowerCharacter,
+  state: CharacterPowerState,
+  upgradeStats: ReadonlyMap<string, UpgradeStat>
+): CharacterStats & ItemCombatStats {
+  const unscaled = characterStats(tables, character, state, upgradeStats)
+  const factor = state.statFactor ?? 1
+  const base =
+    factor === 1
+      ? unscaled
+      : {
+          health: Math.trunc(unscaled.health * factor),
+          damage: Math.trunc(unscaled.damage * factor),
+          armour: Math.trunc(unscaled.armour * factor),
+        }
+  return withItems(base, state.items ?? [])
+}
+
 /** A character's in-game power at the given state, items included. */
 export function characterPower(
   tables: UnitPowerTables,
@@ -232,18 +253,8 @@ export function characterPower(
     progressionIndex(state.progression),
     character.id
   )
-  const unscaled = characterStats(tables, character, state, upgradeStats)
-  const factor = state.statFactor ?? 1
-  const base =
-    factor === 1
-      ? unscaled
-      : {
-          health: Math.trunc(unscaled.health * factor),
-          damage: Math.trunc(unscaled.damage * factor),
-          armour: Math.trunc(unscaled.armour * factor),
-        }
   const items = state.items ?? []
-  const stats = withItems(base, items)
+  const stats = characterCombatStats(tables, character, state, upgradeStats)
   const relicLevel = items.reduce(
     (level, { item, level: itemLevel }) => (item.abilityId ? itemLevel : level),
     0
@@ -458,6 +469,47 @@ function abilityPower(
     )
   }
   return base * ((tables.abilityModifiers.get(abilityId) ?? 100) / 100)
+}
+
+/** The crit and block stats a set of items gives, stacked the way the power formula stacks them
+ *  (chances stack, then booster bonuses apply when the base stat is there). Chances in percent. */
+export type ItemCombatStats = {
+  critChance: number
+  critDamage: number
+  blockChance: number
+  blockDamage: number
+}
+
+export function itemCombatStats(
+  items: readonly { item: PowerItem; level: number }[]
+): ItemCombatStats {
+  const { critChance, critDamage, blockChance, blockDamage } = withItems(
+    { health: 0, damage: 0, armour: 0 },
+    items
+  )
+  return { critChance, critDamage, blockChance, blockDamage }
+}
+
+/**
+ * How many hits of an attack are expected to crit (or be blocked) when each hit can only crit if
+ * the one before it did, as the game rolls them: c + c² + … + c^hits. `chance` is in percent.
+ */
+export function expectedChainedProcs(chance: number, hits: number): number {
+  return geometricPartial(Math.min(Math.max(chance, 0), 100) / 100, hits)
+}
+
+/** The most hits any of a character's weapons lands in one attack (0 when it has none). */
+export function mostWeaponHits(character: PowerCharacter): number {
+  return Math.max(
+    0,
+    ...weaponsOf(
+      character.meleeDamage,
+      character.meleeHits,
+      character.rangedDamage,
+      character.rangedHits,
+      character.rangeDistance
+    ).map((weapon) => weapon.hits)
+  )
 }
 
 /** Adds the item level stats (V1's `calculateItemStats`): chances stack, then bonuses apply. */

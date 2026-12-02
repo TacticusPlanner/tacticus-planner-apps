@@ -13,10 +13,10 @@ import {
 import { EntityIcon } from "@/shared/ui"
 
 import { CartControls, Cost, PacksSlider } from "./event-shop-slots"
-import { slotViews, useSlotLabelText } from "./slot-view"
-import type { SlotView } from "./slot-view"
-import type { EventShopController } from "./use-event-shop-controller"
-import type { EventShopFormat } from "./use-event-shop-format"
+import { slotViews, useSlotLabelText } from "../../model/event-shop/slot-view"
+import type { SlotView } from "../../model/event-shop/slot-view"
+import type { EventShopController } from "../../model/event-shop/use-event-shop-controller"
+import type { EventShopFormat } from "../../model/event-shop/use-event-shop-format"
 
 /** The other days, from today on, on which the event sells `rewardType`. */
 function useAlsoDays(
@@ -193,7 +193,7 @@ export function SlotSheet({
                         </span>
                       </span>
                       {view.freebieOf(option.rewardType) ? (
-                        <span className="shrink-0 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                        <span className="shrink-0 text-xs font-medium text-success-foreground">
                           {t("slot.freebieShort")}
                         </span>
                       ) : planned ? null : (
@@ -211,7 +211,7 @@ export function SlotSheet({
                 })}
               </ul>
             ) : view.freebie ? (
-              <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+              <p className="text-sm font-semibold text-success-foreground">
                 {t("slot.pack", { qty: format.number(view.shown.qty) })} ·{" "}
                 {t("slot.freebieShort")}
               </p>

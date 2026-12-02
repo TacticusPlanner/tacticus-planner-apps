@@ -387,6 +387,8 @@
     "tabs": {
       "collection": "Collection",
       "collectionDescription": "Every character and Machine of War, and how far each one has progressed.",
+      "inventoryDescription": "What you hold in the game and what your goals still need.",
+      "itemsDescription": "Your equipment and what to equip next.",
       "onslaught": "Onslaught",
       "onslaughtDescription": "The sector and tier you farm in each alliance.",
       "campaigns": "Campaigns",
@@ -412,6 +414,14 @@
       "catalogErrorBody": "Check your connection and try again.",
       "retry": "Try again",
       "factionOwned": "{{owned}} of {{total}} owned",
+      "tiers": {
+        "rank": "{{from}} – {{to}}",
+        "abilities": "Levels {{from}}–{{to}}",
+        "mows": "Machines of War",
+        "locked": "Locked",
+        "count_one": "{{count}} unit",
+        "count_other": "{{count}} units"
+      },
       "summaryFiltered": "{{owned}} of {{total}} matching units owned",
       "toolbar": {
         "label": "Search, sort and filter units",
@@ -430,8 +440,13 @@
         },
         "groupOptions": {
           "none": "None",
-          "faction": "Faction"
+          "faction": "Faction",
+          "tier": "Tier"
         },
+        "groupHints": {
+          "tier": "Split the list at each rarity's cap for the sort: rarity, rank or ability level."
+        },
+        "tierNeedsSort": "Tiers follow the Rarity, Rank and Abilities sorts.",
         "ownedOnly": "Owned only",
         "hideUnownedNeedsRoster": "Hiding unowned units needs a synced roster.",
         "filters": "Filters",
@@ -452,6 +467,10 @@
         "searchRanks": "Search ranks",
         "noRanks": "No rank matches",
         "kind": "Unit type",
+        "team": "Team",
+        "allTeams": "All units",
+        "searchTeams": "Search teams",
+        "noTeams": "No team matches",
         "kindAll": "All unit types",
         "character": "Characters",
         "mow": "Machines of War",
@@ -556,6 +575,7 @@
         "attackRange": "Attack range",
         "rangeJoin": "to",
         "clearFactions": "Clear factions",
+        "clearTeams": "Clear teams",
         "clearRarities": "Clear rarities",
         "clearDamageTypes": "Clear damage types",
         "clearTraits": "Clear traits",
@@ -870,6 +890,7 @@
       "error": "Couldn't load today's raids.",
       "noGoals": "No active goals yet. Add goals to plan your raids.",
       "limitReached": "Daily energy limit reached — bonus raids:",
+      "planDone": "Nothing left in today's plan — bonus raids:",
       "openToday": "Open today's raids",
       "showMore_one": "Show {{count}} more",
       "showMore_other": "Show {{count}} more",
@@ -900,6 +921,12 @@
     },
     "calendar": {
       "title": "Events calendar"
+    },
+    "survey": {
+      "title": "Help shape V2",
+      "body": "Tell us what keeps you on V1, what works in V2, and what we should fix first. Takes 5–10 minutes.",
+      "open": "Take the survey",
+      "dismiss": "Dismiss"
     }
   },
   "guild": {
@@ -1501,6 +1528,8 @@
       "insightsDescription": "Upgrade and campaign recommendations for your goals.",
       "schedule": "Schedule",
       "scheduleDescription": "Day-by-day raids for your active goals until they're done.",
+      "survival": "Survival",
+      "survivalDescription": "Plan your team and rewards for each Survival event.",
       "all": "All statuses",
       "toReach": "Unfulfilled",
       "reached": "Reached",
@@ -1626,6 +1655,9 @@
       "membershipConflict": "{{unit}} already has an active or paused {{type}} goal.",
       "filterAll": "All projects",
       "archivedProjects": "Archived projects ({{count}})",
+      "reorderHint": "Drag a project to move it. Each move saves right away.",
+      "reorderHintTouch": "Press and hold a project, then drag it.",
+      "orderStale": "Your projects changed on another device. The list was refreshed, so try again.",
       "unitGoalSummary": "{{units}} · {{goals}}",
       "completionSummary": "Done by {{date}}",
       "summaryUnavailable": "Summary unavailable — retry",
@@ -1642,6 +1674,7 @@
       "description": "Description",
       "color": "Color",
       "customColor": "Custom color",
+      "presetColors": "Preset colors",
       "archive": "Archive project",
       "restore": "Restore project",
       "delete": "Delete project",
@@ -2335,7 +2368,9 @@
         "requiredNone": "These goals need no upgrade materials.",
         "spareNone": "Every upgrade material you own is needed by an active goal.",
         "stillMissing": "{{count}} missing",
-        "cost": "{{days}} d · {{energy}} energy",
+        "doneBy_one": "Done by {{date}} · {{raids}} raid · {{energy}} energy",
+        "doneBy_other": "Done by {{date}} · {{raids}} raids · {{energy}} energy",
+        "cantFarm": "Can't be farmed",
         "moreUnits": "+{{count}}",
         "showMore_one": "Show {{count}} more",
         "showMore_other": "Show {{count}} more",
@@ -3084,5 +3119,13 @@
   },
   "capture": {
     "failed": "Couldn't save the image. Try again."
+  },
+  "allowedFactions": {
+    "label": "Allowed factions",
+    "short": "Allowed",
+    "more": "+{{count}}"
+  },
+  "infoPopover": {
+    "wikiLink": "Read more on the wiki"
   }
 }

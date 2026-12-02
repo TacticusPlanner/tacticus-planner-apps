@@ -76,9 +76,20 @@ describe("app routes", () => {
         isValidElement(route.element) && route.element.type === Navigate
     )
 
-    // The bare /dailies, /library, /plan, /guild, /guild/settings and /guild/war, and the old /dailies/shops.
-    expect(redirectOnly).toHaveLength(7)
+    // The bare /dailies, /library, /plan, /guild, /guild/settings, /guild/war, /my-game/inventory and
+    // /my-game/items, and the old /dailies/shops.
+    expect(redirectOnly).toHaveLength(9)
     for (const route of redirectOnly) {
+      expect(route.handle).toBe(redirectOnlyHandle)
+    }
+    // The bare /plan/survival and an unknown Survival tab redirect through a component that keeps
+    // `?event=`.
+    const survival = findRoute(routes, "/plan/survival")?.children ?? []
+    const survivalRedirects = survival.filter(
+      (route) => route.index === true || route.path === "*"
+    )
+    expect(survivalRedirects).toHaveLength(2)
+    for (const route of survivalRedirects) {
       expect(route.handle).toBe(redirectOnlyHandle)
     }
     // The bare /guild/raid too, which redirects to the role's first page once the settings load.
@@ -149,6 +160,8 @@ describe("app routes", () => {
     expect(section?.children?.map((child) => child.path ?? "index")).toEqual([
       "index",
       "collection",
+      "inventory",
+      "items",
       "campaigns",
       "campaign-events",
       "incursions",
@@ -175,7 +188,14 @@ describe("app routes", () => {
     return entry
   }
 
-  it.each(["onslaught", "campaigns", "campaign-events", "teams"])(
+  it.each([
+    "onslaught",
+    "inventory",
+    "items",
+    "campaigns",
+    "campaign-events",
+    "teams",
+  ])(
     "bounces an anonymous visitor from /my-game/%s to sign-in",
     (childPath) => {
       const entry = renderMyGameChild(childPath)

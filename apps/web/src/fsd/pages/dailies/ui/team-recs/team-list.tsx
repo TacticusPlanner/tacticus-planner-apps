@@ -13,6 +13,7 @@ import {
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
 import { cn } from "@workspace/ui/lib/utils"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import { EntityIcon, RankBadge, RarityIcon } from "@/shared/ui"
 import { rationaleIcon } from "./rationale-icon"
@@ -23,6 +24,7 @@ import type {
   TeamMemberPreferenceMatch,
   TeamMemberRationale,
 } from "@/features/team-recommendations"
+import { useNumberFormat } from "@/shared/lib"
 
 /** One recommended team — one character per row: portrait, name + why-chosen line, current rarity
  * and rank, and (Random Team only) a lock toggle that keeps the character across Regenerate. */
@@ -47,6 +49,7 @@ export function TeamList({
   ])
 
   // What an event unit matched: a trait, an alliance or a faction, from the namespace naming it.
+  const numbers = useNumberFormat()
   const eventUnitMatchName = (match: EventUnitMatch): string => {
     switch (match.via) {
       case "trait":
@@ -104,7 +107,7 @@ export function TeamList({
           : t("rationale.eventUnitAny")
       case "strength":
         return t("rationale.strength", {
-          power: rationale.combatPower.toLocaleString(),
+          power: numbers.format(rationale.combatPower),
         })
       case "minimum-size":
         return t("rationale.minimumSize")
@@ -123,7 +126,7 @@ export function TeamList({
       })
     }
     if (rationale.kind === "strength") {
-      return rationale.combatPower.toLocaleString()
+      return numbers.format(rationale.combatPower)
     }
     return undefined
   }
@@ -181,7 +184,7 @@ export function TeamList({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-pressed={member.locked}
+                    // The label says the state ("Unlock"/"Lock"), so no aria-pressed as well.
                     aria-label={
                       member.locked ? t("lock.unlock") : t("lock.lock")
                     }
@@ -228,9 +231,8 @@ function RationaleLine({
     <Tooltip>
       <TooltipTrigger asChild>
         {/* A button, so a keyboard user can open the tooltip with the full reason. */}
-        <button
-          type="button"
-          className="flex max-w-full min-w-0 items-center gap-1 rounded-sm text-left text-xs text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        <Pressable
+          className="flex max-w-full min-w-0 items-center gap-1 rounded-sm text-left text-xs text-muted-foreground"
           data-testid="team-member-rationale"
         >
           <span className="sr-only">{text}</span>
@@ -238,7 +240,7 @@ function RationaleLine({
           <span aria-hidden="true" className="truncate tabular-nums">
             {short}
           </span>
-        </button>
+        </Pressable>
       </TooltipTrigger>
       <TooltipContent>{text}</TooltipContent>
     </Tooltip>

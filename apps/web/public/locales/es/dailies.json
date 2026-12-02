@@ -11,9 +11,9 @@
   "tabs": {
     "raids": "Incursiones",
     "raidsDescription": "Gasta la energía de hoy en tus objetivos activos por orden de prioridad.",
-    "hse": "EPI",
+    "hse": "HSE",
     "hseDescription": "Haz incursiones donde el evento de pantalla de inicio actual da puntos.",
-    "hre": "ELH",
+    "hre": "HRE",
     "hreDescription": "Haz incursiones para tus misiones del evento de lanzamiento de héroe con la menor energía.",
     "quest": "Misiones",
     "questDescription": "Tu puntuación del Evento de Misión y el mapa, los enemigos y el botín de cada batalla.",
@@ -64,7 +64,8 @@
       "refresh": "Actualizar estado",
       "refreshing": "Actualizando…",
       "refreshFailed": "Error al actualizar. Mostrando el último estado conocido.",
-      "keyRejected": "Tacticus rechazó la clave de API de este gremio. Mostrando el último estado conocido. Un líder o colíder debe reemplazarla en los ajustes del gremio."
+      "keyRejected": "Tacticus rechazó la clave de API de este gremio. Mostrando el último estado conocido. Un líder o colíder debe reemplazarla en los ajustes del gremio.",
+      "keyOwnerNotInGuild": "El jugador cuya clave de API usa este gremio ya no está en un gremio. Mostrando el último estado conocido. Un líder o colíder debe reemplazarla en los ajustes del gremio."
     },
     "noActiveSeason": {
       "title": "No hay temporada de Incursión de gremio activa",
@@ -74,6 +75,10 @@
       "title": "Clave de API del gremio rechazada",
       "description": "Tacticus rechazó la clave de API de este gremio, por lo que el estado de la incursión no puede actualizarse. Un líder o colíder debe reemplazarla por una clave con los permisos Guild y Guild Raid.",
       "action": "Abrir ajustes del gremio"
+    },
+    "keyOwnerNotInGuild": {
+      "title": "El dueño de la clave de API del gremio dejó el gremio",
+      "description": "El jugador que creó la clave de API de este gremio ya no está en un gremio, por lo que el estado de la incursión no puede actualizarse. Un líder o colíder debe reemplazarla por una clave de un miembro actual con los permisos Guild y Guild Raid."
     },
     "neverObserved": {
       "title": "Sincronizando el estado de la Incursión de gremio",
@@ -162,6 +167,42 @@
       "essential": "Esencial",
       "noReplacement": "No hay sustituto definido",
       "unavailable": "Reglas de variante no disponibles — sincroniza Guild Raid Meta para ver las sustituciones."
+    },
+    "damage": {
+      "title": "Tu daño por ataque",
+      "target": "Objetivo",
+      "boss": "Jefe",
+      "armour": "Armadura {{value}}",
+      "armourLowered": "Armadura {{value}} (bajada desde {{base}} por los primes)",
+      "block": "Bloquea el {{chance}} % de los golpes por {{damage}}",
+      "noBlock": "Sin bloqueo",
+      "attack": {
+        "melee_one": "Cuerpo a cuerpo · {{damageType}} · {{count}} golpe",
+        "melee_other": "Cuerpo a cuerpo · {{damageType}} · {{count}} golpes",
+        "ranged_one": "A distancia · {{damageType}} · {{count}} golpe",
+        "ranged_other": "A distancia · {{damageType}} · {{count}} golpes"
+      },
+      "notes": {
+        "near": "Apenas supera la armadura",
+        "nearHint": "Las tiradas de daño bajas quedan por debajo del umbral de armadura de este objetivo, donde un golpe solo inflige su parte de perforación.",
+        "below": "Bajo la armadura",
+        "belowHint": "Cada golpe queda por debajo del umbral de armadura de este objetivo: solo pasa la parte de perforación, más los críticos que elevan un golpe por encima.",
+        "blockLoss": "Bloqueo −{{percent}} %",
+        "blockLossHint": "Los bloqueos de este objetivo quitan cerca del {{percent}} % del daño del ataque.",
+        "swap": "{{item}}: +{{percent}} %",
+        "swapHint": "Llevar {{to}} en lugar de {{from}} (nivel {{level}}) añade cerca de un {{percent}} % de daño por ataque contra este objetivo."
+      },
+      "showAll": "Mostrar los {{count}} héroes",
+      "showFewer": "Mostrar menos",
+      "unavailable": "Aún no hay estimaciones de daño para este jefe.",
+      "notSynced": "Sincroniza tu plantilla para ver el daño de cada héroe contra este jefe.",
+      "how": {
+        "summary": "Cómo se calcula el daño",
+        "scope": "Un ataque normal con la mejor arma del héroe y los objetos que lleva, con su rango y estrellas sincronizados. No se cuentan habilidades, mejoras ni efectos de equipo: úsalo para comparar héroes contra este objetivo, no para predecir una puntuación.",
+        "hits": "Cada golpe tira ±20 % del Daño, más el daño crítico si es crítico, y luego pierde la armadura del objetivo, sin bajar nunca de la parte de perforación del arma. Un golpe bloqueado pierde después el daño de bloqueo del objetivo. El daño psíquico no se puede bloquear.",
+        "chain": "Los críticos y los bloqueos se encadenan: un golpe solo puede ser crítico, o bloqueado, si el anterior lo fue. Un objetivo bloquea más o menos los mismos golpes de un ataque de 6 golpes que de uno de 2, así que los héroes con pocos golpes cercanos al daño de bloqueo pierden más.",
+        "swap": "Los consejos de objetos comparan los otros objetos críticos de la misma rareza al nivel que se lleva, y muestran uno que añade al menos un 5 % contra este objetivo."
+      }
     }
   },
   "project": {
@@ -284,6 +325,7 @@
         "shops": "Tiendas"
       },
       "locked": "Bloqueado",
+      "usedUp": "Agotado hoy",
       "shopQty": "{{qty}}× por",
       "shopPrice": "{{qty}} por {{cost}} {{currency}}"
     },
@@ -519,15 +561,15 @@
         },
         "listButton": {
           "title": "Lista de compras",
-          "content": "Abre tu lista de compras y la cobertura. El botón muestra lo que queda por comprar y cuántos elementos hay que revisar."
+          "content": "Abre tu lista de compras y la cobertura. El botón muestra el total de tu lista, cómo se compara con los ingresos gratis y cuántos elementos hay que revisar."
         },
         "planTab": {
           "title": "Lista de compras",
           "content": "Tu lista de compras y la cobertura. La insignia cuenta los elementos por revisar."
         },
-        "stillToBuy": {
-          "title": "Por comprar",
-          "content": "Lo que aún cuesta tu plan. Toca para abrir tu plan."
+        "listTotal": {
+          "title": "Total de la lista",
+          "content": "Lo que cuesta tu lista de compras, comprado más por comprar, frente a los ingresos gratis del evento. Toca para abrir tu lista de compras."
         },
         "coverage": {
           "title": "Cobertura",
@@ -552,7 +594,7 @@
   },
   "raidsFilters": {
     "title": "Filtros",
-    "description": "Se aplica a Hoy, las incursiones extra y las pestañas EPI y ELH, no al plan ni a los objetivos.",
+    "description": "Se aplica a Hoy, las incursiones extra y las pestañas HSE y HRE, no al plan ni a los objetivos.",
     "sections": {
       "allies": "Aliados",
       "enemies": "Enemigos",
@@ -619,6 +661,15 @@
       "campaign": "Un encabezado por campaña con una fila por batalla, para quedarte en una campaña. Se aplica a todas las listas de incursiones en este dispositivo."
     }
   },
+  "raidSort": {
+    "label": "Orden",
+    "time": "Tiempo restante",
+    "rarity": "Rareza",
+    "help": {
+      "time": "Primero las mejoras que más tardan en completarse. Se aplica a Hoy y a las incursiones extra en este dispositivo.",
+      "rarity": "Primero los fragmentos, luego la rareza más alta (de Mítico a Común) y después el tiempo restante. Activa Combinar objetivos para ordenar entre todos los objetivos. Solo cambia el orden, no lo que se incursiona."
+    }
+  },
   "quickFilters": {
     "label": "Opciones del plan",
     "helpLabel": "Qué hacen las opciones del plan",
@@ -626,19 +677,19 @@
       "fewerRaids": "Menos incursiones",
       "combineGoals": "Combinar objetivos",
       "raidableOnly": "Solo incursionables",
-      "preferEvent": "Evento de campaña primero"
+      "ceNodesOnly": "Solo evento de campaña"
     },
     "help": {
       "fewerRaids": "Cuando varios lugares cuestan la misma energía por objeto, incursiona solo en los de más energía por batalla. Mismos materiales con la misma energía, en menos incursiones. Útil cuando te quedan pocos tickets de incursión.",
       "combineGoals": "Combina los materiales restantes de todos los objetivos (solo los del proyecto seleccionado si hay uno) y planifica las incursiones de hoy como si fueran un solo objetivo: una lista sin grupos por objetivo, primero los materiales que más tardan en completarse, sin tener en cuenta la prioridad.",
       "raidableOnly": "Omite las batallas que aún no puedes incursionar (menos de 3 medallas) e incursiona otras ubicaciones para los mismos materiales. Un material sin ubicación incursionable aparece como bloqueado.",
-      "preferEvent": "Mientras haya un evento de campaña, cada material se farmea en las batallas del evento que has alcanzado si alguna lo da, aunque otro lugar cueste menos energía por objeto. Más energía va a puntos del evento; los demás materiales se farmean como siempre."
+      "ceNodesOnly": "Atajo para Filtros › Ubicaciones › Tipos: Estándar y Extremis, las batallas del evento de campaña. Al desactivarlo se vacían los tipos."
     },
     "note": {
       "fewerRaids": "Menos incursiones: se usan los lugares empatados con más energía por batalla, así los mismos materiales requieren menos incursiones.",
       "combineGoals": "Combinar objetivos: las incursiones de hoy tratan todos los objetivos como una sola lista, primero los materiales que más tardan en completarse. Las fechas de Plan y Objetivos siguen la prioridad de los objetivos.",
       "raidableOnly": "Solo incursionables: las batallas que hay que jugar manualmente se sustituyen por ubicaciones incursionables.",
-      "preferEvent": "Evento de campaña primero: los materiales que caen en el evento de campaña en curso se farmean en sus batallas."
+      "ceNodesOnly": "Solo evento de campaña: Filtros › Ubicaciones › Tipos está en Estándar y Extremis."
     }
   },
   "hse": {
@@ -913,6 +964,11 @@
     "menu": "Opciones de ubicación",
     "cantRaid": "¿No puedes incursionar {{location}}?"
   },
+  "cheaperThanElite": {
+    "badge": "Más barato que Élite",
+    "help": "{{energy}} de energía por objeto aquí, {{elite}} en tu nodo Élite más barato. Las incursiones eligen la menor energía por objeto.",
+    "wikiLink": "Energía por botín en la wiki de Tacticus"
+  },
   "locationDetails": {
     "open": "Ver enemigos",
     "loading": "Cargando batalla…",
@@ -979,6 +1035,10 @@
     "showMore_one": "Mostrar {{count}} más",
     "showMore_other": "Mostrar {{count}} más",
     "showFewer": "Mostrar menos",
-    "unavailable": "Las incursiones de hoy no están disponibles para este material."
+    "unavailable": "Las incursiones de hoy no están disponibles para este material.",
+    "planDone_one": "En tu plan: listo el {{date}} · {{raids}} incursión · {{energy}} de energía",
+    "planDone_other": "En tu plan: listo el {{date}} · {{raids}} incursiones · {{energy}} de energía",
+    "planNone": "No está en tu plan",
+    "planBlocked": "En tu plan: no se puede farmear"
   }
 }

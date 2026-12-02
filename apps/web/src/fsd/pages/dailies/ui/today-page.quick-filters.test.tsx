@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { render, screen } from "@/test/render"
 import { ready } from "@/test/fixtures/daily-raids"
 
+import { emptyRaidsFilters } from "@/features/daily-raids"
 import type { DailiesOutletContext } from "./dailies-layout"
 import { TodayPage } from "./today-page"
 import { readPreference, storedPreference, writePreference } from "@/shared/lib"
@@ -31,7 +32,7 @@ vi.mock("@/features/daily-raids", async (importOriginal) => {
 vi.mock("./campaign-event-status", () => ({
   CampaignEventTile: () => null,
 }))
-vi.mock("./today-shop-recommendations", () => ({
+vi.mock("../model/today-shop-recommendations", () => ({
   TODAY_SHOPS_ID: "today-shops",
   useTodayShopRecommendations: () => ({ status: "no-goals" }),
 }))
@@ -75,6 +76,9 @@ function renderToday(entry = "/") {
   )
 }
 
+const raidsFilters = () =>
+  readPreference(storedPreference("dailies", "raidsFilters"))
+
 const lastQuickFilters = () =>
   (dailyRaidsArgs.at(-1)?.[1] as { quickFilters: unknown }).quickFilters
 
@@ -94,7 +98,6 @@ describe("Today quick filters", () => {
       fewerRaids: false,
       combineGoals: false,
       raidableOnly: false,
-      preferEvent: false,
     })
     expect(
       screen.queryByTestId("today-quick-filter-note-fewerRaids")
@@ -111,7 +114,6 @@ describe("Today quick filters", () => {
       fewerRaids: false,
       combineGoals: true,
       raidableOnly: false,
-      preferEvent: false,
     })
     expect(
       screen.getByTestId("today-quick-filter-note-combineGoals")
@@ -126,7 +128,6 @@ describe("Today quick filters", () => {
       fewerRaids: true,
       combineGoals: true,
       raidableOnly: false,
-      preferEvent: false,
     })
     expect(
       screen.getByTestId("today-quick-filter-note-fewerRaids")
@@ -141,7 +142,6 @@ describe("Today quick filters", () => {
       fewerRaids: false,
       combineGoals: false,
       raidableOnly: false,
-      preferEvent: false,
     })
     expect(
       readPreference(storedPreference("dailies", "quickFilters"))
@@ -158,7 +158,6 @@ describe("Today quick filters", () => {
       fewerRaids: true,
       combineGoals: false,
       raidableOnly: false,
-      preferEvent: false,
     })
     expect(screen.getByTestId("today-quick-filter-fewerRaids")).toHaveAttribute(
       "data-state",
@@ -200,7 +199,6 @@ describe("Today quick filters", () => {
       fewerRaids: false,
       combineGoals: false,
       raidableOnly: true,
-      preferEvent: false,
     })
   })
 
@@ -211,41 +209,68 @@ describe("Today quick filters", () => {
       fewerRaids: false,
       combineGoals: false,
       raidableOnly: true,
-      preferEvent: false,
     })
     expect(
       screen.getByTestId("today-quick-filter-raidableOnly")
     ).toHaveAttribute("data-state", "on")
   })
 
-  it("offers CE nodes first only while a campaign event with reached nodes is running", async () => {
-    renderToday()
+  it("offers CE nodes only while a campaign event with reached nodes is running, as a shortcut to the locations filter", async () => {
+    const { unmount } = renderToday()
     expect(
-      screen.queryByTestId("today-quick-filter-preferEvent")
+      screen.queryByTestId("today-quick-filter-ceNodesOnly")
     ).not.toBeInTheDocument()
+    unmount()
 
+    writePreference(storedPreference("dailies", "raidsFilters"), {
+      ...emptyRaidsFilters,
+      slots: [5],
+      campaignTypes: ["Mirror"],
+    })
     plan.hasActiveEventBattles = true
     const user = userEvent.setup()
     renderToday()
-    await user.click(
-      screen.getAllByTestId("today-quick-filter-preferEvent")[0]!
-    )
+    const chip = screen.getByTestId("today-quick-filter-ceNodesOnly")
+    await user.click(chip)
+    expect(raidsFilters()).toEqual({
+      ...emptyRaidsFilters,
+      slots: [5],
+      campaignTypes: ["Extremis", "Standard"],
+    })
+    // Not a planning option: nothing is stored with the other chips or passed to the plan.
+    expect(
+      readPreference(storedPreference("dailies", "quickFilters"))
+    ).toBeUndefined()
     expect(lastQuickFilters()).toEqual({
       fewerRaids: false,
       combineGoals: false,
       raidableOnly: false,
-      preferEvent: true,
     })
-    expect(
-      screen.getAllByTestId("today-quick-filter-note-preferEvent")[0]
-    ).toBeInTheDocument()
+    expect(chip).toHaveAttribute("data-state", "on")
+
+    await user.click(chip)
+    expect(raidsFilters()).toEqual({ ...emptyRaidsFilters, slots: [5] })
+    expect(chip).toHaveAttribute("data-state", "off")
   })
 
-  it("keeps CE nodes first visible while it is on, so it can be turned off", () => {
-    writePreference(storedPreference("dailies", "quickFilters"), "preferEvent")
+  it("is on while the locations filter is exactly Standard and Extremis, and then stays visible", () => {
+    writePreference(storedPreference("dailies", "raidsFilters"), {
+      ...emptyRaidsFilters,
+      campaignTypes: ["Standard", "Extremis"],
+    })
+    const { unmount } = renderToday()
+    expect(
+      screen.getByTestId("today-quick-filter-ceNodesOnly")
+    ).toHaveAttribute("data-state", "on")
+    unmount()
+
+    writePreference(storedPreference("dailies", "raidsFilters"), {
+      ...emptyRaidsFilters,
+      campaignTypes: ["Standard"],
+    })
     renderToday()
     expect(
-      screen.getByTestId("today-quick-filter-preferEvent")
-    ).toHaveAttribute("data-state", "on")
+      screen.queryByTestId("today-quick-filter-ceNodesOnly")
+    ).not.toBeInTheDocument()
   })
 })

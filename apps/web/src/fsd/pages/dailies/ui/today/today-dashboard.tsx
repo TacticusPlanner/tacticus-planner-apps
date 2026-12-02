@@ -5,6 +5,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import {
   FilteredOutNotice,
   MaterialDetailsProvider,
+  TODAY_PLAN_ID,
 } from "@/features/daily-raids"
 import { LockedNodesOf } from "@/features/goal-planning"
 import type { DailyRaidsViewModel } from "@/features/daily-raids"
@@ -13,14 +14,18 @@ import {
   useCampaignBattleDialog,
 } from "@/widgets/battle-preview"
 
-import { useTodayShopRecommendations } from "../today-shop-recommendations"
+import { useTodayShopRecommendations } from "../../model/today-shop-recommendations"
 import { TodayShops } from "../today-shops"
-import { shopsGlanceOf } from "./shops-glance"
+import { shopsGlanceOf } from "../../model/today/shops-glance"
 import { TodayBonusCard } from "./today-bonus-card"
 import { TodayGlance } from "./today-glance"
 import { TodayOnslaughtCard } from "./today-onslaught-card"
 import { TodayPlanCard } from "./today-plan-card"
-import { BONUS_LIMIT, BONUS_STEP, buildTodayView } from "./today-view-model"
+import {
+  BONUS_LIMIT,
+  BONUS_STEP,
+  buildTodayView,
+} from "../../model/today/today-view-model"
 import { TodaysAttemptsCard } from "./todays-attempts-card"
 
 /**
@@ -54,10 +59,7 @@ export function TodayDashboard({
   // Bonus raids take the plan's place once the energy limit is spent, and whenever the plan shows no
   // node (empty, or every node raided out) but bonus raids are left (as the old lanes showed only
   // Bonus raids then).
-  const bonusInPlanArea =
-    view !== undefined &&
-    (view.selection.energyLimitReached ||
-      (view.planNodeCount === 0 && view.selection.bonusEntries.length > 0))
+  const bonusInPlanArea = view !== undefined && view.selection.bonusReplacesPlan
   const bonusBeside =
     view !== undefined &&
     !bonusInPlanArea &&
@@ -90,9 +92,11 @@ export function TodayDashboard({
           )}
           data-testid="today-grid"
         >
+          {/* Home's "Open today's raids" on a phone scrolls here (`useTodayPlanJump`). */}
           <div
-            className="min-w-0 @2xl:col-span-2"
+            className="min-w-0 scroll-mt-[calc(var(--mobile-header-height)+1rem)] md:scroll-mt-4 @2xl:col-span-2"
             data-testid="today-plan-area"
+            id={TODAY_PLAN_ID}
           >
             {bonusInPlanArea ? (
               bonusCard(true)
@@ -107,11 +111,12 @@ export function TodayDashboard({
           </div>
           <div className="flex min-w-0 flex-col gap-3.5">
             {bonusBeside ? bonusCard(false) : null}
-            {/* On one track Shops sits below the plan card, which grows when the plan arrives and
-              would push Shops down the screen (layout shift), so there it waits for the plan. Side
-              by side (two or four tracks) it shows while the plan loads. */}
+            {/* Shops waits for the plan at every width: on one or two tracks it sits below the plan
+              card, which grows when the plan arrives, and on four the Bonus raids card lands above
+              it; either way it moved down the screen (layout shift). Arriving with the plan, it
+              moves nothing. */}
             <div
-              className={cn(raids.status === "loading" && "hidden @2xl:block")}
+              className={cn(raids.status === "loading" && "hidden")}
               data-testid="today-shops-slot"
             >
               <TodayShops recommendations={shopRecommendations} />

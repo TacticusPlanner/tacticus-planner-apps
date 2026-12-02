@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { Switch } from "@workspace/ui/components/switch"
-import { cn } from "@workspace/ui/lib/utils"
+import { Spinner } from "@workspace/ui/components/spinner"
 
 import { guildQueries } from "@/entities/guild"
 import {
@@ -338,9 +338,7 @@ function PerformanceToolbar({
               onClick={raidStatus.refresh}
               variant="outline"
             >
-              <RefreshCw
-                className={cn(raidStatus.isRefreshing && "animate-spin")}
-              />
+              {raidStatus.isRefreshing ? <Spinner /> : <RefreshCw />}
             </IconButton>
           ) : null}
         </span>

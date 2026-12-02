@@ -19,10 +19,17 @@ export const collectionLayouts = ["cards", "roster"] as const
 export type CollectionLayout = (typeof collectionLayouts)[number]
 export const defaultCollectionLayout: CollectionLayout = "cards"
 
-/** Whether units are grouped by faction or listed together across factions. */
-const collectionGroupings = ["faction", "none"] as const
+/**
+ * Whether units are grouped by faction, listed together across factions, or split into tier
+ * sections that follow the sort (by rarity cap for Rarity, Rank and Abilities).
+ */
+const collectionGroupings = ["faction", "none", "tier"] as const
 export type CollectionGrouping = (typeof collectionGroupings)[number]
 export const defaultCollectionGrouping: CollectionGrouping = "faction"
+
+/** The sorts whose order has tiers; under the others, Tier grouping lists units as None does. */
+const collectionTierSorts = ["rarity", "rank", "abilities"] as const
+export type CollectionTierSort = (typeof collectionTierSorts)[number]
 
 export const collectionQuickFilters = [
   "readyToRankUp",
@@ -39,19 +46,23 @@ export type CollectionQuickFilter = (typeof collectionQuickFilters)[number]
 /** What the Collection toolbar asks of the list; `null`/empty means "not set". */
 export interface CollectionQuery extends UnitFilters {
   search: string
+  /** The ids of the player's teams (My Game › Teams) whose units are listed; empty lists every
+   *  unit. Picking several lists the units in any of them. */
+  teams: string[]
   /** Lists owned units only: a display setting, kept in `?owned=owned`; the counts are unchanged. */
   hideUnowned: boolean
   quick: CollectionQuickFilter | null
   sort: CollectionSort
   /** The layout; like the sort it is not a filter and Clear filters keeps it. */
   view: CollectionLayout
-  /** Grouped by faction, or one list across factions; not a filter either. */
+  /** Grouped by faction, one list across factions, or tier sections; not a filter either. */
   group: CollectionGrouping
 }
 
 export const defaultCollectionQuery: CollectionQuery = {
   ...defaultUnitFilters,
   search: "",
+  teams: [],
   hideUnowned: false,
   quick: null,
   sort: defaultCollectionSort,
@@ -68,6 +79,18 @@ export const isCollectionSort = includes(collectionSorts)
 export const isCollectionLayout = includes(collectionLayouts)
 export const isCollectionGrouping = includes(collectionGroupings)
 export const isCollectionQuickFilter = includes(collectionQuickFilters)
+export const isCollectionTierSort = includes(collectionTierSorts)
+
+/** What the Filters panel's "Clear filters" resets: every unit filter and the Teams filter. */
+export const clearedPanelFilters: Partial<CollectionQuery> = {
+  ...defaultUnitFilters,
+  teams: [],
+}
+
+/** How many filters the Filters panel has set: the unit filters and the Teams filter. */
+export function panelFilterCount(query: CollectionQuery): number {
+  return activeUnitFilterCount(query) + (query.teams.length > 0 ? 1 : 0)
+}
 
 /**
  * How many filters are active: the search, each standalone filter that is set and the quick
@@ -75,7 +98,7 @@ export const isCollectionQuickFilter = includes(collectionQuickFilters)
  */
 export function activeFilterCount(query: CollectionQuery): number {
   return (
-    activeUnitFilterCount(query) +
+    panelFilterCount(query) +
     (query.search.trim() === "" ? 0 : 1) +
     (query.quick === null ? 0 : 1)
   )

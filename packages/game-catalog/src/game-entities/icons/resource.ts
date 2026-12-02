@@ -117,6 +117,11 @@ export function guildXpIcon(): string {
   return datamineAssetUrl(`atlases/ui_icon_resource_score_guild_xp_medium.webp`)
 }
 
+/** Gems, the game's premium currency. */
+export function gemIcon(): string {
+  return datamineAssetUrl(`atlases/ui_icon_resource_gem_medium.webp`)
+}
+
 export function raidTicketIcon(): string {
   return datamineAssetUrl(`atlases/ui_icon_resource_raid_large.webp`)
 }
@@ -152,6 +157,11 @@ export function salvageIcon(): string {
   return datamineAssetUrl(`atlases/ui_icon_resource_salvage.webp`)
 }
 
+/** Mythic salvage: what Mythic items cost to upgrade and return when reclaimed. */
+export function mythicSalvageIcon(): string {
+  return datamineAssetUrl(`atlases/ui_icon_resource_mythic_salvage.webp`)
+}
+
 const XP_BOOK_INDEX: Record<Rarity, number> = {
   Common: 0,
   Uncommon: 1,
@@ -164,5 +174,21 @@ const XP_BOOK_INDEX: Record<Rarity, number> = {
 export function xpBookIcon(rarity: Rarity): string {
   return datamineAssetUrl(
     `atlases/ui_icon_consumable_xp_book_${XP_BOOK_INDEX[rarity]}.webp`
+  )
+}
+
+/** A requisition order: the regular summoning token, or the blessed one. */
+export function requisitionOrderIcon(blessed = false): string {
+  return datamineAssetUrl(
+    blessed
+      ? `atlases/ui_icon_resource_summoning_special.webp`
+      : `atlases/ui_icon_resource_summoning_token.webp`
+  )
+}
+
+/** The reset stone, which resets a unit's spent resources. */
+export function resetStoneIcon(): string {
+  return datamineAssetUrl(
+    `atlases/ui_icon_resource_unit_reset_token_medium.webp`
   )
 }

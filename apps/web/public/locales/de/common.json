@@ -387,6 +387,8 @@
     "tabs": {
       "collection": "Sammlung",
       "collectionDescription": "Alle Charaktere und Kriegsmaschinen und wie weit jede Einheit ist.",
+      "inventoryDescription": "Was du im Spiel besitzt und was deine Ziele noch brauchen.",
+      "itemsDescription": "Deine Ausrüstung und was du als Nächstes ausrüsten solltest.",
       "onslaught": "Onslaught",
       "onslaughtDescription": "Der Sektor und die Stufe, die du in jeder Allianz farmst.",
       "campaigns": "Kampagnen",
@@ -412,6 +414,14 @@
       "catalogErrorBody": "Prüfe deine Verbindung und versuche es erneut.",
       "retry": "Erneut versuchen",
       "factionOwned": "{{owned}} von {{total}} im Besitz",
+      "tiers": {
+        "rank": "{{from}} – {{to}}",
+        "abilities": "Stufen {{from}}–{{to}}",
+        "mows": "Kriegsmaschinen",
+        "locked": "Nicht freigeschaltet",
+        "count_one": "{{count}} Einheit",
+        "count_other": "{{count}} Einheiten"
+      },
       "summaryFiltered": "{{owned}} von {{total}} passenden Einheiten im Besitz",
       "toolbar": {
         "label": "Einheiten suchen, sortieren und filtern",
@@ -430,8 +440,13 @@
         },
         "groupOptions": {
           "none": "Keine",
-          "faction": "Fraktion"
+          "faction": "Fraktion",
+          "tier": "Stufe"
         },
+        "groupHints": {
+          "tier": "Teilt die Liste an der Obergrenze jeder Seltenheit für die Sortierung: Seltenheit, Rang oder Fähigkeitsstufe."
+        },
+        "tierNeedsSort": "Stufen gibt es für die Sortierungen Seltenheit, Rang und Fähigkeiten.",
         "ownedOnly": "Nur freigeschaltete",
         "hideUnownedNeedsRoster": "Zum Ausblenden nicht freigeschalteter Einheiten braucht es einen synchronisierten Kader.",
         "filters": "Filter",
@@ -452,6 +467,10 @@
         "searchRanks": "Ränge suchen",
         "noRanks": "Kein passender Rang",
         "kind": "Einheitentyp",
+        "team": "Team",
+        "allTeams": "Alle Einheiten",
+        "searchTeams": "Teams suchen",
+        "noTeams": "Kein passendes Team",
         "kindAll": "Alle Einheitentypen",
         "character": "Charaktere",
         "mow": "Kriegsmaschinen",
@@ -556,6 +575,7 @@
         "attackRange": "Angriffsreichweite",
         "rangeJoin": "bis",
         "clearFactions": "Fraktionen entfernen",
+        "clearTeams": "Teams entfernen",
         "clearRarities": "Seltenheiten entfernen",
         "clearDamageTypes": "Schadensarten entfernen",
         "clearTraits": "Eigenschaften entfernen",
@@ -870,6 +890,7 @@
       "error": "Die heutigen Raids konnten nicht geladen werden.",
       "noGoals": "Noch keine aktiven Ziele. Füge Ziele hinzu, um deine Raids zu planen.",
       "limitReached": "Tägliches Energielimit erreicht – Bonus-Raids:",
+      "planDone": "Nichts mehr im heutigen Plan – Bonus-Raids:",
       "openToday": "Heutige Raids öffnen",
       "showMore_one": "{{count}} weitere anzeigen",
       "showMore_other": "{{count}} weitere anzeigen",
@@ -900,6 +921,12 @@
     },
     "calendar": {
       "title": "Ereigniskalender"
+    },
+    "survey": {
+      "title": "Gestalte V2 mit",
+      "body": "Sag uns, was dich bei V1 hält, was in V2 gut funktioniert und was wir zuerst verbessern sollten. Dauert 5–10 Minuten.",
+      "open": "An der Umfrage teilnehmen",
+      "dismiss": "Ausblenden"
     }
   },
   "guild": {
@@ -1501,6 +1528,8 @@
       "insightsDescription": "Empfehlungen für Verbesserungen und Kampagnen für deine Ziele.",
       "schedule": "Zeitplan",
       "scheduleDescription": "Tag-für-Tag-Raids für deine aktiven Ziele, bis sie erreicht sind.",
+      "survival": "Überleben",
+      "survivalDescription": "Plane dein Team und deine Belohnungen für jedes Überlebensevent.",
       "all": "Alle Status",
       "toReach": "Unerfüllt",
       "reached": "Erreicht",
@@ -1626,6 +1655,9 @@
       "membershipConflict": "{{unit}} hat bereits ein aktives oder pausiertes {{type}}-Ziel.",
       "filterAll": "Alle Projekte",
       "archivedProjects": "Archivierte Projekte ({{count}})",
+      "reorderHint": "Ziehe ein Projekt, um es zu verschieben. Jede Änderung wird sofort gespeichert.",
+      "reorderHintTouch": "Projekt gedrückt halten und dann ziehen.",
+      "orderStale": "Deine Projekte wurden auf einem anderen Gerät geändert. Die Liste wurde aktualisiert, versuche es erneut.",
       "unitGoalSummary": "{{units}} · {{goals}}",
       "completionSummary": "Fertig bis {{date}}",
       "summaryUnavailable": "Zusammenfassung nicht verfügbar — erneut versuchen",
@@ -1642,6 +1674,7 @@
       "description": "Beschreibung",
       "color": "Farbe",
       "customColor": "Eigene Farbe",
+      "presetColors": "Vorgegebene Farben",
       "archive": "Projekt archivieren",
       "restore": "Projekt wiederherstellen",
       "delete": "Projekt löschen",
@@ -2335,7 +2368,9 @@
         "requiredNone": "Diese Ziele brauchen keine Upgrade-Materialien.",
         "spareNone": "Jedes Upgrade-Material, das du besitzt, braucht ein aktives Ziel.",
         "stillMissing": "{{count}} fehlen",
-        "cost": "{{days}} T · {{energy}} Energie",
+        "doneBy_one": "Fertig am {{date}} · {{raids}} Raid · {{energy}} Energie",
+        "doneBy_other": "Fertig am {{date}} · {{raids}} Raids · {{energy}} Energie",
+        "cantFarm": "Nicht farmbar",
         "moreUnits": "+{{count}}",
         "showMore_one": "{{count}} weiteres anzeigen",
         "showMore_other": "{{count}} weitere anzeigen",
@@ -3084,5 +3119,13 @@
   },
   "capture": {
     "failed": "Das Bild konnte nicht gespeichert werden. Versuche es erneut."
+  },
+  "allowedFactions": {
+    "label": "Erlaubte Fraktionen",
+    "short": "Erlaubt",
+    "more": "+{{count}}"
+  },
+  "infoPopover": {
+    "wikiLink": "Mehr dazu im Wiki"
   }
 }

@@ -1,6 +1,5 @@
 import type { EventShopEntry } from "./select-home-events"
-
-const DAY_MS = 86_400_000
+import { DAY_MS } from "@/shared/lib"
 
 /** What the planner link reads of a calendar entry. */
 export type PlannerLinkEntry = {
@@ -46,7 +45,8 @@ export function eventShopIdForOccurrence(
 /**
  * The in-app planner page for a calendar occurrence, or `undefined` for an event the planner has no
  * page for (Battle Pass, Tournament Arena, Guild War, ...). The HSE and HRE tabs open on the
- * occurrence itself; an event shop opens on its shop (`eventShopId`), else the Event shop tab's default.
+ * occurrence itself, and Survival on its event; an event shop opens on its shop (`eventShopId`), else
+ * the Event shop tab's default.
  */
 export function resolveEventPlannerPath(
   entry: PlannerLinkEntry,
@@ -72,6 +72,12 @@ export function resolveEventPlannerPath(
       return unitId
         ? `/legendary-events/${encodeURIComponent(unitId)}`
         : "/legendary-events"
+    }
+    case "Survival": {
+      const survivalEventId = entry.parameters?.survivalEventId
+      return typeof survivalEventId === "string"
+        ? `/plan/survival?event=${encodeURIComponent(survivalEventId)}`
+        : "/plan/survival"
     }
     case "CampaignEvent": {
       return "/my-game/campaign-events"

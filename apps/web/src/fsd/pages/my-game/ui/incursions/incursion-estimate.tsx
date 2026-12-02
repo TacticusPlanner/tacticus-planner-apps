@@ -8,6 +8,7 @@ import {
 } from "@workspace/ui/components/tooltip"
 
 import type { CappedTierTeam } from "../../model/use-incursion-plans"
+import { numberFormat } from "@/shared/lib"
 
 /**
  * How many runs the suggested team, capped to the tier's rarity, needs to clear the tier, or the
@@ -25,9 +26,7 @@ export function IncursionEstimate({
 }) {
   const { t, i18n } = useTranslation("incursions")
   const { estimate } = team
-  const power = new Intl.NumberFormat(i18n.language).format(
-    Math.round(team.power)
-  )
+  const power = numberFormat(i18n.language).format(Math.round(team.power))
   const hint = t("estimate.hint", { power })
   const badge = (
     <Tooltip>
@@ -37,10 +36,10 @@ export function IncursionEstimate({
           className={cn(
             "tabular-nums",
             estimate.status === "stuck"
-              ? "border-red-600/50 text-red-700 dark:text-red-400"
+              ? "border-destructive/50 text-destructive"
               : estimate.runs === 1
-                ? "border-emerald-600/50 text-emerald-700 dark:text-emerald-400"
-                : "border-amber-600/50 text-amber-700 dark:text-amber-400"
+                ? "border-success-foreground/50 text-success-foreground"
+                : "border-warning-foreground/50 text-warning-foreground"
           )}
           data-testid={testId}
           data-status={estimate.status}

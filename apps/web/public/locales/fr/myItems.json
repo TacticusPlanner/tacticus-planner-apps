@@ -1,0 +1,245 @@
+{
+  "tabs": {
+    "pieces": "Pièces",
+    "suggestions": "Suggestions",
+    "reclaim": "Recycler"
+  },
+  "page": {
+    "tabsLabel": "Vues des objets"
+  },
+  "empty": {
+    "title": "Pas encore d'équipement",
+    "description": "Synchronisez avec Tacticus pour voir les objets que vous possédez et ceux que portent vos personnages.",
+    "sync": "Synchroniser"
+  },
+  "tour": {
+    "tabs": {
+      "title": "Trois vues",
+      "content": "Pièces liste chaque objet du jeu, avec ceux que vous possédez ou portez. Suggestions montre quoi équiper avec vos objets. Recycler montre les doublons à transformer en rebut sans rien perdre d'utile."
+    },
+    "piecesFind": {
+      "title": "Trouver un objet",
+      "content": "Cherchez par nom, filtrez par rareté, emplacement, faction ou personnage, ou affichez seulement les doublons ou les reliques."
+    },
+    "piecesView": {
+      "title": "Cartes ou tableau",
+      "content": "Passez des cartes au tableau, et regroupez par emplacement ou rareté."
+    },
+    "piece": {
+      "title": "Un objet",
+      "content": "Chaque niveau possédé, avec les doublons et qui le porte. Ouvrez-le pour ses statistiques et le coût du niveau suivant."
+    },
+    "suggestion": {
+      "title": "Quoi équiper",
+      "content": "Chaque personnage avec un emplacement vide ou un meilleur doublon, et pourquoi c'est mieux."
+    },
+    "relics": {
+      "title": "Reliques que personne ne porte",
+      "content": "Les reliques en double et les personnages qui pourront les porter une fois Mythiques."
+    },
+    "reclaimSummary": {
+      "title": "Ce que vous récupérez",
+      "content": "Le rebut et les pièces que rendent vos doublons sûrs, à côté de ce que rendraient tous les doublons."
+    },
+    "reclaimStack": {
+      "title": "Une pile",
+      "content": "Combien d'exemplaires recycler sans risque, et pourquoi. Le recyclage se fait dans le jeu."
+    }
+  },
+  "filters": {
+    "rarity": "Rareté",
+    "allRarities": "Toutes les raretés",
+    "clearRarities": "Effacer les raretés",
+    "slot": "Emplacement",
+    "allSlots": "Tous les emplacements",
+    "clearSlots": "Effacer les emplacements",
+    "faction": "Faction",
+    "allFactions": "Toutes les factions",
+    "clearFactions": "Effacer les factions",
+    "groups": {
+      "slot": "Emplacement",
+      "rarity": "Rareté",
+      "none": "Aucun"
+    }
+  },
+  "pieces": {
+    "toolbar": {
+      "label": "Trouver des objets",
+      "search": "Chercher des objets",
+      "character": "Personnage",
+      "allCharacters": "Tous les personnages",
+      "clearCharacters": "Effacer les personnages",
+      "searchCharacters": "Chercher des personnages",
+      "spares": "Doublons seulement",
+      "relics": "Reliques seulement",
+      "clearFilters": "Effacer les filtres",
+      "layouts": {
+        "cards": "Cartes",
+        "table": "Tableau"
+      },
+      "owned": "Possédés seulement"
+    },
+    "level": "Niv. {{level}}",
+    "spare_one": "{{count}} en double",
+    "spare_other": "{{count}} en double",
+    "worn_one": "{{count}} porté",
+    "worn_other": "{{count}} portés",
+    "more": "+{{count}}",
+    "cardLabel": "{{name}} : {{spare}}, {{worn}}",
+    "cardFor": "Pour {{names}}",
+    "table": {
+      "label": "Objets",
+      "item": "Objet",
+      "slot": "Emplacement",
+      "rarity": "Rareté",
+      "levels": "Niveaux",
+      "spare": "En double",
+      "worn": "Portés"
+    },
+    "noMatch": {
+      "title": "Aucun objet ne correspond",
+      "description": "Essayez une autre recherche ou effacez les filtres.",
+      "clearSearch": "Effacer la recherche"
+    },
+    "unknown_one": "{{count}} exemplaire d'un objet que le planificateur ne connaît pas encore n'est pas affiché.",
+    "unknown_other": "{{count}} exemplaires d'objets que le planificateur ne connaît pas encore ne sont pas affichés.",
+    "details": {
+      "description": "{{rarity}} · {{slot}}",
+      "relicDescription": "{{rarity}} · {{slot}} · Relique",
+      "for": "Qui peut le porter",
+      "owned": "Vos exemplaires",
+      "stats": "Statistiques",
+      "statLevel": "Niveau",
+      "max": "Max",
+      "upgrade": "Coûts d'amélioration",
+      "upgradeFrom": "Depuis votre meilleur exemplaire, niv. {{level}}",
+      "toNext": "Jusqu'au niv. {{level}}",
+      "toMax": "Jusqu'au niv. {{level}} (max)",
+      "maxed": "Votre meilleur exemplaire est déjà au niveau maximum.",
+      "close": "Fermer",
+      "everyone": "Toutes les factions",
+      "nobody": "Aucun personnage ne peut encore le porter",
+      "ownedSummary": "{{spare}}, {{worn}}",
+      "openInLibrary": "Ouvrir dans la Bibliothèque",
+      "ability": "Capacité"
+    },
+    "none": {
+      "title": "Pas encore d'objets",
+      "description": "Les objets trouvés ou gagnés apparaîtront ici après la prochaine synchronisation."
+    },
+    "notOwned": "Non possédé"
+  },
+  "suggestions": {
+    "toolbar": {
+      "label": "Trouver des personnages",
+      "search": "Chercher des personnages",
+      "locked": "Afficher les emplacements verrouillés",
+      "clearFilters": "Effacer les filtres",
+      "empty": "Emplacements vides seulement"
+    },
+    "slot": "Emplacement : {{slot}}",
+    "equip": "Équiper {{item}} niv. {{level}}",
+    "swap": "Remplacer {{current}} niv. {{currentLevel}} par {{item}} niv. {{level}}",
+    "reasons": {
+      "empty": "Emplacement vide",
+      "rarity": "{{to}} bat {{from}}",
+      "level": "Niv. {{to}} bat niv. {{from}}",
+      "chance": "{{to}} % de chance bat {{from}} %",
+      "power": "Ajoute le plus de puissance",
+      "stat": {
+        "armour": "Plus d'armure",
+        "health": "Plus de santé"
+      }
+    },
+    "powerGain": "+{{gain}} puissance",
+    "crits": "Critiques par attaque de {{hits}} coups : {{from}} → {{to}}",
+    "lean": {
+      "armour": "Privilégie l'armure : {{share}} % des personnages en ont plus",
+      "health": "Privilégie la santé : {{share}} % des personnages en ont plus"
+    },
+    "locked": "Quand le troisième emplacement s'ouvre à Rare 4 étoiles",
+    "binds": "L'équiper le lie à {{name}}",
+    "rebinds": "Le lie à {{name}} et délie la copie niv. {{level}}",
+    "none": {
+      "title": "Rien à équiper pour l'instant",
+      "description": "Chaque personnage porte déjà les meilleurs doublons que vous avez."
+    },
+    "noMatch": {
+      "title": "Aucun personnage ne correspond",
+      "description": "Essayez une autre recherche ou effacez les filtres.",
+      "clearSearch": "Effacer la recherche"
+    },
+    "relics": {
+      "title": "Reliques que personne ne porte",
+      "copies": "Niv. {{level}} · {{count}} en double",
+      "status": {
+        "ready": "Peut la porter",
+        "needsMythic": "Doit être Mythique",
+        "hasRelic": "Porte une relique",
+        "notOwned": "Non possédé"
+      }
+    },
+    "emptySlot": "Emplacement vide",
+    "itemHint": "Niv. {{level}} · {{rarity}}",
+    "info": {
+      "label": "Comment marchent les suggestions",
+      "spares": "Les suggestions n'utilisent que les objets en surplus que vous possédez déjà. Les emplacements vides de chaque personnage sont remplis, et les objets portés sont échangés contre le surplus qui ajoute le plus de puissance. La puissance tient compte des coups du personnage : les critiques s'enchaînent, un coup ne peut être critique que si le précédent l'était. Les personnages qui frappent souvent gagnent donc en général plus avec une meilleure chance de critique qu'avec de plus gros critiques. Sans puissance disponible, la rareté la plus haute l'emporte, puis le niveau, puis la chance de critique ou de blocage.",
+      "defence": "Les objets défensifs renforcent ce qui manque au personnage. Si son armure de base est faible par rapport aux autres personnages (comme dans les percentiles de statistiques de la Bibliothèque), le surplus de même rareté avec le plus d'armure l'emporte ; si sa santé est faible, celui avec le plus de santé. L'armure aide surtout contre de nombreux coups peu perforants ; la santé, contre les attaques psychiques et autres attaques très perforantes qui traversent l'armure.",
+      "order": "Vos personnages les plus avancés choisissent en premier, et chaque surplus ne va qu'à un personnage. Un objet mythique porté n'est remplacé que par une copie du même objet de niveau plus haut. Les personnages qui gagnent le plus sont en tête.",
+      "block": "Les objets de blocage ne servent à rien contre les dégâts psychiques, qui ne peuvent pas être bloqués.",
+      "lockedLabel": "À propos des emplacements verrouillés",
+      "locked": "Le troisième emplacement d'objet s'ouvre à Rare 4 étoiles. Un booster demande aussi d'abord un objet dans son emplacement de base : un booster de critique un objet de critique, un booster de blocage un objet de blocage. Activez Afficher les emplacements verrouillés dans les filtres pour anticiper.",
+      "bindingLabel": "À propos du lien",
+      "binding": "Les objets mythiques sont liés au premier personnage qui les équipe. Un objet lié peut être retiré, mais seul ce personnage peut le rééquiper tant que vous ne le déliez pas à la Forge, ce qui coûte des matériaux mythiques. Lier une copie du même objet de niveau plus haut dans le même emplacement délie gratuitement l'ancienne copie.",
+      "bindingUnknown": "Le jeu n'indique pas au planificateur quels surplus mythiques sont liés. Si ce surplus est déjà lié à un autre personnage, le jeu ne vous laissera pas l'équiper ici.",
+      "relicsLabel": "À propos des reliques",
+      "relics": "Une relique est faite pour quelques personnages. Seul un personnage mythique peut en porter une, et chaque personnage n'en porte qu'une à la fois : les reliques sont donc listées ici plutôt que dans les cartes ci-dessus."
+    }
+  },
+  "reclaim": {
+    "toolbar": {
+      "label": "Trouver des objets",
+      "search": "Chercher des objets",
+      "chipsLabel": "Filtres rapides",
+      "safe": "Sûrs seulement",
+      "upgraded": "Améliorés seulement",
+      "clearFilters": "Effacer les filtres"
+    },
+    "summary": {
+      "title": "Recyclables sans risque",
+      "all": "Tous les doublons",
+      "items_one": "{{count}} objet",
+      "items_other": "{{count}} objets",
+      "note": "Le recyclage se fait dans le jeu. Cette page ne fait que conseiller."
+    },
+    "reclaim": "Recycler {{safe}} sur {{spare}}",
+    "keep": "Garder les {{count}}",
+    "reserved_one": "{{count}} équipé par les Suggestions",
+    "reserved_other": "{{count}} équipés par les Suggestions",
+    "reasons": {
+      "covered": "Tous ceux qui peuvent l'utiliser portent {{rarity}} ou mieux",
+      "surplus_one": "{{count}} personnage pourrait encore en utiliser un · {{extra}} en trop",
+      "surplus_other": "{{count}} personnages pourraient encore en utiliser un · {{extra}} en trop",
+      "relic": "Les reliques ne sont jamais marquées sûres",
+      "mythic": "Les objets Mythiques ne sont jamais marqués sûrs",
+      "needed_one": "{{count}} personnage pourrait encore en utiliser un",
+      "needed_other": "{{count}} personnages pourraient encore en utiliser un",
+      "allReserved_one": "Les Suggestions l'équipent",
+      "allReserved_other": "Les Suggestions équipent les {{count}}"
+    },
+    "none": {
+      "title": "Rien à recycler sans risque",
+      "description": "Chaque doublon pourrait encore servir à un personnage.",
+      "showAll": "Afficher tous les doublons"
+    },
+    "empty": {
+      "title": "Pas encore de doublons",
+      "description": "Les exemplaires en trop d'un objet apparaissent ici après votre prochaine synchronisation."
+    },
+    "noMatch": {
+      "title": "Aucun objet ne correspond",
+      "description": "Essayez une autre recherche ou effacez les filtres.",
+      "clearSearch": "Effacer la recherche"
+    }
+  }
+}

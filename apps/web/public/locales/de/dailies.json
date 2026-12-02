@@ -11,7 +11,7 @@
   "tabs": {
     "raids": "Raids",
     "raidsDescription": "Nutze die heutige Energie für deine aktiven Ziele in Prioritätsreihenfolge.",
-    "hse": "SBE",
+    "hse": "HSE",
     "hseDescription": "Raide dort, wo das aktuelle Startbildschirm-Event Punkte bringt.",
     "hre": "HRE",
     "hreDescription": "Raide mit möglichst wenig Energie für deine Helden-Release-Event-Missionen.",
@@ -64,7 +64,8 @@
       "refresh": "Status aktualisieren",
       "refreshing": "Wird aktualisiert…",
       "refreshFailed": "Aktualisierung fehlgeschlagen. Zeigt den letzten bekannten Status.",
-      "keyRejected": "Tacticus hat den API-Schlüssel dieser Gilde abgelehnt. Zeigt den letzten bekannten Status. Der Anführer oder ein Ko-Anführer muss ihn in den Gildeneinstellungen ersetzen."
+      "keyRejected": "Tacticus hat den API-Schlüssel dieser Gilde abgelehnt. Zeigt den letzten bekannten Status. Der Anführer oder ein Ko-Anführer muss ihn in den Gildeneinstellungen ersetzen.",
+      "keyOwnerNotInGuild": "Der Spieler, dessen API-Schlüssel diese Gilde verwendet, ist in keiner Gilde mehr. Zeigt den letzten bekannten Status. Der Anführer oder ein Ko-Anführer muss ihn in den Gildeneinstellungen ersetzen."
     },
     "noActiveSeason": {
       "title": "Keine aktive Gilden-Raid-Saison",
@@ -74,6 +75,10 @@
       "title": "Gilden-API-Schlüssel abgelehnt",
       "description": "Tacticus hat den API-Schlüssel dieser Gilde abgelehnt, daher kann der Raid-Status nicht aktualisiert werden. Der Anführer oder ein Ko-Anführer muss ihn durch einen Schlüssel mit den Bereichen Guild und Guild Raid ersetzen.",
       "action": "Gildeneinstellungen öffnen"
+    },
+    "keyOwnerNotInGuild": {
+      "title": "Besitzer des Gilden-API-Schlüssels hat die Gilde verlassen",
+      "description": "Der Spieler, der den API-Schlüssel dieser Gilde erstellt hat, ist in keiner Gilde mehr, daher kann der Raid-Status nicht aktualisiert werden. Der Anführer oder ein Ko-Anführer muss ihn durch einen Schlüssel eines aktuellen Mitglieds mit den Bereichen Guild und Guild Raid ersetzen."
     },
     "neverObserved": {
       "title": "Gilden-Raid-Status deiner Gilde wird synchronisiert",
@@ -162,6 +167,42 @@
       "essential": "Unverzichtbar",
       "noReplacement": "Kein Ersatz hinterlegt",
       "unavailable": "Varianten-Regeln nicht verfügbar — synchronisiere Guild Raid Meta, um Ersatzoptionen zu sehen."
+    },
+    "damage": {
+      "title": "Dein Schaden pro Angriff",
+      "target": "Ziel",
+      "boss": "Boss",
+      "armour": "Rüstung {{value}}",
+      "armourLowered": "Rüstung {{value}} (von {{base}} durch die Primes gesenkt)",
+      "block": "Blockt {{chance}} % der Treffer um {{damage}}",
+      "noBlock": "Kein Block",
+      "attack": {
+        "melee_one": "Nahkampf · {{damageType}} · {{count}} Treffer",
+        "melee_other": "Nahkampf · {{damageType}} · {{count}} Treffer",
+        "ranged_one": "Fernkampf · {{damageType}} · {{count}} Treffer",
+        "ranged_other": "Fernkampf · {{damageType}} · {{count}} Treffer"
+      },
+      "notes": {
+        "near": "Knapp über der Rüstung",
+        "nearHint": "Niedrige Schadenswürfe fallen unter den Rüstungsschwellenwert dieses Ziels; dort verursacht ein Treffer nur seinen Durchschlagsanteil.",
+        "below": "Unter der Rüstung",
+        "belowHint": "Jeder Treffer liegt unter dem Rüstungsschwellenwert dieses Ziels: Nur der Durchschlagsanteil kommt durch, dazu kritische Treffer, die einen Treffer darüber heben.",
+        "blockLoss": "Block −{{percent}} %",
+        "blockLossHint": "Die Blocks dieses Ziels nehmen etwa {{percent}} % des Angriffsschadens weg.",
+        "swap": "{{item}}: +{{percent}} %",
+        "swapHint": "{{to}} statt {{from}} (Stufe {{level}}) bringt gegen dieses Ziel etwa {{percent}} % mehr Schaden pro Angriff."
+      },
+      "showAll": "Alle {{count}} Helden anzeigen",
+      "showFewer": "Weniger anzeigen",
+      "unavailable": "Für diesen Boss gibt es noch keine Schadensschätzung.",
+      "notSynced": "Synchronisiere deinen Kader, um den Schaden jedes Helden gegen diesen Boss zu sehen.",
+      "how": {
+        "summary": "So wird der Schaden berechnet",
+        "scope": "Ein normaler Angriff mit der besten Waffe des Helden und den getragenen Gegenständen, auf seinem synchronisierten Rang und seinen Sternen. Fähigkeiten, Buffs und Teameffekte zählen nicht mit: Vergleiche damit Helden gegen dieses Ziel, aber sag keine Punktzahl voraus.",
+        "hits": "Jeder Treffer würfelt ±20 % des Schadens, bei einem kritischen Treffer plus kritischem Schaden, und verliert dann die Rüstung des Ziels, fällt aber nie unter den Durchschlagsanteil der Waffe. Ein geblockter Treffer verliert danach den Blockschaden des Ziels. Psychischer Schaden kann nicht geblockt werden.",
+        "chain": "Kritische Treffer und Blocks bauen aufeinander auf: Ein Treffer kann nur kritisch sein oder geblockt werden, wenn der vorherige es war. Ein Ziel blockt bei 6 Treffern etwa so viele wie bei 2, daher verlieren Helden mit wenigen Treffern nahe am Blockschaden am meisten.",
+        "swap": "Gegenstandstipps vergleichen die anderen Krit-Gegenstände derselben Seltenheit auf der getragenen Stufe und zeigen einen, der gegen dieses Ziel mindestens 5 % bringt."
+      }
     }
   },
   "project": {
@@ -284,6 +325,7 @@
         "shops": "Shops"
       },
       "locked": "Gesperrt",
+      "usedUp": "Heute aufgebraucht",
       "shopQty": "{{qty}}× für",
       "shopPrice": "{{qty}} für {{cost}} {{currency}}"
     },
@@ -519,15 +561,15 @@
         },
         "listButton": {
           "title": "Einkaufsliste",
-          "content": "Öffne deine Einkaufsliste und die Abdeckung. Die Schaltfläche zeigt, was noch zu kaufen ist und wie viele Einträge zu prüfen sind."
+          "content": "Öffne deine Einkaufsliste und die Abdeckung. Die Schaltfläche zeigt deine Listensumme, wie sie zum Gratis-Einkommen passt und wie viele Einträge zu prüfen sind."
         },
         "planTab": {
           "title": "Einkaufsliste",
           "content": "Deine Einkaufsliste und die Abdeckung. Das Abzeichen zählt die Einträge, die zu prüfen sind."
         },
-        "stillToBuy": {
-          "title": "Noch zu kaufen",
-          "content": "Was dein Plan noch kostet. Tippe, um deinen Plan zu öffnen."
+        "listTotal": {
+          "title": "Listensumme",
+          "content": "Was deine Einkaufsliste kostet, gekauft plus noch zu kaufen, verglichen mit dem Gratis-Einkommen des Events. Tippe, um deine Einkaufsliste zu öffnen."
         },
         "coverage": {
           "title": "Abdeckung",
@@ -552,7 +594,7 @@
   },
   "raidsFilters": {
     "title": "Filter",
-    "description": "Gilt für Heute, Bonus-Raids und die SBE- und HRE-Tabs, nicht für Plan und Ziele.",
+    "description": "Gilt für Heute, Bonus-Raids und die HSE- und HRE-Tabs, nicht für Plan und Ziele.",
     "sections": {
       "allies": "Verbündete",
       "enemies": "Gegner",
@@ -619,6 +661,15 @@
       "campaign": "Eine Überschrift pro Kampagne mit einer Zeile pro Kampf, damit du in einer Kampagne bleibst. Gilt für alle Raid-Listen auf diesem Gerät."
     }
   },
+  "raidSort": {
+    "label": "Sortierung",
+    "time": "Restdauer",
+    "rarity": "Seltenheit",
+    "help": {
+      "time": "Upgrades mit der längsten Restdauer zuerst. Gilt für Heute und Bonus-Raids auf diesem Gerät.",
+      "rarity": "Splitter zuerst, dann höchste Seltenheit (Mythisch bis Gewöhnlich), dann nach Restdauer. Schalte Ziele kombinieren ein, um über alle Ziele hinweg zu sortieren. Nur die Reihenfolge ändert sich, nicht was geraidet wird."
+    }
+  },
   "quickFilters": {
     "label": "Planoptionen",
     "helpLabel": "Was die Planoptionen tun",
@@ -626,19 +677,19 @@
       "fewerRaids": "Weniger Raids",
       "combineGoals": "Ziele kombinieren",
       "raidableOnly": "Nur raidbar",
-      "preferEvent": "Kampagnen-Event zuerst"
+      "ceNodesOnly": "Nur Kampagnen-Event"
     },
     "help": {
       "fewerRaids": "Wenn mehrere Orte gleich viel Energie pro Gegenstand kosten, nur die mit der meisten Energie pro Kampf raiden. Gleiche Materialien für gleiche Energie, mit weniger Raids. Praktisch, wenn Raid-Tickets knapp sind.",
       "combineGoals": "Fasst die restlichen Materialien aller Ziele zusammen (nur die des gewählten Projekts, falls eines gewählt ist) und plant die heutigen Raids, als wären sie ein Ziel: eine Liste ohne Zielgruppen, die Materialien mit der längsten Restdauer zuerst, die Zielpriorität wird ignoriert.",
       "raidableOnly": "Lässt Kämpfe weg, die du noch nicht raiden kannst (weniger als 3 Medaillen), und raidet andere Orte für dieselben Materialien. Ein Material ohne raidbaren Ort wird als blockiert angezeigt.",
-      "preferEvent": "Während ein Kampagnen-Event läuft, wird jedes Material in den erreichten Event-Schlachten gefarmt, sobald eine davon es droppt, auch wenn ein anderer Ort weniger Energie pro Gegenstand kostet. So fließt mehr Energie in Event-Punkte; andere Materialien werden wie gewohnt gefarmt."
+      "ceNodesOnly": "Kurzbefehl für Filter › Orte › Typen: Standard und Extremis, die Schlachten des Kampagnen-Events. Ausschalten leert die Typen."
     },
     "note": {
       "fewerRaids": "Weniger Raids: Gleichwertige Orte mit mehr Energie pro Kampf werden genutzt, damit dieselben Materialien weniger Raids brauchen.",
       "combineGoals": "Ziele kombinieren: Die heutigen Raids behandeln alle Ziele als eine Liste, die Materialien mit der längsten Restdauer zuerst. Daten in Plan und Ziele folgen weiter der Zielpriorität.",
       "raidableOnly": "Nur raidbar: Kämpfe, die manuell gespielt werden müssen, werden durch raidbare Orte ersetzt.",
-      "preferEvent": "Kampagnen-Event zuerst: Materialien, die im laufenden Kampagnen-Event droppen, werden in dessen Schlachten gefarmt."
+      "ceNodesOnly": "Nur Kampagnen-Event: Filter › Orte › Typen steht auf Standard und Extremis."
     }
   },
   "hse": {
@@ -913,6 +964,11 @@
     "menu": "Ortsoptionen",
     "cantRaid": "{{location}} nicht raidbar?"
   },
+  "cheaperThanElite": {
+    "badge": "Günstiger als Elite",
+    "help": "Hier {{energy}} Energie pro Gegenstand, {{elite}} an deinem günstigsten Elite-Knoten. Raids wählt die wenigste Energie pro Gegenstand.",
+    "wikiLink": "Energie pro Drop im Tacticus-Wiki"
+  },
   "locationDetails": {
     "open": "Gegner anzeigen",
     "loading": "Kampf wird geladen…",
@@ -979,6 +1035,10 @@
     "showMore_one": "{{count}} weiteren anzeigen",
     "showMore_other": "{{count}} weitere anzeigen",
     "showFewer": "Weniger anzeigen",
-    "unavailable": "Die heutigen Raids sind für dieses Material nicht verfügbar."
+    "unavailable": "Die heutigen Raids sind für dieses Material nicht verfügbar.",
+    "planDone_one": "In deinem Plan: fertig am {{date}} · {{raids}} Raid · {{energy}} Energie",
+    "planDone_other": "In deinem Plan: fertig am {{date}} · {{raids}} Raids · {{energy}} Energie",
+    "planNone": "Nicht in deinem Plan",
+    "planBlocked": "In deinem Plan: nicht farmbar"
   }
 }

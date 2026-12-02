@@ -1,7 +1,7 @@
 import type { Progression, Rank } from "@workspace/game-domain"
 
 import {
-  anyNameIncludes,
+  matchesUnitSearch,
   normalizeSearchText,
   firstDifference,
 } from "@/shared/lib"
@@ -370,19 +370,23 @@ export function buildMasterTable(input: MasterTableInput): MasterTable {
 }
 
 /** Keeps rows whose localized name, or another of the unit's names (`searchNamesOf`), loosely
- *  contains `query` (see `normalizeSearchText`; blank keeps all). */
+ *  contains `query`, or whose faction name starts with it (`matchesUnitSearch`; blank keeps all). */
 export function filterMasterTableRows(
   rows: readonly MasterTableRow[],
   query: string,
   nameOf: (unitId: string) => string,
   locale?: string,
-  searchNamesOf: (unitId: string) => readonly string[] = () => []
+  searchNamesOf: (unitId: string) => readonly string[] = () => [],
+  factionNameOf: (unitId: string) => string | undefined = () => undefined
 ): MasterTableRow[] {
   const needle = normalizeSearchText(query, locale)
   if (!needle) return [...rows]
   return rows.filter((row) =>
-    anyNameIncludes(
-      [nameOf(row.unitId), ...searchNamesOf(row.unitId)],
+    matchesUnitSearch(
+      {
+        names: [nameOf(row.unitId), ...searchNamesOf(row.unitId)],
+        factionName: factionNameOf(row.unitId),
+      },
       needle,
       locale
     )

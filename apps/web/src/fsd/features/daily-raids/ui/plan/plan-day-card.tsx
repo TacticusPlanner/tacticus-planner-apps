@@ -14,7 +14,7 @@ import { UnitIcon } from "../resource-card"
 import { PlanMaterialCell } from "./plan-material-cell"
 import { PlanOnslaughtRuns } from "./plan-onslaught-runs"
 import { PlanShopPurchases } from "./plan-shop-purchases"
-import { useDateLocale } from "@/shared/lib"
+import { dateTimeFormat, localToday, useDateLocale } from "@/shared/lib"
 
 const NO_BATTLES: ReadonlySet<BattleId> = new Set()
 
@@ -37,10 +37,11 @@ export function PlanDayCard({
   const { t } = useTranslation("dailies")
   const dateLocale = useDateLocale()
   const ratio = raids.dailyEnergy > 0 ? day.energyTotal / raids.dailyEnergy : 0
-  // Today as of mount (render stays pure); the card's date is that many days on.
-  const [today] = useState(() => new Date())
+  // Day 1 is the viewer's calendar day as of mount (render stays pure), the same `localToday()` the
+  // estimates count from, so this card and the Goals completion date agree (#816).
+  const [today] = useState(() => localToday())
   const date = new Date(today)
-  date.setDate(date.getDate() + day.day - 1)
+  date.setUTCDate(date.getUTCDate() + day.day - 1)
 
   // Today only: nodes whose real attempts are spent can't be an alternative until tomorrow.
   const exhaustedBattleIds =
@@ -77,9 +78,10 @@ export function PlanDayCard({
             {day.day === 1 ? t("plan.today") : t("plan.day", { day: day.day })}
           </h2>
           <span className="text-xs text-muted-foreground">
-            {new Intl.DateTimeFormat(dateLocale, {
+            {dateTimeFormat(dateLocale, {
               day: "numeric",
               month: "long",
+              timeZone: "UTC",
             }).format(date)}
           </span>
         </div>
@@ -109,7 +111,7 @@ export function PlanDayCard({
               "h-full rounded-full",
               ratio >= FULL_ENERGY_RATIO
                 ? "bg-success-foreground"
-                : "bg-amber-500"
+                : "bg-warning-foreground"
             )}
             data-testid={`plan-day-${day.day}-energy-bar`}
             style={{ width: `${Math.min(1, ratio) * 100}%` }}

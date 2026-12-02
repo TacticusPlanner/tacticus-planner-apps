@@ -64,12 +64,16 @@
   --color-destructive: var(--destructive);
   --color-success-foreground: var(--success-foreground);
   --color-success: var(--success);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning: var(--warning);
   --color-overlay: var(--overlay);
   --color-overlay-foreground: var(--overlay-foreground);
   --color-portrait: var(--portrait);
   --color-progress: var(--progress);
   --color-energy-over: var(--energy-over);
   --color-info-bg: var(--info-bg);
+  --color-gold: var(--gold);
+  --color-challenge: var(--challenge);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -153,6 +157,10 @@
   --page-header: var(--background);
   --page-header-foreground: var(--foreground);
 
+  /* Domain colours (ui-style-guide rule 12): stars and premium rewards, and a challenge node. */
+  --gold: oklch(0.8 0.16 86);
+  --challenge: oklch(0.7 0.19 48);
+
   --rarity-common: #cdb3a0;
   --rarity-uncommon: #f9cb9c;
   --rarity-rare: #efefef;
@@ -214,10 +222,22 @@
   --event-family-passes: #8a76d4;
   --success: oklch(0.93 0.05 150);
   --success-foreground: oklch(0.37 0.09 150);
+  /* Status colours (ui-style-guide rule 12): a tint behind a warning and its text/icon colour. */
+  --warning: oklch(0.95 0.06 85);
+  --warning-foreground: oklch(0.47 0.13 50);
   /* Goals Season fit accents (this season / next / two out): >= 3:1 against background and card. */
   --season-fit-on-track: oklch(0.55 0.13 150);
   --season-fit-caution: oklch(0.6 0.14 65);
   --season-fit-urgent: oklch(0.52 0.17 35);
+
+  /* Battle board overlay: drawn on the game's board art, which does not change with the theme,
+     so these are set once here. Deployment hexes in the game's own blue and red. */
+  --battle-board-attacker: #3b9bff;
+  --battle-board-defender: #e5413a;
+  --battle-board-blocked: #000000;
+  --battle-board-grid: #ffffff;
+  /* Behind the art: the board art leaves its water transparent (the game draws water live). */
+  --battle-board-water: #1f4a66;
 
   /* Collection unit tiles: overlays on portraits (star pill, lock badge, shard counts), the
      portrait backdrop while art loads, unlock bars and the sign-in/sync banner. */
@@ -307,6 +327,9 @@
   --page-header: var(--background);
   --page-header-foreground: var(--foreground);
 
+  --gold: oklch(0.8 0.16 86);
+  --challenge: oklch(0.7 0.19 48);
+
   --rarity-common: #8a705d;
   --rarity-uncommon: #b3845f;
   --rarity-rare: #6b6b6b;
@@ -366,6 +389,8 @@
   --event-family-passes: #a291e3;
   --success: oklch(0.29 0.055 150);
   --success-foreground: oklch(0.87 0.11 150);
+  --warning: oklch(0.3 0.06 70);
+  --warning-foreground: oklch(0.83 0.15 80);
   --season-fit-on-track: oklch(0.72 0.14 150);
   --season-fit-caution: oklch(0.78 0.14 75);
   --season-fit-urgent: oklch(0.7 0.17 35);

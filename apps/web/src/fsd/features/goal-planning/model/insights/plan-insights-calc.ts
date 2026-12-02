@@ -26,7 +26,8 @@ import type { OnslaughtProgress } from "@/entities/player-data-override"
 import {
   allocatePlanInventory,
   createCraftedInventoryPool,
-  estimatePlan,
+  estimatePlanSchedule,
+  materialPlanEstimates,
   resourceLabel,
   calculateGoalFarmingStages,
   calculateGoalResourceNeed,
@@ -37,6 +38,7 @@ import {
   relabelHreOutcomes,
 } from "@/entities/goal-farming"
 import type {
+  EstimatePlanParams,
   EstimateResourceId,
   EstimateUpgrade,
   GoalNeed,
@@ -54,11 +56,16 @@ import {
 } from "./orb-potential-allocation"
 import type { InventoryOrbs, OrbGoalNeed } from "./orb-potential-allocation"
 import { buildLevelPotentialProgress } from "./level-potential-progress"
-import { computeBottlenecks, netGoalNeeds } from "./plan-bottlenecks"
+import {
+  computeBottlenecks,
+  netGoalNeeds,
+  ownedShortfall,
+} from "./plan-bottlenecks"
 import { computeCampaignProgression } from "./plan-campaign-progression"
 import { buildFarmingInsights } from "./plan-farming-insights"
 import { createPlanMissingResources } from "./plan-missing-resources"
 import { createPlanNetResources } from "./plan-net-resources"
+import { buildUpgradeNeeds, createCraftedNeedTracker } from "./plan-item-needs"
 import { computePlanUpgradeMaterials } from "./plan-upgrade-materials"
 import { createStandaloneEstimates } from "./plan-standalone-estimates"
 import type {
@@ -67,7 +74,7 @@ import type {
   PlanInsightsResult,
   PlanInsightsTotals,
 } from "./use-plan-insights.domain"
-import { firstDifference } from "@/shared/lib"
+import { firstDifference, localToday } from "@/shared/lib"
 
 type PlayerCharacter = PlayerDataChunkDto<"characters">[number]
 type PlayerMow = PlayerDataChunkDto<"mows">[number]
@@ -94,13 +101,13 @@ export function computePlanInsights(params: {
    *  Omitting it treats every goal as if no books were owned (no Potential ratio computed). */
   inventoryXpBooks?: readonly { xpBookId: string; amount: number }[]
   upgradesById: ReadonlyMap<UpgradeId, UpgradeWithFarmLocations>
-  battlesById: Parameters<typeof estimatePlan>[0]["battlesById"]
+  battlesById: EstimatePlanParams["battlesById"]
   /** The nodes the Insights farming cards rank over: `reached` (by progress, event nodes included
    *  while their event is not running) and `all` (every catalog node). Estimates, dates and
    *  bottlenecks keep reading the eligible `battlesById`; without it the cards use it too. */
   insightBattles?: {
-    reached: Parameters<typeof estimatePlan>[0]["battlesById"]
-    all: Parameters<typeof estimatePlan>[0]["battlesById"]
+    reached: EstimatePlanParams["battlesById"]
+    all: EstimatePlanParams["battlesById"]
   }
   charactersById: ReadonlyMap<string, CharacterStorageModel>
   mowsById: ReadonlyMap<string, MowStorageModel>
@@ -177,11 +184,13 @@ export function computePlanInsights(params: {
   let planOnslaughtTokens = 0
   // One reference date for every goal's shop-supply projection in this pass, so two goals sharing a
   // shop offer see the same weekday-probability schedule.
-  const referenceDate = new Date()
+  const referenceDate = localToday()
   const craftedInventory = createCraftedInventoryPool(
     params.inventoryUpgrades,
-    params.upgradesById
+    params.upgradesById,
+    { trackDemand: true }
   )
+  const craftedNeeds = createCraftedNeedTracker(craftedInventory)
 
   const inScope = (goalId: string) =>
     !params.scopeGoalIds || params.scopeGoalIds.has(goalId)
@@ -235,6 +244,8 @@ export function computePlanInsights(params: {
     const slots =
       detail.goalType === "Rank" ? rankSlotAllocation(needParams) : null
     if (slots) rankSlotsByGoalId.set(detail.goalId, slots)
+    // Only these two calls spend the shared crafted stock for this goal.
+    craftedNeeds.begin()
     const stages = calculateGoalFarmingStages(needParams)
     const need =
       stages !== null
@@ -246,6 +257,7 @@ export function computePlanInsights(params: {
             orbsByType: {},
           }
         : calculateGoalResourceNeed(needParams)
+    craftedNeeds.end(detail.goalId, inScope(detail.goalId))
     if (!need) continue
 
     const {
@@ -357,16 +369,25 @@ export function computePlanInsights(params: {
     count: entry.amount,
   }))
 
+  const schedule = estimatePlanSchedule({
+    goals: goalNeeds,
+    upgradesById: combinedUpgradesById,
+    battlesById: params.battlesById,
+    dailyEnergy: params.dailyEnergy ?? 288,
+    inventory,
+    referenceDate,
+  })
   const estimateResults = relabelHreOutcomes(
-    estimatePlan({
-      goals: goalNeeds,
-      upgradesById: combinedUpgradesById,
-      battlesById: params.battlesById,
-      dailyEnergy: params.dailyEnergy ?? 288,
-      inventory,
-    }),
+    schedule.outcomes,
     params.hreShardReasons ?? new Map()
   )
+  // When the schedule really farms each material for the scoped goals (Still missing's "Done by").
+  const materialPlanById = materialPlanEstimates({
+    days: schedule.days,
+    outcomes: estimateResults,
+    referenceDate,
+    inScope,
+  })
   const standaloneByGoalId = standalone.resolve({
     upgradesById: combinedUpgradesById,
     battlesById: params.battlesById,
@@ -377,15 +398,18 @@ export function computePlanInsights(params: {
 
   // What each scoped goal still farms once owned stock is spent in priority order: the upgrade totals
   // and the campaign insights (with the goals each one helps) read this, never the gross need.
+  // "Missing" is what the goal still lacks beyond owned stock, before the shop/Onslaught supply the
+  // plan projects over its whole run: a long plan's daily shop offers would otherwise "cover" almost
+  // every shop-only Mythic upgrade and Missing would read ~0 (#846).
   const campaignNeeds: { id: EstimateResourceId; count: number }[] = []
   const missingById = new Map<EstimateResourceId, number>()
   for (const goal of goalNeeds) {
     if (!inScope(goal.goalId)) continue
-    const net = netGoalNeeds(
-      goal,
-      allocations.get(goal.goalId),
-      estimateResults.get(goal.goalId)
-    )
+    const allocation = allocations.get(goal.goalId)
+    for (const [id, count] of ownedShortfall(goal, allocation)) {
+      missingById.set(id, (missingById.get(id) ?? 0) + count)
+    }
+    const net = netGoalNeeds(goal, allocation, estimateResults.get(goal.goalId))
     for (const [id, count] of net) {
       // Only true upgrade ids carry an upgrade rarity; shard ids fall through.
       const rarity = params.upgradesById.get(id as UpgradeId)?.rarity
@@ -395,7 +419,6 @@ export function computePlanInsights(params: {
       }
       addProvenance(id, goal.goalId)
       campaignNeeds.push({ id, count })
-      missingById.set(id, (missingById.get(id) ?? 0) + count)
     }
   }
   const orbAllocations = allocateOrbInventory(
@@ -413,7 +436,10 @@ export function computePlanInsights(params: {
   for (const detail of orderedDetails) {
     if (!inScope(detail.goalId)) continue
     missing.addOrbAllocation(orbAllocations.get(detail.goalId))
-    missing.addXp(levelPotential.remainingXpByGoalId.get(detail.goalId))
+    missing.addXp(
+      levelPotential.remainingXpByGoalId.get(detail.goalId),
+      levelPotential.chargedXpByGoalId.get(detail.goalId)
+    )
     missing.addGold(levelPotential.goldByGoalId.get(detail.goalId))
     missing.addGold(abilityMaterials.byGoalId.get(detail.goalId)?.gold)
   }
@@ -505,12 +531,13 @@ export function computePlanInsights(params: {
       inScope,
       missingById,
       costsById,
+      materialPlanById,
       upgradesById: params.upgradesById,
       inventoryUpgrades: params.inventoryUpgrades,
     })
 
   const farmingInsightsOver = (
-    battlesById: Parameters<typeof estimatePlan>[0]["battlesById"]
+    battlesById: EstimatePlanParams["battlesById"]
   ) =>
     buildFarmingInsights({
       needs: campaignNeeds,
@@ -559,7 +586,7 @@ export function computePlanInsights(params: {
   const onslaughtDays = onslaughtTokens > 0 ? planOnslaughtDays : 0
   let onslaughtWaitDate: string | null = null
   if (planOnslaughtDays > 0) {
-    const onslaughtDate = new Date()
+    const onslaughtDate = new Date(referenceDate)
     onslaughtDate.setUTCDate(
       onslaughtDate.getUTCDate() + Math.ceil(planOnslaughtDays)
     )
@@ -574,6 +601,10 @@ export function computePlanInsights(params: {
   return {
     totals,
     missing: missing.resolve(params.levelRules, params.xpBookRarity),
+    itemNeeds: {
+      ...missing.needs(),
+      upgrades: buildUpgradeNeeds(upgradeMaterials, craftedNeeds.needs()),
+    },
     energyTotal,
     onslaughtTokens,
     onslaughtDays,

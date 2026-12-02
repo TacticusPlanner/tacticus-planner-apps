@@ -1,6 +1,8 @@
 import { useState } from "react"
 import type { Rarity } from "@workspace/game-domain"
 
+import { asCell } from "../lib/battlefield"
+import type { GridCell } from "../lib/battlefield"
 import { zoneKindId } from "../lib/season"
 import type { GuildWarSeason } from "../lib/season"
 import { editRarities, editTarget } from "./attack-target"
@@ -17,17 +19,19 @@ export type LogAttackSubject =
       kind: "new"
       selection: Selection
       zoneId: string
+      cell: GridCell | null
       rarities: readonly ZoneRarity[]
       target: ZoneRarity | undefined
-      onZoneChange: (zoneId: string) => void
+      onZoneChange: (zoneId: string, cell: GridCell | null) => void
       onRarityChange: (rarity: Rarity) => void
     }
   | { kind: "edit"; attack: GuildWarAttack }
 
 /**
- * The zone and defenders' rarity the dialog logs at, the rarities it offers, and the zone and slot
- * it saves at: a new attack's are the page's; an edited attack's start at its own (its zone as its
- * kind) and change only for it (`editRarities`, `editTarget`).
+ * The zone (with its battlefield cell) and defenders' rarity the dialog logs at, the rarities it
+ * offers, and the zone, slot and cell it saves at: a new attack's are the page's; an edited
+ * attack's start at its own (its zone as its kind) and change only for it (`editRarities`,
+ * `editTarget`).
  */
 export function useDialogTarget(
   subject: LogAttackSubject,
@@ -38,16 +42,24 @@ export function useDialogTarget(
   const [zoneId, setZoneId] = useState(() =>
     editing ? zoneKindId(season, editing.zoneId) : ""
   )
+  const [cell, setCell] = useState<GridCell | null>(() =>
+    editing ? asCell(editing.row, editing.column) : null
+  )
   const [picked, setPicked] = useState<Rarity | undefined>(editing?.rarityCap)
   if (subject.kind === "new") {
     const { target } = subject
     return {
       zoneId: subject.zoneId,
+      cell: subject.cell,
       rarities: subject.rarities,
       target,
       onZoneChange: subject.onZoneChange,
       onRarityChange: subject.onRarityChange,
-      saveTarget: target && { zoneId: subject.zoneId, slot: target.slot },
+      saveTarget: target && {
+        zoneId: subject.zoneId,
+        slot: target.slot,
+        cell: subject.cell,
+      },
     }
   }
   const rarities = editRarities(
@@ -57,12 +69,17 @@ export function useDialogTarget(
     zoneId
   )
   const target = pickRarity(rarities, picked)
+  const saved = editTarget(subject.attack, season, zoneId, target)
   return {
     zoneId,
+    cell,
     rarities,
     target,
-    onZoneChange: setZoneId,
+    onZoneChange: (next: string, nextCell: GridCell | null) => {
+      setZoneId(next)
+      setCell(nextCell)
+    },
     onRarityChange: setPicked,
-    saveTarget: editTarget(subject.attack, season, zoneId, target),
+    saveTarget: saved && { ...saved, cell },
   }
 }

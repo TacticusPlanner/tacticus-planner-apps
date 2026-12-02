@@ -5,6 +5,9 @@ import { rankAt } from "./rank"
 import {
   characterPower,
   characterStats,
+  expectedChainedProcs,
+  itemCombatStats,
+  mostWeaponHits,
   mowPower,
   npcPower,
   unitPowerTables,
@@ -370,5 +373,74 @@ describe("npcPower", () => {
     })
     expect(leWavePower.waves).toHaveLength(1296)
     expect(matching).toHaveLength(655)
+  })
+})
+
+describe("expectedChainedProcs", () => {
+  it("sums c + c² + … over the hits, each needing the hit before", () => {
+    expect(expectedChainedProcs(50, 1)).toBeCloseTo(0.5)
+    expect(expectedChainedProcs(50, 3)).toBeCloseTo(0.875)
+    expect(expectedChainedProcs(41, 6)).toBeCloseTo(0.6916, 3)
+    expect(expectedChainedProcs(26, 6)).toBeCloseTo(0.3512, 3)
+  })
+
+  it("is 0 with no chance or no hits, and clamps the chance", () => {
+    expect(expectedChainedProcs(0, 5)).toBe(0)
+    expect(expectedChainedProcs(40, 0)).toBe(0)
+    expect(expectedChainedProcs(150, 2)).toBe(2)
+  })
+})
+
+describe("itemCombatStats", () => {
+  const item = (id: string, stats: Record<string, number>): PowerItem => ({
+    id,
+    abilityId: "",
+    levels: [{ stats }],
+  })
+
+  it("stacks two crit chances and adds a booster only on top of a crit item", () => {
+    const knife = item("knife", { critChance: 20, critDamage: 2727 })
+    const pistol = item("pistol", { critChance: 35, critDamage: 1561 })
+    const booster = item("booster", {
+      critChanceBonus: 6,
+      critDamageBonus: 521,
+    })
+    expect(
+      itemCombatStats([
+        { item: knife, level: 1 },
+        { item: pistol, level: 1 },
+        { item: booster, level: 1 },
+      ])
+    ).toEqual({
+      critChance: 20 + Math.trunc(0.8 * 35) + 6,
+      critDamage: 2727 + 1561 + 521,
+      blockChance: 0,
+      blockDamage: 0,
+    })
+    expect(itemCombatStats([{ item: booster, level: 1 }]).critChance).toBe(0)
+  })
+})
+
+describe("mostWeaponHits", () => {
+  it("takes the weapon with the most hits", () => {
+    const base = character("ultraTigurius")
+    expect(
+      mostWeaponHits({
+        ...base,
+        meleeDamage: "Power",
+        meleeHits: 2,
+        rangedDamage: "Bolter",
+        rangedHits: 6,
+      })
+    ).toBe(6)
+    expect(
+      mostWeaponHits({
+        ...base,
+        meleeDamage: "Power",
+        meleeHits: 3,
+        rangedDamage: null,
+        rangedHits: null,
+      })
+    ).toBe(3)
   })
 })

@@ -21,7 +21,7 @@ const api = vi.hoisted(() => ({
 }))
 const toasts = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
 
-vi.mock("sonner", () => ({ toast: toasts }))
+vi.mock("@workspace/ui/lib/toast", () => ({ toast: toasts }))
 
 vi.mock("@/shared/tour", () => ({ useTourPageSteps: vi.fn() }))
 vi.mock("react-i18next", () => ({

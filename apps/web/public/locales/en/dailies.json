@@ -64,7 +64,8 @@
       "refresh": "Refresh status",
       "refreshing": "Refreshing…",
       "refreshFailed": "Refresh failed. Showing the last known status.",
-      "keyRejected": "Tacticus rejected this guild's API key. Showing the last known status. A Leader or Co-Leader needs to replace it in Guild settings."
+      "keyRejected": "Tacticus rejected this guild's API key. Showing the last known status. A Leader or Co-Leader needs to replace it in Guild settings.",
+      "keyOwnerNotInGuild": "The player whose API key this guild uses is no longer in a guild. Showing the last known status. A Leader or Co-Leader needs to replace it in Guild settings."
     },
     "noActiveSeason": {
       "title": "No active Guild Raid season",
@@ -74,6 +75,10 @@
       "title": "Guild API key rejected",
       "description": "Tacticus refused this guild's API key, so raid status can't update. A Leader or Co-Leader needs to replace it with a key that has both the Guild and Guild Raid scopes.",
       "action": "Open Guild settings"
+    },
+    "keyOwnerNotInGuild": {
+      "title": "Guild API key owner left the guild",
+      "description": "The player who created this guild's API key is no longer in a guild, so raid status can't update. A Leader or Co-Leader needs to replace it with a key from a current member that has both the Guild and Guild Raid scopes."
     },
     "neverObserved": {
       "title": "Syncing your guild's Guild Raid status",
@@ -162,6 +167,42 @@
       "essential": "Essential",
       "noReplacement": "No substitute authored",
       "unavailable": "Variant rules unavailable — sync Guild Raid Meta to see substitutions."
+    },
+    "damage": {
+      "title": "Your damage per attack",
+      "target": "Target",
+      "boss": "Boss",
+      "armour": "Armor {{value}}",
+      "armourLowered": "Armor {{value}} (down from {{base}} by the primes)",
+      "block": "Blocks {{chance}}% of hits for {{damage}}",
+      "noBlock": "No block",
+      "attack": {
+        "melee_one": "Melee · {{damageType}} · {{count}} hit",
+        "melee_other": "Melee · {{damageType}} · {{count}} hits",
+        "ranged_one": "Ranged · {{damageType}} · {{count}} hit",
+        "ranged_other": "Ranged · {{damageType}} · {{count}} hits"
+      },
+      "notes": {
+        "near": "Barely past armor",
+        "nearHint": "Low damage rolls fall under this target's armor breakpoint, where a hit deals only its pierce share.",
+        "below": "Under armor",
+        "belowHint": "Every hit is under this target's armor breakpoint: only the pierce share gets through, plus crits big enough to lift a hit over it.",
+        "blockLoss": "Block −{{percent}}%",
+        "blockLossHint": "This target's blocks take about {{percent}}% of the attack's damage.",
+        "swap": "{{item}}: +{{percent}}%",
+        "swapHint": "Wearing {{to}} instead of {{from}} (level {{level}}) adds about {{percent}}% damage per attack on this target."
+      },
+      "showAll": "Show all {{count}} heroes",
+      "showFewer": "Show fewer",
+      "unavailable": "Damage estimates aren't available for this boss yet.",
+      "notSynced": "Sync your roster to see each hero's damage on this boss.",
+      "how": {
+        "summary": "How damage is worked out",
+        "scope": "One normal attack with the hero's best weapon and the items it wears, at its synced rank and stars. Abilities, buffs and team effects aren't counted, so use it to compare heroes on this target, not to predict a score.",
+        "hits": "Each hit rolls ±20% of Damage, plus crit damage on a crit, then loses the target's armor, but never drops below the weapon's pierce share. A blocked hit then loses the target's block damage. Psychic damage can't be blocked.",
+        "chain": "Crits and blocks chain: a hit can only crit, or be blocked, if the hit before it did. A target blocks about as many hits of a 6-hit attack as of a 2-hit one, so heroes with few hits close to the block damage lose the most.",
+        "swap": "Item tips compare the other crit items of the same rarity at the level worn, and show one that adds at least 5% on this target."
+      }
     }
   },
   "project": {
@@ -284,6 +325,7 @@
         "shops": "Shops"
       },
       "locked": "Locked",
+      "usedUp": "Used up today",
       "shopQty": "{{qty}}× for",
       "shopPrice": "{{qty}} for {{cost}} {{currency}}"
     },
@@ -519,15 +561,15 @@
         },
         "listButton": {
           "title": "Shopping list",
-          "content": "Open your shopping list and Coverage. The button shows what is still to buy and how many items need review."
+          "content": "Open your shopping list and Coverage. The button shows your list total, how it compares with the free income, and how many items need review."
         },
         "planTab": {
           "title": "Shopping list",
           "content": "Your shopping list and Coverage. The badge counts items that need review."
         },
-        "stillToBuy": {
-          "title": "Still to buy",
-          "content": "What your plan still costs. Tap to open your plan."
+        "listTotal": {
+          "title": "List total",
+          "content": "What your shopping list costs, bought plus still to buy, against the event's free income. Tap to open your shopping list."
         },
         "coverage": {
           "title": "Coverage",
@@ -619,6 +661,15 @@
       "campaign": "One header per campaign with a row per battle, so you stay in one campaign. Applies to every raid list on this device."
     }
   },
+  "raidSort": {
+    "label": "Sort",
+    "time": "Time to finish",
+    "rarity": "Rarity",
+    "help": {
+      "time": "Upgrades that take longest to finish first. Applies to Today and Bonus raids on this device.",
+      "rarity": "Shards first, then highest rarity (Mythic to Common), then time to finish. Turn on Combine goals to sort across all goals. Only the order changes, not what gets raided."
+    }
+  },
   "quickFilters": {
     "label": "Plan options",
     "helpLabel": "What the plan options do",
@@ -626,19 +677,19 @@
       "fewerRaids": "Fewer raids",
       "combineGoals": "Combine goals",
       "raidableOnly": "Raidable only",
-      "preferEvent": "CE nodes first"
+      "ceNodesOnly": "CE nodes only"
     },
     "help": {
       "fewerRaids": "When several locations cost the same energy per item, raid only the ones with the highest energy per battle. Same materials for the same energy, in fewer raids. Useful when you're low on raid tickets.",
       "combineGoals": "Combine the remaining materials of all goals (only the selected project's goals when one is picked) and plan today's raids as if they were one goal: one list without goal groups, the materials that take longest to finish first, and goal priority is ignored.",
       "raidableOnly": "Leave out battles you can't raid yet (fewer than 3 medals) and raid other locations for the same materials. A material with no raidable location shows as blocked.",
-      "preferEvent": "While a campaign event is running, farm each material in the event's battles you've reached whenever one of them drops it, even when another location costs less energy per item. More of your energy goes to event points; other materials are farmed as usual."
+      "ceNodesOnly": "Shortcut for Filters › Locations › Types: Standard and Extremis, the campaign event battles. Turning it off clears the types."
     },
     "note": {
       "fewerRaids": "Fewer raids: tied locations with more energy per battle are used, so the same materials take fewer raids.",
       "combineGoals": "Combine goals: today's raids treat all goals as one list, the materials that take longest to finish first. Plan and Goals dates still follow goal priority.",
       "raidableOnly": "Raidable only: battles that need to be played manually are replaced with raidable locations.",
-      "preferEvent": "CE nodes first: materials that drop in the running campaign event are farmed in its battles."
+      "ceNodesOnly": "CE nodes only: Filters › Locations › Types is set to Standard and Extremis."
     }
   },
   "hse": {
@@ -913,6 +964,11 @@
     "menu": "Location options",
     "cantRaid": "Can't raid {{location}}?"
   },
+  "cheaperThanElite": {
+    "badge": "Cheaper than Elite",
+    "help": "{{energy}} energy per item here, {{elite}} at your cheapest Elite node. Raids picks the least energy per item.",
+    "wikiLink": "Energy per drop on the Tacticus wiki"
+  },
   "locationDetails": {
     "open": "Show enemies",
     "loading": "Loading battle…",
@@ -979,6 +1035,10 @@
     "showMore_one": "Show {{count}} more",
     "showMore_other": "Show {{count}} more",
     "showFewer": "Show fewer",
-    "unavailable": "Today's raids aren't available for this material."
+    "unavailable": "Today's raids aren't available for this material.",
+    "planDone_one": "In your plan: done by {{date}} · {{raids}} raid · {{energy}} energy",
+    "planDone_other": "In your plan: done by {{date}} · {{raids}} raids · {{energy}} energy",
+    "planNone": "Not in your plan",
+    "planBlocked": "In your plan: can't be farmed"
   }
 }

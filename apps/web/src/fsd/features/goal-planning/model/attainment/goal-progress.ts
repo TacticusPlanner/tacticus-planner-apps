@@ -14,6 +14,7 @@ import type {
 import type { UnlockShardCostStorageModel } from "@workspace/game-catalog"
 import type { PlayerDataChunkDto } from "@workspace/player-data"
 
+import { clampRatio } from "@/shared/lib"
 import { rankTargetSlots } from "@/entities/goal"
 import type { GoalKind } from "@/entities/goal"
 import { reachableRankProgress } from "@/entities/goal-farming"
@@ -190,11 +191,6 @@ function goalTargetPreview(
 function unknownProgress(detail: GoalProgressParams["detail"]): GoalProgress {
   const preview = goalTargetPreview(detail)
   return preview ? { kind: "Unknown", preview } : UNKNOWN_PROGRESS
-}
-
-function clampRatio(done: number, total: number): number {
-  if (total <= 0) return 1
-  return Math.min(1, Math.max(0, done / total))
 }
 
 export type GoalProgressParams = GoalAttainmentParams & {
@@ -402,12 +398,17 @@ export function computeGoalProgress(params: GoalProgressParams): GoalProgress {
       })
       if (materials.length === 0 || !ownedById)
         return { kind: "Upgrade", ratio: null, materials }
-      const ratios = materials.map((material) =>
-        clampRatio(material.owned ?? 0, material.quantity)
-      )
+      // Weighted by quantity, so 1/28 + 1/1 + 1/1 reads 3/30, not the mean of the three ratios
+      // (#670). Each material is capped at its own need: a surplus never covers another material.
+      let covered = 0
+      let needed = 0
+      for (const material of materials) {
+        covered += Math.min(material.owned ?? 0, material.quantity)
+        needed += material.quantity
+      }
       return {
         kind: "Upgrade",
-        ratio: ratios.reduce((sum, value) => sum + value, 0) / ratios.length,
+        ratio: clampRatio(covered, needed),
         materials,
       }
     }

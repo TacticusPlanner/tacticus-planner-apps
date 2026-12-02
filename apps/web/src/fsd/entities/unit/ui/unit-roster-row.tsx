@@ -16,7 +16,9 @@ import {
 import { progressionRarity } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
+import { Pressable } from "@workspace/ui/components/pressable"
 
+import { itemLibraryPath } from "@/shared/equipment"
 import { CompactStars, EntityIcon, TruncatedText } from "@/shared/ui"
 
 import type {
@@ -29,7 +31,7 @@ import type {
 } from "../model/types"
 import { EquipmentSlot, UnownedDetails } from "./unit-parts"
 import { rarityColor } from "./unit-styles"
-import { usesMythicShards, useUnitTileLabel } from "./unit-tile-label"
+import { usesMythicShards, useUnitTileLabel } from "../model/unit-tile-label"
 
 // Fixed columns so every row of a list lines up: portrait, name (the only flexible column), rank,
 // stars, XP level, the two ability levels, then three equipment squares.
@@ -85,14 +87,13 @@ export function UnitRosterRow({
   if (form === "expandable") {
     return (
       <div {...rootData} className={cn("min-w-0", className)}>
-        <button
-          type="button"
+        <Pressable
           aria-label={label}
           aria-expanded={expanded}
           aria-controls={panelId}
           onClick={onToggle}
           className={cn(
-            "grid h-12 w-full items-center gap-x-1.5 rounded-md interactive-surface px-2 text-left",
+            "grid h-12 w-full items-center gap-x-1.5 rounded-md px-2 text-left",
             faction ? expandableColumnsWithFaction : expandableColumns
           )}
         >
@@ -115,7 +116,7 @@ export function UnitRosterRow({
               expanded && "rotate-180"
             )}
           />
-        </button>
+        </Pressable>
         <div
           id={panelId}
           hidden={!expanded}
@@ -284,24 +285,45 @@ function LevelCell({
 
 function EquipmentCells({
   equipment,
+  linked = false,
 }: {
   equipment: UnitTileEquipment[] | undefined
+  /** Each item links to its Library page (only where the row itself isn't a link). */
+  linked?: boolean
 }) {
   return (
     <span className="grid grid-cols-3 gap-0.5" data-testid="unit-row-equipment">
       {[0, 1, 2].map((index) => {
         const item = equipment?.[index]
         return item ? (
-          <EquipmentSlot key={index} item={item} />
+          linked ? (
+            <ItemLink item={item} key={index} />
+          ) : (
+            <EquipmentSlot key={index} item={item} />
+          )
         ) : (
           <span
             key={index}
-            className="h-6 rounded-sm border-2 border-dashed"
+            className="mx-auto size-icon-md rounded-sm border-2 border-dashed"
             data-testid="unit-tile-empty-slot"
           />
         )
       })}
     </span>
+  )
+}
+
+/** An equipped item that opens its Library page. */
+function ItemLink({ item }: { item: UnitTileEquipment }) {
+  const { t } = useTranslation(["equipmentItems", "library"])
+  return (
+    <Link
+      aria-label={`${t(`equipmentItems:${item.equipmentId}`, { defaultValue: item.equipmentId })}: ${t("library:items.openInLibrary")}`}
+      className="grid rounded-sm hover:brightness-110"
+      to={itemLibraryPath(item.equipmentId)}
+    >
+      <EquipmentSlot item={item} />
+    </Link>
   )
 }
 
@@ -334,7 +356,7 @@ function ExpandedPanel({
           {character ? (
             <PanelEntry term={t("unitRow.equipment")}>
               <span className="block w-17.5">
-                <EquipmentCells equipment={owned.equipment} />
+                <EquipmentCells equipment={owned.equipment} linked />
               </span>
             </PanelEntry>
           ) : null}

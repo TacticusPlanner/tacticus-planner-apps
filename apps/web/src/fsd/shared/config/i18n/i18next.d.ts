@@ -17,6 +17,11 @@ import type enIncursions from "../../../../../public/locales/en/incursions.json"
 import type enEventShops from "../../../../../public/locales/en/eventShops.json"
 import type enTeams from "../../../../../public/locales/en/teams.json"
 import type enGuildWar from "../../../../../public/locales/en/guildWar.json"
+import type enSurvival from "../../../../../public/locales/en/survival.json"
+import type enGameUi from "../../../../../public/locales/en/gameUi.json"
+import type enInventory from "../../../../../public/locales/en/inventory.json"
+import type enMyItems from "../../../../../public/locales/en/myItems.json"
+import type enBattleBoard from "../../../../../public/locales/en/battleBoard.json"
 import type enGuildPerformance from "../../../../../public/locales/en/guildPerformance.json"
 
 declare module "i18next" {
@@ -43,6 +48,14 @@ declare module "i18next" {
       eventShops: typeof enEventShops
       teams: typeof enTeams
       guildWar: typeof enGuildWar
+      survival: typeof enSurvival
+      inventory: typeof enInventory
+      myItems: typeof enMyItems
+      // A battle board's own copy: its legend, hex labels and hex details.
+      battleBoard: typeof enBattleBoard
+      // The game's own names for the screens and tabs a page mirrors, generated from the datamine
+      // (`generate-game-names-i18n.mjs`); preloaded for the navigation.
+      gameUi: typeof enGameUi
       guildPerformance: typeof enGuildPerformance
       // Dynamic game-data namespaces (character/upgrade/faction/trait/etc ids as keys).
       characters: Record<string, string>
@@ -63,6 +76,10 @@ declare module "i18next" {
       guildWarBuffs: Record<string, string>
       // The game's description of each buff, its `{[variable]}` slots filled by the page.
       guildWarBuffDescriptions: Record<string, string>
+      // Battle board terrain, generated from the datamine: tile id (`DryBush`, `Swamp`…, and
+      // `HighGround`) -> the game's name, and -> the game's description where it has one.
+      terrain: Record<string, string>
+      terrainDescriptions: Record<string, string>
       // NPC variation ids -> localized unit name (ported from V1 npc_names; see the npc-library change).
       npcs: Record<string, string>
       abilities: Record<string, string>

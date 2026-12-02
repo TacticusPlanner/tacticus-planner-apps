@@ -1,7 +1,7 @@
 import { useState } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import type { Rank, UpgradeId } from "@workspace/game-domain"
+import type { Rank, Rarity, UpgradeId } from "@workspace/game-domain"
 
 import { rowCount } from "@/entities/goal-farming"
 import type { RankAdditionalTarget } from "@/entities/goal-farming"
@@ -10,8 +10,14 @@ import { RankBadge, UpgradeIcon } from "@/shared/ui"
 import { PreviewSection } from "../shared/preview-section"
 import type { PreviewState } from "../shared/preview-section"
 import { hasNode } from "@/shared/lib"
+import { Button } from "@workspace/ui/components/button"
 
-type MissingUpgrade = { id: string; label: string; missing: number }
+type MissingUpgrade = {
+  id: string
+  label: string
+  rarity?: Rarity
+  missing: number
+}
 
 /** A card's resource preview, as both dialogs compute it: its state, the materials still to farm and,
  * when there is one, the estimated days line. */
@@ -42,22 +48,22 @@ function ResourcesNeededList({
       <ul className="grid gap-0.5 text-muted-foreground">
         {visible.map((entry) => (
           <li className="flex items-center gap-1.5" key={entry.id}>
-            <UpgradeIcon id={entry.id as UpgradeId} />
+            <UpgradeIcon id={entry.id as UpgradeId} rarity={entry.rarity} />
             {entry.label} × {entry.missing}
           </li>
         ))}
       </ul>
       {missingUpgrades.length > RESOURCES_NEEDED_VISIBLE_COUNT ? (
-        <button
-          className="justify-self-start text-xs font-medium text-primary underline-offset-2 hover:underline"
+        <Button
+          variant="link"
+          className="h-auto justify-self-start rounded-sm p-0 text-xs font-medium whitespace-normal text-primary underline-offset-2"
           data-testid="create-goal-resources-needed-toggle"
           onClick={() => setExpanded((current) => !current)}
-          type="button"
         >
           {expanded
             ? t("goals.create.showLess")
             : t("goals.create.showAll", { count: missingUpgrades.length })}
-        </button>
+        </Button>
       ) : null}
     </>
   )

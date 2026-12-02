@@ -7,13 +7,15 @@ import {
   PopoverTrigger,
 } from "@workspace/ui/components/popover"
 import { cn } from "@workspace/ui/lib/utils"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import { EntityIcon, HintLines, HintTrigger } from "@/shared/ui"
-import { useGoalResourceChips } from "./use-goal-resource-chips"
+import { numberFormat } from "@/shared/lib"
+import { useGoalResourceChips } from "../../model/shared/use-goal-resource-chips"
 import type {
   GoalResourceChip,
   GoalResourceChipsInput,
-} from "./use-goal-resource-chips"
+} from "../../model/shared/use-goal-resource-chips"
 
 /** Icon chips for what a goal still needs (`goal-remaining-resources`). A goal card that splits them
  *  across rows calls `useGoalResourceChips` itself and renders each row with `GoalResourceChipList`. */
@@ -36,7 +38,7 @@ export function GoalResourceChipList({
   const { t, i18n } = useTranslation(["common", "shops"])
   if (chips.length === 0) return null
 
-  const format = new Intl.NumberFormat(i18n.resolvedLanguage)
+  const format = numberFormat(i18n.resolvedLanguage)
   const label = (chip: GoalResourceChip) =>
     chip.pool
       ? t("goals.resourceChips.poolLabel", {
@@ -63,20 +65,19 @@ ${chip.hint}`
           {chip.parts ? (
             <Popover>
               <PopoverTrigger asChild>
-                <button
+                <Pressable
                   aria-label={t("goals.resourceChips.byRarityLabel", {
                     label: tooltip(chip),
                   })}
-                  className="-mx-1 flex items-center gap-0.5 rounded-md interactive-surface px-1"
+                  className="-mx-1 flex items-center gap-0.5 rounded-md px-1"
                   data-testid="goal-resource-chip-group"
-                  type="button"
                 >
                   <ChipFace chip={chip} />
                   <ChevronDown
                     aria-hidden="true"
                     className="size-icon-sm text-muted-foreground"
                   />
-                </button>
+                </Pressable>
               </PopoverTrigger>
               <PopoverContent
                 align="start"

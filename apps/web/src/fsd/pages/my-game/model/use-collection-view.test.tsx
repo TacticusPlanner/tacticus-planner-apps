@@ -5,10 +5,13 @@ import { setTestAuth } from "@/test/auth"
 import { act, renderHook, waitFor } from "@/test/render"
 import { seedGameCatalog, seedPlayerData } from "@/test/seed"
 
+import type { Team } from "@/entities/team"
+
 import { defaultCollectionQuery } from "./collection-query"
 import type { CollectionQuery } from "./collection-query"
 import { useCollectionView } from "./use-collection-view"
 import type { CollectionViewState } from "./use-collection-view"
+import type { CollectionTeamsState } from "./use-collection-teams"
 
 // `testTitus` has no English translation, so its display name can only come from the catalog.
 const titusRecord = {
@@ -40,8 +43,11 @@ function failReads(database: "game-catalog" | "player-data", store: string) {
     })
 }
 
-function renderCollectionView(query?: CollectionQuery) {
-  return renderHook(() => useCollectionView(query))
+function renderCollectionView(
+  query?: CollectionQuery,
+  teams?: CollectionTeamsState
+) {
+  return renderHook(() => useCollectionView(query, undefined, teams))
 }
 
 const inventory = {
@@ -167,6 +173,48 @@ describe("useCollectionView", () => {
       result.current.status === "ready" ? result.current.view : undefined
     expect(view?.rosterState).toBe("error")
     expect(view?.total).toBe(1)
+  })
+
+  it("holds the list while the picked teams load, then lists their units", async () => {
+    await seedSyncedRoster()
+    const query = { ...defaultCollectionQuery, teams: ["raid"] }
+    const { result, rerender } = renderHook(
+      ({ teams }: { teams: CollectionTeamsState }) =>
+        useCollectionView(query, undefined, teams),
+      { initialProps: { teams: { status: "loading" } as CollectionTeamsState } }
+    )
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(result.current.status).toBe("loading")
+
+    rerender({
+      teams: {
+        status: "ready",
+        teams: [
+          {
+            id: "raid",
+            characterIds: ["testTitus"],
+            mowIds: [],
+          } as unknown as Team,
+        ],
+      },
+    })
+    await waitFor(() => expect(result.current.status).toBe("ready"))
+    expect(
+      ready(result.current)?.view.units.map((entry) => entry.unit.unitId)
+    ).toEqual(["testTitus"])
+  })
+
+  it("does not narrow the list by teams it could not read", async () => {
+    await seedSyncedRoster()
+    const { result } = renderCollectionView(
+      { ...defaultCollectionQuery, teams: ["raid"] },
+      { status: "unavailable" }
+    )
+    await waitFor(() => expect(result.current.status).toBe("ready"))
+    expect(ready(result.current)?.view).toMatchObject({
+      total: 1,
+      query: { teams: [] },
+    })
   })
 
   it("names a unit without a translation by its catalog name, not its id", async () => {

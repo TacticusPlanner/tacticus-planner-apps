@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   anyNameIncludes,
   matchesSearch,
+  matchesUnitSearch,
   normalizeSearchText,
 } from "./search-text"
 
@@ -45,5 +46,27 @@ describe("anyNameIncludes", () => {
     expect(anyNameIncludes(names, "nau")).toBe(true)
     expect(anyNameIncludes(names, "typhus")).toBe(false)
     expect(anyNameIncludes([], "nau")).toBe(false)
+  })
+})
+
+describe("matchesUnitSearch", () => {
+  const abaddon = {
+    names: ["Abaddon", "Abaddon the Despoiler"],
+    factionName: "Black Legion",
+  }
+  it("finds a unit by any of its names, anywhere in them", () => {
+    expect(matchesUnitSearch(abaddon, "despoil")).toBe(true)
+  })
+
+  it("finds a unit by the start of a word of its faction", () => {
+    expect(matchesUnitSearch(abaddon, "black")).toBe(true)
+    expect(matchesUnitSearch(abaddon, "legion")).toBe(true)
+    expect(matchesUnitSearch(abaddon, "blackleg")).toBe(true)
+    // Inside a faction word is too loose: "dan" would list every Blood Angel.
+    expect(matchesUnitSearch(abaddon, "ack")).toBe(false)
+  })
+
+  it("keeps every unit for a blank search", () => {
+    expect(matchesUnitSearch({ names: [] }, "")).toBe(true)
   })
 })

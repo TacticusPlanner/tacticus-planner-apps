@@ -15,11 +15,13 @@ import type { GoalKind } from "@/entities/goal"
 import type {
   EstimateBlocker,
   FilteredOutNeed,
+  MaterialPlanEstimate,
   RaidBreakdownEntry,
   RaidDaySchedule,
   RaidPlanSummary,
 } from "@/entities/goal-farming"
 
+import type { CheaperThanElite } from "./cheaper-than-elite"
 import type { TodaysAttempt } from "./daily-raids-energy"
 import type { EventFarm } from "./home-screen-event-farm"
 import type { MissionGoalNode, MissionRaidPlan } from "./mission-raids"
@@ -182,6 +184,9 @@ export type DailyRaidsReadyViewModel = {
   raidsLeftToday: RaidDaySchedule
   planDays: RaidDaySchedule[]
   planSummary: RaidPlanSummary
+  /** Per material, when this run's plan is done farming it, or why it can't (material details'
+   *  "In your plan" line); a material the plan never raids has no entry. */
+  materialPlan: ReadonlyMap<string, MaterialPlanEstimate>
   /** Goals whose plan outcome is Blocked, in priority order — same result the schedule came from. */
   blockedGoals: DailyRaidBlockedGoal[]
   /** Needs the applied Raids Filters left with no allowed node in Today's run. Today only: the Plan
@@ -212,7 +217,7 @@ export type DailyRaidsReadyViewModel = {
   /** Today's schedule raids at least one battle that must be played manually — Today shows the
    *  "Raidable only" quick filter only then (or while it is on). */
   hasManualRaids: boolean
-  /** The player has reached nodes of a running campaign event — Today offers the "CE nodes first"
+  /** The player has reached nodes of a running campaign event — Today offers the "CE nodes only"
    *  quick filter only then (or while it is on). */
   hasActiveEventBattles: boolean
   // What every raidable node drops, straight from the catalog and independent of this project's
@@ -223,6 +228,9 @@ export type DailyRaidsReadyViewModel = {
   sourcesByResource: ReadonlyMap<string, ResourceSources>
   /** The nodes the plan may raid (unlocked and allowed); an alternative outside it reads as locked. */
   eligibleBattleIds: ReadonlySet<BattleId>
+  /** Non-Elite nodes cheaper per item than any raidable Elite node for the same drop, keyed by
+   *  `cheaperThanEliteKey`: their rows say why Raids picks them over the Elite node. */
+  cheaperThanElite?: ReadonlyMap<string, CheaperThanElite>
   attemptsUsedByBattle: ReadonlyMap<BattleId, number>
   // Real, account-wide energy spent today per synced attempts at standing (non-event) campaign
   // nodes — independent of this project's simulated plan, and NOT capped at `dailyEnergy`.
@@ -253,6 +261,7 @@ export type DailyRaidsCalculationViewModel = Omit<
   | "resourceByBattleId"
   | "sourcesByResource"
   | "eligibleBattleIds"
+  | "cheaperThanElite"
   | "realEnergyUsedToday"
   | "attemptsLeftByBattle"
   | "todaysAttempts"
@@ -262,7 +271,7 @@ export type DailyRaidsCalculationViewModel = Omit<
 type MissionRaidsOnly = {
   missionRaids?: MissionRaidPlan
   locationsByBattleId?: ReadonlyMap<BattleId, DailyRaidLocationViewModel>
-  /** As on the ready view: HRE offers "CE nodes first" without a goal plan too. */
+  /** As on the ready view: HRE offers "CE nodes only" without a goal plan too. */
   hasActiveEventBattles?: boolean
 }
 

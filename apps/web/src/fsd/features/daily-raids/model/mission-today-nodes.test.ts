@@ -71,16 +71,4 @@ describe("missionTodayNodes", () => {
       "T25B",
     ])
   })
-
-  it("prefers the running campaign event's nodes with CE nodes first", () => {
-    const ce = new Set([id("T25B")])
-    expect(
-      missionTodayNodes(
-        { battlesToGo: 25, eventOnly: false },
-        battles,
-        eventGroups,
-        ce
-      )?.preferredBattleIds
-    ).toBe(ce)
-  })
 })

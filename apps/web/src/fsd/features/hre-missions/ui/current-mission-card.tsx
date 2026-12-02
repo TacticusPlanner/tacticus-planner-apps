@@ -1,6 +1,6 @@
 import { CheckCircle2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
+import { toast } from "@workspace/ui/lib/toast"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 
+import { numberFormat } from "@/shared/lib"
 import { hreMission } from "@/entities/hre-mission"
 import type {
   HreMission,
@@ -28,7 +29,7 @@ import type { HreProgressActions } from "../model/use-hre-progress"
 import { useAnalyticsActions } from "@/shared/analytics"
 import { EntityIcon } from "@/shared/ui"
 
-import { missionName } from "./mission-name"
+import { missionName } from "../model/mission-name"
 import { ObjectiveSuggestionRows } from "./objective-suggestions"
 import type { ObjectiveSuggestions } from "./objective-suggestions"
 import { ObjectiveInfo } from "./objective-guidance"
@@ -173,7 +174,9 @@ export function CurrentMissionCard({
                   />
                   <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
                     {t("tracker.ofTarget", {
-                      target: objective.target.toLocaleString(i18n.language),
+                      target: numberFormat(i18n.language).format(
+                        objective.target
+                      ),
                     })}
                   </span>
                   {done ? null : (

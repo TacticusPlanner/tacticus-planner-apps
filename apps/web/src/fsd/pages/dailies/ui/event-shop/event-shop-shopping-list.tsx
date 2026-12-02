@@ -26,12 +26,12 @@ import type {
   DayGroup,
   EventShopBudget,
 } from "@/features/shops/event-planner"
-import { EntityIcon } from "@/shared/ui"
+import { EntityIcon, SegmentedControl } from "@/shared/ui"
 
 import { DESTRUCTIVE_TEXT, TOUCH_ICON, TOUCH_SM } from "./day-state-style"
 import { Cost } from "./event-shop-slots"
-import type { EventShopController } from "./use-event-shop-controller"
-import type { EventShopFormat } from "./use-event-shop-format"
+import type { EventShopController } from "../../model/event-shop/use-event-shop-controller"
+import type { EventShopFormat } from "../../model/event-shop/use-event-shop-format"
 import { hasNode } from "@/shared/lib"
 
 type View = "upcoming" | "all"
@@ -107,7 +107,7 @@ export function ShoppingList({
                 "font-semibold",
                 key === "missed" &&
                   list.totals.missed > 0 &&
-                  "text-amber-700 dark:text-amber-400"
+                  "text-warning-foreground"
               )}
               data-testid={`event-shop-total-${key}`}
             >
@@ -145,25 +145,16 @@ export function ShoppingList({
         </p>
       ) : (
         <>
-          <div
-            aria-label={t("list.view.label")}
-            className="flex gap-1"
-            role="group"
-          >
-            {(["upcoming", "all"] as const).map((option) => (
-              <Button
-                key={option}
-                aria-pressed={view === option}
-                className={TOUCH_SM}
-                data-testid={`event-shop-view-${option}`}
-                onClick={() => setView(option)}
-                size="sm"
-                variant={view === option ? "secondary" : "ghost"}
-              >
-                {t(`list.view.${option}`)}
-              </Button>
-            ))}
-          </div>
+          <SegmentedControl
+            label={t("list.view.label")}
+            onValueChange={setView}
+            options={(["upcoming", "all"] as const).map((option) => ({
+              value: option,
+              label: t(`list.view.${option}`),
+              testId: `event-shop-view-${option}`,
+            }))}
+            value={view}
+          />
           {view === "upcoming" ? (
             <div className="flex flex-col gap-4">
               {list.needsReview.length > 0 ? (
@@ -345,7 +336,7 @@ function Budget({
         <dd
           className={cn(
             "inline-flex items-center gap-1 font-semibold",
-            left < 0 && "text-amber-700 dark:text-amber-400"
+            left < 0 && "text-warning-foreground"
           )}
         >
           {cost(Math.abs(left))}
@@ -394,7 +385,8 @@ function Group({
     <div
       className={cn(
         "flex flex-col gap-1",
-        tone === "review" && "rounded-md border border-amber-500/40 p-2"
+        tone === "review" &&
+          "rounded-md border border-warning-foreground/40 p-2"
       )}
       data-past={past || undefined}
       data-testid={testId}
@@ -403,7 +395,7 @@ function Group({
         <h3
           className={cn(
             "flex items-center gap-1.5 text-sm font-semibold",
-            tone === "review" && "text-amber-700 dark:text-amber-400",
+            tone === "review" && "text-warning-foreground",
             past && "text-muted-foreground"
           )}
         >
@@ -482,7 +474,7 @@ function ListRow({
           {entry.state === "needsReview" && entry.missedPacks > 0 ? (
             <>
               <span>·</span>
-              <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
+              <span className="inline-flex items-center gap-1 text-warning-foreground">
                 <Cost
                   amount={entry.missedPacks * entry.costPerPack}
                   currency={controller.event.currency}
@@ -505,7 +497,7 @@ function ListRow({
         </p>
         {entry.boughtAhead ? (
           <p
-            className="flex flex-wrap items-center gap-x-1.5 text-xs text-amber-700 dark:text-amber-400"
+            className="flex flex-wrap items-center gap-x-1.5 text-xs text-warning-foreground"
             data-testid={`event-shop-bought-ahead-${entry.dayIndex}-${ref.slotIndex}`}
           >
             {t("list.notOnSale", { date })}
@@ -545,15 +537,18 @@ function ListRow({
           </Button>
         </div>
       ) : entry.state === "upcoming" ? (
+        // Short label so the name and date keep the width on a phone (#817); the count is already in
+        // the status line and stays in the accessible name. Below sm the label may wrap to two lines.
         <Button
-          className={cn("shrink-0", TOUCH_SM)}
+          aria-label={t("slot.markBought", { count: quantity })}
+          className="shrink-0 max-sm:h-auto max-sm:max-w-24 max-sm:py-1 max-sm:leading-tight max-sm:whitespace-normal"
           data-testid={`event-shop-row-bought-${entry.dayIndex}-${ref.slotIndex}`}
           disabled={disabled}
           onClick={() => controller.markBought(ref)}
           size="sm"
           variant="outline"
         >
-          {t("slot.markBought", { count: quantity })}
+          {t("list.markBought")}
         </Button>
       ) : null}
       <DropdownMenu>

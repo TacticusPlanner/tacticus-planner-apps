@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { act, render, screen, within } from "@/test/render"
 import { useQuery } from "@tanstack/react-query"
 import userEvent from "@testing-library/user-event"
-import { toast } from "sonner"
+import { toast } from "@workspace/ui/lib/toast"
 
 import { setTestAuth } from "@/test/auth"
 
-vi.mock("sonner", () => ({
+vi.mock("@workspace/ui/lib/toast", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }))
 
@@ -60,8 +60,8 @@ const statusResponse = { goals: [], orderRevision: 0 }
 
 import { useGoalActions } from "@/features/goal-planning"
 import type { GoalMenuMoves, GoalRow } from "@/features/goal-planning"
-import type { CascadeContext } from "./goal-row-utils"
-import { GoalRowActions } from ".//goal-row-actions"
+import type { CascadeContext } from "../../model/goals-board/goal-row-utils"
+import { GoalRowActions } from "./goal-row-actions"
 
 function row(overrides: Partial<GoalRow> = {}): GoalRow {
   return {

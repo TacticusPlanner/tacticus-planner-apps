@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { GuildRaidExactReadinessQuery } from "@/entities/guild-raid-meta"
 
-import type { GuildRaidsViewModel } from "./guild-raid-status-view-model"
+import type { GuildRaidsViewModel } from "../../model/guild-raids/guild-raid-status-view-model"
 
 const register = vi.fn()
 const useIsMobile = vi.fn(() => false)
@@ -28,16 +28,22 @@ vi.mock("@/features/guild-access", () => ({
   }) => children({ name: "My Guild" }),
 }))
 
+// The damage region reads the roster and catalog itself; its own test covers it.
+vi.mock("./damage/guild-raid-damage-region", () => ({
+  GuildRaidDamageRegion: () => <div data-testid="guild-raid-damage-stub" />,
+}))
+
 const loadingViewModel: GuildRaidsViewModel = {
   status: { kind: "loading" },
+  liveSeason: null,
   resources: { kind: "unavailable" },
   refresh: vi.fn(),
   isRefreshing: false,
   hasRefreshError: false,
-  isKeyRejected: false,
+  keyIssue: null,
 }
 let viewModel: GuildRaidsViewModel = loadingViewModel
-vi.mock("./use-guild-raids-view-model", () => ({
+vi.mock("../../model/guild-raids/use-guild-raids-view-model", () => ({
   useGuildRaidsViewModel: () => viewModel,
 }))
 
@@ -55,9 +61,12 @@ vi.mock("@/entities/guild-raid-meta", async (importOriginal) => ({
 // scope for this page-shell test, which only exercises section placement. Its own composition/fallback
 // logic is covered directly in use-guild-raid-investment-readiness's own tests.
 const useGuildRaidReadinessThreshold = vi.fn((): unknown => null)
-vi.mock("./exact-meta/use-guild-raid-readiness-threshold", () => ({
-  useGuildRaidReadinessThreshold: () => useGuildRaidReadinessThreshold(),
-}))
+vi.mock(
+  "../../model/guild-raids/exact-meta/use-guild-raid-readiness-threshold",
+  () => ({
+    useGuildRaidReadinessThreshold: () => useGuildRaidReadinessThreshold(),
+  })
+)
 
 import { GuildRaidsPage } from "./guild-raids-page"
 
@@ -90,11 +99,12 @@ function activeViewModel(): GuildRaidsViewModel {
         primes: [],
       },
     },
+    liveSeason: null,
     resources: { kind: "unavailable" },
     refresh: vi.fn(),
     isRefreshing: false,
     hasRefreshError: false,
-    isKeyRejected: false,
+    keyIssue: null,
   }
 }
 
@@ -176,6 +186,21 @@ describe("GuildRaidsPage", () => {
     expect(
       screen.queryByTestId("guild-raid-exact-meta-section")
     ).not.toBeInTheDocument()
+    expect(
+      screen.queryByTestId("guild-raid-damage-section")
+    ).not.toBeInTheDocument()
+  })
+
+  it("renders the damage section for the active boss, below the exact-Meta section", () => {
+    viewModel = activeViewModel()
+    render(<GuildRaidsPage />)
+
+    const exactMetaSection = screen.getByTestId("guild-raid-exact-meta-section")
+    const damageSection = screen.getByTestId("guild-raid-damage-section")
+    expect(
+      exactMetaSection.compareDocumentPosition(damageSection) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
   })
 
   it("renders the exact-Meta section for the active boss, below the status section", () => {

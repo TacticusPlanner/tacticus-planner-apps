@@ -9,6 +9,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
+import { Pressable } from "@workspace/ui/components/pressable"
 
 import {
   LEGENDARY_EVENT_LANE_IDS,
@@ -22,9 +23,10 @@ import type {
   LegendaryEventLaneId,
   LegendaryEventObjective,
 } from "@/entities/legendary-event"
+import { numberFormat } from "@/shared/lib"
 
-import type { LanePotentialsViewModel } from "../lane-potential.view-model"
-import type { ProgressGridViewModel } from "../legendary-event-page.view-model"
+import type { LanePotentialsViewModel } from "../../../model/legendary-event/lane-potential.view-model"
+import type { ProgressGridViewModel } from "../../../model/legendary-event/legendary-event-page.view-model"
 
 /**
  * The Overview lane summary (spec: the Overview tab summarises the event): one activatable row
@@ -101,7 +103,7 @@ function LaneSummaryRow({
   onJumpToLane: (lane: LegendaryEventLaneId) => void
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const figuresId = useId()
   const lane = t(`lanes.${laneId}`)
   const percent =
@@ -109,16 +111,15 @@ function LaneSummaryRow({
       ? Math.min(100, (progress.pointsEarned / progress.maxPoints) * 100)
       : 0
   return (
-    <button
+    <Pressable
       // The label names the action; the figures beneath (points, battles, objectives) are the
       // button's accessible description, so assistive technology reads them too.
       aria-describedby={figuresId}
       aria-label={t("laneSummary.open", { lane })}
-      className="flex min-w-0 items-center gap-3 rounded-md interactive-surface px-2 py-2.5 text-left"
+      className="flex min-w-0 items-center gap-3 rounded-md px-2 py-2.5 text-left"
       data-lane={laneId}
       data-testid="lane-summary-row"
       onClick={() => onJumpToLane(laneId)}
-      type="button"
     >
       <span className="w-14 shrink-0 font-semibold">{lane}</span>
       <span className="flex min-w-0 flex-1 flex-col gap-1" id={figuresId}>
@@ -180,7 +181,7 @@ function LaneSummaryRow({
         aria-hidden="true"
         className="size-icon-sm shrink-0 text-muted-foreground"
       />
-    </button>
+    </Pressable>
   )
 }
 
@@ -195,7 +196,7 @@ function LaneObjectivesLine({
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const objectiveLabel = useObjectiveLabel()
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = numberFormat(i18n.language)
   const ordered = objectives.toSorted((a, b) => a.index - b.index)
   const counts = objectiveClearedCounts(progress, ordered.length)
   const total = progress.battles.length

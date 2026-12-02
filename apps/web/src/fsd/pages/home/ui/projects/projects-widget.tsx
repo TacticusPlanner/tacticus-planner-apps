@@ -9,12 +9,17 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
-import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import { useHomeProjects } from "@/features/project-management"
 
 import { homeCardLimit } from "../../model/home-card-limit"
+import {
+  homeRememberedCounts,
+  listSkeletonShape,
+} from "../../model/remembered-count"
+import { useRememberedCount } from "../../model/use-remembered-count"
+import { HomeListSkeleton } from "../home-list-skeleton"
 import { ProjectsWidgetList } from "./projects-widget-list"
 
 // The fit counts need the plan engine, which Home otherwise never loads, so they arrive in their
@@ -35,17 +40,26 @@ export function ProjectsWidget() {
   const [expanded, setExpanded] = useState(false)
   // Every project, so "Show N more" opens the rest in place without another read.
   const result = useHomeProjects(null)
+  // As many placeholder rows as there were projects last time, so the card doesn't grow or shrink
+  // on arrival.
+  const remembered = useRememberedCount(
+    homeRememberedCounts.projects,
+    result.status === "ready"
+      ? result.projects.length
+      : result.status === "empty"
+        ? 0
+        : null
+  )
 
   const body = (() => {
     if (result.status === "loading") {
       return (
-        <div
-          className="flex flex-col gap-2"
+        <HomeListSkeleton
           data-testid="home-projects-loading"
-        >
-          <Skeleton className="h-18.5 w-full rounded-xl" />
-          <Skeleton className="h-18.5 w-full rounded-xl" />
-        </div>
+          // The empty state: a title, a line of text and a button.
+          messageClassName="h-24 w-full"
+          {...listSkeletonShape(remembered, limit)}
+        />
       )
     }
     if (result.status === "error") {

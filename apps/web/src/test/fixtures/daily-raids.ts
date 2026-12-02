@@ -108,6 +108,7 @@ export function ready(
       completionDate: "2026-01-06",
       excludedGoalIds: [],
     },
+    materialPlan: new Map(),
     dailyEnergy: 288,
     goalsById,
     shopOffersById: new Map(),

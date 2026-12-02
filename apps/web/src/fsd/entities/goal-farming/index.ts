@@ -16,6 +16,10 @@ export {
 } from "./lib/estimate-plan"
 export { goalRaidDuration } from "./lib/raid-duration"
 export {
+  materialPlanEstimates,
+  type MaterialPlanEstimate,
+} from "./lib/material-plan"
+export {
   calculateGoalFarmingStages,
   calculateGoalResourceNeed,
   createUnitCoverage,
@@ -86,7 +90,10 @@ export {
   isHreBlocker,
   relabelHreOutcomes,
 } from "./lib/hre-blockers"
-export { createCraftedInventoryPool } from "./lib/upgrade-recipe"
+export {
+  createCraftedInventoryPool,
+  type CraftedInventoryPool,
+} from "./lib/upgrade-recipe"
 export {
   shardResourceId,
   mythicShardResourceId,
