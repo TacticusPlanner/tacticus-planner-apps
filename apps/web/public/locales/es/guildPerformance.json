@@ -238,7 +238,7 @@
     "counts": "{{bosses}} jefes · {{primes}} primes de tu elección de jefes",
     "bosses": "Jefes",
     "primes": "Primes",
-    "best": "mejor {{damage}}",
+    "avg": "media {{damage}}",
     "showPrimes_one": "Mostrar {{count}} prime",
     "showPrimes_other": "Mostrar {{count}} primes",
     "ownOnly": "Los mejores golpes del gremio están ocultos por los ajustes de tu gremio. Cada tarjeta muestra tu mejor golpe."

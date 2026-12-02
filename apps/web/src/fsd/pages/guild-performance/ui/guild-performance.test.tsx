@@ -456,6 +456,10 @@ describe("Leaderboard and Loops", () => {
     expect(within(card).getByText("Kaela")).toBeInTheDocument()
     expect(within(card).getAllByLabelText("placement.label")).toHaveLength(3)
     expect(within(card).getByText("team.hidden")).toBeInTheDocument()
+    // The header gives the guild average; the rows already show the best hits.
+    expect(
+      within(card).getByText(/guildPerformance:leaderboard\.avg/)
+    ).toBeInTheDocument()
   })
 
   it("names others below Whole guild when the guild shows names", async () => {

@@ -6,7 +6,7 @@ The Leaderboard tab SHALL answer "What are the best single hits on each boss, an
 
 The cards SHALL come the highest set first, top to bottom: Mythic 3, 2, 1, then Legendary 5 down to 1. With primes in the filter, each boss set SHALL be one row as it stands in the game: left prime, boss, right prime, three across on desktop; a slot with no hits in the filter keeps its column empty. Two primes with the same unit (Silent King's two Menhirs) SHALL be two cards. With no prime in the filter, the boss cards SHALL sit under a "Bosses" heading, three across on desktop.
 
-A card SHALL show the encounter icon, name, rarity, set and HP, and a capture button. Its rows show a rank badge (gold, silver, bronze for 1–3, then neutral), the label with a "You" chip, a team strip (the compact `portrait-xs` stack: 32px portraits overlapping by 12px) or "Team hidden", and damage. A faint bar behind each row shows its share of the card's top hit. Ties SHALL share a rank. A card shows only real rows, and a card with no hits in the filter SHALL be left out.
+A card SHALL show the encounter icon, name, rarity and set with the guild's average hit on that encounter ("Mythic 3 · avg 890.92K"; the rows already show the best hits), and a capture button. Its rows show a rank badge (gold, silver, bronze for 1–3, then neutral), the label with a "You" chip, a team strip (the compact `portrait-xs` stack: 32px portraits overlapping by 12px) or "Team hidden", and damage. A row SHALL be 52px tall, 56px on phones. A faint bar behind each row shows its share of the card's top hit. Ties SHALL share a rank. A card shows only real rows, and a card with no hits in the filter SHALL be left out.
 
 #### Scenario: Worked example of the bar
 

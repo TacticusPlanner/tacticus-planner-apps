@@ -238,7 +238,7 @@
     "counts": "{{bosses}} boss · {{primes}} primes de votre choix de boss",
     "bosses": "Boss",
     "primes": "Primes",
-    "best": "meilleure {{damage}}",
+    "avg": "moy. {{damage}}",
     "showPrimes_one": "Afficher {{count}} prime",
     "showPrimes_other": "Afficher {{count}} primes",
     "ownOnly": "Les meilleures frappes de la guilde sont masquées par les paramètres de votre guilde. Chaque carte affiche votre meilleure frappe."

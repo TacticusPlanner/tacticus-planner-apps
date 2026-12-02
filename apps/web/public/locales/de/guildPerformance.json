@@ -238,7 +238,7 @@
     "counts": "{{bosses}} Bosse · {{primes}} Primes aus deiner Bossauswahl",
     "bosses": "Bosse",
     "primes": "Primes",
-    "best": "Bestwert {{damage}}",
+    "avg": "Ø {{damage}}",
     "showPrimes_one": "{{count}} Prime anzeigen",
     "showPrimes_other": "{{count}} Primes anzeigen",
     "ownOnly": "Die Bestwerte der Gilde sind durch die Einstellungen deiner Gilde ausgeblendet. Jede Karte zeigt deinen eigenen besten Treffer."

@@ -238,7 +238,7 @@
     "counts": "{{bosses}} bosses · {{primes}} primes from your boss pick",
     "bosses": "Bosses",
     "primes": "Primes",
-    "best": "best {{damage}}",
+    "avg": "avg {{damage}}",
     "showPrimes_one": "Show {{count}} prime",
     "showPrimes_other": "Show {{count}} primes",
     "ownOnly": "The guild's best hits are hidden by your guild's settings. Each card shows your own best hit."

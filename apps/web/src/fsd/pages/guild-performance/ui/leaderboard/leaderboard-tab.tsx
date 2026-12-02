@@ -291,9 +291,8 @@ function LeaderboardCard({
               }),
               set: enemy.set + 1,
             })}
-            {enemy.maxDamage != null
-              ? ` · ${t("guildPerformance:leaderboard.best", { damage: fmtCompact(enemy.maxDamage, locale) })}`
-              : ""}
+            {/* The rows already show the best hits; the guild average gives them a baseline. */}
+            {` · ${t("guildPerformance:leaderboard.avg", { damage: fmtCompact(enemy.averageDamage, locale) })}`}
           </span>
         </div>
         <span className="ml-auto">
@@ -311,7 +310,7 @@ function LeaderboardCard({
           return (
             <li
               className={cn(
-                "relative rounded-md px-2 py-1.5 transition-colors hover:bg-accent/10",
+                "relative rounded-md px-2 py-1 transition-colors hover:bg-accent/10",
                 isCaller && "bg-primary/10"
               )}
               data-testid={first && index === 0 ? "gp-lb-bar" : undefined}
@@ -322,13 +321,13 @@ function LeaderboardCard({
                 className="absolute inset-y-0 left-0 rounded-md bg-primary/10"
                 style={{ width: `${shareOfBest(hit.damage, best)}%` }}
               />
-              {/* 24px badge · name over damage · the 160px stack (handout: Team strips, Leaderboard row). */}
+              {/* 24px badge · name over damage · the 132px portrait-xs stack; rows 56px on phones, 52px from md. */}
               <span
                 className={cn(
-                  "relative grid min-h-15 items-center gap-3 text-sm",
+                  "relative grid min-h-12 items-center gap-3 text-sm md:min-h-11",
                   flags.level === "ownOnly"
                     ? "grid-cols-[1.5rem_minmax(0,1fr)]"
-                    : "grid-cols-[1.5rem_minmax(0,1fr)_10rem]"
+                    : "grid-cols-[1.5rem_minmax(0,1fr)_8.25rem]"
                 )}
               >
                 <PlacementBadge place={places[index] ?? index + 1} />
