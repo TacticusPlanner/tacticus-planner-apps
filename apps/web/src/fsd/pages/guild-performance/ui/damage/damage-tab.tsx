@@ -27,7 +27,6 @@ import type {
   GuildRaidTotals,
 } from "@/entities/guild-raid/performance"
 import { EncounterIcon, useRaidBossDisplay } from "@/entities/raid-boss"
-import { DIFFICULTIES } from "@/features/guild-raid-filters"
 import { CaptureButton, StatTile } from "@/shared/ui"
 
 import { usePerformanceContext } from "../../model/performance-context"
@@ -37,9 +36,16 @@ import {
   figuresOf,
   rarityLines,
   selectHits,
+  setRanges,
 } from "../../model/damage-view"
 import { useHighlightMe } from "../../model/highlight-me"
-import { applyHitFilters, hasHitFilters } from "../../model/hit-filters"
+import {
+  applyHitFilters,
+  hasHitFilters,
+  hitFilterColumns,
+  keepHidden,
+  withinColumns,
+} from "../../model/hit-filters"
 import { byEncounterHighestFirst } from "../../model/leaderboard-view"
 import { EmptyFilter, OwnOnlyNote } from "../performance-states"
 import { HitCardFrame, HitList } from "./hit-table"
@@ -151,39 +157,6 @@ function EncounterStack({
   )
 }
 
-/** Each rarity in view with its sets, highest first: "Mythic 1–2, Legendary 4–5". */
-function setRanges(
-  enemies: readonly GuildRaidEnemySummary[],
-  rarity: (difficulty: GuildRaidEnemySummary["difficulty"]) => string
-) {
-  return DIFFICULTIES.toReversed()
-    .map((difficulty) => {
-      const sets = [
-        ...new Set(
-          enemies
-            .filter((enemy) => enemy.difficulty === difficulty)
-            .map((enemy) => enemy.set + 1)
-        ),
-      ].toSorted((a, b) => a - b)
-      if (sets.length === 0) return null
-      const runs: string[] = []
-      let start = sets[0] ?? 0
-      let end = start
-      for (const set of [...sets.slice(1), Number.NaN]) {
-        if (set === end + 1) {
-          end = set
-          continue
-        }
-        runs.push(start === end ? String(start) : `${start}–${end}`)
-        start = set
-        end = set
-      }
-      return `${rarity(difficulty)} ${runs.join(", ")}`
-    })
-    .filter((part) => part !== null)
-    .join(", ")
-}
-
 function TotalsLine({ totals }: { totals: GuildRaidTotals }) {
   const { t } = useTranslation(["guildPerformance", "progression"])
   const { summary, locale } = usePerformanceContext()
@@ -280,12 +253,15 @@ function EncounterDetail({
   const { flags, view, setView, locale } = usePerformanceContext()
   const card = useRef<HTMLElement>(null)
   const key = enemy ? enemyKey(enemy) : null
-  const listedHits = hits ? applyHitFilters(hits, view.hits) : null
+  // Only the shown columns filter: a Target pick stops counting once the hits are on one encounter.
+  const columns = hits ? hitFilterColumns(hits, flags.seesOthers) : null
+  const filters = columns ? withinColumns(view.hits, columns) : view.hits
+  const listedHits = hits ? applyHitFilters(hits, filters) : null
   // Filtered, the figures follow the list where the browser holds the hits they need: every hit at Whole
   // guild, the caller's own at Own hits only (the guild average stays the summary's). Between those
   // levels the guild figures stay the summary's.
   const listed =
-    listedHits && hasHitFilters(view.hits) ? figuresOf(listedHits) : null
+    listedHits && hasHitFilters(filters) ? figuresOf(listedHits) : null
   const summaryFigures = enemy ?? overall
   const figures = listed && flags.seesOthers ? listed : summaryFigures
   const names = inView.map(nameOf)
@@ -310,10 +286,10 @@ function EncounterDetail({
   // picked encounter's.
   const figureHits = hits ? selectHits(hits, key) : null
   // Picked players at Whole guild: their average and best against the guild's, every other filter kept.
-  const picked = view.hits.players
+  const picked = filters.players
   const guild =
     flags.seesOthers && listed && hits && picked.length > 0
-      ? figuresOf(applyHitFilters(hits, { ...view.hits, players: [] }))
+      ? figuresOf(applyHitFilters(hits, { ...filters, players: [] }))
       : null
   const who =
     picked.length === 1
@@ -431,11 +407,16 @@ function EncounterDetail({
             <span className="truncate text-sm text-muted-foreground">
               {t("guildPerformance:damage.encountersCaption", {
                 count: inView.length,
-                ranges: setRanges(inView, (difficulty) =>
-                  t(`progression:rarities.${difficulty}`, {
-                    defaultValue: difficulty,
-                  })
-                ),
+                ranges: setRanges(inView)
+                  .map(({ difficulty, runs }) =>
+                    t("guildPerformance:damage.raritySet", {
+                      rarity: t(`progression:rarities.${difficulty}`, {
+                        defaultValue: difficulty,
+                      }),
+                      set: runs.join(", "),
+                    })
+                  )
+                  .join(", "),
               })}
             </span>
           )}
@@ -497,9 +478,13 @@ function EncounterDetail({
               allHits={hits}
               averages={averages}
               byDamage={enemy !== null}
-              filters={view.hits}
+              filters={filters}
               hits={listedHits ?? hits}
-              onFiltersChange={(next) => setView({ hits: next })}
+              onFiltersChange={(next) =>
+                setView({
+                  hits: columns ? keepHidden(next, view.hits, columns) : next,
+                })
+              }
               title={title}
             />
           )}

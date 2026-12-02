@@ -7,8 +7,11 @@ import {
   EMPTY_HIT_FILTERS,
   fromLocalInput,
   hasHitFilters,
+  hitFilterColumns,
+  keepHidden,
   parseHitFilters,
   toLocalInput,
+  withinColumns,
   writeHitFilters,
 } from "./hit-filters"
 
@@ -101,5 +104,55 @@ describe("hit filters", () => {
     expect(toLocalInput(iso)).toBe("2026-11-28T10:30")
     expect(fromLocalInput("")).toBeNull()
     expect(toLocalInput(null)).toBe("")
+  })
+})
+
+describe("hitFilterColumns", () => {
+  it("shows Player only to someone who sees others, with more than one player", () => {
+    expect(hitFilterColumns(hits, true)).toEqual([
+      "player",
+      "target",
+      "time",
+      "team",
+    ])
+    expect(hitFilterColumns(hits, false)).toEqual(["target", "time", "team"])
+    expect(hitFilterColumns([hits[0]!, hits[2]!], true)).not.toContain("player")
+  })
+
+  it("drops Target on one encounter and Team without units", () => {
+    expect(
+      hitFilterColumns([hit("a", "2026-11-28T10:00:00Z", [])], true)
+    ).toEqual(["time"])
+  })
+})
+
+describe("keepHidden", () => {
+  it("keeps a hidden column's stored filter when a shown one changes", () => {
+    const stored = { ...EMPTY_HIT_FILTERS, targets: ["Legendary:2:0"] }
+    const next = { ...EMPTY_HIT_FILTERS, players: ["b"] }
+    expect(keepHidden(next, stored, ["player", "time"])).toEqual({
+      ...EMPTY_HIT_FILTERS,
+      players: ["b"],
+      targets: ["Legendary:2:0"],
+    })
+  })
+})
+
+describe("withinColumns", () => {
+  it("keeps only the filters of the shown columns", () => {
+    const filters = {
+      players: ["a"],
+      targets: ["Legendary:2:1"],
+      from: "2026-11-28T00:00:00Z",
+      until: null,
+      units: ["calgar"],
+    }
+    expect(withinColumns(filters, ["time"])).toEqual({
+      ...EMPTY_HIT_FILTERS,
+      from: "2026-11-28T00:00:00Z",
+    })
+    expect(
+      withinColumns(filters, ["player", "target", "time", "team"])
+    ).toEqual(filters)
   })
 })

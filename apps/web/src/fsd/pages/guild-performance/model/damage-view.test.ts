@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import type { GuildRaidHit } from "@/entities/guild-raid/performance"
 
-import { enemyKey, figuresOf } from "./damage-view"
+import { enemyKey, figuresOf, setRanges, targetRank } from "./damage-view"
 
 describe("enemyKey", () => {
   it("keys an enemy by its position, so two primes with the same unit stay apart", () => {
@@ -56,5 +56,36 @@ describe("figuresOf", () => {
       maxDamage: null,
       topHits: [],
     })
+  })
+})
+
+describe("targetRank", () => {
+  it("orders by rarity, then set, then the boss before its primes", () => {
+    const at = (
+      difficulty: "Legendary" | "Mythic",
+      set: number,
+      encounterIndex: number
+    ) => targetRank({ difficulty, set, encounterIndex })
+    expect(at("Legendary", 4, 2)).toBeLessThan(at("Mythic", 0, 0))
+    expect(at("Mythic", 0, 2)).toBeLessThan(at("Mythic", 1, 0))
+    expect(at("Mythic", 1, 0)).toBeLessThan(at("Mythic", 1, 1))
+  })
+})
+
+describe("setRanges", () => {
+  it("groups each rarity's sets into runs, highest rarity first", () => {
+    expect(
+      setRanges([
+        { difficulty: "Legendary", set: 3 },
+        { difficulty: "Mythic", set: 0 },
+        { difficulty: "Legendary", set: 4 },
+        { difficulty: "Mythic", set: 1 },
+        { difficulty: "Mythic", set: 3 },
+        { difficulty: "Mythic", set: 1 },
+      ])
+    ).toEqual([
+      { difficulty: "Mythic", runs: ["1–2", "4"] },
+      { difficulty: "Legendary", runs: ["4–5"] },
+    ])
   })
 })

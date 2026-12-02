@@ -5,27 +5,24 @@ import type { ApiSchemas } from "@/shared/api"
 type S = ApiSchemas
 
 export type GuildRaidSettings = S["GuildRaidSettingsResponse"]
-type GuildRaidDefaultFilter = S["GuildRaidDefaultFilter"]
 export type GuildRaidPage = S["GuildRaidPage"]
-type GuildRaidFirstPage = S["GuildRaidFirstPage"]
 export type GuildRaidPrivacy = S["GuildRaidPrivacy"]
 export type GuildRaidModifiers = S["GuildRaidModifiersResponse"]
 export type GuildRaidEncounterModifier = S["GuildRaidEncounterModifier"]
-export type GuildRaidModifierChange = {
-  difficulty: S["GuildRaidDifficulty"]
-  set: number
-  encounterIndex: number
-  text: string
-}
+
+/**
+ * A request schema with its top-level fields required: the API declares them nullable only so that it can answer
+ * 400 for a missing one, and the web always sends every field.
+ */
+type Filled<T> = { [K in keyof T]-?: NonNullable<T[K]> }
+
+/** One encounter's text; a blank text clears it. */
+export type GuildRaidModifierChange = Filled<S["GuildRaidModifierChange"]>
 
 /** What a leader saves: every field, on the revision they read. */
-export type GuildRaidSettingsChangeRequest = {
-  revision: number
-  firstPage: GuildRaidFirstPage
-  hiddenPages: S["GuildRaidHiddenPages"]
-  privacy: GuildRaidPrivacy
-  defaultFilter: GuildRaidDefaultFilter
-}
+export type GuildRaidSettingsChangeRequest = Filled<
+  S["SetGuildRaidSettingsRequest"]
+>
 
 /** A stored season number, or the newest stored season. */
 export type GuildRaidModifierSeason = number | "latest"

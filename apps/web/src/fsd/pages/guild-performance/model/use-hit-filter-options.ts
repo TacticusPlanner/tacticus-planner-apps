@@ -1,20 +1,15 @@
 import { useMemo } from "react"
-import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { characterIcon, mowIcon } from "@workspace/game-catalog"
-import type { UnitId } from "@workspace/game-domain"
 
 import { displayName } from "@/entities/guild-raid/performance"
 import type { GuildRaidHit } from "@/entities/guild-raid/performance"
-import { EncounterIcon, useRaidBossDisplay } from "@/entities/raid-boss"
-import { DIFFICULTIES } from "@/features/guild-raid-filters"
-import { EntityIcon } from "@/shared/ui"
+import { useRaidBossDisplay } from "@/entities/raid-boss"
 
-import { enemyKey } from "../../model/damage-view"
-import { usePerformanceContext } from "../../model/performance-context"
+import { enemyKey, targetRank } from "./damage-view"
+import type { HitFilterColumn } from "./hit-filters"
+import { usePerformanceContext } from "./performance-context"
 
-/** A hit list column with a filter. */
-export type HitFilterColumn = "player" | "target" | "time" | "team"
+export type { HitFilterColumn }
 
 export type ListColumn = Exclude<HitFilterColumn, "time">
 type ListKey = "players" | "targets" | "units"
@@ -25,19 +20,19 @@ export const LIST_KEY: Record<ListColumn, ListKey> = {
   team: "units",
 }
 
+/** What an option's icon shows; the picker draws it. */
+export type OptionIcon =
+  | { kind: "encounter"; unitSetId: string; slot: number }
+  | { kind: "unit"; unitId: string; machine: boolean }
+
 export type Option = {
   value: string
   label: string
   detail?: string
-  icon?: ReactNode
+  icon?: OptionIcon
 }
 
 export type HitFilterOptions = Record<ListColumn, readonly Option[]>
-
-/** Orders encounters by rarity, then set, then the boss before its primes. */
-const targetRank = (hit: GuildRaidHit) =>
-  (DIFFICULTIES.indexOf(hit.difficulty) * 1000 + hit.set) * 10 +
-  hit.encounterIndex
 
 /** What each column can be filtered by: the players, encounters and units of the unfiltered hits. */
 export function useHitFilterOptions(
@@ -80,13 +75,11 @@ export function useHitFilterOptions(
               }),
               set: hit.set + 1,
             }),
-            icon: (
-              <EncounterIcon
-                size="icon-lg"
-                slot={hit.encounterIndex}
-                unitSetId={hit.unitSetId}
-              />
-            ),
+            icon: {
+              kind: "encounter",
+              unitSetId: hit.unitSetId,
+              slot: hit.encounterIndex,
+            },
           },
         })
       }
@@ -100,19 +93,7 @@ export function useHitFilterOptions(
           value: unit.unitId,
           label,
           machine,
-          icon: (
-            <EntityIcon
-              alt=""
-              className="rounded-full bg-muted"
-              fallback={label}
-              size="icon-lg"
-              src={
-                machine
-                  ? mowIcon(unit.unitId as UnitId)
-                  : characterIcon(unit.unitId as UnitId)
-              }
-            />
-          ),
+          icon: { kind: "unit", unitId: unit.unitId, machine },
         })
       }
     }

@@ -17,6 +17,47 @@ export const enemyKey = (enemy: {
   encounterIndex: number
 }) => `${enemy.difficulty}:${enemy.set}:${enemy.encounterIndex}`
 
+/** Orders encounters by rarity, then set, then the boss before its primes. */
+export const targetRank = (enemy: {
+  difficulty: GuildRaidDifficulty
+  set: number
+  encounterIndex: number
+}) =>
+  (DIFFICULTIES.indexOf(enemy.difficulty) * 1000 + enemy.set) * 10 +
+  enemy.encounterIndex
+
+/** One rarity in view with its sets as runs, e.g. Mythic with `["1–2", "4"]`. */
+export type SetRange = { difficulty: GuildRaidDifficulty; runs: string[] }
+
+/** Each rarity in view with its (1-based) sets as runs, highest rarity first; the caller words them. */
+export function setRanges(
+  enemies: readonly Pick<GuildRaidEnemySummary, "difficulty" | "set">[]
+): SetRange[] {
+  return DIFFICULTIES.toReversed().flatMap((difficulty) => {
+    const sets = [
+      ...new Set(
+        enemies
+          .filter((enemy) => enemy.difficulty === difficulty)
+          .map((enemy) => enemy.set + 1)
+      ),
+    ].toSorted((a, b) => a - b)
+    if (sets.length === 0) return []
+    const runs: string[] = []
+    let start = sets[0] ?? 0
+    let end = start
+    for (const set of [...sets.slice(1), Number.NaN]) {
+      if (set === end + 1) {
+        end = set
+        continue
+      }
+      runs.push(start === end ? String(start) : `${start}–${end}`)
+      start = set
+      end = set
+    }
+    return [{ difficulty, runs }]
+  })
+}
+
 /** Each enemy's guild average by key, for "vs avg" and the spread colours. */
 export function averagesByEnemy(
   enemies: readonly GuildRaidEnemySummary[] | null | undefined

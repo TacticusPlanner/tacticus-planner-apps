@@ -17,8 +17,13 @@
     "seasonLive": "Season {{season}} · Live",
     "seasonFinal": "Season {{season}} · Final",
     "updated": "Updated {{time}}",
-    "refresh": "Refresh raid data",
-    "highlightMe": "Highlight me"
+    "refresh": "Refresh raid data"
+  },
+  "settings": {
+    "title": "Display",
+    "description": "Saved on this device.",
+    "highlightMe": "Highlight me",
+    "highlightMeHint": "Marks your hits and your row on Damage and Leaderboard. Turn it off before sharing a screenshot."
   },
   "access": {
     "whatYouCanSee": "What you can see",
@@ -227,7 +232,9 @@
       "between": "{{from}} – {{until}}",
       "since": "Since {{from}}",
       "until": "Until {{until}}",
-      "team": "Team with {{names}}"
+      "team": "Team with {{names}}",
+      "two": "{{first}}, {{second}}",
+      "more": "{{first}} +{{extra}}"
     }
   },
   "leaderboard": {

@@ -17,8 +17,13 @@
     "seasonLive": "Saison {{season}} · En cours",
     "seasonFinal": "Saison {{season}} · Terminée",
     "updated": "Mis à jour {{time}}",
-    "refresh": "Actualiser les données du raid",
-    "highlightMe": "Me mettre en évidence"
+    "refresh": "Actualiser les données du raid"
+  },
+  "settings": {
+    "title": "Affichage",
+    "description": "Enregistré sur cet appareil.",
+    "highlightMe": "Me mettre en évidence",
+    "highlightMeHint": "Signale vos attaques et votre ligne dans Dégâts et Classement. Désactivez-le avant de partager une capture d'écran."
   },
   "access": {
     "whatYouCanSee": "Ce que vous pouvez voir",
@@ -227,7 +232,9 @@
       "between": "{{from}} – {{until}}",
       "since": "Depuis {{from}}",
       "until": "Jusqu’au {{until}}",
-      "team": "Équipe avec {{names}}"
+      "team": "Équipe avec {{names}}",
+      "two": "{{first}}, {{second}}",
+      "more": "{{first}} +{{extra}}"
     }
   },
   "leaderboard": {

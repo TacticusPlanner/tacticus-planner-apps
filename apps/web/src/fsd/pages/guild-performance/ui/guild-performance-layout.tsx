@@ -17,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
-import { Switch } from "@workspace/ui/components/switch"
 import { Spinner } from "@workspace/ui/components/spinner"
 
 import { guildQueries } from "@/entities/guild"
@@ -65,6 +64,7 @@ import { useGuildPerformanceTutorial } from "./guild-performance.tutorial"
 import { AccessNotice } from "./access-notice"
 import { FilterSummary } from "./filters/filter-summary"
 import { PerformanceFiltersControl } from "./filters/performance-filters-control"
+import { PerformanceSettings } from "./performance-settings"
 import {
   LoadFailure,
   NoAccess,
@@ -237,15 +237,16 @@ export function GuildPerformanceLayout() {
       <p className="text-sm text-muted-foreground">
         {t(`tabs.${tab}.question`)}
       </p>
+      {summary && !flags.noAccess ? (
+        <PerformanceSettings
+          highlightMe={highlightMe}
+          onHighlightMeChange={setHighlight}
+        />
+      ) : null}
       <PerformanceToolbar
         base={base}
         canRefresh={guild.canManageMembers}
         flags={flags}
-        highlightMe={
-          tab === "damage" || tab === "leaderboard"
-            ? { on: highlightMe, set: setHighlight }
-            : null
-        }
         setView={setView}
         summary={summary}
         view={view}
@@ -282,7 +283,6 @@ function PerformanceToolbar({
   summary,
   flags,
   canRefresh,
-  highlightMe,
 }: {
   base: GuildRaidFilterRequest
   view: PerformanceView
@@ -290,8 +290,6 @@ function PerformanceToolbar({
   summary: GuildRaidSummary | undefined
   flags: RaidAccessFlags
   canRefresh: boolean
-  /** The "Highlight me" switch, on the pages that highlight the caller's hits; null elsewhere. */
-  highlightMe: { on: boolean; set: (on: boolean) => void } | null
 }) {
   const { t } = useTranslation("guildPerformance")
   const queryClient = useQueryClient()
@@ -385,18 +383,6 @@ function PerformanceToolbar({
               filter={view.filter}
               onChange={(filter) => setView({ filter })}
             />
-          ) : null}
-          {highlightMe && summary && !flags.noAccess ? (
-            <ToolbarField
-              label={t("toolbar.highlightMe")}
-              testId="gp-highlight-me"
-            >
-              <Switch
-                aria-label={t("toolbar.highlightMe")}
-                checked={highlightMe.on}
-                onCheckedChange={highlightMe.set}
-              />
-            </ToolbarField>
           ) : null}
         </>
       }

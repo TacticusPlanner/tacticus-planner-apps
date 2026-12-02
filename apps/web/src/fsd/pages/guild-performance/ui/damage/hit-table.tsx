@@ -21,19 +21,18 @@ import {
 } from "@/entities/guild-raid/performance"
 import type { GuildRaidHit } from "@/entities/guild-raid/performance"
 import { EncounterIcon, useRaidBossDisplay } from "@/entities/raid-boss"
-import { DIFFICULTIES } from "@/features/guild-raid-filters"
 
 import { usePerformanceContext } from "../../model/performance-context"
-import { enemyKey } from "../../model/damage-view"
+import { enemyKey, targetRank } from "../../model/damage-view"
 import { useHighlightMe } from "../../model/highlight-me"
-import { hasHitFilters } from "../../model/hit-filters"
+import { hasHitFilters, hitFilterColumns } from "../../model/hit-filters"
 import type { HitFilters } from "../../model/hit-filters"
 import { HitFilterBar, HitFilterButton } from "./hit-filters"
-import { useHitFilterOptions } from "./use-hit-filter-options"
+import { useHitFilterOptions } from "../../model/use-hit-filter-options"
 import type {
   HitFilterColumn,
   HitFilterOptions,
-} from "./use-hit-filter-options"
+} from "../../model/use-hit-filter-options"
 
 type SortKey = "player" | "target" | "time" | "damage" | "vsAvg" | "hp"
 type Sort = { key: SortKey; descending: boolean }
@@ -52,11 +51,6 @@ const GRID =
  * stack (132px, 8.25rem). */
 const GRID_WITH_TARGET =
   "grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_8.25rem_minmax(6.75rem,0.9fr)_minmax(0,0.9fr)_minmax(0,0.6fr)_minmax(0,1fr)] items-center gap-2"
-
-/** Orders hits by encounter: rarity, then set, then boss before its primes. */
-const targetRank = (hit: GuildRaidHit) =>
-  (DIFFICULTIES.indexOf(hit.difficulty) * 1000 + hit.set) * 10 +
-  hit.encounterIndex
 
 /**
  * The selection's hits. All encounters: every hit, newest first, virtualised. One encounter: by damage,
@@ -88,19 +82,9 @@ export function HitList({
   const { flags } = usePerformanceContext()
   const isMobile = useIsMobile()
   const [list, setList] = useState<HTMLDivElement | null>(null)
-  const showTarget = useMemo(
-    () => new Set(allHits.map((hit) => enemyKey(hit))).size > 1,
-    [allHits]
-  )
   const options = useHitFilterOptions(allHits)
-  const columns: HitFilterColumn[] = [
-    ...(flags.seesOthers && options.player.length > 1
-      ? (["player"] as const)
-      : []),
-    ...(showTarget ? (["target"] as const) : []),
-    "time",
-    ...(options.team.length > 0 ? (["team"] as const) : []),
-  ]
+  const columns = hitFilterColumns(allHits, flags.seesOthers)
+  const showTarget = columns.includes("target")
   const filterProps = { filters, onChange: onFiltersChange, options }
   const empty =
     hits.length === 0 && hasHitFilters(filters) ? (

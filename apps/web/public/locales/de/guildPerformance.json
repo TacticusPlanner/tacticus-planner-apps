@@ -17,8 +17,13 @@
     "seasonLive": "Saison {{season}} · Live",
     "seasonFinal": "Saison {{season}} · Abgeschlossen",
     "updated": "Aktualisiert {{time}}",
-    "refresh": "Raiddaten aktualisieren",
-    "highlightMe": "Mich hervorheben"
+    "refresh": "Raiddaten aktualisieren"
+  },
+  "settings": {
+    "title": "Anzeige",
+    "description": "Auf diesem Gerät gespeichert.",
+    "highlightMe": "Mich hervorheben",
+    "highlightMeHint": "Markiert deine Treffer und deine Zeile bei Schaden und Rangliste. Schalte es aus, bevor du einen Screenshot teilst."
   },
   "access": {
     "whatYouCanSee": "Was du sehen kannst",
@@ -227,7 +232,9 @@
       "between": "{{from}} – {{until}}",
       "since": "Seit {{from}}",
       "until": "Bis {{until}}",
-      "team": "Team mit {{names}}"
+      "team": "Team mit {{names}}",
+      "two": "{{first}}, {{second}}",
+      "more": "{{first}} +{{extra}}"
     }
   },
   "leaderboard": {

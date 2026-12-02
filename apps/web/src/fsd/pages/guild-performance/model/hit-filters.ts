@@ -18,6 +18,58 @@ export type HitFilters = {
   units: readonly string[]
 }
 
+/** A hit list column with a filter. */
+export type HitFilterColumn = "player" | "target" | "time" | "team"
+
+/**
+ * The columns the hit list shows, and so the ones it filters by: Player for someone who sees others' hits
+ * and more than one player, Target for hits on more than one encounter, Team when a hit has units; Time
+ * always.
+ */
+export function hitFilterColumns(
+  hits: readonly GuildRaidHit[],
+  seesOthers: boolean
+): HitFilterColumn[] {
+  const players = new Set(hits.map((hit) => hit.player.playerId)).size
+  const targets = new Set(hits.map((hit) => enemyKey(hit))).size
+  return [
+    ...(seesOthers && players > 1 ? (["player"] as const) : []),
+    ...(targets > 1 ? (["target"] as const) : []),
+    "time",
+    ...(hits.some((hit) => hit.units.length > 0) ? (["team"] as const) : []),
+  ]
+}
+
+/** The filters of the shown columns only: one whose column is hidden (a Target filter once the hits are on
+ * one encounter) no longer narrows the list. */
+export function withinColumns(
+  filters: HitFilters,
+  columns: readonly HitFilterColumn[]
+): HitFilters {
+  return {
+    players: columns.includes("player") ? filters.players : [],
+    targets: columns.includes("target") ? filters.targets : [],
+    from: filters.from,
+    until: filters.until,
+    units: columns.includes("team") ? filters.units : [],
+  }
+}
+
+/** A change made through the shown columns, keeping what the hidden ones stored: a hidden Target pick still
+ * names the encounter in view, so it stays in the URL. */
+export function keepHidden(
+  next: HitFilters,
+  stored: HitFilters,
+  columns: readonly HitFilterColumn[]
+): HitFilters {
+  return {
+    ...next,
+    players: columns.includes("player") ? next.players : stored.players,
+    targets: columns.includes("target") ? next.targets : stored.targets,
+    units: columns.includes("team") ? next.units : stored.units,
+  }
+}
+
 export const EMPTY_HIT_FILTERS: HitFilters = {
   players: [],
   targets: [],

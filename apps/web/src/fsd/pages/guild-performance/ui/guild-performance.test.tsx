@@ -30,7 +30,8 @@ vi.mock("react-i18next", () => ({
       (options && "count" in options
         ? `${key}:${String(options.count)}`
         : key) +
-      (options && "average" in options ? `|${String(options.average)}` : ""),
+      (options && "average" in options ? `|${String(options.average)}` : "") +
+      (options && "column" in options ? `|${String(options.column)}` : ""),
     i18n: { language: "en" },
   }),
 }))
@@ -386,7 +387,12 @@ describe("Damage by level", () => {
     expect(
       await screen.findByText("guildPerformance:damage.hiddenHits:37")
     ).toBeInTheDocument()
-    expect(screen.queryByTestId("gp-player")).not.toBeInTheDocument()
+    // No player filter: the list is the member's own hits.
+    expect(
+      screen.queryByRole("button", {
+        name: "hitFilters.filterBy|hitFilters.column.player",
+      })
+    ).not.toBeInTheDocument()
     expect(
       screen.queryByRole("button", { name: "toolbar.refresh" })
     ).not.toBeInTheDocument()
@@ -469,17 +475,20 @@ describe("Leaderboard and Loops", () => {
     const card = await screen.findByTestId("gp-lb-card")
     expect(within(card).getByText("chips.you")).toBeInTheDocument()
 
+    // A saved preference: in the page's Settings dialog (ui-style-guide rule 3).
     await userEvent.click(
-      screen.getByRole("switch", { name: "toolbar.highlightMe" })
+      screen.getByRole("button", { name: "settings.label" })
     )
+    const highlight = await screen.findByRole("switch", {
+      name: "settings.highlightMe",
+    })
+    await userEvent.click(highlight)
 
     expect(within(card).queryByText("chips.you")).not.toBeInTheDocument()
     expect(within(card).getByText("Kaela")).toBeInTheDocument()
 
     // The choice is remembered on the device: put it back for the other tests.
-    await userEvent.click(
-      screen.getByRole("switch", { name: "toolbar.highlightMe" })
-    )
+    await userEvent.click(highlight)
     expect(within(card).getByText("chips.you")).toBeInTheDocument()
   })
 
@@ -613,7 +622,8 @@ describe("Damage scenarios", () => {
     expect(
       await screen.findByText("guildPerformance:damage.detailCaption")
     ).toBeInTheDocument()
-    expect(screen.queryByTestId("gp-dmg-encounters")).not.toBeInTheDocument()
+    // One encounter: no Target column (the encounters stack shows for a combination only).
+    expect(screen.queryByTestId("gp-dmg-stack")).not.toBeInTheDocument()
   })
 
   it("tells a member they have not hit the selected encounter", async () => {
@@ -790,7 +800,11 @@ describe("Shell scenarios", () => {
     })
     renderAt("/guild/raid/damage?encounter=Legendary:2:0")
 
-    await userEvent.click(await screen.findByTestId("gp-hit-filter-player"))
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "hitFilters.filterBy|hitFilters.column.player",
+      })
+    )
     await userEvent.click(
       await screen.findByRole("checkbox", { name: "Varro" })
     )

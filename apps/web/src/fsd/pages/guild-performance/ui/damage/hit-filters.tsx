@@ -8,13 +8,18 @@ import { Label } from "@workspace/ui/components/label"
 import {
   Popover,
   PopoverContent,
+  PopoverTitle,
   PopoverTrigger,
 } from "@workspace/ui/components/popover"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
+import { characterIcon, mowIcon } from "@workspace/game-catalog"
+import type { UnitId } from "@workspace/game-domain"
+
 import { fmtTime } from "@/entities/guild-raid/performance"
-import { SearchField } from "@/shared/ui"
+import { EncounterIcon } from "@/entities/raid-boss"
+import { EntityIcon, SearchField } from "@/shared/ui"
 
 import {
   EMPTY_HIT_FILTERS,
@@ -24,12 +29,13 @@ import {
 } from "../../model/hit-filters"
 import type { HitFilters } from "../../model/hit-filters"
 import { usePerformanceContext } from "../../model/performance-context"
-import { LIST_KEY } from "./use-hit-filter-options"
+import { LIST_KEY } from "../../model/use-hit-filter-options"
 import type {
   HitFilterColumn,
   HitFilterOptions,
   Option,
-} from "./use-hit-filter-options"
+  OptionIcon,
+} from "../../model/use-hit-filter-options"
 
 /** A search box shows once a list is longer than this. */
 const SEARCH_FROM = 8
@@ -70,7 +76,6 @@ export function HitFilterButton({
             !withLabel && "text-muted-foreground",
             active && "text-primary"
           )}
-          data-testid={`gp-hit-filter-${column}`}
           size={withLabel ? "sm" : "icon-sm"}
           variant={withLabel ? (active ? "secondary" : "outline") : "ghost"}
         >
@@ -119,7 +124,7 @@ function OptionPicker({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-medium">{title}</span>
+        <PopoverTitle>{title}</PopoverTitle>
         {values.length > 0 ? (
           <Button onClick={() => onChange([])} size="xs" variant="ghost">
             {t("hitFilters.clear")}
@@ -175,7 +180,9 @@ function OptionRow({
           id={id}
           onCheckedChange={(next) => onChange(next === true)}
         />
-        {option.icon}
+        {option.icon ? (
+          <OptionIconView icon={option.icon} label={option.label} />
+        ) : null}
         <span className="flex min-w-0 flex-col">
           <span className="truncate text-sm">{option.label}</span>
           {option.detail ? (
@@ -186,6 +193,27 @@ function OptionRow({
         </span>
       </label>
     </li>
+  )
+}
+
+function OptionIconView({ icon, label }: { icon: OptionIcon; label: string }) {
+  if (icon.kind === "encounter")
+    return (
+      <EncounterIcon
+        size="icon-lg"
+        slot={icon.slot}
+        unitSetId={icon.unitSetId}
+      />
+    )
+  const unitId = icon.unitId as UnitId
+  return (
+    <EntityIcon
+      alt=""
+      className="rounded-full bg-muted"
+      fallback={label}
+      size="icon-lg"
+      src={icon.machine ? mowIcon(unitId) : characterIcon(unitId)}
+    />
   )
 }
 
@@ -209,9 +237,7 @@ function TimePicker({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-medium">
-          {t("hitFilters.column.time")}
-        </span>
+        <PopoverTitle>{t("hitFilters.column.time")}</PopoverTitle>
         {filters.from || filters.until ? (
           <Button
             onClick={() => onChange({ ...filters, from: null, until: null })}
@@ -233,7 +259,6 @@ function TimePicker({
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={fromId}>{t("hitFilters.from")}</Label>
         <Input
-          data-testid="gp-hit-filter-from"
           id={fromId}
           onChange={(event) =>
             onChange({ ...filters, from: fromLocalInput(event.target.value) })
@@ -245,7 +270,6 @@ function TimePicker({
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={untilId}>{t("hitFilters.until")}</Label>
         <Input
-          data-testid="gp-hit-filter-until"
           id={untilId}
           onChange={(event) =>
             onChange({ ...filters, until: fromLocalInput(event.target.value) })
@@ -258,14 +282,11 @@ function TimePicker({
   )
 }
 
-/** A chip's words for a list filter: one or two names, else the first and "+N". */
+/** The names a list filter picked, as their labels. */
 function namesOf(values: readonly string[], options: readonly Option[]) {
-  const names = values.map(
+  return values.map(
     (value) => options.find((option) => option.value === value)?.label ?? value
   )
-  return names.length <= 2
-    ? names.join(", ")
-    : `${names.slice(0, 1).join(", ")} +${names.length - 1}`
 }
 
 /**
@@ -326,7 +347,15 @@ export function HitFilterBar({
       continue
     }
     const key = LIST_KEY[column]
-    const names = namesOf(filters[key], options[column])
+    const picked = namesOf(filters[key], options[column])
+    // One or two names, else the first and how many more ("Lion +2").
+    const [first = "", second = ""] = picked
+    const names =
+      picked.length === 1
+        ? first
+        : picked.length === 2
+          ? t("hitFilters.chip.two", { first, second })
+          : t("hitFilters.chip.more", { first, extra: picked.length - 1 })
     chips.push({
       key: column,
       label: column === "team" ? t("hitFilters.chip.team", { names }) : names,

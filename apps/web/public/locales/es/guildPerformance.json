@@ -17,8 +17,13 @@
     "seasonLive": "Temporada {{season}} · En curso",
     "seasonFinal": "Temporada {{season}} · Finalizada",
     "updated": "Actualizado {{time}}",
-    "refresh": "Actualizar los datos de la incursión",
-    "highlightMe": "Resaltarme"
+    "refresh": "Actualizar los datos de la incursión"
+  },
+  "settings": {
+    "title": "Visualización",
+    "description": "Se guarda en este dispositivo.",
+    "highlightMe": "Resaltarme",
+    "highlightMeHint": "Marca tus golpes y tu fila en Daño y Clasificación. Desactívalo antes de compartir una captura."
   },
   "access": {
     "whatYouCanSee": "Qué puedes ver",
@@ -227,7 +232,9 @@
       "between": "{{from}} – {{until}}",
       "since": "Desde {{from}}",
       "until": "Hasta {{until}}",
-      "team": "Equipo con {{names}}"
+      "team": "Equipo con {{names}}",
+      "two": "{{first}}, {{second}}",
+      "more": "{{first}} +{{extra}}"
     }
   },
   "leaderboard": {
