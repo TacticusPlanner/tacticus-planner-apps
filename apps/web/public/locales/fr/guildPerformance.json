@@ -158,14 +158,8 @@
     "copied": "Copié",
     "copyFailed": "Impossible de copier",
     "guildmate": "Membre de la guilde",
-    "encounters": "Rencontres",
     "allEncounters": "Toutes les rencontres",
     "raritySet": "{{rarity}} {{set}}",
-    "hitsAvg_one": "{{count}} frappe · moy. {{average}}",
-    "hitsAvg_other": "{{count}} frappes · moy. {{average}}",
-    "yourHits_one": "{{count}} de vos frappes",
-    "yourHits_other": "{{count}} de vos frappes",
-    "guildAvg": "Moy. de la guilde {{average}}",
     "detailCaption": "{{rarity}} {{set}} · {{slot}}",
     "slot": {
       "boss": "Boss",
@@ -219,7 +213,7 @@
     "until": "Au",
     "showing": "{{shown}} frappes sur {{total}}",
     "none": "Aucune frappe ne correspond à ces filtres.",
-    "listOnly": "Ces filtres réduisent cette liste et sa dispersion ; les chiffres au-dessus couvrent toutes les frappes.",
+    "listOnly": "Ces filtres réduisent cette liste et sa dispersion. Les chiffres au-dessus couvrent toutes les frappes, ou toutes les frappes sur la seule cible choisie.",
     "chip": {
       "between": "{{from}} – {{until}}",
       "since": "Depuis {{from}}",
@@ -362,10 +356,6 @@
       "title": "Totaux de la saison",
       "content": "Toute la saison, quels que soient les filtres. Copiez ici un résumé pour Discord."
     },
-    "dmgEncounters": {
-      "title": "Choisissez une rencontre",
-      "content": "Commencez par Toutes les rencontres ou choisissez un boss ou un prime dans l’ordre du combat."
-    },
     "dmgStats": {
       "title": "La rencontre en un coup d’œil",
       "content": "Frappes, joueurs, la moyenne de la guilde et la meilleure frappe avec son équipe."
@@ -376,7 +366,7 @@
     },
     "dmgHits": {
       "title": "Toutes les frappes",
-      "content": "Triez n’importe quelle colonne. Vos frappes portent une étiquette Vous."
+      "content": "Triez n’importe quelle colonne, ou filtrez par joueur, cible, heure ou équipe. Choisissez une cible pour voir ses propres chiffres au-dessus. Vos frappes portent une étiquette Vous."
     },
     "capture": {
       "title": "Enregistrer comme image",

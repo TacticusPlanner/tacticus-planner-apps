@@ -10,7 +10,6 @@ import type { PerformanceTab } from "../model/performance-context"
 type ShellStep = "season" | "filters" | "access" | "refresh"
 type TabStep =
   | "dmgTotals"
-  | "dmgEncounters"
   | "dmgStats"
   | "dmgSpread"
   | "dmgHits"
@@ -60,7 +59,6 @@ export function useGuildPerformanceTutorial(
       damage: {
         desktop: [
           ...(seesTotals ? [step("gp-dmg-totals", "dmgTotals", true)] : []),
-          step("gp-dmg-encounters", "dmgEncounters", true),
           step("gp-dmg-stats", "dmgStats", true),
           step("gp-dmg-spread", "dmgSpread", true),
           step("gp-dmg-hits", "dmgHits", true),
@@ -68,7 +66,6 @@ export function useGuildPerformanceTutorial(
         ],
         mobile: [
           ...(seesTotals ? [step("gp-dmg-totals", "dmgTotals", true)] : []),
-          step("gp-mobile-encounter-picker", "dmgEncounters", true),
           step("gp-dmg-stats", "dmgStats", true),
           step("gp-dmg-hits", "dmgHits", true),
         ],

@@ -21,8 +21,6 @@ export type PerformanceView = {
   filter: GuildRaidFilterRequest
   /** A guild player id, Whole guild only. */
   player: string | null
-  /** `<Difficulty>:<set>:<encounterIndex>` of the Damage selection, or null for All encounters. */
-  encounter: string | null
   /** The Damage hit list's own filters. */
   hits: HitFilters
 }
@@ -114,7 +112,6 @@ export function parseView(
       kills: kills === "1" ? "Include" : kills === "0" ? "Exclude" : base.kills,
     },
     player: params.get("player") || null,
-    encounter: params.get("encounter") || null,
     hits: parseHitFilters(params),
   }
 }
@@ -143,7 +140,6 @@ export function writeView(
     params.set("kills", filter.kills === "Include" ? "1" : "0")
   }
   if (view.player) params.set("player", view.player)
-  if (view.encounter) params.set("encounter", view.encounter)
   writeHitFilters(params, view.hits)
   return params
 }

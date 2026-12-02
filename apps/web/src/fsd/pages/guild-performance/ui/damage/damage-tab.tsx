@@ -1,12 +1,9 @@
 import { useRef } from "react"
-import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
 import { Copy } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@workspace/ui/components/button"
-import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
-import { cn } from "@workspace/ui/lib/utils"
 
 import {
   displayName,
@@ -34,15 +31,16 @@ import {
   selectHits,
 } from "../../model/damage-view"
 import { applyHitFilters } from "../../model/hit-filters"
-import { byEncounterHighestFirst } from "../../model/leaderboard-view"
 import { EmptyFilter, OwnOnlyNote } from "../performance-states"
 import { HitCardFrame, HitList } from "./hit-table"
 
-/** Damage (spec: guild-performance-damage): totals, an encounter list, and the selection's detail. */
+/**
+ * Damage (spec: guild-performance-damage): totals, then the detail of every encounter in the view, or of
+ * the one encounter the hit list's Target filter picks.
+ */
 export function DamageTab() {
   const { t } = useTranslation("guildPerformance")
   const { summary, view, setView, flags } = usePerformanceContext()
-  const isMobile = useIsMobile()
   const display = useRaidBossDisplay()
   const hitsQuery = useQuery({
     ...guildRaidPerformanceQueries.hits(summary.season, view.filter),
@@ -68,8 +66,12 @@ export function DamageTab() {
     )
   }
 
+  // One picked target shows that encounter's own figures.
+  const [target] = view.hits.targets
   const selected =
-    enemies.find((enemy) => enemyKey(enemy) === view.encounter) ?? null
+    view.hits.targets.length === 1
+      ? (enemies.find((enemy) => enemyKey(enemy) === target) ?? null)
+      : null
   const averages = averagesByEnemy(enemies)
   const ownRow = summary.players?.find((row) => row.player.isCaller) ?? null
 
@@ -77,31 +79,17 @@ export function DamageTab() {
     <div className="flex flex-col gap-4">
       {flags.level === "ownOnly" ? <OwnOnlyNote /> : null}
       {summary.totals ? <TotalsLine totals={summary.totals} /> : null}
-      <div
-        className={cn(
-          "grid gap-4",
-          !isMobile && "grid-cols-[minmax(0,18.75rem)_minmax(0,1fr)]"
-        )}
-      >
-        <EncounterList
-          enemies={enemies.toSorted(byEncounterHighestFirst)}
-          onSelect={(key) => setView({ encounter: key })}
-          ownRow={flags.level === "ownOnly" ? ownRow : null}
-          overall={summary.overall}
-          selected={view.encounter}
-        />
-        <EncounterDetail
-          averages={averages}
-          displayName={(enemy) =>
-            display.encounterName(enemy.unitSetId, enemy.encounterIndex)
-          }
-          enemy={selected}
-          hits={hitsQuery.data?.hits ?? null}
-          hitsLoading={hitsQuery.isPending && flags.seesOwnHits}
-          overall={summary.overall}
-          ownRow={ownRow}
-        />
-      </div>
+      <EncounterDetail
+        averages={averages}
+        displayName={(enemy) =>
+          display.encounterName(enemy.unitSetId, enemy.encounterIndex)
+        }
+        enemy={selected}
+        hits={hitsQuery.data?.hits ?? null}
+        hitsLoading={hitsQuery.isPending && flags.seesOwnHits}
+        overall={summary.overall}
+        ownRow={ownRow}
+      />
     </div>
   )
 }
@@ -175,112 +163,6 @@ function Figure({ label, value }: { label: string; value: string }) {
   )
 }
 
-function EncounterList({
-  enemies,
-  overall,
-  selected,
-  ownRow,
-  onSelect,
-}: {
-  enemies: readonly GuildRaidEnemySummary[]
-  overall: GuildRaidOverall
-  selected: string | null
-  ownRow: GuildRaidPlayerFigures | null
-  onSelect: (key: string | null) => void
-}) {
-  const { t } = useTranslation(["guildPerformance", "progression"])
-  const { locale } = usePerformanceContext()
-  const display = useRaidBossDisplay()
-  const isMobile = useIsMobile()
-  const ownHits = (enemy: GuildRaidEnemySummary) =>
-    ownRow?.enemies.find((row) => enemyKey(row) === enemyKey(enemy))?.hits ?? 0
-
-  const row = (key: string | null, content: ReactNode, indent = false) => (
-    <button
-      aria-current={selected === key ? "true" : undefined}
-      className={cn(
-        "flex min-w-0 items-center gap-2 rounded-lg border interactive-surface p-2 text-left",
-        selected === key
-          ? "border-primary bg-primary/10"
-          : "border-transparent",
-        indent && !isMobile && "ml-6",
-        isMobile && "w-56 shrink-0 border-border"
-      )}
-      key={key ?? "all"}
-      onClick={() => onSelect(key)}
-      type="button"
-    >
-      {content}
-    </button>
-  )
-
-  return (
-    <nav
-      aria-label={t("guildPerformance:damage.encounters")}
-      className={cn(
-        "flex gap-1",
-        isMobile ? "flex-row overflow-x-auto pb-2" : "flex-col"
-      )}
-      data-testid={
-        isMobile ? "gp-mobile-encounter-picker" : "gp-dmg-encounters"
-      }
-    >
-      {row(
-        null,
-        <span className="flex min-w-0 flex-col">
-          <span className="font-medium">
-            {t("guildPerformance:damage.allEncounters")}
-          </span>
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {ownRow
-              ? t("guildPerformance:damage.yourHits", { count: ownRow.hits })
-              : t("guildPerformance:damage.hitsAvg", {
-                  count: overall.hits ?? 0,
-                  average: fmtCompact(overall.averageDamage, locale),
-                })}
-          </span>
-        </span>
-      )}
-      {enemies.map((enemy) =>
-        row(
-          enemyKey(enemy),
-          <>
-            <EncounterIcon
-              size="portrait-sm"
-              slot={enemy.encounterIndex}
-              unitSetId={enemy.unitSetId}
-            />
-            <span className="flex min-w-0 flex-col">
-              <span className="truncate font-medium">
-                {display.encounterName(enemy.unitSetId, enemy.encounterIndex)}
-              </span>
-              <span className="truncate text-xs text-muted-foreground">
-                {t("guildPerformance:damage.raritySet", {
-                  rarity: t(`progression:rarities.${enemy.difficulty}`, {
-                    defaultValue: enemy.difficulty,
-                  }),
-                  set: enemy.set + 1,
-                })}
-              </span>
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {enemy.hits == null
-                  ? t("guildPerformance:damage.guildAvg", {
-                      average: fmtCompact(enemy.averageDamage, locale),
-                    })
-                  : t("guildPerformance:damage.hitsAvg", {
-                      count: ownRow ? ownHits(enemy) : enemy.hits,
-                      average: fmtCompact(enemy.averageDamage, locale),
-                    })}
-              </span>
-            </span>
-          </>,
-          enemy.encounterIndex > 0
-        )
-      )}
-    </nav>
-  )
-}
-
 function EncounterDetail({
   enemy,
   overall,
@@ -310,7 +192,10 @@ function EncounterDetail({
   const own = enemy
     ? (ownRow?.enemies.find((row) => enemyKey(row) === key) ?? null)
     : ownRow
-  const selectedHits = hits ? selectHits(hits, key, view.player) : null
+  // The list keeps every encounter, so its Target filter can widen again; the figures' own hits are the
+  // picked encounter's.
+  const selectedHits = hits ? selectHits(hits, null, view.player) : null
+  const figureHits = selectedHits ? selectHits(selectedHits, key, null) : null
   const listedHits = selectedHits
     ? applyHitFilters(selectedHits, view.hits)
     : null
@@ -355,8 +240,8 @@ function EncounterDetail({
         ]
 
   const hidden =
-    flags.level === "ownAndTotals" && figures.hits != null && selectedHits
-      ? figures.hits - selectedHits.length
+    flags.level === "ownAndTotals" && figures.hits != null && figureHits
+      ? figures.hits - figureHits.length
       : 0
 
   return (

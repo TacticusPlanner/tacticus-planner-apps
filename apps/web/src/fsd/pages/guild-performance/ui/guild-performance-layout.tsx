@@ -347,7 +347,6 @@ function PerformanceToolbar({
                     Number(value) === summary?.seasons[0]?.season
                       ? "latest"
                       : Number(value),
-                  encounter: null,
                 })
               }
               value={seasonValue}

@@ -158,14 +158,8 @@
     "copied": "Copiado",
     "copyFailed": "No se pudo copiar",
     "guildmate": "Compañero de gremio",
-    "encounters": "Encuentros",
     "allEncounters": "Todos los encuentros",
     "raritySet": "{{rarity}} {{set}}",
-    "hitsAvg_one": "{{count}} golpe · media {{average}}",
-    "hitsAvg_other": "{{count}} golpes · media {{average}}",
-    "yourHits_one": "{{count}} de tus golpes",
-    "yourHits_other": "{{count}} de tus golpes",
-    "guildAvg": "Media del gremio {{average}}",
     "detailCaption": "{{rarity}} {{set}} · {{slot}}",
     "slot": {
       "boss": "Jefe",
@@ -219,7 +213,7 @@
     "until": "Hasta",
     "showing": "{{shown}} de {{total}} golpes",
     "none": "Ningún golpe coincide con estos filtros.",
-    "listOnly": "Estos filtros acotan esta lista y su dispersión; las cifras de arriba cubren todos los golpes.",
+    "listOnly": "Estos filtros acotan esta lista y su dispersión. Las cifras de arriba cubren todos los golpes, o todos los golpes al único objetivo elegido.",
     "chip": {
       "between": "{{from}} – {{until}}",
       "since": "Desde {{from}}",
@@ -362,10 +356,6 @@
       "title": "Totales de la temporada",
       "content": "Toda la temporada, digan lo que digan los filtros. Copia aquí un resumen para Discord."
     },
-    "dmgEncounters": {
-      "title": "Elige un encuentro",
-      "content": "Empieza con Todos los encuentros o elige un jefe o prime en orden de combate."
-    },
     "dmgStats": {
       "title": "El encuentro de un vistazo",
       "content": "Golpes, jugadores, la media del gremio y el mejor golpe con su equipo."
@@ -376,7 +366,7 @@
     },
     "dmgHits": {
       "title": "Todos los golpes",
-      "content": "Ordena cualquier columna. Tus golpes llevan una etiqueta Tú."
+      "content": "Ordena cualquier columna o filtra por jugador, objetivo, hora o equipo. Elige un objetivo para ver sus propias cifras arriba. Tus golpes llevan una etiqueta Tú."
     },
     "capture": {
       "title": "Guardar como imagen",

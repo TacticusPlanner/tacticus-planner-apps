@@ -20,7 +20,7 @@ The Guild Raid pages open on Damage with the API's automatic filter for everyone
 - **Who sees each page:** the Raid defaults card lets leaders hide each built Guild Raid page from Officers or Members (with the API change). Leaders and Co-Leaders see every page, everyone sees Your overview, and the guild Overview starts hidden from Members. A hidden page leaves the nav and opens the role's first visible page.
 - **Privacy:** the Raid defaults card sets how many players must have used a team before others see it (1 to 10, default 3) and whether others' top hits are named below Whole guild (with the API change). The Team hidden tooltip and the access notice follow both.
 - **Target column:** the Damage hit table shows a Target column with the encounter's icon, name and rarity whenever its hits cover more than one encounter, and hit cards show the same line.
-- **Hit list filters:** the Damage hit list filters by player, target, time and team (heroes it must hold), in the browser and kept in the URL; the figures above stay unfiltered.
+- **Hit list filters:** the Damage hit list filters by player, target, time and team (heroes it must hold), in the browser and kept in the URL; the figures above stay unfiltered, except that one picked target shows that encounter's figures. The encounter list beside the detail is removed; the Target filter replaces it.
 
 - **Feature flag:** everything Guild Raid sits behind `GuildRaidPerformance` until it ships. With it off, the Damage, Leaderboard and Loops nav entries are hidden, `/guild/raid` falls back to Members, and Guild Settings shows General alone, with no tabs (Raid and Personal fall back to General).
 

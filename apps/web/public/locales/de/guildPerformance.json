@@ -158,14 +158,8 @@
     "copied": "Kopiert",
     "copyFailed": "Kopieren fehlgeschlagen",
     "guildmate": "Gildenmitglied",
-    "encounters": "Begegnungen",
     "allEncounters": "Alle Begegnungen",
     "raritySet": "{{rarity}} {{set}}",
-    "hitsAvg_one": "{{count}} Treffer · Ø {{average}}",
-    "hitsAvg_other": "{{count}} Treffer · Ø {{average}}",
-    "yourHits_one": "{{count}} deiner Treffer",
-    "yourHits_other": "{{count}} deiner Treffer",
-    "guildAvg": "Gilden-Ø {{average}}",
     "detailCaption": "{{rarity}} {{set}} · {{slot}}",
     "slot": {
       "boss": "Boss",
@@ -219,7 +213,7 @@
     "until": "Bis",
     "showing": "{{shown}} von {{total}} Treffern",
     "none": "Keine Treffer passen zu diesen Filtern.",
-    "listOnly": "Diese Filter grenzen diese Liste und ihre Verteilung ein; die Werte oben umfassen alle Treffer.",
+    "listOnly": "Diese Filter grenzen diese Liste und ihre Verteilung ein. Die Werte oben umfassen alle Treffer oder alle Treffer auf das eine gewählte Ziel.",
     "chip": {
       "between": "{{from}} – {{until}}",
       "since": "Seit {{from}}",
@@ -362,10 +356,6 @@
       "title": "Saisonsummen",
       "content": "Die ganze Saison, egal was die Filter sagen. Kopiere hier eine Übersicht für Discord."
     },
-    "dmgEncounters": {
-      "title": "Wähle eine Begegnung",
-      "content": "Beginne mit Alle Begegnungen oder wähle einen Boss oder Prime in Kampfreihenfolge."
-    },
     "dmgStats": {
       "title": "Begegnung auf einen Blick",
       "content": "Treffer, Spieler, Gildendurchschnitt und der beste Treffer mit seinem Team."
@@ -376,7 +366,7 @@
     },
     "dmgHits": {
       "title": "Jeder Treffer",
-      "content": "Sortiere jede Spalte. Deine eigenen Treffer tragen ein Du-Kennzeichen."
+      "content": "Sortiere jede Spalte oder filtere nach Spieler, Ziel, Zeit oder Team. Wähle ein Ziel, um oben seine eigenen Werte zu sehen. Deine eigenen Treffer tragen ein Du-Kennzeichen."
     },
     "capture": {
       "title": "Als Bild speichern",

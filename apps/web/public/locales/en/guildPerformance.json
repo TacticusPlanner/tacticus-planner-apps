@@ -158,14 +158,8 @@
     "copied": "Copied",
     "copyFailed": "Could not copy",
     "guildmate": "Guildmate",
-    "encounters": "Encounters",
     "allEncounters": "All encounters",
     "raritySet": "{{rarity}} {{set}}",
-    "hitsAvg_one": "{{count}} hit · avg {{average}}",
-    "hitsAvg_other": "{{count}} hits · avg {{average}}",
-    "yourHits_one": "{{count}} of your hits",
-    "yourHits_other": "{{count}} of your hits",
-    "guildAvg": "Guild avg {{average}}",
     "detailCaption": "{{rarity}} {{set}} · {{slot}}",
     "slot": {
       "boss": "Boss",
@@ -219,7 +213,7 @@
     "until": "Until",
     "showing": "Showing {{shown}} of {{total}} hits",
     "none": "No hits match these filters.",
-    "listOnly": "These filters narrow this list and its spread; the figures above cover every hit.",
+    "listOnly": "These filters narrow this list and its spread. The figures above cover every hit, or every hit on the one target you picked.",
     "chip": {
       "between": "{{from}} – {{until}}",
       "since": "Since {{from}}",
@@ -362,10 +356,6 @@
       "title": "Season totals",
       "content": "The whole season, whatever the filters say. Copy a summary for Discord here."
     },
-    "dmgEncounters": {
-      "title": "Pick an encounter",
-      "content": "Start with All encounters, or pick a boss or prime in fight order."
-    },
     "dmgStats": {
       "title": "Encounter at a glance",
       "content": "Hits, players, the guild average and the best hit with its team."
@@ -376,7 +366,7 @@
     },
     "dmgHits": {
       "title": "Every hit",
-      "content": "Sort any column. Your own hits carry a You chip."
+      "content": "Sort any column, or filter by player, target, time or team. Pick one target to see its own figures above. Your own hits carry a You chip."
     },
     "capture": {
       "title": "Save as image",

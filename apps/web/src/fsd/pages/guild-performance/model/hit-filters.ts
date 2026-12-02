@@ -40,10 +40,11 @@ const list = (text: string | null) =>
 const instant = (text: string | null) =>
   text && !Number.isNaN(Date.parse(text)) ? new Date(text).toISOString() : null
 
+/** Reads the filters; a link from before the Target filter (`encounter=`) picks that one target. */
 export function parseHitFilters(params: URLSearchParams): HitFilters {
   return {
     players: list(params.get(KEYS.players)),
-    targets: list(params.get(KEYS.targets)),
+    targets: list(params.get(KEYS.targets) ?? params.get("encounter")),
     from: instant(params.get(KEYS.from)),
     until: instant(params.get(KEYS.until)),
     units: list(params.get(KEYS.units)),

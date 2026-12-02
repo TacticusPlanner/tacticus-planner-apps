@@ -1,20 +1,10 @@
-## MODIFIED Requirements
+## REMOVED Requirements
 
 ### Requirement: An encounter list selects what the detail shows
 
-A 300px list SHALL show "All encounters" first and selected by default. Then each boss of the filter follows, the highest set first (Mythic 3, Mythic 2, Mythic 1, Legendary 5, …), with its primes indented under it, left then right. Each row SHALL show the encounter icon (bordered in its slot colour), name, rarity and set, hits, and guild average. Selecting a row SHALL set `encounter` to the enemy's position (`<Difficulty>:<set>:<encounterIndex>`), so two primes with the same unit are two rows. At Own hits only, rows show only the guild average.
+**Reason**: The hit list's Target filter now picks encounters, with each one's icon, so the 300px list beside the detail (and its sideways picker on phones) only took width from the hit table. The design may return in the overviews.
 
-#### Scenario: Prime under its boss
-
-- **GIVEN** a filter with `enc=all` covering Legendary Magnus and its left prime
-- **WHEN** the list is shown
-- **THEN** the left prime's row sits indented under Magnus's row
-
-#### Scenario: Highest set first
-
-- **GIVEN** a filter covering Legendary 4 and 5 and Mythic 1 to 3
-- **WHEN** the list is shown
-- **THEN** the bosses read Mythic 3, Mythic 2, Mythic 1, Legendary 5, Legendary 4 under "All encounters"
+**Migration**: Picking exactly one encounter in the Target filter shows that encounter's detail. A link with `encounter=<Difficulty>:<set>:<encounterIndex>` opens with that encounter as the Target filter.
 
 ## ADDED Requirements
 
@@ -38,7 +28,7 @@ When the selection's hits cover more than one encounter (All encounters, or an e
 
 The Damage hit list SHALL filter in the browser, never changing the summary's figures. The table headers Player, Target, Time and Team SHALL each carry a filter button opening a picker; the card list, which has no headers, SHALL show the same pickers as labelled buttons above the cards. Player SHALL list the players in the selection and show only at Whole guild with more than one player; Target SHALL show only when the selection covers more than one encounter, listing each with its icon; Team SHALL list every hero and Machine of War in the selection with its icon. Player and Target keep a hit by any picked value, Team keeps a hit whose team holds every picked unit, and Time keeps hits completed between "From" and "Until", with "Last 24 hours" and "Last 7 days" shortcuts. A list over 8 choices SHALL have a search box.
 
-While any filter is set, the list SHALL say "Showing N of M hits", show each filtered column as a removable chip, offer "Clear all", and say that the filters narrow the list and its spread while the figures above cover every hit. The spread SHALL show only the listed hits. A filter matching no hit SHALL say so. The filters SHALL be kept in the URL (`hp`, `ht`, `hu`, `from`, `until`), so they survive picking another encounter and a shared link.
+While any filter is set, the list SHALL say "Showing N of M hits", show each filtered column as a removable chip, offer "Clear all", and say that the filters narrow the list and its spread while the figures above cover every hit. The spread SHALL show only the listed hits. A filter matching no hit SHALL say so. The filters SHALL be kept in the URL (`hp`, `ht`, `hu`, `from`, `until`), so they survive a season change and a shared link. When the Target filter picks exactly one encounter, the detail above the list SHALL show that encounter: its icon, name, "Legendary 3 · Boss" caption, its own four stats and best hit, and the list titled "Hits on <name>", by damage. Otherwise the detail SHALL cover every encounter in the view, and the note SHALL say the figures cover every hit, or every hit on the one picked target.
 
 #### Scenario: Filter by a hero
 

@@ -523,33 +523,6 @@ describe("Damage scenarios", () => {
     )
   })
 
-  it("indents a prime under its boss in the encounter list", async () => {
-    api.guild.mockResolvedValue(guild("WholeGuild"))
-    api.summary.mockResolvedValue(
-      summary({
-        enemies: [
-          magnus,
-          {
-            ...magnus,
-            unitSetId: "guildBossMagnusPrimeLeft",
-            encounterType: "SideBoss",
-            encounterIndex: 1,
-            hits: 9,
-            averageDamage: 610_000,
-            topHits: [{ damage: 900_000, units: [], player: varro }],
-          },
-        ],
-      })
-    )
-    renderAt("/guild/raid/damage?enc=all")
-
-    const list = await screen.findByTestId("gp-dmg-encounters")
-    const rows = within(list).getAllByRole("button")
-    expect(rows).toHaveLength(3)
-    expect(rows[1]).not.toHaveClass("ml-6")
-    expect(rows[2]).toHaveClass("ml-6")
-  })
-
   it("adds a Target column when the hits cover more than one encounter", async () => {
     api.guild.mockResolvedValue(guild("WholeGuild"))
     api.hits.mockResolvedValue({
@@ -583,6 +556,17 @@ describe("Damage scenarios", () => {
     ).not.toBeInTheDocument()
   })
 
+  it("shows the encounter's own figures when the Target filter picks one", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    renderAt("/guild/raid/damage?ht=Legendary:2:0")
+
+    // The detail's caption ("Legendary 3 · Boss") shows only for one encounter.
+    expect(
+      await screen.findByText("guildPerformance:damage.detailCaption")
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId("gp-dmg-encounters")).not.toBeInTheDocument()
+  })
+
   it("tells a member they have not hit the selected encounter", async () => {
     api.guild.mockResolvedValue(guild("OwnAndAggregates"))
     const own = summary().players![0]!
@@ -599,17 +583,6 @@ describe("Damage scenarios", () => {
     expect(
       await screen.findByText("guildPerformance:damage.notHitYet")
     ).toBeInTheDocument()
-  })
-
-  it("stacks the encounters as a sideways picker on mobile", async () => {
-    setViewportWidth(390)
-    api.guild.mockResolvedValue(guild("WholeGuild"))
-    renderAt("/guild/raid/damage")
-
-    expect(
-      await screen.findByTestId("gp-mobile-encounter-picker")
-    ).toBeInTheDocument()
-    expect(screen.queryByTestId("gp-dmg-encounters")).not.toBeInTheDocument()
   })
 })
 
@@ -754,9 +727,7 @@ describe("Shell scenarios", () => {
     )
 
     expect(screen.getByTestId("location")).toHaveTextContent("hp=p-2")
-    expect(screen.getByTestId("location")).toHaveTextContent(
-      "encounter=Legendary"
-    )
+    expect(screen.getByTestId("location")).toHaveTextContent("ht=Legendary")
   })
 })
 
