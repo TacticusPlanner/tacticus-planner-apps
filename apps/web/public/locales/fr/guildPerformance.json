@@ -159,6 +159,9 @@
     "copyFailed": "Impossible de copier",
     "guildmate": "Membre de la guilde",
     "allEncounters": "Toutes les rencontres",
+    "namesMore": "{{names}} +{{more}}",
+    "encountersCaption_one": "{{count}} rencontre · {{ranges}}",
+    "encountersCaption_other": "{{count}} rencontres · {{ranges}}",
     "raritySet": "{{rarity}} {{set}}",
     "detailCaption": "{{rarity}} {{set}} · {{slot}}",
     "slot": {

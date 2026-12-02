@@ -159,6 +159,9 @@
     "copyFailed": "Kopieren fehlgeschlagen",
     "guildmate": "Gildenmitglied",
     "allEncounters": "Alle Begegnungen",
+    "namesMore": "{{names}} +{{more}}",
+    "encountersCaption_one": "{{count}} Begegnung · {{ranges}}",
+    "encountersCaption_other": "{{count}} Begegnungen · {{ranges}}",
     "raritySet": "{{rarity}} {{set}}",
     "detailCaption": "{{rarity}} {{set}} · {{slot}}",
     "slot": {

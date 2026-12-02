@@ -159,6 +159,9 @@
     "copyFailed": "No se pudo copiar",
     "guildmate": "Compañero de gremio",
     "allEncounters": "Todos los encuentros",
+    "namesMore": "{{names}} +{{more}}",
+    "encountersCaption_one": "{{count}} encuentro · {{ranges}}",
+    "encountersCaption_other": "{{count}} encuentros · {{ranges}}",
     "raritySet": "{{rarity}} {{set}}",
     "detailCaption": "{{rarity}} {{set}} · {{slot}}",
     "slot": {

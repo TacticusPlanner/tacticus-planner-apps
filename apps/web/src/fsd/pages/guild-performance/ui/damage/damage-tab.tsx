@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Copy } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 
 import {
   displayName,
@@ -21,6 +22,7 @@ import type {
   GuildRaidTotals,
 } from "@/entities/guild-raid/performance"
 import { EncounterIcon, useRaidBossDisplay } from "@/entities/raid-boss"
+import { DIFFICULTIES } from "@/features/guild-raid-filters"
 import { CaptureButton, StatTile } from "@/shared/ui"
 
 import { usePerformanceContext } from "../../model/performance-context"
@@ -31,6 +33,7 @@ import {
   selectHits,
 } from "../../model/damage-view"
 import { applyHitFilters } from "../../model/hit-filters"
+import { byEncounterHighestFirst } from "../../model/leaderboard-view"
 import { EmptyFilter, OwnOnlyNote } from "../performance-states"
 import { HitCardFrame, HitList } from "./hit-table"
 
@@ -72,6 +75,13 @@ export function DamageTab() {
     view.hits.targets.length === 1
       ? (enemies.find((enemy) => enemyKey(enemy) === target) ?? null)
       : null
+  // The header's encounters: the picked targets, else every encounter in the view, highest first.
+  const picked = enemies.filter((enemy) =>
+    view.hits.targets.includes(enemyKey(enemy))
+  )
+  const inView = (picked.length > 1 ? picked : enemies).toSorted(
+    byEncounterHighestFirst
+  )
   const averages = averagesByEnemy(enemies)
   const ownRow = summary.players?.find((row) => row.player.isCaller) ?? null
 
@@ -87,11 +97,83 @@ export function DamageTab() {
         enemy={selected}
         hits={hitsQuery.data?.hits ?? null}
         hitsLoading={hitsQuery.isPending && flags.seesOwnHits}
+        inView={inView}
         overall={summary.overall}
         ownRow={ownRow}
       />
     </div>
   )
+}
+
+/** Up to this many encounter icons overlap in the header; the rest read "+N". */
+const STACK_MAX = 5
+
+/** The encounters in view as overlapping round icons, each named in its tooltip, then "+N". */
+function EncounterStack({
+  enemies,
+}: {
+  enemies: readonly GuildRaidEnemySummary[]
+}) {
+  const shown = enemies.slice(0, STACK_MAX)
+  const more = enemies.length - shown.length
+  return (
+    <span className="flex shrink-0 items-center" data-testid="gp-dmg-stack">
+      {shown.map((enemy, index) => (
+        <span
+          className={cn(
+            "relative rounded-full ring-2 ring-card",
+            index > 0 && "-ml-3"
+          )}
+          key={enemyKey(enemy)}
+          style={{ zIndex: shown.length - index }}
+        >
+          <EncounterIcon
+            size="portrait-sm"
+            slot={enemy.encounterIndex}
+            unitSetId={enemy.unitSetId}
+          />
+        </span>
+      ))}
+      {more > 0 ? (
+        <span className="-ml-2 flex size-portrait-sm items-center justify-center rounded-full bg-muted text-xs font-medium tabular-nums ring-2 ring-card">
+          +{more}
+        </span>
+      ) : null}
+    </span>
+  )
+}
+
+/** Each rarity in view with its sets, highest first: "Mythic 1–2, Legendary 4–5". */
+function setRanges(
+  enemies: readonly GuildRaidEnemySummary[],
+  rarity: (difficulty: GuildRaidEnemySummary["difficulty"]) => string
+) {
+  return DIFFICULTIES.toReversed()
+    .map((difficulty) => {
+      const sets = [
+        ...new Set(
+          enemies
+            .filter((enemy) => enemy.difficulty === difficulty)
+            .map((enemy) => enemy.set + 1)
+        ),
+      ].toSorted((a, b) => a - b)
+      if (sets.length === 0) return null
+      const runs: string[] = []
+      let start = sets[0] ?? 0
+      let end = start
+      for (const set of [...sets.slice(1), Number.NaN]) {
+        if (set === end + 1) {
+          end = set
+          continue
+        }
+        runs.push(start === end ? String(start) : `${start}–${end}`)
+        start = set
+        end = set
+      }
+      return `${rarity(difficulty)} ${runs.join(", ")}`
+    })
+    .filter((part) => part !== null)
+    .join(", ")
 }
 
 function TotalsLine({ totals }: { totals: GuildRaidTotals }) {
@@ -170,9 +252,12 @@ function EncounterDetail({
   hitsLoading,
   averages,
   ownRow,
+  inView,
   displayName: nameOf,
 }: {
   enemy: GuildRaidEnemySummary | null
+  /** Without one picked target: the encounters the header shows. */
+  inView: readonly GuildRaidEnemySummary[]
   overall: GuildRaidOverall
   hits: readonly GuildRaidHit[] | null
   hitsLoading: boolean
@@ -185,9 +270,15 @@ function EncounterDetail({
   const card = useRef<HTMLElement>(null)
   const figures = enemy ?? overall
   const key = enemy ? enemyKey(enemy) : null
+  const names = inView.map(nameOf)
   const title = enemy
     ? nameOf(enemy)
-    : t("guildPerformance:damage.allEncounters")
+    : names.length <= 3
+      ? names.join(", ")
+      : t("guildPerformance:damage.namesMore", {
+          names: names.slice(0, 3).join(", "),
+          more: names.length - 3,
+        })
   const best = figures.topHits?.[0] ?? null
   const own = enemy
     ? (ownRow?.enemies.find((row) => enemyKey(row) === key) ?? null)
@@ -257,7 +348,9 @@ function EncounterDetail({
             slot={enemy.encounterIndex}
             unitSetId={enemy.unitSetId}
           />
-        ) : null}
+        ) : (
+          <EncounterStack enemies={inView} />
+        )}
         <div className="flex min-w-0 flex-col">
           <h2 className="truncate text-lg font-semibold">{title}</h2>
           {enemy ? (
@@ -272,7 +365,18 @@ function EncounterDetail({
                 ),
               })}
             </span>
-          ) : null}
+          ) : (
+            <span className="truncate text-sm text-muted-foreground">
+              {t("guildPerformance:damage.encountersCaption", {
+                count: inView.length,
+                ranges: setRanges(inView, (difficulty) =>
+                  t(`progression:rarities.${difficulty}`, {
+                    defaultValue: difficulty,
+                  })
+                ),
+              })}
+            </span>
+          )}
         </div>
         <span className="ml-auto" data-testid="gp-dmg-capture">
           <CaptureButton

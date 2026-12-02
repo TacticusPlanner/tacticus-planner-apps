@@ -58,6 +58,7 @@ const SAME_AS_ENGLISH = new Set([
   "chips.live",
   "damage.col.comp",
   "damage.detailCaption",
+  "damage.namesMore",
   "damage.raritySet",
   "damage.slot.boss",
   "filters.encounter.All",

@@ -159,6 +159,9 @@
     "copyFailed": "Could not copy",
     "guildmate": "Guildmate",
     "allEncounters": "All encounters",
+    "namesMore": "{{names}} +{{more}}",
+    "encountersCaption_one": "{{count}} encounter · {{ranges}}",
+    "encountersCaption_other": "{{count}} encounters · {{ranges}}",
     "raritySet": "{{rarity}} {{set}}",
     "detailCaption": "{{rarity}} {{set}} · {{slot}}",
     "slot": {
