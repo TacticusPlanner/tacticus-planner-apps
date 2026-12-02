@@ -723,7 +723,7 @@ describe("Shell scenarios", () => {
     expect(screen.queryByTestId("gp-hit-filters")).not.toBeInTheDocument()
   })
 
-  it("makes the figures above follow the filters at Whole guild", async () => {
+  it("makes the figures above follow the filters at Whole guild, comparing picked players with the guild", async () => {
     api.guild.mockResolvedValue(guild("WholeGuild"))
     api.hits.mockResolvedValue({
       season: 114,
@@ -736,6 +736,14 @@ describe("Shell scenarios", () => {
     const stats = screen.getByTestId("gp-dmg-stats")
     expect(within(stats).getAllByText("1")).toHaveLength(2)
     expect(within(stats).getAllByText("1.20M")).toHaveLength(2)
+    // A picked player reads against the guild: 1.2M vs the 1.652M average of both hits, and 2.104M best.
+    expect(
+      within(stats).getByText("guildPerformance:damage.stat.pickedAvg")
+    ).toBeInTheDocument()
+    expect(within(stats).getByText(/−27%/)).toBeInTheDocument()
+    expect(
+      within(stats).getByText("guildPerformance:damage.stat.guildBestCaption")
+    ).toBeInTheDocument()
   })
 
   it("keeps the summary's guild figures between Own hits only and Whole guild", async () => {

@@ -1,4 +1,5 @@
 import { useRef } from "react"
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
 import { Copy } from "lucide-react"
@@ -7,10 +8,14 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import {
+  band,
+  bandTextClass,
   displayName,
   fmtCompact,
   fmtFull,
+  fmtSignedPct,
   guildRaidPerformanceQueries,
+  ratioTo,
   SpreadStrip,
   StatusChip,
 } from "@/entities/guild-raid/performance"
@@ -303,44 +308,87 @@ function EncounterDetail({
   // The list keeps every encounter, so its Target filter can widen again; the summary's own hits are the
   // picked encounter's.
   const figureHits = hits ? selectHits(hits, key) : null
+  // Picked players at Whole guild: their average and best against the guild's, every other filter kept.
+  const picked = view.hits.players
+  const guild =
+    flags.seesOthers && listed && hits && picked.length > 0
+      ? figuresOf(applyHitFilters(hits, { ...view.hits, players: [] }))
+      : null
+  const who =
+    picked.length === 1
+      ? (hits?.find((hit) => hit.player.playerId === picked[0])?.player.label ??
+        t("guildPerformance:damage.guildmate"))
+      : t("guildPerformance:damage.stat.playersCount", {
+          count: picked.length,
+        })
+  const avgRatio =
+    guild && figures.averageDamage != null
+      ? ratioTo(figures.averageDamage, guild.averageDamage)
+      : null
 
-  const stats =
+  const stats: { label: string; value: string; caption?: ReactNode }[] =
     flags.level === "ownOnly"
       ? [
-          [
-            t("guildPerformance:damage.stat.yourHits"),
-            fmtFull(own?.hits ?? 0, locale),
-          ],
-          [
-            t("guildPerformance:damage.stat.yourAvg"),
-            fmtCompact(own?.averageDamage, locale),
-          ],
-          [
-            t("guildPerformance:damage.stat.guildAvg"),
-            fmtCompact(summaryFigures.averageDamage, locale),
-          ],
-          [
-            t("guildPerformance:damage.stat.yourBest"),
-            fmtCompact(own?.maxDamage, locale),
-          ],
+          {
+            label: t("guildPerformance:damage.stat.yourHits"),
+            value: fmtFull(own?.hits ?? 0, locale),
+          },
+          {
+            label: t("guildPerformance:damage.stat.yourAvg"),
+            value: fmtCompact(own?.averageDamage, locale),
+          },
+          {
+            label: t("guildPerformance:damage.stat.guildAvg"),
+            value: fmtCompact(summaryFigures.averageDamage, locale),
+          },
+          {
+            label: t("guildPerformance:damage.stat.yourBest"),
+            value: fmtCompact(own?.maxDamage, locale),
+          },
         ]
       : [
-          [
-            t("guildPerformance:damage.stat.hits"),
-            fmtFull(figures.hits, locale),
-          ],
-          [
-            t("guildPerformance:damage.stat.players"),
-            fmtFull(figures.players, locale),
-          ],
-          [
-            t("guildPerformance:damage.stat.guildAvg"),
-            fmtCompact(figures.averageDamage, locale),
-          ],
-          [
-            t("guildPerformance:damage.stat.best"),
-            fmtCompact(figures.maxDamage, locale),
-          ],
+          {
+            label: t("guildPerformance:damage.stat.hits"),
+            value: fmtFull(figures.hits, locale),
+          },
+          {
+            label: t("guildPerformance:damage.stat.players"),
+            value: fmtFull(figures.players, locale),
+          },
+          guild
+            ? {
+                label: t("guildPerformance:damage.stat.pickedAvg", { who }),
+                value: fmtCompact(figures.averageDamage, locale),
+                caption: (
+                  <>
+                    {t("guildPerformance:damage.stat.guildAvgCaption", {
+                      value: fmtCompact(guild.averageDamage, locale),
+                    })}
+                    {avgRatio == null ? null : (
+                      <span className={bandTextClass[band(avgRatio)]}>
+                        {" · "}
+                        {fmtSignedPct(avgRatio, locale)}
+                      </span>
+                    )}
+                  </>
+                ),
+              }
+            : {
+                label: t("guildPerformance:damage.stat.guildAvg"),
+                value: fmtCompact(figures.averageDamage, locale),
+              },
+          guild
+            ? {
+                label: t("guildPerformance:damage.stat.pickedBest", { who }),
+                value: fmtCompact(figures.maxDamage, locale),
+                caption: t("guildPerformance:damage.stat.guildBestCaption", {
+                  value: fmtCompact(guild.maxDamage, locale),
+                }),
+              }
+            : {
+                label: t("guildPerformance:damage.stat.best"),
+                value: fmtCompact(figures.maxDamage, locale),
+              },
         ]
 
   const hidden =
@@ -403,8 +451,13 @@ function EncounterDetail({
         className="grid grid-cols-2 gap-2 md:grid-cols-4"
         data-testid="gp-dmg-stats"
       >
-        {stats.map(([label, value]) => (
-          <StatTile key={label} label={label} value={value} />
+        {stats.map((stat) => (
+          <StatTile
+            caption={stat.caption}
+            key={stat.label}
+            label={stat.label}
+            value={stat.value}
+          />
         ))}
       </div>
       {best && flags.level !== "ownOnly" ? <BestHit best={best} /> : null}
@@ -421,7 +474,11 @@ function EncounterDetail({
           <div data-testid="gp-dmg-spread">
             <SpreadFor
               averages={averages}
-              average={figures.averageDamage ?? summaryFigures.averageDamage}
+              average={
+                guild?.averageDamage ??
+                figures.averageDamage ??
+                summaryFigures.averageDamage
+              }
               hits={listedHits ?? hits}
             />
           </div>

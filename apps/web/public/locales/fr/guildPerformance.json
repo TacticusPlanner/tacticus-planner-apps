@@ -173,7 +173,13 @@
       "best": "Meilleure frappe",
       "yourHits": "Vos frappes",
       "yourAvg": "Votre moy.",
-      "yourBest": "Votre meilleure"
+      "yourBest": "Votre meilleure",
+      "pickedAvg": "Moy. par frappe · {{who}}",
+      "pickedBest": "Meilleure frappe · {{who}}",
+      "guildAvgCaption": "Guilde {{value}}",
+      "guildBestCaption": "Meilleure de la guilde {{value}}",
+      "playersCount_one": "{{count}} joueur",
+      "playersCount_other": "{{count}} joueurs"
     },
     "bestHit": "Meilleure frappe",
     "confirmToSee": "Vos frappes apparaissent dès qu’un chef confirme votre compte.",

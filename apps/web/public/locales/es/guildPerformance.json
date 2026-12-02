@@ -173,7 +173,13 @@
       "best": "Mejor golpe",
       "yourHits": "Tus golpes",
       "yourAvg": "Tu media",
-      "yourBest": "Tu mejor golpe"
+      "yourBest": "Tu mejor golpe",
+      "pickedAvg": "Media por golpe · {{who}}",
+      "pickedBest": "Mejor golpe · {{who}}",
+      "guildAvgCaption": "Gremio {{value}}",
+      "guildBestCaption": "Mejor del gremio {{value}}",
+      "playersCount_one": "{{count}} jugador",
+      "playersCount_other": "{{count}} jugadores"
     },
     "bestHit": "Mejor golpe",
     "confirmToSee": "Tus golpes aparecen cuando un líder confirme tu cuenta.",

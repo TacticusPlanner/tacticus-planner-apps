@@ -173,7 +173,13 @@
       "best": "Best hit",
       "yourHits": "Your hits",
       "yourAvg": "Your avg",
-      "yourBest": "Your best"
+      "yourBest": "Your best",
+      "pickedAvg": "Avg per hit · {{who}}",
+      "pickedBest": "Best hit · {{who}}",
+      "guildAvgCaption": "Guild {{value}}",
+      "guildBestCaption": "Guild best {{value}}",
+      "playersCount_one": "{{count}} player",
+      "playersCount_other": "{{count}} players"
     },
     "bestHit": "Best hit",
     "confirmToSee": "Your own hits appear once a leader confirms your account.",

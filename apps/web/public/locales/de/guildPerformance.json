@@ -173,7 +173,13 @@
       "best": "Bester Treffer",
       "yourHits": "Deine Treffer",
       "yourAvg": "Dein Ø",
-      "yourBest": "Dein Bestwert"
+      "yourBest": "Dein Bestwert",
+      "pickedAvg": "Ø pro Treffer · {{who}}",
+      "pickedBest": "Bester Treffer · {{who}}",
+      "guildAvgCaption": "Gilde {{value}}",
+      "guildBestCaption": "Gildenbestwert {{value}}",
+      "playersCount_one": "{{count}} Spieler",
+      "playersCount_other": "{{count}} Spieler"
     },
     "bestHit": "Bester Treffer",
     "confirmToSee": "Deine eigenen Treffer erscheinen, sobald ein Anführer dein Konto bestätigt.",
