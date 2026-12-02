@@ -7,6 +7,7 @@ import {
   it,
   vi,
 } from "vitest"
+import userEvent from "@testing-library/user-event"
 import type { i18n as I18n } from "i18next"
 import { I18nextProvider } from "react-i18next"
 import { MemoryRouter, Route, Routes, useLocation } from "react-router"
@@ -1287,6 +1288,12 @@ const rosterSections = () =>
   screen
     .queryAllByTestId("collection-roster-section")
     .map((section) => section.getAttribute("data-faction"))
+const tierSections = (testId: string) =>
+  screen.queryAllByTestId(testId).map((section) => ({
+    tier: section.getAttribute("data-tier"),
+    name: section.getAttribute("aria-label"),
+    count: within(section).getByTestId("collection-tier-count").textContent,
+  }))
 const listedNames = () =>
   [
     ...document.querySelectorAll<HTMLElement>(
@@ -1668,6 +1675,89 @@ describe("CollectionPage faction grouping", () => {
     expect(screen.getByTestId("collection-sign-in-prompt")).toBeInTheDocument()
     expect(screen.getAllByTestId("collection-unowned-tile")).toHaveLength(4)
     expect(factionsShown()).toEqual([])
+  })
+
+  it("splits the list into rarity tiers, then Locked, with Group by Tier", () => {
+    ready(haarkenAhead)
+    renderPage(1280)
+
+    const groupBy = screen.getByRole("radiogroup", { name: "Group by" })
+    fireEvent.click(within(groupBy).getByRole("radio", { name: "Tier" }))
+
+    expect(within(groupBy).getByRole("radio", { name: "Tier" })).toBeChecked()
+    expect(factionsShown()).toEqual([])
+    expect(tierSections("collection-tier-group")).toEqual([
+      { tier: "rarity:Mythic", name: "Mythic", count: "1" },
+      { tier: "rarity:Legendary", name: "Legendary", count: "1" },
+      { tier: "locked", name: "Locked", count: "2" },
+    ])
+    expect(listedNames()).toEqual([
+      "Haarken",
+      "Titus",
+      "Marneus Calgar",
+      "Galatian",
+    ])
+    expect(screen.getAllByTestId("unit-tile-faction")).toHaveLength(4)
+    expect(screen.getByTestId("location")).toHaveTextContent("group=tier")
+  })
+
+  it("names Rank tiers by their rank range in the Roster view and opens units in that order", () => {
+    ready(haarkenAhead)
+    renderPage(1280, "/my-game/collection?group=tier&sort=rank&view=roster")
+
+    expect(tierSections("collection-roster-tier")).toEqual([
+      {
+        tier: "rarity:Mythic",
+        name: "Adamantine I – Adamantine II, Mythic",
+        count: "1",
+      },
+      { tier: "rarity:Epic", name: "Silver II – Gold I, Epic", count: "1" },
+      { tier: "locked", name: "Locked", count: "2" },
+    ])
+    expect(
+      screen.getByRole("region", { name: "Silver II – Gold I, Epic" })
+    ).toHaveTextContent("Titus")
+
+    fireEvent.click(screen.getByRole("link", { name: /^Titus,/ }))
+
+    expect(openedUnit()).toEqual({
+      path: "/library/characters/ultraTitus",
+      origin: {
+        kind: "collection",
+        ids: ["blackHaarken", "ultraTitus", "ultraCalgar"],
+      },
+    })
+  })
+
+  it("lists units as with None under Shards and blocks Tier with the reason", async () => {
+    ready(haarkenAhead)
+    renderPage(1280, "/my-game/collection?group=tier&sort=shards")
+
+    const groupBy = screen.getByRole("radiogroup", { name: "Group by" })
+    const tier = within(groupBy).getByRole("radio", { name: "Tier" })
+    expect(tier).toHaveAttribute("aria-disabled", "true")
+    expect(within(groupBy).getByRole("radio", { name: "None" })).toBeChecked()
+    expect(screen.queryAllByTestId("collection-tier-group")).toHaveLength(0)
+    expect(screen.getByTestId("collection-ungrouped")).toBeInTheDocument()
+
+    await userEvent.hover(tier)
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Tiers follow the Rarity, Rank and Abilities sorts."
+    )
+    // The Tier choice is kept while blocked, so a sort with tiers brings the sections back.
+    expect(screen.getByTestId("location")).toHaveTextContent("group=tier")
+
+    const sort = screen.getByRole("combobox", { name: "Sort: Shards" })
+    sort.focus()
+    fireEvent.keyDown(sort, { key: "Enter" })
+    fireEvent.click(screen.getByRole("option", { name: "Rank" }))
+
+    expect(within(groupBy).getByRole("radio", { name: "Tier" })).toBeChecked()
+    expect(
+      screen
+        .getAllByTestId("collection-tier-group")
+        .map((section) => section.getAttribute("data-tier"))
+    ).toEqual(["rarity:Mythic", "rarity:Epic", "locked"])
   })
 
   it.each([

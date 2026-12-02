@@ -414,6 +414,14 @@
       "catalogErrorBody": "Comprueba tu conexión e inténtalo de nuevo.",
       "retry": "Reintentar",
       "factionOwned": "{{owned}} de {{total}} en tu poder",
+      "tiers": {
+        "rank": "{{from}} – {{to}}",
+        "abilities": "Niveles {{from}}–{{to}}",
+        "mows": "Máquinas de Guerra",
+        "locked": "Bloqueadas",
+        "count_one": "{{count}} unidad",
+        "count_other": "{{count}} unidades"
+      },
       "summaryFiltered": "{{owned}} de {{total}} unidades coincidentes en tu poder",
       "toolbar": {
         "label": "Buscar, ordenar y filtrar unidades",
@@ -432,8 +440,13 @@
         },
         "groupOptions": {
           "none": "Ninguno",
-          "faction": "Facción"
+          "faction": "Facción",
+          "tier": "Nivel"
         },
+        "groupHints": {
+          "tier": "Divide la lista en el tope de cada rareza según el orden: rareza, rango o nivel de habilidad."
+        },
+        "tierNeedsSort": "Los niveles están disponibles para los órdenes Rareza, Rango y Habilidades.",
         "ownedOnly": "Solo desbloqueadas",
         "hideUnownedNeedsRoster": "Para ocultar las unidades no desbloqueadas hace falta una plantilla sincronizada.",
         "filters": "Filtros",

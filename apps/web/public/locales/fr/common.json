@@ -414,6 +414,14 @@
       "catalogErrorBody": "Vérifiez votre connexion et réessayez.",
       "retry": "Réessayer",
       "factionOwned": "{{owned}} possédées sur {{total}}",
+      "tiers": {
+        "rank": "{{from}} – {{to}}",
+        "abilities": "Niveaux {{from}}–{{to}}",
+        "mows": "Machines de guerre",
+        "locked": "Verrouillées",
+        "count_one": "{{count}} unité",
+        "count_other": "{{count}} unités"
+      },
       "summaryFiltered": "{{owned}} unités correspondantes possédées sur {{total}}",
       "toolbar": {
         "label": "Rechercher, trier et filtrer les unités",
@@ -432,8 +440,13 @@
         },
         "groupOptions": {
           "none": "Aucun",
-          "faction": "Faction"
+          "faction": "Faction",
+          "tier": "Palier"
         },
+        "groupHints": {
+          "tier": "Découpe la liste au plafond de chaque rareté selon le tri : rareté, rang ou niveau de capacité."
+        },
+        "tierNeedsSort": "Les paliers sont disponibles pour les tris Rareté, Rang et Capacités.",
         "ownedOnly": "Débloquées uniquement",
         "hideUnownedNeedsRoster": "Masquer les unités non débloquées nécessite un effectif synchronisé.",
         "filters": "Filtres",

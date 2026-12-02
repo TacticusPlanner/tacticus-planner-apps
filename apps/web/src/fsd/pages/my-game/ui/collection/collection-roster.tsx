@@ -9,9 +9,11 @@ import type { CollectionSelection } from "../../model/collection-selection"
 import type {
   CollectionFactionGroup,
   CollectionListedUnit,
+  CollectionTierSection,
 } from "../../model/collection-view"
 import { FactionHeader } from "./faction-header"
 import { SelectableUnit } from "./selectable-unit"
+import { TierSection } from "./tier-section"
 
 // Faction sections flow in equal columns at least 420px wide (the full width when narrower), with
 // the same gaps as the Cards grid.
@@ -104,8 +106,51 @@ export function CollectionRosterList({
   )
 }
 
-const ungroupedRows =
-  "grid gap-x-3 rounded-lg border bg-card px-1 py-1 [grid-template-columns:repeat(auto-fill,minmax(min(26.25rem,100%),1fr))]"
+const flowingRows =
+  "grid gap-x-3 px-1 py-1 [grid-template-columns:repeat(auto-fill,minmax(min(26.25rem,100%),1fr))]"
+const ungroupedRows = cn(flowingRows, "rounded-lg border bg-card")
+
+/**
+ * The Roster view in tier sections: one full-width card per tier, its rows flowing in equal columns
+ * like the ungrouped list, each row showing its faction. One row stays expanded across sections.
+ */
+export function CollectionRosterTiers({
+  sections,
+  origins,
+  selection,
+  alwaysSelectable = false,
+}: {
+  sections: readonly CollectionTierSection[]
+  origins: Record<UnitKind, unknown>
+  selection?: CollectionSelection
+  /** Desktop: every row carries its checkbox, with no select mode (see `SelectableUnit`). */
+  alwaysSelectable?: boolean
+}) {
+  const row = useRosterRow(
+    sections.flatMap((section) => section.units.map((entry) => entry.unit)),
+    origins,
+    selection,
+    alwaysSelectable
+  )
+
+  return (
+    <div className="flex flex-col gap-2.5 sm:gap-3">
+      {sections.map((section) => (
+        <TierSection
+          key={section.id}
+          section={section}
+          testId="collection-roster-tier"
+        >
+          <ul className={cn(flowingRows, hideBottomDivider)}>
+            {section.units.map(({ unit, factionId, factionName }) =>
+              row(unit, { id: factionId, name: factionName })
+            )}
+          </ul>
+        </TierSection>
+      ))}
+    </div>
+  )
+}
 
 const rowKey = (unit: UnitTileUnit) => `${unit.kind}:${unit.unitId}`
 

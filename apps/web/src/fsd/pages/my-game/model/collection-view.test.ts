@@ -450,6 +450,12 @@ describe("buildCollectionView", () => {
   })
 })
 
+const tiers = (view: ReturnType<typeof buildCollectionView>) =>
+  view.tiers.map((section) => ({
+    id: section.id,
+    units: section.units.map((entry) => entry.unit.unitId),
+  }))
+
 describe("buildCollectionView with a query", () => {
   const query = (overrides: Partial<CollectionQuery>): CollectionQuery => ({
     ...defaultCollectionQuery,
@@ -1069,6 +1075,172 @@ describe("buildCollectionView with a query", () => {
         rankUpReady: new Set(["ultraTitus", "ultraCalgar"]),
       })
     ).toEqual(["ultraTitus"])
+  })
+
+  describe("tier grouping", () => {
+    it("splits owned units by rarity, Machines of War among the characters, then unowned units", () => {
+      const view = buildCollectionView(
+        catalog,
+        signedIn({
+          characters: [
+            character("ultraTitus", {
+              progressionIndex: "Legendary:RedFourStars",
+            }),
+            character("blackHaarken", {
+              progressionIndex: "Mythic:ThreeBlueStars",
+            }),
+            character("ultraCalgar", { progressionIndex: "Epic:RedOneStar" }),
+            character("ultraTigurius", {
+              progressionIndex: "Legendary:OneBlueStar",
+            }),
+          ],
+          mows: [mowRecord("ultraDreadnought")],
+          shards: [],
+        }),
+        labels,
+        query({ sort: "rarity", group: "tier" })
+      )
+
+      const sections = tiers(view)
+      expect(sections.slice(0, 3)).toEqual([
+        { id: "rarity:Mythic", units: ["blackHaarken"] },
+        { id: "rarity:Legendary", units: ["ultraTigurius", "ultraTitus"] },
+        { id: "rarity:Epic", units: ["ultraCalgar", "ultraDreadnought"] },
+      ])
+      expect(sections[3]?.id).toBe("locked")
+      expect(sections).toHaveLength(4)
+      expect(view.tiers[0]?.tier).toEqual({ kind: "rarity", rarity: "Mythic" })
+      // Every listed unit is in exactly one section, unowned ones in Locked in the list's order.
+      expect(sections.flatMap((section) => section.units)).toHaveLength(
+        view.units.length
+      )
+      expect(sections.at(-1)?.units).toEqual(
+        view.units
+          .filter((entry) => entry.unit.data.state !== "owned")
+          .map((entry) => entry.unit.unitId)
+      )
+    })
+
+    it("splits by rank at each rarity's rank cap", () => {
+      const view = buildCollectionView(
+        catalog,
+        signedIn({
+          characters: [
+            character("ultraTitus", { rank: "Diamond1" }),
+            character("ultraCalgar", { rank: "Adamantine1" }),
+            character("blackHaarken", { rank: "Gold1" }),
+            character("ultraTigurius", { rank: "Gold2" }),
+            character("eldarAutarch", { rank: "Stone2" }),
+          ],
+          mows: [mowRecord("ultraDreadnought")],
+          shards: [],
+        }),
+        labels,
+        query({ sort: "rank", group: "tier", hideUnowned: true })
+      )
+
+      expect(view.tiers.map((section) => section.tier)).toEqual([
+        {
+          kind: "rank",
+          rarity: "Mythic",
+          from: "Adamantine1",
+          to: "Adamantine2",
+        },
+        { kind: "rank", rarity: "Legendary", from: "Gold2", to: "Diamond3" },
+        { kind: "rank", rarity: "Epic", from: "Silver2", to: "Gold1" },
+        { kind: "rank", rarity: "Common", from: "Stone1", to: "Iron1" },
+        // Machines of War have no rank, so they get their own section.
+        { kind: "mows" },
+      ])
+      expect(tiers(view)[1]?.units).toEqual(["ultraTitus", "ultraTigurius"])
+      expect(tiers(view).at(-1)?.units).toEqual(["ultraDreadnought"])
+    })
+
+    it("splits by ability level at each rarity's ability cap, on the higher level", () => {
+      const view = buildCollectionView(
+        catalog,
+        signedIn({
+          characters: [
+            // Sum 51, but the higher level (50) needs Legendary.
+            character("ultraTitus", { abilities: abilities(50, 1) }),
+            // Sum 60, both within the Epic cap.
+            character("ultraCalgar", { abilities: abilities(30, 30) }),
+            character("blackHaarken", { abilities: abilities(1, 9) }),
+            character("ultraTigurius", { abilities: abilities(8, 8) }),
+          ],
+          // A Machine of War sits among the characters, on its higher level (26, Rare).
+          mows: [
+            mowRecord("ultraDreadnought", {
+              abilities: abilities(20, 26) as unknown as PlayerMow["abilities"],
+            }),
+          ],
+          shards: [],
+        }),
+        labels,
+        query({ sort: "abilities", group: "tier", hideUnowned: true })
+      )
+
+      expect(
+        view.tiers.map((section) => [
+          section.tier,
+          section.units.map((entry) => entry.unit.unitId),
+        ])
+      ).toEqual([
+        [
+          { kind: "abilities", rarity: "Legendary", from: 36, to: 50 },
+          ["ultraTitus"],
+        ],
+        [
+          { kind: "abilities", rarity: "Epic", from: 27, to: 35 },
+          ["ultraCalgar"],
+        ],
+        [
+          { kind: "abilities", rarity: "Rare", from: 18, to: 26 },
+          ["ultraDreadnought"],
+        ],
+        [
+          { kind: "abilities", rarity: "Uncommon", from: 9, to: 17 },
+          ["blackHaarken"],
+        ],
+        [
+          { kind: "abilities", rarity: "Common", from: 1, to: 8 },
+          ["ultraTigurius"],
+        ],
+      ])
+    })
+
+    it("lists units as with None under the Shards and Power sorts", () => {
+      for (const sort of ["shards", "power"] as const) {
+        const view = buildCollectionView(
+          catalog,
+          signedIn({ characters: [character("ultraTitus")], mows: [] }),
+          labels,
+          query({ sort, group: "tier" })
+        )
+        expect(view.query.group).toBe("none")
+        expect(view.tiers).toEqual([])
+      }
+    })
+
+    it("puts every unit in Locked without a roster and builds no tiers for other groupings", () => {
+      const anonymous = buildCollectionView(
+        catalog,
+        { state: "anonymous" },
+        labels,
+        query({ group: "tier" })
+      )
+      expect(tiers(anonymous)).toEqual([
+        {
+          id: "locked",
+          units: anonymous.units.map((entry) => entry.unit.unitId),
+        },
+      ])
+
+      expect(
+        buildCollectionView(catalog, { state: "anonymous" }, labels, query({}))
+          .tiers
+      ).toEqual([])
+    })
   })
 })
 
