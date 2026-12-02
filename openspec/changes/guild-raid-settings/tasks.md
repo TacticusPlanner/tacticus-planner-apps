@@ -78,3 +78,4 @@
 ## 15. Target column
 
 - [x] 15.1 Show a sortable Target column (encounter icon, name, rarity and set) in the Damage hit table, and the same line on hit cards, when the hits cover more than one encounter; "Player" holds only the player; verify the page tests and check the table and cards in the browser
+- [x] 15.2 Give that table the compact team strip (32px portraits overlapping by 12px, 132px) and let it replace the cards from 51rem; verify the team strip test and check the table at an 860px list

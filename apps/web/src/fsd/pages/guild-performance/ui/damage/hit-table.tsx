@@ -33,14 +33,15 @@ const PAGE = 20
 const ROW_REM = 3.25
 /** Below this width the table's columns don't fit next to a full team, so the list shows cards instead. */
 const TABLE_MIN_REM = 48
-/** The same, with the Target column. */
-const TABLE_WITH_TARGET_MIN_REM = 58
+/** The same, with the Target column and the compact 132px team. */
+const TABLE_WITH_TARGET_MIN_REM = 51
 /** The team column is fixed at the full strip's 250px (15.625rem) (handout: Team strips). */
 const GRID =
   "grid grid-cols-[minmax(0,1.6fr)_15.625rem_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.6fr)_minmax(0,1fr)] items-center gap-2"
-/** With a Target column after the player, for hits on more than one encounter. */
+/** With a Target column after the player, for hits on more than one encounter; the team is the compact
+ * stack (132px, 8.25rem). */
 const GRID_WITH_TARGET =
-  "grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_15.625rem_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.6fr)_minmax(0,1fr)] items-center gap-2"
+  "grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_8.25rem_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.6fr)_minmax(0,1fr)] items-center gap-2"
 
 /** Orders hits by encounter: rarity, then set, then boss before its primes. */
 const targetRank = (hit: GuildRaidHit) =>
@@ -379,7 +380,7 @@ function HitRow({
         </span>
       ) : null}
       <span role="cell">
-        <TeamStrip units={hit.units} />
+        <TeamStrip layout={showTarget ? "compact" : "full"} units={hit.units} />
       </span>
       <span className="text-xs text-muted-foreground tabular-nums" role="cell">
         {fmtTime(hit.completedAt, locale)}

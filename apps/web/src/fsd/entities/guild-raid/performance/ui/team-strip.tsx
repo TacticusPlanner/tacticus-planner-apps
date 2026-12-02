@@ -18,9 +18,10 @@ import { useTeamMinimumPlayers } from "../model/team-minimum-players"
 
 /**
  * `full`: the six portraits side by side, 2px apart (250px). `stack`: each overlaps the one before by 16px (160px),
- * the lead hero on top; for places the full strip doesn't fit (handout: Team strips).
+ * the lead hero on top; for places the full strip doesn't fit (handout: Team strips). `compact`: the stack at
+ * 32px, each overlapping by 12px (132px), for a table row that also carries the target.
  */
-export type TeamStripLayout = "full" | "stack"
+export type TeamStripLayout = "full" | "stack" | "compact"
 
 type PortraitData = {
   key: string
@@ -30,7 +31,7 @@ type PortraitData = {
 }
 
 /**
- * A hit's team at the row portrait size (`portrait-sm`, style guide rule 6): its heroes in slot order, then
+ * A hit's team at the row portrait size (`portrait-sm`, style guide rule 6; 32px in `compact`): its heroes in slot order, then
  * its Machine of War, every portrait round. Each portrait is a button named in its tooltip; hover, keyboard focus or a touch lifts
  * it forward, and on touch, sliding across the strip lifts each portrait in turn.
  * `null` units mean the API hid the team (fewer players used it than the guild's team minimum); an empty list means the hit carried no team.
@@ -154,7 +155,8 @@ function Portraits({
               on ? index : current === index ? null : current
             )
           }}
-          overlapped={layout === "stack"}
+          compact={layout === "compact"}
+          overlapped={layout !== "full"}
           portrait={portrait}
           stackOrder={portraits.length - index}
         />
@@ -167,6 +169,7 @@ function Portrait({
   portrait,
   index,
   overlapped,
+  compact,
   lifted,
   stackOrder,
   onLift,
@@ -174,6 +177,7 @@ function Portrait({
   portrait: PortraitData
   index: number
   overlapped: boolean
+  compact: boolean
   lifted: boolean
   /** Higher sits on top; the lead hero is highest. */
   stackOrder: number
@@ -188,7 +192,7 @@ function Portrait({
             "relative inline-flex shrink-0 transition-transform duration-150 outline-none motion-reduce:transition-none",
             "rounded-full",
             overlapped && "ring-2 ring-card",
-            overlapped && index > 0 && "-ml-4",
+            overlapped && index > 0 && (compact ? "-ml-3" : "-ml-4"),
             lifted && "-translate-y-1 scale-108 ring-2 ring-accent"
           )}
           data-portrait={index}
@@ -208,7 +212,7 @@ function Portrait({
             alt=""
             className="rounded-full bg-muted"
             fallback={portrait.name}
-            size="portrait-sm"
+            size={compact ? "icon-lg" : "portrait-sm"}
             src={portrait.src}
           />
         </button>

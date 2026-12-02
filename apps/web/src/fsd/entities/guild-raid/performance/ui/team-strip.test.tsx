@@ -54,6 +54,17 @@ describe("TeamStrip", () => {
     ])
   })
 
+  it("overlaps 32px portraits in the compact layout", () => {
+    render(<TeamStrip layout="compact" units={[...units]} />)
+
+    const buttons = screen.getAllByRole("button")
+    expect(buttons[0]).not.toHaveClass("-ml-3")
+    expect(buttons[1]).toHaveClass("-ml-3")
+    for (const button of buttons) {
+      expect(button.firstElementChild).toHaveClass("size-icon-lg")
+    }
+  })
+
   it("lifts a hovered portrait forward and names it, leaving the others in place", async () => {
     const user = userEvent.setup()
     render(<TeamStrip layout="stack" units={[...units]} />)

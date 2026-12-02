@@ -20,7 +20,7 @@ A 300px list SHALL show "All encounters" first and selected by default. Then eac
 
 ### Requirement: The hit list shows the target when it spans encounters
 
-When the selection's hits cover more than one encounter (All encounters, or an encounter whose filter still spans several), the hit table SHALL show a sortable "Target" column after "Player": the encounter icon (bordered in its slot colour), the encounter name, and its rarity and set. Sorting by it SHALL order by rarity, then set, then the boss before its primes. The "Player" column SHALL hold only the player. A hit card SHALL show the same as a line with a small encounter icon, the name, rarity and set, and the time. With one encounter, which the list's title already names, the table SHALL have no Target column.
+When the selection's hits cover more than one encounter (All encounters, or an encounter whose filter still spans several), the hit table SHALL show a sortable "Target" column after "Player": the encounter icon (bordered in its slot colour), the encounter name, and its rarity and set. Sorting by it SHALL order by rarity, then set, then the boss before its primes. The "Player" column SHALL hold only the player, and the team SHALL be the compact strip: 32px portraits, each overlapping the one before by 12px (132px), so the table fits from 51rem. This is a deliberate exception to the 40px row portrait (style guide rule 6) for this table only; each portrait still lifts and names itself on hover, focus or touch. A hit card SHALL show the same as a line with a small encounter icon, the name, rarity and set, and the time. With one encounter, which the list's title already names, the table SHALL have no Target column.
 
 #### Scenario: All encounters
 
