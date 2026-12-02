@@ -17,7 +17,8 @@
     "seasonLive": "Season {{season}} · Live",
     "seasonFinal": "Season {{season}} · Final",
     "updated": "Updated {{time}}",
-    "refresh": "Refresh raid data"
+    "refresh": "Refresh raid data",
+    "highlightMe": "Highlight me"
   },
   "access": {
     "whatYouCanSee": "What you can see",

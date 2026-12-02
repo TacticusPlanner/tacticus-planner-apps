@@ -24,6 +24,7 @@ import { DIFFICULTIES } from "@/features/guild-raid-filters"
 
 import { usePerformanceContext } from "../../model/performance-context"
 import { enemyKey } from "../../model/damage-view"
+import { useHighlightMe } from "../../model/highlight-me"
 import { hasHitFilters } from "../../model/hit-filters"
 import type { HitFilters } from "../../model/hit-filters"
 import { HitFilterBar, HitFilterButton } from "./hit-filters"
@@ -399,6 +400,7 @@ function HitRow({
 }) {
   const { t } = useTranslation(["guildPerformance", "progression"])
   const { flags, locale } = usePerformanceContext()
+  const highlight = useHighlightMe()
   const display = useRaidBossDisplay()
   const who = displayName(hit.player, flags)
   const ratio = ratioTo(hit.damageDealt, averages.get(enemyKey(hit)))
@@ -413,7 +415,7 @@ function HitRow({
       className={cn(
         showTarget ? GRID_WITH_TARGET : GRID,
         "h-13 border-b px-3 text-sm last:border-b-0",
-        hit.player.isCaller && "bg-primary/10"
+        highlight && hit.player.isCaller && "bg-primary/10"
       )}
       role="row"
       style={style}
@@ -422,7 +424,7 @@ function HitRow({
         <span className="truncate">
           {who.kind === "named" ? who.label : t("damage.guildmate")}
         </span>
-        {who.kind === "named" && who.isCaller ? (
+        {who.kind === "named" && who.isCaller && highlight ? (
           <StatusChip kind="you" />
         ) : null}
         {who.kind === "named" && who.isFormer ? (
@@ -496,6 +498,7 @@ function HitCard({
 }) {
   const { t } = useTranslation(["guildPerformance", "progression"])
   const { flags, locale } = usePerformanceContext()
+  const highlight = useHighlightMe()
   const display = useRaidBossDisplay()
   const who = displayName(hit.player, flags)
   const ratio = ratioTo(hit.damageDealt, averages.get(enemyKey(hit)))
@@ -503,7 +506,7 @@ function HitCard({
     ratio == null ? "text-muted-foreground" : bandTextClass[band(ratio)]
   return (
     <HitCardFrame
-      highlight={hit.player.isCaller}
+      highlight={highlight && hit.player.isCaller}
       team={hit.units}
       text={
         <>
@@ -519,7 +522,7 @@ function HitCard({
             <span className="truncate">
               {who.kind === "named" ? who.label : t("damage.guildmate")}
             </span>
-            {who.kind === "named" && who.isCaller ? (
+            {who.kind === "named" && who.isCaller && highlight ? (
               <StatusChip kind="you" />
             ) : null}
           </span>

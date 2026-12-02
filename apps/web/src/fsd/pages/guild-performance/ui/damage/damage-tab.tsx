@@ -38,6 +38,7 @@ import {
   rarityLines,
   selectHits,
 } from "../../model/damage-view"
+import { useHighlightMe } from "../../model/highlight-me"
 import { applyHitFilters, hasHitFilters } from "../../model/hit-filters"
 import { byEncounterHighestFirst } from "../../model/leaderboard-view"
 import { EmptyFilter, OwnOnlyNote } from "../performance-states"
@@ -515,6 +516,7 @@ function BestHit({
 }) {
   const { t } = useTranslation("guildPerformance")
   const { flags, locale } = usePerformanceContext()
+  const highlight = useHighlightMe()
   const who = displayName(best.player, flags)
   return (
     <HitCardFrame
@@ -532,7 +534,7 @@ function BestHit({
             <span className="truncate">
               {who.kind === "named" ? who.label : t("damage.guildmate")}
             </span>
-            {who.kind === "named" && who.isCaller ? (
+            {who.kind === "named" && who.isCaller && highlight ? (
               <StatusChip kind="you" />
             ) : null}
           </span>
@@ -552,6 +554,7 @@ function SpreadFor({
   averages: Map<string, number>
 }) {
   const { locale } = usePerformanceContext()
+  const highlight = useHighlightMe()
   return (
     <SpreadStrip
       average={average}
@@ -560,7 +563,7 @@ function SpreadFor({
         key: `${hit.completedAt}-${index}`,
         damage: hit.damageDealt,
         encounterAverage: averages.get(enemyKey(hit)) ?? null,
-        isCaller: hit.player.isCaller,
+        isCaller: highlight && hit.player.isCaller,
       }))}
     />
   )

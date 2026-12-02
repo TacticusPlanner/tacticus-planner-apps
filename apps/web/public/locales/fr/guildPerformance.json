@@ -17,7 +17,8 @@
     "seasonLive": "Saison {{season}} · En cours",
     "seasonFinal": "Saison {{season}} · Terminée",
     "updated": "Mis à jour {{time}}",
-    "refresh": "Actualiser les données du raid"
+    "refresh": "Actualiser les données du raid",
+    "highlightMe": "Me mettre en évidence"
   },
   "access": {
     "whatYouCanSee": "Ce que vous pouvez voir",

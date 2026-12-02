@@ -20,6 +20,7 @@ import { EncounterIcon, useRaidBossDisplay } from "@/entities/raid-boss"
 import { CaptureButton, NumberStepper } from "@/shared/ui"
 
 import { usePerformanceContext } from "../../model/performance-context"
+import { useHighlightMe } from "../../model/highlight-me"
 import { enemyKey } from "../../model/damage-view"
 import {
   encounterRows,
@@ -262,6 +263,7 @@ function LeaderboardCard({
 }) {
   const { t } = useTranslation(["guildPerformance", "progression"])
   const { flags, locale } = usePerformanceContext()
+  const highlight = useHighlightMe()
   const display = useRaidBossDisplay()
   const card = useRef<HTMLElement>(null)
   const name = display.encounterName(enemy.unitSetId, enemy.encounterIndex)
@@ -306,7 +308,7 @@ function LeaderboardCard({
       <ol className="flex flex-col gap-1">
         {hits.map((hit, index) => {
           const who = displayName(hit.player, flags)
-          const isCaller = who.kind === "named" && who.isCaller
+          const isCaller = highlight && who.kind === "named" && who.isCaller
           return (
             <li
               className={cn(

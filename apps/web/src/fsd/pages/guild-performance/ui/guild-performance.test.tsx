@@ -462,6 +462,27 @@ describe("Leaderboard and Loops", () => {
     ).toBeInTheDocument()
   })
 
+  it("drops the caller's highlights when Highlight me is off", async () => {
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    renderAt("/guild/raid/leaderboard")
+
+    const card = await screen.findByTestId("gp-lb-card")
+    expect(within(card).getByText("chips.you")).toBeInTheDocument()
+
+    await userEvent.click(
+      screen.getByRole("switch", { name: "toolbar.highlightMe" })
+    )
+
+    expect(within(card).queryByText("chips.you")).not.toBeInTheDocument()
+    expect(within(card).getByText("Kaela")).toBeInTheDocument()
+
+    // The choice is remembered on the device: put it back for the other tests.
+    await userEvent.click(
+      screen.getByRole("switch", { name: "toolbar.highlightMe" })
+    )
+    expect(within(card).getByText("chips.you")).toBeInTheDocument()
+  })
+
   it("names others below Whole guild when the guild shows names", async () => {
     api.guild.mockResolvedValue(guild("OwnAndAggregates"))
     api.settings.mockResolvedValue(

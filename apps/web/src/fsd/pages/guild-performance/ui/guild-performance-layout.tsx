@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
+import { Switch } from "@workspace/ui/components/switch"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { guildQueries } from "@/entities/guild"
@@ -38,7 +39,12 @@ import {
 } from "@/entities/guild-raid/setting"
 import { useGuildRaidStatus } from "@/entities/guild-raid-status"
 import { apiIssue } from "@/shared/api"
-import { formatRelativeTime, useDateLocale, useNow } from "@/shared/lib"
+import {
+  formatRelativeTime,
+  useDateLocale,
+  useNow,
+  useStoredFlag,
+} from "@/shared/lib"
 import { PageToolbar, ToolbarField } from "@/shared/ui"
 import { PageContainer } from "@/widgets/page-container"
 
@@ -52,6 +58,7 @@ import {
   parseView,
   writeView,
 } from "../model/performance-filters"
+import { HIGHLIGHT_ME, HighlightMeContext } from "../model/highlight-me"
 import { DEFAULT_PRIVACY } from "../model/privacy"
 import type { PerformanceView } from "../model/performance-filters"
 import { useGuildPerformanceTutorial } from "./guild-performance.tutorial"
@@ -108,6 +115,7 @@ export function GuildPerformanceLayout() {
       search: location.search,
     }
   }, [location.pathname, location.search, navigate])
+  const [highlightMe, setHighlight] = useStoredFlag(HIGHLIGHT_ME, true)
   const guildQuery = useQuery(guildQueries.current())
   const guild =
     guildQuery.data?.state === "registered" ? guildQuery.data.guild : null
@@ -233,6 +241,11 @@ export function GuildPerformanceLayout() {
         base={base}
         canRefresh={guild.canManageMembers}
         flags={flags}
+        highlightMe={
+          tab === "damage" || tab === "leaderboard"
+            ? { on: highlightMe, set: setHighlight }
+            : null
+        }
         setView={setView}
         summary={summary}
         view={view}
@@ -256,7 +269,7 @@ export function GuildPerformanceLayout() {
           DEFAULT_PRIVACY.teamMinimumPlayers
         }
       >
-        {body}
+        <HighlightMeContext value={highlightMe}>{body}</HighlightMeContext>
       </TeamMinimumPlayersContext>
     </PageContainer>
   )
@@ -269,6 +282,7 @@ function PerformanceToolbar({
   summary,
   flags,
   canRefresh,
+  highlightMe,
 }: {
   base: GuildRaidFilterRequest
   view: PerformanceView
@@ -276,6 +290,8 @@ function PerformanceToolbar({
   summary: GuildRaidSummary | undefined
   flags: RaidAccessFlags
   canRefresh: boolean
+  /** The "Highlight me" switch, on the pages that highlight the caller's hits; null elsewhere. */
+  highlightMe: { on: boolean; set: (on: boolean) => void } | null
 }) {
   const { t } = useTranslation("guildPerformance")
   const queryClient = useQueryClient()
@@ -371,6 +387,18 @@ function PerformanceToolbar({
               filter={view.filter}
               onChange={(filter) => setView({ filter })}
             />
+          ) : null}
+          {highlightMe && summary && !flags.noAccess ? (
+            <ToolbarField
+              label={t("toolbar.highlightMe")}
+              testId="gp-highlight-me"
+            >
+              <Switch
+                aria-label={t("toolbar.highlightMe")}
+                checked={highlightMe.on}
+                onCheckedChange={highlightMe.set}
+              />
+            </ToolbarField>
           ) : null}
         </>
       }

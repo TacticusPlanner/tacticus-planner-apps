@@ -17,7 +17,8 @@
     "seasonLive": "Temporada {{season}} · En curso",
     "seasonFinal": "Temporada {{season}} · Finalizada",
     "updated": "Actualizado {{time}}",
-    "refresh": "Actualizar los datos de la incursión"
+    "refresh": "Actualizar los datos de la incursión",
+    "highlightMe": "Resaltarme"
   },
   "access": {
     "whatYouCanSee": "Qué puedes ver",
