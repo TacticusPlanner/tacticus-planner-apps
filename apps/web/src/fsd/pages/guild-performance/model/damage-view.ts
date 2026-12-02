@@ -36,6 +36,50 @@ export function selectHits(
     : hits.filter((hit) => enemyKey(hit) === encounter)
 }
 
+/** Figures shaped like the summary's, from hits in the browser; the average is null without hits. */
+export type HitFigures = {
+  hits: number
+  players: number
+  averageDamage: number | null
+  maxDamage: number | null
+  topHits: GuildRaidTopHit[]
+}
+
+/**
+ * The figures of `hits` as the summary computes them: the count, distinct players, the mean damage, and the
+ * best hit (ties go to the earlier one) with its team and player.
+ */
+export function figuresOf(hits: readonly GuildRaidHit[]): HitFigures {
+  const best = hits.reduce<GuildRaidHit | null>(
+    (top, hit) =>
+      top === null ||
+      hit.damageDealt > top.damageDealt ||
+      (hit.damageDealt === top.damageDealt && hit.completedAt < top.completedAt)
+        ? hit
+        : top,
+    null
+  )
+  if (best === null) {
+    return {
+      hits: 0,
+      players: 0,
+      averageDamage: null,
+      maxDamage: null,
+      topHits: [],
+    }
+  }
+  return {
+    hits: hits.length,
+    players: new Set(hits.map((hit) => hit.player.playerId)).size,
+    averageDamage:
+      hits.reduce((sum, hit) => sum + hit.damageDealt, 0) / hits.length,
+    maxDamage: best.damageDealt,
+    topHits: [
+      { damage: best.damageDealt, units: best.units, player: best.player },
+    ],
+  }
+}
+
 export type RarityLine = {
   difficulty: GuildRaidDifficulty
   hits: number

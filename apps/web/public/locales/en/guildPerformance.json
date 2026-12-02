@@ -213,7 +213,9 @@
     "until": "Until",
     "showing": "Showing {{shown}} of {{total}} hits",
     "none": "No hits match these filters.",
-    "listOnly": "These filters narrow this list and its spread. The figures above cover every hit, or every hit on the one target you picked.",
+    "followsAll": "The figures above and the spread follow these filters.",
+    "followsOwn": "Your figures and the spread follow these filters; the guild average covers every hit.",
+    "listOnly": "These filters narrow this list and its spread; the guild figures above cover every hit, or every hit on the one target you picked.",
     "chip": {
       "between": "{{from}} – {{until}}",
       "since": "Since {{from}}",

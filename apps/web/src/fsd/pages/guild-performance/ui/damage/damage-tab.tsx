@@ -29,10 +29,11 @@ import { usePerformanceContext } from "../../model/performance-context"
 import {
   averagesByEnemy,
   enemyKey,
+  figuresOf,
   rarityLines,
   selectHits,
 } from "../../model/damage-view"
-import { applyHitFilters } from "../../model/hit-filters"
+import { applyHitFilters, hasHitFilters } from "../../model/hit-filters"
 import { byEncounterHighestFirst } from "../../model/leaderboard-view"
 import { EmptyFilter, OwnOnlyNote } from "../performance-states"
 import { HitCardFrame, HitList } from "./hit-table"
@@ -272,8 +273,15 @@ function EncounterDetail({
   const { t } = useTranslation(["guildPerformance", "progression"])
   const { flags, view, setView, locale } = usePerformanceContext()
   const card = useRef<HTMLElement>(null)
-  const figures = enemy ?? overall
   const key = enemy ? enemyKey(enemy) : null
+  const listedHits = hits ? applyHitFilters(hits, view.hits) : null
+  // Filtered, the figures follow the list where the browser holds the hits they need: every hit at Whole
+  // guild, the caller's own at Own hits only (the guild average stays the summary's). Between those
+  // levels the guild figures stay the summary's.
+  const listed =
+    listedHits && hasHitFilters(view.hits) ? figuresOf(listedHits) : null
+  const summaryFigures = enemy ?? overall
+  const figures = listed && flags.seesOthers ? listed : summaryFigures
   const names = inView.map(nameOf)
   const title = enemy
     ? nameOf(enemy)
@@ -286,13 +294,15 @@ function EncounterDetail({
             more: names.length - 3,
           })
   const best = figures.topHits?.[0] ?? null
-  const own = enemy
-    ? (ownRow?.enemies.find((row) => enemyKey(row) === key) ?? null)
-    : ownRow
-  // The list keeps every encounter, so its Target filter can widen again; the figures' own hits are the
+  const own =
+    listed && flags.level === "ownOnly"
+      ? listed
+      : enemy
+        ? (ownRow?.enemies.find((row) => enemyKey(row) === key) ?? null)
+        : ownRow
+  // The list keeps every encounter, so its Target filter can widen again; the summary's own hits are the
   // picked encounter's.
   const figureHits = hits ? selectHits(hits, key) : null
-  const listedHits = hits ? applyHitFilters(hits, view.hits) : null
 
   const stats =
     flags.level === "ownOnly"
@@ -307,7 +317,7 @@ function EncounterDetail({
           ],
           [
             t("guildPerformance:damage.stat.guildAvg"),
-            fmtCompact(figures.averageDamage, locale),
+            fmtCompact(summaryFigures.averageDamage, locale),
           ],
           [
             t("guildPerformance:damage.stat.yourBest"),
@@ -334,8 +344,8 @@ function EncounterDetail({
         ]
 
   const hidden =
-    flags.level === "ownAndTotals" && figures.hits != null && figureHits
-      ? figures.hits - figureHits.length
+    flags.level === "ownAndTotals" && summaryFigures.hits != null && figureHits
+      ? summaryFigures.hits - figureHits.length
       : 0
 
   return (
@@ -411,7 +421,7 @@ function EncounterDetail({
           <div data-testid="gp-dmg-spread">
             <SpreadFor
               averages={averages}
-              average={figures.averageDamage}
+              average={figures.averageDamage ?? summaryFigures.averageDamage}
               hits={listedHits ?? hits}
             />
           </div>

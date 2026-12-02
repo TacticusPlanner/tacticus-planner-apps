@@ -213,7 +213,9 @@
     "until": "Bis",
     "showing": "{{shown}} von {{total}} Treffern",
     "none": "Keine Treffer passen zu diesen Filtern.",
-    "listOnly": "Diese Filter grenzen diese Liste und ihre Verteilung ein. Die Werte oben umfassen alle Treffer oder alle Treffer auf das eine gewählte Ziel.",
+    "followsAll": "Die Werte oben und die Verteilung folgen diesen Filtern.",
+    "followsOwn": "Deine Werte und die Verteilung folgen diesen Filtern; der Gildendurchschnitt umfasst alle Treffer.",
+    "listOnly": "Diese Filter grenzen diese Liste und die Verteilung ein; die Gildenwerte oben umfassen alle Treffer oder alle Treffer auf das eine gewählte Ziel.",
     "chip": {
       "between": "{{from}} – {{until}}",
       "since": "Seit {{from}}",

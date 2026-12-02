@@ -723,6 +723,31 @@ describe("Shell scenarios", () => {
     expect(screen.queryByTestId("gp-hit-filters")).not.toBeInTheDocument()
   })
 
+  it("makes the figures above follow the filters at Whole guild", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    api.hits.mockResolvedValue({
+      season: 114,
+      filter: summary().filter,
+      hits: [hit(me, 2_104_000), hit(varro, 1_200_000)],
+    })
+    renderAt("/guild/raid/damage?hp=p-2")
+
+    expect(await screen.findByText("hitFilters.followsAll")).toBeInTheDocument()
+    const stats = screen.getByTestId("gp-dmg-stats")
+    expect(within(stats).getAllByText("1")).toHaveLength(2)
+    expect(within(stats).getAllByText("1.20M")).toHaveLength(2)
+  })
+
+  it("keeps the summary's guild figures between Own hits only and Whole guild", async () => {
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    renderAt("/guild/raid/damage?from=2030-01-01T00:00:00.000Z")
+
+    expect(await screen.findByText("hitFilters.listOnly")).toBeInTheDocument()
+    expect(
+      within(screen.getByTestId("gp-dmg-stats")).getByText("38")
+    ).toBeInTheDocument()
+  })
+
   it("filters the hit list by a player picked in the Player column", async () => {
     api.guild.mockResolvedValue(guild("WholeGuild"))
     api.hits.mockResolvedValue({

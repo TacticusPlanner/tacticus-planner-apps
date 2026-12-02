@@ -213,7 +213,9 @@
     "until": "Au",
     "showing": "{{shown}} frappes sur {{total}}",
     "none": "Aucune frappe ne correspond à ces filtres.",
-    "listOnly": "Ces filtres réduisent cette liste et sa dispersion. Les chiffres au-dessus couvrent toutes les frappes, ou toutes les frappes sur la seule cible choisie.",
+    "followsAll": "Les chiffres au-dessus et la dispersion suivent ces filtres.",
+    "followsOwn": "Vos chiffres et la dispersion suivent ces filtres ; la moyenne de la guilde couvre toutes les frappes.",
+    "listOnly": "Ces filtres réduisent cette liste et la dispersion ; les chiffres de la guilde au-dessus couvrent toutes les frappes, ou toutes les frappes sur la seule cible choisie.",
     "chip": {
       "between": "{{from}} – {{until}}",
       "since": "Depuis {{from}}",

@@ -213,7 +213,9 @@
     "until": "Hasta",
     "showing": "{{shown}} de {{total}} golpes",
     "none": "Ningún golpe coincide con estos filtros.",
-    "listOnly": "Estos filtros acotan esta lista y su dispersión. Las cifras de arriba cubren todos los golpes, o todos los golpes al único objetivo elegido.",
+    "followsAll": "Las cifras de arriba y la dispersión siguen estos filtros.",
+    "followsOwn": "Tus cifras y la dispersión siguen estos filtros; la media del gremio cubre todos los golpes.",
+    "listOnly": "Estos filtros acotan esta lista y la dispersión; las cifras del gremio de arriba cubren todos los golpes, o todos los golpes al único objetivo elegido.",
     "chip": {
       "between": "{{from}} – {{until}}",
       "since": "Desde {{from}}",

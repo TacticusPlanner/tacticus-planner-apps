@@ -291,8 +291,14 @@ export function HitFilterBar({
   withButtons: boolean
 }) {
   const { t } = useTranslation("guildPerformance")
-  const { locale } = usePerformanceContext()
+  const { flags, locale } = usePerformanceContext()
   const filtered = hasHitFilters(filters)
+  // Where the figures above follow the filters (see the Damage detail).
+  const note = flags.seesOthers
+    ? "followsAll"
+    : flags.level === "ownOnly"
+      ? "followsOwn"
+      : "listOnly"
   if (!filtered && !withButtons) return null
 
   const chips: { key: string; label: string; clear: () => void }[] = []
@@ -368,7 +374,7 @@ export function HitFilterBar({
             {t("hitFilters.clearAll")}
           </Button>
           <span className="w-full text-xs text-muted-foreground">
-            {t("hitFilters.listOnly")}
+            {t(`hitFilters.${note}`)}
           </span>
         </div>
       ) : null}
