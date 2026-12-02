@@ -1196,6 +1196,15 @@
         "members": "Membres",
         "toggle": "{{page}} pour {{group}}"
       },
+      "privacy": {
+        "title": "Confidentialité",
+        "hint": "Ce que voient les officiers et les membres sur les meilleures frappes des autres quand leur accès est inférieur à Toute la guilde. Les chefs, cochefs et Toute la guilde voient chaque nom et chaque équipe, et chacun voit les siens.",
+        "teamMinimum": "Afficher une équipe dès que ce nombre de joueurs l’a utilisée",
+        "teamMinimumOption": "{{minimum}} joueurs",
+        "everyTeam": "1 joueur (toutes les équipes)",
+        "teamMinimumHint": "S’applique aux meilleures frappes des autres et au détail des équipes.",
+        "showNames": "Afficher les noms sur les meilleures frappes des autres"
+      },
       "filters": {
         "title": "Filtres par défaut"
       },

@@ -40,6 +40,7 @@ export function useSaveGuildRaidSettings() {
         revision: base.revision,
         firstPage: next.firstPage,
         hiddenPages: next.hiddenPages,
+        privacy: next.privacy,
         defaultFilter: next.defaultFilter,
       })
     },

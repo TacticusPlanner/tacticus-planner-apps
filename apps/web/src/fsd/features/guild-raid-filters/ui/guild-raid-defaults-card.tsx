@@ -31,6 +31,7 @@ import {
 } from "@/entities/guild-raid/setting"
 import type {
   GuildRaidPage,
+  GuildRaidPrivacy,
   GuildRaidSettings,
 } from "@/entities/guild-raid/setting"
 import { useRaidBossDisplay } from "@/entities/raid-boss"
@@ -48,8 +49,8 @@ type BossMode = "auto" | "custom"
 
 /**
  * Guild Settings' Raid defaults (spec: guild-raid-settings), for confirmed Leaders and Co-Leaders: the
- * first Guild Raid page per role group, which pages Officers and Members see, and the default filters
- * every Guild Raid page opens with. Each
+ * first Guild Raid page per role group, which pages Officers and Members see, what others' top hits hide
+ * below Whole guild, and the default filters every Guild Raid page opens with. Each
  * field saves as it changes; a failed save puts the stored value back.
  */
 export function GuildRaidDefaultsCard() {
@@ -149,6 +150,10 @@ function DefaultsFields({
             }
           })
         }
+      />
+      <PrivacyFields
+        onChange={(privacy) => change((current) => ({ ...current, privacy }))}
+        privacy={settings.privacy}
       />
       <section className="flex flex-col gap-3">
         <h3 className="text-sm font-medium">
@@ -255,6 +260,84 @@ function PageVisibility({
           ))}
         </tbody>
       </table>
+    </section>
+  )
+}
+
+const TEAM_MINIMUMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const
+
+/**
+ * What callers below Whole guild see on others' top hits: how many players must have used a team before
+ * it shows (1 shows every team; the team breakdown follows it too), and whether the hits are named.
+ */
+function PrivacyFields({
+  privacy,
+  onChange,
+}: {
+  privacy: GuildRaidPrivacy
+  onChange: (privacy: GuildRaidPrivacy) => void
+}) {
+  const { t } = useTranslation()
+  const minimumId = useId()
+  const namesId = useId()
+
+  return (
+    <section className="flex flex-col gap-3" data-testid="guild-raid-privacy">
+      <div className="flex flex-col gap-1">
+        <h3 className="text-sm font-medium">
+          {t("guild.raidDefaults.privacy.title")}
+        </h3>
+        <p className="text-sm text-muted-foreground">
+          {t("guild.raidDefaults.privacy.hint")}
+        </p>
+      </div>
+      <div className="flex max-w-md flex-col gap-1.5">
+        <Label htmlFor={minimumId}>
+          {t("guild.raidDefaults.privacy.teamMinimum")}
+        </Label>
+        <Select
+          onValueChange={(next) => {
+            const teamMinimumPlayers = Number(next)
+            if (teamMinimumPlayers !== privacy.teamMinimumPlayers) {
+              onChange({ ...privacy, teamMinimumPlayers })
+            }
+          }}
+          value={String(privacy.teamMinimumPlayers)}
+        >
+          <SelectTrigger
+            className="w-full"
+            data-testid="guild-raid-team-minimum"
+            id={minimumId}
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent position="popper">
+            {TEAM_MINIMUMS.map((minimum) => (
+              <SelectItem key={minimum} value={String(minimum)}>
+                {minimum === 1
+                  ? t("guild.raidDefaults.privacy.everyTeam")
+                  : t("guild.raidDefaults.privacy.teamMinimumOption", {
+                      minimum,
+                    })}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <p className="text-xs text-muted-foreground">
+          {t("guild.raidDefaults.privacy.teamMinimumHint")}
+        </p>
+      </div>
+      <div className="flex min-h-12 max-w-md items-center justify-between gap-3">
+        <Label htmlFor={namesId}>
+          {t("guild.raidDefaults.privacy.showNames")}
+        </Label>
+        <Switch
+          checked={privacy.showNames}
+          data-testid="guild-raid-show-names"
+          id={namesId}
+          onCheckedChange={(showNames) => onChange({ ...privacy, showNames })}
+        />
+      </div>
     </section>
   )
 }

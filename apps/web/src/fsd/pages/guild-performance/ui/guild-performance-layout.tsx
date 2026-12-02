@@ -24,6 +24,7 @@ import {
   guildRaidPerformanceKeys,
   guildRaidPerformanceQueries,
   raidAccessFlags,
+  TeamMinimumPlayersContext,
 } from "@/entities/guild-raid/performance"
 import type {
   GuildRaidFilterRequest,
@@ -52,6 +53,7 @@ import {
   parseView,
   writeView,
 } from "../model/performance-filters"
+import { DEFAULT_PRIVACY } from "../model/privacy"
 import type { PerformanceView } from "../model/performance-filters"
 import { useGuildPerformanceTutorial } from "./guild-performance.tutorial"
 import { AccessNotice } from "./access-notice"
@@ -110,7 +112,6 @@ export function GuildPerformanceLayout() {
   const guildQuery = useQuery(guildQueries.current())
   const guild =
     guildQuery.data?.state === "registered" ? guildQuery.data.guild : null
-  const flags = guild ? raidAccessFlags(guild.callerRaidAccess) : null
 
   // The guild's default filters are what an omitted filter key means; until they load the page waits,
   // so it never shows the API's automatic view first. A failed read falls back to the automatic filter.
@@ -121,6 +122,12 @@ export function GuildPerformanceLayout() {
   const base: GuildRaidFilterRequest =
     settingsQuery.data?.defaultFilter ?? DEFAULT_FILTER
   const settingsPending = guild !== null && settingsQuery.isPending
+  const flags = guild
+    ? raidAccessFlags(
+        guild.callerRaidAccess,
+        settingsQuery.data?.privacy.showNames
+      )
+    : null
 
   const parsed = parseView(params, base)
   // Other players are Whole guild only: a player pick below it is dropped.
@@ -235,7 +242,11 @@ export function GuildPerformanceLayout() {
         tab={tab}
         view={view}
       />
-      <AccessNotice flags={flags} isLeader={guild.canManageMembers} />
+      <AccessNotice
+        flags={flags}
+        isLeader={guild.canManageMembers}
+        privacy={settingsQuery.data?.privacy ?? DEFAULT_PRIVACY}
+      />
       {summary && !flags.noAccess ? (
         <FilterSummary
           appliedBosses={summary.filter.bosses}
@@ -244,7 +255,14 @@ export function GuildPerformanceLayout() {
           onChange={(filter) => setView({ filter })}
         />
       ) : null}
-      {body}
+      <TeamMinimumPlayersContext
+        value={
+          settingsQuery.data?.privacy.teamMinimumPlayers ??
+          DEFAULT_PRIVACY.teamMinimumPlayers
+        }
+      >
+        {body}
+      </TeamMinimumPlayersContext>
     </PageContainer>
   )
 }

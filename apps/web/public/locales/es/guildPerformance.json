@@ -37,7 +37,8 @@
       "ownHits": "Todos tus golpes",
       "othersHits": "Golpes de otros miembros",
       "othersNames": "Nombres en los mejores golpes de otros",
-      "rareTeams": "Equipos que usaron menos de 3 jugadores",
+      "rareTeams": "Equipos que usaron menos de {{minimum}} jugadores",
+      "allTeams": "Todos los equipos",
       "ownHitsUntilConfirmed": "Tus golpes, hasta que un líder te confirme",
       "averagesToCompare": "Promedios del gremio, para que puedas comparar",
       "totalsAndBest": "Totales y mejores golpes del gremio",
@@ -284,7 +285,7 @@
   },
   "team": {
     "hidden": "Equipo oculto",
-    "hiddenReason": "Equipo oculto: lo usaron menos de 3 jugadores",
+    "hiddenReason": "Equipo oculto: lo usaron menos de {{minimum}} jugadores",
     "none": "Sin equipo registrado",
     "label": "Equipo",
     "hero": "Héroe {{n}}: {{name}}",

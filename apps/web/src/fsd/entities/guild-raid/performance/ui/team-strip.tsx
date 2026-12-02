@@ -14,6 +14,7 @@ import { Lock } from "lucide-react"
 import { EntityIcon, HintTrigger } from "@/shared/ui"
 
 import type { GuildRaidHitUnit } from "../api/guild-raid-performance.api"
+import { useTeamMinimumPlayers } from "../model/team-minimum-players"
 
 /**
  * `full`: the six portraits side by side, 2px apart (250px). `stack`: each overlaps the one before by 16px (160px),
@@ -32,7 +33,7 @@ type PortraitData = {
  * A hit's team at the row portrait size (`portrait-sm`, style guide rule 6): its heroes in slot order, then
  * its Machine of War, every portrait round. Each portrait is a button named in its tooltip; hover, keyboard focus or a touch lifts
  * it forward, and on touch, sliding across the strip lifts each portrait in turn.
- * `null` units mean the API hid the team (fewer than 3 players used it); an empty list means the hit carried no team.
+ * `null` units mean the API hid the team (fewer players used it than the guild's team minimum); an empty list means the hit carried no team.
  */
 export function TeamStrip({
   units,
@@ -217,17 +218,18 @@ function Portrait({
   )
 }
 
-/** A 28px dashed "Team hidden" pill whose hint says why (a team fewer than 3 players used). */
+/** A 28px dashed "Team hidden" pill whose hint says why (a team fewer players used than the guild's minimum). */
 function LockedTeam({ className }: { className?: string }) {
   const { t } = useTranslation("guildPerformance")
+  const reason = t("team.hiddenReason", { minimum: useTeamMinimumPlayers() })
   return (
     <HintTrigger
       className={cn(
         "h-7 gap-1 rounded-full border border-dashed border-border px-2.5 text-xs text-muted-foreground",
         className
       )}
-      hint={t("team.hiddenReason")}
-      label={t("team.hiddenReason")}
+      hint={reason}
+      label={reason}
     >
       <Lock aria-hidden className="size-icon-xs" />
       {t("team.hidden")}

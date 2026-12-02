@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 import { Check, Lock, X } from "lucide-react"
 
 import type { RaidAccessFlags } from "@/entities/guild-raid/performance"
+import type { GuildRaidPrivacy } from "@/entities/guild-raid/setting"
 import { HintTrigger } from "@/shared/ui"
 
 type LineKey =
@@ -11,23 +12,36 @@ type LineKey =
   | "othersHits"
   | "othersNames"
   | "rareTeams"
+  | "allTeams"
   | "ownHitsUntilConfirmed"
   | "averagesToCompare"
   | "totalsAndBest"
   | "nothing"
 
+type Line = { shown: boolean; key: LineKey }
+
+/** What each level shows and hides; names and rare teams follow the guild's privacy settings. */
+const linesFor = (
+  level: RaidAccessFlags["level"],
+  privacy: GuildRaidPrivacy
+): readonly Line[] =>
+  level === "ownAndTotals"
+    ? [
+        { shown: true, key: "totalsAndAverages" },
+        { shown: true, key: "ownHits" },
+        { shown: false, key: "othersHits" },
+        { shown: privacy.showNames, key: "othersNames" },
+        privacy.teamMinimumPlayers > 1
+          ? { shown: false, key: "rareTeams" }
+          : { shown: true, key: "allTeams" },
+      ]
+    : lines[level]
+
 const lines: Record<
-  RaidAccessFlags["level"],
-  readonly { shown: boolean; key: LineKey }[]
+  Exclude<RaidAccessFlags["level"], "ownAndTotals">,
+  readonly Line[]
 > = {
   wholeGuild: [{ shown: true, key: "everything" }],
-  ownAndTotals: [
-    { shown: true, key: "totalsAndAverages" },
-    { shown: true, key: "ownHits" },
-    { shown: false, key: "othersHits" },
-    { shown: false, key: "othersNames" },
-    { shown: false, key: "rareTeams" },
-  ],
   totalsUnconfirmed: [
     { shown: true, key: "totalsAndAverages" },
     { shown: false, key: "ownHitsUntilConfirmed" },
@@ -49,9 +63,11 @@ const lines: Record<
 export function AccessNotice({
   flags,
   isLeader,
+  privacy,
 }: {
   flags: RaidAccessFlags
   isLeader: boolean
+  privacy: GuildRaidPrivacy
 }) {
   const { t } = useTranslation("guildPerformance")
   const level = flags.level
@@ -76,14 +92,16 @@ export function AccessNotice({
         className="text-muted-foreground underline underline-offset-2"
         hint={
           <div className="flex flex-col gap-1">
-            {lines[level].map((line) => (
+            {linesFor(level, privacy).map((line) => (
               <span className="flex items-center gap-1.5" key={line.key}>
                 {line.shown ? (
                   <Check aria-hidden className="size-icon-sm text-band-above" />
                 ) : (
                   <X aria-hidden className="size-icon-sm text-band-below" />
                 )}
-                {t(`access.line.${line.key}`)}
+                {t(`access.line.${line.key}`, {
+                  minimum: privacy.teamMinimumPlayers,
+                })}
               </span>
             ))}
             <span className="text-muted-foreground">{footer}</span>

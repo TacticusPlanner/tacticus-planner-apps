@@ -41,6 +41,7 @@ describe("raidAccessFlags", () => {
       expect(raidAccessFlags(access)).toEqual({
         level,
         seesOthers,
+        seesNames: seesOthers,
         seesTotals,
         seesAverages,
         seesOwnHits,
@@ -67,5 +68,16 @@ describe("displayName", () => {
       isCaller: true,
     })
     expect(displayName(null, flags)).toEqual({ kind: "guildmate" })
+  })
+
+  it("names others below Whole guild when the guild shows names", () => {
+    const flags = raidAccessFlags("OwnAndAggregates", true)
+    expect(flags.seesOthers).toBe(false)
+    expect(displayName(other, flags)).toMatchObject({
+      kind: "named",
+      label: "Varro",
+    })
+    expect(displayName(null, flags)).toEqual({ kind: "guildmate" })
+    expect(raidAccessFlags("None", true).seesNames).toBe(false)
   })
 })

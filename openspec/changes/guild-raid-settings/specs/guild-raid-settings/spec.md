@@ -152,14 +152,14 @@ Guild Settings SHALL show its cards under underline tabs, one route per category
 
 ### Requirement: Leaders choose which Guild Raid pages Officers and Members see
 
-The Raid defaults card SHALL hold "Who sees each page": a row per built Guild Raid page with a checkbox for Officers and one for Members, ticked when that group sees the page, saved as it changes like the card's other fields. Leaders and Co-Leaders SHALL see every page, and Your overview SHALL never be hidden, so it has no row. The guild Overview SHALL be hidden from Members until a leader shows it (the API's default).
+The Raid defaults card SHALL hold "Who sees each page": a row per built Guild Raid page with a switch for Officers and one for Members, on when that group sees the page, saved as it changes like the card's other fields. Leaders and Co-Leaders SHALL see every page, and Your overview SHALL never be hidden, so it has no row. The guild Overview SHALL be hidden from Members until a leader shows it (the API's default).
 
 A page hidden from the caller's role SHALL be left out of the Guild nav once the guild pages have read the settings (the nav never reads them itself), and opening it SHALL send the caller to their role's first visible page, keeping the query. `/guild/raid` SHALL skip a first page that is hidden from the role in the same way. A role that sees no built page SHALL be sent to Guild Members.
 
 #### Scenario: Leader hides Loops from Members
 
 - **GIVEN** a confirmed Leader on Guild Settings › Raid
-- **WHEN** they untick Loops under Members
+- **WHEN** they switch off Loops under Members
 - **THEN** the settings save with `hiddenPages.members` holding `loops`, and a Member no longer has Loops in the Guild nav
 
 #### Scenario: Officer opens a hidden page
@@ -167,3 +167,21 @@ A page hidden from the caller's role SHALL be left out of the Guild nav once the
 - **GIVEN** a guild that hides Damage from Officers
 - **WHEN** an Officer opens `/guild/raid/damage?season=113`
 - **THEN** they land on `/guild/raid/leaderboard?season=113`
+
+### Requirement: Leaders set what others' top hits hide below Whole guild
+
+The Raid defaults card SHALL hold "Privacy", saved as it changes like the card's other fields: "Show a team once this many players used it", a select from "1 player (every team)" to "10 players" (default 3), and a "Show names on others' top hits" switch (default off). The card SHALL say they apply to Officers and Members below Whole guild, and that the team minimum also decides the team breakdown.
+
+Below Whole guild, another player's top hit SHALL show their name when the guild shows names, and "Guildmate" otherwise or when the API leaves the player out. The "Team hidden" tooltip SHALL read "Team hidden: fewer than N players used it" with the guild's minimum. In the access notice's lines, "Names on others' top hits" SHALL be ticked when the guild shows names, and "Teams fewer than N players used" SHALL be crossed out, or replaced by a ticked "Every team" when the minimum is 1. Until the settings load, the page SHALL assume the defaults.
+
+#### Scenario: Leader shows names
+
+- **GIVEN** a confirmed Leader on Guild Settings › Raid
+- **WHEN** they switch on "Show names on others' top hits"
+- **THEN** the settings save with `privacy.showNames` true, and a Member at Own hits and guild totals sees others' names on the Leaderboard
+
+#### Scenario: Leader shows every team
+
+- **GIVEN** a guild whose team minimum is 1
+- **WHEN** a Member opens "What you can see"
+- **THEN** it ticks "Every team" and has no "Teams fewer than N players used" line

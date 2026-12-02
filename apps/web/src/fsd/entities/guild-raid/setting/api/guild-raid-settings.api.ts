@@ -8,6 +8,7 @@ export type GuildRaidSettings = S["GuildRaidSettingsResponse"]
 type GuildRaidDefaultFilter = S["GuildRaidDefaultFilter"]
 export type GuildRaidPage = S["GuildRaidPage"]
 export type GuildRaidFirstPage = S["GuildRaidFirstPage"]
+export type GuildRaidPrivacy = S["GuildRaidPrivacy"]
 export type GuildRaidModifiers = S["GuildRaidModifiersResponse"]
 export type GuildRaidEncounterModifier = S["GuildRaidEncounterModifier"]
 export type GuildRaidModifierChange = {
@@ -22,6 +23,7 @@ export type GuildRaidSettingsChangeRequest = {
   revision: number
   firstPage: GuildRaidFirstPage
   hiddenPages: S["GuildRaidHiddenPages"]
+  privacy: GuildRaidPrivacy
   defaultFilter: GuildRaidDefaultFilter
 }
 

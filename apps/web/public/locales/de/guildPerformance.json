@@ -37,7 +37,8 @@
       "ownHits": "Alle deine eigenen Treffer",
       "othersHits": "Treffer anderer Mitglieder",
       "othersNames": "Namen bei den Spitzentreffern anderer",
-      "rareTeams": "Teams, die weniger als 3 Spieler genutzt haben",
+      "rareTeams": "Teams, die weniger als {{minimum}} Spieler genutzt haben",
+      "allTeams": "Jedes Team",
       "ownHitsUntilConfirmed": "Deine eigenen Treffer, bis ein Anführer dich bestätigt",
       "averagesToCompare": "Gildendurchschnitte, damit du vergleichen kannst",
       "totalsAndBest": "Gildensummen und Bestwerte",
@@ -284,7 +285,7 @@
   },
   "team": {
     "hidden": "Team verborgen",
-    "hiddenReason": "Team verborgen: weniger als 3 Spieler haben es genutzt",
+    "hiddenReason": "Team verborgen: weniger als {{minimum}} Spieler haben es genutzt",
     "none": "Kein Team erfasst",
     "label": "Team",
     "hero": "Held {{n}}: {{name}}",

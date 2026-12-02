@@ -1196,6 +1196,15 @@
         "members": "Mitglieder",
         "toggle": "{{page}} für {{group}}"
       },
+      "privacy": {
+        "title": "Privatsphäre",
+        "hint": "Was Offiziere und Mitglieder bei den Spitzentreffern anderer sehen, wenn ihr Zugriff unter Ganze Gilde liegt. Anführer, Ko-Anführer und Ganze Gilde sehen jeden Namen und jedes Team, und alle sehen ihre eigenen.",
+        "teamMinimum": "Ein Team zeigen, sobald so viele Spieler es genutzt haben",
+        "teamMinimumOption": "{{minimum}} Spieler",
+        "everyTeam": "1 Spieler (jedes Team)",
+        "teamMinimumHint": "Gilt für die Spitzentreffer anderer und die Teamübersicht.",
+        "showNames": "Namen bei den Spitzentreffern anderer zeigen"
+      },
       "filters": {
         "title": "Standardfilter"
       },

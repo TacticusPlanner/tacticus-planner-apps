@@ -69,3 +69,8 @@
 
 - [x] 13.1 Pull the contract with `hiddenPages` and send it on every save; add "Who sees each page" to the Raid defaults card (a checkbox per built page for Officers and Members, no Your overview row) with strings in every locale; verify the card test
 - [x] 13.2 Leave hidden pages out of the Guild nav from the cached settings, send a hidden page and a hidden first page to the role's first visible page (Guild Members when none), and verify the first-page, nav and page tests
+
+## 14. Privacy
+
+- [x] 14.1 Pull the contract with `privacy` and send it on every save; add "Privacy" to the Raid defaults card (team minimum select, show-names switch) with strings in every locale; verify the card test
+- [x] 14.2 Name others below Whole guild when the guild shows names (`seesNames`), give the Team hidden tooltip the guild's minimum, and make the access notice's names and teams lines follow the settings; verify the access, team strip, access notice and Leaderboard tests

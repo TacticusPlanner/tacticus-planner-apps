@@ -18,6 +18,7 @@ The Guild Raid pages open on Damage with the API's automatic filter for everyone
 - **Shared filter pieces:** the boss × rarity grid and the filter body move from `pages/guild-performance` to a new `features/guild-raid-filters`, so Guild Settings can reuse them.
 - **Tour and strings:** Guild Settings' tour gains a step per card. The new strings come in en, de, es and fr.
 - **Who sees each page:** the Raid defaults card lets leaders hide each built Guild Raid page from Officers or Members (with the API change). Leaders and Co-Leaders see every page, everyone sees Your overview, and the guild Overview starts hidden from Members. A hidden page leaves the nav and opens the role's first visible page.
+- **Privacy:** the Raid defaults card sets how many players must have used a team before others see it (1 to 10, default 3) and whether others' top hits are named below Whole guild (with the API change). The Team hidden tooltip and the access notice follow both.
 - **Feature flag:** everything Guild Raid sits behind `GuildRaidPerformance` until it ships. With it off, the Damage, Leaderboard and Loops nav entries are hidden, `/guild/raid` falls back to Members, and Guild Settings shows General alone, with no tabs (Raid and Personal fall back to General).
 
 ## Capabilities

@@ -1196,6 +1196,15 @@
         "members": "Members",
         "toggle": "{{page}} for {{group}}"
       },
+      "privacy": {
+        "title": "Privacy",
+        "hint": "What Officers and Members see on others' top hits when their access is below Whole guild. Leaders, Co-Leaders and Whole guild see every name and team, and everyone sees their own.",
+        "teamMinimum": "Show a team once this many players used it",
+        "teamMinimumOption": "{{minimum}} players",
+        "everyTeam": "1 player (every team)",
+        "teamMinimumHint": "Applies to others' top hits and to the team breakdown.",
+        "showNames": "Show names on others' top hits"
+      },
       "filters": {
         "title": "Default filters"
       },

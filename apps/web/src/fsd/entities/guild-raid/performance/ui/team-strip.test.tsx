@@ -11,19 +11,23 @@ vi.mock("react-i18next", () => ({
         place?: number
         n?: number
         name?: string
+        minimum?: number
       }
     ) =>
       key.startsWith("characters:") || key.startsWith("mows:")
         ? (options?.defaultValue ?? key)
-        : options?.place !== undefined
-          ? `${key}:${options.place}`
-          : options?.name !== undefined
-            ? `${key}:${options.n ?? ""}:${options.name}`
-            : key,
+        : options?.minimum !== undefined
+          ? `${key}:${options.minimum}`
+          : options?.place !== undefined
+            ? `${key}:${options.place}`
+            : options?.name !== undefined
+              ? `${key}:${options.n ?? ""}:${options.name}`
+              : key,
   }),
 }))
 
 import { OutcomeMark, PlacementBadge } from "./markers"
+import { TeamMinimumPlayersContext } from "../model/team-minimum-players"
 import { TeamStrip } from "./team-strip"
 
 const units = [
@@ -97,12 +101,22 @@ describe("TeamStrip", () => {
     document.elementFromPoint = original
   })
 
-  it("shows a locked team when the API hid it", () => {
-    render(<TeamStrip units={null} />)
+  it("shows a locked team when the API hid it, naming the guild's team minimum", () => {
+    const { unmount } = render(<TeamStrip units={null} />)
 
     expect(
-      screen.getByRole("button", { name: "team.hiddenReason" })
+      screen.getByRole("button", { name: "team.hiddenReason:3" })
     ).toHaveTextContent("team.hidden")
+    unmount()
+
+    render(
+      <TeamMinimumPlayersContext value={5}>
+        <TeamStrip units={null} />
+      </TeamMinimumPlayersContext>
+    )
+    expect(
+      screen.getByRole("button", { name: "team.hiddenReason:5" })
+    ).toBeInTheDocument()
   })
 
   it("says so when the hit carried no team", () => {

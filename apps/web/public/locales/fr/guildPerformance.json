@@ -37,7 +37,8 @@
       "ownHits": "Toutes vos frappes",
       "othersHits": "Les frappes des autres membres",
       "othersNames": "Les noms sur les meilleures frappes des autres",
-      "rareTeams": "Les équipes utilisées par moins de 3 joueurs",
+      "rareTeams": "Les équipes utilisées par moins de {{minimum}} joueurs",
+      "allTeams": "Toutes les équipes",
       "ownHitsUntilConfirmed": "Vos frappes, jusqu’à ce qu’un chef vous confirme",
       "averagesToCompare": "Les moyennes de la guilde, pour comparer",
       "totalsAndBest": "Les totaux et meilleures frappes de la guilde",
@@ -284,7 +285,7 @@
   },
   "team": {
     "hidden": "Équipe masquée",
-    "hiddenReason": "Équipe masquée : moins de 3 joueurs l’ont utilisée",
+    "hiddenReason": "Équipe masquée : moins de {{minimum}} joueurs l’ont utilisée",
     "none": "Aucune équipe enregistrée",
     "label": "Équipe",
     "hero": "Héros {{n}} : {{name}}",

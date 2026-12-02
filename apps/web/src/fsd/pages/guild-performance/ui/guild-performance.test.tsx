@@ -205,6 +205,7 @@ function settings(overrides: Record<string, unknown> = {}) {
   return {
     firstPage: { leaders: "overview", members: "yourOverview" },
     hiddenPages: { officers: [], members: ["overview"] },
+    privacy: { teamMinimumPlayers: 3, showNames: false },
     defaultFilter: {
       bosses: null,
       encounters: "Boss",
@@ -455,6 +456,21 @@ describe("Leaderboard and Loops", () => {
     expect(within(card).getByText("Kaela")).toBeInTheDocument()
     expect(within(card).getAllByLabelText("placement.label")).toHaveLength(3)
     expect(within(card).getByText("team.hidden")).toBeInTheDocument()
+  })
+
+  it("names others below Whole guild when the guild shows names", async () => {
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    api.settings.mockResolvedValue(
+      settings({ privacy: { teamMinimumPlayers: 3, showNames: true } })
+    )
+    renderAt("/guild/raid/leaderboard")
+
+    const card = await screen.findByTestId("gp-lb-card")
+    expect(within(card).getByText("Varro")).toBeInTheDocument()
+    // A hit the API left unnamed still reads Guildmate.
+    expect(
+      within(card).getAllByText("guildPerformance:damage.guildmate")
+    ).toHaveLength(1)
   })
 
   it("shows loop cards with outcomes for a member, and the note at Own hits only", async () => {

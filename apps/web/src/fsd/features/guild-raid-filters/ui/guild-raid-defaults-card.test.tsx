@@ -43,6 +43,7 @@ import { GuildRaidDefaultsCard } from "./guild-raid-defaults-card"
 type Settings = {
   firstPage: { leaders: string; members: string }
   hiddenPages: { officers: string[]; members: string[] }
+  privacy: { teamMinimumPlayers: number; showNames: boolean }
   defaultFilter: {
     bosses: { bossId: string; difficulty: string }[] | null
     encounters: string
@@ -57,6 +58,7 @@ type Settings = {
 const stored = (overrides: Partial<Settings> = {}): Settings => ({
   firstPage: { leaders: "overview", members: "yourOverview" },
   hiddenPages: { officers: [], members: ["overview"] },
+  privacy: { teamMinimumPlayers: 3, showNames: false },
   defaultFilter: {
     bosses: null,
     encounters: "Boss",
@@ -137,6 +139,7 @@ describe("GuildRaidDefaultsCard", () => {
         revision: 3,
         firstPage: { leaders: "overview", members: "loops" },
         hiddenPages: stored().hiddenPages,
+        privacy: stored().privacy,
         defaultFilter: stored().defaultFilter,
       })
     )
@@ -172,6 +175,7 @@ describe("GuildRaidDefaultsCard", () => {
       revision: 4,
       firstPage: { leaders: "overview", members: "loops" },
       hiddenPages: stored().hiddenPages,
+      privacy: stored().privacy,
       defaultFilter: { ...stored().defaultFilter, kills: "Include" },
     })
   })
@@ -213,6 +217,34 @@ describe("GuildRaidDefaultsCard", () => {
         })
       )
     )
+  })
+
+  it("saves the team minimum and showing names", async () => {
+    render(<GuildRaidDefaultsCard />)
+
+    await userEvent.click(await screen.findByTestId("guild-raid-team-minimum"))
+    await userEvent.click(
+      await screen.findByRole("option", {
+        name: "guild.raidDefaults.privacy.everyTeam",
+      })
+    )
+    await waitFor(() =>
+      expect(api.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          privacy: { teamMinimumPlayers: 1, showNames: false },
+        })
+      )
+    )
+
+    await userEvent.click(screen.getByTestId("guild-raid-show-names"))
+    await waitFor(() =>
+      expect(api.save).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          privacy: { teamMinimumPlayers: 1, showNames: true },
+        })
+      )
+    )
+    expect(screen.getByTestId("guild-raid-show-names")).toBeChecked()
   })
 
   it("puts the previous value back when a save fails", async () => {

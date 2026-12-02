@@ -37,7 +37,8 @@
       "ownHits": "All your own hits",
       "othersHits": "Other members' hits",
       "othersNames": "Names on others' top hits",
-      "rareTeams": "Teams fewer than 3 players used",
+      "rareTeams": "Teams fewer than {{minimum}} players used",
+      "allTeams": "Every team",
       "ownHitsUntilConfirmed": "Your own hits, until a leader confirms you",
       "averagesToCompare": "Guild averages, so you can compare",
       "totalsAndBest": "Guild totals and best hits",
@@ -284,7 +285,7 @@
   },
   "team": {
     "hidden": "Team hidden",
-    "hiddenReason": "Team hidden: fewer than 3 players used it",
+    "hiddenReason": "Team hidden: fewer than {{minimum}} players used it",
     "none": "No team recorded",
     "label": "Team",
     "hero": "Hero {{n}}: {{name}}",

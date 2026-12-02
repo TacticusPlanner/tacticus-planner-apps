@@ -1804,7 +1804,7 @@ export interface paths {
     }
     /**
      * Summarizes a stored raid season over a filter, as far as the caller's raid access allows.
-     * @description Computed from stored hits at read time; nothing derived is stored. The guild figures and every PI use every hit in the filter; the caller's level only decides which sections and rows come back. Own gets the guild's average per enemy but no other guild figure. A lineup fewer than three players used is never in comps. Never calls the Tacticus API.
+     * @description Computed from stored hits at read time; nothing derived is stored. The guild figures and every PI use every hit in the filter; the caller's level only decides which sections and rows come back. Own gets the guild's average per enemy but no other guild figure. The guild's Raid settings decide whether names show on others' top hits below Whole guild, and how many players must have used a lineup before it is in comps or on others' top hits. Never calls the Tacticus API.
      */
     get: operations["TacticusPlannerApiFeaturesGuildsGetGuildRaidSummaryEndpoint"]
     put?: never
@@ -1823,7 +1823,7 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, and the default filters.
+     * Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, what the summary hides below Whole guild, and the default filters.
      * @description For any linked member, whatever their role, claim or raid access: the defaults while none are stored. Never calls the Tacticus API.
      */
     get: operations["TacticusPlannerApiFeaturesGuildsGetGuildRaidSettingsEndpoint"]
@@ -4895,6 +4895,16 @@ export interface components {
       maximumHp: null | number
       modifiers: components["schemas"]["IReadOnlyListOfGuildRaidModifierStatusResponse"]
     }
+    GuildRaidPrivacy: {
+      /** Format: int32 */
+      teamMinimumPlayers: number
+      showNames: boolean
+    }
+    GuildRaidPrivacyRequest: {
+      /** Format: int32 */
+      teamMinimumPlayers: null | number
+      showNames: null | boolean
+    }
     GuildRaidSeasonRef: {
       /** Format: int32 */
       season: number
@@ -4924,6 +4934,7 @@ export interface components {
     GuildRaidSettingsResponse: {
       firstPage: components["schemas"]["GuildRaidFirstPage"]
       hiddenPages: components["schemas"]["GuildRaidHiddenPages"]
+      privacy: components["schemas"]["GuildRaidPrivacy"]
       defaultFilter: components["schemas"]["GuildRaidDefaultFilter"]
       /** Format: int64 */
       revision: number
@@ -5756,6 +5767,7 @@ export interface components {
       revision: null | number
       firstPage: null | components["schemas"]["GuildRaidFirstPageRequest"]
       hiddenPages: null | components["schemas"]["GuildRaidHiddenPagesRequest"]
+      privacy: null | components["schemas"]["GuildRaidPrivacyRequest"]
       defaultFilter:
         null | components["schemas"]["GuildRaidDefaultFilterRequest"]
     }
@@ -12066,7 +12078,7 @@ export interface operations {
           "application/json": components["schemas"]["GuildRaidSettingsResponse"]
         }
       }
-      /** @description A field is missing or unknown, a hidden page is listed twice for a role group or is Your overview, or the boss pairs are empty, over 40, duplicated or have a blank boss id. */
+      /** @description A field is missing or unknown, a hidden page is listed twice for a role group or is Your overview, the team minimum is outside 1 to 10, or the boss pairs are empty, over 40, duplicated or have a blank boss id. */
       400: {
         headers: {
           [name: string]: unknown

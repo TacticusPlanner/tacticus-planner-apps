@@ -11,6 +11,8 @@ export type RaidAccessFlags = {
   level: RaidAccessLevel
   /** Other players' names and teams. */
   seesOthers: boolean
+  /** Other players' names on top hits: at Whole guild, or below it when the guild shows them. */
+  seesNames: boolean
   /** Guild totals: counts, maxima, best hits, loops. */
   seesTotals: boolean
   /** Guild averages to compare with. */
@@ -29,12 +31,19 @@ const levels: Record<GuildRaidAccess, RaidAccessLevel> = {
   None: "none",
 }
 
-/** Every tab branches on these flags, never on the level's name. */
-export function raidAccessFlags(access: GuildRaidAccess): RaidAccessFlags {
+/**
+ * Every tab branches on these flags, never on the level's name. `showNames` is the guild's Raid setting
+ * that names others' top hits below Whole guild.
+ */
+export function raidAccessFlags(
+  access: GuildRaidAccess,
+  showNames = false
+): RaidAccessFlags {
   const level = levels[access]
   return {
     level,
     seesOthers: level === "wholeGuild",
+    seesNames: level === "wholeGuild" || (showNames && level !== "none"),
     seesTotals:
       level === "wholeGuild" ||
       level === "ownAndTotals" ||
@@ -52,14 +61,14 @@ export type PlayerLabel =
   | { kind: "guildmate" }
 
 /**
- * How a player is shown: their label below Whole guild only when it is the caller, else "Guildmate".
- * A null player (another member's hit the API left unnamed) is a guildmate too.
+ * How a player is shown: their label, except below Whole guild where another player reads "Guildmate"
+ * unless the guild shows names. A null player (another member's hit the API left unnamed) is a guildmate too.
  */
 export function displayName(
   player: GuildRaidPlayerRef | null | undefined,
   flags: RaidAccessFlags
 ): PlayerLabel {
-  if (!player || (!flags.seesOthers && !player.isCaller)) {
+  if (!player || (!flags.seesNames && !player.isCaller)) {
     return { kind: "guildmate" }
   }
   return {

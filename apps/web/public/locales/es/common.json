@@ -1196,6 +1196,15 @@
         "members": "Miembros",
         "toggle": "{{page}} para {{group}}"
       },
+      "privacy": {
+        "title": "Privacidad",
+        "hint": "Lo que ven los oficiales y miembros en los mejores golpes de otros cuando su acceso está por debajo de Todo el gremio. Los líderes, colíderes y Todo el gremio ven cada nombre y equipo, y todos ven los suyos.",
+        "teamMinimum": "Mostrar un equipo cuando lo hayan usado tantos jugadores",
+        "teamMinimumOption": "{{minimum}} jugadores",
+        "everyTeam": "1 jugador (todos los equipos)",
+        "teamMinimumHint": "Se aplica a los mejores golpes de otros y al desglose de equipos.",
+        "showNames": "Mostrar nombres en los mejores golpes de otros"
+      },
       "filters": {
         "title": "Filtros predeterminados"
       },
