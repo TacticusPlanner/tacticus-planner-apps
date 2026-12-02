@@ -14,7 +14,10 @@ export type SpreadPoint = {
 
 /**
  * Every hit as a dot on a 0–max axis, with a dashed line at the guild average, so outliers stand out.
- * Dots are coloured by band against each hit's own encounter average. The data is also in the hit
+ * Dots are coloured by band against each hit's own encounter average, at full opacity so each band
+ * keeps 4.4:1 or more against the track in both themes. While others' dots are on the strip, the
+ * caller's are larger, drawn on top and ringed in the text colour behind a card-coloured gap (the
+ * band colours sit too close to the accent for a coloured ring to show). The data is also in the hit
  * table, so the strip is one labelled image.
  */
 export function SpreadStrip({
@@ -30,6 +33,10 @@ export function SpreadStrip({
 }) {
   const { t } = useTranslation("guildPerformance")
   const max = Math.max(1, ...points.map((point) => point.damage))
+  // Marking the caller only means something beside others' hits.
+  const marksCaller =
+    points.some((point) => point.isCaller) &&
+    points.some((point) => !point.isCaller)
   const position = (value: number) => `${Math.min(100, (value / max) * 100)}%`
 
   return (
@@ -44,15 +51,18 @@ export function SpreadStrip({
       >
         {points.map((point) => {
           const ratio = ratioTo(point.damage, point.encounterAverage)
+          const mine = marksCaller && point.isCaller === true
           return (
             <span
               className={cn(
-                "absolute top-1/2 size-2 -translate-1/2 rounded-full opacity-80",
+                "absolute top-1/2 size-2 -translate-1/2 rounded-full",
                 ratio == null
                   ? "bg-muted-foreground"
                   : bandFillClass[band(ratio)],
-                point.isCaller && "size-3 opacity-100 ring-2 ring-primary"
+                mine &&
+                  "z-10 size-3 ring-2 ring-foreground ring-offset-1 ring-offset-card"
               )}
+              data-caller={mine ? "true" : undefined}
               key={point.key}
               style={{ left: position(point.damage) }}
             />
