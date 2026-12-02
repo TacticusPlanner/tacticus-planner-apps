@@ -192,7 +192,8 @@
     "showAll_other": "Alle {{count}} Treffer anzeigen",
     "loadMore": "Mehr Treffer laden",
     "col": {
-      "player": "Spieler · Ziel",
+      "player": "Spieler",
+      "target": "Ziel",
       "comp": "Team",
       "time": "Zeit",
       "damage": "Schaden",

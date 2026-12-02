@@ -19,12 +19,13 @@ import {
   TeamStrip,
 } from "@/entities/guild-raid/performance"
 import type { GuildRaidHit } from "@/entities/guild-raid/performance"
-import { useRaidBossDisplay } from "@/entities/raid-boss"
+import { EncounterIcon, useRaidBossDisplay } from "@/entities/raid-boss"
+import { DIFFICULTIES } from "@/features/guild-raid-filters"
 
 import { usePerformanceContext } from "../../model/performance-context"
 import { enemyKey } from "../../model/damage-view"
 
-type SortKey = "player" | "time" | "damage" | "vsAvg" | "hp"
+type SortKey = "player" | "target" | "time" | "damage" | "vsAvg" | "hp"
 type Sort = { key: SortKey; descending: boolean }
 
 const TOP = 10
@@ -32,13 +33,24 @@ const PAGE = 20
 const ROW_REM = 3.25
 /** Below this width the table's columns don't fit next to a full team, so the list shows cards instead. */
 const TABLE_MIN_REM = 48
+/** The same, with the Target column. */
+const TABLE_WITH_TARGET_MIN_REM = 58
 /** The team column is fixed at the full strip's 250px (15.625rem) (handout: Team strips). */
 const GRID =
   "grid grid-cols-[minmax(0,1.6fr)_15.625rem_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.6fr)_minmax(0,1fr)] items-center gap-2"
+/** With a Target column after the player, for hits on more than one encounter. */
+const GRID_WITH_TARGET =
+  "grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_15.625rem_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.6fr)_minmax(0,1fr)] items-center gap-2"
+
+/** Orders hits by encounter: rarity, then set, then boss before its primes. */
+const targetRank = (hit: GuildRaidHit) =>
+  (DIFFICULTIES.indexOf(hit.difficulty) * 1000 + hit.set) * 10 +
+  hit.encounterIndex
 
 /**
  * The selection's hits. All encounters: every hit, newest first, virtualised. One encounter: by damage,
- * the top 10 and "Show all N hits". Every column but the team sorts. Phones, and a list too narrow for the table, show cards instead.
+ * the top 10 and "Show all N hits". Hits on more than one encounter get a Target column with the
+ * encounter's icon. Every column but the team sorts. Phones, and a list too narrow for the table, show cards instead.
  */
 export function HitList({
   hits,
@@ -54,7 +66,14 @@ export function HitList({
   const { t } = useTranslation("guildPerformance")
   const isMobile = useIsMobile()
   const [list, setList] = useState<HTMLDivElement | null>(null)
-  const fitsTable = useFitsWidth(list, TABLE_MIN_REM * 16)
+  const showTarget = useMemo(
+    () => new Set(hits.map((hit) => enemyKey(hit))).size > 1,
+    [hits]
+  )
+  const fitsTable = useFitsWidth(
+    list,
+    (showTarget ? TABLE_WITH_TARGET_MIN_REM : TABLE_MIN_REM) * 16
+  )
   const [sort, setSort] = useState<Sort>(
     byDamage
       ? { key: "damage", descending: true }
@@ -68,6 +87,8 @@ export function HitList({
       switch (sort.key) {
         case "player":
           return hit.player.label ?? ""
+        case "target":
+          return targetRank(hit)
         case "time":
           return hit.completedAt
         case "damage":
@@ -100,6 +121,7 @@ export function HitList({
             averages={averages}
             hit={hit}
             key={`${hit.completedAt}-${index}`}
+            showTarget={showTarget}
           />
         ))}
         {shown < sorted.length ? (
@@ -130,9 +152,12 @@ export function HitList({
           setSort((current) => ({
             key,
             descending:
-              current.key === key ? !current.descending : key !== "player",
+              current.key === key
+                ? !current.descending
+                : key !== "player" && key !== "target",
           }))
         }
+        showTarget={showTarget}
         sort={sort}
         virtual={!byDamage}
       />
@@ -169,12 +194,14 @@ function HitGrid({
   sort,
   onSort,
   virtual,
+  showTarget,
 }: {
   hits: readonly GuildRaidHit[]
   averages: Map<string, number>
   sort: Sort
   onSort: (key: SortKey) => void
   virtual: boolean
+  showTarget: boolean
 }) {
   const { t } = useTranslation("guildPerformance")
   const scroller = useRef<HTMLDivElement>(null)
@@ -234,8 +261,15 @@ function HitGrid({
       className="rounded-lg border"
       role="table"
     >
-      <div className={cn(GRID, "border-b bg-muted/50 px-3 py-2")} role="row">
+      <div
+        className={cn(
+          showTarget ? GRID_WITH_TARGET : GRID,
+          "border-b bg-muted/50 px-3 py-2"
+        )}
+        role="row"
+      >
         {header("player", t("damage.col.player"))}
+        {showTarget ? header("target", t("damage.col.target")) : null}
         {header(null, t("damage.col.comp"))}
         {header("time", t("damage.col.time"))}
         {header("damage", t("damage.col.damage"), true)}
@@ -256,6 +290,7 @@ function HitGrid({
                 hit={hit}
                 key={row.key}
                 rowIndex={row.index + 2}
+                showTarget={showTarget}
                 style={
                   virtual
                     ? {
@@ -281,13 +316,15 @@ function HitRow({
   averages,
   style,
   rowIndex,
+  showTarget,
 }: {
   hit: GuildRaidHit
   averages: Map<string, number>
   style?: React.CSSProperties
   rowIndex: number
+  showTarget: boolean
 }) {
-  const { t } = useTranslation("guildPerformance")
+  const { t } = useTranslation(["guildPerformance", "progression"])
   const { flags, locale } = usePerformanceContext()
   const display = useRaidBossDisplay()
   const who = displayName(hit.player, flags)
@@ -301,29 +338,46 @@ function HitRow({
     <div
       aria-rowindex={rowIndex}
       className={cn(
-        GRID,
+        showTarget ? GRID_WITH_TARGET : GRID,
         "h-13 border-b px-3 text-sm last:border-b-0",
         hit.player.isCaller && "bg-primary/10"
       )}
       role="row"
       style={style}
     >
-      <span className="flex min-w-0 flex-col" role="cell">
-        <span className="flex min-w-0 items-center gap-1">
-          <span className="truncate">
-            {who.kind === "named" ? who.label : t("damage.guildmate")}
-          </span>
-          {who.kind === "named" && who.isCaller ? (
-            <StatusChip kind="you" />
-          ) : null}
-          {who.kind === "named" && who.isFormer ? (
-            <StatusChip kind="former" />
-          ) : null}
+      <span className="flex min-w-0 items-center gap-1" role="cell">
+        <span className="truncate">
+          {who.kind === "named" ? who.label : t("damage.guildmate")}
         </span>
-        <span className="truncate text-xs text-muted-foreground">
-          {display.encounterName(hit.unitSetId, hit.encounterIndex)}
-        </span>
+        {who.kind === "named" && who.isCaller ? (
+          <StatusChip kind="you" />
+        ) : null}
+        {who.kind === "named" && who.isFormer ? (
+          <StatusChip kind="former" />
+        ) : null}
       </span>
+      {showTarget ? (
+        <span className="flex min-w-0 items-center gap-2" role="cell">
+          <EncounterIcon
+            size="portrait-sm"
+            slot={hit.encounterIndex}
+            unitSetId={hit.unitSetId}
+          />
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate">
+              {display.encounterName(hit.unitSetId, hit.encounterIndex)}
+            </span>
+            <span className="truncate text-xs text-muted-foreground">
+              {t("damage.raritySet", {
+                rarity: t(`progression:rarities.${hit.difficulty}`, {
+                  defaultValue: hit.difficulty,
+                }),
+                set: hit.set + 1,
+              })}
+            </span>
+          </span>
+        </span>
+      ) : null}
       <span role="cell">
         <TeamStrip units={hit.units} />
       </span>
@@ -360,11 +414,14 @@ function HitRow({
 function HitCard({
   hit,
   averages,
+  showTarget,
 }: {
   hit: GuildRaidHit
   averages: Map<string, number>
+  /** Hits on more than one encounter: the encounter's icon, name and rarity. */
+  showTarget: boolean
 }) {
-  const { t } = useTranslation("guildPerformance")
+  const { t } = useTranslation(["guildPerformance", "progression"])
   const { flags, locale } = usePerformanceContext()
   const display = useRaidBossDisplay()
   const who = displayName(hit.player, flags)
@@ -393,10 +450,33 @@ function HitCard({
               <StatusChip kind="you" />
             ) : null}
           </span>
-          <span className="truncate text-xs text-muted-foreground">
-            {display.encounterName(hit.unitSetId, hit.encounterIndex)} ·{" "}
-            {fmtTime(hit.completedAt, locale)}
-          </span>
+          {showTarget ? (
+            <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+              <EncounterIcon
+                size="icon"
+                slot={hit.encounterIndex}
+                unitSetId={hit.unitSetId}
+              />
+              <span className="truncate">
+                <span className="text-foreground">
+                  {display.encounterName(hit.unitSetId, hit.encounterIndex)}
+                </span>{" "}
+                ·{" "}
+                {t("damage.raritySet", {
+                  rarity: t(`progression:rarities.${hit.difficulty}`, {
+                    defaultValue: hit.difficulty,
+                  }),
+                  set: hit.set + 1,
+                })}{" "}
+                · {fmtTime(hit.completedAt, locale)}
+              </span>
+            </span>
+          ) : (
+            <span className="truncate text-xs text-muted-foreground">
+              {display.encounterName(hit.unitSetId, hit.encounterIndex)} ·{" "}
+              {fmtTime(hit.completedAt, locale)}
+            </span>
+          )}
         </>
       }
     />

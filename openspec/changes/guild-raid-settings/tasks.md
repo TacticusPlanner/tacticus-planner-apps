@@ -74,3 +74,7 @@
 
 - [x] 14.1 Pull the contract with `privacy` and send it on every save; add "Privacy" to the Raid defaults card (team minimum select, show-names switch) with strings in every locale; verify the card test
 - [x] 14.2 Name others below Whole guild when the guild shows names (`seesNames`), give the Team hidden tooltip the guild's minimum, and make the access notice's names and teams lines follow the settings; verify the access, team strip, access notice and Leaderboard tests
+
+## 15. Target column
+
+- [x] 15.1 Show a sortable Target column (encounter icon, name, rarity and set) in the Damage hit table, and the same line on hit cards, when the hits cover more than one encounter; "Player" holds only the player; verify the page tests and check the table and cards in the browser

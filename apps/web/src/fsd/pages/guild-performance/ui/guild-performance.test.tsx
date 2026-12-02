@@ -550,6 +550,39 @@ describe("Damage scenarios", () => {
     expect(rows[2]).toHaveClass("ml-6")
   })
 
+  it("adds a Target column when the hits cover more than one encounter", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    api.hits.mockResolvedValue({
+      season: 114,
+      filter: summary().filter,
+      hits: [
+        hit(me, 2_104_000),
+        { ...hit(varro, 1_200_000), encounterIndex: 1 },
+      ],
+    })
+    renderAt("/guild/raid/damage")
+
+    const table = await screen.findByTestId("gp-dmg-hits")
+    expect(
+      await within(table).findByRole("columnheader", {
+        name: "damage.col.target",
+      })
+    ).toBeInTheDocument()
+  })
+
+  it("leaves the Target column out for one encounter", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    renderAt("/guild/raid/damage")
+
+    const table = await screen.findByTestId("gp-dmg-hits")
+    await within(table).findByRole("columnheader", {
+      name: "damage.col.player",
+    })
+    expect(
+      within(table).queryByRole("columnheader", { name: "damage.col.target" })
+    ).not.toBeInTheDocument()
+  })
+
   it("tells a member they have not hit the selected encounter", async () => {
     api.guild.mockResolvedValue(guild("OwnAndAggregates"))
     const own = summary().players![0]!

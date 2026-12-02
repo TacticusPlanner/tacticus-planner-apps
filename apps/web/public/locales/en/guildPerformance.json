@@ -192,7 +192,8 @@
     "showAll_other": "Show all {{count}} hits",
     "loadMore": "Load more hits",
     "col": {
-      "player": "Player · target",
+      "player": "Player",
+      "target": "Target",
       "comp": "Team",
       "time": "Time",
       "damage": "Damage",

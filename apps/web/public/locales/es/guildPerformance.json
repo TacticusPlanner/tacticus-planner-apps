@@ -192,7 +192,8 @@
     "showAll_other": "Mostrar los {{count}} golpes",
     "loadMore": "Cargar más golpes",
     "col": {
-      "player": "Jugador · objetivo",
+      "player": "Jugador",
+      "target": "Objetivo",
       "comp": "Equipo",
       "time": "Hora",
       "damage": "Daño",

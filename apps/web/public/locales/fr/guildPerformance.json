@@ -192,7 +192,8 @@
     "showAll_other": "Afficher les {{count}} frappes",
     "loadMore": "Charger plus de frappes",
     "col": {
-      "player": "Joueur · cible",
+      "player": "Joueur",
+      "target": "Cible",
       "comp": "Équipe",
       "time": "Heure",
       "damage": "Dégâts",
