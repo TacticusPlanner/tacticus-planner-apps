@@ -56,6 +56,48 @@ Switching tabs SHALL keep every key the destination tab uses. An older link's `e
 - **WHEN** a member with `enc=all&kills=1` presses Reset
 - **THEN** `bosses`, `enc`, `dmg` and `kills` leave the URL and the automatic pick applies
 
+### Requirement: The shell follows the app's page layout
+
+The app shell's page header SHALL show the active page's nav label and description, with "Tour this page"; the pages are switched from the Guild Raid nav group (desktop section menu, mobile section tabs), not from tabs inside the page. Each page SHALL show its question as a `text-sm` line at the top of its body, and SHALL own a toolbar in the app's slots:
+
+| Slot    | Holds                                                                                                                                                                                   |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Find    | the Season select, then Filters (with its count badge)                                                                                                                                  |
+| Actions | the freshness line ("Updated 5 min ago", exact time on hover) and, for a verified Leader or Co-Leader, a Refresh icon button that spins while running and then reads "Updated just now" |
+
+Under the toolbar SHALL sit the filter summary line and the access notice (next requirement). On mobile the app's mobile header carries the title, the section tabs switch pages, and the toolbar wraps per the app's rules (Season with the freshness line, then Filters, each wrapping to its own row at phone width). Toolbar and overlays meet the app's 48px touch target.
+
+#### Scenario: Refresh
+
+- **GIVEN** a verified Leader
+- **WHEN** they press Refresh
+- **THEN** the guild's raid status refreshes, the icon spins until it ends, the summary and hits are read again, and the line reads "Updated just now"
+
+#### Scenario: Member sees no refresh
+
+- **WHEN** a Member opens the page
+- **THEN** no Refresh button is shown
+
+### Requirement: Access levels map to flags and copy
+
+The caller's `callerRaidAccess` SHALL map to one level:
+
+| `callerRaidAccess` | Level                      | Notice title             |
+| ------------------ | -------------------------- | ------------------------ |
+| `WholeGuild`       | Whole guild                | Whole guild              |
+| `OwnAndAggregates` | Own hits and guild totals  | Your hits + guild totals |
+| `GuildAggregates`  | Guild totals (unconfirmed) | Guild totals only        |
+| `Own`              | Own hits only              | Your hits only           |
+| `None`             | No access                  | No access                |
+
+Every tab SHALL branch on flags derived from the level (`seesOthers`, `seesTotals`, `seesAverages`, `seesOwnHits`, `isUnconfirmed`, `noAccess`), and SHALL hide anything the level forbids even if a field arrives. Below Whole guild, another player's name SHALL read "Guildmate" unless the guild shows names (`privacy.showNames`, see `guild-raid-settings`), or the API leaves the player out. A top hit whose `units` is null SHALL show a locked "Team hidden" pill with the tooltip "Team hidden: fewer than N players used it", N being the guild's team minimum. The caller's rows SHALL carry a "You" chip and a blue tint. The access notice SHALL sit under the toolbar on every tab: a lock icon (none at Whole guild), the title, and a "What you can see" hint that opens the handout's ✓/✕ lines and footer for the level. Leaders see "Change access in Raid settings" as plain text until Raid settings exists.
+
+#### Scenario: Member's card
+
+- **GIVEN** a confirmed Member with the default levels
+- **WHEN** they open "What you can see"
+- **THEN** it reads "Your hits + guild totals" with ✓ Guild totals and averages, ✓ All your own hits, ✕ Other members' hits, ✕ Names on others' top hits, ✕ Teams fewer than 3 players used (the guild's defaults), and "Set by your guild's leaders in Raid settings."
+
 ## REMOVED Requirements
 
 ### Requirement: The player picker follows the level

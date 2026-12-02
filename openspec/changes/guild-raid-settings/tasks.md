@@ -67,7 +67,7 @@
 
 ## 13. Who sees each page
 
-- [x] 13.1 Pull the contract with `hiddenPages` and send it on every save; add "Who sees each page" to the Raid defaults card (a checkbox per built page for Officers and Members, no Your overview row) with strings in every locale; verify the card test
+- [x] 13.1 Pull the contract with `hiddenPages` and send it on every save; add "Who sees each page" to the Raid defaults card (a switch per built page for Officers and Members, no Your overview row) with strings in every locale; verify the card test
 - [x] 13.2 Leave hidden pages out of the Guild nav from the cached settings, send a hidden page and a hidden first page to the role's first visible page (Guild Members when none), and verify the first-page, nav and page tests
 
 ## 14. Privacy
@@ -87,3 +87,4 @@
 - [x] 16.3 Head the Damage detail "All encounters" when no target is picked, and with the picked combination's overlapping icons ("+N") and up to three names otherwise, both with the count and each rarity's sets; verify the page test and check it in the browser
 - [x] 16.4 Remove the toolbar Player select (and its locked You chip) from Damage; an old `player=` link becomes the hit list's Player filter; verify the view and page tests
 - [x] 16.5 Make the Damage figures follow the hit list filters where the browser has the hits: all of them at Whole guild, the caller's own at Own hits only; keep the summary's guild figures between; say which in the note; verify the figures and page tests and check it in the browser
+- [x] 16.6 Bring the Slice 5 shell, Damage and Leaderboard requirements in line (toolbar without Player, privacy-aware names and team tooltip, the selection from the Target filter, the mobile flow without the encounter scroller) as MODIFIED deltas; verify `openspec validate`

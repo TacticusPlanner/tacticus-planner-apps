@@ -19,3 +19,13 @@ A card SHALL show the encounter icon, name, rarity, set and HP, and a capture bu
 - **GIVEN** the filter's encounters are All and Mythic 2 is Silent King with Menhir as both primes
 - **WHEN** a member opens Leaderboard on desktop
 - **THEN** the Mythic 2 row reads Menhir (left prime), Silent King, Menhir (right prime), each with its own hits, below the Mythic 3 row and above every Legendary row
+
+### Requirement: Leaderboard follows the level
+
+Below Whole guild, others' rows SHALL read "Guildmate" unless the guild shows names, a team used by fewer players than the guild's team minimum SHALL show "Team hidden" (both from `privacy`, see `guild-raid-settings`), and the caller's rows stay named. At Own hits only, the guild's top hits are hidden: each card shows the caller's best hit per encounter from their own `players` row, with no team, and a notice that the guild's best hits are hidden.
+
+#### Scenario: Member
+
+- **GIVEN** a confirmed Member whose 2,010,000 is fourth on Legendary Magnus, in a guild that does not show names
+- **WHEN** they open Leaderboard
+- **THEN** rows 1–3 and 5 read "Guildmate", and row 4 reads their label with "You", tinted

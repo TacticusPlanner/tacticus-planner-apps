@@ -1,3 +1,51 @@
+## MODIFIED Requirements
+
+### Requirement: The detail panel shows the selection's stats, spread and hits
+
+The selection is every encounter in the view, or the one encounter the hit list's Target filter picks. For it, a detail card SHALL show: the header (for one encounter its icon, name and "Legendary 3 · Boss"; otherwise "All encounters", or the picked combination's icons and names; see "The hit list filters by player, target, time and team"); a capture button; four stats (Hits, Players, Guild avg per hit, Best hit) from the selected enemy, or from `overall` for every encounter, unless the hit list's filters make them follow the listed hits; and a best-hit row (player, team strip or "Team hidden", damage). It SHALL show a spread with a dot per hit on a 0–max axis, a dashed guild-average line, and dots coloured by band against that hit's encounter average. Then a hit table:
+
+- Every encounter: "Every hit", newest first, virtualised over the whole season (15-row viewport, sticky header).
+- One encounter: "Hits on <name>", sorted by damage, top 10 with "Show all N hits".
+
+Columns: Player, Target (when the view covers more than one encounter), Team, Time, Damage (full, band-coloured), vs avg, HP left. Every column but Team SHALL sort. A hit without units shows "No team recorded".
+
+#### Scenario: Worked example of a row
+
+- **GIVEN** a hit by Varro of 2,104,000 on Legendary `guildBossAvatarMagnus` that left 18,720,000 of 31,000,000 HP, where the guild average on that encounter is 1,420,000
+- **WHEN** the hit table shows it
+- **THEN** Damage reads "2,104,000", vs avg reads "+48%" (2,104,000 / 1,420,000 = 1.4817) in the above band, and HP left reads "18.72M/31.00M" with the bar 60% full (18,720,000 / 31,000,000 = 0.6039)
+
+### Requirement: Damage follows the level
+
+Damage SHALL show, per level:
+
+| Level                      | Damage shows                                                                                                                                                                                                          |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Whole guild                | everything, every name and team; the hit list's Player filter narrows the list, the spread and the figures                                                                                                            |
+| Own hits and guild totals  | guild stats; the best player reads "Guildmate" unless it is the caller; the spread and table show the caller's hits only, with "N other members' hits are hidden", where N is the selection's hits minus the caller's |
+| Guild totals (unconfirmed) | guild stats and the amber banner; the table is replaced by "Your own hits appear once a leader confirms your account"                                                                                                 |
+| Own hits only              | no totals line; the stats read Your hits · Your avg · Guild avg · Your best; no best-hit row; the list counts the caller's hits                                                                                       |
+
+#### Scenario: Member's hidden count
+
+- **GIVEN** a confirmed Member with 4 of the 38 hits on Legendary Magnus
+- **WHEN** they pick Magnus in the Target filter
+- **THEN** the table lists their 4 hits and reads "34 other members' hits are hidden"
+
+#### Scenario: Member who has not hit
+
+- **WHEN** a Member has no hit in the season
+- **THEN** the list reads "You haven't hit this encounter this season."
+
+### Requirement: Damage on mobile is a stacked flow
+
+On mobile, Damage SHALL stack: totals as a 4-up strip; the detail card; then the hit list's filter buttons and hit cards (damage and vs avg, player, target, time) with "Load more hits".
+
+#### Scenario: On mobile
+
+- **WHEN** a member opens Damage on a 390px screen
+- **THEN** hits show as cards, not a table, with the filters as labelled buttons above them
+
 ## REMOVED Requirements
 
 ### Requirement: An encounter list selects what the detail shows
@@ -10,7 +58,7 @@
 
 ### Requirement: The hit list shows the target when it spans encounters
 
-When the selection's hits cover more than one encounter (All encounters, or an encounter whose filter still spans several), the hit table SHALL show a sortable "Target" column after "Player": the encounter icon (bordered in its slot colour), the encounter name, and its rarity and set. Sorting by it SHALL order by rarity, then set, then the boss before its primes. The "Player" column SHALL hold only the player, and the team SHALL be the compact strip: 32px portraits, each overlapping the one before by 12px (132px), so the table fits from 51rem. This is a deliberate exception to the 40px row portrait (style guide rule 6) for this table only; each portrait still lifts and names itself on hover, focus or touch. A hit card SHALL show the same as a line with a small encounter icon, the name, rarity and set, and the time. With one encounter, which the list's title already names, the table SHALL have no Target column.
+When the view's hits cover more than one encounter, the hit table SHALL show a sortable "Target" column after "Player": the encounter icon (bordered in its slot colour), the encounter name, and its rarity and set. Sorting by it SHALL order by rarity, then set, then the boss before its primes. The "Player" column SHALL hold only the player, and the team SHALL be the compact strip: 32px portraits, each overlapping the one before by 12px (132px), so the table fits from 51rem. This is a deliberate exception to the 40px row portrait (style guide rule 6) for this table only; each portrait still lifts and names itself on hover, focus or touch. A hit card SHALL show the same as a line with a small encounter icon, the name, rarity and set, and the time. When the whole view covers one encounter, the table SHALL have no Target column.
 
 #### Scenario: All encounters
 
@@ -20,7 +68,7 @@ When the selection's hits cover more than one encounter (All encounters, or an e
 
 #### Scenario: One encounter
 
-- **GIVEN** a caller who selects Legendary 5 Belisarius in the encounter list
+- **GIVEN** a view whose filters cover only Legendary 5 Belisarius
 - **WHEN** the hits are shown
 - **THEN** the table has no Target column
 
