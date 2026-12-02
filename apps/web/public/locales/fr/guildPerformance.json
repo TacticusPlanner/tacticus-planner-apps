@@ -201,6 +201,32 @@
       "hp": "PV restants"
     }
   },
+  "hitFilters": {
+    "column": {
+      "player": "Joueur",
+      "target": "Cible",
+      "time": "Heure",
+      "team": "Équipe"
+    },
+    "filterBy": "Filtrer par {{column}}",
+    "search": "Rechercher {{column}}",
+    "searchPlaceholder": "Rechercher",
+    "clear": "Effacer",
+    "clearAll": "Tout effacer",
+    "last24h": "Dernières 24 heures",
+    "last7d": "7 derniers jours",
+    "from": "Du",
+    "until": "Au",
+    "showing": "{{shown}} frappes sur {{total}}",
+    "none": "Aucune frappe ne correspond à ces filtres.",
+    "listOnly": "Ces filtres réduisent cette liste et sa dispersion ; les chiffres au-dessus couvrent toutes les frappes.",
+    "chip": {
+      "between": "{{from}} – {{until}}",
+      "since": "Depuis {{from}}",
+      "until": "Jusqu’au {{until}}",
+      "team": "Équipe avec {{names}}"
+    }
+  },
   "leaderboard": {
     "bossTop": "Top boss",
     "primeTop": "Top prime",

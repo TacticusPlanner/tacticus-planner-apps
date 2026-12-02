@@ -12,6 +12,9 @@ import {
   sortPicks,
 } from "@/features/guild-raid-filters"
 
+import { parseHitFilters, writeHitFilters } from "./hit-filters"
+import type { HitFilters } from "./hit-filters"
+
 /** Everything the page keeps in its query string (spec: guild-performance-shell). */
 export type PerformanceView = {
   season: GuildRaidSeasonRef
@@ -20,6 +23,8 @@ export type PerformanceView = {
   player: string | null
   /** `<Difficulty>:<set>:<encounterIndex>` of the Damage selection, or null for All encounters. */
   encounter: string | null
+  /** The Damage hit list's own filters. */
+  hits: HitFilters
 }
 
 const encounterValues = {
@@ -110,6 +115,7 @@ export function parseView(
     },
     player: params.get("player") || null,
     encounter: params.get("encounter") || null,
+    hits: parseHitFilters(params),
   }
 }
 
@@ -138,6 +144,7 @@ export function writeView(
   }
   if (view.player) params.set("player", view.player)
   if (view.encounter) params.set("encounter", view.encounter)
+  writeHitFilters(params, view.hits)
   return params
 }
 

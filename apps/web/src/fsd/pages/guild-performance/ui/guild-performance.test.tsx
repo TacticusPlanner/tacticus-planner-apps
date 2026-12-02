@@ -713,6 +713,51 @@ describe("Shell scenarios", () => {
 
     expect(screen.getByTestId("location")).toHaveTextContent("player=p-me")
   })
+
+  it("filters the hit list from the URL, says how many show, and clears", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    api.hits.mockResolvedValue({
+      season: 114,
+      filter: summary().filter,
+      hits: [hit(me, 2_104_000), hit(varro, 1_200_000)],
+    })
+    renderAt("/guild/raid/damage?encounter=Legendary:2:0&hp=p-2")
+
+    const bar = await screen.findByTestId("gp-hit-filters")
+    expect(within(bar).getByText("hitFilters.showing")).toBeInTheDocument()
+    expect(
+      within(bar).getByRole("button", { name: "summary.remove" })
+    ).toHaveTextContent("Varro")
+    expect(
+      within(screen.getByTestId("gp-dmg-hits")).queryByText("Kaela")
+    ).not.toBeInTheDocument()
+
+    await userEvent.click(
+      within(bar).getByRole("button", { name: "hitFilters.clearAll" })
+    )
+    expect(screen.getByTestId("location")).not.toHaveTextContent("hp=")
+    expect(screen.queryByTestId("gp-hit-filters")).not.toBeInTheDocument()
+  })
+
+  it("filters the hit list by a player picked in the Player column", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    api.hits.mockResolvedValue({
+      season: 114,
+      filter: summary().filter,
+      hits: [hit(me, 2_104_000), hit(varro, 1_200_000)],
+    })
+    renderAt("/guild/raid/damage?encounter=Legendary:2:0")
+
+    await userEvent.click(await screen.findByTestId("gp-hit-filter-player"))
+    await userEvent.click(
+      await screen.findByRole("checkbox", { name: "Varro" })
+    )
+
+    expect(screen.getByTestId("location")).toHaveTextContent("hp=p-2")
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "encounter=Legendary"
+    )
+  })
 })
 
 describe("Guild default filters", () => {

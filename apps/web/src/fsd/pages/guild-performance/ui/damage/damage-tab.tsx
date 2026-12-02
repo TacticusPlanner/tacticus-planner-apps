@@ -33,6 +33,7 @@ import {
   rarityLines,
   selectHits,
 } from "../../model/damage-view"
+import { applyHitFilters } from "../../model/hit-filters"
 import { byEncounterHighestFirst } from "../../model/leaderboard-view"
 import { EmptyFilter, OwnOnlyNote } from "../performance-states"
 import { HitCardFrame, HitList } from "./hit-table"
@@ -298,7 +299,7 @@ function EncounterDetail({
   displayName: (enemy: { unitSetId: string; encounterIndex: number }) => string
 }) {
   const { t } = useTranslation(["guildPerformance", "progression"])
-  const { flags, view, locale } = usePerformanceContext()
+  const { flags, view, setView, locale } = usePerformanceContext()
   const card = useRef<HTMLElement>(null)
   const figures = enemy ?? overall
   const key = enemy ? enemyKey(enemy) : null
@@ -310,6 +311,9 @@ function EncounterDetail({
     ? (ownRow?.enemies.find((row) => enemyKey(row) === key) ?? null)
     : ownRow
   const selectedHits = hits ? selectHits(hits, key, view.player) : null
+  const listedHits = selectedHits
+    ? applyHitFilters(selectedHits, view.hits)
+    : null
 
   const stats =
     flags.level === "ownOnly"
@@ -416,7 +420,7 @@ function EncounterDetail({
             <SpreadFor
               averages={averages}
               average={figures.averageDamage}
-              hits={selectedHits}
+              hits={listedHits ?? selectedHits}
             />
           </div>
           {hidden > 0 ? (
@@ -430,9 +434,12 @@ function EncounterDetail({
             </p>
           ) : (
             <HitList
+              allHits={selectedHits}
               averages={averages}
               byDamage={enemy !== null}
-              hits={selectedHits}
+              filters={view.hits}
+              hits={listedHits ?? selectedHits}
+              onFiltersChange={(next) => setView({ hits: next })}
               title={title}
             />
           )}

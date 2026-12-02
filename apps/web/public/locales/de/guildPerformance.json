@@ -201,6 +201,32 @@
       "hp": "Rest-LP"
     }
   },
+  "hitFilters": {
+    "column": {
+      "player": "Spieler",
+      "target": "Ziel",
+      "time": "Zeit",
+      "team": "Team"
+    },
+    "filterBy": "Nach {{column}} filtern",
+    "search": "{{column}} durchsuchen",
+    "searchPlaceholder": "Suchen",
+    "clear": "Leeren",
+    "clearAll": "Alle entfernen",
+    "last24h": "Letzte 24 Stunden",
+    "last7d": "Letzte 7 Tage",
+    "from": "Von",
+    "until": "Bis",
+    "showing": "{{shown}} von {{total}} Treffern",
+    "none": "Keine Treffer passen zu diesen Filtern.",
+    "listOnly": "Diese Filter grenzen diese Liste und ihre Verteilung ein; die Werte oben umfassen alle Treffer.",
+    "chip": {
+      "between": "{{from}} – {{until}}",
+      "since": "Seit {{from}}",
+      "until": "Bis {{until}}",
+      "team": "Team mit {{names}}"
+    }
+  },
   "leaderboard": {
     "bossTop": "Boss-Top",
     "primeTop": "Prime-Top",

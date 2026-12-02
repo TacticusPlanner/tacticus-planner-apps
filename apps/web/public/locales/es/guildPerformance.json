@@ -201,6 +201,32 @@
       "hp": "PV restantes"
     }
   },
+  "hitFilters": {
+    "column": {
+      "player": "Jugador",
+      "target": "Objetivo",
+      "time": "Hora",
+      "team": "Equipo"
+    },
+    "filterBy": "Filtrar por {{column}}",
+    "search": "Buscar {{column}}",
+    "searchPlaceholder": "Buscar",
+    "clear": "Borrar",
+    "clearAll": "Borrar todo",
+    "last24h": "Últimas 24 horas",
+    "last7d": "Últimos 7 días",
+    "from": "Desde",
+    "until": "Hasta",
+    "showing": "{{shown}} de {{total}} golpes",
+    "none": "Ningún golpe coincide con estos filtros.",
+    "listOnly": "Estos filtros acotan esta lista y su dispersión; las cifras de arriba cubren todos los golpes.",
+    "chip": {
+      "between": "{{from}} – {{until}}",
+      "since": "Desde {{from}}",
+      "until": "Hasta {{until}}",
+      "team": "Equipo con {{names}}"
+    }
+  },
   "leaderboard": {
     "bossTop": "Top de jefe",
     "primeTop": "Top de prime",

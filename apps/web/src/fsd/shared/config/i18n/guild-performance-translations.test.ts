@@ -70,6 +70,8 @@ const SAME_AS_ENGLISH = new Set([
   "filters.code.Rare",
   "filters.code.Uncommon",
   "filters.setPick",
+  "hitFilters.chip.between",
+  "hitFilters.column.team",
   "leaderboard.primes",
   "loops.cardTitle",
   "loops.dialog.boss",

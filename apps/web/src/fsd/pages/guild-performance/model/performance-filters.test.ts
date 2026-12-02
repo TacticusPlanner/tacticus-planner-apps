@@ -8,6 +8,7 @@ import {
   parseView,
   writeView,
 } from "./performance-filters"
+import { EMPTY_HIT_FILTERS } from "./hit-filters"
 
 const parse = (query: string, base = DEFAULT_FILTER) =>
   parseView(new URLSearchParams(query), base)
@@ -21,6 +22,7 @@ describe("performance view in the URL", () => {
       filter: DEFAULT_FILTER,
       player: null,
       encounter: null,
+      hits: EMPTY_HIT_FILTERS,
     })
     expect(writeView(view, DEFAULT_FILTER).toString()).toBe("")
   })

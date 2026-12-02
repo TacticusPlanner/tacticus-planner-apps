@@ -24,6 +24,14 @@ import { DIFFICULTIES } from "@/features/guild-raid-filters"
 
 import { usePerformanceContext } from "../../model/performance-context"
 import { enemyKey } from "../../model/damage-view"
+import { hasHitFilters } from "../../model/hit-filters"
+import type { HitFilters } from "../../model/hit-filters"
+import { HitFilterBar, HitFilterButton } from "./hit-filters"
+import { useHitFilterOptions } from "./use-hit-filter-options"
+import type {
+  HitFilterColumn,
+  HitFilterOptions,
+} from "./use-hit-filter-options"
 
 type SortKey = "player" | "target" | "time" | "damage" | "vsAvg" | "hp"
 type Sort = { key: SortKey; descending: boolean }
@@ -41,7 +49,7 @@ const GRID =
 /** With a Target column after the player, for hits on more than one encounter; the team is the compact
  * stack (132px, 8.25rem). */
 const GRID_WITH_TARGET =
-  "grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_8.25rem_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.6fr)_minmax(0,1fr)] items-center gap-2"
+  "grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_8.25rem_minmax(6.75rem,0.9fr)_minmax(0,0.9fr)_minmax(0,0.6fr)_minmax(0,1fr)] items-center gap-2"
 
 /** Orders hits by encounter: rarity, then set, then boss before its primes. */
 const targetRank = (hit: GuildRaidHit) =>
@@ -51,26 +59,53 @@ const targetRank = (hit: GuildRaidHit) =>
 /**
  * The selection's hits. All encounters: every hit, newest first, virtualised. One encounter: by damage,
  * the top 10 and "Show all N hits". Hits on more than one encounter get a Target column with the
- * encounter's icon. Every column but the team sorts. Phones, and a list too narrow for the table, show cards instead.
+ * encounter's icon. Every column but the team sorts; Player, Target, Time and Team filter the list
+ * (`filters`, applied to `hits` by the caller, which passes the unfiltered selection as `allHits`).
+ * Phones, and a list too narrow for the table, show cards instead.
  */
 export function HitList({
   hits,
+  allHits,
+  filters,
+  onFiltersChange,
   averages,
   byDamage,
   title,
 }: {
+  /** The selection's hits after the list's filters. */
   hits: readonly GuildRaidHit[]
+  /** The selection's hits before them: the filters' choices and the "of N" count. */
+  allHits: readonly GuildRaidHit[]
+  filters: HitFilters
+  onFiltersChange: (filters: HitFilters) => void
   averages: Map<string, number>
   byDamage: boolean
   title: string
 }) {
   const { t } = useTranslation("guildPerformance")
+  const { flags } = usePerformanceContext()
   const isMobile = useIsMobile()
   const [list, setList] = useState<HTMLDivElement | null>(null)
   const showTarget = useMemo(
-    () => new Set(hits.map((hit) => enemyKey(hit))).size > 1,
-    [hits]
+    () => new Set(allHits.map((hit) => enemyKey(hit))).size > 1,
+    [allHits]
   )
+  const options = useHitFilterOptions(allHits)
+  const columns: HitFilterColumn[] = [
+    ...(flags.seesOthers && options.player.length > 1
+      ? (["player"] as const)
+      : []),
+    ...(showTarget ? (["target"] as const) : []),
+    "time",
+    ...(options.team.length > 0 ? (["team"] as const) : []),
+  ]
+  const filterProps = { filters, onChange: onFiltersChange, options }
+  const empty =
+    hits.length === 0 && hasHitFilters(filters) ? (
+      <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
+        {t("hitFilters.none")}
+      </p>
+    ) : null
   const fitsTable = useFitsWidth(
     list,
     (showTarget ? TABLE_WITH_TARGET_MIN_REM : TABLE_MIN_REM) * 16
@@ -117,6 +152,14 @@ export function HitList({
         data-testid="gp-dmg-hits"
         ref={setList}
       >
+        <HitFilterBar
+          {...filterProps}
+          columns={columns}
+          shown={hits.length}
+          total={allHits.length}
+          withButtons
+        />
+        {empty}
         {sorted.slice(0, shown).map((hit, index) => (
           <HitCard
             averages={averages}
@@ -146,8 +189,17 @@ export function HitList({
       <h3 className="text-sm font-medium">
         {byDamage ? t("damage.hitsOn", { name: title }) : t("damage.everyHit")}
       </h3>
+      <HitFilterBar
+        {...filterProps}
+        columns={columns}
+        shown={hits.length}
+        total={allHits.length}
+        withButtons={false}
+      />
       <HitGrid
         averages={averages}
+        columns={columns}
+        filterProps={filterProps}
         hits={limited}
         onSort={(key) =>
           setSort((current) => ({
@@ -162,6 +214,7 @@ export function HitList({
         sort={sort}
         virtual={!byDamage}
       />
+      {empty}
       {byDamage && !showAll && sorted.length > TOP ? (
         <Button
           className="self-start"
@@ -196,6 +249,8 @@ function HitGrid({
   onSort,
   virtual,
   showTarget,
+  columns,
+  filterProps,
 }: {
   hits: readonly GuildRaidHit[]
   averages: Map<string, number>
@@ -203,6 +258,12 @@ function HitGrid({
   onSort: (key: SortKey) => void
   virtual: boolean
   showTarget: boolean
+  columns: readonly HitFilterColumn[]
+  filterProps: {
+    filters: HitFilters
+    onChange: (filters: HitFilters) => void
+    options: HitFilterOptions
+  }
 }) {
   const { t } = useTranslation("guildPerformance")
   const scroller = useRef<HTMLDivElement>(null)
@@ -215,7 +276,12 @@ function HitGrid({
     enabled: virtual,
   })
 
-  const header = (key: SortKey | null, label: string, alignEnd = false) => (
+  const header = (
+    key: SortKey | null,
+    label: string,
+    alignEnd = false,
+    filter: HitFilterColumn | null = null
+  ) => (
     <span
       aria-sort={
         key && sort.key === key
@@ -224,6 +290,7 @@ function HitGrid({
             : "ascending"
           : undefined
       }
+      className={cn(filter && "flex min-w-0 items-center gap-0.5")}
       role="columnheader"
     >
       {key ? (
@@ -249,6 +316,9 @@ function HitGrid({
           {label}
         </span>
       )}
+      {filter && columns.includes(filter) ? (
+        <HitFilterButton column={filter} {...filterProps} />
+      ) : null}
     </span>
   )
 
@@ -269,10 +339,12 @@ function HitGrid({
         )}
         role="row"
       >
-        {header("player", t("damage.col.player"))}
-        {showTarget ? header("target", t("damage.col.target")) : null}
-        {header(null, t("damage.col.comp"))}
-        {header("time", t("damage.col.time"))}
+        {header("player", t("damage.col.player"), false, "player")}
+        {showTarget
+          ? header("target", t("damage.col.target"), false, "target")
+          : null}
+        {header(null, t("damage.col.comp"), false, "team")}
+        {header("time", t("damage.col.time"), false, "time")}
         {header("damage", t("damage.col.damage"), true)}
         {header("vsAvg", t("damage.col.vsAvg"), true)}
         {header("hp", t("damage.col.hp"))}

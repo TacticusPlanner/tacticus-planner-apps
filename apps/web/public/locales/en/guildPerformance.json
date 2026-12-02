@@ -201,6 +201,32 @@
       "hp": "HP left"
     }
   },
+  "hitFilters": {
+    "column": {
+      "player": "Player",
+      "target": "Target",
+      "time": "Time",
+      "team": "Team"
+    },
+    "filterBy": "Filter by {{column}}",
+    "search": "Search {{column}}",
+    "searchPlaceholder": "Search",
+    "clear": "Clear",
+    "clearAll": "Clear all",
+    "last24h": "Last 24 hours",
+    "last7d": "Last 7 days",
+    "from": "From",
+    "until": "Until",
+    "showing": "Showing {{shown}} of {{total}} hits",
+    "none": "No hits match these filters.",
+    "listOnly": "These filters narrow this list and its spread; the figures above cover every hit.",
+    "chip": {
+      "between": "{{from}} – {{until}}",
+      "since": "Since {{from}}",
+      "until": "Until {{until}}",
+      "team": "Team with {{names}}"
+    }
+  },
   "leaderboard": {
     "bossTop": "Boss top",
     "primeTop": "Prime top",
