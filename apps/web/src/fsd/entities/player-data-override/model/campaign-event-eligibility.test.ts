@@ -171,6 +171,11 @@ describe("event node eligibility from effective progress", () => {
   })
 })
 
+const bloodAngels = (id: string, type: string, nodeNumber: number) => ({
+  ...battle(id, type, nodeNumber),
+  campaignGroupId: "eventCampaign7",
+})
+
 describe("Extremis opens only once the Standard tier is cleared", () => {
   // REQ-215 / #716: the game can report an Extremis track with nothing beaten while the player is
   // still in Standard. That entry alone made Extremis node 1 farmable (and shown in the plan as
@@ -229,10 +234,6 @@ describe("Extremis opens only once the Standard tier is cleared", () => {
   })
 
   it("gates the Blood Angels event's Extremis tier the same way", () => {
-    const bloodAngels = (id: string, type: string, nodeNumber: number) => ({
-      ...battle(id, type, nodeNumber),
-      campaignGroupId: "eventCampaign7",
-    })
     const battles = [
       ...Array.from({ length: 30 }, (_, index) =>
         bloodAngels(
