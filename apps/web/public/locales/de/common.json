@@ -961,7 +961,8 @@
       "tokenPlaceholder": "Füge deinen Gilden-API-Schlüssel ein",
       "register": "Gilde registrieren",
       "registering": "Wird registriert…",
-      "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+      "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+      "verificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen. Der gespeicherte Schlüssel wurde nicht geändert."
     },
     "apiKeySteps": {
       "title": "So bekommst du einen Gilden-API-Schlüssel",
@@ -980,7 +981,8 @@
         "replacing": "Wird ersetzt…",
         "replaced": "Gilden-API-Schlüssel ersetzt und Gilde synchronisiert.",
         "leadersOnly": "Nur der Anführer oder ein Ko-Anführer deiner Gilde kann den Gilden-API-Schlüssel ersetzen.",
-        "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+        "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+        "verificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen. Der gespeicherte Schlüssel wurde nicht geändert."
       }
     },
     "summary": {
@@ -1010,12 +1012,19 @@
         "roleCheckFailed": "Deine Rolle konnte nicht bei Tacticus geprüft werden: Tacticus hat den gespeicherten Gilden-API-Schlüssel abgelehnt oder Daten gesendet, die Planner nicht lesen konnte. Es wurde nichts gelöscht. Ersetze den Gilden-API-Schlüssel unter Gilde > Einstellungen und versuche es dann noch einmal.",
         "upstreamUnavailable": "Tacticus ist gerade nicht erreichbar, daher konnte deine Rolle nicht geprüft werden. Es wurde nichts gelöscht. Bitte versuche es später erneut.",
         "concurrency": "Die Mitgliederliste der Gilde hat sich während der Prüfung geändert. Es wurde nichts gelöscht. Bitte versuche es erneut.",
-        "rateLimited": "Zu viele Anfragen an Tacticus. Es wurde nichts gelöscht. Bitte warte einen Moment und versuche es erneut."
+        "rateLimited": "Zu viele Anfragen an Tacticus. Es wurde nichts gelöscht. Bitte warte einen Moment und versuche es erneut.",
+        "guildVerificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen. Es wurde nichts gelöscht."
       }
     },
     "tabs": {
       "members": "Mitglieder",
       "membersDescription": "Die Mitgliederliste deiner Gilde.",
+      "raidDamage": "Schaden",
+      "raidDamageDescription": "Wie hart jedes Mitglied getroffen hat, und mit welchem Team.",
+      "raidLeaderboard": "Bestenliste",
+      "raidLeaderboardDescription": "Die besten Einzeltreffer auf jeden Boss und die Teams dahinter.",
+      "raidLoops": "Runden",
+      "raidLoopsDescription": "Was jeder Boss an Marken gekostet hat, Runde für Runde.",
       "settings": "Einstellungen",
       "settingsDescription": "Die Planner-Einstellungen deiner Gilde.",
       "warOffense": "Angriff",
@@ -1023,8 +1032,15 @@
       "warHistory": "Verlauf",
       "warHistoryDescription": "Deine vergangenen Gildenkriege, ihre Angriffe und Siegquoten."
     },
+    "settingsTabs": {
+      "label": "Einstellungsbereiche",
+      "general": "Allgemein",
+      "raid": "Raid",
+      "personal": "Persönlich"
+    },
     "groups": {
       "guild": "Gilde",
+      "guildRaid": "Gildenraid",
       "guildWar": "Gildenkrieg"
     },
     "members": {
@@ -1047,6 +1063,194 @@
       "coLeader": "Ko-Anführer",
       "officer": "Offizier",
       "member": "Mitglied"
+    },
+    "developmentRole": {
+      "label": "Entwicklung: Gilde ansehen als",
+      "gameRole": "Meine Rolle im Spiel",
+      "hint": "Nur in Entwicklungs-Builds. Bleibt, bis du deine Rolle im Spiel wählst oder die API neu startet.",
+      "error": "Die Rolle konnte nicht gewechselt werden. Ist der Rollenwechsel in der API aktiviert?"
+    },
+    "players": {
+      "title": "Spieler",
+      "description": "Benenne die Spieler deiner Gilde und bestätige, welches Planner-Konto zu welchem Mitglied gehört.",
+      "loading": "Spieler werden geladen…",
+      "loadError": "Die Spieler konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "columns": {
+        "player": "Spieler",
+        "role": "Rolle",
+        "level": "Stufe",
+        "claim": "Planner-Konto",
+        "actions": "Aktionen"
+      },
+      "unknownPlayer": "Unbekannter Spieler",
+      "lastHit": "Letzter Treffer {{time}}",
+      "noLastHit": "Keine Treffer gespeichert",
+      "former_one": "{{count}} ehemaligen Spieler anzeigen",
+      "former_other": "{{count}} ehemalige Spieler anzeigen",
+      "formerHide": "Ehemalige Spieler ausblenden",
+      "status": {
+        "noAccount": "Kein Planner-Konto",
+        "verified": "Bestätigt",
+        "pending": "Wartet auf Bestätigung",
+        "rejected": "Früher abgelehnt, kann noch bestätigt werden"
+      },
+      "method": {
+        "key": "API-Schlüssel",
+        "nameMatch": "gleicher Name",
+        "leader": "durch einen Anführer"
+      },
+      "tacticusName": "Tacticus-Name: {{name}}",
+      "tacticusNameUnknown": "Tacticus-Name unbekannt, bis synchronisiert wird",
+      "hint": {
+        "namesMatch": "Die Namen stimmen überein, aber Anführer und Co-Anführer muss ein Anführer bestätigen.",
+        "setsName": "Beim Bestätigen erhält das Mitglied den Namen {{name}}."
+      },
+      "warning": {
+        "differs": "Vergeben ist „{{assigned}}“, Tacticus meldet aber „{{tacticus}}“.",
+        "duplicate": "Dieser Name wird mehrfach verwendet und bestätigt daher niemanden automatisch."
+      },
+      "actions": {
+        "confirm": "Anspruch bestätigen",
+        "reject": "Ablehnen",
+        "editName": "Namen bearbeiten",
+        "setName": "Namen vergeben",
+        "more": "Weitere Aktionen für {{player}}"
+      },
+      "name": {
+        "label": "Name",
+        "placeholder": "Spielername",
+        "save": "Namen speichern",
+        "cancel": "Abbrechen",
+        "clear": "Namen entfernen",
+        "tooLong": "Höchstens {{max}} Zeichen.",
+        "duplicate": "Ein anderes Mitglied hat diesen Namen bereits. Der automatische Abgleich ist für beide aus.",
+        "saveError": "Der Name konnte nicht gespeichert werden. Bitte versuche es erneut.",
+        "dialogTitle": "{{player}} benennen"
+      },
+      "confirmAsk": {
+        "title": "{{player}} trotzdem bestätigen?",
+        "differs": "Der vergebene Name und der Tacticus-Name stimmen nicht überein. Bestätige nur, wenn du weißt, dass das Konto dieser Person gehört.",
+        "duplicate": "Dieser Name wird mehrfach verwendet. Bestätige nur, wenn du weißt, dass das Konto dieser Person gehört.",
+        "submit": "Anspruch bestätigen"
+      },
+      "reject": {
+        "title": "Anspruch auf {{player}} ablehnen?",
+        "description": "Das Konto verliert seine Tacticus-Nutzer-ID in Planner und muss sie erneut eingeben. Danach kann es nur ein Anführer bestätigen.",
+        "submit": "Anspruch ablehnen"
+      },
+      "confirmAll": {
+        "button": "Alle Ansprüche bestätigen",
+        "title_one": "{{count}} Anspruch bestätigen?",
+        "title_other": "{{count}} Ansprüche bestätigen?",
+        "description": "Diese Mitglieder haben keinen vergebenen Namen. Jedes erhält den Tacticus-Namen des Kontos, sofern bekannt.",
+        "submit": "Alle Ansprüche bestätigen",
+        "result": "{{confirmed}} bestätigt, {{skipped}} übersprungen."
+      },
+      "claimChanged": "Dieser Anspruch hat sich inzwischen geändert, daher wurde nichts bestätigt oder abgelehnt. Die Liste wurde neu geladen.",
+      "actionError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+      "secondLeader": "Du bist der einzige bestätigte Anführer. Bestätige einen weiteren Anführer oder Co-Anführer, damit die Gilde nicht festhängt, wenn du weg bist."
+    },
+    "claim": {
+      "pending": "Ein Anführer hat dein Planner-Konto noch nicht bestätigt.",
+      "pendingLeader": "Das Speichern eines funktionierenden Gilden-API-Schlüssels bestätigt dich nur, solange die Gilde keinen bestätigten Anführer hat.",
+      "pendingMember": "Sobald ein Anführer dir deinen Tacticus-Namen gibt, bestätigt dich das Synchronisieren deiner Spielerdaten automatisch.",
+      "rejected": "Ein Anführer hat deinen Anspruch auf dieses Mitglied abgelehnt. Wende dich an einen Anführer, wenn es dein Konto ist.",
+      "waiting_one": "{{count}} Anspruch wartet auf Bestätigung.",
+      "waiting_other": "{{count}} Ansprüche warten auf Bestätigung.",
+      "review": "In den Einstellungen prüfen"
+    },
+    "raidAccess": {
+      "title": "Raid-Zugriff",
+      "description": "Wie viel jede Rolle von den Gildenraid-Treffern der Gilde sieht.",
+      "roles": {
+        "officer": "Offiziere",
+        "member": "Mitglieder"
+      },
+      "levels": {
+        "None": "Kein Zugriff",
+        "Own": "Nur eigene Treffer",
+        "OwnAndAggregates": "Eigene Treffer und Gildensummen",
+        "WholeGuild": "Ganze Gilde"
+      },
+      "leadersAlways": "Anführer und Ko-Anführer sehen immer die ganze Gilde.",
+      "caller": {
+        "level": "Du siehst: {{level}}.",
+        "unconfirmed": "Du siehst Gildensummen, bis ein Anführer oder Ko-Anführer dich bestätigt.",
+        "rejected": "Du siehst nichts, bis ein Anführer oder Ko-Anführer dich bestätigt."
+      },
+      "saveFailed": "Die Änderung konnte nicht gespeichert werden",
+      "confirmWholeGuild": {
+        "title": "Mitgliedern die ganze Gilde zeigen?",
+        "description": "Jedes Mitglied sieht dann die Treffer aller. Bereits gesehene Treffer lassen sich nicht wieder verbergen.",
+        "confirm": "Mitgliedern die ganze Gilde zeigen",
+        "cancel": "Abbrechen"
+      }
+    },
+    "raidReadiness": {
+      "title": "Raid-Bereitschaft",
+      "description": "Ob deine Gilde deine Raid-Marken und Bomben sieht.",
+      "label": "Meine Raid-Marken und Bombenbereitschaft mit meiner Gilde teilen",
+      "hint": "Deine Gilde sieht das in einem späteren Update von Gildenleistung.",
+      "loadFailed": "Deine Einstellungen konnten nicht geladen werden.",
+      "saveFailed": "Die Änderung konnte nicht gespeichert werden"
+    },
+    "raidDefaults": {
+      "title": "Raid-Standards",
+      "description": "Wo der Gildenraid öffnet und mit welchen Filtern jede Gildenraid-Seite startet. Änderungen gelten für alle ab dem nächsten Besuch.",
+      "loadFailed": "Die Raid-Standards konnten nicht geladen werden",
+      "firstPage": {
+        "title": "Erste Seite",
+        "leaders": "Anführer, Ko-Anführer und Offiziere",
+        "members": "Mitglieder",
+        "comingSoon": "{{page}}: kommt bald · öffnet bis dahin Schaden"
+      },
+      "pages": {
+        "overview": "Übersicht",
+        "yourOverview": "Deine Übersicht",
+        "damage": "Schaden",
+        "leaderboard": "Bestenliste",
+        "loops": "Runden",
+        "performance": "Leistung",
+        "history": "Verlauf",
+        "tokens": "Tokens",
+        "readiness": "Bereitschaft"
+      },
+      "visibility": {
+        "title": "Wer welche Seite sieht",
+        "hint": "Anführer und Ko-Anführer sehen jede Seite, und alle sehen Deine Übersicht. Die Übersicht der Gilde ist für Mitglieder ausgeblendet, bis du sie freigibst.",
+        "page": "Seite",
+        "officers": "Offiziere",
+        "members": "Mitglieder",
+        "toggle": "{{page}} für {{group}}"
+      },
+      "privacy": {
+        "title": "Privatsphäre",
+        "hint": "Was Offiziere und Mitglieder bei den Spitzentreffern anderer sehen, wenn ihr Zugriff unter Ganze Gilde liegt. Anführer, Ko-Anführer und Ganze Gilde sehen jeden Namen und jedes Team, und alle sehen ihre eigenen.",
+        "teamMinimum": "Ein Team zeigen, sobald so viele Spieler es genutzt haben",
+        "teamMinimumOption": "{{minimum}} Spieler",
+        "everyTeam": "1 Spieler (jedes Team)",
+        "teamMinimumHint": "Gilt für die Spitzentreffer anderer und die Teamübersicht.",
+        "showNames": "Namen bei den Spitzentreffern anderer zeigen"
+      },
+      "filters": {
+        "title": "Standardfilter"
+      },
+      "bosses": {
+        "auto": "Automatisch",
+        "custom": "Eigene",
+        "autoHint": "Der Loop: die fünf höchsten Bosse der Saison.",
+        "noSeason": "Verfügbar, sobald die Gilde eine gespeicherte Raid-Saison hat",
+        "noBossHits": "Verfügbar, sobald Saison {{season}} einen Bosstreffer hat",
+        "loading": "Die Bosse der Saison werden geladen",
+        "keepOne": "Behalte mindestens einen Boss oder wechsle zu Automatisch.",
+        "notInSeason": "Nicht in Saison {{season}}: {{pairs}}"
+      },
+      "lastChanged": "Zuletzt geändert von {{name}} · {{time}}",
+      "notChanged": "Noch nicht geändert",
+      "someone": "einem ehemaligen Mitglied",
+      "saveFailed": "Die Änderung konnte nicht gespeichert werden",
+      "conflict": "Ein anderer Anführer hat diese Einstellungen geändert. Jetzt werden seine Werte angezeigt."
     }
   },
   "goals": {
@@ -2716,6 +2920,22 @@
         "apiKey": {
           "title": "Gilden-API-Schlüssel",
           "content": "Planner synchronisiert die Gilde mit diesem Schlüssel. Ein Anführer oder Ko-Anführer kann ihn hier ersetzen, nachdem er neu erstellt oder widerrufen wurde."
+        },
+        "players": {
+          "title": "Spieler",
+          "content": "Benenne die Spieler deiner Gilde und bestätige oder lehne die Planner-Konten ab, die sie beanspruchen. Nur bestätigte Anführer sehen das."
+        },
+        "raidAccess": {
+          "title": "Raid-Zugriff",
+          "content": "Wie viel Offiziere und Mitglieder von den Raid-Treffern der Gilde sehen und was du siehst. Bestätigte Anführer ändern es hier."
+        },
+        "raidReadiness": {
+          "title": "Raid-Bereitschaft",
+          "content": "Wähle, ob deine Gilde deine Raid-Marken und Bombenbereitschaft sieht."
+        },
+        "raidDefaults": {
+          "title": "Raid-Standards",
+          "content": "Wähle die erste Gildenraid-Seite für Anführer und für Mitglieder sowie die Filter, mit denen jede Gildenraid-Seite öffnet. Jede Änderung wird sofort gespeichert."
         }
       }
     }
@@ -2866,6 +3086,9 @@
   "searchField": {
     "placeholder": "Nach Namen suchen",
     "clear": "Suche zurücksetzen"
+  },
+  "capture": {
+    "failed": "Das Bild konnte nicht gespeichert werden. Versuche es erneut."
   },
   "allowedFactions": {
     "label": "Erlaubte Fraktionen",

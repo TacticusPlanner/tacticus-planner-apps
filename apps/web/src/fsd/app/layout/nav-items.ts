@@ -11,8 +11,10 @@ import {
   LayoutGrid,
   ListOrdered,
   ListTodo,
+  Repeat,
   Settings,
   Table2,
+  Trophy,
   Users,
 } from "lucide-react"
 
@@ -58,6 +60,9 @@ type NavLabelKey =
   | "legendaryEvents.tabs.masterTable"
   | "legendaryEvents.tabs.tierList"
   | "guild.tabs.members"
+  | "guild.tabs.raidDamage"
+  | "guild.tabs.raidLeaderboard"
+  | "guild.tabs.raidLoops"
   | "guild.tabs.settings"
   | "guild.tabs.warOffense"
   | "guild.tabs.warHistory"
@@ -100,7 +105,8 @@ type NavDescriptionKey =
   | "library:collections.shops.description"
 
 /** The label of a group of a section's children (see `NavSubItemBase.groupLabelKey`). */
-export type NavGroupLabelKey = "guild.groups.guild" | "guild.groups.guildWar"
+export type NavGroupLabelKey =
+  "guild.groups.guild" | "guild.groups.guildRaid" | "guild.groups.guildWar"
 
 export type NavTranslate = (
   key: NavLabelKey | NavDescriptionKey | NavGroupLabelKey
@@ -434,6 +440,30 @@ export const navItems: NavItem[] = [
         labelKey: "guild.tabs.settings",
         descriptionKey: "guild.tabs.settingsDescription",
         groupLabelKey: "guild.groups.guild",
+      },
+      {
+        path: "/guild/raid/damage",
+        keywords: ["gr", "guild raid", "performance", "hits"],
+        artSrc: gameMenuIcon("guildRaid"),
+        labelKey: "guild.tabs.raidDamage",
+        descriptionKey: "guild.tabs.raidDamageDescription",
+        groupLabelKey: "guild.groups.guildRaid",
+      },
+      {
+        path: "/guild/raid/leaderboard",
+        keywords: ["gr", "guild raid", "best hits", "top"],
+        icon: Trophy,
+        labelKey: "guild.tabs.raidLeaderboard",
+        descriptionKey: "guild.tabs.raidLeaderboardDescription",
+        groupLabelKey: "guild.groups.guildRaid",
+      },
+      {
+        path: "/guild/raid/loops",
+        keywords: ["gr", "guild raid", "tokens", "bombs"],
+        icon: Repeat,
+        labelKey: "guild.tabs.raidLoops",
+        descriptionKey: "guild.tabs.raidLoopsDescription",
+        groupLabelKey: "guild.groups.guildRaid",
       },
       {
         path: "/guild/war/offense",

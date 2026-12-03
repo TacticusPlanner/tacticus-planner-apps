@@ -1,0 +1,405 @@
+{
+  "toolbar": {
+    "label": "Guild Performance controls",
+    "season": "Season",
+    "seasonLoading": "Loading seasons",
+    "seasonLive": "Season {{season}} · Live",
+    "seasonFinal": "Season {{season}} · Final",
+    "updated": "Updated {{time}}",
+    "refresh": "Refresh raid data"
+  },
+  "settings": {
+    "title": "Display",
+    "description": "Saved on this device.",
+    "highlightMe": "Highlight me",
+    "highlightMeHint": "Marks your hits and your row on Damage and Leaderboard. Turn it off before sharing a screenshot."
+  },
+  "access": {
+    "whatYouCanSee": "What you can see",
+    "title": {
+      "wholeGuild": "Whole guild",
+      "ownAndTotals": "Your hits + guild totals",
+      "totalsUnconfirmed": "Guild totals only",
+      "ownOnly": "Your hits only",
+      "none": "No access"
+    },
+    "line": {
+      "everything": "Every hit, every name, every team",
+      "totalsAndAverages": "Guild totals and averages",
+      "ownHits": "All your own hits",
+      "othersHits": "Other members' hits",
+      "othersNames": "Names on others' top hits",
+      "rareTeams": "Teams fewer than {{minimum}} players used",
+      "allTeams": "Every team",
+      "ownHitsUntilConfirmed": "Your own hits, until a leader confirms you",
+      "averagesToCompare": "Guild averages, so you can compare",
+      "totalsAndBest": "Guild totals and best hits",
+      "nothing": "Raid data"
+    },
+    "footer": {
+      "leader": "Leaders and Co-Leaders always see the whole guild. Change access in Raid settings.",
+      "setByLeaders": "Set by your guild's leaders in Raid settings.",
+      "unconfirmed": "Your figures appear once a leader confirms you.",
+      "none": "Ask a guild leader to change this in Raid settings."
+    }
+  },
+  "state": {
+    "loading": "Loading raid data",
+    "retry": "Retry",
+    "failure": {
+      "title": "Couldn't load Season {{season}}",
+      "titleLatest": "Couldn't load the raid data",
+      "body": "The raid data didn't arrive. Try again, or pick another season."
+    },
+    "noSeason": {
+      "title": "No raid data yet",
+      "body": "Hits appear here after the first raid refresh for {{guild}}. Leaders and Co-Leaders can refresh from the toolbar."
+    },
+    "noAccess": {
+      "title": "You don't have access to raid data",
+      "body": "Your guild's leaders have set your role to No access. Ask a guild leader to change this in Raid settings."
+    },
+    "noBoss": "No bosses picked, so there's nothing to show.",
+    "resetToDefault": "Reset to default",
+    "emptyFilter": "No hits match your filters",
+    "unconfirmed": "Waiting for a leader to confirm your account. You can see guild totals now; your own hits appear once you're confirmed.",
+    "ownOnly": "Guild totals, best hits and other members' hits are hidden by your guild's settings. Guild averages are shown so you can compare."
+  },
+  "filters": {
+    "everyTab": "These filters apply to every tab.",
+    "bosses": "Bosses in the data",
+    "toggleRarity": "Pick every {{rarity}} boss",
+    "encounters": "Encounters",
+    "encounter": {
+      "Boss": "Boss",
+      "Primes": "Primes",
+      "All": "Boss + primes"
+    },
+    "damage": "Damage",
+    "damageType": {
+      "Battle": "Battle",
+      "Bomb": "Bomb",
+      "All": "Battle + bombs"
+    },
+    "kills": "Include killing blows",
+    "code": {
+      "Common": "C{{set}}",
+      "Uncommon": "U{{set}}",
+      "Rare": "R{{set}}",
+      "Epic": "E{{set}}",
+      "Legendary": "L{{set}}",
+      "Mythic": "M{{set}}"
+    },
+    "setPick": "{{code}} · {{boss}}",
+    "presets": {
+      "loop": "The loop",
+      "legendaryMythic": "Legendary + Mythic"
+    },
+    "clear": "Clear filters"
+  },
+  "summary": {
+    "default": "Default view: {{parts}}",
+    "pick": "{{boss}} ({{rarity}})",
+    "picks_one": "{{count}} pick",
+    "picks_other": "{{count}} picks",
+    "noBosses": "No bosses",
+    "damage": {
+      "Battle": "Battle hits",
+      "Bomb": "Bombs",
+      "All": "Battle hits and bombs"
+    },
+    "remove": "Remove filter: {{filter}}",
+    "autoBosses": "Automatic bosses",
+    "kills": {
+      "Include": "With killing blows",
+      "Exclude": "Without killing blows"
+    },
+    "parts": {
+      "loop": "loop bosses",
+      "bosses": "{{rarities}} bosses",
+      "encounters": {
+        "Boss": "boss",
+        "Primes": "primes",
+        "All": "boss and primes"
+      },
+      "damage": {
+        "Battle": "battle hits",
+        "Bomb": "bombs",
+        "All": "battle hits and bombs"
+      },
+      "kills": {
+        "Exclude": "no killing blows",
+        "Include": "with killing blows"
+      }
+    }
+  },
+  "capture": "Save {{name}} as an image",
+  "damage": {
+    "totals": {
+      "damage": "Battle damage",
+      "hits": "Battle hits",
+      "bombs": "Bombs",
+      "kills": "Main-boss kills",
+      "caption": "Whole season, ignores filters"
+    },
+    "copy": "Copy season summary",
+    "copyLine": "Season {{season}} · {{rarity}}: {{hits}} hits · average {{average}} · best {{best}} ({{by}})",
+    "copyYou": "you",
+    "copied": "Summary copied",
+    "copyFailed": "Couldn't copy the summary",
+    "guildmate": "Guildmate",
+    "allEncounters": "All encounters",
+    "namesMore": "{{names}} +{{more}}",
+    "encountersCaption_one": "{{count}} encounter · {{ranges}}",
+    "encountersCaption_other": "{{count}} encounters · {{ranges}}",
+    "raritySet": "{{rarity}} {{set}}",
+    "detailCaption": "{{rarity}} {{set}} · {{slot}}",
+    "slot": {
+      "boss": "Boss",
+      "left": "Left prime",
+      "right": "Right prime"
+    },
+    "stat": {
+      "hits": "Hits",
+      "players": "Players",
+      "guildAvg": "Guild average per hit",
+      "best": "Best hit",
+      "yourHits": "Your hits",
+      "yourAvg": "Your average",
+      "yourBest": "Your best",
+      "pickedAvg": "Average per hit · {{who}}",
+      "pickedBest": "Best hit · {{who}}",
+      "guildAvgCaption": "Guild {{value}}",
+      "guildBestCaption": "Guild best {{value}}",
+      "playersCount_one": "{{count}} player",
+      "playersCount_other": "{{count}} players"
+    },
+    "bestHit": "Best hit",
+    "confirmToSee": "Your own hits appear once a leader confirms your account.",
+    "hiddenHits_one": "{{count}} other member's hit is hidden",
+    "hiddenHits_other": "{{count}} other members' hits are hidden",
+    "notHitYet": "You haven't hit this encounter this season.",
+    "everyHit": "Every hit",
+    "hitsOn": "Hits on {{name}}",
+    "showAll_one": "Show all {{count}} hit",
+    "showAll_other": "Show all {{count}} hits",
+    "loadMore": "Load more hits",
+    "col": {
+      "player": "Player",
+      "target": "Target",
+      "comp": "Team",
+      "time": "Time",
+      "damage": "Damage",
+      "vsAvg": "vs average",
+      "hp": "HP left"
+    }
+  },
+  "hitFilters": {
+    "column": {
+      "player": "Player",
+      "target": "Target",
+      "time": "Time",
+      "team": "Team"
+    },
+    "filterBy": "Filter by {{column}}",
+    "search": "Search {{column}}",
+    "searchPlaceholder": "Search",
+    "last24h": "Last 24 hours",
+    "last7d": "Last 7 days",
+    "from": "From",
+    "until": "Until",
+    "showing": "Showing {{shown}} of {{total}} hits",
+    "none": "No hits match these filters.",
+    "followsAll": "The figures above and the spread follow these filters.",
+    "followsOwn": "Your figures and the spread follow these filters; the guild average covers every hit.",
+    "listOnly": "These filters narrow this list and its spread; the guild figures above cover every hit, or every hit on the one target you picked.",
+    "chip": {
+      "between": "{{from}} – {{until}}",
+      "since": "Since {{from}}",
+      "until": "Until {{until}}",
+      "team": "Team with {{names}}",
+      "two": "{{first}}, {{second}}",
+      "more": "{{first}} +{{extra}}"
+    },
+    "whatFollows": "What these filters change"
+  },
+  "leaderboard": {
+    "bossTop": "Boss top",
+    "primeTop": "Prime top",
+    "fewer": "Fewer",
+    "more": "More",
+    "max": "Max 5 per encounter",
+    "counts": "{{bosses}} bosses · {{primes}} primes from your boss pick",
+    "bosses": "Bosses",
+    "primes": "Primes",
+    "avg": "average {{damage}}",
+    "showPrimes_one": "Show {{count}} prime",
+    "showPrimes_other": "Show {{count}} primes",
+    "ownOnly": "The guild's best hits are hidden by your guild's settings. Each card shows your own best hit."
+  },
+  "loops": {
+    "metric": "Metric",
+    "metrics": {
+      "tokens": {
+        "label": "Tokens",
+        "definition": "Tokens spent: boss tokens, with each prime beside them."
+      },
+      "efficiency": {
+        "label": "Efficiency",
+        "definition": "Tokens per 10M of boss HP: cost by boss size, so a hard boss stands out from a merely big one."
+      },
+      "players": {
+        "label": "Players",
+        "definition": "Members who took part in the boss and its primes."
+      },
+      "bombs": {
+        "label": "Bombs",
+        "definition": "Bomb hits: bombs deal damage without spending a token."
+      }
+    },
+    "scale": "Bar scale",
+    "scales": {
+      "board": "All bosses",
+      "boss": "Per boss",
+      "boardHint": "Every bar against the busiest loop anywhere, so lengths compare between cards.",
+      "bossHint": "Each card against its own busiest loop, so a boss's own trend shows."
+    },
+    "legend": {
+      "title": "Legend",
+      "left": "Left prime",
+      "boss": "Boss",
+      "right": "Right prime"
+    },
+    "atAGlance": "Season at a glance",
+    "atAGlanceNote": "One bar per loop, oldest first. Open a boss for the full breakdown.",
+    "none": "No Legendary or Mythic boss encounters recorded for this season yet.",
+    "cardTitle": "{{rarity}} {{set}} — {{name}}",
+    "unknownBoss": "Unknown boss",
+    "loop": "Loop {{loop}}",
+    "tokensValue": "{{boss}} · {{left}}/{{right}}",
+    "notReached": "Not reached in this loop",
+    "tiles": {
+      "title": "Season summary",
+      "completed": "Loops completed",
+      "nowAt": "Now at {{rarity}} {{set}} · {{days}} days per loop so far",
+      "tokensPerLoop": "Tokens per loop",
+      "down": "Down from {{tokens}} on loop 1",
+      "up": "Up from {{tokens}} on loop 1",
+      "needsLoop": "Needs one completed loop",
+      "leastEfficient": "Least efficient boss",
+      "leastEfficientCaption": "{{name}}: costliest per unit of HP, not simply the biggest",
+      "raritySet": "{{rarity}} {{set}}",
+      "primesSkipped": "Primes skipped",
+      "noneSkipped": "None skipped",
+      "skipped": "{{rarity}} {{set}} {{side}} (loop {{loop}})"
+    },
+    "dialog": {
+      "boss": "Boss {{tokens}}",
+      "left": "Left {{tokens}}",
+      "right": "Right {{tokens}}",
+      "bombsMembers": "{{bombs}} bombs · {{members}} members",
+      "seasonTokens": "Season tokens",
+      "bossVsPrimes": "Boss vs primes",
+      "primesCaption": "{{left}} left · {{right}} right",
+      "killed": "Killed",
+      "efficiency": "Tokens per 10M HP"
+    }
+  },
+  "team": {
+    "hidden": "Team hidden",
+    "hiddenReason": "Team hidden: fewer than {{minimum}} players used it",
+    "none": "No team recorded",
+    "label": "Team",
+    "hero": "Hero {{n}}: {{name}}",
+    "machineOfWar": "Machine of War: {{name}}"
+  },
+  "placement": {
+    "label": "Place {{place}}"
+  },
+  "outcome": {
+    "Killed": "Killed",
+    "Alive": "Still alive",
+    "Skipped": "Skipped",
+    "NotStarted": "Not started"
+  },
+  "spread": {
+    "label_one": "{{count}} hit around the guild average of {{average}}",
+    "label_other": "{{count}} hits around the guild average of {{average}}",
+    "average": "Guild average"
+  },
+  "chips": {
+    "you": "You",
+    "former": "Former",
+    "live": "Live",
+    "final": "Final",
+    "now": "Now",
+    "battle": "Battle",
+    "bomb": "Bomb"
+  },
+  "tour": {
+    "season": {
+      "title": "Season",
+      "content": "Every stored season, newest first. Live is the one running now."
+    },
+    "filters": {
+      "title": "Filters",
+      "content": "Pick which bosses and rarities count. Your pick follows you across tabs; Clear filters goes back to the default."
+    },
+    "access": {
+      "title": "What you can see",
+      "content": "Your guild decides who sees what. This says what is hidden and why."
+    },
+    "refresh": {
+      "title": "Refresh",
+      "content": "Pulls the latest hits from the game."
+    },
+    "dmgTotals": {
+      "title": "Season totals",
+      "content": "The whole season, whatever the filters say. Copy a summary for Discord here."
+    },
+    "dmgStats": {
+      "title": "Encounter at a glance",
+      "content": "Hits, players, the guild average and the best hit with its team."
+    },
+    "dmgSpread": {
+      "title": "Spread",
+      "content": "Every hit as a dot around the guild average, so outliers stand out."
+    },
+    "dmgHits": {
+      "title": "Every hit",
+      "content": "Sort any column, or filter by player, target, time or team. Pick one target to see its own figures above. Your own hits carry a You chip."
+    },
+    "capture": {
+      "title": "Save as image",
+      "content": "Saves the card with its title, ready to share."
+    },
+    "lbTopN": {
+      "title": "How many",
+      "content": "Show the top 1–5 hits per boss and per prime."
+    },
+    "lbCard": {
+      "title": "Best hits per encounter",
+      "content": "Bosses first, then primes, in fight order."
+    },
+    "lbBar": {
+      "title": "Reading a row",
+      "content": "The faint bar is the hit as a share of the card's best."
+    },
+    "loopsMetric": {
+      "title": "What to measure",
+      "content": "Tokens, tokens per 10M HP, players, or bombs."
+    },
+    "loopsScale": {
+      "title": "Compare cards",
+      "content": "All bosses makes bar lengths comparable between cards."
+    },
+    "loopsCard": {
+      "title": "One bar per loop",
+      "content": "Open a boss for every loop, prime outcomes and HP left."
+    },
+    "loopsSummary": {
+      "title": "Are we getting faster?",
+      "content": "Tokens per loop against the first loop."
+    }
+  }
+}

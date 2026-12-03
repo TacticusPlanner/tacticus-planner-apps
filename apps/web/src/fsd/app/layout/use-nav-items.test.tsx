@@ -13,6 +13,10 @@ vi.mock("@/entities/legendary-event", async (importOriginal) => ({
   useLegendaryEvents: () => events.state,
 }))
 const flags = vi.hoisted(() => ({ enabled: [] as string[] }))
+const hidden = vi.hoisted(() => ({ paths: [] as string[] }))
+vi.mock("./use-hidden-guild-raid-paths", () => ({
+  useHiddenGuildRaidPaths: () => hidden.paths,
+}))
 vi.mock("@/shared/feature-flags", () => ({
   useEnabledFeatureFlags: () => flags.enabled,
 }))
@@ -55,6 +59,7 @@ describe("useNavItems", () => {
   beforeEach(() => {
     events.state = { status: "loading", retry: vi.fn(), nowMs: NOW }
     flags.enabled = []
+    hidden.paths = []
   })
 
   it("lists All events, Master table and Tier List, then two active events by run start", async () => {
@@ -154,6 +159,32 @@ describe("useNavItems", () => {
     expect(myGameChildren(await renderNavItems())).toContain(
       "/my-game/incursions"
     )
+  })
+
+  it("lists the Guild Raid pages under Guild", async () => {
+    const guild = (await renderNavItems())
+      .find((item) => item.path === "/guild")
+      ?.children?.map((child) => child.path)
+
+    expect(guild).toEqual(
+      expect.arrayContaining([
+        "/guild/members",
+        "/guild/raid/damage",
+        "/guild/raid/leaderboard",
+        "/guild/raid/loops",
+      ])
+    )
+  })
+
+  it("drops the Guild Raid pages the guild hides from the caller's role", async () => {
+    hidden.paths = ["/guild/raid/loops"]
+
+    const guild = (await renderNavItems())
+      .find((item) => item.path === "/guild")
+      ?.children?.map((child) => child.path)
+
+    expect(guild).toContain("/guild/raid/damage")
+    expect(guild).not.toContain("/guild/raid/loops")
   })
 
   it("leaves every other section untouched", async () => {

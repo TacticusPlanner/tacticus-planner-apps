@@ -961,7 +961,8 @@
       "tokenPlaceholder": "Pega tu clave de API del gremio",
       "register": "Registrar gremio",
       "registering": "Registrando…",
-      "genericError": "Algo salió mal. Inténtalo de nuevo."
+      "genericError": "Algo salió mal. Inténtalo de nuevo.",
+      "verificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner. La clave guardada no se cambió."
     },
     "apiKeySteps": {
       "title": "Cómo obtener una clave de API del gremio",
@@ -980,7 +981,8 @@
         "replacing": "Reemplazando…",
         "replaced": "Clave de API del gremio reemplazada y gremio sincronizado.",
         "leadersOnly": "Solo el líder o un colíder de tu gremio puede reemplazar la clave de API del gremio.",
-        "genericError": "Algo salió mal. Inténtalo de nuevo."
+        "genericError": "Algo salió mal. Inténtalo de nuevo.",
+        "verificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner. La clave guardada no se cambió."
       }
     },
     "summary": {
@@ -1010,12 +1012,19 @@
         "roleCheckFailed": "No se pudo comprobar tu rol con Tacticus: rechazó la clave de API del gremio guardada o devolvió datos que Planner no pudo leer. No se eliminó nada. Reemplaza la clave de API del gremio en Gremio > Ajustes e inténtalo de nuevo.",
         "upstreamUnavailable": "Tacticus no está disponible ahora mismo, así que no se pudo comprobar tu rol. No se eliminó nada. Inténtalo de nuevo más tarde.",
         "concurrency": "La lista de miembros del gremio cambió mientras se comprobaba. No se eliminó nada. Inténtalo de nuevo.",
-        "rateLimited": "Demasiadas solicitudes a Tacticus. No se eliminó nada. Espera un momento e inténtalo de nuevo."
+        "rateLimited": "Demasiadas solicitudes a Tacticus. No se eliminó nada. Espera un momento e inténtalo de nuevo.",
+        "guildVerificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner. No se eliminó nada."
       }
     },
     "tabs": {
       "members": "Miembros",
       "membersDescription": "El plantel de miembros de tu gremio.",
+      "raidDamage": "Daño",
+      "raidDamageDescription": "Con qué fuerza golpeó cada miembro, y con qué equipo.",
+      "raidLeaderboard": "Clasificación",
+      "raidLeaderboardDescription": "Los mejores golpes individuales a cada jefe y los equipos que los lograron.",
+      "raidLoops": "Vueltas",
+      "raidLoopsDescription": "Cuántas fichas costó cada jefe, vuelta a vuelta.",
       "settings": "Ajustes",
       "settingsDescription": "Los ajustes del planificador de tu gremio.",
       "warOffense": "Ataque",
@@ -1023,8 +1032,15 @@
       "warHistory": "Historial",
       "warHistoryDescription": "Tus Guerras de gremios pasadas, sus ataques y porcentajes de victoria."
     },
+    "settingsTabs": {
+      "label": "Categorías de ajustes",
+      "general": "General",
+      "raid": "Incursión",
+      "personal": "Personal"
+    },
     "groups": {
       "guild": "Gremio",
+      "guildRaid": "Incursión del gremio",
       "guildWar": "Guerra de gremios"
     },
     "members": {
@@ -1047,6 +1063,194 @@
       "coLeader": "Colíder",
       "officer": "Oficial",
       "member": "Miembro"
+    },
+    "developmentRole": {
+      "label": "Desarrollo: ver el gremio como",
+      "gameRole": "Mi rol en el juego",
+      "hint": "Solo en builds de desarrollo. Se mantiene hasta que elijas tu rol en el juego o la API se reinicie.",
+      "error": "No se pudo cambiar el rol. ¿Está activado el cambio de rol en la API?"
+    },
+    "players": {
+      "title": "Jugadores",
+      "description": "Pon nombre a los jugadores de tu gremio y confirma qué cuenta de Planner pertenece a cada miembro.",
+      "loading": "Cargando jugadores…",
+      "loadError": "No se pudieron cargar los jugadores.",
+      "retry": "Reintentar",
+      "columns": {
+        "player": "Jugador",
+        "role": "Rol",
+        "level": "Nivel",
+        "claim": "Cuenta de Planner",
+        "actions": "Acciones"
+      },
+      "unknownPlayer": "Jugador desconocido",
+      "lastHit": "Último golpe {{time}}",
+      "noLastHit": "No hay golpes guardados",
+      "former_one": "Mostrar {{count}} jugador anterior",
+      "former_other": "Mostrar {{count}} jugadores anteriores",
+      "formerHide": "Ocultar jugadores anteriores",
+      "status": {
+        "noAccount": "Sin cuenta de Planner",
+        "verified": "Confirmado",
+        "pending": "Esperando confirmación",
+        "rejected": "Rechazado antes, aún se puede confirmar"
+      },
+      "method": {
+        "key": "clave de API",
+        "nameMatch": "nombre coincidente",
+        "leader": "por un líder"
+      },
+      "tacticusName": "Nombre en Tacticus: {{name}}",
+      "tacticusNameUnknown": "Nombre en Tacticus desconocido hasta que sincronice",
+      "hint": {
+        "namesMatch": "Los nombres coinciden, pero los Líderes y Colíderes necesitan que un líder los confirme.",
+        "setsName": "Al confirmar también recibe el nombre {{name}}."
+      },
+      "warning": {
+        "differs": "Asignado «{{assigned}}», pero Tacticus dice «{{tacticus}}».",
+        "duplicate": "Este nombre se usa más de una vez, así que no confirma a nadie automáticamente."
+      },
+      "actions": {
+        "confirm": "Confirmar reclamación",
+        "reject": "Rechazar",
+        "editName": "Editar nombre",
+        "setName": "Poner nombre",
+        "more": "Más acciones para {{player}}"
+      },
+      "name": {
+        "label": "Nombre",
+        "placeholder": "Nombre del jugador",
+        "save": "Guardar nombre",
+        "cancel": "Cancelar",
+        "clear": "Quitar nombre",
+        "tooLong": "Usa como máximo {{max}} caracteres.",
+        "duplicate": "Otro miembro ya tiene este nombre. La coincidencia automática queda desactivada para ambos.",
+        "saveError": "No se pudo guardar el nombre. Inténtalo de nuevo.",
+        "dialogTitle": "Nombre de {{player}}"
+      },
+      "confirmAsk": {
+        "title": "¿Confirmar a {{player}} de todos modos?",
+        "differs": "El nombre asignado y el nombre en Tacticus no coinciden. Confirma solo si sabes que la cuenta es suya.",
+        "duplicate": "Este nombre se usa más de una vez. Confirma solo si sabes que la cuenta es suya.",
+        "submit": "Confirmar reclamación"
+      },
+      "reject": {
+        "title": "¿Rechazar la reclamación de {{player}}?",
+        "description": "La cuenta pierde su ID de usuario de Tacticus en Planner y debe volver a introducirlo. Después, solo un líder puede confirmarla.",
+        "submit": "Rechazar reclamación"
+      },
+      "confirmAll": {
+        "button": "Confirmar todas las reclamaciones",
+        "title_one": "¿Confirmar {{count}} reclamación?",
+        "title_other": "¿Confirmar {{count}} reclamaciones?",
+        "description": "Estos miembros no tienen nombre asignado. Cada uno recibe el nombre en Tacticus de la cuenta, si se conoce.",
+        "submit": "Confirmar todas las reclamaciones",
+        "result": "{{confirmed}} confirmadas, {{skipped}} omitidas."
+      },
+      "claimChanged": "Esta reclamación cambió mientras tanto, así que no se confirmó ni rechazó nada. Se recargó la lista.",
+      "actionError": "Algo salió mal. Inténtalo de nuevo.",
+      "secondLeader": "Eres el único líder confirmado. Confirma a otro Líder o Colíder para que el gremio no se quede bloqueado si no estás."
+    },
+    "claim": {
+      "pending": "Un líder aún no ha confirmado tu cuenta de Planner.",
+      "pendingLeader": "Guardar una clave de API del gremio válida te confirma solo mientras el gremio no tenga un líder confirmado.",
+      "pendingMember": "Cuando un líder te asigne tu nombre en Tacticus, sincronizar tus datos de jugador te confirmará automáticamente.",
+      "rejected": "Un líder rechazó tu reclamación sobre este miembro. Contacta con un líder si esta es tu cuenta.",
+      "waiting_one": "{{count}} reclamación espera confirmación.",
+      "waiting_other": "{{count}} reclamaciones esperan confirmación.",
+      "review": "Revisar en Ajustes"
+    },
+    "raidAccess": {
+      "title": "Acceso a la incursión",
+      "description": "Cuánto ve cada rol de los golpes de la incursión de gremio.",
+      "roles": {
+        "officer": "Oficiales",
+        "member": "Miembros"
+      },
+      "levels": {
+        "None": "Sin acceso",
+        "Own": "Solo sus golpes",
+        "OwnAndAggregates": "Sus golpes y los totales del gremio",
+        "WholeGuild": "Todo el gremio"
+      },
+      "leadersAlways": "Los líderes y colíderes siempre ven todo el gremio.",
+      "caller": {
+        "level": "Ves: {{level}}.",
+        "unconfirmed": "Ves los totales del gremio hasta que un líder o colíder te confirme.",
+        "rejected": "No ves nada hasta que un líder o colíder te confirme."
+      },
+      "saveFailed": "No se pudo guardar el cambio",
+      "confirmWholeGuild": {
+        "title": "¿Mostrar todo el gremio a los miembros?",
+        "description": "Cada miembro verá los golpes de todos. Los golpes que ya hayan visto no se pueden volver a ocultar.",
+        "confirm": "Mostrar todo el gremio a los miembros",
+        "cancel": "Cancelar"
+      }
+    },
+    "raidReadiness": {
+      "title": "Preparación para la incursión",
+      "description": "Si tu gremio ve tus fichas de incursión y tus bombas.",
+      "label": "Compartir mis fichas de incursión y mi preparación de bombas con mi gremio",
+      "hint": "Tu gremio lo verá en una próxima actualización de Rendimiento del gremio.",
+      "loadFailed": "No se pudieron cargar tus ajustes.",
+      "saveFailed": "No se pudo guardar el cambio"
+    },
+    "raidDefaults": {
+      "title": "Valores predeterminados de la incursión",
+      "description": "Dónde se abre la incursión de gremio y con qué filtros empieza cada página. Los cambios se aplican a todos en su próxima visita.",
+      "loadFailed": "No se pudieron cargar los valores predeterminados de la incursión",
+      "firstPage": {
+        "title": "Primera página",
+        "leaders": "Líderes, colíderes y oficiales",
+        "members": "Miembros",
+        "comingSoon": "{{page}}: próximamente · abre Daño mientras tanto"
+      },
+      "pages": {
+        "overview": "Resumen",
+        "yourOverview": "Tu resumen",
+        "damage": "Daño",
+        "leaderboard": "Clasificación",
+        "loops": "Vueltas",
+        "performance": "Rendimiento",
+        "history": "Historial",
+        "tokens": "Fichas",
+        "readiness": "Preparación"
+      },
+      "visibility": {
+        "title": "Quién ve cada página",
+        "hint": "Los líderes y colíderes ven todas las páginas, y todos ven Tu resumen. El Resumen del gremio está oculto para los miembros hasta que lo muestres.",
+        "page": "Página",
+        "officers": "Oficiales",
+        "members": "Miembros",
+        "toggle": "{{page}} para {{group}}"
+      },
+      "privacy": {
+        "title": "Privacidad",
+        "hint": "Lo que ven los oficiales y miembros en los mejores golpes de otros cuando su acceso está por debajo de Todo el gremio. Los líderes, colíderes y Todo el gremio ven cada nombre y equipo, y todos ven los suyos.",
+        "teamMinimum": "Mostrar un equipo cuando lo hayan usado tantos jugadores",
+        "teamMinimumOption": "{{minimum}} jugadores",
+        "everyTeam": "1 jugador (todos los equipos)",
+        "teamMinimumHint": "Se aplica a los mejores golpes de otros y al desglose de equipos.",
+        "showNames": "Mostrar nombres en los mejores golpes de otros"
+      },
+      "filters": {
+        "title": "Filtros predeterminados"
+      },
+      "bosses": {
+        "auto": "Automático",
+        "custom": "Personalizado",
+        "autoHint": "El bucle: los cinco jefes más altos de la temporada.",
+        "noSeason": "Disponible cuando el gremio tenga una temporada de incursión guardada",
+        "noBossHits": "Disponible cuando la temporada {{season}} tenga un golpe al jefe",
+        "loading": "Cargando los jefes de la temporada",
+        "keepOne": "Deja al menos un jefe o cambia a Automático.",
+        "notInSeason": "No está en la temporada {{season}}: {{pairs}}"
+      },
+      "lastChanged": "Último cambio de {{name}} · {{time}}",
+      "notChanged": "Sin cambios todavía",
+      "someone": "un antiguo miembro",
+      "saveFailed": "No se pudo guardar el cambio",
+      "conflict": "Otro líder cambió estos ajustes. Ahora se muestran sus valores."
     }
   },
   "goals": {
@@ -2716,6 +2920,22 @@
         "apiKey": {
           "title": "Clave API del gremio",
           "content": "Planner sincroniza el gremio con esta clave. Un Líder o Colíder puede sustituirla aquí tras regenerarla o revocarla."
+        },
+        "players": {
+          "title": "Jugadores",
+          "content": "Pon nombre a los jugadores de tu gremio y confirma o rechaza las cuentas de Planner que los reclaman. Solo los líderes confirmados lo ven."
+        },
+        "raidAccess": {
+          "title": "Acceso a la incursión",
+          "content": "Cuánto ven los oficiales y los miembros de los golpes del gremio, y lo que ves tú. Los líderes confirmados lo cambian aquí."
+        },
+        "raidReadiness": {
+          "title": "Preparación para la incursión",
+          "content": "Elige si tu gremio ve tus fichas de incursión y tu preparación de bombas."
+        },
+        "raidDefaults": {
+          "title": "Valores predeterminados de la incursión",
+          "content": "Elige la primera página de la incursión de gremio para líderes y para miembros, y los filtros con los que se abre cada página. Cada cambio se guarda al instante."
         }
       }
     }
@@ -2866,6 +3086,9 @@
   "searchField": {
     "placeholder": "Buscar por nombre",
     "clear": "Borrar búsqueda"
+  },
+  "capture": {
+    "failed": "No se pudo guardar la imagen. Inténtalo de nuevo."
   },
   "allowedFactions": {
     "label": "Facciones permitidas",

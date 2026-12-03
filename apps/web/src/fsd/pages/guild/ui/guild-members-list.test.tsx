@@ -33,6 +33,7 @@ function member(overrides: Partial<GuildMemberSummary>): GuildMemberSummary {
     lastActiveInGameOn: null,
     lastActiveInPlannerOn: null,
     displayLabel: "••••••••1234",
+    assignedName: null,
     ...overrides,
   }
 }
@@ -55,6 +56,21 @@ describe("GuildMembersList", () => {
       "guild.members.empty"
     )
   })
+
+  it.each([false, true])(
+    "shows the name a leader assigned instead of the masked id (mobile: %s)",
+    (mobile) => {
+      useIsMobileMock.mockReturnValue(mobile)
+      render(
+        <GuildMembersList
+          members={[member({ assignedName: "Kraken", displayLabel: "Kraken" })]}
+        />
+      )
+
+      expect(screen.getByText("Kraken")).toBeInTheDocument()
+      expect(screen.queryByText("••••••••1234")).not.toBeInTheDocument()
+    }
+  )
 
   it("renders 'never' for a member who has never been active in either place", () => {
     render(

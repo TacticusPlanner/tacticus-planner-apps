@@ -12,6 +12,13 @@ const guild: RegisteredGuild = {
   lastSyncSucceededAt: "2026-09-11T10:00:00.000Z",
   callerRole: "Leader",
   canSynchronize: true,
+  callerClaimState: "verified",
+  canManageMembers: true,
+  pendingClaimCount: 0,
+
+  raidAccess: { officer: "WholeGuild", member: "OwnAndAggregates" },
+
+  callerRaidAccess: "WholeGuild",
   members: [],
 }
 

@@ -1,10 +1,23 @@
 export {
+  confirmGuildClaim,
+  confirmGuildClaims,
   purgeGuild,
   registerGuild,
+  rejectGuildClaim,
+  setDevelopmentGuildRole,
+  setGuildPlayerName,
+  setGuildRaidAccess,
+  type ConfirmGuildClaimsResult,
+  type GuildCallerRaidAccess,
+  type GuildClaimReference,
   type GuildMemberSummary,
+  type GuildPlayer,
+  type GuildPlayerClaim,
+  type GuildRaidAccessLevel,
+  type GuildRaidAccessSettings,
   type GuildRole,
   type MyGuildResponse,
   type RegisteredGuild,
 } from "./api/guild.api"
-export { guildQueries } from "./api/guild.queries"
+export { guildQueries, invalidateGuildMembers } from "./api/guild.queries"
 export { useGuildSync } from "./model/use-guild-sync"

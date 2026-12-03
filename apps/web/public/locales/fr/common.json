@@ -961,7 +961,8 @@
       "tokenPlaceholder": "Collez votre clé API de guilde",
       "register": "Enregistrer la guilde",
       "registering": "Enregistrement…",
-      "genericError": "Une erreur s'est produite. Veuillez réessayer."
+      "genericError": "Une erreur s'est produite. Veuillez réessayer.",
+      "verificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner. La clé enregistrée n'a pas été modifiée."
     },
     "apiKeySteps": {
       "title": "Comment obtenir une clé API de guilde",
@@ -980,7 +981,8 @@
         "replacing": "Remplacement…",
         "replaced": "Clé API de guilde remplacée et guilde synchronisée.",
         "leadersOnly": "Seul le chef ou un co-chef de votre guilde peut remplacer la clé API de guilde.",
-        "genericError": "Une erreur s'est produite. Veuillez réessayer."
+        "genericError": "Une erreur s'est produite. Veuillez réessayer.",
+        "verificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner. La clé enregistrée n'a pas été modifiée."
       }
     },
     "summary": {
@@ -1010,12 +1012,19 @@
         "roleCheckFailed": "Votre rôle n'a pas pu être vérifié auprès de Tacticus : il a refusé la clé API de guilde enregistrée ou renvoyé des données que Planner n'a pas pu lire. Rien n'a été supprimé. Remplacez la clé API de guilde dans Guilde > Paramètres, puis réessayez.",
         "upstreamUnavailable": "Tacticus est indisponible pour le moment, votre rôle n'a donc pas pu être vérifié. Rien n'a été supprimé. Veuillez réessayer plus tard.",
         "concurrency": "La liste des membres de la guilde a changé pendant la vérification. Rien n'a été supprimé. Veuillez réessayer.",
-        "rateLimited": "Trop de requêtes vers Tacticus. Rien n'a été supprimé. Patientez un instant et réessayez."
+        "rateLimited": "Trop de requêtes vers Tacticus. Rien n'a été supprimé. Patientez un instant et réessayez.",
+        "guildVerificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner. Rien n'a été supprimé."
       }
     },
     "tabs": {
       "members": "Membres",
       "membersDescription": "La liste des membres de votre guilde.",
+      "raidDamage": "Dégâts",
+      "raidDamageDescription": "Avec quelle force chaque membre a frappé, et avec quelle équipe.",
+      "raidLeaderboard": "Classement",
+      "raidLeaderboardDescription": "Les meilleures frappes sur chaque boss et les équipes qui les ont portées.",
+      "raidLoops": "Boucles",
+      "raidLoopsDescription": "Combien de jetons chaque boss a coûté, boucle par boucle.",
       "settings": "Paramètres",
       "settingsDescription": "Les paramètres du planificateur pour votre guilde.",
       "warOffense": "Attaque",
@@ -1023,8 +1032,15 @@
       "warHistory": "Historique",
       "warHistoryDescription": "Vos Guerres de guilde passées, leurs attaques et taux de victoire."
     },
+    "settingsTabs": {
+      "label": "Catégories de paramètres",
+      "general": "Général",
+      "raid": "Raid",
+      "personal": "Personnel"
+    },
     "groups": {
       "guild": "Guilde",
+      "guildRaid": "Raid de guilde",
       "guildWar": "Guerre de guilde"
     },
     "members": {
@@ -1047,6 +1063,194 @@
       "coLeader": "Co-chef",
       "officer": "Officier",
       "member": "Membre"
+    },
+    "developmentRole": {
+      "label": "Développement : voir la guilde en tant que",
+      "gameRole": "Mon rôle en jeu",
+      "hint": "Builds de développement uniquement. Conservé jusqu’à ce que vous choisissiez votre rôle en jeu ou que l’API redémarre.",
+      "error": "Impossible de changer de rôle. Le changement de rôle est-il activé dans l’API ?"
+    },
+    "players": {
+      "title": "Joueurs",
+      "description": "Nommez les joueurs de votre guilde et confirmez quel compte Planner appartient à chaque membre.",
+      "loading": "Chargement des joueurs…",
+      "loadError": "Impossible de charger les joueurs.",
+      "retry": "Réessayer",
+      "columns": {
+        "player": "Joueur",
+        "role": "Rôle",
+        "level": "Niveau",
+        "claim": "Compte Planner",
+        "actions": "Actions"
+      },
+      "unknownPlayer": "Joueur inconnu",
+      "lastHit": "Dernière attaque {{time}}",
+      "noLastHit": "Aucune attaque enregistrée",
+      "former_one": "Afficher {{count}} ancien joueur",
+      "former_other": "Afficher {{count}} anciens joueurs",
+      "formerHide": "Masquer les anciens joueurs",
+      "status": {
+        "noAccount": "Aucun compte Planner",
+        "verified": "Confirmé",
+        "pending": "En attente de confirmation",
+        "rejected": "Refusé auparavant, peut encore être confirmé"
+      },
+      "method": {
+        "key": "clé API",
+        "nameMatch": "nom identique",
+        "leader": "par un chef"
+      },
+      "tacticusName": "Nom Tacticus : {{name}}",
+      "tacticusNameUnknown": "Nom Tacticus inconnu jusqu'à sa synchronisation",
+      "hint": {
+        "namesMatch": "Les noms correspondent, mais les Chefs et Co-chefs doivent être confirmés par un chef.",
+        "setsName": "La confirmation lui donne aussi le nom {{name}}."
+      },
+      "warning": {
+        "differs": "Nom attribué « {{assigned}} », mais Tacticus indique « {{tacticus}} ».",
+        "duplicate": "Ce nom est utilisé plusieurs fois, il ne confirme donc personne automatiquement."
+      },
+      "actions": {
+        "confirm": "Confirmer la revendication",
+        "reject": "Refuser",
+        "editName": "Modifier le nom",
+        "setName": "Donner un nom",
+        "more": "Autres actions pour {{player}}"
+      },
+      "name": {
+        "label": "Nom",
+        "placeholder": "Nom du joueur",
+        "save": "Enregistrer le nom",
+        "cancel": "Annuler",
+        "clear": "Retirer le nom",
+        "tooLong": "{{max}} caractères au maximum.",
+        "duplicate": "Un autre membre porte déjà ce nom. La correspondance automatique est désactivée pour les deux.",
+        "saveError": "Impossible d'enregistrer le nom. Veuillez réessayer.",
+        "dialogTitle": "Nommer {{player}}"
+      },
+      "confirmAsk": {
+        "title": "Confirmer {{player}} quand même ?",
+        "differs": "Le nom attribué et le nom Tacticus ne correspondent pas. Ne confirmez que si vous savez que ce compte est le sien.",
+        "duplicate": "Ce nom est utilisé plusieurs fois. Ne confirmez que si vous savez que ce compte est le sien.",
+        "submit": "Confirmer la revendication"
+      },
+      "reject": {
+        "title": "Refuser la revendication de {{player}} ?",
+        "description": "Le compte perd son ID utilisateur Tacticus dans Planner et doit le saisir à nouveau. Ensuite, seul un chef peut le confirmer.",
+        "submit": "Refuser la revendication"
+      },
+      "confirmAll": {
+        "button": "Confirmer toutes les revendications",
+        "title_one": "Confirmer {{count}} revendication ?",
+        "title_other": "Confirmer {{count}} revendications ?",
+        "description": "Ces membres n'ont pas de nom attribué. Chacun reçoit le nom Tacticus du compte, s'il est connu.",
+        "submit": "Confirmer toutes les revendications",
+        "result": "{{confirmed}} confirmées, {{skipped}} ignorées."
+      },
+      "claimChanged": "Cette revendication a changé entre-temps, rien n'a donc été confirmé ni refusé. La liste a été rechargée.",
+      "actionError": "Une erreur s'est produite. Veuillez réessayer.",
+      "secondLeader": "Vous êtes le seul chef confirmé. Confirmez un autre Chef ou Co-chef pour que la guilde ne soit pas bloquée en votre absence."
+    },
+    "claim": {
+      "pending": "Aucun chef n'a encore confirmé votre compte Planner.",
+      "pendingLeader": "Enregistrer une clé API de guilde valide ne vous confirme que tant que la guilde n'a aucun chef confirmé.",
+      "pendingMember": "Dès qu'un chef vous attribue votre nom Tacticus, synchroniser vos données de joueur vous confirme automatiquement.",
+      "rejected": "Un chef a refusé votre revendication sur ce membre. Contactez un chef s'il s'agit de votre compte.",
+      "waiting_one": "{{count}} revendication attend une confirmation.",
+      "waiting_other": "{{count}} revendications attendent une confirmation.",
+      "review": "Examiner dans les paramètres"
+    },
+    "raidAccess": {
+      "title": "Accès au raid",
+      "description": "Ce que chaque rôle voit des coups du raid de guilde.",
+      "roles": {
+        "officer": "Officiers",
+        "member": "Membres"
+      },
+      "levels": {
+        "None": "Aucun accès",
+        "Own": "Ses coups uniquement",
+        "OwnAndAggregates": "Ses coups et les totaux de la guilde",
+        "WholeGuild": "Toute la guilde"
+      },
+      "leadersAlways": "Les chefs et co-chefs voient toujours toute la guilde.",
+      "caller": {
+        "level": "Vous voyez : {{level}}.",
+        "unconfirmed": "Vous voyez les totaux de la guilde jusqu'à ce qu'un chef ou co-chef vous confirme.",
+        "rejected": "Vous ne voyez rien jusqu'à ce qu'un chef ou co-chef vous confirme."
+      },
+      "saveFailed": "Impossible d'enregistrer la modification",
+      "confirmWholeGuild": {
+        "title": "Montrer toute la guilde aux membres ?",
+        "description": "Chaque membre verra les coups de tous. Les coups déjà vus ne peuvent pas être masqués à nouveau.",
+        "confirm": "Montrer toute la guilde aux membres",
+        "cancel": "Annuler"
+      }
+    },
+    "raidReadiness": {
+      "title": "Préparation au raid",
+      "description": "Si votre guilde voit vos jetons de raid et vos bombes.",
+      "label": "Partager mes jetons de raid et ma préparation des bombes avec ma guilde",
+      "hint": "Votre guilde le verra dans une prochaine mise à jour de Performance de guilde.",
+      "loadFailed": "Impossible de charger vos paramètres.",
+      "saveFailed": "Impossible d'enregistrer la modification"
+    },
+    "raidDefaults": {
+      "title": "Réglages par défaut du raid",
+      "description": "Où s'ouvre le raid de guilde et avec quels filtres démarre chaque page du raid. Les changements s'appliquent à tous à leur prochaine visite.",
+      "loadFailed": "Impossible de charger les réglages par défaut du raid",
+      "firstPage": {
+        "title": "Première page",
+        "leaders": "Chefs, co-chefs et officiers",
+        "members": "Membres",
+        "comingSoon": "{{page}} : bientôt disponible · ouvre Dégâts en attendant"
+      },
+      "pages": {
+        "overview": "Vue d'ensemble",
+        "yourOverview": "Votre vue d'ensemble",
+        "damage": "Dégâts",
+        "leaderboard": "Classement",
+        "loops": "Boucles",
+        "performance": "Performances",
+        "history": "Historique",
+        "tokens": "Jetons",
+        "readiness": "Préparation"
+      },
+      "visibility": {
+        "title": "Qui voit chaque page",
+        "hint": "Les chefs et co-chefs voient toutes les pages, et tout le monde voit Votre vue d'ensemble. La vue d'ensemble de la guilde est masquée pour les membres jusqu'à ce que vous l'affichiez.",
+        "page": "Page",
+        "officers": "Officiers",
+        "members": "Membres",
+        "toggle": "{{page}} pour {{group}}"
+      },
+      "privacy": {
+        "title": "Confidentialité",
+        "hint": "Ce que voient les officiers et les membres sur les meilleures frappes des autres quand leur accès est inférieur à Toute la guilde. Les chefs, cochefs et Toute la guilde voient chaque nom et chaque équipe, et chacun voit les siens.",
+        "teamMinimum": "Afficher une équipe dès que ce nombre de joueurs l’a utilisée",
+        "teamMinimumOption": "{{minimum}} joueurs",
+        "everyTeam": "1 joueur (toutes les équipes)",
+        "teamMinimumHint": "S’applique aux meilleures frappes des autres et au détail des équipes.",
+        "showNames": "Afficher les noms sur les meilleures frappes des autres"
+      },
+      "filters": {
+        "title": "Filtres par défaut"
+      },
+      "bosses": {
+        "auto": "Automatique",
+        "custom": "Personnalisé",
+        "autoHint": "La boucle : les cinq boss les plus élevés de la saison.",
+        "noSeason": "Disponible dès que la guilde a une saison de raid enregistrée",
+        "noBossHits": "Disponible dès que la saison {{season}} a une frappe sur un boss",
+        "loading": "Chargement des boss de la saison",
+        "keepOne": "Gardez au moins un boss, ou passez en Automatique.",
+        "notInSeason": "Absent de la saison {{season}} : {{pairs}}"
+      },
+      "lastChanged": "Dernière modification par {{name}} · {{time}}",
+      "notChanged": "Pas encore modifié",
+      "someone": "un ancien membre",
+      "saveFailed": "Impossible d'enregistrer la modification",
+      "conflict": "Un autre chef a modifié ces réglages. Ses valeurs sont affichées maintenant."
     }
   },
   "goals": {
@@ -2716,6 +2920,22 @@
         "apiKey": {
           "title": "Clé API de guilde",
           "content": "Planner synchronise la guilde avec cette clé. Un Chef ou Co-chef peut la remplacer ici après l’avoir régénérée ou révoquée."
+        },
+        "players": {
+          "title": "Joueurs",
+          "content": "Nommez les joueurs de votre guilde et confirmez ou refusez les comptes Planner qui les revendiquent. Seuls les chefs confirmés voient ceci."
+        },
+        "raidAccess": {
+          "title": "Accès au raid",
+          "content": "Ce que les officiers et les membres voient des coups de raid de la guilde, et ce que vous voyez. Les chefs confirmés le modifient ici."
+        },
+        "raidReadiness": {
+          "title": "Préparation au raid",
+          "content": "Choisissez si votre guilde voit vos jetons de raid et votre préparation des bombes."
+        },
+        "raidDefaults": {
+          "title": "Réglages par défaut du raid",
+          "content": "Choisissez la première page du raid de guilde pour les chefs et pour les membres, et les filtres avec lesquels s'ouvre chaque page du raid. Chaque modification est enregistrée aussitôt."
         }
       }
     }
@@ -2866,6 +3086,9 @@
   "searchField": {
     "placeholder": "Rechercher par nom",
     "clear": "Effacer la recherche"
+  },
+  "capture": {
+    "failed": "Impossible d’enregistrer l’image. Réessayez."
   },
   "allowedFactions": {
     "label": "Factions autorisées",

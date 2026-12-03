@@ -23,7 +23,11 @@ const LABELS: Record<string, string> = {
   "dailies:tabs.raidsDescription": "Spend today's energy on your goals.",
   "dailies:tabs.guild-raids": "Guild Raids",
   "nav.guild": "Guild",
+  "guild.groups.guildRaid": "Guild Raid",
   "guild.groups.guildWar": "Guild War",
+  "guild.tabs.raidDamage": "Damage",
+  "guild.tabs.raidLeaderboard": "Leaderboard",
+  "guild.tabs.raidLoops": "Loops",
   "guild.tabs.warOffense": "Offense",
   "library:section.label": "Library",
   "library:collections.raidBosses.label": "Guild Raid Bosses",
@@ -157,6 +161,9 @@ describe("buildNavigationGroups", () => {
     ).toEqual([
       "guild.groups.guild",
       undefined,
+      "guild.groups.guildRaid",
+      undefined,
+      undefined,
       "guild.groups.guildWar",
       undefined,
     ])
@@ -176,6 +183,13 @@ describe("buildNavigationGroups", () => {
   it("names a child's group, else its section, as its breadcrumb", () => {
     expect(entriesOf("offense")[0]).toMatchObject({ crumb: "Guild War" })
     expect(entriesOf("raids")[0]).toMatchObject({ crumb: "Dailies" })
+  })
+
+  it("finds the Guild Raid Leaderboard under its group", () => {
+    expect(entriesOf("leaderboard")[0]).toMatchObject({
+      to: "/guild/raid/leaderboard",
+      crumb: "Guild Raid",
+    })
   })
 
   it("finds pages by the shorthand players type", () => {

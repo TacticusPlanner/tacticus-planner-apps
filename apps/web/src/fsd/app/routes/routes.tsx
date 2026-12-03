@@ -31,6 +31,11 @@ import {
   preloadGuildWarLayout,
 } from "@/pages/guild-war"
 import {
+  routes as guildPerformanceRoutes,
+  GuildPerformanceLayout,
+  preloadGuildPerformanceLayout,
+} from "@/pages/guild-performance"
+import {
   routes as legendaryEventsRoutes,
   LegendaryEventsLayout,
   preloadLegendaryEventsLayout,
@@ -317,6 +322,12 @@ const appRoutes: RouteObject[] = [
             element: <GuildPage />,
             children: guildRoutes,
             loader: preloadGuildPage,
+          },
+          {
+            path: "raid",
+            element: <GuildPerformanceLayout />,
+            children: guildPerformanceRoutes,
+            loader: preloadGuildPerformanceLayout,
           },
           {
             path: "war",

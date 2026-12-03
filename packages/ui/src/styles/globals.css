@@ -23,6 +23,7 @@
   --spacing-icon-xl: 2.5rem;
   --spacing-icon-2xl: 3rem;
   /* Portrait sizes (ui-sizing skill): unit, NPC and raid boss portraits. */
+  --spacing-portrait-xs: 2rem;
   --spacing-portrait-sm: 2.5rem;
   --spacing-portrait-md: 4rem;
   --spacing-portrait-lg: 6rem;
@@ -47,6 +48,15 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-chart-grid: var(--chart-grid);
+  --color-band-above: var(--band-above);
+  --color-band-around: var(--band-around);
+  --color-band-below: var(--band-below);
+  --color-slot-boss: var(--slot-boss);
+  --color-slot-left: var(--slot-left);
+  --color-slot-right: var(--slot-right);
+  --color-placement-1: var(--placement-1);
+  --color-placement-2: var(--placement-2);
+  --color-placement-3: var(--placement-3);
   --color-hl: var(--hl);
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -114,6 +124,16 @@
   --chart-5: oklch(0.64 0.13 240.047);
   /* Chart gridlines and radar rings; highlight behind level-dependent values in rules text. */
   --chart-grid: #e6e9ee;
+  /* Guild Performance: value against the guild average, raid slots, leaderboard places. */
+  --band-above: oklch(0.52 0.14 150);
+  --band-around: oklch(0.56 0.13 75);
+  --band-below: oklch(0.52 0.17 25);
+  --slot-boss: oklch(0.55 0.15 293);
+  --slot-left: oklch(0.55 0.1 180);
+  --slot-right: oklch(0.58 0.15 350);
+  --placement-1: oklch(0.62 0.13 75);
+  --placement-2: oklch(0.6 0.01 260);
+  --placement-3: oklch(0.55 0.09 50);
   --hl: #e3ecfb;
   --radius: 0.625rem;
   /* Desktop top bar height: the bar itself and the sticky offsets of the sidebar and the section
@@ -281,6 +301,15 @@
   --chart-4: oklch(0.82 0.16 80);
   --chart-5: oklch(0.82 0.05 235);
   --chart-grid: #20262e;
+  --band-above: oklch(0.8 0.18 150);
+  --band-around: oklch(0.83 0.16 80);
+  --band-below: oklch(0.71 0.17 25);
+  --slot-boss: oklch(0.81 0.1 293);
+  --slot-left: oklch(0.85 0.12 180);
+  --slot-right: oklch(0.82 0.11 350);
+  --placement-1: oklch(0.8 0.13 75);
+  --placement-2: oklch(0.87 0.005 260);
+  --placement-3: oklch(0.68 0.09 50);
   --hl: #1c2a40;
   --sidebar: oklch(0.165 0.016 255);
   --sidebar-foreground: oklch(0.866 0.013 266.689);

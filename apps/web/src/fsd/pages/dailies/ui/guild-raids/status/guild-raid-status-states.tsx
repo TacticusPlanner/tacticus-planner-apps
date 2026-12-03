@@ -83,7 +83,9 @@ export function GuildRaidKeyIssueAlert({
             : t("guildRaids.keyRejected.description")}
         </p>
         <Button asChild size="sm" variant="outline">
-          <Link to="/guild/settings">{t("guildRaids.keyRejected.action")}</Link>
+          <Link to="/guild/settings/general">
+            {t("guildRaids.keyRejected.action")}
+          </Link>
         </Button>
       </AlertDescription>
     </Alert>

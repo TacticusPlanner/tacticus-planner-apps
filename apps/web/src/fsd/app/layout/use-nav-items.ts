@@ -16,6 +16,7 @@ import { useEnabledFeatureFlags } from "@/shared/feature-flags"
 import { useUnitName } from "@/shared/unit-name"
 
 import { navItems } from "./nav-items"
+import { useHiddenGuildRaidPaths } from "./use-hidden-guild-raid-paths"
 import type { DynamicNavSubItem, NavItem } from "./nav-items"
 import { formatShortDate, useDateLocale, useStableByKey } from "@/shared/lib"
 
@@ -51,7 +52,8 @@ function runDate(
  * the static All events child comes first, then every catalog event in hub order (active,
  * upcoming, archived), each described by its lifecycle; while the catalog read is pending or
  * failed only the static children remain, so every nav surface keeps working without the data.
- * A child naming a `featureFlag` is dropped while that flag is off.
+ * A child naming a `featureFlag` is dropped while that flag is off, and a Guild Raid page the caller's
+ * guild hides from their role is dropped once the guild pages have read the settings.
  */
 export function useNavItems(): NavItem[] {
   const { t, i18n } = useTranslation("common")
@@ -90,15 +92,17 @@ export function useNavItems(): NavItem[] {
     eventChildren
   )
   const enabledFlags = useEnabledFeatureFlags()
+  const hiddenPaths = useHiddenGuildRaidPaths()
+  const stableHiddenPaths = useStableByKey(hiddenPaths.join(","), hiddenPaths)
 
   return useMemo(
     () =>
       navItems.map((item) => {
         const children = item.children?.filter(
           (child) =>
-            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- FeatureFlag is `never` while no flag is defined; this check is the extension point for the next one.
-            child.featureFlag === undefined ||
-            enabledFlags.includes(child.featureFlag)
+            (child.featureFlag === undefined ||
+              enabledFlags.includes(child.featureFlag)) &&
+            !stableHiddenPaths.includes(child.path)
         )
         return item.dynamicChildren === "legendaryEvents"
           ? { ...item, children: [...(children ?? []), ...stableEventChildren] }
@@ -106,6 +110,6 @@ export function useNavItems(): NavItem[] {
             ? { ...item, children }
             : item
       }),
-    [stableEventChildren, enabledFlags]
+    [stableEventChildren, enabledFlags, stableHiddenPaths]
   )
 }

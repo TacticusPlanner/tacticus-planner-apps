@@ -76,9 +76,9 @@ describe("app routes", () => {
         isValidElement(route.element) && route.element.type === Navigate
     )
 
-    // The bare /dailies, /library, /plan, /guild, /guild/war, /my-game/inventory and /my-game/items,
-    // and the old /dailies/shops.
-    expect(redirectOnly).toHaveLength(8)
+    // The bare /dailies, /library, /plan, /guild, /guild/settings, /guild/war, /my-game/inventory and
+    // /my-game/items, and the old /dailies/shops.
+    expect(redirectOnly).toHaveLength(9)
     for (const route of redirectOnly) {
       expect(route.handle).toBe(redirectOnlyHandle)
     }
@@ -92,6 +92,12 @@ describe("app routes", () => {
     for (const route of survivalRedirects) {
       expect(route.handle).toBe(redirectOnlyHandle)
     }
+    // The bare /guild/raid too, which redirects to the role's first page once the settings load.
+    const raid = findRoute(routes, "/guild")?.children?.find(
+      (route) => route.path === "raid"
+    )
+    const raidIndex = raid?.children?.find((route) => route.index)
+    expect(raidIndex?.handle).toBe(redirectOnlyHandle)
     // The bare /my-game too, whose redirect is wrapped in the public-page guard.
     const myGameIndex = findRoute(routes, "/my-game")?.children?.find(
       (route) => route.index
@@ -113,13 +119,22 @@ describe("app routes", () => {
 
   it("keeps the guild boundary on the Guild group and serves Guild War beside it", () => {
     const section = findRoute(routes, "/guild")
-    const [guildGroup, war] = section?.children ?? []
+    const [guildGroup, raid, war] = section?.children ?? []
     // Pathless: Members and Settings stay at /guild/members and /guild/settings, inside the
-    // boundary element; Guild War is a sibling, outside it.
+    // boundary element; Guild Raid and Guild War are siblings, outside it.
     expect(guildGroup?.path).toBeUndefined()
     expect(guildGroup?.children?.map((child) => child.path ?? "index")).toEqual(
       ["index", "members", "settings"]
     )
+    expect(raid?.path).toBe("raid")
+
+    expect(raid?.children?.map((child) => child.path ?? "index")).toEqual([
+      "index",
+      "damage",
+      "leaderboard",
+      "loops",
+      "*",
+    ])
     expect(war?.path).toBe("war")
     expect(war?.children?.map((child) => child.path ?? "index")).toEqual([
       "index",

@@ -196,17 +196,18 @@ Every datamine/curated icon (`EntityIcon`, unit portraits) takes a step on the
 icon or portrait ramp (the `ui-sizing` skill), chosen by where it sits, never
 by the page. The same on mouse and touch.
 
-| Where it sits                                                                              | Token                         |
-| ------------------------------------------------------------------------------------------ | ----------------------------- |
-| Next to text or a number: faction, trait, damage type, stat, currency, medal, rank in text | `icon` (20px)                 |
-| Badge on a portrait: rarity stars, rank, shard, faction corner                             | from the portrait (see below) |
-| Solid emblem in a list/table row beside rank emblems: rarity icon in the Goals table       | `icon-md` (24px)              |
-| Item in a list/table row: upgrade material, equipment, ability, reward, event icon         | `icon-lg` (32px)              |
-| Item in a card or grid: shop offer, reward tile, ability on a detail page                  | `icon-2xl` (48px)             |
-| Unit in a row, chip, LRE lane, table                                                       | `portrait-sm` (40px)          |
-| Unit in a grid, LRE lane on touch                                                          | `portrait-md` (64px)          |
-| Unit card, unit page header on phones                                                      | `portrait-lg` (96px)          |
-| Unit page header on desktop                                                                | `portrait-xl` (128px)         |
+| Where it sits                                                                                                | Token                         |
+| ------------------------------------------------------------------------------------------------------------ | ----------------------------- |
+| Next to text or a number: faction, trait, damage type, stat, currency, medal, rank in text                   | `icon` (20px)                 |
+| Badge on a portrait: rarity stars, rank, shard, faction corner                                               | from the portrait (see below) |
+| Solid emblem in a list/table row beside rank emblems: rarity icon in the Goals table                         | `icon-md` (24px)              |
+| Item in a list/table row: upgrade material, equipment, ability, reward, event icon                           | `icon-lg` (32px)              |
+| Item in a card or grid: shop offer, reward tile, ability on a detail page                                    | `icon-2xl` (48px)             |
+| Units in an overlapped group in a row: a team stack beside other columns (Guild Raid hit table, Leaderboard) | `portrait-xs` (32px)          |
+| Unit in a row, chip, LRE lane, table                                                                         | `portrait-sm` (40px)          |
+| Unit in a grid, LRE lane on touch                                                                            | `portrait-md` (64px)          |
+| Unit card, unit page header on phones                                                                        | `portrait-lg` (96px)          |
+| Unit page header on desktop                                                                                  | `portrait-xl` (128px)         |
 
 - In code: `<EntityIcon size="icon-lg" />`, `<EntityIcon size="portrait-sm" />`
   for a bare, ringless portrait (an NPC, a unit in a chip), and
@@ -215,7 +216,7 @@ by the page. The same on mouse and touch.
   sized frame (`size-full`, fractions) and wide art sized by height
   (`h-4 w-auto`) are the only exceptions.
 - A badge is about a third of its portrait, at least 16px: `icon-sm` on
-  `portrait-sm`, `icon` on `portrait-md`, `icon-lg` on `portrait-lg`, `icon-xl`
+  `portrait-xs` and `portrait-sm`, `icon` on `portrait-md`, `icon-lg` on `portrait-lg`, `icon-xl`
   on `portrait-xl`. `portraitBadgeSize(size)` (`@/shared/ui`) gives it, so a
   call site never picks a badge size by hand.
 - No game icon below 16px.

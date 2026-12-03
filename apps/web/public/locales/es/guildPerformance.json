@@ -1,0 +1,405 @@
+{
+  "toolbar": {
+    "label": "Controles del rendimiento del gremio",
+    "season": "Temporada",
+    "seasonLoading": "Cargando temporadas",
+    "seasonLive": "Temporada {{season}} · En curso",
+    "seasonFinal": "Temporada {{season}} · Finalizada",
+    "updated": "Actualizado {{time}}",
+    "refresh": "Actualizar los datos de la incursión"
+  },
+  "settings": {
+    "title": "Visualización",
+    "description": "Se guarda en este dispositivo.",
+    "highlightMe": "Resaltarme",
+    "highlightMeHint": "Marca tus golpes y tu fila en Daño y Clasificación. Desactívalo antes de compartir una captura."
+  },
+  "access": {
+    "whatYouCanSee": "Qué puedes ver",
+    "title": {
+      "wholeGuild": "Todo el gremio",
+      "ownAndTotals": "Tus golpes + totales del gremio",
+      "totalsUnconfirmed": "Solo totales del gremio",
+      "ownOnly": "Solo tus golpes",
+      "none": "Sin acceso"
+    },
+    "line": {
+      "everything": "Cada golpe, cada nombre, cada equipo",
+      "totalsAndAverages": "Totales y promedios del gremio",
+      "ownHits": "Todos tus golpes",
+      "othersHits": "Golpes de otros miembros",
+      "othersNames": "Nombres en los mejores golpes de otros",
+      "rareTeams": "Equipos que usaron menos de {{minimum}} jugadores",
+      "allTeams": "Todos los equipos",
+      "ownHitsUntilConfirmed": "Tus golpes, hasta que un líder te confirme",
+      "averagesToCompare": "Promedios del gremio, para que puedas comparar",
+      "totalsAndBest": "Totales y mejores golpes del gremio",
+      "nothing": "Datos de la incursión"
+    },
+    "footer": {
+      "leader": "Los líderes y colíderes siempre ven todo el gremio. Cambia el acceso en los ajustes de la incursión.",
+      "setByLeaders": "Lo deciden los líderes de tu gremio en los ajustes de la incursión.",
+      "unconfirmed": "Tus cifras aparecen cuando un líder te confirme.",
+      "none": "Pide a un líder del gremio que lo cambie en los ajustes de la incursión."
+    }
+  },
+  "state": {
+    "loading": "Cargando datos de la incursión",
+    "retry": "Reintentar",
+    "failure": {
+      "title": "No se pudo cargar la temporada {{season}}",
+      "titleLatest": "No se pudieron cargar los datos de la incursión",
+      "body": "Los datos de la incursión no llegaron. Inténtalo de nuevo o elige otra temporada."
+    },
+    "noSeason": {
+      "title": "Aún no hay datos de la incursión",
+      "body": "Los golpes aparecen aquí tras la primera actualización de la incursión de {{guild}}. Los líderes y colíderes pueden actualizar desde la barra de herramientas."
+    },
+    "noAccess": {
+      "title": "No tienes acceso a los datos de la incursión",
+      "body": "Los líderes de tu gremio han dejado tu rol sin acceso. Pide a un líder del gremio que lo cambie en los ajustes de la incursión."
+    },
+    "noBoss": "No hay jefes elegidos, así que no hay nada que mostrar.",
+    "resetToDefault": "Volver al valor predeterminado",
+    "emptyFilter": "Ningún golpe coincide con tus filtros",
+    "unconfirmed": "Esperando a que un líder confirme tu cuenta. Ya puedes ver los totales del gremio; tus golpes aparecen cuando te confirmen.",
+    "ownOnly": "Los totales del gremio, los mejores golpes y los golpes de otros miembros están ocultos por los ajustes de tu gremio. Se muestran los promedios del gremio para que puedas comparar."
+  },
+  "filters": {
+    "everyTab": "Estos filtros se aplican a todas las pestañas.",
+    "bosses": "Jefes en los datos",
+    "toggleRarity": "Elegir todos los jefes {{rarity}}",
+    "encounters": "Encuentros",
+    "encounter": {
+      "Boss": "Jefe",
+      "Primes": "Primes",
+      "All": "Jefe + primes"
+    },
+    "damage": "Daño",
+    "damageType": {
+      "Battle": "Combate",
+      "Bomb": "Bomba",
+      "All": "Combate + bombas"
+    },
+    "kills": "Incluir golpes de gracia",
+    "code": {
+      "Common": "C{{set}}",
+      "Uncommon": "U{{set}}",
+      "Rare": "R{{set}}",
+      "Epic": "E{{set}}",
+      "Legendary": "L{{set}}",
+      "Mythic": "M{{set}}"
+    },
+    "setPick": "{{code}} · {{boss}}",
+    "presets": {
+      "loop": "El bucle",
+      "legendaryMythic": "Legendario + Mítico"
+    },
+    "clear": "Borrar filtros"
+  },
+  "summary": {
+    "default": "Vista predeterminada: {{parts}}",
+    "pick": "{{boss}} ({{rarity}})",
+    "picks_one": "{{count}} elección",
+    "picks_other": "{{count}} elecciones",
+    "noBosses": "Sin jefes",
+    "damage": {
+      "Battle": "Golpes de combate",
+      "Bomb": "Bombas",
+      "All": "Golpes de combate y bombas"
+    },
+    "remove": "Quitar filtro: {{filter}}",
+    "autoBosses": "Jefes automáticos",
+    "kills": {
+      "Include": "Con golpes de gracia",
+      "Exclude": "Sin golpes de gracia"
+    },
+    "parts": {
+      "loop": "jefes del bucle",
+      "bosses": "jefes {{rarities}}",
+      "encounters": {
+        "Boss": "jefe",
+        "Primes": "primes",
+        "All": "jefe y primes"
+      },
+      "damage": {
+        "Battle": "golpes de combate",
+        "Bomb": "bombas",
+        "All": "golpes de combate y bombas"
+      },
+      "kills": {
+        "Exclude": "sin golpes de gracia",
+        "Include": "con golpes de gracia"
+      }
+    }
+  },
+  "capture": "Guardar {{name}} como imagen",
+  "damage": {
+    "totals": {
+      "damage": "Daño de combate",
+      "hits": "Golpes de combate",
+      "bombs": "Bombas",
+      "kills": "Jefes principales derrotados",
+      "caption": "Toda la temporada, sin filtros"
+    },
+    "copy": "Copiar resumen de la temporada",
+    "copyLine": "Temporada {{season}} · {{rarity}}: {{hits}} golpes · media {{average}} · mejor {{best}} ({{by}})",
+    "copyYou": "tú",
+    "copied": "Resumen copiado",
+    "copyFailed": "No se pudo copiar el resumen",
+    "guildmate": "Compañero de gremio",
+    "allEncounters": "Todos los encuentros",
+    "namesMore": "{{names}} +{{more}}",
+    "encountersCaption_one": "{{count}} encuentro · {{ranges}}",
+    "encountersCaption_other": "{{count}} encuentros · {{ranges}}",
+    "raritySet": "{{rarity}} {{set}}",
+    "detailCaption": "{{rarity}} {{set}} · {{slot}}",
+    "slot": {
+      "boss": "Jefe",
+      "left": "Prime izquierdo",
+      "right": "Prime derecho"
+    },
+    "stat": {
+      "hits": "Golpes",
+      "players": "Jugadores",
+      "guildAvg": "Media del gremio por golpe",
+      "best": "Mejor golpe",
+      "yourHits": "Tus golpes",
+      "yourAvg": "Tu media",
+      "yourBest": "Tu mejor golpe",
+      "pickedAvg": "Media por golpe · {{who}}",
+      "pickedBest": "Mejor golpe · {{who}}",
+      "guildAvgCaption": "Gremio {{value}}",
+      "guildBestCaption": "Mejor del gremio {{value}}",
+      "playersCount_one": "{{count}} jugador",
+      "playersCount_other": "{{count}} jugadores"
+    },
+    "bestHit": "Mejor golpe",
+    "confirmToSee": "Tus golpes aparecen cuando un líder confirme tu cuenta.",
+    "hiddenHits_one": "{{count}} golpe de otro miembro está oculto",
+    "hiddenHits_other": "{{count}} golpes de otros miembros están ocultos",
+    "notHitYet": "No has golpeado este encuentro esta temporada.",
+    "everyHit": "Todos los golpes",
+    "hitsOn": "Golpes a {{name}}",
+    "showAll_one": "Mostrar {{count}} golpe",
+    "showAll_other": "Mostrar los {{count}} golpes",
+    "loadMore": "Cargar más golpes",
+    "col": {
+      "player": "Jugador",
+      "target": "Objetivo",
+      "comp": "Equipo",
+      "time": "Hora",
+      "damage": "Daño",
+      "vsAvg": "vs. media",
+      "hp": "PV restantes"
+    }
+  },
+  "hitFilters": {
+    "column": {
+      "player": "Jugador",
+      "target": "Objetivo",
+      "time": "Hora",
+      "team": "Equipo"
+    },
+    "filterBy": "Filtrar por {{column}}",
+    "search": "Buscar {{column}}",
+    "searchPlaceholder": "Buscar",
+    "last24h": "Últimas 24 horas",
+    "last7d": "Últimos 7 días",
+    "from": "Desde",
+    "until": "Hasta",
+    "showing": "{{shown}} de {{total}} golpes",
+    "none": "Ningún golpe coincide con estos filtros.",
+    "followsAll": "Las cifras de arriba y la dispersión siguen estos filtros.",
+    "followsOwn": "Tus cifras y la dispersión siguen estos filtros; la media del gremio cubre todos los golpes.",
+    "listOnly": "Estos filtros acotan esta lista y la dispersión; las cifras del gremio de arriba cubren todos los golpes, o todos los golpes al único objetivo elegido.",
+    "chip": {
+      "between": "{{from}} – {{until}}",
+      "since": "Desde {{from}}",
+      "until": "Hasta {{until}}",
+      "team": "Equipo con {{names}}",
+      "two": "{{first}}, {{second}}",
+      "more": "{{first}} +{{extra}}"
+    },
+    "whatFollows": "Qué cambian estos filtros"
+  },
+  "leaderboard": {
+    "bossTop": "Top de jefe",
+    "primeTop": "Top de prime",
+    "fewer": "Menos",
+    "more": "Más",
+    "max": "Máximo 5 por encuentro",
+    "counts": "{{bosses}} jefes · {{primes}} primes de tu elección de jefes",
+    "bosses": "Jefes",
+    "primes": "Primes",
+    "avg": "media {{damage}}",
+    "showPrimes_one": "Mostrar {{count}} prime",
+    "showPrimes_other": "Mostrar {{count}} primes",
+    "ownOnly": "Los mejores golpes del gremio están ocultos por los ajustes de tu gremio. Cada tarjeta muestra tu mejor golpe."
+  },
+  "loops": {
+    "metric": "Métrica",
+    "metrics": {
+      "tokens": {
+        "label": "Fichas",
+        "definition": "Fichas gastadas: las del jefe, con cada prime al lado."
+      },
+      "efficiency": {
+        "label": "Eficiencia",
+        "definition": "Fichas por cada 10 M de PV del jefe: el coste según el tamaño del jefe, para distinguir un jefe difícil de uno solo grande."
+      },
+      "players": {
+        "label": "Jugadores",
+        "definition": "Miembros que participaron en el jefe y sus primes."
+      },
+      "bombs": {
+        "label": "Bombas",
+        "definition": "Golpes de bomba: las bombas hacen daño sin gastar fichas."
+      }
+    },
+    "scale": "Escala de barras",
+    "scales": {
+      "board": "Todos los jefes",
+      "boss": "Por jefe",
+      "boardHint": "Cada barra frente a la vuelta más costosa de todas, para comparar longitudes entre tarjetas.",
+      "bossHint": "Cada tarjeta frente a su propia vuelta más costosa, para ver la tendencia de un jefe."
+    },
+    "legend": {
+      "title": "Leyenda",
+      "left": "Prime izquierdo",
+      "boss": "Jefe",
+      "right": "Prime derecho"
+    },
+    "atAGlance": "La temporada de un vistazo",
+    "atAGlanceNote": "Una barra por vuelta, la más antigua primero. Abre un jefe para ver el desglose completo.",
+    "none": "Aún no hay encuentros con jefes legendarios ni míticos en esta temporada.",
+    "cardTitle": "{{rarity}} {{set}} — {{name}}",
+    "unknownBoss": "Jefe desconocido",
+    "loop": "Vuelta {{loop}}",
+    "tokensValue": "{{boss}} · {{left}}/{{right}}",
+    "notReached": "No alcanzado en esta vuelta",
+    "tiles": {
+      "title": "Resumen de la temporada",
+      "completed": "Vueltas completadas",
+      "nowAt": "Ahora en {{rarity}} {{set}} · {{days}} días por vuelta hasta ahora",
+      "tokensPerLoop": "Fichas por vuelta",
+      "down": "Bajó desde {{tokens}} en la vuelta 1",
+      "up": "Subió desde {{tokens}} en la vuelta 1",
+      "needsLoop": "Necesita una vuelta completada",
+      "leastEfficient": "Jefe menos eficiente",
+      "leastEfficientCaption": "{{name}}: el más caro por unidad de PV, no simplemente el más grande",
+      "raritySet": "{{rarity}} {{set}}",
+      "primesSkipped": "Primes saltados",
+      "noneSkipped": "Ninguno saltado",
+      "skipped": "{{rarity}} {{set}} {{side}} (vuelta {{loop}})"
+    },
+    "dialog": {
+      "boss": "Jefe {{tokens}}",
+      "left": "Izquierdo {{tokens}}",
+      "right": "Derecho {{tokens}}",
+      "bombsMembers": "{{bombs}} bombas · {{members}} miembros",
+      "seasonTokens": "Fichas de la temporada",
+      "bossVsPrimes": "Jefe frente a primes",
+      "primesCaption": "{{left}} izquierdo · {{right}} derecho",
+      "killed": "Derrotado",
+      "efficiency": "Fichas por 10 M de PV"
+    }
+  },
+  "team": {
+    "hidden": "Equipo oculto",
+    "hiddenReason": "Equipo oculto: lo usaron menos de {{minimum}} jugadores",
+    "none": "Sin equipo registrado",
+    "label": "Equipo",
+    "hero": "Héroe {{n}}: {{name}}",
+    "machineOfWar": "Máquina de guerra: {{name}}"
+  },
+  "placement": {
+    "label": "Puesto {{place}}"
+  },
+  "outcome": {
+    "Killed": "Derrotado",
+    "Alive": "Sigue vivo",
+    "Skipped": "Saltado",
+    "NotStarted": "Sin empezar"
+  },
+  "spread": {
+    "label_one": "{{count}} golpe alrededor de la media del gremio de {{average}}",
+    "label_other": "{{count}} golpes alrededor de la media del gremio de {{average}}",
+    "average": "Media del gremio"
+  },
+  "chips": {
+    "you": "Tú",
+    "former": "Antiguo",
+    "live": "En curso",
+    "final": "Finalizada",
+    "now": "Ahora",
+    "battle": "Combate",
+    "bomb": "Bomba"
+  },
+  "tour": {
+    "season": {
+      "title": "Temporada",
+      "content": "Todas las temporadas guardadas, la más reciente primero. En curso es la que se está jugando."
+    },
+    "filters": {
+      "title": "Filtros",
+      "content": "Elige qué jefes y rarezas cuentan. Tu elección te sigue en todas las pestañas; Restablecer filtros vuelve al valor predeterminado."
+    },
+    "access": {
+      "title": "Qué puedes ver",
+      "content": "Tu gremio decide quién ve qué. Aquí se indica qué está oculto y por qué."
+    },
+    "refresh": {
+      "title": "Actualizar",
+      "content": "Trae los golpes más recientes del juego."
+    },
+    "dmgTotals": {
+      "title": "Totales de la temporada",
+      "content": "Toda la temporada, digan lo que digan los filtros. Copia aquí un resumen para Discord."
+    },
+    "dmgStats": {
+      "title": "El encuentro de un vistazo",
+      "content": "Golpes, jugadores, la media del gremio y el mejor golpe con su equipo."
+    },
+    "dmgSpread": {
+      "title": "Dispersión",
+      "content": "Cada golpe como un punto alrededor de la media del gremio, para que destaquen los valores atípicos."
+    },
+    "dmgHits": {
+      "title": "Todos los golpes",
+      "content": "Ordena cualquier columna o filtra por jugador, objetivo, hora o equipo. Elige un objetivo para ver sus propias cifras arriba. Tus golpes llevan una etiqueta Tú."
+    },
+    "capture": {
+      "title": "Guardar como imagen",
+      "content": "Guarda la tarjeta con su título, lista para compartir."
+    },
+    "lbTopN": {
+      "title": "Cuántos",
+      "content": "Muestra los 1–5 mejores golpes por jefe y por prime."
+    },
+    "lbCard": {
+      "title": "Mejores golpes por encuentro",
+      "content": "Primero los jefes, luego los primes, en orden de combate."
+    },
+    "lbBar": {
+      "title": "Cómo leer una fila",
+      "content": "La barra tenue es el golpe como parte del mejor de la tarjeta."
+    },
+    "loopsMetric": {
+      "title": "Qué medir",
+      "content": "Fichas, fichas por 10 M de PV, jugadores o bombas."
+    },
+    "loopsScale": {
+      "title": "Comparar tarjetas",
+      "content": "Todos los jefes hace que las longitudes de las barras se puedan comparar entre tarjetas."
+    },
+    "loopsCard": {
+      "title": "Una barra por vuelta",
+      "content": "Abre un jefe para ver cada vuelta, el resultado de los primes y los PV restantes."
+    },
+    "loopsSummary": {
+      "title": "¿Vamos más rápido?",
+      "content": "Fichas por vuelta frente a la primera vuelta."
+    }
+  }
+}

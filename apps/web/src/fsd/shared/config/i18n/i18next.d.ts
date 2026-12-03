@@ -22,6 +22,7 @@ import type enGameUi from "../../../../../public/locales/en/gameUi.json"
 import type enInventory from "../../../../../public/locales/en/inventory.json"
 import type enMyItems from "../../../../../public/locales/en/myItems.json"
 import type enBattleBoard from "../../../../../public/locales/en/battleBoard.json"
+import type enGuildPerformance from "../../../../../public/locales/en/guildPerformance.json"
 
 declare module "i18next" {
   interface CustomTypeOptions {
@@ -55,6 +56,7 @@ declare module "i18next" {
       // The game's own names for the screens and tabs a page mirrors, generated from the datamine
       // (`generate-game-names-i18n.mjs`); preloaded for the navigation.
       gameUi: typeof enGameUi
+      guildPerformance: typeof enGuildPerformance
       // Dynamic game-data namespaces (character/upgrade/faction/trait/etc ids as keys).
       characters: Record<string, string>
       mows: Record<string, string>

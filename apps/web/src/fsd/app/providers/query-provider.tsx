@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { SERVER_DATA_STALE_TIME } from "@/shared/api"
 import { registerLocalDataQueryClient } from "@/shared/local-data"
 
+import { forgetGuildRaidDataOnGuildChange } from "./forget-guild-raid-data"
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -15,6 +17,7 @@ const queryClient = new QueryClient({
   },
 })
 registerLocalDataQueryClient(queryClient)
+forgetGuildRaidDataOnGuildChange(queryClient)
 
 export function QueryProvider({ children }: { children: ReactNode }) {
   return (

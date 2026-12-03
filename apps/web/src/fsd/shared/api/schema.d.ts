@@ -1605,6 +1605,146 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/api/v1/guild/development/role": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Testing only: stores the role the caller sees their guild as.
+     * @description Answers 404 in Production, and unless Guilds:Development:RoleSwitch is on. The pick is kept in memory across roster saves until the caller picks their game role (null) or the API restarts. Claims are re-evaluated, so the key holder picking Leader is confirmed by the key. A pick calls nothing upstream; a reset the API no longer remembers the game role for (after a restart) syncs the roster with the stored Guild API key instead.
+     */
+    put: operations["TacticusPlannerApiFeaturesGuildsSetGuildDevelopmentRoleEndpoint"]
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/guild/members/confirm": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Confirms several pending claims on players without an assigned name.
+     * @description Each claim is confirmed only while it is pending, still held by the account the caller was shown, on a player without a name, and not the caller's own; every other one is skipped and left unchanged. A confirmed player gets the claimant's synced Tacticus name when known.
+     */
+    post: operations["TacticusPlannerApiFeaturesGuildsConfirmGuildClaimsEndpoint"]
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/guild/members/{guildMemberId}/confirm": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Confirms the claim on a guild member, whatever its state.
+     * @description Carries the profileClaimId the caller was shown. Gives the player the claimant's synced Tacticus name when it has no name and that name is known.
+     */
+    post: operations["TacticusPlannerApiFeaturesGuildsConfirmGuildClaimEndpoint"]
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/guild/members/{guildMemberId}/reject": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Rejects a pending or verified claim on a guild member.
+     * @description Ends any verification, removes the link, and clears the claimant's Tacticus user id when it is still the member's, so another account can enter it. The same account claiming again stays rejected until a leader confirms it.
+     */
+    post: operations["TacticusPlannerApiFeaturesGuildsRejectGuildClaimEndpoint"]
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/guild/players": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Lists the guild's players, current members first, with their claims.
+     * @description For a confirmed Leader or Co-Leader. Former members are the players seen in the guild's stored raid hits who are no longer on the roster, newest hit first. Never calls the Tacticus API and returns no profile id, display name, hash or full Tacticus user id.
+     */
+    get: operations["TacticusPlannerApiFeaturesGuildsGetGuildPlayersEndpoint"]
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/guild/players/{playerId}/name": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Sets or clears the name a confirmed leader gives a guild player.
+     * @description The name is trimmed; blank or null clears it. Duplicates are allowed. A saved name can verify a pending Officer or Member claim whose synced Tacticus name equals it.
+     */
+    put: operations["TacticusPlannerApiFeaturesGuildsSetGuildPlayerNameEndpoint"]
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/guild/raid-access": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Sets how much of the guild's raid hits Officers and Members may read.
+     * @description For a confirmed Leader or Co-Leader. Leaders and Co-Leaders always read the whole guild. The levels are part of the Guild Raid settings: send the settings revision you read; another change since answers 409 concurrency. Applies to the next read and never calls the Tacticus API.
+     */
+    put: operations["TacticusPlannerApiFeaturesGuildsSetGuildRaidAccessEndpoint"]
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   "/api/v1/guild/raid-status": {
     parameters: {
       query?: never
@@ -1639,6 +1779,70 @@ export interface paths {
      * @description Performs an upstream Guild Raid sync subject to a one-minute per-guild cooldown measured from the last attempt, successful or failed; a request inside the cooldown returns the current persisted result instead of calling upstream.
      */
     post: operations["TacticusPlannerApiFeaturesGuildsRefreshMyGuildRaidStatusEndpoint"]
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/guild/raid/seasons/{season}/hits": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Lists a stored raid season's hits in a filter, as far as the caller's raid access allows.
+     * @description Takes the summary's filter, with the same defaults. WholeGuild: every hit in the filter. Own and OwnAndAggregates: the caller's own. Completion order. Never calls the Tacticus API and returns no hash, full Tacticus user id or profile id.
+     */
+    get: operations["TacticusPlannerApiFeaturesGuildsGetGuildRaidHitsEndpoint"]
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/guild/raid/seasons/{season}/summary": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Summarizes a stored raid season over a filter, as far as the caller's raid access allows.
+     * @description Computed from stored hits at read time; nothing derived is stored. The guild figures and every PI use every hit in the filter; the caller's level only decides which sections and rows come back. Own gets the guild's average per enemy but no other guild figure. The guild's Raid settings decide whether names show on others' top hits below Whole guild, and how many players must have used a lineup before it is in comps or on others' top hits. Never calls the Tacticus API.
+     */
+    get: operations["TacticusPlannerApiFeaturesGuildsGetGuildRaidSummaryEndpoint"]
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/guild/raid/settings": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, what the summary hides below Whole guild, and the default filters.
+     * @description For any linked member, whatever their role, claim or raid access: the defaults while none are stored. Never calls the Tacticus API.
+     */
+    get: operations["TacticusPlannerApiFeaturesGuildsGetGuildRaidSettingsEndpoint"]
+    /**
+     * Replaces the guild's Guild Raid settings.
+     * @description For a confirmed Leader or Co-Leader. Send the revision you read; another change since answers 409 concurrency. Records the time and the caller's guild player. A boss pair is not checked against the stored seasons. Applies to the next read and never calls the Tacticus API.
+     */
+    put: operations["TacticusPlannerApiFeaturesGuildsSetGuildRaidSettingsEndpoint"]
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -2387,6 +2591,13 @@ export interface components {
       notes?: null | string
       linkedGoalIds?: null | string[]
     }
+    ConfirmGuildClaimsRequest: {
+      claims: components["schemas"]["IReadOnlyListOfGuildClaimReference"]
+    }
+    ConfirmGuildClaimsResponse: {
+      confirmed: components["schemas"]["IReadOnlyListOfGuid"]
+      skipped: components["schemas"]["IReadOnlyListOfGuid"]
+    }
     CreateCombinedGoalsRequest: {
       entityType: components["schemas"]["GoalEntityType"]
       entityId: string
@@ -2434,20 +2645,11 @@ export interface components {
       notes: null | string
       /** Format: date-time */
       attackedAt: null | string
-      /**
-       * Format: uuid
-       * @constant
-       */
+      /** Format: uuid */
       previousAttackId?: null | string
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       row?: null | number
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       column?: null | number
     }
     CreateLegendaryEventTeamRequest: {
@@ -4466,6 +4668,18 @@ export interface components {
     }
     /** @enum {string} */
     GoalType: "Rank" | "Ascension" | "Ability" | "Unlock" | "Upgrade"
+    GuildClaimDecisionRequest: {
+      profileClaimId: string
+    }
+    /** @enum {string} */
+    GuildClaimMethod: "key" | "nameMatch" | "leader"
+    GuildClaimReference: {
+      /** Format: uuid */
+      guildMemberId: string
+      profileClaimId: string
+    }
+    /** @enum {string} */
+    GuildClaimStatus: "pending" | "verified" | "rejected"
     GuildMemberSummary: {
       /** Format: uuid */
       guildMemberId: string
@@ -4480,6 +4694,70 @@ export interface components {
       /** Format: date-time */
       lastActiveInPlannerOn: null | string
       displayLabel: string
+      assignedName: null | string
+    }
+    /** @enum {string} */
+    GuildNameMatch:
+      "noAssignedName" | "noTacticusName" | "matches" | "differs" | "duplicate"
+    GuildPlayerClaim: {
+      profileClaimId: string
+      state: components["schemas"]["GuildClaimStatus"]
+      method: null | components["schemas"]["GuildClaimMethod"]
+      tacticusName: null | string
+      nameMatch: components["schemas"]["GuildNameMatch"]
+      isCaller: boolean
+      canReject: boolean
+    }
+    GuildPlayerMembership: {
+      /** Format: uuid */
+      guildMemberId: string
+      role: components["schemas"]["GuildRole"]
+      /** Format: int32 */
+      level: number
+      claim: null | components["schemas"]["GuildPlayerClaim"]
+    }
+    GuildPlayersResponse: {
+      players: components["schemas"]["IReadOnlyListOfGuildPlayerSummary"]
+    }
+    GuildPlayerSummary: {
+      /** Format: uuid */
+      playerId: string
+      maskedTacticusUserId: null | string
+      assignedName: null | string
+      /** Format: date-time */
+      lastHitAt: null | string
+      member: null | components["schemas"]["GuildPlayerMembership"]
+    }
+    /** @enum {string} */
+    GuildRaidAccess:
+      "None" | "Own" | "GuildAggregates" | "OwnAndAggregates" | "WholeGuild"
+    /** @enum {string} */
+    GuildRaidAccessLevel: "None" | "Own" | "OwnAndAggregates" | "WholeGuild"
+    GuildRaidAccessResponse: {
+      raidAccess: components["schemas"]["GuildRaidAccessSettings"]
+      callerRaidAccess: components["schemas"]["GuildRaidAccess"]
+      /** Format: int64 */
+      revision: number
+    }
+    GuildRaidAccessSettings: {
+      officer: components["schemas"]["GuildRaidAccessLevel"]
+      member: components["schemas"]["GuildRaidAccessLevel"]
+    }
+    /** @enum {string} */
+    GuildRaidAttackUnitKind: "hero" | "machineOfWar"
+    GuildRaidAvailableBoss: {
+      bossId: string
+      difficulty: components["schemas"]["GuildRaidDifficulty"]
+      /** Format: int32 */
+      set: number
+    }
+    GuildRaidBossPick: {
+      bossId: string
+      difficulty: components["schemas"]["GuildRaidDifficulty"]
+    }
+    GuildRaidBossPickRequest: {
+      bossId: null | string
+      difficulty: null | components["schemas"]["GuildRaidDifficulty"]
     }
     GuildRaidBossStatusResponse: {
       unitSetId: string
@@ -4491,11 +4769,155 @@ export interface components {
       maximumHp: number
       isUpcoming: boolean
     }
+    GuildRaidCompSummary: {
+      unitSetId: string
+      difficulty: components["schemas"]["GuildRaidDifficulty"]
+      /** Format: int32 */
+      set: number
+      /** Format: int32 */
+      encounterIndex: number
+      heroes: components["schemas"]["IReadOnlyListOfString"]
+      machineOfWar: null | string
+      /** Format: int32 */
+      hits: number
+      /** Format: int32 */
+      players: number
+      /** Format: double */
+      averageDamage: number
+    }
+    /** @enum {string} */
+    GuildRaidDamageFilter: "Battle" | "Bomb" | "All"
+    /** @enum {string} */
+    GuildRaidDamageType: "Bomb" | "Battle"
+    GuildRaidDefaultFilter: {
+      bosses: null | components["schemas"]["GuildRaidBossPick"][]
+      encounters: components["schemas"]["GuildRaidEncounterFilter"]
+      damage: components["schemas"]["GuildRaidDamageFilter"]
+      kills: components["schemas"]["GuildRaidKillsFilter"]
+    }
+    GuildRaidDefaultFilterRequest: {
+      bosses: null | components["schemas"]["GuildRaidBossPickRequest"][]
+      encounters: null | components["schemas"]["GuildRaidEncounterFilter"]
+      damage: null | components["schemas"]["GuildRaidDamageFilter"]
+      kills: null | components["schemas"]["GuildRaidKillsFilter"]
+    }
     /** @enum {string} */
     GuildRaidDifficulty:
       "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary" | "Mythic"
     /** @enum {string} */
+    GuildRaidEncounterFilter: "Boss" | "Primes" | "All"
+    /** @enum {string} */
+    GuildRaidEncounterType: "SideBoss" | "Boss"
+    GuildRaidEnemySummary: {
+      unitSetId: string
+      difficulty: components["schemas"]["GuildRaidDifficulty"]
+      encounterType: components["schemas"]["GuildRaidEncounterType"]
+      bossId: string
+      /** Format: int32 */
+      set: number
+      /** Format: int32 */
+      encounterIndex: number
+      /** Format: int32 */
+      hits: null | number
+      /** Format: int32 */
+      players: null | number
+      /** Format: double */
+      averageDamage: number
+      /** Format: int32 */
+      maxDamage: null | number
+      topHits: null | components["schemas"]["GuildRaidTopHit"][]
+    }
+    GuildRaidFirstPage: {
+      leaders: components["schemas"]["GuildRaidPage"]
+      members: components["schemas"]["GuildRaidPage"]
+    }
+    GuildRaidFirstPageRequest: {
+      leaders: null | components["schemas"]["GuildRaidPage"]
+      members: null | components["schemas"]["GuildRaidPage"]
+    }
+    /** @enum {string} */
     GuildRaidFreshness: "fresh" | "stale"
+    GuildRaidHiddenPages: {
+      officers: components["schemas"]["IReadOnlyListOfGuildRaidPage"]
+      members: components["schemas"]["IReadOnlyListOfGuildRaidPage"]
+    }
+    GuildRaidHiddenPagesRequest: {
+      officers: null | components["schemas"]["GuildRaidPage"][]
+      members: null | components["schemas"]["GuildRaidPage"][]
+    }
+    GuildRaidHit: {
+      player: components["schemas"]["GuildRaidPlayerRef"]
+      /** Format: int32 */
+      tier: number
+      /** Format: int32 */
+      set: number
+      /** Format: int32 */
+      encounterIndex: number
+      encounterType: components["schemas"]["GuildRaidEncounterType"]
+      unitSetId: string
+      /** Format: int32 */
+      progressionIndex: null | number
+      difficulty: components["schemas"]["GuildRaidDifficulty"]
+      /** Format: int32 */
+      damageDealt: number
+      damageType: components["schemas"]["GuildRaidDamageType"]
+      /** Format: int32 */
+      remainingHp: number
+      /** Format: int32 */
+      maximumHp: number
+      /** Format: date-time */
+      startedAt: null | string
+      /** Format: date-time */
+      completedAt: string
+      units: components["schemas"]["IReadOnlyListOfGuildRaidHitUnit"]
+    }
+    GuildRaidHitsResponse: {
+      /** Format: int32 */
+      season: number
+      filter: components["schemas"]["GuildRaidSummaryFilter"]
+      hits: components["schemas"]["IReadOnlyListOfGuildRaidHit"]
+    }
+    GuildRaidHitUnit: {
+      unitId: string
+      kind: components["schemas"]["GuildRaidAttackUnitKind"]
+      /** Format: int32 */
+      position: number
+      /** Format: int32 */
+      power: number
+    }
+    /** @enum {string} */
+    GuildRaidKillsFilter: "Include" | "Exclude"
+    /** @enum {string} */
+    GuildRaidLoopOutcome: "Killed" | "Alive" | "Skipped" | "NotStarted"
+    GuildRaidLoopSummary: {
+      /** Format: int32 */
+      loop: number
+      unitSetId: null | string
+      difficulty: components["schemas"]["GuildRaidDifficulty"]
+      /** Format: int32 */
+      set: number
+      /** Format: int32 */
+      bossHits: number
+      /** Format: int32 */
+      leftPrimeHits: number
+      /** Format: int32 */
+      rightPrimeHits: number
+      bossOutcome: components["schemas"]["GuildRaidLoopOutcome"]
+      leftPrimeOutcome: components["schemas"]["GuildRaidLoopOutcome"]
+      rightPrimeOutcome: components["schemas"]["GuildRaidLoopOutcome"]
+      /** Format: int32 */
+      bombs: number
+      /** Format: int32 */
+      members: number
+      /** Format: int32 */
+      bossRemainingHp: null | number
+      /** Format: int32 */
+      bossMaximumHp: null | number
+      /** Format: date-time */
+      firstHitAt: string
+      /** Format: date-time */
+      lastHitAt: string
+    }
     GuildRaidModifierStatusResponse: {
       modifierId: string
       type: string
@@ -4509,6 +4931,65 @@ export interface components {
     }
     /** @enum {string} */
     GuildRaidObservationState: "active" | "noActiveSeason"
+    GuildRaidOverall: {
+      /** Format: int32 */
+      hits: null | number
+      /** Format: int32 */
+      players: null | number
+      /** Format: double */
+      averageDamage: number
+      /** Format: int32 */
+      maxDamage: null | number
+      topHits: null | components["schemas"]["GuildRaidTopHit"][]
+    }
+    /** @enum {string} */
+    GuildRaidPage:
+      | "overview"
+      | "yourOverview"
+      | "damage"
+      | "leaderboard"
+      | "loops"
+      | "performance"
+      | "history"
+      | "tokens"
+      | "readiness"
+    GuildRaidPlayerEnemyFigures: {
+      unitSetId: string
+      difficulty: components["schemas"]["GuildRaidDifficulty"]
+      /** Format: int32 */
+      set: number
+      /** Format: int32 */
+      encounterIndex: number
+      /** Format: int32 */
+      hits: number
+      /** Format: double */
+      averageDamage: number
+      /** Format: int32 */
+      maxDamage: number
+      /** Format: double */
+      pi: null | number
+    }
+    GuildRaidPlayerFigures: {
+      player: components["schemas"]["GuildRaidPlayerRef"]
+      /** Format: int32 */
+      hits: number
+      /** Format: int64 */
+      damage: number
+      /** Format: double */
+      averageDamage: number
+      /** Format: int32 */
+      maxDamage: number
+      /** Format: double */
+      pi: null | number
+      enemies: components["schemas"]["IReadOnlyListOfGuildRaidPlayerEnemyFigures"]
+    }
+    GuildRaidPlayerRef: {
+      /** Format: uuid */
+      playerId: string
+      label: null | string
+      isCaller: boolean
+      isFormer: boolean
+    }
     GuildRaidPrimeStatusResponse: {
       /** Format: int32 */
       encounterIndex: number
@@ -4520,6 +5001,21 @@ export interface components {
       /** Format: int32 */
       maximumHp: null | number
       modifiers: components["schemas"]["IReadOnlyListOfGuildRaidModifierStatusResponse"]
+    }
+    GuildRaidPrivacy: {
+      /** Format: int32 */
+      teamMinimumPlayers: number
+      showNames: boolean
+    }
+    GuildRaidPrivacyRequest: {
+      /** Format: int32 */
+      teamMinimumPlayers: null | number
+      showNames: null | boolean
+    }
+    GuildRaidSeasonRef: {
+      /** Format: int32 */
+      season: number
+      final: boolean
     }
     GuildRaidSeasonStatusResponse: {
       /** Format: int32 */
@@ -4537,6 +5033,22 @@ export interface components {
       boss: components["schemas"]["GuildRaidBossStatusResponse"]
       primes: components["schemas"]["IReadOnlyListOfGuildRaidPrimeStatusResponse"]
     }
+    GuildRaidSettingsChange: {
+      /** Format: uuid */
+      playerId: string
+      label: null | string
+    }
+    GuildRaidSettingsResponse: {
+      firstPage: components["schemas"]["GuildRaidFirstPage"]
+      hiddenPages: components["schemas"]["GuildRaidHiddenPages"]
+      privacy: components["schemas"]["GuildRaidPrivacy"]
+      defaultFilter: components["schemas"]["GuildRaidDefaultFilter"]
+      /** Format: int64 */
+      revision: number
+      /** Format: date-time */
+      updatedAt: null | string
+      updatedBy: null | components["schemas"]["GuildRaidSettingsChange"]
+    }
     GuildRaidStatusResponse: {
       state: components["schemas"]["GuildRaidObservationState"]
       /** Format: date-time */
@@ -4545,6 +5057,42 @@ export interface components {
       /** Format: date-time */
       lastGuildSyncSucceededAt: string
       season: null | components["schemas"]["GuildRaidSeasonStatusResponse"]
+    }
+    GuildRaidSummaryFilter: {
+      bosses: components["schemas"]["IReadOnlyListOfGuildRaidBossPick"]
+      automatic: boolean
+      encounters: components["schemas"]["GuildRaidEncounterFilter"]
+      damage: components["schemas"]["GuildRaidDamageFilter"]
+      kills: components["schemas"]["GuildRaidKillsFilter"]
+    }
+    GuildRaidSummaryResponse: {
+      /** Format: int32 */
+      season: number
+      seasons: components["schemas"]["IReadOnlyListOfGuildRaidSeasonRef"]
+      filter: components["schemas"]["GuildRaidSummaryFilter"]
+      availableBosses: components["schemas"]["IReadOnlyListOfGuildRaidAvailableBoss"]
+      totals: null | components["schemas"]["GuildRaidTotals"]
+      overall: null | components["schemas"]["GuildRaidOverall"]
+      enemies: null | components["schemas"]["GuildRaidEnemySummary"][]
+      loops: null | components["schemas"]["GuildRaidLoopSummary"][]
+      comps: null | components["schemas"]["GuildRaidCompSummary"][]
+      players: null | components["schemas"]["GuildRaidPlayerFigures"][]
+    }
+    GuildRaidTopHit: {
+      /** Format: int32 */
+      damage: number
+      units: null | components["schemas"]["GuildRaidHitUnit"][]
+      player: null | components["schemas"]["GuildRaidPlayerRef"]
+    }
+    GuildRaidTotals: {
+      /** Format: int64 */
+      battleDamage: number
+      /** Format: int32 */
+      battleHits: number
+      /** Format: int32 */
+      bombs: number
+      /** Format: int32 */
+      mainBossKills: number
     }
     /** @enum {string} */
     GuildRole: "Member" | "Officer" | "CoLeader" | "Leader"
@@ -4582,10 +5130,8 @@ export interface components {
     GuildWarEnemyDto: {
       characters: components["schemas"]["IReadOnlyListOfGuildWarEnemyUnitDto"]
       mow: null | components["schemas"]["GuildWarEnemyUnitDto"]
-      /** @constant */
       buffIds: null | string[]
       boardId: null | string
-      /** @constant */
       buffs: null | components["schemas"]["GuildWarEnemyBuffDto"][]
     }
     GuildWarEnemyUnitDto: {
@@ -4852,9 +5398,18 @@ export interface components {
     IReadOnlyListOfGameCatalogUpgradeSlotRank: components["schemas"]["GameCatalogUpgradeSlotRank"][]
     IReadOnlyListOfGameCatalogXpBook: components["schemas"]["GameCatalogXpBook"][]
     IReadOnlyListOfGuid: string[]
+    IReadOnlyListOfGuildClaimReference: components["schemas"]["GuildClaimReference"][]
     IReadOnlyListOfGuildMemberSummary: components["schemas"]["GuildMemberSummary"][]
+    IReadOnlyListOfGuildPlayerSummary: components["schemas"]["GuildPlayerSummary"][]
+    IReadOnlyListOfGuildRaidAvailableBoss: components["schemas"]["GuildRaidAvailableBoss"][]
+    IReadOnlyListOfGuildRaidBossPick: components["schemas"]["GuildRaidBossPick"][]
+    IReadOnlyListOfGuildRaidHit: components["schemas"]["GuildRaidHit"][]
+    IReadOnlyListOfGuildRaidHitUnit: components["schemas"]["GuildRaidHitUnit"][]
     IReadOnlyListOfGuildRaidModifierStatusResponse: components["schemas"]["GuildRaidModifierStatusResponse"][]
+    IReadOnlyListOfGuildRaidPage: components["schemas"]["GuildRaidPage"][]
+    IReadOnlyListOfGuildRaidPlayerEnemyFigures: components["schemas"]["GuildRaidPlayerEnemyFigures"][]
     IReadOnlyListOfGuildRaidPrimeStatusResponse: components["schemas"]["GuildRaidPrimeStatusResponse"][]
+    IReadOnlyListOfGuildRaidSeasonRef: components["schemas"]["GuildRaidSeasonRef"][]
     IReadOnlyListOfGuildWarAttackResponse: components["schemas"]["GuildWarAttackResponse"][]
     IReadOnlyListOfGuildWarEnemyUnitDto: components["schemas"]["GuildWarEnemyUnitDto"][]
     IReadOnlyListOfGuildWarLineupUnitDto: components["schemas"]["GuildWarLineupUnitDto"][]
@@ -5231,6 +5786,12 @@ export interface components {
       callerRole: components["schemas"]["GuildRole"]
       canSynchronize: boolean
       members: components["schemas"]["IReadOnlyListOfGuildMemberSummary"]
+      callerClaimState: components["schemas"]["GuildClaimStatus"]
+      canManageMembers: boolean
+      /** Format: int32 */
+      pendingClaimCount: number
+      raidAccess: components["schemas"]["GuildRaidAccessSettings"]
+      callerRaidAccess: components["schemas"]["GuildRaidAccess"]
     }
     RegisterGuildRequest: {
       guildApiToken: string
@@ -5294,6 +5855,27 @@ export interface components {
       battlefieldLevel: number
       /** Format: int64 */
       revision: number
+    }
+    SetGuildDevelopmentRoleRequest: {
+      role: null | components["schemas"]["GuildRole"]
+    }
+    SetGuildPlayerNameRequest: {
+      name: null | string
+    }
+    SetGuildRaidAccessRequest: {
+      /** Format: int64 */
+      revision: null | number
+      officer: null | components["schemas"]["GuildRaidAccessLevel"]
+      member: null | components["schemas"]["GuildRaidAccessLevel"]
+    }
+    SetGuildRaidSettingsRequest: {
+      /** Format: int64 */
+      revision: null | number
+      firstPage: null | components["schemas"]["GuildRaidFirstPageRequest"]
+      hiddenPages: null | components["schemas"]["GuildRaidHiddenPagesRequest"]
+      privacy: null | components["schemas"]["GuildRaidPrivacyRequest"]
+      defaultFilter:
+        null | components["schemas"]["GuildRaidDefaultFilterRequest"]
     }
     StartGuildWarRequest: {
       seasonId: string
@@ -5459,20 +6041,11 @@ export interface components {
       notes: null | string
       /** Format: int64 */
       revision: number
-      /**
-       * Format: uuid
-       * @constant
-       */
+      /** Format: uuid */
       previousAttackId?: null | string
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       row?: null | number
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       column?: null | number
     }
     UpdateIncursionProgressRequest: {
@@ -5645,7 +6218,9 @@ export interface components {
     }
     /** @enum {string} */
     UserPreference:
-      "LegendaryEventShowPaidOptions" | "LegendaryEventSkipDailyAds"
+      | "LegendaryEventShowPaidOptions"
+      | "LegendaryEventSkipDailyAds"
+      | "GuildRaidHideReadiness"
     UserPreferenceArray: components["schemas"]["UserPreference"][]
     UserSettingsResponse: {
       /** Format: int32 */
@@ -10154,7 +10729,7 @@ export interface operations {
           "application/problem+json": components["schemas"]["ApiProblem"]
         }
       }
-      /** @description No Tacticus User ID, no linked/registered guild or stored token, or the caller is not currently Leader/Co-Leader in the fresh Tacticus roster. */
+      /** @description No Tacticus User ID, no linked/registered guild or stored token, or the caller is not currently Leader/Co-Leader in the fresh Tacticus roster; guildVerificationRequired when the caller's claim is not confirmed. */
       403: {
         headers: {
           [name: string]: unknown
@@ -10636,6 +11211,467 @@ export interface operations {
       }
     }
   }
+  TacticusPlannerApiFeaturesGuildsSetGuildDevelopmentRoleEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetGuildDevelopmentRoleRequest"]
+      }
+    }
+    responses: {
+      /** @description The guild as the caller now sees it. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["RegisteredGuildResponse"]
+        }
+      }
+      /** @description A reset's roster sync was refused upstream. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The role switch is off, or the authenticated account/profile has not been provisioned. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildNotLinked, or concurrency. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description A reset's roster sync could not reach the Tacticus API. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGuildsConfirmGuildClaimsEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ConfirmGuildClaimsRequest"]
+      }
+    }
+    responses: {
+      /** @description Which members were confirmed and skipped. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["ConfirmGuildClaimsResponse"]
+        }
+      }
+      /** @description No claims, more than 100, or a claim without its ids. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildVerificationRequired: the caller is not a confirmed Leader or Co-Leader. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The authenticated account/profile has not been provisioned. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildNotLinked, or concurrency. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGuildsConfirmGuildClaimEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        guildMemberId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GuildClaimDecisionRequest"]
+      }
+    }
+    responses: {
+      /** @description The claim is verified. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildVerificationRequired, or forbidden for the caller's own claim. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The profile is not provisioned, or no such member is in the caller's guild. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildClaimChanged: another account holds the claim now, or none does; guildNotLinked; or concurrency. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGuildsRejectGuildClaimEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        guildMemberId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GuildClaimDecisionRequest"]
+      }
+    }
+    responses: {
+      /** @description The claim is rejected. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildVerificationRequired; or forbidden for the caller's own claim, or a Co-Leader rejecting a verified Leader or Co-Leader. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The profile is not provisioned, or no such member is in the caller's guild. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildClaimChanged, guildNotLinked, or concurrency. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGuildsGetGuildPlayersEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The guild's players. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["GuildPlayersResponse"]
+        }
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildVerificationRequired: the caller is not a confirmed Leader or Co-Leader. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The authenticated account/profile has not been provisioned. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildNotLinked: no registered guild is linked to the caller. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGuildsSetGuildPlayerNameEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        playerId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetGuildPlayerNameRequest"]
+      }
+    }
+    responses: {
+      /** @description The name was saved. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description A name over 50 characters or with control characters. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildVerificationRequired: the caller is not a confirmed Leader or Co-Leader. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The profile is not provisioned, or no such player is in the caller's guild. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildNotLinked, or concurrency. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGuildsSetGuildRaidAccessEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetGuildRaidAccessRequest"]
+      }
+    }
+    responses: {
+      /** @description The stored levels and the caller's access. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["GuildRaidAccessResponse"]
+        }
+      }
+      /** @description The revision is missing, or a level is missing or not one of the four values. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildVerificationRequired: the caller is not a confirmed Leader or Co-Leader. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The authenticated account/profile has not been provisioned. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildNotLinked, or concurrency. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
   TacticusPlannerApiFeaturesGuildsGetMyGuildRaidStatusEndpoint: {
     parameters: {
       query?: never
@@ -10755,7 +11791,7 @@ export interface operations {
           "application/problem+json": components["schemas"]["ApiProblem"]
         }
       }
-      /** @description The upstream credential (issueCode guildRaidTokenRejected) or response was rejected. */
+      /** @description The upstream credential (issueCode guildRaidTokenRejected), the credential's owner's guild membership (issueCode guildRaidKeyOwnerNotInGuild) or the upstream response was rejected. */
       502: {
         headers: {
           [name: string]: unknown
@@ -10766,6 +11802,275 @@ export interface operations {
       }
       /** @description The upstream service is unavailable and no retained status exists. */
       503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGuildsGetGuildRaidHitsEndpoint: {
+    parameters: {
+      query?: {
+        bosses?: null | string[]
+        encounters?: components["schemas"]["GuildRaidEncounterFilter"]
+        damage?: components["schemas"]["GuildRaidDamageFilter"]
+        kills?: components["schemas"]["GuildRaidKillsFilter"]
+      }
+      header?: never
+      path: {
+        season: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The season's hits in the filter. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["GuildRaidHitsResponse"]
+        }
+      }
+      /** @description A filter value is unknown or a boss pick is malformed. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildRaidAccessDenied: GuildAggregates or None. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The profile is not provisioned, or guildRaidSeasonNotFound: the guild stored no such season. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildNotLinked: no registered guild is linked to the caller. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGuildsGetGuildRaidSummaryEndpoint: {
+    parameters: {
+      query?: {
+        bosses?: null | string[]
+        encounters?: components["schemas"]["GuildRaidEncounterFilter"]
+        damage?: components["schemas"]["GuildRaidDamageFilter"]
+        kills?: components["schemas"]["GuildRaidKillsFilter"]
+      }
+      header?: never
+      path: {
+        season: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The season's summary. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["GuildRaidSummaryResponse"]
+        }
+      }
+      /** @description A filter value is unknown or a boss pick is malformed. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildRaidAccessDenied: None. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The profile is not provisioned, or guildRaidSeasonNotFound: the guild stored no such season. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildNotLinked: no registered guild is linked to the caller. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGuildsGetGuildRaidSettingsEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The effective settings. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["GuildRaidSettingsResponse"]
+        }
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The authenticated account/profile has not been provisioned. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildNotLinked: no registered guild is linked to the caller. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGuildsSetGuildRaidSettingsEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetGuildRaidSettingsRequest"]
+      }
+    }
+    responses: {
+      /** @description The stored settings. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["GuildRaidSettingsResponse"]
+        }
+      }
+      /** @description A field is missing or unknown, a hidden page is listed twice for a role group or is Your overview, the team minimum is outside 1 to 10, or the boss pairs are empty, over 40, duplicated or have a blank boss id. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildVerificationRequired: the caller is not a confirmed Leader or Co-Leader. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The authenticated account/profile has not been provisioned. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildNotLinked, or concurrency. */
+      409: {
         headers: {
           [name: string]: unknown
         }
@@ -10815,7 +12120,7 @@ export interface operations {
           "application/problem+json": components["schemas"]["ApiProblem"]
         }
       }
-      /** @description The caller is absent from the guild or below Co-Leader. */
+      /** @description The caller is absent from the guild or below Co-Leader; or guildVerificationRequired: the guild has a confirmed leader and the caller is not confirmed, so the stored key was kept. */
       403: {
         headers: {
           [name: string]: unknown

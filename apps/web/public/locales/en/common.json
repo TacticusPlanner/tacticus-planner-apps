@@ -961,7 +961,8 @@
       "tokenPlaceholder": "Paste your Guild API key",
       "register": "Register guild",
       "registering": "Registering…",
-      "genericError": "Something went wrong. Please try again."
+      "genericError": "Something went wrong. Please try again.",
+      "verificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first. The stored key was not changed."
     },
     "apiKeySteps": {
       "title": "How to get a Guild API key",
@@ -980,7 +981,8 @@
         "replacing": "Replacing…",
         "replaced": "Guild API key replaced and guild synced.",
         "leadersOnly": "Only your guild's Leader or Co-Leader can replace the Guild API key.",
-        "genericError": "Something went wrong. Please try again."
+        "genericError": "Something went wrong. Please try again.",
+        "verificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first. The stored key was not changed."
       }
     },
     "summary": {
@@ -1010,12 +1012,19 @@
         "roleCheckFailed": "Your role couldn't be checked against Tacticus: it rejected this guild's stored Guild API key or sent back data Planner couldn't read. Nothing was deleted. Replace the Guild API key in Guild > Settings, then try again.",
         "upstreamUnavailable": "Tacticus is unavailable right now, so your role couldn't be checked. Nothing was deleted. Please try again later.",
         "concurrency": "The guild roster changed while it was being checked. Nothing was deleted. Please try again.",
-        "rateLimited": "Too many requests to Tacticus. Nothing was deleted. Please wait a moment and try again."
+        "rateLimited": "Too many requests to Tacticus. Nothing was deleted. Please wait a moment and try again.",
+        "guildVerificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first. Nothing was deleted."
       }
     },
     "tabs": {
       "members": "Members",
       "membersDescription": "Your guild's member roster.",
+      "raidDamage": "Damage",
+      "raidDamageDescription": "How hard each member hit, and with which team.",
+      "raidLeaderboard": "Leaderboard",
+      "raidLeaderboardDescription": "The best single hits on each boss, and the teams behind them.",
+      "raidLoops": "Loops",
+      "raidLoopsDescription": "What each boss cost in tokens, loop by loop.",
       "settings": "Settings",
       "settingsDescription": "Your guild's planner settings.",
       "warOffense": "Offense",
@@ -1023,8 +1032,15 @@
       "warHistory": "History",
       "warHistoryDescription": "Your past Guild Wars, their attacks and win rates."
     },
+    "settingsTabs": {
+      "label": "Settings categories",
+      "general": "General",
+      "raid": "Raid",
+      "personal": "Personal"
+    },
     "groups": {
       "guild": "Guild",
+      "guildRaid": "Guild Raid",
       "guildWar": "Guild War"
     },
     "members": {
@@ -1047,6 +1063,194 @@
       "coLeader": "Co-Leader",
       "officer": "Officer",
       "member": "Member"
+    },
+    "developmentRole": {
+      "label": "Development: see the guild as",
+      "gameRole": "My game role",
+      "hint": "Dev builds only. Kept until you pick your game role or the API restarts.",
+      "error": "Could not switch the role. Is the role switch on in the API?"
+    },
+    "players": {
+      "title": "Players",
+      "description": "Name your guild's players and confirm which Planner account belongs to each member.",
+      "loading": "Loading players…",
+      "loadError": "Couldn't load the players.",
+      "retry": "Retry",
+      "columns": {
+        "player": "Player",
+        "role": "Role",
+        "level": "Level",
+        "claim": "Planner account",
+        "actions": "Actions"
+      },
+      "unknownPlayer": "Unknown player",
+      "lastHit": "Last hit {{time}}",
+      "noLastHit": "No hits stored",
+      "former_one": "Show {{count}} former player",
+      "former_other": "Show {{count}} former players",
+      "formerHide": "Hide former players",
+      "status": {
+        "noAccount": "No Planner account",
+        "verified": "Confirmed",
+        "pending": "Waiting for confirmation",
+        "rejected": "Rejected before, can still be confirmed"
+      },
+      "method": {
+        "key": "API key",
+        "nameMatch": "matching name",
+        "leader": "by a leader"
+      },
+      "tacticusName": "Tacticus name: {{name}}",
+      "tacticusNameUnknown": "Tacticus name unknown until they sync",
+      "hint": {
+        "namesMatch": "Names match, but Leaders and Co-Leaders need a leader to confirm them.",
+        "setsName": "Confirming also names them {{name}}."
+      },
+      "warning": {
+        "differs": "Assigned \"{{assigned}}\", but Tacticus says \"{{tacticus}}\".",
+        "duplicate": "This name is used more than once, so it confirms nobody automatically."
+      },
+      "actions": {
+        "confirm": "Confirm claim",
+        "reject": "Reject",
+        "editName": "Edit name",
+        "setName": "Set name",
+        "more": "More actions for {{player}}"
+      },
+      "name": {
+        "label": "Name",
+        "placeholder": "Player name",
+        "save": "Save name",
+        "cancel": "Cancel",
+        "clear": "Clear name",
+        "tooLong": "Use at most {{max}} characters.",
+        "duplicate": "Another member already has this name. Automatic matching is off for both.",
+        "saveError": "Couldn't save the name. Please try again.",
+        "dialogTitle": "Name {{player}}"
+      },
+      "confirmAsk": {
+        "title": "Confirm {{player}} anyway?",
+        "differs": "The assigned name and the Tacticus name don't match. Confirm only if you know this account is theirs.",
+        "duplicate": "This name is used more than once. Confirm only if you know this account is theirs.",
+        "submit": "Confirm claim"
+      },
+      "reject": {
+        "title": "Reject the claim on {{player}}?",
+        "description": "The account loses its Tacticus user ID in Planner and must enter it again. After that, only a leader can confirm it.",
+        "submit": "Reject claim"
+      },
+      "confirmAll": {
+        "button": "Confirm all claims",
+        "title_one": "Confirm {{count}} claim?",
+        "title_other": "Confirm {{count}} claims?",
+        "description": "These members have no assigned name. Each gets the account's Tacticus name, when it's known.",
+        "submit": "Confirm all claims",
+        "result": "{{confirmed}} confirmed, {{skipped}} skipped."
+      },
+      "claimChanged": "This claim changed meanwhile, so nothing was confirmed or rejected. The list was reloaded.",
+      "actionError": "Something went wrong. Please try again.",
+      "secondLeader": "You're the only confirmed leader. Confirm another Leader or Co-Leader, so the guild isn't stuck while you're away."
+    },
+    "claim": {
+      "pending": "A leader hasn't confirmed your Planner account yet.",
+      "pendingLeader": "Storing a working Guild API key confirms you only while the guild has no confirmed leader.",
+      "pendingMember": "Once a leader gives you your Tacticus name, syncing your player data confirms you automatically.",
+      "rejected": "A leader rejected your claim on this member. Contact a leader if this is your account.",
+      "waiting_one": "{{count}} claim is waiting for confirmation.",
+      "waiting_other": "{{count}} claims are waiting for confirmation.",
+      "review": "Review in Settings"
+    },
+    "raidAccess": {
+      "title": "Raid access",
+      "description": "How much of the guild's Guild Raid hits each role can see.",
+      "roles": {
+        "officer": "Officers",
+        "member": "Members"
+      },
+      "levels": {
+        "None": "No access",
+        "Own": "Own hits only",
+        "OwnAndAggregates": "Own hits and guild totals",
+        "WholeGuild": "Whole guild"
+      },
+      "leadersAlways": "Leaders and Co-Leaders always see the whole guild.",
+      "caller": {
+        "level": "You see: {{level}}.",
+        "unconfirmed": "You see guild totals until a Leader or Co-Leader confirms you.",
+        "rejected": "You see nothing until a Leader or Co-Leader confirms you."
+      },
+      "saveFailed": "Couldn't save the change",
+      "confirmWholeGuild": {
+        "title": "Give Members the whole guild?",
+        "description": "Every member will see everyone's hits. Hits they have already seen can't be hidden again.",
+        "confirm": "Give Members the whole guild",
+        "cancel": "Cancel"
+      }
+    },
+    "raidReadiness": {
+      "title": "Raid readiness",
+      "description": "Whether your guild sees your raid tokens and bombs.",
+      "label": "Share my raid tokens and bomb readiness with my guild",
+      "hint": "Your guild will see this in a later Guild Performance update.",
+      "loadFailed": "Couldn't load your settings.",
+      "saveFailed": "Couldn't save the change"
+    },
+    "raidDefaults": {
+      "title": "Raid defaults",
+      "description": "Where Guild Raid opens and the filters every Guild Raid page starts with. Changes apply on everyone's next visit.",
+      "loadFailed": "Couldn't load the raid defaults",
+      "firstPage": {
+        "title": "First page",
+        "leaders": "Leaders, Co-Leaders and Officers",
+        "members": "Members",
+        "comingSoon": "{{page}}: coming soon · opens Damage until then"
+      },
+      "pages": {
+        "overview": "Overview",
+        "yourOverview": "Your overview",
+        "damage": "Damage",
+        "leaderboard": "Leaderboard",
+        "loops": "Loops",
+        "performance": "Performance",
+        "history": "History",
+        "tokens": "Tokens",
+        "readiness": "Readiness"
+      },
+      "visibility": {
+        "title": "Who sees each page",
+        "hint": "Leaders and Co-Leaders see every page, and everyone sees Your overview. The guild Overview is hidden from Members until you show it.",
+        "page": "Page",
+        "officers": "Officers",
+        "members": "Members",
+        "toggle": "{{page}} for {{group}}"
+      },
+      "privacy": {
+        "title": "Privacy",
+        "hint": "What Officers and Members see on others' top hits when their access is below Whole guild. Leaders, Co-Leaders and Whole guild see every name and team, and everyone sees their own.",
+        "teamMinimum": "Show a team once this many players used it",
+        "teamMinimumOption": "{{minimum}} players",
+        "everyTeam": "1 player (every team)",
+        "teamMinimumHint": "Applies to others' top hits and to the team breakdown.",
+        "showNames": "Show names on others' top hits"
+      },
+      "filters": {
+        "title": "Default filters"
+      },
+      "bosses": {
+        "auto": "Automatic",
+        "custom": "Custom",
+        "autoHint": "The loop: the season's five highest bosses.",
+        "noSeason": "Available once the guild has a stored raid season",
+        "noBossHits": "Available once Season {{season}} has a boss hit",
+        "loading": "Loading the season's bosses",
+        "keepOne": "Keep at least one boss, or switch to Automatic.",
+        "notInSeason": "Not in Season {{season}}: {{pairs}}"
+      },
+      "lastChanged": "Last changed by {{name}} · {{time}}",
+      "notChanged": "Not changed yet",
+      "someone": "a former member",
+      "saveFailed": "Couldn't save the change",
+      "conflict": "Another leader changed these settings. Their values are shown now."
     }
   },
   "goals": {
@@ -2716,6 +2920,22 @@
         "apiKey": {
           "title": "Guild API key",
           "content": "Planner syncs the guild with this key. A Leader or Co-Leader can replace it here after regenerating or revoking it."
+        },
+        "players": {
+          "title": "Players",
+          "content": "Name your guild's players and confirm or reject the Planner accounts that claim them. Only confirmed leaders see this."
+        },
+        "raidAccess": {
+          "title": "Raid access",
+          "content": "How much of the guild's raid hits Officers and Members see, and what you see. Confirmed leaders change it here."
+        },
+        "raidReadiness": {
+          "title": "Raid readiness",
+          "content": "Choose whether your guild sees your raid tokens and bomb readiness."
+        },
+        "raidDefaults": {
+          "title": "Raid defaults",
+          "content": "Choose the first Guild Raid page for leaders and for members, and the filters every Guild Raid page opens with. Each change saves at once."
         }
       }
     }
@@ -2866,6 +3086,9 @@
   "searchField": {
     "placeholder": "Search by name",
     "clear": "Clear search"
+  },
+  "capture": {
+    "failed": "Couldn't save the image. Try again."
   },
   "allowedFactions": {
     "label": "Allowed factions",

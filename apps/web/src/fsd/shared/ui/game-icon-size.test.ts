@@ -22,6 +22,7 @@ describe("game icon sizes", () => {
   })
 
   it.each([
+    ["portrait-xs", "size-portrait-xs"],
     ["portrait-sm", "size-portrait-sm"],
     ["portrait-md", "size-portrait-md"],
     ["portrait-lg", "size-portrait-lg"],
@@ -31,6 +32,7 @@ describe("game icon sizes", () => {
   })
 
   it.each([
+    ["portrait-xs", "icon-sm"],
     ["portrait-sm", "icon-sm"],
     ["portrait-md", "icon"],
     ["portrait-lg", "icon-lg"],

@@ -130,10 +130,21 @@ describe("SectionTabs", () => {
     )
     unmount()
 
-    renderTabs(section("/guild"), "/guild/members")
+    const { unmount: unmount2 } = renderTabs(
+      section("/guild"),
+      "/guild/members"
+    )
     expect(tabIds()).toEqual([
       "section-tab-guild-members",
       "section-tab-guild-settings",
+    ])
+    unmount2()
+
+    renderTabs(section("/guild"), "/guild/raid/leaderboard")
+    expect(tabIds()).toEqual([
+      "section-tab-guild-raid-damage",
+      "section-tab-guild-raid-leaderboard",
+      "section-tab-guild-raid-loops",
     ])
   })
 

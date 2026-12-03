@@ -11,7 +11,7 @@ const guild = childrenOf("/guild")
 const library = childrenOf("/library")
 
 describe("nav groups", () => {
-  it("splits Guild into its Guild and Guild War groups", () => {
+  it("splits Guild into its Guild, Guild Raid and Guild War groups", () => {
     expect(
       groupNavChildren(guild).map((group) => [
         group.labelKey,
@@ -19,6 +19,10 @@ describe("nav groups", () => {
       ])
     ).toEqual([
       ["guild.groups.guild", ["/guild/members", "/guild/settings"]],
+      [
+        "guild.groups.guildRaid",
+        ["/guild/raid/damage", "/guild/raid/leaderboard", "/guild/raid/loops"],
+      ],
       ["guild.groups.guildWar", ["/guild/war/offense", "/guild/war/history"]],
     ])
   })
@@ -36,6 +40,13 @@ describe("nav groups", () => {
     expect(
       childrenOfActiveGroup(guild, "/guild/members").map((c) => c.path)
     ).toEqual(["/guild/members", "/guild/settings"])
+    expect(
+      childrenOfActiveGroup(guild, "/guild/raid/loops").map((c) => c.path)
+    ).toEqual([
+      "/guild/raid/damage",
+      "/guild/raid/leaderboard",
+      "/guild/raid/loops",
+    ])
     expect(childrenOfActiveGroup(library, "/library/npcs")).toHaveLength(
       library.length
     )

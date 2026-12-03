@@ -1,6 +1,7 @@
 import type { PortraitSize } from "@/shared/ui"
 
 const RING_CLASS_NAMES: Record<PortraitSize, string> = {
+  "portrait-xs": "border-2",
   "portrait-sm": "border-2",
   "portrait-md": "border-3",
   "portrait-lg": "border-4",
