@@ -15,7 +15,7 @@ import type { ExportNames } from "./export-names"
 export type ExportUnitKind = "character" | "mow"
 
 /** One unit of the Collection section; progression fields are null for a unit not owned yet. */
-export type ExportUnit = {
+type ExportUnit = {
   kind: ExportUnitKind
   unitId: string
   name: string

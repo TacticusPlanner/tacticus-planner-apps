@@ -21,7 +21,7 @@ import { buildTeams } from "./teams.records"
 import type { ExportTeam } from "./teams.records"
 
 export const exportFormatId = "tacticus-planner-export"
-export const exportFormatVersion = 1
+const exportFormatVersion = 1
 
 /**
  * One export, as the JSON file holds it and the CSV tables read it (design D2). Only ticked

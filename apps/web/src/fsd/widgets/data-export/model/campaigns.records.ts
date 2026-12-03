@@ -19,7 +19,7 @@ import { eventTrackMedalStats, trackMedalStats } from "@/features/daily-raids"
 import type { ExportNames } from "./export-names"
 
 /** Standard, Mirror, Elite and Elite Mirror are the storyline tiers; events are Standard or Extremis. */
-export type ExportCampaignType =
+type ExportCampaignType =
   | "Standard"
   | "Mirror"
   | "Elite"
@@ -27,7 +27,7 @@ export type ExportCampaignType =
   | "EventStandard"
   | "EventExtremis"
 
-export type ExportCampaign = {
+type ExportCampaign = {
   campaignId: string
   name: string
   type: ExportCampaignType

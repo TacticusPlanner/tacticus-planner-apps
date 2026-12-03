@@ -16,6 +16,17 @@ export type ExportSource = "accountMenu" | "collection"
 
 const appVersion = import.meta.env.VITE_APP_VERSION ?? null
 
+/** Runs `action` and says whether it finished without throwing. The try/catch lives here, outside
+ *  the hook, because the React Compiler skips a hook whose try block holds conditional values. */
+function succeeds(action: () => void): boolean {
+  try {
+    action()
+    return true
+  } catch {
+    return false
+  }
+}
+
 /**
  * The Export data dialog's state (spec: data-export): the choice, each section's availability and
  * read status, and the export action. The action runs only when every ticked section has loaded,
@@ -41,31 +52,30 @@ export function useExportDialog(options: {
 
   const exportData = () => {
     if (!canExport) return
-    try {
-      const now = new Date()
+    const now = new Date()
+    const displayName =
+      account.status === "success" ? account.user.displayName : null
+    const saved = succeeds(() => {
       const document = buildExportDocument(ticked, data.inputs, names, {
         exportedAt: now,
         appVersion,
         rosterSyncedAt: data.rosterSyncedAt,
       })
-      const displayName =
-        account.status === "success" ? account.user.displayName : null
       downloadBlob(
         new Blob([exportJson(document)], { type: "application/json" }),
         exportFileName({ displayName, date: now, extension: "json" })
       )
-      captureEvent({
-        type: "data_exported",
-        sections: ticked,
-        format: choices.format,
-        source: options.source,
-      })
-      choices.remember()
-      setFailed(false)
-      options.onExported()
-    } catch {
-      setFailed(true)
-    }
+    })
+    setFailed(!saved)
+    if (!saved) return
+    captureEvent({
+      type: "data_exported",
+      sections: ticked,
+      format: choices.format,
+      source: options.source,
+    })
+    choices.remember()
+    options.onExported()
   }
 
   return {

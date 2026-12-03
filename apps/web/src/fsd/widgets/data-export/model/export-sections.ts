@@ -10,7 +10,7 @@ export const exportSections = [
 
 export type ExportSection = (typeof exportSections)[number]
 
-export const exportFormats = ["json", "csv"] as const
+const exportFormats = ["json", "csv"] as const
 
 export type ExportFormat = (typeof exportFormats)[number]
 
@@ -23,15 +23,11 @@ const rosterSections: ReadonlySet<ExportSection> = new Set([
   "campaignProgress",
 ])
 
-export function isExportSection(value: unknown): value is ExportSection {
-  return (exportSections as readonly unknown[]).includes(value)
-}
-
 export function isExportFormat(value: unknown): value is ExportFormat {
   return (exportFormats as readonly unknown[]).includes(value)
 }
 
-export function needsRoster(section: ExportSection): boolean {
+function needsRoster(section: ExportSection): boolean {
   return rosterSections.has(section)
 }
 
