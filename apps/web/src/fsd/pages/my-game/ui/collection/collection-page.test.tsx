@@ -167,6 +167,24 @@ vi.mock("@/shared/tour", () => ({
   },
 }))
 
+// The dialog's own behavior is covered by the data-export widget's tests; here it shows how it opened.
+vi.mock("@/widgets/data-export", () => ({
+  ExportDataDialog: ({
+    open,
+    initialSections,
+    source,
+  }: {
+    open: boolean
+    initialSections?: readonly string[]
+    source?: string
+  }) =>
+    open ? (
+      <div data-source={source} data-testid="export-data-dialog-stub">
+        {initialSections?.join(",")}
+      </div>
+    ) : null,
+}))
+
 import { CollectionPage } from "./collection-page"
 import { readPreference, storedPreference, writePreference } from "@/shared/lib"
 
@@ -1146,6 +1164,32 @@ describe("CollectionPage snapshots and compare", () => {
       '[data-testid="collection-select-toggle"]',
       '[data-testid="snapshot-actions"]',
     ])
+  })
+
+  it("ends the Find slot with Export, which opens Export data with only Collection", async () => {
+    msal.authenticated = true
+    ready(synced)
+    renderPage(1280)
+
+    const button = within(screen.getByTestId("collection-toolbar")).getByTestId(
+      "collection-export"
+    )
+    expect(
+      screen.getByTestId("snapshot-actions").compareDocumentPosition(button) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    fireEvent.click(button)
+
+    const dialog = await screen.findByTestId("export-data-dialog-stub")
+    expect(dialog).toHaveTextContent("collection")
+    expect(dialog).toHaveAttribute("data-source", "collection")
+  })
+
+  it("shows no Export button to a signed-out visitor", () => {
+    ready({ state: "anonymous" })
+    renderPage(1280)
+
+    expect(screen.queryByTestId("collection-export")).not.toBeInTheDocument()
   })
 
   it("turns compare mode on with compare=latest from the Snapshots menu", () => {

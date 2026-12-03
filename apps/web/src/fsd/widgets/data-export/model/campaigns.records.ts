@@ -27,7 +27,7 @@ type ExportCampaignType =
   | "EventStandard"
   | "EventExtremis"
 
-type ExportCampaign = {
+export type ExportCampaign = {
   campaignId: string
   name: string
   type: ExportCampaignType

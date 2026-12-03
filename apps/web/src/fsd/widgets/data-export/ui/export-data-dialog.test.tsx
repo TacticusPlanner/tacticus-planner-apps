@@ -1,12 +1,14 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { ExportInputsState } from "../model/use-export-inputs"
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, options?: { when?: string }) =>
-      options?.when === undefined ? key : `${key} ${options.when}`,
+    t: (key: string, options?: { when?: string; count?: number }) =>
+      [key, options?.when, options?.count]
+        .filter((part) => part !== undefined)
+        .join(" "),
     i18n: { language: "en" },
   }),
 }))
@@ -99,6 +101,9 @@ function state(overrides: Partial<ExportInputsState> = {}): ExportInputsState {
     ...overrides,
   } as ExportInputsState
 }
+
+const format = (value: string) =>
+  screen.getByRole("radio", { name: `dataExport.formats.${value}` })
 
 const checkbox = (section: string) =>
   screen.getByRole("checkbox", { name: `dataExport.sections.${section}` })
@@ -208,6 +213,7 @@ describe("ExportDataDialog", () => {
 
     fireEvent.click(screen.getByTestId("export-data-submit"))
 
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
     expect(downloadBlob).toHaveBeenCalledTimes(1)
     const [blob, fileName] = downloadBlob.mock.calls[0] as [Blob, string]
     expect(fileName).toMatch(
@@ -233,24 +239,37 @@ describe("ExportDataDialog", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 
-  it("remembers the choice for the next time it opens from the menu", () => {
+  it("remembers the choice for the next time it opens from the menu", async () => {
+    const onOpenChange = vi.fn()
     const { unmount } = render(
-      <ExportDataDialog onOpenChange={() => {}} open />
+      <ExportDataDialog onOpenChange={onOpenChange} open />
     )
-    fireEvent.click(checkbox("teams"))
+    for (const section of [
+      "collection",
+      "goals",
+      "projects",
+      "teams",
+      "campaignProgress",
+    ]) {
+      fireEvent.click(checkbox(section))
+    }
+    fireEvent.click(format("csv"))
     fireEvent.click(screen.getByTestId("export-data-submit"))
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
     unmount()
 
     render(<ExportDataDialog onOpenChange={() => {}} open />)
-    expect(checkbox("teams")).not.toBeChecked()
-    expect(checkbox("goals")).toBeChecked()
+    expect(checkbox("inventory")).toBeChecked()
+    expect(checkbox("goals")).not.toBeChecked()
+    expect(format("csv")).toBeChecked()
   })
 
-  it("starts from the given sections and remembers nothing for the Collection shortcut", () => {
+  it("starts from the given sections and remembers nothing for the Collection shortcut", async () => {
+    const onOpenChange = vi.fn()
     const { unmount } = render(
       <ExportDataDialog
         initialSections={["collection"]}
-        onOpenChange={() => {}}
+        onOpenChange={onOpenChange}
         open
         source="collection"
       />
@@ -258,6 +277,7 @@ describe("ExportDataDialog", () => {
     expect(checkbox("collection")).toBeChecked()
     expect(checkbox("goals")).not.toBeChecked()
     fireEvent.click(screen.getByTestId("export-data-submit"))
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
     expect(captureEvent).toHaveBeenCalledWith(
       expect.objectContaining({
         sections: ["collection"],
@@ -270,7 +290,7 @@ describe("ExportDataDialog", () => {
     expect(checkbox("goals")).toBeChecked()
   })
 
-  it("shows a failure and stays open when the download throws", () => {
+  it("shows a failure and stays open when the download throws", async () => {
     const onOpenChange = vi.fn()
     downloadBlob.mockImplementationOnce(() => {
       throw new Error("blocked")
@@ -279,9 +299,53 @@ describe("ExportDataDialog", () => {
 
     fireEvent.click(screen.getByTestId("export-data-submit"))
 
-    expect(screen.getByRole("alert")).toHaveTextContent(
+    expect(await screen.findByRole("alert")).toHaveTextContent(
       "dataExport.exportFailed"
     )
     expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it("says which file a CSV export makes", () => {
+    render(<ExportDataDialog onOpenChange={() => {}} open />)
+    fireEvent.click(format("csv"))
+
+    expect(screen.getByTestId("export-hint")).toHaveTextContent(
+      "dataExport.hint.csvZip 8"
+    )
+    for (const section of [
+      "inventory",
+      "projects",
+      "teams",
+      "campaignProgress",
+    ])
+      fireEvent.click(checkbox(section))
+    expect(screen.getByTestId("export-hint")).toHaveTextContent(
+      "dataExport.hint.csvZip 2"
+    )
+    fireEvent.click(checkbox("collection"))
+    expect(screen.getByTestId("export-hint")).toHaveTextContent(
+      "dataExport.hint.csvOne"
+    )
+  })
+
+  it("downloads one ticked table as a .csv file", async () => {
+    const onOpenChange = vi.fn()
+    render(
+      <ExportDataDialog
+        initialSections={["teams"]}
+        onOpenChange={onOpenChange}
+        open
+      />
+    )
+    fireEvent.click(format("csv"))
+    fireEvent.click(screen.getByTestId("export-data-submit"))
+
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+    const [blob, fileName] = downloadBlob.mock.calls[0] as [Blob, string]
+    expect(fileName).toMatch(/-teams\.csv$/)
+    expect(blob.type).toBe("text/csv;charset=utf-8")
+    expect(captureEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ format: "csv", sections: ["teams"] })
+    )
   })
 })

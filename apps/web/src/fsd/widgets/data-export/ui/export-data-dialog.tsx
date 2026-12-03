@@ -20,10 +20,11 @@ import {
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
+  SegmentedControl,
 } from "@/shared/ui"
 
 import { exportSections, toggleSection } from "../model/export-sections"
-import type { ExportSection } from "../model/export-sections"
+import type { ExportFormat, ExportSection } from "../model/export-sections"
 import { useExportDialog } from "../model/use-export-dialog"
 import type { ExportSource } from "../model/use-export-dialog"
 import { useSectionCountText } from "../model/use-section-count-text"
@@ -156,9 +157,30 @@ function ExportDataDialogContent({
             })}
           </FieldGroup>
         </FieldSet>
-        <p className="text-sm text-muted-foreground" data-testid="export-hint">
-          {t("dataExport.hint.json")}
-        </p>
+        <div className="flex flex-col gap-2">
+          <SegmentedControl<ExportFormat>
+            label={t("dataExport.formatLabel")}
+            onValueChange={dialog.setFormat}
+            options={[
+              { value: "json", label: t("dataExport.formats.json") },
+              { value: "csv", label: t("dataExport.formats.csv") },
+            ]}
+            testId="export-format"
+            value={dialog.format}
+          />
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid="export-hint"
+          >
+            {dialog.format === "json"
+              ? t("dataExport.hint.json")
+              : dialog.csvTableCount === 1
+                ? t("dataExport.hint.csvOne")
+                : t("dataExport.hint.csvZip", {
+                    count: dialog.csvTableCount,
+                  })}
+          </p>
+        </div>
         {dialog.errors.length > 0 ? (
           <div
             className="flex flex-wrap items-center gap-2 text-sm text-destructive"
@@ -188,7 +210,9 @@ function ExportDataDialogContent({
           aria-busy={dialog.loading || undefined}
           data-testid="export-data-submit"
           disabled={!dialog.canExport}
-          onClick={dialog.exportData}
+          onClick={() => {
+            void dialog.exportData()
+          }}
         >
           {dialog.loading ? <Spinner /> : null}
           {t("dataExport.export")}

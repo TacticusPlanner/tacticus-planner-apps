@@ -9,14 +9,14 @@ import type { PlayerDataChunkDto } from "@workspace/player-data"
 import { byName } from "./export-names"
 import type { ExportNames } from "./export-names"
 
-type ExportUpgrade = {
+export type ExportUpgrade = {
   upgradeId: string
   name: string
   rarity: Rarity | null
   amount: number
 }
 
-type ExportEquipment = {
+export type ExportEquipment = {
   equipmentId: string
   name: string
   /** The equipment's slot type, e.g. "I_Crit". */
@@ -37,7 +37,7 @@ type ExportResourceKind =
   | "resetStone"
 
 /** One countable resource; `id` names an XP book, `alliance`/`rarity` split orbs and badges. */
-type ExportResource = {
+export type ExportResource = {
   resource: ExportResourceKind
   id: string | null
   alliance: Alliance | null
