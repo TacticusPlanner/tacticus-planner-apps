@@ -171,11 +171,103 @@ describe("event node eligibility from effective progress", () => {
   })
 })
 
+describe("Extremis opens only once the Standard tier is cleared", () => {
+  // REQ-215 / #716: the game can report an Extremis track with nothing beaten while the player is
+  // still in Standard. That entry alone made Extremis node 1 farmable (and shown in the plan as
+  // "Extremis 1") before the player had reached it.
+  const standardNodes = Array.from({ length: 30 }, (_, index) =>
+    battle(`AMS${index + 1}`, "Standard", index + 1)
+  )
+  const extremis1 = battle("AME1", "Extremis", 1)
+  const extremisIds = (
+    syncedEntries: SyncedCampaignEventProgress[],
+    overrides: CampaignEventProgressOverride[] = []
+  ) =>
+    eligibleIds([...standardNodes, extremis1], syncedEntries, overrides).filter(
+      (id) => id.startsWith("AME")
+    )
+
+  it("keeps Extremis node 1 out while Standard is not cleared", () => {
+    expect(
+      extremisIds([synced("Standard", 10), synced("Extremis", 0)])
+    ).toEqual([])
+  })
+
+  it("keeps Standard's own reached nodes in while Extremis stays closed", () => {
+    expect(
+      eligibleIds(
+        [...standardNodes, extremis1],
+        [synced("Standard", 0), synced("Extremis", 0)],
+        []
+      )
+    ).toEqual(["AMS1"])
+  })
+
+  it("opens Extremis node 1 once every regular Standard node is beaten", () => {
+    expect(
+      extremisIds([synced("Standard", 30), synced("Extremis", 0)])
+    ).toEqual(["AME1"])
+  })
+
+  it("counts a manual Standard count towards clearing the tier", () => {
+    expect(
+      extremisIds(
+        [synced("Standard", 12), synced("Extremis", 0)],
+        [override("Standard", { completedBattleCount: 30 })]
+      )
+    ).toEqual(["AME1"])
+  })
+
+  it("trusts a beaten Extremis node as proof the tier is open", () => {
+    expect(
+      eligibleIds(
+        [...standardNodes, extremis1, battle("AME2", "Extremis", 2)],
+        [synced("Extremis", 1)],
+        []
+      ).filter((id) => id.startsWith("AME"))
+    ).toEqual(["AME1", "AME2"])
+  })
+
+  it("gates the Blood Angels event's Extremis tier the same way", () => {
+    const bloodAngels = (id: string, type: string, nodeNumber: number) => ({
+      ...battle(id, type, nodeNumber),
+      campaignGroupId: "eventCampaign7",
+    })
+    const battles = [
+      ...Array.from({ length: 30 }, (_, index) =>
+        bloodAngels(
+          `BAS${String(index + 1).padStart(2, "0")}`,
+          "Standard",
+          index + 1
+        )
+      ),
+      bloodAngels("BAE01", "Extremis", 1),
+    ]
+    const progress = buildEffectiveCampaignEventProgress(
+      [
+        { ...synced("Standard", 0), tacticusCampaignId: "eventCampaign7" },
+        { ...synced("Extremis", 0), tacticusCampaignId: "eventCampaign7" },
+      ],
+      []
+    )
+    expect(
+      availableCampaignBattles(
+        battles,
+        new Set(["eventCampaign7"]),
+        "eventCampaign7",
+        progress
+      ).map((entry) => entry.id)
+    ).toEqual(["BAS01"])
+  })
+})
+
 describe("manualBattleIds", () => {
   const standing = (id: string, battleIndex: number) => ({
     id,
     campaignGroupId: "elite2",
     type: "Elite",
+    challenge: false,
+    nodeNumber: battleIndex + 1,
     battleIndex,
   })
 
@@ -184,6 +276,7 @@ describe("manualBattleIds", () => {
       [standing("FoCE1", 0), standing("FoCE2", 1), standing("FoCE3", 2)],
       new Set(),
       new Map([["elite2:Elite", { highestCompletedBattleIndex: 2 }]]),
+      new Map(),
       [
         { battleId: "FoCE1", medals: 2 },
         { battleId: "FoCE2", medals: 3 },
@@ -194,16 +287,43 @@ describe("manualBattleIds", () => {
 
   it("never treats an event battle as a standing frontier", () => {
     const ids = manualBattleIds(
-      [
-        {
-          id: "AMS01",
-          campaignGroupId: ACTIVE,
-          type: "Standard",
-          battleIndex: 0,
-        },
-      ],
+      [battle("AMS1", "Standard", 1)],
       eventIds,
       new Map([[`${ACTIVE}:Standard`, { highestCompletedBattleIndex: 0 }]]),
+      new Map(),
+      []
+    )
+    expect(ids.size).toBe(0)
+  })
+
+  it("marks an event track's next unbeaten regular node, not its beaten ones or challenges", () => {
+    const ids = manualBattleIds(
+      [
+        battle("AMS3", "Standard", 3),
+        battle("AMS4", "Standard", 4),
+        battle("AMS3B", "Standard", 3, true),
+        battle("AME1", "Extremis", 1),
+      ],
+      eventIds,
+      new Map(),
+      buildEffectiveCampaignEventProgress(
+        [synced("Standard", 3, ["AMS3B"]), synced("Extremis", 0)],
+        []
+      ),
+      []
+    )
+    expect([...ids].toSorted(compareCodeUnits)).toEqual(["AME1", "AMS4"])
+  })
+
+  it("leaves an event node unmarked when its track has no battle count", () => {
+    const ids = manualBattleIds(
+      [battle("AME1", "Extremis", 1)],
+      eventIds,
+      new Map(),
+      buildEffectiveCampaignEventProgress(
+        [],
+        [override("Extremis", { completedChallengeBattlesIds: ["AME3B"] })]
+      ),
       []
     )
     expect(ids.size).toBe(0)

@@ -361,6 +361,10 @@ A battle belonging to an event campaign SHALL be eligible only when both:
 1. its campaign group id equals `live-progress.activeCampaignEventId`, and
 2. its node has been reached by the player, per that campaign-group-and-type's **effective event progress**: for a non-challenge node, its `nodeNumber` SHALL be at most one greater than the effective completed battle count; for a challenge node, its battle id SHALL appear in the effective completed challenge ids.
 
+A non-challenge node of an event's Extremis track SHALL additionally require that tier to be open: the Standard track of the same campaign group is cleared (its effective completed battle count is at least the number of non-challenge Standard nodes in the catalog), or the Extremis track's effective completed battle count is above 0. In game, Extremis unlocks only once the Standard tier is completed (`eventExtremis{n}` requires `eventStandard{n}`), and the game can report an Extremis entry with nothing beaten before then, so that entry alone SHALL NOT make Extremis node 1 eligible.
+
+An event track's frontier (the non-challenge node whose `nodeNumber` is exactly one greater than the effective completed battle count) is eligible but SHALL be marked as a manual battle, the same as a standing frontier: it has never been beaten, so it cannot be raided.
+
 Effective event progress SHALL be resolved per `{campaignGroupId, type}`, separately for the completed battle count and the completed challenge ids, as the player's saved campaign-event manual override value when it is not null, else the `campaign-events-progress` synced value, else no progress, except that a manual completed battle count SHALL be used only when it is greater than the synced count (or no synced entry exists); otherwise the synced count is used. This is the same resolution the Campaign Events progress page displays (see `campaign-event-progress-editing`).
 
 When no campaign event is active, all event-campaign battles SHALL be excluded. When a battle's campaign group and type has neither a synced `campaign-events-progress` entry nor a manual override value, that battle's node-reached condition SHALL be treated as not met (excluded), since a synced entry only exists once the player has started that tier. The same holds for each value on its own: a non-challenge node SHALL be treated as not reached when the track has neither a synced completed battle count nor a manual one, even if a manual challenge value exists for that track. Today SHALL wait for the saved overrides to load before calculating, and SHALL show its existing error state if they fail to load, the same way it treats saved Onslaught progress.
@@ -394,6 +398,15 @@ Assumptions this requirement depends on:
 - **AND** the catalog's only farm location for a needed material is node 12 of the Extremis track (`AME12`)
 - **WHEN** Today calculates the schedule
 - **THEN** `AME12` is excluded from eligible battles, and that material has no farmable location today (it does not appear in the schedule or Bonus Raids as farmable at `AME12`)
+
+#### Scenario: Extremis node 1 stays closed until the Standard tier is cleared
+
+- **GIVEN** the active campaign event is "Blood Angels" (`eventCampaign7`)
+- **AND** `campaign-events-progress` shows `completedBattleCount: 10` for `{eventCampaign7, Standard}` and `completedBattleCount: 0` for `{eventCampaign7, Extremis}`
+- **AND** there are no manual overrides for either track
+- **WHEN** Today calculates the schedule
+- **THEN** Extremis node 1 (`BAE01`) is excluded from eligible battles, while Standard nodes 1-11 remain eligible and Standard node 11 is marked as a manual battle
+- **AND** once the Standard count reaches 30 (every non-challenge Standard node), `BAE01` becomes eligible and is marked as a manual battle
 
 #### Scenario: A reached Standard node in the same active event remains eligible
 

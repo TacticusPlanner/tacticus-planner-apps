@@ -26,7 +26,7 @@ import {
  * manual overrides merged over it) and campaign-progress chunks and applies
  * `availableCampaignBattles`, so Today, Raids Plan and the Goals catalog choose farm nodes from the
  * same set. `manualBattleIds` are the eligible battles that must be played, not raided (the standing
- * frontiers plus the player's battle progress overrides below 3 medals); a failed override load
+ * and event frontiers plus the player's battle progress overrides below 3 medals); a failed override load
  * leaves only the frontiers manual rather than blocking planning. Until a chunk loads it counts as empty: event nodes are ineligible and only the first
  * standing node of each track is reachable (no false date before hydration). `liveProgress`
  * (undefined until read, null before its first sync), `ready` and `isError` (a failed chunk read or
@@ -117,9 +117,16 @@ export function useEligibleCampaignBattles(
         reachedBattles,
         eventCampaignIds,
         campaignProgressByKey,
+        campaignEventProgressByKey,
         battleOverrides ?? []
       ),
-    [reachedBattles, eventCampaignIds, campaignProgressByKey, battleOverrides]
+    [
+      reachedBattles,
+      eventCampaignIds,
+      campaignProgressByKey,
+      campaignEventProgressByKey,
+      battleOverrides,
+    ]
   )
   return {
     availableBattles: reachedBattles,
