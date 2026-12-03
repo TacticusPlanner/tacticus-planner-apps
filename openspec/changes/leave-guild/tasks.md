@@ -8,4 +8,4 @@
 
 ## 2. Before merge
 
-- [ ] 2.1 Re-pin the API types to the merge SHA of the API PR
+- [x] 2.1 Re-pin the API types to the merge SHA of the API PR
