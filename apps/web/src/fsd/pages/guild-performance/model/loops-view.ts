@@ -18,7 +18,7 @@ export type BossLoops = {
 }
 
 /** Battle hits (raid tokens) on a loop row's boss and its primes; bombs spend none. */
-export const rowTokens = (row: GuildRaidLoopSummary) =>
+const rowTokens = (row: GuildRaidLoopSummary) =>
   row.bossHits + row.leftPrimeHits + row.rightPrimeHits
 
 export function metricValue(
@@ -211,4 +211,28 @@ export function modifiersByCard(
     cards.set(key, { ...cards.get(key), [side]: text })
   }
   return cards
+}
+
+/**
+ * A boss card's loop dialog: its rows in loop order, the season's tokens and hits per slot, the loops the boss
+ * was killed in and reached, and the average tokens per 10M of boss HP over the loops that have one.
+ */
+export function loopCardTotals(card: BossLoops) {
+  const rows = [...card.rows.values()].toSorted((a, b) => a.loop - b.loop)
+  const efficiencies = rows
+    .map((row) => tokensPer10M(rowTokens(row), row.bossMaximumHp))
+    .filter((value): value is number => value !== null)
+  return {
+    rows,
+    tokens: rows.reduce((sum, row) => sum + rowTokens(row), 0),
+    bossHits: rows.reduce((sum, row) => sum + row.bossHits, 0),
+    leftPrimeHits: rows.reduce((sum, row) => sum + row.leftPrimeHits, 0),
+    rightPrimeHits: rows.reduce((sum, row) => sum + row.rightPrimeHits, 0),
+    killed: rows.filter((row) => row.bossOutcome === "Killed").length,
+    reached: rows.filter((row) => row.bossOutcome !== "NotStarted").length,
+    efficiency:
+      efficiencies.length > 0
+        ? efficiencies.reduce((a, b) => a + b, 0) / efficiencies.length
+        : null,
+  }
 }

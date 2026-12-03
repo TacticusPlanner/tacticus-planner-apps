@@ -1,4 +1,4 @@
-import { useId, useState } from "react"
+import { useId, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { ChevronDown } from "lucide-react"
@@ -19,7 +19,10 @@ import {
 import { Input } from "@workspace/ui/components/input"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
-import { guildRaidPerformanceQueries } from "@/entities/guild-raid/performance"
+import {
+  AUTOMATIC_FILTER,
+  guildRaidPerformanceQueries,
+} from "@/entities/guild-raid/performance"
 import {
   guildRaidSettingsQueries,
   useSaveGuildRaidModifiers,
@@ -30,7 +33,7 @@ import type {
 } from "@/entities/guild-raid/setting"
 import { EncounterIcon, useRaidBossDisplay } from "@/entities/raid-boss"
 import { apiIssue } from "@/shared/api"
-import { ConfirmationDialog, EmptyState } from "@/shared/ui"
+import { ConfirmationDialog, EmptyState, TruncatedText } from "@/shared/ui"
 
 import {
   encounterKey,
@@ -176,6 +179,8 @@ function ModifierRow({
   const stored = encounter.text ?? ""
   const [draft, setDraft] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
+  // The text a save is out for: Enter then blur must not send it twice.
+  const sending = useRef<string | null>(null)
   const value = draft ?? stored
   const name = display.encounterName(
     encounter.unitSetId,
@@ -192,12 +197,20 @@ function ModifierRow({
       setFailed(false)
       return
     }
+    if (sending.current === draft) return
     setFailed(false)
     const saved = draft
+    sending.current = saved
     onSave(saved).then(
       // Typing that went on while the save was out stays a draft.
-      () => setDraft((current) => (current === saved ? null : current)),
-      () => setFailed(true)
+      () => {
+        sending.current = null
+        setDraft((current) => (current === saved ? null : current))
+      },
+      () => {
+        sending.current = null
+        setFailed(true)
+      }
     )
   }
 
@@ -210,7 +223,7 @@ function ModifierRow({
           unitSetId={encounter.unitSetId}
         />
         <span className="flex min-w-0 flex-col">
-          <span className="truncate text-sm font-medium">{name}</span>
+          <TruncatedText className="text-sm font-medium">{name}</TruncatedText>
           <span className="text-xs text-muted-foreground">{role}</span>
         </span>
       </label>
@@ -260,12 +273,7 @@ function CopyFromSeason({
   const queryClient = useQueryClient()
   // The guild's stored seasons come with any summary read; the automatic one is cached by the pages.
   const seasonsQuery = useQuery({
-    ...guildRaidPerformanceQueries.summary("latest", {
-      bosses: null,
-      encounters: "Boss",
-      damage: "Battle",
-      kills: "Exclude",
-    }),
+    ...guildRaidPerformanceQueries.summary("latest", AUTOMATIC_FILTER),
     retry: false,
   })
   const earlier = (seasonsQuery.data?.seasons ?? []).filter(

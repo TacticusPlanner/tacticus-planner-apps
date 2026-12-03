@@ -1,15 +1,4 @@
 {
-  "tabs": {
-    "damage": {
-      "question": "Wie hart hat jeder von uns getroffen, und womit?"
-    },
-    "leaderboard": {
-      "question": "Welches sind die besten Einzeltreffer auf jeden Boss, und welche Teams haben sie erzielt?"
-    },
-    "loops": {
-      "question": "Wie viele Marken hat jeder Boss gekostet, Runde für Runde, und werden wir schneller?"
-    }
-  },
   "toolbar": {
     "label": "Steuerung der Gildenleistung",
     "season": "Saison",
@@ -73,7 +62,6 @@
     "noBoss": "Keine Bosse ausgewählt, daher gibt es nichts anzuzeigen.",
     "resetToDefault": "Auf Standard zurücksetzen",
     "emptyFilter": "Keine Treffer passen zu deinen Filtern",
-    "resetFilters": "Filter zurücksetzen",
     "unconfirmed": "Warte darauf, dass ein Anführer dein Konto bestätigt. Gildensummen siehst du schon jetzt; deine eigenen Treffer erscheinen nach der Bestätigung.",
     "ownOnly": "Gildensummen, Bestwerte und die Treffer anderer Mitglieder sind durch die Einstellungen deiner Gilde ausgeblendet. Gildendurchschnitte werden zum Vergleichen angezeigt."
   },
@@ -105,9 +93,9 @@
     "setPick": "{{code}} · {{boss}}",
     "presets": {
       "loop": "Der Loop",
-      "legendaryMythic": "Legendär + Mythisch",
-      "clear": "Leeren"
-    }
+      "legendaryMythic": "Legendär + Mythisch"
+    },
+    "clear": "Filter löschen"
   },
   "summary": {
     "default": "Standardansicht: {{parts}}",
@@ -147,7 +135,6 @@
   },
   "capture": "{{name}} als Bild speichern",
   "damage": {
-    "emptyPicked": "Bossauswahl, Begegnungen, Schaden und Todesstöße passen zusammen auf keinen Treffer.",
     "totals": {
       "damage": "Kampfschaden",
       "hits": "Kampftreffer",
@@ -156,10 +143,10 @@
       "caption": "Ganze Saison, ohne Filter"
     },
     "copy": "Saisonübersicht kopieren",
-    "copyLine": "Saison {{season}} · {{rarity}}: {{hits}} Treffer · Ø {{average}} · Bestwert {{best}} ({{by}})",
+    "copyLine": "Saison {{season}} · {{rarity}}: {{hits}} Treffer · Durchschnitt {{average}} · Bestwert {{best}} ({{by}})",
     "copyYou": "du",
-    "copied": "Kopiert",
-    "copyFailed": "Kopieren fehlgeschlagen",
+    "copied": "Zusammenfassung kopiert",
+    "copyFailed": "Zusammenfassung konnte nicht kopiert werden",
     "guildmate": "Gildenmitglied",
     "allEncounters": "Alle Begegnungen",
     "namesMore": "{{names}} +{{more}}",
@@ -175,12 +162,12 @@
     "stat": {
       "hits": "Treffer",
       "players": "Spieler",
-      "guildAvg": "Gilden-Ø pro Treffer",
+      "guildAvg": "Gildendurchschnitt pro Treffer",
       "best": "Bester Treffer",
       "yourHits": "Deine Treffer",
-      "yourAvg": "Dein Ø",
+      "yourAvg": "Dein Durchschnitt",
       "yourBest": "Dein Bestwert",
-      "pickedAvg": "Ø pro Treffer · {{who}}",
+      "pickedAvg": "Durchschnitt pro Treffer · {{who}}",
       "pickedBest": "Bester Treffer · {{who}}",
       "guildAvgCaption": "Gilde {{value}}",
       "guildBestCaption": "Gildenbestwert {{value}}",
@@ -203,7 +190,7 @@
       "comp": "Team",
       "time": "Zeit",
       "damage": "Schaden",
-      "vsAvg": "ggü. Ø",
+      "vsAvg": "ggü. Durchschnitt",
       "hp": "Rest-LP"
     }
   },
@@ -217,8 +204,6 @@
     "filterBy": "Nach {{column}} filtern",
     "search": "{{column}} durchsuchen",
     "searchPlaceholder": "Suchen",
-    "clear": "Leeren",
-    "clearAll": "Alle entfernen",
     "last24h": "Letzte 24 Stunden",
     "last7d": "Letzte 7 Tage",
     "from": "Von",
@@ -235,7 +220,8 @@
       "team": "Team mit {{names}}",
       "two": "{{first}}, {{second}}",
       "more": "{{first}} +{{extra}}"
-    }
+    },
+    "whatFollows": "Was diese Filter ändern"
   },
   "leaderboard": {
     "bossTop": "Boss-Top",
@@ -246,7 +232,7 @@
     "counts": "{{bosses}} Bosse · {{primes}} Primes aus deiner Bossauswahl",
     "bosses": "Bosse",
     "primes": "Primes",
-    "avg": "Ø {{damage}}",
+    "avg": "Durchschnitt {{damage}}",
     "showPrimes_one": "{{count}} Prime anzeigen",
     "showPrimes_other": "{{count}} Primes anzeigen",
     "ownOnly": "Die Bestwerte der Gilde sind durch die Einstellungen deiner Gilde ausgeblendet. Jede Karte zeigt deinen eigenen besten Treffer."

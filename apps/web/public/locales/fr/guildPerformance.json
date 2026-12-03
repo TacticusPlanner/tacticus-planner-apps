@@ -1,15 +1,4 @@
 {
-  "tabs": {
-    "damage": {
-      "question": "Avec quelle force chacun de nous a-t-il frappé, et avec quoi ?"
-    },
-    "leaderboard": {
-      "question": "Quelles sont les meilleures frappes sur chaque boss, et quelles équipes les ont portées ?"
-    },
-    "loops": {
-      "question": "Combien de jetons chaque boss a-t-il coûté, boucle par boucle, et allons-nous plus vite ?"
-    }
-  },
   "toolbar": {
     "label": "Commandes des performances de la guilde",
     "season": "Saison",
@@ -73,7 +62,6 @@
     "noBoss": "Aucun boss choisi, il n’y a donc rien à afficher.",
     "resetToDefault": "Revenir à la valeur par défaut",
     "emptyFilter": "Aucune frappe ne correspond à vos filtres",
-    "resetFilters": "Réinitialiser les filtres",
     "unconfirmed": "En attente de la confirmation de votre compte par un chef. Vous voyez déjà les totaux de la guilde ; vos frappes apparaîtront une fois confirmé.",
     "ownOnly": "Les totaux de la guilde, les meilleures frappes et les frappes des autres membres sont masqués par les paramètres de votre guilde. Les moyennes de la guilde restent affichées pour comparer."
   },
@@ -105,9 +93,9 @@
     "setPick": "{{code}} · {{boss}}",
     "presets": {
       "loop": "La boucle",
-      "legendaryMythic": "Légendaire + Mythique",
-      "clear": "Effacer"
-    }
+      "legendaryMythic": "Légendaire + Mythique"
+    },
+    "clear": "Effacer les filtres"
   },
   "summary": {
     "default": "Vue par défaut : {{parts}}",
@@ -147,7 +135,6 @@
   },
   "capture": "Enregistrer {{name}} comme image",
   "damage": {
-    "emptyPicked": "Le choix de boss, les rencontres, les dégâts et les coups de grâce ne correspondent ensemble à aucune frappe.",
     "totals": {
       "damage": "Dégâts de combat",
       "hits": "Frappes de combat",
@@ -156,10 +143,10 @@
       "caption": "Toute la saison, sans les filtres"
     },
     "copy": "Copier le résumé de la saison",
-    "copyLine": "Saison {{season}} · {{rarity}} : {{hits}} frappes · moy. {{average}} · meilleure {{best}} ({{by}})",
+    "copyLine": "Saison {{season}} · {{rarity}} : {{hits}} frappes · moyenne {{average}} · meilleure {{best}} ({{by}})",
     "copyYou": "vous",
-    "copied": "Copié",
-    "copyFailed": "Impossible de copier",
+    "copied": "Résumé copié",
+    "copyFailed": "Impossible de copier le résumé",
     "guildmate": "Membre de la guilde",
     "allEncounters": "Toutes les rencontres",
     "namesMore": "{{names}} +{{more}}",
@@ -175,12 +162,12 @@
     "stat": {
       "hits": "Frappes",
       "players": "Joueurs",
-      "guildAvg": "Moy. de la guilde par frappe",
+      "guildAvg": "Moyenne de la guilde par frappe",
       "best": "Meilleure frappe",
       "yourHits": "Vos frappes",
-      "yourAvg": "Votre moy.",
+      "yourAvg": "Votre moyenne",
       "yourBest": "Votre meilleure",
-      "pickedAvg": "Moy. par frappe · {{who}}",
+      "pickedAvg": "Moyenne par frappe · {{who}}",
       "pickedBest": "Meilleure frappe · {{who}}",
       "guildAvgCaption": "Guilde {{value}}",
       "guildBestCaption": "Meilleure de la guilde {{value}}",
@@ -203,7 +190,7 @@
       "comp": "Équipe",
       "time": "Heure",
       "damage": "Dégâts",
-      "vsAvg": "vs moy.",
+      "vsAvg": "vs moyenne",
       "hp": "PV restants"
     }
   },
@@ -217,8 +204,6 @@
     "filterBy": "Filtrer par {{column}}",
     "search": "Rechercher {{column}}",
     "searchPlaceholder": "Rechercher",
-    "clear": "Effacer",
-    "clearAll": "Tout effacer",
     "last24h": "Dernières 24 heures",
     "last7d": "7 derniers jours",
     "from": "Du",
@@ -235,7 +220,8 @@
       "team": "Équipe avec {{names}}",
       "two": "{{first}}, {{second}}",
       "more": "{{first}} +{{extra}}"
-    }
+    },
+    "whatFollows": "Ce que changent ces filtres"
   },
   "leaderboard": {
     "bossTop": "Top boss",
@@ -246,7 +232,7 @@
     "counts": "{{bosses}} boss · {{primes}} primes de votre choix de boss",
     "bosses": "Boss",
     "primes": "Primes",
-    "avg": "moy. {{damage}}",
+    "avg": "moyenne {{damage}}",
     "showPrimes_one": "Afficher {{count}} prime",
     "showPrimes_other": "Afficher {{count}} primes",
     "ownOnly": "Les meilleures frappes de la guilde sont masquées par les paramètres de votre guilde. Chaque carte affiche votre meilleure frappe."

@@ -1111,15 +1111,16 @@
         "duplicate": "This name is used more than once, so it confirms nobody automatically."
       },
       "actions": {
-        "confirm": "Confirm",
+        "confirm": "Confirm claim",
         "reject": "Reject",
         "editName": "Edit name",
-        "setName": "Set name"
+        "setName": "Set name",
+        "more": "More actions for {{player}}"
       },
       "name": {
         "label": "Name",
         "placeholder": "Player name",
-        "save": "Save",
+        "save": "Save name",
         "cancel": "Cancel",
         "clear": "Clear name",
         "tooLong": "Use at most {{max}} characters.",
@@ -1131,7 +1132,7 @@
         "title": "Confirm {{player}} anyway?",
         "differs": "The assigned name and the Tacticus name don't match. Confirm only if you know this account is theirs.",
         "duplicate": "This name is used more than once. Confirm only if you know this account is theirs.",
-        "submit": "Confirm"
+        "submit": "Confirm claim"
       },
       "reject": {
         "title": "Reject the claim on {{player}}?",
@@ -1139,11 +1140,11 @@
         "submit": "Reject claim"
       },
       "confirmAll": {
-        "button": "Confirm all",
+        "button": "Confirm all claims",
         "title_one": "Confirm {{count}} claim?",
         "title_other": "Confirm {{count}} claims?",
         "description": "These members have no assigned name. Each gets the account's Tacticus name, when it's known.",
-        "submit": "Confirm all",
+        "submit": "Confirm all claims",
         "result": "{{confirmed}} confirmed, {{skipped}} skipped."
       },
       "claimChanged": "This claim changed meanwhile, so nothing was confirmed or rejected. The list was reloaded.",

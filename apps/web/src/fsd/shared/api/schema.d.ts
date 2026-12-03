@@ -1614,8 +1614,8 @@ export interface paths {
     }
     get?: never
     /**
-     * Development only: stores the role the caller sees their guild as.
-     * @description Answers 404 unless the API runs in Development with Guilds:Development:RoleSwitch on. The pick is kept in memory across roster saves until the caller picks their game role (null) or the API restarts. Claims are re-evaluated, so the key holder picking Leader is confirmed by the key. Never calls the Tacticus API.
+     * Testing only: stores the role the caller sees their guild as.
+     * @description Answers 404 in Production, and unless Guilds:Development:RoleSwitch is on. The pick is kept in memory across roster saves until the caller picks their game role (null) or the API restarts. Claims are re-evaluated, so the key holder picking Leader is confirmed by the key. A pick calls nothing upstream; a reset the API no longer remembers the game role for (after a restart) syncs the roster with the stored Guild API key instead.
      */
     put: operations["TacticusPlannerApiFeaturesGuildsSetGuildDevelopmentRoleEndpoint"]
     post?: never
@@ -1735,7 +1735,7 @@ export interface paths {
     get?: never
     /**
      * Sets how much of the guild's raid hits Officers and Members may read.
-     * @description For a confirmed Leader or Co-Leader. Leaders and Co-Leaders always read the whole guild. Applies to the next read and never calls the Tacticus API.
+     * @description For a confirmed Leader or Co-Leader. Leaders and Co-Leaders always read the whole guild. The levels are part of the Guild Raid settings: send the settings revision you read; another change since answers 409 concurrency. Applies to the next read and never calls the Tacticus API.
      */
     put: operations["TacticusPlannerApiFeaturesGuildsSetGuildRaidAccessEndpoint"]
     post?: never
@@ -2928,51 +2928,6 @@ export interface components {
       medals: components["schemas"]["IReadOnlyListOfGameCatalogCampaignMedalReward"]
       milestones: components["schemas"]["IReadOnlyListOfGameCatalogCampaignMilestoneReward"]
     }
-    GameCatalogCharacterAbilityCostView: {
-      /** Format: int32 */
-      level: number
-      /** Format: int32 */
-      gold: number
-      badges: components["schemas"]["GameCatalogAmountByRarity"]
-    }
-    GameCatalogCharacterRankUp: {
-      rank: string
-      upgradeIds: components["schemas"]["IReadOnlyListOfString"]
-    }
-    GameCatalogCharacterView: {
-      id: string
-      name: string
-      faction: string
-      alliance: string
-      /** Format: int32 */
-      health: number
-      /** Format: int32 */
-      damage: number
-      /** Format: int32 */
-      armour: number
-      initialRarity: string
-      meleeDamage: string
-      /** Format: int32 */
-      meleeHits: number
-      rangedDamage: null | string
-      /** Format: int32 */
-      rangedHits: null | number
-      /** Format: int32 */
-      rangeDistance: null | number
-      /** Format: int32 */
-      movement: number
-      traits: components["schemas"]["IReadOnlyListOfString"]
-      activeAbilityDamage: components["schemas"]["IReadOnlyListOfString"]
-      activeAbilityNames: components["schemas"]["IReadOnlyListOfString"]
-      passiveAbilityDamage: components["schemas"]["IReadOnlyListOfString"]
-      passiveAbilityNames: components["schemas"]["IReadOnlyListOfString"]
-      equipmentSlots: components["schemas"]["IReadOnlyListOfString"]
-      rankUpUpgrades: components["schemas"]["IReadOnlyListOfGameCatalogCharacterRankUp"]
-      shardLocations: components["schemas"]["IReadOnlyListOfGameCatalogFarmLocation"]
-      eligibleEquipment: components["schemas"]["IReadOnlyListOfGameCatalogEquipmentSlot"]
-      summons: string
-      abilities: components["schemas"]["IReadOnlyListOfGameCatalogUnitAbility"]
-    }
     GameCatalogDamageProfileModifier: {
       damageType: string
       /** Format: int32 */
@@ -3039,25 +2994,6 @@ export interface components {
       datasetKey: string
       datasetHash: string
       data: null | components["schemas"]["GameCatalogCampaignDefinitionView"][]
-    }
-    GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogCharacterAbilityCostView: {
-      version: string
-      schemaHash: string
-      gameVersion: string
-      sourceHash: string
-      datasetKey: string
-      datasetHash: string
-      data:
-        null | components["schemas"]["GameCatalogCharacterAbilityCostView"][]
-    }
-    GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogCharacterView: {
-      version: string
-      schemaHash: string
-      gameVersion: string
-      sourceHash: string
-      datasetKey: string
-      datasetHash: string
-      data: null | components["schemas"]["GameCatalogCharacterView"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogDamageType: {
       version: string
@@ -3139,6 +3075,25 @@ export interface components {
       datasetKey: string
       datasetHash: string
       data: null | components["schemas"]["GameCatalogHre"][]
+    }
+    GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogCharacterAbilityCostView: {
+      version: string
+      schemaHash: string
+      gameVersion: string
+      sourceHash: string
+      datasetKey: string
+      datasetHash: string
+      data:
+        null | components["schemas"]["GameCatalogCharacterAbilityCostView"][]
+    }
+    GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogCharacterView: {
+      version: string
+      schemaHash: string
+      gameVersion: string
+      sourceHash: string
+      datasetKey: string
+      datasetHash: string
+      data: null | components["schemas"]["GameCatalogCharacterView"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogIncursion: {
       version: string
@@ -3673,6 +3628,12 @@ export interface components {
       chestShop: components["schemas"]["IReadOnlyListOfGameCatalogHreChest"]
       ohSoCloseOffer: components["schemas"]["GameCatalogOhSoCloseOffer"]
     }
+    GameCatalogHreDailyReward: {
+      /** Format: int32 */
+      position: number
+      /** Format: int32 */
+      currency: number
+    }
     GameCatalogHreChest: {
       chestId: string
       /** Format: int32 */
@@ -3681,12 +3642,6 @@ export interface components {
       minShards: number
       /** Format: int32 */
       maxShards: number
-    }
-    GameCatalogHreDailyReward: {
-      /** Format: int32 */
-      position: number
-      /** Format: int32 */
-      currency: number
     }
     GameCatalogHreLeaderboard: {
       id: string
@@ -3744,6 +3699,51 @@ export interface components {
       scorePointsEnemyPowerTable: components["schemas"]["IReadOnlyListOfInt64"]
       guildBossScorePointsDamageTableByRarity: components["schemas"]["IReadOnlyDictionaryOfStringAndIReadOnlyListOfInt32"]
     }
+    GameCatalogCharacterAbilityCostView: {
+      /** Format: int32 */
+      level: number
+      /** Format: int32 */
+      gold: number
+      badges: components["schemas"]["GameCatalogAmountByRarity"]
+    }
+    GameCatalogCharacterRankUp: {
+      rank: string
+      upgradeIds: components["schemas"]["IReadOnlyListOfString"]
+    }
+    GameCatalogCharacterView: {
+      id: string
+      name: string
+      faction: string
+      alliance: string
+      /** Format: int32 */
+      health: number
+      /** Format: int32 */
+      damage: number
+      /** Format: int32 */
+      armour: number
+      initialRarity: string
+      meleeDamage: string
+      /** Format: int32 */
+      meleeHits: number
+      rangedDamage: null | string
+      /** Format: int32 */
+      rangedHits: null | number
+      /** Format: int32 */
+      rangeDistance: null | number
+      /** Format: int32 */
+      movement: number
+      traits: components["schemas"]["IReadOnlyListOfString"]
+      activeAbilityDamage: components["schemas"]["IReadOnlyListOfString"]
+      activeAbilityNames: components["schemas"]["IReadOnlyListOfString"]
+      passiveAbilityDamage: components["schemas"]["IReadOnlyListOfString"]
+      passiveAbilityNames: components["schemas"]["IReadOnlyListOfString"]
+      equipmentSlots: components["schemas"]["IReadOnlyListOfString"]
+      rankUpUpgrades: components["schemas"]["IReadOnlyListOfGameCatalogCharacterRankUp"]
+      shardLocations: components["schemas"]["IReadOnlyListOfGameCatalogFarmLocation"]
+      eligibleEquipment: components["schemas"]["IReadOnlyListOfGameCatalogEquipmentSlot"]
+      summons: string
+      abilities: components["schemas"]["IReadOnlyListOfGameCatalogUnitAbility"]
+    }
     GameCatalogIncursion: {
       mowId: string
       availableFromUtc: string
@@ -3769,11 +3769,6 @@ export interface components {
       starRewards: components["schemas"]["IReadOnlyListOfString"]
       enemies: components["schemas"]["IReadOnlyListOfGameCatalogIncursionEnemy"]
     }
-    GameCatalogIncursionChest: {
-      id: string
-      type: string
-      rewards: components["schemas"]["IReadOnlyListOfString"]
-    }
     GameCatalogIncursionEnemy: {
       npcId: string
       /** Format: int32 */
@@ -3787,6 +3782,11 @@ export interface components {
       /** Format: int32 */
       unitAmount: null | number
       stacks: boolean
+    }
+    GameCatalogIncursionChest: {
+      id: string
+      type: string
+      rewards: components["schemas"]["IReadOnlyListOfString"]
     }
     GameCatalogIncursionNode: {
       /** Format: int32 */
@@ -3834,12 +3834,6 @@ export interface components {
       disallowedFactions: components["schemas"]["IReadOnlyListOfString"]
       waves: components["schemas"]["IReadOnlyListOfGameCatalogLreWave"]
     }
-    GameCatalogLreChestsMilestone: {
-      /** Format: int32 */
-      chestLevel: number
-      /** Format: int32 */
-      engramCost: number
-    }
     GameCatalogLreEnemy: {
       id: string
       /** Format: int32 */
@@ -3851,6 +3845,12 @@ export interface components {
       kind: string
       target: string
       exclude: boolean
+    }
+    GameCatalogLreChestsMilestone: {
+      /** Format: int32 */
+      chestLevel: number
+      /** Format: int32 */
+      engramCost: number
     }
     GameCatalogLreMission: {
       /** Format: int32 */
@@ -4396,12 +4396,6 @@ export interface components {
       /** Format: int32 */
       gems: number
     }
-    GameCatalogSurvivalChest: {
-      /** Format: int32 */
-      level: number
-      cost: components["schemas"]["GameCatalogSurvivalCost"]
-      rewards: components["schemas"]["IReadOnlyListOfGameCatalogRewardRangeView"]
-    }
     GameCatalogSurvivalCost: {
       type: string
       /** Format: int32 */
@@ -4425,6 +4419,12 @@ export interface components {
       chests: components["schemas"]["IReadOnlyListOfGameCatalogSurvivalChest"]
       missions: components["schemas"]["GameCatalogEventShopMissionsView"]
       offers: components["schemas"]["IReadOnlyListOfGameCatalogSurvivalOffer"]
+    }
+    GameCatalogSurvivalChest: {
+      /** Format: int32 */
+      level: number
+      cost: components["schemas"]["GameCatalogSurvivalCost"]
+      rewards: components["schemas"]["IReadOnlyListOfGameCatalogRewardRangeView"]
     }
     GameCatalogSurvivalKillScore: {
       npcId: string
@@ -4760,6 +4760,8 @@ export interface components {
     GuildRaidAccessResponse: {
       raidAccess: components["schemas"]["GuildRaidAccessSettings"]
       callerRaidAccess: components["schemas"]["GuildRaidAccess"]
+      /** Format: int64 */
+      revision: number
     }
     GuildRaidAccessSettings: {
       officer: components["schemas"]["GuildRaidAccessLevel"]
@@ -5350,7 +5352,6 @@ export interface components {
     IReadOnlyListOfGameCatalogCampaignMedalReward: components["schemas"]["GameCatalogCampaignMedalReward"][]
     IReadOnlyListOfGameCatalogCampaignMilestoneReward: components["schemas"]["GameCatalogCampaignMilestoneReward"][]
     IReadOnlyListOfGameCatalogCampaignPotentialRewardView: components["schemas"]["GameCatalogCampaignPotentialRewardView"][]
-    IReadOnlyListOfGameCatalogCharacterRankUp: components["schemas"]["GameCatalogCharacterRankUp"][]
     IReadOnlyListOfGameCatalogDamageProfileModifier: components["schemas"]["GameCatalogDamageProfileModifier"][]
     IReadOnlyListOfGameCatalogEquipmentLevel: components["schemas"]["GameCatalogEquipmentLevel"][]
     IReadOnlyListOfGameCatalogEquipmentSlot: components["schemas"]["GameCatalogEquipmentSlot"][]
@@ -5381,20 +5382,21 @@ export interface components {
     IReadOnlyListOfGameCatalogHeroProgressionRule: components["schemas"]["GameCatalogHeroProgressionRule"][]
     IReadOnlyListOfGameCatalogHordeModeCharacter: components["schemas"]["GameCatalogHordeModeCharacter"][]
     IReadOnlyListOfGameCatalogHordeModeTier: components["schemas"]["GameCatalogHordeModeTier"][]
-    IReadOnlyListOfGameCatalogHreChest: components["schemas"]["GameCatalogHreChest"][]
     IReadOnlyListOfGameCatalogHreDailyReward: components["schemas"]["GameCatalogHreDailyReward"][]
+    IReadOnlyListOfGameCatalogHreChest: components["schemas"]["GameCatalogHreChest"][]
     IReadOnlyListOfGameCatalogHreMilestone: components["schemas"]["GameCatalogHreMilestone"][]
     IReadOnlyListOfGameCatalogHreMission: components["schemas"]["GameCatalogHreMission"][]
     IReadOnlyListOfGameCatalogHreMissionTask: components["schemas"]["GameCatalogHreMissionTask"][]
     IReadOnlyListOfGameCatalogHrePhase: components["schemas"]["GameCatalogHrePhase"][]
     IReadOnlyListOfGameCatalogHrePhaseChest: components["schemas"]["GameCatalogHrePhaseChest"][]
+    IReadOnlyListOfGameCatalogCharacterRankUp: components["schemas"]["GameCatalogCharacterRankUp"][]
     IReadOnlyListOfGameCatalogIncursionBattle: components["schemas"]["GameCatalogIncursionBattle"][]
     IReadOnlyListOfGameCatalogIncursionEnemy: components["schemas"]["GameCatalogIncursionEnemy"][]
     IReadOnlyListOfGameCatalogIncursionNode: components["schemas"]["GameCatalogIncursionNode"][]
     IReadOnlyListOfGameCatalogIncursionTier: components["schemas"]["GameCatalogIncursionTier"][]
-    IReadOnlyListOfGameCatalogLreChestsMilestone: components["schemas"]["GameCatalogLreChestsMilestone"][]
     IReadOnlyListOfGameCatalogLreEnemy: components["schemas"]["GameCatalogLreEnemy"][]
     IReadOnlyListOfGameCatalogLreFilter: components["schemas"]["GameCatalogLreFilter"][]
+    IReadOnlyListOfGameCatalogLreChestsMilestone: components["schemas"]["GameCatalogLreChestsMilestone"][]
     IReadOnlyListOfGameCatalogLreMission: components["schemas"]["GameCatalogLreMission"][]
     IReadOnlyListOfGameCatalogLrePointsMilestone: components["schemas"]["GameCatalogLrePointsMilestone"][]
     IReadOnlyListOfGameCatalogLreRestriction: components["schemas"]["GameCatalogLreRestriction"][]
@@ -5477,8 +5479,8 @@ export interface components {
     IReadOnlyListOfPersonalRosterSnapshotResponse: components["schemas"]["PersonalRosterSnapshotResponse"][]
     IReadOnlyListOfPlayerDataManifestChunk: components["schemas"]["PlayerDataManifestChunk"][]
     IReadOnlyListOfRosterAbilityResponse: components["schemas"]["RosterAbilityResponse"][]
-    IReadOnlyListOfRosterCharacterResponse: components["schemas"]["RosterCharacterResponse"][]
     IReadOnlyListOfRosterEquipmentSlotResponse: components["schemas"]["RosterEquipmentSlotResponse"][]
+    IReadOnlyListOfRosterCharacterResponse: components["schemas"]["RosterCharacterResponse"][]
     IReadOnlyListOfRosterMowResponse: components["schemas"]["RosterMowResponse"][]
     IReadOnlyListOfString: string[]
     IReadOnlyListOfTeamMode: components["schemas"]["TeamMode"][]
@@ -5850,6 +5852,12 @@ export interface components {
       /** Format: int32 */
       level: number
     }
+    RosterEquipmentSlotResponse: {
+      slotId: string
+      equipmentId: string
+      /** Format: int32 */
+      level: number
+    }
     RosterCharacterResponse: {
       unitId: components["schemas"]["UnitId"]
       rank: components["schemas"]["UnitRank"]
@@ -5865,12 +5873,6 @@ export interface components {
       abilities: components["schemas"]["IReadOnlyListOfRosterAbilityResponse"]
       appliedUpgradeSlots: components["schemas"]["IReadOnlyListOfInt32"]
       equippedItems: components["schemas"]["IReadOnlyListOfRosterEquipmentSlotResponse"]
-    }
-    RosterEquipmentSlotResponse: {
-      slotId: string
-      equipmentId: string
-      /** Format: int32 */
-      level: number
     }
     RosterMowResponse: {
       unitId: components["schemas"]["UnitId"]
@@ -5909,6 +5911,8 @@ export interface components {
       name: null | string
     }
     SetGuildRaidAccessRequest: {
+      /** Format: int64 */
+      revision: null | number
       officer: null | components["schemas"]["GuildRaidAccessLevel"]
       member: null | components["schemas"]["GuildRaidAccessLevel"]
     }
@@ -11280,6 +11284,15 @@ export interface operations {
           "application/json": components["schemas"]["RegisteredGuildResponse"]
         }
       }
+      /** @description A reset's roster sync was refused upstream. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
       /** @description The request is missing required identity claims. */
       401: {
         headers: {
@@ -11316,6 +11329,15 @@ export interface operations {
           "application/problem+json": components["schemas"]["ApiProblem"]
         }
       }
+      /** @description A reset's roster sync could not reach the Tacticus API. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
     }
   }
   TacticusPlannerApiFeaturesGuildsConfirmGuildClaimsEndpoint: {
@@ -11340,7 +11362,7 @@ export interface operations {
           "application/json": components["schemas"]["ConfirmGuildClaimsResponse"]
         }
       }
-      /** @description No claims, or more than 100. */
+      /** @description No claims, more than 100, or a claim without its ids. */
       400: {
         headers: {
           [name: string]: unknown
@@ -11654,7 +11676,7 @@ export interface operations {
           "application/json": components["schemas"]["GuildRaidAccessResponse"]
         }
       }
-      /** @description A level is missing or not one of the four values. */
+      /** @description The revision is missing, or a level is missing or not one of the four values. */
       400: {
         headers: {
           [name: string]: unknown

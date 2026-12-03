@@ -286,14 +286,13 @@ beforeEach(() => {
 })
 
 describe("Guild Performance shell", () => {
-  it("shows a Whole guild leader the page question, the toolbar with Refresh and every name", async () => {
+  it("shows a Whole guild leader the toolbar with Refresh and every name", async () => {
     api.guild.mockResolvedValue(guild("WholeGuild", true))
     renderAt("/guild/raid/damage")
 
     expect(
       await screen.findByText("access.title.wholeGuild")
     ).toBeInTheDocument()
-    expect(screen.getByText("tabs.damage.question")).toBeInTheDocument()
     expect(
       screen.getByRole("button", { name: "toolbar.refresh" })
     ).toBeInTheDocument()
@@ -752,7 +751,7 @@ describe("Shell scenarios", () => {
     ).not.toBeInTheDocument()
 
     await userEvent.click(
-      within(bar).getByRole("button", { name: "hitFilters.clearAll" })
+      within(bar).getByRole("button", { name: "filters.clear" })
     )
     expect(screen.getByTestId("location")).not.toHaveTextContent("hp=")
     expect(screen.queryByTestId("gp-hit-filters")).not.toBeInTheDocument()
@@ -767,6 +766,9 @@ describe("Shell scenarios", () => {
     })
     renderAt("/guild/raid/damage?hp=p-2")
 
+    await userEvent.click(
+      await screen.findByRole("button", { name: "hitFilters.whatFollows" })
+    )
     expect(await screen.findByText("hitFilters.followsAll")).toBeInTheDocument()
     const stats = screen.getByTestId("gp-dmg-stats")
     expect(within(stats).getAllByText("1")).toHaveLength(2)
@@ -785,6 +787,9 @@ describe("Shell scenarios", () => {
     api.guild.mockResolvedValue(guild("OwnAndAggregates"))
     renderAt("/guild/raid/damage?from=2030-01-01T00:00:00.000Z")
 
+    await userEvent.click(
+      await screen.findByRole("button", { name: "hitFilters.whatFollows" })
+    )
     expect(await screen.findByText("hitFilters.listOnly")).toBeInTheDocument()
     expect(
       within(screen.getByTestId("gp-dmg-stats")).getByText("38")

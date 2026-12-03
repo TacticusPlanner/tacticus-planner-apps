@@ -37,12 +37,15 @@ const roleLabelKeys = {
 const GAME_ROLE = "game"
 
 /**
- * Development builds only: a picker for the role the caller sees their guild as (`PUT guild/development/role`).
- * `import.meta.env.DEV` is false in a production build, so Vite drops the picker from the bundle, and the API
- * answers 404 outside Development anyway.
+ * Testing builds only: a picker for the role the caller sees their guild as (`PUT guild/development/role`). Shown
+ * in development and in builds with `VITE_GUILD_TESTING_SWITCHES=true` (staging). A production build has neither,
+ * so Vite drops the picker from the bundle, and the API answers 404 in Production anyway.
  */
 export function GuildDevelopmentRoleSwitch(props: Props) {
-  return import.meta.env.DEV ? <RoleSwitch {...props} /> : null
+  return import.meta.env.DEV ||
+    import.meta.env.VITE_GUILD_TESTING_SWITCHES === "true" ? (
+    <RoleSwitch {...props} />
+  ) : null
 }
 
 function RoleSwitch({ guild, onChanged }: Props) {
@@ -64,7 +67,7 @@ function RoleSwitch({ guild, onChanged }: Props) {
 
   return (
     <div
-      className="border-warning/60 flex flex-wrap items-center gap-3 rounded-lg border border-dashed px-3 py-2 text-sm"
+      className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-warning/60 px-3 py-2 text-sm"
       data-testid="guild-development-role-switch"
     >
       <span className="font-medium">{t("guild.developmentRole.label")}</span>

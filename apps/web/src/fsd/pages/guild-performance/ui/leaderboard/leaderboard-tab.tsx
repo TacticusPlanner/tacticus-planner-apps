@@ -17,14 +17,14 @@ import type {
   GuildRaidTopHit,
 } from "@/entities/guild-raid/performance"
 import { EncounterIcon, useRaidBossDisplay } from "@/entities/raid-boss"
-import { CaptureButton, NumberStepper } from "@/shared/ui"
+import { CaptureButton, NumberStepper, TruncatedText } from "@/shared/ui"
 
 import { usePerformanceContext } from "../../model/performance-context"
 import { useHighlightMe } from "../../model/highlight-me"
 import { enemyKey } from "../../model/damage-view"
 import {
   encounterRows,
-  highestFirst,
+  leaderboardSections,
   placements,
   shareOfBest,
 } from "../../model/leaderboard-view"
@@ -39,7 +39,7 @@ const MAX = 5
  */
 export function LeaderboardTab() {
   const { t } = useTranslation("guildPerformance")
-  const { summary, setView, flags } = usePerformanceContext()
+  const { summary, setView, flags, base } = usePerformanceContext()
   const isMobile = useIsMobile()
   const display = useRaidBossDisplay()
   const [bossTop, setBossTop] = useState(MAX)
@@ -49,36 +49,14 @@ export function LeaderboardTab() {
   const enemies = summary.enemies ?? []
   const ownRow = summary.players?.find((row) => row.player.isCaller) ?? null
   const ownOnly = flags.level === "ownOnly"
-  // Own hits only: the caller's own best per encounter stands in for the guild's top hits.
-  const topOf = (enemy: GuildRaidEnemySummary): GuildRaidTopHit[] => {
-    if (!ownOnly) return [...(enemy.topHits ?? [])]
-    const own = ownRow?.enemies.find((row) => enemyKey(row) === enemyKey(enemy))
-    return own && ownRow
-      ? [{ damage: own.maxDamage, units: null, player: ownRow.player }]
-      : []
-  }
-  const withHits = enemies.filter((enemy) => topOf(enemy).length > 0)
-  const bosses = withHits
-    .filter((enemy) => enemy.encounterIndex === 0)
-    .toSorted(highestFirst)
-  const primes = withHits.filter((enemy) => enemy.encounterIndex > 0)
+  const { topOf, withHits, bosses, primes } = leaderboardSections(
+    enemies,
+    ownRow,
+    ownOnly
+  )
 
   if (withHits.length === 0) {
-    return (
-      <EmptyFilter
-        picked={t("damage.emptyPicked")}
-        reset={() =>
-          setView({
-            filter: {
-              bosses: null,
-              encounters: "Boss",
-              damage: "Battle",
-              kills: "Exclude",
-            },
-          })
-        }
-      />
-    )
+    return <EmptyFilter reset={() => setView({ filter: base })} />
   }
 
   const primesShown = primes.length > 0 && (!isMobile || showPrimes)
@@ -285,7 +263,9 @@ function LeaderboardCard({
           unitSetId={enemy.unitSetId}
         />
         <div className="flex min-w-0 flex-col">
-          <h3 className="truncate font-semibold">{name}</h3>
+          <h3 className="min-w-0 font-semibold">
+            <TruncatedText>{name}</TruncatedText>
+          </h3>
           <span className="text-xs text-muted-foreground">
             {t("guildPerformance:damage.raritySet", {
               rarity: t(`progression:rarities.${enemy.difficulty}`, {
@@ -312,7 +292,7 @@ function LeaderboardCard({
           return (
             <li
               className={cn(
-                "relative rounded-md px-2 py-1 transition-colors hover:bg-accent/10",
+                "relative rounded-md px-2 py-1",
                 isCaller && "bg-primary/10"
               )}
               data-testid={first && index === 0 ? "gp-lb-bar" : undefined}
@@ -335,11 +315,11 @@ function LeaderboardCard({
                 <PlacementBadge place={places[index] ?? index + 1} />
                 <span className="flex min-w-0 flex-col">
                   <span className="flex min-w-0 items-center gap-1">
-                    <span className="truncate">
+                    <TruncatedText>
                       {who.kind === "named"
                         ? who.label
                         : t("guildPerformance:damage.guildmate")}
-                    </span>
+                    </TruncatedText>
                     {isCaller ? <StatusChip kind="you" /> : null}
                   </span>
                   <span className="font-semibold tabular-nums">

@@ -5,7 +5,10 @@ export type {
   GuildRaidPrivacy,
   GuildRaidSettings,
 } from "./api/guild-raid-settings.api"
-export { guildRaidSettingsQueries } from "./api/guild-raid-settings.queries"
+export {
+  guildRaidSettingsKeys,
+  guildRaidSettingsQueries,
+} from "./api/guild-raid-settings.queries"
 export {
   BUILT_PAGES,
   canHidePage,

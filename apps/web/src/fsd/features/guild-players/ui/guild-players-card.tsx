@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { Check, MoreHorizontal, Pencil, X } from "lucide-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -11,6 +12,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu"
+import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Spinner } from "@workspace/ui/components/spinner"
 import {
   Table,
@@ -31,10 +40,7 @@ import { toRows, needsSecondLeader } from "../model/guild-player-rows"
 import type { GuildPlayerRow } from "../model/guild-player-rows"
 import { useGuildPlayerActions } from "../model/use-guild-player-actions"
 import type { GuildPlayerActions } from "../model/use-guild-player-actions"
-import {
-  GuildPlayerNameDialog,
-  GuildPlayerNameField,
-} from "./guild-player-name-editor"
+import { GuildPlayerNameDialog } from "./guild-player-name-editor"
 import type { NameDrafts } from "./guild-player-name-editor"
 
 type Pending = { kind: "confirm" | "reject"; row: GuildPlayerRow } | null
@@ -90,12 +96,15 @@ export function GuildPlayersCard() {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {players.isPending ? (
-          <p
-            className="flex items-center gap-2 text-sm text-muted-foreground"
+          <div
+            aria-label={t("guild.players.loading")}
+            className="flex flex-col gap-2"
             role="status"
           >
-            <Spinner /> {t("guild.players.loading")}
-          </p>
+            {[0, 1, 2, 3].map((row) => (
+              <Skeleton className="h-12 w-full" key={row} />
+            ))}
+          </div>
         ) : players.isError || !rows ? (
           <div className="flex flex-col items-start gap-2" role="alert">
             <p className="text-sm text-destructive">
@@ -289,24 +298,48 @@ type ListProps = {
   testId: string
 }
 
+type LayoutProps = ListProps & { onName: (row: GuildPlayerRow) => void }
+
+/** The players as a table, or cards on phones; either names a player in one dialog. */
 function PlayerList(props: ListProps) {
-  return props.isMobile ? (
-    <PlayerCards {...props} />
-  ) : (
-    <PlayerTable {...props} />
+  const [naming, setNaming] = useState<GuildPlayerRow | null>(null)
+  const { setDrafts } = props
+  const onName = (row: GuildPlayerRow) => {
+    // Starts the draft, or resumes one a closed dialog kept.
+    setDrafts((current) =>
+      row.playerId in current
+        ? current
+        : { ...current, [row.playerId]: row.assignedName ?? "" }
+    )
+    setNaming(row)
+  }
+  return (
+    <>
+      {props.isMobile ? (
+        <PlayerCards {...props} onName={onName} />
+      ) : (
+        <PlayerTable {...props} onName={onName} />
+      )}
+      <GuildPlayerNameDialog
+        compareRows={props.allRows ?? props.rows}
+        drafts={props.drafts}
+        onClose={() => setNaming(null)}
+        onSave={(row, name) => props.actions.saveName(row, name)}
+        row={naming}
+        setDrafts={setDrafts}
+      />
+    </>
   )
 }
 
 function PlayerTable({
   rows,
-  allRows,
   actions,
-  drafts,
-  setDrafts,
   onConfirm,
   onReject,
+  onName,
   testId,
-}: ListProps) {
+}: LayoutProps) {
   const { t } = useTranslation()
   return (
     <Table data-testid={testId}>
@@ -316,7 +349,11 @@ function PlayerTable({
           <TableHead>{t("guild.players.columns.role")}</TableHead>
           <TableHead>{t("guild.players.columns.level")}</TableHead>
           <TableHead>{t("guild.players.columns.claim")}</TableHead>
-          <TableHead>{t("guild.players.columns.actions")}</TableHead>
+          <TableHead>
+            <span className="sr-only">
+              {t("guild.players.columns.actions")}
+            </span>
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -334,22 +371,14 @@ function PlayerTable({
             <TableCell className="align-top">
               <ClaimText row={row} />
             </TableCell>
-            <TableCell className="align-top">
-              <div className="flex flex-wrap items-start gap-2">
-                <GuildPlayerNameField
-                  compareRows={allRows ?? rows}
-                  drafts={drafts}
-                  onSave={(name) => actions.saveName(row, name)}
-                  row={row}
-                  setDrafts={setDrafts}
-                />
-                <Decisions
-                  actions={actions}
-                  onConfirm={onConfirm}
-                  onReject={onReject}
-                  row={row}
-                />
-              </div>
+            <TableCell className="w-12 text-right align-top">
+              <PlayerActions
+                actions={actions}
+                onConfirm={onConfirm}
+                onName={onName}
+                onReject={onReject}
+                row={row}
+              />
             </TableCell>
           </TableRow>
         ))}
@@ -360,77 +389,45 @@ function PlayerTable({
 
 function PlayerCards({
   rows,
-  allRows,
   actions,
-  drafts,
-  setDrafts,
   onConfirm,
   onReject,
+  onName,
   testId,
-}: ListProps) {
+}: LayoutProps) {
   const { t } = useTranslation()
-  const [naming, setNaming] = useState<GuildPlayerRow | null>(null)
   return (
-    <>
-      <ul className="flex flex-col gap-3" data-testid={testId}>
-        {rows.map((row) => (
-          <li
-            className="flex flex-col gap-2 rounded-2xl border p-3 text-sm"
-            data-testid="guild-player-card"
-            key={row.playerId}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <PlayerLabel row={row} />
+    <ul className="flex flex-col gap-3" data-testid={testId}>
+      {rows.map((row) => (
+        <li
+          className="flex flex-col gap-2 rounded-2xl border p-3 text-sm"
+          data-testid="guild-player-card"
+          key={row.playerId}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <PlayerLabel row={row} />
+            <div className="flex shrink-0 items-center gap-1">
               {row.role ? (
                 <Badge variant="outline">{t(roleKey(row.role))}</Badge>
               ) : null}
-            </div>
-            {row.level !== null ? (
-              <span className="text-muted-foreground">
-                {t("guild.players.columns.level")}: {row.level}
-              </span>
-            ) : null}
-            <ClaimText row={row} />
-            <div className="flex flex-wrap gap-2">
-              <Button
-                className="flex-1"
-                disabled={actions.busy.has(row.playerId)}
-                onClick={() => {
-                  // Starts the draft, or resumes one a closed dialog kept.
-                  setDrafts((current) =>
-                    row.playerId in current
-                      ? current
-                      : { ...current, [row.playerId]: row.assignedName ?? "" }
-                  )
-                  setNaming(row)
-                }}
-                size="sm"
-                variant="outline"
-              >
-                {row.assignedName
-                  ? t("guild.players.actions.editName")
-                  : t("guild.players.actions.setName")}
-              </Button>
-              <Decisions
+              <PlayerActions
                 actions={actions}
-                fullWidth
                 onConfirm={onConfirm}
+                onName={onName}
                 onReject={onReject}
                 row={row}
               />
             </div>
-          </li>
-        ))}
-      </ul>
-      <GuildPlayerNameDialog
-        compareRows={allRows ?? rows}
-        drafts={drafts}
-        onClose={() => setNaming(null)}
-        onSave={(row, name) => actions.saveName(row, name)}
-        row={naming}
-        setDrafts={setDrafts}
-      />
-    </>
+          </div>
+          {row.level !== null ? (
+            <span className="text-muted-foreground">
+              {t("guild.players.columns.level")}: {row.level}
+            </span>
+          ) : null}
+          <ClaimText row={row} />
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -512,49 +509,66 @@ function ClaimText({ row }: { row: GuildPlayerRow }) {
   )
 }
 
-function Decisions({
+/**
+ * A player's actions in one "…" menu (ui-style-guide rule 14): Set or Edit name, Confirm claim while one is
+ * pending, and Reject last as the destructive item.
+ */
+function PlayerActions({
   row,
   actions,
+  onName,
   onConfirm,
   onReject,
-  fullWidth = false,
 }: {
   row: GuildPlayerRow
   actions: GuildPlayerActions
+  onName: (row: GuildPlayerRow) => void
   onConfirm: (row: GuildPlayerRow) => void
   onReject: (row: GuildPlayerRow) => void
-  fullWidth?: boolean
 }) {
   const { t } = useTranslation()
   const busy = actions.busy.has(row.playerId)
-  if (!row.canConfirm && !row.canReject) return null
+  const name = labelOf(row, t("guild.players.unknownPlayer"))
   return (
-    <div className={fullWidth ? "flex flex-1 gap-2" : "flex gap-2"}>
-      {row.canConfirm ? (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
         <Button
-          className={fullWidth ? "flex-1" : undefined}
-          data-testid="guild-player-confirm"
+          aria-label={t("guild.players.actions.more", { player: name })}
+          className="pointer-coarse:size-12"
           disabled={busy}
-          onClick={() => onConfirm(row)}
-          size="sm"
+          size="icon-sm"
+          variant="ghost"
         >
-          {busy ? <Spinner data-icon="inline-start" /> : null}
-          {t("guild.players.actions.confirm")}
+          {busy ? <Spinner /> : <MoreHorizontal />}
         </Button>
-      ) : null}
-      {row.canReject ? (
-        <Button
-          className={fullWidth ? "flex-1 text-destructive" : "text-destructive"}
-          data-testid="guild-player-reject"
-          disabled={busy}
-          onClick={() => onReject(row)}
-          size="sm"
-          variant="outline"
-        >
-          {t("guild.players.actions.reject")}
-        </Button>
-      ) : null}
-    </div>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={() => onName(row)}>
+          <Pencil />
+          {row.assignedName
+            ? t("guild.players.actions.editName")
+            : t("guild.players.actions.setName")}
+        </DropdownMenuItem>
+        {row.canConfirm ? (
+          <DropdownMenuItem onSelect={() => onConfirm(row)}>
+            <Check />
+            {t("guild.players.actions.confirm")}
+          </DropdownMenuItem>
+        ) : null}
+        {row.canReject ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onSelect={() => onReject(row)}
+              variant="destructive"
+            >
+              <X />
+              {t("guild.players.actions.reject")}
+            </DropdownMenuItem>
+          </>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 

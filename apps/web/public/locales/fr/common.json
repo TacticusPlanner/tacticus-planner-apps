@@ -1111,15 +1111,16 @@
         "duplicate": "Ce nom est utilisé plusieurs fois, il ne confirme donc personne automatiquement."
       },
       "actions": {
-        "confirm": "Confirmer",
+        "confirm": "Confirmer la revendication",
         "reject": "Refuser",
         "editName": "Modifier le nom",
-        "setName": "Donner un nom"
+        "setName": "Donner un nom",
+        "more": "Autres actions pour {{player}}"
       },
       "name": {
         "label": "Nom",
         "placeholder": "Nom du joueur",
-        "save": "Enregistrer",
+        "save": "Enregistrer le nom",
         "cancel": "Annuler",
         "clear": "Retirer le nom",
         "tooLong": "{{max}} caractères au maximum.",
@@ -1131,7 +1132,7 @@
         "title": "Confirmer {{player}} quand même ?",
         "differs": "Le nom attribué et le nom Tacticus ne correspondent pas. Ne confirmez que si vous savez que ce compte est le sien.",
         "duplicate": "Ce nom est utilisé plusieurs fois. Ne confirmez que si vous savez que ce compte est le sien.",
-        "submit": "Confirmer"
+        "submit": "Confirmer la revendication"
       },
       "reject": {
         "title": "Refuser la revendication de {{player}} ?",
@@ -1139,11 +1140,11 @@
         "submit": "Refuser la revendication"
       },
       "confirmAll": {
-        "button": "Tout confirmer",
+        "button": "Confirmer toutes les revendications",
         "title_one": "Confirmer {{count}} revendication ?",
         "title_other": "Confirmer {{count}} revendications ?",
         "description": "Ces membres n'ont pas de nom attribué. Chacun reçoit le nom Tacticus du compte, s'il est connu.",
-        "submit": "Tout confirmer",
+        "submit": "Confirmer toutes les revendications",
         "result": "{{confirmed}} confirmées, {{skipped}} ignorées."
       },
       "claimChanged": "Cette revendication a changé entre-temps, rien n'a donc été confirmé ni refusé. La liste a été rechargée.",

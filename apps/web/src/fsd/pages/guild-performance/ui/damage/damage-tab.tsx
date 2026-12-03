@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
 import { Copy } from "lucide-react"
 import { toast } from "@workspace/ui/lib/toast"
+import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -15,7 +16,6 @@ import {
   fmtFull,
   fmtSignedPct,
   guildRaidPerformanceQueries,
-  ratioTo,
   SpreadStrip,
   StatusChip,
 } from "@/entities/guild-raid/performance"
@@ -27,21 +27,18 @@ import type {
   GuildRaidTotals,
 } from "@/entities/guild-raid/performance"
 import { EncounterIcon, useRaidBossDisplay } from "@/entities/raid-boss"
-import { CaptureButton, StatTile } from "@/shared/ui"
+import { CaptureButton, StatTile, TruncatedText } from "@/shared/ui"
 
 import { usePerformanceContext } from "../../model/performance-context"
 import {
   averagesByEnemy,
   enemyKey,
-  figuresOf,
   rarityLines,
-  selectHits,
   setRanges,
 } from "../../model/damage-view"
+import { encounterFigures } from "../../model/encounter-figures"
 import { useHighlightMe } from "../../model/highlight-me"
 import {
-  applyHitFilters,
-  hasHitFilters,
   hitFilterColumns,
   keepHidden,
   withinColumns,
@@ -55,8 +52,7 @@ import { HitCardFrame, HitList } from "./hit-table"
  * the one encounter the hit list's Target filter picks.
  */
 export function DamageTab() {
-  const { t } = useTranslation("guildPerformance")
-  const { summary, view, setView, flags } = usePerformanceContext()
+  const { summary, view, setView, flags, base } = usePerformanceContext()
   const display = useRaidBossDisplay()
   const hitsQuery = useQuery({
     ...guildRaidPerformanceQueries.hits(summary.season, view.filter),
@@ -65,21 +61,7 @@ export function DamageTab() {
 
   const enemies = summary.enemies ?? []
   if (!summary.overall || enemies.length === 0) {
-    return (
-      <EmptyFilter
-        picked={t("damage.emptyPicked")}
-        reset={() =>
-          setView({
-            filter: {
-              bosses: null,
-              encounters: "Boss",
-              damage: "Battle",
-              kills: "Exclude",
-            },
-          })
-        }
-      />
-    )
+    return <EmptyFilter reset={() => setView({ filter: base })} />
   }
 
   // One picked target shows that encounter's own figures.
@@ -256,14 +238,15 @@ function EncounterDetail({
   // Only the shown columns filter: a Target pick stops counting once the hits are on one encounter.
   const columns = hits ? hitFilterColumns(hits, flags.seesOthers) : null
   const filters = columns ? withinColumns(view.hits, columns) : view.hits
-  const listedHits = hits ? applyHitFilters(hits, filters) : null
-  // Filtered, the figures follow the list where the browser holds the hits they need: every hit at Whole
-  // guild, the caller's own at Own hits only (the guild average stays the summary's). Between those
-  // levels the guild figures stay the summary's.
-  const listed =
-    listedHits && hasHitFilters(filters) ? figuresOf(listedHits) : null
-  const summaryFigures = enemy ?? overall
-  const figures = listed && flags.seesOthers ? listed : summaryFigures
+  const {
+    listedHits,
+    summaryFigures,
+    figures,
+    own,
+    guild,
+    averageRatio,
+    hidden,
+  } = encounterFigures({ hits, filters, enemy, overall, ownRow, flags })
   const names = inView.map(nameOf)
   const title = enemy
     ? nameOf(enemy)
@@ -276,21 +259,7 @@ function EncounterDetail({
             more: names.length - 3,
           })
   const best = figures.topHits?.[0] ?? null
-  const own =
-    listed && flags.level === "ownOnly"
-      ? listed
-      : enemy
-        ? (ownRow?.enemies.find((row) => enemyKey(row) === key) ?? null)
-        : ownRow
-  // The list keeps every encounter, so its Target filter can widen again; the summary's own hits are the
-  // picked encounter's.
-  const figureHits = hits ? selectHits(hits, key) : null
-  // Picked players at Whole guild: their average and best against the guild's, every other filter kept.
   const picked = filters.players
-  const guild =
-    flags.seesOthers && listed && hits && picked.length > 0
-      ? figuresOf(applyHitFilters(hits, { ...filters, players: [] }))
-      : null
   const who =
     picked.length === 1
       ? (hits?.find((hit) => hit.player.playerId === picked[0])?.player.label ??
@@ -298,10 +267,6 @@ function EncounterDetail({
       : t("guildPerformance:damage.stat.playersCount", {
           count: picked.length,
         })
-  const avgRatio =
-    guild && figures.averageDamage != null
-      ? ratioTo(figures.averageDamage, guild.averageDamage)
-      : null
 
   const stats: { label: string; value: string; caption?: ReactNode }[] =
     flags.level === "ownOnly"
@@ -341,10 +306,10 @@ function EncounterDetail({
                     {t("guildPerformance:damage.stat.guildAvgCaption", {
                       value: fmtCompact(guild.averageDamage, locale),
                     })}
-                    {avgRatio == null ? null : (
-                      <span className={bandTextClass[band(avgRatio)]}>
+                    {averageRatio == null ? null : (
+                      <span className={bandTextClass[band(averageRatio)]}>
                         {" · "}
-                        {fmtSignedPct(avgRatio, locale)}
+                        {fmtSignedPct(averageRatio, locale)}
                       </span>
                     )}
                   </>
@@ -368,11 +333,6 @@ function EncounterDetail({
               },
         ]
 
-  const hidden =
-    flags.level === "ownAndTotals" && summaryFigures.hits != null && figureHits
-      ? summaryFigures.hits - figureHits.length
-      : 0
-
   return (
     <section
       aria-label={title}
@@ -390,7 +350,9 @@ function EncounterDetail({
           <EncounterStack enemies={inView} />
         ) : null}
         <div className="flex min-w-0 flex-col">
-          <h2 className="truncate text-lg font-semibold">{title}</h2>
+          <h2 className="min-w-0 text-lg font-semibold">
+            <TruncatedText>{title}</TruncatedText>
+          </h2>
           {enemy ? (
             <span className="text-sm text-muted-foreground">
               {t("guildPerformance:damage.detailCaption", {
@@ -404,7 +366,7 @@ function EncounterDetail({
               })}
             </span>
           ) : (
-            <span className="truncate text-sm text-muted-foreground">
+            <TruncatedText className="text-sm text-muted-foreground">
               {t("guildPerformance:damage.encountersCaption", {
                 count: inView.length,
                 ranges: setRanges(inView)
@@ -418,7 +380,7 @@ function EncounterDetail({
                   )
                   .join(", "),
               })}
-            </span>
+            </TruncatedText>
           )}
         </div>
         <span className="ml-auto" data-testid="gp-dmg-capture">
@@ -448,9 +410,14 @@ function EncounterDetail({
           {t("guildPerformance:damage.confirmToSee")}
         </p>
       ) : hitsLoading ? (
-        <p className="text-sm text-muted-foreground" role="status">
-          {t("guildPerformance:state.loading")}
-        </p>
+        <div
+          aria-label={t("guildPerformance:state.loading")}
+          className="flex flex-col gap-2"
+          role="status"
+        >
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
       ) : hits ? (
         <>
           <div data-testid="gp-dmg-spread">
@@ -475,6 +442,8 @@ function EncounterDetail({
             </p>
           ) : (
             <HitList
+              // The sort starts again for each selection: by damage for one target, newest first for all.
+              key={key ?? "all"}
               allHits={hits}
               averages={averages}
               byDamage={enemy !== null}
@@ -516,9 +485,9 @@ function BestHit({
             {fmtFull(best.damage, locale)}
           </span>
           <span className="flex min-w-0 items-center gap-1 text-sm">
-            <span className="truncate">
+            <TruncatedText>
               {who.kind === "named" ? who.label : t("damage.guildmate")}
-            </span>
+            </TruncatedText>
             {who.kind === "named" && who.isCaller && highlight ? (
               <StatusChip kind="you" />
             ) : null}

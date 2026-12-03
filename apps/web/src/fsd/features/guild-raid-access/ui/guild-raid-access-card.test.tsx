@@ -21,6 +21,8 @@ vi.mock("@/shared/api", async (importOriginal) => {
     apiClient: fakeApiClient((call) => {
       if (call.method === "PUT" && call.path === "/api/v1/guild/raid-access")
         return api.setAccess(call.body)
+      if (call.method === "GET" && call.path === "/api/v1/guild/raid/settings")
+        return { revision: 2 }
       throw new Error(`Unexpected call ${call.method} ${call.path}`)
     }),
   }
@@ -127,6 +129,7 @@ describe("GuildRaidAccessCard", () => {
       expect(api.setAccess).toHaveBeenCalledWith({
         officer: "Own",
         member: "OwnAndAggregates",
+        revision: 2,
       })
     )
     await waitFor(() =>

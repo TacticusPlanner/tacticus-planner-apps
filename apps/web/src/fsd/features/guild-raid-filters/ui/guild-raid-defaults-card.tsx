@@ -19,8 +19,19 @@ import {
 } from "@workspace/ui/components/select"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Switch } from "@workspace/ui/components/switch"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table"
 
-import { guildRaidPerformanceQueries } from "@/entities/guild-raid/performance"
+import {
+  AUTOMATIC_FILTER,
+  guildRaidPerformanceQueries,
+} from "@/entities/guild-raid/performance"
 import type { GuildRaidBossPick } from "@/entities/guild-raid/performance"
 import {
   BUILT_PAGES,
@@ -39,7 +50,6 @@ import { apiIssue } from "@/shared/api"
 import { dateTimeFormat, useDateLocale } from "@/shared/lib"
 import { SegmentedControl } from "@/shared/ui"
 
-import { AUTOMATIC_FILTER } from "../model/boss-picks"
 import { BossSetPicker } from "./boss-set-picker"
 import { GuildRaidFilterFields } from "./guild-raid-filter-fields"
 
@@ -218,31 +228,25 @@ function PageVisibility({
           {t("guild.raidDefaults.visibility.hint")}
         </p>
       </div>
-      <table className="w-full max-w-md text-sm">
-        <thead>
-          <tr className="text-left text-muted-foreground">
-            <th className="py-1.5 pr-3 font-normal" scope="col">
-              {t("guild.raidDefaults.visibility.page")}
-            </th>
+      <Table className="max-w-md">
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("guild.raidDefaults.visibility.page")}</TableHead>
             {groups.map((group) => (
-              <th
-                className="w-24 px-2 py-1.5 text-center font-normal"
-                key={group}
-                scope="col"
-              >
+              <TableHead className="w-24 text-center" key={group}>
                 {t(`guild.raidDefaults.visibility.${group}`)}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {BUILT_PAGES.filter(canHidePage).map((page) => (
-            <tr className="border-t" key={page}>
-              <th className="py-2 pr-3 text-left font-medium" scope="row">
+            <TableRow key={page}>
+              <TableHead className="font-medium text-foreground" scope="row">
                 {t(`guild.raidDefaults.pages.${page}`)}
-              </th>
+              </TableHead>
               {groups.map((group) => (
-                <td className="p-2 text-center" key={group}>
+                <TableCell className="text-center" key={group}>
                   <Switch
                     aria-label={t("guild.raidDefaults.visibility.toggle", {
                       page: t(`guild.raidDefaults.pages.${page}`),
@@ -254,12 +258,12 @@ function PageVisibility({
                       onChange(group, page, checked)
                     }
                   />
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </section>
   )
 }

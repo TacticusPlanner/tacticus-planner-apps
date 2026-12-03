@@ -6,11 +6,8 @@ import type {
   GuildRaidFilterRequest,
   GuildRaidSeasonRef,
 } from "@/entities/guild-raid/performance"
-import {
-  AUTOMATIC_FILTER,
-  DIFFICULTIES,
-  sortPicks,
-} from "@/features/guild-raid-filters"
+import { AUTOMATIC_FILTER } from "@/entities/guild-raid/performance"
+import { DIFFICULTIES, sortPicks } from "@/features/guild-raid-filters"
 
 import { parseHitFilters, writeHitFilters } from "./hit-filters"
 import type { HitFilters } from "./hit-filters"

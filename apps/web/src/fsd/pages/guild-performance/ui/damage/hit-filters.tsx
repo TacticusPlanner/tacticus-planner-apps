@@ -19,7 +19,12 @@ import type { UnitId } from "@workspace/game-domain"
 
 import { fmtTime } from "@/entities/guild-raid/performance"
 import { EncounterIcon } from "@/entities/raid-boss"
-import { EntityIcon, SearchField } from "@/shared/ui"
+import {
+  EntityIcon,
+  InfoPopover,
+  SearchField,
+  TruncatedText,
+} from "@/shared/ui"
 
 import {
   EMPTY_HIT_FILTERS,
@@ -127,7 +132,7 @@ function OptionPicker({
         <PopoverTitle>{title}</PopoverTitle>
         {values.length > 0 ? (
           <Button onClick={() => onChange([])} size="xs" variant="ghost">
-            {t("hitFilters.clear")}
+            {t("filters.clear")}
           </Button>
         ) : null}
       </div>
@@ -172,7 +177,7 @@ function OptionRow({
   return (
     <li>
       <label
-        className="flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 hover:bg-accent/10 pointer-coarse:min-h-12"
+        className="flex min-h-10 cursor-pointer items-center gap-2 rounded-md interactive-surface px-1.5 py-1 pointer-coarse:min-h-12"
         htmlFor={id}
       >
         <Checkbox
@@ -184,11 +189,11 @@ function OptionRow({
           <OptionIconView icon={option.icon} label={option.label} />
         ) : null}
         <span className="flex min-w-0 flex-col">
-          <span className="truncate text-sm">{option.label}</span>
+          <TruncatedText className="text-sm">{option.label}</TruncatedText>
           {option.detail ? (
-            <span className="truncate text-xs text-muted-foreground">
+            <TruncatedText className="text-xs text-muted-foreground">
               {option.detail}
-            </span>
+            </TruncatedText>
           ) : null}
         </span>
       </label>
@@ -200,7 +205,7 @@ function OptionIconView({ icon, label }: { icon: OptionIcon; label: string }) {
   if (icon.kind === "encounter")
     return (
       <EncounterIcon
-        size="icon-lg"
+        size="portrait-sm"
         slot={icon.slot}
         unitSetId={icon.unitSetId}
       />
@@ -211,7 +216,7 @@ function OptionIconView({ icon, label }: { icon: OptionIcon; label: string }) {
       alt=""
       className="rounded-full bg-muted"
       fallback={label}
-      size="icon-lg"
+      size="portrait-sm"
       src={icon.machine ? mowIcon(unitId) : characterIcon(unitId)}
     />
   )
@@ -244,7 +249,7 @@ function TimePicker({
             size="xs"
             variant="ghost"
           >
-            {t("hitFilters.clear")}
+            {t("filters.clear")}
           </Button>
         ) : null}
       </div>
@@ -384,10 +389,13 @@ export function HitFilterBar({
           <span className="text-sm text-muted-foreground tabular-nums">
             {t("hitFilters.showing", { shown, total })}
           </span>
+          <InfoPopover label={t("hitFilters.whatFollows")}>
+            {t(`hitFilters.${note}`)}
+          </InfoPopover>
           {chips.map((chip) => (
             <Pressable
               aria-label={t("summary.remove", { filter: chip.label })}
-              className="inline-flex items-center gap-1 rounded-full border border-band-around px-2.5 py-0.5 text-sm text-band-around pointer-coarse:py-2"
+              className="inline-flex items-center gap-1 rounded-full border border-primary bg-primary/10 px-2.5 py-0.5 text-sm pointer-coarse:py-2"
               key={chip.key}
               onClick={chip.clear}
               type="button"
@@ -401,11 +409,8 @@ export function HitFilterBar({
             size="sm"
             variant="ghost"
           >
-            {t("hitFilters.clearAll")}
+            {t("filters.clear")}
           </Button>
-          <span className="w-full text-xs text-muted-foreground">
-            {t(`hitFilters.${note}`)}
-          </span>
         </div>
       ) : null}
     </div>

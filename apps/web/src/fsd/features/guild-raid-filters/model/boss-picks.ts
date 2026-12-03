@@ -2,16 +2,7 @@ import type {
   GuildRaidAvailableBoss,
   GuildRaidBossPick,
   GuildRaidDifficulty,
-  GuildRaidFilterRequest,
 } from "@/entities/guild-raid/performance"
-
-/** The API's automatic filter, and the guild's default filters until a leader changes them. */
-export const AUTOMATIC_FILTER: GuildRaidFilterRequest = {
-  bosses: null,
-  encounters: "All",
-  damage: "Battle",
-  kills: "Exclude",
-}
 
 /** The raid rarities, lowest first. */
 export const DIFFICULTIES: readonly GuildRaidDifficulty[] = [

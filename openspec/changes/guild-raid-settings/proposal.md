@@ -22,7 +22,8 @@ The Guild Raid pages open on Damage with the API's automatic filter for everyone
 - **Target column:** the Damage hit table shows a Target column with the encounter's icon, name and rarity whenever its hits cover more than one encounter, and hit cards show the same line.
 - **Hit list filters:** the Damage hit list filters by player, target, time and team (heroes it must hold), in the browser and kept in the URL; the figures above follow them at Whole guild (and the caller's own figures at Own hits only), and stay the summary's at the levels between, where the browser has only the caller's hits. The encounter list beside the detail is removed; the Target filter replaces it. The toolbar Player select goes too; the hit list's Player filter replaces it.
 
-- **Feature flag:** everything Guild Raid sits behind `GuildRaidPerformance` until it ships. With it off, the Damage, Leaderboard and Loops nav entries are hidden, `/guild/raid` falls back to Members, and Guild Settings shows General alone, with no tabs (Raid and Personal fall back to General).
+- **No feature flag:** Guild Raid is not released until it is ready, so it ships in one release with the API change instead of behind `GuildRaidPerformance`; the nav entries, `/guild/raid` and Guild Settings' Raid and Personal tabs are always there.
+- **Testing switches on staging:** the guild role switch shows in development and in builds with `VITE_GUILD_TESTING_SWITCHES=true` (staging), where the API now allows it.
 
 ## Capabilities
 

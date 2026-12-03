@@ -5,6 +5,7 @@ import type { GuildRaidLoopSummary } from "@/entities/guild-raid/performance"
 import { placements, shareOfBest } from "./leaderboard-view"
 import {
   groupLoops,
+  loopCardTotals,
   loopTiles,
   metricValue,
   modifiersByCard,
@@ -164,5 +165,37 @@ describe("modifiersByCard", () => {
       right: "Immune to bleed",
     })
     expect(cards.has("Mythic:0")).toBe(false)
+  })
+})
+
+describe("loopCardTotals", () => {
+  it("adds up a card's loops in loop order and averages the efficiency over the loops with boss HP", () => {
+    const [card] = groupLoops([
+      row(2, 4, "2026-11-21T10:00:00Z", "2026-11-21T11:00:00Z", {
+        leftPrimeHits: 1,
+        bossOutcome: "Alive",
+      }),
+      row(1, 6, "2026-11-20T10:00:00Z", "2026-11-20T12:00:00Z", {
+        rightPrimeHits: 2,
+      }),
+      row(3, 0, "2026-11-22T10:00:00Z", "2026-11-22T10:00:00Z", {
+        bossOutcome: "NotStarted",
+        bossMaximumHp: null,
+      }),
+    ])
+
+    const totals = loopCardTotals(card!)
+
+    expect(totals.rows.map((loop) => loop.loop)).toEqual([1, 2, 3])
+    expect(totals).toMatchObject({
+      tokens: 13,
+      bossHits: 10,
+      leftPrimeHits: 1,
+      rightPrimeHits: 2,
+      killed: 1,
+      reached: 2,
+    })
+    // 8 and 5 tokens on 37.5M HP: 2.13 and 1.33 per 10M; the loop without HP is left out.
+    expect(totals.efficiency).toBeCloseTo((8 / 3.75 + 5 / 3.75) / 2)
   })
 })

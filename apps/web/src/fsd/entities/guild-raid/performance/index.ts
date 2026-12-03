@@ -31,6 +31,7 @@ export {
   ratioTo,
   tokensPer10M,
 } from "./lib/format"
+export { AUTOMATIC_FILTER } from "./model/automatic-filter"
 export {
   displayName,
   raidAccessFlags,

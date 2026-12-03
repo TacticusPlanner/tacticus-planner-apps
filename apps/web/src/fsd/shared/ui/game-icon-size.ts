@@ -31,7 +31,8 @@ const CLASS_NAMES: Record<EntityIconSize, string> = {
   "portrait-xl": "size-portrait-xl",
 }
 
-// A badge over a portrait is a third of it, never below 16px.
+// A badge over a portrait is about a third of it, but never below 16px: on the 32 and 40px portraits
+// that floor makes it a half and two fifths.
 const BADGE_SIZES: Record<PortraitSize, GameIconSize> = {
   "portrait-xs": "icon-sm",
   "portrait-sm": "icon-sm",

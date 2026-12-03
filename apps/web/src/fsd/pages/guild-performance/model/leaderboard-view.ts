@@ -1,5 +1,12 @@
-import type { GuildRaidDifficulty } from "@/entities/guild-raid/performance"
+import type {
+  GuildRaidDifficulty,
+  GuildRaidEnemySummary,
+  GuildRaidPlayerFigures,
+  GuildRaidTopHit,
+} from "@/entities/guild-raid/performance"
 import { DIFFICULTIES } from "@/features/guild-raid-filters"
+
+import { enemyKey } from "./damage-view"
 
 /** Places for damages sorted high to low; equal damages share a place (3,100,000, 2,480,000, 2,480,000 → 1, 2, 2). */
 export function placements(damages: readonly number[]): number[] {
@@ -66,4 +73,31 @@ export function encounterRows<T extends Encounter>(
   return [...rows.values()]
     .toSorted(highestFirst)
     .map(({ key, left, boss, right }) => ({ key, left, boss, right }))
+}
+
+/**
+ * The Leaderboard's cards: an enemy's top hits (at Own hits only, the caller's own best stands in for the
+ * guild's), the enemies with any, the bosses highest set first, and the primes.
+ */
+export function leaderboardSections(
+  enemies: readonly GuildRaidEnemySummary[],
+  ownRow: GuildRaidPlayerFigures | null,
+  ownOnly: boolean
+) {
+  const topOf = (enemy: GuildRaidEnemySummary): GuildRaidTopHit[] => {
+    if (!ownOnly) return [...(enemy.topHits ?? [])]
+    const own = ownRow?.enemies.find((row) => enemyKey(row) === enemyKey(enemy))
+    return own && ownRow
+      ? [{ damage: own.maxDamage, units: null, player: ownRow.player }]
+      : []
+  }
+  const withHits = enemies.filter((enemy) => topOf(enemy).length > 0)
+  return {
+    topOf,
+    withHits,
+    bosses: withHits
+      .filter((enemy) => enemy.encounterIndex === 0)
+      .toSorted(highestFirst),
+    primes: withHits.filter((enemy) => enemy.encounterIndex > 0),
+  }
 }

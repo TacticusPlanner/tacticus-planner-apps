@@ -7,6 +7,8 @@ import type {
   GuildRaidAccessSettings,
   RegisteredGuild,
 } from "@/entities/guild"
+import { guildRaidSettingsQueries } from "@/entities/guild-raid/setting"
+import type { GuildRaidSettings } from "@/entities/guild-raid/setting"
 import { apiIssue } from "@/shared/api"
 
 type Role = keyof GuildRaidAccessSettings
@@ -15,6 +17,10 @@ type Role = keyof GuildRaidAccessSettings
  * The Raid access card's levels. A choice saves at once (planner settings have no Save button), except Members
  * "Whole guild", which waits for `confirm`. While a save runs the card shows the chosen levels; a failure puts the
  * stored ones back, and a 403 refreshes the guild so the controls go away.
+ *
+ * The levels are part of the Guild Raid settings and share their revision: a save sends the cached one, in the
+ * settings saves' mutation scope so the two never race, and caches the revision it gets back. A 409 means another
+ * leader changed the settings: they are read again.
  */
 export function useGuildRaidAccessForm(
   guild: RegisteredGuild,
@@ -24,7 +30,17 @@ export function useGuildRaidAccessForm(
   const [saving, setSaving] = useState<GuildRaidAccessSettings | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [failed, setFailed] = useState(false)
-  const mutation = useMutation({ mutationFn: setGuildRaidAccess })
+  const settings = guildRaidSettingsQueries.settings()
+  const mutation = useMutation({
+    scope: { id: "guild-raid-settings" },
+    mutationFn: async (levels: GuildRaidAccessSettings) => {
+      const { revision } = await queryClient.query({
+        ...settings,
+        staleTime: "static",
+      })
+      return setGuildRaidAccess({ ...levels, revision })
+    },
+  })
   const levels = saving ?? guild.raidAccess
 
   const save = (next: GuildRaidAccessSettings) => {
@@ -32,6 +48,11 @@ export function useGuildRaidAccessForm(
     setSaving(next)
     mutation.mutate(next, {
       onSuccess: (result) => {
+        queryClient.setQueryData<GuildRaidSettings>(
+          settings.queryKey,
+          (current) => current && { ...current, revision: result.revision }
+        )
+        void queryClient.invalidateQueries({ queryKey: settings.queryKey })
         onGuildUpdated({
           ...guild,
           raidAccess: result.raidAccess,
@@ -43,9 +64,16 @@ export function useGuildRaidAccessForm(
           void queryClient.invalidateQueries({
             queryKey: guildQueries.current().queryKey,
           })
-        } else {
-          setFailed(true)
+          return
         }
+
+        if (apiIssue(error, "concurrency")) {
+          void queryClient.invalidateQueries({ queryKey: settings.queryKey })
+          void queryClient.invalidateQueries({
+            queryKey: guildQueries.current().queryKey,
+          })
+        }
+        setFailed(true)
       },
       onSettled: () => setSaving(null),
     })

@@ -58,7 +58,7 @@ Switching tabs SHALL keep every key the destination tab uses. An older link's `e
 
 ### Requirement: The shell follows the app's page layout
 
-The app shell's page header SHALL show the active page's nav label and description, with "Tour this page" and a "Settings" button that opens the pages' device-saved display settings (today "Highlight me"); the pages are switched from the Guild Raid nav group (desktop section menu, mobile section tabs), not from tabs inside the page. Each page SHALL show its question as a `text-sm` line at the top of its body, and SHALL own a toolbar in the app's slots:
+The app shell's page header SHALL show the active page's nav label and description, with "Tour this page" and a "Settings" button that opens the pages' device-saved display settings (today "Highlight me"); the pages are switched from the Guild Raid nav group (desktop section menu, mobile section tabs), not from tabs inside the page. The shell's description is the page's only explanation line. Each page SHALL own a toolbar in the app's slots:
 
 | Slot    | Holds                                                                                                                                                                                   |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -97,6 +97,29 @@ Every tab SHALL branch on flags derived from the level (`seesOthers`, `seesTotal
 - **GIVEN** a confirmed Member with the default levels
 - **WHEN** they open "What you can see"
 - **THEN** it reads "Your hits + guild totals" with ✓ Guild totals and averages, ✓ All your own hits, ✕ Other members' hits, ✕ Names on others' top hits, ✕ Teams fewer than 3 players used (the guild's defaults), and "Set by your guild's leaders in Raid settings."
+
+### Requirement: Every tab handles the shared states
+
+Each tab body SHALL show, while the header, tabs and toolbar stay:
+
+| State                    | When                                           | Body                                                                                                                                            |
+| ------------------------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Loading                  | a read is in flight                            | a skeleton of the tab's own layout, `aria-busy`, never a spinner alone                                                                          |
+| Load failure             | a read failed                                  | a red-bordered card "Couldn't load Season 114" with Retry; the season switcher stays usable                                                     |
+| No season yet            | `latest` answers 404 `guildRaidSeasonNotFound` | a dashed card "No raid data yet", saying hits appear after the first raid refresh, and that Leaders and Co-Leaders can refresh from the toolbar |
+| Empty filter             | the filter matches no hit                      | a dashed card "No hits match your filters" and Clear filters, which goes back to the guild's default filters                                    |
+| No boss picked           | the pick is empty                              | "No bosses picked, so there's nothing to show." and Reset to default                                                                            |
+| Waiting for confirmation | level is Guild totals (unconfirmed)            | a warning alert above the body; the body shows what the level allows                                                                            |
+| Own hits only            | level is Own hits only                         | a dashed note that guild totals, best hits and other members' hits are hidden and averages are shown to compare                                 |
+| No access                | level is No access                             | one centred notice with a lock icon; the toolbar keeps only the Season select                                                                   |
+
+A player who left the guild SHALL keep their label with a "Former" chip in every table and chart.
+
+#### Scenario: Unconfirmed member
+
+- **GIVEN** a member whose claim is pending
+- **WHEN** they open Damage
+- **THEN** the warning alert reads "Waiting for a leader to confirm your account. You can see guild totals now; your own hits appear once you're confirmed." above the guild figures
 
 ## REMOVED Requirements
 

@@ -1,4 +1,3 @@
-import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Lock, Swords } from "lucide-react"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
@@ -91,22 +90,15 @@ export function NoBossPicked({ reset }: { reset: () => void }) {
   )
 }
 
-export function EmptyFilter({
-  reset,
-  picked,
-}: {
-  reset: () => void
-  picked: ReactNode
-}) {
+export function EmptyFilter({ reset }: { reset: () => void }) {
   const { t } = useTranslation("guildPerformance")
   return (
     <EmptyState
       actions={
         <Button onClick={reset} variant="outline">
-          {t("state.resetFilters")}
+          {t("filters.clear")}
         </Button>
       }
-      description={picked}
       testId="gp-empty-filter"
       title={t("state.emptyFilter")}
       variant="no-match"
@@ -117,7 +109,7 @@ export function EmptyFilter({
 export function UnconfirmedBanner() {
   const { t } = useTranslation("guildPerformance")
   return (
-    <Alert className="border-band-around" data-testid="gp-unconfirmed">
+    <Alert data-testid="gp-unconfirmed" variant="warning">
       <AlertDescription>{t("state.unconfirmed")}</AlertDescription>
     </Alert>
   )

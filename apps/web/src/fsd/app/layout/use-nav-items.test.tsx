@@ -161,29 +161,22 @@ describe("useNavItems", () => {
     )
   })
 
-  it("lists the Guild Raid pages only while GuildRaidPerformance is on", async () => {
-    const guildChildren = (items: Awaited<ReturnType<typeof renderNavItems>>) =>
-      items
-        .find((item) => item.path === "/guild")
-        ?.children?.map((child) => child.path)
-    const raidPages = [
-      "/guild/raid/damage",
-      "/guild/raid/leaderboard",
-      "/guild/raid/loops",
-    ]
+  it("lists the Guild Raid pages under Guild", async () => {
+    const guild = (await renderNavItems())
+      .find((item) => item.path === "/guild")
+      ?.children?.map((child) => child.path)
 
-    flags.enabled = []
-    const off = guildChildren(await renderNavItems())
-    flags.enabled = ["GuildRaidPerformance"]
-    const on = guildChildren(await renderNavItems())
-
-    for (const page of raidPages) expect(off).not.toContain(page)
-    expect(on).toEqual(expect.arrayContaining(raidPages))
-    expect(off).toContain("/guild/members")
+    expect(guild).toEqual(
+      expect.arrayContaining([
+        "/guild/members",
+        "/guild/raid/damage",
+        "/guild/raid/leaderboard",
+        "/guild/raid/loops",
+      ])
+    )
   })
 
   it("drops the Guild Raid pages the guild hides from the caller's role", async () => {
-    flags.enabled = ["GuildRaidPerformance"]
     hidden.paths = ["/guild/raid/loops"]
 
     const guild = (await renderNavItems())

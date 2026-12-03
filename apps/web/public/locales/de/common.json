@@ -1111,15 +1111,16 @@
         "duplicate": "Dieser Name wird mehrfach verwendet und bestätigt daher niemanden automatisch."
       },
       "actions": {
-        "confirm": "Bestätigen",
+        "confirm": "Anspruch bestätigen",
         "reject": "Ablehnen",
         "editName": "Namen bearbeiten",
-        "setName": "Namen vergeben"
+        "setName": "Namen vergeben",
+        "more": "Weitere Aktionen für {{player}}"
       },
       "name": {
         "label": "Name",
         "placeholder": "Spielername",
-        "save": "Speichern",
+        "save": "Namen speichern",
         "cancel": "Abbrechen",
         "clear": "Namen entfernen",
         "tooLong": "Höchstens {{max}} Zeichen.",
@@ -1131,7 +1132,7 @@
         "title": "{{player}} trotzdem bestätigen?",
         "differs": "Der vergebene Name und der Tacticus-Name stimmen nicht überein. Bestätige nur, wenn du weißt, dass das Konto dieser Person gehört.",
         "duplicate": "Dieser Name wird mehrfach verwendet. Bestätige nur, wenn du weißt, dass das Konto dieser Person gehört.",
-        "submit": "Bestätigen"
+        "submit": "Anspruch bestätigen"
       },
       "reject": {
         "title": "Anspruch auf {{player}} ablehnen?",
@@ -1139,11 +1140,11 @@
         "submit": "Anspruch ablehnen"
       },
       "confirmAll": {
-        "button": "Alle bestätigen",
+        "button": "Alle Ansprüche bestätigen",
         "title_one": "{{count}} Anspruch bestätigen?",
         "title_other": "{{count}} Ansprüche bestätigen?",
         "description": "Diese Mitglieder haben keinen vergebenen Namen. Jedes erhält den Tacticus-Namen des Kontos, sofern bekannt.",
-        "submit": "Alle bestätigen",
+        "submit": "Alle Ansprüche bestätigen",
         "result": "{{confirmed}} bestätigt, {{skipped}} übersprungen."
       },
       "claimChanged": "Dieser Anspruch hat sich inzwischen geändert, daher wurde nichts bestätigt oder abgelehnt. Die Liste wurde neu geladen.",

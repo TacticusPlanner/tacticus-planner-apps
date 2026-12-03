@@ -6,7 +6,6 @@ import { Navigate } from "react-router"
 import type { RouteObject } from "react-router"
 
 import { redirectOnlyHandle } from "@/shared/analytics"
-import { FeatureGate } from "@/shared/feature-flags"
 import { preloadOnMatch } from "@/shared/lib"
 
 // The section layout, lazy-loaded by app/routes.tsx (exported from here so the page's public API
@@ -65,32 +64,8 @@ export const routes: RouteObject[] = [
         handle: redirectOnlyHandle,
       },
       { path: "general", element: <GuildSettingsGeneral /> },
-      // Raid and Personal are behind the GuildRaidPerformance flag, like their tabs: once the flags
-      // fetch settles with it off, they fall back to General.
-      {
-        path: "raid",
-        element: (
-          <FeatureGate
-            fallback={<Navigate replace to="/guild/settings/general" />}
-            flag="GuildRaidPerformance"
-            pending={null}
-          >
-            <GuildSettingsRaid />
-          </FeatureGate>
-        ),
-      },
-      {
-        path: "personal",
-        element: (
-          <FeatureGate
-            fallback={<Navigate replace to="/guild/settings/general" />}
-            flag="GuildRaidPerformance"
-            pending={null}
-          >
-            <GuildSettingsPersonal />
-          </FeatureGate>
-        ),
-      },
+      { path: "raid", element: <GuildSettingsRaid /> },
+      { path: "personal", element: <GuildSettingsPersonal /> },
     ],
   },
 ]

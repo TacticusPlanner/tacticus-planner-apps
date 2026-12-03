@@ -1,15 +1,4 @@
 {
-  "tabs": {
-    "damage": {
-      "question": "How hard did each of us hit, and with what?"
-    },
-    "leaderboard": {
-      "question": "What are the best single hits on each boss, and which teams landed them?"
-    },
-    "loops": {
-      "question": "How many tokens did each boss cost, loop by loop, and are we getting faster?"
-    }
-  },
   "toolbar": {
     "label": "Guild Performance controls",
     "season": "Season",
@@ -73,7 +62,6 @@
     "noBoss": "No bosses picked, so there's nothing to show.",
     "resetToDefault": "Reset to default",
     "emptyFilter": "No hits match your filters",
-    "resetFilters": "Reset filters",
     "unconfirmed": "Waiting for a leader to confirm your account. You can see guild totals now; your own hits appear once you're confirmed.",
     "ownOnly": "Guild totals, best hits and other members' hits are hidden by your guild's settings. Guild averages are shown so you can compare."
   },
@@ -105,9 +93,9 @@
     "setPick": "{{code}} · {{boss}}",
     "presets": {
       "loop": "The loop",
-      "legendaryMythic": "Legendary + Mythic",
-      "clear": "Clear"
-    }
+      "legendaryMythic": "Legendary + Mythic"
+    },
+    "clear": "Clear filters"
   },
   "summary": {
     "default": "Default view: {{parts}}",
@@ -147,7 +135,6 @@
   },
   "capture": "Save {{name}} as an image",
   "damage": {
-    "emptyPicked": "The boss pick, encounters, damage and kills together match no hit.",
     "totals": {
       "damage": "Battle damage",
       "hits": "Battle hits",
@@ -156,10 +143,10 @@
       "caption": "Whole season, ignores filters"
     },
     "copy": "Copy season summary",
-    "copyLine": "Season {{season}} · {{rarity}}: {{hits}} hits · avg {{average}} · best {{best}} ({{by}})",
+    "copyLine": "Season {{season}} · {{rarity}}: {{hits}} hits · average {{average}} · best {{best}} ({{by}})",
     "copyYou": "you",
-    "copied": "Copied",
-    "copyFailed": "Could not copy",
+    "copied": "Summary copied",
+    "copyFailed": "Couldn't copy the summary",
     "guildmate": "Guildmate",
     "allEncounters": "All encounters",
     "namesMore": "{{names}} +{{more}}",
@@ -175,12 +162,12 @@
     "stat": {
       "hits": "Hits",
       "players": "Players",
-      "guildAvg": "Guild avg per hit",
+      "guildAvg": "Guild average per hit",
       "best": "Best hit",
       "yourHits": "Your hits",
-      "yourAvg": "Your avg",
+      "yourAvg": "Your average",
       "yourBest": "Your best",
-      "pickedAvg": "Avg per hit · {{who}}",
+      "pickedAvg": "Average per hit · {{who}}",
       "pickedBest": "Best hit · {{who}}",
       "guildAvgCaption": "Guild {{value}}",
       "guildBestCaption": "Guild best {{value}}",
@@ -203,7 +190,7 @@
       "comp": "Team",
       "time": "Time",
       "damage": "Damage",
-      "vsAvg": "vs avg",
+      "vsAvg": "vs average",
       "hp": "HP left"
     }
   },
@@ -217,8 +204,6 @@
     "filterBy": "Filter by {{column}}",
     "search": "Search {{column}}",
     "searchPlaceholder": "Search",
-    "clear": "Clear",
-    "clearAll": "Clear all",
     "last24h": "Last 24 hours",
     "last7d": "Last 7 days",
     "from": "From",
@@ -235,7 +220,8 @@
       "team": "Team with {{names}}",
       "two": "{{first}}, {{second}}",
       "more": "{{first}} +{{extra}}"
-    }
+    },
+    "whatFollows": "What these filters change"
   },
   "leaderboard": {
     "bossTop": "Boss top",
@@ -246,7 +232,7 @@
     "counts": "{{bosses}} bosses · {{primes}} primes from your boss pick",
     "bosses": "Bosses",
     "primes": "Primes",
-    "avg": "avg {{damage}}",
+    "avg": "average {{damage}}",
     "showPrimes_one": "Show {{count}} prime",
     "showPrimes_other": "Show {{count}} primes",
     "ownOnly": "The guild's best hits are hidden by your guild's settings. Each card shows your own best hit."

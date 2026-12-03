@@ -84,7 +84,6 @@ const isTab = (value: string | undefined): value is PerformanceTab =>
  * The URL holds the view; the layout reads the summary once for every page.
  */
 export function GuildPerformanceLayout() {
-  const { t } = useTranslation("guildPerformance")
   const locale = useDateLocale()
   const location = useLocation()
   const tab = location.pathname.split("/").filter(Boolean).at(2)
@@ -220,6 +219,7 @@ export function GuildPerformanceLayout() {
     const context: PerformanceContext = {
       view,
       setView,
+      base,
       summary,
       flags,
       locale,
@@ -234,9 +234,6 @@ export function GuildPerformanceLayout() {
 
   return (
     <PageContainer className="gap-4" data-testid="guild-performance">
-      <p className="text-sm text-muted-foreground">
-        {t(`tabs.${tab}.question`)}
-      </p>
       {summary && !flags.noAccess ? (
         <PerformanceSettings
           highlightMe={highlightMe}

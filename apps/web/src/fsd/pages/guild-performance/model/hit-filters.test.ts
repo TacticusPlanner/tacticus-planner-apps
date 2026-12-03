@@ -98,6 +98,18 @@ describe("hit filters", () => {
     expect(hasHitFilters({ ...EMPTY_HIT_FILTERS, until: "x" })).toBe(true)
   })
 
+  it("takes the whole last minute: until 12:30 keeps a hit at 12:30:40", () => {
+    const late = hit("a", "2026-11-29T12:30:40Z", [])
+    const after = hit("a", "2026-11-29T12:31:00Z", [])
+
+    expect(
+      applyHitFilters([late, after], {
+        ...EMPTY_HIT_FILTERS,
+        until: "2026-11-29T12:30:00Z",
+      })
+    ).toEqual([late])
+  })
+
   it("converts between a datetime-local value and an instant", () => {
     const iso = fromLocalInput("2026-11-28T10:30")
     expect(iso).not.toBeNull()

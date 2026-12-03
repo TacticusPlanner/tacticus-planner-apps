@@ -119,6 +119,8 @@ export function writeHitFilters(params: URLSearchParams, filters: HitFilters) {
   if (filters.units.length > 0) params.set(KEYS.units, filters.units.join(","))
 }
 
+const MINUTE_MS = 60_000
+
 export const hasHitFilters = (filters: HitFilters) =>
   filters.players.length > 0 ||
   filters.targets.length > 0 ||
@@ -132,7 +134,10 @@ export function applyHitFilters(
 ): readonly GuildRaidHit[] {
   if (!hasHitFilters(filters)) return hits
   const from = filters.from ? Date.parse(filters.from) : -Infinity
-  const until = filters.until ? Date.parse(filters.until) : Infinity
+  // The inputs pick minutes, and the list shows a hit at 12:30:40 as 12:30: "until 12:30" takes the whole minute.
+  const until = filters.until
+    ? Date.parse(filters.until) + MINUTE_MS - 1
+    : Infinity
   return hits.filter((hit) => {
     const at = Date.parse(hit.completedAt)
     return (

@@ -82,7 +82,10 @@ export async function rejectGuildClaim(claim: GuildClaimReference) {
 }
 
 /** Sets both levels at once; for a confirmed Leader or Co-Leader (`canManageMembers`). */
-export function setGuildRaidAccess(levels: GuildRaidAccessSettings) {
+/** The levels are part of the Guild Raid settings: send the settings revision read, and get the next one back. */
+export function setGuildRaidAccess(
+  levels: GuildRaidAccessSettings & { revision: number }
+) {
   return unwrap(apiClient().PUT("/api/v1/guild/raid-access", { body: levels }))
 }
 

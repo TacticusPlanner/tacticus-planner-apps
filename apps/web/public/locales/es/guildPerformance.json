@@ -1,15 +1,4 @@
 {
-  "tabs": {
-    "damage": {
-      "question": "¿Con qué fuerza golpeó cada uno de nosotros, y con qué?"
-    },
-    "leaderboard": {
-      "question": "¿Cuáles son los mejores golpes individuales a cada jefe, y qué equipos los lograron?"
-    },
-    "loops": {
-      "question": "¿Cuántas fichas costó cada jefe, vuelta a vuelta, y vamos más rápido?"
-    }
-  },
   "toolbar": {
     "label": "Controles del rendimiento del gremio",
     "season": "Temporada",
@@ -73,7 +62,6 @@
     "noBoss": "No hay jefes elegidos, así que no hay nada que mostrar.",
     "resetToDefault": "Volver al valor predeterminado",
     "emptyFilter": "Ningún golpe coincide con tus filtros",
-    "resetFilters": "Restablecer filtros",
     "unconfirmed": "Esperando a que un líder confirme tu cuenta. Ya puedes ver los totales del gremio; tus golpes aparecen cuando te confirmen.",
     "ownOnly": "Los totales del gremio, los mejores golpes y los golpes de otros miembros están ocultos por los ajustes de tu gremio. Se muestran los promedios del gremio para que puedas comparar."
   },
@@ -105,9 +93,9 @@
     "setPick": "{{code}} · {{boss}}",
     "presets": {
       "loop": "El bucle",
-      "legendaryMythic": "Legendario + Mítico",
-      "clear": "Borrar"
-    }
+      "legendaryMythic": "Legendario + Mítico"
+    },
+    "clear": "Borrar filtros"
   },
   "summary": {
     "default": "Vista predeterminada: {{parts}}",
@@ -147,7 +135,6 @@
   },
   "capture": "Guardar {{name}} como imagen",
   "damage": {
-    "emptyPicked": "La elección de jefes, los encuentros, el daño y los golpes de gracia juntos no coinciden con ningún golpe.",
     "totals": {
       "damage": "Daño de combate",
       "hits": "Golpes de combate",
@@ -158,8 +145,8 @@
     "copy": "Copiar resumen de la temporada",
     "copyLine": "Temporada {{season}} · {{rarity}}: {{hits}} golpes · media {{average}} · mejor {{best}} ({{by}})",
     "copyYou": "tú",
-    "copied": "Copiado",
-    "copyFailed": "No se pudo copiar",
+    "copied": "Resumen copiado",
+    "copyFailed": "No se pudo copiar el resumen",
     "guildmate": "Compañero de gremio",
     "allEncounters": "Todos los encuentros",
     "namesMore": "{{names}} +{{more}}",
@@ -217,8 +204,6 @@
     "filterBy": "Filtrar por {{column}}",
     "search": "Buscar {{column}}",
     "searchPlaceholder": "Buscar",
-    "clear": "Borrar",
-    "clearAll": "Borrar todo",
     "last24h": "Últimas 24 horas",
     "last7d": "Últimos 7 días",
     "from": "Desde",
@@ -235,7 +220,8 @@
       "team": "Equipo con {{names}}",
       "two": "{{first}}, {{second}}",
       "more": "{{first}} +{{extra}}"
-    }
+    },
+    "whatFollows": "Qué cambian estos filtros"
   },
   "leaderboard": {
     "bossTop": "Top de jefe",

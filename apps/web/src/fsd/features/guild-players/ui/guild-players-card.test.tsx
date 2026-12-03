@@ -111,6 +111,21 @@ beforeEach(() => {
   api.reject.mockResolvedValue(undefined)
 })
 
+const NAME_ITEM = /guild\.players\.actions\.(set|edit)Name/
+
+/** Opens a row's "…" menu. */
+async function openMenu(row: HTMLElement) {
+  await userEvent.click(
+    within(row).getByRole("button", { name: /guild\.players\.actions\.more/ })
+  )
+}
+
+/** Picks an item from a row's "…" menu. */
+async function choose(row: HTMLElement, item: string | RegExp) {
+  await openMenu(row)
+  await userEvent.click(await screen.findByRole("menuitem", { name: item }))
+}
+
 const rowOf = (label: string) =>
   screen
     .getByText(label)
@@ -130,7 +145,9 @@ describe("GuildPlayersCard", () => {
     )
     render(<GuildPlayersCard />)
 
-    expect(screen.getByText("guild.players.loading")).toBeInTheDocument()
+    expect(
+      screen.getByRole("status", { name: "guild.players.loading" })
+    ).toBeInTheDocument()
     const table = await screen.findByTestId("guild-players-table")
     expect(within(table).getAllByTestId("guild-player-row")).toHaveLength(3)
     expect(
@@ -139,7 +156,11 @@ describe("GuildPlayersCard", () => {
     expect(
       within(rowOf("Dark")).getByTestId("guild-player-warning")
     ).toHaveTextContent("guild.players.warning.differs")
-    expect(within(rowOf("Me")).queryByTestId("guild-player-confirm")).toBeNull()
+    await openMenu(rowOf("Me"))
+    expect(
+      screen.queryByRole("menuitem", { name: "guild.players.actions.confirm" })
+    ).toBeNull()
+    await userEvent.keyboard("{Escape}")
     const confirmed = within(
       within(rowOf("Me")).getByTestId("guild-player-claim")
     ).getByText("guild.players.status.verified", { exact: false })
@@ -148,7 +169,7 @@ describe("GuildPlayersCard", () => {
     )
   })
 
-  it("labels a member by their in-game name and puts Set name among the actions", async () => {
+  it("labels a member by their in-game name and puts Set name and Confirm claim in its menu", async () => {
     serve(
       player(
         "2",
@@ -160,13 +181,12 @@ describe("GuildPlayersCard", () => {
 
     const row = await waitFor(() => rowOf("Kraken"))
     expect(within(row).getByText("••••••••0002")).toBeInTheDocument()
-    const actions = within(row).getAllByRole("cell").at(-1)
-    expect(actions).toBeDefined()
+    await openMenu(row)
     expect(
-      within(actions as HTMLElement).getByTestId("guild-player-edit-name")
-    ).toHaveTextContent("guild.players.actions.setName")
+      screen.getByRole("menuitem", { name: "guild.players.actions.setName" })
+    ).toBeInTheDocument()
     expect(
-      within(actions as HTMLElement).getByTestId("guild-player-confirm")
+      screen.getByRole("menuitem", { name: "guild.players.actions.confirm" })
     ).toBeInTheDocument()
   })
 
@@ -177,8 +197,9 @@ describe("GuildPlayersCard", () => {
 
     const cards = await screen.findByTestId("guild-players-cards")
     expect(within(cards).getAllByTestId("guild-player-card")).toHaveLength(2)
+    await openMenu(rowOf("••••••••0002"))
     expect(
-      within(rowOf("••••••••0002")).getByTestId("guild-player-confirm")
+      screen.getByRole("menuitem", { name: "guild.players.actions.confirm" })
     ).toBeInTheDocument()
   })
 
@@ -225,9 +246,7 @@ describe("GuildPlayersCard", () => {
       render(<GuildPlayersCard />)
       await screen.findByTestId("guild-players-table")
 
-      await userEvent.click(
-        within(rowOf("••••••••0002")).getByTestId("guild-player-edit-name")
-      )
+      await choose(rowOf("••••••••0002"), NAME_ITEM)
       await userEvent.type(
         screen.getByTestId("guild-player-name-input"),
         "  New  "
@@ -239,9 +258,7 @@ describe("GuildPlayersCard", () => {
         expect(api.setName).toHaveBeenCalledWith("2", { name: "New" })
       )
 
-      await userEvent.click(
-        within(rowOf("Old")).getByTestId("guild-player-edit-name")
-      )
+      await choose(rowOf("Old"), NAME_ITEM)
       await userEvent.click(
         screen.getByRole("button", { name: "guild.players.name.clear" })
       )
@@ -255,9 +272,7 @@ describe("GuildPlayersCard", () => {
       render(<GuildPlayersCard />)
       await screen.findByTestId("guild-players-table")
 
-      await userEvent.click(
-        within(rowOf("••••••••0002")).getByTestId("guild-player-edit-name")
-      )
+      await choose(rowOf("••••••••0002"), NAME_ITEM)
       await userEvent.type(
         screen.getByTestId("guild-player-name-input"),
         "x".repeat(51)
@@ -277,9 +292,7 @@ describe("GuildPlayersCard", () => {
       render(<GuildPlayersCard />)
       await screen.findByTestId("guild-players-table")
 
-      await userEvent.click(
-        within(rowOf("••••••••0002")).getByTestId("guild-player-edit-name")
-      )
+      await choose(rowOf("••••••••0002"), NAME_ITEM)
       await userEvent.type(
         screen.getByTestId("guild-player-name-input"),
         "Typed"
@@ -296,20 +309,19 @@ describe("GuildPlayersCard", () => {
       serve(player("2"), player("3"))
       render(<GuildPlayersCard />)
       await screen.findByTestId("guild-players-table")
-      await userEvent.click(
-        within(rowOf("••••••••0002")).getByTestId("guild-player-edit-name")
-      )
+      await choose(rowOf("••••••••0002"), NAME_ITEM)
       await userEvent.type(
         screen.getByTestId("guild-player-name-input"),
         "Draft"
       )
+      // Closing the dialog without Cancel keeps the draft.
+      await userEvent.keyboard("{Escape}")
 
       // Confirming another player refreshes the list.
-      await userEvent.click(
-        within(rowOf("••••••••0003")).getByTestId("guild-player-confirm")
-      )
+      await choose(rowOf("••••••••0003"), "guild.players.actions.confirm")
 
       await waitFor(() => expect(api.players).toHaveBeenCalledTimes(2))
+      await choose(rowOf("••••••••0002"), NAME_ITEM)
       expect(screen.getByTestId("guild-player-name-input")).toHaveValue("Draft")
     })
 
@@ -318,9 +330,7 @@ describe("GuildPlayersCard", () => {
       render(<GuildPlayersCard />)
       await screen.findByTestId("guild-players-table")
 
-      await userEvent.click(
-        within(rowOf("••••••••0003")).getByTestId("guild-player-edit-name")
-      )
+      await choose(rowOf("••••••••0003"), NAME_ITEM)
       await userEvent.type(
         screen.getByTestId("guild-player-name-input"),
         "dark"
@@ -338,9 +348,7 @@ describe("GuildPlayersCard", () => {
       render(<GuildPlayersCard />)
       await screen.findByTestId("guild-players-table")
 
-      await userEvent.click(
-        within(rowOf("••••••••0002")).getByTestId("guild-player-confirm")
-      )
+      await choose(rowOf("••••••••0002"), "guild.players.actions.confirm")
 
       await waitFor(() =>
         expect(api.confirm).toHaveBeenCalledWith("member-2", {
@@ -360,9 +368,7 @@ describe("GuildPlayersCard", () => {
       render(<GuildPlayersCard />)
       await screen.findByTestId("guild-players-table")
 
-      await userEvent.click(
-        within(rowOf("Dark")).getByTestId("guild-player-confirm")
-      )
+      await choose(rowOf("Dark"), "guild.players.actions.confirm")
       expect(api.confirm).not.toHaveBeenCalled()
       const dialog = screen.getByTestId("guild-players-decision-dialog")
       expect(dialog).toHaveTextContent("guild.players.confirmAsk.differs")
@@ -380,9 +386,7 @@ describe("GuildPlayersCard", () => {
       render(<GuildPlayersCard />)
       await screen.findByTestId("guild-players-table")
 
-      await userEvent.click(
-        within(rowOf("••••••••0002")).getByTestId("guild-player-reject")
-      )
+      await choose(rowOf("••••••••0002"), "guild.players.actions.reject")
       const dialog = screen.getByTestId("guild-players-decision-dialog")
       expect(dialog).toHaveTextContent("guild.players.reject.description")
       await userEvent.click(
@@ -406,9 +410,7 @@ describe("GuildPlayersCard", () => {
       render(<GuildPlayersCard />)
       await screen.findByTestId("guild-players-table")
 
-      await userEvent.click(
-        within(rowOf("••••••••0002")).getByTestId("guild-player-confirm")
-      )
+      await choose(rowOf("••••••••0002"), "guild.players.actions.confirm")
 
       expect(
         await screen.findByTestId("guild-players-notice")

@@ -11,6 +11,8 @@ interface ImportMetaEnv {
   readonly VITE_POSTHOG_PROJECT_TOKEN?: string
   readonly VITE_POSTHOG_HOST?: string
   readonly VITE_USERJOT_PROJECT_ID?: string
+  /** "true" shows the guild role switch in a non-development build (staging); the API allows it outside Production. */
+  readonly VITE_GUILD_TESTING_SWITCHES?: string
   /** Set for builds by vite.config.ts: the catalog image folder's tree hash. */
   readonly VITE_GAME_ASSETS_VERSION?: string
   /** Any value prints the goal contrast matrix in goal-contrast-audit.test.ts. */

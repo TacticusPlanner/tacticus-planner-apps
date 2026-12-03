@@ -19,7 +19,6 @@ import {
   fmtHp,
   OutcomeMark,
   StatusChip,
-  tokensPer10M,
 } from "@/entities/guild-raid/performance"
 import type {
   GuildRaidDifficulty,
@@ -29,6 +28,7 @@ import { guildRaidSettingsQueries } from "@/entities/guild-raid/setting"
 import { EncounterIcon, useRaidBossDisplay } from "@/entities/raid-boss"
 import {
   CaptureButton,
+  EmptyState,
   HintTrigger,
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -36,16 +36,17 @@ import {
   ResponsiveDialogTitle,
   SegmentedControl,
   StatTile,
+  TruncatedText,
 } from "@/shared/ui"
 
 import { usePerformanceContext } from "../../model/performance-context"
 import {
   groupLoops,
+  loopCardTotals,
   loopCount,
   loopTiles,
   metricValue,
   modifiersByCard,
-  rowTokens,
 } from "../../model/loops-view"
 import type {
   BossLoops,
@@ -103,9 +104,7 @@ export function LoopsTab() {
     return (
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">{t("loops.atAGlance")}</h2>
-        <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-          {t("loops.none")}
-        </p>
+        <EmptyState description={t("loops.none")} testId="gp-loops-none" />
       </section>
     )
   }
@@ -320,11 +319,11 @@ function LoopCard({
             />
           ) : null}
           <span className="flex min-w-0 flex-col">
-            <span className="truncate font-semibold">
+            <TruncatedText className="font-semibold">
               {card.unitSetId
                 ? display.name(card.unitSetId)
                 : t("guildPerformance:loops.unknownBoss")}
-            </span>
+            </TruncatedText>
             <span className="text-xs text-muted-foreground">
               {t("guildPerformance:damage.raritySet", {
                 rarity: t(`progression:rarities.${card.difficulty}`, {
@@ -561,20 +560,15 @@ function BossDialog({
   const { t } = useTranslation("guildPerformance")
   const { locale } = usePerformanceContext()
   const title = useCardTitle(card)
-  const rows = [...card.rows.values()].toSorted((a, b) => a.loop - b.loop)
-  const season = rows.reduce((sum, row) => sum + rowTokens(row), 0)
-  const boss = rows.reduce((sum, row) => sum + row.bossHits, 0)
-  const left = rows.reduce((sum, row) => sum + row.leftPrimeHits, 0)
-  const right = rows.reduce((sum, row) => sum + row.rightPrimeHits, 0)
-  const killed = rows.filter((row) => row.bossOutcome === "Killed").length
-  const reached = rows.filter((row) => row.bossOutcome !== "NotStarted").length
-  const efficiencies = rows
-    .map((row) => tokensPer10M(rowTokens(row), row.bossMaximumHp))
-    .filter((value): value is number => value !== null)
-  const efficiency =
-    efficiencies.length > 0
-      ? efficiencies.reduce((a, b) => a + b, 0) / efficiencies.length
-      : null
+  const {
+    tokens: season,
+    bossHits: boss,
+    leftPrimeHits: left,
+    rightPrimeHits: right,
+    killed,
+    reached,
+    efficiency,
+  } = loopCardTotals(card)
 
   return (
     <ResponsiveDialog

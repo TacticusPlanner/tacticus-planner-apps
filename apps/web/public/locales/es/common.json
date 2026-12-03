@@ -1111,15 +1111,16 @@
         "duplicate": "Este nombre se usa más de una vez, así que no confirma a nadie automáticamente."
       },
       "actions": {
-        "confirm": "Confirmar",
+        "confirm": "Confirmar reclamación",
         "reject": "Rechazar",
         "editName": "Editar nombre",
-        "setName": "Poner nombre"
+        "setName": "Poner nombre",
+        "more": "Más acciones para {{player}}"
       },
       "name": {
         "label": "Nombre",
         "placeholder": "Nombre del jugador",
-        "save": "Guardar",
+        "save": "Guardar nombre",
         "cancel": "Cancelar",
         "clear": "Quitar nombre",
         "tooLong": "Usa como máximo {{max}} caracteres.",
@@ -1131,7 +1132,7 @@
         "title": "¿Confirmar a {{player}} de todos modos?",
         "differs": "El nombre asignado y el nombre en Tacticus no coinciden. Confirma solo si sabes que la cuenta es suya.",
         "duplicate": "Este nombre se usa más de una vez. Confirma solo si sabes que la cuenta es suya.",
-        "submit": "Confirmar"
+        "submit": "Confirmar reclamación"
       },
       "reject": {
         "title": "¿Rechazar la reclamación de {{player}}?",
@@ -1139,11 +1140,11 @@
         "submit": "Rechazar reclamación"
       },
       "confirmAll": {
-        "button": "Confirmar todo",
+        "button": "Confirmar todas las reclamaciones",
         "title_one": "¿Confirmar {{count}} reclamación?",
         "title_other": "¿Confirmar {{count}} reclamaciones?",
         "description": "Estos miembros no tienen nombre asignado. Cada uno recibe el nombre en Tacticus de la cuenta, si se conoce.",
-        "submit": "Confirmar todo",
+        "submit": "Confirmar todas las reclamaciones",
         "result": "{{confirmed}} confirmadas, {{skipped}} omitidas."
       },
       "claimChanged": "Esta reclamación cambió mientras tanto, así que no se confirmó ni rechazó nada. Se recargó la lista.",

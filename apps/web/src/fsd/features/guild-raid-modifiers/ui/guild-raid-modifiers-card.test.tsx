@@ -210,6 +210,26 @@ describe("GuildRaidModifiersCard", () => {
     await waitFor(() => expect(boss).toHaveValue("Bleed and burn"))
   })
 
+  it("sends one save when Enter is followed by leaving the field", async () => {
+    let release: () => void = () => {}
+    const saved = api.save.getMockImplementation()
+    api.save.mockImplementationOnce(
+      (...args: unknown[]) =>
+        new Promise((resolve) => {
+          release = () => resolve(saved?.(...args))
+        })
+    )
+    render(<GuildRaidModifiersCard />)
+
+    const boss = await screen.findByRole("textbox", { name: /Legendary-1-0/ })
+    await userEvent.type(boss, "Bleed{Enter}")
+    await userEvent.tab()
+    release()
+
+    await waitFor(() => expect(boss).toHaveValue("Bleed"))
+    expect(api.save).toHaveBeenCalledTimes(1)
+  })
+
   it("keeps the typed text when a save fails", async () => {
     api.save.mockRejectedValue(new ApiError(500, "down"))
     render(<GuildRaidModifiersCard />)

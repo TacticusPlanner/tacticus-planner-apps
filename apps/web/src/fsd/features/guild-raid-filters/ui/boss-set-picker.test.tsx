@@ -123,7 +123,7 @@ describe("BossSetPicker", () => {
     expect(onChange.mock.lastCall?.[0]).toHaveLength(8)
 
     await userEvent.click(
-      screen.getByRole("button", { name: /filters\.presets\.clear/ })
+      screen.getByRole("button", { name: /filters\.clear/ })
     )
     expect(onChange).toHaveBeenLastCalledWith([])
   })

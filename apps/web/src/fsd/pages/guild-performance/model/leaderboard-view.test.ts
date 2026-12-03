@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest"
 
+import type {
+  GuildRaidEnemySummary,
+  GuildRaidPlayerFigures,
+} from "@/entities/guild-raid/performance"
+
 import {
   byEncounterHighestFirst,
   encounterRows,
   highestFirst,
+  leaderboardSections,
 } from "./leaderboard-view"
 
 const enemy = (
@@ -78,6 +84,60 @@ describe("byEncounterHighestFirst", () => {
       "Legendary-4-0",
       "Legendary-3-0",
       "Legendary-3-2",
+    ])
+  })
+})
+
+describe("leaderboardSections", () => {
+  const card = (
+    difficulty: "Legendary" | "Mythic",
+    set: number,
+    encounterIndex: number,
+    damages: number[]
+  ) =>
+    ({
+      difficulty,
+      set,
+      encounterIndex,
+      unitSetId: "boss",
+      topHits: damages.map((damage) => ({ damage, units: null, player: null })),
+    }) as unknown as GuildRaidEnemySummary
+
+  const enemies = [
+    card("Legendary", 4, 0, [300]),
+    card("Mythic", 1, 0, [500]),
+    card("Mythic", 1, 1, [200]),
+    card("Legendary", 3, 0, []),
+  ]
+
+  it("keeps the enemies with top hits, bosses highest set first, then the primes", () => {
+    const { bosses, primes, withHits } = leaderboardSections(
+      enemies,
+      null,
+      false
+    )
+
+    expect(withHits).toHaveLength(3)
+    expect(bosses.map((boss) => `${boss.difficulty}${boss.set}`)).toEqual([
+      "Mythic1",
+      "Legendary4",
+    ])
+    expect(primes).toHaveLength(1)
+  })
+
+  it("puts the caller's own best in place of the guild's top hits at Own hits only", () => {
+    const ownRow = {
+      player: { playerId: "me", label: "Me", isCaller: true, isFormer: false },
+      enemies: [
+        { difficulty: "Legendary", set: 4, encounterIndex: 0, maxDamage: 250 },
+      ],
+    } as unknown as GuildRaidPlayerFigures
+
+    const { topOf, withHits } = leaderboardSections(enemies, ownRow, true)
+
+    expect(withHits).toHaveLength(1)
+    expect(topOf(withHits[0]!)).toEqual([
+      { damage: 250, units: null, player: ownRow.player },
     ])
   })
 })

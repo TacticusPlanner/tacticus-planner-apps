@@ -78,7 +78,7 @@ export function BossSetPicker({
           {t("guildPerformance:filters.presets.legendaryMythic")}
         </Button>
         <Button onClick={() => commit([])} size="sm" variant="ghost">
-          {t("guildPerformance:filters.presets.clear")}
+          {t("guildPerformance:filters.clear")}
         </Button>
       </div>
       <div className="flex flex-col gap-3" role="group">
@@ -134,8 +134,8 @@ function SetChip({
       aria-checked={checked}
       aria-label={t("filters.setPick", { code, boss: name })}
       className={cn(
-        "flex w-28 items-center gap-2 rounded-lg border p-1.5 text-left transition-colors pointer-coarse:p-2",
-        checked ? "border-primary bg-primary/15" : "border-border"
+        "flex w-28 items-center gap-2 rounded-lg border p-1.5 text-left pointer-coarse:p-2",
+        checked ? "border-primary bg-primary/10" : "border-border"
       )}
       onClick={onToggle}
       role="checkbox"
@@ -143,7 +143,7 @@ function SetChip({
     >
       <RaidBossPortrait
         name={name}
-        size="icon"
+        size="portrait-sm"
         src={display.portrait(pair.bossId)}
       />
       <span className="flex min-w-0 flex-col">

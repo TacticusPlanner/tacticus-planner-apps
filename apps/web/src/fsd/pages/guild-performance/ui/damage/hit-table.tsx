@@ -19,13 +19,16 @@ import {
   StatusChip,
   TeamStrip,
 } from "@/entities/guild-raid/performance"
+import { TruncatedText } from "@/shared/ui"
 import type { GuildRaidHit } from "@/entities/guild-raid/performance"
 import { EncounterIcon, useRaidBossDisplay } from "@/entities/raid-boss"
 
 import { usePerformanceContext } from "../../model/performance-context"
-import { enemyKey, targetRank } from "../../model/damage-view"
+import { enemyKey } from "../../model/damage-view"
 import { useHighlightMe } from "../../model/highlight-me"
 import { hasHitFilters, hitFilterColumns } from "../../model/hit-filters"
+import { defaultHitSort, nextHitSort, sortHits } from "../../model/hit-sort"
+import type { HitSort, HitSortKey } from "../../model/hit-sort"
 import type { HitFilters } from "../../model/hit-filters"
 import { HitFilterBar, HitFilterButton } from "./hit-filters"
 import { useHitFilterOptions } from "../../model/use-hit-filter-options"
@@ -33,9 +36,6 @@ import type {
   HitFilterColumn,
   HitFilterOptions,
 } from "../../model/use-hit-filter-options"
-
-type SortKey = "player" | "target" | "time" | "damage" | "vsAvg" | "hp"
-type Sort = { key: SortKey; descending: boolean }
 
 const TOP = 10
 const PAGE = 20
@@ -54,7 +54,7 @@ const GRID_WITH_TARGET =
 
 /**
  * The selection's hits. All encounters: every hit, newest first, virtualised. One encounter: by damage,
- * the top 10 and "Show all N hits". Hits on more than one encounter get a Target column with the
+ * the top 10 and "Show all N hits". The sort starts from that once per selection: key the list by it. Hits on more than one encounter get a Target column with the
  * encounter's icon. Every column but the team sorts; Player, Target, Time and Team filter the list
  * (`filters`, applied to `hits` by the caller, which passes the unfiltered selection as `allHits`).
  * Phones, and a list too narrow for the table, show cards instead.
@@ -96,38 +96,14 @@ export function HitList({
     list,
     (showTarget ? TABLE_WITH_TARGET_MIN_REM : TABLE_MIN_REM) * 16
   )
-  const [sort, setSort] = useState<Sort>(
-    byDamage
-      ? { key: "damage", descending: true }
-      : { key: "time", descending: true }
-  )
+  const [sort, setSort] = useState<HitSort>(() => defaultHitSort(byDamage))
   const [showAll, setShowAll] = useState(false)
   const [shown, setShown] = useState(PAGE)
 
-  const sorted = useMemo(() => {
-    const value = (hit: GuildRaidHit): number | string => {
-      switch (sort.key) {
-        case "player":
-          return hit.player.label ?? ""
-        case "target":
-          return targetRank(hit)
-        case "time":
-          return hit.completedAt
-        case "damage":
-          return hit.damageDealt
-        case "vsAvg":
-          return ratioTo(hit.damageDealt, averages.get(enemyKey(hit))) ?? -1
-        case "hp":
-          return hit.remainingHp
-      }
-    }
-    return hits.toSorted((a, b) => {
-      const left = value(a)
-      const right = value(b)
-      const order = left < right ? -1 : left > right ? 1 : 0
-      return sort.descending ? -order : order
-    })
-  }, [hits, sort, averages])
+  const sorted = useMemo(
+    () => sortHits(hits, sort, averages),
+    [hits, sort, averages]
+  )
 
   const limited = byDamage && !showAll ? sorted.slice(0, TOP) : sorted
 
@@ -187,15 +163,7 @@ export function HitList({
         columns={columns}
         filterProps={filterProps}
         hits={limited}
-        onSort={(key) =>
-          setSort((current) => ({
-            key,
-            descending:
-              current.key === key
-                ? !current.descending
-                : key !== "player" && key !== "target",
-          }))
-        }
+        onSort={(key) => setSort((current) => nextHitSort(current, key))}
         showTarget={showTarget}
         sort={sort}
         virtual={!byDamage}
@@ -240,8 +208,8 @@ function HitGrid({
 }: {
   hits: readonly GuildRaidHit[]
   averages: Map<string, number>
-  sort: Sort
-  onSort: (key: SortKey) => void
+  sort: HitSort
+  onSort: (key: HitSortKey) => void
   virtual: boolean
   showTarget: boolean
   columns: readonly HitFilterColumn[]
@@ -263,18 +231,20 @@ function HitGrid({
   })
 
   const header = (
-    key: SortKey | null,
+    key: HitSortKey | null,
     label: string,
     alignEnd = false,
     filter: HitFilterColumn | null = null
   ) => (
     <span
       aria-sort={
-        key && sort.key === key
-          ? sort.descending
-            ? "descending"
-            : "ascending"
-          : undefined
+        key === null
+          ? undefined
+          : sort.key !== key
+            ? "none"
+            : sort.descending
+              ? "descending"
+              : "ascending"
       }
       className={cn(filter && "flex min-w-0 items-center gap-0.5")}
       role="columnheader"
@@ -406,9 +376,9 @@ function HitRow({
       style={style}
     >
       <span className="flex min-w-0 items-center gap-1" role="cell">
-        <span className="truncate">
+        <TruncatedText>
           {who.kind === "named" ? who.label : t("damage.guildmate")}
-        </span>
+        </TruncatedText>
         {who.kind === "named" && who.isCaller && highlight ? (
           <StatusChip kind="you" />
         ) : null}
@@ -424,17 +394,17 @@ function HitRow({
             unitSetId={hit.unitSetId}
           />
           <span className="flex min-w-0 flex-col">
-            <span className="truncate">
+            <TruncatedText>
               {display.encounterName(hit.unitSetId, hit.encounterIndex)}
-            </span>
-            <span className="truncate text-xs text-muted-foreground">
+            </TruncatedText>
+            <TruncatedText className="text-xs text-muted-foreground">
               {t("damage.raritySet", {
                 rarity: t(`progression:rarities.${hit.difficulty}`, {
                   defaultValue: hit.difficulty,
                 }),
                 set: hit.set + 1,
               })}
-            </span>
+            </TruncatedText>
           </span>
         </span>
       ) : null}
@@ -504,9 +474,9 @@ function HitCard({
             </span>
           </span>
           <span className="flex min-w-0 items-center gap-1 text-sm">
-            <span className="truncate">
+            <TruncatedText>
               {who.kind === "named" ? who.label : t("damage.guildmate")}
-            </span>
+            </TruncatedText>
             {who.kind === "named" && who.isCaller && highlight ? (
               <StatusChip kind="you" />
             ) : null}
@@ -514,29 +484,27 @@ function HitCard({
           {showTarget ? (
             <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
               <EncounterIcon
-                size="icon"
+                size="portrait-sm"
                 slot={hit.encounterIndex}
                 unitSetId={hit.unitSetId}
               />
-              <span className="truncate">
-                <span className="text-foreground">
-                  {display.encounterName(hit.unitSetId, hit.encounterIndex)}
-                </span>{" "}
-                ·{" "}
-                {t("damage.raritySet", {
-                  rarity: t(`progression:rarities.${hit.difficulty}`, {
-                    defaultValue: hit.difficulty,
+              <TruncatedText>
+                {[
+                  display.encounterName(hit.unitSetId, hit.encounterIndex),
+                  t("damage.raritySet", {
+                    rarity: t(`progression:rarities.${hit.difficulty}`, {
+                      defaultValue: hit.difficulty,
+                    }),
+                    set: hit.set + 1,
                   }),
-                  set: hit.set + 1,
-                })}{" "}
-                · {fmtTime(hit.completedAt, locale)}
-              </span>
+                  fmtTime(hit.completedAt, locale),
+                ].join(" · ")}
+              </TruncatedText>
             </span>
           ) : (
-            <span className="truncate text-xs text-muted-foreground">
-              {display.encounterName(hit.unitSetId, hit.encounterIndex)} ·{" "}
-              {fmtTime(hit.completedAt, locale)}
-            </span>
+            <TruncatedText className="text-xs text-muted-foreground">
+              {`${display.encounterName(hit.unitSetId, hit.encounterIndex)} · ${fmtTime(hit.completedAt, locale)}`}
+            </TruncatedText>
           )}
         </>
       }

@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { RegisteredGuild } from "@/entities/guild"
 
-const { api } = vi.hoisted(() => ({ api: { setAccess: vi.fn() } }))
+const { api } = vi.hoisted(() => ({
+  api: { setAccess: vi.fn(), revision: 4 },
+}))
 
 vi.mock("@/shared/api", async (importOriginal) => {
   const { fakeApiClient } = await import("@/test/fake-api-client")
@@ -12,6 +14,8 @@ vi.mock("@/shared/api", async (importOriginal) => {
     apiClient: fakeApiClient((call) => {
       if (call.method === "PUT" && call.path === "/api/v1/guild/raid-access")
         return api.setAccess(call.body)
+      if (call.method === "GET" && call.path === "/api/v1/guild/raid/settings")
+        return { revision: api.revision }
       throw new Error(`Unexpected call ${call.method} ${call.path}`)
     }),
   }
@@ -47,12 +51,14 @@ function setup() {
 describe("useGuildRaidAccessForm", () => {
   beforeEach(() => {
     api.setAccess.mockReset()
+    api.revision = 4
   })
 
   it("saves a choice at once with both levels and hands the stored ones to the guild", async () => {
     api.setAccess.mockResolvedValue({
       raidAccess: { officer: "Own", member: "OwnAndAggregates" },
       callerRaidAccess: "WholeGuild",
+      revision: 5,
     })
     const { result, onGuildUpdated } = setup()
 
@@ -63,6 +69,7 @@ describe("useGuildRaidAccessForm", () => {
       expect(api.setAccess).toHaveBeenCalledWith({
         officer: "Own",
         member: "OwnAndAggregates",
+        revision: 4,
       })
     )
     await waitFor(() =>
@@ -85,6 +92,7 @@ describe("useGuildRaidAccessForm", () => {
     api.setAccess.mockResolvedValue({
       raidAccess: { officer: "WholeGuild", member: "WholeGuild" },
       callerRaidAccess: "WholeGuild",
+      revision: 5,
     })
     const { result } = setup()
 
@@ -98,6 +106,7 @@ describe("useGuildRaidAccessForm", () => {
       expect(api.setAccess).toHaveBeenCalledWith({
         officer: "WholeGuild",
         member: "WholeGuild",
+        revision: 4,
       })
     )
     await waitFor(() => expect(result.current.pending).toBe(false))
@@ -123,6 +132,22 @@ describe("useGuildRaidAccessForm", () => {
     await waitFor(() => expect(result.current.failed).toBe(true))
     expect(result.current.levels.officer).toBe("WholeGuild")
     expect(onGuildUpdated).not.toHaveBeenCalled()
+  })
+
+  it("reports a conflict and reads the settings again when another leader saved first", async () => {
+    api.setAccess.mockRejectedValue(
+      new ApiError(409, "changed", { issueCode: "concurrency" })
+    )
+    const { result, queryClient } = setup()
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries")
+
+    act(() => result.current.choose("officer", "Own"))
+
+    await waitFor(() => expect(result.current.failed).toBe(true))
+    expect(result.current.levels.officer).toBe("WholeGuild")
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: ["guild-raid-settings", "settings"],
+    })
   })
 
   it("refreshes the guild instead of reporting an error when the caller is no longer a confirmed leader", async () => {
