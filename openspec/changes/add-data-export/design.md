@@ -101,10 +101,13 @@ ticked.
 
 ### D5. Remembered choices
 
-Format through `usePersistedSelection` (`@/shared/lib`). Sections through a
-small `usePersistedSections` in the widget's model (JSON array in
-localStorage, validated against the known keys, try/catch around storage).
-Opening with `initialSections` neither reads nor writes them.
+`model/use-export-choices.ts` keeps both in the `dataExport` stored
+preference record: the format through `usePersistedSelection` and the
+sections through `useStoredPreference` with `parseStoredSections` (known keys
+only, dialog order, every section when nothing valid is stored). The shared
+helpers already fall back when storage cannot be read. The choice is stored
+only after a successful export. Opening with `initialSections` starts from
+those sections and stores nothing.
 
 ### D6. Desktop and mobile
 
