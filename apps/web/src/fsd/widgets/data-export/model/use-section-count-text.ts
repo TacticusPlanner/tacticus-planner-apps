@@ -3,13 +3,13 @@ import { useTranslation } from "react-i18next"
 import type { ExportSection } from "./export-sections"
 import type { ExportCounts, SectionStatus } from "./use-export-inputs"
 
-/** The one-line count under each section ("142 characters, 18 MoWs"), or a loading or failure
+/** The one-line count under each section ("142 characters, 18 MoWs", comma-separated), or a loading or failure
  *  note while the section is not ready. */
 export function useSectionCountText(counts: ExportCounts) {
   const { t, i18n } = useTranslation()
   const list = (parts: string[]) =>
     new Intl.ListFormat(i18n.language, {
-      style: "narrow",
+      style: "short",
       type: "unit",
     }).format(parts)
 
