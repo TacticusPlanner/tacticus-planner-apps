@@ -14,7 +14,6 @@ import {
   GuildRaidReadinessSwitch,
 } from "@/features/guild-raid-access"
 import { GuildRaidDefaultsCard } from "@/features/guild-raid-filters"
-import { GuildRaidModifiersCard } from "@/features/guild-raid-modifiers"
 import { PageTabsList, PageTabsTrigger } from "@/shared/ui"
 
 import type { GuildOutletContext } from "./guild-outlet-context"
@@ -81,7 +80,7 @@ export function GuildSettingsGeneral() {
   )
 }
 
-/** Raid: who sees which raid hits, and for confirmed leaders the Raid defaults and the season's modifiers. */
+/** Raid: who sees which raid hits, and for confirmed leaders the Raid defaults. */
 export function GuildSettingsRaid() {
   const { guild, onGuildUpdated } = useOutletContext<GuildOutletContext>()
   useGuildTutorial("settingsRaid")
@@ -89,12 +88,7 @@ export function GuildSettingsRaid() {
   return (
     <div className="flex flex-col gap-4" data-testid="guild-settings-raid">
       <GuildRaidAccessCard guild={guild} onGuildUpdated={onGuildUpdated} />
-      {guild.canManageMembers ? (
-        <>
-          <GuildRaidDefaultsCard />
-          <GuildRaidModifiersCard />
-        </>
-      ) : null}
+      {guild.canManageMembers ? <GuildRaidDefaultsCard /> : null}
     </div>
   )
 }

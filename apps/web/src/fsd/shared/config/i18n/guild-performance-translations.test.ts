@@ -23,7 +23,7 @@ const placeholders = (text: unknown) =>
 
 /**
  * The Guild Raid copy that lives in `common.json`: its nav group and pages, the capture failure, and
- * Guild Settings' Raid defaults and modifiers cards with their tour steps.
+ * Guild Settings' Raid defaults card with its tour step.
  */
 const commonPerformance = (locale: typeof enCommon) => ({
   group: locale.guild.groups.guildRaid,
@@ -35,9 +35,7 @@ const commonPerformance = (locale: typeof enCommon) => ({
   loopsDescription: locale.guild.tabs.raidLoopsDescription,
   captureFailed: locale.capture.failed,
   raidDefaults: locale.guild.raidDefaults,
-  raidModifiers: locale.guild.raidModifiers,
   tourRaidDefaults: locale.tour.guild.steps.raidDefaults,
-  tourRaidModifiers: locale.tour.guild.steps.raidModifiers,
 })
 
 const sources = {
@@ -84,8 +82,6 @@ const SAME_AS_ENGLISH = new Set([
   "placement.label",
   "raidDefaults.pages.tokens",
   "raidDefaults.visibility.page",
-  "raidModifiers.group",
-  "raidModifiers.slots.boss",
   "summary.parts.encounters.Boss",
   "summary.parts.encounters.Primes",
   "summary.pick",

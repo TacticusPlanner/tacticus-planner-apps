@@ -302,8 +302,7 @@
       "bossVsPrimes": "Jefe frente a primes",
       "primesCaption": "{{left}} izquierdo · {{right}} derecho",
       "killed": "Derrotado",
-      "efficiency": "Fichas por 10 M de PV",
-      "modifiers": "Modificadores"
+      "efficiency": "Fichas por 10 M de PV"
     }
   },
   "team": {

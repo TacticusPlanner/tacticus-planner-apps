@@ -2,7 +2,7 @@
 
 See proposal.md for why. The Guild Raid pages (`guild-performance-slice-5`) share one layout under `/guild/raid`. It parses the view from the URL with `parseView`/`writeView` and treats omitted filter keys as the constant `DEFAULT_FILTER`, the API's automatic pick. The boss × rarity grid and the filter body are page-internal (`pages/guild-performance/ui/filters`). Guild Settings (`pages/guild`, `GuildSettingsRoute`) is a stack of independent cards, each saving on its own; the raid access card from this repo's `guild-raid-access` change joins it. The guild read carries `callerRole` and `canManageMembers` (a confirmed Leader or Co-Leader).
 
-Companion: API change `guild-raid-settings`. It adds `GET`/`PUT guild/raid/settings` and `GET`/`PUT guild/raid/seasons/{season}/modifiers`.
+Companion: API change `guild-raid-settings`. It adds `GET`/`PUT guild/raid/settings`.
 
 ## Goals / Non-Goals
 
@@ -13,6 +13,7 @@ Companion: API change `guild-raid-settings`. It adds `GET`/`PUT guild/raid/setti
 
 **Non-Goals:**
 
+- Boss and prime modifiers are out of scope here. They were built and then removed before release: they bundled two things, modifiers for the performance graphs and the guild's notes or raid plan, and nothing used them yet. They may come back, split, with Slice 6.
 - Token and readiness settings (Slice 6b).
 - The handout's save bar. The style guide saves planner settings as they change, with no Save or Discard button (`ui-style-guide` rule 3), so there is no unsaved state and no leave prompt.
 
@@ -20,15 +21,14 @@ Companion: API change `guild-raid-settings`. It adds `GET`/`PUT guild/raid/setti
 
 ### Slices
 
-| Slice                           | Owns                                                                                                        | Public API                                                                                                     |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `entities/guild-raid/settings`  | the settings and modifiers reads and writes, query keys, `firstPageFor(settings, role)`, `BUILT_PAGES`      | `guildRaidSettingsQueries`, `useSaveGuildRaidSettings`, `useSaveGuildRaidModifiers`, the types, `firstPageFor` |
-| `features/guild-raid-filters`   | the moved `BossRarityGrid`, `bossRows`, `sortPicks`, `DIFFICULTIES` and filter body; the Raid defaults card | `GuildRaidFilterFields`, `BossRarityGrid`, `GuildRaidDefaultsCard`, `sortPicks`                                |
-| `features/guild-raid-modifiers` | the modifiers card and its copy-from-season merge                                                           | `GuildRaidModifiersCard`                                                                                       |
-| `pages/guild-performance`       | the layout's default filter, the index redirect, the Loops dialog's modifiers                               | unchanged                                                                                                      |
-| `pages/guild`                   | placing both cards in Guild Settings, its tour                                                              | unchanged                                                                                                      |
+| Slice                          | Owns                                                                                                        | Public API                                                                        |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `entities/guild-raid/settings` | the settings read and write, query keys, `firstPageFor(settings, role)`, `BUILT_PAGES`                      | `guildRaidSettingsQueries`, `useSaveGuildRaidSettings`, the types, `firstPageFor` |
+| `features/guild-raid-filters`  | the moved `BossRarityGrid`, `bossRows`, `sortPicks`, `DIFFICULTIES` and filter body; the Raid defaults card | `GuildRaidFilterFields`, `BossRarityGrid`, `GuildRaidDefaultsCard`, `sortPicks`   |
+| `pages/guild-performance`      | the layout's default filter, the index redirect                                                             | unchanged                                                                         |
+| `pages/guild`                  | placing the card in Guild Settings, its tour                                                                | unchanged                                                                         |
 
-The Raid defaults card lives in `features/guild-raid-filters` because it edits the same fields with the same controls. A separate feature could not import the grid. The modifiers card needs only `entities/raid-boss` for names and portraits, so it gets its own feature.
+The Raid defaults card lives in `features/guild-raid-filters` because it edits the same fields with the same controls. A separate feature could not import the grid.
 
 ### The layout owns the default filter
 
@@ -46,12 +46,6 @@ The `/guild/raid` index element becomes a small component in the page slice. It 
 
 Each settings field writes the moment it changes: `useSaveGuildRaidSettings` applies the change to the cached settings at once, sends the full object with the cached revision, and on success stores the returned settings (with their new revision). A failure rolls the cache back and toasts; a 409 `concurrency` refetches and shows the conflict line. Saves are serialised through one mutation scope, so a quick run of grid clicks goes out one after another, each on the revision the previous one returned, and never conflicts with itself.
 
-A modifier field is the player-name editor's pattern: a local draft that commits on Enter or blur and reverts on Escape. It sends only its own encounter, which the API merges, so two leaders editing different encounters never overwrite each other. "Copy from season" reads that season's modifiers through the same query, computes the encounters both seasons share, asks first with `ConfirmationDialog` when any of them already has a text in the shown season, and then sends those encounters in one merge.
-
-### Loops dialog
-
-`LoopsTab` reads `guildRaidSettingsQueries.modifiers(season)` once per shown season, with `retry: false`. It passes the texts, keyed by position, into the boss dialog, which renders them under each encounter's name. A 403 or a failed read means no texts.
-
 ### Leaderboard, Loops and the enemy key
 
 The API now keys an enemy by `(difficulty, set, encounterIndex)` and adds those fields to comps and player rows, so `enemyKey` becomes `<Difficulty>:<set>:<encounterIndex>` everywhere: Damage's selection (an old `encounter` URL value just selects nothing), the averages, the Leaderboard's own-best lookup and the hit tables.
@@ -62,12 +56,11 @@ Loops already showed only the pick's cards; the automatic pick (the loop) now le
 
 ### Desktop and mobile
 
-Both cards reflow and need no separate mobile form:
+The card reflows and needs no separate mobile form:
 
 - **Grid:** it scrolls sideways inside the card on narrow screens, as in the filter sheet.
-- **Modifier rows:** each set is a row of three (left prime, boss, right prime) from 768px up, and the three stack below it. Each encounter shows its name over its field.
 
-The tour targets are `data-testid="guild-raid-defaults"` and `data-testid="guild-raid-modifiers"` on both forms. Both steps are optional, because Officers and Members never see the cards.
+The tour targets `data-testid="guild-raid-defaults"` on both forms. The step is optional, because Officers and Members never see the card.
 
 ## Risks / Trade-offs
 

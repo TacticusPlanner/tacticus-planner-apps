@@ -1251,33 +1251,6 @@
       "someone": "einem ehemaligen Mitglied",
       "saveFailed": "Die Änderung konnte nicht gespeichert werden",
       "conflict": "Ein anderer Anführer hat diese Einstellungen geändert. Jetzt werden seine Werte angezeigt."
-    },
-    "raidModifiers": {
-      "title": "Boss- und Prime-Modifikatoren",
-      "description": "Die Modifikatoren, auf die deine Gilde in Saison {{season}} achtet, angezeigt im Boss-Dialog unter Runden. Texte erscheinen so, wie sie eingegeben wurden.",
-      "descriptionNoSeason": "Die Modifikatoren, auf die deine Gilde achtet, angezeigt im Boss-Dialog unter Runden.",
-      "loadFailed": "Die Modifikatoren konnten nicht geladen werden",
-      "noSeason": "Modifikatoren sind verfügbar, sobald die Gilde eine gespeicherte Raid-Saison hat",
-      "noEncounters": "Diese Saison hat noch keine legendären oder mythischen Begegnungen.",
-      "group": "{{rarity}} {{set}}",
-      "slots": {
-        "boss": "Boss",
-        "left": "Linker Prime",
-        "right": "Rechter Prime"
-      },
-      "placeholder": "Modifikator hinzufügen",
-      "saveFailed": "Der Modifikator konnte nicht gespeichert werden",
-      "copy": "Aus Saison kopieren",
-      "season": "Saison {{season}}",
-      "copyNothing": "Saison {{season}} hat keine Modifikatoren zum Kopieren.",
-      "copyFailed": "Die Modifikatoren konnten nicht kopiert werden",
-      "replace": {
-        "title_one": "{{count}} Modifikator ersetzen?",
-        "title_other": "{{count}} Modifikatoren ersetzen?",
-        "description": "Die Texte aus Saison {{season}} ersetzen die bereits eingegebenen für dieselben Begegnungen.",
-        "confirm": "Modifikatoren ersetzen",
-        "cancel": "Abbrechen"
-      }
     }
   },
   "goals": {
@@ -2963,10 +2936,6 @@
         "raidDefaults": {
           "title": "Raid-Standards",
           "content": "Wähle die erste Gildenraid-Seite für Anführer und für Mitglieder sowie die Filter, mit denen jede Gildenraid-Seite öffnet. Jede Änderung wird sofort gespeichert."
-        },
-        "raidModifiers": {
-          "title": "Boss- und Prime-Modifikatoren",
-          "content": "Notiere die Boss- und Prime-Modifikatoren dieser Saison. Alle sehen sie im Boss-Dialog unter Runden."
         }
       }
     }

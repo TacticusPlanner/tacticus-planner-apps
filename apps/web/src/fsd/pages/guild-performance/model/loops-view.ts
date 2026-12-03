@@ -3,7 +3,6 @@ import type {
   GuildRaidDifficulty,
   GuildRaidLoopSummary,
 } from "@/entities/guild-raid/performance"
-import type { GuildRaidEncounterModifier } from "@/entities/guild-raid/setting"
 import { DIFFICULTIES } from "@/features/guild-raid-filters"
 
 export type LoopMetric = "tokens" | "efficiency" | "players" | "bombs"
@@ -191,26 +190,6 @@ export function loopTiles(
         : []),
     ]),
   }
-}
-
-/** A boss card's modifier texts: only the encounters that have one. */
-export type LoopModifiers = { boss?: string; left?: string; right?: string }
-
-const MODIFIER_SIDES = ["boss", "left", "right"] as const
-
-/** The season's modifiers by boss card key (`<Difficulty>:<set>`); encounter 0 is the boss, 1 and 2 its primes. */
-export function modifiersByCard(
-  encounters: readonly GuildRaidEncounterModifier[]
-): Map<string, LoopModifiers> {
-  const cards = new Map<string, LoopModifiers>()
-  for (const encounter of encounters) {
-    const text = encounter.text?.trim()
-    const side = MODIFIER_SIDES[encounter.encounterIndex]
-    if (!text || !side) continue
-    const key = `${encounter.difficulty}:${encounter.set}`
-    cards.set(key, { ...cards.get(key), [side]: text })
-  }
-  return cards
 }
 
 /**

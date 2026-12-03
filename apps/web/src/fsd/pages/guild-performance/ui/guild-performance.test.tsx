@@ -15,7 +15,6 @@ const api = vi.hoisted(() => ({
   summary: vi.fn(),
   hits: vi.fn(),
   settings: vi.fn(),
-  modifiers: vi.fn(),
   calls: [] as string[],
   observedAt: "2026-11-28T10:00:00Z",
 }))
@@ -45,7 +44,6 @@ vi.mock("@/shared/api", async (importOriginal) => {
       if (call.path.endsWith("/summary")) return api.summary(call.params)
       if (call.path.endsWith("/hits")) return api.hits(call.params)
       if (call.path === "/api/v1/guild/raid/settings") return api.settings()
-      if (call.path.endsWith("/modifiers")) return api.modifiers(call.params)
       if (call.path.startsWith("/api/v1/guild/raid-status")) {
         // Each refresh observes the raid again, a minute later.
         if (call.method === "POST") {
@@ -277,7 +275,6 @@ beforeEach(() => {
   api.guild.mockReset()
   api.summary.mockReset().mockResolvedValue(summary())
   api.settings.mockReset().mockResolvedValue(settings())
-  api.modifiers.mockReset().mockResolvedValue({ season: 114, encounters: [] })
   api.hits.mockReset().mockResolvedValue({
     season: 114,
     filter: summary().filter,
@@ -986,60 +983,5 @@ describe("First page", () => {
         "/guild/raid/damage"
       )
     )
-  })
-})
-
-describe("Loops dialog modifiers", () => {
-  const encounter = (encounterIndex: number, text: string | null) => ({
-    difficulty: "Legendary",
-    set: 2,
-    encounterIndex,
-    encounterType: encounterIndex === 0 ? "Boss" : "SideBoss",
-    unitSetId: "guildBossAvatarMagnus",
-    text,
-  })
-
-  async function openDialog() {
-    const card = await screen.findByTestId("gp-loops-card")
-    await userEvent.click(within(card).getAllByRole("button")[0]!)
-    return screen.findByRole("dialog")
-  }
-
-  it("shows the boss's modifier and no line for an empty prime", async () => {
-    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
-    api.modifiers.mockResolvedValue({
-      season: 114,
-      encounters: [
-        encounter(0, "+50% crit damage"),
-        encounter(1, ""),
-        encounter(2, null),
-      ],
-    })
-    renderAt("/guild/raid/loops")
-
-    const dialog = await openDialog()
-    const lines = await within(dialog).findByTestId("gp-loops-modifiers")
-    expect(lines).toHaveTextContent("loops.legend.boss")
-    expect(lines).toHaveTextContent("+50% crit damage")
-    expect(lines).not.toHaveTextContent("loops.legend.left")
-    expect(lines).not.toHaveTextContent("loops.legend.right")
-    expect(api.modifiers.mock.calls[0]?.[0]).toMatchObject({
-      path: { season: "114" },
-    })
-  })
-
-  it("shows no modifiers, and no error, when the read is refused", async () => {
-    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
-    api.modifiers.mockRejectedValue(
-      new ApiError(403, "forbidden", { issueCode: "guildRaidAccessDenied" })
-    )
-    renderAt("/guild/raid/loops")
-
-    const dialog = await openDialog()
-    await waitFor(() => expect(api.modifiers).toHaveBeenCalled())
-    expect(
-      within(dialog).queryByTestId("gp-loops-modifiers")
-    ).not.toBeInTheDocument()
-    expect(screen.queryByTestId("gp-load-error")).not.toBeInTheDocument()
   })
 })

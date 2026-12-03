@@ -302,8 +302,7 @@
       "bossVsPrimes": "Boss contre primes",
       "primesCaption": "{{left}} gauche · {{right}} droite",
       "killed": "Tué",
-      "efficiency": "Jetons par 10 M de PV",
-      "modifiers": "Modificateurs"
+      "efficiency": "Jetons par 10 M de PV"
     }
   },
   "team": {

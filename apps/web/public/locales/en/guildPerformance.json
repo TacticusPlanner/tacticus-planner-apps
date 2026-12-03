@@ -302,8 +302,7 @@
       "bossVsPrimes": "Boss vs primes",
       "primesCaption": "{{left}} left · {{right}} right",
       "killed": "Killed",
-      "efficiency": "Tokens per 10M HP",
-      "modifiers": "Modifiers"
+      "efficiency": "Tokens per 10M HP"
     }
   },
   "team": {

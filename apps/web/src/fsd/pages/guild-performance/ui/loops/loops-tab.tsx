@@ -1,6 +1,5 @@
 import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { useQuery } from "@tanstack/react-query"
 import { Info } from "lucide-react"
 import {
   Select,
@@ -24,7 +23,6 @@ import type {
   GuildRaidDifficulty,
   GuildRaidLoopSummary,
 } from "@/entities/guild-raid/performance"
-import { guildRaidSettingsQueries } from "@/entities/guild-raid/setting"
 import { EncounterIcon, useRaidBossDisplay } from "@/entities/raid-boss"
 import {
   CaptureButton,
@@ -46,13 +44,8 @@ import {
   loopCount,
   loopTiles,
   metricValue,
-  modifiersByCard,
 } from "../../model/loops-view"
-import type {
-  BossLoops,
-  LoopMetric,
-  LoopModifiers,
-} from "../../model/loops-view"
+import type { BossLoops, LoopMetric } from "../../model/loops-view"
 import { OwnOnlyNote } from "../performance-states"
 
 const METRICS: readonly LoopMetric[] = [
@@ -71,14 +64,6 @@ export function LoopsTab() {
   const [metric, setMetric] = useState<LoopMetric>("tokens")
   const [scale, setScale] = useState<Scale>("board")
   const [open, setOpen] = useState<string | null>(null)
-  // The leaders' modifiers for the shown season; a caller without access or a failed read shows none.
-  const modifiersQuery = useQuery({
-    ...guildRaidSettingsQueries.modifiers(summary.season),
-    retry: false,
-  })
-  const modifiers = modifiersQuery.data
-    ? modifiersByCard(modifiersQuery.data.encounters)
-    : null
 
   if (!summary.loops) return <OwnOnlyNote />
 
@@ -216,7 +201,6 @@ export function LoopsTab() {
           card={openCard}
           count={count}
           live={live}
-          modifiers={modifiers?.get(openCard.key) ?? null}
           onClose={() => setOpen(null)}
         />
       ) : null}
@@ -548,13 +532,11 @@ function BossDialog({
   card,
   count,
   live,
-  modifiers,
   onClose,
 }: {
   card: BossLoops
   count: number
   live: boolean
-  modifiers: LoopModifiers | null
   onClose: () => void
 }) {
   const { t } = useTranslation("guildPerformance")
@@ -580,7 +562,6 @@ function BossDialog({
         <ResponsiveDialogTitle>{title}</ResponsiveDialogTitle>
       </ResponsiveDialogHeader>
       <ResponsiveDialogBody className="flex flex-col gap-4">
-        {modifiers ? <ModifierLines modifiers={modifiers} /> : null}
         <ol className="flex flex-col divide-y">
           {Array.from({ length: count }, (_, index) => index + 1).map(
             (loop) => {
@@ -651,33 +632,5 @@ function BossDialog({
         </div>
       </ResponsiveDialogBody>
     </ResponsiveDialog>
-  )
-}
-
-/** The leaders' modifiers under the boss and each prime; an empty one is left out. Shown as typed. */
-function ModifierLines({ modifiers }: { modifiers: LoopModifiers }) {
-  const { t } = useTranslation("guildPerformance")
-  const lines = (["boss", "left", "right"] as const).flatMap((side) => {
-    const text = modifiers[side]
-    return text ? [{ side, text }] : []
-  })
-  return (
-    <section
-      aria-label={t("loops.dialog.modifiers")}
-      className="flex flex-col gap-1.5 rounded-lg border bg-muted/40 p-3"
-      data-testid="gp-loops-modifiers"
-    >
-      <h3 className="text-sm font-medium">{t("loops.dialog.modifiers")}</h3>
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
-        {lines.map((line) => (
-          <div className="contents" key={line.side}>
-            <dt className="text-muted-foreground">
-              {t(`loops.legend.${line.side}`)}
-            </dt>
-            <dd className="wrap-break-word">{line.text}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
   )
 }

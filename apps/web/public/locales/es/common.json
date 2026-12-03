@@ -1251,33 +1251,6 @@
       "someone": "un antiguo miembro",
       "saveFailed": "No se pudo guardar el cambio",
       "conflict": "Otro líder cambió estos ajustes. Ahora se muestran sus valores."
-    },
-    "raidModifiers": {
-      "title": "Modificadores de jefes y primes",
-      "description": "Los modificadores que tu gremio tiene en cuenta en la temporada {{season}}, mostrados en el diálogo del jefe en Vueltas. Los textos se muestran tal como se escriben.",
-      "descriptionNoSeason": "Los modificadores que tu gremio tiene en cuenta, mostrados en el diálogo del jefe en Vueltas.",
-      "loadFailed": "No se pudieron cargar los modificadores",
-      "noSeason": "Los modificadores se abren cuando el gremio tenga una temporada de incursión guardada",
-      "noEncounters": "Esta temporada aún no tiene encuentros legendarios ni míticos.",
-      "group": "{{rarity}} {{set}}",
-      "slots": {
-        "boss": "Jefe",
-        "left": "Prime izquierdo",
-        "right": "Prime derecho"
-      },
-      "placeholder": "Añadir un modificador",
-      "saveFailed": "No se pudo guardar el modificador",
-      "copy": "Copiar de la temporada",
-      "season": "Temporada {{season}}",
-      "copyNothing": "La temporada {{season}} no tiene modificadores que copiar.",
-      "copyFailed": "No se pudieron copiar los modificadores",
-      "replace": {
-        "title_one": "¿Reemplazar {{count}} modificador?",
-        "title_other": "¿Reemplazar {{count}} modificadores?",
-        "description": "Los textos de la temporada {{season}} reemplazan los ya escritos para los mismos encuentros.",
-        "confirm": "Reemplazar modificadores",
-        "cancel": "Cancelar"
-      }
     }
   },
   "goals": {
@@ -2963,10 +2936,6 @@
         "raidDefaults": {
           "title": "Valores predeterminados de la incursión",
           "content": "Elige la primera página de la incursión de gremio para líderes y para miembros, y los filtros con los que se abre cada página. Cada cambio se guarda al instante."
-        },
-        "raidModifiers": {
-          "title": "Modificadores de jefes y primes",
-          "content": "Anota los modificadores de jefes y primes de esta temporada. Todos los ven en el diálogo del jefe en Vueltas."
         }
       }
     }

@@ -302,8 +302,7 @@
       "bossVsPrimes": "Boss vs. Primes",
       "primesCaption": "{{left}} links · {{right}} rechts",
       "killed": "Besiegt",
-      "efficiency": "Marken pro 10 Mio. LP",
-      "modifiers": "Modifikatoren"
+      "efficiency": "Marken pro 10 Mio. LP"
     }
   },
   "team": {

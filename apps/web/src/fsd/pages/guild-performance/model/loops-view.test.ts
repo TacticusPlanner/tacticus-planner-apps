@@ -8,7 +8,6 @@ import {
   loopCardTotals,
   loopTiles,
   metricValue,
-  modifiersByCard,
 } from "./loops-view"
 
 const row = (
@@ -133,38 +132,6 @@ describe("leaderboard view", () => {
         shareOfBest(damage, 3_100_000)
       )
     ).toEqual([100, 80, 80])
-  })
-})
-
-describe("modifiersByCard", () => {
-  const encounter = (
-    difficulty: "Legendary" | "Mythic",
-    set: number,
-    encounterIndex: number,
-    text: string | null
-  ) => ({
-    difficulty,
-    set,
-    encounterIndex,
-    encounterType:
-      encounterIndex === 0 ? ("Boss" as const) : ("SideBoss" as const),
-    unitSetId: "x",
-    text,
-  })
-
-  it("keys the texts by boss card and leaves out the empty ones", () => {
-    const cards = modifiersByCard([
-      encounter("Legendary", 2, 0, "+50% crit damage"),
-      encounter("Legendary", 2, 1, "  "),
-      encounter("Legendary", 2, 2, "Immune to bleed"),
-      encounter("Mythic", 0, 1, null),
-    ])
-
-    expect(cards.get("Legendary:2")).toEqual({
-      boss: "+50% crit damage",
-      right: "Immune to bleed",
-    })
-    expect(cards.has("Mythic:0")).toBe(false)
   })
 })
 

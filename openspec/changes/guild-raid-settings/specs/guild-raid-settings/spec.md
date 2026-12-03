@@ -1,6 +1,6 @@
 ## Purpose
 
-The Guild Raid settings a guild's leaders set for everyone: the first Guild Raid page per role group, the default filters every Guild Raid page opens with, and the season's boss and prime modifiers, edited in Guild Settings and applied on the Guild Raid pages.
+The Guild Raid settings a guild's leaders set for everyone: the first Guild Raid page per role group, the default filters every Guild Raid page opens with, which pages each role sees, and what others' top hits hide, edited in Guild Settings and applied on the Guild Raid pages.
 
 ## ADDED Requirements
 
@@ -48,32 +48,6 @@ A stored first page the app has not built yet (for example Overview) SHALL show 
 - **WHEN** a Leader opens the Raid defaults card
 - **THEN** Custom bosses is disabled with "Available once the guild has a stored raid season", and every other field works
 
-### Requirement: Leaders edit the season's modifiers in Guild Settings
-
-Guild Settings SHALL show a **Boss and prime modifiers** card to a confirmed Leader or Co-Leader, for the guild's latest stored season. It lists the season's Legendary and Mythic encounters grouped by rarity and set, the highest rarity first and a rarity's sets in fight order (Mythic 1 to 3, then Legendary 1 to 5). Each set SHALL be one row as it stands in the game, left prime, boss, right prime, stacked below 768px, and each encounter shows its portrait (`portrait-sm`), name and a text field (at most 60 characters, placeholder "Add a modifier"). A field SHALL save its encounter alone when the leader presses Enter or leaves it, Escape SHALL put the stored text back, and a failed save SHALL keep the typed text with "Couldn't save the modifier". Texts are shown as typed and are not translated.
-
-A "Copy from season" menu SHALL list the guild's earlier stored seasons. Picking one SHALL save, at once, that season's texts for the encounters both seasons share, and leave the rest as they are. When that would replace texts already typed, it SHALL first ask "Replace N modifiers?" with "Replace modifiers" and "Cancel".
-
-The card SHALL show a skeleton while loading, "Couldn't load the modifiers" with Retry on failure, and the shared empty state "Modifiers open once the guild has a stored raid season" when there is none.
-
-#### Scenario: Copy from last season
-
-- **GIVEN** season 114 with empty fields and season 113 with a modifier on Legendary set 2's boss
-- **WHEN** a Leader picks Season 113 in "Copy from season"
-- **THEN** that boss's text is saved for season 114 at once, without a question, and the other fields stay empty
-
-#### Scenario: Copy would replace typed texts
-
-- **GIVEN** season 114 already has a text on that boss
-- **WHEN** a Leader picks Season 113 in "Copy from season"
-- **THEN** they are asked "Replace 1 modifier?", and Cancel leaves season 114 unchanged
-
-#### Scenario: Another leader edits another encounter
-
-- **GIVEN** two Leaders on the modifiers card
-- **WHEN** one saves the boss's text and the other then saves the left prime's
-- **THEN** both texts are stored
-
 ### Requirement: The Guild Raid landing opens the role's first page
 
 `/guild/raid` SHALL redirect, keeping the query, to the first page the guild set for the caller's role group: the Leaders setting for Leaders, Co-Leaders and Officers, and the Members setting for Members. When that page is not built yet, it SHALL redirect to Damage. While the settings load it SHALL show the Guild Raid skeleton. When they fail to load, it SHALL redirect to Damage.
@@ -106,24 +80,14 @@ On every Guild Raid page that uses filters, the guild's default filters SHALL be
 - **WHEN** the Member picks Encounters Boss
 - **THEN** the URL gains `enc=boss`, the count is 1, and Reset returns to All
 
-### Requirement: The Loops dialog shows the season's modifiers
+### Requirement: Guild Settings' tour covers the new card
 
-The Loops boss dialog SHALL show the shown season's modifier under the boss and under each prime that has one, and nothing where the text is empty. The modifiers SHALL be read once per season with the page. A failed read or a caller without modifier access SHALL show the dialog without modifiers and without an error.
-
-#### Scenario: Boss with a modifier
-
-- **GIVEN** season 114 with "+50% crit damage" on Legendary set 2's boss and no prime modifiers
-- **WHEN** a Member opens that boss's Loops dialog
-- **THEN** the boss shows "+50% crit damage" and neither prime shows a modifier line
-
-### Requirement: Guild Settings' tour covers the new cards
-
-Each Guild Settings category SHALL have its own tour, which starts with the guild summary and the Sync and Delete actions. Raid's tour SHALL cover the Raid access card, then one step for the Raid defaults card and one for the modifiers card, on desktop and mobile, shown only to callers who see the cards. General's tour covers the Players table or cards and the Guild API key, and Personal's the Raid readiness switch. Their text SHALL exist in en, de, es and fr.
+Each Guild Settings category SHALL have its own tour, which starts with the guild summary and the Sync and Delete actions. Raid's tour SHALL cover the Raid access card, then one step for the Raid defaults card, on desktop and mobile, shown only to callers who see the card. General's tour covers the Players table or cards and the Guild API key, and Personal's the Raid readiness switch. Their text SHALL exist in en, de, es and fr.
 
 #### Scenario: Leader replays the tour
 
 - **WHEN** a confirmed Leader replays the tour on Guild Settings' Raid tab
-- **THEN** it highlights the Raid access card, then the Raid defaults card and then the modifiers card
+- **THEN** it highlights the Raid access card and then the Raid defaults card
 
 ### Requirement: Raid encounters go by their in-game names
 
@@ -137,7 +101,7 @@ Wherever a Guild Raid page or Guild Settings names an encounter, a prime that is
 
 ### Requirement: Guild Settings is split into categories
 
-Guild Settings SHALL show its cards under underline tabs, one route per category, below the guild summary: **General** (`/guild/settings/general`: the Players card for confirmed leaders and the Guild API key), **Raid** (`/guild/settings/raid`: Raid access, then for confirmed leaders the Raid defaults and modifiers cards) and **Personal** (`/guild/settings/personal`: the caller's Raid readiness switch). `/guild/settings` SHALL redirect to General, and links into Guild Settings SHALL open the category that holds what they point at. The Guild menu's Settings item SHALL stay selected on every category. A Tokens category joins with Slice 6b. The tabs SHALL stay tabs on a phone and scroll sideways when they don't fit.
+Guild Settings SHALL show its cards under underline tabs, one route per category, below the guild summary: **General** (`/guild/settings/general`: the Players card for confirmed leaders and the Guild API key), **Raid** (`/guild/settings/raid`: Raid access, then for confirmed leaders the Raid defaults card) and **Personal** (`/guild/settings/personal`: the caller's Raid readiness switch). `/guild/settings` SHALL redirect to General, and links into Guild Settings SHALL open the category that holds what they point at. The Guild menu's Settings item SHALL stay selected on every category. A Tokens category joins with Slice 6b. The tabs SHALL stay tabs on a phone and scroll sideways when they don't fit.
 
 #### Scenario: A link to review claims
 
@@ -148,7 +112,7 @@ Guild Settings SHALL show its cards under underline tabs, one route per category
 #### Scenario: Opening the raid settings
 
 - **WHEN** a confirmed Leader opens `/guild/settings/raid`
-- **THEN** the Raid tab is selected and shows Raid access, Raid defaults and the modifiers card, in that order
+- **THEN** the Raid tab is selected and shows Raid access, then Raid defaults
 
 ### Requirement: Leaders choose which Guild Raid pages Officers and Members see
 

@@ -1251,33 +1251,6 @@
       "someone": "un ancien membre",
       "saveFailed": "Impossible d'enregistrer la modification",
       "conflict": "Un autre chef a modifié ces réglages. Ses valeurs sont affichées maintenant."
-    },
-    "raidModifiers": {
-      "title": "Modificateurs des boss et des primes",
-      "description": "Les modificateurs dont votre guilde tient compte pendant la saison {{season}}, affichés dans la fenêtre du boss sous Boucles. Les textes s'affichent tels qu'ils sont saisis.",
-      "descriptionNoSeason": "Les modificateurs dont votre guilde tient compte, affichés dans la fenêtre du boss sous Boucles.",
-      "loadFailed": "Impossible de charger les modificateurs",
-      "noSeason": "Les modificateurs s'ouvrent dès que la guilde a une saison de raid enregistrée",
-      "noEncounters": "Cette saison n'a pas encore de rencontres légendaires ou mythiques.",
-      "group": "{{rarity}} {{set}}",
-      "slots": {
-        "boss": "Boss",
-        "left": "Prime gauche",
-        "right": "Prime droit"
-      },
-      "placeholder": "Ajouter un modificateur",
-      "saveFailed": "Impossible d'enregistrer le modificateur",
-      "copy": "Copier depuis une saison",
-      "season": "Saison {{season}}",
-      "copyNothing": "La saison {{season}} n'a aucun modificateur à copier.",
-      "copyFailed": "Impossible de copier les modificateurs",
-      "replace": {
-        "title_one": "Remplacer {{count}} modificateur ?",
-        "title_other": "Remplacer {{count}} modificateurs ?",
-        "description": "Les textes de la saison {{season}} remplacent ceux déjà saisis pour les mêmes rencontres.",
-        "confirm": "Remplacer les modificateurs",
-        "cancel": "Annuler"
-      }
     }
   },
   "goals": {
@@ -2963,10 +2936,6 @@
         "raidDefaults": {
           "title": "Réglages par défaut du raid",
           "content": "Choisissez la première page du raid de guilde pour les chefs et pour les membres, et les filtres avec lesquels s'ouvre chaque page du raid. Chaque modification est enregistrée aussitôt."
-        },
-        "raidModifiers": {
-          "title": "Modificateurs des boss et des primes",
-          "content": "Notez les modificateurs des boss et des primes de cette saison. Tout le monde les voit dans la fenêtre du boss sous Boucles."
         }
       }
     }

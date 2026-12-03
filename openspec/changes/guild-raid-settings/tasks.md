@@ -32,7 +32,7 @@
 
 ## 7. Mobile verification (below 768px)
 
-- [ ] 7.1 In a 420px same-origin iframe of `/guild/settings` as the Leader: verify both cards reflow, the grid scrolls sideways, modifier rows stack, saving works, and the tour steps target both cards
+- [ ] 7.1 In a 420px same-origin iframe of `/guild/settings` as the Leader: verify the Raid defaults card reflows, the grid scrolls sideways, saving works, and the tour step targets the card
 - [x] 7.2 In the same iframe as a Member: verify `/guild/raid` lands on the first page and the Loops dialog shows the modifier
 
 ## 8. Gates
@@ -106,3 +106,4 @@
 - [x] 17.7 Players card: one "…" menu per row (Set or Edit name, Confirm claim, Reject last), the name editor a narrow `ResponsiveDialog` with Clear name in its body and "Save name", a skeleton while loading, "Confirm all claims"; verify the card tests
 - [x] 17.8 Style guide: drop the per-page question line; filter chips `border-primary bg-primary/10`, the unconfirmed banner `Alert variant="warning"`, option rows `interactive-surface`, no hover on leaderboard rows; portraits on the portrait ramp; `SetChip` selected `bg-primary/10`; `EmptyState` on Loops, a skeleton while hits load; the filter note in an `InfoPopover`; `TruncatedText` for truncated names; "Who sees each page" on the `Table` primitives; copy nits (what was copied, "Couldn't", "average")
 - [x] 17.9 Move the Damage figures (`encounterFigures`), the Leaderboard sections and the loop card totals to `model/` with tests
+- [x] 17.10 Remove the boss and prime modifiers (the Guild Settings card, the Loops dialog lines, the settings entity's reads and save hook, the tour step and every locale's copy): boss and prime modifiers are out of scope here. They were built and then removed before release: they bundled two things, modifiers for the performance graphs and the guild's notes or raid plan, and nothing used them yet. They may come back, split, with Slice 6.

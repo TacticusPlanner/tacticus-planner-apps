@@ -1,6 +1,4 @@
 export type {
-  GuildRaidEncounterModifier,
-  GuildRaidModifierChange,
   GuildRaidPage,
   GuildRaidPrivacy,
   GuildRaidSettings,
@@ -17,4 +15,3 @@ export {
   isBuiltPage,
 } from "./model/first-page"
 export { useSaveGuildRaidSettings } from "./model/use-save-guild-raid-settings"
-export { useSaveGuildRaidModifiers } from "./model/use-save-guild-raid-modifiers"

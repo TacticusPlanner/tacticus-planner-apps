@@ -82,7 +82,7 @@ describe("useGuildTutorial", () => {
     )
   })
 
-  it("covers raid access, defaults and modifiers on Raid, and readiness on Personal", () => {
+  it("covers raid access and defaults on Raid, and readiness on Personal", () => {
     renderHook(() => useGuildTutorial("settingsRaid"))
     const raid = lastSteps()
     expect(targets(raid.desktop)).toEqual([
@@ -90,7 +90,6 @@ describe("useGuildTutorial", () => {
       '[data-testid="guild-toolbar"]',
       '[data-testid="guild-raid-access"]',
       '[data-testid="guild-raid-defaults"]',
-      '[data-testid="guild-raid-modifiers"]',
     ])
     expect(targets(raid.mobile)).toEqual(targets(raid.desktop))
     expect(raid.mobile[3]?.title).toBe(
@@ -109,7 +108,7 @@ describe("useGuildTutorial", () => {
     )
   })
 
-  it("shows a Leader the Raid defaults and modifiers steps", () => {
+  it("shows a Leader the Raid defaults step", () => {
     renderHook(() => useGuildTutorial("settingsRaid"))
     const steps = lastSteps()
 
@@ -117,16 +116,14 @@ describe("useGuildTutorial", () => {
       "guild-summary",
       "guild-toolbar",
       "guild-raid-access",
-      "guild-raid-defaults",
-      "guild-raid-modifiers"
+      "guild-raid-defaults"
     )
     for (const form of [steps.desktop, steps.mobile]) {
       expect(shown(form)).toContain('[data-testid="guild-raid-defaults"]')
-      expect(shown(form)).toContain('[data-testid="guild-raid-modifiers"]')
     }
   })
 
-  it("skips the Players, Raid defaults and modifiers steps for a caller who cannot manage members", () => {
+  it("skips the Players and Raid defaults steps for a caller who cannot manage members", () => {
     renderHook(() => useGuildTutorial("settingsGeneral"))
     const general = lastSteps()
     onPage("guild-summary", "guild-settings-api-key")

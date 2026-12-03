@@ -11,7 +11,6 @@ type StepKey =
   | "players"
   | "raidAccess"
   | "raidDefaults"
-  | "raidModifiers"
   | "raidReadiness"
   | "apiKey"
 
@@ -20,8 +19,8 @@ type StepKey =
  * (an optional step: only a Leader or Co-Leader sees them). Members then covers the member table on
  * desktop or the member cards on mobile (optional: neither renders for an empty guild). Each Settings category
  * has its own tour: General covers the Players table or cards (optional: only a confirmed leader sees them) and
- * the Guild API key card; Raid the Raid access card and the Raid defaults and modifiers cards (optional: only a
- * confirmed leader sees them); Personal the Raid readiness switch.
+ * the Guild API key card; Raid the Raid access card and the Raid defaults card (optional: only a
+ * confirmed leader sees it); Personal the Raid readiness switch.
  */
 export function useGuildTutorial(
   tab: "members" | "settingsGeneral" | "settingsRaid" | "settingsPersonal"
@@ -58,7 +57,6 @@ export function useGuildTutorial(
         ...lead,
         step("guild-raid-access", "raidAccess"),
         step("guild-raid-defaults", "raidDefaults", true),
-        step("guild-raid-modifiers", "raidModifiers", true),
       ]
       return { desktop: raid, mobile: raid }
     }
