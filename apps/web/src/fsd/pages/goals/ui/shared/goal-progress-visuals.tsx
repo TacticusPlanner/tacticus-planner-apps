@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ArrowRight, Info } from "lucide-react"
+import { ArrowRight, Hammer, Info } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -31,6 +31,7 @@ import type { GoalProgress, GoalTargetPreview } from "@/features/goal-planning"
 import { numberFormat } from "@/shared/lib"
 import { reachableCeilingLabel } from "./ceiling-marker"
 import type { GoalAbilityIds } from "../../model/shared/goal-ability-ids"
+import { goalMaterialsReady } from "../../model/shared/goal-materials-ready"
 import {
   formatGenericRemainingText,
   formatGoalRemainingText,
@@ -560,11 +561,17 @@ export function GoalProgressDisplay({
   const actualPct = displayPercent(progress.ratio)
   const potentialPct =
     potentialRatio !== undefined ? displayPercent(potentialRatio) : undefined
-  const showIndicator = potentialPct !== undefined && potentialPct > actualPct
+  // The level line (`potentialOnly`) tracks XP, not materials, so it never turns green.
+  const materialsReady = potentialOnly
+    ? null
+    : goalMaterialsReady(progress, potentialRatio)
+  const showIndicator =
+    !materialsReady && potentialPct !== undefined && potentialPct > actualPct
   const hasExplanation = hasPotential && !showPotentialOnly
 
-  const valueText =
-    hasPotential && !showPotentialOnly
+  const valueText = materialsReady
+    ? t("goals.overview.progressCompleteMaterialsReady", { percent: actualPct })
+    : hasPotential && !showPotentialOnly
       ? t("goals.overview.progressCompleteWithPotential", {
           percent: actualPct,
           potential: potentialPct,
@@ -586,7 +593,15 @@ export function GoalProgressDisplay({
       )}
     >
       {actualPct}%
-      {showIndicator ? (
+      {materialsReady ? (
+        <span
+          className="flex items-center justify-end gap-0.5 text-xs font-normal whitespace-nowrap text-success-foreground"
+          data-testid="goal-materials-ready"
+        >
+          <Hammer aria-hidden="true" className="size-icon-xs shrink-0" />
+          {t("goals.overview.materialsReady")}
+        </span>
+      ) : showIndicator ? (
         <span className="block text-xs font-normal text-primary tabular-nums">
           {t("goals.overview.potentialIndicator", { percent: potentialPct })}
         </span>
@@ -601,23 +616,34 @@ export function GoalProgressDisplay({
     remaining,
     energy
   )
-  const percentWithTooltip = tooltipText ? (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Pressable
-          className="cursor-default"
-          data-testid="goal-progress-percent"
-        >
-          {percentLabel}
-        </Pressable>
-      </TooltipTrigger>
-      <TooltipContent data-testid="goal-remaining-text">
-        {tooltipText}
-      </TooltipContent>
-    </Tooltip>
-  ) : (
-    <span data-testid="goal-progress-percent">{percentLabel}</span>
-  )
+  const readyHint = materialsReady
+    ? t(
+        materialsReady === "unlock"
+          ? "goals.overview.materialsReadyUnlockHint"
+          : "goals.overview.materialsReadyHint"
+      )
+    : null
+  const percentWithTooltip =
+    tooltipText || readyHint ? (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Pressable
+            className="cursor-default"
+            data-testid="goal-progress-percent"
+          >
+            {percentLabel}
+          </Pressable>
+        </TooltipTrigger>
+        <TooltipContent data-testid="goal-remaining-text">
+          {readyHint ? (
+            <p data-testid="goal-materials-ready-hint">{readyHint}</p>
+          ) : null}
+          {tooltipText}
+        </TooltipContent>
+      </Tooltip>
+    ) : (
+      <span data-testid="goal-progress-percent">{percentLabel}</span>
+    )
 
   const fmt = (value: number) => formatNumber(i18n.resolvedLanguage, value)
   const slotsRemaining = remaining?.upgradeSlotsRemaining ?? 0
@@ -695,6 +721,7 @@ export function GoalProgressDisplay({
             }
             mobile={isMobile}
             potentialRatio={potentialRatio}
+            ready={materialsReady !== null}
             valueText={valueText}
           />
         </div>

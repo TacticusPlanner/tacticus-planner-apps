@@ -25,6 +25,7 @@ export function StackedProgressBar({
   mobile,
   valueText,
   label,
+  ready = false,
 }: {
   actualRatio: number
   potentialRatio: number | undefined
@@ -35,6 +36,10 @@ export function StackedProgressBar({
   /** Accessible name; defaults to the goal's "Progress" label (the Ascension card's shard bars name
    *  their shard kind). */
   label?: string
+  /** The goal's materials are all covered (`goalMaterialsReady`): both fills turn green and the track
+   *  grows a step, so a ready goal stands out in the list (UserJot REQ-244). The caller also shows a
+   *  hammer-and-"Ready" label, so colour is never the only signal. */
+  ready?: boolean
 }) {
   const { t } = useTranslation()
   const actualPct = Math.min(100, Math.max(0, actualRatio * 100))
@@ -43,6 +48,7 @@ export function StackedProgressBar({
       ? Math.min(100, Math.max(0, potentialRatio * 100))
       : undefined
   const showStripe = potentialPct !== undefined && potentialPct > actualPct
+  const fill = ready ? "var(--success-foreground)" : "var(--primary)"
   const ceilingPct =
     ceilingRatio !== null
       ? Math.min(100, Math.max(0, ceilingRatio * 100))
@@ -58,8 +64,9 @@ export function StackedProgressBar({
         aria-valuetext={valueText}
         className={cn(
           "relative w-full overflow-hidden rounded-full bg-muted",
-          mobile ? "h-1.25" : "h-1.5"
+          ready ? (mobile ? "h-1.75" : "h-2") : mobile ? "h-1.25" : "h-1.5"
         )}
+        data-materials-ready={ready || undefined}
         data-testid="goal-progress-bar"
         role="progressbar"
       >
@@ -68,14 +75,17 @@ export function StackedProgressBar({
             className="absolute inset-y-0 left-0 rounded-full opacity-85"
             data-testid="goal-progress-bar-potential-fill"
             style={{
-              backgroundImage:
-                "repeating-linear-gradient(45deg, var(--primary) 0 4px, transparent 4px 8px)",
+              backgroundImage: `repeating-linear-gradient(45deg, ${fill} 0 4px, transparent 4px 8px)`,
               width: `${potentialPct}%`,
             }}
           />
         ) : null}
         <div
-          className="absolute inset-y-0 left-0 rounded-full bg-primary"
+          className={cn(
+            "absolute inset-y-0 left-0 rounded-full",
+            ready ? "bg-success-foreground" : "bg-primary"
+          )}
+          data-testid="goal-progress-bar-actual-fill"
           style={{ width: `${actualPct}%` }}
         />
       </div>

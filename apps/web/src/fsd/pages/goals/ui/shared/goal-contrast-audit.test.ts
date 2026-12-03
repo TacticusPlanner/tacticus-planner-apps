@@ -272,6 +272,19 @@ const CASES: Case[] = [
     (c) => c.tok("primary"),
     (c) => c.card
   ),
+  ...(
+    [
+      ["row", (c: Ctx) => c.background],
+      ["hovered row", (c: Ctx) => c.rowHover],
+      ["card", (c: Ctx) => c.card],
+    ] as const
+  ).map(([surface, bg]) =>
+    text(
+      `Materials ready (text-success-foreground) on ${surface}`,
+      (c) => c.tok("success-foreground"),
+      bg
+    )
+  ),
   text(
     "project chip: primary on bg-primary/10",
     (c) => c.tok("primary"),
@@ -379,6 +392,11 @@ const CASES: Case[] = [
     "ceiling marker vs card",
     (c) => c.tok("warning-foreground"),
     (c) => c.card
+  ),
+  graphic(
+    "Materials ready bar fill (bg-success-foreground) vs its track (bg-muted)",
+    (c) => c.tok("success-foreground"),
+    (c) => c.tok("muted")
   ),
   graphic(
     "legend Potential swatch ring (ring-primary) vs row",
