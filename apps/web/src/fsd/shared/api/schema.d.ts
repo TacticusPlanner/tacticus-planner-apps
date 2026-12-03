@@ -2669,20 +2669,11 @@ export interface components {
       notes: null | string
       /** Format: date-time */
       attackedAt: null | string
-      /**
-       * Format: uuid
-       * @constant
-       */
+      /** Format: uuid */
       previousAttackId?: null | string
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       row?: null | number
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       column?: null | number
     }
     CreateLegendaryEventTeamRequest: {
@@ -4821,14 +4812,12 @@ export interface components {
     /** @enum {string} */
     GuildRaidDamageType: "Bomb" | "Battle"
     GuildRaidDefaultFilter: {
-      /** @constant */
       bosses: null | components["schemas"]["GuildRaidBossPick"][]
       encounters: components["schemas"]["GuildRaidEncounterFilter"]
       damage: components["schemas"]["GuildRaidDamageFilter"]
       kills: components["schemas"]["GuildRaidKillsFilter"]
     }
     GuildRaidDefaultFilterRequest: {
-      /** @constant */
       bosses: null | components["schemas"]["GuildRaidBossPickRequest"][]
       encounters: null | components["schemas"]["GuildRaidEncounterFilter"]
       damage: null | components["schemas"]["GuildRaidDamageFilter"]
@@ -4868,7 +4857,6 @@ export interface components {
       averageDamage: number
       /** Format: int32 */
       maxDamage: null | number
-      /** @constant */
       topHits: null | components["schemas"]["GuildRaidTopHit"][]
     }
     GuildRaidFirstPage: {
@@ -4886,9 +4874,7 @@ export interface components {
       members: components["schemas"]["IReadOnlyListOfGuildRaidPage"]
     }
     GuildRaidHiddenPagesRequest: {
-      /** @constant */
       officers: null | components["schemas"]["GuildRaidPage"][]
-      /** @constant */
       members: null | components["schemas"]["GuildRaidPage"][]
     }
     GuildRaidHit: {
@@ -4999,7 +4985,6 @@ export interface components {
       averageDamage: number
       /** Format: int32 */
       maxDamage: null | number
-      /** @constant */
       topHits: null | components["schemas"]["GuildRaidTopHit"][]
     }
     /** @enum {string} */
@@ -5133,19 +5118,14 @@ export interface components {
       availableBosses: components["schemas"]["IReadOnlyListOfGuildRaidAvailableBoss"]
       totals: null | components["schemas"]["GuildRaidTotals"]
       overall: null | components["schemas"]["GuildRaidOverall"]
-      /** @constant */
       enemies: null | components["schemas"]["GuildRaidEnemySummary"][]
-      /** @constant */
       loops: null | components["schemas"]["GuildRaidLoopSummary"][]
-      /** @constant */
       comps: null | components["schemas"]["GuildRaidCompSummary"][]
-      /** @constant */
       players: null | components["schemas"]["GuildRaidPlayerFigures"][]
     }
     GuildRaidTopHit: {
       /** Format: int32 */
       damage: number
-      /** @constant */
       units: null | components["schemas"]["GuildRaidHitUnit"][]
       player: null | components["schemas"]["GuildRaidPlayerRef"]
     }
@@ -5195,10 +5175,8 @@ export interface components {
     GuildWarEnemyDto: {
       characters: components["schemas"]["IReadOnlyListOfGuildWarEnemyUnitDto"]
       mow: null | components["schemas"]["GuildWarEnemyUnitDto"]
-      /** @constant */
       buffIds: null | string[]
       boardId: null | string
-      /** @constant */
       buffs: null | components["schemas"]["GuildWarEnemyBuffDto"][]
     }
     GuildWarEnemyUnitDto: {
@@ -5935,7 +5913,6 @@ export interface components {
       member: null | components["schemas"]["GuildRaidAccessLevel"]
     }
     SetGuildRaidModifiersRequest: {
-      /** @constant */
       modifiers: null | components["schemas"]["GuildRaidModifierChange"][]
     }
     SetGuildRaidSettingsRequest: {
@@ -6111,20 +6088,11 @@ export interface components {
       notes: null | string
       /** Format: int64 */
       revision: number
-      /**
-       * Format: uuid
-       * @constant
-       */
+      /** Format: uuid */
       previousAttackId?: null | string
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       row?: null | number
-      /**
-       * Format: int32
-       * @constant
-       */
+      /** Format: int32 */
       column?: null | number
     }
     UpdateIncursionProgressRequest: {
@@ -11852,7 +11820,7 @@ export interface operations {
           "application/problem+json": components["schemas"]["ApiProblem"]
         }
       }
-      /** @description The upstream credential (issueCode guildRaidTokenRejected) or response was rejected. */
+      /** @description The upstream credential (issueCode guildRaidTokenRejected), the credential's owner's guild membership (issueCode guildRaidKeyOwnerNotInGuild) or the upstream response was rejected. */
       502: {
         headers: {
           [name: string]: unknown

@@ -6058,7 +6058,7 @@
             }
           },
           "502": {
-            "description": "The upstream credential (issueCode guildRaidTokenRejected) or response was rejected.",
+            "description": "The upstream credential (issueCode guildRaidTokenRejected), the credential's owner's guild membership (issueCode guildRaidKeyOwnerNotInGuild) or the upstream response was rejected.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -10612,17 +10612,14 @@
             "format": "date-time"
           },
           "previousAttackId": {
-            "const": null,
             "type": ["null", "string"],
             "format": "uuid"
           },
           "row": {
-            "const": null,
             "type": ["null", "integer"],
             "format": "int32"
           },
           "column": {
-            "const": null,
             "type": ["null", "integer"],
             "format": "int32"
           }
@@ -17577,7 +17574,6 @@
         "type": "object",
         "properties": {
           "bosses": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GuildRaidBossPick"
@@ -17599,7 +17595,6 @@
         "type": "object",
         "properties": {
           "bosses": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GuildRaidBossPickRequest"
@@ -17735,7 +17730,6 @@
             "format": "int32"
           },
           "topHits": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GuildRaidTopHit"
@@ -17802,14 +17796,12 @@
         "type": "object",
         "properties": {
           "officers": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GuildRaidPage"
             }
           },
           "members": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GuildRaidPage"
@@ -18127,7 +18119,6 @@
             "format": "int32"
           },
           "topHits": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GuildRaidTopHit"
@@ -18538,28 +18529,24 @@
             ]
           },
           "enemies": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GuildRaidEnemySummary"
             }
           },
           "loops": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GuildRaidLoopSummary"
             }
           },
           "comps": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GuildRaidCompSummary"
             }
           },
           "players": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GuildRaidPlayerFigures"
@@ -18576,7 +18563,6 @@
             "format": "int32"
           },
           "units": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GuildRaidHitUnit"
@@ -18753,10 +18739,8 @@
             ]
           },
           "buffIds": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
-              "const": null,
               "type": "string"
             }
           },
@@ -18764,7 +18748,6 @@
             "type": ["null", "string"]
           },
           "buffs": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GuildWarEnemyBuffDto"
@@ -21497,7 +21480,6 @@
         "type": "object",
         "properties": {
           "modifiers": {
-            "const": null,
             "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/GuildRaidModifierChange"
@@ -21962,17 +21944,14 @@
             "format": "int64"
           },
           "previousAttackId": {
-            "const": null,
             "type": ["null", "string"],
             "format": "uuid"
           },
           "row": {
-            "const": null,
             "type": ["null", "integer"],
             "format": "int32"
           },
           "column": {
-            "const": null,
             "type": ["null", "integer"],
             "format": "int32"
           }
