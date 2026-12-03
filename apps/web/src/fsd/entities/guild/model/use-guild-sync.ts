@@ -14,13 +14,17 @@ const issueOf = (error: unknown) =>
   error instanceof ApiError ? error.issueCode : undefined
 const isCooldown = (error: unknown) =>
   issueOf(error) === "guildSyncCooldown" || issueOf(error) === "rateLimited"
+/** Tacticus rejected the stored key (400 `validation`), or no longer lists the caller as a leader (403). */
+const mayHaveLeft = (error: unknown) =>
+  issueOf(error) === "validation" || issueOf(error) === "forbidden"
 
 /**
  * `POST guild/sync` for both Sync buttons. A 429 (`guildSyncCooldown`: someone synced this guild
  * within the last minute, or the caller's `rateLimited` upstream budget) starts a countdown from its
  * `Retry-After`; while it runs the button stays disabled and the message names the seconds left. A
  * 403 (the caller is no longer Leader/Co-Leader) reads as its own translated message; anything else
- * shows the server's text.
+ * shows the server's text. `suggestLeave` is set when the refusal may mean the caller left the guild in
+ * Tacticus, so the page can point to leaving it in Planner.
  */
 export function useGuildSync(onSynchronized: (guild: RegisteredGuild) => void) {
   const { t } = useTranslation()
@@ -76,5 +80,6 @@ export function useGuildSync(onSynchronized: (guild: RegisteredGuild) => void) {
     syncing: mutation.isPending,
     coolingDown,
     errorMessage,
+    suggestLeave: !coolingDown && mayHaveLeft(error),
   }
 }

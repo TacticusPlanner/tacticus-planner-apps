@@ -998,7 +998,11 @@
       "syncCooldown_other": "This guild was just synced. You can sync again in {{count}} seconds.",
       "syncRateLimited_one": "Too many requests. Try again in {{count}} second.",
       "syncRateLimited_other": "Too many requests. Try again in {{count}} seconds.",
-      "syncForbidden": "Only the guild's Leader or Co-Leader can sync it."
+      "syncForbidden": "Only the guild's Leader or Co-Leader can sync it.",
+      "leaveGuild": "Leave guild",
+      "leaveHint": "Not in this guild any more?",
+      "leaveHintAction": "Leave it in Planner",
+      "moreActions": "More guild actions"
     },
     "purge": {
       "title": "Delete guild",
@@ -1014,6 +1018,16 @@
         "concurrency": "The guild roster changed while it was being checked. Nothing was deleted. Please try again.",
         "rateLimited": "Too many requests to Tacticus. Nothing was deleted. Please wait a moment and try again.",
         "guildVerificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first. Nothing was deleted."
+      },
+      "leaveHint": "Not in this guild any more? Cancel and use Leave guild instead: it doesn't need the Guild API key."
+    },
+    "leave": {
+      "title": "Leave this guild?",
+      "description": "You'll stop seeing this guild in Planner and can then register or join another one. The guild and its roster stay for its other members. If you're still in this guild in Tacticus, its next sync adds you back.",
+      "submit": "Leave guild",
+      "genericError": "Something went wrong while leaving the guild. Please try again.",
+      "errors": {
+        "concurrency": "The guild changed while you were leaving it. Please try again."
       }
     },
     "tabs": {
@@ -2910,8 +2924,8 @@
           "content": "The guild's name, tag and level, and when it was last synced."
         },
         "actions": {
-          "title": "Sync and delete",
-          "content": "A Leader or Co-Leader can sync the guild to refresh its members, or delete it from Planner."
+          "title": "Sync, leave and delete",
+          "content": "Any member can leave the guild in Planner. A Leader or Co-Leader can also sync the guild to refresh its members, or delete it from Planner."
         },
         "members": {
           "title": "Members",

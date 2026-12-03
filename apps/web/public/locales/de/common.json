@@ -998,7 +998,11 @@
       "syncCooldown_other": "Diese Gilde wurde gerade synchronisiert. Du kannst in {{count}} Sekunden erneut synchronisieren.",
       "syncRateLimited_one": "Zu viele Anfragen. Versuche es in {{count}} Sekunde erneut.",
       "syncRateLimited_other": "Zu viele Anfragen. Versuche es in {{count}} Sekunden erneut.",
-      "syncForbidden": "Nur der Anführer oder Co-Anführer der Gilde kann sie synchronisieren."
+      "syncForbidden": "Nur der Anführer oder Co-Anführer der Gilde kann sie synchronisieren.",
+      "leaveGuild": "Gilde verlassen",
+      "leaveHint": "Nicht mehr in dieser Gilde?",
+      "leaveHintAction": "In Planner verlassen",
+      "moreActions": "Weitere Gildenaktionen"
     },
     "purge": {
       "title": "Gilde löschen",
@@ -1014,6 +1018,16 @@
         "concurrency": "Die Mitgliederliste der Gilde hat sich während der Prüfung geändert. Es wurde nichts gelöscht. Bitte versuche es erneut.",
         "rateLimited": "Zu viele Anfragen an Tacticus. Es wurde nichts gelöscht. Bitte warte einen Moment und versuche es erneut.",
         "guildVerificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen. Es wurde nichts gelöscht."
+      },
+      "leaveHint": "Nicht mehr in dieser Gilde? Brich ab und nutze stattdessen „Gilde verlassen“: Dafür ist kein Gilden-API-Schlüssel nötig."
+    },
+    "leave": {
+      "title": "Diese Gilde verlassen?",
+      "description": "Du siehst diese Gilde dann nicht mehr in Planner und kannst eine andere registrieren oder ihr beitreten. Die Gilde und ihre Mitgliederliste bleiben für die anderen Mitglieder erhalten. Bist du in Tacticus noch in dieser Gilde, fügt dich die nächste Synchronisierung wieder hinzu.",
+      "submit": "Gilde verlassen",
+      "genericError": "Beim Verlassen der Gilde ist etwas schiefgelaufen. Bitte versuche es erneut.",
+      "errors": {
+        "concurrency": "Die Gilde hat sich geändert, während du sie verlassen hast. Bitte versuche es erneut."
       }
     },
     "tabs": {
@@ -2910,8 +2924,8 @@
           "content": "Name, Kürzel und Stufe der Gilde und wann sie zuletzt synchronisiert wurde."
         },
         "actions": {
-          "title": "Synchronisieren und löschen",
-          "content": "Ein Anführer oder Ko-Anführer kann die Gilde synchronisieren, um die Mitglieder zu aktualisieren, oder sie aus Planner löschen."
+          "title": "Synchronisieren, verlassen und löschen",
+          "content": "Jedes Mitglied kann die Gilde in Planner verlassen. Ein Anführer oder Ko-Anführer kann die Gilde außerdem synchronisieren, um die Mitglieder zu aktualisieren, oder sie aus Planner löschen."
         },
         "members": {
           "title": "Mitglieder",

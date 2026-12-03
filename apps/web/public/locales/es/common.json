@@ -998,7 +998,11 @@
       "syncCooldown_other": "Este gremio se acaba de sincronizar. Puedes volver a sincronizar en {{count}} segundos.",
       "syncRateLimited_one": "Demasiadas solicitudes. Inténtalo de nuevo en {{count}} segundo.",
       "syncRateLimited_other": "Demasiadas solicitudes. Inténtalo de nuevo en {{count}} segundos.",
-      "syncForbidden": "Solo el líder o colíder del gremio puede sincronizarlo."
+      "syncForbidden": "Solo el líder o colíder del gremio puede sincronizarlo.",
+      "leaveGuild": "Salir del gremio",
+      "leaveHint": "¿Ya no estás en este gremio?",
+      "leaveHintAction": "Salir en Planner",
+      "moreActions": "Más acciones del gremio"
     },
     "purge": {
       "title": "Eliminar gremio",
@@ -1014,6 +1018,16 @@
         "concurrency": "La lista de miembros del gremio cambió mientras se comprobaba. No se eliminó nada. Inténtalo de nuevo.",
         "rateLimited": "Demasiadas solicitudes a Tacticus. No se eliminó nada. Espera un momento e inténtalo de nuevo.",
         "guildVerificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner. No se eliminó nada."
+      },
+      "leaveHint": "¿Ya no estás en este gremio? Cancela y usa Salir del gremio: no necesita la clave de API del gremio."
+    },
+    "leave": {
+      "title": "¿Salir de este gremio?",
+      "description": "Dejarás de ver este gremio en Planner y podrás registrar otro o unirte a otro. El gremio y su lista de miembros se mantienen para los demás miembros. Si sigues en este gremio en Tacticus, su próxima sincronización te volverá a añadir.",
+      "submit": "Salir del gremio",
+      "genericError": "Algo salió mal al salir del gremio. Inténtalo de nuevo.",
+      "errors": {
+        "concurrency": "El gremio cambió mientras salías de él. Inténtalo de nuevo."
       }
     },
     "tabs": {
@@ -2910,8 +2924,8 @@
           "content": "El nombre, la etiqueta y el nivel del gremio, y cuándo se sincronizó por última vez."
         },
         "actions": {
-          "title": "Sincronizar y eliminar",
-          "content": "Un Líder o Colíder puede sincronizar el gremio para actualizar sus miembros, o eliminarlo de Planner."
+          "title": "Sincronizar, salir y eliminar",
+          "content": "Cualquier miembro puede salir del gremio en Planner. Un Líder o Colíder también puede sincronizar el gremio para actualizar sus miembros, o eliminarlo de Planner."
         },
         "members": {
           "title": "Miembros",

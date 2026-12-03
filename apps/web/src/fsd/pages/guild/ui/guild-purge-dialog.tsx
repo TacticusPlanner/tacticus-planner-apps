@@ -119,6 +119,15 @@ export function GuildPurgeDialog({ open, onOpenChange, onPurged }: Props) {
             {errorMessage}
           </FieldError>
         ) : null}
+        {errorKey === PURGE_ERROR_KEYS.validation ||
+        errorKey === PURGE_ERROR_KEYS.forbidden ? (
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid="guild-purge-leave-hint"
+          >
+            {t("guild.purge.leaveHint")}
+          </p>
+        ) : null}
       </div>
     </ConfirmationDialog>
   )

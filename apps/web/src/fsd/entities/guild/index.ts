@@ -1,6 +1,7 @@
 export {
   confirmGuildClaim,
   confirmGuildClaims,
+  leaveGuild,
   purgeGuild,
   registerGuild,
   rejectGuildClaim,
