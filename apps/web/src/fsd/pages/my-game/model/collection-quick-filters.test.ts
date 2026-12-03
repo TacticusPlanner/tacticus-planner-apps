@@ -252,17 +252,34 @@ describe("needToAscend and needToLevel", () => {
     expect(needToLevel({ ...belowCap, xpLevel: 35 })).toBe(false)
   })
 
-  it("a Mythic character at Adamantine 2 needs to ascend until Mythic wings", () => {
+  it("a Legendary character at Diamond 3 needs to ascend up to one blue star", () => {
     expect(
       needToAscend(
-        character({ progression: "Mythic:TwoBlueStars", rank: "Adamantine2" })
+        character({ progression: "Legendary:OneBlueStar", rank: "Diamond3" })
       )
     ).toBe(true)
-    expect(
-      needToAscend(
-        character({ progression: "Mythic:MythicWings", rank: "Adamantine2" })
-      )
-    ).toBe(false)
+  })
+
+  it("never lists a Mythic character: its next stars keep it at Adamantine 2", () => {
+    for (const progression of [
+      "Mythic:OneBlueStar",
+      "Mythic:TwoBlueStars",
+      "Mythic:MythicWings",
+    ] as const) {
+      expect(
+        needToAscend(character({ progression, rank: "Adamantine2" }))
+      ).toBe(false)
+    }
+  })
+
+  it("a Mythic character at Adamantine 2 below level 60 needs to level", () => {
+    const mythic = character({
+      progression: "Mythic:OneBlueStar",
+      rank: "Adamantine2",
+      xpLevel: 55,
+    })
+    expect(needToLevel(mythic)).toBe(true)
+    expect(needToLevel({ ...mythic, xpLevel: 60 })).toBe(false)
   })
 
   it("never lists a Machine of War", () => {

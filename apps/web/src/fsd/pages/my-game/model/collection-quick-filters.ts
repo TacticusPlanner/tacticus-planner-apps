@@ -45,6 +45,7 @@ export type HeldOrbs = Partial<Record<Rarity, number>>
 type InventoryOrbs = PlayerDataChunkDto<"inventory">["orbs"]
 
 const blueStar: Progression = "Legendary:OneBlueStar"
+const topRarity: Rarity = progressionRarity(lastProgression)
 
 export function ascensionLadder(
   costs: readonly AscensionCostStorageModel[]
@@ -72,12 +73,14 @@ export function orbsForAlliance(
   return held
 }
 
-/** An owned character at its rarity's maximum rank with an ascension step still ahead. */
+/** An owned character at its rarity's maximum rank with a higher rarity still ahead. Only an
+ *  ascension raises the rank cap, so a Mythic character never matches: its next stars are
+ *  promotions (see `canPromote`) that keep it at Adamantine 2. */
 export function needToAscend(unit: QuickFilterUnit): boolean {
   return (
     unit.kind === "character" &&
     unit.rank !== undefined &&
-    unit.progression !== lastProgression &&
+    progressionRarity(unit.progression) !== topRarity &&
     unit.rank === maxRankForProgression(unit.progression)
   )
 }
