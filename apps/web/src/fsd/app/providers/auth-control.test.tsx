@@ -140,6 +140,22 @@ vi.mock("./userjot-provider", () => ({
     status: userJotStatus(),
   }),
 }))
+vi.mock("@/widgets/data-export", () => ({
+  ExportDataDialog: ({
+    open,
+    onConnectTacticus,
+  }: {
+    open: boolean
+    onConnectTacticus?: () => void
+  }) =>
+    open ? (
+      <button
+        data-testid="export-data-dialog-stub"
+        onClick={onConnectTacticus}
+        type="button"
+      />
+    ) : null,
+}))
 vi.mock("@/shared/tour", () => ({
   TourButton: () => <div data-testid="tour-button" />,
   useTourControlledPopoverOpen: () => {
@@ -250,6 +266,7 @@ describe("AuthControl", () => {
       "account-preferences",
       "auth-manage-account",
       "auth-v1-import",
+      "auth-export-data",
       "auth-feedback",
       "auth-roadmap",
       "auth-changelog",
@@ -537,6 +554,7 @@ describe("AuthControl", () => {
       "account-preferences",
       "auth-manage-account",
       "auth-v1-import",
+      "auth-export-data",
       "auth-feedback",
       "tour-button",
       "auth-roadmap",
@@ -690,6 +708,32 @@ describe("AuthControl", () => {
     expect(await screen.findByTestId("probe")).toHaveTextContent(
       "/account/v1-import"
     )
+  })
+
+  it("opens Export data from the user menu and closes the menu", async () => {
+    useCurrentUser.mockReturnValue({ state: confirmedState })
+    renderAuthControl()
+
+    fireEvent.click(screen.getByTestId("auth-account-trigger"))
+    fireEvent.click(screen.getByTestId("auth-export-data"))
+
+    expect(await screen.findByTestId("export-data-dialog-stub")).toBeVisible()
+    expect(screen.queryByTestId("auth-export-data")).toBeNull()
+  })
+
+  it("opens Account settings on the integration tab from the export dialog's roster note", async () => {
+    useCurrentUser.mockReturnValue({ state: confirmedState })
+    renderAuthControl()
+
+    fireEvent.click(screen.getByTestId("auth-account-trigger"))
+    fireEvent.click(screen.getByTestId("auth-export-data"))
+    fireEvent.click(await screen.findByTestId("export-data-dialog-stub"))
+
+    expect(screen.getByTestId("manage-account-dialog-stub")).toHaveAttribute(
+      "data-tab",
+      "integration"
+    )
+    expect(screen.queryByTestId("export-data-dialog-stub")).toBeNull()
   })
 
   it("offers Sign in and Sign up in the bar and theme selection in a guest preferences menu", () => {

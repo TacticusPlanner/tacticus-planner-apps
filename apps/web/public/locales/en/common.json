@@ -3097,5 +3097,55 @@
   },
   "infoPopover": {
     "wikiLink": "Read more on the wiki"
+  },
+  "dataExport": {
+    "menu": "Export data",
+    "title": "Export data",
+    "description": "Download a copy of your planner data for spreadsheets or other tools.",
+    "sectionsLabel": "What to export",
+    "sections": {
+      "collection": "Collection",
+      "inventory": "Inventory",
+      "goals": "Goals",
+      "projects": "Projects",
+      "teams": "Teams",
+      "campaignProgress": "Campaign progress"
+    },
+    "counts": {
+      "characters_one": "{{count}} character",
+      "characters_other": "{{count}} characters",
+      "mows_one": "{{count}} MoW",
+      "mows_other": "{{count}} MoWs",
+      "lockedUnits_one": "{{count}} locked with shards",
+      "lockedUnits_other": "{{count}} locked with shards",
+      "upgrades_one": "{{count}} upgrade material",
+      "upgrades_other": "{{count}} upgrade materials",
+      "equipment_one": "{{count}} equipment item",
+      "equipment_other": "{{count}} equipment items",
+      "goals_one": "{{count}} goal",
+      "goals_other": "{{count}} goals",
+      "withArchived_one": "{{goals}} ({{count}} archived)",
+      "withArchived_other": "{{goals}} ({{count}} archived)",
+      "projects_one": "{{count}} project",
+      "projects_other": "{{count}} projects",
+      "teams_one": "{{count}} team",
+      "teams_other": "{{count}} teams",
+      "campaigns_one": "{{count}} campaign with progress",
+      "campaigns_other": "{{count}} campaigns with progress"
+    },
+    "loading": "Loading…",
+    "notLoaded": "Couldn't load",
+    "needsRoster": "Needs a synced roster",
+    "rosterMissing": "Connect your Tacticus account to export your roster.",
+    "connectTacticus": "Connect Tacticus",
+    "rosterSynced": "Roster synced {{when}}",
+    "hint": {
+      "json": "One .json file"
+    },
+    "loadFailed": "Couldn't load {{sections}}.",
+    "retry": "Try again",
+    "exportFailed": "The file couldn't be created. Try again.",
+    "close": "Close",
+    "export": "Export data"
   }
 }

@@ -3097,5 +3097,55 @@
   },
   "infoPopover": {
     "wikiLink": "En savoir plus sur le wiki"
+  },
+  "dataExport": {
+    "menu": "Exporter les données",
+    "title": "Exporter les données",
+    "description": "Téléchargez une copie de vos données du planificateur pour des tableurs ou d'autres outils.",
+    "sectionsLabel": "Éléments à exporter",
+    "sections": {
+      "collection": "Collection",
+      "inventory": "Inventaire",
+      "goals": "Objectifs",
+      "projects": "Projets",
+      "teams": "Équipes",
+      "campaignProgress": "Progression des campagnes"
+    },
+    "counts": {
+      "characters_one": "{{count}} personnage",
+      "characters_other": "{{count}} personnages",
+      "mows_one": "{{count}} Machine de guerre",
+      "mows_other": "{{count}} Machines de guerre",
+      "lockedUnits_one": "{{count}} verrouillé avec fragments",
+      "lockedUnits_other": "{{count}} verrouillés avec fragments",
+      "upgrades_one": "{{count}} matériau d'amélioration",
+      "upgrades_other": "{{count}} matériaux d'amélioration",
+      "equipment_one": "{{count}} équipement",
+      "equipment_other": "{{count}} équipements",
+      "goals_one": "{{count}} objectif",
+      "goals_other": "{{count}} objectifs",
+      "withArchived_one": "{{goals}} ({{count}} archivé)",
+      "withArchived_other": "{{goals}} ({{count}} archivés)",
+      "projects_one": "{{count}} projet",
+      "projects_other": "{{count}} projets",
+      "teams_one": "{{count}} équipe",
+      "teams_other": "{{count}} équipes",
+      "campaigns_one": "{{count}} campagne avec progression",
+      "campaigns_other": "{{count}} campagnes avec progression"
+    },
+    "loading": "Chargement…",
+    "notLoaded": "Chargement impossible",
+    "needsRoster": "Nécessite un effectif synchronisé",
+    "rosterMissing": "Connectez votre compte Tacticus pour exporter votre effectif.",
+    "connectTacticus": "Connecter Tacticus",
+    "rosterSynced": "Effectif synchronisé {{when}}",
+    "hint": {
+      "json": "Un fichier .json"
+    },
+    "loadFailed": "Impossible de charger : {{sections}}.",
+    "retry": "Réessayer",
+    "exportFailed": "Le fichier n'a pas pu être créé. Réessayez.",
+    "close": "Fermer",
+    "export": "Exporter les données"
   }
 }

@@ -3097,5 +3097,55 @@
   },
   "infoPopover": {
     "wikiLink": "Más información en la wiki"
+  },
+  "dataExport": {
+    "menu": "Exportar datos",
+    "title": "Exportar datos",
+    "description": "Descarga una copia de tus datos del planificador para hojas de cálculo u otras herramientas.",
+    "sectionsLabel": "Qué exportar",
+    "sections": {
+      "collection": "Colección",
+      "inventory": "Inventario",
+      "goals": "Objetivos",
+      "projects": "Proyectos",
+      "teams": "Equipos",
+      "campaignProgress": "Progreso de campañas"
+    },
+    "counts": {
+      "characters_one": "{{count}} personaje",
+      "characters_other": "{{count}} personajes",
+      "mows_one": "{{count}} Máquina de Guerra",
+      "mows_other": "{{count}} Máquinas de Guerra",
+      "lockedUnits_one": "{{count}} bloqueado con fragmentos",
+      "lockedUnits_other": "{{count}} bloqueados con fragmentos",
+      "upgrades_one": "{{count}} material de mejora",
+      "upgrades_other": "{{count}} materiales de mejora",
+      "equipment_one": "{{count}} objeto de equipo",
+      "equipment_other": "{{count}} objetos de equipo",
+      "goals_one": "{{count}} objetivo",
+      "goals_other": "{{count}} objetivos",
+      "withArchived_one": "{{goals}} ({{count}} archivado)",
+      "withArchived_other": "{{goals}} ({{count}} archivados)",
+      "projects_one": "{{count}} proyecto",
+      "projects_other": "{{count}} proyectos",
+      "teams_one": "{{count}} equipo",
+      "teams_other": "{{count}} equipos",
+      "campaigns_one": "{{count}} campaña con progreso",
+      "campaigns_other": "{{count}} campañas con progreso"
+    },
+    "loading": "Cargando…",
+    "notLoaded": "No se pudo cargar",
+    "needsRoster": "Necesita una plantilla sincronizada",
+    "rosterMissing": "Conecta tu cuenta de Tacticus para exportar tu plantilla.",
+    "connectTacticus": "Conectar Tacticus",
+    "rosterSynced": "Plantilla sincronizada {{when}}",
+    "hint": {
+      "json": "Un archivo .json"
+    },
+    "loadFailed": "No se pudieron cargar: {{sections}}.",
+    "retry": "Reintentar",
+    "exportFailed": "No se pudo crear el archivo. Inténtalo de nuevo.",
+    "close": "Cerrar",
+    "export": "Exportar datos"
   }
 }

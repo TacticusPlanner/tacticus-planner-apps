@@ -1,4 +1,5 @@
 export { afterNextPaint } from "./after-next-paint"
+export { downloadBlob } from "./download-file"
 export {
   installGlobalErrorCapture,
   reportError,

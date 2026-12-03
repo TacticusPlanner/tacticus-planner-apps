@@ -2,23 +2,23 @@
 
 ## 1. Export model (PR 1)
 
-- [ ] 1.1 Scaffold `widgets/data-export` (model/, ui/, index.ts public API) and verify `pnpm lint:fsd` passes with the account card, `app/providers` and `pages/my-game` as its only consumers.
-- [ ] 1.2 Section and format types, defaults and section availability (roster synced or not) in `model/export-sections.ts`; verify with `export-sections.test.ts`.
-- [ ] 1.3 Collection records (owned characters and MoWs, locked units with shards; rarity, stars, stars level, rank, level, xp, shards, abilities, upgrades applied, equipment) in `model/collection.records.ts`; verify `collection.records.test.ts` covers the Legendary Diamond 1 example, a MoW and a locked unit.
-- [ ] 1.4 Inventory records (upgrades, equipment, resources by alliance and rarity, zero amounts left out) in `model/inventory.records.ts`; verify `inventory.records.test.ts` covers the 12 Legendary Imperial orbs example.
-- [ ] 1.5 Goals, projects and teams records (archived goals included, project names on goals, teams in saved order) in `model/goals.records.ts`, `projects.records.ts`, `teams.records.ts`; verify their tests cover each goal type and a team with a MoW.
-- [ ] 1.6 Campaign progress records (standard, mirror, elite, elite mirror, event; medals through `trackMedalStats` / `eventTrackMedalStats` when overrides loaded) in `model/campaigns.records.ts`; verify the 75-battle example (50 completed, 67%) and a row without medal data.
-- [ ] 1.7 `ExportDocument` envelope and JSON writer (`format`, `version` 1, `exportedAt`, `appVersion`, `rosterSyncedAt`, only ticked sections) in `model/export-document.ts` and `export-json.ts`; verify `export-json.test.ts` matches the Goals + Teams scenario.
-- [ ] 1.8 File naming (slug, `player` fallback, local date, single-table suffix) in `model/export-file.ts`; verify the "Space Wolf" scenarios in `export-file.test.ts`.
+- [x] 1.1 Scaffold `widgets/data-export` (model/, ui/, index.ts public API) and verify `pnpm lint:fsd` passes with the account card, `app/providers` and `pages/my-game` as its only consumers.
+- [x] 1.2 Section and format types, defaults and section availability (roster synced or not) in `model/export-sections.ts`; verify with `export-sections.test.ts`.
+- [x] 1.3 Collection records (owned characters and MoWs, locked units with shards; rarity, stars, stars level, rank, level, xp, shards, abilities, upgrades applied, equipment) in `model/collection.records.ts`; verify `collection.records.test.ts` covers the Legendary Diamond 1 example, a MoW and a locked unit.
+- [x] 1.4 Inventory records (upgrades, equipment, resources by alliance and rarity, zero amounts left out) in `model/inventory.records.ts`; verify `inventory.records.test.ts` covers the 12 Legendary Imperial orbs example.
+- [x] 1.5 Goals, projects and teams records (archived goals included, project names on goals, teams in saved order) in `model/goals.records.ts`, `projects.records.ts`, `teams.records.ts`; verify their tests cover each goal type and a team with a MoW.
+- [x] 1.6 Campaign progress records (standard, mirror, elite, elite mirror, event; medals through `trackMedalStats` / `eventTrackMedalStats` when overrides loaded) in `model/campaigns.records.ts`; verify the 75-battle example (50 completed, 67%) and a row without medal data.
+- [x] 1.7 `ExportDocument` envelope and JSON writer (`format`, `version` 1, `exportedAt`, `appVersion`, `rosterSyncedAt`, only ticked sections) in `model/export-document.ts`; verify `export-document.test.ts` matches the Goals + Teams scenario.
+- [x] 1.8 File naming (slug, `player` fallback, local date, single-table suffix) in `model/export-file.ts`; verify the "Space Wolf" scenarios in `export-file.test.ts`.
 
 ## 2. Dialog and account menu (PR 1)
 
-- [ ] 2.1 `shared/lib/browser/download-file.ts` (`downloadBlob`, object URL revoked after); verify with a jsdom test.
-- [ ] 2.2 `use-export-inputs.ts`: chunk, catalog and server reads mounted only while the dialog is open, per-section status and count lines; `usePersistedSections` with storage-failure fallback; verify with `use-persisted-sections.test.ts`.
-- [ ] 2.3 `ExportDataDialog` (`ResponsiveDialog` narrow): six checkboxes with counts, format toggle with the file hint, roster-missing note linking to Account settings, synced-ago line, busy and error states, Close and Export data; verify `export-data-dialog.test.tsx` covers nothing ticked, unsynced roster, a failing section and a successful JSON download.
-- [ ] 2.4 "Export data" row (`FileDown`) after Import from V1 in `AccountCard`, `onExportData` wired in `app/providers/auth-control.tsx` with the dialog lazy-loaded; verify the account card test shows the row and that `pnpm --filter web bundle:budget` passes after a build.
-- [ ] 2.5 `data_exported` analytics event (`sections`, `format`, `source`); verify the dialog test asserts the payload has no data values.
-- [ ] 2.6 i18n keys for the dialog, sections, hints, errors and menu row in en, de, es and fr (real translations); verify every locale has the same keys.
+- [x] 2.1 `shared/lib/browser/download-file.ts` (`downloadBlob`, object URL revoked after); verify with a jsdom test.
+- [x] 2.2 `use-export-inputs.ts`: chunk, catalog and server reads mounted only while the dialog is open, per-section status and count lines; `use-export-choices.ts` remembers sections and format through the stored-preference helpers (which fall back when storage fails); verify in `export-data-dialog.test.tsx` that the menu choice is remembered and the Collection shortcut's is not.
+- [x] 2.3 `ExportDataDialog` (`ResponsiveDialog` narrow): six checkboxes with counts, the file hint (the format toggle lands with CSV in 3.2), roster-missing note linking to Account settings, synced-ago line, busy and error states, Close and Export data; verify `export-data-dialog.test.tsx` covers nothing ticked, unsynced roster, a failing section and a successful JSON download.
+- [x] 2.4 "Export data" row (`FileDown`) after Import from V1 in `AccountCard`, `onExportData` wired in `app/providers/auth-control.tsx` with the dialog lazy-loaded; verify `auth-control.test.tsx` shows the row in order on desktop and mobile and opens the dialog, and that `pnpm --filter web bundle:budget` passes in CI.
+- [x] 2.5 `data_exported` analytics event (`sections`, `format`, `source`); verify the dialog test asserts the payload has no data values.
+- [x] 2.6 i18n keys for the dialog, sections, hints, errors and menu row in en, de, es and fr (real translations); verify every locale has the same keys.
 
 ## 3. CSV and Collection shortcut (PR 2)
 

@@ -405,6 +405,15 @@ type AppInstallCardDismissedEvent = {
   platform: AppInstallPlatform
 }
 
+/** The player downloaded an export of their data: which sections, in which format, and where they
+ *  opened it from. Never any of the exported values. */
+type DataExportedEvent = {
+  type: "data_exported"
+  sections: string[]
+  format: "json" | "csv"
+  source: "accountMenu" | "collection"
+}
+
 /** A roster snapshot was taken from Collection (never its name); `fromLastSync` when it used the
  *  stored roster after the fresh sync failed. */
 type RosterSnapshotTakenEvent = {
@@ -579,6 +588,7 @@ export type AnalyticsEvent =
   | AppInstallGuideOpenedEvent
   | AppInstallPromptAnsweredEvent
   | AppInstallCardDismissedEvent
+  | DataExportedEvent
   | RosterSnapshotTakenEvent
   | RosterCompareOpenedEvent
   | RosterCompareMetricSelectedEvent

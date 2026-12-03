@@ -148,7 +148,7 @@ The Campaign progress section SHALL list one row per campaign the player has pro
 
 #### Scenario: Standard campaign
 
-- **WHEN** the player's highest completed battle in a 75-battle campaign has index 49
+- **WHEN** the player's highest completed battle in a 75-battle campaign has index 50 (the frontier battle, so 50 battles before it are cleared)
 - **THEN** its row shows battles completed 50, battles total 75 and percent 67
 
 ### Requirement: CSV export writes one table per file
