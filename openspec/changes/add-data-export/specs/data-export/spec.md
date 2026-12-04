@@ -29,7 +29,7 @@ The Export data dialog SHALL let the player tick any of six sections (Collection
 
 ### Requirement: The dialog says what the download will be
 
-Below the format choice the dialog SHALL state the file it will produce: "One .json file" for JSON, "One .csv file" when the ticked sections yield one CSV table, and "A .zip with N .csv files" when they yield several.
+Below the format choice the dialog SHALL state the file it will produce: "One .json file" for JSON, "One .csv file" when the ticked sections yield one CSV table, and "A .zip with N .csv files" when they yield several. With nothing ticked there SHALL be no hint.
 
 #### Scenario: Several CSV tables
 
@@ -66,7 +66,7 @@ Collection, Inventory and Campaign progress SHALL be disabled and unticked when 
 
 ### Requirement: An export is complete or not downloaded
 
-The export SHALL download only when every ticked section loaded. If any ticked section fails to load, nothing SHALL download, the dialog SHALL stay open, the failed section SHALL say under its checkbox that it could not be loaded, and the dialog SHALL show the shared read-failure message with Retry. While a section loads, its count line SHALL show a skeleton line. While server sections load, the export button SHALL show a busy state and ignore repeat presses.
+The export SHALL download only when every ticked section loaded. If any ticked section fails to load, nothing SHALL download, the dialog SHALL stay open, the failed section SHALL say under its checkbox that it could not be loaded, and the dialog SHALL show the shared read-failure message with Retry. While a section loads, its count line SHALL show a skeleton line. While server sections load, the export button SHALL show a busy state and ignore repeat presses. While a file is being built and saved, Cancel SHALL be disabled and dismissing the dialog SHALL do nothing, so a closed dialog never finishes an export. On the iOS home-screen app, when the share sheet refuses to open because the press no longer counts as a gesture, the dialog SHALL stay open and ask the player to press Export data again.
 
 #### Scenario: Teams fail to load
 

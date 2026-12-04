@@ -22,10 +22,11 @@ import {
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
+  SegmentedControl,
 } from "@/shared/ui"
 
 import { exportSections, toggleSection } from "../model/export-sections"
-import type { ExportSection } from "../model/export-sections"
+import type { ExportFormat, ExportSection } from "../model/export-sections"
 import { useExportDialog } from "../model/use-export-dialog"
 import type { ExportSource } from "../model/use-export-dialog"
 import { useSectionCountText } from "../model/use-section-count-text"
@@ -80,6 +81,12 @@ function ExportDataDialogContent({
   const countText = useSectionCountText(dialog.counts)
   const sectionLabel = (section: ExportSection) =>
     t(`dataExport.sections.${section}`)
+  // While a file is being built and saved the dialog stays open, so a closed dialog never finishes
+  // an export (or closes one opened again since).
+  const close = (next: boolean) => {
+    if (!next && dialog.exporting) return
+    onOpenChange(next)
+  }
   const syncedAgo = formatRelativeTime(
     dialog.rosterSyncedAt ? Date.parse(dialog.rosterSyncedAt) : null,
     i18n.language
@@ -88,7 +95,7 @@ function ExportDataDialogContent({
   return (
     <ResponsiveDialog
       data-testid="export-data-dialog"
-      onOpenChange={onOpenChange}
+      onOpenChange={close}
       open
       width="narrow"
     >
@@ -164,21 +171,51 @@ function ExportDataDialogContent({
             })}
           </FieldGroup>
         </FieldSet>
-        <p className="text-sm text-muted-foreground" data-testid="export-hint">
-          {t("dataExport.hint.json")}
-        </p>
+        <div className="flex flex-col gap-2">
+          <SegmentedControl<ExportFormat>
+            label={t("dataExport.formatLabel")}
+            onValueChange={dialog.setFormat}
+            options={[
+              { value: "json", label: t("dataExport.formats.json") },
+              { value: "csv", label: t("dataExport.formats.csv") },
+            ]}
+            testId="export-format"
+            value={dialog.format}
+          />
+          {/* With nothing ticked there is no file to describe. */}
+          {dialog.ticked.length > 0 ? (
+            <p
+              className="text-sm text-muted-foreground"
+              data-testid="export-hint"
+            >
+              {dialog.format === "json"
+                ? t("dataExport.hint.json")
+                : dialog.csvTableCount === 1
+                  ? t("dataExport.hint.csvOne")
+                  : t("dataExport.hint.csvZip", {
+                      count: dialog.csvTableCount,
+                    })}
+            </p>
+          ) : null}
+        </div>
         {dialog.errors.length > 0 ? (
           <LocalReadFailure retry={dialog.retry} />
         ) : null}
       </ResponsiveDialogBody>
       <ResponsiveDialogFooter>
-        <Button onClick={() => onOpenChange(false)} variant="outline">
+        <Button
+          disabled={dialog.exporting}
+          onClick={() => close(false)}
+          variant="outline"
+        >
           {t("dataExport.cancel")}
         </Button>
         <Button
           aria-busy={dialog.loading || undefined}
           disabled={!dialog.canExport}
-          onClick={dialog.exportData}
+          onClick={() => {
+            void dialog.exportData()
+          }}
         >
           {dialog.loading ? <Spinner /> : null}
           {t("dataExport.export")}

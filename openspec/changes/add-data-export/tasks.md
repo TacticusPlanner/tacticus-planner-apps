@@ -22,21 +22,21 @@
 
 ## 3. CSV and Collection shortcut (PR 2)
 
-- [ ] 3.1 CSV writer: table definitions for `units`, `upgrades`, `equipment`, `resources`, `goals`, `projects`, `teams`, `campaigns`; RFC 4180 quoting, BOM, `; ` list joins and the formula guard; verify `export-csv.test.ts` covers the comma/quote/newline note, `=HYPERLINK("x")` and -3.
-- [ ] 3.2 Add `fflate`, zip several tables via dynamic import, single table as `.csv`; verify `export-file.test.ts` covers the Collection + Inventory zip contents and the dialog hint "A .zip with N .csv files".
-- [ ] 3.3 CSV column headers translated in en, de, es and fr; verify every locale has the same keys.
-- [ ] 3.4 Collection "Export" button in the Find slot after Snapshots, signed-in only, opening the dialog with only Collection and not persisting the choice; verify `collection-page.test.tsx` covers the three `player-collection` scenarios.
-- [ ] 3.5 iOS standalone fallback through `navigator.share` when files can be shared; verify with a unit test of the branch.
+- [x] 3.1 CSV writer: table definitions for `units`, `upgrades`, `equipment`, `resources`, `goals`, `projects`, `teams`, `campaigns`; RFC 4180 quoting, BOM, `; ` list joins and the formula guard; verify `export-csv.test.ts` covers the comma/quote/newline note, `=HYPERLINK("x")` and -3.
+- [x] 3.2 Add `fflate`, zip several tables via dynamic import, single table as `.csv`; verify `export-download.test.ts` covers the Collection + Inventory zip contents and the dialog hint "A .zip with N .csv files".
+- [x] 3.3 CSV column headers translated in en, de, es and fr; verify every locale has the same keys.
+- [x] 3.4 Collection "Export" button in the Find slot after Snapshots, signed-in only, opening the dialog with only Collection and not persisting the choice; verify `collection-page.test.tsx` covers opening and signed out, and `export-data-dialog.test.tsx` that the account menu's choice is kept.
+- [x] 3.5 iOS standalone fallback through `navigator.share` when files can be shared; verify with a unit test of the branch.
 
 ## 4. Desktop verification (at or above 768px)
 
-- [ ] 4.1 On the local stack with the test account (synced roster, goals, a project, teams), open Export data from the account menu at 1440px, export JSON and a CSV zip, and check the files open (JSON parses; CSVs open in a spreadsheet with accents intact).
-- [ ] 4.2 Open Export from the Collection page at 1440px and check only Collection is ticked and the account menu choice is unchanged afterwards.
+- [x] 4.1 On the local stack with the test account (synced roster, goals, a project, teams), open Export data from the account menu at 1440px, export JSON and a CSV zip, and check the files open (JSON parses; CSVs open in a spreadsheet with accents intact).
+- [x] 4.2 Open Export from the Collection page at 1440px and check only Collection is ticked and the account menu choice is unchanged afterwards.
 
 ## 5. Mobile verification (below 768px)
 
-- [ ] 5.1 In a 390px same-origin iframe, open Export data from the mobile account drawer and check the full-screen sheet, footer buttons and that the export downloads.
-- [ ] 5.2 In the same iframe, check the Collection Export button fits the Find row without horizontal scroll at 420px.
+- [x] 5.1 In a 390px same-origin iframe, open Export data from the mobile account drawer and check the full-screen sheet, footer buttons and that the export downloads.
+- [x] 5.2 In the same iframe, check the Collection Export button fits the Find row without horizontal scroll at 420px.
 
 ## 6. Gates
 

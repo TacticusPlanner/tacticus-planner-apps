@@ -61,6 +61,7 @@ import {
   CollectionRosterList,
   CollectionRosterTiers,
 } from "./collection-roster"
+import { CollectionExportButton } from "./collection-export-button"
 import { CollectionSelectBar } from "./collection-select-bar"
 import { CollectionToolbar } from "./collection-toolbar"
 import { SnapshotsMenu } from "./compare/compare-bar"
@@ -271,6 +272,7 @@ export function CollectionPage() {
                 onTake={() => setTakeOpen(true)}
                 onManage={() => setManageOpen(true)}
               />
+              <CollectionExportButton rosterAvailable={rosterAvailable} />
             </>
           ) : null
         }
