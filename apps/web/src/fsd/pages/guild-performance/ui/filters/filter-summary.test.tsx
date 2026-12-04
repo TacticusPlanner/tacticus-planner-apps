@@ -102,6 +102,32 @@ describe("FilterSummary", () => {
     })
   })
 
+  it("names every pick of a counted chip on focus, and a tap still removes it", async () => {
+    const onChange = vi.fn()
+    const bosses = [
+      { bossId: "magnus", difficulty: "Legendary" as const },
+      { bossId: "magnus", difficulty: "Mythic" as const },
+      { bossId: "mortarion", difficulty: "Mythic" as const },
+    ]
+    render(
+      <FilterSummary
+        appliedBosses={bosses}
+        base={DEFAULT_FILTER}
+        filter={{ ...DEFAULT_FILTER, bosses }}
+        onChange={onChange}
+      />
+    )
+
+    const chip = screen.getByTestId("gp-filter-chip-bosses")
+    expect(chip).toHaveTextContent('guildPerformance:summary.picks:{"count":3}')
+    await userEvent.tab()
+    const hint = await screen.findAllByTestId("gp-filter-chip-bosses-hint")
+    expect(hint[0]).toHaveTextContent("Magnus")
+    expect(hint[0]).toHaveTextContent("Mortarion")
+    await userEvent.click(chip)
+    expect(onChange).toHaveBeenCalledWith(DEFAULT_FILTER)
+  })
+
   it("removing a chip goes back to the guild's default", async () => {
     const onChange = vi.fn()
     const base = { ...DEFAULT_FILTER, encounters: "All" as const }

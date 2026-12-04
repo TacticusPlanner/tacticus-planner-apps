@@ -69,6 +69,7 @@ import {
   LoadFailure,
   NoAccess,
   NoBossPicked,
+  NoHitsInSeason,
   NoSeasonYet,
   PerformanceSkeleton,
   UnconfirmedBanner,
@@ -207,6 +208,9 @@ export function GuildPerformanceLayout() {
         season={view.season === "latest" ? null : view.season}
       />
     )
+  } else if (summary.availableBosses.length === 0) {
+    // The API lists every boss the season has a hit on, whatever the filter: none means no hits yet.
+    body = <NoHitsInSeason season={summary.season} />
   } else if (view.filter.bosses !== null && view.filter.bosses.length === 0) {
     body = (
       <NoBossPicked
@@ -357,12 +361,16 @@ function PerformanceToolbar({
                 <SelectValue placeholder={t("toolbar.seasonLoading")} />
               </SelectTrigger>
               <SelectContent position="popper">
-                {(summary?.seasons ?? []).map((season) => (
+                {(summary?.seasons ?? []).map((season, index) => (
                   <SelectItem key={season.season} value={String(season.season)}>
                     {t(
                       season.final
                         ? "toolbar.seasonFinal"
-                        : "toolbar.seasonLive",
+                        : // Newest first: only the newest season can be live. An older one stays
+                          // unfinished until the API reads it once more after it ended.
+                          index === 0
+                          ? "toolbar.seasonLive"
+                          : "toolbar.seasonEnded",
                       {
                         season: season.season,
                       }

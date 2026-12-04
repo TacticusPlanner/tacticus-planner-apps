@@ -5,6 +5,7 @@
     "seasonLoading": "Cargando temporadas",
     "seasonLive": "Temporada {{season}} · En curso",
     "seasonFinal": "Temporada {{season}} · Finalizada",
+    "seasonEnded": "Temporada {{season}} · Terminada",
     "updated": "Actualizado {{time}}",
     "refresh": "Actualizar los datos de la incursión"
   },
@@ -54,6 +55,10 @@
     "noSeason": {
       "title": "Aún no hay datos de la incursión",
       "body": "Los golpes aparecen aquí tras la primera actualización de la incursión de {{guild}}. Los líderes y colíderes pueden actualizar desde la barra de herramientas."
+    },
+    "noHits": {
+      "title": "Aún no hay golpes en la temporada {{season}}",
+      "body": "Los golpes aparecen aquí cuando el gremio ataca y se actualizan los datos de la incursión. Elige otra temporada en la barra de herramientas para ver resultados anteriores."
     },
     "noAccess": {
       "title": "No tienes acceso a los datos de la incursión",
@@ -115,7 +120,7 @@
       "Exclude": "Sin golpes de gracia"
     },
     "parts": {
-      "loop": "jefes del bucle",
+      "loop": "los 5 jefes más altos golpeados",
       "bosses": "jefes {{rarities}}",
       "encounters": {
         "Boss": "jefe",
