@@ -5,6 +5,19 @@ import { formatGoalRemainingText } from "./goal-remaining-text"
 const t = (key: string, opts?: Record<string, unknown>) =>
   opts ? `${key}:${JSON.stringify(opts)}` : key
 
+const upgradeProgress = (
+  materials: { owned: number | null; quantity: number }[]
+) =>
+  ({
+    kind: "Upgrade",
+    ratio: null,
+    materials: materials.map((material, index) => ({
+      upgradeId: `upg-${index}`,
+      label: `Upgrade ${index}`,
+      ...material,
+    })),
+  }) as never
+
 describe("formatGoalRemainingText", () => {
   it("formats a level requirement as remaining levels only, when no remainingXp is known", () => {
     const text = formatGoalRemainingText(
@@ -167,5 +180,65 @@ describe("formatGoalRemainingText", () => {
       0
     )
     expect(text).toBe("goals.overview.remainingText.coveredByEarlierGoal")
+  })
+
+  describe("Upgrade goals (#939)", () => {
+    const grossNeed = {
+      upgrades: [{ upgradeId: "upg-medal", count: 54 }],
+      shardId: null,
+      shards: 0,
+      mythicShards: 0,
+      orbsByType: {},
+      upgradeSlotsRemaining: null,
+    } as never
+
+    it("counts only the pieces still needed, not the goal's total", () => {
+      const text = formatGoalRemainingText(
+        t as never,
+        "en",
+        upgradeProgress([{ owned: 49, quantity: 54 }]),
+        grossNeed,
+        120
+      )
+      expect(text).toBe(
+        'goals.overview.remaining.upgrades:{"count":5} · goals.overview.remaining.energy:{"energy":120}'
+      )
+    })
+
+    it("caps each material at its own need, so a surplus never covers another", () => {
+      const text = formatGoalRemainingText(
+        t as never,
+        "en",
+        upgradeProgress([
+          { owned: 40, quantity: 10 },
+          { owned: 1, quantity: 4 },
+        ]),
+        grossNeed,
+        undefined
+      )
+      expect(text).toBe('goals.overview.remaining.upgrades:{"count":3}')
+    })
+
+    it("drops the upgrade count once every material is owned", () => {
+      const text = formatGoalRemainingText(
+        t as never,
+        "en",
+        upgradeProgress([{ owned: 54, quantity: 54 }]),
+        grossNeed,
+        undefined
+      )
+      expect(text).toBeNull()
+    })
+
+    it("falls back to the goal's need while the inventory hasn't loaded", () => {
+      const text = formatGoalRemainingText(
+        t as never,
+        "en",
+        upgradeProgress([{ owned: null, quantity: 54 }]),
+        grossNeed,
+        undefined
+      )
+      expect(text).toBe('goals.overview.remaining.upgrades:{"count":54}')
+    })
   })
 })
