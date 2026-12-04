@@ -48,17 +48,6 @@ function runDate(
 }
 
 /**
- * Whether a child's flag, if it names one, is on. Generic so the check still type-checks (and lints) while
- * `FeatureFlag` is `never` because no feature is hidden.
- */
-function isFlagOn<Flag extends string>(
-  flag: Flag | undefined,
-  enabledFlags: readonly Flag[]
-): boolean {
-  return flag === undefined || enabledFlags.includes(flag)
-}
-
-/**
  * `navItems` with each section's `dynamicChildren` resolved (design D1). For `legendaryEvents`
  * the static All events child comes first, then every catalog event in hub order (active,
  * upcoming, archived), each described by its lifecycle; while the catalog read is pending or
@@ -111,7 +100,9 @@ export function useNavItems(): NavItem[] {
       navItems.map((item) => {
         const children = item.children?.filter(
           (child) =>
-            isFlagOn(child.featureFlag, enabledFlags) &&
+            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- FeatureFlag is `never` while no flag is defined; this check is the extension point for the next one.
+            (child.featureFlag === undefined ||
+              enabledFlags.includes(child.featureFlag)) &&
             !stableHiddenPaths.includes(child.path)
         )
         return item.dynamicChildren === "legendaryEvents"
