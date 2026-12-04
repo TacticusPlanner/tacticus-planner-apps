@@ -2,12 +2,13 @@ import type { UserJotTokenContext } from "@/entities/account"
 import { isRunningInstalled } from "@/widgets/app-install"
 
 /**
- * Where the widget opens, as the v3 SDK's `open()` accepts it: a screen, one changelog post
+ * Where the widget opens, as the v3 SDK's `open()` accepts it: a screen (Notifications lists replies
+ * and status changes on the user's own posts), one changelog post
  * (`updateId`), one feedback request (`submissionId`), or the submit form (`compose`). The SDK
  * rejects a target that names both a request and the form, so the union keeps them apart.
  */
 export type UserJotOpenTarget =
-  | { to: "home" | "roadmap" | "updates" }
+  | { to: "home" | "roadmap" | "updates" | "notifications" }
   | { to: "updates"; updateId: string }
   | { to: "feedback" }
   | { to: "feedback"; submissionId: string }

@@ -177,7 +177,7 @@
       "apiKeyDescription": "You already have a key from api.tacticusgame.com, or you can grab one now.",
       "v1Name": "Import from V1",
       "v1Badge": "Recommended if you used V1",
-      "v1Description": "Sign in with your old planner login. Brings across your API key, goals, Legendary Event teams, and Onslaught and campaign progress."
+      "v1Description": "Sign in with your old planner login. Brings across your API key, goals, Legendary Event teams, and Onslaught and campaign progress. Nothing in V1 changes."
     },
     "signUp": {
       "apiKeyLabel": "Tacticus API key",
@@ -221,7 +221,7 @@
       },
       "import": {
         "title": "Import from V1",
-        "description": "Your V1 password is used once and never saved."
+        "description": "Your V1 password is used once and never saved. Nothing in V1 changes."
       },
       "name": {
         "title": "Choose your planner name",
@@ -339,7 +339,8 @@
       "recentHeading": "Recent",
       "createGoalFor": "Create goal for {{name}}",
       "createGoalForDescription": "Open the new goal form with this unit selected",
-      "findInCollection": "Find “{{query}}” in Collection"
+      "findInCollection": "Find “{{query}}” in Collection",
+      "whatsNewDescription": "Read the changelog for each release"
     },
     "breadcrumb": "Breadcrumb"
   },
@@ -926,6 +927,12 @@
       "title": "Help shape V2",
       "body": "Tell us what keeps you on V1, what works in V2, and what we should fix first. Takes 5–10 minutes.",
       "open": "Take the survey",
+      "dismiss": "Dismiss"
+    },
+    "whatsNew": {
+      "title": "What's new",
+      "released": "Released {{date}}",
+      "open": "Read the full changelog",
       "dismiss": "Dismiss"
     },
     "promoCode": {
@@ -2574,7 +2581,7 @@
     "button": "Feedback",
     "send": "Send feedback",
     "roadmap": "Roadmap",
-    "changelog": "Changelog",
+    "changelog": "What's new",
     "section": "Help & feedback"
   },
   "theme": {
@@ -2642,7 +2649,7 @@
       },
       "feedback": {
         "title": "Send feedback",
-        "content": "Share feedback or ideas with the button next to your account. The public board link stays in the page header."
+        "content": "Send feedback and see what's new with the button next to your account. The public board link stays in the page header."
       }
     },
     "overview": {

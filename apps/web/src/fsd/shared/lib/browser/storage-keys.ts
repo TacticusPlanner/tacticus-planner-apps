@@ -60,6 +60,7 @@ export const preferenceRecords = {
     "guildWarApiNotice",
     "v2SurveyDec2026",
     "promoCodes",
+    "whatsNewUpdate",
   ],
 } as const
 

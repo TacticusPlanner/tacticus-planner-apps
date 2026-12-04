@@ -6,10 +6,16 @@
     "getStarted": "Get started, it's free",
     "browseLibrary": "Browse the library",
     "trust": {
+      "signIn": "Sign in with Google or email",
       "apiKey": "Syncs via Tacticus API key",
       "mobile": "Works on phone",
       "openSource": "Open source"
     }
+  },
+  "comingFromV1": {
+    "title": "Coming from V1?",
+    "body": "Create a new sign-in with Google or an email (no Microsoft account needed). During setup, choose “Import from V1” to bring over your API key, goals and teams. V1 stays exactly as it is.",
+    "whatGetsImported": "What gets imported"
   },
   "preview": {
     "title": "Today's plan · example",

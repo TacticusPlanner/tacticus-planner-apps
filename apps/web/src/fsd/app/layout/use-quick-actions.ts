@@ -5,6 +5,7 @@ import {
   LogIn,
   LogOut,
   MessageSquareText,
+  Newspaper,
   PlusCircle,
   FolderPlus,
   RefreshCw,
@@ -130,6 +131,10 @@ export function useQuickActions({
       }
     )
   }
+  const feedbackUnavailable =
+    feedbackStatus === "failed"
+      ? t("nav.quickActions.feedbackUnavailable")
+      : undefined
   entries.push({
     action: {
       id: "feedback",
@@ -137,10 +142,7 @@ export function useQuickActions({
       label: t("nav.quickActions.feedbackLabel"),
       description: t("nav.quickActions.feedbackDescription"),
       keywords: [],
-      disabledReason:
-        feedbackStatus === "failed"
-          ? t("nav.quickActions.feedbackUnavailable")
-          : undefined,
+      disabledReason: feedbackUnavailable,
     },
     run: () => openFeedback({ to: "feedback" }),
   })
@@ -151,15 +153,25 @@ export function useQuickActions({
       label: t("nav.quickActions.reportBugLabel"),
       description: t("nav.quickActions.reportBugDescription"),
       keywords: ["bug", "problem", "issue", "broken", "error"],
-      disabledReason:
-        feedbackStatus === "failed"
-          ? t("nav.quickActions.feedbackUnavailable")
-          : undefined,
+      disabledReason: feedbackUnavailable,
       // Send feedback covers it at rest; the widget's form is one tap away from there.
       searchOnly: true,
     },
     // Straight to the submit form, not the widget's home.
     run: () => openFeedback({ to: "feedback", compose: true }),
+  })
+  entries.push({
+    action: {
+      id: "whatsNew",
+      icon: Newspaper,
+      label: t("feedback.changelog"),
+      description: t("nav.quickActions.whatsNewDescription"),
+      keywords: ["changelog", "updates", "release notes", "patch notes"],
+      disabledReason: feedbackUnavailable,
+      searchOnly: true,
+    },
+    // The full list of changelog posts, whatever the unread dot says.
+    run: () => openFeedback({ to: "updates" }),
   })
   if (hasPageTour) {
     entries.push({

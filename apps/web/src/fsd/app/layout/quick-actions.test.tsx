@@ -105,6 +105,7 @@ describe("useQuickActions", () => {
       "sync",
       "feedback",
       "reportBug",
+      "whatsNew",
       "tourPage",
       "switchTheme",
       "accountSettings",
@@ -113,7 +114,13 @@ describe("useQuickActions", () => {
     // Listed only when searched for, so the resting list stays short.
     expect(
       result.current.actions.filter((a) => a.searchOnly).map((a) => a.id)
-    ).toEqual(["reportBug", "switchTheme", "accountSettings", "signOut"])
+    ).toEqual([
+      "reportBug",
+      "whatsNew",
+      "switchTheme",
+      "accountSettings",
+      "signOut",
+    ])
     expect(
       result.current.actions.every((a) => !hasNode(a.disabledReason))
     ).toBe(true)
@@ -128,6 +135,7 @@ describe("useQuickActions", () => {
       "signUp",
       "feedback",
       "reportBug",
+      "whatsNew",
       "switchTheme",
     ])
   })
@@ -231,6 +239,15 @@ describe("useQuickActions", () => {
       to: "feedback",
       compose: true,
     })
+  })
+
+  it("opens the changelog list from What's new", () => {
+    const { result } = setup()
+
+    result.current.select("whatsNew")
+    act(() => result.current.flush())
+
+    expect(userJot.open).toHaveBeenCalledWith({ to: "updates" })
   })
 
   it("switches to the theme opposite the one showing", () => {

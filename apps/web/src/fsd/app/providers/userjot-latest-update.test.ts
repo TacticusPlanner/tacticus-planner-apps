@@ -61,12 +61,13 @@ describe("changelogTarget", () => {
     expect(changelogTarget(false, "upd_2", null)).toEqual({ to: "home" })
   })
 
-  it.each([
-    ["an unknown newest post", true, null, null],
-    ["the newest post already opened from here", true, "upd_2", "upd_2"],
-  ])("opens the Updates list with %s", (_, hasUnread, latest, lastOpened) => {
-    expect(changelogTarget(hasUnread, latest, lastOpened)).toEqual({
-      to: "updates",
+  it("opens the Updates list when the newest post is unknown", () => {
+    expect(changelogTarget(true, null, null)).toEqual({ to: "updates" })
+  })
+
+  it("opens Notifications once the newest post was already opened from here", () => {
+    expect(changelogTarget(true, "upd_2", "upd_2")).toEqual({
+      to: "notifications",
     })
   })
 })
@@ -83,7 +84,7 @@ describe("resolveChangelogTarget", () => {
     expect(fetchImpl).not.toHaveBeenCalled()
   })
 
-  it("opens the newest post once, then the list while the dot stays lit", async () => {
+  it("opens the newest post once, then Notifications while the dot stays lit", async () => {
     const fetchImpl = feed({ items: [{ id: "upd_1" }] })
 
     await expect(
@@ -96,7 +97,7 @@ describe("resolveChangelogTarget", () => {
     await expect(
       resolveChangelogTarget(true, "proj", fetchImpl)
     ).resolves.toEqual({
-      to: "updates",
+      to: "notifications",
     })
   })
 

@@ -6,10 +6,16 @@
     "getStarted": "Empieza gratis",
     "browseLibrary": "Explorar la biblioteca",
     "trust": {
+      "signIn": "Inicia sesión con Google o con tu correo",
       "apiKey": "Se sincroniza con tu clave API de Tacticus",
       "mobile": "Funciona en el móvil",
       "openSource": "Código abierto"
     }
+  },
+  "comingFromV1": {
+    "title": "¿Vienes de la V1?",
+    "body": "Crea un nuevo inicio de sesión con Google o con un correo (no necesitas una cuenta de Microsoft). Durante la configuración, elige «Importar desde V1» para traer tu clave de API, tus objetivos y tus equipos. La V1 se queda tal como está.",
+    "whatGetsImported": "Qué se importa"
   },
   "preview": {
     "title": "Plan de hoy · ejemplo",

@@ -128,6 +128,7 @@ describe("UserJotProvider", () => {
 
   afterEach(() => {
     delete window.uj
+    localStorage.clear()
     document.head
       .querySelectorAll('script[src*="userjot"]')
       .forEach((script) => script.remove())
@@ -243,6 +244,7 @@ describe("UserJotProvider", () => {
       new URLSearchParams("tab=raids"),
       { replace: true }
     )
+    expect(localStorage.getItem("tp.userjot.lastOpenedUpdateId")).toBe("upd_1")
   })
 
   it("opens a feedback request from a deep link", () => {
