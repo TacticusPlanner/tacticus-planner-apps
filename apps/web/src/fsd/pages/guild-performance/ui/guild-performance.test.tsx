@@ -367,6 +367,37 @@ describe("Guild Performance shell", () => {
     expect(await screen.findByTestId("gp-no-season")).toBeInTheDocument()
   })
 
+  it("says a season has no hits yet instead of showing empty pages", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    api.summary.mockResolvedValue(
+      summary({
+        filter: { ...summary().filter, bosses: [] },
+        availableBosses: [],
+      })
+    )
+    renderAt("/guild/raid/leaderboard")
+
+    expect(await screen.findByTestId("gp-no-hits")).toHaveTextContent(
+      "state.noHits.title"
+    )
+    // The toolbar stays, so another season can be picked.
+    expect(screen.getByTestId("guild-performance")).toBeInTheDocument()
+  })
+
+  it("keeps the confirmation warning above a season without hits", async () => {
+    api.guild.mockResolvedValue(guild("GuildAggregates"))
+    api.summary.mockResolvedValue(
+      summary({
+        filter: { ...summary().filter, bosses: [] },
+        availableBosses: [],
+      })
+    )
+    renderAt("/guild/raid/damage")
+
+    expect(await screen.findByTestId("gp-no-hits")).toBeInTheDocument()
+    expect(screen.getByTestId("gp-unconfirmed")).toBeInTheDocument()
+  })
+
   it("asks to reset when no boss is picked", async () => {
     api.guild.mockResolvedValue(guild("WholeGuild"))
     renderAt("/guild/raid/damage?bosses=")
@@ -704,6 +735,31 @@ describe("Shell scenarios", () => {
       "toolbar.seasonFinal",
     ])
     expect(options[0]).toHaveAttribute("aria-selected", "true")
+  })
+
+  it("marks only the newest season live while an ended one is not final yet", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    api.summary.mockResolvedValue(
+      summary({
+        seasons: [
+          { season: 115, final: false },
+          { season: 114, final: false },
+          { season: 113, final: true },
+        ],
+      })
+    )
+    renderAt("/guild/raid/damage")
+
+    await screen.findByTestId("gp-dmg-totals")
+    await userEvent.click(
+      screen.getByRole("combobox", { name: "toolbar.season" })
+    )
+    const options = await screen.findAllByRole("option")
+    expect(options.map((option) => option.textContent)).toEqual([
+      "toolbar.seasonLive",
+      "toolbar.seasonEnded",
+      "toolbar.seasonFinal",
+    ])
   })
 
   it("refreshes the raid and reads the figures again for a leader", async () => {

@@ -1,6 +1,12 @@
+import { Fragment } from "react"
 import { useTranslation } from "react-i18next"
 import { X } from "lucide-react"
 import { Pressable } from "@workspace/ui/components/pressable"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 
 import type {
   GuildRaidBossPick,
@@ -33,9 +39,21 @@ export function FilterSummary({
   const rarity = (difficulty: GuildRaidDifficulty) =>
     t(`progression:rarities.${difficulty}`, { defaultValue: difficulty })
 
-  const chips: { key: string; label: string; clear: () => void }[] = []
+  const chips: {
+    key: string
+    label: string
+    /** The chip's full content when its label only counts it, one line each. */
+    hint?: string[]
+    clear: () => void
+  }[] = []
   if (!sameBosses(filter.bosses, base.bosses)) {
     const picks = filter.bosses
+    const names = (picks ?? []).map((pick) =>
+      t("guildPerformance:summary.pick", {
+        boss: display.name(pick.bossId),
+        rarity: rarity(pick.difficulty),
+      })
+    )
     chips.push({
       key: "bosses",
       label:
@@ -44,15 +62,9 @@ export function FilterSummary({
           : picks.length === 0
             ? t("guildPerformance:summary.noBosses")
             : picks.length <= 2
-              ? picks
-                  .map((pick) =>
-                    t("guildPerformance:summary.pick", {
-                      boss: display.name(pick.bossId),
-                      rarity: rarity(pick.difficulty),
-                    })
-                  )
-                  .join(", ")
+              ? names.join(", ")
               : t("guildPerformance:summary.picks", { count: picks.length }),
+      hint: names.length > 2 ? names : undefined,
       clear: () => onChange({ ...filter, bosses: base.bosses }),
     })
   }
@@ -83,7 +95,8 @@ export function FilterSummary({
       appliedBosses.some((pick) => pick.difficulty === difficulty)
     ).map(rarity)
     const parts = [
-      // The automatic pick is the loop (the season's five highest sets), not a set of rarities.
+      // The automatic pick is the five highest sets the guild hit (the loop once it gets there), not a set of
+      // rarities.
       base.bosses === null
         ? t("guildPerformance:summary.parts.loop")
         : t("guildPerformance:summary.parts.bosses", {
@@ -108,20 +121,40 @@ export function FilterSummary({
       className="flex flex-wrap items-center gap-2"
       data-testid="gp-filter-summary"
     >
-      {chips.map((chip) => (
-        <Pressable
-          aria-label={t("guildPerformance:summary.remove", {
-            filter: chip.label,
-          })}
-          className="inline-flex items-center gap-1 rounded-full border border-primary bg-primary/10 px-2.5 py-0.5 text-sm pointer-coarse:py-2"
-          key={chip.key}
-          onClick={chip.clear}
-          type="button"
-        >
-          {chip.label}
-          <X aria-hidden className="size-icon-sm" />
-        </Pressable>
-      ))}
+      {chips.map((chip) => {
+        const button = (
+          <Pressable
+            aria-label={t("guildPerformance:summary.remove", {
+              // Keep the visible text first so speech input can target it.
+              filter: chip.hint
+                ? `${chip.label}: ${chip.hint.join(", ")}`
+                : chip.label,
+            })}
+            className="inline-flex items-center gap-1 rounded-full border border-primary bg-primary/10 px-2.5 py-0.5 text-sm pointer-coarse:py-2"
+            data-testid={`gp-filter-chip-${chip.key}`}
+            onClick={chip.clear}
+            type="button"
+          >
+            {chip.label}
+            <X aria-hidden className="size-icon-sm" />
+          </Pressable>
+        )
+        // A counted chip ("5 picks") names what it counts on hover and focus; a tap still removes it.
+        return chip.hint ? (
+          <Tooltip key={chip.key}>
+            <TooltipTrigger asChild>{button}</TooltipTrigger>
+            <TooltipContent data-testid={`gp-filter-chip-${chip.key}-hint`}>
+              <ul>
+                {chip.hint.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </TooltipContent>
+          </Tooltip>
+        ) : (
+          <Fragment key={chip.key}>{button}</Fragment>
+        )
+      })}
     </div>
   )
 }

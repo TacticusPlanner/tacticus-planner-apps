@@ -5,6 +5,7 @@
     "seasonLoading": "Chargement des saisons",
     "seasonLive": "Saison {{season}} · En cours",
     "seasonFinal": "Saison {{season}} · Terminée",
+    "seasonEnded": "Saison {{season}} · Finie",
     "updated": "Mis à jour {{time}}",
     "refresh": "Actualiser les données du raid"
   },
@@ -54,6 +55,10 @@
     "noSeason": {
       "title": "Pas encore de données de raid",
       "body": "Les frappes apparaissent ici après la première actualisation du raid pour {{guild}}. Les chefs et co-chefs peuvent actualiser depuis la barre d’outils."
+    },
+    "noHits": {
+      "title": "Pas encore de frappes pour la saison {{season}}",
+      "body": "Les frappes apparaissent ici dès que la guilde attaque et que les données du raid sont actualisées. Choisissez une autre saison dans la barre d’outils pour voir les résultats précédents."
     },
     "noAccess": {
       "title": "Vous n’avez pas accès aux données du raid",
@@ -115,7 +120,7 @@
       "Exclude": "Sans coups de grâce"
     },
     "parts": {
-      "loop": "boss de la boucle",
+      "loop": "les 5 boss frappés les plus avancés",
       "bosses": "boss {{rarities}}",
       "encounters": {
         "Boss": "boss",
