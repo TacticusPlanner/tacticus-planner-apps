@@ -927,6 +927,15 @@
       "body": "Cuéntanos qué te mantiene en la V1, qué funciona en la V2 y qué deberíamos arreglar primero. Lleva entre 5 y 10 minutos.",
       "open": "Responder la encuesta",
       "dismiss": "Descartar"
+    },
+    "promoCode": {
+      "title": "Código promocional del juego",
+      "body": "Canjea este código en Tacticus.",
+      "bodyUntil": "Canjea este código en Tacticus antes del {{date}}.",
+      "copy": "Copiar código",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar",
+      "dismiss": "Descartar código promocional"
     }
   },
   "guild": {

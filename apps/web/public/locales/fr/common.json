@@ -927,6 +927,15 @@
       "body": "Dites-nous ce qui vous retient sur la V1, ce qui fonctionne dans la V2 et ce que nous devrions corriger en priorité. Comptez 5 à 10 minutes.",
       "open": "Répondre au sondage",
       "dismiss": "Masquer"
+    },
+    "promoCode": {
+      "title": "Code promo du jeu",
+      "body": "Utilisez ce code dans Tacticus.",
+      "bodyUntil": "Utilisez ce code dans Tacticus avant le {{date}}.",
+      "copy": "Copier le code",
+      "copied": "Copié",
+      "copyFailed": "Copie impossible",
+      "dismiss": "Masquer le code promo"
     }
   },
   "guild": {
