@@ -115,6 +115,24 @@ describe("saveExportFile", () => {
     ).resolves.toBe("cancelled")
   })
 
+  it("asks for another press when the share sheet needs a fresh gesture", async () => {
+    const share = vi
+      .fn()
+      .mockRejectedValue(new DOMException("no gesture", "NotAllowedError"))
+    await expect(
+      saveExportFile(file, { standalone: true, share, canShare: () => true })
+    ).resolves.toBe("needsTap")
+    expect(downloadBlob).not.toHaveBeenCalled()
+  })
+
+  it("rethrows any other share failure", async () => {
+    const error = new TypeError("bad data")
+    const share = vi.fn().mockRejectedValue(error)
+    await expect(
+      saveExportFile(file, { standalone: true, share, canShare: () => true })
+    ).rejects.toBe(error)
+  })
+
   it("falls back to the link when the app cannot share files", async () => {
     await saveExportFile(file, {
       standalone: true,

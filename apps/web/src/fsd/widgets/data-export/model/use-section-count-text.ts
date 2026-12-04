@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next"
 import type { ExportSection } from "./export-sections"
 import type { ExportCounts, SectionStatus } from "./use-export-inputs"
 
-/** The one-line count under each section ("142 characters, 18 MoWs", comma-separated), or a loading or failure
- *  note while the section is not ready. */
+/** The one-line count under each section ("142 characters, 18 MoWs", comma-separated), a failure
+ *  note when its read failed, or null while it loads (the dialog shows a skeleton line then). */
 export function useSectionCountText(counts: ExportCounts) {
   const { t, i18n } = useTranslation()
   const list = (parts: string[]) =>
@@ -13,8 +13,8 @@ export function useSectionCountText(counts: ExportCounts) {
       type: "unit",
     }).format(parts)
 
-  return (section: ExportSection, status: SectionStatus): string => {
-    if (status === "loading") return t("dataExport.loading")
+  return (section: ExportSection, status: SectionStatus): string | null => {
+    if (status === "loading") return null
     if (status === "error") return t("dataExport.notLoaded")
     switch (section) {
       case "collection": {

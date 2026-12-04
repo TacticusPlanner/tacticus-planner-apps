@@ -19,7 +19,9 @@ import type { ReadState } from "@/shared/lib"
 import { toById, useCatalogDataset, usePlayerChunk } from "@/shared/local-data"
 import { usePlayerDataStatus } from "@/shared/player-data-status"
 
+import { buildCampaignProgress } from "./campaigns.records"
 import type { ExportInputs } from "./export-document"
+import { idNames } from "./export-names"
 import type { ExportSection } from "./export-sections"
 
 export type SectionStatus = ReadState<unknown>["status"]
@@ -39,7 +41,8 @@ export type ExportCounts = {
 }
 
 export type ExportInputsState = {
-  /** The roster has synced at least once (the characters chunk is stored). */
+  /** False only when the characters read finished and found no stored chunk (the roster never
+   *  synced); while that read loads or fails, the roster sections show that state instead. */
   rosterSynced: boolean
   /** When player data last synced, or null. */
   rosterSyncedAt: string | null
@@ -62,7 +65,8 @@ type ExportCatalog = {
 
 const EMPTY_MAP = new Map<never, never>()
 
-/** Medal data only adds detail: while it fails the section still exports, with medals left empty. */
+/** Per-battle medals only add detail: while that read fails the section still exports, with medals
+ *  left empty. */
 function optional<T>(state: ReadState<T>): ReadState<T | null> {
   return state.status === "error"
     ? { status: "ready", data: null, retry: state.retry }
@@ -97,8 +101,9 @@ export function useExportInputs(): ExportInputsState {
   const archivedGoals = useQueryReadState(useQuery(goalQueries.list(true)))
   const projects = useQueryReadState(useQuery(projectQueries.list()))
   const teams = useQueryReadState(useQuery(teamQueries.list()))
-  const eventOverrides = optional(
-    useQueryReadState(useQuery(campaignEventProgressQueries.current()))
+  // Required: saved event progress decides an event row's battles, challenges and whether it exists.
+  const eventOverrides = useQueryReadState(
+    useQuery(campaignEventProgressQueries.current())
   )
   const battleOverrides = optional(
     useQueryReadState(useQuery(battleProgressQueries.current()))
@@ -182,13 +187,19 @@ export function useExportInputs(): ExportInputsState {
     },
   }
 
+  // The count matches the rows the file will hold: one per campaign and per event tier.
+  const campaignRows =
+    sectionStates.campaignProgress.status === "ready"
+      ? buildCampaignProgress(inputs.campaigns, idNames)
+      : null
+
   const owned = new Set([
     ...(charactersData ?? []).map((unit) => unit.unitId),
     ...(mowsData ?? []).map((unit) => unit.unitId),
   ])
 
   return {
-    rosterSynced: charactersData !== null,
+    rosterSynced: characters.status !== "ready" || charactersData !== null,
     rosterSyncedAt: lastSyncedAt,
     status: {
       collection: sectionStates.collection.status,
@@ -213,10 +224,9 @@ export function useExportInputs(): ExportInputsState {
       archivedGoals: archivedList.length,
       projects: projectList.length,
       teams: teamList.length,
-      campaigns:
-        (campaignData?.length ?? 0) +
-        new Set((eventData ?? []).map((entry) => entry.tacticusCampaignId))
-          .size,
+      campaigns: campaignRows
+        ? campaignRows.campaigns.length + campaignRows.eventCampaigns.length
+        : 0,
     },
     inputs,
     catalog,

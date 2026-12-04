@@ -119,7 +119,8 @@ export function buildCollection(
       ),
       ...ownedFields(unit),
       rank: unit.rank,
-      upgradesApplied: unit.appliedUpgradeSlots.length,
+      // Distinct slots, as the planner and the API count them.
+      upgradesApplied: new Set(unit.appliedUpgradeSlots).size,
       equipment: unit.equippedItems.map((item) => ({
         slotId: item.slotId,
         equipmentId: item.equipmentId,

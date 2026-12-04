@@ -91,7 +91,7 @@ describe("buildGoals", () => {
     })
   })
 
-  it("reads a point-five below Adamantine 1 as at least 3 applied", () => {
+  it("reads a point-five as at least 3 applied at any rank, as goal progress does", () => {
     const [row] = buildGoals(
       [
         goal({
@@ -112,7 +112,7 @@ describe("buildGoals", () => {
       names
     )
     expect(row?.from).toBe("Gold1 (3/6)")
-    expect(row?.to).toBe("Adamantine1")
+    expect(row?.to).toBe("Adamantine1 (3/6)")
   })
 
   it("writes ascension, ability and upgrade targets as text", () => {

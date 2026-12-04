@@ -1166,13 +1166,14 @@ describe("CollectionPage snapshots and compare", () => {
     ])
   })
 
-  it("ends the Find slot with Export, which opens Export data with only Collection", async () => {
+  it("ends the Find slot with Export collection, which opens Export data with only Collection", async () => {
     msal.authenticated = true
     ready(synced)
     renderPage(1280)
 
-    const button = within(screen.getByTestId("collection-toolbar")).getByTestId(
-      "collection-export"
+    const button = within(screen.getByTestId("collection-toolbar")).getByRole(
+      "button",
+      { name: "Export collection" }
     )
     expect(
       screen.getByTestId("snapshot-actions").compareDocumentPosition(button) &
@@ -1185,11 +1186,25 @@ describe("CollectionPage snapshots and compare", () => {
     expect(dialog).toHaveAttribute("data-source", "collection")
   })
 
-  it("shows no Export button to a signed-out visitor", () => {
-    ready({ state: "anonymous" })
+  it.each([
+    ["a signed-out visitor", { state: "anonymous" } as CollectionRoster],
+    [
+      "a player whose roster has not synced",
+      {
+        state: "signedIn",
+        characters: undefined,
+        mows: undefined,
+        shards: undefined,
+      } as CollectionRoster,
+    ],
+  ])("shows no Export collection button to %s", (_, roster) => {
+    msal.authenticated = roster.state !== "anonymous"
+    ready(roster)
     renderPage(1280)
 
-    expect(screen.queryByTestId("collection-export")).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: "Export collection" })
+    ).not.toBeInTheDocument()
   })
 
   it("turns compare mode on with compare=latest from the Snapshots menu", () => {

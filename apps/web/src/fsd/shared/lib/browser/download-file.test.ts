@@ -9,7 +9,7 @@ describe("downloadBlob", () => {
     vi.restoreAllMocks()
   })
 
-  it("clicks a hidden link to the blob, then removes it and revokes the URL", () => {
+  it("clicks a hidden link to the blob, then removes it and revokes the URL a while later", () => {
     vi.useFakeTimers()
     const createObjectURL = vi.fn(() => "blob:export")
     const revokeObjectURL = vi.fn()
@@ -26,6 +26,7 @@ describe("downloadBlob", () => {
     expect(clicked?.getAttribute("href")).toBe("blob:export")
     expect(clicked?.download).toBe("export.json")
     expect(clicked?.isConnected).toBe(false)
+    vi.advanceTimersByTime(1000)
     expect(revokeObjectURL).not.toHaveBeenCalled()
     vi.runAllTimers()
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:export")

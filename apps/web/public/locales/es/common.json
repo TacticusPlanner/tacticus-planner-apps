@@ -3100,7 +3100,7 @@
   },
   "dataExport": {
     "menu": "Exportar datos",
-    "collectionButton": "Exportar",
+    "collectionButton": "Exportar colección",
     "title": "Exportar datos",
     "description": "Descarga una copia de tus datos del planificador para hojas de cálculo u otras herramientas.",
     "sectionsLabel": "Qué exportar",
@@ -3134,7 +3134,6 @@
       "campaigns_one": "{{count}} campaña con progreso",
       "campaigns_other": "{{count}} campañas con progreso"
     },
-    "loading": "Cargando…",
     "notLoaded": "No se pudo cargar",
     "needsRoster": "Necesita una plantilla sincronizada",
     "rosterMissing": "Conecta tu cuenta de Tacticus para exportar tu plantilla.",
@@ -3146,10 +3145,9 @@
       "csvZip_one": "Un .zip con {{count}} archivo .csv",
       "csvZip_other": "Un .zip con {{count}} archivos .csv"
     },
-    "loadFailed": "No se pudieron cargar: {{sections}}.",
-    "retry": "Reintentar",
     "exportFailed": "No se pudo crear el archivo. Inténtalo de nuevo.",
-    "close": "Cerrar",
+    "tapAgain": "Vuelve a tocar «Exportar datos» para guardar el archivo.",
+    "cancel": "Cancelar",
     "export": "Exportar datos",
     "formatLabel": "Formato",
     "formats": {

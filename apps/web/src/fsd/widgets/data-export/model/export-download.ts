@@ -9,6 +9,12 @@ import type { ExportFormat, ExportSection } from "./export-sections"
 
 export type ExportFile = { blob: Blob; fileName: string }
 
+/** Starts loading the zip library ahead of an export, so pressing Export does no network work. A
+ *  failed preload is left for the export itself to report. */
+export function preloadZip(): void {
+  import("fflate").catch(() => {})
+}
+
 /**
  * The file an export downloads: the JSON document, one `.csv` when the sections make one table,
  * or a `.zip` of `<table>.csv` files when they make several. The zip library loads only then.
@@ -61,18 +67,20 @@ type ShareNavigator = {
   standalone?: boolean
 }
 
-const isAbort = (error: unknown) =>
-  error instanceof DOMException && error.name === "AbortError"
+const isDomError = (error: unknown, name: string) =>
+  error instanceof DOMException && error.name === name
 
 /**
  * Saves the file. The app opened from the iOS home screen cannot follow a download link, so there
  * it goes through the share sheet (which offers Save to Files) when the browser can share files.
- * Resolves "cancelled" when the player closes the share sheet without saving.
+ * Resolves "cancelled" when the player closes the share sheet without saving, and "needsTap" when
+ * the browser refused to open it because the press no longer counts as the player's gesture (a
+ * second press opens it).
  */
 export async function saveExportFile(
   file: ExportFile,
   navigatorLike: ShareNavigator = navigator
-): Promise<"saved" | "cancelled"> {
+): Promise<"saved" | "cancelled" | "needsTap"> {
   if (navigatorLike.standalone === true && navigatorLike.share) {
     const shared = new File([file.blob], file.fileName, {
       type: file.blob.type,
@@ -82,7 +90,8 @@ export async function saveExportFile(
         await navigatorLike.share({ files: [shared] })
         return "saved"
       } catch (error) {
-        if (isAbort(error)) return "cancelled"
+        if (isDomError(error, "AbortError")) return "cancelled"
+        if (isDomError(error, "NotAllowedError")) return "needsTap"
         throw error
       }
     }

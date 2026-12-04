@@ -1,4 +1,4 @@
-import { Rank, rankAt, rankIndex } from "@workspace/game-domain"
+import { rankAt } from "@workspace/game-domain"
 
 import type {
   GoalConfig,
@@ -32,13 +32,10 @@ export type ExportGoal = {
   updatedAt: string
 }
 
-/** "Diamond1", or "Diamond1 (3/6)" with upgrades applied; a point-five reads as at least 3 below
- *  Adamantine 1, as the planner counts it. */
+/** "Diamond1", or "Diamond1 (3/6)" with upgrades applied; a point-five reads as at least 3, as the
+ *  planner's goal progress counts it. */
 function rankWithSlots(index: number, pointFive: boolean, applied: number) {
-  const slots =
-    pointFive && index < rankIndex(Rank.Adamantine1)
-      ? Math.max(applied, 3)
-      : Math.max(applied, 0)
+  const slots = Math.max(applied, pointFive ? 3 : 0)
   const rank = rankAt(index)
   return slots > 0 ? `${rank} (${slots}/6)` : rank
 }

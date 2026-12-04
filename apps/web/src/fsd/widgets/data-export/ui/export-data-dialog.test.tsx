@@ -31,12 +31,39 @@ vi.mock("@/shared/analytics", () => ({
   useAnalyticsActions: () => ({ captureEvent }),
 }))
 const downloadBlob = vi.fn()
+const reportError = vi.fn()
 vi.mock("@/shared/lib", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shared/lib")>()),
   downloadBlob: (...args: unknown[]) => downloadBlob(...args),
+  reportError: (...args: unknown[]) => reportError(...args),
 }))
+const toastError = vi.fn()
+const toastInfo = vi.fn()
+vi.mock("@workspace/ui/lib/toast", () => ({
+  toast: {
+    error: (...args: unknown[]) => toastError(...args),
+    info: (...args: unknown[]) => toastInfo(...args),
+  },
+}))
+/** Replaces how the file is saved when set; otherwise the real save (a download) runs. */
+const save = vi.hoisted(() => ({
+  override: null as null | (() => Promise<string>),
+}))
+vi.mock("../model/export-download", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../model/export-download")>()
+  return {
+    ...actual,
+    saveExportFile: (...args: Parameters<typeof actual.saveExportFile>) =>
+      save.override ? save.override() : actual.saveExportFile(...args),
+  }
+})
 
 import { ExportDataDialog } from "./export-data-dialog"
+
+/** The footer's Export button; while a section loads its name also holds the spinner's label. */
+const exportButton = () =>
+  screen.getByRole("button", { name: /dataExport\.export$/ })
 
 const ready = {
   collection: "ready",
@@ -114,6 +141,10 @@ describe("ExportDataDialog", () => {
     exportInputs.mockReturnValue(state())
     captureEvent.mockClear()
     downloadBlob.mockClear()
+    reportError.mockClear()
+    toastError.mockClear()
+    toastInfo.mockClear()
+    save.override = null
   })
 
   it("renders nothing while closed", () => {
@@ -137,7 +168,7 @@ describe("ExportDataDialog", () => {
     expect(screen.getByTestId("export-hint")).toHaveTextContent(
       "dataExport.hint.json"
     )
-    expect(screen.getByTestId("export-data-submit")).toBeEnabled()
+    expect(exportButton()).toBeEnabled()
   })
 
   it("disables roster sections without a synced roster and links Account settings", () => {
@@ -178,7 +209,7 @@ describe("ExportDataDialog", () => {
     render(
       <ExportDataDialog onOpenChange={() => {}} open initialSections={[]} />
     )
-    expect(screen.getByTestId("export-data-submit")).toBeDisabled()
+    expect(exportButton()).toBeDisabled()
   })
 
   it("waits for a ticked section that is still loading", () => {
@@ -187,21 +218,33 @@ describe("ExportDataDialog", () => {
     )
     render(<ExportDataDialog onOpenChange={() => {}} open />)
 
-    expect(screen.getByTestId("export-data-submit")).toBeDisabled()
+    expect(exportButton()).toBeDisabled()
     fireEvent.click(checkbox("teams"))
-    expect(screen.getByTestId("export-data-submit")).toBeEnabled()
+    expect(exportButton()).toBeEnabled()
   })
 
-  it("names a section that failed to load and retries it", () => {
+  it("shows a skeleton line under a section that is still loading", () => {
+    exportInputs.mockReturnValue(
+      state({ status: { ...ready, teams: "loading" } })
+    )
+    render(<ExportDataDialog onOpenChange={() => {}} open />)
+
+    expect(screen.getByTestId("export-section-teams-loading")).toBeVisible()
+    expect(
+      screen.queryByTestId("export-section-goals-loading")
+    ).not.toBeInTheDocument()
+  })
+
+  it("shows the shared read failure for a section that failed to load and retries it", () => {
     const retry = vi.fn()
     exportInputs.mockReturnValue(
       state({ status: { ...ready, teams: "error" }, retry })
     )
     render(<ExportDataDialog onOpenChange={() => {}} open />)
 
-    expect(screen.getByRole("alert")).toHaveTextContent("dataExport.loadFailed")
-    expect(screen.getByTestId("export-data-submit")).toBeDisabled()
-    fireEvent.click(screen.getByRole("button", { name: "dataExport.retry" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("localData.readFailed")
+    expect(exportButton()).toBeDisabled()
+    fireEvent.click(screen.getByRole("button", { name: "localData.retry" }))
     expect(retry).toHaveBeenCalledWith("teams")
     expect(downloadBlob).not.toHaveBeenCalled()
   })
@@ -211,7 +254,7 @@ describe("ExportDataDialog", () => {
     render(<ExportDataDialog onOpenChange={onOpenChange} open />)
     fireEvent.click(checkbox("inventory"))
 
-    fireEvent.click(screen.getByTestId("export-data-submit"))
+    fireEvent.click(exportButton())
 
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
     expect(downloadBlob).toHaveBeenCalledTimes(1)
@@ -254,7 +297,7 @@ describe("ExportDataDialog", () => {
       fireEvent.click(checkbox(section))
     }
     fireEvent.click(format("csv"))
-    fireEvent.click(screen.getByTestId("export-data-submit"))
+    fireEvent.click(exportButton())
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
     unmount()
 
@@ -276,7 +319,7 @@ describe("ExportDataDialog", () => {
     )
     expect(checkbox("collection")).toBeChecked()
     expect(checkbox("goals")).not.toBeChecked()
-    fireEvent.click(screen.getByTestId("export-data-submit"))
+    fireEvent.click(exportButton())
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
     expect(captureEvent).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -290,18 +333,21 @@ describe("ExportDataDialog", () => {
     expect(checkbox("goals")).toBeChecked()
   })
 
-  it("shows a failure and stays open when the download throws", async () => {
+  it("toasts and reports a failure and stays open when the download throws", async () => {
     const onOpenChange = vi.fn()
+    const error = new Error("blocked")
     downloadBlob.mockImplementationOnce(() => {
-      throw new Error("blocked")
+      throw error
     })
     render(<ExportDataDialog onOpenChange={onOpenChange} open />)
 
-    fireEvent.click(screen.getByTestId("export-data-submit"))
+    fireEvent.click(exportButton())
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "dataExport.exportFailed"
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith("dataExport.exportFailed")
     )
+    expect(reportError).toHaveBeenCalledWith(error, "data export")
+    expect(captureEvent).not.toHaveBeenCalled()
     expect(onOpenChange).not.toHaveBeenCalled()
   })
 
@@ -338,7 +384,7 @@ describe("ExportDataDialog", () => {
       />
     )
     fireEvent.click(format("csv"))
-    fireEvent.click(screen.getByTestId("export-data-submit"))
+    fireEvent.click(exportButton())
 
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
     const [blob, fileName] = downloadBlob.mock.calls[0] as [Blob, string]
@@ -347,5 +393,54 @@ describe("ExportDataDialog", () => {
     expect(captureEvent).toHaveBeenCalledWith(
       expect.objectContaining({ format: "csv", sections: ["teams"] })
     )
+  })
+
+  it("closes on Cancel without exporting", () => {
+    const onOpenChange = vi.fn()
+    render(<ExportDataDialog onOpenChange={onOpenChange} open />)
+
+    fireEvent.click(screen.getByRole("button", { name: "dataExport.cancel" }))
+
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(downloadBlob).not.toHaveBeenCalled()
+  })
+
+  it("shows no file hint with nothing ticked", () => {
+    render(
+      <ExportDataDialog initialSections={[]} onOpenChange={() => {}} open />
+    )
+    fireEvent.click(format("csv"))
+    expect(screen.queryByTestId("export-hint")).not.toBeInTheDocument()
+  })
+
+  it("stays open while the file is being saved", () => {
+    const onOpenChange = vi.fn()
+    save.override = () => new Promise<string>(() => {})
+    render(<ExportDataDialog onOpenChange={onOpenChange} open />)
+
+    fireEvent.click(exportButton())
+
+    expect(
+      screen.getByRole("button", { name: "dataExport.cancel" })
+    ).toBeDisabled()
+    expect(exportButton()).toBeDisabled()
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" })
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it("asks for another press when the share sheet needs a fresh tap", async () => {
+    const onOpenChange = vi.fn()
+    save.override = () => Promise.resolve("needsTap")
+    render(<ExportDataDialog onOpenChange={onOpenChange} open />)
+
+    fireEvent.click(exportButton())
+
+    await waitFor(() =>
+      expect(toastInfo).toHaveBeenCalledWith("dataExport.tapAgain")
+    )
+    expect(toastError).not.toHaveBeenCalled()
+    expect(captureEvent).not.toHaveBeenCalled()
+    expect(onOpenChange).not.toHaveBeenCalled()
+    expect(exportButton()).toBeEnabled()
   })
 })

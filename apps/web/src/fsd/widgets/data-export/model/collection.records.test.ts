@@ -106,6 +106,18 @@ describe("buildCollection", () => {
     })
   })
 
+  it("counts each applied upgrade slot once", () => {
+    const { characters } = buildCollection(
+      inputs({
+        characters: [
+          { ...character, appliedUpgradeSlots: [0, 1, 1, 2, 2, 3, 4, 5] },
+        ] as unknown as PlayerDataChunkDto<"characters">,
+      }),
+      names
+    )
+    expect(characters[0]?.upgradesApplied).toBe(6)
+  })
+
   it("writes a MoW without rank, upgrades or equipment", () => {
     const [mow] = buildCollection(inputs(), names).mows
     expect(mow).toMatchObject({

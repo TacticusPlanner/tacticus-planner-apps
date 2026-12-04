@@ -3100,7 +3100,7 @@
   },
   "dataExport": {
     "menu": "Export data",
-    "collectionButton": "Export",
+    "collectionButton": "Export collection",
     "title": "Export data",
     "description": "Download a copy of your planner data for spreadsheets or other tools.",
     "sectionsLabel": "What to export",
@@ -3134,7 +3134,6 @@
       "campaigns_one": "{{count}} campaign with progress",
       "campaigns_other": "{{count}} campaigns with progress"
     },
-    "loading": "Loading…",
     "notLoaded": "Couldn't load",
     "needsRoster": "Needs a synced roster",
     "rosterMissing": "Connect your Tacticus account to export your roster.",
@@ -3146,10 +3145,9 @@
       "csvZip_one": "A .zip with {{count}} .csv file",
       "csvZip_other": "A .zip with {{count}} .csv files"
     },
-    "loadFailed": "Couldn't load {{sections}}.",
-    "retry": "Try again",
     "exportFailed": "The file couldn't be created. Try again.",
-    "close": "Close",
+    "tapAgain": "Tap Export data again to save the file.",
+    "cancel": "Cancel",
     "export": "Export data",
     "formatLabel": "Format",
     "formats": {

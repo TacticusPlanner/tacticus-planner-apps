@@ -272,7 +272,7 @@ export function CollectionPage() {
                 onTake={() => setTakeOpen(true)}
                 onManage={() => setManageOpen(true)}
               />
-              <CollectionExportButton />
+              <CollectionExportButton rosterAvailable={rosterAvailable} />
             </>
           ) : null
         }
