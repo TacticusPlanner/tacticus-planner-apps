@@ -21,13 +21,16 @@ describe("goals.v1Import.descriptionNote copy (7.2)", () => {
 })
 
 describe("goals.v1Import.partDescriptions.legendaryEventPlans copy", () => {
-  it("names run inputs and marks beside teams and notes, and that progress is not imported", () => {
+  it("names run inputs and marks beside teams and notes, and that cleared battles come from sync", () => {
     const description = en.goals.v1Import.partDescriptions.legendaryEventPlans
     expect(description).toMatch(/teams/i)
     expect(description).toMatch(/notes/i)
     expect(description).toMatch(/per-run mission and pack inputs/i)
     expect(description).toMatch(/Maybe clear \/ Stop here marks/)
-    expect(description).toMatch(/progress is not imported/i)
+    // Cleared battles aren't imported, but they aren't lost either: the Tacticus API sync supplies them.
+    expect(description).not.toMatch(/progress is not imported/i)
+    expect(description).toMatch(/Cleared battles/)
+    expect(description).toMatch(/Tacticus API sync/)
   })
 })
 
@@ -44,13 +47,14 @@ describe("goals.v1Import.legendaryEvents.issues.team_too_small copy", () => {
 })
 
 describe("goals.v1Import.partDescriptions.teams copy", () => {
-  it("names the limit, that existing teams are kept, and what is not imported", () => {
+  it("names the limit, the war modes, that existing teams are kept, and what is not imported", () => {
     const description = en.goals.v1Import.partDescriptions.teams
     expect(description).toMatch(/Teams page/)
     expect(description).toMatch(/up to 50/)
     expect(description).toMatch(/already in the planner are kept/i)
+    expect(description).toMatch(/War Offense and War Defense modes/)
     expect(description).toMatch(
-      /War Defense and War Offense plans are not imported/
+      /deployed-units list and War Defense slot picks are not imported/
     )
   })
 })

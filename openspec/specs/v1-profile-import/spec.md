@@ -215,16 +215,10 @@ cannot be mistaken for one that was attempted and skipped.
 ### Requirement: The import dialog takes V1 credentials and a part selection
 
 The dialog SHALL accept a V1 username and password and SHALL let the user
-choose which parts of the V1 profile to import. The selectable parts SHALL
-include **Legendary Event teams** (the API's `legendaryEventPlans` part),
-described as importing hand-built teams, notes, per-run mission and pack
-inputs, and Maybe clear / Stop here marks for events the planner currently
-knows, and not progress. The selectable parts SHALL also include **Teams** (the
-API's `teams` part), described as importing the teams from V1's Teams page,
-up to 20, and keeping any Teams already in the planner, and not V1's War Defense
-or War Offense plans. V1
-credentials SHALL be used for the import only and SHALL NOT be retained after
-the dialog closes.
+choose which parts of the V1 profile to import, including **Legendary Event
+plans** (the API's `legendaryEventPlans` part) and **Teams** (the API's `teams`
+part), each with a description of what it brings. V1 credentials SHALL be used
+for the import only and SHALL NOT be retained after the dialog closes.
 
 #### Scenario: Reopening the dialog presents empty credentials
 
@@ -240,12 +234,12 @@ the dialog closes.
 #### Scenario: Legendary Event teams is a selectable part
 
 - **WHEN** the dialog opens from the account page or from onboarding
-- **THEN** a "Legendary Event teams" part is listed with the other parts, unchecked on the account page and checked in onboarding, and its description mentions run inputs and marks
+- **THEN** a "Legendary Event plans" part is listed with the other parts, unchecked on the account page and checked in onboarding, and its description names hand-built teams, notes, per-run mission and pack inputs, and Maybe clear / Stop here marks for the events the planner knows, and says cleared battles come from the Tacticus API sync rather than from V1
 
 #### Scenario: Teams is a selectable part
 
 - **WHEN** the dialog opens from the account page or from onboarding
-- **THEN** a "Teams" part is listed after "Legendary Event teams", unchecked on the account page and checked in onboarding, and its description says existing teams are kept
+- **THEN** a "Teams" part is listed after "Legendary Event plans", unchecked on the account page and checked in onboarding, and its description names V1's Teams page, the limit of 50, the War Offense and War Defense modes, that existing teams are kept, and that V1's deployed-units list and War Defense slot picks are not imported
 
 ### Requirement: Submitting is never a silent no-op
 
