@@ -167,7 +167,7 @@ export function useProgressionPreview(params: {
     const currentProgression = effectiveStartProgression(
       params.progressionStart,
       params.playerEntity?.progressionIndex
-    ) as Progression
+    )
     const onslaughtCurrentIsMythic = isMythicProgression(currentProgression)
     let onslaughtShardsPerRun = 0
     if (

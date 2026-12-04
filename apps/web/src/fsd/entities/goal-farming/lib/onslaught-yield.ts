@@ -25,10 +25,10 @@ export function regularOnslaughtRewardKey(
 
 /** The later of a goal's saved start and the unit's current progression: where the goal's remaining
  *  steps begin (a chained goal can start above the roster, a stale goal below it). */
-export function effectiveStartProgression(
-  start: string,
-  current: string | undefined
-): string {
+export function effectiveStartProgression<T extends string>(
+  start: T,
+  current: T | undefined
+): T {
   if (!current) return start
   return progressionOrder.indexOf(current as Progression) >
     progressionOrder.indexOf(start as Progression)
