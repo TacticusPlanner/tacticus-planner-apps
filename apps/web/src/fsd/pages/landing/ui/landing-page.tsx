@@ -5,7 +5,9 @@ import { Button } from "@workspace/ui/components/button"
 import { useIsAuthenticated } from "@azure/msal-react"
 
 import { useSignInAccountKeptNotice } from "@/features/account"
+import { V1_IMPORT_PARTS } from "@/features/v1-import"
 import { useSignInRedirect } from "@/shared/auth"
+import { HowToRead } from "@/shared/ui"
 
 import {
   features,
@@ -30,10 +32,12 @@ export function LandingPage({
 }) {
   // Sign-out lands here, so this is where a purge that kept the sign-in account says so.
   useSignInAccountKeptNotice()
+  const isAuthenticated = useIsAuthenticated()
   return (
     <div className="flex flex-col" data-testid="landing-page">
       <LandingHero signInRequired={signInRequired} />
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-4 py-14 md:px-6">
+        {isAuthenticated ? null : <ComingFromV1 />}
         <FeaturesSection />
         <LibrarySection />
       </div>
@@ -50,6 +54,7 @@ function LandingHero({
   const isAuthenticated = useIsAuthenticated()
   const { checkingSignIn, disabled, signIn, signUp } = useSignInRedirect()
   const trustPoints = [
+    t("hero.trust.signIn"),
     t("hero.trust.apiKey"),
     t("hero.trust.mobile"),
     t("hero.trust.openSource"),
@@ -170,6 +175,34 @@ function LandingHero({
         </div>
         <ExamplePlanCard />
       </div>
+    </section>
+  )
+}
+
+/** For V1 players arriving signed out: V2 needs a new sign-in, the import brings their data over,
+ *  and V1 is left alone (survey item A2). The same answers as V1's "Try V2" dialog. */
+function ComingFromV1() {
+  const { t } = useTranslation(["landing", "common"])
+
+  return (
+    <section
+      aria-labelledby="landing-v1-title"
+      className="flex flex-col gap-3 rounded-xl border bg-card p-5 text-card-foreground"
+      data-testid="landing-coming-from-v1"
+    >
+      <h2 className="font-heading text-xl font-semibold" id="landing-v1-title">
+        {t("comingFromV1.title")}
+      </h2>
+      <p className="max-w-prose text-sm text-muted-foreground">
+        {t("comingFromV1.body")}
+      </p>
+      <HowToRead summary={t("comingFromV1.whatGetsImported")}>
+        <ul className="flex list-disc flex-col gap-1 pl-5">
+          {V1_IMPORT_PARTS.map((part) => (
+            <li key={part.key}>{t(`common:${part.label}`)}</li>
+          ))}
+        </ul>
+      </HowToRead>
     </section>
   )
 }

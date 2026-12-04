@@ -177,7 +177,7 @@
       "apiKeyDescription": "Du hast bereits einen Schlüssel von api.tacticusgame.com – oder du holst dir jetzt einen.",
       "v1Name": "Aus V1 importieren",
       "v1Badge": "Empfohlen, wenn du V1 genutzt hast",
-      "v1Description": "Melde dich mit deinem alten Planer-Login an. Übernimmt API-Schlüssel, Ziele, Legendary-Event-Teams sowie Onslaught- und Kampagnenfortschritt."
+      "v1Description": "Melde dich mit deinem alten Planer-Login an. Übernimmt API-Schlüssel, Ziele, Legendary-Event-Teams sowie Onslaught- und Kampagnenfortschritt. In V1 ändert sich nichts."
     },
     "signUp": {
       "apiKeyLabel": "Tacticus-API-Schlüssel",
@@ -221,7 +221,7 @@
       },
       "import": {
         "title": "Aus V1 importieren",
-        "description": "Dein V1-Passwort wird einmal verwendet und nie gespeichert."
+        "description": "Dein V1-Passwort wird einmal verwendet und nie gespeichert. In V1 ändert sich nichts."
       },
       "name": {
         "title": "Planernamen wählen",
@@ -339,7 +339,8 @@
       "recentHeading": "Zuletzt besucht",
       "createGoalFor": "Ziel für {{name}} erstellen",
       "createGoalForDescription": "Das Zielformular mit dieser Einheit öffnen",
-      "findInCollection": "„{{query}}“ in der Sammlung suchen"
+      "findInCollection": "„{{query}}“ in der Sammlung suchen",
+      "whatsNewDescription": "Das Änderungsprotokoll jeder Version lesen"
     },
     "breadcrumb": "Seitenpfad"
   },
@@ -926,6 +927,12 @@
       "title": "Gestalte V2 mit",
       "body": "Sag uns, was dich bei V1 hält, was in V2 gut funktioniert und was wir zuerst verbessern sollten. Dauert 5–10 Minuten.",
       "open": "An der Umfrage teilnehmen",
+      "dismiss": "Ausblenden"
+    },
+    "whatsNew": {
+      "title": "Neuigkeiten",
+      "released": "Veröffentlicht am {{date}}",
+      "open": "Ganzes Änderungsprotokoll lesen",
       "dismiss": "Ausblenden"
     },
     "promoCode": {
@@ -2574,7 +2581,7 @@
     "button": "Feedback",
     "send": "Feedback senden",
     "roadmap": "Roadmap",
-    "changelog": "Änderungsprotokoll",
+    "changelog": "Neuigkeiten",
     "section": "Hilfe & Feedback"
   },
   "theme": {
@@ -2642,7 +2649,7 @@
       },
       "feedback": {
         "title": "Feedback senden",
-        "content": "Teile Feedback oder Ideen über die Schaltfläche neben deinem Konto. Der Link zum öffentlichen Board bleibt in der Seitenkopfzeile."
+        "content": "Sende Feedback und sieh dir Neuigkeiten über die Schaltfläche neben deinem Konto an. Der Link zum öffentlichen Board bleibt in der Seitenkopfzeile."
       }
     },
     "overview": {

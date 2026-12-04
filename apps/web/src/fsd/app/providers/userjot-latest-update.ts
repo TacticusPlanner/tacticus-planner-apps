@@ -1,52 +1,34 @@
 import { safeStorage, storageKeys } from "@/shared/lib"
+import { fetchLatestUpdate } from "@/shared/userjot"
 
 import type { UserJotOpenTarget } from "./userjot-targets"
-
-/**
- * The newest changelog post, read from the public feed the widget itself loads its Updates tab
- * from (`GET /widget/v2/:projectId/updates`, CORS `*`, no auth for public posts). The v3 SDK has no
- * call that names the newest post, so this is the only way to open it directly. The feed is not a
- * documented API: any failure falls back to the Updates list.
- */
-const USERJOT_UPDATES_FEED = "https://widget.userjot.com/widget/v2"
-const FEED_TIMEOUT_MS = 3000
-const MAX_ID_LENGTH = 64
 
 /** The last post the Changelog entry point opened directly, so a dot that stays lit for another
  *  reason (a reply on the user's own post) does not reopen the same post every time. */
 export const LAST_OPENED_UPDATE_KEY = storageKeys.userjotLastOpenedUpdate
 
-type UpdatesFeedPage = { items?: { id?: unknown }[] }
-
+/** The newest changelog post's id, from the public feed the widget reads (see `fetchLatestUpdate`). */
 export async function fetchLatestUpdateId(
   projectId: string,
   fetchImpl: typeof fetch = fetch
 ): Promise<string | null> {
-  const url = `${USERJOT_UPDATES_FEED}/${encodeURIComponent(projectId)}/updates?limit=1`
-  const response = await fetchImpl(url, {
-    cache: "no-store",
-    credentials: "omit",
-    signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
-  })
-  if (!response.ok) return null
-  const page = (await response.json()) as UpdatesFeedPage
-  const id = page.items?.[0]?.id
-  return typeof id === "string" && id.length > 0 && id.length <= MAX_ID_LENGTH
-    ? id
-    : null
+  return (await fetchLatestUpdate(projectId, fetchImpl))?.id ?? null
 }
 
 /** Home without unread activity. With it, the newest post when it is not the one this entry point
- *  last opened, otherwise the Updates list. */
+ *  last opened. Once that post was opened, the unread count (which also counts replies and status
+ *  changes on the user's own posts) most likely comes from a notification, so Notifications opens.
+ *  The Updates list when the newest post is unknown. */
 export function changelogTarget(
   hasUnread: boolean,
   latestId: string | null,
   lastOpenedId: string | null
 ): UserJotOpenTarget {
   if (!hasUnread) return { to: "home" }
-  return latestId && latestId !== lastOpenedId
-    ? { to: "updates", updateId: latestId }
-    : { to: "updates" }
+  if (!latestId) return { to: "updates" }
+  return latestId === lastOpenedId
+    ? { to: "notifications" }
+    : { to: "updates", updateId: latestId }
 }
 
 function readLastOpenedUpdateId(): string | null {

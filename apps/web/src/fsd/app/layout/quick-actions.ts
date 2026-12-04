@@ -10,6 +10,7 @@ export type QuickActionId =
   | "sync"
   | "feedback"
   | "reportBug"
+  | "whatsNew"
   | "tourPage"
   | "switchTheme"
   | "accountSettings"

@@ -18,6 +18,7 @@ import { useIsAuthenticated } from "@azure/msal-react"
 import { watchCloseRequest } from "@workspace/ui/hooks/use-close-on-back"
 
 import { accountQueries, useCurrentUser } from "@/entities/account"
+import { safeStorage, storageKeys } from "@/shared/lib"
 import { useTheme } from "@/shared/theme"
 import type { Theme } from "@/shared/theme"
 
@@ -341,10 +342,14 @@ export function UserJotProvider({ children }: { children: ReactNode }) {
   }, [isAuthenticated])
 
   // A deep link (`?changelog=` / `?feedback=`) opens that post in the widget once, then leaves the
-  // URL so a reload or Back does not reopen it.
+  // URL so a reload or Back does not reopen it. A changelog post opened this way counts as opened,
+  // so the Changelog entry point and the Home card do not offer it again.
   useEffect(() => {
     const target = readUserJotDeepLink(searchParams)
     if (!target) return
+    if ("updateId" in target) {
+      safeStorage.set(storageKeys.userjotLastOpenedUpdate, target.updateId)
+    }
     openUserJotWidget(target)
     setSearchParams(withoutUserJotDeepLink(searchParams), { replace: true })
   }, [searchParams, setSearchParams])

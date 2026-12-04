@@ -11,6 +11,7 @@ import { RaidsWidget } from "./raids/raids-widget"
 import { RightNow } from "./right-now/right-now"
 import { PromoCodeBanners } from "./promo-codes/promo-code-banners"
 import { V2SurveyBanner } from "./survey/v2-survey-banner"
+import { WhatsNewCard } from "./whats-new/whats-new-card"
 
 export function HomePage() {
   useHomePageTutorial()
@@ -26,6 +27,7 @@ export function HomePage() {
   return (
     <PageContainer data-testid="home-page">
       <V2SurveyBanner />
+      <WhatsNewCard />
       <PromoCodeBanners />
       <RightNow events={events} />
       <div

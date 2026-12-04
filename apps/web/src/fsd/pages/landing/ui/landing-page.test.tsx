@@ -19,6 +19,13 @@ vi.mock("@/features/account", () => ({
   useSignInAccountKeptNotice: vi.fn(),
 }))
 
+vi.mock("@/features/v1-import", () => ({
+  V1_IMPORT_PARTS: [
+    { key: "goals", label: "goals.v1Import.parts.goals" },
+    { key: "teams", label: "goals.v1Import.parts.teams" },
+  ],
+}))
+
 vi.mock("@azure/msal-react", () => ({
   useIsAuthenticated: () => isAuthenticated(),
 }))
@@ -48,6 +55,32 @@ describe("LandingPage", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "hero.title" })
     ).toBeVisible()
+  })
+
+  it("tells signed-out V1 players about the new sign-in and what gets imported", () => {
+    renderLanding()
+
+    const strip = screen.getByRole("region", { name: "comingFromV1.title" })
+    expect(within(strip).getByText("comingFromV1.body")).toBeVisible()
+    expect(
+      within(strip).getByText("comingFromV1.whatGetsImported")
+    ).toBeVisible()
+    expect(
+      within(strip)
+        .getAllByRole("listitem", { hidden: true })
+        .map((item) => item.textContent)
+    ).toEqual([
+      "common:goals.v1Import.parts.goals",
+      "common:goals.v1Import.parts.teams",
+    ])
+    expect(screen.getByText("hero.trust.signIn")).toBeVisible()
+  })
+
+  it("leaves the V1 strip out for a signed-in visitor", () => {
+    isAuthenticated.mockReturnValue(true)
+    renderLanding()
+
+    expect(screen.queryByTestId("landing-coming-from-v1")).toBeNull()
   })
 
   it("starts account creation from the primary hero action", () => {
