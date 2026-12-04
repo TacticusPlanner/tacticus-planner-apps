@@ -11,7 +11,7 @@ import {
   resolveUnitShardShopOffers,
 } from "@workspace/game-catalog"
 import { progressionStarsIndex } from "@workspace/game-domain"
-import type { Progression, UpgradeId } from "@workspace/game-domain"
+import type { Progression, Rarity, UpgradeId } from "@workspace/game-domain"
 import type { PlayerDataChunkDto } from "@workspace/player-data"
 
 import type {
@@ -24,6 +24,11 @@ import {
 } from "@/entities/player-data-override/@x/goal-farming"
 import type { OnslaughtProgress } from "@/entities/player-data-override/@x/goal-farming"
 
+import {
+  effectiveStartProgression,
+  progressionRarityOf,
+  regularOnslaughtYield,
+} from "./onslaught-yield"
 import { projectOnslaughtSupply, projectShopSupply } from "./shop-supply"
 import { shardResourceId } from "../model/estimate.domain"
 import type {
@@ -37,14 +42,6 @@ type PlayerMow = PlayerDataChunkDto<"mows">[number]
 
 export function isMowDetail(detail: GoalDetail) {
   return detail.entityType === "Mow"
-}
-
-function regularRewardKey(rarity: string) {
-  return (
-    ["Common", "Uncommon", "Rare", "Epic", "Legendary"].includes(rarity)
-      ? rarity
-      : "Legendary"
-  ) as "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary"
 }
 
 /** Goal kinds whose Mythic upgrade-material needs can draw on shop offers
@@ -133,6 +130,9 @@ export function computeGoalAcquisition(params: {
      *  `ResourceNeed.shardId`). */
     shardId?: ShardResourceId | null
     shards: number
+    /** `shards` split by the rarity they are farmed at (`ResourceNeed.shardsByRarity`); without it
+     *  every shard is farmed at the goal's effective start rarity. */
+    shardsByRarity?: Partial<Record<Rarity, number>>
     mythicShards: number
     upgrades?: readonly { id: string }[]
   }
@@ -211,31 +211,39 @@ export function computeGoalAcquisition(params: {
     const currentProgression = isMowDetail(detail)
       ? params.playerMowById.get(detail.entityId)?.progressionIndex
       : params.playerCharacterById.get(detail.entityId)?.progressionIndex
-    const rarity =
-      (currentProgression ?? detail.config.progression.start).split(
-        ":",
-        1
-      )[0] ?? ""
-    const regularReward = onslaughtReward(
-      params.onslaughtRewards ?? [],
-      allianceProgress.sector,
-      allianceProgress.tier,
-      regularRewardKey(rarity)
-    )
+    // Each run pays the row of the rarity the unit has when it runs, so the remaining shards are
+    // priced per farming rarity; a chained goal starts from its own start, not the roster (apps#946).
+    const regularYield = regularOnslaughtYield({
+      shards: need.shards,
+      shardsByRarity: need.shardsByRarity,
+      fallbackRarity: progressionRarityOf(
+        effectiveStartProgression(
+          detail.config.progression.start,
+          currentProgression
+        )
+      ),
+      rewardFor: (key) =>
+        onslaughtReward(
+          params.onslaughtRewards ?? [],
+          allianceProgress.sector,
+          allianceProgress.tier,
+          key
+        ),
+    })
     const mythicReward = onslaughtReward(
       params.onslaughtRewards ?? [],
       allianceProgress.sector,
       allianceProgress.tier,
       "Mythic"
     )
-    onslaughtTokensDelta += tokensFor(need.shards, regularReward)
+    onslaughtTokensDelta += regularYield?.tokens ?? 0
     onslaughtTokensDelta += tokensFor(need.mythicShards, mythicReward)
-    if (regularReward && params.onslaughtRunsPerDay !== undefined) {
+    if (regularYield && params.onslaughtRunsPerDay !== undefined) {
       flatSuppliers.push(
         projectOnslaughtSupply({
           entityId: detail.entityId,
           isMythic: false,
-          avgShardsPerRun: (regularReward.min + regularReward.max) / 2,
+          avgShardsPerRun: regularYield.avgShardsPerRun,
           runsPerDay: params.onslaughtRunsPerDay,
         })
       )

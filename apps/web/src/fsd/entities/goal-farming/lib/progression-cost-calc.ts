@@ -2,7 +2,7 @@ import type {
   AscensionCostStorageModel,
   UnlockShardCostStorageModel,
 } from "@workspace/game-catalog"
-import { progressionOrder } from "@workspace/game-domain"
+import { progressionOrder, progressionRarity } from "@workspace/game-domain"
 import type { Progression, Rarity } from "@workspace/game-domain"
 
 import type { AbilityMaterials } from "./ability-materials"
@@ -24,6 +24,11 @@ export type ResourceNeed = {
   upgrades: UpgradeNeed[]
   shardId: ShardResourceId | null
   shards: number
+  /** Ascension goals only: `shards` split by the rarity the unit has while farming them (a step's
+   *  shards are farmed before the step, at the rarity of the progression it starts from), with owned
+   *  shards applied to the earliest steps first. Onslaught pays a different yield per rarity, so a
+   *  goal that crosses a rarity needs this split (apps#946). Absent when nothing is left to farm. */
+  shardsByRarity?: Partial<Record<Rarity, number>>
   mythicShards: number
   orbsByType: Partial<Record<Rarity, number>>
   /** Rank goals only — unfilled upgrade *slots* (6 per rank) still ahead, net of whatever's already
@@ -139,6 +144,7 @@ export function ascensionResourceNeed(params: {
   let shards = 0
   let mythicShards = 0
   const orbsByType: Partial<Record<Rarity, number>> = {}
+  const shardSteps: { index: number; shards: number }[] = []
 
   for (let index = startIndex + 1; index <= endIndex; index++) {
     if (coverage) {
@@ -152,6 +158,7 @@ export function ascensionResourceNeed(params: {
 
     shards += step.shards
     mythicShards += step.mythicShards
+    shardSteps.push({ index, shards: step.shards })
     if (step.orbs > 0 && step.orbRarity) {
       const rarity = step.orbRarity
       orbsByType[rarity] = (orbsByType[rarity] ?? 0) + step.orbs
@@ -200,11 +207,35 @@ export function ascensionResourceNeed(params: {
     upgrades: [],
     shardId: !isMow && netShards > 0 ? shardResourceId(entityId) : null,
     shards: netShards,
+    shardsByRarity: remainingShardsByRarity(shardSteps, availableShards),
     mythicShards: netMythicShards,
     orbsByType,
     upgradeSlotsRemaining: null,
     shardProgress,
   }
+}
+
+/** The shards still to farm per farming rarity, once `owned` shards pay for the earliest steps; a
+ *  step's shards are farmed at the rarity of the progression before it. `undefined` when nothing is
+ *  left to farm. */
+function remainingShardsByRarity(
+  steps: readonly { index: number; shards: number }[],
+  owned: number
+) {
+  const byRarity: Partial<Record<Rarity, number>> = {}
+  let unspent = owned
+  let any = false
+  for (const step of steps) {
+    const covered = Math.min(unspent, step.shards)
+    unspent -= covered
+    const remaining = step.shards - covered
+    const from = progressionOrder[step.index - 1]
+    if (remaining <= 0 || !from) continue
+    const rarity = progressionRarity(from)
+    byRarity[rarity] = (byRarity[rarity] ?? 0) + remaining
+    any = true
+  }
+  return any ? byRarity : undefined
 }
 
 /** The shards to unlock a character of `initialRarity`, net of owned shards. Keyed by the

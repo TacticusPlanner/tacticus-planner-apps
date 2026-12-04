@@ -64,6 +64,29 @@ describe("onslaughtShardsPerRun", () => {
     ).toEqual({ shardsPerRun: 6, available: true, progressSet: true })
   })
 
+  it("averages over the rarities the goal's remaining shards are farmed at (apps#946)", () => {
+    // Epic now, but every remaining shard is farmed after the Legendary promotion.
+    expect(
+      onslaughtShardsPerRun({
+        progress,
+        rewards,
+        alliance: "Imperial",
+        currentProgression: "Epic:RedThreeStars",
+        shardsByRarity: { Legendary: 60 },
+      })
+    ).toEqual({ shardsPerRun: 6, available: true, progressSet: true })
+    // 8 Epic shards (4/run, 2 runs) + 12 Legendary shards (6/run, 2 runs): 20 shards in 4 runs.
+    expect(
+      onslaughtShardsPerRun({
+        progress,
+        rewards,
+        alliance: "Imperial",
+        currentProgression: "Epic:RedThreeStars",
+        shardsByRarity: { Epic: 8, Legendary: 12 },
+      }).shardsPerRun
+    ).toBe(5)
+  })
+
   it("uses the mythic range once the current progression is Mythic", () => {
     expect(
       onslaughtShardsPerRun({

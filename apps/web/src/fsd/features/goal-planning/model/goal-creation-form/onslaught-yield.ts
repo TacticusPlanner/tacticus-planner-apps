@@ -1,5 +1,5 @@
 import type { OnslaughtRewardStorageModel } from "@workspace/game-catalog"
-import type { Progression } from "@workspace/game-domain"
+import type { Progression, Rarity } from "@workspace/game-domain"
 
 import {
   onslaughtReward,
@@ -7,7 +7,12 @@ import {
 } from "@/entities/player-data-override"
 import type { OnslaughtProgress } from "@/entities/player-data-override"
 
-import { isMythicProgression } from "@/entities/goal-farming"
+import {
+  isMythicProgression,
+  progressionRarityOf,
+  regularOnslaughtRewardKey,
+  regularOnslaughtYield,
+} from "@/entities/goal-farming"
 
 /** The Onslaught reward tier that applies to a character at `currentProgression` — Mythic once the
  *  character's *current* progression is in the Mythic tier, otherwise its current rarity's regular
@@ -16,32 +21,49 @@ import { isMythicProgression } from "@/entities/goal-farming"
 export function onslaughtRewardKeyForProgression(currentProgression: string) {
   return isMythicProgression(currentProgression as Progression)
     ? ("Mythic" as const)
-    : regularRewardKey(currentProgression.split(":", 1)[0] ?? "")
+    : regularOnslaughtRewardKey(progressionRarityOf(currentProgression))
 }
 
-/** The average shards one Onslaught run yields for a character of `alliance` at
- *  `currentProgression`, from the player's saved Onslaught position. `progressSet` is false when the
- *  player never saved that alliance (0 shards/run, the UI prompts to set it); `available` is false
- *  when there is no position or the saved sector/tier has no reward row for that progression —
- *  shared by the create form's preview and the Edit goal dialog so both show the same yield. */
+/** The average shards one Onslaught run yields for a character of `alliance` whose goal starts at
+ *  `currentProgression` (the later of the unit's roster progression and the goal's start), from the
+ *  player's saved Onslaught position. Below Mythic, `shardsByRarity` (the goal's remaining regular
+ *  shards per farming rarity) averages the yield over the rarities the goal farms in, the same way
+ *  the saved-goal estimate does (apps#946); without it, the start rarity's row is used.
+ *  `progressSet` is false when the player never saved that alliance (0 shards/run, the UI prompts to
+ *  set it); `available` is false when there is no position or the saved sector/tier has no reward
+ *  row for that progression — shared by the create form's preview and the Edit goal dialog so both
+ *  show the same yield. */
 export function onslaughtShardsPerRun(params: {
   progress: OnslaughtProgress
   rewards: readonly OnslaughtRewardStorageModel[]
   alliance: string
   currentProgression: Progression
+  shardsByRarity?: Partial<Record<Rarity, number>>
 }): { shardsPerRun: number; available: boolean; progressSet: boolean } {
   const position = progressForAlliance(params.progress, params.alliance)
   if (!position)
     return { shardsPerRun: 0, available: false, progressSet: false }
-  const reward = onslaughtReward(
-    params.rewards,
-    position.sector,
-    position.tier,
-    onslaughtRewardKeyForProgression(params.currentProgression)
-  )
-  return reward
+  const rewardFor = (key: Parameters<typeof onslaughtReward>[3]) =>
+    onslaughtReward(params.rewards, position.sector, position.tier, key)
+  if (isMythicProgression(params.currentProgression)) {
+    const reward = rewardFor("Mythic")
+    return reward
+      ? {
+          shardsPerRun: (reward.min + reward.max) / 2,
+          available: true,
+          progressSet: true,
+        }
+      : { shardsPerRun: 0, available: false, progressSet: true }
+  }
+  const regular = regularOnslaughtYield({
+    shards: 0,
+    shardsByRarity: params.shardsByRarity,
+    fallbackRarity: progressionRarityOf(params.currentProgression),
+    rewardFor,
+  })
+  return regular
     ? {
-        shardsPerRun: (reward.min + reward.max) / 2,
+        shardsPerRun: regular.avgShardsPerRun,
         available: true,
         progressSet: true,
       }
@@ -56,12 +78,4 @@ export function isOnslaughtProgressSaved(
   alliance: string | undefined
 ): boolean {
   return !!progress && !!progressForAlliance(progress, alliance ?? "Imperial")
-}
-
-function regularRewardKey(rarity: string) {
-  return (
-    ["Common", "Uncommon", "Rare", "Epic", "Legendary"].includes(rarity)
-      ? rarity
-      : "Legendary"
-  ) as "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary"
 }

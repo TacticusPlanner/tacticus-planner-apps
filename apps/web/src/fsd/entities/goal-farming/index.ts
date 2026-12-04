@@ -67,6 +67,12 @@ export {
   abilityMaterialsNeed,
   type AbilityMaterials,
 } from "./lib/ability-materials"
+export {
+  effectiveStartProgression,
+  progressionRarityOf,
+  regularOnslaughtRewardKey,
+  regularOnslaughtYield,
+} from "./lib/onslaught-yield"
 export { estimateRemainingShardEnergy } from "./lib/shard-energy-estimate"
 export {
   projectOnslaughtSupply,
