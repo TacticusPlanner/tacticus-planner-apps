@@ -1,9 +1,10 @@
-import { useContext, useMemo, useState } from "react"
+import { useContext, useMemo } from "react"
 import { useIsAuthenticated } from "@azure/msal-react"
 import type {
   CampaignDefinitionStorageModel,
   CampaignBattleStorageModel,
 } from "@workspace/game-catalog"
+import { MINUTE_MS, useNow } from "@/shared/lib"
 import { usePlayerChunk } from "@/shared/local-data"
 import { PlayerDataContext } from "@/shared/player-data-status"
 import {
@@ -52,9 +53,9 @@ export function useEligibleCampaignBattles(
   // Read without usePlayerDataStatus, which throws outside PlayerDataProvider: with no provider there
   // is no known sync time, and only the sync's own stale flag applies.
   const lastSyncedAt = useContext(PlayerDataContext)?.lastSyncedAt ?? null
-  // Read once on mount: a page left open across the reset keeps its attempts until the next sync,
-  // whose stale flag covers the new day.
-  const [lastResetAt] = useState(() => lastDailyResetAt(Date.now()))
+  // Re-read on the shared minute clock (which catches up as soon as a hidden tab is shown again), so a
+  // page or installed app left open across the reset drops yesterday's attempts without a reload.
+  const lastResetAt = useNow(MINUTE_MS, lastDailyResetAt)
   const todaysAttempts = useMemo(
     () => todaysBattleAttempts(liveProgress, lastSyncedAt, lastResetAt),
     [liveProgress, lastSyncedAt, lastResetAt]
