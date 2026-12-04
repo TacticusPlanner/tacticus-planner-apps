@@ -135,6 +135,41 @@ describe("GuildPurgeDialog", () => {
     }
   )
 
+  it.each([
+    [400, "validation", true],
+    [403, "forbidden", true],
+    [503, "upstreamUnavailable", false],
+  ])(
+    "points to Leave guild after a %i %s refusal: %s",
+    async (status, issueCode, shown) => {
+      const { ApiError } = await import("@/shared/api")
+      purgeGuild.mockRejectedValue(
+        new ApiError(status, "server text", { issueCode })
+      )
+      const user = userEvent.setup()
+
+      render(
+        <GuildPurgeDialog onOpenChange={vi.fn()} onPurged={vi.fn()} open />
+      )
+
+      fireEvent.change(screen.getByTestId("guild-purge-confirmation-input"), {
+        target: { value: "Confirm" },
+      })
+      await user.click(screen.getByTestId("guild-purge-submit"))
+
+      await screen.findByTestId("guild-purge-error")
+      if (shown) {
+        expect(screen.getByTestId("guild-purge-leave-hint")).toHaveTextContent(
+          "guild.purge.leaveHint"
+        )
+      } else {
+        expect(
+          screen.queryByTestId("guild-purge-leave-hint")
+        ).not.toBeInTheDocument()
+      }
+    }
+  )
+
   it("does not allow closing the dialog while a purge is in flight", async () => {
     let resolvePurge!: () => void
     purgeGuild.mockReturnValue(

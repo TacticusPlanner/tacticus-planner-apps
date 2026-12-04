@@ -45,6 +45,14 @@ export async function purgeGuild() {
   await unwrap(apiClient().DELETE("/api/v1/guild"))
 }
 
+/**
+ * Unlinks the caller from their guild in Planner, for any role. No Tacticus call, so it works when the guild's
+ * stored key no longer does; the guild stays for its other members.
+ */
+export async function leaveGuild() {
+  await unwrap(apiClient().DELETE("/api/v1/guild/membership"))
+}
+
 /** The guild's players with their claims; for a confirmed Leader or Co-Leader only (`canManageMembers`). */
 export function getGuildPlayers(signal?: AbortSignal) {
   return unwrap(apiClient().GET("/api/v1/guild/players", { signal }))

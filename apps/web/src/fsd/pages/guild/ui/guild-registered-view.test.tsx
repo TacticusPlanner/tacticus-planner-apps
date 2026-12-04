@@ -64,6 +64,12 @@ vi.mock("./guild-purge-dialog", () => ({
   ),
 }))
 
+vi.mock("./guild-leave-dialog", () => ({
+  GuildLeaveDialog: ({ open }: { open: boolean }) => (
+    <div data-testid="mock-leave-dialog" data-open={open} />
+  ),
+}))
+
 import type { GuildOutletContext } from "./guild-outlet-context"
 import { GuildRegisteredView } from "./guild-registered-view"
 
@@ -122,6 +128,7 @@ function renderView(
         element: (
           <GuildRegisteredView
             guild={baseGuild}
+            onLeft={vi.fn()}
             onPurged={vi.fn()}
             onSynced={vi.fn()}
             {...props}
@@ -144,20 +151,98 @@ describe("GuildRegisteredView", () => {
     expect(screen.getByTestId("members-probe")).toHaveTextContent("1 member(s)")
   })
 
-  it("shows the sync and delete-guild buttons when canSynchronize is true", () => {
+  it("shows Sync and a menu with Leave guild and Delete guild when canSynchronize is true", async () => {
+    const user = userEvent.setup()
     renderView({ guild: { ...baseGuild, canSynchronize: true } })
 
     expect(screen.getByTestId("guild-sync-button")).toBeInTheDocument()
+    await user.click(screen.getByTestId("guild-more-actions"))
+    expect(await screen.findByTestId("guild-leave-open")).toBeInTheDocument()
     expect(screen.getByTestId("guild-purge-open")).toBeInTheDocument()
   })
 
-  it("hides the sync and delete-guild buttons when canSynchronize is false", () => {
+  it("hides the sync and delete-guild buttons but keeps Leave guild when canSynchronize is false", () => {
     renderView({
       guild: { ...baseGuild, canSynchronize: false, callerRole: "Member" },
     })
 
     expect(screen.queryByTestId("guild-sync-button")).not.toBeInTheDocument()
-    expect(screen.queryByTestId("guild-purge-open")).not.toBeInTheDocument()
+    expect(screen.queryByTestId("guild-more-actions")).not.toBeInTheDocument()
+    expect(screen.getByTestId("guild-leave-open")).toBeInTheDocument()
+  })
+
+  it("opens the leave dialog from a leader's menu", async () => {
+    const user = userEvent.setup()
+    renderView()
+
+    await user.click(screen.getByTestId("guild-more-actions"))
+    await user.click(await screen.findByTestId("guild-leave-open"))
+
+    expect(screen.getByTestId("mock-leave-dialog")).toHaveAttribute(
+      "data-open",
+      "true"
+    )
+  })
+
+  it("opens the leave dialog from the Leave guild button", async () => {
+    const user = userEvent.setup()
+    renderView({
+      guild: { ...baseGuild, canSynchronize: false, callerRole: "Member" },
+    })
+
+    expect(screen.getByTestId("mock-leave-dialog")).toHaveAttribute(
+      "data-open",
+      "false"
+    )
+
+    await user.click(screen.getByTestId("guild-leave-open"))
+
+    expect(screen.getByTestId("mock-leave-dialog")).toHaveAttribute(
+      "data-open",
+      "true"
+    )
+  })
+
+  it.each([
+    [400, "validation"],
+    [403, "forbidden"],
+  ])(
+    "points to leaving the guild when sync fails with %i %s",
+    async (status, issueCode) => {
+      const { ApiError } = await import("@/shared/api")
+      syncMyGuild.mockRejectedValue(
+        new ApiError(status, "Tacticus rejected the key.", { issueCode })
+      )
+      const user = userEvent.setup()
+
+      renderView()
+      await user.click(screen.getByTestId("guild-sync-button"))
+
+      expect(await screen.findByTestId("guild-leave-hint")).toHaveTextContent(
+        "guild.summary.leaveHint"
+      )
+      await user.click(screen.getByText("guild.summary.leaveHintAction"))
+      expect(screen.getByTestId("mock-leave-dialog")).toHaveAttribute(
+        "data-open",
+        "true"
+      )
+    }
+  )
+
+  it("does not point to leaving when Tacticus is unavailable", async () => {
+    const { ApiError } = await import("@/shared/api")
+    syncMyGuild.mockRejectedValue(
+      new ApiError(503, "Tacticus is down.", {
+        issueCode: "upstreamUnavailable",
+      })
+    )
+    const user = userEvent.setup()
+
+    renderView()
+    await user.click(screen.getByTestId("guild-sync-button"))
+
+    expect(await screen.findByTestId("guild-sync-error")).toBeInTheDocument()
+    expect(screen.queryByTestId("guild-leave-hint")).not.toBeInTheDocument()
   })
 
   it("syncs the guild and calls onSynced on success", async () => {
@@ -270,7 +355,8 @@ describe("GuildRegisteredView", () => {
       "false"
     )
 
-    await user.click(screen.getByTestId("guild-purge-open"))
+    await user.click(screen.getByTestId("guild-more-actions"))
+    await user.click(await screen.findByTestId("guild-purge-open"))
 
     expect(screen.getByTestId("mock-purge-dialog")).toHaveAttribute(
       "data-open",

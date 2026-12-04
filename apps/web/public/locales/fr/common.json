@@ -998,7 +998,11 @@
       "syncCooldown_other": "Cette guilde vient d'être synchronisée. Vous pourrez la resynchroniser dans {{count}} secondes.",
       "syncRateLimited_one": "Trop de requêtes. Réessayez dans {{count}} seconde.",
       "syncRateLimited_other": "Trop de requêtes. Réessayez dans {{count}} secondes.",
-      "syncForbidden": "Seul le chef ou le co-chef de la guilde peut la synchroniser."
+      "syncForbidden": "Seul le chef ou le co-chef de la guilde peut la synchroniser.",
+      "leaveGuild": "Quitter la guilde",
+      "leaveHint": "Vous n'êtes plus dans cette guilde ?",
+      "leaveHintAction": "La quitter dans Planner",
+      "moreActions": "Plus d'actions de guilde"
     },
     "purge": {
       "title": "Supprimer la guilde",
@@ -1014,6 +1018,16 @@
         "concurrency": "La liste des membres de la guilde a changé pendant la vérification. Rien n'a été supprimé. Veuillez réessayer.",
         "rateLimited": "Trop de requêtes vers Tacticus. Rien n'a été supprimé. Patientez un instant et réessayez.",
         "guildVerificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner. Rien n'a été supprimé."
+      },
+      "leaveHint": "Vous n'êtes plus dans cette guilde ? Annulez et utilisez plutôt Quitter la guilde : la clé API de guilde n'est pas nécessaire."
+    },
+    "leave": {
+      "title": "Quitter cette guilde ?",
+      "description": "Vous ne verrez plus cette guilde dans Planner et pourrez ensuite en enregistrer ou en rejoindre une autre. La guilde et sa liste de membres restent pour ses autres membres. Si vous êtes encore dans cette guilde dans Tacticus, sa prochaine synchronisation vous rajoutera.",
+      "submit": "Quitter la guilde",
+      "genericError": "Une erreur s'est produite en quittant la guilde. Veuillez réessayer.",
+      "errors": {
+        "concurrency": "La guilde a changé pendant que vous la quittiez. Veuillez réessayer."
       }
     },
     "tabs": {
@@ -2914,8 +2928,8 @@
           "content": "Le nom, le tag et le niveau de la guilde, et sa dernière synchronisation."
         },
         "actions": {
-          "title": "Synchroniser et supprimer",
-          "content": "Un Chef ou Co-chef peut synchroniser la guilde pour mettre à jour ses membres, ou la supprimer de Planner."
+          "title": "Synchroniser, quitter et supprimer",
+          "content": "Tout membre peut quitter la guilde dans Planner. Un Chef ou Co-chef peut aussi synchroniser la guilde pour mettre à jour ses membres, ou la supprimer de Planner."
         },
         "members": {
           "title": "Membres",

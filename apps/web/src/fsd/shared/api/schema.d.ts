@@ -1685,6 +1685,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/api/v1/guild/membership": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /**
+     * Unlinks the caller from their guild in Planner.
+     * @description Any linked member may call it: it makes no Tacticus call and checks no role, as it only removes the caller's own link. The guild, its roster and its raid history are kept. Afterwards GET guild answers unregistered, so the caller can register or join another guild. The guild's next successful sync links the caller again if they are still in it in Tacticus. Answers 204 as well when the caller is linked to no guild.
+     */
+    delete: operations["TacticusPlannerApiFeaturesGuildsLeaveGuildEndpoint"]
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   "/api/v1/guild/players": {
     parameters: {
       query?: never
@@ -11468,6 +11488,60 @@ export interface operations {
         }
       }
       /** @description guildClaimChanged, guildNotLinked, or concurrency. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGuildsLeaveGuildEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The caller is linked to no guild. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The authenticated account/profile has not been provisioned. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description concurrency: the guild changed while leaving it. Retry. */
       409: {
         headers: {
           [name: string]: unknown

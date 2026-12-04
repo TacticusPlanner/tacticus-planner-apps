@@ -19,6 +19,7 @@ export function GuildPage() {
             guild={guild}
             onSynced={applyGuild}
             onPurged={refresh}
+            onLeft={refresh}
           />
         )}
       </GuildAccessBoundary>
