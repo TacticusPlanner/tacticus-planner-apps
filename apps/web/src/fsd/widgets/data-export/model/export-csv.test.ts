@@ -238,7 +238,12 @@ describe("exportCsvFiles", () => {
             priority: 1,
             from: "Diamond1 (3/6)",
             to: "Diamond3",
-            target: {},
+            target: {
+              rank: null,
+              progression: null,
+              ability: null,
+              upgrade: null,
+            },
             projectIds: ["p1"],
             projectNames: ["Raids"],
             notes: null,
