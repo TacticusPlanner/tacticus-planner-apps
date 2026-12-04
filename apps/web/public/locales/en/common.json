@@ -927,6 +927,15 @@
       "body": "Tell us what keeps you on V1, what works in V2, and what we should fix first. Takes 5–10 minutes.",
       "open": "Take the survey",
       "dismiss": "Dismiss"
+    },
+    "promoCode": {
+      "title": "In-game promo code",
+      "body": "Redeem this code in Tacticus.",
+      "bodyUntil": "Redeem this code in Tacticus by {{date}}.",
+      "copy": "Copy code",
+      "copied": "Copied",
+      "copyFailed": "Couldn't copy",
+      "dismiss": "Dismiss promo code"
     }
   },
   "guild": {

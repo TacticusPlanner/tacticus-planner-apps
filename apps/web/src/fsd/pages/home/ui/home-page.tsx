@@ -9,6 +9,7 @@ import { UpcomingEvents } from "./events/upcoming-events"
 import { ProjectsWidget } from "./projects/projects-widget"
 import { RaidsWidget } from "./raids/raids-widget"
 import { RightNow } from "./right-now/right-now"
+import { PromoCodeBanners } from "./promo-codes/promo-code-banners"
 import { V2SurveyBanner } from "./survey/v2-survey-banner"
 
 export function HomePage() {
@@ -25,6 +26,7 @@ export function HomePage() {
   return (
     <PageContainer data-testid="home-page">
       <V2SurveyBanner />
+      <PromoCodeBanners />
       <RightNow events={events} />
       <div
         className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3"

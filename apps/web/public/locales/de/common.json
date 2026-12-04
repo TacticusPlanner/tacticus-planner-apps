@@ -927,6 +927,15 @@
       "body": "Sag uns, was dich bei V1 hält, was in V2 gut funktioniert und was wir zuerst verbessern sollten. Dauert 5–10 Minuten.",
       "open": "An der Umfrage teilnehmen",
       "dismiss": "Ausblenden"
+    },
+    "promoCode": {
+      "title": "Promo-Code fürs Spiel",
+      "body": "Löse diesen Code in Tacticus ein.",
+      "bodyUntil": "Löse diesen Code bis zum {{date}} in Tacticus ein.",
+      "copy": "Code kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen",
+      "dismiss": "Promo-Code ausblenden"
     }
   },
   "guild": {

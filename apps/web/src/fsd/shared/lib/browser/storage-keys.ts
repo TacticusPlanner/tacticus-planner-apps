@@ -59,6 +59,7 @@ export const preferenceRecords = {
     "tourAutoStarted",
     "guildWarApiNotice",
     "v2SurveyDec2026",
+    "promoCodes",
   ],
 } as const
 
