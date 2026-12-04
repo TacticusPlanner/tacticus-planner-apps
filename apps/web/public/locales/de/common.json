@@ -3115,5 +3115,52 @@
   },
   "infoPopover": {
     "wikiLink": "Mehr dazu im Wiki"
+  },
+  "dataExport": {
+    "menu": "Daten exportieren",
+    "title": "Daten exportieren",
+    "description": "Lade eine Kopie deiner Planer-Daten für Tabellen oder andere Tools herunter.",
+    "sectionsLabel": "Was exportiert wird",
+    "sections": {
+      "collection": "Sammlung",
+      "inventory": "Inventar",
+      "goals": "Ziele",
+      "projects": "Projekte",
+      "teams": "Teams",
+      "campaignProgress": "Kampagnenfortschritt"
+    },
+    "counts": {
+      "characters_one": "{{count}} Charakter",
+      "characters_other": "{{count}} Charaktere",
+      "mows_one": "{{count}} Kriegsmaschine",
+      "mows_other": "{{count}} Kriegsmaschinen",
+      "lockedUnits_one": "{{count}} gesperrt mit Splittern",
+      "lockedUnits_other": "{{count}} gesperrt mit Splittern",
+      "upgrades_one": "{{count}} Aufwertungsmaterial",
+      "upgrades_other": "{{count}} Aufwertungsmaterialien",
+      "equipment_one": "{{count}} Ausrüstungsgegenstand",
+      "equipment_other": "{{count}} Ausrüstungsgegenstände",
+      "goals_one": "{{count}} Ziel",
+      "goals_other": "{{count}} Ziele",
+      "withArchived_one": "{{goals}} ({{count}} archiviert)",
+      "withArchived_other": "{{goals}} ({{count}} archiviert)",
+      "projects_one": "{{count}} Projekt",
+      "projects_other": "{{count}} Projekte",
+      "teams_one": "{{count}} Team",
+      "teams_other": "{{count}} Teams",
+      "campaigns_one": "{{count}} Kampagne mit Fortschritt",
+      "campaigns_other": "{{count}} Kampagnen mit Fortschritt"
+    },
+    "notLoaded": "Konnte nicht geladen werden",
+    "needsRoster": "Benötigt einen synchronisierten Kader",
+    "rosterMissing": "Verbinde dein Tacticus-Konto, um deinen Kader zu exportieren.",
+    "connectTacticus": "Tacticus verbinden",
+    "rosterSynced": "Kader synchronisiert {{when}}",
+    "hint": {
+      "json": "Eine .json-Datei"
+    },
+    "exportFailed": "Die Datei konnte nicht erstellt werden. Versuche es erneut.",
+    "cancel": "Abbrechen",
+    "export": "Daten exportieren"
   }
 }

@@ -52,6 +52,7 @@ export {
 } from "./event-colors"
 export {
   afterNextPaint,
+  downloadBlob,
   installGlobalErrorCapture,
   isLocalStorageEvent,
   isMacPlatform,

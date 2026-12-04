@@ -458,6 +458,13 @@ export function useAnalyticsActions() {
         case "app_install_card_dismissed":
           client.capture(event.type, { platform: event.platform })
           break
+        case "data_exported":
+          client.capture(event.type, {
+            sections: event.sections,
+            format: event.format,
+            source: event.source,
+          })
+          break
         case "roster_snapshot_taken":
           client.capture(event.type, {
             from_last_sync: event.fromLastSync,

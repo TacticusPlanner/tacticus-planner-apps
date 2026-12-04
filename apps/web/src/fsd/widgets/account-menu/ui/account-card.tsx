@@ -1,7 +1,8 @@
 import { useState } from "react"
 import type { ReactNode } from "react"
 import {
-  Download,
+  FileDown,
+  FileUp,
   LogOut,
   MapIcon,
   MessageSquareText,
@@ -52,6 +53,7 @@ export function AccountCard({
   changelogUnread = false,
   feedbackUnavailable,
   onImportV1,
+  onExportData,
   onInstallApp,
   onOpenAccountSettings,
   onExternalLink,
@@ -80,6 +82,8 @@ export function AccountCard({
   /** Why the feedback row is disabled (the widget failed to load), or undefined when it works. */
   feedbackUnavailable?: string
   onImportV1: () => void
+  /** Opens the Export data dialog. */
+  onExportData: () => void
   /** Opens the install guide; the row is left out where the app is installed or cannot be. */
   onInstallApp?: () => void
   onOpenAccountSettings: () => void
@@ -154,9 +158,15 @@ export function AccountCard({
         />
         <MenuRow
           data-testid="auth-v1-import"
-          icon={Download}
+          icon={FileUp}
           label={t("goals.v1Import.menu")}
           onClick={onImportV1}
+        />
+        <MenuRow
+          data-testid="auth-export-data"
+          icon={FileDown}
+          label={t("dataExport.menu")}
+          onClick={onExportData}
         />
         {onInstallApp ? (
           <MenuRow

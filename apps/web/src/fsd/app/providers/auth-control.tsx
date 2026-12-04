@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react"
+import { Suspense, lazy, useCallback, useState } from "react"
 import type { ReactNode } from "react"
 import { useNavigate } from "react-router"
 import { useTranslation } from "react-i18next"
@@ -51,7 +51,7 @@ import { TourButton, useTourControlledPopoverOpen } from "@/shared/tour"
 
 import { useAccountSettingsRequest } from "./account-settings-request"
 import { useUserJot } from "./userjot-provider"
-import { hasNode } from "@/shared/lib"
+import { hasNode, isStaleBuildError, reportError } from "@/shared/lib"
 import { TruncatedText } from "@/shared/ui"
 
 type AuthOperation = "api-access" | "sign-out"
@@ -83,6 +83,22 @@ function logAuthenticationError(operation: AuthOperation, error: unknown) {
   console.error(message, { value: String(error) })
 }
 
+// Idle until the player opens it from the account menu, so it is not part of the shell's chunk. A
+// chunk that fails to load renders nothing (and is reported) rather than taking the shell down;
+// a stale build reloads through the `vite:preloadError` listener.
+function NoExportDialog() {
+  return null
+}
+const ExportDataDialog = lazy(() =>
+  import("@/widgets/data-export").then(
+    (m) => ({ default: m.ExportDataDialog }),
+    (error: unknown) => {
+      if (!isStaleBuildError(error)) reportError(error, "export dialog load")
+      return { default: NoExportDialog }
+    }
+  )
+)
+
 export function AuthControl() {
   const { t } = useTranslation()
   const isMobile = useIsMobile()
@@ -104,6 +120,7 @@ export function AuthControl() {
       : undefined
   const navigate = useNavigate()
   const [isManageAccountOpen, setIsManageAccountOpen] = useState(false)
+  const [isExportOpen, setIsExportOpen] = useState(false)
   const [manageAccountTab, setManageAccountTab] =
     useState<ManageAccountTab>("integration")
   const [menuOpen, setMenuOpen] = useTourControlledPopoverOpen()
@@ -175,6 +192,19 @@ export function AuthControl() {
         open={installGuide.guideOpen}
         runPrompt={installGuide.runPrompt}
       />
+      {isExportOpen ? (
+        <Suspense fallback={null}>
+          <ExportDataDialog
+            onConnectTacticus={() => {
+              setIsExportOpen(false)
+              setManageAccountTab("integration")
+              setIsManageAccountOpen(true)
+            }}
+            onOpenChange={setIsExportOpen}
+            open
+          />
+        </Suspense>
+      ) : null}
     </>
   )
 
@@ -216,6 +246,10 @@ export function AuthControl() {
       changelogUnread={hasUnread}
       feedbackUnavailable={feedbackUnavailable}
       onImportV1={goToV1Import}
+      onExportData={() => {
+        setMenuOpen(false)
+        setIsExportOpen(true)
+      }}
       onInstallApp={
         install.canInstall
           ? () => {
