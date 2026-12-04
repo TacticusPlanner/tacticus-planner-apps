@@ -3133,7 +3133,6 @@
       "campaigns_one": "{{count}} campaña con progreso",
       "campaigns_other": "{{count}} campañas con progreso"
     },
-    "loading": "Cargando…",
     "notLoaded": "No se pudo cargar",
     "needsRoster": "Necesita una plantilla sincronizada",
     "rosterMissing": "Conecta tu cuenta de Tacticus para exportar tu plantilla.",
@@ -3142,10 +3141,8 @@
     "hint": {
       "json": "Un archivo .json"
     },
-    "loadFailed": "No se pudieron cargar: {{sections}}.",
-    "retry": "Reintentar",
     "exportFailed": "No se pudo crear el archivo. Inténtalo de nuevo.",
-    "close": "Cerrar",
+    "cancel": "Cancelar",
     "export": "Exportar datos"
   }
 }

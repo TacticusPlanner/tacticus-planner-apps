@@ -1,8 +1,9 @@
-import { useState } from "react"
+import { useTranslation } from "react-i18next"
+import { toast } from "@workspace/ui/lib/toast"
 
 import { useCurrentUser } from "@/entities/account"
 import { useAnalyticsActions } from "@/shared/analytics"
-import { downloadBlob } from "@/shared/lib"
+import { downloadBlob, reportError } from "@/shared/lib"
 
 import { buildExportDocument, exportJson } from "./export-document"
 import { exportFileName } from "./export-file"
@@ -16,13 +17,15 @@ export type ExportSource = "accountMenu" | "collection"
 
 const appVersion = import.meta.env.VITE_APP_VERSION ?? null
 
-/** Runs `action` and says whether it finished without throwing. The try/catch lives here, outside
- *  the hook, because the React Compiler skips a hook whose try block holds conditional values. */
+/** Runs `action` and says whether it finished without throwing, reporting what it threw. The
+ *  try/catch lives here, outside the hook, because the React Compiler skips a hook whose try block
+ *  holds conditional values. */
 function succeeds(action: () => void): boolean {
   try {
     action()
     return true
-  } catch {
+  } catch (error) {
+    reportError(error, "data export")
     return false
   }
 }
@@ -30,7 +33,7 @@ function succeeds(action: () => void): boolean {
 /**
  * The Export data dialog's state (spec: data-export): the choice, each section's availability and
  * read status, and the export action. The action runs only when every ticked section has loaded,
- * so a file is never partial; `exported` tells the caller to close.
+ * so a file is never partial; `onExported` tells the caller to close, and a failure shows a toast.
  */
 export function useExportDialog(options: {
   initialSections?: readonly ExportSection[]
@@ -42,7 +45,7 @@ export function useExportDialog(options: {
   const names = useExportNames(data.catalog)
   const { state: account } = useCurrentUser()
   const { captureEvent } = useAnalyticsActions()
-  const [failed, setFailed] = useState(false)
+  const { t } = useTranslation()
 
   const ticked = effectiveSections(choices.sections, data.rosterSynced)
   const loading = ticked.filter((section) => data.status[section] === "loading")
@@ -66,12 +69,15 @@ export function useExportDialog(options: {
         exportFileName({ displayName, date: now, extension: "json" })
       )
     })
-    setFailed(!saved)
-    if (!saved) return
+    if (!saved) {
+      toast.error(t("dataExport.exportFailed"))
+      return
+    }
     captureEvent({
       type: "data_exported",
       sections: ticked,
-      format: choices.format,
+      // This version writes JSON only, whatever format is stored.
+      format: "json",
       source: options.source,
     })
     choices.remember()
@@ -95,7 +101,6 @@ export function useExportDialog(options: {
     retry: () => {
       for (const section of errors) data.retry(section)
     },
-    failed,
     canExport,
     exportData,
   }

@@ -3133,7 +3133,6 @@
       "campaigns_one": "{{count}} campaign with progress",
       "campaigns_other": "{{count}} campaigns with progress"
     },
-    "loading": "Loading…",
     "notLoaded": "Couldn't load",
     "needsRoster": "Needs a synced roster",
     "rosterMissing": "Connect your Tacticus account to export your roster.",
@@ -3142,10 +3141,8 @@
     "hint": {
       "json": "One .json file"
     },
-    "loadFailed": "Couldn't load {{sections}}.",
-    "retry": "Try again",
     "exportFailed": "The file couldn't be created. Try again.",
-    "close": "Close",
+    "cancel": "Cancel",
     "export": "Export data"
   }
 }

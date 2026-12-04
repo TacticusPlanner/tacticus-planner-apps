@@ -112,8 +112,8 @@ those sections and stores nothing.
 ### D6. Desktop and mobile
 
 No behavioural split. `ResponsiveDialog` with `width="narrow"` gives the
-centered dialog and the full-screen phone sheet. Footer: "Close" and the
-primary "Export data". The Collection page's Export button is an outline
+centered dialog and the full-screen phone sheet. Footer: "Cancel" (the
+ticks are kept only after an export) and the primary "Export data". The Collection page's Export button is an outline
 button in the Find row on both layouts. No tour step is added: the account
 menu tour does not list its rows, and Collection's tour targets stay as
 they are.
@@ -131,8 +131,10 @@ One event, `data_exported`, with `sections` (array of keys), `format` and
   is marked ready.
 - [Large rosters make a big JSON] → about 200 units and a few hundred goals
   stay well under 1 MB; no streaming needed.
-- [Server query fails mid-export] → nothing downloads; error names the
-  section (spec "An export is complete or not downloaded").
+- [Server query fails mid-export] → nothing downloads; the failed section's
+  line says so and the shared read failure offers Retry (spec "An export is
+  complete or not downloaded"). A file that cannot be built shows a toast and
+  is reported.
 - [Catalog name missing for a new unit] → the id is used as the name, as
   `useUnitName` already does.
 

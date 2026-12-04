@@ -10,10 +10,12 @@ import {
   FieldLegend,
   FieldSet,
 } from "@workspace/ui/components/field"
+import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Spinner } from "@workspace/ui/components/spinner"
 
 import { formatRelativeTime } from "@/shared/lib"
 import {
+  LocalReadFailure,
   ResponsiveDialog,
   ResponsiveDialogBody,
   ResponsiveDialogDescription,
@@ -125,6 +127,9 @@ function ExportDataDialogContent({
             {exportSections.map((section) => {
               const available = dialog.isAvailable(section)
               const id = `export-section-${section}`
+              const description = available
+                ? countText(section, dialog.status[section])
+                : t("dataExport.needsRoster")
               return (
                 <Field key={section} orientation="horizontal">
                   <Checkbox
@@ -145,11 +150,14 @@ function ExportDataDialogContent({
                     <FieldLabel htmlFor={id}>
                       {sectionLabel(section)}
                     </FieldLabel>
-                    <FieldDescription>
-                      {available
-                        ? countText(section, dialog.status[section])
-                        : t("dataExport.needsRoster")}
-                    </FieldDescription>
+                    {description === null ? (
+                      <Skeleton
+                        className="h-4 w-32"
+                        data-testid={`${id}-loading`}
+                      />
+                    ) : (
+                      <FieldDescription>{description}</FieldDescription>
+                    )}
                   </FieldContent>
                 </Field>
               )
@@ -160,33 +168,15 @@ function ExportDataDialogContent({
           {t("dataExport.hint.json")}
         </p>
         {dialog.errors.length > 0 ? (
-          <div
-            className="flex flex-wrap items-center gap-2 text-sm text-destructive"
-            role="alert"
-          >
-            {t("dataExport.loadFailed", {
-              sections: new Intl.ListFormat(i18n.language, {
-                type: "conjunction",
-              }).format(dialog.errors.map(sectionLabel)),
-            })}
-            <Button onClick={dialog.retry} size="sm" variant="outline">
-              {t("dataExport.retry")}
-            </Button>
-          </div>
-        ) : null}
-        {dialog.failed ? (
-          <p className="text-sm text-destructive" role="alert">
-            {t("dataExport.exportFailed")}
-          </p>
+          <LocalReadFailure retry={dialog.retry} />
         ) : null}
       </ResponsiveDialogBody>
       <ResponsiveDialogFooter>
         <Button onClick={() => onOpenChange(false)} variant="outline">
-          {t("dataExport.close")}
+          {t("dataExport.cancel")}
         </Button>
         <Button
           aria-busy={dialog.loading || undefined}
-          data-testid="export-data-submit"
           disabled={!dialog.canExport}
           onClick={dialog.exportData}
         >

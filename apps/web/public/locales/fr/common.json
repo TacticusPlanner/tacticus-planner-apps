@@ -3133,7 +3133,6 @@
       "campaigns_one": "{{count}} campagne avec progression",
       "campaigns_other": "{{count}} campagnes avec progression"
     },
-    "loading": "Chargement…",
     "notLoaded": "Chargement impossible",
     "needsRoster": "Nécessite un effectif synchronisé",
     "rosterMissing": "Connectez votre compte Tacticus pour exporter votre effectif.",
@@ -3142,10 +3141,8 @@
     "hint": {
       "json": "Un fichier .json"
     },
-    "loadFailed": "Impossible de charger : {{sections}}.",
-    "retry": "Réessayer",
     "exportFailed": "Le fichier n'a pas pu être créé. Réessayez.",
-    "close": "Fermer",
+    "cancel": "Annuler",
     "export": "Exporter les données"
   }
 }

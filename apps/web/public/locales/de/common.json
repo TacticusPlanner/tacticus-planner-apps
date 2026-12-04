@@ -3133,7 +3133,6 @@
       "campaigns_one": "{{count}} Kampagne mit Fortschritt",
       "campaigns_other": "{{count}} Kampagnen mit Fortschritt"
     },
-    "loading": "Wird geladen…",
     "notLoaded": "Konnte nicht geladen werden",
     "needsRoster": "Benötigt einen synchronisierten Kader",
     "rosterMissing": "Verbinde dein Tacticus-Konto, um deinen Kader zu exportieren.",
@@ -3142,10 +3141,8 @@
     "hint": {
       "json": "Eine .json-Datei"
     },
-    "loadFailed": "{{sections}} konnten nicht geladen werden.",
-    "retry": "Erneut versuchen",
     "exportFailed": "Die Datei konnte nicht erstellt werden. Versuche es erneut.",
-    "close": "Schließen",
+    "cancel": "Abbrechen",
     "export": "Daten exportieren"
   }
 }
