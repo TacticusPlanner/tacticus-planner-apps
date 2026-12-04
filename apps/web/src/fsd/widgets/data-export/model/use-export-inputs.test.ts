@@ -85,19 +85,25 @@ describe("useExportInputs", () => {
     expect(result.current.rosterSynced).toBe(false)
   })
 
-  it("keeps the roster sections while the characters read loads, showing them as loading", () => {
-    reads.current.set("characters", loading)
-    const { result } = renderHook(() => useExportInputs())
-    expect(result.current.rosterSynced).toBe(true)
-    expect(result.current.status.collection).toBe("loading")
-  })
+  it.each(["collection", "inventory", "campaignProgress"] as const)(
+    "keeps %s while the characters read loads, showing it as loading",
+    (section) => {
+      reads.current.set("characters", loading)
+      const { result } = renderHook(() => useExportInputs())
+      expect(result.current.rosterSynced).toBe(true)
+      expect(result.current.status[section]).toBe("loading")
+    }
+  )
 
-  it("keeps the roster sections when the characters read fails, showing the failure", () => {
-    reads.current.set("characters", failed)
-    const { result } = renderHook(() => useExportInputs())
-    expect(result.current.rosterSynced).toBe(true)
-    expect(result.current.status.collection).toBe("error")
-  })
+  it.each(["collection", "inventory", "campaignProgress"] as const)(
+    "keeps %s when the characters read fails, showing the failure",
+    (section) => {
+      reads.current.set("characters", failed)
+      const { result } = renderHook(() => useExportInputs())
+      expect(result.current.rosterSynced).toBe(true)
+      expect(result.current.status[section]).toBe("error")
+    }
+  )
 
   it("fails Campaign progress when saved event progress fails to load", () => {
     reads.current.set("query:eventOverrides", failed)

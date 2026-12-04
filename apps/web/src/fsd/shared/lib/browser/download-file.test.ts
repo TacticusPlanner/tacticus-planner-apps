@@ -7,6 +7,7 @@ describe("downloadBlob", () => {
   afterEach(() => {
     vi.useRealTimers()
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
   it("clicks a hidden link to the blob, then removes it and revokes the URL a while later", () => {
@@ -30,6 +31,28 @@ describe("downloadBlob", () => {
     expect(revokeObjectURL).not.toHaveBeenCalled()
     vi.runAllTimers()
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:export")
-    vi.unstubAllGlobals()
+  })
+
+  it("still removes the link and revokes the URL when the click throws", () => {
+    vi.useFakeTimers()
+    const revokeObjectURL = vi.fn()
+    vi.stubGlobal("URL", {
+      ...URL,
+      createObjectURL: () => "blob:export",
+      revokeObjectURL,
+    })
+    const error = new Error("blocked")
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => {
+        throw error
+      })
+
+    expect(() => downloadBlob(new Blob(["{}"]), "export.json")).toThrow(error)
+
+    const clicked = click.mock.contexts[0] as HTMLAnchorElement | undefined
+    expect(clicked?.isConnected).toBe(false)
+    vi.runAllTimers()
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:export")
   })
 })

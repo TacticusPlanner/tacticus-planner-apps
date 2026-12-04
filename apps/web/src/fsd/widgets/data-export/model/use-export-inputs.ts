@@ -109,6 +109,8 @@ export function useExportInputs(): ExportInputsState {
     useQueryReadState(useQuery(battleProgressQueries.current()))
   )
 
+  // The characters read decides whether the roster sections exist at all (`rosterSynced`), so
+  // each of them waits on it and shows its failure.
   const sectionStates: Record<ExportSection, ReadState<unknown>> = {
     collection: combineReadStates(
       characters,
@@ -118,6 +120,7 @@ export function useExportInputs(): ExportInputsState {
       catalogMows
     ),
     inventory: combineReadStates(
+      characters,
       upgradesChunk,
       items,
       inventory,
@@ -128,6 +131,7 @@ export function useExportInputs(): ExportInputsState {
     projects,
     teams,
     campaignProgress: combineReadStates(
+      characters,
       campaignProgress,
       eventProgress,
       definitions,

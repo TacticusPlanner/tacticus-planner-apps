@@ -144,16 +144,21 @@ vi.mock("@/widgets/data-export", () => ({
   ExportDataDialog: ({
     open,
     onConnectTacticus,
+    onOpenChange,
   }: {
     open: boolean
     onConnectTacticus?: () => void
+    onOpenChange: (open: boolean) => void
   }) =>
     open ? (
-      <button
-        data-testid="export-data-dialog-stub"
-        onClick={onConnectTacticus}
-        type="button"
-      />
+      <div data-testid="export-data-dialog-stub">
+        <button onClick={onConnectTacticus} type="button">
+          Connect Tacticus
+        </button>
+        <button onClick={() => onOpenChange(false)} type="button">
+          Close export
+        </button>
+      </div>
     ) : null,
 }))
 vi.mock("@/shared/tour", () => ({
@@ -721,13 +726,29 @@ describe("AuthControl", () => {
     expect(screen.queryByTestId("auth-export-data")).toBeNull()
   })
 
+  it("closes Export data when the dialog asks to, and opens it again from the menu", async () => {
+    useCurrentUser.mockReturnValue({ state: confirmedState })
+    renderAuthControl()
+
+    fireEvent.click(screen.getByTestId("auth-account-trigger"))
+    fireEvent.click(screen.getByTestId("auth-export-data"))
+    await screen.findByTestId("export-data-dialog-stub")
+    fireEvent.click(screen.getByRole("button", { name: "Close export" }))
+    expect(screen.queryByTestId("export-data-dialog-stub")).toBeNull()
+
+    fireEvent.click(screen.getByTestId("auth-account-trigger"))
+    fireEvent.click(screen.getByTestId("auth-export-data"))
+    expect(await screen.findByTestId("export-data-dialog-stub")).toBeVisible()
+  })
+
   it("opens Account settings on the integration tab from the export dialog's roster note", async () => {
     useCurrentUser.mockReturnValue({ state: confirmedState })
     renderAuthControl()
 
     fireEvent.click(screen.getByTestId("auth-account-trigger"))
     fireEvent.click(screen.getByTestId("auth-export-data"))
-    fireEvent.click(await screen.findByTestId("export-data-dialog-stub"))
+    await screen.findByTestId("export-data-dialog-stub")
+    fireEvent.click(screen.getByRole("button", { name: "Connect Tacticus" }))
 
     expect(screen.getByTestId("manage-account-dialog-stub")).toHaveAttribute(
       "data-tab",

@@ -82,6 +82,25 @@ describe("buildCampaignProgress", () => {
     ])
   })
 
+  it("counts only the battles that exist below the frontier", () => {
+    const [row] = buildCampaignProgress(
+      inputs({
+        battles: [0, 1, 2, 4].map((index) =>
+          battle("elite1", "Elite", index)
+        ) as unknown as CampaignBattleStorageModel[],
+        progress: [
+          {
+            tacticusCampaignId: "elite1",
+            type: "Elite",
+            highestCompletedBattleIndex: 4,
+          },
+        ] as unknown as PlayerDataChunkDto<"campaign-progress">,
+      }),
+      idNames
+    ).campaigns
+    expect(row).toMatchObject({ battlesCompleted: 3, battlesTotal: 4 })
+  })
+
   it("leaves medals empty while saved medal progress is not loaded", () => {
     const [row] = buildCampaignProgress(
       inputs({ battleOverrides: null }),

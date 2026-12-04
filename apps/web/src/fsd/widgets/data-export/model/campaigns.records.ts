@@ -100,8 +100,11 @@ function storylineCampaigns(
       const battles = (byGroup.get(definition.groupId) ?? []).filter(
         (battle) => battle.type === type && !battle.challenge
       )
-      // The synced index is the frontier battle, so it equals the battles cleared before it.
-      const completed = Math.max(0, Math.min(battles.length, index))
+      // The synced index is the frontier battle: every regular battle before it is cleared, the
+      // same rule the medal count uses.
+      const completed = battles.filter(
+        (battle) => battle.battleIndex < index
+      ).length
       const medals = inputs.battleOverrides
         ? trackMedalStats(battles, index, inputs.battleOverrides)
         : null
