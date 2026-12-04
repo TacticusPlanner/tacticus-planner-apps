@@ -144,7 +144,7 @@ describe("common namespace locale parity", () => {
     const description = en.goals.v1Import.partDescriptions.legendaryEventPlans
     expect(description).toMatch(/inputs/)
     expect(description).toMatch(/Maybe clear/)
-    expect(description).toMatch(/not imported/)
+    expect(description).toMatch(/Tacticus API sync/)
   })
 
   it.each([

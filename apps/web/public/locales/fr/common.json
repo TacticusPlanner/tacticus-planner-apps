@@ -1312,16 +1312,16 @@
         "goals": "Objectifs",
         "onslaughtProgress": "Progression de l'Onslaught",
         "campaignEventProgress": "Progression des événements de campagne",
-        "legendaryEventPlans": "Équipes des Événements Légendaires",
+        "legendaryEventPlans": "Plans des Événements Légendaires",
         "rosterSnapshots": "Instantanés du roster",
         "teams": "Équipes"
       },
       "partDescriptions": {
         "userId": "Relie votre compte du planificateur à votre joueur en jeu, ce dont les fonctions de guilde ont besoin.",
         "guildKey": "Utilisé uniquement si vous êtes chef ou co-chef de votre guilde : il enregistre votre guilde dans le planificateur pour que tous les membres puissent utiliser les fonctions de guilde.",
-        "legendaryEventPlans": "Les équipes composées à la main, les notes, les saisies de missions et de packs par manche et les marques « Peut-être faisable » / « S'arrêter ici » des événements que le planificateur connaît. La progression des événements n'est pas importée.",
+        "legendaryEventPlans": "Les équipes composées à la main, les notes, les saisies de missions et de packs par manche et les marques « Peut-être faisable » / « S'arrêter ici » des événements que le planificateur connaît. Les combats réussis ne sont pas copiés depuis V1 : ils viennent de votre synchronisation avec l'API Tacticus.",
         "rosterSnapshots": "Vos instantanés du roster de V1, du plus récent au plus ancien, jusqu'à la limite d'instantanés. V1 n'enregistrait ni l'XP totale ni les améliorations appliquées, les comparaisons les ignorent donc.",
-        "teams": "Vos équipes de la page Équipes de V1, jusqu'à 50. Les équipes déjà présentes dans le planificateur sont conservées. Les plans de défense et d'attaque de la Guerre de guilde de V1 ne sont pas importés."
+        "teams": "Vos équipes de la page Équipes de V1, jusqu'à 50, avec leurs modes Attaque de guerre et Défense de guerre. Les équipes déjà présentes dans le planificateur sont conservées. La liste des unités déployées et les emplacements choisis en Défense de guerre de V1 ne sont pas importés."
       },
       "submit": "Importer la sélection",
       "submitting": "Importation en cours…",
@@ -1379,7 +1379,7 @@
         "outcomesTruncated": "D'autres résultats d'objectifs n'ont pas été listés."
       },
       "legendaryEvents": {
-        "title": "Équipes des Événements Légendaires",
+        "title": "Plans des Événements Légendaires",
         "teams_one": "{{count}} équipe",
         "teams_other": "{{count}} équipes",
         "runs_one": "saisies pour {{count}} manche",
