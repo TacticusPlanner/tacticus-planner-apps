@@ -150,9 +150,14 @@ supplies **per day** — the per-run yield for the player's saved Onslaught prog
 tier for the unit's alliance) multiplied by the current Onslaught run cadence — expressed in
 the same **shards/day** unit as the other source groups. This figure SHALL be shown
 **whenever the Onslaught group is offered for the goal**, not only while the group is
-selected. The per-run yield SHALL be derived from the **character's current progression /
-rarity** (its current tier decides whether regular-shard or mythic-shard Onslaught rewards
-apply), independent of the goal's target tier.
+selected. The per-run yield SHALL follow the rarity the unit has on each run. The goal's
+**effective start** (the later of the character's current progression and the goal's own start,
+so a goal chained after another starts from its own start) decides whether regular-shard or
+mythic-shard Onslaught rewards apply, independent of the goal's target tier. For regular shards,
+when the goal's remaining shards are farmed across several rarities (owned shards pay for the
+earliest steps; a step's shards are farmed at the rarity of the progression it starts from), the
+per-run yield SHALL be the effective average: remaining shards ÷ the runs each rarity's reward row
+needs for its share.
 
 The group SHALL provide an inline link to the Onslaught progress page for setting or updating
 that progress. Following that link SHALL navigate to the Onslaught progress page and close the
@@ -171,7 +176,8 @@ that link instead of a shards/day figure.
 Assumptions:
 
 - Onslaught run cadence is 1.5 runs per day (`ONSLAUGHT_RUNS_PER_DAY`).
-- Per-run yield is the midpoint of the reward row's min–max range for the current rarity.
+- Per-run yield is the midpoint of the reward row's min–max range for the farming rarity.
+- The character promotes as soon as a step's shards are in hand (orbs are not waited for).
 
 #### Scenario: Yield shown from saved progress
 
@@ -194,9 +200,22 @@ Assumptions:
 
 - **WHEN** a Character whose current tier is below Mythic has an Ascension goal targeting a
   tier above Mythic and the Onslaught group is offered
-- **THEN** the shards/day figure uses the regular-shard Onslaught reward for the character's
-  current tier, and does not switch to the mythic-shard reward because the target crosses
-  Mythic
+- **THEN** the shards/day figure uses regular-shard Onslaught rewards for the rarities the
+  regular shards are farmed at, and does not switch to the mythic-shard reward because the
+  target crosses Mythic
+
+#### Scenario: Promotion shards already owned
+
+- **GIVEN** an Epic 3★ character who owns the shards to promote to Legendary, an Ascension goal
+  to Legendary blue 1, and a saved Onslaught row paying Epic 10–11 and Legendary 19–21
+- **WHEN** the Onslaught group is offered
+- **THEN** the per-run yield is the Legendary 20 shards, not the Epic 10.5
+
+#### Scenario: Goal chained above the roster
+
+- **GIVEN** an Epic 3★ character and an Ascension goal from Legendary 3★ to Legendary blue 1
+- **WHEN** the Onslaught group is offered
+- **THEN** the per-run yield uses the Legendary row
 
 #### Scenario: No saved progress
 
@@ -387,7 +406,7 @@ shown.
 
 ### Requirement: The Edit goal dialog shows the Onslaught yield from saved progress
 
-When the Edit goal dialog or sheet offers the Onslaught source group for a Character Ascension goal, the group SHALL show the same shards/day yield as goal creation. The yield comes from the player's saved Onslaught progress for the unit's alliance and the character's current progression. When the unit isn't in the synced roster, the goal's saved start progression SHALL be used instead. The dialog SHALL prompt the player to set Onslaught progress only when none is saved for the unit's alliance (`isSet: false`, or progress not loaded); it SHALL NOT show a yield computed from the unset Stone 1 placeholder.
+When the Edit goal dialog or sheet offers the Onslaught source group for a Character Ascension goal, the group SHALL show the same shards/day yield as goal creation. The yield comes from the player's saved Onslaught progress for the unit's alliance and the goal's effective start (the later of the character's current progression and the goal's saved start; the saved start when the unit isn't in the synced roster), averaged over the rarities the goal's remaining shards are farmed at, as in goal creation. The dialog SHALL prompt the player to set Onslaught progress only when none is saved for the unit's alliance (`isSet: false`, or progress not loaded); it SHALL NOT show a yield computed from the unset Stone 1 placeholder.
 
 #### Scenario: Saved progress in the Edit dialog
 
