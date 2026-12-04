@@ -114,7 +114,7 @@ function ExportDataDialogContent({
               {t("dataExport.rosterMissing")}{" "}
               {onConnectTacticus ? (
                 <Button
-                  className="h-auto p-0"
+                  className="h-auto min-h-8 p-0"
                   onClick={onConnectTacticus}
                   variant="link"
                 >

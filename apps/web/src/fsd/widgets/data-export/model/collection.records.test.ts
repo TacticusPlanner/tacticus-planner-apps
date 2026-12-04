@@ -148,6 +148,7 @@ describe("buildCollection", () => {
   it("marks a locked unit as a MoW when the catalog lists it as one", () => {
     const { lockedUnits } = buildCollection(
       inputs({
+        mows: [] as unknown as PlayerDataChunkDto<"mows">,
         shards: [
           { unitId: "tauRazorshark", amount: 0, mythicAmount: 3 },
         ] as unknown as PlayerDataChunkDto<"inventory-shards">,
@@ -155,6 +156,19 @@ describe("buildCollection", () => {
       names
     )
     expect(lockedUnits[0]).toMatchObject({ kind: "mow", mythicShards: 3 })
+  })
+
+  it("leaves out owned units that hold spare shards", () => {
+    const { lockedUnits } = buildCollection(
+      inputs({
+        shards: [
+          { unitId: "ultraTitus", amount: 12, mythicAmount: 0 },
+          { unitId: "tauRazorshark", amount: 4, mythicAmount: 1 },
+        ] as unknown as PlayerDataChunkDto<"inventory-shards">,
+      }),
+      names
+    )
+    expect(lockedUnits).toEqual([])
   })
 
   it("sorts by display name", () => {

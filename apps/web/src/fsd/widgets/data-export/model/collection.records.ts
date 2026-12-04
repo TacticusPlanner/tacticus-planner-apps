@@ -145,7 +145,14 @@ export function buildCollection(
     }))
     .toSorted(sortUnits)
 
+  // A unit counts as locked only when the roster has no unlocked entry for it.
+  const owned = new Set(
+    [...(inputs.characters ?? []), ...(inputs.mows ?? [])].map(
+      (unit) => unit.unitId
+    )
+  )
   const lockedUnits = (inputs.shards ?? [])
+    .filter((entry) => !owned.has(entry.unitId))
     .filter((entry) => entry.amount > 0 || entry.mythicAmount > 0)
     .map((entry): ExportUnit => {
       const mow = inputs.catalogMows.get(entry.unitId)
