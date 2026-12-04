@@ -2226,9 +2226,13 @@
         "xp": "{{xp}} EP"
       },
       "potentialIndicator": "↗ {{percent}}%",
+      "materialsReady": "Bereit",
+      "materialsReadyHint": "Dein Inventar deckt alle Materialien, die dieses Ziel noch braucht, nachdem Ziele mit höherer Priorität ihren Anteil erhalten haben.",
+      "materialsReadyUnlockHint": "Du hast genug Splitter, um die Einheit freizuschalten.",
       "progressDetails": "Fortschrittsdetails",
       "progressComplete": "{{percent}}% abgeschlossen",
       "progressCompleteWithPotential": "{{percent}}% abgeschlossen, {{potential}}% potenziell",
+      "progressCompleteMaterialsReady": "{{percent}}% abgeschlossen, Materialien bereit",
       "actualSlotsRemaining_one": "{{count}} Upgrade-Slot verbleibend.",
       "actualSlotsRemaining_other": "{{count}} Upgrade-Slots verbleibend.",
       "actualLevelsRemaining_one": "{{count}} Stufe verbleibend.",

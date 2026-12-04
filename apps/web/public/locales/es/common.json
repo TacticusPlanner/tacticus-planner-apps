@@ -2226,9 +2226,13 @@
         "xp": "{{xp}} XP"
       },
       "potentialIndicator": "↗ {{percent}}%",
+      "materialsReady": "Listo",
+      "materialsReadyHint": "Tu inventario cubre todos los materiales que este objetivo aún necesita, después de los objetivos de mayor prioridad.",
+      "materialsReadyUnlockHint": "Tienes suficientes fragmentos para desbloquearlo.",
       "progressDetails": "Detalles del progreso",
       "progressComplete": "{{percent}}% completado",
       "progressCompleteWithPotential": "{{percent}}% completado, {{potential}}% potencial",
+      "progressCompleteMaterialsReady": "{{percent}}% completado, materiales listos",
       "actualSlotsRemaining_one": "{{count}} ranura de mejora restante.",
       "actualSlotsRemaining_other": "{{count}} ranuras de mejora restantes.",
       "actualLevelsRemaining_one": "{{count}} nivel restante.",

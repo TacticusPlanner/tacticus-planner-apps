@@ -80,6 +80,109 @@ describe("GoalProgressDisplay", () => {
     expect(screen.getByText("↗ 47%")).toBeInTheDocument()
   })
 
+  it("turns the bar green and labels it Ready when potential reaches 100%", async () => {
+    render(
+      <GoalProgressDisplay
+        potentialRatio={1}
+        progress={
+          {
+            kind: "Rank",
+            current: "Stone1",
+            target: "Iron1",
+            ratio: 0.33,
+            reachableRatio: null,
+          } as never
+        }
+      />
+    )
+
+    const bar = screen.getByRole("progressbar")
+    expect(bar).toHaveAttribute("data-materials-ready", "true")
+    expect(bar).toHaveAttribute(
+      "aria-valuetext",
+      "33% complete, materials ready"
+    )
+    expect(screen.getByTestId("goal-progress-bar-actual-fill")).toHaveClass(
+      "bg-success-foreground"
+    )
+    expect(screen.getByTestId("goal-materials-ready")).toHaveTextContent(
+      "Ready"
+    )
+    // The label replaces the "↗ 100%" reading rather than sitting beside it.
+    expect(screen.queryByText("↗ 100%")).toBeNull()
+
+    await userEvent.hover(screen.getByRole("button", { name: /^33%/ }))
+    expect(
+      (await screen.findAllByTestId("goal-materials-ready-hint"))[0]
+    ).toHaveTextContent(/covers every material/)
+  })
+
+  it("keeps the bar blue while potential is short of 100%", () => {
+    render(
+      <GoalProgressDisplay
+        potentialRatio={0.99}
+        progress={
+          {
+            kind: "Rank",
+            current: "Stone1",
+            target: "Iron1",
+            ratio: 0.33,
+            reachableRatio: null,
+          } as never
+        }
+      />
+    )
+
+    expect(screen.getByRole("progressbar")).not.toHaveAttribute(
+      "data-materials-ready"
+    )
+    expect(screen.getByTestId("goal-progress-bar-actual-fill")).toHaveClass(
+      "bg-primary"
+    )
+    expect(screen.queryByTestId("goal-materials-ready")).toBeNull()
+  })
+
+  it("marks an Unlock goal ready once it owns enough shards", () => {
+    render(
+      <GoalProgressDisplay
+        progress={
+          { kind: "Unlock", owned: 400, required: 400, ratio: 1 } as never
+        }
+      />
+    )
+
+    expect(screen.getByRole("progressbar")).toHaveAttribute(
+      "data-materials-ready",
+      "true"
+    )
+    expect(screen.getByTestId("goal-materials-ready")).toBeInTheDocument()
+  })
+
+  it("never turns the potential-only level line green", () => {
+    render(
+      <GoalProgressDisplay
+        potentialOnly
+        potentialRatio={1}
+        progress={
+          {
+            kind: "LevelRequirement",
+            current: 40,
+            target: 45,
+            ratio: 0.5,
+            reachableRatio: null,
+            reachableLevel: null,
+            remainingXp: 1000,
+          } as never
+        }
+      />
+    )
+
+    expect(screen.getByRole("progressbar")).not.toHaveAttribute(
+      "data-materials-ready"
+    )
+    expect(screen.queryByTestId("goal-materials-ready")).toBeNull()
+  })
+
   it("shows only the solid fill when potential is at or below actual", () => {
     render(
       <GoalProgressDisplay

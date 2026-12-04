@@ -2226,9 +2226,13 @@
         "xp": "{{xp}} XP"
       },
       "potentialIndicator": "↗ {{percent}}%",
+      "materialsReady": "Ready",
+      "materialsReadyHint": "Your inventory covers every material this goal still needs, after higher-priority goals take theirs.",
+      "materialsReadyUnlockHint": "You have enough shards to unlock it.",
       "progressDetails": "Progress details",
       "progressComplete": "{{percent}}% complete",
       "progressCompleteWithPotential": "{{percent}}% complete, {{potential}}% potential",
+      "progressCompleteMaterialsReady": "{{percent}}% complete, materials ready",
       "actualSlotsRemaining_one": "{{count}} upgrade slot remaining.",
       "actualSlotsRemaining_other": "{{count}} upgrade slots remaining.",
       "actualLevelsRemaining_one": "{{count}} level remaining.",
