@@ -11,6 +11,8 @@ import {
 } from "@/shared/local-data"
 import type { estimateGoal } from "@/entities/goal-farming"
 import {
+  ascensionResourceNeed,
+  effectiveStartProgression,
   isMythicProgression,
   toOnslaughtRunsPerDay,
   useUnitShopShardSupply,
@@ -33,6 +35,9 @@ type MowsById = ReturnType<typeof useGoalCatalog>["mowsById"]
 type UnlockShardCostsById = ReturnType<
   typeof useGoalCatalog
 >["unlockShardCostsById"]
+type AscensionCostsById = ReturnType<
+  typeof useGoalCatalog
+>["ascensionCostsById"]
 type BattlesById = Parameters<typeof estimateGoal>[0]["battlesById"]
 
 /**
@@ -46,6 +51,7 @@ export function useGoalEditAcquisition({
   charactersById,
   mowsById,
   unlockShardCostsById,
+  ascensionCostsById,
   battlesById,
   dailyEnergy,
 }: {
@@ -53,6 +59,7 @@ export function useGoalEditAcquisition({
   charactersById: CharactersById
   mowsById: MowsById
   unlockShardCostsById: UnlockShardCostsById
+  ascensionCostsById?: AscensionCostsById
   battlesById: BattlesById
   dailyEnergy: number
 }) {
@@ -103,6 +110,7 @@ export function useGoalEditAcquisition({
       detail.entityType === "Mow"
         ? mowsById?.get(detail.entityId)?.alliance
         : characterView?.alliance,
+    ascensionCostsById,
     enabled: isAscension,
   })
 
@@ -128,15 +136,18 @@ export function useGoalEditAcquisition({
 
 /** The Onslaught group's yield note for the Edit goal dialog — the same per-run yield the create
  *  form shows (see `onslaughtShardsPerRun`), from the player's saved Onslaught position and the
- *  unit's *current* progression, falling back to the goal's saved start when the unit isn't
- *  in the synced roster. */
+ *  goal's effective start (the unit's roster progression, or the goal's saved start when that is
+ *  later or the unit isn't in the synced roster), averaged over the rarities the goal's remaining
+ *  shards are farmed at (apps#946). */
 function useEditOnslaughtYield({
   detail,
   alliance,
+  ascensionCostsById,
   enabled,
 }: {
   detail: GoalDetail
   alliance: string | undefined
+  ascensionCostsById?: AscensionCostsById
   enabled: boolean
 }) {
   const isAuthenticated = useIsAuthenticated()
@@ -161,8 +172,23 @@ function useEditOnslaughtYield({
         )?.get(detail.entityId)
       : undefined
 
-  const currentProgression =
-    playerUnit?.progressionIndex ?? detail.config.progression?.start
+  const progression = detail.config.progression
+  const currentProgression = progression
+    ? effectiveStartProgression(progression.start, playerUnit?.progressionIndex)
+    : playerUnit?.progressionIndex
+  const need =
+    progression && ascensionCostsById
+      ? ascensionResourceNeed({
+          start: progression.start,
+          end: progression.end,
+          entityId: detail.entityId,
+          isMow: detail.entityType === "Mow",
+          ownedShards: playerUnit?.shards ?? 0,
+          ownedMythicShards: playerUnit?.mythicShards ?? 0,
+          currentProgression: playerUnit?.progressionIndex,
+          ascensionCostsById,
+        })
+      : undefined
   const shardsPerRun =
     enabled &&
     onslaughtProgress &&
@@ -174,6 +200,7 @@ function useEditOnslaughtYield({
           rewards,
           alliance: alliance ?? "Imperial",
           currentProgression,
+          shardsByRarity: need?.shardsByRarity,
         }).shardsPerRun
       : 0
 

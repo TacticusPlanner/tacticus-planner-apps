@@ -325,3 +325,60 @@ describe("ascensionResourceNeed plan coverage", () => {
     expect(standalone.orbsByType).toEqual({ Legendary: 55 })
   })
 })
+
+describe("ascensionResourceNeed shardsByRarity (apps#946)", () => {
+  // Epic 3★ → Legendary blue 1: the promotion step is farmed while Epic, the rest while Legendary.
+  const steps: [Progression, number][] = [
+    ["Legendary:RedThreeStars", 100],
+    ["Legendary:RedFourStars", 65],
+    ["Legendary:RedFiveStars", 85],
+    ["Legendary:OneBlueStar", 100],
+  ]
+  const costs = new Map<string, AscensionCostStorageModel>(
+    steps.map(([progression, shards]) => [
+      progression,
+      {
+        id: progression,
+        progression,
+        shards,
+        mythicShards: 0,
+        orbs: 0,
+        orbRarity: null,
+      },
+    ])
+  )
+  const need = (
+    ownedShards: number,
+    start: Progression = "Epic:RedThreeStars"
+  ) =>
+    ascensionResourceNeed({
+      start,
+      end: "Legendary:OneBlueStar",
+      entityId: "tyrith",
+      isMow: false,
+      ownedShards,
+      ownedMythicShards: 0,
+      currentProgression: "Epic:RedThreeStars",
+      ascensionCostsById: costs,
+    })
+
+  it("splits the remaining shards by the rarity they are farmed at", () => {
+    expect(need(40).shardsByRarity).toEqual({ Epic: 60, Legendary: 250 })
+  })
+
+  it("puts every remaining shard in the Legendary band once the promotion shards are owned", () => {
+    const result = need(120)
+    expect(result.shards).toBe(230)
+    expect(result.shardsByRarity).toEqual({ Legendary: 230 })
+  })
+
+  it("uses a chained goal's own start, above the roster's progression", () => {
+    const result = need(0, "Legendary:RedThreeStars")
+    expect(result.shards).toBe(250)
+    expect(result.shardsByRarity).toEqual({ Legendary: 250 })
+  })
+
+  it("leaves the split out when nothing is left to farm", () => {
+    expect(need(400).shardsByRarity).toBeUndefined()
+  })
+})

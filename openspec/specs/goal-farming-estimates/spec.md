@@ -203,7 +203,14 @@ to any farm schedule, and the offer's currency cost SHALL NOT block or alter the
 
 For a Character Ascension goal with Onslaught selected, the system SHALL project Onslaught's
 shard supply from the per-run yield for the player's saved Onslaught progress and the current
-Onslaught run cadence, consuming no daily energy. The goal's ascension-orb requirement and orb
+Onslaught run cadence, consuming no daily energy. Each run pays the reward row of the rarity
+the unit has when it runs: the goal's remaining regular shards SHALL be split by the rarity they
+are farmed at (owned shards pay for the earliest steps; a step's shards are farmed at the rarity
+of the progression it starts from, and the goal's steps start from the later of its saved start
+and the unit's current progression). The Onslaught tokens SHALL be the sum, per farming rarity,
+of that rarity's shards ÷ its per-run yield, rounded up; the projected supply SHALL use the
+effective per-run average (remaining shards ÷ those runs). Regular-shard steps SHALL NOT use the
+mythic-shard reward because the target crosses Mythic; mythic-shard steps use the Mythic row. The goal's ascension-orb requirement and orb
 estimate SHALL NOT be affected by Onslaught selection.
 
 When the catalog's Onslaught rewards dataset has no row for the sector and tier of the player's
@@ -217,8 +224,9 @@ preview, and the Onslaught page) SHALL apply this same fallback.
 Assumptions:
 
 - Onslaught run cadence is 1.5 runs per day.
-- Per-run yield is the midpoint of the reward row's range for the unit's current rarity; tier 4
+- Per-run yield is the midpoint of the reward row's range for the farming rarity; tier 4
   (sector complete) uses the tier-3 row.
+- The unit promotes as soon as a step's shards are in hand (orbs are not waited for).
 
 #### Scenario: Onslaught reduces shard demand only
 
@@ -238,6 +246,29 @@ Assumptions:
   at Gold tier 4, and catalog row Gold-3 Legendary 16–18
 - **WHEN** the estimate is derived
 - **THEN** per-run yield = (16 + 18) / 2 = 17 shards, and Onslaught tokens = ceil(100 / 17) = 6
+
+#### Scenario: Goal crosses a rarity with the promotion shards owned
+
+- **GIVEN** an Epic 3★ Imperial character who owns the shards to promote to Legendary, an
+  Ascension goal to Legendary blue 1 with 340 shards left to farm, Onslaught selected, and
+  Imperial saved at Gold tier 4 (Epic 10–11, Legendary 16–18)
+- **WHEN** the estimate is derived
+- **THEN** all 340 shards are farmed at Legendary: Onslaught tokens = ceil(340 / 17) = 20
+
+#### Scenario: Goal farms in two rarities
+
+- **GIVEN** the same character and row, with 21 shards left to farm while Epic and 34 while
+  Legendary
+- **WHEN** the estimate is derived
+- **THEN** Onslaught tokens = ceil(21 / 10.5) + ceil(34 / 17) = 4, and the supply uses 55 ÷ 4
+  shards per run
+
+#### Scenario: Goal chained above the roster
+
+- **GIVEN** the same Epic 3★ character and an Ascension goal from Legendary 3★ to Legendary
+  blue 1 queued after the goal that promotes it
+- **WHEN** the estimate is derived
+- **THEN** the goal's shards use the Legendary row, not the roster's Epic row
 
 #### Scenario: Reward row missing for the player's sector and tier
 

@@ -23,6 +23,7 @@ import {
   mythicShardResourceId,
   shardResourceId,
   ascensionResourceNeed,
+  effectiveStartProgression,
   isMythicProgression,
   unlockResourceNeed,
   estimateRemainingShardEnergy,
@@ -157,12 +158,16 @@ export function useProgressionPreview(params: {
     // Onslaught grants unit shards only (regular or mythic depending on the unit's rarity —
     // Characters and MoWs alike) — never ascension orbs (the onslaught-rewards dataset has no orb field), so this only
     // ever affects shard need, and the goal's orb requirement/estimate is untouched regardless.
-    // The per-run yield is computed from the character's CURRENT progression tier (not the goal
-    // target) and is always available for display once progress + rewards are loaded — selecting
-    // the Onslaught group only decides whether it feeds the estimate below
-    // (align-acquisition-source-yield-estimates).
-    const currentProgression =
-      params.playerEntity?.progressionIndex ?? params.progressionStart
+    // The per-run yield follows the rarity the unit has on each run: from the goal's effective start
+    // (the roster's progression, or the goal's own start when that is later, as for a chained goal)
+    // and averaged over the rarities the remaining shards are farmed at, never the target's tier
+    // (align-acquisition-source-yield-estimates, apps#946). It is always available for display once
+    // progress + rewards are loaded — selecting the Onslaught group only decides whether it feeds
+    // the estimate below.
+    const currentProgression = effectiveStartProgression(
+      params.progressionStart,
+      params.playerEntity?.progressionIndex
+    )
     const onslaughtCurrentIsMythic = isMythicProgression(currentProgression)
     let onslaughtShardsPerRun = 0
     if (
@@ -178,6 +183,7 @@ export function useProgressionPreview(params: {
         rewards,
         alliance: alliance ?? "Imperial",
         currentProgression,
+        shardsByRarity: ascension?.shardsByRarity,
       })
       onslaughtShardsPerRun = yieldPerRun.shardsPerRun
       if (params.plan.onslaught.enabled && yieldPerRun.available) {

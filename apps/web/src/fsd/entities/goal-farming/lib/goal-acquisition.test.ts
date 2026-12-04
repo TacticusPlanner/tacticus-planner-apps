@@ -167,6 +167,80 @@ describe("computeGoalAcquisition — Onslaught source (harden-app-against-stale-
   })
 })
 
+// Tyrith, Epic 3★ in the roster, with Onslaught at Gold · Sector complete (Epic 10.5/run, Legendary
+// 17/run).
+function tyrithWithOnslaught(
+  start: string,
+  need: { shards: number; shardsByRarity?: Record<string, number> }
+) {
+  return computeGoalAcquisition({
+    detail: {
+      ...goal("Ascension", "Character", [{ kind: "Onslaught", ids: [] }]),
+      entityId: "tyrith",
+      config: {
+        acquisitionSources: [{ kind: "Onslaught", ids: [] }],
+        progression: { start, end: "Legendary:OneBlueStar" },
+      },
+    } as unknown as GoalDetail,
+    need: { ...need, mythicShards: 0 },
+    mowsById: new Map(),
+    charactersById: new Map(),
+    playerCharacterById: new Map([
+      ["tyrith", { unitId: "tyrith", progressionIndex: "Epic:RedThreeStars" }],
+    ]) as unknown as Parameters<
+      typeof computeGoalAcquisition
+    >[0]["playerCharacterById"],
+    playerMowById: new Map(),
+    upgradesById,
+    onslaughtProgress: {
+      imperial: { sector: "Gold", tier: 4, isSet: true },
+    } as unknown as OnslaughtProgress,
+    onslaughtRewards: goldRewards,
+    onslaughtRunsPerDay: 1.5,
+    referenceDate: monday,
+  })
+}
+
+describe("computeGoalAcquisition — Onslaught yield per farming rarity (apps#946)", () => {
+  it("prices shards farmed after the promotion at the Legendary yield", () => {
+    // The promotion shards are owned, so all 340 remaining shards are farmed while Legendary.
+    const result = tyrithWithOnslaught("Epic:RedThreeStars", {
+      shards: 340,
+      shardsByRarity: { Legendary: 340 },
+    })
+
+    expect(result.onslaughtTokensDelta).toBe(20)
+    expect(result.flatSuppliers[0]?.shardsPerRun).toBe(17)
+  })
+
+  it("adds up each rarity's tokens when the goal crosses a rarity", () => {
+    const result = tyrithWithOnslaught("Epic:RedThreeStars", {
+      shards: 55,
+      shardsByRarity: { Epic: 21, Legendary: 34 },
+    })
+
+    // ceil(21 / 10.5) + ceil(34 / 17)
+    expect(result.onslaughtTokensDelta).toBe(4)
+    expect(result.flatSuppliers[0]?.shardsPerRun).toBeCloseTo(55 / 4)
+  })
+
+  it("uses a chained goal's own start rarity, not the roster's", () => {
+    const result = tyrithWithOnslaught("Legendary:RedThreeStars", {
+      shards: 102,
+    })
+
+    expect(result.onslaughtTokensDelta).toBe(6)
+    expect(result.flatSuppliers[0]?.shardsPerRun).toBe(17)
+  })
+
+  it("keeps the roster's rarity for a goal that starts below it", () => {
+    const result = tyrithWithOnslaught("Epic:RedOneStar", { shards: 21 })
+
+    expect(result.onslaughtTokensDelta).toBe(2)
+    expect(result.flatSuppliers[0]?.shardsPerRun).toBe(10.5)
+  })
+})
+
 describe("computeGoalAcquisition — regular shard need", () => {
   function mowAscension(
     acquisitionSources: GoalDetail["config"]["acquisitionSources"]

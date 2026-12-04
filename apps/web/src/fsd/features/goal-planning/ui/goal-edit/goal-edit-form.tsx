@@ -115,6 +115,7 @@ export function GoalEditForm({
     charactersById: catalog.charactersById,
     mowsById: catalog.mowsById,
     unlockShardCostsById: catalog.unlockShardCostsById,
+    ascensionCostsById: catalog.ascensionCostsById,
     battlesById: catalog.battlesById,
     dailyEnergy: planningSettings.dailyEnergy,
   })
