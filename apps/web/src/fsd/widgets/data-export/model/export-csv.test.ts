@@ -194,4 +194,120 @@ describe("exportCsvFiles", () => {
     expect(parseCsv(files[0]?.text ?? "")).toHaveLength(3)
     expect(parseCsv(files[1]?.text ?? "")).toHaveLength(3)
   })
+  it("writes the inventory, goal and project tables one row per record", () => {
+    const files = exportCsvFiles(
+      {
+        ...base,
+        inventory: {
+          upgrades: [
+            {
+              upgradeId: "upgA",
+              name: "Plasma coil",
+              rarity: "Rare",
+              amount: 4,
+            },
+          ],
+          equipment: [
+            {
+              equipmentId: "I_Crit_L001",
+              name: "Power sword",
+              slot: "I_Crit",
+              rarity: "Legendary",
+              level: 3,
+              amount: 1,
+            },
+          ],
+          resources: [
+            {
+              resource: "orb",
+              id: null,
+              alliance: "Imperial",
+              rarity: "Legendary",
+              amount: 12,
+            },
+          ],
+        },
+        goals: [
+          {
+            goalId: "g1",
+            unitKind: "character",
+            unitId: "ultraTitus",
+            unitName: "Titus",
+            goalType: "Rank",
+            status: "Active",
+            priority: 1,
+            from: "Diamond1 (3/6)",
+            to: "Diamond3",
+            target: {},
+            projectIds: ["p1"],
+            projectNames: ["Raids"],
+            notes: null,
+            createdAt: "2026-10-01T00:00:00Z",
+            updatedAt: "2026-10-02T00:00:00Z",
+          },
+        ],
+        projects: [
+          {
+            projectId: "p1",
+            name: "Raids",
+            description: null,
+            color: "#ff0000",
+            status: "Active",
+            isDefault: false,
+            target: { kind: "Lre", eventId: "lre1" },
+            goalCount: 1,
+            goalIds: ["g1"],
+            createdAt: "2026-10-01T00:00:00Z",
+            updatedAt: "2026-10-02T00:00:00Z",
+          },
+        ],
+      },
+      ["inventory", "goals", "projects"],
+      header
+    )
+    const rows = Object.fromEntries(
+      files.map(({ table, text }) => [table, parseCsv(text.slice(1))])
+    )
+    expect(Object.keys(rows)).toEqual([
+      "upgrades",
+      "equipment",
+      "resources",
+      "goals",
+      "projects",
+    ])
+    expect(rows.upgrades?.[1]).toEqual(["upgA", "Plasma coil", "Rare", "4"])
+    expect(rows.equipment?.[1]).toEqual([
+      "I_Crit_L001",
+      "Power sword",
+      "I_Crit",
+      "Legendary",
+      "3",
+      "1",
+    ])
+    expect(rows.resources?.[1]).toEqual([
+      "orb",
+      "",
+      "Imperial",
+      "Legendary",
+      "12",
+    ])
+    expect(rows.goals?.[1]?.slice(0, 10)).toEqual([
+      "g1",
+      "character",
+      "ultraTitus",
+      "Titus",
+      "Rank",
+      "Active",
+      "1",
+      "Diamond1 (3/6)",
+      "Diamond3",
+      "Raids",
+    ])
+    expect(rows.projects?.[1]?.slice(5, 9)).toEqual([
+      "false",
+      "Lre",
+      "lre1",
+      "1",
+    ])
+  })
 })
