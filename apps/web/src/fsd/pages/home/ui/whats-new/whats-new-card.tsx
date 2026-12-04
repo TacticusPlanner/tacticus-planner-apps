@@ -29,14 +29,16 @@ export function WhatsNewCard() {
             date: formatShortDate(update.publishedAtMs, i18n.language),
           })}
         </span>
-        {update.excerpt ? (
-          <span className="line-clamp-3">{update.excerpt}</span>
-        ) : null}
-        <Button asChild size="sm">
-          <Link onClick={() => hide(update.id)} to={whatsNewHref(update.id)}>
-            {t("home.whatsNew.open")}
-          </Link>
-        </Button>
+        <div className="flex w-full flex-col items-start gap-2 sm:flex-row sm:gap-4">
+          {update.excerpt ? (
+            <span className="line-clamp-3 sm:flex-1">{update.excerpt}</span>
+          ) : null}
+          <Button asChild className="shrink-0" size="sm">
+            <Link onClick={() => hide(update.id)} to={whatsNewHref(update.id)}>
+              {t("home.whatsNew.open")}
+            </Link>
+          </Button>
+        </div>
       </AlertDescription>
       <AlertAction>
         <Button
