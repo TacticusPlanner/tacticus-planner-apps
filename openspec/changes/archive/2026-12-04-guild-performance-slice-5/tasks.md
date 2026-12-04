@@ -1,6 +1,6 @@
 ## 1. Contract and dependencies
 
-- [ ] 1.1 Pin the companion API change: `pnpm api:pull <sha>` once `guild-performance-slice-5` lands on the API branch (`--local` while building); verify `schema.d.ts` has the `latest` season, loop outcomes, fight-order fields and `overall`
+- [x] 1.1 Pin the companion API change: `pnpm api:pull <sha>` once `guild-performance-slice-5` lands on the API branch (`--local` while building); verify `schema.d.ts` has the `latest` season, loop outcomes, fight-order fields and `overall`
 - [x] 1.2 Add `@tanstack/react-virtual` and `modern-screenshot` to `apps/web`; verify the vulnerability scan and `knip` pass
 
 ## 2. Entity `guild-raid/performance`
