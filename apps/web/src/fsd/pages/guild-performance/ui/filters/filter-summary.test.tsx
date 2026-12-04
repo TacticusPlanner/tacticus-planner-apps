@@ -21,6 +21,17 @@ vi.mock("@/entities/raid-boss", () => ({
 import { DEFAULT_FILTER } from "../../model/performance-filters"
 import { FilterSummary } from "./filter-summary"
 
+/** Mirrors the mocked t, to spell out a name the component builds from several keys. */
+const mockT = (key: string, options: Record<string, unknown>) =>
+  `${key}:${JSON.stringify(options)}`
+const pickName = (boss: string, difficulty: string) =>
+  mockT("guildPerformance:summary.pick", {
+    boss,
+    rarity: mockT(`progression:rarities.${difficulty}`, {
+      defaultValue: difficulty,
+    }),
+  })
+
 describe("FilterSummary", () => {
   it("names the automatic pick the loop", () => {
     render(
@@ -120,10 +131,18 @@ describe("FilterSummary", () => {
 
     const chip = screen.getByRole("button", { name: /summary\.remove/ })
     expect(chip).toHaveTextContent('guildPerformance:summary.picks:{"count":3}')
-    // The visible count and every pick.
-    for (const part of ["summary.picks", "Magnus", "Mortarion", "Legendary"]) {
-      expect(chip).toHaveAccessibleName(expect.stringContaining(part))
-    }
+    // The visible count, then every boss and rarity pair.
+    const label = mockT("guildPerformance:summary.picks", { count: 3 })
+    const picks = [
+      pickName("Magnus", "Legendary"),
+      pickName("Magnus", "Mythic"),
+      pickName("Mortarion", "Mythic"),
+    ].join(", ")
+    expect(chip).toHaveAccessibleName(
+      mockT("guildPerformance:summary.remove", {
+        filter: `${label}: ${picks}`,
+      })
+    )
     await userEvent.tab()
     const hint = await screen.findAllByTestId("gp-filter-chip-bosses-hint")
     expect(hint[0]).toHaveTextContent("Magnus")
