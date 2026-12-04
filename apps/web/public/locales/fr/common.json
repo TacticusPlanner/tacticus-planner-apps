@@ -3049,10 +3049,9 @@
       "title": "Installez l'app",
       "body": "Ajoutez Tacticus Planner à votre écran d'accueil. Il s'ouvre dans sa propre fenêtre, et un appui long sur son icône mène directement aux Raids quotidiens, aux Objectifs ou aux Événements légendaires.",
       "howTo": "Montrez-moi",
-      "notNow": "Plus tard",
+      "dismiss": "Masquer",
       "installedTitle": "Tacticus Planner est installé",
-      "installedBody": "Ouvrez-le depuis votre écran d'accueil ou votre liste d'apps. Appuyez longuement sur son icône (clic droit sur ordinateur) pour accéder aux raccourcis Raids quotidiens, Objectifs et Événements légendaires.",
-      "gotIt": "Compris"
+      "installedBody": "Ouvrez-le depuis votre écran d'accueil ou votre liste d'apps. Appuyez longuement sur son icône (clic droit sur ordinateur) pour accéder aux raccourcis Raids quotidiens, Objectifs et Événements légendaires."
     },
     "dialog": {
       "title": "Installer Tacticus Planner",

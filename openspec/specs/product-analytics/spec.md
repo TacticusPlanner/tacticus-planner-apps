@@ -200,11 +200,11 @@ The client SHALL record each step the sign-in machinery takes on the device (the
 
 ### Requirement: Installing the app is a declared event
 
-The client SHALL report `app_install_guide_opened` (source `homeCard` or `accountMenu`, the install platform, and whether the browser offered its prompt) when the install guide opens, `app_install_prompt_answered` (source and `accepted` or `dismissed`) when the browser's install prompt is answered, and `app_install_card_dismissed` (the install platform) when Not now hides the Home install card.
+The client SHALL report `app_install_guide_opened` (source `homeCard` or `accountMenu`, the install platform, and whether the browser offered its prompt) when the install guide opens, `app_install_prompt_answered` (source and `accepted` or `dismissed`) when the browser's install prompt is answered, and `app_install_card_dismissed` (the install platform) when the user dismisses the Home install banner before installing.
 
 #### Scenario: Installing from Home
 
-- **WHEN** an identified user taps Install on the Home card and accepts the browser's prompt
+- **WHEN** an identified user taps Install on the Home banner and accepts the browser's prompt
 - **THEN** `app_install_prompt_answered` is reported with source `homeCard` and outcome `accepted`
 
 ### Requirement: Web vitals are reported with diagnostic attribution
