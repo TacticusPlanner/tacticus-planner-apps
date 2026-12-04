@@ -1,6 +1,6 @@
 ## 1. API contract
 
-- [ ] 1.1 After the API change merges, run `pnpm --filter web api:pull <merge-sha>` and `pnpm --filter web api:types`; verify `api.ref` is that SHA and `raidAccess`, `callerRaidAccess`, `PUT guild/raid-access` and `GuildRaidHideReadiness` are in `schema.d.ts`
+- [x] 1.1 After the API change merges, run `pnpm --filter web api:pull <merge-sha>` and `pnpm --filter web api:types`; verify `api.ref` is that SHA and `raidAccess`, `callerRaidAccess`, `PUT guild/raid-access` and `GuildRaidHideReadiness` are in `schema.d.ts`
 - [x] 1.2 Add the access types and `setGuildRaidAccess` to `entities/guild`, and `raidAccess` and `callerRaidAccess` to every guild fixture; verify typecheck and the existing guild tests
 
 ## 2. Raid access card
