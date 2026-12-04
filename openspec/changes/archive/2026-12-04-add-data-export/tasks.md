@@ -40,7 +40,7 @@
 
 ## 6. Gates
 
-- [ ] 6.1 Targeted tests, `pnpm typecheck`, `pnpm lint` and `pnpm lint:fsd` pass locally on changed files, and CI (`pnpm test:run`, build) is green on both PRs.
+- [x] 6.1 Targeted tests, `pnpm typecheck`, `pnpm lint` and `pnpm lint:fsd` pass locally on changed files, and CI (`pnpm test:run`, build) is green on both PRs.
 
 ## Workflow follow-up
 
