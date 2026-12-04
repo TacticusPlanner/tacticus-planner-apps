@@ -232,10 +232,15 @@ the PR branch without adding them to the diff:
    commit stays reachable by its SHA: GitHub keeps every PR commit under
    `refs/pull/<n>/head`, even after the merge or after the branch is deleted.
 3. Link each image in the PR body with the **full** SHA (a short SHA does not
-   resolve in a `blob` URL):
-   `![Enemies, desktop](https://github.com/TacticusPlanner/tacticus-planner-apps/blob/<full-sha>/pr-screenshots/desktop-enemies.png?raw=true)`
+   resolve), using the `/raw/` form with no query string:
+   `![Enemies, desktop](https://github.com/TacticusPlanner/tacticus-planner-apps/raw/<full-sha>/pr-screenshots/desktop-enemies.png)`.
+   Don't use `blob/<sha>/...?raw=true` or `raw.githubusercontent.com` links:
+   when an agent writes the body, its session can rewrite some of those into
+   `[alt](`` url ``)`, a plain link that renders no image.
 4. Update the body (`gh pr edit <n> --body-file pr-body.md`, or the GitHub
-   API), then open each link once to check it returns the image.
+   API), then read the body back and check that every image is still
+   `![alt](url)` (none became `[alt](`` url ``)`), and open each link once to
+   check it returns the image.
 
 Desktop shots at 1440 px wide and phone shots at 390 px are enough; label each
 one. Screenshots of a signed-in page show that account's data, so take them with
