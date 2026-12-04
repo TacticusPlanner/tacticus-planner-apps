@@ -511,7 +511,7 @@ Assumption: a character's damage types come from the catalog's melee and ranged 
 
 The quick filters SHALL be Ready to rank up, Need to ascend, Can promote, Can ascend, Need to level, Blue star ready, Missing equipment and Abilities behind level. A quick filter SHALL match only owned units and SHALL be evaluated for each unit on its own, against the player's whole synced inventory (the same items count toward every unit). Each SHALL follow exactly the rule below; "maximum rank for its rarity" is Iron 1 for Common, Bronze 1 for Uncommon, Silver 1 for Rare, Gold 1 for Epic, Diamond 3 for Legendary and Adamantine 2 for Mythic, and "level cap for its rarity" is 8, 17, 26, 35, 50 and 60 respectively.
 
-- **Need to ascend** (V1 rule extended to Mythic): an owned character whose rank equals the maximum rank for its rarity and that still has an ascension step ahead (every unit except one at Mythic wings). A Mythic character at Adamantine 2 below Mythic wings matches. Machines of War never match.
+- **Need to ascend** (V1 rule): an owned character below Mythic whose rank equals the maximum rank for its rarity. Only an ascension (reaching a higher rarity) raises the maximum rank, so a Mythic character never matches: its remaining stars are promotions that keep it at Adamantine 2. A Legendary character at Diamond 3 matches up to and including one blue star. Machines of War never match.
 - **Need to level** (V1 rule, with V2's caps): an owned character that does not need to ascend and whose XP level is below the level cap for its rarity. Machines of War never match.
 - **Can promote** (new in V2; V1 has no such filter): an owned character or Machine of War whose next step on the ascension ladder stays within its current rarity (one more star, or the next Mythic step) and whose held shards, mythic shards and ascension orbs cover that one step's cost. A unit on its rarity's last step (Common two stars, Uncommon four stars, Rare red one star, Epic red three stars, Legendary one blue star) never matches, since its next step is an ascension (see Can ascend); a unit at Mythic wings never matches.
 - **Can ascend** (V1 rule, with orbs): an owned character or Machine of War below Mythic whose held shards, mythic shards and ascension orbs all cover the ascension cost from its current step up to and including the first step of the next rarity. A Mythic unit never matches: Mythic has no higher rarity, so each Mythic star is a promotion (see Can promote), and no unit matches both Can promote and Can ascend.
@@ -525,7 +525,7 @@ Assumptions:
 - Ascension cost per step is the catalog's ascension cost ladder (the shards, mythic shards and ascension orbs, with the orbs' rarity, needed to reach each step from the previous one); the cost of a path is the sum over the steps after the current one up to and including the target step, with orbs summed separately per orb rarity. At the time of writing that ladder is: Epic red two stars 65 shards; Epic red three stars 85 shards; Legendary red three stars 100 shards and 10 Legendary orbs; Legendary red four stars 150 shards and 10 Legendary orbs; Legendary red five stars 250 shards and 15 Legendary orbs; Legendary one blue star 500 shards and 20 Legendary orbs; Mythic one blue star 20 mythic shards and 10 Mythic orbs; Mythic two blue stars 30 mythic shards and 10 Mythic orbs; Mythic three blue stars 50 mythic shards and 15 Mythic orbs; Mythic wings 100 mythic shards and 25 Mythic orbs.
 - Ascension orbs are spent from the player's synced orb inventory of the unit's own alliance (Imperial, Chaos or Xenos), at the rarity each step names.
 - Machines of War ascend along the same ladder as characters and spend orbs of their alliance (as in V1).
-- A Mythic character's maximum rank (Adamantine 2) does not change between Mythic steps; a Mythic character at Adamantine 2 is still listed by Need to ascend until it reaches Mythic wings.
+- A Mythic character's maximum rank (Adamantine 2) and level cap (60) do not change between Mythic steps, so no Mythic step is an ascension; a Mythic character at Adamantine 2 is not listed by Need to ascend and is listed by Need to level while below level 60.
 - Applied upgrades of the current rank come from the synced roster's applied upgrade slots; the upgrades of every rank below the current one are applied.
 
 #### Scenario: Can promote — worked example
@@ -572,9 +572,9 @@ Assumptions:
 
 #### Scenario: Need to ascend at Mythic
 
-- **GIVEN** two owned Mythic characters at Adamantine 2: one at two blue stars, one at Mythic wings
-- **WHEN** Need to ascend is selected
-- **THEN** the two-blue-star character is listed and the Mythic wings character is not
+- **GIVEN** two owned Mythic characters at Adamantine 2: one at two blue stars with XP level 55, one at Mythic wings with XP level 60
+- **WHEN** Need to ascend is selected, then Need to level
+- **THEN** Need to ascend lists neither; Need to level lists the two-blue-star character (55 < 60, the Mythic level cap) and not the Mythic wings one
 
 #### Scenario: Ready to rank up — worked example
 
