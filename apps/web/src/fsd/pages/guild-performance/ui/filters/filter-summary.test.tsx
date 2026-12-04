@@ -118,8 +118,12 @@ describe("FilterSummary", () => {
       />
     )
 
-    const chip = screen.getByTestId("gp-filter-chip-bosses")
+    const chip = screen.getByRole("button", { name: /summary\.remove/ })
     expect(chip).toHaveTextContent('guildPerformance:summary.picks:{"count":3}')
+    // The visible count and every pick.
+    for (const part of ["summary.picks", "Magnus", "Mortarion", "Legendary"]) {
+      expect(chip).toHaveAccessibleName(expect.stringContaining(part))
+    }
     await userEvent.tab()
     const hint = await screen.findAllByTestId("gp-filter-chip-bosses-hint")
     expect(hint[0]).toHaveTextContent("Magnus")

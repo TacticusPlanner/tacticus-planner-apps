@@ -384,6 +384,20 @@ describe("Guild Performance shell", () => {
     expect(screen.getByTestId("guild-performance")).toBeInTheDocument()
   })
 
+  it("keeps the confirmation warning above a season without hits", async () => {
+    api.guild.mockResolvedValue(guild("GuildAggregates"))
+    api.summary.mockResolvedValue(
+      summary({
+        filter: { ...summary().filter, bosses: [] },
+        availableBosses: [],
+      })
+    )
+    renderAt("/guild/raid/damage")
+
+    expect(await screen.findByTestId("gp-no-hits")).toBeInTheDocument()
+    expect(screen.getByTestId("gp-unconfirmed")).toBeInTheDocument()
+  })
+
   it("asks to reset when no boss is picked", async () => {
     api.guild.mockResolvedValue(guild("WholeGuild"))
     renderAt("/guild/raid/damage?bosses=")

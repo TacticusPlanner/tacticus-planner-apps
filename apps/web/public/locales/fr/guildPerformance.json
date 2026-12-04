@@ -120,7 +120,7 @@
       "Exclude": "Sans coups de grâce"
     },
     "parts": {
-      "loop": "les 5 boss les plus hauts frappés",
+      "loop": "les 5 boss frappés les plus avancés",
       "bosses": "boss {{rarities}}",
       "encounters": {
         "Boss": "boss",

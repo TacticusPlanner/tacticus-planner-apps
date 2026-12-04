@@ -125,7 +125,10 @@ export function FilterSummary({
         const button = (
           <Pressable
             aria-label={t("guildPerformance:summary.remove", {
-              filter: chip.hint ? chip.hint.join(", ") : chip.label,
+              // Keep the visible text first so speech input can target it.
+              filter: chip.hint
+                ? `${chip.label}: ${chip.hint.join(", ")}`
+                : chip.label,
             })}
             className="inline-flex items-center gap-1 rounded-full border border-primary bg-primary/10 px-2.5 py-0.5 text-sm pointer-coarse:py-2"
             data-testid={`gp-filter-chip-${chip.key}`}
