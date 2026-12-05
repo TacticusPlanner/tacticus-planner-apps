@@ -340,7 +340,8 @@
       "createGoalFor": "Créer un objectif pour {{name}}",
       "createGoalForDescription": "Ouvrir le formulaire d’objectif avec cette unité choisie",
       "findInCollection": "Chercher « {{query}} » dans la collection",
-      "whatsNewDescription": "Lire le journal des modifications de chaque version"
+      "whatsNewDescription": "Lire le journal des modifications de chaque version",
+      "installAppDescription": "Ouvrir le planificateur dans sa propre fenêtre, depuis l’écran d’accueil ou le bureau"
     },
     "breadcrumb": "Fil d'Ariane"
   },

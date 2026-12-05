@@ -340,7 +340,8 @@
       "createGoalFor": "Ziel für {{name}} erstellen",
       "createGoalForDescription": "Das Zielformular mit dieser Einheit öffnen",
       "findInCollection": "„{{query}}“ in der Sammlung suchen",
-      "whatsNewDescription": "Das Änderungsprotokoll jeder Version lesen"
+      "whatsNewDescription": "Das Änderungsprotokoll jeder Version lesen",
+      "installAppDescription": "Den Planner in einem eigenen Fenster öffnen, über Startbildschirm oder Desktop"
     },
     "breadcrumb": "Seitenpfad"
   },

@@ -340,7 +340,8 @@
       "createGoalFor": "Create goal for {{name}}",
       "createGoalForDescription": "Open the new goal form with this unit selected",
       "findInCollection": "Find “{{query}}” in Collection",
-      "whatsNewDescription": "Read the changelog for each release"
+      "whatsNewDescription": "Read the changelog for each release",
+      "installAppDescription": "Open the planner in its own window, from your home screen or desktop"
     },
     "breadcrumb": "Breadcrumb"
   },

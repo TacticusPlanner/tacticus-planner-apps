@@ -340,7 +340,8 @@
       "createGoalFor": "Crear objetivo para {{name}}",
       "createGoalForDescription": "Abre el formulario de objetivo con esta unidad elegida",
       "findInCollection": "Buscar «{{query}}» en la colección",
-      "whatsNewDescription": "Leer el registro de cambios de cada versión"
+      "whatsNewDescription": "Leer el registro de cambios de cada versión",
+      "installAppDescription": "Abre el planificador en su propia ventana, desde la pantalla de inicio o el escritorio"
     },
     "breadcrumb": "Ruta de navegación"
   },

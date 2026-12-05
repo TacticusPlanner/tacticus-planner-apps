@@ -56,7 +56,7 @@ export function InstallAppCard() {
             {t("appInstall.install")}
           </Button>
         ) : (
-          <Button onClick={guide.openGuide} size="sm">
+          <Button onClick={() => guide.openGuide()} size="sm">
             {t("appInstall.card.howTo")}
           </Button>
         )}
