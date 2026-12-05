@@ -11,6 +11,7 @@ export type QuickActionId =
   | "feedback"
   | "reportBug"
   | "whatsNew"
+  | "installApp"
   | "tourPage"
   | "switchTheme"
   | "accountSettings"
