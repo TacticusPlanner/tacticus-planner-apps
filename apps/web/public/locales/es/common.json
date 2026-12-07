@@ -2124,12 +2124,8 @@
       "sortOptions": {
         "priority": "Prioridad",
         "finishDate": "Fecha de fin",
-        "duration": "Duración"
-      },
-      "sortHelp": {
-        "priority": "Tu orden de prioridad. Arrastra los objetivos para reordenarlos.",
-        "finishDate": "Fecha estimada de fin en tu plan, la más cercana primero.",
-        "duration": "Días de incursiones que necesita cada objetivo una vez que empieza a recibir energía, el más corto primero."
+        "duration": "Más rápido de terminar",
+        "progress": "Más cerca de terminar"
       }
     },
     "seasonFit": {
@@ -2440,7 +2436,8 @@
       },
       "sortBlocksReorder": "Los objetivos están ordenados por fecha de fin, así que no puedes arrastrarlos para cambiar su prioridad.",
       "sortByPriority": "Ordenar por prioridad",
-      "sortBlocksReorderDuration": "Los objetivos están ordenados por duración, así que no puedes arrastrarlos para cambiar su prioridad."
+      "sortBlocksReorderDuration": "Los objetivos están ordenados por el más rápido de terminar, así que no puedes arrastrarlos para cambiar su prioridad.",
+      "sortBlocksReorderProgress": "Los objetivos están ordenados por el más cerca de terminar, así que no puedes arrastrarlos para cambiar su prioridad."
     },
     "edit": {
       "title": "Editar objetivo",

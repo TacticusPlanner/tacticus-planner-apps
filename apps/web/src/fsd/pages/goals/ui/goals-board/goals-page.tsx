@@ -18,9 +18,8 @@ import {
   useGoalAttainmentState,
   useGoalsOverviewMetrics,
   usePlanInsights,
-  orderRowsByDuration,
-  orderRowsByFinishDate,
   orderRowsByGlobalPriority,
+  orderRowsBySort,
   expandedRows,
   groupRows,
   rowGroupId,
@@ -88,7 +87,7 @@ import { GoalsSelectBar } from "./goals-select-bar"
 import { useEscapeToClear } from "./use-escape-to-clear"
 import { SortBlocksReorderNotice } from "./sort-blocks-reorder-notice"
 import { GoalsMoveProjectGoalsButton } from "./goals-move-project-goals-button"
-import { goalRaidDuration, useLevelRules } from "@/entities/goal-farming"
+import { useLevelRules } from "@/entities/goal-farming"
 import { buildCascadeContext } from "../../model/goals-board/goal-row-utils"
 import type { SelectedXpBook } from "../../model/goals-board/goal-row-utils"
 import { PageTourButton } from "@/shared/tour"
@@ -289,14 +288,11 @@ export function GoalsPage() {
       : candidateRows
 
   const priorityRows = orderRowsByGlobalPriority(baseRows)
-  const rows =
-    sort === "finishDate"
-      ? orderRowsByFinishDate(priorityRows, stableEstimates)
-      : sort === "duration"
-        ? orderRowsByDuration(priorityRows, (goalId) =>
-            goalRaidDuration(stableEstimates.get(goalId))
-          )
-        : priorityRows
+  const rows = orderRowsBySort(priorityRows, sort, {
+    estimates: stableEstimates,
+    progressOf: (goalId) => overviewMetrics.get(goalId)?.progress,
+    isReached,
+  })
   const tabCounts = {
     all: filteredNonArchivedRows.length,
     toReach: filteredNonArchivedRows.filter((row) => !isReached(row.goalId))

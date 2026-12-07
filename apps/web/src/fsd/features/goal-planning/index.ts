@@ -113,9 +113,8 @@ export {
   type ProjectFitCount,
 } from "./model/deadline-fit/use-project-deadline-fit"
 export {
-  orderRowsByDuration,
-  orderRowsByFinishDate,
   orderRowsByGlobalPriority,
+  orderRowsBySort,
 } from "./model/shared/goal-row-order"
 export { expandedRows, groupRows, rowGroupId } from "./model/shared/row-groups"
 export { useCollapsedGroups } from "./model/shared/use-collapsed-groups"

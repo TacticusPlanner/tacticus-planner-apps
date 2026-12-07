@@ -1,15 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { fireEvent, render, screen, waitFor, within } from "@/test/render"
+import { fireEvent, render, screen, waitFor } from "@/test/render"
 import userEvent from "@testing-library/user-event"
 
 // Reordering on the Goals page (spec: `global-goal-priority`, `goals-navigation`). Dragging under
 // jsdom is impractical, so the list is a stub that reports the drop the real one would; everything
 // around it (order, filters, Group, conflict banner, mobile mode) is the real page.
+/** Overview metrics carrying only the progress ratio the Closest to done sort reads. */
+function progressMetrics(ratio: number) {
+  return { progress: { kind: "Ascension", ratio } }
+}
+
 const state = vi.hoisted(() => ({
   isMobile: false,
   goals: [] as Record<string, unknown>[],
   archivedGoals: [] as Record<string, unknown>[],
   estimates: new Map<string, unknown>(),
+  metrics: new Map<string, unknown>(),
+  attainment: new Map<string, { reached: boolean }>(),
   insightsError: false,
   retryInsights: vi.fn(),
   order: {},
@@ -50,13 +57,16 @@ vi.mock("@/features/goal-planning/model/goals-data/use-goals", () => ({
 vi.mock(
   "@/features/goal-planning/model/attainment/use-goal-attainment",
   () => ({
-    useGoalAttainmentState: () => ({ byGoalId: new Map(), pending: false }),
+    useGoalAttainmentState: () => ({
+      byGoalId: state.attainment,
+      pending: false,
+    }),
   })
 )
 vi.mock(
   "@/features/goal-planning/model/attainment/use-goals-overview-metrics",
   () => ({
-    useGoalsOverviewMetrics: () => new Map(),
+    useGoalsOverviewMetrics: () => state.metrics,
   })
 )
 vi.mock("@/features/goal-planning/model/goals-data/use-goal-actions", () => ({
@@ -230,6 +240,8 @@ describe("GoalsPage reordering", () => {
     state.archivedGoals = []
     state.insightsError = false
     state.estimates = new Map([["a", { status: "Estimated" }]])
+    state.metrics = new Map()
+    state.attainment = new Map()
     state.goals = fiveGoals()
     state.order = {
       moveGoal: state.moveGoal,
@@ -355,17 +367,14 @@ describe("GoalsPage reordering", () => {
     render(<GoalsPage />, { route: "/plan/goals" })
 
     expect(rowIds()).toEqual(["a", "b", "c", "done"])
-    expect(
-      within(screen.getByTestId("goals-sort")).getByRole("radio", {
-        name: "Priority",
-      })
-    ).toBeChecked()
+    expect(screen.getByTestId("goals-sort")).toHaveTextContent("Priority")
     expect(
       screen.queryByTestId("goals-sort-blocks-reorder")
     ).not.toBeInTheDocument()
   })
 
-  it("sorts by finish date, turns reordering off with a banner, and its button sorts by priority again", () => {
+  it("sorts by finish date, turns reordering off with a banner, and its button sorts by priority again", async () => {
+    const user = userEvent.setup()
     state.goals = [goal("c", 3), goal("b", 2), goal("a", 1)]
     state.estimates = new Map([
       ["a", { days: 40 }],
@@ -374,7 +383,8 @@ describe("GoalsPage reordering", () => {
     ])
     render(<GoalsPage />, { route: "/plan/goals" })
 
-    fireEvent.click(screen.getByRole("radio", { name: "Finish date" }))
+    await user.click(screen.getByTestId("goals-sort"))
+    await user.click(await screen.findByRole("option", { name: "Finish date" }))
 
     expect(rowIds()).toEqual(["b", "c", "a"])
     expect(screen.getByTestId("goals-list")).toHaveAttribute(
@@ -390,6 +400,33 @@ describe("GoalsPage reordering", () => {
     expect(
       screen.queryByTestId("goals-sort-blocks-reorder")
     ).not.toBeInTheDocument()
+  })
+
+  it("sorts by closest to done: highest progress first, then reached and unmeasured goals in priority order", async () => {
+    const user = userEvent.setup()
+    state.goals = ["a", "b", "c", "d", "e"].map((id, index) =>
+      goal(id, index + 1)
+    )
+    state.metrics = new Map([
+      ["a", progressMetrics(0.2)],
+      ["b", progressMetrics(1)],
+      ["c", progressMetrics(0.8)],
+      ["e", progressMetrics(0.2)],
+    ])
+    state.attainment = new Map([["b", { reached: true }]])
+    render(<GoalsPage />, { route: "/plan/goals" })
+
+    await user.click(screen.getByTestId("goals-sort"))
+    // The Duration sort reads "Quickest to finish".
+    expect(
+      screen.getByRole("option", { name: "Quickest to finish" })
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole("option", { name: "Closest to done" }))
+
+    expect(rowIds()).toEqual(["c", "a", "e", "b", "d"])
+    expect(screen.getByTestId("goals-sort-blocks-reorder")).toHaveTextContent(
+      "Goals are sorted by closest to done"
+    )
   })
 
   it("feeds the list plan-aware estimates from the same plan run Today uses", () => {

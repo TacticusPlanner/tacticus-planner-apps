@@ -8,15 +8,12 @@ import type { PlayerDataChunkDto } from "@workspace/player-data"
 import { clamp01 } from "@/shared/lib"
 import type { GoalDetail } from "@/entities/goal"
 
-import { computeGoalProgress } from "../attainment/goal-progress"
+import {
+  computeGoalProgress,
+  goalProgressRatio,
+} from "../attainment/goal-progress"
 import type { GoalProgress } from "../attainment/goal-progress"
 import type { GoalInventoryAllocation } from "@/entities/goal-farming"
-
-function actualRatio(progress: GoalProgress): number | null {
-  return progress.kind === "Unknown" || progress.ratio === null
-    ? null
-    : progress.ratio
-}
 
 function stageBoundary(detail: GoalDetail, target: string): number {
   if (target === "final") return 1
@@ -52,7 +49,7 @@ export function computePotentialProgressRatio(
   progress: GoalProgress,
   allocation: GoalInventoryAllocation<string> | undefined
 ): number | null {
-  const current = actualRatio(progress)
+  const current = goalProgressRatio(progress)
   if (current === null || !allocation) return null
 
   let potential = current

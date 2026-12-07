@@ -6,7 +6,7 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
 
-import { GoalFilters, GoalGroupBy } from "./goal-filters"
+import { GoalFilters, GoalGroupBy, GoalSort } from "./goal-filters"
 
 describe("GoalFilters", () => {
   it("keeps the Type filter's name stable and calls onGoalTypeChange", async () => {
@@ -75,5 +75,29 @@ describe("GoalGroupBy", () => {
     expect(
       screen.queryByRole("radio", { name: "goals.filters.groupOptions.unit" })
     ).not.toBeInTheDocument()
+  })
+})
+
+describe("GoalSort", () => {
+  it("is a labelled Sort select offering every order, and calls onSortChange", async () => {
+    const user = userEvent.setup()
+    const onSortChange = vi.fn()
+    render(<GoalSort onSortChange={onSortChange} sort="priority" />)
+
+    const sort = screen.getByTestId("goals-sort")
+    expect(sort).toHaveAccessibleName("goals.filters.sort")
+    await user.click(sort)
+    expect(
+      screen.getAllByRole("option").map((option) => option.textContent)
+    ).toEqual([
+      "goals.filters.sortOptions.priority",
+      "goals.filters.sortOptions.finishDate",
+      "goals.filters.sortOptions.duration",
+      "goals.filters.sortOptions.progress",
+    ])
+    await user.click(
+      screen.getByRole("option", { name: "goals.filters.sortOptions.progress" })
+    )
+    expect(onSortChange).toHaveBeenCalledWith("progress")
   })
 })

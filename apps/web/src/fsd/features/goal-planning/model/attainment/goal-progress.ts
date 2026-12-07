@@ -234,6 +234,14 @@ function rankRestriction(
   }
 }
 
+/** The 0–1 ratio the goal's progress bar shows, or `null` when it has none (Unknown, or a kind with
+ *  nothing to measure yet). */
+export function goalProgressRatio(progress: GoalProgress): number | null {
+  return progress.kind === "Unknown" || progress.ratio === null
+    ? null
+    : progress.ratio
+}
+
 export function computeGoalProgress(params: GoalProgressParams): GoalProgress {
   const { detail } = params
   const isMow = detail.entityType === "Mow"
