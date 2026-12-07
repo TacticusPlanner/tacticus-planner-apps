@@ -16,7 +16,7 @@ import type {
 
 export const BONUS_LIMIT = 3
 /** How many more bonus entries each Show more reveals. */
-export const BONUS_STEP = 5
+export const BONUS_STEP = 10
 
 type TodayRaidsSelection = ReturnType<typeof selectTodayRaids>
 type RaidEntry = TodayRaidsSelection["planEntries"][number]
@@ -25,7 +25,7 @@ export type TodayView = {
   selection: TodayRaidsSelection
   /** Bonus entries to render: every entry at the limit, otherwise the first `bonusShownCount`. */
   bonusShown: RaidEntry[]
-  /** Below the limit, how many entries the next Show more reveals (at most 5); 0 when none are left. */
+  /** Below the limit, how many entries the next Show more reveals (at most 10); 0 when none are left. */
   bonusMoreCount: number
   /** Below the limit, more than the top 3 are shown, so Show less applies. */
   bonusCanShowLess: boolean
