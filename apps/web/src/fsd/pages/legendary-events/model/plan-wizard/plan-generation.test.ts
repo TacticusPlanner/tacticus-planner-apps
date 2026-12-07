@@ -18,6 +18,7 @@ import {
 } from "./plan-evaluator"
 import { MAX_PLAN_TEAMS_PER_LANE, storedDrafts } from "./plan-teams"
 import {
+  allReady,
   chosenFrom,
   recommendUpgrades,
   recommendUpgradesNow,
@@ -408,6 +409,68 @@ describe("upgrade recommendations", () => {
     expect(
       result.stop.kind === "exhausted" && result.stop.lateUnits
     ).toBeGreaterThan(0)
+  })
+
+  it("plans anyway past the last run, counting every step as done", () => {
+    const inputs = planInputs()
+    const days = Math.ceil((RUN_3_START_MS - NOW_MS) / DAY_MS) + 1
+    const evaluator = createPlanEvaluator(inputs, economy)
+    const result = recommendUpgradesNow({
+      ...base,
+      inputs,
+      evaluator,
+      targetPoints: Number.POSITIVE_INFINITY,
+      farmingDays: () => days,
+      anyway: true,
+      cap: 2,
+    })
+    expect(result.recommendations).toHaveLength(2)
+    const [first, second] = result.recommendations
+    expect(first!.firstRun).toBeNull()
+    expect(first!.readyMs).toBe(NOW_MS + days * DAY_MS)
+    // Ready dates still queue one after another.
+    expect(second!.readyMs).toBe(first!.readyMs + second!.farmingDays * DAY_MS)
+    expect(result.final.ceiling).toBeGreaterThan(result.baseline.ceiling!)
+    expect(result.stop).toEqual({ kind: "cap", cap: 2 })
+  })
+
+  it("plans anyway past the horizon, grouping steps by the run they are ready for", () => {
+    const inputs = planInputs()
+    const result = recommendUpgradesNow({
+      ...base,
+      inputs,
+      evaluator: createPlanEvaluator(inputs, economy, NO_TEAM_ADJUSTMENTS, 2),
+      targetPoints: Number.POSITIVE_INFINITY,
+      farmingDays: () => 1,
+      horizon: 2,
+      anyway: true,
+      cap: 1,
+    })
+    expect(result.recommendations).toHaveLength(1)
+    expect(result.recommendations[0]!.firstRun).toBe(3)
+  })
+
+  it("says when the last of a set of upgrades is ready", () => {
+    expect(allReady([], NOW_MS)).toBeNull()
+    expect(
+      allReady([{ farmingDays: 3 }, { farmingDays: 4.5 }], NOW_MS)
+    ).toEqual({ readyMs: NOW_MS + 7.5 * DAY_MS, days: 7.5 })
+  })
+
+  it("stops planning anyway once the target is reached", () => {
+    const inputs = planInputs()
+    const evaluator = createPlanEvaluator(inputs, economy)
+    const baseline = evaluator.evaluate([]).ceiling!
+    const result = recommendUpgradesNow({
+      ...base,
+      inputs,
+      evaluator,
+      targetPoints: baseline + 1,
+      farmingDays: () => 1,
+      anyway: true,
+    })
+    expect(result.recommendations).toHaveLength(1)
+    expect(result.stop).toEqual({ kind: "target" })
   })
 
   it("stops once the target is within the ceiling", () => {

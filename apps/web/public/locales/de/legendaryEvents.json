@@ -1220,6 +1220,7 @@
       "newSuggestions_other": "{{count}} neue Vorschläge nicht ausgewählt",
       "tickNew": "Auswählen",
       "group": "Bereit für Durchlauf {{run}}",
+      "groupLater": "Bereit nach dem Start von Durchlauf {{run}}",
       "ceilingAfter": "→ {{ceiling}}",
       "ceilingAfterTarget": "→ {{ceiling}} / {{points}}",
       "ceilingNote": "Die Obergrenze jeder Zeile setzt voraus, dass alle Zeilen darüber ausgewählt sind.",
@@ -1231,7 +1232,17 @@
       "stopUnestimated_one": "Für die Upgrades von {{count}} weiteren Einheit lässt sich die Farmzeit nicht schätzen, daher werden sie ausgelassen.",
       "stopUnestimated_other": "Für die Upgrades von {{count}} weiteren Einheiten lässt sich die Farmzeit nicht schätzen, daher werden sie ausgelassen.",
       "stopNoGain": "Kein weiteres Upgrade bringt bis zum Ende von Durchlauf {{run}} Punkte.",
-      "stopCap": "Die Liste endet bei {{count}} Upgrades, mehr empfiehlt ein Plan nicht."
+      "stopCap": "Die Liste endet bei {{count}} Upgrades, mehr empfiehlt ein Plan nicht.",
+      "anyway": {
+        "offer": "„Trotzdem planen“ listet die Upgrades, die dieses Ziel erreichen würden, egal wie lange sie dauern, damit du sie für einen späteren Durchlauf oder die nächste Rückkehr des Events angehen kannst.",
+        "on": "Trotzdem planen",
+        "active": "Trotzdem planen: Die Punkte zählen jedes angehakte Upgrade als erledigt, auch wenn es erst nach dem Start von Durchlauf {{run}} fertig ist. Die Teams für dieses Event nutzen weiterhin nur, was rechtzeitig fertig ist.",
+        "off": "Nur rechtzeitig fertige Upgrades zeigen",
+        "verdictReachable": "Wenn diese Upgrades erledigt sind: erreichbar · {{points}} Punkte übrig",
+        "verdictShort": "Wenn diese Upgrades erledigt sind: {{points}} Punkte fehlen",
+        "ready_one": "Die angehakten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tag Farmen.",
+        "ready_other": "Die angehakten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tagen Farmen."
+      }
     },
     "teams": {
       "yours": "Deins",

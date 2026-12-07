@@ -11,11 +11,17 @@ import { cn } from "@workspace/ui/lib/utils"
 import { useGoalLabels } from "@/features/legendary-event-goals"
 import { EntityIcon } from "@/shared/ui"
 
+import type { LegendaryEventRun } from "@/entities/legendary-event"
+
 import {
   shortfallReasons,
   upgradeGroups,
+  upgradesVerdict,
 } from "../../model/plan-wizard/upgrades-step.model"
-import type { ShortfallReason } from "../../model/plan-wizard/upgrades-step.model"
+import type {
+  ShortfallReason,
+  UpgradesVerdict,
+} from "../../model/plan-wizard/upgrades-step.model"
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
 import { formatShortDate, useDateLocale, numberFormat } from "@/shared/lib"
 
@@ -31,7 +37,14 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
   const dateLocale = useDateLocale()
   const number = numberFormat(i18n.language)
   const labels = useGoalLabels()
-  const { recommendations, chosenTarget, evaluation, syncedCeiling } = draft
+  const lastRun = draft.runs.at(-1) ?? draft.horizon
+  const {
+    shownRecommendations: recommendations,
+    chosenTarget,
+    evaluation,
+    syncedCeiling,
+    planAnyway,
+  } = draft
 
   const header = (
     <div className="flex flex-col gap-1">
@@ -73,23 +86,10 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
   const finishedEmpty = list.length === 0 && recommendations.status === "done"
   const targetPoints =
     chosenTarget?.kind === "points" ? chosenTarget.points : null
-  const ceiling = evaluation.ceiling ?? 0
-  const reachedNow =
-    chosenTarget?.kind === "points" &&
-    syncedCeiling !== null &&
-    chosenTarget.points <= syncedCeiling
-  let verdict: string | null = null
-  if (reachedNow) verdict = t("planWizard.upgrades.notNeeded")
-  else if (chosenTarget?.kind === "points") {
-    verdict =
-      ceiling >= chosenTarget.points
-        ? t("planWizard.upgrades.verdictReachable", {
-            points: number.format(ceiling - chosenTarget.points),
-          })
-        : t("planWizard.upgrades.verdictShort", {
-            points: number.format(chosenTarget.points - ceiling),
-          })
-  }
+  // Plan anyway counts every ticked upgrade as done (spec: Plan anyway past this event's runs).
+  const ceiling =
+    (planAnyway.active ? planAnyway.ceiling : evaluation.ceiling) ?? 0
+  const verdict = upgradesVerdict(targetPoints, syncedCeiling, ceiling)
 
   const missingOnslaught = draft.missingOnslaughtAlliances
   const onslaughtNotice =
@@ -120,6 +120,12 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
   return (
     <section className="flex flex-col gap-4" data-testid="plan-wizard-upgrades">
       {header}
+      {planAnyway.active ? (
+        <PlanAnywayNotice
+          lastRun={lastRun}
+          onOff={() => draft.setPlanAnyway(false)}
+        />
+      ) : null}
       {onslaughtNotice}
       {finishedEmpty ? null : (
         <>
@@ -164,12 +170,14 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
           {upgradeGroups(list).map((group) => (
             <section
               className="flex flex-col gap-2"
-              data-run={group.run}
+              data-run={group.run ?? "later"}
               data-testid="plan-wizard-upgrade-group"
-              key={group.run}
+              key={group.run ?? "later"}
             >
               <h3 className="text-sm font-semibold">
-                {t("planWizard.upgrades.group", { run: group.run })}
+                {group.run === null
+                  ? t("planWizard.upgrades.groupLater", { run: lastRun })
+                  : t("planWizard.upgrades.group", { run: group.run })}
               </h3>
               <ol className="flex flex-col gap-2">
                 {group.indexes.map((index) => {
@@ -263,11 +271,17 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
         </p>
       ) : null}
       {verdict ? (
+        <VerdictLine anyway={planAnyway.active} verdict={verdict} />
+      ) : null}
+      {planAnyway.ready ? (
         <p
-          className="text-sm font-medium"
-          data-testid="plan-wizard-upgrades-verdict"
+          className="text-sm text-muted-foreground"
+          data-testid="plan-wizard-upgrades-anyway-ready"
         >
-          {verdict}
+          {t("planWizard.upgrades.anyway.ready", {
+            date: formatShortDate(planAnyway.ready.readyMs, dateLocale),
+            count: Math.ceil(planAnyway.ready.days),
+          })}
         </p>
       ) : null}
       {recommendations.status === "done" ? (
@@ -280,7 +294,90 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
           )}
         />
       ) : null}
+      {planAnyway.offered && !planAnyway.active ? (
+        <PlanAnywayOffer onOn={() => draft.setPlanAnyway(true)} />
+      ) : null}
     </section>
+  )
+}
+
+/** Whether the ticked upgrades reach the target; Plan anyway's counts them all as done. */
+function VerdictLine({
+  verdict,
+  anyway,
+}: {
+  verdict: UpgradesVerdict
+  anyway: boolean
+}) {
+  const { t, i18n } = useTranslation("legendaryEvents")
+  const number = numberFormat(i18n.language)
+  const text = () => {
+    switch (verdict.kind) {
+      case "notNeeded": {
+        return t("planWizard.upgrades.notNeeded")
+      }
+      case "reachable": {
+        const points = number.format(verdict.spare)
+        return anyway
+          ? t("planWizard.upgrades.anyway.verdictReachable", { points })
+          : t("planWizard.upgrades.verdictReachable", { points })
+      }
+      case "short": {
+        const points = number.format(verdict.short)
+        return anyway
+          ? t("planWizard.upgrades.anyway.verdictShort", { points })
+          : t("planWizard.upgrades.verdictShort", { points })
+      }
+    }
+  }
+  return (
+    <p
+      className="text-sm font-medium"
+      data-testid="plan-wizard-upgrades-verdict"
+    >
+      {text()}
+    </p>
+  )
+}
+
+/** Plan anyway's offer under a target out of reach (spec: Plan anyway past this event's runs). */
+function PlanAnywayOffer({ onOn }: { onOn: () => void }) {
+  const { t } = useTranslation("legendaryEvents")
+  return (
+    <div
+      className="flex flex-col items-start gap-2 rounded-lg border p-3 text-sm"
+      data-testid="plan-wizard-upgrades-anyway-offer"
+    >
+      <p className="text-muted-foreground">
+        {t("planWizard.upgrades.anyway.offer")}
+      </p>
+      <Button onClick={onOn} size="sm" variant="outline">
+        {t("planWizard.upgrades.anyway.on")}
+      </Button>
+    </div>
+  )
+}
+
+/** What Plan anyway counts, with the way back to upgrades ready in time. */
+function PlanAnywayNotice({
+  lastRun,
+  onOff,
+}: {
+  lastRun: LegendaryEventRun
+  onOff: () => void
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  return (
+    <div
+      className="flex flex-col items-start gap-1 rounded-lg border bg-muted/40 px-3 py-2 text-sm"
+      data-testid="plan-wizard-upgrades-anyway"
+      role="status"
+    >
+      <p>{t("planWizard.upgrades.anyway.active", { run: lastRun })}</p>
+      <Button className="h-auto px-0" onClick={onOff} variant="link">
+        {t("planWizard.upgrades.anyway.off")}
+      </Button>
+    </div>
   )
 }
 
