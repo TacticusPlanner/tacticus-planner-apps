@@ -59,6 +59,8 @@ import {
 } from "../model/performance-filters"
 import { HIGHLIGHT_ME, HighlightMeContext } from "../model/highlight-me"
 import { DEFAULT_PRIVACY } from "../model/privacy"
+import { seasonStatuses } from "../model/season-status"
+import type { SeasonStatus } from "../model/season-status"
 import type { PerformanceView } from "../model/performance-filters"
 import { useGuildPerformanceTutorial } from "./guild-performance.tutorial"
 import { AccessNotice } from "./access-notice"
@@ -69,6 +71,7 @@ import {
   LoadFailure,
   NoAccess,
   NoBossPicked,
+  NoHitsInSeason,
   NoSeasonYet,
   PerformanceSkeleton,
   UnconfirmedBanner,
@@ -76,6 +79,12 @@ import {
 
 const isTab = (value: string | undefined): value is PerformanceTab =>
   TABS.includes(value as PerformanceTab)
+
+const SEASON_LABEL_KEYS = {
+  live: "toolbar.seasonLive",
+  ended: "toolbar.seasonEnded",
+  final: "toolbar.seasonFinal",
+} as const satisfies Record<SeasonStatus, string>
 
 /**
  * Guild Raid (spec: guild-performance-shell): each page is a child of the Guild Raid nav group, so the app
@@ -207,6 +216,14 @@ export function GuildPerformanceLayout() {
         season={view.season === "latest" ? null : view.season}
       />
     )
+  } else if (summary.availableBosses.length === 0) {
+    // The API lists every boss the season has a hit on, whatever the filter: none means no hits yet.
+    body = (
+      <>
+        {flags.isUnconfirmed ? <UnconfirmedBanner /> : null}
+        <NoHitsInSeason season={summary.season} />
+      </>
+    )
   } else if (view.filter.bosses !== null && view.filter.bosses.length === 0) {
     body = (
       <NoBossPicked
@@ -309,6 +326,7 @@ function PerformanceToolbar({
   }, [observed, queryClient])
 
   const seasonValue = summary ? String(summary.season) : undefined
+  const statuses = seasonStatuses(summary?.seasons ?? [])
   const updated = observed
     ? formatRelativeTime(Date.parse(observed), locale, nowMs)
     : null
@@ -357,16 +375,11 @@ function PerformanceToolbar({
                 <SelectValue placeholder={t("toolbar.seasonLoading")} />
               </SelectTrigger>
               <SelectContent position="popper">
-                {(summary?.seasons ?? []).map((season) => (
+                {(summary?.seasons ?? []).map((season, index) => (
                   <SelectItem key={season.season} value={String(season.season)}>
-                    {t(
-                      season.final
-                        ? "toolbar.seasonFinal"
-                        : "toolbar.seasonLive",
-                      {
-                        season: season.season,
-                      }
-                    )}
+                    {t(SEASON_LABEL_KEYS[statuses[index] ?? "final"], {
+                      season: season.season,
+                    })}
                   </SelectItem>
                 ))}
               </SelectContent>

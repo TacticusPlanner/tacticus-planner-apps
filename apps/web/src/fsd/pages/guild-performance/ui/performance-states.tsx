@@ -62,6 +62,19 @@ export function NoSeasonYet({ guildName }: { guildName: string }) {
   )
 }
 
+/** A stored season the guild has no hits in yet, such as one that has just started. */
+export function NoHitsInSeason({ season }: { season: number }) {
+  const { t } = useTranslation("guildPerformance")
+  return (
+    <EmptyState
+      description={t("state.noHits.body")}
+      icon={Swords}
+      testId="gp-no-hits"
+      title={t("state.noHits.title", { season })}
+    />
+  )
+}
+
 export function NoAccess() {
   const { t } = useTranslation("guildPerformance")
   return (

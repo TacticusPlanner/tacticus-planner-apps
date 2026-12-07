@@ -5,6 +5,7 @@
     "seasonLoading": "Saisons werden geladen",
     "seasonLive": "Saison {{season}} · Live",
     "seasonFinal": "Saison {{season}} · Abgeschlossen",
+    "seasonEnded": "Saison {{season}} · Beendet",
     "updated": "Aktualisiert {{time}}",
     "refresh": "Raiddaten aktualisieren"
   },
@@ -54,6 +55,10 @@
     "noSeason": {
       "title": "Noch keine Raiddaten",
       "body": "Treffer erscheinen hier nach der ersten Raid-Aktualisierung für {{guild}}. Anführer und Co-Anführer können über die Werkzeugleiste aktualisieren."
+    },
+    "noHits": {
+      "title": "Noch keine Treffer in Saison {{season}}",
+      "body": "Treffer erscheinen hier, sobald die Gilde angreift und die Raiddaten aktualisiert werden. Wähle in der Werkzeugleiste eine andere Saison, um frühere Ergebnisse zu sehen."
     },
     "noAccess": {
       "title": "Du hast keinen Zugriff auf Raiddaten",
@@ -115,7 +120,7 @@
       "Exclude": "Ohne Todesstöße"
     },
     "parts": {
-      "loop": "Loop-Bosse",
+      "loop": "die 5 höchsten getroffenen Bosse",
       "bosses": "{{rarities}}-Bosse",
       "encounters": {
         "Boss": "Boss",
