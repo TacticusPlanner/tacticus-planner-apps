@@ -33,9 +33,9 @@ interface UpNextEntry {
 /**
  * The Next token card's schedule (REQ-176): the tokens after the next one as a table, one row
  * each, with its plan number, battle, the cells it clears, its team (portraits opening the team's
- * details), its points and the running total, like V1 Tokenomics' table. On a phone the battle
- * cell carries the cells and the team on a second line, and the points cell the total, so the
- * table keeps three columns and never scrolls sideways at 360px.
+ * details), its points and the running total, like V1 Tokenomics' table. On a phone the table keeps
+ * three columns (#, battle, points): the battle cell carries the team and the cells on a second
+ * line, and the running total stays in the Token plan, so it never scrolls sideways at 360px.
  */
 export function UpNextTable({
   event,
@@ -136,6 +136,7 @@ export function UpNextTable({
                 members={(membersByTeam.get(token.teamId) ?? []).map((unitId) =>
                   chipOf(unitId)
                 )}
+                size={isMobile ? "xsTight" : "xs"}
                 teamName={token.teamName}
                 testId="up-next-team"
               />
@@ -170,7 +171,12 @@ export function UpNextTable({
               data-testid="up-next-row"
               key={index}
             >
-              <TableCell className="pl-0 align-top text-muted-foreground tabular-nums">
+              <TableCell
+                className={cn(
+                  "pl-0 text-muted-foreground tabular-nums",
+                  isMobile && "align-top"
+                )}
+              >
                 {index + 1}
               </TableCell>
               {isMobile ? (
@@ -178,17 +184,14 @@ export function UpNextTable({
                   <TableCell className="whitespace-normal">
                     <span className="flex min-w-0 flex-col gap-1">
                       <span>{battle}</span>
-                      <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                         {team}
                         {cells}
                       </span>
                     </span>
                   </TableCell>
                   <TableCell className="pr-0 text-right align-top">
-                    <span className="flex flex-col items-end gap-1">
-                      {points}
-                      {running}
-                    </span>
+                    {points}
                   </TableCell>
                 </>
               ) : (

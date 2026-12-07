@@ -110,10 +110,12 @@ export function TokenMissionsPopover({
   )
 }
 
-/** The team button's portrait step and overlap: a team stack in a row (the Token plan, Up next),
- *  or the Next token card's larger stack (ui-style-guide game icon sizes). */
+/** The team button's portrait step and overlap: a team stack in a row (the Token plan, Up next;
+ *  `xsTight` overlaps more, for Up next's narrow phone cell), or the Next token card's larger stack
+ *  (ui-style-guide game icon sizes). */
 const TEAM_PORTRAITS = {
   xs: { portrait: "size-portrait-xs", overlap: "-space-x-2" },
+  xsTight: { portrait: "size-portrait-xs", overlap: "-space-x-3" },
   sm: { portrait: "size-portrait-sm", overlap: "-space-x-3" },
 } as const
 
@@ -131,7 +133,8 @@ export function TokenTeamPopover({
   members: readonly EventUnitChipData[]
   depth?: TeamClearDepth
   testId: string
-  /** The portraits' step: `xs` (32px) in a row, `sm` (40px) on the Next token card. */
+  /** The portraits' step: `xs` (32px) in a row (`xsTight` overlapping more), `sm` (40px) on the
+   *  Next token card. */
   size?: keyof typeof TEAM_PORTRAITS
 }) {
   const { t } = useTranslation("legendaryEvents")

@@ -7,7 +7,7 @@ The December 2026 V2 survey asked for two more LRE readability fixes that #749 /
 
 ## What Changes
 
-- Up next on the Next token card becomes a table of the next five tokens (was four): #, Battle, Clears, Team (portraits and name), Points and Total on desktop; #, Battle (team and cells under it) and Points (total under it) on a phone.
+- Up next on the Next token card becomes a table of the next five tokens (was four): #, Battle, Clears, Team (portraits and name), Points and Total on desktop; #, Battle (team and cells under it) and Points on a phone.
 - Each Event board lane gets Hide units / Show units under its unit table, and the board header gets Collapse unit lists / Expand unit lists. Collapsed lanes are remembered per browser; picking an objective in a collapsed lane expands it.
 
 ## Capabilities
