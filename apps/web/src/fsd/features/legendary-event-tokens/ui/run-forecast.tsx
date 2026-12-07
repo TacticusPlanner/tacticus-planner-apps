@@ -149,25 +149,42 @@ export function RunForecastSection({
   )
 }
 
-/** "By the end of run N: …", or "By the end of the next run: …" when the run is unknown. */
+/** "By the end of run N: …", or "By the end of the next run: …" when the run is unknown. When run N
+ *  plays no token, the header says so: its points are the earlier runs' (row 15, Lysander: "By the
+ *  end of run 3: 16,276 points" read as if run 3 added points). */
 function ForecastHeader({ last }: { last: RunForecast }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const pastText = usePastLastStepText()
   const number = numberFormat(i18n.language)
   const unknown = last.supply.unknownRun
   const points = number.format(last.endingPoints)
+  const parts: string[] = []
   if (last.next.step === "fullyAscended") {
-    const header = unknown
-      ? t("tokenPlan.forecast.headerAllStepsUnknown", { points })
-      : t("tokenPlan.forecast.headerAllSteps", { run: last.run, points })
+    parts.push(
+      unknown
+        ? t("tokenPlan.forecast.headerAllStepsUnknown", { points })
+        : t("tokenPlan.forecast.headerAllSteps", { run: last.run, points })
+    )
     const past = pastText(last.pastLastStep)
-    return past ? `${header} · ${past}` : header
+    if (past) parts.push(past)
+  } else {
+    const step = t(`outlook.steps.${last.next.step}`)
+    const shards = number.format(last.shardsMissing)
+    parts.push(
+      unknown
+        ? t("tokenPlan.forecast.headerUnknown", { points, step, shards })
+        : t("tokenPlan.forecast.header", {
+            run: last.run,
+            points,
+            step,
+            shards,
+          })
+    )
   }
-  const step = t(`outlook.steps.${last.next.step}`)
-  const shards = number.format(last.shardsMissing)
-  return unknown
-    ? t("tokenPlan.forecast.headerUnknown", { points, step, shards })
-    : t("tokenPlan.forecast.header", { run: last.run, points, step, shards })
+  if (!unknown && last.state !== "done" && last.tokensUsed === 0) {
+    parts.push(t("tokenPlan.forecast.headerNoTokens", { run: last.run }))
+  }
+  return parts.join(" · ")
 }
 
 /** A line with a lucide glyph where the game has none (currency, steps, the next step). */

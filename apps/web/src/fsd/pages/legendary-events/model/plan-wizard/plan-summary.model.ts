@@ -17,6 +17,9 @@ export type PlanSummaryFacts = {
       points: number
       /** The ceiling of the ticked upgrades. */
       ceiling: number
+      /** Upgrades are ticked, so the ceiling is not the roster's alone: the spare says so, next to
+       *  the target card's spare with every recommended upgrade (row 15: "+224" vs "+394"). */
+      withTicked: boolean
     }
 )
 
@@ -24,7 +27,12 @@ export type PlanSummaryFacts = {
 export function planSummaryFacts(
   draft: Pick<
     PlanDraft,
-    "chosenTarget" | "options" | "evaluation" | "recommendations" | "settling"
+    | "chosenTarget"
+    | "options"
+    | "evaluation"
+    | "recommendations"
+    | "settling"
+    | "ticked"
   >
 ): PlanSummaryFacts | null {
   const { chosenTarget } = draft
@@ -50,6 +58,7 @@ export function planSummaryFacts(
         kind: "points",
         points: chosenTarget.points,
         ceiling: draft.evaluation.ceiling ?? 0,
+        withTicked: draft.ticked.size > 0,
       }
     : { ...base, kind: "unreachable" }
 }

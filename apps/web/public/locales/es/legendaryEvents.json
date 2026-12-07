@@ -88,6 +88,7 @@
       "planned": "Prevista"
     },
     "nowHint": "La previsión de recompensas lee esta ronda de tu progreso sincronizado, así que estos datos cuentan a partir de la siguiente ronda.",
+    "doneHint": "Esta ronda ha terminado: tu progreso sincronizado ya cuenta sus misiones y packs.",
     "missionsNotSynced": "Las misiones no se sincronizan desde el juego. Márcalas aquí a medida que las completes.",
     "regularMissions": "Misiones normales",
     "premiumMissions": "Misiones prémium",
@@ -896,6 +897,7 @@
       "headerAllSteps": "Al final de la ronda {{run}}: {{points}} puntos · todas las recompensas alcanzadas",
       "headerUnknown": "Al final de la próxima ronda: {{points}} puntos · faltan {{shards}} fragmentos para {{step}}",
       "headerAllStepsUnknown": "Al final de la próxima ronda: {{points}} puntos · todas las recompensas alcanzadas",
+      "headerNoTokens": "ninguna ficha planificada en la ronda {{run}}",
       "run": "Ronda {{run}}",
       "nextRun": "Próxima ronda",
       "states": {
@@ -1195,16 +1197,16 @@
         "tooAmbitious": "Demasiado ambicioso",
         "checking": "Comprobando…"
       },
-      "spare": "{{points}} puntos de margen con tu plantilla",
-      "short": "Faltan {{points}} puntos con tu plantilla",
+      "spare": "{{points}} puntos de margen con tu plantilla y los equipos del plan",
+      "short": "Faltan {{points}} puntos con tu plantilla y los equipos del plan",
       "estimating": "Comprobando lo que pueden aportar las mejoras…",
       "searchProgress": "Buscando la mejora {{round}}",
       "searchProgressLabel": "Progreso de la búsqueda de mejoras",
       "bestStep": "{{step}} es el paso más alto a tu alcance",
       "noStep": "Ningún paso está a tu alcance",
       "noTargets": "No queda ningún paso por alcanzar en este evento.",
-      "spareWithUpgrades": "+{{points}} de margen con mejoras",
-      "shortWithUpgrades": "Faltan {{points}} puntos con mejoras",
+      "spareWithUpgrades": "+{{points}} de margen con todas las mejoras recomendadas",
+      "shortWithUpgrades": "Faltan {{points}} puntos con todas las mejoras recomendadas",
       "why": "¿Por qué este veredicto?"
     },
     "banner": "{{step}} parece fuera de alcance: {{best}}",
@@ -1265,7 +1267,8 @@
       "add": "Crear un equipo",
       "editTeam": "Editar {{name}}",
       "lanesLabel": "Líneas",
-      "depthOf": "Ronda {{run}}: {{depth}} de {{battles}} batallas"
+      "depthOf": "Ronda {{run}}: {{depth}} de {{battles}} batallas",
+      "depthWithoutUpgrades": "{{depth}} con tu plantilla actual: las mejoras marcadas añaden el resto"
     },
     "runs": {
       "description": "Las misiones y las opciones de pago cambian los puntos alcanzables, así que las valoraciones de abajo los siguen. Se guardan con el plan al pulsar Crear."
@@ -1315,6 +1318,7 @@
       "label": "Resumen del plan",
       "target": "{{step}} · {{verdict}}",
       "spare": "+{{points}} de margen",
+      "spareWithTicked": "+{{points}} de margen con las mejoras marcadas",
       "ceiling": "techo de {{ceiling}} de {{points}} necesarios",
       "goals_one": "{{count}} objetivo por crear",
       "goals_other": "{{count}} objetivos por crear",

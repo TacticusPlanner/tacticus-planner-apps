@@ -4,6 +4,7 @@ import {
   buildLaneLeaderboard,
   buildLanePointsModel,
   buildSyncedLaneProgress,
+  currentLegendaryEventRun,
   laneThresholdPowers,
   projectRewards,
   syncedChestsClaimed,
@@ -448,6 +449,12 @@ export function buildRewardOutlookViewModel({
       unit: unit === "error" ? undefined : unit,
       runs: plan.data?.runs,
       showPaidOptions: plan.data?.showPaidOptions ?? false,
+      // Synced, the outlook sits under the Now / End of run N table ("To reach 4 stars"), so only
+      // the missions and bundles up to that run count: run 3's missions can't pay for run 2's
+      // chests (row 15, Lysander: 14,250 vs the wizard's and token plan's 14,500).
+      ...(progress && resolution.kind === "known"
+        ? { throughRun: currentLegendaryEventRun(resolution) }
+        : {}),
     }),
   }
 }

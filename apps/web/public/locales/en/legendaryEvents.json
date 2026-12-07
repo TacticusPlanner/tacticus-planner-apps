@@ -88,6 +88,7 @@
       "planned": "Planned"
     },
     "nowHint": "The reward outlook reads this run from your synced progress, so these inputs count from the next run on.",
+    "doneHint": "This run is over: your synced progress already counts its missions and packs.",
     "missionsNotSynced": "Missions aren't synced from the game. Tick them here as you finish them.",
     "regularMissions": "Regular missions",
     "premiumMissions": "Premium missions",
@@ -896,6 +897,7 @@
       "headerAllSteps": "By the end of run {{run}}: {{points}} points · every reward step reached",
       "headerUnknown": "By the end of the next run: {{points}} points · {{step}} {{shards}} shards short",
       "headerAllStepsUnknown": "By the end of the next run: {{points}} points · every reward step reached",
+      "headerNoTokens": "no tokens planned in run {{run}}",
       "run": "Run {{run}}",
       "nextRun": "Next run",
       "states": {
@@ -1195,16 +1197,16 @@
         "tooAmbitious": "Too ambitious",
         "checking": "Checking…"
       },
-      "spare": "{{points}} points spare with your roster",
-      "short": "{{points}} points short with your roster",
+      "spare": "{{points}} points spare with your roster and the plan's teams",
+      "short": "{{points}} points short with your roster and the plan's teams",
       "estimating": "Checking what upgrades can add…",
       "searchProgress": "Looking for upgrade {{round}}",
       "searchProgressLabel": "Upgrade search progress",
       "bestStep": "{{step}} is the highest step within reach",
       "noStep": "No step is within reach",
       "noTargets": "There is no step left to reach in this event.",
-      "spareWithUpgrades": "+{{points}} spare with upgrades",
-      "shortWithUpgrades": "{{points}} points short with upgrades",
+      "spareWithUpgrades": "+{{points}} spare with every recommended upgrade",
+      "shortWithUpgrades": "{{points}} points short with every recommended upgrade",
       "why": "Why this verdict?"
     },
     "banner": "{{step}} looks out of reach: {{best}}",
@@ -1265,7 +1267,8 @@
       "add": "Create a team",
       "editTeam": "Edit {{name}}",
       "lanesLabel": "Lanes",
-      "depthOf": "Run {{run}}: {{depth}} of {{battles}} battles"
+      "depthOf": "Run {{run}}: {{depth}} of {{battles}} battles",
+      "depthWithoutUpgrades": "{{depth}} with your roster today: the ticked upgrades add the rest"
     },
     "runs": {
       "description": "Missions and paid options change the points you can reach, so the verdicts below follow them. Saved with the plan when you press Create."
@@ -1315,6 +1318,7 @@
       "label": "Plan summary",
       "target": "{{step}} · {{verdict}}",
       "spare": "+{{points}} spare",
+      "spareWithTicked": "+{{points}} spare with the ticked upgrades",
       "ceiling": "ceiling {{ceiling}} of {{points}} needed",
       "goals_one": "{{count}} goal to create",
       "goals_other": "{{count}} goals to create",

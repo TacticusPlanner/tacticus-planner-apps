@@ -59,9 +59,12 @@ export function PlanSummary({
   if (facts.kind === "unreachable") {
     ceiling = t("planWizard.target.unreachable")
   } else if (facts.ceiling >= facts.points) {
-    ceiling = t("planWizard.summary.spare", {
-      points: number.format(facts.ceiling - facts.points),
-    })
+    ceiling = t(
+      facts.withTicked
+        ? "planWizard.summary.spareWithTicked"
+        : "planWizard.summary.spare",
+      { points: number.format(facts.ceiling - facts.points) }
+    )
   } else {
     ceiling = t("planWizard.summary.ceiling", {
       ceiling: number.format(facts.ceiling),

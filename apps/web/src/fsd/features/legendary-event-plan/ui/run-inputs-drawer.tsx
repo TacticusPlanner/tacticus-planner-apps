@@ -254,6 +254,18 @@ function RunInputsFields({
     decrease: t("runInputs.decrease", { field, run }),
     increase: t("runInputs.increase", { field, run }),
   })
+  // A Done run's missions and packs are in the synced progress and nothing reads its inputs, so its
+  // counts ("0 of 10 done · Plan to complete 10") would only contradict the Done label.
+  if (phase === "done") {
+    return (
+      <p
+        className="text-sm text-muted-foreground"
+        data-testid="run-inputs-done-hint"
+      >
+        {t("runInputs.doneHint")}
+      </p>
+    )
+  }
   const values = inputs.values(run)
   const regular = eventMissions(event, "regular")
   const premium = eventMissions(event, "premium")
