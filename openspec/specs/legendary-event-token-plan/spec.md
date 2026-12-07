@@ -116,7 +116,7 @@ The run tab (Current, Next or Last run) SHALL open with a **Next token** card. W
 
 The run tab's Run status names the planned token that reaches the next character step (`legendary-event-run-forecast`).
 
-The tokens up next SHALL be the next four planned tokens after the next one that the run the tokens are spent in next still has (none past its section), so a run with one token left lists none.
+The tokens up next SHALL be the next five planned tokens after the next one that the run the tokens are spent in next still has (none past its section), so a run with one token left lists none.
 
 When there is no next token the card SHALL name what is missing, checked in this order:
 
@@ -288,7 +288,7 @@ Whenever a Missions order exists and the card shows a token, the Next token card
 
 - **GIVEN** a Missions order that puts Alpha battle 2 first and the Next token is Alpha battle 3
 - **WHEN** the user picks Missions on the Next token card
-- **THEN** the card shows Alpha battle 2 with a missions button whose popover marks "Defeat 75 AdMechs" done, the run's mission inputs and four tokens up next, and the Token plan opens in Missions order too
+- **THEN** the card shows Alpha battle 2 with a missions button whose popover marks "Defeat 75 AdMechs" done, the run's mission inputs and five tokens up next, and the Token plan opens in Missions order too
 
 #### Scenario: Setting a mission done from the card
 
@@ -344,3 +344,19 @@ On a phone the Up next and Token plan rows, run section headers and team headers
 - **GIVEN** a phone with a touch pointer
 - **WHEN** the Token plan is expanded
 - **THEN** its run header, team header and rows read at 16px and the team's portraits are 32px
+
+### Requirement: Up next is a table of the next tokens
+
+The Next token card SHALL show the tokens up next as a table (`data-testid="up-next-table"`, labelled by the "Up next" heading), one row per token (`data-testid="up-next-row"`), so the next few battles read as a schedule to follow, like V1 Tokenomics' table. On desktop its columns SHALL be: the token's plan number ("#"), "Battle" ("Alpha · Battle 7", opening the battle info), "Clears" (the icons of the cells it clears, with the Maybe clear flag and, in Missions order, its missions button), "Team" (the team button with its members' portraits at 32px, `portrait-xs`, opening the same team popover as the Next token, then the team name, cut to one line with the full name in a tooltip), "Points" ("+85") and "Total" (the running points). On a phone the table SHALL keep three columns, "#", "Battle" and "Points": the Battle cell holds the battle, then the team button and the cleared cells on a second line, and the Points cell holds the points over the running total, so nothing scrolls sideways at 360px. The rows read at the touch size of "Token rows read at touch size on a phone". View full plan stays beside the heading.
+
+#### Scenario: Schedule on the worked example
+
+- **GIVEN** the worked Uthar plan of six tokens on desktop
+- **WHEN** the run tab renders
+- **THEN** the Up next table has the columns #, Battle, Clears, Team, Points and Total and lists the five tokens after the Next token, numbered 2 to 6, each with its team's portraits and name
+
+#### Scenario: Schedule on a phone
+
+- **GIVEN** a 360px wide phone
+- **WHEN** the run tab renders a plan with tokens up next
+- **THEN** the table shows the columns #, Battle and Points, each battle with its team's portraits and cells under it, and nothing scrolls horizontally

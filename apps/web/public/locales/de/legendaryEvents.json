@@ -208,7 +208,11 @@
     "showBest": "Nur die besten {{count}} zeigen",
     "keysHint": "Mit den Pfeiltasten zwischen den Einheiten wechseln.",
     "showAll": "Alle Einheiten zeigen (bis zu {{count}})",
-    "locked": "Gesperrt"
+    "locked": "Gesperrt",
+    "collapseAll": "Einheitenlisten einklappen",
+    "expandAll": "Einheitenlisten ausklappen",
+    "hideUnits": "Einheiten ausblenden",
+    "showUnits": "Einheiten anzeigen"
   },
   "laneSummary": {
     "title": "Lane-Zusammenfassung",
@@ -801,6 +805,14 @@
         "finishes": "erledigt"
       },
       "upNext": "Danach",
+      "columns": {
+        "number": "#",
+        "battle": "Kampf",
+        "clears": "Erfüllt",
+        "team": "Team",
+        "points": "Punkte",
+        "total": "Gesamt"
+      },
       "viewPlan_one": "Den {{count}} geplanten Token ansehen",
       "viewPlan_other": "Alle {{count}} geplanten Tokens ansehen",
       "team": "Einheiten von {{team}} anzeigen",

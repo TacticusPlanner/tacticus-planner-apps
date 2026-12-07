@@ -208,7 +208,11 @@
     "showBest": "Mostrar las {{count}} mejores",
     "keysHint": "Usa las flechas para moverte entre las unidades.",
     "showAll": "Mostrar todas las unidades (hasta {{count}})",
-    "locked": "Bloqueada"
+    "locked": "Bloqueada",
+    "collapseAll": "Contraer listas de unidades",
+    "expandAll": "Expandir listas de unidades",
+    "hideUnits": "Ocultar unidades",
+    "showUnits": "Mostrar unidades"
   },
   "laneSummary": {
     "title": "Resumen de carriles",
@@ -801,6 +805,14 @@
         "finishes": "completada"
       },
       "upNext": "A continuación",
+      "columns": {
+        "number": "#",
+        "battle": "Batalla",
+        "clears": "Cumple",
+        "team": "Equipo",
+        "points": "Puntos",
+        "total": "Total"
+      },
       "viewPlan_one": "Ver la {{count}} ficha planificada",
       "viewPlan_other": "Ver las {{count}} fichas planificadas",
       "team": "Ver las unidades de {{team}}",
