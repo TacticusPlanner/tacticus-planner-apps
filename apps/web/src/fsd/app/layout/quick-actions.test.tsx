@@ -64,6 +64,15 @@ vi.mock("../providers/account-settings-request", () => ({
   requestAccountSettings,
 }))
 
+const appInstall = vi.hoisted(() => ({
+  canInstall: true,
+  requestInstallGuide: vi.fn(),
+}))
+vi.mock("@/widgets/app-install", () => ({
+  useAppInstall: () => ({ canInstall: appInstall.canInstall }),
+  requestInstallGuide: appInstall.requestInstallGuide,
+}))
+
 import type { QuickAction } from "./quick-actions"
 import { useQuickActions } from "./use-quick-actions"
 import { hasNode } from "@/shared/lib"
@@ -91,6 +100,7 @@ describe("useQuickActions", () => {
     Object.assign(tour, { hasPageTour: true, isRunning: false })
     Object.assign(sync, { isSyncing: false })
     Object.assign(userJot, { status: "ready" })
+    appInstall.canInstall = true
     signInRedirect.disabled = false
     msal.inProgress = "none"
     document.documentElement.classList.remove("dark")
@@ -106,6 +116,7 @@ describe("useQuickActions", () => {
       "feedback",
       "reportBug",
       "whatsNew",
+      "installApp",
       "tourPage",
       "switchTheme",
       "accountSettings",
@@ -248,6 +259,18 @@ describe("useQuickActions", () => {
     act(() => result.current.flush())
 
     expect(userJot.open).toHaveBeenCalledWith({ to: "updates" })
+  })
+
+  it("opens the install guide from Install app, and leaves it out where the app can't be installed", () => {
+    const { result, rerender } = setup()
+
+    result.current.select("installApp")
+    act(() => result.current.flush())
+    expect(appInstall.requestInstallGuide).toHaveBeenCalledOnce()
+
+    appInstall.canInstall = false
+    rerender({ isAuthenticated: true })
+    expect(ids(result)).not.toContain("installApp")
   })
 
   it("switches to the theme opposite the one showing", () => {
