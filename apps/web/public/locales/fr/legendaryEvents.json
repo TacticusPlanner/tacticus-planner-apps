@@ -293,7 +293,14 @@
     "lanesAll": "Toutes les voies",
     "lanesCount": "{{count}} voies",
     "progression": "Progression",
-    "sortBy": "Trier par {{column}}"
+    "sortBy": "Trier par {{column}}",
+    "csv": {
+      "copy": "Copier en CSV",
+      "copied": "Classement copié en CSV",
+      "copyFailed": "Impossible de copier le classement",
+      "laneFigure": "{{lane}} ({{figure}})",
+      "total": "Total ({{figure}})"
+    }
   },
   "progress": {
     "title": "Progression synchronisée",

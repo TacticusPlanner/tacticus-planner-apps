@@ -60,6 +60,11 @@ import type {
 import { LeaderboardLanePicker } from "./leaderboard-lane-picker"
 import { useLeaderboardLanes } from "../../../model/legendary-event/overview/use-leaderboard-lanes"
 import { clearLeaderboardFilters } from "../../../model/legendary-event/leaderboard/leaderboard-filters"
+import {
+  crossLaneLeaderboardCsv,
+  useCopyLeaderboardCsv,
+  useLeaderboardCsvText,
+} from "../../../model/legendary-event/leaderboard/leaderboard-csv"
 
 /**
  * The cross-lane Eligibility leaderboard (spec: one eligibility leaderboard on Teams): one row per
@@ -100,8 +105,11 @@ export function CrossLaneLeaderboard({
   const groups = objectiveChips(event, laneIds, progressGrid)
   const clearFilter = () => clearLeaderboardFilters(leaderboard)
   const clearSearch = () => leaderboard.onQueryChange("")
+  const csvText = useLeaderboardCsvText(nameOf)
+  const copyCsv = useCopyLeaderboardCsv()
 
   let body: ReactNode
+  let onCopyCsv: (() => void) | undefined
   if (leaderboard.kind === "loading") {
     body = (
       <div data-testid="leaderboard-loading">
@@ -134,6 +142,22 @@ export function CrossLaneLeaderboard({
       },
       laneIds
     )
+    if (result.kind === "rows") {
+      // The table's header sort orders the table only; the cards keep the default order.
+      const shown =
+        layout === "table"
+          ? sortCrossLaneRows(result.rows, sort, figure)
+          : result.rows
+      onCopyCsv = () =>
+        void copyCsv(
+          crossLaneLeaderboardCsv(shown, {
+            figure,
+            laneIds,
+            groups,
+            text: csvText(figure),
+          })
+        )
+    }
     body =
       result.kind === "rows" ? (
         layout === "table" ? (
@@ -188,6 +212,7 @@ export function CrossLaneLeaderboard({
         leading={
           <LeaderboardLanePicker laneIds={laneIds} onToggle={onLaneToggle} />
         }
+        onCopyCsv={onCopyCsv}
         progressAvailable={!ready || leaderboard.progressAvailable}
         rosterAvailable={!ready || rosterAvailable}
         state={leaderboard}
