@@ -48,6 +48,12 @@ const ROW_GRID =
 const UP_NEXT_GRID =
   "grid min-w-0 grid-cols-[2rem_4.5rem_5.5rem_minmax(0,1fr)_4rem_6.5rem] items-center gap-2"
 
+/** A row's text: reading size on a phone (16px on touch, ui-sizing), `text-sm` in the desktop grid,
+ *  whose fixed tracks are sized for it. */
+function rowText(isMobile: boolean) {
+  return isMobile ? "text-base pointer-fine:text-sm" : "text-sm"
+}
+
 export function RunSection({
   header,
   testId,
@@ -84,7 +90,7 @@ export function RunSectionHeader({
   const points = tokens.reduce((sum, token) => sum + token.points, 0)
   return (
     <h3
-      className="flex min-w-0 flex-wrap items-baseline gap-x-3 text-sm"
+      className="flex min-w-0 flex-wrap items-baseline gap-x-3 text-base pointer-fine:text-sm"
       data-run={section.run}
     >
       <span className="font-semibold">{title}</span>
@@ -149,7 +155,7 @@ export function TokenGroups({
         const runs = groupTokenBattleRuns(group.tokens, start + group.start)
         const header = (
           <div className="flex min-w-0 flex-wrap items-center gap-x-2">
-            <h4 className="min-w-0 text-sm font-semibold">
+            <h4 className="min-w-0 text-base font-semibold pointer-fine:text-sm">
               <TeamName
                 laneId={group.tokens[0]?.laneId}
                 onOpenTeam={onOpenTeam}
@@ -418,7 +424,7 @@ function TokenBattleRunRow({
 
   return (
     <li
-      className="flex min-w-0 flex-col gap-1 py-1.5 text-sm"
+      className={cn("flex min-w-0 flex-col gap-1 py-1.5", rowText(isMobile))}
       data-count={tokens.length}
       data-index={start}
       data-testid="token-plan-run"
@@ -644,7 +650,7 @@ export function TokenRow({
 
   return (
     <li
-      className="flex min-w-0 flex-col gap-1 py-1.5 text-sm"
+      className={cn("flex min-w-0 flex-col gap-1 py-1.5", rowText(isMobile))}
       data-index={index}
       data-testid="token-plan-row"
     >
