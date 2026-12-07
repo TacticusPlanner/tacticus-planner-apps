@@ -61,7 +61,7 @@ Each verdict SHALL carry the points short ("3,864 points short with your roster"
 
 The planner SHALL recommend upgrade goals greedily, once per draft economy, until nothing adds ceiling or 12 recommendations are chosen:
 
-1. candidates are chains of one to three consecutive next steps (`legendary-event-upgrade-impact`: Unlock, Rank, Ascension) of a unit, applied on top of the unit's recommendations already chosen, for the lanes' current team members, the four strongest owned units per objective and the two locked units per objective with the most points per battle (a single step rarely moves a team a battle, so chains are needed);
+1. candidates are rank-ups of one to three ranks of a unit, applied on top of the unit's recommendations already chosen (at most six ranks per unit across them), for the lanes' current team members, the four strongest owned units per objective and the two locked units per objective with the most points per battle (a single rank rarely moves a team a battle). A rank-up above what the unit's rarity allows starts with one Ascension to the lowest progression that allows it; a locked unit's starts with Unlock, and Unlock alone is also a candidate. Star promotions are never a candidate on their own: a rank adds far more power than a star;
 2. a candidate's farming days are the goal farming estimate of the unit's chain from its synced state; its ready date is the previous recommendation's ready date plus those days (recommendations are farmed in order), and it counts only for runs starting after that date. A candidate that helps no run is dropped;
 3. each candidate's score is the ceiling gain over the current selection divided by its farming days (at least 1);
 4. the highest score is chosen; ties prefer the higher master table total across all served events, then the higher horde-mode multiplier, then the localized name.
@@ -76,7 +76,7 @@ A step's recommendations SHALL be the list's prefix up to the first one whose ce
 
 #### Scenario: Existing goal reused
 
-- **GIVEN** Tigurius has an Active Ascension goal to Legendary:RedThreeStars and that step is the best candidate
+- **GIVEN** Tigurius has an Active Rank goal to Diamond1 and the rank-up to Diamond1 is the best candidate
 - **WHEN** recommendations are computed
 - **THEN** it is listed as already planned and no new goal is created for it
 
@@ -85,6 +85,12 @@ A step's recommendations SHALL be the list's prefix up to the first one whose ce
 - **GIVEN** two candidates with equal scores whose units have master table totals 11,538 and 9,200
 - **WHEN** one is chosen
 - **THEN** it is the 11,538 unit's
+
+#### Scenario: A rank above the rarity cap brings its ascension
+
+- **GIVEN** Calgar is Epic one red star at Gold1, the Epic cap
+- **WHEN** candidates are built for him
+- **THEN** they are Gold2, Gold3 and Diamond1, each starting with an Ascension to Legendary:RedThreeStars, and there is no candidate that only adds stars
 
 ### Requirement: Teams are generated per lane for each run's roster
 

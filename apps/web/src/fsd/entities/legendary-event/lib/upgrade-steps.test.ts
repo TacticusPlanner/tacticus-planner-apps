@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { rosterUnit } from "./clear-estimate.fixtures"
-import { nextUpgradeSteps } from "./upgrade-steps"
+import { nextUpgradeSteps, rankUpSteps } from "./upgrade-steps"
 
 describe("nextUpgradeSteps", () => {
   it("offers only Ascension at the Epic Gold1 cap", () => {
@@ -62,5 +62,67 @@ describe("nextUpgradeSteps", () => {
       rank: "Adamantine2" as const,
     }
     expect(nextUpgradeSteps(unit, "ultraCalgar", "Legendary")).toEqual([])
+  })
+})
+
+describe("rankUpSteps", () => {
+  it("ascends an Epic Gold1 to Legendary before ranking it to Gold3", () => {
+    const steps = rankUpSteps(
+      rosterUnit("ultraTigurius", "Epic:RedOneStar"),
+      "ultraTigurius",
+      "Uncommon",
+      "Gold3"
+    )
+    expect(
+      steps?.map((step) =>
+        step.kind === "rank"
+          ? step.rank
+          : step.kind === "ascension"
+            ? step.progression
+            : step.kind
+      )
+    ).toEqual(["Legendary:RedThreeStars", "Gold2", "Gold3"])
+    expect(steps?.at(-1)?.unit).toMatchObject({
+      rank: "Gold3",
+      progressionIndex: "Legendary:RedThreeStars",
+      appliedUpgradeSlots: [],
+    })
+  })
+
+  it("adds no ascension when the rarity already allows the rank", () => {
+    const steps = rankUpSteps(
+      rosterUnit("ultraCalgar", "Legendary:RedFiveStars"),
+      "ultraCalgar",
+      "Legendary",
+      "Gold2"
+    )
+    expect(steps?.map((step) => step.kind)).toEqual(["rank"])
+    expect(steps?.[0]?.unit.progressionIndex).toBe("Legendary:RedFiveStars")
+  })
+
+  it("unlocks a locked unit first", () => {
+    const steps = rankUpSteps(
+      undefined,
+      "ultraEliminatorSgt",
+      "Common",
+      "Iron1"
+    )
+    expect(steps?.map((step) => step.kind)).toEqual([
+      "unlock",
+      "rank",
+      "rank",
+      "rank",
+    ])
+  })
+
+  it("is null for a rank not above the unit's", () => {
+    expect(
+      rankUpSteps(
+        rosterUnit("ultraCalgar"),
+        "ultraCalgar",
+        "Legendary",
+        "Gold1"
+      )
+    ).toBeNull()
   })
 })

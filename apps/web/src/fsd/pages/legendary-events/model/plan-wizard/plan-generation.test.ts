@@ -297,6 +297,35 @@ describe("upgrade recommendations", () => {
     expect(ready).toEqual(result.recommendations.map((entry) => entry.readyMs))
   })
 
+  it("ranks units up, adding the ascension a rank needs, never stars alone", () => {
+    // The fixture roster is Epic Gold1: every rank above it needs Legendary first.
+    const inputs = planInputs()
+    const result = recommendUpgradesNow({
+      ...base,
+      inputs,
+      evaluator: createPlanEvaluator(inputs, economy),
+      targetPoints: Number.POSITIVE_INFINITY,
+      farmingDays: (_, steps) => steps.length * 10,
+      cap: 4,
+    })
+    expect(result.recommendations.length).toBeGreaterThan(0)
+    for (const { steps } of result.recommendations) {
+      const ranks = steps.filter((step) => step.kind === "rank")
+      expect(ranks.length).toBeGreaterThanOrEqual(1)
+      expect(ranks.length).toBeLessThanOrEqual(3)
+      const ascensions = steps.filter((step) => step.kind === "ascension")
+      expect(ascensions.length).toBeLessThanOrEqual(1)
+      expect(steps.at(-1)?.kind).toBe("rank")
+    }
+    const first = result.recommendations.find(
+      (entry) => entry.steps[0]?.kind === "ascension"
+    )
+    expect(first?.steps[0]).toMatchObject({
+      kind: "ascension",
+      progression: "Legendary:RedThreeStars",
+    })
+  })
+
   it("gives the same result run in slices as in one go", () => {
     const inputs = planInputs()
     const input = {
