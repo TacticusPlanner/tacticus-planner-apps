@@ -27,6 +27,14 @@ const collectionGroupings = ["faction", "none", "tier"] as const
 export type CollectionGrouping = (typeof collectionGroupings)[number]
 export const defaultCollectionGrouping: CollectionGrouping = "faction"
 
+/**
+ * The order of the faction groups: by the faction's release (its unlock date in the game, which is
+ * the game's own order), by how many of its units the player owns, or by the sum of their power.
+ */
+export const collectionFactionOrders = ["release", "unlocked", "power"] as const
+export type CollectionFactionOrder = (typeof collectionFactionOrders)[number]
+export const defaultCollectionFactionOrder: CollectionFactionOrder = "release"
+
 /** The sorts whose order has tiers; under the others, Tier grouping lists units as None does. */
 const collectionTierSorts = ["rarity", "rank", "abilities"] as const
 export type CollectionTierSort = (typeof collectionTierSorts)[number]
@@ -57,6 +65,8 @@ export interface CollectionQuery extends UnitFilters {
   view: CollectionLayout
   /** Grouped by faction, one list across factions, or tier sections; not a filter either. */
   group: CollectionGrouping
+  /** The order of the faction groups under Faction grouping; a setting, not a filter. */
+  factionOrder: CollectionFactionOrder
 }
 
 export const defaultCollectionQuery: CollectionQuery = {
@@ -68,6 +78,7 @@ export const defaultCollectionQuery: CollectionQuery = {
   sort: defaultCollectionSort,
   view: defaultCollectionLayout,
   group: defaultCollectionGrouping,
+  factionOrder: defaultCollectionFactionOrder,
 }
 
 const includes =
@@ -78,6 +89,7 @@ const includes =
 export const isCollectionSort = includes(collectionSorts)
 export const isCollectionLayout = includes(collectionLayouts)
 export const isCollectionGrouping = includes(collectionGroupings)
+export const isCollectionFactionOrder = includes(collectionFactionOrders)
 export const isCollectionQuickFilter = includes(collectionQuickFilters)
 export const isCollectionTierSort = includes(collectionTierSorts)
 
@@ -94,7 +106,7 @@ export function panelFilterCount(query: CollectionQuery): number {
 
 /**
  * How many filters are active: the search, each standalone filter that is set and the quick
- * filter. The sort, the view and the grouping are not filters.
+ * filter. The sort, the view, the grouping and the faction order are not filters.
  */
 export function activeFilterCount(query: CollectionQuery): number {
   return (

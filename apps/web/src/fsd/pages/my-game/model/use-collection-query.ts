@@ -12,16 +12,19 @@ import type { ParamFixes, UnitFilterOptions } from "@/features/unit-filters"
 import { storedPreference, usePersistedSelection } from "@/shared/lib"
 
 import {
+  defaultCollectionFactionOrder,
   defaultCollectionGrouping,
   defaultCollectionLayout,
   defaultCollectionQuery,
   defaultCollectionSort,
+  isCollectionFactionOrder,
   isCollectionGrouping,
   isCollectionLayout,
   isCollectionQuickFilter,
   isCollectionSort,
 } from "./collection-query"
 import type {
+  CollectionFactionOrder,
   CollectionGrouping,
   CollectionLayout,
   CollectionQuery,
@@ -41,6 +44,7 @@ const PARAM = {
   sort: "sort",
   view: "view",
   group: "group",
+  factionOrder: "factions",
 } as const satisfies Record<UrlQueryKey, string>
 
 /** The value of `?owned=` that hides unowned units; any other value is dropped from the URL. */
@@ -52,6 +56,7 @@ const isHideUnownedValue = (
 const SORT_STORAGE_KEY = storedPreference("collection", "sort")
 const VIEW_STORAGE_KEY = storedPreference("collection", "view")
 const GROUP_STORAGE_KEY = storedPreference("collection", "group")
+const FACTION_ORDER_STORAGE_KEY = storedPreference("collection", "factionOrder")
 const QUICK_STORAGE_KEY = storedPreference("collection", "quick")
 
 /** The stored quick filter; `""` is none. */
@@ -64,6 +69,7 @@ const SETTINGS = new Set<keyof CollectionQuery>([
   "sort",
   "view",
   "group",
+  "factionOrder",
   "hideUnowned",
 ])
 
@@ -79,6 +85,7 @@ interface RememberedSettings {
   sort: CollectionSort
   view: CollectionLayout
   group: CollectionGrouping
+  factionOrder: CollectionFactionOrder
   quick: CollectionQuickFilter | null
 }
 
@@ -124,8 +131,20 @@ function readCollectionQuery(
     sort: one(PARAM.sort, isCollectionSort) ?? remembered.sort,
     view: one(PARAM.view, isCollectionLayout) ?? remembered.view,
     group: one(PARAM.group, isCollectionGrouping) ?? remembered.group,
+    factionOrder:
+      one(PARAM.factionOrder, isCollectionFactionOrder) ??
+      remembered.factionOrder,
   }
   return { query, fixes }
+}
+
+/** The parts the URL carries as their own text, and the default each is left out of the URL at. */
+const TEXT_PART_DEFAULTS: Partial<Record<keyof CollectionQuery, string>> = {
+  search: "",
+  sort: defaultCollectionSort,
+  view: defaultCollectionLayout,
+  group: defaultCollectionGrouping,
+  factionOrder: defaultCollectionFactionOrder,
 }
 
 /** A query part as its URL value; `null` removes the parameter (the part is at its default). */
@@ -134,34 +153,30 @@ function serialize<K extends keyof CollectionQuery>(
   value: CollectionQuery[K]
 ): string | null {
   if (key === "hideUnowned") return value === true ? HIDE_UNOWNED_VALUE : null
-  if (key === "sort")
-    return value === defaultCollectionSort ? null : (value as string)
-  if (key === "view")
-    return value === defaultCollectionLayout ? null : (value as string)
-  if (key === "group")
-    return value === defaultCollectionGrouping ? null : (value as string)
-  if (key === "search") return value === "" ? null : (value as string)
+  const textDefault = TEXT_PART_DEFAULTS[key]
+  if (textDefault !== undefined)
+    return value === textDefault ? null : (value as string)
   return serializeUnitFilter(value as never)
 }
 
 export interface CollectionQueryState {
   query: CollectionQuery
-  /** Changes the given parts in one history replacement; a new sort, view, grouping or quick filter
-   *  is also remembered (the quick filter only in the browser, not the URL). */
+  /** Changes the given parts in one history replacement; a new sort, view, grouping, faction order
+   *  or quick filter is also remembered (the quick filter only in the browser, not the URL). */
   update: (patch: Partial<CollectionQuery>) => void
   /** Removes the search, every filter and the quick filter in one replacement; keeps the settings
-   *  (sort, view, grouping, and hiding unowned units). */
+   *  (sort, view, grouping, faction order, and hiding unowned units). */
   clear: () => void
 }
 
 /**
  * The Collection toolbar's state, owned by the URL (`?q=&team=&alliance=&faction=&rarity=&rankMin=
  * &rankMax=&starsMin=&starsMax=&owned=&kind=&summons=&abilityRole=&abilityTarget=&abilityAttack=&attack=&hitsMin=&hitsMax=&move=&rangeMin=&rangeMax=
- * &damage=&trait=&source=&sort=&view=&group=`) so reload, Back and shared links restore it. Invalid
+ * &damage=&trait=&source=&sort=&view=&group=&factions=`) so reload, Back and shared links restore it. Invalid
  * values are dropped from the URL (a list keeps its valid items) and a backwards range is swapped.
  * `options` validates the values only the catalog knows; while it is `undefined` (catalog loading)
  * those raw values are kept and not applied yet. `teamIds` (the player's teams) validates `?team=`
- * the same way: `undefined` until they are read (loading, signed out) keeps the ids. The last selected sort, view and grouping are
+ * the same way: `undefined` until they are read (loading, signed out) keeps the ids. The last selected sort, view, grouping and faction order are
  * remembered in this browser and apply when the URL carries none; a value arriving in a link is
  * shown without being remembered. The quick filter is remembered in this browser only, not in the
  * URL.
@@ -188,6 +203,12 @@ export function useCollectionQuery(
       isCollectionGrouping,
       defaultCollectionGrouping
     )
+  const [rememberedFactionOrder, rememberFactionOrder] =
+    usePersistedSelection<CollectionFactionOrder>(
+      FACTION_ORDER_STORAGE_KEY,
+      isCollectionFactionOrder,
+      defaultCollectionFactionOrder
+    )
   const [rememberedQuick, rememberQuick] =
     usePersistedSelection<RememberedQuick>(
       QUICK_STORAGE_KEY,
@@ -200,6 +221,7 @@ export function useCollectionQuery(
         sort: rememberedSort,
         view: rememberedView,
         group: rememberedGroup,
+        factionOrder: rememberedFactionOrder,
         quick: rememberedQuick || null,
       }),
     [
@@ -209,6 +231,7 @@ export function useCollectionQuery(
       rememberedSort,
       rememberedView,
       rememberedGroup,
+      rememberedFactionOrder,
       rememberedQuick,
     ]
   )
@@ -228,6 +251,8 @@ export function useCollectionQuery(
       if (patch.sort !== undefined) rememberSort(patch.sort)
       if (patch.view !== undefined) rememberView(patch.view)
       if (patch.group !== undefined) rememberGroup(patch.group)
+      if (patch.factionOrder !== undefined)
+        rememberFactionOrder(patch.factionOrder)
       if (patch.quick !== undefined) rememberQuick(patch.quick ?? "")
       setParams(
         (previous) => {
@@ -242,7 +267,14 @@ export function useCollectionQuery(
         { replace: true }
       )
     },
-    [rememberSort, rememberView, rememberGroup, rememberQuick, setParams]
+    [
+      rememberSort,
+      rememberView,
+      rememberGroup,
+      rememberFactionOrder,
+      rememberQuick,
+      setParams,
+    ]
   )
 
   const clear = useCallback(() => update(CLEARED_FILTERS), [update])

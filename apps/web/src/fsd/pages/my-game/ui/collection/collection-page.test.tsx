@@ -760,6 +760,31 @@ describe("CollectionPage toolbar on desktop", () => {
     expect(readPreference(storedPreference("collection", "sort"))).toBe("rank")
   })
 
+  it("offers the faction order only while grouped by faction, and remembers a picked one", () => {
+    ready(synced)
+    renderPage(1280)
+
+    const order = screen.getByRole("combobox", {
+      name: "Faction order: Release date",
+    })
+    order.focus()
+    fireEvent.keyDown(order, { key: "Enter" })
+    fireEvent.click(screen.getByRole("option", { name: "Faction power" }))
+
+    expect(
+      screen.getByRole("combobox", { name: "Faction order: Faction power" })
+    ).toBeInTheDocument()
+    expect(readPreference(storedPreference("collection", "factionOrder"))).toBe(
+      "power"
+    )
+
+    const groupBy = screen.getByRole("radiogroup", { name: "Group by" })
+    fireEvent.click(within(groupBy).getByRole("radio", { name: "None" }))
+    expect(
+      screen.queryByRole("combobox", { name: /^Faction order/ })
+    ).not.toBeInTheDocument()
+  })
+
   it("counts a standalone filter already set on the Filters button and opens the panel on demand", () => {
     ready(synced)
     renderPage(1280, "/my-game/collection?alliance=Imperial")

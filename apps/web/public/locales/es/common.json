@@ -449,6 +449,13 @@
           "tier": "Divide la lista en el tope de cada rareza según el orden: rareza, rango o nivel de habilidad."
         },
         "tierNeedsSort": "Los niveles están disponibles para los órdenes Rareza, Rango y Habilidades.",
+        "factionOrder": "Orden de facciones",
+        "factionOrderShort": "Facciones",
+        "factionOrderOptions": {
+          "release": "Fecha de lanzamiento",
+          "unlocked": "Unidades desbloqueadas",
+          "power": "Poder de la facción"
+        },
         "ownedOnly": "Solo desbloqueadas",
         "hideUnownedNeedsRoster": "Para ocultar las unidades no desbloqueadas hace falta una plantilla sincronizada.",
         "filters": "Filtros",

@@ -449,6 +449,13 @@
           "tier": "Split the list at each rarity's cap for the sort: rarity, rank or ability level."
         },
         "tierNeedsSort": "Tiers follow the Rarity, Rank and Abilities sorts.",
+        "factionOrder": "Faction order",
+        "factionOrderShort": "Factions",
+        "factionOrderOptions": {
+          "release": "Release date",
+          "unlocked": "Units unlocked",
+          "power": "Faction power"
+        },
         "ownedOnly": "Owned only",
         "hideUnownedNeedsRoster": "Hiding unowned units needs a synced roster.",
         "filters": "Filters",
