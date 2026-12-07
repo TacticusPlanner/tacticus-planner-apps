@@ -88,6 +88,7 @@
       "planned": "Prévue"
     },
     "nowHint": "Les prévisions de récompenses lisent cette manche depuis ta progression synchronisée : ces saisies comptent à partir de la manche suivante.",
+    "missionsNotSynced": "Les missions ne sont pas synchronisées depuis le jeu. Coche-les ici au fur et à mesure.",
     "regularMissions": "Missions normales",
     "premiumMissions": "Missions premium",
     "bundle": "Pack de 300 de monnaie acheté",

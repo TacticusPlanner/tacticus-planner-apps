@@ -88,6 +88,7 @@
       "planned": "Prevista"
     },
     "nowHint": "La previsión de recompensas lee esta ronda de tu progreso sincronizado, así que estos datos cuentan a partir de la siguiente ronda.",
+    "missionsNotSynced": "Las misiones no se sincronizan desde el juego. Márcalas aquí a medida que las completes.",
     "regularMissions": "Misiones normales",
     "premiumMissions": "Misiones prémium",
     "bundle": "Compré el pack de 300 de moneda",
