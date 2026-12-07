@@ -1311,5 +1311,23 @@
     "title": "Paramètres des événements légendaires",
     "description": "Ils s'appliquent au plan de chaque événement légendaire et sont enregistrés dans votre compte.",
     "showPaidOptionsHint": "Activé : planifie avec ce que vous payez — missions premium, le pack de 300 devises et les éclats Oh So Close. Désactivé : récompenses gratuites uniquement."
+  },
+  "share": {
+    "button": "Partager en image",
+    "title": "Partager la progression et les équipes",
+    "description": "Une image de ta progression dans l'ordre des combats et de tes équipes, à publier où tu veux.",
+    "progress": "Progression",
+    "teams": "Équipes",
+    "points": "{{points}} points",
+    "noProgress": "Aucune progression synchronisée sur cette voie.",
+    "noTeams": "Aucune équipe sur cette voie.",
+    "cleared": "Entièrement terminé",
+    "footer": "Créé avec Tacticus Planner",
+    "share": "Partager",
+    "copy": "Copier l'image",
+    "download": "Télécharger",
+    "copied": "Image copiée",
+    "tapAgain": "L'image est prête. Appuie de nouveau sur Partager.",
+    "failed": "Impossible de créer l'image. Réessaie."
   }
 }

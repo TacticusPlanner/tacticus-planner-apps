@@ -87,6 +87,7 @@ export {
 } from "./model/use-objective-label"
 export { AnnotationMarkIcon } from "./ui/annotation-mark"
 export { EventUnitChip } from "./ui/event-unit-chip"
+export { EventUnitTile } from "./ui/event-unit-tile"
 export { RankShadingProvider } from "./model/rank-shading"
 export { useRankShading } from "./model/rank-shading-context"
 export { rankTone } from "./lib/rank-tone"

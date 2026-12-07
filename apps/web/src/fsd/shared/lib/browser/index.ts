@@ -1,6 +1,13 @@
 export { afterNextPaint } from "./after-next-paint"
 export { downloadBlob } from "./download-file"
 export {
+  canCopyImage,
+  canShareImageFiles,
+  captureElementPng,
+  copyImage,
+  shareImageFile,
+} from "./image-file"
+export {
   installGlobalErrorCapture,
   reportError,
   setErrorReporter,
