@@ -101,6 +101,12 @@ const importedAlpha = {
   objectiveIndexes: [2, 3],
 }
 
+/** Whether `second` comes after `first` in the document. */
+const follows = (first?: HTMLElement, second?: HTMLElement) =>
+  first && second
+    ? first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING
+    : 0
+
 const withMarks = (annotations: ReturnType<typeof mark>[]) =>
   buildTokenPlanView(
     workedViewInput({
@@ -123,6 +129,25 @@ describe("NextTokenCard", () => {
     onStopTeam.mockReset()
     onTokenShown.mockReset()
     onOpenTeams.mockReset()
+  })
+
+  it("leads the token with the battle as its heading, then the cells and the team", () => {
+    renderCard(buildTokenPlanView(workedViewInput()))
+
+    const view = screen.getByTestId("next-token-view")
+    const battle = within(view).getByRole("heading", { level: 3 })
+    expect(battle).toHaveTextContent("Alpha · Battle 3")
+    expect(battle).toBe(screen.getByTestId("next-token-battle"))
+    // Each part follows the one before it: battle, cells, team, reason.
+    const [battleTitle, cells, team, reason] = [
+      "next-token-battle",
+      "token-objectives",
+      "next-token-team",
+      "next-token-reason",
+    ].map((id) => within(view).getAllByTestId(id)[0])
+    expect(follows(battleTitle, cells)).toBeTruthy()
+    expect(follows(cells, team)).toBeTruthy()
+    expect(follows(team, reason)).toBeTruthy()
   })
 
   it("shows the worked example's next token", () => {
