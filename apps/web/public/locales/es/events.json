@@ -1,6 +1,8 @@
 {
   "title": "Calendario de eventos",
   "navigation": {
+    "previousDay": "Día anterior",
+    "nextDay": "Día siguiente",
     "previousWeek": "Semana anterior",
     "nextWeek": "Semana siguiente",
     "previousMonth": "Mes anterior",
@@ -8,6 +10,7 @@
     "today": "Hoy",
     "view": "Vista del calendario",
     "views": {
+      "day": "Día",
       "week": "Semana",
       "month": "Mes"
     }
@@ -131,8 +134,8 @@
           "content": "Entra directamente en el plan de cualquier proyecto — el proyecto predeterminado siempre aparece primero."
         },
         "navigation": {
-          "title": "Explora otras semanas y meses",
-          "content": "Avanza o retrocede una semana o un mes, vuelve a hoy o cambia entre las vistas Semana y Mes."
+          "title": "Explora otros días, semanas y meses",
+          "content": "Avanza o retrocede un día, una semana o un mes, vuelve a hoy o cambia entre las vistas Día, Semana y Mes."
         },
         "calendar": {
           "title": "Detalles del evento",

@@ -30,10 +30,10 @@ const EVENTS_CALENDAR_VIEW = storedPreference("home", "calendarView")
 const LOOKBACK_DAYS = 31
 
 const isEventsCalendarView = (value: unknown): value is EventsCalendarView =>
-  value === "week" || value === "month"
+  value === "day" || value === "week" || value === "month"
 
 /**
- * Drives the home page's events calendar: a rolling 7-day window or a calendar month, navigable
+ * Drives the home page's events calendar: one day, a rolling 7-day window or a calendar month, navigable
  * forward (into the projection horizon) and backward (into authored/archived occurrences —
  * `selectUpcomingEvents` has no lower bound, unlike the server's forward-only projection window).
  */
@@ -136,7 +136,7 @@ export function useEventsCalendar(): EventsCalendarViewModel {
         ? "empty"
         : "ready"
 
-  // A new view starts from the current week or month rather than reinterpreting the old offset.
+  // A new view starts from the current day, week or month rather than reinterpreting the old offset.
   const setView = useCallback(
     (next: EventsCalendarView) => {
       setStoredView(next)

@@ -10,7 +10,19 @@ import type {
 import { dateTimeFormat, useDateLocale } from "@/shared/lib"
 import { SegmentedControl } from "@/shared/ui"
 
-const VIEWS: readonly EventsCalendarView[] = ["week", "month"]
+const VIEWS: readonly EventsCalendarView[] = ["day", "week", "month"]
+
+const PREVIOUS_LABEL_KEYS = {
+  day: "navigation.previousDay",
+  week: "navigation.previousWeek",
+  month: "navigation.previousMonth",
+} as const satisfies Record<EventsCalendarView, string>
+
+const NEXT_LABEL_KEYS = {
+  day: "navigation.nextDay",
+  week: "navigation.nextWeek",
+  month: "navigation.nextMonth",
+} as const satisfies Record<EventsCalendarView, string>
 
 export function EventsCalendarNavigation({
   calendar,
@@ -44,8 +56,22 @@ export function EventsCalendarNavigation({
       }),
     [dateLocale]
   )
+  const dayFormatter = useMemo(
+    () =>
+      dateTimeFormat(dateLocale, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      }),
+    [dateLocale]
+  )
   const lastVisibleDay = new Date(calendar.rangeEnd.getTime() - 1)
-  const isMonth = calendar.view === "month"
+  const rangeLabel =
+    calendar.view === "month"
+      ? monthFormatter.format(calendar.rangeStart)
+      : calendar.view === "day"
+        ? dayFormatter.format(calendar.rangeStart)
+        : rangeFormatter.formatRange(calendar.rangeStart, lastVisibleDay)
 
   return (
     <div
@@ -54,9 +80,7 @@ export function EventsCalendarNavigation({
     >
       <div className="flex items-center gap-2">
         <Button
-          aria-label={t(
-            isMonth ? "navigation.previousMonth" : "navigation.previousWeek"
-          )}
+          aria-label={t(PREVIOUS_LABEL_KEYS[calendar.view])}
           data-testid="events-calendar-previous"
           onClick={calendar.goToPrevious}
           size="icon"
@@ -68,14 +92,10 @@ export function EventsCalendarNavigation({
           className="min-w-32 text-center text-sm font-medium"
           data-testid="events-calendar-range-label"
         >
-          {isMonth
-            ? monthFormatter.format(calendar.rangeStart)
-            : rangeFormatter.formatRange(calendar.rangeStart, lastVisibleDay)}
+          {rangeLabel}
         </span>
         <Button
-          aria-label={t(
-            isMonth ? "navigation.nextMonth" : "navigation.nextWeek"
-          )}
+          aria-label={t(NEXT_LABEL_KEYS[calendar.view])}
           data-testid="events-calendar-next"
           onClick={calendar.goToNext}
           size="icon"

@@ -342,15 +342,18 @@ export function EventBar({
   )
 }
 
-/** Mobile agenda row: the entry under the day it starts or ends on (or its only day). */
+/** Agenda row: the entry under the day it starts or ends on (or its only day) on mobile, and every
+ *  entry of the day in the Day view. `detail` is a second, muted line under the name (its dates). */
 export function EventAgendaRow({
   entry,
   isOccurrenceEnd = false,
   isOccurrenceStart = false,
+  detail,
 }: {
   entry: EventEntryViewModel
   isOccurrenceEnd?: boolean
   isOccurrenceStart?: boolean
+  detail?: string
 }) {
   const { t } = useTranslation("events")
   const displayName = useEventDisplayName(entry)
@@ -373,9 +376,19 @@ export function EventAgendaRow({
           definitionType={entry.definitionType}
           parameters={entry.parameters}
         />
-        <span className="flex min-w-0 flex-1 items-center gap-1.5">
-          <span className="min-w-0 truncate font-medium">{displayName}</span>
-          <SubjectIcons entry={entry} />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className="min-w-0 truncate font-medium">{displayName}</span>
+            <SubjectIcons entry={entry} />
+          </span>
+          {detail ? (
+            <span
+              className="truncate text-xs text-muted-foreground tabular-nums"
+              data-testid="event-agenda-detail"
+            >
+              {detail}
+            </span>
+          ) : null}
         </span>
         {isOccurrenceStart ? (
           <span

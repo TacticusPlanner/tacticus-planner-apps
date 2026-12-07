@@ -106,7 +106,12 @@ The mobile calendar SHALL order entries within a day by duration category: non-r
 
 ### Requirement: Calendar supports navigating across dates
 
-The calendar SHALL offer a Week view and a Month view, chosen with a toggle and remembered on the device. The Week view SHALL show seven days starting today; the Month view SHALL show one calendar month, laid out on desktop as whole Monday-to-Sunday weeks with days outside the month muted, and on mobile as the agenda for that month. Previous and Next SHALL step by a week or a month to match the view, Today SHALL return to the current week or month, and switching view SHALL start from the current week or month. The calendar SHALL let the user move to a different date range within the data available from `eventsCalendar`, including dates beyond the initially displayed range.
+The calendar SHALL offer Day, Week and Month views, chosen with a toggle and remembered on the device. The Week view SHALL show seven days starting today; the Month view SHALL show one calendar month, as whole weeks with days outside the month muted on desktop and as that month's agenda on mobile. Previous, Next and Today SHALL step by, and return to, the view's day, week or month, and switching view SHALL start from the current one. The user SHALL be able to move to any date range within the data available from `eventsCalendar`.
+
+#### Scenario: Switching to the day view
+
+- **WHEN** the user selects Day
+- **THEN** the calendar shows today, labelled with the weekday and date, and Previous / Next move by one day
 
 #### Scenario: Switching to the month view
 
@@ -209,3 +214,17 @@ The details popover SHALL show an "Open planner" link (in-app) when the planner 
 
 - **WHEN** the user opens the details of a Battle Pass season
 - **THEN** the popover shows no planner link
+
+### Requirement: The Day view lists the day's events in full
+
+The Day view SHALL list every event running on its day, on desktop and mobile alike, each with its game icon, its full name and its start and end dates and times, and with the Starts or Ends badge when the occurrence starts or ends that day.
+
+#### Scenario: An event already running
+
+- **WHEN** an occurrence started before the viewed day and ends after it
+- **THEN** the Day view lists it with its start and end dates and times and no Starts or Ends badge
+
+#### Scenario: An event starting that day
+
+- **WHEN** an occurrence starts on the viewed day
+- **THEN** the Day view lists it with the Starts badge

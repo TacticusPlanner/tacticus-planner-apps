@@ -1,6 +1,8 @@
 {
   "title": "Events calendar",
   "navigation": {
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
     "previousWeek": "Previous week",
     "nextWeek": "Next week",
     "previousMonth": "Previous month",
@@ -8,6 +10,7 @@
     "today": "Today",
     "view": "Calendar view",
     "views": {
+      "day": "Day",
       "week": "Week",
       "month": "Month"
     }
@@ -131,8 +134,8 @@
           "content": "Jump into any project's plan — the Default project always shows first."
         },
         "navigation": {
-          "title": "Browse other weeks and months",
-          "content": "Step back or forward a week or a month, jump back to today, or switch between the Week and Month views."
+          "title": "Browse other days, weeks and months",
+          "content": "Step back or forward a day, a week or a month, jump back to today, or switch between the Day, Week and Month views."
         },
         "calendar": {
           "title": "Event details",

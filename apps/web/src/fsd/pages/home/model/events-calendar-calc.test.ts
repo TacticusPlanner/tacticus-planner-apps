@@ -698,6 +698,15 @@ describe("resolveEventsCalendarRange", () => {
     expect(range.gridEnd).toEqual(range.rangeEnd)
   })
 
+  it("keeps the day view one local day, stepped by whole days", () => {
+    const range = resolveEventsCalendarRange("day", -2, today)
+
+    expect(toIsoDate(range.rangeStart)).toBe("2026-10-27")
+    expect(toIsoDate(range.rangeEnd)).toBe("2026-10-28")
+    expect(range.gridStart).toEqual(range.rangeStart)
+    expect(range.gridEnd).toEqual(range.rangeEnd)
+  })
+
   it("covers the calendar month, padded out to whole Monday-to-Sunday weeks", () => {
     const range = resolveEventsCalendarRange("month", 0, today)
 

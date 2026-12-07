@@ -1,6 +1,8 @@
 {
   "title": "Calendrier des événements",
   "navigation": {
+    "previousDay": "Jour précédent",
+    "nextDay": "Jour suivant",
     "previousWeek": "Semaine précédente",
     "nextWeek": "Semaine suivante",
     "previousMonth": "Mois précédent",
@@ -8,6 +10,7 @@
     "today": "Aujourd'hui",
     "view": "Vue du calendrier",
     "views": {
+      "day": "Jour",
       "week": "Semaine",
       "month": "Mois"
     }
@@ -131,8 +134,8 @@
           "content": "Accédez directement au plan de n'importe quel projet — le projet par défaut s'affiche toujours en premier."
         },
         "navigation": {
-          "title": "Parcourir d'autres semaines et mois",
-          "content": "Avancez ou reculez d'une semaine ou d'un mois, revenez à aujourd'hui, ou basculez entre les vues Semaine et Mois."
+          "title": "Parcourir d'autres jours, semaines et mois",
+          "content": "Avancez ou reculez d'un jour, d'une semaine ou d'un mois, revenez à aujourd'hui, ou basculez entre les vues Jour, Semaine et Mois."
         },
         "calendar": {
           "title": "Détails de l'événement",

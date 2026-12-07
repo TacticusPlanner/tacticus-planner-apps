@@ -2,7 +2,7 @@ import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router"
 import { describe, expect, it } from "vitest"
 
-import { render, screen, waitFor } from "@/test/render"
+import { render, screen, waitFor, within } from "@/test/render"
 import { seedGameCatalog } from "@/test/seed"
 
 import { EventsCalendar } from "./events-calendar"
@@ -367,5 +367,52 @@ describe("EventsCalendar", () => {
     expect(screen.getByTestId("events-calendar-range-label")).toHaveTextContent(
       monthLabel
     )
+  })
+
+  it("switches to the day view, listing every event of the day with its dates", async () => {
+    await seedCalendar([
+      {
+        occurrenceId: "occ-lucius",
+        definitionId: "legendary-event",
+        confirmed: true,
+        startUtc: isoDaysFromNow(-2),
+        endUtc: isoDaysFromNow(5),
+        parameters: null,
+      },
+      {
+        occurrenceId: "occ-warp-surge",
+        definitionId: "hse-warp-surge",
+        confirmed: true,
+        startUtc: isoDaysFromNow(1),
+        endUtc: isoDaysFromNow(3),
+        parameters: null,
+      },
+    ])
+    render(<EventsCalendar />)
+    await screen.findAllByTestId("event-entry-card")
+
+    await userEvent.click(screen.getByRole("radio", { name: "Day" }))
+
+    const dayLabel = new Intl.DateTimeFormat("en", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    }).format(new Date())
+    expect(screen.getByTestId("events-calendar-range-label")).toHaveTextContent(
+      dayLabel
+    )
+    // The event already running shows today, with its dates; tomorrow's doesn't.
+    const day = await screen.findByTestId("events-calendar-day")
+    expect(within(day).getAllByTestId("event-entry-card")).toHaveLength(1)
+    expect(within(day).getByTestId("event-agenda-detail")).toHaveTextContent(
+      /–/
+    )
+
+    await userEvent.click(screen.getByRole("button", { name: "Next day" }))
+    expect(
+      within(screen.getByTestId("events-calendar-day")).getAllByTestId(
+        "event-entry-card"
+      )
+    ).toHaveLength(2)
   })
 })
