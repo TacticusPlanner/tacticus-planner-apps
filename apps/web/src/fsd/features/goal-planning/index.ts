@@ -59,6 +59,8 @@ export {
   type PlanCampaignProgression,
   type PlanInsightsBlocker,
   type PlanInsightsBottleneck,
+  type PlanEventTrack,
+  type PlanEventTrackMaterial,
   type PlanFarmingSpot,
   type PlanInsightsExcludedGoal,
   type PlanInsightsGoalOutlook,

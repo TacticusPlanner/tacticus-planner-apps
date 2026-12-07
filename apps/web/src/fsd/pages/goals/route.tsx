@@ -35,6 +35,11 @@ const loadSchedulePage = () =>
     default: m.SchedulePage,
   }))
 const SchedulePage = lazy(loadSchedulePage)
+const loadCampaignEventsPlannerPage = () =>
+  import("./ui/campaign-events/campaign-events-planner-page").then((m) => ({
+    default: m.CampaignEventsPlannerPage,
+  }))
+const CampaignEventsPlannerPage = lazy(loadCampaignEventsPlannerPage)
 
 // Nested under "/plan" — see app/routes.tsx, which owns the top-level path, the layout element,
 // and the ProtectedRoute wrapping, and just splices this array in as `children`. Plan has a fixed
@@ -64,5 +69,10 @@ export const routes: RouteObject[] = [
     path: "schedule",
     element: <SchedulePage />,
     loader: preloadOnMatch(loadSchedulePage),
+  },
+  {
+    path: "campaign-events",
+    element: <CampaignEventsPlannerPage />,
+    loader: preloadOnMatch(loadCampaignEventsPlannerPage),
   },
 ]

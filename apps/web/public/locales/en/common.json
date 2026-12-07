@@ -841,7 +841,8 @@
       },
       "saved": "Campaign event progress saved.",
       "saveError": "Couldn't save campaign event progress. Your changes are still here; try again.",
-      "conflict": "Campaign event progress was changed elsewhere. The latest values are loaded and your edits were not saved."
+      "conflict": "Campaign event progress was changed elsewhere. The latest values are loaded and your edits were not saved.",
+      "planEvents": "Plan campaign events"
     }
   },
   "legendaryEvents": {
@@ -1543,6 +1544,8 @@
       "insightsDescription": "Upgrade and campaign recommendations for your goals.",
       "schedule": "Schedule",
       "scheduleDescription": "Day-by-day raids for your active goals until they're done.",
+      "campaignEvents": "Campaign Events",
+      "campaignEventsDescription": "Which campaign event drops the most of what your goals need.",
       "survival": "Survival",
       "survivalDescription": "Plan your team and rewards for each Survival event.",
       "all": "All statuses",
@@ -2402,7 +2405,8 @@
         "showMore_one": "Show {{count}} more",
         "showMore_other": "Show {{count}} more",
         "showFewer": "Show fewer"
-      }
+      },
+      "planEvents": "Plan campaign events"
     },
     "target": {
       "title": "Target",
@@ -2581,6 +2585,25 @@
         "passive": "Passive",
         "needed": "needed"
       }
+    },
+    "campaignEvents": {
+      "trackLabel": "Track",
+      "tracks": {
+        "extremis": "Extremis",
+        "standard": "Standard"
+      },
+      "listLabel": "Campaign events ranked for your goals",
+      "node": "Battle {{node}}",
+      "raids_one": "{{raids}} raid",
+      "raids_other": "{{raids}} raids",
+      "updateProgress": "Update event progress",
+      "noGoalsDescription": "Create or resume a goal to see which campaign event drops the most of what it needs.",
+      "noneReached": "No reached {{track}} battles drop what your goals need",
+      "noneReachedDescription": "Show every battle to plan events you haven't reached or that aren't running.",
+      "showAllLocations": "Show all battles",
+      "none": "No {{track}} battles drop what your goals need",
+      "noneDescription": "Your goals need nothing these events drop.",
+      "mythicShards": "{{unit}} mythic shards"
     }
   },
   "language": {
@@ -2990,6 +3013,22 @@
         "raidDefaults": {
           "title": "Raid defaults",
           "content": "Choose the first Guild Raid page for leaders and for members, and the filters every Guild Raid page opens with. Each change saves at once."
+        }
+      }
+    },
+    "campaignEventsPlanner": {
+      "steps": {
+        "toolbar": {
+          "title": "Scope",
+          "content": "Plan for all your active goals or one project. Locations sets whether events rank only the battles you have reached or every battle, running or not."
+        },
+        "tracks": {
+          "title": "Extremis and Standard",
+          "content": "Each event's two tracks drop different materials, so each is ranked on its own."
+        },
+        "list": {
+          "title": "Best events for your goals",
+          "content": "Events ranked by how much of your plan the track drops. Open one for each material, its battle, the energy it takes and the goals it is for."
         }
       }
     }

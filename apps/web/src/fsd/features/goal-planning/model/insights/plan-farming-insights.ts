@@ -8,7 +8,11 @@ import type {
 } from "@/entities/campaign-insight"
 import type { Battle, EstimateResourceId } from "@/entities/goal-farming"
 
-import { summarizeFarmingSpots } from "./plan-farming-spots"
+import { buildEventTracks } from "./plan-event-tracks"
+import {
+  compareFarmingSpots,
+  summarizeFarmingSpots,
+} from "./plan-farming-spots"
 import type {
   PlanFarmingInsights,
   PlanFarmingSpot,
@@ -65,13 +69,18 @@ export function buildFarmingInsights(input: {
     eventInsights: eventInsights.toSorted(byCoverage),
     farmingSpotsByInsightId,
     benefitingGoalIdsByInsightId,
+    eventTracks: buildEventTracks({
+      eventInsights,
+      battlesById: input.battlesById,
+      provenance: input.provenance,
+      dailyEnergy: input.dailyEnergy,
+      totalItems,
+    }),
   }
 }
 
 /** Larger share of the needed items first, then less energy per item; unsummarised last. */
 function rankByCoverage(spots: ReadonlyMap<string, PlanFarmingSpot>) {
-  const energyPerItem = (spot: PlanFarmingSpot) =>
-    spot.itemCount > 0 ? spot.energy / spot.itemCount : Number.POSITIVE_INFINITY
   return (
     a: CampaignInsight<EstimateResourceId>,
     b: CampaignInsight<EstimateResourceId>
@@ -79,9 +88,7 @@ function rankByCoverage(spots: ReadonlyMap<string, PlanFarmingSpot>) {
     const spotA = spots.get(a.id)
     const spotB = spots.get(b.id)
     if (!spotA || !spotB) return (spotA ? -1 : 0) + (spotB ? 1 : 0)
-    const byCoverage = spotB.coverage - spotA.coverage
-    if (byCoverage !== 0) return byCoverage
-    const byEnergy = energyPerItem(spotA) - energyPerItem(spotB)
-    return byEnergy === 0 ? b.score - a.score : byEnergy
+    const bySpot = compareFarmingSpots(spotA, spotB)
+    return bySpot === 0 ? b.score - a.score : bySpot
   }
 }

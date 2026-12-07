@@ -1,6 +1,14 @@
-import type { CampaignId, Rarity, UpgradeId } from "@workspace/game-domain"
+import type {
+  BattleId,
+  CampaignId,
+  Rarity,
+  UpgradeId,
+} from "@workspace/game-domain"
 
-import type { CampaignInsight } from "@/entities/campaign-insight"
+import type {
+  CampaignEventTier,
+  CampaignInsight,
+} from "@/entities/campaign-insight"
 
 import type {
   AbilityMaterials,
@@ -179,12 +187,47 @@ export interface PlanFarmingSpot {
   coverage: number
 }
 
+/** One still-needed resource on a campaign event track, at the track's cheapest node for it. */
+export interface PlanEventTrackMaterial {
+  resourceId: EstimateResourceId
+  /** Still-needed items of it. */
+  count: number
+  battleId: BattleId
+  campaignGroupId: CampaignId
+  type: string
+  challenge: boolean
+  nodeNumber: number
+  /** Raids at that node to drop `count`. */
+  runs: number
+  energy: number
+  /** The goals that need it. */
+  goalIds: string[]
+}
+
+/** One track (Standard or Extremis) of a campaign event, for the Campaign Events planner. */
+export interface PlanEventTrack {
+  /** `<eventId>:<tier>`. */
+  id: string
+  /** The event campaign, the id of its "Best events to farm" insight. */
+  eventId: string
+  label: string
+  icon?: string
+  tier: CampaignEventTier
+  /** Costliest first. */
+  materials: PlanEventTrackMaterial[]
+  spot: PlanFarmingSpot
+  /** Every goal a material on the track is for. */
+  goalIds: string[]
+}
+
 /** "Best campaigns/events to farm" over one set of nodes (what the player reached, or every node). */
 export interface PlanFarmingInsights {
   campaignInsights: CampaignInsight<EstimateResourceId>[]
   eventInsights: CampaignInsight<EstimateResourceId>[]
   farmingSpotsByInsightId: Map<string, PlanFarmingSpot>
   benefitingGoalIdsByInsightId: Map<string, string[]>
+  /** Every event's Standard and Extremis tracks, ranked (Plan › Campaign Events). */
+  eventTracks: PlanEventTrack[]
 }
 
 /** A goal's remaining resources after the plan spends the shared stock in priority order, overriding
@@ -283,6 +326,8 @@ export interface PlanInsightsResult {
    *  "which characters/MoW benefit" list (plan §16 phase 7); resolve goalId -> entity via the
    *  member list itself or `useGoalCatalog().getEntityName`. */
   benefitingGoalIdsByInsightId: Map<string, string[]>
+  /** Every event's Standard and Extremis tracks over the reached nodes, ranked. */
+  eventTracks: PlanEventTrack[]
   /** The same farming insights over every catalog node, reached or not (the Insights "All"
    *  locations view). The fields above cover the nodes the player has reached. */
   allLocations: PlanFarmingInsights
@@ -336,11 +381,13 @@ export const EMPTY_PLAN_INSIGHTS_RESULT: PlanInsightsResult = {
   eventInsights: [],
   farmingSpotsByInsightId: new Map(),
   benefitingGoalIdsByInsightId: new Map(),
+  eventTracks: [],
   allLocations: {
     campaignInsights: [],
     eventInsights: [],
     farmingSpotsByInsightId: new Map(),
     benefitingGoalIdsByInsightId: new Map(),
+    eventTracks: [],
   },
   campaignProgression: [],
 }

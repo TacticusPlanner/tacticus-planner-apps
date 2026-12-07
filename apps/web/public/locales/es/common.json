@@ -841,7 +841,8 @@
       },
       "saved": "Progreso del evento de campaña guardado.",
       "saveError": "No se pudo guardar el progreso del evento de campaña. Tus cambios siguen aquí; inténtalo de nuevo.",
-      "conflict": "El progreso del evento de campaña se cambió en otro lugar. Se cargaron los valores más recientes y tus cambios no se guardaron."
+      "conflict": "El progreso del evento de campaña se cambió en otro lugar. Se cargaron los valores más recientes y tus cambios no se guardaron.",
+      "planEvents": "Planificar eventos de campaña"
     }
   },
   "legendaryEvents": {
@@ -1543,6 +1544,8 @@
       "insightsDescription": "Recomendaciones de mejoras y campañas para tus objetivos.",
       "schedule": "Calendario",
       "scheduleDescription": "Incursiones día a día para tus objetivos activos hasta completarlos.",
+      "campaignEvents": "Eventos de campaña",
+      "campaignEventsDescription": "Qué evento de campaña da más de lo que necesitan tus objetivos.",
       "survival": "Supervivencia",
       "survivalDescription": "Planifica tu equipo y tus recompensas para cada evento de Supervivencia.",
       "all": "Todos los estados",
@@ -2402,7 +2405,8 @@
         "showMore_one": "Mostrar {{count}} más",
         "showMore_other": "Mostrar {{count}} más",
         "showFewer": "Mostrar menos"
-      }
+      },
+      "planEvents": "Planificar eventos de campaña"
     },
     "target": {
       "title": "Objetivo",
@@ -2581,6 +2585,25 @@
         "passive": "Pasiva",
         "needed": "necesaria"
       }
+    },
+    "campaignEvents": {
+      "trackLabel": "Ruta",
+      "tracks": {
+        "extremis": "Extremis",
+        "standard": "Estándar"
+      },
+      "listLabel": "Eventos de campaña ordenados para tus objetivos",
+      "node": "Batalla {{node}}",
+      "raids_one": "{{raids}} incursión",
+      "raids_other": "{{raids}} incursiones",
+      "updateProgress": "Actualizar progreso del evento",
+      "noGoalsDescription": "Crea o reanuda un objetivo para ver qué evento de campaña da más de lo que necesita.",
+      "noneReached": "Ninguna batalla {{track}} alcanzada da lo que necesitan tus objetivos",
+      "noneReachedDescription": "Muestra todas las batallas para planificar eventos que no has alcanzado o que no están activos.",
+      "showAllLocations": "Mostrar todas las batallas",
+      "none": "Ninguna batalla {{track}} da lo que necesitan tus objetivos",
+      "noneDescription": "Tus objetivos no necesitan nada de lo que dan estos eventos.",
+      "mythicShards": "Fragmentos míticos de {{unit}}"
     }
   },
   "language": {
@@ -2990,6 +3013,22 @@
         "raidDefaults": {
           "title": "Valores predeterminados de la incursión",
           "content": "Elige la primera página de la incursión de gremio para líderes y para miembros, y los filtros con los que se abre cada página. Cada cambio se guarda al instante."
+        }
+      }
+    },
+    "campaignEventsPlanner": {
+      "steps": {
+        "toolbar": {
+          "title": "Alcance",
+          "content": "Planifica para todos tus objetivos activos o un proyecto. Lugares define si los eventos se ordenan solo por las batallas alcanzadas o por todas, estén activos o no."
+        },
+        "tracks": {
+          "title": "Extremis y Estándar",
+          "content": "Las dos rutas de cada evento dan materiales distintos, así que cada una se ordena por separado."
+        },
+        "list": {
+          "title": "Mejores eventos para tus objetivos",
+          "content": "Eventos ordenados por cuánto de tu plan da la ruta. Abre uno para ver cada material, su batalla, la energía que cuesta y los objetivos a los que sirve."
         }
       }
     }

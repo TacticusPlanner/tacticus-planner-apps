@@ -45,6 +45,7 @@ type NavLabelKey =
   | "goals.tabs.projects"
   | "goals.tabs.insights"
   | "goals.tabs.schedule"
+  | "goals.tabs.campaignEvents"
   | "goals.tabs.survival"
   | "myGame.tabs.collection"
   // The game's own name for its Inventory screen (generated `gameUi` namespace, preloaded).
@@ -313,6 +314,13 @@ export const navItems: NavItem[] = [
         icon: CalendarRange,
         labelKey: "goals.tabs.schedule",
         descriptionKey: "goals.tabs.scheduleDescription",
+      },
+      {
+        path: "/plan/campaign-events",
+        keywords: ["ce", "campaign events", "extremis"],
+        artSrc: gameMenuIcon("campaignEvent"),
+        labelKey: "goals.tabs.campaignEvents",
+        descriptionKey: "goals.tabs.campaignEventsDescription",
       },
       {
         path: "/plan/event-shop",

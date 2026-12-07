@@ -841,7 +841,8 @@
       },
       "saved": "Kampagnen-Event-Fortschritt gespeichert.",
       "saveError": "Kampagnen-Event-Fortschritt konnte nicht gespeichert werden. Deine Änderungen sind noch da; versuche es erneut.",
-      "conflict": "Der Kampagnen-Event-Fortschritt wurde anderswo geändert. Die neuesten Werte wurden geladen und deine Änderungen nicht gespeichert."
+      "conflict": "Der Kampagnen-Event-Fortschritt wurde anderswo geändert. Die neuesten Werte wurden geladen und deine Änderungen nicht gespeichert.",
+      "planEvents": "Kampagnen-Events planen"
     }
   },
   "legendaryEvents": {
@@ -1543,6 +1544,8 @@
       "insightsDescription": "Empfehlungen für Verbesserungen und Kampagnen für deine Ziele.",
       "schedule": "Zeitplan",
       "scheduleDescription": "Tag-für-Tag-Raids für deine aktiven Ziele, bis sie erreicht sind.",
+      "campaignEvents": "Kampagnen-Events",
+      "campaignEventsDescription": "Welches Kampagnen-Event am meisten von dem droppt, was deine Ziele brauchen.",
       "survival": "Überleben",
       "survivalDescription": "Plane dein Team und deine Belohnungen für jedes Überlebensevent.",
       "all": "Alle Status",
@@ -2402,7 +2405,8 @@
         "showMore_one": "{{count}} weiteres anzeigen",
         "showMore_other": "{{count}} weitere anzeigen",
         "showFewer": "Weniger anzeigen"
-      }
+      },
+      "planEvents": "Kampagnen-Events planen"
     },
     "target": {
       "title": "Ziel",
@@ -2581,6 +2585,25 @@
         "passive": "Passiv",
         "needed": "benötigt"
       }
+    },
+    "campaignEvents": {
+      "trackLabel": "Strecke",
+      "tracks": {
+        "extremis": "Extremis",
+        "standard": "Standard"
+      },
+      "listLabel": "Kampagnen-Events nach deinen Zielen sortiert",
+      "node": "Schlacht {{node}}",
+      "raids_one": "{{raids}} Raid",
+      "raids_other": "{{raids}} Raids",
+      "updateProgress": "Event-Fortschritt aktualisieren",
+      "noGoalsDescription": "Erstelle oder setze ein Ziel fort, um zu sehen, welches Kampagnen-Event am meisten von dem droppt, was es braucht.",
+      "noneReached": "Keine erreichte {{track}}-Schlacht droppt, was deine Ziele brauchen",
+      "noneReachedDescription": "Zeige alle Schlachten, um Events zu planen, die du nicht erreicht hast oder die nicht laufen.",
+      "showAllLocations": "Alle Schlachten zeigen",
+      "none": "Keine {{track}}-Schlacht droppt, was deine Ziele brauchen",
+      "noneDescription": "Deine Ziele brauchen nichts, was diese Events droppen.",
+      "mythicShards": "{{unit}} mythische Splitter"
     }
   },
   "language": {
@@ -2990,6 +3013,22 @@
         "raidDefaults": {
           "title": "Raid-Standards",
           "content": "Wähle die erste Gildenraid-Seite für Anführer und für Mitglieder sowie die Filter, mit denen jede Gildenraid-Seite öffnet. Jede Änderung wird sofort gespeichert."
+        }
+      }
+    },
+    "campaignEventsPlanner": {
+      "steps": {
+        "toolbar": {
+          "title": "Umfang",
+          "content": "Plane für alle aktiven Ziele oder ein Projekt. Orte legt fest, ob Events nur nach erreichten Schlachten oder nach allen Schlachten sortiert werden, ob sie laufen oder nicht."
+        },
+        "tracks": {
+          "title": "Extremis und Standard",
+          "content": "Die beiden Strecken eines Events droppen unterschiedliche Materialien, daher wird jede für sich sortiert."
+        },
+        "list": {
+          "title": "Beste Events für deine Ziele",
+          "content": "Events danach sortiert, wie viel deines Plans die Strecke droppt. Öffne eines für jedes Material, seine Schlacht, die nötige Energie und die Ziele, für die es ist."
         }
       }
     }
