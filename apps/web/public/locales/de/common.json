@@ -2119,12 +2119,8 @@
       "sortOptions": {
         "priority": "Priorität",
         "finishDate": "Fertigstellung",
-        "duration": "Dauer"
-      },
-      "sortHelp": {
-        "priority": "Deine Prioritätsreihenfolge. Ziehe Ziele, um sie umzuordnen.",
-        "finishDate": "Geschätztes Fertigstellungsdatum in deinem Plan, früheste zuerst.",
-        "duration": "Raid-Tage, die jedes Ziel braucht, sobald es Energie bekommt, kürzeste zuerst."
+        "duration": "Am schnellsten fertig",
+        "progress": "Am weitesten"
       }
     },
     "seasonFit": {
@@ -2435,7 +2431,8 @@
       },
       "sortBlocksReorder": "Die Ziele sind nach Fertigstellung sortiert, daher kannst du sie nicht ziehen, um ihre Priorität zu ändern.",
       "sortByPriority": "Nach Priorität sortieren",
-      "sortBlocksReorderDuration": "Die Ziele sind nach Dauer sortiert, daher kannst du sie nicht ziehen, um ihre Priorität zu ändern."
+      "sortBlocksReorderDuration": "Die Ziele sind danach sortiert, welches am schnellsten fertig ist, daher kannst du sie nicht ziehen, um ihre Priorität zu ändern.",
+      "sortBlocksReorderProgress": "Die Ziele sind nach Fortschritt sortiert, daher kannst du sie nicht ziehen, um ihre Priorität zu ändern."
     },
     "edit": {
       "title": "Ziel bearbeiten",

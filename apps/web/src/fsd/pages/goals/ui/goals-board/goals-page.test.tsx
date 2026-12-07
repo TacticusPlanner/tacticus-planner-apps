@@ -488,11 +488,7 @@ describe("GoalsPage", () => {
 
     await screen.findAllByTestId("goal-row")
 
-    expect(
-      within(screen.getByTestId("goals-sort")).getByRole("radio", {
-        name: "Priority",
-      })
-    ).toBeChecked()
+    expect(screen.getByTestId("goals-sort")).toHaveTextContent("Priority")
     expect(
       screen
         .getAllByTestId("goal-row")

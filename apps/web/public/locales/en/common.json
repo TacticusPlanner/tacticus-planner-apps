@@ -2119,12 +2119,8 @@
       "sortOptions": {
         "priority": "Priority",
         "finishDate": "Finish date",
-        "duration": "Duration"
-      },
-      "sortHelp": {
-        "priority": "Your priority order. Drag goals to reorder them.",
-        "finishDate": "Estimated finish date in your plan, soonest first.",
-        "duration": "Days of raids each goal needs once it starts getting energy, shortest first."
+        "duration": "Quickest to finish",
+        "progress": "Closest to done"
       }
     },
     "seasonFit": {
@@ -2435,7 +2431,8 @@
       },
       "sortBlocksReorder": "Goals are sorted by finish date, so you can't drag them to change their priority.",
       "sortByPriority": "Sort by priority",
-      "sortBlocksReorderDuration": "Goals are sorted by duration, so you can't drag them to change their priority."
+      "sortBlocksReorderDuration": "Goals are sorted by quickest to finish, so you can't drag them to change their priority.",
+      "sortBlocksReorderProgress": "Goals are sorted by closest to done, so you can't drag them to change their priority."
     },
     "edit": {
       "title": "Edit goal",

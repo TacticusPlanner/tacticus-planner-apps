@@ -34,7 +34,11 @@ export { CreateGoalButton } from "./ui/create-goal-button"
 export { goalTypeIcon } from "./model/goal-type-icon"
 export type { GoalStatusFilterValue } from "./ui/status-filter-select"
 export { GoalFilters, GoalGroupBy, GoalSort } from "./ui/goal-filters"
-export type { GoalGroupValue, GoalTypeFilterValue } from "./ui/goal-filters"
+export type {
+  GoalGroupValue,
+  GoalSortValue,
+  GoalTypeFilterValue,
+} from "./ui/goal-filters"
 export {
   compareGoalTypes,
   isGoalGroupValue,

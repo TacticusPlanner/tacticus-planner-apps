@@ -4,6 +4,7 @@ import {
   orderRowsByDuration,
   orderRowsByFinishDate,
   orderRowsByGlobalPriority,
+  orderRowsByProgress,
 } from "./goal-row-order"
 import type { GoalRow } from "./types"
 
@@ -85,5 +86,35 @@ describe("orderRowsByDuration", () => {
         (r) => r.goalId
       )
     ).toEqual(["c", "a", "d", "b"])
+  })
+})
+
+describe("orderRowsByProgress", () => {
+  it("puts the highest progress first and goals without progress last, keeping priority on ties", () => {
+    const rows = ["a", "b", "c", "d", "e"].map(
+      (goalId) => ({ goalId }) as GoalRow
+    )
+    const ratios = new Map<string, number | null>([
+      ["a", 0.4],
+      ["b", null],
+      ["c", 0.9],
+      ["e", 0.4],
+    ])
+
+    expect(
+      orderRowsByProgress(rows, (goalId) => ratios.get(goalId)).map(
+        (r) => r.goalId
+      )
+    ).toEqual(["c", "a", "e", "b", "d"])
+  })
+
+  it("keeps the incoming order when every goal is at the same progress", () => {
+    const rows = ["c", "a", "b"].map((goalId) => ({ goalId }) as GoalRow)
+
+    expect(orderRowsByProgress(rows, () => 0).map((r) => r.goalId)).toEqual([
+      "c",
+      "a",
+      "b",
+    ])
   })
 })

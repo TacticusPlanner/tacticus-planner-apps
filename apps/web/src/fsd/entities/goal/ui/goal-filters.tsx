@@ -1,4 +1,6 @@
+import { useId } from "react"
 import { useTranslation } from "react-i18next"
+import { ArrowDownUp } from "lucide-react"
 import {
   Select,
   SelectContent,
@@ -7,7 +9,12 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 
-import { EntityIcon, GroupByControl, SegmentedControl } from "@/shared/ui"
+import {
+  EntityIcon,
+  GroupByControl,
+  ToolbarField,
+  useViewPlacement,
+} from "@/shared/ui"
 
 import { goalTypeIcon } from "../model/goal-type-icon"
 import { GOAL_TYPE_VALUES } from "../model/types"
@@ -25,14 +32,17 @@ const DEFAULT_GROUP_OPTIONS: readonly GoalGroupValue[] = [
 
 /** `priority`: the account-wide priority order (the only order goals can be dragged in).
  *  `finishDate`: the estimated finish date in that plan, soonest first; goals without one last.
- *  `duration`: the days of raids a goal needs once it starts getting energy, shortest first; goals
- *  without raids last. */
-export type GoalSortValue = "priority" | "finishDate" | "duration"
+ *  `duration` ("Quickest to finish"): the days of raids a goal needs once it starts getting energy,
+ *  shortest first; goals without raids last.
+ *  `progress` ("Closest to done"): the progress percentage the goal shows, highest first; reached
+ *  goals and goals without a percentage last. */
+export type GoalSortValue = "priority" | "finishDate" | "duration" | "progress"
 
 const GOAL_SORT_VALUES: readonly GoalSortValue[] = [
   "priority",
   "finishDate",
   "duration",
+  "progress",
 ]
 
 /**
@@ -114,7 +124,10 @@ export function GoalGroupBy({
   )
 }
 
-/** Sort for the Goals list: the shared labelled segmented control in the View slot. */
+/**
+ * Sort for the Goals list: a labelled select in the View slot (ui-style-guide rule 3: four orders
+ * with long names don't fit a segmented button, least of all in the phone's View sheet).
+ */
 export function GoalSort({
   sort,
   onSortChange,
@@ -123,18 +136,34 @@ export function GoalSort({
   onSortChange: (value: GoalSortValue) => void
 }) {
   const { t } = useTranslation()
+  const labelId = useId()
+  const inSheet = useViewPlacement() === "sheet"
   return (
-    <SegmentedControl
-      label={t("goals.filters.sort")}
-      onValueChange={onSortChange}
-      options={GOAL_SORT_VALUES.map((value) => ({
-        value,
-        label: t(`goals.filters.sortOptions.${value}`),
-        title: t(`goals.filters.sortHelp.${value}`),
-        testId: `goals-sort-${value}`,
-      }))}
-      testId="goals-sort"
-      value={sort}
-    />
+    <ToolbarField label={t("goals.filters.sort")} labelId={labelId}>
+      <Select
+        onValueChange={(value) => onSortChange(value as GoalSortValue)}
+        value={sort}
+      >
+        <SelectTrigger
+          aria-labelledby={labelId}
+          className={inSheet ? "w-full" : undefined}
+          data-testid="goals-sort"
+        >
+          <ArrowDownUp />
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent position="popper">
+          {GOAL_SORT_VALUES.map((value) => (
+            <SelectItem
+              data-testid={`goals-sort-${value}`}
+              key={value}
+              value={value}
+            >
+              {t(`goals.filters.sortOptions.${value}`)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </ToolbarField>
   )
 }

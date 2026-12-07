@@ -2119,12 +2119,8 @@
       "sortOptions": {
         "priority": "Priorité",
         "finishDate": "Date de fin",
-        "duration": "Durée"
-      },
-      "sortHelp": {
-        "priority": "Votre ordre de priorité. Faites glisser les objectifs pour les réordonner.",
-        "finishDate": "Date de fin estimée dans votre plan, la plus proche d'abord.",
-        "duration": "Jours de raids nécessaires à chaque objectif une fois qu'il reçoit de l'énergie, le plus court d'abord."
+        "duration": "Plus rapide à finir",
+        "progress": "Plus avancé"
       }
     },
     "seasonFit": {
@@ -2435,7 +2431,8 @@
       },
       "sortBlocksReorder": "Les objectifs sont triés par date de fin, vous ne pouvez donc pas les faire glisser pour changer leur priorité.",
       "sortByPriority": "Trier par priorité",
-      "sortBlocksReorderDuration": "Les objectifs sont triés par durée, vous ne pouvez donc pas les faire glisser pour changer leur priorité."
+      "sortBlocksReorderDuration": "Les objectifs sont triés du plus rapide à finir, vous ne pouvez donc pas les faire glisser pour changer leur priorité.",
+      "sortBlocksReorderProgress": "Les objectifs sont triés du plus avancé, vous ne pouvez donc pas les faire glisser pour changer leur priorité."
     },
     "edit": {
       "title": "Modifier l'objectif",
