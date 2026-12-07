@@ -30,4 +30,5 @@ export {
 export { RunMissionsQuickInput } from "./ui/run-missions-quick-input"
 export { useShowPaidOptions } from "./model/use-show-paid-options"
 export { LegendaryEventSettingsButton } from "./ui/legendary-event-settings"
+export { UnitTileSettingsProvider } from "./ui/unit-tile-settings-provider"
 export { PlanNotesCard } from "./ui/plan-notes-card"

@@ -9,9 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
-import { Label } from "@workspace/ui/components/label"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import { Switch } from "@workspace/ui/components/switch"
 import { cn } from "@workspace/ui/lib/utils"
 import {
   Tooltip,
@@ -24,7 +22,6 @@ import {
   LEGENDARY_EVENT_LANE_IDS,
   useLaneAllowedRule,
   useObjectiveLabel,
-  useRankShading,
   EventUnitChip,
 } from "@/entities/legendary-event"
 import { ObjectiveIcon } from "@/shared/ui"
@@ -170,7 +167,6 @@ export function EventBoard({
         <h2 className="text-lg font-semibold" id="legendary-event-board-title">
           {t("eventBoard.title")}
         </h2>
-        <RankShadingSwitch />
       </div>
       <div
         className={cn(
@@ -197,29 +193,6 @@ export function EventBoard({
         ))}
       </div>
     </section>
-  )
-}
-
-/** The Rank shading switch (spec: Rank shading is a per-browser setting): every unit chip on the
- *  event page follows it. */
-function RankShadingSwitch() {
-  const { t } = useTranslation("legendaryEvents")
-  const { shaded, setShaded } = useRankShading()
-  const id = useId()
-  return (
-    <div className="flex items-center gap-2">
-      <Switch
-        aria-describedby={`${id}-hint`}
-        checked={shaded}
-        data-testid="event-board-rank-shading"
-        id={id}
-        onCheckedChange={setShaded}
-      />
-      <Label htmlFor={id}>{t("unitChip.rankShading")}</Label>
-      <span hidden id={`${id}-hint`}>
-        {t("unitChip.rankShadingHint")}
-      </span>
-    </div>
   )
 }
 

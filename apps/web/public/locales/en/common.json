@@ -1330,7 +1330,7 @@
       "partDescriptions": {
         "userId": "Links your planner account to your in-game player, which guild features need.",
         "guildKey": "Used only if you're your guild's Leader or Co-Leader: it registers your guild in the planner so every member can use guild features.",
-        "legendaryEventPlans": "Hand-built teams, notes, per-run mission and pack inputs, and Maybe clear / Stop here marks for the events the planner knows. Cleared battles aren't copied from V1: they come from your Tacticus API sync.",
+        "legendaryEventPlans": "Hand-built teams, notes, per-run mission and pack inputs, and Maybe clear / Stop here marks for the events the planner knows, plus your unit tile view. Cleared battles aren't copied from V1: they come from your Tacticus API sync.",
         "rosterSnapshots": "Your V1 roster snapshots, newest first, up to the snapshot limit. Total XP and applied upgrades were not recorded in V1, so comparisons leave them out.",
         "teams": "Your teams from V1's Teams page, up to 50, with their War Offense and War Defense modes. Teams already in the planner are kept. V1's deployed-units list and War Defense slot picks are not imported."
       },

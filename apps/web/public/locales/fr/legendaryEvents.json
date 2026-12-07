@@ -192,9 +192,7 @@
   },
   "unitChip": {
     "abilities": "Active niv. {{active}} · Passive niv. {{passive}}",
-    "notOwned": "Non possédée",
-    "rankShading": "Teinte de rang",
-    "rankShadingHint": "Teinter les unités de la couleur de leur rang"
+    "notOwned": "Non possédée"
   },
   "eventBoard": {
     "title": "Tableau de l'événement",
@@ -1310,6 +1308,23 @@
   "settings": {
     "title": "Paramètres des événements légendaires",
     "description": "Ils s'appliquent au plan de chaque événement légendaire et sont enregistrés dans votre compte.",
-    "showPaidOptionsHint": "Activé : planifie avec ce que vous payez — missions premium, le pack de 300 devises et les éclats Oh So Close. Désactivé : récompenses gratuites uniquement."
+    "showPaidOptionsHint": "Activé : planifie avec ce que vous payez — missions premium, le pack de 300 devises et les éclats Oh So Close. Désactivé : récompenses gratuites uniquement.",
+    "unitTiles": {
+      "title": "Tuiles d’unité",
+      "description": "Ce que chaque unité affiche sur le tableau de l’événement, les cartes d’équipe et les sélecteurs.",
+      "preview": "Aperçu",
+      "keepOne": "Une unité affiche toujours son portrait ou son nom.",
+      "parts": {
+        "portrait": "Portrait",
+        "name": "Nom",
+        "rarity": "Rareté",
+        "rank": "Rang",
+        "rankShading": "Couleur du rang",
+        "activeAbility": "Capacité active",
+        "passiveAbility": "Capacité passive",
+        "supportTraits": "Soigneur / Mécanicien",
+        "relic": "Relique"
+      }
+    }
   }
 }

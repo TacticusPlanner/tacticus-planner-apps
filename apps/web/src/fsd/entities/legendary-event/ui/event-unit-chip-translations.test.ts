@@ -5,7 +5,7 @@ import en from "../../../../../public/locales/en/legendaryEvents.json"
 import es from "../../../../../public/locales/es/legendaryEvents.json"
 import fr from "../../../../../public/locales/fr/legendaryEvents.json"
 
-const KEYS = ["abilities", "notOwned", "rankShading", "rankShadingHint"]
+const KEYS = ["abilities", "notOwned"]
 
 describe("Unit chip translations", () => {
   it.each([
@@ -37,6 +37,21 @@ describe("Unit chip translations", () => {
       }
     }
   )
+
+  it.each([
+    ["de", de],
+    ["es", es],
+    ["fr", fr],
+  ])("translates the Unit tiles settings into %s", (_locale, resource) => {
+    const tiles = resource.settings.unitTiles
+    for (const key of ["title", "description", "keepOne"] as const) {
+      expect(tiles[key], key).toBeTruthy()
+      expect(tiles[key], key).not.toBe(en.settings.unitTiles[key])
+    }
+    expect(Object.keys(tiles.parts)).toEqual(
+      Object.keys(en.settings.unitTiles.parts)
+    )
+  })
 
   it("keeps the ability levels' placeholders in every language", () => {
     for (const resource of [en, de, es, fr]) {

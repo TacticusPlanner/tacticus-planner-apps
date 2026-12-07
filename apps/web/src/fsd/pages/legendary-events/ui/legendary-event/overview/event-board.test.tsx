@@ -1,14 +1,17 @@
 import type { i18n as I18n } from "i18next"
 import { beforeAll, describe, expect, it, vi } from "vitest"
 
-import { RankShadingProvider } from "@/entities/legendary-event"
+import {
+  DEFAULT_UNIT_TILE_VIEW,
+  UnitTileSettingsContext,
+} from "@/entities/legendary-event"
 import type {
   LegendaryEventLaneId,
   LegendaryEventPlan,
   LegendaryEventRosterUnit,
   LegendaryEventTeam,
+  UnitTileView,
 } from "@/entities/legendary-event"
-import { storedPreference, writePreference } from "@/shared/lib"
 import { legendaryEventCharacters } from "@/test/fixtures/legendary-event-characters"
 import { lysanderEvent } from "@/test/fixtures/legendary-events"
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
@@ -81,12 +84,15 @@ function renderBoard(
   catalog: Parameters<typeof EventBoard>[0]["catalog"] = teams.kind === "ready"
     ? { units: teams.units, roster: teams.roster }
     : { units: "loading", roster: undefined },
-  laneIds: readonly LegendaryEventLaneId[] = ["alpha", "beta", "gamma"]
+  laneIds: readonly LegendaryEventLaneId[] = ["alpha", "beta", "gamma"],
+  view: UnitTileView = DEFAULT_UNIT_TILE_VIEW
 ) {
   const onAddTeam = vi.fn()
-  // The page provides Rank shading around the board.
+  // The Legendary Events pages provide the account's unit tile view around the board.
   const { unmount } = render(
-    <RankShadingProvider>
+    <UnitTileSettingsContext.Provider
+      value={{ view, relicOf: () => undefined }}
+    >
       <EventBoard
         catalog={catalog}
         event={lysanderEvent}
@@ -100,7 +106,7 @@ function renderBoard(
         teams={teams}
         unitPower={null}
       />
-    </RankShadingProvider>,
+    </UnitTileSettingsContext.Provider>,
     { wrapper: i18nWrapper(i18n) }
   )
   return { onAddTeam, unmount }
@@ -116,34 +122,26 @@ describe("EventBoard", () => {
     i18n = await createTestI18n("en")
   })
 
-  it("turns Rank shading off for every chip and keeps it off after a remount", () => {
-    writePreference(
-      storedPreference("legendaryEvents", "rankShading"),
-      undefined
-    )
+  it("draws every chip with the account's unit tile view", () => {
     const shaded = () =>
       screen
         .getAllByTestId("event-board-unit")
         .filter((chip) => chip.dataset.shaded === "true").length
     const { unmount } = renderBoard(withUnits)
-    const toggle = screen.getByRole("switch", { name: "Rank shading" })
-    expect(toggle).toBeChecked()
     expect(shaded()).toBeGreaterThan(0)
-
-    fireEvent.click(toggle)
-    expect(toggle).not.toBeChecked()
-    expect(shaded()).toBe(0)
-
-    unmount()
-    renderBoard(withUnits)
     expect(
-      screen.getByRole("switch", { name: "Rank shading" })
-    ).not.toBeChecked()
+      screen.getAllByTestId("event-board-unit-name").length
+    ).toBeGreaterThan(0)
+    unmount()
+
+    renderBoard(withUnits, undefined, undefined, {
+      ...DEFAULT_UNIT_TILE_VIEW,
+      name: false,
+      rankShading: false,
+    })
     expect(shaded()).toBe(0)
-    writePreference(
-      storedPreference("legendaryEvents", "rankShading"),
-      undefined
-    )
+    expect(screen.queryAllByTestId("event-board-unit-name")).toHaveLength(0)
+    expect(screen.queryByRole("switch", { name: "Rank shading" })).toBeNull()
   }, 15_000)
 
   it("shows every given lane with its objectives, figures and Teams section", () => {

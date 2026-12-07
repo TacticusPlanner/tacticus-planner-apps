@@ -27,6 +27,7 @@ describe("goals.v1Import.partDescriptions.legendaryEventPlans copy", () => {
     expect(description).toMatch(/notes/i)
     expect(description).toMatch(/per-run mission and pack inputs/i)
     expect(description).toMatch(/Maybe clear \/ Stop here marks/)
+    expect(description).toMatch(/unit tile view/)
     // Cleared battles aren't imported, but they aren't lost either: the Tacticus API sync supplies them.
     expect(description).not.toMatch(/progress is not imported/i)
     expect(description).toMatch(/Cleared battles/)

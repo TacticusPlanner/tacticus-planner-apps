@@ -518,27 +518,48 @@ Opening the details:
 - **WHEN** his chip's details open
 - **THEN** they show "Ancient Thoread" and "Not owned", and no rarity, rank or ability levels
 
-### Requirement: Rank shading on unit chips is a per-browser setting
+### Requirement: Players choose what Legendary Event unit tiles show
 
-Owned unit chips SHALL be tinted in their rank colour when **Rank shading** is on, and SHALL use the plain card background and border when it is off. The Event board header SHALL carry a "Rank shading" switch.
+The Legendary Event settings dialog SHALL carry a **Unit tiles** section: one switch per tile part (Portrait, Name, Rarity, Rank, Rank shading, Active ability, Passive ability, Healer / Mechanic, Relic) and a preview chip drawn with the current choice. Each switch SHALL save at once to the account's `LegendaryEventTileHide*` preferences. Every part SHALL default to shown.
 
-The setting:
+#### Scenario: Hiding a part
 
-- SHALL default to on;
-- SHALL be remembered per browser (not synced to the account), like the lane switches;
-- SHALL apply to every unit chip on the event page: the Event board's unit tables and team cards, the team picker and the token cards;
-- SHALL persist across tab changes and reloads.
+- **GIVEN** every tile part is shown
+- **WHEN** the player turns Name off in the Unit tiles settings
+- **THEN** the preview chip and every unit chip on the Legendary Events pages drop the name, and the account stores `LegendaryEventTileHideName`
 
-Text and icons on a tinted chip SHALL keep at least 4.5:1 contrast in light and dark themes.
+### Requirement: A unit tile keeps its portrait or its name
 
-#### Scenario: Shading turned off
+While the portrait or the name is hidden, the other one's switch SHALL be disabled. A place that names the unit itself (the team picker) SHALL keep the chip's portrait whatever the view.
 
-- **GIVEN** Rank shading is on
-- **WHEN** the user switches it off
-- **THEN** no chip in the unit tables or on the team cards is tinted, and the board still shows it off after a reload
+#### Scenario: Portrait hidden
 
-#### Scenario: Default
+- **GIVEN** the player hid the portrait
+- **WHEN** the Unit tiles settings show
+- **THEN** the Name switch is on and disabled
 
-- **GIVEN** a browser that has never changed the setting
+### Requirement: Every Legendary Event unit chip follows the unit tile view
+
+Every unit chip on the Legendary Events pages (the Event board, team cards, the team picker, token cards, the plan wizard's Teams step and the team suggestions dialog) SHALL leave out each part the view hides. Its accessible name SHALL keep the full description.
+
+#### Scenario: Ability levels hidden
+
+- **GIVEN** the player hid Active ability and Passive ability
+- **WHEN** a team card renders an owned unit
+- **THEN** its chip shows no "A" or "P" level, and its accessible name still lists both levels
+
+#### Scenario: Shading off
+
+- **GIVEN** the player hid Rank shading
 - **WHEN** the Event board renders
-- **THEN** Rank shading is on and owned chips are tinted in their rank colour
+- **THEN** no owned chip is tinted in its rank colour
+
+### Requirement: A unit chip shows the equipped relic
+
+With Relic shown, an owned unit's chip SHALL show the relic the unit has equipped, beside its Healer / Mechanic icons. Without the portrait, a shown rarity badge SHALL take the portrait's place.
+
+#### Scenario: Relic equipped
+
+- **GIVEN** the player owns a unit with a relic equipped and Relic is shown
+- **WHEN** its chip renders with room for its icons
+- **THEN** the chip shows the relic's icon

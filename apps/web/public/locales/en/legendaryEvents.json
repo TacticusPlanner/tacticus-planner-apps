@@ -192,9 +192,7 @@
   },
   "unitChip": {
     "abilities": "Active {{active}} · Passive {{passive}}",
-    "notOwned": "Not owned",
-    "rankShading": "Rank shading",
-    "rankShadingHint": "Tint units in their rank colour"
+    "notOwned": "Not owned"
   },
   "eventBoard": {
     "title": "Event board",
@@ -1310,6 +1308,23 @@
   "settings": {
     "title": "Legendary Event settings",
     "description": "These apply to every Legendary Event's plan and are saved to your account.",
-    "showPaidOptionsHint": "On: plan with what you pay for — premium missions, the 300 currency bundle and Oh So Close shards. Off: plan with free rewards only."
+    "showPaidOptionsHint": "On: plan with what you pay for — premium missions, the 300 currency bundle and Oh So Close shards. Off: plan with free rewards only.",
+    "unitTiles": {
+      "title": "Unit tiles",
+      "description": "What each unit shows on the Event board, team cards and pickers.",
+      "preview": "Preview",
+      "keepOne": "A unit always shows its portrait or its name.",
+      "parts": {
+        "portrait": "Portrait",
+        "name": "Name",
+        "rarity": "Rarity",
+        "rank": "Rank",
+        "rankShading": "Rank shading",
+        "activeAbility": "Active ability",
+        "passiveAbility": "Passive ability",
+        "supportTraits": "Healer / Mechanic",
+        "relic": "Relic"
+      }
+    }
   }
 }

@@ -69,6 +69,27 @@ describe("SectionActions", () => {
     )
   }, 15_000)
 
+  it("saves a hidden unit tile part as its flag, and keeps the portrait or the name", async () => {
+    renderActions("/legendary-events")
+    fireEvent.click(
+      await screen.findByTestId("legendary-event-settings", undefined, {
+        timeout: 10_000,
+      })
+    )
+    const tiles = screen.getByRole("region", { name: "Unit tiles" })
+    expect(screen.getByRole("group", { name: "Preview" })).toContainElement(
+      screen.getByTestId("event-board-unit")
+    )
+    fireEvent.click(screen.getByRole("switch", { name: "Rank shading" }))
+
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        preferences: ["LegendaryEventTileHideRankShading"],
+      })
+    )
+    expect(tiles).toBeInTheDocument()
+  }, 15_000)
+
   it("holds both switches while a save is in flight", async () => {
     let finish = () => {}
     save.mockReturnValue(

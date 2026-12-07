@@ -87,8 +87,16 @@ export {
 } from "./model/use-objective-label"
 export { AnnotationMarkIcon } from "./ui/annotation-mark"
 export { EventUnitChip } from "./ui/event-unit-chip"
-export { RankShadingProvider } from "./model/rank-shading"
-export { useRankShading } from "./model/rank-shading-context"
+export {
+  DEFAULT_UNIT_TILE_VIEW,
+  UNIT_TILE_PARTS,
+  UnitTileSettingsContext,
+  withUnitTilePart,
+  type UnitTilePart,
+  type UnitTileRelic,
+  type UnitTileSettings,
+  type UnitTileView,
+} from "./model/unit-tile-view"
 export { rankTone } from "./lib/rank-tone"
 export {
   eventUnitChipData,

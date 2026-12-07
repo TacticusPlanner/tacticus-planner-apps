@@ -19,12 +19,13 @@ import { useLongPress } from "@workspace/ui/hooks/use-long-press"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
+import { ItemIcon } from "@/shared/equipment"
 import { EntityIcon, portraitClassName } from "@/shared/ui"
 
 import type { EventUnitChipData } from "../lib/event-unit-chip-data"
 import { eventUnitChipLayout } from "../lib/event-unit-chip-layout"
 import type { EventUnitChipLayout } from "../lib/event-unit-chip-layout"
-import { useRankShading } from "../model/rank-shading-context"
+import { useUnitTileSettings } from "../model/unit-tile-view"
 import { useEventUnitChipNames } from "../model/use-event-unit-chip-names"
 import { EventUnitChipDetails } from "./event-unit-chip-details"
 import { RarityBadge } from "./rarity-badge"
@@ -109,7 +110,9 @@ export interface EventUnitChipAction {
  * levels. Each place uses one layout for all its chips (see `eventUnitChipLayout`): team and
  * token cards show the name beside the portrait (a row, design N1); the Event board's columns
  * stack it across the top (design N4) and turn every chip into a row once the column is wide
- * enough. It is tinted in its rank colour while the page's Rank shading is on. Ascension stars
+ * enough. The account's unit tile view (`useUnitTileSettings`, V1's "Unit tile view") picks which
+ * parts show: portrait, name, rarity, rank, rank shading (the rank colour tint), each ability
+ * level, the Healer/Mechanic icon and the equipped relic. It always shows the portrait or the name. Ascension stars
  * show only in the details. A unit the player does not own is muted and reads "Locked"; with no roster only the name and portrait show. A Healer or
  * Mechanic shows its trait icon at the end when the chip sits in a container (`@container`) wide
  * enough for it.
@@ -146,7 +149,11 @@ export function EventUnitChip({
     "traits",
   ])
   const names = useEventUnitChipNames()(unit.unitId)
-  const { shaded } = useRankShading()
+  const { view, relicOf } = useUnitTileSettings()
+  // The name shows where the place wants it and the player does; the portrait shows unless the
+  // name stands in for it, so a chip is never left without either.
+  const nameShown = showName && view.name
+  const portraitShown = view.portrait || !nameShown
   const [detailsOpen, setDetailsOpen] = useState(false)
   const anchorRef = useRef<HTMLElement>(null)
   // Escape closes the panel and returns focus to the chip (the panel is anchored, not triggered,
@@ -163,7 +170,13 @@ export function EventUnitChip({
   const locked = unit.owned === false
   const rarity =
     owned && unit.progression ? progressionRarity(unit.progression) : null
-  const tinted = owned && shaded && unit.rank !== undefined
+  const tinted = owned && view.rankShading && unit.rank !== undefined
+  const relic =
+    owned && view.relic && unit.equipmentIds
+      ? relicOf(unit.equipmentIds)
+      : undefined
+  const supportTraits = view.supportTraits ? (unit.supportTraits ?? []) : []
+  const abilitiesShown = view.activeAbility || view.passiveAbility
   const traitLabels = (unit.supportTraits ?? []).map((trait) =>
     t(`traits:${trait}`, { defaultValue: trait })
   )
@@ -184,7 +197,7 @@ export function EventUnitChip({
       : names.longName
   const label = [baseLabel, ...traitLabels].join(", ")
 
-  const layout = eventUnitChipLayout({ fill, showName })
+  const layout = eventUnitChipLayout({ fill, showName: nameShown })
   const looks = layoutClasses(layout)
 
   const chip = (
@@ -194,7 +207,7 @@ export function EventUnitChip({
         "grid min-w-0 grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center rounded-md border text-left text-foreground",
         looks.root,
         // A named chip keeps room for a short name; a nameless one (the picker) is as wide as its parts.
-        fill ? "w-full" : cn("max-w-40", showName && "min-w-24"),
+        fill ? "w-full" : cn("max-w-40", nameShown && "min-w-24"),
         locked ? "border-transparent bg-muted/40" : "border-border bg-card",
         className
       )}
@@ -209,7 +222,7 @@ export function EventUnitChip({
       role="img"
       style={tinted ? chipRankTone(unit.rank) : undefined}
     >
-      {showName ? (
+      {nameShown ? (
         <span
           aria-hidden="true"
           className={cn(
@@ -223,33 +236,42 @@ export function EventUnitChip({
         </span>
       ) : null}
       <span aria-hidden="true" className="contents">
-        <span
-          className={cn(
-            "relative shrink-0 [grid-area:portrait]",
-            looks.portraitBox
-          )}
-        >
+        {portraitShown ? (
           <span
             className={cn(
-              "block overflow-hidden rounded-full bg-portrait",
-              looks.portrait,
-              locked && "opacity-60 grayscale"
+              "relative shrink-0 [grid-area:portrait]",
+              looks.portraitBox
             )}
           >
-            <EntityIcon
-              alt=""
-              className="size-full object-cover"
-              src={characterIcon(unit.unitId as UnitId)}
-            />
+            <span
+              className={cn(
+                "block overflow-hidden rounded-full bg-portrait",
+                looks.portrait,
+                locked && "opacity-60 grayscale"
+              )}
+            >
+              <EntityIcon
+                alt=""
+                className="size-full object-cover"
+                src={characterIcon(unit.unitId as UnitId)}
+              />
+            </span>
+            {rarity && view.rarity ? (
+              <RarityBadge
+                className={cn("absolute", looks.badge)}
+                rarity={rarity}
+              />
+            ) : null}
           </span>
-          {rarity ? (
-            <RarityBadge
-              className={cn("absolute", looks.badge)}
-              rarity={rarity}
-            />
-          ) : null}
-        </span>
-        {owned && unit.rank ? (
+        ) : rarity && view.rarity ? (
+          // Without the portrait the badge takes its place, at the size it has beside text.
+          <RarityBadge
+            className={cn("[grid-area:portrait]", looks.portraitBox)}
+            rarity={rarity}
+            size="icon"
+          />
+        ) : null}
+        {owned && unit.rank && view.rank ? (
           <EntityIcon
             alt=""
             size="icon"
@@ -260,7 +282,7 @@ export function EventUnitChip({
             src={rankIcon(unit.rank)}
           />
         ) : null}
-        {owned ? (
+        {owned && abilitiesShown ? (
           <span
             className={cn(
               "flex min-w-0 flex-col text-xs/3.5 font-bold whitespace-nowrap tabular-nums [grid-area:abilities]",
@@ -269,23 +291,27 @@ export function EventUnitChip({
             data-testid="event-board-unit-abilities"
           >
             {/* Light, smaller letters set the numbers apart, so "A55 P60" doesn't read as one block. */}
-            <span>
-              <span className="text-xs font-medium">A</span>
-              {unit.activeLevel}
-            </span>
-            <span>
-              <span className="text-xs font-medium">P</span>
-              {unit.passiveLevel}
-            </span>
+            {view.activeAbility ? (
+              <span>
+                <span className="text-xs font-medium">A</span>
+                {unit.activeLevel}
+              </span>
+            ) : null}
+            {view.passiveAbility ? (
+              <span>
+                <span className="text-xs font-medium">P</span>
+                {unit.passiveLevel}
+              </span>
+            ) : null}
           </span>
         ) : locked ? (
           <span className="min-w-0 truncate text-xs/3.5 text-muted-foreground [grid-area:abilities]">
             {t("legendaryEvents:eventBoard.locked")}
           </span>
         ) : null}
-        {unit.supportTraits && unit.supportTraits.length > 0 ? (
+        {supportTraits.length > 0 || relic ? (
           <span className="ml-1 hidden gap-0.5 [grid-area:traits] @[7.5rem]:flex">
-            {unit.supportTraits.map((trait) => (
+            {supportTraits.map((trait) => (
               <EntityIcon
                 alt=""
                 size="icon"
@@ -296,6 +322,11 @@ export function EventUnitChip({
                 src={traitIcon(trait)}
               />
             ))}
+            {relic ? (
+              <span data-relic={relic.id} data-testid="event-board-unit-relic">
+                <ItemIcon item={{ ...relic, isRelic: true }} size="icon" />
+              </span>
+            ) : null}
           </span>
         ) : null}
       </span>

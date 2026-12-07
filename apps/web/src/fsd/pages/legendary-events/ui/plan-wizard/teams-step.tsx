@@ -2,8 +2,6 @@ import { useDeferredValue, useMemo, useState } from "react"
 import type { KeyboardEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { Pencil, Plus, Undo2, X } from "lucide-react"
-import { characterIcon } from "@workspace/game-catalog"
-import type { UnitId } from "@workspace/game-domain"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -13,6 +11,8 @@ import {
 import { cn } from "@workspace/ui/lib/utils"
 
 import {
+  EventUnitChip,
+  eventUnitChipData,
   teamClearEstimate,
   unitClearEstimate,
   useObjectiveLabel,
@@ -24,7 +24,6 @@ import type {
 } from "@/entities/legendary-event"
 import { TeamEditorDialog } from "@/features/legendary-event-plan"
 import type { PickerEstimates } from "@/features/legendary-event-plan"
-import { EntityIcon } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 import {
@@ -36,6 +35,7 @@ import { PLAN_LANE_IDS } from "../../model/plan-wizard/plan-inputs"
 import { memberKey } from "../../model/plan-wizard/plan-teams"
 import type { DraftTeam } from "../../model/plan-wizard/plan-teams"
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
+import { rosterMap } from "../../model/legendary-event/teams/teams.view-model"
 
 /** The team editor's view of a draft team: the depth the user set shows as the run's manual depth. */
 const asStoredTeam = (
@@ -370,6 +370,10 @@ function TeamRow({
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const objectiveLabel = useObjectiveLabel()
+  const rosterById = useMemo(
+    () => rosterMap(draft.inputs.roster),
+    [draft.inputs.roster]
+  )
   const name = draft.teamName(team.key)
   const points = swap
     ? numberFormat(i18n.language).format(Math.round(swap.gain))
@@ -412,14 +416,11 @@ function TeamRow({
           <X aria-hidden="true" />
         </Button>
       </div>
-      <div className="flex flex-wrap gap-1">
+      <div className="@container flex flex-wrap gap-1">
         {team.memberUnitIds.map((unitId) => (
-          <EntityIcon
-            size="portrait-sm"
-            alt={draft.inputs.nameOf(unitId)}
-            className="rounded-full"
+          <EventUnitChip
             key={unitId}
-            src={characterIcon(unitId as UnitId)}
+            unit={eventUnitChipData(unitId, rosterById)}
           />
         ))}
       </div>
@@ -471,14 +472,14 @@ function TeamRow({
                 memberKey(team.memberUnitIds)
             )
             .map((replacement) => (
-              <div className="flex flex-wrap gap-1" key={replacement.key}>
+              <div
+                className="@container flex flex-wrap gap-1"
+                key={replacement.key}
+              >
                 {replacement.memberUnitIds.map((unitId) => (
-                  <EntityIcon
-                    size="portrait-sm"
-                    alt={draft.inputs.nameOf(unitId)}
-                    className="rounded-full"
+                  <EventUnitChip
                     key={unitId}
-                    src={characterIcon(unitId as UnitId)}
+                    unit={eventUnitChipData(unitId, rosterById)}
                   />
                 ))}
               </div>

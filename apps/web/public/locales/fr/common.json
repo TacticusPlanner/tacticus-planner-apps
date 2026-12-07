@@ -1330,7 +1330,7 @@
       "partDescriptions": {
         "userId": "Relie votre compte du planificateur à votre joueur en jeu, ce dont les fonctions de guilde ont besoin.",
         "guildKey": "Utilisé uniquement si vous êtes chef ou co-chef de votre guilde : il enregistre votre guilde dans le planificateur pour que tous les membres puissent utiliser les fonctions de guilde.",
-        "legendaryEventPlans": "Les équipes composées à la main, les notes, les saisies de missions et de packs par manche et les marques « Peut-être faisable » / « S'arrêter ici » des événements que le planificateur connaît. Les combats réussis ne sont pas copiés depuis V1 : ils viennent de votre synchronisation avec l'API Tacticus.",
+        "legendaryEventPlans": "Les équipes composées à la main, les notes, les saisies de missions et de packs par manche et les marques « Peut-être faisable » / « S'arrêter ici » des événements que le planificateur connaît, ainsi que l'affichage de vos tuiles d'unité. Les combats réussis ne sont pas copiés depuis V1 : ils viennent de votre synchronisation avec l'API Tacticus.",
         "rosterSnapshots": "Vos instantanés du roster de V1, du plus récent au plus ancien, jusqu'à la limite d'instantanés. V1 n'enregistrait ni l'XP totale ni les améliorations appliquées, les comparaisons les ignorent donc.",
         "teams": "Vos équipes de la page Équipes de V1, jusqu'à 50, avec leurs modes Attaque de guerre et Défense de guerre. Les équipes déjà présentes dans le planificateur sont conservées. La liste des unités déployées et les emplacements choisis en Défense de guerre de V1 ne sont pas importés."
       },

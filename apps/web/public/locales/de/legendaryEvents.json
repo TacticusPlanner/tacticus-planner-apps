@@ -192,9 +192,7 @@
   },
   "unitChip": {
     "abilities": "Aktiv {{active}} · Passiv {{passive}}",
-    "notOwned": "Nicht im Besitz",
-    "rankShading": "Rangfärbung",
-    "rankShadingHint": "Einheiten in ihrer Rangfarbe einfärben"
+    "notOwned": "Nicht im Besitz"
   },
   "eventBoard": {
     "title": "Eventübersicht",
@@ -1310,6 +1308,23 @@
   "settings": {
     "title": "Einstellungen für Legendäre Events",
     "description": "Diese gelten für den Plan jedes Legendären Events und werden in deinem Konto gespeichert.",
-    "showPaidOptionsHint": "An: mit Bezahlinhalten planen – Premium-Missionen, dem 300-Währungs-Paket und Oh-So-Close-Splittern. Aus: nur mit kostenlosen Belohnungen planen."
+    "showPaidOptionsHint": "An: mit Bezahlinhalten planen – Premium-Missionen, dem 300-Währungs-Paket und Oh-So-Close-Splittern. Aus: nur mit kostenlosen Belohnungen planen.",
+    "unitTiles": {
+      "title": "Einheitenkacheln",
+      "description": "Was jede Einheit auf dem Event-Board, den Teamkarten und in der Auswahl zeigt.",
+      "preview": "Vorschau",
+      "keepOne": "Eine Einheit zeigt immer ihr Porträt oder ihren Namen.",
+      "parts": {
+        "portrait": "Porträt",
+        "name": "Name",
+        "rarity": "Seltenheit",
+        "rank": "Rang",
+        "rankShading": "Rangfärbung",
+        "activeAbility": "Aktive Fähigkeit",
+        "passiveAbility": "Passive Fähigkeit",
+        "supportTraits": "Heiler / Mechaniker",
+        "relic": "Relikt"
+      }
+    }
   }
 }

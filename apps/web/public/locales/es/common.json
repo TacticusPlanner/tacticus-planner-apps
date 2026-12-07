@@ -1330,7 +1330,7 @@
       "partDescriptions": {
         "userId": "Vincula tu cuenta del planificador con tu jugador del juego, algo que necesitan las funciones de gremio.",
         "guildKey": "Solo se usa si eres líder o colíder de tu gremio: registra tu gremio en el planificador para que todos los miembros puedan usar las funciones de gremio.",
-        "legendaryEventPlans": "Equipos creados a mano, notas, datos de misiones y packs por ronda y marcas «Quizá superable» / «Parar aquí» de los eventos que conoce el planificador. Los combates superados no se copian de V1: llegan de tu sincronización con la API de Tacticus.",
+        "legendaryEventPlans": "Equipos creados a mano, notas, datos de misiones y packs por ronda y marcas «Quizá superable» / «Parar aquí» de los eventos que conoce el planificador, y tu vista de fichas de unidad. Los combates superados no se copian de V1: llegan de tu sincronización con la API de Tacticus.",
         "rosterSnapshots": "Tus instantáneas de la plantilla de V1, de la más reciente a la más antigua, hasta el límite de instantáneas. V1 no guardaba la XP total ni las mejoras aplicadas, así que las comparaciones las omiten.",
         "teams": "Tus equipos de la página Equipos de V1, hasta 50, con sus modos Ataque de guerra y Defensa de guerra. Los equipos que ya tienes en el planificador se conservan. La lista de unidades desplegadas y los puestos elegidos de Defensa de guerra de V1 no se importan."
       },

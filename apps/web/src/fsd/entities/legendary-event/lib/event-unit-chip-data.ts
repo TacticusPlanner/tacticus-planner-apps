@@ -14,6 +14,8 @@ export interface EventUnitChipData {
   passiveLevel?: number
   /** The unit's support traits (Healer, Mechanic), shown when the chip has room. */
   supportTraits?: readonly SupportTrait[]
+  /** The equipment ids the unit has equipped (owned only), where its relic is looked up. */
+  equipmentIds?: readonly string[]
 }
 
 /** The support traits a chip marks, in display order (V1's LRE tile shows the same two). */
@@ -37,6 +39,9 @@ export function ownedUnitChipData(
     progression: entry.progressionIndex,
     activeLevel: entry.abilities?.[0]?.level ?? 1,
     passiveLevel: entry.abilities?.[1]?.level ?? 1,
+    ...(entry.equippedItems && entry.equippedItems.length > 0
+      ? { equipmentIds: entry.equippedItems.map((item) => item.equipmentId) }
+      : {}),
   }
 }
 

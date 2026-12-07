@@ -1330,7 +1330,7 @@
       "partDescriptions": {
         "userId": "Verknüpft dein Planer-Konto mit deinem Spieler im Spiel. Gildenfunktionen benötigen das.",
         "guildKey": "Wird nur genutzt, wenn du Anführer oder Ko-Anführer deiner Gilde bist: Er registriert deine Gilde im Planer, damit alle Mitglieder die Gildenfunktionen nutzen können.",
-        "legendaryEventPlans": "Selbst erstellte Teams, Notizen, Missions- und Paketeingaben pro Durchlauf sowie „Vielleicht schaffbar“-/„Hier aufhören“-Markierungen für die Events, die der Planer kennt. Abgeschlossene Kämpfe werden nicht aus V1 kopiert: Sie kommen aus deiner Tacticus-API-Synchronisierung.",
+        "legendaryEventPlans": "Selbst erstellte Teams, Notizen, Missions- und Paketeingaben pro Durchlauf sowie „Vielleicht schaffbar“-/„Hier aufhören“-Markierungen für die Events, die der Planer kennt, und deine Einheitenkachel-Ansicht. Abgeschlossene Kämpfe werden nicht aus V1 kopiert: Sie kommen aus deiner Tacticus-API-Synchronisierung.",
         "rosterSnapshots": "Deine V1-Kader-Snapshots, die neuesten zuerst, bis zum Snapshot-Limit. Gesamt-EP und angewendete Upgrades wurden in V1 nicht gespeichert, daher lassen Vergleiche sie aus.",
         "teams": "Deine Teams von der V1-Teamseite, bis zu 50, mit ihren Modi Kriegsangriff und Kriegsverteidigung. Teams, die bereits im Planer sind, bleiben erhalten. Die Liste der eingesetzten Einheiten und die Platzwahl der Kriegsverteidigung aus V1 werden nicht importiert."
       },
