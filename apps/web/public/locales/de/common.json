@@ -887,6 +887,8 @@
     },
     "raids": {
       "title": "Tägliche Raids",
+      "energyLabel": "Genutzte Tagesenergie",
+      "energyValue": "{{used}} / {{daily}}",
       "empty": "Heute gibt es nichts zu erobern.",
       "error": "Die heutigen Raids konnten nicht geladen werden.",
       "noGoals": "Noch keine aktiven Ziele. Füge Ziele hinzu, um deine Raids zu planen.",

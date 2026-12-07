@@ -887,6 +887,8 @@
     },
     "raids": {
       "title": "Daily raids",
+      "energyLabel": "Daily energy used",
+      "energyValue": "{{used}} / {{daily}}",
       "empty": "Nothing to raid today.",
       "error": "Couldn't load today's raids.",
       "noGoals": "No active goals yet. Add goals to plan your raids.",

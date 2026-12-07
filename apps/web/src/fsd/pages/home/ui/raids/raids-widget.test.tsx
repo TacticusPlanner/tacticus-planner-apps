@@ -38,6 +38,25 @@ function entry(overrides: Record<string, unknown> = {}) {
   }
 }
 
+/** A ready plan with one location and the given energy. */
+function readyRaids(energy: {
+  dailyEnergy: number
+  realEnergyUsedToday: number
+}) {
+  return {
+    status: "ready",
+    today: { entries: [entry({ battleId: "node-1" })] },
+    bonus: { entries: [] },
+    raidsLeftToday: { entries: [] },
+    attemptsLeftByBattle: new Map(),
+    locationsByBattleId: new Map(),
+    resourceLabels: new Map(),
+    resourceVisuals: new Map(),
+    resourceTotals: new Map(),
+    ...energy,
+  }
+}
+
 /** Today's stand-in: shows the navigation state the link arrived with. */
 function ArrivalState() {
   return (
@@ -570,5 +589,60 @@ describe("RaidsWidget", () => {
     })
 
     expect(groupRows()).toEqual([["0", "2"], ["1"], ["3"], ["4", "5"], ["6"]])
+  })
+  describe("energy total in the header", () => {
+    it("shows today's energy used of the daily energy, as Today's glance does", () => {
+      useDailyRaidsMock.mockReturnValue(
+        readyRaids({ dailyEnergy: 288, realEnergyUsedToday: 120.4 })
+      )
+
+      render(<RaidsWidget />, { route: "/" })
+
+      const energy = screen.getByTestId("home-raids-energy")
+      expect(energy).toHaveTextContent("home.raids.energyLabel")
+      expect(energy).toHaveTextContent(
+        'home.raids.energyValue:{"used":120,"daily":288}'
+      )
+      expect(energy).not.toHaveClass("text-energy-over")
+    })
+
+    it("marks the total once the daily limit is reached", () => {
+      useDailyRaidsMock.mockReturnValue(
+        readyRaids({ dailyEnergy: 288, realEnergyUsedToday: 300 })
+      )
+
+      render(<RaidsWidget />, { route: "/" })
+
+      const energy = screen.getByTestId("home-raids-energy")
+      expect(energy).toHaveTextContent(
+        'home.raids.energyValue:{"used":300,"daily":288}'
+      )
+      expect(energy).toHaveClass("text-energy-over")
+    })
+
+    it("shows only the energy used when the daily energy is 0 (no limit)", () => {
+      useDailyRaidsMock.mockReturnValue(
+        readyRaids({ dailyEnergy: 0, realEnergyUsedToday: 400 })
+      )
+
+      render(<RaidsWidget />, { route: "/" })
+
+      const energy = screen.getByTestId("home-raids-energy")
+      expect(energy).toHaveTextContent(/400$/)
+      expect(energy).not.toHaveTextContent("home.raids.energyValue")
+    })
+
+    it.each(["loading", "no-goals", "no-farmable", "error"])(
+      "is hidden when there is no plan (%s)",
+      (status) => {
+        useDailyRaidsMock.mockReturnValue({ status })
+
+        render(<RaidsWidget />, { route: "/" })
+
+        expect(
+          screen.queryByTestId("home-raids-energy")
+        ).not.toBeInTheDocument()
+      }
+    )
   })
 })
