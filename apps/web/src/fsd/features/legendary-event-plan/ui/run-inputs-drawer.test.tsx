@@ -10,7 +10,7 @@ import { utharEvent } from "@/test/fixtures/legendary-events"
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
 import { act, fireEvent, render, screen, within } from "@/test/render"
 
-import { RunInputsDrawer } from "./run-inputs-drawer"
+import { RunInputsDrawer, RunInputsForm } from "./run-inputs-drawer"
 
 const api = vi.hoisted(() => ({
   plan: undefined as unknown,
@@ -311,5 +311,52 @@ describe("RunInputsDrawer", () => {
     await vi.waitFor(() =>
       expect(screen.getByTestId("legendary-event-run-inputs")).toHaveFocus()
     )
+  })
+})
+
+describe("RunInputsForm", () => {
+  beforeAll(async () => {
+    i18n = await createTestI18n("en")
+  })
+
+  it("says a Done run is over instead of showing its mission counts (the plan wizard's Assumptions)", () => {
+    render(
+      <RunInputsForm
+        event={utharEvent}
+        inputs={{
+          loading: false,
+          failed: false,
+          showPaidOptions: false,
+          values: () => ({
+            regularMissions: 10,
+            premiumMissions: 0,
+            bundlePurchased: false,
+            closeShards: 0,
+            completedRegularMissions: [],
+            completedPremiumMissions: [],
+          }),
+          change: vi.fn(),
+        }}
+        runs={RUN_2_ACTIVE}
+        touch={false}
+      />,
+      { wrapper: i18nWrapper(i18n) }
+    )
+
+    expect(
+      within(runBlock(1)).getByTestId("run-inputs-phase")
+    ).toHaveTextContent("Done")
+    expect(
+      within(runBlock(1)).getByTestId("run-inputs-done-hint")
+    ).toHaveTextContent(
+      "This run is over: your synced progress already counts its missions and packs."
+    )
+    expect(within(runBlock(1)).queryByTestId("run-inputs-regular")).toBeNull()
+    expect(
+      within(runBlock(2)).getByTestId("run-inputs-regular")
+    ).toBeInTheDocument()
+    expect(
+      within(runBlock(3)).getByTestId("run-inputs-regular")
+    ).toBeInTheDocument()
   })
 })

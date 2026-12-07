@@ -114,6 +114,32 @@ function depthOn(
   return Math.max(storedDepth, estimate)
 }
 
+/**
+ * The depth a draft team reaches on the synced roster when the ticked upgrades deepen it (row 15),
+ * else null. The wizard's per-run depth counts the upgrades ready before each run, while the event
+ * board and the Teams tab read the synced roster, so the Teams step names the synced depth
+ * (Lysander: "γ · No Bolter" 14 of 18 with Snotflogga's Diamond III, 13 now, which the board shows
+ * as battle 14 out of reach). Read on the first plan run the upgrades deepen it; null as well when
+ * the user set the team's depth.
+ */
+export function syncedDepthBelowPlan(
+  team: DraftTeam,
+  runs: readonly LegendaryEventRun[],
+  planLane: PlanLane,
+  inputs: Pick<PlanInputs, "config" | "plan" | "roster">
+): number | null {
+  if (team.depthOverride != null) return null
+  const stored = new Map(inputs.plan.teams.map((entry) => [entry.id, entry]))
+  const roster = new Map(
+    inputs.roster.map((unit) => [unit.unitId as string, unit])
+  )
+  for (const run of runs) {
+    const synced = depthOn(team, run, stored, planLane, roster, inputs)
+    if (synced < (team.depthByRun[run] ?? 0)) return synced
+  }
+  return null
+}
+
 export interface LaneGenerationInput {
   inputs: Pick<PlanInputs, "units" | "config" | "nameOf" | "plan">
   planLane: PlanLane

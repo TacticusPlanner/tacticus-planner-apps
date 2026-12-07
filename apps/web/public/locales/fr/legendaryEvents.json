@@ -88,6 +88,7 @@
       "planned": "Prévue"
     },
     "nowHint": "Les prévisions de récompenses lisent cette manche depuis ta progression synchronisée : ces saisies comptent à partir de la manche suivante.",
+    "doneHint": "Cette manche est terminée : ta progression synchronisée compte déjà ses missions et ses packs.",
     "missionsNotSynced": "Les missions ne sont pas synchronisées depuis le jeu. Coche-les ici au fur et à mesure.",
     "regularMissions": "Missions normales",
     "premiumMissions": "Missions premium",
@@ -884,6 +885,7 @@
       "headerAllSteps": "À la fin de la manche {{run}} : {{points}} points · toutes les récompenses atteintes",
       "headerUnknown": "À la fin de la prochaine manche : {{points}} points · {{step}} à {{shards}} fragments près",
       "headerAllStepsUnknown": "À la fin de la prochaine manche : {{points}} points · toutes les récompenses atteintes",
+      "headerNoTokens": "aucun jeton prévu dans la manche {{run}}",
       "run": "Manche {{run}}",
       "nextRun": "Prochaine manche",
       "states": {
@@ -1183,8 +1185,8 @@
         "tooAmbitious": "Trop ambitieux",
         "checking": "Vérification…"
       },
-      "spare": "{{points}} points de marge avec votre effectif",
-      "short": "Il manque {{points}} points avec votre effectif",
+      "spare": "{{points}} points de marge avec votre effectif et les équipes du plan",
+      "short": "Il manque {{points}} points avec votre effectif et les équipes du plan",
       "estimating": "Vérification de l'apport des améliorations…",
       "searchProgress": "Recherche de l'amélioration {{round}} sur {{cap}} au plus",
       "searchTimeLeft": "encore {{time}} environ au plus",
@@ -1192,8 +1194,8 @@
       "bestStep": "{{step}} est le palier le plus haut à votre portée",
       "noStep": "Aucun palier n'est à votre portée",
       "noTargets": "Il ne reste aucun palier à atteindre lors de cet événement.",
-      "spareWithUpgrades": "+{{points}} de marge avec les améliorations",
-      "shortWithUpgrades": "Il manque {{points}} points avec les améliorations",
+      "spareWithUpgrades": "+{{points}} de marge avec toutes les améliorations recommandées",
+      "shortWithUpgrades": "Il manque {{points}} points avec toutes les améliorations recommandées",
       "why": "Pourquoi ce verdict ?"
     },
     "banner": "{{step}} semble hors de portée : {{best}}",
@@ -1254,7 +1256,8 @@
       "add": "Créer une équipe",
       "editTeam": "Modifier {{name}}",
       "lanesLabel": "Voies",
-      "depthOf": "Manche {{run}} : {{depth}} combats sur {{battles}}"
+      "depthOf": "Manche {{run}} : {{depth}} combats sur {{battles}}",
+      "depthWithoutUpgrades": "{{depth}} avec ton effectif actuel : les améliorations cochées ajoutent le reste"
     },
     "runs": {
       "description": "Les missions et les options payantes changent les points atteignables, donc les verdicts ci-dessous en dépendent. Enregistrées avec le plan quand vous appuyez sur Créer."
@@ -1304,6 +1307,7 @@
       "label": "Résumé du plan",
       "target": "{{step}} · {{verdict}}",
       "spare": "+{{points}} de marge",
+      "spareWithTicked": "+{{points}} de marge avec les améliorations cochées",
       "ceiling": "plafond de {{ceiling}} sur {{points}} nécessaires",
       "goals_one": "{{count}} objectif à créer",
       "goals_other": "{{count}} objectifs à créer",
