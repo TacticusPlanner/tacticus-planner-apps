@@ -29,7 +29,7 @@ import {
 } from "./collection-query"
 import type { CollectionQuery, CollectionQuickFilter } from "./collection-query"
 import { ascensionLadder } from "./collection-quick-filters"
-import { buildCollectionView } from "./collection-view"
+import { buildCollectionView, toFactionRelease } from "./collection-view"
 import type {
   CollectionCatalog,
   CollectionPower,
@@ -115,6 +115,7 @@ export function useCollectionView(
   const inventoryRead = usePlayerChunk("inventory")
   const inventoryUpgradesRead = usePlayerChunk("inventory-upgrades")
   const unitPowerRead = useUnitPowerContext()
+  const factionsRead = useCatalogDataset("factions", toFactionRelease)
 
   const [characters, mows, unlockShardCosts, equipmentRarity] =
     catalogRead.status === "ready" ? catalogRead.data : []
@@ -227,15 +228,20 @@ export function useCollectionView(
     [characters, playerCharacters, inventoryUpgrades, upgradesById]
   )
 
-  // Only the Power sort reads power, so other sorts never wait on (or recompute for) it.
-  const sortsByPower = effectiveQuery.sort === "power"
+  const reads = orderReads(effectiveQuery)
   const unitPower =
     unitPowerRead.status === "ready" ? unitPowerRead.data : undefined
   const power = useMemo(
-    () => (sortsByPower && unitPower ? collectionPower(unitPower) : undefined),
-    [sortsByPower, unitPower]
+    () => (reads.power && unitPower ? collectionPower(unitPower) : undefined),
+    [reads.power, unitPower]
   )
-  const powerLoading = sortsByPower && unitPowerRead.status === "loading"
+  // If the release dates cannot be read the faction groups fall back to alliance, then name.
+  const factionRelease =
+    factionsRead.status === "ready" ? factionsRead.data : undefined
+  const orderLoading = waitsOnOrder(reads, {
+    power: unitPowerRead.status,
+    factions: factionsRead.status,
+  })
 
   const retry = () => {
     catalogRead.retry()
@@ -245,6 +251,7 @@ export function useCollectionView(
     inventoryRead.retry()
     inventoryUpgradesRead.retry()
     unitPowerRead.retry()
+    factionsRead.retry()
   }
 
   const view = useMemo(() => {
@@ -264,7 +271,7 @@ export function useCollectionView(
         locale: i18n.language,
       },
       effectiveQuery,
-      { ladder, orbs, rankUpReady, power, teams: teamList }
+      { ladder, orbs, rankUpReady, power, factionRelease, teams: teamList }
     )
   }, [
     catalog,
@@ -277,6 +284,7 @@ export function useCollectionView(
     orbs,
     rankUpReady,
     power,
+    factionRelease,
     teamList,
   ])
 
@@ -285,13 +293,43 @@ export function useCollectionView(
     !view ||
     quickStatus === "loading" ||
     teamsStatus === "loading" ||
-    powerLoading
+    orderLoading
   )
     return { status: "loading" }
   return { status: "ready", view, quickFilters, retry }
 }
 
-/** The Power sort's figures: the in-game power, equipped items included. */
+interface OrderReads {
+  power: boolean
+  factions: boolean
+}
+
+/**
+ * The optional reads the list's order waits for: power for the Power sort and the Faction power
+ * order, and the factions' release dates for every faction order (ties break on them). Other
+ * orders never wait on (or recompute for) them.
+ */
+function orderReads(query: CollectionQuery): OrderReads {
+  const factions = query.group === "faction"
+  return {
+    power:
+      query.sort === "power" || (factions && query.factionOrder === "power"),
+    factions,
+  }
+}
+
+/** Whether a read the order needs is still loading. */
+function waitsOnOrder(
+  reads: OrderReads,
+  status: Record<keyof OrderReads, ReadState<unknown>["status"]>
+): boolean {
+  return (
+    (reads.power && status.power === "loading") ||
+    (reads.factions && status.factions === "loading")
+  )
+}
+
+/** The Power sort's and Faction power order's figures: the in-game power, equipped items included. */
 function collectionPower(context: UnitPowerContext): CollectionPower {
   return {
     character: (record) => rosterCharacterPower(record, context),

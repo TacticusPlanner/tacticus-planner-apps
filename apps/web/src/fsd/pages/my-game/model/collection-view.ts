@@ -45,6 +45,7 @@ import {
   isCollectionTierSort,
 } from "./collection-query"
 import type {
+  CollectionFactionOrder,
   CollectionQuery,
   CollectionQuickFilter,
   CollectionSort,
@@ -148,8 +149,12 @@ export interface CollectionExtras {
   orbs?: InventoryOrbs
   /** Ready to rank up: the owned characters whose current rank the inventory can finish. */
   rankUpReady?: ReadonlySet<string>
-  /** Power sort: an owned unit's in-game power, null when unavailable (it then sorts last). */
+  /** Power sort and the Faction power order: an owned unit's in-game power, null when unavailable
+   *  (it then sorts last, and adds nothing to its faction's power). */
   power?: CollectionPower
+  /** The faction orders: each faction's release (unlock) time in ms, from the factions dataset. A
+   *  faction missing here is released after every known one. */
+  factionRelease?: ReadonlyMap<string, number>
   /** The Teams filter: the player's teams; a picked team missing here lists none of its units. */
   teams?: readonly CollectionTeam[]
 }
@@ -371,23 +376,31 @@ export function buildCollectionView(
     a.localeCompare(b, labels.locale)
   const compareOwned = ownedComparator(query.sort)
   const groups = [...factions.values()]
-    .toSorted((a, b) =>
-      firstDifference(
-        allianceRank(a.group.alliance) - allianceRank(b.group.alliance),
-        compareNames(a.group.factionName, b.group.factionName)
-      )
-    )
     .map(({ group, rows: factionRows }) => {
       const units = factionRows
         .toSorted((a, b) => compareRows(a, b, compareOwned, compareNames))
         .map((row) => row.unit)
       return {
-        ...group,
-        units,
-        owned: units.filter((unit) => unit.data.state === "owned").length,
-        total: required(totals.get(group.factionId), "faction total"),
+        group: {
+          ...group,
+          units,
+          owned: units.filter((unit) => unit.data.state === "owned").length,
+          total: required(totals.get(group.factionId), "faction total"),
+        },
+        power: factionRows.reduce(
+          (sum, row) => sum + Math.max(row.power, 0),
+          0
+        ),
       }
     })
+    .toSorted(
+      factionGroupComparator(
+        effective.factionOrder,
+        extras.factionRelease,
+        compareNames
+      )
+    )
+    .map(({ group }) => group)
 
   // The ungrouped order: the same comparator as within a faction, across every listed faction.
   const sorted = [...factions.values()]
@@ -418,6 +431,58 @@ export function buildCollectionView(
     filtered: activeFilterCount(effective) > 0,
     query: effective,
     quickCounts,
+  }
+}
+
+/**
+ * Each faction's release time in ms, from the catalog's `factions` (a module-level selector); a
+ * faction whose unlock date does not parse is left out, so it sorts after the known ones.
+ */
+export function toFactionRelease(
+  factions: readonly { id: string; unlockDateUtc: string }[]
+): Map<string, number> {
+  return new Map(
+    factions
+      .map(
+        (faction) => [faction.id, Date.parse(faction.unlockDateUtc)] as const
+      )
+      .filter(([, time]) => !Number.isNaN(time))
+  )
+}
+
+/** A faction group with the figures the faction orders read. */
+interface OrderedFactionGroup {
+  group: CollectionFactionGroup
+  /** The summed power of its listed owned units (unknown power adds nothing). */
+  power: number
+}
+
+/**
+ * Orders the faction groups. Release date follows the factions' unlock dates (the game's order),
+ * with a faction the dataset does not know after the known ones, then by alliance and name. Units
+ * unlocked and Faction power put the highest first and break ties by release date.
+ */
+function factionGroupComparator(
+  order: CollectionFactionOrder,
+  release: ReadonlyMap<string, number> | undefined,
+  compareNames: (a: string, b: string) => number
+): (a: OrderedFactionGroup, b: OrderedFactionGroup) => number {
+  const released = (id: string) => release?.get(id) ?? Number.POSITIVE_INFINITY
+  // Two unknown factions differ by NaN (Infinity - Infinity), which `firstDifference` skips.
+  const byRelease = (a: OrderedFactionGroup, b: OrderedFactionGroup) =>
+    firstDifference(
+      released(a.group.factionId) - released(b.group.factionId),
+      allianceRank(a.group.alliance) - allianceRank(b.group.alliance),
+      compareNames(a.group.factionName, b.group.factionName)
+    )
+  switch (order) {
+    case "release":
+      return byRelease
+    case "unlocked":
+      return (a, b) =>
+        firstDifference(b.group.owned - a.group.owned, byRelease(a, b))
+    case "power":
+      return (a, b) => firstDifference(b.power - a.power, byRelease(a, b))
   }
 }
 

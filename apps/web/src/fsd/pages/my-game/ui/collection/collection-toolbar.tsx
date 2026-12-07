@@ -31,8 +31,10 @@ import {
   activeFilterCount,
   clearedPanelFilters,
   panelFilterCount,
+  collectionFactionOrders,
   collectionLayouts,
   collectionSorts,
+  isCollectionFactionOrder,
   isCollectionSort,
   isCollectionTierSort,
 } from "../../model/collection-query"
@@ -68,7 +70,8 @@ export interface CollectionToolbarProps {
 /**
  * Collection's page toolbar (ui-style-guide rule 2). Find: search and the "Filters" button (badge =
  * active count); the chip row below starts with "Owned only", then the quick filters. View: Layout
- * (Cards / Roster), Group by (None / Faction / Tier) and Sort, which mobile keeps in the View sheet.
+ * (Cards / Roster), Group by (None / Faction / Tier), the faction order while grouped by faction,
+ * and Sort, which mobile keeps in the View sheet.
  * Filters opens the shared `FiltersControl`: a form-width dialog on desktop, a bottom sheet on
  * mobile, with "Clear filters" and "Done" in its footer. The chips scroll sideways in one row.
  */
@@ -165,6 +168,9 @@ export function CollectionToolbar(props: CollectionToolbarProps) {
         <>
           <LayoutControl query={query} update={update} />
           <GroupControl query={query} update={update} />
+          {query.group === "faction" ? (
+            <FactionOrderSelect query={query} update={update} />
+          ) : null}
           <SortSelect query={query} update={update} />
         </>
       }
@@ -200,6 +206,41 @@ function SortSelect({
         {collectionSorts.map((sort) => (
           <SelectItem key={sort} value={sort}>
             {t(`myGame.collection.toolbar.sortOptions.${sort}`)}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+/** The order of the faction groups: Release date (the game's order), Units unlocked or Faction
+ *  power. Shown only while the units are grouped by faction. */
+function FactionOrderSelect({
+  query,
+  update,
+}: Pick<CollectionToolbarProps, "query" | "update">) {
+  const { t } = useTranslation("common")
+  const inSheet = useViewPlacement() === "sheet"
+  return (
+    <Select
+      value={query.factionOrder}
+      onValueChange={(factionOrder) => {
+        if (isCollectionFactionOrder(factionOrder)) update({ factionOrder })
+      }}
+    >
+      <SelectTrigger
+        className={inSheet ? "w-full" : "w-56"}
+        aria-label={`${t("myGame.collection.toolbar.factionOrder")}: ${t(`myGame.collection.toolbar.factionOrderOptions.${query.factionOrder}`)}`}
+      >
+        <span className="text-muted-foreground">
+          {t("myGame.collection.toolbar.factionOrderShort")}:
+        </span>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent position="popper" align="start">
+        {collectionFactionOrders.map((order) => (
+          <SelectItem key={order} value={order}>
+            {t(`myGame.collection.toolbar.factionOrderOptions.${order}`)}
           </SelectItem>
         ))}
       </SelectContent>

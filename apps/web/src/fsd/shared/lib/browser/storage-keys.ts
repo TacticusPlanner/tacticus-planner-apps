@@ -15,7 +15,14 @@
  */
 export const preferenceRecords = {
   nav: ["primaryMenu", "sectionMenu"],
-  collection: ["sort", "view", "group", "quick", "compareFields"],
+  collection: [
+    "sort",
+    "view",
+    "group",
+    "factionOrder",
+    "quick",
+    "compareFields",
+  ],
   dataExport: ["sections", "format"],
   teams: ["mode", "layout", "groupBy"],
   progress: ["campaignEventsHideCompleted", "campaignsUnclaimedOnly"],

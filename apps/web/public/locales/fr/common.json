@@ -448,6 +448,13 @@
           "tier": "Découpe la liste au plafond de chaque rareté selon le tri : rareté, rang ou niveau de capacité."
         },
         "tierNeedsSort": "Les paliers sont disponibles pour les tris Rareté, Rang et Capacités.",
+        "factionOrder": "Ordre des factions",
+        "factionOrderShort": "Factions",
+        "factionOrderOptions": {
+          "release": "Date de sortie",
+          "unlocked": "Unités débloquées",
+          "power": "Puissance de la faction"
+        },
         "ownedOnly": "Débloquées uniquement",
         "hideUnownedNeedsRoster": "Masquer les unités non débloquées nécessite un effectif synchronisé.",
         "filters": "Filtres",

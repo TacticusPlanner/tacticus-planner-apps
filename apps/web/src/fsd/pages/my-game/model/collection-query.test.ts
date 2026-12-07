@@ -104,6 +104,7 @@ describe("activeFilterCount", () => {
       sort: "rank",
       view: "roster",
       group: "none",
+      factionOrder: "power",
     }
     const cleared = { ...query, ...clearedPanelFilters }
     expect(cleared).toEqual({
@@ -114,6 +115,7 @@ describe("activeFilterCount", () => {
       sort: "rank",
       view: "roster",
       group: "none",
+      factionOrder: "power",
     })
     expect(activeUnitFilterCount(cleared)).toBe(0)
     expect(panelFilterCount(cleared)).toBe(0)

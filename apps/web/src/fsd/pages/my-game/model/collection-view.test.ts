@@ -8,7 +8,7 @@ import { defaultCollectionQuery } from "./collection-query"
 import type { CollectionQuery } from "./collection-query"
 import { ascensionLadder } from "./collection-quick-filters"
 
-import { buildCollectionView } from "./collection-view"
+import { buildCollectionView, toFactionRelease } from "./collection-view"
 import type {
   CollectionCatalog,
   CollectionRoster,
@@ -345,7 +345,7 @@ describe("buildCollectionView", () => {
     expect(view.rosterState).toBe("available")
   })
 
-  it("orders faction groups Imperial, then Chaos, then Xenos, by name within an alliance", () => {
+  it("without release dates, orders faction groups Imperial, then Chaos, then Xenos, by name within an alliance", () => {
     const view = buildCollectionView(catalog, { state: "anonymous" }, labels)
     const alliances = view.groups.map((group) => group.alliance)
     const firstChaos = alliances.indexOf("Chaos")
@@ -455,6 +455,172 @@ const tiers = (view: ReturnType<typeof buildCollectionView>) =>
     id: section.id,
     units: section.units.map((entry) => entry.unit.unitId),
   }))
+
+describe("buildCollectionView faction order", () => {
+  // The factions dataset's unlock dates (the game's order), as the API serves them.
+  const factionRelease = toFactionRelease([
+    { id: "Ultramarines", unlockDateUtc: "2022-08-14T00:00:00Z" },
+    { id: "Necrons", unlockDateUtc: "2022-10-03T00:00:00Z" },
+    { id: "Sisterhood", unlockDateUtc: "2022-11-23T00:00:00Z" },
+    { id: "AstraMilitarum", unlockDateUtc: "2023-01-13T00:00:00Z" },
+    { id: "BlackLegion", unlockDateUtc: "2023-03-05T00:00:00Z" },
+    { id: "DeathGuard", unlockDateUtc: "2023-04-25T00:00:00Z" },
+    { id: "Tyranids", unlockDateUtc: "2023-06-15T00:00:00Z" },
+    { id: "Orks", unlockDateUtc: "2023-08-04T00:00:00Z" },
+    { id: "BlackTemplars", unlockDateUtc: "2023-09-24T00:00:00Z" },
+    { id: "Aeldari", unlockDateUtc: "2023-11-14T00:00:00Z" },
+    { id: "Tau", unlockDateUtc: "2024-01-04T00:00:00Z" },
+    { id: "SpaceWolves", unlockDateUtc: "2024-02-24T00:00:00Z" },
+    { id: "ThousandSons", unlockDateUtc: "2024-04-15T00:00:00Z" },
+    { id: "DarkAngels", unlockDateUtc: "2024-06-04T00:00:00Z" },
+    { id: "AdeptusMechanicus", unlockDateUtc: "2024-07-25T00:00:00Z" },
+    { id: "WorldEaters", unlockDateUtc: "2024-09-14T00:00:00Z" },
+    { id: "BloodAngels", unlockDateUtc: "2024-11-04T00:00:00Z" },
+    { id: "Genestealers", unlockDateUtc: "2024-12-25T00:00:00Z" },
+    { id: "Custodes", unlockDateUtc: "2025-05-22T00:00:00Z" },
+    { id: "EmperorsChildren", unlockDateUtc: "2025-07-31T00:00:00Z" },
+    { id: "LeaguesOfVotann", unlockDateUtc: "2026-02-05T00:00:00Z" },
+    { id: "AdeptusAstartes", unlockDateUtc: "2026-05-21T00:00:00Z" },
+    { id: "TheLostAndTheDamned", unlockDateUtc: "2026-11-03T00:00:00Z" },
+  ])
+  const order = (view: ReturnType<typeof buildCollectionView>) =>
+    view.groups.map((group) => group.factionId)
+  const ordered = (factionOrder: CollectionQuery["factionOrder"]) => ({
+    ...defaultCollectionQuery,
+    factionOrder,
+  })
+  // Two Necrons and one Black Legion character owned; Black Legion has the most power.
+  const roster = signedIn({
+    characters: [
+      character("necroChronomancer"),
+      character("necroDestroyer"),
+      character("blackAbaddon"),
+    ],
+    mows: [],
+    shards: [],
+  })
+  const powers: Record<string, number> = {
+    necroChronomancer: 1000,
+    necroDestroyer: 1500,
+    blackAbaddon: 4000,
+  }
+  const power = {
+    character: (record: PlayerCharacter) => powers[record.unitId] ?? null,
+    mow: () => null,
+  }
+
+  it("defaults to release date", () => {
+    expect(defaultCollectionQuery.factionOrder).toBe("release")
+  })
+
+  it("orders by release date, the game's order, by default", () => {
+    const view = buildCollectionView(
+      catalog,
+      { state: "anonymous" },
+      labels,
+      defaultCollectionQuery,
+      { factionRelease }
+    )
+    expect(order(view)).toEqual([
+      "Ultramarines",
+      "Necrons",
+      "Sisterhood",
+      "AstraMilitarum",
+      "BlackLegion",
+      "DeathGuard",
+      "Tyranids",
+      "Orks",
+      "BlackTemplars",
+      "Aeldari",
+      "Tau",
+      "SpaceWolves",
+      "ThousandSons",
+      "DarkAngels",
+      "AdeptusMechanicus",
+      "WorldEaters",
+      "BloodAngels",
+      "Genestealers",
+      "Custodes",
+      "EmperorsChildren",
+      "LeaguesOfVotann",
+      "AdeptusAstartes",
+      "TheLostAndTheDamned",
+    ])
+  })
+
+  it("puts a faction without a release date after the known ones", () => {
+    const partial = new Map(factionRelease)
+    partial.delete("Ultramarines")
+    const view = buildCollectionView(
+      catalog,
+      { state: "anonymous" },
+      labels,
+      ordered("release"),
+      { factionRelease: partial }
+    )
+    expect(order(view).at(0)).toBe("Necrons")
+    expect(order(view).at(-1)).toBe("Ultramarines")
+  })
+
+  it("orders by units unlocked, most first, then by release date", () => {
+    const view = buildCollectionView(
+      catalog,
+      roster,
+      labels,
+      ordered("unlocked"),
+      { factionRelease }
+    )
+    expect(order(view).slice(0, 4)).toEqual([
+      "Necrons",
+      "BlackLegion",
+      "Ultramarines",
+      "Sisterhood",
+    ])
+    expect(view.groups[0]).toMatchObject({ owned: 2 })
+  })
+
+  it("orders by faction power, the sum of its units' power, highest first", () => {
+    const view = buildCollectionView(
+      catalog,
+      roster,
+      labels,
+      ordered("power"),
+      { factionRelease, power }
+    )
+    expect(order(view).slice(0, 4)).toEqual([
+      "BlackLegion",
+      "Necrons",
+      "Ultramarines",
+      "Sisterhood",
+    ])
+  })
+
+  it("falls back to release date when nothing is owned", () => {
+    for (const factionOrder of ["unlocked", "power"] as const) {
+      const view = buildCollectionView(
+        catalog,
+        { state: "anonymous" },
+        labels,
+        ordered(factionOrder),
+        { factionRelease, power }
+      )
+      expect(order(view).slice(0, 3)).toEqual([
+        "Ultramarines",
+        "Necrons",
+        "Sisterhood",
+      ])
+    }
+  })
+
+  it("skips an unlock date that does not parse", () => {
+    expect(
+      toFactionRelease([
+        { id: "Ultramarines", unlockDateUtc: "2022-08-14T00:00:00Z" },
+        { id: "Broken", unlockDateUtc: "not a date" },
+      ])
+    ).toEqual(new Map([["Ultramarines", Date.parse("2022-08-14T00:00:00Z")]]))
+  })
+})
 
 describe("buildCollectionView with a query", () => {
   const query = (overrides: Partial<CollectionQuery>): CollectionQuery => ({

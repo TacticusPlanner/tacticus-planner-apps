@@ -448,6 +448,13 @@
           "tier": "Teilt die Liste an der Obergrenze jeder Seltenheit für die Sortierung: Seltenheit, Rang oder Fähigkeitsstufe."
         },
         "tierNeedsSort": "Stufen gibt es für die Sortierungen Seltenheit, Rang und Fähigkeiten.",
+        "factionOrder": "Fraktionsreihenfolge",
+        "factionOrderShort": "Fraktionen",
+        "factionOrderOptions": {
+          "release": "Erscheinungsdatum",
+          "unlocked": "Freigeschaltete Einheiten",
+          "power": "Fraktionsmacht"
+        },
         "ownedOnly": "Nur freigeschaltete",
         "hideUnownedNeedsRoster": "Zum Ausblenden nicht freigeschalteter Einheiten braucht es einen synchronisierten Kader.",
         "filters": "Filter",

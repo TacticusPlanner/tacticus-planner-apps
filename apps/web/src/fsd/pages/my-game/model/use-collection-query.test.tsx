@@ -418,4 +418,38 @@ describe("useCollectionQuery", () => {
       expect(result.current.location.search).toBe("?group=none")
     })
   })
+
+  describe("faction order", () => {
+    it("defaults to release date and keeps it out of the URL", () => {
+      const { result } = renderAt("/my-game/collection?factions=power")
+      expect(result.current.state.query.factionOrder).toBe("power")
+      act(() => result.current.state.update({ factionOrder: "release" }))
+      expect(result.current.state.query.factionOrder).toBe("release")
+      expect(result.current.location.search).toBe("")
+    })
+
+    it("remembers the picked order when the URL has none", () => {
+      const first = renderAt("/my-game/collection")
+      act(() => first.result.current.state.update({ factionOrder: "unlocked" }))
+      expect(first.result.current.location.search).toBe("?factions=unlocked")
+      first.unmount()
+
+      const fresh = renderAt("/my-game/collection")
+      expect(fresh.result.current.state.query).toEqual({
+        ...defaultCollectionQuery,
+        factionOrder: "unlocked",
+      })
+    })
+
+    it("removes an unknown order and keeps the order when filters are cleared", () => {
+      const bad = renderAt("/my-game/collection?factions=alliance")
+      expect(bad.result.current.state.query.factionOrder).toBe("release")
+      expect(bad.result.current.location.search).toBe("")
+      bad.unmount()
+
+      const { result } = renderAt("/my-game/collection?q=ti&factions=power")
+      act(() => result.current.state.clear())
+      expect(result.current.location.search).toBe("?factions=power")
+    })
+  })
 })
