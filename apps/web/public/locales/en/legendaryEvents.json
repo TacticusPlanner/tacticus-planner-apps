@@ -1219,7 +1219,11 @@
       "none": "No upgrade adds points before this run ends.",
       "running": "Still looking for upgrades…",
       "gain": "+{{points}} points",
-      "ready": "Ready about {{date}}",
+      "readyAfter_one": "{{count}} farming day · ready about {{date}}",
+      "readyAfter_other": "{{count}} farming days · ready about {{date}}",
+      "ascendsFirst": "Ascends to {{target}} first",
+      "unlocksFirst": "Unlocks first",
+      "unlocksAndAscendsFirst": "Unlocks and ascends to {{target}} first",
       "helps": "Helps from run {{run}}",
       "alreadyPlanned": "Already planned",
       "verdictReachable": "With these upgrades: reachable · {{points}} points spare",
@@ -1234,6 +1238,7 @@
       "newSuggestions_other": "{{count}} new suggestions not ticked",
       "tickNew": "Tick them",
       "group": "Ready for run {{run}}",
+      "groupLater": "Ready after run {{run}} starts",
       "ceilingAfter": "→ {{ceiling}}",
       "ceilingAfterTarget": "→ {{ceiling}} / {{points}}",
       "ceilingNote": "Each row's ceiling assumes every row above it is ticked.",
@@ -1245,7 +1250,17 @@
       "stopUnestimated_one": "Farming time can't be estimated for {{count}} more unit's upgrades, so they're left out.",
       "stopUnestimated_other": "Farming time can't be estimated for {{count}} more units' upgrades, so they're left out.",
       "stopNoGain": "No other upgrade adds points by the end of run {{run}}.",
-      "stopCap": "The list stops at {{count}} upgrades, the most one plan recommends."
+      "stopCap": "The list stops at {{count}} upgrades, the most one plan recommends.",
+      "anyway": {
+        "offer": "Plan anyway lists the upgrades that would reach this target however long they take, so you can start on them for a later run or the event's next appearance.",
+        "on": "Plan anyway",
+        "active": "Planning anyway: points count every ticked upgrade as done, even those ready only after run {{run}} starts. Teams for this event still use only what's ready in time.",
+        "off": "Show only upgrades ready in time",
+        "verdictReachable": "Once these upgrades are done: reachable · {{points}} points spare",
+        "verdictShort": "Once these upgrades are done: {{points}} points short",
+        "ready_one": "The ticked upgrades are all ready about {{date}}, after {{count}} day of farming.",
+        "ready_other": "The ticked upgrades are all ready about {{date}}, after {{count}} days of farming."
+      }
     },
     "teams": {
       "yours": "Yours",

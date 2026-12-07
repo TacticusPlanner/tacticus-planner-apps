@@ -23,6 +23,7 @@ import {
 } from "./plan-teams"
 import type { DraftTeam } from "./plan-teams"
 import {
+  allReady,
   chosenFrom,
   recommendUpgrades,
   recommendUpgradesNow,
@@ -296,6 +297,35 @@ describe("upgrade recommendations", () => {
     expect(ready).toEqual(result.recommendations.map((entry) => entry.readyMs))
   })
 
+  it("ranks units up, adding the ascension a rank needs, never stars alone", () => {
+    // The fixture roster is Epic Gold1: every rank above it needs Legendary first.
+    const inputs = planInputs()
+    const result = recommendUpgradesNow({
+      ...base,
+      inputs,
+      evaluator: createPlanEvaluator(inputs, economy),
+      targetPoints: Number.POSITIVE_INFINITY,
+      farmingDays: (_, steps) => steps.length * 10,
+      cap: 4,
+    })
+    expect(result.recommendations.length).toBeGreaterThan(0)
+    for (const { steps } of result.recommendations) {
+      const ranks = steps.filter((step) => step.kind === "rank")
+      expect(ranks.length).toBeGreaterThanOrEqual(1)
+      expect(ranks.length).toBeLessThanOrEqual(3)
+      const ascensions = steps.filter((step) => step.kind === "ascension")
+      expect(ascensions.length).toBeLessThanOrEqual(1)
+      expect(steps.at(-1)?.kind).toBe("rank")
+    }
+    const first = result.recommendations.find(
+      (entry) => entry.steps[0]?.kind === "ascension"
+    )
+    expect(first?.steps[0]).toMatchObject({
+      kind: "ascension",
+      progression: "Legendary:RedThreeStars",
+    })
+  })
+
   it("gives the same result run in slices as in one go", () => {
     const inputs = planInputs()
     const input = {
@@ -414,6 +444,68 @@ describe("upgrade recommendations", () => {
     expect(
       result.stop.kind === "exhausted" && result.stop.lateUnits
     ).toBeGreaterThan(0)
+  })
+
+  it("plans anyway past the last run, counting every step as done", () => {
+    const inputs = planInputs()
+    const days = Math.ceil((RUN_3_START_MS - NOW_MS) / DAY_MS) + 1
+    const evaluator = createPlanEvaluator(inputs, economy)
+    const result = recommendUpgradesNow({
+      ...base,
+      inputs,
+      evaluator,
+      targetPoints: Number.POSITIVE_INFINITY,
+      farmingDays: () => days,
+      anyway: true,
+      cap: 2,
+    })
+    expect(result.recommendations).toHaveLength(2)
+    const [first, second] = result.recommendations
+    expect(first!.firstRun).toBeNull()
+    expect(first!.readyMs).toBe(NOW_MS + days * DAY_MS)
+    // Ready dates still queue one after another.
+    expect(second!.readyMs).toBe(first!.readyMs + second!.farmingDays * DAY_MS)
+    expect(result.final.ceiling).toBeGreaterThan(result.baseline.ceiling!)
+    expect(result.stop).toEqual({ kind: "cap", cap: 2 })
+  })
+
+  it("plans anyway past the horizon, grouping steps by the run they are ready for", () => {
+    const inputs = planInputs()
+    const result = recommendUpgradesNow({
+      ...base,
+      inputs,
+      evaluator: createPlanEvaluator(inputs, economy, NO_TEAM_ADJUSTMENTS, 2),
+      targetPoints: Number.POSITIVE_INFINITY,
+      farmingDays: () => 1,
+      horizon: 2,
+      anyway: true,
+      cap: 1,
+    })
+    expect(result.recommendations).toHaveLength(1)
+    expect(result.recommendations[0]!.firstRun).toBe(3)
+  })
+
+  it("says when the last of a set of upgrades is ready", () => {
+    expect(allReady([], NOW_MS)).toBeNull()
+    expect(
+      allReady([{ farmingDays: 3 }, { farmingDays: 4.5 }], NOW_MS)
+    ).toEqual({ readyMs: NOW_MS + 7.5 * DAY_MS, days: 7.5 })
+  })
+
+  it("stops planning anyway once the target is reached", () => {
+    const inputs = planInputs()
+    const evaluator = createPlanEvaluator(inputs, economy)
+    const baseline = evaluator.evaluate([]).ceiling!
+    const result = recommendUpgradesNow({
+      ...base,
+      inputs,
+      evaluator,
+      targetPoints: baseline + 1,
+      farmingDays: () => 1,
+      anyway: true,
+    })
+    expect(result.recommendations).toHaveLength(1)
+    expect(result.stop).toEqual({ kind: "target" })
   })
 
   it("stops once the target is within the ceiling", () => {

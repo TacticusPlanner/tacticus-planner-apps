@@ -1219,7 +1219,11 @@
       "none": "Aucune amélioration n'ajoute de points avant la fin de cette manche.",
       "running": "Recherche d'améliorations en cours…",
       "gain": "+{{points}} points",
-      "ready": "Prête vers le {{date}}",
+      "readyAfter_one": "{{count}} jour de farm · prête vers le {{date}}",
+      "readyAfter_other": "{{count}} jours de farm · prête vers le {{date}}",
+      "ascendsFirst": "Ascension vers {{target}} d'abord",
+      "unlocksFirst": "Déblocage d'abord",
+      "unlocksAndAscendsFirst": "Déblocage et ascension vers {{target}} d'abord",
       "helps": "Aide dès la manche {{run}}",
       "alreadyPlanned": "Déjà planifiée",
       "verdictReachable": "Avec ces améliorations : atteignable · {{points}} points de marge",
@@ -1234,6 +1238,7 @@
       "newSuggestions_other": "{{count}} nouvelles suggestions non cochées",
       "tickNew": "Les cocher",
       "group": "Prête pour la manche {{run}}",
+      "groupLater": "Prêtes après le début de la manche {{run}}",
       "ceilingAfter": "→ {{ceiling}}",
       "ceilingAfterTarget": "→ {{ceiling}} / {{points}}",
       "ceilingNote": "Le plafond de chaque ligne suppose que toutes les lignes au-dessus sont cochées.",
@@ -1245,7 +1250,17 @@
       "stopUnestimated_one": "Le temps de farm des améliorations de {{count}} unité de plus ne peut pas être estimé, elles sont donc ignorées.",
       "stopUnestimated_other": "Le temps de farm des améliorations de {{count}} unités de plus ne peut pas être estimé, elles sont donc ignorées.",
       "stopNoGain": "Aucune autre amélioration n'ajoute de points d'ici la fin de la manche {{run}}.",
-      "stopCap": "La liste s'arrête à {{count}} améliorations, le maximum qu'un plan recommande."
+      "stopCap": "La liste s'arrête à {{count}} améliorations, le maximum qu'un plan recommande.",
+      "anyway": {
+        "offer": "« Planifier quand même » liste les améliorations qui atteindraient cet objectif, quel que soit leur délai, pour les commencer en vue d'une manche suivante ou du retour de l'événement.",
+        "on": "Planifier quand même",
+        "active": "Planification quand même : les points comptent chaque amélioration cochée comme faite, même celles prêtes seulement après le début de la manche {{run}}. Les équipes de cet événement n'utilisent toujours que ce qui est prêt à temps.",
+        "off": "N'afficher que les améliorations prêtes à temps",
+        "verdictReachable": "Une fois ces améliorations faites : atteignable · {{points}} points de marge",
+        "verdictShort": "Une fois ces améliorations faites : il manque {{points}} points",
+        "ready_one": "Les améliorations cochées seront toutes prêtes vers le {{date}}, après {{count}} jour de farm.",
+        "ready_other": "Les améliorations cochées seront toutes prêtes vers le {{date}}, après {{count}} jours de farm."
+      }
     },
     "teams": {
       "yours": "La vôtre",

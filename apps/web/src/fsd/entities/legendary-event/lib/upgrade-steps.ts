@@ -1,5 +1,6 @@
 import {
   maxRankForProgression,
+  minProgressionForRank,
   progressionIndex,
   progressionOrder,
   rankIndex,
@@ -53,6 +54,39 @@ export function nextUpgradeSteps(
       progression: nextProgression,
       unit: { ...rosterUnit, progressionIndex: nextProgression },
     })
+  }
+  return steps
+}
+
+/**
+ * The steps that rank a unit up to `rank` (spec: recommendations rank units up): Unlock first when
+ * the roster lacks it, then, when `rank` is above what its rarity allows, one Ascension to the
+ * lowest progression that allows it, then each rank in turn with no applied upgrades. Null when
+ * `rank` is not above the unit's rank or no progression allows it. Ability levels never change.
+ */
+export function rankUpSteps(
+  rosterUnit: LegendaryEventRosterUnit | undefined,
+  unitId: string,
+  initialRarity: Rarity | undefined,
+  rank: Rank
+): UpgradeStep[] | null {
+  const steps: UpgradeStep[] = []
+  let state = rosterUnit
+  if (!state) {
+    state = unlockedBaseUnit(unitId, initialRarity)
+    steps.push({ kind: "unlock", unit: state })
+  }
+  const target = rankIndex(rank)
+  if (target <= rankIndex(state.rank)) return null
+  const needed = minProgressionForRank(rank)
+  if (rankIndex(maxRankForProgression(needed)) < target) return null
+  if (progressionIndex(needed) > progressionIndex(state.progressionIndex)) {
+    state = { ...state, progressionIndex: needed }
+    steps.push({ kind: "ascension", progression: needed, unit: state })
+  }
+  for (const next of rankOrder.slice(rankIndex(state.rank) + 1, target + 1)) {
+    state = { ...state, rank: next, appliedUpgradeSlots: [] }
+    steps.push({ kind: "rank", rank: next, unit: state })
   }
   return steps
 }

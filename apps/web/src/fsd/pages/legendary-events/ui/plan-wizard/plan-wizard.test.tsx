@@ -722,6 +722,35 @@ describe("PlanWizard", () => {
     ).toHaveAttribute("href", "/my-game/onslaught")
   })
 
+  it("plans anyway for a target out of reach, and back", async () => {
+    renderWizard()
+    await userEvent.click(screen.getByTestId("plan-wizard-horizon-3"))
+    await searchOver()
+    await userEvent.click(
+      screen.getAllByTestId("plan-wizard-target-option").at(-1)!
+    )
+    await next()
+    const offer = screen.getByTestId("plan-wizard-upgrades-anyway-offer")
+    await userEvent.click(
+      within(offer).getByRole("button", { name: "Plan anyway" })
+    )
+    expect(
+      await screen.findByTestId("plan-wizard-upgrades-anyway")
+    ).toHaveTextContent("Planning anyway")
+    expect(
+      screen.queryByTestId("plan-wizard-upgrades-anyway-offer")
+    ).not.toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole("button", { name: "Show only upgrades ready in time" })
+    )
+    expect(
+      screen.queryByTestId("plan-wizard-upgrades-anyway")
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByTestId("plan-wizard-upgrades-anyway-offer")
+    ).toBeInTheDocument()
+  })
+
   it("says why the upgrades stop short of a target out of reach", async () => {
     renderWizard()
     await userEvent.click(screen.getByTestId("plan-wizard-horizon-3"))

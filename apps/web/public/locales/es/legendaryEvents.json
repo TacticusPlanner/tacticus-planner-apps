@@ -1219,7 +1219,11 @@
       "none": "Ninguna mejora suma puntos antes de que termine esta ronda.",
       "running": "Sigue buscando mejoras…",
       "gain": "+{{points}} puntos",
-      "ready": "Lista hacia el {{date}}",
+      "readyAfter_one": "{{count}} día de farmeo · lista hacia el {{date}}",
+      "readyAfter_other": "{{count}} días de farmeo · lista hacia el {{date}}",
+      "ascendsFirst": "Primero asciende a {{target}}",
+      "unlocksFirst": "Primero se desbloquea",
+      "unlocksAndAscendsFirst": "Primero se desbloquea y asciende a {{target}}",
       "helps": "Ayuda desde la ronda {{run}}",
       "alreadyPlanned": "Ya planificada",
       "verdictReachable": "Con estas mejoras: alcanzable · {{points}} puntos de margen",
@@ -1234,6 +1238,7 @@
       "newSuggestions_other": "{{count}} sugerencias nuevas sin marcar",
       "tickNew": "Marcarlas",
       "group": "Lista para la ronda {{run}}",
+      "groupLater": "Listas después del inicio de la ronda {{run}}",
       "ceilingAfter": "→ {{ceiling}}",
       "ceilingAfterTarget": "→ {{ceiling}} / {{points}}",
       "ceilingNote": "El techo de cada fila supone que todas las filas anteriores están marcadas.",
@@ -1245,7 +1250,17 @@
       "stopUnestimated_one": "No se puede estimar el tiempo de farmeo de las mejoras de {{count}} unidad más, así que se omiten.",
       "stopUnestimated_other": "No se puede estimar el tiempo de farmeo de las mejoras de {{count}} unidades más, así que se omiten.",
       "stopNoGain": "Ninguna otra mejora suma puntos antes del final de la ronda {{run}}.",
-      "stopCap": "La lista se detiene en {{count}} mejoras, el máximo que recomienda un plan."
+      "stopCap": "La lista se detiene en {{count}} mejoras, el máximo que recomienda un plan.",
+      "anyway": {
+        "offer": "«Planificar igualmente» muestra las mejoras que alcanzarían este objetivo, tarden lo que tarden, para que empieces con ellas de cara a una ronda posterior o al regreso del evento.",
+        "on": "Planificar igualmente",
+        "active": "Planificando igualmente: los puntos cuentan cada mejora marcada como hecha, aunque solo esté lista después del inicio de la ronda {{run}}. Los equipos de este evento siguen usando solo lo que esté listo a tiempo.",
+        "off": "Mostrar solo mejoras listas a tiempo",
+        "verdictReachable": "Cuando estas mejoras estén hechas: alcanzable · sobran {{points}} puntos",
+        "verdictShort": "Cuando estas mejoras estén hechas: faltan {{points}} puntos",
+        "ready_one": "Las mejoras marcadas estarán todas listas hacia el {{date}}, tras {{count}} día de farmeo.",
+        "ready_other": "Las mejoras marcadas estarán todas listas hacia el {{date}}, tras {{count}} días de farmeo."
+      }
     },
     "teams": {
       "yours": "Tuyo",
