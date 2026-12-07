@@ -44,6 +44,14 @@ hotfix, see [Versions](#versions)). Three workflows are involved:
 
 ### What a Release run does
 
+Starting **Release** by hand gives two runs. GitHub sets a run's title when it
+starts and cannot rename it, so the first run, titled _Plan minor release from
+main_ (for example), only computes the next tag and starts a second Release
+run with that tag as an input. The second run is titled with the tag, such as
+_Release v1.4.0_, and does the work below. For a cut from `main` it is pinned
+to the commit the plan saw, and it fails if the computed tag differs from the
+one in its title.
+
 1. **Tag:** computes the version, pushes the new release branch (major, minor
    and patch only) and an annotated version tag in one atomic push, then
    publishes a GitHub Release with notes generated since the previous tag.
@@ -87,8 +95,10 @@ The latest release is `v1.3.2` and `main` has new, staging-verified work.
 1. Actions → **Release** → **Run workflow**.
 2. _Use workflow from:_ `main`; _bump:_ `minor`; leave _commit_ empty.
 3. The run creates `release/1.4` from the head of `main`, tags `v1.4.0`, and
-   publishes the release with notes since `v1.3.2`.
-4. Open the run, click **Review deployments**, tick `production`, then
+   publishes the release with notes since `v1.3.2`. This happens in the run
+   titled _Release v1.4.0_, which the _Plan minor release from main_ run
+   starts a few seconds later.
+4. Open the _Release v1.4.0_ run, click **Review deployments**, tick `production`, then
    **Approve and deploy**.
 5. `v1.4.0` is live.
 
@@ -150,7 +160,8 @@ Later hotfixes for `v1.4.1` go into `release/1.4.1`, and become `v1.4.1.1`,
   `v1.4.0`. Apps and API roll back independently; check the API contract the older apps version expects.
 - **Release run failed after the tag was pushed:** use **Re-run all jobs** on
   that run. It finds the tag without a GitHub Release and resumes publishing
-  and deploying instead of cutting a new version.
+  and deploying instead of cutting a new version. Re-run the _Release vX.Y.Z_
+  run, not the _Plan_ run.
 - **Failed before the tag was pushed:** nothing was created; fix the cause and
   run Release again.
 
