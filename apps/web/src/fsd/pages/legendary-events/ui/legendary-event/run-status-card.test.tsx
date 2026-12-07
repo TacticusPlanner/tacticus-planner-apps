@@ -613,6 +613,12 @@ describe("RunStatusCard", () => {
       )
       expect(screen.queryByTestId("reward-outlook-chests")).toBeNull()
       expect(screen.queryByTestId("reward-outlook-points")).toBeNull()
+      // 10 of Uthar's 54 chests are claimed.
+      expect(
+        screen.getByTestId("reward-outlook-ladder-left")
+      ).toHaveTextContent(
+        "44 chests left in this event · up to 1,100 more shards"
+      )
     })
 
     it("names the step in the heading and drops its shards line when compact", () => {

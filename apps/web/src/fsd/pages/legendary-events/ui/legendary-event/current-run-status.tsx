@@ -5,7 +5,10 @@ import { Coins, Flag, Sparkles, TriangleAlert } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
-import { MilestoneGapSection } from "@/features/legendary-event-tokens"
+import {
+  MilestoneGapSection,
+  usePastLastStepText,
+} from "@/features/legendary-event-tokens"
 import type { TokenPlanView } from "@/features/legendary-event-tokens"
 import type { AscensionStep } from "@/entities/legendary-event"
 import { formatEventCountdown, numberFormat } from "@/shared/lib"
@@ -209,11 +212,14 @@ function RowIcon({ resource }: { resource: LegendaryEventResource | null }) {
 function GoalLine({ goal }: { goal: RunStatusGoal }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
+  const pastText = usePastLastStepText()
   const step = (value: AscensionStep) => t(`outlook.steps.${value}`)
   if (goal.kind === "allSteps") {
+    const past = pastText(goal.past)
+    const all = t("tokenPlan.forecast.allSteps")
     return (
       <GlyphLine icon={Sparkles} testId="run-status-goal">
-        {t("tokenPlan.forecast.allSteps")}
+        {past ? `${all} · ${past}` : all}
       </GlyphLine>
     )
   }
@@ -229,7 +235,7 @@ function GoalLine({ goal }: { goal: RunStatusGoal }) {
               step: step(goal.then.step),
               shards: number.format(goal.then.shardsShort),
             })}`
-          : reached}
+          : [reached, pastText(goal.past)].filter(Boolean).join(" · ")}
       </GlyphLine>
     )
   }

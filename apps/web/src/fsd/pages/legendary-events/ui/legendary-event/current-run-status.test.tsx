@@ -96,6 +96,23 @@ describe("CurrentRunStatus", () => {
     )
   })
 
+  it("counts the chests and shards past Two blue stars once every step is reached", () => {
+    renderStatus(
+      currentRunView({
+        run: {
+          next: { step: "fullyAscended" },
+          shardsMissing: 0,
+          pastLastStep: { chests: 1, shards: 25 },
+        },
+        stepAt: null,
+      })
+    )
+
+    expect(screen.getByTestId("run-status-goal")).toHaveTextContent(
+      "Every reward step reached · 1 chest past Two blue stars (+25 shards)"
+    )
+  })
+
   it("shows only the Now column while the plan loads", () => {
     renderStatus({ kind: "loading" })
 
