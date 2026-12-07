@@ -194,6 +194,14 @@ export function unitHordeMultiplier(
   return equipped.length === 0 ? base : Math.max(...equipped)
 }
 
+/** Each roster unit's power per power context. Roster units are immutable records (a projected
+ *  upgrade is a new record), so a figure is computed once per record: the plan wizard's upgrade
+ *  search asks for the same units' power thousands of times. */
+const powerCache = new WeakMap<
+  UnitPowerContext,
+  WeakMap<LegendaryEventRosterUnit, number | null>
+>()
+
 /** A synced unit's in-game power, items included: 0 when the roster does not hold it, null when
  *  its power data is unavailable (no `unit-power` dataset, or a unit or item it does not know). */
 export function unitPower(
@@ -201,7 +209,19 @@ export function unitPower(
   roster: ClearEstimateRoster,
   context: UnitPowerContext | null
 ): number | null {
-  return context ? rosterCharacterPower(roster.get(unitId), context) : null
+  if (!context) return null
+  const record = roster.get(unitId)
+  if (!record) return 0
+  let byRecord = powerCache.get(context)
+  if (!byRecord) {
+    byRecord = new WeakMap()
+    powerCache.set(context, byRecord)
+  }
+  const cached = byRecord.get(record)
+  if (cached !== undefined) return cached
+  const power = rosterCharacterPower(record, context)
+  byRecord.set(record, power)
+  return power
 }
 
 /** The sum of the members' power without horde-mode multipliers (a locked member adds 0); null
