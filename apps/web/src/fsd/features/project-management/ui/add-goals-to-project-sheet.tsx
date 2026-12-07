@@ -14,6 +14,8 @@ import {
   goalQueries,
   compareGoalTypes,
   goalRankTargetKey,
+  goalTypeGroupKey,
+  typeGroupHasMows,
 } from "@/entities/goal"
 import type { GoalDetail, GoalGroupValue } from "@/entities/goal"
 import {
@@ -214,12 +216,13 @@ export function AddGoalsToProjectSheet({
       `${goalLabel(goal)} ${goalTypeLabel(goal)}`.toLowerCase().includes(query)
   )
   // Unit groups keep first-appearance order, type groups the fixed goal-type order (Rank first, as
-  // on the Goals page); each keeps the incoming (global-priority) row order.
+  // on the Goals page, with Machine of War levelling goals under it); each keeps the incoming
+  // (global-priority) row order.
   const groupKey = (goal: GoalDetail) =>
     group === "unit"
       ? `${goal.entityType}:${goal.entityId}`
       : group === "type"
-        ? goal.goalType
+        ? goalTypeGroupKey(goal)
         : "all"
   const firstSeen = [...new Set(visibleGoals.map(groupKey))]
   const groupKeys =
@@ -236,7 +239,9 @@ export function AddGoalsToProjectSheet({
           : group === "unit"
             ? goalLabel(first)
             : group === "type"
-              ? goalTypeLabel(first)
+              ? typeGroupHasMows(key, rows)
+                ? t("goals.filters.groupRankAndMows")
+                : t(`goals.create.goalTypes.${goalTypeGroupKey(first)}`)
               : null,
     }
   })

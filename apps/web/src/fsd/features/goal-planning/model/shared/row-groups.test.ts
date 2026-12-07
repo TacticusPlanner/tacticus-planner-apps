@@ -45,6 +45,22 @@ describe("groupRows", () => {
     ])
   })
 
+  it("groups a Machine of War's Ability goal under Rank, keeping character abilities apart", () => {
+    const rank = row({ goalId: "goal-1" })
+    const characterAbility = row({ goalId: "goal-2", goalType: "Ability" })
+    const mowAbility = row({
+      goalId: "goal-3",
+      entityType: "Mow",
+      entityId: "mow1",
+      goalType: "Ability",
+    })
+
+    expect(groupRows([mowAbility, characterAbility, rank], "type")).toEqual([
+      { key: "Rank", dimension: "type", rows: [mowAbility, rank] },
+      { key: "Ability", dimension: "type", rows: [characterAbility] },
+    ])
+  })
+
   it("distinguishes a Character from a Mow sharing an entity id", () => {
     const character = row({ goalId: "goal-1" })
     const mow = row({ goalId: "goal-2", entityType: "Mow" })

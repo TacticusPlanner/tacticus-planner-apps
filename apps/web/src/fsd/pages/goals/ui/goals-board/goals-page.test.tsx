@@ -882,6 +882,35 @@ describe("GoalsPage", () => {
     ).toBeTruthy()
   })
 
+  it("lists a Machine of War's Ability goal under Rank and Machines of War", async () => {
+    writePreference(storedPreference("goals", "group"), "type")
+    listGoals.mockResolvedValue({
+      goals: [
+        activeGoal,
+        { ...activeGoal, goalId: "goal-2", goalType: "Ability" },
+        {
+          ...activeGoal,
+          goalId: "goal-3",
+          entityType: "Mow",
+          entityId: "mow1",
+          goalType: "Ability",
+        },
+      ],
+    })
+    renderPage()
+
+    expect(
+      await screen.findByRole("button", {
+        name: "Rank and Machines of War 2 goals",
+      })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Ability 1 goal" })
+    ).toBeInTheDocument()
+
+    writePreference(storedPreference("goals", "group"), undefined)
+  })
+
   it("collapses a goal type section and remembers it", async () => {
     writePreference(storedPreference("goals", "group"), "type")
     listGoals.mockResolvedValue({

@@ -7,8 +7,10 @@ import {
   GoalGroupBy,
   GoalSort,
   StatusFilterSelect,
+  goalTypeGroupKey,
   isGoalGroupValue,
   isGoalSortValue,
+  typeGroupHasMows,
 } from "@/entities/goal"
 import {
   MobileReorderBar,
@@ -728,7 +730,9 @@ export function GoalsPage() {
               title={
                 rowGroup.dimension === "unit"
                   ? getEntityName(firstRow.entityType, firstRow.entityId)
-                  : t(`goals.create.goalTypes.${firstRow.goalType}`)
+                  : typeGroupHasMows(rowGroup.key, rowGroup.rows)
+                    ? t("goals.filters.groupRankAndMows")
+                    : t(`goals.create.goalTypes.${goalTypeGroupKey(firstRow)}`)
               }
             >
               {list}

@@ -2104,6 +2104,7 @@
       "groupNone": "Aucun regroupement",
       "groupByType": "Regrouper par type",
       "groupByUnit": "Regrouper par unité",
+      "groupRankAndMows": "Rang et Machines de guerre",
       "reachedIndicatorLabel": "Des objectifs atteints attendent d'être consultés",
       "statusFilterLabel": "Filtre de statut des objectifs",
       "projectFilterLabel": "Filtre de projet des objectifs",

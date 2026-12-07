@@ -359,6 +359,22 @@ A stored grouping value that is no longer offered SHALL fall back to None.
 - **WHEN** the user presses Sort by priority in the notice above the list
 - **THEN** Sort reads Priority, the notice goes away and drag handles return
 
+### Requirement: Group by type lists Machine of War levelling with Rank
+
+Under Group by Type, on Goals and in a project's Manage goals sheet, a Machine of War's Ability goal SHALL be listed in the Rank section, as V1 did, and a Character's Ability goal SHALL stay in the Ability section. The Rank section's heading SHALL read "Rank and Machines of War" while it holds at least one Machine of War goal, and "Rank" otherwise.
+
+#### Scenario: A Machine of War's Ability goal joins Rank
+
+- **GIVEN** Group by Type and goals: a Character Rank goal, a Character Ability goal and a Machine of War Ability goal
+- **WHEN** Goals renders
+- **THEN** a section headed "Rank and Machines of War" holds the Rank goal and the Machine of War goal, and the Ability section holds only the Character's Ability goal
+
+#### Scenario: The Rank heading stays plain without a Machine of War
+
+- **GIVEN** Group by Type and only Character goals
+- **WHEN** Goals renders
+- **THEN** the Rank section is headed "Rank"
+
 ### Requirement: Project-aware pages share one remembered project selection
 
 Insights, Schedule and every Dailies page that offers the project selector (Raids, HSE, HRE, Event shop) SHALL share one project selection, defaulting to "All goals". Choosing or clearing a project on one of them SHALL apply on all. The choice SHALL be kept per browser across reloads, as account data that sign-out removes, and SHALL NOT follow the Goals page's project scope. No project SHALL be pre-selected for its type or status, including Default.
