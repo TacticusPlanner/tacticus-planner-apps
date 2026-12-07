@@ -352,6 +352,62 @@ describe("upgrade recommendations", () => {
       farmingDays: () => days,
     })
     expect(result.recommendations).toEqual([])
+    expect(result.stop).toMatchObject({
+      kind: "exhausted",
+      lastRun: 3,
+      unestimatedUnits: 0,
+      noGainUnits: 0,
+    })
+    expect(
+      result.stop.kind === "exhausted" && result.stop.lateUnits
+    ).toBeGreaterThan(0)
+  })
+
+  it("counts units left out because their farming time can't be estimated", () => {
+    const inputs = planInputs()
+    const result = recommendUpgradesNow({
+      ...base,
+      inputs,
+      evaluator: createPlanEvaluator(inputs, economy),
+      targetPoints: Number.POSITIVE_INFINITY,
+      farmingDays: () => null,
+    })
+    expect(result.recommendations).toEqual([])
+    expect(result.stop).toMatchObject({ kind: "exhausted", lateUnits: 0 })
+    expect(
+      result.stop.kind === "exhausted" && result.stop.unestimatedUnits
+    ).toBeGreaterThan(0)
+  })
+
+  it("says it stopped at the cap", () => {
+    const inputs = planInputs()
+    const result = recommendUpgradesNow({
+      ...base,
+      inputs,
+      evaluator: createPlanEvaluator(inputs, economy),
+      targetPoints: Number.POSITIVE_INFINITY,
+      farmingDays: () => 1,
+      cap: 1,
+    })
+    expect(result.recommendations).toHaveLength(1)
+    expect(result.stop).toEqual({ kind: "cap", cap: 1 })
+  })
+
+  it("drops steps ready after the horizon run starts as too late", () => {
+    const inputs = planInputs()
+    const result = recommendUpgradesNow({
+      ...base,
+      inputs,
+      evaluator: createPlanEvaluator(inputs, economy, NO_TEAM_ADJUSTMENTS, 2),
+      targetPoints: Number.POSITIVE_INFINITY,
+      farmingDays: () => 1,
+      horizon: 2,
+    })
+    expect(result.recommendations).toEqual([])
+    expect(result.stop).toMatchObject({ kind: "exhausted", lastRun: 2 })
+    expect(
+      result.stop.kind === "exhausted" && result.stop.lateUnits
+    ).toBeGreaterThan(0)
   })
 
   it("stops once the target is within the ceiling", () => {
@@ -364,6 +420,7 @@ describe("upgrade recommendations", () => {
       farmingDays: () => 1,
     })
     expect(result.recommendations).toEqual([])
+    expect(result.stop).toEqual({ kind: "target" })
   })
 })
 

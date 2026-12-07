@@ -722,6 +722,19 @@ describe("PlanWizard", () => {
     ).toHaveAttribute("href", "/my-game/onslaught")
   })
 
+  it("says why the upgrades stop short of a target out of reach", async () => {
+    renderWizard()
+    await userEvent.click(screen.getByTestId("plan-wizard-horizon-3"))
+    await searchOver()
+    await userEvent.click(
+      screen.getAllByTestId("plan-wizard-target-option").at(-1)!
+    )
+    await next()
+    expect(
+      screen.getByTestId("plan-wizard-upgrades-shortfall")
+    ).toHaveTextContent("No other upgrade adds points by the end of run 3.")
+  })
+
   it("shows no Onslaught notice when nothing was left out", async () => {
     renderWizard()
     await userEvent.click(screen.getByTestId("plan-wizard-horizon-3"))

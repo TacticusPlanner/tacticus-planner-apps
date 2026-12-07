@@ -26,7 +26,10 @@ import { PLAN_LANE_IDS, planRuns } from "./plan-inputs"
 import type { PlanEconomy, PlanInputs } from "./plan-inputs"
 import type { DraftTeam } from "./plan-teams"
 import { chosenFrom, recommendUpgrades } from "./plan-upgrades"
-import type { UpgradeRecommendation } from "./plan-upgrades"
+import type {
+  RecommendUpgradesStop,
+  UpgradeRecommendation,
+} from "./plan-upgrades"
 import { browserSliceClock, runSliced } from "./run-sliced"
 import type { SlicedRun } from "./run-sliced"
 import { createSearchProgressTracker } from "./search-progress"
@@ -57,10 +60,18 @@ export type RecommendationsState =
   | { status: "estimating" }
   | { status: "unavailable" }
   | {
-      status: "running" | "done"
+      status: "running"
       recommendations: UpgradeRecommendation[]
-      /** The ceiling with every recommendation (the final one once done). */
+      /** The ceiling with every recommendation so far. */
       upgradedCeiling: number
+    }
+  | {
+      status: "done"
+      recommendations: UpgradeRecommendation[]
+      /** The final ceiling with every recommendation. */
+      upgradedCeiling: number
+      /** Why the list ends where it does. */
+      stop: RecommendUpgradesStop
     }
 
 const NO_ALLIANCES: readonly string[] = []
@@ -75,7 +86,8 @@ export const ECONOMY_SETTLE_MS = 400
 function useRecommendations(
   source: ReadySource,
   evaluator: PlanEvaluator,
-  syncedCeiling: number | null
+  syncedCeiling: number | null,
+  horizon: LegendaryEventRun
 ): {
   state: RecommendationsState
   /** Alliances whose Mythic ascensions the search left out for want of a saved Onslaught sector. */
@@ -106,12 +118,14 @@ function useRecommendations(
             stepInGoals(step, goalTargets.get(unitId)),
           masterTotal,
           hordeMultiplier,
+          horizon,
         }),
     }
   }, [
     farming,
     inputs,
     evaluator,
+    horizon,
     syncedCeiling,
     goalTargets,
     masterTotal,
@@ -157,6 +171,7 @@ function useRecommendations(
             status: "done",
             recommendations: result.recommendations,
             upgradedCeiling: result.final.ceiling ?? job.syncedCeiling,
+            stop: result.stop,
           },
         })
       },
@@ -328,7 +343,7 @@ export function usePlanDraft(
     missingOnslaughtAlliances,
     lowerPriority,
     progress: searchProgress,
-  } = useRecommendations(source, evaluator, syncedCeiling)
+  } = useRecommendations(source, evaluator, syncedCeiling, horizon)
   const targets = useMemo(
     () => stepTargets(inputs, planEconomy, horizon),
     [inputs, planEconomy, horizon]

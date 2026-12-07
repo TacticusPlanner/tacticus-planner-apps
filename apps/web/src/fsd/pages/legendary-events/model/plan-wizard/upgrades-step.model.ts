@@ -1,6 +1,9 @@
 import type { LegendaryEventRun } from "@/entities/legendary-event"
 
-import type { UpgradeRecommendation } from "./plan-upgrades"
+import type {
+  RecommendUpgradesStop,
+  UpgradeRecommendation,
+} from "./plan-upgrades"
 
 export interface UpgradeGroup {
   run: LegendaryEventRun
@@ -23,4 +26,36 @@ export function upgradeGroups(
   return [...byRun]
     .toSorted(([a], [b]) => a - b)
     .map(([run, indexes]) => ({ run, indexes }))
+}
+
+/** One reason the recommendations stop short of the target. */
+export type ShortfallReason =
+  | { kind: "late"; count: number; run: LegendaryEventRun }
+  | { kind: "unestimated"; count: number }
+  | { kind: "noGain"; run: LegendaryEventRun }
+  | { kind: "cap"; count: number }
+
+/**
+ * Why the list stops before the target (spec: the list says why it stops short): empty unless the
+ * search is over and even every recommendation leaves the points target out of reach. Units whose
+ * steps would be ready too late come first, then those whose farming time cannot be estimated;
+ * "no other upgrade adds points" only when neither applies.
+ */
+export function shortfallReasons(
+  stop: RecommendUpgradesStop,
+  upgradedCeiling: number,
+  targetPoints: number | null
+): ShortfallReason[] {
+  if (targetPoints === null || upgradedCeiling >= targetPoints) return []
+  if (stop.kind === "cap") return [{ kind: "cap", count: stop.cap }]
+  if (stop.kind !== "exhausted" || stop.lastRun === undefined) return []
+  const reasons: ShortfallReason[] = []
+  if (stop.lateUnits > 0) {
+    reasons.push({ kind: "late", count: stop.lateUnits, run: stop.lastRun })
+  }
+  if (stop.unestimatedUnits > 0) {
+    reasons.push({ kind: "unestimated", count: stop.unestimatedUnits })
+  }
+  if (reasons.length === 0) reasons.push({ kind: "noGain", run: stop.lastRun })
+  return reasons
 }

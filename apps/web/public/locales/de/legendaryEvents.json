@@ -1225,7 +1225,13 @@
       "ceilingNote": "Die Obergrenze jeder Zeile setzt voraus, dass alle Zeilen darüber ausgewählt sind.",
       "onslaughtMissing_one": "Upgrades auf mythische Sterne für {{alliances}}-Einheiten werden ausgelassen: Lege deinen Onslaught-Sektor fest, damit der Planer die Onslaught-Zeit für die mythischen Splitter einrechnen kann.",
       "onslaughtMissing_other": "Upgrades auf mythische Sterne für {{alliances}}-Einheiten werden ausgelassen: Lege deine Onslaught-Sektoren fest, damit der Planer die Onslaught-Zeit für die mythischen Splitter einrechnen kann.",
-      "onslaughtLink": "Onslaught-Fortschritt festlegen"
+      "onslaughtLink": "Onslaught-Fortschritt festlegen",
+      "stopLate_one": "Die Liste endet hier: Die Upgrades von {{count}} weiteren Einheit wären nicht rechtzeitig für Durchlauf {{run}} fertig. Die Fertigstellungstermine summieren sich, weil die Ziele nacheinander gefarmt werden.",
+      "stopLate_other": "Die Liste endet hier: Die Upgrades von {{count}} weiteren Einheiten wären nicht rechtzeitig für Durchlauf {{run}} fertig. Die Fertigstellungstermine summieren sich, weil die Ziele nacheinander gefarmt werden.",
+      "stopUnestimated_one": "Für die Upgrades von {{count}} weiteren Einheit lässt sich die Farmzeit nicht schätzen, daher werden sie ausgelassen.",
+      "stopUnestimated_other": "Für die Upgrades von {{count}} weiteren Einheiten lässt sich die Farmzeit nicht schätzen, daher werden sie ausgelassen.",
+      "stopNoGain": "Kein weiteres Upgrade bringt bis zum Ende von Durchlauf {{run}} Punkte.",
+      "stopCap": "Die Liste endet bei {{count}} Upgrades, mehr empfiehlt ein Plan nicht."
     },
     "teams": {
       "yours": "Deins",
