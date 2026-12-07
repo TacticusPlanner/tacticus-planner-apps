@@ -1,4 +1,6 @@
-import type { LegendaryEventRun } from "@/entities/legendary-event"
+import type { Progression } from "@workspace/game-domain"
+
+import type { LegendaryEventRun, UpgradeStep } from "@/entities/legendary-event"
 
 import type {
   RecommendUpgradesStop,
@@ -83,4 +85,27 @@ export function upgradesVerdict(
   return ceiling >= targetPoints
     ? { kind: "reachable", spare: ceiling - targetPoints }
     : { kind: "short", short: targetPoints - ceiling }
+}
+
+/** How a recommendation reads (spec: recommendations rank units up): the step it ends on ("Rank to
+ *  Gold III", or Unlock alone), and what comes first: Unlock and the ascension the rank needs. */
+export interface RecommendationParts {
+  /** The last step: the rank reached, or Unlock for Unlock alone. */
+  main: UpgradeStep
+  unlocksFirst: boolean
+  /** The progression the rank needs, reached first; null when the rarity already allows it. */
+  ascendsTo: Progression | null
+}
+
+export function recommendationParts(
+  steps: readonly UpgradeStep[]
+): RecommendationParts | null {
+  const main = steps.at(-1)
+  if (!main) return null
+  const ascension = steps.findLast((step) => step.kind === "ascension")
+  return {
+    main,
+    unlocksFirst: main.kind !== "unlock" && steps[0]?.kind === "unlock",
+    ascendsTo: ascension?.kind === "ascension" ? ascension.progression : null,
+  }
 }

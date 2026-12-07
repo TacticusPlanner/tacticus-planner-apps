@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 
+import { rankUpSteps } from "@/entities/legendary-event"
+import type { LegendaryEventRosterUnit } from "@/entities/legendary-event"
+
 import {
+  recommendationParts,
   shortfallReasons,
   upgradeGroups,
   upgradesVerdict,
@@ -89,5 +93,37 @@ describe("shortfallReasons", () => {
     expect(shortfallReasons({ kind: "cap", cap: 12 }, 9000, 12_600)).toEqual([
       { kind: "cap", count: 12 },
     ])
+  })
+})
+
+describe("recommendationParts", () => {
+  const unit: LegendaryEventRosterUnit = {
+    unitId: "ultraTigurius" as LegendaryEventRosterUnit["unitId"],
+    rank: "Gold1",
+    progressionIndex: "Epic:RedOneStar",
+    appliedUpgradeSlots: [],
+  }
+
+  it("reads as the rank reached, with the ascension it needs first", () => {
+    const steps = rankUpSteps(unit, "ultraTigurius", "Uncommon", "Gold3") ?? []
+    expect(recommendationParts(steps)).toMatchObject({
+      main: { kind: "rank", rank: "Gold3" },
+      unlocksFirst: false,
+      ascendsTo: "Legendary:RedThreeStars",
+    })
+  })
+
+  it("says a locked unit unlocks first, and Unlock alone is just Unlock", () => {
+    const steps =
+      rankUpSteps(undefined, "ultraTigurius", "Uncommon", "Stone2") ?? []
+    expect(recommendationParts(steps)).toMatchObject({
+      main: { kind: "rank", rank: "Stone2" },
+      unlocksFirst: true,
+      ascendsTo: null,
+    })
+    expect(recommendationParts(steps.slice(0, 1))).toMatchObject({
+      main: { kind: "unlock" },
+      unlocksFirst: false,
+    })
   })
 })

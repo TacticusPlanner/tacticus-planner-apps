@@ -9,11 +9,13 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { useGoalLabels } from "@/features/legendary-event-goals"
+import type { GoalLabels } from "@/features/legendary-event-goals"
 import { EntityIcon } from "@/shared/ui"
 
-import type { LegendaryEventRun } from "@/entities/legendary-event"
+import type { LegendaryEventRun, UpgradeStep } from "@/entities/legendary-event"
 
 import {
+  recommendationParts,
   shortfallReasons,
   upgradeGroups,
   upgradesVerdict,
@@ -214,13 +216,13 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
                         <span className="truncate font-medium">
                           {draft.inputs.nameOf(recommendation.unitId)}
                         </span>
-                        <span className="text-sm">
-                          {recommendation.steps
-                            .map((step) => labels.step(step))
-                            .join(" → ")}
-                        </span>
+                        <RecommendationSteps
+                          steps={recommendation.steps}
+                          labels={labels}
+                        />
                         <span className="text-xs text-muted-foreground">
-                          {t("planWizard.upgrades.ready", {
+                          {t("planWizard.upgrades.readyAfter", {
+                            count: Math.ceil(recommendation.farmingDays),
                             date: formatShortDate(
                               recommendation.readyMs,
                               dateLocale
@@ -378,6 +380,42 @@ function PlanAnywayNotice({
         {t("planWizard.upgrades.anyway.off")}
       </Button>
     </div>
+  )
+}
+
+/** A recommendation's rank ("Rank to Gold III"), then what comes first: Unlock and the ascension
+ *  the rank needs (spec: recommendations rank units up). */
+function RecommendationSteps({
+  steps,
+  labels,
+}: {
+  steps: readonly UpgradeStep[]
+  labels: GoalLabels
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const parts = recommendationParts(steps)
+  if (!parts) return null
+  const ascension = parts.ascendsTo ? labels.progression(parts.ascendsTo) : null
+  const first =
+    parts.unlocksFirst && ascension
+      ? t("planWizard.upgrades.unlocksAndAscendsFirst", { target: ascension })
+      : parts.unlocksFirst
+        ? t("planWizard.upgrades.unlocksFirst")
+        : ascension
+          ? t("planWizard.upgrades.ascendsFirst", { target: ascension })
+          : null
+  return (
+    <>
+      <span className="text-sm">{labels.step(parts.main)}</span>
+      {first ? (
+        <span
+          className="text-xs text-muted-foreground"
+          data-testid="plan-wizard-upgrade-first"
+        >
+          {first}
+        </span>
+      ) : null}
+    </>
   )
 }
 

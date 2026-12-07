@@ -4,7 +4,7 @@ export {
   prefillGoalType,
   stepInGoals,
 } from "./model/create-goal-prefill"
-export { useGoalLabels } from "./model/use-goal-labels"
+export { useGoalLabels, type GoalLabels } from "./model/use-goal-labels"
 export {
   buildUpgradeImpactState,
   type UpgradeImpactState,

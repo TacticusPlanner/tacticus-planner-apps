@@ -1,6 +1,9 @@
+import { firstRank, rankIndex, rankOrder } from "@workspace/game-domain"
+
 import {
   nextUpgradeSteps,
   objectivesSatisfied,
+  rankUpSteps,
   unitEffectivePower,
   unitLanePotential,
 } from "@/entities/legendary-event"
@@ -22,10 +25,13 @@ const READY_FOR_EVERY_RUN = Number.NEGATIVE_INFINITY
 
 /** Upgrade goals one plan recommends at most (design D4). */
 const MAX_PLAN_UPGRADES = 12
-/** Steps one recommendation chains at most (one step alone rarely moves a team a battle). */
-const MAX_CHAIN_STEPS = 3
-/** Steps all of a unit's recommendations hold at most. */
-const MAX_STEPS_PER_UNIT = 6
+/** Ranks one recommendation adds at most (one rank alone rarely moves a team a battle). */
+const MAX_CHAIN_RANKS = 3
+/** Ranks all of a unit's recommendations add at most. */
+const MAX_RANKS_PER_UNIT = 6
+
+const ranksIn = (steps: readonly UpgradeStep[]) =>
+  steps.filter((step) => step.kind === "rank").length
 
 /** A run's projected roster; empty when there is no run or no roster for it. */
 function rosterAt(
@@ -185,9 +191,8 @@ interface Scored {
 
 /**
  * Upgrade recommendations (spec: upgrade recommendations close the shortfall; design D4), one
- * round per `next()`: each round scores every chain of one to three next steps of each candidate
- * unit, on top of the steps
- * already chosen, by the ceiling it adds divided by its farming days, drops steps ready after the
+ * round per `next()`: each round scores every rank-up of one to three ranks of each candidate
+ * unit (with the ascension the rank needs, `rankChains`), on top of the steps already chosen, by the ceiling it adds divided by its farming days, drops steps ready after the
  * horizon run starts, and takes the best (ties: master table total, horde multiplier, name).
  * Recommendations queue: each is ready after the farming days of every earlier one. Stops at the
  * target, when nothing gains, or at the cap, and says which (`stop`). A generator that yields after every candidate chain and
@@ -244,18 +249,19 @@ export function* recommendUpgrades(
         cap,
       }
       const earlier = stepsByUnit.get(unitId) ?? []
-      if (earlier.length >= MAX_STEPS_PER_UNIT) continue
+      const ranksLeft = MAX_RANKS_PER_UNIT - ranksIn(earlier)
+      if (ranksLeft <= 0) continue
       const before =
         earlier.length === 0 ? 0 : input.farmingDays(unitId, earlier)
       if (before === null) {
         drop(unitId, "unestimated")
         continue
       }
-      for (const steps of stepChains(
+      for (const steps of rankChains(
         unitState(unitId),
         unitId,
         inputs,
-        MAX_STEPS_PER_UNIT - earlier.length
+        ranksLeft
       )) {
         const candidate = scoreChain({
           input,
@@ -414,36 +420,29 @@ function scoreChain({
   }
 }
 
-/** Every chain of one to `MAX_CHAIN_STEPS` next steps from a unit's state, one per state reached
- *  (rank and ascension commute: the cheaper order is the farming estimate's concern). */
-function stepChains(
+/** A unit's candidate chains (spec: recommendations rank units up): one to `MAX_CHAIN_RANKS` ranks
+ *  up from its state, each with the ascension that rank needs (`rankUpSteps`); a locked unit also
+ *  has Unlock alone. Star promotions are never a candidate on their own: a rank adds far more power
+ *  than a star, and the ascension a rank needs rides along with it. */
+function rankChains(
   unit: LegendaryEventRosterUnit | undefined,
   unitId: string,
   inputs: Pick<PlanInputs, "initialRarityOf">,
-  stepsLeft: number
+  ranksLeft: number
 ): UpgradeStep[][] {
-  const chains = new Map<string, UpgradeStep[]>()
-  const walk = (
-    state: LegendaryEventRosterUnit | undefined,
-    path: UpgradeStep[]
-  ) => {
-    if (path.length >= Math.min(MAX_CHAIN_STEPS, stepsLeft)) return
-    for (const step of nextUpgradeSteps(
-      state,
-      unitId,
-      inputs.initialRarityOf(unitId)
-    )) {
-      const next = [...path, step]
-      const key = `${step.unit.progressionIndex}:${step.unit.rank}`
-      const existing = chains.get(key)
-      if (!existing || existing.length > next.length) {
-        chains.set(key, next)
-      }
-      walk(step.unit, next)
-    }
+  const initialRarity = inputs.initialRarityOf(unitId)
+  const chains: UpgradeStep[][] = unit
+    ? []
+    : nextUpgradeSteps(undefined, unitId, initialRarity).map((step) => [step])
+  const from = rankIndex(unit?.rank ?? firstRank)
+  for (const rank of rankOrder.slice(
+    from + 1,
+    from + 1 + Math.min(MAX_CHAIN_RANKS, ranksLeft)
+  )) {
+    const steps = rankUpSteps(unit, unitId, initialRarity, rank)
+    if (steps) chains.push(steps)
   }
-  walk(unit, [])
-  return [...chains.values()]
+  return chains
 }
 
 const SCORE_EPSILON = 1e-9
