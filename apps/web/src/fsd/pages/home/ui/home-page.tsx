@@ -1,3 +1,5 @@
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
+
 import { InstallAppCard } from "@/widgets/app-install"
 import { PageContainer } from "@/widgets/page-container"
 import { useAutoStartTourOnce } from "@/shared/tour"
@@ -21,14 +23,17 @@ export function HomePage() {
   useAutoStartTourOnce()
   // Read once: Right now shows the live events, Upcoming events what starts next.
   const events = useHomeEvents()
+  // Phones only: on desktop, Install app lives in navigation search and the account menu.
+  const isMobile = useIsMobile()
 
-  // Mobile stacks in source order (Right now, Daily Raids, Upcoming, Projects, Install, Calendar); from lg the
+  // Mobile stacks in source order (Right now, Daily Raids, Upcoming, Projects, Calendar); from lg the
   // middle row puts Raids, Projects and Upcoming side by side, in that order.
   return (
     <PageContainer data-testid="home-page">
       <V2SurveyBanner />
       <WhatsNewCard />
       <PromoCodeBanners />
+      {isMobile ? <InstallAppCard /> : null}
       <RightNow events={events} />
       <div
         className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3"
@@ -45,9 +50,6 @@ export function HomePage() {
           <ProjectsWidget />
         </div>
       </div>
-      {/* Below the widgets: the card appears only once the browser offers an install prompt,
-          often seconds after load, and above them it pushed the whole page down (layout shift). */}
-      <InstallAppCard />
       <EventsCalendar />
     </PageContainer>
   )
