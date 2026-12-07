@@ -456,6 +456,12 @@ const tiers = (view: ReturnType<typeof buildCollectionView>) =>
     units: section.units.map((entry) => entry.unit.unitId),
   }))
 
+const factionsInOrder = (view: ReturnType<typeof buildCollectionView>) =>
+  view.groups.map((group) => group.factionId)
+const ordered = (
+  factionOrder: CollectionQuery["factionOrder"]
+): CollectionQuery => ({ ...defaultCollectionQuery, factionOrder })
+
 describe("buildCollectionView faction order", () => {
   // The factions dataset's unlock dates (the game's order), as the API serves them.
   const factionRelease = toFactionRelease([
@@ -483,12 +489,6 @@ describe("buildCollectionView faction order", () => {
     { id: "AdeptusAstartes", unlockDateUtc: "2026-05-21T00:00:00Z" },
     { id: "TheLostAndTheDamned", unlockDateUtc: "2026-11-03T00:00:00Z" },
   ])
-  const order = (view: ReturnType<typeof buildCollectionView>) =>
-    view.groups.map((group) => group.factionId)
-  const ordered = (factionOrder: CollectionQuery["factionOrder"]) => ({
-    ...defaultCollectionQuery,
-    factionOrder,
-  })
   // Two Necrons and one Black Legion character owned; Black Legion has the most power.
   const roster = signedIn({
     characters: [
@@ -521,7 +521,7 @@ describe("buildCollectionView faction order", () => {
       defaultCollectionQuery,
       { factionRelease }
     )
-    expect(order(view)).toEqual([
+    expect(factionsInOrder(view)).toEqual([
       "Ultramarines",
       "Necrons",
       "Sisterhood",
@@ -558,8 +558,8 @@ describe("buildCollectionView faction order", () => {
       ordered("release"),
       { factionRelease: partial }
     )
-    expect(order(view).at(0)).toBe("Necrons")
-    expect(order(view).at(-1)).toBe("Ultramarines")
+    expect(factionsInOrder(view).at(0)).toBe("Necrons")
+    expect(factionsInOrder(view).at(-1)).toBe("Ultramarines")
   })
 
   it("orders by units unlocked, most first, then by release date", () => {
@@ -570,7 +570,7 @@ describe("buildCollectionView faction order", () => {
       ordered("unlocked"),
       { factionRelease }
     )
-    expect(order(view).slice(0, 4)).toEqual([
+    expect(factionsInOrder(view).slice(0, 4)).toEqual([
       "Necrons",
       "BlackLegion",
       "Ultramarines",
@@ -587,7 +587,7 @@ describe("buildCollectionView faction order", () => {
       ordered("power"),
       { factionRelease, power }
     )
-    expect(order(view).slice(0, 4)).toEqual([
+    expect(factionsInOrder(view).slice(0, 4)).toEqual([
       "BlackLegion",
       "Necrons",
       "Ultramarines",
@@ -604,7 +604,7 @@ describe("buildCollectionView faction order", () => {
         ordered(factionOrder),
         { factionRelease, power }
       )
-      expect(order(view).slice(0, 3)).toEqual([
+      expect(factionsInOrder(view).slice(0, 3)).toEqual([
         "Ultramarines",
         "Necrons",
         "Sisterhood",
