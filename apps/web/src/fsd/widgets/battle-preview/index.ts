@@ -14,5 +14,4 @@ export {
   CampaignBattleDialog,
   CampaignBattleDialogHost,
 } from "./ui/campaign-battle-dialog"
-export type { CampaignBattleTarget } from "./model/campaign-battle-dialog-store"
 export { EnemyList } from "./ui/enemy-list"

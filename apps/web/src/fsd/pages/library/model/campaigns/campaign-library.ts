@@ -57,7 +57,7 @@ const groupNumber = (groupId: string) =>
   Number(/\d+$/.exec(groupId)?.[0] ?? Number.MAX_SAFE_INTEGER)
 
 /** The URL segment of a campaign (see `CampaignLibraryEntry.slug`). */
-export function campaignSlug(
+function campaignSlug(
   definition: Pick<CampaignDefinitionStorageModel, "groupId" | "releaseType">,
   type: string
 ): string {
@@ -152,11 +152,4 @@ export function battleDrop(
         amount: { min: guaranteed.min, max: guaranteed.max },
       }
     : undefined
-}
-
-/** The enemy factions a campaign fields across its battles, in order of first appearance. */
-export function campaignEnemyFactions(
-  battles: readonly Pick<CampaignBattleStorageModel, "enemiesFactions">[]
-): string[] {
-  return [...new Set(battles.flatMap((battle) => battle.enemiesFactions))]
 }
