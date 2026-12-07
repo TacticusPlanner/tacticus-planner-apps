@@ -5,6 +5,7 @@ import {
   orderRowsByFinishDate,
   orderRowsByGlobalPriority,
   orderRowsByProgress,
+  orderRowsBySort,
 } from "./goal-row-order"
 import type { GoalRow } from "./types"
 
@@ -116,5 +117,37 @@ describe("orderRowsByProgress", () => {
       "a",
       "b",
     ])
+  })
+})
+
+describe("orderRowsBySort", () => {
+  const rows = ["a", "b", "c"].map((goalId) => ({ goalId }) as GoalRow)
+  const sources = {
+    estimates: new Map([
+      ["a", { status: "Estimated", days: 20, firstRaidDay: 0 }],
+      ["b", { status: "Estimated", days: 5, firstRaidDay: 4 }],
+      ["c", { status: "Estimated", days: 10, firstRaidDay: 10 }],
+    ]) as unknown as Parameters<typeof orderRowsBySort>[2]["estimates"],
+    progressOf: (goalId: string) =>
+      ({ kind: "Ascension", ratio: goalId === "c" ? 0.9 : 0.1 }) as never,
+    isReached: (goalId: string) => goalId === "b",
+  }
+  const order = (sort: Parameters<typeof orderRowsBySort>[1]) =>
+    orderRowsBySort(rows, sort, sources).map((r) => r.goalId)
+
+  it("keeps the incoming order for Priority", () => {
+    expect(order("priority")).toEqual(["a", "b", "c"])
+  })
+
+  it("orders by finish day for Finish date", () => {
+    expect(order("finishDate")).toEqual(["b", "c", "a"])
+  })
+
+  it("orders by raid days for Quickest to finish", () => {
+    expect(order("duration")).toEqual(["c", "b", "a"])
+  })
+
+  it("orders by progress for Closest to done, reached goals last", () => {
+    expect(order("progress")).toEqual(["c", "a", "b"])
   })
 })
