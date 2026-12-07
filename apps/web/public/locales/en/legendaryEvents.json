@@ -209,7 +209,11 @@
     "showBest": "Show the best {{count}}",
     "keysHint": "Use the arrow keys to move between units.",
     "showAll": "Show all units (up to {{count}})",
-    "locked": "Locked"
+    "locked": "Locked",
+    "collapseAll": "Collapse unit lists",
+    "expandAll": "Expand unit lists",
+    "hideUnits": "Hide units",
+    "showUnits": "Show units"
   },
   "laneSummary": {
     "title": "Lane summary",
@@ -809,6 +813,14 @@
         "finishes": "done"
       },
       "upNext": "Up next",
+      "columns": {
+        "number": "#",
+        "battle": "Battle",
+        "clears": "Clears",
+        "team": "Team",
+        "points": "Points",
+        "total": "Total"
+      },
       "viewPlan_one": "View the {{count}} planned token",
       "viewPlan_other": "View all {{count}} planned tokens",
       "team": "Show the units of {{team}}",

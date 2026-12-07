@@ -1231,7 +1231,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       expect(card).toHaveAttribute("data-lane", "alpha")
       expect(card).toHaveAttribute("data-battle", "1")
       const upNext = screen.getByTestId("next-token-up-next")
-      expect(within(upNext).getAllByTestId("token-plan-row")).toHaveLength(2)
+      expect(within(upNext).getAllByTestId("up-next-row")).toHaveLength(2)
 
       act(() => {
         fireEvent.click(within(upNext).getByTestId("next-token-view-plan"))

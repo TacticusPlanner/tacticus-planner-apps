@@ -209,7 +209,11 @@
     "showBest": "Afficher les {{count}} meilleures",
     "keysHint": "Utilisez les flèches pour passer d’une unité à l’autre.",
     "showAll": "Afficher toutes les unités (jusqu'à {{count}})",
-    "locked": "Verrouillée"
+    "locked": "Verrouillée",
+    "collapseAll": "Replier les listes d'unités",
+    "expandAll": "Déplier les listes d'unités",
+    "hideUnits": "Masquer les unités",
+    "showUnits": "Afficher les unités"
   },
   "laneSummary": {
     "title": "Résumé des voies",
@@ -809,6 +813,14 @@
         "finishes": "terminée"
       },
       "upNext": "Ensuite",
+      "columns": {
+        "number": "#",
+        "battle": "Combat",
+        "clears": "Remplit",
+        "team": "Équipe",
+        "points": "Points",
+        "total": "Total"
+      },
       "viewPlan_one": "Voir le {{count}} jeton prévu",
       "viewPlan_other": "Voir les {{count}} jetons prévus",
       "team": "Voir les unités de {{team}}",

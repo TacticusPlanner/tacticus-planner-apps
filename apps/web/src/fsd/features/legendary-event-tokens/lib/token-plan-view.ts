@@ -564,7 +564,7 @@ export function nextTokenCardState(
 }
 
 /** How many planned tokens the Next token card lists after the next one. */
-const UP_NEXT_COUNT = 4
+const UP_NEXT_COUNT = 5
 
 /** The planned tokens after the next one, in plan order with their plan indexes (the next token is
  *  not always the plan's first; the ones it skipped are not up next). */
