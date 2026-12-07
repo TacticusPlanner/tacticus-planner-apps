@@ -291,7 +291,7 @@ export function usePlanSource(eventId: string): PlanSource {
       },
     }
   }
-  if (event.status === "ready" && !event.data && event.catalogSynced) {
+  if (event.status === "ready" && event.missing) {
     return { status: "missing" }
   }
   if (!eventData || !event.lifecycle) return { status: "loading" }

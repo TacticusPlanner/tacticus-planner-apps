@@ -64,7 +64,7 @@ vi.mock("@/entities/legendary-event", async (importOriginal) => ({
     nowMs: 0,
     // Re-derived every render, as the minute tick does.
     lifecycle: { state: "active", runStartMs: 1, runEndMs: 2 },
-    catalogSynced: true,
+    missing: false,
   }),
   useLegendaryEvents: () => read(EVENTS),
   useLegendaryEventProgress: () => read(progress),

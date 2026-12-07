@@ -468,6 +468,34 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     )
   })
 
+  it("opens a Teams deep link whose event arrives with the first catalog sync", async () => {
+    await resetTestDatabases()
+    await seedCatalog({ lres: false })
+    await seedPlayerData({ characters: roster })
+    const { queryClient } = renderPage("/legendary-events/astarLysander/teams")
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)))
+    expect(screen.getByTestId("legendary-event-loading")).toBeInTheDocument()
+
+    // The first sync stores the events. Its composite reads (the synced flag) refresh before the
+    // events read does, which still holds its pre-sync (empty) value: the page keeps loading.
+    await seedCatalog()
+    await act(() =>
+      queryClient.invalidateQueries({ queryKey: ["local", "composite"] })
+    )
+    expect(screen.getByTestId("legendary-event-loading")).toBeInTheDocument()
+    expect(screen.queryByTestId("hub")).toBeNull()
+
+    await act(() =>
+      queryClient.invalidateQueries({ queryKey: ["local", "catalog"] })
+    )
+    expect(
+      await screen.findByTestId("legendary-event-teams-tab")
+    ).toBeInTheDocument()
+    expect(screen.getByTestId("current-path")).toHaveTextContent(
+      /^\/legendary-events\/astarLysander\/teams$/
+    )
+  })
+
   it("shows the Event board on Teams, each lane with its figures and Teams section, then one leaderboard", async () => {
     renderPage("/legendary-events/astarLysander")
     await runReady()
