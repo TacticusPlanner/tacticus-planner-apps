@@ -39,6 +39,7 @@ import {
   InstallAppDialog,
   useAppInstall,
   useInstallGuide,
+  useInstallGuideRequest,
 } from "@/widgets/app-install"
 import { useCurrentUser } from "@/entities/account"
 import {
@@ -131,6 +132,8 @@ export function AuthControl() {
   })
   const install = useAppInstall()
   const installGuide = useInstallGuide("accountMenu", install)
+  // Navigation search's Install app action opens the same guide as the account menu's row.
+  useInstallGuideRequest(() => installGuide.openGuide("search"))
   const handleSignOut = () => {
     if (!account) return
     void signOut(instance, account.homeAccountId).catch((error: unknown) => {

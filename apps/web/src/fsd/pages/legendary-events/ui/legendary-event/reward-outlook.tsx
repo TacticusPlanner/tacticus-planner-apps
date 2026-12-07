@@ -79,6 +79,17 @@ function OutlookBody({
       testId: "reward-outlook-complete",
       text: t("outlook.fullyAscended"),
     })
+    if (projection.ladderLeft && projection.ladderLeft.chests > 0) {
+      lines.push({
+        testId: "reward-outlook-ladder-left",
+        icon: "chests",
+        text: t("outlook.ladderLeft", {
+          count: projection.ladderLeft.chests,
+          chests: number.format(projection.ladderLeft.chests),
+          shards: number.format(projection.ladderLeft.shards),
+        }),
+      })
+    }
   } else if (!compact) {
     lines.push({
       testId: "reward-outlook-next",

@@ -17,6 +17,7 @@ import { EntityIcon, IconLine } from "@/shared/ui"
 
 import type { MilestoneGap } from "../lib/milestone-push"
 import type { RunForecast } from "../lib/run-forecast"
+import { usePastLastStepText } from "../model/use-past-last-step-text"
 import type { TokenPlanView } from "../lib/token-plan-view"
 import { MilestoneGapSection } from "./milestone-gap"
 import type { OpenTeamsHandler } from "./next-token-card"
@@ -151,13 +152,16 @@ export function RunForecastSection({
 /** "By the end of run N: …", or "By the end of the next run: …" when the run is unknown. */
 function ForecastHeader({ last }: { last: RunForecast }) {
   const { t, i18n } = useTranslation("legendaryEvents")
+  const pastText = usePastLastStepText()
   const number = numberFormat(i18n.language)
   const unknown = last.supply.unknownRun
   const points = number.format(last.endingPoints)
   if (last.next.step === "fullyAscended") {
-    return unknown
+    const header = unknown
       ? t("tokenPlan.forecast.headerAllStepsUnknown", { points })
       : t("tokenPlan.forecast.headerAllSteps", { run: last.run, points })
+    const past = pastText(last.pastLastStep)
+    return past ? `${header} · ${past}` : header
   }
   const step = t(`outlook.steps.${last.next.step}`)
   const shards = number.format(last.shardsMissing)
@@ -251,6 +255,7 @@ function RunSummary({ run }: { run: RunForecast }) {
  *  steps it reaches with the next one. */
 function RunDetails({ run }: { run: RunForecast }) {
   const { t, i18n } = useTranslation("legendaryEvents")
+  const pastText = usePastLastStepText()
   const number = numberFormat(i18n.language)
   const { supply } = run
   const tokenParts = [
@@ -270,9 +275,12 @@ function RunDetails({ run }: { run: RunForecast }) {
   const steps = run.stepsReached
     .map((step) => t(`outlook.steps.${step}`))
     .join(", ")
+  const past = pastText(run.pastLastStep)
   const next =
     run.next.step === "fullyAscended"
-      ? t("tokenPlan.forecast.allSteps")
+      ? past
+        ? `${t("tokenPlan.forecast.allSteps")} · ${past}`
+        : t("tokenPlan.forecast.allSteps")
       : t("tokenPlan.forecast.next", {
           step: t(`outlook.steps.${run.next.step}`),
           shards: number.format(run.shardsMissing),

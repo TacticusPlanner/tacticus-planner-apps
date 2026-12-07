@@ -372,6 +372,17 @@ describe("projectRewards", () => {
     expect(projection.chests).toBeNull()
     expect(projection.currency).toBeNull()
     expect(projection.points).toBeNull()
+    // Uthar's ladder has 54 chests and 10 are claimed: 44 left at 25 shards each.
+    expect(projection.ladderLeft).toEqual({ chests: 44, shards: 1100 })
+  })
+
+  it("reports no chests left once the ladder is fully claimed", () => {
+    const projection = projectRewards({
+      ...utharExample,
+      progress: synced({ currentShards: 1350, currentClaimedChestIndex: 54 }),
+    })
+
+    expect(projection.ladderLeft).toEqual({ chests: 0, shards: 0 })
   })
 
   it("moves to the next step once a threshold is held", () => {
@@ -590,6 +601,11 @@ describe("projectRewards: resolved runs and the unit's step", () => {
 
     expect(projection.goal).toEqual({ step: "fullyAscended" })
     expect(projection.chests).toBeNull()
+    expect(projection.ladderLeft).toEqual({ chests: 44, shards: 1100 })
+  })
+
+  it("leaves the ladder figures out while a step is missing", () => {
+    expect(projectRewards(utharExample).ladderLeft).toBeNull()
   })
 })
 

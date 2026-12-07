@@ -246,6 +246,79 @@ describe("forecastRuns", () => {
     })
   })
 
+  describe("past the last step", () => {
+    /** Uthar with 840 currency in hand: chests 11 (260), 12 (280) and 13 (300) open at once. */
+    const openThree = (
+      overrides: Partial<NonNullable<ForecastInput["progress"]>>,
+      fromStep: ForecastInput["fromStep"] = "unlock"
+    ) =>
+      forecastRuns(
+        worked({
+          progress: {
+            ...worked().progress!,
+            currentCurrency: 840,
+            ...overrides,
+          },
+          fromStep,
+          tokens: [],
+          runs: NO_RUN_INPUTS,
+        })
+      ).runs
+
+    it("counts the chests opened after Two blue stars is reached mid-run", () => {
+      // 1,250 shards: chest 11 → 1,275, chest 12 → 1,300 (Two blue stars at 1,300 from Unlock),
+      // chest 13 → 1,325, the one chest past it.
+      const [run1, run2, run3] = openThree({ currentShards: 1250 })
+
+      expect(run1?.pastLastStep).toBeNull()
+      expect(run2).toMatchObject({
+        chestsOpened: 3,
+        endingShards: 1325,
+        next: { step: "fullyAscended" },
+        pastLastStep: { chests: 1, shards: 25 },
+      })
+      // Nothing opens in run 3: the figures carry over.
+      expect(run3?.pastLastStep).toEqual({ chests: 1, shards: 25 })
+    })
+
+    it("counts every chest for a unit already at two blue stars", () => {
+      const [run1, run2] = openThree({ currentShards: 0 }, "fullyAscended")
+
+      expect(run1?.pastLastStep).toEqual({ chests: 0, shards: 0 })
+      expect(run2?.pastLastStep).toEqual({ chests: 3, shards: 75 })
+    })
+
+    it("counts the shards held above the threshold, not only whole chests", () => {
+      // An owned unit at Legendary:RedThreeStars: four stars on to two blue stars is 900 shards.
+      // 885 + 25 = 910 crosses it with 10 over; the next two chests are past it.
+      const run2 = openThree({ currentShards: 885 }, "fourStars")[1]
+
+      expect(run2?.pastLastStep).toEqual({ chests: 2, shards: 60 })
+    })
+
+    it("stops at the end of the chest ladder", () => {
+      // Chests 53 and 54 (1,500 each) are the last two on Uthar's ladder.
+      const run2 = forecastRuns(
+        worked({
+          progress: {
+            ...worked().progress!,
+            currentClaimedChestIndex: 52,
+            currentCurrency: 10_000,
+          },
+          fromStep: "fullyAscended",
+          tokens: [],
+          runs: NO_RUN_INPUTS,
+        })
+      ).runs[1]
+
+      expect(run2).toMatchObject({
+        chestsOpened: 2,
+        chestsClaimed: 54,
+        pastLastStep: { chests: 2, shards: 300 },
+      })
+    })
+  })
+
   it("counts steps from the owned unit's next step (Uthar at Legendary:RedThreeStars)", () => {
     // Uthar between runs, unit owned: 25 shards toward 4 stars (120), 17 chests claimed, 60 in hand.
     const { runs, markers } = forecastRuns(

@@ -19,6 +19,8 @@ export {
 export { RunForecastSection } from "./ui/run-forecast"
 export { MilestoneGapSection } from "./ui/milestone-gap"
 export { currentRunOutlook } from "./lib/current-run-outlook"
+export { usePastLastStepText } from "./model/use-past-last-step-text"
+export type { RunForecast } from "./lib/run-forecast"
 export {
   buildTokenPlanView,
   type TokenPlanMissionsSource,
