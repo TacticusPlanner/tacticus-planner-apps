@@ -61,7 +61,7 @@ Multiple Ability goals of one unit SHALL claim each ability-level transition onc
 
 ### Requirement: A milestone shows its range from the previous milestone
 
-A goal row's displayed range start SHALL be the end of the nearest in-flight goal of the same unit and type that has higher priority and ends below it, or the unit's live progression when none does. A goal whose plan demand is zero because a higher-priority sibling covers it SHALL show a note naming that sibling. Display only: the stored start is not changed.
+A goal row's displayed range start SHALL be the end of the nearest active goal of the same unit and type that has higher priority and ends below it, or the unit's live progression when none does. A goal whose plan demand is zero because a higher-priority active sibling covers it SHALL show a note naming that sibling. Paused siblings SHALL NOT shape another goal's range or note. Display only: the stored start is not changed.
 
 #### Scenario: Ladder range labels
 
@@ -74,3 +74,10 @@ A goal row's displayed range start SHALL be the end of the nearest in-flight goa
 - **GIVEN** Adamantine1 precedes Diamond3 for Ragnar
 - **WHEN** the list renders
 - **THEN** the Diamond3 row shows no remaining demand and a note that the Adamantine1 goal covers it
+
+#### Scenario: Paused milestone left out of the ladder
+
+- **GIVEN** Ragnar at Stone1 has Rank goals Diamond1 (priority 1, paused) and Diamond3 (priority 2, active)
+- **WHEN** the list renders
+- **THEN** the Diamond3 row reads Stone1 → Diamond3, matching its plan estimate, and a paused higher goal never marks it as covered
+- **AND** if instead Diamond1 is active and Diamond3 is paused, the Diamond3 row still reads Diamond1 → Diamond3
