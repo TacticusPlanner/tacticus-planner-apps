@@ -1,10 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 
-import {
-  createSearchProgressTracker,
-  estimateRemainingMs,
-  remainingTime,
-} from "./search-progress"
+import { createSearchProgressTracker } from "./search-progress"
 
 const step = (fraction: number, round = 1) => ({
   kind: "progress" as const,
@@ -13,26 +9,8 @@ const step = (fraction: number, round = 1) => ({
   cap: 12,
 })
 
-describe("estimateRemainingMs", () => {
-  it("scales the elapsed time by the share left", () => {
-    expect(estimateRemainingMs(0.25, 1000)).toBe(3000)
-  })
-  it("is null too early to tell and once done", () => {
-    expect(estimateRemainingMs(0.01, 1000)).toBeNull()
-    expect(estimateRemainingMs(1, 1000)).toBeNull()
-  })
-})
-
-describe("remainingTime", () => {
-  it("rounds up to seconds under a minute and minutes above", () => {
-    expect(remainingTime(200)).toEqual({ value: 1, unit: "second" })
-    expect(remainingTime(42_100)).toEqual({ value: 43, unit: "second" })
-    expect(remainingTime(61_000)).toEqual({ value: 2, unit: "minute" })
-  })
-})
-
 describe("createSearchProgressTracker", () => {
-  it("reports progress throttled, and clears when the search stops", () => {
+  it("reports the current upgrade's progress throttled, and clears when the search stops", () => {
     const tracker = createSearchProgressTracker(250)
     const listener = vi.fn()
     tracker.subscribe(listener)
@@ -41,18 +19,15 @@ describe("createSearchProgressTracker", () => {
     expect(tracker.get()).toBeNull()
 
     tracker.start(0)
+    expect(tracker.get()).toEqual({ fraction: 0, round: 1 })
+    tracker.report(step(0.01), 100)
     expect(tracker.get()?.fraction).toBe(0)
-    tracker.report(step(0.1), 100)
-    expect(tracker.get()?.fraction).toBe(0)
-    tracker.report(step(0.25, 4), 1000)
-    expect(tracker.get()).toEqual({
-      fraction: 0.25,
-      round: 4,
-      cap: 12,
-      remainingMs: 3000,
-    })
+    // Upgrade 4 of a 12 cap, half its candidates scored: 3.5 / 12 of the whole cap.
+    tracker.report(step(3.5 / 12, 4), 1000)
+    expect(tracker.get()?.round).toBe(4)
+    expect(tracker.get()?.fraction).toBeCloseTo(0.5, 9)
     tracker.report({ kind: "round", recommendations: [] }, 2000)
-    expect(tracker.get()?.fraction).toBe(0.25)
+    expect(tracker.get()?.round).toBe(4)
     expect(listener).toHaveBeenCalledTimes(2)
 
     tracker.stop()

@@ -16,7 +16,12 @@ import {
   objectivesAddedBySameUnits,
   teamSwaps,
 } from "./plan-evaluator"
-import { MAX_PLAN_TEAMS_PER_LANE, storedDrafts } from "./plan-teams"
+import {
+  MAX_PLAN_TEAMS_PER_LANE,
+  storedDrafts,
+  syncedDepthBelowPlan,
+} from "./plan-teams"
+import type { DraftTeam } from "./plan-teams"
 import {
   allReady,
   chosenFrom,
@@ -27,6 +32,7 @@ import { projectedRosters } from "./plan-inputs"
 import { runSliced } from "./run-sliced"
 import type { SliceClock } from "./run-sliced"
 import { EMPTY_PLAN, NOW_MS, RUN_3_START_MS, planInputs } from "./plan.fixtures"
+import { teamClearEstimate } from "@/entities/legendary-event"
 import type { LegendaryEventTeam } from "@/entities/legendary-event"
 
 const economy = { runs: [], showPaidOptions: false }
@@ -519,5 +525,62 @@ describe("targets and verdicts", () => {
         { step: "blueStar", verdict: { kind: "tooAmbitious", short: 3 } },
       ])
     ).toBe("fiveStars")
+  })
+})
+
+describe("syncedDepthBelowPlan", () => {
+  // Row 15 (Lysander): the wizard's "γ · No Bolter" read 14 of 18 with the ticked Snotflogga upgrade
+  // while the event board, on the synced roster, said battle 14 was out of reach.
+  const inputs = planInputs()
+  const planLane = inputs.lanes[0]!
+  const members = inputs.roster.slice(0, 5).map((unit) => unit.unitId)
+  const synced = teamClearEstimate(
+    members,
+    planLane.battlePowers,
+    new Map(inputs.roster.map((unit) => [unit.unitId as string, unit])),
+    inputs.config
+  )!.depth
+  const team = (fields: Partial<DraftTeam>): DraftTeam => ({
+    key: "alpha:test",
+    laneId: "alpha",
+    storedId: null,
+    name: "",
+    memberUnitIds: members,
+    reserveUnitId: null,
+    objectiveIndexes: [],
+    depthByRun: {},
+    edited: false,
+    ...fields,
+  })
+
+  it("names the synced depth when the ticked upgrades deepen the team", () => {
+    expect(synced).toBeGreaterThan(0)
+    expect(
+      syncedDepthBelowPlan(
+        team({ depthByRun: { 2: synced, 3: synced + 1 } }),
+        [2, 3],
+        planLane,
+        inputs
+      )
+    ).toBe(synced)
+  })
+
+  it("is null when the plan depth is the synced one or the user set the depth", () => {
+    expect(
+      syncedDepthBelowPlan(
+        team({ depthByRun: { 2: synced, 3: synced } }),
+        [2, 3],
+        planLane,
+        inputs
+      )
+    ).toBeNull()
+    expect(
+      syncedDepthBelowPlan(
+        team({ depthByRun: { 2: synced + 2 }, depthOverride: synced + 2 }),
+        [2],
+        planLane,
+        inputs
+      )
+    ).toBeNull()
   })
 })

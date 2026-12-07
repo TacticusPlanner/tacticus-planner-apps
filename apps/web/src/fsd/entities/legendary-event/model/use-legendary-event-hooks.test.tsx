@@ -87,11 +87,12 @@ describe("Legendary Event read hooks", () => {
     const known = renderHook(() => useLegendaryEvent("astarLysander"))
     await waitFor(() => expect(known.result.current.status).toBe("ready"))
     expect(known.result.current.lifecycle).toMatchObject({ state: "active" })
-    expect(known.result.current.catalogSynced).toBe(true)
+    expect(known.result.current.missing).toBe(false)
 
     const unknown = renderHook(() => useLegendaryEvent("notAnEvent"))
-    await waitFor(() => expect(unknown.result.current.status).toBe("ready"))
+    await waitFor(() => expect(unknown.result.current.missing).toBe(true))
     expect(unknown.result.current).toMatchObject({
+      status: "ready",
       data: undefined,
       lifecycle: undefined,
     })
@@ -213,12 +214,36 @@ describe("Legendary Event read hooks", () => {
     await waitFor(() => expect(result.current.status).toBe("error"))
   })
 
-  it("reports whether the catalog has synced for an absent event", async () => {
+  it("does not report an absent event as missing before the catalog has synced", async () => {
     await resetTestDatabases()
     const { result } = renderHook(() => useLegendaryEvent("astarLysander"))
     await waitFor(() => expect(result.current.status).toBe("ready"))
-    expect(result.current).toMatchObject({ data: undefined })
-    expect(result.current.catalogSynced).toBe(false)
+    expect(result.current).toMatchObject({ data: undefined, missing: false })
+  })
+
+  it("does not report the event as missing while the events read still holds its pre-sync value", async () => {
+    await resetTestDatabases()
+    const { result, queryClient } = renderHook(() =>
+      useLegendaryEvent("astarLysander")
+    )
+    await waitFor(() => expect(result.current.status).toBe("ready"))
+
+    // The first sync stores the events; the composite reads refresh before the events read does.
+    await seedGameCatalog({ lres: [lysander] })
+    await act(() =>
+      queryClient.invalidateQueries({ queryKey: ["local", "composite"] })
+    )
+    expect(result.current).toMatchObject({ data: undefined, missing: false })
+
+    await act(() =>
+      queryClient.invalidateQueries({ queryKey: ["local", "catalog", "lres"] })
+    )
+    await waitFor(() =>
+      expect(result.current).toMatchObject({
+        data: { id: "astarLysander" },
+        missing: false,
+      })
+    )
   })
 
   it("reads the sync and progress-observation instants", async () => {

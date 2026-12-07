@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react"
 import type { i18n as I18n } from "i18next"
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -22,12 +23,17 @@ vi.mock("@/shared/analytics", () => ({
 
 let i18n: I18n
 
-function renderList(view: TokenPlanView, isMobile = false) {
+function renderList(
+  view: TokenPlanView,
+  isMobile = false,
+  missionsInput?: ComponentProps<typeof TokenPlanList>["missionsInput"]
+) {
   return render(
     <TokenPlanList
       event={utharEvent}
       eventId="votanUthar"
       isMobile={isMobile}
+      missionsInput={missionsInput}
       view={view}
     />,
     { wrapper: i18nWrapper(i18n) }
@@ -532,6 +538,26 @@ describe("TokenPlanList on another page", () => {
 
       renderList(view)
       expect(screen.getByText("Missions this run")).toBeInTheDocument()
+    })
+
+    it("shows each run's mission inputs in its missions summary", () => {
+      renderList(withMissionOrder(), false, (run) => <p>Tick run {run}</p>)
+      expand()
+      fireEvent.click(screen.getByRole("radio", { name: "Missions" }))
+
+      const summary = screen.getByRole("region", { name: "Missions this run" })
+      expect(
+        within(summary).getByTestId("token-plan-missions-input")
+      ).toHaveTextContent("Tick run 1")
+    })
+
+    it("has no mission inputs where the page gives none", () => {
+      renderList(withMissionOrder())
+      expand()
+      fireEvent.click(screen.getByRole("radio", { name: "Missions" }))
+
+      expect(screen.getByText("Missions this run")).toBeInTheDocument()
+      expect(screen.queryByTestId("token-plan-missions-input")).toBeNull()
     })
 
     it("has no switch without a Missions order", () => {

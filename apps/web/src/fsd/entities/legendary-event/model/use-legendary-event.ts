@@ -1,5 +1,8 @@
 import { useCallback, useMemo } from "react"
-import { hasLegendaryEventsSynced } from "@workspace/game-catalog/queries"
+import {
+  getDatasetRecords,
+  hasLegendaryEventsSynced,
+} from "@workspace/game-catalog/queries"
 
 import { combineReadStates } from "@/shared/lib"
 import { useCatalogDataset } from "@/shared/local-data"
@@ -18,8 +21,19 @@ export type LegendaryEventState = ReadState<LegendaryEvent | undefined> & {
   nowMs: number
   /** The event's lifecycle at `nowMs`, once the event is known. */
   lifecycle: LegendaryEventLifecycle | undefined
-  /** Whether `lres` has synced at least once: an absent event only means "unknown id" once it has. */
-  catalogSynced: boolean
+  /** Whether `lres` has synced and holds no event with this id: the id is unknown. Read apart from
+   *  `data`, in one read of the synced flag and the stored events, so it stays false while `data`
+   *  still holds a read from before the first sync (the two reads refresh separately after it). */
+  missing: boolean
+}
+
+/** Whether the synced `lres` dataset has no event with this id (false before its first sync). A sync
+ *  stores the events and their synced flag in one transaction, so once the flag reads true the
+ *  events read after it are that sync's. */
+async function isLegendaryEventMissing(eventId: string): Promise<boolean> {
+  if (!(await hasLegendaryEventsSynced())) return false
+  const events = await getDatasetRecords("lres")
+  return events.every((event) => event.id !== eventId)
 }
 
 /** One catalog Legendary Event by id (`data` is `undefined` for an unknown id). The host
@@ -35,7 +49,9 @@ export function useLegendaryEvent(eventId: string): LegendaryEventState {
   )
   const state = combineReadStates(
     useCatalogDataset("lres", select),
-    useReadState("lres-synced", hasLegendaryEventsSynced, [])
+    useReadState("lre-missing", () => isLegendaryEventMissing(eventId), [
+      eventId,
+    ])
   )
   const event = state.status === "ready" ? state.data[0] : undefined
   const signatureAt = useCallback(
@@ -52,15 +68,15 @@ export function useLegendaryEvent(eventId: string): LegendaryEventState {
   )
 
   if (state.status !== "ready") {
-    return { ...state, nowMs, lifecycle: undefined, catalogSynced: false }
+    return { ...state, nowMs, lifecycle: undefined, missing: false }
   }
-  const [data, catalogSynced] = state.data
+  const [data, missing] = state.data
   return {
     status: "ready",
     data,
     retry: state.retry,
     nowMs,
     lifecycle,
-    catalogSynced,
+    missing,
   }
 }

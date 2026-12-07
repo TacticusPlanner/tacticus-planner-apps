@@ -116,7 +116,7 @@ The run tab (Current, Next or Last run) SHALL open with a **Next token** card. W
 
 The run tab's Run status names the planned token that reaches the next character step (`legendary-event-run-forecast`).
 
-The tokens up next SHALL be the next four planned tokens after the next one that the run the tokens are spent in next still has (none past its section), so a run with one token left lists none.
+The tokens up next SHALL be the next five planned tokens after the next one that the run the tokens are spent in next still has (none past its section), so a run with one token left lists none.
 
 When there is no next token the card SHALL name what is missing, checked in this order:
 
@@ -288,7 +288,7 @@ Whenever a Missions order exists and the card shows a token, the Next token card
 
 - **GIVEN** a Missions order that puts Alpha battle 2 first and the Next token is Alpha battle 3
 - **WHEN** the user picks Missions on the Next token card
-- **THEN** the card shows Alpha battle 2 with a missions button whose popover marks "Defeat 75 AdMechs" done, the run's mission inputs and four tokens up next, and the Token plan opens in Missions order too
+- **THEN** the card shows Alpha battle 2 with a missions button whose popover marks "Defeat 75 AdMechs" done, the run's mission inputs and five tokens up next, and the Token plan opens in Missions order too
 
 #### Scenario: Setting a mission done from the card
 
@@ -300,7 +300,7 @@ Whenever a Missions order exists and the card shows a token, the Next token card
 
 With a missions source and a token supply, the token plan SHALL also offer a **Missions order**: the same planned tokens, reordered inside each run section so that run's tracked open missions finish as early as possible, while each lane's tokens keep their relative order and tokens no run covers keep their place. Running points, supply slots and forecast markers SHALL follow the new order; each run's points SHALL be unchanged. With no tracked open mission telling tokens apart, the order SHALL equal the points order.
 
-The Token plan list, on the event page and on the plan wizard's Runs and tokens step, SHALL offer a Points / Missions switch whenever a Missions order exists, remembered per device. In Missions order each run section SHALL list its missions grouped by track (Regular missions, then Premium missions only while premium missions are open under Show paid options), each group headed with how many are done, listing its open missions with the token number that finishes each (or the count reached by the end of the run, or "not reached by this plan"), estimates marked, the untracked missions in one line, and the done missions marked Done; each token row SHALL show the missions it moves with their running counts and a line for each mission it finishes.
+The Token plan list, on the event page and on the plan wizard's Runs and tokens step, SHALL offer a Points / Missions switch whenever a Missions order exists, remembered per device. In Missions order each run section SHALL list its missions grouped by track (Regular missions, then Premium missions only while premium missions are open under Show paid options), each group headed with how many are done, listing its open missions with the token number that finishes each (or the count reached by the end of the run, or "not reached by this plan"), estimates marked, the untracked missions in one line, and the done missions marked Done; each token row SHALL show the missions it moves with their running counts and a line for each mission it finishes. On the event page's Plan tab, each run section's missions SHALL end with that run's quick mission inputs (the same ones as the Next token card, their lists closed), so missions can be ticked Done there; the plan wizard's Token plan SHALL NOT show them. The quick mission inputs, on the Plan tab and on the Next token card, SHALL start with a line saying missions are not synced from the game and are ticked there by hand.
 
 #### Scenario: Mission battles first
 
@@ -319,6 +319,12 @@ The Token plan list, on the event page and on the plan wizard's Runs and tokens 
 - **GIVEN** Show paid options is on, the run plans premium missions, and the player ticked one regular mission Done
 - **WHEN** the run section is shown in Missions order
 - **THEN** it shows a Regular missions group headed "1/10 done" with that mission marked Done, and a separate Premium missions group; with Show paid options off only the Regular group shows
+
+#### Scenario: Tick missions from the Plan tab
+
+- **GIVEN** the event page's Plan tab with the Token plan in Missions order and run 2 under way
+- **WHEN** the user opens run 2's Regular missions in its missions summary and picks the second mission
+- **THEN** the line "Missions aren't synced from the game. Tick them here as you finish them." shows above the inputs, the first two regular missions of run 2 are saved Done like the run inputs drawer, and the summary lists them Done
 
 ### Requirement: Next token card reading order
 
@@ -344,3 +350,19 @@ On a phone the Up next and Token plan rows, run section headers and team headers
 - **GIVEN** a phone with a touch pointer
 - **WHEN** the Token plan is expanded
 - **THEN** its run header, team header and rows read at 16px and the team's portraits are 32px
+
+### Requirement: Up next is a table of the next tokens
+
+The Next token card SHALL show the tokens up next as a table (`data-testid="up-next-table"`, labelled by the "Up next" heading), one row per token (`data-testid="up-next-row"`), so the next few battles read as a schedule to follow, like V1 Tokenomics' table. On desktop its columns SHALL be: the token's plan number ("#"), "Battle" ("Alpha · Battle 7", opening the battle info), "Clears" (the icons of the cells it clears, with the Maybe clear flag and, in Missions order, its missions button), "Team" (the team button with its members' portraits at 32px, `portrait-xs`, opening the same team popover as the Next token, then the team name, cut to one line with the full name in a tooltip), "Points" ("+85") and "Total" (the running points). On a phone the table SHALL keep three columns, "#", "Battle" and "Points": the Battle cell holds the battle, then the team button (its portraits overlapping more) and the cleared cells on a second line, and the Points cell holds the points only (the running total stays in the Token plan), so nothing scrolls sideways at 360px. The rows read at the touch size of "Token rows read at touch size on a phone". View full plan stays beside the heading.
+
+#### Scenario: Schedule on the worked example
+
+- **GIVEN** the worked Uthar plan of six tokens on desktop
+- **WHEN** the run tab renders
+- **THEN** the Up next table has the columns #, Battle, Clears, Team, Points and Total and lists the five tokens after the Next token, numbered 2 to 6, each with its team's portraits and name
+
+#### Scenario: Schedule on a phone
+
+- **GIVEN** a 360px wide phone
+- **WHEN** the run tab renders a plan with tokens up next
+- **THEN** the table shows the columns #, Battle and Points, each battle with its team's portraits and cells under it, and nothing scrolls horizontally
