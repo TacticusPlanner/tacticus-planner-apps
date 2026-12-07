@@ -294,6 +294,32 @@ describe("EventsCalendar", () => {
       ).toBe(initialLabel)
     )
   })
+  it("draws a column behind each day of the week and tints today's", async () => {
+    await seedCalendar([
+      {
+        occurrenceId: "occ-lucius",
+        definitionId: "legendary-event",
+        confirmed: true,
+        startUtc: isoDaysFromNow(0),
+        endUtc: isoDaysFromNow(3),
+        parameters: null,
+      },
+    ])
+    render(<EventsCalendar />)
+    await screen.findAllByTestId("event-entry-card")
+
+    const columns = screen.getAllByTestId("events-calendar-day-column")
+    expect(columns).toHaveLength(7)
+    const todayColumns = columns.filter(
+      (column) => column.dataset.today === "true"
+    )
+    expect(todayColumns).toHaveLength(1)
+    const todayHeaderIndex = screen
+      .getAllByTestId("events-calendar-day-header")
+      .findIndex((header) => header.dataset.today === "true")
+    expect(columns[todayHeaderIndex]).toBe(todayColumns[0])
+  })
+
   it("switches to the month view, showing the whole month as weeks", async () => {
     await seedCalendar([
       {
@@ -323,6 +349,11 @@ describe("EventsCalendar", () => {
     const weeks = screen.getAllByTestId("events-calendar-month-week")
     expect(weeks.length).toBeGreaterThanOrEqual(4)
     expect(weeks.length).toBeLessThanOrEqual(6)
+    const columns = screen.getAllByTestId("events-calendar-day-column")
+    expect(columns).toHaveLength(weeks.length * 7)
+    expect(
+      columns.filter((column) => column.dataset.today === "true")
+    ).toHaveLength(1)
     expect(
       screen.getByRole("button", { name: "Next month" })
     ).toBeInTheDocument()

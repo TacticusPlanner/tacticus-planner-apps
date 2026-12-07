@@ -16,7 +16,11 @@ function offsetToCss(offset: number): string {
   return `(${column} * (${columnWidth} + ${GAP_REM}rem) + ${fraction} * ${columnWidth})`
 }
 
-/** One Gantt row: bars span whole day columns, or, in a timed row, sit at their exact start and end. */
+/**
+ * One Gantt row: bars span whole day columns, or, in a timed row, sit at their exact start and end.
+ * Each bar sits on an opaque card-coloured base: the family tints are translucent, and the day columns
+ * drawn behind the lanes must not show through and shift a bar's colour from day to day.
+ */
 export function EventLaneRow({
   lane,
   compact = false,
@@ -44,11 +48,13 @@ export function EventLaneRow({
                 width: `calc(${right} - ${left})`,
               }}
             >
-              <EventBar
-                compact={compact}
-                entry={entry}
-                iconOnly={entry.endOffset - entry.startOffset < 1.5}
-              />
+              <div className="size-full rounded-md bg-card">
+                <EventBar
+                  compact={compact}
+                  entry={entry}
+                  iconOnly={entry.endOffset - entry.startOffset < 1.5}
+                />
+              </div>
             </div>
           )
         })}
@@ -60,7 +66,7 @@ export function EventLaneRow({
     <div className={cn("grid grid-cols-7 gap-2", height)}>
       {lane.entries.map((entry) => (
         <div
-          className="min-w-0"
+          className="min-w-0 rounded-md bg-card"
           key={entry.key}
           style={{
             gridColumn: `${entry.startColumn} / span ${entry.span}`,

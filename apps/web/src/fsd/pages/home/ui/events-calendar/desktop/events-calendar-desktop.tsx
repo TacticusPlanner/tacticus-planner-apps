@@ -5,6 +5,7 @@ import type {
   EventLane,
   EventsCalendarDay,
 } from "../../../model/events-calendar.types"
+import { DayColumnsBackdrop } from "./day-columns-backdrop"
 import { EventLaneRow } from "./event-lane-row"
 import { dateTimeFormat, useDateLocale } from "@/shared/lib"
 
@@ -31,8 +32,15 @@ export function EventsCalendarDesktop({
   const [todayIso] = useState(() => toIsoDate(new Date()))
 
   return (
-    <div className="flex flex-col gap-1" data-testid="events-calendar-desktop">
-      <div className="grid grid-cols-7 gap-2">
+    <div
+      className="relative flex flex-col gap-1 py-1"
+      data-testid="events-calendar-desktop"
+    >
+      <DayColumnsBackdrop
+        dates={days.map((day) => day.date)}
+        todayIso={todayIso}
+      />
+      <div className="relative grid grid-cols-7 gap-2">
         {days.map((day) => {
           const date = parseLocalDate(day.date)
           const isToday = day.date === todayIso
@@ -53,7 +61,7 @@ export function EventsCalendarDesktop({
         })}
       </div>
       <div
-        className="flex flex-col gap-1.5"
+        className="relative flex flex-col gap-1.5"
         data-testid="events-calendar-lanes"
       >
         {lanes.map((lane, laneIndex) => (
