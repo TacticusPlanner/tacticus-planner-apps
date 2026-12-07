@@ -56,17 +56,18 @@ function startOfLocalWeek(date: Date, firstDayOfWeek: number): Date {
 }
 
 export type EventsCalendarRange = {
-  /** The period the view is about: 7 days from today's offset, or one calendar month. */
+  /** The period the view is about: one day, 7 days from today's offset, or one calendar month. */
   rangeStart: Date
   rangeEnd: Date
-  /** The days the grid draws: the range itself for a week, whole weeks (from the device's first day of the week) for a month. */
+  /** The days the grid draws: the range itself for a day or a week, whole weeks (from the device's first day of the week) for a month. */
   gridStart: Date
   gridEnd: Date
 }
 
 /**
- * The visible window for `view`, `offset` steps (weeks or months) away from `today`. The week view is a
- * rolling 7 days starting today; the month view is the calendar month, padded out to whole weeks.
+ * The visible window for `view`, `offset` steps (days, weeks or months) away from `today`. The day view
+ * is one local day; the week view is a rolling 7 days starting today; the month view is the calendar
+ * month, padded out to whole weeks.
  */
 export function resolveEventsCalendarRange(
   view: EventsCalendarView,
@@ -75,9 +76,10 @@ export function resolveEventsCalendarRange(
   /** The device's first day of the week, numbered like `Date#getDay`; Monday by default. */
   firstDayOfWeek = 1
 ): EventsCalendarRange {
-  if (view === "week") {
-    const rangeStart = addLocalDays(startOfLocalDay(today), offset * 7)
-    const rangeEnd = addLocalDays(rangeStart, 7)
+  if (view === "day" || view === "week") {
+    const length = view === "day" ? 1 : 7
+    const rangeStart = addLocalDays(startOfLocalDay(today), offset * length)
+    const rangeEnd = addLocalDays(rangeStart, length)
     return { rangeStart, rangeEnd, gridStart: rangeStart, gridEnd: rangeEnd }
   }
 

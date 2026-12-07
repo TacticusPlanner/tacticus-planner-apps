@@ -74,7 +74,7 @@ export type EventLane = {
   timed?: boolean
 }
 
-export type EventsCalendarView = "week" | "month"
+export type EventsCalendarView = "day" | "week" | "month"
 
 /** One row of the month grid: its seven days and the Gantt lanes drawn across them. */
 export type EventsCalendarWeek = {
@@ -86,16 +86,16 @@ export type EventsCalendarViewModel = {
   status: EventsCalendarStatus
   view: EventsCalendarView
   setView: (view: EventsCalendarView) => void
-  /** The range's own days (the month's days in the month view, not the grid's padding). */
+  /** The range's own days (the month's days in the month view, not the grid's padding; one in the day view). */
   days: EventsCalendarDay[]
   agenda: EventsAgenda
-  /** The week view's lanes; empty in the month view. */
+  /** The week view's lanes; empty in the day and month views. */
   lanes: EventLane[]
-  /** The month view's rows; empty in the week view. */
+  /** The month view's rows; empty in the day and week views. */
   weeks: EventsCalendarWeek[]
   rangeStart: Date
   rangeEnd: Date
-  /** Weeks or months away from the current one, by `view`. */
+  /** Days, weeks or months away from the current one, by `view`. */
   offset: number
   goToPrevious: () => void
   goToNext: () => void
