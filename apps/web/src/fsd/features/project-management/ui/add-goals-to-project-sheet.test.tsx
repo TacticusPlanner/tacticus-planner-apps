@@ -39,27 +39,32 @@ const updateProjectGoals = vi.fn()
 // The project's non-archived members (its `goalIds`), as the project list reports them.
 let members: string[] = []
 
-vi.mock("@/entities/goal", async () => ({
-  compareGoalTypes: (
+vi.mock("@/entities/goal", async () => {
+  const actual =
     await vi.importActual<typeof import("@/entities/goal")>("@/entities/goal")
-  ).compareGoalTypes,
-  goalRankTargetKey: (goal: {
-    goalType: string
-    config?: { rank?: { end: number } }
-  }) => (goal.goalType === "Rank" ? `${goal.config?.rank?.end ?? 12}:0` : null),
-  describeRankTargetKey: (key: string) => {
-    const [end, slots] = key.split(":").map(Number)
-    return { rank: `Rank${end}`, slots }
-  },
-  goalQueries: {
-    all: () => ["goals"],
-    lists: () => ["goals", "list"],
-    list: (archived: boolean) => ({
-      queryKey: ["goals", "list", { archived }],
-      queryFn: () => (archived ? listArchivedGoals() : listGoals()),
-    }),
-  },
-}))
+  return {
+    compareGoalTypes: actual.compareGoalTypes,
+    goalTypeGroupKey: actual.goalTypeGroupKey,
+    typeGroupHasMows: actual.typeGroupHasMows,
+    goalRankTargetKey: (goal: {
+      goalType: string
+      config?: { rank?: { end: number } }
+    }) =>
+      goal.goalType === "Rank" ? `${goal.config?.rank?.end ?? 12}:0` : null,
+    describeRankTargetKey: (key: string) => {
+      const [end, slots] = key.split(":").map(Number)
+      return { rank: `Rank${end}`, slots }
+    },
+    goalQueries: {
+      all: () => ["goals"],
+      lists: () => ["goals", "list"],
+      list: (archived: boolean) => ({
+        queryKey: ["goals", "list", { archived }],
+        queryFn: () => (archived ? listArchivedGoals() : listGoals()),
+      }),
+    },
+  }
+})
 
 vi.mock("@/entities/project", async () => ({
   ...(await vi.importActual<object>("@/entities/project")),
@@ -170,6 +175,41 @@ describe("AddGoalsToProjectSheet", () => {
 
     expect(screen.queryByTestId("add-goals-row-goal-1")).not.toBeInTheDocument()
     expect(screen.getByTestId("add-goals-row-goal-2")).toBeInTheDocument()
+  })
+
+  it("groups a Machine of War's Ability goal under Rank and names the section after both", async () => {
+    listGoals.mockResolvedValue({
+      goals: [
+        goal({ goalId: "goal-1", goalType: "Ability" }),
+        goal({
+          goalId: "goal-2",
+          entityType: "Mow",
+          entityId: "mow1",
+          goalType: "Ability",
+        }),
+        goal({ goalId: "goal-3", entityId: "hero2", goalType: "Rank" }),
+      ],
+    })
+    members = []
+    const user = userEvent.setup()
+    renderSheet()
+
+    await screen.findByTestId("add-goals-row-goal-1")
+    await user.click(screen.getByTestId("add-goals-group-type"))
+
+    const rank = screen.getByTestId("add-goals-group-section-Rank")
+    expect(within(rank).getByRole("heading")).toHaveTextContent(
+      "goals.filters.groupRankAndMows"
+    )
+    expect(
+      within(rank)
+        .getAllByTestId(/^add-goals-row-/)
+        .map((row) => row.dataset.testid)
+    ).toEqual(["add-goals-row-goal-2", "add-goals-row-goal-3"])
+    const ability = screen.getByTestId("add-goals-group-section-Ability")
+    expect(within(ability).getByRole("heading")).toHaveTextContent(
+      "goals.create.goalTypes.Ability"
+    )
   })
 
   it("groups by unit or goal type without reordering rows, and keeps selections made under a filter", async () => {

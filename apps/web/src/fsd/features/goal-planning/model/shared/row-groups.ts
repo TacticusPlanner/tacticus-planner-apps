@@ -1,10 +1,12 @@
+import { goalTypeGroupKey } from "@/entities/goal"
 import type { GoalGroupValue } from "@/entities/goal"
 
 import type { GoalRow } from "./types"
 
 export type RowGroup = {
-  /** `entityType:entityId` for the unit dimension, the goal type for the type dimension, `"all"`
-   * when grouping is off — stable enough to key a rendered section on. */
+  /** `entityType:entityId` for the unit dimension, the goal type for the type dimension (a Machine
+   * of War's Ability goal under `Rank`, see `goalTypeGroupKey`), `"all"` when grouping is off —
+   * stable enough to key a rendered section on. */
   key: string
   dimension: GoalGroupValue
   rows: GoalRow[]
@@ -14,7 +16,7 @@ const groupKey = (row: GoalRow, group: GoalGroupValue) =>
   group === "unit"
     ? `${row.entityType}:${row.entityId}`
     : group === "type"
-      ? row.goalType
+      ? goalTypeGroupKey(row)
       : "all"
 
 /**
