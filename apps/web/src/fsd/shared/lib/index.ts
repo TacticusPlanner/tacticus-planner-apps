@@ -53,6 +53,10 @@ export {
 } from "./event-colors"
 export {
   afterNextPaint,
+  canCopyImage,
+  canShareImageFiles,
+  captureElementPng,
+  copyImage,
   downloadBlob,
   installGlobalErrorCapture,
   isLocalStorageEvent,
@@ -64,6 +68,7 @@ export {
   safeStorage,
   sessionStorageKeys,
   setErrorReporter,
+  shareImageFile,
   storageKeys,
   storedPreference,
   usePersistedSelection,
@@ -95,3 +100,4 @@ export {
 export { runCatching, runWithCleanup } from "./async"
 export { isRecord, required } from "./assert"
 export { clamp01, clampRatio, sumRanges } from "./math"
+export { csvLines, csvText, type CsvCell } from "./csv"

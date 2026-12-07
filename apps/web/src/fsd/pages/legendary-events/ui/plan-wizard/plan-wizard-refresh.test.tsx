@@ -81,7 +81,7 @@ describe("TargetCard", () => {
     )
     expect(screen.getByRole("radio")).toBeChecked()
     expect(screen.getByTestId("plan-wizard-verdict-detail")).toHaveTextContent(
-      "Needs upgrades · 3,864 points short with your roster · +450 spare with upgrades"
+      "Needs upgrades · 3,864 points short with your roster and the plan's teams · +450 spare with every recommended upgrade"
     )
     expect(screen.getByTestId("plan-wizard-target-bar-synced")).toHaveStyle({
       width: "61.36%",
@@ -189,6 +189,7 @@ function summaryDraft(
     },
     settling: false,
     movedToBest: false,
+    ticked: new Set([0]),
   } as unknown as PlanDraft
 }
 
@@ -208,7 +209,7 @@ describe("PlanSummary", () => {
       { wrapper: i18nWrapper(i18n) }
     )
     expect(screen.getByTestId("plan-wizard-summary-ceiling")).toHaveTextContent(
-      "+450 spare"
+      "+450 spare with the ticked upgrades"
     )
     expect(screen.getByTestId("plan-wizard-summary-goals")).toHaveTextContent(
       "1 goal to create"

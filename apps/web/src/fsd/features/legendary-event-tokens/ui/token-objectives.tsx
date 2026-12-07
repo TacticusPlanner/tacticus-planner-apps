@@ -11,23 +11,35 @@ import { ObjectiveIcon } from "@/shared/ui"
 import type { LegendaryEventLane } from "@/entities/legendary-event"
 
 /** The cells a token clears: defeat-all as text, each objective with its icon (and name unless
- *  `compact`, where the name is the icon's tooltip). */
+ *  `compact`, where the name is the icon's tooltip). `large` is the Next token card's: 24px icons
+ *  and `text-sm` names, so the restrictions read at a glance on a phone. */
 export function TokenObjectives({
   lane,
   clearedIds,
   compact = false,
+  large = false,
   className,
 }: {
   lane: Pick<LegendaryEventLane, "unitsRestrictions">
   clearedIds: readonly number[]
   compact?: boolean
+  large?: boolean
   className?: string
 }) {
   const { t } = useTranslation("legendaryEvents")
   const objectiveLabel = useObjectiveLabel()
+  const item = cn(
+    "flex items-center",
+    large ? "gap-1.5 text-sm" : "gap-1 text-xs"
+  )
+  const iconSize = large ? "size-icon-md" : undefined
   return (
     <ul
-      className={cn("flex min-w-0 flex-wrap items-center gap-1.5", className)}
+      className={cn(
+        "flex min-w-0 flex-wrap items-center",
+        large ? "gap-x-3 gap-y-1.5" : "gap-1.5",
+        className
+      )}
       data-testid="token-objectives"
     >
       {clearedIds.map((id) => {
@@ -36,12 +48,9 @@ export function TokenObjectives({
           return (
             <Tooltip key={id}>
               <TooltipTrigger asChild>
-                <li
-                  className="flex items-center gap-1 text-xs"
-                  data-objective="0"
-                >
+                <li className={item} data-objective="0">
                   <ObjectiveIcon
-                    className="overflow-hidden rounded-md"
+                    className={cn("overflow-hidden rounded-md", iconSize)}
                     icon={{ src: defeatAllIcon }}
                   />
                   <span className={cn(compact && "sr-only")}>{label}</span>
@@ -59,11 +68,8 @@ export function TokenObjectives({
         return (
           <Tooltip key={id}>
             <TooltipTrigger asChild>
-              <li
-                className="flex items-center gap-1 text-xs"
-                data-objective={id}
-              >
-                <ObjectiveIcon icon={icon} />
+              <li className={item} data-objective={id}>
+                <ObjectiveIcon className={iconSize} icon={icon} />
                 <span className={cn(compact && "sr-only")}>{label}</span>
               </li>
             </TooltipTrigger>

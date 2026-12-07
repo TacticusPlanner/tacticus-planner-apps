@@ -110,6 +110,15 @@ export function TokenMissionsPopover({
   )
 }
 
+/** The team button's portrait step and overlap: a team stack in a row (the Token plan, Up next;
+ *  `xsTight` overlaps more, for Up next's narrow phone cell), or the Next token card's larger stack
+ *  (ui-style-guide game icon sizes). */
+const TEAM_PORTRAITS = {
+  xs: { portrait: "size-portrait-xs", overlap: "-space-x-2" },
+  xsTight: { portrait: "size-portrait-xs", overlap: "-space-x-3" },
+  sm: { portrait: "size-portrait-sm", overlap: "-space-x-3" },
+} as const
+
 /** A token's team behind an icon button: the popover shows its clear depth (the battles it
  *  reaches, marked as the estimate or set by you) and its units as the Teams view's chips (rank,
  *  rarity, ability levels). */
@@ -118,11 +127,15 @@ export function TokenTeamPopover({
   members,
   depth,
   testId,
+  size = "xs",
 }: {
   teamName: string
   members: readonly EventUnitChipData[]
   depth?: TeamClearDepth
   testId: string
+  /** The portraits' step: `xs` (32px) in a row (`xsTight` overlapping more), `sm` (40px) on the
+   *  Next token card. */
+  size?: keyof typeof TEAM_PORTRAITS
 }) {
   const { t } = useTranslation("legendaryEvents")
   if (members.length === 0) return null
@@ -134,16 +147,22 @@ export function TokenTeamPopover({
           <TooltipTrigger asChild disableTouchToggle>
             <Button
               aria-label={label}
-              className="h-8 rounded-full px-1"
+              className="h-auto rounded-full p-1"
               data-testid={testId}
               size="sm"
               type="button"
               variant="ghost"
             >
-              <span aria-hidden="true" className="flex -space-x-2">
+              <span
+                aria-hidden="true"
+                className={cn("flex", TEAM_PORTRAITS[size].overlap)}
+              >
                 {members.map((unit) => (
                   <span
-                    className="size-icon-md shrink-0 overflow-hidden rounded-full bg-muted ring-2 ring-card"
+                    className={cn(
+                      "shrink-0 overflow-hidden rounded-full bg-muted ring-2 ring-card",
+                      TEAM_PORTRAITS[size].portrait
+                    )}
                     data-testid={`${testId}-portrait`}
                     data-unit={unit.unitId}
                     key={unit.unitId}

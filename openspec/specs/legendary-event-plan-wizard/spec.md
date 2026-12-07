@@ -304,3 +304,114 @@ The current step SHALL be the `?step=` search parameter. Next, Back and the step
 - **GIVEN** the user is on `?step=teams`
 - **WHEN** they reload the page
 - **THEN** the wizard opens on Target (the draft and visited steps are not saved), and `?step=` is rewritten to `target`
+
+### Requirement: The Upgrades step says why the list stops short
+
+Once the search is over and every recommendation together still leaves the points target out of reach, the Upgrades step SHALL say why below the verdict: the 12-upgrade cap; else how many more units' steps would be ready too late for the horizon run, then how many can't be estimated (each unit counted once); else that no other upgrade adds points by the end of that run. It SHALL say nothing while the search runs or once the target is within reach.
+
+#### Scenario: Later upgrades would be ready too late
+
+- **GIVEN** Mythic is chosen, two recommendations bring the ceiling to 9,000 of 12,600, and every other candidate unit's steps would be ready only after run 3 starts for 5 units
+- **WHEN** the search ends
+- **THEN** the Upgrades step reads "With these upgrades: 3,600 points short" and "The list stops here: 5 more units' upgrades wouldn't be ready in time for run 3. Ready dates add up, because the goals are farmed one after another."
+
+#### Scenario: Nothing else adds points
+
+- **GIVEN** the target is short with every recommendation and every remaining candidate is ready in time but adds no points
+- **WHEN** the search ends
+- **THEN** the Upgrades step reads "No other upgrade adds points by the end of run 3."
+
+#### Scenario: Cap reached
+
+- **GIVEN** the target is short with all 12 recommendations
+- **WHEN** the search ends
+- **THEN** the Upgrades step reads "The list stops at 12 upgrades, the most one plan recommends."
+
+#### Scenario: Target within reach
+
+- **GIVEN** the ceiling with the recommendations reaches the target
+- **WHEN** the search ends
+- **THEN** the Upgrades step gives no reason for stopping
+
+### Requirement: The Teams step names a team's depth on the synced roster
+
+The Teams step counts each team's depth per plan run on that run's projected roster, which includes the ticked upgrades ready before the run, while the event board and the Teams tab read the synced roster. When the ticked upgrades deepen a team past its synced depth (the depth the user did not set), the team SHALL show one line under its run depths: "N with your roster today: the ticked upgrades add the rest", N being its depth on the synced roster for the first plan run they deepen it on.
+
+#### Scenario: A ticked upgrade deepens a generated team
+
+- **GIVEN** Lysander's 5 stars target with Snotflogga's Diamond III ticked, ready before run 2
+- **WHEN** the Teams step shows "γ · No Bolter" at 14 of 18 battles
+- **THEN** the team says "13 with your roster today: the ticked upgrades add the rest", matching the event board's battle 14 out of reach
+
+#### Scenario: No line without a deeper plan depth
+
+- **WHEN** a team's plan depth equals its synced depth, or the user set its depth
+- **THEN** the team shows no such line
+
+### Requirement: Spare and short figures name what they count
+
+The Target step's "with your roster" figures count the synced roster with the plan's teams: "N points spare with your roster and the plan's teams" and "N points short with your roster and the plan's teams". Its upgrade figures count every recommended upgrade: "+N spare with every recommended upgrade" and "N points short with every recommended upgrade". The plan summary's spare counts the ticked upgrades and SHALL say so while any is ticked: "+N spare with the ticked upgrades" (else "+N spare").
+
+#### Scenario: Ticked upgrades in the summary
+
+- **GIVEN** the 5 stars card says "+394 spare with every recommended upgrade" and only the first of three upgrades is ticked
+- **WHEN** the plan summary shows the target
+- **THEN** it says "+224 spare with the ticked upgrades"
+
+### Requirement: Plan anyway is offered for a target out of reach
+
+Once the search is over and every recommendation together still leaves the chosen points target out of reach, the Upgrades step SHALL offer Plan anyway. Choosing another target or run, or "Show only upgrades ready in time", SHALL turn it off.
+
+#### Scenario: Offered for a target out of reach
+
+- **GIVEN** Mythic is chosen and every recommendation leaves it 3,600 points short
+- **WHEN** the search ends
+- **THEN** the Upgrades step offers "Plan anyway" below the reason the list stops
+
+#### Scenario: Not offered within reach
+
+- **GIVEN** the recommendations reach the chosen target
+- **WHEN** the search ends
+- **THEN** the Upgrades step does not offer Plan anyway
+
+#### Scenario: Back to upgrades ready in time
+
+- **GIVEN** Plan anyway is on
+- **WHEN** the player picks "Show only upgrades ready in time" or chooses another target
+- **THEN** the step lists the upgrades ready before the run they help again
+
+### Requirement: Plan anyway counts every upgrade as done
+
+While Plan anyway is on, the Upgrades step SHALL list upgrades found for the chosen target without dropping any for being ready too late, counting every chosen upgrade as done for every run, until the target, the 12-upgrade cap, or no other upgrade adds points. Ready dates SHALL still queue one after another. Teams, the token plan and Create SHALL keep counting each upgrade only from the run it is ready for.
+
+#### Scenario: Planning anyway
+
+- **GIVEN** Plan anyway is offered for Mythic
+- **WHEN** the player turns it on
+- **THEN** the step lists upgrades that reach Mythic once all done, with ready dates that add up in list order
+
+#### Scenario: Teams stay on what is ready in time
+
+- **GIVEN** Plan anyway is on and a ticked upgrade is ready only after run 3 starts
+- **WHEN** the player moves to the Teams step
+- **THEN** the teams use that unit as it is before the upgrade
+
+### Requirement: Plan anyway says what it counts and when it is ready
+
+While Plan anyway is on, the Upgrades step SHALL say that points count every ticked upgrade as done, group upgrades ready only after the last plan run starts under "Ready after run N starts", read the verdict as "Once these upgrades are done: …", and say when the ticked upgrades are all ready and after how many farming days.
+
+#### Scenario: Upgrades ready after the last run
+
+- **GIVEN** Plan anyway is on, run 3 is the last plan run, and two ticked upgrades are ready after it starts
+- **WHEN** the step shows the list
+- **THEN** they are under "Ready after run 3 starts", the verdict reads "Once these upgrades are done: reachable · N points spare", and a line says "The ticked upgrades are all ready about <date>, after D days of farming."
+
+### Requirement: Upgrades step rows read as the rank reached
+
+Each recommendation row SHALL lead with the rank it reaches ("Rank to Diamond III"), or Unlock for Unlock alone, then say what comes first when it applies ("Ascends to <progression> first", "Unlocks first", "Unlocks and ascends to <progression> first"), then its farming days and ready date ("2 farming days · ready about Dec 9").
+
+#### Scenario: A row says what comes before the rank
+
+- **GIVEN** a recommendation ranks an Epic Gold1 unit to Gold3 in 12 farming days, ready 19 December
+- **WHEN** the Upgrades step shows it
+- **THEN** the row reads "Rank to Gold III", "Ascends to Legendary Red Three Stars first" and "12 farming days · ready about Dec 19"

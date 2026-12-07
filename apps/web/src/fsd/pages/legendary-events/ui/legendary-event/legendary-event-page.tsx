@@ -736,22 +736,11 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     syncedRoster,
   ])
 
-  // Until `lres` has synced an absent event may just not have arrived yet (the catalog init gate
-  // renders routes under its overlay), so keep loading instead of bouncing a deep link to the hub.
-  const awaitingCatalog =
-    event.status === "ready" && !event.data && !event.catalogSynced
-  if (event.status === "loading" || awaitingCatalog) {
-    return (
-      <div
-        className="flex flex-col gap-3"
-        data-testid="legendary-event-loading"
-      >
-        <span className="sr-only">{t("hub.loading")}</span>
-        <Skeleton className="h-12 w-1/2 rounded-xl" />
-        <Skeleton className="h-40 w-full rounded-xl" />
-        <Skeleton className="h-64 w-full rounded-xl" />
-      </div>
-    )
+  // Only an id the synced catalog lacks goes to the hub. Any other absent event keeps loading: before
+  // the first sync it may not have arrived yet (the catalog init gate renders routes under its
+  // overlay), and right after it the events read can still hold its pre-sync value.
+  if (event.status === "ready" && event.missing) {
+    return <Navigate replace to="/legendary-events" />
   }
   if (event.status === "error") {
     return (
@@ -766,7 +755,18 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
       </div>
     )
   }
-  if (!viewModel) return <Navigate replace to="/legendary-events" />
-
+  if (!viewModel) {
+    return (
+      <div
+        className="flex flex-col gap-3"
+        data-testid="legendary-event-loading"
+      >
+        <span className="sr-only">{t("hub.loading")}</span>
+        <Skeleton className="h-12 w-1/2 rounded-xl" />
+        <Skeleton className="h-40 w-full rounded-xl" />
+        <Skeleton className="h-64 w-full rounded-xl" />
+      </div>
+    )
+  }
   return <LegendaryEventPageView {...viewModel} isMobile={isMobile} />
 }

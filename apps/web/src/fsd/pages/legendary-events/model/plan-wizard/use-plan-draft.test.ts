@@ -8,9 +8,12 @@ import { planWrites } from "./plan-create"
 import { EMPTY_PLAN, RUN_3_START_MS, planInputs } from "./plan.fixtures"
 import type { UpgradeRecommendation } from "./plan-upgrades"
 import type { PlanSource } from "./use-plan-source"
+import type { RecommendationsState } from "./use-plan-draft"
 import {
   ECONOMY_SETTLE_MS,
   isTargetSettled,
+  offersPlanAnyway,
+  planAnywayTarget,
   usePlanDraft,
 } from "./use-plan-draft"
 
@@ -56,8 +59,60 @@ const SOURCE: Extract<PlanSource, { status: "ready" }> = {
 const recommendation = (ceilingAfter: number) =>
   ({ ceilingAfter }) as UpgradeRecommendation
 
+const done = (upgradedCeiling: number): RecommendationsState => ({
+  status: "done",
+  recommendations: [],
+  upgradedCeiling,
+  stop: { kind: "cap", cap: 12 },
+})
+
+describe("Plan anyway", () => {
+  const target = { step: "blueStar", kind: "points", points: 10_000 } as const
+
+  it("is offered once the search is over and the target stays out of reach", () => {
+    expect(offersPlanAnyway(done(8000), target, 5000)).toBe(true)
+    expect(offersPlanAnyway(done(10_000), target, 5000)).toBe(false)
+    expect(offersPlanAnyway(done(8000), target, 10_000)).toBe(false)
+    expect(
+      offersPlanAnyway(
+        { status: "running", recommendations: [], upgradedCeiling: 8000 },
+        target,
+        5000
+      )
+    ).toBe(false)
+    expect(
+      offersPlanAnyway(done(8000), { step: "blueStar", kind: "unreachable" }, 0)
+    ).toBe(false)
+  })
+
+  it("searches for the target while on and still needed", () => {
+    const base = { recommendations: done(8000), target, syncedCeiling: 5000 }
+    expect(planAnywayTarget({ ...base, on: true })).toBe(10_000)
+    expect(planAnywayTarget({ ...base, on: false })).toBeNull()
+    expect(
+      planAnywayTarget({ ...base, on: true, syncedCeiling: 10_000 })
+    ).toBeNull()
+    expect(
+      planAnywayTarget({ ...base, on: true, recommendations: done(12_000) })
+    ).toBeNull()
+    // Keeps searching while the exploring search reruns after a run-input edit.
+    expect(
+      planAnywayTarget({
+        ...base,
+        on: true,
+        recommendations: {
+          status: "running",
+          recommendations: [],
+          upgradedCeiling: 5000,
+        },
+      })
+    ).toBe(10_000)
+  })
+})
+
 describe("isTargetSettled", () => {
   const target = { kind: "points", points: 10_000 } as const
+  const stop = { kind: "cap", cap: 12 } as const
   const running = (ceilings: number[]) =>
     ({
       status: "running",
@@ -69,7 +124,7 @@ describe("isTargetSettled", () => {
     expect(
       isTargetSettled({
         settling: true,
-        recommendations: { ...running([]), status: "done" },
+        recommendations: { ...running([]), status: "done", stop },
         target,
         syncedCeiling: 12_000,
       })
@@ -101,7 +156,7 @@ describe("isTargetSettled", () => {
 
   it("settles once the search is over or unavailable", () => {
     for (const recommendations of [
-      { ...running([8000]), status: "done" } as const,
+      { ...running([8000]), status: "done", stop } as const,
       { status: "unavailable" } as const,
     ]) {
       expect(

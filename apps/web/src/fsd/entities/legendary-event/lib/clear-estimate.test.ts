@@ -210,6 +210,21 @@ describe("clear estimate (spec worked examples)", () => {
     ).toMatchObject({ depth: 6, marginAbovePct: 11 })
   })
 
+  it("reads each roster record's own power, however often it is asked (cached per record)", () => {
+    const titus = rosterUnit("ultraTitus")
+    const before = new Map([["ultraTitus", titus]])
+    const first = unitPower("ultraTitus", before, WORKED_CONFIG.unitPower)
+    expect(unitPower("ultraTitus", before, WORKED_CONFIG.unitPower)).toBe(first)
+    // A projected upgrade is a new record: it reads its own power, not the cached one.
+    const upgraded = new Map([
+      ["ultraTitus", { ...titus, rank: "Diamond1" as const }],
+    ])
+    expect(
+      unitPower("ultraTitus", upgraded, WORKED_CONFIG.unitPower)
+    ).toBeGreaterThan(first ?? Number.POSITIVE_INFINITY)
+    expect(unitPower("ultraTitus", before, null)).toBeNull()
+  })
+
   it("shows no estimate when power data is unavailable, never a partial sum", () => {
     expect(unitPower("ultraCalgar", roster, null)).toBeNull()
     expect(teamPower(WORKED_TEAM, roster, null)).toBeNull()

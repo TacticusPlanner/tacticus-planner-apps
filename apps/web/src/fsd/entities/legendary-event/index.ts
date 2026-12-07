@@ -39,6 +39,7 @@ export {
   buildCrossLaneLeaderboard,
   buildLaneLeaderboard,
   crossLaneFigure,
+  crossLaneTotal,
   filterLeaderboard,
   objectiveFilterKey,
   remainingLanePoints,
@@ -87,6 +88,7 @@ export {
 } from "./model/use-objective-label"
 export { AnnotationMarkIcon } from "./ui/annotation-mark"
 export { EventUnitChip } from "./ui/event-unit-chip"
+export { EventUnitTile } from "./ui/event-unit-tile"
 export { RankShadingProvider } from "./model/rank-shading"
 export { useRankShading } from "./model/rank-shading-context"
 export { rankTone } from "./lib/rank-tone"
@@ -197,7 +199,11 @@ export {
   type LegendaryEventGoalTarget,
 } from "./lib/goal-preview-roster"
 export { laneReachablePoints, type LaneReach } from "./lib/reachable-points"
-export { nextUpgradeSteps, type UpgradeStep } from "./lib/upgrade-steps"
+export {
+  nextUpgradeSteps,
+  rankUpSteps,
+  type UpgradeStep,
+} from "./lib/upgrade-steps"
 export {
   laneUpgradeImpact,
   type UpgradeImpact,

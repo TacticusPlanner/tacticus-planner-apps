@@ -105,6 +105,8 @@
       "planned": "Planned"
     },
     "nowHint": "The reward outlook reads this run from your synced progress, so these inputs count from the next run on.",
+    "doneHint": "This run is over: your synced progress already counts its missions and packs.",
+    "missionsNotSynced": "Missions aren't synced from the game. Tick them here as you finish them.",
     "regularMissions": "Regular missions",
     "premiumMissions": "Premium missions",
     "bundle": "Bought the 300 currency bundle",
@@ -225,7 +227,11 @@
     "showBest": "Show the best {{count}}",
     "keysHint": "Use the arrow keys to move between units.",
     "showAll": "Show all units (up to {{count}})",
-    "locked": "Locked"
+    "locked": "Locked",
+    "collapseAll": "Collapse unit lists",
+    "expandAll": "Expand unit lists",
+    "hideUnits": "Hide units",
+    "showUnits": "Show units"
   },
   "laneSummary": {
     "title": "Lane summary",
@@ -310,7 +316,14 @@
     "lanesAll": "All lanes",
     "lanesCount": "{{count}} lanes",
     "progression": "Progression",
-    "sortBy": "Sort by {{column}}"
+    "sortBy": "Sort by {{column}}",
+    "csv": {
+      "copy": "Copy as CSV",
+      "copied": "Leaderboard copied as CSV",
+      "copyFailed": "Couldn't copy the leaderboard",
+      "laneFigure": "{{lane}} ({{figure}})",
+      "total": "Total ({{figure}})"
+    }
   },
   "progress": {
     "title": "Synced progress",
@@ -831,6 +844,14 @@
         "finishes": "done"
       },
       "upNext": "Up next",
+      "columns": {
+        "number": "#",
+        "battle": "Battle",
+        "clears": "Clears",
+        "team": "Team",
+        "points": "Points",
+        "total": "Total"
+      },
       "viewPlan_one": "View the {{count}} planned token",
       "viewPlan_other": "View all {{count}} planned tokens",
       "team": "Show the units of {{team}}",
@@ -906,6 +927,7 @@
       "headerAllSteps": "By the end of run {{run}}: {{points}} points · every reward step reached",
       "headerUnknown": "By the end of the next run: {{points}} points · {{step}} {{shards}} shards short",
       "headerAllStepsUnknown": "By the end of the next run: {{points}} points · every reward step reached",
+      "headerNoTokens": "no tokens planned in run {{run}}",
       "run": "Run {{run}}",
       "nextRun": "Next run",
       "states": {
@@ -1205,17 +1227,16 @@
         "tooAmbitious": "Too ambitious",
         "checking": "Checking…"
       },
-      "spare": "{{points}} points spare with your roster",
-      "short": "{{points}} points short with your roster",
+      "spare": "{{points}} points spare with your roster and the plan's teams",
+      "short": "{{points}} points short with your roster and the plan's teams",
       "estimating": "Checking what upgrades can add…",
-      "searchProgress": "Looking for upgrade {{round}} of up to {{cap}}",
-      "searchTimeLeft": "at most about {{time}} left",
+      "searchProgress": "Looking for upgrade {{round}}",
       "searchProgressLabel": "Upgrade search progress",
       "bestStep": "{{step}} is the highest step within reach",
       "noStep": "No step is within reach",
       "noTargets": "There is no step left to reach in this event.",
-      "spareWithUpgrades": "+{{points}} spare with upgrades",
-      "shortWithUpgrades": "{{points}} points short with upgrades",
+      "spareWithUpgrades": "+{{points}} spare with every recommended upgrade",
+      "shortWithUpgrades": "{{points}} points short with every recommended upgrade",
       "why": "Why this verdict?"
     },
     "banner": "{{step}} looks out of reach: {{best}}",
@@ -1228,7 +1249,11 @@
       "none": "No upgrade adds points before this run ends.",
       "running": "Still looking for upgrades…",
       "gain": "+{{points}} points",
-      "ready": "Ready about {{date}}",
+      "readyAfter_one": "{{count}} farming day · ready about {{date}}",
+      "readyAfter_other": "{{count}} farming days · ready about {{date}}",
+      "ascendsFirst": "Ascends to {{target}} first",
+      "unlocksFirst": "Unlocks first",
+      "unlocksAndAscendsFirst": "Unlocks and ascends to {{target}} first",
       "helps": "Helps from run {{run}}",
       "alreadyPlanned": "Already planned",
       "verdictReachable": "With these upgrades: reachable · {{points}} points spare",
@@ -1243,12 +1268,29 @@
       "newSuggestions_other": "{{count}} new suggestions not ticked",
       "tickNew": "Tick them",
       "group": "Ready for run {{run}}",
+      "groupLater": "Ready after run {{run}} starts",
       "ceilingAfter": "→ {{ceiling}}",
       "ceilingAfterTarget": "→ {{ceiling}} / {{points}}",
       "ceilingNote": "Each row's ceiling assumes every row above it is ticked.",
       "onslaughtMissing_one": "Mythic-star upgrades for {{alliances}} units are left out: set your Onslaught sector so the planner can count Onslaught time for the Mythic shards.",
       "onslaughtMissing_other": "Mythic-star upgrades for {{alliances}} units are left out: set your Onslaught sectors so the planner can count Onslaught time for the Mythic shards.",
-      "onslaughtLink": "Set Onslaught progress"
+      "onslaughtLink": "Set Onslaught progress",
+      "stopLate_one": "The list stops here: {{count}} more unit's upgrades wouldn't be ready in time for run {{run}}. Ready dates add up, because the goals are farmed one after another.",
+      "stopLate_other": "The list stops here: {{count}} more units' upgrades wouldn't be ready in time for run {{run}}. Ready dates add up, because the goals are farmed one after another.",
+      "stopUnestimated_one": "Farming time can't be estimated for {{count}} more unit's upgrades, so they're left out.",
+      "stopUnestimated_other": "Farming time can't be estimated for {{count}} more units' upgrades, so they're left out.",
+      "stopNoGain": "No other upgrade adds points by the end of run {{run}}.",
+      "stopCap": "The list stops at {{count}} upgrades, the most one plan recommends.",
+      "anyway": {
+        "offer": "Plan anyway lists the upgrades that would reach this target however long they take, so you can start on them for a later run or the event's next appearance.",
+        "on": "Plan anyway",
+        "active": "Planning anyway: points count every ticked upgrade as done, even those ready only after run {{run}} starts. Teams for this event still use only what's ready in time.",
+        "off": "Show only upgrades ready in time",
+        "verdictReachable": "Once these upgrades are done: reachable · {{points}} points spare",
+        "verdictShort": "Once these upgrades are done: {{points}} points short",
+        "ready_one": "The ticked upgrades are all ready about {{date}}, after {{count}} day of farming.",
+        "ready_other": "The ticked upgrades are all ready about {{date}}, after {{count}} days of farming."
+      }
     },
     "teams": {
       "yours": "Yours",
@@ -1270,7 +1312,8 @@
       "add": "Create a team",
       "editTeam": "Edit {{name}}",
       "lanesLabel": "Lanes",
-      "depthOf": "Run {{run}}: {{depth}} of {{battles}} battles"
+      "depthOf": "Run {{run}}: {{depth}} of {{battles}} battles",
+      "depthWithoutUpgrades": "{{depth}} with your roster today: the ticked upgrades add the rest"
     },
     "runs": {
       "description": "Missions and paid options change the points you can reach, so the verdicts below follow them. Saved with the plan when you press Create."
@@ -1320,6 +1363,7 @@
       "label": "Plan summary",
       "target": "{{step}} · {{verdict}}",
       "spare": "+{{points}} spare",
+      "spareWithTicked": "+{{points}} spare with the ticked upgrades",
       "ceiling": "ceiling {{ceiling}} of {{points}} needed",
       "goals_one": "{{count}} goal to create",
       "goals_other": "{{count}} goals to create",
@@ -1341,5 +1385,23 @@
     "title": "Legendary Event settings",
     "description": "These apply to every Legendary Event's plan and are saved to your account.",
     "showPaidOptionsHint": "On: plan with what you pay for — premium missions, the 300 currency bundle and Oh So Close shards. Off: plan with free rewards only."
+  },
+  "share": {
+    "button": "Share image",
+    "title": "Share progress and teams",
+    "description": "An image of your progress in battle order and your teams, to post anywhere.",
+    "progress": "Progress",
+    "teams": "Teams",
+    "points": "{{points}} points",
+    "noProgress": "No synced progress in this lane.",
+    "noTeams": "No teams in this lane.",
+    "cleared": "Fully cleared",
+    "footer": "Made with Tacticus Planner",
+    "share": "Share",
+    "copy": "Copy image",
+    "download": "Download",
+    "copied": "Image copied",
+    "tapAgain": "The image is ready. Tap Share again.",
+    "failed": "Couldn't create the image. Try again."
   }
 }

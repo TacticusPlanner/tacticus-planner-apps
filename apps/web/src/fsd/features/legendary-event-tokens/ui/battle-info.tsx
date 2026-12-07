@@ -7,20 +7,24 @@ import type { LegendaryEventLaneId } from "@/entities/legendary-event"
 
 import { BattleInfoContext } from "./battle-info-context"
 import { Button } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 
 /** A token's battle label: a button opening that battle's info when the page provides it. */
 export function BattleInfoButton({
   laneId,
   battleIndex,
   children,
+  className,
 }: {
   laneId: LegendaryEventLaneId
   battleIndex: number
   children: ReactNode
+  /** Extra classes, e.g. the Next token card's title weight. */
+  className?: string
 }) {
   const { t } = useTranslation("legendaryEvents")
   const open = useContext(BattleInfoContext)
-  if (!open) return <span>{children}</span>
+  if (!open) return <span className={className}>{children}</span>
   return (
     <Button
       variant="link"
@@ -28,7 +32,10 @@ export function BattleInfoButton({
         lane: t(`lanes.${laneId}`),
         battle: battleIndex + 1,
       })}
-      className="inline-flex h-auto max-w-full items-center gap-1 rounded-sm p-0 text-left text-[length:inherit] font-normal whitespace-normal text-current hover:underline"
+      className={cn(
+        "inline-flex h-auto max-w-full items-center gap-1 rounded-sm p-0 text-left text-[length:inherit] font-normal whitespace-normal text-current hover:underline",
+        className
+      )}
       data-testid="token-battle-info"
       onClick={() => open(laneId, battleIndex)}
     >

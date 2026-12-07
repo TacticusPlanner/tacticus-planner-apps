@@ -52,9 +52,22 @@ describe("RunForecastSection", () => {
     renderForecast(buildTokenPlanView(workedViewInput()))
 
     expect(screen.getByTestId("run-forecast-header")).toHaveTextContent(
-      "By the end of run 3: 6,136 points · Unlock 75 shards short"
+      "By the end of run 3: 6,136 points · Unlock 75 shards short · no tokens planned in run 3"
     )
     expect(screen.queryByTestId("run-forecast-run")).toBeNull()
+  })
+
+  it("leaves out the no-tokens note when the last run plays tokens", () => {
+    const view = buildTokenPlanView(workedViewInput())
+    if (view.kind !== "ready" || !view.forecast) throw new Error("not ready")
+    const runs = view.forecast.runs.map((run, index, all) =>
+      index === all.length - 1 ? { ...run, tokensUsed: 5 } : run
+    )
+    renderForecast({ ...view, forecast: { ...view.forecast, runs } })
+
+    expect(screen.getByTestId("run-forecast-header")).toHaveTextContent(
+      /^By the end of run 3: 6,136 points · Unlock 75 shards short$/
+    )
   })
 
   it("shows a block per run, Done finished, and the leftover line linking to Alpha", () => {

@@ -105,6 +105,8 @@
       "planned": "Geplant"
     },
     "nowHint": "Die Belohnungsaussicht liest diesen Durchlauf aus deinem synchronisierten Fortschritt, daher zählen diese Eingaben erst ab dem nächsten Durchlauf.",
+    "doneHint": "Dieser Durchlauf ist vorbei: Dein synchronisierter Fortschritt enthält seine Missionen und Pakete bereits.",
+    "missionsNotSynced": "Missionen werden nicht aus dem Spiel synchronisiert. Hake sie hier ab, sobald du sie erledigt hast.",
     "regularMissions": "Normale Missionen",
     "premiumMissions": "Premium-Missionen",
     "bundle": "Paket mit 300 Währung gekauft",
@@ -225,7 +227,11 @@
     "showBest": "Nur die besten {{count}} zeigen",
     "keysHint": "Mit den Pfeiltasten zwischen den Einheiten wechseln.",
     "showAll": "Alle Einheiten zeigen (bis zu {{count}})",
-    "locked": "Gesperrt"
+    "locked": "Gesperrt",
+    "collapseAll": "Einheitenlisten einklappen",
+    "expandAll": "Einheitenlisten ausklappen",
+    "hideUnits": "Einheiten ausblenden",
+    "showUnits": "Einheiten anzeigen"
   },
   "laneSummary": {
     "title": "Lane-Zusammenfassung",
@@ -310,7 +316,14 @@
     "lanesAll": "Alle Bahnen",
     "lanesCount": "{{count}} Bahnen",
     "progression": "Fortschritt",
-    "sortBy": "Nach {{column}} sortieren"
+    "sortBy": "Nach {{column}} sortieren",
+    "csv": {
+      "copy": "Als CSV kopieren",
+      "copied": "Rangliste als CSV kopiert",
+      "copyFailed": "Rangliste konnte nicht kopiert werden",
+      "laneFigure": "{{lane}} ({{figure}})",
+      "total": "Gesamt ({{figure}})"
+    }
   },
   "progress": {
     "title": "Synchronisierter Fortschritt",
@@ -831,6 +844,14 @@
         "finishes": "erledigt"
       },
       "upNext": "Danach",
+      "columns": {
+        "number": "#",
+        "battle": "Kampf",
+        "clears": "Erfüllt",
+        "team": "Team",
+        "points": "Punkte",
+        "total": "Gesamt"
+      },
       "viewPlan_one": "Den {{count}} geplanten Token ansehen",
       "viewPlan_other": "Alle {{count}} geplanten Tokens ansehen",
       "team": "Einheiten von {{team}} anzeigen",
@@ -906,6 +927,7 @@
       "headerAllSteps": "Am Ende von Durchlauf {{run}}: {{points}} Punkte · alle Belohnungsstufen erreicht",
       "headerUnknown": "Am Ende des nächsten Durchlaufs: {{points}} Punkte · {{step}} fehlen {{shards}} Splitter",
       "headerAllStepsUnknown": "Am Ende des nächsten Durchlaufs: {{points}} Punkte · alle Belohnungsstufen erreicht",
+      "headerNoTokens": "keine Tokens in Durchlauf {{run}} geplant",
       "run": "Durchlauf {{run}}",
       "nextRun": "Nächster Durchlauf",
       "states": {
@@ -1205,17 +1227,16 @@
         "tooAmbitious": "Zu ehrgeizig",
         "checking": "Wird geprüft…"
       },
-      "spare": "{{points}} Punkte Reserve mit deinem Kader",
-      "short": "{{points}} Punkte fehlen mit deinem Kader",
+      "spare": "{{points}} Punkte Reserve mit deinem Kader und den Teams des Plans",
+      "short": "{{points}} Punkte fehlen mit deinem Kader und den Teams des Plans",
       "estimating": "Prüfe, was Verbesserungen bringen…",
-      "searchProgress": "Suche Upgrade {{round}} von höchstens {{cap}}",
-      "searchTimeLeft": "noch höchstens etwa {{time}}",
+      "searchProgress": "Suche Upgrade {{round}}",
       "searchProgressLabel": "Fortschritt der Upgrade-Suche",
       "bestStep": "{{step}} ist die höchste erreichbare Stufe",
       "noStep": "Keine Stufe ist erreichbar",
       "noTargets": "In diesem Event ist keine Stufe mehr zu erreichen.",
-      "spareWithUpgrades": "+{{points}} Reserve mit Verbesserungen",
-      "shortWithUpgrades": "{{points}} Punkte fehlen mit Verbesserungen",
+      "spareWithUpgrades": "+{{points}} Reserve mit allen empfohlenen Verbesserungen",
+      "shortWithUpgrades": "{{points}} Punkte fehlen mit allen empfohlenen Verbesserungen",
       "why": "Warum diese Einschätzung?"
     },
     "banner": "{{step}} scheint außer Reichweite: {{best}}",
@@ -1228,7 +1249,11 @@
       "none": "Keine Verbesserung bringt vor dem Ende dieses Durchlaufs Punkte.",
       "running": "Suche weiter nach Verbesserungen…",
       "gain": "+{{points}} Punkte",
-      "ready": "Bereit etwa {{date}}",
+      "readyAfter_one": "{{count}} Farmtag · bereit etwa {{date}}",
+      "readyAfter_other": "{{count}} Farmtage · bereit etwa {{date}}",
+      "ascendsFirst": "Zuerst Aufstieg zu {{target}}",
+      "unlocksFirst": "Zuerst freischalten",
+      "unlocksAndAscendsFirst": "Zuerst freischalten und Aufstieg zu {{target}}",
       "helps": "Hilft ab Durchlauf {{run}}",
       "alreadyPlanned": "Bereits geplant",
       "verdictReachable": "Mit diesen Verbesserungen: erreichbar · {{points}} Punkte Reserve",
@@ -1243,12 +1268,29 @@
       "newSuggestions_other": "{{count}} neue Vorschläge nicht ausgewählt",
       "tickNew": "Auswählen",
       "group": "Bereit für Durchlauf {{run}}",
+      "groupLater": "Bereit nach dem Start von Durchlauf {{run}}",
       "ceilingAfter": "→ {{ceiling}}",
       "ceilingAfterTarget": "→ {{ceiling}} / {{points}}",
       "ceilingNote": "Die Obergrenze jeder Zeile setzt voraus, dass alle Zeilen darüber ausgewählt sind.",
       "onslaughtMissing_one": "Upgrades auf mythische Sterne für {{alliances}}-Einheiten werden ausgelassen: Lege deinen Onslaught-Sektor fest, damit der Planer die Onslaught-Zeit für die mythischen Splitter einrechnen kann.",
       "onslaughtMissing_other": "Upgrades auf mythische Sterne für {{alliances}}-Einheiten werden ausgelassen: Lege deine Onslaught-Sektoren fest, damit der Planer die Onslaught-Zeit für die mythischen Splitter einrechnen kann.",
-      "onslaughtLink": "Onslaught-Fortschritt festlegen"
+      "onslaughtLink": "Onslaught-Fortschritt festlegen",
+      "stopLate_one": "Die Liste endet hier: Die Upgrades von {{count}} weiteren Einheit wären nicht rechtzeitig für Durchlauf {{run}} fertig. Die Fertigstellungstermine summieren sich, weil die Ziele nacheinander gefarmt werden.",
+      "stopLate_other": "Die Liste endet hier: Die Upgrades von {{count}} weiteren Einheiten wären nicht rechtzeitig für Durchlauf {{run}} fertig. Die Fertigstellungstermine summieren sich, weil die Ziele nacheinander gefarmt werden.",
+      "stopUnestimated_one": "Für die Upgrades von {{count}} weiteren Einheit lässt sich die Farmzeit nicht schätzen, daher werden sie ausgelassen.",
+      "stopUnestimated_other": "Für die Upgrades von {{count}} weiteren Einheiten lässt sich die Farmzeit nicht schätzen, daher werden sie ausgelassen.",
+      "stopNoGain": "Kein weiteres Upgrade bringt bis zum Ende von Durchlauf {{run}} Punkte.",
+      "stopCap": "Die Liste endet bei {{count}} Upgrades, mehr empfiehlt ein Plan nicht.",
+      "anyway": {
+        "offer": "„Trotzdem planen“ listet die Upgrades, die dieses Ziel erreichen würden, egal wie lange sie dauern, damit du sie für einen späteren Durchlauf oder die nächste Rückkehr des Events angehen kannst.",
+        "on": "Trotzdem planen",
+        "active": "Trotzdem planen: Die Punkte zählen jedes angehakte Upgrade als erledigt, auch wenn es erst nach dem Start von Durchlauf {{run}} fertig ist. Die Teams für dieses Event nutzen weiterhin nur, was rechtzeitig fertig ist.",
+        "off": "Nur rechtzeitig fertige Upgrades zeigen",
+        "verdictReachable": "Wenn diese Upgrades erledigt sind: erreichbar · {{points}} Punkte übrig",
+        "verdictShort": "Wenn diese Upgrades erledigt sind: {{points}} Punkte fehlen",
+        "ready_one": "Die angehakten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tag Farmen.",
+        "ready_other": "Die angehakten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tagen Farmen."
+      }
     },
     "teams": {
       "yours": "Deins",
@@ -1270,7 +1312,8 @@
       "add": "Team erstellen",
       "editTeam": "{{name}} bearbeiten",
       "lanesLabel": "Lanes",
-      "depthOf": "Durchlauf {{run}}: {{depth}} von {{battles}} Kämpfen"
+      "depthOf": "Durchlauf {{run}}: {{depth}} von {{battles}} Kämpfen",
+      "depthWithoutUpgrades": "{{depth}} mit deinem heutigen Kader: die angehakten Verbesserungen bringen den Rest"
     },
     "runs": {
       "description": "Missionen und kostenpflichtige Optionen ändern die erreichbaren Punkte, daher folgen die Bewertungen unten ihnen. Werden beim Erstellen mit dem Plan gespeichert."
@@ -1320,6 +1363,7 @@
       "label": "Planübersicht",
       "target": "{{step}} · {{verdict}}",
       "spare": "+{{points}} Reserve",
+      "spareWithTicked": "+{{points}} Reserve mit den angehakten Verbesserungen",
       "ceiling": "Obergrenze {{ceiling}} von {{points}} benötigten Punkten",
       "goals_one": "{{count}} Ziel zu erstellen",
       "goals_other": "{{count}} Ziele zu erstellen",
@@ -1341,5 +1385,23 @@
     "title": "Einstellungen für Legendäre Events",
     "description": "Diese gelten für den Plan jedes Legendären Events und werden in deinem Konto gespeichert.",
     "showPaidOptionsHint": "An: mit Bezahlinhalten planen – Premium-Missionen, dem 300-Währungs-Paket und Oh-So-Close-Splittern. Aus: nur mit kostenlosen Belohnungen planen."
+  },
+  "share": {
+    "button": "Als Bild teilen",
+    "title": "Fortschritt und Teams teilen",
+    "description": "Ein Bild deines Fortschritts in Kampfreihenfolge und deiner Teams, zum Posten überall.",
+    "progress": "Fortschritt",
+    "teams": "Teams",
+    "points": "{{points}} Punkte",
+    "noProgress": "Kein synchronisierter Fortschritt auf dieser Bahn.",
+    "noTeams": "Keine Teams auf dieser Bahn.",
+    "cleared": "Vollständig geschafft",
+    "footer": "Erstellt mit Tacticus Planner",
+    "share": "Teilen",
+    "copy": "Bild kopieren",
+    "download": "Herunterladen",
+    "copied": "Bild kopiert",
+    "tapAgain": "Das Bild ist bereit. Tippe erneut auf Teilen.",
+    "failed": "Das Bild konnte nicht erstellt werden. Versuche es erneut."
   }
 }

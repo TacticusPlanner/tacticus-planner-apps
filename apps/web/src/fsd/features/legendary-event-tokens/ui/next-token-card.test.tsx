@@ -101,6 +101,12 @@ const importedAlpha = {
   objectiveIndexes: [2, 3],
 }
 
+/** Whether `second` comes after `first` in the document. */
+const follows = (first?: HTMLElement, second?: HTMLElement) =>
+  first && second
+    ? first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING
+    : 0
+
 const withMarks = (annotations: ReturnType<typeof mark>[]) =>
   buildTokenPlanView(
     workedViewInput({
@@ -123,6 +129,25 @@ describe("NextTokenCard", () => {
     onStopTeam.mockReset()
     onTokenShown.mockReset()
     onOpenTeams.mockReset()
+  })
+
+  it("leads the token with the battle as its heading, then the cells and the team", () => {
+    renderCard(buildTokenPlanView(workedViewInput()))
+
+    const view = screen.getByTestId("next-token-view")
+    const battle = within(view).getByRole("heading", { level: 3 })
+    expect(battle).toHaveTextContent("Alpha · Battle 3")
+    expect(battle).toBe(screen.getByTestId("next-token-battle"))
+    // Each part follows the one before it: battle, cells, team, reason.
+    const [battleTitle, cells, team, reason] = [
+      "next-token-battle",
+      "token-objectives",
+      "next-token-team",
+      "next-token-reason",
+    ].map((id) => within(view).getAllByTestId(id)[0])
+    expect(follows(battleTitle, cells)).toBeTruthy()
+    expect(follows(cells, team)).toBeTruthy()
+    expect(follows(team, reason)).toBeTruthy()
   })
 
   it("shows the worked example's next token", () => {
@@ -212,16 +237,62 @@ describe("NextTokenCard", () => {
     expect(onMarkToken).not.toHaveBeenCalled()
   })
 
-  it("lists the next four tokens after it, with View all opening the plan", () => {
+  it("lists the next five tokens after it, with View all opening the plan", () => {
     const onViewPlan = vi.fn()
     renderCard(buildTokenPlanView(workedViewInput()), { onViewPlan })
     const upNext = within(screen.getByTestId("next-token-up-next"))
 
-    expect(upNext.getAllByTestId("token-plan-row")).toHaveLength(4)
+    expect(upNext.getAllByTestId("up-next-row")).toHaveLength(5)
     fireEvent.click(
       upNext.getByRole("button", { name: "View all 6 planned tokens" })
     )
     expect(onViewPlan).toHaveBeenCalledOnce()
+  })
+
+  it("shows each token up next as a table row with its battle, team and points", () => {
+    const view = buildTokenPlanView(workedViewInput())
+    renderCard(view)
+    const table = screen.getByTestId("up-next-table")
+    const headers = within(table)
+      .getAllByRole("columnheader")
+      .map((cell) => cell.textContent)
+
+    expect(headers).toEqual([
+      "#",
+      "Battle",
+      "Clears",
+      "Team",
+      "Points",
+      "Total",
+    ])
+    const [first] = within(table).getAllByTestId("up-next-row")
+    if (view.kind !== "ready" || !view.next) throw new Error("no plan")
+    const token = view.plan.tokens[view.next.index + 1]
+    if (!first || !token) throw new Error("no token up next")
+    expect(first).toHaveAttribute("data-index", String(view.next.index + 1))
+    expect(first).toHaveTextContent(`Alpha · Battle ${token.battleIndex + 1}`)
+    expect(within(first).getByTestId("up-next-team-name")).toHaveTextContent(
+      token.teamName
+    )
+    expect(
+      within(first).getByRole("button", {
+        name: `Show the units of ${token.teamName}`,
+      })
+    ).toBeInTheDocument()
+    expect(first).toHaveTextContent(`+${token.points}`)
+  })
+
+  it("keeps three columns on a phone, the team and cells under the battle", () => {
+    renderCard(buildTokenPlanView(workedViewInput()), { isMobile: true })
+    const table = screen.getByTestId("up-next-table")
+
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((cell) => cell.textContent)
+    ).toEqual(["#", "Battle", "Points"])
+    expect(within(table).queryByTestId("up-next-team-name")).toBeNull()
+    expect(within(table).getAllByTestId("up-next-team").length).toBe(5)
   })
 
   it("skips a flagged token and battles not playable yet", () => {
@@ -552,7 +623,7 @@ describe("NextTokenCard", () => {
       )
       expect(screen.getByTestId("ticks")).toBeInTheDocument()
       const upNext = within(screen.getByTestId("next-token-up-next"))
-      expect(upNext.getAllByTestId("token-plan-row")).toHaveLength(4)
+      expect(upNext.getAllByTestId("up-next-row")).toHaveLength(5)
       expect(
         readPreference(storedPreference("legendaryEvents", "missionsOrder"))
       ).toBe(true)

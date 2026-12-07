@@ -36,9 +36,9 @@ import { useTokenShown } from "../model/use-token-shown"
 import { TokenPlanOrderSwitch } from "./mission-order-view"
 import { BattleInfoButton } from "./battle-info"
 import { TokenMarkButtons } from "./token-mark-buttons"
-import { TokenRow } from "./token-plan-rows"
 import { TokenObjectives } from "./token-objectives"
 import { TokenMissionsPopover, TokenTeamPopover } from "./token-popovers"
+import { UpNextTable } from "./up-next-table"
 import { hasNode, numberFormat } from "@/shared/lib"
 
 export type MarkTokenHandler = (
@@ -72,7 +72,8 @@ type ReadyView = Extract<TokenPlanView, { kind: "ready" }>
 /**
  * The run tab's Next token card (spec: Next token card heads the run tab): the battle to play next
  * with its team, points, cleared cells and reason, and the Maybe clear / Stop here mark
- * actions (plus Try another team on a likely clear), then the next few planned tokens with View full plan; or what is missing for a plan.
+ * actions (plus Try another team on a likely clear), then the next five planned tokens as a table
+ * (battle, cells, team, points) with View full plan; or what is missing for a plan.
  * A Points / Missions switch (shared with the Token plan) reads the plan in Missions order, with
  * the missions each token moves and the run's mission ticks. Hidden on an archived event and when
  * signed out.
@@ -183,6 +184,7 @@ export function NextTokenCard({
               </div>
             ) : null}
             <UpNext
+              chipOf={chipOf}
               event={event}
               isMobile={isMobile}
               nextIndex={ordered.index}
@@ -191,6 +193,7 @@ export function NextTokenCard({
               steps={view.missionOrder?.steps}
               tokens={view.missionOrder?.tokens ?? []}
               total={view.plan.tokens.length}
+              view={view}
             />
           </div>
         ) : null}
@@ -210,6 +213,7 @@ export function NextTokenCard({
               view={view}
             />
             <UpNext
+              chipOf={chipOf}
               event={event}
               isMobile={isMobile}
               nextIndex={view.next.index}
@@ -218,6 +222,7 @@ export function NextTokenCard({
               steps={undefined}
               tokens={view.plan.tokens}
               total={view.plan.tokens.length}
+              view={view}
             />
           </div>
         ) : null}
@@ -281,40 +286,53 @@ function TokenView({
       data-team={token.teamId}
       data-testid="next-token-view"
     >
-      <div className="flex min-w-0 flex-col gap-1.5 md:flex-1">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="font-semibold" data-testid="next-token-team">
-            {token.teamName}
-          </span>
-          <TokenTeamPopover
-            depth={teamDepth}
-            members={members.map((unitId) => chipOf(unitId))}
-            teamName={token.teamName}
-            testId="next-token-team-details"
-          />
-          <TokenMissionsPopover gains={gains} testId="next-token-progresses" />
-        </div>
-        <div className="flex flex-wrap items-baseline gap-x-3 text-sm">
-          <span data-testid="next-token-battle">
+      <div className="flex min-w-0 flex-col gap-2.5 md:flex-1">
+        {/* The battle to play is the token's title, with its points beside it (REQ-176). */}
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 text-xl font-semibold">
+          <h3 className="min-w-0" data-testid="next-token-battle">
             <BattleInfoButton
               battleIndex={token.battleIndex}
+              className="font-semibold"
               laneId={token.laneId}
             >
               {t("tokenPlan.nextToken.battle", { lane, battle })}
             </BattleInfoButton>
-          </span>
+          </h3>
           <span
-            className="font-semibold tabular-nums"
+            className="text-primary tabular-nums"
             data-testid="next-token-points"
           >
             {t("tokenPlan.nextToken.points", {
               points: number.format(token.points),
             })}
           </span>
+        </div>
+        <TokenObjectives
+          clearedIds={token.clearedIds}
+          lane={event[token.laneId]}
+          large
+        />
+        <div className="flex min-w-0 items-center gap-2">
+          <TokenTeamPopover
+            depth={teamDepth}
+            members={members.map((unitId) => chipOf(unitId))}
+            size="sm"
+            teamName={token.teamName}
+            testId="next-token-team-details"
+          />
+          <span
+            className="min-w-0 flex-1 text-base font-medium pointer-fine:text-sm"
+            data-testid="next-token-team"
+          >
+            {token.teamName}
+          </span>
+          <TokenMissionsPopover gains={gains} testId="next-token-progresses" />
+        </div>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
           {band ? (
             <span
               className={cn(
-                "text-xs font-medium",
+                "font-medium",
                 band === "sure"
                   ? "text-success-foreground"
                   : "text-(--season-fit-caution)"
@@ -333,23 +351,16 @@ function TokenView({
           ) : null}
           {token.maybe ? (
             <span
-              className="text-xs text-muted-foreground"
+              className="text-muted-foreground"
               data-testid="next-token-maybe"
             >
               {t("tokenPlan.nextToken.maybe")}
             </span>
           ) : null}
+          <p className="text-muted-foreground" data-testid="next-token-reason">
+            {reasonLine}
+          </p>
         </div>
-        <TokenObjectives
-          clearedIds={token.clearedIds}
-          lane={event[token.laneId]}
-        />
-        <p
-          className="text-xs text-muted-foreground"
-          data-testid="next-token-reason"
-        >
-          {reasonLine}
-        </p>
       </div>
       {canMark ? (
         <TokenMarkButtons
@@ -366,9 +377,11 @@ function TokenView({
   )
 }
 
-/** The planned tokens after the next one (plan-wide numbers), and View full plan. */
+/** The schedule: the next five planned tokens after the next one (plan-wide numbers) as a table
+ *  with their teams, and View full plan. */
 function UpNext({
   event,
+  view,
   tokens,
   nextIndex,
   steps,
@@ -376,8 +389,11 @@ function UpNext({
   runEnd,
   isMobile,
   onViewPlan,
+  chipOf,
 }: {
   event: Pick<LegendaryEvent, "alpha" | "beta" | "gamma">
+  view: Pick<ReadyView, "membersByTeam" | "depthByTeam">
+  chipOf: (unitId: string) => EventUnitChipData
   /** The plan's tokens in the shown order. */
   tokens: readonly PlannedToken[]
   nextIndex: number
@@ -404,7 +420,10 @@ function UpNext({
       data-testid="next-token-up-next"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold" id="next-token-up-next-title">
+        <h3
+          className="text-base font-semibold pointer-fine:text-sm"
+          id="next-token-up-next-title"
+        >
           {t("tokenPlan.nextToken.upNext")}
         </h3>
         {onViewPlan ? (
@@ -421,20 +440,15 @@ function UpNext({
           </Button>
         ) : null}
       </div>
-      <ol className="flex min-w-0 flex-col divide-y">
-        {upcoming.map(({ token, index }) => (
-          <TokenRow
-            event={event}
-            index={index}
-            isMobile={isMobile}
-            key={index}
-            marker={undefined}
-            missionsPopover
-            steps={steps?.[index]}
-            token={token}
-          />
-        ))}
-      </ol>
+      <UpNextTable
+        chipOf={chipOf}
+        depthByTeam={view.depthByTeam}
+        entries={upcoming}
+        event={event}
+        isMobile={isMobile}
+        membersByTeam={view.membersByTeam}
+        steps={steps}
+      />
     </section>
   )
 }

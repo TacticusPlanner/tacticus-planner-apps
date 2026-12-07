@@ -105,6 +105,8 @@
       "planned": "Prévue"
     },
     "nowHint": "Les prévisions de récompenses lisent cette manche depuis ta progression synchronisée : ces saisies comptent à partir de la manche suivante.",
+    "doneHint": "Cette manche est terminée : ta progression synchronisée compte déjà ses missions et ses packs.",
+    "missionsNotSynced": "Les missions ne sont pas synchronisées depuis le jeu. Coche-les ici au fur et à mesure.",
     "regularMissions": "Missions normales",
     "premiumMissions": "Missions premium",
     "bundle": "Pack de 300 de monnaie acheté",
@@ -225,7 +227,11 @@
     "showBest": "Afficher les {{count}} meilleures",
     "keysHint": "Utilisez les flèches pour passer d’une unité à l’autre.",
     "showAll": "Afficher toutes les unités (jusqu'à {{count}})",
-    "locked": "Verrouillée"
+    "locked": "Verrouillée",
+    "collapseAll": "Replier les listes d'unités",
+    "expandAll": "Déplier les listes d'unités",
+    "hideUnits": "Masquer les unités",
+    "showUnits": "Afficher les unités"
   },
   "laneSummary": {
     "title": "Résumé des voies",
@@ -310,7 +316,14 @@
     "lanesAll": "Toutes les voies",
     "lanesCount": "{{count}} voies",
     "progression": "Progression",
-    "sortBy": "Trier par {{column}}"
+    "sortBy": "Trier par {{column}}",
+    "csv": {
+      "copy": "Copier en CSV",
+      "copied": "Classement copié en CSV",
+      "copyFailed": "Impossible de copier le classement",
+      "laneFigure": "{{lane}} ({{figure}})",
+      "total": "Total ({{figure}})"
+    }
   },
   "progress": {
     "title": "Progression synchronisée",
@@ -831,6 +844,14 @@
         "finishes": "terminée"
       },
       "upNext": "Ensuite",
+      "columns": {
+        "number": "#",
+        "battle": "Combat",
+        "clears": "Remplit",
+        "team": "Équipe",
+        "points": "Points",
+        "total": "Total"
+      },
       "viewPlan_one": "Voir le {{count}} jeton prévu",
       "viewPlan_other": "Voir les {{count}} jetons prévus",
       "team": "Voir les unités de {{team}}",
@@ -906,6 +927,7 @@
       "headerAllSteps": "À la fin de la manche {{run}} : {{points}} points · toutes les récompenses atteintes",
       "headerUnknown": "À la fin de la prochaine manche : {{points}} points · {{step}} à {{shards}} fragments près",
       "headerAllStepsUnknown": "À la fin de la prochaine manche : {{points}} points · toutes les récompenses atteintes",
+      "headerNoTokens": "aucun jeton prévu dans la manche {{run}}",
       "run": "Manche {{run}}",
       "nextRun": "Prochaine manche",
       "states": {
@@ -1205,17 +1227,16 @@
         "tooAmbitious": "Trop ambitieux",
         "checking": "Vérification…"
       },
-      "spare": "{{points}} points de marge avec votre effectif",
-      "short": "Il manque {{points}} points avec votre effectif",
+      "spare": "{{points}} points de marge avec votre effectif et les équipes du plan",
+      "short": "Il manque {{points}} points avec votre effectif et les équipes du plan",
       "estimating": "Vérification de l'apport des améliorations…",
-      "searchProgress": "Recherche de l'amélioration {{round}} sur {{cap}} au plus",
-      "searchTimeLeft": "encore {{time}} environ au plus",
+      "searchProgress": "Recherche de l'amélioration {{round}}",
       "searchProgressLabel": "Progression de la recherche d'améliorations",
       "bestStep": "{{step}} est le palier le plus haut à votre portée",
       "noStep": "Aucun palier n'est à votre portée",
       "noTargets": "Il ne reste aucun palier à atteindre lors de cet événement.",
-      "spareWithUpgrades": "+{{points}} de marge avec les améliorations",
-      "shortWithUpgrades": "Il manque {{points}} points avec les améliorations",
+      "spareWithUpgrades": "+{{points}} de marge avec toutes les améliorations recommandées",
+      "shortWithUpgrades": "Il manque {{points}} points avec toutes les améliorations recommandées",
       "why": "Pourquoi ce verdict ?"
     },
     "banner": "{{step}} semble hors de portée : {{best}}",
@@ -1228,7 +1249,11 @@
       "none": "Aucune amélioration n'ajoute de points avant la fin de cette manche.",
       "running": "Recherche d'améliorations en cours…",
       "gain": "+{{points}} points",
-      "ready": "Prête vers le {{date}}",
+      "readyAfter_one": "{{count}} jour de farm · prête vers le {{date}}",
+      "readyAfter_other": "{{count}} jours de farm · prête vers le {{date}}",
+      "ascendsFirst": "Ascension vers {{target}} d'abord",
+      "unlocksFirst": "Déblocage d'abord",
+      "unlocksAndAscendsFirst": "Déblocage et ascension vers {{target}} d'abord",
       "helps": "Aide dès la manche {{run}}",
       "alreadyPlanned": "Déjà planifiée",
       "verdictReachable": "Avec ces améliorations : atteignable · {{points}} points de marge",
@@ -1243,12 +1268,29 @@
       "newSuggestions_other": "{{count}} nouvelles suggestions non cochées",
       "tickNew": "Les cocher",
       "group": "Prête pour la manche {{run}}",
+      "groupLater": "Prêtes après le début de la manche {{run}}",
       "ceilingAfter": "→ {{ceiling}}",
       "ceilingAfterTarget": "→ {{ceiling}} / {{points}}",
       "ceilingNote": "Le plafond de chaque ligne suppose que toutes les lignes au-dessus sont cochées.",
       "onslaughtMissing_one": "Les améliorations vers les étoiles mythiques des unités {{alliances}} sont ignorées : indiquez votre secteur d'Onslaught pour que le planificateur compte le temps d'Onslaught pour les fragments mythiques.",
       "onslaughtMissing_other": "Les améliorations vers les étoiles mythiques des unités {{alliances}} sont ignorées : indiquez vos secteurs d'Onslaught pour que le planificateur compte le temps d'Onslaught pour les fragments mythiques.",
-      "onslaughtLink": "Indiquer la progression d'Onslaught"
+      "onslaughtLink": "Indiquer la progression d'Onslaught",
+      "stopLate_one": "La liste s'arrête ici : les améliorations de {{count}} unité de plus ne seraient pas prêtes à temps pour la manche {{run}}. Les dates s'additionnent, car les objectifs sont farmés l'un après l'autre.",
+      "stopLate_other": "La liste s'arrête ici : les améliorations de {{count}} unités de plus ne seraient pas prêtes à temps pour la manche {{run}}. Les dates s'additionnent, car les objectifs sont farmés l'un après l'autre.",
+      "stopUnestimated_one": "Le temps de farm des améliorations de {{count}} unité de plus ne peut pas être estimé, elles sont donc ignorées.",
+      "stopUnestimated_other": "Le temps de farm des améliorations de {{count}} unités de plus ne peut pas être estimé, elles sont donc ignorées.",
+      "stopNoGain": "Aucune autre amélioration n'ajoute de points d'ici la fin de la manche {{run}}.",
+      "stopCap": "La liste s'arrête à {{count}} améliorations, le maximum qu'un plan recommande.",
+      "anyway": {
+        "offer": "« Planifier quand même » liste les améliorations qui atteindraient cet objectif, quel que soit leur délai, pour les commencer en vue d'une manche suivante ou du retour de l'événement.",
+        "on": "Planifier quand même",
+        "active": "Planification quand même : les points comptent chaque amélioration cochée comme faite, même celles prêtes seulement après le début de la manche {{run}}. Les équipes de cet événement n'utilisent toujours que ce qui est prêt à temps.",
+        "off": "N'afficher que les améliorations prêtes à temps",
+        "verdictReachable": "Une fois ces améliorations faites : atteignable · {{points}} points de marge",
+        "verdictShort": "Une fois ces améliorations faites : il manque {{points}} points",
+        "ready_one": "Les améliorations cochées seront toutes prêtes vers le {{date}}, après {{count}} jour de farm.",
+        "ready_other": "Les améliorations cochées seront toutes prêtes vers le {{date}}, après {{count}} jours de farm."
+      }
     },
     "teams": {
       "yours": "La vôtre",
@@ -1270,7 +1312,8 @@
       "add": "Créer une équipe",
       "editTeam": "Modifier {{name}}",
       "lanesLabel": "Voies",
-      "depthOf": "Manche {{run}} : {{depth}} combats sur {{battles}}"
+      "depthOf": "Manche {{run}} : {{depth}} combats sur {{battles}}",
+      "depthWithoutUpgrades": "{{depth}} avec ton effectif actuel : les améliorations cochées ajoutent le reste"
     },
     "runs": {
       "description": "Les missions et les options payantes changent les points atteignables, donc les verdicts ci-dessous en dépendent. Enregistrées avec le plan quand vous appuyez sur Créer."
@@ -1320,6 +1363,7 @@
       "label": "Résumé du plan",
       "target": "{{step}} · {{verdict}}",
       "spare": "+{{points}} de marge",
+      "spareWithTicked": "+{{points}} de marge avec les améliorations cochées",
       "ceiling": "plafond de {{ceiling}} sur {{points}} nécessaires",
       "goals_one": "{{count}} objectif à créer",
       "goals_other": "{{count}} objectifs à créer",
@@ -1341,5 +1385,23 @@
     "title": "Paramètres des événements légendaires",
     "description": "Ils s'appliquent au plan de chaque événement légendaire et sont enregistrés dans votre compte.",
     "showPaidOptionsHint": "Activé : planifie avec ce que vous payez — missions premium, le pack de 300 devises et les éclats Oh So Close. Désactivé : récompenses gratuites uniquement."
+  },
+  "share": {
+    "button": "Partager en image",
+    "title": "Partager la progression et les équipes",
+    "description": "Une image de ta progression dans l'ordre des combats et de tes équipes, à publier où tu veux.",
+    "progress": "Progression",
+    "teams": "Équipes",
+    "points": "{{points}} points",
+    "noProgress": "Aucune progression synchronisée sur cette voie.",
+    "noTeams": "Aucune équipe sur cette voie.",
+    "cleared": "Entièrement terminé",
+    "footer": "Créé avec Tacticus Planner",
+    "share": "Partager",
+    "copy": "Copier l'image",
+    "download": "Télécharger",
+    "copied": "Image copiée",
+    "tapAgain": "L'image est prête. Appuie de nouveau sur Partager.",
+    "failed": "Impossible de créer l'image. Réessaie."
   }
 }
