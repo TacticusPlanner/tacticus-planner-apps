@@ -1,7 +1,7 @@
 {
   "section": {
     "label": "Bibliothek",
-    "description": "Charaktere, Kriegsmaschinen, Gegenstände, NPCs, Gildenraid-Bosse und Tages-Shops."
+    "description": "Charaktere, Kriegsmaschinen, Gegenstände, NPCs, Kampagnen, Gildenraid-Bosse und Tages-Shops."
   },
   "collections": {
     "characters": {
@@ -15,6 +15,10 @@
     "npcs": {
       "label": "NPCs",
       "description": "NPC-Details und Werte."
+    },
+    "campaigns": {
+      "label": "Kampagnen",
+      "description": "Die Kämpfe jeder Kampagne: Beute, Gegner und ihre Werte."
     },
     "raidBosses": {
       "label": "Gildenraid-Bosse",
@@ -381,6 +385,44 @@
       "playable": "Spielbare Charaktere"
     },
     "seeCharacter": "Charakter ansehen"
+  },
+  "campaigns": {
+    "loading": "Kampagnen werden geladen…",
+    "unavailable": "Noch keine Kampagnen verfügbar.",
+    "sections": {
+      "campaigns": "Kampagnen",
+      "events": "Kampagnen-Events"
+    },
+    "battleCount_one": "{{formatted}} Kampf",
+    "battleCount_other": "{{formatted}} Kämpfe",
+    "battles": "Kämpfe",
+    "battle": "Kampf {{node}}",
+    "dropAmount": "{{amount}} {{name}}",
+    "dropChance": "({{percent}})",
+    "noDrop": "Nur Gold",
+    "energy_one": "{{formatted}} Energie",
+    "energy_other": "{{formatted}} Energie",
+    "slots_one": "{{formatted}} Einheitenplatz",
+    "slots_other": "{{formatted}} Einheitenplätze",
+    "power": "Gegnerstärke {{power}}",
+    "enemies_one": "{{formatted}} Gegner",
+    "enemies_other": "{{formatted}} Gegner",
+    "tour": {
+      "steps": {
+        "list": {
+          "title": "Kampagnen",
+          "content": "Jede Kampagne und jedes Kampagnen-Event in jeder Stufe. Öffne eine, um ihre Kämpfe zu sehen."
+        },
+        "header": {
+          "title": "Kampagne",
+          "content": "Wie viele Kämpfe sie hat und welche Fraktionen du einsetzen kannst."
+        },
+        "battles": {
+          "title": "Kämpfe",
+          "content": "Was jeder Kampf als Beute gibt, seine Energie, Einheitenplätze und Gegnerstärke sowie seine Gegner. Öffne einen Kampf, um Stufe und Werte jedes Gegners zu sehen."
+        }
+      }
+    }
   },
   "unit": {
     "nav": {

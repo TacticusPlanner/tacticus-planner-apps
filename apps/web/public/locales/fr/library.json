@@ -1,7 +1,7 @@
 {
   "section": {
     "label": "Bibliothèque",
-    "description": "Personnages, Machines de guerre, objets, PNJ, boss de raid de guilde et boutiques quotidiennes."
+    "description": "Personnages, Machines de guerre, objets, PNJ, campagnes, boss de raid de guilde et boutiques quotidiennes."
   },
   "collections": {
     "characters": {
@@ -15,6 +15,10 @@
     "npcs": {
       "label": "PNJ",
       "description": "Détails et statistiques des PNJ."
+    },
+    "campaigns": {
+      "label": "Campagnes",
+      "description": "Les combats de chaque campagne : butin, ennemis et leurs statistiques."
     },
     "raidBosses": {
       "label": "Boss de raid de guilde",
@@ -381,6 +385,44 @@
       "playable": "Personnages jouables"
     },
     "seeCharacter": "Voir le personnage"
+  },
+  "campaigns": {
+    "loading": "Chargement des campagnes…",
+    "unavailable": "Aucune campagne disponible pour l'instant.",
+    "sections": {
+      "campaigns": "Campagnes",
+      "events": "Événements de campagne"
+    },
+    "battleCount_one": "{{formatted}} combat",
+    "battleCount_other": "{{formatted}} combats",
+    "battles": "Combats",
+    "battle": "Combat {{node}}",
+    "dropAmount": "{{amount}} {{name}}",
+    "dropChance": "({{percent}})",
+    "noDrop": "Or uniquement",
+    "energy_one": "{{formatted}} énergie",
+    "energy_other": "{{formatted}} énergie",
+    "slots_one": "{{formatted}} emplacement d'unité",
+    "slots_other": "{{formatted}} emplacements d'unité",
+    "power": "Puissance ennemie {{power}}",
+    "enemies_one": "{{formatted}} ennemi",
+    "enemies_other": "{{formatted}} ennemis",
+    "tour": {
+      "steps": {
+        "list": {
+          "title": "Campagnes",
+          "content": "Chaque campagne et événement de campagne, à chaque niveau. Ouvrez-en une pour voir ses combats."
+        },
+        "header": {
+          "title": "Campagne",
+          "content": "Combien de combats elle compte et les factions que vous pouvez déployer."
+        },
+        "battles": {
+          "title": "Combats",
+          "content": "Ce que chaque combat rapporte, son énergie, ses emplacements d'unité et la puissance ennemie, ainsi que ses ennemis. Ouvrez un combat pour voir le niveau et les statistiques de chaque ennemi."
+        }
+      }
+    }
   },
   "unit": {
     "nav": {
