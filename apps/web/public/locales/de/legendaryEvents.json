@@ -88,6 +88,7 @@
       "planned": "Geplant"
     },
     "nowHint": "Die Belohnungsaussicht liest diesen Durchlauf aus deinem synchronisierten Fortschritt, daher zählen diese Eingaben erst ab dem nächsten Durchlauf.",
+    "missionsNotSynced": "Missionen werden nicht aus dem Spiel synchronisiert. Hake sie hier ab, sobald du sie erledigt hast.",
     "regularMissions": "Normale Missionen",
     "premiumMissions": "Premium-Missionen",
     "bundle": "Paket mit 300 Währung gekauft",

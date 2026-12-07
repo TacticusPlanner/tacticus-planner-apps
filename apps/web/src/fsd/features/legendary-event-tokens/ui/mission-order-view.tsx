@@ -1,4 +1,5 @@
 import { useId } from "react"
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import {
   ToggleGroup,
@@ -8,7 +9,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { useMissionLabel } from "@/entities/legendary-event"
 import type { LegendaryEventMissionRef } from "@/entities/legendary-event"
-import { numberFormat } from "@/shared/lib"
+import { hasNode, numberFormat } from "@/shared/lib"
 
 import type { RunMissionSummary, TokenMissionStep } from "../lib/mission-order"
 
@@ -60,11 +61,15 @@ function useRefLabel() {
 }
 
 /** A run's missions by track (Regular, then Premium when paid options are on): the token that
- *  finishes each open one, the untracked ones, and the ones ticked Done. */
+ *  finishes each open one, the untracked ones, and the ones ticked Done; then, where the page
+ *  gives one, the run's mission inputs to tick them. */
 export function RunMissionsSummary({
   summary,
+  input,
 }: {
   summary: RunMissionSummary
+  /** The run's mission inputs (the event page's Plan tab); absent where they can't be edited. */
+  input?: ReactNode
 }) {
   const { t } = useTranslation("legendaryEvents")
   const tracks = MISSION_TRACKS.flatMap((track) => {
@@ -93,6 +98,14 @@ export function RunMissionsSummary({
       {tracks.map((group) => (
         <TrackMissions key={group.track} {...group} />
       ))}
+      {hasNode(input) ? (
+        <div
+          className="flex min-w-0 flex-col gap-2 border-t pt-2"
+          data-testid="token-plan-missions-input"
+        >
+          {input}
+        </div>
+      ) : null}
     </section>
   )
 }

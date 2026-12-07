@@ -304,6 +304,18 @@ function LegendaryEventPageBody({
               isMobile={isMobile}
               onOpenTeam={teamsState.kind === "ready" ? openTeam : undefined}
               openPreference={PLAN_TOKEN_PLAN_OPEN}
+              missionsInput={
+                props.runInputs.enabled
+                  ? (run) => (
+                      <RunMissionsQuickInput
+                        defaultOpen={false}
+                        event={props.event}
+                        run={run}
+                        touch={isMobile}
+                      />
+                    )
+                  : undefined
+              }
               view={tokens.view}
             />
             {laneBattles ? (

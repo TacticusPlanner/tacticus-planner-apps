@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { ChevronDown, ChevronsDownUp, ChevronsUpDown } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
@@ -7,6 +8,7 @@ import { useObjectiveLabel } from "@/entities/legendary-event"
 import type {
   EventUnitChipData,
   LegendaryEvent,
+  LegendaryEventRun,
 } from "@/entities/legendary-event"
 import { useAnalyticsActions } from "@/shared/analytics"
 import { storedPreference, useStoredFlag, numberFormat } from "@/shared/lib"
@@ -40,6 +42,7 @@ export function TokenPlanList({
   trackExpand = true,
   onOpenTeam,
   chipOf,
+  missionsInput,
 }: {
   eventId: string
   event: Pick<LegendaryEvent, "alpha" | "beta" | "gamma">
@@ -54,6 +57,8 @@ export function TokenPlanList({
   onOpenTeam?: OpenTeamHandler
   /** A unit's chip in a team's popover (rank, rarity, abilities from the synced roster). */
   chipOf?: (unitId: string) => EventUnitChipData
+  /** A run's mission inputs, shown in its Missions order summary (the event page's Plan tab). */
+  missionsInput?: (run: LegendaryEventRun) => ReactNode
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const { captureEvent } = useAnalyticsActions()
@@ -171,6 +176,9 @@ export function TokenPlanList({
                 >
                   {missionOrder?.runs[sectionIndex] ? (
                     <RunMissionsSummary
+                      input={missionsInput?.(
+                        missionOrder.runs[sectionIndex].run
+                      )}
                       summary={missionOrder.runs[sectionIndex]}
                     />
                   ) : null}

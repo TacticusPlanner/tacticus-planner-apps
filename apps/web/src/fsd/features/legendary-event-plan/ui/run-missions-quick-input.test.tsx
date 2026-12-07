@@ -102,6 +102,39 @@ describe("RunMissionsQuickInput", () => {
     })
   })
 
+  it("says missions are ticked by hand, not synced", async () => {
+    render(<RunMissionsQuickInput event={utharEvent} run={2} touch={false} />, {
+      wrapper: i18nWrapper(i18n),
+    })
+
+    expect(
+      await screen.findByTestId("run-missions-not-synced")
+    ).toHaveTextContent("Missions aren't synced from the game.")
+    expect(
+      screen.getAllByTestId("quick-missions-regular-mission").length
+    ).toBeGreaterThan(0)
+  })
+
+  it("keeps the mission list closed with defaultOpen off", async () => {
+    render(
+      <RunMissionsQuickInput
+        defaultOpen={false}
+        event={utharEvent}
+        run={2}
+        touch={false}
+      />,
+      { wrapper: i18nWrapper(i18n) }
+    )
+
+    const toggle = await screen.findByTestId("quick-missions-regular-toggle")
+    expect(toggle).toHaveAttribute("aria-expanded", "false")
+    expect(screen.queryByTestId("quick-missions-regular-mission")).toBeNull()
+    fireEvent.click(toggle)
+    expect(
+      screen.getAllByTestId("quick-missions-regular-mission").length
+    ).toBeGreaterThan(0)
+  })
+
   it("adds the premium missions with Show paid options on", async () => {
     api.settings = settings(["LegendaryEventShowPaidOptions"])
     render(<RunMissionsQuickInput event={utharEvent} run={2} touch={false} />, {
