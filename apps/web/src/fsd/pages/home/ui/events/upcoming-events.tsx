@@ -3,6 +3,7 @@ import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
 import {
   Card,
+  CardAction,
   CardContent,
   CardHeader,
   CardTitle,
@@ -34,7 +35,8 @@ import { HomeListSkeleton } from "../home-list-skeleton"
  *  Event, Campaign Event, Incursion, Quest, Hero Release Event, Survival, event shop) by start, the next
  *  Legendary Event pinned among the shown rows unless one is live. A shop with no
  *  start date yet reads "Start date TBA". Distinct from the Events calendar. Each row links to its
- *  own planner page. Shows Home's card count (`homeCardLimit`) until "Show more". */
+ *  own planner page; the header's "See all upcoming" opens the Legendary Events hub at its upcoming
+ *  groups. Shows Home's card count (`homeCardLimit`) until "Show more". */
 export function UpcomingEvents({ events }: { events: HomeEventsState }) {
   const { t } = useTranslation("common")
   const [expanded, setExpanded] = useState(false)
@@ -130,15 +132,24 @@ export function UpcomingEvents({ events }: { events: HomeEventsState }) {
 
   return (
     <Card data-testid="home-events-widget" id="home-upcoming">
-      {/* As tall as Daily raids' and Your projects' headers, whose action button makes them 30px,
-          so the three cards line up row for row. */}
-      <CardHeader className="min-h-7.5">
+      <CardHeader>
         <CardTitle>{t("home.events.title")}</CardTitle>
+        <CardAction>
+          {/* Home lists only the next Legendary Event; the hub lists every one still to come. */}
+          <Button asChild size="sm" variant="ghost">
+            <Link data-testid="home-events-see-all" to={LE_HUB_UPCOMING_PATH}>
+              {t("home.events.seeAllUpcoming")}
+            </Link>
+          </Button>
+        </CardAction>
       </CardHeader>
       <CardContent>{body}</CardContent>
     </Card>
   )
 }
+
+/** The Legendary Events hub, scrolled to its Up next / Not announced yet groups. */
+const LE_HUB_UPCOMING_PATH = "/legendary-events#upcoming"
 
 /** The Events calendar's card id on Home. */
 const CALENDAR_ID = "home-calendar"

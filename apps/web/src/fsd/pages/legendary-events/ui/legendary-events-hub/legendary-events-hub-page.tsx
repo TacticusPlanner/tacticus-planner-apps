@@ -19,6 +19,10 @@ import type {
   HubCardViewModel,
   HubViewModel,
 } from "../../model/legendary-events-hub/legendary-events-hub.view-model"
+import {
+  HUB_UPCOMING_ID,
+  useUpcomingJump,
+} from "../../model/legendary-events-hub/use-upcoming-jump"
 
 const GROUPS = ["active", "upNext", "notAnnounced", "archived"] as const
 /** The groups of events that have not started yet; the tour points at their first card. */
@@ -28,7 +32,7 @@ const UPCOMING_GROUPS = new Set<(typeof GROUPS)[number]>([
 ])
 
 /** `/legendary-events`: every catalog Legendary Event under Active, Up next, Not announced yet and
- *  Archived.
+ *  Archived. `#upcoming` (Home's "See all upcoming") scrolls to the first upcoming group.
  *  Desktop lays the cards out as a grid, mobile as a full-width stack. */
 export function LegendaryEventsHubPage() {
   const { t, i18n } = useTranslation("legendaryEvents")
@@ -56,6 +60,10 @@ export function LegendaryEventsHubPage() {
       hasUpcoming:
         (view?.upNext.length ?? 0) + (view?.notAnnounced.length ?? 0) > 0,
     })
+  )
+  useUpcomingJump(view !== undefined)
+  const firstUpcoming = GROUPS.find(
+    (group) => UPCOMING_GROUPS.has(group) && (view?.[group].length ?? 0) > 0
   )
 
   if (events.status === "loading") {
@@ -113,6 +121,7 @@ export function LegendaryEventsHubPage() {
           <HubGroup
             cards={view[group]}
             group={group}
+            id={group === firstUpcoming ? HUB_UPCOMING_ID : undefined}
             isMobile={isMobile}
             key={group}
             nowMs={nowMs}
@@ -127,12 +136,14 @@ export function LegendaryEventsHubPage() {
 function HubGroup({
   cards,
   group,
+  id,
   isMobile,
   nowMs,
   title,
 }: {
   cards: HubCardViewModel[]
   group: (typeof GROUPS)[number]
+  id: string | undefined
   isMobile: boolean
   nowMs: number
   title: string
@@ -140,9 +151,11 @@ function HubGroup({
   return (
     <section
       aria-label={title}
-      className="flex min-w-0 flex-col gap-3"
+      // Clears the sticky app header when `#upcoming` scrolls the group to the top.
+      className="flex min-w-0 scroll-mt-[calc(var(--mobile-header-height)+1rem)] flex-col gap-3 md:scroll-mt-[calc(var(--desktop-top-bar-height)+1rem)]"
       data-testid={`legendary-events-group-${group}`}
       data-upcoming={UPCOMING_GROUPS.has(group) ? "true" : undefined}
+      id={id}
     >
       <h2 className="text-sm font-medium">{title}</h2>
       <ul

@@ -682,6 +682,32 @@ describe("Home events (Right now + Upcoming events)", () => {
     expect(card).not.toHaveAttribute("tabindex")
   })
 
+  it("links See all upcoming to the Legendary Events hub's upcoming groups", async () => {
+    const user = userEvent.setup()
+    renderWidget()
+
+    const link = within(screen.getByTestId("home-events-widget")).getByRole(
+      "link",
+      { name: "home.events.seeAllUpcoming" }
+    )
+    expect(link).toHaveAttribute("href", "/legendary-events#upcoming")
+
+    await user.click(link)
+    expect(currentPath()).toBe("/legendary-events")
+  })
+
+  it("offers See all upcoming while the events load", () => {
+    hseMock.mockReturnValue({ status: "loading" })
+    legendaryMock.mockReturnValue({ status: "loading", nowMs: NOW, retry })
+    renderWidget()
+
+    expect(screen.getByTestId("home-events-loading")).toBeInTheDocument()
+    expect(screen.getByTestId("home-events-see-all")).toHaveAttribute(
+      "href",
+      "/legendary-events#upcoming"
+    )
+  })
+
   it("renders each row as a link to its own destination", () => {
     renderWidget()
     const rows = screen.getAllByTestId("home-events-row")
