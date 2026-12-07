@@ -340,7 +340,8 @@
       "createGoalFor": "Create goal for {{name}}",
       "createGoalForDescription": "Open the new goal form with this unit selected",
       "findInCollection": "Find “{{query}}” in Collection",
-      "whatsNewDescription": "Read the changelog for each release"
+      "whatsNewDescription": "Read the changelog for each release",
+      "installAppDescription": "Open the planner in its own window, from your home screen or desktop"
     },
     "breadcrumb": "Breadcrumb"
   },
@@ -3051,10 +3052,9 @@
       "title": "Install the app",
       "body": "Add Tacticus Planner to your home screen. It opens in its own window, and a long-press on its icon jumps straight to Daily raids, Goals or Legendary events.",
       "howTo": "Show me how",
-      "notNow": "Not now",
+      "dismiss": "Dismiss",
       "installedTitle": "Tacticus Planner is installed",
-      "installedBody": "Open it from your home screen or app list. Long-press its icon (right-click on desktop) for shortcuts to Daily raids, Goals and Legendary events.",
-      "gotIt": "Got it"
+      "installedBody": "Open it from your home screen or app list. Long-press its icon (right-click on desktop) for shortcuts to Daily raids, Goals and Legendary events."
     },
     "dialog": {
       "title": "Install Tacticus Planner",

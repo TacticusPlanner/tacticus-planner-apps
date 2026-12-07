@@ -88,12 +88,12 @@ describe("InstallAppCard", () => {
     expect(screen.getByText("appInstall.card.installedBody")).toBeVisible()
   })
 
-  it("stays away after Not now", async () => {
+  it("stays away once dismissed", async () => {
     useUserAgent(IPHONE)
     const { unmount } = render(<InstallAppCard />)
 
     await userEvent.click(
-      screen.getByRole("button", { name: "appInstall.card.notNow" })
+      screen.getByRole("button", { name: "appInstall.card.dismiss" })
     )
     expect(screen.queryByTestId("app-install-card")).not.toBeInTheDocument()
 

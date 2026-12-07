@@ -1,6 +1,7 @@
 import { createElement, useEffect, useRef } from "react"
 import {
   Bug,
+  Download,
   HelpCircle,
   LogIn,
   LogOut,
@@ -23,6 +24,7 @@ import { usePlayerDataStatus } from "@/shared/player-data-status"
 import { useTheme } from "@/shared/theme"
 import { useTour } from "@/shared/tour"
 
+import { requestInstallGuide, useAppInstall } from "@/widgets/app-install"
 import { usePlayerDataSyncStatus } from "@/features/player-data-sync"
 import { requestAccountSettings } from "../providers/account-settings-request"
 import { useUserJot } from "../providers/userjot-provider"
@@ -60,6 +62,7 @@ export function useQuickActions({
   const signInRedirect = useSignInRedirect()
   const { setTheme } = useTheme()
   const { accounts, inProgress, instance } = useMsal()
+  const installApp = useInstallAppEntry(isAuthenticated)
 
   const entries: { action: QuickAction; run: () => void }[] = []
   if (!isAuthenticated) {
@@ -173,6 +176,7 @@ export function useQuickActions({
     // The full list of changelog posts, whatever the unread dot says.
     run: () => openFeedback({ to: "updates" }),
   })
+  entries.push(...installApp)
   if (hasPageTour) {
     entries.push({
       action: {
@@ -273,6 +277,28 @@ export function useQuickActions({
       if (selection !== null) runnable(selection)?.()
     },
   }
+}
+
+/** Install app, where the account menu shows its row: the account control hosts the install guide,
+ *  so it is for signed-in users only. */
+function useInstallAppEntry(
+  isAuthenticated: boolean
+): { action: QuickAction; run: () => void }[] {
+  const { t } = useTranslation()
+  const { canInstall } = useAppInstall()
+  if (!isAuthenticated || !canInstall) return []
+  return [
+    {
+      action: {
+        id: "installApp",
+        icon: Download,
+        label: t("appInstall.menu"),
+        description: t("nav.quickActions.installAppDescription"),
+        keywords: ["pwa", "home screen", "desktop", "shortcut", "app"],
+      },
+      run: requestInstallGuide,
+    },
+  ]
 }
 
 function SyncStatusText() {

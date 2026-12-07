@@ -12,6 +12,9 @@ import type { GoalProgress } from "./goal-progress"
 // A unit's in-flight goals of one type form a ladder of milestones (goal-milestone-planning): each row
 // reads its range from the previous milestone's end, and a milestone a higher-priority sibling already
 // reaches is covered by it. Display only — stored starts and the plan allocation are untouched.
+// Paused siblings are left out of the ladder, as the plan skips them: with St1 → D1 paused, the
+// St1 → D3 row reads from the live rank, matching its estimate. A paused goal still gets its own
+// ladder context from the active goals ahead of it.
 
 const isInFlight = (goal: GoalDetail) =>
   goal.status === "Active" || goal.status === "Paused"
@@ -43,7 +46,7 @@ function endScores(goal: GoalDetail): number[] | null {
 }
 
 export type MilestoneSiblings = {
-  /** The higher-priority in-flight sibling whose end reaches this goal's end on every dimension. */
+  /** The higher-priority active sibling whose end reaches this goal's end on every dimension. */
   coveredBy: GoalDetail | null
   /** The ends of the nearest higher-priority sibling below this goal's end (none of its dimensions
    *  above, at least one below) — where this milestone's own range starts (nulls when none is below). */
@@ -51,7 +54,7 @@ export type MilestoneSiblings = {
 }
 
 /**
- * The ladder context of `goal` among `goals` (the account's goals list): its in-flight, same-unit,
+ * The ladder context of `goal` among `goals` (the account's goals list): its active, same-unit,
  * same-type siblings ahead of it in the global order. Null for a goal outside a ladder (Unlock,
  * Upgrade, a completed goal, or no global priority).
  */
@@ -70,7 +73,7 @@ export function milestoneSiblings(
         sibling.entityType === goal.entityType &&
         sibling.entityId === goal.entityId &&
         sibling.goalType === goal.goalType &&
-        isInFlight(sibling) &&
+        sibling.status === "Active" &&
         sibling.globalPriority !== null &&
         sibling.globalPriority < priority
     )

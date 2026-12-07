@@ -36,6 +36,11 @@ const rankGoal = (goalId: string, priority: number, end: Rank) =>
     },
   })
 
+const paused = (detail: GoalDetail): GoalDetail => ({
+  ...detail,
+  status: "Paused",
+})
+
 const rankProgress = (target: Rank): GoalProgress =>
   ({
     kind: "Rank",
@@ -84,6 +89,32 @@ describe("milestoneSiblings", () => {
     expect(displayedStart(diamond3, [adamantine1, diamond3], "Diamond3")).toBe(
       "Silver2"
     )
+  })
+
+  it("leaves a paused lower milestone out, so the next row reads from the live rank", () => {
+    const diamond1 = paused(rankGoal("diamond1", 1, "Diamond1"))
+    const diamond3 = rankGoal("diamond3", 2, "Diamond3")
+    const goals = [diamond1, diamond3]
+
+    expect(milestoneSiblings(diamond3, goals)?.previousEnds).toEqual([null])
+    expect(displayedStart(diamond3, goals, "Diamond3")).toBe("Silver2")
+  })
+
+  it("does not let a paused higher milestone cover a lower one", () => {
+    const adamantine1 = paused(rankGoal("adamantine1", 1, "Adamantine1"))
+    const diamond3 = rankGoal("diamond3", 2, "Diamond3")
+
+    expect(
+      milestoneSiblings(diamond3, [adamantine1, diamond3])?.coveredBy
+    ).toBeNull()
+  })
+
+  it("still reads a paused goal's start from an active milestone below it", () => {
+    const diamond1 = rankGoal("diamond1", 1, "Diamond1")
+    const diamond3 = paused(rankGoal("diamond3", 2, "Diamond3"))
+    const goals = [diamond1, diamond3]
+
+    expect(displayedStart(diamond3, goals, "Diamond3")).toBe("Diamond1")
   })
 
   it("ignores completed goals, other units and other types", () => {

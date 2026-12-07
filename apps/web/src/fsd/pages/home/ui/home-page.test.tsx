@@ -34,6 +34,20 @@ vi.mock("./promo-codes/promo-code-banners", () => ({
 vi.mock("./events-calendar/events-calendar", () => ({
   EventsCalendar: () => <div data-testid="events-calendar" />,
 }))
+vi.mock("@/widgets/app-install", () => ({
+  InstallAppCard: () => <div data-testid="app-install-card" />,
+}))
+const isMobileRef = vi.hoisted(() => ({ current: false }))
+vi.mock("@workspace/ui/hooks/use-mobile", () => ({
+  useIsMobile: () => isMobileRef.current,
+}))
+
+/** The test ids of Home's top-level sections, in source order. */
+function sectionOrder() {
+  return [...screen.getByTestId("home-page").children].map((section) =>
+    section.getAttribute("data-testid")
+  )
+}
 
 describe("HomePage layout", () => {
   it("uses the shared page container, so it gets the same padding as other pages", () => {
@@ -46,10 +60,9 @@ describe("HomePage layout", () => {
   })
 
   it("orders the survey banner, What's new, promo codes, Right now, the widgets row, then the calendar", () => {
+    isMobileRef.current = false
     render(<HomePage />)
-    const order = [...screen.getByTestId("home-page").children].map((section) =>
-      section.getAttribute("data-testid")
-    )
+    const order = sectionOrder()
 
     expect(order).toEqual([
       "home-v2-survey",
@@ -58,6 +71,20 @@ describe("HomePage layout", () => {
       "home-right-now",
       "home-widgets-row",
       "events-calendar",
+    ])
+  })
+
+  it("shows the install banner after the other banners on phones only", () => {
+    isMobileRef.current = true
+    render(<HomePage />)
+    const order = sectionOrder()
+
+    expect(order.slice(0, 5)).toEqual([
+      "home-v2-survey",
+      "home-whats-new",
+      "home-promo-code",
+      "app-install-card",
+      "home-right-now",
     ])
   })
 

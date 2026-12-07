@@ -340,7 +340,8 @@
       "createGoalFor": "Ziel für {{name}} erstellen",
       "createGoalForDescription": "Das Zielformular mit dieser Einheit öffnen",
       "findInCollection": "„{{query}}“ in der Sammlung suchen",
-      "whatsNewDescription": "Das Änderungsprotokoll jeder Version lesen"
+      "whatsNewDescription": "Das Änderungsprotokoll jeder Version lesen",
+      "installAppDescription": "Den Planner in einem eigenen Fenster öffnen, über Startbildschirm oder Desktop"
     },
     "breadcrumb": "Seitenpfad"
   },
@@ -3051,10 +3052,9 @@
       "title": "App installieren",
       "body": "Füge Tacticus Planner zu deinem Startbildschirm hinzu. Er öffnet sich in einem eigenen Fenster, und langes Drücken auf das Symbol springt direkt zu Tägliche Raids, Ziele oder Legendäre Events.",
       "howTo": "Zeig mir, wie",
-      "notNow": "Nicht jetzt",
+      "dismiss": "Ausblenden",
       "installedTitle": "Tacticus Planner ist installiert",
-      "installedBody": "Öffne ihn über deinen Startbildschirm oder deine App-Liste. Drücke lange auf das Symbol (am Desktop: Rechtsklick) für Kurzbefehle zu Tägliche Raids, Ziele und Legendäre Events.",
-      "gotIt": "Verstanden"
+      "installedBody": "Öffne ihn über deinen Startbildschirm oder deine App-Liste. Drücke lange auf das Symbol (am Desktop: Rechtsklick) für Kurzbefehle zu Tägliche Raids, Ziele und Legendäre Events."
     },
     "dialog": {
       "title": "Tacticus Planner installieren",

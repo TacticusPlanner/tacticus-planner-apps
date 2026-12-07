@@ -36,6 +36,11 @@ import { matchesNavPath } from "./find-active-child"
 import { MobileHeader } from "./mobile-header"
 import "./mobile-layout.css"
 import { MobileNavLink } from "./mobile-nav-link"
+import {
+  MOBILE_NAV_SLOT_CLASS,
+  MobileNavIcon,
+  MobileNavLabel,
+} from "./mobile-nav-slot"
 import type { NavItem } from "./nav-items"
 import {
   LazyNavigationPalette,
@@ -145,18 +150,21 @@ function MobileNavActions({ onCreateGoal }: { onCreateGoal: () => void }) {
     <>
       <Pressable
         aria-label={t("nav.createGoal")}
-        className="flex flex-1 flex-col items-center justify-center gap-1 text-xs font-semibold text-primary"
+        className={cn(MOBILE_NAV_SLOT_CLASS, "font-semibold text-primary")}
         data-testid="mobile-create-goal-button"
         onClick={onCreateGoal}
       >
         <span className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
           <PlusCircle className="size-icon-md" aria-hidden="true" />
         </span>
-        <span>{t("nav.createGoal")}</span>
+        <MobileNavLabel>{t("nav.createGoal")}</MobileNavLabel>
       </Pressable>
       <Pressable
         aria-label={syncLabel}
-        className="flex flex-1 flex-col items-center justify-center gap-1 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+        className={cn(
+          MOBILE_NAV_SLOT_CLASS,
+          "font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+        )}
         data-testid="mobile-sync-button"
         disabled={syncDisabled}
         onClick={syncNow}
@@ -191,11 +199,11 @@ function MobileNavActions({ onCreateGoal }: { onCreateGoal: () => void }) {
             />
           ) : null}
         </span>
-        <span>
+        <MobileNavLabel>
           {cooldownMinutes === null
             ? t("nav.sync")
             : t("nav.syncCooldown", { minutes: cooldownMinutes })}
-        </span>
+        </MobileNavLabel>
       </Pressable>
     </>
   )
@@ -209,7 +217,10 @@ function MobileGuestNavAction() {
 
   return (
     <Pressable
-      className="flex flex-1 flex-col items-center justify-center gap-1 text-xs font-semibold text-primary disabled:cursor-not-allowed disabled:opacity-50"
+      className={cn(
+        MOBILE_NAV_SLOT_CLASS,
+        "font-semibold text-primary disabled:cursor-not-allowed disabled:opacity-50"
+      )}
       data-testid="mobile-sign-up-button"
       disabled={disabled}
       onClick={signUp}
@@ -217,7 +228,7 @@ function MobileGuestNavAction() {
       <span className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
         <UserPlus aria-hidden="true" className="size-icon-md" />
       </span>
-      <span>{t("auth.signUp")}</span>
+      <MobileNavLabel>{t("auth.signUp")}</MobileNavLabel>
     </Pressable>
   )
 }
@@ -295,7 +306,8 @@ function MobileBottomNav({
           <Pressable
             aria-label={t("nav.menu")}
             className={cn(
-              "flex flex-1 flex-col items-center justify-center gap-1 text-xs font-medium",
+              MOBILE_NAV_SLOT_CLASS,
+              "font-medium",
               menuOpen || isMenuItemActive
                 ? "text-primary"
                 : "text-muted-foreground hover:text-foreground"
@@ -305,8 +317,10 @@ function MobileBottomNav({
             onPointerEnter={preloadNavigationPalette}
             onTouchStart={preloadNavigationPalette}
           >
-            <Menu className="size-icon" />
-            <span>{t("nav.menu")}</span>
+            <MobileNavIcon>
+              <Menu className="size-icon" />
+            </MobileNavIcon>
+            <MobileNavLabel>{t("nav.menu")}</MobileNavLabel>
           </Pressable>
         </DrawerTrigger>
         <DrawerContent
