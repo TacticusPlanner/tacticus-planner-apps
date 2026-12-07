@@ -5,20 +5,12 @@ import { Camera } from "lucide-react"
 import { toast } from "@workspace/ui/lib/toast"
 import { IconButton } from "@workspace/ui/components/icon-button"
 
+import { captureElementPng, downloadBlob } from "../lib"
 import { CAPTURE_IGNORE } from "./capture-ignore"
 
-/** Downloads a PNG of `element`; outside the component so React Compiler need not lower the dynamic import. */
+/** Downloads a PNG of `element`. */
 async function savePng(element: HTMLElement, fileName: string) {
-  const { domToPng } = await import("modern-screenshot")
-  const url = await domToPng(element, {
-    scale: 2,
-    filter: (node) =>
-      !(node instanceof HTMLElement) || node.dataset.captureIgnore !== "true",
-  })
-  const link = document.createElement("a")
-  link.href = url
-  link.download = `${fileName}.png`
-  link.click()
+  downloadBlob(await captureElementPng(element), `${fileName}.png`)
 }
 
 /**

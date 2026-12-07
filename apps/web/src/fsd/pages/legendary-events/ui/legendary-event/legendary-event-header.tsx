@@ -4,7 +4,7 @@ import { EventTimingLines } from "../shared/event-timing-lines"
 import type { LegendaryEventPageViewModel } from "../../model/legendary-event/legendary-event-page.view-model"
 
 /** The row above the event tabs: the run countdown ("Starts in 3 days") on every tab, and
- *  `actions` (the plan entry) at the end, wrapping below on narrow screens. The event's name,
+ *  `actions` (Share image and the plan entry) at the end, wrapping below on narrow screens. The event's name,
  *  lifecycle and date are in the page header, so this row does not repeat them. */
 export function LegendaryEventHeader({
   lifecycle,

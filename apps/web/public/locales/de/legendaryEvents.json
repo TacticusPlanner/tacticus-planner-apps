@@ -1355,5 +1355,23 @@
     "title": "Einstellungen für Legendäre Events",
     "description": "Diese gelten für den Plan jedes Legendären Events und werden in deinem Konto gespeichert.",
     "showPaidOptionsHint": "An: mit Bezahlinhalten planen – Premium-Missionen, dem 300-Währungs-Paket und Oh-So-Close-Splittern. Aus: nur mit kostenlosen Belohnungen planen."
+  },
+  "share": {
+    "button": "Als Bild teilen",
+    "title": "Fortschritt und Teams teilen",
+    "description": "Ein Bild deines Fortschritts in Kampfreihenfolge und deiner Teams, zum Posten überall.",
+    "progress": "Fortschritt",
+    "teams": "Teams",
+    "points": "{{points}} Punkte",
+    "noProgress": "Kein synchronisierter Fortschritt auf dieser Bahn.",
+    "noTeams": "Keine Teams auf dieser Bahn.",
+    "cleared": "Vollständig geschafft",
+    "footer": "Erstellt mit Tacticus Planner",
+    "share": "Teilen",
+    "copy": "Bild kopieren",
+    "download": "Herunterladen",
+    "copied": "Bild kopiert",
+    "tapAgain": "Das Bild ist bereit. Tippe erneut auf Teilen.",
+    "failed": "Das Bild konnte nicht erstellt werden. Versuche es erneut."
   }
 }
