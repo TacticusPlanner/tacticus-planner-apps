@@ -29,6 +29,7 @@ describe("buildCurrentRunStatusModel", () => {
       step: "unlock",
       token: 1,
       then: { step: "fourStars", shardsShort: 120 },
+      past: null,
     })
   })
 
@@ -54,12 +55,17 @@ describe("buildCurrentRunStatusModel", () => {
 
   it("reads every step reached once the ladder is done", () => {
     const view = currentRunView({
-      run: { next: { step: "fullyAscended" }, shardsMissing: 0 },
+      run: {
+        next: { step: "fullyAscended" },
+        shardsMissing: 0,
+        pastLastStep: { chests: 3, shards: 75 },
+      },
       stepAt: null,
     })
 
     expect(buildCurrentRunStatusModel(syncedRunStatus, view).goal).toEqual({
       kind: "allSteps",
+      past: { chests: 3, shards: 75 },
     })
   })
 

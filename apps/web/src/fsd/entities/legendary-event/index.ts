@@ -148,6 +148,7 @@ export {
   BUNDLE_CURRENCY,
   MISSION_CURRENCY,
   PREMIUM_BONUS_CURRENCY,
+  lastAscensionThreshold,
   nextAscensionStep,
   projectRewards,
   syncedChestsClaimed,

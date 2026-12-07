@@ -3,7 +3,10 @@ import type {
   LegendaryEventRun,
 } from "@/entities/legendary-event"
 import { currentRunOutlook } from "@/features/legendary-event-tokens"
-import type { TokenPlanView } from "@/features/legendary-event-tokens"
+import type {
+  RunForecast,
+  TokenPlanView,
+} from "@/features/legendary-event-tokens"
 
 import type { RunStatusViewModel } from "./legendary-event-page.view-model"
 
@@ -28,6 +31,8 @@ export type RunStatusGoal =
       token: number
       /** The step after it at the run's end; null once every step is reached. */
       then: { step: AscensionStep; shardsShort: number } | null
+      /** What the run adds past the last step once every step is reached. */
+      past: RunForecast["pastLastStep"]
     }
   | {
       kind: "later"
@@ -36,7 +41,7 @@ export type RunStatusGoal =
       /** The planned token that reaches it in a later run; null when none does. */
       at: { token: number; run: LegendaryEventRun } | null
     }
-  | { kind: "allSteps" }
+  | { kind: "allSteps"; past: RunForecast["pastLastStep"] }
 
 /**
  * The run tab's Run status (spec: Run status on the run tab): every fact once. The synced values
@@ -124,9 +129,15 @@ function goalOf(
       ? null
       : { step: run.next.step, shardsShort: run.shardsMissing }
   if (nextStep && nextStep.run === run.run) {
-    return { kind: "thisRun", step: nextStep.step, token: nextStep.token, then }
+    return {
+      kind: "thisRun",
+      step: nextStep.step,
+      token: nextStep.token,
+      then,
+      past: run.pastLastStep,
+    }
   }
-  if (!then) return { kind: "allSteps" }
+  if (!then) return { kind: "allSteps", past: run.pastLastStep }
   return {
     kind: "later",
     step: then.step,

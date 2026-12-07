@@ -110,6 +110,21 @@ export function nextAscensionStep(
 }
 
 /**
+ * The cumulative shards that complete every step counted from `fromStep` (the last step's
+ * threshold); 0 when the unit is already fully ascended. Shards above it are past the last step.
+ */
+export function lastAscensionThreshold(
+  progression: LegendaryEventRewards["progression"],
+  fromStep: AscensionStep | "fullyAscended"
+): number {
+  if (fromStep === "fullyAscended") return 0
+  return ASCENSION_STEPS.slice(ASCENSION_STEPS.indexOf(fromStep)).reduce(
+    (sum, step) => sum + progression[step],
+    0
+  )
+}
+
+/**
  * `target`'s cumulative threshold counted from `fromStep` (spec: points target for a chosen
  * ascension step), with the shards held toward it; every step reached when `target` comes before
  * `fromStep` or the shards already cover it.
@@ -204,6 +219,9 @@ export interface RewardProjection {
         ladderSize: number
       }
     | null
+  /** Once every step is reached: the chests the event's ladder still has after the synced ones
+   *  and the shards they would give (`null` otherwise). */
+  ladderLeft: { chests: number; shards: number } | null
   /** `null` unless the goal is reachable. */
   currency: {
     /** Cumulative cost of chests 1 through `chests.required`. */
@@ -360,6 +378,7 @@ export function projectRewards({
     bonusPerPayout,
     goal: { step: "fullyAscended" },
     chests: null,
+    ladderLeft: null,
     currency: null,
     points: null,
   }
@@ -370,7 +389,14 @@ export function projectRewards({
   projection.goal = targetStep
     ? targetAscensionStep(shards, rewards.progression, fromStep, targetStep)
     : nextAscensionStep(shards, rewards.progression, fromStep)
-  if (projection.goal.step === "fullyAscended") return projection
+  if (projection.goal.step === "fullyAscended") {
+    const chests = Math.max(
+      0,
+      rewards.chestsMilestones.length - base.chestsClaimed
+    )
+    projection.ladderLeft = { chests, shards: chests * rewards.shardsPerChest }
+    return projection
+  }
 
   // 5. Chests: shards held count whatever their source, so to-go is never negative.
   const toGo = Math.max(

@@ -149,6 +149,33 @@ describe("RunForecastSection", () => {
     ).toHaveTextContent("Oh So Close: 60 shards for 6,500 blackstone")
   })
 
+  it("counts the chests and shards past Two blue stars", () => {
+    const base = workedViewInput()
+    renderForecast(
+      buildTokenPlanView({
+        ...base,
+        // Run 2 opens chest 11: 1,300 shards, Two blue stars. Run 3 opens chests 12 and 13.
+        progress: {
+          ...(base.progress as object),
+          currentShards: 1275,
+        } as never,
+      })
+    )
+
+    expect(screen.getByTestId("run-forecast-header")).toHaveTextContent(
+      "By the end of run 3: 6,136 points · every reward step reached · 2 chests past Two blue stars (+50 shards)"
+    )
+    expand()
+    const steps = screen.getAllByTestId("run-forecast-step")
+    // Reached exactly at the end of run 2: nothing past it yet.
+    expect(steps[0]).toHaveTextContent(
+      /^Reached Two blue stars · Every reward step reached$/
+    )
+    expect(steps[1]).toHaveTextContent(
+      "Every reward step reached · 2 chests past Two blue stars (+50 shards)"
+    )
+  })
+
   it("stacks the runs on mobile with only the Now block open", () => {
     renderForecast(buildTokenPlanView(workedViewInput()), true)
     expand()

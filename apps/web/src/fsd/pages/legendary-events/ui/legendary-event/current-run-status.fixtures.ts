@@ -47,6 +47,7 @@ const runForecast = (overrides: Record<string, unknown> = {}) => ({
   stepsReached: ["unlock"],
   next: { step: "fourStars", threshold: 520 },
   shardsMissing: 120,
+  pastLastStep: null,
   ohSoClose: null,
   ...overrides,
 })

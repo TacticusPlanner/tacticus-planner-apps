@@ -5,6 +5,7 @@ import {
   MAX_CLOSE_SHARDS,
   MISSION_CURRENCY,
   PREMIUM_BONUS_CURRENCY,
+  lastAscensionThreshold,
   nextAscensionStep,
   runInputValues,
   syncedChestsClaimed,
@@ -84,6 +85,10 @@ export interface RunForecast {
   next: AscensionGoal
   /** Shards still missing for `next` (0 when every step is reached). */
   shardsMissing: number
+  /** Once every step is reached by the run's end: the chests the forecast opens after the last
+   *  step was reached (from the first run) and the shards held above the last step's threshold.
+   *  `null` while a step is still missing. */
+  pastLastStep: { chests: number; shards: number } | null
   ohSoClose: OhSoCloseHint | null
 }
 
@@ -144,6 +149,8 @@ export function forecastRuns({
   let currency = progress?.currentCurrency ?? 0
   let claimed = syncedChestsClaimed(progress, rewards.shardsPerChest, fromStep)
   let shards = progress?.currentShards ?? 0
+  const lastThreshold = lastAscensionThreshold(rewards.progression, fromStep)
+  let chestsPastLastStep = 0
   let tokenIndex = 0
   const markers: TokenMarker[] = tokens.map(() => ({
     milestones: [],
@@ -158,6 +165,7 @@ export function forecastRuns({
       const chest = chests[claimed]
       if (!chest || chest.engramCost > currency) break
       currency -= chest.engramCost
+      if (shards >= lastThreshold) chestsPastLastStep += 1
       claimed += 1
       shards += rewards.shardsPerChest
       opened += 1
@@ -275,6 +283,10 @@ export function forecastRuns({
       next,
       shardsMissing:
         next.step === "fullyAscended" ? 0 : next.threshold - shards,
+      pastLastStep:
+        next.step === "fullyAscended"
+          ? { chests: chestsPastLastStep, shards: shards - lastThreshold }
+          : null,
       ohSoClose:
         runSupply.state === "done"
           ? null
