@@ -11,6 +11,7 @@ import {
   teamClearEstimate,
   unitClearEstimate,
 } from "@/entities/legendary-event"
+import type { WhatIfViewModel } from "./what-if.view-model"
 import type {
   ClearEstimate,
   ClearEstimateConfigState,
@@ -142,6 +143,8 @@ export interface LegendaryEventPageViewModel {
   progressGrid: ProgressGridViewModel
   /** Maybe clear / Stop here marks on the progress grid's not-cleared cells. */
   marks: ProgressMarksViewModel
+  /** The run tab's what-if ticks on the progress grid, never saved. */
+  whatIf: WhatIfViewModel
   /** Each Event board lane's Teams section: the plan, the current run and the plan actions. */
   teams: TeamsViewModel
   /** The page's single team editor (design D4), opened by Teams and the leaderboards. */

@@ -42,6 +42,7 @@ const input = ({
         adTodayPending: false,
         bonusDelivery: 0,
         total: tokens,
+        unplanned: { ad: 0, bonusDelivery: 0 },
       },
     ],
     fromStep: "unlock",

@@ -131,6 +131,7 @@ describe("runTokenSupply", () => {
         adTodayPending: false,
         bonusDelivery: 0,
         total: 0,
+        unplanned: { ad: 0, bonusDelivery: 0 },
       },
       // 3 + 1 + ⌊(76 h − 1.5 h) ÷ 3 h⌋ = 28 free; ⌊(76 h − 1 ms) ÷ 24 h⌋ + 1 = 4 ad.
       {
@@ -142,6 +143,8 @@ describe("runTokenSupply", () => {
         adTodayPending: true,
         bonusDelivery: 0,
         total: 32,
+        // Show paid options is on and the run plans no bonus delivery: it could add 6.
+        unplanned: { ad: 0, bonusDelivery: 6 },
       },
       {
         run: 3,
@@ -152,6 +155,7 @@ describe("runTokenSupply", () => {
         adTodayPending: false,
         bonusDelivery: 0,
         total: 68,
+        unplanned: { ad: 0, bonusDelivery: 6 },
       },
     ])
   })
@@ -336,6 +340,7 @@ describe("runTokenSupply", () => {
         adTodayPending: false,
         bonusDelivery: 0,
         total: 68,
+        unplanned: { ad: 0, bonusDelivery: 6 },
       },
     ])
   })
@@ -431,5 +436,40 @@ describe("runTokenSupply", () => {
         [61, 7],
       ])
     })
+  })
+
+  it("leaves out the ad tokens while Watch daily ads is off, and offers them as unplanned", () => {
+    const supply = runTokenSupply(worked({ watchAds: false }))
+
+    // Today's ad (not watched) plus one a day for the 3 days after it; a full run's 7.
+    expect(supply?.[1]).toMatchObject({
+      ad: 0,
+      total: 28,
+      unplanned: { ad: 4, bonusDelivery: 6 },
+    })
+    expect(supply?.[2]).toMatchObject({
+      ad: 0,
+      unplanned: { ad: 7, bonusDelivery: 6 },
+    })
+  })
+
+  it("offers no bonus delivery once planned, bought or with paid options off", () => {
+    expect(
+      runTokenSupply(worked({ runs: [premiumRun(3, 10)] }))?.[2]?.unplanned
+    ).toEqual({ ad: 0, bonusDelivery: 0 })
+    expect(
+      runTokenSupply(
+        worked({
+          progress: {
+            currentEventTokens: null,
+            hasUsedAdForExtraTokenToday: false,
+            extraCurrencyPerPayout: 15,
+          },
+        })
+      )?.[1]?.unplanned
+    ).toEqual({ ad: 0, bonusDelivery: 0 })
+    expect(
+      runTokenSupply(worked({ showPaidOptions: false }))?.[1]?.unplanned
+    ).toEqual({ ad: 0, bonusDelivery: 0 })
   })
 })

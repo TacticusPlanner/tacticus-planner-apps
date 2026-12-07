@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next"
+import type { TFunction } from "i18next"
 import { legendaryEventResourceIcon } from "@workspace/game-catalog"
 import type { LegendaryEventResource } from "@workspace/game-catalog"
 import { Coins, Flag, Sparkles, TriangleAlert } from "lucide-react"
@@ -16,8 +17,10 @@ import { EntityIcon, IconLine } from "@/shared/ui"
 
 import { buildCurrentRunStatusModel } from "../../model/legendary-event/current-run-status.view-model"
 import type {
+  RunStatusCountsOn,
   RunStatusGoal,
   RunStatusRow,
+  RunStatusTokensShort,
 } from "../../model/legendary-event/current-run-status.view-model"
 import type { RunStatusViewModel } from "../../model/legendary-event/legendary-event-page.view-model"
 
@@ -209,33 +212,101 @@ function RowIcon({ resource }: { resource: LegendaryEventResource | null }) {
   )
 }
 
-function GoalLine({ goal }: { goal: RunStatusGoal }) {
+/** The character step line (also the what-if panel's). */
+export function GoalLine({
+  goal,
+  testId = "run-status-goal",
+}: {
+  goal: RunStatusGoal
+  testId?: string
+}) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
   const pastText = usePastLastStepText()
   const step = (value: AscensionStep) => t(`outlook.steps.${value}`)
+  const coveredText = (short: RunStatusTokensShort) =>
+    short.coveredBy === "none"
+      ? null
+      : t(`runStatus.current.coveredBy.${short.coveredBy}`)
+  const shortText = (short: RunStatusTokensShort) =>
+    [
+      t("runStatus.current.tokensShort", { count: short.tokens }),
+      coveredText(short),
+    ]
+      .filter(Boolean)
+      .join(" · ")
   if (goal.kind === "allSteps") {
     const past = pastText(goal.past)
     const all = t("tokenPlan.forecast.allSteps")
     return (
-      <GlyphLine icon={Sparkles} testId="run-status-goal">
+      <GlyphLine icon={Sparkles} testId={testId}>
         {past ? `${all} · ${past}` : all}
       </GlyphLine>
     )
   }
   if (goal.kind === "thisRun") {
-    const reached = t("runStatus.current.stepThisRun", {
-      step: step(goal.step),
-      token: goal.token,
-    })
+    const reached = [
+      t("runStatus.current.stepThisRun", {
+        step: step(goal.step),
+        token: goal.token,
+      }),
+      goal.countsOn ? countsOnText(t, goal.countsOn) : null,
+    ]
+      .filter(Boolean)
+      .join(" · ")
+    const then = goal.then
     return (
-      <GlyphLine icon={Sparkles} testId="run-status-goal">
-        {goal.then
-          ? `${reached} · ${t("runStatus.current.then", {
-              step: step(goal.then.step),
-              shards: number.format(goal.then.shardsShort),
-            })}`
+      <GlyphLine icon={Sparkles} testId={testId}>
+        {then
+          ? `${reached} · ${
+              then.tokensShort
+                ? [
+                    t("runStatus.current.thenTokens", {
+                      step: step(then.step),
+                      short: t("runStatus.current.tokensShort", {
+                        count: then.tokensShort.tokens,
+                      }),
+                      shards: number.format(then.shardsShort),
+                    }),
+                    coveredText(then.tokensShort),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")
+                : t("runStatus.current.then", {
+                    step: step(then.step),
+                    shards: number.format(then.shardsShort),
+                  })
+            }`
           : [reached, pastText(goal.past)].filter(Boolean).join(" · ")}
+      </GlyphLine>
+    )
+  }
+  const at = goal.at
+    ? t("runStatus.current.laterAt", {
+        token: goal.at.token,
+        run: goal.at.run,
+      })
+    : null
+  if (goal.tokensShort) {
+    return (
+      <GlyphLine icon={Flag} testId={testId}>
+        {t("runStatus.current.laterTokens", {
+          step: step(goal.step),
+          short: shortText(goal.tokensShort),
+        })}
+        <span
+          className="block text-xs text-muted-foreground"
+          data-testid={`${testId}-shards`}
+        >
+          {[
+            t("runStatus.current.shardsShortAtEnd", {
+              shards: number.format(goal.shardsShort),
+            }),
+            at,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
       </GlyphLine>
     )
   }
@@ -244,15 +315,20 @@ function GoalLine({ goal }: { goal: RunStatusGoal }) {
     shards: number.format(goal.shardsShort),
   })
   return (
-    <GlyphLine icon={Flag} testId="run-status-goal">
-      {goal.at
-        ? `${short} · ${t("runStatus.current.laterAt", {
-            token: goal.at.token,
-            run: goal.at.run,
-          })}`
-        : short}
+    <GlyphLine icon={Flag} testId={testId}>
+      {at ? `${short} · ${at}` : short}
     </GlyphLine>
   )
+}
+
+/** "counts on 2 ad tokens", "counts on bonus delivery" or both. */
+function countsOnText(t: TFunction<"legendaryEvents">, on: RunStatusCountsOn) {
+  if (on.ad > 0 && on.bonusDelivery) {
+    return t("runStatus.current.countsOn.both", { count: on.ad })
+  }
+  return on.bonusDelivery
+    ? t("runStatus.current.countsOn.bonusDelivery")
+    : t("runStatus.current.countsOn.ads", { count: on.ad })
 }
 
 function GlyphLine({

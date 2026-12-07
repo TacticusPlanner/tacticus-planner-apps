@@ -51,6 +51,9 @@ export interface RunSupply {
   adTodayPending: boolean
   bonusDelivery: number
   total: number
+  /** Tokens the run could still add that `total` leaves out: ad tokens while Watch daily ads is
+   *  off, and bonus delivery while Show paid options is on but it is neither planned nor bought. */
+  unplanned: { ad: number; bonusDelivery: number }
 }
 
 export interface TokenSupplyInput {
@@ -89,8 +92,15 @@ function supply(
   free: number,
   ad: number,
   bonusDelivery: number,
-  unknownRun = false,
-  adTodayPending = false
+  {
+    unknownRun = false,
+    adTodayPending = false,
+    unplanned = NO_UNPLANNED,
+  }: {
+    unknownRun?: boolean
+    adTodayPending?: boolean
+    unplanned?: RunSupply["unplanned"]
+  } = {}
 ): RunSupply {
   return {
     run,
@@ -101,8 +111,23 @@ function supply(
     adTodayPending,
     bonusDelivery,
     total: free + ad + bonusDelivery,
+    unplanned,
   }
 }
+
+const NO_UNPLANNED: RunSupply["unplanned"] = { ad: 0, bonusDelivery: 0 }
+
+/** Bonus delivery the run could still buy: offered only with Show paid options on, when the run's
+ *  inputs don't plan it and (for the Now run) it isn't bought yet. */
+const unplannedBonusDelivery = (
+  runs: TokenSupplyInput["runs"],
+  run: LegendaryEventRun,
+  showPaidOptions: boolean,
+  alreadyBought = false
+) =>
+  showPaidOptions && !alreadyBought && !premiumPlanned(runs, run, true)
+    ? BONUS_DELIVERY_TOKENS
+    : 0
 
 /** A token that lands this close to the run's end arrives as the run ends, so it is not counted
  *  (also absorbs the whole-second rounding of the synced `nextTokenInSeconds`). */
@@ -155,15 +180,29 @@ function currentRunSupply(
     (progressObservedAtMs === null ||
       adDay(progressObservedAtMs) === adDay(nowMs))
   const adTodayPending = countsAds && !adUsedToday
-  const ad = countsAds
-    ? Math.floor(remainingMs / DAY_MS) + (adTodayPending ? 1 : 0)
-    : 0
+  // The ad tokens the rest of the run offers: one a day left, plus today's unless watched.
+  const adsLeft =
+    remainingMs > 0
+      ? Math.floor(remainingMs / DAY_MS) + (adUsedToday ? 0 : 1)
+      : 0
+  const ad = countsAds ? adsLeft : 0
   const alreadyBought = (progress?.extraCurrencyPerPayout ?? 0) > 0
   const bonus =
     premiumPlanned(input.runs, run, input.showPaidOptions) && !alreadyBought
       ? BONUS_DELIVERY_TOKENS
       : 0
-  return supply(run, "now", free, ad, bonus, false, adTodayPending)
+  return supply(run, "now", free, ad, bonus, {
+    adTodayPending,
+    unplanned: {
+      ad: countsAds ? 0 : adsLeft,
+      bonusDelivery: unplannedBonusDelivery(
+        input.runs,
+        run,
+        input.showPaidOptions,
+        alreadyBought
+      ),
+    },
+  })
 }
 
 /**
@@ -178,17 +217,32 @@ export function runTokenSupply(input: TokenSupplyInput): RunSupply[] | null {
   const fullRunFree = fullRunFreeTokens(bank)
   const fullRunAd = input.watchAds === false ? 0 : FULL_RUN_AD_TOKENS
 
+  const unplannedAd = input.watchAds === false ? FULL_RUN_AD_TOKENS : 0
   const planned = (run: LegendaryEventRun, state: RunSupplyState) =>
     supply(
       run,
       state,
       fullRunFree,
       fullRunAd,
-      premiumPlanned(runs, run, showPaidOptions) ? BONUS_DELIVERY_TOKENS : 0
+      premiumPlanned(runs, run, showPaidOptions) ? BONUS_DELIVERY_TOKENS : 0,
+      {
+        unplanned: {
+          ad: unplannedAd,
+          bonusDelivery: unplannedBonusDelivery(runs, run, showPaidOptions),
+        },
+      }
     )
 
   if (resolution.kind === "unknown") {
-    return [supply(1, "next", fullRunFree, fullRunAd, 0, true)]
+    return [
+      supply(1, "next", fullRunFree, fullRunAd, 0, {
+        unknownRun: true,
+        unplanned: {
+          ad: unplannedAd,
+          bonusDelivery: showPaidOptions ? BONUS_DELIVERY_TOKENS : 0,
+        },
+      }),
+    ]
   }
 
   if (lifecycle.state === "active") {

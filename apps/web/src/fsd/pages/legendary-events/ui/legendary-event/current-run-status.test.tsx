@@ -62,6 +62,7 @@ describe("CurrentRunStatus", () => {
             adTodayPending: true,
             bonusDelivery: 0,
             total: 32,
+            unplanned: { ad: 0, bonusDelivery: 0 },
           },
           tokensUsed: 6,
           tokensLeftOver: 26,
@@ -93,6 +94,78 @@ describe("CurrentRunStatus", () => {
 
     expect(screen.getByTestId("run-status-goal")).toHaveTextContent(
       "Next: Unlock · 25 shards short at the end of the run · reached at token 4 (run 2)"
+    )
+  })
+
+  it("says how many tokens the run is short of the next step and what covers them", () => {
+    renderStatus(
+      currentRunView({
+        run: {
+          endingShards: 375,
+          stepsReached: [],
+          next: { step: "unlock", threshold: 400 },
+          shardsMissing: 25,
+        },
+        stepAt: 3,
+        stepRun: 2,
+        tokenShortfall: {
+          run: 1,
+          step: "unlock",
+          tokens: 3,
+          coveredBy: "bonusDelivery",
+          unplanned: { ad: 0, bonusDelivery: 6 },
+        },
+      })
+    )
+
+    expect(screen.getByTestId("run-status-goal")).toHaveTextContent(
+      "Next: Unlock · 3 tokens short this run · bonus delivery covers it"
+    )
+    expect(screen.getByTestId("run-status-goal-shards")).toHaveTextContent(
+      "25 shards short at the end of the run · reached at token 4 (run 2)"
+    )
+  })
+
+  it("names the next step's token shortfall after a step reached this run", () => {
+    renderStatus(
+      currentRunView({
+        tokenShortfall: {
+          run: 1,
+          step: "fourStars",
+          tokens: 1,
+          coveredBy: "ads",
+          unplanned: { ad: 4, bonusDelivery: 0 },
+        },
+      })
+    )
+
+    expect(screen.getByTestId("run-status-goal")).toHaveTextContent(
+      "Unlock at token 1 this run · then 4 stars, 1 token short this run (120 shards) · watching the daily ads covers it"
+    )
+  })
+
+  it("flags a step reached this run that counts on ad and bonus delivery tokens", () => {
+    renderStatus(
+      currentRunView({
+        run: {
+          supply: {
+            run: 1,
+            state: "now",
+            unknownRun: false,
+            free: 2,
+            ad: 2,
+            adTodayPending: false,
+            bonusDelivery: 6,
+            total: 10,
+            unplanned: { ad: 0, bonusDelivery: 0 },
+          },
+        },
+        stepAt: 5,
+      })
+    )
+
+    expect(screen.getByTestId("run-status-goal")).toHaveTextContent(
+      "Unlock at token 6 this run · counts on 2 ad tokens and bonus delivery · then 4 stars, 120 shards short"
     )
   })
 

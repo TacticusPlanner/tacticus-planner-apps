@@ -32,6 +32,7 @@ const runForecast = (overrides: Record<string, unknown> = {}) => ({
     adTodayPending: false,
     bonusDelivery: 0,
     total: 1,
+    unplanned: { ad: 0, bonusDelivery: 0 },
   },
   tokensUsed: 1,
   tokensLeftOver: 0,
@@ -57,10 +58,12 @@ export function currentRunView({
   run = {},
   stepAt = 0,
   stepRun = 1,
+  tokenShortfall = null,
 }: {
   run?: Record<string, unknown>
   stepAt?: number | null
   stepRun?: number
+  tokenShortfall?: Record<string, unknown> | null
 } = {}): TokenPlanView {
   const markers = Array.from({ length: 6 }, (_, index) => ({
     milestones: [],
@@ -77,5 +80,6 @@ export function currentRunView({
       overflow: null,
     },
     milestoneGap: null,
+    tokenShortfall,
   } as unknown as TokenPlanView
 }

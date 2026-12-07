@@ -74,7 +74,24 @@
         "chests": "Chests",
         "shards": "Shards"
       },
-      "gainEarned": "+{{value}} earned"
+      "gainEarned": "+{{value}} earned",
+      "tokensShort_one": "{{count}} token short this run",
+      "tokensShort_other": "{{count}} tokens short this run",
+      "coveredBy": {
+        "ads": "watching the daily ads covers it",
+        "bonusDelivery": "bonus delivery covers it",
+        "both": "the daily ads and bonus delivery cover it"
+      },
+      "laterTokens": "Next: {{step}} · {{short}}",
+      "shardsShortAtEnd": "{{shards}} shards short at the end of the run",
+      "thenTokens": "then {{step}}, {{short}} ({{shards}} shards)",
+      "countsOn": {
+        "ads_one": "counts on {{count}} ad token",
+        "ads_other": "counts on {{count}} ad tokens",
+        "bonusDelivery": "counts on bonus delivery",
+        "both_one": "counts on {{count}} ad token and bonus delivery",
+        "both_other": "counts on {{count}} ad tokens and bonus delivery"
+      }
     }
   },
   "runInputs": {
@@ -320,6 +337,19 @@
     "editMarks": "Edit marks",
     "clearedDivider_one": "{{count}} battle fully cleared",
     "clearedDivider_other": "{{count}} battles fully cleared"
+  },
+  "whatIf": {
+    "toggle": "What if",
+    "title": "What if",
+    "hint": "Tick the battles and objectives you expect to clear to see what they change.",
+    "notSaved": "Not saved",
+    "reset": "Reset",
+    "battles_one": "What if: {{count}} battle (1 token)",
+    "battles_other": "What if: {{count}} battles ({{count}} tokens)",
+    "change": "{{from}} → {{to}}",
+    "up": "+{{value}}",
+    "down": "−{{value}}",
+    "cell": "What if: clear {{objective}} in battle {{battle}}"
   },
   "battles": {
     "title": "Battles",

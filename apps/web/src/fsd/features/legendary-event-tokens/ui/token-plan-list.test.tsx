@@ -307,6 +307,7 @@ describe("TokenPlanList", () => {
         adTodayPending: false,
         bonusDelivery: 0,
         total: 0,
+        unplanned: { ad: 0, bonusDelivery: 0 },
       },
       {
         run: 2,
@@ -317,6 +318,7 @@ describe("TokenPlanList", () => {
         adTodayPending: false,
         bonusDelivery: 0,
         total: now,
+        unplanned: { ad: 0, bonusDelivery: 0 },
       },
       {
         run: 3,
@@ -327,6 +329,7 @@ describe("TokenPlanList", () => {
         adTodayPending: false,
         bonusDelivery: 0,
         total: planned,
+        unplanned: { ad: 0, bonusDelivery: 0 },
       },
     ]
     const withSupply = (supply: RunSupply[]): TokenPlanView => {
@@ -463,6 +466,7 @@ describe("TokenPlanList on another page", () => {
             adTodayPending: false,
             bonusDelivery: 0,
             total: count,
+            unplanned: { ad: 0, bonusDelivery: 0 },
           },
         ]),
         missionOrder: {

@@ -74,7 +74,24 @@
         "chests": "Cofres",
         "shards": "Fragmentos"
       },
-      "gainEarned": "+{{value}} ganados"
+      "gainEarned": "+{{value}} ganados",
+      "tokensShort_one": "falta {{count}} ficha en esta ronda",
+      "tokensShort_other": "faltan {{count}} fichas en esta ronda",
+      "coveredBy": {
+        "ads": "los anuncios diarios lo cubren",
+        "bonusDelivery": "la entrega extra lo cubre",
+        "both": "los anuncios y la entrega extra lo cubren"
+      },
+      "laterTokens": "Siguiente: {{step}} · {{short}}",
+      "shardsShortAtEnd": "faltan {{shards}} fragmentos al final de la ronda",
+      "thenTokens": "después {{step}}, {{short}} ({{shards}} fragmentos)",
+      "countsOn": {
+        "ads_one": "cuenta con {{count}} ficha de anuncio",
+        "ads_other": "cuenta con {{count}} fichas de anuncio",
+        "bonusDelivery": "cuenta con la entrega extra",
+        "both_one": "cuenta con {{count}} ficha de anuncio y la entrega extra",
+        "both_other": "cuenta con {{count}} fichas de anuncio y la entrega extra"
+      }
     }
   },
   "runInputs": {
@@ -320,6 +337,19 @@
     "editMarks": "Editar marcas",
     "clearedDivider_one": "{{count}} batalla completada del todo",
     "clearedDivider_other": "{{count}} batallas completadas del todo"
+  },
+  "whatIf": {
+    "toggle": "Y si…",
+    "title": "Y si…",
+    "hint": "Marca las batallas y objetivos que esperas superar para ver qué cambian.",
+    "notSaved": "No se guarda",
+    "reset": "Restablecer",
+    "battles_one": "Y si: {{count}} batalla (1 ficha)",
+    "battles_other": "Y si: {{count}} batallas ({{count}} fichas)",
+    "change": "{{from}} → {{to}}",
+    "up": "+{{value}}",
+    "down": "−{{value}}",
+    "cell": "Y si: superar {{objective}} en la batalla {{battle}}"
   },
   "battles": {
     "title": "Batallas",

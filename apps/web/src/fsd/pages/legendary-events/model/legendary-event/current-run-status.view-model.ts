@@ -6,6 +6,7 @@ import { currentRunOutlook } from "@/features/legendary-event-tokens"
 import type {
   RunForecast,
   TokenPlanView,
+  TokenShortfall,
 } from "@/features/legendary-event-tokens"
 
 import type { RunStatusViewModel } from "./legendary-event-page.view-model"
@@ -23,14 +24,30 @@ export interface RunStatusRow {
   gain: number | null
 }
 
+/** Tokens short of a step this run, and what the supply leaves out that covers them. */
+export type RunStatusTokensShort = Pick<TokenShortfall, "tokens" | "coveredBy">
+
+/** The ad and bonus delivery tokens a step reached this run counts on: the step's token comes
+ *  after the run's free tokens. */
+export interface RunStatusCountsOn {
+  ad: number
+  bonusDelivery: boolean
+}
+
 /** The character step line: reached this run (at a token), or still short by the run's end. */
 export type RunStatusGoal =
   | {
       kind: "thisRun"
       step: AscensionStep
       token: number
+      /** Null when the run's free tokens reach the step. */
+      countsOn: RunStatusCountsOn | null
       /** The step after it at the run's end; null once every step is reached. */
-      then: { step: AscensionStep; shardsShort: number } | null
+      then: {
+        step: AscensionStep
+        shardsShort: number
+        tokensShort: RunStatusTokensShort | null
+      } | null
       /** What the run adds past the last step once every step is reached. */
       past: RunForecast["pastLastStep"]
     }
@@ -38,6 +55,8 @@ export type RunStatusGoal =
       kind: "later"
       step: AscensionStep
       shardsShort: number
+      /** The extra tokens this run that reach it; null when the plan runs out first. */
+      tokensShort: RunStatusTokensShort | null
       /** The planned token that reaches it in a later run; null when none does. */
       at: { token: number; run: LegendaryEventRun } | null
     }
@@ -115,24 +134,36 @@ export function buildCurrentRunStatusModel(
       ),
     ],
     milestone: runStatus.milestone,
-    goal: outlook ? goalOf(outlook) : null,
+    goal: outlook
+      ? goalOf(outlook, view.kind === "ready" ? view.tokenShortfall : null)
+      : null,
     ohSoClose: run?.ohSoClose ?? null,
   }
 }
 
 function goalOf(
-  outlook: NonNullable<ReturnType<typeof currentRunOutlook>>
+  outlook: NonNullable<ReturnType<typeof currentRunOutlook>>,
+  shortfall: TokenShortfall | null
 ): RunStatusGoal {
   const { run, nextStep } = outlook
+  const tokensShort =
+    shortfall && shortfall.run === run.run && shortfall.step === run.next.step
+      ? { tokens: shortfall.tokens, coveredBy: shortfall.coveredBy }
+      : null
   const then =
     run.next.step === "fullyAscended"
       ? null
-      : { step: run.next.step, shardsShort: run.shardsMissing }
+      : {
+          step: run.next.step,
+          shardsShort: run.shardsMissing,
+          tokensShort,
+        }
   if (nextStep && nextStep.run === run.run) {
     return {
       kind: "thisRun",
       step: nextStep.step,
       token: nextStep.token,
+      countsOn: countsOn(nextStep.tokenInRun, run.supply),
       then,
       past: run.pastLastStep,
     }
@@ -142,9 +173,22 @@ function goalOf(
     kind: "later",
     step: then.step,
     shardsShort: then.shardsShort,
+    tokensShort,
     at:
       nextStep && nextStep.step === then.step
         ? { token: nextStep.token, run: nextStep.run }
         : null,
   }
+}
+
+/** The ad and bonus delivery tokens the run's `tokenInRun`th token counts on: the supply plays its
+ *  free tokens first, then the ad tokens, then bonus delivery. */
+function countsOn(
+  tokenInRun: number,
+  supply: RunForecast["supply"]
+): RunStatusCountsOn | null {
+  const beyondFree = tokenInRun - supply.free
+  if (beyondFree <= 0) return null
+  const ad = Math.min(beyondFree, supply.ad)
+  return { ad, bonusDelivery: beyondFree > ad && supply.bonusDelivery > 0 }
 }

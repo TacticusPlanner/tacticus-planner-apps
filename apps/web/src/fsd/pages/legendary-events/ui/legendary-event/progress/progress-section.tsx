@@ -19,6 +19,12 @@ import { laneMarks } from "../../../model/legendary-event/progress/progress-mark
 import type { ProgressMarksViewModel } from "../../../model/legendary-event/progress/progress-marks"
 import { LaneProgressHeader, MarksLegend } from "./progress-parts"
 import { ProgressRows } from "./progress-rows"
+import { laneWhatIf } from "../../../model/legendary-event/what-if.view-model"
+import type {
+  LaneWhatIf,
+  WhatIfViewModel,
+} from "../../../model/legendary-event/what-if.view-model"
+import { WhatIfPanel } from "./what-if-panel"
 
 /** On desktop the shown lanes sit side by side, as the Event board's columns do. */
 const LANE_GRID: Record<number, string> = {
@@ -42,19 +48,30 @@ export function ProgressSection({
   progressGrid,
   layout,
   marks,
+  whatIf,
 }: {
   event: LegendaryEvent
   laneIds: readonly LegendaryEventLaneId[]
   progressGrid: ProgressGridViewModel
   layout: "grid" | "rows"
   marks?: ProgressMarksViewModel
+  /** The run tab's what-if mode, when the token plan and synced values are ready. */
+  whatIf?: WhatIfViewModel
 }) {
   const { t } = useTranslation("legendaryEvents")
   const switchId = useId()
+  const whatIfSwitchId = useId()
   const [editing, setEditing] = useState(false)
-  const editable = marks?.editable === true
-  const needsToggle = editable && layout === "rows"
-  const laneMarksOn = editable && (!needsToggle || editing)
+  const [whatIfOn, setWhatIfOn] = useState(false)
+  const whatIfShown = whatIf !== undefined && whatIfOn
+  const editable = marks?.editable === true && !whatIfShown
+  const needsToggle = marks?.editable === true && layout === "rows"
+  const laneMarksOn = editable && (layout !== "rows" || editing)
+  const changeWhatIf = (on: boolean) => {
+    setWhatIfOn(on)
+    // Leaving what-if drops the ticks: nothing of it is kept.
+    if (!on) whatIf?.onReset()
+  }
   return (
     <section
       aria-labelledby="legendary-event-progress-title"
@@ -68,20 +85,36 @@ export function ProgressSection({
         >
           {t("progress.title")}
         </h2>
-        {needsToggle ? (
-          <label
-            className="flex min-h-10 items-center gap-2 text-sm"
-            htmlFor={switchId}
-          >
-            {t("progress.editMarks")}
-            <Switch
-              checked={editing}
-              data-testid="progress-edit-toggle"
-              id={switchId}
-              onCheckedChange={setEditing}
-            />
-          </label>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-4">
+          {whatIf ? (
+            <label
+              className="flex min-h-10 items-center gap-2 text-sm"
+              htmlFor={whatIfSwitchId}
+            >
+              {t("whatIf.toggle")}
+              <Switch
+                checked={whatIfOn}
+                data-testid="progress-what-if-toggle"
+                id={whatIfSwitchId}
+                onCheckedChange={changeWhatIf}
+              />
+            </label>
+          ) : null}
+          {needsToggle && !whatIfShown ? (
+            <label
+              className="flex min-h-10 items-center gap-2 text-sm"
+              htmlFor={switchId}
+            >
+              {t("progress.editMarks")}
+              <Switch
+                checked={editing}
+                data-testid="progress-edit-toggle"
+                id={switchId}
+                onCheckedChange={setEditing}
+              />
+            </label>
+          ) : null}
+        </div>
       </div>
       <div className="grid gap-3 md:grid-cols-2 md:items-start">
         <HowToRead
@@ -121,10 +154,12 @@ export function ProgressSection({
               editing={laneMarksOn}
               marks={editable ? marks : undefined}
               progress={progressGrid.lanes[laneId]}
+              whatIf={whatIfShown ? laneWhatIf(whatIf, laneId) : undefined}
             />
           ))}
         </div>
       )}
+      {whatIfShown ? <WhatIfPanel whatIf={whatIf} /> : null}
     </section>
   )
 }
@@ -136,6 +171,7 @@ function ProgressLane({
   layout,
   marks,
   editing,
+  whatIf,
 }: {
   event: LegendaryEvent
   laneId: LegendaryEventLaneId
@@ -144,6 +180,7 @@ function ProgressLane({
   marks: ProgressMarksViewModel | undefined
   /** Marks open their menus (else saved marks show read-only). */
   editing: boolean
+  whatIf: LaneWhatIf | undefined
 }) {
   const { t } = useTranslation("legendaryEvents")
   const columns = useProgressColumns(event[laneId])
@@ -164,9 +201,19 @@ function ProgressLane({
         {t("progress.noLane")}
       </p>
     ) : layout === "grid" ? (
-      <ProgressGrid columns={columns} marks={lane} progress={progress} />
+      <ProgressGrid
+        columns={columns}
+        marks={lane}
+        progress={progress}
+        whatIf={whatIf}
+      />
     ) : (
-      <ProgressRows columns={columns} marks={lane} progress={progress} />
+      <ProgressRows
+        columns={columns}
+        marks={lane}
+        progress={progress}
+        whatIf={whatIf}
+      />
     )
 
   return (

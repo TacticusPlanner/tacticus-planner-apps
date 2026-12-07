@@ -16,6 +16,8 @@ export interface CurrentRunOutlook {
   nextStep: {
     step: AscensionStep
     token: number
+    /** The token's place in its run (1-based). */
+    tokenInRun: number
     run: LegendaryEventRun
   } | null
 }
@@ -38,6 +40,13 @@ export function currentRunOutlook(
   return {
     run,
     nextStep:
-      step && section ? { step, token: index + 1, run: section.run } : null,
+      step && section
+        ? {
+            step,
+            token: index + 1,
+            tokenInRun: index - section.start + 1,
+            run: section.run,
+          }
+        : null,
   }
 }

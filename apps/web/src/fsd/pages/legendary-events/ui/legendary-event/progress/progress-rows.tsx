@@ -16,6 +16,7 @@ import { BattleAnnotationMenu } from "@/features/legendary-event-plan"
 
 import type { ProgressColumn } from "../../../model/legendary-event/progress/progress-columns"
 import type { LaneMarks } from "../../../model/legendary-event/progress/progress-marks"
+import type { LaneWhatIf } from "../../../model/legendary-event/what-if.view-model"
 import { splitClearedBattles } from "../../../model/legendary-event/progress/progress-order"
 import { ProgressCell, ProgressColumnIcon } from "./progress-parts"
 import { ListDivider } from "@/shared/ui"
@@ -36,10 +37,13 @@ export function ProgressRows({
   progress,
   columns,
   marks,
+  whatIf,
 }: {
   progress: LaneProgressView
   columns: readonly ProgressColumn[]
   marks?: LaneMarks
+  /** What-if mode: not-cleared cells tick instead of opening their marks. */
+  whatIf?: LaneWhatIf
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
@@ -94,6 +98,8 @@ export function ProgressRows({
             label={columns[index]?.label ?? ""}
             marks={marks}
             objectiveId={index}
+            whatIf={whatIf}
+            wonInSync={battle.cleared[0] === true}
             touch
           />
         </span>
