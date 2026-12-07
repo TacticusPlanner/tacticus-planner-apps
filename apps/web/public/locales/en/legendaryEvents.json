@@ -1370,5 +1370,23 @@
         "relic": "Relic"
       }
     }
+  },
+  "share": {
+    "button": "Share image",
+    "title": "Share progress and teams",
+    "description": "An image of your progress in battle order and your teams, to post anywhere.",
+    "progress": "Progress",
+    "teams": "Teams",
+    "points": "{{points}} points",
+    "noProgress": "No synced progress in this lane.",
+    "noTeams": "No teams in this lane.",
+    "cleared": "Fully cleared",
+    "footer": "Made with Tacticus Planner",
+    "share": "Share",
+    "copy": "Copy image",
+    "download": "Download",
+    "copied": "Image copied",
+    "tapAgain": "The image is ready. Tap Share again.",
+    "failed": "Couldn't create the image. Try again."
   }
 }

@@ -1370,5 +1370,23 @@
         "relic": "Reliquia"
       }
     }
+  },
+  "share": {
+    "button": "Compartir imagen",
+    "title": "Compartir progreso y equipos",
+    "description": "Una imagen de tu progreso en orden de batalla y de tus equipos, para publicarla donde quieras.",
+    "progress": "Progreso",
+    "teams": "Equipos",
+    "points": "{{points}} puntos",
+    "noProgress": "No hay progreso sincronizado en este carril.",
+    "noTeams": "No hay equipos en este carril.",
+    "cleared": "Completada del todo",
+    "footer": "Hecho con Tacticus Planner",
+    "share": "Compartir",
+    "copy": "Copiar imagen",
+    "download": "Descargar",
+    "copied": "Imagen copiada",
+    "tapAgain": "La imagen está lista. Vuelve a tocar Compartir.",
+    "failed": "No se pudo crear la imagen. Inténtalo de nuevo."
   }
 }

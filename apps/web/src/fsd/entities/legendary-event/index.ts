@@ -98,6 +98,7 @@ export {
   type UnitTileSettings,
   type UnitTileView,
 } from "./model/unit-tile-view"
+export { EventUnitTile } from "./ui/event-unit-tile"
 export { rankTone } from "./lib/rank-tone"
 export {
   eventUnitChipData,

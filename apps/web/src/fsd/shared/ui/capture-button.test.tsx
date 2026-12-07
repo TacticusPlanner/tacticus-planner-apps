@@ -3,9 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import userEvent from "@testing-library/user-event"
 import { render, screen, waitFor } from "@/test/render"
 
-const domToPng = vi.fn()
+const domToBlob = vi.fn()
 vi.mock("modern-screenshot", () => ({
-  domToPng: (...args: unknown[]) => domToPng(...args),
+  domToBlob: (...args: unknown[]) => domToBlob(...args),
+}))
+const downloadBlob = vi.fn()
+vi.mock("../lib/browser/download-file", () => ({
+  downloadBlob: (...args: unknown[]) => downloadBlob(...args),
 }))
 const toastError = vi.fn()
 vi.mock("@workspace/ui/lib/toast", () => ({
@@ -19,12 +23,14 @@ import { CaptureButton } from "./capture-button"
 
 describe("CaptureButton", () => {
   beforeEach(() => {
-    domToPng.mockReset()
+    domToBlob.mockReset()
+    downloadBlob.mockReset()
     toastError.mockReset()
   })
 
   it("captures its card and leaves itself out", async () => {
-    domToPng.mockResolvedValue("data:image/png;base64,AA==")
+    const png = new Blob(["png"], { type: "image/png" })
+    domToBlob.mockResolvedValue(png)
     const target = createRef<HTMLDivElement>()
     render(
       <div ref={target}>
@@ -42,8 +48,10 @@ describe("CaptureButton", () => {
 
     await userEvent.click(button)
 
-    await waitFor(() => expect(domToPng).toHaveBeenCalledOnce())
-    const [element, options] = domToPng.mock.calls[0] as [
+    await waitFor(() =>
+      expect(downloadBlob).toHaveBeenCalledWith(png, "magnus.png")
+    )
+    const [element, options] = domToBlob.mock.calls[0] as [
       HTMLElement,
       { filter: (node: Node) => boolean },
     ]
@@ -53,7 +61,7 @@ describe("CaptureButton", () => {
   })
 
   it("shows a toast when the capture fails", async () => {
-    domToPng.mockRejectedValue(new Error("tainted canvas"))
+    domToBlob.mockRejectedValue(new Error("tainted canvas"))
     const target = createRef<HTMLDivElement>()
     render(
       <div ref={target}>

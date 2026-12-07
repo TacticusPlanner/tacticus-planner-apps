@@ -1370,5 +1370,23 @@
         "relic": "Relikt"
       }
     }
+  },
+  "share": {
+    "button": "Als Bild teilen",
+    "title": "Fortschritt und Teams teilen",
+    "description": "Ein Bild deines Fortschritts in Kampfreihenfolge und deiner Teams, zum Posten überall.",
+    "progress": "Fortschritt",
+    "teams": "Teams",
+    "points": "{{points}} Punkte",
+    "noProgress": "Kein synchronisierter Fortschritt auf dieser Bahn.",
+    "noTeams": "Keine Teams auf dieser Bahn.",
+    "cleared": "Vollständig geschafft",
+    "footer": "Erstellt mit Tacticus Planner",
+    "share": "Teilen",
+    "copy": "Bild kopieren",
+    "download": "Herunterladen",
+    "copied": "Bild kopiert",
+    "tapAgain": "Das Bild ist bereit. Tippe erneut auf Teilen.",
+    "failed": "Das Bild konnte nicht erstellt werden. Versuche es erneut."
   }
 }

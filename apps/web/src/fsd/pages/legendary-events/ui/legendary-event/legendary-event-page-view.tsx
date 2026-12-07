@@ -43,6 +43,8 @@ import { ProgressSection } from "./progress/progress-section"
 import { CurrentRunStatus } from "./current-run-status"
 import { RewardOutlook } from "./reward-outlook"
 import { RunStatusCard } from "./run-status-card"
+import { hasShareImageContent } from "../../model/legendary-event/share/share-image.view-model"
+import { ShareImageButton } from "./share/share-image-dialog"
 import { TeamEditorHost } from "./teams/team-editor-host"
 import { TeamsSection } from "./teams/teams-section"
 import { rosterMap } from "../../model/legendary-event/teams/teams.view-model"
@@ -124,22 +126,7 @@ function LegendaryEventPageBody({
       data-testid="legendary-event-page"
       id="le-event"
     >
-      <LegendaryEventHeader
-        {...props}
-        actions={
-          <LegendaryEventPlanEntry
-            eventId={props.event.id}
-            showButton={
-              props.runInputs.enabled && props.lifecycle.state !== "archived"
-            }
-            teams={
-              props.teams.state.kind === "ready"
-                ? props.teams.state.plan.teams
-                : undefined
-            }
-          />
-        }
-      />
+      <LegendaryEventHeader {...props} actions={<HeaderActions {...props} />} />
       <LegendaryEventTabs
         isMobile={isMobile}
         lifecycle={props.lifecycle.state}
@@ -382,6 +369,31 @@ function LegendaryEventPageBody({
         launcher={props.teamEditor}
         onlyUnlocked={props.leaderboard.onlyUnlocked}
         teams={props.teams}
+      />
+    </div>
+  )
+}
+
+/** The header row's actions: Share image once there is progress or a team to show, then the
+ *  plan entry. */
+function HeaderActions(props: LegendaryEventPageViewModel) {
+  const teams = props.teams.state
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {hasShareImageContent(props.progressGrid, teams) ? (
+        <ShareImageButton
+          event={props.event}
+          name={props.name}
+          progressGrid={props.progressGrid}
+          teams={props.teams}
+        />
+      ) : null}
+      <LegendaryEventPlanEntry
+        eventId={props.event.id}
+        showButton={
+          props.runInputs.enabled && props.lifecycle.state !== "archived"
+        }
+        teams={teams.kind === "ready" ? teams.plan.teams : undefined}
       />
     </div>
   )
