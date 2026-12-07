@@ -97,6 +97,28 @@ const worked = (
   ...overrides,
 })
 
+/** Run 2 active, ending `left` from now, with the next token `next` from now. */
+const endingIn = (left: number, next: number, current = 3) =>
+  runTokenSupply(
+    worked({
+      lifecycle: {
+        state: "active",
+        runStartMs: NOW + left - 7 * DAY,
+        runEndMs: NOW + left,
+      },
+      progress: {
+        currentEventTokens: {
+          current,
+          max: 12,
+          nextTokenInSeconds: next / 1000,
+          regenDelayInSeconds: 10_800,
+        },
+        hasUsedAdForExtraTokenToday: false,
+        extraCurrencyPerPayout: null,
+      },
+    })
+  )?.[1]
+
 describe("runTokenSupply", () => {
   it("works the Uthar run 2 supply", () => {
     expect(runTokenSupply(worked())).toEqual([
@@ -235,6 +257,46 @@ describe("runTokenSupply", () => {
     expect(now?.ad).toBe(1)
   })
 
+  describe("a token that arrives as the run ends", () => {
+    it("is not counted when a tick lands exactly on the run's end", () => {
+      // Next token in 0.5 h, run ends in 6.5 h: tokens at 0.5 h and 3.5 h; the one at 6.5 h
+      // arrives as the run ends.
+      expect(endingIn(6.5 * HOUR, 0.5 * HOUR, 0)?.free).toBe(2)
+    })
+
+    it("is not counted when a tick lands in the run's last minute", () => {
+      expect(endingIn(6.5 * HOUR, 0.5 * HOUR - 30_000, 0)?.free).toBe(2)
+    })
+
+    it("is counted when a tick lands more than a minute before the run's end", () => {
+      expect(endingIn(6.5 * HOUR, 0.5 * HOUR - 2 * 60_000, 0)?.free).toBe(3)
+    })
+
+    it("counts no token when the next one lands on the run's end", () => {
+      expect(endingIn(HOUR, HOUR)?.free).toBe(3)
+    })
+
+    it("is not counted with a null bucket either", () => {
+      const now = runTokenSupply(
+        worked({
+          lifecycle: {
+            state: "active",
+            runStartMs: NOW + 6 * HOUR - 7 * DAY,
+            runEndMs: NOW + 6 * HOUR,
+          },
+          progress: {
+            currentEventTokens: null,
+            hasUsedAdForExtraTokenToday: false,
+            extraCurrencyPerPayout: null,
+          },
+        })
+      )?.[1]
+
+      // Ticks at 3 h and 6 h from now; the one at 6 h arrives as the run ends.
+      expect(now?.free).toBe(1)
+    })
+  })
+
   it("Uthar between runs: runs 1 and 2 Done, run 3 Next with 68", () => {
     const supply = runTokenSupply(
       worked(between(["2026-03-08T00:00:00Z", "2026-10-04T00:00:00Z"], 13_139))
@@ -340,8 +402,10 @@ describe("runTokenSupply", () => {
         },
       })
 
-    it("regenerates 48 free tokens over the 6 days left", () => {
-      expect(runTokenSupply(started(1, false))?.[0]?.free).toBe(48)
+    it("regenerates 47 free tokens over the 6 days left", () => {
+      // V1 counts 48: it also counts the token that arrives as the run ends, which a full run
+      // (7 × 8 − 1 ticks) does not, so V2 drops it here too.
+      expect(runTokenSupply(started(1, false))?.[0]?.free).toBe(47)
     })
 
     it("offers 4 ad tokens 2.5 days in after today's ad", () => {

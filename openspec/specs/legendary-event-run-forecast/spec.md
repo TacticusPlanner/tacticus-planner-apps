@@ -11,7 +11,7 @@ Defines how the planner counts the tokens a Legendary Event's remaining runs sup
 The planner SHALL count, for each run 1–3, the tokens still to come:
 
 - **Run states.** With the event active, runs before the resolved current run are **Done** and supply nothing, the current run is **Now**, and later runs are **Planned**. With the event upcoming, the runs that have ended (`legendary-event-run-resolution`) are Done and every later run is Planned; the first Planned run is labelled **Next**. When the run is unknown the supply is one **Next** run with the Planned token count and no other run. An archived event, or one whose three runs have all ended, has no forecast.
-- **Now.** Free tokens = the synced bucket's `current`, + 1 when the next token instant (the instant the chunk was observed + `nextTokenInSeconds`) is before the run's end, + ⌊(run end − next token instant) ÷ `regenDelayInSeconds`⌋ (when the bucket is null, free tokens = ⌊(run end − now) ÷ 10,800 s⌋ with no + 1, as in V1). Ad tokens = ⌊(run end − now − 1 ms) ÷ 1 day⌋, + 1 for today's ad unless `hasUsedAdForExtraTokenToday` is true and was observed in the same run day as now (run days count back from the run's end; a flag observed in an earlier run day is yesterday's ad, so today's still counts). When today's ad counts, the run's tokens line SHALL add "Includes today's ad token, not watched yet". Bonus-delivery tokens = 6 when the run's premium track is planned (stored premium missions > 0 with Show paid options on) and not already bought (synced `extraCurrencyPerPayout` not > 0); else 0.
+- **Now.** Free tokens = the synced bucket's `current`, + the regeneration ticks that land before the run's end: one at the next token instant (the instant the chunk was observed + `nextTokenInSeconds`) and then one every `regenDelayInSeconds`, i.e. max(0, ⌈(run end − 1 minute − next token instant) ÷ `regenDelayInSeconds`⌉). A tick at the run's end, or within its last minute, arrives as the run ends and SHALL NOT be counted, as in a full run (7 × 8 − 1 ticks). When the bucket is null, the ticks are counted the same way from now, the first one 10,800 s after now (V1 counted a tick at the run's end here; V2 does not). Ad tokens = ⌊(run end − now − 1 ms) ÷ 1 day⌋, + 1 for today's ad unless `hasUsedAdForExtraTokenToday` is true and was observed in the same run day as now (run days count back from the run's end; a flag observed in an earlier run day is yesterday's ad, so today's still counts). When today's ad counts, the run's tokens line SHALL add "Includes today's ad token, not watched yet". Bonus-delivery tokens = 6 when the run's premium track is planned (stored premium missions > 0 with Show paid options on) and not already bought (synced `extraCurrencyPerPayout` not > 0); else 0.
 - **Planned.** 61 free + 7 ad tokens, + 6 bonus-delivery tokens when that run's stored premium missions > 0 and Show paid options is on.
 
 Assumptions:
@@ -51,6 +51,12 @@ Assumptions:
 - **GIVEN** an upcoming event with an empty schedule, a synced entry with progress and a null `currentEventRun`
 - **WHEN** the supply is counted
 - **THEN** it is one Next run with 68 tokens and no Done or later run
+
+#### Scenario: A token that arrives as the run ends is not counted
+
+- **GIVEN** the current run ends in 6.5 hours, the synced bucket has `current` 0, `nextTokenInSeconds` 1800 and `regenDelayInSeconds` 10800, observed now
+- **WHEN** the supply is counted
+- **THEN** the Now run has 2 free tokens (at 0.5 h and 3.5 h); the token due at 6.5 h arrives as the run ends and is not counted, nor is one due in the run's last minute
 
 ### Requirement: Run-by-run forecast from the token plan
 

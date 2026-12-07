@@ -104,6 +104,23 @@ function supply(
   }
 }
 
+/** A token that lands this close to the run's end arrives as the run ends, so it is not counted
+ *  (also absorbs the whole-second rounding of the synced `nextTokenInSeconds`). */
+const RUN_END_TOLERANCE_MS = 60 * 1000
+
+/** Regeneration ticks at `firstTickMs`, then every `regenMs`, that land before the run ends: a tick
+ *  at (or within `RUN_END_TOLERANCE_MS` of) the run's end is not counted, as in a full run. */
+function ticksBeforeRunEnd(
+  firstTickMs: number,
+  runEndMs: number,
+  regenMs: number
+) {
+  return Math.max(
+    0,
+    Math.ceil((runEndMs - RUN_END_TOLERANCE_MS - firstTickMs) / regenMs)
+  )
+}
+
 /** The run that is Now: free tokens from the synced bucket and its regeneration until the run ends,
  *  ad tokens for the days left, and bonus delivery when planned but not yet bought. */
 function currentRunSupply(
@@ -121,11 +138,13 @@ function currentRunSupply(
     ? (progressObservedAtMs ?? nowMs) +
       Math.max(0, bucket.nextTokenInSeconds) * 1000
     : nowMs
-  const free =
-    (bucket?.current ?? 0) +
-    ((bucket && nextTokenMs < runEndMs ? 1 : 0) +
-      Math.max(0, Math.floor((runEndMs - nextTokenMs) / regenMs))) *
-      bank.regenAmount
+  // With no bucket the timer is unknown: regenerate from now, the first token one tick away.
+  const regenTicks = ticksBeforeRunEnd(
+    bucket ? nextTokenMs : nowMs + regenMs,
+    runEndMs,
+    regenMs
+  )
+  const free = (bucket?.current ?? 0) + regenTicks * bank.regenAmount
   const remainingMs = runEndMs - nowMs - 1
   const countsAds = input.watchAds !== false && remainingMs > 0
   // The daily ad resets with the run's days (counted back from the run's end). A flag observed in
