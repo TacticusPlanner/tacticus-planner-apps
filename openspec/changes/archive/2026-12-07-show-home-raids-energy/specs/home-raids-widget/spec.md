@@ -2,7 +2,7 @@
 
 ### Requirement: The widget header shows today's energy total
 
-Once today's plan is ready, the widget header SHALL show today's real energy used against the daily energy, beside the title, with the energy icon and an accessible "Daily energy used" label. It SHALL use the same figures and format as Today's "Daily energy used" glance tile (see `daily-raids-today`), read from the same shared computation, so both always agree: "used / daily" with the used energy rounded, only the used energy when the daily energy is 0 or less (no limit), and the over-limit colour once the spend reaches the limit. It SHALL NOT be shown while the plan loads, when it fails to load, or when there is no plan (no active goals, nothing farmable).
+Once today's plan is ready, the widget header SHALL show today's real energy used against the daily energy beside the title, with the energy icon and an accessible "Daily energy used" label. It SHALL read the same shared computation as Today's "Daily energy used" glance tile (see `daily-raids-today`) and use its format, so both always agree. It SHALL NOT be shown without a ready plan.
 
 #### Scenario: Same total as Today
 
