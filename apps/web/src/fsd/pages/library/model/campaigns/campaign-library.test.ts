@@ -1,0 +1,184 @@
+import { describe, expect, it } from "vitest"
+import type {
+  CampaignBattleStorageModel,
+  CampaignDefinitionStorageModel,
+} from "@workspace/game-catalog"
+
+import {
+  battleDrop,
+  battleNode,
+  buildCampaignLibrary,
+  campaignPath,
+} from "./campaign-library"
+
+const definition = (
+  groupId: string,
+  types: string[],
+  releaseType = "standard"
+) =>
+  ({
+    groupId,
+    faction: "Ultramarines",
+    releaseType,
+    coreCharacters: [],
+    types,
+    battleIds: [],
+    requiredCampaignGroupId: null,
+  }) as unknown as CampaignDefinitionStorageModel
+
+const battle = (
+  id: string,
+  campaignGroupId: string,
+  type: string,
+  battleIndex: number,
+  overrides: Partial<CampaignBattleStorageModel> = {}
+) =>
+  ({
+    id,
+    campaignGroupId,
+    type,
+    challenge: false,
+    energyCost: 6,
+    nodeNumber: battleIndex + 1,
+    battleIndex,
+    slots: 5,
+    dailyAttempts: 10,
+    rewards: { guaranteed: [], potential: [], medals: [], milestones: [] },
+    enemyPower: 100,
+    alliesAlliance: "Imperial",
+    alliesFactions: ["Ultramarines"],
+    enemiesAlliances: ["Xenos"],
+    enemiesFactions: ["Tyranids"],
+    enemiesTotal: 3,
+    enemiesTypes: [],
+    detailedEnemyTypes: [],
+    lightningVictoryTurns: null,
+    ...overrides,
+  }) as unknown as CampaignBattleStorageModel
+
+describe("buildCampaignLibrary", () => {
+  it("lists storyline tiers by storyline, then each event's Standard and Extremis", () => {
+    const entries = buildCampaignLibrary(
+      [
+        definition("eventCampaign4", ["Standard", "Extremis"], "event"),
+        definition("mirror1", ["Mirror"]),
+        definition("campaign2", ["Standard"]),
+        definition("elite1", ["Elite"]),
+        definition("campaign1", ["Standard"]),
+      ],
+      [
+        battle("DGE01", "eventCampaign4", "Extremis", 0),
+        battle("DGS01", "eventCampaign4", "Standard", 0),
+        battle("IM01", "mirror1", "Mirror", 0),
+        battle("FoC01", "campaign2", "Standard", 0),
+        battle("IE01", "elite1", "Elite", 0),
+        battle("I01", "campaign1", "Standard", 0),
+      ]
+    )
+    expect(entries.map((entry) => entry.slug)).toEqual([
+      "campaign1",
+      "elite1",
+      "mirror1",
+      "campaign2",
+      "eventCampaign4-standard",
+      "eventCampaign4-extremis",
+    ])
+    expect(entries.map((entry) => entry.section)).toEqual([
+      "campaigns",
+      "campaigns",
+      "campaigns",
+      "campaigns",
+      "events",
+      "events",
+    ])
+  })
+
+  it("orders a campaign's battles as played, challenge battles after their node", () => {
+    const [entry] = buildCampaignLibrary(
+      [definition("eventCampaign1", ["Standard"], "event")],
+      [
+        battle("AMS04", "eventCampaign1", "Standard", 4, { nodeNumber: 4 }),
+        battle("AMSC3B", "eventCampaign1", "Standard", 3, {
+          nodeNumber: 3,
+          challenge: true,
+        }),
+        battle("AMS03", "eventCampaign1", "Standard", 2, { nodeNumber: 3 }),
+      ]
+    )
+    expect(entry?.battles.map((item) => item.id)).toEqual([
+      "AMS03",
+      "AMSC3B",
+      "AMS04",
+    ])
+    expect(entry?.battles.map(battleNode)).toEqual(["3", "3B", "4"])
+    expect(entry?.alliesFactions).toEqual(["Ultramarines"])
+  })
+
+  it("leaves out a group the catalog can't name or a tier with no battles", () => {
+    const entries = buildCampaignLibrary(
+      [
+        definition("mystery9", ["Standard"]),
+        definition("campaign3", ["Standard"]),
+      ],
+      [battle("X01", "mystery9", "Standard", 0)]
+    )
+    expect(entries).toEqual([])
+  })
+})
+
+describe("battleDrop", () => {
+  it("is the item a battle can drop, with its chance", () => {
+    expect(
+      battleDrop(
+        battle("I15", "campaign1", "Standard", 14, {
+          rewards: {
+            guaranteed: [{ id: "gold", min: 40, max: 66 }],
+            potential: [
+              {
+                id: "upgHpC013",
+                chanceId: null,
+                rewardKind: "upgradeCommon",
+                numerator: 12,
+                denominator: 13,
+                effectiveRate: 0.928,
+              },
+            ],
+            medals: [],
+            milestones: [],
+          },
+        })
+      )
+    ).toEqual({ id: "upgHpC013", chance: 0.928 })
+  })
+
+  it("falls back to a guaranteed reward that isn't gold, with its amount", () => {
+    expect(
+      battleDrop(
+        battle("I01", "campaign1", "Standard", 0, {
+          rewards: {
+            guaranteed: [
+              { id: "gold", min: 40, max: 66 },
+              { id: "shards_ultraInceptorSgt", min: 15, max: 15 },
+            ],
+            potential: [],
+            medals: [],
+            milestones: [],
+          },
+        })
+      )
+    ).toEqual({ id: "shards_ultraInceptorSgt", amount: { min: 15, max: 15 } })
+  })
+
+  it("is undefined for a battle that gives only gold", () => {
+    expect(battleDrop(battle("X", "campaign1", "Standard", 0))).toBeUndefined()
+  })
+})
+
+describe("campaignPath", () => {
+  it("links a campaign, and a battle in it", () => {
+    expect(campaignPath("eliteMirror2")).toBe("/library/campaigns/eliteMirror2")
+    expect(campaignPath("eventCampaign4-extremis", "DGE01")).toBe(
+      "/library/campaigns/eventCampaign4-extremis?battle=DGE01"
+    )
+  })
+})

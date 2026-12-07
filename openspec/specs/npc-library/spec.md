@@ -499,8 +499,9 @@ Each row SHALL show:
      `startUtc > now`. With no match it is "No scheduled run". While the calendar is loading, absent
      or failed, no timing status is shown and the row is otherwise unchanged.
 
-4. **A link** to the planner page where one exists: Campaign to `/my-game/campaigns`, Campaign Event to
-   `/my-game/campaign-events`, Legendary Event to `/legendary-events/{groupId}`, Incursion to
+4. **A link** to the planner page where one exists: Campaign to its Library campaign page
+   `/library/campaigns/{groupId}`, Campaign Event to its Library campaign page on the tier the NPC fights in
+   (`/library/campaigns/{groupId}-standard`, or `-extremis` when it fights only in Extremis), Legendary Event to `/legendary-events/{groupId}`, Incursion to
    `/my-game/incursions/{groupId}`, Guild Raid to `/library/raid-bosses/{groupId}`, Onslaught to
    `/my-game/onslaught`. Quest Event and Survival rows SHALL NOT link: no page lists a past or future quest
    or a Survival season. A link to a sign-in-protected page SHALL follow that route's existing sign-in behavior.

@@ -1,7 +1,7 @@
 {
   "section": {
     "label": "Library",
-    "description": "Characters, Machines of War, Items, NPCs, Guild Raid Bosses and Daily Shops."
+    "description": "Characters, Machines of War, Items, NPCs, Campaigns, Guild Raid Bosses and Daily Shops."
   },
   "collections": {
     "characters": {
@@ -15,6 +15,10 @@
     "npcs": {
       "label": "NPCs",
       "description": "NPC details and stats."
+    },
+    "campaigns": {
+      "label": "Campaigns",
+      "description": "Every campaign's battles: drops, enemies and their stats."
     },
     "raidBosses": {
       "label": "Guild Raid Bosses",
@@ -381,6 +385,44 @@
       "playable": "Playable characters"
     },
     "seeCharacter": "See character"
+  },
+  "campaigns": {
+    "loading": "Loading campaigns…",
+    "unavailable": "No campaigns are available yet.",
+    "sections": {
+      "campaigns": "Campaigns",
+      "events": "Campaign events"
+    },
+    "battleCount_one": "{{formatted}} battle",
+    "battleCount_other": "{{formatted}} battles",
+    "battles": "Battles",
+    "battle": "Battle {{node}}",
+    "dropAmount": "{{amount}} {{name}}",
+    "dropChance": "({{percent}})",
+    "noDrop": "Gold only",
+    "energy_one": "{{formatted}} energy",
+    "energy_other": "{{formatted}} energy",
+    "slots_one": "{{formatted}} unit slot",
+    "slots_other": "{{formatted}} unit slots",
+    "power": "Enemy power {{power}}",
+    "enemies_one": "{{formatted}} enemy",
+    "enemies_other": "{{formatted}} enemies",
+    "tour": {
+      "steps": {
+        "list": {
+          "title": "Campaigns",
+          "content": "Every campaign and campaign event, at each tier. Open one to see its battles."
+        },
+        "header": {
+          "title": "Campaign",
+          "content": "How many battles it has and the factions you can deploy in it."
+        },
+        "battles": {
+          "title": "Battles",
+          "content": "What each battle drops, its energy, unit slots and enemy power, and the enemies it fields. Open a battle to see each enemy's level and stats."
+        }
+      }
+    }
   },
   "unit": {
     "nav": {

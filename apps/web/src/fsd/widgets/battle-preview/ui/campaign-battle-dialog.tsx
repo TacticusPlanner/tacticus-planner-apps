@@ -40,7 +40,7 @@ const BATTLE_DIALOG_NAMESPACES = [
 
 /**
  * A campaign location's battle, opened by tapping a planned raid location (V1's expandable raid
- * location): its energy cost, unit slots and enemy power, then the enemies it fields with their
+ * location) or a battle on the Library's campaign page: its energy cost, unit slots and enemy power, then the enemies it fields with their
  * level, from the `campaign-battles` and `npcs` reads. Shows the player how well a suggested
  * location matches what they were filtering for. A centered dialog on desktop; on a phone a
  * content-height details sheet (ui-style-guide rule 8), since the battle rarely fills the screen.
@@ -52,6 +52,8 @@ export function CampaignBattleDialog({
   target: CampaignBattleTarget | null
   onClose: () => void
 }) {
+  // Loads the copy without suspending: the dialog re-renders once it is ready.
+  useTranslation(BATTLE_DIALOG_NAMESPACES, { useSuspense: false })
   const isMobile = useIsMobile()
   const title = target ? <CampaignLocationName {...target.title} /> : null
   const onOpenChange = (open: boolean) => {
@@ -103,8 +105,6 @@ export function CampaignBattleDialogHost({
 }: {
   dialog: CampaignBattleDialogStore
 }) {
-  // Loads the copy without suspending: the host re-renders once it is ready.
-  useTranslation(BATTLE_DIALOG_NAMESPACES, { useSuspense: false })
   const target = useCampaignBattleTarget(dialog)
   return <CampaignBattleDialog onClose={dialog.close} target={target} />
 }
