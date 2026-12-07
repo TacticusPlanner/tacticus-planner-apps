@@ -72,6 +72,9 @@ export interface RecommendUpgradesInput {
   /** The unit's horde-mode multiplier (tie-break). */
   hordeMultiplier: (unitId: string) => number
   cap?: number
+  /** The run the ceiling is measured at (the evaluator's horizon): steps ready after it starts
+   *  gain nothing, so they are dropped as ready too late. Defaults to the last plan run. */
+  horizon?: LegendaryEventRun
 }
 
 /** One step of the search: after each candidate chain (so a driver can slice the work), and after
@@ -82,11 +85,34 @@ export type RecommendUpgradesStep =
   | { kind: "progress"; fraction: number; round: number; cap: number }
   | { kind: "round"; recommendations: UpgradeRecommendation[] }
 
+/** Why the search stopped adding recommendations (spec: the list says why it stops short). */
+export type RecommendUpgradesStop =
+  | { kind: "target" }
+  | { kind: "cap"; cap: number }
+  | { kind: "noCeiling" }
+  | {
+      /** No candidate chain scored in the last round. Each candidate unit is counted once, under
+       *  the first reason that held for any of its chains, in this order. */
+      kind: "exhausted"
+      /** The last run a step could still be ready for. */
+      lastRun: LegendaryEventRun | undefined
+      /** Units with a step that would be ready only after the last run starts. */
+      lateUnits: number
+      /** Units whose steps' farming time cannot be estimated. */
+      unestimatedUnits: number
+      /** Units whose steps are ready in time but add no points. */
+      noGainUnits: number
+    }
+
 export interface RecommendUpgradesResult {
   baseline: PlanEvaluation
   recommendations: UpgradeRecommendation[]
   final: PlanEvaluation
+  stop: RecommendUpgradesStop
 }
+
+type DropReason = "late" | "unestimated" | "noGain"
+const DROP_ORDER: readonly DropReason[] = ["late", "unestimated", "noGain"]
 
 /** The units worth an upgrade: every generated team member, and per lane objective the strongest
  *  owned units and the locked ones scoring the most per battle. */
@@ -154,9 +180,9 @@ interface Scored {
  * round per `next()`: each round scores every chain of one to three next steps of each candidate
  * unit, on top of the steps
  * already chosen, by the ceiling it adds divided by its farming days, drops steps ready after the
- * last plan run starts, and takes the best (ties: master table total, horde multiplier, name).
+ * horizon run starts, and takes the best (ties: master table total, horde multiplier, name).
  * Recommendations queue: each is ready after the farming days of every earlier one. Stops at the
- * target, when nothing gains, or at the cap. A generator that yields after every candidate chain and
+ * target, when nothing gains, or at the cap, and says which (`stop`). A generator that yields after every candidate chain and
  * every round, so the wizard can run it in time slices (spec: the search runs in slices).
  */
 export function* recommendUpgrades(
@@ -164,7 +190,9 @@ export function* recommendUpgrades(
 ): Generator<RecommendUpgradesStep, RecommendUpgradesResult> {
   const { inputs, evaluator } = input
   const cap = input.cap ?? MAX_PLAN_UPGRADES
-  const runs = planRuns(inputs.resolution)
+  const runs = planRuns(inputs.resolution).filter(
+    (run) => input.horizon === undefined || run <= input.horizon
+  )
   const runStarts = runs.flatMap((run) => {
     const startMs =
       inputs.runStarts.find((start) => start.run === run)?.guessMs ?? null
@@ -177,17 +205,31 @@ export function* recommendUpgrades(
   let current = baseline
   let queueDays = 0
   const lastRun = runs.at(-1)
+  let stop: RecommendUpgradesStop
 
-  while (
-    recommendations.length < cap &&
-    current.ceiling !== null &&
-    current.ceiling < input.targetPoints
-  ) {
+  for (;;) {
+    const reached = stopBeforeRound(
+      current,
+      input.targetPoints,
+      recommendations.length,
+      cap
+    )
+    if (reached) {
+      stop = reached
+      break
+    }
     const lastRoster = rosterAt(current, lastRun)
     const unitState = (unitId: string) =>
       stepsByUnit.get(unitId)?.at(-1)?.unit ??
       inputs.roster.find((unit) => unit.unitId === unitId)
     let best: Scored | null = null
+    // Each unit's reasons its chains were dropped this round, read only when nothing scores.
+    const dropped = new Map<string, Set<DropReason>>()
+    const drop = (unitId: string, reason: DropReason) => {
+      const reasons = dropped.get(unitId) ?? new Set<DropReason>()
+      reasons.add(reason)
+      dropped.set(unitId, reasons)
+    }
     const candidates = candidateUnits(inputs, current, lastRoster)
     for (const [at, unitId] of candidates.entries()) {
       const progress: RecommendUpgradesStep = {
@@ -200,7 +242,10 @@ export function* recommendUpgrades(
       if (earlier.length >= MAX_STEPS_PER_UNIT) continue
       const before =
         earlier.length === 0 ? 0 : input.farmingDays(unitId, earlier)
-      if (before === null) continue
+      if (before === null) {
+        drop(unitId, "unestimated")
+        continue
+      }
       for (const steps of stepChains(
         unitState(unitId),
         unitId,
@@ -218,13 +263,15 @@ export function* recommendUpgrades(
           queueDays,
           runStarts,
         })
-        if (candidate && (!best || better(candidate, best, input))) {
-          best = candidate
-        }
+        if (typeof candidate === "string") drop(unitId, candidate)
+        else if (!best || better(candidate, best, input)) best = candidate
         yield progress
       }
     }
-    if (!best) break
+    if (!best) {
+      stop = exhausted(dropped, lastRun)
+      break
+    }
     chosen.push({
       unitId: best.unitId,
       step: lastStep(best.steps),
@@ -250,11 +297,46 @@ export function* recommendUpgrades(
     })
     yield { kind: "round", recommendations: [...recommendations] }
   }
-  return { baseline, recommendations, final: current }
+  return { baseline, recommendations, final: current, stop }
 }
 
-/** One candidate chain scored on top of the chosen upgrades, or null when it cannot be estimated,
- *  helps no run or gains nothing. */
+/** Why the search stops before another round, or null to go on. */
+function stopBeforeRound(
+  current: PlanEvaluation,
+  targetPoints: number,
+  found: number,
+  cap: number
+): RecommendUpgradesStop | null {
+  if (current.ceiling === null) return { kind: "noCeiling" }
+  if (current.ceiling >= targetPoints) return { kind: "target" }
+  if (found >= cap) return { kind: "cap", cap }
+  return null
+}
+
+function exhausted(
+  dropped: ReadonlyMap<string, ReadonlySet<DropReason>>,
+  lastRun: LegendaryEventRun | undefined
+): RecommendUpgradesStop {
+  const counts: Record<DropReason, number> = {
+    late: 0,
+    unestimated: 0,
+    noGain: 0,
+  }
+  for (const reasons of dropped.values()) {
+    const reason = DROP_ORDER.find((entry) => reasons.has(entry))
+    if (reason) counts[reason] += 1
+  }
+  return {
+    kind: "exhausted",
+    lastRun,
+    lateUnits: counts.late,
+    unestimatedUnits: counts.unestimated,
+    noGainUnits: counts.noGain,
+  }
+}
+
+/** One candidate chain scored on top of the chosen upgrades, or why it was dropped: its farming
+ *  time cannot be estimated, it is ready after the last run starts, or it gains nothing. */
 function scoreChain({
   input,
   unitId,
@@ -275,19 +357,19 @@ function scoreChain({
   current: PlanEvaluation
   queueDays: number
   runStarts: readonly { run: LegendaryEventRun; startMs: number }[]
-}): Scored | null {
+}): Scored | DropReason {
   const total = input.farmingDays(unitId, [...earlier, ...steps])
-  if (total === null) return null
+  if (total === null) return "unestimated"
   const farmingDays = Math.max(0, total - before)
   const readyMs = input.inputs.nowMs + (queueDays + farmingDays) * DAY_MS
   const firstRun = runStarts.find((entry) => entry.startMs >= readyMs)
-  if (!firstRun) return null
+  if (!firstRun) return "late"
   const evaluation = input.evaluator.evaluate([
     ...chosen,
     { unitId, step: lastStep(steps), readyMs },
   ])
   const gain = (evaluation.ceiling ?? 0) - (current.ceiling ?? 0)
-  if (gain <= 0) return null
+  if (gain <= 0) return "noGain"
   return {
     unitId,
     steps,

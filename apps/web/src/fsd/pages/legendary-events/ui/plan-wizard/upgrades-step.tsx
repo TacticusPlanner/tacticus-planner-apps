@@ -11,7 +11,11 @@ import { cn } from "@workspace/ui/lib/utils"
 import { useGoalLabels } from "@/features/legendary-event-goals"
 import { EntityIcon } from "@/shared/ui"
 
-import { upgradeGroups } from "../../model/plan-wizard/upgrades-step.model"
+import {
+  shortfallReasons,
+  upgradeGroups,
+} from "../../model/plan-wizard/upgrades-step.model"
+import type { ShortfallReason } from "../../model/plan-wizard/upgrades-step.model"
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
 import { formatShortDate, useDateLocale, numberFormat } from "@/shared/lib"
 
@@ -66,6 +70,7 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
   }
 
   const list = recommendations.recommendations
+  const finishedEmpty = list.length === 0 && recommendations.status === "done"
   const targetPoints =
     chosenTarget?.kind === "points" ? chosenTarget.points : null
   const ceiling = evaluation.ceiling ?? 0
@@ -116,11 +121,7 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
     <section className="flex flex-col gap-4" data-testid="plan-wizard-upgrades">
       {header}
       {onslaughtNotice}
-      {list.length === 0 && recommendations.status === "done" ? (
-        <p className="text-sm text-muted-foreground">
-          {t("planWizard.upgrades.none")}
-        </p>
-      ) : (
+      {finishedEmpty ? null : (
         <>
           <div
             className="flex flex-wrap gap-2"
@@ -269,6 +270,67 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
           {verdict}
         </p>
       ) : null}
+      {recommendations.status === "done" ? (
+        <StopNote
+          empty={finishedEmpty}
+          reasons={shortfallReasons(
+            recommendations.stop,
+            recommendations.upgradedCeiling,
+            targetPoints
+          )}
+        />
+      ) : null}
     </section>
+  )
+}
+
+/** Why the recommendations stop short of the target (spec: the list says why it stops short), or
+ *  that no upgrade adds points when the list is empty for no other reason. */
+function StopNote({
+  reasons,
+  empty,
+}: {
+  reasons: readonly ShortfallReason[]
+  empty: boolean
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  if (reasons.length === 0) {
+    return empty ? (
+      <p className="text-sm text-muted-foreground">
+        {t("planWizard.upgrades.none")}
+      </p>
+    ) : null
+  }
+  const text = (reason: ShortfallReason) => {
+    switch (reason.kind) {
+      case "late": {
+        return t("planWizard.upgrades.stopLate", {
+          count: reason.count,
+          run: reason.run,
+        })
+      }
+      case "unestimated": {
+        return t("planWizard.upgrades.stopUnestimated", {
+          count: reason.count,
+        })
+      }
+      case "noGain": {
+        return t("planWizard.upgrades.stopNoGain", { run: reason.run })
+      }
+      case "cap": {
+        return t("planWizard.upgrades.stopCap", { count: reason.count })
+      }
+    }
+  }
+  return (
+    <div
+      className="flex flex-col gap-1 text-sm text-muted-foreground"
+      data-testid="plan-wizard-upgrades-shortfall"
+      role="status"
+    >
+      {reasons.map((reason) => (
+        <p key={reason.kind}>{text(reason)}</p>
+      ))}
+    </div>
   )
 }

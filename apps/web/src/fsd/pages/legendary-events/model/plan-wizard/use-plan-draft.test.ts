@@ -58,6 +58,7 @@ const recommendation = (ceilingAfter: number) =>
 
 describe("isTargetSettled", () => {
   const target = { kind: "points", points: 10_000 } as const
+  const stop = { kind: "cap", cap: 12 } as const
   const running = (ceilings: number[]) =>
     ({
       status: "running",
@@ -69,7 +70,7 @@ describe("isTargetSettled", () => {
     expect(
       isTargetSettled({
         settling: true,
-        recommendations: { ...running([]), status: "done" },
+        recommendations: { ...running([]), status: "done", stop },
         target,
         syncedCeiling: 12_000,
       })
@@ -101,7 +102,7 @@ describe("isTargetSettled", () => {
 
   it("settles once the search is over or unavailable", () => {
     for (const recommendations of [
-      { ...running([8000]), status: "done" } as const,
+      { ...running([8000]), status: "done", stop } as const,
       { status: "unavailable" } as const,
     ]) {
       expect(

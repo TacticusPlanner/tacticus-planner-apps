@@ -1218,7 +1218,13 @@
       "ceilingNote": "Each row's ceiling assumes every row above it is ticked.",
       "onslaughtMissing_one": "Mythic-star upgrades for {{alliances}} units are left out: set your Onslaught sector so the planner can count Onslaught time for the Mythic shards.",
       "onslaughtMissing_other": "Mythic-star upgrades for {{alliances}} units are left out: set your Onslaught sectors so the planner can count Onslaught time for the Mythic shards.",
-      "onslaughtLink": "Set Onslaught progress"
+      "onslaughtLink": "Set Onslaught progress",
+      "stopLate_one": "The list stops here: {{count}} more unit's upgrades wouldn't be ready in time for run {{run}}. Ready dates add up, because the goals are farmed one after another.",
+      "stopLate_other": "The list stops here: {{count}} more units' upgrades wouldn't be ready in time for run {{run}}. Ready dates add up, because the goals are farmed one after another.",
+      "stopUnestimated_one": "Farming time can't be estimated for {{count}} more unit's upgrades, so they're left out.",
+      "stopUnestimated_other": "Farming time can't be estimated for {{count}} more units' upgrades, so they're left out.",
+      "stopNoGain": "No other upgrade adds points by the end of run {{run}}.",
+      "stopCap": "The list stops at {{count}} upgrades, the most one plan recommends."
     },
     "teams": {
       "yours": "Yours",

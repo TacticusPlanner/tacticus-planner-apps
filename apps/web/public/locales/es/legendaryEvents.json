@@ -1218,7 +1218,13 @@
       "ceilingNote": "El techo de cada fila supone que todas las filas anteriores están marcadas.",
       "onslaughtMissing_one": "Las mejoras a estrellas míticas de unidades {{alliances}} se omiten: indica tu sector de Onslaught para que el planificador cuente el tiempo de Onslaught para los fragmentos míticos.",
       "onslaughtMissing_other": "Las mejoras a estrellas míticas de unidades {{alliances}} se omiten: indica tus sectores de Onslaught para que el planificador cuente el tiempo de Onslaught para los fragmentos míticos.",
-      "onslaughtLink": "Indicar progreso de Onslaught"
+      "onslaughtLink": "Indicar progreso de Onslaught",
+      "stopLate_one": "La lista se detiene aquí: las mejoras de {{count}} unidad más no estarían listas a tiempo para la ronda {{run}}. Las fechas se acumulan, porque los objetivos se farmean uno tras otro.",
+      "stopLate_other": "La lista se detiene aquí: las mejoras de {{count}} unidades más no estarían listas a tiempo para la ronda {{run}}. Las fechas se acumulan, porque los objetivos se farmean uno tras otro.",
+      "stopUnestimated_one": "No se puede estimar el tiempo de farmeo de las mejoras de {{count}} unidad más, así que se omiten.",
+      "stopUnestimated_other": "No se puede estimar el tiempo de farmeo de las mejoras de {{count}} unidades más, así que se omiten.",
+      "stopNoGain": "Ninguna otra mejora suma puntos antes del final de la ronda {{run}}.",
+      "stopCap": "La lista se detiene en {{count}} mejoras, el máximo que recomienda un plan."
     },
     "teams": {
       "yours": "Tuyo",
