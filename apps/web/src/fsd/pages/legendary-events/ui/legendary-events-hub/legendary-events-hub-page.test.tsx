@@ -75,9 +75,9 @@ function EventProbe() {
   return <div data-testid="event-page">{eventId}</div>
 }
 
-function renderHub() {
+function renderHub(entry = "/legendary-events") {
   return render(
-    <MemoryRouter initialEntries={["/legendary-events"]}>
+    <MemoryRouter initialEntries={[entry]}>
       <Routes>
         <Route element={<LegendaryEventsHubPage />} path="/legendary-events" />
         <Route element={<EventProbe />} path="/legendary-events/:eventId" />
@@ -92,6 +92,14 @@ const names = (container: HTMLElement) =>
   within(container)
     .getAllByTestId("legendary-event-name")
     .map((node) => node.textContent)
+
+// The setup file stubs scrollIntoView on HTMLElement.prototype, so spy there.
+const spyScroll = () =>
+  vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {})
+const scrolledSections = (spy: ReturnType<typeof spyScroll>) =>
+  spy.mock.instances.filter(
+    (element) => (element as HTMLElement).tagName === "SECTION"
+  )
 
 describe("LegendaryEventsHubPage", () => {
   beforeAll(async () => {
@@ -303,6 +311,43 @@ describe("LegendaryEventsHubPage", () => {
         expect(document.querySelector(step.target)).not.toBeNull()
       }
     }
+  })
+
+  describe("#upcoming (Home's See all upcoming)", () => {
+    it("scrolls to Up next once the events load", async () => {
+      const scrollIntoView = spyScroll()
+      renderHub("/legendary-events#upcoming")
+      await ready()
+
+      const upNext = screen.getByTestId("legendary-events-group-upNext")
+      expect(upNext).toHaveAttribute("id", "upcoming")
+      expect(scrolledSections(scrollIntoView)).toEqual([upNext])
+      scrollIntoView.mockRestore()
+    })
+
+    it("scrolls to Not announced yet when nothing has an announced start", async () => {
+      await seedGameCatalog({ lres: [lysanderEvent, calgar] })
+      const scrollIntoView = spyScroll()
+      renderHub("/legendary-events#upcoming")
+      await ready()
+
+      expect(screen.queryByTestId("legendary-events-group-upNext")).toBeNull()
+      const notAnnounced = screen.getByTestId(
+        "legendary-events-group-notAnnounced"
+      )
+      expect(notAnnounced).toHaveAttribute("id", "upcoming")
+      expect(scrolledSections(scrollIntoView)).toEqual([notAnnounced])
+      scrollIntoView.mockRestore()
+    })
+
+    it("stays at the top without the hash", async () => {
+      const scrollIntoView = spyScroll()
+      renderHub()
+      await ready()
+
+      expect(scrolledSections(scrollIntoView)).toEqual([])
+      scrollIntoView.mockRestore()
+    })
   })
 
   describe("layout", () => {

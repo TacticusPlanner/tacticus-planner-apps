@@ -919,7 +919,8 @@
       "showMore_one": "Afficher {{count}} de plus",
       "showMore_other": "Afficher {{count}} de plus",
       "showLess": "Afficher moins",
-      "viewCalendar": "Voir le calendrier"
+      "viewCalendar": "Voir le calendrier",
+      "seeAllUpcoming": "Voir tous les prochains"
     },
     "calendar": {
       "title": "Calendrier des événements"
