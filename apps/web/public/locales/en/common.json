@@ -1666,6 +1666,17 @@
       "orderStale": "Your projects changed on another device. The list was refreshed, so try again.",
       "unitGoalSummary": "{{units}} · {{goals}}",
       "completionSummary": "Done by {{date}}",
+      "completionSummaryIn_one": "Done by {{date}} (in {{count}} day)",
+      "completionSummaryIn_other": "Done by {{date}} (in {{count}} days)",
+      "completionSummaryToday": "Done by {{date}} (today)",
+      "summaryLink": "Project summary",
+      "summaryLinkLabel": "Project summary for {{name}}",
+      "remaining": {
+        "energy": "{{energy}} energy",
+        "upgrades_one": "{{value}} upgrade to farm",
+        "upgrades_other": "{{value}} upgrades to farm",
+        "none": "Nothing left to farm"
+      },
       "summaryUnavailable": "Summary unavailable — retry",
       "moreActions": "More project actions",
       "archiveUnavailable": "The Default project can't be archived",

@@ -1802,6 +1802,16 @@ describe("computePlanInsights", () => {
       expect(whole.totals.upgradesByRarity).toEqual({ Common: 2 })
       expect(projectB.totals.upgradesByRarity).toEqual({ Common: 1 })
       expect(projectB.unestimatedGoalCount).toBe(0)
+      // Every goal's own upgrade count, scope or not: a project card sums its goals' share.
+      expect(whole.upgradesToFarmByGoalId).toEqual(
+        new Map([
+          ["a", 1],
+          ["b", 1],
+        ])
+      )
+      expect(projectB.upgradesToFarmByGoalId).toEqual(
+        whole.upgradesToFarmByGoalId
+      )
       // ... but B's outcome is the global run's: it waits behind A, which a project-only plan hides.
       const inGlobalRun = projectB.estimates.get("b")
       expect(inGlobalRun).toEqual(whole.estimates.get("b"))

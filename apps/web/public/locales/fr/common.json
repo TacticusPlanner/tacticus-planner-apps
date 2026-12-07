@@ -1666,6 +1666,17 @@
       "orderStale": "Vos projets ont changé sur un autre appareil. La liste a été actualisée, réessayez.",
       "unitGoalSummary": "{{units}} · {{goals}}",
       "completionSummary": "Terminé le {{date}}",
+      "completionSummaryIn_one": "Terminé le {{date}} (dans {{count}} jour)",
+      "completionSummaryIn_other": "Terminé le {{date}} (dans {{count}} jours)",
+      "completionSummaryToday": "Terminé le {{date}} (aujourd’hui)",
+      "summaryLink": "Résumé du projet",
+      "summaryLinkLabel": "Résumé du projet {{name}}",
+      "remaining": {
+        "energy": "{{energy}} énergie",
+        "upgrades_one": "{{value}} amélioration à farmer",
+        "upgrades_other": "{{value}} améliorations à farmer",
+        "none": "Plus rien à farmer"
+      },
       "summaryUnavailable": "Résumé indisponible — réessayer",
       "moreActions": "Autres actions du projet",
       "archiveUnavailable": "Le projet par défaut ne peut pas être archivé",

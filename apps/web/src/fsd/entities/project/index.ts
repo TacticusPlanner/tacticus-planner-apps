@@ -27,6 +27,10 @@ export {
 } from "./model/project-color"
 export { useProjects } from "./model/use-projects"
 export { useSelectedProjectId } from "./model/selection/use-selected-project-id"
+export {
+  projectScopedPath,
+  useLinkedSelectedProjectId,
+} from "./model/selection/use-linked-selected-project-id"
 export { type ProjectDeadline } from "./model/deadline/resolve-project-deadline"
 export {
   useProjectDeadline,

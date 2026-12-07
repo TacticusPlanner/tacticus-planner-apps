@@ -1,6 +1,11 @@
 import type { TFunction } from "i18next"
 
-import { formatEstimateDate } from "@/shared/lib"
+import {
+  daysUntil,
+  formatEstimateDate,
+  localToday,
+  numberFormat,
+} from "@/shared/lib"
 
 /** A targeted project's deadline fit count (project-deadline-fit). */
 export type FitCountSummary = {
@@ -34,21 +39,63 @@ export function fitCountText(t: TFunction, summary: FitCountSummary): string {
   return joinFacts(t, [count, notEstimatedText(t, summary.notEstimated)])
 }
 
-/** "Done by Dec 26" (or "No date"), then "· N not estimated" unless `withUnestimated` is false
- *  (Home's row, where the fit count beside it already says so). */
+/** "Done by Dec 26 (in 19 days)", or "(today)": the calendar days Insights' outlook counts too. */
+function doneByText(
+  t: TFunction,
+  completionDate: string,
+  dateLocale: string,
+  today: Date
+): string {
+  const date = formatEstimateDate(completionDate, dateLocale)
+  const count = daysUntil(completionDate, today)
+  return count === 0
+    ? t("goals.project.completionSummaryToday", { date })
+    : t("goals.project.completionSummaryIn", { date, count })
+}
+
+/** "Done by Dec 26 (in 19 days)" (or "No date"), then "· N not estimated" unless `withUnestimated`
+ *  is false (Home's row, where the fit count beside it already says so). */
 export function completionText(
   t: TFunction,
   { completionDate, unestimatedGoalCount }: CompletionSummary,
   dateLocale: string,
-  { withUnestimated = true }: { withUnestimated?: boolean } = {}
+  {
+    withUnestimated = true,
+    today = localToday(),
+  }: { withUnestimated?: boolean; today?: Date } = {}
 ): string {
   return joinFacts(t, [
     completionDate
-      ? t("goals.project.completionSummary", {
-          date: formatEstimateDate(completionDate, dateLocale),
-        })
+      ? doneByText(t, completionDate, dateLocale, today)
       : t("goals.project.noDate"),
     withUnestimated ? notEstimatedText(t, unestimatedGoalCount) : null,
+  ])
+}
+
+/** A project's energy and upgrades left from the one global run (project-management). */
+export type ProjectRemainingSummary = {
+  energy: number
+  upgrades: number
+}
+
+/** "12,400 energy · 86 upgrades to farm", leaving out a zero, or "Nothing left to farm". */
+export function remainingText(
+  t: TFunction,
+  { energy, upgrades }: ProjectRemainingSummary,
+  locale: string | undefined
+): string {
+  if (energy <= 0 && upgrades <= 0) return t("goals.project.remaining.none")
+  const format = numberFormat(locale)
+  return joinFacts(t, [
+    energy > 0
+      ? t("goals.project.remaining.energy", { energy: format.format(energy) })
+      : null,
+    upgrades > 0
+      ? t("goals.project.remaining.upgrades", {
+          count: upgrades,
+          value: format.format(upgrades),
+        })
+      : null,
   ])
 }
 
@@ -61,17 +108,22 @@ export function homeProjectFactsText(
     fit,
     completion,
     dateLocale,
+    today,
   }: {
     goals: number
     fit: FitCountSummary | null
     completion: CompletionSummary | null
     dateLocale: string
+    today?: Date
   }
 ): string {
   return joinFacts(t, [
     fit ? fitCountText(t, fit) : null,
     completion && goals > 0
-      ? completionText(t, completion, dateLocale, { withUnestimated: !fit })
+      ? completionText(t, completion, dateLocale, {
+          withUnestimated: !fit,
+          today,
+        })
       : null,
     t("goals.project.goalCount", { count: goals }),
   ])

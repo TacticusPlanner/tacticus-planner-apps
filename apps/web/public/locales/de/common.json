@@ -1666,6 +1666,17 @@
       "orderStale": "Deine Projekte wurden auf einem anderen Gerät geändert. Die Liste wurde aktualisiert, versuche es erneut.",
       "unitGoalSummary": "{{units}} · {{goals}}",
       "completionSummary": "Fertig bis {{date}}",
+      "completionSummaryIn_one": "Fertig bis {{date}} (in {{count}} Tag)",
+      "completionSummaryIn_other": "Fertig bis {{date}} (in {{count}} Tagen)",
+      "completionSummaryToday": "Fertig bis {{date}} (heute)",
+      "summaryLink": "Projektübersicht",
+      "summaryLinkLabel": "Projektübersicht für {{name}}",
+      "remaining": {
+        "energy": "{{energy}} Energie",
+        "upgrades_one": "{{value}} Upgrade zu farmen",
+        "upgrades_other": "{{value}} Upgrades zu farmen",
+        "none": "Nichts mehr zu farmen"
+      },
       "summaryUnavailable": "Zusammenfassung nicht verfügbar — erneut versuchen",
       "moreActions": "Weitere Projektaktionen",
       "archiveUnavailable": "Das Standardprojekt kann nicht archiviert werden",

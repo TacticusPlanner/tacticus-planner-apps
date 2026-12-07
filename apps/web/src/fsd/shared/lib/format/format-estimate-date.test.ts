@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 
 import {
+  daysUntil,
   formatEstimateDate,
   localIsoDate,
   localToday,
@@ -84,5 +85,18 @@ describe("localToday", () => {
     } finally {
       vi.unstubAllEnvs()
     }
+  })
+})
+
+describe("daysUntil", () => {
+  it("counts whole days to a date, never below zero", () => {
+    const today = new Date("2026-10-30T22:15:00Z")
+    expect(daysUntil("2026-10-30", today)).toBe(0)
+    expect(daysUntil("2026-11-14", today)).toBe(15)
+    expect(daysUntil("2026-10-01", today)).toBe(0)
+  })
+
+  it("counts calendar days across a year end", () => {
+    expect(daysUntil("2027-01-11", new Date(Date.UTC(2026, 11, 7)))).toBe(35)
   })
 })

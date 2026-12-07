@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react"
 
 import type { ProjectSummary } from "../types"
+import type { ProjectListState } from "./selected-project"
 import {
   readStoredProjectId,
   resolveSelectedProjectId,
@@ -8,10 +9,16 @@ import {
   writeStoredProjectId,
 } from "./selected-project"
 
-type ProjectsRead = {
+export type ProjectsRead = {
   projects: ProjectSummary[]
   fetchState: { status: "idle" | "error" | "success" }
   loading: boolean
+}
+
+/** Whether the project list a selection resolves against has loaded. */
+export function projectListState(projectsRead: ProjectsRead): ProjectListState {
+  if (projectsRead.fetchState.status === "success") return "ready"
+  return projectsRead.loading ? "loading" : "unavailable"
 }
 
 /**
@@ -26,14 +33,12 @@ export function useSelectedProjectId(
     subscribeSelectedProject,
     readStoredProjectId
   )
-  const listState =
-    projectsRead.fetchState.status === "success"
-      ? "ready"
-      : projectsRead.loading
-        ? "loading"
-        : "unavailable"
   return [
-    resolveSelectedProjectId(stored, projectsRead.projects, listState),
+    resolveSelectedProjectId(
+      stored,
+      projectsRead.projects,
+      projectListState(projectsRead)
+    ),
     writeStoredProjectId,
   ]
 }

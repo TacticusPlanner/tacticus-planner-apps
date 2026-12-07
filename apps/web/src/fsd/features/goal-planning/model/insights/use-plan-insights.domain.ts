@@ -256,6 +256,9 @@ export interface PlanInsightsResult {
   /** Every planned goal's estimated finish date (ISO `yyyy-mm-dd`), scope or not: the goals a
    *  project-scoped `completionDate` would be the latest of. Blocked and unestimated goals are absent. */
   goalDates: ReadonlyMap<string, string>
+  /** Every planned goal's base upgrade materials still to farm (the same count `totals.upgradesByRarity`
+   *  sums for the scoped goals), scope or not. */
+  upgradesToFarmByGoalId: ReadonlyMap<string, number>
   /** Every goal the run planned (Active, in priority order), scope or not; the ones missing from
    *  `goalDates` are what a scoped `unestimatedGoalCount` would count. */
   plannedGoalIds: readonly string[]
@@ -320,6 +323,7 @@ export const EMPTY_PLAN_INSIGHTS_RESULT: PlanInsightsResult = {
   completionDate: null,
   unestimatedGoalCount: 0,
   goalDates: new Map(),
+  upgradesToFarmByGoalId: new Map(),
   plannedGoalIds: [],
   onslaughtWaitDate: null,
   goalOutlook: [],
