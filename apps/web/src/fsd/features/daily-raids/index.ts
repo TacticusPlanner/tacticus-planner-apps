@@ -55,6 +55,9 @@ export { calculateDailyRaids } from "./model/daily-raids-calc"
 export { flattenTodayLocations } from "./model/flatten-today-locations"
 // Shared by Dailies > Today and the Home raids widget: promotes Bonus Raids into Today once the plan is done.
 export { selectTodayRaids } from "./model/select-today-raids"
+// Today's energy used of the daily energy, shared by Today's glance and the Home raids card.
+export { todayEnergyUsage } from "./model/today-energy-usage"
+export type { TodayEnergyUsage } from "./model/today-energy-usage"
 // Home's "Open today's raids" on a phone asks Today, through navigation state, to bring its plan into view.
 export {
   TODAY_PLAN_ID,

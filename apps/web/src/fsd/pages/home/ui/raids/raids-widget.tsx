@@ -10,6 +10,8 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
+import { cn } from "@workspace/ui/lib/utils"
+import { energyIcon } from "@workspace/game-catalog"
 
 import {
   CampaignGroupedList,
@@ -19,6 +21,8 @@ import {
   TODAY_PLAN_JUMP_STATE,
   useDailyRaids,
 } from "@/features/daily-raids"
+import type { TodayEnergyUsage } from "@/features/daily-raids"
+import { EntityIcon } from "@/shared/ui"
 import {
   CampaignBattleDialogHost,
   useCampaignBattleDialog,
@@ -40,7 +44,8 @@ import { HomeLockedNodes } from "./home-locked-nodes"
  * (`selectTodayRaids`) — flattened to one row per battle location regardless
  * of which goal it's for, with already-raided/exhausted locations excluded (home-raids-widget spec).
  * The list shows Home's card count of locations (`homeCardLimit`), one per row, expandable in place;
- * the header link opens the full Today page, on a phone scrolled to its plan. */
+ * the header shows today's energy used of the daily energy (as Today's glance) once the plan is
+ * ready, and its link opens the full Today page, on a phone scrolled to its plan. */
 export function RaidsWidget() {
   const { t } = useTranslation("common")
   const isMobile = useIsMobile()
@@ -199,7 +204,10 @@ export function RaidsWidget() {
   return (
     <Card className="h-full" data-testid="home-raids-widget" id="home-raids">
       <CardHeader>
-        <CardTitle>{t("home.raids.title")}</CardTitle>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <CardTitle>{t("home.raids.title")}</CardTitle>
+          {today ? <HomeRaidsEnergy energy={today.energy} /> : null}
+        </div>
         <CardAction>
           <Button asChild size="sm" variant="ghost">
             {/* On a phone Today's controls and glance tiles push the plan below the fold, so the
@@ -221,5 +229,29 @@ export function RaidsWidget() {
       </CardContent>
       <CampaignBattleDialogHost dialog={battleDialog} />
     </Card>
+  )
+}
+
+/** Today's energy used of the daily energy, the numbers and format of Today's glance tile: the
+ *  used energy alone when the daily energy is 0 (no limit), amber once the limit is reached. */
+function HomeRaidsEnergy({ energy }: { energy: TodayEnergyUsage }) {
+  const { t } = useTranslation("common")
+  return (
+    <p
+      className={cn(
+        "flex items-center gap-1 text-sm text-muted-foreground tabular-nums",
+        energy.overLimit && "text-energy-over"
+      )}
+      data-testid="home-raids-energy"
+    >
+      <span className="sr-only">{t("home.raids.energyLabel")}</span>
+      <EntityIcon size="icon" alt="" src={energyIcon()} />
+      {energy.daily > 0
+        ? t("home.raids.energyValue", {
+            used: Math.round(energy.used),
+            daily: energy.daily,
+          })
+        : Math.round(energy.used)}
+    </p>
   )
 }

@@ -888,6 +888,8 @@
     },
     "raids": {
       "title": "Incursiones diarias",
+      "energyLabel": "Energía diaria usada",
+      "energyValue": "{{used}} / {{daily}}",
       "empty": "No hay nada que asaltar hoy.",
       "error": "No se pudieron cargar las incursiones de hoy.",
       "noGoals": "Aún no hay objetivos activos. Añade objetivos para planificar tus incursiones.",

@@ -1,6 +1,7 @@
 import { battleIdSchema } from "@workspace/game-domain"
 import { describe, expect, it } from "vitest"
 
+import { todayEnergyUsage } from "@/features/daily-raids"
 import { battle, offPlanBattle, ready } from "@/test/fixtures/daily-raids"
 
 import {
@@ -200,6 +201,12 @@ describe("buildTodayView", () => {
 
     expect(view.energy).toMatchObject({ used: 120, daily: 288 })
     expect(view.scheduleProps.emphasis).toBe("location")
+  })
+
+  it("reads its energy from todayEnergyUsage, as the Home raids card does", () => {
+    const raids = ready({ dailyEnergy: 288, realEnergyUsedToday: 300 })
+
+    expect(buildTodayView(raids).energy).toEqual(todayEnergyUsage(raids))
   })
 })
 
