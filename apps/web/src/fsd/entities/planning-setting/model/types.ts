@@ -14,6 +14,7 @@ export const defaultPlanningSettings: PlanningSettings = {
   xpBookRarity: "Legendary",
   preferences: [],
   revision: 0,
+  legendaryEventTileHidden: [],
 }
 
 /** An on/off account preference (spec: user preference flags): listed in `preferences` when on. Every

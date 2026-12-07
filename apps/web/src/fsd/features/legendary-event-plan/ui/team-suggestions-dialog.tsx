@@ -9,8 +9,6 @@ import {
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Check } from "lucide-react"
-import { characterIcon, lockIcon } from "@workspace/game-catalog"
-import type { UnitId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Switch } from "@workspace/ui/components/switch"
@@ -23,13 +21,14 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { UnitGoalBadge } from "@/entities/goal"
 import {
+  EventUnitChip,
+  eventUnitChipData,
   objectiveClearedThrough,
   useObjectiveLabel,
 } from "@/entities/legendary-event"
 import type { TeamSuggestion } from "@/entities/legendary-event"
 import { useAnalyticsActions } from "@/shared/analytics"
 import {
-  EntityIcon,
   ResponsiveDialog,
   ResponsiveDialogBody,
   ResponsiveDialogDescription,
@@ -243,10 +242,7 @@ export function TeamSuggestionsDialog({
                       const reserve = unitId === suggestion.reserveUnitId
                       return (
                         <li
-                          className={cn(
-                            "flex items-center gap-1.5 rounded-full border bg-muted/30 py-0.5 pr-2 pl-0.5 text-sm",
-                            reserve && "border-dashed bg-transparent"
-                          )}
+                          className="flex items-center gap-1"
                           data-locked={locked ? "true" : undefined}
                           data-reserve={reserve ? "true" : undefined}
                           data-testid={
@@ -257,29 +253,14 @@ export function TeamSuggestionsDialog({
                           data-unit={unitId}
                           key={unitId}
                         >
-                          <EntityIcon
-                            size="portrait-sm"
-                            alt=""
-                            className={cn(
-                              "rounded-full",
-                              locked && "opacity-50 grayscale"
-                            )}
-                            src={characterIcon(unitId as UnitId)}
+                          <EventUnitChip
+                            className={cn(reserve && "border-dashed")}
+                            unit={eventUnitChipData(unitId, owned)}
                           />
-                          <span className="max-w-32 truncate">
-                            {nameOf({ id: unitId })}
-                          </span>
                           {reserve ? (
                             <span className="text-xs text-muted-foreground">
                               {t("teams.reserve")}
                             </span>
-                          ) : null}
-                          {locked ? (
-                            <EntityIcon
-                              size="icon"
-                              src={lockIcon()}
-                              alt={t("teams.picker.locked")}
-                            />
                           ) : null}
                           <UnitGoalBadge
                             className="size-4"

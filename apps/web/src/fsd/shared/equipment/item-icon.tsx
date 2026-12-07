@@ -7,7 +7,7 @@ import { EntityIcon, entityIconClassName } from "../ui"
 /**
  * An item's art on its rarity frame, with the relic frame over a relic, as the game draws it: the art
  * centred at 70% inside the frame. Sized on the icon ramp (ui-style-guide rule 6): `icon-md` inline
- * in dense rows and menus, `icon-lg` in a row, `icon-2xl` on a card. `level` adds the level in a corner badge.
+ * in dense rows and menus (`icon` beside a unit chip's other icons), `icon-lg` in a row, `icon-2xl` on a card. `level` adds the level in a corner badge.
  */
 export function ItemIcon({
   item,
@@ -18,7 +18,7 @@ export function ItemIcon({
 }: {
   /** Without a rarity (an item the catalog doesn't know yet) the art shows with no frame. */
   item: { id: EquipmentId | string; rarity?: Rarity; isRelic?: boolean }
-  size: "icon-md" | "icon-lg" | "icon-xl" | "icon-2xl"
+  size: "icon" | "icon-md" | "icon-lg" | "icon-xl" | "icon-2xl"
   level?: number
   alt?: string
   className?: string

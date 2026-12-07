@@ -1,23 +1,33 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { fireEvent, render, screen, waitFor, within } from "@/test/render"
 
-import { storedPreference, writePreference } from "@/shared/lib"
-
 import type { EventUnitChipData as UnitChipData } from "../lib/event-unit-chip-data"
-import { RankShadingProvider } from "../model/rank-shading"
+import {
+  DEFAULT_UNIT_TILE_VIEW,
+  UnitTileSettingsContext,
+} from "../model/unit-tile-view"
+import type { UnitTileSettings, UnitTileView } from "../model/unit-tile-view"
 import { EventUnitChip } from "./event-unit-chip"
 
-/** The chip as the event page renders it: under the page's Rank shading setting. */
-function UnitChip(props: Parameters<typeof EventUnitChip>[0]) {
+const RELIC = { id: "R_Ring_Relic", rarity: "Legendary" as const }
+
+/** The chip as the Legendary Events pages render it: under the account's unit tile view, with a
+ *  relic lookup that knows one relic. */
+function UnitChip({
+  view = {},
+  ...props
+}: Parameters<typeof EventUnitChip>[0] & { view?: Partial<UnitTileView> }) {
+  const settings: UnitTileSettings = {
+    view: { ...DEFAULT_UNIT_TILE_VIEW, ...view },
+    relicOf: (ids) => (ids.includes(RELIC.id) ? RELIC : undefined),
+  }
   return (
-    <RankShadingProvider>
+    <UnitTileSettingsContext.Provider value={settings}>
       <EventUnitChip {...props} />
-    </RankShadingProvider>
+    </UnitTileSettingsContext.Provider>
   )
 }
-
-const SHADING = storedPreference("legendaryEvents", "rankShading")
 const helbrecht: UnitChipData = {
   unitId: "templHelbrecht",
   owned: true,
@@ -36,8 +46,6 @@ async function chipOf(name: string | RegExp) {
 }
 
 describe("EventUnitChip", () => {
-  beforeEach(() => writePreference(SHADING, undefined))
-
   it("shows an owned unit's name, rarity letter, rank and abilities", async () => {
     render(<UnitChip unit={helbrecht} />)
     const chip = await chipOf(HELBRECHT_LABEL)
@@ -90,18 +98,90 @@ describe("EventUnitChip", () => {
     expect(chip).not.toHaveTextContent(/A\d/)
   })
 
-  it("tints an owned unit in its rank colour only while Rank shading is on", async () => {
+  it("tints an owned unit in its rank colour only while Rank shading is shown", async () => {
     const { unmount } = render(<UnitChip unit={helbrecht} />)
     const chip = await chipOf(HELBRECHT_LABEL)
     expect(chip).toHaveAttribute("data-shaded", "true")
     expect(chip.style.backgroundColor).toContain("--rank-diamond1")
     unmount()
 
-    writePreference(SHADING, "off")
-    render(<UnitChip unit={helbrecht} />)
+    render(<UnitChip unit={helbrecht} view={{ rankShading: false }} />)
     const plain = await chipOf(HELBRECHT_LABEL)
     expect(plain).not.toHaveAttribute("data-shaded")
     expect(plain.style.backgroundColor).toBe("")
+  })
+
+  it("leaves out the parts the tile view hides, keeping the full accessible name", async () => {
+    render(
+      <UnitChip
+        unit={helbrecht}
+        view={{ name: false, rarity: false, rank: false, activeAbility: false }}
+      />
+    )
+    const chip = await chipOf(HELBRECHT_LABEL)
+    expect(
+      within(chip).queryByTestId("event-board-unit-name")
+    ).not.toBeInTheDocument()
+    expect(
+      within(chip).queryByTestId("unit-chip-rarity")
+    ).not.toBeInTheDocument()
+    expect(chip.querySelector('img[src*="rank"]')).toBeNull()
+    expect(chip).not.toHaveTextContent("A8")
+    expect(chip).toHaveTextContent("P8")
+    expect(chip).toHaveAttribute("data-layout", "stack")
+  })
+
+  it("puts the rarity badge in the portrait's place when the portrait is hidden", async () => {
+    render(<UnitChip unit={helbrecht} view={{ portrait: false }} />)
+    const chip = await chipOf(HELBRECHT_LABEL)
+    expect(chip.querySelector(".rounded-full.bg-portrait")).toBeNull()
+    expect(within(chip).getByTestId("unit-chip-rarity")).not.toHaveClass(
+      "absolute"
+    )
+  })
+
+  it("keeps the portrait when the name is hidden too, or the place names the unit", async () => {
+    render(
+      <UnitChip
+        showName={false}
+        unit={helbrecht}
+        view={{ portrait: false, name: false }}
+      />
+    )
+    const chip = await chipOf(HELBRECHT_LABEL)
+    expect(chip.querySelector(".rounded-full.bg-portrait")).not.toBeNull()
+  })
+
+  it("shows the equipped relic unless the view hides it", async () => {
+    const equipped = { ...helbrecht, equipmentIds: ["I_Crit_L001", RELIC.id] }
+    const { unmount } = render(<UnitChip unit={equipped} />)
+    const chip = await chipOf(HELBRECHT_LABEL)
+    expect(within(chip).getByTestId("event-board-unit-relic")).toHaveAttribute(
+      "data-relic",
+      RELIC.id
+    )
+    unmount()
+
+    render(<UnitChip unit={equipped} view={{ relic: false }} />)
+    expect(
+      within(await chipOf(HELBRECHT_LABEL)).queryByTestId(
+        "event-board-unit-relic"
+      )
+    ).not.toBeInTheDocument()
+  })
+
+  it("leaves out the Healer and Mechanic icons when the view hides them", async () => {
+    render(
+      <UnitChip
+        unit={{ ...helbrecht, supportTraits: ["Healer"] }}
+        view={{ supportTraits: false }}
+      />
+    )
+    expect(
+      within(await chipOf(/^High Marshal Helbrecht/)).queryByTestId(
+        "event-board-unit-trait"
+      )
+    ).not.toBeInTheDocument()
   })
 
   it("never shows stars on the chip", async () => {

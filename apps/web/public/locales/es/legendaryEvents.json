@@ -194,9 +194,7 @@
   },
   "unitChip": {
     "abilities": "Activa {{active}} · Pasiva {{passive}}",
-    "notOwned": "No obtenida",
-    "rankShading": "Color de rango",
-    "rankShadingHint": "Colorear las unidades con el color de su rango"
+    "notOwned": "No obtenida"
   },
   "eventBoard": {
     "title": "Tablero del evento",
@@ -1354,7 +1352,24 @@
   "settings": {
     "title": "Ajustes de eventos legendarios",
     "description": "Se aplican al plan de cada evento legendario y se guardan en tu cuenta.",
-    "showPaidOptionsHint": "Activado: planifica con lo que pagas: misiones premium, el paquete de 300 de moneda y los fragmentos Oh So Close. Desactivado: solo recompensas gratuitas."
+    "showPaidOptionsHint": "Activado: planifica con lo que pagas: misiones premium, el paquete de 300 de moneda y los fragmentos Oh So Close. Desactivado: solo recompensas gratuitas.",
+    "unitTiles": {
+      "title": "Fichas de unidad",
+      "description": "Lo que muestra cada unidad en el tablero del evento, las tarjetas de equipo y los selectores.",
+      "preview": "Vista previa",
+      "keepOne": "Una unidad siempre muestra su retrato o su nombre.",
+      "parts": {
+        "portrait": "Retrato",
+        "name": "Nombre",
+        "rarity": "Rareza",
+        "rank": "Rango",
+        "rankShading": "Color de rango",
+        "activeAbility": "Habilidad activa",
+        "passiveAbility": "Habilidad pasiva",
+        "supportTraits": "Sanador / Mecánico",
+        "relic": "Reliquia"
+      }
+    }
   },
   "share": {
     "button": "Compartir imagen",

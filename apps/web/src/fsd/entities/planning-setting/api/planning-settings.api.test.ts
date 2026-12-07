@@ -40,6 +40,7 @@ describe("planning settings API", () => {
       xpBookRarity: "Epic" as const,
       preferences: ["LegendaryEventSkipDailyAds" as const],
       revision: 1,
+      legendaryEventTileHidden: ["Name" as const],
     }
     const fetch = respond({ ...settings, revision: 2 })
 

@@ -14,12 +14,15 @@ import {
 } from "@/shared/ui"
 
 import { useShowPaidOptions } from "../model/use-show-paid-options"
+import { useUnitTileView } from "../model/use-unit-tile-view"
 import { useWatchAds } from "../model/use-watch-ads"
+import { UnitTileSettingsSection } from "./unit-tile-settings-section"
 
 /**
  * The Legendary Events settings button (spec: Legendary Event settings): the page header's
- * "Settings" button (ui-style-guide rule 1) on every Legendary Events page, opening a dialog with the account-wide Show paid options and Watch daily ads switches.
- * Each switch saves at once and applies to every event's planner.
+ * "Settings" button (ui-style-guide rule 1) on every Legendary Events page, opening a dialog with the account-wide Show paid options and Watch daily ads switches
+ * and the Unit tiles settings (what every unit chip shows). Each switch saves at once and applies
+ * to every event.
  */
 export function LegendaryEventSettingsButton() {
   const { t } = useTranslation("legendaryEvents")
@@ -64,6 +67,7 @@ function LegendaryEventSettingsForm() {
   const { t } = useTranslation("legendaryEvents")
   const paid = useShowPaidOptions()
   const ads = useWatchAds()
+  const tiles = useUnitTileView()
   // Each save is built from the loaded settings, so the switches wait for the read and for the
   // previous save: a second change made meanwhile would drop the first one's flag. A failed read
   // leaves only the defaults, so a save then would overwrite the account's other settings.
@@ -74,22 +78,29 @@ function LegendaryEventSettingsForm() {
     void write.finally(() => setSaving(false))
   }
   return (
-    <div className="flex flex-col gap-3">
-      <SettingSwitch
-        checked={paid.showPaidOptions}
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3">
+        <SettingSwitch
+          checked={paid.showPaidOptions}
+          disabled={busy}
+          hint={t("settings.showPaidOptionsHint")}
+          label={t("runInputs.showPaidOptions")}
+          onChange={(on) => save(paid.setShowPaidOptions(on))}
+          testId="legendary-event-settings-paid"
+        />
+        <SettingSwitch
+          checked={ads.watchAds}
+          disabled={busy}
+          hint={t("runInputs.watchAdsHint")}
+          label={t("runInputs.watchAds")}
+          onChange={(on) => save(ads.setWatchAds(on))}
+          testId="legendary-event-settings-ads"
+        />
+      </div>
+      <UnitTileSettingsSection
         disabled={busy}
-        hint={t("settings.showPaidOptionsHint")}
-        label={t("runInputs.showPaidOptions")}
-        onChange={(on) => save(paid.setShowPaidOptions(on))}
-        testId="legendary-event-settings-paid"
-      />
-      <SettingSwitch
-        checked={ads.watchAds}
-        disabled={busy}
-        hint={t("runInputs.watchAdsHint")}
-        label={t("runInputs.watchAds")}
-        onChange={(on) => save(ads.setWatchAds(on))}
-        testId="legendary-event-settings-ads"
+        onChange={(part, shown) => save(tiles.setPart(part, shown))}
+        view={tiles.view}
       />
     </div>
   )
