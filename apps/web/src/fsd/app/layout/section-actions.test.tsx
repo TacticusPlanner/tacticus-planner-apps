@@ -69,7 +69,7 @@ describe("SectionActions", () => {
     )
   }, 15_000)
 
-  it("saves a hidden unit tile part as its flag, and keeps the portrait or the name", async () => {
+  it("saves a hidden unit tile part in the tile setting, and keeps the portrait or the name", async () => {
     renderActions("/legendary-events")
     fireEvent.click(
       await screen.findByTestId("legendary-event-settings", undefined, {
@@ -84,7 +84,7 @@ describe("SectionActions", () => {
 
     expect(save).toHaveBeenCalledWith(
       expect.objectContaining({
-        preferences: ["LegendaryEventTileHideRankShading"],
+        legendaryEventTileHidden: ["RankShading"],
       })
     )
     expect(tiles).toBeInTheDocument()

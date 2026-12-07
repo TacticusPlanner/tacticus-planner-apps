@@ -8,35 +8,37 @@ import type {
   UnitTileRelic,
   UnitTileView,
 } from "@/entities/legendary-event"
-import { hasPreference, withPreference } from "@/entities/planning-setting"
-import type {
-  PlanningSettings,
-  UserPreference,
-} from "@/entities/planning-setting"
+import type { PlanningSettings } from "@/entities/planning-setting"
 
-/** The account preference that hides each unit tile part (every one is off by default, so a tile
- *  shows everything until the player hides a part). */
-const UNIT_TILE_HIDE_FLAG = {
-  portrait: "LegendaryEventTileHidePortrait",
-  name: "LegendaryEventTileHideName",
-  rarity: "LegendaryEventTileHideRarity",
-  rank: "LegendaryEventTileHideRank",
-  rankShading: "LegendaryEventTileHideRankShading",
-  activeAbility: "LegendaryEventTileHideActiveAbility",
-  passiveAbility: "LegendaryEventTileHidePassiveAbility",
-  supportTraits: "LegendaryEventTileHideSupportTraits",
-  relic: "LegendaryEventTileHideRelic",
-} as const satisfies Record<UnitTilePart, UserPreference>
+type TileHidden = PlanningSettings["legendaryEventTileHidden"]
 
-/** The unit tile view the account's preferences describe. Both portrait and name hidden (only a
+/** The account's name for each unit tile part in `legendaryEventTileHidden` (empty by default, so a
+ *  tile shows everything until the player hides a part). */
+const UNIT_TILE_SETTING_PART = {
+  portrait: "Portrait",
+  name: "Name",
+  rarity: "Rarity",
+  rank: "Rank",
+  rankShading: "RankShading",
+  activeAbility: "ActiveAbility",
+  passiveAbility: "PassiveAbility",
+  supportTraits: "SupportTraits",
+  relic: "Relic",
+} as const satisfies Record<UnitTilePart, TileHidden[number]>
+
+/** A settings read cached before the tile parts were served has none. */
+type CachedTileHidden = {
+  legendaryEventTileHidden?: TileHidden | null
+}
+
+/** The unit tile view the account's settings describe. Both portrait and name hidden (only a
  *  hand-made request can store that) reads as the portrait shown. */
-export function unitTileViewOf(
-  settings: Pick<PlanningSettings, "preferences">
-): UnitTileView {
+export function unitTileViewOf(settings: CachedTileHidden): UnitTileView {
+  const hidden = new Set(settings.legendaryEventTileHidden ?? [])
   const view = Object.fromEntries(
     UNIT_TILE_PARTS.map((part) => [
       part,
-      !hasPreference(settings, UNIT_TILE_HIDE_FLAG[part]),
+      !hidden.has(UNIT_TILE_SETTING_PART[part]),
     ])
   ) as Record<UnitTilePart, boolean>
   return view.portrait || view.name
@@ -44,18 +46,19 @@ export function unitTileViewOf(
     : { ...DEFAULT_UNIT_TILE_VIEW, ...view, portrait: true }
 }
 
-/** `settings` with `part` shown or hidden (see `withUnitTilePart`), every other preference kept. */
+/** `settings` with `part` shown or hidden (see `withUnitTilePart`), every other setting kept. */
 export function withUnitTileSetting(
   settings: PlanningSettings,
   part: UnitTilePart,
   shown: boolean
 ): PlanningSettings {
   const view = withUnitTilePart(unitTileViewOf(settings), part, shown)
-  return UNIT_TILE_PARTS.reduce(
-    (next, entry) =>
-      withPreference(next, UNIT_TILE_HIDE_FLAG[entry], !view[entry]),
-    settings
-  )
+  return {
+    ...settings,
+    legendaryEventTileHidden: UNIT_TILE_PARTS.filter(
+      (entry) => !view[entry]
+    ).map((entry) => UNIT_TILE_SETTING_PART[entry]),
+  }
 }
 
 /** The catalog fields a relic lookup reads. */

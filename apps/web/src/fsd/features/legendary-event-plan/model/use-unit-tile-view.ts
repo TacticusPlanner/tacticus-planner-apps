@@ -17,7 +17,10 @@ export function useUnitTileView() {
     save(withUnitTileSetting(settings, part, shown)).catch(() => {
       toast.error(t("runInputs.toasts.error"))
     })
-  const { preferences } = settings
-  const view = useMemo(() => unitTileViewOf({ preferences }), [preferences])
+  const { legendaryEventTileHidden } = settings
+  const view = useMemo(
+    () => unitTileViewOf({ legendaryEventTileHidden }),
+    [legendaryEventTileHidden]
+  )
   return { view, loading, failed, setPart }
 }

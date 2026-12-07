@@ -119,7 +119,7 @@ export interface paths {
     put?: never
     /**
      * Selectively imports integration data, progress, and goals from V1.
-     * @description V1 credentials are used once and never persisted. After profile retrieval, each selected part is applied independently and reports Imported, Skipped, or Failed. Goals are created directly by this operation, in V1 priority order — the response carries one outcome per source V1 goal (created, skipped, or failed), one per linked unit when a pre-farm goal fans out, plus one per automatically added prerequisite. The goals part is refused (no goals created) when the account has no player data snapshot. The legendaryEventPlans part creates one Legendary Event plan per V1 event (never touching a plan that already has teams) and reports one outcome per V1 event in legendaryEventOutcomes; it also copies V1's Legendary Event unit tile view onto the account's LegendaryEventTileHide* preferences. The rosterSnapshots part rebuilds V1 roster snapshots and stores the live ones as V1Import personal snapshots, newest first within the manual limit, skipping ones an earlier run imported; it reports one outcome per V1 snapshot in rosterSnapshotOutcomes. The teams part imports V1 teams2 as personal teams, after the existing ones and within the team limit, keeping each team as V1 had it even when it breaks a team rule; it skips teams an earlier run imported (even renamed ones) and names already taken, and reports one outcome per V1 team in teamOutcomes.
+     * @description V1 credentials are used once and never persisted. After profile retrieval, each selected part is applied independently and reports Imported, Skipped, or Failed. Goals are created directly by this operation, in V1 priority order — the response carries one outcome per source V1 goal (created, skipped, or failed), one per linked unit when a pre-farm goal fans out, plus one per automatically added prerequisite. The goals part is refused (no goals created) when the account has no player data snapshot. The legendaryEventPlans part creates one Legendary Event plan per V1 event (never touching a plan that already has teams) and reports one outcome per V1 event in legendaryEventOutcomes; it also copies V1's Legendary Event unit tile view onto the account's legendaryEventTileHidden setting. The rosterSnapshots part rebuilds V1 roster snapshots and stores the live ones as V1Import personal snapshots, newest first within the manual limit, skipping ones an earlier run imported; it reports one outcome per V1 snapshot in rosterSnapshotOutcomes. The teams part imports V1 teams2 as personal teams, after the existing ones and within the team limit, keeping each team as V1 had it even when it breaks a team rule; it skips teams an earlier run imported (even renamed ones) and names already taken, and reports one outcome per V1 team in teamOutcomes.
      */
     post: operations["TacticusPlannerApiFeaturesV1ImportImportV1ProfileEndpoint"]
     delete?: never
@@ -5599,6 +5599,18 @@ export interface components {
       /** Format: date-time */
       recordedAt: string
     }
+    /** @enum {string} */
+    LegendaryEventTilePart:
+      | "Portrait"
+      | "Name"
+      | "Rarity"
+      | "Rank"
+      | "RankShading"
+      | "ActiveAbility"
+      | "PassiveAbility"
+      | "SupportTraits"
+      | "Relic"
+    LegendaryEventTilePartArray: components["schemas"]["LegendaryEventTilePart"][]
     ListGoalsResponse: {
       goals: components["schemas"]["ListOfGoalDetailResponse"]
       /** Format: int64 */
@@ -6198,6 +6210,8 @@ export interface components {
       /** Format: int64 */
       revision: number
       preferences?: null | components["schemas"]["UserPreference"][]
+      legendaryEventTileHidden?:
+        null | components["schemas"]["LegendaryEventTilePart"][]
     }
     UpgradeMaterialTargetRequest: {
       upgradeId: string
@@ -6241,15 +6255,6 @@ export interface components {
       | "LegendaryEventShowPaidOptions"
       | "LegendaryEventSkipDailyAds"
       | "GuildRaidHideReadiness"
-      | "LegendaryEventTileHidePortrait"
-      | "LegendaryEventTileHideName"
-      | "LegendaryEventTileHideRarity"
-      | "LegendaryEventTileHideRank"
-      | "LegendaryEventTileHideRankShading"
-      | "LegendaryEventTileHideActiveAbility"
-      | "LegendaryEventTileHidePassiveAbility"
-      | "LegendaryEventTileHideSupportTraits"
-      | "LegendaryEventTileHideRelic"
     UserPreferenceArray: components["schemas"]["UserPreference"][]
     UserSettingsResponse: {
       /** Format: int32 */
@@ -6258,6 +6263,7 @@ export interface components {
       preferences: components["schemas"]["UserPreferenceArray"]
       /** Format: int64 */
       revision: number
+      legendaryEventTileHidden: components["schemas"]["LegendaryEventTilePartArray"]
     }
     V1GoalOutcome: {
       status: components["schemas"]["V1GoalOutcomeStatus"]

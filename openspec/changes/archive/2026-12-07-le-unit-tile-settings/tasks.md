@@ -2,7 +2,7 @@
 
 - [x] 1.1 Tile view context in `entities/legendary-event` (parts, defaults, portrait-or-name rule) replacing the Rank shading context.
 - [x] 1.2 Chip hides each part the view hides, shows the equipped relic, and moves the rarity badge into the portrait's place without one.
-- [x] 1.3 Map the view to the account's `LegendaryEventTileHide*` preferences; provide it once in the Legendary Events layout with the relic lookup.
+- [x] 1.3 Map the view to the account's `legendaryEventTileHidden` setting; provide it once in the Legendary Events layout with the relic lookup.
 
 ## 2. Settings and places
 

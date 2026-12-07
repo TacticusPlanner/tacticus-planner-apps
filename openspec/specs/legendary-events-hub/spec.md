@@ -520,13 +520,13 @@ Opening the details:
 
 ### Requirement: Players choose what Legendary Event unit tiles show
 
-The Legendary Event settings dialog SHALL carry a **Unit tiles** section: one switch per tile part (Portrait, Name, Rarity, Rank, Rank shading, Active ability, Passive ability, Healer / Mechanic, Relic) and a preview chip drawn with the current choice. Each switch SHALL save at once to the account's `LegendaryEventTileHide*` preferences. Every part SHALL default to shown.
+The Legendary Event settings dialog SHALL carry a **Unit tiles** section: one switch per tile part (Portrait, Name, Rarity, Rank, Rank shading, Active ability, Passive ability, Healer / Mechanic, Relic) and a preview chip drawn with the current choice. Each switch SHALL save at once to the account's `legendaryEventTileHidden` setting (its own field, not the shared preferences). Every part SHALL default to shown.
 
 #### Scenario: Hiding a part
 
 - **GIVEN** every tile part is shown
 - **WHEN** the player turns Name off in the Unit tiles settings
-- **THEN** the preview chip and every unit chip on the Legendary Events pages drop the name, and the account stores `LegendaryEventTileHideName`
+- **THEN** the preview chip and every unit chip on the Legendary Events pages drop the name, and the account's `legendaryEventTileHidden` lists `Name`
 
 ### Requirement: A unit tile keeps its portrait or its name
 

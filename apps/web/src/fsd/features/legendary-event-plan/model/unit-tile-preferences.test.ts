@@ -10,31 +10,29 @@ import {
 } from "./unit-tile-preferences"
 
 const settings = (
-  preferences: PlanningSettings["preferences"]
+  legendaryEventTileHidden: PlanningSettings["legendaryEventTileHidden"],
+  preferences: PlanningSettings["preferences"] = []
 ): PlanningSettings => ({
   dailyEnergy: 288,
   xpBookRarity: "Legendary",
   preferences,
   revision: 3,
+  legendaryEventTileHidden,
 })
 
 describe("unitTileViewOf", () => {
-  it("shows every part when no tile preference is on", () => {
-    expect(unitTileViewOf(settings(["GuildRaidHideReadiness"]))).toEqual(
+  it("shows every part when no tile part is hidden", () => {
+    expect(unitTileViewOf(settings([], ["GuildRaidHideReadiness"]))).toEqual(
       DEFAULT_UNIT_TILE_VIEW
     )
   })
 
-  it("hides each part whose flag is on", () => {
-    expect(
-      unitTileViewOf(
-        settings([
-          "LegendaryEventTileHideName",
-          "LegendaryEventTileHideRankShading",
-          "LegendaryEventTileHideRelic",
-        ])
-      )
-    ).toEqual({
+  it("shows every part for a cached read without tile parts", () => {
+    expect(unitTileViewOf({})).toEqual(DEFAULT_UNIT_TILE_VIEW)
+  })
+
+  it("hides each listed part", () => {
+    expect(unitTileViewOf(settings(["Name", "RankShading", "Relic"]))).toEqual({
       ...DEFAULT_UNIT_TILE_VIEW,
       name: false,
       rankShading: false,
@@ -43,37 +41,33 @@ describe("unitTileViewOf", () => {
   })
 
   it("reads both portrait and name hidden as the portrait shown", () => {
-    const view = unitTileViewOf(
-      settings(["LegendaryEventTileHidePortrait", "LegendaryEventTileHideName"])
-    )
+    const view = unitTileViewOf(settings(["Portrait", "Name"]))
     expect([view.portrait, view.name]).toEqual([true, false])
   })
 })
 
 describe("withUnitTileSetting", () => {
-  it("turns one part's flag on or off and keeps every other preference", () => {
+  it("hides or shows one part and keeps every other setting", () => {
     const hidden = withUnitTileSetting(
-      settings(["LegendaryEventSkipDailyAds"]),
+      settings([], ["LegendaryEventSkipDailyAds"]),
       "activeAbility",
       false
     )
-    expect(hidden).toMatchObject({ revision: 3, dailyEnergy: 288 })
-    expect(hidden.preferences).toEqual([
-      "LegendaryEventSkipDailyAds",
-      "LegendaryEventTileHideActiveAbility",
-    ])
+    expect(hidden).toMatchObject({
+      revision: 3,
+      dailyEnergy: 288,
+      preferences: ["LegendaryEventSkipDailyAds"],
+    })
+    expect(hidden.legendaryEventTileHidden).toEqual(["ActiveAbility"])
     expect(
-      withUnitTileSetting(hidden, "activeAbility", true).preferences
-    ).toEqual(["LegendaryEventSkipDailyAds"])
+      withUnitTileSetting(hidden, "activeAbility", true)
+        .legendaryEventTileHidden
+    ).toEqual([])
   })
 
   it("shows the portrait again when the name is hidden with it", () => {
-    const next = withUnitTileSetting(
-      settings(["LegendaryEventTileHidePortrait"]),
-      "name",
-      false
-    )
-    expect(next.preferences).toEqual(["LegendaryEventTileHideName"])
+    const next = withUnitTileSetting(settings(["Portrait"]), "name", false)
+    expect(next.legendaryEventTileHidden).toEqual(["Name"])
   })
 })
 
