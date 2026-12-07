@@ -40,6 +40,7 @@ const supply = (
   adTodayPending: false,
   bonusDelivery: 0,
   total,
+  unplanned: { ad: 0, bonusDelivery: 0 },
 })
 
 const workedPoints = [240, 248, 252, 191, 140, 65].map((points) => ({ points }))

@@ -21,8 +21,16 @@ export { MilestoneGapSection } from "./ui/milestone-gap"
 export { currentRunOutlook } from "./lib/current-run-outlook"
 export { usePastLastStepText } from "./model/use-past-last-step-text"
 export type { RunForecast } from "./lib/run-forecast"
+export type { TokenShortfall } from "./lib/token-shortfall"
 export {
   buildTokenPlanView,
   type TokenPlanMissionsSource,
   type TokenPlanView,
 } from "./lib/token-plan-view"
+export {
+  NO_WHAT_IF_CELLS,
+  applyWhatIf,
+  toggleWhatIfCell,
+  whatIfCellKey,
+  type WhatIfCells,
+} from "./lib/what-if"

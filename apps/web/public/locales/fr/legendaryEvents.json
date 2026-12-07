@@ -74,7 +74,24 @@
         "chests": "Coffres",
         "shards": "Fragments"
       },
-      "gainEarned": "+{{value}} gagnés"
+      "gainEarned": "+{{value}} gagnés",
+      "tokensShort_one": "{{count}} jeton manquant dans cette manche",
+      "tokensShort_other": "{{count}} jetons manquants dans cette manche",
+      "coveredBy": {
+        "ads": "les pubs quotidiennes suffisent",
+        "bonusDelivery": "la livraison bonus suffit",
+        "both": "les pubs et la livraison bonus suffisent"
+      },
+      "laterTokens": "Suivant : {{step}} · {{short}}",
+      "shardsShortAtEnd": "{{shards}} fragments manquants en fin de manche",
+      "thenTokens": "puis {{step}}, {{short}} ({{shards}} fragments)",
+      "countsOn": {
+        "ads_one": "compte sur {{count}} jeton de pub",
+        "ads_other": "compte sur {{count}} jetons de pub",
+        "bonusDelivery": "compte sur la livraison bonus",
+        "both_one": "compte sur {{count}} jeton de pub et la livraison bonus",
+        "both_other": "compte sur {{count}} jetons de pub et la livraison bonus"
+      }
     }
   },
   "runInputs": {
@@ -331,6 +348,19 @@
     "editMarks": "Modifier les marques",
     "clearedDivider_one": "{{count}} combat entièrement terminé",
     "clearedDivider_other": "{{count}} combats entièrement terminés"
+  },
+  "whatIf": {
+    "toggle": "Et si",
+    "title": "Et si",
+    "hint": "Cochez les combats et objectifs que vous comptez réussir pour voir ce qu'ils changent.",
+    "notSaved": "Non enregistré",
+    "reset": "Réinitialiser",
+    "battles_one": "Et si : {{count}} combat (1 jeton)",
+    "battles_other": "Et si : {{count}} combats ({{count}} jetons)",
+    "change": "{{from}} → {{to}}",
+    "up": "+{{value}}",
+    "down": "−{{value}}",
+    "cell": "Et si : réussir {{objective}} au combat {{battle}}"
   },
   "battles": {
     "title": "Combats",

@@ -17,6 +17,7 @@ const run = (
   adTodayPending: false,
   bonusDelivery: 0,
   total,
+  unplanned: { ad: 0, bonusDelivery: 0 },
 })
 const worked = [run(1, "done", 0), run(2, "now", 32), run(3, "planned", 68)]
 

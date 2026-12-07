@@ -79,6 +79,7 @@ import {
   useImpactTeamName,
   useUpgradeImpact,
 } from "../../model/legendary-event/use-upgrade-impact"
+import { useWhatIf } from "../../model/legendary-event/use-what-if"
 import { buildMarksByLane } from "../../model/legendary-event/progress/progress-marks"
 import type { ProgressMarksViewModel } from "../../model/legendary-event/progress/progress-marks"
 import { useTeamEditorLauncher } from "../../model/legendary-event/teams/team-editor-launcher"
@@ -299,7 +300,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     Array.isArray(battles) ? battles : undefined
   )
   const { settings: accountSettings } = usePlanningSettings()
-  const tokenPlan = useTokenPlan({
+  const tokenPlanArgs = {
     event: eventData,
     lifecycle: event.lifecycle,
     nowMs,
@@ -315,7 +316,8 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     eventUnit: runs.ownedEventUnit,
     estimates: clearEstimates,
     missions: missionsSource,
-  })
+  }
+  const tokenPlan = useTokenPlan(tokenPlanArgs)
   const potentials = useLanePotentials(eventData, units, progressGrid, {
     clearEstimates,
     plan: plan.query.data,
@@ -336,6 +338,13 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
       }),
     [progress, rewards, runs.eventUnit, progressObservedAtMs, nowMs]
   )
+  const whatIf = useWhatIf({
+    eventId,
+    tokenPlan: tokenPlanArgs,
+    runStatus: { rewards, unit: runs.eventUnit, progressObservedAtMs, nowMs },
+    baseView: tokenPlan,
+    baseRunStatus: runStatus,
+  })
   const outlook = useMemo(
     () =>
       buildRewardOutlookViewModel({
@@ -626,6 +635,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
         onMarkCell: markCellVoid,
         onMarkBattle: markBattleVoid,
       },
+      whatIf,
       tokens: {
         view: tokenPlan,
         onMarkToken: marksEditable ? markTokenVoid : undefined,
@@ -703,6 +713,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     marksByLane,
     markCellVoid,
     markBattleVoid,
+    whatIf,
     tokenPlan,
     markTokenVoid,
     stopTeamVoid,

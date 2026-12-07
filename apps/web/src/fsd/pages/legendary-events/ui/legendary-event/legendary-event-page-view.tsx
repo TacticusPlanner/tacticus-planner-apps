@@ -172,6 +172,13 @@ function LegendaryEventPageBody({
                 onSelectedObjectivesChange: props.allLanesObjectives.onChange,
               }}
               progressGrid={props.progressGrid}
+              whatIf={
+                tokens.view.kind === "ready" &&
+                props.runStatus.kind === "synced" &&
+                props.lifecycle.state !== "archived"
+                  ? props.whatIf
+                  : undefined
+              }
             />
           ) : null}
           {props.runInputs.enabled ? (

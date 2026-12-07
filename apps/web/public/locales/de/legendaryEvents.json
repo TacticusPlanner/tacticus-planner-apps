@@ -74,7 +74,24 @@
         "chests": "Truhen",
         "shards": "Splitter"
       },
-      "gainEarned": "+{{value}} verdient"
+      "gainEarned": "+{{value}} verdient",
+      "tokensShort_one": "in diesem Durchlauf fehlt {{count}} Token",
+      "tokensShort_other": "in diesem Durchlauf fehlen {{count}} Token",
+      "coveredBy": {
+        "ads": "die tägliche Werbung deckt das",
+        "bonusDelivery": "die Bonuslieferung deckt das",
+        "both": "Werbung und Bonuslieferung decken das"
+      },
+      "laterTokens": "Nächstes: {{step}} · {{short}}",
+      "shardsShortAtEnd": "am Ende des Durchlaufs fehlen {{shards}} Splitter",
+      "thenTokens": "danach {{step}}, {{short}} ({{shards}} Splitter)",
+      "countsOn": {
+        "ads_one": "braucht {{count}} Werbe-Token",
+        "ads_other": "braucht {{count}} Werbe-Token",
+        "bonusDelivery": "braucht die Bonuslieferung",
+        "both_one": "braucht {{count}} Werbe-Token und die Bonuslieferung",
+        "both_other": "braucht {{count}} Werbe-Token und die Bonuslieferung"
+      }
     }
   },
   "runInputs": {
@@ -331,6 +348,19 @@
     "editMarks": "Markierungen bearbeiten",
     "clearedDivider_one": "{{count}} Kampf vollständig abgeschlossen",
     "clearedDivider_other": "{{count}} Kämpfe vollständig abgeschlossen"
+  },
+  "whatIf": {
+    "toggle": "Was wäre, wenn",
+    "title": "Was wäre, wenn",
+    "hint": "Hake die Kämpfe und Ziele ab, die du schaffen willst, um zu sehen, was sie ändern.",
+    "notSaved": "Nicht gespeichert",
+    "reset": "Zurücksetzen",
+    "battles_one": "Was wäre, wenn: {{count}} Kampf (1 Token)",
+    "battles_other": "Was wäre, wenn: {{count}} Kämpfe ({{count}} Token)",
+    "change": "{{from}} → {{to}}",
+    "up": "+{{value}}",
+    "down": "−{{value}}",
+    "cell": "Was wäre, wenn: {{objective}} in Kampf {{battle}} schaffen"
   },
   "battles": {
     "title": "Kämpfe",

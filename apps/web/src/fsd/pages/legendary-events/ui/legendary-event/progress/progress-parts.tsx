@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { Check, Circle, Ellipsis } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
+import { Pressable } from "@workspace/ui/components/pressable"
 import { Progress } from "@workspace/ui/components/progress"
 import { cn } from "@workspace/ui/lib/utils"
 import {
@@ -26,6 +27,7 @@ import { numberFormat } from "@/shared/lib"
 import type { ProgressColumn } from "../../../model/legendary-event/progress/progress-columns"
 import { progressHeadingId } from "../../../model/legendary-event/progress/progress-heading"
 import type { LaneMarks } from "../../../model/legendary-event/progress/progress-marks"
+import type { LaneWhatIf } from "../../../model/legendary-event/what-if.view-model"
 
 export function ProgressColumnIcon({ column }: { column: ProgressColumn }) {
   if (!column.icon) return <Circle aria-hidden="true" className="size-icon" />
@@ -97,6 +99,8 @@ export function ProgressCell({
   battleIndex,
   objectiveId,
   marks,
+  whatIf,
+  wonInSync = false,
   touch = false,
 }: {
   cleared: boolean
@@ -104,8 +108,23 @@ export function ProgressCell({
   battleIndex: number
   objectiveId: number
   marks: LaneMarks | undefined
+  /** What-if mode: a not-cleared cell is a tick toggle instead of its mark. */
+  whatIf?: LaneWhatIf
+  /** The battle's defeat-all is cleared in sync. */
+  wonInSync?: boolean
   touch?: boolean
 }) {
+  if (!cleared && whatIf) {
+    return (
+      <WhatIfCell
+        label={label}
+        battle={battleIndex + 1}
+        ticked={whatIf.isTicked(battleIndex, objectiveId)}
+        onToggle={() => whatIf.onToggle(battleIndex, objectiveId, wonInSync)}
+        touch={touch}
+      />
+    )
+  }
   if (cleared || !marks) return <ClearedCell cleared={cleared} label={label} />
   if (!marks.editable) {
     const status = marks.statusAt(battleIndex, objectiveId)
@@ -123,6 +142,46 @@ export function ProgressCell({
       status={marks.statusAt(battleIndex, objectiveId)}
       touch={touch}
     />
+  )
+}
+
+/** A not-cleared cell in what-if mode: checked when ticked as expected to clear. */
+function WhatIfCell({
+  label,
+  battle,
+  ticked,
+  onToggle,
+  touch,
+}: {
+  label: string
+  battle: number
+  ticked: boolean
+  onToggle: () => void
+  touch: boolean
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const text = t("whatIf.cell", { objective: label, battle })
+  return (
+    <Pressable
+      aria-checked={ticked}
+      aria-label={text}
+      className={cn(
+        "inline-flex items-center justify-center rounded-full",
+        touch ? "size-10" : "size-6",
+        ticked
+          ? "border-2 border-(--event-legendary) text-(--event-legendary)"
+          : "border border-dashed border-muted-foreground/40 hover:border-muted-foreground"
+      )}
+      data-cleared="false"
+      data-testid="progress-cell"
+      data-what-if={ticked}
+      onClick={onToggle}
+      // Each cell is ticked on its own, so it is a checkbox (ui-style-guide rule 3 bans a
+      // hand-written aria-pressed).
+      role="checkbox"
+    >
+      {ticked ? <Check aria-hidden="true" className="size-icon" /> : null}
+    </Pressable>
   )
 }
 

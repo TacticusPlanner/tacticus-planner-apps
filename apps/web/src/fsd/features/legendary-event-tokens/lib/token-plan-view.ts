@@ -50,6 +50,8 @@ import type {
 import { gainsFromProgress, gainsFromSteps } from "./mission-gains"
 import type { MissionGain } from "./mission-gains"
 import { splitPlanByRun } from "./token-runs"
+import { tokenShortfall } from "./token-shortfall"
+import type { TokenShortfall } from "./token-shortfall"
 import type { PlanByRun } from "./token-runs"
 import { missionOrder } from "./mission-order"
 import type { MissionOrder } from "./mission-order"
@@ -190,6 +192,9 @@ export interface TokenPlanReady {
   /** The current run's shortfall to its next reward step and the left-out battles that could
    *  close it; null when it reaches the step, without a forecast, or in the 1-click plan. */
   milestoneGap: MilestoneGap | null
+  /** The tokens the run the tokens are spent in next is short of its next reward step; null when
+   *  it reaches it, the plan runs out first, without a forecast, or in the 1-click plan. */
+  tokenShortfall: TokenShortfall | null
   /** Tokens left over across runs while the plan is shorter than the supply, with the first lane
    *  that still has points left; null when every token has a battle to play. */
   leftover: { tokens: number; laneId: LegendaryEventLaneId | null } | null
@@ -352,6 +357,11 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
         })
       : null
 
+  const shortfall =
+    forecastInput && forecast && !input.perRunDepths
+      ? tokenShortfall({ ...forecastInput, tokens: tokenPlan.tokens }, forecast)
+      : null
+
   const firstLaneWithPoints =
     tokenPlan.lanes.find((lane) => lane.pointsLeftAfterPlan > 0)?.laneId ?? null
   const tokensLeftOver = forecast
@@ -473,6 +483,7 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
     upcoming:
       lifecycle.state !== "upcoming" ? null : { run: resolution.nextRun },
     milestoneGap: gap,
+    tokenShortfall: shortfall,
     runEnd: byRun
       ? (byRun.sections[0]?.start ?? 0) + (byRun.sections[0]?.count ?? 0)
       : null,

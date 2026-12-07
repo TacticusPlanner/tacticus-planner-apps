@@ -28,7 +28,8 @@ describe("buildCurrentRunStatusModel", () => {
       kind: "thisRun",
       step: "unlock",
       token: 1,
-      then: { step: "fourStars", shardsShort: 120 },
+      countsOn: null,
+      then: { step: "fourStars", shardsShort: 120, tokensShort: null },
       past: null,
     })
   })
@@ -49,7 +50,35 @@ describe("buildCurrentRunStatusModel", () => {
       kind: "later",
       step: "unlock",
       shardsShort: 25,
+      tokensShort: null,
       at: { token: 4, run: 2 },
+    })
+  })
+
+  it("carries the token shortfall for the run's next step (REQ-252)", () => {
+    const view = currentRunView({
+      run: {
+        endingShards: 375,
+        stepsReached: [],
+        next: { step: "unlock", threshold: 400 },
+        shardsMissing: 25,
+      },
+      stepAt: 3,
+      stepRun: 2,
+      tokenShortfall: {
+        run: 1,
+        step: "unlock",
+        tokens: 3,
+        coveredBy: "ads",
+        unplanned: { ad: 4, bonusDelivery: 0 },
+      },
+    })
+
+    expect(
+      buildCurrentRunStatusModel(syncedRunStatus, view).goal
+    ).toMatchObject({
+      kind: "later",
+      tokensShort: { tokens: 3, coveredBy: "ads" },
     })
   })
 
