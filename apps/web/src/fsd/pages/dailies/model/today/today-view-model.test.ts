@@ -11,13 +11,13 @@ import {
 } from "./today-view-model"
 
 describe("buildTodayView", () => {
-  it("shows the top 3 bonus entries below the limit, then up to 5 more per step", () => {
+  it("shows the top 3 bonus entries below the limit, then up to 10 more per step", () => {
     const base = ready()
-    // 12 bonus entries: 3, then 3 + 5 = 8, then the last 4.
+    // 25 bonus entries: 3, then 3 + 10 = 13, then 23, then the last 2.
     const raids = ready({
       bonus: {
         ...base.bonus,
-        entries: Array.from({ length: 12 }, (_, index) => ({
+        entries: Array.from({ length: 25 }, (_, index) => ({
           ...base.bonus.entries[0]!,
           resourceId: `B${index}` as never,
         })),
@@ -26,20 +26,27 @@ describe("buildTodayView", () => {
 
     const first = buildTodayView(raids)
     expect(first.bonusShown).toHaveLength(BONUS_LIMIT)
-    expect(first.bonusMoreCount).toBe(BONUS_STEP)
+    expect(first.bonusMoreCount).toBe(10)
     expect(first.bonusCanShowLess).toBe(false)
 
     const second = buildTodayView(raids, {
       bonusShownCount: BONUS_LIMIT + BONUS_STEP,
     })
-    expect(second.bonusShown).toHaveLength(8)
-    expect(second.bonusMoreCount).toBe(4)
+    expect(second.bonusShown).toHaveLength(13)
+    expect(second.bonusMoreCount).toBe(10)
     expect(second.bonusCanShowLess).toBe(true)
 
-    const all = buildTodayView(raids, {
+    const third = buildTodayView(raids, {
       bonusShownCount: BONUS_LIMIT + 2 * BONUS_STEP,
     })
-    expect(all.bonusShown).toHaveLength(12)
+    expect(third.bonusShown).toHaveLength(23)
+    expect(third.bonusMoreCount).toBe(2)
+    expect(third.bonusCanShowLess).toBe(true)
+
+    const all = buildTodayView(raids, {
+      bonusShownCount: BONUS_LIMIT + 3 * BONUS_STEP,
+    })
+    expect(all.bonusShown).toHaveLength(25)
     expect(all.bonusMoreCount).toBe(0)
     expect(all.bonusCanShowLess).toBe(true)
   })

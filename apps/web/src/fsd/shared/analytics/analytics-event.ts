@@ -377,13 +377,13 @@ type HreMissionCompletedEvent = {
 }
 
 /** Where the install offer was opened from. */
-type AppInstallSource = "homeCard" | "accountMenu"
+type AppInstallSource = "homeCard" | "accountMenu" | "search"
 
 /** How this browser installs the app (widgets/app-install's InstallPlatform). */
 type AppInstallPlatform =
   "ios" | "macSafari" | "android" | "desktop" | "unsupported"
 
-/** The install guide opened, from the Home card or the account menu. `canPrompt` is whether the
+/** The install guide opened, from the Home card, the account menu or navigation search. `canPrompt` is whether the
  *  browser offered its one-tap install prompt, rather than manual steps only. */
 type AppInstallGuideOpenedEvent = {
   type: "app_install_guide_opened"
@@ -399,7 +399,7 @@ type AppInstallPromptAnsweredEvent = {
   outcome: "accepted" | "dismissed"
 }
 
-/** The Home install card was dismissed with Not now. */
+/** The Home install banner was dismissed before installing. */
 type AppInstallCardDismissedEvent = {
   type: "app_install_card_dismissed"
   platform: AppInstallPlatform
