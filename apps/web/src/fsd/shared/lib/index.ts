@@ -12,6 +12,7 @@ export {
   MINUTE_MS,
   formatDateRange,
   formatDateRangeParts,
+  daysUntil,
   formatEstimateDate,
   formatShortDate,
   localIsoDate,

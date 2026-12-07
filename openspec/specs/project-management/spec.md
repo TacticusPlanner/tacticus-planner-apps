@@ -75,11 +75,11 @@ Every project card SHALL show color, name, description when present, and a goal/
 
 1. the deadline chip (`project-deadline`'s "Deadline chip");
 2. the deadline fit count for a resolvable, not-ended deadline (`project-deadline-fit`);
-3. "Done by <date>", or "No date" when none of its goals can be estimated, with "N not estimated" when any are (`plan-completion-outlook`);
+3. "Done by <date> (in N days)", or "No date" when none of its goals can be estimated, with "N not estimated" when any are (`plan-completion-outlook`);
 4. "N of M reached" (M is the project's goal count);
 5. "N blocked" when above zero, in the warning tone, linking to Goals scoped to that project and filtered to Blocked (`/plan/goals?project=<id>&status=blocked`).
 
-Every fact comes from the one global run (goal priority across every project), computed once for the page whenever a live project holds a goal. A fact is hidden only when it is zero or doesn't apply, never because of the project's kind. Archived cards show the goal/unit summary only. The status line sits outside the card's select button, since it holds links. Per-project energy or raids per day SHALL NOT be shown: they are shared across projects by goal priority. Identity and actions SHALL remain usable while the goals list or a summary calculation loads or fails; the status line shows a placeholder while the run computes.
+Every fact comes from the one global run (goal priority across every project), computed once for the page whenever a live project holds a goal. A fact is hidden only when it is zero or doesn't apply, never because of the project's kind. Archived cards show the goal/unit summary only. The status line sits outside the card's select button, since it holds links. The energy and upgrades left on a project are its own line beneath the status line ("Project cards summarize what is left"). Raids per day SHALL NOT be shown per project: they are shared across projects by goal priority. Identity and actions SHALL remain usable while the goals list or a summary calculation loads or fails; the status line shows a placeholder while the run computes.
 
 #### Scenario: Summary loads progressively
 
@@ -102,7 +102,7 @@ Every fact comes from the one global run (goal priority across every project), c
 
 - **GIVEN** a custom project with 5 goals, 2 reached, 1 blocked and a latest estimated finish of Dec 26
 - **WHEN** its card renders
-- **THEN** it shows "Done by Dec 26", "2 of 5 reached" and "1 blocked", the last linking to that project's blocked goals on Goals
+- **THEN** it shows "Done by Dec 26 (in 19 days)" on Dec 7, "2 of 5 reached" and "1 blocked", the last linking to that project's blocked goals on Goals
 
 #### Scenario: Zero blocked is hidden
 
@@ -381,3 +381,24 @@ Each project card on the Projects page SHALL show round portraits of the first 4
 - **GIVEN** project Chaos Core has in-flight goals for Kharn, Abaddon, Typhus, Lucius, Ahriman and Angrax, in that priority order
 - **WHEN** its card renders
 - **THEN** it shows the portraits of Kharn, Abaddon, Typhus and Lucius, then "+2"
+
+### Requirement: Project cards summarize what is left
+
+On the Projects page, a live card with at least one goal SHALL show one line beneath its status line once the global run is ready: the energy and base upgrade materials still to farm for the project's goals ("12,400 energy · 86 upgrades to farm", a zero figure left out, "Nothing left to farm" when both are zero), then a "Project summary" link to `/plan/insights?project=<id>`. The figures are the project's goals' share of the one global run, the same totals Insights shows with that project selected; a goal in two projects counts in both. XP books are not part of the line. When the run fails, the line SHALL NOT be shown. Home's rows leave the line out.
+
+#### Scenario: Summary line links to the project's Insights
+
+- **GIVEN** a live project whose goals need 12,400 energy and 86 upgrades in the global run
+- **WHEN** its card renders on the Projects page
+- **THEN** beneath the status line it shows "12,400 energy · 86 upgrades to farm" and a "Project summary" link to `/plan/insights?project=<id>`
+
+#### Scenario: Nothing left to farm
+
+- **GIVEN** a live project whose goals need no energy and no upgrades
+- **WHEN** its card renders on the Projects page
+- **THEN** the summary line reads "Nothing left to farm" beside the "Project summary" link
+
+#### Scenario: No summary line when the run fails
+
+- **WHEN** the global run fails
+- **THEN** no card shows the summary line

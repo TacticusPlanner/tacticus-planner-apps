@@ -83,11 +83,13 @@ unknown placeholder alongside the exclusion information. A project card SHALL
 show "No date" with the not-estimated count instead.
 
 Every live project card (Projects page and Home's Your projects) SHALL show its
-date, read from the one global run: the latest estimated finish among the
+date with the calendar days to it ("Done by Dec 26 (in 19 days)", "(today)" on
+the day), the same count the Insights outlook shows for that project. The date is
+read from the one global run: the latest estimated finish among the
 project's planned goals, pushed out (never created) by the plan's Onslaught
 token wait, the same figure a run scoped to that project reports. The
 not-estimated count beside it is the project's planned goals with no date
-("Done by Dec 26 · 1 not estimated"). Archived cards show no date. The Goals
+("Done by Dec 26 (in 19 days) · 1 not estimated"). Archived cards show no date. The Goals
 page, scoped to a project or not, SHALL NOT render a project-level completion
 date.
 
@@ -128,3 +130,9 @@ date.
 
 - **WHEN** the Goals page renders scoped to a project
 - **THEN** no project-level completion date or exclusion count is rendered above or beside the list
+
+#### Scenario: The card counts the days to its date
+
+- **GIVEN** today is Dec 7 and a project's latest goal is done on Dec 26
+- **WHEN** its card renders on the Projects page or Home
+- **THEN** it shows "Done by Dec 26 (in 19 days)", the count Insights shows for that project

@@ -1,3 +1,4 @@
+import { DAY_MS } from "./durations"
 import { dateTimeFormat } from "./format-date-time"
 
 /**
@@ -62,4 +63,18 @@ export function localIsoDate(ms: number): string {
  */
 export function localToday(now: Date = new Date()): Date {
   return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()))
+}
+
+/** Whole days from `today` to the ISO `yyyy-mm-dd` date, never negative (0 is today). `today` is the
+ *  viewer's own day, the one estimate dates count from (#816). Insights' outlook and the project
+ *  cards' "Done by" read the same count. */
+export function daysUntil(isoDate: string, today: Date = localToday()): number {
+  const [year = 0, month = 1, day = 1] = isoDate.split("-").map(Number)
+  const target = Date.UTC(year, month - 1, day)
+  const start = Date.UTC(
+    today.getUTCFullYear(),
+    today.getUTCMonth(),
+    today.getUTCDate()
+  )
+  return Math.max(0, Math.round((target - start) / DAY_MS))
 }

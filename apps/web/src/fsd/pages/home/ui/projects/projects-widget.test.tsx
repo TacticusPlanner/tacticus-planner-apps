@@ -40,6 +40,7 @@ const planInsightsResult = {
     estimates: new Map(),
     goalDates: new Map(),
     plannedGoalIds: [],
+    upgradesToFarmByGoalId: new Map(),
     onslaughtWaitDate: null,
   },
   loading: false,

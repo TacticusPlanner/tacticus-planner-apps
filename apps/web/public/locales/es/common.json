@@ -1675,6 +1675,17 @@
       "orderStale": "Tus proyectos cambiaron en otro dispositivo. La lista se actualizó, inténtalo de nuevo.",
       "unitGoalSummary": "{{units}} · {{goals}}",
       "completionSummary": "Listo el {{date}}",
+      "completionSummaryIn_one": "Listo el {{date}} (en {{count}} día)",
+      "completionSummaryIn_other": "Listo el {{date}} (en {{count}} días)",
+      "completionSummaryToday": "Listo el {{date}} (hoy)",
+      "summaryLink": "Resumen del proyecto",
+      "summaryLinkLabel": "Resumen del proyecto {{name}}",
+      "remaining": {
+        "energy": "{{energy}} de energía",
+        "upgrades_one": "{{value}} mejora por conseguir",
+        "upgrades_other": "{{value}} mejoras por conseguir",
+        "none": "No queda nada por farmear"
+      },
       "summaryUnavailable": "Resumen no disponible — reintentar",
       "moreActions": "Más acciones del proyecto",
       "archiveUnavailable": "No se puede archivar el proyecto predeterminado",

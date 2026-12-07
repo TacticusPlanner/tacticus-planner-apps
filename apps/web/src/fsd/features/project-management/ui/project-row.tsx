@@ -35,6 +35,7 @@ import { unitGoalSummaryText } from "../model/unit-goal-summary"
 import type { ProjectCardFitCount } from "./project-fit-count"
 import { ProjectStatusLine } from "./project-status-line"
 import type { ProjectMoveDirection } from "../model/project-order"
+import type { ProjectRemainingSummary } from "../model/project-status-text"
 
 const MOVE_LABEL_KEYS = {
   top: "goals.actions.moveToTop",
@@ -99,6 +100,8 @@ export type ProjectCardStatus =
         completionDate: string | null
         unestimatedGoalCount: number
       } | null
+      /** The energy and upgrades left on the project's goals; null when the run failed. */
+      remaining: ProjectRemainingSummary | null
     }
 
 /** A project's row: color dot, name, progress summary, and lifecycle actions. */

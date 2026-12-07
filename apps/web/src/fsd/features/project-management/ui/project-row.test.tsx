@@ -90,9 +90,10 @@ describe("ProjectRow", () => {
               reached: 2,
               blocked: 1,
               completion: {
-                completionDate: "2026-09-01",
+                completionDate: "2099-09-01",
                 unestimatedGoalCount: 0,
               },
+              remaining: { energy: 12_400, upgrades: 86 },
             },
           }}
         />
@@ -107,12 +108,18 @@ describe("ProjectRow", () => {
       "goals.project.reachedOf"
     )
     expect(screen.getByTestId("project-status-completion")).toHaveTextContent(
-      /^goals\.project\.completionSummary$/
+      /^goals\.project\.completionSummaryIn$/
     )
     expect(screen.getByTestId("project-status-blocked")).toHaveAttribute(
       "href",
       "/plan/goals?project=other&status=blocked"
     )
+    expect(screen.getByTestId("project-remaining-other")).toHaveTextContent(
+      "goals.project.remaining.energy"
+    )
+    expect(
+      screen.getByRole("link", { name: "goals.project.summaryLinkLabel" })
+    ).toHaveAttribute("href", "/plan/insights?project=other")
   })
 
   it("adds the not-estimated count beside a partial date, and hides zero blocked", () => {
@@ -131,9 +138,10 @@ describe("ProjectRow", () => {
               reached: 0,
               blocked: 0,
               completion: {
-                completionDate: "2026-09-01",
+                completionDate: "2099-09-01",
                 unestimatedGoalCount: 1,
               },
+              remaining: null,
             },
           }}
         />
@@ -141,10 +149,14 @@ describe("ProjectRow", () => {
     )
 
     expect(screen.getByTestId("project-status-completion")).toHaveTextContent(
-      "goals.project.completionSummarygoals.deadlineFit.header.separatorgoals.deadlineFit.header.notEstimated"
+      "goals.project.completionSummaryIngoals.deadlineFit.header.separatorgoals.deadlineFit.header.notEstimated"
     )
     expect(
       screen.queryByTestId("project-status-blocked")
+    ).not.toBeInTheDocument()
+    // A failed run has no figures to sum, so no summary line.
+    expect(
+      screen.queryByTestId(`project-remaining-${defaultProject.projectId}`)
     ).not.toBeInTheDocument()
   })
 
@@ -164,6 +176,7 @@ describe("ProjectRow", () => {
               reached: 0,
               blocked: 7,
               completion: { completionDate: null, unestimatedGoalCount: 7 },
+              remaining: { energy: 0, upgrades: 0 },
             },
           }}
         />
@@ -174,6 +187,9 @@ describe("ProjectRow", () => {
     expect(screen.getByTestId("project-status-completion")).toHaveTextContent(
       /^goals\.project\.noDate/
     )
+    expect(
+      screen.getByTestId(`project-remaining-${defaultProject.projectId}`)
+    ).toHaveTextContent("goals.project.remaining.none")
   })
 
   it("shows a placeholder while the plan runs and no status line on archived cards", () => {

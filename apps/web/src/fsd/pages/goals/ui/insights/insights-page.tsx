@@ -13,8 +13,8 @@ import { CreateGoalButton, useGlobalGoalPlan } from "@/entities/goal"
 import { usePlanningSettings } from "@/entities/planning-setting"
 import {
   ProjectSelect,
+  useLinkedSelectedProjectId,
   useProjects,
-  useSelectedProjectId,
 } from "@/entities/project"
 import { usePlanInsights } from "@/features/goal-planning"
 import { EmptyState, PageToolbar, SegmentedControl } from "@/shared/ui"
@@ -42,8 +42,9 @@ export function InsightsPage() {
   const projects = useProjects()
   const { settings: planningSettings } = usePlanningSettings()
   // No selection means the whole plan; a project only narrows what is reported. The selection is the
-  // one shared, remembered project selection (Dailies, Schedule and Insights).
-  const [projectId, setProjectId] = useSelectedProjectId(projects)
+  // one shared, remembered project selection (Dailies, Schedule and Insights); a project card's
+  // "Project summary" link opens it on that project (`?project=<id>`).
+  const [projectId, setProjectId] = useLinkedSelectedProjectId(projects)
   // Which nodes the farming cards rank: what the player has reached, or every node.
   const [locations, setLocations] = useState<InsightsLocations>("reached")
   useInsightsTutorial()

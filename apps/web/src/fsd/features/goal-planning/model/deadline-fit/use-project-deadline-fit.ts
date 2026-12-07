@@ -10,8 +10,14 @@ import type { EstimateOutcome } from "@/entities/goal-farming"
 
 import { useGoalAttainmentState } from "../attainment/use-goal-attainment"
 import { useGoalsOverviewMetrics } from "../attainment/use-goals-overview-metrics"
-import { projectCompletion } from "../project-cards/project-card-progress"
-import type { ProjectCompletion } from "../project-cards/project-card-progress"
+import {
+  projectCompletion,
+  projectRemaining,
+} from "../project-cards/project-card-progress"
+import type {
+  ProjectCompletion,
+  ProjectRemaining,
+} from "../project-cards/project-card-progress"
 import { usePlanInsights } from "../insights/use-plan-insights"
 import { useGoals } from "../goals-data/use-goals"
 import type { GoalRow } from "../shared/types"
@@ -127,8 +133,8 @@ function cardFitCount(
 }
 
 /** A live project card's progress (project-management: "Every live project card shows the same
- *  facts"): reached and blocked goals, and its "Done by" from the global run (null when the run
- *  failed). */
+ *  facts"): reached and blocked goals, and its "Done by" and energy and upgrades left from the global
+ *  run (each null when the run failed). */
 export type ProjectCardProgress =
   | { status: "loading" }
   | {
@@ -136,7 +142,23 @@ export type ProjectCardProgress =
       reached: number
       blocked: number
       completion: ProjectCompletion | null
+      remaining: ProjectRemaining | null
     }
+
+/** A card's "Done by" and energy and upgrades left from the global run; both null when it failed. */
+function runFigures(
+  goalIds: readonly string[],
+  insights: Pick<ReturnType<typeof usePlanInsights>, "isError" | "result">
+): Pick<
+  Extract<ProjectCardProgress, { status: "ready" }>,
+  "completion" | "remaining"
+> {
+  if (insights.isError) return { completion: null, remaining: null }
+  return {
+    completion: projectCompletion(goalIds, insights.result),
+    remaining: projectRemaining(goalIds, insights.result),
+  }
+}
 
 /**
  * Every live project card's progress and, for targeted ones, its deadline fit count (Projects page
@@ -198,9 +220,7 @@ export function useProjectCardOutlooks(projects: readonly ProjectSummary[]): {
       blocked: project.goalIds.filter(
         (goalId) => metrics.get(goalId)?.blockers.isBlocked
       ).length,
-      completion: insights.isError
-        ? null
-        : projectCompletion(project.goalIds, insights.result),
+      ...runFigures(project.goalIds, insights),
     })
   }
 

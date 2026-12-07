@@ -370,4 +370,58 @@ describe("InsightsPage", () => {
       "All projects"
     )
   })
+
+  it("opens on the project a card's Project summary link names, and remembers it", async () => {
+    projectList = [
+      {
+        projectId: "proj-1",
+        name: "My Plan",
+        description: null,
+        color: null,
+        status: "Active",
+        isDefault: true,
+        revision: 0,
+        createdAt: "2026-01-01T00:00:00Z",
+        updatedAt: "2026-01-01T00:00:00Z",
+      },
+      {
+        projectId: "proj-2",
+        name: "Event push",
+        description: null,
+        color: null,
+        status: "Active",
+        isDefault: false,
+        revision: 0,
+        createdAt: "2026-01-01T00:00:00Z",
+        updatedAt: "2026-01-01T00:00:00Z",
+      },
+    ]
+    listProjects.mockResolvedValue({ projects: projectList })
+    planGoals = []
+    window.localStorage.setItem("tp.user.project.selected", "proj-1")
+
+    render(
+      <TooltipProvider>
+        <InsightsPage />
+      </TooltipProvider>,
+      {
+        auth: { authenticated: true },
+        route: "/plan/insights",
+        initialEntries: ["/plan/insights?project=proj-2"],
+      }
+    )
+
+    expect(screen.getByTestId("insights-project-select")).toHaveTextContent(
+      "Event push"
+    )
+    // The link's project becomes the shared selection, so Dailies and Schedule follow it too.
+    await vi.waitFor(() =>
+      expect(window.localStorage.getItem("tp.user.project.selected")).toBe(
+        "proj-2"
+      )
+    )
+    expect(screen.getByTestId("insights-project-select")).toHaveTextContent(
+      "Event push"
+    )
+  })
 })

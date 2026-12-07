@@ -80,6 +80,18 @@ type PlayerCharacter = PlayerDataChunkDto<"characters">[number]
 type PlayerMow = PlayerDataChunkDto<"mows">[number]
 type InventoryShard = PlayerDataChunkDto<"inventory-shards">[number]
 
+/** How many base upgrade materials a goal's net needs hold; shard ids carry no upgrade rarity. */
+function upgradeCount(
+  net: ReadonlyMap<EstimateResourceId, number>,
+  upgradesById: ReadonlyMap<UpgradeId, { rarity: Rarity }>
+): number {
+  let count = 0
+  for (const [id, amount] of net) {
+    if (upgradesById.get(id as UpgradeId)?.rarity) count += amount
+  }
+  return count
+}
+
 /** The Insights view's full per-project aggregation (plan §16 phase 7) — pure, given every batch-
  *  fetched input `use-plan-insights.ts`'s hook gathers. See that file's doc comment for the overall
  *  shape/scope; kept here so the aggregation stays pure. */
@@ -401,15 +413,22 @@ export function computePlanInsights(params: {
   // "Missing" is what the goal still lacks beyond owned stock, before the shop/Onslaught supply the
   // plan projects over its whole run: a long plan's daily shop offers would otherwise "cover" almost
   // every shop-only Mythic upgrade and Missing would read ~0 (#846).
+  // Every goal's upgrade count too, scope or not, so a project card can sum its own goals' share of
+  // the same figure (project-management: "Project cards communicate planning value").
   const campaignNeeds: { id: EstimateResourceId; count: number }[] = []
   const missingById = new Map<EstimateResourceId, number>()
+  const upgradesToFarmByGoalId = new Map<string, number>()
   for (const goal of goalNeeds) {
-    if (!inScope(goal.goalId)) continue
     const allocation = allocations.get(goal.goalId)
+    const net = netGoalNeeds(goal, allocation, estimateResults.get(goal.goalId))
+    upgradesToFarmByGoalId.set(
+      goal.goalId,
+      upgradeCount(net, params.upgradesById)
+    )
+    if (!inScope(goal.goalId)) continue
     for (const [id, count] of ownedShortfall(goal, allocation)) {
       missingById.set(id, (missingById.get(id) ?? 0) + count)
     }
-    const net = netGoalNeeds(goal, allocation, estimateResults.get(goal.goalId))
     for (const [id, count] of net) {
       // Only true upgrade ids carry an upgrade rarity; shard ids fall through.
       const rarity = params.upgradesById.get(id as UpgradeId)?.rarity
@@ -619,6 +638,7 @@ export function computePlanInsights(params: {
     completionDate,
     unestimatedGoalCount,
     goalDates,
+    upgradesToFarmByGoalId,
     plannedGoalIds: [...new Set(params.details.map((d) => d.goalId))],
     onslaughtWaitDate,
     goalOutlook,
