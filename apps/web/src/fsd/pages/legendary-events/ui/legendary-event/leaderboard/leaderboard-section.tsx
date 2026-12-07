@@ -25,6 +25,11 @@ import {
   useObjectiveChips,
 } from "../../../model/legendary-event/leaderboard/leaderboard.view-model"
 import { clearLeaderboardFilters } from "../../../model/legendary-event/leaderboard/leaderboard-filters"
+import {
+  laneLeaderboardCsv,
+  useCopyLeaderboardCsv,
+  useLeaderboardCsvText,
+} from "../../../model/legendary-event/leaderboard/leaderboard-csv"
 
 /**
  * The Eligibility leaderboard of one lane tab, after the Synced progress grid: every unit the lane
@@ -59,8 +64,11 @@ export function LeaderboardSection({
   const clearFilter = () => clearLeaderboardFilters(leaderboard)
   const clearSearch = () => leaderboard.onQueryChange("")
   const clearsOf = laneClearsOf(leaderboard.clears, laneId)
+  const csvText = useLeaderboardCsvText(nameOf)
+  const copyCsv = useCopyLeaderboardCsv()
 
   let body: ReactNode
+  let onCopyCsv: (() => void) | undefined
   if (leaderboard.kind === "loading") {
     body = (
       <div data-testid="leaderboard-loading">
@@ -89,6 +97,17 @@ export function LeaderboardSection({
       nameOf,
       locale: i18n.language,
     })
+    if (result.kind === "rows") {
+      onCopyCsv = () =>
+        void copyCsv(
+          laneLeaderboardCsv(result.rows, {
+            figure,
+            objectives,
+            clearsOf,
+            text: csvText(figure),
+          })
+        )
+    }
     body =
       result.kind === "rows" ? (
         layout === "table" ? (
@@ -139,6 +158,7 @@ export function LeaderboardSection({
       <LeaderboardControls
         goals={leaderboard.goals}
         groups={groups}
+        onCopyCsv={onCopyCsv}
         progressAvailable={!ready || leaderboard.progressAvailable}
         rosterAvailable={!ready || rosterAvailable}
         state={leaderboard}

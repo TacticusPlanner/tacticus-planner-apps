@@ -1,6 +1,9 @@
+import { firstRank, rankIndex, rankOrder } from "@workspace/game-domain"
+
 import {
   nextUpgradeSteps,
   objectivesSatisfied,
+  rankUpSteps,
   unitEffectivePower,
   unitLanePotential,
 } from "@/entities/legendary-event"
@@ -16,13 +19,19 @@ import type { ChosenUpgrade, PlanInputs } from "./plan-inputs"
 import { required } from "@/shared/lib"
 
 const DAY_MS = 24 * 60 * 60 * 1000
+/** The ready time Plan anyway evaluates a step at: before every run starts, so it counts in every
+ *  run's roster (spec: Plan anyway counts every upgrade as done). */
+const READY_FOR_EVERY_RUN = Number.NEGATIVE_INFINITY
 
 /** Upgrade goals one plan recommends at most (design D4). */
 const MAX_PLAN_UPGRADES = 12
-/** Steps one recommendation chains at most (one step alone rarely moves a team a battle). */
-const MAX_CHAIN_STEPS = 3
-/** Steps all of a unit's recommendations hold at most. */
-const MAX_STEPS_PER_UNIT = 6
+/** Ranks one recommendation adds at most (one rank alone rarely moves a team a battle). */
+const MAX_CHAIN_RANKS = 3
+/** Ranks all of a unit's recommendations add at most. */
+const MAX_RANKS_PER_UNIT = 6
+
+const ranksIn = (steps: readonly UpgradeStep[]) =>
+  steps.filter((step) => step.kind === "rank").length
 
 /** A run's projected roster; empty when there is no run or no roster for it. */
 function rosterAt(
@@ -48,8 +57,9 @@ export interface UpgradeRecommendation {
   /** Farming days these steps add after the unit's earlier recommended steps. */
   farmingDays: number
   readyMs: number
-  /** The first plan run that starts after it is ready. */
-  firstRun: LegendaryEventRun
+  /** The first plan run that starts after it is ready; null when it is ready only after every
+   *  plan run has started (Plan anyway). */
+  firstRun: LegendaryEventRun | null
   /** Ceiling points it added when chosen. */
   gain: number
   /** The ceiling with it and every earlier recommendation. */
@@ -72,6 +82,13 @@ export interface RecommendUpgradesInput {
   /** The unit's horde-mode multiplier (tie-break). */
   hordeMultiplier: (unitId: string) => number
   cap?: number
+  /** The run the ceiling is measured at (the evaluator's horizon): steps ready after it starts
+   *  gain nothing, so they are dropped as ready too late. Defaults to the last plan run. */
+  horizon?: LegendaryEventRun
+  /** Plan anyway (spec: Plan anyway past this event's runs): no step is dropped for being ready too
+   *  late, and every chosen step counts as done for every run, so the ceiling is the fully upgraded
+   *  roster's. Ready dates still queue. */
+  anyway?: boolean
 }
 
 /** One step of the search: after each candidate chain (so a driver can slice the work), and after
@@ -82,11 +99,34 @@ export type RecommendUpgradesStep =
   | { kind: "progress"; fraction: number; round: number; cap: number }
   | { kind: "round"; recommendations: UpgradeRecommendation[] }
 
+/** Why the search stopped adding recommendations (spec: the list says why it stops short). */
+export type RecommendUpgradesStop =
+  | { kind: "target" }
+  | { kind: "cap"; cap: number }
+  | { kind: "noCeiling" }
+  | {
+      /** No candidate chain scored in the last round. Each candidate unit is counted once, under
+       *  the first reason that held for any of its chains, in this order. */
+      kind: "exhausted"
+      /** The last run a step could still be ready for. */
+      lastRun: LegendaryEventRun | undefined
+      /** Units with a step that would be ready only after the last run starts. */
+      lateUnits: number
+      /** Units whose steps' farming time cannot be estimated. */
+      unestimatedUnits: number
+      /** Units whose steps are ready in time but add no points. */
+      noGainUnits: number
+    }
+
 export interface RecommendUpgradesResult {
   baseline: PlanEvaluation
   recommendations: UpgradeRecommendation[]
   final: PlanEvaluation
+  stop: RecommendUpgradesStop
 }
+
+type DropReason = "late" | "unestimated" | "noGain"
+const DROP_ORDER: readonly DropReason[] = ["late", "unestimated", "noGain"]
 
 /** The units worth an upgrade: every generated team member, and per lane objective the strongest
  *  owned units and the locked ones scoring the most per battle. */
@@ -143,7 +183,7 @@ interface Scored {
   steps: UpgradeStep[]
   farmingDays: number
   readyMs: number
-  firstRun: LegendaryEventRun
+  firstRun: LegendaryEventRun | null
   evaluation: PlanEvaluation
   gain: number
   score: number
@@ -151,12 +191,11 @@ interface Scored {
 
 /**
  * Upgrade recommendations (spec: upgrade recommendations close the shortfall; design D4), one
- * round per `next()`: each round scores every chain of one to three next steps of each candidate
- * unit, on top of the steps
- * already chosen, by the ceiling it adds divided by its farming days, drops steps ready after the
- * last plan run starts, and takes the best (ties: master table total, horde multiplier, name).
+ * round per `next()`: each round scores every rank-up of one to three ranks of each candidate
+ * unit (with the ascension the rank needs, `rankChains`), on top of the steps already chosen, by the ceiling it adds divided by its farming days, drops steps ready after the
+ * horizon run starts, and takes the best (ties: master table total, horde multiplier, name).
  * Recommendations queue: each is ready after the farming days of every earlier one. Stops at the
- * target, when nothing gains, or at the cap. A generator that yields after every candidate chain and
+ * target, when nothing gains, or at the cap, and says which (`stop`). A generator that yields after every candidate chain and
  * every round, so the wizard can run it in time slices (spec: the search runs in slices).
  */
 export function* recommendUpgrades(
@@ -164,12 +203,11 @@ export function* recommendUpgrades(
 ): Generator<RecommendUpgradesStep, RecommendUpgradesResult> {
   const { inputs, evaluator } = input
   const cap = input.cap ?? MAX_PLAN_UPGRADES
-  const runs = planRuns(inputs.resolution)
-  const runStarts = runs.flatMap((run) => {
-    const startMs =
-      inputs.runStarts.find((start) => start.run === run)?.guessMs ?? null
-    return startMs === null ? [] : [{ run, startMs }]
-  })
+  const runs = planRuns(inputs.resolution).filter(
+    (run) => input.horizon === undefined || run <= input.horizon
+  )
+  // Plan anyway places each step at the first of every plan run it is ready for, past the horizon.
+  const runStarts = runStartsOf(input, runs)
   const baseline = evaluator.evaluate([])
   const recommendations: UpgradeRecommendation[] = []
   const chosen: ChosenUpgrade[] = []
@@ -177,17 +215,31 @@ export function* recommendUpgrades(
   let current = baseline
   let queueDays = 0
   const lastRun = runs.at(-1)
+  let stop: RecommendUpgradesStop
 
-  while (
-    recommendations.length < cap &&
-    current.ceiling !== null &&
-    current.ceiling < input.targetPoints
-  ) {
+  for (;;) {
+    const reached = stopBeforeRound(
+      current,
+      input.targetPoints,
+      recommendations.length,
+      cap
+    )
+    if (reached) {
+      stop = reached
+      break
+    }
     const lastRoster = rosterAt(current, lastRun)
     const unitState = (unitId: string) =>
       stepsByUnit.get(unitId)?.at(-1)?.unit ??
       inputs.roster.find((unit) => unit.unitId === unitId)
     let best: Scored | null = null
+    // Each unit's reasons its chains were dropped this round, read only when nothing scores.
+    const dropped = new Map<string, Set<DropReason>>()
+    const drop = (unitId: string, reason: DropReason) => {
+      const reasons = dropped.get(unitId) ?? new Set<DropReason>()
+      reasons.add(reason)
+      dropped.set(unitId, reasons)
+    }
     const candidates = candidateUnits(inputs, current, lastRoster)
     for (const [at, unitId] of candidates.entries()) {
       const progress: RecommendUpgradesStep = {
@@ -197,15 +249,19 @@ export function* recommendUpgrades(
         cap,
       }
       const earlier = stepsByUnit.get(unitId) ?? []
-      if (earlier.length >= MAX_STEPS_PER_UNIT) continue
+      const ranksLeft = MAX_RANKS_PER_UNIT - ranksIn(earlier)
+      if (ranksLeft <= 0) continue
       const before =
         earlier.length === 0 ? 0 : input.farmingDays(unitId, earlier)
-      if (before === null) continue
-      for (const steps of stepChains(
+      if (before === null) {
+        drop(unitId, "unestimated")
+        continue
+      }
+      for (const steps of rankChains(
         unitState(unitId),
         unitId,
         inputs,
-        MAX_STEPS_PER_UNIT - earlier.length
+        ranksLeft
       )) {
         const candidate = scoreChain({
           input,
@@ -218,17 +274,19 @@ export function* recommendUpgrades(
           queueDays,
           runStarts,
         })
-        if (candidate && (!best || better(candidate, best, input))) {
-          best = candidate
-        }
+        if (typeof candidate === "string") drop(unitId, candidate)
+        else if (!best || better(candidate, best, input)) best = candidate
         yield progress
       }
     }
-    if (!best) break
+    if (!best) {
+      stop = exhausted(dropped, lastRun)
+      break
+    }
     chosen.push({
       unitId: best.unitId,
       step: lastStep(best.steps),
-      readyMs: best.readyMs,
+      readyMs: evaluatedReadyMs(input, best.readyMs),
     })
     stepsByUnit.set(best.unitId, [
       ...(stepsByUnit.get(best.unitId) ?? []),
@@ -250,11 +308,69 @@ export function* recommendUpgrades(
     })
     yield { kind: "round", recommendations: [...recommendations] }
   }
-  return { baseline, recommendations, final: current }
+  return { baseline, recommendations, final: current, stop }
 }
 
-/** One candidate chain scored on top of the chosen upgrades, or null when it cannot be estimated,
- *  helps no run or gains nothing. */
+/** The planned starts of the runs a step can be ready for (every plan run in Plan anyway), leaving
+ *  out runs without one. */
+function runStartsOf(
+  { inputs, anyway }: Pick<RecommendUpgradesInput, "inputs" | "anyway">,
+  horizonRuns: readonly LegendaryEventRun[]
+): { run: LegendaryEventRun; startMs: number }[] {
+  const runs = anyway ? planRuns(inputs.resolution) : horizonRuns
+  return runs.flatMap((run) => {
+    const startMs =
+      inputs.runStarts.find((start) => start.run === run)?.guessMs ?? null
+    return startMs === null ? [] : [{ run, startMs }]
+  })
+}
+
+/** When the evaluator counts a step as ready: Plan anyway counts it done for every run. */
+function evaluatedReadyMs(
+  input: Pick<RecommendUpgradesInput, "anyway">,
+  readyMs: number
+): number {
+  return input.anyway ? READY_FOR_EVERY_RUN : readyMs
+}
+
+/** Why the search stops before another round, or null to go on. */
+function stopBeforeRound(
+  current: PlanEvaluation,
+  targetPoints: number,
+  found: number,
+  cap: number
+): RecommendUpgradesStop | null {
+  if (current.ceiling === null) return { kind: "noCeiling" }
+  if (current.ceiling >= targetPoints) return { kind: "target" }
+  if (found >= cap) return { kind: "cap", cap }
+  return null
+}
+
+function exhausted(
+  dropped: ReadonlyMap<string, ReadonlySet<DropReason>>,
+  lastRun: LegendaryEventRun | undefined
+): RecommendUpgradesStop {
+  const counts: Record<DropReason, number> = {
+    late: 0,
+    unestimated: 0,
+    noGain: 0,
+  }
+  for (const reasons of dropped.values()) {
+    const reason = DROP_ORDER.find((entry) => reasons.has(entry))
+    if (reason) counts[reason] += 1
+  }
+  return {
+    kind: "exhausted",
+    lastRun,
+    lateUnits: counts.late,
+    unestimatedUnits: counts.unestimated,
+    noGainUnits: counts.noGain,
+  }
+}
+
+/** One candidate chain scored on top of the chosen upgrades, or why it was dropped: its farming
+ *  time cannot be estimated, it is ready after the last run starts (except in Plan anyway), or it
+ *  gains nothing. */
 function scoreChain({
   input,
   unitId,
@@ -275,61 +391,58 @@ function scoreChain({
   current: PlanEvaluation
   queueDays: number
   runStarts: readonly { run: LegendaryEventRun; startMs: number }[]
-}): Scored | null {
+}): Scored | DropReason {
   const total = input.farmingDays(unitId, [...earlier, ...steps])
-  if (total === null) return null
+  if (total === null) return "unestimated"
   const farmingDays = Math.max(0, total - before)
   const readyMs = input.inputs.nowMs + (queueDays + farmingDays) * DAY_MS
   const firstRun = runStarts.find((entry) => entry.startMs >= readyMs)
-  if (!firstRun) return null
+  if (!firstRun && !input.anyway) return "late"
   const evaluation = input.evaluator.evaluate([
     ...chosen,
-    { unitId, step: lastStep(steps), readyMs },
+    {
+      unitId,
+      step: lastStep(steps),
+      readyMs: evaluatedReadyMs(input, readyMs),
+    },
   ])
   const gain = (evaluation.ceiling ?? 0) - (current.ceiling ?? 0)
-  if (gain <= 0) return null
+  if (gain <= 0) return "noGain"
   return {
     unitId,
     steps,
     farmingDays,
     readyMs,
-    firstRun: firstRun.run,
+    firstRun: firstRun?.run ?? null,
     evaluation,
     gain,
     score: gain / Math.max(1, farmingDays),
   }
 }
 
-/** Every chain of one to `MAX_CHAIN_STEPS` next steps from a unit's state, one per state reached
- *  (rank and ascension commute: the cheaper order is the farming estimate's concern). */
-function stepChains(
+/** A unit's candidate chains (spec: recommendations rank units up): one to `MAX_CHAIN_RANKS` ranks
+ *  up from its state, each with the ascension that rank needs (`rankUpSteps`); a locked unit also
+ *  has Unlock alone. Star promotions are never a candidate on their own: a rank adds far more power
+ *  than a star, and the ascension a rank needs rides along with it. */
+function rankChains(
   unit: LegendaryEventRosterUnit | undefined,
   unitId: string,
   inputs: Pick<PlanInputs, "initialRarityOf">,
-  stepsLeft: number
+  ranksLeft: number
 ): UpgradeStep[][] {
-  const chains = new Map<string, UpgradeStep[]>()
-  const walk = (
-    state: LegendaryEventRosterUnit | undefined,
-    path: UpgradeStep[]
-  ) => {
-    if (path.length >= Math.min(MAX_CHAIN_STEPS, stepsLeft)) return
-    for (const step of nextUpgradeSteps(
-      state,
-      unitId,
-      inputs.initialRarityOf(unitId)
-    )) {
-      const next = [...path, step]
-      const key = `${step.unit.progressionIndex}:${step.unit.rank}`
-      const existing = chains.get(key)
-      if (!existing || existing.length > next.length) {
-        chains.set(key, next)
-      }
-      walk(step.unit, next)
-    }
+  const initialRarity = inputs.initialRarityOf(unitId)
+  const chains: UpgradeStep[][] = unit
+    ? []
+    : nextUpgradeSteps(undefined, unitId, initialRarity).map((step) => [step])
+  const from = rankIndex(unit?.rank ?? firstRank)
+  for (const rank of rankOrder.slice(
+    from + 1,
+    from + 1 + Math.min(MAX_CHAIN_RANKS, ranksLeft)
+  )) {
+    const steps = rankUpSteps(unit, unitId, initialRarity, rank)
+    if (steps) chains.push(steps)
   }
-  walk(unit, [])
-  return [...chains.values()]
+  return chains
 }
 
 const SCORE_EPSILON = 1e-9
@@ -379,4 +492,30 @@ export function chosenFrom(
       readyMs: nowMs + queueDays * DAY_MS,
     }
   })
+}
+
+/** The chosen upgrades a subset of recommendations amounts to, all done before every run (Plan
+ *  anyway's ceiling). */
+export function chosenAsDone(
+  recommendations: readonly UpgradeRecommendation[]
+): ChosenUpgrade[] {
+  return recommendations.map((recommendation) => ({
+    unitId: recommendation.unitId,
+    step: lastStep(recommendation.steps),
+    readyMs: READY_FOR_EVERY_RUN,
+  }))
+}
+
+/** When the last of a subset of recommendations is ready, farmed one after another, and the
+ *  farming days that takes; null when the subset is empty. */
+export function allReady(
+  recommendations: readonly Pick<UpgradeRecommendation, "farmingDays">[],
+  nowMs: number
+): { readyMs: number; days: number } | null {
+  if (recommendations.length === 0) return null
+  const days = recommendations.reduce(
+    (total, recommendation) => total + recommendation.farmingDays,
+    0
+  )
+  return { readyMs: nowMs + days * DAY_MS, days }
 }

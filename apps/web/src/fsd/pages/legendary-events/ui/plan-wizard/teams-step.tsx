@@ -32,7 +32,10 @@ import {
 } from "../../model/plan-wizard/plan-evaluator"
 import type { TeamSwap } from "../../model/plan-wizard/plan-evaluator"
 import { PLAN_LANE_IDS } from "../../model/plan-wizard/plan-inputs"
-import { memberKey } from "../../model/plan-wizard/plan-teams"
+import {
+  memberKey,
+  syncedDepthBelowPlan,
+} from "../../model/plan-wizard/plan-teams"
 import type { DraftTeam } from "../../model/plan-wizard/plan-teams"
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
 import { rosterMap } from "../../model/legendary-event/teams/teams.view-model"
@@ -375,6 +378,14 @@ function TeamRow({
     [draft.inputs.roster]
   )
   const name = draft.teamName(team.key)
+  // The ticked upgrades can deepen a team past what the event board and the Teams tab show for the
+  // synced roster: say what it reaches without them.
+  const planLane = draft.inputs.lanes.find(
+    (entry) => entry.laneId === team.laneId
+  )
+  const syncedDepth = planLane
+    ? syncedDepthBelowPlan(team, draft.runs, planLane, draft.inputs)
+    : null
   const points = swap
     ? numberFormat(i18n.language).format(Math.round(swap.gain))
     : ""
@@ -449,6 +460,14 @@ function TeamRow({
           )
         })}
       </ul>
+      {syncedDepth !== null ? (
+        <p
+          className="text-xs text-muted-foreground"
+          data-testid="plan-wizard-team-depth-synced"
+        >
+          {t("planWizard.teams.depthWithoutUpgrades", { depth: syncedDepth })}
+        </p>
+      ) : null}
       {swap ? (
         <div
           className="flex flex-col gap-2 rounded-lg bg-muted/60 p-2 text-sm"

@@ -554,6 +554,39 @@ describe("LeaderboardSection", () => {
     expect(rows()).toHaveLength(lysanderEvent.alpha.availableUnitIds.length)
   })
 
+  it("copies the shown rows as CSV, in the table's columns, and is disabled with no rows", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    })
+    renderLeaderboard()
+    fireEvent.change(search(), { target: { value: "dante" } })
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Copy as CSV" }))
+    })
+    expect(writeText).toHaveBeenCalledOnce()
+    const [header, dante, end] = String(writeText.mock.calls[0]?.[0]).split(
+      "\r\n",
+      3
+    )
+    const objectives = lysanderEvent.alpha.unitsRestrictions.length
+    expect(header?.split(",").slice(0, 3)).toEqual([
+      "Unit",
+      "Progression",
+      "Rank",
+    ])
+    expect(header?.split(",").slice(-2)).toEqual(["Remaining", "Objectives"])
+    expect(header?.split(",")).toHaveLength(3 + objectives + 2)
+    // Dante: owned Legendary 5★ at Diamond I, 1,976 remaining with 2 objectives met.
+    expect(dante).toMatch(/^Dante,Legendary 5★,Diamond I,/)
+    expect(dante?.split(",").slice(-2)).toEqual(["1976", "2"])
+    expect(end).toBe("")
+
+    fireEvent.change(search(), { target: { value: "zzz" } })
+    expect(screen.getByRole("button", { name: "Copy as CSV" })).toBeDisabled()
+  })
+
   it("marks a selected objective chip as pressed with the thick primary border and tint", () => {
     renderLeaderboard()
     fireEvent.click(chip(flyingKey))

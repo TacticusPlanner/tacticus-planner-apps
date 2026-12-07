@@ -39,6 +39,7 @@ export {
   buildCrossLaneLeaderboard,
   buildLaneLeaderboard,
   crossLaneFigure,
+  crossLaneTotal,
   filterLeaderboard,
   objectiveFilterKey,
   remainingLanePoints,
@@ -205,7 +206,11 @@ export {
   type LegendaryEventGoalTarget,
 } from "./lib/goal-preview-roster"
 export { laneReachablePoints, type LaneReach } from "./lib/reachable-points"
-export { nextUpgradeSteps, type UpgradeStep } from "./lib/upgrade-steps"
+export {
+  nextUpgradeSteps,
+  rankUpSteps,
+  type UpgradeStep,
+} from "./lib/upgrade-steps"
 export {
   laneUpgradeImpact,
   type UpgradeImpact,

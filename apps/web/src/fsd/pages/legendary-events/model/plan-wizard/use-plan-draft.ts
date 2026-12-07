@@ -11,6 +11,7 @@ import type {
 import { stepInGoals } from "@/features/legendary-event-goals"
 
 import { draftTokenView, stepTargets } from "./plan-ceiling"
+import type { StepTarget } from "./plan-ceiling"
 import {
   chainRequest,
   goalChains,
@@ -25,8 +26,16 @@ import type { PlanEvaluator, TeamAdjustments } from "./plan-evaluator"
 import { PLAN_LANE_IDS, planRuns } from "./plan-inputs"
 import type { PlanEconomy, PlanInputs } from "./plan-inputs"
 import type { DraftTeam } from "./plan-teams"
-import { chosenFrom, recommendUpgrades } from "./plan-upgrades"
-import type { UpgradeRecommendation } from "./plan-upgrades"
+import {
+  allReady,
+  chosenAsDone,
+  chosenFrom,
+  recommendUpgrades,
+} from "./plan-upgrades"
+import type {
+  RecommendUpgradesStop,
+  UpgradeRecommendation,
+} from "./plan-upgrades"
 import { browserSliceClock, runSliced } from "./run-sliced"
 import type { SlicedRun } from "./run-sliced"
 import { createSearchProgressTracker } from "./search-progress"
@@ -57,10 +66,18 @@ export type RecommendationsState =
   | { status: "estimating" }
   | { status: "unavailable" }
   | {
-      status: "running" | "done"
+      status: "running"
       recommendations: UpgradeRecommendation[]
-      /** The ceiling with every recommendation (the final one once done). */
+      /** The ceiling with every recommendation so far. */
       upgradedCeiling: number
+    }
+  | {
+      status: "done"
+      recommendations: UpgradeRecommendation[]
+      /** The final ceiling with every recommendation. */
+      upgradedCeiling: number
+      /** Why the list ends where it does. */
+      stop: RecommendUpgradesStop
     }
 
 const NO_ALLIANCES: readonly string[] = []
@@ -69,13 +86,21 @@ const NO_ALLIANCES: readonly string[] = []
  *  edits settle before they are planned). */
 export const ECONOMY_SETTLE_MS = 400
 
-/** Upgrade recommendations explored to the cap on the settled economy, in time slices so the page
- *  stays responsive (spec: the search runs in slices). Only rounds re-render; `lowerPriority`
- *  moves the rest of the search to idle time. */
+/** What one upgrade search looks for: every step's verdict (explores to the cap), or Plan anyway
+ *  for one target (stops once it is reached). */
+type SearchMode = { anyway: false } | { anyway: true; targetPoints: number }
+
+const EXPLORE: SearchMode = { anyway: false }
+
+/** Upgrade recommendations explored on the settled economy, in time slices so the page stays
+ *  responsive (spec: the search runs in slices). Only rounds re-render; `lowerPriority` moves the
+ *  rest of the search to idle time. A null mode runs nothing. */
 function useRecommendations(
   source: ReadySource,
   evaluator: PlanEvaluator,
-  syncedCeiling: number | null
+  syncedCeiling: number | null,
+  horizon: LegendaryEventRun,
+  mode: SearchMode | null
 ): {
   state: RecommendationsState
   /** Alliances whose Mythic ascensions the search left out for want of a saved Onslaught sector. */
@@ -86,7 +111,9 @@ function useRecommendations(
   const farming = useUpgradeFarmingDays()
   const { inputs, goalTargets, masterTotal, hordeMultiplier } = source
   const job = useMemo(() => {
-    if (farming.status !== "ready" || syncedCeiling === null) return null
+    if (farming.status !== "ready" || syncedCeiling === null || !mode) {
+      return null
+    }
     const rosterById = new Map(
       inputs.roster.map((unit) => [unit.unitId as string, unit])
     )
@@ -97,7 +124,9 @@ function useRecommendations(
         recommendUpgrades({
           inputs,
           evaluator,
-          targetPoints: Number.POSITIVE_INFINITY,
+          targetPoints: mode.anyway
+            ? mode.targetPoints
+            : Number.POSITIVE_INFINITY,
           farmingDays: (unitId, steps) =>
             farming.estimate(
               chainRequest(unitId, rosterById.get(unitId), steps)
@@ -106,12 +135,16 @@ function useRecommendations(
             stepInGoals(step, goalTargets.get(unitId)),
           masterTotal,
           hordeMultiplier,
+          horizon,
+          anyway: mode.anyway,
         }),
     }
   }, [
+    mode,
     farming,
     inputs,
     evaluator,
+    horizon,
     syncedCeiling,
     goalTargets,
     masterTotal,
@@ -157,6 +190,7 @@ function useRecommendations(
             status: "done",
             recommendations: result.recommendations,
             upgradedCeiling: result.final.ceiling ?? job.syncedCeiling,
+            stop: result.stop,
           },
         })
       },
@@ -220,6 +254,46 @@ export function isTargetSettled({
       (recommendation) => recommendation.ceilingAfter >= target.points
     )
   )
+}
+
+/** Whether to offer Plan anyway (spec: Plan anyway past this event's runs): the exploring search
+ *  is over and even every recommendation leaves the chosen points target out of reach. */
+export function offersPlanAnyway(
+  recommendations: RecommendationsState,
+  target: StepTarget | undefined,
+  syncedCeiling: number | null
+): boolean {
+  return (
+    recommendations.status === "done" &&
+    target?.kind === "points" &&
+    target.points > (syncedCeiling ?? 0) &&
+    recommendations.upgradedCeiling < target.points
+  )
+}
+
+/** The points Plan anyway searches for, or null while it is off: the user turned it on, the chosen
+ *  target needs upgrades, and the exploring search hasn't found it within reach (it may be
+ *  re-exploring after a run-input edit). */
+export function planAnywayTarget({
+  on,
+  recommendations,
+  target,
+  syncedCeiling,
+}: {
+  on: boolean
+  recommendations: RecommendationsState
+  target: StepTarget | undefined
+  syncedCeiling: number | null
+}): number | null {
+  if (!on || target?.kind !== "points") return null
+  if (target.points <= (syncedCeiling ?? 0)) return null
+  if (
+    recommendations.status === "done" &&
+    recommendations.upgradedCeiling >= target.points
+  ) {
+    return null
+  }
+  return target.points
 }
 
 /** Each draft team's display name by draft key (spec: a team shows a readable name): its stored
@@ -301,6 +375,9 @@ export function usePlanDraft(
   const [skippedSwaps, setSkippedSwaps] = useState<ReadonlySet<string>>(
     () => new Set()
   )
+  // Plan anyway for the chosen target (spec: Plan anyway past this event's runs); off again when the
+  // target or the horizon changes.
+  const [planAnyway, setPlanAnyway] = useState(false)
 
   // The verdicts and the search plan on the run inputs once they settle; the form shows them live.
   const planEconomy = useDebouncedValue(economy, ECONOMY_SETTLE_MS)
@@ -328,7 +405,7 @@ export function usePlanDraft(
     missingOnslaughtAlliances,
     lowerPriority,
     progress: searchProgress,
-  } = useRecommendations(source, evaluator, syncedCeiling)
+  } = useRecommendations(source, evaluator, syncedCeiling, horizon, EXPLORE)
   const targets = useMemo(
     () => stepTargets(inputs, planEconomy, horizon),
     [inputs, planEconomy, horizon]
@@ -366,12 +443,32 @@ export function usePlanDraft(
     chosenTarget !== undefined &&
     chosenTarget.step === defaultStep &&
     defaultStep !== targets[0]?.step
+  const anywayTargetPoints = planAnywayTarget({
+    on: planAnyway,
+    recommendations,
+    target: chosenTarget,
+    syncedCeiling,
+  })
+  const anywayMode = useMemo(
+    (): SearchMode | null =>
+      anywayTargetPoints === null
+        ? null
+        : { anyway: true, targetPoints: anywayTargetPoints },
+    [anywayTargetPoints]
+  )
+  const anyway = useRecommendations(
+    source,
+    evaluator,
+    syncedCeiling,
+    horizon,
+    anywayMode
+  )
+  const anywayActive = anywayMode !== null
+  // The list the Upgrades step shows and ticks: Plan anyway's while it is on.
+  const shown = anywayActive ? anyway.state : recommendations
   const list = useMemo(
-    () =>
-      "recommendations" in recommendations
-        ? recommendations.recommendations
-        : [],
-    [recommendations]
+    () => ("recommendations" in shown ? shown.recommendations : []),
+    [shown]
   )
   const keys = useMemo(() => list.map(recommendationKey), [list])
   const keysAt = (indexes: ReadonlySet<number>) =>
@@ -405,9 +502,17 @@ export function usePlanDraft(
       draftEvaluator.evaluate(chosenFrom(tickedRecommendations, inputs.nowMs)),
     [draftEvaluator, inputs.nowMs, tickedRecommendations]
   )
+  // Plan anyway's ceiling: the ticked upgrades all done, whenever they are ready.
+  const anywayCeiling = useMemo(
+    () =>
+      anywayActive
+        ? draftEvaluator.evaluate(chosenAsDone(tickedRecommendations)).ceiling
+        : null,
+    [anywayActive, draftEvaluator, tickedRecommendations]
+  )
   const targetSettled = isTargetSettled({
     settling,
-    recommendations,
+    recommendations: shown,
     target: chosenTarget,
     syncedCeiling,
   })
@@ -470,6 +575,7 @@ export function usePlanDraft(
       if (run === horizon) return
       setHorizon(run)
       setTicked(null)
+      setPlanAnyway(false)
       // The default target follows the new horizon's highest step within reach.
       setDefaultStep(null)
       markDirty()
@@ -491,7 +597,26 @@ export function usePlanDraft(
     lastSettledOptions: lastSettled,
     chosenTarget,
     syncedCeiling,
+    /** The exploring search's recommendations: every step's verdict reads them. */
     recommendations,
+    /** The recommendations the Upgrades step lists and ticks: Plan anyway's while it is on. */
+    shownRecommendations: shown,
+    /** Plan anyway (spec: Plan anyway past this event's runs): offered once the search is over and
+     *  the chosen target stays out of reach; while active, the ticked upgrades' ceiling with all of
+     *  them done and when the last one is ready. */
+    planAnyway: {
+      offered: offersPlanAnyway(recommendations, chosenTarget, syncedCeiling),
+      active: anywayActive,
+      ceiling: anywayCeiling,
+      ready: anywayActive
+        ? allReady(tickedRecommendations, inputs.nowMs)
+        : null,
+    },
+    setPlanAnyway: (on: boolean) => {
+      setPlanAnyway(on)
+      setTicked(null)
+      markDirty()
+    },
     /** Alliances to ask the player to set an Onslaught sector for (Mythic ascensions left out). */
     missingOnslaughtAlliances,
     /** The upgrade search's progress while it runs (spec: the search shows its progress). */
@@ -506,6 +631,7 @@ export function usePlanDraft(
     chooseTarget: (step: AscensionStep) => {
       setTarget(step)
       setTicked(null)
+      setPlanAnyway(false)
       markDirty()
     },
     toggle: (index: number) => {

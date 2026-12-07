@@ -1,7 +1,7 @@
 import { useCallback, useId, useMemo, useState } from "react"
 import type { FocusEvent, KeyboardEvent, ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { Check } from "lucide-react"
+import { Check, ChevronsDownUp, ChevronsUpDown } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -33,7 +33,11 @@ import type {
 } from "@/entities/legendary-event"
 import { laneTeams } from "@/features/legendary-event-plan"
 import { useUnitName } from "@/shared/unit-name"
-import { numberFormat } from "@/shared/lib"
+import {
+  numberFormat,
+  storedPreference,
+  useStoredPreference,
+} from "@/shared/lib"
 
 import type {
   ProgressGridViewModel,
@@ -49,6 +53,13 @@ import {
   buildEventBoardLane,
   buildEventBoardTable,
 } from "../../../model/legendary-event/overview/event-board.view-model"
+import {
+  allLanesCollapsed,
+  expandLane,
+  parseCollapsedLanes,
+  toggleAllLanes,
+  toggleCollapsedLane,
+} from "../../../model/legendary-event/overview/event-board-collapse"
 import type {
   EventBoardLane,
   EventBoardObjective,
@@ -65,6 +76,12 @@ const SHOWN = 7
 /** A unit-table column's minimum width: the stacked unit chip (~94px). Three lanes of five then fit
  *  side by side from about 1920px with the sidebar open; narrower screens scroll the table. */
 const COLUMN_MIN_REM = 5.9
+
+/** The lanes whose unit lists are collapsed, per browser. */
+const COLLAPSED_LANES = storedPreference(
+  "legendaryEvents",
+  "eventBoardCollapsedLanes"
+)
 
 const LANE_GRID: Record<number, string> = {
   1: "lg:grid-cols-1",
@@ -92,7 +109,8 @@ type AddBoardTeam = (
  * column per objective listing the allowed units that satisfy it, strongest owned first, coloured
  * by rank, with a dashed line under the best five) and the lane's Teams section with its team
  * cards. Picking objective headings merges them into one column of the units satisfying all of
- * them; a unit starts a new team.
+ * them; a unit starts a new team. Each lane's unit list collapses to its objective headings, one lane
+ * at a time or all at once from the board's header, remembered per browser.
  */
 export function EventBoard({
   event,
@@ -122,8 +140,16 @@ export function EventBoard({
   const [selection, setSelection] = useState<
     Partial<Record<LegendaryEventLaneId, readonly number[]>>
   >({})
+  const [collapsed, setCollapsed] = useStoredPreference(
+    COLLAPSED_LANES,
+    parseCollapsedLanes
+  )
+  const everyLaneCollapsed = allLanesCollapsed(collapsed, laneIds)
   const toggleObjective = useCallback(
-    (laneId: LegendaryEventLaneId, index: number) =>
+    (laneId: LegendaryEventLaneId, index: number) => {
+      // Picking an objective shows the units that fit it, so a collapsed lane opens.
+      const expanded = expandLane(collapsed, laneId)
+      if (expanded !== collapsed) setCollapsed(expanded)
       setSelection((current) => {
         const selected = current[laneId] ?? []
         return {
@@ -132,8 +158,9 @@ export function EventBoard({
             ? selected.filter((entry) => entry !== index)
             : [...selected, index],
         }
-      }),
-    []
+      })
+    },
+    [collapsed, setCollapsed]
   )
   const clearObjectives = useCallback(
     (laneId: LegendaryEventLaneId) =>
@@ -167,6 +194,21 @@ export function EventBoard({
         <h2 className="text-lg font-semibold" id="legendary-event-board-title">
           {t("eventBoard.title")}
         </h2>
+        <Button
+          data-testid="event-board-collapse-all"
+          onClick={() => setCollapsed(toggleAllLanes(collapsed, laneIds))}
+          type="button"
+          variant="outline"
+        >
+          {everyLaneCollapsed ? (
+            <ChevronsUpDown data-icon="inline-start" />
+          ) : (
+            <ChevronsDownUp data-icon="inline-start" />
+          )}
+          {everyLaneCollapsed
+            ? t("eventBoard.expandAll")
+            : t("eventBoard.collapseAll")}
+        </Button>
       </div>
       <div
         className={cn(
@@ -178,12 +220,16 @@ export function EventBoard({
           <EventBoardColumn
             board={lanes[laneId]}
             catalog={catalog}
+            collapsed={collapsed.includes(laneId)}
             event={event}
             figures={laneFigures(laneId)}
             key={laneId}
             laneId={laneId}
             onAddTeam={onAddTeam}
             onClearObjectives={clearObjectives}
+            onToggleCollapsed={() =>
+              setCollapsed(toggleCollapsedLane(collapsed, laneId))
+            }
             onToggleObjective={toggleObjective}
             selected={selection[laneId] ?? []}
             teamsSection={laneTeamsSection(laneId)}
@@ -209,10 +255,12 @@ function EventBoardColumn({
   unitPower,
   catalog,
   selected,
+  collapsed,
   figures,
   teamsSection,
   onToggleObjective,
   onClearObjectives,
+  onToggleCollapsed,
   onAddTeam,
 }: {
   event: LegendaryEvent
@@ -222,10 +270,13 @@ function EventBoardColumn({
   unitPower: TeamPowerSource
   catalog: EventBoardCatalog
   selected: readonly number[]
+  /** Whether the lane's unit list is collapsed to its objective headings. */
+  collapsed: boolean
   figures: ReactNode
   teamsSection: ReactNode
   onToggleObjective: (laneId: LegendaryEventLaneId, index: number) => void
   onClearObjectives: (laneId: LegendaryEventLaneId) => void
+  onToggleCollapsed: () => void
   onAddTeam: AddBoardTeam
 }) {
   const { t } = useTranslation("legendaryEvents")
@@ -263,6 +314,7 @@ function EventBoardColumn({
   return (
     <Card
       className="min-w-0 gap-3 py-3"
+      data-collapsed={collapsed ? "true" : undefined}
       data-lane={laneId}
       data-testid="event-board-lane"
     >
@@ -290,10 +342,12 @@ function EventBoardColumn({
       </CardHeader>
       <CardContent className="flex min-w-0 flex-col gap-3 px-2">
         <UnitTable
+          collapsed={collapsed}
           columns={columns}
           laneId={laneId}
           objectivesByIndex={objectivesByIndex}
           onAddTeam={onAddTeam}
+          onToggleCollapsed={onToggleCollapsed}
           onToggleObjective={onToggleObjective}
           selected={selected}
           showCoverage={teamsReady}
@@ -313,6 +367,7 @@ function EventBoardColumn({
  * A lane's unit table: one column per objective (or the merged selection), each listing the units
  * that satisfy it, best first. Each column shows its best seven until "Show all"; a unit starts a
  * team on activation; the table is one Tab stop with arrow-key movement (`useBoardGridFocus`).
+ * Collapsed, only the objective headings show, with "Show units" under them.
  */
 function UnitTable({
   laneId,
@@ -321,10 +376,14 @@ function UnitTable({
   selected,
   showCoverage,
   unitsState,
+  collapsed,
   onToggleObjective,
+  onToggleCollapsed,
   onAddTeam,
 }: {
   laneId: LegendaryEventLaneId
+  collapsed: boolean
+  onToggleCollapsed: () => void
   columns: EventBoardTableColumn[] | undefined
   objectivesByIndex: ReadonlyMap<number, EventBoardObjective>
   selected: readonly number[]
@@ -394,15 +453,15 @@ function UnitTable({
               />
             ))}
           </div>
-          {unitsState === "loading" ? (
+          {collapsed ? null : unitsState === "loading" ? (
             <Skeleton className="m-1 h-32 rounded-md" />
           ) : null}
-          {unitsState === "error" ? (
+          {!collapsed && unitsState === "error" ? (
             <p className="p-2 text-sm text-destructive">
               {t("teams.loadError")}
             </p>
           ) : null}
-          {columns ? (
+          {columns && !collapsed ? (
             // The arrow keys come from the unit buttons inside, delegated to the table.
             // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
             <div
@@ -464,20 +523,36 @@ function UnitTable({
           ) : null}
         </div>
       </div>
-      {longest > SHOWN ? (
+      <div className="flex flex-wrap items-center justify-center gap-2">
         <Button
-          className="self-center"
-          data-testid="event-board-show-all"
-          onClick={() => setShowAll((all) => !all)}
+          aria-expanded={!collapsed}
+          data-testid="event-board-collapse"
+          onClick={onToggleCollapsed}
           size="sm"
           type="button"
           variant="outline"
         >
-          {showAll
-            ? t("eventBoard.showBest", { count: SHOWN })
-            : t("eventBoard.showAll", { count: longest })}
+          {collapsed ? (
+            <ChevronsUpDown data-icon="inline-start" />
+          ) : (
+            <ChevronsDownUp data-icon="inline-start" />
+          )}
+          {collapsed ? t("eventBoard.showUnits") : t("eventBoard.hideUnits")}
         </Button>
-      ) : null}
+        {!collapsed && longest > SHOWN ? (
+          <Button
+            data-testid="event-board-show-all"
+            onClick={() => setShowAll((all) => !all)}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {showAll
+              ? t("eventBoard.showBest", { count: SHOWN })
+              : t("eventBoard.showAll", { count: longest })}
+          </Button>
+        ) : null}
+      </div>
     </div>
   )
 }

@@ -477,8 +477,12 @@ describe("RunStatusCard", () => {
     const renderOutlook = (outlook: RewardOutlookViewModel) =>
       renderCard({ kind: "noEntry" }, OBSERVED, outlook)
 
+    // Run 3's missions and bundle count once run 3 is the run the Now / End of run table forecasts:
+    // between runs 2 and 3 (row 15, Lysander: 14,250 with run 3 missions vs the wizard's 14,500).
+    const betweenRuns = { resolution: UTHAR_BETWEEN_RUNS }
+
     it("shows the Uthar worked example in one line per figure", () => {
-      renderOutlook(outlookFor(synced()))
+      renderOutlook(outlookFor(synced(), utharPlan, betweenRuns))
 
       expect(screen.getByTestId("reward-outlook-next")).toHaveTextContent(
         "250 / 400 shards to Unlock"
@@ -587,8 +591,33 @@ describe("RunStatusCard", () => {
       })
     })
 
-    it("explains the base, the future run currency, the bonus and started runs", () => {
+    it("counts only the forecast run's missions: run 3's wait for run 3", () => {
+      // Run 2 in progress: the target is for the end of run 2, so run 3's 250 currency of missions
+      // and its 300 bundle can't pay for chests yet (chests 11–16 cost 1,850; 120 in hand).
       renderOutlook(outlookFor(synced()))
+
+      expect(screen.getByTestId("reward-outlook-points")).toHaveTextContent(
+        "points to reach"
+      )
+      const outlook = outlookFor(synced())
+      const between = outlookFor(synced(), utharPlan, betweenRuns)
+      if (outlook.kind !== "ready" || between.kind !== "ready") {
+        throw new Error("outlook not ready")
+      }
+      expect(outlook.projection.futureRuns).toEqual([])
+      expect(outlook.projection.currency?.fromPoints).toBe(
+        (between.projection.currency?.fromPoints ?? 0) + 550
+      )
+      expect(
+        outlook.projection.points?.state === "milestone" &&
+          between.projection.points?.state === "milestone" &&
+          outlook.projection.points.cumulativePoints >
+            between.projection.points.cumulativePoints
+      ).toBe(true)
+    })
+
+    it("explains the base, the future run currency, the bonus and started runs", () => {
+      renderOutlook(outlookFor(synced(), utharPlan, betweenRuns))
       const explain = screen.getByTestId("reward-outlook-explain")
       fireEvent.click(within(explain).getByText("How this is worked out"))
 
@@ -675,7 +704,7 @@ describe("RunStatusCard", () => {
     })
 
     it("says when only later runs' currency covers the chests", () => {
-      const outlook = outlookFor(synced())
+      const outlook = outlookFor(synced(), utharPlan, betweenRuns)
       if (outlook.kind !== "ready") throw new Error("outlook not ready")
       const currency = outlook.projection.currency!
       renderOutlook(
@@ -687,7 +716,9 @@ describe("RunStatusCard", () => {
               currency.futureMissions +
               currency.futureBundles -
               190,
-          })
+          }),
+          utharPlan,
+          betweenRuns
         )
       )
       expect(
@@ -754,6 +785,7 @@ describe("RunStatusCard", () => {
       const outlook = buildRewardOutlookViewModel({
         ...OUTLOOK_DEFAULTS,
         rewards: utharEvent.rewards,
+        resolution: UTHAR_BETWEEN_RUNS,
         progress: synced(),
         plan: { isPending: true, data: undefined },
         planEnabled: false,

@@ -15,6 +15,7 @@ import type {
 import { legendaryEventCharacters } from "@/test/fixtures/legendary-event-characters"
 import { lysanderEvent } from "@/test/fixtures/legendary-events"
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
+import { storedPreference, writePreference } from "@/shared/lib"
 import { fireEvent, render, screen, within } from "@/test/render"
 
 import type { TeamsSectionState } from "../../../model/legendary-event/teams/teams.view-model"
@@ -116,6 +117,10 @@ const lane = (laneId: string) =>
   screen
     .getAllByTestId("event-board-lane")
     .find((column) => column.dataset.lane === laneId)!
+
+/** How many unit chips a lane's unit table lists. */
+const units = (laneId: string) =>
+  within(lane(laneId)).queryAllByTestId("event-board-unit").length
 
 describe("EventBoard", () => {
   beforeAll(async () => {
@@ -301,6 +306,69 @@ describe("EventBoard", () => {
 
     fireEvent.click(showAll)
     expect(shown()).toEqual(collapsed)
+  })
+
+  describe("collapsing unit lists", () => {
+    const COLLAPSED = storedPreference(
+      "legendaryEvents",
+      "eventBoardCollapsedLanes"
+    )
+    const reset = () => writePreference(COLLAPSED, undefined)
+
+    it("hides one lane's units, keeping its objectives and teams, and shows them again", () => {
+      reset()
+      renderBoard(withUnits)
+      const alpha = within(lane("alpha"))
+      const objectives = alpha.getAllByTestId("event-board-objective").length
+
+      fireEvent.click(alpha.getByRole("button", { name: "Hide units" }))
+      expect(units("alpha")).toBe(0)
+      expect(units("beta")).toBeGreaterThan(0)
+      expect(alpha.getAllByTestId("event-board-objective")).toHaveLength(
+        objectives
+      )
+      expect(alpha.getByTestId("lane-teams")).toBeInTheDocument()
+      expect(alpha.queryByTestId("event-board-show-all")).toBeNull()
+
+      fireEvent.click(alpha.getByRole("button", { name: "Show units" }))
+      expect(units("alpha")).toBeGreaterThan(0)
+      reset()
+    }, 15_000)
+
+    it("collapses and expands every lane at once and remembers it", () => {
+      reset()
+      const { unmount } = renderBoard(withUnits)
+
+      fireEvent.click(
+        screen.getByRole("button", { name: "Collapse unit lists" })
+      )
+      expect(["alpha", "beta", "gamma"].map(units)).toEqual([0, 0, 0])
+      expect(
+        screen.getByRole("button", { name: "Expand unit lists" })
+      ).toBeInTheDocument()
+
+      unmount()
+      renderBoard(withUnits)
+      expect(["alpha", "beta", "gamma"].map(units)).toEqual([0, 0, 0])
+
+      fireEvent.click(screen.getByRole("button", { name: "Expand unit lists" }))
+      expect(units("alpha")).toBeGreaterThan(0)
+      expect(units("gamma")).toBeGreaterThan(0)
+      reset()
+    }, 15_000)
+
+    it("opens a collapsed lane when one of its objectives is picked", () => {
+      reset()
+      renderBoard(withUnits)
+      const alpha = within(lane("alpha"))
+      fireEvent.click(alpha.getByRole("button", { name: "Hide units" }))
+
+      const [objective] = alpha.getAllByTestId("event-board-objective")
+      if (!objective) throw new Error("no objective")
+      fireEvent.click(objective)
+      expect(units("alpha")).toBeGreaterThan(0)
+      reset()
+    }, 15_000)
   })
 
   it("merges the selected objectives into one column and clears them", () => {

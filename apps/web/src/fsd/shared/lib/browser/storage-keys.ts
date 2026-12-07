@@ -47,6 +47,7 @@ export const preferenceRecords = {
   ],
   legendaryEvents: [
     "eventBoardLanes",
+    "eventBoardCollapsedLanes",
     "mobileLane",
     "leaderboardLanes",
     "battlesLane",

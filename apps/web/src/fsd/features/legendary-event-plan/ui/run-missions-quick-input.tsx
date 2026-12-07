@@ -11,19 +11,23 @@ import { useRunInputs } from "../model/use-run-inputs"
 import { MissionChecklist } from "./mission-checklist"
 
 /**
- * The Next token card's missions in Missions order (spec: Next token card Points / Missions
- * switch): one run's Regular (and, with Show paid options on, Premium) missions with their Done
- * and Plan to complete counts, saved like the run inputs drawer. Nothing while the plan is loading
- * or failed.
+ * One run's mission ticking, in place (spec: Next token card Points / Missions switch; Missions
+ * order): a line saying missions are not synced from the game, then the run's Regular (and, with
+ * Show paid options on, Premium) missions with their Done and Plan to complete counts, saved like
+ * the run inputs drawer. The Next token card opens the Regular list; the Token plan's run sections
+ * keep both closed. Nothing while the plan is loading or failed.
  */
 export function RunMissionsQuickInput({
   event,
   run,
   touch,
+  defaultOpen = true,
 }: {
   event: Pick<LegendaryEvent, "id" | "regularMissions" | "premiumMissions">
   run: LegendaryEventRun
   touch: boolean
+  /** Whether the Regular missions list starts open. */
+  defaultOpen?: boolean
 }) {
   const { t } = useTranslation("legendaryEvents")
   const inputs = useRunInputs(event.id)
@@ -38,10 +42,16 @@ export function RunMissionsQuickInput({
       data-run={run}
       data-testid="run-missions-quick-input"
     >
+      <p
+        className="text-sm text-muted-foreground"
+        data-testid="run-missions-not-synced"
+      >
+        {t("runInputs.missionsNotSynced")}
+      </p>
       <MissionChecklist
         completed={values.completedRegularMissions}
         count={values.regularMissions}
-        defaultOpen
+        defaultOpen={defaultOpen}
         field={t("runInputs.regularMissions")}
         missions={regular}
         onCountChange={(count) =>

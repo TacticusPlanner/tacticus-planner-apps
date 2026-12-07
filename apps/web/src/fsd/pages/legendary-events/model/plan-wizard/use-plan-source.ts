@@ -160,6 +160,9 @@ export function usePlanSource(eventId: string): PlanSource {
     const resolution = resolveLegendaryEventRunsAt(eventData, synced, nowMs)
     const runDates = legendaryEventRunDates(eventData, eventsData)
     const unitsById = new Map(unitsData.map((unit) => [unit.id, unit]))
+    // Translated once per unit: the upgrade search names every lane's units for each of its
+    // thousands of team suggestions, and the translation lookups were a large share of it.
+    const names = new Map<string, string>()
     const inputs: PlanInputs = {
       event: eventData,
       lanes: LEGENDARY_EVENT_LANE_IDS.map((laneId) => {
@@ -190,7 +193,14 @@ export function usePlanSource(eventId: string): PlanSource {
       runStarts: runDates.starts,
       initialRarityOf: (unitId) =>
         unitsById.get(unitId as never)?.initialRarity,
-      nameOf: (unitId) => unitName("Character", unitId),
+      nameOf: (unitId) => {
+        let name = names.get(unitId)
+        if (name === undefined) {
+          name = unitName("Character", unitId)
+          names.set(unitId, name)
+        }
+        return name
+      },
     }
     const masterTable = buildMasterTable({
       events: eventsData.map((entry) => ({ event: entry })),
@@ -291,7 +301,7 @@ export function usePlanSource(eventId: string): PlanSource {
       },
     }
   }
-  if (event.status === "ready" && !event.data && event.catalogSynced) {
+  if (event.status === "ready" && event.missing) {
     return { status: "missing" }
   }
   if (!eventData || !event.lifecycle) return { status: "loading" }

@@ -19,7 +19,6 @@ import {
 import { Pressable } from "@workspace/ui/components/pressable"
 import { Button } from "@workspace/ui/components/button"
 
-import { gainsFromSteps } from "../lib/mission-gains"
 import type { TokenMissionStep } from "../lib/mission-order"
 import type { TokenMarker } from "../lib/run-forecast"
 import { groupTokenBattleRuns } from "../lib/token-battle-runs"
@@ -30,7 +29,7 @@ import { unknownChip } from "../lib/unit-chips"
 import { BattleInfoButton } from "./battle-info"
 import { TokenMissionSteps } from "./mission-order-view"
 import { TokenObjectives } from "./token-objectives"
-import { TokenMissionsPopover, TokenTeamPopover } from "./token-popovers"
+import { TokenTeamPopover } from "./token-popovers"
 import { hasNode, numberFormat } from "@/shared/lib"
 
 type ReadyView = Extract<TokenPlanView, { kind: "ready" }>
@@ -42,11 +41,15 @@ export type OpenTeamHandler = (
   teamId: string
 ) => void
 
-// The Token plan's rows leave room for a folded row's expand button; the Up next rows have none.
+// The Token plan's rows leave room for a folded row's expand button.
 const ROW_GRID =
   "grid min-w-0 grid-cols-[4.5rem_4.5rem_7rem_minmax(0,1fr)_4rem_6.5rem] items-center gap-2"
-const UP_NEXT_GRID =
-  "grid min-w-0 grid-cols-[2rem_4.5rem_5.5rem_minmax(0,1fr)_4rem_6.5rem] items-center gap-2"
+
+/** A row's text: reading size on a phone (16px on touch, ui-sizing), `text-sm` in the desktop grid,
+ *  whose fixed tracks are sized for it. */
+function rowText(isMobile: boolean) {
+  return isMobile ? "text-base pointer-fine:text-sm" : "text-sm"
+}
 
 export function RunSection({
   header,
@@ -84,7 +87,7 @@ export function RunSectionHeader({
   const points = tokens.reduce((sum, token) => sum + token.points, 0)
   return (
     <h3
-      className="flex min-w-0 flex-wrap items-baseline gap-x-3 text-sm"
+      className="flex min-w-0 flex-wrap items-baseline gap-x-3 text-base pointer-fine:text-sm"
       data-run={section.run}
     >
       <span className="font-semibold">{title}</span>
@@ -149,7 +152,7 @@ export function TokenGroups({
         const runs = groupTokenBattleRuns(group.tokens, start + group.start)
         const header = (
           <div className="flex min-w-0 flex-wrap items-center gap-x-2">
-            <h4 className="min-w-0 text-sm font-semibold">
+            <h4 className="min-w-0 text-base font-semibold pointer-fine:text-sm">
               <TeamName
                 laneId={group.tokens[0]?.laneId}
                 onOpenTeam={onOpenTeam}
@@ -418,7 +421,7 @@ function TokenBattleRunRow({
 
   return (
     <li
-      className="flex min-w-0 flex-col gap-1 py-1.5 text-sm"
+      className={cn("flex min-w-0 flex-col gap-1 py-1.5", rowText(isMobile))}
       data-count={tokens.length}
       data-index={start}
       data-testid="token-plan-run"
@@ -581,17 +584,16 @@ function TokenMarkerList({
   )
 }
 
-/** One planned token: its token count (a team's or a run's own row) or plan number (Up next), lane,
+/** One planned token of the Token plan: its token count (a team's or a run's own row), lane,
  *  battle (opening its info on the event page), cleared objectives, points and running points,
  *  then its milestone and step markers. */
-export function TokenRow({
+function TokenRow({
   event,
   token,
   index,
   marker,
   steps,
   isMobile,
-  missionsPopover = false,
   showCount = false,
   teamHeader,
 }: {
@@ -601,8 +603,6 @@ export function TokenRow({
   marker: TokenMarker | undefined
   steps: readonly TokenMissionStep[] | undefined
   isMobile: boolean
-  /** Show the missions it moves behind an icon button (the Next token card's Up next). */
-  missionsPopover?: boolean
   /** Lead with the token count (one) instead of nothing (an expanded run's battle rows). */
   showCount?: boolean
   /** The team's header, when this is the team's only row. */
@@ -618,13 +618,6 @@ export function TokenRow({
   )
   const points = <PointsFigure points={number.format(token.points)} />
   const running = <RunningFigure points={number.format(token.runningPoints)} />
-  const missionsButton =
-    missionsPopover && steps ? (
-      <TokenMissionsPopover
-        gains={gainsFromSteps(steps)}
-        testId={`token-plan-row-missions-${index}`}
-      />
-    ) : null
   const cells = (
     <span className="flex min-w-0 items-center gap-2">
       <TokenObjectives
@@ -633,18 +626,13 @@ export function TokenRow({
         lane={event[token.laneId]}
       />
       {token.maybe ? <MaybeFlag /> : null}
-      {missionsButton}
     </span>
   )
-  const lead = missionsPopover ? (
-    <span className="text-muted-foreground tabular-nums">{index + 1}.</span>
-  ) : showCount ? (
-    <TokenCount count={1} />
-  ) : null
+  const lead = showCount ? <TokenCount count={1} /> : null
 
   return (
     <li
-      className="flex min-w-0 flex-col gap-1 py-1.5 text-sm"
+      className={cn("flex min-w-0 flex-col gap-1 py-1.5", rowText(isMobile))}
       data-index={index}
       data-testid="token-plan-row"
     >
@@ -662,19 +650,8 @@ export function TokenRow({
       ) : (
         <>
           {teamHeader}
-          <div className={missionsPopover ? UP_NEXT_GRID : ROW_GRID}>
-            <span
-              className={cn(
-                "flex items-center tabular-nums",
-                !missionsPopover && "pl-7"
-              )}
-            >
-              {missionsPopover ? (
-                <span className="text-muted-foreground">{index + 1}</span>
-              ) : (
-                lead
-              )}
-            </span>
+          <div className={ROW_GRID}>
+            <span className="flex items-center pl-7 tabular-nums">{lead}</span>
             <span>{lane}</span>
             <span>{battle}</span>
             {cells}
@@ -686,7 +663,7 @@ export function TokenRow({
       {marker ? (
         <TokenMarkerList milestones={marker.milestones} steps={marker.steps} />
       ) : null}
-      {steps && !missionsPopover ? <TokenMissionSteps steps={steps} /> : null}
+      {steps ? <TokenMissionSteps steps={steps} /> : null}
     </li>
   )
 }
