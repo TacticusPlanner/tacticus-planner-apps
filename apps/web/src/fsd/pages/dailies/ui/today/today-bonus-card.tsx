@@ -12,7 +12,7 @@ import type { TodayView } from "../../model/today/today-view-model"
 
 /**
  * Bonus raids. Below the daily energy limit it sits next to the plan with the top 3 entries: Show
- * more reveals up to 5 more at a time, Show less returns to 3, and Full schedule opens Plan ›
+ * more reveals up to 10 more at a time, Show less returns to 3, and Full schedule opens Plan ›
  * Schedule for everything further out. At the limit it takes the plan's place, opens with the limit
  * caption and lists every raid still open today. `notice` (the filtered-out notice) leads the body
  * when the card stands in the plan's place.
