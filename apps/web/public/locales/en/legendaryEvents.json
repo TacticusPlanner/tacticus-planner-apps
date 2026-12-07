@@ -293,7 +293,14 @@
     "lanesAll": "All lanes",
     "lanesCount": "{{count}} lanes",
     "progression": "Progression",
-    "sortBy": "Sort by {{column}}"
+    "sortBy": "Sort by {{column}}",
+    "csv": {
+      "copy": "Copy as CSV",
+      "copied": "Leaderboard copied as CSV",
+      "copyFailed": "Couldn't copy the leaderboard",
+      "laneFigure": "{{lane}} ({{figure}})",
+      "total": "Total ({{figure}})"
+    }
   },
   "progress": {
     "title": "Synced progress",

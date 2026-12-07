@@ -307,6 +307,38 @@ describe("CrossLaneLeaderboard", () => {
     ).toHaveTextContent("4")
   })
 
+  it("copies the rows as CSV in the order the table's sort shows", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    })
+    renderOverview("table", {
+      ...ready,
+      crossLaneRows: [
+        { ...otherRow, rank: "Iron1", progression: "Epic:RedTwoStars" },
+        { ...danteRow, rank: "Diamond3", progression: "Rare:FourStars" },
+      ],
+    })
+    fireEvent.click(
+      within(
+        screen.getByRole("columnheader", { name: /^Progression/ })
+      ).getByRole("button")
+    )
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Copy as CSV" }))
+    })
+    const [header, first, second] = String(writeText.mock.calls[0]?.[0]).split(
+      "\r\n",
+      3
+    )
+    expect(header).toBe(
+      "Unit,Progression,Rank,Alpha (Remaining),Beta (Remaining),Gamma (Remaining),Total (Remaining),Alpha objectives,Beta objectives,Gamma objectives"
+    )
+    expect(first).toMatch(/,Epic 2★,Iron I,/)
+    expect(second).toMatch(/^Dante,Rare 4★,Diamond III,/)
+  })
+
   it("puts the actions menu right after the unit's name", () => {
     renderOverview()
     const first = screen.getAllByTestId("leaderboard-row")[0]!

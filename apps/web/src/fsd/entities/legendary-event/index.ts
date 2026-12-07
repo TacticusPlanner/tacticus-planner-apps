@@ -39,6 +39,7 @@ export {
   buildCrossLaneLeaderboard,
   buildLaneLeaderboard,
   crossLaneFigure,
+  crossLaneTotal,
   filterLeaderboard,
   objectiveFilterKey,
   remainingLanePoints,

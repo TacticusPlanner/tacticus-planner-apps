@@ -293,7 +293,14 @@
     "lanesAll": "Alle Bahnen",
     "lanesCount": "{{count}} Bahnen",
     "progression": "Fortschritt",
-    "sortBy": "Nach {{column}} sortieren"
+    "sortBy": "Nach {{column}} sortieren",
+    "csv": {
+      "copy": "Als CSV kopieren",
+      "copied": "Rangliste als CSV kopiert",
+      "copyFailed": "Rangliste konnte nicht kopiert werden",
+      "laneFigure": "{{lane}} ({{figure}})",
+      "total": "Gesamt ({{figure}})"
+    }
   },
   "progress": {
     "title": "Synchronisierter Fortschritt",

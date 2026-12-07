@@ -1,6 +1,10 @@
 import { useId } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
+import { ClipboardCopy } from "lucide-react"
+import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@workspace/ui/components/icon-button"
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { Label } from "@workspace/ui/components/label"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { Switch } from "@workspace/ui/components/switch"
@@ -37,7 +41,8 @@ import {
  * refinement). The switches and chips sit in the shared Filters panel (`FiltersControl`: a dialog
  * on desktop, a sheet on mobile) behind a Filters button that counts the active filters; `leading` (the
  * Overview's lane picker) sits before it. The notes for an unsynced roster and an unavailable
- * progress read sit beneath it.
+ * progress read sit beneath it. "Copy as CSV" ends the row, copying the rows as shown; it is
+ * disabled while there are none (`onCopyCsv` absent).
  */
 export function LeaderboardControls({
   state,
@@ -46,6 +51,7 @@ export function LeaderboardControls({
   progressAvailable,
   goals,
   leading,
+  onCopyCsv,
 }: {
   state: LeaderboardControlsState
   goals: LeaderboardGoalsViewModel
@@ -53,6 +59,7 @@ export function LeaderboardControls({
   rosterAvailable: boolean
   progressAvailable: boolean
   leading?: ReactNode
+  onCopyCsv?: () => void
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
@@ -224,6 +231,7 @@ export function LeaderboardControls({
             )
           })}
         </FiltersControl>
+        <CopyCsvButton onCopy={onCopyCsv} />
       </div>
       {rosterAvailable ? null : (
         <p
@@ -242,5 +250,37 @@ export function LeaderboardControls({
         </p>
       )}
     </div>
+  )
+}
+
+/** "Copy as CSV" at the end of the controls row: labelled on desktop, an icon button named by its
+ *  tooltip on phones so the row doesn't wrap. Disabled while there are no rows (`onCopy` absent). */
+function CopyCsvButton({ onCopy }: { onCopy?: () => void }) {
+  const { t } = useTranslation("legendaryEvents")
+  const isMobile = useIsMobile()
+  const label = t("leaderboard.csv.copy")
+  return isMobile ? (
+    <IconButton
+      className="ml-auto"
+      data-testid="leaderboard-copy-csv"
+      disabled={!onCopy}
+      label={label}
+      onClick={onCopy}
+      size="icon-lg"
+      variant="outline"
+    >
+      <ClipboardCopy />
+    </IconButton>
+  ) : (
+    <Button
+      className="ml-auto"
+      data-testid="leaderboard-copy-csv"
+      disabled={!onCopy}
+      onClick={onCopy}
+      variant="outline"
+    >
+      <ClipboardCopy data-icon="inline-start" />
+      {label}
+    </Button>
   )
 }

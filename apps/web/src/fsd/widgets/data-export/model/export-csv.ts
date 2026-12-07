@@ -1,3 +1,6 @@
+import { csvText } from "@/shared/lib"
+import type { CsvCell } from "@/shared/lib"
+
 import type { ExportCampaign } from "./campaigns.records"
 import type { ExportUnit } from "./collection.records"
 import type { ExportDocument } from "./export-document"
@@ -40,35 +43,6 @@ export function csvTablesFor(sections: readonly ExportSection[]): CsvTable[] {
     sections.flatMap((section) => tablesBySection[section])
   )
   return csvTables.filter((table) => tables.has(table))
-}
-
-export type CsvCell = string | number | boolean | null
-
-/** Text a spreadsheet would read as a formula (spec: CSV cells cannot run as formulas). */
-const FORMULA_START = /^[=+\-@\t\r]/
-const NEEDS_QUOTES = /[",\r\n]/
-
-/** One cell as RFC 4180 text: numbers and booleans as they are, text guarded and quoted as needed. */
-export function csvCell(value: CsvCell): string {
-  if (value === null) return ""
-  if (typeof value === "number" || typeof value === "boolean") {
-    return String(value)
-  }
-  const text = FORMULA_START.test(value) ? `'${value}` : value
-  return NEEDS_QUOTES.test(text) ? `"${text.replaceAll('"', '""')}"` : text
-}
-
-const BOM = "\uFEFF"
-
-/** A whole CSV file: byte-order mark, header row, then rows, each ending in CRLF. */
-export function csvText(
-  header: readonly string[],
-  rows: readonly (readonly CsvCell[])[]
-): string {
-  const lines = [header, ...rows].map(
-    (cells) => `${cells.map(csvCell).join(",")}\r\n`
-  )
-  return `${BOM}${lines.join("")}`
 }
 
 /** Every column key; each has a header text under `dataExport.columns`. */
