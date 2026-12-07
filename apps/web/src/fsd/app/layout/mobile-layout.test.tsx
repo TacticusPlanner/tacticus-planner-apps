@@ -10,6 +10,7 @@ import userEvent from "@testing-library/user-event"
 import { lazy } from "react"
 import { Link, MemoryRouter, Route, Routes } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import { TooltipProvider } from "@workspace/ui/components/tooltip"
 
 // The list loads lazily in the app; tests render it directly so they can query it synchronously.
 vi.mock("./navigation-palette-lazy", async () => ({
@@ -152,7 +153,8 @@ function renderShell(
         onCreateGoal={onCreateGoal}
         quickActions={quickActions}
       />
-    </MemoryRouter>
+    </MemoryRouter>,
+    { wrapper: TooltipProvider }
   )
 }
 
@@ -280,6 +282,35 @@ describe("MobileBottomNav actions", () => {
       "nav.menu",
     ])
   })
+
+  // A two-word label ("Create goal", "Créer un objectif") wrapped on a ~60px slot at a large font
+  // scale, and the centred slot then pushed its circle above the other icons (#959).
+  it.each([
+    ["signed in", true],
+    ["as a guest", false],
+  ])(
+    "keeps every bar label on one line under a top-aligned icon row %s",
+    (_, isAuthenticated) => {
+      renderShell(vi.fn(), isAuthenticated)
+
+      const nav = within(screen.getByTestId("primary-nav"))
+      const slots = [...nav.getAllByRole("link"), ...nav.getAllByRole("button")]
+      expect(slots).toHaveLength(isAuthenticated ? 6 : 4)
+      for (const slot of slots) {
+        // Shrinkable and top-aligned: a long label truncates instead of moving the icon.
+        expect(slot).toHaveClass("min-w-0", "pt-2.5")
+        expect(slot).not.toHaveClass("justify-center")
+        expect(within(slot).getByTestId("mobile-nav-label")).toHaveClass(
+          "truncate",
+          "max-w-full"
+        )
+      }
+      // A plain glyph sits in a row as tall as the action circles, so every icon centres on one line.
+      for (const row of nav.getAllByTestId("mobile-nav-icon")) {
+        expect(row).toHaveClass("h-11")
+      }
+    }
+  )
 
   it("opens a searchable navigation drawer and filters destinations", () => {
     renderShell(vi.fn(), true)
@@ -410,7 +441,8 @@ describe("MobileBottomNav actions", () => {
           onCreateGoal={vi.fn()}
           quickActions={noQuickActions}
         />
-      </MemoryRouter>
+      </MemoryRouter>,
+      { wrapper: TooltipProvider }
     )
 
     const tabs = within(screen.getByTestId("section-tabs"))
@@ -819,7 +851,8 @@ function renderMobileRoutes(initialEntry = "/home") {
           <Route element={<StubPage />} path="*" />
         </Route>
       </Routes>
-    </MemoryRouter>
+    </MemoryRouter>,
+    { wrapper: TooltipProvider }
   )
 }
 
