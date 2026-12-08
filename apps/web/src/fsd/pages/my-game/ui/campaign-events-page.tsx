@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { Link } from "react-router"
 import { useIsAuthenticated } from "@azure/msal-react"
 import { useTranslation } from "react-i18next"
 import { Accordion } from "@workspace/ui/components/accordion"
@@ -260,7 +261,7 @@ export function CampaignEventsPage() {
 }
 
 /** The page toolbar (ui-style-guide rule 2): the "Unfinished only" filter chip in the Find slot,
- *  shown while there is an event list to filter. */
+ *  shown while there is an event list to filter, then a text link to plan the events. */
 function CampaignEventsToolbar({
   hasList,
   unfinishedOnly,
@@ -271,30 +272,39 @@ function CampaignEventsToolbar({
   onUnfinishedOnlyChange: (on: boolean) => void
 }) {
   const { t } = useTranslation()
-  if (!hasList) return null
   return (
     <PageToolbar
       find={
-        <ToggleGroup
-          aria-label={t("progress.events.unfinishedOnly")}
-          data-testid="hide-completed-toggle"
-          onValueChange={(values) =>
-            onUnfinishedOnlyChange(values.includes(UNFINISHED_ONLY))
-          }
-          size="sm"
-          spacing={1}
-          type="multiple"
-          value={unfinishedOnly ? [UNFINISHED_ONLY] : []}
-          variant="outline"
-        >
-          <ToggleGroupItem
-            className={FILTER_CHIP_CLASS_NAME}
-            data-testid="campaign-events-unfinished-only"
-            value={UNFINISHED_ONLY}
-          >
-            {t("progress.events.unfinishedOnly")}
-          </ToggleGroupItem>
-        </ToggleGroup>
+        <>
+          {hasList ? (
+            <ToggleGroup
+              aria-label={t("progress.events.unfinishedOnly")}
+              data-testid="hide-completed-toggle"
+              onValueChange={(values) =>
+                onUnfinishedOnlyChange(values.includes(UNFINISHED_ONLY))
+              }
+              size="sm"
+              spacing={1}
+              type="multiple"
+              value={unfinishedOnly ? [UNFINISHED_ONLY] : []}
+              variant="outline"
+            >
+              <ToggleGroupItem
+                className={FILTER_CHIP_CLASS_NAME}
+                data-testid="campaign-events-unfinished-only"
+                value={UNFINISHED_ONLY}
+              >
+                {t("progress.events.unfinishedOnly")}
+              </ToggleGroupItem>
+            </ToggleGroup>
+          ) : null}
+          {/* A cross-page link, not this page's action: a text link at the end of Find. */}
+          <Button asChild variant="link">
+            <Link to="/plan/campaign-events">
+              {t("progress.events.planEvents")}
+            </Link>
+          </Button>
+        </>
       }
       testId="campaign-events-toolbar"
     />

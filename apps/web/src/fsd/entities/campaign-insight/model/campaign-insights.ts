@@ -83,13 +83,16 @@ export function dropRate(location: FarmLocation): number {
   return 0
 }
 
+/** An event campaign's track: "standard" or "extremis". */
+export type CampaignEventTier = "standard" | "extremis"
+
 // Event types fold into two tiers for scoring purposes: "eventStandard" is "standard",
 // "eventExtremis" is "extremis" (the "challenge" flag doesn't split into its own tier).
-function eventTier(
+export function eventTier(
   campaignGroupId: CampaignId,
   type: string,
   challenge: boolean
-): "standard" | "extremis" | undefined {
+): CampaignEventTier | undefined {
   const descriptor = campaignDescriptor(campaignGroupId, type, challenge)
   if (!descriptor) return undefined
   return descriptor.difficultyToken === "eventExtremis"
