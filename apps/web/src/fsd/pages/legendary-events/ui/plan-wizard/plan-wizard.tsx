@@ -29,6 +29,10 @@ import type {
   PlanWrites,
 } from "../../model/plan-wizard/plan-create"
 import { PlanSummary } from "./plan-summary"
+import {
+  planSummaryFacts,
+  showsFooterSummary,
+} from "../../model/plan-wizard/plan-summary.model"
 import type { DraftTeam } from "../../model/plan-wizard/plan-teams"
 import { usePlanWizardTutorial } from "./plan-wizard.tutorial"
 import { ReviewStep } from "./review-step"
@@ -383,9 +387,10 @@ export function PlanWizard({
           {t("planWizard.back")}
         </Button>
         {/* On a phone the summary gets its own row above Back / Create, so neither is cut off
-            (LE audit 2, W4; ui-style-guide rule 8). Review states the plan in its body, so the
-            footer doesn't repeat it there (LE audit 3, W9). */}
-        {isMobile && nextStep !== undefined ? (
+            (LE audit 2, W4; ui-style-guide rule 8). Review leaves it out unless the target is out
+            of reach (LE audit 3, W9). */}
+        {isMobile &&
+        showsFooterSummary(nextStep === undefined, planSummaryFacts(draft)) ? (
           <div
             className="order-first min-w-0 basis-full"
             data-testid="plan-wizard-footer-summary"

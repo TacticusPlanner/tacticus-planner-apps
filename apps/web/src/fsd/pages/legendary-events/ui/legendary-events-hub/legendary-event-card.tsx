@@ -19,7 +19,10 @@ import { useEventProjects } from "@/features/project-management"
 import { EntityIcon } from "@/shared/ui"
 
 import { EventTimingLines } from "../shared/event-timing-lines"
-import { hubCardPlan } from "../../model/legendary-events-hub/legendary-events-hub.view-model"
+import {
+  hubCardPlan,
+  hubCardTeamCount,
+} from "../../model/legendary-events-hub/legendary-events-hub.view-model"
 import type {
   HubCardRunStatus,
   HubCardViewModel,
@@ -192,11 +195,10 @@ function HubCardPlanLine({
   const plans = useLegendaryEventPlans()
   const projects = useEventProjects(eventId)
   const plan = hubCardPlan({
-    teams:
-      plans.status === "ready"
-        ? (plans.data.find((entry) => entry.eventId === eventId)?.teams
-            .length ?? 0)
-        : undefined,
+    teams: hubCardTeamCount(
+      plans.status === "ready" ? plans.data : undefined,
+      eventId
+    ),
     projects:
       projects.status === "ready"
         ? projects.projects.map(({ project }) => project.name)
@@ -207,12 +209,7 @@ function HubCardPlanLine({
   if (plan.kind === "prompt") {
     return (
       // Above the stretched name link, so it opens the wizard rather than the event page.
-      <Button
-        asChild
-        className="relative z-10 mt-1"
-        data-testid="legendary-event-card-plan"
-        size="sm"
-      >
+      <Button asChild className="relative z-10 mt-1" size="sm">
         <Link to={`/legendary-events/${eventId}/plan/edit?from=overview`}>
           <Sparkles aria-hidden="true" />
           {t("planWizard.open")}

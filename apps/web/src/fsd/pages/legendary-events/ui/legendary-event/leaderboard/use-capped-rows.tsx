@@ -7,22 +7,27 @@ import { Button } from "@workspace/ui/components/button"
  *  lane made the Teams tab ~12,000px tall (LE audit 3, T2). */
 const PHONE_ROWS = 10
 
-/** The first `PHONE_ROWS` rows with a "Show all N" button under them, until it is pressed. */
-export function useCappedRows<T>(rows: readonly T[]): {
+/** The first `PHONE_ROWS` rows with a "Show all N" button under them, until it is pressed. The
+ *  press holds only for the list it was made on: when `scope` changes (another lane, a search or
+ *  filter that changes the rows) the list is capped again, so the page never jumps back to every
+ *  card. */
+export function useCappedRows<T>(
+  rows: readonly T[],
+  scope: string
+): {
   shown: readonly T[]
   showAll: ReactNode
 } {
   const { t } = useTranslation("legendaryEvents")
-  const [expanded, setExpanded] = useState(false)
-  if (expanded || rows.length <= PHONE_ROWS)
+  const [expandedScope, setExpandedScope] = useState<string | null>(null)
+  if (expandedScope === scope || rows.length <= PHONE_ROWS)
     return { shown: rows, showAll: null }
   return {
     shown: rows.slice(0, PHONE_ROWS),
     showAll: (
       <Button
         className="w-full"
-        data-testid="leaderboard-show-all"
-        onClick={() => setExpanded(true)}
+        onClick={() => setExpandedScope(scope)}
         type="button"
         variant="outline"
       >

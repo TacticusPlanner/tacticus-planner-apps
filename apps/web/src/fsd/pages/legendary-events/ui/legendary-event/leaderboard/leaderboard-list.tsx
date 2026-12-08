@@ -48,7 +48,7 @@ export function LeaderboardList({
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
   const clearsText = useClearsText()
-  const { shown, showAll } = useCappedRows(rows)
+  const { shown, showAll } = useCappedRows(rows, `${laneId}:${rows.length}`)
 
   return (
     <div className="flex min-w-0 flex-col gap-2">

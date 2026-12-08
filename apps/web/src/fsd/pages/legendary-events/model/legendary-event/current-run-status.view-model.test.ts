@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   buildCurrentRunStatusModel,
+  goalsDonePoints,
   planGoalsNote,
 } from "./current-run-status.view-model"
 import {
@@ -141,5 +142,26 @@ describe("planGoalsNote", () => {
   it("skips a project whose goals are all done, and waits for the goals to load", () => {
     expect(planGoalsNote([project("a", 0)])).toBeNull()
     expect(planGoalsNote([project("a", null)])).toBeNull()
+  })
+})
+
+describe("goalsDonePoints", () => {
+  const withEnd = (end: number | null) => {
+    const model = buildCurrentRunStatusModel(syncedRunStatus, currentRunView())
+    return {
+      ...model,
+      rows: model.rows.map((row) =>
+        row.key === "points" ? { ...row, end } : row
+      ),
+    }
+  }
+
+  it("gives the goals-done end points when they differ from the synced ones", () => {
+    expect(goalsDonePoints(withEnd(16_356), withEnd(16_724))).toBe(16_724)
+  })
+
+  it("adds nothing when the goals change nothing or there is no figure", () => {
+    expect(goalsDonePoints(withEnd(16_356), withEnd(16_356))).toBeNull()
+    expect(goalsDonePoints(withEnd(16_356), withEnd(null))).toBeNull()
   })
 })

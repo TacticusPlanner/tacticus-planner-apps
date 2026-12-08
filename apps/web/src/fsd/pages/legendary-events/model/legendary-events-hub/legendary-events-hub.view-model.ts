@@ -184,3 +184,13 @@ export function hubCardPlan({
   }
   return prompt ? { kind: "prompt" } : { kind: "none" }
 }
+
+/** The event's stored plan's team count for its hub card: 0 without a stored plan, undefined while
+ *  the plans are unknown. */
+export function hubCardTeamCount(
+  plans: readonly { eventId: string; teams: readonly unknown[] }[] | undefined,
+  eventId: string
+): number | undefined {
+  if (!plans) return undefined
+  return plans.find((plan) => plan.eventId === eventId)?.teams.length ?? 0
+}

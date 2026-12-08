@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import { hubCardPlan } from "./legendary-events-hub.view-model"
+import {
+  hubCardPlan,
+  hubCardTeamCount,
+} from "./legendary-events-hub.view-model"
 
 describe("hubCardPlan", () => {
   it("names the first linked project and the team count once planned", () => {
@@ -30,5 +33,22 @@ describe("hubCardPlan", () => {
     expect(
       hubCardPlan({ teams: 2, projects: undefined, prompt: true })
     ).toEqual({ kind: "none" })
+  })
+})
+
+describe("hubCardTeamCount", () => {
+  const plans = [
+    { eventId: "astarLysander", teams: [1, 2, 3] },
+    { eventId: "tauFarsight", teams: [] },
+  ]
+
+  it("counts the event's stored plan's teams, 0 without a plan", () => {
+    expect(hubCardTeamCount(plans, "astarLysander")).toBe(3)
+    expect(hubCardTeamCount(plans, "tauFarsight")).toBe(0)
+    expect(hubCardTeamCount(plans, "votanUthar")).toBe(0)
+  })
+
+  it("is unknown while the plans are", () => {
+    expect(hubCardTeamCount(undefined, "astarLysander")).toBeUndefined()
   })
 })

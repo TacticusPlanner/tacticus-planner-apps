@@ -517,7 +517,10 @@ function CrossLaneList({
 }) {
   const { t } = useTranslation("legendaryEvents")
   const laneFigure = useLaneFigure(figure)
-  const { shown, showAll } = useCappedRows(rows)
+  const { shown, showAll } = useCappedRows(
+    rows,
+    `${laneIds.join()}:${rows.length}`
+  )
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <ul className="flex min-w-0 flex-col gap-2" data-testid="cross-lane-list">

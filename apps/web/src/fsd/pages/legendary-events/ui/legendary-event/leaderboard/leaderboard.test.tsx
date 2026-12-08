@@ -165,7 +165,7 @@ const units = () => rows().map((row) => row.dataset.unit)
 const search = () => screen.getByRole("searchbox", { name: "Search units" })
 /** Phones list the first 10 cards (audit 3 T2); a row past them is reached through Show all. */
 const row = (unit: string) => {
-  const showAll = screen.queryByTestId("leaderboard-show-all")
+  const showAll = screen.queryByRole("button", { name: /^Show all/ })
   if (showAll && rows().every((entry) => !(entry.dataset.unit === unit)))
     fireEvent.click(showAll)
   return rows().find((entry) => entry.dataset.unit === unit)!
@@ -258,12 +258,12 @@ describe("LeaderboardSection phone list cap", () => {
   it("lists the first 10 cards, then every card after Show all", () => {
     renderLeaderboard({ layout: "list" })
     expect(rows()).toHaveLength(10)
-    const showAll = screen.getByTestId("leaderboard-show-all")
+    const showAll = screen.getByRole("button", { name: /^Show all/ })
     const total = Number(showAll.textContent.replaceAll(/\D/g, ""))
     expect(total).toBeGreaterThan(10)
     fireEvent.click(showAll)
     expect(rows()).toHaveLength(total)
-    expect(screen.queryByTestId("leaderboard-show-all")).toBeNull()
+    expect(screen.queryByRole("button", { name: /^Show all/ })).toBeNull()
   })
 })
 

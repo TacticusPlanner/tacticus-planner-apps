@@ -663,6 +663,19 @@ describe("TeamCard", () => {
     expect(within(strip).getAllByTestId("team-card-objective")).toHaveLength(1)
   })
 
+  it("names the objectives no member covers in Details, the ones the strip shows faint (audit 3 T6)", () => {
+    renderCard(team({ objectiveIndexes: [0] }))
+    const strip = screen.getByRole("list", { name: "Objectives" })
+    const uncoveredCount =
+      teamLane.unitsRestrictions.length -
+      within(strip).getAllByTestId("team-card-objective").length
+    const line = screen.getByTestId("team-card-uncovered")
+    expect(line).toHaveTextContent(/^Doesn't cover: /)
+    expect(
+      line.textContent.replace("Doesn't cover: ", "").split(", ")
+    ).toHaveLength(uncoveredCount)
+  })
+
   it("shows the depth as a bar with its headline and hides the stepper until Edit", async () => {
     const user = userEvent.setup()
     renderCard(team())

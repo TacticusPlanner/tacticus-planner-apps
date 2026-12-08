@@ -374,3 +374,12 @@ export function masterTableFilterCount(
     defaults.some((eventId) => !selected.has(eventId))
   return (state.unitSet === "all" ? 0 : 1) + (eventsChanged ? 1 : 0)
 }
+
+/** The sort the table shows: an event collapsed to "No teams" has no figures to sort by and no
+ *  header that could show it, so a sort on one falls back to the total (LE audit 3, M3). */
+export function shownMasterTableSort(
+  sort: string | null,
+  noTeamEventIds: readonly string[]
+): string | null {
+  return sort !== null && noTeamEventIds.includes(sort) ? null : sort
+}

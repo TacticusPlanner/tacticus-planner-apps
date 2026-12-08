@@ -212,7 +212,7 @@ describe("ProgressSection", () => {
     // Battles 4, 8 and 9 are complete; battle 1 isn't, so nothing is folded (LE audit 3, R6).
     expect(order).toEqual(Array.from({ length: 18 }, (_, index) => index + 1))
     expect(
-      within(lane("alpha")).queryByTestId("progress-cleared-toggle")
+      within(lane("alpha")).queryByRole("button", { name: /^Battles? 1/ })
     ).toBeNull()
     expect(rowsIn("alpha")[3]).toHaveClass("text-muted-foreground")
     expect(rowsIn("alpha")[0]).not.toHaveClass("text-muted-foreground")
@@ -222,9 +222,9 @@ describe("ProgressSection", () => {
     "folds the cleared battles from battle 1 behind one row (%s)",
     async (layout) => {
       renderProgress(leadingClearedEntry, layout)
-      const toggle = within(lane("alpha")).getByTestId(
-        "progress-cleared-toggle"
-      )
+      const toggle = within(lane("alpha")).getByRole("button", {
+        name: /^Battles 1–2 cleared/,
+      })
       expect(toggle).toHaveTextContent("Battles 1–2 cleared")
       expect(toggle).toHaveAttribute("aria-expanded", "false")
       const battlesShown = () =>

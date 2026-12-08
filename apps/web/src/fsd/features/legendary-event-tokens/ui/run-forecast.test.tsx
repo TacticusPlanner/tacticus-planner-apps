@@ -84,6 +84,39 @@ describe("RunForecastSection", () => {
     )
   })
 
+  it.each([
+    [
+      false,
+      "By the end of run 3: 6,136 points · 5 stars reached · Blue star 200 shards short",
+    ],
+    [
+      true,
+      "By the end of the next run: 6,136 points · 5 stars reached · Blue star 200 shards short",
+    ],
+  ])(
+    "leads with the step reached before the one it falls short of (audit 3 W1, unknown run %s)",
+    (unknownRun, header) => {
+      const view = buildTokenPlanView(workedViewInput())
+      if (view.kind !== "ready" || !view.forecast) throw new Error("not ready")
+      const runs = view.forecast.runs.map((run, index, all) =>
+        index === all.length - 1
+          ? {
+              ...run,
+              tokensUsed: 5,
+              next: { ...run.next, step: "blueStar" } as typeof run.next,
+              shardsMissing: 200,
+              supply: { ...run.supply, unknownRun },
+            }
+          : run
+      )
+      renderForecast({ ...view, forecast: { ...view.forecast, runs } })
+
+      expect(screen.getByTestId("run-forecast-header")).toHaveTextContent(
+        header
+      )
+    }
+  )
+
   it("shows a block per run, Done with no repeat word, and the leftover line linking to Alpha", () => {
     renderForecast(buildTokenPlanView(workedViewInput()))
     expand()

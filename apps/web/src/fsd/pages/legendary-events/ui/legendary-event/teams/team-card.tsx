@@ -63,6 +63,7 @@ import type {
   DepthTone,
 } from "../../../model/legendary-event/teams/team-depth-bar"
 import type { TeamCardViewModel } from "../../../model/legendary-event/teams/teams.view-model"
+import { uncoveredObjectives } from "../../../model/legendary-event/teams/teams.view-model"
 
 const FULL_TEAM = 5
 
@@ -347,11 +348,10 @@ function UncoveredObjectives({
 }) {
   const { t } = useTranslation("legendaryEvents")
   const objectiveLabel = useObjectiveLabel()
-  const covered = new Set(card.coverage.map((entry) => entry.index))
-  const uncovered = lane.unitsRestrictions
-    .filter((objective) => !covered.has(objective.index))
-    .toSorted((a, b) => a.index - b.index)
-    .map((objective) => objectiveLabel(objective).label)
+  const uncovered = uncoveredObjectives(
+    card.coverage,
+    lane.unitsRestrictions
+  ).map((objective) => objectiveLabel(objective).label)
   if (uncovered.length === 0) return null
   return (
     <span

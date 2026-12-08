@@ -557,7 +557,7 @@ describe("CrossLaneLeaderboard", () => {
       )
       const openDanteMenu = async () => {
         // Phones list 10 cards before Show all (audit 3 T2).
-        const showAll = screen.queryByTestId("leaderboard-show-all")
+        const showAll = screen.queryByRole("button", { name: /^Show all/ })
         if (showAll) fireEvent.click(showAll)
         const dantes = screen
           .getAllByTestId("leaderboard-row")

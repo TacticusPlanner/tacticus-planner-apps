@@ -18,7 +18,10 @@ import type { AscensionStep } from "@/entities/legendary-event"
 import { formatEventCountdown, numberFormat } from "@/shared/lib"
 import { EntityIcon, IconLine } from "@/shared/ui"
 
-import { buildCurrentRunStatusModel } from "../../model/legendary-event/current-run-status.view-model"
+import {
+  buildCurrentRunStatusModel,
+  goalsDonePoints,
+} from "../../model/legendary-event/current-run-status.view-model"
 import type {
   RunStatusCountsOn,
   RunStatusGoal,
@@ -67,7 +70,7 @@ export function CurrentRunStatus({
   const model = buildCurrentRunStatusModel(runStatus, view)
   const goalsPoints =
     planned && goalsNote && goalsView?.kind === "ready"
-      ? withGoalsPoints(model, buildCurrentRunStatusModel(runStatus, goalsView))
+      ? goalsDonePoints(model, buildCurrentRunStatusModel(runStatus, goalsView))
       : null
   const { tokens } = model
   const tokensText = tokens
@@ -280,16 +283,6 @@ export function CurrentRunStatus({
 }
 
 /** The end-of-run points with the plan's goals done, when they differ from the synced forecast. */
-function withGoalsPoints(
-  synced: ReturnType<typeof buildCurrentRunStatusModel>,
-  goals: ReturnType<typeof buildCurrentRunStatusModel>
-): number | null {
-  const end = (model: typeof synced) =>
-    model.rows.find((row) => row.key === "points")?.end ?? null
-  const withGoals = end(goals)
-  return withGoals !== null && withGoals !== end(synced) ? withGoals : null
-}
-
 function RowIcon({ resource }: { resource: LegendaryEventResource | null }) {
   if (resource === null) {
     return <Coins aria-hidden="true" className="size-icon shrink-0" />

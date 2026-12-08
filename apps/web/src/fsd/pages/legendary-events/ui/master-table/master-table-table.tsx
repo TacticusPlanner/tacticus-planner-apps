@@ -63,8 +63,9 @@ export function MasterTableTable({
     label: React.ReactNode,
     testId: string
   ) => (
+    // Sorts like its Points sub-header, which alone shows the sort (arrow and aria-sort), since
+    // that column holds the sorted values: one sort is announced once.
     <th
-      aria-sort={sort === key ? "descending" : "none"}
       className="border-b border-l px-3 py-2 text-left font-medium"
       colSpan={2}
       scope="colgroup"
@@ -75,9 +76,6 @@ export function MasterTableTable({
         onClick={() => onSortChange(key)}
       >
         {label}
-        {sort === key ? (
-          <ArrowDown aria-hidden="true" className="size-icon-sm" />
-        ) : null}
       </Pressable>
     </th>
   )
@@ -123,6 +121,7 @@ export function MasterTableTable({
             {[null, ...shownEventIds].map((eventId) => (
               <SubHeaders
                 detailLabel={detailLabel}
+                eventKey={eventId ?? "total"}
                 key={eventId ?? "total"}
                 onSort={() => onSortChange(eventId)}
                 sorted={sort === eventId}
@@ -269,10 +268,12 @@ function NoTeamsHeader({ eventId, name }: { eventId: string; name: string }) {
 /** Points (sorting by the group, as its header does: LE audit 3, M3) and the detail column. */
 function SubHeaders({
   detailLabel,
+  eventKey,
   onSort,
   sorted,
 }: {
   detailLabel: string
+  eventKey: string
   onSort: () => void
   sorted: boolean
 }) {
@@ -282,6 +283,7 @@ function SubHeaders({
       <th
         aria-sort={sorted ? "descending" : "none"}
         className="border-b border-l px-3 py-1 text-right font-normal"
+        data-event={eventKey}
         scope="col"
       >
         <Pressable

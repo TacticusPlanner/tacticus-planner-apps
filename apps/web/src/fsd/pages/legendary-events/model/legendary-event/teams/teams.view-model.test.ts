@@ -10,6 +10,7 @@ import { utharEvent } from "@/test/fixtures/legendary-events"
 import { unitPowerContextFixture } from "@/test/fixtures/unit-power"
 
 import {
+  uncoveredObjectives,
   buildTeamCardViewModel,
   buildTeamsSectionState,
   rosterMap,
@@ -225,5 +226,18 @@ describe("buildTeamCardViewModel team power (spec worked examples)", () => {
       teamPower: null,
       teamPowerStatus: "unavailable",
     })
+  })
+})
+
+describe("uncoveredObjectives", () => {
+  it("lists the objectives no member covers, in objective order", () => {
+    const objectives = [{ index: 3 }, { index: 1 }, { index: 2 }, { index: 0 }]
+    expect(
+      uncoveredObjectives([{ index: 1 }, { index: 0 }], objectives)
+    ).toEqual([{ index: 2 }, { index: 3 }])
+  })
+
+  it("is empty when every objective is covered", () => {
+    expect(uncoveredObjectives([{ index: 0 }], [{ index: 0 }])).toEqual([])
   })
 })

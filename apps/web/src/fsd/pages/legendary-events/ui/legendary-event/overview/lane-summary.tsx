@@ -61,11 +61,7 @@ export function LaneSummary({
           {t("laneSummary.title")}
         </h2>
         {/* What the objective badges and the reach line mean (LE audit 3, O3). */}
-        <InfoPopover
-          className="shrink-0"
-          data-testid="lane-summary-info"
-          label={t("laneSummary.info.label")}
-        >
+        <InfoPopover className="shrink-0" label={t("laneSummary.info.label")}>
           <p>{t("laneSummary.info.objectives")}</p>
           <p>{t("laneSummary.info.badges")}</p>
           <p>{t("laneSummary.info.reach")}</p>

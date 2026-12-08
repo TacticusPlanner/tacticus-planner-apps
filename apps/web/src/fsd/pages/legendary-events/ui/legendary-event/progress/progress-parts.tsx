@@ -300,7 +300,6 @@ export function ClearedBattlesToggle({
     <Button
       aria-expanded={expanded}
       className="w-full justify-start text-muted-foreground"
-      data-testid="progress-cleared-toggle"
       onClick={onToggle}
       size="sm"
       type="button"

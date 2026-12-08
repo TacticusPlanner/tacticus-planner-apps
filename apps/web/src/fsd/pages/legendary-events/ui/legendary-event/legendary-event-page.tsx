@@ -305,18 +305,9 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
   const tokenPlan = useTokenPlan(tokenPlanArgs)
   // The forecast once the event units' goals are done, for Run status's second figure (LE audit 3,
   // W3: the wizard promises the goals-done figure, the page counts the synced roster).
-  const goalsEstimates = useMemo(
-    () =>
-      eventData && previewAvailability === "ready" && preview !== undefined
-        ? buildClearEstimates({
-            event: eventData,
-            config: clearEstimateConfig,
-            battles,
-            roster: preview.roster,
-          })
-        : undefined,
-    [eventData, previewAvailability, preview, clearEstimateConfig, battles]
-  )
+  // Same roster as the goals preview, so its estimates are reused once the preview is ready.
+  const goalsEstimates =
+    previewAvailability === "ready" ? previewEstimates : undefined
   const goalsTokenPlan = useTokenPlan({
     ...tokenPlanArgs,
     event: goalsEstimates ? eventData : undefined,
