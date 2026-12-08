@@ -41,9 +41,8 @@
     "currency": "{{value}} de moneda disponible",
     "chests": "{{value}} cofres reclamados",
     "shards": "{{value}} fragmentos",
-    "milestone": "{{points}} puntos para el hito {{milestone}} (+{{currency}} de moneda)",
-    "noMilestone": "—",
-    "milestoneLabel": "Siguiente hito",
+    "milestone": "Hito {{milestone}} · faltan {{points}} puntos · +{{currency}} de moneda",
+    "noMilestone": "No quedan hitos",
     "noEntry": "Todavía no hay progreso sincronizado para este evento.",
     "syncedUnavailable": "Datos sincronizados no disponibles",
     "syncedAgo": "Sincronizado {{when}}",
@@ -720,7 +719,8 @@
     "clearsEstimate": "~{{depth}}",
     "clearsNone": "—",
     "clearsPending": "–",
-    "clearsLoading": "Estimando batallas…"
+    "clearsLoading": "Estimando batallas…",
+    "label": "Sobre las estimaciones"
   },
   "goalsPreview": {
     "switch": "Vista de objetivos",
@@ -1418,5 +1418,14 @@
     "copied": "Imagen copiada",
     "tapAgain": "La imagen está lista. Vuelve a tocar Compartir.",
     "failed": "No se pudo crear la imagen. Inténtalo de nuevo."
+  },
+  "actions": {
+    "more": "Más acciones"
+  },
+  "planTab": {
+    "empty": {
+      "title": "Aún no hay equipos",
+      "description": "Planifica este evento para obtener equipos, un plan de fichas y las mejoras que suman puntos."
+    }
   }
 }

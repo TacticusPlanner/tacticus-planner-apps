@@ -1,5 +1,9 @@
 import { useCallback, useContext, useMemo } from "react"
 import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
+import { Link } from "react-router"
+import { Sparkles } from "lucide-react"
+import { Button } from "@workspace/ui/components/button"
 
 import { UpgradeImpactSection } from "@/features/legendary-event-goals"
 import {
@@ -19,16 +23,14 @@ import {
   eventUnitChipData,
 } from "@/entities/legendary-event"
 import { storedPreference } from "@/shared/lib"
+import { EmptyState } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
 import { BattleInfoHost } from "./battles/battle-info-host"
 import { firstOpenBattleIndex } from "../../model/legendary-event/battles/battle-info-target"
-import { BattlesLaneSelect } from "./battles/battles-lane-select"
-import { BattlesSection } from "./battles/battles-section"
 import { EstimatesDisclaimer } from "./estimates-disclaimer"
 import { HowPointsDisclosure, LaneOverviewFigures } from "./lane-overview"
 import { LeaderboardSection } from "./leaderboard/leaderboard-section"
-import { LegendaryEventHeader } from "./legendary-event-header"
 import type {
   LegendaryEventPageViewModel,
   LegendaryEventTab,
@@ -43,8 +45,8 @@ import { ProgressSection } from "./progress/progress-section"
 import { CurrentRunStatus } from "./current-run-status"
 import { RewardOutlook } from "./reward-outlook"
 import { RunStatusCard } from "./run-status-card"
+import { RunStatusLine } from "./run-status-line"
 import { hasShareImageContent } from "../../model/legendary-event/share/share-image.view-model"
-import { ShareImageButton } from "./share/share-image-dialog"
 import { TeamEditorHost } from "./teams/team-editor-host"
 import { TeamsSection } from "./teams/teams-section"
 import { rosterMap } from "../../model/legendary-event/teams/teams.view-model"
@@ -89,6 +91,7 @@ function LegendaryEventPageBody({
   const { selectedTab, lanes, tokens } = props
   const shown = lanes.shown
   const unitName = useUnitName()
+  const { t } = useTranslation("legendaryEvents")
   const openBattleInfo = useContext(BattleInfoContext)
   const teamsState = props.teams.state
   const openTeamEditor = props.teamEditor.openTeamEditor
@@ -107,7 +110,10 @@ function LegendaryEventPageBody({
   }, [syncedRoster])
   const laneSelector = <LaneSelector isMobile={isMobile} lanes={lanes} />
   const leaderboardLayout = isMobile ? "list" : "table"
-  const laneBattles = props.battles[props.battlesLane.laneId]
+  const canPlan =
+    props.runInputs.enabled && props.lifecycle.state !== "archived"
+  const noTeams =
+    teamsState.kind === "ready" && teamsState.plan.teams.length === 0
   // Before run 1 (or between runs) the next run's missions are the ones to tick.
   const missionRun =
     props.runInputs.runs.currentRun ?? props.runInputs.runs.nextRun
@@ -126,14 +132,13 @@ function LegendaryEventPageBody({
       data-testid="legendary-event-page"
       id="le-event"
     >
-      <LegendaryEventHeader {...props} actions={<HeaderActions {...props} />} />
+      <ActionRow {...props} />
       <LegendaryEventTabs
         isMobile={isMobile}
         lifecycle={props.lifecycle.state}
         onSelectTab={props.onSelectTab}
         selectedTab={selectedTab}
       />
-      <EstimatesDisclaimer />
       {selectedTab === "overview" ? (
         <TabPanel tab="overview">
           <RunStatusCard
@@ -161,26 +166,6 @@ function LegendaryEventPageBody({
             potentials={props.potentials}
             progressGrid={props.progressGrid}
           />
-          {isMobile ? (
-            <CrossLaneLeaderboard
-              event={props.event}
-              layout="list"
-              // Every lane's chips show here, so every lane's selection filters.
-              leaderboard={{
-                ...props.leaderboard,
-                selectedObjectives: props.allLanesObjectives.selected,
-                onSelectedObjectivesChange: props.allLanesObjectives.onChange,
-              }}
-              progressGrid={props.progressGrid}
-              whatIf={
-                tokens.view.kind === "ready" &&
-                props.runStatus.kind === "synced" &&
-                props.lifecycle.state !== "archived"
-                  ? props.whatIf
-                  : undefined
-              }
-            />
-          ) : null}
           {props.runInputs.enabled ? (
             <PlanNotesCard eventId={props.event.id} />
           ) : null}
@@ -243,6 +228,7 @@ function LegendaryEventPageBody({
           ) : (
             <CrossLaneLeaderboard
               event={props.event}
+              laneIds={shown}
               layout={leaderboardLayout}
               leaderboard={props.leaderboard}
               progressGrid={props.progressGrid}
@@ -252,82 +238,92 @@ function LegendaryEventPageBody({
       ) : null}
       {selectedTab === "plan" ? (
         <TabPanel tab="plan">
-          <RunForecastSection
-            runInputs={
-              props.runInputs.enabled
-                ? (run) => (
-                    <RunInputsInline
-                      event={props.event}
-                      run={run.run}
-                      runs={props.runInputs.runs}
-                      touch={isMobile}
-                    />
-                  )
-                : undefined
-            }
-            eventId={props.event.id}
-            isMobile={isMobile}
-            onOpenTeams={tokens.onOpenTeams}
-            view={tokens.view}
-          />
-          {props.upgradeImpact
-            ? LEGENDARY_EVENT_LANE_IDS.map((laneId) => {
-                const state = props.upgradeImpact?.byLane[laneId]
-                return state && props.upgradeImpact ? (
-                  <UpgradeImpactSection
-                    eventId={props.event.id}
-                    goalTargets={props.upgradeImpact.goalTargets}
-                    key={laneId}
-                    laneId={laneId}
-                    layout={leaderboardLayout}
-                    nameOf={(unitId) => unitName("Character", unitId)}
-                    showLane
-                    state={state}
-                    teamName={props.upgradeImpact.teamName}
-                  />
-                ) : null
-              })
-            : null}
-          <TokenPlanList
-            chipOf={chipOf}
-            defaultOpen
-            event={props.event}
-            eventId={props.event.id}
-            isMobile={isMobile}
-            onOpenTeam={teamsState.kind === "ready" ? openTeam : undefined}
-            openPreference={PLAN_TOKEN_PLAN_OPEN}
-            missionsInput={
-              props.runInputs.enabled
-                ? (run) => (
-                    <RunMissionsQuickInput
-                      defaultOpen={false}
-                      event={props.event}
-                      run={run}
-                      touch={isMobile}
-                    />
-                  )
-                : undefined
-            }
-            view={tokens.view}
-          />
-          {laneBattles ? (
-            <BattlesSection
-              battles={laneBattles}
-              isMobile={isMobile}
-              laneId={props.battlesLane.laneId}
-              lanePicker={
-                <BattlesLaneSelect
-                  isMobile={isMobile}
-                  laneId={props.battlesLane.laneId}
-                  onChange={props.battlesLane.onChange}
-                />
+          {noTeams ? (
+            <EmptyState
+              actions={
+                canPlan ? (
+                  <Button asChild variant="outline">
+                    <Link
+                      data-testid="plan-tab-empty-plan"
+                      to={`/legendary-events/${props.event.id}/plan/edit?from=plan`}
+                    >
+                      <Sparkles aria-hidden="true" />
+                      {t("planWizard.open")}
+                    </Link>
+                  </Button>
+                ) : undefined
               }
+              description={t("planTab.empty.description")}
+              testId="plan-tab-empty"
+              title={t("planTab.empty.title")}
             />
-          ) : null}
+          ) : (
+            <>
+              <RunForecastSection
+                runInputs={
+                  props.runInputs.enabled
+                    ? (run) => (
+                        <RunInputsInline
+                          event={props.event}
+                          run={run.run}
+                          runs={props.runInputs.runs}
+                          touch={isMobile}
+                        />
+                      )
+                    : undefined
+                }
+                eventId={props.event.id}
+                isMobile={isMobile}
+                onOpenTeams={tokens.onOpenTeams}
+                view={tokens.view}
+              />
+              {props.upgradeImpact
+                ? LEGENDARY_EVENT_LANE_IDS.map((laneId) => {
+                    const state = props.upgradeImpact?.byLane[laneId]
+                    return state && props.upgradeImpact ? (
+                      <UpgradeImpactSection
+                        eventId={props.event.id}
+                        goalTargets={props.upgradeImpact.goalTargets}
+                        key={laneId}
+                        laneId={laneId}
+                        layout={leaderboardLayout}
+                        nameOf={(unitId) => unitName("Character", unitId)}
+                        showLane
+                        state={state}
+                        teamName={props.upgradeImpact.teamName}
+                      />
+                    ) : null
+                  })
+                : null}
+              <TokenPlanList
+                chipOf={chipOf}
+                defaultOpen
+                event={props.event}
+                eventId={props.event.id}
+                isMobile={isMobile}
+                onOpenTeam={teamsState.kind === "ready" ? openTeam : undefined}
+                openPreference={PLAN_TOKEN_PLAN_OPEN}
+                missionsInput={
+                  props.runInputs.enabled
+                    ? (run) => (
+                        <RunMissionsQuickInput
+                          defaultOpen={false}
+                          event={props.event}
+                          run={run}
+                          touch={isMobile}
+                        />
+                      )
+                    : undefined
+                }
+                view={tokens.view}
+              />
+            </>
+          )}
         </TabPanel>
       ) : null}
       {selectedTab === "run" ? (
         <TabPanel tab="run">
+          {laneSelector}
           <NextTokenCard
             chipOf={chipOf}
             event={props.event}
@@ -342,18 +338,14 @@ function LegendaryEventPageBody({
             onViewPlan={props.onViewPlan}
             view={tokens.view}
           />
-          <RunStatusCard
-            {...props}
-            current={(runStatus) => (
-              <CurrentRunStatus
-                nowMs={props.nowMs}
-                runStatus={runStatus}
-                view={tokens.view}
-              />
-            )}
+          <RunStatusLine
+            event={props.event}
             isMobile={isMobile}
+            nowMs={props.nowMs}
+            onOpenOverview={() => props.onSelectTab("overview")}
+            runInputs={props.runInputs}
+            runStatus={props.runStatus}
           />
-          {laneSelector}
           <ProgressSection
             event={props.event}
             laneIds={shown}
@@ -381,22 +373,25 @@ function LegendaryEventPageBody({
   )
 }
 
-/** The header row's actions: Share image once there is progress or a team to show, then the
- *  plan entry. */
-function HeaderActions(props: LegendaryEventPageViewModel) {
+/** The one row above the tabs (audit E1, E4): the estimates note behind an info button at the
+ *  left, the plan wizard button and the "More actions" menu (Share image, projects) at the right. */
+function ActionRow(props: LegendaryEventPageViewModel) {
   const teams = props.teams.state
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      {hasShareImageContent(props.progressGrid, teams) ? (
-        <ShareImageButton
-          event={props.event}
-          name={props.name}
-          progressGrid={props.progressGrid}
-          teams={props.teams}
-        />
-      ) : null}
+    <div className="flex items-center justify-between gap-2">
+      <EstimatesDisclaimer />
       <LegendaryEventPlanEntry
         eventId={props.event.id}
+        share={
+          hasShareImageContent(props.progressGrid, teams)
+            ? {
+                event: props.event,
+                name: props.name,
+                progressGrid: props.progressGrid,
+                teams: props.teams,
+              }
+            : undefined
+        }
         showButton={
           props.runInputs.enabled && props.lifecycle.state !== "archived"
         }

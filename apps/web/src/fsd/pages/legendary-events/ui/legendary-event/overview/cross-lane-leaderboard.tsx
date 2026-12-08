@@ -37,8 +37,6 @@ import type { LeaderboardAddToTeam } from "../leaderboard/leaderboard-parts"
 import {
   crossLaneLeaderboardBody,
   leaderboardFigure,
-  mergeShownObjectiveSelection,
-  shownObjectiveSelection,
   shownTeamUnitIds,
   useLeaderboardUnitName,
   useObjectiveChips,
@@ -57,8 +55,6 @@ import type {
   CrossLaneSort,
   CrossLaneSortKey,
 } from "../../../model/legendary-event/overview/cross-lane-sort"
-import { LeaderboardLanePicker } from "./leaderboard-lane-picker"
-import { useLeaderboardLanes } from "../../../model/legendary-event/overview/use-leaderboard-lanes"
 import { clearLeaderboardFilters } from "../../../model/legendary-event/leaderboard/leaderboard-filters"
 import {
   crossLaneLeaderboardCsv,
@@ -69,8 +65,8 @@ import {
 /**
  * The cross-lane Eligibility leaderboard (spec: one eligibility leaderboard on Teams): one row per
  * unit allowed on at least one of its lanes with each lane's figure ("—" where a lane disallows
- * it), each under that lane's objective indicators, ordered by their sum. Its lanes come from its
- * own multi-select (every lane by default, remembered apart from the page's lane switches). The
+ * it), each under that lane's objective indicators, ordered by their sum. Its lanes are the page's
+ * shown lanes (one lane control for the page, audit X1). The
  * table's Progression, Rank and lane columns sort on a header press. Shares the controls bar and
  * its state with the lane leaderboards; the chips are grouped per lane.
  */
@@ -79,21 +75,25 @@ export function CrossLaneLeaderboard({
   leaderboard: state,
   progressGrid,
   layout,
+  laneIds,
 }: {
   event: LegendaryEvent
   leaderboard: LeaderboardViewModel
   progressGrid: ProgressGridViewModel
   layout: "table" | "list"
+  /** The page's shown lanes. */
+  laneIds: readonly LegendaryEventLaneId[]
 }) {
-  const lanes = useLeaderboardLanes()
-  const laneIds = lanes.laneIds
-  const [sort, setSort] = useState<CrossLaneSort | null>(null)
-  const leaderboard = withPickerLaneSelection(event, laneIds, state)
-  const onLaneToggle = (laneId: LegendaryEventLaneId, shown: boolean) => {
-    // A hidden lane's column can't show its sort.
-    if (!shown && sort?.key === laneId) setSort(null)
-    lanes.onToggle(laneId, shown)
-  }
+  const [pickedSort, setSort] = useState<CrossLaneSort | null>(null)
+  // A hidden lane's column can't show its sort.
+  const sort =
+    pickedSort &&
+    pickedSort.key !== "progression" &&
+    pickedSort.key !== "rank" &&
+    !laneIds.includes(pickedSort.key)
+      ? null
+      : pickedSort
+  const leaderboard = state
   const { t, i18n } = useTranslation("legendaryEvents")
   const nameOf = useLeaderboardUnitName()
   const searchNamesOf = useUnitSearchNames()
@@ -209,9 +209,6 @@ export function CrossLaneLeaderboard({
       <LeaderboardControls
         goals={leaderboard.goals}
         groups={groups}
-        leading={
-          <LeaderboardLanePicker laneIds={laneIds} onToggle={onLaneToggle} />
-        }
         onCopyCsv={onCopyCsv}
         progressAvailable={!ready || leaderboard.progressAvailable}
         rosterAvailable={!ready || rosterAvailable}
@@ -220,26 +217,6 @@ export function CrossLaneLeaderboard({
       {body}
     </section>
   )
-}
-
-/** The objective chips of the picker's lanes filter (a lane the picker hides keeps its picks for
- *  when it's shown again), rather than the page's lane switches. */
-function withPickerLaneSelection(
-  event: LegendaryEvent,
-  laneIds: readonly LegendaryEventLaneId[],
-  leaderboard: LeaderboardViewModel
-): LeaderboardViewModel {
-  const all = leaderboard.allSelectedObjectives
-  const update = leaderboard.onAllSelectedObjectivesChange
-  if (!all || !update) return leaderboard
-  return {
-    ...leaderboard,
-    selectedObjectives: shownObjectiveSelection(event, laneIds, all),
-    onSelectedObjectivesChange: (next) =>
-      update((current) =>
-        mergeShownObjectiveSelection(event, laneIds, current, next)
-      ),
-  }
 }
 
 /** Add to new team on the Overview (design D5): one item per lane allowing the unit, in lane

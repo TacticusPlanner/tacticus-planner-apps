@@ -42,7 +42,6 @@ import { useTourPageSteps } from "@/shared/tour"
 import { useUnitName } from "@/shared/unit-name"
 import { useUnitPowerContext } from "@/shared/unit-power"
 
-import { useBattlesSection } from "../../model/legendary-event/battles/use-battles-section"
 import { LegendaryEventPageView } from "./legendary-event-page-view"
 import {
   buildClearEstimates,
@@ -62,7 +61,6 @@ import {
   mergeShownObjectiveSelection,
   shownObjectiveSelection,
 } from "../../model/legendary-event/leaderboard/leaderboard.view-model"
-import { useBattlesLane } from "../../model/legendary-event/use-battles-lane"
 import { useLaneJump } from "./use-lane-jump"
 import { useLaneSelection } from "../../model/legendary-event/use-lane-selection"
 import { useLanePotentials } from "../../model/legendary-event/use-lane-potentials"
@@ -123,15 +121,8 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     setPinnedDefaultTab(liveDefaultTab)
   }
   const defaultTab = pinnedDefaultTab ?? liveDefaultTab ?? "overview"
-  const [battlesLane, setBattlesLane] = useBattlesLane()
-  const {
-    selectedTab,
-    selectTab,
-    jumpToLane,
-    openTeams,
-    viewPlan,
-    viewBattles,
-  } = useLaneJump(defaultTab, lanes, setBattlesLane)
+  const { selectedTab, selectTab, jumpToLane, openTeams, viewPlan } =
+    useLaneJump(defaultTab, lanes)
   // Shared by every view of the leaderboard; discarded when the page unmounts.
   const [leaderboardQuery, setLeaderboardQuery] = useState("")
   const [onlyUnlocked, setOnlyUnlocked] = useState(false)
@@ -282,16 +273,6 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     initialRarityOf,
   })
   const impactTeamName = useImpactTeamName(eventData, plan.query.data)
-  const battlesLanes = useMemo(
-    () => (selectedTab === "plan" ? [battlesLane] : NO_LANES),
-    [selectedTab, battlesLane]
-  )
-  const battlesSection = useBattlesSection({
-    event: eventData,
-    battlesRead,
-    progressGrid,
-    laneIds: battlesLanes,
-  })
   const progressObservedAtMs =
     syncTimes.status === "ready" ? syncTimes.data.progressObservedAtMs : null
   const missionsSource = useTokenMissionsSource(
@@ -587,8 +568,6 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
       lanes,
       onJumpToLane: jumpToLane,
       onViewPlan: viewPlan,
-      onViewBattles: viewBattles,
-      battlesLane: { laneId: battlesLane, onChange: setBattlesLane },
       leaderboard: {
         ...(previewLeaderboardRows ?? leaderboardRows),
         query: leaderboardQuery,
@@ -610,8 +589,6 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
           setSelectedObjectives((current) =>
             mergeShownObjectiveSelection(eventData, lanes.shown, current, next)
           ),
-        allSelectedObjectives: selectedObjectives,
-        onAllSelectedObjectivesChange: setSelectedObjectives,
         clears:
           previewOn && previewEstimates ? previewEstimates : clearEstimates,
         onAddToTeam: teamsState.kind === "ready" ? addToTeam : undefined,
@@ -623,10 +600,6 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
           badgeLines: goalLines,
           onCreateGoal: createGoalFromRow,
         },
-      },
-      allLanesObjectives: {
-        selected: selectedObjectives,
-        onChange: setSelectedObjectives,
       },
       progressGrid,
       marks: {
@@ -665,7 +638,6 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
             teamName: impactTeamName,
           }
         : null,
-      battles: battlesSection,
       battlesRead,
       potentials,
       eventBoard: { units, roster: syncedRoster },
@@ -686,9 +658,6 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     lanes,
     jumpToLane,
     viewPlan,
-    viewBattles,
-    battlesLane,
-    setBattlesLane,
     previewLeaderboardRows,
     leaderboardRows,
     leaderboardQuery,
@@ -729,7 +698,6 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     upgradeImpact,
     goalTargetsByUnit,
     impactTeamName,
-    battlesSection,
     battlesRead,
     potentials,
     units,

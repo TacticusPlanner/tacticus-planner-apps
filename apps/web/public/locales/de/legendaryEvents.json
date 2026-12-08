@@ -41,9 +41,8 @@
     "currency": "{{value}} Währung vorhanden",
     "chests": "{{value}} Truhen beansprucht",
     "shards": "{{value}} Splitter",
-    "milestone": "Noch {{points}} Punkte bis Meilenstein {{milestone}} (+{{currency}} Währung)",
-    "noMilestone": "—",
-    "milestoneLabel": "Nächster Meilenstein",
+    "milestone": "Meilenstein {{milestone}} · noch {{points}} Punkte · +{{currency}} Währung",
+    "noMilestone": "Keine Meilensteine mehr",
     "noEntry": "Für dieses Event gibt es noch keinen synchronisierten Fortschritt.",
     "syncedUnavailable": "Synchronisierte Daten nicht verfügbar",
     "syncedAgo": "Synchronisiert {{when}}",
@@ -720,7 +719,8 @@
     "clearsEstimate": "~{{depth}}",
     "clearsNone": "—",
     "clearsPending": "–",
-    "clearsLoading": "Kämpfe werden geschätzt…"
+    "clearsLoading": "Kämpfe werden geschätzt…",
+    "label": "Zu den Schätzungen"
   },
   "goalsPreview": {
     "switch": "Zielvorschau",
@@ -1418,5 +1418,14 @@
     "copied": "Bild kopiert",
     "tapAgain": "Das Bild ist bereit. Tippe erneut auf Teilen.",
     "failed": "Das Bild konnte nicht erstellt werden. Versuche es erneut."
+  },
+  "actions": {
+    "more": "Weitere Aktionen"
+  },
+  "planTab": {
+    "empty": {
+      "title": "Noch keine Teams",
+      "description": "Plane dieses Event, um Teams, einen Token-Plan und die Upgrades zu erhalten, die Punkte bringen."
+    }
   }
 }

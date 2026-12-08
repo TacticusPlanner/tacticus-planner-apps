@@ -855,8 +855,8 @@
       "activeEventDescription": "Aktives Legendäres Event mit deinem synchronisierten Fortschritt",
       "upcomingEventDescription": "Bevorstehendes Legendäres Event",
       "archivedEventDescription": "Vergangenes Legendäres Event mit deinem synchronisierten Fortschritt",
-      "runStartsOn": "Beginnt am {{date}}",
-      "runEndsOn": "Endet am {{date}}"
+      "runStartsOn": "Beginnt am {{date}} · in {{when}}",
+      "runEndsOn": "Endet am {{date}} · in {{when}}"
     }
   },
   "home": {

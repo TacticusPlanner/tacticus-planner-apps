@@ -41,9 +41,8 @@
     "currency": "{{value}} de monnaie en main",
     "chests": "{{value}} coffres réclamés",
     "shards": "{{value}} fragments",
-    "milestone": "{{points}} points avant le palier {{milestone}} (+{{currency}} de monnaie)",
-    "noMilestone": "—",
-    "milestoneLabel": "Prochain palier",
+    "milestone": "Palier {{milestone}} · encore {{points}} points · +{{currency}} de monnaie",
+    "noMilestone": "Plus aucun palier",
     "noEntry": "Aucune progression synchronisée pour cet événement pour l'instant.",
     "syncedUnavailable": "Données synchronisées indisponibles",
     "syncedAgo": "Synchronisé {{when}}",
@@ -720,7 +719,8 @@
     "clearsEstimate": "~{{depth}}",
     "clearsNone": "—",
     "clearsPending": "–",
-    "clearsLoading": "Estimation des combats…"
+    "clearsLoading": "Estimation des combats…",
+    "label": "À propos des estimations"
   },
   "goalsPreview": {
     "switch": "Aperçu des objectifs",
@@ -1418,5 +1418,14 @@
     "copied": "Image copiée",
     "tapAgain": "L'image est prête. Appuie de nouveau sur Partager.",
     "failed": "Impossible de créer l'image. Réessaie."
+  },
+  "actions": {
+    "more": "Plus d'actions"
+  },
+  "planTab": {
+    "empty": {
+      "title": "Pas encore d'équipes",
+      "description": "Planifiez cet événement pour obtenir des équipes, un plan de jetons et les améliorations qui rapportent des points."
+    }
   }
 }

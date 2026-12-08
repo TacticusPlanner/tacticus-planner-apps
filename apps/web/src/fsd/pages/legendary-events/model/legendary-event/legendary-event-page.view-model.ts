@@ -47,7 +47,6 @@ import type {
   TokenPlanView,
 } from "@/features/legendary-event-tokens"
 
-import type { BattlesViewModel } from "./battles/battles.view-model"
 import type { LanePotentialsViewModel } from "./lane-potential.view-model"
 import type { LastRunViewModel } from "./overview/last-run.view-model"
 import type { ProgressMarksViewModel } from "./progress/progress-marks"
@@ -127,20 +126,7 @@ export interface LegendaryEventPageViewModel {
   onJumpToLane: (lane: LegendaryEventLaneId) => void
   /** Opens Plan, scrolled to the Token plan. */
   onViewPlan: () => void
-  /** Opens Plan with the lane's Battles picked and scrolled into view (the board's battle count). */
-  onViewBattles: (lane: LegendaryEventLaneId) => void
-  /** Plan's Battles lane, picked in the battle row (one lane at a time). */
-  battlesLane: {
-    laneId: LegendaryEventLaneId
-    onChange: (lane: LegendaryEventLaneId) => void
-  }
   leaderboard: LeaderboardViewModel
-  /** The objective chip selection across every lane, for the Overview's all-lanes leaderboard
-   *  (`leaderboard` keeps only the shown lanes' chips). */
-  allLanesObjectives: {
-    selected: ReadonlySet<string>
-    onChange: (keys: ReadonlySet<string>) => void
-  }
   progressGrid: ProgressGridViewModel
   /** Maybe clear / Stop here marks on the progress grid's not-cleared cells. */
   marks: ProgressMarksViewModel
@@ -152,8 +138,6 @@ export interface LegendaryEventPageViewModel {
   teamEditor: TeamEditorLauncher
   /** Upgrade impact (Stage 6) of every lane on Plan; null on other tabs or signed out. */
   upgradeImpact: UpgradeImpactViewModel | null
-  /** The Battles section built for Plan's Battles lane. */
-  battles: Partial<ByLane<BattlesViewModel>>
   /** The page's `lre-battles` read, for the battle info dialog (it builds its own lane). */
   battlesRead: ReadState<LegendaryEventBattle[]>
   /** The run tab's Next token card, Plan's Token plan and Run forecast (Stage 4). */
@@ -240,12 +224,6 @@ export interface LeaderboardControlsState {
   /** `objectiveFilterKey`s every listed unit must satisfy. */
   selectedObjectives: ReadonlySet<string>
   onSelectedObjectivesChange: (keys: ReadonlySet<string>) => void
-  /** Every lane's picks, hidden lanes' included: the cross-lane leaderboard keeps its own lanes,
-   *  so it prunes and merges against those instead of the page's lane switches. */
-  allSelectedObjectives?: ReadonlySet<string>
-  onAllSelectedObjectivesChange?: (
-    update: (current: ReadonlySet<string>) => ReadonlySet<string>
-  ) => void
 }
 
 /** Goals Preview availability (design D8): goals loading, failed, none for the event's units. */

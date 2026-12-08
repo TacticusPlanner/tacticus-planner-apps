@@ -18,13 +18,12 @@ import {
 
 import { adjacentBattle } from "../../../model/legendary-event/battles/battle-info-target"
 import type { BattleInfoTarget } from "../../../model/legendary-event/battles/battle-info-target"
-import { BattlePreview } from "./battles-section"
+import { BattlePreview } from "./battle-preview"
 import type { BattlesViewModel } from "../../../model/legendary-event/battles/battles.view-model"
 
 /**
  * The battle info dialog, opened from a Token plan row, the Next token card or its next tokens:
- * that one battle's header, map and waves, from the same `lre-battles` read as the Plan tab's
- * Battles section. Previous / Next step through the lane's battles; on mobile a Close button sits
+ * that one battle's header, map and waves, from the page's `lre-battles` read. Previous / Next step through the lane's battles; on mobile a Close button sits
  * at the bottom beside them.
  */
 export function BattleInfoDialog({

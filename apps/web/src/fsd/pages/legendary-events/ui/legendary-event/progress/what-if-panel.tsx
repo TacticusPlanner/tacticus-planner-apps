@@ -113,9 +113,6 @@ export function WhatIfPanel({ whatIf }: { whatIf: WhatIfViewModel }) {
           </table>
           <ul className="flex flex-col gap-1">
             <li className="max-sm:hidden" data-testid="what-if-milestone">
-              <span className="text-muted-foreground">
-                {t("runStatus.milestoneLabel")}:{" "}
-              </span>
               {summary.milestone
                 ? t("runStatus.milestone", {
                     points: number.format(summary.milestone.pointsToGo),

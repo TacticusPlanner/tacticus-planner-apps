@@ -1,40 +1,85 @@
+import { useState } from "react"
 import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
-import { Sparkles } from "lucide-react"
+import { FolderOpen, MoreHorizontal, Share2, Sparkles } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu"
 
 import type { LegendaryEventLaneId } from "@/entities/legendary-event"
-import {
-  EventProjectsLine,
-  useEventProjects,
-} from "@/features/project-management"
+import { useEventProjects } from "@/features/project-management"
 
 import { hasEventPlan } from "../../model/legendary-event/legendary-event-plan-entry.model"
+import { ShareImageDialog } from "./share/share-image-dialog"
+import type { ShareImageSource } from "./share/share-image-dialog"
 
 /**
- * The event's plan entry beside the header (spec: plan wizard entry points): the linked projects,
- * then the wizard button — a primary **Plan this event** until the event has a plan
- * (`hasEventPlan`), then a secondary **Refine plan**. `showButton` is false where the wizard is
- * unavailable (signed out, archived).
+ * The event page's one action row above the tabs (ui-style-guide rule 2, audit E1): the plan
+ * wizard button — a primary **Plan this event** until the event has a plan (`hasEventPlan`), then a
+ * secondary **Refine plan** — and one "More actions" menu holding Share image (once there is
+ * progress or a team to show) and the linked projects ("Go to Projects" while none is linked).
+ * `showButton` is false where the wizard is unavailable (signed out, archived); `share` is
+ * undefined while there is nothing to share.
  */
 export function LegendaryEventPlanEntry({
   eventId,
   teams,
   showButton,
+  share,
 }: {
   eventId: string
   teams: readonly { laneId: LegendaryEventLaneId }[] | undefined
   showButton: boolean
+  share?: ShareImageSource
 }) {
   const { t } = useTranslation("legendaryEvents")
+  const { t: tCommon } = useTranslation()
   const projects = useEventProjects(eventId)
+  const [sharing, setSharing] = useState(false)
   const planned = hasEventPlan(
     teams,
     projects.status === "ready" ? projects.projects.length : undefined
   )
+  const projectItems =
+    projects.status === "ready"
+      ? projects.projects.length === 0
+        ? [
+            <DropdownMenuItem asChild key="projects">
+              <Link data-testid="event-projects-open" to="/plan/projects">
+                <FolderOpen />
+                {tCommon("goals.project.eventOpenProjects")}
+              </Link>
+            </DropdownMenuItem>,
+          ]
+        : projects.projects.map(({ project, goals }) => (
+            <DropdownMenuItem asChild key={project.projectId}>
+              <Link
+                data-testid="event-project"
+                to={`/plan/goals?project=${project.projectId}`}
+              >
+                <FolderOpen />
+                {goals === null
+                  ? tCommon("goals.project.eventProject", {
+                      name: project.name,
+                    })
+                  : tCommon("goals.project.eventProjectGoals", {
+                      name: project.name,
+                      count: goals,
+                    })}
+              </Link>
+            </DropdownMenuItem>
+          ))
+      : []
+  const hasMenu = share !== undefined || projectItems.length > 0
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <EventProjectsLine eventId={eventId} />
+    <div
+      className="flex items-center justify-end gap-2"
+      data-testid="legendary-event-actions"
+    >
       {showButton ? (
         <Button
           asChild
@@ -47,6 +92,36 @@ export function LegendaryEventPlanEntry({
             {t(planned ? "planWizard.refine" : "planWizard.open")}
           </Link>
         </Button>
+      ) : null}
+      {hasMenu ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              aria-label={t("actions.more")}
+              className="pointer-coarse:size-12"
+              data-testid="legendary-event-more-actions"
+              size="icon"
+              variant="outline"
+            >
+              <MoreHorizontal />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {share ? (
+              <DropdownMenuItem
+                data-testid="legendary-event-share-image"
+                onSelect={() => setSharing(true)}
+              >
+                <Share2 />
+                {t("share.button")}
+              </DropdownMenuItem>
+            ) : null}
+            {projectItems}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
+      {sharing && share ? (
+        <ShareImageDialog {...share} onClose={() => setSharing(false)} />
       ) : null}
     </div>
   )

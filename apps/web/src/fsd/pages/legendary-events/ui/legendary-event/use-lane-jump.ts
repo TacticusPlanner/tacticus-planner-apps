@@ -18,16 +18,13 @@ const isTab = (value: string | undefined): value is LegendaryEventTab =>
  * The page's tab, held in the path's last segment (`/legendary-events/:eventId/teams`; replace
  * history; the bare event path shows the default tab), and the jumps between tabs, each scrolled
  * into view once its section has rendered: the lane summary's jump to a lane's progress grid, a
- * token section's jump to a lane's Teams section or team card, View full plan, and the Event
- * board's battle count to that lane's Battles on Plan. A jump also shows its lane. An unknown
+ * token section's jump to a lane's Teams section or team card, and View full plan. A jump also shows its lane. An unknown
  * segment shows the default tab, which is the run tab while the event is active, else Overview.
  * The query string (lane selection and the like) is kept across tab switches.
  */
 export function useLaneJump(
   defaultTab: LegendaryEventTab,
-  lanes: Pick<LaneSelection, "shown" | "reveal">,
-  /** Picks Plan's Battles lane (a jump to a lane's battles). */
-  pickBattlesLane: (lane: LegendaryEventLaneId) => void
+  lanes: Pick<LaneSelection, "shown" | "reveal">
 ) {
   const { eventId, tab: tabParam } = useParams()
   const { search } = useLocation()
@@ -104,18 +101,7 @@ export function useLaneJump(
       ),
     [jump]
   )
-  const viewBattles = useCallback(
-    (lane: LegendaryEventLaneId) => {
-      pickBattlesLane(lane)
-      jump("plan", () =>
-        document.querySelector(
-          `[data-testid="legendary-event-battles-section"][data-lane="${lane}"]`
-        )
-      )
-    },
-    [jump, pickBattlesLane]
-  )
-  // Every render: a jump's section can appear with its tab, its lane or Plan's Battles lane.
+  // Every render: a jump's section can appear with its tab or its lane.
   useEffect(() => {
     const target = jumpTarget.current
     if (!target || target.tab !== selectedTab) return
@@ -135,6 +121,5 @@ export function useLaneJump(
     jumpToLane,
     openTeams,
     viewPlan,
-    viewBattles,
   }
 }

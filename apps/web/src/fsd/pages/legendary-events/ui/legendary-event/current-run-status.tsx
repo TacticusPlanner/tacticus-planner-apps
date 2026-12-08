@@ -172,9 +172,6 @@ export function CurrentRunStatus({
       </table>
       <ul className="flex flex-col gap-1 text-sm">
         <li data-testid="run-status-milestone">
-          <span className="text-muted-foreground">
-            {t("runStatus.milestoneLabel")}:{" "}
-          </span>
           {model.milestone
             ? t("runStatus.milestone", {
                 points: number.format(model.milestone.pointsToGo),

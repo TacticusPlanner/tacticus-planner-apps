@@ -7,6 +7,7 @@ import type { UnitId } from "@workspace/game-domain"
 import {
   orderLegendaryEventsForHub,
   useLegendaryEvents,
+  useMinuteNow,
 } from "@/entities/legendary-event"
 import type {
   LegendaryEventLifecycle,
@@ -18,7 +19,12 @@ import { useUnitName } from "@/shared/unit-name"
 import { navItems } from "./nav-items"
 import { useHiddenGuildRaidPaths } from "./use-hidden-guild-raid-paths"
 import type { DynamicNavSubItem, NavItem } from "./nav-items"
-import { formatShortDate, useDateLocale, useStableByKey } from "@/shared/lib"
+import {
+  formatEventCountdown,
+  formatShortDate,
+  useDateLocale,
+  useStableByKey,
+} from "@/shared/lib"
 
 const DESCRIPTION_KEY = {
   active: "legendaryEvents.tabs.activeEventDescription",
@@ -26,24 +32,28 @@ const DESCRIPTION_KEY = {
   archived: "legendaryEvents.tabs.archivedEventDescription",
 } as const satisfies Record<LegendaryEventLifecycleState, string>
 
-/** The date the event's page header names: when the current run ends for an active event, when
- *  the next run starts for an upcoming one; nothing for an archived or TBA one. */
+/** The date and countdown the event's page header names ("Starts Dec 13 · in 5 days"): when the
+ *  current run ends for an active event, when the next run starts for an upcoming one; nothing for
+ *  an archived or TBA one, which keep their lifecycle description. */
 function runDate(
   lifecycle: LegendaryEventLifecycle,
+  dateLocale: string,
   locale: string,
+  nowMs: number,
   t: TFunction<"common">
 ): string | undefined {
+  // Archived and TBA events have no run start.
   if (lifecycle.runStartMs === undefined) return undefined
   const active = lifecycle.state === "active"
-  const date = formatShortDate(
-    active ? lifecycle.runEndMs : lifecycle.runStartMs,
-    locale
-  )
+  const targetMs = active ? lifecycle.runEndMs : lifecycle.runStartMs
   return t(
     active
       ? "legendaryEvents.tabs.runEndsOn"
       : "legendaryEvents.tabs.runStartsOn",
-    { date }
+    {
+      date: formatShortDate(targetMs, dateLocale, nowMs),
+      when: formatEventCountdown(targetMs, nowMs, locale),
+    }
   )
 }
 
@@ -59,6 +69,8 @@ export function useNavItems(): NavItem[] {
   const { t, i18n } = useTranslation("common")
   const dateLocale = useDateLocale()
   const events = useLegendaryEvents()
+  // The description counts down ("in 5 days"), so it follows the clock.
+  const nowMs = useMinuteNow()
   const unitName = useUnitName()
   const ordered =
     events.status === "ready"
@@ -79,12 +91,10 @@ export function useNavItems(): NavItem[] {
   ].map(({ event, lifecycle }) => ({
     path: `/legendary-events/${event.id}`,
     label: unitName("Character", event.id),
-    description: [
+    // One line with the date and countdown; the lifecycle words only when there is no date.
+    description:
+      runDate(lifecycle, dateLocale, i18n.language, nowMs, t) ??
       t(DESCRIPTION_KEY[lifecycle.state]),
-      runDate(lifecycle, dateLocale, t),
-    ]
-      .filter(Boolean)
-      .join(" · "),
     iconSrc: characterIcon(event.id as UnitId),
   }))
   const stableEventChildren = useStableByKey(

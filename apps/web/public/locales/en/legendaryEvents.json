@@ -41,9 +41,8 @@
     "currency": "{{value}} currency in hand",
     "chests": "{{value}} chests claimed",
     "shards": "{{value}} shards",
-    "milestone": "{{points}} points to milestone {{milestone}} (+{{currency}} currency)",
-    "noMilestone": "—",
-    "milestoneLabel": "Next milestone",
+    "milestone": "Milestone {{milestone}} · {{points}} points to go · +{{currency}} currency",
+    "noMilestone": "No milestones left",
     "noEntry": "No synced progress for this event yet.",
     "syncedUnavailable": "Synced data unavailable",
     "syncedAgo": "Synced {{when}}",
@@ -720,7 +719,8 @@
     "clearsEstimate": "~{{depth}}",
     "clearsNone": "—",
     "clearsPending": "–",
-    "clearsLoading": "Estimating clears…"
+    "clearsLoading": "Estimating clears…",
+    "label": "About estimates"
   },
   "goalsPreview": {
     "switch": "Goals preview",
@@ -1418,5 +1418,14 @@
     "copied": "Image copied",
     "tapAgain": "The image is ready. Tap Share again.",
     "failed": "Couldn't create the image. Try again."
+  },
+  "actions": {
+    "more": "More actions"
+  },
+  "planTab": {
+    "empty": {
+      "title": "No teams yet",
+      "description": "Plan this event to get teams, a token plan and the upgrades that add points."
+    }
   }
 }
