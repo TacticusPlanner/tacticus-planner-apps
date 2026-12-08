@@ -124,12 +124,12 @@ The master table SHALL use no data grid and no persisted column layout.
 #### Scenario: Desktop layout
 
 - **WHEN** the page renders at or above 768px
-- **THEN** a controls row (event picker, unit set, points mode, search) sits above a table whose first column (portrait, name, rarity and rank) stays visible while the table scrolls horizontally inside its container; a Total group follows, then one group per selected event headed by the event unit's portrait and name; clicking an event header sorts by that event and clicking Total restores the default; the page itself never scrolls horizontally
+- **THEN** a controls row (search, a **Filters** button holding the Units set and the labelled **Events** picker, with a badge counting a unit set other than All, then the points mode) sits above a table whose first column (portrait, name, rarity and rank) stays visible while the table scrolls horizontally inside its container; a Total group follows, then one group per selected event headed by the event unit's portrait and name; clicking an event header sorts by that event and clicking Total restores the default; the page itself never scrolls horizontally
 
 #### Scenario: Mobile layout
 
 - **WHEN** the page renders below 768px
-- **THEN** the toolbar holds the event picker, the search and the unit set (a filter, in the Find row), and a View button that opens a bottom sheet with the points mode and a Sort by select; each unit is a card with portrait, name, rarity and rank and total, and one line per selected event, led by the event unit's portrait, such as "Lysander · 5,774 · 5 objectives" (In teams: "Lysander · 1 team · Gamma"); nothing scrolls horizontally
+- **THEN** the toolbar holds the search and a Filters button (the Units set and the labelled Events picker, in a bottom sheet) in one Find row, and a View button that opens a bottom sheet with the points mode and a Sort by select; each unit is a card with portrait, name, rarity and rank and total, and one line per selected event, led by the event unit's portrait, such as "Lysander · 5,774 · 5 objectives" (In teams: "Lysander · 1 team · Gamma"); nothing scrolls horizontally
 
 ### Requirement: Master table data states are distinct
 
@@ -149,14 +149,14 @@ The page SHALL distinguish: catalog loading (skeleton rows) and catalog failed (
 
 ### Requirement: Master table tour and analytics
 
-The page SHALL have a Joyride tour targeting, in order, the controls, the event picker, the points mode (on mobile the View button that holds it) and the first row, with the same steps on desktop and mobile and localized copy in en/de/es/fr. The page SHALL record `legendary_event_master_table_viewed` (eventCount, unitSet, pointsMode) once per visit and `legendary_event_master_table_changed` (control `events` | `unitSet` | `pointsMode` | `sort`, with the new value or eventCount) on each control change.
+The page SHALL have a Joyride tour targeting, in order, the controls, the Filters button (which holds the event picker), the points mode (on mobile the View button that holds it) and the first row, with the same steps on desktop and mobile and localized copy in en/de/es/fr. The page SHALL record `legendary_event_master_table_viewed` (eventCount, unitSet, pointsMode) once per visit and `legendary_event_master_table_changed` (control `events` | `unitSet` | `pointsMode` | `sort`, with the new value or eventCount) on each control change.
 
 #### Scenario: Tour on mobile
 
 - **WHEN** the tour starts below 768px
-- **THEN** the steps highlight the toolbar, the event picker, the View button and the first unit card
+- **THEN** the steps highlight the toolbar, the Filters button, the View button and the first unit card
 
 #### Scenario: Tour on desktop
 
 - **WHEN** the tour starts at or above 768px
-- **THEN** the steps highlight the controls row, the event picker, the points mode control and the first table row, each visible when its step shows
+- **THEN** the steps highlight the controls row, the Filters button, the points mode control and the first table row, each visible when its step shows

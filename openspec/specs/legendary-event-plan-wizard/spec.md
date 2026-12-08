@@ -203,7 +203,7 @@ Assumptions:
 
 - **GIVEN** Bile is upcoming with only run 1 announced for 8 November 2026
 - **WHEN** the Target step renders
-- **THEN** the heading reads "What should Fabius Bile reach by the end of run 1?", the end line reads "Run 1 ends Nov 15, 2026", and the picker offers Run 1 (Nov 8 – Nov 15), Run 2 (maybe ~May 2027) and Run 3 (maybe ~Oct 2027)
+- **THEN** the heading reads "What should Fabius Bile reach by the end of run 1?", the end line reads "Run 1 ends Nov 15, 2026", and the picker offers Run 1 (Nov 8 – Nov 15), Run 2 (~May 2027 (guess)) and Run 3 (~Oct 2027 (guess))
 
 #### Scenario: Choosing a later run
 

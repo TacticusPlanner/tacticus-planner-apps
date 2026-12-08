@@ -53,7 +53,7 @@ Assumptions:
 
 The leaderboard controls SHALL include a **Goals Preview** switch, off by default. It is shared by the three lane leaderboards and the Overview leaderboard, kept while on the event page and reset to off on leaving it. The team picker SHALL carry its own Goals Preview switch whose initial value is the page's value. Changing it in the picker SHALL NOT change the page's value. While a switch is on, its list SHALL evaluate each unit at its preview state:
 
-- owned state, and therefore the Only unlocked filter;
+- owned state, and therefore the Units: Unlocked filter;
 - the rarity and rank badges;
 - the estimated clears (lane leaderboards and picker tiles).
 
@@ -65,9 +65,9 @@ A unit whose preview differs from its synced state SHALL carry a "preview" marke
 - **WHEN** the user turns Goals Preview on
 - **THEN** Tigurius's row shows Legendary rarity, the Gold II rank badge, "Clears ~7" and the preview marker, and its points figure is unchanged
 
-#### Scenario: Preview with Only unlocked
+#### Scenario: Preview with Units: Unlocked
 
-- **GIVEN** Only unlocked is on and Certus is locked with an Active Unlock goal
+- **GIVEN** Units: Unlocked is picked and Certus is locked with an Active Unlock goal
 - **WHEN** the user turns Goals Preview on
 - **THEN** Certus appears on every lane and Overview leaderboard that allows him, with the preview marker, and disappears again when the switch is turned off
 
@@ -86,7 +86,7 @@ A unit whose preview differs from its synced state SHALL carry a "preview" marke
 #### Scenario: Desktop placement
 
 - **WHEN** the leaderboard renders at or above 768px
-- **THEN** the Goals Preview switch sits in the controls row beside Only unlocked and Deduct scored points
+- **THEN** the Goals Preview switch sits in the controls row beside the Units and Points segmented controls
 
 #### Scenario: Mobile placement
 

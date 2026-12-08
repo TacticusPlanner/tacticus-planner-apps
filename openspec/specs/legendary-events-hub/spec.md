@@ -59,7 +59,7 @@ Assumptions:
 
 ### Requirement: The hub lists active, upcoming and archived events
 
-`/legendary-events` (All events) SHALL list every catalog Legendary Event in four groups in this order: Active; **Up next**, the upcoming events whose next run has an announced start (ascending start); **Not announced yet**, the other upcoming events (ascending guessed start of the next run, those with no guess last); Archived (alphabetical by localized unit name). Group headings use the same label style. A group with no events is omitted; when no event is active an explicit "no Legendary Event is running" line heads the page. Activating a row opens `/legendary-events/:eventId`. The old `/events` and `/events/legendary-events` routes SHALL NOT exist and SHALL NOT redirect.
+`/legendary-events` (All events) SHALL list every catalog Legendary Event in four groups in this order: Active; **Up next**, the upcoming events whose next run has an announced start (ascending start); **Not announced yet**, the other upcoming events (ascending guessed start of the next run, those with no guess last); Archived (alphabetical by localized unit name). Group headings use the same label style. A group with no events is omitted; when no event is active one muted line heads the page that names the next event and when it starts ("No event running · next: Lysander in 4 days"; "No event running." when nothing is announced), with no card or button, since the Up next group follows it. Activating a row opens `/legendary-events/:eventId`. The old `/events` and `/events/legendary-events` routes SHALL NOT exist and SHALL NOT redirect.
 
 #### Scenario: Hub ordering
 
@@ -71,7 +71,7 @@ Assumptions:
 
 - **GIVEN** no event is active
 - **WHEN** the hub renders
-- **THEN** the "no Legendary Event is running" line is shown above the Up next group and the Active heading is absent
+- **THEN** the line "No event running · next: Uthar in …" is shown above the Up next group and the Active heading is absent
 
 #### Scenario: Section root redirects
 
@@ -81,7 +81,7 @@ Assumptions:
 #### Scenario: Desktop hub layout
 
 - **WHEN** the hub renders at or above 768px
-- **THEN** rows are cards in a responsive grid, two or three per row, grouped under the headings
+- **THEN** rows are cards in a grid that fills the page width with as many cards of at least 20rem as fit (three or four on a 1440px screen), grouped under the headings
 
 #### Scenario: Mobile hub layout
 
@@ -148,7 +148,7 @@ The selected tab SHALL be the last path segment of the event page (`/legendary-e
 
 - **GIVEN** the event has no teams
 - **WHEN** the user selects Plan
-- **THEN** Plan shows only the "No teams yet" empty state, and Plan this event stays in the action row above the tabs
+- **THEN** Plan shows only the "No plan yet" empty state, whose **Plan this event** button opens the plan wizard, and Plan this event stays in the action row above the tabs
 
 #### Scenario: Shown lanes carry over between tabs and visits
 
@@ -356,17 +356,17 @@ The Home events widget's Legendary Event rows SHALL link to `/legendary-events/:
 
 ### Requirement: A hub row lists every run's date of an unfinished event
 
-A row of an active or upcoming event SHALL list runs 1 to 3 with their start dates: the announced date, or the guessed start (`legendary-event-run-date-estimate`) as "maybe ~<month year>", or "date unknown" when there is no guess. An archived row SHALL list none.
+A row of an active or upcoming event SHALL list runs 1 to 3 with their start dates: the announced date, or the guessed start (`legendary-event-run-date-estimate`) as "~<month year> (guess)", or "date unknown" when there is no guess. An archived row SHALL list none.
 
 #### Scenario: Upcoming event with one announced run
 
 - **GIVEN** Bile is upcoming with run 1 announced for 8 November 2026 and no other run announced
 - **WHEN** the hub renders in English
-- **THEN** Bile's row lists "Run 1: Nov 8, 2026", "Run 2: maybe ~May 2027" and "Run 3: maybe ~Oct 2027"
+- **THEN** Bile's row lists "Run 1: Nov 8, 2026", "Run 2: ~May 2027 (guess)" and "Run 3: ~Oct 2027 (guess)"
 
 ### Requirement: The Teams tab shows an Event board of the shown lanes
 
-The Teams tab SHALL show, after the lane selection, an Event board laid out like V1's Teams tab: one column per shown lane in lane order, side by side at or above 1024px and stacked below. Each column SHALL show its name with its allowed-units rule and its overview figures (see "Lane overview section"), a unit table, then the lane's Teams section with its team cards, Create team and Suggest teams (see `legendary-event-teams`), so a lane's teams are edited in place. The unit table SHALL have one column per objective in objective order, headed by its icon, label, points and "cleared / battles" from synced progress (omitted while progress is unavailable), listing every unit the lane allows that satisfies it: owned units first by power, strongest first, then units the player does not own, marked "Locked"; a dashed line SHALL follow the fifth unit. Pressing objective headings SHALL select them: the selected objectives merge into one leading column listing the units that satisfy all of them, until the selection is cleared. Every unit SHALL show as a unit chip (see the unit chip requirement), in the unit table and on the team cards alike; no chip SHALL show stars, which appear only in the unit details. Once teams have loaded, an objective no saved team covers SHALL be marked "No team". Activating a unit SHALL open the page's team editor on a new team starting with that unit and the column's objectives; a unit SHALL show a "+" on hover and keyboard focus to say so. Each column SHALL list its best seven units (the dashed team line still under the fifth) by default, on every screen size; the lane's **Units** control picks Hidden, Best 7 or All N (see "Event board unit lists collapse"). On a phone (below 768px) the unit table SHALL NOT scroll vertically inside the page. The unit table scrolls in both directions inside its box; its heading row SHALL stay at the top and span every column, moving sideways with the columns when they are wider than the box.
+The Teams tab SHALL show, after the lane selection, an Event board laid out like V1's Teams tab: one column per shown lane in lane order, laid out by the board's own width rather than the screen's: lanes share a row only when each has room for its five objective columns (about 31rem each: two a row from 64rem of board width, three from 96rem), and stack below that, so no objective column is clipped (a 1440px screen with the sidebar shows two lanes a row, then the third). Each column SHALL show its name with its allowed-units rule and its overview figures (see "Lane overview section"), a unit table, then the lane's Teams section with its team cards, Create team and Suggest teams (see `legendary-event-teams`), so a lane's teams are edited in place. The unit table SHALL have one column per objective in objective order, headed by its icon, label, points and "cleared / battles" from synced progress (omitted while progress is unavailable), listing every unit the lane allows that satisfies it: owned units first by power, strongest first, then units the player does not own, marked "Locked"; a dashed line SHALL follow the fifth unit. Pressing objective headings SHALL select them: the selected objectives merge into one leading column listing the units that satisfy all of them, until the selection is cleared. Every unit SHALL show as a unit chip (see the unit chip requirement), in the unit table and on the team cards alike; no chip SHALL show stars, which appear only in the unit details. Once teams have loaded, an objective no saved team covers SHALL be marked "No team". Activating a unit SHALL open the page's team editor on a new team starting with that unit and the column's objectives; a unit SHALL show a "+" on hover and keyboard focus to say so. Each column SHALL list its best seven units (the dashed team line still under the fifth) by default, on every screen size; the lane's **Units** control picks Hidden, Best 7 or All N (see "Event board unit lists collapse"). On a phone (below 768px) the unit table SHALL NOT scroll vertically inside the page. The unit table scrolls in both directions inside its box; its heading row SHALL stay at the top and span every column, moving sideways with the columns when they are wider than the box.
 
 Under the board the tab SHALL show one **Eligibility leaderboard** (specified in `legendary-event-eligibility`): the cross-lane leaderboard over the shown lanes when two or three are shown, and the lane's own leaderboard (with its objective icons and estimated clears) when one is.
 
@@ -574,7 +574,7 @@ With Relic shown, an owned unit's chip SHALL show the relic the unit has equippe
 
 ### Requirement: Event board unit lists collapse
 
-Each Event board lane SHALL let the player collapse its unit table to the objective headings ("minimize all the characters listed in an LRE track", December 2026 survey): under the table one labelled **Units** segmented control picks **Hidden** (the lane lists no units), **Best 7** or **All N** (every unit; offered only when a column has more than seven). The objective headings (with their points, cleared counts and No team marks), the lane's figures and its Teams section stay. The Event board header SHALL carry one button that reads **Collapse unit lists** and collapses every lane, or **Expand unit lists** when every shown lane is collapsed and expands every lane. The collapsed lanes SHALL be remembered per browser (`legendaryEvents.eventBoardCollapsedLanes`), so they stay collapsed after a reload, on a lane shown later and on every event. Picking an objective heading in a collapsed lane SHALL expand that lane, so the units that fit the selection show.
+Each Event board lane SHALL let the player collapse its unit table to the objective headings ("minimize all the characters listed in an LRE track", December 2026 survey): under the table one labelled **Units** segmented control picks **Hidden** (the lane lists no units), **Best 7** or **All N** (every unit; offered only when a column has more than seven). The objective headings (with their points, cleared counts and No team marks), the lane's figures and its Teams section stay. The collapsed lanes SHALL be remembered per browser (`legendaryEvents.eventBoardCollapsedLanes`), so they stay collapsed after a reload and on every event. Picking an objective heading in a collapsed lane SHALL expand that lane, so the units that fit the selection show.
 
 #### Scenario: Collapse one lane
 
@@ -582,11 +582,11 @@ Each Event board lane SHALL let the player collapse its unit table to the object
 - **WHEN** the user picks Units: Hidden under Alpha's unit table
 - **THEN** Alpha lists no units but keeps its objective headings and team cards, Hidden reads as picked, and Beta and Gamma still list their units; picking Best 7 lists Alpha's units again
 
-#### Scenario: Collapse every lane and reload
+#### Scenario: A collapsed lane stays collapsed after a reload
 
-- **GIVEN** the Teams tab with every lane expanded
-- **WHEN** the user presses Collapse unit lists and reloads the page
-- **THEN** no lane lists units and the header button reads Expand unit lists; pressing it lists every lane's units again
+- **GIVEN** Alpha collapsed
+- **WHEN** the user reloads the page
+- **THEN** Alpha still lists no units and Beta and Gamma still list theirs
 
 #### Scenario: Picking an objective opens a collapsed lane
 

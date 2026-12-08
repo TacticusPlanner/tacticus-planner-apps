@@ -51,7 +51,7 @@ An incomplete team SHALL NOT be used by the token plan, lane reachable points, u
 
 - **GIVEN** Uthar Alpha has the two-member team (depth 5, covering Max 2 Hits and Melee) and no other team
 - **WHEN** the token plan is computed
-- **THEN** no token uses that team, and the Next token card reads "Add a team on Alpha to get a plan"
+- **THEN** no token uses that team, and the Next token card reads "Create a team to get a token plan"
 
 #### Scenario: Master table
 

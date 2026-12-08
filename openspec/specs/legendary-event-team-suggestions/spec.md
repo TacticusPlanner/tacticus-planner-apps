@@ -11,7 +11,7 @@ Defines how the planner proposes teams for a Legendary Event lane from the lane'
 For a lane, the planner SHALL build proposals, client side and never stored, as follows.
 
 - **Subsets.** Every set of one, two or three of the lane's objectives.
-- **Candidates.** For a subset, the units the lane allows that satisfy every objective in it. Units the synced roster lacks are excluded while **Only unlocked** is on.
+- **Candidates.** For a subset, the units the lane allows that satisfy every objective in it. Units the synced roster lacks are excluded while **Units** is **Unlocked**.
 - **Order.** Candidates are ordered: units with an Active Unlock, Ascension, Rank or Ability goal first, only while **Prefer units with goals** is on; then effective power on the synced roster (Stage 5), descending; then points per battle, descending; then localized name.
 - **Proposal.** The first five candidates, in that order, with no reserve unless Support sets one, when the subset has at least three candidates; a subset with fewer than three has no proposal (a team needs three characters, `legendary-event-team-size`). Its covered objectives are derived from its members (every objective all of them satisfy), and its depth is its Stage 5 team estimate.
 - **Support.** A member is a useful Healer when it has the Healer trait and another member lacks the Mechanical trait, and a useful Mechanic when it has the Mechanic trait and another member has the Mechanical trait. A five-member proposal without a useful Healer takes the first candidate outside it that the player holds with the Healer trait in place of its last member (candidate order) that is neither Healer nor Mechanic and whose swap gives a useful Healer while keeping any useful Mechanic, trying earlier such members if needed; then the same for a Mechanic. Members stay in candidate order. The swap only breaks ties: when the supported team's depth is below the five strongest candidates' depth, the proposal keeps the five strongest. Either way the other side of the swap is the proposal's reserve: the plain member the support replaced when the support joins, or the support when the proposal keeps the five strongest. A proposal with no swap has no reserve; the reserve adds nothing to its depth.
@@ -21,7 +21,7 @@ For a lane, the planner SHALL build proposals, client side and never stored, as 
 - **Wide coverage.** A proposal with a gain of 0 and no tokens saved is dropped unless its depth is at least 1 and it covers three or more objectives that are not cleared through its depth.
 - **Ranking.** Gain descending, then tokens saved descending, then depth descending, then member count descending, then the lowest catalog index among its covered objectives. Wide-coverage proposals with neither therefore come last.
 
-**Only unlocked** SHALL default to on and **Prefer units with goals** to off. Both SHALL be kept while the dialog is open, including while it is hidden behind the team editor opened by Use this team (cancelling the editor returns to the same proposals and toggles), and reset when the dialog closes. Suggestions read the synced roster, never Goals Preview. Gains are event points anchored to the current roster and progress.
+A labelled **Units** segmented control (**All** / **Unlocked**) SHALL default to Unlocked and **Prefer units with goals** to off. Both SHALL be kept while the dialog is open, including while it is hidden behind the team editor opened by Use this team (cancelling the editor returns to the same proposals and toggles), and reset when the dialog closes. Suggestions read the synced roster, never Goals Preview. Gains are event points anchored to the current roster and progress.
 
 Assumptions:
 
@@ -67,9 +67,9 @@ Assumptions:
 - **WHEN** Prefer units with goals is on
 - **THEN** the proposal for that subset holds those two units first, followed by the three strongest of the rest
 
-#### Scenario: Only unlocked off
+#### Scenario: Units: All
 
-- **GIVEN** Only unlocked is turned off and a locked unit satisfies a subset
+- **GIVEN** Units: All is picked and a locked unit satisfies a subset
 - **WHEN** suggestions are built
 - **THEN** the locked unit can be a member, adds 0 effective power and shows the locked styling
 
