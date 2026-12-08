@@ -1,0 +1,21 @@
+{
+  "DeathwatchTactics": {
+    "description": "Wählt einen Gegner innerhalb von Reichweite 2 als <style=\"Faction_AdeptusAstartes\">Obaels</style> <i>Purgatus-Beute</i>. Bis zum Ende des Kampfes erhält Obael jedes Mal, wenn er einen Gegner angreift, der ein <style=\"Aliance_Xenos\">Xenos</style> ist oder denselben Namen wie seine <i>Purgatus-Beute</i> hat, zusätzlich <style=\"Stat_Damage\">+{[extraDmg]} Schaden</style>. Beim Angriff auf ein <style=\"Aliance_Xenos\">Xenos</style>, das denselben Namen wie seine <i>Purgatus-Beute</i> hat, erhält er zusätzlich <style=\"Stat_Armor\">+{[extraArmor]} Rüstung</style>. Unmittelbar nach dem Einsatz dieser Fähigkeit führt Obael einen <style=\"NormalAttack\">normalen Angriff</style> gegen das Ziel aus.",
+    "variables": {
+      "extraDmg": [
+        3, 4, 5, 5, 6, 6, 7, 8, 8, 9, 10, 11, 11, 12, 13, 13, 14, 15, 15, 16,
+        17, 18, 21, 23, 26, 29, 32, 34, 37, 40, 43, 45, 48, 51, 53, 56, 59, 62,
+        64, 68, 74, 79, 85, 92, 105, 117, 129, 142, 154, 166, 168, 170, 173,
+        176, 179, 182, 185, 188, 192, 196, 200, 205, 209, 214, 218
+      ],
+      "extraArmor": [
+        3, 4, 4, 5, 5, 6, 7, 7, 8, 9, 10, 10, 11, 12, 12, 13, 14, 14, 15, 16,
+        17, 18, 21, 23, 26, 29, 32, 34, 37, 40, 43, 45, 48, 51, 53, 56, 59, 62,
+        64, 68, 74, 79, 85, 92, 105, 117, 129, 142, 154, 166, 168, 170, 173,
+        176, 179, 182, 185, 188, 192, 196, 200, 205, 209, 214, 218
+      ]
+    },
+    "constants": {},
+    "scaled": ["extraDmg", "extraArmor"]
+  }
+}
