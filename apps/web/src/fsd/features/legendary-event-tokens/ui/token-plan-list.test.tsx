@@ -269,6 +269,30 @@ describe("TokenPlanList", () => {
     expect(row).toHaveTextContent("+240")
   })
 
+  it("starts a team playing several rows as one line on mobile, with the lane once in the header (LE audit 4, W5)", () => {
+    renderList(buildTokenPlanView(workedViewInput()), true)
+    expand()
+
+    const groups = screen.getAllByTestId("token-plan-group")
+    const several = groups.find(
+      (group) =>
+        group.dataset.team === "melee" &&
+        within(group).queryByTestId("token-plan-group-summary") !== null
+    )
+    expect(several).toBeDefined()
+    const summary = within(several!).getByTestId("token-plan-group-summary")
+    expect(summary).toHaveTextContent(/Battles? \d/)
+    expect(within(several!).queryAllByTestId("token-plan-row")).toHaveLength(0)
+    fireEvent.click(within(several!).getByTestId("token-plan-group-toggle"))
+    expect(
+      within(several!).queryAllByTestId(/token-plan-(row|run)$/).length
+    ).toBeGreaterThan(1)
+    // A team row shows its lane once, in the header, not on each row.
+    expect(
+      within(groups[0]!).getAllByTestId("token-plan-group-lane")
+    ).toHaveLength(1)
+  })
+
   it("is hidden with an empty plan", () => {
     renderList(
       buildTokenPlanView(

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest"
 
-import { groupTokenBattleRuns, hasFoldedBattleRuns } from "./token-battle-runs"
+import {
+  groupTokenBattleRuns,
+  hasFoldedBattleRuns,
+  hasMultiRowGroups,
+  teamNameShowsLane,
+  tokenGroupSummary,
+} from "./token-battle-runs"
 import type { PlannedToken } from "./token-plan"
 
 function token(
@@ -73,5 +79,36 @@ describe("hasFoldedBattleRuns", () => {
         { start: 1, count: 1 },
       ])
     ).toBe(false)
+  })
+})
+
+describe("team group summaries (LE audit 4, W5)", () => {
+  it("sums a group's tokens, points and battle span", () => {
+    expect(
+      tokenGroupSummary([
+        token(2, { points: 50, runningPoints: 50 }),
+        token(3, { points: 70, runningPoints: 120, clearedIds: [0] }),
+        token(0, { points: 30, runningPoints: 150 }),
+      ])
+    ).toEqual({
+      count: 3,
+      firstBattle: 1,
+      lastBattle: 4,
+      points: 150,
+      running: 150,
+    })
+    expect(tokenGroupSummary([])).toBeNull()
+  })
+
+  it("finds groups playing more than one row", () => {
+    const folded = [token(0), token(1)]
+    expect(hasMultiRowGroups(folded, [{ start: 0, count: 2 }])).toBe(false)
+    const split = [token(0), token(1, { clearedIds: [0] })]
+    expect(hasMultiRowGroups(split, [{ start: 0, count: 2 }])).toBe(true)
+  })
+
+  it("knows when a team's name already says its lane", () => {
+    expect(teamNameShowsLane("Alpha · Flying", "Alpha")).toBe(true)
+    expect(teamNameShowsLane("my melee", "Alpha")).toBe(false)
   })
 })

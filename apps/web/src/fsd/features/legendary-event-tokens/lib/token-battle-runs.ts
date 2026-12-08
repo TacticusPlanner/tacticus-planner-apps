@@ -55,3 +55,54 @@ export function hasFoldedBattleRuns(
     )
   )
 }
+
+/** Whether any team group in these slices plays more than one row, i.e. whether a phone, where
+ *  such groups start as one summary line (LE audit 4, W5), has anything for Expand all to open. */
+export function hasMultiRowGroups(
+  tokens: readonly PlannedToken[],
+  slices: readonly { start: number; count: number }[]
+): boolean {
+  return slices.some(({ start, count }) =>
+    groupTokensByTeam(tokens.slice(start, start + count)).some(
+      (group) =>
+        groupTokenBattleRuns(group.tokens, start + group.start).length > 1
+    )
+  )
+}
+
+/** A team group's one-line summary on a phone: its tokens, the battles they span, the points they
+ *  add and the running total after the last. */
+export interface TokenGroupSummary {
+  count: number
+  firstBattle: number
+  lastBattle: number
+  points: number
+  running: number
+}
+
+export function tokenGroupSummary(
+  tokens: readonly PlannedToken[]
+): TokenGroupSummary | null {
+  const last = tokens.at(-1)
+  if (!last) return null
+  const battles = tokens.map((token) => token.battleIndex + 1)
+  return {
+    count: tokens.length,
+    firstBattle: Math.min(...battles),
+    lastBattle: Math.max(...battles),
+    points: tokens.reduce((sum, token) => sum + token.points, 0),
+    running: last.runningPoints,
+  }
+}
+
+/** Whether a team's name already says its lane ("Alpha · Flying"), so the group header needs no
+ *  lane of its own: rows no longer repeat it (LE audit 4, W5). */
+export function teamNameShowsLane(
+  teamName: string,
+  laneLabel: string
+): boolean {
+  return teamName
+    .trim()
+    .toLocaleLowerCase()
+    .startsWith(laneLabel.trim().toLocaleLowerCase())
+}
