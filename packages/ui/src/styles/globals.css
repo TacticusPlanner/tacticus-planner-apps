@@ -231,9 +231,12 @@
   --season-fit-urgent: oklch(0.52 0.17 35);
 
   /* Battle board overlay: drawn on the game's board art, which does not change with the theme,
-     so these are set once here. Deployment hexes in the game's own blue and red. */
+     so these are set once here. Deployment hexes in the game's own blue and red, wave spawn
+     points in the game's yellow, a second enemy faction in purple. */
   --battle-board-attacker: #3b9bff;
   --battle-board-defender: #e5413a;
+  --battle-board-wave: #ffc531;
+  --battle-board-rival: #b061ff;
   --battle-board-blocked: #000000;
   --battle-board-grid: #ffffff;
   /* Behind the art: the board art leaves its water transparent (the game draws water live). */

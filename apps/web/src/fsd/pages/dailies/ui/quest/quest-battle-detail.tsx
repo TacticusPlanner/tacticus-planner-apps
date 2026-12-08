@@ -109,6 +109,7 @@ export function QuestBattleDetail({
       alt={t("quest:detail.boardAlt", { number: battle.number })}
       disclosureId="quest-battle-board"
       boardId={battle.boardId}
+      enemyLineup={battle.enemyLineup}
       isMobile={isMobile}
       onOpenChange={onBoardOpenChange}
       open={boardOpen}

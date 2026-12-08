@@ -1,13 +1,13 @@
 import { useState } from "react"
 import userEvent from "@testing-library/user-event"
 import { guildWarFixture } from "@workspace/game-catalog/testing"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { render, screen, within } from "@/test/render"
 
 import { required } from "../lib"
 
-import { BattleBoard } from "./battle-board"
+import { BattleBoard, BattleBoardLegend } from "./battle-board"
 import type { BoardCell } from "./board-geometry"
 import { BattleBoardHexDetails } from "./hex-details"
 
@@ -138,5 +138,77 @@ describe("BattleBoardHexDetails", () => {
     expect(details).toHaveTextContent("Water")
     expect(details).toHaveTextContent("No unit can enter this hex.")
     expect(details).toHaveTextContent("1 level below the ground")
+  })
+
+  it("marks wave spawn points, a second enemy faction and a boss's start apart", () => {
+    const [wave, rival, boss] = board.defenderSpawns
+    render(
+      <BattleBoard
+        alt="Map 1"
+        board={{
+          ...board,
+          defenderSpawns: [],
+          defenderSlots: 0,
+          waveSpawns: wave ? [wave] : [],
+          rivalSpawns: rival ? [rival] : [],
+          bossPlatforms: boss ? [[boss]] : [],
+        }}
+        fit="contain"
+        src="/board.webp"
+      />
+    )
+    const kinds = screen
+      .getAllByTestId("battle-board-hex")
+      .map((hex) => hex.dataset.hex)
+    expect(kinds.filter((kind) => kind === "wave")).toHaveLength(1)
+    expect(kinds.filter((kind) => kind === "rival")).toHaveLength(1)
+    expect(kinds.filter((kind) => kind === "boss")).toHaveLength(1)
+    expect(kinds).not.toContain("defender")
+  })
+
+  it("makes each unit a button that reports the unit when picked", async () => {
+    const user = userEvent.setup()
+    const onUnitSelect = vi.fn()
+    render(
+      <BattleBoard
+        alt="Map 1"
+        board={board}
+        fit="contain"
+        onUnitSelect={onUnitSelect}
+        src="/board.webp"
+        units={[{ ...firstDefender, id: "0-0", label: "Grot, Stone I" }]}
+      />
+    )
+    const unit = screen.getByRole("button", { name: "Grot, Stone I" })
+    // No portrait: a plain disc stands in for it.
+    expect(
+      within(unit).queryByTestId("battle-board-unit-art")
+    ).not.toBeInTheDocument()
+    await user.click(unit)
+    expect(onUnitSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "0-0" }),
+      unit
+    )
+    unit.focus()
+    await user.keyboard("{Enter}")
+    expect(onUnitSelect).toHaveBeenCalledTimes(2)
+  })
+
+  it("lists only the hexes a board marks in its legend", () => {
+    const [wave] = board.defenderSpawns
+    render(
+      <BattleBoardLegend
+        board={{
+          ...board,
+          defenderSpawns: [],
+          defenderSlots: 0,
+          waveSpawns: wave ? [wave] : [],
+        }}
+      />
+    )
+    const legend = screen.getByTestId("battle-board-legend")
+    expect(legend).toHaveTextContent("Wave spawn point")
+    expect(legend).toHaveTextContent("Your deployment")
+    expect(legend).not.toHaveTextContent("Enemy deployment")
   })
 })

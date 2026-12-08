@@ -168,6 +168,7 @@ function BattleBody({
           alt={t("battle.board")}
           boardId={battle.boardId}
           className="w-full max-w-60"
+          enemyLineup={battle.enemyLineup}
           spawnPointsSet={battle.spawnPointsSet}
         />
       </div>

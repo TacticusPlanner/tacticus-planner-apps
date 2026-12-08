@@ -142,16 +142,27 @@ export function useRaidBossDetail(
     exactLocation,
   ])
 
-  // Only an exact encounter has one board: a boss alone fights on several.
+  // Only an exact encounter has one board: a boss alone fights on several. A boss stands on the
+  // board's boss platforms (where it can start); a prime's start is not known.
   const battleBoard = useMemo(
     () =>
       exactLocation
         ? {
             boardId: exactLocation.encounter.boardId,
             spawnPointsSet: exactLocation.encounter.spawnPointsSet ?? 0,
+            ...(selectedUnit?.kind === "boss"
+              ? {
+                  boss: {
+                    name:
+                      catalog.nameById.get(selectedUnit.unitSetId) ??
+                      selectedUnit.unitSetId,
+                    src: catalog.portraitById.get(selectedUnit.unitSetId),
+                  },
+                }
+              : {}),
           }
         : null,
-    [exactLocation]
+    [exactLocation, selectedUnit, catalog.nameById, catalog.portraitById]
   )
 
   return {
