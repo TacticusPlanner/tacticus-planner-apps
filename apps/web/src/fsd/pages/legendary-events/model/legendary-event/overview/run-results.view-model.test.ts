@@ -93,6 +93,30 @@ describe("recordRunDays (LE audit 4, A3)", () => {
     })
   })
 
+  it("keeps the run's days when the sync came after the run ended", () => {
+    expect(
+      recordRunDays(schedule, { run: 2, progressAt: "2026-12-21T09:00:00Z" })
+    ).toEqual({
+      firstMs: Date.parse("2026-12-13T00:00:00Z"),
+      lastMs: Date.parse("2026-12-20T00:00:00Z") - 1,
+    })
+  })
+
+  it("is null once the next run has started (another cycle)", () => {
+    expect(
+      recordRunDays(
+        {
+          eventStageStartDatesUtc: [
+            "2026-08-30T00:00:00Z",
+            "2026-12-13T00:00:00Z",
+            "2027-04-04T00:00:00Z",
+          ],
+        },
+        { run: 2, progressAt: "2027-04-05T09:00:00Z" }
+      )
+    ).toBeNull()
+  })
+
   it("is null for a record from an earlier cycle of the event", () => {
     expect(
       recordRunDays(schedule, { run: 2, progressAt: "2025-12-19T22:00:00Z" })

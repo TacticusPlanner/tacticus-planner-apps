@@ -212,6 +212,10 @@ function TokenGroupItem({
   const lane = laneId ? t(`lanes.${laneId}`) : ""
   const summary = tokenGroupSummary(group.tokens)
   const regionId = `token-plan-group-${start}`
+  // Rows show whenever no toggle does: a group folded on a phone stays readable if the viewport
+  // then crosses the mobile breakpoint (rotation, resize), which removes the toggle.
+  const canFold = collapsible && summary !== null
+  const showRows = open || !canFold
   return (
     <li
       className="flex min-w-0 flex-col gap-1 py-3 first:pt-0 last:pb-0"
@@ -253,7 +257,7 @@ function TokenGroupItem({
           summary={summary}
         />
       ) : null}
-      {open ? (
+      {showRows ? (
         <ol className="flex min-w-0 flex-col divide-y" id={regionId}>
           {runs.map((run) => {
             const first = run.tokens[0]

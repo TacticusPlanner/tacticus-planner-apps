@@ -190,7 +190,10 @@ async function aimExistingProject(
   projectId: string,
   target: ProjectTarget
 ) {
-  const list = await queryClient.query(projectQueries.list()).catch(() => null)
+  // A fresh read: a cached revision (edited on another device) would fail the write's check.
+  const list = await queryClient
+    .query({ ...projectQueries.list(), staleTime: 0 })
+    .catch(() => null)
   const project = list?.projects.find((entry) => entry.projectId === projectId)
   if (!project || project.isDefault) return
   const current = project.target

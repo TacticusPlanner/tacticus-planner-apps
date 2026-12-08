@@ -639,10 +639,13 @@ export function usePlanDraft(
     /** The verdicts as of the last search that ended on settled inputs. */
     lastSettledOptions: lastSettled,
     chosenTarget,
+    /** The points without upgrades on teams generated for today's roster. Tick-independent, so
+     *  the Target step's cards read it for both their badge and their "short"/"spare" line. */
+    syncedCeiling,
     /** The plan's points without its upgrades, on the teams Create stores: what the event page reads
-     *  after Create (LE audit 4, N1). The verdicts' kinds and the search use the generated synced
-     *  ceiling; every shown "now", "short" and "+N" uses this one. */
-    syncedCeiling: baseCeiling,
+     *  after Create (LE audit 4, N1). The Upgrades and Review steps' "now", "short" and "+N" use it;
+     *  it follows the ticks, since ticked upgrades change the teams Create stores. */
+    baseCeiling,
     /** The exploring search's recommendations: every step's verdict reads them. */
     recommendations,
     /** The recommendations the Upgrades step lists and ticks: Plan anyway's while it is on. */

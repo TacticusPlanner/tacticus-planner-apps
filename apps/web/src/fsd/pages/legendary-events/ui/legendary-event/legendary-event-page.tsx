@@ -64,7 +64,7 @@ import {
   shownObjectiveSelection,
 } from "../../model/legendary-event/leaderboard/leaderboard.view-model"
 import { useLaneJump } from "./use-lane-jump"
-import { useReportTabViewed } from "./use-report-tab-viewed"
+import { useReportTabViewed } from "../../model/legendary-event/use-report-tab-viewed"
 import { useLaneSelection } from "../../model/legendary-event/use-lane-selection"
 import { useLanePotentials } from "../../model/legendary-event/use-lane-potentials"
 import { useCreateGoalFromRow } from "../../model/legendary-event/use-create-goal-from-row"
@@ -403,7 +403,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     (enabled: boolean) => changeGoalsPreview(enabled, "leaderboard"),
     [changeGoalsPreview]
   )
-  const { markCell, markBattle, markToken } = annotations
+  const { markCell, markBattle, markTokenWithUndo } = annotations
   const markCellVoid = useCallback<ProgressMarksViewModel["onMarkCell"]>(
     (laneId, battleIndex, objectiveId, status) =>
       void markCell(laneId, battleIndex, objectiveId, status),
@@ -480,8 +480,10 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
           )
         )
       }
+      const undoMarks = outcome.markCells
+        ? markTokenWithUndo(laneId, battleIndex, markIds, status)
+        : null
       if (outcome.markCells) {
-        void markToken(laneId, battleIndex, markIds, status)
         if (dropped) {
           rememberMarkDepth(eventId, {
             run: runs.run,
@@ -523,9 +525,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
             if (team && dropsObjectives) {
               void setObjectives(team, team.objectiveIndexes)
             }
-            if (outcome.markCells) {
-              void markToken(laneId, battleIndex, markIds, null)
-            }
+            undoMarks?.()
           },
         },
       })
@@ -553,7 +553,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
       captureEvent,
       clearEstimates,
       eventId,
-      markToken,
+      markTokenWithUndo,
       planTeams,
       revertDepth,
       runs.run,

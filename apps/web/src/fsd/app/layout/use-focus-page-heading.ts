@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
 import { NavigationType, useLocation, useNavigationType } from "react-router"
 
+import { isInPageNavigation } from "@/shared/lib"
 import { useTour } from "@/shared/tour"
 
 /** id of the shell's page `h1` (desktop and mobile header), the target of route-change focus. */
@@ -36,11 +37,14 @@ export function useFocusPageHeadingOnNavigate() {
 /**
  * Scrolls to the top when a link or button opens another page (a PUSH to a new pathname), so a page
  * never opens part-scrolled at the previous page's position (LE audit 4, E2). In-page changes keep
- * the scroll: tab switches and jumps replace history, and back/forward (POP) is left to the browser.
- * A link to an anchor (`#id`) keeps its own scroll.
+ * the scroll: tab switches and jumps replace history or carry `IN_PAGE_NAVIGATION` state (tab strips
+ * that push, such as Survival's), and back/forward (POP) is left to the browser. A link to an
+ * anchor (`#id`) keeps its own scroll.
  */
 export function useScrollResetOnNavigate() {
-  const { pathname, hash } = useLocation()
+  const location = useLocation()
+  const { pathname, hash } = location
+  const state: unknown = location.state
   const navigationType = useNavigationType()
   const previousPathname = useRef(pathname)
 
@@ -48,6 +52,7 @@ export function useScrollResetOnNavigate() {
     if (previousPathname.current === pathname) return
     previousPathname.current = pathname
     if (navigationType !== NavigationType.Push || hash) return
+    if (isInPageNavigation(state)) return
     window.scrollTo({ top: 0 })
-  }, [pathname, hash, navigationType])
+  }, [pathname, hash, state, navigationType])
 }

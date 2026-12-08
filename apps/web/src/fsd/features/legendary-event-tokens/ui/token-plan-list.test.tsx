@@ -293,6 +293,33 @@ describe("TokenPlanList", () => {
     ).toHaveLength(1)
   })
 
+  it("shows a folded team's rows once the viewport leaves the phone layout (no toggle left)", () => {
+    const view = buildTokenPlanView(workedViewInput())
+    const { rerender } = renderList(view, true)
+    expand()
+    const folded = screen
+      .getAllByTestId("token-plan-group")
+      .find((group) => within(group).queryByTestId("token-plan-group-toggle"))
+    expect(folded).toBeDefined()
+    const team = folded!.dataset.team
+
+    rerender(
+      <TokenPlanList
+        event={utharEvent}
+        eventId="votanUthar"
+        isMobile={false}
+        view={view}
+      />
+    )
+    const group = screen
+      .getAllByTestId("token-plan-group")
+      .find((item) => item.dataset.team === team)!
+    expect(within(group).queryByTestId("token-plan-group-toggle")).toBeNull()
+    expect(
+      within(group).queryAllByTestId(/token-plan-(row|run)$/).length
+    ).toBeGreaterThan(0)
+  })
+
   it("is hidden with an empty plan", () => {
     renderList(
       buildTokenPlanView(

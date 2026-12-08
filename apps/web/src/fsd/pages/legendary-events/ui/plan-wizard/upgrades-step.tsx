@@ -47,7 +47,7 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
     shownRecommendations: recommendations,
     chosenTarget,
     evaluation,
-    syncedCeiling,
+    baseCeiling,
     planAnyway,
   } = draft
 
@@ -94,7 +94,7 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
   // Plan anyway counts every ticked upgrade as done (spec: Plan anyway past this event's runs).
   const ceiling =
     (planAnyway.active ? planAnyway.ceiling : evaluation.ceiling) ?? 0
-  const verdict = upgradesVerdict(targetPoints, syncedCeiling, ceiling)
+  const verdict = upgradesVerdict(targetPoints, baseCeiling, ceiling)
 
   const missingOnslaught = draft.missingOnslaughtAlliances
   const onslaughtNotice =
@@ -234,7 +234,7 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
                           <span className="shrink-0 text-sm font-medium tabular-nums">
                             {t("planWizard.upgrades.gain", {
                               points: number.format(
-                                shownGain(list, index, syncedCeiling)
+                                shownGain(list, index, baseCeiling)
                               ),
                             })}
                           </span>

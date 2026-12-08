@@ -33,6 +33,28 @@ export function annotationsUnchanged(
   })
 }
 
+/** The listed cells of one battle grouped by the status they store now (null: no mark), so an
+ *  Undo can put each cell back the way it was rather than unmark it. */
+export function storedMarkGroups(
+  annotations: readonly LegendaryEventAnnotation[] | undefined,
+  laneId: LegendaryEventLaneId,
+  battleIndex: number,
+  objectiveIds: readonly number[]
+): { status: LegendaryEventAnnotationStatus | null; objectiveIds: number[] }[] {
+  const groups = new Map<LegendaryEventAnnotationStatus | null, number[]>()
+  for (const objectiveId of objectiveIds) {
+    const status =
+      annotations?.find(
+        (annotation) =>
+          annotation.laneId === laneId &&
+          annotation.battleIndex === battleIndex &&
+          annotation.objectiveId === objectiveId
+      )?.status ?? null
+    groups.set(status, [...(groups.get(status) ?? []), objectiveId])
+  }
+  return [...groups].map(([status, ids]) => ({ status, objectiveIds: ids }))
+}
+
 const laneOrder = (laneId: LegendaryEventLaneId) =>
   LEGENDARY_EVENT_LANE_IDS.indexOf(laneId)
 

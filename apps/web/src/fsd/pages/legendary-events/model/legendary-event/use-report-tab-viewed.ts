@@ -3,7 +3,7 @@ import { useParams } from "react-router"
 
 import { useAnalyticsActions } from "@/shared/analytics"
 
-import type { LegendaryEventTab } from "../../model/legendary-event/legendary-event-page.view-model"
+import type { LegendaryEventTab } from "./legendary-event-page.view-model"
 
 /**
  * Reports the event page's tab once it is settled (`ready`: the default tab depends on the event's

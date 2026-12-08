@@ -24,7 +24,6 @@ export function RunSyncLine() {
       </span>
       <Button
         className="h-auto px-0"
-        data-testid="next-token-sync-now"
         disabled={syncDisabled}
         onClick={() => syncNow()}
         type="button"

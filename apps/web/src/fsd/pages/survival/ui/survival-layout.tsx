@@ -9,6 +9,7 @@ import {
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Tabs } from "@workspace/ui/components/tabs"
 
+import { IN_PAGE_NAVIGATION } from "@/shared/lib"
 import {
   EmptyState,
   LocalReadFailure,
@@ -111,7 +112,9 @@ export function SurvivalLayout() {
         <Tabs
           onValueChange={(value) => {
             if (isSurvivalTab(value)) {
-              void navigate(survivalTabHref(value, linkedId))
+              void navigate(survivalTabHref(value, linkedId), {
+                state: IN_PAGE_NAVIGATION,
+              })
             }
           }}
           value={tab ?? "team"}

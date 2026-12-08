@@ -2,6 +2,8 @@ import { act, render } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { IN_PAGE_NAVIGATION } from "@/shared/lib"
+
 import { useScrollResetOnNavigate } from "./use-focus-page-heading"
 
 function Probe() {
@@ -37,6 +39,15 @@ describe("useScrollResetOnNavigate (LE audit 4, E2)", () => {
       })
     )
     await act(() => router.navigate("/legendary-events/astarLysander/plan?x=1"))
+    expect(scrollTo).not.toHaveBeenCalled()
+  })
+
+  it("keeps the scroll on a pushed in-page tab switch (Survival, Guild settings)", async () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {})
+    const router = renderAt("/survival/team")
+    await act(() =>
+      router.navigate("/survival/rewards", { state: IN_PAGE_NAVIGATION })
+    )
     expect(scrollTo).not.toHaveBeenCalled()
   })
 })

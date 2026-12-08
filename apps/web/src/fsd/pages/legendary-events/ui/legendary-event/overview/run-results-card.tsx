@@ -90,18 +90,13 @@ export function RunResultsCard({
         ) : null}
         <div className="flex flex-wrap gap-2">
           {results.nextRun !== null && planHref ? (
-            <Button asChild data-testid="run-results-plan">
+            <Button asChild>
               <Link to={planHref}>
                 {t("results.planNext", { run: results.nextRun })}
               </Link>
             </Button>
           ) : null}
-          <Button
-            data-testid="run-results-details"
-            onClick={onSeeDetails}
-            type="button"
-            variant="outline"
-          >
+          <Button onClick={onSeeDetails} type="button" variant="outline">
             {t("results.details")}
           </Button>
         </div>

@@ -14,6 +14,7 @@ import {
   GuildRaidReadinessSwitch,
 } from "@/features/guild-raid-access"
 import { GuildRaidDefaultsCard } from "@/features/guild-raid-filters"
+import { IN_PAGE_NAVIGATION } from "@/shared/lib"
 import { PageTabsList, PageTabsTrigger } from "@/shared/ui"
 
 import type { GuildOutletContext } from "./guild-outlet-context"
@@ -41,7 +42,10 @@ export function GuildSettingsRoute() {
     <div className="flex flex-col gap-4" data-testid="guild-settings">
       <Tabs
         onValueChange={(next) => {
-          if (next !== active) void navigate(`/guild/settings/${next}`)
+          if (next !== active)
+            void navigate(`/guild/settings/${next}`, {
+              state: IN_PAGE_NAVIGATION,
+            })
         }}
         value={active}
       >

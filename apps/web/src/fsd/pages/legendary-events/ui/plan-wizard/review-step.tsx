@@ -66,7 +66,7 @@ export function ReviewStep({
   const { chosenTarget, evaluation } = draft
   const ceiling = evaluation.ceiling ?? 0
   // The plan's points with today's roster (the event page's figure until the upgrades are done).
-  const base = draft.syncedCeiling ?? ceiling
+  const base = draft.baseCeiling ?? ceiling
   const upgradesCounted = ceiling > base
   const todayStep = stepAt(draft.targets, base)
   const lastRun = draft.horizon

@@ -79,18 +79,22 @@ export function runResults({
 /**
  * The days a recorded run was played (LE audit 4, A3): its announced start through the day before
  * its end (a run ends at 00:00 UTC, so that day is not playable). Null when the record's progress
- * does not fall in that run of this schedule (an earlier cycle of the event) or the start is only
- * estimated; the card then shows the sync date.
+ * does not fall between that run's start and the next run's start in this schedule (another cycle
+ * of the event) or the start is only estimated; the card then shows the sync date.
  */
 export function recordRunDays(
   schedule: LegendaryEventSchedule,
   history: Pick<RunHistory, "run" | "progressAt">
 ): { firstMs: number; lastMs: number } | null {
-  const start = legendaryEventRunDates(schedule).starts[history.run - 1]
+  const { starts } = legendaryEventRunDates(schedule)
+  const start = starts[history.run - 1]
   if (!start || start.estimated || start.startMs === null) return null
   const endMs = start.startMs + LEGENDARY_EVENT_RUN_DURATION_MS
+  // Players often sync after the run ends to capture the final results, so the record may come
+  // any time before the next run starts.
+  const untilMs = starts[history.run]?.startMs ?? Number.POSITIVE_INFINITY
   const at = Date.parse(history.progressAt)
-  if (Number.isNaN(at) || at < start.startMs || at > endMs) return null
+  if (Number.isNaN(at) || at < start.startMs || at >= untilMs) return null
   return { firstMs: start.startMs, lastMs: endMs - 1 }
 }
 

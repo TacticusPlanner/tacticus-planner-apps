@@ -2,6 +2,7 @@ import { Outlet, useMatch, useNavigate } from "react-router"
 import { useTranslation } from "react-i18next"
 import { Tabs } from "@workspace/ui/components/tabs"
 
+import { IN_PAGE_NAVIGATION } from "@/shared/lib"
 import { PageTabsList, PageTabsTrigger } from "@/shared/ui"
 
 import {
@@ -26,7 +27,10 @@ export function InventoryPage() {
       <Tabs
         value={selected}
         onValueChange={(value) => {
-          if (isInventoryTab(value)) void navigate(inventoryTabPath(value))
+          if (isInventoryTab(value))
+            void navigate(inventoryTabPath(value), {
+              state: IN_PAGE_NAVIGATION,
+            })
         }}
       >
         <PageTabsList
