@@ -83,6 +83,14 @@ const homeScreenEventArt: Record<string, { icon: string; banner?: string }> = {
     icon: "ui_gamemodeicon_11th_edition",
     banner: "ui_interstitial_11th_edition",
   },
+  "hse-deathwatch-vigil": {
+    icon: "ui_gamemodeicon_deathwatch_vigil",
+    banner: "ui_interstitial_deathwatch_vigil",
+  },
+  "hse-xenos-hunt": {
+    icon: "ui_gamemodeicon_xenos_hunt",
+    banner: "ui_interstitial_xenos_hunt",
+  },
 }
 
 /** Faction Boost has a medallion per boosted faction, keyed by the occurrence's `targetFactionId`. */
@@ -200,6 +208,8 @@ const homeScreenEventPoints: Record<string, string> = {
   "hse-11th-edition-week-1": "ui_icon_resource_event_11th_edition",
   "hse-11th-edition-week-2": "ui_icon_resource_event_11th_edition",
   "hse-11th-edition-week-3": "ui_icon_resource_event_11th_edition",
+  "hse-deathwatch-vigil": "ui_icon_resource_event_deathwatch_vigil",
+  "hse-xenos-hunt": "ui_icon_resource_event_xenos_hunt",
 }
 
 const factionBoostPoints: Record<string, string> = {
