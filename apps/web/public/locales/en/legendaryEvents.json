@@ -336,7 +336,7 @@
     "columnLabel": "{{objective}}, {{points}} points",
     "points": "Points",
     "battlePoints": "{{earned}} / {{max}}",
-    "highScore": "High {{score}}",
+    "highScore": "Best {{score}}",
     "cellCleared": "{{objective}}: cleared",
     "cellNotCleared": "{{objective}}: not cleared",
     "complete": "Complete",
@@ -345,7 +345,8 @@
     "unavailable": "Synced data unavailable",
     "editMarks": "Edit marks",
     "clearedDivider_one": "{{count}} battle fully cleared",
-    "clearedDivider_other": "{{count}} battles fully cleared"
+    "clearedDivider_other": "{{count}} battles fully cleared",
+    "highScoreHint": "Best score {{score}}: your highest score in this battle, as the game records it"
   },
   "whatIf": {
     "toggle": "What if",
@@ -820,7 +821,7 @@
       "loading": "Loading the token plan…",
       "unavailable": "Synced progress is unavailable, so there is no token plan",
       "allCleared": "Every battle is cleared",
-      "noTeams": "Add a team on {{lane}} to get a plan",
+      "noTeams": "Create a team to get a token plan",
       "noDepth": "Set how far {{team}} clears",
       "nothingLeft": "Your teams have nothing left to clear · {{points}} points left in {{lane}}",
       "missions": {
@@ -924,7 +925,6 @@
         "next": "Next",
         "planned": "Planned"
       },
-      "finished": "Finished",
       "adToday": "Includes today's ad token, not watched yet",
       "thisRun": "This run's forecast",
       "next": "Next: {{step}} · {{shards}} shards short",
@@ -1225,7 +1225,7 @@
       "card": {
         "spare": "{{points}} spare",
         "short": "{{points}} short",
-        "spareWithUpgrades": "{{points}} spare with upgrades",
+        "spareWithUpgrades": "{{points}} spare with every recommended upgrade",
         "shortWithUpgrades": "{{points}} short with upgrades"
       }
     },
@@ -1252,7 +1252,8 @@
       "quick": {
         "justEnough": "Just enough",
         "all": "All",
-        "none": "None"
+        "none": "None",
+        "label": "Tick"
       },
       "newSuggestions_one": "{{count}} new suggestion not ticked",
       "newSuggestions_other": "{{count}} new suggestions not ticked",
@@ -1358,7 +1359,6 @@
       "label": "Plan summary",
       "target": "{{step}} · {{verdict}}",
       "spare": "{{points}} points spare",
-      "spareWithTicked": "{{points}} points spare after upgrades",
       "goals_one": "{{count}} goal",
       "goals_other": "{{count}} goals",
       "short": "{{points}} points short",
@@ -1366,7 +1366,9 @@
       "teamsNew_other": "{{count}} new teams",
       "teamsRemoved_one": "{{count}} removed",
       "teamsRemoved_other": "{{count}} removed",
-      "open": "Plan summary: {{summary}}"
+      "open": "Plan summary: {{summary}}",
+      "spareWithTicked_one": "{{points}} points spare with the upgrade you keep",
+      "spareWithTicked_other": "{{points}} points spare with the {{count}} upgrades you keep"
     },
     "assumptions": {
       "title": "Assumptions",
@@ -1425,7 +1427,7 @@
   },
   "planTab": {
     "empty": {
-      "title": "No teams yet",
+      "title": "No plan yet",
       "description": "Plan this event to get teams, a token plan and the upgrades that add points.",
       "noPlanDescription": "No teams were planned for this event."
     }

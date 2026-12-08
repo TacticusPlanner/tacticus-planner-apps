@@ -514,9 +514,14 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
 
     act(() => selectTab("plan"))
     const empty = screen.getByTestId("plan-tab-empty")
-    expect(empty).toHaveTextContent("No teams yet")
-    // Plan this event is in the action row above the tabs, so the empty state has no copy of it.
-    expect(within(empty).queryByRole("link")).toBeNull()
+    expect(empty).toHaveTextContent("No plan yet")
+    // The empty state offers Plan this event itself (LE audit 2, P3).
+    expect(
+      within(empty).getByRole("link", { name: "Plan this event" })
+    ).toHaveAttribute(
+      "href",
+      "/legendary-events/astarLysander/plan/edit?from=plan"
+    )
     expect(screen.queryByTestId("legendary-event-run-forecast")).toBeNull()
     expect(
       screen.queryByTestId("legendary-event-upgrade-impact-section")
@@ -1219,7 +1224,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       renderPage("/legendary-events/astarLysander")
 
       expect(await screen.findByTestId("next-token-empty")).toHaveTextContent(
-        "Add a team on Alpha to get a plan"
+        "Create a team to get a token plan"
       )
       expect(screen.getByTestId("next-token-noTeams")).toHaveTextContent(
         "Create team"

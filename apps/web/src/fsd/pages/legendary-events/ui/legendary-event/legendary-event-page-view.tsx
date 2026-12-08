@@ -22,6 +22,8 @@ import {
 } from "@/entities/legendary-event"
 import { storedPreference } from "@/shared/lib"
 import { EmptyState } from "@/shared/ui"
+import { Button } from "@workspace/ui/components/button"
+import { Link } from "react-router"
 import { useUnitName } from "@/shared/unit-name"
 
 import { BattleInfoHost } from "./battles/battle-info-host"
@@ -110,6 +112,8 @@ function LegendaryEventPageBody({
   const leaderboardLayout = isMobile ? "list" : "table"
   const canPlan =
     props.runInputs.enabled && props.lifecycle.state !== "archived"
+  const planHref = (from: string) =>
+    `/legendary-events/${props.event.id}/plan/edit?from=${from}`
   const noTeams =
     teamsState.kind === "ready" && teamsState.plan.teams.length === 0
   const eventProjects = useEventProjects(props.event.id)
@@ -152,11 +156,7 @@ function LegendaryEventPageBody({
                 <CurrentRunStatus
                   goalsNote={goalsNote}
                   nowMs={props.nowMs}
-                  planHref={
-                    canPlan
-                      ? `/legendary-events/${props.event.id}/plan/edit?from=overview`
-                      : undefined
-                  }
+                  planHref={canPlan ? planHref("overview") : undefined}
                   planned={!noTeams}
                   runStatus={runStatus}
                   view={tokens.view}
@@ -252,7 +252,7 @@ function LegendaryEventPageBody({
       {selectedTab === "plan" ? (
         <TabPanel tab="plan">
           {noTeams ? (
-            <PlanEmptyState canPlan={canPlan} />
+            <PlanEmptyState planHref={canPlan ? planHref("plan") : undefined} />
           ) : (
             <>
               <RunForecastSection
@@ -376,15 +376,24 @@ function LegendaryEventPageBody({
   )
 }
 
-/** Plan before the event has a team. The action row above the tabs offers Plan this event where it
- *  can be used (`canPlan`, the same rule as its button), so this repeats no action (style guide:
- *  no second copy of a toolbar action); elsewhere the copy asks for nothing. */
-function PlanEmptyState({ canPlan }: { canPlan: boolean }) {
+/** Plan before the event has a team: "No plan yet", with Plan this event where it can be used
+ *  (the button above the tabs is far from here on a long page, LE audit 2 P3); elsewhere the copy
+ *  asks for nothing. */
+function PlanEmptyState({ planHref }: { planHref: string | undefined }) {
   const { t } = useTranslation("legendaryEvents")
   return (
     <EmptyState
+      actions={
+        planHref ? (
+          <Button asChild>
+            <Link data-testid="plan-tab-empty-plan" to={planHref}>
+              {t("planWizard.open")}
+            </Link>
+          </Button>
+        ) : undefined
+      }
       description={t(
-        canPlan
+        planHref
           ? "planTab.empty.description"
           : "planTab.empty.noPlanDescription"
       )}

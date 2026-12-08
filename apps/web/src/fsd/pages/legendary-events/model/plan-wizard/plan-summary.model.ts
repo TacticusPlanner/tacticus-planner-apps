@@ -20,6 +20,8 @@ export type PlanSummaryFacts = {
       /** Upgrades are ticked, so the ceiling is not the roster's alone: the spare says so, next to
        *  the target card's spare with every recommended upgrade (row 15: "+224" vs "+394"). */
       withTicked: boolean
+      /** How many upgrades are ticked, so the spare names its basis (LE audit 2, W2). */
+      tickedCount: number
     }
 )
 
@@ -59,6 +61,7 @@ export function planSummaryFacts(
         points: chosenTarget.points,
         ceiling: draft.evaluation.ceiling ?? 0,
         withTicked: draft.ticked.size > 0,
+        tickedCount: draft.ticked.size,
       }
     : { ...base, kind: "unreachable" }
 }

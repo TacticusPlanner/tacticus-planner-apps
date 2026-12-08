@@ -336,7 +336,7 @@
     "columnLabel": "{{objective}}, {{points}} points",
     "points": "Points",
     "battlePoints": "{{earned}} / {{max}}",
-    "highScore": "Record {{score}}",
+    "highScore": "Meilleur {{score}}",
     "cellCleared": "{{objective}} : accompli",
     "cellNotCleared": "{{objective}} : non accompli",
     "complete": "Terminé",
@@ -345,7 +345,8 @@
     "unavailable": "Données synchronisées indisponibles",
     "editMarks": "Modifier les marques",
     "clearedDivider_one": "{{count}} combat entièrement terminé",
-    "clearedDivider_other": "{{count}} combats entièrement terminés"
+    "clearedDivider_other": "{{count}} combats entièrement terminés",
+    "highScoreHint": "Meilleur score {{score}} : votre score le plus élevé dans ce combat, tel que le jeu l’enregistre"
   },
   "whatIf": {
     "toggle": "Et si",
@@ -820,7 +821,7 @@
       "loading": "Chargement du plan de jetons…",
       "unavailable": "La progression synchronisée est indisponible, il n'y a donc pas de plan de jetons",
       "allCleared": "Tous les combats sont réussis",
-      "noTeams": "Ajoutez une équipe sur {{lane}} pour obtenir un plan",
+      "noTeams": "Créez une équipe pour obtenir un plan de jetons",
       "noDepth": "Indiquez jusqu'où {{team}} progresse",
       "nothingLeft": "Vos équipes n'ont plus rien à réussir · {{points}} points restants sur {{lane}}",
       "missions": {
@@ -924,7 +925,6 @@
         "next": "Prochaine",
         "planned": "Prévue"
       },
-      "finished": "Terminée",
       "adToday": "Inclut le jeton pub du jour, pas encore regardé",
       "thisRun": "Prévision de cette manche",
       "next": "Suivant : {{step}} · {{shards}} fragments manquants",
@@ -1225,7 +1225,7 @@
       "card": {
         "spare": "{{points}} de marge",
         "short": "{{points}} manquants",
-        "spareWithUpgrades": "{{points}} de marge avec améliorations",
+        "spareWithUpgrades": "{{points}} de marge avec toutes les améliorations recommandées",
         "shortWithUpgrades": "{{points}} manquants avec améliorations"
       }
     },
@@ -1252,7 +1252,8 @@
       "quick": {
         "justEnough": "Juste assez",
         "all": "Toutes",
-        "none": "Aucune"
+        "none": "Aucune",
+        "label": "Cocher"
       },
       "newSuggestions_one": "{{count}} nouvelle suggestion non cochée",
       "newSuggestions_other": "{{count}} nouvelles suggestions non cochées",
@@ -1358,7 +1359,6 @@
       "label": "Résumé du plan",
       "target": "{{step}} · {{verdict}}",
       "spare": "{{points}} points de marge",
-      "spareWithTicked": "{{points}} points de marge après améliorations",
       "goals_one": "{{count}} objectif",
       "goals_other": "{{count}} objectifs",
       "short": "{{points}} points manquants",
@@ -1366,7 +1366,9 @@
       "teamsNew_other": "{{count}} nouvelles équipes",
       "teamsRemoved_one": "{{count}} supprimée",
       "teamsRemoved_other": "{{count}} supprimées",
-      "open": "Résumé du plan : {{summary}}"
+      "open": "Résumé du plan : {{summary}}",
+      "spareWithTicked_one": "{{points}} points de marge avec l’amélioration que vous gardez",
+      "spareWithTicked_other": "{{points}} points de marge avec les {{count}} améliorations que vous gardez"
     },
     "assumptions": {
       "title": "Hypothèses",
@@ -1425,7 +1427,7 @@
   },
   "planTab": {
     "empty": {
-      "title": "Pas encore d'équipes",
+      "title": "Pas encore de plan",
       "description": "Planifiez cet événement pour obtenir des équipes, un plan de jetons et les améliorations qui rapportent des points.",
       "noPlanDescription": "Aucune équipe n'a été planifiée pour cet événement."
     }

@@ -81,7 +81,7 @@ describe("TargetCard", () => {
     )
     expect(screen.getByRole("radio")).toBeChecked()
     expect(screen.getByTestId("plan-wizard-verdict-detail")).toHaveTextContent(
-      "3,864 short · 450 spare with upgrades"
+      "3,864 short · 450 spare with every recommended upgrade"
     )
     expect(screen.getByTestId("plan-wizard-target-bar-synced")).toHaveStyle({
       width: "61.36%",
@@ -209,7 +209,7 @@ describe("PlanSummary", () => {
       { wrapper: i18nWrapper(i18n) }
     )
     expect(screen.getByTestId("plan-wizard-summary-ceiling")).toHaveTextContent(
-      "450 points spare after upgrades"
+      "450 points spare with the upgrade you keep"
     )
     expect(screen.getByTestId("plan-wizard-summary-goals")).toHaveTextContent(
       "1 goal"

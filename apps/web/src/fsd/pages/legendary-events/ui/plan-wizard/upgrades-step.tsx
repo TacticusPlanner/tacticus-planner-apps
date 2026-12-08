@@ -1,7 +1,10 @@
+import { useId } from "react"
 import { useTranslation } from "react-i18next"
+import { Info } from "lucide-react"
 import { Link } from "react-router"
 import { characterIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
+import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
@@ -36,6 +39,7 @@ import { formatShortDate, useDateLocale, numberFormat } from "@/shared/lib"
  */
 export function UpgradesStep({ draft }: { draft: PlanDraft }) {
   const { t, i18n } = useTranslation("legendaryEvents")
+  const tickLabelId = useId()
   const dateLocale = useDateLocale()
   const number = numberFormat(i18n.language)
   const labels = useGoalLabels()
@@ -96,27 +100,33 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
   const missingOnslaught = draft.missingOnslaughtAlliances
   const onslaughtNotice =
     missingOnslaught.length > 0 ? (
-      <p
-        className="rounded-lg border bg-muted/40 px-3 py-2 text-sm"
+      // An info alert with a link button, not a plain box with an underlined link (LE audit 2, W7).
+      <Alert
         data-testid="plan-wizard-upgrades-onslaught"
         role="status"
+        variant="info"
       >
-        {t("planWizard.upgrades.onslaughtMissing", {
-          count: missingOnslaught.length,
-          alliances: new Intl.ListFormat(i18n.language, {
-            type: "conjunction",
-          }).format(
-            missingOnslaught.map((alliance) =>
-              t(`common:alliances.${alliance}` as never, {
-                defaultValue: alliance,
-              })
-            )
-          ),
-        })}{" "}
-        <Link className="font-medium underline" to="/my-game/onslaught">
-          {t("planWizard.upgrades.onslaughtLink")}
-        </Link>
-      </p>
+        <Info aria-hidden />
+        <AlertDescription className="flex flex-col items-start gap-2 text-foreground">
+          {t("planWizard.upgrades.onslaughtMissing", {
+            count: missingOnslaught.length,
+            alliances: new Intl.ListFormat(i18n.language, {
+              type: "conjunction",
+            }).format(
+              missingOnslaught.map((alliance) =>
+                t(`common:alliances.${alliance}` as never, {
+                  defaultValue: alliance,
+                })
+              )
+            ),
+          })}
+          <Button asChild size="sm" variant="outline">
+            <Link to="/my-game/onslaught">
+              {t("planWizard.upgrades.onslaughtLink")}
+            </Link>
+          </Button>
+        </AlertDescription>
+      </Alert>
     ) : null
 
   return (
@@ -131,11 +141,16 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
       {onslaughtNotice}
       {finishedEmpty ? null : (
         <>
+          {/* A labelled row: "Tick" names what the three buttons do (LE audit 2, W7). */}
           <div
-            className="flex flex-wrap gap-2"
+            aria-labelledby={tickLabelId}
+            className="flex flex-wrap items-center gap-2"
             data-testid="plan-wizard-upgrades-actions"
             role="group"
           >
+            <span className="text-sm text-muted-foreground" id={tickLabelId}>
+              {t("planWizard.upgrades.quick.label")}
+            </span>
             <Button onClick={draft.tickJustEnough} size="sm" variant="outline">
               {t("planWizard.upgrades.quick.justEnough")}
             </Button>
@@ -209,52 +224,53 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
                         className="shrink-0 rounded-full"
                         src={characterIcon(recommendation.unitId as UnitId)}
                       />
-                      <label
-                        className="flex min-w-0 flex-1 flex-col gap-0.5"
-                        htmlFor={id}
-                      >
-                        <span className="truncate font-medium">
-                          {draft.inputs.nameOf(recommendation.unitId)}
-                        </span>
+                      {/* Name and points on one line, then the rank and its timing on the
+                          next, so nothing wraps into a narrow middle column (LE audit 2, W5). */}
+                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <div className="flex min-w-0 items-baseline justify-between gap-2">
+                          <label className="truncate font-medium" htmlFor={id}>
+                            {draft.inputs.nameOf(recommendation.unitId)}
+                          </label>
+                          <span className="shrink-0 text-sm font-medium tabular-nums">
+                            {t("planWizard.upgrades.gain", {
+                              points: number.format(recommendation.gain),
+                            })}
+                          </span>
+                        </div>
                         <RecommendationSteps
                           steps={recommendation.steps}
                           labels={labels}
                         />
-                        <span className="text-xs text-muted-foreground">
-                          {t("planWizard.upgrades.readyAfter", {
-                            count: Math.ceil(recommendation.farmingDays),
-                            date: formatShortDate(
-                              recommendation.readyMs,
-                              dateLocale
-                            ),
-                          })}
-                        </span>
-                      </label>
-                      <div className="flex shrink-0 flex-col items-end gap-1">
-                        <span className="text-sm font-medium tabular-nums">
-                          {t("planWizard.upgrades.gain", {
-                            points: number.format(recommendation.gain),
-                          })}
-                        </span>
-                        <span
-                          className="text-xs text-muted-foreground tabular-nums"
-                          data-testid="plan-wizard-upgrade-ceiling"
-                        >
-                          {targetPoints === null
-                            ? t("planWizard.upgrades.ceilingAfter", {
-                                ceiling: number.format(
-                                  recommendation.ceilingAfter
-                                ),
-                              })
-                            : t("planWizard.upgrades.ceilingAfterTarget", {
-                                ceiling: number.format(
-                                  recommendation.ceilingAfter
-                                ),
-                                points: number.format(targetPoints),
-                              })}
-                        </span>
+                        <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 text-xs text-muted-foreground">
+                          <span>
+                            {t("planWizard.upgrades.readyAfter", {
+                              count: Math.ceil(recommendation.farmingDays),
+                              date: formatShortDate(
+                                recommendation.readyMs,
+                                dateLocale
+                              ),
+                            })}
+                          </span>
+                          <span
+                            className="tabular-nums"
+                            data-testid="plan-wizard-upgrade-ceiling"
+                          >
+                            {targetPoints === null
+                              ? t("planWizard.upgrades.ceilingAfter", {
+                                  ceiling: number.format(
+                                    recommendation.ceilingAfter
+                                  ),
+                                })
+                              : t("planWizard.upgrades.ceilingAfterTarget", {
+                                  ceiling: number.format(
+                                    recommendation.ceilingAfter
+                                  ),
+                                  points: number.format(targetPoints),
+                                })}
+                          </span>
+                        </div>
                         {recommendation.alreadyPlanned ? (
-                          <Badge variant="outline">
+                          <Badge className="self-start" variant="outline">
                             {t("planWizard.upgrades.alreadyPlanned")}
                           </Badge>
                         ) : null}
@@ -408,8 +424,9 @@ function RecommendationSteps({
     <>
       <span className="flex items-center gap-1.5 text-sm">
         {/* The rank's icon before "Rank to Diamond III" (audit W10). */}
+        {/* Icon only: the line names the rank once (LE audit 2, W5). */}
         {parts.main.kind === "rank" ? (
-          <RankBadge rank={parts.main.rank} />
+          <RankBadge rank={parts.main.rank} showLabel={false} />
         ) : null}
         {labels.step(parts.main)}
       </span>

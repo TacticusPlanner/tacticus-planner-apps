@@ -336,7 +336,7 @@
     "columnLabel": "{{objective}}, {{points}} puntos",
     "points": "Puntos",
     "battlePoints": "{{earned}} / {{max}}",
-    "highScore": "Récord {{score}}",
+    "highScore": "Mejor {{score}}",
     "cellCleared": "{{objective}}: completado",
     "cellNotCleared": "{{objective}}: no completado",
     "complete": "Completa",
@@ -345,7 +345,8 @@
     "unavailable": "Datos sincronizados no disponibles",
     "editMarks": "Editar marcas",
     "clearedDivider_one": "{{count}} batalla completada del todo",
-    "clearedDivider_other": "{{count}} batallas completadas del todo"
+    "clearedDivider_other": "{{count}} batallas completadas del todo",
+    "highScoreHint": "Mejor puntuación {{score}}: tu puntuación más alta en esta batalla, según el juego"
   },
   "whatIf": {
     "toggle": "Y si…",
@@ -820,7 +821,7 @@
       "loading": "Cargando el plan de fichas…",
       "unavailable": "El progreso sincronizado no está disponible, así que no hay plan de fichas",
       "allCleared": "Todas las batallas están superadas",
-      "noTeams": "Añade un equipo en {{lane}} para obtener un plan",
+      "noTeams": "Crea un equipo para obtener un plan de fichas",
       "noDepth": "Indica hasta dónde llega {{team}}",
       "nothingLeft": "A tus equipos no les queda nada por superar · quedan {{points}} puntos en {{lane}}",
       "missions": {
@@ -924,7 +925,6 @@
         "next": "Siguiente",
         "planned": "Prevista"
       },
-      "finished": "Finalizada",
       "adToday": "Incluye la ficha de anuncio de hoy, aún sin ver",
       "thisRun": "Previsión de esta ronda",
       "next": "Siguiente: {{step}} · faltan {{shards}} fragmentos",
@@ -1225,7 +1225,7 @@
       "card": {
         "spare": "{{points}} de margen",
         "short": "faltan {{points}}",
-        "spareWithUpgrades": "{{points}} de margen con mejoras",
+        "spareWithUpgrades": "{{points}} de margen con todas las mejoras recomendadas",
         "shortWithUpgrades": "faltan {{points}} con mejoras"
       }
     },
@@ -1252,7 +1252,8 @@
       "quick": {
         "justEnough": "Lo justo",
         "all": "Todas",
-        "none": "Ninguna"
+        "none": "Ninguna",
+        "label": "Marcar"
       },
       "newSuggestions_one": "{{count}} sugerencia nueva sin marcar",
       "newSuggestions_other": "{{count}} sugerencias nuevas sin marcar",
@@ -1358,7 +1359,6 @@
       "label": "Resumen del plan",
       "target": "{{step}} · {{verdict}}",
       "spare": "{{points}} puntos de margen",
-      "spareWithTicked": "{{points}} puntos de margen tras mejoras",
       "goals_one": "{{count}} objetivo",
       "goals_other": "{{count}} objetivos",
       "short": "faltan {{points}} puntos",
@@ -1366,7 +1366,9 @@
       "teamsNew_other": "{{count}} equipos nuevos",
       "teamsRemoved_one": "{{count}} eliminado",
       "teamsRemoved_other": "{{count}} eliminados",
-      "open": "Resumen del plan: {{summary}}"
+      "open": "Resumen del plan: {{summary}}",
+      "spareWithTicked_one": "{{points}} puntos de margen con la mejora que mantienes",
+      "spareWithTicked_other": "{{points}} puntos de margen con las {{count}} mejoras que mantienes"
     },
     "assumptions": {
       "title": "Supuestos",
@@ -1425,7 +1427,7 @@
   },
   "planTab": {
     "empty": {
-      "title": "Aún no hay equipos",
+      "title": "Aún no hay plan",
       "description": "Planifica este evento para obtener equipos, un plan de fichas y las mejoras que suman puntos.",
       "noPlanDescription": "No se planificaron equipos para este evento."
     }

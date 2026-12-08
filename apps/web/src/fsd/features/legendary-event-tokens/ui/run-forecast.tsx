@@ -357,12 +357,9 @@ function RunBlock({
       )}
     </span>
   )
+  // A finished run shows its title and the "Done" state word only.
   const body =
-    run.state === "done" ? (
-      <p className="text-sm text-muted-foreground">
-        {t("tokenPlan.forecast.finished")}
-      </p>
-    ) : (
+    run.state === "done" ? null : (
       <div className="flex min-w-0 flex-col gap-2">
         <RunDetails run={run} />
         {gap ? <MilestoneGapSection gap={gap} /> : null}
@@ -379,6 +376,17 @@ function RunBlock({
       </div>
     ) : null
 
+  if (isMobile && run.state === "done") {
+    return (
+      <li
+        className="rounded-lg border p-2"
+        data-run={run.run}
+        data-testid="run-forecast-run"
+      >
+        {title}
+      </li>
+    )
+  }
   if (isMobile) {
     return (
       <li

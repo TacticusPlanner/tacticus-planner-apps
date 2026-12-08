@@ -359,7 +359,7 @@ export function PlanWizard({
       </div>
       <div
         className={cn(
-          "sticky z-10 -mx-4 flex items-center justify-between gap-3 border-t bg-background px-4 py-3 sm:-mx-6 sm:px-6",
+          "sticky z-10 -mx-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t bg-background px-4 py-3 sm:-mx-6 sm:px-6",
           // The bottom navigation is hidden while the wizard is open (audit W1).
           "bottom-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         )}
@@ -374,7 +374,16 @@ export function PlanWizard({
         >
           {t("planWizard.back")}
         </Button>
-        {isMobile ? summary : null}
+        {/* On a phone the summary gets its own row above Back / Create, so neither is cut off
+            (LE audit 2, W4; ui-style-guide rule 8). */}
+        {isMobile ? (
+          <div
+            className="order-first min-w-0 basis-full"
+            data-testid="plan-wizard-footer-summary"
+          >
+            {summary}
+          </div>
+        ) : null}
         {nextStep === undefined ? (
           <Button
             data-testid="plan-wizard-create"

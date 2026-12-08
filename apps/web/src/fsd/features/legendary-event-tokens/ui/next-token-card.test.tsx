@@ -445,7 +445,7 @@ describe("NextTokenCard", () => {
     )
 
     expect(screen.getByTestId("next-token-empty")).toHaveTextContent(
-      "Add a team on Alpha to get a plan"
+      "Create a team to get a token plan"
     )
     fireEvent.click(screen.getByRole("button", { name: "Create team" }))
     expect(onOpenTeams).toHaveBeenCalledWith("alpha", undefined)
@@ -465,7 +465,7 @@ describe("NextTokenCard", () => {
     )
 
     expect(screen.getByTestId("next-token-empty")).toHaveTextContent(
-      "Add a team on Alpha to get a plan"
+      "Create a team to get a token plan"
     )
     expect(screen.getByTestId("next-token-noTeams")).toHaveTextContent(
       "Create team"

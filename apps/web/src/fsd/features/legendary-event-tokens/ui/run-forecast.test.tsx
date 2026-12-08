@@ -84,14 +84,14 @@ describe("RunForecastSection", () => {
     )
   })
 
-  it("shows a block per run, Done finished, and the leftover line linking to Alpha", () => {
+  it("shows a block per run, Done with no repeat word, and the leftover line linking to Alpha", () => {
     renderForecast(buildTokenPlanView(workedViewInput()))
     expand()
 
     const runs = screen.getAllByTestId("run-forecast-run")
     expect(runs.map((run) => run.dataset.run)).toEqual(["1", "2", "3"])
     expect(runs[0]).toHaveTextContent("Done")
-    expect(runs[0]).toHaveTextContent("Finished")
+    expect(runs[0]).not.toHaveTextContent("Finished")
     // The icon summary carries tokens used of the supply, points, chests and shards; the lines
     // below say only what it does not.
     expect(
@@ -210,7 +210,7 @@ describe("RunForecastSection", () => {
     const open = screen
       .getAllByTestId("run-forecast-run")
       .map((run) => run.querySelector("details")?.open)
-    expect(open).toEqual([false, true, false])
+    expect(open).toEqual([undefined, true, false])
   })
 
   it("is hidden without the event's reward ladder", () => {

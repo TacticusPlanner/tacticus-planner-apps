@@ -336,7 +336,7 @@
     "columnLabel": "{{objective}}, {{points}} Punkte",
     "points": "Punkte",
     "battlePoints": "{{earned}} / {{max}}",
-    "highScore": "Rekord {{score}}",
+    "highScore": "Bestwert {{score}}",
     "cellCleared": "{{objective}}: erledigt",
     "cellNotCleared": "{{objective}}: nicht erledigt",
     "complete": "Abgeschlossen",
@@ -345,7 +345,8 @@
     "unavailable": "Synchronisierte Daten nicht verfügbar",
     "editMarks": "Markierungen bearbeiten",
     "clearedDivider_one": "{{count}} Kampf vollständig abgeschlossen",
-    "clearedDivider_other": "{{count}} Kämpfe vollständig abgeschlossen"
+    "clearedDivider_other": "{{count}} Kämpfe vollständig abgeschlossen",
+    "highScoreHint": "Bestwert {{score}}: dein höchstes Ergebnis in diesem Kampf, wie das Spiel es speichert"
   },
   "whatIf": {
     "toggle": "Was wäre, wenn",
@@ -820,7 +821,7 @@
       "loading": "Token-Plan wird geladen…",
       "unavailable": "Synchronisierter Fortschritt ist nicht verfügbar, daher gibt es keinen Token-Plan",
       "allCleared": "Alle Kämpfe sind abgeschlossen",
-      "noTeams": "Füge auf {{lane}} ein Team hinzu, um einen Plan zu erhalten",
+      "noTeams": "Erstelle ein Team, um einen Token-Plan zu erhalten",
       "noDepth": "Lege fest, wie weit {{team}} kommt",
       "nothingLeft": "Deine Teams können nichts mehr abschließen · {{points}} Punkte offen auf {{lane}}",
       "missions": {
@@ -924,7 +925,6 @@
         "next": "Als Nächstes",
         "planned": "Geplant"
       },
-      "finished": "Abgeschlossen",
       "adToday": "Enthält den heutigen Werbe-Token, noch nicht angesehen",
       "thisRun": "Prognose für diesen Durchlauf",
       "next": "Als Nächstes: {{step}} · {{shards}} Splitter fehlen",
@@ -1225,7 +1225,7 @@
       "card": {
         "spare": "{{points}} übrig",
         "short": "{{points}} zu wenig",
-        "spareWithUpgrades": "{{points}} übrig mit Upgrades",
+        "spareWithUpgrades": "{{points}} übrig mit allen empfohlenen Upgrades",
         "shortWithUpgrades": "{{points}} zu wenig mit Upgrades"
       }
     },
@@ -1252,7 +1252,8 @@
       "quick": {
         "justEnough": "Gerade genug",
         "all": "Alle",
-        "none": "Keine"
+        "none": "Keine",
+        "label": "Abhaken"
       },
       "newSuggestions_one": "{{count}} neuer Vorschlag nicht ausgewählt",
       "newSuggestions_other": "{{count}} neue Vorschläge nicht ausgewählt",
@@ -1358,7 +1359,6 @@
       "label": "Planübersicht",
       "target": "{{step}} · {{verdict}}",
       "spare": "{{points}} Punkte übrig",
-      "spareWithTicked": "{{points}} Punkte übrig nach Upgrades",
       "goals_one": "{{count}} Ziel",
       "goals_other": "{{count}} Ziele",
       "short": "{{points}} Punkte zu wenig",
@@ -1366,7 +1366,9 @@
       "teamsNew_other": "{{count}} neue Teams",
       "teamsRemoved_one": "{{count}} entfernt",
       "teamsRemoved_other": "{{count}} entfernt",
-      "open": "Planübersicht: {{summary}}"
+      "open": "Planübersicht: {{summary}}",
+      "spareWithTicked_one": "{{points}} Punkte übrig mit dem Upgrade, das du behältst",
+      "spareWithTicked_other": "{{points}} Punkte übrig mit den {{count}} Upgrades, die du behältst"
     },
     "assumptions": {
       "title": "Annahmen",
@@ -1425,7 +1427,7 @@
   },
   "planTab": {
     "empty": {
-      "title": "Noch keine Teams",
+      "title": "Noch kein Plan",
       "description": "Plane dieses Event, um Teams, einen Token-Plan und die Upgrades zu erhalten, die Punkte bringen.",
       "noPlanDescription": "Für dieses Event wurden keine Teams geplant."
     }

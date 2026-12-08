@@ -153,7 +153,7 @@ describe("ProgressSection", () => {
     const [first] = rowsIn("alpha")
     const highScore = within(first!).getByTestId("progress-row-high-score")
     // One word, no "HS" abbreviation (audit E16).
-    expect(highScore).toHaveTextContent(/^High 31$/)
+    expect(highScore).toHaveTextContent(/^Best 31$/)
     // Every row is a subgrid of the one table grid, so the columns align row to row.
     expect(screen.getByTestId("progress-rows")).toHaveClass("grid")
     expect(first).toHaveClass("grid-cols-subgrid")
@@ -179,7 +179,7 @@ describe("ProgressSection", () => {
     )
     expect(
       within(first!).getByTestId("progress-row-high-score")
-    ).toHaveTextContent("High 31")
+    ).toHaveTextContent("Best 31")
     expect(first!.dataset.complete).toBe("false")
   })
 
