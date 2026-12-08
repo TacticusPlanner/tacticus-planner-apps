@@ -135,18 +135,20 @@ export function ReviewStep({
           </SelectContent>
         </Select>
         {destination.selected === NEW_PROJECT ? (
-          <>
-            <Label className="sr-only" htmlFor={nameId}>
+          // A visible label and the select's width (LE audit 2, W8).
+          <div className="mt-2 flex flex-col gap-2">
+            <Label htmlFor={nameId}>
               {t("planWizard.review.newProjectNameLabel")}
             </Label>
             <Input
+              className="w-full sm:w-80"
               data-testid="plan-wizard-project-name"
               disabled={locked}
               id={nameId}
               onChange={(event) => destination.rename(event.target.value)}
               value={destination.newName}
             />
-          </>
+          </div>
         ) : null}
       </div>
 
@@ -184,6 +186,15 @@ export function ReviewStep({
           ) : (
             writes.lanes.flatMap((lane) => {
               const laneName = t(`lanes.${lane.laneId}`)
+              // A lane-default name already starts with its lane: no "in Alpha" after it (LE
+              // audit 2, W6).
+              const line = (
+                key: "removeTeam" | "updateTeam" | "createTeam",
+                name: string
+              ) =>
+                name.startsWith(laneName)
+                  ? t(`planWizard.review.${key}Named`, { name })
+                  : t(`planWizard.review.${key}`, { name, lane: laneName })
               return [
                 ...lane.remove.map((teamId) => (
                   <Line
@@ -191,10 +202,7 @@ export function ReviewStep({
                     icon={Minus}
                     key={`remove:${teamId}`}
                     testId="plan-wizard-review-remove"
-                    text={t("planWizard.review.removeTeam", {
-                      name: storedName(teamId),
-                      lane: laneName,
-                    })}
+                    text={line("removeTeam", storedName(teamId))}
                   />
                 )),
                 ...lane.update.map((team) => (
@@ -202,10 +210,7 @@ export function ReviewStep({
                     icon={Pencil}
                     key={`update:${team.key}`}
                     testId="plan-wizard-review-update"
-                    text={t("planWizard.review.updateTeam", {
-                      name: draft.teamName(team.key),
-                      lane: laneName,
-                    })}
+                    text={line("updateTeam", draft.teamName(team.key))}
                   />
                 )),
                 ...lane.create.map((team) => (
@@ -213,10 +218,7 @@ export function ReviewStep({
                     icon={Plus}
                     key={`create:${team.key}`}
                     testId="plan-wizard-review-create"
-                    text={t("planWizard.review.createTeam", {
-                      name: draft.teamName(team.key),
-                      lane: laneName,
-                    })}
+                    text={line("createTeam", draft.teamName(team.key))}
                   />
                 )),
               ]
@@ -264,6 +266,16 @@ export function ReviewStep({
                 step: t(`outlook.steps.${chosenTarget.step}`),
                 points: number.format(chosenTarget.points - ceiling),
               })}
+        </p>
+      ) : null}
+      {chosenTarget?.kind === "points" && writes.goals.length > 0 ? (
+        // The verdict counts the goals as done; the event page counts the synced roster until
+        // they are, so its figures start lower (LE audit 2, W1).
+        <p
+          className="-mt-3 text-sm text-muted-foreground"
+          data-testid="plan-wizard-final-goals-caveat"
+        >
+          {t("planWizard.review.goalsCaveat", { count: writes.goals.length })}
         </p>
       ) : null}
 

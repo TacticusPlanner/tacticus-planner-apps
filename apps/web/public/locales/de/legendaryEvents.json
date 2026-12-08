@@ -200,7 +200,7 @@
       "last": "Letzter Durchlauf"
     },
     "laneLabel": "Bahn",
-    "lanesShown": "Angezeigte Bahnen"
+    "lanesLabel": "Bahnen"
   },
   "battleInfo": {
     "open": "Kampfinfo: {{lane}} Kampf {{battle}}",
@@ -224,8 +224,6 @@
     "addTeam": "Team mit dieser Einheit beginnen",
     "keysHint": "Mit den Pfeiltasten zwischen den Einheiten wechseln.",
     "locked": "Gesperrt",
-    "collapseAll": "Einheitenlisten einklappen",
-    "expandAll": "Einheitenlisten ausklappen",
     "units": "Einheiten",
     "unitsNone": "Ausgeblendet",
     "unitsBest": "Beste {{count}}",
@@ -308,7 +306,9 @@
     "crossLane": {
       "notAllowed": "—",
       "notAllowedLabel": "{{lane}}: nicht erlaubt",
-      "laneFigure": "{{lane}}: {{points}}"
+      "laneFigure": "{{lane}}: {{points}}",
+      "objectivesLabel": "{{lane}}: erfüllt {{met}} von {{total}} Zielen ({{names}})",
+      "objectivesNone": "keine"
     },
     "lanes": "Bahnen",
     "lanesAll": "Alle Bahnen",
@@ -439,7 +439,9 @@
       "edit": "Bearbeiten",
       "delete": "Löschen",
       "moveUp": "Nach oben",
-      "moveDown": "Nach unten"
+      "moveDown": "Nach unten",
+      "editDepth": "Kampftiefe bearbeiten",
+      "closeDepth": "Kampftiefe ausblenden"
     },
     "editor": {
       "createTitle": "Team auf {{lane}} erstellen",
@@ -524,7 +526,9 @@
         "likelyRange": "{{from}}–{{to}} wahrscheinlich",
         "stretch": "bestenfalls bis {{stretch}}"
       },
-      "manual": "Von dir gesetzte Tiefe"
+      "manual": "Von dir gesetzte Tiefe",
+      "toneManual": "Von dir gesetzt",
+      "toneRoom": "Mit Reserve"
     },
     "editDepth": "Tiefe bearbeiten",
     "details": "Details",

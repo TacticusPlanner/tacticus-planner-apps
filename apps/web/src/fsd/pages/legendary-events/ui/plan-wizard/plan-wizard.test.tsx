@@ -657,8 +657,9 @@ describe("PlanWizard", () => {
     expect(name).not.toBe("alpha")
     await next()
     await next()
+    // The name already starts with its lane, so Review adds no "from Alpha" (audit W6).
     expect(screen.getByTestId("plan-wizard-review-remove")).toHaveTextContent(
-      `Remove ${name} from Alpha`
+      `Remove ${name}`
     )
     // Replacing removes it without a manual removal: the same name.
     await userEvent.click(screen.getByTestId("plan-wizard-step-teams"))
@@ -666,7 +667,7 @@ describe("PlanWizard", () => {
     await userEvent.click(screen.getByTestId("plan-wizard-teams-replace"))
     await userEvent.click(screen.getByTestId("plan-wizard-step-review"))
     expect(screen.getByTestId("plan-wizard-review-remove")).toHaveTextContent(
-      `Remove ${name} from Alpha`
+      `Remove ${name}`
     )
   })
 

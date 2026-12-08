@@ -1,8 +1,7 @@
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { ChevronDown, ChevronsDownUp, ChevronsUpDown } from "lucide-react"
+import { ChevronsDownUp, ChevronsUpDown } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
-import { cn } from "@workspace/ui/lib/utils"
 
 import { useObjectiveLabel } from "@/entities/legendary-event"
 import type {
@@ -11,6 +10,7 @@ import type {
   LegendaryEventRun,
 } from "@/entities/legendary-event"
 import { useAnalyticsActions } from "@/shared/analytics"
+import { CollapsibleSection } from "@/shared/ui"
 import { storedPreference, useStoredFlag, numberFormat } from "@/shared/lib"
 import type { StoredPreference } from "@/shared/lib"
 
@@ -22,7 +22,6 @@ import { RunSection, RunSectionHeader, TokenGroups } from "./token-plan-rows"
 import type { OpenTeamHandler } from "./token-plan-rows"
 
 const OPEN = storedPreference("legendaryEvents", "tokenPlanOpen")
-const REGION_ID = "legendary-event-token-plan-list"
 /** Whether the folded battle rows start expanded, remembered per device and shared by the event
  *  page and the plan wizard. */
 const EXPAND_RUNS = storedPreference("legendaryEvents", "expandBattles")
@@ -96,138 +95,81 @@ export function TokenPlanList({
   }
 
   return (
-    <section
-      aria-labelledby="legendary-event-token-plan-title"
-      className="flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-3"
-      data-testid="legendary-event-token-plan"
+    <CollapsibleSection
+      headingId="legendary-event-token-plan-title"
+      headingTestId="legendary-event-token-plan-header"
+      onOpenChange={toggle}
+      open={open}
+      summary={
+        <span className="tabular-nums">
+          {t("tokenPlan.plan.summary", {
+            count: plan.tokens.length,
+            points: number.format(plan.totalPoints),
+          })}
+        </span>
+      }
+      summaryTestId="token-plan-summary"
+      testId="legendary-event-token-plan"
+      title={t("tokenPlan.plan.title")}
+      toggleTestId="token-plan-toggle"
     >
-      <h2
-        data-testid="legendary-event-token-plan-header"
-        id="legendary-event-token-plan-title"
-      >
-        <Button
-          aria-controls={REGION_ID}
-          aria-expanded={open}
-          className="h-auto w-full justify-between p-1 text-left whitespace-normal"
-          data-testid="token-plan-toggle"
-          onClick={toggle}
-          type="button"
-          variant="ghost"
-        >
-          <span className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-            <span className="text-base font-semibold">
-              {t("tokenPlan.plan.title")}
-            </span>
-            <span
-              className="text-sm font-normal text-muted-foreground tabular-nums"
-              data-testid="token-plan-summary"
-            >
-              {t("tokenPlan.plan.summary", {
-                count: plan.tokens.length,
-                points: number.format(plan.totalPoints),
-              })}
-            </span>
-          </span>
-          <ChevronDown
-            aria-hidden="true"
-            className={cn("transition-transform", open && "rotate-180")}
-          />
-        </Button>
-      </h2>
-      {open ? (
-        <div className="flex min-w-0 flex-col gap-3" id={REGION_ID}>
-          {view.missionOrder || canExpandRuns ? (
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              {view.missionOrder ? (
-                <TokenPlanOrderSwitch
-                  onChange={(order) => setByMissions(order === "missions")}
-                  order={missionOrder ? "missions" : "points"}
-                />
-              ) : null}
-              {canExpandRuns ? (
-                <Button
-                  className="ml-auto min-h-9"
-                  onClick={() => setExpandRuns(!expandRuns)}
-                  size="sm"
-                  type="button"
-                  variant="outline"
-                >
-                  {expandRuns ? (
-                    <ChevronsDownUp aria-hidden="true" />
-                  ) : (
-                    <ChevronsUpDown aria-hidden="true" />
-                  )}
-                  {t(
-                    expandRuns
-                      ? "tokenPlan.plan.collapseAll"
-                      : "tokenPlan.plan.expandAll"
-                  )}
-                </Button>
-              ) : null}
-            </div>
-          ) : null}
-          {view.byRun ? (
-            <ol className="flex min-w-0 flex-col gap-4">
-              {view.byRun.sections.map((section, sectionIndex) => (
-                <RunSection
-                  header={<RunSectionHeader plan={plan} section={section} />}
-                  key={`run${section.run}`}
-                  testId="token-plan-run-section"
-                >
-                  {missionOrder?.runs[sectionIndex] ? (
-                    <RunMissionsSummary
-                      input={missionsInput?.(
-                        missionOrder.runs[sectionIndex].run
-                      )}
-                      summary={missionOrder.runs[sectionIndex]}
-                    />
-                  ) : null}
-                  {section.count === 0 ? (
-                    <p
-                      className="text-sm text-muted-foreground"
-                      data-testid="token-plan-run-empty"
-                    >
-                      {t("tokenPlan.plan.byRun.empty", {
-                        count: section.available,
-                      })}
-                    </p>
-                  ) : (
-                    <TokenGroups
-                      count={section.count}
-                      event={event}
-                      isMobile={isMobile}
-                      markers={markers}
-                      onOpenTeam={onOpenTeam}
-                      membersByTeam={view.membersByTeam}
-                      depthByTeam={view.depthByTeam}
-                      chipOf={chipOf}
-                      expandRuns={expandRuns}
-                      start={section.start}
-                      steps={steps}
-                      tokens={plan.tokens}
-                    />
-                  )}
-                </RunSection>
-              ))}
-              {view.byRun.overflow ? (
-                <RunSection
-                  header={
-                    <h3 className="text-sm font-semibold">
-                      {t("tokenPlan.plan.byRun.overflow", {
-                        count: view.byRun.overflow.count,
-                        run: view.byRun.sections.at(-1)?.unknownRun
-                          ? undefined
-                          : view.byRun.sections.at(-1)?.run,
-                        context: view.byRun.sections.at(-1)?.unknownRun
-                          ? "unknown"
-                          : undefined,
-                      })}
-                    </h3>
-                  }
-                  testId="token-plan-overflow"
-                >
+      <div className="flex min-w-0 flex-col gap-3">
+        {view.missionOrder || canExpandRuns ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {view.missionOrder ? (
+              <TokenPlanOrderSwitch
+                onChange={(order) => setByMissions(order === "missions")}
+                order={missionOrder ? "missions" : "points"}
+              />
+            ) : null}
+            {canExpandRuns ? (
+              <Button
+                className="ml-auto min-h-9"
+                onClick={() => setExpandRuns(!expandRuns)}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                {expandRuns ? (
+                  <ChevronsDownUp aria-hidden="true" />
+                ) : (
+                  <ChevronsUpDown aria-hidden="true" />
+                )}
+                {t(
+                  expandRuns
+                    ? "tokenPlan.plan.collapseAll"
+                    : "tokenPlan.plan.expandAll"
+                )}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+        {view.byRun ? (
+          <ol className="flex min-w-0 flex-col gap-4">
+            {view.byRun.sections.map((section, sectionIndex) => (
+              <RunSection
+                header={<RunSectionHeader plan={plan} section={section} />}
+                key={`run${section.run}`}
+                testId="token-plan-run-section"
+              >
+                {missionOrder?.runs[sectionIndex] ? (
+                  <RunMissionsSummary
+                    input={missionsInput?.(missionOrder.runs[sectionIndex].run)}
+                    summary={missionOrder.runs[sectionIndex]}
+                  />
+                ) : null}
+                {section.count === 0 ? (
+                  <p
+                    className="text-sm text-muted-foreground"
+                    data-testid="token-plan-run-empty"
+                  >
+                    {t("tokenPlan.plan.byRun.empty", {
+                      count: section.available,
+                    })}
+                  </p>
+                ) : (
                   <TokenGroups
-                    count={view.byRun.overflow.count}
+                    count={section.count}
                     event={event}
                     isMobile={isMobile}
                     markers={markers}
@@ -236,37 +178,70 @@ export function TokenPlanList({
                     depthByTeam={view.depthByTeam}
                     chipOf={chipOf}
                     expandRuns={expandRuns}
-                    start={view.byRun.overflow.start}
+                    start={section.start}
+                    steps={steps}
                     tokens={plan.tokens}
                   />
-                </RunSection>
-              ) : null}
-            </ol>
-          ) : (
-            <TokenGroups
-              count={plan.tokens.length}
-              event={event}
-              isMobile={isMobile}
-              markers={markers}
-              onOpenTeam={onOpenTeam}
-              membersByTeam={view.membersByTeam}
-              depthByTeam={view.depthByTeam}
-              chipOf={chipOf}
-              expandRuns={expandRuns}
-              start={0}
-              tokens={plan.tokens}
-            />
-          )}
-          {view.fullClear.length > 0 ? (
-            <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">
-              {view.fullClear.map((entry) => (
-                <FullClearLine entry={entry} event={event} key={entry.laneId} />
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      ) : null}
-    </section>
+                )}
+              </RunSection>
+            ))}
+            {view.byRun.overflow ? (
+              <RunSection
+                header={
+                  <h3 className="text-sm font-semibold">
+                    {t("tokenPlan.plan.byRun.overflow", {
+                      count: view.byRun.overflow.count,
+                      run: view.byRun.sections.at(-1)?.unknownRun
+                        ? undefined
+                        : view.byRun.sections.at(-1)?.run,
+                      context: view.byRun.sections.at(-1)?.unknownRun
+                        ? "unknown"
+                        : undefined,
+                    })}
+                  </h3>
+                }
+                testId="token-plan-overflow"
+              >
+                <TokenGroups
+                  count={view.byRun.overflow.count}
+                  event={event}
+                  isMobile={isMobile}
+                  markers={markers}
+                  onOpenTeam={onOpenTeam}
+                  membersByTeam={view.membersByTeam}
+                  depthByTeam={view.depthByTeam}
+                  chipOf={chipOf}
+                  expandRuns={expandRuns}
+                  start={view.byRun.overflow.start}
+                  tokens={plan.tokens}
+                />
+              </RunSection>
+            ) : null}
+          </ol>
+        ) : (
+          <TokenGroups
+            count={plan.tokens.length}
+            event={event}
+            isMobile={isMobile}
+            markers={markers}
+            onOpenTeam={onOpenTeam}
+            membersByTeam={view.membersByTeam}
+            depthByTeam={view.depthByTeam}
+            chipOf={chipOf}
+            expandRuns={expandRuns}
+            start={0}
+            tokens={plan.tokens}
+          />
+        )}
+        {view.fullClear.length > 0 ? (
+          <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">
+            {view.fullClear.map((entry) => (
+              <FullClearLine entry={entry} event={event} key={entry.laneId} />
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </CollapsibleSection>
   )
 }
 

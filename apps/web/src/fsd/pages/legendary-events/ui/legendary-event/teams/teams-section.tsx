@@ -250,12 +250,12 @@ export function TeamsSection({
     >
       <Sparkles />
       {t("suggestions.button")}
-      {suggestionCount === null ? null : (
+      {/* No badge at 0: a "0" reads as an error (audit T5); the label still says it. */}
+      {suggestionCount === null || suggestionCount === 0 ? null : (
         <Badge
           aria-hidden
           className="min-w-5 px-1.5 tabular-nums"
           data-testid="legendary-event-suggest-teams-count"
-          variant={suggestionCount > 0 ? "default" : "secondary"}
         >
           {suggestionCount}
         </Badge>

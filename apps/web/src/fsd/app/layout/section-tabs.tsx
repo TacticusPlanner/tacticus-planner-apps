@@ -32,6 +32,20 @@ export function SectionTabs({ item }: { item: NavItem }) {
   useEffect(() => {
     navigatingTo.current = null
   }, [pathname])
+  // Keeps the open page's tab in view when the row scrolls sideways (an event page sits past
+  // All events, Master table and Tier list), without scrolling the page (LE audit 2, E2).
+  const listRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = listRef.current
+    const tab = box?.querySelector<HTMLElement>('[data-state="active"]')
+    if (!box || !tab) return
+    const boxRect = box.getBoundingClientRect()
+    const tabRect = tab.getBoundingClientRect()
+    if (tabRect.left < boxRect.left)
+      box.scrollLeft -= boxRect.left - tabRect.left
+    else if (tabRect.right > boxRect.right)
+      box.scrollLeft += tabRect.right - boxRect.right
+  }, [pathname])
   // A grouped section (Guild: Guild and Guild War) tabs only the active page's group.
   const children = item.children
     ? childrenOfActiveGroup(item.children, pathname)
@@ -57,6 +71,7 @@ export function SectionTabs({ item }: { item: NavItem }) {
       <TabsList
         className="max-w-full justify-start overflow-x-auto overflow-y-hidden"
         data-testid="section-tabs"
+        ref={listRef}
         variant="line"
       >
         {children.map((child) => (

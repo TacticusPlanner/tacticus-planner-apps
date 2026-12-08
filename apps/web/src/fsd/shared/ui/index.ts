@@ -12,6 +12,7 @@ export {
 } from "./game-icon-size"
 export { CampaignLocationName } from "./campaign-location-name"
 export { IconLine } from "./icon-line"
+export { CollapsibleSection } from "./collapsible-section"
 export { HowToRead } from "./how-to-read"
 export { InfoPopover, WikiLink } from "./info-popover"
 export { IconCount } from "./icon-count"

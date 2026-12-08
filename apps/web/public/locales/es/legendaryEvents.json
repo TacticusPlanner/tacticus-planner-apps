@@ -200,7 +200,7 @@
       "last": "Última ronda"
     },
     "laneLabel": "Carril",
-    "lanesShown": "Carriles mostrados"
+    "lanesLabel": "Carriles"
   },
   "battleInfo": {
     "open": "Información de la batalla: {{lane}} batalla {{battle}}",
@@ -224,8 +224,6 @@
     "addTeam": "Empezar un equipo con esta unidad",
     "keysHint": "Usa las flechas para moverte entre las unidades.",
     "locked": "Bloqueada",
-    "collapseAll": "Contraer listas de unidades",
-    "expandAll": "Expandir listas de unidades",
     "units": "Unidades",
     "unitsNone": "Ocultas",
     "unitsBest": "Mejores {{count}}",
@@ -308,7 +306,9 @@
     "crossLane": {
       "notAllowed": "—",
       "notAllowedLabel": "{{lane}}: no permitido",
-      "laneFigure": "{{lane}}: {{points}}"
+      "laneFigure": "{{lane}}: {{points}}",
+      "objectivesLabel": "{{lane}}: cumple {{met}} de {{total}} objetivos ({{names}})",
+      "objectivesNone": "ninguno"
     },
     "lanes": "Carriles",
     "lanesAll": "Todos los carriles",
@@ -439,7 +439,9 @@
       "edit": "Editar",
       "delete": "Eliminar",
       "moveUp": "Subir",
-      "moveDown": "Bajar"
+      "moveDown": "Bajar",
+      "editDepth": "Editar profundidad",
+      "closeDepth": "Ocultar profundidad"
     },
     "editor": {
       "createTitle": "Crear equipo en {{lane}}",
@@ -524,7 +526,9 @@
         "likelyRange": "{{from}}–{{to}} probablemente",
         "stretch": "hasta {{stretch}} en el mejor caso"
       },
-      "manual": "Profundidad fijada por ti"
+      "manual": "Profundidad fijada por ti",
+      "toneManual": "Fijada por ti",
+      "toneRoom": "Con margen"
     },
     "editDepth": "Editar profundidad",
     "details": "Detalles",

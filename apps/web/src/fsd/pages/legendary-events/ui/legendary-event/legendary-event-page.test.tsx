@@ -364,9 +364,13 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     const disclaimer = screen.getByTestId(
       "legendary-event-estimates-disclaimer"
     )
-    // The estimates note sits in the action row behind a labelled info button (audit E4).
+    // The estimates note is a labelled info button at the end of the tab strip, not a row of its
+    // own above the tabs (audit E4).
     expect(disclaimer).toHaveAccessibleName("About estimates")
-    expect(follows(disclaimer, actions)).toBe(true)
+    expect(tabs).toContainElement(disclaimer)
+    expect(
+      follows(screen.getByTestId("legendary-event-tab-list"), disclaimer)
+    ).toBe(true)
     expect(follows(actions, tabs)).toBe(true)
     const runStatus = screen.getByTestId("legendary-event-run-status-line")
     const grid = screen.getByTestId("legendary-event-progress-grid")

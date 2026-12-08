@@ -337,27 +337,12 @@ describe("EventBoard", () => {
       reset()
     }, 15_000)
 
-    it("collapses and expands every lane at once and remembers it", () => {
-      reset()
-      const { unmount } = renderBoard(withUnits)
-
-      fireEvent.click(
-        screen.getByRole("button", { name: "Collapse unit lists" })
-      )
-      expect(["alpha", "beta", "gamma"].map(units)).toEqual([0, 0, 0])
-      expect(
-        screen.getByRole("button", { name: "Expand unit lists" })
-      ).toBeInTheDocument()
-
-      unmount()
+    it("has no page-wide collapse: each lane's Units control does it (audit T4)", () => {
       renderBoard(withUnits)
-      expect(["alpha", "beta", "gamma"].map(units)).toEqual([0, 0, 0])
-
-      fireEvent.click(screen.getByRole("button", { name: "Expand unit lists" }))
-      expect(units("alpha")).toBeGreaterThan(0)
-      expect(units("gamma")).toBeGreaterThan(0)
-      reset()
-    }, 15_000)
+      expect(
+        screen.queryByRole("button", { name: /unit lists/ })
+      ).not.toBeInTheDocument()
+    })
 
     it("opens a collapsed lane when one of its objectives is picked", () => {
       reset()

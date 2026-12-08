@@ -397,8 +397,8 @@ describe("CrossLaneLeaderboard", () => {
     ])
     expect(lines[0]).toHaveTextContent(/^Alpha/)
     expect(
-      within(lines[0]!).getAllByTestId("leaderboard-objective")
-    ).toHaveLength(5)
+      within(lines[0]!).getByTestId("leaderboard-lane-objective-count")
+    ).toHaveTextContent(/^\d+ \/ 5$/)
   })
 
   it("groups the chips per lane under Alpha, Beta and Gamma with cleared counts", () => {
@@ -436,7 +436,8 @@ describe("CrossLaneLeaderboard", () => {
     expect(screen.queryAllByTestId("leaderboard-objective-count")).toEqual([])
   })
 
-  it("shows each lane's objective indicators above the figure, none for a disallowed lane", () => {
+  it("shows how many of each lane's objectives the unit meets above the figure, none for a disallowed lane", async () => {
+    const user = userEvent.setup()
     renderOverview("table", {
       ...ready,
       crossLaneRows: [
@@ -449,16 +450,22 @@ describe("CrossLaneLeaderboard", () => {
         .getAllByTestId("leaderboard-row")
         .find((r) => r.dataset.unit === "bloodDante")!
     ).getAllByTestId("leaderboard-lane-cell")
-    const met = (cell: HTMLElement) =>
-      within(cell)
-        .queryAllByTestId("leaderboard-objective")
-        .map((indicator) => indicator.dataset.met)
-    expect(met(cells[0]!)).toEqual(["false", "false", "true", "false", "true"])
-    expect(met(cells[1]!)).toHaveLength(
-      lysanderEvent.beta.unitsRestrictions.length
+    const count = (cell: HTMLElement) =>
+      within(cell).queryByTestId("leaderboard-lane-objective-count")
+        ?.textContent
+    expect(count(cells[0]!)).toBe("2 / 5")
+    expect(count(cells[1]!)).toMatch(
+      new RegExp(`/ ${lysanderEvent.beta.unitsRestrictions.length}$`)
     )
-    expect(met(cells[2]!)).toEqual([])
-    expect(within(cells[0]!).getByText("Flying: met")).toBeInTheDocument()
+    expect(count(cells[2]!)).toBeUndefined()
+    const trigger = within(cells[0]!).getByTestId("leaderboard-lane-objectives")
+    expect(trigger).toHaveAccessibleName(/^Alpha: meets 2 of 5 objectives/)
+    await user.hover(trigger)
+    const shown = await screen.findAllByTestId("leaderboard-objective")
+    expect(shown.map((item) => item.dataset.met)).toEqual(
+      expect.arrayContaining(["true", "false"])
+    )
+    expect(screen.getAllByText("Flying: met").length).toBeGreaterThan(0)
   })
 
   it("filters by objective across lanes and offers to clear an empty result", () => {

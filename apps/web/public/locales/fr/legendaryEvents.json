@@ -200,7 +200,7 @@
       "last": "Dernière manche"
     },
     "laneLabel": "Voie",
-    "lanesShown": "Voies affichées"
+    "lanesLabel": "Voies"
   },
   "battleInfo": {
     "open": "Infos du combat : {{lane}} combat {{battle}}",
@@ -224,8 +224,6 @@
     "addTeam": "Commencer une équipe avec cette unité",
     "keysHint": "Utilisez les flèches pour passer d’une unité à l’autre.",
     "locked": "Verrouillée",
-    "collapseAll": "Replier les listes d'unités",
-    "expandAll": "Déplier les listes d'unités",
     "units": "Unités",
     "unitsNone": "Masquées",
     "unitsBest": "{{count}} meilleures",
@@ -308,7 +306,9 @@
     "crossLane": {
       "notAllowed": "—",
       "notAllowedLabel": "{{lane}} : non autorisé",
-      "laneFigure": "{{lane}} : {{points}}"
+      "laneFigure": "{{lane}} : {{points}}",
+      "objectivesLabel": "{{lane}} : remplit {{met}} objectifs sur {{total}} ({{names}})",
+      "objectivesNone": "aucun"
     },
     "lanes": "Voies",
     "lanesAll": "Toutes les voies",
@@ -439,7 +439,9 @@
       "edit": "Modifier",
       "delete": "Supprimer",
       "moveUp": "Monter",
-      "moveDown": "Descendre"
+      "moveDown": "Descendre",
+      "editDepth": "Modifier la profondeur",
+      "closeDepth": "Masquer la profondeur"
     },
     "editor": {
       "createTitle": "Créer une équipe sur {{lane}}",
@@ -524,7 +526,9 @@
         "likelyRange": "{{from}}–{{to}} probablement",
         "stretch": "jusqu’à {{stretch}} au mieux"
       },
-      "manual": "Profondeur fixée par vous"
+      "manual": "Profondeur fixée par vous",
+      "toneManual": "Définie par vous",
+      "toneRoom": "Avec de la marge"
     },
     "editDepth": "Modifier la profondeur",
     "details": "Détails",

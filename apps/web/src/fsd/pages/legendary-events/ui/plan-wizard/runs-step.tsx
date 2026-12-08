@@ -57,6 +57,7 @@ export function RunsStep({
       <RunForecastSection
         defaultOpen
         eventId={event.id}
+        headlineRun={draft.horizon}
         isMobile={isMobile}
         onOpenTeams={(laneId) => onOpenTeams(laneId)}
         openPreference={RUN_FORECAST_OPEN_KEY}

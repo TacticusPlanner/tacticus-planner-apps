@@ -74,7 +74,7 @@
         "chests": "Chests",
         "shards": "Shards"
       },
-      "gainEarned": "+{{value}} earned",
+      "gainEarned": "· {{value}} earned",
       "tokensShort_one": "{{count}} token short this run",
       "tokensShort_other": "{{count}} tokens short this run",
       "coveredBy": {
@@ -91,7 +91,12 @@
         "bonusDelivery": "counts on bonus delivery",
         "both_one": "counts on {{count}} ad token and bonus delivery",
         "both_other": "counts on {{count}} ad tokens and bonus delivery"
-      }
+      },
+      "currencyLeft": "{{value}} left",
+      "noPlan": "No plan yet, so nothing is forecast for run {{run}}.",
+      "goalsNote_one": "Counts your synced roster: the {{count}} goal in {{project}} adds more once done.",
+      "goalsNote_other": "Counts your synced roster: the {{count}} goals in {{project}} add more once done.",
+      "openProject": "Open project"
     },
     "open": "Open run status"
   },
@@ -200,7 +205,7 @@
       "last": "Last run"
     },
     "laneLabel": "Lane",
-    "lanesShown": "Lanes shown"
+    "lanesLabel": "Lanes"
   },
   "battleInfo": {
     "open": "Battle info: {{lane}} battle {{battle}}",
@@ -224,8 +229,6 @@
     "addTeam": "Start a team with this unit",
     "keysHint": "Use the arrow keys to move between units.",
     "locked": "Locked",
-    "collapseAll": "Collapse unit lists",
-    "expandAll": "Expand unit lists",
     "units": "Units",
     "unitsNone": "Hidden",
     "unitsBest": "Best {{count}}",
@@ -308,7 +311,9 @@
     "crossLane": {
       "notAllowed": "—",
       "notAllowedLabel": "{{lane}}: not allowed",
-      "laneFigure": "{{lane}}: {{points}}"
+      "laneFigure": "{{lane}}: {{points}}",
+      "objectivesLabel": "{{lane}}: meets {{met}} of {{total}} objectives ({{names}})",
+      "objectivesNone": "none"
     },
     "lanes": "Lanes",
     "lanesAll": "All lanes",
@@ -439,7 +444,9 @@
       "edit": "Edit",
       "delete": "Delete",
       "moveUp": "Move up",
-      "moveDown": "Move down"
+      "moveDown": "Move down",
+      "editDepth": "Edit clear depth",
+      "closeDepth": "Hide clear depth"
     },
     "editor": {
       "createTitle": "Create team on {{lane}}",
@@ -524,7 +531,9 @@
         "likelyRange": "{{from}}–{{to}} likely",
         "stretch": "up to {{stretch}} at best"
       },
-      "manual": "Depth set by you"
+      "manual": "Depth set by you",
+      "toneManual": "Set by you",
+      "toneRoom": "Room to spare"
     },
     "editDepth": "Edit clear depth",
     "details": "Details",
@@ -1327,7 +1336,12 @@
       "nothing": "Nothing to change",
       "removeTeam": "Remove {{name}} from {{lane}}",
       "updateTeam": "Update {{name}} in {{lane}}",
-      "createTeam": "Create {{name}} in {{lane}}"
+      "createTeam": "Create {{name}} in {{lane}}",
+      "removeTeamNamed": "Remove {{name}}",
+      "updateTeamNamed": "Update {{name}}",
+      "createTeamNamed": "Create {{name}}",
+      "goalsCaveat_one": "This counts the goal above as done. Until it is, the event page counts your synced roster, so its figures start lower.",
+      "goalsCaveat_other": "This counts the {{count}} goals above as done. Until they are, the event page counts your synced roster, so its figures start lower."
     },
     "toast": {
       "created": "Plan created: {{goals}}, {{teams}}",

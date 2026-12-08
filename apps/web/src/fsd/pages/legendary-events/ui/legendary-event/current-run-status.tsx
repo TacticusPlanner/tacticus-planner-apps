@@ -2,9 +2,11 @@ import { useTranslation } from "react-i18next"
 import type { TFunction } from "i18next"
 import { legendaryEventResourceIcon } from "@workspace/game-catalog"
 import type { LegendaryEventResource } from "@workspace/game-catalog"
-import { Coins, Flag, Sparkles, TriangleAlert } from "lucide-react"
+import { Coins, Flag, FolderOpen, Sparkles, TriangleAlert } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
+import { Link } from "react-router"
+import { Button } from "@workspace/ui/components/button"
 
 import {
   MilestoneGapSection,
@@ -21,6 +23,7 @@ import type {
   RunStatusGoal,
   RunStatusRow,
   RunStatusTokensShort,
+  PlanGoalsNote,
 } from "../../model/legendary-event/current-run-status.view-model"
 import type { RunStatusViewModel } from "../../model/legendary-event/legendary-event-page.view-model"
 
@@ -35,15 +38,25 @@ const ROW_ICON: Record<RunStatusRow["key"], LegendaryEventResource | null> = {
  * The run tab's Run status (spec: Run status on the run tab): the synced values and the end-of-run
  * forecast in one Now / End of run table, the next points milestone, and one line for the next
  * character step, so each fact shows once. The Reward outlook stays on Overview.
+ * Before the event has a team (`planned` false) there is no forecast to show: the table keeps only
+ * Now and one line asks for a plan (LE audit 2, E1), linking to the wizard when `planHref` is set.
+ * `goalsNote` says the forecast counts the synced roster while the plan's upgrade goals are open
+ * (LE audit 2, W1).
  */
 export function CurrentRunStatus({
   runStatus,
   view,
   nowMs,
+  planned = true,
+  planHref,
+  goalsNote = null,
 }: {
   runStatus: Extract<RunStatusViewModel, { kind: "synced" }>
   view: TokenPlanView
   nowMs: number
+  planned?: boolean
+  planHref?: string
+  goalsNote?: PlanGoalsNote | null
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
@@ -66,11 +79,12 @@ export function CurrentRunStatus({
       ? t("runStatus.current.unused", { count: model.unused })
       : null,
   ].filter((part) => part !== null)
-  const endLabel = model.endRun
-    ? model.endRun.unknown
-      ? t("runStatus.current.endNext")
-      : t("runStatus.current.end", { run: model.endRun.run })
-    : null
+  const endLabel =
+    planned && model.endRun
+      ? model.endRun.unknown
+        ? t("runStatus.current.endNext")
+        : t("runStatus.current.end", { run: model.endRun.run })
+      : null
   const gap =
     view.kind === "ready" &&
     view.milestoneGap &&
@@ -83,49 +97,52 @@ export function CurrentRunStatus({
       className="flex min-w-0 flex-col gap-3"
       data-testid="run-status-current"
     >
-      <ul className="flex flex-col gap-1 text-sm">
-        {model.run === null ? null : (
-          <li className="text-muted-foreground" data-testid="run-status-run">
-            {t("run", { run: model.run })}
-          </li>
-        )}
-        {tokens && tokensText ? (
-          <IconLine
-            icon={legendaryEventResourceIcon("tokens")}
-            testId="run-status-tokens"
-          >
-            {tokens.next === null
-              ? tokensText
-              : tokens.next.kind === "due"
-                ? t("runStatus.tokensDue", { tokens: tokensText })
-                : t("runStatus.tokensNext", {
-                    tokens: tokensText,
-                    when: formatEventCountdown(
-                      tokens.next.targetMs,
-                      nowMs,
-                      i18n.language
-                    ),
-                  })}
-            {runTokens.length > 0 ? (
-              <span
-                className="block text-xs text-muted-foreground"
-                data-testid="run-status-run-tokens"
-              >
-                {runTokens.join(" · ")}
-              </span>
-            ) : null}
-            {model.adTodayPending ? (
-              <span
-                className="block text-xs text-muted-foreground"
-                data-testid="run-status-ad-today"
-              >
-                {t("tokenPlan.forecast.adToday")}
-              </span>
-            ) : null}
-          </IconLine>
-        ) : null}
-      </ul>
-      <table className="w-full text-sm" data-testid="run-status-table">
+      {model.run === null && (!tokens || !tokensText) ? null : (
+        <ul className="flex flex-col gap-1 text-sm">
+          {model.run === null ? null : (
+            <li className="text-muted-foreground" data-testid="run-status-run">
+              {t("run", { run: model.run })}
+            </li>
+          )}
+          {tokens && tokensText ? (
+            <IconLine
+              icon={legendaryEventResourceIcon("tokens")}
+              testId="run-status-tokens"
+            >
+              {tokens.next === null
+                ? tokensText
+                : tokens.next.kind === "due"
+                  ? t("runStatus.tokensDue", { tokens: tokensText })
+                  : t("runStatus.tokensNext", {
+                      tokens: tokensText,
+                      when: formatEventCountdown(
+                        tokens.next.targetMs,
+                        nowMs,
+                        i18n.language
+                      ),
+                    })}
+              {runTokens.length > 0 ? (
+                <span
+                  className="block text-xs text-muted-foreground"
+                  data-testid="run-status-run-tokens"
+                >
+                  {runTokens.join(" · ")}
+                </span>
+              ) : null}
+              {model.adTodayPending ? (
+                <span
+                  className="block text-xs text-muted-foreground"
+                  data-testid="run-status-ad-today"
+                >
+                  {t("tokenPlan.forecast.adToday")}
+                </span>
+              ) : null}
+            </IconLine>
+          ) : null}
+        </ul>
+      )}
+      {/* Capped so Now and End of run sit near their labels on a wide screen (LE audit 2, E3). */}
+      <table className="w-full max-w-md text-sm" data-testid="run-status-table">
         <thead>
           <tr className="text-xs text-muted-foreground">
             <th className="pb-1 text-left font-normal">
@@ -153,7 +170,14 @@ export function CurrentRunStatus({
               </td>
               {endLabel ? (
                 <td className="py-0.5 text-right tabular-nums">
-                  {row.end === null ? "—" : number.format(row.end)}
+                  {row.end === null
+                    ? "—"
+                    : row.key === "currency"
+                      ? // Currency's end is what chests leave; the run earns more (LE audit 2, E5).
+                        t("runStatus.current.currencyLeft", {
+                          value: number.format(row.end),
+                        })
+                      : number.format(row.end)}
                   {row.gain === null ? null : (
                     <span className="ml-1 text-xs text-muted-foreground">
                       {t(
@@ -180,7 +204,35 @@ export function CurrentRunStatus({
               })
             : t("runStatus.noMilestone")}
         </li>
-        {model.goal ? <GoalLine goal={model.goal} /> : null}
+        {planned && model.goal ? <GoalLine goal={model.goal} /> : null}
+        {planned ? null : (
+          <GlyphLine icon={Flag} testId="run-status-no-plan">
+            {t("runStatus.current.noPlan", {
+              run: model.endRun?.run ?? model.run ?? 1,
+            })}
+            {planHref ? (
+              <>
+                {" "}
+                <Button asChild className="h-auto p-0" variant="link">
+                  <Link to={planHref}>{t("planWizard.open")}</Link>
+                </Button>
+              </>
+            ) : null}
+          </GlyphLine>
+        )}
+        {planned && goalsNote ? (
+          <GlyphLine icon={FolderOpen} testId="run-status-goals-note">
+            {t("runStatus.current.goalsNote", {
+              count: goalsNote.count,
+              project: goalsNote.projectName,
+            })}{" "}
+            <Button asChild className="h-auto p-0" variant="link">
+              <Link to={goalsNote.href}>
+                {t("runStatus.current.openProject")}
+              </Link>
+            </Button>
+          </GlyphLine>
+        ) : null}
         {model.ohSoClose ? (
           <GlyphLine icon={TriangleAlert} testId="run-status-oh-so-close">
             {t("tokenPlan.forecast.ohSoClose", {

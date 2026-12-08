@@ -38,7 +38,7 @@ describe("CurrentRunStatus", () => {
       "Points12,41312,508+95"
     )
     expect(screen.getByTestId("run-status-row-currency")).toHaveTextContent(
-      "Currency160110+300 earned"
+      "Currency160110 left· 300 earned"
     )
     expect(screen.getByTestId("run-status-milestone")).toHaveTextContent(
       "Milestone 27 · 87 points to go · +300 currency"

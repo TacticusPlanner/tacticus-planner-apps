@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { UpgradeImpactSection } from "@/features/legendary-event-goals"
+import { useEventProjects } from "@/features/project-management"
 import {
   PlanNotesCard,
   RunInputsInline,
@@ -40,6 +41,7 @@ import { LaneSummary } from "./overview/lane-summary"
 import { LastRunCard } from "./overview/last-run-card"
 import { ProgressSection } from "./progress/progress-section"
 import { CurrentRunStatus } from "./current-run-status"
+import { planGoalsNote } from "../../model/legendary-event/current-run-status.view-model"
 import { RewardOutlook } from "./reward-outlook"
 import { RunStatusCard } from "./run-status-card"
 import { RunStatusLine } from "./run-status-line"
@@ -110,6 +112,11 @@ function LegendaryEventPageBody({
     props.runInputs.enabled && props.lifecycle.state !== "archived"
   const noTeams =
     teamsState.kind === "ready" && teamsState.plan.teams.length === 0
+  const eventProjects = useEventProjects(props.event.id)
+  const goalsNote =
+    eventProjects.status === "ready"
+      ? planGoalsNote(eventProjects.projects)
+      : null
   // Before run 1 (or between runs) the next run's missions are the ones to tick.
   const missionRun =
     props.runInputs.runs.currentRun ?? props.runInputs.runs.nextRun
@@ -130,6 +137,7 @@ function LegendaryEventPageBody({
     >
       <ActionRow {...props} />
       <LegendaryEventTabs
+        addon={<EstimatesDisclaimer />}
         isMobile={isMobile}
         lifecycle={props.lifecycle.state}
         onSelectTab={props.onSelectTab}
@@ -142,7 +150,14 @@ function LegendaryEventPageBody({
             current={(runStatus) => (
               <>
                 <CurrentRunStatus
+                  goalsNote={goalsNote}
                   nowMs={props.nowMs}
+                  planHref={
+                    canPlan
+                      ? `/legendary-events/${props.event.id}/plan/edit?from=overview`
+                      : undefined
+                  }
+                  planned={!noTeams}
                   runStatus={runStatus}
                   view={tokens.view}
                 />
@@ -150,8 +165,10 @@ function LegendaryEventPageBody({
               </>
             )}
             isMobile={isMobile}
+            // On phones the run tab sits right above the card, so the card repeats no link to it
+            // (LE audit 2, E6).
             onGoToRun={
-              props.lifecycle.state === "archived"
+              props.lifecycle.state === "archived" || isMobile
                 ? undefined
                 : () => props.onSelectTab("run")
             }
@@ -377,13 +394,13 @@ function PlanEmptyState({ canPlan }: { canPlan: boolean }) {
   )
 }
 
-/** The one row above the tabs (audit E1, E4): the estimates note behind an info button at the
- *  left, the plan wizard button and the "More actions" menu (Share image, projects) at the right. */
+/** The one row above the tabs (audit E1): the plan wizard button and the "More actions" menu
+ *  (Share image, projects) at the right. The estimates note sits at the end of the tab strip (LE
+ *  audit 2, E4). */
 function ActionRow(props: LegendaryEventPageViewModel) {
   const teams = props.teams.state
   return (
-    <div className="flex items-center justify-between gap-2">
-      <EstimatesDisclaimer />
+    <div className="flex items-center justify-end gap-2">
       <LegendaryEventPlanEntry
         eventId={props.event.id}
         share={
