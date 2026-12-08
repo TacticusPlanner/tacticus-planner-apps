@@ -304,7 +304,8 @@ export function PlanWizard({
       {isMobile ? <span data-hides-mobile-nav="" hidden /> : null}
       {/* No second title under the page header (audit W4): the step's heading is the first h2. */}
       <Link
-        className="flex items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground"
+        className="flex min-h-11 items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground pointer-fine:min-h-0"
+        data-testid="plan-wizard-back"
         to={eventPath}
       >
         <ArrowLeft aria-hidden="true" className="size-icon" />

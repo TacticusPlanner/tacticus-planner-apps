@@ -25,7 +25,7 @@ import {
   usePersistedSelection,
   numberFormat,
 } from "@/shared/lib"
-import { CollapsibleSection, EmptyState, EntityIcon } from "@/shared/ui"
+import { CollapsibleSection, EntityIcon } from "@/shared/ui"
 
 import {
   prefillGoalType,
@@ -189,13 +189,14 @@ export function UpgradeImpactSection({
     </span>
   )
 
-  const emptyState = state.kind === "noTeams" || state.kind === "needsEstimates"
+  const nothingToShow =
+    state.kind === "noTeams" ||
+    state.kind === "needsEstimates" ||
+    (state.kind === "ready" && rows.length === 0)
   let body = null
   if (open) {
     if (state.kind === "loading") {
       body = <Skeleton className="h-24 w-full rounded-xl" />
-    } else if (emptyState) {
-      body = <EmptyState description={summary} testId="upgrade-impact-empty" />
     } else if (rows.length > 0) {
       body =
         layout === "table" ? (
@@ -307,8 +308,10 @@ export function UpgradeImpactSection({
       headingTestId="legendary-event-upgrade-impact"
       onOpenChange={toggle}
       open={open}
-      // An open empty state reads its copy in the body instead.
-      summary={open && emptyState ? undefined : summary}
+      // Nothing to open (no teams, no estimates, no rows): the header says why and doesn't
+      // expand to an empty body (LE audit 4, T2).
+      empty={nothingToShow}
+      summary={summary}
       summaryTestId="upgrade-impact-summary"
       testId="legendary-event-upgrade-impact-section"
       title={

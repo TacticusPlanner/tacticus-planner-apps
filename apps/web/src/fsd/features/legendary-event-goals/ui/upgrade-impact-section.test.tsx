@@ -228,19 +228,19 @@ describe("UpgradeImpactSection", () => {
     )
   })
 
-  it("reads an empty state in the open body and logs no row count", () => {
+  it("says why it is empty in the header and doesn't open (LE audit 4, T2)", () => {
     renderSection({ kind: "needsEstimates" })
-    expand()
-    expect(screen.getByTestId("upgrade-impact-empty")).toHaveTextContent(
+    expect(screen.getByTestId("upgrade-impact-summary")).toHaveTextContent(
       "Needs clear estimates"
     )
-    expect(screen.queryByTestId("upgrade-impact-summary")).toBeNull()
-    expect(capture).toHaveBeenCalledWith({
-      type: "legendary_event_upgrade_impact_expanded",
-      eventId: "votanUthar",
-      laneId: "alpha",
-      rowCount: null,
-    })
+    expect(
+      screen.getByTestId("legendary-event-upgrade-impact-section")
+    ).toHaveAttribute("data-empty", "true")
+    expect(
+      within(screen.getByTestId("upgrade-impact-toggle")).queryByRole("button")
+    ).toBeNull()
+    expect(screen.getByTestId("upgrade-impact-toggle").tagName).toBe("SPAN")
+    expect(capture).not.toHaveBeenCalled()
   })
 
   it("renders two-line cards with icon buttons on mobile", () => {
