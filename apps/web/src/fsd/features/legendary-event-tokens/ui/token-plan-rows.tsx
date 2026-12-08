@@ -387,7 +387,8 @@ function TokenBattleRunRow({
         expanded ? "tokenPlan.plan.collapseRun" : "tokenPlan.plan.expandRun",
         { count: tokens.length }
       )}
-      className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm"
+      // A 44px hit area on touch around the 24px chevron (LE audit 2, X5).
+      className="relative inline-flex size-6 shrink-0 items-center justify-center rounded-sm pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5"
       data-testid="token-plan-run-toggle"
       onClick={() => setExpanded(!expanded)}
     >

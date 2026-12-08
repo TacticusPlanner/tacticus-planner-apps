@@ -1,3 +1,4 @@
+import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
 import { lysanderEvent } from "@/test/fixtures/legendary-events"
@@ -131,11 +132,22 @@ describe("LaneOverviewFigures", () => {
 
   it("numbers every third battle on mobile", async () => {
     await renderFigures("alpha", { isMobile: true })
-    const numbers = screen
-      .getAllByTestId("roster-potential-column")
+    const numbers = within(screen.getByTestId("roster-potential-map"))
+      .getAllByRole("listitem", { hidden: true })
       .map((column) => column.textContent.trim())
 
     expect(numbers.slice(0, 4)).toEqual(["1", "", "", "4"])
+  })
+
+  it("makes the whole map one tap target on mobile, listing every battle (audit X5)", async () => {
+    const user = userEvent.setup()
+    await renderFigures("alpha", { isMobile: true })
+    expect(screen.queryByTestId("roster-potential-column")).toBeNull()
+    await user.click(screen.getByTestId("roster-potential-map-trigger"))
+    const battles = await screen.findByTestId("roster-potential-battles")
+    expect(within(battles).getAllByRole("listitem")[0]).toHaveTextContent(
+      /^Battle 1/
+    )
   })
 
   it("keeps the how-points disclosure collapsed until opened", async () => {

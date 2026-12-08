@@ -270,7 +270,8 @@
         "roster": "Roster can reach",
         "goals": "With planned goals",
         "out": "Out of reach"
-      }
+      },
+      "showBattles": "Roster potential: show every battle"
     },
     "viewBattles_one": "{{lane}}: open the battle info for its {{count}} battle",
     "viewBattles_other": "{{lane}}: open the battle info for its {{count}} battles"

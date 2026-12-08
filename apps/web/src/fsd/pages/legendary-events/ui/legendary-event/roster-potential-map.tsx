@@ -45,8 +45,8 @@ const CELL_CLASS: Record<PotentialCellState, string> = {
 /**
  * A lane's roster potential map (spec: potential mini map): one column per battle, defeat-all
  * then the five objectives as rows, with the summary lines above and the legend below. A column's
- * label (battle, points, each row's state) shows as a tooltip on desktop and a popover on tap on
- * mobile.
+ * label (battle, points, each row's state) shows as a tooltip on desktop; on a phone the whole map
+ * is one tap target whose popover lists every battle's label.
  */
 export function RosterPotentialMap({
   lane,
@@ -59,6 +59,19 @@ export function RosterPotentialMap({
 }) {
   const { t } = useTranslation("legendaryEvents")
   const columns = useProgressColumns(lane)
+  const labelOf = (cells: readonly PotentialCellState[], battle: number) =>
+    [
+      t("laneOverview.potential.column", {
+        battle: battle + 1,
+        points: lane.battlesPoints[battle] ?? 0,
+      }),
+      ...cells.map((state, row) =>
+        t("laneOverview.potential.cellLabel", {
+          row: columns[row]?.label ?? "",
+          state: t(`laneOverview.potential.states.${state}`),
+        })
+      ),
+    ].join(" · ")
   if (view.kind === "loading") {
     return (
       <div data-testid="roster-potential-loading">
@@ -78,63 +91,71 @@ export function RosterPotentialMap({
             </span>
           ))}
         </div>
-        <ol
-          aria-label={t("laneOverview.potential.title")}
-          className="flex min-w-0 flex-1 gap-px"
-          data-testid="roster-potential-map"
-        >
-          {view.cells.map((cells, battle) => {
-            const label = [
-              t("laneOverview.potential.column", {
-                battle: battle + 1,
-                points: lane.battlesPoints[battle] ?? 0,
-              }),
-              ...cells.map((state, row) =>
-                t("laneOverview.potential.cellLabel", {
-                  row: columns[row]?.label ?? "",
-                  state: t(`laneOverview.potential.states.${state}`),
-                })
-              ),
-            ].join(" · ")
-            const column = (
+        {isMobile ? (
+          // Columns are 17px wide on a phone, too narrow to tap one by one (LE audit 2, X5): the
+          // whole map is one button whose popover lists every battle.
+          <Popover>
+            <PopoverTrigger asChild>
               <Pressable
-                aria-label={label}
-                className="flex w-full min-w-0 flex-col gap-px rounded-sm"
-                data-testid="roster-potential-column"
+                aria-label={t("laneOverview.potential.showBattles")}
+                className="flex min-w-0 flex-1 rounded-sm"
+                data-testid="roster-potential-map-trigger"
               >
-                {cells.map((state, row) => (
-                  <span
-                    className={cn("h-3.5 w-full rounded-xs", CELL_CLASS[state])}
-                    data-state={state}
-                    data-testid="roster-potential-cell"
-                    key={row}
-                  />
-                ))}
-                <span
+                <ol
                   aria-hidden
-                  className="text-center text-xs/3 text-muted-foreground tabular-nums"
+                  className="flex min-w-0 flex-1 gap-px"
+                  data-testid="roster-potential-map"
                 >
-                  {!isMobile || battle % 3 === 0 ? battle + 1 : " "}
-                </span>
+                  {view.cells.map((cells, battle) => (
+                    <li className="min-w-0 flex-1" key={battle}>
+                      <PotentialColumn battle={battle} cells={cells} isMobile />
+                    </li>
+                  ))}
+                </ol>
               </Pressable>
-            )
-            return (
-              <li className="min-w-0 flex-1" key={battle}>
-                {isMobile ? (
-                  <Popover>
-                    <PopoverTrigger asChild>{column}</PopoverTrigger>
-                    <PopoverContent>{label}</PopoverContent>
-                  </Popover>
-                ) : (
+            </PopoverTrigger>
+            <PopoverContent className="max-h-80 overflow-y-auto">
+              <ol
+                className="flex flex-col gap-1 text-sm"
+                data-testid="roster-potential-battles"
+              >
+                {view.cells.map((cells, battle) => (
+                  <li key={battle}>{labelOf(cells, battle)}</li>
+                ))}
+              </ol>
+            </PopoverContent>
+          </Popover>
+        ) : (
+          <ol
+            aria-label={t("laneOverview.potential.title")}
+            className="flex min-w-0 flex-1 gap-px"
+            data-testid="roster-potential-map"
+          >
+            {view.cells.map((cells, battle) => {
+              const label = labelOf(cells, battle)
+              return (
+                <li className="min-w-0 flex-1" key={battle}>
                   <Tooltip>
-                    <TooltipTrigger asChild>{column}</TooltipTrigger>
+                    <TooltipTrigger asChild>
+                      <Pressable
+                        aria-label={label}
+                        className="flex w-full min-w-0 rounded-sm"
+                        data-testid="roster-potential-column"
+                      >
+                        <PotentialColumn
+                          battle={battle}
+                          cells={cells}
+                          isMobile={false}
+                        />
+                      </Pressable>
+                    </TooltipTrigger>
                     <TooltipContent>{label}</TooltipContent>
                   </Tooltip>
-                )}
-              </li>
-            )
-          })}
-        </ol>
+                </li>
+              )
+            })}
+          </ol>
+        )}
       </div>
       <ul
         className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground"
@@ -156,6 +177,36 @@ export function RosterPotentialMap({
         ))}
       </ul>
     </div>
+  )
+}
+
+/** One battle's column: a cell per row, then its number (every third on a phone). */
+function PotentialColumn({
+  cells,
+  battle,
+  isMobile,
+}: {
+  cells: readonly PotentialCellState[]
+  battle: number
+  isMobile: boolean
+}) {
+  return (
+    <span className="flex w-full min-w-0 flex-col gap-px">
+      {cells.map((state, row) => (
+        <span
+          className={cn("h-3.5 w-full rounded-xs", CELL_CLASS[state])}
+          data-state={state}
+          data-testid="roster-potential-cell"
+          key={row}
+        />
+      ))}
+      <span
+        aria-hidden
+        className="text-center text-xs/3 text-muted-foreground tabular-nums"
+      >
+        {!isMobile || battle % 3 === 0 ? battle + 1 : " "}
+      </span>
+    </span>
   )
 }
 

@@ -270,7 +270,8 @@
         "roster": "Roster kann erreichen",
         "goals": "Mit geplanten Zielen",
         "out": "Außer Reichweite"
-      }
+      },
+      "showBattles": "Kaderpotenzial: alle Kämpfe zeigen"
     },
     "viewBattles_one": "{{lane}}: Kampfinfo für seinen {{count}} Kampf öffnen",
     "viewBattles_other": "{{lane}}: Kampfinfo für seine {{count}} Kämpfe öffnen"

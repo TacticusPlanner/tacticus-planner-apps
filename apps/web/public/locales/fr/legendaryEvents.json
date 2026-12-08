@@ -270,7 +270,8 @@
         "roster": "L'effectif peut atteindre",
         "goals": "Avec les objectifs prévus",
         "out": "Hors de portée"
-      }
+      },
+      "showBattles": "Potentiel de l’effectif : voir tous les combats"
     },
     "viewBattles_one": "{{lane}} : ouvrir les infos de son {{count}} combat",
     "viewBattles_other": "{{lane}} : ouvrir les infos de ses {{count}} combats"

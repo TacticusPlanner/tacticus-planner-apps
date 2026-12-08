@@ -1,4 +1,3 @@
-import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -7,7 +6,7 @@ import { HintTrigger, ObjectiveIcon } from "@/shared/ui"
 import type { LegendaryEventLane } from "@/entities/legendary-event"
 
 /** The cells a token clears: defeat-all as text, each objective with its icon (and name unless
- *  `compact`, where the name is the icon's hint). `large` is the Next token card's: 24px icons
+ *  `compact`, where the icons are one hint target naming them all). `large` is the Next token card's: 24px icons
  *  and `text-sm` names, so the restrictions read at a glance on a phone. */
 export function TokenObjectives({
   lane,
@@ -24,11 +23,61 @@ export function TokenObjectives({
 }) {
   const { t } = useTranslation("legendaryEvents")
   const objectiveLabel = useObjectiveLabel()
-  const item = cn(
-    "flex items-center",
-    large ? "gap-1.5 text-sm" : "gap-1 text-xs"
-  )
   const iconSize = large ? "size-icon-md" : undefined
+  const items = clearedIds.flatMap((id) => {
+    if (id === 0) {
+      return [
+        {
+          id,
+          label: t("progress.defeatAll"),
+          icon: (
+            <ObjectiveIcon
+              className={cn("overflow-hidden rounded-md", iconSize)}
+              icon={{ src: defeatAllIcon }}
+            />
+          ),
+        },
+      ]
+    }
+    const objective = lane.unitsRestrictions.find(
+      (entry) => entry.index === id - 1
+    )
+    if (!objective) return []
+    const { label, icon } = objectiveLabel(objective)
+    return [
+      { id, label, icon: <ObjectiveIcon className={iconSize} icon={icon} /> },
+    ]
+  })
+  if (compact) {
+    // The icons in one hint naming them all, so the target is the whole group (44px on touch)
+    // rather than a 20px button per icon (LE audit 2, X5).
+    return (
+      <HintTrigger
+        className={cn(
+          "relative gap-1.5 pointer-coarse:after:absolute pointer-coarse:after:-inset-3",
+          className
+        )}
+        data-testid="token-objectives"
+        hint={
+          <ul className="flex flex-col gap-1">
+            {items.map((item) => (
+              <li className="flex items-center gap-1.5" key={item.id}>
+                {item.icon}
+                {item.label}
+              </li>
+            ))}
+          </ul>
+        }
+        label={items.map((item) => item.label).join(", ")}
+      >
+        {items.map((item) => (
+          <span className="inline-flex" data-objective={item.id} key={item.id}>
+            {item.icon}
+          </span>
+        ))}
+      </HintTrigger>
+    )
+  }
   return (
     <ul
       className={cn(
@@ -38,69 +87,19 @@ export function TokenObjectives({
       )}
       data-testid="token-objectives"
     >
-      {clearedIds.map((id) => {
-        if (id === 0) {
-          return (
-            <ObjectiveItem
-              compact={compact}
-              className={item}
-              icon={
-                <ObjectiveIcon
-                  className={cn("overflow-hidden rounded-md", iconSize)}
-                  icon={{ src: defeatAllIcon }}
-                />
-              }
-              id={0}
-              key={id}
-              label={t("progress.defeatAll")}
-            />
-          )
-        }
-        const objective = lane.unitsRestrictions.find(
-          (entry) => entry.index === id - 1
-        )
-        if (!objective) return null
-        const { label, icon } = objectiveLabel(objective)
-        return (
-          <ObjectiveItem
-            compact={compact}
-            className={item}
-            icon={<ObjectiveIcon className={iconSize} icon={icon} />}
-            id={id}
-            key={id}
-            label={label}
-          />
-        )
-      })}
+      {items.map((item) => (
+        <li
+          className={cn(
+            "flex items-center",
+            large ? "gap-1.5 text-sm" : "gap-1 text-xs"
+          )}
+          data-objective={item.id}
+          key={item.id}
+        >
+          {item.icon}
+          <span>{item.label}</span>
+        </li>
+      ))}
     </ul>
-  )
-}
-
-/** One cleared objective: icon and name, or (compact) the icon alone, named by a hint that opens
- *  on tap too (audit X4). */
-function ObjectiveItem({
-  id,
-  label,
-  icon,
-  compact,
-  className,
-}: {
-  id: number
-  label: string
-  icon: ReactNode
-  compact: boolean
-  className: string
-}) {
-  return (
-    <li className={className} data-objective={id}>
-      {compact ? (
-        <HintTrigger label={label}>{icon}</HintTrigger>
-      ) : (
-        <>
-          {icon}
-          <span>{label}</span>
-        </>
-      )}
-    </li>
   )
 }

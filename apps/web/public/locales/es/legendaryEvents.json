@@ -270,7 +270,8 @@
         "roster": "La plantilla puede llegar",
         "goals": "Con objetivos planificados",
         "out": "Fuera de alcance"
-      }
+      },
+      "showBattles": "Potencial de la plantilla: ver todas las batallas"
     },
     "viewBattles_one": "{{lane}}: abrir la información de su {{count}} batalla",
     "viewBattles_other": "{{lane}}: abrir la información de sus {{count}} batallas"
