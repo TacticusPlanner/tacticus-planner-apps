@@ -9,6 +9,7 @@ import {
   battleNode,
   buildCampaignLibrary,
   campaignPath,
+  listCampaigns,
 } from "./campaign-library"
 
 const definition = (
@@ -180,5 +181,26 @@ describe("campaignPath", () => {
     expect(campaignPath("eventCampaign4-extremis", "DGE01")).toBe(
       "/library/campaigns/eventCampaign4-extremis?battle=DGE01"
     )
+  })
+})
+
+describe("listCampaigns", () => {
+  it("lists every named campaign tier, battles or not, in the Library's order", () => {
+    const listings = listCampaigns([
+      definition("eventCampaign6", ["Standard", "Extremis"], "event"),
+      definition("unknownGroup", ["Standard"]),
+      definition("elite1", ["Elite"]),
+    ])
+    expect(
+      listings.map(({ slug, section, icon }) => ({
+        slug,
+        section,
+        hasIcon: icon !== undefined,
+      }))
+    ).toEqual([
+      { slug: "elite1", section: "campaigns", hasIcon: true },
+      { slug: "eventCampaign6-standard", section: "events", hasIcon: true },
+      { slug: "eventCampaign6-extremis", section: "events", hasIcon: true },
+    ])
   })
 })

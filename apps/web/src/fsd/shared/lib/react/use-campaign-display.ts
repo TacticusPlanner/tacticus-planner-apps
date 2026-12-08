@@ -16,8 +16,14 @@ export interface CampaignShortLabel {
  * parameter type even when it resolves every key needed); every key built here is a runtime
  * template literal anyway; only the final translated strings ever leave this hook.
  */
-export function useCampaignDisplay() {
-  const { t } = useTranslation(["campaigns"])
+export function useCampaignDisplay({
+  useSuspense = true,
+}: {
+  /** False for a caller that must not suspend (it renders before the namespace loads and checks
+   *  `ready` itself). */
+  useSuspense?: boolean
+} = {}) {
+  const { t, ready } = useTranslation(["campaigns"], { useSuspense })
 
   /** Translated display name for a campaign/event group (`campaigns:names`, keyed by `nameKey`). */
   const name = useCallback(
@@ -135,6 +141,8 @@ export function useCampaignDisplay() {
   )
 
   return {
+    /** The `campaigns` namespace has loaded (always true when suspending). */
+    ready,
     name,
     tierLabel,
     campaignName,

@@ -2,7 +2,6 @@ import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
 
 import { useNumberFormat } from "@/shared/lib"
-import { EntityIcon } from "@/shared/ui"
 
 import { campaignPath } from "../../model/campaigns/campaign-library"
 import type {
@@ -10,6 +9,7 @@ import type {
   CampaignLibrarySection,
 } from "../../model/campaigns/campaign-library"
 import { useCampaignLabels } from "../../model/campaigns/use-campaign-labels"
+import { CampaignIcon } from "./campaign-icon"
 
 const SECTIONS: readonly CampaignLibrarySection[] = ["campaigns", "events"]
 
@@ -59,14 +59,7 @@ function CampaignCard({ entry }: { entry: CampaignLibraryEntry }) {
       data-testid={`campaign-card-${entry.slug}`}
       to={campaignPath(entry.slug)}
     >
-      {entry.icon ? (
-        <EntityIcon
-          alt=""
-          className="shrink-0"
-          size="icon-2xl"
-          src={entry.icon}
-        />
-      ) : null}
+      {entry.icon ? <CampaignIcon src={entry.icon} /> : null}
       <span className="flex min-w-0 flex-col">
         <span className="text-sm font-medium">{labels.name(entry)}</span>
         <span className="text-xs text-muted-foreground">

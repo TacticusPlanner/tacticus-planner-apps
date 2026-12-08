@@ -486,6 +486,7 @@ type NavigationSearchItemSelectedEvent = {
     | "mows"
     | "npcs"
     | "raidBosses"
+    | "campaigns"
     | "legendaryEvents"
     | "items"
     | "upgrades"

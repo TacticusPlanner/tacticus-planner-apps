@@ -66,10 +66,50 @@ function campaignSlug(
     : definition.groupId
 }
 
+/** A campaign the catalog names, before its battles are attached: what navigation search lists. */
+export type CampaignListing = Omit<
+  CampaignLibraryEntry,
+  "battles" | "alliesFactions"
+>
+
 /**
- * Every campaign the catalog describes, one entry per campaign group and tier: the standing
- * campaigns by storyline (Standard, Elite, Mirror, Mirror Elite), then the campaign events by
- * number (Standard, Extremis). A group the catalog can't name is left out.
+ * Every campaign the catalog names, one per campaign group and tier: the standing campaigns by
+ * storyline (Standard, Elite, Mirror, Mirror Elite), then the campaign events by number (Standard,
+ * Extremis). A group the catalog can't name is left out.
+ */
+export function listCampaigns(
+  definitions: readonly CampaignDefinitionStorageModel[]
+): CampaignListing[] {
+  const sorted: { listing: CampaignListing; order: number[] }[] = []
+  for (const definition of definitions) {
+    for (const type of definition.types) {
+      const descriptor = campaignDescriptor(definition.groupId, type)
+      if (!descriptor) continue
+      sorted.push({
+        listing: {
+          slug: campaignSlug(definition, type),
+          groupId: definition.groupId,
+          type,
+          section: descriptor.isEvent ? "events" : "campaigns",
+          descriptor,
+          icon: campaignIcon(definition.groupId, type),
+        },
+        order: [
+          Number(descriptor.isEvent),
+          groupNumber(definition.groupId),
+          typeRank(type),
+        ],
+      })
+    }
+  }
+  return sorted
+    .toSorted((a, b) => compareOrder(a.order, b.order))
+    .map(({ listing }) => listing)
+}
+
+/**
+ * Every campaign (see `listCampaigns`) with its battles, in the order the game plays them. A
+ * campaign with no battles in the catalog is left out.
  */
 export function buildCampaignLibrary(
   definitions: readonly CampaignDefinitionStorageModel[],
@@ -83,37 +123,18 @@ export function buildCampaignLibrary(
     else battlesByTrack.set(key, [battle])
   }
 
-  const sorted: { entry: CampaignLibraryEntry; order: number[] }[] = []
-  for (const definition of definitions) {
-    for (const type of definition.types) {
-      const descriptor = campaignDescriptor(definition.groupId, type)
-      const track = battlesByTrack.get(`${definition.groupId}|${type}`)
-      if (!descriptor || !track || track.length === 0) continue
-      const ordered = track.toSorted((a, b) => a.battleIndex - b.battleIndex)
-      const entry: CampaignLibraryEntry = {
-        slug: campaignSlug(definition, type),
-        groupId: definition.groupId,
-        type,
-        section: descriptor.isEvent ? "events" : "campaigns",
-        descriptor,
-        icon: campaignIcon(definition.groupId, type),
+  return listCampaigns(definitions).flatMap((listing) => {
+    const track = battlesByTrack.get(`${listing.groupId}|${listing.type}`)
+    if (!track || track.length === 0) return []
+    const ordered = track.toSorted((a, b) => a.battleIndex - b.battleIndex)
+    return [
+      {
+        ...listing,
         battles: ordered,
         alliesFactions: ordered[0]?.alliesFactions ?? [],
-      }
-      sorted.push({
-        entry,
-        order: [
-          Number(descriptor.isEvent),
-          groupNumber(definition.groupId),
-          typeRank(type),
-        ],
-      })
-    }
-  }
-
-  return sorted
-    .toSorted((a, b) => compareOrder(a.order, b.order))
-    .map(({ entry }) => entry)
+      },
+    ]
+  })
 }
 
 /** Compares two sort keys part by part. */

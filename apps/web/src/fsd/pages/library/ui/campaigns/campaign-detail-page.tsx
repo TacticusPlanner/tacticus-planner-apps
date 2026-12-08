@@ -4,7 +4,7 @@ import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import { unitNeighbours } from "@/entities/unit"
 import { useNumberFormat } from "@/shared/lib"
-import { AllowedFactionsChip, EntityIcon } from "@/shared/ui"
+import { AllowedFactionsChip } from "@/shared/ui"
 import { CampaignBattleDialog } from "@/widgets/battle-preview"
 import { useEventRewardFormat } from "@/widgets/event-rewards"
 
@@ -16,6 +16,7 @@ import type { CampaignLibraryEntry } from "../../model/campaigns/campaign-librar
 import { useCampaignLabels } from "../../model/campaigns/use-campaign-labels"
 import { UnitNavBar } from "../unit/unit-nav-bar"
 import { CampaignBattleRow } from "./campaign-battle-row"
+import { CampaignIcon } from "./campaign-icon"
 
 const BATTLE_PARAM = "battle"
 
@@ -95,14 +96,7 @@ export function CampaignDetailPage({
         data-testid="campaign-header"
       >
         <div className="flex min-w-0 items-center gap-3">
-          {entry.icon ? (
-            <EntityIcon
-              alt=""
-              className="shrink-0"
-              size="icon-2xl"
-              src={entry.icon}
-            />
-          ) : null}
+          {entry.icon ? <CampaignIcon src={entry.icon} /> : null}
           <div className="flex min-w-0 flex-col">
             <h2 className="text-lg font-semibold">{name}</h2>
             <p className="text-sm text-muted-foreground">

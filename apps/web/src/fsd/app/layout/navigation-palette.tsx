@@ -320,6 +320,7 @@ function PaletteGroup({
     mows: t("library:collections.machinesOfWar.label"),
     npcs: t("library:collections.npcs.label"),
     raidBosses: t("library:collections.raidBosses.label"),
+    campaigns: t("library:collections.campaigns.label"),
     legendaryEvents: t("nav.legendaryEvents"),
     items: t("gameUi:items.title"),
     upgrades: t("gameUi:inventory.tabs.upgrades"),
@@ -608,7 +609,7 @@ function goalUnitOf(unit: SearchEntity): GoalUnit {
   }
 }
 
-/** A game entity's round portrait, or its initial when it has none. */
+/** A game entity's round portrait (a campaign's whole emblem), or its initial when it has none. */
 function EntityPortrait({ entity }: { entity: SearchEntity }) {
   // An item or upgrade keeps the game's background and frame (ui-style-guide: item and upgrade icons).
   if (typeof entity.iconSrc === "object") {
@@ -627,10 +628,16 @@ function EntityPortrait({ entity }: { entity: SearchEntity }) {
         alt=""
         aria-hidden="true"
         className={cn(
-          "-my-0.5 size-icon-md shrink-0 object-cover",
-          isGoalUnit(entity) || entity.kind === "legendaryEvents"
-            ? "rounded-full"
-            : "rounded-md"
+          "-my-0.5 size-icon-md shrink-0",
+          // A campaign icon is a whole emblem (Elite and Extremis ones winged), so it isn't cropped.
+          entity.kind === "campaigns"
+            ? "object-contain"
+            : [
+                "object-cover",
+                isGoalUnit(entity) || entity.kind === "legendaryEvents"
+                  ? "rounded-full"
+                  : "rounded-md",
+              ]
         )}
         src={entity.iconSrc}
       />
