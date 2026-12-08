@@ -105,11 +105,11 @@ const track = (
   ],
 })
 
-const insights = (reached: PlanEventTrack[], all: PlanEventTrack[]) => ({
+const insights = (tracks: PlanEventTrack[]) => ({
   loading: false,
   isError: false,
   retry: vi.fn(),
-  result: { eventTracks: reached, allLocations: { eventTracks: all } },
+  result: { eventTracks: tracks },
 })
 
 describe("Campaign Events planner page", () => {
@@ -119,6 +119,7 @@ describe("Campaign Events planner page", () => {
       running: null,
       next: null,
       activeEventId: null,
+      activeEventName: null,
     })
     useGlobalGoalPlan.mockReturnValue({
       entries: [{ goal }],
@@ -150,10 +151,7 @@ describe("Campaign Events planner page", () => {
     )
     const admechWhole = track("eventCampaign1", "Admech", "event", 0.6, 70)
     usePlanInsights.mockReturnValue(
-      insights(
-        [admechWhole, admechExtremis, tyranidsExtremis, admechStandard],
-        [admechWhole, admechExtremis, tyranidsExtremis, admechStandard]
-      )
+      insights([admechWhole, admechExtremis, tyranidsExtremis, admechStandard])
     )
   })
 
@@ -216,10 +214,7 @@ describe("Campaign Events planner page", () => {
   it("shows a battle the player has not reached as locked and links to the event progress", async () => {
     const user = userEvent.setup()
     usePlanInsights.mockReturnValue(
-      insights(
-        [],
-        [track("eventCampaign3", "Sororitas", "event", 0.2, 30, false)]
-      )
+      insights([track("eventCampaign3", "Sororitas", "event", 0.2, 30, false)])
     )
     render(<CampaignEventsPlannerPage />, { route: "/plan/campaign-events" })
 
@@ -252,6 +247,7 @@ describe("Campaign Events planner page", () => {
         confirmed: false,
       },
       activeEventId: "eventCampaign2",
+      activeEventName: "Tyranids",
     })
     render(<CampaignEventsPlannerPage />, { route: "/plan/campaign-events" })
 
@@ -271,6 +267,27 @@ describe("Campaign Events planner page", () => {
     expect(rows[0]).not.toHaveTextContent("Running now")
   })
 
+  it("names the running event even when it drops nothing the goals need", () => {
+    useCampaignEventSchedule.mockReturnValue({
+      running: {
+        startUtc: "2026-12-01T09:00:00Z",
+        endUtc: "2026-12-15T09:00:00Z",
+        confirmed: true,
+      },
+      next: null,
+      activeEventId: "eventCampaign5",
+      activeEventName: "Blood Angels",
+    })
+    render(<CampaignEventsPlannerPage />, { route: "/plan/campaign-events" })
+
+    expect(
+      screen.getByTestId("campaign-events-planner-schedule")
+    ).toHaveTextContent(/Blood Angels is running until Dec 15/)
+    expect(
+      screen.queryByTestId("campaign-events-planner-running")
+    ).not.toBeInTheDocument()
+  })
+
   it("asks for a goal when the plan has no active goals", () => {
     useGlobalGoalPlan.mockReturnValue({
       entries: [],
@@ -286,7 +303,7 @@ describe("Campaign Events planner page", () => {
   })
 
   it("says so when no event battle drops what the goals need", () => {
-    usePlanInsights.mockReturnValue(insights([], []))
+    usePlanInsights.mockReturnValue(insights([]))
     render(<CampaignEventsPlannerPage />, { route: "/plan/campaign-events" })
 
     expect(

@@ -5,8 +5,8 @@ import { SegmentedControl } from "@/shared/ui"
 import { FARMING_LOCATIONS } from "../../model/shared/farming-locations"
 import type { FarmingLocations } from "../../model/shared/farming-locations"
 
-/** The View slot's Locations switch: rank farming over reached nodes or every node (Insights and
- *  Campaign Events). `testId` prefixes each option's test id. */
+/** The View slot's Locations switch on Insights: rank farming over reached nodes or every node.
+ *  `testId` prefixes each option's test id. */
 export function FarmingLocationsControl({
   value,
   onValueChange,

@@ -40,6 +40,8 @@ export function EventTrackList({
   runningEventId: string | null
 }) {
   const { t, i18n } = useTranslation()
+  const resourceLabel = useEventResourceLabel()
+  const goalLabel = useGoalLabel(goalInfoById)
   const number = numberFormat(i18n.resolvedLanguage, {
     maximumFractionDigits: 0,
   })
@@ -151,10 +153,12 @@ export function EventTrackList({
                 {track.materials.map((material) => (
                   <EventTrackMaterialRow
                     goalInfoById={goalInfoById}
+                    goalLabel={goalLabel}
                     key={material.resourceId}
                     material={material}
                     number={number}
                     projectId={projectId}
+                    resourceLabel={resourceLabel}
                     showTrack={track.tier === "event"}
                   />
                 ))}
@@ -174,6 +178,8 @@ function EventTrackMaterialRow({
   goalInfoById,
   projectId,
   number,
+  resourceLabel,
+  goalLabel,
 }: {
   /** On the whole-event view, which track the node is on. */
   showTrack: boolean
@@ -181,10 +187,11 @@ function EventTrackMaterialRow({
   goalInfoById: ReadonlyMap<string, InsightsGoalInfo>
   projectId: string | null
   number: ReturnType<typeof numberFormat>
+  /** From the list, so the goal catalog is read once rather than per row. */
+  resourceLabel: ReturnType<typeof useEventResourceLabel>
+  goalLabel: ReturnType<typeof useGoalLabel>
 }) {
   const { t } = useTranslation()
-  const resourceLabel = useEventResourceLabel()
-  const goalLabel = useGoalLabel(goalInfoById)
   const label = resourceLabel(material.resourceId)
 
   return (

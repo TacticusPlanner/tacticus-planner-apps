@@ -62,7 +62,10 @@ import {
   ownedShortfall,
 } from "./plan-bottlenecks"
 import { computeCampaignProgression } from "./plan-campaign-progression"
-import { buildFarmingInsights } from "./plan-farming-insights"
+import {
+  buildFarmingInsights,
+  buildPlanEventTracks,
+} from "./plan-farming-insights"
 import { createPlanMissingResources } from "./plan-missing-resources"
 import { createPlanNetResources } from "./plan-net-resources"
 import { buildUpgradeNeeds, createCraftedNeedTracker } from "./plan-item-needs"
@@ -555,30 +558,32 @@ export function computePlanInsights(params: {
       inventoryUpgrades: params.inventoryUpgrades,
     })
 
-  const farmingInsightsOver = (
+  const farmingInputOver = (
     battlesById: EstimatePlanParams["battlesById"]
-  ) =>
-    buildFarmingInsights({
-      needs: campaignNeeds,
-      upgradesById: combinedUpgradesById,
-      battlesById,
-      allBattlesById: params.insightBattles?.all ?? params.battlesById,
-      reachedBattlesById: params.insightBattles?.reached ?? params.battlesById,
-      isEventGroup: (groupId) =>
-        params.releaseTypeByGroupId.get(groupId) === "event",
-      resolveLabel: (descriptor, isEvent) =>
-        isEvent
-          ? params.campaignName(descriptor)
-          : params.campaignFullLabel(descriptor),
-      provenance,
-      dailyEnergy: params.dailyEnergy ?? 288,
-    })
-  const reachedFarming = farmingInsightsOver(
-    params.insightBattles?.reached ?? params.battlesById
+  ): Parameters<typeof buildFarmingInsights>[0] => ({
+    needs: campaignNeeds,
+    upgradesById: combinedUpgradesById,
+    battlesById,
+    allBattlesById: params.insightBattles?.all ?? params.battlesById,
+    reachedBattlesById: params.insightBattles?.reached ?? params.battlesById,
+    isEventGroup: (groupId) =>
+      params.releaseTypeByGroupId.get(groupId) === "event",
+    resolveLabel: (descriptor, isEvent) =>
+      isEvent
+        ? params.campaignName(descriptor)
+        : params.campaignFullLabel(descriptor),
+    provenance,
+    dailyEnergy: params.dailyEnergy ?? 288,
+  })
+  const reachedFarming = buildFarmingInsights(
+    farmingInputOver(params.insightBattles?.reached ?? params.battlesById)
   )
-  const allLocations = farmingInsightsOver(
+  const allInput = farmingInputOver(
     params.insightBattles?.all ?? params.battlesById
   )
+  const allLocations = buildFarmingInsights(allInput)
+  // Campaign Events plans over every node and marks the unreached ones, so one pass is enough.
+  const eventTracks = buildPlanEventTracks(allInput, allLocations.eventInsights)
 
   const campaignProgression = params.campaignProgression
     ? computeCampaignProgression({
@@ -650,6 +655,7 @@ export function computePlanInsights(params: {
     upgradeMaterials,
     spareUpgrades,
     ...reachedFarming,
+    eventTracks,
     allLocations,
     campaignProgression,
   }

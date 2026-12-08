@@ -2,7 +2,9 @@ import { useMemo } from "react"
 import type { CampaignId } from "@workspace/game-domain"
 import type { PlayerDataChunkDto } from "@workspace/player-data"
 
-import { MINUTE_MS, useNow } from "@/shared/lib"
+import { campaignDescriptor } from "@workspace/game-catalog"
+
+import { MINUTE_MS, useCampaignDisplay, useNow } from "@/shared/lib"
 import { useCatalogDataset, usePlayerChunk } from "@/shared/local-data"
 
 import { campaignEventSchedule } from "./event-schedule"
@@ -15,6 +17,8 @@ const toActiveCampaignEventId = (
 export type CampaignEventScheduleState = CampaignEventSchedule & {
   /** The event the game reports as running (synced), or null when none is or it is unknown. */
   activeEventId: CampaignId | null
+  /** Its name from the catalog, or null when there is none or the catalog doesn't know it yet. */
+  activeEventName: string | null
 }
 
 const NO_SCHEDULE: CampaignEventSchedule = { running: null, next: null }
@@ -30,6 +34,12 @@ export function useCampaignEventSchedule(): CampaignEventScheduleState {
   const activeId = usePlayerChunk("live-progress", toActiveCampaignEventId)
   const calendarData = calendar.status === "ready" ? calendar.data : undefined
   const activeEventId = activeId.status === "ready" ? activeId.data : null
+  const { name } = useCampaignDisplay()
+  // Live progress is synced player data, so it can name an event before a catalog release does.
+  const descriptor = activeEventId
+    ? campaignDescriptor(activeEventId, "Standard")
+    : undefined
+  const activeEventName = descriptor ? name(descriptor) : null
 
   return useMemo(
     () => ({
@@ -37,7 +47,8 @@ export function useCampaignEventSchedule(): CampaignEventScheduleState {
         ? campaignEventSchedule(calendarData, nowMs)
         : NO_SCHEDULE),
       activeEventId,
+      activeEventName,
     }),
-    [calendarData, nowMs, activeEventId]
+    [calendarData, nowMs, activeEventId, activeEventName]
   )
 }

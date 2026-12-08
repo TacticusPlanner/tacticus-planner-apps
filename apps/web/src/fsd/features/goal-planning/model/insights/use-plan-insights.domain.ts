@@ -237,8 +237,6 @@ export interface PlanFarmingInsights {
   eventInsights: CampaignInsight<EstimateResourceId>[]
   farmingSpotsByInsightId: Map<string, PlanFarmingSpot>
   benefitingGoalIdsByInsightId: Map<string, string[]>
-  /** Every event's Standard and Extremis tracks and whole event, ranked (Plan › Campaign Events). */
-  eventTracks: PlanEventTrack[]
 }
 
 /** A goal's remaining resources after the plan spends the shared stock in priority order, overriding
@@ -337,7 +335,8 @@ export interface PlanInsightsResult {
    *  "which characters/MoW benefit" list (plan §16 phase 7); resolve goalId -> entity via the
    *  member list itself or `useGoalCatalog().getEntityName`. */
   benefitingGoalIdsByInsightId: Map<string, string[]>
-  /** Every event's Standard and Extremis tracks over the reached nodes, ranked. */
+  /** Plan › Campaign Events: every event's Standard and Extremis tracks and whole event over every
+   *  node, ranked; a node the player hasn't reached is marked on its material. */
   eventTracks: PlanEventTrack[]
   /** The same farming insights over every catalog node, reached or not (the Insights "All"
    *  locations view). The fields above cover the nodes the player has reached. */
@@ -398,7 +397,6 @@ export const EMPTY_PLAN_INSIGHTS_RESULT: PlanInsightsResult = {
     eventInsights: [],
     farmingSpotsByInsightId: new Map(),
     benefitingGoalIdsByInsightId: new Map(),
-    eventTracks: [],
   },
   campaignProgression: [],
 }

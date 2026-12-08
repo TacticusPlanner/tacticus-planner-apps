@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { campaignEventSchedule } from "./event-schedule"
+import { campaignEventSchedule, scheduleNoteParts } from "./event-schedule"
 
 const entry = (
   startUtc: string,
@@ -54,5 +54,42 @@ describe("campaignEventSchedule", () => {
         now
       ).running
     ).toBeNull()
+  })
+})
+
+describe("scheduleNoteParts", () => {
+  const running = {
+    startUtc: "2026-12-01T09:00:00Z",
+    endUtc: "2026-12-15T09:00:00Z",
+    confirmed: true,
+  }
+  const next = {
+    startUtc: "2026-12-24T09:00:00Z",
+    endUtc: "2027-01-07T09:00:00Z",
+    confirmed: false,
+  }
+
+  it("names the running event, then the next one, approximate when projected", () => {
+    expect(scheduleNoteParts({ running, next }, "Tyranids")).toEqual([
+      {
+        key: "running",
+        event: "Tyranids",
+        date: running.endUtc,
+        approximate: false,
+      },
+      { key: "next", date: next.startUtc, approximate: true },
+    ])
+  })
+
+  it("says an event is running when the game didn't say which", () => {
+    expect(scheduleNoteParts({ running, next: null }, null)).toEqual([
+      { key: "runningUnknown", date: running.endUtc, approximate: false },
+    ])
+  })
+
+  it("is empty when the calendar knows neither", () => {
+    expect(
+      scheduleNoteParts({ running: null, next: null }, "Tyranids")
+    ).toEqual([])
   })
 })

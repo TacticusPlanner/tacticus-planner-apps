@@ -14,6 +14,7 @@ import {
   summarizeFarmingSpots,
 } from "./plan-farming-spots"
 import type {
+  PlanEventTrack,
   PlanFarmingInsights,
   PlanFarmingSpot,
 } from "./use-plan-insights.domain"
@@ -24,7 +25,7 @@ import type {
  * Ranked by the share of the still-needed items that drop there, most first, then by energy per
  * item, least first, so the order reads straight off the numbers each row shows.
  */
-export function buildFarmingInsights(input: {
+type FarmingInsightsInput = {
   needs: readonly { id: EstimateResourceId; count: number }[]
   upgradesById: ReadonlyMap<
     EstimateResourceId,
@@ -41,7 +42,11 @@ export function buildFarmingInsights(input: {
   resolveLabel: (descriptor: CampaignDescriptor, isEvent: boolean) => string
   provenance: ReadonlyMap<EstimateResourceId, ReadonlySet<string>>
   dailyEnergy: number
-}): PlanFarmingInsights {
+}
+
+export function buildFarmingInsights(
+  input: FarmingInsightsInput
+): PlanFarmingInsights {
   const { campaignInsights, eventInsights } = computeCampaignInsights(
     [...input.needs],
     input.upgradesById,
@@ -50,7 +55,7 @@ export function buildFarmingInsights(input: {
     input.resolveLabel,
     Number.POSITIVE_INFINITY
   )
-  const totalItems = input.needs.reduce((sum, need) => sum + need.count, 0)
+  const totalItems = totalNeededItems(input.needs)
   const farmingSpotsByInsightId = summarizeFarmingSpots(
     [...campaignInsights, ...eventInsights],
     input.battlesById,
@@ -75,22 +80,35 @@ export function buildFarmingInsights(input: {
     eventInsights: eventInsights.toSorted(byCoverage),
     farmingSpotsByInsightId,
     benefitingGoalIdsByInsightId,
-    eventTracks: buildEventTracks({
-      eventInsights,
-      battlesById: input.battlesById,
-      provenance: input.provenance,
-      isEventOnly: (resourceId) =>
-        isEventOnly(
-          input.upgradesById.get(resourceId),
-          input.allBattlesById ?? input.battlesById,
-          input.isEventGroup
-        ),
-      isReached: (battleId) =>
-        (input.reachedBattlesById ?? input.battlesById).has(battleId),
-      dailyEnergy: input.dailyEnergy,
-      totalItems,
-    }),
   }
+}
+
+const totalNeededItems = (needs: FarmingInsightsInput["needs"]) =>
+  needs.reduce((sum, need) => sum + need.count, 0)
+
+/**
+ * Plan › Campaign Events' rows: every event's tracks and whole event over `input.battlesById`
+ * (every node), from that pass's `eventInsights`. A node outside `reachedBattlesById` shows locked.
+ */
+export function buildPlanEventTracks(
+  input: FarmingInsightsInput,
+  eventInsights: readonly CampaignInsight<EstimateResourceId>[]
+): PlanEventTrack[] {
+  return buildEventTracks({
+    eventInsights,
+    battlesById: input.battlesById,
+    provenance: input.provenance,
+    isEventOnly: (resourceId) =>
+      isEventOnly(
+        input.upgradesById.get(resourceId),
+        input.allBattlesById ?? input.battlesById,
+        input.isEventGroup
+      ),
+    isReached: (battleId) =>
+      (input.reachedBattlesById ?? input.battlesById).has(battleId),
+    dailyEnergy: input.dailyEnergy,
+    totalItems: totalNeededItems(input.needs),
+  })
 }
 
 /** Larger share of the needed items first, then less energy per item; unsummarised last. */

@@ -63,7 +63,7 @@ export function CampaignEventsPlannerPage() {
     projectId ? scopedGoals.map((entry) => entry.goal.goalId) : null
   )
   // Every battle, reached or not: a node the player has not reached shows locked on its material.
-  const tracks = result.allLocations.eventTracks
+  const tracks = result.eventTracks
 
   const goalInfoById = new Map<string, InsightsGoalInfo>(
     scopedGoals.map((member) => [
@@ -92,13 +92,7 @@ export function CampaignEventsPlannerPage() {
         testId="campaign-events-planner-toolbar"
       />
 
-      <EventScheduleNote
-        runningLabel={
-          tracks.find((track) => track.eventId === schedule.activeEventId)
-            ?.label
-        }
-        schedule={schedule}
-      />
+      <EventScheduleNote schedule={schedule} />
 
       {globalPlan.isError || insightsError ? (
         <Alert
