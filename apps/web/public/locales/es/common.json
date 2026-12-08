@@ -854,7 +854,7 @@
       "tierList": "Lista de niveles",
       "tierListDescription": "Niveles de personajes y enemigos que usan las estimaciones de avance.",
       "activeEventDescription": "Evento Legendario activo con tu progreso sincronizado",
-      "upcomingEventDescription": "Próximo Evento Legendario",
+      "upcomingEventDescription": "Fecha de inicio por anunciar",
       "archivedEventDescription": "Evento Legendario pasado con tu progreso sincronizado",
       "runStartsOn": "Empieza el {{date}} · en {{when}}",
       "runEndsOn": "Termina el {{date}} · en {{when}}"

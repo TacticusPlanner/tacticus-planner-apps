@@ -6,7 +6,7 @@
       "notAnnounced": "Aún sin anunciar",
       "archived": "Archivados"
     },
-    "noActive": "Ahora mismo no hay ningún Evento Legendario en curso.",
+    "noActive": "Ningún evento en curso.",
     "empty": "Todavía no hay Eventos Legendarios disponibles.",
     "loading": "Cargando Eventos Legendarios…",
     "error": "No se pudieron cargar los Eventos Legendarios.",
@@ -25,7 +25,7 @@
       "upcoming": "Anunciada",
       "maybe": "Sin anunciar"
     },
-    "seeUpcoming": "Ver próximos eventos"
+    "noActiveNext": "Ningún evento en curso · siguiente: {{name}} en {{when}}"
   },
   "lifecycle": {
     "active": "Activo",
@@ -1089,7 +1089,6 @@
     "untiered": "Sin nivel",
     "untieredCount_one": "{{count}} personaje",
     "untieredCount_other": "{{count}} personajes",
-    "untieredHint": "Los personajes sin nivel usan 1,0×. Abre la fila para verlos.",
     "noCharacter": "Ningún personaje",
     "noMatch": "Ningún personaje coincide con estos filtros.",
     "clearFilters": "Borrar filtros",
@@ -1115,7 +1114,17 @@
       "howToUse": "Cómo usarlo",
       "teammates": "Compañeros recomendados",
       "relicAdvice": "Reliquia"
-    }
+    },
+    "legend": {
+      "summary": "Qué significan las marcas",
+      "multiplier": "Multiplicador de su poder en las estimaciones (el de su nivel, o 1,0× sin nivel)",
+      "override": "En negrita con *: multiplicador propio, no el de su nivel",
+      "relic": "Tiene valoración de reliquia (héroes)",
+      "greyed": "Ficha en gris",
+      "notOwned": "En gris: no desbloqueado en tu roster sincronizado (héroes)"
+    },
+    "showUntiered_one": "Mostrar {{value}} personaje",
+    "showUntiered_other": "Mostrar {{value}} personajes"
   },
   "npcTierList": {
     "kind": {
@@ -1379,7 +1388,7 @@
   },
   "runDates": {
     "window": "{{start}} – {{end}}",
-    "guessed": "quizá ~{{date}}",
+    "guessed": "~{{date}} (estimado)",
     "unknown": "fecha desconocida"
   },
   "settings": {

@@ -6,7 +6,7 @@
       "notAnnounced": "Noch nicht angekündigt",
       "archived": "Archiviert"
     },
-    "noActive": "Gerade läuft kein Legendäres Event.",
+    "noActive": "Kein Event läuft.",
     "empty": "Noch keine Legendären Events verfügbar.",
     "loading": "Legendäre Events werden geladen…",
     "error": "Legendäre Events konnten nicht geladen werden.",
@@ -25,7 +25,7 @@
       "upcoming": "Angekündigt",
       "maybe": "Nicht angekündigt"
     },
-    "seeUpcoming": "Kommende Events ansehen"
+    "noActiveNext": "Kein Event läuft · als Nächstes: {{name}} in {{when}}"
   },
   "lifecycle": {
     "active": "Aktiv",
@@ -1089,7 +1089,6 @@
     "untiered": "Ohne Tier",
     "untieredCount_one": "{{count}} Charakter",
     "untieredCount_other": "{{count}} Charaktere",
-    "untieredHint": "Charaktere ohne Tier nutzen 1,0×. Öffne die Zeile, um sie aufzulisten.",
     "noCharacter": "Kein Charakter",
     "noMatch": "Kein Charakter passt zu diesen Filtern.",
     "clearFilters": "Filter zurücksetzen",
@@ -1115,7 +1114,17 @@
       "howToUse": "Einsatz",
       "teammates": "Empfohlene Teammitglieder",
       "relicAdvice": "Relikt"
-    }
+    },
+    "legend": {
+      "summary": "Was die Markierungen bedeuten",
+      "multiplier": "Multiplikator auf die Kampfkraft in den Schätzungen (der seiner Stufe, ohne Stufe 1,0×)",
+      "override": "Fett mit *: eigener Multiplikator statt dem seiner Stufe",
+      "relic": "Hat eine Relikt-Bewertung (Helden)",
+      "greyed": "Ausgegraute Kachel",
+      "notOwned": "Ausgegraut: in deinem synchronisierten Roster nicht freigeschaltet (Helden)"
+    },
+    "showUntiered_one": "{{value}} Charakter anzeigen",
+    "showUntiered_other": "{{value}} Charaktere anzeigen"
   },
   "npcTierList": {
     "kind": {
@@ -1379,7 +1388,7 @@
   },
   "runDates": {
     "window": "{{start}} – {{end}}",
-    "guessed": "vielleicht ~{{date}}",
+    "guessed": "~{{date}} (geschätzt)",
     "unknown": "Termin unbekannt"
   },
   "settings": {

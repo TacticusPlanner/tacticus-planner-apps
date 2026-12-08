@@ -4,9 +4,10 @@ const TIER_TONES: Readonly<Record<string, string>> = {
   A: "border-chart-2 bg-chart-2/20",
   B: "border-chart-1 bg-chart-1/20",
   C: "border-chart-3 bg-chart-3/20",
-  // No chart token is left that reads apart from B's chart-1, so D is a dashed, muted outline:
-  // "evaluated, low" without the destructive tone, and distinct from the solid untiered border.
-  D: "border-dashed border-muted-foreground/60 bg-muted",
+  // No chart token is left that reads apart from B's chart-1, so D is a solid grey band like the
+  // coloured ones (audit L3): "evaluated, low" without the destructive tone, and darker than the
+  // untiered border.
+  D: "border-muted-foreground bg-muted-foreground/15",
 }
 const UNTIERED_TONE = "border-border bg-muted"
 

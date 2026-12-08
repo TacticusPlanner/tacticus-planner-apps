@@ -282,6 +282,25 @@ describe("TierListPage", () => {
       }
     })
 
+    it("opens Untiered from the Show button across its body, and explains the marks", async () => {
+      renderPage()
+      await ready()
+
+      const untiered = screen.getByTestId("tier-list-untiered")
+      const show = within(untiered).getByTestId("tier-list-untiered-show")
+      expect(show).toHaveTextContent("Show 71 characters")
+      fireEvent.click(show)
+      expect(
+        within(untiered).getByTestId("tier-list-untiered-toggle")
+      ).toHaveAttribute("aria-expanded", "true")
+      expect(
+        within(untiered).queryByTestId("tier-list-untiered-show")
+      ).toBeNull()
+      expect(screen.getByTestId("tier-list-legend")).toHaveTextContent(
+        "What the marks mean"
+      )
+    })
+
     it("gives each row one tab stop and moves between its tiles with the arrow keys", async () => {
       const user = userEvent.setup()
       renderPage()

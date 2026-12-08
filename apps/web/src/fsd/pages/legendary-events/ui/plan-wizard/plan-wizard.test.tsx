@@ -802,7 +802,7 @@ describe("PlanWizard", () => {
   it("plans to a later run with its guessed end", async () => {
     renderWizard()
     const run3 = screen.getByTestId("plan-wizard-horizon-3")
-    expect(run3).toHaveTextContent("maybe ~Feb 2027")
+    expect(run3).toHaveTextContent("~Feb 2027 (guess)")
     await userEvent.click(run3)
     expect(run3).toBeChecked()
     expect(

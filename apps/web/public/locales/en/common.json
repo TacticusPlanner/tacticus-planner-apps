@@ -854,7 +854,7 @@
       "tierList": "Tier list",
       "tierListDescription": "Character and enemy tiers used in clear estimates.",
       "activeEventDescription": "Active Legendary Event with your synced progress",
-      "upcomingEventDescription": "Upcoming Legendary Event",
+      "upcomingEventDescription": "Start date to be announced",
       "archivedEventDescription": "Past Legendary Event with your synced progress",
       "runStartsOn": "Starts {{date}} · in {{when}}",
       "runEndsOn": "Ends {{date}} · in {{when}}"

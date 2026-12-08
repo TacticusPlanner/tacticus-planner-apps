@@ -265,10 +265,22 @@ export function UntieredRow({
       testId="tier-list-untiered"
       bodyId={contentId}
       collapsed={
-        isMobile ? undefined : (
-          <p className="p-3 text-sm text-muted-foreground">
-            {t("tierList.untieredHint")}
-          </p>
+        // While collapsed the whole body is the toggle too, so the row opens from anywhere on it
+        // (audit L3), not only from the label cell's chevron.
+        count === 0 ? undefined : (
+          <Pressable
+            aria-controls={contentId}
+            aria-expanded={false}
+            className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-muted-foreground hover:text-foreground"
+            data-testid="tier-list-untiered-show"
+            onClick={() => onExpandedChange(true)}
+          >
+            {t("tierList.showUntiered", {
+              count,
+              value: numberFormat(i18n.language).format(count),
+            })}
+            <ChevronDown aria-hidden="true" className="size-icon-sm shrink-0" />
+          </Pressable>
         )
       }
       tone={undefined}

@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react"
+import type { ComponentProps, ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Gem } from "lucide-react"
 import { characterIcon } from "@workspace/game-catalog"
@@ -38,34 +38,40 @@ export interface TierTileView {
   relics?: readonly HordeRelicRating[]
 }
 
-/** The tile's face: portrait, name and effective multiplier (with the override mark). Desktop lays
- *  them in a row; mobile stacks portrait and multiplier over the truncated name in a 44px+ cell. */
-function TierTileButton({
-  tile,
+/** The one tier-list tile face, for heroes and enemies alike (audit L2): portrait, name and
+ *  multiplier with its marks. Desktop lays them in a row (a chip that fits the whole name); mobile
+ *  stacks portrait and multiplier over the truncated name in a 44px+ cell. */
+export function TierChip({
+  portrait,
   name,
-  muted,
+  multiplier,
+  overridden,
+  relic = false,
+  muted = false,
   isMobile,
   className,
   ...props
 }: ComponentProps<"button"> & {
-  tile: TierTileView
+  portrait: ReactNode
   name: string
-  muted: boolean
+  /** The formatted multiplier ("1.9×"). */
+  multiplier: string
+  /** The unit has its own multiplier, not its tier's: bold primary with "*". */
+  overridden: boolean
+  relic?: boolean
+  muted?: boolean
   isMobile: boolean
 }) {
-  const { t, i18n } = useTranslation("legendaryEvents")
-  const hasRelics = (tile.relics?.length ?? 0) > 0
-  const multiplier = (
+  const { t } = useTranslation("legendaryEvents")
+  const multiplierNode = (
     <span
       className={cn(
         "inline-flex items-center gap-0.5 text-xs tabular-nums",
-        tile.overridden ? "font-semibold text-primary" : "text-muted-foreground"
+        overridden ? "font-semibold text-primary" : "text-muted-foreground"
       )}
     >
-      <span data-testid="tier-tile-multiplier">
-        {formatMultiplier(tile.multiplier, i18n.language)}
-      </span>
-      {tile.overridden ? (
+      <span data-testid="tier-tile-multiplier">{multiplier}</span>
+      {overridden ? (
         <Tooltip>
           <TooltipTrigger asChild disableTouchToggle>
             <span data-testid="tier-tile-override">
@@ -76,7 +82,7 @@ function TierTileButton({
           <TooltipContent>{t("tierList.override")}</TooltipContent>
         </Tooltip>
       ) : null}
-      {hasRelics ? (
+      {relic ? (
         <Tooltip>
           <TooltipTrigger asChild disableTouchToggle>
             <span data-testid="tier-tile-relic">
@@ -89,16 +95,8 @@ function TierTileButton({
       ) : null}
     </span>
   )
-  const label = t(
-    tile.overridden ? "tierList.tileLabelOverride" : "tierList.tileLabel",
-    {
-      name,
-      multiplier: formatMultiplier(tile.multiplier, i18n.language),
-    }
-  )
   return (
     <Pressable
-      aria-label={hasRelics ? `${label}, ${t("tierList.relicMark")}` : label}
       className={cn(
         "rounded-lg border bg-card text-left",
         isMobile
@@ -107,22 +105,13 @@ function TierTileButton({
         className
       )}
       data-muted={muted}
-      data-overridden={tile.overridden}
-      data-relic={hasRelics}
-      data-owned={tile.owned === undefined ? "unknown" : tile.owned}
-      data-testid="tier-list-tile"
-      data-unit-id={tile.unitId}
+      data-overridden={overridden}
       {...props}
     >
-      <EntityIcon
-        size="portrait-sm"
-        alt=""
-        className={cn("shrink-0 rounded-full", muted && "opacity-50 grayscale")}
-        src={characterIcon(tile.unitId as UnitId)}
-      />
+      {portrait}
       {isMobile ? (
         <>
-          {multiplier}
+          {multiplierNode}
           <span
             className="w-full truncate text-center text-xs"
             data-testid="tier-tile-name"
@@ -141,10 +130,59 @@ function TierTileButton({
           >
             {name}
           </span>
-          {multiplier}
+          {multiplierNode}
         </span>
       )}
     </Pressable>
+  )
+}
+
+/** A hero's tile face: the shared chip with its portrait, owned state and relic mark. */
+function TierTileButton({
+  tile,
+  name,
+  muted,
+  isMobile,
+  ...props
+}: ComponentProps<"button"> & {
+  tile: TierTileView
+  name: string
+  muted: boolean
+  isMobile: boolean
+}) {
+  const { t, i18n } = useTranslation("legendaryEvents")
+  const hasRelics = (tile.relics?.length ?? 0) > 0
+  const multiplier = formatMultiplier(tile.multiplier, i18n.language)
+  const label = t(
+    tile.overridden ? "tierList.tileLabelOverride" : "tierList.tileLabel",
+    { name, multiplier }
+  )
+  return (
+    <TierChip
+      aria-label={hasRelics ? `${label}, ${t("tierList.relicMark")}` : label}
+      data-owned={tile.owned === undefined ? "unknown" : tile.owned}
+      data-relic={hasRelics}
+      data-testid="tier-list-tile"
+      data-unit-id={tile.unitId}
+      isMobile={isMobile}
+      multiplier={multiplier}
+      muted={muted}
+      name={name}
+      overridden={tile.overridden}
+      portrait={
+        <EntityIcon
+          size="portrait-sm"
+          alt=""
+          className={cn(
+            "shrink-0 rounded-full",
+            muted && "opacity-50 grayscale"
+          )}
+          src={characterIcon(tile.unitId as UnitId)}
+        />
+      }
+      relic={hasRelics}
+      {...props}
+    />
   )
 }
 

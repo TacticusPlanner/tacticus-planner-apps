@@ -19,8 +19,8 @@ function renderAt(path: string) {
 }
 
 describe("LegendaryEventsLayout", () => {
-  it("keeps the width cap on the hub", () => {
-    expect(renderAt("/legendary-events")).not.toHaveAttribute("data-wide")
+  it("uses the full width on the hub, so the card grid fills the row", () => {
+    expect(renderAt("/legendary-events")).toHaveAttribute("data-wide", "true")
   })
 
   it("uses the full width on an event page, on any tab", () => {
