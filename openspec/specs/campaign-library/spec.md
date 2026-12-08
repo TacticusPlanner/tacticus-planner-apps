@@ -39,8 +39,9 @@ per battle in the game's order, a challenge battle after the battle that opens i
 number in the frame the game's campaign map draws ("13", "13B" for a challenge battle; round, round with laurels and
 the boss's portrait for a battle with a `boss`, the spiky elite ring on Elite, Mirror Elite and Extremis battles, the
 ring with wings for an elite boss, and the ring in red for a challenge battle), what it drops (the item it can drop
-with a dice icon and its rate; when the battle also guarantees that item, as Elite battles do, its amount with the
-chance of one more, "1 Item +33%"; else its first reward that is not gold with its amount; else "Gold only"), its
+with a dice icon and its rate; when the battle also guarantees that item, as Elite battles do, its amount on the
+item's icon ("×1") and "33% for +1" by the dice icon, with the tooltip "1 guaranteed, 33% chance of one more"; else
+its first reward that is not gold with its amount on its icon ("×15"); else "Gold only"), its
 energy only when it differs from the header's, then a portrait for each of its first 3 enemy entries with "×N" (also
 "×1"), then "+N" for the rest (all of them when only one more would be hidden), then its enemy power and its unit
 slots, each a game icon and a number in a fixed-width column at the end of the row, named by a tooltip and for
@@ -66,7 +67,7 @@ screen readers ("Enemy power 1,234", "5 unit slots"). A slug the catalog does no
 #### Scenario: An Elite battle shows its guaranteed drop
 
 - **WHEN** a user opens an Elite campaign whose first battle guarantees one upgrade and can drop one more at 33%
-- **THEN** the row reads "1 <upgrade>" with "+33%" by the dice icon
+- **THEN** the row shows the upgrade's icon with "×1", its name, and "33% for +1" by the dice icon
 
 #### Scenario: A battle with many enemy types
 

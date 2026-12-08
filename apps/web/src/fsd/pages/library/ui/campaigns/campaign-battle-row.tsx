@@ -171,34 +171,56 @@ function BattleDrop({
       <span className="text-muted-foreground">{t("campaigns.noDrop")}</span>
     )
   }
+  const amount = drop.amount ? number.format(drop.amount.max) : undefined
+  // Without an icon the count stays in the text ("15 Name").
+  const amountInText = amount !== undefined && display.iconUrl === undefined
   return (
     <>
       {display.iconUrl === undefined ? null : (
-        <EntityIcon
-          alt=""
-          className="shrink-0"
-          size="icon-lg"
-          src={display.iconUrl}
-        />
+        // A guaranteed drop's count sits on the icon, as the game shows inventory counts, so the
+        // name lines up with the battles that only have a chance to drop.
+        <span className="relative shrink-0">
+          <EntityIcon alt="" size="icon-lg" src={display.iconUrl} />
+          {amount === undefined ? null : (
+            <span
+              aria-hidden
+              className="absolute -right-1.5 -bottom-1 rounded-sm border bg-background/90 px-0.5 text-2xs leading-none font-semibold tabular-nums"
+              data-testid="battle-drop-amount"
+            >
+              ×{amount}
+            </span>
+          )}
+        </span>
       )}
       <span className="min-w-0">
-        {drop.amount
-          ? t("campaigns.dropAmount", {
-              name: display.label,
-              amount: number.format(drop.amount.max),
-            })
+        {amountInText
+          ? t("campaigns.dropAmount", { name: display.label, amount })
           : display.label}
+        {amount !== undefined && !amountInText ? (
+          <span className="sr-only">
+            {t("campaigns.dropGuaranteed", { amount })}
+          </span>
+        ) : null}
       </span>
       {drop.chance === undefined ? null : (
         <Stat
           icon={chanceIcon()}
-          label={t(
-            drop.amount ? "campaigns.dropExtraChance" : "campaigns.dropChance",
-            { percent: percent.format(drop.chance) }
-          )}
+          label={
+            amount === undefined
+              ? t("campaigns.dropChance", {
+                  percent: percent.format(drop.chance),
+                })
+              : t("campaigns.dropExtraChance", {
+                  amount,
+                  percent: percent.format(drop.chance),
+                })
+          }
         >
-          {drop.amount ? "+" : null}
-          {percent.format(drop.chance)}
+          {amount === undefined
+            ? percent.format(drop.chance)
+            : t("campaigns.dropExtraChanceShort", {
+                percent: percent.format(drop.chance),
+              })}
         </Stat>
       )}
     </>

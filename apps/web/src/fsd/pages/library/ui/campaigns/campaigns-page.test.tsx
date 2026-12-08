@@ -92,7 +92,23 @@ async function renderPage(entry: string) {
         energyCost: 3,
         boss: "necroWarden",
       }),
-      battle("I03", "campaign1", "Standard", 2),
+      battle("I03", "campaign1", "Standard", 2, {
+        rewards: {
+          guaranteed: [{ id: "shards_ultraInceptorSgt", min: 1, max: 1 }],
+          potential: [
+            {
+              id: "shards_ultraInceptorSgt",
+              chanceId: "shards_elite",
+              rewardKind: "shards",
+              numerator: 4,
+              denominator: 7,
+              effectiveRate: 0.57,
+            },
+          ],
+          medals: [],
+          milestones: [],
+        },
+      }),
       battle("IE01", "elite1", "Elite", 0),
       battle("DGS01", "eventCampaign4", "Standard", 0),
       battle("DGE01", "eventCampaign4", "Extremis", 0),
@@ -147,7 +163,11 @@ describe("CampaignsPage", () => {
       "6 energy per battle"
     )
     expect(first).toHaveTextContent("Battle 1")
-    expect(first).toHaveTextContent("15")
+    // A guaranteed drop's count sits on its icon.
+    expect(within(first).getByTestId("battle-drop-amount")).toHaveTextContent(
+      "×15"
+    )
+    expect(first).toHaveTextContent("15 guaranteed")
     expect(first).not.toHaveTextContent("energy")
     expect(first).toHaveTextContent("Enemy power 1,234")
     expect(first).toHaveTextContent("5 unit slots")
@@ -165,6 +185,13 @@ describe("CampaignsPage", () => {
       "data-kind",
       "boss"
     )
+    // A guaranteed drop with a chance of one more says so, not "1 Name +57%".
+    const third = links[2] as HTMLElement
+    expect(within(third).getByTestId("battle-drop-amount")).toHaveTextContent(
+      "×1"
+    )
+    expect(third).toHaveTextContent("57% for +1")
+    expect(third).toHaveTextContent("1 guaranteed, 57% chance of one more")
     expect(screen.getByTestId("unit-nav-position")).toHaveTextContent("1 of 4")
 
     await user.click(first)
