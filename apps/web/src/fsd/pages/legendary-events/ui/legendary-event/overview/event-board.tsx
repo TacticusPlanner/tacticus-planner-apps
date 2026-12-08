@@ -4,6 +4,10 @@ import { useTranslation } from "react-i18next"
 import { Check, ChevronsDownUp, ChevronsUpDown } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@workspace/ui/components/toggle-group"
+import {
   Card,
   CardContent,
   CardHeader,
@@ -24,7 +28,7 @@ import {
   useObjectiveLabel,
   EventUnitChip,
 } from "@/entities/legendary-event"
-import { ObjectiveIcon } from "@/shared/ui"
+import { ErrorAlert, ObjectiveIcon } from "@/shared/ui"
 import type {
   LegendaryEvent,
   LegendaryEventLaneId,
@@ -367,7 +371,8 @@ function EventBoardColumn({
  * A lane's unit table: one column per objective (or the merged selection), each listing the units
  * that satisfy it, best first. Each column shows its best seven until "Show all"; a unit starts a
  * team on activation; the table is one Tab stop with arrow-key movement (`useBoardGridFocus`).
- * Collapsed, only the objective headings show, with "Show units" under them.
+ * Collapsed, only the objective headings show. One segmented control under the table picks
+ * Hidden, the best seven or all.
  */
 function UnitTable({
   laneId,
@@ -457,9 +462,9 @@ function UnitTable({
             <Skeleton className="m-1 h-32 rounded-md" />
           ) : null}
           {!collapsed && unitsState === "error" ? (
-            <p className="p-2 text-sm text-destructive">
-              {t("teams.loadError")}
-            </p>
+            <div className="p-2">
+              <ErrorAlert>{t("teams.loadError")}</ErrorAlert>
+            </div>
           ) : null}
           {columns && !collapsed ? (
             // The arrow keys come from the unit buttons inside, delegated to the table.
@@ -523,35 +528,36 @@ function UnitTable({
           ) : null}
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <Button
-          aria-expanded={!collapsed}
-          data-testid="event-board-collapse"
-          onClick={onToggleCollapsed}
-          size="sm"
-          type="button"
+      {/* One control sizes the lane's unit list (audit E9): hidden, the best seven or all. */}
+      <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
+        <span className="text-muted-foreground" id={`${headingId}-units`}>
+          {t("eventBoard.units")}
+        </span>
+        <ToggleGroup
+          aria-labelledby={`${headingId}-units`}
+          data-testid="event-board-units"
+          onValueChange={(next) => {
+            if (!next) return
+            if ((next === "none") !== collapsed) onToggleCollapsed()
+            if (next !== "none") setShowAll(next === "all")
+          }}
+          spacing={0}
+          type="single"
+          value={unitsChoice(collapsed, showAll && longest > SHOWN)}
           variant="outline"
         >
-          {collapsed ? (
-            <ChevronsUpDown data-icon="inline-start" />
-          ) : (
-            <ChevronsDownUp data-icon="inline-start" />
-          )}
-          {collapsed ? t("eventBoard.showUnits") : t("eventBoard.hideUnits")}
-        </Button>
-        {!collapsed && longest > SHOWN ? (
-          <Button
-            data-testid="event-board-show-all"
-            onClick={() => setShowAll((all) => !all)}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            {showAll
-              ? t("eventBoard.showBest", { count: SHOWN })
-              : t("eventBoard.showAll", { count: longest })}
-          </Button>
-        ) : null}
+          <ToggleGroupItem value="none">
+            {t("eventBoard.unitsNone")}
+          </ToggleGroupItem>
+          <ToggleGroupItem value="best">
+            {t("eventBoard.unitsBest", { count: SHOWN })}
+          </ToggleGroupItem>
+          {longest > SHOWN ? (
+            <ToggleGroupItem value="all">
+              {t("eventBoard.unitsAll", { count: longest })}
+            </ToggleGroupItem>
+          ) : null}
+        </ToggleGroup>
       </div>
     </div>
   )
@@ -741,4 +747,11 @@ function ObjectiveHeading({
       })}
     </div>
   )
+}
+
+/** The Units control's value. All counts only while the lane has more than the best few units,
+ *  since the All option is shown only then: otherwise Best is what the board shows. */
+function unitsChoice(collapsed: boolean, showingAll: boolean) {
+  if (collapsed) return "none"
+  return showingAll ? "all" : "best"
 }

@@ -162,27 +162,6 @@ describe("TokenPlanList", () => {
     ).toEqual(["0", "1", "2"])
   })
 
-  it("says what each battle of a folded row is worth", () => {
-    const view = buildTokenPlanView(workedViewInput())
-    if (view.kind !== "ready") throw new Error("not ready")
-    renderList(view)
-    expand()
-
-    const perBattle = within(
-      screen.getByRole("list", { name: "Points per battle" })
-    ).getAllByRole("listitem")
-    expect(perBattle.map((item) => item.textContent)).toEqual(
-      view.plan.tokens
-        .slice(0, 3)
-        .map((token) => `B${token.battleIndex + 1} +${token.points}`)
-    )
-    // Expanded, the per-battle rows carry the points instead.
-    fireEvent.click(screen.getByTestId("token-plan-run-toggle"))
-    expect(
-      screen.queryByRole("list", { name: "Points per battle" })
-    ).not.toBeInTheDocument()
-  })
-
   it("expands and collapses every folded row at once and remembers it", () => {
     const view = buildTokenPlanView(workedViewInput())
     const { unmount } = renderList(view)

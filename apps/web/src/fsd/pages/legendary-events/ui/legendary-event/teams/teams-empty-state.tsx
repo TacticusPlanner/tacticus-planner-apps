@@ -5,8 +5,8 @@ import { Users } from "lucide-react"
 import type { LegendaryEventLaneId } from "@/entities/legendary-event"
 import { EmptyState } from "@/shared/ui"
 
-/** One line naming the lane; the section's Add team button sits beside it (design D5), and
- *  Suggest teams below it when estimates are available (Stage 6). */
+/** One line naming the lane with Create team (audit E9); Suggest teams stays in the section's
+ *  toolbar. */
 export function TeamsEmptyState({
   laneId,
   children,

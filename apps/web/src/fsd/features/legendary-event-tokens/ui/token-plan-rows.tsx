@@ -453,22 +453,7 @@ function TokenBattleRunRow({
           </div>
         </>
       )}
-      {expanded ? null : (
-        <ul
-          aria-label={t("tokenPlan.plan.battlePointsLabel")}
-          className="flex flex-wrap gap-x-3 text-xs text-muted-foreground tabular-nums"
-          data-testid="token-plan-run-battle-points"
-        >
-          {tokens.map((token) => (
-            <li className="whitespace-nowrap" key={token.battleIndex}>
-              {t("tokenPlan.plan.battlePoints", {
-                battle: token.battleIndex + 1,
-                points: number.format(token.points),
-              })}
-            </li>
-          ))}
-        </ul>
-      )}
+      {/* Each battle's points show once the run is expanded (audit W12). */}
       {expanded ? null : (
         <TokenMarkerList
           milestones={runMarkers.flatMap((marker) => marker?.milestones ?? [])}

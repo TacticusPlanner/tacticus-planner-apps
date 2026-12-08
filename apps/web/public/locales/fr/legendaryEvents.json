@@ -24,7 +24,8 @@
       "current": "En cours",
       "upcoming": "Annoncée",
       "maybe": "Non annoncée"
-    }
+    },
+    "seeUpcoming": "Voir les prochains événements"
   },
   "lifecycle": {
     "active": "En cours",
@@ -41,9 +42,8 @@
     "currency": "{{value}} de monnaie en main",
     "chests": "{{value}} coffres réclamés",
     "shards": "{{value}} fragments",
-    "milestone": "{{points}} points avant le palier {{milestone}} (+{{currency}} de monnaie)",
-    "noMilestone": "—",
-    "milestoneLabel": "Prochain palier",
+    "milestone": "Palier {{milestone}} · encore {{points}} points · +{{currency}} de monnaie",
+    "noMilestone": "Plus aucun palier",
     "noEntry": "Aucune progression synchronisée pour cet événement pour l'instant.",
     "syncedUnavailable": "Données synchronisées indisponibles",
     "syncedAgo": "Synchronisé {{when}}",
@@ -92,7 +92,8 @@
         "both_one": "compte sur {{count}} jeton de pub et la livraison bonus",
         "both_other": "compte sur {{count}} jetons de pub et la livraison bonus"
       }
-    }
+    },
+    "open": "Ouvrir l'état de la manche"
   },
   "runInputs": {
     "button": "Saisies",
@@ -138,14 +139,13 @@
     "description": "Vos notes personnelles pour cet événement : plans d’équipe, ce qu’il faut tenter à la prochaine manche, tout ce qu’il faut retenir. Vous seul les voyez.",
     "placeholder": "ex. Bêta en dernier ; essayer Calgar au combat 9 d’Alpha à la prochaine manche",
     "count": "{{length}} / {{max}} caractères",
-    "unsaved": "Modifications non enregistrées",
-    "save": "Enregistrer les notes",
     "saving": "Enregistrement…",
-    "discard": "Annuler",
     "loadError": "Impossible de charger vos notes. Réessayez plus tard.",
     "toasts": {
       "error": "Impossible d’enregistrer vos notes. Réessayez."
-    }
+    },
+    "saved": "Enregistré",
+    "notSaved": "Non enregistré. Continuez à écrire ou quittez la zone pour réessayer."
   },
   "outlook": {
     "title": "Prévisions de récompenses",
@@ -222,18 +222,18 @@
     "columnUnits_other": "{{count}} unités",
     "noUnits": "Aucune unité",
     "addTeam": "Commencer une équipe avec cette unité",
-    "showBest": "Afficher les {{count}} meilleures",
     "keysHint": "Utilisez les flèches pour passer d’une unité à l’autre.",
-    "showAll": "Afficher toutes les unités (jusqu'à {{count}})",
     "locked": "Verrouillée",
     "collapseAll": "Replier les listes d'unités",
     "expandAll": "Déplier les listes d'unités",
-    "hideUnits": "Masquer les unités",
-    "showUnits": "Afficher les unités"
+    "units": "Unités",
+    "unitsNone": "Masquées",
+    "unitsBest": "{{count}} meilleures",
+    "unitsAll": "Toutes ({{count}})"
   },
   "laneSummary": {
     "title": "Résumé des voies",
-    "battles": "{{cleared}} / {{total}} combats entièrement terminés",
+    "battles": "{{cleared}}/{{total}} terminées",
     "open": "Ouvrir la grille de progression de {{lane}}",
     "noLane": "Aucune progression dans cette voie",
     "unavailable": "Données synchronisées indisponibles",
@@ -333,18 +333,13 @@
     "columnLabel": "{{objective}}, {{points}} points",
     "points": "Points",
     "battlePoints": "{{earned}} / {{max}}",
-    "highScore": "Meilleur score {{score}}",
-    "highScoreShort": "MS {{score}}",
+    "highScore": "Record {{score}}",
     "cellCleared": "{{objective}} : accompli",
     "cellNotCleared": "{{objective}} : non accompli",
     "complete": "Terminé",
     "noLane": "Aucune progression dans cette voie.",
     "noEvent": "Aucune progression synchronisée pour cet événement pour l'instant.",
     "unavailable": "Données synchronisées indisponibles",
-    "howPoints": {
-      "title": "Comment fonctionnent les points",
-      "body": "Les points gagnés d'un combat sont son score d'éliminations plus son meilleur score, auxquels s'ajoutent le bonus « tout vaincre » et le score de chaque objectif que vous y avez rempli. Le maximum d'un combat additionne son score d'éliminations complet, son meilleur score complet, le bonus « tout vaincre » et le score de chaque objectif ; le maximum de la voie additionne tous les combats."
-    },
     "editMarks": "Modifier les marques",
     "clearedDivider_one": "{{count}} combat entièrement terminé",
     "clearedDivider_other": "{{count}} combats entièrement terminés"
@@ -363,8 +358,6 @@
     "cell": "Et si : réussir {{objective}} au combat {{battle}}"
   },
   "battles": {
-    "title": "Combats",
-    "titleLane": "Combats · {{lane}}",
     "loading": "Chargement des combats…",
     "error": "Les données des combats n’ont pas pu être chargées.",
     "empty": "Pas encore de données de combat pour cette voie",
@@ -377,14 +370,6 @@
     "wavePower": "Puissance {{power}}",
     "noEnemies": "Aucun ennemi dans cette vague",
     "npcsError": "Les niveaux et statistiques des ennemis n’ont pas pu être chargés.",
-    "selector": {
-      "label": "Combat",
-      "complete": "terminé",
-      "itemComplete": "{{number}} terminé",
-      "previous": "Combat précédent",
-      "next": "Combat suivant",
-      "position": "Combat {{number}} sur {{total}}"
-    },
     "enemy": {
       "levelUnknown": "Niveau inconnu",
       "levelStars_one": "{{rank}} {{count}} étoile",
@@ -399,8 +384,7 @@
       "toggle": "Carte",
       "alt": "Carte du combat {{number}} de {{lane}}",
       "unavailable": "Carte non disponible"
-    },
-    "laneLabel": "Voie"
+    }
   },
   "annotations": {
     "maybeClear": "Peut-être faisable",
@@ -458,7 +442,7 @@
       "moveDown": "Descendre"
     },
     "editor": {
-      "createTitle": "Ajouter une équipe à {{lane}}",
+      "createTitle": "Créer une équipe sur {{lane}}",
       "editTitle": "Modifier {{name}}",
       "name": "Nom",
       "nameTooLong": "{{max}} caractères au maximum.",
@@ -504,7 +488,8 @@
       "sortPower": "Puissance",
       "estimating": "Estimation…",
       "pointsScope": "Points restants sur toute la voie, tous les combats",
-      "tier": "Tier {{tier}}"
+      "tier": "Tier {{tier}}",
+      "options": "Options"
     },
     "toasts": {
       "reloaded": "Ton plan a été modifié sur un autre appareil et a été rechargé. Réessaie.",
@@ -618,10 +603,6 @@
           "title": "Progression synchronisée",
           "content": "Vos objectifs remplis et vos points par combat issus de votre dernière synchronisation, avec les points gagnés de la voie par rapport à son maximum. Marquez un objectif non accompli « Peut-être faisable » ou « S'arrêter ici », ou un combat entier depuis l'action de sa ligne."
         },
-        "battles": {
-          "title": "Combats",
-          "content": "Consultez chaque combat de la voie avant de le jouer : sa carte, ses vagues tour par tour et chaque ennemi avec son niveau. Touchez un ennemi pour voir ses statistiques. Il s’ouvre sur votre prochain combat à jouer."
-        },
         "lastRun": {
           "title": "Dernière manche",
           "content": "Le bilan de ta manche précédente : le combat le plus avancé et les points de chaque voie, les équipes utilisées et jusqu'où elles sont allées, et ce qui a changé depuis sur ces unités."
@@ -675,7 +656,7 @@
         },
         "progress": {
           "title": "Cinq étapes",
-          "content": "L'en-tête indique où vous en êtes. Touchez la pastille d'une étape déjà visitée pour y revenir. Rien n'est enregistré avant d'appuyer sur Créer."
+          "content": "La ligne du haut indique où vous en êtes. Utilisez Retour pour revenir à une étape précédente. Rien n'est enregistré avant d'appuyer sur Créer."
         },
         "horizon": {
           "title": "Choisir la manche",
@@ -720,7 +701,8 @@
     "clearsEstimate": "~{{depth}}",
     "clearsNone": "—",
     "clearsPending": "–",
-    "clearsLoading": "Estimation des combats…"
+    "clearsLoading": "Estimation des combats…",
+    "label": "À propos des estimations"
   },
   "goalsPreview": {
     "switch": "Aperçu des objectifs",
@@ -792,7 +774,9 @@
     "reasonTokens_other": "Couvre {{objectives}} · franchit ~{{depth}} · économise {{count}} jetons par rapport à vos équipes",
     "reasonNoObjectivesTokens_one": "Franchit ~{{depth}} · économise {{count}} jeton par rapport à vos équipes",
     "reasonNoObjectivesTokens_other": "Franchit ~{{depth}} · économise {{count}} jetons par rapport à vos équipes",
-    "reasonNoGain": "Couvre {{objectives}} · franchit ~{{depth}} · pas encore de gain par rapport à vos équipes"
+    "reasonNoGain": "Couvre {{objectives}} · franchit ~{{depth}} · pas encore de gain par rapport à vos équipes",
+    "descriptionShort": "Équipes de votre roster, les meilleures d'abord.",
+    "aboutLabel": "Comment les suggestions sont classées"
   },
   "tokenPlan": {
     "nextToken": {
@@ -856,7 +840,9 @@
       "depth": {
         "estimated": "estimation",
         "manual": "fixée par vous"
-      }
+      },
+      "openTeam": "Ouvrir l'équipe",
+      "openTeams": "Aller aux équipes"
     },
     "plan": {
       "title": "Plan de jetons",
@@ -864,8 +850,6 @@
       "summary_other": "{{count}} jetons · +{{points}} points",
       "battle": "Combat {{battle}}",
       "points": "+{{points}}",
-      "battlePoints": "B{{battle}} +{{points}}",
-      "battlePointsLabel": "Points par bataille",
       "running": "{{points}} au total",
       "maybe": "Peut-être faisable",
       "milestone": "Palier {{milestone}} · +{{currency}} de monnaie",
@@ -1225,17 +1209,19 @@
         "tooAmbitious": "Trop ambitieux",
         "checking": "Vérification…"
       },
-      "spare": "{{points}} points de marge avec votre effectif et les équipes du plan",
-      "short": "Il manque {{points}} points avec votre effectif et les équipes du plan",
       "estimating": "Vérification de l'apport des améliorations…",
       "searchProgress": "Recherche de l'amélioration {{round}}",
       "searchProgressLabel": "Progression de la recherche d'améliorations",
       "bestStep": "{{step}} est le palier le plus haut à votre portée",
       "noStep": "Aucun palier n'est à votre portée",
       "noTargets": "Il ne reste aucun palier à atteindre lors de cet événement.",
-      "spareWithUpgrades": "+{{points}} de marge avec toutes les améliorations recommandées",
-      "shortWithUpgrades": "Il manque {{points}} points avec toutes les améliorations recommandées",
-      "why": "Pourquoi ce verdict ?"
+      "why": "Pourquoi ce verdict ?",
+      "card": {
+        "spare": "{{points}} de marge",
+        "short": "{{points}} manquants",
+        "spareWithUpgrades": "{{points}} de marge avec améliorations",
+        "shortWithUpgrades": "{{points}} manquants avec améliorations"
+      }
     },
     "banner": "{{step}} semble hors de portée : {{best}}",
     "bannerLink": "Changer d'objectif",
@@ -1300,10 +1286,6 @@
       "swapSame": "Mêmes unités, qui remplissent aussi {{objectives}} : +{{points}} points",
       "swapAccept": "Échanger",
       "swapSkip": "Garder la mienne",
-      "keepCount_one": "Garder mon équipe ({{count}})",
-      "keepCount_other": "Garder mes équipes ({{count}})",
-      "replaceCount_one": "Remplacer par les générées ({{count}})",
-      "replaceCount_other": "Remplacer par les générées ({{count}})",
       "modeLabel": "Vos équipes",
       "restoreAll": "Tout restaurer",
       "undo": "Annuler",
@@ -1311,7 +1293,11 @@
       "editTeam": "Modifier {{name}}",
       "lanesLabel": "Voies",
       "depthOf": "Manche {{run}} : {{depth}} combats sur {{battles}}",
-      "depthWithoutUpgrades": "{{depth}} avec ton effectif actuel : les améliorations cochées ajoutent le reste"
+      "depthWithoutUpgrades": "{{depth}} avec ton effectif actuel : les améliorations cochées ajoutent le reste",
+      "keep_one": "Garder mon équipe",
+      "keep_other": "Garder mes équipes",
+      "replace_one": "Remplacer par les générées",
+      "replace_other": "Remplacer par les générées"
     },
     "runs": {
       "description": "Les missions et les options payantes changent les points atteignables, donc les verdicts ci-dessous en dépendent. Enregistrées avec le plan quand vous appuyez sur Créer."
@@ -1339,9 +1325,9 @@
       "newProjectNameLabel": "Nom du nouveau projet",
       "heading": "Vérifier et créer",
       "nothing": "Rien à modifier",
-      "removeTeam": "Retirer « {{name}} » de {{lane}}",
-      "updateTeam": "Mettre à jour « {{name}} » dans {{lane}}",
-      "createTeam": "Créer « {{name}} » dans {{lane}}"
+      "removeTeam": "Retirer {{name}} de {{lane}}",
+      "updateTeam": "Mettre à jour {{name}} dans {{lane}}",
+      "createTeam": "Créer {{name}} dans {{lane}}"
     },
     "toast": {
       "created": "Plan créé : {{goals}}, {{teams}}",
@@ -1360,12 +1346,16 @@
     "summary": {
       "label": "Résumé du plan",
       "target": "{{step}} · {{verdict}}",
-      "spare": "+{{points}} de marge",
-      "spareWithTicked": "+{{points}} de marge avec les améliorations cochées",
-      "ceiling": "plafond de {{ceiling}} sur {{points}} nécessaires",
-      "goals_one": "{{count}} objectif à créer",
-      "goals_other": "{{count}} objectifs à créer",
-      "teams": "Équipes : +{{created}} / −{{removed}}"
+      "spare": "{{points}} points de marge",
+      "spareWithTicked": "{{points}} points de marge après améliorations",
+      "goals_one": "{{count}} objectif",
+      "goals_other": "{{count}} objectifs",
+      "short": "{{points}} points manquants",
+      "teamsNew_one": "{{count}} nouvelle équipe",
+      "teamsNew_other": "{{count}} nouvelles équipes",
+      "teamsRemoved_one": "{{count}} supprimée",
+      "teamsRemoved_other": "{{count}} supprimées",
+      "open": "Résumé du plan : {{summary}}"
     },
     "assumptions": {
       "title": "Hypothèses",
@@ -1418,5 +1408,15 @@
     "copied": "Image copiée",
     "tapAgain": "L'image est prête. Appuie de nouveau sur Partager.",
     "failed": "Impossible de créer l'image. Réessaie."
+  },
+  "actions": {
+    "more": "Plus d'actions"
+  },
+  "planTab": {
+    "empty": {
+      "title": "Pas encore d'équipes",
+      "description": "Planifiez cet événement pour obtenir des équipes, un plan de jetons et les améliorations qui rapportent des points.",
+      "noPlanDescription": "Aucune équipe n'a été planifiée pour cet événement."
+    }
   }
 }

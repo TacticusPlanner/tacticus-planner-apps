@@ -2,32 +2,13 @@
 
 ## Purpose
 
-Lets a player preview any battle of a Legendary Event lane before playing it: its map, its waves round by round, and every enemy with its level and stats, ported from V1's LE Battles tab onto V2's Plan tab and the battle info dialog.
+Lets a player preview any battle of a Legendary Event lane before playing it: its map, its waves round by round, and every enemy with its level and stats, ported from V1's LE Battles tab into V2's battle info dialog.
 
 ## Requirements
 
-### Requirement: The Plan tab has one Battles section with a lane dropdown
-
-The Plan tab SHALL render, after the Upgrade impact sections, one **Battles** section for one lane, picked in a lane dropdown placed before the battle selector in the same row (shown alone while battles load or fail), remembered per browser and Alpha by default. The Event board's battle count picks its lane (`legendary-events-hub`). The section SHALL list its lane's battles in the order of the lane's catalog `battleIds`, read from the served `lre-battles` dataset. Its heading SHALL read "Battles" and carry `data-testid="legendary-event-battles"`. No Battles section SHALL render on any other tab.
-
-#### Scenario: Section position with Alpha shown
-
-- **WHEN** the user opens Lysander's Plan tab with Alpha picked in the lane dropdown
-- **THEN** a Battles section titled "Battles" renders after Upgrade impact and offers battles 1 to 18 of Alpha only
-
-#### Scenario: Lane picked from the Event board
-
-- **WHEN** the user activates Beta's "18 battles" on the Event board
-- **THEN** Plan opens with Beta picked in the lane dropdown and its Battles section scrolled into view
-
-#### Scenario: Not on other tabs
-
-- **WHEN** Overview, Teams or the run tab is selected
-- **THEN** no Battles section renders
-
 ### Requirement: A token's battle opens the battle info dialog
 
-On the event page, each Token plan row's battle, the Next token card's battle and each of its tokens up next SHALL be a button (accessible name "Battle info: <lane> battle <N>") that opens a **battle info** dialog titled "<lane> · Battle <N>", showing that battle's header, map and waves as the Battles section does, from the same read: a skeleton while it loads, the error with Retry when it failed, and the empty-state line when the lane has no battle data. It SHALL be a centred dialog at or above 768px and a bottom sheet below. Its footer SHALL carry **Previous** and **Next** buttons that show the lane's battle before or after (disabled at the lane's first and last battle) on both forms, and on mobile a **Close** button between them. The Teams tab's battle count of a lane ("18 battles") SHALL open the same dialog at the lane's first battle that isn't fully cleared (the last battle when all are). Elsewhere (the plan wizard) a token's battle stays plain text.
+On the event page, each Token plan row's battle, the Next token card's battle and each of its tokens up next SHALL be a button (accessible name "Battle info: <lane> battle <N>") that opens a **battle info** dialog titled "<lane> · Battle <N>", showing that battle's header, map and waves (the requirements below), read from the served `lre-battles` dataset in the order of the lane's catalog `battleIds`: a skeleton while it loads, the error with Retry when it failed, and the empty-state line when the lane has no battle data. It SHALL be a centred dialog at or above 768px and a bottom sheet below. Its footer SHALL carry **Previous** and **Next** buttons that show the lane's battle before or after (disabled at the lane's first and last battle) on both forms, and on mobile a **Close** button between them. The Teams tab's battle count of a lane ("18 battles") SHALL open the same dialog at the lane's first battle that isn't fully cleared (the last battle when all are). Elsewhere (the plan wizard) a token's battle stays plain text. No tab of the event page SHALL render a Battles section of its own: the dialog is the one place a battle is previewed.
 
 #### Scenario: Stepping through battles
 
@@ -46,60 +27,6 @@ On the event page, each Token plan row's battle, the Next token card's battle an
 - **GIVEN** the next token is Alpha battle 2
 - **WHEN** the user activates its battle
 - **THEN** the dialog "Alpha · Battle 2" opens with battle 2's header, its map ("Map of Alpha battle 2") and its waves
-
-### Requirement: One battle is selected per lane, defaulting to the next battle to play
-
-The section SHALL show one selected battle. On first render for a lane the selection SHALL default to that lane's first battle that is not complete in synced progress (complete as defined in `legendary-event-synced-progress`); battle 1 when the lane has no synced progress; the last battle when every battle is complete. The selection SHALL be kept per lane while on the event page, and reset when another event opens.
-
-#### Scenario: Default skips completed battles
-
-- **GIVEN** Lysander's synced Beta lane has battles 1 to 6 complete and battle 7 with only defeat-all cleared
-- **WHEN** the user opens the Beta tab
-- **THEN** battle 7 is selected
-
-#### Scenario: No synced progress
-
-- **GIVEN** the player-data chunk has no progress for Lysander
-- **WHEN** the user opens the Alpha tab
-- **THEN** battle 1 is selected
-
-#### Scenario: Every battle complete
-
-- **GIVEN** every Gamma battle is complete
-- **WHEN** the user opens the Gamma tab
-- **THEN** battle 18 is selected
-
-#### Scenario: Selection kept per lane
-
-- **GIVEN** the user selected Alpha battle 12, then switched to Beta and selected battle 3
-- **WHEN** they switch back to Alpha
-- **THEN** battle 12 is selected on Alpha, and switching to Beta again shows battle 3
-
-#### Scenario: Reset on another event
-
-- **GIVEN** the user selected Alpha battle 12 on Lysander's page
-- **WHEN** they open Uthar's page and its Alpha tab
-- **THEN** Uthar's Alpha selection follows the default rule
-
-### Requirement: Desktop and mobile select battles differently
-
-On desktop the selector SHALL show every battle number of the lane as a single-choice control between Previous and Next buttons (disabled at the first and last battle), with the selected one pressed and complete battles marked with accessible text, not colour alone. On mobile it SHALL show previous and next buttons around a "Battle N of M" label, disabled at the first and last battle, and a menu listing every battle to jump to.
-
-#### Scenario: Desktop picks a battle directly
-
-- **WHEN** the page renders at or above 768px and the user presses "9" in Alpha's selector
-- **THEN** battle 9 is selected and its preview renders, and battles complete in synced progress expose "complete" to assistive technology
-
-#### Scenario: Mobile steps through battles
-
-- **GIVEN** the page renders below 768px with Alpha battle 1 selected
-- **WHEN** the user taps Next twice
-- **THEN** the label reads "Battle 3 of 18" and Previous is enabled
-
-#### Scenario: Mobile bounds
-
-- **WHEN** battle 18 is selected below 768px
-- **THEN** Next is disabled, and choosing battle 2 from the menu selects battle 2
 
 ### Requirement: The battle header shows power and enemy count
 
@@ -204,29 +131,29 @@ The preview SHALL show the battle's map image for its served `mapId`, with alt t
 
 ### Requirement: Loading, failure and missing-data states are distinct
 
-While the `lre-battles` read is pending the section SHALL show a skeleton. If it fails it SHALL show an error with a Retry that re-runs the read. When the reads succeed but the lane has no served battles, it SHALL say "No battle data for this lane yet". While `npcs` is pending, tiles SHALL show the raw id and no level.
+While the `lre-battles` read is pending the battle info dialog SHALL show a skeleton. If it fails it SHALL show an error alert with a Retry that re-runs the read. When the reads succeed but the lane has no served battles, it SHALL say "No battle data for this lane yet". While `npcs` is pending, tiles SHALL show the raw id and no level.
 
 #### Scenario: Battles pending
 
 - **WHEN** the `lre-battles` read has not settled
-- **THEN** the Battles section shows a skeleton and no selector
+- **THEN** the battle info dialog shows a skeleton
 
 #### Scenario: Battles failure
 
 - **WHEN** the `lre-battles` read rejects
-- **THEN** the section shows the error with Retry, and Retry re-issues the read while the rest of the lane tab keeps rendering
+- **THEN** the dialog shows the error with Retry, and Retry re-issues the read while the page behind it keeps rendering
 
 #### Scenario: Lane without battles
 
 - **GIVEN** the catalog lists the event but `lre-battles` holds no battle for its Gamma lane
-- **WHEN** the user opens Gamma
-- **THEN** the Battles section shows "No battle data for this lane yet" and no selector
+- **WHEN** the user opens a Gamma battle's battle info
+- **THEN** the dialog shows "No battle data for this lane yet"
 
 ### Requirement: Battle preview copy is localized
 
-All Battles section copy (headings, labels, counts, states, map alt text) SHALL be localized in en/de/es/fr. NPC names, factions and traits SHALL be localized by id as the NPC Library does.
+All battle preview copy (headings, labels, counts, states, map alt text) SHALL be localized in en/de/es/fr. NPC names, factions and traits SHALL be localized by id as the NPC Library does.
 
 #### Scenario: German UI
 
 - **WHEN** the UI language is German and Lysander Alpha battle 1 is selected
-- **THEN** the section heading, wave labels, enemy count and map label render in German and the Grot tile shows Grot's German name
+- **THEN** the dialog title, wave labels, enemy count and map label render in German and the Grot tile shows Grot's German name

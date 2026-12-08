@@ -10,6 +10,7 @@ import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Check } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
+import { Badge } from "@workspace/ui/components/badge"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Switch } from "@workspace/ui/components/switch"
 import {
@@ -35,6 +36,7 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
   ObjectiveIcon,
+  InfoPopover,
 } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 import { numberFormat } from "@/shared/lib"
@@ -132,8 +134,12 @@ export function TeamSuggestionsDialog({
         <ResponsiveDialogTitle>
           {t("suggestions.title", { lane: t(`lanes.${source.laneId}`) })}
         </ResponsiveDialogTitle>
-        <ResponsiveDialogDescription>
-          {t("suggestions.description")}
+        {/* One line, the rest behind the info button (audit D4). */}
+        <ResponsiveDialogDescription className="flex items-center gap-1">
+          {t("suggestions.descriptionShort")}
+          <InfoPopover label={t("suggestions.aboutLabel")}>
+            <p>{t("suggestions.description")}</p>
+          </InfoPopover>
         </ResponsiveDialogDescription>
       </ResponsiveDialogHeader>
       <ResponsiveDialogBody className="gap-3">
@@ -274,35 +280,37 @@ export function TeamSuggestionsDialog({
                   <ul className="flex flex-wrap gap-1.5">
                     {covered.map(({ objectiveIndex, label, icon, cleared }) => {
                       const chip = (
-                        <li
-                          className={cn(
-                            "flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs",
-                            cleared && "text-muted-foreground"
-                          )}
-                          data-cleared={cleared ? "true" : undefined}
-                          data-index={objectiveIndex}
-                          data-testid="team-suggestion-objective"
+                        <Badge
+                          asChild
+                          className={cn(cleared && "text-muted-foreground")}
+                          variant="outline"
                         >
-                          <ObjectiveIcon
-                            className="size-icon-sm"
-                            icon={icon}
-                            muted={cleared}
-                          />
-                          {label}
-                          {cleared ? (
-                            <>
-                              <Check
-                                aria-hidden
-                                className="size-icon-sm shrink-0"
-                              />
-                              <span className="sr-only">
-                                {t("teams.clearedThrough", {
-                                  battle: suggestion.depth,
-                                })}
-                              </span>
-                            </>
-                          ) : null}
-                        </li>
+                          <li
+                            data-cleared={cleared ? "true" : undefined}
+                            data-index={objectiveIndex}
+                            data-testid="team-suggestion-objective"
+                          >
+                            <ObjectiveIcon
+                              className="size-icon-sm"
+                              icon={icon}
+                              muted={cleared}
+                            />
+                            {label}
+                            {cleared ? (
+                              <>
+                                <Check
+                                  aria-hidden
+                                  className="size-icon-sm shrink-0"
+                                />
+                                <span className="sr-only">
+                                  {t("teams.clearedThrough", {
+                                    battle: suggestion.depth,
+                                  })}
+                                </span>
+                              </>
+                            ) : null}
+                          </li>
+                        </Badge>
                       )
                       if (!cleared)
                         return <Fragment key={objectiveIndex}>{chip}</Fragment>
@@ -338,6 +346,8 @@ export function TeamSuggestionsDialog({
                     data-testid="team-suggestion-use"
                     onClick={() => onUseSuggestion(suggestion, index + 1)}
                     size="sm"
+                    // Outline: a list of suggestions has no single primary action (audit D4).
+                    variant="outline"
                   >
                     {t("suggestions.use")}
                   </Button>

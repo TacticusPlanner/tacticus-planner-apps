@@ -1,5 +1,4 @@
 import { useDeferredValue, useMemo, useState } from "react"
-import type { KeyboardEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { Pencil, Plus, Undo2, X } from "lucide-react"
 import { Badge } from "@workspace/ui/components/badge"
@@ -17,6 +16,7 @@ import {
   unitClearEstimate,
   useObjectiveLabel,
 } from "@/entities/legendary-event"
+import { CountBadge } from "@/shared/ui"
 import type {
   LegendaryEventLaneId,
   LegendaryEventRun,
@@ -111,16 +111,6 @@ export function TeamsStep({
     (team) => team.storedId === null
   ).length
   const removed = [...draft.removedTeams.values()]
-  const onTabKey = (event: KeyboardEvent<HTMLButtonElement>, at: number) => {
-    const delta =
-      event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0
-    const next =
-      PLAN_LANE_IDS[(at + delta + PLAN_LANE_IDS.length) % PLAN_LANE_IDS.length]
-    if (delta === 0 || next === undefined) return
-    event.preventDefault()
-    onLaneChange(next)
-    document.getElementById(`plan-wizard-tab-${next}`)?.focus()
-  }
   const editorLane = editor
     ? inputs.lanes.find((entry) => entry.laneId === editor.laneId)
     : undefined
@@ -176,9 +166,14 @@ export function TeamsStep({
               key={mode}
               value={mode}
             >
+              {/* The count as a badge, not in parentheses (audit W11). */}
               {mode === "replace"
-                ? t("planWizard.teams.replaceCount", { count: generatedCount })
-                : t("planWizard.teams.keepCount", { count: storedCount })}
+                ? t("planWizard.teams.replace", { count: generatedCount })
+                : t("planWizard.teams.keep", { count: storedCount })}
+              <CountBadge
+                count={mode === "replace" ? generatedCount : storedCount}
+                showZero
+              />
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
@@ -196,28 +191,26 @@ export function TeamsStep({
           </Button>
         </p>
       ) : null}
-      <div
+      {/* The event page's lane control (audit X1, W5): one lane at a time until the lanes sit
+          side by side, at one breakpoint. */}
+      <ToggleGroup
         aria-label={t("planWizard.teams.lanesLabel")}
-        className="flex gap-1 md:hidden"
-        role="tablist"
+        className="w-full lg:hidden"
+        data-testid="plan-wizard-lane-picker"
+        onValueChange={(next) => {
+          if (next) onLaneChange(next as LegendaryEventLaneId)
+        }}
+        spacing={0}
+        type="single"
+        value={lane}
+        variant="outline"
       >
-        {PLAN_LANE_IDS.map((laneId, at) => (
-          <Button
-            aria-controls={`plan-wizard-lane-${laneId}`}
-            aria-selected={lane === laneId}
-            id={`plan-wizard-tab-${laneId}`}
-            key={laneId}
-            onClick={() => onLaneChange(laneId)}
-            onKeyDown={(event) => onTabKey(event, at)}
-            role="tab"
-            size="sm"
-            tabIndex={lane === laneId ? 0 : -1}
-            variant={lane === laneId ? "default" : "ghost"}
-          >
+        {PLAN_LANE_IDS.map((laneId) => (
+          <ToggleGroupItem className="flex-1 px-3" key={laneId} value={laneId}>
             {t(`lanes.${laneId}`)}
-          </Button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-3">
         {PLAN_LANE_IDS.map((laneId) => {
           const teams = evaluation.teams.filter(
@@ -230,19 +223,18 @@ export function TeamsStep({
             inputs.lanes.find((entry) => entry.laneId === laneId)?.lane
               .battleIds.length ?? 0
           return (
-            <div
-              aria-labelledby={`plan-wizard-tab-${laneId}`}
+            <section
+              aria-label={t(`lanes.${laneId}`)}
               className={cn(
                 "min-w-0 flex-col gap-2",
-                lane === laneId ? "flex" : "hidden md:flex"
+                lane === laneId ? "flex" : "hidden lg:flex"
               )}
               data-lane={laneId}
               data-testid="plan-wizard-lane"
               id={`plan-wizard-lane-${laneId}`}
               key={laneId}
-              role="tabpanel"
             >
-              <h3 className="hidden font-semibold md:block">
+              <h3 className="hidden font-semibold lg:block">
                 {t(`lanes.${laneId}`)}
               </h3>
               {teams.length === 0 ? (
@@ -310,7 +302,7 @@ export function TeamsStep({
                 <Plus aria-hidden="true" />
                 {t("planWizard.teams.add")}
               </Button>
-            </div>
+            </section>
           )
         })}
       </div>

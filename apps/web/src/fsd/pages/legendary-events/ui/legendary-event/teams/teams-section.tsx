@@ -30,7 +30,7 @@ import type {
   PickerGoalsPreview,
   TeamSuggestionsSource,
 } from "@/features/legendary-event-plan"
-import { ConfirmationDialog, SortableList } from "@/shared/ui"
+import { ConfirmationDialog, ErrorAlert, SortableList } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
 import { laneEstimateInputs } from "../../../model/legendary-event/legendary-event-page.view-model"
@@ -246,7 +246,6 @@ export function TeamsSection({
       data-testid={testId}
       disabled={estimateInputs === undefined}
       onClick={openSuggestions}
-      size="sm"
       variant="outline"
     >
       <Sparkles />
@@ -312,15 +311,17 @@ export function TeamsSection({
               </span>
             ) : null}
             {suggestButton("legendary-event-suggest-teams")}
-            <Button
-              data-testid="legendary-event-add-team"
-              disabled={laneFull}
-              onClick={() => openEditor()}
-              size="sm"
-            >
-              <Plus />
-              {t("teams.add")}
-            </Button>
+            {/* An empty lane offers Create team in its empty state instead (audit E9). */}
+            {cards.length > 0 ? (
+              <Button
+                data-testid="legendary-event-add-team"
+                disabled={laneFull}
+                onClick={() => openEditor()}
+              >
+                <Plus />
+                {t("teams.add")}
+              </Button>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -333,23 +334,25 @@ export function TeamsSection({
       ) : null}
 
       {state.kind === "error" ? (
-        <div
-          className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/40 p-3"
-          data-testid="legendary-event-teams-error"
-          role="alert"
+        <ErrorAlert
+          onRetry={state.retry}
+          retryLabel={t("teams.retry")}
+          testId="legendary-event-teams-error"
         >
-          <p className="text-sm text-destructive">{t("teams.loadError")}</p>
-          <Button onClick={state.retry} size="sm" variant="outline">
-            {t("teams.retry")}
-          </Button>
-        </div>
+          {t("teams.loadError")}
+        </ErrorAlert>
       ) : null}
 
       {state.kind === "ready" && cards.length === 0 ? (
         <TeamsEmptyState laneId={laneId}>
-          {estimateInputs === undefined
-            ? null
-            : suggestButton("legendary-event-suggest-teams-empty")}
+          <Button
+            data-testid="legendary-event-add-team"
+            onClick={() => openEditor()}
+            variant="outline"
+          >
+            <Plus />
+            {t("teams.add")}
+          </Button>
         </TeamsEmptyState>
       ) : null}
 

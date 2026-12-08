@@ -24,7 +24,8 @@
       "current": "Läuft gerade",
       "upcoming": "Angekündigt",
       "maybe": "Nicht angekündigt"
-    }
+    },
+    "seeUpcoming": "Kommende Events ansehen"
   },
   "lifecycle": {
     "active": "Aktiv",
@@ -41,9 +42,8 @@
     "currency": "{{value}} Währung vorhanden",
     "chests": "{{value}} Truhen beansprucht",
     "shards": "{{value}} Splitter",
-    "milestone": "Noch {{points}} Punkte bis Meilenstein {{milestone}} (+{{currency}} Währung)",
-    "noMilestone": "—",
-    "milestoneLabel": "Nächster Meilenstein",
+    "milestone": "Meilenstein {{milestone}} · noch {{points}} Punkte · +{{currency}} Währung",
+    "noMilestone": "Keine Meilensteine mehr",
     "noEntry": "Für dieses Event gibt es noch keinen synchronisierten Fortschritt.",
     "syncedUnavailable": "Synchronisierte Daten nicht verfügbar",
     "syncedAgo": "Synchronisiert {{when}}",
@@ -92,7 +92,8 @@
         "both_one": "braucht {{count}} Werbe-Token und die Bonuslieferung",
         "both_other": "braucht {{count}} Werbe-Token und die Bonuslieferung"
       }
-    }
+    },
+    "open": "Durchlaufstatus öffnen"
   },
   "runInputs": {
     "button": "Eingaben",
@@ -138,14 +139,13 @@
     "description": "Deine eigenen Notizen zu diesem Event: Teampläne, was du im nächsten Durchlauf ausprobieren willst, alles zum Merken. Nur du siehst sie.",
     "placeholder": "z. B. Beta zuletzt; nächster Durchlauf Calgar in Alpha-Kampf 9 testen",
     "count": "{{length}} / {{max}} Zeichen",
-    "unsaved": "Ungespeicherte Änderungen",
-    "save": "Notizen speichern",
     "saving": "Wird gespeichert…",
-    "discard": "Verwerfen",
     "loadError": "Deine Notizen konnten nicht geladen werden. Versuche es später erneut.",
     "toasts": {
       "error": "Deine Notizen konnten nicht gespeichert werden. Versuche es erneut."
-    }
+    },
+    "saved": "Gespeichert",
+    "notSaved": "Nicht gespeichert. Tippe weiter oder verlasse das Feld, um es erneut zu versuchen."
   },
   "outlook": {
     "title": "Belohnungsaussicht",
@@ -222,18 +222,18 @@
     "columnUnits_other": "{{count}} Einheiten",
     "noUnits": "Keine Einheiten",
     "addTeam": "Team mit dieser Einheit beginnen",
-    "showBest": "Nur die besten {{count}} zeigen",
     "keysHint": "Mit den Pfeiltasten zwischen den Einheiten wechseln.",
-    "showAll": "Alle Einheiten zeigen (bis zu {{count}})",
     "locked": "Gesperrt",
     "collapseAll": "Einheitenlisten einklappen",
     "expandAll": "Einheitenlisten ausklappen",
-    "hideUnits": "Einheiten ausblenden",
-    "showUnits": "Einheiten anzeigen"
+    "units": "Einheiten",
+    "unitsNone": "Ausgeblendet",
+    "unitsBest": "Beste {{count}}",
+    "unitsAll": "Alle {{count}}"
   },
   "laneSummary": {
     "title": "Lane-Zusammenfassung",
-    "battles": "{{cleared}} / {{total}} Kämpfe vollständig abgeschlossen",
+    "battles": "{{cleared}}/{{total}} geschafft",
     "open": "Fortschrittsraster der Lane {{lane}} öffnen",
     "noLane": "Kein Fortschritt in dieser Lane",
     "unavailable": "Synchronisierte Daten nicht verfügbar",
@@ -333,18 +333,13 @@
     "columnLabel": "{{objective}}, {{points}} Punkte",
     "points": "Punkte",
     "battlePoints": "{{earned}} / {{max}}",
-    "highScore": "Highscore {{score}}",
-    "highScoreShort": "HS {{score}}",
+    "highScore": "Rekord {{score}}",
     "cellCleared": "{{objective}}: erledigt",
     "cellNotCleared": "{{objective}}: nicht erledigt",
     "complete": "Abgeschlossen",
     "noLane": "Kein Fortschritt auf dieser Bahn.",
     "noEvent": "Für dieses Event gibt es noch keinen synchronisierten Fortschritt.",
     "unavailable": "Synchronisierte Daten nicht verfügbar",
-    "howPoints": {
-      "title": "So funktionieren Punkte",
-      "body": "Die erzielten Punkte eines Kampfes sind seine Kill-Punkte plus sein Highscore, dazu der Bonus für „Alle besiegen“ und die Punkte jedes Ziels, das du darin erfüllt hast. Das Maximum eines Kampfes addiert die vollen Kill-Punkte, den vollen Highscore, den Bonus für „Alle besiegen“ und alle Zielpunkte; das Lane-Maximum addiert alle Kämpfe."
-    },
     "editMarks": "Markierungen bearbeiten",
     "clearedDivider_one": "{{count}} Kampf vollständig abgeschlossen",
     "clearedDivider_other": "{{count}} Kämpfe vollständig abgeschlossen"
@@ -363,8 +358,6 @@
     "cell": "Was wäre, wenn: {{objective}} in Kampf {{battle}} schaffen"
   },
   "battles": {
-    "title": "Kämpfe",
-    "titleLane": "Kämpfe · {{lane}}",
     "loading": "Kämpfe werden geladen…",
     "error": "Die Kampfdaten konnten nicht geladen werden.",
     "empty": "Für diese Bahn gibt es noch keine Kampfdaten",
@@ -377,14 +370,6 @@
     "wavePower": "Stärke {{power}}",
     "noEnemies": "Keine Gegner in dieser Welle",
     "npcsError": "Gegnerstufen und -werte konnten nicht geladen werden.",
-    "selector": {
-      "label": "Kampf",
-      "complete": "abgeschlossen",
-      "itemComplete": "{{number}} abgeschlossen",
-      "previous": "Vorheriger Kampf",
-      "next": "Nächster Kampf",
-      "position": "Kampf {{number}} von {{total}}"
-    },
     "enemy": {
       "levelUnknown": "Stufe unbekannt",
       "levelStars_one": "{{rank}} {{count}} Stern",
@@ -399,8 +384,7 @@
       "toggle": "Karte",
       "alt": "Karte von {{lane}} Kampf {{number}}",
       "unavailable": "Karte nicht verfügbar"
-    },
-    "laneLabel": "Bahn"
+    }
   },
   "annotations": {
     "maybeClear": "Vielleicht schaffbar",
@@ -458,7 +442,7 @@
       "moveDown": "Nach unten"
     },
     "editor": {
-      "createTitle": "Team zu {{lane}} hinzufügen",
+      "createTitle": "Team auf {{lane}} erstellen",
       "editTitle": "{{name}} bearbeiten",
       "name": "Name",
       "nameTooLong": "Höchstens {{max}} Zeichen.",
@@ -504,7 +488,8 @@
       "sortPower": "Stärke",
       "estimating": "Wird geschätzt…",
       "pointsScope": "Verbleibende Punkte auf der ganzen Bahn, alle Kämpfe",
-      "tier": "Tier {{tier}}"
+      "tier": "Tier {{tier}}",
+      "options": "Optionen"
     },
     "toasts": {
       "reloaded": "Dein Plan wurde auf einem anderen Gerät geändert und neu geladen. Versuche es erneut.",
@@ -618,10 +603,6 @@
           "title": "Synchronisierter Fortschritt",
           "content": "Deine erfüllten Ziele und Punkte pro Kampf aus der letzten Synchronisierung, mit den erzielten Punkten der Lane im Verhältnis zum Maximum. Markiere ein nicht erledigtes Ziel als „Vielleicht schaffbar“ oder „Hier aufhören“ oder einen ganzen Kampf über die Aktion seiner Zeile."
         },
-        "battles": {
-          "title": "Kämpfe",
-          "content": "Sieh dir jeden Kampf der Bahn an, bevor du ihn spielst: die Karte, die Wellen Runde für Runde und jeden Gegner mit seiner Stufe. Tippe auf einen Gegner, um seine Werte zu sehen. Geöffnet wird dein nächster zu spielender Kampf."
-        },
         "lastRun": {
           "title": "Letzter Durchlauf",
           "content": "So lief dein vorheriger Durchlauf: der tiefste Kampf und die Punkte jeder Bahn, deine eingesetzten Teams und wie weit sie kamen, und was sich seitdem an diesen Einheiten geändert hat."
@@ -675,7 +656,7 @@
         },
         "progress": {
           "title": "Fünf Schritte",
-          "content": "Die Kopfzeile zeigt, wo du gerade bist. Tippe auf den Chip eines besuchten Schritts, um dorthin zurückzukehren. Gespeichert wird erst beim Erstellen."
+          "content": "Die Zeile oben zeigt, wo du gerade bist. Mit Zurück kehrst du zu einem früheren Schritt zurück. Gespeichert wird erst beim Erstellen."
         },
         "horizon": {
           "title": "Durchlauf wählen",
@@ -720,7 +701,8 @@
     "clearsEstimate": "~{{depth}}",
     "clearsNone": "—",
     "clearsPending": "–",
-    "clearsLoading": "Kämpfe werden geschätzt…"
+    "clearsLoading": "Kämpfe werden geschätzt…",
+    "label": "Zu den Schätzungen"
   },
   "goalsPreview": {
     "switch": "Zielvorschau",
@@ -792,7 +774,9 @@
     "reasonTokens_other": "Deckt {{objectives}} ab · schafft ~{{depth}} · spart {{count}} Token gegenüber deinen Teams",
     "reasonNoObjectivesTokens_one": "Schafft ~{{depth}} · spart {{count}} Token gegenüber deinen Teams",
     "reasonNoObjectivesTokens_other": "Schafft ~{{depth}} · spart {{count}} Token gegenüber deinen Teams",
-    "reasonNoGain": "Deckt {{objectives}} ab · schafft ~{{depth}} · noch kein Gewinn gegenüber deinen Teams"
+    "reasonNoGain": "Deckt {{objectives}} ab · schafft ~{{depth}} · noch kein Gewinn gegenüber deinen Teams",
+    "descriptionShort": "Teams aus deinem Roster, die besten zuerst.",
+    "aboutLabel": "Wie Vorschläge sortiert werden"
   },
   "tokenPlan": {
     "nextToken": {
@@ -856,7 +840,9 @@
       "depth": {
         "estimated": "Schätzung",
         "manual": "von dir gesetzt"
-      }
+      },
+      "openTeam": "Team öffnen",
+      "openTeams": "Zu Teams"
     },
     "plan": {
       "title": "Token-Plan",
@@ -864,8 +850,6 @@
       "summary_other": "{{count}} Tokens · +{{points}} Punkte",
       "battle": "Kampf {{battle}}",
       "points": "+{{points}}",
-      "battlePoints": "K{{battle}} +{{points}}",
-      "battlePointsLabel": "Punkte pro Kampf",
       "running": "{{points}} gesamt",
       "maybe": "Vielleicht schaffbar",
       "milestone": "Meilenstein {{milestone}} · +{{currency}} Währung",
@@ -1225,17 +1209,19 @@
         "tooAmbitious": "Zu ehrgeizig",
         "checking": "Wird geprüft…"
       },
-      "spare": "{{points}} Punkte Reserve mit deinem Kader und den Teams des Plans",
-      "short": "{{points}} Punkte fehlen mit deinem Kader und den Teams des Plans",
       "estimating": "Prüfe, was Verbesserungen bringen…",
       "searchProgress": "Suche Upgrade {{round}}",
       "searchProgressLabel": "Fortschritt der Upgrade-Suche",
       "bestStep": "{{step}} ist die höchste erreichbare Stufe",
       "noStep": "Keine Stufe ist erreichbar",
       "noTargets": "In diesem Event ist keine Stufe mehr zu erreichen.",
-      "spareWithUpgrades": "+{{points}} Reserve mit allen empfohlenen Verbesserungen",
-      "shortWithUpgrades": "{{points}} Punkte fehlen mit allen empfohlenen Verbesserungen",
-      "why": "Warum diese Einschätzung?"
+      "why": "Warum diese Einschätzung?",
+      "card": {
+        "spare": "{{points}} übrig",
+        "short": "{{points}} zu wenig",
+        "spareWithUpgrades": "{{points}} übrig mit Upgrades",
+        "shortWithUpgrades": "{{points}} zu wenig mit Upgrades"
+      }
     },
     "banner": "{{step}} scheint außer Reichweite: {{best}}",
     "bannerLink": "Ziel ändern",
@@ -1300,10 +1286,6 @@
       "swapSame": "Gleiche Einheiten, erfüllen zusätzlich {{objectives}}: +{{points}} Punkte",
       "swapAccept": "Tauschen",
       "swapSkip": "Meins behalten",
-      "keepCount_one": "Mein Team behalten ({{count}})",
-      "keepCount_other": "Meine Teams behalten ({{count}})",
-      "replaceCount_one": "Durch generierte ersetzen ({{count}})",
-      "replaceCount_other": "Durch generierte ersetzen ({{count}})",
       "modeLabel": "Deine Teams",
       "restoreAll": "Alle wiederherstellen",
       "undo": "Rückgängig",
@@ -1311,7 +1293,11 @@
       "editTeam": "{{name}} bearbeiten",
       "lanesLabel": "Lanes",
       "depthOf": "Durchlauf {{run}}: {{depth}} von {{battles}} Kämpfen",
-      "depthWithoutUpgrades": "{{depth}} mit deinem heutigen Kader: die angehakten Verbesserungen bringen den Rest"
+      "depthWithoutUpgrades": "{{depth}} mit deinem heutigen Kader: die angehakten Verbesserungen bringen den Rest",
+      "keep_one": "Mein Team behalten",
+      "keep_other": "Meine Teams behalten",
+      "replace_one": "Durch generierte ersetzen",
+      "replace_other": "Durch generierte ersetzen"
     },
     "runs": {
       "description": "Missionen und kostenpflichtige Optionen ändern die erreichbaren Punkte, daher folgen die Bewertungen unten ihnen. Werden beim Erstellen mit dem Plan gespeichert."
@@ -1339,9 +1325,9 @@
       "newProjectNameLabel": "Name des neuen Projekts",
       "heading": "Prüfen und erstellen",
       "nothing": "Nichts zu ändern",
-      "removeTeam": "„{{name}}“ aus {{lane}} entfernen",
-      "updateTeam": "„{{name}}“ in {{lane}} aktualisieren",
-      "createTeam": "„{{name}}“ in {{lane}} erstellen"
+      "removeTeam": "{{name}} aus {{lane}} entfernen",
+      "updateTeam": "{{name}} in {{lane}} aktualisieren",
+      "createTeam": "{{name}} in {{lane}} erstellen"
     },
     "toast": {
       "created": "Plan erstellt: {{goals}}, {{teams}}",
@@ -1360,12 +1346,16 @@
     "summary": {
       "label": "Planübersicht",
       "target": "{{step}} · {{verdict}}",
-      "spare": "+{{points}} Reserve",
-      "spareWithTicked": "+{{points}} Reserve mit den angehakten Verbesserungen",
-      "ceiling": "Obergrenze {{ceiling}} von {{points}} benötigten Punkten",
-      "goals_one": "{{count}} Ziel zu erstellen",
-      "goals_other": "{{count}} Ziele zu erstellen",
-      "teams": "Teams: +{{created}} / −{{removed}}"
+      "spare": "{{points}} Punkte übrig",
+      "spareWithTicked": "{{points}} Punkte übrig nach Upgrades",
+      "goals_one": "{{count}} Ziel",
+      "goals_other": "{{count}} Ziele",
+      "short": "{{points}} Punkte zu wenig",
+      "teamsNew_one": "{{count}} neues Team",
+      "teamsNew_other": "{{count}} neue Teams",
+      "teamsRemoved_one": "{{count}} entfernt",
+      "teamsRemoved_other": "{{count}} entfernt",
+      "open": "Planübersicht: {{summary}}"
     },
     "assumptions": {
       "title": "Annahmen",
@@ -1418,5 +1408,15 @@
     "copied": "Bild kopiert",
     "tapAgain": "Das Bild ist bereit. Tippe erneut auf Teilen.",
     "failed": "Das Bild konnte nicht erstellt werden. Versuche es erneut."
+  },
+  "actions": {
+    "more": "Weitere Aktionen"
+  },
+  "planTab": {
+    "empty": {
+      "title": "Noch keine Teams",
+      "description": "Plane dieses Event, um Teams, einen Token-Plan und die Upgrades zu erhalten, die Punkte bringen.",
+      "noPlanDescription": "Für dieses Event wurden keine Teams geplant."
+    }
   }
 }

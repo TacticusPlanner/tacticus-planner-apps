@@ -160,7 +160,7 @@ export function toggleReserve(
   return { ...base, reserveUnitId: unitId }
 }
 
-/** The default name: the lane's Greek letter, then the checked objectives' labels joined by
+/** The default name: the lane's name, then the checked objectives' labels joined by
  *  " · ", or the fallback ("Team N") when nothing is checked (cut to the name limit). */
 export function defaultTeamName(
   laneId: LegendaryEventLaneId,

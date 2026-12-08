@@ -855,8 +855,8 @@
       "activeEventDescription": "Active Legendary Event with your synced progress",
       "upcomingEventDescription": "Upcoming Legendary Event",
       "archivedEventDescription": "Past Legendary Event with your synced progress",
-      "runStartsOn": "Starts {{date}}",
-      "runEndsOn": "Ends {{date}}"
+      "runStartsOn": "Starts {{date}} · in {{when}}",
+      "runEndsOn": "Ends {{date}} · in {{when}}"
     }
   },
   "home": {
@@ -1749,9 +1749,6 @@
       "eventProject": "Project: {{name}}",
       "eventProjectGoals_one": "Project: {{name}} · {{count}} goal",
       "eventProjectGoals_other": "Project: {{name}} · {{count}} goals",
-      "eventArchived_one": "+{{count}} archived",
-      "eventArchived_other": "+{{count}} archived",
-      "eventNoProject": "No project for this event",
       "eventOpenProjects": "Go to Projects",
       "membershipConflictTarget": "{{unit}} already has an active or paused {{type}} goal with the target {{target}}.",
       "portraits": {

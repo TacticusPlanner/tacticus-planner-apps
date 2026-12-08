@@ -24,7 +24,8 @@
       "current": "Running now",
       "upcoming": "Announced",
       "maybe": "Not announced"
-    }
+    },
+    "seeUpcoming": "See upcoming events"
   },
   "lifecycle": {
     "active": "Active",
@@ -41,9 +42,8 @@
     "currency": "{{value}} currency in hand",
     "chests": "{{value}} chests claimed",
     "shards": "{{value}} shards",
-    "milestone": "{{points}} points to milestone {{milestone}} (+{{currency}} currency)",
-    "noMilestone": "—",
-    "milestoneLabel": "Next milestone",
+    "milestone": "Milestone {{milestone}} · {{points}} points to go · +{{currency}} currency",
+    "noMilestone": "No milestones left",
     "noEntry": "No synced progress for this event yet.",
     "syncedUnavailable": "Synced data unavailable",
     "syncedAgo": "Synced {{when}}",
@@ -92,7 +92,8 @@
         "both_one": "counts on {{count}} ad token and bonus delivery",
         "both_other": "counts on {{count}} ad tokens and bonus delivery"
       }
-    }
+    },
+    "open": "Open run status"
   },
   "runInputs": {
     "button": "Inputs",
@@ -138,14 +139,13 @@
     "description": "Your own notes for this event: team plans, what to try next run, anything to remember. Only you see them.",
     "placeholder": "e.g. Beta last; try Calgar in Alpha battle 9 next run",
     "count": "{{length}} / {{max}} characters",
-    "unsaved": "Unsaved changes",
-    "save": "Save notes",
     "saving": "Saving…",
-    "discard": "Discard",
     "loadError": "Your notes could not be loaded. Try again later.",
     "toasts": {
       "error": "Your notes could not be saved. Try again."
-    }
+    },
+    "saved": "Saved",
+    "notSaved": "Not saved. Keep typing or leave the box to try again."
   },
   "outlook": {
     "title": "Reward outlook",
@@ -222,18 +222,18 @@
     "columnUnits_other": "{{count}} units",
     "noUnits": "No units",
     "addTeam": "Start a team with this unit",
-    "showBest": "Show the best {{count}}",
     "keysHint": "Use the arrow keys to move between units.",
-    "showAll": "Show all units (up to {{count}})",
     "locked": "Locked",
     "collapseAll": "Collapse unit lists",
     "expandAll": "Expand unit lists",
-    "hideUnits": "Hide units",
-    "showUnits": "Show units"
+    "units": "Units",
+    "unitsNone": "Hidden",
+    "unitsBest": "Best {{count}}",
+    "unitsAll": "All {{count}}"
   },
   "laneSummary": {
     "title": "Lane summary",
-    "battles": "{{cleared}} / {{total}} battles fully cleared",
+    "battles": "{{cleared}}/{{total}} cleared",
     "open": "Open the {{lane}} progress grid",
     "noLane": "No progress in this lane",
     "unavailable": "Synced data unavailable",
@@ -333,18 +333,13 @@
     "columnLabel": "{{objective}}, {{points}} points",
     "points": "Points",
     "battlePoints": "{{earned}} / {{max}}",
-    "highScore": "High score {{score}}",
-    "highScoreShort": "HS {{score}}",
+    "highScore": "High {{score}}",
     "cellCleared": "{{objective}}: cleared",
     "cellNotCleared": "{{objective}}: not cleared",
     "complete": "Complete",
     "noLane": "No progress in this lane.",
     "noEvent": "No synced progress for this event yet.",
     "unavailable": "Synced data unavailable",
-    "howPoints": {
-      "title": "How points work",
-      "body": "Each battle's earned points are its kill score plus its high score, plus the defeat-all bonus and the score of every objective you cleared in it. A battle's maximum adds its full kill score, its full high score, the defeat-all bonus and every objective's score; the lane maximum adds every battle."
-    },
     "editMarks": "Edit marks",
     "clearedDivider_one": "{{count}} battle fully cleared",
     "clearedDivider_other": "{{count}} battles fully cleared"
@@ -363,8 +358,6 @@
     "cell": "What if: clear {{objective}} in battle {{battle}}"
   },
   "battles": {
-    "title": "Battles",
-    "titleLane": "Battles · {{lane}}",
     "loading": "Loading battles…",
     "error": "Battle data could not be loaded.",
     "empty": "No battle data for this lane yet",
@@ -377,14 +370,6 @@
     "wavePower": "Power {{power}}",
     "noEnemies": "No enemies in this wave",
     "npcsError": "Enemy levels and stats could not be loaded.",
-    "selector": {
-      "label": "Battle",
-      "complete": "complete",
-      "itemComplete": "{{number}} complete",
-      "previous": "Previous battle",
-      "next": "Next battle",
-      "position": "Battle {{number}} of {{total}}"
-    },
     "enemy": {
       "levelUnknown": "Level unknown",
       "levelStars_one": "{{rank}} {{count}} star",
@@ -399,8 +384,7 @@
       "toggle": "Map",
       "alt": "Map of {{lane}} battle {{number}}",
       "unavailable": "Map not available"
-    },
-    "laneLabel": "Lane"
+    }
   },
   "annotations": {
     "maybeClear": "Maybe clear",
@@ -458,7 +442,7 @@
       "moveDown": "Move down"
     },
     "editor": {
-      "createTitle": "Add a team to {{lane}}",
+      "createTitle": "Create team on {{lane}}",
       "editTitle": "Edit {{name}}",
       "name": "Name",
       "nameTooLong": "Use at most {{max}} characters.",
@@ -504,7 +488,8 @@
       "sortPower": "Power",
       "estimating": "Estimating…",
       "pointsScope": "Points left on the whole lane, all battles",
-      "tier": "Tier {{tier}}"
+      "tier": "Tier {{tier}}",
+      "options": "Options"
     },
     "toasts": {
       "reloaded": "Your plan changed on another device and was reloaded. Try again.",
@@ -618,10 +603,6 @@
           "title": "Synced progress",
           "content": "Your cleared objectives and points per battle from your last sync, with the lane's points earned against its maximum. Mark an objective you have not cleared as Maybe clear or Stop here, or a whole battle from its row action."
         },
-        "battles": {
-          "title": "Battles",
-          "content": "Preview any battle of the lane before you play it: its map, its waves round by round and every enemy with its level. Tap an enemy for its stats. It opens on your next battle to play."
-        },
         "lastRun": {
           "title": "Last run",
           "content": "How your previous run went: each lane's deepest battle and points, the teams you used and how far they got, and what changed on those units since."
@@ -675,7 +656,7 @@
         },
         "progress": {
           "title": "Five steps",
-          "content": "The header shows where you are. Tap a visited step's chip to go back to it. Nothing is saved until you press Create."
+          "content": "The line at the top shows where you are. Use Back to return to an earlier step. Nothing is saved until you press Create."
         },
         "horizon": {
           "title": "Choose the run",
@@ -720,7 +701,8 @@
     "clearsEstimate": "~{{depth}}",
     "clearsNone": "—",
     "clearsPending": "–",
-    "clearsLoading": "Estimating clears…"
+    "clearsLoading": "Estimating clears…",
+    "label": "About estimates"
   },
   "goalsPreview": {
     "switch": "Goals preview",
@@ -792,7 +774,9 @@
     "reasonTokens_other": "Covers {{objectives}} · clears ~{{depth}} · saves {{count}} tokens over your teams",
     "reasonNoObjectivesTokens_one": "Clears ~{{depth}} · saves {{count}} token over your teams",
     "reasonNoObjectivesTokens_other": "Clears ~{{depth}} · saves {{count}} tokens over your teams",
-    "reasonNoGain": "Covers {{objectives}} · clears ~{{depth}} · no gain over your teams yet"
+    "reasonNoGain": "Covers {{objectives}} · clears ~{{depth}} · no gain over your teams yet",
+    "descriptionShort": "Teams from your roster, best first.",
+    "aboutLabel": "How suggestions are ranked"
   },
   "tokenPlan": {
     "nextToken": {
@@ -856,7 +840,9 @@
       "depth": {
         "estimated": "estimate",
         "manual": "set by you"
-      }
+      },
+      "openTeam": "Open team",
+      "openTeams": "Go to Teams"
     },
     "plan": {
       "title": "Token plan",
@@ -864,8 +850,6 @@
       "summary_other": "{{count}} tokens · +{{points}} points",
       "battle": "Battle {{battle}}",
       "points": "+{{points}}",
-      "battlePoints": "B{{battle}} +{{points}}",
-      "battlePointsLabel": "Points per battle",
       "running": "{{points}} total",
       "maybe": "Maybe clear",
       "milestone": "Milestone {{milestone}} · +{{currency}} currency",
@@ -1225,17 +1209,19 @@
         "tooAmbitious": "Too ambitious",
         "checking": "Checking…"
       },
-      "spare": "{{points}} points spare with your roster and the plan's teams",
-      "short": "{{points}} points short with your roster and the plan's teams",
       "estimating": "Checking what upgrades can add…",
       "searchProgress": "Looking for upgrade {{round}}",
       "searchProgressLabel": "Upgrade search progress",
       "bestStep": "{{step}} is the highest step within reach",
       "noStep": "No step is within reach",
       "noTargets": "There is no step left to reach in this event.",
-      "spareWithUpgrades": "+{{points}} spare with every recommended upgrade",
-      "shortWithUpgrades": "{{points}} points short with every recommended upgrade",
-      "why": "Why this verdict?"
+      "why": "Why this verdict?",
+      "card": {
+        "spare": "{{points}} spare",
+        "short": "{{points}} short",
+        "spareWithUpgrades": "{{points}} spare with upgrades",
+        "shortWithUpgrades": "{{points}} short with upgrades"
+      }
     },
     "banner": "{{step}} looks out of reach: {{best}}",
     "bannerLink": "Change target",
@@ -1300,18 +1286,18 @@
       "swapSame": "Same units, also scoring {{objectives}}: +{{points}} points",
       "swapAccept": "Swap",
       "swapSkip": "Keep mine",
-      "keepCount_one": "Keep my team ({{count}})",
-      "keepCount_other": "Keep my teams ({{count}})",
-      "replaceCount_one": "Replace with generated ({{count}})",
-      "replaceCount_other": "Replace with generated ({{count}})",
       "modeLabel": "Your teams",
       "restoreAll": "Restore all",
       "undo": "Undo",
-      "add": "Create a team",
+      "add": "Create team",
       "editTeam": "Edit {{name}}",
       "lanesLabel": "Lanes",
       "depthOf": "Run {{run}}: {{depth}} of {{battles}} battles",
-      "depthWithoutUpgrades": "{{depth}} with your roster today: the ticked upgrades add the rest"
+      "depthWithoutUpgrades": "{{depth}} with your roster today: the ticked upgrades add the rest",
+      "keep_one": "Keep my team",
+      "keep_other": "Keep my teams",
+      "replace_one": "Replace with generated",
+      "replace_other": "Replace with generated"
     },
     "runs": {
       "description": "Missions and paid options change the points you can reach, so the verdicts below follow them. Saved with the plan when you press Create."
@@ -1339,9 +1325,9 @@
       "newProjectNameLabel": "New project name",
       "heading": "Review and create",
       "nothing": "Nothing to change",
-      "removeTeam": "Remove '{{name}}' from {{lane}}",
-      "updateTeam": "Update '{{name}}' in {{lane}}",
-      "createTeam": "Create '{{name}}' in {{lane}}"
+      "removeTeam": "Remove {{name}} from {{lane}}",
+      "updateTeam": "Update {{name}} in {{lane}}",
+      "createTeam": "Create {{name}} in {{lane}}"
     },
     "toast": {
       "created": "Plan created: {{goals}}, {{teams}}",
@@ -1360,12 +1346,16 @@
     "summary": {
       "label": "Plan summary",
       "target": "{{step}} · {{verdict}}",
-      "spare": "+{{points}} spare",
-      "spareWithTicked": "+{{points}} spare with the ticked upgrades",
-      "ceiling": "ceiling {{ceiling}} of {{points}} needed",
-      "goals_one": "{{count}} goal to create",
-      "goals_other": "{{count}} goals to create",
-      "teams": "Teams: +{{created}} / −{{removed}}"
+      "spare": "{{points}} points spare",
+      "spareWithTicked": "{{points}} points spare after upgrades",
+      "goals_one": "{{count}} goal",
+      "goals_other": "{{count}} goals",
+      "short": "{{points}} points short",
+      "teamsNew_one": "{{count}} new team",
+      "teamsNew_other": "{{count}} new teams",
+      "teamsRemoved_one": "{{count}} removed",
+      "teamsRemoved_other": "{{count}} removed",
+      "open": "Plan summary: {{summary}}"
     },
     "assumptions": {
       "title": "Assumptions",
@@ -1418,5 +1408,15 @@
     "copied": "Image copied",
     "tapAgain": "The image is ready. Tap Share again.",
     "failed": "Couldn't create the image. Try again."
+  },
+  "actions": {
+    "more": "More actions"
+  },
+  "planTab": {
+    "empty": {
+      "title": "No teams yet",
+      "description": "Plan this event to get teams, a token plan and the upgrades that add points.",
+      "noPlanDescription": "No teams were planned for this event."
+    }
   }
 }

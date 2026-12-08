@@ -103,16 +103,16 @@ function Harness({
   progressGrid = progress,
   goals = noGoals,
   onAddToTeam,
-  wholeSelection = false,
   teamUnitIds,
+  laneIds = ["alpha", "beta", "gamma"],
 }: {
   rows: LeaderboardRowsViewModel
   layout: "table" | "list"
   progressGrid?: ProgressGridViewModel
   goals?: LeaderboardGoalsViewModel
   onAddToTeam?: (unitId: string, laneId: "alpha" | "beta" | "gamma") => void
-  /** Hand it every lane's picks, as the page does. */
-  wholeSelection?: boolean
+  /** The page's shown lanes. */
+  laneIds?: readonly ("alpha" | "beta" | "gamma")[]
   teamUnitIds?: Record<"alpha" | "beta" | "gamma", ReadonlySet<string>>
 }) {
   const [query, setQuery] = useState("")
@@ -125,6 +125,7 @@ function Harness({
   return (
     <CrossLaneLeaderboard
       event={lysanderEvent}
+      laneIds={laneIds}
       layout={layout}
       leaderboard={{
         ...rows,
@@ -139,12 +140,6 @@ function Harness({
         onDeductScoredChange: setDeductScored,
         selectedObjectives,
         onSelectedObjectivesChange: setSelectedObjectives,
-        ...(wholeSelection
-          ? {
-              allSelectedObjectives: selectedObjectives,
-              onAllSelectedObjectivesChange: setSelectedObjectives,
-            }
-          : {}),
         clears: { kind: "hidden" },
         goals,
         onAddToTeam,
@@ -206,14 +201,16 @@ describe("CrossLaneLeaderboard", () => {
     ).toBeInTheDocument()
   })
 
-  it("compares only the lanes picked in its own lane selector", async () => {
-    const user = userEvent.setup()
-    renderOverview()
-    await user.click(screen.getByRole("button", { name: "Lanes: All lanes" }))
-    await user.click(screen.getByRole("menuitemcheckbox", { name: "Alpha" }))
+  it("compares only the page's shown lanes", () => {
+    render(
+      <Harness laneIds={["beta", "gamma"]} layout="table" rows={ready} />,
+      {
+        wrapper: i18nWrapper(i18n),
+      }
+    )
     expect(screen.queryByRole("columnheader", { name: /Alpha/ })).toBeNull()
     expect(laneFigures("bloodDante")).toEqual(["1,200", "—"])
-    await user.keyboard("{Escape}")
+    expect(screen.queryByRole("button", { name: /^Lanes/ })).toBeNull()
     openFilters()
     expect(
       screen
@@ -222,47 +219,17 @@ describe("CrossLaneLeaderboard", () => {
     ).toEqual(["beta", "gamma"])
   })
 
-  it("filters only by the chips of the lanes its own selector shows, keeping a hidden lane's picks", async () => {
-    const user = userEvent.setup()
-    render(<Harness layout="table" rows={ready} wholeSelection />, {
+  it("drops a lane's sort when the page hides that lane", () => {
+    const view = render(<Harness layout="table" rows={ready} />, {
       wrapper: i18nWrapper(i18n),
     })
-    const healer = () => {
-      openFilters()
-      return screen
-        .getAllByTestId("leaderboard-objective-chip")
-        .find((element) => element.dataset.objective === "Trait:Healer:is")
-    }
-    const lane = healer()!.closest<HTMLElement>(
-      "[data-testid='leaderboard-objective-group']"
-    )!.dataset.lane!
-    act(() => {
-      fireEvent.click(healer()!)
-    })
-    expect(screen.getByTestId("leaderboard-none-match")).toBeInTheDocument()
-    closeFilters()
-
-    const laneName = lane.charAt(0).toUpperCase() + lane.slice(1)
-    await user.click(screen.getByRole("button", { name: "Lanes: All lanes" }))
-    await user.click(screen.getByRole("menuitemcheckbox", { name: laneName }))
-    expect(screen.queryByTestId("leaderboard-none-match")).toBeNull()
-
-    await user.click(screen.getByRole("menuitemcheckbox", { name: laneName }))
-    expect(screen.getByTestId("leaderboard-none-match")).toBeInTheDocument()
-  })
-
-  it("drops a lane's sort when the selector hides that lane", async () => {
-    const user = userEvent.setup()
-    renderOverview()
     fireEvent.click(
       within(screen.getByRole("columnheader", { name: /^Beta/ })).getByRole(
         "button"
       )
     )
-    await user.click(screen.getByRole("button", { name: "Lanes: All lanes" }))
-    await user.click(screen.getByRole("menuitemcheckbox", { name: "Beta" }))
-    await user.click(screen.getByRole("menuitemcheckbox", { name: "Beta" }))
-    await user.keyboard("{Escape}")
+    view.rerender(<Harness laneIds={["alpha"]} layout="table" rows={ready} />)
+    view.rerender(<Harness layout="table" rows={ready} />)
     expect(
       screen.getByRole("columnheader", { name: /^Beta/ })
     ).not.toHaveAttribute("aria-sort", "descending")
@@ -367,16 +334,13 @@ describe("CrossLaneLeaderboard", () => {
 
   it("keeps only the units the shown lanes' teams use with Only in my teams", async () => {
     const user = userEvent.setup()
-    render(
-      <Harness
-        layout="table"
-        rows={ready}
-        teamUnitIds={{
-          alpha: new Set(),
-          beta: new Set(["bloodDante"]),
-          gamma: new Set(),
-        }}
-      />,
+    const teamUnitIds = {
+      alpha: new Set<string>(),
+      beta: new Set(["bloodDante"]),
+      gamma: new Set<string>(),
+    }
+    const view = render(
+      <Harness layout="table" rows={ready} teamUnitIds={teamUnitIds} />,
       { wrapper: i18nWrapper(i18n) }
     )
     openFilters()
@@ -386,10 +350,15 @@ describe("CrossLaneLeaderboard", () => {
     expect(
       screen.getByRole("button", { name: "Filters, 1 active" })
     ).toBeInTheDocument()
-    // Beta hidden: no shown lane's team uses a unit any more.
-    await user.click(screen.getByRole("button", { name: "Lanes: All lanes" }))
-    await user.click(screen.getByRole("menuitemcheckbox", { name: "Beta" }))
-    await user.keyboard("{Escape}")
+    // Beta hidden by the page: no shown lane's team uses a unit any more.
+    view.rerender(
+      <Harness
+        laneIds={["alpha", "gamma"]}
+        layout="table"
+        rows={ready}
+        teamUnitIds={teamUnitIds}
+      />
+    )
     expect(screen.queryAllByTestId("leaderboard-row")).toHaveLength(0)
     expect(
       screen.getByText("Your teams here have no units yet.")
@@ -520,7 +489,7 @@ describe("CrossLaneLeaderboard", () => {
     expect(units()).toEqual(["bloodDante", "other"])
   })
 
-  it("searches the units by name next to the lane picker", () => {
+  it("searches the units by name", () => {
     renderOverview()
     const search = screen.getByRole("searchbox", { name: "Search units" })
     fireEvent.change(search, { target: { value: "dante" } })

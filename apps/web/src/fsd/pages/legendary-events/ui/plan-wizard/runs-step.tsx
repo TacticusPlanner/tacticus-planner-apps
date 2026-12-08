@@ -53,6 +53,16 @@ export function RunsStep({
   return (
     <section className="flex flex-col gap-6" data-testid="plan-wizard-runs">
       <h2 className="text-lg font-semibold">{t("planWizard.steps.runs")}</h2>
+      {/* The forecast leads, as on the Plan tab (audit X2, W12). */}
+      <RunForecastSection
+        defaultOpen
+        eventId={event.id}
+        isMobile={isMobile}
+        onOpenTeams={(laneId) => onOpenTeams(laneId)}
+        openPreference={RUN_FORECAST_OPEN_KEY}
+        trackExpand={false}
+        view={draft.tokenView}
+      />
       <TokenPlanList
         chipOf={chipOf}
         event={event}
@@ -60,15 +70,6 @@ export function RunsStep({
         defaultOpen
         isMobile={isMobile}
         openPreference={TOKEN_PLAN_OPEN_KEY}
-        trackExpand={false}
-        view={draft.tokenView}
-      />
-      <RunForecastSection
-        defaultOpen
-        eventId={event.id}
-        isMobile={isMobile}
-        onOpenTeams={(laneId) => onOpenTeams(laneId)}
-        openPreference={RUN_FORECAST_OPEN_KEY}
         trackExpand={false}
         view={draft.tokenView}
       />

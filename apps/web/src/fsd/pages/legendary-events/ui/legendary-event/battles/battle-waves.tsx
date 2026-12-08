@@ -58,7 +58,8 @@ export function BattleWaves({
     <ol className="flex min-w-0 flex-col gap-3" data-testid="battle-waves">
       {battle.waves.map((wave) => (
         <li
-          className="flex min-w-0 flex-col gap-2 rounded-xl border p-3"
+          // Waves are plain rows split by a rule, so the enemy cards are the only cards (audit X6).
+          className="flex min-w-0 flex-col gap-2 border-b pb-3 last:border-b-0 last:pb-0"
           data-testid="battle-wave"
           key={wave.number}
         >

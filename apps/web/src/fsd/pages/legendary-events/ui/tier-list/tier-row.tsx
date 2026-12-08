@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef } from "react"
 import type { KeyboardEvent, ReactNode } from "react"
 import { useTranslation } from "react-i18next"
+import { Badge } from "@workspace/ui/components/badge"
 import { ChevronDown } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
@@ -20,7 +21,15 @@ function TierLabel({
 }) {
   return (
     <>
-      <span className={cn("font-bold", !isMobile && "text-xl")}>{name}</span>
+      {/* A word ("Untiered") fits the label cell at body size; tier letters stay large (D7). */}
+      <span
+        className={cn(
+          "font-bold",
+          !isMobile && (name.length > 2 ? "text-sm" : "text-xl")
+        )}
+      >
+        {name}
+      </span>
       <span className={isMobile ? undefined : "sr-only"}> · </span>
       <span
         className={cn(
@@ -227,9 +236,10 @@ export function UntieredRow({
           <span className={isMobile ? "contents" : "flex flex-col"}>
             {label}
           </span>
-          <span
-            className="rounded-full bg-background px-2 text-xs tabular-nums"
+          <Badge
+            className="bg-background tabular-nums"
             data-testid="tier-list-untiered-count"
+            variant="outline"
           >
             <span className="sr-only">
               {t("tierList.untieredCount", { count })}
@@ -237,7 +247,7 @@ export function UntieredRow({
             <span aria-hidden="true">
               {numberFormat(i18n.language).format(count)}
             </span>
-          </span>
+          </Badge>
           <ChevronDown
             aria-hidden="true"
             className={cn(

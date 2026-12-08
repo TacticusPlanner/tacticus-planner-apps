@@ -3,6 +3,7 @@ import { ArrowDown } from "lucide-react"
 import { characterIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
 import { cn } from "@workspace/ui/lib/utils"
+import { Badge } from "@workspace/ui/components/badge"
 import { Pressable } from "@workspace/ui/components/pressable"
 
 import type {
@@ -180,9 +181,7 @@ export function MasterTableTable({
                         <span className="inline-flex items-center gap-1.5">
                           {number.format(cell.teamCount)}
                           {cell.laneIds.length > 0 ? (
-                            <span className="rounded-full border px-1.5 text-xs">
-                              {lanesOf(cell)}
-                            </span>
+                            <Badge variant="outline">{lanesOf(cell)}</Badge>
                           ) : null}
                         </span>
                       ) : (

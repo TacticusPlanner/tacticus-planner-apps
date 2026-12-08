@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next"
 import { cn } from "@workspace/ui/lib/utils"
+import { Badge } from "@workspace/ui/components/badge"
 
 import { MIN_TEAM_MEMBERS } from "@/entities/legendary-event"
 
@@ -16,16 +17,17 @@ export function TeamMemberCount({
 }) {
   const { t } = useTranslation("legendaryEvents")
   return (
-    <span
+    <Badge
       aria-live="polite"
       className={cn(
-        "rounded-full border px-2 py-0.5 text-sm font-semibold tabular-nums",
+        "tabular-nums",
         count === MAX_TEAM_MEMBERS && "border-primary text-primary",
         pulse > 0 && "motion-safe:animate-[pulse_0.4s_ease-in-out_2]"
       )}
       data-pulse={pulse > 0 ? pulse : undefined}
       data-testid="team-picker-count"
       key={pulse}
+      variant="outline"
     >
       {count < MIN_TEAM_MEMBERS
         ? t("teams.picker.countBelowMinimum", {
@@ -33,6 +35,6 @@ export function TeamMemberCount({
             min: MIN_TEAM_MEMBERS,
           })
         : t("teams.picker.count", { members: count })}
-    </span>
+    </Badge>
   )
 }

@@ -1,10 +1,5 @@
 import { useTranslation } from "react-i18next"
 import { cn } from "@workspace/ui/lib/utils"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@workspace/ui/components/tooltip"
 
 import type {
   BattleProgressView,
@@ -20,7 +15,7 @@ import {
   ProgressCell,
   ProgressColumnIcon,
 } from "./progress-parts"
-import { ListDivider } from "@/shared/ui"
+import { HintTrigger, ListDivider } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 /** Desktop: one lane's battles (rows, open battles first, then the fully cleared ones struck
@@ -47,8 +42,7 @@ export function ProgressGrid({
     <tr
       className={cn(
         "border-b last:border-0",
-        battle.complete &&
-          "bg-(--event-legendary)/10 text-muted-foreground line-through"
+        battle.complete && "bg-(--event-legendary)/10 text-muted-foreground"
       )}
       data-battle={battle.index + 1}
       data-complete={battle.complete}
@@ -121,27 +115,25 @@ export function ProgressGrid({
               points: column.points,
             })
             return (
-              <Tooltip key={index}>
-                <TooltipTrigger asChild>
-                  <th
-                    className="px-0.5 py-1 font-normal"
-                    data-testid="progress-column"
-                    scope="col"
-                  >
-                    <span className="flex flex-col items-center gap-0.5">
-                      <ProgressColumnIcon column={column} />
-                      <span
-                        aria-hidden="true"
-                        className="text-xs text-muted-foreground tabular-nums"
-                      >
-                        {column.points}
-                      </span>
+              <th
+                className="px-0.5 py-1 font-normal"
+                data-testid="progress-column"
+                key={index}
+                scope="col"
+              >
+                {/* Named on hover and on tap (audit X4). */}
+                <HintTrigger label={label}>
+                  <span className="flex flex-col items-center gap-0.5">
+                    <ProgressColumnIcon column={column} />
+                    <span
+                      aria-hidden="true"
+                      className="text-xs text-muted-foreground tabular-nums"
+                    >
+                      {column.points}
                     </span>
-                    <span className="sr-only">{label}</span>
-                  </th>
-                </TooltipTrigger>
-                <TooltipContent>{label}</TooltipContent>
-              </Tooltip>
+                  </span>
+                </HintTrigger>
+              </th>
             )
           })}
           <th className="py-1 pl-1 text-right font-medium" scope="col">

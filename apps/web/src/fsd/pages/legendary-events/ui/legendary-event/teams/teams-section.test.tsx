@@ -463,11 +463,15 @@ describe("TeamsSection", () => {
     expect(header).toHaveAccessibleName(
       `Suggest teams (${count} suggestion${count === 1 ? "" : "s"})`
     )
+    // The empty lane offers one action, Create team; Suggest teams stays in the header (audit E9).
     expect(
-      within(
-        screen.getByTestId("legendary-event-suggest-teams-empty")
-      ).getByTestId("legendary-event-suggest-teams-count")
-    ).toHaveTextContent(String(count))
+      within(screen.getByTestId("legendary-event-teams-empty")).getByTestId(
+        "legendary-event-add-team"
+      )
+    ).toHaveTextContent("Create team")
+    expect(
+      screen.queryByTestId("legendary-event-suggest-teams-empty")
+    ).toBeNull()
 
     await user.click(header)
     await screen.findAllByTestId("team-suggestion")
@@ -482,11 +486,7 @@ describe("TeamsSection", () => {
       laneId: "gamma",
       estimates: readyEstimates,
     })
-    await user.click(
-      within(screen.getByTestId("legendary-event-teams-empty")).getByTestId(
-        "legendary-event-suggest-teams-empty"
-      )
-    )
+    await user.click(screen.getByTestId("legendary-event-suggest-teams"))
     const proposals = await screen.findAllByTestId("team-suggestion")
     expect(proposals.length).toBeGreaterThan(0)
     const members = within(proposals[0]!)
@@ -614,7 +614,10 @@ describe("TeamsSection", () => {
 
     it("shows them by their covered objectives or Team N, and sends no write", () => {
       const actions = renderSection(ready(importedPlan))
-      expect(cardNames()).toEqual(["α · Melee · Min 5 hits", "α · Team 2"])
+      expect(cardNames()).toEqual([
+        "Alpha · Melee · Min 5 hits",
+        "Alpha · Team 2",
+      ])
       for (const action of [
         actions.createTeam,
         actions.updateTeam,
@@ -634,13 +637,13 @@ describe("TeamsSection", () => {
       await user.click(await screen.findByTestId("team-card-edit"))
       const editor = await screen.findByTestId("team-editor")
       expect(within(editor).getByTestId("team-editor-name")).toHaveValue(
-        "α · Melee · Min 5 hits"
+        "Alpha · Melee · Min 5 hits"
       )
       actions.updateTeam.mockResolvedValue("saved")
       await user.click(within(editor).getByTestId("team-editor-save"))
       expect(actions.updateTeam).toHaveBeenCalledWith(
         imported,
-        expect.objectContaining({ name: "α · Melee · Min 5 hits" }),
+        expect.objectContaining({ name: "Alpha · Melee · Min 5 hits" }),
         expect.anything()
       )
     })
@@ -651,10 +654,10 @@ describe("TeamsSection", () => {
       await user.click(screen.getAllByTestId("team-card-menu")[1]!)
       await user.click(await screen.findByTestId("team-card-delete"))
       expect(screen.getByTestId("confirmation-dialog")).toHaveTextContent(
-        "α · Team 2"
+        "Alpha · Team 2"
       )
       await user.click(screen.getByTestId("confirmation-dialog-confirm"))
-      expect(actions.deleteTeam).toHaveBeenCalledWith(bare, "α · Team 2")
+      expect(actions.deleteTeam).toHaveBeenCalledWith(bare, "Alpha · Team 2")
     })
   })
 })

@@ -1,10 +1,13 @@
 import { useTranslation } from "react-i18next"
+import { characterIcon } from "@workspace/game-catalog"
+import type { UnitId } from "@workspace/game-domain"
 
 import type {
   MasterTableRow,
   MasterTableUnitSet,
 } from "@/entities/legendary-event"
 import { numberFormat } from "@/shared/lib"
+import { EntityIcon } from "@/shared/ui"
 
 import { MasterTableUnit } from "./master-table-parts"
 import { useCellLanes } from "../../model/master-table/use-cell-lanes"
@@ -72,19 +75,28 @@ export function MasterTableList({
                     ]
               return (
                 <li
-                  className="truncate"
+                  className="flex min-w-0 items-center gap-1.5"
                   data-event={eventId}
                   data-testid="master-table-event-line"
                   key={eventId}
                 >
-                  {(noTeamEventIds.includes(eventId)
-                    ? [eventName(eventId), t("masterTable.cell.noTeams")]
-                    : [
-                        eventName(eventId),
-                        number.format(cell?.points ?? 0),
-                        ...detail,
-                      ]
-                  ).join(" · ")}
+                  {/* The event's portrait before its name, as on the desktop header (D6). */}
+                  <EntityIcon
+                    alt=""
+                    className="shrink-0 rounded-full"
+                    size="icon"
+                    src={characterIcon(eventId as UnitId)}
+                  />
+                  <span className="truncate">
+                    {(noTeamEventIds.includes(eventId)
+                      ? [eventName(eventId), t("masterTable.cell.noTeams")]
+                      : [
+                          eventName(eventId),
+                          number.format(cell?.points ?? 0),
+                          ...detail,
+                        ]
+                    ).join(" · ")}
+                  </span>
                 </li>
               )
             })}

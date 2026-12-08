@@ -253,7 +253,7 @@ describe("RunStatusCard", () => {
     )
     // 3,500 - 3,410 = 90 points to milestone 14, which pays 60 currency.
     expect(screen.getByTestId("run-status-milestone")).toHaveTextContent(
-      "90 points to milestone 14 (+60 currency)"
+      "Milestone 14 · 90 points to go · +60 currency"
     )
   })
 
@@ -360,7 +360,7 @@ describe("RunStatusCard", () => {
     renderCard(view)
 
     expect(screen.getByTestId("run-status-milestone")).toHaveTextContent(
-      "Next milestone: —"
+      "No milestones left"
     )
   })
 
@@ -459,13 +459,13 @@ describe("RunStatusCard", () => {
 
     const lysander = renderCard(build(progress, lysanderEvent.rewards))
     expect(screen.getByTestId("run-status-milestone")).toHaveTextContent(
-      "90 points to milestone 9 (+65 currency)"
+      "Milestone 9 · 90 points to go · +65 currency"
     )
     lysander.unmount()
 
     renderCard(build(progress, utharRewards))
     expect(screen.getByTestId("run-status-milestone")).toHaveTextContent(
-      "190 points to milestone 9 (+70 currency)"
+      "Milestone 9 · 190 points to go · +70 currency"
     )
   })
 

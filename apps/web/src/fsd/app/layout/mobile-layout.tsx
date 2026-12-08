@@ -275,6 +275,7 @@ function MobileBottomNav({
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-40 flex h-(--mobile-nav-height) border-t bg-topbar pb-[env(safe-area-inset-bottom)]"
+      data-slot="mobile-bottom-nav"
       data-testid="primary-nav"
     >
       {isAuthenticated ? (

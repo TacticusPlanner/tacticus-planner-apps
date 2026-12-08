@@ -6,7 +6,6 @@ import { ArrowRight } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
-  CardAction,
   CardContent,
   CardHeader,
   CardTitle,
@@ -145,9 +144,6 @@ export function RunStatusCard({
           {t("runStatus.shards", { value: number.format(runStatus.shards) })}
         </Value>
         <Value className="sm:col-span-2" testId="run-status-milestone">
-          <span className="text-muted-foreground">
-            {t("runStatus.milestoneLabel")}:{" "}
-          </span>
           {milestone
             ? t("runStatus.milestone", {
                 points: number.format(milestone.pointsToGo),
@@ -162,12 +158,13 @@ export function RunStatusCard({
 
   return (
     <Card data-testid="legendary-event-run-status" id="le-run-status">
-      <CardHeader>
+      {/* A flex row, not CardAction's two-row grid, so no empty band sits under the title (E6). */}
+      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
         <CardTitle>
           <h2>{t("runStatus.title")}</h2>
         </CardTitle>
         {runInputs.enabled || onGoToRun ? (
-          <CardAction className="flex flex-wrap items-center justify-end gap-1">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             {runInputs.enabled ? (
               <RunInputsDrawer
                 runs={runInputs.runs}
@@ -179,7 +176,6 @@ export function RunStatusCard({
               <Button
                 data-testid="run-status-go-to-run"
                 onClick={onGoToRun}
-                size="sm"
                 type="button"
                 variant="outline"
               >
@@ -194,7 +190,7 @@ export function RunStatusCard({
                 <ArrowRight aria-hidden="true" />
               </Button>
             ) : null}
-          </CardAction>
+          </div>
         ) : null}
       </CardHeader>
       <CardContent className="flex flex-col gap-3">

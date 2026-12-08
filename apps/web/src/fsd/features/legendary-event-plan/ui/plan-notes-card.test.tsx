@@ -65,7 +65,7 @@ function setup(initial: LegendaryEventPlan) {
 
 const input = () =>
   screen.getByRole<HTMLTextAreaElement>("textbox", { name: "notes.title" })
-const saveButton = () => screen.getByTestId("legendary-event-notes-save")
+const status = () => screen.getByTestId("legendary-event-notes-status")
 
 describe("PlanNotesCard", () => {
   beforeEach(() => {
@@ -73,20 +73,21 @@ describe("PlanNotesCard", () => {
     vi.mocked(toast.error).mockReset()
   })
 
-  it("shows the stored notes, imported from V1 or saved earlier", () => {
+  it("shows the stored notes, imported from V1 or saved earlier, with no save controls", () => {
     setup(plan(3, { notes: "Beta last" }))
     expect(input().value).toBe("Beta last")
-    expect(saveButton()).toBeDisabled()
+    expect(screen.queryByRole("button")).toBeNull()
+    expect(screen.queryByTestId("legendary-event-notes-count")).toBeNull()
   })
 
-  it("saves the draft with Show paid options unchanged", async () => {
+  it("saves as it is typed (on leaving the box) with Show paid options unchanged", async () => {
     api.plan.mockResolvedValue(plan(4, { notes: "Alpha first" }))
     const { user, cached } = setup(plan(3))
 
     await user.type(input(), "Alpha first")
-    expect(screen.getByText(/notes\.unsaved/)).toBeInTheDocument()
-    await user.click(saveButton())
+    await user.tab()
 
+    expect(api.plan).toHaveBeenCalledTimes(1)
     expect(api.plan).toHaveBeenCalledWith(EVENT, {
       expectedRevision: 3,
       notes: "Alpha first",
@@ -94,11 +95,22 @@ describe("PlanNotesCard", () => {
     })
     expect(cached().notes).toBe("Alpha first")
     expect(input().value).toBe("Alpha first")
-    expect(saveButton()).toBeDisabled()
+    expect(await screen.findByText("notes.saved")).toBeInTheDocument()
     expect(api.capture).toHaveBeenCalledWith({
       type: "legendary_event_notes_saved",
       eventId: EVENT,
       length: 11,
+    })
+  })
+
+  it("saves after a pause in typing", async () => {
+    api.plan.mockResolvedValue(plan(4, { notes: "Beta last!" }))
+    const { user } = setup(plan(3, { notes: "Beta last" }))
+
+    await user.type(input(), "!")
+
+    await vi.waitFor(() => expect(api.plan).toHaveBeenCalledTimes(1), {
+      timeout: 2000,
     })
   })
 
@@ -108,7 +120,7 @@ describe("PlanNotesCard", () => {
 
     await user.clear(input())
     await user.type(input(), "   ")
-    await user.click(saveButton())
+    await user.tab()
 
     expect(api.plan).toHaveBeenCalledWith(
       EVENT,
@@ -116,14 +128,11 @@ describe("PlanNotesCard", () => {
     )
   })
 
-  it("discards the draft back to the stored notes", async () => {
-    const { user } = setup(plan(3, { notes: "Beta last" }))
-
-    await user.type(input(), " and Gamma")
-    await user.click(screen.getByTestId("legendary-event-notes-discard"))
-
-    expect(input().value).toBe("Beta last")
-    expect(api.plan).not.toHaveBeenCalled()
+  it("shows the character count only near the limit", async () => {
+    setup(plan(3, { notes: "x".repeat(1900) }))
+    expect(
+      screen.getByTestId("legendary-event-notes-count")
+    ).toBeInTheDocument()
   })
 
   it("keeps the draft and rolls back the plan when the save fails", async () => {
@@ -131,11 +140,24 @@ describe("PlanNotesCard", () => {
     const { user, cached } = setup(plan(3, { notes: "Beta last" }))
 
     await user.type(input(), "!")
-    await user.click(saveButton())
+    await user.tab()
 
     expect(toast.error).toHaveBeenCalledWith("notes.toasts.error")
     expect(cached().notes).toBe("Beta last")
     expect(input().value).toBe("Beta last!")
-    expect(saveButton()).toBeEnabled()
+    await vi.waitFor(() =>
+      expect(status()).toHaveAttribute("data-status", "error")
+    )
+
+    // Leaving the box again tries the same draft again.
+    api.plan.mockReset()
+    api.plan.mockResolvedValue(plan(4, { notes: "Beta last!" }))
+    await user.click(input())
+    await user.tab()
+    await vi.waitFor(() => expect(api.plan).toHaveBeenCalledOnce())
+    expect(api.plan).toHaveBeenCalledWith(
+      EVENT,
+      expect.objectContaining({ notes: "Beta last!" })
+    )
   })
 })

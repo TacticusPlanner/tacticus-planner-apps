@@ -1,6 +1,6 @@
-import { useId, useState } from "react"
+import { useId } from "react"
 import { useTranslation } from "react-i18next"
-import { Button } from "@workspace/ui/components/button"
+import { Check } from "lucide-react"
 import {
   Card,
   CardContent,
@@ -9,39 +9,34 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Spinner } from "@workspace/ui/components/spinner"
 import { Textarea } from "@workspace/ui/components/textarea"
 
-import { MAX_PLAN_NOTES_LENGTH, planNotesChanged } from "../model/plan-notes"
+import { MAX_PLAN_NOTES_LENGTH } from "../model/plan-notes"
 import { usePlanNotes } from "../model/use-plan-notes"
+import { useNotesAutosave } from "../model/use-notes-autosave"
+import type { NotesSaveStatus } from "../model/use-notes-autosave"
 import { numberFormat } from "@/shared/lib"
+import { ErrorAlert } from "@/shared/ui"
+
+/** The character count shows only once the notes come near the limit. */
+const COUNT_FROM = MAX_PLAN_NOTES_LENGTH * 0.9
 
 /**
  * The event's personal notes (signed in): a text box saved with the plan, shown on the event
- * Overview. The draft stays local until Save; Discard returns to the stored notes. A failed save
- * keeps the draft so nothing typed is lost.
+ * Overview. Notes save as they are typed (audit E5); a quiet line says when they are saved, and a
+ * failed save keeps the draft so nothing typed is lost.
  */
 export function PlanNotesCard({ eventId }: { eventId: string }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const { enabled, state, notes, save } = usePlanNotes(eventId)
-  // `null` while not editing: the box then shows the stored notes (and follows a reload).
-  const [draft, setDraft] = useState<string | null>(null)
-  const [saving, setSaving] = useState(false)
+  const { value, status, change, flush } = useNotesAutosave(notes, save)
   const fieldId = useId()
   const hintId = useId()
 
   if (!enabled) return null
-
-  const value = draft ?? notes
-  const dirty = draft !== null && planNotesChanged(notes, draft)
   const number = numberFormat(i18n.language)
-
-  const onSave = async () => {
-    if (draft === null) return
-    setSaving(true)
-    const outcome = await save(draft)
-    setSaving(false)
-    if (outcome !== "error") setDraft(null)
-  }
+  const showCount = value.length >= COUNT_FROM
 
   return (
     <Card data-testid="legendary-event-notes">
@@ -61,61 +56,61 @@ export function PlanNotesCard({ eventId }: { eventId: string }) {
           />
         ) : null}
         {state === "error" ? (
-          <p
-            className="text-sm text-muted-foreground"
-            data-testid="legendary-event-notes-error"
-            role="alert"
-          >
+          <ErrorAlert testId="legendary-event-notes-error">
             {t("notes.loadError")}
-          </p>
+          </ErrorAlert>
         ) : null}
         {state === "ready" ? (
           <>
             <Textarea
               aria-describedby={hintId}
               data-testid="legendary-event-notes-input"
-              disabled={saving}
               id={fieldId}
               maxLength={MAX_PLAN_NOTES_LENGTH}
-              onChange={(event) => setDraft(event.target.value)}
+              onBlur={flush}
+              onChange={(event) => change(event.target.value)}
               placeholder={t("notes.placeholder")}
               value={value}
             />
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs text-muted-foreground" id={hintId}>
-                {dirty ? `${t("notes.unsaved")} · ` : ""}
-                {t("notes.count", {
-                  length: number.format(value.length),
-                  max: number.format(MAX_PLAN_NOTES_LENGTH),
-                })}
-              </p>
-              <div className="flex gap-2">
-                {dirty ? (
-                  <Button
-                    data-testid="legendary-event-notes-discard"
-                    disabled={saving}
-                    onClick={() => setDraft(null)}
-                    size="sm"
-                    type="button"
-                    variant="ghost"
-                  >
-                    {t("notes.discard")}
-                  </Button>
-                ) : null}
-                <Button
-                  data-testid="legendary-event-notes-save"
-                  disabled={!dirty || saving}
-                  onClick={() => void onSave()}
-                  size="sm"
-                  type="button"
-                >
-                  {saving ? t("notes.saving") : t("notes.save")}
-                </Button>
-              </div>
-            </div>
+            <p
+              aria-live="polite"
+              className="flex min-h-5 flex-wrap items-center gap-x-2 text-xs text-muted-foreground"
+              data-status={status}
+              data-testid="legendary-event-notes-status"
+              id={hintId}
+            >
+              <SaveStatus status={status} />
+              {showCount ? (
+                <span data-testid="legendary-event-notes-count">
+                  {t("notes.count", {
+                    length: number.format(value.length),
+                    max: number.format(MAX_PLAN_NOTES_LENGTH),
+                  })}
+                </span>
+              ) : null}
+            </p>
           </>
         ) : null}
       </CardContent>
     </Card>
   )
+}
+
+function SaveStatus({ status }: { status: NotesSaveStatus }) {
+  const { t } = useTranslation("legendaryEvents")
+  if (status === "saving") {
+    return <Spinner aria-label={t("notes.saving")} className="size-icon-sm" />
+  }
+  if (status === "saved") {
+    return (
+      <span className="inline-flex items-center gap-1">
+        <Check aria-hidden="true" className="size-icon-sm" />
+        {t("notes.saved")}
+      </span>
+    )
+  }
+  if (status === "error") {
+    return <span className="text-destructive">{t("notes.notSaved")}</span>
+  }
+  return null
 }

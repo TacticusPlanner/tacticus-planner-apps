@@ -10,7 +10,6 @@ import type {
   LegendaryEvent,
   LegendaryEventLaneId,
 } from "@/entities/legendary-event"
-import { HowToRead } from "@/shared/ui"
 
 import type { ProgressGridViewModel } from "../../../model/legendary-event/legendary-event-page.view-model"
 import { ProgressGrid } from "./progress-grid"
@@ -18,6 +17,7 @@ import { useProgressColumns } from "../../../model/legendary-event/progress/prog
 import { laneMarks } from "../../../model/legendary-event/progress/progress-marks"
 import type { ProgressMarksViewModel } from "../../../model/legendary-event/progress/progress-marks"
 import { LaneProgressHeader, MarksLegend } from "./progress-parts"
+import { HowPointsDisclosure } from "../lane-overview"
 import { ProgressRows } from "./progress-rows"
 import { laneWhatIf } from "../../../model/legendary-event/what-if.view-model"
 import type {
@@ -39,7 +39,7 @@ const LANE_GRID: Record<number, string> = {
  * the maximum, then the battles × objectives grid read from the last sync.
  * `layout` picks the desktop grid or the mobile compact rows. With editable `marks` (signed in, plan
  * loaded) not-cleared cells and incomplete rows carry Maybe clear / Stop here marks, and the marks
- * legend sits beside "how points work". On the mobile rows the marks wait behind an Edit marks
+ * legend opens from an info button beside the heading. On the mobile rows the marks wait behind an Edit marks
  * switch (off on open), so scrolling past the grid can't open a mark menu.
  */
 export function ProgressSection({
@@ -79,12 +79,16 @@ export function ProgressSection({
       data-testid="legendary-event-progress-grid"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2
-          className="text-lg font-semibold"
-          id="legendary-event-progress-title"
-        >
-          {t("progress.title")}
-        </h2>
+        <span className="flex items-center gap-1">
+          <h2
+            className="text-lg font-semibold"
+            id="legendary-event-progress-title"
+          >
+            {t("progress.title")}
+          </h2>
+          {/* The marks legend behind an info button on both forms (audit E15). */}
+          {editable ? <MarksLegend /> : null}
+        </span>
         <div className="flex flex-wrap items-center gap-4">
           {whatIf ? (
             <label
@@ -116,15 +120,8 @@ export function ProgressSection({
           ) : null}
         </div>
       </div>
-      <div className="grid gap-3 md:grid-cols-2 md:items-start">
-        <HowToRead
-          data-testid="progress-how-points"
-          summary={t("progress.howPoints.title")}
-        >
-          {t("progress.howPoints.body")}
-        </HowToRead>
-        {laneMarksOn ? <MarksLegend /> : null}
-      </div>
+      {/* The same "How points work" as the Teams tab (audit X2). */}
+      <HowPointsDisclosure />
       {progressGrid.kind === "loading" ? (
         <div data-testid="progress-loading">
           <span className="sr-only">{t("hub.loading")}</span>

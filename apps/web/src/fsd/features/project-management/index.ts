@@ -8,7 +8,6 @@ export {
 } from "./model/use-event-projects"
 export { orderDefaultFirst } from "./model/order-default-first"
 export { AddGoalsToProjectSheet } from "./ui/add-goals-to-project-sheet"
-export { EventProjectsLine } from "./ui/event-projects-line"
 export { ManageProjectsSheet } from "./ui/manage-projects-sheet"
 export { NewProjectButton } from "./ui/new-project-button"
 export { ProjectList } from "./ui/project-list"

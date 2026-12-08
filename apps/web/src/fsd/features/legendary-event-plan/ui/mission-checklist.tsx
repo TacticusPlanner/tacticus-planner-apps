@@ -203,7 +203,7 @@ function MissionRow({
         <span
           className={cn(
             "min-w-0 flex-1 leading-snug",
-            state === "done" && "line-through"
+            state === "done" && "text-muted-foreground"
           )}
         >
           {label}

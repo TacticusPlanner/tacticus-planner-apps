@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { formatShortDate } from "@/shared/lib"
+import { formatEventCountdown, formatShortDate } from "@/shared/lib"
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
 import { lysanderEvent, utharEvent } from "@/test/fixtures/legendary-events"
 
@@ -47,7 +47,9 @@ function legendaryEventsChildren(items: ReturnType<typeof useNavItems>) {
   return items.find((item) => item.path === "/legendary-events")?.children
 }
 
-const localDate = (iso: string) => formatShortDate(iso, "en")
+const localDate = (iso: string) => formatShortDate(iso, "en", NOW)
+const countdown = (iso: string, nowMs: number) =>
+  formatEventCountdown(Date.parse(iso), nowMs, "en")
 
 const STATIC_CHILDREN = [
   "/legendary-events",
@@ -91,7 +93,7 @@ describe("useNavItems", () => {
     expect(children?.[3]).toMatchObject({
       label: "Lysander",
       // The run's end, in the device timezone like the page.
-      description: `Active Legendary Event with your synced progress · Ends ${localDate("2026-09-06T00:00:00Z")}`,
+      description: `Ends ${localDate("2026-09-06T00:00:00Z")} · in ${countdown("2026-09-06T00:00:00Z", NOW)}`,
       iconSrc: expect.stringContaining("astar_lysander"),
     })
   })
@@ -125,7 +127,7 @@ describe("useNavItems", () => {
     ])
     expect(children?.[3]).toMatchObject({
       label: "Lysander",
-      description: `Upcoming Legendary Event · Starts ${localDate("2026-08-30T00:00:00Z")}`,
+      description: `Starts ${localDate("2026-08-30T00:00:00Z")} · in ${countdown("2026-08-30T00:00:00Z", Date.parse("2026-08-01T00:00:00Z"))}`,
     })
     expect(children?.[4]).toMatchObject({
       label: "Uthar",

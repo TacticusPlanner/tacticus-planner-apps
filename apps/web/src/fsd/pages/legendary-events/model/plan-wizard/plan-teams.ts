@@ -118,7 +118,7 @@ function depthOn(
  * The depth a draft team reaches on the synced roster when the ticked upgrades deepen it (row 15),
  * else null. The wizard's per-run depth counts the upgrades ready before each run, while the event
  * board and the Teams tab read the synced roster, so the Teams step names the synced depth
- * (Lysander: "γ · No Bolter" 14 of 18 with Snotflogga's Diamond III, 13 now, which the board shows
+ * (Lysander: "Gamma · No Bolter" 14 of 18 with Snotflogga's Diamond III, 13 now, which the board shows
  * as battle 14 out of reach). Read on the first plan run the upgrades deepen it; null as well when
  * the user set the team's depth.
  */

@@ -541,6 +541,6 @@ describe("LastRunCard", () => {
       screen
         .getAllByTestId("last-run-team")
         .map((team) => team.querySelector("span")?.textContent)
-    ).toEqual(["α · Max 2 hits · Melee", "Melee"])
+    ).toEqual(["Alpha · Max 2 hits · Melee", "Melee"])
   })
 })

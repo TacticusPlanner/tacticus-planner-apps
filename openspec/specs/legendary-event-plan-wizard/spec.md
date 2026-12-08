@@ -29,7 +29,7 @@ For signed-in users on an event that is active or upcoming, the event header row
 
 ### Requirement: Five steps with a preview before anything is written
 
-The wizard SHALL have five steps in order, each reachable by Next and Back and, once visited, from the stepper or step chips: **Target**, **Upgrades**, **Teams**, **Runs and tokens**, **Review and create**. Nothing SHALL be written until Create. Changing an earlier step SHALL recompute later steps and keep the user's edits where they still apply. Leaving the page with edits SHALL ask first. Each step's content is defined by its own requirement below.
+The wizard SHALL have five steps in order, each reachable by Next and Back and, once visited, from the desktop stepper: **Target**, **Upgrades**, **Teams**, **Runs and tokens**, **Review and create**. Nothing SHALL be written until Create. Changing an earlier step SHALL recompute later steps and keep the user's edits where they still apply. Leaving the page with edits SHALL ask first. Each step's content is defined by its own requirement below.
 
 #### Scenario: Nothing written before Create
 
@@ -83,7 +83,7 @@ Review SHALL offer the destination project (`project-event-target`). Create SHAL
 
 ### Requirement: Wizard layouts
 
-At or above 768px the wizard SHALL show a vertical stepper on the left, the step content in the middle, the plan summary as a right rail from 1536px (below that, a line above the content), the target cards in as many columns as the content width fits, and Back / Next in a footer that stays visible. Below 768px it SHALL show a step header with chips for visited steps and a progress bar, the plan summary as a sticky strip under it, and a sticky Back / Next bar above the bottom navigation. Nothing SHALL scroll horizontally.
+The wizard SHALL NOT repeat the page title: "Plan <event>" heads the desktop stepper, and the step's heading is the first heading of the content. At or above 768px the wizard SHALL show a vertical stepper on the left (the current step in the primary selection style), the step content in the middle, the plan summary as a right rail from 1536px (below that, a line above the content), the target cards in as many columns as the content width fits, and Back / Next in a footer that stays visible. Below 768px it SHALL show one progress line ("Step N of 5 · <step name>") with a thin progress bar and no step chips, hide the app's bottom navigation while the wizard is open, and show one sticky bar at the bottom of the screen holding Back, the plan summary (a button that opens it in a sheet) and Next / Create. Lanes on the Teams step are picked with the event page's lane control (an Alpha / Beta / Gamma segmented control) below 1024px. Nothing SHALL scroll horizontally.
 
 #### Scenario: Desktop layout
 
@@ -98,18 +98,12 @@ At or above 768px the wizard SHALL show a vertical stepper on the left, the step
 #### Scenario: Mobile layout
 
 - **WHEN** the wizard renders below 768px
-- **THEN** a header shows "Step N of 5 · <step name>" with chips for visited steps and a progress bar, the plan summary is a strip under it, lanes on the Teams step are tabs, and Back / Next sit in a sticky bar above the bottom navigation; nothing scrolls horizontally
+- **THEN** one line reads "Step N of 5 · <step name>" over a progress bar, the app's bottom navigation is hidden, and one bar at the bottom holds Back, the plan summary and Next; nothing scrolls horizontally
 
-#### Scenario: Mobile footer above the bottom navigation
+#### Scenario: Mobile summary sheet
 
-- **WHEN** the wizard renders at 390px and the user scrolls the Target step
-- **THEN** Back / Next stay visible directly above the bottom navigation, and nothing scrolls horizontally
-
-#### Scenario: Mobile step chips
-
-- **GIVEN** the user has visited Target, Upgrades and Teams below 768px
-- **WHEN** they tap the Upgrades chip
-- **THEN** the wizard shows Upgrades, and the Runs and Review chips are not tappable
+- **WHEN** the user taps the summary in the bottom bar below 768px
+- **THEN** a sheet shows the target, its verdict, the spare or short points, the goals and the team changes, with the Too ambitious warning and Change target when the target is out of reach
 
 ### Requirement: Wizard data states are distinct
 
@@ -129,7 +123,7 @@ While the reads load, the page SHALL show its skeleton. Signed out, it SHALL ask
 
 ### Requirement: Wizard tour and analytics
 
-The wizard SHALL have a page tour on desktop (stepper, run picker, target cards, Assumptions panel, plan summary rail, footer) and on mobile (step header and chips, run picker, target cards, Assumptions panel, summary strip, bottom bar), localized in en/de/es/fr. The run picker step SHALL be skipped when the plan plays one run. It SHALL report analytics for opening the wizard (with the entry point), an explicit target choice (with its verdict), and creating a plan (with goal and team counts). The wizard's token plan and forecast SHALL NOT report the event page's expand events.
+The wizard SHALL have a page tour on desktop (stepper, run picker, target cards, Assumptions panel, plan summary rail, footer) and on mobile (progress line, run picker, target cards, Assumptions panel, the summary in the bottom bar, the bottom bar), localized in en/de/es/fr. The run picker step SHALL be skipped when the plan plays one run. It SHALL report analytics for opening the wizard (with the entry point), an explicit target choice (with its verdict), and creating a plan (with goal and team counts). The wizard's token plan and forecast SHALL NOT report the event page's expand events.
 
 #### Scenario: Tour on mobile
 
@@ -235,13 +229,13 @@ Until the user chooses a target (or `?target=` names one), the chosen target SHA
 
 ### Requirement: Plan summary on every step
 
-Every step SHALL show a plan summary: the target and its verdict, "ceiling X of Y needed" or "+Z spare", the goals to create and the team changes (+created / −removed). A Too ambitious target SHALL show its warning there with a **Change target** link, in place of a separate banner.
+Every step SHALL show a plan summary: the target and its verdict, "Z points spare" ("Z points spare after upgrades" with ticked upgrades) or "Z points short", the goals to create ("N goals") and the team changes ("N new teams · M removed"). A Too ambitious target SHALL show its warning there with a **Change target** link, in place of a separate banner.
 
 #### Scenario: Summary follows the ticks
 
 - **GIVEN** Unlock (10,000 points) with three ticked recommendations bringing the ceiling to 10,450
 - **WHEN** the user unticks the third one (ceiling back to 9,100)
-- **THEN** the summary changes from "+450 spare" to "ceiling 9,100 of 10,000 needed" and the goals count drops by one
+- **THEN** the summary changes from "450 points spare after upgrades" to "900 points short" and the goals count drops by one
 
 ### Requirement: Upgrades step groups by run with quick actions
 
@@ -255,7 +249,7 @@ Recommendations SHALL be grouped by the first run they help ("Ready for run N"),
 
 ### Requirement: Teams step undoes, edits and adds teams
 
-Each removed team SHALL stay listed, struck through, with its own **Undo**; **Restore all** SHALL restore every removed team. **Edit** SHALL open the team editor on the draft team, and **Create a team** SHALL add a team to the lane. Depth per run SHALL show as battles cleared out of the lane's battles. Keep / Replace SHALL show the number of the user's teams and of generated teams. On desktop at or above 1024px the lanes SHALL sit side by side; below 768px they stay tabs.
+Each removed team SHALL stay listed, struck through, with its own **Undo**; **Restore all** SHALL restore every removed team. **Edit** SHALL open the team editor on the draft team, Depth per run SHALL show as battles cleared out of the lane's battles. Keep / Replace SHALL show the number of the user's teams and of generated teams as a count badge after the label. **Create team** SHALL add a team to the lane. On desktop at or above 1024px the lanes SHALL sit side by side; below that one lane shows at a time, picked with an Alpha / Beta / Gamma segmented control.
 
 #### Scenario: Undo one removal
 
@@ -267,7 +261,7 @@ Each removed team SHALL stay listed, struck through, with its own **Undo**; **Re
 
 - **GIVEN** the user's stored team "Melee" in Alpha
 - **WHEN** they edit it to swap one member and reach Review
-- **THEN** Review lists "Update 'Melee' in Alpha" and Create sends an update for it, not a removal and a creation
+- **THEN** Review lists "Update Melee in Alpha" and Create sends an update for it, not a removal and a creation
 
 ### Requirement: Runs and tokens step shows its content
 
@@ -287,7 +281,7 @@ Review SHALL have a heading and three cards, Goals, Teams and Run inputs, each s
 
 - **GIVEN** Replace my teams removes the user's "Melee" and "Psykers" from Alpha and the plan creates 4 goals and 3 teams
 - **WHEN** Review renders
-- **THEN** it lists "Remove 'Melee' from Alpha" and "Remove 'Psykers' from Alpha" in destructive styling, and the button reads "Create 4 goals and 3 teams"
+- **THEN** it lists "Remove Melee from Alpha" and "Remove Psykers from Alpha" in destructive styling, and the button reads "Create 4 goals and 3 teams"
 
 ### Requirement: Wizard step is kept in the URL
 
@@ -340,7 +334,7 @@ The Teams step counts each team's depth per plan run on that run's projected ros
 #### Scenario: A ticked upgrade deepens a generated team
 
 - **GIVEN** Lysander's 5 stars target with Snotflogga's Diamond III ticked, ready before run 2
-- **WHEN** the Teams step shows "γ · No Bolter" at 14 of 18 battles
+- **WHEN** the Teams step shows "Gamma · No Bolter" at 14 of 18 battles
 - **THEN** the team says "13 with your roster today: the ticked upgrades add the rest", matching the event board's battle 14 out of reach
 
 #### Scenario: No line without a deeper plan depth

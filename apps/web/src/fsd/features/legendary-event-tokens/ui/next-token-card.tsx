@@ -40,6 +40,7 @@ import { TokenObjectives } from "./token-objectives"
 import { TokenMissionsPopover, TokenTeamPopover } from "./token-popovers"
 import { UpNextTable } from "./up-next-table"
 import { hasNode, numberFormat } from "@/shared/lib"
+import { EmptyState } from "@/shared/ui"
 
 export type MarkTokenHandler = (
   laneId: LegendaryEventLaneId,
@@ -496,22 +497,34 @@ function NextTokenEmptyNote({
             points: numberFormat(i18n.language).format(empty.points),
             lane,
           })
+  // An empty state with one way forward (audit E17), not a bare link.
   return (
-    <Button
-      className="h-auto px-0 text-left whitespace-normal"
-      data-lane={empty.laneId}
-      data-testid={`next-token-${empty.kind}`}
-      onClick={() =>
-        onOpenTeams(
-          empty.laneId,
-          empty.kind === "noDepth" ? empty.teamId : undefined
-        )
+    <EmptyState
+      // Inside the card already: no second (dashed) box around it.
+      className="border-0 py-6"
+      actions={
+        <Button
+          data-lane={empty.laneId}
+          data-testid={`next-token-${empty.kind}`}
+          onClick={() =>
+            onOpenTeams(
+              empty.laneId,
+              empty.kind === "noDepth" ? empty.teamId : undefined
+            )
+          }
+          type="button"
+          variant="outline"
+        >
+          {empty.kind === "noTeams"
+            ? t("teams.add")
+            : empty.kind === "noDepth"
+              ? t("tokenPlan.nextToken.openTeam")
+              : t("tokenPlan.nextToken.openTeams")}
+        </Button>
       }
-      type="button"
-      variant="link"
-    >
-      {text}
-    </Button>
+      description={text}
+      testId="next-token-empty"
+    />
   )
 }
 

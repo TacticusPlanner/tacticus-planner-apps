@@ -21,7 +21,7 @@ import type { TeamsViewModel } from "../teams/teams-section"
 import { ShareImageCard } from "./share-image-card"
 import type { ShareImageParts } from "./share-image-card"
 
-interface ShareImageSource {
+export interface ShareImageSource {
   event: LegendaryEvent
   /** The event's display name. */
   name: string
@@ -30,38 +30,23 @@ interface ShareImageSource {
 }
 
 /**
- * The event page's Share image button and its dialog (spec: legendary-event-share-image): a
- * preview of the share image with switches for its progress and teams, then Share (where the
- * browser's share sheet takes image files), Copy image (where the clipboard takes images) and
- * Download. The dialog reads its data only while open.
+ * The event page's Share image dialog (spec: legendary-event-share-image), opened from the event's
+ * More actions menu: a preview of the share image with switches for its progress and teams, then
+ * Share (where the browser's share sheet takes image files), Copy image (where the clipboard takes
+ * images) and Download. It reads its data only while open.
  */
-export function ShareImageButton(props: ShareImageSource) {
-  const { t } = useTranslation("legendaryEvents")
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <Button
-        data-testid="legendary-event-share-image"
-        onClick={() => setOpen(true)}
-        variant="outline"
-      >
-        <Share2 data-icon="inline-start" />
-        {t("share.button")}
-      </Button>
-      {open ? (
-        <ShareImageDialog {...props} onClose={() => setOpen(false)} />
-      ) : null}
-    </>
-  )
-}
-
-function ShareImageDialog({
+export function ShareImageDialog({
   event,
   name,
   progressGrid,
   teams,
   onClose,
-}: ShareImageSource & { onClose: () => void }) {
+  onCloseAutoFocus,
+}: ShareImageSource & {
+  onClose: () => void
+  /** Where focus goes on close, when the control that opened it is gone (a menu item). */
+  onCloseAutoFocus?: (event: Event) => void
+}) {
   const { t } = useTranslation("legendaryEvents")
   const share = useShareImage({ event, progressGrid, teams })
   // What the player switched off; a part shows while it has data and is not switched off.
@@ -92,6 +77,7 @@ function ShareImageDialog({
   return (
     <ResponsiveDialog
       data-testid="share-image-dialog"
+      onCloseAutoFocus={onCloseAutoFocus}
       onOpenChange={(next) => {
         if (!next) onClose()
       }}

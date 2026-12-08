@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next"
+import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import {
@@ -65,9 +66,10 @@ export function ClearDepthField({
         {display.kind === "estimate" ? (
           <Tooltip>
             <TooltipTrigger asChild>
-              <span
-                className="rounded-full border border-dashed px-1.5 text-xs text-muted-foreground"
+              <Badge
+                className="border-dashed text-muted-foreground"
                 data-testid={`${testId}-estimated`}
+                variant="outline"
               >
                 {t("estimates.estimated")}
                 {display.estimate.calibrated ? null : (
@@ -75,7 +77,7 @@ export function ClearDepthField({
                     {` · ${t("estimates.uncalibrated")}`}
                   </span>
                 )}
-              </span>
+              </Badge>
             </TooltipTrigger>
             <TooltipContent>
               {display.estimate.calibrated

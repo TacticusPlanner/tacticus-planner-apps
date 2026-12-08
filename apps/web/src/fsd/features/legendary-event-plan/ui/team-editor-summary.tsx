@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next"
+import { Badge } from "@workspace/ui/components/badge"
 import { Check } from "lucide-react"
 
 import { MIN_TEAM_MEMBERS, useObjectiveLabel } from "@/entities/legendary-event"
@@ -41,13 +42,15 @@ export function TeamEditorSummary({
   return (
     <div
       aria-label={t("teams.editor.footer.summary")}
-      className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-sm"
+      // One line on phones, scrolling sideways when it doesn't fit (audit D1).
+      className="flex min-w-0 items-center gap-x-3 gap-y-1.5 text-sm max-md:overflow-x-auto md:flex-wrap"
       data-testid="team-editor-summary"
       role="group"
     >
-      <span
-        className="rounded-full border px-2 py-0.5 font-semibold tabular-nums"
+      <Badge
+        className="shrink-0 tabular-nums"
         data-testid="team-editor-summary-count"
+        variant="outline"
       >
         {needsMembers
           ? t("teams.picker.countBelowMinimum", {
@@ -57,14 +60,14 @@ export function TeamEditorSummary({
           : t("teams.picker.count", {
               members: memberCount,
             })}
-      </span>
+      </Badge>
       <ul
         aria-label={t("teams.editor.coverage")}
-        className="flex min-w-0 flex-wrap items-center gap-1"
+        className="flex min-w-0 shrink-0 items-center gap-1 md:flex-wrap"
         data-testid="team-editor-summary-coverage"
       >
         {checkedObjectives.length === 0 ? (
-          <li className="text-xs text-muted-foreground">
+          <li className="text-xs whitespace-nowrap text-muted-foreground">
             {t("teams.editor.footer.noCoverage")}
           </li>
         ) : (
@@ -74,36 +77,41 @@ export function TeamEditorSummary({
               clearedThrough !== null &&
               clearedIndexes.includes(objective.index)
             return (
-              <li
-                className="flex items-center gap-1 rounded-full border border-primary/60 bg-primary/10 py-0.5 pr-2 pl-1 text-xs"
-                data-cleared={cleared ? "true" : undefined}
-                data-index={objective.index}
-                data-testid="team-editor-summary-objective"
+              <Badge
+                asChild
+                className="border-primary/60 bg-primary/10"
                 key={objective.index}
+                variant="outline"
               >
-                <ObjectiveIcon className="size-icon-sm" icon={icon} />
-                <span data-testid="team-editor-summary-objective-label">
-                  {label}
-                </span>
-                {cleared ? (
-                  <>
-                    <Check
-                      aria-hidden
-                      className="size-icon-sm shrink-0 text-muted-foreground"
-                      data-testid="team-editor-summary-objective-cleared"
-                    />
-                    <span className="sr-only">
-                      {t("teams.clearedThrough", { battle: clearedThrough })}
-                    </span>
-                  </>
-                ) : null}
-              </li>
+                <li
+                  data-cleared={cleared ? "true" : undefined}
+                  data-index={objective.index}
+                  data-testid="team-editor-summary-objective"
+                >
+                  <ObjectiveIcon className="size-icon-sm" icon={icon} />
+                  <span data-testid="team-editor-summary-objective-label">
+                    {label}
+                  </span>
+                  {cleared ? (
+                    <>
+                      <Check
+                        aria-hidden
+                        className="size-icon-sm shrink-0 text-muted-foreground"
+                        data-testid="team-editor-summary-objective-cleared"
+                      />
+                      <span className="sr-only">
+                        {t("teams.clearedThrough", { battle: clearedThrough })}
+                      </span>
+                    </>
+                  ) : null}
+                </li>
+              </Badge>
             )
           })
         )}
       </ul>
       <span
-        className="text-xs text-muted-foreground tabular-nums"
+        className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums"
         data-estimated={depth.kind === "estimate" ? "true" : undefined}
         data-testid="team-editor-summary-depth"
       >
@@ -118,7 +126,9 @@ export function TeamEditorSummary({
       </span>
       {needsMembers ? (
         <p
-          className="w-full text-sm text-muted-foreground"
+          // On phones the count badge already says "at least 3"; the sentence stays for screen
+          // readers (Save is described by it).
+          className="w-full text-sm text-muted-foreground max-md:sr-only"
           data-testid="team-editor-needs-members"
           id={needsMembersId}
         >

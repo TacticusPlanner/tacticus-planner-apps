@@ -125,18 +125,28 @@ function LaneSummaryRow({
       <span className="flex min-w-0 flex-1 flex-col gap-1" id={figuresId}>
         {progress ? (
           <>
-            <span className="flex items-baseline justify-between gap-2 text-sm">
+            <span
+              className="text-sm font-medium tabular-nums"
+              data-testid="lane-summary-points"
+            >
+              {t("progress.laneTotal", {
+                earned: number.format(progress.pointsEarned),
+                max: number.format(progress.maxPoints),
+              })}
+            </span>
+            {/* Points on their own line, the battle count beside the bar, so neither wraps on a
+                phone (audit E7). */}
+            <span className="flex min-w-0 items-center gap-2">
+              <Progress
+                aria-hidden="true"
+                className="min-w-0 flex-1"
+                data-testid="lane-summary-bar"
+                indicatorClassName="bg-(--event-legendary)"
+                max={100}
+                value={percent}
+              />
               <span
-                className="font-medium tabular-nums"
-                data-testid="lane-summary-points"
-              >
-                {t("progress.laneTotal", {
-                  earned: number.format(progress.pointsEarned),
-                  max: number.format(progress.maxPoints),
-                })}
-              </span>
-              <span
-                className="text-muted-foreground tabular-nums"
+                className="shrink-0 text-sm whitespace-nowrap text-muted-foreground tabular-nums"
                 data-testid="lane-summary-battles"
               >
                 {progress.status === "noLane"
@@ -147,17 +157,10 @@ function LaneSummaryRow({
                     })}
               </span>
             </span>
-            <Progress
-              aria-hidden="true"
-              data-testid="lane-summary-bar"
-              indicatorClassName="bg-(--event-legendary)"
-              max={100}
-              value={percent}
-            />
             <LaneObjectivesLine objectives={objectives} progress={progress} />
             {potential?.kind === "ready" ? (
               <span
-                className="text-xs text-muted-foreground"
+                className="text-sm text-muted-foreground"
                 data-testid="lane-summary-roster-reach"
               >
                 {potential.potential.defeatAllDepth === 0

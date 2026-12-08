@@ -9,6 +9,7 @@ import type {
   LegendaryEventLaneId,
 } from "@/entities/legendary-event"
 import {
+  ErrorAlert,
   ResponsiveDialog,
   ResponsiveDialogBody,
   ResponsiveDialogFooter,
@@ -18,13 +19,12 @@ import {
 
 import { adjacentBattle } from "../../../model/legendary-event/battles/battle-info-target"
 import type { BattleInfoTarget } from "../../../model/legendary-event/battles/battle-info-target"
-import { BattlePreview } from "./battles-section"
+import { BattlePreview } from "./battle-preview"
 import type { BattlesViewModel } from "../../../model/legendary-event/battles/battles.view-model"
 
 /**
  * The battle info dialog, opened from a Token plan row, the Next token card or its next tokens:
- * that one battle's header, map and waves, from the same `lre-battles` read as the Plan tab's
- * Battles section. Previous / Next step through the lane's battles; on mobile a Close button sits
+ * that one battle's header, map and waves, from the page's `lre-battles` read. Previous / Next step through the lane's battles; on mobile a Close button sits
  * at the bottom beside them.
  */
 export function BattleInfoDialog({
@@ -83,12 +83,13 @@ export function BattleInfoDialog({
             retryNpcs={state.retryNpcs}
           />
         ) : state?.kind === "error" ? (
-          <div className="flex flex-col items-start gap-2">
-            <p className="text-sm text-destructive">{t("battles.error")}</p>
-            <Button onClick={state.retry} variant="outline">
-              {t("hub.retry")}
-            </Button>
-          </div>
+          <ErrorAlert
+            onRetry={state.retry}
+            retryLabel={t("hub.retry")}
+            testId="battle-info-error"
+          >
+            {t("battles.error")}
+          </ErrorAlert>
         ) : state === undefined || state.kind === "loading" ? (
           <div data-testid="battle-info-loading">
             <span className="sr-only">{t("battles.loading")}</span>

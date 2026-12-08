@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from "react"
 import {
   MemoryRouter,
   Route,
@@ -93,36 +92,6 @@ async function seedCatalog({
 }
 const seedProgress = (progress: unknown) =>
   seedPlayerData({ "lre-progress": [progress] })
-// While held, the battles read reports loading: a real IndexedDB read cannot be paused.
-const battlesHold = vi.hoisted(() => {
-  let held = false
-  const listeners = new Set<() => void>()
-  return {
-    held: () => held,
-    set(value: boolean) {
-      held = value
-      listeners.forEach((listener) => listener())
-    },
-    subscribe(listener: () => void) {
-      listeners.add(listener)
-      return () => {
-        listeners.delete(listener)
-      }
-    },
-  }
-})
-vi.mock("@/entities/legendary-event", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("@/entities/legendary-event")>()
-  return {
-    ...actual,
-    useLegendaryEventBattles: (eventId: string) => {
-      const held = useSyncExternalStore(battlesHold.subscribe, battlesHold.held)
-      const read = actual.useLegendaryEventBattles(eventId)
-      return held ? { status: "loading" as const, retry: read.retry } : read
-    },
-  }
-})
 // A synced Lysander entry with Alpha's first battle cleared, so the lane tabs render the grid.
 const lysanderProgress = {
   id: "astarLysander",
@@ -299,15 +268,6 @@ const showOnlyLane = (lane: string) => {
       switchLane(other)
   }
 }
-// Plan's Battles lane dropdown.
-const pickBattlesLane = (lane: string) => {
-  fireEvent.click(screen.getByTestId("battles-lane-select"))
-  fireEvent.click(
-    screen.getByRole("option", {
-      name: lane.charAt(0).toUpperCase() + lane.slice(1),
-    })
-  )
-}
 const selectedTab = () =>
   within(screen.getByTestId("legendary-event-tab-list")).getByRole("tab", {
     selected: true,
@@ -359,7 +319,6 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     await seedCatalog()
     await seedPlayerData({ characters: roster })
     reads = spyOnIndexedDbReads()
-    battlesHold.set(false)
     writePreference(
       storedPreference("legendaryEvents", "eventBoardLanes"),
       undefined
@@ -384,20 +343,15 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     vi.unstubAllGlobals()
   })
 
-  it("opens an active event on Current run: the countdown, the strip, Run status, progress grid", async () => {
+  it("opens an active event on Current run: one action row, the tabs, Next token, the run status line, progress grid", async () => {
     renderPage("/legendary-events/astarLysander")
     const page = await screen.findByTestId("legendary-event-page")
 
-    // The page header names the event, its lifecycle and date; the row above the tabs adds only
-    // the countdown, so it shows on every tab without repeating them.
+    // The page header (shell) names the event and carries the countdown; the page itself has one
+    // action row above the tabs and no header block of its own (audit E1, E3).
     expect(screen.queryByTestId("legendary-event-title")).toBeNull()
-    expect(screen.queryByTestId("legendary-event-lifecycle")).toBeNull()
-    expect(screen.queryByTestId("event-timing-line")).toBeNull()
-    expect(
-      within(screen.getByTestId("legendary-event-header")).getByTestId(
-        "event-timing"
-      )
-    ).toHaveTextContent(/^Ends in \d+ days?$/)
+    expect(screen.queryByTestId("legendary-event-header")).toBeNull()
+    expect(screen.queryByTestId("event-timing")).toBeNull()
     expect(selectedTab()).toHaveTextContent("Current run")
     expect(
       within(screen.getByTestId("legendary-event-tab-list"))
@@ -406,24 +360,32 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     ).toEqual(["Overview", "Teams", "Plan", "Current run"])
     await runReady()
     const tabs = screen.getByTestId("legendary-event-tabs")
-    const runStatus = screen.getByTestId("legendary-event-run-status")
-    const grid = screen.getByTestId("legendary-event-progress-grid")
-    expect(page).toContainElement(runStatus)
+    const actions = screen.getByTestId("legendary-event-actions")
     const disclaimer = screen.getByTestId(
       "legendary-event-estimates-disclaimer"
     )
-    expect(disclaimer).toHaveTextContent(/raw power/i)
-    expect(follows(tabs, disclaimer)).toBe(true)
-    expect(follows(disclaimer, runStatus)).toBe(true)
+    // The estimates note sits in the action row behind a labelled info button (audit E4).
+    expect(disclaimer).toHaveAccessibleName("About estimates")
+    expect(follows(disclaimer, actions)).toBe(true)
+    expect(follows(actions, tabs)).toBe(true)
+    const runStatus = screen.getByTestId("legendary-event-run-status-line")
+    const grid = screen.getByTestId("legendary-event-progress-grid")
+    expect(page).toContainElement(runStatus)
+    expect(follows(tabs, runStatus)).toBe(true)
     expect(follows(runStatus, grid)).toBe(true)
     expect(lanesOf("progress-lane")).toEqual(["alpha", "beta", "gamma"])
     // The other tabs' sections do not render on the run tab.
     expect(screen.queryByTestId("legendary-event-lane-summary")).toBeNull()
     expect(screen.queryByTestId("legendary-event-board")).toBeNull()
     expect(screen.queryByTestId("legendary-event-token-plan")).toBeNull()
-    expect(screen.queryByTestId("legendary-event-battles")).toBeNull()
+    expect(screen.queryByTestId("legendary-event-run-status")).toBeNull()
+    // Run status opens Overview, where the full card is.
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: "Open run status" }))
+    })
+    expect(selectedTab()).toHaveTextContent("Overview")
     // No synced entry for this event in this test's chunk.
-    expect(screen.getByTestId("run-status-no-entry")).toBeInTheDocument()
+    expect(await screen.findByTestId("run-status-no-entry")).toBeInTheDocument()
   })
 
   it("opens an upcoming event on Overview, with the lane summary and a Next run tab", async () => {
@@ -537,39 +499,19 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     expect(laneSwitch("beta")).toHaveAttribute("aria-pressed", "true")
   })
 
-  it("shows Plan's Run forecast, every lane's Upgrade impact (the Token plan, empty here, between), then one lane's Battles", async () => {
+  it("shows one empty state on Plan while the event has no teams", async () => {
     renderPage("/legendary-events/astarLysander")
     await runReady()
-    showOnlyLane("beta")
 
     act(() => selectTab("plan"))
-    expect(screen.getByTestId("legendary-event-plan-tab")).toBeInTheDocument()
-    // Plan has no lane toggles: Battles picks its lane in the battle row.
-    expect(screen.queryByTestId("legendary-event-lane-switches")).toBeNull()
-    expect(lanesOf("legendary-event-battles-section")).toEqual(["alpha"])
+    const empty = screen.getByTestId("plan-tab-empty")
+    expect(empty).toHaveTextContent("No teams yet")
+    // Plan this event is in the action row above the tabs, so the empty state has no copy of it.
+    expect(within(empty).queryByRole("link")).toBeNull()
+    expect(screen.queryByTestId("legendary-event-run-forecast")).toBeNull()
     expect(
-      screen.getAllByTestId("legendary-event-battles").map((h) => h.textContent)
-    ).toEqual(["Battles"])
-    const impacts = await screen.findAllByTestId(
-      "legendary-event-upgrade-impact-section"
-    )
-    expect(impacts.map((section) => section.dataset.lane)).toEqual([
-      "alpha",
-      "beta",
-      "gamma",
-    ])
-    expect(
-      follows(screen.getByTestId("legendary-event-run-forecast"), impacts[0]!)
-    ).toBe(true)
-    expect(
-      follows(impacts[2]!, screen.getAllByTestId("legendary-event-battles")[0]!)
-    ).toBe(true)
-    // No served battle in this test's catalog.
-    expect(await screen.findAllByTestId("battles-empty")).toHaveLength(1)
-
-    pickBattlesLane("gamma")
-    expect(lanesOf("legendary-event-battles-section")).toEqual(["gamma"])
-    expect(screen.queryByTestId("legendary-event-next-token")).toBeNull()
+      screen.queryByTestId("legendary-event-upgrade-impact-section")
+    ).toBeNull()
   })
 
   it("keeps the shown lanes across tabs and page views", async () => {
@@ -669,84 +611,6 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       })
 
       expect(await screen.findByTestId("home")).toBeInTheDocument()
-    })
-  })
-
-  describe("battles", () => {
-    const sectionOf = (lane: string) =>
-      within(
-        screen
-          .getAllByTestId("legendary-event-battles-section")
-          .find((section) => section.dataset.lane === lane)!
-      )
-    const battleTitle = (lane: string) =>
-      sectionOf(lane).getByTestId("battle-title").textContent
-    const pickBattle = (lane: string, number: number) =>
-      fireEvent.click(
-        sectionOf(lane).getAllByTestId("battle-selector-item")[number - 1]!
-      )
-
-    it("keeps each lane's battle selection while the lane is switched, starting on battle 1 without progress", async () => {
-      await seedCatalog({ battles: lysanderBattles })
-      renderPage("/legendary-events/astarLysander")
-      await runReady()
-
-      act(() => selectTab("plan"))
-      await screen.findByTestId("battle-preview")
-      expect(battleTitle("alpha")).toBe("Battle 1")
-      expect(
-        sectionOf("alpha").getAllByTestId("battle-selector-item")
-      ).toHaveLength(18)
-      expect(sectionOf("alpha").getByTestId("battle-power")).toHaveTextContent(
-        "994"
-      )
-      expect(
-        sectionOf("alpha").getByTestId("battle-map-image")
-      ).toHaveAttribute("alt", "Map of Alpha battle 1")
-      act(() => {
-        pickBattle("alpha", 12)
-      })
-      expect(battleTitle("alpha")).toBe("Battle 12")
-
-      pickBattlesLane("beta")
-      expect(battleTitle("beta")).toBe("Battle 1")
-      act(() => {
-        pickBattle("beta", 3)
-      })
-
-      pickBattlesLane("alpha")
-      expect(battleTitle("alpha")).toBe("Battle 12")
-      pickBattlesLane("beta")
-      expect(battleTitle("beta")).toBe("Battle 3")
-    })
-
-    it("shows a skeleton and no selector while the battles read is pending", async () => {
-      battlesHold.set(true)
-      renderPage("/legendary-events/astarLysander")
-      await runReady()
-
-      act(() => selectTab("plan"))
-      expect(screen.getAllByTestId("battles-loading")).toHaveLength(1)
-      expect(screen.getByTestId("battles-lane-select")).toBeInTheDocument()
-      expect(screen.queryByTestId("battle-selector")).toBeNull()
-    })
-
-    it("shows an error with Retry that re-runs the read, keeping the lane dropdown", async () => {
-      reads.fail("lre-battles")
-      renderPage("/legendary-events/astarLysander")
-      await runReady()
-
-      act(() => selectTab("plan"))
-      const error = await screen.findByTestId("battles-error")
-      expect(screen.getByTestId("battles-lane-select")).toBeInTheDocument()
-
-      // Served while the read still fails: only Retry reads them.
-      await seedCatalog({ battles: lysanderBattles })
-      expect(screen.getByTestId("battles-error")).toBeInTheDocument()
-      reads.fail(false)
-      fireEvent.click(within(error).getByRole("button", { name: "Retry" }))
-      await screen.findByTestId("battle-preview")
-      expect(battleTitle("alpha")).toBe("Battle 1")
     })
   })
 
@@ -952,7 +816,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       const editor = await screen.findByTestId("team-editor")
       expect(
         within(editor).getByRole("heading", { level: 2 })
-      ).toHaveTextContent("Add a team to Gamma")
+      ).toHaveTextContent("Create team on Gamma")
       expect(editorMembers()).toEqual(["bloodDante"])
       expect(
         screen.getByTestId("legendary-event-teams-tab")
@@ -971,7 +835,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       const editor = await screen.findByTestId("team-editor")
       expect(
         within(editor).getByRole("heading", { level: 2 })
-      ).toHaveTextContent("Add a team to Alpha")
+      ).toHaveTextContent("Create team on Alpha")
       expect(editorMembers()).toEqual(["bloodDante"])
       expect(
         within(editor)
@@ -1003,17 +867,15 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       mobile: { target: string }[]
     }
     expect(mobile).toBe(desktop)
+    // No teams here, so Plan is its empty state and the tour leaves out its steps.
     expect(desktop.map((step) => step.target)).toEqual([
       '[data-testid="legendary-event-tabs"]',
+      '[data-testid="legendary-event-run-status"]',
       '[data-testid="legendary-event-lane-summary"]',
       '[data-testid="legendary-event-board"]',
       '[data-testid="legendary-event-teams"]',
       '[data-testid="legendary-event-overview-leaderboard"], [data-testid="legendary-event-leaderboard"]',
-      '[data-testid="legendary-event-token-plan-header"]',
-      '[data-testid="legendary-event-upgrade-impact"]',
-      '[data-testid="legendary-event-battles"]',
       '[data-testid="legendary-event-next-token"]',
-      '[data-testid="legendary-event-run-status"]',
       '[data-testid="legendary-event-run-inputs"]',
       '[data-testid="legendary-event-progress-grid"]',
     ])
@@ -1024,19 +886,6 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     actGlobal.IS_REACT_ACT_ENVIRONMENT = false
     try {
       for (const step of desktop) {
-        // With no teams the plan is empty, so the Token plan step's target is absent (Joyride
-        // skips it): its wait ends at its timeout, which the faked clock is moved past.
-        if (step.target.includes("legendary-event-token-plan")) {
-          const opening = step.before!()
-          // Plan renders three lanes' Upgrade impact and Battles: slow under instrumentation.
-          await screen.findByTestId("legendary-event-plan-tab", undefined, {
-            timeout: 5000,
-          })
-          vi.setSystemTime(Date.now() + 2000)
-          await opening
-          expect(document.querySelector(step.target)).toBeNull()
-          continue
-        }
         await step.before!()
         expect(document.querySelector(step.target), step.target).not.toBeNull()
       }
@@ -1086,7 +935,10 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
         const lastRun = screen.getByTestId("legendary-event-last-run")
         expect(within(lastRun).getByTestId("last-run-run")).toBeInTheDocument()
         expect(
-          follows(screen.getByTestId("legendary-event-run-status"), lastRun)
+          follows(
+            screen.getByTestId("legendary-event-run-status-line"),
+            lastRun
+          )
         ).toBe(true)
         expect(
           follows(screen.getByTestId("legendary-event-progress-grid"), lastRun)
@@ -1133,7 +985,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
         "History unavailable"
       )
       expect(
-        screen.getByTestId("legendary-event-run-status")
+        screen.getByTestId("legendary-event-run-status-line")
       ).toBeInTheDocument()
       expect(await runReady()).toHaveLength(3)
     })
@@ -1210,7 +1062,32 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       ],
     }
 
-    it("orders the run tab (Next token with the tokens up next, Run status, progress grid) and Plan (Run forecast, Token plan)", async () => {
+    it("shows Plan's Run forecast, then every lane's Upgrade impact, with no lane toggles and no Battles", async () => {
+      planApi.teams = [deepTeam]
+      renderPage("/legendary-events/astarLysander")
+      await runReady()
+      showOnlyLane("beta")
+
+      act(() => selectTab("plan"))
+      expect(screen.getByTestId("legendary-event-plan-tab")).toBeInTheDocument()
+      expect(screen.queryByTestId("legendary-event-lane-switches")).toBeNull()
+      // Battles live in the battle info dialog (Teams board, tokens), not on Plan (audit E12).
+      expect(screen.queryByTestId("legendary-event-battles")).toBeNull()
+      const impacts = await screen.findAllByTestId(
+        "legendary-event-upgrade-impact-section"
+      )
+      expect(impacts.map((section) => section.dataset.lane)).toEqual([
+        "alpha",
+        "beta",
+        "gamma",
+      ])
+      expect(
+        follows(screen.getByTestId("legendary-event-run-forecast"), impacts[0]!)
+      ).toBe(true)
+      expect(screen.queryByTestId("legendary-event-next-token")).toBeNull()
+    })
+
+    it("orders the run tab (Next token with the tokens up next, the run status line, progress grid) and Plan (Run forecast, Token plan)", async () => {
       const scrollIntoView = vi
         .spyOn(HTMLElement.prototype, "scrollIntoView")
         .mockImplementation(() => {})
@@ -1220,9 +1097,11 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       const card = await screen.findByTestId("next-token-view")
       await runReady()
 
+      // The full Run status card is on Overview only; the run tab has its one line (audit X2).
+      expect(screen.queryByTestId("legendary-event-run-status")).toBeNull()
       const order = [
         screen.getByTestId("legendary-event-next-token"),
-        screen.getByTestId("legendary-event-run-status"),
+        screen.getByTestId("legendary-event-run-status-line"),
         screen.getByTestId("legendary-event-progress-grid"),
       ]
       for (const [index, element] of order.slice(1).entries()) {
@@ -1330,8 +1209,11 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       await seedProgress(runOneProgress)
       renderPage("/legendary-events/astarLysander")
 
-      expect(await screen.findByTestId("next-token-noTeams")).toHaveTextContent(
+      expect(await screen.findByTestId("next-token-empty")).toHaveTextContent(
         "Add a team on Alpha to get a plan"
+      )
+      expect(screen.getByTestId("next-token-noTeams")).toHaveTextContent(
+        "Create team"
       )
     })
 
@@ -1346,6 +1228,11 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       act(() => selectTab("plan"))
       expect(screen.queryByTestId("legendary-event-token-plan")).toBeNull()
       expect(screen.queryByTestId("legendary-event-run-forecast")).toBeNull()
+      // No Plan this event on an archived event, so the empty state asks for nothing.
+      expect(screen.queryByTestId("legendary-event-plan-wizard")).toBeNull()
+      expect(await screen.findByTestId("plan-tab-empty")).toHaveTextContent(
+        "No teams were planned for this event."
+      )
     })
   })
 

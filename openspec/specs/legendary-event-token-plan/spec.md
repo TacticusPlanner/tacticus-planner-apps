@@ -118,13 +118,13 @@ The run tab's Run status names the planned token that reaches the next character
 
 The tokens up next SHALL be the next five planned tokens after the next one that the run the tokens are spent in next still has (none past its section), so a run with one token left lists none.
 
-When there is no next token the card SHALL name what is missing, checked in this order:
+When there is no next token the card SHALL show an empty state that names what is missing, with one outline button that leads to the fix, checked in this order:
 
 - the progress read is loading → a skeleton; the progress read failed → "Synced progress is unavailable, so there is no token plan";
 - every battle of every lane is complete → "Every battle is cleared";
-- the event has no team → "Add a team on <lane> to get a plan", naming the first lane (Alpha, Beta, Gamma) with points left, linking to that lane's Teams section;
-- no team has a depth → "Set how far <team> clears", naming the first team without one, linking to its card;
-- otherwise (the teams have nothing left they can clear) → "Your teams have nothing left to clear · N points left in <lane>" for the lane with the most points left, linking to that lane's Teams section.
+- the event has no team → "Add a team on <lane> to get a plan", naming the first lane (Alpha, Beta, Gamma) with points left, with a **Create team** button that opens that lane's Teams section;
+- no team has a depth → "Set how far <team> clears", naming the first team without one, with an **Open team** button that opens its card;
+- otherwise (the teams have nothing left they can clear) → "Your teams have nothing left to clear · N points left in <lane>" for the lane with the most points left, with a **Go to Teams** button that opens that lane's Teams section.
 
 The card SHALL NOT render on an archived event. While the roster, plan or clear estimates load it SHALL show its skeleton; a failed plan read SHALL show the plan's existing failure note.
 
@@ -167,19 +167,19 @@ The card SHALL NOT render on an archived event. While the roster, plan or clear 
 
 - **GIVEN** the event has no teams and Alpha has points left
 - **WHEN** the card renders
-- **THEN** it reads "Add a team on Alpha to get a plan" and links to Alpha's Teams section
+- **THEN** it reads "Add a team on Alpha to get a plan", and its Create team button opens Alpha's Teams section
 
 #### Scenario: Teams without depth
 
 - **GIVEN** the only team is Melee on Alpha with no stored depth and no estimate
 - **WHEN** the card renders
-- **THEN** it reads "Set how far Melee clears" and links to Melee's card on Alpha
+- **THEN** it reads "Set how far Melee clears", and its Open team button opens Melee's card on Alpha
 
 #### Scenario: Nothing left for the teams
 
 - **GIVEN** the worked example after all six planned tokens were played and synced, and Gamma has 9,124 points left
 - **WHEN** the card renders
-- **THEN** it reads "Your teams have nothing left to clear · 9,124 points left in Gamma" and links to Gamma's Teams section
+- **THEN** it reads "Your teams have nothing left to clear · 9,124 points left in Gamma", and its Go to Teams button opens Gamma's Teams section
 
 #### Scenario: Archived event
 
@@ -190,7 +190,7 @@ The card SHALL NOT render on an archived event. While the roster, plan or clear 
 
 The Plan tab SHALL show, after the Run forecast and the Upgrade impact sections, a collapsible **Token plan**, open by default there and remembered per device, headed "N tokens · +P points". Expanded, it SHALL list the planned tokens in **run sections**: the plan's tokens are spent in order across the runs that are not Done, each run taking up to its supply, exactly as the run forecast spends them (`legendary-event-run-forecast`). Each section SHALL be headed "Run R · <state> · U of A tokens · +P points · ends at E" (state Now, Next or Planned; U the tokens it uses, A its supply, P their points, E the running points after its last token), or, when it uses none, "Run R · <state>" with "No tokens planned · A tokens available". Tokens that no run's supply covers SHALL follow in a final **Not enough tokens** section headed "N tokens beyond run R's supply" (R the last run). When the run is unknown there SHALL be one section for the Next run. Done runs SHALL have no section.
 
-Within a section, consecutive tokens of the same team SHALL be grouped under the team name; each row shows its number (counted across the whole plan), lane, battle, the icons of the objectives it clears, "+points" and running points, the Maybe flag when flagged, and a marker when the running points cross a points milestone ("Milestone M · +E currency") or when the run forecast reaches an ascension step at that token. Within a team group, consecutive tokens playing the next battle of the same lane and clearing the same cells SHALL fold into one row: its token range, lane and "Battles F–L" (opening the battle info dialog on battle F), the cells, the summed "+points", the running points after its last token, the Maybe flag when any token is flagged, a line with each battle's points ("B3 +240 · B4 +246 · B5 +252"), and every milestone and step its tokens reach; a separate expand button (not the row) SHALL reveal the per-battle rows, which then carry the points and markers. While any row folds several battles, an **Expand all** / **Collapse all** button at the top of the list SHALL open or close every folded row at once; the choice is remembered per device, shared by the event page and the plan wizard, and sets how folded rows start, each still toggling on its own. On the event page the team name SHALL open that team in the team editor. Under the list one line per lane with teams SHALL show the fewest tokens per battle ("Alpha: a full clear takes 2 tokens a battle") or the objectives no team covers ("Alpha: no team covers Resilient, Max 2 Hits, Piercing"). With an empty plan the section SHALL be hidden; the Next token card carries the reason.
+Within a section, consecutive tokens of the same team SHALL be grouped under the team name; each row shows its number (counted across the whole plan), lane, battle, the icons of the objectives it clears, "+points" and running points, the Maybe flag when flagged, and a marker when the running points cross a points milestone ("Milestone M · +E currency") or when the run forecast reaches an ascension step at that token. Within a team group, consecutive tokens playing the next battle of the same lane and clearing the same cells SHALL fold into one row: its token range, lane and "Battles F–L" (opening the battle info dialog on battle F), the cells, the summed "+points", the running points after its last token, the Maybe flag when any token is flagged, and every milestone and step its tokens reach; a separate expand button (not the row) SHALL reveal the per-battle rows, which then carry the points and markers. While any row folds several battles, an **Expand all** / **Collapse all** button at the top of the list SHALL open or close every folded row at once; the choice is remembered per device, shared by the event page and the plan wizard, and sets how folded rows start, each still toggling on its own. On the event page the team name SHALL open that team in the team editor. Under the list one line per lane with teams SHALL show the fewest tokens per battle ("Alpha: a full clear takes 2 tokens a battle") or the objectives no team covers ("Alpha: no team covers Resilient, Max 2 Hits, Piercing"). With an empty plan the section SHALL be hidden; the Next token card carries the reason.
 
 #### Scenario: Sections on the worked example
 

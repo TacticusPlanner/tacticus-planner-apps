@@ -444,9 +444,10 @@ describe("NextTokenCard", () => {
       )
     )
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Add a team on Alpha to get a plan" })
+    expect(screen.getByTestId("next-token-empty")).toHaveTextContent(
+      "Add a team on Alpha to get a plan"
     )
+    fireEvent.click(screen.getByRole("button", { name: "Create team" }))
     expect(onOpenTeams).toHaveBeenCalledWith("alpha", undefined)
   })
 
@@ -463,9 +464,12 @@ describe("NextTokenCard", () => {
       )
     )
 
-    expect(
-      screen.getByRole("button", { name: "Add a team on Alpha to get a plan" })
-    ).toBeInTheDocument()
+    expect(screen.getByTestId("next-token-empty")).toHaveTextContent(
+      "Add a team on Alpha to get a plan"
+    )
+    expect(screen.getByTestId("next-token-noTeams")).toHaveTextContent(
+      "Create team"
+    )
   })
 
   it("links a team without depth to its card", () => {
@@ -475,9 +479,10 @@ describe("NextTokenCard", () => {
       )
     )
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Set how far Five clears" })
+    expect(screen.getByTestId("next-token-empty")).toHaveTextContent(
+      "Set how far Five clears"
     )
+    fireEvent.click(screen.getByRole("button", { name: "Open team" }))
     expect(onOpenTeams).toHaveBeenCalledWith("alpha", "five")
   })
 
@@ -497,11 +502,9 @@ describe("NextTokenCard", () => {
       { wrapper: i18nWrapper(i18n) }
     )
 
-    expect(
-      screen.getByRole("button", {
-        name: "Set how far α · Max 2 hits · Melee clears",
-      })
-    ).toBeInTheDocument()
+    expect(screen.getByTestId("next-token-empty")).toHaveTextContent(
+      "Set how far Alpha · Max 2 hits · Melee clears"
+    )
   })
 
   it("names that team by its objectives on the token and in the Token plan groups", () => {
@@ -519,14 +522,14 @@ describe("NextTokenCard", () => {
     )
 
     expect(screen.getByTestId("next-token-view")).toHaveTextContent(
-      "α · Max 2 hits · Melee"
+      "Alpha · Max 2 hits · Melee"
     )
     fireEvent.click(screen.getByTestId("token-plan-toggle"))
     expect(
       screen
         .getAllByTestId("token-plan-group")
         .map((group) => group.querySelector("h4")?.textContent)
-    ).toEqual(["α · Max 2 hits · Melee"])
+    ).toEqual(["Alpha · Max 2 hits · Melee"])
   })
 
   it("reads the nothing-left state with the lane's points left", () => {
@@ -539,8 +542,11 @@ describe("NextTokenCard", () => {
       empty: { kind: "nothingLeft", laneId: "gamma", points: 9124 },
     })
 
-    expect(screen.getByTestId("next-token-nothingLeft")).toHaveTextContent(
+    expect(screen.getByTestId("next-token-empty")).toHaveTextContent(
       "Your teams have nothing left to clear · 9,124 points left in Gamma"
+    )
+    expect(screen.getByTestId("next-token-nothingLeft")).toHaveTextContent(
+      "Go to Teams"
     )
   })
 

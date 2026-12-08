@@ -22,8 +22,6 @@ const EVENT_TOUR_TARGETS = {
     '[data-testid="legendary-event-overview-leaderboard"], [data-testid="legendary-event-leaderboard"]',
   upgradeImpact: '[data-testid="legendary-event-upgrade-impact"]',
   progressGrid: '[data-testid="legendary-event-progress-grid"]',
-  // The heading, not the whole section: a battle's waves can be taller than the viewport.
-  battles: '[data-testid="legendary-event-battles"]',
 } as const
 
 /**
@@ -54,18 +52,26 @@ function waitForElement(selector: string, timeoutMs: number): Promise<void> {
 
 /**
  * The event page tour (spec: the Events pages have Joyride tours), one tab at a time. Overview:
- * the tab strip and the lane summary. Teams: the Event board, the first shown lane's Teams section
- * (with its Add team button) and the eligibility leaderboard. Plan: the Token plan header, Upgrade
- * impact and the battle preview. The run tab: the Next token card (in whichever state it renders),
- * Run status, its Inputs button (the same target on both forms), the progress grid (and its
- * marks) and the Last run card (only when it renders, so the tour never shows an empty step).
+ * the tab strip, Run status and the lane summary. Teams: the Event board, the first shown lane's
+ * Teams section (with its Create team button) and the eligibility leaderboard. Plan: the Token plan
+ * header and Upgrade impact, both left out while the event has no teams (Plan is then one empty
+ * state). The run tab: the Next token card (in whichever state it renders), the Inputs button of
+ * its run status line (the same target on both forms), the progress grid (and its marks) and the
+ * Last run card (only when it renders, so the tour never shows an empty step).
  * Every step first opens its tab through `selectTab` (a no-op when it is already open), so
  * stepping back across tabs lands on the right one too. Desktop and mobile share the steps.
  */
 export function useLegendaryEventTutorial(
   selectTab: (tab: LegendaryEventTab) => void,
-  /** The Last run card renders: its step closes the run tab. */
-  hasLastRun = false
+  {
+    hasLastRun = false,
+    planEmpty = false,
+  }: {
+    /** The Last run card renders: its step closes the run tab. */
+    hasLastRun?: boolean
+    /** Plan shows its empty state: the Token plan and Upgrade impact steps are left out. */
+    planEmpty?: boolean
+  } = {}
 ): TourPageSteps {
   const { t } = useTranslation("legendaryEvents")
   return useMemo(() => {
@@ -93,19 +99,22 @@ export function useLegendaryEventTutorial(
     })
     const steps: Step[] = [
       onTab("overview", "tabs", "bottom"),
+      onTab("overview", "runStatus", "bottom"),
       onTab("overview", "laneSummary", "top"),
       onTab("teams", "eventBoard", "top"),
       onTab("teams", "teams", "top"),
       onTab("teams", "eligibility", "top"),
-      onTab("plan", "tokenPlan", "bottom"),
-      onTab("plan", "upgradeImpact", "top"),
-      onTab("plan", "battles", "top"),
+      ...(planEmpty
+        ? []
+        : [
+            onTab("plan", "tokenPlan", "bottom"),
+            onTab("plan", "upgradeImpact", "top"),
+          ]),
       onTab("run", "nextToken", "bottom"),
-      onTab("run", "runStatus", "bottom"),
       onTab("run", "runInputs", "bottom"),
       onTab("run", "progressGrid", "top"),
       ...(hasLastRun ? [onTab("run", "lastRun", "top")] : []),
     ]
     return { desktop: steps, mobile: steps }
-  }, [hasLastRun, selectTab, t])
+  }, [hasLastRun, planEmpty, selectTab, t])
 }

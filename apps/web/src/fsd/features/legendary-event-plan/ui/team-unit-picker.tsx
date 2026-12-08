@@ -3,6 +3,7 @@ import type { Ref } from "react"
 import { useTranslation } from "react-i18next"
 import { ShieldPlus } from "lucide-react"
 import { IconButton } from "@workspace/ui/components/icon-button"
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { Input } from "@workspace/ui/components/input"
 import { Switch } from "@workspace/ui/components/switch"
 import { cn } from "@workspace/ui/lib/utils"
@@ -46,6 +47,7 @@ import type {
   PickerSort,
 } from "../model/team-picker"
 import { TeamPickerObjectiveChips } from "./team-picker-objective-chips"
+import { TeamPickerSearchRow } from "./team-picker-search-row"
 import { SelectedChip } from "./team-picker-selected-chip"
 import { TeamPickerSort } from "./team-picker-sort"
 import { TeamPickerTileMarkers } from "./team-picker-tile-markers"
@@ -108,6 +110,7 @@ export function TeamUnitPicker({
   initialObjectives?: readonly number[]
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
+  const isMobile = useIsMobile()
   const unitName = useUnitName()
   const searchNamesOf = useUnitSearchNames()
   const factionNameOf = useUnitFactionName()
@@ -208,6 +211,37 @@ export function TeamUnitPicker({
       label: objectiveLabel(objective).label,
     }))
 
+  const pickerOptions = (
+    <>
+      <label className="flex items-center gap-2 text-sm">
+        <Switch
+          checked={onlyUnlocked}
+          data-testid="team-picker-only-unlocked"
+          onCheckedChange={setOnlyUnlocked}
+        />
+        {t("teams.picker.onlyUnlocked")}
+      </label>
+      <TeamPickerSort
+        onChange={setSort}
+        powerAvailable={Boolean(powerConfig)}
+        value={shownSort}
+      />
+      {goalsPreview ? (
+        <label className="flex items-center gap-2 text-sm">
+          <Switch
+            checked={previewOn}
+            data-testid="team-picker-goals-preview"
+            disabled={!goalsPreview.available}
+            onCheckedChange={(enabled) => {
+              setPreview(enabled)
+              goalsPreview.onToggle?.(enabled)
+            }}
+          />
+          {t("goalsPreview.switch")}
+        </label>
+      ) : null}
+    </>
+  )
   return (
     <div className="flex min-w-0 flex-col gap-3" data-testid="team-unit-picker">
       {untiledMembers.length > 0 || untiledReserve ? (
@@ -245,45 +279,23 @@ export function TeamUnitPicker({
           {t("teams.picker.full")}
         </p>
       ) : null}
-      <div className="flex flex-wrap items-center gap-3">
-        <Input
-          aria-label={t("teams.picker.search")}
-          className="max-w-xs"
-          data-testid="team-picker-search"
-          ref={searchInputRef}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t("teams.picker.searchPlaceholder")}
-          type="search"
-          value={search}
-        />
-        <label className="flex items-center gap-2 text-sm">
-          <Switch
-            checked={onlyUnlocked}
-            data-testid="team-picker-only-unlocked"
-            onCheckedChange={setOnlyUnlocked}
+      <TeamPickerSearchRow
+        activeCount={[onlyUnlocked, previewOn].filter(Boolean).length}
+        isMobile={isMobile}
+        options={pickerOptions}
+        search={(className) => (
+          <Input
+            aria-label={t("teams.picker.search")}
+            className={className}
+            data-testid="team-picker-search"
+            ref={searchInputRef}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t("teams.picker.searchPlaceholder")}
+            type="search"
+            value={search}
           />
-          {t("teams.picker.onlyUnlocked")}
-        </label>
-        <TeamPickerSort
-          onChange={setSort}
-          powerAvailable={Boolean(powerConfig)}
-          value={shownSort}
-        />
-        {goalsPreview ? (
-          <label className="flex items-center gap-2 text-sm">
-            <Switch
-              checked={previewOn}
-              data-testid="team-picker-goals-preview"
-              disabled={!goalsPreview.available}
-              onCheckedChange={(enabled) => {
-                setPreview(enabled)
-                goalsPreview.onToggle?.(enabled)
-              }}
-            />
-            {t("goalsPreview.switch")}
-          </label>
-        ) : null}
-      </div>
+        )}
+      />
       <TeamPickerObjectiveChips
         counts={chipCounts}
         objectives={objectives}

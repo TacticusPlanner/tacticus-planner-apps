@@ -31,7 +31,8 @@ export function TeamPickerObjectiveChips({
   return (
     <div
       aria-label={t("teams.picker.objectives")}
-      className="flex flex-wrap gap-1.5"
+      // One sideways-scrolling row on phones, so the unit grid starts higher (audit D1).
+      className="flex gap-1.5 max-md:-mx-1 max-md:overflow-x-auto max-md:px-1 max-md:pb-1 md:flex-wrap"
       data-testid="team-picker-objectives"
       role="group"
     >
@@ -49,7 +50,7 @@ export function TeamPickerObjectiveChips({
             role="checkbox"
             aria-checked={isSelected}
             className={cn(
-              "flex min-h-8 items-center gap-1.5 rounded-full border py-1 pr-2.5 pl-1.5 text-xs",
+              "flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border py-1 pr-2.5 pl-1.5 text-xs whitespace-nowrap",
               isSelected
                 ? "border-primary bg-primary/20 text-foreground ring-1 ring-primary"
                 : "bg-transparent text-muted-foreground hover:text-foreground"

@@ -24,7 +24,8 @@
       "current": "En curso",
       "upcoming": "Anunciada",
       "maybe": "Sin anunciar"
-    }
+    },
+    "seeUpcoming": "Ver próximos eventos"
   },
   "lifecycle": {
     "active": "Activo",
@@ -41,9 +42,8 @@
     "currency": "{{value}} de moneda disponible",
     "chests": "{{value}} cofres reclamados",
     "shards": "{{value}} fragmentos",
-    "milestone": "{{points}} puntos para el hito {{milestone}} (+{{currency}} de moneda)",
-    "noMilestone": "—",
-    "milestoneLabel": "Siguiente hito",
+    "milestone": "Hito {{milestone}} · faltan {{points}} puntos · +{{currency}} de moneda",
+    "noMilestone": "No quedan hitos",
     "noEntry": "Todavía no hay progreso sincronizado para este evento.",
     "syncedUnavailable": "Datos sincronizados no disponibles",
     "syncedAgo": "Sincronizado {{when}}",
@@ -92,7 +92,8 @@
         "both_one": "cuenta con {{count}} ficha de anuncio y la entrega extra",
         "both_other": "cuenta con {{count}} fichas de anuncio y la entrega extra"
       }
-    }
+    },
+    "open": "Abrir estado de la ronda"
   },
   "runInputs": {
     "button": "Datos",
@@ -138,14 +139,13 @@
     "description": "Tus propias notas para este evento: planes de equipos, qué probar en la próxima ronda, cualquier cosa que recordar. Solo tú las ves.",
     "placeholder": "p. ej. Beta al final; probar a Calgar en la batalla 9 de Alfa la próxima ronda",
     "count": "{{length}} / {{max}} caracteres",
-    "unsaved": "Cambios sin guardar",
-    "save": "Guardar notas",
     "saving": "Guardando…",
-    "discard": "Descartar",
     "loadError": "No se pudieron cargar tus notas. Inténtalo más tarde.",
     "toasts": {
       "error": "No se pudieron guardar tus notas. Inténtalo de nuevo."
-    }
+    },
+    "saved": "Guardado",
+    "notSaved": "No guardado. Sigue escribiendo o sal del cuadro para intentarlo de nuevo."
   },
   "outlook": {
     "title": "Previsión de recompensas",
@@ -222,18 +222,18 @@
     "columnUnits_other": "{{count}} unidades",
     "noUnits": "Sin unidades",
     "addTeam": "Empezar un equipo con esta unidad",
-    "showBest": "Mostrar las {{count}} mejores",
     "keysHint": "Usa las flechas para moverte entre las unidades.",
-    "showAll": "Mostrar todas las unidades (hasta {{count}})",
     "locked": "Bloqueada",
     "collapseAll": "Contraer listas de unidades",
     "expandAll": "Expandir listas de unidades",
-    "hideUnits": "Ocultar unidades",
-    "showUnits": "Mostrar unidades"
+    "units": "Unidades",
+    "unitsNone": "Ocultas",
+    "unitsBest": "Mejores {{count}}",
+    "unitsAll": "Todas ({{count}})"
   },
   "laneSummary": {
     "title": "Resumen de carriles",
-    "battles": "{{cleared}} / {{total}} batallas superadas por completo",
+    "battles": "{{cleared}}/{{total}} superadas",
     "open": "Abrir la cuadrícula de progreso de {{lane}}",
     "noLane": "Sin progreso en este carril",
     "unavailable": "Datos sincronizados no disponibles",
@@ -333,18 +333,13 @@
     "columnLabel": "{{objective}}, {{points}} puntos",
     "points": "Puntos",
     "battlePoints": "{{earned}} / {{max}}",
-    "highScore": "Mejor puntuación {{score}}",
-    "highScoreShort": "MP {{score}}",
+    "highScore": "Récord {{score}}",
     "cellCleared": "{{objective}}: completado",
     "cellNotCleared": "{{objective}}: no completado",
     "complete": "Completa",
     "noLane": "No hay progreso en este carril.",
     "noEvent": "Todavía no hay progreso sincronizado para este evento.",
     "unavailable": "Datos sincronizados no disponibles",
-    "howPoints": {
-      "title": "Cómo funcionan los puntos",
-      "body": "Los puntos conseguidos en una batalla son su puntuación de bajas más su puntuación máxima, más la bonificación por derrotar a todos y la puntuación de cada objetivo que superaste en ella. El máximo de una batalla suma su puntuación de bajas completa, su puntuación máxima completa, la bonificación por derrotar a todos y la puntuación de cada objetivo; el máximo del carril suma todas las batallas."
-    },
     "editMarks": "Editar marcas",
     "clearedDivider_one": "{{count}} batalla completada del todo",
     "clearedDivider_other": "{{count}} batallas completadas del todo"
@@ -363,8 +358,6 @@
     "cell": "Y si: superar {{objective}} en la batalla {{battle}}"
   },
   "battles": {
-    "title": "Batallas",
-    "titleLane": "Batallas · {{lane}}",
     "loading": "Cargando batallas…",
     "error": "No se pudieron cargar los datos de las batallas.",
     "empty": "Todavía no hay datos de batallas para esta línea",
@@ -377,14 +370,6 @@
     "wavePower": "Poder {{power}}",
     "noEnemies": "No hay enemigos en esta oleada",
     "npcsError": "No se pudieron cargar los niveles y estadísticas de los enemigos.",
-    "selector": {
-      "label": "Batalla",
-      "complete": "completada",
-      "itemComplete": "{{number}} completada",
-      "previous": "Batalla anterior",
-      "next": "Batalla siguiente",
-      "position": "Batalla {{number}} de {{total}}"
-    },
     "enemy": {
       "levelUnknown": "Nivel desconocido",
       "levelStars_one": "{{rank}} {{count}} estrella",
@@ -399,8 +384,7 @@
       "toggle": "Mapa",
       "alt": "Mapa de la batalla {{number}} de {{lane}}",
       "unavailable": "Mapa no disponible"
-    },
-    "laneLabel": "Carril"
+    }
   },
   "annotations": {
     "maybeClear": "Quizá superable",
@@ -458,7 +442,7 @@
       "moveDown": "Bajar"
     },
     "editor": {
-      "createTitle": "Añadir un equipo a {{lane}}",
+      "createTitle": "Crear equipo en {{lane}}",
       "editTitle": "Editar {{name}}",
       "name": "Nombre",
       "nameTooLong": "Usa como máximo {{max}} caracteres.",
@@ -504,7 +488,8 @@
       "sortPower": "Poder",
       "estimating": "Estimando…",
       "pointsScope": "Puntos restantes en todo el carril, todas las batallas",
-      "tier": "Nivel {{tier}}"
+      "tier": "Nivel {{tier}}",
+      "options": "Opciones"
     },
     "toasts": {
       "reloaded": "Tu plan cambió en otro dispositivo y se ha recargado. Inténtalo de nuevo.",
@@ -618,10 +603,6 @@
           "title": "Progreso sincronizado",
           "content": "Tus objetivos superados y puntos por batalla de tu última sincronización, con los puntos conseguidos en el carril frente a su máximo. Marca un objetivo no completado como «Quizá superable» o «Parar aquí», o una batalla entera desde la acción de su fila."
         },
-        "battles": {
-          "title": "Batallas",
-          "content": "Consulta cualquier batalla de la línea antes de jugarla: su mapa, sus oleadas ronda a ronda y cada enemigo con su nivel. Toca un enemigo para ver sus estadísticas. Se abre en tu próxima batalla por jugar."
-        },
         "lastRun": {
           "title": "Última ronda",
           "content": "Cómo fue tu ronda anterior: la batalla más profunda y los puntos de cada carril, los equipos que usaste y hasta dónde llegaron, y qué cambió desde entonces en esas unidades."
@@ -675,7 +656,7 @@
         },
         "progress": {
           "title": "Cinco pasos",
-          "content": "La cabecera muestra dónde estás. Toca la etiqueta de un paso visitado para volver a él. No se guarda nada hasta que pulses Crear."
+          "content": "La línea de arriba muestra dónde estás. Usa Atrás para volver a un paso anterior. No se guarda nada hasta que pulses Crear."
         },
         "horizon": {
           "title": "Elige la ronda",
@@ -720,7 +701,8 @@
     "clearsEstimate": "~{{depth}}",
     "clearsNone": "—",
     "clearsPending": "–",
-    "clearsLoading": "Estimando batallas…"
+    "clearsLoading": "Estimando batallas…",
+    "label": "Sobre las estimaciones"
   },
   "goalsPreview": {
     "switch": "Vista de objetivos",
@@ -792,7 +774,9 @@
     "reasonTokens_other": "Cubre {{objectives}} · supera ~{{depth}} · ahorra {{count}} tokens sobre tus equipos",
     "reasonNoObjectivesTokens_one": "Supera ~{{depth}} · ahorra {{count}} token sobre tus equipos",
     "reasonNoObjectivesTokens_other": "Supera ~{{depth}} · ahorra {{count}} tokens sobre tus equipos",
-    "reasonNoGain": "Cubre {{objectives}} · supera ~{{depth}} · aún sin ganancia sobre tus equipos"
+    "reasonNoGain": "Cubre {{objectives}} · supera ~{{depth}} · aún sin ganancia sobre tus equipos",
+    "descriptionShort": "Equipos de tu plantilla, los mejores primero.",
+    "aboutLabel": "Cómo se ordenan las sugerencias"
   },
   "tokenPlan": {
     "nextToken": {
@@ -856,7 +840,9 @@
       "depth": {
         "estimated": "estimación",
         "manual": "fijada por ti"
-      }
+      },
+      "openTeam": "Abrir equipo",
+      "openTeams": "Ir a Equipos"
     },
     "plan": {
       "title": "Plan de fichas",
@@ -864,8 +850,6 @@
       "summary_other": "{{count}} fichas · +{{points}} puntos",
       "battle": "Batalla {{battle}}",
       "points": "+{{points}}",
-      "battlePoints": "B{{battle}} +{{points}}",
-      "battlePointsLabel": "Puntos por batalla",
       "running": "{{points}} en total",
       "maybe": "Quizá superable",
       "milestone": "Hito {{milestone}} · +{{currency}} de moneda",
@@ -1225,17 +1209,19 @@
         "tooAmbitious": "Demasiado ambicioso",
         "checking": "Comprobando…"
       },
-      "spare": "{{points}} puntos de margen con tu plantilla y los equipos del plan",
-      "short": "Faltan {{points}} puntos con tu plantilla y los equipos del plan",
       "estimating": "Comprobando lo que pueden aportar las mejoras…",
       "searchProgress": "Buscando la mejora {{round}}",
       "searchProgressLabel": "Progreso de la búsqueda de mejoras",
       "bestStep": "{{step}} es el paso más alto a tu alcance",
       "noStep": "Ningún paso está a tu alcance",
       "noTargets": "No queda ningún paso por alcanzar en este evento.",
-      "spareWithUpgrades": "+{{points}} de margen con todas las mejoras recomendadas",
-      "shortWithUpgrades": "Faltan {{points}} puntos con todas las mejoras recomendadas",
-      "why": "¿Por qué este veredicto?"
+      "why": "¿Por qué este veredicto?",
+      "card": {
+        "spare": "{{points}} de margen",
+        "short": "faltan {{points}}",
+        "spareWithUpgrades": "{{points}} de margen con mejoras",
+        "shortWithUpgrades": "faltan {{points}} con mejoras"
+      }
     },
     "banner": "{{step}} parece fuera de alcance: {{best}}",
     "bannerLink": "Cambiar objetivo",
@@ -1300,18 +1286,18 @@
       "swapSame": "Mismas unidades, cumpliendo también {{objectives}}: +{{points}} puntos",
       "swapAccept": "Cambiar",
       "swapSkip": "Mantener el mío",
-      "keepCount_one": "Mantener mi equipo ({{count}})",
-      "keepCount_other": "Mantener mis equipos ({{count}})",
-      "replaceCount_one": "Reemplazar por generados ({{count}})",
-      "replaceCount_other": "Reemplazar por generados ({{count}})",
       "modeLabel": "Tus equipos",
       "restoreAll": "Restaurar todos",
       "undo": "Deshacer",
-      "add": "Crear un equipo",
+      "add": "Crear equipo",
       "editTeam": "Editar {{name}}",
       "lanesLabel": "Líneas",
       "depthOf": "Ronda {{run}}: {{depth}} de {{battles}} batallas",
-      "depthWithoutUpgrades": "{{depth}} con tu plantilla actual: las mejoras marcadas añaden el resto"
+      "depthWithoutUpgrades": "{{depth}} con tu plantilla actual: las mejoras marcadas añaden el resto",
+      "keep_one": "Mantener mi equipo",
+      "keep_other": "Mantener mis equipos",
+      "replace_one": "Reemplazar por generados",
+      "replace_other": "Reemplazar por generados"
     },
     "runs": {
       "description": "Las misiones y las opciones de pago cambian los puntos alcanzables, así que las valoraciones de abajo los siguen. Se guardan con el plan al pulsar Crear."
@@ -1339,9 +1325,9 @@
       "newProjectNameLabel": "Nombre del proyecto nuevo",
       "heading": "Revisar y crear",
       "nothing": "Nada que cambiar",
-      "removeTeam": "Quitar «{{name}}» de {{lane}}",
-      "updateTeam": "Actualizar «{{name}}» en {{lane}}",
-      "createTeam": "Crear «{{name}}» en {{lane}}"
+      "removeTeam": "Quitar {{name}} de {{lane}}",
+      "updateTeam": "Actualizar {{name}} en {{lane}}",
+      "createTeam": "Crear {{name}} en {{lane}}"
     },
     "toast": {
       "created": "Plan creado: {{goals}}, {{teams}}",
@@ -1360,12 +1346,16 @@
     "summary": {
       "label": "Resumen del plan",
       "target": "{{step}} · {{verdict}}",
-      "spare": "+{{points}} de margen",
-      "spareWithTicked": "+{{points}} de margen con las mejoras marcadas",
-      "ceiling": "techo de {{ceiling}} de {{points}} necesarios",
-      "goals_one": "{{count}} objetivo por crear",
-      "goals_other": "{{count}} objetivos por crear",
-      "teams": "Equipos: +{{created}} / −{{removed}}"
+      "spare": "{{points}} puntos de margen",
+      "spareWithTicked": "{{points}} puntos de margen tras mejoras",
+      "goals_one": "{{count}} objetivo",
+      "goals_other": "{{count}} objetivos",
+      "short": "faltan {{points}} puntos",
+      "teamsNew_one": "{{count}} equipo nuevo",
+      "teamsNew_other": "{{count}} equipos nuevos",
+      "teamsRemoved_one": "{{count}} eliminado",
+      "teamsRemoved_other": "{{count}} eliminados",
+      "open": "Resumen del plan: {{summary}}"
     },
     "assumptions": {
       "title": "Supuestos",
@@ -1418,5 +1408,15 @@
     "copied": "Imagen copiada",
     "tapAgain": "La imagen está lista. Vuelve a tocar Compartir.",
     "failed": "No se pudo crear la imagen. Inténtalo de nuevo."
+  },
+  "actions": {
+    "more": "Más acciones"
+  },
+  "planTab": {
+    "empty": {
+      "title": "Aún no hay equipos",
+      "description": "Planifica este evento para obtener equipos, un plan de fichas y las mejoras que suman puntos.",
+      "noPlanDescription": "No se planificaron equipos para este evento."
+    }
   }
 }

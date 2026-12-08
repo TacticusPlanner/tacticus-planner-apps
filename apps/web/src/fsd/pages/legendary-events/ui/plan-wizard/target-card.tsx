@@ -54,16 +54,19 @@ export function TargetCard({
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
   const bar = targetBar(target, syncedCeiling, upgradedCeiling)
+  // One number line under the badge (audit W6): "1,782 short · 1,356 with upgrades".
   const details: string[] = []
   if (target.kind === "points") {
     if (verdict.kind === "reachableNow") {
       details.push(
-        t("planWizard.target.spare", { points: number.format(verdict.spare) })
+        t("planWizard.target.card.spare", {
+          points: number.format(verdict.spare),
+        })
       )
     } else {
       if (verdict.short !== null) {
         details.push(
-          t("planWizard.target.short", {
+          t("planWizard.target.card.short", {
             points: number.format(verdict.short),
           })
         )
@@ -71,10 +74,10 @@ export function TargetCard({
       if (upgradedCeiling > syncedCeiling) {
         details.push(
           upgradedCeiling >= target.points
-            ? t("planWizard.target.spareWithUpgrades", {
+            ? t("planWizard.target.card.spareWithUpgrades", {
                 points: number.format(upgradedCeiling - target.points),
               })
-            : t("planWizard.target.shortWithUpgrades", {
+            : t("planWizard.target.card.shortWithUpgrades", {
                 points: number.format(target.points - upgradedCeiling),
               })
         )
@@ -83,6 +86,7 @@ export function TargetCard({
   } else {
     details.push(t("planWizard.target.unreachable"))
   }
+  const tooAmbitious = !rechecking && verdict.kind === "tooAmbitious"
   const verdictLabel = rechecking
     ? t("planWizard.target.verdicts.checking")
     : t(`planWizard.target.verdicts.${verdict.kind}`)
@@ -92,7 +96,8 @@ export function TargetCard({
       aria-checked={checked}
       className={cn(
         "flex min-h-11 w-full flex-col gap-2 rounded-xl border p-3 text-left",
-        checked && "border-primary ring-1 ring-primary"
+        // The same selected style as the run cards (audit W8).
+        checked && "border-primary bg-primary/10"
       )}
       data-step={target.step}
       data-testid="plan-wizard-target-option"
@@ -109,7 +114,7 @@ export function TargetCard({
             {t(`outlook.steps.${target.step}`)}
           </span>
           {target.kind === "points" ? (
-            <span className="text-xs text-muted-foreground tabular-nums">
+            <span className="text-sm text-muted-foreground tabular-nums">
               {t("planWizard.target.points", {
                 points: number.format(target.points),
               })}
@@ -134,12 +139,21 @@ export function TargetCard({
           data-testid="plan-wizard-target-bar"
         >
           <span
-            className="absolute inset-y-0 left-0 bg-[repeating-linear-gradient(45deg,var(--primary)_0_4px,transparent_4px_8px)] opacity-60"
+            className={cn(
+              "absolute inset-y-0 left-0 opacity-60",
+              tooAmbitious
+                ? "bg-[repeating-linear-gradient(45deg,var(--destructive)_0_4px,transparent_4px_8px)]"
+                : "bg-[repeating-linear-gradient(45deg,var(--primary)_0_4px,transparent_4px_8px)]"
+            )}
             data-testid="plan-wizard-target-bar-upgraded"
             style={{ width: `${bar.upgraded}%` }}
           />
           <span
-            className="absolute inset-y-0 left-0 bg-primary"
+            // A target out of reach draws its bar red, so a long bar can't read as nearly done.
+            className={cn(
+              "absolute inset-y-0 left-0",
+              tooAmbitious ? "bg-destructive" : "bg-primary"
+            )}
             data-testid="plan-wizard-target-bar-synced"
             style={{ width: `${bar.synced}%` }}
           />
@@ -147,12 +161,12 @@ export function TargetCard({
       ) : null}
       <span
         className={cn(
-          "text-xs text-muted-foreground",
+          "text-sm text-muted-foreground tabular-nums",
           rechecking && "opacity-60"
         )}
         data-testid="plan-wizard-verdict-detail"
       >
-        {[verdictLabel, ...details].join(" · ")}
+        {details.join(" · ")}
       </span>
     </Pressable>
   )

@@ -2,7 +2,16 @@ import { useId } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Check, CircleDashed, Minus, Pencil, Plus, X } from "lucide-react"
+import { characterIcon } from "@workspace/game-catalog"
+import type { UnitId } from "@workspace/game-domain"
 import { Input } from "@workspace/ui/components/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/select"
 import { Label } from "@workspace/ui/components/label"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -10,6 +19,7 @@ import { useTeamDisplayName } from "@/entities/legendary-event"
 import type { LegendaryEventLaneId } from "@/entities/legendary-event"
 import { useGoalLabels } from "@/features/legendary-event-goals"
 import { numberFormat } from "@/shared/lib"
+import { EntityIcon } from "@/shared/ui"
 
 import type { PlanWrites } from "../../model/plan-wizard/plan-create"
 import { runAssumptions } from "../../model/plan-wizard/target-step.model"
@@ -100,23 +110,30 @@ export function ReviewStep({
       </h2>
       <div className="flex flex-col gap-2">
         <Label htmlFor={selectId}>{t("planWizard.review.project")}</Label>
-        <select
-          className="h-10 rounded-md border bg-background px-3 text-sm"
-          data-testid="plan-wizard-destination"
+        {/* The shared Select (audit W3), with New project as its last item. */}
+        <Select
           disabled={destination.loading || locked}
-          id={selectId}
-          onChange={(event) => destination.select(event.target.value)}
+          onValueChange={destination.select}
           value={destination.selected}
         >
-          {destination.linked.map((project) => (
-            <option key={project.projectId} value={project.projectId}>
-              {project.name}
-            </option>
-          ))}
-          <option value={NEW_PROJECT}>
-            {t("planWizard.review.newProject")}
-          </option>
-        </select>
+          <SelectTrigger
+            className="w-full sm:w-80"
+            data-testid="plan-wizard-destination"
+            id={selectId}
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {destination.linked.map((project) => (
+              <SelectItem key={project.projectId} value={project.projectId}>
+                {project.name}
+              </SelectItem>
+            ))}
+            <SelectItem value={NEW_PROJECT}>
+              {t("planWizard.review.newProject")}
+            </SelectItem>
+          </SelectContent>
+        </Select>
         {destination.selected === NEW_PROJECT ? (
           <>
             <Label className="sr-only" htmlFor={nameId}>
@@ -143,6 +160,13 @@ export function ReviewStep({
           ) : (
             writes.goals.map((chain) => (
               <li data-testid="plan-wizard-review-goal" key={chain.unitId}>
+                {/* The unit's portrait before its name (audit W10). */}
+                <EntityIcon
+                  alt=""
+                  className="mr-1.5 inline-block rounded-full align-middle"
+                  size="icon"
+                  src={characterIcon(chain.unitId as UnitId)}
+                />
                 <span className="font-medium">{nameOf(chain.unitId)}</span>
                 {": "}
                 {chain.steps.map((step) => labels.step(step)).join(" → ")}

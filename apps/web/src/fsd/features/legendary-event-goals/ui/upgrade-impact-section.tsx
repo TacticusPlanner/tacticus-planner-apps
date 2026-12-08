@@ -27,7 +27,7 @@ import {
   usePersistedSelection,
   numberFormat,
 } from "@/shared/lib"
-import { EntityIcon } from "@/shared/ui"
+import { EmptyState, EntityIcon } from "@/shared/ui"
 
 import {
   prefillGoalType,
@@ -199,14 +199,7 @@ export function UpgradeImpactSection({
     if (state.kind === "loading") {
       body = <Skeleton className="h-24 w-full rounded-xl" />
     } else if (emptyState) {
-      body = (
-        <p
-          className="text-sm text-muted-foreground"
-          data-testid="upgrade-impact-empty"
-        >
-          {summary}
-        </p>
-      )
+      body = <EmptyState description={summary} testId="upgrade-impact-empty" />
     } else if (rows.length > 0) {
       body =
         layout === "table" ? (
@@ -312,7 +305,8 @@ export function UpgradeImpactSection({
   return (
     <section
       aria-labelledby={`legendary-event-upgrade-impact-title-${laneId}`}
-      className="flex min-w-0 flex-col gap-3"
+      // The same collapsible card as Run forecast and Token plan on the Plan tab (audit E14).
+      className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-3"
       data-lane={laneId}
       data-state={state.kind}
       data-testid="legendary-event-upgrade-impact-section"
@@ -322,7 +316,7 @@ export function UpgradeImpactSection({
         data-testid="legendary-event-upgrade-impact"
       >
         <h2
-          className="text-lg font-semibold"
+          className="text-base font-semibold"
           id={`legendary-event-upgrade-impact-title-${laneId}`}
         >
           <Pressable

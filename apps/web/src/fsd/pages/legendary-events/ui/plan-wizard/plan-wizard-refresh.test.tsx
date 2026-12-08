@@ -81,7 +81,7 @@ describe("TargetCard", () => {
     )
     expect(screen.getByRole("radio")).toBeChecked()
     expect(screen.getByTestId("plan-wizard-verdict-detail")).toHaveTextContent(
-      "Needs upgrades · 3,864 points short with your roster and the plan's teams · +450 spare with every recommended upgrade"
+      "3,864 short · 450 spare with upgrades"
     )
     expect(screen.getByTestId("plan-wizard-target-bar-synced")).toHaveStyle({
       width: "61.36%",
@@ -209,13 +209,13 @@ describe("PlanSummary", () => {
       { wrapper: i18nWrapper(i18n) }
     )
     expect(screen.getByTestId("plan-wizard-summary-ceiling")).toHaveTextContent(
-      "+450 spare with the ticked upgrades"
+      "450 points spare after upgrades"
     )
     expect(screen.getByTestId("plan-wizard-summary-goals")).toHaveTextContent(
-      "1 goal to create"
+      "1 goal"
     )
     expect(screen.getByTestId("plan-wizard-summary-teams")).toHaveTextContent(
-      "Teams: +1 / −1"
+      "1 new team · 1 removed"
     )
     rerender(
       <PlanSummary
@@ -227,10 +227,10 @@ describe("PlanSummary", () => {
       />
     )
     expect(screen.getByTestId("plan-wizard-summary-ceiling")).toHaveTextContent(
-      "ceiling 9,100 of 10,000 needed"
+      "900 points short"
     )
     expect(screen.getByTestId("plan-wizard-summary-goals")).toHaveTextContent(
-      "0 goals to create"
+      "0 goals"
     )
   })
 
@@ -247,13 +247,21 @@ describe("PlanSummary", () => {
         />,
         { wrapper: i18nWrapper(i18n) }
       )
+      // On phones the footer button opens the summary sheet, which carries the warning.
+      if (mobile)
+        await userEvent.click(screen.getByTestId("plan-wizard-summary"))
       expect(
-        screen.getByTestId("plan-wizard-summary-warning")
+        await screen.findByTestId("plan-wizard-summary-warning")
       ).toHaveTextContent("Unlock looks out of reach")
       await userEvent.click(
         screen.getByRole("button", { name: "Change target" })
       )
       expect(onChangeTarget).toHaveBeenCalledOnce()
+      // The sheet closes, so the Target step is not left under it.
+      if (mobile)
+        await vi.waitFor(() =>
+          expect(screen.queryByTestId("plan-wizard-summary-sheet")).toBeNull()
+        )
       unmount()
     }
   })
