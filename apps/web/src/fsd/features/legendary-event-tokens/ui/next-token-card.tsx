@@ -481,11 +481,15 @@ function NextTokenEmptyNote({
   onOpenTeams: OpenTeamsHandler
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
+  // A titled empty state in every case, as the other run tab sections have (LE audit 3, R5).
   if (empty.kind === "allCleared") {
     return (
-      <Note testId="next-token-all-cleared">
-        {t("tokenPlan.nextToken.allCleared")}
-      </Note>
+      <EmptyState
+        className="border-0 py-6"
+        description={t("tokenPlan.nextToken.allCleared")}
+        testId="next-token-all-cleared"
+        title={t("tokenPlan.nextToken.emptyTitle.allCleared")}
+      />
     )
   }
   const lane = t(`lanes.${empty.laneId}`)
@@ -525,6 +529,11 @@ function NextTokenEmptyNote({
       }
       description={text}
       testId="next-token-empty"
+      title={t(
+        empty.kind === "noTeams"
+          ? "tokenPlan.nextToken.emptyTitle.noTeams"
+          : "tokenPlan.nextToken.emptyTitle.waiting"
+      )}
     />
   )
 }

@@ -9,10 +9,11 @@ import type { LegendaryEventLane } from "@/entities/legendary-event"
 import { numberFormat } from "@/shared/lib"
 
 import type { ClearDepthSummary } from "../model/clear-depth-display"
+import { TeamMemberCount } from "./team-member-count"
 
 /**
- * The editor footer's read-only summary (design D2): the member count ("n/5 · at least 3" for one
- * or two members, with the minimum message Save is described by), the covered objectives as compact chips
+ * The editor footer's read-only summary (design D2): the team's only member count ("n/5 · at least
+ * 3" for one or two members, with the minimum message Save is described by), the covered objectives as compact chips
  * (one already cleared in every battle 1..`clearedThrough` carries a cleared mark) and the clear
  * depth (the value, the estimate marked "estimated", or not set). It reads the same draft as the
  * body; the depth stepper stays in the body.
@@ -24,8 +25,11 @@ export function TeamEditorSummary({
   needsMembersId,
   clearedIndexes = [],
   clearedThrough = null,
+  pulse = 0,
 }: {
   memberCount: number
+  /** Refused sixth members; each one replays the count's pulse. */
+  pulse?: number
   /** The checked objectives, in catalog `index` order. */
   checkedObjectives: readonly LegendaryEventLane["unitsRestrictions"][number][]
   depth: ClearDepthSummary
@@ -48,21 +52,9 @@ export function TeamEditorSummary({
       data-testid="team-editor-summary"
       role="group"
     >
-      <Badge
-        className="shrink-0 tabular-nums"
-        data-testid="team-editor-summary-count"
-        variant="outline"
-      >
-        {/* The minimum shows once a member is picked, not on an empty team (audit D2). */}
-        {needsMembers && memberCount > 0
-          ? t("teams.picker.countBelowMinimum", {
-              members: memberCount,
-              min: MIN_TEAM_MEMBERS,
-            })
-          : t("teams.picker.count", {
-              members: memberCount,
-            })}
-      </Badge>
+      {/* The team's one member count: the footer stays in view while the body scrolls, so the
+          refused-sixth pulse plays here (LE audit 3, D6). */}
+      <TeamMemberCount count={memberCount} pulse={pulse} />
       <ul
         aria-label={t("teams.editor.coverage")}
         className="flex min-w-0 flex-wrap items-center gap-1"

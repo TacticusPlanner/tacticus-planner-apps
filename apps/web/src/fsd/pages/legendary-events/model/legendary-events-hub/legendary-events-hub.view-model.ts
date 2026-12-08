@@ -157,3 +157,30 @@ export function buildHubViewModel(
     archived: groups.archived.map(toCard(false)),
   }
 }
+
+/** What a hub card says about the player's plan for the event (LE audit 3, H1): the linked
+ *  project and team count once there is either, else an invitation to plan the next event only
+ *  (`prompt`), else nothing. Unknown teams or projects (signed out, loading, failed) say nothing. */
+export type HubCardPlan =
+  | { kind: "planned"; project: string | null; teams: number }
+  | { kind: "prompt" }
+  | { kind: "none" }
+
+export function hubCardPlan({
+  teams,
+  projects,
+  prompt,
+}: {
+  /** The plan's team count; 0 without a stored plan, undefined while unknown. */
+  teams: number | undefined
+  /** The linked active projects' names; undefined while unknown. */
+  projects: readonly string[] | undefined
+  /** Whether this card is the next event to plan (the running one, else the first up next). */
+  prompt: boolean
+}): HubCardPlan {
+  if (teams === undefined || projects === undefined) return { kind: "none" }
+  if (teams > 0 || projects.length > 0) {
+    return { kind: "planned", project: projects[0] ?? null, teams }
+  }
+  return prompt ? { kind: "prompt" } : { kind: "none" }
+}

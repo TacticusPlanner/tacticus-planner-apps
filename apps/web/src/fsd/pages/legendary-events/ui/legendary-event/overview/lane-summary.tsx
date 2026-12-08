@@ -16,7 +16,7 @@ import {
   objectiveClearedCounts,
   useObjectiveLabel,
 } from "@/entities/legendary-event"
-import { ObjectiveIcon } from "@/shared/ui"
+import { InfoPopover, ObjectiveIcon } from "@/shared/ui"
 import type {
   LaneProgressView,
   LegendaryEvent,
@@ -53,12 +53,24 @@ export function LaneSummary({
       className="flex min-w-0 flex-col gap-3"
       data-testid="legendary-event-lane-summary"
     >
-      <h2
-        className="text-lg font-semibold"
-        id="legendary-event-lane-summary-title"
-      >
-        {t("laneSummary.title")}
-      </h2>
+      <span className="flex min-w-0 items-center gap-1">
+        <h2
+          className="text-lg font-semibold"
+          id="legendary-event-lane-summary-title"
+        >
+          {t("laneSummary.title")}
+        </h2>
+        {/* What the objective badges and the reach line mean (LE audit 3, O3). */}
+        <InfoPopover
+          className="shrink-0"
+          data-testid="lane-summary-info"
+          label={t("laneSummary.info.label")}
+        >
+          <p>{t("laneSummary.info.objectives")}</p>
+          <p>{t("laneSummary.info.badges")}</p>
+          <p>{t("laneSummary.info.reach")}</p>
+        </InfoPopover>
+      </span>
       {progressGrid.kind === "loading" ? (
         <div data-testid="lane-summary-loading">
           <span className="sr-only">{t("hub.loading")}</span>

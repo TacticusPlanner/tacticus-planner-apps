@@ -77,7 +77,7 @@ export function LegendaryEventTabs({
     <div
       className={cn(
         "min-w-0 bg-background",
-        isMobile && "sticky top-(--mobile-header-height) z-20 -mx-4 px-4 py-1"
+        isMobile && "sticky top-(--mobile-sticky-top) z-20 -mx-4 px-4 py-1"
       )}
       data-sticky={isMobile ? "true" : undefined}
       data-testid="legendary-event-tabs"
@@ -133,7 +133,7 @@ export function LaneSelector({
     // Sticks under the sticky tab strip, so the lane can be switched far down a long tab.
     return (
       <div
-        className="sticky top-[calc(var(--mobile-header-height)+2.875rem)] z-20 -mx-4 bg-background px-4 py-1"
+        className="sticky top-[calc(var(--mobile-sticky-top)+2.875rem)] z-20 -mx-4 bg-background px-4 py-1"
         data-sticky="true"
         data-testid="legendary-event-lane-picker-bar"
       >

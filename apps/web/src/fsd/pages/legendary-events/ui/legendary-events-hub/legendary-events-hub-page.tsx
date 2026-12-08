@@ -9,7 +9,6 @@ import {
   useLegendaryEventsProgress,
   useMinuteNow,
 } from "@/entities/legendary-event"
-import { formatEventCountdown } from "@/shared/lib"
 import { useTourPageSteps } from "@/shared/tour"
 import { EmptyState, ErrorAlert } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
@@ -59,6 +58,7 @@ export function LegendaryEventsHubPage() {
   useTourPageSteps(
     useLegendaryEventsHubTutorial({
       hasActive: (view?.active.length ?? 0) > 0,
+      hasUpNext: (view?.upNext.length ?? 0) > 0,
       hasUpcoming:
         (view?.upNext.length ?? 0) + (view?.notAnnounced.length ?? 0) > 0,
     })
@@ -106,8 +106,10 @@ export function LegendaryEventsHubPage() {
       className="flex min-w-0 flex-col gap-6"
       data-testid="legendary-events-hub"
     >
-      {view.active.length === 0 ? (
-        <NoActiveLine next={view.upNext[0]} nowMs={nowMs} />
+      {/* With an event up next, its card leads the page and says when it starts, so a line
+          above it would only repeat it (LE audit 3, H2). */}
+      {view.active.length === 0 && view.upNext.length === 0 ? (
+        <NoActiveLine />
       ) : null}
       {GROUPS.map((group) =>
         view[group].length === 0 ? null : (
@@ -118,6 +120,7 @@ export function LegendaryEventsHubPage() {
             isMobile={isMobile}
             key={group}
             nowMs={nowMs}
+            planPromptId={view.active[0]?.eventId ?? view.upNext[0]?.eventId}
             title={t(`hub.groups.${group}`)}
           />
         )
@@ -126,41 +129,18 @@ export function LegendaryEventsHubPage() {
   )
 }
 
-/** With no event running, one muted line that names the next event and when it starts (audit H1);
- *  its card leads the Up next group right below. */
-function NoActiveLine({
-  next,
-  nowMs,
-}: {
-  next: HubCardViewModel | undefined
-  nowMs: number
-}) {
-  const { t, i18n } = useTranslation("legendaryEvents")
-  const startMs = next?.lifecycle.runStartMs
-  // Nothing dated is coming: the shared empty state, not a bare grey line (ui-style-guide rule 3).
-  if (!next || startMs === undefined) {
-    return (
-      <EmptyState
-        className="py-6"
-        description={t("hub.noActive")}
-        icon={CalendarClock}
-        testId="legendary-events-no-active"
-        variant="empty"
-      />
-    )
-  }
+/** With no event running and none dated ahead: the shared empty state, not a bare grey line
+ *  (ui-style-guide rule 3; audit H1). */
+function NoActiveLine() {
+  const { t } = useTranslation("legendaryEvents")
   return (
-    <p
-      className="flex items-center gap-2 text-sm text-muted-foreground"
-      data-testid="legendary-events-no-active"
-    >
-      {/* Inline with text-sm, so the 20px baseline icon (ui-sizing). */}
-      <CalendarClock aria-hidden="true" className="shrink-0" />
-      {t("hub.noActiveNext", {
-        name: next.name,
-        when: formatEventCountdown(startMs, nowMs, i18n.language),
-      })}
-    </p>
+    <EmptyState
+      className="py-6"
+      description={t("hub.noActive")}
+      icon={CalendarClock}
+      testId="legendary-events-no-active"
+      variant="empty"
+    />
   )
 }
 
@@ -170,6 +150,7 @@ function HubGroup({
   id,
   isMobile,
   nowMs,
+  planPromptId,
   title,
 }: {
   cards: HubCardViewModel[]
@@ -177,13 +158,16 @@ function HubGroup({
   id: string | undefined
   isMobile: boolean
   nowMs: number
+  /** The next event to plan (the running one, else the first up next): its card offers Plan
+   *  this event while it has no plan (LE audit 3, H1). */
+  planPromptId: string | undefined
   title: string
 }) {
   return (
     <section
       aria-label={title}
       // Clears the sticky app header when `#upcoming` scrolls the group to the top.
-      className="flex min-w-0 scroll-mt-[calc(var(--mobile-header-height)+1rem)] flex-col gap-3 md:scroll-mt-[calc(var(--desktop-top-bar-height)+1rem)]"
+      className="flex min-w-0 scroll-mt-[calc(var(--mobile-sticky-top)+1rem)] flex-col gap-3 md:scroll-mt-[calc(var(--desktop-top-bar-height)+1rem)]"
       data-testid={`legendary-events-group-${group}`}
       data-upcoming={UPCOMING_GROUPS.has(group) ? "true" : undefined}
       id={id}
@@ -201,7 +185,11 @@ function HubGroup({
       >
         {cards.map((card) => (
           <li className="min-w-0" key={card.eventId}>
-            <LegendaryEventCard card={card} nowMs={nowMs} />
+            <LegendaryEventCard
+              card={card}
+              nowMs={nowMs}
+              planPrompt={card.eventId === planPromptId}
+            />
           </li>
         ))}
       </ul>

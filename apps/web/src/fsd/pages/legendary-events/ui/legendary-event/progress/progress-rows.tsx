@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
@@ -12,9 +13,13 @@ import { BattleAnnotationMenu } from "@/features/legendary-event-plan"
 import type { ProgressColumn } from "../../../model/legendary-event/progress/progress-columns"
 import type { LaneMarks } from "../../../model/legendary-event/progress/progress-marks"
 import type { LaneWhatIf } from "../../../model/legendary-event/what-if.view-model"
-import { splitClearedBattles } from "../../../model/legendary-event/progress/progress-order"
-import { ProgressCell, ProgressColumnIcon } from "./progress-parts"
-import { HintTrigger, ListDivider } from "@/shared/ui"
+import { splitLeadingCleared } from "../../../model/legendary-event/progress/progress-order"
+import {
+  ClearedBattlesToggle,
+  ProgressCell,
+  ProgressColumnIcon,
+} from "./progress-parts"
+import { HintTrigger } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 // One grid for the header and every row (rows are subgrids), so the auto-sized points column is
@@ -24,8 +29,8 @@ const TABLE_GRID =
 const ROW_GRID = "col-span-full grid grid-cols-subgrid"
 
 /** Mobile: one compact row per battle (number, six cells, points earned) under a sticky header
- *  row that shows the column icons once; open battles first, then the fully cleared ones struck
- *  through below a divider. Cleared state and points are read-only; saved marks always show; with editable `marks`, a
+ *  row that shows the column icons once, in battle order with the cleared ones from battle 1
+ *  folded behind one "Battles 1–n cleared" row. Cleared state and points are read-only; saved marks always show; with editable `marks`, a
  *  not-cleared cell opens its mark menu and an incomplete row's battle number is its row action,
  *  with 40px touch targets. */
 export function ProgressRows({
@@ -42,7 +47,8 @@ export function ProgressRows({
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
-  const { open, cleared } = splitClearedBattles(progress.battles)
+  const { leading, rest } = splitLeadingCleared(progress.battles)
+  const [showCleared, setShowCleared] = useState(false)
   const renderRow = (battle: BattleProgressView) => (
     <li
       className={cn(
@@ -110,8 +116,10 @@ export function ProgressRows({
         </span>
         {/* "Best", named in a hint: "High" alone was unexplained (LE audit 2, P2). */}
         {battle.highScore > 0 ? (
+          // A touch hit area of 44px over the 16px line, as the shared buttons grow theirs
+          // (LE audit 3, R2).
           <HintTrigger
-            className="ml-auto flex w-fit text-muted-foreground"
+            className="relative ml-auto flex w-fit text-muted-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-3.5"
             data-testid="progress-row-high-score"
             label={t("progress.highScoreHint", {
               score: number.format(battle.highScore),
@@ -131,7 +139,9 @@ export function ProgressRows({
         aria-hidden="true"
         className={cn(
           ROW_GRID,
-          "sticky top-0 z-10 items-center border-b bg-background py-1.5 text-xs text-muted-foreground"
+          // Under the lane picker, which ends 5.875rem below the sticky top (tab strip at 0, picker at
+          // 2.875rem), so the column icons stay readable down the lane (LE audit 3, R1).
+          "sticky top-[calc(var(--mobile-sticky-top)+5.875rem)] z-10 items-center border-b bg-background py-1.5 text-xs text-muted-foreground"
         )}
         data-testid="progress-rows-header"
       >
@@ -153,15 +163,17 @@ export function ProgressRows({
         <span className="text-right">{t("progress.points")}</span>
       </div>
       <ol className={cn(ROW_GRID, "min-w-0")}>
-        {open.map(renderRow)}
-        {cleared.length > 0 ? (
+        {leading.length > 0 ? (
           <li className="col-span-full" data-testid="progress-cleared-divider">
-            <ListDivider
-              label={t("progress.clearedDivider", { count: cleared.length })}
+            <ClearedBattlesToggle
+              count={leading.length}
+              expanded={showCleared}
+              onToggle={() => setShowCleared((open) => !open)}
             />
           </li>
         ) : null}
-        {cleared.map(renderRow)}
+        {showCleared ? leading.map(renderRow) : null}
+        {rest.map(renderRow)}
       </ol>
     </div>
   )

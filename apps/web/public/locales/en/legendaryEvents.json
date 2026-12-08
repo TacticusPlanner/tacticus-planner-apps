@@ -25,7 +25,10 @@
       "upcoming": "Announced",
       "maybe": "Not announced"
     },
-    "noActiveNext": "No event running · next: {{name}} in {{when}}"
+    "planned_one": "{{project}} · {{count}} team",
+    "planned_other": "{{project}} · {{count}} teams",
+    "plannedTeams_one": "{{count}} team planned",
+    "plannedTeams_other": "{{count}} teams planned"
   },
   "lifecycle": {
     "active": "Active",
@@ -96,7 +99,8 @@
       "noPlan": "No plan yet, so nothing is forecast for run {{run}}.",
       "goalsNote_one": "Counts your synced roster: the goal in {{project}} adds more once done.",
       "goalsNote_other": "Counts your synced roster: the {{count}} goals in {{project}} add more once done.",
-      "openProject": "Open project"
+      "openProject": "Open project",
+      "withGoals": "{{value}} once goals are done"
     },
     "open": "Open run status"
   },
@@ -232,7 +236,12 @@
     "units": "Units",
     "unitsNone": "Hidden",
     "unitsBest": "Best {{count}}",
-    "unitsAll": "All {{count}}"
+    "unitsAll": "All {{count}}",
+    "swipeHint_one": "Swipe sideways for the {{count}} objective",
+    "swipeHint_other": "Swipe sideways for all {{count}} objectives",
+    "howToRead": "How to read the board",
+    "teamLine_one": "The dashed line under the best {{count}} unit marks a full team; the units below it are reserves.",
+    "teamLine_other": "The dashed line under the best {{count}} units marks a full team; the units below it are reserves."
   },
   "laneSummary": {
     "title": "Lane summary",
@@ -242,7 +251,13 @@
     "unavailable": "Synced data unavailable",
     "objectives": "Objectives cleared",
     "objectiveCleared": "{{objective}}: {{cleared}} / {{total}} cleared",
-    "rosterReaches": "Roster reaches battle {{battle}}"
+    "rosterReaches": "Your roster can clear up to battle {{battle}}",
+    "info": {
+      "label": "How to read the lane summary",
+      "objectives": "Each icon is one of the lane's objectives, with the battles that have it cleared.",
+      "badges": "A red × marks an objective that rules something out (for example no Bolter units). ≥ and ≤ mark a minimum or maximum.",
+      "reach": "The last line is how far your synced roster's best teams can clear, counting battles already cleared."
+    }
   },
   "laneOverview": {
     "labelWithRule": "{{lane}} · {{rule}}",
@@ -316,7 +331,6 @@
     "lanes": "Lanes",
     "lanesAll": "All lanes",
     "lanesCount": "{{count}} lanes",
-    "progression": "Progression",
     "sortBy": "Sort by {{column}}",
     "csv": {
       "copy": "Copy as CSV",
@@ -324,7 +338,11 @@
       "copyFailed": "Couldn't copy the leaderboard",
       "laneFigure": "{{lane}} ({{figure}})",
       "total": "Total ({{figure}})"
-    }
+    },
+    "remainingPoints": "Remaining points",
+    "perBattlePoints": "Points per battle",
+    "showAll": "Show all {{count}}",
+    "progression": "Progression"
   },
   "progress": {
     "title": "Synced progress",
@@ -344,9 +362,12 @@
     "noEvent": "No synced progress for this event yet.",
     "unavailable": "Synced data unavailable",
     "editMarks": "Edit marks",
-    "clearedDivider_one": "{{count}} battle fully cleared",
-    "clearedDivider_other": "{{count}} battles fully cleared",
-    "highScoreHint": "Best score {{score}}: your highest score in this battle, as the game records it"
+    "highScoreHint": "Best score {{score}}: your highest score in this battle, as the game records it",
+    "infoLabel": "About marks and estimates",
+    "clearedFirst": "Battle 1 cleared",
+    "clearedLeading": "Battles 1–{{last}} cleared",
+    "showCleared": "Show",
+    "hideCleared": "Hide"
   },
   "whatIf": {
     "toggle": "What if",
@@ -434,7 +455,8 @@
       "set": "Set depth",
       "clear": "Clear depth",
       "decrease": "One battle fewer",
-      "increase": "One battle more"
+      "increase": "One battle more",
+      "placeholder": "Auto"
     },
     "menu": {
       "label": "Actions for {{name}}",
@@ -535,7 +557,8 @@
     "editDepth": "Edit clear depth",
     "details": "Details",
     "objectives": "Objectives",
-    "objectiveUncovered": "{{objective}}: no team member covers it"
+    "objectiveUncovered": "{{objective}}: no team member covers it",
+    "uncovered": "Doesn't cover: {{objectives}}"
   },
   "objective": {
     "minHits_one": "Min {{count}} hit",
@@ -781,7 +804,8 @@
     "reasonNoObjectivesTokens_other": "Clears ~{{depth}} · saves {{count}} tokens over your teams",
     "reasonNoGain": "Covers {{objectives}} · clears ~{{depth}} · no gain over your teams yet",
     "descriptionShort": "Teams from your roster, best first.",
-    "aboutLabel": "How suggestions are ranked"
+    "aboutLabel": "How suggestions are ranked",
+    "emptyTitle": "No better team to suggest"
   },
   "tokenPlan": {
     "nextToken": {
@@ -801,7 +825,7 @@
       "clear": {
         "sure": "Safe clear",
         "likely": "Likely clear",
-        "likelySure": "Likely clear · safe through battle {{sure}}"
+        "likelySure": "Likely clear (sure up to battle {{sure}})"
       },
       "members": "Members",
       "objectives": "Clears",
@@ -847,7 +871,12 @@
         "manual": "set by you"
       },
       "openTeam": "Open team",
-      "openTeams": "Go to Teams"
+      "openTeams": "Go to Teams",
+      "emptyTitle": {
+        "allCleared": "Nothing left to play",
+        "noTeams": "No token plan yet",
+        "waiting": "No token to play yet"
+      }
     },
     "plan": {
       "title": "Token plan",
@@ -942,8 +971,13 @@
       "splitBonus": "{{free}} free + {{ad}} ad + {{bonus}} bonus delivery",
       "leftOver_one": "{{count}} left over",
       "leftOver_other": "{{count}} left over",
-      "gains": "+{{points}} points · +{{earned}} currency earned, {{currency}} left after chests · +{{chests}} chests",
-      "reachedThen": "Reached {{steps}} · {{next}}"
+      "reachedThen": "Reached {{steps}} · {{next}}",
+      "headerReached": "By the end of run {{run}}: {{points}} points · {{reached}} reached · {{step}} {{shards}} shards short",
+      "headerReachedUnknown": "By the end of the next run: {{points}} points · {{reached}} reached · {{step}} {{shards}} shards short",
+      "gainPoints": "+{{points}} points",
+      "gainCurrency": "+{{earned}} currency earned · {{currency}} left after chests",
+      "gainChests_one": "+{{chests}} chest",
+      "gainChests_other": "+{{chests}} chests"
     },
     "closeGap": {
       "title": "Close the gap: +{{points}} points for {{step}}",
@@ -1020,8 +1054,7 @@
       "objectives_one": "{{count}} objective",
       "objectives_other": "{{count}} objectives",
       "teams_one": "{{count}} team",
-      "teams_other": "{{count}} teams",
-      "noTeams": "no teams yet"
+      "teams_other": "{{count}} teams"
     },
     "explanation": {
       "title": "How points work",
@@ -1030,7 +1063,9 @@
       "estimated": "Estimated: Remaining, counted only within the battles the unit (or its teams) is expected to clear.",
       "inTeams": "In teams: a unit counts defeat-all plus only the objectives its teams on that lane cover; a reserve counts defeat-all only."
     },
-    "rowsLoading": "Loading units"
+    "rowsLoading": "Loading units",
+    "noTeamsHead": "No teams",
+    "noTeamsCell": "No teams planned for this event"
   },
   "history": {
     "title": "Last run",
@@ -1071,7 +1106,8 @@
       "entry": "{{run}} · {{date}}"
     },
     "loadMore": "Load more",
-    "rosterRetry": "Retry"
+    "rosterRetry": "Retry",
+    "noRecordsTitle": "No runs recorded yet"
   },
   "tierList": {
     "intro": "Horde-mode tiers for every character, with the multiplier each one gets.",
@@ -1260,15 +1296,15 @@
         "justEnough": "Just enough",
         "all": "All",
         "none": "None",
-        "label": "Tick"
+        "label": "Select"
       },
       "newSuggestions_one": "{{count}} new suggestion not ticked",
       "newSuggestions_other": "{{count}} new suggestions not ticked",
       "tickNew": "Tick them",
       "group": "Ready for run {{run}}",
       "groupLater": "Ready after run {{run}} starts",
-      "ceilingAfter": "→ {{ceiling}}",
-      "ceilingAfterTarget": "→ {{ceiling}} / {{points}}",
+      "ceilingAfter": "Reaches {{ceiling}}",
+      "ceilingAfterTarget": "Reaches {{ceiling}} of {{points}}",
       "ceilingNote": "Each row's ceiling assumes every row above it is ticked.",
       "onslaughtMissing_one": "Mythic-star upgrades for {{alliances}} units are left out: set your Onslaught sector so the planner can count Onslaught time for the Mythic shards.",
       "onslaughtMissing_other": "Mythic-star upgrades for {{alliances}} units are left out: set your Onslaught sectors so the planner can count Onslaught time for the Mythic shards.",
@@ -1318,7 +1354,7 @@
     },
     "review": {
       "project": "Project",
-      "newProject": "Create project",
+      "newProject": "New project",
       "newProjectName": "{{name}} · {{step}}",
       "goals": "Goals to create",
       "teams": "Teams",
@@ -1437,6 +1473,19 @@
       "title": "No plan yet",
       "description": "Plan this event to get teams, a token plan and the upgrades that add points.",
       "noPlanDescription": "No teams were planned for this event."
+    }
+  },
+  "rankShading": {
+    "title": "Rank colours",
+    "description": "Owned units are shaded by rank:",
+    "metals": {
+      "stone": "Stone",
+      "iron": "Iron",
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "diamond": "Diamond",
+      "adamantine": "Adamantine"
     }
   }
 }

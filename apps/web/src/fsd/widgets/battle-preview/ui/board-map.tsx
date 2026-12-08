@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { ChevronDownIcon, ImageOffIcon } from "lucide-react"
+import { ChevronRightIcon, ImageOffIcon } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
@@ -107,21 +107,23 @@ export function BoardMap({
   }
   return (
     <div className="flex flex-col gap-2" data-testid="battle-map">
+      {/* A disclosure row like the team cards' Details, not a boxed field with a chevron that
+          reads as a select (LE audit 3, D4). */}
       <Pressable
         aria-controls={disclosureId}
         aria-expanded={open}
-        className="flex min-h-11 items-center justify-between rounded-xl border px-3 text-sm font-medium"
+        className="flex min-h-11 w-fit items-center gap-1 rounded-sm text-sm text-muted-foreground hover:text-foreground"
         data-testid="battle-map-toggle"
         onClick={() => onOpenChange(!open)}
       >
-        {toggleLabel ?? (ready ? t("toggle") : null)}
-        <ChevronDownIcon
+        <ChevronRightIcon
           aria-hidden
           className={cn(
             "size-icon-sm transition-transform",
-            open && "rotate-180"
+            open && "rotate-90"
           )}
         />
+        {toggleLabel ?? (ready ? t("toggle") : null)}
       </Pressable>
       <div hidden={!open} id={disclosureId}>
         {open ? picture : null}

@@ -86,7 +86,8 @@ export function UnitTileSettingsSection({
         role="group"
       >
         <UnitTileSettingsContext.Provider value={preview}>
-          <EventUnitChip unit={PREVIEW_UNIT} />
+          {/* Sized to its content: the box has the room, so the name isn't cut (LE audit 3, D3). */}
+          <EventUnitChip className="max-w-none" unit={PREVIEW_UNIT} />
         </UnitTileSettingsContext.Provider>
       </div>
       <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">

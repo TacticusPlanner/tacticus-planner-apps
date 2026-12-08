@@ -443,8 +443,9 @@ function TeamRow({
                 aria-hidden="true"
                 className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"
               >
+                {/* The LE bar colour for battles reached, as on the event page (LE audit 3, T4). */}
                 <span
-                  className="block h-full rounded-full bg-primary"
+                  className="block h-full rounded-full bg-(--event-legendary)"
                   style={{ width: `${share}%` }}
                 />
               </span>

@@ -98,10 +98,14 @@ describe("RunForecastSection", () => {
       within(runs[1]!).getByTestId("run-forecast-tokens")
     ).toHaveTextContent("28 free + 4 ad · 26 left over")
     expect(
-      within(runs[1]!).getByTestId("run-forecast-gains")
-    ).toHaveTextContent(
-      "+1,136 points · +175 currency earned, 35 left after chests · +1 chests"
-    )
+      within(runs[1]!).getByTestId("run-forecast-gain-points")
+    ).toHaveTextContent("+1,136 points")
+    expect(
+      within(runs[1]!).getByTestId("run-forecast-gain-currency")
+    ).toHaveTextContent("+175 currency earned · 35 left after chests")
+    expect(
+      within(runs[1]!).getByTestId("run-forecast-gain-chests")
+    ).toHaveTextContent("+1 chest")
     expect(within(runs[1]!).getByTestId("run-forecast-step")).toHaveTextContent(
       "Next: Unlock · 125 shards short"
     )

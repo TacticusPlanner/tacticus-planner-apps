@@ -29,9 +29,12 @@ export function PlanSummary({
   locked,
   onChangeTarget,
   mobile,
+  hideCeiling = false,
 }: {
   draft: PlanDraft
   writes: PlanWrites
+  /** Leave out the spare / short line (the Target step, whose cards show their own). */
+  hideCeiling?: boolean
   /** Create has run: the draft is frozen. */
   locked: boolean
   onChangeTarget: () => void
@@ -77,6 +80,7 @@ export function PlanSummary({
       points: number.format(facts.points - facts.ceiling),
     })
   }
+  const goalsText = t("planWizard.summary.goals", { count: counts.goals })
   const best = draft.options.best
     ? t("planWizard.target.bestStep", {
         step: t(`outlook.steps.${draft.options.best}`),
@@ -85,9 +89,7 @@ export function PlanSummary({
 
   const details = (
     <>
-      <p data-testid="plan-wizard-summary-goals">
-        {t("planWizard.summary.goals", { count: counts.goals })}
-      </p>
+      <p data-testid="plan-wizard-summary-goals">{goalsText}</p>
       <p data-testid="plan-wizard-summary-teams">
         {[
           t("planWizard.summary.teamsNew", { count: created }),
@@ -100,7 +102,7 @@ export function PlanSummary({
       </p>
       {facts.tooAmbitious ? (
         <div
-          className="flex flex-col items-start gap-1 rounded-lg border border-destructive/40 bg-destructive/10 px-2 py-1.5"
+          className="flex flex-col items-start gap-1 rounded-lg bg-warning px-2 py-1.5 text-warning-foreground"
           data-testid="plan-wizard-summary-warning"
         >
           <span>{t("planWizard.banner", { step: stepName, best })}</span>
@@ -134,12 +136,13 @@ export function PlanSummary({
 
   if (mobile) {
     // Phones: the summary opens from a button in the wizard's footer (audit W1); a Too ambitious
-    // target turns the button red, and the sheet carries the warning with Change target.
+    // target turns the button's headline to the warning colour (LE audit 3, W6), and the sheet
+    // carries the warning with Change target.
     return (
       <>
         <Button
           aria-label={t("planWizard.summary.open", {
-            summary: `${headline} · ${ceiling}`,
+            summary: `${headline} · ${hideCeiling ? goalsText : ceiling}`,
           })}
           className="h-auto w-full min-w-0 flex-col items-center gap-0 p-1 text-xs font-normal whitespace-normal"
           data-testid="plan-wizard-summary"
@@ -150,17 +153,23 @@ export function PlanSummary({
           <span
             className={cn(
               "max-w-full truncate font-medium",
-              facts.tooAmbitious && "text-destructive"
+              facts.tooAmbitious && "text-warning-foreground"
             )}
           >
             {headline}
           </span>
-          <span
-            className="max-w-full truncate text-muted-foreground"
-            data-testid="plan-wizard-summary-ceiling"
-          >
-            {ceiling}
-          </span>
+          {hideCeiling ? (
+            <span className="max-w-full truncate text-muted-foreground">
+              {goalsText}
+            </span>
+          ) : (
+            <span
+              className="max-w-full truncate text-muted-foreground"
+              data-testid="plan-wizard-summary-ceiling"
+            >
+              {ceiling}
+            </span>
+          )}
         </Button>
         <ResponsiveDialog
           data-testid="plan-wizard-summary-sheet"
@@ -175,7 +184,7 @@ export function PlanSummary({
           </ResponsiveDialogHeader>
           <ResponsiveDialogBody className="flex flex-col gap-2 text-sm">
             <p className="font-medium">{headline}</p>
-            <p>{ceiling}</p>
+            {hideCeiling ? null : <p>{ceiling}</p>}
             <div className="flex flex-col gap-1 text-muted-foreground">
               {details}
             </div>
@@ -195,7 +204,9 @@ export function PlanSummary({
         {t("planWizard.summary.label")}
       </h2>
       <p className="font-medium">{headline}</p>
-      <p data-testid="plan-wizard-summary-ceiling">{ceiling}</p>
+      {hideCeiling ? null : (
+        <p data-testid="plan-wizard-summary-ceiling">{ceiling}</p>
+      )}
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-muted-foreground 2xl:flex-col 2xl:gap-1.5">
         {details}
       </div>

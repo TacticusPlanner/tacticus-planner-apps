@@ -11,13 +11,16 @@ const HUB_TOUR_TARGETS = {
   upcoming: '[data-upcoming] [data-testid="legendary-event-card"]',
 } as const
 
-/** The hub's page tour: the Active group (or the "nothing running" line), then the first upcoming
- *  row when there is one. Desktop and mobile share targets; only placement differs. */
+/** The hub's page tour: the Active group (or the "nothing running" empty state, shown only when no
+ *  event is up next either), then the first upcoming row when there is one. Desktop and mobile
+ *  share targets; only placement differs. */
 export function useLegendaryEventsHubTutorial({
   hasActive,
+  hasUpNext,
   hasUpcoming,
 }: {
   hasActive: boolean
+  hasUpNext: boolean
   hasUpcoming: boolean
 }): TourPageSteps {
   const { t } = useTranslation("legendaryEvents")
@@ -31,10 +34,15 @@ export function useLegendaryEventsHubTutorial({
       title: t(`tour.hub.steps.${key}.title`),
       content: t(`tour.hub.steps.${key}.content`),
     })
+    const lead = hasActive
+      ? [step("active", "bottom")]
+      : hasUpNext
+        ? []
+        : [step("noActive", "bottom")]
     const build = (placement: Step["placement"]) => [
-      step(hasActive ? "active" : "noActive", "bottom"),
+      ...lead,
       ...(hasUpcoming ? [step("upcoming", placement)] : []),
     ]
     return { desktop: build("right"), mobile: build("bottom") }
-  }, [hasActive, hasUpcoming, t])
+  }, [hasActive, hasUpNext, hasUpcoming, t])
 }

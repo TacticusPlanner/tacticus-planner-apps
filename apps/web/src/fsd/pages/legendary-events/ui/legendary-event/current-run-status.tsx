@@ -7,6 +7,7 @@ import type { LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { Button } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 
 import {
   MilestoneGapSection,
@@ -41,7 +42,8 @@ const ROW_ICON: Record<RunStatusRow["key"], LegendaryEventResource | null> = {
  * Before the event has a team (`planned` false) there is no forecast to show: the table keeps only
  * Now and one line asks for a plan (LE audit 2, E1), linking to the wizard when `planHref` is set.
  * `goalsNote` says the forecast counts the synced roster while the plan's upgrade goals are open
- * (LE audit 2, W1).
+ * (LE audit 2, W1); `goalsView`, the forecast with those goals done, adds the points the plan
+ * promises under the synced End of run figure, so the page and the wizard agree (LE audit 3, W3).
  */
 export function CurrentRunStatus({
   runStatus,
@@ -50,9 +52,11 @@ export function CurrentRunStatus({
   planned = true,
   planHref,
   goalsNote = null,
+  goalsView,
 }: {
   runStatus: Extract<RunStatusViewModel, { kind: "synced" }>
   view: TokenPlanView
+  goalsView?: TokenPlanView
   nowMs: number
   planned?: boolean
   planHref?: string
@@ -61,6 +65,10 @@ export function CurrentRunStatus({
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
   const model = buildCurrentRunStatusModel(runStatus, view)
+  const goalsPoints =
+    planned && goalsNote && goalsView?.kind === "ready"
+      ? withGoalsPoints(model, buildCurrentRunStatusModel(runStatus, goalsView))
+      : null
   const { tokens } = model
   const tokensText = tokens
     ? t("tokens", { current: tokens.current, max: tokens.max })
@@ -141,110 +149,145 @@ export function CurrentRunStatus({
           ) : null}
         </ul>
       )}
-      {/* Capped so Now and End of run sit near their labels on a wide screen (LE audit 2, E3). */}
-      <table className="w-full max-w-md text-sm" data-testid="run-status-table">
-        <thead>
-          <tr className="text-xs text-muted-foreground">
-            <th className="pb-1 text-left font-normal">
-              <span className="sr-only">{t("runStatus.current.resource")}</span>
-            </th>
-            <th className="pb-1 text-right font-normal">
-              {t("runStatus.current.now")}
-            </th>
-            {endLabel ? (
-              <th className="pb-1 text-right font-normal">{endLabel}</th>
-            ) : null}
-          </tr>
-        </thead>
-        <tbody>
-          {model.rows.map((row) => (
-            <tr data-testid={`run-status-row-${row.key}`} key={row.key}>
-              <th className="py-0.5 text-left font-normal" scope="row">
-                <span className="flex items-center gap-2">
-                  <RowIcon resource={ROW_ICON[row.key]} />
-                  {t(`runStatus.current.rows.${row.key}`)}
+      {/* On a wide card the table and the milestone / goal lines sit side by side rather than the
+          table filling a third of the width (LE audit 2, E3; LE audit 3, O2). */}
+      <div className="grid min-w-0 gap-3 lg:grid-cols-2 lg:items-start lg:gap-6">
+        <table
+          className="w-full max-w-md text-sm"
+          data-testid="run-status-table"
+        >
+          <thead>
+            <tr className="text-xs text-muted-foreground">
+              <th className="pb-1 text-left font-normal">
+                <span className="sr-only">
+                  {t("runStatus.current.resource")}
                 </span>
               </th>
-              <td className="py-0.5 text-right tabular-nums">
-                {number.format(row.now)}
-              </td>
+              {/* A lone "Now" over the only column reads as a stray word (LE audit 3, O2). */}
+              <th
+                className={cn(
+                  "pb-1 text-right font-normal",
+                  endLabel ? undefined : "sr-only"
+                )}
+              >
+                {t("runStatus.current.now")}
+              </th>
               {endLabel ? (
-                <td className="py-0.5 text-right tabular-nums">
-                  {row.end === null
-                    ? "—"
-                    : row.key === "currency"
-                      ? // Currency's end is what chests leave; the run earns more (LE audit 2, E5).
-                        t("runStatus.current.currencyLeft", {
-                          value: number.format(row.end),
-                        })
-                      : number.format(row.end)}
-                  {row.gain === null ? null : (
-                    <span className="ml-1 text-xs text-muted-foreground">
-                      {t(
-                        row.key === "currency"
-                          ? "runStatus.current.gainEarned"
-                          : "runStatus.current.gain",
-                        { value: number.format(row.gain) }
-                      )}
-                    </span>
-                  )}
-                </td>
+                <th className="pb-1 text-right font-normal">{endLabel}</th>
               ) : null}
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <ul className="flex flex-col gap-1 text-sm">
-        <li data-testid="run-status-milestone">
-          {model.milestone
-            ? t("runStatus.milestone", {
-                points: number.format(model.milestone.pointsToGo),
-                milestone: model.milestone.milestone,
-                currency: number.format(model.milestone.engramPayout),
-              })
-            : t("runStatus.noMilestone")}
-        </li>
-        {planned && model.goal ? <GoalLine goal={model.goal} /> : null}
-        {planned ? null : (
-          <GlyphLine icon={Flag} testId="run-status-no-plan">
-            {t("runStatus.current.noPlan", {
-              run: model.endRun?.run ?? model.run ?? 1,
-            })}
-            {planHref ? (
-              <>
-                {" "}
-                <Button asChild className="h-auto p-0" variant="link">
-                  <Link to={planHref}>{t("planWizard.open")}</Link>
-                </Button>
-              </>
-            ) : null}
-          </GlyphLine>
-        )}
-        {planned && goalsNote ? (
-          <GlyphLine icon={FolderOpen} testId="run-status-goals-note">
-            {t("runStatus.current.goalsNote", {
-              count: goalsNote.count,
-              project: goalsNote.projectName,
-            })}{" "}
-            <Button asChild className="h-auto p-0" variant="link">
-              <Link to={goalsNote.href}>
-                {t("runStatus.current.openProject")}
-              </Link>
-            </Button>
-          </GlyphLine>
-        ) : null}
-        {model.ohSoClose ? (
-          <GlyphLine icon={TriangleAlert} testId="run-status-oh-so-close">
-            {t("tokenPlan.forecast.ohSoClose", {
-              shards: model.ohSoClose.shards,
-              blackstone: number.format(model.ohSoClose.blackstone),
-            })}
-          </GlyphLine>
-        ) : null}
-      </ul>
+          </thead>
+          <tbody>
+            {model.rows.map((row) => (
+              <tr data-testid={`run-status-row-${row.key}`} key={row.key}>
+                <th className="py-0.5 text-left font-normal" scope="row">
+                  <span className="flex items-center gap-2">
+                    <RowIcon resource={ROW_ICON[row.key]} />
+                    {t(`runStatus.current.rows.${row.key}`)}
+                  </span>
+                </th>
+                <td className="py-0.5 text-right tabular-nums">
+                  {number.format(row.now)}
+                </td>
+                {endLabel ? (
+                  <td className="py-0.5 text-right tabular-nums">
+                    {row.end === null
+                      ? "—"
+                      : row.key === "currency"
+                        ? // Currency's end is what chests leave; the run earns more (LE audit 2, E5).
+                          t("runStatus.current.currencyLeft", {
+                            value: number.format(row.end),
+                          })
+                        : number.format(row.end)}
+                    {row.gain === null ? null : (
+                      <span className="ml-1 text-xs text-muted-foreground">
+                        {t(
+                          row.key === "currency"
+                            ? "runStatus.current.gainEarned"
+                            : "runStatus.current.gain",
+                          { value: number.format(row.gain) }
+                        )}
+                      </span>
+                    )}
+                    {row.key === "points" && goalsPoints !== null ? (
+                      <span
+                        className="block text-xs text-muted-foreground"
+                        data-testid="run-status-with-goals"
+                      >
+                        {t("runStatus.current.withGoals", {
+                          value: number.format(goalsPoints),
+                        })}
+                      </span>
+                    ) : null}
+                  </td>
+                ) : null}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <ul className="flex flex-col gap-1 text-sm">
+          <li data-testid="run-status-milestone">
+            {model.milestone
+              ? t("runStatus.milestone", {
+                  points: number.format(model.milestone.pointsToGo),
+                  milestone: model.milestone.milestone,
+                  currency: number.format(model.milestone.engramPayout),
+                })
+              : t("runStatus.noMilestone")}
+          </li>
+          {planned && model.goal ? <GoalLine goal={model.goal} /> : null}
+          {planned ? null : (
+            <GlyphLine icon={Flag} testId="run-status-no-plan">
+              {t("runStatus.current.noPlan", {
+                run: model.endRun?.run ?? model.run ?? 1,
+              })}
+              {planHref ? (
+                <>
+                  {" "}
+                  <Button asChild className="h-auto p-0" variant="link">
+                    <Link to={planHref}>{t("planWizard.open")}</Link>
+                  </Button>
+                </>
+              ) : null}
+            </GlyphLine>
+          )}
+          {planned && goalsNote ? (
+            <GlyphLine icon={FolderOpen} testId="run-status-goals-note">
+              {t("runStatus.current.goalsNote", {
+                count: goalsNote.count,
+                project: goalsNote.projectName,
+              })}{" "}
+              <Button asChild className="h-auto p-0" variant="link">
+                <Link to={goalsNote.href}>
+                  {t("runStatus.current.openProject")}
+                </Link>
+              </Button>
+            </GlyphLine>
+          ) : null}
+          {model.ohSoClose ? (
+            <GlyphLine icon={TriangleAlert} testId="run-status-oh-so-close">
+              {t("tokenPlan.forecast.ohSoClose", {
+                shards: model.ohSoClose.shards,
+                blackstone: number.format(model.ohSoClose.blackstone),
+              })}
+            </GlyphLine>
+          ) : null}
+        </ul>
+      </div>
       {gap ? <MilestoneGapSection gap={gap} /> : null}
     </div>
   )
+}
+
+/** The end-of-run points with the plan's goals done, when they differ from the synced forecast. */
+function withGoalsPoints(
+  synced: ReturnType<typeof buildCurrentRunStatusModel>,
+  goals: ReturnType<typeof buildCurrentRunStatusModel>
+): number | null {
+  const end = (model: typeof synced) =>
+    model.rows.find((row) => row.key === "points")?.end ?? null
+  const withGoals = end(goals)
+  return withGoals !== null && withGoals !== end(synced) ? withGoals : null
 }
 
 function RowIcon({ resource }: { resource: LegendaryEventResource | null }) {

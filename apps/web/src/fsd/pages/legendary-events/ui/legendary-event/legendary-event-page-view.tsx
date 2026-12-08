@@ -139,6 +139,9 @@ function LegendaryEventPageBody({
       data-testid="legendary-event-page"
       id="le-event"
     >
+      {/* The app header scrolls away on phones: the tab strip and lane picker stick on their own
+          (LE audit 3 G1). */}
+      {isMobile ? <span data-compact-mobile-header="" hidden /> : null}
       <ActionRow {...props} />
       <LegendaryEventTabs
         isMobile={isMobile}
@@ -154,6 +157,7 @@ function LegendaryEventPageBody({
               <>
                 <CurrentRunStatus
                   goalsNote={goalsNote}
+                  goalsView={tokens.goalsView}
                   nowMs={props.nowMs}
                   planHref={canPlan ? planHref("overview") : undefined}
                   planned={!noTeams}

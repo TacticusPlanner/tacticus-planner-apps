@@ -27,6 +27,8 @@ import {
   useLaneAllowedRule,
   useObjectiveLabel,
   EventUnitChip,
+  RankShadingLegend,
+  useUnitTileSettings,
 } from "@/entities/legendary-event"
 import { ErrorAlert, ObjectiveIcon } from "@/shared/ui"
 import type {
@@ -68,6 +70,7 @@ import type {
   EventBoardTableColumn,
 } from "../../../model/legendary-event/overview/event-board.view-model"
 import { EstimatesDisclaimer } from "../estimates-disclaimer"
+import { useScrollEdges } from "./use-scroll-edges"
 
 /** The best-five line: V1 drew a dashed rule under the fifth unit of every column. */
 const TEAM_LINE = 5
@@ -94,6 +97,10 @@ const LANE_GRID: Record<number, string> = {
   2: "@5xl/board:grid-cols-2",
   3: "@5xl/board:grid-cols-2 @[96rem]/board:grid-cols-3",
 }
+
+/** In the two-column layout of three lanes, the last lane spans both columns rather than sitting
+ *  beside a lane-high gap (LE audit 3, T7). */
+const LAST_OF_THREE = "@5xl/board:col-span-2 @[96rem]/board:col-span-1"
 
 /** What the unit table lists: the catalog units and the synced roster (undefined when signed out
  *  or unavailable: ownership is then unknown). Independent of the plan. */
@@ -143,6 +150,7 @@ export function EventBoard({
   onAddTeam: AddBoardTeam
 }) {
   const { t } = useTranslation("legendaryEvents")
+  const rankShading = useUnitTileSettings().view.rankShading
   const [selection, setSelection] = useState<
     Partial<Record<LegendaryEventLaneId, readonly number[]>>
   >({})
@@ -201,7 +209,17 @@ export function EventBoard({
         <h2 className="text-lg font-semibold" id="legendary-event-board-title">
           {t("eventBoard.title")}
         </h2>
-        <EstimatesDisclaimer />
+        {/* One info button for how to read the board: the rank colours, the dashed line and
+            the estimates note (LE audit 3, O1 / T3). */}
+        <EstimatesDisclaimer label={t("eventBoard.howToRead")}>
+          {rankShading ? (
+            <>
+              <p>{t("rankShading.description")}</p>
+              <RankShadingLegend />
+            </>
+          ) : null}
+          <p>{t("eventBoard.teamLine", { count: TEAM_LINE })}</p>
+        </EstimatesDisclaimer>
       </span>
       <div
         className={cn(
@@ -209,10 +227,13 @@ export function EventBoard({
           LANE_GRID[laneIds.length]
         )}
       >
-        {laneIds.map((laneId) => (
+        {laneIds.map((laneId, index) => (
           <EventBoardColumn
             board={lanes[laneId]}
             catalog={catalog}
+            className={
+              laneIds.length === 3 && index === 2 ? LAST_OF_THREE : undefined
+            }
             collapsed={collapsed.includes(laneId)}
             event={event}
             figures={laneFigures(laneId)}
@@ -255,6 +276,7 @@ function EventBoardColumn({
   onClearObjectives,
   onToggleCollapsed,
   onAddTeam,
+  className,
 }: {
   event: LegendaryEvent
   laneId: LegendaryEventLaneId
@@ -271,6 +293,7 @@ function EventBoardColumn({
   onClearObjectives: (laneId: LegendaryEventLaneId) => void
   onToggleCollapsed: () => void
   onAddTeam: AddBoardTeam
+  className?: string
 }) {
   const { t } = useTranslation("legendaryEvents")
   const allowedRule = useLaneAllowedRule()
@@ -306,7 +329,7 @@ function EventBoardColumn({
   )
   return (
     <Card
-      className="min-w-0 gap-3 py-3"
+      className={cn("min-w-0 gap-3 py-3", className)}
       data-collapsed={collapsed ? "true" : undefined}
       data-lane={laneId}
       data-testid="event-board-lane"
@@ -399,6 +422,11 @@ function UnitTable({
     )
   )
   const keysHintId = useId()
+  const {
+    ref: scrollerRef,
+    start: fadeStart,
+    end: fadeEnd,
+  } = useScrollEdges<HTMLDivElement>()
   const longest = Math.max(
     0,
     ...(columns ?? []).map((column) => column.units.length)
@@ -417,105 +445,127 @@ function UnitTable({
   const contentMinWidth = `calc(${headings.length} * ${COLUMN_MIN_REM}rem + ${headings.length + 1}px)`
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <div
-        className="min-w-0 overflow-x-auto rounded-md border md:max-h-[max(34rem,calc(100dvh-18rem))] md:overflow-y-auto"
-        data-testid="event-board-table"
-      >
-        {/* As wide as the columns, not the scroll box: the sticky heading row (and its background)
-          then spans every column and moves sideways with them on a narrow screen. */}
+      {/* A narrow screen scrolls the columns sideways: it says so, each swipe stops at a column and
+          the hidden side fades, so no objective is cut off unseen (LE audit 3 T1). */}
+      {fadeStart || fadeEnd ? (
+        <p className="text-xs text-muted-foreground">
+          {t("eventBoard.swipeHint", { count: headings.length })}
+        </p>
+      ) : null}
+      <div className="relative min-w-0">
         <div
-          className="w-full"
-          data-testid="event-board-table-content"
-          style={{ minWidth: contentMinWidth }}
+          className="min-w-0 snap-x snap-proximity overflow-x-auto rounded-md border md:max-h-[max(34rem,calc(100dvh-18rem))] md:overflow-y-auto"
+          data-testid="event-board-table"
+          ref={scrollerRef}
         >
+          {/* As wide as the columns, not the scroll box: the sticky heading row (and its background)
+          then spans every column and moves sideways with them on a narrow screen. */}
           <div
-            className="sticky top-0 z-10 grid gap-px border-b bg-card"
-            role="group"
-            aria-label={t("laneOverview.objectives")}
-            style={template}
+            className="w-full"
+            data-testid="event-board-table-content"
+            style={{ minWidth: contentMinWidth }}
           >
-            {headings.map((indexes) => (
-              <ObjectiveHeading
-                id={headingFor(indexes)}
-                entries={indexes
-                  .map((index) => objectivesByIndex.get(index))
-                  .filter((entry) => entry !== undefined)}
-                key={indexes.join("+")}
-                onToggle={(index) => onToggleObjective(laneId, index)}
-                selected={selected}
-                showCoverage={showCoverage}
-              />
-            ))}
-          </div>
-          {collapsed ? null : unitsState === "loading" ? (
-            <Skeleton className="m-1 h-32 rounded-md" />
-          ) : null}
-          {!collapsed && unitsState === "error" ? (
-            <div className="p-2">
-              <ErrorAlert>{t("teams.loadError")}</ErrorAlert>
-            </div>
-          ) : null}
-          {columns && !collapsed ? (
-            // The arrow keys come from the unit buttons inside, delegated to the table.
-            // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
             <div
-              aria-describedby={keysHintId}
-              className="grid gap-px p-px"
-              onFocus={grid.onFocus}
-              onKeyDown={grid.onKeyDown}
+              className="sticky top-0 z-10 grid gap-px border-b bg-card"
               role="group"
+              aria-label={t("laneOverview.objectives")}
               style={template}
             >
-              <span hidden id={keysHintId}>
-                {t("eventBoard.keysHint")}
-              </span>
-              {columns.map((column, columnIndex) => (
-                <ul
-                  aria-describedby={headingFor(column.objectiveIndexes)}
-                  aria-label={t("eventBoard.columnUnits", {
-                    count: column.units.length,
-                  })}
-                  className="@container flex min-w-0 flex-col gap-px"
-                  data-testid="event-board-column"
-                  key={column.objectiveIndexes.join("+")}
-                >
-                  {column.units.length === 0 ? (
-                    <li className="p-1 text-center text-xs text-muted-foreground">
-                      {t("eventBoard.noUnits")}
-                    </li>
-                  ) : null}
-                  {(capped ? column.units.slice(0, SHOWN) : column.units).map(
-                    (unit, position) => (
-                      <li
-                        className={cn(
-                          position === TEAM_LINE &&
-                            "mt-0.5 border-t-2 border-dashed border-foreground/60 pt-0.5"
-                        )}
-                        key={unit.unitId}
-                      >
-                        <EventUnitChip
-                          action={{
-                            onActivate: () =>
-                              onAddTeam(
-                                laneId,
-                                column.objectiveIndexes,
-                                unit.unitId
-                              ),
-                            hint: t("eventBoard.addTeam"),
-                            testId: "event-board-add-team",
-                            tabIndex: grid.tabIndex(columnIndex, position),
-                          }}
-                          fill
-                          unit={unit}
-                        />
-                      </li>
-                    )
-                  )}
-                </ul>
+              {headings.map((indexes) => (
+                <ObjectiveHeading
+                  id={headingFor(indexes)}
+                  entries={indexes
+                    .map((index) => objectivesByIndex.get(index))
+                    .filter((entry) => entry !== undefined)}
+                  key={indexes.join("+")}
+                  onToggle={(index) => onToggleObjective(laneId, index)}
+                  selected={selected}
+                  showCoverage={showCoverage}
+                />
               ))}
             </div>
-          ) : null}
+            {collapsed ? null : unitsState === "loading" ? (
+              <Skeleton className="m-1 h-32 rounded-md" />
+            ) : null}
+            {!collapsed && unitsState === "error" ? (
+              <div className="p-2">
+                <ErrorAlert>{t("teams.loadError")}</ErrorAlert>
+              </div>
+            ) : null}
+            {columns && !collapsed ? (
+              // The arrow keys come from the unit buttons inside, delegated to the table.
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+              <div
+                aria-describedby={keysHintId}
+                className="grid gap-px p-px"
+                onFocus={grid.onFocus}
+                onKeyDown={grid.onKeyDown}
+                role="group"
+                style={template}
+              >
+                <span hidden id={keysHintId}>
+                  {t("eventBoard.keysHint")}
+                </span>
+                {columns.map((column, columnIndex) => (
+                  <ul
+                    aria-describedby={headingFor(column.objectiveIndexes)}
+                    aria-label={t("eventBoard.columnUnits", {
+                      count: column.units.length,
+                    })}
+                    className="@container flex min-w-0 flex-col gap-px"
+                    data-testid="event-board-column"
+                    key={column.objectiveIndexes.join("+")}
+                  >
+                    {column.units.length === 0 ? (
+                      <li className="p-1 text-center text-xs text-muted-foreground">
+                        {t("eventBoard.noUnits")}
+                      </li>
+                    ) : null}
+                    {(capped ? column.units.slice(0, SHOWN) : column.units).map(
+                      (unit, position) => (
+                        <li
+                          className={cn(
+                            position === TEAM_LINE &&
+                              "mt-0.5 border-t-2 border-dashed border-foreground/60 pt-0.5"
+                          )}
+                          key={unit.unitId}
+                        >
+                          <EventUnitChip
+                            action={{
+                              onActivate: () =>
+                                onAddTeam(
+                                  laneId,
+                                  column.objectiveIndexes,
+                                  unit.unitId
+                                ),
+                              hint: t("eventBoard.addTeam"),
+                              testId: "event-board-add-team",
+                              tabIndex: grid.tabIndex(columnIndex, position),
+                            }}
+                            fill
+                            unit={unit}
+                          />
+                        </li>
+                      )
+                    )}
+                  </ul>
+                ))}
+              </div>
+            ) : null}
+          </div>
         </div>
+        {fadeStart ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-px left-px w-10 rounded-l-md bg-linear-to-r from-card to-transparent"
+          />
+        ) : null}
+        {fadeEnd ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-px right-px w-10 rounded-r-md bg-linear-to-l from-card to-transparent"
+          />
+        ) : null}
       </div>
       {/* One control sizes the lane's unit list (audit E9): hidden, the best seven or all. */}
       <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
@@ -667,7 +717,7 @@ function ObjectiveHeading({
     <div
       id={id}
       className={cn(
-        "flex min-w-0 flex-col gap-px",
+        "flex min-w-0 snap-start flex-col gap-px",
         merged && "rounded-md bg-primary/10"
       )}
     >

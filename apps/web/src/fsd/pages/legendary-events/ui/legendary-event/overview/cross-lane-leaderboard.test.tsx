@@ -241,7 +241,7 @@ describe("CrossLaneLeaderboard", () => {
     ).not.toHaveAttribute("aria-sort", "descending")
   })
 
-  it("sorts by a lane, progression or rank from the column headings", () => {
+  it("sorts by a lane, rarity or rank from the column headings", () => {
     renderOverview("table", {
       ...ready,
       crossLaneRows: [
@@ -266,10 +266,10 @@ describe("CrossLaneLeaderboard", () => {
       )
     sortBy(/^Beta/)
     expect(units()).toEqual(["bloodDante", "other"])
-    sortBy(/^Progression/)
+    sortBy(/^Rarity/)
     expect(units()).toEqual(["other", "bloodDante"])
     expect(
-      screen.getByRole("columnheader", { name: /^Progression/ })
+      screen.getByRole("columnheader", { name: /^Rarity/ })
     ).toHaveAttribute("aria-sort", "descending")
     sortBy(/^Rank/)
     expect(units()).toEqual(["bloodDante", "other"])
@@ -294,9 +294,9 @@ describe("CrossLaneLeaderboard", () => {
       ],
     })
     fireEvent.click(
-      within(
-        screen.getByRole("columnheader", { name: /^Progression/ })
-      ).getByRole("button")
+      within(screen.getByRole("columnheader", { name: /^Rarity/ })).getByRole(
+        "button"
+      )
     )
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Copy as CSV" }))
@@ -556,6 +556,9 @@ describe("CrossLaneLeaderboard", () => {
         progress
       )
       const openDanteMenu = async () => {
+        // Phones list 10 cards before Show all (audit 3 T2).
+        const showAll = screen.queryByTestId("leaderboard-show-all")
+        if (showAll) fireEvent.click(showAll)
         const dantes = screen
           .getAllByTestId("leaderboard-row")
           .find((entry) => entry.dataset.unit === "bloodDante")!

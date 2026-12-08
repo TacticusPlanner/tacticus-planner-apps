@@ -34,6 +34,7 @@ import {
   LeaderboardUnit,
 } from "../leaderboard/leaderboard-parts"
 import type { LeaderboardAddToTeam } from "../leaderboard/leaderboard-parts"
+import { useCappedRows } from "../leaderboard/use-capped-rows"
 import {
   crossLaneLeaderboardBody,
   leaderboardFigure,
@@ -397,7 +398,7 @@ function CrossLaneTable({
           <TableRow>
             <TableHead rowSpan={2}>{t("leaderboard.unit")}</TableHead>
             <SortHead
-              label={t("leaderboard.progression")}
+              label={t("leaderboard.rarity")}
               onSort={onSort}
               rowSpan={2}
               sort={sort}
@@ -410,12 +411,14 @@ function CrossLaneTable({
               sort={sort}
               sortKey="rank"
             />
+            {/* "Remaining points" / "Points per battle" heads the lane columns as a real group
+                header, not a caption (LE audit 3, T5). */}
             <TableHead
-              className="h-7 border-b text-center text-xs font-normal text-muted-foreground"
+              className="h-8 border-b text-center"
               colSpan={laneIds.length}
               data-testid="leaderboard-figure-head"
             >
-              {t(`leaderboard.${figure}`)}
+              {t(`leaderboard.${figure}Points`)}
             </TableHead>
           </TableRow>
           <TableRow>
@@ -514,70 +517,74 @@ function CrossLaneList({
 }) {
   const { t } = useTranslation("legendaryEvents")
   const laneFigure = useLaneFigure(figure)
+  const { shown, showAll } = useCappedRows(rows)
   return (
-    <ul className="flex min-w-0 flex-col gap-2" data-testid="cross-lane-list">
-      {rows.map((row) => (
-        <li
-          className="flex min-w-0 flex-col gap-2 rounded-xl border p-2.5"
-          data-ownership={row.ownership}
-          data-testid="leaderboard-row"
-          data-unit={row.unit.id}
-          key={row.unit.id}
-        >
-          <div className="flex min-w-0 items-center justify-between gap-2">
-            <span className="-my-1.5 flex min-w-0 items-center gap-1">
-              <LeaderboardUnit
-                goalLines={goals.badgeLines(row.unit.id)}
-                name={nameOf(row.unit)}
-                previewed={goals.previewed.has(row.unit.id)}
-                row={row}
-              />
-              <LeaderboardRowActions
-                name={nameOf(row.unit)}
-                onCreateGoal={() => goals.onCreateGoal(row.unit.id, null)}
-                addToTeam={crossLaneAddToTeam(row, laneIds, onAddToTeam)}
-                size="card"
-              />
-            </span>
-            <span className="flex shrink-0 items-center gap-2">
-              <LeaderboardProgression row={row} />
-              <LeaderboardRankTile row={row} />
-            </span>
-          </div>
-          <div className="flex min-w-0 flex-col gap-1 text-sm">
-            <span className="text-xs text-muted-foreground">
-              {t(`leaderboard.${figure}`)}
-            </span>
-            {laneIds.map((laneId) => {
-              const { text, label } = laneFigure(row, laneId)
-              return (
-                <span
-                  className="flex min-w-0 items-center justify-between gap-2"
-                  data-lane={laneId}
-                  data-testid="leaderboard-lane-cell"
-                  key={laneId}
-                >
+    <div className="flex min-w-0 flex-col gap-2">
+      <ul className="flex min-w-0 flex-col gap-2" data-testid="cross-lane-list">
+        {shown.map((row) => (
+          <li
+            className="flex min-w-0 flex-col gap-2 rounded-xl border p-2.5"
+            data-ownership={row.ownership}
+            data-testid="leaderboard-row"
+            data-unit={row.unit.id}
+            key={row.unit.id}
+          >
+            <div className="flex min-w-0 items-center justify-between gap-2">
+              <span className="-my-1.5 flex min-w-0 items-center gap-1">
+                <LeaderboardUnit
+                  goalLines={goals.badgeLines(row.unit.id)}
+                  name={nameOf(row.unit)}
+                  previewed={goals.previewed.has(row.unit.id)}
+                  row={row}
+                />
+                <LeaderboardRowActions
+                  name={nameOf(row.unit)}
+                  onCreateGoal={() => goals.onCreateGoal(row.unit.id, null)}
+                  addToTeam={crossLaneAddToTeam(row, laneIds, onAddToTeam)}
+                  size="card"
+                />
+              </span>
+              <span className="flex shrink-0 items-center gap-2">
+                <LeaderboardProgression row={row} />
+                <LeaderboardRankTile row={row} />
+              </span>
+            </div>
+            <div className="flex min-w-0 flex-col gap-1 text-sm">
+              <span className="text-xs font-medium text-muted-foreground">
+                {t(`leaderboard.${figure}Points`)}
+              </span>
+              {laneIds.map((laneId) => {
+                const { text, label } = laneFigure(row, laneId)
+                return (
                   <span
-                    aria-hidden="true"
-                    className="w-12 shrink-0 text-xs text-muted-foreground"
-                  >
-                    {t(`lanes.${laneId}`)}
-                  </span>
-                  <LaneObjectives groups={groups} laneId={laneId} row={row} />
-                  <span
-                    aria-label={label}
-                    className="ml-auto font-semibold tabular-nums"
+                    className="flex min-w-0 items-center justify-between gap-2"
                     data-lane={laneId}
-                    data-testid="leaderboard-lane-points"
+                    data-testid="leaderboard-lane-cell"
+                    key={laneId}
                   >
-                    {text}
+                    <span
+                      aria-hidden="true"
+                      className="w-12 shrink-0 text-xs text-muted-foreground"
+                    >
+                      {t(`lanes.${laneId}`)}
+                    </span>
+                    <LaneObjectives groups={groups} laneId={laneId} row={row} />
+                    <span
+                      aria-label={label}
+                      className="ml-auto font-semibold tabular-nums"
+                      data-lane={laneId}
+                      data-testid="leaderboard-lane-points"
+                    >
+                      {text}
+                    </span>
                   </span>
-                </span>
-              )
-            })}
-          </div>
-        </li>
-      ))}
-    </ul>
+                )
+              })}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {showAll}
+    </div>
   )
 }

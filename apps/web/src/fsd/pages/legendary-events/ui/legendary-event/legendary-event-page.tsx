@@ -303,6 +303,25 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     missions: missionsSource,
   }
   const tokenPlan = useTokenPlan(tokenPlanArgs)
+  // The forecast once the event units' goals are done, for Run status's second figure (LE audit 3,
+  // W3: the wizard promises the goals-done figure, the page counts the synced roster).
+  const goalsEstimates = useMemo(
+    () =>
+      eventData && previewAvailability === "ready" && preview !== undefined
+        ? buildClearEstimates({
+            event: eventData,
+            config: clearEstimateConfig,
+            battles,
+            roster: preview.roster,
+          })
+        : undefined,
+    [eventData, previewAvailability, preview, clearEstimateConfig, battles]
+  )
+  const goalsTokenPlan = useTokenPlan({
+    ...tokenPlanArgs,
+    event: goalsEstimates ? eventData : undefined,
+    estimates: goalsEstimates ?? clearEstimates,
+  })
   const potentials = useLanePotentials(eventData, units, progressGrid, {
     clearEstimates,
     plan: plan.query.data,
@@ -622,6 +641,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
       whatIf,
       tokens: {
         view: tokenPlan,
+        goalsView: goalsEstimates ? goalsTokenPlan : undefined,
         onMarkToken: marksEditable ? markTokenVoid : undefined,
         onStopTeam: marksEditable ? stopTeamVoid : undefined,
         onTokenShown: marksEditable ? rememberShownToken : undefined,
@@ -695,6 +715,8 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     markBattleVoid,
     whatIf,
     tokenPlan,
+    goalsEstimates,
+    goalsTokenPlan,
     markTokenVoid,
     stopTeamVoid,
     rememberShownToken,

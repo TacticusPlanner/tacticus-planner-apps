@@ -37,6 +37,7 @@ import {
   ResponsiveDialogTitle,
   ObjectiveIcon,
   InfoPopover,
+  EmptyState,
   SegmentedControl,
 } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
@@ -125,6 +126,14 @@ export function TeamSuggestionsDialog({
   return (
     <ResponsiveDialog
       data-testid="team-suggestions"
+      onOpenAutoFocus={(event) => {
+        // Focus the dialog itself, not its first focusable (the header's info button), which
+        // opened "How suggestions are ranked" over the title (LE audit 3, D2).
+        event.preventDefault()
+        if (event.currentTarget instanceof HTMLElement) {
+          event.currentTarget.focus()
+        }
+      }}
       onOpenChange={(next) => {
         if (!next) onClose()
       }}
@@ -195,12 +204,12 @@ export function TeamSuggestionsDialog({
           </p>
         ) : null}
         {state.kind === "ready" && suggestions.length === 0 ? (
-          <p
-            className="text-sm text-muted-foreground"
-            data-testid="team-suggestions-empty"
-          >
-            {t("suggestions.empty")}
-          </p>
+          // A titled empty state, not a bare line (ui-style-guide rule 3; LE audit 3, D2).
+          <EmptyState
+            description={t("suggestions.empty")}
+            testId="team-suggestions-empty"
+            title={t("suggestions.emptyTitle")}
+          />
         ) : null}
 
         {shown.length > 0 ? (

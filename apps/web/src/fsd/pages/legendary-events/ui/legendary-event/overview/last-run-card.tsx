@@ -10,7 +10,7 @@ import {
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { History } from "lucide-react"
 
-import { EmptyState, ErrorAlert } from "@/shared/ui"
+import { EmptyState, ErrorAlert, PageSection } from "@/shared/ui"
 
 import type { RunHistory } from "../../../lib/run-history"
 
@@ -43,13 +43,17 @@ export function LastRunCard({
 
   if (lastRun.kind === "hidden") return null
   if (lastRun.kind === "noRecords") {
+    // The section heading outside and a titled empty state inside, as Next token and Plan have
+    // (LE audit 3, R5).
     return (
-      <EmptyState
-        description={t("history.noRecords")}
-        icon={History}
-        testId="legendary-event-history-note"
-        title={t("history.title")}
-      />
+      <PageSection title={t("history.title")}>
+        <EmptyState
+          description={t("history.noRecords")}
+          icon={History}
+          testId="legendary-event-history-note"
+          title={t("history.noRecordsTitle")}
+        />
+      </PageSection>
     )
   }
   if (lastRun.kind === "loading") {

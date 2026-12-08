@@ -277,7 +277,7 @@ describe("TeamEditorDialog", () => {
     it("shows no minimum on an empty team, only Save's description (audit D2)", () => {
       renderEditor()
       expect(count()).toHaveTextContent(/^0\/5$/)
-      expect(screen.getByTestId("team-editor-summary-count")).toHaveTextContent(
+      expect(screen.getByTestId("team-picker-count")).toHaveTextContent(
         /^0\/5$/
       )
       expect(save()).toBeDisabled()
@@ -307,20 +307,19 @@ describe("TeamEditorDialog", () => {
     })
   })
 
-  it("shows Name, then the member count and Clear depth on one row, then the picker", () => {
+  it("shows Name, then Clear depth, then the picker, with the member count in the summary only", () => {
     renderEditor()
     const name = nameInput()
-    const count = screen.getByTestId("team-picker-count")
     const depth = screen.getByTestId("team-editor-depth")
     const picker = screen.getByTestId("team-unit-picker")
     const follows = (a: Element, b: Element) =>
       Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
-    expect(follows(name, count)).toBe(true)
-    expect(follows(count, depth)).toBe(true)
+    expect(follows(name, depth)).toBe(true)
     expect(follows(depth, picker)).toBe(true)
-    expect(count.parentElement?.parentElement).toBe(
-      depth.parentElement?.parentElement
-    )
+    // One count, in the footer summary beside Save (audit 3 D6).
+    const counts = screen.getAllByTestId("team-picker-count")
+    expect(counts).toHaveLength(1)
+    expect(follows(picker, counts[0]!)).toBe(true)
   })
 
   describe("objectives already cleared (spec: cleared through the depth are marked)", () => {
@@ -471,7 +470,7 @@ describe("TeamEditorDialog", () => {
       for (const unit of [teamUnits.a, teamUnits.b, teamUnits.c, teamUnits.d])
         tap(unit.id)
       expect(
-        within(footer()).getByTestId("team-editor-summary-count")
+        within(footer()).getByTestId("team-picker-count")
       ).toHaveTextContent("4/5")
       expect(footerObjectives()).toEqual(["Melee", "Min 5 hits"])
       const depth = within(footer()).getByTestId("team-editor-summary-depth")
@@ -489,7 +488,7 @@ describe("TeamEditorDialog", () => {
       renderEditor()
       tap(teamUnits.a.id)
       expect(
-        within(footer()).getByTestId("team-editor-summary-count")
+        within(footer()).getByTestId("team-picker-count")
       ).toHaveTextContent("1/5 · at least 3")
       expect(
         within(footer()).getByTestId("team-editor-summary-depth")

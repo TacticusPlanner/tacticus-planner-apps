@@ -374,9 +374,9 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     const disclaimer = screen.getByTestId(
       "legendary-event-estimates-disclaimer"
     )
-    // The estimates note is a labelled info button right after the heading of what it explains
+    // The estimates note (with the marks legend, audit 3 R3) is a labelled info button right after the heading of what it explains
     // (Synced progress on this tab), not a row of its own or part of the tab strip (audit E4).
-    expect(disclaimer).toHaveAccessibleName("About estimates")
+    expect(disclaimer).toHaveAccessibleName("About marks and estimates")
     expect(tabs).not.toContainElement(disclaimer)
     expect(
       screen.getByTestId("legendary-event-progress-grid")
@@ -1285,7 +1285,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
 
       const strip = screen.getByTestId("legendary-event-tabs")
       expect(strip).toHaveAttribute("data-sticky", "true")
-      expect(strip).toHaveClass("sticky", "top-(--mobile-header-height)")
+      expect(strip).toHaveClass("sticky", "top-(--mobile-sticky-top)")
       expect(screen.getByTestId("progress-rows")).toBeInTheDocument()
       expect(lanesOf("progress-lane")).toEqual(["alpha"])
       expect(screen.queryByTestId("legendary-event-lane-switches")).toBeNull()

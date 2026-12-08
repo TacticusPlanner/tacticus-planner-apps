@@ -158,9 +158,13 @@ export function PlanWizard({
     ]
   )
 
-  // Navigate once the guard has re-rendered without the draft's changes.
+  // Navigate once the guard has re-rendered without the draft's changes, and open the event page
+  // at its top: the wizard's scroll position would hide its title and countdown (LE audit 3, O4).
   useEffect(() => {
-    if (created) void navigate(eventPath)
+    if (!created) return
+    void navigate(eventPath)
+    // Not cancelled on cleanup: leaving the route unmounts the wizard before the frame runs.
+    requestAnimationFrame(() => window.scrollTo({ top: 0 }))
   }, [created, navigate, eventPath])
 
   // The first Create freezes what is sent: creating goals and teams refreshes the reads the draft is
@@ -251,6 +255,10 @@ export function PlanWizard({
   const summary = (
     <PlanSummary
       draft={draft}
+      // The Target step's cards carry the spare with every recommended upgrade; the summary's
+      // kept-upgrades figure joins from the Upgrades step on, so Target shows one number (LE
+      // audit 3, W2).
+      hideCeiling={step === "target"}
       locked={locked}
       mobile={isMobile}
       onChangeTarget={() => setStep("target")}
@@ -375,8 +383,9 @@ export function PlanWizard({
           {t("planWizard.back")}
         </Button>
         {/* On a phone the summary gets its own row above Back / Create, so neither is cut off
-            (LE audit 2, W4; ui-style-guide rule 8). */}
-        {isMobile ? (
+            (LE audit 2, W4; ui-style-guide rule 8). Review states the plan in its body, so the
+            footer doesn't repeat it there (LE audit 3, W9). */}
+        {isMobile && nextStep !== undefined ? (
           <div
             className="order-first min-w-0 basis-full"
             data-testid="plan-wizard-footer-summary"

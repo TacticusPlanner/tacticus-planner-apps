@@ -6,7 +6,12 @@ import type {
 } from "@/entities/legendary-event"
 import { utharEvent } from "@/test/fixtures/legendary-events"
 
-import { forecastHeadline, forecastRuns, ohSoCloseHint } from "./run-forecast"
+import {
+  forecastHeadline,
+  forecastRuns,
+  ohSoCloseHint,
+  stepReachedBefore,
+} from "./run-forecast"
 import type { RunForecast, ForecastInput } from "./run-forecast"
 import type { RunSupply } from "./token-supply"
 
@@ -515,5 +520,13 @@ describe("forecastHeadline", () => {
       forecastHeadline([run(1, "done"), run(2, "done")], undefined)?.run
     ).toBe(2)
     expect(forecastHeadline([], 1)).toBeUndefined()
+  })
+})
+
+describe("stepReachedBefore", () => {
+  it("names the step reached before the next one", () => {
+    expect(stepReachedBefore("blueStar")).toBe("fiveStars")
+    expect(stepReachedBefore("unlock")).toBeUndefined()
+    expect(stepReachedBefore("fullyAscended")).toBeUndefined()
   })
 })

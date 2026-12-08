@@ -16,6 +16,7 @@ import {
   LeaderboardUnit,
   ObjectiveIndicator,
 } from "./leaderboard-parts"
+import { useCappedRows } from "./use-capped-rows"
 import { useClearsText } from "../../../model/legendary-event/leaderboard/leaderboard.view-model"
 import type {
   LeaderboardClears,
@@ -47,88 +48,95 @@ export function LeaderboardList({
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
   const clearsText = useClearsText()
+  const { shown, showAll } = useCappedRows(rows)
 
   return (
-    <ul className="flex min-w-0 flex-col gap-2" data-testid="leaderboard-list">
-      {rows.map((row) => (
-        <li
-          className="flex min-w-0 flex-col gap-2 rounded-xl border p-2.5"
-          data-ownership={row.ownership}
-          data-testid="leaderboard-row"
-          data-unit={row.unit.id}
-          key={row.unit.id}
-        >
-          <div className="flex min-w-0 items-center justify-between gap-2">
-            <LeaderboardUnit
-              goalLines={goals.badgeLines(row.unit.id)}
-              name={nameOf(row.unit)}
-              previewed={goals.previewed.has(row.unit.id)}
-              row={row}
-            />
-            <span className="-my-1.5 -mr-1.5 flex shrink-0 items-center gap-1">
-              <LeaderboardRarity row={row} />
-              <LeaderboardRank row={row} />
-              <LeaderboardRowActions
+    <div className="flex min-w-0 flex-col gap-2">
+      <ul
+        className="flex min-w-0 flex-col gap-2"
+        data-testid="leaderboard-list"
+      >
+        {shown.map((row) => (
+          <li
+            className="flex min-w-0 flex-col gap-2 rounded-xl border p-2.5"
+            data-ownership={row.ownership}
+            data-testid="leaderboard-row"
+            data-unit={row.unit.id}
+            key={row.unit.id}
+          >
+            <div className="flex min-w-0 items-center justify-between gap-2">
+              <LeaderboardUnit
+                goalLines={goals.badgeLines(row.unit.id)}
                 name={nameOf(row.unit)}
-                onCreateGoal={() => goals.onCreateGoal(row.unit.id, laneId)}
-                addToTeam={
-                  onAddToTeam
-                    ? {
-                        laneIds: [laneId],
-                        nameLane: false,
-                        onSelect: (lane) => onAddToTeam(row.unit.id, lane),
-                      }
-                    : undefined
-                }
-                size="card"
+                previewed={goals.previewed.has(row.unit.id)}
+                row={row}
               />
-            </span>
-          </div>
-          <div className="flex min-w-0 items-center justify-between gap-2">
-            <span className="flex items-center gap-1">
-              {row.objectives.map((met, index) => (
-                <ObjectiveIndicator
-                  icon={objectives[index]?.icon}
-                  key={index}
-                  label={objectives[index]?.label ?? ""}
-                  met={met}
+              <span className="-my-1.5 -mr-1.5 flex shrink-0 items-center gap-1">
+                <LeaderboardRarity row={row} />
+                <LeaderboardRank row={row} />
+                <LeaderboardRowActions
+                  name={nameOf(row.unit)}
+                  onCreateGoal={() => goals.onCreateGoal(row.unit.id, laneId)}
+                  addToTeam={
+                    onAddToTeam
+                      ? {
+                          laneIds: [laneId],
+                          nameLane: false,
+                          onSelect: (lane) => onAddToTeam(row.unit.id, lane),
+                        }
+                      : undefined
+                  }
+                  size="card"
                 />
-              ))}
-            </span>
-            <span className="flex shrink-0 flex-col items-end text-sm">
-              <span
-                className="font-semibold tabular-nums"
-                data-testid="leaderboard-points"
-              >
-                {t(`leaderboard.${figure}Value`, {
-                  points: number.format(
-                    figure === "remaining"
-                      ? row.remainingPoints
-                      : row.pointsPerBattle
-                  ),
-                })}
               </span>
-              <span className="text-xs text-muted-foreground tabular-nums">
-                <span data-testid="leaderboard-objectives">
-                  {t("leaderboard.objectivesValue", {
-                    count: number.format(row.objectivesCount),
+            </div>
+            <div className="flex min-w-0 items-center justify-between gap-2">
+              <span className="flex items-center gap-1">
+                {row.objectives.map((met, index) => (
+                  <ObjectiveIndicator
+                    icon={objectives[index]?.icon}
+                    key={index}
+                    label={objectives[index]?.label ?? ""}
+                    met={met}
+                  />
+                ))}
+              </span>
+              <span className="flex shrink-0 flex-col items-end text-sm">
+                <span
+                  className="font-semibold tabular-nums"
+                  data-testid="leaderboard-points"
+                >
+                  {t(`leaderboard.${figure}Value`, {
+                    points: number.format(
+                      figure === "remaining"
+                        ? row.remainingPoints
+                        : row.pointsPerBattle
+                    ),
                   })}
                 </span>
-                {clearsOf ? (
-                  <>
-                    <span aria-hidden="true">{" · "}</span>
-                    <ClearsValue
-                      clears={clearsOf(row.unit.id)}
-                      text={clearsText}
-                    />
-                  </>
-                ) : null}
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  <span data-testid="leaderboard-objectives">
+                    {t("leaderboard.objectivesValue", {
+                      count: number.format(row.objectivesCount),
+                    })}
+                  </span>
+                  {clearsOf ? (
+                    <>
+                      <span aria-hidden="true">{" · "}</span>
+                      <ClearsValue
+                        clears={clearsOf(row.unit.id)}
+                        text={clearsText}
+                      />
+                    </>
+                  ) : null}
+                </span>
               </span>
-            </span>
-          </div>
-        </li>
-      ))}
-    </ul>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {showAll}
+    </div>
   )
 }
 

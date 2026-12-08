@@ -5,7 +5,7 @@ import { HowToRead } from "@/shared/ui"
 
 import { formatMultiplier } from "../../model/tier-list/tier-list.view-model"
 
-/** What the tile marks mean, collapsed under the tabs (audit L1): the multiplier, the "*" of a
+/** What the tile marks mean, collapsed under the Heroes toolbar (audit L1, audit 3 L1): the multiplier, the "*" of a
  *  unit's own multiplier, the relic mark and a greyed (not unlocked) hero. */
 export function TierListLegend() {
   const { t, i18n } = useTranslation("legendaryEvents")

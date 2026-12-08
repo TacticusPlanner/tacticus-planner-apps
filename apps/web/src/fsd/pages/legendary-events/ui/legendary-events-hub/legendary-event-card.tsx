@@ -5,15 +5,21 @@ import {
   CircleCheck,
   CircleDashed,
   CirclePlay,
+  FolderCheck,
+  Sparkles,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { characterIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
+import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { useLegendaryEventPlans } from "@/entities/legendary-event"
+import { useEventProjects } from "@/features/project-management"
 import { EntityIcon } from "@/shared/ui"
 
 import { EventTimingLines } from "../shared/event-timing-lines"
+import { hubCardPlan } from "../../model/legendary-events-hub/legendary-events-hub.view-model"
 import type {
   HubCardRunStatus,
   HubCardViewModel,
@@ -38,14 +44,19 @@ const RUN_STATUS_STYLE: Record<
 
 /** One hub row: portrait, localized name and timing, every run's date (guessed when not
  *  announced) for an unfinished event, plus the synced run, tokens and points for the active
- *  event. Activating it opens the event page. */
+ *  event, and the plan's project and teams (or Plan this event on the next event to plan).
+ *  The name is the card's link, stretched over the whole card, so the plan button can sit
+ *  inside it without nesting links. */
 export function LegendaryEventCard({
   card,
   nowMs,
+  planPrompt = false,
   testId,
 }: {
   card: HubCardViewModel
   nowMs: number
+  /** Whether the card invites a plan when it has none (the next event to plan). */
+  planPrompt?: boolean
   testId?: string
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
@@ -59,15 +70,14 @@ export function LegendaryEventCard({
   })
 
   return (
-    <Link
+    <div
       className={cn(
-        "flex min-w-0 items-start gap-3 rounded-xl border bg-card p-3 text-card-foreground transition-colors",
+        "relative flex min-w-0 items-start gap-3 rounded-xl border bg-card p-3 text-card-foreground transition-colors",
         "border-l-4 border-l-(--event-legendary) interactive-surface",
-        "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        "has-[[data-card-link]:focus-visible]:ring-3 has-[[data-card-link]:focus-visible]:ring-ring/50"
       )}
       data-state={card.lifecycle.state}
       data-testid={testId ?? "legendary-event-card"}
-      to={`/legendary-events/${card.eventId}`}
     >
       {portrait ? (
         <EntityIcon
@@ -87,7 +97,13 @@ export function LegendaryEventCard({
           className="truncate font-semibold"
           data-testid="legendary-event-name"
         >
-          {card.name}
+          <Link
+            className="outline-none after:absolute after:inset-0 after:rounded-xl"
+            data-card-link=""
+            to={`/legendary-events/${card.eventId}`}
+          >
+            {card.name}
+          </Link>
         </p>
         <EventTimingLines dateOnly lifecycle={card.lifecycle} nowMs={nowMs} />
         {card.runs.length > 0 ? (
@@ -155,7 +171,69 @@ export function LegendaryEventCard({
             <span>{t("points", { points: number.format(synced.points) })}</span>
           </p>
         ) : null}
+        {card.lifecycle.state === "archived" ? null : (
+          <HubCardPlanLine eventId={card.eventId} prompt={planPrompt} />
+        )}
       </div>
-    </Link>
+    </div>
+  )
+}
+
+/** The card's plan line (LE audit 3, H1): "Project · N teams" once planned, Plan this event on
+ *  the next event to plan, nothing otherwise or while unknown. */
+function HubCardPlanLine({
+  eventId,
+  prompt,
+}: {
+  eventId: string
+  prompt: boolean
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const plans = useLegendaryEventPlans()
+  const projects = useEventProjects(eventId)
+  const plan = hubCardPlan({
+    teams:
+      plans.status === "ready"
+        ? (plans.data.find((entry) => entry.eventId === eventId)?.teams
+            .length ?? 0)
+        : undefined,
+    projects:
+      projects.status === "ready"
+        ? projects.projects.map(({ project }) => project.name)
+        : undefined,
+    prompt,
+  })
+  if (plan.kind === "none") return null
+  if (plan.kind === "prompt") {
+    return (
+      // Above the stretched name link, so it opens the wizard rather than the event page.
+      <Button
+        asChild
+        className="relative z-10 mt-1"
+        data-testid="legendary-event-card-plan"
+        size="sm"
+      >
+        <Link to={`/legendary-events/${eventId}/plan/edit?from=overview`}>
+          <Sparkles aria-hidden="true" />
+          {t("planWizard.open")}
+        </Link>
+      </Button>
+    )
+  }
+  return (
+    <p
+      className="flex min-w-0 items-center gap-1.5 text-sm"
+      data-testid="legendary-event-card-planned"
+    >
+      <FolderCheck
+        aria-hidden="true"
+        className="size-icon-sm shrink-0 text-muted-foreground"
+      />
+      <span className="truncate">
+        {plan.project === null
+          ? t("hub.plannedTeams", { count: plan.teams })
+          : t("hub.planned", { project: plan.project, count: plan.teams })}
+      </span>
+    </p>
   )
 }

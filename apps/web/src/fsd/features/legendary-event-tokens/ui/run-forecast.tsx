@@ -16,7 +16,7 @@ import { useAnalyticsActions } from "@/shared/analytics"
 import { CollapsibleSection, EntityIcon, IconLine } from "@/shared/ui"
 
 import type { MilestoneGap } from "../lib/milestone-push"
-import { forecastHeadline } from "../lib/run-forecast"
+import { forecastHeadline, stepReachedBefore } from "../lib/run-forecast"
 import type { RunForecast } from "../lib/run-forecast"
 import { usePastLastStepText } from "../model/use-past-last-step-text"
 import type { TokenPlanView } from "../lib/token-plan-view"
@@ -151,15 +151,25 @@ function ForecastHeader({ last }: { last: RunForecast }) {
   } else {
     const step = t(`outlook.steps.${last.next.step}`)
     const shards = number.format(last.shardsMissing)
+    // Lead with the step the run reaches, then the one after it, so "Blue star 200 shards short"
+    // doesn't read as the plan missing its 5 stars target (LE audit 3, W1).
+    const reachedStep = stepReachedBefore(last.next.step)
+    const reached = reachedStep ? t(`outlook.steps.${reachedStep}`) : null
+    const values = { run: last.run, points, step, shards, reached }
     parts.push(
-      unknown
-        ? t("tokenPlan.forecast.headerUnknown", { points, step, shards })
-        : t("tokenPlan.forecast.header", {
-            run: last.run,
-            points,
-            step,
-            shards,
-          })
+      reached === null
+        ? t(
+            unknown
+              ? "tokenPlan.forecast.headerUnknown"
+              : "tokenPlan.forecast.header",
+            values
+          )
+        : t(
+            unknown
+              ? "tokenPlan.forecast.headerReachedUnknown"
+              : "tokenPlan.forecast.headerReached",
+            values
+          )
     )
   }
   if (!unknown && last.state !== "done" && last.tokensUsed === 0) {
@@ -298,14 +308,24 @@ function RunDetails({ run }: { run: RunForecast }) {
           ) : null}
         </IconLine>
       ) : null}
-      <GlyphLine icon={Coins} testId="run-forecast-gains">
-        {t("tokenPlan.forecast.gains", {
+      {/* One fact a line, each by its icon, as Run status lists them (LE audit 3, W10). */}
+      <IconLine icon={pointsIcon} testId="run-forecast-gain-points">
+        {t("tokenPlan.forecast.gainPoints", {
           points: number.format(run.pointsEarned),
+        })}
+      </IconLine>
+      <GlyphLine icon={Coins} testId="run-forecast-gain-currency">
+        {t("tokenPlan.forecast.gainCurrency", {
           earned: number.format(run.currencyEarned),
           currency: number.format(run.endingCurrency),
-          chests: number.format(run.chestsOpened),
         })}
       </GlyphLine>
+      <IconLine icon={chestsIcon} testId="run-forecast-gain-chests">
+        {t("tokenPlan.forecast.gainChests", {
+          count: run.chestsOpened,
+          chests: number.format(run.chestsOpened),
+        })}
+      </IconLine>
       <IconLine icon={shardsIcon} testId="run-forecast-step">
         {run.stepsReached.length > 0
           ? t("tokenPlan.forecast.reachedThen", { steps, next })

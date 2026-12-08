@@ -89,7 +89,6 @@ export function TierListPage() {
           </PageTabsTrigger>
         ))}
       </PageTabsList>
-      <TierListLegend />
       <TabsContent className="min-w-0" value="heroes">
         <HeroTierList />
       </TabsContent>
@@ -317,6 +316,8 @@ function HeroTierList() {
   return (
     <div className="flex min-w-0 flex-col gap-4" data-testid="tier-list-page">
       {built ? <TierListFilters {...filterProps} /> : null}
+      {/* Below the toolbar so the toolbar sits right under the tabs (ui-style-guide rule 2, audit 3 L1). */}
+      {built ? <TierListLegend /> : null}
       {content}
       {isMobile ? (
         <TierTileDetailsSheet

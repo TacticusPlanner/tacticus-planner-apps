@@ -16,7 +16,7 @@ import {
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
 
-import { rankTone } from "@/entities/legendary-event"
+import { rankAbbreviation, rankTone } from "@/entities/legendary-event"
 import type {
   LeaderboardUnitRow,
   LegendaryEventLaneId,
@@ -217,13 +217,16 @@ export function LeaderboardRankTile({ row }: { row: LeaderboardUnitRow }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
+        {/* The emblem with the rank written beside it, so the column reads without hovering
+            (LE audit 3, T5). */}
         <span
-          className="inline-flex h-7 w-10 items-center justify-center rounded-md border"
+          className="inline-flex h-7 items-center justify-center gap-1 rounded-md border px-1.5 text-xs font-semibold"
           data-rank={row.rank}
           data-testid="leaderboard-rank"
           style={rankTone(row.rank)}
         >
           <EntityIcon size="icon" alt="" src={rankIcon(row.rank)} />
+          <span aria-hidden="true">{rankAbbreviation(row.rank)}</span>
           <span className="sr-only">{label}</span>
         </span>
       </TooltipTrigger>
