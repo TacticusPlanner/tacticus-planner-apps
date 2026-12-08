@@ -24,7 +24,8 @@
       "current": "En cours",
       "upcoming": "Annoncée",
       "maybe": "Non annoncée"
-    }
+    },
+    "seeUpcoming": "Voir les prochains"
   },
   "lifecycle": {
     "active": "En cours",
@@ -137,14 +138,13 @@
     "description": "Vos notes personnelles pour cet événement : plans d’équipe, ce qu’il faut tenter à la prochaine manche, tout ce qu’il faut retenir. Vous seul les voyez.",
     "placeholder": "ex. Bêta en dernier ; essayer Calgar au combat 9 d’Alpha à la prochaine manche",
     "count": "{{length}} / {{max}} caractères",
-    "unsaved": "Modifications non enregistrées",
-    "save": "Enregistrer les notes",
     "saving": "Enregistrement…",
-    "discard": "Annuler",
     "loadError": "Impossible de charger vos notes. Réessayez plus tard.",
     "toasts": {
       "error": "Impossible d’enregistrer vos notes. Réessayez."
-    }
+    },
+    "saved": "Enregistré",
+    "notSaved": "Non enregistré. Continuez à écrire ou quittez la zone pour réessayer."
   },
   "outlook": {
     "title": "Prévisions de récompenses",
@@ -221,18 +221,18 @@
     "columnUnits_other": "{{count}} unités",
     "noUnits": "Aucune unité",
     "addTeam": "Commencer une équipe avec cette unité",
-    "showBest": "Afficher les {{count}} meilleures",
     "keysHint": "Utilisez les flèches pour passer d’une unité à l’autre.",
-    "showAll": "Afficher toutes les unités (jusqu'à {{count}})",
     "locked": "Verrouillée",
     "collapseAll": "Replier les listes d'unités",
     "expandAll": "Déplier les listes d'unités",
-    "hideUnits": "Masquer les unités",
-    "showUnits": "Afficher les unités"
+    "units": "Unités",
+    "unitsNone": "Masquées",
+    "unitsBest": "{{count}} meilleures",
+    "unitsAll": "Toutes ({{count}})"
   },
   "laneSummary": {
     "title": "Résumé des voies",
-    "battles": "{{cleared}} / {{total}} combats entièrement terminés",
+    "battles": "{{cleared}}/{{total}} terminées",
     "open": "Ouvrir la grille de progression de {{lane}}",
     "noLane": "Aucune progression dans cette voie",
     "unavailable": "Données synchronisées indisponibles",
@@ -332,18 +332,13 @@
     "columnLabel": "{{objective}}, {{points}} points",
     "points": "Points",
     "battlePoints": "{{earned}} / {{max}}",
-    "highScore": "Meilleur score {{score}}",
-    "highScoreShort": "MS {{score}}",
+    "highScore": "Record {{score}}",
     "cellCleared": "{{objective}} : accompli",
     "cellNotCleared": "{{objective}} : non accompli",
     "complete": "Terminé",
     "noLane": "Aucune progression dans cette voie.",
     "noEvent": "Aucune progression synchronisée pour cet événement pour l'instant.",
     "unavailable": "Données synchronisées indisponibles",
-    "howPoints": {
-      "title": "Comment fonctionnent les points",
-      "body": "Les points gagnés d'un combat sont son score d'éliminations plus son meilleur score, auxquels s'ajoutent le bonus « tout vaincre » et le score de chaque objectif que vous y avez rempli. Le maximum d'un combat additionne son score d'éliminations complet, son meilleur score complet, le bonus « tout vaincre » et le score de chaque objectif ; le maximum de la voie additionne tous les combats."
-    },
     "editMarks": "Modifier les marques",
     "clearedDivider_one": "{{count}} combat entièrement terminé",
     "clearedDivider_other": "{{count}} combats entièrement terminés"
@@ -856,7 +851,9 @@
       "depth": {
         "estimated": "estimation",
         "manual": "fixée par vous"
-      }
+      },
+      "openTeam": "Ouvrir l'équipe",
+      "openTeams": "Aller aux équipes"
     },
     "plan": {
       "title": "Plan de jetons",

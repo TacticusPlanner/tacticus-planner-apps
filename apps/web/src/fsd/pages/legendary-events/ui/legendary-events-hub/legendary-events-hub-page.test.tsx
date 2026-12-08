@@ -232,7 +232,7 @@ describe("LegendaryEventsHubPage", () => {
     const past = within(uthar).getByTestId("legendary-event-run-1")
     expect(past).toHaveAttribute("data-status", "past")
     expect(past).toHaveTextContent(/^Finished/)
-    expect(within(past).getByText(/^Run 1:/)).toHaveClass("line-through")
+    expect(within(past).getByText(/^Run 1:/)).not.toHaveClass("line-through")
   })
 
   it("heads the page with the no-active line when nothing is running", async () => {

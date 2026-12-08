@@ -47,8 +47,7 @@ export function ProgressGrid({
     <tr
       className={cn(
         "border-b last:border-0",
-        battle.complete &&
-          "bg-(--event-legendary)/10 text-muted-foreground line-through"
+        battle.complete && "bg-(--event-legendary)/10 text-muted-foreground"
       )}
       data-battle={battle.index + 1}
       data-complete={battle.complete}

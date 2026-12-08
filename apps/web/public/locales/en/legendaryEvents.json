@@ -24,7 +24,8 @@
       "current": "Running now",
       "upcoming": "Announced",
       "maybe": "Not announced"
-    }
+    },
+    "seeUpcoming": "See upcoming"
   },
   "lifecycle": {
     "active": "Active",
@@ -137,14 +138,13 @@
     "description": "Your own notes for this event: team plans, what to try next run, anything to remember. Only you see them.",
     "placeholder": "e.g. Beta last; try Calgar in Alpha battle 9 next run",
     "count": "{{length}} / {{max}} characters",
-    "unsaved": "Unsaved changes",
-    "save": "Save notes",
     "saving": "Saving…",
-    "discard": "Discard",
     "loadError": "Your notes could not be loaded. Try again later.",
     "toasts": {
       "error": "Your notes could not be saved. Try again."
-    }
+    },
+    "saved": "Saved",
+    "notSaved": "Not saved. Keep typing or leave the box to try again."
   },
   "outlook": {
     "title": "Reward outlook",
@@ -221,18 +221,18 @@
     "columnUnits_other": "{{count}} units",
     "noUnits": "No units",
     "addTeam": "Start a team with this unit",
-    "showBest": "Show the best {{count}}",
     "keysHint": "Use the arrow keys to move between units.",
-    "showAll": "Show all units (up to {{count}})",
     "locked": "Locked",
     "collapseAll": "Collapse unit lists",
     "expandAll": "Expand unit lists",
-    "hideUnits": "Hide units",
-    "showUnits": "Show units"
+    "units": "Units",
+    "unitsNone": "Hidden",
+    "unitsBest": "Best {{count}}",
+    "unitsAll": "All {{count}}"
   },
   "laneSummary": {
     "title": "Lane summary",
-    "battles": "{{cleared}} / {{total}} battles fully cleared",
+    "battles": "{{cleared}}/{{total}} cleared",
     "open": "Open the {{lane}} progress grid",
     "noLane": "No progress in this lane",
     "unavailable": "Synced data unavailable",
@@ -332,18 +332,13 @@
     "columnLabel": "{{objective}}, {{points}} points",
     "points": "Points",
     "battlePoints": "{{earned}} / {{max}}",
-    "highScore": "High score {{score}}",
-    "highScoreShort": "HS {{score}}",
+    "highScore": "High {{score}}",
     "cellCleared": "{{objective}}: cleared",
     "cellNotCleared": "{{objective}}: not cleared",
     "complete": "Complete",
     "noLane": "No progress in this lane.",
     "noEvent": "No synced progress for this event yet.",
     "unavailable": "Synced data unavailable",
-    "howPoints": {
-      "title": "How points work",
-      "body": "Each battle's earned points are its kill score plus its high score, plus the defeat-all bonus and the score of every objective you cleared in it. A battle's maximum adds its full kill score, its full high score, the defeat-all bonus and every objective's score; the lane maximum adds every battle."
-    },
     "editMarks": "Edit marks",
     "clearedDivider_one": "{{count}} battle fully cleared",
     "clearedDivider_other": "{{count}} battles fully cleared"
@@ -856,7 +851,9 @@
       "depth": {
         "estimated": "estimate",
         "manual": "set by you"
-      }
+      },
+      "openTeam": "Open team",
+      "openTeams": "Go to Teams"
     },
     "plan": {
       "title": "Token plan",

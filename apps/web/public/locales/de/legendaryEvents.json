@@ -24,7 +24,8 @@
       "current": "Läuft gerade",
       "upcoming": "Angekündigt",
       "maybe": "Nicht angekündigt"
-    }
+    },
+    "seeUpcoming": "Kommende ansehen"
   },
   "lifecycle": {
     "active": "Aktiv",
@@ -137,14 +138,13 @@
     "description": "Deine eigenen Notizen zu diesem Event: Teampläne, was du im nächsten Durchlauf ausprobieren willst, alles zum Merken. Nur du siehst sie.",
     "placeholder": "z. B. Beta zuletzt; nächster Durchlauf Calgar in Alpha-Kampf 9 testen",
     "count": "{{length}} / {{max}} Zeichen",
-    "unsaved": "Ungespeicherte Änderungen",
-    "save": "Notizen speichern",
     "saving": "Wird gespeichert…",
-    "discard": "Verwerfen",
     "loadError": "Deine Notizen konnten nicht geladen werden. Versuche es später erneut.",
     "toasts": {
       "error": "Deine Notizen konnten nicht gespeichert werden. Versuche es erneut."
-    }
+    },
+    "saved": "Gespeichert",
+    "notSaved": "Nicht gespeichert. Tippe weiter oder verlasse das Feld, um es erneut zu versuchen."
   },
   "outlook": {
     "title": "Belohnungsaussicht",
@@ -221,18 +221,18 @@
     "columnUnits_other": "{{count}} Einheiten",
     "noUnits": "Keine Einheiten",
     "addTeam": "Team mit dieser Einheit beginnen",
-    "showBest": "Nur die besten {{count}} zeigen",
     "keysHint": "Mit den Pfeiltasten zwischen den Einheiten wechseln.",
-    "showAll": "Alle Einheiten zeigen (bis zu {{count}})",
     "locked": "Gesperrt",
     "collapseAll": "Einheitenlisten einklappen",
     "expandAll": "Einheitenlisten ausklappen",
-    "hideUnits": "Einheiten ausblenden",
-    "showUnits": "Einheiten anzeigen"
+    "units": "Einheiten",
+    "unitsNone": "Ausgeblendet",
+    "unitsBest": "Beste {{count}}",
+    "unitsAll": "Alle {{count}}"
   },
   "laneSummary": {
     "title": "Lane-Zusammenfassung",
-    "battles": "{{cleared}} / {{total}} Kämpfe vollständig abgeschlossen",
+    "battles": "{{cleared}}/{{total}} geschafft",
     "open": "Fortschrittsraster der Lane {{lane}} öffnen",
     "noLane": "Kein Fortschritt in dieser Lane",
     "unavailable": "Synchronisierte Daten nicht verfügbar",
@@ -332,18 +332,13 @@
     "columnLabel": "{{objective}}, {{points}} Punkte",
     "points": "Punkte",
     "battlePoints": "{{earned}} / {{max}}",
-    "highScore": "Highscore {{score}}",
-    "highScoreShort": "HS {{score}}",
+    "highScore": "Rekord {{score}}",
     "cellCleared": "{{objective}}: erledigt",
     "cellNotCleared": "{{objective}}: nicht erledigt",
     "complete": "Abgeschlossen",
     "noLane": "Kein Fortschritt auf dieser Bahn.",
     "noEvent": "Für dieses Event gibt es noch keinen synchronisierten Fortschritt.",
     "unavailable": "Synchronisierte Daten nicht verfügbar",
-    "howPoints": {
-      "title": "So funktionieren Punkte",
-      "body": "Die erzielten Punkte eines Kampfes sind seine Kill-Punkte plus sein Highscore, dazu der Bonus für „Alle besiegen“ und die Punkte jedes Ziels, das du darin erfüllt hast. Das Maximum eines Kampfes addiert die vollen Kill-Punkte, den vollen Highscore, den Bonus für „Alle besiegen“ und alle Zielpunkte; das Lane-Maximum addiert alle Kämpfe."
-    },
     "editMarks": "Markierungen bearbeiten",
     "clearedDivider_one": "{{count}} Kampf vollständig abgeschlossen",
     "clearedDivider_other": "{{count}} Kämpfe vollständig abgeschlossen"
@@ -856,7 +851,9 @@
       "depth": {
         "estimated": "Schätzung",
         "manual": "von dir gesetzt"
-      }
+      },
+      "openTeam": "Team öffnen",
+      "openTeams": "Zu Teams"
     },
     "plan": {
       "title": "Token-Plan",

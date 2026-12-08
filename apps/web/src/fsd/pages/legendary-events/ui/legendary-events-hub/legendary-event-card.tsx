@@ -25,12 +25,12 @@ import {
   numberFormat,
 } from "@/shared/lib"
 
-/** The icon and text style that set each run's status apart; past runs are struck through. */
+/** The icon and text style that set each run's status apart; past runs are muted with a check (audit X10: no strikethrough). */
 const RUN_STATUS_STYLE: Record<
   HubCardRunStatus,
   { icon: LucideIcon; className: string }
 > = {
-  past: { icon: CircleCheck, className: "line-through opacity-70" },
+  past: { icon: CircleCheck, className: "text-muted-foreground" },
   current: { icon: CirclePlay, className: "font-medium text-foreground" },
   upcoming: { icon: CalendarClock, className: "" },
   maybe: { icon: CircleDashed, className: "italic" },

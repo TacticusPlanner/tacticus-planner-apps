@@ -204,8 +204,8 @@ describe("ProgressSection", () => {
     expect(
       within(lane("alpha")).getByTestId("progress-cleared-divider")
     ).toHaveTextContent("3")
-    expect(rowsIn("alpha")[3]).toHaveClass("line-through")
-    expect(rowsIn("alpha")[0]).not.toHaveClass("line-through")
+    expect(rowsIn("alpha")[3]).toHaveClass("text-muted-foreground")
+    expect(rowsIn("alpha")[0]).not.toHaveClass("text-muted-foreground")
   })
 
   it("lists the cleared battles last below the divider on mobile", () => {

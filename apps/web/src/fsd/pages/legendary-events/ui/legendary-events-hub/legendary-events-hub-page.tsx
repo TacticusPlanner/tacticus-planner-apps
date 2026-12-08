@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next"
+import { CalendarClock } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
@@ -10,6 +11,7 @@ import {
   useMinuteNow,
 } from "@/entities/legendary-event"
 import { useTourPageSteps } from "@/shared/tour"
+import { EmptyState, ErrorAlert } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
 import { LegendaryEventCard } from "./legendary-event-card"
@@ -81,25 +83,21 @@ export function LegendaryEventsHubPage() {
   }
   if (events.status === "error" || !view) {
     return (
-      <div
-        className="flex flex-col items-start gap-3"
-        data-testid="legendary-events-hub-error"
+      <ErrorAlert
+        onRetry={events.retry}
+        retryLabel={t("hub.retry")}
+        testId="legendary-events-hub-error"
       >
-        <p className="text-sm text-destructive">{t("hub.error")}</p>
-        <Button onClick={events.retry} variant="outline">
-          {t("hub.retry")}
-        </Button>
-      </div>
+        {t("hub.error")}
+      </ErrorAlert>
     )
   }
   if (GROUPS.every((group) => view[group].length === 0)) {
     return (
-      <p
-        className="text-sm text-muted-foreground"
-        data-testid="legendary-events-hub-empty"
-      >
-        {t("hub.empty")}
-      </p>
+      <EmptyState
+        description={t("hub.empty")}
+        testId="legendary-events-hub-empty"
+      />
     )
   }
 
@@ -109,12 +107,19 @@ export function LegendaryEventsHubPage() {
       data-testid="legendary-events-hub"
     >
       {view.active.length === 0 ? (
-        <p
-          className="rounded-xl border border-dashed p-3 text-sm text-muted-foreground"
-          data-testid="legendary-events-no-active"
-        >
-          {t("hub.noActive")}
-        </p>
+        <EmptyState
+          actions={
+            firstUpcoming ? (
+              <Button asChild variant="outline">
+                <a href={`#${HUB_UPCOMING_ID}`}>{t("hub.seeUpcoming")}</a>
+              </Button>
+            ) : undefined
+          }
+          className="py-6"
+          description={t("hub.noActive")}
+          icon={CalendarClock}
+          testId="legendary-events-no-active"
+        />
       ) : null}
       {GROUPS.map((group) =>
         view[group].length === 0 ? null : (

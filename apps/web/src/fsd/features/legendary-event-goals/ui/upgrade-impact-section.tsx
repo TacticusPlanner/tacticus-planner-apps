@@ -27,7 +27,7 @@ import {
   usePersistedSelection,
   numberFormat,
 } from "@/shared/lib"
-import { EntityIcon } from "@/shared/ui"
+import { EmptyState, EntityIcon } from "@/shared/ui"
 
 import {
   prefillGoalType,
@@ -199,14 +199,7 @@ export function UpgradeImpactSection({
     if (state.kind === "loading") {
       body = <Skeleton className="h-24 w-full rounded-xl" />
     } else if (emptyState) {
-      body = (
-        <p
-          className="text-sm text-muted-foreground"
-          data-testid="upgrade-impact-empty"
-        >
-          {summary}
-        </p>
-      )
+      body = <EmptyState description={summary} testId="upgrade-impact-empty" />
     } else if (rows.length > 0) {
       body =
         layout === "table" ? (

@@ -185,7 +185,7 @@ function TrackMissions({
             data-completed=""
             key={`done${ref.mission.index}`}
           >
-            <span className="line-through">{missionLabel(ref.mission)}</span>
+            <span>{missionLabel(ref.mission)}</span>
             <span>{t("tokenPlan.plan.missions.completed")}</span>
           </li>
         ))}

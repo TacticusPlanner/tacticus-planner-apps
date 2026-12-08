@@ -53,8 +53,7 @@ export function ProgressRows({
       className={cn(
         ROW_GRID,
         "items-center border-b py-1 last:border-0",
-        battle.complete &&
-          "bg-(--event-legendary)/10 text-muted-foreground line-through"
+        battle.complete && "bg-(--event-legendary)/10 text-muted-foreground"
       )}
       data-battle={battle.index + 1}
       data-complete={battle.complete}
@@ -119,17 +118,9 @@ export function ProgressRows({
             className="block text-muted-foreground"
             data-testid="progress-row-high-score"
           >
-            {/* Shortened ("HS 31") so the points column stays narrow on a phone. */}
-            <span aria-hidden="true">
-              {t("progress.highScoreShort", {
-                score: number.format(battle.highScore),
-              })}
-            </span>
-            <span className="sr-only">
-              {t("progress.highScore", {
-                score: number.format(battle.highScore),
-              })}
-            </span>
+            {t("progress.highScore", {
+              score: number.format(battle.highScore),
+            })}
           </span>
         ) : null}
       </span>

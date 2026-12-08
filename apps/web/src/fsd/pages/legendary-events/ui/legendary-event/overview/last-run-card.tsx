@@ -8,6 +8,9 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import { History } from "lucide-react"
+
+import { EmptyState, ErrorAlert } from "@/shared/ui"
 
 import type { RunHistory } from "../../../lib/run-history"
 
@@ -41,12 +44,12 @@ export function LastRunCard({
   if (lastRun.kind === "hidden") return null
   if (lastRun.kind === "noRecords") {
     return (
-      <p
-        className="text-sm text-muted-foreground"
-        data-testid="legendary-event-history-note"
-      >
-        {t("history.noRecords")}
-      </p>
+      <EmptyState
+        description={t("history.noRecords")}
+        icon={History}
+        testId="legendary-event-history-note"
+        title={t("history.title")}
+      />
     )
   }
   if (lastRun.kind === "loading") {
@@ -75,15 +78,14 @@ export function LastRunCard({
             <h2>{t("history.title")}</h2>
           </CardTitle>
         </CardHeader>
-        <CardContent
-          className="flex flex-wrap items-center gap-3"
-          data-testid="last-run-error"
-          role="alert"
-        >
-          <p className="text-sm text-destructive">{t("history.unavailable")}</p>
-          <Button onClick={lastRun.retry} size="sm" variant="outline">
-            {t("history.retry")}
-          </Button>
+        <CardContent>
+          <ErrorAlert
+            onRetry={lastRun.retry}
+            retryLabel={t("history.retry")}
+            testId="last-run-error"
+          >
+            {t("history.unavailable")}
+          </ErrorAlert>
         </CardContent>
       </Card>
     )

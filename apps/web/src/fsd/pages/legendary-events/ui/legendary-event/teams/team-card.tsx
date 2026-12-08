@@ -404,7 +404,7 @@ function CoverageStrip({
                 <span
                   className={cn(
                     "text-xs/3 font-semibold tabular-nums",
-                    cleared && "line-through"
+                    cleared && "text-muted-foreground"
                   )}
                 >
                   {format(entry.points)}

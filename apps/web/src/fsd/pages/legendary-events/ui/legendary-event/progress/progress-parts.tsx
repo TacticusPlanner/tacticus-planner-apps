@@ -11,7 +11,7 @@ import {
 } from "@workspace/ui/components/tooltip"
 
 import { AnnotationMarkIcon } from "@/entities/legendary-event"
-import { ObjectiveIcon } from "@/shared/ui"
+import { InfoPopover, ObjectiveIcon } from "@/shared/ui"
 import type {
   LaneProgressView,
   LegendaryEventAnnotationStatus,
@@ -213,16 +213,15 @@ export function BattleRowAction({
   )
 }
 
-/** The marks legend under the section header, beside "how points work". */
+/** The marks legend: an info button beside the section heading (audit E15). */
 export function MarksLegend() {
   const { t } = useTranslation("legendaryEvents")
   return (
-    <div
-      className="flex flex-col gap-1 rounded-xl border p-3 text-sm"
+    <InfoPopover
       data-testid="progress-marks-legend"
+      label={t("annotations.legend.title")}
     >
-      <p className="font-medium">{t("annotations.legend.title")}</p>
-      <ul className="flex flex-col gap-1 text-muted-foreground">
+      <ul className="flex flex-col gap-1">
         <li className="flex items-start gap-2">
           <AnnotationMarkIcon className="mt-0.5 shrink-0" status="maybeClear" />
           <span>{t("annotations.legend.maybeClear")}</span>
@@ -232,10 +231,8 @@ export function MarksLegend() {
           <span>{t("annotations.legend.stopHere")}</span>
         </li>
       </ul>
-      <p className="text-sm text-muted-foreground">
-        {t("annotations.legend.note")}
-      </p>
-    </div>
+      <p>{t("annotations.legend.note")}</p>
+    </InfoPopover>
   )
 }
 

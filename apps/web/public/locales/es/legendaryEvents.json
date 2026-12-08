@@ -24,7 +24,8 @@
       "current": "En curso",
       "upcoming": "Anunciada",
       "maybe": "Sin anunciar"
-    }
+    },
+    "seeUpcoming": "Ver próximos"
   },
   "lifecycle": {
     "active": "Activo",
@@ -137,14 +138,13 @@
     "description": "Tus propias notas para este evento: planes de equipos, qué probar en la próxima ronda, cualquier cosa que recordar. Solo tú las ves.",
     "placeholder": "p. ej. Beta al final; probar a Calgar en la batalla 9 de Alfa la próxima ronda",
     "count": "{{length}} / {{max}} caracteres",
-    "unsaved": "Cambios sin guardar",
-    "save": "Guardar notas",
     "saving": "Guardando…",
-    "discard": "Descartar",
     "loadError": "No se pudieron cargar tus notas. Inténtalo más tarde.",
     "toasts": {
       "error": "No se pudieron guardar tus notas. Inténtalo de nuevo."
-    }
+    },
+    "saved": "Guardado",
+    "notSaved": "No guardado. Sigue escribiendo o sal del cuadro para intentarlo de nuevo."
   },
   "outlook": {
     "title": "Previsión de recompensas",
@@ -221,18 +221,18 @@
     "columnUnits_other": "{{count}} unidades",
     "noUnits": "Sin unidades",
     "addTeam": "Empezar un equipo con esta unidad",
-    "showBest": "Mostrar las {{count}} mejores",
     "keysHint": "Usa las flechas para moverte entre las unidades.",
-    "showAll": "Mostrar todas las unidades (hasta {{count}})",
     "locked": "Bloqueada",
     "collapseAll": "Contraer listas de unidades",
     "expandAll": "Expandir listas de unidades",
-    "hideUnits": "Ocultar unidades",
-    "showUnits": "Mostrar unidades"
+    "units": "Unidades",
+    "unitsNone": "Ocultas",
+    "unitsBest": "Mejores {{count}}",
+    "unitsAll": "Todas ({{count}})"
   },
   "laneSummary": {
     "title": "Resumen de carriles",
-    "battles": "{{cleared}} / {{total}} batallas superadas por completo",
+    "battles": "{{cleared}}/{{total}} superadas",
     "open": "Abrir la cuadrícula de progreso de {{lane}}",
     "noLane": "Sin progreso en este carril",
     "unavailable": "Datos sincronizados no disponibles",
@@ -332,18 +332,13 @@
     "columnLabel": "{{objective}}, {{points}} puntos",
     "points": "Puntos",
     "battlePoints": "{{earned}} / {{max}}",
-    "highScore": "Mejor puntuación {{score}}",
-    "highScoreShort": "MP {{score}}",
+    "highScore": "Récord {{score}}",
     "cellCleared": "{{objective}}: completado",
     "cellNotCleared": "{{objective}}: no completado",
     "complete": "Completa",
     "noLane": "No hay progreso en este carril.",
     "noEvent": "Todavía no hay progreso sincronizado para este evento.",
     "unavailable": "Datos sincronizados no disponibles",
-    "howPoints": {
-      "title": "Cómo funcionan los puntos",
-      "body": "Los puntos conseguidos en una batalla son su puntuación de bajas más su puntuación máxima, más la bonificación por derrotar a todos y la puntuación de cada objetivo que superaste en ella. El máximo de una batalla suma su puntuación de bajas completa, su puntuación máxima completa, la bonificación por derrotar a todos y la puntuación de cada objetivo; el máximo del carril suma todas las batallas."
-    },
     "editMarks": "Editar marcas",
     "clearedDivider_one": "{{count}} batalla completada del todo",
     "clearedDivider_other": "{{count}} batallas completadas del todo"
@@ -856,7 +851,9 @@
       "depth": {
         "estimated": "estimación",
         "manual": "fijada por ti"
-      }
+      },
+      "openTeam": "Abrir equipo",
+      "openTeams": "Ir a Equipos"
     },
     "plan": {
       "title": "Plan de fichas",
