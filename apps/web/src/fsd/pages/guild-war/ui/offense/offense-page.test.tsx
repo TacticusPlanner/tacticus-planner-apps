@@ -499,7 +499,7 @@ describe("OffensePage", () => {
     const board = within(maps).getByRole("radio", { name: "Map 2" })
     expect(within(board).getByTestId("battle-board-art")).toHaveAttribute(
       "href",
-      "/game_catalog/curated/guild_war_boards/C1_37.webp"
+      "/game_catalog/curated/boards/C1_37.webp"
     )
     // A tile marks only C1_37's 5 attacker, 5 defender and 5 blocked hexes, and names the board.
     expect(within(board).getAllByTestId("battle-board-hex")).toHaveLength(15)
@@ -517,7 +517,7 @@ describe("OffensePage", () => {
     const large = within(viewer).getByRole("group", { name: "Map 1" })
     expect(within(large).getByTestId("battle-board-art")).toHaveAttribute(
       "href",
-      "/game_catalog/curated/guild_war_boards_large/EC1_09.webp"
+      "/game_catalog/curated/boards_large/EC1_09.webp"
     )
     // EC1_09's spawn set 2: five attacker hexes, with a legend for what the fills mean.
     expect(

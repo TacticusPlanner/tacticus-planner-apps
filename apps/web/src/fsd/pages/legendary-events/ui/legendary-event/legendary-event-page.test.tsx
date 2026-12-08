@@ -1152,10 +1152,12 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       expect(
         await within(dialog).findByTestId("battle-title")
       ).toHaveTextContent("Battle 2")
-      expect(within(dialog).getByTestId("battle-map-image")).toHaveAttribute(
-        "alt",
-        "Map of Alpha battle 2"
-      )
+      expect(
+        within(within(dialog).getByTestId("battle-map-image")).getByRole(
+          "img",
+          { name: "Map of Alpha battle 2" }
+        )
+      ).toBeInTheDocument()
     })
 
     it("re-plans at once when a card action lowers the token's team depth", async () => {

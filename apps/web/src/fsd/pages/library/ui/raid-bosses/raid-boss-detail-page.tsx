@@ -21,6 +21,7 @@ export function RaidBossDetailPage({
   modifierContext,
   fieldEnemies,
   adjusted,
+  battleBoard,
 }: RaidBossesPageViewProps) {
   const { t } = useTranslation("library")
   const isMobile = useIsMobile()
@@ -66,6 +67,7 @@ export function RaidBossDetailPage({
       </div>
       <RaidBossDetail
         adjusted={adjusted}
+        battleBoard={battleBoard}
         compact={isMobile}
         fieldEnemies={fieldEnemies}
         modifierContext={modifierContext}

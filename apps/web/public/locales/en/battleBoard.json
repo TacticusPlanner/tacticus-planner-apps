@@ -16,5 +16,7 @@
   "levelsUp_other": "{{count}} levels above the ground",
   "levelsDown_one": "{{count}} level below the ground",
   "levelsDown_other": "{{count}} levels below the ground",
-  "enemiesInOrder": "Enemies from your notes stand on the enemy slots in the order you listed them."
+  "enemiesInOrder": "Enemies from your notes stand on the enemy slots in the order you listed them.",
+  "toggle": "Map",
+  "unavailable": "Map not available"
 }

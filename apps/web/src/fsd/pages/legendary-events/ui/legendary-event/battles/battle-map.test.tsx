@@ -18,6 +18,7 @@ function Harness({ isMobile, mapId }: { isMobile: boolean; mapId: string }) {
       mapId={mapId}
       onOpenChange={setOpen}
       open={open}
+      spawnPointsSet={0}
     />
   )
 }
@@ -37,7 +38,7 @@ describe("BattleMap", () => {
     const image = screen.getByRole("img", { name: "Map of Alpha battle 1" })
     expect(image).toHaveAttribute(
       "src",
-      expect.stringMatching(/\/le_maps\/LE1_26\.webp$/)
+      expect.stringMatching(/\/curated\/boards_large\/LE1_26\.webp$/)
     )
     expect(image).toHaveAttribute("loading", "lazy")
   })
@@ -67,14 +68,14 @@ describe("BattleMap", () => {
   })
 
   it("shows Map not available for a map with no image and on a load error", () => {
-    const { unmount } = renderMap(false, "C4_35")
+    const { unmount } = renderMap(false, "Not_A_Board")
     expect(screen.getByTestId("battle-map-unavailable")).toHaveTextContent(
       "Map not available"
     )
     unmount()
 
     renderMap(false, "LE1_26")
-    fireEvent.error(screen.getByTestId("battle-map-image"))
+    fireEvent.error(screen.getByRole("img", { name: "Map of Alpha battle 1" }))
     expect(screen.getByTestId("battle-map-unavailable")).toHaveTextContent(
       "Map not available"
     )

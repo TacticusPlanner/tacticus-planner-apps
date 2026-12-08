@@ -117,6 +117,7 @@
     "abilities": "Capacités",
     "traits": "Traits",
     "noEncounterData": "Aucune donnée de rencontre de saison pour cette unité.",
+    "board": "Plateau de combat",
     "fieldEnemies": "Ennemis de terrain",
     "atHpLost": "À {{hpLost}} % de PV perdus",
     "noModifiers": "Aucun modificateur.",

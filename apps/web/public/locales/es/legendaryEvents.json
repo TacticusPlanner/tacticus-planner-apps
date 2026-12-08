@@ -381,9 +381,7 @@
       "detailDescription": "Las estadísticas de este enemigo a su nivel en esta batalla."
     },
     "map": {
-      "toggle": "Mapa",
-      "alt": "Mapa de la batalla {{number}} de {{lane}}",
-      "unavailable": "Mapa no disponible"
+      "alt": "Mapa de la batalla {{number}} de {{lane}}"
     }
   },
   "annotations": {

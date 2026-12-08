@@ -35,6 +35,7 @@ export function BattlePreview({
       mapId={battle.mapId}
       onOpenChange={onMapOpenChange}
       open={mapOpen}
+      spawnPointsSet={battle.spawnPointsSet}
     />
   )
   return (

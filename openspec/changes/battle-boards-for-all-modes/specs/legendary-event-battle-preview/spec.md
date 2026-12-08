@@ -2,7 +2,7 @@
 
 ### Requirement: The battle map is shown with an unavailable state
 
-The preview SHALL show the battle's board with the shared board preview (`battle-board-preview`) for its served `mapId` and `spawnPointsSet`, with alt text naming the battle. On desktop the map SHALL sit beside the waves; on mobile it SHALL be in a "Map" disclosure, collapsed by default, whose open state is kept while on the page. When the board has neither art nor grid, or the art fails to load, a "Map not available" placeholder SHALL take its place.
+The preview SHALL show the battle's board with the shared board preview (`battle-board-preview`) for its served `mapId` and `spawnPointsSet`, with alt text naming the battle. On desktop the map SHALL sit beside the waves; on mobile it SHALL be in a "Map" disclosure, collapsed by default, whose open state is kept while on the page. When the board has no grid and no art, or no grid and its art fails to load, a "Map not available" placeholder SHALL take its place.
 
 #### Scenario: Desktop map beside the waves
 

@@ -18,15 +18,15 @@ Alternatives: keep curated crops for LE/quests (rejected: they bake in one spawn
 
 ### Grid: the `battle-boards` dataset, read by board and spawn set
 
-`battle-boards` joins the synced datasets as optional. `entities/battle-board` owns `useBattleBoardGrid(boardId, spawnPointsSet)`, which maps a record and set to the existing `BattleBoardGrid` (`attackerSpawns` = team 0, `defenderSpawns` = every other team), so `BattleBoard` is unchanged for Guild War. Guild War keeps reading its embedded `board` in this change.
+`battle-boards` joins the synced datasets as optional. `entities/battle-board` owns `useBattleBoard(boardId, spawnPointsSet)`, which returns the art URL and maps a record and set to the existing `BattleBoardGrid` (`attackerSpawns` = team 0, `defenderSpawns` = every other team), so `BattleBoard` is unchanged for Guild War. Guild War keeps reading its embedded `board` in this change.
 
 ### Shared preview: `BoardMap` draws `BattleBoard`
 
-`widgets/battle-preview`'s `BoardMap` takes `boardId`, `spawnPointsSet` and alt text, resolves art and grid itself, and renders `BattleBoard` with `fit="contain"` and the 1080 px art (the grid is about half the art's width, so the 360 px art would be blurry at 296 CSS px) in the existing 296 px column (desktop) or disclosure (mobile). States: art + grid → drawn board; grid, no art → hexes on the board's water colour; art, no grid (dataset absent or loading) → plain art; neither or image error → "Map not available". Every surface (LE preview, quest detail, Incursion node card, campaign battle dialog, raid encounter detail) uses it, so the placeholder logic lives once.
+`widgets/battle-preview`'s `BoardMap` takes `boardId`, `spawnPointsSet` and alt text, resolves art and grid itself, and renders `BattleBoard` with `fit="contain"` and the 1080 px art (the grid is about half the art's width, so the 360 px art would be blurry at 296 CSS px) in the existing 296 px column (desktop) or disclosure (mobile). States: art + grid → drawn board; grid, no art → hexes on the board's water colour; art, no grid (dataset absent or loading) → plain art; neither or image error → "Map not available". Every surface (LE preview, quest detail, campaign battle dialog, raid encounter detail) uses it, and the Incursion node card uses its inner `BattleBoardPicture` (no disclosure), so the placeholder logic lives once. Its copy moves to the `battleBoard` namespace, loaded without suspending the page.
 
 ### 11x12 art fit
 
-`board-geometry`'s `ART_FITS` covers 13x14 and 13x15. 122 battles use 11x12 visual boards (PvP-style), which today get no geometry. A fit is calibrated the same way (deployment hexes and border notches, elevation rise) and checked by eye on several boards; until it is right, those boards show plain art with no grid rather than a misaligned one.
+`board-geometry`'s `ART_FITS` covers 13x14 and 13x15. 122 battles use 11x12 visual boards (PvP-style), which today get no geometry. A fit is calibrated the same way as 13x14: the art's border notches give the column and row steps and the origin, the rise per level scales with the column step as in the other two fits, and the result is checked by eye against water holes, rock blocks and raised pads (C1_01, C1_06). A size with no fit still shows plain art with no grid rather than a misaligned one.
 
 ### Desktop and mobile
 

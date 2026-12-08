@@ -2,7 +2,6 @@ import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { UsersIcon } from "lucide-react"
 import {
-  battleBoardImage,
   battleGlyphIcon,
   chanceIcon,
   powerIcon,
@@ -109,11 +108,11 @@ export function QuestBattleDetail({
     <BoardMap
       alt={t("quest:detail.boardAlt", { number: battle.number })}
       disclosureId="quest-battle-board"
+      boardId={battle.boardId}
       isMobile={isMobile}
-      mapId={battle.boardId}
       onOpenChange={onBoardOpenChange}
       open={boardOpen}
-      src={battleBoardImage(battle.boardId)}
+      spawnPointsSet={battle.spawnPointsSet}
       toggleLabel={t("quest:detail.board")}
     />
   )

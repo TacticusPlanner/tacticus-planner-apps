@@ -2,9 +2,9 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Check, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react"
 import {
+  battleBoardImage,
+  battleBoardImageLarge,
   characterIcon,
-  guildWarBoardImage,
-  guildWarBoardImageLarge,
 } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
@@ -67,7 +67,7 @@ function MapViewer({
   } | null>(null)
   const count = season.maps.length
   const map = season.maps[index]
-  const large = map ? guildWarBoardImageLarge(map.boardId) : undefined
+  const large = map ? battleBoardImageLarge(map.boardId) : undefined
   if (!map || !large) return null
   const isPicked = map.boardId === value
   const step = (by: number) => onIndexChange((index + by + count) % count)
@@ -198,7 +198,7 @@ export function MapPicker({
       >
         {season.maps.map((map, index) => {
           const label = t("enemy.mapOption", { number: index + 1 })
-          const image = guildWarBoardImage(map.boardId)
+          const image = battleBoardImage(map.boardId)
           return (
             // The magnifier sits beside the board's toggle, never inside it (no button in a button).
             <div className="relative" key={map.boardId}>

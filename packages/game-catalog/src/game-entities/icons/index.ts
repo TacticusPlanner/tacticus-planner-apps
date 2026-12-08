@@ -19,12 +19,9 @@ export {
 export { shardIcon } from "./shard"
 export { characterIcon, mowBadgeIcon, mowIcon } from "./character"
 export { npcPortrait } from "./npc"
-export { legendaryEventMap } from "./le-map"
-export { battleBoardImage } from "./battle-board"
+export { battleBoardImage, battleBoardImageLarge } from "./battle-board"
 export { factionIcon } from "./faction"
 export {
-  guildWarBoardImage,
-  guildWarBoardImageLarge,
   guildWarBuffIcon,
   guildWarTokenIcon,
   guildWarZoneIcon,
@@ -68,11 +65,7 @@ export {
   type ResourceGlyph,
 } from "./reward"
 export { abilityIcon } from "./ability"
-export {
-  incursionBoardImage,
-  incursionEnhancementIcon,
-  incursionTokenIcon,
-} from "./incursion"
+export { incursionEnhancementIcon, incursionTokenIcon } from "./incursion"
 export {
   raidBossPortrait,
   fieldNpcIcon,

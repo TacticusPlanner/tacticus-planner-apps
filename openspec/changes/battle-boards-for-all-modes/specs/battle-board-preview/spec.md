@@ -12,7 +12,7 @@ The board preview SHALL take a battle's `boardId` and `spawnPointsSet` and draw 
 
 ### Requirement: Missing art or grid degrades without a broken image
 
-With a grid and no art the preview SHALL draw the grid on a plain background. With art and no grid (the `battle-boards` dataset is not served, still loading, or has no record for the board) it SHALL show the plain art. With neither, or when the art fails to load, it SHALL show the "Map not available" placeholder. It SHALL never request a picture for a board outside the shipped id list.
+With a grid and no art, or art that fails to load, the preview SHALL draw the grid on a plain background. With art and no grid (the `battle-boards` dataset is not served, still loading, or has no record for the board) it SHALL show the plain art. With neither, or when the plain art fails to load, it SHALL show the "Map not available" placeholder. It SHALL never request a picture for a board outside the shipped id list.
 
 #### Scenario: Dataset not served yet
 
@@ -28,7 +28,7 @@ With a grid and no art the preview SHALL draw the grid on a plain background. Wi
 
 ### Requirement: Every battle view shows the board preview
 
-The board preview SHALL be shown in the Legendary Event battle preview, the quest event battle detail, the Incursion node card, the campaign battle dialog (opened from Library campaigns, Today, Home, HSE and HRE) and the raid encounter detail reached from a season board. On desktop it SHALL sit beside the battle's enemies; on mobile it SHALL be in a disclosure, collapsed by default, whose open state is kept while the surface stays open. Guild War's map picker SHALL show the same art.
+The board preview SHALL be shown in the Legendary Event battle preview, the quest event battle detail, the Incursion node card, the campaign battle dialog (opened from Library campaigns, Today, Home, HSE and HRE) and the raid encounter detail reached from a season board. In the LE preview, quest detail and campaign battle dialog it SHALL sit beside the battle's enemies on desktop; on mobile it SHALL be in a disclosure, collapsed by default, whose open state is kept while the surface stays open. The Incursion node card SHALL show it inline in the card. The raid encounter detail SHALL show it in a "Battle board" section above the field enemies (in the collapsed disclosure on mobile), and only with an encounter context, since a boss alone is fought on several boards. Guild War's map picker SHALL show the same art.
 
 #### Scenario: Campaign battle dialog on desktop
 

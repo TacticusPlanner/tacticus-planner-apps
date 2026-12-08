@@ -29,6 +29,8 @@ export interface BattlePreviewViewModel {
   power: number
   enemyCount: number
   mapId: string
+  /** The battle's 0-based spawn point set on its board. */
+  spawnPointsSet: number
   complete: boolean
   waves: WaveViewModel[]
 }
@@ -107,6 +109,7 @@ export function buildBattlesSection({
       power: battle.power,
       enemyCount: battleEnemyCount(battle),
       mapId: battle.mapId,
+      spawnPointsSet: battle.spawnPointsSet ?? 0,
       complete: completeAt(positionOf(battle)),
       waves: sortedWaves(battle).map((wave, waveIndex) => ({
         number: waveIndex + 1,

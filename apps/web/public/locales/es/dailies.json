@@ -983,7 +983,8 @@
     "power": "Poder enemigo {{power}}",
     "enemies": "Enemigos",
     "enemyCount_one": "{{formatted}} enemigo",
-    "enemyCount_other": "{{formatted}} enemigos"
+    "enemyCount_other": "{{formatted}} enemigos",
+    "boardAlt": "Tablero de batalla"
   },
   "battleProgress": {
     "open": "Medallas",

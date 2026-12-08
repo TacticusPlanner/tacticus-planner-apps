@@ -4,54 +4,75 @@ import { ChevronDownIcon, ImageOffIcon } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
-/** The board image, or "Map not available" when no image ships for the id or it fails to load. */
-function MapImage({
-  src,
-  mapId,
+import { useBattleBoard } from "@/entities/battle-board"
+import { BattleBoard } from "@/shared/battle-board"
+
+/**
+ * A battle's board (`boardId`, and its 0-based `spawnPointsSet`) drawn as the game shows it: the
+ * art cropped to the grid with the player's and the enemy's deployment hexes, the grid alone when
+ * no art ships (or it fails to load), the plain art when there is no grid, and "Map not available"
+ * with neither. `className` sizes it (default: full width up to 18.5rem).
+ */
+export function BattleBoardPicture({
+  boardId,
+  spawnPointsSet = 0,
   alt,
+  className = "w-full max-w-74",
 }: {
-  src: string | undefined
-  mapId: string
+  boardId: string
+  spawnPointsSet?: number
   alt: string
+  className?: string
 }) {
-  const { t } = useTranslation("legendaryEvents")
-  // Track which src failed so the next battle's map is tried again.
+  // The board's copy loads alongside a page's own without suspending it.
+  const { t, ready } = useTranslation("battleBoard", { useSuspense: false })
+  const { src, grid } = useBattleBoard(boardId, spawnPointsSet)
+  // Track which art failed so the next battle's board is tried again.
   const [erroredSrc, setErroredSrc] = useState<string | null>(null)
-  if (src === undefined || erroredSrc === src) {
+  const art = src === erroredSrc ? undefined : src
+  if (art === undefined && grid === undefined) {
     return (
       <div
-        className="flex aspect-296/408 w-full max-w-74 flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-sm text-muted-foreground"
-        data-map={mapId}
+        className={cn(
+          "flex aspect-296/408 flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-sm text-muted-foreground",
+          className
+        )}
+        data-map={boardId}
         data-testid="battle-map-unavailable"
       >
         <ImageOffIcon aria-hidden className="size-icon-md" />
-        {t("battles.map.unavailable")}
+        {ready ? t("unavailable") : null}
       </div>
     )
   }
   return (
-    <img
-      alt={alt}
-      className="aspect-296/408 w-full max-w-74 rounded-xl border object-cover"
-      data-map={mapId}
+    <div
+      className={cn("overflow-hidden rounded-xl border", className)}
+      data-map={boardId}
       data-testid="battle-map-image"
-      height={408}
-      loading="lazy"
-      onError={() => setErroredSrc(src)}
-      src={src}
-      width={296}
-    />
+    >
+      <BattleBoard
+        alt={alt}
+        board={grid}
+        className="block h-auto w-full"
+        fit="contain"
+        lazy
+        onArtError={() => setErroredSrc(src ?? null)}
+        src={art}
+      />
+    </div>
   )
 }
 
 /**
- * A battle's board: shown beside the enemies on desktop, in a disclosure on mobile whose open state the
- * caller keeps across battles (collapsed by default, stays open on battle change). `src` is the
- * resolved image URL, undefined when none ships; `toggleLabel` defaults to "Map".
+ * A battle's board (`boardId`, and its 0-based `spawnPointsSet`, 0 when the battle's dataset serves
+ * none): shown beside the enemies on desktop, in a disclosure on mobile whose open state the caller
+ * keeps across battles (collapsed by default, stays open on battle change). `toggleLabel` defaults
+ * to "Map".
  */
 export function BoardMap({
-  src,
-  mapId,
+  boardId,
+  spawnPointsSet = 0,
   alt,
   isMobile,
   open,
@@ -59,8 +80,8 @@ export function BoardMap({
   disclosureId,
   toggleLabel,
 }: {
-  src: string | undefined
-  mapId: string
+  boardId: string
+  spawnPointsSet?: number
   alt: string
   isMobile: boolean
   open: boolean
@@ -68,11 +89,18 @@ export function BoardMap({
   disclosureId: string
   toggleLabel?: string
 }) {
-  const { t } = useTranslation("legendaryEvents")
+  const { t, ready } = useTranslation("battleBoard", { useSuspense: false })
+  const picture = (
+    <BattleBoardPicture
+      alt={alt}
+      boardId={boardId}
+      spawnPointsSet={spawnPointsSet}
+    />
+  )
   if (!isMobile) {
     return (
       <div className="w-full md:w-74 md:shrink-0" data-testid="battle-map">
-        <MapImage alt={alt} mapId={mapId} src={src} />
+        {picture}
       </div>
     )
   }
@@ -85,7 +113,7 @@ export function BoardMap({
         data-testid="battle-map-toggle"
         onClick={() => onOpenChange(!open)}
       >
-        {toggleLabel ?? t("battles.map.toggle")}
+        {toggleLabel ?? (ready ? t("toggle") : null)}
         <ChevronDownIcon
           aria-hidden
           className={cn(
@@ -95,7 +123,7 @@ export function BoardMap({
         />
       </Pressable>
       <div hidden={!open} id={disclosureId}>
-        {open ? <MapImage alt={alt} mapId={mapId} src={src} /> : null}
+        {open ? picture : null}
       </div>
     </div>
   )

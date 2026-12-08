@@ -1,9 +1,10 @@
-import { Suspense } from "react"
+import { Suspense, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { energyIcon, powerIcon } from "@workspace/game-catalog"
+import type { CampaignBattleStorageModel } from "@workspace/game-catalog"
 import { UsersIcon } from "lucide-react"
 
 import { toById, useCatalogDataset } from "@/shared/local-data"
@@ -25,11 +26,14 @@ import type {
 } from "../model/campaign-battle-dialog-store"
 import { campaignEnemyTiles } from "../model/campaign-enemy-tiles"
 import type { EnemyNpcs } from "../model/enemy-tile"
+import { BoardMap } from "./board-map"
 import { EnemyList } from "./enemy-list"
 
 /** The copy namespaces the dialog reads beyond the preloaded `common`, `dailies` and `library`: the
- *  enemy tiles' level and detail (`legendaryEvents`, `progression`), the NPC names and their stats. */
+ *  board (`battleBoard`), the enemy tiles' level and detail (`legendaryEvents`, `progression`), the
+ *  NPC names and their stats. */
 const BATTLE_DIALOG_NAMESPACES = [
+  "battleBoard",
   "legendaryEvents",
   "progression",
   "npcs",
@@ -40,8 +44,9 @@ const BATTLE_DIALOG_NAMESPACES = [
 
 /**
  * A campaign location's battle, opened by tapping a planned raid location (V1's expandable raid
- * location) or a battle on the Library's campaign page: its energy cost, unit slots and enemy power, then the enemies it fields with their
- * level, from the `campaign-battles` and `npcs` reads. Shows the player how well a suggested
+ * location) or a battle on the Library's campaign page: its energy cost, unit slots and enemy power, then its board (beside the
+ * enemies on desktop, in a "Map" disclosure on a phone) and the enemies it fields with their level,
+ * from the `campaign-battles`, `battle-boards` and `npcs` reads. Shows the player how well a suggested
  * location matches what they were filtering for. A centered dialog on desktop; on a phone a
  * content-height details sheet (ui-style-guide rule 8), since the battle rarely fills the screen.
  */
@@ -197,34 +202,14 @@ function CampaignBattleContent({
               </li>
             ) : null}
           </ul>
-          <div
-            className="flex flex-col gap-2"
-            data-testid="campaign-battle-enemies"
-          >
-            <h3 className="text-sm font-semibold">
-              {t("locationDetails.enemies")}{" "}
-              <span className="font-normal text-muted-foreground">
-                {t("locationDetails.enemyCount", {
-                  count: battle.enemiesTotal,
-                  formatted: number.format(battle.enemiesTotal),
-                })}
-              </span>
-            </h3>
-            {npcsRead.status === "error" ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-sm text-destructive">
-                  {t("locationDetails.npcsError")}
-                </p>
-                <Button onClick={npcsRead.retry} size="sm" variant="outline">
-                  {t("locationDetails.retry")}
-                </Button>
-              </div>
-            ) : null}
-            <EnemyList
-              isMobile={isMobile}
-              tiles={campaignEnemyTiles(battle.detailedEnemyTypes, npcs)}
-            />
-          </div>
+          <CampaignBattleBoardAndEnemies
+            battle={battle}
+            isMobile={isMobile}
+            npcs={npcs}
+            onRetryNpcs={
+              npcsRead.status === "error" ? npcsRead.retry : undefined
+            }
+          />
         </>
       ) : (
         <p className="text-sm text-muted-foreground">
@@ -232,5 +217,66 @@ function CampaignBattleContent({
         </p>
       )}
     </>
+  )
+}
+
+/** The battle's board (beside the enemies on desktop, in a "Map" disclosure on a phone) and its
+ *  enemies with their level; `onRetryNpcs` is set when the enemy levels failed to load. */
+function CampaignBattleBoardAndEnemies({
+  battle,
+  isMobile,
+  npcs,
+  onRetryNpcs,
+}: {
+  battle: CampaignBattleStorageModel
+  isMobile: boolean
+  npcs: EnemyNpcs
+  onRetryNpcs: (() => void) | undefined
+}) {
+  const { t, i18n } = useTranslation("dailies")
+  const [boardOpen, setBoardOpen] = useState(false)
+  const number = numberFormat(i18n.language)
+  return (
+    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
+      {battle.boardId ? (
+        <BoardMap
+          alt={t("locationDetails.boardAlt")}
+          boardId={battle.boardId}
+          disclosureId="campaign-battle-board"
+          isMobile={isMobile}
+          onOpenChange={setBoardOpen}
+          open={boardOpen}
+          spawnPointsSet={battle.spawnPointsSet}
+        />
+      ) : null}
+      <div
+        className="flex min-w-0 flex-1 flex-col gap-2"
+        data-testid="campaign-battle-enemies"
+      >
+        <h3 className="text-sm font-semibold">
+          {t("locationDetails.enemies")}{" "}
+          <span className="font-normal text-muted-foreground">
+            {t("locationDetails.enemyCount", {
+              count: battle.enemiesTotal,
+              formatted: number.format(battle.enemiesTotal),
+            })}
+          </span>
+        </h3>
+        {onRetryNpcs ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-sm text-destructive">
+              {t("locationDetails.npcsError")}
+            </p>
+            <Button onClick={onRetryNpcs} size="sm" variant="outline">
+              {t("locationDetails.retry")}
+            </Button>
+          </div>
+        ) : null}
+        <EnemyList
+          isMobile={isMobile}
+          tiles={campaignEnemyTiles(battle.detailedEnemyTypes, npcs)}
+        />
+      </div>
+    </div>
   )
 }

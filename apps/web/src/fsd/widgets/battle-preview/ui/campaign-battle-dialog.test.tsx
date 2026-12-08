@@ -32,6 +32,8 @@ const battle = {
   energyCost: 10,
   enemyPower: 12_345,
   enemiesTotal: 4,
+  boardId: "C1_40",
+  spawnPointsSet: 0,
   detailedEnemyTypes: [
     {
       id: "blackBossPossession",
@@ -116,6 +118,14 @@ describe("CampaignBattleDialog", () => {
     expect(
       within(dialog).getByTestId("campaign-battle-enemies")
     ).toHaveTextContent("Enemies 4 enemies")
+    // The board sits beside the enemies on desktop.
+    expect(within(dialog).getByTestId("battle-map-image")).toHaveAttribute(
+      "data-map",
+      "C1_40"
+    )
+    expect(
+      within(dialog).getByRole("img", { name: "Battle board" })
+    ).toBeInTheDocument()
 
     const tiles = await within(dialog).findAllByTestId("battle-enemy-tile")
     expect(
@@ -153,6 +163,11 @@ describe("CampaignBattleDialog", () => {
     expect(
       await within(dialog).findAllByTestId("battle-enemy-tile")
     ).toHaveLength(2)
+    // On a phone the board waits behind a collapsed Map disclosure.
+    expect(within(dialog).getByRole("button", { name: "Map" })).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    )
   })
 
   it("says so when the battle is not in the game data", async () => {

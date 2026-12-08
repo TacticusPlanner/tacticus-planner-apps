@@ -158,4 +158,6 @@ export const lreBattleViewSchema = z.looseObject({
   tier: z.number(),
   disallowedFactions: z.array(factionIdSchema),
   waves: z.array(lreWaveSchema),
+  // The 0-based spawn point set of the battle's board in `battle-boards` (absent until the API serves it: 0).
+  spawnPointsSet: z.number().int().nonnegative().optional(),
 })

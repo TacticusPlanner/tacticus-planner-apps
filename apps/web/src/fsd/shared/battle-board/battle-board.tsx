@@ -246,6 +246,59 @@ function boardLayers(
   }
 }
 
+/** The board art alone, for a board with no grid (or no fit for its art size); nothing without art. */
+function PlainArt({
+  src,
+  alt,
+  fit,
+  className,
+  lazy,
+  onArtError,
+}: {
+  src: string | undefined
+  alt: string
+  fit: "cover" | "contain"
+  className: string | undefined
+  lazy: boolean
+  onArtError: (() => void) | undefined
+}) {
+  if (src === undefined) return null
+  return (
+    <img
+      alt={alt}
+      className={cn(
+        fit === "cover" ? "object-cover" : "object-contain",
+        className
+      )}
+      decoding="async"
+      loading={lazy ? "lazy" : undefined}
+      onError={onArtError}
+      src={src}
+    />
+  )
+}
+
+/** The board art under the grid, at `BOARD_ART_SIZE`; nothing without art (the water shows). */
+function BoardArt({
+  src,
+  onArtError,
+}: {
+  src: string | undefined
+  onArtError: (() => void) | undefined
+}) {
+  if (src === undefined) return null
+  return (
+    <image
+      data-testid="battle-board-art"
+      height={BOARD_ART_SIZE}
+      href={src}
+      onError={onArtError}
+      preserveAspectRatio="none"
+      width={BOARD_ART_SIZE}
+    />
+  )
+}
+
 /**
  * A battle board's art (the game's square top-down render of it) cropped to its battle grid, with a
  * faint hex grid, the attacker's and defender's deployment hexes outlined and the blocked hexes
@@ -254,7 +307,8 @@ function boardLayers(
  * shows the whole grid (a zoomed view), where it can also number the defender's slots
  * (`numberSlots`), draw `units` on their hexes and, with `onSelect`, let each hex be picked (tapped,
  * or focused and moved across with the arrow keys) and mark the `selected` one. Without a board
- * grid (or one whose art size has no fit), the plain art.
+ * grid (or one whose art size has no fit), the plain art; without art (`src` undefined), the grid on
+ * the board's water colour; with neither, nothing.
  */
 export function BattleBoard({
   src,
@@ -267,8 +321,9 @@ export function BattleBoard({
   units = [],
   selected = null,
   onSelect,
+  onArtError,
 }: {
-  src: string
+  src: string | undefined
   board: BattleBoardGrid | undefined
   alt: string
   fit: "cover" | "contain"
@@ -278,6 +333,8 @@ export function BattleBoard({
   units?: readonly BoardUnit[]
   selected?: BoardCell | null
   onSelect?: (cell: BoardCell) => void
+  /** Called when the art fails to load. */
+  onArtError?: () => void
 }) {
   const clipId = useId()
   const geometry = useMemo(
@@ -286,14 +343,12 @@ export function BattleBoard({
   )
   if (!board || !geometry) {
     return (
-      <img
+      <PlainArt
         alt={alt}
-        className={cn(
-          fit === "cover" ? "object-cover" : "object-contain",
-          className
-        )}
-        decoding="async"
-        loading={lazy ? "lazy" : undefined}
+        className={className}
+        fit={fit}
+        lazy={lazy}
+        onArtError={onArtError}
         src={src}
       />
     )
@@ -331,13 +386,7 @@ export function BattleBoard({
           x={x}
           y={y}
         />
-        <image
-          data-testid="battle-board-art"
-          height={BOARD_ART_SIZE}
-          href={src}
-          preserveAspectRatio="none"
-          width={BOARD_ART_SIZE}
-        />
+        <BoardArt onArtError={onArtError} src={src} />
         {hexes.map((hex) => (
           <polygon
             className={hexStyles[hex.kind].className}
