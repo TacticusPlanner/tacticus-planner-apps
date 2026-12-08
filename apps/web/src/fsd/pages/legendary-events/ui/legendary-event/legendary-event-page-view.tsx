@@ -336,6 +336,13 @@ function LegendaryEventPageBody({
             layout={isMobile ? "rows" : "grid"}
             marks={props.marks}
             progressGrid={props.progressGrid}
+            whatIf={
+              tokens.view.kind === "ready" &&
+              props.runStatus.kind === "synced" &&
+              props.lifecycle.state !== "archived"
+                ? props.whatIf
+                : undefined
+            }
           />
           <LastRunCard
             isMobile={isMobile}
