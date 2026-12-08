@@ -1,7 +1,7 @@
 import { useCallback, useId, useMemo, useState } from "react"
 import type { FocusEvent, KeyboardEvent, ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { Check, ChevronsDownUp, ChevronsUpDown } from "lucide-react"
+import { Check } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import {
   ToggleGroup,
@@ -58,10 +58,8 @@ import {
   buildEventBoardTable,
 } from "../../../model/legendary-event/overview/event-board.view-model"
 import {
-  allLanesCollapsed,
   expandLane,
   parseCollapsedLanes,
-  toggleAllLanes,
   toggleCollapsedLane,
 } from "../../../model/legendary-event/overview/event-board-collapse"
 import type {
@@ -69,6 +67,7 @@ import type {
   EventBoardObjective,
   EventBoardTableColumn,
 } from "../../../model/legendary-event/overview/event-board.view-model"
+import { EstimatesDisclaimer } from "../estimates-disclaimer"
 
 /** The best-five line: V1 drew a dashed rule under the fifth unit of every column. */
 const TEAM_LINE = 5
@@ -88,9 +87,12 @@ const COLLAPSED_LANES = storedPreference(
 )
 
 const LANE_GRID: Record<number, string> = {
-  1: "lg:grid-cols-1",
-  2: "lg:grid-cols-2",
-  3: "lg:grid-cols-3",
+  1: "",
+  // By the board's own width, not the screen's: a lane needs its five objective columns (about
+  // 31rem) before it shares a row, so a 1440px screen with the sidebar shows two lanes a row
+  // instead of three clipped ones (LE audit 2, T1).
+  2: "@5xl/board:grid-cols-2",
+  3: "@5xl/board:grid-cols-2 @[96rem]/board:grid-cols-3",
 }
 
 /** What the unit table lists: the catalog units and the synced roster (undefined when signed out
@@ -148,7 +150,6 @@ export function EventBoard({
     COLLAPSED_LANES,
     parseCollapsedLanes
   )
-  const everyLaneCollapsed = allLanesCollapsed(collapsed, laneIds)
   const toggleObjective = useCallback(
     (laneId: LegendaryEventLaneId, index: number) => {
       // Picking an objective shows the units that fit it, so a collapsed lane opens.
@@ -191,29 +192,17 @@ export function EventBoard({
   return (
     <section
       aria-labelledby="legendary-event-board-title"
-      className="flex min-w-0 flex-col gap-3"
+      className="@container/board flex min-w-0 flex-col gap-3"
       data-testid="legendary-event-board"
     >
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+      {/* Each lane sizes its own unit list (Units: Hidden / Best 7 / All), so the board has no
+          second, page-wide collapse button (LE audit 2, T4). */}
+      <span className="flex min-w-0 items-center gap-1">
         <h2 className="text-lg font-semibold" id="legendary-event-board-title">
           {t("eventBoard.title")}
         </h2>
-        <Button
-          data-testid="event-board-collapse-all"
-          onClick={() => setCollapsed(toggleAllLanes(collapsed, laneIds))}
-          type="button"
-          variant="outline"
-        >
-          {everyLaneCollapsed ? (
-            <ChevronsUpDown data-icon="inline-start" />
-          ) : (
-            <ChevronsDownUp data-icon="inline-start" />
-          )}
-          {everyLaneCollapsed
-            ? t("eventBoard.expandAll")
-            : t("eventBoard.collapseAll")}
-        </Button>
-      </div>
+        <EstimatesDisclaimer />
+      </span>
       <div
         className={cn(
           "grid min-w-0 grid-cols-1 gap-3",

@@ -21,10 +21,10 @@ The team editor's picker SHALL show the lane's five objectives as multi-select c
 - **WHEN** the editor opens
 - **THEN** the grid follows the default sort (Power, see the picker sort requirement) and no tile is dimmed
 
-#### Scenario: Chip counts follow Only unlocked
+#### Scenario: Chip counts follow Units: Unlocked
 
 - **GIVEN** 14 units satisfy Flying and 3 of them are locked
-- **WHEN** Only unlocked is on
+- **WHEN** Units: Unlocked is picked
 - **THEN** the Flying chip reads 11 and the grid lists only the 11 owned units
 
 #### Scenario: Counts follow the selection
@@ -36,7 +36,7 @@ The team editor's picker SHALL show the lane's five objectives as multi-select c
 
 ### Requirement: The picker filter composes with the other picker controls
 
-The objective chips SHALL work together with the search field, Only unlocked and the picker's Goals Preview switch: a unit is listed only when it passes the search and Only unlocked; the chips only reorder and dim. Selecting a dimmed unit SHALL be allowed and SHALL update the derived coverage as before. The chips' selection SHALL reset when the editor closes.
+The objective chips SHALL work together with the search field, the Units control (All / Unlocked) and the picker's Goals Preview switch: a unit is listed only when it passes the search and the Units choice; the chips only reorder and dim. Selecting a dimmed unit SHALL be allowed and SHALL update the derived coverage as before. The chips' selection SHALL reset when the editor closes.
 
 #### Scenario: Search with a chip
 
@@ -72,7 +72,7 @@ The editor SHALL keep a footer visible while the body scrolls, on the desktop di
 
 ### Requirement: Save and add another builds teams in a row
 
-When creating a team the editor SHALL offer **Save and add another** beside Save. It saves the team, then clears the members, name and depth for a new team on the same lane while keeping the objective chips, Only unlocked, the search text and the Goals Preview switch, and puts focus on the search field; the team list updates behind the editor. It SHALL NOT be offered when editing a team, SHALL be unavailable whenever Save is, and after a failed save SHALL leave the draft as Save does.
+When creating a team the editor SHALL offer **Save and add another** beside Save. It saves the team, then clears the members, name and depth for a new team on the same lane while keeping the objective chips, the Units choice, the search text and the Goals Preview switch, and puts focus on the search field; the team list updates behind the editor. It SHALL NOT be offered when editing a team, SHALL be unavailable whenever Save is, and after a failed save SHALL leave the draft as Save does.
 
 #### Scenario: Two teams in a row
 

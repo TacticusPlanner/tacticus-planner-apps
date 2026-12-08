@@ -684,6 +684,12 @@ The navigation model SHALL include a top-level **Legendary Events** section at `
 - **WHEN** the user opens Fabius Bile's page
 - **THEN** the page header description reads "Upcoming Legendary Event · Starts Nov 8, 2026"
 
+#### Scenario: An event with no announced date says so in the hub's words
+
+- **GIVEN** Uthar is upcoming with no announced run start
+- **WHEN** the user opens Uthar's page
+- **THEN** the page header description reads "Start date to be announced", the same words as its hub card
+
 ### Requirement: My Game is the player-state section with Collection as its default child
 
 The navigation model SHALL include a top-level **My Game** section at `/my-game`, in the position the Progress section held, with `mobilePlacement: "menu"`. It SHALL replace the Progress section: there SHALL be no Progress section. Its children SHALL be, in order: **Collection** (`/my-game/collection`), **Onslaught** (`/my-game/onslaught`), **Campaigns** (`/my-game/campaigns`), **Campaign Events** (`/my-game/campaign-events`), **Incursions** (`/my-game/incursions`) and **Teams** (`/my-game/teams`). Collection SHALL be the section's default child: on desktop, the first activation of My Game in a session lands on `/my-game/collection`, after which the existing last-visited-child rule applies; `/my-game` itself SHALL resolve to `/my-game/collection`. The old `/progress`, `/progress/onslaught`, `/progress/campaigns` and `/progress/campaign-events` routes SHALL NOT exist and SHALL NOT redirect; they fall through to the app's existing not-found handling. Every in-app link that pointed to a `/progress/*` route SHALL point to its `/my-game/*` equivalent. The section and each child SHALL carry localized labels and descriptions in every supported locale, be indexed by navigation search, and follow the existing header, breadcrumb, document-title and section-menu rules for a section with children. The general navigation tour SHALL refer to My Game, not Progress, on desktop and mobile.

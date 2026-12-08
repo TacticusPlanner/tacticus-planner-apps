@@ -854,7 +854,7 @@
       "tierList": "Tier-Liste",
       "tierListDescription": "Charakter- und Gegnerstufen für die Abschlussschätzungen.",
       "activeEventDescription": "Aktives Legendäres Event mit deinem synchronisierten Fortschritt",
-      "upcomingEventDescription": "Bevorstehendes Legendäres Event",
+      "upcomingEventDescription": "Startdatum folgt",
       "archivedEventDescription": "Vergangenes Legendäres Event mit deinem synchronisierten Fortschritt",
       "runStartsOn": "Beginnt am {{date}} · in {{when}}",
       "runEndsOn": "Endet am {{date}} · in {{when}}"

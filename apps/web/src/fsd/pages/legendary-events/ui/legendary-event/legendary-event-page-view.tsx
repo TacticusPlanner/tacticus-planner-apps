@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { UpgradeImpactSection } from "@/features/legendary-event-goals"
+import { useEventProjects } from "@/features/project-management"
 import {
   PlanNotesCard,
   RunInputsInline,
@@ -21,11 +22,12 @@ import {
 } from "@/entities/legendary-event"
 import { storedPreference } from "@/shared/lib"
 import { EmptyState } from "@/shared/ui"
+import { Button } from "@workspace/ui/components/button"
+import { Link } from "react-router"
 import { useUnitName } from "@/shared/unit-name"
 
 import { BattleInfoHost } from "./battles/battle-info-host"
 import { firstOpenBattleIndex } from "../../model/legendary-event/battles/battle-info-target"
-import { EstimatesDisclaimer } from "./estimates-disclaimer"
 import { HowPointsDisclosure, LaneOverviewFigures } from "./lane-overview"
 import { LeaderboardSection } from "./leaderboard/leaderboard-section"
 import type {
@@ -40,6 +42,8 @@ import { LaneSummary } from "./overview/lane-summary"
 import { LastRunCard } from "./overview/last-run-card"
 import { ProgressSection } from "./progress/progress-section"
 import { CurrentRunStatus } from "./current-run-status"
+import { planGoalsNote } from "../../model/legendary-event/current-run-status.view-model"
+import type { PlanWizardEntry } from "../plan-wizard/plan-wizard"
 import { RewardOutlook } from "./reward-outlook"
 import { RunStatusCard } from "./run-status-card"
 import { RunStatusLine } from "./run-status-line"
@@ -108,8 +112,15 @@ function LegendaryEventPageBody({
   const leaderboardLayout = isMobile ? "list" : "table"
   const canPlan =
     props.runInputs.enabled && props.lifecycle.state !== "archived"
+  const planHref = (from: PlanWizardEntry) =>
+    `/legendary-events/${props.event.id}/plan/edit?from=${from}`
   const noTeams =
     teamsState.kind === "ready" && teamsState.plan.teams.length === 0
+  const eventProjects = useEventProjects(props.event.id)
+  const goalsNote =
+    eventProjects.status === "ready"
+      ? planGoalsNote(eventProjects.projects)
+      : null
   // Before run 1 (or between runs) the next run's missions are the ones to tick.
   const missionRun =
     props.runInputs.runs.currentRun ?? props.runInputs.runs.nextRun
@@ -142,7 +153,10 @@ function LegendaryEventPageBody({
             current={(runStatus) => (
               <>
                 <CurrentRunStatus
+                  goalsNote={goalsNote}
                   nowMs={props.nowMs}
+                  planHref={canPlan ? planHref("overview") : undefined}
+                  planned={!noTeams}
                   runStatus={runStatus}
                   view={tokens.view}
                 />
@@ -150,8 +164,10 @@ function LegendaryEventPageBody({
               </>
             )}
             isMobile={isMobile}
+            // On phones the run tab sits right above the card, so the card repeats no link to it
+            // (LE audit 2, E6).
             onGoToRun={
-              props.lifecycle.state === "archived"
+              props.lifecycle.state === "archived" || isMobile
                 ? undefined
                 : () => props.onSelectTab("run")
             }
@@ -235,7 +251,7 @@ function LegendaryEventPageBody({
       {selectedTab === "plan" ? (
         <TabPanel tab="plan">
           {noTeams ? (
-            <PlanEmptyState canPlan={canPlan} />
+            <PlanEmptyState planHref={canPlan ? planHref("plan") : undefined} />
           ) : (
             <>
               <RunForecastSection
@@ -359,15 +375,22 @@ function LegendaryEventPageBody({
   )
 }
 
-/** Plan before the event has a team. The action row above the tabs offers Plan this event where it
- *  can be used (`canPlan`, the same rule as its button), so this repeats no action (style guide:
- *  no second copy of a toolbar action); elsewhere the copy asks for nothing. */
-function PlanEmptyState({ canPlan }: { canPlan: boolean }) {
+/** Plan before the event has a team: "No plan yet", with Plan this event where it can be used
+ *  (the button above the tabs is far from here on a long page, LE audit 2 P3); elsewhere the copy
+ *  asks for nothing. */
+function PlanEmptyState({ planHref }: { planHref: string | undefined }) {
   const { t } = useTranslation("legendaryEvents")
   return (
     <EmptyState
+      actions={
+        planHref ? (
+          <Button asChild>
+            <Link to={planHref}>{t("planWizard.open")}</Link>
+          </Button>
+        ) : undefined
+      }
       description={t(
-        canPlan
+        planHref
           ? "planTab.empty.description"
           : "planTab.empty.noPlanDescription"
       )}
@@ -377,13 +400,13 @@ function PlanEmptyState({ canPlan }: { canPlan: boolean }) {
   )
 }
 
-/** The one row above the tabs (audit E1, E4): the estimates note behind an info button at the
- *  left, the plan wizard button and the "More actions" menu (Share image, projects) at the right. */
+/** The one row above the tabs (audit E1): the plan wizard button and the "More actions" menu
+ *  (Share image, projects) at the right. The estimates note sits at the end of the tab strip (LE
+ *  audit 2, E4). */
 function ActionRow(props: LegendaryEventPageViewModel) {
   const teams = props.teams.state
   return (
-    <div className="flex items-center justify-between gap-2">
-      <EstimatesDisclaimer />
+    <div className="flex items-center justify-end gap-2">
       <LegendaryEventPlanEntry
         eventId={props.event.id}
         share={

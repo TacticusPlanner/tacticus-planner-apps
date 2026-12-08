@@ -6,8 +6,8 @@ import type {
 } from "@/entities/legendary-event"
 import { utharEvent } from "@/test/fixtures/legendary-events"
 
-import { forecastRuns, ohSoCloseHint } from "./run-forecast"
-import type { ForecastInput } from "./run-forecast"
+import { forecastHeadline, forecastRuns, ohSoCloseHint } from "./run-forecast"
+import type { RunForecast, ForecastInput } from "./run-forecast"
 import type { RunSupply } from "./token-supply"
 
 const runInputs = (
@@ -500,5 +500,20 @@ describe("ohSoCloseHint", () => {
       shards: 50,
       blackstone: 2300,
     })
+  })
+})
+
+describe("forecastHeadline", () => {
+  const run = (n: number, state: RunForecast["state"]) =>
+    ({ run: n, state }) as RunForecast
+
+  it("names the chosen run, else the run in progress or next, else the last", () => {
+    const runs = [run(1, "done"), run(2, "now"), run(3, "planned")]
+    expect(forecastHeadline(runs, 3)?.run).toBe(3)
+    expect(forecastHeadline(runs, null)?.run).toBe(2)
+    expect(
+      forecastHeadline([run(1, "done"), run(2, "done")], undefined)?.run
+    ).toBe(2)
+    expect(forecastHeadline([], 1)).toBeUndefined()
   })
 })

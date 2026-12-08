@@ -6,6 +6,7 @@ import {
   ArrowUp,
   Check,
   ChevronRight,
+  Gauge,
   MoreHorizontal,
   Pencil,
   Trash2,
@@ -13,7 +14,6 @@ import {
 } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Badge } from "@workspace/ui/components/badge"
-import { IconButton } from "@workspace/ui/components/icon-button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -55,6 +55,7 @@ import type { SortableRenderProps } from "@/shared/ui"
 import { PointsLeft, TeamPower } from "./team-card-figures"
 import {
   depthBandClauses,
+  depthToneWord,
   teamDepthBar,
 } from "../../../model/legendary-event/teams/team-depth-bar"
 import type {
@@ -205,6 +206,20 @@ export function TeamCard({
               <Pencil />
               {t("teams.menu.edit")}
             </DropdownMenuItem>
+            {/* In the menu, not an icon beside it (ui-style-guide rule 14, LE audit 2, T2). */}
+            {/* Hidden while the depth editor must stay open (no depth yet): "Hide" would do
+                nothing there. */}
+            {card.incomplete || needsDepth ? null : (
+              <DropdownMenuItem
+                data-testid="team-card-depth-edit"
+                onSelect={() => setEditing((open) => !open)}
+              >
+                <Gauge />
+                {editorShown
+                  ? t("teams.menu.closeDepth")
+                  : t("teams.menu.editDepth")}
+              </DropdownMenuItem>
+            )}
             {actions.onMoveUp ? (
               <DropdownMenuItem
                 data-testid="team-card-move-up"
@@ -262,20 +277,7 @@ export function TeamCard({
         </span>
       ) : (
         <div className="flex min-w-0 flex-col gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <TeamDepthBar bar={bar} card={card} />
-            <IconButton
-              aria-expanded={editorShown}
-              className="shrink-0"
-              data-testid="team-card-depth-edit"
-              label={t("teams.editDepth")}
-              onClick={() => setEditing((open) => !open)}
-              size="icon-sm"
-              variant={editorShown ? "secondary" : "ghost"}
-            >
-              <Pencil />
-            </IconButton>
-          </div>
+          <TeamDepthBar bar={bar} card={card} />
           {/* The stepper stays mounted so a run of clicks survives closing it; it only shows
               while editing, or while the team has no depth at all to show. */}
           <div
@@ -519,6 +521,13 @@ function TeamDepthBar({
         ]
           .filter(Boolean)
           .join(" · ") || undefined
+  const tone = depthToneWord(depth, bar.tone)
+  const toneWord =
+    tone === null
+      ? undefined
+      : tone.key === "close"
+        ? t("teams.depthBar.close", { battle: tone.battle })
+        : t(`teams.depthBar.${tone.key}`)
   const label =
     depth === null
       ? headline
@@ -578,6 +587,16 @@ function TeamDepthBar({
         </TooltipTrigger>
         {hint ? <TooltipContent>{hint}</TooltipContent> : null}
       </Tooltip>
+      {/* The tone in words too, so the colour is not the only signal (ui-style-guide rule 12,
+          LE audit 2, T3). */}
+      {toneWord ? (
+        <span
+          className="shrink-0 text-xs text-muted-foreground"
+          data-testid="team-card-depth-tone"
+        >
+          {toneWord}
+        </span>
+      ) : null}
     </div>
   )
 }

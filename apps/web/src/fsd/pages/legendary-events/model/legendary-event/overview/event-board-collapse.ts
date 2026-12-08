@@ -38,20 +38,3 @@ export function expandLane(
     ? collapsed.filter((entry) => entry !== laneId)
     : collapsed
 }
-
-/** Whether every shown lane is collapsed: the board's control then reads Expand all. */
-export function allLanesCollapsed(
-  collapsed: CollapsedLanes,
-  shown: readonly LegendaryEventLaneId[]
-): boolean {
-  return shown.length > 0 && shown.every((laneId) => collapsed.includes(laneId))
-}
-
-/** Collapse all / Expand all: with every shown lane collapsed, expands every lane; otherwise
- *  collapses every lane, so a lane shown later opens collapsed too. */
-export function toggleAllLanes(
-  collapsed: CollapsedLanes,
-  shown: readonly LegendaryEventLaneId[]
-): CollapsedLanes {
-  return allLanesCollapsed(collapsed, shown) ? NONE : LEGENDARY_EVENT_LANE_IDS
-}

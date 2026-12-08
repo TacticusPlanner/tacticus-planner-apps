@@ -108,15 +108,19 @@ export function ProgressRows({
             max: number.format(battle.maxPoints),
           })}
         </span>
+        {/* "Best", named in a hint: "High" alone was unexplained (LE audit 2, P2). */}
         {battle.highScore > 0 ? (
-          <span
-            className="block text-muted-foreground"
+          <HintTrigger
+            className="ml-auto flex w-fit text-muted-foreground"
             data-testid="progress-row-high-score"
+            label={t("progress.highScoreHint", {
+              score: number.format(battle.highScore),
+            })}
           >
             {t("progress.highScore", {
               score: number.format(battle.highScore),
             })}
-          </span>
+          </HintTrigger>
         ) : null}
       </span>
     </li>

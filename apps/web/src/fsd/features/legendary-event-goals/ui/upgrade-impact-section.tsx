@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { ChevronDown, Target } from "lucide-react"
+import { Target } from "lucide-react"
 import { characterIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
@@ -12,8 +12,6 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table"
-import { cn } from "@workspace/ui/lib/utils"
-import { Pressable } from "@workspace/ui/components/pressable"
 
 import { UnitGoalBadge, useCreateGoalLauncher } from "@/entities/goal"
 import type {
@@ -27,7 +25,7 @@ import {
   usePersistedSelection,
   numberFormat,
 } from "@/shared/lib"
-import { EmptyState, EntityIcon } from "@/shared/ui"
+import { CollapsibleSection, EmptyState, EntityIcon } from "@/shared/ui"
 
 import {
   prefillGoalType,
@@ -83,8 +81,6 @@ export function UpgradeImpactSection({
   )
   const open = openState === "open"
   const rows = state.kind === "ready" ? state.impact.rows : []
-  const bodyId = `legendary-event-upgrade-impact-body-${laneId}`
-
   const summary = (() => {
     switch (state.kind) {
       case "loading":
@@ -303,63 +299,31 @@ export function UpgradeImpactSection({
   }
 
   return (
-    <section
-      aria-labelledby={`legendary-event-upgrade-impact-title-${laneId}`}
-      // The same collapsible card as Run forecast and Token plan on the Plan tab (audit E14).
-      className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-3"
+    // The same collapsible section as Run forecast and Token plan on the Plan tab (audit X2).
+    <CollapsibleSection
       data-lane={laneId}
       data-state={state.kind}
-      data-testid="legendary-event-upgrade-impact-section"
+      headingId={`legendary-event-upgrade-impact-title-${laneId}`}
+      headingTestId="legendary-event-upgrade-impact"
+      onOpenChange={toggle}
+      open={open}
+      // An open empty state reads its copy in the body instead.
+      summary={open && emptyState ? undefined : summary}
+      summaryTestId="upgrade-impact-summary"
+      testId="legendary-event-upgrade-impact-section"
+      title={
+        showLane
+          ? t("upgradeImpact.titleLane", { lane: t(`lanes.${laneId}`) })
+          : t("upgradeImpact.title")
+      }
+      toggleTestId="upgrade-impact-toggle"
     >
-      <div
-        className="flex min-w-0 flex-col gap-0.5"
-        data-testid="legendary-event-upgrade-impact"
-      >
-        <h2
-          className="text-base font-semibold"
-          id={`legendary-event-upgrade-impact-title-${laneId}`}
-        >
-          <Pressable
-            aria-controls={bodyId}
-            aria-expanded={open}
-            className="flex w-full min-w-0 items-center justify-between gap-3 rounded-lg text-left"
-            data-testid="upgrade-impact-toggle"
-            onClick={toggle}
-          >
-            {showLane
-              ? t("upgradeImpact.titleLane", {
-                  lane: t(`lanes.${laneId}`),
-                })
-              : t("upgradeImpact.title")}
-            <ChevronDown
-              aria-hidden
-              className={cn(
-                "size-icon shrink-0 transition-transform",
-                open && "rotate-180"
-              )}
-            />
-          </Pressable>
-        </h2>
-        {/* An open empty state reads its copy in the body instead. */}
-        {open && emptyState ? null : (
-          <p
-            className="text-sm text-muted-foreground"
-            data-testid="upgrade-impact-summary"
-          >
-            {summary}
-          </p>
-        )}
+      <div className="flex min-w-0 flex-col gap-2">
+        <p className="text-sm text-muted-foreground">
+          {t("upgradeImpact.hint")}
+        </p>
+        {body}
       </div>
-      <div hidden={!open} id={bodyId}>
-        {open ? (
-          <div className="flex min-w-0 flex-col gap-2">
-            <p className="text-sm text-muted-foreground">
-              {t("upgradeImpact.hint")}
-            </p>
-            {body}
-          </div>
-        ) : null}
-      </div>
-    </section>
+    </CollapsibleSection>
   )
 }

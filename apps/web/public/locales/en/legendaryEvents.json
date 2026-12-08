@@ -6,7 +6,7 @@
       "notAnnounced": "Not announced yet",
       "archived": "Archived"
     },
-    "noActive": "No Legendary Event is running right now.",
+    "noActive": "No event running.",
     "empty": "No Legendary Events are available yet.",
     "loading": "Loading Legendary Events…",
     "error": "Couldn't load Legendary Events.",
@@ -25,7 +25,7 @@
       "upcoming": "Announced",
       "maybe": "Not announced"
     },
-    "seeUpcoming": "See upcoming events"
+    "noActiveNext": "No event running · next: {{name}} in {{when}}"
   },
   "lifecycle": {
     "active": "Active",
@@ -74,7 +74,7 @@
         "chests": "Chests",
         "shards": "Shards"
       },
-      "gainEarned": "+{{value}} earned",
+      "gainEarned": "· {{value}} earned",
       "tokensShort_one": "{{count}} token short this run",
       "tokensShort_other": "{{count}} tokens short this run",
       "coveredBy": {
@@ -91,7 +91,12 @@
         "bonusDelivery": "counts on bonus delivery",
         "both_one": "counts on {{count}} ad token and bonus delivery",
         "both_other": "counts on {{count}} ad tokens and bonus delivery"
-      }
+      },
+      "currencyLeft": "{{value}} left",
+      "noPlan": "No plan yet, so nothing is forecast for run {{run}}.",
+      "goalsNote_one": "Counts your synced roster: the goal in {{project}} adds more once done.",
+      "goalsNote_other": "Counts your synced roster: the {{count}} goals in {{project}} add more once done.",
+      "openProject": "Open project"
     },
     "open": "Open run status"
   },
@@ -200,7 +205,7 @@
       "last": "Last run"
     },
     "laneLabel": "Lane",
-    "lanesShown": "Lanes shown"
+    "lanesLabel": "Lanes"
   },
   "battleInfo": {
     "open": "Battle info: {{lane}} battle {{battle}}",
@@ -224,8 +229,6 @@
     "addTeam": "Start a team with this unit",
     "keysHint": "Use the arrow keys to move between units.",
     "locked": "Locked",
-    "collapseAll": "Collapse unit lists",
-    "expandAll": "Expand unit lists",
     "units": "Units",
     "unitsNone": "Hidden",
     "unitsBest": "Best {{count}}",
@@ -267,7 +270,8 @@
         "roster": "Roster can reach",
         "goals": "With planned goals",
         "out": "Out of reach"
-      }
+      },
+      "showBattles": "Roster potential: show every battle"
     },
     "viewBattles_one": "{{lane}}: open the battle info for its {{count}} battle",
     "viewBattles_other": "{{lane}}: open the battle info for its {{count}} battles"
@@ -283,13 +287,10 @@
     "perBattle": "Per battle",
     "remainingValue": "{{points}} remaining",
     "perBattleValue": "{{points}} per battle",
-    "deductScored": "Deduct scored points",
     "objectiveFilter": "Filter by objective",
     "objectiveCount": "{{cleared}} / {{total}}",
     "laneObjectives": "{{lane}} objectives",
     "laneObjectiveFilter": "Filter by {{lane}} objective",
-    "onlyUnlocked": "Only unlocked",
-    "onlyInTeams": "Only in my teams",
     "locked": "Locked",
     "objectiveMet": "{{objective}}: met",
     "objectiveNotMet": "{{objective}}: not met",
@@ -308,7 +309,9 @@
     "crossLane": {
       "notAllowed": "—",
       "notAllowedLabel": "{{lane}}: not allowed",
-      "laneFigure": "{{lane}}: {{points}}"
+      "laneFigure": "{{lane}}: {{points}}",
+      "objectivesLabel": "{{lane}}: meets {{met}} of {{total}} objectives ({{names}})",
+      "objectivesNone": "none"
     },
     "lanes": "Lanes",
     "lanesAll": "All lanes",
@@ -333,7 +336,7 @@
     "columnLabel": "{{objective}}, {{points}} points",
     "points": "Points",
     "battlePoints": "{{earned}} / {{max}}",
-    "highScore": "High {{score}}",
+    "highScore": "Best {{score}}",
     "cellCleared": "{{objective}}: cleared",
     "cellNotCleared": "{{objective}}: not cleared",
     "complete": "Complete",
@@ -342,7 +345,8 @@
     "unavailable": "Synced data unavailable",
     "editMarks": "Edit marks",
     "clearedDivider_one": "{{count}} battle fully cleared",
-    "clearedDivider_other": "{{count}} battles fully cleared"
+    "clearedDivider_other": "{{count}} battles fully cleared",
+    "highScoreHint": "Best score {{score}}: your highest score in this battle, as the game records it"
   },
   "whatIf": {
     "toggle": "What if",
@@ -437,7 +441,9 @@
       "edit": "Edit",
       "delete": "Delete",
       "moveUp": "Move up",
-      "moveDown": "Move down"
+      "moveDown": "Move down",
+      "editDepth": "Edit clear depth",
+      "closeDepth": "Hide clear depth"
     },
     "editor": {
       "createTitle": "Create team on {{lane}}",
@@ -467,7 +473,6 @@
       "countBelowMinimum": "{{members}}/5 · at least {{min}}",
       "search": "Search units",
       "searchPlaceholder": "Search by name",
-      "onlyUnlocked": "Only unlocked",
       "empty": "No unit matches.",
       "locked": "Locked",
       "add": "Add {{name}}",
@@ -487,7 +492,8 @@
       "estimating": "Estimating…",
       "pointsScope": "Points left on the whole lane, all battles",
       "tier": "Tier {{tier}}",
-      "options": "Options"
+      "options": "Options",
+      "clears": "Clears ~{{depth}}"
     },
     "toasts": {
       "reloaded": "Your plan changed on another device and was reloaded. Try again.",
@@ -522,7 +528,9 @@
         "likelyRange": "{{from}}–{{to}} likely",
         "stretch": "up to {{stretch}} at best"
       },
-      "manual": "Depth set by you"
+      "manual": "Depth set by you",
+      "toneManual": "Set by you",
+      "toneRoom": "Room to spare"
     },
     "editDepth": "Edit clear depth",
     "details": "Details",
@@ -614,8 +622,8 @@
           "content": "Choose the events, which units to list, how points are counted, and search by name. The view stays in the link, so you can share it."
         },
         "events": {
-          "title": "Events",
-          "content": "Pick the events to compare. Active and upcoming events are selected first; archived events sit below the divider."
+          "title": "Filters",
+          "content": "Open Filters to pick the events to compare and which units to list. Active and upcoming events are selected first."
         },
         "pointsMode": {
           "title": "Points mode",
@@ -756,7 +764,6 @@
     "buttonWithCount_other": "Suggest teams ({{count}} suggestions)",
     "title": "Suggested teams for {{lane}}",
     "description": "Teams from your roster, ranked by the points they add over your current teams, then the tokens they save. Nothing is saved until you save the team.",
-    "onlyUnlocked": "Only unlocked",
     "preferGoals": "Prefer units with goals",
     "reason": "Covers {{objectives}} · clears ~{{depth}} · +{{points}} points over your teams",
     "use": "Use this team",
@@ -812,7 +819,7 @@
       "loading": "Loading the token plan…",
       "unavailable": "Synced progress is unavailable, so there is no token plan",
       "allCleared": "Every battle is cleared",
-      "noTeams": "Add a team on {{lane}} to get a plan",
+      "noTeams": "Create a team to get a token plan",
       "noDepth": "Set how far {{team}} clears",
       "nothingLeft": "Your teams have nothing left to clear · {{points}} points left in {{lane}}",
       "missions": {
@@ -916,7 +923,6 @@
         "next": "Next",
         "planned": "Planned"
       },
-      "finished": "Finished",
       "adToday": "Includes today's ad token, not watched yet",
       "thisRun": "This run's forecast",
       "next": "Next: {{step}} · {{shards}} shards short",
@@ -1081,7 +1087,6 @@
     "untiered": "Untiered",
     "untieredCount_one": "{{count}} character",
     "untieredCount_other": "{{count}} characters",
-    "untieredHint": "Characters without a tier use 1.0×. Open the row to list them.",
     "noCharacter": "No character",
     "noMatch": "No character matches these filters.",
     "clearFilters": "Clear filters",
@@ -1107,7 +1112,17 @@
       "howToUse": "How to use",
       "teammates": "Recommended teammates",
       "relicAdvice": "Relic"
-    }
+    },
+    "legend": {
+      "summary": "What the marks mean",
+      "multiplier": "Multiplier on the unit's power in the clear estimates (its tier's, or 1.0× untiered)",
+      "override": "Bold with *: its own multiplier, not its tier's",
+      "relic": "Has a relic rating (heroes)",
+      "greyed": "Greyed tile",
+      "notOwned": "Greyed: not unlocked in your synced roster (heroes)"
+    },
+    "showUntiered_one": "Show {{value}} character",
+    "showUntiered_other": "Show {{value}} characters"
   },
   "npcTierList": {
     "kind": {
@@ -1217,7 +1232,7 @@
       "card": {
         "spare": "{{points}} spare",
         "short": "{{points}} short",
-        "spareWithUpgrades": "{{points}} spare with upgrades",
+        "spareWithUpgrades": "{{points}} spare with every recommended upgrade",
         "shortWithUpgrades": "{{points}} short with upgrades"
       }
     },
@@ -1244,7 +1259,8 @@
       "quick": {
         "justEnough": "Just enough",
         "all": "All",
-        "none": "None"
+        "none": "None",
+        "label": "Tick"
       },
       "newSuggestions_one": "{{count}} new suggestion not ticked",
       "newSuggestions_other": "{{count}} new suggestions not ticked",
@@ -1325,7 +1341,12 @@
       "nothing": "Nothing to change",
       "removeTeam": "Remove {{name}} from {{lane}}",
       "updateTeam": "Update {{name}} in {{lane}}",
-      "createTeam": "Create {{name}} in {{lane}}"
+      "createTeam": "Create {{name}} in {{lane}}",
+      "removeTeamNamed": "Remove {{name}}",
+      "updateTeamNamed": "Update {{name}}",
+      "createTeamNamed": "Create {{name}}",
+      "goalsCaveat_one": "This counts the goal above as done. Until it is, the event page counts your synced roster, so its figures start lower.",
+      "goalsCaveat_other": "This counts the {{count}} goals above as done. Until they are, the event page counts your synced roster, so its figures start lower."
     },
     "toast": {
       "created": "Plan created: {{goals}}, {{teams}}",
@@ -1345,7 +1366,6 @@
       "label": "Plan summary",
       "target": "{{step}} · {{verdict}}",
       "spare": "{{points}} points spare",
-      "spareWithTicked": "{{points}} points spare after upgrades",
       "goals_one": "{{count}} goal",
       "goals_other": "{{count}} goals",
       "short": "{{points}} points short",
@@ -1353,7 +1373,9 @@
       "teamsNew_other": "{{count}} new teams",
       "teamsRemoved_one": "{{count}} removed",
       "teamsRemoved_other": "{{count}} removed",
-      "open": "Plan summary: {{summary}}"
+      "open": "Plan summary: {{summary}}",
+      "spareWithTicked_one": "{{points}} points spare with the upgrade you keep",
+      "spareWithTicked_other": "{{points}} points spare with the {{count}} upgrades you keep"
     },
     "assumptions": {
       "title": "Assumptions",
@@ -1364,7 +1386,7 @@
   },
   "runDates": {
     "window": "{{start}} – {{end}}",
-    "guessed": "maybe ~{{date}}",
+    "guessed": "~{{date}} (guess)",
     "unknown": "date unknown"
   },
   "settings": {
@@ -1412,7 +1434,7 @@
   },
   "planTab": {
     "empty": {
-      "title": "No teams yet",
+      "title": "No plan yet",
       "description": "Plan this event to get teams, a token plan and the upgrades that add points.",
       "noPlanDescription": "No teams were planned for this event."
     }

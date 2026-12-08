@@ -6,14 +6,15 @@ import type { TourPageSteps } from "@/shared/tour"
 
 const MASTER_TABLE_TOUR_TARGETS = {
   controls: '[data-testid="master-table-controls"]',
-  events: '[data-testid="master-table-events"]',
+  // The Events list and Units sit in the Filters panel (LE audit 2, M1).
+  events: '[data-testid="master-table-filters"]',
   pointsMode: '[data-testid="master-table-points-mode"]',
   // Mobile: the Units and Points controls sit behind the toolbar's View button.
   view: '[data-testid="master-table-view"]',
   firstRow: '[data-testid="master-table-first-row"]',
 } as const
 /**
- * The master table tour (design D5): the toolbar, the event picker, the points mode and the first
+ * The master table tour (design D5): the toolbar, Filters (events and units), the points mode and the first
  * row. On mobile the points-mode step points at the View button, whose sheet holds the control.
  */
 export function useMasterTableTutorial(): TourPageSteps {

@@ -9,8 +9,9 @@ describe("tierToneClass", () => {
     const tones = ["S", "A", "B", "C", "D"].map((tier) => tierToneClass(tier))
     expect(new Set(tones).size).toBe(5)
     expect(tones).not.toContain(UNTIERED)
+    // D is a solid band like the coloured tiers, never dashed.
     expect(tierToneClass("D")).toBe(
-      "border-dashed border-muted-foreground/60 bg-muted"
+      "border-muted-foreground bg-muted-foreground/15"
     )
   })
 

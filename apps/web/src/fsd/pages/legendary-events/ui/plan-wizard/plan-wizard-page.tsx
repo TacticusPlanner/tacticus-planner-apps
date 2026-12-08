@@ -12,7 +12,7 @@ import { PlanWizard } from "./plan-wizard"
 import type { PlanWizardEntry } from "./plan-wizard"
 import { usePlanSource } from "../../model/plan-wizard/use-plan-source"
 
-const ENTRIES: readonly string[] = ["overview", "suggestions"]
+const ENTRIES: readonly string[] = ["overview", "plan", "suggestions"]
 const entryOf = (value: string | null): PlanWizardEntry =>
   value && ENTRIES.includes(value) ? (value as PlanWizardEntry) : "link"
 

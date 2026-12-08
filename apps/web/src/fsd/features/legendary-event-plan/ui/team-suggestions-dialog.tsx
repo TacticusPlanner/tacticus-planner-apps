@@ -37,6 +37,7 @@ import {
   ResponsiveDialogTitle,
   ObjectiveIcon,
   InfoPopover,
+  SegmentedControl,
 } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 import { numberFormat } from "@/shared/lib"
@@ -86,7 +87,6 @@ export function TeamSuggestionsDialog({
   const { state, toggles, setOnlyUnlocked, setPreferGoals } =
     useTeamSuggestions(source, nameOf)
   const [showMore, setShowMore] = useState(false)
-  const unlockedId = useId()
   const goalsId = useId()
   const reasonIdPrefix = useId()
   const number = numberFormat(i18n.language)
@@ -147,18 +147,25 @@ export function TeamSuggestionsDialog({
           className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-muted/40 px-3 py-2"
           data-testid="team-suggestions-toggles"
         >
-          <label
-            className="flex min-h-11 items-center gap-2 text-sm md:min-h-0"
-            htmlFor={unlockedId}
-          >
-            <Switch
-              checked={toggles.onlyUnlocked}
-              data-testid="team-suggestions-only-unlocked"
-              id={unlockedId}
-              onCheckedChange={setOnlyUnlocked}
-            />
-            {t("suggestions.onlyUnlocked")}
-          </label>
+          {/* The Units choice in the leaderboard's words (LE audit 2, X4). */}
+          <SegmentedControl
+            label={t("masterTable.unitSet.label")}
+            onValueChange={(set) => setOnlyUnlocked(set === "unlocked")}
+            options={[
+              {
+                value: "all",
+                label: t("masterTable.unitSet.all"),
+                testId: "team-suggestions-units-all",
+              },
+              {
+                value: "unlocked",
+                label: t("masterTable.unitSet.unlocked"),
+                testId: "team-suggestions-only-unlocked",
+              },
+            ]}
+            testId="team-suggestions-unit-set"
+            value={toggles.onlyUnlocked ? "unlocked" : "all"}
+          />
           <label
             className="flex min-h-11 items-center gap-2 text-sm md:min-h-0"
             htmlFor={goalsId}

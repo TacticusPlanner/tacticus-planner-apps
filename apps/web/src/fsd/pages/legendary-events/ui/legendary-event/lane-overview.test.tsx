@@ -1,3 +1,4 @@
+import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
 import { lysanderEvent } from "@/test/fixtures/legendary-events"
@@ -131,11 +132,27 @@ describe("LaneOverviewFigures", () => {
 
   it("numbers every third battle on mobile", async () => {
     await renderFigures("alpha", { isMobile: true })
-    const numbers = screen
-      .getAllByTestId("roster-potential-column")
+    const numbers = within(screen.getByTestId("roster-potential-map"))
+      .getAllByRole("listitem", { hidden: true })
       .map((column) => column.textContent.trim())
 
     expect(numbers.slice(0, 4)).toEqual(["1", "", "", "4"])
+  })
+
+  it("makes the whole map one tap target on mobile, listing every battle in a sheet (audit X5)", async () => {
+    const user = userEvent.setup()
+    await renderFigures("alpha", { isMobile: true })
+    expect(screen.queryByTestId("roster-potential-column")).toBeNull()
+    await user.click(
+      screen.getByRole("button", {
+        name: "Roster potential: show every battle",
+      })
+    )
+    const sheet = await screen.findByTestId("roster-potential-battles-sheet")
+    const rows = within(sheet).getAllByRole("row")
+    // A header row, then one row per battle: its number, points and six state cells.
+    expect(within(rows[1]!).getAllByRole("cell")).toHaveLength(8)
+    expect(within(rows[1]!).getAllByRole("cell")[0]).toHaveTextContent("1")
   })
 
   it("keeps the how-points disclosure collapsed until opened", async () => {

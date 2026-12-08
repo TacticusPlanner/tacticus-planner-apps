@@ -192,3 +192,28 @@ function countsOn(
   const ad = Math.min(beyondFree, supply.ad)
   return { ad, bonusDelivery: beyondFree > ad && supply.bonusDelivery > 0 }
 }
+
+/** The plan's open upgrade goals, which the forecast does not count until they are done. */
+export interface PlanGoalsNote {
+  count: number
+  projectName: string
+  href: string
+}
+
+/** The first linked project with open goals (Active or Paused: a completed goal is already in the
+ *  synced roster the forecast counts), for the Run status note (LE audit 2, W1); null while the
+ *  projects load or none has an open goal. */
+export function planGoalsNote(
+  projects: readonly {
+    project: { projectId: string; name: string }
+    openGoals: number | null
+  }[]
+): PlanGoalsNote | null {
+  const entry = projects.find((item) => (item.openGoals ?? 0) > 0)
+  if (entry === undefined || entry.openGoals === null) return null
+  return {
+    count: entry.openGoals,
+    projectName: entry.project.name,
+    href: `/plan/goals?project=${entry.project.projectId}`,
+  }
+}

@@ -4,12 +4,7 @@ import { legendaryEventResourceIcon } from "@workspace/game-catalog"
 import type { LegendaryEventResource } from "@workspace/game-catalog"
 import { ArrowRight } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card"
+import { Card, CardContent } from "@workspace/ui/components/card"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import type {
@@ -22,7 +17,9 @@ import {
   formatRelativeTime,
   numberFormat,
 } from "@/shared/lib"
-import { IconLine } from "@/shared/ui"
+import { IconLine, PageSection } from "@/shared/ui"
+
+import { EstimatesDisclaimer } from "./estimates-disclaimer"
 
 import type {
   RewardOutlookViewModel,
@@ -157,13 +154,11 @@ export function RunStatusCard({
   })()
 
   return (
-    <Card data-testid="legendary-event-run-status" id="le-run-status">
-      {/* A flex row, not CardAction's two-row grid, so no empty band sits under the title (E6). */}
-      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-        <CardTitle>
-          <h2>{t("runStatus.title")}</h2>
-        </CardTitle>
-        {runInputs.enabled || onGoToRun ? (
+    // The heading sits above the card, as every section's does (LE audit 2, X3).
+    <PageSection
+      hint={<EstimatesDisclaimer />}
+      actions={
+        runInputs.enabled || onGoToRun ? (
           <div className="flex flex-wrap items-center justify-end gap-2">
             {runInputs.enabled ? (
               <RunInputsDrawer
@@ -179,51 +174,55 @@ export function RunStatusCard({
                 type="button"
                 variant="outline"
               >
-                {/* Icon only on narrow screens, so both actions fit beside the title. */}
-                <span className="max-sm:sr-only">
-                  {t(
-                    lifecycle.state === "upcoming"
-                      ? "runStatus.goToNextRun"
-                      : "runStatus.goToCurrentRun"
-                  )}
-                </span>
+                {/* Never icon-only: phones get no button, the run tab sits right above (audit E6). */}
+                {t(
+                  lifecycle.state === "upcoming"
+                    ? "runStatus.goToNextRun"
+                    : "runStatus.goToCurrentRun"
+                )}
                 <ArrowRight aria-hidden="true" />
               </Button>
             ) : null}
           </div>
-        ) : null}
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        {current && runStatus.kind === "synced" ? (
-          current(runStatus)
-        ) : (
-          <>
-            {body}
-            <RewardOutlook outlook={outlook} />
-          </>
-        )}
-        {syncedAtMs === undefined ? (
-          // The line's height while the sync time loads, so the card doesn't grow under the
-          // content below it when the time arrives (CLS audit 2026-11-15).
-          <p
-            aria-hidden="true"
-            className="h-4"
-            data-testid="run-status-synced-at-pending"
-          />
-        ) : (
-          <p
-            className="text-xs text-muted-foreground"
-            data-testid="run-status-synced-at"
-          >
-            {syncedAtMs === null
-              ? t("runStatus.neverSynced")
-              : t("runStatus.syncedAgo", {
-                  when: formatRelativeTime(syncedAtMs, i18n.language),
-                })}
-          </p>
-        )}
-      </CardContent>
-    </Card>
+        ) : null
+      }
+      id="le-run-status"
+      testId="legendary-event-run-status"
+      title={t("runStatus.title")}
+    >
+      <Card className="py-4">
+        <CardContent className="flex flex-col gap-3">
+          {current && runStatus.kind === "synced" ? (
+            current(runStatus)
+          ) : (
+            <>
+              {body}
+              <RewardOutlook outlook={outlook} />
+            </>
+          )}
+          {syncedAtMs === undefined ? (
+            // The line's height while the sync time loads, so the card doesn't grow under the
+            // content below it when the time arrives (CLS audit 2026-11-15).
+            <p
+              aria-hidden="true"
+              className="h-4"
+              data-testid="run-status-synced-at-pending"
+            />
+          ) : (
+            <p
+              className="text-xs text-muted-foreground"
+              data-testid="run-status-synced-at"
+            >
+              {syncedAtMs === null
+                ? t("runStatus.neverSynced")
+                : t("runStatus.syncedAgo", {
+                    when: formatRelativeTime(syncedAtMs, i18n.language),
+                  })}
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </PageSection>
   )
 }
 

@@ -1,7 +1,6 @@
-import { useDeferredValue, useId, useMemo, useRef, useState } from "react"
+import { useDeferredValue, useMemo, useRef, useState } from "react"
 import type { KeyboardEvent, ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { ChevronDown } from "lucide-react"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
@@ -23,6 +22,7 @@ import {
   numberFormat,
 } from "@/shared/lib"
 import type { StoredPreference } from "@/shared/lib"
+import { CollapsibleSection } from "@/shared/ui"
 
 import { legendaryEventRunWindow } from "@/entities/legendary-event"
 import { RosterPotentialMap } from "../legendary-event/roster-potential-map"
@@ -325,11 +325,11 @@ export function TargetStep({
         testId="plan-wizard-potential"
         title={t("planWizard.target.why")}
       >
-        <h3 className="font-semibold">{t("laneOverview.potential.title")}</h3>
+        <h4 className="font-semibold">{t("laneOverview.potential.title")}</h4>
         <div className="grid min-w-0 gap-4 md:grid-cols-3">
           {inputs.lanes.map(({ laneId, lane }) => (
             <div className="flex min-w-0 flex-col gap-1" key={laneId}>
-              <h4 className="text-sm font-medium">{t(`lanes.${laneId}`)}</h4>
+              <h5 className="text-sm font-medium">{t(`lanes.${laneId}`)}</h5>
               <RosterPotentialMap
                 isMobile={isMobile}
                 lane={lane}
@@ -364,7 +364,6 @@ function Disclosure({
   testId: string
   children: ReactNode
 }) {
-  const regionId = useId()
   const [open, setOpenState] = useState(
     () => preference !== undefined && readPreference(preference) === true
   )
@@ -372,39 +371,19 @@ function Disclosure({
     setOpenState(!open)
     if (preference) writePreference(preference, !open)
   }
+  // The one collapsible section look (audit X2), a level under the step's heading.
   return (
-    <div className="flex flex-col rounded-xl border" data-testid={testId}>
-      <Pressable
-        aria-controls={regionId}
-        aria-expanded={open}
-        className="flex min-h-11 w-full items-center gap-3 p-3 text-left"
-        data-testid={`${testId}-toggle`}
-        onClick={toggle}
-      >
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="font-semibold">{title}</span>
-          {summary ? (
-            <span
-              className="text-sm text-muted-foreground"
-              data-testid={`${testId}-summary`}
-            >
-              {summary}
-            </span>
-          ) : null}
-        </span>
-        <ChevronDown
-          aria-hidden="true"
-          className={cn(
-            "size-icon-sm shrink-0 transition-transform",
-            open && "rotate-180"
-          )}
-        />
-      </Pressable>
-      {open ? (
-        <div className="flex flex-col gap-3 px-3 pb-3" id={regionId}>
-          {children}
-        </div>
-      ) : null}
-    </div>
+    <CollapsibleSection
+      headingLevel="h3"
+      onOpenChange={toggle}
+      open={open}
+      summary={summary}
+      summaryTestId={`${testId}-summary`}
+      testId={testId}
+      title={title}
+      toggleTestId={`${testId}-toggle`}
+    >
+      <div className="flex flex-col gap-3">{children}</div>
+    </CollapsibleSection>
   )
 }

@@ -2,7 +2,6 @@ import { useCallback, useId, useMemo, useState } from "react"
 import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
 import { Plus, Sparkles } from "lucide-react"
-import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
@@ -30,7 +29,12 @@ import type {
   PickerGoalsPreview,
   TeamSuggestionsSource,
 } from "@/features/legendary-event-plan"
-import { ConfirmationDialog, ErrorAlert, SortableList } from "@/shared/ui"
+import {
+  ConfirmationDialog,
+  CountBadge,
+  ErrorAlert,
+  SortableList,
+} from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
 import { laneEstimateInputs } from "../../../model/legendary-event/legendary-event-page.view-model"
@@ -250,15 +254,12 @@ export function TeamsSection({
     >
       <Sparkles />
       {t("suggestions.button")}
+      {/* No badge at 0: a "0" reads as an error (audit T5); the label still says it. */}
       {suggestionCount === null ? null : (
-        <Badge
-          aria-hidden
-          className="min-w-5 px-1.5 tabular-nums"
-          data-testid="legendary-event-suggest-teams-count"
-          variant={suggestionCount > 0 ? "default" : "secondary"}
-        >
-          {suggestionCount}
-        </Badge>
+        <CountBadge
+          count={suggestionCount}
+          testId="legendary-event-suggest-teams-count"
+        />
       )}
     </Button>
   )

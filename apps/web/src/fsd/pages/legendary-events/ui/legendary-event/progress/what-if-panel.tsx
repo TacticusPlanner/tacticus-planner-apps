@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { numberFormat } from "@/shared/lib"
 
@@ -14,6 +16,7 @@ import { GoalLine } from "../current-run-status"
  */
 export function WhatIfPanel({ whatIf }: { whatIf: WhatIfViewModel }) {
   const { t, i18n } = useTranslation("legendaryEvents")
+  const isMobile = useIsMobile()
   const number = numberFormat(i18n.language)
   const { summary } = whatIf
   const change = (value: { from: number; to: number }) => {
@@ -52,7 +55,15 @@ export function WhatIfPanel({ whatIf }: { whatIf: WhatIfViewModel }) {
   return (
     <div
       aria-live="polite"
-      className="sticky bottom-2 z-10 flex flex-col gap-2 rounded-xl border bg-background p-3 text-sm shadow-md"
+      className={cn(
+        "sticky z-10 flex flex-col gap-2 rounded-xl border bg-background p-3 text-sm shadow-md",
+        // On a phone it sits above the bottom nav and leaves the back-to-top button's column free,
+        // as the unsaved-changes bar does, so the two never overlap (LE audit 2, P4).
+        isMobile
+          ? "bottom-[calc(var(--mobile-nav-height)+1rem)] mr-14"
+          : "bottom-2"
+      )}
+      data-mobile={isMobile ? "true" : undefined}
       data-testid="what-if-panel"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">

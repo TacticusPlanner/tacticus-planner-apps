@@ -300,8 +300,18 @@ const filterSwitch = (name: string) => {
   openFilters()
   return screen.getByRole("switch", { name })
 }
+/** A Units or Points option in the Filters panel, by its group and name. */
+const filterOption = (group: string, name: string) => {
+  openFilters()
+  return within(
+    within(screen.getByTestId("leaderboard-filters-panel")).getByRole(
+      "radiogroup",
+      { name: group, hidden: true }
+    )
+  ).getByRole("radio", { name, hidden: true })
+}
 const toggleOnlyUnlocked = () => {
-  fireEvent.click(filterSwitch("Only unlocked"))
+  fireEvent.click(filterOption("Units", "Unlocked"))
   closeFilters()
 }
 const follows = (first: HTMLElement, second: HTMLElement) =>
@@ -364,9 +374,13 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     const disclaimer = screen.getByTestId(
       "legendary-event-estimates-disclaimer"
     )
-    // The estimates note sits in the action row behind a labelled info button (audit E4).
+    // The estimates note is a labelled info button right after the heading of what it explains
+    // (Synced progress on this tab), not a row of its own or part of the tab strip (audit E4).
     expect(disclaimer).toHaveAccessibleName("About estimates")
-    expect(follows(disclaimer, actions)).toBe(true)
+    expect(tabs).not.toContainElement(disclaimer)
+    expect(
+      screen.getByTestId("legendary-event-progress-grid")
+    ).toContainElement(disclaimer)
     expect(follows(actions, tabs)).toBe(true)
     const runStatus = screen.getByTestId("legendary-event-run-status-line")
     const grid = screen.getByTestId("legendary-event-progress-grid")
@@ -505,9 +519,14 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
 
     act(() => selectTab("plan"))
     const empty = screen.getByTestId("plan-tab-empty")
-    expect(empty).toHaveTextContent("No teams yet")
-    // Plan this event is in the action row above the tabs, so the empty state has no copy of it.
-    expect(within(empty).queryByRole("link")).toBeNull()
+    expect(empty).toHaveTextContent("No plan yet")
+    // The empty state offers Plan this event itself (LE audit 2, P3).
+    expect(
+      within(empty).getByRole("link", { name: "Plan this event" })
+    ).toHaveAttribute(
+      "href",
+      "/legendary-events/astarLysander/plan/edit?from=plan"
+    )
     expect(screen.queryByTestId("legendary-event-run-forecast")).toBeNull()
     expect(
       screen.queryByTestId("legendary-event-upgrade-impact-section")
@@ -672,23 +691,23 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     act(() => selectTab("teams"))
     await screen.findByTestId("legendary-event-overview-leaderboard")
     expect(lockedRows().length).toBeGreaterThan(0)
-    expect(filterSwitch("Deduct scored points")).toHaveAttribute(
+    expect(filterOption("Points", "Remaining")).toHaveAttribute(
       "aria-checked",
       "true"
     )
 
     toggleOnlyUnlocked()
-    fireEvent.click(filterSwitch("Deduct scored points"))
+    fireEvent.click(filterOption("Points", "All"))
     expect(lockedRows()).toHaveLength(0)
     closeFilters()
 
     showOnlyLane("alpha")
     await screen.findByTestId("legendary-event-leaderboard")
-    expect(filterSwitch("Only unlocked")).toHaveAttribute(
+    expect(filterOption("Units", "Unlocked")).toHaveAttribute(
       "aria-checked",
       "true"
     )
-    expect(filterSwitch("Deduct scored points")).toHaveAttribute(
+    expect(filterOption("Points", "Remaining")).toHaveAttribute(
       "aria-checked",
       "false"
     )
@@ -708,11 +727,11 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     await overviewReady()
     act(() => selectTab("teams"))
     await screen.findByTestId("legendary-event-leaderboard")
-    expect(filterSwitch("Only unlocked")).toHaveAttribute(
+    expect(filterOption("Units", "Unlocked")).toHaveAttribute(
       "aria-checked",
       "false"
     )
-    expect(filterSwitch("Deduct scored points")).toHaveAttribute(
+    expect(filterOption("Points", "Remaining")).toHaveAttribute(
       "aria-checked",
       "true"
     )
@@ -1212,7 +1231,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       renderPage("/legendary-events/astarLysander")
 
       expect(await screen.findByTestId("next-token-empty")).toHaveTextContent(
-        "Add a team on Alpha to get a plan"
+        "Create a team to get a token plan"
       )
       expect(screen.getByTestId("next-token-noTeams")).toHaveTextContent(
         "Create team"

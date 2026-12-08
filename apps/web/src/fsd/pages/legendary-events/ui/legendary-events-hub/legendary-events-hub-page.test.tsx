@@ -196,8 +196,8 @@ describe("LegendaryEventsHubPage", () => {
     const runs = within(uthar).getAllByRole("listitem")
     expect(runs.map((run) => run.textContent)).toEqual([
       "AnnouncedRun 1: Oct 4",
-      "Not announcedRun 2: maybe ~Mar 2027",
-      "Not announcedRun 3: maybe ~Sep 2027",
+      "Not announcedRun 2: ~Mar 2027 (guess)",
+      "Not announcedRun 3: ~Sep 2027 (guess)",
     ])
     expect(within(uthar).getByTestId("legendary-event-run-2")).toHaveAttribute(
       "data-guessed",
@@ -241,7 +241,7 @@ describe("LegendaryEventsHubPage", () => {
     await ready()
 
     expect(screen.getByTestId("legendary-events-no-active")).toHaveTextContent(
-      "No Legendary Event is running right now."
+      /^No event running · next: Ûthar in /u
     )
     expect(screen.queryByTestId("legendary-events-group-active")).toBeNull()
     expect(screen.queryByRole("heading", { name: "Active" })).toBeNull()
@@ -358,7 +358,7 @@ describe("LegendaryEventsHubPage", () => {
 
       for (const list of screen.getAllByTestId("legendary-events-list")) {
         expect(list).toHaveAttribute("data-layout", "grid")
-        expect(list).toHaveClass("grid", "grid-cols-2")
+        expect(list).toHaveClass("grid")
       }
     })
 

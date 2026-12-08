@@ -78,7 +78,7 @@ While the roster or estimates load the map SHALL show a skeleton of its grid; wh
 #### Scenario: Mobile layout
 
 - **WHEN** the lane tab renders below 768px
-- **THEN** the map fits the card width with no horizontal scroll, battle numbers show every third column, and tapping a column shows its label in a popover
+- **THEN** the map fits the card width with no horizontal scroll, battle numbers show every third column, and the whole map is one tap target ("Roster potential: show every battle") which opens a bottom sheet with a table of every battle (number, points and each row's state), so no column is a target smaller than 44px
 
 ### Requirement: Overview lane summary shows roster reach
 

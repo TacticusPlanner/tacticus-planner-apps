@@ -99,7 +99,7 @@ Assumptions:
 
 ### Requirement: Eligibility leaderboard section on the event page
 
-The Teams tab SHALL render, under the Event board when exactly one lane is shown, an Eligibility leaderboard section for that lane only. It SHALL list every allowed character with: portrait and localized name; a **trait marker** (the trait's icon with the localized trait name as accessible text) after the name for each of Healer and Mechanic the unit's catalog traits include; owned state (present in the synced `characters` chunk) with the owned unit's rarity and rank, or a "locked" marker; one objective icon per lane objective in the lane's objective order, full-strength when satisfied and muted (reduced opacity, never colour alone) when not, each with accessible text; the unit's points figure (remaining points by default, see the Deduct scored points requirement); the objectives count labelled "Objectives"; and the unit's estimated clears on this lane labelled "Clears" (see `legendary-event-clear-estimates`: "~n" for an owned unit, "—" for a locked unit or unknown ownership, a placeholder dash while loading, and absent when estimates are unavailable). Order SHALL be the points figure descending, then objectives count descending, then name ascending, with no user sort control; estimated clears do not affect order. Filters: "Only unlocked" (default off) and the objective multi-select (see its requirement). The switches and the objective chips sit in a Filters dialog (a bottom sheet on mobile) behind a Filters button whose badge counts the active filters (Only unlocked, Only in my teams and each selected objective); the dialog ends with Clear filters, which turns those off, and Done. Filter and toggle state are shared by the three lanes and the cross-lane leaderboard, persist while on the page and reset on leaving it. The cross-lane leaderboard does not show estimated clears. A lane with no allowed units SHALL show a "no eligible units" body. When the roster chunk is unavailable every unit SHALL render with unknown ownership (no locked marker, rarity, rank or estimate), an inline "roster not synced" note, and "Only unlocked" disabled.
+The Teams tab SHALL render, under the Event board when exactly one lane is shown, an Eligibility leaderboard section for that lane only. It SHALL list every allowed character with: portrait and localized name; a **trait marker** (the trait's icon with the localized trait name as accessible text) after the name for each of Healer and Mechanic the unit's catalog traits include; owned state (present in the synced `characters` chunk) with the owned unit's rarity and rank, or a "locked" marker; one objective icon per lane objective in the lane's objective order, full-strength when satisfied and muted (reduced opacity, never colour alone) when not, each with accessible text; the unit's points figure (remaining points by default, see the Points: Remaining or All requirement); the objectives count labelled "Objectives"; and the unit's estimated clears on this lane labelled "Clears" (see `legendary-event-clear-estimates`: "~n" for an owned unit, "—" for a locked unit or unknown ownership, a placeholder dash while loading, and absent when estimates are unavailable). Order SHALL be the points figure descending, then objectives count descending, then name ascending, with no user sort control; estimated clears do not affect order. Filters: the Units segmented control (All / Unlocked / In teams, see the In teams requirement), the Points segmented control and the objective multi-select (see its requirement). They sit in a Filters dialog (a bottom sheet on mobile) behind a Filters button whose badge counts the active filters (Units other than All and each selected objective); the dialog ends with Clear filters, which resets those, and Done. Filter and toggle state are shared by the three lanes and the cross-lane leaderboard, persist while on the page and reset on leaving it. The cross-lane leaderboard does not show estimated clears. A lane with no allowed units SHALL show a "no eligible units" body. When the roster chunk is unavailable every unit SHALL render with unknown ownership (no locked marker, rarity, rank or estimate), an inline "roster not synced" note, and "Only unlocked" disabled.
 
 #### Scenario: Default order
 
@@ -131,16 +131,16 @@ The Teams tab SHALL render, under the Event board when exactly one lane is shown
 - **WHEN** the Alpha leaderboard renders
 - **THEN** Tigurius's row shows "Clears ~6" and Calgar's row shows "Clears —"
 
-#### Scenario: Only unlocked
+#### Scenario: Units: Unlocked
 
-- **WHEN** the user enables "Only unlocked"
-- **THEN** rows with the locked marker are removed from every lane and the cross-lane leaderboard, and the toggle stays on while switching tabs until the user leaves the page
+- **WHEN** the user picks Units: Unlocked
+- **THEN** rows with the locked marker are removed from every lane and the cross-lane leaderboard, and the choice stays while switching tabs until the user leaves the page
 
 #### Scenario: Roster unavailable
 
 - **GIVEN** the `characters` chunk read failed
 - **WHEN** the leaderboard renders
-- **THEN** rows show no ownership, rarity, rank or estimate, the "roster not synced" note is shown and "Only unlocked" is disabled
+- **THEN** rows show no ownership, rarity, rank or estimate, the "roster not synced" note is shown and Units: Unlocked is disabled
 
 #### Scenario: Desktop leaderboard
 
@@ -179,9 +179,9 @@ Assumptions:
 - **WHEN** remaining points are computed
 - **THEN** battle 1 contributes 40 (No Resilient only) and the lane total is 40 + 152 × 17 = 2,624
 
-### Requirement: Deduct scored points toggle
+### Requirement: Points: Remaining or All
 
-The leaderboard controls SHALL include a **Deduct scored points** switch, on by default. While on, every points figure on the leaderboards is the unit's remaining points, labelled "remaining"; while off, it is points per battle, labelled "per battle". The order follows the shown figure.
+The leaderboard controls SHALL include a labelled **Points** segmented control, **Remaining** (default) or **All**, with the same words as the Master Table. On Remaining, every points figure on the leaderboards is the unit's remaining points, labelled "remaining"; on All, it is points per battle, labelled "per battle". The order follows the shown figure.
 
 #### Scenario: Default shows remaining points
 
@@ -190,13 +190,13 @@ The leaderboard controls SHALL include a **Deduct scored points** switch, on by 
 
 #### Scenario: Toggle off shows points per battle
 
-- **WHEN** the user turns Deduct scored points off
+- **WHEN** the user picks Points: All
 - **THEN** Dante's Alpha figure reads "152 per battle" and the lists re-order by points per battle
 
 #### Scenario: Progress unavailable
 
 - **GIVEN** the `lre-progress` read rejected
-- **WHEN** the toggle is on
+- **WHEN** Points is Remaining
 - **THEN** figures are remaining points computed as if nothing were cleared, and the controls show an inline "synced progress unavailable" note
 
 ### Requirement: Objective multi-select filter
@@ -234,7 +234,7 @@ The leaderboard controls SHALL include an objective filter listing the current l
 
 ### Requirement: Cross-lane eligibility leaderboard on Teams
 
-The Teams tab SHALL render, under the Event board when two or three lanes are shown, a cross-lane Eligibility leaderboard over the page's shown lanes (the page's one lane control picks them; the leaderboard has no lane picker of its own) and one row per character allowed on at least one of its lanes, showing portrait, name, trait markers and the row's actions menu right after the name, a **Progression** column (the owned unit's rarity icon, star icon and star count, as the collection's roster view shows it), a **Rank** column (the rank icon on a background in the rank's colour, as on team tiles), and one cell per lane (Alpha, Beta, Gamma) carrying the lane's objective icons as met / muted indicators in the lane's objective order, each with accessible text, above the lane's points figure following the Deduct scored points toggle; a lane that does not allow the unit shows "—" and no indicators. Rows are ordered by the sum of the lanes' figures descending, then name; pressing the Progression, Rank or a lane heading SHALL sort by it descending, again ascending, and a third time return to that order, with ties and locked units (no value) kept in that order, last; a sort on a lane that is then hidden returns to the default order. The row's accessible text names each lane's figure. Filters and toggles are the shared ones; like the collection page, they sit in a panel behind a **Filters** button that counts the active filters (selected objectives, Only unlocked, Goals Preview) and opens at first when any is active.
+The Teams tab SHALL render, under the Event board when two or three lanes are shown, a cross-lane Eligibility leaderboard over the page's shown lanes (the page's one lane control picks them; the leaderboard has no lane picker of its own) and one row per character allowed on at least one of its lanes, showing portrait, name, trait markers and the row's actions menu right after the name, a **Progression** column (the owned unit's rarity icon, star icon and star count, as the collection's roster view shows it), a **Rank** column (the rank icon on a background in the rank's colour, as on team tiles), and one cell per lane (Alpha, Beta, Gamma) carrying the lane's points figure following the Points choice and the count of the lane's objectives the unit meets as "n / m" with an objectives icon, whose hint lists the lane's objectives in order, met ones at full strength and the others muted, each with accessible text; a lane that does not allow the unit shows "—" and no count. The table head is one grouped row plus one subheader row: Unit, Progression and Rank span both rows, the points figure's name spans the lane columns, and the lanes sit in the subheader row. Rows are ordered by the sum of the lanes' figures descending, then name; pressing the Progression, Rank or a lane heading SHALL sort by it descending, again ascending, and a third time return to that order, with ties and locked units (no value) kept in that order, last; a sort on a lane that is then hidden returns to the default order. The row's accessible text names each lane's figure. Filters and toggles are the shared ones; like the collection page, they sit in a panel behind a **Filters** button that counts the active filters (selected objectives, Units other than All, Goals Preview) and opens at first when any is active.
 
 #### Scenario: Cross-lane row
 
@@ -246,12 +246,12 @@ The Teams tab SHALL render, under the Event board when two or three lanes are sh
 
 - **GIVEN** Dante satisfies Flying and No Resilient on Alpha, Flying on Beta, and is not allowed on Gamma
 - **WHEN** the Teams tab renders with every lane shown
-- **THEN** his Alpha cell shows Flying and No Resilient at full strength and Alpha's other objectives muted, his Beta cell shows Flying at full strength and Beta's others muted, and his Gamma cell shows "—" with no indicators
+- **THEN** his Alpha cell shows "2 / 5" and its hint lists Flying and No Resilient at full strength and Alpha's other objectives muted, his Beta cell shows "1 / 5" with Flying at full strength in its hint, and his Gamma cell shows "—" with no count
 
 #### Scenario: Desktop cross-lane leaderboard
 
 - **WHEN** the Teams tab renders with every lane shown at or above 768px
-- **THEN** it is a table with unit, rarity, rank, Alpha, Beta, Gamma columns, each lane cell stacking the indicators over the figure
+- **THEN** it is a table with unit, progression, rank, Alpha, Beta, Gamma columns under a two-row head, each lane cell showing the figure and the objectives count, and the fourth and fifth objectives never clip at 1440px
 
 #### Scenario: Lanes follow the page's lane control
 
@@ -295,30 +295,30 @@ Opening the menu SHALL NOT change the row's order, filters or the Goals Preview 
 - **WHEN** a lane leaderboard renders below 768px
 - **THEN** each row card has a three-dots button in its top-right corner (right after the unit's name on the cross-lane leaderboard) with a touch target of at least 44px, and opening it does not navigate or expand the card
 
-### Requirement: Only in my teams leaderboard filter
+### Requirement: In teams leaderboard filter
 
-The leaderboards' shared filters SHALL include an **Only in my teams** switch (default off) after "Only unlocked". When on, a lane leaderboard SHALL list only the units that lane's teams in the player's plan use, as a member or as the reserve, and the cross-lane leaderboard SHALL list only the units the teams of the lanes its own lane selector shows use. An incomplete team (fewer than three members) SHALL NOT count, as in the Master Table's In teams. The switch SHALL combine with the other filters, share their state across the three lanes and the cross-lane leaderboard (persisting while on the page, reset on leaving it) and count as one active filter on the **Filters** button. While the plan is unavailable (signed out, loading or failed) the switch SHALL be disabled and filter nothing. When the switch leaves no rows the leaderboard SHALL show "Your teams here have no units yet." instead of the no-unlocked or no-match body.
+The leaderboards' shared filters SHALL include a labelled **Units** segmented control, the same as the Master Table's: **All** (default), **Unlocked** (only owned units) and **In teams**. On In teams, a lane leaderboard SHALL list only the units that lane's teams in the player's plan use, as a member or as the reserve, and the cross-lane leaderboard SHALL list only the units the teams of the lanes its own lane selector shows use. An incomplete team (fewer than three members) SHALL NOT count, as in the Master Table's In teams. The switch SHALL combine with the other filters, share their state across the three lanes and the cross-lane leaderboard (persisting while on the page, reset on leaving it) and count as one active filter on the **Filters** button. While the plan is unavailable (signed out, loading or failed) the switch SHALL be disabled and filter nothing. When the switch leaves no rows the leaderboard SHALL show "Your teams here have no units yet." instead of the no-unlocked or no-match body.
 
 #### Scenario: Lane leaderboard
 
 - **GIVEN** the Alpha teams use `bloodDante` and `ultraCalgar` (one as the reserve), and a Beta team uses `ultraTigurius`
-- **WHEN** the user turns on Only in my teams on the Alpha leaderboard
+- **WHEN** the user picks Units: In teams on the Alpha leaderboard
 - **THEN** only Dante and Calgar are listed, whether owned or locked
 
 #### Scenario: Cross-lane leaderboard follows its lane selector
 
 - **GIVEN** only a Beta team uses `bloodDante`
-- **WHEN** the user turns on Only in my teams on the cross-lane leaderboard, then unchecks Beta in its lane selector
+- **WHEN** the user picks Units: In teams on the cross-lane leaderboard, then unchecks Beta in its lane selector
 - **THEN** Dante is the only row and the Filters button shows 1 active filter, then no row is listed and the body reads "Your teams here have no units yet."
 
 #### Scenario: Plan unavailable
 
 - **WHEN** a signed-out visitor opens the leaderboard's Filters panel
-- **THEN** Only in my teams is disabled
+- **THEN** Units: In teams is disabled
 
 ### Requirement: Copy a leaderboard as CSV
 
-The lane and cross-lane leaderboards' controls SHALL end with a **Copy as CSV** button (on mobile, an icon button with that name as its tooltip) that copies the rows as shown, in their shown order (after the search, the filters, Deduct scored points and, on the cross-lane table, the header sort), to the clipboard as CSV with a header row and no byte-order mark, then shows a toast saying the leaderboard was copied, or that it couldn't be. The button SHALL be disabled while the leaderboard shows no row (loading, failed, or an empty body). Cells follow the data export's CSV quoting and formula-guard rules.
+The lane and cross-lane leaderboards' controls SHALL end with a **Copy as CSV** button (on mobile, an icon button with that name as its tooltip) that copies the rows as shown, in their shown order (after the search, the filters, the Points choice and, on the cross-lane table, the header sort), to the clipboard as CSV with a header row and no byte-order mark, then shows a toast saying the leaderboard was copied, or that it couldn't be. The button SHALL be disabled while the leaderboard shows no row (loading, failed, or an empty body). Cells follow the data export's CSV quoting and formula-guard rules.
 
 #### Scenario: Nothing to copy
 

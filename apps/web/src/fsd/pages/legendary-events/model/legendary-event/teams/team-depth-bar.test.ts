@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { depthBandClauses, teamDepthBar } from "./team-depth-bar"
+import { depthBandClauses, teamDepthBar, depthToneWord } from "./team-depth-bar"
 
 const estimate = (
   depth: number,
@@ -124,5 +124,19 @@ describe("depthBandClauses", () => {
       { key: "likelyRange", values: { from: 1, to: 2 } },
       { key: "stretch", values: { stretch: 3 } },
     ])
+  })
+})
+
+describe("depthToneWord", () => {
+  it("names the tone, with the battle a close team reaches", () => {
+    expect(depthToneWord(11, "manual")).toEqual({ key: "toneManual" })
+    expect(depthToneWord(11, "room")).toEqual({ key: "toneRoom" })
+    expect(depthToneWord(12, "close")).toEqual({ key: "close", battle: 13 })
+  })
+
+  it("has no word without a depth", () => {
+    expect(depthToneWord(null, "room")).toBeNull()
+    expect(depthToneWord(0, "close")).toBeNull()
+    expect(depthToneWord(5, "none")).toBeNull()
   })
 })

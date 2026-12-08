@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next"
 import { CalendarClock } from "lucide-react"
-import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
@@ -10,6 +9,7 @@ import {
   useLegendaryEventsProgress,
   useMinuteNow,
 } from "@/entities/legendary-event"
+import { formatEventCountdown } from "@/shared/lib"
 import { useTourPageSteps } from "@/shared/tour"
 import { EmptyState, ErrorAlert } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
@@ -107,19 +107,7 @@ export function LegendaryEventsHubPage() {
       data-testid="legendary-events-hub"
     >
       {view.active.length === 0 ? (
-        <EmptyState
-          actions={
-            firstUpcoming ? (
-              <Button asChild variant="outline">
-                <a href={`#${HUB_UPCOMING_ID}`}>{t("hub.seeUpcoming")}</a>
-              </Button>
-            ) : undefined
-          }
-          className="py-6"
-          description={t("hub.noActive")}
-          icon={CalendarClock}
-          testId="legendary-events-no-active"
-        />
+        <NoActiveLine next={view.upNext[0]} nowMs={nowMs} />
       ) : null}
       {GROUPS.map((group) =>
         view[group].length === 0 ? null : (
@@ -135,6 +123,44 @@ export function LegendaryEventsHubPage() {
         )
       )}
     </div>
+  )
+}
+
+/** With no event running, one muted line that names the next event and when it starts (audit H1);
+ *  its card leads the Up next group right below. */
+function NoActiveLine({
+  next,
+  nowMs,
+}: {
+  next: HubCardViewModel | undefined
+  nowMs: number
+}) {
+  const { t, i18n } = useTranslation("legendaryEvents")
+  const startMs = next?.lifecycle.runStartMs
+  // Nothing dated is coming: the shared empty state, not a bare grey line (ui-style-guide rule 3).
+  if (!next || startMs === undefined) {
+    return (
+      <EmptyState
+        className="py-6"
+        description={t("hub.noActive")}
+        icon={CalendarClock}
+        testId="legendary-events-no-active"
+        variant="empty"
+      />
+    )
+  }
+  return (
+    <p
+      className="flex items-center gap-2 text-sm text-muted-foreground"
+      data-testid="legendary-events-no-active"
+    >
+      {/* Inline with text-sm, so the 20px baseline icon (ui-sizing). */}
+      <CalendarClock aria-hidden="true" className="shrink-0" />
+      {t("hub.noActiveNext", {
+        name: next.name,
+        when: formatEventCountdown(startMs, nowMs, i18n.language),
+      })}
+    </p>
   )
 }
 
@@ -166,7 +192,9 @@ function HubGroup({
       <ul
         className={cn(
           "min-w-0 gap-3",
-          isMobile ? "flex flex-col" : "grid grid-cols-2 xl:grid-cols-3"
+          isMobile
+            ? "flex flex-col"
+            : "grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))]"
         )}
         data-layout={isMobile ? "stack" : "grid"}
         data-testid="legendary-events-list"

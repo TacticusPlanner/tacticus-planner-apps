@@ -219,6 +219,16 @@ const fullyCleared = (battles: number) =>
     encounterPoints: 0,
   }))
 
+/** Units and Events sit in the Filters panel: open it (once) before reaching them. */
+const openFilters = () => {
+  if (!screen.queryByTestId("master-table-filters-panel"))
+    fireEvent.click(screen.getByTestId("master-table-filters"))
+}
+const unitSetOption = (set: "all" | "unlocked" | "inTeams") => {
+  openFilters()
+  return screen.getByTestId(`master-table-unit-set-${set}`)
+}
+
 describe("MasterTablePage", () => {
   beforeAll(async () => {
     i18n = await createTestI18n("en")
@@ -247,7 +257,7 @@ describe("MasterTablePage", () => {
   it("selects every active and upcoming event by default and lists archived ones below the divider", async () => {
     renderPage()
     await ready()
-    fireEvent.click(screen.getByTestId("master-table-events"))
+    openFilters()
     const options = await screen.findAllByTestId("master-table-event-option")
     expect(options.map((option) => option.dataset.event)).toEqual([
       "votanUthar",
@@ -323,9 +333,7 @@ describe("MasterTablePage", () => {
       "?events=tauFarsight,votanUthar&units=unlocked&points=all&sort=tauFarsight"
     )
     await ready()
-    expect(
-      screen.getByTestId("master-table-unit-set-unlocked")
-    ).toHaveAttribute("data-state", "on")
+    expect(unitSetOption("unlocked")).toHaveAttribute("data-state", "on")
     expect(screen.getByTestId("master-table-points-all")).toHaveAttribute(
       "data-state",
       "on"
@@ -355,7 +363,7 @@ describe("MasterTablePage", () => {
   it("asks to pick an event when none is selected", async () => {
     renderPage("?events=votanUthar")
     await ready()
-    fireEvent.click(screen.getByTestId("master-table-events"))
+    openFilters()
     const [uthar] = await screen.findAllByTestId("master-table-event-option")
     fireEvent.click(within(uthar!).getByRole("checkbox"))
     expect(
@@ -441,9 +449,16 @@ describe("MasterTablePage", () => {
     renderPage("?units=all&points=remaining")
     await ready()
     // Segmented (spacing 0): the selected-segment tint only applies inside such a group.
+    openFilters()
     for (const id of ["unit-set", "points-mode"]) {
       expect(
-        within(screen.getByTestId(`master-table-${id}`)).getByRole("radiogroup")
+        // Points sits behind the open Filters dialog, so it is aria-hidden meanwhile.
+        within(screen.getByTestId(`master-table-${id}`)).getByRole(
+          "radiogroup",
+          {
+            hidden: true,
+          }
+        )
       ).toHaveAttribute("data-spacing", "0")
     }
     const onClasses = [
@@ -493,10 +508,7 @@ describe("MasterTablePage", () => {
     }
     renderPage("?events=astarLysander&points=all")
     await ready()
-    expect(screen.getByTestId("master-table-unit-set-inTeams")).toHaveAttribute(
-      "data-state",
-      "on"
-    )
+    expect(unitSetOption("inTeams")).toHaveAttribute("data-state", "on")
     await waitFor(() =>
       expect(rowIds().toSorted(compareCodeUnits)).toEqual([
         "bloodDante",
@@ -554,10 +566,7 @@ describe("MasterTablePage", () => {
     expect(farsightPoints).toHaveTextContent("—")
 
     fireEvent.click(screen.getByRole("button", { name: "Show all units" }))
-    expect(screen.getByTestId("master-table-unit-set-all")).toHaveAttribute(
-      "data-state",
-      "on"
-    )
+    expect(unitSetOption("all")).toHaveAttribute("data-state", "on")
     expect(screen.queryByTestId("master-table-no-teams")).toBeNull()
   })
 
@@ -588,35 +597,25 @@ describe("MasterTablePage", () => {
     }
     renderPage("?events=astarLysander&points=all")
     await ready()
-    expect(screen.getByTestId("master-table-unit-set-all")).toHaveAttribute(
-      "data-state",
-      "on"
-    )
+    expect(unitSetOption("all")).toHaveAttribute("data-state", "on")
   })
 
   it("disables In teams with Teams unavailable when the plan list fails", async () => {
     data.plans = { status: "error" }
     renderPage("?units=inTeams")
     await ready()
-    expect(screen.getByTestId("master-table-unit-set-inTeams")).toBeDisabled()
+    expect(unitSetOption("inTeams")).toBeDisabled()
     expect(screen.getByTestId("master-table-unit-set-hint")).toHaveTextContent(
       "Teams unavailable"
     )
-    expect(screen.getByTestId("master-table-unit-set-all")).toHaveAttribute(
-      "data-state",
-      "on"
-    )
+    expect(unitSetOption("all")).toHaveAttribute("data-state", "on")
   })
 
   it("disables Unlocked and Estimated without a roster", async () => {
     reads.fail("tacticus-planner-player-data/characters")
     renderPage()
     await ready()
-    await waitFor(() =>
-      expect(
-        screen.getByTestId("master-table-unit-set-unlocked")
-      ).toBeDisabled()
-    )
+    await waitFor(() => expect(unitSetOption("unlocked")).toBeDisabled())
     // A failed local read retries once before it reports the error.
     expect(
       await screen.findByTestId("master-table-unit-set-hint")
@@ -691,10 +690,8 @@ describe("MasterTablePage", () => {
       "Ûthar · 5,004 · 3 objectives",
       "Lysander · 6,534 · 5 objectives",
     ])
-    // The event picker and Units (a filter, audit D6) stay in the toolbar; Points and Sort by sit
-    // in the View sheet.
-    expect(screen.getByTestId("master-table-events")).toBeVisible()
-    expect(screen.getByTestId("master-table-unit-set")).toBeVisible()
+    // Points and Sort by sit in the View sheet; Units and Events sit in Filters, beside the search on the one toolbar row (audit M1).
+    expect(screen.getByTestId("master-table-filters")).toBeVisible()
     fireEvent.click(screen.getByTestId("master-table-view"))
     const sheet = await screen.findByTestId("page-toolbar-view-sheet")
     expect(within(sheet).queryByTestId("master-table-unit-set")).toBeNull()
@@ -711,7 +708,7 @@ describe("MasterTablePage", () => {
     }
     const targets = [
       '[data-testid="master-table-controls"]',
-      '[data-testid="master-table-events"]',
+      '[data-testid="master-table-filters"]',
       '[data-testid="master-table-points-mode"]',
       '[data-testid="master-table-first-row"]',
     ]
@@ -739,7 +736,7 @@ describe("MasterTablePage", () => {
     const release = holdRoster()
     renderPage("?events=astarLysander,votanUthar&units=unlocked&points=all")
     await ready()
-    const unlocked = screen.getByTestId("master-table-unit-set-unlocked")
+    const unlocked = unitSetOption("unlocked")
     expect(unlocked).toBeDisabled()
     expect(unlocked).toHaveAttribute("data-state", "on")
     expect(within(unlocked).getByLabelText("Loading roster")).toBeVisible()
@@ -800,14 +797,12 @@ describe("MasterTablePage", () => {
     data.plans = { status: "loading" }
     const { rerenderPage } = renderPage("?events=astarLysander&units=inTeams")
     await ready()
-    const inTeams = screen.getByTestId("master-table-unit-set-inTeams")
+    const inTeams = unitSetOption("inTeams")
     expect(inTeams).toHaveAttribute("data-state", "on")
     expect(within(inTeams).getByLabelText("Loading teams")).toBeVisible()
     expect(screen.getByTestId("master-table-rows-loading")).toBeVisible()
     // Roster and battles settle; the plans still load.
-    await waitFor(() =>
-      expect(screen.getByTestId("master-table-unit-set-unlocked")).toBeEnabled()
-    )
+    await waitFor(() => expect(unitSetOption("unlocked")).toBeEnabled())
     expect(viewedEvents()).toEqual([])
 
     data.plans = { status: "ready", data: [] }
@@ -870,7 +865,7 @@ describe("MasterTablePage", () => {
     const before = search().toString()
     fireEvent.click(screen.getByTestId("master-table-sort-votanUthar"))
     fireEvent.click(screen.getByTestId("master-table-points-all"))
-    fireEvent.click(screen.getByTestId("master-table-unit-set-all"))
+    fireEvent.click(unitSetOption("all"))
     expect(search().toString()).toBe(before)
     expect(changedEvents()).toEqual([])
   })

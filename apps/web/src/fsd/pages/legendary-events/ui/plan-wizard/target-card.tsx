@@ -108,19 +108,19 @@ export function TargetCard({
       role="radio"
       tabIndex={focusable ? 0 : -1}
     >
-      <span className="flex w-full items-center gap-3">
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="font-medium">
-            {t(`outlook.steps.${target.step}`)}
+      {/* The step on its own line, so a long name ("Two blue stars") never wraps around the
+          badge and every card in the row keeps the same height (audit W9). */}
+      <span className="font-medium">{t(`outlook.steps.${target.step}`)}</span>
+      <span className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        {target.kind === "points" ? (
+          <span className="text-sm text-muted-foreground tabular-nums">
+            {t("planWizard.target.points", {
+              points: number.format(target.points),
+            })}
           </span>
-          {target.kind === "points" ? (
-            <span className="text-sm text-muted-foreground tabular-nums">
-              {t("planWizard.target.points", {
-                points: number.format(target.points),
-              })}
-            </span>
-          ) : null}
-        </span>
+        ) : (
+          <span />
+        )}
         <Badge
           className={rechecking ? undefined : VERDICT_CLASS[verdict.kind]}
           data-testid="plan-wizard-verdict"

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import { buildCurrentRunStatusModel } from "./current-run-status.view-model"
+import {
+  buildCurrentRunStatusModel,
+  planGoalsNote,
+} from "./current-run-status.view-model"
 import {
   currentRunView,
   syncedRunStatus,
@@ -118,5 +121,25 @@ describe("buildCurrentRunStatusModel", () => {
     expect(
       model.rows.every((row) => row.end === null && row.gain === null)
     ).toBe(true)
+  })
+})
+
+describe("planGoalsNote", () => {
+  const project = (projectId: string, openGoals: number | null) => ({
+    project: { projectId, name: `Project ${projectId}` },
+    openGoals,
+  })
+
+  it("names the first linked project with open goals", () => {
+    expect(planGoalsNote([project("a", 0), project("b", 2)])).toEqual({
+      count: 2,
+      projectName: "Project b",
+      href: "/plan/goals?project=b",
+    })
+  })
+
+  it("skips a project whose goals are all done, and waits for the goals to load", () => {
+    expect(planGoalsNote([project("a", 0)])).toBeNull()
+    expect(planGoalsNote([project("a", null)])).toBeNull()
   })
 })

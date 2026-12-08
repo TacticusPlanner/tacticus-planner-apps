@@ -663,7 +663,8 @@ describe("TeamCard", () => {
     expect(within(strip).getAllByTestId("team-card-objective")).toHaveLength(1)
   })
 
-  it("shows the depth as a bar with its headline and hides the stepper until Edit", () => {
+  it("shows the depth as a bar with its headline and hides the stepper until Edit", async () => {
+    const user = userEvent.setup()
     renderCard(team())
     expect(screen.getByTestId("team-card-depth-headline")).toHaveTextContent(
       "Battles 1–7"
@@ -672,7 +673,14 @@ describe("TeamCard", () => {
     expect(bar).toBeInTheDocument()
     const editor = screen.getByTestId("team-card-depth-editor")
     expect(editor).not.toBeVisible()
-    fireEvent.click(screen.getByRole("button", { name: "Edit clear depth" }))
+    // Edit clear depth sits in the card's menu, not as a pencil beside it (audit T2).
+    expect(
+      screen.queryByRole("button", { name: "Edit clear depth" })
+    ).not.toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: /^Actions for / }))
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Edit clear depth" })
+    )
     expect(editor).toBeVisible()
   })
 

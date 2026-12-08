@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useOptimistic, useRef } from "react"
+import { startTransition, useEffect, useId, useOptimistic, useRef } from "react"
 import { useTranslation } from "react-i18next"
 import { Tabs } from "@workspace/ui/components/tabs"
 import {
@@ -12,7 +12,12 @@ import type {
   LegendaryEventLaneId,
   LegendaryEventLifecycle,
 } from "@/entities/legendary-event"
-import { PageTabsList, PageTabsTrigger } from "@/shared/ui"
+import {
+  FILTER_CHIP_CLASS_NAME,
+  PageTabsList,
+  PageTabsTrigger,
+  ToolbarField,
+} from "@/shared/ui"
 
 import { LEGENDARY_EVENT_TABS } from "../../model/legendary-event/legendary-event-page.view-model"
 import type { LegendaryEventTab } from "../../model/legendary-event/legendary-event-page.view-model"
@@ -109,8 +114,8 @@ export function LegendaryEventTabs({
 /**
  * The page's lane selection (spec: one lane selection): the shared segmented style (outline
  * `ToggleGroup`, joined items, as `SegmentedControl`) above the lane blocks.
- * Desktop: one toggle per lane, pressed while it shows, any one to three at once (the last pressed
- * lane stays). Mobile: one lane at a time, as a segmented single choice that sticks under the tab
+ * Desktop: a "Lanes" row of filter chips, one per lane, checked while it shows, any one to three
+ * at once (the last pressed lane stays). Mobile: one lane at a time, as a segmented single choice that sticks under the tab
  * strip.
  */
 export function LaneSelector({
@@ -123,6 +128,7 @@ export function LaneSelector({
   const { t } = useTranslation("legendaryEvents")
   // The switches show a tap at once; the lane blocks follow in the selection's transition.
   const [shown, showLanes] = useOptimistic(lanes.shown)
+  const labelId = useId()
   if (isMobile) {
     // Sticks under the sticky tab strip, so the lane can be switched far down a long tab.
     return (
@@ -163,41 +169,50 @@ export function LaneSelector({
       </div>
     )
   }
+  // Desktop: a labelled row of filter chips, each with its own on/off state and a check while its
+  // lane shows, so it reads as "pick any" and not as one pill (audit X1).
   return (
-    <ToggleGroup
-      aria-label={t("tabs.lanesShown")}
-      className="self-start"
-      data-testid="legendary-event-lane-switches"
-      onValueChange={(next) => {
-        // The last shown lane stays: one lane always shows.
-        if (next.length === 0) return
-        startTransition(() => {
-          showLanes(
-            LEGENDARY_EVENT_LANE_IDS.filter((laneId) => next.includes(laneId))
-          )
-          for (const laneId of LEGENDARY_EVENT_LANE_IDS) {
-            const on = next.includes(laneId)
-            if (on !== lanes.shown.includes(laneId)) lanes.onToggle(laneId, on)
-          }
-        })
-      }}
-      spacing={0}
-      type="multiple"
-      value={[...shown]}
-      variant="outline"
+    <ToolbarField
+      label={t("tabs.lanesLabel")}
+      labelId={labelId}
+      testId="legendary-event-lane-field"
     >
-      {LEGENDARY_EVENT_LANE_IDS.map((laneId) => (
-        <ToggleGroupItem
-          className="px-3"
-          data-lane={laneId}
-          data-testid="legendary-event-lane-switch"
-          id={`le-lane-switch-${laneId}`}
-          key={laneId}
-          value={laneId}
-        >
-          {t(`lanes.${laneId}`)}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+      <ToggleGroup
+        aria-labelledby={labelId}
+        className="self-start"
+        data-testid="legendary-event-lane-switches"
+        onValueChange={(next) => {
+          // The last shown lane stays: one lane always shows.
+          if (next.length === 0) return
+          startTransition(() => {
+            showLanes(
+              LEGENDARY_EVENT_LANE_IDS.filter((laneId) => next.includes(laneId))
+            )
+            for (const laneId of LEGENDARY_EVENT_LANE_IDS) {
+              const on = next.includes(laneId)
+              if (on !== lanes.shown.includes(laneId))
+                lanes.onToggle(laneId, on)
+            }
+          })
+        }}
+        spacing={1}
+        type="multiple"
+        value={[...shown]}
+        variant="outline"
+      >
+        {LEGENDARY_EVENT_LANE_IDS.map((laneId) => (
+          <ToggleGroupItem
+            className={cn("px-3", FILTER_CHIP_CLASS_NAME)}
+            data-lane={laneId}
+            data-testid="legendary-event-lane-switch"
+            id={`le-lane-switch-${laneId}`}
+            key={laneId}
+            value={laneId}
+          >
+            {t(`lanes.${laneId}`)}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </ToolbarField>
   )
 }

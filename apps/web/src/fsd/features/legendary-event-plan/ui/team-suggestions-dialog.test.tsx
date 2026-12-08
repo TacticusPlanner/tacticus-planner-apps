@@ -246,7 +246,7 @@ describe("TeamSuggestionsDialog", () => {
     expect(
       screen.getByTestId("team-suggestions-prefer-goals")
     ).not.toBeChecked()
-    fireEvent.click(screen.getByTestId("team-suggestions-only-unlocked"))
+    fireEvent.click(screen.getByTestId("team-suggestions-units-all"))
     fireEvent.click(screen.getByTestId("team-suggestions-show-more"))
     const locked = screen
       .getAllByTestId("team-suggestion-member")

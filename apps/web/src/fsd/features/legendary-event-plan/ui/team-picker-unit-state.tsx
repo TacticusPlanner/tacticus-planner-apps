@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next"
 import { Eye } from "lucide-react"
 
 /** An owned tile's strength line under its unit chip (spec: picker tiles show each owned unit's
- *  strength; the chip shows rarity, stars, rank and ability levels): estimated clears ("~n", a
+ *  strength; the chip shows rarity, stars, rank and ability levels): estimated clears ("Clears ~n", a
  *  dash while estimates load), plus the Goals Preview marker when the unit is previewed. */
 export function TeamPickerUnitState({
   clears,
@@ -24,7 +24,7 @@ export function TeamPickerUnitState({
         </span>
       ) : clears === null ? null : (
         <span data-testid="team-picker-clears">
-          {t("estimates.clearsEstimate", { depth: clears })}
+          {t("teams.picker.clears", { depth: clears })}
         </span>
       )}
       {previewed ? (

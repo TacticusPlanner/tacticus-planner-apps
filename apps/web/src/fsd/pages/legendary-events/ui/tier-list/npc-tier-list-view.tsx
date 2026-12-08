@@ -15,7 +15,6 @@ import {
 } from "@workspace/ui/components/popover"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
-import { Pressable } from "@workspace/ui/components/pressable"
 
 import {
   buildNpcTierList,
@@ -41,6 +40,7 @@ import { TierListSearchField } from "./tier-list-search-field"
 import { useNpcTierListTutorial } from "./tier-list.tutorial"
 import { formatMultiplier } from "../../model/tier-list/tier-list.view-model"
 import { TierRow } from "./tier-row"
+import { TierChip } from "./tier-tile"
 
 /**
  * The Enemies view of the Tier List: the regular enemy NPCs (bosses are left out) of the Legendary
@@ -253,20 +253,25 @@ function NpcTile({
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const multiplier = formatMultiplier(tile.multiplier, i18n.language)
+  // The same chip as a hero tile (audit L2), so the two tabs read alike.
   const trigger = (
-    <Pressable
+    <TierChip
       aria-label={t("npcTierList.tileLabel", { name, multiplier })}
-      className="flex w-full min-w-0 flex-col items-center gap-1 rounded-lg p-1 text-center"
       data-npc={tile.npcId}
       data-testid="npc-tier-tile"
-    >
-      <NpcPortrait size="portrait-md" name={name} variationId={tile.npcId} />
-      <span className="line-clamp-2 w-16 text-xs/tight">{name}</span>
-      <span className="text-xs text-muted-foreground tabular-nums">
-        {multiplier}
-        {tile.overridden ? "*" : ""}
-      </span>
-    </Pressable>
+      isMobile={isMobile}
+      multiplier={multiplier}
+      name={name}
+      overridden={tile.overridden}
+      portrait={
+        <NpcPortrait
+          className="shrink-0"
+          name={name}
+          size="portrait-sm"
+          variationId={tile.npcId}
+        />
+      }
+    />
   )
   const details = (
     <NpcTileDetails multiplier={multiplier} npcId={tile.npcId} tier={tier} />

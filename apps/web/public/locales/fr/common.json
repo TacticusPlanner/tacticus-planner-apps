@@ -854,7 +854,7 @@
       "tierList": "Liste des tiers",
       "tierListDescription": "Tiers des personnages et des ennemis utilisés par les estimations de progression.",
       "activeEventDescription": "Événement Légendaire en cours avec votre progression synchronisée",
-      "upcomingEventDescription": "Événement Légendaire à venir",
+      "upcomingEventDescription": "Date de début à annoncer",
       "archivedEventDescription": "Événement Légendaire passé avec votre progression synchronisée",
       "runStartsOn": "Commence le {{date}} · dans {{when}}",
       "runEndsOn": "Se termine le {{date}} · dans {{when}}"

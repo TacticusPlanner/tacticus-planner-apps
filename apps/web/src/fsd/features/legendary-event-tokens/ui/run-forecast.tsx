@@ -1,21 +1,22 @@
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { ChevronDown, Coins, TriangleAlert } from "lucide-react"
+import { Coins, TriangleAlert } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { legendaryEventResourceIcon } from "@workspace/game-catalog"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import { cn } from "@workspace/ui/lib/utils"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
 
+import type { LegendaryEventRun } from "@/entities/legendary-event"
 import { useAnalyticsActions } from "@/shared/analytics"
-import { EntityIcon, IconLine } from "@/shared/ui"
+import { CollapsibleSection, EntityIcon, IconLine } from "@/shared/ui"
 
 import type { MilestoneGap } from "../lib/milestone-push"
+import { forecastHeadline } from "../lib/run-forecast"
 import type { RunForecast } from "../lib/run-forecast"
 import { usePastLastStepText } from "../model/use-past-last-step-text"
 import type { TokenPlanView } from "../lib/token-plan-view"
@@ -35,12 +36,11 @@ const chestsIcon = legendaryEventResourceIcon("chests")
 const shardsIcon = legendaryEventResourceIcon("shards")
 
 const OPEN = storedPreference("legendaryEvents", "runForecastOpen")
-const REGION_ID = "legendary-event-run-forecast-runs"
 
 /**
- * The Overview's collapsible Run forecast (spec: Run forecast section): headed by the last run's
- * outcome; expanded, one block per run with an icon summary (tokens, points, chests, shards), its
- * supply, use and ending figures and, when the page gives `runInputs`, that run's inputs (missions
+ * The Plan tab's collapsible Run forecast (spec: Run forecast section): headed by the planned run's
+ * outcome (`headlineRun`, else the run in progress or the next one); expanded, one block per run
+ * with an icon summary (tokens, points, chests, shards), its supply, use and ending figures and, when the page gives `runInputs`, that run's inputs (missions
  * and packs), then the leftover-tokens line. Hidden on an archived event, signed out, without
  * synced progress or the event's reward ladder.
  */
@@ -53,6 +53,7 @@ export function RunForecastSection({
   openPreference = OPEN,
   defaultOpen = false,
   trackExpand = true,
+  headlineRun,
 }: {
   eventId: string
   view: TokenPlanView
@@ -65,6 +66,9 @@ export function RunForecastSection({
   defaultOpen?: boolean
   /** Report expanding it to analytics (the event page's sections do). */
   trackExpand?: boolean
+  /** The run the header sums up (the wizard's chosen run); defaults to the run in progress or the
+   *  next one. */
+  headlineRun?: LegendaryEventRun
 }) {
   const { t } = useTranslation("legendaryEvents")
   const { captureEvent } = useAnalyticsActions()
@@ -78,8 +82,9 @@ export function RunForecastSection({
   }
   if (view.kind !== "ready" || !view.forecast) return null
   const { runs } = view.forecast
-  const last = runs.at(-1)
-  if (!last) return null
+  // The header names the run being planned, not always the last run (audit W3).
+  const headline = forecastHeadline(runs, headlineRun)
+  if (!headline) return null
 
   const toggle = () => {
     if (!open && trackExpand) {
@@ -89,63 +94,39 @@ export function RunForecastSection({
   }
 
   return (
-    <section
-      aria-labelledby="legendary-event-run-forecast-title"
-      className="flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-3"
-      data-testid="legendary-event-run-forecast"
+    <CollapsibleSection
+      headingId="legendary-event-run-forecast-title"
+      onOpenChange={toggle}
+      open={open}
+      summary={<ForecastHeader last={headline} />}
+      summaryTestId="run-forecast-header"
+      testId="legendary-event-run-forecast"
+      title={t("tokenPlan.forecast.title")}
+      toggleTestId="run-forecast-toggle"
     >
-      <h2 id="legendary-event-run-forecast-title">
-        <Button
-          aria-controls={REGION_ID}
-          aria-expanded={open}
-          className="h-auto w-full justify-between p-1 text-left whitespace-normal"
-          data-testid="run-forecast-toggle"
-          onClick={toggle}
-          type="button"
-          variant="ghost"
-        >
-          <span className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-            <span className="text-base font-semibold">
-              {t("tokenPlan.forecast.title")}
-            </span>
-            <span
-              className="text-sm font-normal text-muted-foreground"
-              data-testid="run-forecast-header"
-            >
-              <ForecastHeader last={last} />
-            </span>
-          </span>
-          <ChevronDown
-            aria-hidden="true"
-            className={cn("transition-transform", open && "rotate-180")}
-          />
-        </Button>
-      </h2>
-      {open ? (
-        <div className="flex min-w-0 flex-col gap-3" id={REGION_ID}>
-          <ol className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-3">
-            {runs.map((run) => (
-              <RunBlock
-                gap={
-                  view.milestoneGap?.run === run.run ? view.milestoneGap : null
-                }
-                inputs={runInputs?.(run)}
-                isMobile={isMobile}
-                key={run.run}
-                run={run}
-              />
-            ))}
-          </ol>
-          {view.leftover ? (
-            <LeftoverLine
-              laneId={view.leftover.laneId}
-              onOpenTeams={onOpenTeams}
-              tokens={view.leftover.tokens}
+      <div className="flex min-w-0 flex-col gap-3">
+        <ol className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-3">
+          {runs.map((run) => (
+            <RunBlock
+              gap={
+                view.milestoneGap?.run === run.run ? view.milestoneGap : null
+              }
+              inputs={runInputs?.(run)}
+              isMobile={isMobile}
+              key={run.run}
+              run={run}
             />
-          ) : null}
-        </div>
-      ) : null}
-    </section>
+          ))}
+        </ol>
+        {view.leftover ? (
+          <LeftoverLine
+            laneId={view.leftover.laneId}
+            onOpenTeams={onOpenTeams}
+            tokens={view.leftover.tokens}
+          />
+        ) : null}
+      </div>
+    </CollapsibleSection>
   )
 }
 
@@ -372,12 +353,9 @@ function RunBlock({
       )}
     </span>
   )
+  // A finished run shows its title and the "Done" state word only.
   const body =
-    run.state === "done" ? (
-      <p className="text-sm text-muted-foreground">
-        {t("tokenPlan.forecast.finished")}
-      </p>
-    ) : (
+    run.state === "done" ? null : (
       <div className="flex min-w-0 flex-col gap-2">
         <RunDetails run={run} />
         {gap ? <MilestoneGapSection gap={gap} /> : null}
@@ -394,6 +372,17 @@ function RunBlock({
       </div>
     ) : null
 
+  if (isMobile && run.state === "done") {
+    return (
+      <li
+        className="rounded-lg border p-2"
+        data-run={run.run}
+        data-testid="run-forecast-run"
+      >
+        {title}
+      </li>
+    )
+  }
   if (isMobile) {
     return (
       <li

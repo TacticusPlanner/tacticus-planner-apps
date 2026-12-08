@@ -122,7 +122,7 @@ When there is no next token the card SHALL show an empty state that names what i
 
 - the progress read is loading → a skeleton; the progress read failed → "Synced progress is unavailable, so there is no token plan";
 - every battle of every lane is complete → "Every battle is cleared";
-- the event has no team → "Add a team on <lane> to get a plan", naming the first lane (Alpha, Beta, Gamma) with points left, with a **Create team** button that opens that lane's Teams section;
+- the event has no team → "Create a team to get a token plan", with a **Create team** button that opens the Teams section of the first lane (Alpha, Beta, Gamma) with points left;
 - no team has a depth → "Set how far <team> clears", naming the first team without one, with an **Open team** button that opens its card;
 - otherwise (the teams have nothing left they can clear) → "Your teams have nothing left to clear · N points left in <lane>" for the lane with the most points left, with a **Go to Teams** button that opens that lane's Teams section.
 
@@ -167,7 +167,7 @@ The card SHALL NOT render on an archived event. While the roster, plan or clear 
 
 - **GIVEN** the event has no teams and Alpha has points left
 - **WHEN** the card renders
-- **THEN** it reads "Add a team on Alpha to get a plan", and its Create team button opens Alpha's Teams section
+- **THEN** it reads "Create a team to get a token plan", and its Create team button opens Alpha's Teams section
 
 #### Scenario: Teams without depth
 

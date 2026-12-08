@@ -26,6 +26,7 @@ import {
 import { EmptyState, PageTabsList, PageTabsTrigger } from "@/shared/ui"
 
 import { NpcTierListView } from "./npc-tier-list-view"
+import { TierListLegend } from "./tier-list-legend"
 import {
   TIER_LIST_KINDS,
   parseTierListKind,
@@ -88,6 +89,7 @@ export function TierListPage() {
           </PageTabsTrigger>
         ))}
       </PageTabsList>
+      <TierListLegend />
       <TabsContent className="min-w-0" value="heroes">
         <HeroTierList />
       </TabsContent>

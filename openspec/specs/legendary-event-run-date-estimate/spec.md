@@ -46,10 +46,10 @@ Each run without an announced start SHALL also get a **guessed** start: the prev
 
 ### Requirement: Users see the guess, planning keeps the earliest estimate
 
-Wherever a run's date is shown to users, the guess SHALL be shown and labelled as a guess ("maybe"). The estimated (earliest) start SHALL stay the one that decides whether a planned upgrade is ready for a run.
+Wherever a run's date is shown to users, the guess SHALL be shown and labelled as a guess (a month as "~May 2027 (guess)", a day as "maybe around May 9, 2027"). The estimated (earliest) start SHALL stay the one that decides whether a planned upgrade is ready for a run.
 
 #### Scenario: Upgrade readiness for a guessed run
 
 - **GIVEN** Bile's run 2 is guessed for 2 May 2027 with an earliest estimate of 28 March 2027, and a recommended upgrade is ready on 15 April 2027
 - **WHEN** the plan wizard places the upgrade
-- **THEN** it does not count for run 2, while the Target step shows run 2 as "maybe ~May 2027"
+- **THEN** it does not count for run 2, while the Target step shows run 2 as "~May 2027 (guess)"

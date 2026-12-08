@@ -164,9 +164,15 @@ const openFilters = () => {
 }
 const closeFilters = () =>
   fireEvent.click(screen.getByRole("button", { name: "Done" }))
-const filterSwitch = (name: string) => {
+/** A Units or Points option in the Filters panel, by its group and name. */
+const filterOption = (group: string, name: string) => {
   openFilters()
-  return screen.getByRole("switch", { name })
+  return within(
+    within(screen.getByTestId("leaderboard-filters-panel")).getByRole(
+      "radiogroup",
+      { name: group, hidden: true }
+    )
+  ).getByRole("radio", { name, hidden: true })
 }
 const units = () =>
   screen.getAllByTestId("leaderboard-row").map((r) => r.dataset.unit)
@@ -344,7 +350,7 @@ describe("CrossLaneLeaderboard", () => {
       { wrapper: i18nWrapper(i18n) }
     )
     openFilters()
-    await user.click(screen.getByRole("switch", { name: "Only in my teams" }))
+    await user.click(filterOption("Units", "In teams"))
     expect(units()).toEqual(["bloodDante"])
     closeFilters()
     expect(
@@ -368,14 +374,15 @@ describe("CrossLaneLeaderboard", () => {
   it("disables Only in my teams while the plan is unavailable", () => {
     renderOverview()
     openFilters()
-    expect(
-      screen.getByRole("switch", { name: "Only in my teams" })
-    ).toBeDisabled()
+    expect(filterOption("Units", "In teams")).toHaveAttribute(
+      "aria-disabled",
+      "true"
+    )
   })
 
   it("re-orders by points per battle when Deduct scored points is off", () => {
     renderOverview()
-    fireEvent.click(filterSwitch("Deduct scored points"))
+    fireEvent.click(filterOption("Points", "All"))
     expect(units()).toEqual(["other", "bloodDante"])
     expect(laneFigures("bloodDante")).toEqual(["152", "100", "—"])
   })
@@ -397,8 +404,8 @@ describe("CrossLaneLeaderboard", () => {
     ])
     expect(lines[0]).toHaveTextContent(/^Alpha/)
     expect(
-      within(lines[0]!).getAllByTestId("leaderboard-objective")
-    ).toHaveLength(5)
+      within(lines[0]!).getByTestId("leaderboard-lane-objective-count")
+    ).toHaveTextContent(/^\d+ \/ 5$/)
   })
 
   it("groups the chips per lane under Alpha, Beta and Gamma with cleared counts", () => {
@@ -436,7 +443,8 @@ describe("CrossLaneLeaderboard", () => {
     expect(screen.queryAllByTestId("leaderboard-objective-count")).toEqual([])
   })
 
-  it("shows each lane's objective indicators above the figure, none for a disallowed lane", () => {
+  it("shows how many of each lane's objectives the unit meets above the figure, none for a disallowed lane", async () => {
+    const user = userEvent.setup()
     renderOverview("table", {
       ...ready,
       crossLaneRows: [
@@ -449,16 +457,25 @@ describe("CrossLaneLeaderboard", () => {
         .getAllByTestId("leaderboard-row")
         .find((r) => r.dataset.unit === "bloodDante")!
     ).getAllByTestId("leaderboard-lane-cell")
-    const met = (cell: HTMLElement) =>
-      within(cell)
-        .queryAllByTestId("leaderboard-objective")
-        .map((indicator) => indicator.dataset.met)
-    expect(met(cells[0]!)).toEqual(["false", "false", "true", "false", "true"])
-    expect(met(cells[1]!)).toHaveLength(
-      lysanderEvent.beta.unitsRestrictions.length
+    const count = (cell: HTMLElement) =>
+      within(cell).queryByTestId("leaderboard-lane-objective-count")
+        ?.textContent
+    expect(count(cells[0]!)).toBe("2 / 5")
+    expect(count(cells[1]!)).toBe(
+      `0 / ${lysanderEvent.beta.unitsRestrictions.length}`
     )
-    expect(met(cells[2]!)).toEqual([])
-    expect(within(cells[0]!).getByText("Flying: met")).toBeInTheDocument()
+    expect(count(cells[2]!)).toBeUndefined()
+    const trigger = within(cells[0]!).getByTestId("leaderboard-lane-objectives")
+    expect(trigger).toHaveAccessibleName(/^Alpha: meets 2 of 5 objectives/)
+    await user.hover(trigger)
+    const hint = (await screen.findAllByRole("tooltip"))[0]!
+    // Alpha's objectives in lane order: only Flying (3rd) and No Resilient (5th) are met.
+    expect(
+      within(hint)
+        .getAllByTestId("leaderboard-objective")
+        .map((item) => item.dataset.met)
+    ).toEqual(["false", "false", "true", "false", "true"])
+    expect(within(hint).getByText("Flying: met")).toBeInTheDocument()
   })
 
   it("filters by objective across lanes and offers to clear an empty result", () => {

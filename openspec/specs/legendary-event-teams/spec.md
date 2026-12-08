@@ -292,7 +292,7 @@ The team editor body SHALL be ordered Name, then one row holding the Members hea
 #### Scenario: Mobile order
 
 - **WHEN** the editor opens below 768px
-- **THEN** the sheet shows Name, then Members and Clear depth on one row at 375px; the members summary is one line, the objective chips are one row that scrolls sideways, Only unlocked, Sort and Goals Preview fold under an Options disclosure beside the search, opening in the editor's own body (no second sheet), and the unit grid scrolls underneath within the sheet body with room for more than one row of units
+- **THEN** the sheet shows Name, then Members and Clear depth on one row at 375px; the members summary is one line, the objective chips are one row that scrolls sideways, the Units control, Sort and Goals Preview fold under an Options disclosure beside the search, opening in the editor's own body (no second sheet), and the unit grid scrolls underneath within the sheet body with room for more than one row of units
 
 #### Scenario: Coverage updates in place
 

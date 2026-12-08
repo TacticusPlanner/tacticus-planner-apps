@@ -52,7 +52,7 @@ import { SelectedChip } from "./team-picker-selected-chip"
 import { TeamPickerSort } from "./team-picker-sort"
 import { TeamPickerTileMarkers } from "./team-picker-tile-markers"
 import { TeamPickerUnitState } from "./team-picker-unit-state"
-import { ListDivider, ObjectiveIcon } from "@/shared/ui"
+import { ListDivider, ObjectiveIcon, SegmentedControl } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 /**
@@ -213,14 +213,23 @@ export function TeamUnitPicker({
 
   const pickerOptions = (
     <>
-      <label className="flex items-center gap-2 text-sm">
-        <Switch
-          checked={onlyUnlocked}
-          data-testid="team-picker-only-unlocked"
-          onCheckedChange={setOnlyUnlocked}
-        />
-        {t("teams.picker.onlyUnlocked")}
-      </label>
+      {/* The leaderboard's and Master table's Units choice, in the same words (LE audit 2, X4). */}
+      <SegmentedControl
+        label={t("masterTable.unitSet.label")}
+        onValueChange={(set) => setOnlyUnlocked(set === "unlocked")}
+        options={[
+          {
+            value: "all",
+            label: t("masterTable.unitSet.all"),
+          },
+          {
+            value: "unlocked",
+            label: t("masterTable.unitSet.unlocked"),
+          },
+        ]}
+        testId="team-picker-unit-set"
+        value={onlyUnlocked ? "unlocked" : "all"}
+      />
       <TeamPickerSort
         onChange={setSort}
         powerAvailable={Boolean(powerConfig)}
@@ -365,13 +374,39 @@ export function TeamUnitPicker({
                   data-testid="team-picker-tile"
                   data-unit={id}
                 >
+                  {/* Markers and the reserve button get a row of their own above the unit, so
+                      they never cover its portrait or ability levels (LE audit 2, D1). */}
+                  <span className="flex h-7 min-w-0 items-center justify-between gap-1 px-1 pt-1">
+                    <TeamPickerTileMarkers
+                      tier={hordeTiers?.get(id) ?? null}
+                      traits={tile.unit.traits}
+                    />
+                    {/* Both labels say the state ("Add"/"Remove", "Set"/"Unset reserve"), so
+                        neither control also carries aria-pressed. */}
+                    <IconButton
+                      className="ml-auto"
+                      data-testid="team-picker-reserve"
+                      label={t(
+                        isReserve
+                          ? "teams.picker.unsetReserve"
+                          : "teams.picker.setReserve",
+                        { name }
+                      )}
+                      onClick={() => onToggleReserve(id)}
+                      size="icon-xs"
+                      type="button"
+                      variant={isReserve ? "secondary" : "ghost"}
+                    >
+                      <ShieldPlus />
+                    </IconButton>
+                  </span>
                   <Pressable
                     aria-label={t(
                       isMember ? "teams.picker.remove" : "teams.picker.add",
                       { name }
                     )}
                     aria-describedby={dimmed ? missingId : undefined}
-                    className="flex min-w-0 flex-col items-center gap-1 p-1 text-center md:p-1.5"
+                    className="flex min-w-0 flex-1 flex-col items-center gap-1 p-1 pt-0 text-center md:p-1.5 md:pt-0"
                     data-testid="team-picker-toggle"
                     onClick={() => onToggleMember(id)}
                   >
@@ -382,8 +417,10 @@ export function TeamUnitPicker({
                         })}
                       </span>
                     ) : null}
-                    <span className="mt-1">
+                    <span>
+                      {/* Borderless inside the tile: no card inside a card (audit D2). */}
                       <EventUnitChip
+                        className="border-transparent"
                         showName={false}
                         unit={
                           shownUnit
@@ -437,28 +474,6 @@ export function TeamUnitPicker({
                       </TooltipContent>
                     </Tooltip>
                   </Pressable>
-                  <TeamPickerTileMarkers
-                    tier={hordeTiers?.get(id) ?? null}
-                    traits={tile.unit.traits}
-                  />
-                  {/* Both labels say the state ("Add"/"Remove", "Set"/"Unset reserve"), so
-                      neither control also carries aria-pressed. */}
-                  <IconButton
-                    className="absolute top-0.5 right-0.5"
-                    data-testid="team-picker-reserve"
-                    label={t(
-                      isReserve
-                        ? "teams.picker.unsetReserve"
-                        : "teams.picker.setReserve",
-                      { name }
-                    )}
-                    onClick={() => onToggleReserve(id)}
-                    size="icon-xs"
-                    type="button"
-                    variant={isReserve ? "secondary" : "ghost"}
-                  >
-                    <ShieldPlus />
-                  </IconButton>
                 </li>
               </Fragment>
             )

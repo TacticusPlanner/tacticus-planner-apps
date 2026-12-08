@@ -10,6 +10,7 @@ import type {
   LegendaryEventLaneId,
 } from "@/entities/legendary-event"
 import { EntityIcon } from "@/shared/ui"
+import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
 import {
   Tooltip,
@@ -42,8 +43,10 @@ export type OpenTeamHandler = (
 ) => void
 
 // The Token plan's rows leave room for a folded row's expand button.
+// The objectives track is capped, so the points sit next to the battles instead of across the
+// page on a wide screen (LE audit 2, P1).
 const ROW_GRID =
-  "grid min-w-0 grid-cols-[4.5rem_4.5rem_7rem_minmax(0,1fr)_4rem_6.5rem] items-center gap-2"
+  "grid min-w-0 grid-cols-[4.5rem_4.5rem_7rem_minmax(0,12rem)_4rem_6.5rem] items-center gap-2"
 
 /** A row's text: reading size on a phone (16px on touch, ui-sizing), `text-sm` in the desktop grid,
  *  whose fixed tracks are sized for it. */
@@ -387,7 +390,8 @@ function TokenBattleRunRow({
         expanded ? "tokenPlan.plan.collapseRun" : "tokenPlan.plan.expandRun",
         { count: tokens.length }
       )}
-      className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm"
+      // A 44px hit area on touch around the 24px chevron (LE audit 2, X5).
+      className="relative inline-flex size-6 shrink-0 items-center justify-center rounded-sm pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5"
       data-testid="token-plan-run-toggle"
       onClick={() => setExpanded(!expanded)}
     >
@@ -537,7 +541,7 @@ function TokenMarkerList({
   const last = milestones.at(-1)
   return (
     <ul
-      className="flex flex-wrap gap-x-3 text-xs font-medium"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium"
       data-testid="token-plan-marker"
     >
       {milestones.length > 1 && first && last
@@ -560,10 +564,13 @@ function TokenMarkerList({
               })
             )
           )}
+      {/* A badge, not link-blue text: it is a milestone, not a link (LE audit 2, P1). */}
       {steps.map((step, index) => (
-        <li className="text-primary" key={`${step}${index}`}>
-          {t("tokenPlan.plan.step", { step: t(`outlook.steps.${step}`) })}
-        </li>
+        <Badge asChild key={`${step}${index}`} variant="secondary">
+          <li data-testid="token-plan-step-reached">
+            {t("tokenPlan.plan.step", { step: t(`outlook.steps.${step}`) })}
+          </li>
+        </Badge>
       ))}
     </ul>
   )

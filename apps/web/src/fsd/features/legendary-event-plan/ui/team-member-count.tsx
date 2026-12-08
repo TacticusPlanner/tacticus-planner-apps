@@ -6,7 +6,8 @@ import { MIN_TEAM_MEMBERS } from "@/entities/legendary-event"
 
 import { MAX_TEAM_MEMBERS } from "../model/team-editor-draft"
 
-/** The editor's member count badge ("n/5", "n/5 · at least 3" below three). `pulse` counts the
+/** The editor's member count badge ("n/5", "n/5 · at least 3" for one or two members: an empty
+ *  team shows no limit yet, LE audit 2 D2). `pulse` counts the
  *  refused sixth members; each one replays the pulse. */
 export function TeamMemberCount({
   count,
@@ -29,7 +30,7 @@ export function TeamMemberCount({
       key={pulse}
       variant="outline"
     >
-      {count < MIN_TEAM_MEMBERS
+      {count > 0 && count < MIN_TEAM_MEMBERS
         ? t("teams.picker.countBelowMinimum", {
             members: count,
             min: MIN_TEAM_MEMBERS,
