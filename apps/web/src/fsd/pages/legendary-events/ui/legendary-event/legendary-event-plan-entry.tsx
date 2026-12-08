@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
 import { FolderOpen, MoreHorizontal, Share2, Sparkles } from "lucide-react"
@@ -40,6 +40,9 @@ export function LegendaryEventPlanEntry({
   const { t: tCommon } = useTranslation()
   const projects = useEventProjects(eventId)
   const [sharing, setSharing] = useState(false)
+  // The Share image item is gone once the menu closes, so the dialog hands focus back to the
+  // More actions button (ui-style-guide rule 8).
+  const moreRef = useRef<HTMLButtonElement>(null)
   const planned = hasEventPlan(
     teams,
     projects.status === "ready" ? projects.projects.length : undefined
@@ -99,6 +102,7 @@ export function LegendaryEventPlanEntry({
             <Button
               aria-label={t("actions.more")}
               data-testid="legendary-event-more-actions"
+              ref={moreRef}
               size="icon"
               variant="outline"
             >
@@ -120,7 +124,14 @@ export function LegendaryEventPlanEntry({
         </DropdownMenu>
       ) : null}
       {sharing && share ? (
-        <ShareImageDialog {...share} onClose={() => setSharing(false)} />
+        <ShareImageDialog
+          {...share}
+          onClose={() => setSharing(false)}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            moreRef.current?.focus()
+          }}
+        />
       ) : null}
     </div>
   )

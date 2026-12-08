@@ -25,7 +25,7 @@
       "upcoming": "Angekündigt",
       "maybe": "Nicht angekündigt"
     },
-    "seeUpcoming": "Kommende ansehen"
+    "seeUpcoming": "Kommende Events ansehen"
   },
   "lifecycle": {
     "active": "Aktiv",
@@ -92,7 +92,8 @@
         "both_one": "braucht {{count}} Werbe-Token und die Bonuslieferung",
         "both_other": "braucht {{count}} Werbe-Token und die Bonuslieferung"
       }
-    }
+    },
+    "open": "Durchlaufstatus öffnen"
   },
   "runInputs": {
     "button": "Eingaben",
@@ -487,7 +488,8 @@
       "sortPower": "Stärke",
       "estimating": "Wird geschätzt…",
       "pointsScope": "Verbleibende Punkte auf der ganzen Bahn, alle Kämpfe",
-      "tier": "Tier {{tier}}"
+      "tier": "Tier {{tier}}",
+      "options": "Optionen"
     },
     "toasts": {
       "reloaded": "Dein Plan wurde auf einem anderen Gerät geändert und neu geladen. Versuche es erneut.",
@@ -1413,7 +1415,8 @@
   "planTab": {
     "empty": {
       "title": "Noch keine Teams",
-      "description": "Plane dieses Event, um Teams, einen Token-Plan und die Upgrades zu erhalten, die Punkte bringen."
+      "description": "Plane dieses Event, um Teams, einen Token-Plan und die Upgrades zu erhalten, die Punkte bringen.",
+      "noPlanDescription": "Für dieses Event wurden keine Teams geplant."
     }
   }
 }

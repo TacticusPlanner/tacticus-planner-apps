@@ -1228,6 +1228,11 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       act(() => selectTab("plan"))
       expect(screen.queryByTestId("legendary-event-token-plan")).toBeNull()
       expect(screen.queryByTestId("legendary-event-run-forecast")).toBeNull()
+      // No Plan this event on an archived event, so the empty state asks for nothing.
+      expect(screen.queryByTestId("legendary-event-plan-wizard")).toBeNull()
+      expect(await screen.findByTestId("plan-tab-empty")).toHaveTextContent(
+        "No teams were planned for this event."
+      )
     })
   })
 

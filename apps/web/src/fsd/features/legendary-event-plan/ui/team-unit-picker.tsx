@@ -47,11 +47,12 @@ import type {
   PickerSort,
 } from "../model/team-picker"
 import { TeamPickerObjectiveChips } from "./team-picker-objective-chips"
+import { TeamPickerSearchRow } from "./team-picker-search-row"
 import { SelectedChip } from "./team-picker-selected-chip"
 import { TeamPickerSort } from "./team-picker-sort"
 import { TeamPickerTileMarkers } from "./team-picker-tile-markers"
 import { TeamPickerUnitState } from "./team-picker-unit-state"
-import { FiltersControl, ListDivider, ObjectiveIcon } from "@/shared/ui"
+import { ListDivider, ObjectiveIcon } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 /**
@@ -278,41 +279,23 @@ export function TeamUnitPicker({
           {t("teams.picker.full")}
         </p>
       ) : null}
-      {/* On phones the switches and Sort wait behind one Filters button beside the search, so
-          the unit grid gets the room (audit D1). */}
-      <div
-        className={cn(
-          "flex items-center gap-3",
-          isMobile ? "flex-nowrap" : "flex-wrap"
+      <TeamPickerSearchRow
+        activeCount={[onlyUnlocked, previewOn].filter(Boolean).length}
+        isMobile={isMobile}
+        options={pickerOptions}
+        search={(className) => (
+          <Input
+            aria-label={t("teams.picker.search")}
+            className={className}
+            data-testid="team-picker-search"
+            ref={searchInputRef}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t("teams.picker.searchPlaceholder")}
+            type="search"
+            value={search}
+          />
         )}
-      >
-        <Input
-          aria-label={t("teams.picker.search")}
-          className={isMobile ? "min-w-0 flex-1" : "max-w-xs"}
-          data-testid="team-picker-search"
-          ref={searchInputRef}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t("teams.picker.searchPlaceholder")}
-          type="search"
-          value={search}
-        />
-        {isMobile ? (
-          <FiltersControl
-            count={(onlyUnlocked ? 1 : 0) + (previewOn ? 1 : 0)}
-            onClear={() => {
-              setOnlyUnlocked(false)
-              setPreview(false)
-              goalsPreview?.onToggle?.(false)
-            }}
-            size="compact"
-            testId="team-picker-filters"
-          >
-            <div className="flex flex-col gap-3">{pickerOptions}</div>
-          </FiltersControl>
-        ) : (
-          pickerOptions
-        )}
-      </div>
+      />
       <TeamPickerObjectiveChips
         counts={chipCounts}
         objectives={objectives}

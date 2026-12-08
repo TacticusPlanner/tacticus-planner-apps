@@ -521,6 +521,20 @@ describe("TeamEditorDialog", () => {
     })
   })
 
+  it("folds Only unlocked and Sort under an Options disclosure on phones, inside the editor", () => {
+    setViewportWidth(390)
+    renderEditor()
+    const options = screen.getByTestId("team-picker-options")
+    const panel = screen.getByTestId("team-picker-options-panel")
+    expect(options).toHaveAttribute("aria-expanded", "false")
+    expect(panel).not.toBeVisible()
+    fireEvent.click(options)
+    expect(options).toHaveAttribute("aria-expanded", "true")
+    // In the editor's own body, not a second sheet over it.
+    expect(screen.getByTestId("team-editor")).toContainElement(panel)
+    expect(within(panel).getByTestId("team-picker-only-unlocked")).toBeVisible()
+  })
+
   describe("Save and add another (spec: builds teams in a row)", () => {
     const saveAnother = () => screen.getByTestId("team-editor-save-another")
     const chip = (label: string) =>

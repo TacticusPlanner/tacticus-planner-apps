@@ -88,7 +88,6 @@ function LegendaryEventPageBody({
   const { selectedTab, lanes, tokens } = props
   const shown = lanes.shown
   const unitName = useUnitName()
-  const { t } = useTranslation("legendaryEvents")
   const openBattleInfo = useContext(BattleInfoContext)
   const teamsState = props.teams.state
   const openTeamEditor = props.teamEditor.openTeamEditor
@@ -107,6 +106,8 @@ function LegendaryEventPageBody({
   }, [syncedRoster])
   const laneSelector = <LaneSelector isMobile={isMobile} lanes={lanes} />
   const leaderboardLayout = isMobile ? "list" : "table"
+  const canPlan =
+    props.runInputs.enabled && props.lifecycle.state !== "archived"
   const noTeams =
     teamsState.kind === "ready" && teamsState.plan.teams.length === 0
   // Before run 1 (or between runs) the next run's missions are the ones to tick.
@@ -234,13 +235,7 @@ function LegendaryEventPageBody({
       {selectedTab === "plan" ? (
         <TabPanel tab="plan">
           {noTeams ? (
-            // The action row above the tabs already offers Plan this event (style guide: no second
-            // copy of a toolbar action in the empty state).
-            <EmptyState
-              description={t("planTab.empty.description")}
-              testId="plan-tab-empty"
-              title={t("planTab.empty.title")}
-            />
+            <PlanEmptyState canPlan={canPlan} />
           ) : (
             <>
               <RunForecastSection
@@ -361,6 +356,24 @@ function LegendaryEventPageBody({
         teams={props.teams}
       />
     </div>
+  )
+}
+
+/** Plan before the event has a team. The action row above the tabs offers Plan this event where it
+ *  can be used (`canPlan`, the same rule as its button), so this repeats no action (style guide:
+ *  no second copy of a toolbar action); elsewhere the copy asks for nothing. */
+function PlanEmptyState({ canPlan }: { canPlan: boolean }) {
+  const { t } = useTranslation("legendaryEvents")
+  return (
+    <EmptyState
+      description={t(
+        canPlan
+          ? "planTab.empty.description"
+          : "planTab.empty.noPlanDescription"
+      )}
+      testId="plan-tab-empty"
+      title={t("planTab.empty.title")}
+    />
   )
 }
 

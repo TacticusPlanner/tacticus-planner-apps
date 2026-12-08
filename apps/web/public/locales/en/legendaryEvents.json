@@ -25,7 +25,7 @@
       "upcoming": "Announced",
       "maybe": "Not announced"
     },
-    "seeUpcoming": "See upcoming"
+    "seeUpcoming": "See upcoming events"
   },
   "lifecycle": {
     "active": "Active",
@@ -92,7 +92,8 @@
         "both_one": "counts on {{count}} ad token and bonus delivery",
         "both_other": "counts on {{count}} ad tokens and bonus delivery"
       }
-    }
+    },
+    "open": "Open run status"
   },
   "runInputs": {
     "button": "Inputs",
@@ -487,7 +488,8 @@
       "sortPower": "Power",
       "estimating": "Estimating…",
       "pointsScope": "Points left on the whole lane, all battles",
-      "tier": "Tier {{tier}}"
+      "tier": "Tier {{tier}}",
+      "options": "Options"
     },
     "toasts": {
       "reloaded": "Your plan changed on another device and was reloaded. Try again.",
@@ -1413,7 +1415,8 @@
   "planTab": {
     "empty": {
       "title": "No teams yet",
-      "description": "Plan this event to get teams, a token plan and the upgrades that add points."
+      "description": "Plan this event to get teams, a token plan and the upgrades that add points.",
+      "noPlanDescription": "No teams were planned for this event."
     }
   }
 }

@@ -14,6 +14,7 @@ const alphaObjectives = [
   { index: 1, label: "No Psykers" },
 ]
 const numbered = (position: number) => `Team ${position}`
+const ALPHA = "Alpha"
 
 const team = (overrides: Partial<NamedTeam>): NamedTeam => ({
   laneId: "alpha",
@@ -27,15 +28,15 @@ describe("teamDisplayName", () => {
   it("names an imported team stored as its lane by its covered objectives, in lane order", () => {
     const imported = team({ objectiveIndexes: [2, 0] })
     expect(
-      teamDisplayName(imported, alphaObjectives, [imported], numbered)
+      teamDisplayName(imported, alphaObjectives, [imported], numbered, ALPHA)
     ).toBe("Alpha · Max 2 hits · Melee")
   })
 
   it("keeps a chosen name", () => {
     const chosen = team({ name: "Melee rush", objectiveIndexes: [2] })
-    expect(teamDisplayName(chosen, alphaObjectives, [chosen], numbered)).toBe(
-      "Melee rush"
-    )
+    expect(
+      teamDisplayName(chosen, alphaObjectives, [chosen], numbered, ALPHA)
+    ).toBe("Melee rush")
   })
 
   it("numbers a lane-named team that covers no objective by its position in the lane", () => {
@@ -47,7 +48,8 @@ describe("teamDisplayName", () => {
         second,
         alphaObjectives,
         [otherLane, second, first],
-        numbered
+        numbered,
+        ALPHA
       )
     ).toBe("Alpha · Team 2")
   })
@@ -56,18 +58,24 @@ describe("teamDisplayName", () => {
     const capitalised = team({ name: "Alpha", objectiveIndexes: [0] })
     const blank = team({ name: "  ", objectiveIndexes: [1] })
     expect(
-      teamDisplayName(capitalised, alphaObjectives, [capitalised], numbered)
+      teamDisplayName(
+        capitalised,
+        alphaObjectives,
+        [capitalised],
+        numbered,
+        ALPHA
+      )
     ).toBe("Alpha · Max 2 hits")
-    expect(teamDisplayName(blank, alphaObjectives, [blank], numbered)).toBe(
-      "Alpha · No Psykers"
-    )
+    expect(
+      teamDisplayName(blank, alphaObjectives, [blank], numbered, ALPHA)
+    ).toBe("Alpha · No Psykers")
   })
 
-  it("prefixes the lane's name", () => {
+  it("prefixes the reader's lane label, not the stored lane word", () => {
     const beta = team({ laneId: "beta", name: "", objectiveIndexes: [0] })
-    expect(teamDisplayName(beta, alphaObjectives, [beta], numbered)).toBe(
-      "Beta · Max 2 hits"
-    )
+    expect(
+      teamDisplayName(beta, alphaObjectives, [beta], numbered, "Bêta")
+    ).toBe("Bêta · Max 2 hits")
   })
 
   it("keeps a prefixed name within the 60-character limit", () => {

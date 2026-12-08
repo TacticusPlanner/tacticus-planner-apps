@@ -6,7 +6,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import type { LegendaryEvent } from "@/entities/legendary-event"
 import { RunInputsDrawer } from "@/features/legendary-event-plan"
-import { formatEventCountdown, numberFormat } from "@/shared/lib"
+import { formatEventCountdown, useNumberFormat } from "@/shared/lib"
 import { EntityIcon } from "@/shared/ui"
 
 import type {
@@ -34,7 +34,7 @@ export function RunStatusLine({
   onOpenOverview: () => void
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
-  const number = numberFormat(i18n.language)
+  const number = useNumberFormat()
   const values = (() => {
     if (runStatus.kind === "loading") {
       return <Skeleton className="h-5 w-48" data-testid="run-status-loading" />
@@ -118,7 +118,7 @@ export function RunStatusLine({
           type="button"
           variant="outline"
         >
-          {t("runStatus.title")}
+          {t("runStatus.open")}
           <ArrowRight aria-hidden="true" />
         </Button>
       </div>

@@ -7,7 +7,7 @@ import type { LegendaryEventLane } from "./types"
 import { useObjectiveLabel } from "./use-objective-label"
 
 /** A resolver from a team, its lane and the lane's teams to the name it is shown by
- *  (`teamDisplayName` with localized objective labels and "Team N"). */
+ *  (`teamDisplayName` with localized lane and objective labels and "Team N"). */
 export function useTeamDisplayName(): (
   team: NamedTeam,
   lane: Pick<LegendaryEventLane, "unitsRestrictions">,
@@ -24,7 +24,8 @@ export function useTeamDisplayName(): (
           label: objectiveLabel(objective).label,
         })),
         laneTeams,
-        (position) => t("teams.editor.defaultName", { number: position })
+        (position) => t("teams.editor.defaultName", { number: position }),
+        t(`lanes.${team.laneId}`)
       ),
     [objectiveLabel, t]
   )

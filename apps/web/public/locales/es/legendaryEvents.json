@@ -25,7 +25,7 @@
       "upcoming": "Anunciada",
       "maybe": "Sin anunciar"
     },
-    "seeUpcoming": "Ver próximos"
+    "seeUpcoming": "Ver próximos eventos"
   },
   "lifecycle": {
     "active": "Activo",
@@ -92,7 +92,8 @@
         "both_one": "cuenta con {{count}} ficha de anuncio y la entrega extra",
         "both_other": "cuenta con {{count}} fichas de anuncio y la entrega extra"
       }
-    }
+    },
+    "open": "Abrir estado de la ronda"
   },
   "runInputs": {
     "button": "Datos",
@@ -487,7 +488,8 @@
       "sortPower": "Poder",
       "estimating": "Estimando…",
       "pointsScope": "Puntos restantes en todo el carril, todas las batallas",
-      "tier": "Nivel {{tier}}"
+      "tier": "Nivel {{tier}}",
+      "options": "Opciones"
     },
     "toasts": {
       "reloaded": "Tu plan cambió en otro dispositivo y se ha recargado. Inténtalo de nuevo.",
@@ -1413,7 +1415,8 @@
   "planTab": {
     "empty": {
       "title": "Aún no hay equipos",
-      "description": "Planifica este evento para obtener equipos, un plan de fichas y las mejoras que suman puntos."
+      "description": "Planifica este evento para obtener equipos, un plan de fichas y las mejoras que suman puntos.",
+      "noPlanDescription": "No se planificaron equipos para este evento."
     }
   }
 }

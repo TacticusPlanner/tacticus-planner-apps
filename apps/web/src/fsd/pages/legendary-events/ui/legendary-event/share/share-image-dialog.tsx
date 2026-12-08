@@ -41,7 +41,12 @@ export function ShareImageDialog({
   progressGrid,
   teams,
   onClose,
-}: ShareImageSource & { onClose: () => void }) {
+  onCloseAutoFocus,
+}: ShareImageSource & {
+  onClose: () => void
+  /** Where focus goes on close, when the control that opened it is gone (a menu item). */
+  onCloseAutoFocus?: (event: Event) => void
+}) {
   const { t } = useTranslation("legendaryEvents")
   const share = useShareImage({ event, progressGrid, teams })
   // What the player switched off; a part shows while it has data and is not switched off.
@@ -72,6 +77,7 @@ export function ShareImageDialog({
   return (
     <ResponsiveDialog
       data-testid="share-image-dialog"
+      onCloseAutoFocus={onCloseAutoFocus}
       onOpenChange={(next) => {
         if (!next) onClose()
       }}
