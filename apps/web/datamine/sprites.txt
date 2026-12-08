@@ -94,6 +94,7 @@ abilities/ui_icon_ability2_DawnBlade.webp
 abilities/ui_icon_ability2_DeathFromAbove.webp
 abilities/ui_icon_ability2_DeathOnTheWind.webp
 abilities/ui_icon_ability2_DeathScream.webp
+abilities/ui_icon_ability2_DeathwatchTactics.webp
 abilities/ui_icon_ability2_Deathwing.webp
 abilities/ui_icon_ability2_DecoysAndMisdirection.webp
 abilities/ui_icon_ability2_DefendTheDivineWork.webp
@@ -136,6 +137,7 @@ abilities/ui_icon_ability2_FabricatorClawArray.webp
 abilities/ui_icon_ability2_Fealty.webp
 abilities/ui_icon_ability2_FearOfTheUnseen.webp
 abilities/ui_icon_ability2_FearedInterrogator.webp
+abilities/ui_icon_ability2_FeastOfTheUltimateWarrior.webp
 abilities/ui_icon_ability2_FeederTendrils.webp
 abilities/ui_icon_ability2_Fidelity.webp
 abilities/ui_icon_ability2_FieldsOfFire.webp
@@ -833,6 +835,7 @@ atlases/ui_image_RoundPortrait_astar_cyrus_01.webp
 atlases/ui_image_RoundPortrait_astar_eradicator_01.webp
 atlases/ui_image_RoundPortrait_astar_haywiremine_01.webp
 atlases/ui_image_RoundPortrait_astar_lysander_01.webp
+atlases/ui_image_RoundPortrait_astar_terminator_01.webp
 atlases/ui_image_RoundPortrait_astra_bullgryn_01.webp
 atlases/ui_image_RoundPortrait_astra_creed_01.webp
 atlases/ui_image_RoundPortrait_astra_deathrider_01.webp
@@ -1091,6 +1094,7 @@ atlases/ui_image_portrait_astar_cyrus_01.webp
 atlases/ui_image_portrait_astar_eradicator_01.webp
 atlases/ui_image_portrait_astar_haywiremine_01.webp
 atlases/ui_image_portrait_astar_lysander_01.webp
+atlases/ui_image_portrait_astar_terminator_01.webp
 atlases/ui_image_portrait_astra_bullgryn_01.webp
 atlases/ui_image_portrait_astra_creed_01.webp
 atlases/ui_image_portrait_astra_deathrider_01.webp
