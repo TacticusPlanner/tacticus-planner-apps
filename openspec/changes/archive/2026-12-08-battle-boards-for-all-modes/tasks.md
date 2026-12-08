@@ -16,5 +16,5 @@
 
 ## 4. Wrap-up
 
-- [ ] 4.1 Add `pnpm datamine:boards` to the `tp-bump-datamine` skill (tacticus-planner-dev).
-- [ ] 4.2 Targeted tests, typecheck and lint on changed files; desktop and phone screenshots of each surface in the PR.
+- [x] 4.1 Add `pnpm datamine:boards` to the `tp-bump-datamine` skill (tacticus-planner-dev).
+- [x] 4.2 Targeted tests, typecheck and lint on changed files; desktop and phone screenshots of each surface in the PR.
