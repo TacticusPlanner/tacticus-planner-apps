@@ -220,7 +220,7 @@ function TrackPanel({
           className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground"
           data-testid="campaign-events-planner-locked-hint"
         >
-          <LockKeyhole aria-hidden className="size-3.5 shrink-0" />
+          <LockKeyhole aria-hidden className="size-icon-xs shrink-0" />
           {t("goals.campaignEvents.lockedHint")}
           <Link
             className="font-medium text-foreground underline-offset-4 hover:underline"
