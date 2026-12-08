@@ -1,5 +1,5 @@
 {
-  "DealDamageOfProfileTypeWithHero_description": "Inflige {[TARGET_AMOUNT]} {[DAMAGE_PROFILE_TYPE]} de Daño con {[HERO_NAME]}.",
+  "DealDamageOfProfileTypeWithHero_description": "Inflige {[TARGET_AMOUNT]} de Daño de {[DAMAGE_PROFILE_TYPE]} con {[HERO_NAME]}.",
   "DealDamageWithHeroInOneBattle_description": "Inflige {[DAMAGE_AMOUNT]} de Daño con {[HERO_NAME]} en una batalla.",
   "DealDamageWithHeroInOneTurn_description": "Inflige {[DAMAGE_AMOUNT]} de Daño con {[HERO_NAME]} en un turno.",
   "DealDamageWithHeroToUnitEffectInOneBattle_UnitEffect_Overwatch_description": "Inflige {[DAMAGE_AMOUNT]} de Daño a enemigos en <style=\"Buff_Overwatching\">Vigilancia</style> con {[HERO_NAME]} en una batalla.",

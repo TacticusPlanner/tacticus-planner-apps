@@ -1,5 +1,10 @@
 {
+  "ArmourOfShriekingSouls": "abilities/ui_icon_ability2_ArmourofShriekingSouls.webp",
   "DaemonfleshPlate": "abilities/ui_icon_ability2_DaemonFleshPlate.webp",
+  "DaughterOfTheAbyss": "abilities/ui_icon_ability2_DaughteroftheAbyss.webp",
+  "EcogSupport": "abilities/ui_icon_ability2_ECogSupport.webp",
   "EctoplasmaCannon": "abilties/ui_icon_ability2_EctoplasmaCannon.webp",
-  "NetherRealmCasket": "abilities/ui_icon_ability2_NetherrealmCasket.webp"
+  "LashOfTorment": "abilities/ui_icon_ability2_LashofTorment.webp",
+  "NetherRealmCasket": "abilities/ui_icon_ability2_NetherrealmCasket.webp",
+  "TalonsOfTheEmperor": "abilities/ui_icon_ability2_TalonsoftheEmperor.webp"
 }

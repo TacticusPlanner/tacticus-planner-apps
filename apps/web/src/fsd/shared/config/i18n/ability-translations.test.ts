@@ -13,6 +13,8 @@ const locales = { de, en, es, fr }
 // namespace and never rendered (see the npc-library spec).
 const unnamedByDesign = [
   "BossEndFightUndefeated",
+  // An orphan no unit uses (Azrael's relic is LionHelmRelic); the game dropped its name in 1.44.648.
+  "LionHelm",
   "RepairEnthusiast",
   "RunsAround",
   "RunsAway",
@@ -37,7 +39,7 @@ describe("ability name translations", () => {
     const missing = npcAbilityIds.filter((id) => !(id in en))
 
     expect(missing.toSorted(compareCodeUnits)).toEqual(unnamedByDesign)
-    expect(npcAbilityIds.length - missing.length).toBe(303)
+    expect(npcAbilityIds.length - missing.length).toBe(302)
   })
 
   it("carries real per-locale translations", () => {

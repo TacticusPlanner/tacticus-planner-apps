@@ -1,0 +1,21 @@
+{
+  "DeathwatchTactics": {
+    "description": "Targets an enemy within range 2 to become <style=\"Faction_AdeptusAstartes\">Obael's</style> <i>Purgatus Quarry</i>. Until the end of the battle, each time Obael attacks an enemy that is <style=\"Aliance_Xenos\">Xenos</style> or has the same name as his <i>Purgatus Quarry</i>, he gains <style=\"Stat_Damage\">+{[extraDmg]} Damage</style>. When attacking a <style=\"Aliance_Xenos\">Xenos</style> that has the same name as his <i>Purgatus Quarry</i>, he additionally gains <style=\"Stat_Armor\">+{[extraArmor]} Armour</style>. Immediately after using this ability, Obael performs a <style=\"NormalAttack\">normal attack</style> against the target.",
+    "variables": {
+      "extraDmg": [
+        3, 4, 5, 5, 6, 6, 7, 8, 8, 9, 10, 11, 11, 12, 13, 13, 14, 15, 15, 16,
+        17, 18, 21, 23, 26, 29, 32, 34, 37, 40, 43, 45, 48, 51, 53, 56, 59, 62,
+        64, 68, 74, 79, 85, 92, 105, 117, 129, 142, 154, 166, 168, 170, 173,
+        176, 179, 182, 185, 188, 192, 196, 200, 205, 209, 214, 218
+      ],
+      "extraArmor": [
+        3, 4, 4, 5, 5, 6, 7, 7, 8, 9, 10, 10, 11, 12, 12, 13, 14, 14, 15, 16,
+        17, 18, 21, 23, 26, 29, 32, 34, 37, 40, 43, 45, 48, 51, 53, 56, 59, 62,
+        64, 68, 74, 79, 85, 92, 105, 117, 129, 142, 154, 166, 168, 170, 173,
+        176, 179, 182, 185, 188, 192, 196, 200, 205, 209, 214, 218
+      ]
+    },
+    "constants": {},
+    "scaled": ["extraDmg", "extraArmor"]
+  }
+}
