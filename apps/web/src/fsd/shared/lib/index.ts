@@ -80,6 +80,8 @@ export {
   useStoredPreference,
   userStoragePrefix,
   writePreference,
+  IN_PAGE_NAVIGATION,
+  isInPageNavigation,
   type StorageKey,
   type StoredPreference,
 } from "./browser"
@@ -101,4 +103,3 @@ export { runCatching, runWithCleanup } from "./async"
 export { isRecord, required } from "./assert"
 export { clamp01, clampRatio, sumRanges } from "./math"
 export { csvLines, csvText, type CsvCell } from "./csv"
-export { IN_PAGE_NAVIGATION, isInPageNavigation } from "./in-page-navigation"
