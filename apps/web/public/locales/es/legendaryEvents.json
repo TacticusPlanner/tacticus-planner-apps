@@ -286,7 +286,8 @@
         "goals": "Con objetivos planificados",
         "out": "Fuera de alcance"
       },
-      "showBattles": "Potencial de la plantilla: ver todas las batallas"
+      "showBattles": "Potencial de la plantilla: ver todas las batallas",
+      "rowsLabel": "Filas: {{objectives}}"
     },
     "viewBattles_one": "{{lane}}: abrir la información de su {{count}} batalla",
     "viewBattles_other": "{{lane}}: abrir la información de sus {{count}} batallas"
@@ -979,7 +980,8 @@
         "tokens": "Fichas usadas del suministro de la ejecución",
         "points": "Puntos al final de la ejecución",
         "chests": "Cofres obtenidos",
-        "shards": "Fragmentos al final de la ejecución"
+        "shards": "Fragmentos al final de la ejecución",
+        "currency": "Moneda restante al final de la ejecución"
       },
       "split": "{{free}} gratis + {{ad}} de anuncios",
       "splitBonus": "{{free}} gratis + {{ad}} de anuncios + {{bonus}} de entrega extra",
@@ -992,7 +994,6 @@
       "gainCurrency": "+{{earned}} de moneda ganada · {{currency}} tras los cofres",
       "gainChests_one": "+{{chests}} cofre",
       "gainChests_other": "+{{chests}} cofres",
-      "withGoals": "Cuando completes los objetivos: {{points}} puntos · {{currency}} de moneda restante · {{chests}} cofres · {{shards}} fragmentos",
       "summaryShort": {
         "tokens": "fichas",
         "points": "puntos",
@@ -1000,7 +1001,8 @@
         "shards": "fragmentos"
       },
       "headerTarget": "Al final de la ronda {{run}}: {{step}} alcanzado · sobran {{points}} puntos",
-      "headerTargetShort": "Al final de la ronda {{run}}: a {{step}} le faltan {{points}} puntos"
+      "headerTargetShort": "Al final de la ronda {{run}}: a {{step}} le faltan {{points}} puntos",
+      "withGoalsLead": "Con los objetivos completados:"
     },
     "closeGap": {
       "title": "Cerrar la brecha: +{{points}} puntos para {{step}}",
@@ -1293,7 +1295,7 @@
         "spareWithUpgrades": "{{points}} de margen con todas las mejoras recomendadas",
         "shortWithUpgrades": "faltan {{points}} con mejoras"
       },
-      "now": "{{name}}: {{stars}} · {{points}} puntos",
+      "now": "{{name}}: <stars/> · {{points}} puntos",
       "nowLocked": "{{name}}: sin desbloquear · {{shards}} fragmentos · {{points}} puntos"
     },
     "banner": "{{step}} parece fuera de alcance: {{best}}",
@@ -1373,7 +1375,9 @@
       "keep_one": "Mantener mi equipo",
       "keep_other": "Mantener mis equipos",
       "replace_one": "Reemplazar por generados",
-      "replace_other": "Reemplazar por generados"
+      "replace_other": "Reemplazar por generados",
+      "objectivesMore": "+{{count}}",
+      "objectivesCovered": "Cubre {{objectives}}"
     },
     "runs": {
       "description": "Las misiones y las opciones de pago cambian los puntos alcanzables, así que las valoraciones de abajo los siguen. Se guardan con el plan al pulsar Crear."
@@ -1521,9 +1525,9 @@
   },
   "results": {
     "title": "Resultados de la ronda {{run}}",
-    "targetReached": "Planificado {{target}}: alcanzado, sobran {{gap}}",
-    "targetShort": "Planificado {{target}}: faltan {{gap}}",
-    "stars": "Ahora en {{stars}}",
+    "targetReached": "Planificado {{target}} puntos: alcanzado, {{gap}} de margen",
+    "targetShort": "Planificado {{target}} puntos: faltan {{gap}}",
+    "stars": "Ahora en <stars/>",
     "planNext": "Planificar la ronda {{run}}",
     "details": "Ver cada carril"
   }

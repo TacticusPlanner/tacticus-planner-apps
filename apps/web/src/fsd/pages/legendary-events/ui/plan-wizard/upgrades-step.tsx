@@ -1,6 +1,5 @@
 import { useId } from "react"
 import { useTranslation } from "react-i18next"
-import { Info } from "lucide-react"
 import { Link } from "react-router"
 import { characterIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
@@ -12,7 +11,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { useGoalLabels } from "@/features/legendary-event-goals"
 import type { GoalLabels } from "@/features/legendary-event-goals"
-import { EntityIcon, RankBadge } from "@/shared/ui"
+import { EntityIcon, HowToRead, RankBadge } from "@/shared/ui"
 
 import type { LegendaryEventRun, UpgradeStep } from "@/entities/legendary-event"
 
@@ -100,22 +99,15 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
   const missingOnslaught = draft.missingOnslaughtAlliances
   const onslaughtNotice =
     missingOnslaught.length > 0 ? (
-      // A one-line disclosure, so the upgrades list opens on the first screen (LE audit 4, W3);
-      // inside, the info text with a link button (LE audit 2, W7).
-      <details
-        className="rounded-lg border px-3 py-2 text-sm"
+      // A one-line disclosure like the wizard's other notes, so the upgrades list opens on the
+      // first screen (LE audit 4, W3); inside, the info text with a link button (LE audit 2, W7).
+      <HowToRead
         data-testid="plan-wizard-upgrades-onslaught"
+        summary={t("planWizard.upgrades.onslaughtSummary", {
+          count: missingOnslaught.length,
+        })}
       >
-        <summary className="flex min-h-11 cursor-pointer items-center gap-2 pointer-fine:min-h-8">
-          <Info
-            aria-hidden
-            className="size-icon shrink-0 text-muted-foreground"
-          />
-          {t("planWizard.upgrades.onslaughtSummary", {
-            count: missingOnslaught.length,
-          })}
-        </summary>
-        <div className="flex flex-col items-start gap-2 pt-2">
+        <div className="flex flex-col items-start gap-2">
           {t("planWizard.upgrades.onslaughtMissing", {
             count: missingOnslaught.length,
             alliances: new Intl.ListFormat(i18n.language, {
@@ -134,7 +126,7 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
             </Link>
           </Button>
         </div>
-      </details>
+      </HowToRead>
     ) : null
 
   return (

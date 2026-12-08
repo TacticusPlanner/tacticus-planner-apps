@@ -226,18 +226,91 @@ function ForecastHeader({
 function GoalsDoneLine({ goals }: { goals: GoalsDoneFigures }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
+  // The same icon and amount as the run's summary above, with the names in the hints, not
+  // repeated as words (ui-style-guide rule 6; LE audit 4, N4).
+  const items: StatItem[] = [
+    {
+      key: "points",
+      icon: (
+        <EntityIcon alt="" className="shrink-0" size="icon" src={pointsIcon} />
+      ),
+      value: number.format(goals.points),
+      label: t("tokenPlan.forecast.summary.points"),
+    },
+    {
+      key: "currency",
+      icon: (
+        <Coins
+          aria-hidden="true"
+          className="size-icon shrink-0 text-muted-foreground"
+        />
+      ),
+      value: number.format(goals.currency),
+      label: t("tokenPlan.forecast.summary.currency"),
+    },
+    {
+      key: "chests",
+      icon: (
+        <EntityIcon alt="" className="shrink-0" size="icon" src={chestsIcon} />
+      ),
+      value: number.format(goals.chests),
+      label: t("tokenPlan.forecast.summary.chests"),
+    },
+    {
+      key: "shards",
+      icon: (
+        <EntityIcon alt="" className="shrink-0" size="icon" src={shardsIcon} />
+      ),
+      value: number.format(goals.shards),
+      label: t("tokenPlan.forecast.summary.shards"),
+    },
+  ]
   return (
     <p
-      className="text-sm text-muted-foreground"
+      className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted-foreground"
       data-testid="run-forecast-with-goals"
     >
-      {t("tokenPlan.forecast.withGoals", {
-        points: number.format(goals.points),
-        currency: number.format(goals.currency),
-        chests: number.format(goals.chests),
-        shards: number.format(goals.shards),
-      })}
+      <span>{t("tokenPlan.forecast.withGoalsLead")}</span>
+      <StatChips items={items} />
     </p>
+  )
+}
+
+interface StatItem {
+  key: string
+  icon: ReactNode
+  value: string
+  /** The figure's name: its tooltip and accessible name. */
+  label: string
+  /** A short visible label after the amount. */
+  short?: string
+}
+
+/** Icon-and-amount figures, each named in its tooltip. */
+function StatChips({ items }: { items: readonly StatItem[] }) {
+  return (
+    <>
+      {items.map((item) => (
+        <Tooltip key={item.key}>
+          <TooltipTrigger asChild>
+            <span
+              className="inline-flex items-center gap-1 tabular-nums"
+              data-stat={item.key}
+            >
+              {item.icon}
+              <span className="sr-only">{item.label}</span>
+              {item.value}
+              {item.short === undefined ? null : (
+                <span className="text-xs text-muted-foreground">
+                  {item.short}
+                </span>
+              )}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>{item.label}</TooltipContent>
+        </Tooltip>
+      ))}
+    </>
   )
 }
 

@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next"
+import { Trans, useTranslation } from "react-i18next"
 import { Link } from "react-router"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -11,7 +11,7 @@ import {
 import type { Progression } from "@workspace/game-domain"
 import type { LegendaryEventSchedule } from "@/entities/legendary-event"
 import { numberFormat } from "@/shared/lib"
-import { progressionText } from "@/shared/ui"
+import { CompactProgression } from "@/shared/ui"
 
 import type { RunResultsViewModel } from "../../../model/legendary-event/overview/run-results.view-model"
 import { useRunDays } from "../../../model/legendary-event/overview/use-run-date"
@@ -76,8 +76,16 @@ export function RunResultsCard({
           </p>
         ) : null}
         {progression ? (
-          <p className="text-sm" data-testid="run-results-stars">
-            {t("results.stars", { stars: progressionText(t, progression) })}
+          <p
+            className="flex flex-wrap items-center gap-1 text-sm"
+            data-testid="run-results-stars"
+          >
+            {/* The stars as icons (ui-style-guide rule 6), named by their text. */}
+            <Trans
+              components={{ stars: <CompactProgression value={progression} /> }}
+              i18nKey="results.stars"
+              ns="legendaryEvents"
+            />
           </p>
         ) : null}
         <div className="flex flex-wrap gap-2">

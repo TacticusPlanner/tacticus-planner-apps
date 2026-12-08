@@ -286,7 +286,8 @@
         "goals": "Avec les objectifs prévus",
         "out": "Hors de portée"
       },
-      "showBattles": "Potentiel de l’effectif : voir tous les combats"
+      "showBattles": "Potentiel de l’effectif : voir tous les combats",
+      "rowsLabel": "Lignes : {{objectives}}"
     },
     "viewBattles_one": "{{lane}} : ouvrir les infos de son {{count}} combat",
     "viewBattles_other": "{{lane}} : ouvrir les infos de ses {{count}} combats"
@@ -979,7 +980,8 @@
         "tokens": "Jetons utilisés sur la réserve de la session",
         "points": "Points en fin de session",
         "chests": "Coffres obtenus",
-        "shards": "Éclats en fin de session"
+        "shards": "Éclats en fin de session",
+        "currency": "Monnaie restante en fin de session"
       },
       "split": "{{free}} gratuits + {{ad}} pub",
       "splitBonus": "{{free}} gratuits + {{ad}} pub + {{bonus}} livraison bonus",
@@ -992,7 +994,6 @@
       "gainCurrency": "+{{earned}} de monnaie gagnée · {{currency}} après les coffres",
       "gainChests_one": "+{{chests}} coffre",
       "gainChests_other": "+{{chests}} coffres",
-      "withGoals": "Une fois les objectifs terminés : {{points}} points · {{currency}} de monnaie restante · {{chests}} coffres · {{shards}} éclats",
       "summaryShort": {
         "tokens": "jetons",
         "points": "points",
@@ -1000,7 +1001,8 @@
         "shards": "éclats"
       },
       "headerTarget": "À la fin du passage {{run}} : {{step}} atteint · {{points}} points de marge",
-      "headerTargetShort": "À la fin du passage {{run}} : il manque {{points}} points pour {{step}}"
+      "headerTargetShort": "À la fin du passage {{run}} : il manque {{points}} points pour {{step}}",
+      "withGoalsLead": "Une fois les objectifs atteints :"
     },
     "closeGap": {
       "title": "Combler l'écart : +{{points}} points pour {{step}}",
@@ -1293,7 +1295,7 @@
         "spareWithUpgrades": "{{points}} de marge avec toutes les améliorations recommandées",
         "shortWithUpgrades": "{{points}} manquants avec améliorations"
       },
-      "now": "{{name}} : {{stars}} · {{points}} points",
+      "now": "{{name}} : <stars/> · {{points}} points",
       "nowLocked": "{{name}} : non débloqué · {{shards}} éclats · {{points}} points"
     },
     "banner": "{{step}} semble hors de portée : {{best}}",
@@ -1373,7 +1375,9 @@
       "keep_one": "Garder mon équipe",
       "keep_other": "Garder mes équipes",
       "replace_one": "Remplacer par les générées",
-      "replace_other": "Remplacer par les générées"
+      "replace_other": "Remplacer par les générées",
+      "objectivesMore": "+{{count}}",
+      "objectivesCovered": "Couvre {{objectives}}"
     },
     "runs": {
       "description": "Les missions et les options payantes changent les points atteignables, donc les verdicts ci-dessous en dépendent. Enregistrées avec le plan quand vous appuyez sur Créer."
@@ -1521,9 +1525,9 @@
   },
   "results": {
     "title": "Résultats du passage {{run}}",
-    "targetReached": "Prévu {{target}} : atteint, {{gap}} de marge",
-    "targetShort": "Prévu {{target}} : {{gap}} de moins",
-    "stars": "Maintenant à {{stars}}",
+    "targetReached": "Prévu {{target}} points : atteint, {{gap}} de marge",
+    "targetShort": "Prévu {{target}} points : {{gap}} manquants",
+    "stars": "Maintenant à <stars/>",
     "planNext": "Planifier le passage {{run}}",
     "details": "Voir chaque voie"
   }

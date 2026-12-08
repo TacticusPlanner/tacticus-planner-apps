@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 import type { KeyboardEvent, ReactNode } from "react"
-import { useTranslation } from "react-i18next"
+import { Trans, useTranslation } from "react-i18next"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
@@ -23,7 +23,7 @@ import {
 } from "@/shared/lib"
 import type { StoredPreference } from "@/shared/lib"
 import { progressionAt } from "@workspace/game-domain"
-import { CollapsibleSection, progressionText } from "@/shared/ui"
+import { CollapsibleSection, CompactProgression } from "@/shared/ui"
 
 import { legendaryEventRunWindow } from "@/entities/legendary-event"
 import { RosterPotentialMap } from "../legendary-event/roster-potential-map"
@@ -210,17 +210,22 @@ export function TargetStep({
             already at 3 red stars (LE audit 4, N7). */}
         {eventUnit ? (
           <p
-            className="text-sm text-muted-foreground"
+            className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground"
             data-testid="plan-wizard-target-now"
           >
-            {t("planWizard.target.now", {
-              name,
-              stars: progressionText(
-                t,
-                progressionAt(Number(eventUnit.progressionIndex))
-              ),
-              points: number.format(points ?? 0),
-            })}
+            {/* The stars as icons (ui-style-guide rule 6), named by their text. */}
+            <Trans
+              components={{
+                stars: (
+                  <CompactProgression
+                    value={progressionAt(Number(eventUnit.progressionIndex))}
+                  />
+                ),
+              }}
+              i18nKey="planWizard.target.now"
+              ns="legendaryEvents"
+              values={{ name, points: number.format(points ?? 0) }}
+            />
           </p>
         ) : shards === undefined ? null : (
           <p

@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router"
 import { beforeAll, describe, expect, it, vi } from "vitest"
 
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
-import { fireEvent, render, screen } from "@/test/render"
+import { fireEvent, render, screen, within } from "@/test/render"
 
 import { RunResultsCard } from "./run-results-card"
 
@@ -45,9 +45,15 @@ describe("RunResultsCard (LE audit 4, A1)", () => {
       "16,356 event points"
     )
     expect(screen.getByTestId("run-results-target")).toHaveTextContent(
-      "Planned 16,468: 112 short"
+      "Planned 16,468 points: 112 short"
     )
+    // The stars as icons, named by their text (ui-style-guide rule 6).
     expect(screen.getByTestId("run-results-stars")).toHaveTextContent(/Now at/)
+    expect(
+      within(screen.getByTestId("run-results-stars")).getByRole("img", {
+        name: /★/,
+      })
+    ).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Plan run 3" })).toHaveAttribute(
       "href",
       "/legendary-events/astarLysander/plan/edit?from=overview"

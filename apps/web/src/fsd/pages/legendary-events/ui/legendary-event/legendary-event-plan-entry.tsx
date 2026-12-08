@@ -3,6 +3,7 @@ import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
 import { FolderOpen, MoreHorizontal, Share2, Sparkles } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@workspace/ui/components/icon-button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -91,26 +92,31 @@ export function LegendaryEventPlanEntry({
       className="flex items-center justify-end gap-2"
       data-testid="legendary-event-actions"
     >
-      {showButton ? (
+      {showButton && compact ? (
+        // Icon-only on the phone tab strip: IconButton names it and shows that name as a tooltip
+        // (ui-style-guide rules 8, 14); `asChild` keeps the link's long-press menu.
+        <IconButton
+          asChild
+          data-planned={planned}
+          data-testid="legendary-event-plan-wizard"
+          label={t(planned ? "planWizard.refine" : "planWizard.open")}
+          variant={planned ? "outline" : "default"}
+        >
+          <Link to={`/legendary-events/${eventId}/plan/edit?from=overview`}>
+            <Sparkles aria-hidden="true" />
+          </Link>
+        </IconButton>
+      ) : null}
+      {showButton && !compact ? (
         <Button
           asChild
           data-planned={planned}
           data-testid="legendary-event-plan-wizard"
-          size={compact ? "icon" : undefined}
           variant={planned ? "outline" : "default"}
         >
-          <Link
-            aria-label={
-              compact
-                ? t(planned ? "planWizard.refine" : "planWizard.open")
-                : undefined
-            }
-            to={`/legendary-events/${eventId}/plan/edit?from=overview`}
-          >
+          <Link to={`/legendary-events/${eventId}/plan/edit?from=overview`}>
             <Sparkles aria-hidden="true" />
-            {compact
-              ? null
-              : t(planned ? "planWizard.refine" : "planWizard.open")}
+            {t(planned ? "planWizard.refine" : "planWizard.open")}
           </Link>
         </Button>
       ) : null}

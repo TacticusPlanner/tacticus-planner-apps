@@ -17,7 +17,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
 import { useObjectiveLabel } from "@/entities/legendary-event"
-import { DetailsSheet, ObjectiveIcon } from "@/shared/ui"
+import { DetailsSheet, HintTrigger, ObjectiveIcon } from "@/shared/ui"
 import type {
   LegendaryEventLane,
   PotentialCellState,
@@ -91,27 +91,41 @@ export function RosterPotentialMap({
     >
       <PotentialSummary lane={lane} view={view} />
       <div className="flex min-w-0 gap-1">
-        {/* Each row's objective names itself on hover (LE audit 4, W6); the columns' labels
-            already say every row for screen readers. */}
-        <div
-          className="flex shrink-0 flex-col gap-px pt-0"
+        {/* The rows' objectives, named in one hint that works on touch and keyboard too (LE
+            audit 4, W6; ui-style-guide rule 8); the columns' labels already say every row. */}
+        <HintTrigger
+          className="shrink-0 self-start"
           data-testid="roster-potential-rows"
-        >
-          {columns.map((column, row) => (
-            <Tooltip key={row}>
-              <TooltipTrigger asChild>
-                <span
-                  aria-hidden
-                  className="flex h-3.5 items-center"
+          hint={
+            <ul className="flex flex-col gap-1">
+              {columns.map((column, row) => (
+                <li
+                  className="flex items-center gap-2"
                   data-label={column.label}
+                  key={row}
                 >
-                  <ObjectiveIcon className="size-icon-sm" icon={column.icon} />
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>{column.label}</TooltipContent>
-            </Tooltip>
-          ))}
-        </div>
+                  <ObjectiveIcon icon={column.icon} />
+                  {column.label}
+                </li>
+              ))}
+            </ul>
+          }
+          label={t("laneOverview.potential.rowsLabel", {
+            objectives: columns.map((column) => column.label).join(", "),
+          })}
+        >
+          <span aria-hidden className="flex flex-col gap-px">
+            {columns.map((column, row) => (
+              <span
+                className="flex h-3.5 items-center"
+                data-label={column.label}
+                key={row}
+              >
+                <ObjectiveIcon className="size-icon-sm" icon={column.icon} />
+              </span>
+            ))}
+          </span>
+        </HintTrigger>
         {isMobile ? (
           // Columns are 17px wide on a phone, too narrow to tap one by one (LE audit 2, X5): the
           // whole map is one button that opens every battle in a content-height bottom sheet

@@ -286,7 +286,8 @@
         "goals": "Mit geplanten Zielen",
         "out": "Außer Reichweite"
       },
-      "showBattles": "Kaderpotenzial: alle Kämpfe zeigen"
+      "showBattles": "Kaderpotenzial: alle Kämpfe zeigen",
+      "rowsLabel": "Zeilen: {{objectives}}"
     },
     "viewBattles_one": "{{lane}}: Kampfinfo für seinen {{count}} Kampf öffnen",
     "viewBattles_other": "{{lane}}: Kampfinfo für seine {{count}} Kämpfe öffnen"
@@ -979,7 +980,8 @@
         "tokens": "Verbrauchte Token vom Vorrat des Laufs",
         "points": "Punkte am Ende des Laufs",
         "chests": "Erhaltene Truhen",
-        "shards": "Splitter am Ende des Laufs"
+        "shards": "Splitter am Ende des Laufs",
+        "currency": "Währung am Ende des Laufs übrig"
       },
       "split": "{{free}} gratis + {{ad}} Werbung",
       "splitBonus": "{{free}} gratis + {{ad}} Werbung + {{bonus}} Bonuslieferung",
@@ -992,7 +994,6 @@
       "gainCurrency": "+{{earned}} Währung verdient · {{currency}} übrig nach Truhen",
       "gainChests_one": "+{{chests}} Truhe",
       "gainChests_other": "+{{chests}} Truhen",
-      "withGoals": "Sobald die Ziele erledigt sind: {{points}} Punkte · {{currency}} Währung übrig · {{chests}} Truhen · {{shards}} Splitter",
       "summaryShort": {
         "tokens": "Tokens",
         "points": "Punkte",
@@ -1000,7 +1001,8 @@
         "shards": "Splitter"
       },
       "headerTarget": "Bis Ende von Durchlauf {{run}}: {{step}} erreicht · {{points}} Punkte übrig",
-      "headerTargetShort": "Bis Ende von Durchlauf {{run}}: {{step}} fehlen {{points}} Punkte"
+      "headerTargetShort": "Bis Ende von Durchlauf {{run}}: {{step}} fehlen {{points}} Punkte",
+      "withGoalsLead": "Wenn die Ziele erledigt sind:"
     },
     "closeGap": {
       "title": "Lücke schließen: +{{points}} Punkte für {{step}}",
@@ -1293,7 +1295,7 @@
         "spareWithUpgrades": "{{points}} übrig mit allen empfohlenen Upgrades",
         "shortWithUpgrades": "{{points}} zu wenig mit Upgrades"
       },
-      "now": "{{name}}: {{stars}} · {{points}} Punkte",
+      "now": "{{name}}: <stars/> · {{points}} Punkte",
       "nowLocked": "{{name}}: nicht freigeschaltet · {{shards}} Splitter · {{points}} Punkte"
     },
     "banner": "{{step}} scheint außer Reichweite: {{best}}",
@@ -1373,7 +1375,9 @@
       "keep_one": "Mein Team behalten",
       "keep_other": "Meine Teams behalten",
       "replace_one": "Durch generierte ersetzen",
-      "replace_other": "Durch generierte ersetzen"
+      "replace_other": "Durch generierte ersetzen",
+      "objectivesMore": "+{{count}}",
+      "objectivesCovered": "Deckt {{objectives}} ab"
     },
     "runs": {
       "description": "Missionen und kostenpflichtige Optionen ändern die erreichbaren Punkte, daher folgen die Bewertungen unten ihnen. Werden beim Erstellen mit dem Plan gespeichert."
@@ -1521,9 +1525,9 @@
   },
   "results": {
     "title": "Ergebnis von Durchlauf {{run}}",
-    "targetReached": "Geplant {{target}}: erreicht, {{gap}} übrig",
-    "targetShort": "Geplant {{target}}: {{gap}} zu wenig",
-    "stars": "Jetzt bei {{stars}}",
+    "targetReached": "Geplant {{target}} Punkte: erreicht, {{gap}} übrig",
+    "targetShort": "Geplant {{target}} Punkte: {{gap}} fehlen",
+    "stars": "Jetzt bei <stars/>",
     "planNext": "Durchlauf {{run}} planen",
     "details": "Jede Bahn ansehen"
   }

@@ -7,11 +7,6 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@workspace/ui/components/tooltip"
 import { cn } from "@workspace/ui/lib/utils"
 
 import {
@@ -21,7 +16,7 @@ import {
   unitClearEstimate,
   useObjectiveLabel,
 } from "@/entities/legendary-event"
-import { CountBadge, ObjectiveIcon } from "@/shared/ui"
+import { CountBadge, HintTrigger, ObjectiveIcon } from "@/shared/ui"
 import type {
   LegendaryEventLaneId,
   LegendaryEventRun,
@@ -432,23 +427,43 @@ function TeamRow({
         </Button>
       </div>
       {covered.length > 0 ? (
-        <ul
-          aria-label={t("teams.objectives")}
-          className="flex flex-wrap items-center gap-1"
+        // The first 3 then "+N" (4 shows whole), named in one hint that works on touch and
+        // keyboard too (ui-style-guide rules 6, 8; LE audit 4, W4).
+        <HintTrigger
+          className="self-start"
           data-testid="plan-wizard-team-objectives"
-        >
-          {covered.map(({ index, label, icon }) => (
-            <Tooltip key={index}>
-              <TooltipTrigger asChild>
-                <li className="flex items-center">
+          hint={
+            <ul className="flex flex-col gap-1">
+              {covered.map(({ index, label, icon }) => (
+                <li className="flex items-center gap-2" key={index}>
                   <ObjectiveIcon icon={icon} />
-                  <span className="sr-only">{label}</span>
+                  {label}
                 </li>
-              </TooltipTrigger>
-              <TooltipContent>{label}</TooltipContent>
-            </Tooltip>
-          ))}
-        </ul>
+              ))}
+            </ul>
+          }
+          label={t("planWizard.teams.objectivesCovered", {
+            objectives: new Intl.ListFormat(i18n.language, {
+              style: "short",
+              type: "unit",
+            }).format(covered.map(({ label }) => label)),
+          })}
+        >
+          <span aria-hidden="true" className="flex items-center gap-1">
+            {(covered.length > 4 ? covered.slice(0, 3) : covered).map(
+              ({ index, icon }) => (
+                <ObjectiveIcon icon={icon} key={index} />
+              )
+            )}
+            {covered.length > 4 ? (
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {t("planWizard.teams.objectivesMore", {
+                  count: covered.length - 3,
+                })}
+              </span>
+            ) : null}
+          </span>
+        </HintTrigger>
       ) : null}
       <div className="@container flex flex-wrap gap-1">
         {team.memberUnitIds.map((unitId) => (

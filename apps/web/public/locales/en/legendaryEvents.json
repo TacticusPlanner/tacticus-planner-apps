@@ -286,7 +286,8 @@
         "goals": "With planned goals",
         "out": "Out of reach"
       },
-      "showBattles": "Roster potential: show every battle"
+      "showBattles": "Roster potential: show every battle",
+      "rowsLabel": "Rows: {{objectives}}"
     },
     "viewBattles_one": "{{lane}}: open the battle info for its {{count}} battle",
     "viewBattles_other": "{{lane}}: open the battle info for its {{count}} battles"
@@ -979,7 +980,8 @@
         "tokens": "Tokens used of the run's supply",
         "points": "Points at the end of the run",
         "chests": "Chests claimed",
-        "shards": "Shards at the end of the run"
+        "shards": "Shards at the end of the run",
+        "currency": "Currency left at the end of the run"
       },
       "split": "{{free}} free + {{ad}} ad",
       "splitBonus": "{{free}} free + {{ad}} ad + {{bonus}} bonus delivery",
@@ -992,7 +994,6 @@
       "gainCurrency": "+{{earned}} currency earned · {{currency}} left after chests",
       "gainChests_one": "+{{chests}} chest",
       "gainChests_other": "+{{chests}} chests",
-      "withGoals": "Once goals are done: {{points}} points · {{currency}} currency left · {{chests}} chests · {{shards}} shards",
       "summaryShort": {
         "tokens": "tokens",
         "points": "points",
@@ -1000,7 +1001,8 @@
         "shards": "shards"
       },
       "headerTarget": "By the end of run {{run}}: {{step}} reached · {{points}} points spare",
-      "headerTargetShort": "By the end of run {{run}}: {{step}} is {{points}} points short"
+      "headerTargetShort": "By the end of run {{run}}: {{step}} is {{points}} points short",
+      "withGoalsLead": "Once goals are done:"
     },
     "closeGap": {
       "title": "Close the gap: +{{points}} points for {{step}}",
@@ -1293,7 +1295,7 @@
         "spareWithUpgrades": "{{points}} spare with every recommended upgrade",
         "shortWithUpgrades": "{{points}} short with upgrades"
       },
-      "now": "{{name}}: {{stars}} · {{points}} points",
+      "now": "{{name}}: <stars/> · {{points}} points",
       "nowLocked": "{{name}}: not unlocked · {{shards}} shards · {{points}} points"
     },
     "banner": "{{step}} looks out of reach: {{best}}",
@@ -1373,7 +1375,9 @@
       "keep_one": "Keep my team",
       "keep_other": "Keep my teams",
       "replace_one": "Replace with generated",
-      "replace_other": "Replace with generated"
+      "replace_other": "Replace with generated",
+      "objectivesMore": "+{{count}}",
+      "objectivesCovered": "Covers {{objectives}}"
     },
     "runs": {
       "description": "Missions and paid options change the points you can reach, so the verdicts below follow them. Saved with the plan when you press Create."
@@ -1521,9 +1525,9 @@
   },
   "results": {
     "title": "Run {{run}} results",
-    "targetReached": "Planned {{target}}: reached, {{gap}} to spare",
-    "targetShort": "Planned {{target}}: {{gap}} short",
-    "stars": "Now at {{stars}}",
+    "targetReached": "Planned {{target}} points: reached, {{gap}} to spare",
+    "targetShort": "Planned {{target}} points: {{gap}} short",
+    "stars": "Now at <stars/>",
     "planNext": "Plan run {{run}}",
     "details": "See each lane"
   }
