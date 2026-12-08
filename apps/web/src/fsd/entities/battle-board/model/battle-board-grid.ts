@@ -2,6 +2,12 @@ import type { BattleBoardStorageModel } from "@workspace/game-catalog"
 
 import type { BattleBoardGrid } from "@/shared/battle-board"
 
+/** A spawn point's hex, without its team. */
+const cell = ({ column, row }: { column: number; row: number }) => ({
+  column,
+  row,
+})
+
 /**
  * A served board with one of its spawn point sets as the shared battle board draws it: team 0 (the
  * player) deploys on the attacker's hexes, every other team on the defender's, and every defender
@@ -14,10 +20,6 @@ export function toBattleBoardGrid(
 ): BattleBoardGrid | undefined {
   const spawns = board.spawnPointSets[spawnPointsSet]
   if (!spawns) return undefined
-  const cell = ({ column, row }: { column: number; row: number }) => ({
-    column,
-    row,
-  })
   const defenderSpawns = spawns.filter((spawn) => spawn.team !== 0).map(cell)
   return {
     columns: board.columns,
