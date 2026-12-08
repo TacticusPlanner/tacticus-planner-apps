@@ -148,13 +148,12 @@ describe("ProgressSection", () => {
     ).toBeInTheDocument()
   })
 
-  it("shortens the high score on mobile rows and lines the rows up on one grid", () => {
+  it("reads the high score as a word on mobile rows and lines the rows up on one grid", () => {
     renderProgress(entry, "rows")
     const [first] = rowsIn("alpha")
     const highScore = within(first!).getByTestId("progress-row-high-score")
-    // "HS 31" shows; the full wording stays for screen readers.
-    expect(highScore).toHaveTextContent("HS 31")
-    expect(highScore).toHaveTextContent("High score 31")
+    // One word, no "HS" abbreviation (audit E16).
+    expect(highScore).toHaveTextContent(/^High 31$/)
     // Every row is a subgrid of the one table grid, so the columns align row to row.
     expect(screen.getByTestId("progress-rows")).toHaveClass("grid")
     expect(first).toHaveClass("grid-cols-subgrid")
@@ -180,7 +179,7 @@ describe("ProgressSection", () => {
     )
     expect(
       within(first!).getByTestId("progress-row-high-score")
-    ).toHaveTextContent("High score 31")
+    ).toHaveTextContent("High 31")
     expect(first!.dataset.complete).toBe("false")
   })
 
@@ -266,13 +265,11 @@ describe("ProgressSection", () => {
     ).toHaveTextContent(/^0 \/ [\d,]+$/)
   })
 
-  it("explains that earned points count the kill score and the high score", () => {
+  it("explains how points work with the same closed disclosure as the lane overview", () => {
     renderProgress(entry)
-    const disclosure = screen.getByTestId("progress-how-points")
+    const disclosure = screen.getByTestId("legendary-event-how-points")
     expect(disclosure).not.toHaveAttribute("open")
-    expect(disclosure).toHaveTextContent(
-      "Each battle's earned points are its kill score plus its high score, plus the defeat-all bonus and the score of every objective you cleared in it."
-    )
+    expect(disclosure).toHaveTextContent("How points work")
   })
 
   it("reports a failed read", () => {
@@ -488,9 +485,10 @@ describe("ProgressSection marks", () => {
     expect(figures()).toEqual(unmarked)
   })
 
-  it("explains the two marks in a legend, only while marks are editable", () => {
+  it("explains the two marks in a legend, only while marks are editable", async () => {
     renderMarked(markedEntry)
-    const legend = screen.getByTestId("progress-marks-legend")
+    await userEvent.click(screen.getByTestId("progress-marks-legend"))
+    const legend = await screen.findByRole("dialog")
     expect(legend).toHaveTextContent("Maybe clear: worth a try")
     expect(legend).toHaveTextContent("Stop here: not worth your tokens.")
   })

@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -15,7 +16,6 @@ vi.mock("@/features/project-management", async (importOriginal) => {
   return {
     ...actual,
     useEventProjects: () => projectsState.value,
-    EventProjectsLine: () => <p data-testid="event-projects" />,
   }
 })
 
@@ -62,7 +62,8 @@ describe("LegendaryEventPlanEntry", () => {
       "href",
       "/legendary-events/votanUthar/plan/edit?from=overview"
     )
-    expect(screen.getByTestId("event-projects")).toBeInTheDocument()
+    // Nothing to put in More actions while the projects load and there is nothing to share.
+    expect(screen.queryByTestId("legendary-event-more-actions")).toBeNull()
   })
 
   it("offers a secondary Refine plan once a project and the teams exist", async () => {
@@ -76,8 +77,31 @@ describe("LegendaryEventPlanEntry", () => {
     expect(button).toHaveAttribute("data-planned", "true")
   })
 
-  it("keeps the projects line without the button where the wizard is unavailable", async () => {
+  it("keeps the projects in More actions without the button where the wizard is unavailable", async () => {
+    projectsState.value = {
+      status: "ready",
+      projects: [{ project: { projectId: "p1", name: "Lysander" }, goals: 6 }],
+      archivedCount: 0,
+    } as never
     expect(await renderEntry(TWO_PER_LANE, false)).toBeNull()
-    expect(screen.getByTestId("event-projects")).toBeInTheDocument()
+    await userEvent.click(screen.getByTestId("legendary-event-more-actions"))
+    expect(await screen.findByTestId("event-project")).toHaveAttribute(
+      "href",
+      "/plan/goals?project=p1"
+    )
+  })
+
+  it("offers Go to Projects in More actions while no project is linked", async () => {
+    projectsState.value = {
+      status: "ready",
+      projects: [],
+      archivedCount: 0,
+    } as never
+    await renderEntry()
+    await userEvent.click(screen.getByTestId("legendary-event-more-actions"))
+    expect(await screen.findByTestId("event-projects-open")).toHaveAttribute(
+      "href",
+      "/plan/projects"
+    )
   })
 })

@@ -24,7 +24,7 @@ import { createTestI18n, i18nWrapper } from "@/test/i18n"
 import { render, screen, waitFor, within } from "@/test/render"
 
 import { buildProgressGridViewModel } from "../../../model/legendary-event/legendary-event-page.view-model"
-import { ShareImageButton } from "./share-image-dialog"
+import { ShareImageDialog } from "./share-image-dialog"
 
 const domToBlob = vi.fn()
 vi.mock("modern-screenshot", () => ({
@@ -83,7 +83,7 @@ const plan = {
 
 function renderButton() {
   return render(
-    <ShareImageButton
+    <ShareImageDialog
       event={lysanderEvent}
       name="Lysander"
       progressGrid={buildProgressGridViewModel(lysanderEvent, progress)}
@@ -92,6 +92,7 @@ function renderButton() {
         run: 1,
         estimates: { kind: "hidden" },
       }}
+      onClose={() => undefined}
     />,
     { wrapper: i18nWrapper(i18n) }
   )
@@ -99,11 +100,10 @@ function renderButton() {
 
 async function openDialog() {
   renderButton()
-  await userEvent.click(screen.getByRole("button", { name: "Share image" }))
   return screen.getByRole("dialog", { name: "Share progress and teams" })
 }
 
-describe("ShareImageButton", () => {
+describe("ShareImageDialog", () => {
   beforeAll(async () => {
     i18n = await createTestI18n("en")
   })

@@ -357,8 +357,6 @@
     "cell": "Y si: superar {{objective}} en la batalla {{battle}}"
   },
   "battles": {
-    "title": "Batallas",
-    "titleLane": "Batallas · {{lane}}",
     "loading": "Cargando batallas…",
     "error": "No se pudieron cargar los datos de las batallas.",
     "empty": "Todavía no hay datos de batallas para esta línea",
@@ -371,14 +369,6 @@
     "wavePower": "Poder {{power}}",
     "noEnemies": "No hay enemigos en esta oleada",
     "npcsError": "No se pudieron cargar los niveles y estadísticas de los enemigos.",
-    "selector": {
-      "label": "Batalla",
-      "complete": "completada",
-      "itemComplete": "{{number}} completada",
-      "previous": "Batalla anterior",
-      "next": "Batalla siguiente",
-      "position": "Batalla {{number}} de {{total}}"
-    },
     "enemy": {
       "levelUnknown": "Nivel desconocido",
       "levelStars_one": "{{rank}} {{count}} estrella",
@@ -393,8 +383,7 @@
       "toggle": "Mapa",
       "alt": "Mapa de la batalla {{number}} de {{lane}}",
       "unavailable": "Mapa no disponible"
-    },
-    "laneLabel": "Carril"
+    }
   },
   "annotations": {
     "maybeClear": "Quizá superable",
@@ -611,10 +600,6 @@
         "progressGrid": {
           "title": "Progreso sincronizado",
           "content": "Tus objetivos superados y puntos por batalla de tu última sincronización, con los puntos conseguidos en el carril frente a su máximo. Marca un objetivo no completado como «Quizá superable» o «Parar aquí», o una batalla entera desde la acción de su fila."
-        },
-        "battles": {
-          "title": "Batallas",
-          "content": "Consulta cualquier batalla de la línea antes de jugarla: su mapa, sus oleadas ronda a ronda y cada enemigo con su nivel. Toca un enemigo para ver sus estadísticas. Se abre en tu próxima batalla por jugar."
         },
         "lastRun": {
           "title": "Última ronda",

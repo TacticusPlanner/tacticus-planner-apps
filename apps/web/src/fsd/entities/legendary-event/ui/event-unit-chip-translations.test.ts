@@ -28,12 +28,19 @@ describe("Unit chip translations", () => {
   ])(
     "translates the Event board's unit table strings into %s",
     (_locale, resource) => {
-      for (const key of ["showAll", "showBest", "keysHint"]) {
+      for (const key of [
+        "units",
+        "unitsNone",
+        "unitsBest",
+        "unitsAll",
+        "keysHint",
+      ]) {
         const value = (resource.eventBoard as Record<string, string>)[key]
         const english = (en.eventBoard as Record<string, string>)[key]
         expect(value, key).toBeTruthy()
         expect(value, key).not.toBe(english)
-        if (key !== "keysHint") expect(value, key).toContain("{{count}}")
+        if (key === "unitsBest" || key === "unitsAll")
+          expect(value, key).toContain("{{count}}")
       }
     }
   )

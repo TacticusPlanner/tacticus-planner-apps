@@ -98,7 +98,6 @@ export function LegendaryEventPlanEntry({
           <DropdownMenuTrigger asChild>
             <Button
               aria-label={t("actions.more")}
-              className="pointer-coarse:size-12"
               data-testid="legendary-event-more-actions"
               size="icon"
               variant="outline"

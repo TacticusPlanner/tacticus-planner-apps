@@ -1749,9 +1749,6 @@
       "eventProject": "Proyecto: {{name}}",
       "eventProjectGoals_one": "Proyecto: {{name}} · {{count}} objetivo",
       "eventProjectGoals_other": "Proyecto: {{name}} · {{count}} objetivos",
-      "eventArchived_one": "+{{count}} archivado",
-      "eventArchived_other": "+{{count}} archivados",
-      "eventNoProject": "No hay ningún proyecto para este evento",
       "eventOpenProjects": "Ir a Proyectos",
       "membershipConflictTarget": "{{unit}} ya tiene una meta de {{type}} activa o en pausa con el objetivo {{target}}.",
       "portraits": {

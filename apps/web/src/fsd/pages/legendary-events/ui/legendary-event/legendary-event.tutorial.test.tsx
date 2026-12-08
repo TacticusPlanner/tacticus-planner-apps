@@ -86,16 +86,16 @@ const inside = (rect: ReturnType<typeof tooltipRect>, viewport: Viewport) =>
   rect.right <= viewport.width
 
 function eventSteps() {
-  const { result } = renderHook(() => useLegendaryEventTutorial(vi.fn(), true))
+  const { result } = renderHook(() =>
+    useLegendaryEventTutorial(vi.fn(), { hasLastRun: true })
+  )
   return result.current
 }
 
 describe("useLegendaryEventTutorial", () => {
   it("opens each step's tab before showing it", async () => {
     const selectTab = vi.fn()
-    const { result } = renderHook(() =>
-      useLegendaryEventTutorial(selectTab, false)
-    )
+    const { result } = renderHook(() => useLegendaryEventTutorial(selectTab))
     // Every target is in the document, so no step waits for its section to mount.
     for (const step of result.current.desktop) {
       const testId = /data-testid="([^"]+)"/.exec(step.target as string)![1]!
@@ -111,13 +111,26 @@ describe("useLegendaryEventTutorial", () => {
     }
     expect(opened).toEqual(
       [
-        ...Array.from({ length: 2 }, () => "overview"),
+        ...Array.from({ length: 3 }, () => "overview"),
         ...Array.from({ length: 3 }, () => "teams"),
-        ...Array.from({ length: 3 }, () => "plan"),
-        ...Array.from({ length: 4 }, () => "run"),
+        ...Array.from({ length: 2 }, () => "plan"),
+        ...Array.from({ length: 3 }, () => "run"),
       ].map((tab) => [tab])
     )
     document.body.replaceChildren()
+  })
+
+  it("leaves out the Plan steps while Plan shows its empty state", () => {
+    const { result } = renderHook(() =>
+      useLegendaryEventTutorial(vi.fn(), { planEmpty: true })
+    )
+    const targets = result.current.desktop.map((step) => step.target)
+    expect(targets).not.toContain(
+      '[data-testid="legendary-event-token-plan-header"]'
+    )
+    expect(targets).not.toContain(
+      '[data-testid="legendary-event-upgrade-impact"]'
+    )
   })
 
   it("targets the Token plan header, not the whole card", () => {
@@ -166,7 +179,7 @@ describe("useLegendaryEventTutorial", () => {
     (_form, viewport) => {
       const { desktop, mobile } = eventSteps()
       const steps = viewport === MOBILE ? (mobile ?? desktop) : desktop
-      expect(steps).toHaveLength(13)
+      expect(steps).toHaveLength(12)
       for (const step of steps) {
         for (const height of [40, 400, TALL_TARGET]) {
           for (const tooltip of TOOLTIPS) {

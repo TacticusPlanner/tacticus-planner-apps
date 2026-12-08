@@ -691,11 +691,13 @@ describe("MasterTablePage", () => {
       "Ûthar · 5,004 · 3 objectives",
       "Lysander · 6,534 · 5 objectives",
     ])
-    // The event picker stays in the toolbar; Units, Points and Sort by sit in the View sheet.
+    // The event picker and Units (a filter, audit D6) stay in the toolbar; Points and Sort by sit
+    // in the View sheet.
     expect(screen.getByTestId("master-table-events")).toBeVisible()
+    expect(screen.getByTestId("master-table-unit-set")).toBeVisible()
     fireEvent.click(screen.getByTestId("master-table-view"))
     const sheet = await screen.findByTestId("page-toolbar-view-sheet")
-    expect(within(sheet).getByTestId("master-table-unit-set")).toBeVisible()
+    expect(within(sheet).queryByTestId("master-table-unit-set")).toBeNull()
     expect(within(sheet).getByTestId("master-table-points-mode")).toBeVisible()
     expect(within(sheet).getByTestId("master-table-sort")).toBeVisible()
   })

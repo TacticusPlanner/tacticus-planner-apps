@@ -69,8 +69,9 @@ export function useNavItems(): NavItem[] {
   const { t, i18n } = useTranslation("common")
   const dateLocale = useDateLocale()
   const events = useLegendaryEvents()
-  // The description counts down ("in 5 days"), so it follows the clock.
-  const nowMs = useMinuteNow()
+  // The description counts down ("in 5 days"): re-render each minute, and count from the same clock
+  // the lifecycle was worked out with.
+  useMinuteNow()
   const unitName = useUnitName()
   const ordered =
     events.status === "ready"
@@ -93,7 +94,7 @@ export function useNavItems(): NavItem[] {
     label: unitName("Character", event.id),
     // One line with the date and countdown; the lifecycle words only when there is no date.
     description:
-      runDate(lifecycle, dateLocale, i18n.language, nowMs, t) ??
+      runDate(lifecycle, dateLocale, i18n.language, events.nowMs, t) ??
       t(DESCRIPTION_KEY[lifecycle.state]),
     iconSrc: characterIcon(event.id as UnitId),
   }))

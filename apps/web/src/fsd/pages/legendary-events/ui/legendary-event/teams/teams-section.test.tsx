@@ -463,11 +463,15 @@ describe("TeamsSection", () => {
     expect(header).toHaveAccessibleName(
       `Suggest teams (${count} suggestion${count === 1 ? "" : "s"})`
     )
+    // The empty lane offers one action, Create team; Suggest teams stays in the header (audit E9).
     expect(
-      within(
-        screen.getByTestId("legendary-event-suggest-teams-empty")
-      ).getByTestId("legendary-event-suggest-teams-count")
-    ).toHaveTextContent(String(count))
+      within(screen.getByTestId("legendary-event-teams-empty")).getByTestId(
+        "legendary-event-add-team"
+      )
+    ).toHaveTextContent("Create team")
+    expect(
+      screen.queryByTestId("legendary-event-suggest-teams-empty")
+    ).toBeNull()
 
     await user.click(header)
     await screen.findAllByTestId("team-suggestion")
@@ -482,11 +486,7 @@ describe("TeamsSection", () => {
       laneId: "gamma",
       estimates: readyEstimates,
     })
-    await user.click(
-      within(screen.getByTestId("legendary-event-teams-empty")).getByTestId(
-        "legendary-event-suggest-teams-empty"
-      )
-    )
+    await user.click(screen.getByTestId("legendary-event-suggest-teams"))
     const proposals = await screen.findAllByTestId("team-suggestion")
     expect(proposals.length).toBeGreaterThan(0)
     const members = within(proposals[0]!)

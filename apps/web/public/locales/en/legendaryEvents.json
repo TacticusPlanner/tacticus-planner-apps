@@ -357,8 +357,6 @@
     "cell": "What if: clear {{objective}} in battle {{battle}}"
   },
   "battles": {
-    "title": "Battles",
-    "titleLane": "Battles · {{lane}}",
     "loading": "Loading battles…",
     "error": "Battle data could not be loaded.",
     "empty": "No battle data for this lane yet",
@@ -371,14 +369,6 @@
     "wavePower": "Power {{power}}",
     "noEnemies": "No enemies in this wave",
     "npcsError": "Enemy levels and stats could not be loaded.",
-    "selector": {
-      "label": "Battle",
-      "complete": "complete",
-      "itemComplete": "{{number}} complete",
-      "previous": "Previous battle",
-      "next": "Next battle",
-      "position": "Battle {{number}} of {{total}}"
-    },
     "enemy": {
       "levelUnknown": "Level unknown",
       "levelStars_one": "{{rank}} {{count}} star",
@@ -393,8 +383,7 @@
       "toggle": "Map",
       "alt": "Map of {{lane}} battle {{number}}",
       "unavailable": "Map not available"
-    },
-    "laneLabel": "Lane"
+    }
   },
   "annotations": {
     "maybeClear": "Maybe clear",
@@ -611,10 +600,6 @@
         "progressGrid": {
           "title": "Synced progress",
           "content": "Your cleared objectives and points per battle from your last sync, with the lane's points earned against its maximum. Mark an objective you have not cleared as Maybe clear or Stop here, or a whole battle from its row action."
-        },
-        "battles": {
-          "title": "Battles",
-          "content": "Preview any battle of the lane before you play it: its map, its waves round by round and every enemy with its level. Tap an enemy for its stats. It opens on your next battle to play."
         },
         "lastRun": {
           "title": "Last run",

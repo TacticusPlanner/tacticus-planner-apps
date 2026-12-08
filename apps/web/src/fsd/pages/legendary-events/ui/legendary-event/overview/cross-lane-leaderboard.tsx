@@ -50,6 +50,7 @@ import type {
 } from "../../../model/legendary-event/legendary-event-page.view-model"
 import {
   nextCrossLaneSort,
+  shownCrossLaneSort,
   sortCrossLaneRows,
 } from "../../../model/legendary-event/overview/cross-lane-sort"
 import type {
@@ -87,13 +88,11 @@ export function CrossLaneLeaderboard({
 }) {
   const [pickedSort, setSort] = useState<CrossLaneSort | null>(null)
   // A hidden lane's column can't show its sort.
-  const sort =
-    pickedSort &&
-    pickedSort.key !== "progression" &&
-    pickedSort.key !== "rank" &&
-    !laneIds.includes(pickedSort.key)
-      ? null
-      : pickedSort
+  const sort = shownCrossLaneSort(pickedSort, laneIds)
+  // Forget it too, so showing the lane again doesn't bring the old sort back.
+  if (sort !== pickedSort) setSort(null)
+  // The table's header sort orders the table only; the cards keep the default order.
+  const tableSort = layout === "table" ? sort : null
   const leaderboard = state
   const { t, i18n } = useTranslation("legendaryEvents")
   const nameOf = useLeaderboardUnitName()
@@ -141,11 +140,7 @@ export function CrossLaneLeaderboard({
       laneIds
     )
     if (result.kind === "rows") {
-      // The table's header sort orders the table only; the cards keep the default order.
-      const shown =
-        layout === "table"
-          ? sortCrossLaneRows(result.rows, sort, figure)
-          : result.rows
+      const shown = sortCrossLaneRows(result.rows, tableSort, figure)
       onCopyCsv = () =>
         void copyCsv(
           crossLaneLeaderboardCsv(shown, {

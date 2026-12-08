@@ -325,11 +325,11 @@ describe("PlanWizard", () => {
       await screen.findByTestId("plan-wizard-upgrades")
     ).toBeInTheDocument()
     expect(screen.queryByText("Leave the plan?")).not.toBeInTheDocument()
-    // Visited steps stay reachable from the chips; later ones do not.
-    expect(screen.getByTestId("plan-wizard-chip-teams")).toBeEnabled()
-    expect(screen.getByTestId("plan-wizard-chip-runs")).toBeDisabled()
-    expect(screen.getByTestId("plan-wizard-chip-review")).toBeDisabled()
-    await userEvent.click(screen.getByTestId("plan-wizard-chip-target"))
+    // Visited steps stay reachable from the stepper; later ones do not.
+    expect(screen.getByTestId("plan-wizard-step-teams")).toBeEnabled()
+    expect(screen.getByTestId("plan-wizard-step-runs")).toBeDisabled()
+    expect(screen.getByTestId("plan-wizard-step-review")).toBeDisabled()
+    await userEvent.click(screen.getByTestId("plan-wizard-step-target"))
     expect(screen.getByTestId("plan-wizard-target")).toBeInTheDocument()
   })
 
@@ -355,15 +355,20 @@ describe("PlanWizard", () => {
     expect(screen.getByTestId("plan-wizard-footer")).toHaveClass("bottom-0")
   })
 
-  it("shows the mobile layout below 768px: chips, summary strip, footer above the navigation", () => {
+  it("shows the mobile layout below 768px: one progress line, the summary in the footer, no bottom navigation", () => {
     setViewportWidth(390)
     renderWizard()
-    expect(screen.getByTestId("plan-wizard-footer")).toHaveClass(
-      "bottom-(--mobile-nav-height)"
+    const footer = screen.getByTestId("plan-wizard-footer")
+    // The app's bottom navigation hides while the wizard is open (mobile-layout.css), so the
+    // wizard's own bar sits at the bottom.
+    expect(footer).toHaveClass("bottom-0")
+    expect(document.querySelector("[data-hides-mobile-nav]")).not.toBeNull()
+    expect(screen.getByTestId("plan-wizard-progress")).toHaveTextContent(
+      "Step 1 of 5 · Target"
     )
-    expect(screen.getByTestId("plan-wizard-chip-target")).toBeEnabled()
-    expect(screen.getByTestId("plan-wizard-chip-upgrades")).toBeDisabled()
-    expect(screen.getByTestId("plan-wizard-summary")).toHaveClass("sticky")
+    expect(
+      within(footer).getByTestId("plan-wizard-summary")
+    ).toBeInTheDocument()
   })
 
   it("puts every tour target on the Target step at both widths", () => {
@@ -608,13 +613,13 @@ describe("PlanWizard", () => {
     await next()
     await next()
     expect(screen.getByTestId("plan-wizard-teams-keep")).toHaveTextContent(
-      "Keep my team (1)"
+      /^Keep my team1$/
     )
     await userEvent.click(screen.getByTestId("plan-wizard-teams-replace"))
     await next()
     await next()
     const removal = screen.getByTestId("plan-wizard-review-remove")
-    expect(removal).toHaveTextContent("Remove 'Mine' from Alpha")
+    expect(removal).toHaveTextContent("Remove Mine from Alpha")
     expect(removal).toHaveClass("text-destructive")
     const created = screen.getAllByTestId("plan-wizard-review-create").length
     expect(screen.getByTestId("plan-wizard-create")).toHaveTextContent(
@@ -653,7 +658,7 @@ describe("PlanWizard", () => {
     await next()
     await next()
     expect(screen.getByTestId("plan-wizard-review-remove")).toHaveTextContent(
-      `Remove '${name}' from Alpha`
+      `Remove ${name} from Alpha`
     )
     // Replacing removes it without a manual removal: the same name.
     await userEvent.click(screen.getByTestId("plan-wizard-step-teams"))
@@ -661,7 +666,7 @@ describe("PlanWizard", () => {
     await userEvent.click(screen.getByTestId("plan-wizard-teams-replace"))
     await userEvent.click(screen.getByTestId("plan-wizard-step-review"))
     expect(screen.getByTestId("plan-wizard-review-remove")).toHaveTextContent(
-      `Remove '${name}' from Alpha`
+      `Remove ${name} from Alpha`
     )
   })
 
@@ -774,25 +779,25 @@ describe("PlanWizard", () => {
     ).not.toBeInTheDocument()
   })
 
-  it("makes the mobile lane tabs accessible tabs", async () => {
+  it("shows one lane at a time on narrow screens, picked with the event page's lane control", async () => {
     setViewportWidth(390)
     FARMING.status = "unavailable"
     renderWizard()
     await next()
     await next()
-    const tabs = screen.getAllByRole("tab")
-    expect(tabs[0]).toHaveAttribute("aria-selected", "true")
-    expect(tabs[0]).toHaveAttribute("aria-controls", "plan-wizard-lane-alpha")
-    expect(document.getElementById("plan-wizard-lane-alpha")).toHaveAttribute(
-      "role",
-      "tabpanel"
+    const picker = screen.getByTestId("plan-wizard-lane-picker")
+    const alpha = within(picker).getByTestId("plan-wizard-lane-pick-alpha")
+    expect(alpha).toHaveAttribute("data-state", "on")
+    const shown = () =>
+      screen
+        .getAllByTestId("plan-wizard-lane")
+        .filter((lane) => !lane.classList.contains("hidden"))
+        .map((lane) => lane.dataset.lane)
+    expect(shown()).toEqual(["alpha"])
+    await userEvent.click(
+      within(picker).getByTestId("plan-wizard-lane-pick-beta")
     )
-    tabs[0]!.focus()
-    await userEvent.keyboard("{ArrowRight}")
-    expect(screen.getAllByRole("tab")[1]).toHaveAttribute(
-      "aria-selected",
-      "true"
-    )
+    expect(shown()).toEqual(["beta"])
   })
 
   it("plans to a later run with its guessed end", async () => {

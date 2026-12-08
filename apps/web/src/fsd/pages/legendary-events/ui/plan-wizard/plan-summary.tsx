@@ -134,7 +134,7 @@ export function PlanSummary({
           aria-label={t("planWizard.summary.open", {
             summary: `${headline} · ${ceiling}`,
           })}
-          className="h-auto min-w-0 flex-1 flex-col items-center gap-0 p-1  text-xs font-normal whitespace-normal"
+          className="h-auto min-w-0 flex-1 flex-col items-center gap-0 p-1 text-xs font-normal whitespace-normal"
           data-testid="plan-wizard-summary"
           onClick={() => setExpanded(true)}
           type="button"

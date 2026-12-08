@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest"
 
 import type { CrossLaneLeaderboardRow } from "@/entities/legendary-event"
 
-import { nextCrossLaneSort, sortCrossLaneRows } from "./cross-lane-sort"
+import {
+  nextCrossLaneSort,
+  shownCrossLaneSort,
+  sortCrossLaneRows,
+} from "./cross-lane-sort"
 
 const row = (
   id: string,
@@ -82,5 +86,16 @@ describe("nextCrossLaneSort", () => {
       key: "beta",
       direction: "desc",
     })
+  })
+})
+
+describe("shownCrossLaneSort", () => {
+  it("drops a sort on a lane that is not shown, keeping the others", () => {
+    const beta = { key: "beta", direction: "desc" } as const
+    const rank = { key: "rank", direction: "asc" } as const
+    expect(shownCrossLaneSort(beta, ["alpha", "beta"])).toBe(beta)
+    expect(shownCrossLaneSort(beta, ["alpha", "gamma"])).toBeNull()
+    expect(shownCrossLaneSort(rank, ["alpha"])).toBe(rank)
+    expect(shownCrossLaneSort(null, ["alpha"])).toBeNull()
   })
 })

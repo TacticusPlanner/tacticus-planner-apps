@@ -304,7 +304,6 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     plan: plan.query.data,
     run: runs.run,
   })
-  useTourPageSteps(useLegendaryEventTutorial(selectTab, runHistory.hasLastRun))
 
   // A record cached before rewards were served lacks them until the next catalog sync.
   const rewards = eventData?.rewards
@@ -356,6 +355,14 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
         runPending: progressValue === "loading",
       }),
     [plan.enabled, plan.query, units, unitsRead.retry, roster, progressValue]
+  )
+  useTourPageSteps(
+    useLegendaryEventTutorial(selectTab, {
+      hasLastRun: runHistory.hasLastRun,
+      // Plan is one empty state until the event has a team: no Token plan or Upgrade impact.
+      planEmpty:
+        teamsState.kind === "ready" && teamsState.plan.teams.length === 0,
+    })
   )
   const teamUnitIds = useMemo(
     () =>

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import type { PlanMutationOutcome } from "@/entities/legendary-event"
 
 /** How long typing must pause before the notes save. */
-export const NOTES_AUTOSAVE_MS = 800
+const NOTES_AUTOSAVE_MS = 800
 
 export type NotesSaveStatus = "idle" | "saving" | "saved" | "error"
 

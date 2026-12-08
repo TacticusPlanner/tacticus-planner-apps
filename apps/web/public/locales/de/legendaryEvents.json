@@ -357,8 +357,6 @@
     "cell": "Was wäre, wenn: {{objective}} in Kampf {{battle}} schaffen"
   },
   "battles": {
-    "title": "Kämpfe",
-    "titleLane": "Kämpfe · {{lane}}",
     "loading": "Kämpfe werden geladen…",
     "error": "Die Kampfdaten konnten nicht geladen werden.",
     "empty": "Für diese Bahn gibt es noch keine Kampfdaten",
@@ -371,14 +369,6 @@
     "wavePower": "Stärke {{power}}",
     "noEnemies": "Keine Gegner in dieser Welle",
     "npcsError": "Gegnerstufen und -werte konnten nicht geladen werden.",
-    "selector": {
-      "label": "Kampf",
-      "complete": "abgeschlossen",
-      "itemComplete": "{{number}} abgeschlossen",
-      "previous": "Vorheriger Kampf",
-      "next": "Nächster Kampf",
-      "position": "Kampf {{number}} von {{total}}"
-    },
     "enemy": {
       "levelUnknown": "Stufe unbekannt",
       "levelStars_one": "{{rank}} {{count}} Stern",
@@ -393,8 +383,7 @@
       "toggle": "Karte",
       "alt": "Karte von {{lane}} Kampf {{number}}",
       "unavailable": "Karte nicht verfügbar"
-    },
-    "laneLabel": "Bahn"
+    }
   },
   "annotations": {
     "maybeClear": "Vielleicht schaffbar",
@@ -611,10 +600,6 @@
         "progressGrid": {
           "title": "Synchronisierter Fortschritt",
           "content": "Deine erfüllten Ziele und Punkte pro Kampf aus der letzten Synchronisierung, mit den erzielten Punkten der Lane im Verhältnis zum Maximum. Markiere ein nicht erledigtes Ziel als „Vielleicht schaffbar“ oder „Hier aufhören“ oder einen ganzen Kampf über die Aktion seiner Zeile."
-        },
-        "battles": {
-          "title": "Kämpfe",
-          "content": "Sieh dir jeden Kampf der Bahn an, bevor du ihn spielst: die Karte, die Wellen Runde für Runde und jeden Gegner mit seiner Stufe. Tippe auf einen Gegner, um seine Werte zu sehen. Geöffnet wird dein nächster zu spielender Kampf."
         },
         "lastRun": {
           "title": "Letzter Durchlauf",

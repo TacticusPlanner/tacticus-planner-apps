@@ -357,8 +357,6 @@
     "cell": "Et si : réussir {{objective}} au combat {{battle}}"
   },
   "battles": {
-    "title": "Combats",
-    "titleLane": "Combats · {{lane}}",
     "loading": "Chargement des combats…",
     "error": "Les données des combats n’ont pas pu être chargées.",
     "empty": "Pas encore de données de combat pour cette voie",
@@ -371,14 +369,6 @@
     "wavePower": "Puissance {{power}}",
     "noEnemies": "Aucun ennemi dans cette vague",
     "npcsError": "Les niveaux et statistiques des ennemis n’ont pas pu être chargés.",
-    "selector": {
-      "label": "Combat",
-      "complete": "terminé",
-      "itemComplete": "{{number}} terminé",
-      "previous": "Combat précédent",
-      "next": "Combat suivant",
-      "position": "Combat {{number}} sur {{total}}"
-    },
     "enemy": {
       "levelUnknown": "Niveau inconnu",
       "levelStars_one": "{{rank}} {{count}} étoile",
@@ -393,8 +383,7 @@
       "toggle": "Carte",
       "alt": "Carte du combat {{number}} de {{lane}}",
       "unavailable": "Carte non disponible"
-    },
-    "laneLabel": "Voie"
+    }
   },
   "annotations": {
     "maybeClear": "Peut-être faisable",
@@ -611,10 +600,6 @@
         "progressGrid": {
           "title": "Progression synchronisée",
           "content": "Vos objectifs remplis et vos points par combat issus de votre dernière synchronisation, avec les points gagnés de la voie par rapport à son maximum. Marquez un objectif non accompli « Peut-être faisable » ou « S'arrêter ici », ou un combat entier depuis l'action de sa ligne."
-        },
-        "battles": {
-          "title": "Combats",
-          "content": "Consultez chaque combat de la voie avant de le jouer : sa carte, ses vagues tour par tour et chaque ennemi avec son niveau. Touchez un ennemi pour voir ses statistiques. Il s’ouvre sur votre prochain combat à jouer."
         },
         "lastRun": {
           "title": "Dernière manche",

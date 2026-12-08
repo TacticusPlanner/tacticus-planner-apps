@@ -178,8 +178,8 @@ describe("Legendary Events translations", () => {
       en.leaderboard.onlyUnlocked
     )
     expect(resource.progress.noLane).not.toBe(en.progress.noLane)
-    expect(resource.progress.howPoints.body).not.toBe(
-      en.progress.howPoints.body
+    expect(resource.laneOverview.howPoints.body).not.toBe(
+      en.laneOverview.howPoints.body
     )
     expect(resource.tour.event.steps.eligibility.content).not.toBe(
       en.tour.event.steps.eligibility.content

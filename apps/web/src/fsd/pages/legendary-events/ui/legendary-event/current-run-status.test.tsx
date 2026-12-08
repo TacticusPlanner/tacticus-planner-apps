@@ -41,7 +41,7 @@ describe("CurrentRunStatus", () => {
       "Currency160110+300 earned"
     )
     expect(screen.getByTestId("run-status-milestone")).toHaveTextContent(
-      "Next milestone: 87 points to milestone 27 (+300 currency)"
+      "Milestone 27 · 87 points to go · +300 currency"
     )
     expect(screen.getByTestId("run-status-goal")).toHaveTextContent(
       "Unlock at token 1 this run · then 4 stars, 120 shards short"

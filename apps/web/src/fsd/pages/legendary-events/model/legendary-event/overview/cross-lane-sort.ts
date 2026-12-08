@@ -62,3 +62,13 @@ export function nextCrossLaneSort(
   if (current?.key !== key) return { key, direction: "desc" }
   return current.direction === "desc" ? { key, direction: "asc" } : null
 }
+
+/** The sort as the table can show it: a sort on a lane that is no longer shown falls back to the
+ *  default order. */
+export function shownCrossLaneSort(
+  sort: CrossLaneSort | null,
+  laneIds: readonly LegendaryEventLaneId[]
+): CrossLaneSort | null {
+  if (!sort || sort.key === "progression" || sort.key === "rank") return sort
+  return laneIds.includes(sort.key) ? sort : null
+}
