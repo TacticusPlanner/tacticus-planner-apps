@@ -206,12 +206,7 @@ export function TeamsStep({
         variant="outline"
       >
         {PLAN_LANE_IDS.map((laneId) => (
-          <ToggleGroupItem
-            className="flex-1 px-3"
-            data-testid={`plan-wizard-lane-pick-${laneId}`}
-            key={laneId}
-            value={laneId}
-          >
+          <ToggleGroupItem className="flex-1 px-3" key={laneId} value={laneId}>
             {t(`lanes.${laneId}`)}
           </ToggleGroupItem>
         ))}

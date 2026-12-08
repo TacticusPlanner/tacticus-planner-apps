@@ -786,17 +786,15 @@ describe("PlanWizard", () => {
     await next()
     await next()
     const picker = screen.getByTestId("plan-wizard-lane-picker")
-    const alpha = within(picker).getByTestId("plan-wizard-lane-pick-alpha")
-    expect(alpha).toHaveAttribute("data-state", "on")
+    const alpha = within(picker).getByRole("radio", { name: "Alpha" })
+    expect(alpha).toBeChecked()
     const shown = () =>
       screen
         .getAllByTestId("plan-wizard-lane")
         .filter((lane) => !lane.classList.contains("hidden"))
         .map((lane) => lane.dataset.lane)
     expect(shown()).toEqual(["alpha"])
-    await userEvent.click(
-      within(picker).getByTestId("plan-wizard-lane-pick-beta")
-    )
+    await userEvent.click(within(picker).getByRole("radio", { name: "Beta" }))
     expect(shown()).toEqual(["beta"])
   })
 

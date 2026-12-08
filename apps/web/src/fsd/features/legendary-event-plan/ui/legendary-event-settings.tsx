@@ -63,10 +63,7 @@ export function LegendaryEventSettingsButton() {
           <LegendaryEventSettingsForm />
         </ResponsiveDialogBody>
         <ResponsiveDialogFooter>
-          <Button
-            data-testid="legendary-event-settings-done"
-            onClick={() => setOpen(false)}
-          >
+          <Button onClick={() => setOpen(false)}>
             {tCommon("filtersControl.done")}
           </Button>
         </ResponsiveDialogFooter>

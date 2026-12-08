@@ -104,7 +104,11 @@ export function PlanSummary({
           <Button
             className="h-auto px-0"
             disabled={locked}
-            onClick={onChangeTarget}
+            onClick={() => {
+              // On phones this sits in the summary sheet: close it so the Target step shows.
+              setExpanded(false)
+              onChangeTarget()
+            }}
             variant="link"
           >
             {t("planWizard.bannerLink")}

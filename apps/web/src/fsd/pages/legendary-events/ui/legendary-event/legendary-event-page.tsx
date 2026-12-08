@@ -262,7 +262,11 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
   })
   const upgradeImpact = useUpgradeImpact({
     eventData,
-    laneIds: selectedTab === "plan" ? LEGENDARY_EVENT_LANE_IDS : NO_LANES,
+    // Plan without teams is one empty state, so Upgrade impact has nothing to show there.
+    laneIds:
+      selectedTab === "plan" && (plan.query.data?.teams.length ?? 0) > 0
+        ? LEGENDARY_EVENT_LANE_IDS
+        : NO_LANES,
     planEnabled: plan.enabled,
     planData: plan.query.data,
     units: Array.isArray(units) ? units : undefined,

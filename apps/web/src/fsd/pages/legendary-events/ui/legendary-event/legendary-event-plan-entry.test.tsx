@@ -63,7 +63,7 @@ describe("LegendaryEventPlanEntry", () => {
       "/legendary-events/votanUthar/plan/edit?from=overview"
     )
     // Nothing to put in More actions while the projects load and there is nothing to share.
-    expect(screen.queryByTestId("legendary-event-more-actions")).toBeNull()
+    expect(screen.queryByRole("button", { name: "More actions" })).toBeNull()
   })
 
   it("offers a secondary Refine plan once a project and the teams exist", async () => {
@@ -84,7 +84,7 @@ describe("LegendaryEventPlanEntry", () => {
       archivedCount: 0,
     } as never
     expect(await renderEntry(TWO_PER_LANE, false)).toBeNull()
-    await userEvent.click(screen.getByTestId("legendary-event-more-actions"))
+    await userEvent.click(screen.getByRole("button", { name: "More actions" }))
     expect(await screen.findByTestId("event-project")).toHaveAttribute(
       "href",
       "/plan/goals?project=p1"
@@ -98,7 +98,7 @@ describe("LegendaryEventPlanEntry", () => {
       archivedCount: 0,
     } as never
     await renderEntry()
-    await userEvent.click(screen.getByTestId("legendary-event-more-actions"))
+    await userEvent.click(screen.getByRole("button", { name: "More actions" }))
     expect(await screen.findByTestId("event-projects-open")).toHaveAttribute(
       "href",
       "/plan/projects"

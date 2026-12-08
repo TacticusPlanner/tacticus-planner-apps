@@ -381,7 +381,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     expect(screen.queryByTestId("legendary-event-run-status")).toBeNull()
     // Run status opens Overview, where the full card is.
     act(() => {
-      fireEvent.click(screen.getByTestId("run-status-open-overview"))
+      fireEvent.click(screen.getByRole("button", { name: "Open run status" }))
     })
     expect(selectedTab()).toHaveTextContent("Overview")
     // No synced entry for this event in this test's chunk.

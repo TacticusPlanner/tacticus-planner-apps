@@ -257,6 +257,11 @@ describe("PlanSummary", () => {
         screen.getByRole("button", { name: "Change target" })
       )
       expect(onChangeTarget).toHaveBeenCalledOnce()
+      // The sheet closes, so the Target step is not left under it.
+      if (mobile)
+        await vi.waitFor(() =>
+          expect(screen.queryByTestId("plan-wizard-summary-sheet")).toBeNull()
+        )
       unmount()
     }
   })

@@ -37,6 +37,8 @@ export function useNotesAutosave(
     void saveRef.current(text).then((outcome) => {
       // A conflict reloads the plan (with its toast); the draft stays for the next save.
       if (outcome === "error" || outcome === "conflict") {
+        // Keep it waiting, so leaving the box (or the page) tries again, unless newer typing is.
+        if (pending.current === null) pending.current = text
         setStatus("error")
         return
       }

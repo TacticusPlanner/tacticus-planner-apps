@@ -112,12 +112,7 @@ export function RunStatusLine({
             runs={runInputs.runs}
           />
         ) : null}
-        <Button
-          data-testid="run-status-open-overview"
-          onClick={onOpenOverview}
-          type="button"
-          variant="outline"
-        >
+        <Button onClick={onOpenOverview} type="button" variant="outline">
           {t("runStatus.open")}
           <ArrowRight aria-hidden="true" />
         </Button>

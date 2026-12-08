@@ -294,12 +294,9 @@ describe("EventBoard", () => {
     )
 
     const alpha = within(lane("alpha"))
-    const showAll = alpha.getByTestId("event-board-units-all")
+    const showAll = alpha.getByRole("radio", { name: /^All / })
     expect(showAll).toHaveTextContent(`All ${Math.max(...totals)}`)
-    expect(alpha.getByTestId("event-board-units-best")).toHaveAttribute(
-      "data-state",
-      "on"
-    )
+    expect(alpha.getByRole("radio", { name: "Best 7" })).toBeChecked()
     fireEvent.click(showAll)
     const expanded = shown()
     expanded.forEach((units, index) => {
@@ -307,9 +304,9 @@ describe("EventBoard", () => {
       // The best seven stay first, in the same order.
       expect(units.slice(0, collapsed[index]!.length)).toEqual(collapsed[index])
     })
-    expect(showAll).toHaveAttribute("data-state", "on")
+    expect(showAll).toBeChecked()
 
-    fireEvent.click(alpha.getByTestId("event-board-units-best"))
+    fireEvent.click(alpha.getByRole("radio", { name: "Best 7" }))
     expect(shown()).toEqual(collapsed)
   })
 
@@ -326,19 +323,16 @@ describe("EventBoard", () => {
       const alpha = within(lane("alpha"))
       const objectives = alpha.getAllByTestId("event-board-objective").length
 
-      fireEvent.click(alpha.getByTestId("event-board-units-none"))
+      fireEvent.click(alpha.getByRole("radio", { name: "Hidden" }))
       expect(units("alpha")).toBe(0)
       expect(units("beta")).toBeGreaterThan(0)
       expect(alpha.getAllByTestId("event-board-objective")).toHaveLength(
         objectives
       )
       expect(alpha.getByTestId("lane-teams")).toBeInTheDocument()
-      expect(alpha.getByTestId("event-board-units-none")).toHaveAttribute(
-        "data-state",
-        "on"
-      )
+      expect(alpha.getByRole("radio", { name: "Hidden" })).toBeChecked()
 
-      fireEvent.click(alpha.getByTestId("event-board-units-best"))
+      fireEvent.click(alpha.getByRole("radio", { name: "Best 7" }))
       expect(units("alpha")).toBeGreaterThan(0)
       reset()
     }, 15_000)
@@ -369,7 +363,7 @@ describe("EventBoard", () => {
       reset()
       renderBoard(withUnits)
       const alpha = within(lane("alpha"))
-      fireEvent.click(alpha.getByTestId("event-board-units-none"))
+      fireEvent.click(alpha.getByRole("radio", { name: "Hidden" }))
 
       const [objective] = alpha.getAllByTestId("event-board-objective")
       if (!objective) throw new Error("no objective")

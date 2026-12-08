@@ -148,5 +148,16 @@ describe("PlanNotesCard", () => {
     await vi.waitFor(() =>
       expect(status()).toHaveAttribute("data-status", "error")
     )
+
+    // Leaving the box again tries the same draft again.
+    api.plan.mockReset()
+    api.plan.mockResolvedValue(plan(4, { notes: "Beta last!" }))
+    await user.click(input())
+    await user.tab()
+    await vi.waitFor(() => expect(api.plan).toHaveBeenCalledOnce())
+    expect(api.plan).toHaveBeenCalledWith(
+      EVENT,
+      expect.objectContaining({ notes: "Beta last!" })
+    )
   })
 })

@@ -543,17 +543,17 @@ function UnitTable({
           }}
           spacing={0}
           type="single"
-          value={collapsed ? "none" : showAll ? "all" : "best"}
+          value={unitsChoice(collapsed, showAll && longest > SHOWN)}
           variant="outline"
         >
-          <ToggleGroupItem data-testid="event-board-units-none" value="none">
+          <ToggleGroupItem value="none">
             {t("eventBoard.unitsNone")}
           </ToggleGroupItem>
-          <ToggleGroupItem data-testid="event-board-units-best" value="best">
+          <ToggleGroupItem value="best">
             {t("eventBoard.unitsBest", { count: SHOWN })}
           </ToggleGroupItem>
           {longest > SHOWN ? (
-            <ToggleGroupItem data-testid="event-board-units-all" value="all">
+            <ToggleGroupItem value="all">
               {t("eventBoard.unitsAll", { count: longest })}
             </ToggleGroupItem>
           ) : null}
@@ -747,4 +747,11 @@ function ObjectiveHeading({
       })}
     </div>
   )
+}
+
+/** The Units control's value. All counts only while the lane has more than the best few units,
+ *  since the All option is shown only then: otherwise Best is what the board shows. */
+function unitsChoice(collapsed: boolean, showingAll: boolean) {
+  if (collapsed) return "none"
+  return showingAll ? "all" : "best"
 }
