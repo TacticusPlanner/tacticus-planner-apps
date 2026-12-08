@@ -1,9 +1,6 @@
 import { useCallback, useContext, useMemo } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { Link } from "react-router"
-import { Sparkles } from "lucide-react"
-import { Button } from "@workspace/ui/components/button"
 
 import { UpgradeImpactSection } from "@/features/legendary-event-goals"
 import {
@@ -110,8 +107,6 @@ function LegendaryEventPageBody({
   }, [syncedRoster])
   const laneSelector = <LaneSelector isMobile={isMobile} lanes={lanes} />
   const leaderboardLayout = isMobile ? "list" : "table"
-  const canPlan =
-    props.runInputs.enabled && props.lifecycle.state !== "archived"
   const noTeams =
     teamsState.kind === "ready" && teamsState.plan.teams.length === 0
   // Before run 1 (or between runs) the next run's missions are the ones to tick.
@@ -239,20 +234,9 @@ function LegendaryEventPageBody({
       {selectedTab === "plan" ? (
         <TabPanel tab="plan">
           {noTeams ? (
+            // The action row above the tabs already offers Plan this event (style guide: no second
+            // copy of a toolbar action in the empty state).
             <EmptyState
-              actions={
-                canPlan ? (
-                  <Button asChild variant="outline">
-                    <Link
-                      data-testid="plan-tab-empty-plan"
-                      to={`/legendary-events/${props.event.id}/plan/edit?from=plan`}
-                    >
-                      <Sparkles aria-hidden="true" />
-                      {t("planWizard.open")}
-                    </Link>
-                  </Button>
-                ) : undefined
-              }
               description={t("planTab.empty.description")}
               testId="plan-tab-empty"
               title={t("planTab.empty.title")}

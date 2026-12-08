@@ -500,6 +500,8 @@ function NextTokenEmptyNote({
   // An empty state with one way forward (audit E17), not a bare link.
   return (
     <EmptyState
+      // Inside the card already: no second (dashed) box around it.
+      className="border-0 py-6"
       actions={
         <Button
           data-lane={empty.laneId}

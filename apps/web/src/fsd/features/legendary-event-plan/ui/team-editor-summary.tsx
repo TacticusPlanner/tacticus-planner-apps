@@ -48,7 +48,7 @@ export function TeamEditorSummary({
       role="group"
     >
       <Badge
-        className="tabular-nums"
+        className="shrink-0 tabular-nums"
         data-testid="team-editor-summary-count"
         variant="outline"
       >
@@ -67,7 +67,7 @@ export function TeamEditorSummary({
         data-testid="team-editor-summary-coverage"
       >
         {checkedObjectives.length === 0 ? (
-          <li className="text-xs text-muted-foreground">
+          <li className="text-xs whitespace-nowrap text-muted-foreground">
             {t("teams.editor.footer.noCoverage")}
           </li>
         ) : (
@@ -111,7 +111,7 @@ export function TeamEditorSummary({
         )}
       </ul>
       <span
-        className="text-xs text-muted-foreground tabular-nums"
+        className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums"
         data-estimated={depth.kind === "estimate" ? "true" : undefined}
         data-testid="team-editor-summary-depth"
       >
@@ -126,7 +126,9 @@ export function TeamEditorSummary({
       </span>
       {needsMembers ? (
         <p
-          className="w-full text-sm text-muted-foreground"
+          // On phones the count badge already says "at least 3"; the sentence stays for screen
+          // readers (Save is described by it).
+          className="w-full text-sm text-muted-foreground max-md:sr-only"
           data-testid="team-editor-needs-members"
           id={needsMembersId}
         >

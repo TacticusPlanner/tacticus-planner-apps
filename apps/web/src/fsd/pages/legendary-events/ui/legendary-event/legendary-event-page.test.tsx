@@ -499,17 +499,15 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     expect(laneSwitch("beta")).toHaveAttribute("aria-pressed", "true")
   })
 
-  it("shows one empty state on Plan while the event has no teams, linking to the plan wizard", async () => {
+  it("shows one empty state on Plan while the event has no teams", async () => {
     renderPage("/legendary-events/astarLysander")
     await runReady()
 
     act(() => selectTab("plan"))
     const empty = screen.getByTestId("plan-tab-empty")
     expect(empty).toHaveTextContent("No teams yet")
-    expect(screen.getByTestId("plan-tab-empty-plan")).toHaveAttribute(
-      "href",
-      "/legendary-events/astarLysander/plan/edit?from=plan"
-    )
+    // Plan this event is in the action row above the tabs, so the empty state has no copy of it.
+    expect(within(empty).queryByRole("link")).toBeNull()
     expect(screen.queryByTestId("legendary-event-run-forecast")).toBeNull()
     expect(
       screen.queryByTestId("legendary-event-upgrade-impact-section")

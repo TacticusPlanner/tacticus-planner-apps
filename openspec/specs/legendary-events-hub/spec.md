@@ -116,7 +116,7 @@ Each row SHALL show the event unit's portrait and localized name and its timing:
 
 - **Overview** shows the Run status card (see "The Overview tab summarises the event"), the lane summary, then the plan notes.
 - **Teams** shows the Event board, then one Eligibility leaderboard (see "The Teams tab shows an Event board of the shown lanes").
-- **Plan** shows, in order, the collapsible Run forecast (see `legendary-event-run-forecast`), every lane's Upgrade impact section, each naming its lane (see `legendary-event-upgrade-impact`), and the Token plan, open by default (see `legendary-event-token-plan`). While the event has no teams Plan SHALL instead show one empty state ("No teams yet") with a Plan this event link to the plan wizard where the wizard is available. Plan shows no lane selection and no Battles section: a battle's details open in the battle info dialog (see `legendary-event-battle-preview`).
+- **Plan** shows, in order, the collapsible Run forecast (see `legendary-event-run-forecast`), every lane's Upgrade impact section, each naming its lane (see `legendary-event-upgrade-impact`), and the Token plan, open by default (see `legendary-event-token-plan`). While the event has no teams Plan SHALL instead show one empty state ("No teams yet") saying to plan the event; it repeats no action, since the action row already holds Plan this event. Plan shows no lane selection and no Battles section: a battle's details open in the battle info dialog (see `legendary-event-battle-preview`).
 - **The run tab** shows, in order, the Next token card with the tokens up next (see `legendary-event-token-plan`), a one-line **run status** (tokens and points from the last sync, the Inputs button and a "Run status" button that selects Overview, where the full card is), the shown lanes' Synced progress grids and the Last run card (see `legendary-event-run-history`). Each figure has one home: the full Run status card shows only on Overview.
 
 The Teams and run tabs' lane blocks (the Event board's columns, the leaderboard and the progress grids) SHALL follow one **lane selection** for the page, remembered per browser and shown above the blocks: on desktop a segmented control with a toggle per lane, pressed (with a check) while it shows, shows one, two or all three lanes (all three by default; pressing the last shown lane leaves it shown), and below 768px an Alpha / Beta / Gamma segmented single choice shows one lane at a time (the first selected lane).
@@ -148,7 +148,7 @@ The selected tab SHALL be the last path segment of the event page (`/legendary-e
 
 - **GIVEN** the event has no teams
 - **WHEN** the user selects Plan
-- **THEN** Plan shows only the "No teams yet" empty state with a Plan this event link
+- **THEN** Plan shows only the "No teams yet" empty state, and Plan this event stays in the action row above the tabs
 
 #### Scenario: Shown lanes carry over between tabs and visits
 

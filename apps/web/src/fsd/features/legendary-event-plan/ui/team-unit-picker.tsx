@@ -280,10 +280,15 @@ export function TeamUnitPicker({
       ) : null}
       {/* On phones the switches and Sort wait behind one Filters button beside the search, so
           the unit grid gets the room (audit D1). */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div
+        className={cn(
+          "flex items-center gap-3",
+          isMobile ? "flex-nowrap" : "flex-wrap"
+        )}
+      >
         <Input
           aria-label={t("teams.picker.search")}
-          className="max-w-xs"
+          className={isMobile ? "min-w-0 flex-1" : "max-w-xs"}
           data-testid="team-picker-search"
           ref={searchInputRef}
           onChange={(event) => setSearch(event.target.value)}

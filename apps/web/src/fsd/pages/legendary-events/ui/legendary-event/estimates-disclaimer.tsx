@@ -9,7 +9,7 @@ export function EstimatesDisclaimer() {
   const { t } = useTranslation("legendaryEvents")
   return (
     <span className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
-      <span className="max-sm:sr-only">{t("estimates.label")}</span>
+      <span>{t("estimates.label")}</span>
       <InfoPopover
         data-testid="legendary-event-estimates-disclaimer"
         label={t("estimates.label")}
