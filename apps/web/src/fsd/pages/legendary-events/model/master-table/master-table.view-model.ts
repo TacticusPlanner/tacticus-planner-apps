@@ -122,9 +122,7 @@ export function resolveMasterTableState({
   estimated: EstimatedAvailability
 }): MasterTableState {
   const known = new Set(pickerEvents.map((event) => event.id))
-  const defaultSelection = pickerEvents
-    .filter((event) => !event.archived)
-    .map((event) => event.id)
+  const defaultSelection = defaultEventSelection(pickerEvents)
   const requested = query.events?.filter((id) => known.has(id))
   const selectedEventIds =
     query.events === null ||
@@ -352,4 +350,27 @@ export function masterTableViewSettled({
     (state.points !== "estimated" || battles !== "loading") &&
     !state.pending
   )
+}
+
+/** The events the table shows when the link names none: every active and upcoming one. */
+export function defaultEventSelection(
+  pickerEvents: readonly MasterTablePickerEvent[]
+): string[] {
+  return pickerEvents
+    .filter((event) => !event.archived)
+    .map((event) => event.id)
+}
+
+/** The Filters badge: one for a unit set other than All, one for an event selection other than
+ *  the default (ui-style-guide rule 3: the badge counts every filter inside the panel). */
+export function masterTableFilterCount(
+  state: Pick<MasterTableState, "unitSet" | "selectedEventIds">,
+  pickerEvents: readonly MasterTablePickerEvent[]
+): number {
+  const defaults = defaultEventSelection(pickerEvents)
+  const selected = new Set(state.selectedEventIds)
+  const eventsChanged =
+    defaults.length !== selected.size ||
+    defaults.some((eventId) => !selected.has(eventId))
+  return (state.unitSet === "all" ? 0 : 1) + (eventsChanged ? 1 : 0)
 }

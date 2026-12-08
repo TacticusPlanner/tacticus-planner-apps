@@ -67,6 +67,7 @@ import type {
   EventBoardObjective,
   EventBoardTableColumn,
 } from "../../../model/legendary-event/overview/event-board.view-model"
+import { EstimatesDisclaimer } from "../estimates-disclaimer"
 
 /** The best-five line: V1 drew a dashed rule under the fifth unit of every column. */
 const TEAM_LINE = 5
@@ -196,9 +197,12 @@ export function EventBoard({
     >
       {/* Each lane sizes its own unit list (Units: Hidden / Best 7 / All), so the board has no
           second, page-wide collapse button (LE audit 2, T4). */}
-      <h2 className="text-lg font-semibold" id="legendary-event-board-title">
-        {t("eventBoard.title")}
-      </h2>
+      <span className="flex min-w-0 items-center gap-1">
+        <h2 className="text-lg font-semibold" id="legendary-event-board-title">
+          {t("eventBoard.title")}
+        </h2>
+        <EstimatesDisclaimer />
+      </span>
       <div
         className={cn(
           "grid min-w-0 grid-cols-1 gap-3",

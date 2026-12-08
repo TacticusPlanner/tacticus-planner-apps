@@ -137,18 +137,29 @@ function NoActiveLine({
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const startMs = next?.lifecycle.runStartMs
+  // Nothing dated is coming: the shared empty state, not a bare grey line (ui-style-guide rule 3).
+  if (!next || startMs === undefined) {
+    return (
+      <EmptyState
+        className="py-6"
+        description={t("hub.noActive")}
+        icon={CalendarClock}
+        testId="legendary-events-no-active"
+        variant="empty"
+      />
+    )
+  }
   return (
     <p
       className="flex items-center gap-2 text-sm text-muted-foreground"
       data-testid="legendary-events-no-active"
     >
-      <CalendarClock aria-hidden="true" className="size-icon-sm shrink-0" />
-      {next && startMs !== undefined
-        ? t("hub.noActiveNext", {
-            name: next.name,
-            when: formatEventCountdown(startMs, nowMs, i18n.language),
-          })
-        : t("hub.noActive")}
+      {/* Inline with text-sm, so the 20px baseline icon (ui-sizing). */}
+      <CalendarClock aria-hidden="true" className="shrink-0" />
+      {t("hub.noActiveNext", {
+        name: next.name,
+        when: formatEventCountdown(startMs, nowMs, i18n.language),
+      })}
     </p>
   )
 }

@@ -39,6 +39,7 @@ import { MasterTableList } from "./master-table-list"
 import { MasterTableTable } from "./master-table-table"
 import { useMasterTableTutorial } from "./master-table.tutorial"
 import {
+  defaultEventSelection,
   estimatedAvailability,
   eventsWithoutTeams,
   masterTableEventInputs,
@@ -304,6 +305,16 @@ export function MasterTablePage() {
       if (unitSet === state.unitSet) return
       update({ units: unitSet })
       changed("unitSet", unitSet)
+    },
+    // One URL write for both, so the second change can't overwrite the first.
+    onClearFilters: () => {
+      const events = defaultEventSelection(pickerEvents)
+      update({
+        events: null,
+        units: "all",
+        sort: state.sort && events.includes(state.sort) ? state.sort : null,
+      })
+      changed("events", null, events.length)
     },
     onPointsChange: (points: MasterTablePointsMode) => {
       if (points === state.points) return

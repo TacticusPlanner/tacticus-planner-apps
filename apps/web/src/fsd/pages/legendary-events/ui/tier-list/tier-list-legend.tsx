@@ -3,20 +3,26 @@ import { Gem } from "lucide-react"
 
 import { HowToRead } from "@/shared/ui"
 
+import { formatMultiplier } from "../../model/tier-list/tier-list.view-model"
+
 /** What the tile marks mean, collapsed under the tabs (audit L1): the multiplier, the "*" of a
  *  unit's own multiplier, the relic mark and a greyed (not unlocked) hero. */
 export function TierListLegend() {
-  const { t } = useTranslation("legendaryEvents")
+  const { t, i18n } = useTranslation("legendaryEvents")
+  // Sample values through the same formatter as the tiles ("1,9×" in de/es/fr).
+  const sample = (value: number) => formatMultiplier(value, i18n.language)
   return (
     <HowToRead
       data-testid="tier-list-legend"
       summary={t("tierList.legend.summary")}
     >
       <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1">
-        <dt className="text-xs text-muted-foreground tabular-nums">1.9×</dt>
+        <dt className="text-xs text-muted-foreground tabular-nums">
+          {sample(1.9)}
+        </dt>
         <dd>{t("tierList.legend.multiplier")}</dd>
         <dt className="text-xs font-semibold text-primary tabular-nums">
-          2.1×*
+          {sample(2.1)}*
         </dt>
         <dd>{t("tierList.legend.override")}</dd>
         <dt className="text-muted-foreground">

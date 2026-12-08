@@ -1,7 +1,5 @@
 import { startTransition, useEffect, useId, useOptimistic, useRef } from "react"
-import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { Check } from "lucide-react"
 import { Tabs } from "@workspace/ui/components/tabs"
 import {
   ToggleGroup,
@@ -42,14 +40,11 @@ export function LegendaryEventTabs({
   onSelectTab,
   lifecycle,
   isMobile,
-  addon,
 }: {
   selectedTab: LegendaryEventTab
   onSelectTab: (tab: LegendaryEventTab) => void
   lifecycle: LegendaryEventLifecycle["state"]
   isMobile: boolean
-  /** Sits at the end of the strip (the About estimates button). */
-  addon?: ReactNode
 }) {
   const { t } = useTranslation("legendaryEvents")
   // The strip shows the picked tab at once; the tab's content renders in a transition, so a tap
@@ -87,35 +82,31 @@ export function LegendaryEventTabs({
       data-sticky={isMobile ? "true" : undefined}
       data-testid="legendary-event-tabs"
     >
-      <div className="flex min-w-0 items-center gap-2">
-        <Tabs
-          className="min-w-0 flex-1"
-          onValueChange={(value) =>
-            startTransition(() => {
-              showTab(value as LegendaryEventTab)
-              onSelectTab(value as LegendaryEventTab)
-            })
-          }
-          value={shownTab}
+      <Tabs
+        onValueChange={(value) =>
+          startTransition(() => {
+            showTab(value as LegendaryEventTab)
+            onSelectTab(value as LegendaryEventTab)
+          })
+        }
+        value={shownTab}
+      >
+        <PageTabsList
+          aria-label={t("tabs.label")}
+          data-testid="legendary-event-tab-list"
+          scrollRef={scroller}
         >
-          <PageTabsList
-            aria-label={t("tabs.label")}
-            data-testid="legendary-event-tab-list"
-            scrollRef={scroller}
-          >
-            {LEGENDARY_EVENT_TABS.map((tab) => (
-              <PageTabsTrigger
-                data-testid={`legendary-event-tab-${tab}`}
-                key={tab}
-                value={tab}
-              >
-                {tab === "run" ? t(RUN_TAB_LABEL[lifecycle]) : t(`tabs.${tab}`)}
-              </PageTabsTrigger>
-            ))}
-          </PageTabsList>
-        </Tabs>
-        {addon}
-      </div>
+          {LEGENDARY_EVENT_TABS.map((tab) => (
+            <PageTabsTrigger
+              data-testid={`legendary-event-tab-${tab}`}
+              key={tab}
+              value={tab}
+            >
+              {tab === "run" ? t(RUN_TAB_LABEL[lifecycle]) : t(`tabs.${tab}`)}
+            </PageTabsTrigger>
+          ))}
+        </PageTabsList>
+      </Tabs>
     </div>
   )
 }
@@ -218,7 +209,6 @@ export function LaneSelector({
             key={laneId}
             value={laneId}
           >
-            {shown.includes(laneId) ? <Check aria-hidden /> : null}
             {t(`lanes.${laneId}`)}
           </ToggleGroupItem>
         ))}

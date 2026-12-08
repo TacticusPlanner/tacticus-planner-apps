@@ -10,6 +10,7 @@ import { cn } from "@workspace/ui/lib/utils"
  */
 export function PageSection({
   title,
+  hint,
   actions,
   description,
   testId,
@@ -18,6 +19,8 @@ export function PageSection({
   children,
 }: {
   title: ReactNode
+  /** An info button about the section, right after the heading (`InfoPopover`). */
+  hint?: ReactNode
   /** Controls for the whole section, at the right of the heading row. */
   actions?: ReactNode
   /** One line under the heading. */
@@ -38,9 +41,12 @@ export function PageSection({
     >
       <div className="flex min-w-0 flex-col gap-0.5">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold" id={headingId}>
-            {title}
-          </h2>
+          <span className="flex min-w-0 items-center gap-1">
+            <h2 className="text-lg font-semibold" id={headingId}>
+              {title}
+            </h2>
+            {hint}
+          </span>
           {actions}
         </div>
         {description === undefined ? null : (

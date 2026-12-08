@@ -139,15 +139,16 @@ describe("LaneOverviewFigures", () => {
     expect(numbers.slice(0, 4)).toEqual(["1", "", "", "4"])
   })
 
-  it("makes the whole map one tap target on mobile, listing every battle (audit X5)", async () => {
+  it("makes the whole map one tap target on mobile, listing every battle in a sheet (audit X5)", async () => {
     const user = userEvent.setup()
     await renderFigures("alpha", { isMobile: true })
     expect(screen.queryByTestId("roster-potential-column")).toBeNull()
     await user.click(screen.getByTestId("roster-potential-map-trigger"))
-    const battles = await screen.findByTestId("roster-potential-battles")
-    expect(within(battles).getAllByRole("listitem")[0]).toHaveTextContent(
-      /^Battle 1/
-    )
+    const sheet = await screen.findByTestId("roster-potential-battles-sheet")
+    const rows = within(sheet).getAllByRole("row")
+    // A header row, then one row per battle: its number, points and six state cells.
+    expect(within(rows[1]!).getAllByRole("cell")).toHaveLength(8)
+    expect(within(rows[1]!).getAllByRole("cell")[0]).toHaveTextContent("1")
   })
 
   it("keeps the how-points disclosure collapsed until opened", async () => {

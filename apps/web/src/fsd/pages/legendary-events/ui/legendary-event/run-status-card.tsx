@@ -19,6 +19,8 @@ import {
 } from "@/shared/lib"
 import { IconLine, PageSection } from "@/shared/ui"
 
+import { EstimatesDisclaimer } from "./estimates-disclaimer"
+
 import type {
   RewardOutlookViewModel,
   RunInputsViewModel,
@@ -154,6 +156,7 @@ export function RunStatusCard({
   return (
     // The heading sits above the card, as every section's does (LE audit 2, X3).
     <PageSection
+      hint={<EstimatesDisclaimer />}
       actions={
         runInputs.enabled || onGoToRun ? (
           <div className="flex flex-wrap items-center justify-end gap-2">

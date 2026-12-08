@@ -5,6 +5,7 @@ import { utharEvent } from "@/test/fixtures/legendary-events"
 import type { LegendaryEventProgress } from "@/entities/legendary-event"
 
 import {
+  masterTableFilterCount,
   estimatedAvailability,
   eventsWithoutTeams,
   masterTableEventInputs,
@@ -317,5 +318,34 @@ describe("eventsWithoutTeams", () => {
     expect(
       eventsWithoutTeams({ eventIds, plans: undefined, unitSet: "inTeams" })
     ).toEqual([])
+  })
+})
+
+describe("masterTableFilterCount", () => {
+  const picker = [
+    { id: "a", archived: false },
+    { id: "b", archived: false },
+    { id: "c", archived: true },
+  ] as unknown as Parameters<typeof masterTableFilterCount>[1]
+
+  it("counts a unit set other than All and an event selection other than the default", () => {
+    expect(
+      masterTableFilterCount(
+        { unitSet: "all", selectedEventIds: ["a", "b"] },
+        picker
+      )
+    ).toBe(0)
+    expect(
+      masterTableFilterCount(
+        { unitSet: "all", selectedEventIds: ["a"] },
+        picker
+      )
+    ).toBe(1)
+    expect(
+      masterTableFilterCount(
+        { unitSet: "unlocked", selectedEventIds: ["a", "b", "c"] },
+        picker
+      )
+    ).toBe(2)
   })
 })

@@ -1,9 +1,12 @@
 import { useTranslation } from "react-i18next"
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@workspace/ui/components/popover"
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import {
   Tooltip,
@@ -14,7 +17,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
 import { useObjectiveLabel } from "@/entities/legendary-event"
-import { ObjectiveIcon } from "@/shared/ui"
+import { DetailsSheet, ObjectiveIcon } from "@/shared/ui"
 import type {
   LegendaryEventLane,
   PotentialCellState,
@@ -46,7 +49,7 @@ const CELL_CLASS: Record<PotentialCellState, string> = {
  * A lane's roster potential map (spec: potential mini map): one column per battle, defeat-all
  * then the five objectives as rows, with the summary lines above and the legend below. A column's
  * label (battle, points, each row's state) shows as a tooltip on desktop; on a phone the whole map
- * is one tap target whose popover lists every battle's label.
+ * is one tap target whose bottom sheet lists every battle in a table.
  */
 export function RosterPotentialMap({
   lane,
@@ -93,9 +96,12 @@ export function RosterPotentialMap({
         </div>
         {isMobile ? (
           // Columns are 17px wide on a phone, too narrow to tap one by one (LE audit 2, X5): the
-          // whole map is one button whose popover lists every battle.
-          <Popover>
-            <PopoverTrigger asChild>
+          // whole map is one button that opens every battle in a content-height bottom sheet
+          // (ui-style-guide rule 8: a phone's details go in a sheet, not a scrolling popover).
+          <DetailsSheet
+            testId="roster-potential-battles-sheet"
+            title={t("laneOverview.potential.title")}
+            trigger={
               <Pressable
                 aria-label={t("laneOverview.potential.showBattles")}
                 className="flex min-w-0 flex-1 rounded-sm"
@@ -113,18 +119,14 @@ export function RosterPotentialMap({
                   ))}
                 </ol>
               </Pressable>
-            </PopoverTrigger>
-            <PopoverContent className="max-h-80 overflow-y-auto">
-              <ol
-                className="flex flex-col gap-1 text-sm"
-                data-testid="roster-potential-battles"
-              >
-                {view.cells.map((cells, battle) => (
-                  <li key={battle}>{labelOf(cells, battle)}</li>
-                ))}
-              </ol>
-            </PopoverContent>
-          </Popover>
+            }
+          >
+            <PotentialBattlesTable
+              cells={view.cells}
+              columns={columns}
+              lane={lane}
+            />
+          </DetailsSheet>
         ) : (
           <ol
             aria-label={t("laneOverview.potential.title")}
@@ -177,6 +179,64 @@ export function RosterPotentialMap({
         ))}
       </ul>
     </div>
+  )
+}
+
+/** Every battle as a table row: its number, points and one state swatch per objective row, with
+ *  the state as text for screen readers. */
+function PotentialBattlesTable({
+  lane,
+  cells,
+  columns,
+}: {
+  lane: LegendaryEventLane
+  cells: readonly (readonly PotentialCellState[])[]
+  columns: ReturnType<typeof useProgressColumns>
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  return (
+    <Table data-testid="roster-potential-battles">
+      <TableHeader>
+        <TableRow>
+          <TableHead>{t("progress.battle")}</TableHead>
+          <TableHead className="text-right">{t("progress.points")}</TableHead>
+          {columns.map((column, row) => (
+            <TableHead className="px-1 text-center" key={row}>
+              <ObjectiveIcon className="mx-auto" icon={column.icon} />
+              <span className="sr-only">{column.label}</span>
+            </TableHead>
+          ))}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {cells.map((states, battle) => (
+          <TableRow data-battle={battle + 1} key={battle}>
+            <TableCell className="tabular-nums">{battle + 1}</TableCell>
+            <TableCell className="text-right tabular-nums">
+              {lane.battlesPoints[battle] ?? 0}
+            </TableCell>
+            {states.map((state, row) => (
+              <TableCell className="px-1" key={row}>
+                <span
+                  aria-hidden
+                  className={cn(
+                    "mx-auto block size-4 rounded-xs",
+                    CELL_CLASS[state]
+                  )}
+                  data-state={state}
+                />
+                <span className="sr-only">
+                  {t("laneOverview.potential.cellLabel", {
+                    row: columns[row]?.label ?? "",
+                    state: t(`laneOverview.potential.states.${state}`),
+                  })}
+                </span>
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   )
 }
 

@@ -138,7 +138,10 @@ One row directly under the header, three fixed slots, left to right:
   what is missing and offers the action that fills it ("Create goal") unless
   the toolbar already has it; `variant="no-match"` offers "Clear filters", or
   "Clear search" when only the search is set. No bare grey line, no card with a
-  title and no action.
+  title and no action. One exception to "unless the toolbar already has it":
+  a tab whose whole content comes from a page action above the tabs (the LE
+  Plan tab and "Plan this event") repeats that action in its empty state, since
+  the tab is where the player looks for it.
 - Filters go through the shared `FiltersControl` (`@/shared/ui`): the
   "Filters" button with the active count as a badge, and its panel.
   `size="compact"` is a `w-80` popover on desktop, for a short list that fits

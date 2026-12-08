@@ -25,6 +25,7 @@ import type {
   WhatIfViewModel,
 } from "../../../model/legendary-event/what-if.view-model"
 import { WhatIfPanel } from "./what-if-panel"
+import { EstimatesDisclaimer } from "../estimates-disclaimer"
 
 /** On desktop the shown lanes sit side by side, as the Event board's columns do. */
 const LANE_GRID: Record<number, string> = {
@@ -87,6 +88,7 @@ export function ProgressSection({
             {t("progress.title")}
           </h2>
           {/* The marks legend behind an info button on both forms (audit E15). */}
+          <EstimatesDisclaimer />
           {editable ? <MarksLegend /> : null}
         </span>
         <div className="flex flex-wrap items-center gap-4">

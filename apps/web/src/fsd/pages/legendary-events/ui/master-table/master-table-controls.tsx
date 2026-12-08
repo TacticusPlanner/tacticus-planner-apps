@@ -29,6 +29,7 @@ import {
 } from "@/shared/ui"
 
 import {
+  masterTableFilterCount,
   POINTS_MODES,
   UNIT_SETS,
 } from "../../model/master-table/master-table.view-model"
@@ -49,6 +50,8 @@ export interface MasterTableControlsProps {
   estimated: EstimatedAvailability
   onEventsChange: (eventIds: string[]) => void
   onUnitSetChange: (unitSet: MasterTableUnitSet) => void
+  /** Clear filters: the unit set back to All and the events back to the default selection. */
+  onClearFilters: () => void
   onPointsChange: (points: MasterTablePointsMode) => void
   onSortChange: (eventId: string | null) => void
   onQueryChange: (query: string) => void
@@ -71,8 +74,8 @@ export function MasterTableControls(props: MasterTableControlsProps) {
           {/* Units and Events sit in Filters, so the phone toolbar is one row (LE audit 2, M1),
               with the Events list labelled (M2) and Units in the leaderboard's words (X4). */}
           <FiltersControl
-            count={props.state.unitSet === "all" ? 0 : 1}
-            onClear={() => props.onUnitSetChange("all")}
+            count={masterTableFilterCount(props.state, props.pickerEvents)}
+            onClear={props.onClearFilters}
             size="form"
             testId="master-table-filters"
           >

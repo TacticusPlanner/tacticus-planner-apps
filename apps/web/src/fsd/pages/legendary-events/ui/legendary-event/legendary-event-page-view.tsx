@@ -28,7 +28,6 @@ import { useUnitName } from "@/shared/unit-name"
 
 import { BattleInfoHost } from "./battles/battle-info-host"
 import { firstOpenBattleIndex } from "../../model/legendary-event/battles/battle-info-target"
-import { EstimatesDisclaimer } from "./estimates-disclaimer"
 import { HowPointsDisclosure, LaneOverviewFigures } from "./lane-overview"
 import { LeaderboardSection } from "./leaderboard/leaderboard-section"
 import type {
@@ -141,7 +140,6 @@ function LegendaryEventPageBody({
     >
       <ActionRow {...props} />
       <LegendaryEventTabs
-        addon={<EstimatesDisclaimer />}
         isMobile={isMobile}
         lifecycle={props.lifecycle.state}
         onSelectTab={props.onSelectTab}
