@@ -13,6 +13,7 @@ import {
   battleDrop,
   battleNode,
   campaignPath,
+  visibleEnemies,
 } from "../../model/campaigns/campaign-library"
 
 /**
@@ -35,12 +36,14 @@ export function CampaignBattleRow({
   const node = battleNode(battle)
   const drop = battleDrop(battle)
   const dropDisplay = drop ? rewards.reward(drop.id) : undefined
+  const { shown: shownEnemies, hidden: hiddenEnemies } = visibleEnemies(
+    battle.detailedEnemyTypes
+  )
 
   return (
     <Link
       aria-haspopup="dialog"
       className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border interactive-surface p-3"
-      data-testid={`campaign-battle-${battle.id}`}
       preventScrollReset
       replace
       to={campaignPath(slug, battle.id)}
@@ -69,9 +72,12 @@ export function CampaignBattleRow({
               {drop.chance === undefined ? null : (
                 <span className="text-muted-foreground">
                   {" "}
-                  {t("campaigns.dropChance", {
-                    percent: percent.format(drop.chance),
-                  })}
+                  {t(
+                    drop.amount
+                      ? "campaigns.dropExtraChance"
+                      : "campaigns.dropChance",
+                    { percent: percent.format(drop.chance) }
+                  )}
                 </span>
               )}
             </span>
@@ -109,7 +115,7 @@ export function CampaignBattleRow({
         })}
         className="flex flex-wrap items-center gap-2"
       >
-        {battle.detailedEnemyTypes.map((enemy, index) => (
+        {shownEnemies.map((enemy, index) => (
           <li
             className="inline-flex items-center gap-1"
             // The same NPC can appear twice at different ranks.
@@ -127,6 +133,15 @@ export function CampaignBattleRow({
             ) : null}
           </li>
         ))}
+        {hiddenEnemies > 0 ? (
+          // Plain text: the row is a link, the list's label gives the total and the dialog lists all.
+          <li className="text-xs font-semibold text-muted-foreground tabular-nums">
+            {t("campaigns.moreEnemies", {
+              count: hiddenEnemies,
+              formatted: number.format(hiddenEnemies),
+            })}
+          </li>
+        ) : null}
       </ul>
     </Link>
   )

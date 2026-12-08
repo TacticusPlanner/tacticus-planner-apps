@@ -111,7 +111,9 @@ describe("CampaignsPage", () => {
 
   it("lists the campaigns, then the campaign events, each linking to its page", async () => {
     await renderPage("/library/campaigns")
-    const campaigns = await screen.findByRole("region", { name: "Campaigns" })
+    const campaigns = await screen.findByRole("region", {
+      name: "Standing campaigns",
+    })
     expect(
       within(campaigns)
         .getAllByRole("link")
@@ -133,13 +135,14 @@ describe("CampaignsPage", () => {
     const user = userEvent.setup()
     await renderPage("/library/campaigns/campaign1")
     const battles = await screen.findByRole("region", { name: "Battles" })
-    const first = within(battles).getByTestId("campaign-battle-I01")
+    const links = within(battles).getAllByRole("link")
+    const first = links[0] as HTMLElement
+    const second = links[1] as HTMLElement
     expect(first).toHaveTextContent("Battle 1")
     expect(first).toHaveTextContent("15")
-    expect(first).toHaveTextContent("Enemy power 1,234")
-    expect(
-      within(battles).getByTestId("campaign-battle-I02")
-    ).toHaveTextContent("Gold only")
+    expect(first).toHaveTextContent("1,234 enemy power")
+    expect(second).toHaveTextContent("Battle 2")
+    expect(second).toHaveTextContent("Gold only")
     expect(screen.getByTestId("unit-nav-position")).toHaveTextContent("1 of 4")
 
     await user.click(first)

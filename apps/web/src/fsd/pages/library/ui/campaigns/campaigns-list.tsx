@@ -56,7 +56,6 @@ function CampaignCard({ entry }: { entry: CampaignLibraryEntry }) {
   return (
     <Link
       className="flex items-center gap-3 rounded-lg border interactive-surface p-3"
-      data-testid={`campaign-card-${entry.slug}`}
       to={campaignPath(entry.slug)}
     >
       {entry.icon ? <CampaignIcon src={entry.icon} /> : null}

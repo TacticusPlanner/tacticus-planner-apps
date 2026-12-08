@@ -2,12 +2,13 @@ import { Navigate, useParams } from "react-router"
 import { useTranslation } from "react-i18next"
 
 import { useTourPageSteps } from "@/shared/tour"
-import { EmptyState, LocalReadFailure, PageLoading } from "@/shared/ui"
+import { EmptyState, LocalReadFailure } from "@/shared/ui"
 
 import { useCampaignLibrary } from "../../model/campaigns/use-campaign-library"
 import { CAMPAIGNS_PATH } from "../../model/campaigns/campaign-library"
 import { CampaignDetailPage } from "./campaign-detail-page"
 import { CampaignsList } from "./campaigns-list"
+import { CampaignsSkeleton } from "./campaigns-skeleton"
 import { useCampaignsTutorial } from "./campaigns.tutorial"
 
 /**
@@ -23,9 +24,9 @@ export function CampaignsPage() {
 
   if (read.status === "loading") {
     return (
-      <PageLoading
+      <CampaignsSkeleton
+        detail={Boolean(entityId)}
         label={t("campaigns.loading")}
-        testId="campaigns-library-loading"
       />
     )
   }

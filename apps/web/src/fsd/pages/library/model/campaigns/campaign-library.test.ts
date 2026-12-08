@@ -10,6 +10,7 @@ import {
   buildCampaignLibrary,
   campaignPath,
   listCampaigns,
+  visibleEnemies,
 } from "./campaign-library"
 
 const definition = (
@@ -152,6 +153,37 @@ describe("battleDrop", () => {
     ).toEqual({ id: "upgHpC013", chance: 0.928 })
   })
 
+  it("shows an Elite battle's guaranteed item with the chance of one more", () => {
+    expect(
+      battleDrop(
+        battle("FoCE01", "elite2", "Elite", 0, {
+          rewards: {
+            guaranteed: [
+              { id: "gold", min: 60, max: 99 },
+              { id: "upgDmgU003", min: 1, max: 1 },
+            ],
+            potential: [
+              {
+                id: "upgDmgU003",
+                chanceId: null,
+                rewardKind: "upgradeUncommon",
+                numerator: 1,
+                denominator: 3,
+                effectiveRate: 0.333,
+              },
+            ],
+            medals: [],
+            milestones: [],
+          },
+        })
+      )
+    ).toEqual({
+      id: "upgDmgU003",
+      amount: { min: 1, max: 1 },
+      chance: 0.333,
+    })
+  })
+
   it("falls back to a guaranteed reward that isn't gold, with its amount", () => {
     expect(
       battleDrop(
@@ -202,5 +234,21 @@ describe("listCampaigns", () => {
       { slug: "eventCampaign6-standard", section: "events", hasIcon: true },
       { slug: "eventCampaign6-extremis", section: "events", hasIcon: true },
     ])
+  })
+})
+
+describe("visibleEnemies", () => {
+  it("shows every enemy type up to one over the limit", () => {
+    expect(visibleEnemies(["a", "b", "c", "d"])).toEqual({
+      shown: ["a", "b", "c", "d"],
+      hidden: 0,
+    })
+  })
+
+  it("shows the first 3 and counts the rest", () => {
+    expect(visibleEnemies(["a", "b", "c", "d", "e", "f"])).toEqual({
+      shown: ["a", "b", "c"],
+      hidden: 3,
+    })
   })
 })

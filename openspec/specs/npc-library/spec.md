@@ -503,7 +503,8 @@ Each row SHALL show:
    `/library/campaigns/{groupId}`, Campaign Event to its Library campaign page on the tier the NPC fights in
    (`/library/campaigns/{groupId}-standard`, or `-extremis` when it fights only in Extremis), Legendary Event to `/legendary-events/{groupId}`, Incursion to
    `/my-game/incursions/{groupId}`, Guild Raid to `/library/raid-bosses/{groupId}`, Onslaught to
-   `/my-game/onslaught`. Quest Event and Survival rows SHALL NOT link: no page lists a past or future quest
+   `/my-game/onslaught`. A Campaign or Campaign Event row SHALL link only when the Campaigns Library can name that
+   campaign, since its page would otherwise return to the list. Quest Event and Survival rows SHALL NOT link: no page lists a past or future quest
    or a Survival season. A link to a sign-in-protected page SHALL follow that route's existing sign-in behavior.
 
 5. **An expandable list of its locations**. Opening a row SHALL list its places, one per battle (Campaign,

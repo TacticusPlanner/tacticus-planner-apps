@@ -38,23 +38,15 @@ import { encounterGroupIcon } from "../../model/npcs/encounter-group-icon"
 import { useIncursionTierNames } from "../../model/npcs/use-incursion-tier-names"
 import type { NpcsPageViewProps } from "../../model/npcs/npcs-page.view-model"
 import { encounterTiming } from "../../model/encounter-timing"
-import { campaignPath } from "../../model/campaigns/campaign-library"
+import { campaignEncounterPath } from "../../model/campaigns/campaign-encounter-path"
 import type { EncounterTiming } from "../../model/encounter-timing"
 
 // Where a group links to, when the planner has a page for it (spec: Quest Event and Survival have none).
 const LINKS: Partial<
-  Record<NpcEncounterSource, (encounter: NpcEncounter) => string>
+  Record<NpcEncounterSource, (encounter: NpcEncounter) => string | undefined>
 > = {
-  campaign: ({ groupId }) => campaignPath(groupId),
-  // The event's tier the NPC fights in: Standard when it is in both.
-  campaignEvent: ({ groupId, battles }) => {
-    const tracks = new Set(battles.map((battle) => battle.track))
-    const track =
-      tracks.has("Standard") || !tracks.has("Extremis")
-        ? "standard"
-        : "extremis"
-    return campaignPath(`${groupId}-${track}`)
-  },
+  campaign: campaignEncounterPath,
+  campaignEvent: campaignEncounterPath,
   legendaryEvent: ({ groupId }) => `/legendary-events/${groupId}`,
   incursion: ({ groupId }) => `/my-game/incursions/${groupId}`,
   guildRaid: ({ groupId }) => `/library/raid-bosses/${groupId}`,

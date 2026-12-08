@@ -38,7 +38,8 @@ export interface CampaignLibraryEntry {
 /** A battle's drop as its row shows it: the item it can drop, else its first reward that isn't gold. */
 export interface CampaignBattleDrop {
   id: string
-  /** The chance it drops, 0–1, for a drop that isn't guaranteed. */
+  /** The chance it drops, 0–1, for a drop that isn't guaranteed; with `amount`, the chance of one
+   *  more on top of the guaranteed amount (Elite battles list the item in both). */
   chance?: number
   /** How many a guaranteed reward gives ("15" shards). */
   amount?: { min: number; max: number }
@@ -157,20 +158,47 @@ export function battleNode(
 export function battleDrop(
   battle: Pick<CampaignBattleStorageModel, "rewards">
 ): CampaignBattleDrop | undefined {
-  const potential = battle.rewards.potential[0]
-  if (potential) {
-    return {
-      id: potential.id,
-      chance: potential.effectiveRate ?? undefined,
-    }
-  }
-  const guaranteed = battle.rewards.guaranteed.find(
+  const guaranteedRewards = battle.rewards.guaranteed.filter(
     (reward) => reward.id !== "gold"
   )
+  const potential = battle.rewards.potential[0]
+  if (potential) {
+    const chance = potential.effectiveRate ?? undefined
+    // An Elite battle guarantees the item and can drop one more: show both, not just the chance.
+    const guaranteed = guaranteedRewards.find(
+      (reward) => reward.id === potential.id
+    )
+    return guaranteed
+      ? {
+          id: potential.id,
+          amount: { min: guaranteed.min, max: guaranteed.max },
+          chance,
+        }
+      : { id: potential.id, chance }
+  }
+  const guaranteed = guaranteedRewards[0]
   return guaranteed
     ? {
         id: guaranteed.id,
         amount: { min: guaranteed.min, max: guaranteed.max },
       }
     : undefined
+}
+
+/** A battle row shows this many enemy types, then a "+N" count. */
+const ENEMIES_SHOWN = 3
+
+/**
+ * The enemy types a battle row shows and how many it leaves to a "+N" count: the first 3, or all of
+ * them when only one more would be hidden (a "+1" takes the place of the portrait it stands for).
+ */
+export function visibleEnemies<T>(enemies: readonly T[]): {
+  shown: readonly T[]
+  hidden: number
+} {
+  if (enemies.length <= ENEMIES_SHOWN + 1) return { shown: enemies, hidden: 0 }
+  return {
+    shown: enemies.slice(0, ENEMIES_SHOWN),
+    hidden: enemies.length - ENEMIES_SHOWN,
+  }
 }

@@ -37,7 +37,6 @@ export function CampaignDetailPage({
   const number = useNumberFormat()
   const labels = useCampaignLabels()
   const rewards = useEventRewardFormat()
-  const [search, setSearch] = useSearchParams()
   const name = labels.name(entry)
 
   const neighbours = unitNeighbours(
@@ -54,19 +53,6 @@ export function CampaignDetailPage({
         }
       : undefined
   }
-
-  const openBattle = entry.battles.find(
-    (battle) => battle.id === search.get(BATTLE_PARAM)
-  )
-  const closeBattle = () =>
-    setSearch(
-      (current) => {
-        const next = new URLSearchParams(current)
-        next.delete(BATTLE_PARAM)
-        return next
-      },
-      { replace: true, preventScrollReset: true }
-    )
 
   return (
     <div className="flex flex-col gap-6" data-testid="campaign-detail-page">
@@ -126,17 +112,41 @@ export function CampaignDetailPage({
           ))}
         </ul>
       </section>
-      <CampaignBattleDialog
-        onClose={closeBattle}
-        target={
-          openBattle
-            ? {
-                battleId: openBattle.id,
-                title: labels.battleTitle(entry, openBattle),
-              }
-            : null
-        }
-      />
+      <CampaignBattleDialogHost entry={entry} />
     </div>
+  )
+}
+
+/**
+ * The campaign battle dialog for the battle in `?battle=`. Only this reads the search params, so
+ * opening or closing a battle re-renders the dialog, not the page and its battle rows.
+ */
+function CampaignBattleDialogHost({ entry }: { entry: CampaignLibraryEntry }) {
+  const labels = useCampaignLabels()
+  const [search, setSearch] = useSearchParams()
+  const openBattle = entry.battles.find(
+    (battle) => battle.id === search.get(BATTLE_PARAM)
+  )
+  const closeBattle = () =>
+    setSearch(
+      (current) => {
+        const next = new URLSearchParams(current)
+        next.delete(BATTLE_PARAM)
+        return next
+      },
+      { replace: true, preventScrollReset: true }
+    )
+  return (
+    <CampaignBattleDialog
+      onClose={closeBattle}
+      target={
+        openBattle
+          ? {
+              battleId: openBattle.id,
+              title: labels.battleTitle(entry, openBattle),
+            }
+          : null
+      }
+    />
   )
 }

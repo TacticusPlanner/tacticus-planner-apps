@@ -390,7 +390,7 @@
     "loading": "Chargement des campagnes…",
     "unavailable": "Aucune campagne disponible pour l'instant.",
     "sections": {
-      "campaigns": "Campagnes",
+      "campaigns": "Campagnes permanentes",
       "events": "Événements de campagne"
     },
     "battleCount_one": "{{formatted}} combat",
@@ -399,14 +399,16 @@
     "battle": "Combat {{node}}",
     "dropAmount": "{{amount}} {{name}}",
     "dropChance": "({{percent}})",
+    "dropExtraChance": "(+{{percent}})",
     "noDrop": "Or uniquement",
     "energy_one": "{{formatted}} énergie",
     "energy_other": "{{formatted}} énergie",
     "slots_one": "{{formatted}} emplacement d'unité",
     "slots_other": "{{formatted}} emplacements d'unité",
-    "power": "Puissance ennemie {{power}}",
+    "power": "{{power}} de puissance ennemie",
     "enemies_one": "{{formatted}} ennemi",
     "enemies_other": "{{formatted}} ennemis",
+    "moreEnemies": "+{{formatted}}",
     "tour": {
       "steps": {
         "list": {

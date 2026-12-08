@@ -390,7 +390,7 @@
     "loading": "Kampagnen werden geladen…",
     "unavailable": "Noch keine Kampagnen verfügbar.",
     "sections": {
-      "campaigns": "Kampagnen",
+      "campaigns": "Dauerhafte Kampagnen",
       "events": "Kampagnen-Events"
     },
     "battleCount_one": "{{formatted}} Kampf",
@@ -399,14 +399,16 @@
     "battle": "Kampf {{node}}",
     "dropAmount": "{{amount}} {{name}}",
     "dropChance": "({{percent}})",
+    "dropExtraChance": "(+{{percent}})",
     "noDrop": "Nur Gold",
     "energy_one": "{{formatted}} Energie",
     "energy_other": "{{formatted}} Energie",
     "slots_one": "{{formatted}} Einheitenplatz",
     "slots_other": "{{formatted}} Einheitenplätze",
-    "power": "Gegnerstärke {{power}}",
+    "power": "{{power}} Gegnerstärke",
     "enemies_one": "{{formatted}} Gegner",
     "enemies_other": "{{formatted}} Gegner",
+    "moreEnemies": "+{{formatted}}",
     "tour": {
       "steps": {
         "list": {
