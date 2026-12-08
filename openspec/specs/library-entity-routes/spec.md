@@ -10,8 +10,8 @@ specific game entity without using query parameters as the entity identity.
 ### Requirement: Library exposes canonical collection and entity routes
 
 The application SHALL expose the public Library collections at
-`/library/characters`, `/library/machines-of-war`, `/library/npcs`, and
-`/library/raid-bosses`. Each collection SHALL accept a selected stable entity
+`/library/characters`, `/library/machines-of-war`, `/library/npcs`,
+`/library/campaigns` and `/library/raid-bosses`. Each collection SHALL accept a selected stable entity
 ID as its sole optional path segment, at
 `/{collection}/{entityId}`. The former `/lookup` paths and the `character`
 query parameter SHALL NOT be supported as canonical Library URLs.
@@ -25,7 +25,7 @@ query parameter SHALL NOT be supported as canonical Library URLs.
 #### Scenario: Each supported collection accepts an entity ID
 
 - **WHEN** a user opens a valid entity URL under Characters, Machines of War,
-  NPCs, or Raid Bosses
+  NPCs, Campaigns, or Raid Bosses
 - **THEN** the corresponding Library view opens with the entity identified by
   that path segment selected
 

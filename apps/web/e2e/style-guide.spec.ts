@@ -43,6 +43,7 @@ const ROUTES = [
   "/library/characters",
   "/library/machines-of-war",
   "/library/npcs",
+  "/library/campaigns",
   "/library/raid-bosses",
   "/library/shops",
   "/library/characters/ultraTigurius",

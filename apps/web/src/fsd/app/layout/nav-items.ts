@@ -39,6 +39,7 @@ type NavLabelKey =
   | "library:collections.characters.label"
   | "library:collections.machinesOfWar.label"
   | "library:collections.npcs.label"
+  | "library:collections.campaigns.label"
   | "library:collections.raidBosses.label"
   | "library:collections.shops.label"
   | "goals.tabs.overview"
@@ -89,6 +90,7 @@ type NavDescriptionKey =
       | "library:collections.characters.label"
       | "library:collections.machinesOfWar.label"
       | "library:collections.npcs.label"
+      | "library:collections.campaigns.label"
       | "library:collections.raidBosses.label"
       | "library:collections.shops.label"
       | "gameUi:inventory.title"
@@ -100,6 +102,7 @@ type NavDescriptionKey =
   | "library:collections.characters.description"
   | "library:collections.machinesOfWar.description"
   | "library:collections.npcs.description"
+  | "library:collections.campaigns.description"
   | "library:collections.raidBosses.description"
   | "library:collections.items.description"
   | "library:collections.shops.description"
@@ -519,6 +522,13 @@ export const navItems: NavItem[] = [
         artSrc: gameMenuIcon("miniboss"),
         labelKey: "library:collections.npcs.label",
         descriptionKey: "library:collections.npcs.description",
+      },
+      {
+        path: "/library/campaigns",
+        keywords: ["campaign", "battles", "nodes", "enemies"],
+        artSrc: gameMenuIcon("battle"),
+        labelKey: "library:collections.campaigns.label",
+        descriptionKey: "library:collections.campaigns.description",
       },
       {
         path: "/library/raid-bosses",

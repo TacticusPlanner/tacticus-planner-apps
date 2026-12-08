@@ -15,6 +15,8 @@ import {
   portraitVariationOf,
 } from "@/entities/npc"
 import { unitDisplayName } from "@/entities/raid-boss"
+import { campaignPath, listCampaigns } from "@/pages/library"
+import { useCampaignDisplay } from "@/shared/lib"
 import { useCatalogDataset, firstRecord } from "@/shared/local-data"
 
 import { itemSearchPath, upgradeSearchPath } from "./entity-search"
@@ -38,7 +40,7 @@ const PLACEHOLDER_UPGRADE_LABEL = "Coming soon"
 /**
  * Every game entity navigation search can open, built from the synced catalog: characters,
  * Machines of War, NPCs (one per name, as the NPC Library lists them), guild raid bosses and primes,
- * items, when `withLegendaryEvents` Legendary Events, and when `withInventory` upgrade materials.
+ * campaigns (one per tier, as the Campaigns Library lists them), items, when `withLegendaryEvents` Legendary Events, and when `withInventory` upgrade materials.
  * An item opens My game › Items searched for it when `withMyItems` (signed in), else Library ›
  * Items; a material opens My game › Inventory › Upgrades searched for it. A dataset that has not
  * synced yet adds nothing.
@@ -53,11 +55,18 @@ export function useEntitySearchIndex({
   withInventory?: boolean
 }): SearchEntity[] {
   const { t } = useTranslation(NAME_NAMESPACES, { useSuspense: false })
+  // Campaign names are composed from the `campaigns` namespace, which has no catalog fallback, so
+  // campaigns join the index once it has loaded.
+  const campaignDisplay = useCampaignDisplay({ useSuspense: false })
+  const campaignLabel = campaignDisplay.ready
+    ? campaignDisplay.fullLabel
+    : undefined
   const characters = useCatalogDataset("characters")
   const mows = useCatalogDataset("mows")
   const npcs = useCatalogDataset("npcs")
   const raidBosses = useCatalogDataset("raid-bosses", firstRecord)
   const lres = useCatalogDataset("lres")
+  const campaigns = useCatalogDataset("campaign-definitions")
   const equipment = useCatalogDataset("equipment")
   const upgrades = useCatalogDataset("upgrades")
 
@@ -67,6 +76,8 @@ export function useEntitySearchIndex({
   const npcRecords = npcs.status === "ready" ? npcs.data : undefined
   const bossPayload =
     raidBosses.status === "ready" ? raidBosses.data : undefined
+  const campaignRecords =
+    campaigns.status === "ready" ? campaigns.data : undefined
   const lreRecords =
     withLegendaryEvents && lres.status === "ready" ? lres.data : undefined
   const itemRecords = equipment.status === "ready" ? equipment.data : undefined
@@ -136,6 +147,18 @@ export function useEntitySearchIndex({
         iconSrc: raidBossPortrait(unit.unitSetId),
       })
     }
+    if (campaignLabel) {
+      for (const campaign of listCampaigns(campaignRecords ?? [])) {
+        entities.push({
+          kind: "campaigns",
+          id: campaign.slug,
+          name: campaignLabel(campaign.descriptor),
+          searchNames: [],
+          to: campaignPath(campaign.slug),
+          iconSrc: campaign.icon,
+        })
+      }
+    }
     for (const record of lreRecords ?? []) {
       entities.push({
         kind: "legendaryEvents",
@@ -188,6 +211,8 @@ export function useEntitySearchIndex({
     mowRecords,
     npcRecords,
     bossPayload,
+    campaignLabel,
+    campaignRecords,
     lreRecords,
     itemRecords,
     upgradeRecords,

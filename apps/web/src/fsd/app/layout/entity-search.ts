@@ -8,6 +8,7 @@ const ENTITY_KINDS = [
   "mows",
   "npcs",
   "raidBosses",
+  "campaigns",
   "legendaryEvents",
   "items",
   "upgrades",
@@ -15,8 +16,8 @@ const ENTITY_KINDS = [
 
 export type EntityKind = (typeof ENTITY_KINDS)[number]
 
-/** One game entity navigation search can open: a unit, NPC, raid boss, Legendary Event, item or
- *  upgrade material. */
+/** One game entity navigation search can open: a unit, NPC, raid boss, campaign, Legendary Event,
+ *  item or upgrade material. */
 export interface SearchEntity {
   kind: EntityKind
   id: string

@@ -1,0 +1,169 @@
+import userEvent from "@testing-library/user-event"
+import { useLocation } from "react-router"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import { render, screen, within } from "@/test/render"
+import { seedGameCatalog } from "@/test/seed"
+import { setViewportWidth } from "@/test/viewport"
+
+import { CampaignsPage } from "./campaigns-page"
+
+vi.mock("@/shared/tour", () => ({ useTourPageSteps: () => {} }))
+
+function Location() {
+  const location = useLocation()
+  return (
+    <output data-testid="location">{`${location.pathname}${location.search}`}</output>
+  )
+}
+
+const definition = (groupId: string, types: string[], releaseType: string) => ({
+  groupId,
+  faction: "Ultramarines",
+  releaseType,
+  coreCharacters: [],
+  types,
+  battleIds: [],
+  requiredCampaignGroupId: null,
+})
+
+const battle = (
+  id: string,
+  campaignGroupId: string,
+  type: string,
+  battleIndex: number,
+  overrides: Record<string, unknown> = {}
+) => ({
+  id,
+  campaignGroupId,
+  type,
+  challenge: false,
+  energyCost: 6,
+  nodeNumber: battleIndex + 1,
+  battleIndex,
+  slots: 5,
+  dailyAttempts: 10,
+  rewards: {
+    guaranteed: [{ id: "gold", min: 40, max: 66 }],
+    potential: [],
+    medals: [],
+    milestones: [],
+  },
+  enemyPower: 1234,
+  alliesAlliance: "Imperial",
+  alliesFactions: ["Ultramarines"],
+  enemiesAlliances: ["Chaos"],
+  enemiesFactions: ["BlackLegion"],
+  enemiesTotal: 3,
+  enemiesTypes: ["Traitor Guardsman"],
+  detailedEnemyTypes: [
+    {
+      id: "blackNpc3TraitorGuardsman",
+      name: "Traitor Guardsman",
+      count: 3,
+      stars: 2,
+      rank: "Iron1",
+    },
+  ],
+  lightningVictoryTurns: null,
+  ...overrides,
+})
+
+async function renderPage(entry: string) {
+  await seedGameCatalog({
+    "campaign-definitions": [
+      definition("campaign1", ["Standard"], "standard"),
+      definition("elite1", ["Elite"], "standard"),
+      definition("eventCampaign4", ["Standard", "Extremis"], "event"),
+    ],
+    "campaign-battles": [
+      battle("I01", "campaign1", "Standard", 0, {
+        rewards: {
+          guaranteed: [
+            { id: "gold", min: 40, max: 66 },
+            { id: "shards_ultraInceptorSgt", min: 15, max: 15 },
+          ],
+          potential: [],
+          medals: [],
+          milestones: [],
+        },
+      }),
+      battle("I02", "campaign1", "Standard", 1),
+      battle("IE01", "elite1", "Elite", 0),
+      battle("DGS01", "eventCampaign4", "Standard", 0),
+      battle("DGE01", "eventCampaign4", "Extremis", 0),
+    ],
+    npcs: [],
+  })
+  return render(
+    <>
+      <CampaignsPage />
+      <Location />
+    </>,
+    { route: "/library/campaigns/:entityId?", initialEntries: [entry] }
+  )
+}
+
+describe("CampaignsPage", () => {
+  beforeEach(() => {
+    setViewportWidth(1280)
+  })
+
+  it("lists the campaigns, then the campaign events, each linking to its page", async () => {
+    await renderPage("/library/campaigns")
+    const campaigns = await screen.findByRole("region", {
+      name: "Standing campaigns",
+    })
+    expect(
+      within(campaigns)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href"))
+    ).toEqual(["/library/campaigns/campaign1", "/library/campaigns/elite1"])
+    expect(within(campaigns).getByText("2 battles")).toBeInTheDocument()
+    const events = screen.getByRole("region", { name: "Campaign events" })
+    expect(
+      within(events)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href"))
+    ).toEqual([
+      "/library/campaigns/eventCampaign4-standard",
+      "/library/campaigns/eventCampaign4-extremis",
+    ])
+  })
+
+  it("shows a campaign's battles and opens one in the battle dialog", async () => {
+    const user = userEvent.setup()
+    await renderPage("/library/campaigns/campaign1")
+    const battles = await screen.findByRole("region", { name: "Battles" })
+    const links = within(battles).getAllByRole("link")
+    const first = links[0] as HTMLElement
+    const second = links[1] as HTMLElement
+    expect(first).toHaveTextContent("Battle 1")
+    expect(first).toHaveTextContent("15")
+    expect(first).toHaveTextContent("1,234 enemy power")
+    expect(second).toHaveTextContent("Battle 2")
+    expect(second).toHaveTextContent("Gold only")
+    expect(screen.getByTestId("unit-nav-position")).toHaveTextContent("1 of 4")
+
+    await user.click(first)
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/library/campaigns/campaign1?battle=I01"
+    )
+    const dialog = await screen.findByRole("dialog")
+    expect(dialog).toHaveTextContent("Indomitus")
+    expect(await within(dialog).findByText("Enemies")).toBeInTheDocument()
+
+    await user.keyboard("{Escape}")
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      /^\/library\/campaigns\/campaign1$/
+    )
+  })
+
+  it("goes back to the list for a campaign the catalog doesn't have", async () => {
+    await renderPage("/library/campaigns/campaign9")
+    expect(await screen.findByTestId("campaigns-list")).toBeInTheDocument()
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      /^\/library\/campaigns$/
+    )
+  })
+})

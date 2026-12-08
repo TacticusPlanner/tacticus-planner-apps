@@ -56,6 +56,11 @@ const loadShopsBrowsePage = () =>
     default: m.ShopsBrowsePage,
   }))
 const ShopsBrowsePage = lazy(loadShopsBrowsePage)
+const loadCampaignsPage = () =>
+  import("./ui/campaigns/campaigns-page").then((m) => ({
+    default: m.CampaignsPage,
+  }))
+const CampaignsPage = lazy(loadCampaignsPage)
 
 // Nested under "/library" вЂ” see app/routes.tsx, which owns the top-level path and the (unprotected)
 // layout element, and just splices this array in as `children`.
@@ -101,6 +106,12 @@ export const routes: RouteObject[] = [
     path: "npcs/:entityId?",
     element: <NpcsPage />,
     loader: preloadOnMatch(loadNpcsPage),
+  },
+  // One route for the list and a campaign's page, like NPCs.
+  {
+    path: "campaigns/:entityId?",
+    element: <CampaignsPage />,
+    loader: preloadOnMatch(loadCampaignsPage),
   },
   {
     path: "raid-bosses",

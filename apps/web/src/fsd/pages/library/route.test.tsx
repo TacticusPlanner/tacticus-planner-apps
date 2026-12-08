@@ -13,6 +13,7 @@ describe("Library routes", () => {
       "items",
       "items/:entityId",
       "npcs/:entityId?",
+      "campaigns/:entityId?",
       "raid-bosses",
       "raid-bosses/:entityId",
       "shops",

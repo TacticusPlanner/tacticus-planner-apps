@@ -1,7 +1,7 @@
 {
   "section": {
     "label": "Biblioteca",
-    "description": "Personajes, Máquinas de Guerra, objetos, PNJ, jefes de incursión de gremio y tiendas diarias."
+    "description": "Personajes, Máquinas de Guerra, objetos, PNJ, campañas, jefes de incursión de gremio y tiendas diarias."
   },
   "collections": {
     "characters": {
@@ -15,6 +15,10 @@
     "npcs": {
       "label": "PNJ",
       "description": "Detalles y estadísticas de PNJ."
+    },
+    "campaigns": {
+      "label": "Campañas",
+      "description": "Las batallas de cada campaña: botín, enemigos y sus estadísticas."
     },
     "raidBosses": {
       "label": "Jefes de incursión de gremio",
@@ -381,6 +385,46 @@
       "playable": "Personajes jugables"
     },
     "seeCharacter": "Ver personaje"
+  },
+  "campaigns": {
+    "loading": "Cargando campañas…",
+    "unavailable": "Todavía no hay campañas disponibles.",
+    "sections": {
+      "campaigns": "Campañas permanentes",
+      "events": "Eventos de campaña"
+    },
+    "battleCount_one": "{{formatted}} batalla",
+    "battleCount_other": "{{formatted}} batallas",
+    "battles": "Batallas",
+    "battle": "Batalla {{node}}",
+    "dropAmount": "{{amount}} {{name}}",
+    "dropChance": "({{percent}})",
+    "dropExtraChance": "(+{{percent}})",
+    "noDrop": "Solo oro",
+    "energy_one": "{{formatted}} de energía",
+    "energy_other": "{{formatted}} de energía",
+    "slots_one": "{{formatted}} espacio de unidad",
+    "slots_other": "{{formatted}} espacios de unidad",
+    "power": "{{power}} de poder enemigo",
+    "enemies_one": "{{formatted}} enemigo",
+    "enemies_other": "{{formatted}} enemigos",
+    "moreEnemies": "+{{formatted}}",
+    "tour": {
+      "steps": {
+        "list": {
+          "title": "Campañas",
+          "content": "Cada campaña y evento de campaña, en cada nivel. Abre una para ver sus batallas."
+        },
+        "header": {
+          "title": "Campaña",
+          "content": "Cuántas batallas tiene y las facciones que puedes desplegar en ella."
+        },
+        "battles": {
+          "title": "Batallas",
+          "content": "Lo que suelta cada batalla, su energía, espacios de unidad y poder enemigo, y los enemigos que la componen. Abre una batalla para ver el nivel y las estadísticas de cada enemigo."
+        }
+      }
+    }
   },
   "unit": {
     "nav": {

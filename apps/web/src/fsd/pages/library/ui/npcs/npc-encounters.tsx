@@ -38,18 +38,20 @@ import { encounterGroupIcon } from "../../model/npcs/encounter-group-icon"
 import { useIncursionTierNames } from "../../model/npcs/use-incursion-tier-names"
 import type { NpcsPageViewProps } from "../../model/npcs/npcs-page.view-model"
 import { encounterTiming } from "../../model/encounter-timing"
+import { campaignEncounterPath } from "../../model/campaigns/campaign-encounter-path"
 import type { EncounterTiming } from "../../model/encounter-timing"
 
 // Where a group links to, when the planner has a page for it (spec: Quest Event and Survival have none).
-const LINKS: Partial<Record<NpcEncounterSource, (groupId: string) => string>> =
-  {
-    campaign: () => "/my-game/campaigns",
-    campaignEvent: () => "/my-game/campaign-events",
-    legendaryEvent: (groupId) => `/legendary-events/${groupId}`,
-    incursion: (groupId) => `/my-game/incursions/${groupId}`,
-    guildRaid: (groupId) => `/library/raid-bosses/${groupId}`,
-    onslaught: () => "/my-game/onslaught",
-  }
+const LINKS: Partial<
+  Record<NpcEncounterSource, (encounter: NpcEncounter) => string | undefined>
+> = {
+  campaign: campaignEncounterPath,
+  campaignEvent: campaignEncounterPath,
+  legendaryEvent: ({ groupId }) => `/legendary-events/${groupId}`,
+  incursion: ({ groupId }) => `/my-game/incursions/${groupId}`,
+  guildRaid: ({ groupId }) => `/library/raid-bosses/${groupId}`,
+  onslaught: () => "/my-game/onslaught",
+}
 
 /** A sub-heading inside a row: an Incursion tier or an event track, with the places under it. */
 type PlaceGroup = {
@@ -603,7 +605,7 @@ function EncounterRow({
   const timing = text.timing(
     encounterTiming(encounter.source, encounter.groupId, calendar, nowMs)
   )
-  const href = LINKS[encounter.source]?.(encounter.groupId)
+  const href = LINKS[encounter.source]?.(encounter)
   const icon = encounterGroupIcon(encounter)
   const testId = `npc-encounter-${encounter.source}-${encounter.groupId}`
   const allPlaces = open ? encounterPlaces(encounter) : []
