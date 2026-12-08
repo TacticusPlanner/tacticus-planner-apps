@@ -56,7 +56,7 @@ const BATTLE_DIALOG_NAMESPACES = [
  */
 /** Previous / Next through the battles of the campaign the dialog was opened from, and where the
  *  open battle sits among them ("3 of 33"). A step is missing at the first or last battle. */
-export interface CampaignBattleNavigation {
+interface CampaignBattleNavigation {
   previousLabel: string
   nextLabel: string
   onPrevious?: () => void

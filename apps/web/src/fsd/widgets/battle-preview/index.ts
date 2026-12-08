@@ -13,7 +13,6 @@ export { BattleBoardPicture, BoardMap, type BoardBoss } from "./ui/board-map"
 export { useCampaignBattleDialog } from "./model/campaign-battle-dialog-store"
 export {
   CampaignBattleDialog,
-  type CampaignBattleNavigation,
   CampaignBattleDialogHost,
 } from "./ui/campaign-battle-dialog"
 export { EnemyList } from "./ui/enemy-list"
