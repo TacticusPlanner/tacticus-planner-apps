@@ -10,7 +10,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { useGoalLabels } from "@/features/legendary-event-goals"
 import type { GoalLabels } from "@/features/legendary-event-goals"
-import { EntityIcon } from "@/shared/ui"
+import { EntityIcon, RankBadge } from "@/shared/ui"
 
 import type { LegendaryEventRun, UpgradeStep } from "@/entities/legendary-event"
 
@@ -406,7 +406,13 @@ function RecommendationSteps({
           : null
   return (
     <>
-      <span className="text-sm">{labels.step(parts.main)}</span>
+      <span className="flex items-center gap-1.5 text-sm">
+        {/* The rank's icon before "Rank to Diamond III" (audit W10). */}
+        {parts.main.kind === "rank" ? (
+          <RankBadge rank={parts.main.rank} />
+        ) : null}
+        {labels.step(parts.main)}
+      </span>
       {first ? (
         <span
           className="text-xs text-muted-foreground"

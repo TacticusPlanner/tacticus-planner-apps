@@ -1,23 +1,27 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { ChevronDown } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
-import { Pressable } from "@workspace/ui/components/pressable"
 
 import { writeCounts } from "../../model/plan-wizard/plan-create"
 import type { PlanWrites } from "../../model/plan-wizard/plan-create"
 import { planSummaryFacts } from "../../model/plan-wizard/plan-summary.model"
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
 import { numberFormat } from "@/shared/lib"
+import {
+  ResponsiveDialog,
+  ResponsiveDialogBody,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+} from "@/shared/ui"
 
 /**
  * The plan summary on every step (spec: plan summary on every step): the target and its verdict,
  * the ceiling against the points needed (or the spare points), the goals to create and the team
  * changes. A Too ambitious target shows its warning here with Change target. On desktop it is a
  * panel (a rail from 1536px; below that a wrapping line above the content, so the target cards
- * get the width to sit in two rows at 1280×800); on mobile a one-line sticky
- * strip that expands on tap.
+ * get the width to sit in two rows at 1280×800); on mobile a button in the footer that
+ * opens it in a sheet (audit W1).
  */
 export function PlanSummary({
   draft,
@@ -66,9 +70,8 @@ export function PlanSummary({
       { points: number.format(facts.ceiling - facts.points) }
     )
   } else {
-    ceiling = t("planWizard.summary.ceiling", {
-      ceiling: number.format(facts.ceiling),
-      points: number.format(facts.points),
+    ceiling = t("planWizard.summary.short", {
+      points: number.format(facts.points - facts.ceiling),
     })
   }
   const best = draft.options.best
@@ -83,10 +86,14 @@ export function PlanSummary({
         {t("planWizard.summary.goals", { count: counts.goals })}
       </p>
       <p data-testid="plan-wizard-summary-teams">
-        {t("planWizard.summary.teams", {
-          created: number.format(created),
-          removed: number.format(removed),
-        })}
+        {[
+          t("planWizard.summary.teamsNew", { count: created }),
+          removed > 0
+            ? t("planWizard.summary.teamsRemoved", { count: removed })
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
       </p>
       {facts.tooAmbitious ? (
         <div
@@ -110,7 +117,8 @@ export function PlanSummary({
   const announcement = (
     <p
       aria-live="polite"
-      className={cn(!draft.movedToBest && "sr-only")}
+      // Read out only: the step shows "highest step within reach" once, under the cards (W6).
+      className="sr-only"
       data-testid="plan-wizard-summary-moved"
     >
       {draft.movedToBest ? best : ""}
@@ -118,37 +126,56 @@ export function PlanSummary({
   )
 
   if (mobile) {
+    // Phones: the summary opens from a button in the wizard's footer (audit W1); a Too ambitious
+    // target turns the button red, and the sheet carries the warning with Change target.
     return (
-      <aside
-        aria-label={t("planWizard.summary.label")}
-        className="sticky top-0 z-10 -mx-4 flex flex-col gap-1 border-b bg-background px-4 py-2 text-sm"
-        data-testid="plan-wizard-summary"
-      >
-        <Pressable
-          aria-expanded={expanded}
-          className="flex min-h-11 w-full items-center gap-2 text-left"
-          onClick={() => setExpanded((open) => !open)}
+      <>
+        <Button
+          aria-label={t("planWizard.summary.open", {
+            summary: `${headline} · ${ceiling}`,
+          })}
+          className="h-auto min-w-0 flex-1 flex-col items-center gap-0 p-1  text-xs font-normal whitespace-normal"
+          data-testid="plan-wizard-summary"
+          onClick={() => setExpanded(true)}
+          type="button"
+          variant="ghost"
         >
-          <span className="min-w-0 flex-1 truncate">
-            <span className="font-medium">{headline}</span>
-            {" · "}
-            <span data-testid="plan-wizard-summary-ceiling">{ceiling}</span>
-          </span>
-          <ChevronDown
-            aria-hidden="true"
+          <span
             className={cn(
-              "size-icon-sm transition-transform",
-              expanded && "rotate-180"
+              "max-w-full truncate font-medium",
+              facts.tooAmbitious && "text-destructive"
             )}
-          />
-        </Pressable>
-        {expanded || facts.tooAmbitious ? (
-          <div className="flex flex-col gap-1 pb-1 text-muted-foreground">
-            {details}
-          </div>
-        ) : null}
+          >
+            {headline}
+          </span>
+          <span
+            className="max-w-full truncate text-muted-foreground"
+            data-testid="plan-wizard-summary-ceiling"
+          >
+            {ceiling}
+          </span>
+        </Button>
+        <ResponsiveDialog
+          data-testid="plan-wizard-summary-sheet"
+          onOpenChange={setExpanded}
+          open={expanded}
+          width="narrow"
+        >
+          <ResponsiveDialogHeader>
+            <ResponsiveDialogTitle>
+              {t("planWizard.summary.label")}
+            </ResponsiveDialogTitle>
+          </ResponsiveDialogHeader>
+          <ResponsiveDialogBody className="flex flex-col gap-2 text-sm">
+            <p className="font-medium">{headline}</p>
+            <p>{ceiling}</p>
+            <div className="flex flex-col gap-1 text-muted-foreground">
+              {details}
+            </div>
+          </ResponsiveDialogBody>
+        </ResponsiveDialog>
         {announcement}
-      </aside>
+      </>
     )
   }
   return (

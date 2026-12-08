@@ -305,7 +305,8 @@ export function UpgradeImpactSection({
   return (
     <section
       aria-labelledby={`legendary-event-upgrade-impact-title-${laneId}`}
-      className="flex min-w-0 flex-col gap-3"
+      // The same collapsible card as Run forecast and Token plan on the Plan tab (audit E14).
+      className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-3"
       data-lane={laneId}
       data-state={state.kind}
       data-testid="legendary-event-upgrade-impact-section"
@@ -315,7 +316,7 @@ export function UpgradeImpactSection({
         data-testid="legendary-event-upgrade-impact"
       >
         <h2
-          className="text-lg font-semibold"
+          className="text-base font-semibold"
           id={`legendary-event-upgrade-impact-title-${laneId}`}
         >
           <Pressable

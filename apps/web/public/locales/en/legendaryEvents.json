@@ -452,7 +452,7 @@
       "moveDown": "Move down"
     },
     "editor": {
-      "createTitle": "Add a team to {{lane}}",
+      "createTitle": "Create team on {{lane}}",
       "editTitle": "Edit {{name}}",
       "name": "Name",
       "nameTooLong": "Use at most {{max}} characters.",
@@ -861,8 +861,6 @@
       "summary_other": "{{count}} tokens · +{{points}} points",
       "battle": "Battle {{battle}}",
       "points": "+{{points}}",
-      "battlePoints": "B{{battle}} +{{points}}",
-      "battlePointsLabel": "Points per battle",
       "running": "{{points}} total",
       "maybe": "Maybe clear",
       "milestone": "Milestone {{milestone}} · +{{currency}} currency",
@@ -1222,17 +1220,19 @@
         "tooAmbitious": "Too ambitious",
         "checking": "Checking…"
       },
-      "spare": "{{points}} points spare with your roster and the plan's teams",
-      "short": "{{points}} points short with your roster and the plan's teams",
       "estimating": "Checking what upgrades can add…",
       "searchProgress": "Looking for upgrade {{round}}",
       "searchProgressLabel": "Upgrade search progress",
       "bestStep": "{{step}} is the highest step within reach",
       "noStep": "No step is within reach",
       "noTargets": "There is no step left to reach in this event.",
-      "spareWithUpgrades": "+{{points}} spare with every recommended upgrade",
-      "shortWithUpgrades": "{{points}} points short with every recommended upgrade",
-      "why": "Why this verdict?"
+      "why": "Why this verdict?",
+      "card": {
+        "spare": "{{points}} spare",
+        "short": "{{points}} short",
+        "spareWithUpgrades": "{{points}} spare with upgrades",
+        "shortWithUpgrades": "{{points}} short with upgrades"
+      }
     },
     "banner": "{{step}} looks out of reach: {{best}}",
     "bannerLink": "Change target",
@@ -1297,18 +1297,18 @@
       "swapSame": "Same units, also scoring {{objectives}}: +{{points}} points",
       "swapAccept": "Swap",
       "swapSkip": "Keep mine",
-      "keepCount_one": "Keep my team ({{count}})",
-      "keepCount_other": "Keep my teams ({{count}})",
-      "replaceCount_one": "Replace with generated ({{count}})",
-      "replaceCount_other": "Replace with generated ({{count}})",
       "modeLabel": "Your teams",
       "restoreAll": "Restore all",
       "undo": "Undo",
-      "add": "Create a team",
+      "add": "Create team",
       "editTeam": "Edit {{name}}",
       "lanesLabel": "Lanes",
       "depthOf": "Run {{run}}: {{depth}} of {{battles}} battles",
-      "depthWithoutUpgrades": "{{depth}} with your roster today: the ticked upgrades add the rest"
+      "depthWithoutUpgrades": "{{depth}} with your roster today: the ticked upgrades add the rest",
+      "keep_one": "Keep my team",
+      "keep_other": "Keep my teams",
+      "replace_one": "Replace with generated",
+      "replace_other": "Replace with generated"
     },
     "runs": {
       "description": "Missions and paid options change the points you can reach, so the verdicts below follow them. Saved with the plan when you press Create."
@@ -1336,9 +1336,9 @@
       "newProjectNameLabel": "New project name",
       "heading": "Review and create",
       "nothing": "Nothing to change",
-      "removeTeam": "Remove '{{name}}' from {{lane}}",
-      "updateTeam": "Update '{{name}}' in {{lane}}",
-      "createTeam": "Create '{{name}}' in {{lane}}"
+      "removeTeam": "Remove {{name}} from {{lane}}",
+      "updateTeam": "Update {{name}} in {{lane}}",
+      "createTeam": "Create {{name}} in {{lane}}"
     },
     "toast": {
       "created": "Plan created: {{goals}}, {{teams}}",
@@ -1357,12 +1357,16 @@
     "summary": {
       "label": "Plan summary",
       "target": "{{step}} · {{verdict}}",
-      "spare": "+{{points}} spare",
-      "spareWithTicked": "+{{points}} spare with the ticked upgrades",
-      "ceiling": "ceiling {{ceiling}} of {{points}} needed",
-      "goals_one": "{{count}} goal to create",
-      "goals_other": "{{count}} goals to create",
-      "teams": "Teams: +{{created}} / −{{removed}}"
+      "spare": "{{points}} points spare",
+      "spareWithTicked": "{{points}} points spare after upgrades",
+      "goals_one": "{{count}} goal",
+      "goals_other": "{{count}} goals",
+      "short": "{{points}} points short",
+      "teamsNew_one": "{{count}} new team",
+      "teamsNew_other": "{{count}} new teams",
+      "teamsRemoved_one": "{{count}} removed",
+      "teamsRemoved_other": "{{count}} removed",
+      "open": "Plan summary: {{summary}}"
     },
     "assumptions": {
       "title": "Assumptions",

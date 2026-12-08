@@ -7,6 +7,8 @@ import { Button } from "@workspace/ui/components/button"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
+import { Progress } from "@workspace/ui/components/progress"
+import { Spinner } from "@workspace/ui/components/spinner"
 
 import type {
   AscensionStep,
@@ -258,22 +260,23 @@ export function PlanWizard({
 
   return (
     <div className="flex min-w-0 flex-col gap-4" data-testid="plan-wizard">
-      <div className="flex flex-col gap-1">
-        <Link
-          className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-          to={eventPath}
-        >
-          <ArrowLeft aria-hidden="true" className="size-icon" />
-          {t("planWizard.states.backToEvent")}
-        </Link>
-        <h2 className="text-xl font-semibold">
-          {t("planWizard.title", { name })}
-        </h2>
-      </div>
+      {/* Phones hide the app's bottom navigation while the wizard is open: its own Back / Next
+          bar takes that place (audit W1, mobile-layout.css). */}
+      {isMobile ? <span data-hides-mobile-nav="" hidden /> : null}
+      {/* No second title under the page header (audit W4): the step's heading is the first h2. */}
+      <Link
+        className="flex items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground"
+        to={eventPath}
+      >
+        <ArrowLeft aria-hidden="true" className="size-icon" />
+        {t("planWizard.states.backToEvent")}
+      </Link>
       <div
-        className="flex flex-col gap-2 md:hidden"
+        className="flex flex-col gap-1.5 md:hidden"
         data-testid="plan-wizard-progress"
       >
+        {/* One line and a thin bar on phones (audit W1, W2); the desktop stepper is the only
+            step list. */}
         <p className="text-sm text-muted-foreground">
           {t("planWizard.progress", {
             step: index + 1,
@@ -281,47 +284,22 @@ export function PlanWizard({
             name: t(`planWizard.steps.${step}`),
           })}
         </p>
-        <ol
+        <Progress
           aria-label={t("planWizard.stepsLabel")}
-          className="flex flex-wrap gap-1.5"
-          data-testid="plan-wizard-chips"
-        >
-          {PLAN_WIZARD_STEPS.map((entry, position) => (
-            <li key={entry}>
-              <Pressable
-                aria-current={entry === step ? "step" : undefined}
-                className={cn(
-                  "min-h-8 rounded-full border px-2.5 text-xs",
-                  entry === step
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "text-muted-foreground",
-                  position > visited && "opacity-50"
-                )}
-                data-testid={`plan-wizard-chip-${entry}`}
-                disabled={locked || position > visited}
-                onClick={() => setStep(entry)}
-              >
-                {t(`planWizard.steps.${entry}`)}
-              </Pressable>
-            </li>
-          ))}
-        </ol>
-        <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full rounded-full bg-primary transition-[width]"
-            style={{
-              width: `${((index + 1) / PLAN_WIZARD_STEPS.length) * 100}%`,
-            }}
-          />
-        </div>
+          className="h-1"
+          max={PLAN_WIZARD_STEPS.length}
+          value={index + 1}
+        />
       </div>
-      {isMobile ? summary : null}
       <div className="flex min-w-0 gap-6">
         <nav
           aria-label={t("planWizard.stepsLabel")}
-          className="hidden w-48 shrink-0 md:block"
+          className="hidden w-48 shrink-0 md:flex md:flex-col md:gap-2"
           data-testid="plan-wizard-stepper"
         >
+          <p className="px-2 text-sm font-medium">
+            {t("planWizard.title", { name })}
+          </p>
           <ol className="flex flex-col gap-1">
             {PLAN_WIZARD_STEPS.map((entry, position) => (
               <li key={entry}>
@@ -329,8 +307,9 @@ export function PlanWizard({
                   aria-current={entry === step ? "step" : undefined}
                   className={cn(
                     "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm",
+                    // Selection is primary (ui-style-guide rule 5, audit W2).
                     entry === step
-                      ? "bg-muted font-medium"
+                      ? "bg-primary/10 font-medium text-primary"
                       : "text-muted-foreground",
                     position > visited && "opacity-60"
                   )}
@@ -338,7 +317,12 @@ export function PlanWizard({
                   disabled={locked || position > visited}
                   onClick={() => setStep(entry)}
                 >
-                  <span className="flex size-5 items-center justify-center rounded-full border text-xs">
+                  <span
+                    className={cn(
+                      "flex size-5 items-center justify-center rounded-full border text-xs",
+                      entry === step && "border-primary"
+                    )}
+                  >
                     {position + 1}
                   </span>
                   {t(`planWizard.steps.${entry}`)}
@@ -376,8 +360,8 @@ export function PlanWizard({
       <div
         className={cn(
           "sticky z-10 -mx-4 flex items-center justify-between gap-3 border-t bg-background px-4 py-3 sm:-mx-6 sm:px-6",
-          // Above the bottom navigation on mobile.
-          isMobile ? "bottom-(--mobile-nav-height)" : "bottom-0"
+          // The bottom navigation is hidden while the wizard is open (audit W1).
+          "bottom-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         )}
         data-testid="plan-wizard-footer"
       >
@@ -390,6 +374,7 @@ export function PlanWizard({
         >
           {t("planWizard.back")}
         </Button>
+        {isMobile ? summary : null}
         {nextStep === undefined ? (
           <Button
             data-testid="plan-wizard-create"
@@ -402,6 +387,7 @@ export function PlanWizard({
             }
             onClick={() => void runCreate()}
           >
+            {create.running ? <Spinner data-icon="inline-start" /> : null}
             {create.running
               ? t("planWizard.creating")
               : failed

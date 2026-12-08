@@ -452,7 +452,7 @@
       "moveDown": "Nach unten"
     },
     "editor": {
-      "createTitle": "Team zu {{lane}} hinzufügen",
+      "createTitle": "Team auf {{lane}} erstellen",
       "editTitle": "{{name}} bearbeiten",
       "name": "Name",
       "nameTooLong": "Höchstens {{max}} Zeichen.",
@@ -861,8 +861,6 @@
       "summary_other": "{{count}} Tokens · +{{points}} Punkte",
       "battle": "Kampf {{battle}}",
       "points": "+{{points}}",
-      "battlePoints": "K{{battle}} +{{points}}",
-      "battlePointsLabel": "Punkte pro Kampf",
       "running": "{{points}} gesamt",
       "maybe": "Vielleicht schaffbar",
       "milestone": "Meilenstein {{milestone}} · +{{currency}} Währung",
@@ -1222,17 +1220,19 @@
         "tooAmbitious": "Zu ehrgeizig",
         "checking": "Wird geprüft…"
       },
-      "spare": "{{points}} Punkte Reserve mit deinem Kader und den Teams des Plans",
-      "short": "{{points}} Punkte fehlen mit deinem Kader und den Teams des Plans",
       "estimating": "Prüfe, was Verbesserungen bringen…",
       "searchProgress": "Suche Upgrade {{round}}",
       "searchProgressLabel": "Fortschritt der Upgrade-Suche",
       "bestStep": "{{step}} ist die höchste erreichbare Stufe",
       "noStep": "Keine Stufe ist erreichbar",
       "noTargets": "In diesem Event ist keine Stufe mehr zu erreichen.",
-      "spareWithUpgrades": "+{{points}} Reserve mit allen empfohlenen Verbesserungen",
-      "shortWithUpgrades": "{{points}} Punkte fehlen mit allen empfohlenen Verbesserungen",
-      "why": "Warum diese Einschätzung?"
+      "why": "Warum diese Einschätzung?",
+      "card": {
+        "spare": "{{points}} übrig",
+        "short": "{{points}} zu wenig",
+        "spareWithUpgrades": "{{points}} übrig mit Upgrades",
+        "shortWithUpgrades": "{{points}} zu wenig mit Upgrades"
+      }
     },
     "banner": "{{step}} scheint außer Reichweite: {{best}}",
     "bannerLink": "Ziel ändern",
@@ -1297,10 +1297,6 @@
       "swapSame": "Gleiche Einheiten, erfüllen zusätzlich {{objectives}}: +{{points}} Punkte",
       "swapAccept": "Tauschen",
       "swapSkip": "Meins behalten",
-      "keepCount_one": "Mein Team behalten ({{count}})",
-      "keepCount_other": "Meine Teams behalten ({{count}})",
-      "replaceCount_one": "Durch generierte ersetzen ({{count}})",
-      "replaceCount_other": "Durch generierte ersetzen ({{count}})",
       "modeLabel": "Deine Teams",
       "restoreAll": "Alle wiederherstellen",
       "undo": "Rückgängig",
@@ -1308,7 +1304,11 @@
       "editTeam": "{{name}} bearbeiten",
       "lanesLabel": "Lanes",
       "depthOf": "Durchlauf {{run}}: {{depth}} von {{battles}} Kämpfen",
-      "depthWithoutUpgrades": "{{depth}} mit deinem heutigen Kader: die angehakten Verbesserungen bringen den Rest"
+      "depthWithoutUpgrades": "{{depth}} mit deinem heutigen Kader: die angehakten Verbesserungen bringen den Rest",
+      "keep_one": "Mein Team behalten",
+      "keep_other": "Meine Teams behalten",
+      "replace_one": "Durch generierte ersetzen",
+      "replace_other": "Durch generierte ersetzen"
     },
     "runs": {
       "description": "Missionen und kostenpflichtige Optionen ändern die erreichbaren Punkte, daher folgen die Bewertungen unten ihnen. Werden beim Erstellen mit dem Plan gespeichert."
@@ -1336,9 +1336,9 @@
       "newProjectNameLabel": "Name des neuen Projekts",
       "heading": "Prüfen und erstellen",
       "nothing": "Nichts zu ändern",
-      "removeTeam": "„{{name}}“ aus {{lane}} entfernen",
-      "updateTeam": "„{{name}}“ in {{lane}} aktualisieren",
-      "createTeam": "„{{name}}“ in {{lane}} erstellen"
+      "removeTeam": "{{name}} aus {{lane}} entfernen",
+      "updateTeam": "{{name}} in {{lane}} aktualisieren",
+      "createTeam": "{{name}} in {{lane}} erstellen"
     },
     "toast": {
       "created": "Plan erstellt: {{goals}}, {{teams}}",
@@ -1357,12 +1357,16 @@
     "summary": {
       "label": "Planübersicht",
       "target": "{{step}} · {{verdict}}",
-      "spare": "+{{points}} Reserve",
-      "spareWithTicked": "+{{points}} Reserve mit den angehakten Verbesserungen",
-      "ceiling": "Obergrenze {{ceiling}} von {{points}} benötigten Punkten",
-      "goals_one": "{{count}} Ziel zu erstellen",
-      "goals_other": "{{count}} Ziele zu erstellen",
-      "teams": "Teams: +{{created}} / −{{removed}}"
+      "spare": "{{points}} Punkte übrig",
+      "spareWithTicked": "{{points}} Punkte übrig nach Upgrades",
+      "goals_one": "{{count}} Ziel",
+      "goals_other": "{{count}} Ziele",
+      "short": "{{points}} Punkte zu wenig",
+      "teamsNew_one": "{{count}} neues Team",
+      "teamsNew_other": "{{count}} neue Teams",
+      "teamsRemoved_one": "{{count}} entfernt",
+      "teamsRemoved_other": "{{count}} entfernt",
+      "open": "Planübersicht: {{summary}}"
     },
     "assumptions": {
       "title": "Annahmen",

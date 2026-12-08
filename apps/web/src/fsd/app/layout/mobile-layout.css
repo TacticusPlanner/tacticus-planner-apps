@@ -13,3 +13,9 @@
      scrolled all the way down. */
   --mobile-scroll-clearance: calc(var(--mobile-nav-height) + 4.5rem);
 }
+
+/* A full-page flow with its own bottom bar (the LE plan wizard's Back / Next) hides the bottom
+   navigation while it is open, so two bars never stack (audit W1). */
+body:has([data-hides-mobile-nav]) [data-slot="mobile-bottom-nav"] {
+  display: none;
+}

@@ -6,6 +6,7 @@ import type {
   LegendaryEvent,
   LegendaryEventLaneId,
 } from "@/entities/legendary-event"
+import { ErrorAlert } from "@/shared/ui"
 import { useUnitFactionName, useUnitSearchNames } from "@/shared/unit-name"
 
 import type {
@@ -78,12 +79,9 @@ export function LeaderboardSection({
     )
   } else if (leaderboard.kind === "unavailable") {
     body = (
-      <p
-        className="text-sm text-destructive"
-        data-testid="leaderboard-unavailable"
-      >
+      <ErrorAlert testId="leaderboard-unavailable">
         {t("leaderboard.error")}
-      </p>
+      </ErrorAlert>
     )
   } else {
     const result = laneLeaderboardBody(leaderboard.rowsByLane[laneId], {
