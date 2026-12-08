@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines Plan › Campaign Events: every campaign event ranked per track (Extremis, Standard) by how much of the plan it drops, with each needed material's node, energy and goals, and how the page is scoped and reached.
+Defines Plan › Campaign Events: every campaign event ranked for the whole event and per track (Extremis, Standard) by how much of the plan it drops, with each needed material's node, energy and goals, which materials only events drop and which battles are not reached, the event schedule, and how the page is scoped and reached.
 
 ## Requirements
 
