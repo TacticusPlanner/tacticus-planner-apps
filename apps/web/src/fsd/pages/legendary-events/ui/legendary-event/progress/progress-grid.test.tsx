@@ -55,6 +55,17 @@ const entry = {
   beta: { encounters: [] },
   gamma: null,
 } as unknown as LegendaryEventProgress
+// Alpha battles 1 and 2 complete, then battle 3 open.
+const leadingClearedEntry = {
+  ...entry,
+  alpha: {
+    encounters: [
+      encounter([0, 1, 2, 3, 4, 5], 32),
+      encounter([0, 1, 2, 3, 4, 5], 28),
+      encounter([0], 33),
+    ],
+  },
+} as unknown as LegendaryEventProgress
 
 function renderProgress(
   progress: ReadValue<LegendaryEventProgress | undefined>,
@@ -193,30 +204,40 @@ describe("ProgressSection", () => {
     )
   })
 
-  it("moves the fully cleared battles below a divider, struck through", () => {
+  it("lists every battle in battle order, tinting the cleared ones in place", () => {
     renderProgress(entry)
     const order = within(lane("alpha"))
       .getAllByTestId("progress-row")
       .map((row) => Number(row.dataset.battle))
-    // Battles 4, 8 and 9 are complete.
-    expect(order.slice(-3)).toEqual([4, 8, 9])
+    // Battles 4, 8 and 9 are complete; battle 1 isn't, so nothing is folded (LE audit 3, R6).
+    expect(order).toEqual(Array.from({ length: 18 }, (_, index) => index + 1))
     expect(
-      within(lane("alpha")).getByTestId("progress-cleared-divider")
-    ).toHaveTextContent("3")
+      within(lane("alpha")).queryByRole("button", { name: /^Battles? 1/ })
+    ).toBeNull()
     expect(rowsIn("alpha")[3]).toHaveClass("text-muted-foreground")
     expect(rowsIn("alpha")[0]).not.toHaveClass("text-muted-foreground")
   })
 
-  it("lists the cleared battles last below the divider on mobile", () => {
-    renderProgress(entry, "rows")
-    const order = within(lane("alpha"))
-      .getAllByTestId("progress-row")
-      .map((row) => Number(row.dataset.battle))
-    expect(order.slice(-3)).toEqual([4, 8, 9])
-    expect(
-      within(lane("alpha")).getByTestId("progress-cleared-divider")
-    ).toHaveTextContent("3")
-  })
+  it.each(["grid", "rows"] as const)(
+    "folds the cleared battles from battle 1 behind one row (%s)",
+    async (layout) => {
+      renderProgress(leadingClearedEntry, layout)
+      const toggle = within(lane("alpha")).getByRole("button", {
+        name: /^Battles 1–2 cleared/,
+      })
+      expect(toggle).toHaveTextContent("Battles 1–2 cleared")
+      expect(toggle).toHaveAttribute("aria-expanded", "false")
+      const battlesShown = () =>
+        within(lane("alpha"))
+          .getAllByTestId("progress-row")
+          .map((row) => Number(row.dataset.battle))
+      expect(battlesShown()[0]).toBe(3)
+
+      await userEvent.click(toggle)
+      expect(toggle).toHaveAttribute("aria-expanded", "true")
+      expect(battlesShown().slice(0, 3)).toEqual([1, 2, 3])
+    }
+  )
 
   it("leaves battles beyond the synced encounters uncleared at 0 points", () => {
     renderProgress(entry)
@@ -487,8 +508,12 @@ describe("ProgressSection marks", () => {
 
   it("explains the two marks in a legend, only while marks are editable", async () => {
     renderMarked(markedEntry)
-    await userEvent.click(screen.getByTestId("progress-marks-legend"))
+    // One info button holds the marks key and the estimates note (LE audit 3, R3).
+    await userEvent.click(
+      screen.getByRole("button", { name: "About marks and estimates" })
+    )
     const legend = await screen.findByRole("dialog")
+    expect(legend).toHaveTextContent("All estimates compare raw power only.")
     expect(legend).toHaveTextContent("Maybe clear: worth a try")
     expect(legend).toHaveTextContent("Stop here: not worth your tokens.")
   })

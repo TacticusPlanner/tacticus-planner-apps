@@ -210,7 +210,7 @@ describe("NextTokenCard", () => {
     })
     const band = screen.getByTestId("next-token-clear-band")
     expect(band).toHaveAttribute("data-band", "likely")
-    expect(band).toHaveTextContent("Likely clear · safe through battle 5")
+    expect(band).toHaveTextContent("Likely clear (safe up to battle 5)")
   })
 
   it("offers Try another team only on a likely clear, ending the team after the battle before", () => {

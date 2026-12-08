@@ -59,6 +59,7 @@ export function ScrollToTopButton() {
   return (
     <Button
       aria-label={t("scrollToTop")}
+      data-scroll-to-top=""
       data-testid="scroll-to-top-button"
       className="fixed right-4 bottom-[calc(var(--mobile-nav-height)+1rem)] z-40 size-12 rounded-full shadow-lg [&_svg]:size-icon-md"
       size="icon"

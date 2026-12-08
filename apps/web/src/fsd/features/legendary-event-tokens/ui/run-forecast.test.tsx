@@ -84,6 +84,39 @@ describe("RunForecastSection", () => {
     )
   })
 
+  it.each([
+    [
+      false,
+      "By the end of run 3: 6,136 points · 5 stars reached · Blue star 200 shards short",
+    ],
+    [
+      true,
+      "By the end of the next run: 6,136 points · 5 stars reached · Blue star 200 shards short",
+    ],
+  ])(
+    "leads with the step reached before the one it falls short of (audit 3 W1, unknown run %s)",
+    (unknownRun, header) => {
+      const view = buildTokenPlanView(workedViewInput())
+      if (view.kind !== "ready" || !view.forecast) throw new Error("not ready")
+      const runs = view.forecast.runs.map((run, index, all) =>
+        index === all.length - 1
+          ? {
+              ...run,
+              tokensUsed: 5,
+              next: { ...run.next, step: "blueStar" } as typeof run.next,
+              shardsMissing: 200,
+              supply: { ...run.supply, unknownRun },
+            }
+          : run
+      )
+      renderForecast({ ...view, forecast: { ...view.forecast, runs } })
+
+      expect(screen.getByTestId("run-forecast-header")).toHaveTextContent(
+        header
+      )
+    }
+  )
+
   it("shows a block per run, Done with no repeat word, and the leftover line linking to Alpha", () => {
     renderForecast(buildTokenPlanView(workedViewInput()))
     expand()
@@ -98,10 +131,14 @@ describe("RunForecastSection", () => {
       within(runs[1]!).getByTestId("run-forecast-tokens")
     ).toHaveTextContent("28 free + 4 ad · 26 left over")
     expect(
-      within(runs[1]!).getByTestId("run-forecast-gains")
-    ).toHaveTextContent(
-      "+1,136 points · +175 currency earned, 35 left after chests · +1 chests"
-    )
+      within(runs[1]!).getByTestId("run-forecast-gain-points")
+    ).toHaveTextContent("+1,136 points")
+    expect(
+      within(runs[1]!).getByTestId("run-forecast-gain-currency")
+    ).toHaveTextContent("+175 currency earned · 35 left after chests")
+    expect(
+      within(runs[1]!).getByTestId("run-forecast-gain-chests")
+    ).toHaveTextContent("+1 chest")
     expect(within(runs[1]!).getByTestId("run-forecast-step")).toHaveTextContent(
       "Next: Unlock · 125 shards short"
     )

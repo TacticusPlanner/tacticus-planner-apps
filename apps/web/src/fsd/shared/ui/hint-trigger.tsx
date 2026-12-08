@@ -19,18 +19,22 @@ import { useCoarsePointer } from "../lib"
  * truncated note): a focusable button named by `label`, whose hint is a Tooltip with a mouse and a
  * Popover on touch, where hover never happens. `hint` is the richer content (lines, a heading); it
  * defaults to `label`. Use it instead of a native `title`, which keyboard and touch users never see.
+ * `touchTarget` grows the hit area to 44px tall on touch for a trigger on its own short line (a
+ * pseudo-element, so the layout keeps its size); leave it off where triggers sit close together.
  */
 export function HintTrigger({
   label,
   hint,
   children,
   className,
+  touchTarget = false,
   "data-testid": testId,
 }: {
   label: string
   hint?: ReactNode
   children: ReactNode
   className?: string
+  touchTarget?: boolean
   "data-testid"?: string
 }) {
   const coarse = useCoarsePointer()
@@ -39,6 +43,8 @@ export function HintTrigger({
       aria-label={label}
       className={cn(
         "inline-flex cursor-default items-center rounded-sm text-left",
+        touchTarget &&
+          "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-3.5",
         className
       )}
       data-testid={testId}

@@ -228,23 +228,37 @@ describe("LegendaryEventsHubPage", () => {
     renderHub()
     await ready()
 
-    const uthar = screen.getByRole("link", { name: /Ûthar/ })
+    const uthar = screen
+      .getAllByTestId("legendary-event-card")
+      .find((card) => card.textContent.includes("Ûthar"))!
     const past = within(uthar).getByTestId("legendary-event-run-1")
     expect(past).toHaveAttribute("data-status", "past")
     expect(past).toHaveTextContent(/^Finished/)
     expect(within(past).getByText(/^Run 1:/)).not.toHaveClass("line-through")
   })
 
-  it("heads the page with the no-active line when nothing is running", async () => {
+  it("leads with the next event's card when nothing is running, without a line repeating it", async () => {
     await seedGameCatalog({ lres: [utharEvent, farsightEvent] })
     renderHub()
     await ready()
 
-    expect(screen.getByTestId("legendary-events-no-active")).toHaveTextContent(
-      /^No event running · next: Ûthar in /u
-    )
+    // The Ûthar card already says when it starts (LE audit 3, H2).
+    expect(screen.queryByTestId("legendary-events-no-active")).toBeNull()
     expect(screen.queryByTestId("legendary-events-group-active")).toBeNull()
     expect(screen.queryByRole("heading", { name: "Active" })).toBeNull()
+    expect(names(screen.getByTestId("legendary-events-group-upNext"))[0]).toBe(
+      "Ûthar"
+    )
+  })
+
+  it("shows the empty state when nothing is running or up next", async () => {
+    await seedGameCatalog({ lres: [dante] })
+    renderHub()
+    await ready()
+
+    expect(screen.getByTestId("legendary-events-no-active")).toHaveTextContent(
+      "No event running."
+    )
   })
 
   it("shows a skeleton and no headings while the catalog loads", () => {
@@ -286,10 +300,13 @@ describe("LegendaryEventsHubPage", () => {
     renderHub()
     await ready()
 
+    // The name is the card's link, stretched over the whole card.
     fireEvent.click(
       within(
-        screen.getByTestId("legendary-events-group-upNext")
-      ).getAllByTestId("legendary-event-card")[0]!
+        within(
+          screen.getByTestId("legendary-events-group-upNext")
+        ).getAllByTestId("legendary-event-card")[0]!
+      ).getByRole("link", { name: "Ûthar" })
     )
     expect(screen.getByTestId("event-page")).toHaveTextContent("votanUthar")
   })
@@ -390,9 +407,9 @@ describe("LegendaryEventsHubPage", () => {
       }
     })
 
-    it("targets the no-active line in the tour when nothing is running", async () => {
+    it("targets the no-active empty state in the tour when nothing is running or up next", async () => {
       setViewportWidth(390)
-      await seedGameCatalog({ lres: [utharEvent] })
+      await seedGameCatalog({ lres: [dante] })
       renderHub()
       await ready()
 

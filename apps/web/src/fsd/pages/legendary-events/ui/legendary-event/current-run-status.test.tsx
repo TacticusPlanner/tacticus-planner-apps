@@ -1,4 +1,5 @@
 import type { i18n as I18n } from "i18next"
+import { MemoryRouter } from "react-router"
 import { beforeAll, describe, expect, it } from "vitest"
 
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
@@ -194,5 +195,49 @@ describe("CurrentRunStatus", () => {
     )
     expect(screen.queryByText(/End of run/)).toBeNull()
     expect(screen.queryByTestId("run-status-goal")).toBeNull()
+  })
+})
+
+describe("CurrentRunStatus goals-done points", () => {
+  const goalsNote = { count: 1, projectName: "Lysander", href: "/goals" }
+  const renderWithGoals = (
+    goalsView = currentRunView({ run: { endingPoints: 12_900 } }),
+    note: typeof goalsNote | null = goalsNote
+  ) =>
+    render(
+      // The goals note links to the project, so it needs a router.
+      <MemoryRouter>
+        <CurrentRunStatus
+          goalsNote={note}
+          goalsView={goalsView}
+          nowMs={0}
+          planned
+          runStatus={syncedRunStatus}
+          view={currentRunView()}
+        />
+      </MemoryRouter>,
+      { wrapper: i18nWrapper(i18n) }
+    )
+
+  it("adds the end-of-run points once the plan's goals are done under the synced figure", () => {
+    renderWithGoals()
+    expect(screen.getByTestId("run-status-with-goals")).toHaveTextContent(
+      "12,900 once goals are done"
+    )
+    expect(
+      within(screen.getByTestId("run-status-row-points")).getByTestId(
+        "run-status-with-goals"
+      )
+    ).toBeInTheDocument()
+  })
+
+  it("leaves it out when the goals change nothing", () => {
+    renderWithGoals(currentRunView())
+    expect(screen.queryByTestId("run-status-with-goals")).toBeNull()
+  })
+
+  it("leaves it out without open goals", () => {
+    renderWithGoals(undefined, null)
+    expect(screen.queryByTestId("run-status-with-goals")).toBeNull()
   })
 })

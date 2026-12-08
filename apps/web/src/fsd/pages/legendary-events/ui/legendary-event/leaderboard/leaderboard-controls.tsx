@@ -107,6 +107,43 @@ export function LeaderboardControls({
           testId="leaderboard-filters"
         >
           <div className="flex min-w-0 flex-col gap-3">
+            {/* The panel's switch first, then its segmented choices (ui-style-guide rule 3; LE
+                audit 3, D7). */}
+            <div className="flex min-h-11 items-center gap-2 md:min-h-0">
+              <Switch
+                aria-describedby={previewHintId}
+                checked={previewReady && goals.previewEnabled}
+                data-testid="leaderboard-goals-preview"
+                disabled={!previewReady}
+                id={previewId}
+                onCheckedChange={goals.onPreviewChange}
+              />
+              <Label htmlFor={previewId}>{t("goalsPreview.switch")}</Label>
+              <span
+                className="flex items-center gap-1 text-xs text-muted-foreground"
+                data-testid="leaderboard-goals-preview-hint"
+                id={previewHintId}
+              >
+                {goals.availability === "loading" ? (
+                  <>
+                    <Spinner aria-hidden className="size-icon-sm" />
+                    <span className="sr-only">{t("goalsPreview.loading")}</span>
+                  </>
+                ) : null}
+                {goals.availability === "failed"
+                  ? t("goalsPreview.unavailable")
+                  : null}
+                {goals.availability === "noRoster"
+                  ? t("goalsPreview.noRoster")
+                  : null}
+                {goals.availability === "noGoals"
+                  ? t("goalsPreview.noGoals")
+                  : null}
+                {previewReady ? (
+                  <span className="sr-only">{t("goalsPreview.hint")}</span>
+                ) : null}
+              </span>
+            </div>
             {/* The same Units and Points choices, in the same words, as the Master table (LE
                 audit 2, X4). */}
             <SegmentedControl
@@ -153,41 +190,6 @@ export function LeaderboardControls({
               testId="leaderboard-points-mode"
               value={state.deductScored ? "remaining" : "all"}
             />
-            <div className="flex min-h-11 items-center gap-2 md:min-h-0">
-              <Switch
-                aria-describedby={previewHintId}
-                checked={previewReady && goals.previewEnabled}
-                data-testid="leaderboard-goals-preview"
-                disabled={!previewReady}
-                id={previewId}
-                onCheckedChange={goals.onPreviewChange}
-              />
-              <Label htmlFor={previewId}>{t("goalsPreview.switch")}</Label>
-              <span
-                className="flex items-center gap-1 text-xs text-muted-foreground"
-                data-testid="leaderboard-goals-preview-hint"
-                id={previewHintId}
-              >
-                {goals.availability === "loading" ? (
-                  <>
-                    <Spinner aria-hidden className="size-icon-sm" />
-                    <span className="sr-only">{t("goalsPreview.loading")}</span>
-                  </>
-                ) : null}
-                {goals.availability === "failed"
-                  ? t("goalsPreview.unavailable")
-                  : null}
-                {goals.availability === "noRoster"
-                  ? t("goalsPreview.noRoster")
-                  : null}
-                {goals.availability === "noGoals"
-                  ? t("goalsPreview.noGoals")
-                  : null}
-                {previewReady ? (
-                  <span className="sr-only">{t("goalsPreview.hint")}</span>
-                ) : null}
-              </span>
-            </div>
           </div>
           {groups.map((group) => {
             const lane = t(`lanes.${group.laneId}`)

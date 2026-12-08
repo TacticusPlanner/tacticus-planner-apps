@@ -42,6 +42,7 @@ import {
   defaultEventSelection,
   estimatedAvailability,
   eventsWithoutTeams,
+  shownMasterTableSort,
   masterTableEventInputs,
   masterTableViewSettled,
   nextMasterTableParams,
@@ -192,11 +193,16 @@ export function MasterTablePage() {
       state.points,
     ]
   )
-  const noTeamEventIds = eventsWithoutTeams({
-    eventIds: state.selectedEventIds,
-    plans: planData,
-    unitSet: state.unitSet,
-  })
+  const noTeamEventIds = useMemo(
+    () =>
+      eventsWithoutTeams({
+        eventIds: state.selectedEventIds,
+        plans: planData,
+        unitSet: state.unitSet,
+      }),
+    [state.selectedEventIds, planData, state.unitSet]
+  )
+  const sort = shownMasterTableSort(state.sort, noTeamEventIds)
   // The search box filters from its own state at once and writes the URL after a pause, so a
   // keystroke does not wait on a navigation; `null` means it shows the URL's `q`.
   const [searchDraft, setSearchDraft] = useState<string | null>(null)
@@ -238,12 +244,12 @@ export function MasterTablePage() {
               searchNamesOf,
               factionNameOf
             ),
-            state.sort,
+            sort,
             nameOf,
             i18n.language
           )
         : [],
-    [table, q, state.sort, nameOf, i18n.language, searchNamesOf, factionNameOf]
+    [table, q, sort, nameOf, i18n.language, searchNamesOf, factionNameOf]
   )
 
   // Recorded once every read the effective unit set and points mode depend on has settled, so
@@ -288,7 +294,7 @@ export function MasterTablePage() {
       eventCount,
     })
   const controls = {
-    state: { ...state, q },
+    state: { ...state, q, sort },
     pickerEvents,
     eventName: nameOf,
     unitSets,
@@ -424,7 +430,7 @@ export function MasterTablePage() {
           noTeamEventIds={noTeamEventIds}
           onSortChange={controls.onSortChange}
           rows={rows}
-          sort={state.sort}
+          sort={sort}
           unitName={nameOf}
           unitSet={state.unitSet}
         />

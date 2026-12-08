@@ -25,7 +25,10 @@
       "upcoming": "Angekündigt",
       "maybe": "Nicht angekündigt"
     },
-    "noActiveNext": "Kein Event läuft · als Nächstes: {{name}} in {{when}}"
+    "planned_one": "{{project}} · {{count}} Team",
+    "planned_other": "{{project}} · {{count}} Teams",
+    "plannedTeams_one": "{{count}} Team geplant",
+    "plannedTeams_other": "{{count}} Teams geplant"
   },
   "lifecycle": {
     "active": "Aktiv",
@@ -96,7 +99,8 @@
       "goalsNote_one": "Rechnet mit deinem synchronisierten Kader: das Ziel in {{project}} bringt mehr, sobald es erledigt ist.",
       "goalsNote_other": "Rechnet mit deinem synchronisierten Kader: die {{count}} Ziele in {{project}} bringen mehr, sobald sie erledigt sind.",
       "noPlan": "Noch kein Plan, daher keine Prognose für Durchlauf {{run}}.",
-      "openProject": "Projekt öffnen"
+      "openProject": "Projekt öffnen",
+      "withGoals": "{{value}} nach erledigten Zielen"
     },
     "open": "Durchlaufstatus öffnen"
   },
@@ -232,7 +236,12 @@
     "units": "Einheiten",
     "unitsNone": "Ausgeblendet",
     "unitsBest": "Beste {{count}}",
-    "unitsAll": "Alle {{count}}"
+    "unitsAll": "Alle {{count}}",
+    "swipeHint_one": "Seitlich wischen für das {{count}} Ziel",
+    "swipeHint_other": "Seitlich wischen für alle {{count}} Ziele",
+    "howToRead": "So liest du das Board",
+    "teamLine_one": "Die gestrichelte Linie unter der besten {{count}} Einheit markiert ein volles Team; die Einheiten darunter sind Reserve.",
+    "teamLine_other": "Die gestrichelte Linie unter den besten {{count}} Einheiten markiert ein volles Team; die Einheiten darunter sind Reserve."
   },
   "laneSummary": {
     "title": "Lane-Zusammenfassung",
@@ -242,7 +251,13 @@
     "unavailable": "Synchronisierte Daten nicht verfügbar",
     "objectives": "Erfüllte Ziele",
     "objectiveCleared": "{{objective}}: {{cleared}} / {{total}} erfüllt",
-    "rosterReaches": "Roster schafft Kampf {{battle}}"
+    "rosterReaches": "Dein Roster schafft bis Kampf {{battle}}",
+    "info": {
+      "label": "So liest du die Lane-Übersicht",
+      "objectives": "Jedes Symbol ist ein Ziel der Lane, mit den Kämpfen, in denen es erfüllt ist.",
+      "badges": "Ein rotes × markiert ein Ziel, das etwas ausschließt (zum Beispiel keine Bolter-Einheiten). ≥ und ≤ markieren ein Minimum oder Maximum.",
+      "reach": "Die letzte Zeile zeigt, wie weit die besten Teams deines synchronisierten Rosters kommen, bereits geschaffte Kämpfe mitgezählt."
+    }
   },
   "laneOverview": {
     "labelWithRule": "{{lane}} · {{rule}}",
@@ -316,7 +331,6 @@
     "lanes": "Bahnen",
     "lanesAll": "Alle Bahnen",
     "lanesCount": "{{count}} Bahnen",
-    "progression": "Fortschritt",
     "sortBy": "Nach {{column}} sortieren",
     "csv": {
       "copy": "Als CSV kopieren",
@@ -324,7 +338,11 @@
       "copyFailed": "Rangliste konnte nicht kopiert werden",
       "laneFigure": "{{lane}} ({{figure}})",
       "total": "Gesamt ({{figure}})"
-    }
+    },
+    "remainingPoints": "Verbleibende Punkte",
+    "perBattlePoints": "Punkte pro Kampf",
+    "showAll": "Alle {{count}} anzeigen",
+    "progression": "Fortschritt"
   },
   "progress": {
     "title": "Synchronisierter Fortschritt",
@@ -344,9 +362,12 @@
     "noEvent": "Für dieses Event gibt es noch keinen synchronisierten Fortschritt.",
     "unavailable": "Synchronisierte Daten nicht verfügbar",
     "editMarks": "Markierungen bearbeiten",
-    "clearedDivider_one": "{{count}} Kampf vollständig abgeschlossen",
-    "clearedDivider_other": "{{count}} Kämpfe vollständig abgeschlossen",
-    "highScoreHint": "Bestwert {{score}}: dein höchstes Ergebnis in diesem Kampf, wie das Spiel es speichert"
+    "highScoreHint": "Bestwert {{score}}: dein höchstes Ergebnis in diesem Kampf, wie das Spiel es speichert",
+    "infoLabel": "Über Markierungen und Schätzungen",
+    "clearedFirst": "Kampf 1 geschafft",
+    "clearedLeading": "Kämpfe 1–{{last}} geschafft",
+    "showCleared": "Anzeigen",
+    "hideCleared": "Ausblenden"
   },
   "whatIf": {
     "toggle": "Was wäre, wenn",
@@ -434,7 +455,8 @@
       "set": "Tiefe festlegen",
       "clear": "Tiefe löschen",
       "decrease": "Ein Kampf weniger",
-      "increase": "Ein Kampf mehr"
+      "increase": "Ein Kampf mehr",
+      "placeholder": "Auto"
     },
     "menu": {
       "label": "Aktionen für {{name}}",
@@ -535,7 +557,8 @@
     "editDepth": "Tiefe bearbeiten",
     "details": "Details",
     "objectives": "Ziele",
-    "objectiveUncovered": "{{objective}}: kein Teammitglied deckt es ab"
+    "objectiveUncovered": "{{objective}}: kein Teammitglied deckt es ab",
+    "uncovered": "Deckt nicht ab: {{objectives}}"
   },
   "objective": {
     "minHits_one": "Mind. {{count}} Treffer",
@@ -781,7 +804,8 @@
     "reasonNoObjectivesTokens_other": "Schafft ~{{depth}} · spart {{count}} Token gegenüber deinen Teams",
     "reasonNoGain": "Deckt {{objectives}} ab · schafft ~{{depth}} · noch kein Gewinn gegenüber deinen Teams",
     "descriptionShort": "Teams aus deinem Roster, die besten zuerst.",
-    "aboutLabel": "Wie Vorschläge sortiert werden"
+    "aboutLabel": "Wie Vorschläge sortiert werden",
+    "emptyTitle": "Kein besseres Team vorzuschlagen"
   },
   "tokenPlan": {
     "nextToken": {
@@ -801,7 +825,7 @@
       "clear": {
         "sure": "Sicher geschafft",
         "likely": "Wahrscheinlich geschafft",
-        "likelySure": "Wahrscheinlich geschafft · sicher bis Kampf {{sure}}"
+        "likelySure": "Wahrscheinlich geschafft (sicher bis Kampf {{sure}})"
       },
       "members": "Mitglieder",
       "objectives": "Erfüllt",
@@ -847,7 +871,12 @@
         "manual": "von dir gesetzt"
       },
       "openTeam": "Team öffnen",
-      "openTeams": "Zu Teams"
+      "openTeams": "Zu Teams",
+      "emptyTitle": {
+        "allCleared": "Nichts mehr zu spielen",
+        "noTeams": "Noch kein Token-Plan",
+        "waiting": "Noch kein Token zu spielen"
+      }
     },
     "plan": {
       "title": "Token-Plan",
@@ -942,8 +971,13 @@
       "splitBonus": "{{free}} gratis + {{ad}} Werbung + {{bonus}} Bonuslieferung",
       "leftOver_one": "{{count}} übrig",
       "leftOver_other": "{{count}} übrig",
-      "gains": "+{{points}} Punkte · +{{earned}} Währung verdient, {{currency}} übrig nach Truhen · +{{chests}} Truhen",
-      "reachedThen": "Erreicht: {{steps}} · {{next}}"
+      "reachedThen": "Erreicht: {{steps}} · {{next}}",
+      "headerReached": "Am Ende von Durchlauf {{run}}: {{points}} Punkte · {{reached}} erreicht · {{step}} fehlen {{shards}} Splitter",
+      "headerReachedUnknown": "Am Ende des nächsten Durchlaufs: {{points}} Punkte · {{reached}} erreicht · {{step}} fehlen {{shards}} Splitter",
+      "gainPoints": "+{{points}} Punkte",
+      "gainCurrency": "+{{earned}} Währung verdient · {{currency}} übrig nach Truhen",
+      "gainChests_one": "+{{chests}} Truhe",
+      "gainChests_other": "+{{chests}} Truhen"
     },
     "closeGap": {
       "title": "Lücke schließen: +{{points}} Punkte für {{step}}",
@@ -1020,8 +1054,7 @@
       "objectives_one": "{{count}} Ziel",
       "objectives_other": "{{count}} Ziele",
       "teams_one": "{{count}} Team",
-      "teams_other": "{{count}} Teams",
-      "noTeams": "noch keine Teams"
+      "teams_other": "{{count}} Teams"
     },
     "explanation": {
       "title": "So werden Punkte gezählt",
@@ -1030,7 +1063,9 @@
       "estimated": "Geschätzt: Verbleibend, gezählt nur in den Kämpfen, die die Einheit (oder ihre Teams) voraussichtlich schafft.",
       "inTeams": "In Teams: Eine Einheit zählt „Alle besiegen“ plus nur die Ziele, die ihre Teams auf dieser Bahn abdecken; eine Reserve zählt nur „Alle besiegen“."
     },
-    "rowsLoading": "Einheiten werden geladen"
+    "rowsLoading": "Einheiten werden geladen",
+    "noTeamsHead": "Keine Teams",
+    "noTeamsCell": "Für dieses Event sind keine Teams geplant"
   },
   "history": {
     "title": "Letzter Durchlauf",
@@ -1071,7 +1106,8 @@
       "entry": "{{run}} · {{date}}"
     },
     "loadMore": "Mehr laden",
-    "rosterRetry": "Erneut versuchen"
+    "rosterRetry": "Erneut versuchen",
+    "noRecordsTitle": "Noch keine Durchläufe aufgezeichnet"
   },
   "tierList": {
     "intro": "Die Horde-Modus-Tiers aller Charaktere mit dem Multiplikator, den jeder erhält.",
@@ -1260,15 +1296,15 @@
         "justEnough": "Gerade genug",
         "all": "Alle",
         "none": "Keine",
-        "label": "Abhaken"
+        "label": "Auswählen"
       },
       "newSuggestions_one": "{{count}} neuer Vorschlag nicht ausgewählt",
       "newSuggestions_other": "{{count}} neue Vorschläge nicht ausgewählt",
       "tickNew": "Auswählen",
       "group": "Bereit für Durchlauf {{run}}",
       "groupLater": "Bereit nach dem Start von Durchlauf {{run}}",
-      "ceilingAfter": "→ {{ceiling}}",
-      "ceilingAfterTarget": "→ {{ceiling}} / {{points}}",
+      "ceilingAfter": "Erreicht {{ceiling}}",
+      "ceilingAfterTarget": "Erreicht {{ceiling}} von {{points}}",
       "ceilingNote": "Die Obergrenze jeder Zeile setzt voraus, dass alle Zeilen darüber ausgewählt sind.",
       "onslaughtMissing_one": "Upgrades auf mythische Sterne für {{alliances}}-Einheiten werden ausgelassen: Lege deinen Onslaught-Sektor fest, damit der Planer die Onslaught-Zeit für die mythischen Splitter einrechnen kann.",
       "onslaughtMissing_other": "Upgrades auf mythische Sterne für {{alliances}}-Einheiten werden ausgelassen: Lege deine Onslaught-Sektoren fest, damit der Planer die Onslaught-Zeit für die mythischen Splitter einrechnen kann.",
@@ -1282,12 +1318,12 @@
       "anyway": {
         "offer": "„Trotzdem planen“ listet die Upgrades, die dieses Ziel erreichen würden, egal wie lange sie dauern, damit du sie für einen späteren Durchlauf oder die nächste Rückkehr des Events angehen kannst.",
         "on": "Trotzdem planen",
-        "active": "Trotzdem planen: Die Punkte zählen jedes angehakte Upgrade als erledigt, auch wenn es erst nach dem Start von Durchlauf {{run}} fertig ist. Die Teams für dieses Event nutzen weiterhin nur, was rechtzeitig fertig ist.",
+        "active": "Trotzdem planen: Die Punkte zählen jedes ausgewählte Upgrade als erledigt, auch wenn es erst nach dem Start von Durchlauf {{run}} fertig ist. Die Teams für dieses Event nutzen weiterhin nur, was rechtzeitig fertig ist.",
         "off": "Nur rechtzeitig fertige Upgrades zeigen",
         "verdictReachable": "Wenn diese Upgrades erledigt sind: erreichbar · {{points}} Punkte übrig",
         "verdictShort": "Wenn diese Upgrades erledigt sind: {{points}} Punkte fehlen",
-        "ready_one": "Die angehakten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tag Farmen.",
-        "ready_other": "Die angehakten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tagen Farmen."
+        "ready_one": "Die ausgewählten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tag Farmen.",
+        "ready_other": "Die ausgewählten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tagen Farmen."
       }
     },
     "teams": {
@@ -1307,7 +1343,7 @@
       "editTeam": "{{name}} bearbeiten",
       "lanesLabel": "Lanes",
       "depthOf": "Durchlauf {{run}}: {{depth}} von {{battles}} Kämpfen",
-      "depthWithoutUpgrades": "{{depth}} mit deinem heutigen Kader: die angehakten Verbesserungen bringen den Rest",
+      "depthWithoutUpgrades": "{{depth}} mit deinem heutigen Kader: die ausgewählten Verbesserungen bringen den Rest",
       "keep_one": "Mein Team behalten",
       "keep_other": "Meine Teams behalten",
       "replace_one": "Durch generierte ersetzen",
@@ -1318,7 +1354,7 @@
     },
     "review": {
       "project": "Projekt",
-      "newProject": "Projekt erstellen",
+      "newProject": "Neues Projekt",
       "newProjectName": "{{name}} · {{step}}",
       "goals": "Zu erstellende Ziele",
       "teams": "Teams",
@@ -1437,6 +1473,19 @@
       "title": "Noch kein Plan",
       "description": "Plane dieses Event, um Teams, einen Token-Plan und die Upgrades zu erhalten, die Punkte bringen.",
       "noPlanDescription": "Für dieses Event wurden keine Teams geplant."
+    }
+  },
+  "rankShading": {
+    "title": "Rangfarben",
+    "description": "Eigene Einheiten sind nach Rang eingefärbt:",
+    "metals": {
+      "stone": "Stein",
+      "iron": "Eisen",
+      "bronze": "Bronze",
+      "silver": "Silber",
+      "gold": "Gold",
+      "diamond": "Diamant",
+      "adamantine": "Adamant"
     }
   }
 }

@@ -217,3 +217,15 @@ export function planGoalsNote(
     href: `/plan/goals?project=${entry.project.projectId}`,
   }
 }
+
+/** Run status's second end-of-run points figure: the points once the event units' goals are done
+ *  (LE audit 3, W3), or null when it adds nothing (no figure, or the same as the synced one). */
+export function goalsDonePoints(
+  synced: CurrentRunStatusModel,
+  goals: CurrentRunStatusModel
+): number | null {
+  const end = (model: CurrentRunStatusModel) =>
+    model.rows.find((row) => row.key === "points")?.end ?? null
+  const withGoals = end(goals)
+  return withGoals !== null && withGoals !== end(synced) ? withGoals : null
+}

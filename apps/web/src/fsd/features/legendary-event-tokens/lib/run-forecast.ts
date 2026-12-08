@@ -319,3 +319,12 @@ export function forecastHeadline(
     runs.at(-1)
   )
 }
+
+/** The last ascension step reached before `next` (the forecast headline's "5 stars reached");
+ *  undefined when nothing is reached yet or every step is. */
+export function stepReachedBefore(
+  next: AscensionStep | "fullyAscended"
+): AscensionStep | undefined {
+  if (next === "fullyAscended") return undefined
+  return ASCENSION_STEPS[ASCENSION_STEPS.indexOf(next) - 1]
+}

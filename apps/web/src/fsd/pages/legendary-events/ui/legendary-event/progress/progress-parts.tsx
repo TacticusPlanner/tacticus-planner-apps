@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { Check, Circle, Ellipsis } from "lucide-react"
+import { Check, ChevronRight, Circle, Ellipsis } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Pressable } from "@workspace/ui/components/pressable"
 import { Progress } from "@workspace/ui/components/progress"
@@ -11,7 +11,7 @@ import {
 } from "@workspace/ui/components/tooltip"
 
 import { AnnotationMarkIcon } from "@/entities/legendary-event"
-import { InfoPopover, ObjectiveIcon } from "@/shared/ui"
+import { ObjectiveIcon } from "@/shared/ui"
 import type {
   LaneProgressView,
   LegendaryEventAnnotationStatus,
@@ -213,14 +213,12 @@ export function BattleRowAction({
   )
 }
 
-/** The marks legend: an info button beside the section heading (audit E15). */
+/** The marks key, shown in the Synced progress heading's one info popover beside the estimates
+ *  note (audit E15; LE audit 3, R3: one (i) glyph, not two). */
 export function MarksLegend() {
   const { t } = useTranslation("legendaryEvents")
   return (
-    <InfoPopover
-      data-testid="progress-marks-legend"
-      label={t("annotations.legend.title")}
-    >
+    <div className="grid gap-1" data-testid="progress-marks-legend">
       <ul className="flex flex-col gap-1">
         <li className="flex items-start gap-2">
           <AnnotationMarkIcon className="mt-0.5 shrink-0" status="maybeClear" />
@@ -232,7 +230,7 @@ export function MarksLegend() {
         </li>
       </ul>
       <p>{t("annotations.legend.note")}</p>
-    </InfoPopover>
+    </div>
   )
 }
 
@@ -260,7 +258,7 @@ export function LaneProgressHeader({
         {/* The scroll margin keeps the heading below the mobile header, the sticky tab strip and lane picker
             when the Overview lane summary scrolls to it. */}
         <h3
-          className="scroll-mt-[calc(var(--mobile-header-height)+6.25rem)] font-semibold md:scroll-mt-4"
+          className="scroll-mt-[calc(var(--mobile-sticky-top)+6.25rem)] font-semibold md:scroll-mt-4"
           id={progressHeadingId(laneId)}
         >
           {lane}
@@ -283,5 +281,40 @@ export function LaneProgressHeader({
         value={percent}
       />
     </div>
+  )
+}
+
+/** The folded "Battles 1–n cleared" row at the top of a lane's grid, so every lane reads from
+ *  battle 1 down (LE audit 3, R6); pressing it shows or hides those rows. */
+export function ClearedBattlesToggle({
+  count,
+  expanded,
+  onToggle,
+}: {
+  count: number
+  expanded: boolean
+  onToggle: () => void
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  return (
+    <Button
+      aria-expanded={expanded}
+      className="w-full justify-start text-muted-foreground"
+      onClick={onToggle}
+      size="sm"
+      type="button"
+      variant="ghost"
+    >
+      <ChevronRight
+        aria-hidden
+        className={cn("transition-transform", expanded && "rotate-90")}
+      />
+      {t(count === 1 ? "progress.clearedFirst" : "progress.clearedLeading", {
+        last: count,
+      })}
+      <span className="ml-auto text-xs">
+        {t(expanded ? "progress.hideCleared" : "progress.showCleared")}
+      </span>
+    </Button>
   )
 }

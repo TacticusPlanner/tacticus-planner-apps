@@ -65,3 +65,13 @@ export function planSummaryFacts(
       }
     : { ...base, kind: "unreachable" }
 }
+
+/** Whether the phone footer shows the plan summary: on every step but Review, which states the plan
+ *  in its body (LE audit 3, W9); on Review too while the target is out of reach, since the summary
+ *  is the only place a phone shows that warning and its Change target button. */
+export function showsFooterSummary(
+  lastStep: boolean,
+  facts: Pick<PlanSummaryFacts, "tooAmbitious"> | null
+): boolean {
+  return !lastStep || facts?.tooAmbitious === true
+}

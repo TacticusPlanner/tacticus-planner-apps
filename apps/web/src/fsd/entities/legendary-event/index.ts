@@ -88,10 +88,12 @@ export {
 } from "./model/use-objective-label"
 export { AnnotationMarkIcon } from "./ui/annotation-mark"
 export { EventUnitChip } from "./ui/event-unit-chip"
+export { RankShadingLegend } from "./ui/rank-shading-legend"
 export {
   DEFAULT_UNIT_TILE_VIEW,
   UNIT_TILE_PARTS,
   UnitTileSettingsContext,
+  useUnitTileSettings,
   withUnitTilePart,
   type UnitTilePart,
   type UnitTileRelic,
@@ -100,6 +102,7 @@ export {
 } from "./model/unit-tile-view"
 export { EventUnitTile } from "./ui/event-unit-tile"
 export { rankTone } from "./lib/rank-tone"
+export { rankAbbreviation } from "./lib/rank-abbreviation"
 export {
   eventUnitChipData,
   ownedUnitChipData,

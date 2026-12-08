@@ -37,7 +37,8 @@ export function ClearDepthStepper({
       max={Math.max(1, battleCount)}
       min={1}
       onChange={onChange}
-      placeholder="–"
+      // Until a depth is set or estimated, the clears come from the estimate (LE audit 3, D6).
+      placeholder={t("teams.depth.placeholder")}
       value={value}
     />
   )

@@ -339,9 +339,21 @@ describe("MasterTablePage", () => {
       "on"
     )
     await waitFor(() => expect(rowIds()).toEqual(["tauFarsight", "bloodDante"]))
+    // Only Farsight's Points sub-header shows the sort; its group header
+    // sorts too but doesn't repeat it (LE audit 3, M3). The Filters dialog is open, so the
+    // table is outside the accessibility tree here.
+    const pointsHeads = screen.getAllByRole("columnheader", {
+      hidden: true,
+      name: /^Points/,
+    })
     expect(
-      screen.getByTestId("master-table-sort-tauFarsight").closest("th")
+      pointsHeads.find((head) => head.dataset.event === "tauFarsight")
     ).toHaveAttribute("aria-sort", "descending")
+    expect(
+      screen
+        .getAllByRole("columnheader", { hidden: true })
+        .filter((head) => head.getAttribute("aria-sort") === "descending")
+    ).toHaveLength(1)
   })
 
   it("sorts by an event header, puts it in the URL, and Total restores the default", async () => {
@@ -358,6 +370,23 @@ describe("MasterTablePage", () => {
     })
     fireEvent.click(screen.getByTestId("master-table-sort-total"))
     expect(search().get("sort")).toBeNull()
+  })
+
+  it("sorts from an event's Points sub-header too, which alone shows the sort", async () => {
+    renderPage("?events=astarLysander,votanUthar&points=all")
+    await ready()
+    await waitFor(() => rowOf("bloodDante"))
+    const pointsHead = (event: string) =>
+      screen
+        .getAllByRole("columnheader", { hidden: true, name: /^Points/ })
+        .find((head) => head.dataset.event === event)!
+    expect(pointsHead("total")).toHaveAttribute("aria-sort", "descending")
+    fireEvent.click(
+      within(pointsHead("votanUthar")).getByRole("button", { hidden: true })
+    )
+    expect(search().get("sort")).toBe("votanUthar")
+    expect(pointsHead("votanUthar")).toHaveAttribute("aria-sort", "descending")
+    expect(pointsHead("total")).toHaveAttribute("aria-sort", "none")
   })
 
   it("asks to pick an event when none is selected", async () => {
@@ -564,6 +593,25 @@ describe("MasterTablePage", () => {
       .getAllByTestId("master-table-cell-points")
       .find((cell) => cell.dataset.event === "tauFarsight")
     expect(farsightPoints).toHaveTextContent("—")
+    // Farsight collapses to one "No teams" column: one header (its portrait named in a hint),
+    // one cell per row and no detail cell (LE audit 3, M3).
+    const noTeamsHead = screen.getByTestId("master-table-no-teams-head")
+    expect(noTeamsHead).toHaveAttribute("data-event", "tauFarsight")
+    expect(noTeamsHead).toHaveTextContent("No teams")
+    expect(
+      within(noTeamsHead).getByRole("button", {
+        hidden: true,
+        name: "Farsight",
+      })
+    ).toBeInTheDocument()
+    expect(farsightPoints).toHaveAccessibleName(
+      "No teams planned for this event"
+    )
+    expect(
+      within(rowOf("bloodDante"))
+        .queryAllByTestId("master-table-cell-detail")
+        .filter((cell) => cell.dataset.event === "tauFarsight")
+    ).toHaveLength(0)
 
     fireEvent.click(screen.getByRole("button", { name: "Show all units" }))
     expect(unitSetOption("all")).toHaveAttribute("data-state", "on")

@@ -18,7 +18,9 @@ export function BattleHeader({ battle }: { battle: BattlePreviewViewModel }) {
       className="flex flex-wrap items-baseline gap-x-4 gap-y-1"
       data-testid="battle-header"
     >
-      <h3 className="font-semibold" data-testid="battle-title">
+      {/* The dialog's title already names the battle: the line starts with Enemy power, the
+          number stays for screen readers (LE audit 3, D4). */}
+      <h3 className="sr-only" data-testid="battle-title">
         {t("battles.battleTitle", { number: battle.number })}
       </h3>
       <p className="inline-flex items-center gap-1 self-center text-sm text-muted-foreground">

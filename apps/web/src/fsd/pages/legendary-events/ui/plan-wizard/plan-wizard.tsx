@@ -29,6 +29,10 @@ import type {
   PlanWrites,
 } from "../../model/plan-wizard/plan-create"
 import { PlanSummary } from "./plan-summary"
+import {
+  planSummaryFacts,
+  showsFooterSummary,
+} from "../../model/plan-wizard/plan-summary.model"
 import type { DraftTeam } from "../../model/plan-wizard/plan-teams"
 import { usePlanWizardTutorial } from "./plan-wizard.tutorial"
 import { ReviewStep } from "./review-step"
@@ -158,9 +162,13 @@ export function PlanWizard({
     ]
   )
 
-  // Navigate once the guard has re-rendered without the draft's changes.
+  // Navigate once the guard has re-rendered without the draft's changes, and open the event page
+  // at its top: the wizard's scroll position would hide its title and countdown (LE audit 3, O4).
   useEffect(() => {
-    if (created) void navigate(eventPath)
+    if (!created) return
+    void navigate(eventPath)
+    // Not cancelled on cleanup: leaving the route unmounts the wizard before the frame runs.
+    requestAnimationFrame(() => window.scrollTo({ top: 0 }))
   }, [created, navigate, eventPath])
 
   // The first Create freezes what is sent: creating goals and teams refreshes the reads the draft is
@@ -251,6 +259,10 @@ export function PlanWizard({
   const summary = (
     <PlanSummary
       draft={draft}
+      // The Target step's cards carry the spare with every recommended upgrade; the summary's
+      // kept-upgrades figure joins from the Upgrades step on, so Target shows one number (LE
+      // audit 3, W2).
+      hideCeiling={step === "target"}
       locked={locked}
       mobile={isMobile}
       onChangeTarget={() => setStep("target")}
@@ -375,8 +387,10 @@ export function PlanWizard({
           {t("planWizard.back")}
         </Button>
         {/* On a phone the summary gets its own row above Back / Create, so neither is cut off
-            (LE audit 2, W4; ui-style-guide rule 8). */}
-        {isMobile ? (
+            (LE audit 2, W4; ui-style-guide rule 8). Review leaves it out unless the target is out
+            of reach (LE audit 3, W9). */}
+        {isMobile &&
+        showsFooterSummary(nextStep === undefined, planSummaryFacts(draft)) ? (
           <div
             className="order-first min-w-0 basis-full"
             data-testid="plan-wizard-footer-summary"

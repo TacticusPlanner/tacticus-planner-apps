@@ -14,7 +14,9 @@ import { numberFormat } from "@/shared/lib"
 const VERDICT_CLASS: Record<StepVerdict["kind"], string> = {
   reachableNow: "border-transparent bg-success text-success-foreground",
   needsUpgrades: "border-transparent bg-info-bg",
-  tooAmbitious: "border-destructive/40 bg-destructive/10 text-destructive",
+  // Warning, not the destructive red: an out-of-reach target is advice, not an error (ui-style-guide
+  // rule 12; LE audit 3, W6).
+  tooAmbitious: "border-transparent bg-warning text-warning-foreground",
 }
 
 /**
@@ -142,17 +144,18 @@ export function TargetCard({
             className={cn(
               "absolute inset-y-0 left-0 opacity-60",
               tooAmbitious
-                ? "bg-[repeating-linear-gradient(45deg,var(--destructive)_0_4px,transparent_4px_8px)]"
+                ? "bg-[repeating-linear-gradient(45deg,var(--muted-foreground)_0_4px,transparent_4px_8px)]"
                 : "bg-[repeating-linear-gradient(45deg,var(--primary)_0_4px,transparent_4px_8px)]"
             )}
             data-testid="plan-wizard-target-bar-upgraded"
             style={{ width: `${bar.upgraded}%` }}
           />
           <span
-            // A target out of reach draws its bar red, so a long bar can't read as nearly done.
+            // A target out of reach draws its bar in the neutral colour beside its warning badge,
+            // so a long bar can't read as nearly done (LE audit 3, W6).
             className={cn(
               "absolute inset-y-0 left-0",
-              tooAmbitious ? "bg-destructive" : "bg-primary"
+              tooAmbitious ? "bg-muted-foreground" : "bg-primary"
             )}
             data-testid="plan-wizard-target-bar-synced"
             style={{ width: `${bar.synced}%` }}

@@ -88,6 +88,8 @@ export function MasterTableControls(props: MasterTableControlsProps) {
           </FiltersControl>
         </>
       }
+      // Search and Filters fit row 1 beside an icon View button on phones (LE audit 3, M2).
+      compactView
       testId="master-table-controls"
       view={
         <>

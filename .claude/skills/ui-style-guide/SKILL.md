@@ -58,16 +58,23 @@ Run it after changing a page's controls (instructions at the top of the spec).
   Anything sticky under the bar offsets by the variable, never `top-12`.
 - The shell renders the page's only `<h1>` (the `PageHeader` title on desktop,
   the mobile header on phones). Headings inside a page start at `<h2>`.
+- Phone chrome: a page with its own sticky strips (tabs, a lane picker) under
+  the mobile header renders the `data-compact-mobile-header` marker, so the
+  app header scrolls away and only the page's strips stick. Sticky offsets
+  inside a page use `--mobile-sticky-top` (0 on such pages, the header height
+  elsewhere), never `--mobile-header-height`. A full-page flow with its own
+  bottom bar (the LE plan wizard) renders `data-hides-mobile-nav`, which also
+  drops the section strip, the back-to-top button and the scroll clearance.
 
 ## 2. Page toolbar
 
 One row directly under the header, three fixed slots, left to right:
 
-| Slot         | Holds                                                                                     | Desktop                  | Mobile                                                      |
-| ------------ | ----------------------------------------------------------------------------------------- | ------------------------ | ----------------------------------------------------------- |
-| Find         | Search, then the "Filters" button (badge = active count), then up to 4 quick-filter chips | Left; search grows       | Search + "Filters" on row 1; chips scroll sideways on row 2 |
-| View         | Layout (Cards / Table), then Group by, then Sort                                          | Right                    | One "View" button that opens a sheet with all three         |
-| Page actions | The page's primary create action ("Create goal")                                          | Far right, filled button | End of row 1, or the bottom-nav action                      |
+| Slot         | Holds                                                                                     | Desktop                  | Mobile                                                                                                                                                |
+| ------------ | ----------------------------------------------------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Find         | Search, then the "Filters" button (badge = active count), then up to 4 quick-filter chips | Left; search grows       | Search + "Filters" on row 1; chips scroll sideways on row 2                                                                                           |
+| View         | Layout (Cards / Table), then Group by, then Sort                                          | Right                    | One "View" button that opens a sheet with all three (`PageToolbar compactView`: an icon button at the end of row 1, so search and Filters keep row 1) |
+| Page actions | The page's primary create action ("Create goal")                                          | Far right, filled button | End of row 1, or the bottom-nav action                                                                                                                |
 
 - Bulk actions (Pause, Delete, Add to project…) appear in a contextual bar only
   while items are selected. No permanent row of disabled buttons.
@@ -192,6 +199,9 @@ One row directly under the header, three fixed slots, left to right:
 - A drag handle is the shared `DragGrip` (shown on row hover or keyboard focus,
   always on touch; 32px hit area). A bar that floats over a page (selection,
   unsaved changes, totals) is the shared `FloatingBar`.
+- An optional extra panel that phones collapse (a battle's map) opens from a
+  disclosure row like `HowToRead`'s (chevron that turns, muted text, no
+  border), not an outlined button that reads as an action.
 
 ## 6. Game icon sizes
 
@@ -284,6 +294,11 @@ Short, true right now, written for players — not developers.
 | 12  | "Create" makes a new record; "Add" puts a thing into another      | "Add goal", "Add team", "New project"                                                  | "Create goal", "Create team"; "Add to project"                       |
 | 13  | A count beside a label is a `CountBadge`, not parentheses         | "Resume (2)"                                                                           | "Resume" with a 2 badge                                              |
 | 14  | Say a field's limits when they are broken, not up front           | "3–40 characters" under an empty name field                                            | The limit as the field's error, once a save is tried                 |
+
+Rule 12 is about buttons and menu commands. An option in a select that picks
+where something goes reads as a noun, so "New project" is right there (the LE
+plan wizard's Project select); the button that then makes it still says
+"Create".
 
 Copy rule 11 in code: numbers use `useNumberFormat()` (or `numberFormat(locale)` outside a
 component) from `@/shared/lib`, which formats in the app language and caches the format; dates,

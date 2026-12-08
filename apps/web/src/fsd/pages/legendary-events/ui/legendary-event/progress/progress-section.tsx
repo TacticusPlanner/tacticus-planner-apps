@@ -87,9 +87,13 @@ export function ProgressSection({
           >
             {t("progress.title")}
           </h2>
-          {/* The marks legend behind an info button on both forms (audit E15). */}
-          <EstimatesDisclaimer />
-          {editable ? <MarksLegend /> : null}
+          {/* One info button for the estimates note and, on the editable grid, the marks key
+              (audit E15; LE audit 3, R3). */}
+          <EstimatesDisclaimer
+            label={editable ? t("progress.infoLabel") : undefined}
+          >
+            {editable ? <MarksLegend /> : null}
+          </EstimatesDisclaimer>
         </span>
         <div className="flex flex-wrap items-center gap-4">
           {whatIf ? (
@@ -216,11 +220,21 @@ function ProgressLane({
     )
 
   return (
-    <Card className="min-w-0" data-lane={laneId} data-testid="progress-lane">
+    <Card
+      // Phone rows: clip rather than hide, and no scroll box around them, so the rows' column
+      // header sticks to the page under the tab strip and lane picker (LE audit 3 R1).
+      className={cn("min-w-0", layout === "rows" && "overflow-clip")}
+      data-lane={laneId}
+      data-testid="progress-lane"
+    >
       <CardHeader>
         <LaneProgressHeader laneId={laneId} progress={progress} />
       </CardHeader>
-      <CardContent className="min-w-0 overflow-x-auto">{body}</CardContent>
+      <CardContent
+        className={cn("min-w-0", layout === "grid" && "overflow-x-auto")}
+      >
+        {body}
+      </CardContent>
     </Card>
   )
 }

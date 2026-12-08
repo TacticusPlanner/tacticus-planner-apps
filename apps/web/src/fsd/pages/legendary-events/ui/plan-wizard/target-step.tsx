@@ -250,9 +250,11 @@ export function TargetStep({
           {t("planWizard.target.noTargets")}
         </p>
       ) : (
+        // One row of equal cards from 1280px, so the fifth step never sits alone on a second row
+        // (LE audit 3, W7).
         <div
           aria-label={t("planWizard.steps.target")}
-          className="grid grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))] gap-2"
+          className="grid grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))] gap-2 xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none"
           data-testid="plan-wizard-target-cards"
           role="radiogroup"
         >

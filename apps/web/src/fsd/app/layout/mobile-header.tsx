@@ -40,6 +40,7 @@ export function MobileHeader({
   return (
     <header
       className="sticky top-0 z-40 border-b bg-topbar pt-[env(safe-area-inset-top)]"
+      data-slot="mobile-header"
       data-testid="mobile-header"
     >
       <div className="flex h-20 items-center justify-between gap-3 px-4">
@@ -59,8 +60,10 @@ export function MobileHeader({
             >
               {pageTitle ?? t("app.name")}
             </h1>
+            {/* Two lines rather than one cut mid-word: the title and two caption lines still
+                fit the 5rem bar (LE audit 3, G2). */}
             {pageTitle && pageDescription ? (
-              <span className="truncate text-xs text-muted-foreground">
+              <span className="line-clamp-2 text-xs text-muted-foreground">
                 {pageDescription}
               </span>
             ) : null}
@@ -83,7 +86,7 @@ export function MobileHeader({
         </div>
       </div>
       {activeSection?.children && activeSection.children.length > 0 ? (
-        <div className="border-t px-4 py-1.5">
+        <div className="border-t px-4 py-1.5" data-slot="mobile-section-tabs">
           <SectionTabs item={activeSection} />
         </div>
       ) : null}

@@ -334,3 +334,15 @@ export function pickerGoalsPreview(
     onToggle,
   }
 }
+
+/** The lane objectives no member covers, in objective order: the Details fold names them, since a
+ *  narrow card leaves them out of its coverage strip (LE audit 3, T6). */
+export function uncoveredObjectives<T extends { index: number }>(
+  coverage: readonly Pick<TeamCardCoverage, "index">[],
+  objectives: readonly T[]
+): T[] {
+  const covered = new Set(coverage.map((entry) => entry.index))
+  return objectives
+    .filter((objective) => !covered.has(objective.index))
+    .toSorted((a, b) => a.index - b.index)
+}

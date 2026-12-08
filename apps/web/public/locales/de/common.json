@@ -1749,9 +1749,8 @@
       "relatedTo": "Bezogen auf",
       "relatedToNone": "Nichts",
       "targetChip": "LE · {{name}}",
-      "eventProject": "Projekt: {{name}}",
-      "eventProjectGoals_one": "Projekt: {{name}} · {{count}} Ziel",
-      "eventProjectGoals_other": "Projekt: {{name}} · {{count}} Ziele",
+      "eventProjectGoals_one": "{{name}} · {{count}} Ziel",
+      "eventProjectGoals_other": "{{name}} · {{count}} Ziele",
       "eventOpenProjects": "Zu den Projekten",
       "membershipConflictTarget": "{{unit}} hat bereits ein aktives oder pausiertes {{type}}-Ziel mit dem Ziel {{target}}.",
       "portraits": {
@@ -1787,7 +1786,8 @@
           "endsIn": "endet in {{when}}",
           "ended": "beendet"
         }
-      }
+      },
+      "eventOpenProject": "Projekt öffnen"
     },
     "toasts": {
       "statusConflict": "{{goal}} konnte nicht geändert werden: {{reason}}",

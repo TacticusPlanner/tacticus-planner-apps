@@ -177,6 +177,10 @@ interface UpgradeImpactViewModel {
 
 interface TokensViewModel {
   view: TokenPlanView
+  /** The same forecast with the event units' open goals done (the goals preview roster), so Run
+   *  status can show what the plan promises beside what the synced roster reaches (LE audit 3,
+   *  W3); undefined without goals. */
+  goalsView: TokenPlanView | undefined
   /** Absent while marks cannot be written (signed out, or the plan has not loaded). */
   onMarkToken: MarkTokenHandler | undefined
   /** Try another team on a likely-clear token; absent while depths cannot be written. */

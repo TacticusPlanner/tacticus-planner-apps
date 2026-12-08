@@ -54,7 +54,6 @@ import type { DepthEstimateContext } from "../model/depth-estimate-context"
 import type { PlanMutationOutcome } from "../model/use-legendary-event-plan"
 import { ClearDepthField } from "./clear-depth-field"
 import { TeamEditorSummary } from "./team-editor-summary"
-import { TeamMemberCount } from "./team-member-count"
 import { TeamUnitPicker } from "./team-unit-picker"
 
 /**
@@ -268,12 +267,15 @@ export function TeamEditorDialog({
                 })}
           </ResponsiveDialogTitle>
         </ResponsiveDialogHeader>
-        <ResponsiveDialogBody className="gap-5">
-          <div className="flex flex-col gap-1.5">
+        <ResponsiveDialogBody className="gap-5 max-md:gap-3">
+          {/* On a phone the name sits beside its label and the depth row has no Members
+              heading above it, so more unit tiles show above the footer (LE audit 3, D1). */}
+          <div className="flex flex-col gap-1.5 max-md:flex-row max-md:flex-wrap max-md:items-center max-md:gap-x-3">
             <label className="text-sm font-medium" htmlFor={nameId}>
               {t("teams.editor.name")}
             </label>
             <Input
+              className="max-md:min-w-0 max-md:flex-1"
               aria-invalid={nameTooLong || undefined}
               data-testid="team-editor-name"
               id={nameId}
@@ -287,7 +289,7 @@ export function TeamEditorDialog({
               value={draft.name ?? defaultName}
             />
             {nameTooLong ? (
-              <p className="text-sm text-destructive">
+              <p className="text-sm text-destructive max-md:basis-full">
                 {t("teams.editor.nameTooLong", { max: TEAM_NAME_MAX_LENGTH })}
               </p>
             ) : null}
@@ -295,15 +297,9 @@ export function TeamEditorDialog({
 
           <section className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-medium">
-                  {t("teams.editor.members")}
-                </h3>
-                <TeamMemberCount
-                  count={draft.memberUnitIds.length}
-                  pulse={pulse}
-                />
-              </div>
+              <h3 className="text-sm font-medium max-md:sr-only">
+                {t("teams.editor.members")}
+              </h3>
               <div className="flex items-start gap-2">
                 <span className="pt-1.5 text-sm text-muted-foreground">
                   {t("teams.editor.depth", { run })}
@@ -360,6 +356,7 @@ export function TeamEditorDialog({
             depth={clearDepthSummary(draft.depth, estimate)}
             memberCount={draft.memberUnitIds.length}
             needsMembersId={needsMembersId}
+            pulse={pulse}
           />
           <div
             className="flex shrink-0 gap-2 max-md:basis-full max-md:*:flex-1 md:ml-auto"

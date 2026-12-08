@@ -26,7 +26,7 @@ export function MasterTableList({
 }: {
   rows: readonly MasterTableRow[]
   eventIds: readonly string[]
-  /** In teams: events without a complete team, whose line says so rather than showing zeros. */
+  /** In teams: events without a complete team, left out of the cards (the notice names them). */
   noTeamEventIds?: readonly string[]
   unitSet: MasterTableUnitSet
   unitName: (unitId: string) => string
@@ -35,6 +35,11 @@ export function MasterTableList({
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
   const lanesOf = useCellLanes()
+  // Under In teams, events without a complete team are left out of every card: the notice above
+  // the list already names them, and a line per card made the page ~6,400px (LE audit 3, M1).
+  const shownEventIds = eventIds.filter(
+    (eventId) => !noTeamEventIds.includes(eventId)
+  )
   return (
     <ul className="flex min-w-0 flex-col gap-2" data-testid="master-table-list">
       {rows.map((row, index) => (
@@ -56,7 +61,7 @@ export function MasterTableList({
             </span>
           </div>
           <ul className="flex min-w-0 flex-col gap-0.5 text-sm text-muted-foreground">
-            {eventIds.map((eventId) => {
+            {shownEventIds.map((eventId) => {
               const cell = row.cells[eventId]
               const detail =
                 unitSet === "inTeams"
@@ -88,14 +93,11 @@ export function MasterTableList({
                     src={characterIcon(eventId as UnitId)}
                   />
                   <span className="truncate">
-                    {(noTeamEventIds.includes(eventId)
-                      ? [eventName(eventId), t("masterTable.cell.noTeams")]
-                      : [
-                          eventName(eventId),
-                          number.format(cell?.points ?? 0),
-                          ...detail,
-                        ]
-                    ).join(" · ")}
+                    {[
+                      eventName(eventId),
+                      number.format(cell?.points ?? 0),
+                      ...detail,
+                    ].join(" · ")}
                   </span>
                 </li>
               )

@@ -448,7 +448,10 @@ export function TeamUnitPicker({
                         previewed={Boolean(previewed)}
                       />
                     ) : null}
-                    <span className="flex flex-wrap justify-center gap-0.5">
+                    {/* Phones leave the objective icons out of each tile: the dimmed tiles and the
+                        objective chips above already say which units fit, and the grid shows
+                        more units above the footer (LE audit 3, D1). */}
+                    <span className="flex flex-wrap justify-center gap-0.5 max-md:hidden">
                       {objectives.map((objective) => (
                         <ObjectiveIcon
                           className="size-icon-sm"

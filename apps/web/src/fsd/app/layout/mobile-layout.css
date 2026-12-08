@@ -12,10 +12,32 @@
      bottom padding, or the last item in a long list ends up permanently hidden behind the FAB once
      scrolled all the way down. */
   --mobile-scroll-clearance: calc(var(--mobile-nav-height) + 4.5rem);
+  /* Where a page's own sticky strips (tabs, a lane picker) start: under the app header. */
+  --mobile-sticky-top: var(--mobile-header-height);
+}
+
+/* A page with its own sticky tab strip (an LE event page) lets the app header scroll away on
+   phones, so only the page's strips stick and the content keeps most of the screen (LE audit 3
+   G1). */
+body:has([data-compact-mobile-header]) {
+  --mobile-sticky-top: 0px;
+}
+body:has([data-compact-mobile-header]) [data-slot="mobile-header"] {
+  position: relative;
 }
 
 /* A full-page flow with its own bottom bar (the LE plan wizard's Back / Next) hides the bottom
    navigation while it is open, so two bars never stack (audit W1). */
 body:has([data-hides-mobile-nav]) [data-slot="mobile-bottom-nav"] {
+  display: none;
+}
+
+/* The same flow drops the room kept for that nav, the section strip and the back-to-top button,
+   so nothing floats over it and no empty band sits under its bar (LE audit 3 W4, W5, G3). */
+body:has([data-hides-mobile-nav]) {
+  --mobile-scroll-clearance: 0px;
+}
+body:has([data-hides-mobile-nav]) [data-slot="mobile-section-tabs"],
+body:has([data-hides-mobile-nav]) [data-scroll-to-top] {
   display: none;
 }

@@ -42,11 +42,11 @@ export type OpenTeamHandler = (
   teamId: string
 ) => void
 
-// The Token plan's rows leave room for a folded row's expand button.
-// The objectives track is capped, so the points sit next to the battles instead of across the
-// page on a wide screen (LE audit 2, P1).
+// The Token plan's rows leave room for a folded row's expand button on every row. The objectives
+// track takes the free width, so the points and the running total end at the card's edge, as the
+// figures of the other LE tables do (LE audit 3, P1).
 const ROW_GRID =
-  "grid min-w-0 grid-cols-[4.5rem_4.5rem_7rem_minmax(0,12rem)_4rem_6.5rem] items-center gap-2"
+  "grid min-w-0 grid-cols-[4.5rem_4.5rem_7rem_minmax(0,1fr)_4rem_6.5rem] items-center gap-2"
 
 /** A row's text: reading size on a phone (16px on touch, ui-sizing), `text-sm` in the desktop grid,
  *  whose fixed tracks are sized for it. */
@@ -281,9 +281,10 @@ function TokenCount({ count }: { count: number }) {
   )
 }
 
-/** A row's two mobile lines. With the team header (a team's only row) the team and members share
- *  the first line with the points, then lane, battle, tokens and cells ahead of the running total;
- *  otherwise lane and battle lead the first line and the cells the second. */
+/** A row's two mobile lines, its parts in one order on every row (LE audit 3, P2): token count,
+ *  lane, battle, then points. With the team header (a team's only row) the team and members share
+ *  the first line with the points, then count, lane, battle and cells ahead of the running total;
+ *  otherwise count, lane and battle lead the first line and the cells the second. */
 function MobileRowLines({
   teamHeader,
   toggle,
@@ -313,9 +314,12 @@ function MobileRowLines({
         <div className="flex min-w-0 items-center justify-between gap-2">
           <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
             {toggle}
-            <span className="shrink-0">{lane} ·</span>
-            <span className="min-w-0">{battle}</span>
             {count}
+            <span className="shrink-0">
+              {hasNode(count) ? "· " : null}
+              {lane} ·
+            </span>
+            <span className="min-w-0">{battle}</span>
             {cells}
           </span>
           {running}
@@ -329,7 +333,10 @@ function MobileRowLines({
         <span className="flex min-w-0 items-center gap-1.5">
           {toggle}
           {count}
-          <span className="shrink-0">· {lane} ·</span>
+          <span className="shrink-0">
+            {hasNode(count) ? "· " : null}
+            {lane} ·
+          </span>
           <span className="min-w-0">{battle}</span>
         </span>
         {points}

@@ -10,7 +10,7 @@ import type {
   MasterTableRow,
   MasterTableUnitSet,
 } from "@/entities/legendary-event"
-import { EntityIcon } from "@/shared/ui"
+import { EntityIcon, HintTrigger } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 import { MasterTableUnit } from "./master-table-parts"
@@ -38,7 +38,7 @@ export function MasterTableTable({
 }: {
   rows: readonly MasterTableRow[]
   eventIds: readonly string[]
-  /** In teams: events without a complete team, whose cells show a dash rather than zeros. */
+  /** In teams: events without a complete team, collapsed to one narrow column of dashes. */
   noTeamEventIds?: readonly string[]
   unitSet: MasterTableUnitSet
   sort: string | null
@@ -54,13 +54,18 @@ export function MasterTableTable({
       ? t("masterTable.columns.teams")
       : t("masterTable.columns.objectives")
   const sticky = "sticky left-0 z-10 bg-card"
+  // Events without a team (In teams) collapse to one narrow column of dashes (LE audit 3, M3).
+  const shownEventIds = eventIds.filter(
+    (eventId) => !noTeamEventIds.includes(eventId)
+  )
   const header = (
     key: string | null,
     label: React.ReactNode,
     testId: string
   ) => (
+    // Sorts like its Points sub-header, which alone shows the sort (arrow and aria-sort), since
+    // that column holds the sorted values: one sort is announced once.
     <th
-      aria-sort={sort === key ? "descending" : "none"}
       className="border-b border-l px-3 py-2 text-left font-medium"
       colSpan={2}
       scope="colgroup"
@@ -71,9 +76,6 @@ export function MasterTableTable({
         onClick={() => onSortChange(key)}
       >
         {label}
-        {sort === key ? (
-          <ArrowDown aria-hidden="true" className="size-icon-sm" />
-        ) : null}
       </Pressable>
     </th>
   )
@@ -98,18 +100,32 @@ export function MasterTableTable({
               t("masterTable.columns.total"),
               "master-table-sort-total"
             )}
-            {eventIds.map((eventId) => (
-              <EventHeader
-                eventId={eventId}
-                header={header}
-                key={eventId}
-                name={eventName(eventId)}
-              />
-            ))}
+            {eventIds.map((eventId) =>
+              noTeamEventIds.includes(eventId) ? (
+                <NoTeamsHeader
+                  eventId={eventId}
+                  key={eventId}
+                  name={eventName(eventId)}
+                />
+              ) : (
+                <EventHeader
+                  eventId={eventId}
+                  header={header}
+                  key={eventId}
+                  name={eventName(eventId)}
+                />
+              )
+            )}
           </tr>
           <tr className="text-xs">
-            {[null, ...eventIds].map((eventId) => (
-              <SubHeaders detailLabel={detailLabel} key={eventId ?? "total"} />
+            {[null, ...shownEventIds].map((eventId) => (
+              <SubHeaders
+                detailLabel={detailLabel}
+                eventKey={eventId ?? "total"}
+                key={eventId ?? "total"}
+                onSort={() => onSortChange(eventId)}
+                sorted={sort === eventId}
+              />
             ))}
           </tr>
         </thead>
@@ -143,24 +159,17 @@ export function MasterTableTable({
                 {eventIds.map((eventId) => {
                   const cell = row.cells[eventId]
                   if (noTeamEventIds.includes(eventId)) {
-                    return [
+                    return (
                       <td
-                        className="border-l px-3 py-2 text-right text-muted-foreground"
+                        aria-label={t("masterTable.noTeamsCell")}
+                        className="border-l p-2 text-center text-muted-foreground"
                         data-event={eventId}
                         data-testid="master-table-cell-points"
                         key={`${eventId}-points`}
                       >
                         {NO_TEAMS}
-                      </td>,
-                      <td
-                        className="px-3 py-2 text-right text-muted-foreground"
-                        data-event={eventId}
-                        data-testid="master-table-cell-detail"
-                        key={`${eventId}-detail`}
-                      >
-                        {NO_TEAMS}
-                      </td>,
-                    ]
+                      </td>
+                    )
                   }
                   return [
                     <td
@@ -227,15 +236,65 @@ function EventHeader({
   )
 }
 
-function SubHeaders({ detailLabel }: { detailLabel: string }) {
+/** An event without a team under In teams: one narrow column headed by its portrait (named in a
+ *  hint) and "No teams" (LE audit 3, M3). */
+function NoTeamsHeader({ eventId, name }: { eventId: string; name: string }) {
+  const { t } = useTranslation("legendaryEvents")
+  return (
+    <th
+      className="border-b border-l p-2 text-center align-bottom font-normal"
+      data-event={eventId}
+      data-testid="master-table-no-teams-head"
+      rowSpan={2}
+      scope="col"
+    >
+      <span className="inline-flex flex-col items-center gap-0.5 text-xs">
+        {/* The portrait is all that tells these columns apart, so it names its event in a hint
+            and as its accessible name (ui-style-guide rule 6). */}
+        <HintTrigger label={name}>
+          <EntityIcon
+            size="icon"
+            alt=""
+            className="shrink-0 rounded-full"
+            src={characterIcon(eventId as UnitId)}
+          />
+        </HintTrigger>
+        {t("masterTable.noTeamsHead")}
+      </span>
+    </th>
+  )
+}
+
+/** Points (sorting by the group, as its header does: LE audit 3, M3) and the detail column. */
+function SubHeaders({
+  detailLabel,
+  eventKey,
+  onSort,
+  sorted,
+}: {
+  detailLabel: string
+  eventKey: string
+  onSort: () => void
+  sorted: boolean
+}) {
   const { t } = useTranslation("legendaryEvents")
   return (
     <>
       <th
+        aria-sort={sorted ? "descending" : "none"}
         className="border-b border-l px-3 py-1 text-right font-normal"
+        data-event={eventKey}
         scope="col"
       >
-        {t("masterTable.columns.points")}
+        <Pressable
+          className="inline-flex items-center gap-1 rounded-md hover:text-foreground"
+          onClick={onSort}
+        >
+          {sorted ? (
+            <ArrowDown aria-hidden="true" className="size-icon-sm" />
+          ) : null}
+          {t("masterTable.columns.points")}
+        </Pressable>
       </th>
       <th className="border-b px-3 py-1 text-right font-normal" scope="col">
         {detailLabel}

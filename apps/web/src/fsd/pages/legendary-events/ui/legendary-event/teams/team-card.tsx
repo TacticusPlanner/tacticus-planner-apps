@@ -63,6 +63,7 @@ import type {
   DepthTone,
 } from "../../../model/legendary-event/teams/team-depth-bar"
 import type { TeamCardViewModel } from "../../../model/legendary-event/teams/teams.view-model"
+import { uncoveredObjectives } from "../../../model/legendary-event/teams/teams.view-model"
 
 const FULL_TEAM = 5
 
@@ -144,7 +145,7 @@ export function TeamCard({
     <li
       className={cn(
         SORTABLE_ITEM_GROUP,
-        "@container/card flex min-w-0 scroll-mt-[calc(var(--mobile-header-height)+6.25rem)] flex-col gap-3 rounded-xl border bg-card p-3 md:scroll-mt-4",
+        "@container/card flex min-w-0 scroll-mt-[calc(var(--mobile-sticky-top)+6.25rem)] flex-col gap-3 rounded-xl border bg-card p-3 md:scroll-mt-4",
         sortable?.isDragging && "relative z-10 shadow-lg"
       )}
       data-dragging={sortable?.isDragging || undefined}
@@ -153,9 +154,8 @@ export function TeamCard({
       ref={sortable?.setNodeRef}
       style={style}
     >
-      {/* The restrictions sit beside the name on a card wide enough for both (from 28rem), so five
-          named member chips keep their own line; a narrower card (phones, three lanes on a laptop)
-          gives them a line of their own under the name rather than squeezing the name out. */}
+      {/* The restrictions sit beside the name. A narrow card (phones, three lanes on a laptop)
+          shows only the covered ones there, and Details lists the rest (LE audit 3, T6). */}
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
         {sortable ? (
           <DragGrip
@@ -320,6 +320,7 @@ export function TeamCard({
           <PointsLeft card={card} format={(value) => number.format(value)} />
           <TeamPower card={card} format={(value) => number.format(value)} />
           <DepthBands bar={bar} />
+          <UncoveredObjectives card={card} lane={lane} />
           {lastRunClearedBattle === undefined ? null : (
             <span
               className="text-xs font-normal text-muted-foreground"
@@ -333,6 +334,32 @@ export function TeamCard({
         </div>
       </details>
     </li>
+  )
+}
+
+/** "Doesn't cover: …" in the Details fold: the lane objectives no member covers, which a narrow
+ *  card leaves out of its coverage strip (LE audit 3, T6). */
+function UncoveredObjectives({
+  card,
+  lane,
+}: {
+  card: TeamCardViewModel
+  lane: Pick<LegendaryEventLane, "unitsRestrictions">
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const objectiveLabel = useObjectiveLabel()
+  const uncovered = uncoveredObjectives(
+    card.coverage,
+    lane.unitsRestrictions
+  ).map((objective) => objectiveLabel(objective).label)
+  if (uncovered.length === 0) return null
+  return (
+    <span
+      className="basis-full text-xs font-normal text-muted-foreground"
+      data-testid="team-card-uncovered"
+    >
+      {t("teams.uncovered", { objectives: uncovered.join(", ") })}
+    </span>
   )
 }
 
@@ -359,7 +386,7 @@ function CoverageStrip({
   return (
     <ul
       aria-label={t("teams.objectives")}
-      className="order-last flex min-w-0 basis-full items-center justify-end gap-1 @min-[28rem]/card:order-0 @min-[28rem]/card:shrink-0 @min-[28rem]/card:basis-auto"
+      className="flex min-w-0 shrink-0 items-center justify-end gap-1"
       data-testid="team-card-objectives"
     >
       {objectives.map((objective) => {
@@ -370,7 +397,7 @@ function CoverageStrip({
             <Tooltip key={objective.index}>
               <TooltipTrigger asChild>
                 <li
-                  className="flex w-9 min-w-0 shrink flex-col items-center opacity-25"
+                  className="hidden w-9 min-w-0 shrink flex-col items-center opacity-25 @min-[28rem]/card:flex"
                   data-testid="team-card-objective-slot"
                 >
                   <ObjectiveIcon icon={icon} muted />
@@ -440,9 +467,11 @@ function CoverageStrip({
   )
 }
 
+// Battles reached read in the one LE bar colour on every page (lane summary, progress, wizard);
+// only a close battle keeps the caution tone, with its word in the hint (LE audit 3, T4).
 const TONE_CLASS: Record<DepthTone, string> = {
-  manual: "bg-primary",
-  room: "bg-success-foreground",
+  manual: "bg-(--event-legendary)",
+  room: "bg-(--event-legendary)",
   close: "bg-(--season-fit-caution)",
   none: "bg-muted",
 }
@@ -452,8 +481,8 @@ const CLOSE_STRIPES =
   "repeating-linear-gradient(135deg, transparent 0 4px, var(--card) 4px 5.5px)"
 
 const TONE_COLOR: Record<DepthTone, string> = {
-  manual: "var(--primary)",
-  room: "var(--success-foreground)",
+  manual: "var(--event-legendary)",
+  room: "var(--event-legendary)",
   close: "var(--season-fit-caution)",
   none: "var(--muted)",
 }

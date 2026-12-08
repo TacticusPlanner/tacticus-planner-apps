@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -9,17 +10,18 @@ import type {
 import type { ProgressColumn } from "../../../model/legendary-event/progress/progress-columns"
 import type { LaneMarks } from "../../../model/legendary-event/progress/progress-marks"
 import type { LaneWhatIf } from "../../../model/legendary-event/what-if.view-model"
-import { splitClearedBattles } from "../../../model/legendary-event/progress/progress-order"
+import { splitLeadingCleared } from "../../../model/legendary-event/progress/progress-order"
 import {
   BattleRowAction,
+  ClearedBattlesToggle,
   ProgressCell,
   ProgressColumnIcon,
 } from "./progress-parts"
-import { HintTrigger, ListDivider } from "@/shared/ui"
+import { HintTrigger } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
-/** Desktop: one lane's battles (rows, open battles first, then the fully cleared ones struck
- *  through below a divider) by defeat-all and the five objectives, each
+/** Desktop: one lane's battles (rows in battle order, the cleared ones from battle 1 folded behind
+ *  one "Battles 1–n cleared" row) by defeat-all and the five objectives, each
  *  row ending with its points earned of the maximum and its high score. Cleared state and points
  *  are read-only; with editable `marks`, a not-cleared cell opens its mark menu and an incomplete row ends
  *  with a "⋯" row action. */
@@ -37,7 +39,8 @@ export function ProgressGrid({
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
-  const { open, cleared } = splitClearedBattles(progress.battles)
+  const { leading, rest } = splitLeadingCleared(progress.battles)
+  const [showCleared, setShowCleared] = useState(false)
   const renderRow = (battle: BattleProgressView) => (
     <tr
       className={cn(
@@ -153,17 +156,19 @@ export function ProgressGrid({
         </tr>
       </thead>
       <tbody>
-        {open.map(renderRow)}
-        {cleared.length > 0 ? (
+        {leading.length > 0 ? (
           <tr data-testid="progress-cleared-divider">
             <td colSpan={columns.length + (marks?.editable ? 3 : 2)}>
-              <ListDivider
-                label={t("progress.clearedDivider", { count: cleared.length })}
+              <ClearedBattlesToggle
+                count={leading.length}
+                expanded={showCleared}
+                onToggle={() => setShowCleared((open) => !open)}
               />
             </td>
           </tr>
         ) : null}
-        {cleared.map(renderRow)}
+        {showCleared ? leading.map(renderRow) : null}
+        {rest.map(renderRow)}
       </tbody>
     </table>
   )

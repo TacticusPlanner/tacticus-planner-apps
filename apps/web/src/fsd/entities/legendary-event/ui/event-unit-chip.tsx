@@ -23,25 +23,13 @@ import { ItemIcon } from "@/shared/equipment"
 import { EntityIcon, portraitClassName } from "@/shared/ui"
 
 import type { EventUnitChipData } from "../lib/event-unit-chip-data"
+import { chipRankTone } from "../lib/chip-rank-tone"
 import { eventUnitChipLayout } from "../lib/event-unit-chip-layout"
 import type { EventUnitChipLayout } from "../lib/event-unit-chip-layout"
 import { useUnitTileSettings } from "../model/unit-tile-view"
 import { useEventUnitChipNames } from "../model/use-event-unit-chip-names"
 import { EventUnitChipDetails } from "./event-unit-chip-details"
 import { RarityBadge } from "./rarity-badge"
-
-/** The chip's rank shading: the rank colour at 30% over the card, edged at 70% (lighter than the
- *  leaderboards' `rankTone`, so the name and the rarity badge stay the first thing read). */
-function chipRankTone(
-  rank: EventUnitChipData["rank"]
-): CSSProperties | undefined {
-  if (rank === undefined) return undefined
-  const token = `var(--rank-${rank.toLowerCase()})`
-  return {
-    backgroundColor: `color-mix(in oklab, ${token} 30%, var(--card))`,
-    borderColor: `color-mix(in oklab, ${token} 70%, var(--card))`,
-  }
-}
 
 /** One layout's classes for the chip's parts. */
 interface LayoutLooks {

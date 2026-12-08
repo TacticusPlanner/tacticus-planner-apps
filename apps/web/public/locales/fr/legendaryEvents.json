@@ -25,7 +25,10 @@
       "upcoming": "Annoncée",
       "maybe": "Non annoncée"
     },
-    "noActiveNext": "Aucun événement en cours · suivant : {{name}} dans {{when}}"
+    "planned_one": "{{project}} · {{count}} équipe",
+    "planned_other": "{{project}} · {{count}} équipes",
+    "plannedTeams_one": "{{count}} équipe prévue",
+    "plannedTeams_other": "{{count}} équipes prévues"
   },
   "lifecycle": {
     "active": "En cours",
@@ -96,7 +99,8 @@
       "goalsNote_one": "Utilise votre effectif synchronisé : l’objectif de {{project}} rapporte plus une fois atteint.",
       "goalsNote_other": "Utilise votre effectif synchronisé : les {{count}} objectifs de {{project}} rapportent plus une fois atteints.",
       "noPlan": "Pas encore de plan, donc aucune prévision pour la manche {{run}}.",
-      "openProject": "Ouvrir le projet"
+      "openProject": "Ouvrir le projet",
+      "withGoals": "{{value}} une fois les objectifs atteints"
     },
     "open": "Ouvrir l'état de la manche"
   },
@@ -232,7 +236,12 @@
     "units": "Unités",
     "unitsNone": "Masquées",
     "unitsBest": "{{count}} meilleures",
-    "unitsAll": "Toutes ({{count}})"
+    "unitsAll": "Toutes ({{count}})",
+    "swipeHint_one": "Balayez sur le côté pour l'objectif {{count}}",
+    "swipeHint_other": "Balayez sur le côté pour les {{count}} objectifs",
+    "howToRead": "Comment lire le tableau",
+    "teamLine_one": "La ligne pointillée sous la meilleure unité ({{count}}) marque une équipe complète ; les unités en dessous sont des réserves.",
+    "teamLine_other": "La ligne pointillée sous les {{count}} meilleures unités marque une équipe complète ; les unités en dessous sont des réserves."
   },
   "laneSummary": {
     "title": "Résumé des voies",
@@ -242,7 +251,13 @@
     "unavailable": "Données synchronisées indisponibles",
     "objectives": "Objectifs remplis",
     "objectiveCleared": "{{objective}} : {{cleared}} / {{total}} remplis",
-    "rosterReaches": "L'effectif atteint le combat {{battle}}"
+    "rosterReaches": "Votre roster peut réussir jusqu'au combat {{battle}}",
+    "info": {
+      "label": "Comment lire le résumé des voies",
+      "objectives": "Chaque icône est un objectif de la voie, avec les combats où il est rempli.",
+      "badges": "Un × rouge marque un objectif qui exclut quelque chose (par exemple pas d'unités Bolter). ≥ et ≤ marquent un minimum ou un maximum.",
+      "reach": "La dernière ligne indique jusqu'où vont les meilleures équipes de votre roster synchronisé, combats déjà réussis compris."
+    }
   },
   "laneOverview": {
     "labelWithRule": "{{lane}} · {{rule}}",
@@ -316,7 +331,6 @@
     "lanes": "Voies",
     "lanesAll": "Toutes les voies",
     "lanesCount": "{{count}} voies",
-    "progression": "Progression",
     "sortBy": "Trier par {{column}}",
     "csv": {
       "copy": "Copier en CSV",
@@ -324,7 +338,11 @@
       "copyFailed": "Impossible de copier le classement",
       "laneFigure": "{{lane}} ({{figure}})",
       "total": "Total ({{figure}})"
-    }
+    },
+    "remainingPoints": "Points restants",
+    "perBattlePoints": "Points par combat",
+    "showAll": "Tout afficher ({{count}})",
+    "progression": "Progression"
   },
   "progress": {
     "title": "Progression synchronisée",
@@ -344,9 +362,12 @@
     "noEvent": "Aucune progression synchronisée pour cet événement pour l'instant.",
     "unavailable": "Données synchronisées indisponibles",
     "editMarks": "Modifier les marques",
-    "clearedDivider_one": "{{count}} combat entièrement terminé",
-    "clearedDivider_other": "{{count}} combats entièrement terminés",
-    "highScoreHint": "Meilleur score {{score}} : votre score le plus élevé dans ce combat, tel que le jeu l’enregistre"
+    "highScoreHint": "Meilleur score {{score}} : votre score le plus élevé dans ce combat, tel que le jeu l’enregistre",
+    "infoLabel": "À propos des marques et estimations",
+    "clearedFirst": "Combat 1 réussi",
+    "clearedLeading": "Combats 1–{{last}} réussis",
+    "showCleared": "Afficher",
+    "hideCleared": "Masquer"
   },
   "whatIf": {
     "toggle": "Et si",
@@ -434,7 +455,8 @@
       "set": "Définir la profondeur",
       "clear": "Effacer la profondeur",
       "decrease": "Un combat de moins",
-      "increase": "Un combat de plus"
+      "increase": "Un combat de plus",
+      "placeholder": "Auto"
     },
     "menu": {
       "label": "Actions pour {{name}}",
@@ -535,7 +557,8 @@
     "editDepth": "Modifier la profondeur",
     "details": "Détails",
     "objectives": "Objectifs",
-    "objectiveUncovered": "{{objective}} : aucun membre de l’équipe ne le couvre"
+    "objectiveUncovered": "{{objective}} : aucun membre de l’équipe ne le couvre",
+    "uncovered": "Ne couvre pas : {{objectives}}"
   },
   "objective": {
     "minHits_one": "Min. {{count}} coup",
@@ -781,7 +804,8 @@
     "reasonNoObjectivesTokens_other": "Franchit ~{{depth}} · économise {{count}} jetons par rapport à vos équipes",
     "reasonNoGain": "Couvre {{objectives}} · franchit ~{{depth}} · pas encore de gain par rapport à vos équipes",
     "descriptionShort": "Équipes de votre roster, les meilleures d'abord.",
-    "aboutLabel": "Comment les suggestions sont classées"
+    "aboutLabel": "Comment les suggestions sont classées",
+    "emptyTitle": "Aucune meilleure équipe à suggérer"
   },
   "tokenPlan": {
     "nextToken": {
@@ -801,7 +825,7 @@
       "clear": {
         "sure": "Passe sans risque",
         "likely": "Passe probablement",
-        "likelySure": "Passe probablement · sans risque jusqu’au combat {{sure}}"
+        "likelySure": "Passe probablement (sûr jusqu’au combat {{sure}})"
       },
       "members": "Membres",
       "objectives": "Réussit",
@@ -847,7 +871,12 @@
         "manual": "fixée par vous"
       },
       "openTeam": "Ouvrir l'équipe",
-      "openTeams": "Aller aux équipes"
+      "openTeams": "Aller aux équipes",
+      "emptyTitle": {
+        "allCleared": "Plus rien à jouer",
+        "noTeams": "Pas encore de plan de jetons",
+        "waiting": "Pas encore de jeton à jouer"
+      }
     },
     "plan": {
       "title": "Plan de jetons",
@@ -942,8 +971,13 @@
       "splitBonus": "{{free}} gratuits + {{ad}} pub + {{bonus}} livraison bonus",
       "leftOver_one": "{{count}} restant",
       "leftOver_other": "{{count}} restants",
-      "gains": "+{{points}} points · +{{earned}} de monnaie gagnée, {{currency}} après les coffres · +{{chests}} coffres",
-      "reachedThen": "Atteint : {{steps}} · {{next}}"
+      "reachedThen": "Atteint : {{steps}} · {{next}}",
+      "headerReached": "À la fin de la manche {{run}} : {{points}} points · {{reached}} atteint · {{step}} à {{shards}} fragments près",
+      "headerReachedUnknown": "À la fin de la prochaine manche : {{points}} points · {{reached}} atteint · {{step}} à {{shards}} fragments près",
+      "gainPoints": "+{{points}} points",
+      "gainCurrency": "+{{earned}} de monnaie gagnée · {{currency}} après les coffres",
+      "gainChests_one": "+{{chests}} coffre",
+      "gainChests_other": "+{{chests}} coffres"
     },
     "closeGap": {
       "title": "Combler l'écart : +{{points}} points pour {{step}}",
@@ -1020,8 +1054,7 @@
       "objectives_one": "{{count}} objectif",
       "objectives_other": "{{count}} objectifs",
       "teams_one": "{{count}} équipe",
-      "teams_other": "{{count}} équipes",
-      "noTeams": "pas encore d'équipe"
+      "teams_other": "{{count}} équipes"
     },
     "explanation": {
       "title": "Comment les points sont comptés",
@@ -1030,7 +1063,9 @@
       "estimated": "Estimés : les Restants, comptés seulement dans les combats que l'unité (ou ses équipes) devrait réussir.",
       "inTeams": "En équipes : une unité compte « Tout vaincre » plus seulement les objectifs couverts par ses équipes sur cette voie ; une réserve ne compte que « Tout vaincre »."
     },
-    "rowsLoading": "Chargement des unités"
+    "rowsLoading": "Chargement des unités",
+    "noTeamsHead": "Aucune équipe",
+    "noTeamsCell": "Aucune équipe prévue pour cet événement"
   },
   "history": {
     "title": "Dernière manche",
@@ -1071,7 +1106,8 @@
       "entry": "{{run}} · {{date}}"
     },
     "loadMore": "Charger plus",
-    "rosterRetry": "Réessayer"
+    "rosterRetry": "Réessayer",
+    "noRecordsTitle": "Aucune manche enregistrée pour l'instant"
   },
   "tierList": {
     "intro": "Les tiers du mode horde de chaque personnage, avec le multiplicateur qu'il reçoit.",
@@ -1260,16 +1296,16 @@
         "justEnough": "Juste assez",
         "all": "Toutes",
         "none": "Aucune",
-        "label": "Cocher"
+        "label": "Sélectionner"
       },
-      "newSuggestions_one": "{{count}} nouvelle suggestion non cochée",
-      "newSuggestions_other": "{{count}} nouvelles suggestions non cochées",
-      "tickNew": "Les cocher",
+      "newSuggestions_one": "{{count}} nouvelle suggestion non sélectionnée",
+      "newSuggestions_other": "{{count}} nouvelles suggestions non sélectionnées",
+      "tickNew": "Les sélectionner",
       "group": "Prête pour la manche {{run}}",
       "groupLater": "Prêtes après le début de la manche {{run}}",
-      "ceilingAfter": "→ {{ceiling}}",
-      "ceilingAfterTarget": "→ {{ceiling}} / {{points}}",
-      "ceilingNote": "Le plafond de chaque ligne suppose que toutes les lignes au-dessus sont cochées.",
+      "ceilingAfter": "Atteint {{ceiling}}",
+      "ceilingAfterTarget": "Atteint {{ceiling}} sur {{points}}",
+      "ceilingNote": "Le plafond de chaque ligne suppose que toutes les lignes au-dessus sont sélectionnées.",
       "onslaughtMissing_one": "Les améliorations vers les étoiles mythiques des unités {{alliances}} sont ignorées : indiquez votre secteur d'Onslaught pour que le planificateur compte le temps d'Onslaught pour les fragments mythiques.",
       "onslaughtMissing_other": "Les améliorations vers les étoiles mythiques des unités {{alliances}} sont ignorées : indiquez vos secteurs d'Onslaught pour que le planificateur compte le temps d'Onslaught pour les fragments mythiques.",
       "onslaughtLink": "Indiquer la progression d'Onslaught",
@@ -1282,12 +1318,12 @@
       "anyway": {
         "offer": "« Planifier quand même » liste les améliorations qui atteindraient cet objectif, quel que soit leur délai, pour les commencer en vue d'une manche suivante ou du retour de l'événement.",
         "on": "Planifier quand même",
-        "active": "Planification quand même : les points comptent chaque amélioration cochée comme faite, même celles prêtes seulement après le début de la manche {{run}}. Les équipes de cet événement n'utilisent toujours que ce qui est prêt à temps.",
+        "active": "Planification quand même : les points comptent chaque amélioration sélectionnée comme faite, même celles prêtes seulement après le début de la manche {{run}}. Les équipes de cet événement n'utilisent toujours que ce qui est prêt à temps.",
         "off": "N'afficher que les améliorations prêtes à temps",
         "verdictReachable": "Une fois ces améliorations faites : atteignable · {{points}} points de marge",
         "verdictShort": "Une fois ces améliorations faites : il manque {{points}} points",
-        "ready_one": "Les améliorations cochées seront toutes prêtes vers le {{date}}, après {{count}} jour de farm.",
-        "ready_other": "Les améliorations cochées seront toutes prêtes vers le {{date}}, après {{count}} jours de farm."
+        "ready_one": "Les améliorations sélectionnées seront toutes prêtes vers le {{date}}, après {{count}} jour de farm.",
+        "ready_other": "Les améliorations sélectionnées seront toutes prêtes vers le {{date}}, après {{count}} jours de farm."
       }
     },
     "teams": {
@@ -1307,7 +1343,7 @@
       "editTeam": "Modifier {{name}}",
       "lanesLabel": "Voies",
       "depthOf": "Manche {{run}} : {{depth}} combats sur {{battles}}",
-      "depthWithoutUpgrades": "{{depth}} avec ton effectif actuel : les améliorations cochées ajoutent le reste",
+      "depthWithoutUpgrades": "{{depth}} avec ton effectif actuel : les améliorations sélectionnées ajoutent le reste",
       "keep_one": "Garder mon équipe",
       "keep_other": "Garder mes équipes",
       "replace_one": "Remplacer par les générées",
@@ -1318,7 +1354,7 @@
     },
     "review": {
       "project": "Projet",
-      "newProject": "Créer le projet",
+      "newProject": "Nouveau projet",
       "newProjectName": "{{name}} · {{step}}",
       "goals": "Objectifs à créer",
       "teams": "Équipes",
@@ -1437,6 +1473,19 @@
       "title": "Pas encore de plan",
       "description": "Planifiez cet événement pour obtenir des équipes, un plan de jetons et les améliorations qui rapportent des points.",
       "noPlanDescription": "Aucune équipe n'a été planifiée pour cet événement."
+    }
+  },
+  "rankShading": {
+    "title": "Couleurs de rang",
+    "description": "Les unités possédées sont teintées selon leur rang :",
+    "metals": {
+      "stone": "Pierre",
+      "iron": "Fer",
+      "bronze": "Bronze",
+      "silver": "Argent",
+      "gold": "Or",
+      "diamond": "Diamant",
+      "adamantine": "Adamantine"
     }
   }
 }

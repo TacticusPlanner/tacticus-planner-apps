@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { SlidersHorizontal } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@workspace/ui/components/icon-button"
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -46,6 +47,7 @@ export function PageToolbar({
   label,
   testId,
   viewTestId,
+  compactView = false,
 }: {
   find?: ReactNode
   chips?: ReactNode
@@ -57,6 +59,9 @@ export function PageToolbar({
   testId?: string
   /** On the View slot (desktop) or the View button (mobile), e.g. for a tour step. */
   viewTestId?: string
+  /** Mobile: the View button as an icon named "View", so search and Filters share row 1 with it
+   *  where Find holds both (LE audit 3, M2). */
+  compactView?: boolean
 }) {
   const isMobile = useIsMobile()
   const actionsSlot = present(actions) ? (
@@ -100,7 +105,9 @@ export function PageToolbar({
         {isMobile ? (
           <>
             {present(view) ? (
-              <ViewSheetButton testId={viewTestId}>{view}</ViewSheetButton>
+              <ViewSheetButton compact={compactView} testId={viewTestId}>
+                {view}
+              </ViewSheetButton>
             ) : null}
             {actionsSlot}
           </>
@@ -132,25 +139,42 @@ export function PageToolbar({
 function ViewSheetButton({
   children,
   testId,
+  compact,
 }: {
   children: ReactNode
   testId?: string
+  compact: boolean
 }) {
   const { t } = useTranslation("common")
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button
-        aria-haspopup="dialog"
-        className="shrink-0"
-        data-slot="page-toolbar-view-button"
-        data-testid={testId ?? "page-toolbar-view-button"}
-        onClick={() => setOpen(true)}
-        variant="outline"
-      >
-        <SlidersHorizontal data-icon="inline-start" />
-        {t("pageToolbar.view")}
-      </Button>
+      {compact ? (
+        <IconButton
+          aria-haspopup="dialog"
+          className="shrink-0"
+          data-slot="page-toolbar-view-button"
+          data-testid={testId ?? "page-toolbar-view-button"}
+          label={t("pageToolbar.view")}
+          onClick={() => setOpen(true)}
+          size="icon-lg"
+          variant="outline"
+        >
+          <SlidersHorizontal />
+        </IconButton>
+      ) : (
+        <Button
+          aria-haspopup="dialog"
+          className="shrink-0"
+          data-slot="page-toolbar-view-button"
+          data-testid={testId ?? "page-toolbar-view-button"}
+          onClick={() => setOpen(true)}
+          variant="outline"
+        >
+          <SlidersHorizontal data-icon="inline-start" />
+          {t("pageToolbar.view")}
+        </Button>
+      )}
       <ResponsiveDialog
         data-testid="page-toolbar-view-sheet"
         onOpenChange={setOpen}

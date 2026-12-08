@@ -8,6 +8,7 @@ import {
   masterTableFilterCount,
   estimatedAvailability,
   eventsWithoutTeams,
+  shownMasterTableSort,
   masterTableEventInputs,
   nextMasterTableParams,
   parseMasterTableQuery,
@@ -347,5 +348,18 @@ describe("masterTableFilterCount", () => {
         picker
       )
     ).toBe(2)
+  })
+})
+
+describe("shownMasterTableSort", () => {
+  it("keeps a sort by an event that has columns, and the total sort", () => {
+    expect(shownMasterTableSort("astarLysander", ["tauFarsight"])).toBe(
+      "astarLysander"
+    )
+    expect(shownMasterTableSort(null, ["tauFarsight"])).toBeNull()
+  })
+
+  it("falls back to the total for an event collapsed to No teams", () => {
+    expect(shownMasterTableSort("tauFarsight", ["tauFarsight"])).toBeNull()
   })
 })

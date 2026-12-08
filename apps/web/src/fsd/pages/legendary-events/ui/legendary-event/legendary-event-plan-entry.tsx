@@ -65,14 +65,18 @@ export function LegendaryEventPlanEntry({
                 to={`/plan/goals?project=${project.projectId}`}
               >
                 <FolderOpen />
-                {goals === null
-                  ? tCommon("goals.project.eventProject", {
-                      name: project.name,
-                    })
-                  : tCommon("goals.project.eventProjectGoals", {
-                      name: project.name,
-                      count: goals,
-                    })}
+                {/* An action first, the project as its second line (LE audit 3, D5). */}
+                <span className="flex min-w-0 flex-col">
+                  <span>{tCommon("goals.project.eventOpenProject")}</span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    {goals === null
+                      ? project.name
+                      : tCommon("goals.project.eventProjectGoals", {
+                          name: project.name,
+                          count: goals,
+                        })}
+                  </span>
+                </span>
               </Link>
             </DropdownMenuItem>
           ))
