@@ -2,6 +2,9 @@
   "legend": {
     "attacker": "Deine Aufstellung",
     "defender": "Gegnerische Aufstellung",
+    "rival": "Zweite gegnerische Fraktion",
+    "boss": "Bossstart",
+    "wave": "Wellen-Spawnpunkt",
     "blocked": "Blockiert"
   },
   "hex": "Spalte {{column}}, Reihe {{row}}",
@@ -18,5 +21,8 @@
   "levelsDown_other": "{{count}} Ebenen unter dem Boden",
   "enemiesInOrder": "Gegner aus deinen Notizen stehen in der Reihenfolge, in der du sie eingetragen hast, auf den Gegnerplätzen.",
   "toggle": "Karte",
-  "unavailable": "Karte nicht verfügbar"
+  "unavailable": "Karte nicht verfügbar",
+  "bossStarts": "Der Boss startet auf einem der markierten Felder.",
+  "enemiesLater_one": "{{count}} weiterer Gegner kommt während des Kampfes hinzu.",
+  "enemiesLater_other": "{{count}} weitere Gegner kommen während des Kampfes hinzu."
 }

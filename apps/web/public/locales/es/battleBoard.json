@@ -2,6 +2,9 @@
   "legend": {
     "attacker": "Tu despliegue",
     "defender": "Despliegue enemigo",
+    "rival": "Segunda facción enemiga",
+    "boss": "Inicio del jefe",
+    "wave": "Punto de aparición de oleadas",
     "blocked": "Bloqueado"
   },
   "hex": "Columna {{column}}, fila {{row}}",
@@ -18,5 +21,8 @@
   "levelsDown_other": "{{count}} niveles bajo el suelo",
   "enemiesInOrder": "Los enemigos de tus notas ocupan las posiciones enemigas en el orden en que los anotaste.",
   "toggle": "Mapa",
-  "unavailable": "Mapa no disponible"
+  "unavailable": "Mapa no disponible",
+  "bossStarts": "El jefe empieza en uno de los puntos marcados.",
+  "enemiesLater_one": "{{count}} enemigo más llega durante la batalla.",
+  "enemiesLater_other": "{{count}} enemigos más llegan durante la batalla."
 }

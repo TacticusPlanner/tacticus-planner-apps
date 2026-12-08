@@ -11,7 +11,7 @@ A board SHALL draw a spawn served with `wave` true in yellow, with the same outl
 
 ### Requirement: Enemies stand on their starting hexes
 
-When a battle serves `enemyLineup`, its board SHALL show enemy N of the K-th lineup team on the N-th non-wave spawn point of the K-th enemy team of its spawn set, enemy teams in ascending team order, as the enemy's portrait on that hex. An enemy with no hex left is not drawn on the board.
+When a battle serves `enemyLineup`, its board SHALL show enemy N of the K-th lineup team on the N-th non-wave spawn point of the K-th enemy team of its spawn set, enemy teams in ascending team order, as the enemy's portrait on that hex. An enemy with no hex left, or one that flies in on its first turn (Stormboyz Strike), is not drawn on the board; the board says how many arrive later.
 
 #### Scenario: Fall of Cadia battle 9
 
@@ -35,3 +35,17 @@ The second enemy team of a battle's spawn set SHALL be drawn in purple, both its
 
 - **WHEN** its board is shown
 - **THEN** the Black Templars stand on red hexes and the Tyranids on purple hexes
+
+### Requirement: Boss platforms show where a boss starts
+
+A Guild Raid boss encounter's board SHALL mark each initial boss platform's hexes as "Boss start" and draw the boss's portrait over each platform, sized to it, saying the boss starts on one of them when there are several. When a battle's lineup is led by a boss NPC and its board has an initial boss platform, the boss SHALL stand on that platform and the rest of its team on the other spawn points in order.
+
+#### Scenario: A Tervigon encounter
+
+- **WHEN** the board of a Tervigon encounter on `GB_01` is shown
+- **THEN** both 3-hex platforms are marked and the Tervigon's portrait stands over each
+
+#### Scenario: A Campaign Event final battle
+
+- **WHEN** the board of the Leviathan Campaign Event's final battle is shown
+- **THEN** the Hive Tyrant stands over its 3-hex platform and the Tyrant Guard and Termagants on the enemy hexes

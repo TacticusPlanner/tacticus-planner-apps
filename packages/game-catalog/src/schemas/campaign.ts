@@ -1,4 +1,6 @@
 import { z } from "zod"
+
+import { battleEnemyLineupSchema } from "./battle-boards"
 import { Alliance, Rank } from "@workspace/game-domain"
 import {
   battleIdSchema,
@@ -85,6 +87,7 @@ export const campaignBattleViewSchema = z.looseObject({
   // The battle's board in `battle-boards` and its 0-based spawn point set (absent until the API serves them).
   boardId: z.string().optional(),
   spawnPointsSet: z.number().int().nonnegative().optional(),
+  enemyLineup: battleEnemyLineupSchema,
 })
 
 // A campaign group's definition: metadata plus the ids of the battles in the campaign-battles dataset.

@@ -1,4 +1,6 @@
 import { useState } from "react"
+import { MemoryRouter } from "react-router"
+import userEvent from "@testing-library/user-event"
 import type { i18n as I18n } from "i18next"
 import type { BattleBoardStorageModel } from "@workspace/game-catalog"
 import { beforeAll, describe, expect, it } from "vitest"
@@ -6,8 +8,12 @@ import { beforeAll, describe, expect, it } from "vitest"
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
 import { fireEvent, render, screen } from "@/test/render"
 import { seedGameCatalog } from "@/test/seed"
+import { lysanderBattleNpcs } from "@/test/fixtures/lysander-battles"
+import { setViewportWidth } from "@/test/viewport"
 
 import { BattleBoardPicture, BoardMap } from "./board-map"
+import type { BoardBoss } from "./board-map"
+import type { EnemyLineup } from "../model/enemy-placement"
 
 let i18n: I18n
 
@@ -30,11 +36,11 @@ const board = (id: string): BattleBoardStorageModel => ({
     }))
   ),
   spawnPointSets: [
-    [{ team: 0, column: 1, row: 0 }],
+    [{ team: 0, column: 1, row: 0, wave: false }],
     [
-      { team: 0, column: 0, row: 0 },
-      { team: 1, column: 0, row: 1 },
-      { team: 2, column: 1, row: 1 },
+      { team: 0, column: 0, row: 0, wave: false },
+      { team: 1, column: 0, row: 1, wave: false },
+      { team: 2, column: 1, row: 1, wave: false },
     ],
   ],
 })
@@ -139,6 +145,108 @@ describe("BoardMap", () => {
     expect(screen.getByTestId("battle-map-image")).toHaveAttribute(
       "data-map",
       "LE1_26"
+    )
+  })
+})
+
+const renderBattle = (
+  boardId: string,
+  props: { enemyLineup?: EnemyLineup; boss?: BoardBoss }
+) =>
+  render(
+    <MemoryRouter>
+      <BattleBoardPicture
+        alt="Board of battle 1"
+        boardId={boardId}
+        spawnPointsSet={1}
+        {...props}
+      />
+    </MemoryRouter>,
+    { wrapper: i18nWrapper(i18n) }
+  )
+
+describe("BattleBoardPicture enemies", () => {
+  beforeAll(async () => {
+    i18n = await createTestI18n("en")
+  })
+
+  it("stands each enemy on its starting hex, a second faction in purple, and opens its details", async () => {
+    setViewportWidth(1280)
+    const user = userEvent.setup()
+    await seedGameCatalog({
+      "battle-boards": [board("C2_01")],
+      npcs: lysanderBattleNpcs,
+    })
+    renderBattle("C2_01", {
+      enemyLineup: [
+        [{ id: "orksNpc1Grot", ladderIndex: 4 }, null],
+        [
+          { id: "templBossHelbrecht", ladderIndex: 1 },
+          { id: "orksNpc1Grot", ladderIndex: 4 },
+        ],
+      ],
+    })
+
+    const grot = await screen.findByRole("button", { name: /^Grot, / })
+    const kinds = screen
+      .getAllByTestId("battle-board-hex")
+      .map((hex) => hex.dataset.hex)
+    expect(kinds.filter((kind) => kind === "rival")).toHaveLength(1)
+    expect(screen.getAllByTestId("battle-board-unit")).toHaveLength(2)
+    // The second faction's second enemy has no spawn point left: it arrives later.
+    expect(screen.getByTestId("battle-map-later")).toHaveTextContent(
+      "1 more enemy arrives during the battle."
+    )
+
+    await user.click(grot)
+    const popover = await screen.findByTestId("battle-board-enemy-popover")
+    expect(popover).toHaveAccessibleName("Grot")
+    await user.keyboard("{Escape}")
+    expect(
+      screen.queryByTestId("battle-board-enemy-popover")
+    ).not.toBeInTheDocument()
+    expect(grot).toHaveFocus()
+  })
+
+  it("opens an enemy's details in a sheet on mobile", async () => {
+    setViewportWidth(390)
+    const user = userEvent.setup()
+    await seedGameCatalog({
+      "battle-boards": [board("C2_02")],
+      npcs: lysanderBattleNpcs,
+    })
+    renderBattle("C2_02", {
+      enemyLineup: [[{ id: "orksNpc1Grot", ladderIndex: 4 }]],
+    })
+
+    await user.click(await screen.findByRole("button", { name: /^Grot, / }))
+    expect(
+      await screen.findByTestId("battle-board-enemy-sheet")
+    ).toBeInTheDocument()
+  })
+
+  it("stands a guild raid boss on every platform it can start on", async () => {
+    await seedGameCatalog({
+      "battle-boards": [
+        {
+          ...board("GB_01"),
+          bossPlatforms: [
+            { size: 1, hexes: [{ column: 0, row: 1 }], initial: true },
+            { size: 1, hexes: [{ column: 1, row: 1 }], initial: true },
+          ],
+        },
+      ],
+    })
+    renderBattle("GB_01", { boss: { name: "Tervigon", src: "/boss.webp" } })
+
+    await screen.findByTestId("battle-board-grid")
+    const kinds = screen
+      .getAllByTestId("battle-board-hex")
+      .map((hex) => hex.dataset.hex)
+    expect(kinds.filter((kind) => kind === "boss")).toHaveLength(2)
+    expect(screen.getAllByTestId("battle-board-unit")).toHaveLength(2)
+    expect(screen.getByTestId("battle-map-notes")).toHaveTextContent(
+      "The boss starts on one of the marked spots."
     )
   })
 })

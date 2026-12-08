@@ -2,6 +2,9 @@
   "legend": {
     "attacker": "Your deployment",
     "defender": "Enemy deployment",
+    "rival": "Second enemy faction",
+    "boss": "Boss start",
+    "wave": "Wave spawn point",
     "blocked": "Blocked"
   },
   "hex": "Column {{column}}, row {{row}}",
@@ -18,5 +21,8 @@
   "levelsDown_other": "{{count}} levels below the ground",
   "enemiesInOrder": "Enemies from your notes stand on the enemy slots in the order you listed them.",
   "toggle": "Map",
-  "unavailable": "Map not available"
+  "unavailable": "Map not available",
+  "bossStarts": "The boss starts on one of the marked spots.",
+  "enemiesLater_one": "{{count}} more enemy arrives during the battle.",
+  "enemiesLater_other": "{{count}} more enemies arrive during the battle."
 }

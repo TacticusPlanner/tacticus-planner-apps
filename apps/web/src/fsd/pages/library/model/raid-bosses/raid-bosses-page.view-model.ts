@@ -5,6 +5,7 @@ import type {
 } from "@/entities/raid-boss"
 
 import type { RaidBossAdjustedProps } from "../../ui/raid-bosses/raid-boss-adjusted-stats"
+import type { BoardBoss } from "@/widgets/battle-preview"
 
 /** Props of a boss or prime's page (the Bosses and primes tab with an entity in the path). */
 export type RaidBossesPageViewProps = {
@@ -27,5 +28,10 @@ export type RaidBossesPageViewProps = {
   battleBoard: RaidBossBoard | null
 }
 
-/** A guild raid encounter's board in `battle-boards` and its 0-based spawn point set. */
-export type RaidBossBoard = { boardId: string; spawnPointsSet: number }
+/** A guild raid encounter's board in `battle-boards`, its 0-based spawn point set and, for a
+ *  boss's encounter, the boss drawn on the board's boss platforms. */
+export type RaidBossBoard = {
+  boardId: string
+  spawnPointsSet: number
+  boss?: BoardBoss
+}

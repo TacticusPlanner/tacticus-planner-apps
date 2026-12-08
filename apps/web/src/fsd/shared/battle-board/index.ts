@@ -7,6 +7,6 @@ export {
   type BattleBoardGrid,
   type BoardCell,
 } from "./board-geometry"
-export { BattleBoard, BattleBoardLegend } from "./battle-board"
+export { BattleBoard, BattleBoardLegend, type BoardUnit } from "./battle-board"
 export { BattleBoardHexDetails } from "./hex-details"
 export { BATTLE_BOARD_NAMESPACES } from "./namespaces"

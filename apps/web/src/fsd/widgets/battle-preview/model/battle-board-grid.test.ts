@@ -19,11 +19,11 @@ const board: BattleBoardStorageModel = {
     blocked: false,
   })),
   spawnPointSets: [
-    [{ team: 0, column: 0, row: 0 }],
+    [{ team: 0, column: 0, row: 0, wave: false }],
     [
-      { team: 0, column: 0, row: 0 },
-      { team: 1, column: 0, row: 2 },
-      { team: 2, column: 0, row: 3 },
+      { team: 0, column: 0, row: 0, wave: false },
+      { team: 1, column: 0, row: 2, wave: false },
+      { team: 2, column: 0, row: 3, wave: false },
     ],
   ],
 }
@@ -40,6 +40,51 @@ describe("toBattleBoardGrid", () => {
     // More enemies than player hexes: every enemy spawn point is marked.
     expect(grid?.defenderSlots).toBe(2)
     expect(grid?.tiles).toHaveLength(4)
+  })
+
+  it("marks wave spawn points apart from the enemy's pre-placed hexes", () => {
+    const grid = toBattleBoardGrid(
+      {
+        ...board,
+        spawnPointSets: [
+          [
+            { team: 0, column: 0, row: 0, wave: false },
+            { team: 1, column: 0, row: 2, wave: true },
+            { team: 1, column: 0, row: 3, wave: true },
+          ],
+        ],
+      },
+      0
+    )
+
+    expect(grid?.defenderSpawns).toEqual([])
+    expect(grid?.waveSpawns).toEqual([
+      { column: 0, row: 2 },
+      { column: 0, row: 3 },
+    ])
+  })
+
+  it("marks the enemy teams after the first as rivals when the lineup has that many", () => {
+    expect(toBattleBoardGrid(board, 1, { enemyTeams: 2 })).toMatchObject({
+      defenderSpawns: [{ column: 0, row: 2 }],
+      rivalSpawns: [{ column: 0, row: 3 }],
+    })
+  })
+
+  it("marks the initial boss platforms only when asked", () => {
+    const withPlatforms = {
+      ...board,
+      bossPlatforms: [
+        { size: 1, hexes: [{ column: 0, row: 3 }], initial: true },
+        { size: 1, hexes: [{ column: 0, row: 1 }], initial: false },
+      ],
+    }
+
+    expect(toBattleBoardGrid(withPlatforms, 1)?.bossPlatforms).toEqual([])
+    expect(
+      toBattleBoardGrid(withPlatforms, 1, { bossPlatforms: true })
+        ?.bossPlatforms
+    ).toEqual([[{ column: 0, row: 3 }]])
   })
 
   it("is undefined for a spawn set the board does not have", () => {
