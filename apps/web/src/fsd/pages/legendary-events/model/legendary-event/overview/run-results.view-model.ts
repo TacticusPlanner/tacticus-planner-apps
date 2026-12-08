@@ -13,7 +13,7 @@ import type { Progression } from "@workspace/game-domain"
 import type { RunHistory } from "../../../lib/run-history"
 
 /** How long after a run's last synced progress the Overview leads with its results. */
-export const RUN_RESULTS_DAYS = 5
+const RUN_RESULTS_DAYS = 5
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /** A project's event target as the results compare against it (A2 stores run and points). */

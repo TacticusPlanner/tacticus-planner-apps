@@ -66,7 +66,7 @@ export function formatEventCountdown(
 }
 
 /** Whole calendar days from `fromMs`'s local date to `toMs`'s (device zone), DST-safe. */
-export function localDaysBetween(fromMs: number, toMs: number): number {
+function localDaysBetween(fromMs: number, toMs: number): number {
   const day = (ms: number) => {
     const date = new Date(ms)
     return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
