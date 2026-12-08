@@ -5,7 +5,7 @@ import type { EventsCalendarStorageModel } from "@workspace/game-catalog"
 const CAMPAIGN_EVENT_DEFINITION_ID = "campaign-event"
 
 /** A campaign-event window from the calendar; `confirmed` is false on a projected placeholder. */
-export type CampaignEventWindow = {
+type CampaignEventWindow = {
   startUtc: string
   endUtc: string
   confirmed: boolean
