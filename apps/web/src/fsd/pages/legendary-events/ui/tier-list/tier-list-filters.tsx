@@ -30,50 +30,63 @@ export interface TierListFiltersProps {
 }
 
 /**
- * The Hero tier list's toolbar (ui-style-guide rule 2): the search in the Find slot, then one chip
- * row with "Owned only" and a chip per alliance (picking the selected alliance again shows every
+ * The Hero tier list's toolbar (ui-style-guide rule 2): the search in the Find slot with, on desktop,
+ * the chips beside it (on phones a row below): "Owned only" and a chip per alliance (picking the selected alliance again shows every
  * alliance). The chips scroll sideways on mobile. The toolbar is the tour's filters target.
  */
 export function TierListFilters(props: TierListFiltersProps) {
   const { t } = useTranslation("legendaryEvents")
   const { filters, onChange, isMobile } = props
+  const chips = (
+    <div
+      className={cn(
+        "flex items-center gap-2",
+        isMobile ? "overflow-x-auto pb-1" : "flex-wrap"
+      )}
+    >
+      <OwnedOnlyChip
+        disabled={!props.rosterKnown}
+        disabledReason={
+          props.rosterKnown || props.rosterLoading
+            ? undefined
+            : t("tierList.syncRoster")
+        }
+        label={t("tierList.onlyOwned")}
+        on={(props.rosterKnown || props.rosterLoading) && filters.onlyOwned}
+        onChange={(onlyOwned) => onChange({ onlyOwned })}
+        reasonTestId="tier-list-roster-unknown"
+        reasonVisible
+        size="sm"
+        testId="tier-list-only-owned"
+      />
+      <AllianceChips
+        alliance={filters.alliance}
+        onChange={(alliance) => onChange({ alliance })}
+      />
+    </div>
+  )
+  const search = (
+    <TierListSearchField
+      label={t("tierList.search")}
+      onChange={(query) => onChange({ query })}
+      query={filters.query}
+      testId="tier-list-search"
+    />
+  )
+  // Desktop: the search and the chips share the Find row (audit D7); phones put the chips on
+  // their own sideways-scrolling row.
   return (
     <PageToolbar
-      chips={
-        <div
-          className={cn(
-            "flex items-center gap-2",
-            isMobile ? "overflow-x-auto pb-1" : "flex-wrap"
-          )}
-        >
-          <OwnedOnlyChip
-            disabled={!props.rosterKnown}
-            disabledReason={
-              props.rosterKnown || props.rosterLoading
-                ? undefined
-                : t("tierList.syncRoster")
-            }
-            label={t("tierList.onlyOwned")}
-            on={(props.rosterKnown || props.rosterLoading) && filters.onlyOwned}
-            onChange={(onlyOwned) => onChange({ onlyOwned })}
-            reasonTestId="tier-list-roster-unknown"
-            reasonVisible
-            size="sm"
-            testId="tier-list-only-owned"
-          />
-          <AllianceChips
-            alliance={filters.alliance}
-            onChange={(alliance) => onChange({ alliance })}
-          />
-        </div>
-      }
+      chips={isMobile ? chips : undefined}
       find={
-        <TierListSearchField
-          label={t("tierList.search")}
-          onChange={(query) => onChange({ query })}
-          query={filters.query}
-          testId="tier-list-search"
-        />
+        isMobile ? (
+          search
+        ) : (
+          <>
+            {search}
+            {chips}
+          </>
+        )
       }
       testId="tier-list-filters"
     />

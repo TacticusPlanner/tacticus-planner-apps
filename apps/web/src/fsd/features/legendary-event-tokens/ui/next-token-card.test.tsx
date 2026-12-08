@@ -499,7 +499,7 @@ describe("NextTokenCard", () => {
 
     expect(
       screen.getByRole("button", {
-        name: "Set how far α · Max 2 hits · Melee clears",
+        name: "Set how far Alpha · Max 2 hits · Melee clears",
       })
     ).toBeInTheDocument()
   })
@@ -519,14 +519,14 @@ describe("NextTokenCard", () => {
     )
 
     expect(screen.getByTestId("next-token-view")).toHaveTextContent(
-      "α · Max 2 hits · Melee"
+      "Alpha · Max 2 hits · Melee"
     )
     fireEvent.click(screen.getByTestId("token-plan-toggle"))
     expect(
       screen
         .getAllByTestId("token-plan-group")
         .map((group) => group.querySelector("h4")?.textContent)
-    ).toEqual(["α · Max 2 hits · Melee"])
+    ).toEqual(["Alpha · Max 2 hits · Melee"])
   })
 
   it("reads the nothing-left state with the lane's points left", () => {

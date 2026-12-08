@@ -558,7 +558,7 @@ describe("targets and verdicts", () => {
 })
 
 describe("syncedDepthBelowPlan", () => {
-  // Row 15 (Lysander): the wizard's "γ · No Bolter" read 14 of 18 with the ticked Snotflogga upgrade
+  // Row 15 (Lysander): the wizard's "Gamma · No Bolter" read 14 of 18 with the ticked Snotflogga upgrade
   // while the event board, on the synced roster, said battle 14 was out of reach.
   const inputs = planInputs()
   const planLane = inputs.lanes[0]!

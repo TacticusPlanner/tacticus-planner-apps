@@ -28,7 +28,7 @@ describe("teamDisplayName", () => {
     const imported = team({ objectiveIndexes: [2, 0] })
     expect(
       teamDisplayName(imported, alphaObjectives, [imported], numbered)
-    ).toBe("α · Max 2 hits · Melee")
+    ).toBe("Alpha · Max 2 hits · Melee")
   })
 
   it("keeps a chosen name", () => {
@@ -49,7 +49,7 @@ describe("teamDisplayName", () => {
         [otherLane, second, first],
         numbered
       )
-    ).toBe("α · Team 2")
+    ).toBe("Alpha · Team 2")
   })
 
   it("matches the lane id case-insensitively and treats an empty name as unnamed", () => {
@@ -57,16 +57,16 @@ describe("teamDisplayName", () => {
     const blank = team({ name: "  ", objectiveIndexes: [1] })
     expect(
       teamDisplayName(capitalised, alphaObjectives, [capitalised], numbered)
-    ).toBe("α · Max 2 hits")
+    ).toBe("Alpha · Max 2 hits")
     expect(teamDisplayName(blank, alphaObjectives, [blank], numbered)).toBe(
-      "α · No Psykers"
+      "Alpha · No Psykers"
     )
   })
 
-  it("prefixes the lane's Greek letter", () => {
+  it("prefixes the lane's name", () => {
     const beta = team({ laneId: "beta", name: "", objectiveIndexes: [0] })
     expect(teamDisplayName(beta, alphaObjectives, [beta], numbered)).toBe(
-      "β · Max 2 hits"
+      "Beta · Max 2 hits"
     )
   })
 

@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next"
+import { Badge } from "@workspace/ui/components/badge"
 import { Check } from "lucide-react"
 
 import { MIN_TEAM_MEMBERS, useObjectiveLabel } from "@/entities/legendary-event"
@@ -45,9 +46,10 @@ export function TeamEditorSummary({
       data-testid="team-editor-summary"
       role="group"
     >
-      <span
-        className="rounded-full border px-2 py-0.5 font-semibold tabular-nums"
+      <Badge
+        className="tabular-nums"
         data-testid="team-editor-summary-count"
+        variant="outline"
       >
         {needsMembers
           ? t("teams.picker.countBelowMinimum", {
@@ -57,7 +59,7 @@ export function TeamEditorSummary({
           : t("teams.picker.count", {
               members: memberCount,
             })}
-      </span>
+      </Badge>
       <ul
         aria-label={t("teams.editor.coverage")}
         className="flex min-w-0 flex-wrap items-center gap-1"
@@ -74,30 +76,35 @@ export function TeamEditorSummary({
               clearedThrough !== null &&
               clearedIndexes.includes(objective.index)
             return (
-              <li
-                className="flex items-center gap-1 rounded-full border border-primary/60 bg-primary/10 py-0.5 pr-2 pl-1 text-xs"
-                data-cleared={cleared ? "true" : undefined}
-                data-index={objective.index}
-                data-testid="team-editor-summary-objective"
+              <Badge
+                asChild
+                className="border-primary/60 bg-primary/10"
                 key={objective.index}
+                variant="outline"
               >
-                <ObjectiveIcon className="size-icon-sm" icon={icon} />
-                <span data-testid="team-editor-summary-objective-label">
-                  {label}
-                </span>
-                {cleared ? (
-                  <>
-                    <Check
-                      aria-hidden
-                      className="size-icon-sm shrink-0 text-muted-foreground"
-                      data-testid="team-editor-summary-objective-cleared"
-                    />
-                    <span className="sr-only">
-                      {t("teams.clearedThrough", { battle: clearedThrough })}
-                    </span>
-                  </>
-                ) : null}
-              </li>
+                <li
+                  data-cleared={cleared ? "true" : undefined}
+                  data-index={objective.index}
+                  data-testid="team-editor-summary-objective"
+                >
+                  <ObjectiveIcon className="size-icon-sm" icon={icon} />
+                  <span data-testid="team-editor-summary-objective-label">
+                    {label}
+                  </span>
+                  {cleared ? (
+                    <>
+                      <Check
+                        aria-hidden
+                        className="size-icon-sm shrink-0 text-muted-foreground"
+                        data-testid="team-editor-summary-objective-cleared"
+                      />
+                      <span className="sr-only">
+                        {t("teams.clearedThrough", { battle: clearedThrough })}
+                      </span>
+                    </>
+                  ) : null}
+                </li>
+              </Badge>
             )
           })
         )}

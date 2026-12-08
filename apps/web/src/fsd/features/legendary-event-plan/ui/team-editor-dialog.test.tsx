@@ -129,17 +129,17 @@ describe("TeamEditorDialog", () => {
 
   it("defaults the name to the covered objectives, else Team N", () => {
     renderEditor()
-    expect(nameInput()).toHaveValue("α · Team 3")
+    expect(nameInput()).toHaveValue("Alpha · Team 3")
     tap(teamUnits.a.id)
     tap(teamUnits.b.id)
-    expect(nameInput()).toHaveValue("α · Melee · Min 5 hits")
+    expect(nameInput()).toHaveValue("Alpha · Melee · Min 5 hits")
   })
 
   it("opens a suggestion as a new team: members in order, coverage ticked, default name", async () => {
     const { onSubmit } = renderEditor({
       initialMemberUnitIds: [teamUnits.b.id, teamUnits.a.id, teamUnits.c.id],
     })
-    expect(nameInput()).toHaveValue("α · Melee · Min 5 hits")
+    expect(nameInput()).toHaveValue("Alpha · Melee · Min 5 hits")
     expect(chips()).toEqual(["Melee", "Min 5 hits"])
     expect(onSubmit).not.toHaveBeenCalled()
 
@@ -150,7 +150,7 @@ describe("TeamEditorDialog", () => {
       expect.objectContaining({
         memberUnitIds: [teamUnits.b.id, teamUnits.a.id, teamUnits.c.id],
         objectiveIndexes: [0, 1],
-        name: "α · Melee · Min 5 hits",
+        name: "Alpha · Melee · Min 5 hits",
       }),
       expect.objectContaining({ estimate: null, fromEstimate: false })
     )
@@ -217,7 +217,7 @@ describe("TeamEditorDialog", () => {
 
     expect(onSubmit).toHaveBeenCalledWith(
       {
-        name: "α · Team 3",
+        name: "Alpha · Team 3",
         memberUnitIds: [teamUnits.r.id, teamUnits.b.id, teamUnits.c.id],
         reserveUnitId: null,
         objectiveIndexes: [],
@@ -562,7 +562,7 @@ describe("TeamEditorDialog", () => {
       )
       expect(onOpenChange).not.toHaveBeenCalled()
       expect(memberTiles()).toHaveLength(0)
-      expect(nameInput()).toHaveValue("α · Team 3")
+      expect(nameInput()).toHaveValue("Alpha · Team 3")
       expect(
         within(screen.getByTestId("team-editor-depth")).getByTestId(
           "number-stepper-input"
@@ -620,7 +620,7 @@ describe("TeamEditorDialog", () => {
     renderEditor()
     expect(screen.getAllByTestId("team-editor-name").at(-1)).toHaveAttribute(
       "placeholder",
-      "α · Team 3"
+      "Alpha · Team 3"
     )
   })
 

@@ -60,8 +60,8 @@ export interface MasterTableControlsProps {
 }
 
 /**
- * The master table's toolbar (ui-style-guide rule 2): Find holds the search and the event picker;
- * View holds the Units and Points segmented controls (on mobile behind the View button, whose sheet
+ * The master table's toolbar (ui-style-guide rule 2): Find holds the search, the Units filter and
+ * the event picker; View holds the Points segmented control (on mobile behind the View button, whose sheet
  * also has Sort by, as the card list has no sortable headers). Notes on why a choice is disabled
  * sit under the row. Tour targets keep the same test ids on both forms.
  */
@@ -73,6 +73,8 @@ export function MasterTableControls(props: MasterTableControlsProps) {
       find={
         <>
           <MasterTableSearch {...props} />
+          {/* Units filters rows, so it sits in the Find slot (audit D6). */}
+          <UnitSetControl {...props} />
           <Popover>
             <PopoverTrigger asChild>
               <Button data-testid="master-table-events" variant="outline">
@@ -94,7 +96,6 @@ export function MasterTableControls(props: MasterTableControlsProps) {
       testId="master-table-controls"
       view={
         <>
-          <UnitSetControl {...props} />
           <PointsModeControl {...props} />
           <SortSelect {...props} />
         </>

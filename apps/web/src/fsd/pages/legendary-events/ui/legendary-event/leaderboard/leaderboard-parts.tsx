@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 import { Eye, Lock, MoreHorizontal, Target, UserPlus } from "lucide-react"
 import { characterIcon, rankIcon, traitIcon } from "@workspace/game-catalog"
 import { Button } from "@workspace/ui/components/button"
+import { Badge } from "@workspace/ui/components/badge"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -105,13 +106,14 @@ export function LeaderboardUnit({
         </Tooltip>
       ) : null}
       {row.ownership === "locked" ? (
-        <span
-          className="inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs text-muted-foreground"
+        <Badge
+          className="text-muted-foreground"
           data-testid="leaderboard-locked"
+          variant="outline"
         >
-          <Lock aria-hidden="true" className="size-icon-sm" />
+          <Lock aria-hidden="true" data-icon="inline-start" />
           {t("leaderboard.locked")}
-        </span>
+        </Badge>
       ) : null}
     </span>
   )

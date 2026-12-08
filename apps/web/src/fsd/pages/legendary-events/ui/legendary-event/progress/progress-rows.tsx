@@ -1,10 +1,5 @@
 import { useTranslation } from "react-i18next"
 import { cn } from "@workspace/ui/lib/utils"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@workspace/ui/components/tooltip"
 import { Pressable } from "@workspace/ui/components/pressable"
 
 import type {
@@ -19,7 +14,7 @@ import type { LaneMarks } from "../../../model/legendary-event/progress/progress
 import type { LaneWhatIf } from "../../../model/legendary-event/what-if.view-model"
 import { splitClearedBattles } from "../../../model/legendary-event/progress/progress-order"
 import { ProgressCell, ProgressColumnIcon } from "./progress-parts"
-import { ListDivider } from "@/shared/ui"
+import { HintTrigger, ListDivider } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 // One grid for the header and every row (rows are subgrids), so the auto-sized points column is
@@ -138,15 +133,18 @@ export function ProgressRows({
       >
         <span>#</span>
         {columns.map((column, index) => (
-          <Tooltip key={index}>
-            <TooltipTrigger asChild>
-              <span className="flex flex-col items-center">
-                <ProgressColumnIcon column={column} />
-                <span className="tabular-nums">{column.points}</span>
+          <HintTrigger
+            className="justify-center"
+            key={index}
+            label={column.label}
+          >
+            <span className="flex flex-col items-center">
+              <ProgressColumnIcon column={column} />
+              <span aria-hidden="true" className="tabular-nums">
+                {column.points}
               </span>
-            </TooltipTrigger>
-            <TooltipContent>{column.label}</TooltipContent>
-          </Tooltip>
+            </span>
+          </HintTrigger>
         ))}
         <span className="text-right">{t("progress.points")}</span>
       </div>

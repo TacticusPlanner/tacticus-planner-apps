@@ -1,17 +1,13 @@
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@workspace/ui/lib/utils"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@workspace/ui/components/tooltip"
 
 import { defeatAllIcon, useObjectiveLabel } from "@/entities/legendary-event"
-import { ObjectiveIcon } from "@/shared/ui"
+import { HintTrigger, ObjectiveIcon } from "@/shared/ui"
 import type { LegendaryEventLane } from "@/entities/legendary-event"
 
 /** The cells a token clears: defeat-all as text, each objective with its icon (and name unless
- *  `compact`, where the name is the icon's tooltip). `large` is the Next token card's: 24px icons
+ *  `compact`, where the name is the icon's hint). `large` is the Next token card's: 24px icons
  *  and `text-sm` names, so the restrictions read at a glance on a phone. */
 export function TokenObjectives({
   lane,
@@ -44,20 +40,20 @@ export function TokenObjectives({
     >
       {clearedIds.map((id) => {
         if (id === 0) {
-          const label = t("progress.defeatAll")
           return (
-            <Tooltip key={id}>
-              <TooltipTrigger asChild>
-                <li className={item} data-objective="0">
-                  <ObjectiveIcon
-                    className={cn("overflow-hidden rounded-md", iconSize)}
-                    icon={{ src: defeatAllIcon }}
-                  />
-                  <span className={cn(compact && "sr-only")}>{label}</span>
-                </li>
-              </TooltipTrigger>
-              <TooltipContent>{label}</TooltipContent>
-            </Tooltip>
+            <ObjectiveItem
+              compact={compact}
+              className={item}
+              icon={
+                <ObjectiveIcon
+                  className={cn("overflow-hidden rounded-md", iconSize)}
+                  icon={{ src: defeatAllIcon }}
+                />
+              }
+              id={0}
+              key={id}
+              label={t("progress.defeatAll")}
+            />
           )
         }
         const objective = lane.unitsRestrictions.find(
@@ -66,17 +62,45 @@ export function TokenObjectives({
         if (!objective) return null
         const { label, icon } = objectiveLabel(objective)
         return (
-          <Tooltip key={id}>
-            <TooltipTrigger asChild>
-              <li className={item} data-objective={id}>
-                <ObjectiveIcon className={iconSize} icon={icon} />
-                <span className={cn(compact && "sr-only")}>{label}</span>
-              </li>
-            </TooltipTrigger>
-            <TooltipContent>{label}</TooltipContent>
-          </Tooltip>
+          <ObjectiveItem
+            compact={compact}
+            className={item}
+            icon={<ObjectiveIcon className={iconSize} icon={icon} />}
+            id={id}
+            key={id}
+            label={label}
+          />
         )
       })}
     </ul>
+  )
+}
+
+/** One cleared objective: icon and name, or (compact) the icon alone, named by a hint that opens
+ *  on tap too (audit X4). */
+function ObjectiveItem({
+  id,
+  label,
+  icon,
+  compact,
+  className,
+}: {
+  id: number
+  label: string
+  icon: ReactNode
+  compact: boolean
+  className: string
+}) {
+  return (
+    <li className={className} data-objective={id}>
+      {compact ? (
+        <HintTrigger label={label}>{icon}</HintTrigger>
+      ) : (
+        <>
+          {icon}
+          <span>{label}</span>
+        </>
+      )}
+    </li>
   )
 }

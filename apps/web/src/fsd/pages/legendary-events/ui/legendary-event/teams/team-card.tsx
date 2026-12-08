@@ -12,6 +12,7 @@ import {
   TriangleAlert,
 } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
+import { Badge } from "@workspace/ui/components/badge"
 import { IconButton } from "@workspace/ui/components/icon-button"
 import {
   DropdownMenu,
@@ -168,15 +169,16 @@ export function TeamCard({
             <TruncatedText>{card.name}</TruncatedText>
           </h3>
           {card.memberCount < FULL_TEAM ? (
-            <span
-              className="shrink-0 rounded-full border px-1.5 text-xs text-muted-foreground tabular-nums"
+            <Badge
+              className="text-muted-foreground tabular-nums"
               data-testid="team-card-count"
+              variant="outline"
             >
               {t("teams.partialBadge", {
                 members: card.memberCount,
                 max: FULL_TEAM,
               })}
-            </span>
+            </Badge>
           ) : null}
         </span>
         <CoverageStrip
