@@ -2600,7 +2600,6 @@
       "updateProgress": "Update event progress",
       "noGoalsDescription": "Create or resume a goal to see which campaign event drops the most of what it needs.",
       "none": "No {{track}} battles drop what your goals need",
-      "noneDescription": "Your goals need nothing these events drop.",
       "mythicShards": "{{unit}} mythic shards",
       "eventOnly": "Only in events",
       "eventOnlyItems_one": "{{items}} event-only item",
@@ -2617,7 +2616,7 @@
       "locked": "Not reached",
       "lockedItems_one": "{{items}} not reached",
       "lockedItems_other": "{{items}} not reached",
-      "lockedHint": "Some battles here are ones you haven’t reached yet."
+      "lockedHint": "Some battles here are ones you haven't reached yet."
     }
   },
   "language": {
@@ -3034,7 +3033,7 @@
       "steps": {
         "toolbar": {
           "title": "Scope",
-          "content": "Plan for all your active goals or one project. Every battle counts, running or not; the ones you haven’t reached show as Not reached."
+          "content": "Plan for all your active goals or one project. Every battle counts, running or not; the ones you haven't reached show as Not reached."
         },
         "tracks": {
           "title": "Whole event, Extremis and Standard",

@@ -2600,7 +2600,6 @@
       "updateProgress": "Actualizar progreso del evento",
       "noGoalsDescription": "Crea o reanuda un objetivo para ver qué evento de campaña da más de lo que necesita.",
       "none": "Ninguna batalla {{track}} da lo que necesitan tus objetivos",
-      "noneDescription": "Tus objetivos no necesitan nada de lo que dan estos eventos.",
       "mythicShards": "Fragmentos míticos de {{unit}}",
       "eventOnly": "Solo eventos",
       "eventOnlyItems_one": "{{items}} objeto solo de eventos",

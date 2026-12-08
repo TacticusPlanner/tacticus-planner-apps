@@ -2600,7 +2600,6 @@
       "updateProgress": "Event-Fortschritt aktualisieren",
       "noGoalsDescription": "Erstelle oder setze ein Ziel fort, um zu sehen, welches Kampagnen-Event am meisten von dem droppt, was es braucht.",
       "none": "Keine {{track}}-Schlacht droppt, was deine Ziele brauchen",
-      "noneDescription": "Deine Ziele brauchen nichts, was diese Events droppen.",
       "mythicShards": "{{unit}} mythische Splitter",
       "eventOnly": "Nur Events",
       "eventOnlyItems_one": "{{items}} Gegenstand nur aus Events",

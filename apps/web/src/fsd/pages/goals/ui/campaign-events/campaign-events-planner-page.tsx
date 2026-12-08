@@ -3,12 +3,7 @@ import { LockKeyhole } from "lucide-react"
 import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card"
+import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Tabs, TabsContent } from "@workspace/ui/components/tabs"
 
@@ -106,11 +101,12 @@ export function CampaignEventsPlannerPage() {
       />
 
       {globalPlan.isError || insightsError ? (
-        <Card data-testid="campaign-events-planner-error">
-          <CardHeader>
-            <CardTitle>{t("goals.insights.loadError")}</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <Alert
+          data-testid="campaign-events-planner-error"
+          variant="destructive"
+        >
+          <AlertDescription className="flex flex-wrap items-center gap-3">
+            {t("goals.insights.loadError")}
             <Button
               onClick={globalPlan.isError ? globalPlan.retry : retryInsights}
               size="sm"
@@ -118,8 +114,8 @@ export function CampaignEventsPlannerPage() {
             >
               {t("goals.insights.retry")}
             </Button>
-          </CardContent>
-        </Card>
+          </AlertDescription>
+        </Alert>
       ) : !projectId &&
         !globalPlan.loading &&
         globalPlan.active.length === 0 ? (
@@ -196,7 +192,6 @@ function TrackPanel({
   if (tracks.length === 0) {
     return (
       <EmptyState
-        description={t("goals.campaignEvents.noneDescription")}
         testId="campaign-events-planner-none"
         title={
           tier === "event"
@@ -220,7 +215,7 @@ function TrackPanel({
           className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground"
           data-testid="campaign-events-planner-locked-hint"
         >
-          <LockKeyhole aria-hidden className="size-icon-xs shrink-0" />
+          <LockKeyhole aria-hidden className="size-icon-sm shrink-0" />
           {t("goals.campaignEvents.lockedHint")}
           <Link
             className="font-medium text-foreground underline-offset-4 hover:underline"

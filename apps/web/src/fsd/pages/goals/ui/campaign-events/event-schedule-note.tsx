@@ -49,7 +49,7 @@ export function EventScheduleNote({
       className="flex items-center gap-2 text-sm text-muted-foreground"
       data-testid="campaign-events-planner-schedule"
     >
-      <CalendarDays aria-hidden className="size-icon-sm shrink-0" />
+      <CalendarDays aria-hidden className="size-icon shrink-0" />
       <span>{parts.join(" · ")}</span>
     </p>
   )
