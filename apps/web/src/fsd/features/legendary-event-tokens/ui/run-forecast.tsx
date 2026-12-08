@@ -276,6 +276,7 @@ function RunSummary({ run }: { run: RunForecast }) {
             icon: tokensIcon,
             value: `${number.format(run.tokensUsed)}/${number.format(run.supply.total)}`,
             label: t("tokenPlan.forecast.summary.tokens"),
+            short: t("tokenPlan.forecast.summaryShort.tokens"),
           },
         ]),
     {
@@ -283,18 +284,21 @@ function RunSummary({ run }: { run: RunForecast }) {
       icon: pointsIcon,
       value: number.format(run.endingPoints),
       label: t("tokenPlan.forecast.summary.points"),
+      short: t("tokenPlan.forecast.summaryShort.points"),
     },
     {
       key: "chests",
       icon: chestsIcon,
       value: number.format(run.chestsClaimed),
       label: t("tokenPlan.forecast.summary.chests"),
+      short: t("tokenPlan.forecast.summaryShort.chests"),
     },
     {
       key: "shards",
       icon: shardsIcon,
       value: number.format(run.endingShards),
       label: t("tokenPlan.forecast.summary.shards"),
+      short: t("tokenPlan.forecast.summaryShort.shards"),
     },
   ]
   return (
@@ -318,7 +322,7 @@ function RunSummary({ run }: { run: RunForecast }) {
               {item.value}
               {/* Labeled, not icons alone (LE audit 4, N5). */}
               <span className="text-xs text-muted-foreground">
-                {t(`tokenPlan.forecast.summaryShort.${item.key}`)}
+                {item.short}
               </span>
             </span>
           </TooltipTrigger>
