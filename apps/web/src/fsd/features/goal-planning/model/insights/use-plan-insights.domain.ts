@@ -197,14 +197,21 @@ export interface PlanEventTrackMaterial {
   type: string
   challenge: boolean
   nodeNumber: number
+  /** The node's track (on the whole-event view, which track to farm it on). */
+  tier: CampaignEventTier
   /** Raids at that node to drop `count`. */
   runs: number
   energy: number
   /** The goals that need it. */
   goalIds: string[]
+  /** Only campaign events drop it: no regular campaign node does. */
+  eventOnly: boolean
+  /** The player has reached the node (event progress); false shows it locked. */
+  reached: boolean
 }
 
-/** One track (Standard or Extremis) of a campaign event, for the Campaign Events planner. */
+/** One track (Standard or Extremis) of a campaign event, or the whole event (both tracks, each need
+ *  at the cheaper node), for the Campaign Events planner. */
 export interface PlanEventTrack {
   /** `<eventId>:<tier>`. */
   id: string
@@ -212,12 +219,16 @@ export interface PlanEventTrack {
   eventId: string
   label: string
   icon?: string
-  tier: CampaignEventTier
-  /** Costliest first. */
+  tier: CampaignEventTier | "event"
+  /** Event-only first, then costliest. */
   materials: PlanEventTrackMaterial[]
   spot: PlanFarmingSpot
   /** Every goal a material on the track is for. */
   goalIds: string[]
+  /** Needed items on the track that only campaign events drop. */
+  eventOnlyItemCount: number
+  /** Needed items whose node the player has not reached yet. */
+  lockedItemCount: number
 }
 
 /** "Best campaigns/events to farm" over one set of nodes (what the player reached, or every node). */
@@ -226,7 +237,7 @@ export interface PlanFarmingInsights {
   eventInsights: CampaignInsight<EstimateResourceId>[]
   farmingSpotsByInsightId: Map<string, PlanFarmingSpot>
   benefitingGoalIdsByInsightId: Map<string, string[]>
-  /** Every event's Standard and Extremis tracks, ranked (Plan › Campaign Events). */
+  /** Every event's Standard and Extremis tracks and whole event, ranked (Plan › Campaign Events). */
   eventTracks: PlanEventTrack[]
 }
 

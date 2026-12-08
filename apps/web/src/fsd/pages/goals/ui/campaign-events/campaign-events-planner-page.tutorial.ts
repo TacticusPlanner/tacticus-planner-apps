@@ -7,7 +7,7 @@ import { useTourPageSteps } from "@/shared/tour"
 type StepKey = "toolbar" | "tracks" | "list"
 
 /**
- * Joyride tour for Plan › Campaign Events: the toolbar (project, Locations, event progress), the
+ * Joyride tour for Plan › Campaign Events: the toolbar (project), the
  * Extremis / Standard tabs, then the ranked list. The tabs and the list are optional steps, since
  * neither renders while the plan fails or has no active goals, and the list not while it loads or
  * is empty. Desktop and mobile share the targets.
@@ -24,7 +24,7 @@ export function useCampaignEventsPlannerTutorial() {
     })
     const shared = [
       step("campaign-events-planner-toolbar", "toolbar", false),
-      step("campaign-events-planner-tab-extremis", "tracks"),
+      step("campaign-events-planner-tab-event", "tracks"),
       step("campaign-events-planner-list", "list"),
     ]
     return { desktop: shared, mobile: shared }

@@ -8,6 +8,7 @@ import { CampaignEventsPlannerPage } from "./campaign-events-planner-page"
 
 const usePlanInsights = vi.fn()
 const useGlobalGoalPlan = vi.fn()
+const useCampaignEventSchedule = vi.fn()
 const registeredTours: unknown[] = []
 
 vi.mock("@/features/goal-planning", async (importOriginal) => ({
@@ -43,6 +44,9 @@ vi.mock("../shared/goal-resource-details", () => ({
     <span data-testid="resource-icon">{label}</span>
   ),
 }))
+vi.mock("../../model/campaign-events/use-campaign-event-schedule", () => ({
+  useCampaignEventSchedule: () => useCampaignEventSchedule(),
+}))
 vi.mock("@/shared/tour", () => ({
   useTourPageSteps: (steps: unknown) => registeredTours.push(steps),
 }))
@@ -67,9 +71,10 @@ const spot = (coverage: number, energy: number) => ({
 const track = (
   eventId: string,
   label: string,
-  tier: "standard" | "extremis",
+  tier: PlanEventTrack["tier"],
   coverage: number,
-  energy: number
+  energy: number,
+  reached = true
 ): PlanEventTrack => ({
   id: `${eventId}:${tier}`,
   eventId,
@@ -77,6 +82,8 @@ const track = (
   tier,
   spot: spot(coverage, energy),
   goalIds: ["g1"],
+  eventOnlyItemCount: tier === "standard" ? 0 : 4,
+  lockedItemCount: reached ? 0 : 4,
   materials: [
     {
       resourceId:
@@ -85,12 +92,15 @@ const track = (
       battleId: "b" as PlanEventTrack["materials"][number]["battleId"],
       campaignGroupId:
         eventId as PlanEventTrack["materials"][number]["campaignGroupId"],
-      type: tier === "extremis" ? "Extremis" : "Standard",
-      challenge: tier === "extremis",
+      type: tier === "standard" ? "Standard" : "Extremis",
+      challenge: tier !== "standard",
       nodeNumber: 2,
+      tier: tier === "event" ? "extremis" : tier,
       runs: 8,
       energy,
       goalIds: ["g1"],
+      eventOnly: tier !== "standard",
+      reached,
     },
   ],
 })
@@ -105,6 +115,11 @@ const insights = (reached: PlanEventTrack[], all: PlanEventTrack[]) => ({
 describe("Campaign Events planner page", () => {
   beforeEach(() => {
     registeredTours.length = 0
+    useCampaignEventSchedule.mockReturnValue({
+      running: null,
+      next: null,
+      activeEventId: null,
+    })
     useGlobalGoalPlan.mockReturnValue({
       entries: [{ goal }],
       active: [goal],
@@ -133,17 +148,35 @@ describe("Campaign Events planner page", () => {
       0.4,
       48
     )
+    const admechWhole = track("eventCampaign1", "Admech", "event", 0.6, 70)
     usePlanInsights.mockReturnValue(
       insights(
-        [admechExtremis, tyranidsExtremis, admechStandard],
-        [admechExtremis, tyranidsExtremis, admechStandard]
+        [admechWhole, admechExtremis, tyranidsExtremis, admechStandard],
+        [admechWhole, admechExtremis, tyranidsExtremis, admechStandard]
       )
     )
+  })
+
+  it("opens on the whole event, naming each material's track", async () => {
+    const user = userEvent.setup()
+    render(<CampaignEventsPlannerPage />, { route: "/plan/campaign-events" })
+
+    const list = screen.getByRole("region", {
+      name: "Campaign events ranked for your goals",
+    })
+    const rows = within(list).getAllByRole("button")
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toHaveTextContent("60% of needs")
+    await user.click(rows[0] as HTMLElement)
+    expect(
+      screen.getByTestId("campaign-events-planner-material")
+    ).toHaveTextContent("Extremis · Battle 2B")
   })
 
   it("ranks the Extremis tracks first and opens one to its materials, battle, energy and goals", async () => {
     const user = userEvent.setup()
     render(<CampaignEventsPlannerPage />, { route: "/plan/campaign-events" })
+    await user.click(screen.getByRole("tab", { name: /Extremis/ }))
 
     const list = screen.getByRole("region", {
       name: "Campaign events ranked for your goals",
@@ -161,6 +194,8 @@ describe("Campaign Events planner page", () => {
     expect(material).toHaveTextContent("×4")
     expect(material).toHaveTextContent("Battle 2B")
     expect(material).toHaveTextContent("8 raids")
+    expect(material).toHaveTextContent("Only in events")
+    expect(rows[0]).toHaveTextContent("4 event-only items")
     expect(
       within(material).getByRole("link", { name: /Vitruvius/ })
     ).toHaveAttribute("href", "/plan/goals?goal=g1")
@@ -178,18 +213,62 @@ describe("Campaign Events planner page", () => {
     expect(list).toHaveTextContent("40% of needs")
   })
 
-  it("offers every battle when no reached battle drops what the goals need", async () => {
+  it("shows a battle the player has not reached as locked and links to the event progress", async () => {
     const user = userEvent.setup()
     usePlanInsights.mockReturnValue(
-      insights([], [track("eventCampaign3", "Sororitas", "extremis", 0.2, 30)])
+      insights(
+        [],
+        [track("eventCampaign3", "Sororitas", "event", 0.2, 30, false)]
+      )
     )
     render(<CampaignEventsPlannerPage />, { route: "/plan/campaign-events" })
 
+    const [row] = within(
+      screen.getByRole("region", {
+        name: "Campaign events ranked for your goals",
+      })
+    ).getAllByRole("button")
+    expect(row).toHaveTextContent("4 not reached")
+    await user.click(row as HTMLElement)
     expect(
-      screen.getByTestId("campaign-events-planner-none")
-    ).toHaveTextContent("No reached Extremis battles drop what your goals need")
-    await user.click(screen.getByRole("button", { name: "Show all battles" }))
-    expect(screen.getByText("Sororitas")).toBeInTheDocument()
+      screen.getByTestId("campaign-events-planner-material")
+    ).toHaveTextContent("Not reached")
+    expect(
+      screen.getByRole("link", { name: "Update event progress" })
+    ).toHaveAttribute("href", "/my-game/campaign-events")
+  })
+
+  it("badges the running event and says when it ends and when the next one starts", async () => {
+    const user = userEvent.setup()
+    useCampaignEventSchedule.mockReturnValue({
+      running: {
+        startUtc: "2026-12-01T09:00:00Z",
+        endUtc: "2026-12-15T09:00:00Z",
+        confirmed: true,
+      },
+      next: {
+        startUtc: "2027-01-28T09:00:00Z",
+        endUtc: "2027-02-11T09:00:00Z",
+        confirmed: false,
+      },
+      activeEventId: "eventCampaign2",
+    })
+    render(<CampaignEventsPlannerPage />, { route: "/plan/campaign-events" })
+
+    const schedule = screen.getByTestId("campaign-events-planner-schedule")
+    expect(schedule).toHaveTextContent(/Tyranids is running until Dec 15/)
+    expect(schedule).toHaveTextContent(
+      // The year shows only outside the current one.
+      /Next event starts about Jan 28/
+    )
+    await user.click(screen.getByRole("tab", { name: /Extremis/ }))
+    const rows = within(
+      screen.getByRole("region", {
+        name: "Campaign events ranked for your goals",
+      })
+    ).getAllByRole("button")
+    expect(rows[1]).toHaveTextContent("Running now")
+    expect(rows[0]).not.toHaveTextContent("Running now")
   })
 
   it("asks for a goal when the plan has no active goals", () => {
@@ -206,12 +285,15 @@ describe("Campaign Events planner page", () => {
     expect(screen.getByRole("button", { name: "Create goal" })).toBeVisible()
   })
 
-  it("links to the event progress when no reached battle drops what the goals need", () => {
+  it("says so when no event battle drops what the goals need", () => {
     usePlanInsights.mockReturnValue(insights([], []))
     render(<CampaignEventsPlannerPage />, { route: "/plan/campaign-events" })
 
     expect(
-      screen.getByRole("link", { name: "Update event progress" })
-    ).toHaveAttribute("href", "/my-game/campaign-events")
+      screen.getByTestId("campaign-events-planner-none")
+    ).toHaveTextContent("No event battles drop what your goals need")
+    expect(
+      screen.queryByRole("link", { name: "Update event progress" })
+    ).not.toBeInTheDocument()
   })
 })

@@ -1,4 +1,6 @@
+import { LockKeyhole } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { Badge } from "@workspace/ui/components/badge"
 import {
   Accordion,
   AccordionContent,
@@ -29,10 +31,13 @@ export function EventTrackList({
   tracks,
   goalInfoById,
   projectId,
+  runningEventId,
 }: {
   tracks: readonly PlanEventTrack[]
   goalInfoById: ReadonlyMap<string, InsightsGoalInfo>
   projectId: string | null
+  /** The event the game reports as running, badged on its rows. */
+  runningEventId: string | null
 }) {
   const { t, i18n } = useTranslation()
   const number = numberFormat(i18n.resolvedLanguage, {
@@ -68,24 +73,61 @@ export function EventTrackList({
                 />
                 {/* Name above the summary on a narrow row, side by side from `sm` up. */}
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
-                  <span className="min-w-0 truncate font-medium sm:flex-1">
-                    {track.label}
+                  <span className="flex min-w-0 items-center gap-2 sm:flex-1">
+                    <span className="min-w-0 truncate font-medium">
+                      {track.label}
+                    </span>
+                    {track.eventId === runningEventId ? (
+                      <Badge
+                        className="shrink-0"
+                        data-testid="campaign-events-planner-running"
+                      >
+                        {t("goals.campaignEvents.running")}
+                      </Badge>
+                    ) : null}
                   </span>
+                  {/* Each fact stays on one line; a narrow row wraps between them. */}
                   <span
-                    className="inline-flex items-center gap-1 text-xs text-muted-foreground tabular-nums sm:shrink-0"
+                    className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground tabular-nums sm:shrink-0"
                     data-testid="campaign-events-planner-summary"
                   >
-                    {t("goals.insights.farmingSpotShare", {
-                      share: percent.format(track.spot.coverage),
-                    })}
+                    <span className="whitespace-nowrap">
+                      {t("goals.insights.farmingSpotShare", {
+                        share: percent.format(track.spot.coverage),
+                      })}
+                    </span>
                     <span aria-hidden>·</span>
-                    <EntityIcon
-                      alt={t("goals.insights.energy")}
-                      className="shrink-0"
-                      size="icon"
-                      src={energyIconUrl}
-                    />
-                    {number.format(track.spot.energy)}
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                      <EntityIcon
+                        alt={t("goals.insights.energy")}
+                        className="shrink-0"
+                        size="icon"
+                        src={energyIconUrl}
+                      />
+                      {number.format(track.spot.energy)}
+                    </span>
+                    {track.eventOnlyItemCount > 0 ? (
+                      <>
+                        <span aria-hidden>·</span>
+                        <span className="whitespace-nowrap">
+                          {t("goals.campaignEvents.eventOnlyItems", {
+                            count: track.eventOnlyItemCount,
+                            items: number.format(track.eventOnlyItemCount),
+                          })}
+                        </span>
+                      </>
+                    ) : null}
+                    {track.lockedItemCount > 0 ? (
+                      <>
+                        <span aria-hidden>·</span>
+                        <span className="whitespace-nowrap">
+                          {t("goals.campaignEvents.lockedItems", {
+                            count: track.lockedItemCount,
+                            items: number.format(track.lockedItemCount),
+                          })}
+                        </span>
+                      </>
+                    ) : null}
                   </span>
                 </span>
               </div>
@@ -113,6 +155,7 @@ export function EventTrackList({
                     material={material}
                     number={number}
                     projectId={projectId}
+                    showTrack={track.tier === "event"}
                   />
                 ))}
               </ul>
@@ -126,11 +169,14 @@ export function EventTrackList({
 
 /** One needed material: what it is and how many, the node, the energy, and the goals it is for. */
 function EventTrackMaterialRow({
+  showTrack,
   material,
   goalInfoById,
   projectId,
   number,
 }: {
+  /** On the whole-event view, which track the node is on. */
+  showTrack: boolean
   material: PlanEventTrackMaterial
   goalInfoById: ReadonlyMap<string, InsightsGoalInfo>
   projectId: string | null
@@ -160,10 +206,29 @@ function EventTrackMaterialRow({
               ×{number.format(material.count)}
             </span>
           </span>
-          <span className="text-xs text-muted-foreground">
-            {t("goals.campaignEvents.node", {
-              node: eventNodeNumber(material),
-            })}
+          <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            {showTrack
+              ? t("goals.campaignEvents.trackNode", {
+                  track: t(`goals.campaignEvents.tracks.${material.tier}`),
+                  node: eventNodeNumber(material),
+                })
+              : t("goals.campaignEvents.node", {
+                  node: eventNodeNumber(material),
+                })}
+            {material.eventOnly ? (
+              <Badge variant="outline">
+                {t("goals.campaignEvents.eventOnly")}
+              </Badge>
+            ) : null}
+            {material.reached ? null : (
+              <Badge
+                data-testid="campaign-events-planner-locked"
+                variant="secondary"
+              >
+                <LockKeyhole aria-hidden />
+                {t("goals.campaignEvents.locked")}
+              </Badge>
+            )}
           </span>
         </div>
         <span className="flex shrink-0 flex-col items-end text-xs text-muted-foreground tabular-nums">

@@ -2589,6 +2589,7 @@
     "campaignEvents": {
       "trackLabel": "Track",
       "tracks": {
+        "event": "Whole event",
         "extremis": "Extremis",
         "standard": "Standard"
       },
@@ -2598,12 +2599,25 @@
       "raids_other": "{{raids}} raids",
       "updateProgress": "Update event progress",
       "noGoalsDescription": "Create or resume a goal to see which campaign event drops the most of what it needs.",
-      "noneReached": "No reached {{track}} battles drop what your goals need",
-      "noneReachedDescription": "Show every battle to plan events you haven't reached or that aren't running.",
-      "showAllLocations": "Show all battles",
       "none": "No {{track}} battles drop what your goals need",
       "noneDescription": "Your goals need nothing these events drop.",
-      "mythicShards": "{{unit}} mythic shards"
+      "mythicShards": "{{unit}} mythic shards",
+      "eventOnly": "Only in events",
+      "eventOnlyItems_one": "{{items}} event-only item",
+      "eventOnlyItems_other": "{{items}} event-only items",
+      "trackNode": "{{track}} · Battle {{node}}",
+      "noneAny": "No event battles drop what your goals need",
+      "running": "Running now",
+      "schedule": {
+        "about": "about {{date}}",
+        "running": "{{event}} is running until {{date}}",
+        "runningUnknown": "A campaign event is running until {{date}}",
+        "next": "Next event starts {{date}}"
+      },
+      "locked": "Not reached",
+      "lockedItems_one": "{{items}} not reached",
+      "lockedItems_other": "{{items}} not reached",
+      "lockedHint": "Some battles here are ones you haven’t reached yet."
     }
   },
   "language": {
@@ -3020,11 +3034,11 @@
       "steps": {
         "toolbar": {
           "title": "Scope",
-          "content": "Plan for all your active goals or one project. Locations sets whether events rank only the battles you have reached or every battle, running or not."
+          "content": "Plan for all your active goals or one project. Every battle counts, running or not; the ones you haven’t reached show as Not reached."
         },
         "tracks": {
-          "title": "Extremis and Standard",
-          "content": "Each event's two tracks drop different materials, so each is ranked on its own."
+          "title": "Whole event, Extremis and Standard",
+          "content": "Whole event uses both tracks at once and picks the cheaper battle for each material. Extremis and Standard rank each track on its own."
         },
         "list": {
           "title": "Best events for your goals",

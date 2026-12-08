@@ -29,8 +29,9 @@ describe("event tracks view", () => {
     expect(eventNodeNumber({ nodeNumber: 2, challenge: true })).toBe("2B")
   })
 
-  it("only accepts the two tracks", () => {
+  it("only accepts the whole event and the two tracks", () => {
     expect(isEventTrackTier("extremis")).toBe(true)
+    expect(isEventTrackTier("event")).toBe(true)
     expect(isEventTrackTier("elite")).toBe(false)
   })
 })

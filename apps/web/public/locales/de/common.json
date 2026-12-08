@@ -2589,6 +2589,7 @@
     "campaignEvents": {
       "trackLabel": "Strecke",
       "tracks": {
+        "event": "Ganzes Event",
         "extremis": "Extremis",
         "standard": "Standard"
       },
@@ -2598,12 +2599,25 @@
       "raids_other": "{{raids}} Raids",
       "updateProgress": "Event-Fortschritt aktualisieren",
       "noGoalsDescription": "Erstelle oder setze ein Ziel fort, um zu sehen, welches Kampagnen-Event am meisten von dem droppt, was es braucht.",
-      "noneReached": "Keine erreichte {{track}}-Schlacht droppt, was deine Ziele brauchen",
-      "noneReachedDescription": "Zeige alle Schlachten, um Events zu planen, die du nicht erreicht hast oder die nicht laufen.",
-      "showAllLocations": "Alle Schlachten zeigen",
       "none": "Keine {{track}}-Schlacht droppt, was deine Ziele brauchen",
       "noneDescription": "Deine Ziele brauchen nichts, was diese Events droppen.",
-      "mythicShards": "{{unit}} mythische Splitter"
+      "mythicShards": "{{unit}} mythische Splitter",
+      "eventOnly": "Nur Events",
+      "eventOnlyItems_one": "{{items}} Gegenstand nur aus Events",
+      "eventOnlyItems_other": "{{items}} Gegenstände nur aus Events",
+      "trackNode": "{{track}} · Schlacht {{node}}",
+      "noneAny": "Keine Event-Schlacht droppt, was deine Ziele brauchen",
+      "running": "Läuft gerade",
+      "schedule": {
+        "about": "etwa {{date}}",
+        "running": "{{event}} läuft bis {{date}}",
+        "runningUnknown": "Ein Kampagnen-Event läuft bis {{date}}",
+        "next": "Nächstes Event beginnt {{date}}"
+      },
+      "locked": "Nicht erreicht",
+      "lockedItems_one": "{{items}} nicht erreicht",
+      "lockedItems_other": "{{items}} nicht erreicht",
+      "lockedHint": "Einige dieser Kämpfe hast du noch nicht erreicht."
     }
   },
   "language": {
@@ -3020,11 +3034,11 @@
       "steps": {
         "toolbar": {
           "title": "Umfang",
-          "content": "Plane für alle aktiven Ziele oder ein Projekt. Orte legt fest, ob Events nur nach erreichten Schlachten oder nach allen Schlachten sortiert werden, ob sie laufen oder nicht."
+          "content": "Plane für alle aktiven Ziele oder ein Projekt. Jeder Kampf zählt, ob das Event läuft oder nicht; noch nicht erreichte Kämpfe sind als „Nicht erreicht“ markiert."
         },
         "tracks": {
-          "title": "Extremis und Standard",
-          "content": "Die beiden Strecken eines Events droppen unterschiedliche Materialien, daher wird jede für sich sortiert."
+          "title": "Ganzes Event, Extremis und Standard",
+          "content": "Ganzes Event nutzt beide Strecken zugleich und wählt für jedes Material die günstigere Schlacht. Extremis und Standard sortieren jede Strecke für sich."
         },
         "list": {
           "title": "Beste Events für deine Ziele",

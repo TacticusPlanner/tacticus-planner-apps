@@ -562,6 +562,8 @@ export function computePlanInsights(params: {
       needs: campaignNeeds,
       upgradesById: combinedUpgradesById,
       battlesById,
+      allBattlesById: params.insightBattles?.all ?? params.battlesById,
+      reachedBattlesById: params.insightBattles?.reached ?? params.battlesById,
       isEventGroup: (groupId) =>
         params.releaseTypeByGroupId.get(groupId) === "event",
       resolveLabel: (descriptor, isEvent) =>

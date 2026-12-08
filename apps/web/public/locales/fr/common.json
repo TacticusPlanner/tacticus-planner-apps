@@ -2589,6 +2589,7 @@
     "campaignEvents": {
       "trackLabel": "Parcours",
       "tracks": {
+        "event": "Événement complet",
         "extremis": "Extremis",
         "standard": "Standard"
       },
@@ -2598,12 +2599,25 @@
       "raids_other": "{{raids}} raids",
       "updateProgress": "Mettre à jour la progression",
       "noGoalsDescription": "Créez ou reprenez un objectif pour voir quel événement de campagne donne le plus de ce dont il a besoin.",
-      "noneReached": "Aucune bataille {{track}} atteinte ne donne ce dont vos objectifs ont besoin",
-      "noneReachedDescription": "Affichez toutes les batailles pour planifier les événements non atteints ou pas en cours.",
-      "showAllLocations": "Afficher toutes les batailles",
       "none": "Aucune bataille {{track}} ne donne ce dont vos objectifs ont besoin",
       "noneDescription": "Vos objectifs n'ont besoin de rien de ce que donnent ces événements.",
-      "mythicShards": "Fragments mythiques de {{unit}}"
+      "mythicShards": "Fragments mythiques de {{unit}}",
+      "eventOnly": "Événements seulement",
+      "eventOnlyItems_one": "{{items}} objet d'événement uniquement",
+      "eventOnlyItems_other": "{{items}} objets d'événement uniquement",
+      "trackNode": "{{track}} · Bataille {{node}}",
+      "noneAny": "Aucune bataille d'événement ne donne ce dont vos objectifs ont besoin",
+      "running": "En cours",
+      "schedule": {
+        "about": "vers le {{date}}",
+        "running": "{{event}} est en cours jusqu’au {{date}}",
+        "runningUnknown": "Un événement de campagne est en cours jusqu’au {{date}}",
+        "next": "Le prochain événement commence le {{date}}"
+      },
+      "locked": "Non atteint",
+      "lockedItems_one": "{{items}} non atteint",
+      "lockedItems_other": "{{items}} non atteints",
+      "lockedHint": "Vous n’avez pas encore atteint certains de ces combats."
     }
   },
   "language": {
@@ -3020,11 +3034,11 @@
       "steps": {
         "toolbar": {
           "title": "Portée",
-          "content": "Planifiez pour tous vos objectifs actifs ou un projet. Lieux indique si les événements sont classés sur les batailles atteintes ou sur toutes, en cours ou non."
+          "content": "Planifiez pour tous vos objectifs actifs ou un projet. Tous les combats comptent, que l’événement soit en cours ou non ; ceux que vous n’avez pas encore atteints sont marqués « Non atteint »."
         },
         "tracks": {
-          "title": "Extremis et Standard",
-          "content": "Les deux parcours d'un événement donnent des matériaux différents, chacun est donc classé à part."
+          "title": "Événement complet, Extremis et Standard",
+          "content": "Événement complet utilise les deux parcours à la fois et choisit la bataille la moins chère pour chaque matériau. Extremis et Standard classent chaque parcours à part."
         },
         "list": {
           "title": "Meilleurs événements pour vos objectifs",

@@ -94,12 +94,21 @@ describe("buildEventTracks", () => {
       totalItems: 10,
     })
 
+    // Whole event: mat1 at Standard 5 (48) + mat2 at 2B (12) = 60 energy for 5 of 10 items (50%).
     // Extremis: 4 + 1 = 5 of 10 items (50%), 80 + 12 = 92 energy. Standard: 4 of 10 (40%), 48.
     expect(tracks.map((track) => track.id)).toEqual([
+      "eventCampaign1:event",
       "eventCampaign1:extremis",
       "eventCampaign1:standard",
     ])
-    const [extremis, standard] = tracks
+    const [whole, extremis, standard] = tracks
+    expect(whole?.spot.energy).toBe(60)
+    expect(
+      whole?.materials.map((material) => [material.resourceId, material.tier])
+    ).toEqual([
+      ["mat1", "standard"],
+      ["mat2", "extremis"],
+    ])
     expect(extremis?.spot).toEqual({
       resourceCount: 2,
       energy: 92,
@@ -133,9 +142,12 @@ describe("buildEventTracks", () => {
         type: "Standard",
         challenge: false,
         nodeNumber: 5,
+        tier: "standard",
         runs: 8,
         energy: 48,
         goalIds: ["goal-a", "goal-b"],
+        eventOnly: false,
+        reached: true,
       },
     ])
     expect(standard?.spot.coverage).toBe(0.4)
@@ -167,7 +179,9 @@ describe("buildEventTracks", () => {
 
     // Tyranids Extremis: 3 items (30%). Admech Standard: 2 items at 12 energy (6/item).
     // Tyranids Standard: 2 items at 24 energy (12/item).
-    expect(tracks.map((track) => track.id)).toEqual([
+    expect(
+      tracks.filter((track) => track.tier !== "event").map((track) => track.id)
+    ).toEqual([
       "eventCampaign2:extremis",
       "eventCampaign1:standard",
       "eventCampaign2:standard",
@@ -190,5 +204,77 @@ describe("buildEventTracks", () => {
     })
 
     expect(tracks).toEqual([])
+  })
+})
+
+describe("buildEventTracks with event-only materials", () => {
+  it("ranks the track with more event-only items first and lists them first", () => {
+    const admechStandard = battle(admech, "Standard", 1, 6)
+    const tyranidsStandard = battle(tyranids, "Standard", 1, 6)
+    const tracks = buildEventTracks({
+      eventInsights: [
+        // Admech drops more needed items (4), but none only events drop.
+        insight("eventCampaign1", "Admech", [
+          contribution("common", "A1", admechStandard, 4, 1),
+        ]),
+        // Tyranids drops 1 item that no regular campaign does, and a cheap common one.
+        insight("eventCampaign2", "Tyranids", [
+          contribution("common", "T1", tyranidsStandard, 2, 1),
+          contribution("mythic", "T1", tyranidsStandard, 1, 0.25),
+        ]),
+      ],
+      battlesById: new Map([
+        [battleId("A1"), admechStandard],
+        [battleId("T1"), tyranidsStandard],
+      ]),
+      provenance: new Map(),
+      isEventOnly: (resourceId) => resourceId === "mythic",
+      dailyEnergy: 100,
+      totalItems: 10,
+    })
+
+    expect(
+      tracks
+        .filter((track) => track.tier === "standard")
+        .map((track) => track.id)
+    ).toEqual(["eventCampaign2:standard", "eventCampaign1:standard"])
+    expect(tracks[0]?.eventOnlyItemCount).toBe(1)
+    // Event-only first, though the common one costs more (2 × 6 = 12 vs 4 × 6 = 24: mythic 24).
+    expect(tracks[0]?.materials.map((material) => material.resourceId)).toEqual(
+      ["mythic", "common"]
+    )
+  })
+
+  it("marks a material locked when the player has not reached its node, and counts its items", () => {
+    const reached = battle(admech, "Standard", 1, 6)
+    const locked = battle(admech, "Standard", 2, 6)
+    const tracks = buildEventTracks({
+      eventInsights: [
+        insight("eventCampaign1", "Admech", [
+          contribution("common", "A1", reached, 2, 1),
+          contribution("mythic", "A2", locked, 3, 1),
+        ]),
+      ],
+      battlesById: new Map([
+        [battleId("A1"), reached],
+        [battleId("A2"), locked],
+      ]),
+      provenance: new Map(),
+      isReached: (id) => id === battleId("A1"),
+      dailyEnergy: 100,
+      totalItems: 10,
+    })
+
+    const standard = tracks.find((track) => track.tier === "standard")
+    expect(
+      standard?.materials.map((material) => [
+        material.resourceId,
+        material.reached,
+      ])
+    ).toEqual([
+      ["mythic", false],
+      ["common", true],
+    ])
+    expect(standard?.lockedItemCount).toBe(3)
   })
 })

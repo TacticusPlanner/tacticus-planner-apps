@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { LockKeyhole } from "lucide-react"
 import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
@@ -11,7 +12,6 @@ import {
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Tabs, TabsContent } from "@workspace/ui/components/tabs"
 
-import type { CampaignEventTier } from "@/entities/campaign-insight"
 import { CreateGoalButton, useGlobalGoalPlan } from "@/entities/goal"
 import {
   ProjectSelect,
@@ -27,29 +27,30 @@ import {
   PageToolbar,
 } from "@/shared/ui"
 
+import type { EventTrackTab } from "../../model/campaign-events/event-tracks-view"
 import {
   EVENT_TRACK_TIERS,
   isEventTrackTier,
   tracksOfTier,
 } from "../../model/campaign-events/event-tracks-view"
+import { useCampaignEventSchedule } from "../../model/campaign-events/use-campaign-event-schedule"
 import type { InsightsGoalInfo } from "../../model/insights/insights-view"
-import type { FarmingLocations } from "../../model/shared/farming-locations"
-import { FarmingLocationsControl } from "../shared/farming-locations-control"
 import { useCampaignEventsPlannerTutorial } from "./campaign-events-planner-page.tutorial"
+import { EventScheduleNote } from "./event-schedule-note"
 import { EventTrackList } from "./event-track-list"
 
 /**
  * Plan › Campaign Events (V1's Plan › Campaign Events): every campaign event, running or not, ranked
- * per track (Extremis, Standard) by how much of the plan its battles drop, with each needed
- * material's node, energy and goals. It reads the same plan run as Insights and shares its remembered
- * project selection; Locations and the track tab are this page's own.
+ * for the whole event and per track (Extremis, Standard) by how much of the plan its battles drop, with each needed
+ * material's node, energy and goals. Every battle counts, with the ones the player has not reached
+ * marked locked. It reads the same plan run as Insights and shares its remembered project selection.
  */
 export function CampaignEventsPlannerPage() {
   const { t } = useTranslation()
   const projects = useProjects()
   const [projectId, setProjectId] = useLinkedSelectedProjectId(projects)
-  const [locations, setLocations] = useState<FarmingLocations>("reached")
-  const [tier, setTier] = useState<CampaignEventTier>("extremis")
+  const [tier, setTier] = useState<EventTrackTab>("event")
+  const schedule = useCampaignEventSchedule()
   useCampaignEventsPlannerTutorial()
 
   const globalPlan = useGlobalGoalPlan()
@@ -66,10 +67,8 @@ export function CampaignEventsPlannerPage() {
   } = usePlanInsights(
     projectId ? scopedGoals.map((entry) => entry.goal.goalId) : null
   )
-  const tracks = {
-    reached: result.eventTracks,
-    all: result.allLocations.eventTracks,
-  }[locations]
+  // Every battle, reached or not: a node the player has not reached shows locked on its material.
+  const tracks = result.allLocations.eventTracks
 
   const goalInfoById = new Map<string, InsightsGoalInfo>(
     scopedGoals.map((member) => [
@@ -96,13 +95,14 @@ export function CampaignEventsPlannerPage() {
           />
         }
         testId="campaign-events-planner-toolbar"
-        view={
-          <FarmingLocationsControl
-            onValueChange={setLocations}
-            testId="campaign-events-planner-locations"
-            value={locations}
-          />
+      />
+
+      <EventScheduleNote
+        runningLabel={
+          tracks.find((track) => track.eventId === schedule.activeEventId)
+            ?.label
         }
+        schedule={schedule}
       />
 
       {globalPlan.isError || insightsError ? (
@@ -164,9 +164,8 @@ export function CampaignEventsPlannerPage() {
               ) : (
                 <TrackPanel
                   goalInfoById={goalInfoById}
-                  locations={locations}
-                  onShowAll={() => setLocations("all")}
                   projectId={projectId ?? null}
+                  runningEventId={schedule.activeEventId}
                   tier={option}
                   tracks={tracksOfTier(tracks, option)}
                 />
@@ -183,54 +182,60 @@ export function CampaignEventsPlannerPage() {
 function TrackPanel({
   tracks,
   tier,
-  locations,
-  onShowAll,
   goalInfoById,
   projectId,
+  runningEventId,
 }: {
   tracks: ReturnType<typeof tracksOfTier>
-  tier: CampaignEventTier
-  locations: FarmingLocations
-  onShowAll: () => void
+  tier: EventTrackTab
   goalInfoById: ReadonlyMap<string, InsightsGoalInfo>
   projectId: string | null
+  runningEventId: string | null
 }) {
   const { t } = useTranslation()
   if (tracks.length === 0) {
-    const track = t(`goals.campaignEvents.tracks.${tier}`)
-    return locations === "reached" ? (
-      <EmptyState
-        actions={
-          <>
-            <Button onClick={onShowAll} variant="outline">
-              {t("goals.campaignEvents.showAllLocations")}
-            </Button>
-            {/* Reached follows event progress, which the game doesn't always sync. */}
-            <Button asChild variant="ghost">
-              <Link to="/my-game/campaign-events">
-                {t("goals.campaignEvents.updateProgress")}
-              </Link>
-            </Button>
-          </>
-        }
-        description={t("goals.campaignEvents.noneReachedDescription")}
-        testId="campaign-events-planner-none"
-        title={t("goals.campaignEvents.noneReached", { track })}
-        variant="no-match"
-      />
-    ) : (
+    return (
       <EmptyState
         description={t("goals.campaignEvents.noneDescription")}
         testId="campaign-events-planner-none"
-        title={t("goals.campaignEvents.none", { track })}
+        title={
+          tier === "event"
+            ? t("goals.campaignEvents.noneAny")
+            : t("goals.campaignEvents.none", {
+                track: t(`goals.campaignEvents.tracks.${tier}`),
+              })
+        }
       />
     )
   }
+  const lockedItems = tracks.reduce(
+    (sum, track) => sum + track.lockedItemCount,
+    0
+  )
   return (
-    <EventTrackList
-      goalInfoById={goalInfoById}
-      projectId={projectId}
-      tracks={tracks}
-    />
+    <div className="flex flex-col gap-3">
+      {lockedItems > 0 ? (
+        // Locked follows event progress, which the game doesn't always sync.
+        <p
+          className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground"
+          data-testid="campaign-events-planner-locked-hint"
+        >
+          <LockKeyhole aria-hidden className="size-3.5 shrink-0" />
+          {t("goals.campaignEvents.lockedHint")}
+          <Link
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+            to="/my-game/campaign-events"
+          >
+            {t("goals.campaignEvents.updateProgress")}
+          </Link>
+        </p>
+      ) : null}
+      <EventTrackList
+        goalInfoById={goalInfoById}
+        projectId={projectId}
+        runningEventId={runningEventId}
+        tracks={tracks}
+      />
+    </div>
   )
 }
