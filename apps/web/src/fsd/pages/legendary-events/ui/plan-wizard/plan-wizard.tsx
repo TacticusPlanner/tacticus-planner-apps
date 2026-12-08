@@ -41,6 +41,7 @@ import { TargetStep } from "./target-step"
 import { TeamsStep } from "./teams-step"
 import { UpgradesStep } from "./upgrades-step"
 import { usePlanCreate } from "../../model/plan-wizard/use-plan-create"
+import { clearPlanDraft } from "../../model/plan-wizard/plan-draft-storage"
 import type { PlanProjectTarget } from "../../model/plan-wizard/use-plan-create"
 import { usePlanDestination } from "../../model/plan-wizard/use-plan-destination"
 import { usePlanDraft } from "../../model/plan-wizard/use-plan-draft"
@@ -219,6 +220,8 @@ export function PlanWizard({
       ok: result.ok,
     })
     if (!result.ok) return
+    // The plan is written: a later visit starts a fresh draft (LE audit 4, W1).
+    clearPlanDraft()
     const projectId = result.projectId
     // Done with nothing to write (LE audit 4, N3) just returns to the event.
     if (
@@ -327,16 +330,18 @@ export function PlanWizard({
           value={index + 1}
         />
       </div>
-      <div className="flex min-w-0 gap-6">
+      {/* Below 1280px the stepper runs across the top, so the step keeps the width at 1024 with
+          the app's sidebars open (LE audit 4, W2). */}
+      <div className="flex min-w-0 flex-col gap-4 xl:flex-row xl:gap-6">
         <nav
           aria-label={t("planWizard.stepsLabel")}
-          className="hidden w-48 shrink-0 md:flex md:flex-col md:gap-2"
+          className="hidden md:flex md:flex-col md:gap-2 xl:w-48 xl:shrink-0"
           data-testid="plan-wizard-stepper"
         >
-          <p className="px-2 text-sm font-medium">
+          <p className="hidden px-2 text-sm font-medium xl:block">
             {t("planWizard.title", { name })}
           </p>
-          <ol className="flex flex-col gap-1">
+          <ol className="flex flex-wrap gap-1 xl:flex-col">
             {PLAN_WIZARD_STEPS.map((entry, position) => (
               <li key={entry}>
                 <Pressable

@@ -7,6 +7,11 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 import { cn } from "@workspace/ui/lib/utils"
 
 import {
@@ -16,7 +21,7 @@ import {
   unitClearEstimate,
   useObjectiveLabel,
 } from "@/entities/legendary-event"
-import { CountBadge } from "@/shared/ui"
+import { CountBadge, ObjectiveIcon } from "@/shared/ui"
 import type {
   LegendaryEventLaneId,
   LegendaryEventRun,
@@ -195,7 +200,7 @@ export function TeamsStep({
           side by side, at one breakpoint. */}
       <ToggleGroup
         aria-label={t("planWizard.teams.lanesLabel")}
-        className="w-full lg:hidden"
+        className="sticky top-(--mobile-sticky-top) z-10 w-full bg-background lg:hidden"
         data-testid="plan-wizard-lane-picker"
         onValueChange={(next) => {
           if (next) onLaneChange(next as LegendaryEventLaneId)
@@ -389,6 +394,11 @@ function TeamRow({
         return objective ? [objectiveLabel(objective).label] : []
       })
     : []
+  const laneObjectives = draft.inputs.event[team.laneId].unitsRestrictions
+  const covered = team.objectiveIndexes.flatMap((index) => {
+    const objective = laneObjectives.find((entry) => entry.index === index)
+    return objective ? [{ index, ...objectiveLabel(objective) }] : []
+  })
   return (
     <li
       className="flex flex-col gap-2 rounded-xl border p-3"
@@ -396,7 +406,9 @@ function TeamRow({
       data-testid="plan-wizard-team"
     >
       <div className="flex items-center gap-2">
-        <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
+        <span className="min-w-0 flex-1 font-medium wrap-break-word">
+          {name}
+        </span>
         {team.storedId !== null ? (
           <Badge variant="outline">{t("planWizard.teams.yours")}</Badge>
         ) : null}
@@ -419,6 +431,25 @@ function TeamRow({
           <X aria-hidden="true" />
         </Button>
       </div>
+      {covered.length > 0 ? (
+        <ul
+          aria-label={t("teams.objectives")}
+          className="flex flex-wrap items-center gap-1"
+          data-testid="plan-wizard-team-objectives"
+        >
+          {covered.map(({ index, label, icon }) => (
+            <Tooltip key={index}>
+              <TooltipTrigger asChild>
+                <li className="flex items-center">
+                  <ObjectiveIcon icon={icon} />
+                  <span className="sr-only">{label}</span>
+                </li>
+              </TooltipTrigger>
+              <TooltipContent>{label}</TooltipContent>
+            </Tooltip>
+          ))}
+        </ul>
+      ) : null}
       <div className="@container flex flex-wrap gap-1">
         {team.memberUnitIds.map((unitId) => (
           <EventUnitChip

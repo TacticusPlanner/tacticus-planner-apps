@@ -1348,7 +1348,9 @@
         "verdictShort": "Once these upgrades are done: {{points}} points short",
         "ready_one": "The selected upgrades are all ready about {{date}}, after {{count}} day of farming.",
         "ready_other": "The selected upgrades are all ready about {{date}}, after {{count}} days of farming."
-      }
+      },
+      "onslaughtSummary_one": "Mythic-star upgrades left out for {{count}} alliance",
+      "onslaughtSummary_other": "Mythic-star upgrades left out for {{count}} alliances"
     },
     "teams": {
       "yours": "Yours",

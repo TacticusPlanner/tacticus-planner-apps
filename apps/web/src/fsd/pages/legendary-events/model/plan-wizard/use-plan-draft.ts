@@ -29,6 +29,7 @@ import {
 import type { PlanEvaluator, TeamAdjustments } from "./plan-evaluator"
 import { PLAN_LANE_IDS, planRuns } from "./plan-inputs"
 import type { PlanEconomy, PlanInputs } from "./plan-inputs"
+import { readPlanDraft, writePlanDraft } from "./plan-draft-storage"
 import type { DraftTeam } from "./plan-teams"
 import {
   allReady,
@@ -342,7 +343,13 @@ export function usePlanDraft(
   showPaidOptions?: boolean
 ) {
   const { inputs } = source
-  const [economy, setEconomy] = useState(() => initialEconomy(source))
+  // The choices a reload or an app switch would otherwise drop (LE audit 4, W1).
+  const [stored] = useState(() => readPlanDraft(inputs.event.id))
+  const [economy, setEconomy] = useState(() =>
+    stored?.economy
+      ? { ...initialEconomy(source), runs: stored.economy.runs }
+      : initialEconomy(source)
+  )
   if (
     showPaidOptions !== undefined &&
     showPaidOptions !== economy.showPaidOptions
@@ -352,17 +359,32 @@ export function usePlanDraft(
   const runs = useMemo(() => planRuns(inputs.resolution), [inputs.resolution])
   // The run the target is reached by (spec: targets are per run): the run in progress or the
   // next one until the user picks a later run.
-  const [chosenHorizon, setHorizon] = useState<LegendaryEventRun | null>(null)
+  const [chosenHorizon, setHorizon] = useState<LegendaryEventRun | null>(
+    stored?.horizon ?? null
+  )
   const horizon =
     runs.find((run) => run === chosenHorizon) ?? runs[0] ?? (3 as const)
   const horizonRuns = useMemo(
     () => runs.filter((run) => run <= horizon),
     [runs, horizon]
   )
-  const [target, setTarget] = useState<AscensionStep | null>(initialTarget)
+  const [target, setTarget] = useState<AscensionStep | null>(
+    initialTarget ?? stored?.target ?? null
+  )
   // The user's ticks by recommendation key, so they survive a re-exploration that finds the same
   // recommendations; null until they tick something.
-  const [userTicks, setTicked] = useState<ReadonlySet<string> | null>(null)
+  const [userTicks, setTicked] = useState<ReadonlySet<string> | null>(() =>
+    stored?.ticks ? new Set(stored.ticks) : null
+  )
+  useEffect(() => {
+    writePlanDraft({
+      eventId: inputs.event.id,
+      target,
+      horizon: chosenHorizon,
+      ticks: userTicks ? [...userTicks] : null,
+      economy,
+    })
+  }, [inputs.event.id, target, chosenHorizon, userTicks, economy])
   // The recommendations the user had seen at their last manual tick: later finds are "new".
   const [seenKeys, setSeenKeys] = useState<ReadonlySet<string>>(() => new Set())
   // The target the draft moved to once the search ended, while the user had not chosen one.

@@ -1348,7 +1348,9 @@
         "verdictShort": "Une fois ces améliorations faites : il manque {{points}} points",
         "ready_one": "Les améliorations sélectionnées seront toutes prêtes vers le {{date}}, après {{count}} jour de farm.",
         "ready_other": "Les améliorations sélectionnées seront toutes prêtes vers le {{date}}, après {{count}} jours de farm."
-      }
+      },
+      "onslaughtSummary_one": "Améliorations d'étoile mythique omises pour {{count}} alliance",
+      "onslaughtSummary_other": "Améliorations d'étoile mythique omises pour {{count}} alliances"
     },
     "teams": {
       "yours": "La vôtre",

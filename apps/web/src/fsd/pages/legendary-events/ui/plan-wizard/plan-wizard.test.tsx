@@ -11,6 +11,7 @@ import {
   vi,
 } from "vitest"
 
+import { clearPlanDraft } from "../../model/plan-wizard/plan-draft-storage"
 import { utharEvent } from "@/test/fixtures/legendary-events"
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
 import { render, screen, waitFor, within } from "@/test/render"
@@ -91,6 +92,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  clearPlanDraft()
 })
 
 function renderWizard(source = SOURCE, search = "") {
@@ -728,6 +730,12 @@ describe("PlanWizard", () => {
     await searchOver()
     await next()
     const notice = screen.getByTestId("plan-wizard-upgrades-onslaught")
+    // One line until opened, so the upgrades list leads (LE audit 4, W3).
+    expect(notice).not.toHaveAttribute("open")
+    await userEvent.click(
+      within(notice).getByText("Mythic-star upgrades left out for 1 alliance")
+    )
+    expect(notice).toHaveAttribute("open")
     expect(notice).toHaveTextContent(/Xenos units are left out/)
     expect(
       within(notice).getByRole("link", { name: "Set Onslaught progress" })

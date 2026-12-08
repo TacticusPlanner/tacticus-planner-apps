@@ -1348,7 +1348,9 @@
         "verdictShort": "Wenn diese Upgrades erledigt sind: {{points}} Punkte fehlen",
         "ready_one": "Die ausgewählten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tag Farmen.",
         "ready_other": "Die ausgewählten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tagen Farmen."
-      }
+      },
+      "onslaughtSummary_one": "Mythic-Stern-Upgrades für {{count}} Allianz ausgelassen",
+      "onslaughtSummary_other": "Mythic-Stern-Upgrades für {{count}} Allianzen ausgelassen"
     },
     "teams": {
       "yours": "Deins",

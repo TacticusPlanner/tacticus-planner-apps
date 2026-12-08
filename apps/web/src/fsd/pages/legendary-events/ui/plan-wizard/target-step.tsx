@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useRef, useState } from "react"
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 import type { KeyboardEvent, ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
@@ -89,6 +89,16 @@ export function TargetStep({
     [inputs, evaluation, horizonRuns]
   )
   const cards = useRef(new Map<AscensionStep, HTMLButtonElement>())
+  // The preselected (or newly chosen) card scrolls into view, so on a phone the pick isn't below
+  // the fold while the card above it reads as the choice (LE audit 4, W3).
+  const selected = draft.target
+  useEffect(() => {
+    if (selected === null) return
+    const card = cards.current.get(selected)
+    if (typeof card?.scrollIntoView === "function") {
+      card.scrollIntoView({ block: "nearest" })
+    }
+  }, [selected])
   const options = draft.options.options
   const syncedCeiling = draft.syncedCeiling ?? 0
   const upgradedCeiling =

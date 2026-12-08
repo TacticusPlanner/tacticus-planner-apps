@@ -4,7 +4,6 @@ import { Info } from "lucide-react"
 import { Link } from "react-router"
 import { characterIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
-import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
@@ -101,14 +100,22 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
   const missingOnslaught = draft.missingOnslaughtAlliances
   const onslaughtNotice =
     missingOnslaught.length > 0 ? (
-      // An info alert with a link button, not a plain box with an underlined link (LE audit 2, W7).
-      <Alert
+      // A one-line disclosure, so the upgrades list opens on the first screen (LE audit 4, W3);
+      // inside, the info text with a link button (LE audit 2, W7).
+      <details
+        className="rounded-lg border px-3 py-2 text-sm"
         data-testid="plan-wizard-upgrades-onslaught"
-        role="status"
-        variant="info"
       >
-        <Info aria-hidden />
-        <AlertDescription className="flex flex-col items-start gap-2 text-foreground">
+        <summary className="flex min-h-11 cursor-pointer items-center gap-2 pointer-fine:min-h-8">
+          <Info
+            aria-hidden
+            className="size-icon shrink-0 text-muted-foreground"
+          />
+          {t("planWizard.upgrades.onslaughtSummary", {
+            count: missingOnslaught.length,
+          })}
+        </summary>
+        <div className="flex flex-col items-start gap-2 pt-2">
           {t("planWizard.upgrades.onslaughtMissing", {
             count: missingOnslaught.length,
             alliances: new Intl.ListFormat(i18n.language, {
@@ -126,8 +133,8 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
               {t("planWizard.upgrades.onslaughtLink")}
             </Link>
           </Button>
-        </AlertDescription>
-      </Alert>
+        </div>
+      </details>
     ) : null
 
   return (
