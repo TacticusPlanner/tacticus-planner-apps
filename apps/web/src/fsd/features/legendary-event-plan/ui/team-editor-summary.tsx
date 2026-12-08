@@ -42,7 +42,8 @@ export function TeamEditorSummary({
   return (
     <div
       aria-label={t("teams.editor.footer.summary")}
-      className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-sm"
+      // One line on phones, scrolling sideways when it doesn't fit (audit D1).
+      className="flex min-w-0 items-center gap-x-3 gap-y-1.5 text-sm max-md:overflow-x-auto md:flex-wrap"
       data-testid="team-editor-summary"
       role="group"
     >
@@ -62,7 +63,7 @@ export function TeamEditorSummary({
       </Badge>
       <ul
         aria-label={t("teams.editor.coverage")}
-        className="flex min-w-0 flex-wrap items-center gap-1"
+        className="flex min-w-0 shrink-0 items-center gap-1 md:flex-wrap"
         data-testid="team-editor-summary-coverage"
       >
         {checkedObjectives.length === 0 ? (

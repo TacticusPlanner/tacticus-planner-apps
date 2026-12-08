@@ -787,7 +787,9 @@
     "reasonTokens_other": "Couvre {{objectives}} · franchit ~{{depth}} · économise {{count}} jetons par rapport à vos équipes",
     "reasonNoObjectivesTokens_one": "Franchit ~{{depth}} · économise {{count}} jeton par rapport à vos équipes",
     "reasonNoObjectivesTokens_other": "Franchit ~{{depth}} · économise {{count}} jetons par rapport à vos équipes",
-    "reasonNoGain": "Couvre {{objectives}} · franchit ~{{depth}} · pas encore de gain par rapport à vos équipes"
+    "reasonNoGain": "Couvre {{objectives}} · franchit ~{{depth}} · pas encore de gain par rapport à vos équipes",
+    "descriptionShort": "Équipes de votre roster, les meilleures d'abord.",
+    "aboutLabel": "Comment les suggestions sont classées"
   },
   "tokenPlan": {
     "nextToken": {

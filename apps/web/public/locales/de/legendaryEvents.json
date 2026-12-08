@@ -787,7 +787,9 @@
     "reasonTokens_other": "Deckt {{objectives}} ab · schafft ~{{depth}} · spart {{count}} Token gegenüber deinen Teams",
     "reasonNoObjectivesTokens_one": "Schafft ~{{depth}} · spart {{count}} Token gegenüber deinen Teams",
     "reasonNoObjectivesTokens_other": "Schafft ~{{depth}} · spart {{count}} Token gegenüber deinen Teams",
-    "reasonNoGain": "Deckt {{objectives}} ab · schafft ~{{depth}} · noch kein Gewinn gegenüber deinen Teams"
+    "reasonNoGain": "Deckt {{objectives}} ab · schafft ~{{depth}} · noch kein Gewinn gegenüber deinen Teams",
+    "descriptionShort": "Teams aus deinem Roster, die besten zuerst.",
+    "aboutLabel": "Wie Vorschläge sortiert werden"
   },
   "tokenPlan": {
     "nextToken": {

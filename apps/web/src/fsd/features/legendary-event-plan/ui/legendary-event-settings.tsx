@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useIsAuthenticated } from "@azure/msal-react"
+import { Button } from "@workspace/ui/components/button"
 import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
 
@@ -9,6 +10,7 @@ import {
   ResponsiveDialog,
   ResponsiveDialogBody,
   ResponsiveDialogDescription,
+  ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "@/shared/ui"
@@ -26,6 +28,7 @@ import { UnitTileSettingsSection } from "./unit-tile-settings-section"
  */
 export function LegendaryEventSettingsButton() {
   const { t } = useTranslation("legendaryEvents")
+  const { t: tCommon } = useTranslation("common")
   const signedIn = useIsAuthenticated()
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -40,7 +43,8 @@ export function LegendaryEventSettingsButton() {
       />
       <ResponsiveDialog
         data-testid="legendary-event-settings-dialog"
-        width="narrow"
+        // Form width with a Done footer (audit D2): two sections and eleven switches.
+        width="form"
         // Opened from state, so focus goes back to the Settings button by hand.
         onCloseAutoFocus={(event) => {
           event.preventDefault()
@@ -58,6 +62,14 @@ export function LegendaryEventSettingsButton() {
         <ResponsiveDialogBody>
           <LegendaryEventSettingsForm />
         </ResponsiveDialogBody>
+        <ResponsiveDialogFooter>
+          <Button
+            data-testid="legendary-event-settings-done"
+            onClick={() => setOpen(false)}
+          >
+            {tCommon("filtersControl.done")}
+          </Button>
+        </ResponsiveDialogFooter>
       </ResponsiveDialog>
     </>
   )

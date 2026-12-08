@@ -49,6 +49,10 @@ export function TeamPickerSort({
             alt=""
             src={legendaryEventResourceIcon("points")}
           />
+          {/* Labelled on desktop; icon only where the label won't fit (audit D3). */}
+          <span className="max-md:sr-only">
+            {t("teams.picker.sortPointsLeft")}
+          </span>
         </HintedToggleGroupItem>
         <HintedToggleGroupItem
           aria-describedby={powerAvailable ? undefined : reasonId}
@@ -62,6 +66,8 @@ export function TeamPickerSort({
           value="power"
         >
           <EntityIcon size="icon" alt="" src={powerIcon()} />
+          {/* Labelled on desktop; icon only where the label won't fit (audit D3). */}
+          <span className="max-md:sr-only">{t("teams.picker.sortPower")}</span>
         </HintedToggleGroupItem>
       </ToggleGroup>
       {powerAvailable ? null : (

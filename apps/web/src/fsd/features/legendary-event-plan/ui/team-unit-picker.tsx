@@ -3,6 +3,7 @@ import type { Ref } from "react"
 import { useTranslation } from "react-i18next"
 import { ShieldPlus } from "lucide-react"
 import { IconButton } from "@workspace/ui/components/icon-button"
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { Input } from "@workspace/ui/components/input"
 import { Switch } from "@workspace/ui/components/switch"
 import { cn } from "@workspace/ui/lib/utils"
@@ -50,7 +51,7 @@ import { SelectedChip } from "./team-picker-selected-chip"
 import { TeamPickerSort } from "./team-picker-sort"
 import { TeamPickerTileMarkers } from "./team-picker-tile-markers"
 import { TeamPickerUnitState } from "./team-picker-unit-state"
-import { ListDivider, ObjectiveIcon } from "@/shared/ui"
+import { FiltersControl, ListDivider, ObjectiveIcon } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 /**
@@ -108,6 +109,7 @@ export function TeamUnitPicker({
   initialObjectives?: readonly number[]
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
+  const isMobile = useIsMobile()
   const unitName = useUnitName()
   const searchNamesOf = useUnitSearchNames()
   const factionNameOf = useUnitFactionName()
@@ -208,6 +210,37 @@ export function TeamUnitPicker({
       label: objectiveLabel(objective).label,
     }))
 
+  const pickerOptions = (
+    <>
+      <label className="flex items-center gap-2 text-sm">
+        <Switch
+          checked={onlyUnlocked}
+          data-testid="team-picker-only-unlocked"
+          onCheckedChange={setOnlyUnlocked}
+        />
+        {t("teams.picker.onlyUnlocked")}
+      </label>
+      <TeamPickerSort
+        onChange={setSort}
+        powerAvailable={Boolean(powerConfig)}
+        value={shownSort}
+      />
+      {goalsPreview ? (
+        <label className="flex items-center gap-2 text-sm">
+          <Switch
+            checked={previewOn}
+            data-testid="team-picker-goals-preview"
+            disabled={!goalsPreview.available}
+            onCheckedChange={(enabled) => {
+              setPreview(enabled)
+              goalsPreview.onToggle?.(enabled)
+            }}
+          />
+          {t("goalsPreview.switch")}
+        </label>
+      ) : null}
+    </>
+  )
   return (
     <div className="flex min-w-0 flex-col gap-3" data-testid="team-unit-picker">
       {untiledMembers.length > 0 || untiledReserve ? (
@@ -245,6 +278,8 @@ export function TeamUnitPicker({
           {t("teams.picker.full")}
         </p>
       ) : null}
+      {/* On phones the switches and Sort wait behind one Filters button beside the search, so
+          the unit grid gets the room (audit D1). */}
       <div className="flex flex-wrap items-center gap-3">
         <Input
           aria-label={t("teams.picker.search")}
@@ -256,33 +291,22 @@ export function TeamUnitPicker({
           type="search"
           value={search}
         />
-        <label className="flex items-center gap-2 text-sm">
-          <Switch
-            checked={onlyUnlocked}
-            data-testid="team-picker-only-unlocked"
-            onCheckedChange={setOnlyUnlocked}
-          />
-          {t("teams.picker.onlyUnlocked")}
-        </label>
-        <TeamPickerSort
-          onChange={setSort}
-          powerAvailable={Boolean(powerConfig)}
-          value={shownSort}
-        />
-        {goalsPreview ? (
-          <label className="flex items-center gap-2 text-sm">
-            <Switch
-              checked={previewOn}
-              data-testid="team-picker-goals-preview"
-              disabled={!goalsPreview.available}
-              onCheckedChange={(enabled) => {
-                setPreview(enabled)
-                goalsPreview.onToggle?.(enabled)
-              }}
-            />
-            {t("goalsPreview.switch")}
-          </label>
-        ) : null}
+        {isMobile ? (
+          <FiltersControl
+            count={(onlyUnlocked ? 1 : 0) + (previewOn ? 1 : 0)}
+            onClear={() => {
+              setOnlyUnlocked(false)
+              setPreview(false)
+              goalsPreview?.onToggle?.(false)
+            }}
+            size="compact"
+            testId="team-picker-filters"
+          >
+            <div className="flex flex-col gap-3">{pickerOptions}</div>
+          </FiltersControl>
+        ) : (
+          pickerOptions
+        )}
       </div>
       <TeamPickerObjectiveChips
         counts={chipCounts}

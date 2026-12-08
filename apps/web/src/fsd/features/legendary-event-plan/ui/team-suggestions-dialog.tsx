@@ -36,6 +36,7 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
   ObjectiveIcon,
+  InfoPopover,
 } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 import { numberFormat } from "@/shared/lib"
@@ -133,8 +134,12 @@ export function TeamSuggestionsDialog({
         <ResponsiveDialogTitle>
           {t("suggestions.title", { lane: t(`lanes.${source.laneId}`) })}
         </ResponsiveDialogTitle>
-        <ResponsiveDialogDescription>
-          {t("suggestions.description")}
+        {/* One line, the rest behind the info button (audit D4). */}
+        <ResponsiveDialogDescription className="flex items-center gap-1">
+          {t("suggestions.descriptionShort")}
+          <InfoPopover label={t("suggestions.aboutLabel")}>
+            <p>{t("suggestions.description")}</p>
+          </InfoPopover>
         </ResponsiveDialogDescription>
       </ResponsiveDialogHeader>
       <ResponsiveDialogBody className="gap-3">
@@ -341,6 +346,8 @@ export function TeamSuggestionsDialog({
                     data-testid="team-suggestion-use"
                     onClick={() => onUseSuggestion(suggestion, index + 1)}
                     size="sm"
+                    // Outline: a list of suggestions has no single primary action (audit D4).
+                    variant="outline"
                   >
                     {t("suggestions.use")}
                   </Button>

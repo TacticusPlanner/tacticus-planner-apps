@@ -787,7 +787,9 @@
     "reasonTokens_other": "Cubre {{objectives}} · supera ~{{depth}} · ahorra {{count}} tokens sobre tus equipos",
     "reasonNoObjectivesTokens_one": "Supera ~{{depth}} · ahorra {{count}} token sobre tus equipos",
     "reasonNoObjectivesTokens_other": "Supera ~{{depth}} · ahorra {{count}} tokens sobre tus equipos",
-    "reasonNoGain": "Cubre {{objectives}} · supera ~{{depth}} · aún sin ganancia sobre tus equipos"
+    "reasonNoGain": "Cubre {{objectives}} · supera ~{{depth}} · aún sin ganancia sobre tus equipos",
+    "descriptionShort": "Equipos de tu plantilla, los mejores primero.",
+    "aboutLabel": "Cómo se ordenan las sugerencias"
   },
   "tokenPlan": {
     "nextToken": {

@@ -787,7 +787,9 @@
     "reasonTokens_other": "Covers {{objectives}} · clears ~{{depth}} · saves {{count}} tokens over your teams",
     "reasonNoObjectivesTokens_one": "Clears ~{{depth}} · saves {{count}} token over your teams",
     "reasonNoObjectivesTokens_other": "Clears ~{{depth}} · saves {{count}} tokens over your teams",
-    "reasonNoGain": "Covers {{objectives}} · clears ~{{depth}} · no gain over your teams yet"
+    "reasonNoGain": "Covers {{objectives}} · clears ~{{depth}} · no gain over your teams yet",
+    "descriptionShort": "Teams from your roster, best first.",
+    "aboutLabel": "How suggestions are ranked"
   },
   "tokenPlan": {
     "nextToken": {
