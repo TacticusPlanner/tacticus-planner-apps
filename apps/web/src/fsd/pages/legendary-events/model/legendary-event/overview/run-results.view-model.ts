@@ -7,7 +7,6 @@ import type {
   LegendaryEventRun,
   LegendaryEventSchedule,
 } from "@/entities/legendary-event"
-import { progressionAt } from "@workspace/game-domain"
 import type { Progression } from "@workspace/game-domain"
 
 import type { RunHistory } from "../../../lib/run-history"
@@ -101,5 +100,6 @@ export function rosterProgression(
   unitId: string
 ): Progression | undefined {
   const unit = roster?.find((entry) => entry.unitId === unitId)
-  return unit ? progressionAt(Number(unit.progressionIndex)) : undefined
+  // The synced field is the progression step itself ("Legendary:RedThreeStars"), not a number.
+  return unit?.progressionIndex
 }

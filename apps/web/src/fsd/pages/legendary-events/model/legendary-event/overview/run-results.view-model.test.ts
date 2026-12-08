@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest"
+import { unitIdSchema } from "@workspace/game-domain"
 
 import type { RunHistory } from "../../../lib/run-history"
-import { recordRunDays, runResults } from "./run-results.view-model"
+import {
+  recordRunDays,
+  rosterProgression,
+  runResults,
+} from "./run-results.view-model"
 
 const NOW = Date.parse("2026-12-21T12:00:00Z")
 const previous = {
@@ -92,5 +97,23 @@ describe("recordRunDays (LE audit 4, A3)", () => {
     expect(
       recordRunDays(schedule, { run: 2, progressAt: "2025-12-19T22:00:00Z" })
     ).toBeNull()
+  })
+})
+
+describe("rosterProgression (LE audit 4, A1)", () => {
+  it("reads the synced progression step as it is", () => {
+    expect(
+      rosterProgression(
+        [
+          {
+            unitId: unitIdSchema.parse("astarLysander"),
+            rank: "Diamond1",
+            progressionIndex: "Legendary:RedThreeStars",
+          },
+        ],
+        "astarLysander"
+      )
+    ).toBe("Legendary:RedThreeStars")
+    expect(rosterProgression([], "astarLysander")).toBeUndefined()
   })
 })

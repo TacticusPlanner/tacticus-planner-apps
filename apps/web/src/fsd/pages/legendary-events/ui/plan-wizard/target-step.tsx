@@ -22,7 +22,6 @@ import {
   numberFormat,
 } from "@/shared/lib"
 import type { StoredPreference } from "@/shared/lib"
-import { progressionAt } from "@workspace/game-domain"
 import { CollapsibleSection, CompactProgression } from "@/shared/ui"
 
 import { legendaryEventRunWindow } from "@/entities/legendary-event"
@@ -217,9 +216,7 @@ export function TargetStep({
             <Trans
               components={{
                 stars: (
-                  <CompactProgression
-                    value={progressionAt(Number(eventUnit.progressionIndex))}
-                  />
+                  <CompactProgression value={eventUnit.progressionIndex} />
                 ),
               }}
               i18nKey="planWizard.target.now"
