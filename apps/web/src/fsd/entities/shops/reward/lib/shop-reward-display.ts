@@ -15,7 +15,6 @@ import {
   resourceGlyphIcon,
   seasonalEventCurrencyIcon,
   upgradeLayeredIcon,
-  curatedAssetUrl,
   datamineAssetUrl,
   goldIcon,
   gemIcon,
@@ -221,7 +220,7 @@ export function shopRewardDisplay(
         ? datamineAssetUrl(
             `atlases/ui_forge_badges_${rarity.toLowerCase()}.webp`
           )
-        : curatedAssetUrl(`misc/forge_badges_generic.webp`),
+        : datamineAssetUrl(`atlases/ui_icon_ForgeBadge.webp`),
       label: t("shops:reward.forgeBadge", {
         rarity: rarity ?? prettifyRewardType(rewardType),
       }),

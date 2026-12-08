@@ -841,7 +841,8 @@
       },
       "saved": "Progreso del evento de campaña guardado.",
       "saveError": "No se pudo guardar el progreso del evento de campaña. Tus cambios siguen aquí; inténtalo de nuevo.",
-      "conflict": "El progreso del evento de campaña se cambió en otro lugar. Se cargaron los valores más recientes y tus cambios no se guardaron."
+      "conflict": "El progreso del evento de campaña se cambió en otro lugar. Se cargaron los valores más recientes y tus cambios no se guardaron.",
+      "planEvents": "Planificar eventos de campaña"
     }
   },
   "legendaryEvents": {
@@ -1543,6 +1544,8 @@
       "insightsDescription": "Recomendaciones de mejoras y campañas para tus objetivos.",
       "schedule": "Calendario",
       "scheduleDescription": "Incursiones día a día para tus objetivos activos hasta completarlos.",
+      "campaignEvents": "Eventos de campaña",
+      "campaignEventsDescription": "Qué evento de campaña da más de lo que necesitan tus objetivos.",
       "survival": "Supervivencia",
       "survivalDescription": "Planifica tu equipo y tus recompensas para cada evento de Supervivencia.",
       "all": "Todos los estados",
@@ -2399,7 +2402,8 @@
         "showMore_one": "Mostrar {{count}} más",
         "showMore_other": "Mostrar {{count}} más",
         "showFewer": "Mostrar menos"
-      }
+      },
+      "planEvents": "Planificar eventos de campaña"
     },
     "target": {
       "title": "Objetivo",
@@ -2578,6 +2582,38 @@
         "passive": "Pasiva",
         "needed": "necesaria"
       }
+    },
+    "campaignEvents": {
+      "trackLabel": "Ruta",
+      "tracks": {
+        "event": "Evento completo",
+        "extremis": "Extremis",
+        "standard": "Estándar"
+      },
+      "listLabel": "Eventos de campaña ordenados para tus objetivos",
+      "node": "Batalla {{node}}",
+      "raids_one": "{{raids}} incursión",
+      "raids_other": "{{raids}} incursiones",
+      "updateProgress": "Actualizar progreso del evento",
+      "noGoalsDescription": "Crea o reanuda un objetivo para ver qué evento de campaña da más de lo que necesita.",
+      "none": "Ninguna batalla {{track}} da lo que necesitan tus objetivos",
+      "mythicShards": "Fragmentos míticos de {{unit}}",
+      "eventOnly": "Solo eventos",
+      "eventOnlyItems_one": "{{items}} objeto solo de eventos",
+      "eventOnlyItems_other": "{{items}} objetos solo de eventos",
+      "trackNode": "{{track}} · Batalla {{node}}",
+      "noneAny": "Ninguna batalla de evento da lo que necesitan tus objetivos",
+      "running": "En curso",
+      "schedule": {
+        "about": "aprox. {{date}}",
+        "running": "{{event}} está en curso hasta el {{date}}",
+        "runningUnknown": "Hay un evento de campaña en curso hasta el {{date}}",
+        "next": "El próximo evento empieza el {{date}}"
+      },
+      "locked": "No alcanzada",
+      "lockedItems_one": "{{items}} no alcanzado",
+      "lockedItems_other": "{{items}} no alcanzados",
+      "lockedHint": "Algunas de estas batallas aún no las has alcanzado."
     }
   },
   "language": {
@@ -2987,6 +3023,22 @@
         "raidDefaults": {
           "title": "Valores predeterminados de la incursión",
           "content": "Elige la primera página de la incursión de gremio para líderes y para miembros, y los filtros con los que se abre cada página. Cada cambio se guarda al instante."
+        }
+      }
+    },
+    "campaignEventsPlanner": {
+      "steps": {
+        "toolbar": {
+          "title": "Alcance",
+          "content": "Planifica para todos tus objetivos activos o un proyecto. Cuentan todas las batallas, esté el evento en curso o no; las que aún no has alcanzado aparecen como «No alcanzada»."
+        },
+        "tracks": {
+          "title": "Evento completo, Extremis y Estándar",
+          "content": "Evento completo usa ambas rutas a la vez y elige la batalla más barata para cada material. Extremis y Estándar ordenan cada ruta por separado."
+        },
+        "list": {
+          "title": "Mejores eventos para tus objetivos",
+          "content": "Eventos ordenados por cuánto de tu plan da la ruta. Abre uno para ver cada material, su batalla, la energía que cuesta y los objetivos a los que sirve."
         }
       }
     }

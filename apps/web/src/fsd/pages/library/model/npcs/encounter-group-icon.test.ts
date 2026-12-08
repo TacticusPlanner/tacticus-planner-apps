@@ -20,7 +20,16 @@ describe("encounterGroupIcon", () => {
     )
     expect(
       encounterGroupIcon(row("campaignEvent", "eventCampaign7", "Extremis"))
-    ).toContain("eventExtremis")
+    ).toMatchObject({
+      layers: [
+        {
+          src: expect.stringContaining(
+            "ui_campaignevent_card_faction_portrait_underlay"
+          ),
+        },
+        { src: expect.stringContaining("ui_icon_faction_blood_angels_01") },
+      ],
+    })
   })
 
   it("uses the event hero's and the Machine of War's portraits", () => {
@@ -32,7 +41,7 @@ describe("encounterGroupIcon", () => {
 
   it("uses the Onslaught token, and nothing for Survival", () => {
     expect(encounterGroupIcon(row("onslaught", "onslaught"))).toContain(
-      "Onslaught"
+      "ui_icon_resource_token_battle_waves"
     )
     expect(
       encounterGroupIcon(row("survival", "survival_crescendo_01"))

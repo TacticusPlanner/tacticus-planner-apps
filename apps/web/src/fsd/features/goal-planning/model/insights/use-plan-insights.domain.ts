@@ -1,6 +1,15 @@
-import type { CampaignId, Rarity, UpgradeId } from "@workspace/game-domain"
+import type { GameIcon } from "@workspace/game-catalog"
+import type {
+  BattleId,
+  CampaignId,
+  Rarity,
+  UpgradeId,
+} from "@workspace/game-domain"
 
-import type { CampaignInsight } from "@/entities/campaign-insight"
+import type {
+  CampaignEventTier,
+  CampaignInsight,
+} from "@/entities/campaign-insight"
 
 import type {
   AbilityMaterials,
@@ -179,6 +188,50 @@ export interface PlanFarmingSpot {
   coverage: number
 }
 
+/** One still-needed resource on a campaign event track, at the track's cheapest node for it. */
+export interface PlanEventTrackMaterial {
+  resourceId: EstimateResourceId
+  /** Still-needed items of it. */
+  count: number
+  battleId: BattleId
+  campaignGroupId: CampaignId
+  type: string
+  challenge: boolean
+  nodeNumber: number
+  /** The node's track (on the whole-event view, which track to farm it on). */
+  tier: CampaignEventTier
+  /** Raids at that node to drop `count`. */
+  runs: number
+  energy: number
+  /** The goals that need it. */
+  goalIds: string[]
+  /** Only campaign events drop it: no regular campaign node does. */
+  eventOnly: boolean
+  /** The player has reached the node (event progress); false shows it locked. */
+  reached: boolean
+}
+
+/** One track (Standard or Extremis) of a campaign event, or the whole event (both tracks, each need
+ *  at the cheaper node), for the Campaign Events planner. */
+export interface PlanEventTrack {
+  /** `<eventId>:<tier>`. */
+  id: string
+  /** The event campaign, the id of its "Best events to farm" insight. */
+  eventId: string
+  label: string
+  icon?: GameIcon
+  tier: CampaignEventTier | "event"
+  /** Event-only first, then costliest. */
+  materials: PlanEventTrackMaterial[]
+  spot: PlanFarmingSpot
+  /** Every goal a material on the track is for. */
+  goalIds: string[]
+  /** Needed items on the track that only campaign events drop. */
+  eventOnlyItemCount: number
+  /** Needed items whose node the player has not reached yet. */
+  lockedItemCount: number
+}
+
 /** "Best campaigns/events to farm" over one set of nodes (what the player reached, or every node). */
 export interface PlanFarmingInsights {
   campaignInsights: CampaignInsight<EstimateResourceId>[]
@@ -283,6 +336,9 @@ export interface PlanInsightsResult {
    *  "which characters/MoW benefit" list (plan §16 phase 7); resolve goalId -> entity via the
    *  member list itself or `useGoalCatalog().getEntityName`. */
   benefitingGoalIdsByInsightId: Map<string, string[]>
+  /** Plan › Campaign Events: every event's Standard and Extremis tracks and whole event over every
+   *  node, ranked; a node the player hasn't reached is marked on its material. */
+  eventTracks: PlanEventTrack[]
   /** The same farming insights over every catalog node, reached or not (the Insights "All"
    *  locations view). The fields above cover the nodes the player has reached. */
   allLocations: PlanFarmingInsights
@@ -336,6 +392,7 @@ export const EMPTY_PLAN_INSIGHTS_RESULT: PlanInsightsResult = {
   eventInsights: [],
   farmingSpotsByInsightId: new Map(),
   benefitingGoalIdsByInsightId: new Map(),
+  eventTracks: [],
   allLocations: {
     campaignInsights: [],
     eventInsights: [],

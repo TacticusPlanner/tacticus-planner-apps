@@ -1,5 +1,6 @@
 import type {
   EventsCalendarStorageModel,
+  GameIcon,
   NpcEncounterSource,
 } from "@workspace/game-catalog"
 
@@ -62,9 +63,9 @@ export interface NpcFilterOptions {
   damageTypes: { id: string; name: string }[]
   traits: { id: string; name: string }[]
   /** The encounter sources some listed variation has, in display order; empty without encounter data. */
-  gameModes: { id: NpcEncounterSource; name: string; icon?: string }[]
+  gameModes: { id: NpcEncounterSource; name: string; icon?: GameIcon }[]
   /** The groups of the chosen game mode, by name; empty until one is chosen. */
-  locations: { id: string; name: string; icon?: string }[]
+  locations: { id: string; name: string; icon?: GameIcon }[]
   /** Whether "running now" can be answered: both the encounter data and the calendar are present. */
   canFilterRunning: boolean
 }

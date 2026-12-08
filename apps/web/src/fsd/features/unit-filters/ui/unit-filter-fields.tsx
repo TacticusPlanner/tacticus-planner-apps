@@ -10,6 +10,7 @@ import {
   statIcon,
   traitIcon,
 } from "@workspace/game-catalog"
+import type { GameIcon } from "@workspace/game-catalog"
 import {
   campaignIdSchema,
   progressionOrder,
@@ -82,7 +83,7 @@ const attackTypeIcons = {
 
 // Each campaign tier by the first storyline's icon for it; Extremis (event campaigns only) by the
 // first event's. "Not in a campaign" has none.
-const shardSourceIcons: Record<UnitFilterShardSource, string | undefined> = {
+const shardSourceIcons: Record<UnitFilterShardSource, GameIcon | undefined> = {
   Standard: campaignIcon(campaignIdSchema.parse("campaign1"), "Standard"),
   Elite: campaignIcon(campaignIdSchema.parse("elite1"), "Elite"),
   Mirror: campaignIcon(campaignIdSchema.parse("mirror1"), "Mirror"),
@@ -95,10 +96,10 @@ const shardSourceIcons: Record<UnitFilterShardSource, string | undefined> = {
 }
 
 /** An option's leading game icon, decorative (the option's text names it). */
-function optionIcon(src: string | undefined) {
-  return src ? (
+function optionIcon(src: GameIcon | undefined) {
+  return src === undefined ? undefined : (
     <EntityIcon size="icon" src={src} alt="" className="shrink-0" />
-  ) : undefined
+  )
 }
 
 const numbers = (values: readonly number[]) =>

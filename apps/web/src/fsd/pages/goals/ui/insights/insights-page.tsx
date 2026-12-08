@@ -17,7 +17,8 @@ import {
   useProjects,
 } from "@/entities/project"
 import { usePlanInsights } from "@/features/goal-planning"
-import { EmptyState, PageToolbar, SegmentedControl } from "@/shared/ui"
+import { EmptyState, PageToolbar } from "@/shared/ui"
+import { FarmingLocationsControl } from "../shared/farming-locations-control"
 import { InsightsCampaignProgression } from "./insights-campaign-progression"
 import { InsightsEvents } from "./insights-events"
 import { InsightsHoldingBack } from "./insights-holding-back"
@@ -25,10 +26,7 @@ import { InsightsMissing } from "./insights-missing"
 import { InsightsOutlook } from "./insights-outlook"
 import { useInsightsTutorial } from "./insights-page.tutorial"
 import type { InsightsGoalInfo } from "../../model/insights/insights-view"
-
-/** Which nodes "Best campaigns/events to farm" rank over. */
-const INSIGHTS_LOCATIONS = ["reached", "all"] as const
-type InsightsLocations = (typeof INSIGHTS_LOCATIONS)[number]
+import type { FarmingLocations } from "../../model/shared/farming-locations"
 
 /**
  * The Insights view (plan §16 phase 7): when the plan is done and which goals set that date, what
@@ -46,7 +44,7 @@ export function InsightsPage() {
   // "Project summary" link opens it on that project (`?project=<id>`).
   const [projectId, setProjectId] = useLinkedSelectedProjectId(projects)
   // Which nodes the farming cards rank: what the player has reached, or every node.
-  const [locations, setLocations] = useState<InsightsLocations>("reached")
+  const [locations, setLocations] = useState<FarmingLocations>("reached")
   useInsightsTutorial()
 
   const globalPlan = useGlobalGoalPlan()
@@ -101,8 +99,9 @@ export function InsightsPage() {
         }
         testId="insights-toolbar"
         view={
-          <InsightsLocationsControl
+          <FarmingLocationsControl
             onValueChange={setLocations}
+            testId="insights-locations"
             value={locations}
           />
         }
@@ -181,6 +180,10 @@ export function InsightsPage() {
                 }
                 farmingSpotsByInsightId={farming.farmingSpotsByInsightId}
                 goalInfoById={goalInfoById}
+                action={{
+                  to: "/plan/campaign-events",
+                  label: t("goals.insights.planEvents"),
+                }}
                 description={t("goals.insights.eventsDescription")}
                 emptyText={eventsEmptyText}
                 insights={farming.eventInsights}
@@ -202,30 +205,5 @@ export function InsightsPage() {
         </>
       )}
     </div>
-  )
-}
-
-/** The View slot's Locations switch: rank farming over reached nodes or every node. */
-function InsightsLocationsControl({
-  value,
-  onValueChange,
-}: {
-  value: InsightsLocations
-  onValueChange: (value: InsightsLocations) => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <SegmentedControl
-      label={t("goals.insights.locations.label")}
-      onValueChange={onValueChange}
-      options={INSIGHTS_LOCATIONS.map((option) => ({
-        value: option,
-        label: t(`goals.insights.locations.${option}`),
-        hint: t(`goals.insights.locations.${option}Hint`),
-        testId: `insights-locations-${option}`,
-      }))}
-      testId="insights-locations"
-      value={value}
-    />
   )
 }

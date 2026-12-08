@@ -1,6 +1,9 @@
 import type { CampaignId } from "@workspace/game-domain"
 import { campaignDescriptor, campaignIcon } from "@workspace/game-catalog"
-import type { EventsCalendarStorageModel } from "@workspace/game-catalog"
+import type {
+  EventsCalendarStorageModel,
+  GameIcon,
+} from "@workspace/game-catalog"
 import type { PlayerDataChunkDto } from "@workspace/player-data"
 
 import { useCampaignDisplay } from "@/shared/lib"
@@ -51,7 +54,7 @@ export type CampaignEventStatus = {
   /** Localized campaign name, or null when the detected id resolves to no catalog descriptor. */
   name: string | null
   /** Standard-tier campaign icon, or undefined when the id resolves to no catalog descriptor. */
-  icon: string | undefined
+  icon: GameIcon | undefined
   /** End-time presentation for the active calendar window; see `CampaignEventEndStatus`. */
   endStatus: CampaignEventEndStatus
 }

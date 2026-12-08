@@ -26,10 +26,4 @@ describe("abilityIcon", () => {
       "/game_catalog/datamines/abilties/ui_icon_ability2_EctoplasmaCannon.webp"
     )
   })
-
-  it("keeps the planner's own LionHelm icon", () => {
-    expect(abilityIcon("LionHelm")).toBe(
-      "/game_catalog/curated/abilities/ui_icon_ability2_LionHelm.webp"
-    )
-  })
 })

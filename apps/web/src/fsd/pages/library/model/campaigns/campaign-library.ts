@@ -3,6 +3,7 @@ import type {
   CampaignBattleStorageModel,
   CampaignDefinitionStorageModel,
   CampaignDescriptor,
+  GameIcon,
 } from "@workspace/game-catalog"
 
 /** The Library's Campaigns list. */
@@ -28,7 +29,7 @@ export interface CampaignLibraryEntry {
   type: string
   section: CampaignLibrarySection
   descriptor: CampaignDescriptor
-  icon: string | undefined
+  icon: GameIcon | undefined
   /** In the order the game plays them (challenge battles after the battle that opens them). */
   battles: CampaignBattleStorageModel[]
   /** The factions the campaign lets the player deploy (the same on every battle of a campaign). */

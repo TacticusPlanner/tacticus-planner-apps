@@ -841,7 +841,8 @@
       },
       "saved": "Progression de l'événement de campagne enregistrée.",
       "saveError": "Impossible d'enregistrer la progression de l'événement de campagne. Vos modifications sont conservées ; réessayez.",
-      "conflict": "La progression de l'événement de campagne a été modifiée ailleurs. Les dernières valeurs sont chargées et vos modifications n'ont pas été enregistrées."
+      "conflict": "La progression de l'événement de campagne a été modifiée ailleurs. Les dernières valeurs sont chargées et vos modifications n'ont pas été enregistrées.",
+      "planEvents": "Planifier les événements de campagne"
     }
   },
   "legendaryEvents": {
@@ -1543,6 +1544,8 @@
       "insightsDescription": "Recommandations d'améliorations et de campagnes pour vos objectifs.",
       "schedule": "Calendrier",
       "scheduleDescription": "Raids jour par jour pour vos objectifs actifs jusqu'à leur achèvement.",
+      "campaignEvents": "Événements de campagne",
+      "campaignEventsDescription": "Quel événement de campagne donne le plus de ce dont vos objectifs ont besoin.",
       "survival": "Survie",
       "survivalDescription": "Planifie ton équipe et tes récompenses pour chaque événement de Survie.",
       "all": "Tous les statuts",
@@ -2399,7 +2402,8 @@
         "showMore_one": "Afficher {{count}} de plus",
         "showMore_other": "Afficher {{count}} de plus",
         "showFewer": "Afficher moins"
-      }
+      },
+      "planEvents": "Planifier les événements de campagne"
     },
     "target": {
       "title": "Objectif",
@@ -2578,6 +2582,38 @@
         "passive": "Passive",
         "needed": "nécessaire"
       }
+    },
+    "campaignEvents": {
+      "trackLabel": "Parcours",
+      "tracks": {
+        "event": "Événement complet",
+        "extremis": "Extremis",
+        "standard": "Standard"
+      },
+      "listLabel": "Événements de campagne classés pour vos objectifs",
+      "node": "Bataille {{node}}",
+      "raids_one": "{{raids}} raid",
+      "raids_other": "{{raids}} raids",
+      "updateProgress": "Mettre à jour la progression",
+      "noGoalsDescription": "Créez ou reprenez un objectif pour voir quel événement de campagne donne le plus de ce dont il a besoin.",
+      "none": "Aucune bataille {{track}} ne donne ce dont vos objectifs ont besoin",
+      "mythicShards": "Fragments mythiques de {{unit}}",
+      "eventOnly": "Événements seulement",
+      "eventOnlyItems_one": "{{items}} objet d'événement uniquement",
+      "eventOnlyItems_other": "{{items}} objets d'événement uniquement",
+      "trackNode": "{{track}} · Bataille {{node}}",
+      "noneAny": "Aucune bataille d'événement ne donne ce dont vos objectifs ont besoin",
+      "running": "En cours",
+      "schedule": {
+        "about": "vers le {{date}}",
+        "running": "{{event}} est en cours jusqu’au {{date}}",
+        "runningUnknown": "Un événement de campagne est en cours jusqu’au {{date}}",
+        "next": "Le prochain événement commence le {{date}}"
+      },
+      "locked": "Non atteint",
+      "lockedItems_one": "{{items}} non atteint",
+      "lockedItems_other": "{{items}} non atteints",
+      "lockedHint": "Vous n’avez pas encore atteint certains de ces combats."
     }
   },
   "language": {
@@ -2987,6 +3023,22 @@
         "raidDefaults": {
           "title": "Réglages par défaut du raid",
           "content": "Choisissez la première page du raid de guilde pour les chefs et pour les membres, et les filtres avec lesquels s'ouvre chaque page du raid. Chaque modification est enregistrée aussitôt."
+        }
+      }
+    },
+    "campaignEventsPlanner": {
+      "steps": {
+        "toolbar": {
+          "title": "Portée",
+          "content": "Planifiez pour tous vos objectifs actifs ou un projet. Tous les combats comptent, que l’événement soit en cours ou non ; ceux que vous n’avez pas encore atteints sont marqués « Non atteint »."
+        },
+        "tracks": {
+          "title": "Événement complet, Extremis et Standard",
+          "content": "Événement complet utilise les deux parcours à la fois et choisit la bataille la moins chère pour chaque matériau. Extremis et Standard classent chaque parcours à part."
+        },
+        "list": {
+          "title": "Meilleurs événements pour vos objectifs",
+          "content": "Événements classés selon la part de votre plan que donne le parcours. Ouvrez-en un pour chaque matériau, sa bataille, l'énergie nécessaire et les objectifs concernés."
         }
       }
     }

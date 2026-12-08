@@ -176,6 +176,7 @@ describe("SectionTabs", () => {
       "section-tab-plan-projects",
       "section-tab-plan-insights",
       "section-tab-plan-schedule",
+      "section-tab-plan-campaign-events",
       "section-tab-plan-event-shop",
       "section-tab-plan-survival",
     ])

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import type { GameIcon } from "@workspace/game-catalog"
 import { Badge } from "@workspace/ui/components/badge"
 
 import { EntityIcon } from "./entity-icon"
@@ -6,7 +7,7 @@ import { EntityIcon } from "./entity-icon"
 export type LocationViewModel = {
   id: string
   label: string
-  icon?: string
+  icon?: GameIcon
   variant?: "outline" | "secondary"
   /** Rendered after the label, e.g. a status marker. */
   trailing?: ReactNode
@@ -42,7 +43,7 @@ export function LocationChips({
           variant={location.variant ?? "outline"}
           className="gap-1 font-normal"
         >
-          {location.icon ? (
+          {location.icon !== undefined ? (
             <EntityIcon size="icon" src={location.icon} alt="" />
           ) : null}
           {location.label}

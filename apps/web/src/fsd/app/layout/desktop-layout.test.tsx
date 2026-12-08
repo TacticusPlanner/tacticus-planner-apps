@@ -359,7 +359,7 @@ describe("DesktopShell", () => {
 
     const menu = screen.getByTestId("desktop-section-navigation")
     const links = within(menu).getAllByRole("link")
-    expect(links).toHaveLength(6)
+    expect(links).toHaveLength(7)
     links.forEach((link) =>
       expect(link.querySelector("svg, img")).not.toBeNull()
     )

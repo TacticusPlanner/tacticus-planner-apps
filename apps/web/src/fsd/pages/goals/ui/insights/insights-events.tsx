@@ -42,8 +42,11 @@ export function InsightsEvents({
   benefitingGoalIdsByInsightId,
   farmingSpotsByInsightId,
   goalInfoById,
+  action,
 }: {
   title: string
+  /** The header link; the day-by-day plan when unset. */
+  action?: { to: string; label: string }
   /** A line under the title (the events card says it covers events that are not running). */
   description?: string
   /** Shown in place of the list when nothing ranks; without it the card is hidden instead. */
@@ -76,7 +79,9 @@ export function InsightsEvents({
         {description ? <CardDescription>{description}</CardDescription> : null}
         <CardAction>
           <Button asChild size="sm" variant="link">
-            <Link to="/plan/schedule">{t("goals.insights.openSchedule")}</Link>
+            <Link to={action?.to ?? "/plan/schedule"}>
+              {action?.label ?? t("goals.insights.openSchedule")}
+            </Link>
           </Button>
         </CardAction>
       </CardHeader>

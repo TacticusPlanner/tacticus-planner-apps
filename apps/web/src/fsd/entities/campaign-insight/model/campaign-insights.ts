@@ -1,5 +1,5 @@
 import { campaignDescriptor, campaignIcon } from "@workspace/game-catalog"
-import type { CampaignDescriptor } from "@workspace/game-catalog"
+import type { CampaignDescriptor, GameIcon } from "@workspace/game-catalog"
 import { rarityRank } from "@workspace/game-domain"
 import type {
   BattleId,
@@ -56,7 +56,7 @@ interface CampaignInsightTierScore {
 export interface CampaignInsight<TId extends string = UpgradeId> {
   id: string
   label: string
-  icon?: string
+  icon?: GameIcon
   /** Value-per-energy score вЂ” a relative ranking signal, not a meaningful absolute number. */
   score: number
   /** Only set for event insights: the combined score split back into its Standard/Extremis tiers. */
@@ -83,13 +83,16 @@ export function dropRate(location: FarmLocation): number {
   return 0
 }
 
+/** An event campaign's track: "standard" or "extremis". */
+export type CampaignEventTier = "standard" | "extremis"
+
 // Event types fold into two tiers for scoring purposes: "eventStandard" is "standard",
 // "eventExtremis" is "extremis" (the "challenge" flag doesn't split into its own tier).
-function eventTier(
+export function eventTier(
   campaignGroupId: CampaignId,
   type: string,
   challenge: boolean
-): "standard" | "extremis" | undefined {
+): CampaignEventTier | undefined {
   const descriptor = campaignDescriptor(campaignGroupId, type, challenge)
   if (!descriptor) return undefined
   return descriptor.difficultyToken === "eventExtremis"
@@ -104,7 +107,7 @@ interface TierAccumulator {
 
 interface ChipAccumulator<TId extends string> {
   label: string
-  icon?: string
+  icon?: GameIcon
   isEvent: boolean
   value: number
   energyByBattle: Map<string, number>

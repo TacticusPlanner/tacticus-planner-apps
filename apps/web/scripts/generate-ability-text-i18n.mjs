@@ -227,13 +227,14 @@ await writeJson(
 
 // ---- report ------------------------------------------------------------------------------------------
 
-// The paths game-catalog's abilityIcon() serves: the game's sprite (by id, or its override), else the
-// planner's own copy.
+// The path game-catalog's abilityIcon() serves: the game's sprite, by id or its override.
 const hasAbilityIcon = (id) =>
-  [
-    `datamines/${abilityIconOverrides[id] ?? `abilities/ui_icon_ability2_${id}.webp`}`,
-    `curated/abilities/ui_icon_ability2_${id}.webp`,
-  ].some((path) => existsSync(resolve(catalogImageDir, path)))
+  existsSync(
+    resolve(
+      catalogImageDir,
+      `datamines/${abilityIconOverrides[id] ?? `abilities/ui_icon_ability2_${id}.webp`}`
+    )
+  )
 const missingRelicIcons = [...relicAbilityIds]
   .filter((id) => !hasAbilityIcon(id))
   .sort()
