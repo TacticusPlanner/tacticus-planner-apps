@@ -22,7 +22,14 @@ type LegendaryEventTeamEvent = {
   laneId: string
   memberCount: number
   objectiveCount: number
+  /** Where the team came from, as this device remembers it (deletes only; LE audit 4, X1). */
+  origin?: LegendaryEventTeamOrigin
 }
+
+/** Where a team came from: the plan wizard, a team suggestion, built by hand, or not known on
+ *  this device (made elsewhere or before origins were kept). */
+export type LegendaryEventTeamOrigin =
+  "wizard" | "suggestion" | "manual" | "unknown"
 
 /** A team was created: from scratch (`manual`) or from a team suggestion, with its 1-based rank in
  *  the suggestions list (null for `manual`). */
@@ -195,7 +202,25 @@ type LegendaryEventRunInputsSavedEvent = {
 type LegendaryEventPlanWizardOpenedEvent = {
   type: "legendary_event_plan_wizard_opened"
   eventId: string
-  source: "overview" | "plan" | "suggestions" | "link"
+  source: "overview" | "plan" | "suggestions" | "home" | "link"
+}
+
+/** A step of the 1-click plan wizard was shown (its `?step=` is stripped from page views), so a
+ *  funnel can say which step loses players (LE audit 4, X1). */
+type LegendaryEventPlanWizardStepEvent = {
+  type: "legendary_event_plan_wizard_step_viewed"
+  eventId: string
+  step: "target" | "upgrades" | "teams" | "runs" | "review"
+}
+
+/** An event page tab was shown: on opening the page and on each tab change, which page views
+ *  can't tell apart (the route pattern drops the tab) (LE audit 4, X1). */
+type LegendaryEventTabViewedEvent = {
+  type: "legendary_event_tab_viewed"
+  eventId: string
+  tab: "overview" | "teams" | "plan" | "run"
+  /** Whether the tab was the page's default rather than picked. */
+  isDefault: boolean
 }
 
 /** A target step was chosen in the 1-click plan wizard, with its verdict at that moment. */
@@ -566,6 +591,8 @@ export type AnalyticsEvent =
   | LegendaryEventPaidOptionsToggledEvent
   | LegendaryEventNotesSavedEvent
   | LegendaryEventPlanWizardOpenedEvent
+  | LegendaryEventPlanWizardStepEvent
+  | LegendaryEventTabViewedEvent
   | LegendaryEventPlanTargetChosenEvent
   | LegendaryEventPlanCreatedEvent
   | LegendaryEventAnnotationSetEvent

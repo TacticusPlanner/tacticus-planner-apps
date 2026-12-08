@@ -543,6 +543,26 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     ).toBeNull()
   })
 
+  it("reports the default tab and each tab change (LE audit 4, X1)", async () => {
+    renderPage("/legendary-events/votanUthar")
+    await overviewReady()
+    expect(analytics.capture).toHaveBeenCalledWith({
+      type: "legendary_event_tab_viewed",
+      eventId: "votanUthar",
+      tab: "overview",
+      isDefault: true,
+    })
+    act(() => selectTab("teams"))
+    await waitFor(() =>
+      expect(analytics.capture).toHaveBeenCalledWith({
+        type: "legendary_event_tab_viewed",
+        eventId: "votanUthar",
+        tab: "teams",
+        isDefault: false,
+      })
+    )
+  })
+
   it("keeps the shown lanes across tabs and page views", async () => {
     const view = renderPage("/legendary-events/astarLysander")
     await runReady()

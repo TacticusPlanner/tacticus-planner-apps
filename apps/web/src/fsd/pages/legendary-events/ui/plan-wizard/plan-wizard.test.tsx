@@ -149,6 +149,12 @@ describe("PlanWizard", () => {
       eventId: utharEvent.id,
       source: "link",
     })
+    // LE audit 4, X1: each step shown is reported, since page views drop `?step=`.
+    expect(capture).toHaveBeenCalledWith({
+      type: "legendary_event_plan_wizard_step_viewed",
+      eventId: utharEvent.id,
+      step: "target",
+    })
     expect(tourSteps).toMatchObject({ desktop: expect.any(Array) })
     expect(screen.getByTestId("plan-wizard-run-inputs")).toBeInTheDocument()
     expect(

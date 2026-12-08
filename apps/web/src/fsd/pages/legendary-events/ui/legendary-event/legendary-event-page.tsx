@@ -64,6 +64,7 @@ import {
   shownObjectiveSelection,
 } from "../../model/legendary-event/leaderboard/leaderboard.view-model"
 import { useLaneJump } from "./use-lane-jump"
+import { useReportTabViewed } from "./use-report-tab-viewed"
 import { useLaneSelection } from "../../model/legendary-event/use-lane-selection"
 import { useLanePotentials } from "../../model/legendary-event/use-lane-potentials"
 import { useCreateGoalFromRow } from "../../model/legendary-event/use-create-goal-from-row"
@@ -129,6 +130,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
   const defaultTab = pinnedDefaultTab ?? liveDefaultTab ?? "overview"
   const { selectedTab, selectTab, jumpToLane, openTeams, viewPlan } =
     useLaneJump(defaultTab, lanes)
+  useReportTabViewed(eventId, selectedTab, event.lifecycle !== undefined)
   // Shared by every view of the leaderboard; discarded when the page unmounts.
   const [leaderboardQuery, setLeaderboardQuery] = useState("")
   const [onlyUnlocked, setOnlyUnlocked] = useState(false)

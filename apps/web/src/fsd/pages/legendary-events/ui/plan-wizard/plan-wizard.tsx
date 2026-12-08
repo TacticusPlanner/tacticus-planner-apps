@@ -55,7 +55,8 @@ interface CreateSnapshot {
   teamName: (team: DraftTeam) => string
 }
 
-export type PlanWizardEntry = "overview" | "plan" | "suggestions" | "link"
+export type PlanWizardEntry =
+  "overview" | "plan" | "suggestions" | "home" | "link"
 
 /** New teams are named by their display name, within the API's 60-character limit. */
 const TEAM_NAME_MAX_LENGTH = 60
@@ -144,6 +145,18 @@ export function PlanWizard({
       source: openedFrom,
     })
   }, [captureEvent, openedFrom, source.event.id])
+  // Each step shown, once per visit to it: page views drop `?step=`, so this is how a funnel sees
+  // which step loses players (LE audit 4, X1).
+  const reportedStep = useRef<string | null>(null)
+  useEffect(() => {
+    if (reportedStep.current === step) return
+    reportedStep.current = step
+    captureEvent({
+      type: "legendary_event_plan_wizard_step_viewed",
+      eventId: source.event.id,
+      step,
+    })
+  }, [captureEvent, source.event.id, step])
   const name = source.inputs.nameOf(source.event.id)
   const eventPath = `/legendary-events/${source.event.id}`
 

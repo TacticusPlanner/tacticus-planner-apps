@@ -11,6 +11,7 @@ import {
 import {
   createLegendaryEventTeam,
   deleteLegendaryEventTeam,
+  rememberTeamOrigin,
   teamDepthForRun,
   updateLegendaryEventTeam,
   updateLegendaryEventRunInputs,
@@ -145,7 +146,8 @@ export async function writeLane(
     const members = memberKey(team.memberUnitIds)
     const sameMembers = (entry: LegendaryEventTeam) =>
       entry.laneId === lane.laneId && memberKey(entry.memberUnitIds) === members
-    if (!plan.teams.some(sameMembers)) {
+    const isNew = !plan.teams.some(sameMembers)
+    if (isNew) {
       // The wizard writes past the shared editor, so it applies the editor's full-lane guard itself.
       assertLaneHasRoom(plan, lane.laneId)
       // The first plan run reads the live estimate; later runs are left unrecorded too, so a
@@ -163,6 +165,8 @@ export async function writeLane(
     }
     const created = plan.teams.find(sameMembers)
     if (created) {
+      // Remembered so deleting the team later can say the wizard made it (LE audit 4, X1).
+      if (isNew) rememberTeamOrigin(eventId, created.id, "wizard")
       plan = await writeDepthOverride(eventId, plan, created.id, team, runs)
     }
   }

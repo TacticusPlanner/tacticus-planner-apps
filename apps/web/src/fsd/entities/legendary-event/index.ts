@@ -36,6 +36,11 @@ export {
 export { unitDealtDamageTypes } from "./lib/damage-profile-exclusions"
 export { objectivesSatisfied } from "./lib/objective-match"
 export {
+  rememberTeamOrigin,
+  takeTeamOrigin,
+  type StoredTeamOrigin,
+} from "./lib/team-origins"
+export {
   buildCrossLaneLeaderboard,
   buildLaneLeaderboard,
   crossLaneFigure,
