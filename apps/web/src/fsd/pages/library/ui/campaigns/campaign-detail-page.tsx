@@ -82,7 +82,7 @@ export function CampaignDetailPage({
         data-testid="campaign-header"
       >
         <div className="flex min-w-0 items-center gap-3">
-          {entry.icon ? <CampaignIcon src={entry.icon} /> : null}
+          {entry.icon !== undefined ? <CampaignIcon src={entry.icon} /> : null}
           <div className="flex min-w-0 flex-col">
             <h2 className="text-lg font-semibold">{name}</h2>
             <p className="text-sm text-muted-foreground">

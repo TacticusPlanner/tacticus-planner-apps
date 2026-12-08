@@ -5,7 +5,7 @@ import type { GuildWarSeasonStorageModel } from "@workspace/game-catalog"
  * on the attacker's side), each hex's terrain, elevation and whether it is blocked, the visual board
  * the art draws around it, and the hexes each side deploys on. The Guild War map pool serves it on
  * each map; every other battle reads it from `battle-boards` by board and spawn set
- * (`@/entities/battle-board`). `defenderSlots` is how many of the defender's spawn points the game
+ * (`useBattleBoard` in `@/widgets/battle-preview`). `defenderSlots` is how many of the defender's spawn points the game
  * fills: Guild War fields as many defenders as the attacker has spawn points (the default); other
  * modes mark every enemy spawn point.
  */

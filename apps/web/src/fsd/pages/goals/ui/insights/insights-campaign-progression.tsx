@@ -55,7 +55,7 @@ export function InsightsCampaignProgression({
                 key={campaign.key}
               >
                 <span className="flex items-center gap-2.5">
-                  {icon ? (
+                  {icon !== undefined ? (
                     <EntityIcon
                       size="icon-lg"
                       alt=""

@@ -58,7 +58,7 @@ function CampaignCard({ entry }: { entry: CampaignLibraryEntry }) {
       className="flex items-center gap-3 rounded-lg border interactive-surface p-3"
       to={campaignPath(entry.slug)}
     >
-      {entry.icon ? <CampaignIcon src={entry.icon} /> : null}
+      {entry.icon !== undefined ? <CampaignIcon src={entry.icon} /> : null}
       <span className="flex min-w-0 flex-col">
         <span className="text-sm font-medium">{labels.name(entry)}</span>
         <span className="text-xs text-muted-foreground">

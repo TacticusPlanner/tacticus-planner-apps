@@ -1,4 +1,4 @@
-import { Suspense, useState } from "react"
+import { lazy, Suspense, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
@@ -26,8 +26,12 @@ import type {
 } from "../model/campaign-battle-dialog-store"
 import { campaignEnemyTiles } from "../model/campaign-enemy-tiles"
 import type { EnemyNpcs } from "../model/enemy-tile"
-import { BoardMap } from "./board-map"
 import { EnemyList } from "./enemy-list"
+
+// The board (its grid and the board ids) loads with the dialog's content, not with Home and Today.
+const BoardMap = lazy(async () => ({
+  default: (await import("./board-map")).BoardMap,
+}))
 
 /** The copy namespaces the dialog reads beyond the preloaded `common`, `dailies` and `library`: the
  *  board (`battleBoard`), the enemy tiles' level and detail (`legendaryEvents`, `progression`), the
@@ -239,15 +243,19 @@ function CampaignBattleBoardAndEnemies({
   return (
     <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
       {battle.boardId ? (
-        <BoardMap
-          alt={t("locationDetails.boardAlt")}
-          boardId={battle.boardId}
-          disclosureId="campaign-battle-board"
-          isMobile={isMobile}
-          onOpenChange={setBoardOpen}
-          open={boardOpen}
-          spawnPointsSet={battle.spawnPointsSet}
-        />
+        <Suspense
+          fallback={<Skeleton className="aspect-296/408 w-full max-w-74" />}
+        >
+          <BoardMap
+            alt={t("locationDetails.boardAlt")}
+            boardId={battle.boardId}
+            disclosureId="campaign-battle-board"
+            isMobile={isMobile}
+            onOpenChange={setBoardOpen}
+            open={boardOpen}
+            spawnPointsSet={battle.spawnPointsSet}
+          />
+        </Suspense>
       ) : null}
       <div
         className="flex min-w-0 flex-1 flex-col gap-2"

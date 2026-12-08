@@ -619,7 +619,7 @@ function EncounterRow({
     <li className="rounded-lg border bg-card text-sm" data-testid={testId}>
       <div className="flex flex-col gap-0.5 px-3 py-2 md:flex-row md:items-baseline md:gap-3">
         <span className="flex min-w-0 items-center gap-1.5 md:self-center">
-          {icon ? (
+          {icon !== undefined ? (
             <EntityIcon
               size="icon"
               alt=""

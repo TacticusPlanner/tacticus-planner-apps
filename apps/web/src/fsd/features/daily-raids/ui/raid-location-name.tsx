@@ -58,7 +58,7 @@ export function RaidLocationName({
   )
 
   const icon =
-    nodeOnly && lone && location?.icon ? (
+    nodeOnly && lone && location?.icon !== undefined ? (
       <EntityIcon
         size="icon-2xl"
         alt=""

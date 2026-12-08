@@ -4,8 +4,9 @@ import { ChevronDownIcon, ImageOffIcon } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
-import { useBattleBoard } from "@/entities/battle-board"
 import { BattleBoard } from "@/shared/battle-board"
+
+import { useBattleBoard } from "../model/use-battle-board"
 
 /**
  * A battle's board (`boardId`, and its 0-based `spawnPointsSet`) drawn as the game shows it: the
