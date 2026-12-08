@@ -1,5 +1,6 @@
 import { useCallback } from "react"
 import { campaignDescriptor, campaignIcon } from "@workspace/game-catalog"
+import type { GameIcon } from "@workspace/game-catalog"
 import type { BattleId, UpgradeId } from "@workspace/game-domain"
 
 import { useCampaignDisplay, required } from "@/shared/lib"
@@ -15,7 +16,7 @@ export type FarmUnlockPathViewModel = FarmUnlockPath & {
   campaignName: string
   nodeLabel: string
   difficultyLabel?: string
-  icon?: string
+  icon?: GameIcon
 }
 
 /**

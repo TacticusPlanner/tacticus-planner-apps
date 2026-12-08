@@ -48,10 +48,10 @@ export function UpgradeIcon({
         />
       ) : null}
       {crafted ? (
-        <img
+        <EntityIcon
           src={UpgradeIcons.craftedBadge}
           alt=""
-          className="absolute bottom-0 left-0 size-2/5 object-contain"
+          className="absolute bottom-0 left-0 size-2/5"
         />
       ) : null}
     </span>

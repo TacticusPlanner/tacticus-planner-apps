@@ -138,7 +138,10 @@ function LayeredEntityIcon({
           src={layer.src}
           alt=""
           loading="lazy"
-          className="absolute max-w-none"
+          className={cn(
+            "absolute max-w-none",
+            layer.fit === "contain" && "object-contain"
+          )}
           style={{
             left: `${layer.left}%`,
             top: `${layer.top}%`,

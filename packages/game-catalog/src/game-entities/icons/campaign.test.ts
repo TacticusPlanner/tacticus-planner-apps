@@ -69,9 +69,18 @@ describe("campaignDescriptor", () => {
       "orks-vs-blood-angels"
     )
     expect(campaignIcon("eventCampaign7", "Standard")).toContain("blood_angels")
-    expect(campaignIcon("eventCampaign7", "Extremis")).toContain(
-      "campaigns/orks-vs-blood-angels-eventExtremis.webp"
-    )
+    expect(campaignIcon("eventCampaign7", "Extremis")).toEqual({
+      layers: [
+        expect.objectContaining({
+          src: "/game_catalog/datamines/ui/ui_campaignevent_card_faction_portrait_underlay.webp",
+          width: 100,
+        }),
+        expect.objectContaining({
+          src: "/game_catalog/datamines/atlases/ui_icon_faction_blood_angels_01.webp",
+          fit: "contain",
+        }),
+      ],
+    })
     expect(campaignDescriptor("eventCampaign8", "Standard")).toBeUndefined()
   })
 

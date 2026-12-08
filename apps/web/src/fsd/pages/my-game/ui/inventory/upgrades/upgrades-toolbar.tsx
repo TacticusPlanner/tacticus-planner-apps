@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { LayoutGrid, Table2, X } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { rarityIcon, statIcon, UpgradeIcons } from "@workspace/game-catalog"
+import type { GameIcon } from "@workspace/game-catalog"
 import { rarityOrder } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -60,7 +61,7 @@ const STAT_ICONS: Record<UpgradeStat, string | undefined> = {
   Armour: statIcon("armour"),
 }
 
-const optionIcon = (src: string | undefined) => (
+const optionIcon = (src: GameIcon | undefined) => (
   <EntityIcon alt="" className="shrink-0" size="icon" src={src} />
 )
 

@@ -1,3 +1,4 @@
+import type { GameIcon } from "@workspace/game-catalog"
 import type {
   BattleId,
   CampaignId,
@@ -218,7 +219,7 @@ export interface PlanEventTrack {
   /** The event campaign, the id of its "Best events to farm" insight. */
   eventId: string
   label: string
-  icon?: string
+  icon?: GameIcon
   tier: CampaignEventTier | "event"
   /** Event-only first, then costliest. */
   materials: PlanEventTrackMaterial[]

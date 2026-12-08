@@ -1,7 +1,8 @@
 import type { CampaignId } from "@workspace/game-domain"
 
-import { curatedAssetUrl, datamineAssetUrl } from "./asset-path"
+import { datamineAssetUrl } from "./asset-path"
 import { factionIcon } from "./faction"
+import type { GameIcon, LayeredIcon } from "./layered"
 
 // Storyline base names, indexed 1-4 — the asset/i18n-name-key stem shared by all four of a
 // storyline's tiers (`campaign1`/`mirror1`/`elite1`/`eliteMirror1` all name-key to "indomitus").
@@ -28,7 +29,7 @@ const eventNames: Record<string, string> = {
   "7": "orks-vs-blood-angels",
 }
 
-// The faction an event's Standard tier shows: the second side of its name.
+// The faction an event's icons show (Standard and Extremis): the second side of its name.
 const eventStandardFactions: Record<string, string> = {
   "death-guard-vs-admech": "AdeptusMechanicus",
   "ultramarines-vs-tyranids": "Tyranids",
@@ -109,21 +110,46 @@ export function campaignDescriptor(
   return undefined
 }
 
+// The game's Extremis event card: a spiked, winged ring (256x234) whose dark centre is a circle about
+// 130px across at (128, 116). In a square box the ring spans the full width, centred vertically, and
+// the faction emblem fills the centre, kept to its own shape (Blood Angels' is wider than tall).
+const EXTREMIS_FRAME = datamineAssetUrl(
+  `ui/ui_campaignevent_card_faction_portrait_underlay.webp`
+)
+
+function eventExtremisIcon(emblem: string): LayeredIcon {
+  return {
+    layers: [
+      { src: EXTREMIS_FRAME, left: 0, top: 4.3, width: 100, height: 91.4 },
+      {
+        src: emblem,
+        left: 24.6,
+        top: 24.2,
+        width: 50.8,
+        height: 50.8,
+        fit: "contain",
+      },
+    ],
+  }
+}
+
 // Storylines use the game's own campaign icons, `atlases/ui_icon_campaign_0<n>[_mirror][_elite]`.
-// An event's Standard tier is its faction's emblem; its Extremis icon has no game file, so the
-// planner's copy `curated/campaigns/<nameKey>-eventExtremis.webp` is used. Challenge tiers reuse
-// their base Standard/Extremis image (see `campaignDescriptor`'s `challenge` flag).
+// An event's Standard tier is its faction's emblem; the game has no Extremis icon file, so its
+// Extremis tier is drawn as the game's Extremis card draws it: the same emblem on the winged ring.
+// Challenge tiers reuse their base Standard/Extremis image (see `campaignDescriptor`'s `challenge` flag).
 export function campaignIcon(
   groupId: CampaignId,
   type: string,
   challenge = false
-): string | undefined {
+): GameIcon | undefined {
   const descriptor = campaignDescriptor(groupId, type, challenge)
   if (!descriptor) return undefined
   if (descriptor.isEvent) {
+    const emblem = factionIcon(eventStandardFactions[descriptor.nameKey] ?? "")
+    if (!emblem) return undefined
     return descriptor.difficultyToken === "eventStandard"
-      ? factionIcon(eventStandardFactions[descriptor.nameKey] ?? "")
-      : curatedAssetUrl(`campaigns/${descriptor.nameKey}-eventExtremis.webp`)
+      ? emblem
+      : eventExtremisIcon(emblem)
   }
   const index = STORYLINE_GROUP_ID.exec(groupId)?.[2]
   const mirror = descriptor.isMirror ? "_mirror" : ""

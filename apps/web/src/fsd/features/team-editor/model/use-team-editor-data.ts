@@ -1,5 +1,6 @@
 import { useMemo } from "react"
 import { campaignDescriptor, campaignIcon } from "@workspace/game-catalog"
+import type { GameIcon } from "@workspace/game-catalog"
 
 import {
   isEliteCampaign,
@@ -23,7 +24,7 @@ export interface CampaignOption {
   groupId: string
   label: string
   /** The campaign's game icon (its Standard tier's), when it has one. */
-  icon: string | undefined
+  icon: GameIcon | undefined
 }
 
 /** Storylines first (each before its Mirror), then the event campaigns, as the game lists them. */

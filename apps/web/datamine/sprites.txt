@@ -559,6 +559,7 @@ atlases/ui_hero_ascension_orbs_mythic.webp
 atlases/ui_hero_ascension_orbs_rare.webp
 atlases/ui_hero_ascension_orbs_uncommon.webp
 atlases/ui_hero_ascension_orbs_xenos.webp
+atlases/ui_icon_ForgeBadge.webp
 atlases/ui_icon_bomb.webp
 atlases/ui_icon_campaign_01.webp
 atlases/ui_icon_campaign_01_elite.webp
@@ -626,6 +627,7 @@ atlases/ui_icon_faction_votann_01.webp
 atlases/ui_icon_faction_votann_simple_01.webp
 atlases/ui_icon_faction_world_eaters_01.webp
 atlases/ui_icon_guildwars.webp
+atlases/ui_icon_hammer.webp
 atlases/ui_icon_herocount.webp
 atlases/ui_icon_itemtype_block.webp
 atlases/ui_icon_itemtype_booster_block.webp
@@ -1366,6 +1368,7 @@ atlases/ui_onslaught_button_rank_stone_3.webp
 atlases/ui_onslaught_button_rank_stone_4.webp
 atlases/ui_pvp_sync_game_mode_icon.webp
 atlases/ui_underlay_upgrades.webp
+atlases/ui_underlay_upgrades_corner.webp
 avatars/ui_avatar_custo_dreadnought_01.webp
 avatars/ui_avatar_custo_dreadnought_01_premium.webp
 avatars/ui_avatar_image_december_2026.webp
@@ -1928,6 +1931,7 @@ ui/sync_pvp_ui_background.webp
 ui/ui_background_eldershop_header.webp
 ui/ui_backgroung_eldershop.webp
 ui/ui_campaign_event_texture_CE_3_death_guard_02.webp
+ui/ui_campaignevent_card_faction_portrait_underlay.webp
 ui/ui_crusade_game_mode_icon.webp
 ui/ui_crusade_marker_guild_off_screen.webp
 ui/ui_gamemodeicon_ce_generic.webp

@@ -9,6 +9,7 @@ import {
   rarityIcon,
   traitIcon,
 } from "@workspace/game-catalog"
+import type { GameIcon } from "@workspace/game-catalog"
 import {
   campaignIdSchema,
   factionOrder,
@@ -53,7 +54,7 @@ import { LabeledField, Section } from "./raids-filters-fields"
 // Each campaign type by its game icon: storyline tiers by Indomitus' (where Normal and Early
 // nodes live), an event's Standard tier by the campaign event mode, Extremis by the first event's.
 const indomitus = campaignIdSchema.parse("campaign1")
-const campaignTypeIcons: Record<RaidsCampaignType, string | undefined> = {
+const campaignTypeIcons: Record<RaidsCampaignType, GameIcon | undefined> = {
   Elite: campaignIcon(campaignIdSchema.parse("elite1"), "Elite"),
   Extremis: campaignIcon(campaignIdSchema.parse("eventCampaign1"), "Extremis"),
   Standard: gameMenuIcon("campaignEvent"),

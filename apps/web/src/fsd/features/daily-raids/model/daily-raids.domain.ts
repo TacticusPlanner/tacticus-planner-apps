@@ -1,5 +1,6 @@
 import type {
   CampaignDescriptor,
+  GameIcon,
   ShopRewardOffer,
 } from "@workspace/game-catalog"
 import type {
@@ -100,7 +101,7 @@ export type DailyRaidLocationViewModel = {
   manual?: boolean
   /** A campaign event's node rather than a standing campaign's. */
   isEvent?: boolean
-  icon?: string
+  icon?: GameIcon
 }
 
 /**

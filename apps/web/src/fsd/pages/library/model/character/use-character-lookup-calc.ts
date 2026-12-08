@@ -1,7 +1,7 @@
 import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import { campaignDescriptor, campaignIcon } from "@workspace/game-catalog"
-import type { CharacterStorageModel } from "@workspace/game-catalog"
+import type { CharacterStorageModel, GameIcon } from "@workspace/game-catalog"
 import { rankIndex, rarityRank } from "@workspace/game-domain"
 import type {
   BattleId,
@@ -247,7 +247,7 @@ export function useCharacterLookupCalc({
             name: string
             code: string
             challenge: boolean
-            icon?: string
+            icon?: GameIcon
             isEvent: boolean
             nodeNumbers: Set<number>
           }

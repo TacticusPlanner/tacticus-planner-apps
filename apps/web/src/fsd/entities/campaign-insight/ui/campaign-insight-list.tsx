@@ -14,6 +14,7 @@ import {
 } from "@workspace/ui/components/tooltip"
 import { Pressable } from "@workspace/ui/components/pressable"
 import { campaignDescriptor, campaignIcon } from "@workspace/game-catalog"
+import type { GameIcon } from "@workspace/game-catalog"
 import { rarityRank } from "@workspace/game-domain"
 import type { Rarity, UpgradeId } from "@workspace/game-domain"
 
@@ -169,7 +170,7 @@ function groupContributions<TId extends string>(
       resource?: CampaignInsightResource
       count: number
       value: number
-      locations: { id: string; label: string; icon?: string }[]
+      locations: { id: string; label: string; icon?: GameIcon }[]
     }
   >()
   for (const contribution of contributions) {

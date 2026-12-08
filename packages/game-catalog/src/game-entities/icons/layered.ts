@@ -5,6 +5,9 @@ export interface IconLayer {
   top: number
   width: number
   height: number
+  /** Scale the sprite to fit inside its box, keeping its shape, rather than stretching it to the box.
+   *  For a slot that holds sprites of different shapes (a faction emblem on a frame). */
+  fit?: "contain"
 }
 
 /**
