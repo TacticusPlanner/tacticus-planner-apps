@@ -5,6 +5,7 @@
     "rival": "Zweite gegnerische Fraktion",
     "boss": "Bossstart",
     "wave": "Wellen-Spawnpunkt",
+    "trigger": "Öffnet den nächsten Sektor",
     "blocked": "Blockiert"
   },
   "hex": "Spalte {{column}}, Reihe {{row}}",

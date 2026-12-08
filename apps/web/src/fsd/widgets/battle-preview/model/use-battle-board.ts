@@ -4,7 +4,7 @@ import { battleBoardImageLarge } from "@workspace/game-catalog"
 import type { BattleBoardGrid } from "@/shared/battle-board"
 import { toById, useCatalogDataset } from "@/shared/local-data"
 
-import { toBattleBoardGrid } from "./battle-board-grid"
+import { toBattleBoardGrid, withOccupiedEnemyHexes } from "./battle-board-grid"
 import { leadsWithBoss, placeEnemies } from "./enemy-placement"
 import type { EnemyLineup, EnemyPlacement } from "./enemy-placement"
 
@@ -24,7 +24,7 @@ interface BattleBoardView {
  * A battle's board by its `boardId` and 0-based `spawnPointsSet` (0 when the battle's dataset does not
  * serve one yet): the art from the shipped board folders and the grid from `battle-boards`. With a
  * served enemy `lineup`, where each enemy starts (`fliesIn` names enemies that never start on the
- * board) and a second enemy faction's hexes; with `bossPlatforms` (or a lineup led by a boss), the
+ * board), a second enemy faction's hexes and only the enemy hexes someone starts on; with `bossPlatforms` (or a lineup led by a boss), the
  * hexes a boss can start on.
  */
 export function useBattleBoard(
@@ -63,5 +63,11 @@ export function useBattleBoard(
         : undefined,
     [record, grid, spawnPointsSet, lineup, fliesIn]
   )
-  return { src: battleBoardImageLarge(boardId), grid, placement }
+  // With a known lineup, only the enemy hexes someone starts on are marked.
+  const shown = useMemo(
+    () =>
+      grid && placement ? withOccupiedEnemyHexes(grid, placement.placed) : grid,
+    [grid, placement]
+  )
+  return { src: battleBoardImageLarge(boardId), grid: shown, placement }
 }

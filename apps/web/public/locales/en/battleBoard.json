@@ -5,6 +5,7 @@
     "rival": "Second enemy faction",
     "boss": "Boss start",
     "wave": "Wave spawn point",
+    "trigger": "Opens the next sector",
     "blocked": "Blocked"
   },
   "hex": "Column {{column}}, row {{row}}",

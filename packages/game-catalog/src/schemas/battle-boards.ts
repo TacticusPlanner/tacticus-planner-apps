@@ -4,13 +4,14 @@ const countSchema = z.number().int().nonnegative()
 
 // A spawn point: `team` is the game's TeamWithPlayerIndex (0 is the player's team; 1 and up the other
 // sides). `wave` marks a wave spawn point, where the game spawns enemies during the battle (Legendary
-// Events, Onslaught, Space Hulk) instead of placing one there at the start (absent before the API
-// served it: false).
+// Events, Onslaught) instead of placing one there at the start; `secondary` a spare Space Hulk point
+// the game does not fill at the start (both absent before the API served them: false).
 const battleBoardSpawnSchema = z.looseObject({
   team: countSchema,
   column: countSchema,
   row: countSchema,
   wave: z.boolean().optional().default(false),
+  secondary: z.boolean().optional().default(false),
 })
 
 const battleBoardHexSchema = z.looseObject({
@@ -24,6 +25,13 @@ const battleBoardBossPlatformSchema = z.looseObject({
   size: z.number().int().positive(),
   hexes: z.array(battleBoardHexSchema),
   initial: z.boolean(),
+})
+
+// A Space Hulk door: its hex, closing off the next sector, and the trigger hexes that open it.
+const battleBoardDoorSchema = z.looseObject({
+  column: countSchema,
+  row: countSchema,
+  triggers: z.array(battleBoardHexSchema),
 })
 
 // A battle's enemies as the game lines them up: one list per enemy team in game order, each enemy
@@ -64,4 +72,6 @@ export const battleBoardSchema = z.looseObject({
   spawnPointSets: z.array(z.array(battleBoardSpawnSchema)),
   // Guild raid boss platforms in game order (absent before the API served them, empty on most boards).
   bossPlatforms: z.array(battleBoardBossPlatformSchema).nullish(),
+  // Space Hulk doors in game order (absent before the API served them, empty on most boards).
+  doors: z.array(battleBoardDoorSchema).nullish(),
 })

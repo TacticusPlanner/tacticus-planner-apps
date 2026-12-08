@@ -36,11 +36,11 @@ const board = (id: string): BattleBoardStorageModel => ({
     }))
   ),
   spawnPointSets: [
-    [{ team: 0, column: 1, row: 0, wave: false }],
+    [{ team: 0, column: 1, row: 0, wave: false, secondary: false }],
     [
-      { team: 0, column: 0, row: 0, wave: false },
-      { team: 1, column: 0, row: 1, wave: false },
-      { team: 2, column: 1, row: 1, wave: false },
+      { team: 0, column: 0, row: 0, wave: false, secondary: false },
+      { team: 1, column: 0, row: 1, wave: false, secondary: false },
+      { team: 2, column: 1, row: 1, wave: false, secondary: false },
     ],
   ],
 })

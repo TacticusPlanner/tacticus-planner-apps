@@ -5,6 +5,7 @@
     "rival": "Segunda facción enemiga",
     "boss": "Inicio del jefe",
     "wave": "Punto de aparición de oleadas",
+    "trigger": "Abre el siguiente sector",
     "blocked": "Bloqueado"
   },
   "hex": "Columna {{column}}, fila {{row}}",

@@ -2884,12 +2884,20 @@ export interface components {
       spawnPointSets: components["schemas"]["IReadOnlyListOfIReadOnlyListOfGameCatalogBattleBoardSpawn"]
       bossPlatforms?:
         null | components["schemas"]["GameCatalogBattleBoardBossPlatform"][]
+      doors?: null | components["schemas"]["GameCatalogBattleBoardDoor"][]
     }
     GameCatalogBattleBoardBossPlatform: {
       /** Format: int32 */
       size: number
       hexes: components["schemas"]["IReadOnlyListOfGameCatalogBattleBoardHex"]
       initial: boolean
+    }
+    GameCatalogBattleBoardDoor: {
+      /** Format: int32 */
+      column: number
+      /** Format: int32 */
+      row: number
+      triggers: components["schemas"]["IReadOnlyListOfGameCatalogBattleBoardHex"]
     }
     GameCatalogBattleBoardHex: {
       /** Format: int32 */
@@ -2906,6 +2914,8 @@ export interface components {
       row: number
       /** @default false */
       wave?: boolean
+      /** @default false */
+      secondary?: boolean
     }
     GameCatalogBattleBoardTile: {
       /** Format: int32 */

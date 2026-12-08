@@ -5,6 +5,7 @@
     "rival": "Seconde faction ennemie",
     "boss": "Départ du boss",
     "wave": "Point d'apparition des vagues",
+    "trigger": "Ouvre le secteur suivant",
     "blocked": "Bloqué"
   },
   "hex": "Colonne {{column}}, rangée {{row}}",

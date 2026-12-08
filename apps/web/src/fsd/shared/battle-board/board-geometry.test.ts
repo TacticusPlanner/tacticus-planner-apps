@@ -113,6 +113,13 @@ describe("battle board geometry", () => {
     ])
   })
 
+  it("marks Space Hulk door triggers", () => {
+    const geometry = boardGeometry(
+      board({ doorTriggers: [{ column: 0, row: 1 }] })
+    )
+    expect(geometry?.hexes.map((hex) => hex.kind)).toContain("trigger")
+  })
+
   it("crops the art to the grid with half a hex of margin", () => {
     const geometry = boardGeometry(fixtureBoard("EC1_09"))
     expect(geometry?.hexes).toHaveLength(63)

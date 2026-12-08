@@ -9,7 +9,7 @@ import type { GuildWarSeasonStorageModel } from "@workspace/game-catalog"
  * fills: Guild War fields as many defenders as the attacker has spawn points (the default); other
  * modes mark every enemy spawn point. Outside Guild War a board can also mark `waveSpawns` (where
  * enemies spawn during the battle), `rivalSpawns` (a second enemy faction that also fights the
- * first) and `bossPlatforms` (the hexes a guild raid boss can start on).
+ * first), `bossPlatforms` (the hexes a guild raid boss can start on) and `doorTriggers`.
  */
 export type BattleBoardGrid = NonNullable<
   GuildWarSeasonStorageModel["maps"][number]["board"]
@@ -18,6 +18,8 @@ export type BattleBoardGrid = NonNullable<
   waveSpawns?: readonly BoardCell[]
   rivalSpawns?: readonly BoardCell[]
   bossPlatforms?: readonly (readonly BoardCell[])[]
+  /** Space Hulk hexes that open the next sector's door when a unit steps on them. */
+  doorTriggers?: readonly BoardCell[]
 }
 
 /** The board art is square; the geometry works on it at this width, whatever size it is shipped at. */
@@ -76,10 +78,18 @@ const MARGIN_HEXES = 0.5
 
 /**
  * What a hex shows: where each side deploys (a second enemy faction as `rival`), a wave spawn point,
- * a hex a guild raid boss can start on, a hex no unit can stand on, or an open hex.
+ * a Space Hulk hex that opens the next sector, a hex a guild raid boss can start on, a hex no unit
+ * can stand on, or an open hex.
  */
 export type BoardHexKind =
-  "attacker" | "defender" | "rival" | "wave" | "boss" | "blocked" | "open"
+  | "attacker"
+  | "defender"
+  | "rival"
+  | "wave"
+  | "trigger"
+  | "boss"
+  | "blocked"
+  | "open"
 
 /** A hex of a board's logical grid: column and row (row 0 on the attacker's side). */
 export interface BoardCell {
@@ -156,6 +166,7 @@ export function boardGeometry(
   const boss = keys(board.bossPlatforms?.flat())
   const rivals = keys(board.rivalSpawns)
   const waves = keys(board.waveSpawns)
+  const triggers = keys(board.doorTriggers)
   const kindOf = (tile: BattleBoardGrid["tiles"][number]): BoardHexKind => {
     const key = cellKey(tile.column, tile.row)
     if (attackers.has(key)) return "attacker"
@@ -163,6 +174,7 @@ export function boardGeometry(
     if (defenderSlots.has(key)) return "defender"
     if (rivals.has(key)) return "rival"
     if (waves.has(key)) return "wave"
+    if (triggers.has(key)) return "trigger"
     return tile.blocked ? "blocked" : "open"
   }
 

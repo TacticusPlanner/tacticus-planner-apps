@@ -29,12 +29,13 @@ const board = (
   bossPlatforms,
 })
 
-const spawn = (team: number, column: number, row: number, wave = false) => ({
-  team,
-  column,
-  row,
-  wave,
-})
+const spawn = (
+  team: number,
+  column: number,
+  row: number,
+  wave = false,
+  secondary = false
+) => ({ team, column, row, wave, secondary })
 const npc = (id: string, ladderIndex = 1) => ({ id, ladderIndex })
 const never = () => false
 
@@ -58,6 +59,19 @@ describe("placeEnemies", () => {
       { key: "0-2", column: 3, row: 3, enemy: npc("b", 4), rival: false },
     ])
     expect(placement.later).toEqual([])
+  })
+
+  it("skips Space Hulk spare (secondary) spawn points", () => {
+    const placement = placeEnemies(
+      board([spawn(0, 0, 0), spawn(1, 1, 3, false, true), spawn(1, 2, 3)]),
+      0,
+      [[npc("a")]],
+      never
+    )
+
+    expect(placement.placed).toEqual([
+      { key: "0-0", column: 2, row: 3, enemy: npc("a"), rival: false },
+    ])
   })
 
   it("puts the second lineup list on the second enemy team, as rivals", () => {

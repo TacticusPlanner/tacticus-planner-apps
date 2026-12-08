@@ -13,9 +13,9 @@ import type { BattleBoardGrid, BoardCell, BoardHexKind } from "./board-geometry"
 import { stepCell } from "./hex-facts"
 
 // Kept light, as the game's own deploy screen is: a faint grid, the attacker's deployment hexes
-// outlined in the game's blue and wave spawn points the same way in its yellow, the defender's in a
-// thinner red (a second enemy faction's in purple), a boss's start a stronger red and blocked hexes
-// only shaded, so the board art stays readable underneath.
+// outlined in the game's blue, wave spawn points and Space Hulk door triggers the same way in its
+// yellow, the defender's in a thinner red (a second enemy faction's in purple), a boss's start a
+// stronger red and blocked hexes only shaded, so the board art stays readable underneath.
 const hexStyles: Record<BoardHexKind, { className: string; width: number }> = {
   open: {
     className: "fill-transparent stroke-(--battle-board-grid)/35",
@@ -45,6 +45,10 @@ const hexStyles: Record<BoardHexKind, { className: string; width: number }> = {
     className: "fill-(--battle-board-wave)/20 stroke-(--battle-board-wave)",
     width: 2.5,
   },
+  trigger: {
+    className: "fill-(--battle-board-wave)/20 stroke-(--battle-board-wave)",
+    width: 2.5,
+  },
   attacker: {
     className:
       "fill-(--battle-board-attacker)/20 stroke-(--battle-board-attacker)",
@@ -60,6 +64,7 @@ const drawOrder: BoardHexKind[] = [
   "rival",
   "boss",
   "wave",
+  "trigger",
   "attacker",
 ]
 
@@ -287,7 +292,10 @@ function HexButtons({
         ? []
         : [t("battleBoard:enemySlot", { slot: hex.slot })]),
       ...(hex.kind === "attacker" ? [t("battleBoard:yourDeployment")] : []),
-      ...(hex.kind === "wave" || hex.kind === "rival" || hex.kind === "boss"
+      ...(hex.kind === "wave" ||
+      hex.kind === "trigger" ||
+      hex.kind === "rival" ||
+      hex.kind === "boss"
         ? [t(`battleBoard:legend.${hex.kind}`)]
         : []),
     ].join(", ")
@@ -582,6 +590,11 @@ const legendSwatches: {
   },
   {
     kind: "wave",
+    className:
+      "border-2 border-(--battle-board-wave) bg-(--battle-board-wave)/20",
+  },
+  {
+    kind: "trigger",
     className:
       "border-2 border-(--battle-board-wave) bg-(--battle-board-wave)/20",
   },

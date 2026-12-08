@@ -46,8 +46,8 @@ export function leadsWithBoss(lineup: EnemyLineup): boolean {
 
 /**
  * Where a battle's enemies start, as the game's deploy screen shows them: enemy N of the K-th
- * lineup list stands on the N-th pre-placed (non-wave) spawn point of the K-th enemy team of the
- * battle's spawn set (enemy teams by ascending team number). An enemy past its team's spawn points
+ * lineup list stands on the N-th pre-placed (non-wave, non-secondary) spawn point of the K-th enemy
+ * team of the battle's spawn set (enemy teams by ascending team number). An enemy past its team's spawn points
  * arrives during the battle, and so does one that `fliesIn` (Stormboyz fly into a free hex on their
  * first turn instead of starting on their spawn point). On a board with a boss platform, a lineup led
  * by a boss puts the boss on the board's first initial platform and the rest of its team on the
@@ -91,6 +91,7 @@ export function placeEnemies(
         team !== undefined &&
         spawn.team === team &&
         !spawn.wave &&
+        !spawn.secondary &&
         (!bossTeam || !onPlatform(spawn))
     )
     enemies.forEach((enemy, at) => {
