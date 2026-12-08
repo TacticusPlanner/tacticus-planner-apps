@@ -654,7 +654,7 @@
         },
         "progress": {
           "title": "Five steps",
-          "content": "The header shows where you are. Tap a visited step's chip to go back to it. Nothing is saved until you press Create."
+          "content": "The line at the top shows where you are. Use Back to return to an earlier step. Nothing is saved until you press Create."
         },
         "horizon": {
           "title": "Choose the run",

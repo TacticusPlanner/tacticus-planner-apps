@@ -654,7 +654,7 @@
         },
         "progress": {
           "title": "Cinq étapes",
-          "content": "L'en-tête indique où vous en êtes. Touchez la pastille d'une étape déjà visitée pour y revenir. Rien n'est enregistré avant d'appuyer sur Créer."
+          "content": "La ligne du haut indique où vous en êtes. Utilisez Retour pour revenir à une étape précédente. Rien n'est enregistré avant d'appuyer sur Créer."
         },
         "horizon": {
           "title": "Choisir la manche",

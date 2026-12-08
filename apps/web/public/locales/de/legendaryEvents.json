@@ -654,7 +654,7 @@
         },
         "progress": {
           "title": "Fünf Schritte",
-          "content": "Die Kopfzeile zeigt, wo du gerade bist. Tippe auf den Chip eines besuchten Schritts, um dorthin zurückzukehren. Gespeichert wird erst beim Erstellen."
+          "content": "Die Zeile oben zeigt, wo du gerade bist. Mit Zurück kehrst du zu einem früheren Schritt zurück. Gespeichert wird erst beim Erstellen."
         },
         "horizon": {
           "title": "Durchlauf wählen",

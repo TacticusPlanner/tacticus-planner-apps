@@ -122,7 +122,7 @@ The Teams tab SHALL render, under the Event board when exactly one lane is shown
 #### Scenario: Trait markers
 
 - **GIVEN** a listed unit whose catalog traits include Healer, and Dante whose traits include neither Healer nor Mechanic
-- **WHEN** their rows render on a lane or Overview leaderboard
+- **WHEN** their rows render on a lane or cross-lane leaderboard
 - **THEN** the Healer icon follows the first unit's name with the accessible text "Healer", and no trait marker follows Dante's name
 
 #### Scenario: Estimated clears on a row
@@ -134,7 +134,7 @@ The Teams tab SHALL render, under the Event board when exactly one lane is shown
 #### Scenario: Only unlocked
 
 - **WHEN** the user enables "Only unlocked"
-- **THEN** rows with the locked marker are removed from every lane and the Overview leaderboard, and the toggle stays on while switching tabs until the user leaves the page
+- **THEN** rows with the locked marker are removed from every lane and the cross-lane leaderboard, and the toggle stays on while switching tabs until the user leaves the page
 
 #### Scenario: Roster unavailable
 
@@ -201,7 +201,7 @@ The leaderboard controls SHALL include a **Deduct scored points** switch, on by 
 
 ### Requirement: Objective multi-select filter
 
-The leaderboard controls SHALL include an objective filter listing the current lane's objectives (icon and label) as multi-select chips in the lane's objective order; on the cross-lane leaderboard the chips SHALL be grouped per lane under Alpha, Beta and Gamma headings in that order, each group listing that lane's objectives, so an objective shared by two lanes appears in each lane's group. When synced progress is available every chip's label SHALL be followed by "cleared / battles" for that lane's objective (the number of the lane's battles whose synced progress has the objective cleared, of the lane's battle count; 0 for a lane with no synced record); when the progress read failed the chips carry no count. A chip's selection is the objective's filter identity, so selecting a shared objective in one group selects it in every group. A unit stays listed only when it satisfies every selected objective (on Overview, on at least one lane for each selected objective). A selection that matches no unit SHALL show a "no unit satisfies these objectives" body with a clear-filter action.
+The leaderboard controls SHALL include an objective filter listing the current lane's objectives (icon and label) as multi-select chips in the lane's objective order; on the cross-lane leaderboard the chips SHALL be grouped per lane under Alpha, Beta and Gamma headings in that order, each group listing that lane's objectives, so an objective shared by two lanes appears in each lane's group. When synced progress is available every chip's label SHALL be followed by "cleared / battles" for that lane's objective (the number of the lane's battles whose synced progress has the objective cleared, of the lane's battle count; 0 for a lane with no synced record); when the progress read failed the chips carry no count. A chip's selection is the objective's filter identity, so selecting a shared objective in one group selects it in every group. A unit stays listed only when it satisfies every selected objective (on the cross-lane leaderboard, on at least one lane for each selected objective). A selection that matches no unit SHALL show a "no unit satisfies these objectives" body with a clear-filter action.
 
 #### Scenario: Two objectives selected
 
@@ -214,7 +214,7 @@ The leaderboard controls SHALL include an objective filter listing the current l
 - **WHEN** the user selects Eviscerate and Min 5 hits and no allowed unit satisfies both
 - **THEN** the body reads "no unit satisfies these objectives" with a clear action that empties the selection
 
-#### Scenario: Grouped Overview chips with counts
+#### Scenario: Grouped cross-lane chips with counts
 
 - **GIVEN** Lysander's cross-lane leaderboard with synced progress where Alpha clears Flying in 11 of 18 battles and Beta clears Flying in 3 of 18
 - **WHEN** the controls render
@@ -234,33 +234,39 @@ The leaderboard controls SHALL include an objective filter listing the current l
 
 ### Requirement: Cross-lane eligibility leaderboard on Teams
 
-The Teams tab SHALL render, under the Event board when two or three lanes are shown, a cross-lane Eligibility leaderboard with its own lane multi-select (a dropdown of lane checkboxes, every lane by default, remembered per browser apart from the page's lane switches; the last lane stays checked) and one row per character allowed on at least one of its lanes, showing portrait, name, trait markers and the row's actions menu right after the name, a **Progression** column (the owned unit's rarity icon, star icon and star count, as the collection's roster view shows it), a **Rank** column (the rank icon on a background in the rank's colour, as on team tiles), and one cell per lane (Alpha, Beta, Gamma) carrying the lane's objective icons as met / muted indicators in the lane's objective order, each with accessible text, above the lane's points figure following the Deduct scored points toggle; a lane that does not allow the unit shows "—" and no indicators. Rows are ordered by the sum of the lanes' figures descending, then name; pressing the Progression, Rank or a lane heading SHALL sort by it descending, again ascending, and a third time return to that order, with ties and locked units (no value) kept in that order, last. The row's accessible text names each lane's figure. Filters and toggles are the shared ones; like the collection page, they sit in a panel behind a **Filters** button that counts the active filters (selected objectives, Only unlocked, Goals Preview) and opens at first when any is active.
+The Teams tab SHALL render, under the Event board when two or three lanes are shown, a cross-lane Eligibility leaderboard over the page's shown lanes (the page's one lane control picks them; the leaderboard has no lane picker of its own) and one row per character allowed on at least one of its lanes, showing portrait, name, trait markers and the row's actions menu right after the name, a **Progression** column (the owned unit's rarity icon, star icon and star count, as the collection's roster view shows it), a **Rank** column (the rank icon on a background in the rank's colour, as on team tiles), and one cell per lane (Alpha, Beta, Gamma) carrying the lane's objective icons as met / muted indicators in the lane's objective order, each with accessible text, above the lane's points figure following the Deduct scored points toggle; a lane that does not allow the unit shows "—" and no indicators. Rows are ordered by the sum of the lanes' figures descending, then name; pressing the Progression, Rank or a lane heading SHALL sort by it descending, again ascending, and a third time return to that order, with ties and locked units (no value) kept in that order, last; a sort on a lane that is then hidden returns to the default order. The row's accessible text names each lane's figure. Filters and toggles are the shared ones; like the collection page, they sit in a panel behind a **Filters** button that counts the active filters (selected objectives, Only unlocked, Goals Preview) and opens at first when any is active.
 
 #### Scenario: Cross-lane row
 
 - **GIVEN** Dante has 2,736 remaining on Alpha, 1,200 on Beta and is not allowed on Gamma
-- **WHEN** Overview renders
+- **WHEN** the Teams tab renders with every lane shown
 - **THEN** his row shows 2,736, 1,200 and "—" under Alpha, Beta, Gamma, and he sorts by 3,936
 
 #### Scenario: Cross-lane objective indicators
 
 - **GIVEN** Dante satisfies Flying and No Resilient on Alpha, Flying on Beta, and is not allowed on Gamma
-- **WHEN** Overview renders
+- **WHEN** the Teams tab renders with every lane shown
 - **THEN** his Alpha cell shows Flying and No Resilient at full strength and Alpha's other objectives muted, his Beta cell shows Flying at full strength and Beta's others muted, and his Gamma cell shows "—" with no indicators
 
 #### Scenario: Desktop cross-lane leaderboard
 
-- **WHEN** Overview renders at or above 768px
+- **WHEN** the Teams tab renders with every lane shown at or above 768px
 - **THEN** it is a table with unit, rarity, rank, Alpha, Beta, Gamma columns, each lane cell stacking the indicators over the figure
+
+#### Scenario: Lanes follow the page's lane control
+
+- **GIVEN** the user switches Beta off on the Teams tab
+- **WHEN** the cross-lane leaderboard renders
+- **THEN** it shows Alpha and Gamma cells only, with no lane picker of its own
 
 #### Scenario: Mobile cross-lane leaderboard
 
-- **WHEN** Overview renders below 768px
+- **WHEN** the Teams tab renders with every lane shown below 768px
 - **THEN** each unit is a row card with one line per lane beneath the name: the lane label, its indicators and its figure
 
 ### Requirement: Leaderboard rows have an actions menu with Create goal
 
-Every row of a lane leaderboard and of the Overview leaderboard SHALL have an actions menu opened from a three-dots button, on both forms. Its accessible name SHALL include the unit's localized name ("Actions for Tigurius"). Its first item, **Create goal**, SHALL open the shell's goal-creation sheet (see `goal-creation-entry-points`) as follows:
+Every row of a lane leaderboard and of the cross-lane leaderboard SHALL have an actions menu opened from a three-dots button, on both forms. Its accessible name SHALL include the unit's localized name ("Actions for Tigurius"). Its first item, **Create goal**, SHALL open the shell's goal-creation sheet (see `goal-creation-entry-points`) as follows:
 
 - a locked unit opens with the unit selected and goal type Unlock;
 - an owned unit, or a unit whose ownership is unknown because the roster could not be read, opens with the unit selected and no goal type chosen.

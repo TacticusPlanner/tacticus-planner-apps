@@ -654,7 +654,7 @@
         },
         "progress": {
           "title": "Cinco pasos",
-          "content": "La cabecera muestra dónde estás. Toca la etiqueta de un paso visitado para volver a él. No se guarda nada hasta que pulses Crear."
+          "content": "La línea de arriba muestra dónde estás. Usa Atrás para volver a un paso anterior. No se guarda nada hasta que pulses Crear."
         },
         "horizon": {
           "title": "Elige la ronda",
