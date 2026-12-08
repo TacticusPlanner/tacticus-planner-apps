@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 import {
   clearLeaderboardFilters,
   leaderboardActiveFilterCount,
+  leaderboardUnitSet,
 } from "./leaderboard-filters"
 
 describe("leaderboardActiveFilterCount", () => {
@@ -49,5 +50,23 @@ describe("clearLeaderboardFilters", () => {
     expect(state.onOnlyUnlockedChange).toHaveBeenCalledWith(false)
     expect(state.onOnlyInTeamsChange).toHaveBeenCalledWith(false)
     expect(state.onSelectedObjectivesChange).toHaveBeenCalledWith(new Set())
+  })
+})
+
+describe("leaderboardUnitSet", () => {
+  const state = (onlyUnlocked: boolean, onlyInTeams: boolean) => ({
+    onlyUnlocked,
+    onlyInTeams,
+  })
+
+  it("reads the two switches as one Units choice", () => {
+    expect(leaderboardUnitSet(state(false, false), true, true)).toBe("all")
+    expect(leaderboardUnitSet(state(true, false), true, true)).toBe("unlocked")
+    expect(leaderboardUnitSet(state(true, true), true, true)).toBe("inTeams")
+  })
+
+  it("falls back to All when the choice's data is missing", () => {
+    expect(leaderboardUnitSet(state(true, false), false, true)).toBe("all")
+    expect(leaderboardUnitSet(state(false, true), true, false)).toBe("all")
   })
 })

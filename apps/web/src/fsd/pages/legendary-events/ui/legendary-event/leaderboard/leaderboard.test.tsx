@@ -190,10 +190,15 @@ const filterSwitch = (name: string) => {
   openFilters()
   return screen.getByRole("switch", { name })
 }
-/** A Units or Points option in the Filters panel, by its test id. */
-const filterOption = (testId: string) => {
+/** A Units or Points option in the Filters panel, by its group and name. */
+const filterOption = (group: string, name: string) => {
   openFilters()
-  return screen.getByTestId(testId)
+  return within(
+    within(screen.getByTestId("leaderboard-filters-panel")).getByRole(
+      "radiogroup",
+      { name: group, hidden: true }
+    )
+  ).getByRole("radio", { name, hidden: true })
 }
 const chip = (key: string) => {
   openFilters()
@@ -387,13 +392,13 @@ describe("LeaderboardSection", () => {
 
   it("turns Deduct scored points off to show and order by points per battle", () => {
     renderLeaderboard()
-    expect(filterOption("leaderboard-deduct-scored")).toHaveAttribute(
+    expect(filterOption("Points", "Remaining")).toHaveAttribute(
       "aria-checked",
       "true"
     )
 
     act(() => {
-      fireEvent.click(filterOption("leaderboard-points-all"))
+      fireEvent.click(filterOption("Points", "All"))
     })
     expect(screen.getByTestId("leaderboard-figure-head")).toHaveTextContent(
       "Per battle"
@@ -411,13 +416,13 @@ describe("LeaderboardSection", () => {
 
   it("hides locked units with Only unlocked", () => {
     renderLeaderboard()
-    fireEvent.click(filterOption("leaderboard-only-unlocked"))
+    fireEvent.click(filterOption("Units", "Unlocked"))
     expect(units()).toEqual(["bloodDante", "ultraCalgar"])
   })
 
   it("shows the no-unlocked body on a lane none of the owned units can play", () => {
     renderLeaderboard({ laneId: "beta" })
-    fireEvent.click(filterOption("leaderboard-only-unlocked"))
+    fireEvent.click(filterOption("Units", "Unlocked"))
     expect(rows()).toHaveLength(0)
     expect(screen.getByTestId("leaderboard-no-unlocked")).toBeInTheDocument()
 
@@ -431,7 +436,7 @@ describe("LeaderboardSection", () => {
       )
     })
     expect(rows().length).toBeGreaterThan(0)
-    expect(filterOption("leaderboard-only-unlocked")).toHaveAttribute(
+    expect(filterOption("Units", "Unlocked")).toHaveAttribute(
       "aria-checked",
       "false"
     )
@@ -447,7 +452,7 @@ describe("LeaderboardSection", () => {
     })
     openFilters()
     act(() => {
-      fireEvent.click(screen.getByTestId("leaderboard-only-in-teams"))
+      fireEvent.click(filterOption("Units", "In teams"))
     })
     expect(units()).toEqual(["bloodDante", "ultraCalgar"])
   })
@@ -463,7 +468,7 @@ describe("LeaderboardSection", () => {
     })
     openFilters()
     act(() => {
-      fireEvent.click(screen.getByTestId("leaderboard-only-in-teams"))
+      fireEvent.click(filterOption("Units", "In teams"))
     })
     expect(rows()).toHaveLength(0)
     expect(
@@ -474,7 +479,7 @@ describe("LeaderboardSection", () => {
   it("disables Only in my teams while the plan is unavailable", () => {
     renderLeaderboard()
     openFilters()
-    expect(screen.getByTestId("leaderboard-only-in-teams")).toHaveAttribute(
+    expect(filterOption("Units", "In teams")).toHaveAttribute(
       "aria-disabled",
       "true"
     )
@@ -533,7 +538,7 @@ describe("LeaderboardSection", () => {
 
   it("combines the search with the filters", () => {
     renderLeaderboard()
-    fireEvent.click(filterOption("leaderboard-only-unlocked"))
+    fireEvent.click(filterOption("Units", "Unlocked"))
     fireEvent.click(screen.getByRole("button", { name: "Done" }))
     fireEvent.change(search(), { target: { value: "calgar" } })
     expect(units()).toEqual(["ultraCalgar"])
@@ -619,7 +624,7 @@ describe("LeaderboardSection", () => {
     expect(
       screen.getByTestId("leaderboard-roster-not-synced")
     ).toHaveTextContent("Your roster hasn't synced yet")
-    expect(filterOption("leaderboard-only-unlocked")).toHaveAttribute(
+    expect(filterOption("Units", "Unlocked")).toHaveAttribute(
       "aria-disabled",
       "true"
     )
@@ -708,7 +713,7 @@ describe("LeaderboardSection", () => {
       within(dante).getByTestId("leaderboard-objectives")
     ).toHaveTextContent("Objectives: 2")
 
-    fireEvent.click(filterOption("leaderboard-points-all"))
+    fireEvent.click(filterOption("Points", "All"))
     expect(within(dante).getByTestId("leaderboard-points")).toHaveTextContent(
       "152 per battle"
     )

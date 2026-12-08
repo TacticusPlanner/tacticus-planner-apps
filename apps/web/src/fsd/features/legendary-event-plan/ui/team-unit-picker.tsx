@@ -221,12 +221,10 @@ export function TeamUnitPicker({
           {
             value: "all",
             label: t("masterTable.unitSet.all"),
-            testId: "team-picker-units-all",
           },
           {
             value: "unlocked",
             label: t("masterTable.unitSet.unlocked"),
-            testId: "team-picker-only-unlocked",
           },
         ]}
         testId="team-picker-unit-set"

@@ -48,7 +48,7 @@ interface CreateSnapshot {
   teamName: (team: DraftTeam) => string
 }
 
-export type PlanWizardEntry = "overview" | "suggestions" | "link"
+export type PlanWizardEntry = "overview" | "plan" | "suggestions" | "link"
 
 /** New teams are named by their display name, within the API's 60-character limit. */
 const TEAM_NAME_MAX_LENGTH = 60

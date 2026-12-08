@@ -28,8 +28,10 @@ import type {
 } from "../../../model/legendary-event/legendary-event-page.view-model"
 import type { ObjectiveChipGroup } from "../../../model/legendary-event/leaderboard/leaderboard.view-model"
 import {
+  applyLeaderboardUnitSet,
   clearLeaderboardFilters,
   leaderboardActiveFilterCount,
+  leaderboardUnitSet,
 } from "../../../model/legendary-event/leaderboard/leaderboard-filters"
 
 /**
@@ -66,12 +68,7 @@ export function LeaderboardControls({
   const number = numberFormat(i18n.language)
   const teamsAvailable = state.teamUnitIds !== undefined
   // One Units choice over the two stored flags; In teams wins if both were ever set.
-  const unitSet =
-    teamsAvailable && state.onlyInTeams
-      ? "inTeams"
-      : rosterAvailable && state.onlyUnlocked
-        ? "unlocked"
-        : "all"
+  const unitSet = leaderboardUnitSet(state, rosterAvailable, teamsAvailable)
   const previewId = useId()
   const previewHintId = useId()
   const previewReady = goals.availability === "ready"
@@ -114,20 +111,15 @@ export function LeaderboardControls({
                 audit 2, X4). */}
             <SegmentedControl
               label={t("masterTable.unitSet.label")}
-              onValueChange={(set) => {
-                state.onOnlyUnlockedChange(set === "unlocked")
-                state.onOnlyInTeamsChange(set === "inTeams")
-              }}
+              onValueChange={(set) => applyLeaderboardUnitSet(state, set)}
               options={[
                 {
                   value: "all",
                   label: t("masterTable.unitSet.all"),
-                  testId: "leaderboard-units-all",
                 },
                 {
                   value: "unlocked",
                   label: t("masterTable.unitSet.unlocked"),
-                  testId: "leaderboard-only-unlocked",
                   disabledReason: rosterAvailable
                     ? undefined
                     : t("masterTable.unitSet.noRoster"),
@@ -135,7 +127,6 @@ export function LeaderboardControls({
                 {
                   value: "inTeams",
                   label: t("masterTable.unitSet.inTeams"),
-                  testId: "leaderboard-only-in-teams",
                   disabledReason: teamsAvailable
                     ? undefined
                     : t("masterTable.unitSet.teamsUnavailable"),
@@ -153,12 +144,10 @@ export function LeaderboardControls({
                 {
                   value: "remaining",
                   label: t("masterTable.points.remaining"),
-                  testId: "leaderboard-deduct-scored",
                 },
                 {
                   value: "all",
                   label: t("masterTable.points.all"),
-                  testId: "leaderboard-points-all",
                 },
               ]}
               testId="leaderboard-points-mode"

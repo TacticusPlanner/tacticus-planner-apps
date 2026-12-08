@@ -43,6 +43,7 @@ import { LastRunCard } from "./overview/last-run-card"
 import { ProgressSection } from "./progress/progress-section"
 import { CurrentRunStatus } from "./current-run-status"
 import { planGoalsNote } from "../../model/legendary-event/current-run-status.view-model"
+import type { PlanWizardEntry } from "../plan-wizard/plan-wizard"
 import { RewardOutlook } from "./reward-outlook"
 import { RunStatusCard } from "./run-status-card"
 import { RunStatusLine } from "./run-status-line"
@@ -111,7 +112,7 @@ function LegendaryEventPageBody({
   const leaderboardLayout = isMobile ? "list" : "table"
   const canPlan =
     props.runInputs.enabled && props.lifecycle.state !== "archived"
-  const planHref = (from: string) =>
+  const planHref = (from: PlanWizardEntry) =>
     `/legendary-events/${props.event.id}/plan/edit?from=${from}`
   const noTeams =
     teamsState.kind === "ready" && teamsState.plan.teams.length === 0
@@ -384,9 +385,7 @@ function PlanEmptyState({ planHref }: { planHref: string | undefined }) {
       actions={
         planHref ? (
           <Button asChild>
-            <Link data-testid="plan-tab-empty-plan" to={planHref}>
-              {t("planWizard.open")}
-            </Link>
+            <Link to={planHref}>{t("planWizard.open")}</Link>
           </Button>
         ) : undefined
       }

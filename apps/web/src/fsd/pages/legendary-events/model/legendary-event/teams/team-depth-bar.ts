@@ -76,3 +76,19 @@ export function depthBandClauses(bar: DepthBar): DepthBandClause[] {
   if (stretch > filled) clauses.push({ key: "stretch", values: { stretch } })
   return clauses
 }
+
+/** The tone in words beside the bar, so colour is not the only signal (LE audit 2, T3): a key
+ *  under `teams.depthBar`, with the battle the team is close to; null without a depth. */
+export type DepthToneWord =
+  { key: "toneManual" | "toneRoom" } | { key: "close"; battle: number }
+
+export function depthToneWord(
+  depth: number | null,
+  tone: DepthTone
+): DepthToneWord | null {
+  if (depth === null || depth === 0) return null
+  if (tone === "manual") return { key: "toneManual" }
+  if (tone === "room") return { key: "toneRoom" }
+  if (tone === "close") return { key: "close", battle: depth + 1 }
+  return null
+}

@@ -22,6 +22,7 @@ import { numberFormat } from "@/shared/lib"
 import { EntityIcon } from "@/shared/ui"
 
 import type { PlanWrites } from "../../model/plan-wizard/plan-create"
+import { teamNameSaysLane } from "../../model/plan-wizard/review-step.model"
 import { runAssumptions } from "../../model/plan-wizard/target-step.model"
 import type {
   CreateItem,
@@ -192,7 +193,7 @@ export function ReviewStep({
                 key: "removeTeam" | "updateTeam" | "createTeam",
                 name: string
               ) =>
-                name.startsWith(laneName)
+                teamNameSaysLane(name, laneName)
                   ? t(`planWizard.review.${key}Named`, { name })
                   : t(`planWizard.review.${key}`, { name, lane: laneName })
               return [

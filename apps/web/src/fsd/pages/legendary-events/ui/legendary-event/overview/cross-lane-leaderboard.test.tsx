@@ -164,10 +164,15 @@ const openFilters = () => {
 }
 const closeFilters = () =>
   fireEvent.click(screen.getByRole("button", { name: "Done" }))
-/** A Units or Points option in the Filters panel, by its test id. */
-const filterOption = (testId: string) => {
+/** A Units or Points option in the Filters panel, by its group and name. */
+const filterOption = (group: string, name: string) => {
   openFilters()
-  return screen.getByTestId(testId)
+  return within(
+    within(screen.getByTestId("leaderboard-filters-panel")).getByRole(
+      "radiogroup",
+      { name: group, hidden: true }
+    )
+  ).getByRole("radio", { name, hidden: true })
 }
 const units = () =>
   screen.getAllByTestId("leaderboard-row").map((r) => r.dataset.unit)
@@ -345,7 +350,7 @@ describe("CrossLaneLeaderboard", () => {
       { wrapper: i18nWrapper(i18n) }
     )
     openFilters()
-    await user.click(screen.getByTestId("leaderboard-only-in-teams"))
+    await user.click(filterOption("Units", "In teams"))
     expect(units()).toEqual(["bloodDante"])
     closeFilters()
     expect(
@@ -369,7 +374,7 @@ describe("CrossLaneLeaderboard", () => {
   it("disables Only in my teams while the plan is unavailable", () => {
     renderOverview()
     openFilters()
-    expect(screen.getByTestId("leaderboard-only-in-teams")).toHaveAttribute(
+    expect(filterOption("Units", "In teams")).toHaveAttribute(
       "aria-disabled",
       "true"
     )
@@ -377,7 +382,7 @@ describe("CrossLaneLeaderboard", () => {
 
   it("re-orders by points per battle when Deduct scored points is off", () => {
     renderOverview()
-    fireEvent.click(filterOption("leaderboard-points-all"))
+    fireEvent.click(filterOption("Points", "All"))
     expect(units()).toEqual(["other", "bloodDante"])
     expect(laneFigures("bloodDante")).toEqual(["152", "100", "—"])
   })
@@ -456,18 +461,21 @@ describe("CrossLaneLeaderboard", () => {
       within(cell).queryByTestId("leaderboard-lane-objective-count")
         ?.textContent
     expect(count(cells[0]!)).toBe("2 / 5")
-    expect(count(cells[1]!)).toMatch(
-      new RegExp(`/ ${lysanderEvent.beta.unitsRestrictions.length}$`)
+    expect(count(cells[1]!)).toBe(
+      `0 / ${lysanderEvent.beta.unitsRestrictions.length}`
     )
     expect(count(cells[2]!)).toBeUndefined()
     const trigger = within(cells[0]!).getByTestId("leaderboard-lane-objectives")
     expect(trigger).toHaveAccessibleName(/^Alpha: meets 2 of 5 objectives/)
     await user.hover(trigger)
-    const shown = await screen.findAllByTestId("leaderboard-objective")
-    expect(shown.map((item) => item.dataset.met)).toEqual(
-      expect.arrayContaining(["true", "false"])
-    )
-    expect(screen.getAllByText("Flying: met").length).toBeGreaterThan(0)
+    const hint = (await screen.findAllByRole("tooltip"))[0]!
+    // Alpha's objectives in lane order: only Flying (3rd) and No Resilient (5th) are met.
+    expect(
+      within(hint)
+        .getAllByTestId("leaderboard-objective")
+        .map((item) => item.dataset.met)
+    ).toEqual(["false", "false", "true", "false", "true"])
+    expect(within(hint).getByText("Flying: met")).toBeInTheDocument()
   })
 
   it("filters by objective across lanes and offers to clear an empty result", () => {

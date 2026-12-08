@@ -16,6 +16,7 @@ import { useAnalyticsActions } from "@/shared/analytics"
 import { CollapsibleSection, EntityIcon, IconLine } from "@/shared/ui"
 
 import type { MilestoneGap } from "../lib/milestone-push"
+import { forecastHeadline } from "../lib/run-forecast"
 import type { RunForecast } from "../lib/run-forecast"
 import { usePastLastStepText } from "../model/use-past-last-step-text"
 import type { TokenPlanView } from "../lib/token-plan-view"
@@ -81,14 +82,9 @@ export function RunForecastSection({
   }
   if (view.kind !== "ready" || !view.forecast) return null
   const { runs } = view.forecast
-  const last = runs.at(-1)
-  if (!last) return null
-  // The header names the run being planned (the wizard's chosen run; on the event page the run in
-  // progress or the next one), not always the last run (audit W3).
-  const headline =
-    runs.find((run) => run.run === headlineRun) ??
-    runs.find((run) => run.state === "now" || run.state === "next") ??
-    last
+  // The header names the run being planned, not always the last run (audit W3).
+  const headline = forecastHeadline(runs, headlineRun)
+  if (!headline) return null
 
   const toggle = () => {
     if (!open && trackExpand) {

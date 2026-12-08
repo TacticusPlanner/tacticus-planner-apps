@@ -300,13 +300,18 @@ const filterSwitch = (name: string) => {
   openFilters()
   return screen.getByRole("switch", { name })
 }
-/** A Units or Points option in the Filters panel, by its test id. */
-const filterOption = (testId: string) => {
+/** A Units or Points option in the Filters panel, by its group and name. */
+const filterOption = (group: string, name: string) => {
   openFilters()
-  return screen.getByTestId(testId)
+  return within(
+    within(screen.getByTestId("leaderboard-filters-panel")).getByRole(
+      "radiogroup",
+      { name: group, hidden: true }
+    )
+  ).getByRole("radio", { name, hidden: true })
 }
 const toggleOnlyUnlocked = () => {
-  fireEvent.click(filterOption("leaderboard-only-unlocked"))
+  fireEvent.click(filterOption("Units", "Unlocked"))
   closeFilters()
 }
 const follows = (first: HTMLElement, second: HTMLElement) =>
@@ -686,23 +691,23 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     act(() => selectTab("teams"))
     await screen.findByTestId("legendary-event-overview-leaderboard")
     expect(lockedRows().length).toBeGreaterThan(0)
-    expect(filterOption("leaderboard-deduct-scored")).toHaveAttribute(
+    expect(filterOption("Points", "Remaining")).toHaveAttribute(
       "aria-checked",
       "true"
     )
 
     toggleOnlyUnlocked()
-    fireEvent.click(filterOption("leaderboard-points-all"))
+    fireEvent.click(filterOption("Points", "All"))
     expect(lockedRows()).toHaveLength(0)
     closeFilters()
 
     showOnlyLane("alpha")
     await screen.findByTestId("legendary-event-leaderboard")
-    expect(filterOption("leaderboard-only-unlocked")).toHaveAttribute(
+    expect(filterOption("Units", "Unlocked")).toHaveAttribute(
       "aria-checked",
       "true"
     )
-    expect(filterOption("leaderboard-deduct-scored")).toHaveAttribute(
+    expect(filterOption("Points", "Remaining")).toHaveAttribute(
       "aria-checked",
       "false"
     )
@@ -722,11 +727,11 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     await overviewReady()
     act(() => selectTab("teams"))
     await screen.findByTestId("legendary-event-leaderboard")
-    expect(filterOption("leaderboard-only-unlocked")).toHaveAttribute(
+    expect(filterOption("Units", "Unlocked")).toHaveAttribute(
       "aria-checked",
       "false"
     )
-    expect(filterOption("leaderboard-deduct-scored")).toHaveAttribute(
+    expect(filterOption("Points", "Remaining")).toHaveAttribute(
       "aria-checked",
       "true"
     )

@@ -27,7 +27,12 @@ export type EventProjectsState =
   | { status: "loading" }
   | {
       status: "ready"
-      projects: { project: ProjectSummary; goals: number | null }[]
+      projects: {
+        project: ProjectSummary
+        goals: number | null
+        /** Goals not done yet (Active or Paused); null until the goals load. */
+        openGoals: number | null
+      }[]
       archivedCount: number
     }
 
@@ -50,6 +55,12 @@ export function useEventProjects(eventId: string): EventProjectsState {
       project,
       goals:
         goalsRead.loading || goalsRead.isError ? null : project.goals.length,
+      openGoals:
+        goalsRead.loading || goalsRead.isError
+          ? null
+          : project.goals.filter(
+              (goal) => goal.status === "Active" || goal.status === "Paused"
+            ).length,
     })),
     archivedCount,
   }

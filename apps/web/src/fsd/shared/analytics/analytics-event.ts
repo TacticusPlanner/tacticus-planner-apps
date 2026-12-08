@@ -190,11 +190,12 @@ type LegendaryEventRunInputsSavedEvent = {
   closeShards: number
 }
 
-/** The 1-click plan wizard opened, from the Overview button, the Suggest teams link or a link. */
+/** The 1-click plan wizard opened, from the Overview button, the Plan tab empty state, the Suggest
+ *  teams link or a link. */
 type LegendaryEventPlanWizardOpenedEvent = {
   type: "legendary_event_plan_wizard_opened"
   eventId: string
-  source: "overview" | "suggestions" | "link"
+  source: "overview" | "plan" | "suggestions" | "link"
 }
 
 /** A target step was chosen in the 1-click plan wizard, with its verdict at that moment. */

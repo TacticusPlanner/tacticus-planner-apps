@@ -84,7 +84,7 @@ export function ProgressGrid({
         {/* "Best", named in a hint: "High" alone was unexplained (LE audit 2, P2). */}
         {battle.highScore > 0 ? (
           <HintTrigger
-            className="flex text-xs text-muted-foreground"
+            className="ml-auto flex w-fit text-xs text-muted-foreground"
             data-testid="progress-row-high-score"
             label={t("progress.highScoreHint", {
               score: number.format(battle.highScore),

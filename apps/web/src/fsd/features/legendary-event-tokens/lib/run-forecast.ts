@@ -306,3 +306,16 @@ function chestCostBetween(
     .slice(fromClaimed, toClaimed)
     .reduce((sum, chest) => sum + chest.engramCost, 0)
 }
+
+/** The run the Run forecast header names (audit W3): the chosen run (the wizard's horizon), else
+ *  the run in progress or the next one, else the last. */
+export function forecastHeadline(
+  runs: readonly RunForecast[],
+  chosenRun: number | null | undefined
+): RunForecast | undefined {
+  return (
+    runs.find((run) => run.run === chosenRun) ??
+    runs.find((run) => run.state === "now" || run.state === "next") ??
+    runs.at(-1)
+  )
+}

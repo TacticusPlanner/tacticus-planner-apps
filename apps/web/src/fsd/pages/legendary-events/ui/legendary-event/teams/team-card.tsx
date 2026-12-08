@@ -55,6 +55,7 @@ import type { SortableRenderProps } from "@/shared/ui"
 import { PointsLeft, TeamPower } from "./team-card-figures"
 import {
   depthBandClauses,
+  depthToneWord,
   teamDepthBar,
 } from "../../../model/legendary-event/teams/team-depth-bar"
 import type {
@@ -206,7 +207,9 @@ export function TeamCard({
               {t("teams.menu.edit")}
             </DropdownMenuItem>
             {/* In the menu, not an icon beside it (ui-style-guide rule 14, LE audit 2, T2). */}
-            {card.incomplete ? null : (
+            {/* Hidden while the depth editor must stay open (no depth yet): "Hide" would do
+                nothing there. */}
+            {card.incomplete || needsDepth ? null : (
               <DropdownMenuItem
                 data-testid="team-card-depth-edit"
                 onSelect={() => setEditing((open) => !open)}
@@ -518,16 +521,13 @@ function TeamDepthBar({
         ]
           .filter(Boolean)
           .join(" · ") || undefined
+  const tone = depthToneWord(depth, bar.tone)
   const toneWord =
-    depth === null || depth === 0
+    tone === null
       ? undefined
-      : bar.tone === "manual"
-        ? t("teams.depthBar.toneManual")
-        : bar.tone === "room"
-          ? t("teams.depthBar.toneRoom")
-          : bar.tone === "close"
-            ? t("teams.depthBar.close", { battle: depth + 1 })
-            : undefined
+      : tone.key === "close"
+        ? t("teams.depthBar.close", { battle: tone.battle })
+        : t(`teams.depthBar.${tone.key}`)
   const label =
     depth === null
       ? headline

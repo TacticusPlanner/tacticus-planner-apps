@@ -544,7 +544,7 @@ describe("TeamEditorDialog", () => {
     expect(options).toHaveAttribute("aria-expanded", "true")
     // In the editor's own body, not a second sheet over it.
     expect(screen.getByTestId("team-editor")).toContainElement(panel)
-    expect(within(panel).getByTestId("team-picker-only-unlocked")).toBeVisible()
+    expect(within(panel).getByRole("radio", { name: "Unlocked" })).toBeVisible()
   })
 
   describe("Save and add another (spec: builds teams in a row)", () => {
@@ -562,7 +562,7 @@ describe("TeamEditorDialog", () => {
       fireEvent.change(screen.getByTestId("team-picker-search"), {
         target: { value: "e" },
       })
-      fireEvent.click(screen.getByTestId("team-picker-only-unlocked"))
+      fireEvent.click(screen.getByRole("radio", { name: "Unlocked" }))
       tap(teamUnits.a.id)
       tap(teamUnits.b.id)
       tap(teamUnits.c.id)
@@ -596,7 +596,7 @@ describe("TeamEditorDialog", () => {
       ).toHaveValue(null)
       expect(chip("Melee")).toHaveAttribute("aria-checked", "true")
       expect(screen.getByTestId("team-picker-search")).toHaveValue("e")
-      expect(screen.getByTestId("team-picker-only-unlocked")).toBeChecked()
+      expect(screen.getByRole("radio", { name: "Unlocked" })).toBeChecked()
       expect(screen.getByTestId("team-picker-search")).toHaveFocus()
       expect(saveAnother()).toBeDisabled()
     })

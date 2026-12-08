@@ -69,7 +69,7 @@ describe("LegendaryEventPlanEntry", () => {
   it("offers a secondary Refine plan once a project and the teams exist", async () => {
     projectsState.value = {
       status: "ready",
-      projects: [{ project: { projectId: "p1" }, goals: 6 }],
+      projects: [{ project: { projectId: "p1" }, goals: 6, openGoals: 6 }],
       archivedCount: 0,
     } as never
     const button = await renderEntry()
@@ -80,7 +80,13 @@ describe("LegendaryEventPlanEntry", () => {
   it("keeps the projects in More actions without the button where the wizard is unavailable", async () => {
     projectsState.value = {
       status: "ready",
-      projects: [{ project: { projectId: "p1", name: "Lysander" }, goals: 6 }],
+      projects: [
+        {
+          project: { projectId: "p1", name: "Lysander" },
+          goals: 6,
+          openGoals: 6,
+        },
+      ],
       archivedCount: 0,
     } as never
     expect(await renderEntry(TWO_PER_LANE, false)).toBeNull()

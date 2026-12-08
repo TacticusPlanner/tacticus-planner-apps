@@ -143,7 +143,11 @@ describe("LaneOverviewFigures", () => {
     const user = userEvent.setup()
     await renderFigures("alpha", { isMobile: true })
     expect(screen.queryByTestId("roster-potential-column")).toBeNull()
-    await user.click(screen.getByTestId("roster-potential-map-trigger"))
+    await user.click(
+      screen.getByRole("button", {
+        name: "Roster potential: show every battle",
+      })
+    )
     const sheet = await screen.findByTestId("roster-potential-battles-sheet")
     const rows = within(sheet).getAllByRole("row")
     // A header row, then one row per battle: its number, points and six state cells.

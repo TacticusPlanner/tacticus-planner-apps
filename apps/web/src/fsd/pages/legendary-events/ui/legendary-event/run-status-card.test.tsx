@@ -413,9 +413,12 @@ describe("RunStatusCard", () => {
     expect(screen.getByTestId("run-status-synced-at")).toHaveTextContent(
       "Synced 25 minutes ago"
     )
+    // The only button is the About estimates info beside the heading.
     expect(
-      screen.getByTestId("legendary-event-run-status").querySelector("button")
-    ).toBeNull()
+      within(screen.getByTestId("legendary-event-run-status"))
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-label"))
+    ).toEqual(["About estimates"])
   })
 
   it("says not synced yet before the first sync, and hides the line while unknown", () => {

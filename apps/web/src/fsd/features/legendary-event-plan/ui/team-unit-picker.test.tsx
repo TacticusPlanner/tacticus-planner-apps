@@ -150,7 +150,7 @@ describe("TeamUnitPicker", () => {
     fireEvent.change(screen.getByTestId("team-picker-search"), {
       target: { value: "" },
     })
-    fireEvent.click(screen.getByTestId("team-picker-only-unlocked"))
+    fireEvent.click(screen.getByRole("radio", { name: "Unlocked" }))
     expect(
       screen.getAllByTestId("team-picker-tile").map((el) => el.dataset.unit)
     ).toEqual([teamUnits.a.id])
@@ -381,7 +381,7 @@ describe("TeamUnitPicker", () => {
         { wrapper: i18nWrapper(i18n) }
       )
       await screen.findByText("Beth")
-      fireEvent.click(screen.getByTestId("team-picker-only-unlocked"))
+      fireEvent.click(screen.getByRole("radio", { name: "Unlocked" }))
       expect(chip("Melee")).toHaveAttribute("data-count", "1")
       expect(listed()).toEqual([teamUnits.a.id, teamUnits.r.id])
     })

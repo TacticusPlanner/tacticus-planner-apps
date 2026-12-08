@@ -32,3 +32,29 @@ export function clearLeaderboardFilters(
   state.onOnlyInTeamsChange(false)
   state.onSelectedObjectivesChange(new Set())
 }
+
+/** The Units choice the leaderboard shows (All / Unlocked / In teams, the Master table's words): a
+ *  choice whose data is missing reads as All. */
+export type LeaderboardUnitSet = "all" | "unlocked" | "inTeams"
+
+export function leaderboardUnitSet(
+  state: Pick<LeaderboardControlsState, "onlyUnlocked" | "onlyInTeams">,
+  rosterAvailable: boolean,
+  teamsAvailable: boolean
+): LeaderboardUnitSet {
+  if (teamsAvailable && state.onlyInTeams) return "inTeams"
+  if (rosterAvailable && state.onlyUnlocked) return "unlocked"
+  return "all"
+}
+
+/** Picking a Units option sets the two switches behind it. */
+export function applyLeaderboardUnitSet(
+  state: Pick<
+    LeaderboardControlsState,
+    "onOnlyUnlockedChange" | "onOnlyInTeamsChange"
+  >,
+  set: LeaderboardUnitSet
+): void {
+  state.onOnlyUnlockedChange(set === "unlocked")
+  state.onOnlyInTeamsChange(set === "inTeams")
+}

@@ -287,14 +287,19 @@ describe("TierListPage", () => {
       await ready()
 
       const untiered = screen.getByTestId("tier-list-untiered")
-      const show = within(untiered).getByTestId("tier-list-untiered-show")
+      const show = within(untiered).getByRole("button", {
+        name: "Show 71 characters",
+      })
       expect(show).toHaveTextContent("Show 71 characters")
       fireEvent.click(show)
+      const toggle = within(untiered).getByTestId("tier-list-untiered-toggle")
+      expect(toggle).toHaveAttribute("aria-expanded", "true")
+      // The Show button is gone; focus moves to the row's toggle, not to the page.
+      expect(toggle).toHaveFocus()
       expect(
-        within(untiered).getByTestId("tier-list-untiered-toggle")
-      ).toHaveAttribute("aria-expanded", "true")
-      expect(
-        within(untiered).queryByTestId("tier-list-untiered-show")
+        within(untiered).queryByRole("button", {
+          name: "Show 71 characters",
+        })
       ).toBeNull()
       expect(screen.getByTestId("tier-list-legend")).toHaveTextContent(
         "What the marks mean"

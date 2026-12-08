@@ -105,7 +105,6 @@ export function RosterPotentialMap({
               <Pressable
                 aria-label={t("laneOverview.potential.showBattles")}
                 className="flex min-w-0 flex-1 rounded-sm"
-                data-testid="roster-potential-map-trigger"
               >
                 <ol
                   aria-hidden
