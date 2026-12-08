@@ -457,6 +457,15 @@ export const npcPortraitOverrides: Record<string, string> = {
   orksNpc7SquigSurv: "datamines/atlases/ui_image_portrait_orkss_squig_01.webp",
   orksNpcMoWRukkatrukk:
     "datamines/atlases/ui_image_portrait_orkss_rukkatruk_01.webp",
+  // Board objects: the plain (Debris_) and loot-carrying (LootObj_) ids share the game's art.
+  Debris_AmmoBox: "datamines/atlases/ui_image_portrait_loots_ammobox_01.webp",
+  Debris_OilDrum: "datamines/atlases/ui_image_portrait_loots_oildrum_01.webp",
+  Debris_ExplOilDrum:
+    "datamines/atlases/ui_image_portrait_loots_expoildrum_01.webp",
+  Debris_Crate_Imp:
+    "datamines/atlases/ui_image_portrait_loots_imperialcrate_01.webp",
+  Debris_Strongbox:
+    "datamines/atlases/ui_image_portrait_loots_strongbox_01.webp",
   LootObj_AmmoBox: "datamines/atlases/ui_image_portrait_loots_ammobox_01.webp",
   LootObj_OilDrum: "datamines/atlases/ui_image_portrait_loots_oildrum_01.webp",
   LootObj_ExplOilDrum:

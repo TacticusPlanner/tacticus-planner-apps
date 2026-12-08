@@ -522,6 +522,7 @@ abilities/ui_icon_ability2_WrathfulDevotion.webp
 abilities/ui_icon_ability2_WyrdmakersHelm.webp
 abilities/ui_icon_ability_HeavyGravCannon.webp
 abilties/ui_icon_ability2_EctoplasmaCannon.webp
+atlases/button_round_standard.webp
 atlases/ui_ability_badges_chaos.webp
 atlases/ui_ability_badges_common.webp
 atlases/ui_ability_badges_epic.webp
@@ -531,7 +532,10 @@ atlases/ui_ability_badges_mythic.webp
 atlases/ui_ability_badges_rare.webp
 atlases/ui_ability_badges_uncommon.webp
 atlases/ui_ability_badges_xenos.webp
+atlases/ui_campaign_elite_button_frame_default.webp
+atlases/ui_campaign_elite_frame_decor_default.webp
 atlases/ui_campaign_medal.webp
+atlases/ui_decor_laurel.webp
 atlases/ui_forge_badges_common.webp
 atlases/ui_forge_badges_epic.webp
 atlases/ui_forge_badges_legendary.webp
@@ -1552,6 +1556,7 @@ fonts/SE_Resource_Points_Crescendo.webp
 fonts/Silver_Medal.webp
 fonts/chance.webp
 fonts/crusadeShop.webp
+fonts/deploy.webp
 fonts/healer.webp
 fonts/hre_points.webp
 fonts/hre_shards.webp

@@ -88,6 +88,9 @@ export const campaignBattleViewSchema = z.looseObject({
   boardId: z.string().optional(),
   spawnPointsSet: z.number().int().nonnegative().optional(),
   enemyLineup: battleEnemyLineupSchema,
+  // The unit on a boss battle's map node (a character id on storyline maps, an NPC id on campaign-event
+  // maps), or null; absent until the API serves it.
+  boss: z.string().nullable().optional(),
 })
 
 // A campaign group's definition: metadata plus the ids of the battles in the campaign-battles dataset.

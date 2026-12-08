@@ -48,6 +48,7 @@ export {
   battleGlyphIcon,
   leaderboardIcon,
   chanceIcon,
+  deploySlotsIcon,
   gameMenuIcon,
   lockIcon,
   powerIcon,
@@ -72,6 +73,7 @@ export {
   raidBossSplashPortrait,
 } from "./raid-boss"
 export {
+  battleNodeSprites,
   campaignDescriptor,
   campaignIcon,
   type CampaignDescriptor,

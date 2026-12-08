@@ -88,7 +88,27 @@ async function renderPage(entry: string) {
           milestones: [],
         },
       }),
-      battle("I02", "campaign1", "Standard", 1),
+      battle("I02", "campaign1", "Standard", 1, {
+        energyCost: 3,
+        boss: "necroWarden",
+      }),
+      battle("I03", "campaign1", "Standard", 2, {
+        rewards: {
+          guaranteed: [{ id: "shards_ultraInceptorSgt", min: 1, max: 1 }],
+          potential: [
+            {
+              id: "shards_ultraInceptorSgt",
+              chanceId: "shards_elite",
+              rewardKind: "shards",
+              numerator: 4,
+              denominator: 7,
+              effectiveRate: 0.57,
+            },
+          ],
+          medals: [],
+          milestones: [],
+        },
+      }),
       battle("IE01", "elite1", "Elite", 0),
       battle("DGS01", "eventCampaign4", "Standard", 0),
       battle("DGE01", "eventCampaign4", "Extremis", 0),
@@ -119,7 +139,7 @@ describe("CampaignsPage", () => {
         .getAllByRole("link")
         .map((link) => link.getAttribute("href"))
     ).toEqual(["/library/campaigns/campaign1", "/library/campaigns/elite1"])
-    expect(within(campaigns).getByText("2 battles")).toBeInTheDocument()
+    expect(within(campaigns).getByText("3 battles")).toBeInTheDocument()
     const events = screen.getByRole("region", { name: "Campaign events" })
     expect(
       within(events)
@@ -138,11 +158,40 @@ describe("CampaignsPage", () => {
     const links = within(battles).getAllByRole("link")
     const first = links[0] as HTMLElement
     const second = links[1] as HTMLElement
+    // The energy most battles cost is in the header; a battle that costs something else shows its own.
+    expect(screen.getByTestId("campaign-energy")).toHaveTextContent(
+      "6 energy per battle"
+    )
     expect(first).toHaveTextContent("Battle 1")
-    expect(first).toHaveTextContent("15")
-    expect(first).toHaveTextContent("1,234 enemy power")
+    // A guaranteed drop's count sits on its icon.
+    expect(within(first).getByTestId("battle-drop-amount")).toHaveTextContent(
+      "×15"
+    )
+    expect(first).toHaveTextContent("15 guaranteed")
+    expect(first).not.toHaveTextContent("energy")
+    expect(first).toHaveTextContent("Enemy power 1,234")
+    expect(first).toHaveTextContent("5 unit slots")
+    // A single enemy type still shows its count.
+    expect(first).toHaveTextContent("×3")
     expect(second).toHaveTextContent("Battle 2")
     expect(second).toHaveTextContent("Gold only")
+    expect(second).toHaveTextContent("3 energy")
+    // The node frame: round, with laurels and the boss's portrait on a boss battle.
+    expect(within(first).getByTestId("battle-node")).toHaveAttribute(
+      "data-kind",
+      "standard"
+    )
+    expect(within(second).getByTestId("battle-node")).toHaveAttribute(
+      "data-kind",
+      "boss"
+    )
+    // A guaranteed drop with a chance of one more says so, not "1 Name +57%".
+    const third = links[2] as HTMLElement
+    expect(within(third).getByTestId("battle-drop-amount")).toHaveTextContent(
+      "×1"
+    )
+    expect(third).toHaveTextContent("57% for +1")
+    expect(third).toHaveTextContent("1 guaranteed, 57% chance of one more")
     expect(screen.getByTestId("unit-nav-position")).toHaveTextContent("1 of 4")
 
     await user.click(first)
@@ -152,6 +201,20 @@ describe("CampaignsPage", () => {
     const dialog = await screen.findByRole("dialog")
     expect(dialog).toHaveTextContent("Indomitus")
     expect(await within(dialog).findByText("Enemies")).toBeInTheDocument()
+
+    // Previous / Next step through the campaign's battles in play order.
+    const stepper = within(dialog).getByTestId("campaign-battle-stepper")
+    expect(stepper).toHaveTextContent("1 of 3")
+    expect(
+      within(stepper).getByRole("button", { name: "Previous battle" })
+    ).toBeDisabled()
+    await user.click(
+      within(stepper).getByRole("button", { name: "Next battle" })
+    )
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/library/campaigns/campaign1?battle=I02"
+    )
+    expect(stepper).toHaveTextContent("2 of 3")
 
     await user.keyboard("{Escape}")
     expect(screen.getByTestId("location")).toHaveTextContent(
