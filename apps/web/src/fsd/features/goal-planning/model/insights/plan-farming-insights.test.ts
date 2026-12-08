@@ -4,10 +4,11 @@ import {
   campaignIdSchema,
   upgradeIdSchema,
 } from "@workspace/game-domain"
+import type { BattleId } from "@workspace/game-domain"
 
 import type { Battle, EstimateResourceId } from "@/entities/goal-farming"
 
-import { buildFarmingInsights } from "./plan-farming-insights"
+import { buildFarmingInsights, isEventOnly } from "./plan-farming-insights"
 
 const battleId = battleIdSchema.parse
 const resource = (id: string) => upgradeIdSchema.parse(id) as EstimateResourceId
@@ -65,6 +66,14 @@ const input = (battles: [string, Battle][]) => ({
   dailyEnergy: 100,
 })
 
+const isEventGroup = (groupId: string) => groupId.startsWith("event")
+const upgrade = (...battleIds: string[]) =>
+  ({
+    id: "mat",
+    rarity: "Mythic",
+    farmLocations: battleIds.map((battleId) => ({ battleId })),
+  }) as unknown as Parameters<typeof isEventOnly>[0]
+
 describe("buildFarmingInsights", () => {
   it("ranks by the share of needed items, then by energy per item", () => {
     const result = buildFarmingInsights(
@@ -107,5 +116,24 @@ describe("buildFarmingInsights", () => {
       "campaign1:Normal",
       "campaign2:Normal",
     ])
+  })
+})
+
+describe("isEventOnly", () => {
+  const battles = new Map<BattleId, Battle>([
+    [
+      battleIdSchema.parse("E1"),
+      { campaignGroupId: campaignIdSchema.parse("eventCampaign1") } as Battle,
+    ],
+    [
+      battleIdSchema.parse("C1"),
+      { campaignGroupId: campaignIdSchema.parse("campaign1") } as Battle,
+    ],
+  ])
+
+  it("is true only when every node that drops it is an event node", () => {
+    expect(isEventOnly(upgrade("E1"), battles, isEventGroup)).toBe(true)
+    expect(isEventOnly(upgrade("E1", "C1"), battles, isEventGroup)).toBe(false)
+    expect(isEventOnly(upgrade(), battles, isEventGroup)).toBe(false)
   })
 })
