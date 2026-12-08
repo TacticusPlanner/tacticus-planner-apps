@@ -10,6 +10,10 @@ import {
   tokenRisk,
 } from "./token-plan-view"
 import type { TokenPlanReady } from "./token-plan-view"
+import type {
+  LegendaryEventLaneRecord,
+  LegendaryEventProgress,
+} from "@/entities/legendary-event"
 import {
   UTHAR_RUN_STARTS,
   betweenRunsInput,
@@ -82,6 +86,49 @@ describe("buildTokenPlanView", () => {
     expect(view.runEnd).toBe(view.byRun!.sections[0]!.count)
     expect(view.upcoming).toBeNull()
     expect(nextTokenCardState(view)).toBe("token")
+  })
+
+  it("never puts the safe depth below the battles the team's objectives already cleared (LE audit 4, R8)", () => {
+    const lowSure = (memberUnitIds: readonly string[]) =>
+      memberUnitIds.length === 5
+        ? { depth: 6, sureDepth: 1, stretchDepth: 7 }
+        : null
+    const base = workedViewInput()
+    const encounter = {
+      objectivesCleared: [0, 1],
+      highScore: 31,
+      encounterPoints: 31,
+    }
+    const view = ready(
+      buildTokenPlanView(
+        workedViewInput({
+          // Five's objective (id 1) cleared in battles 1–3, the 4th not played yet.
+          progress: {
+            ...(base.progress as LegendaryEventProgress),
+            alpha: {
+              encounters: [encounter, encounter, encounter],
+            } as unknown as LegendaryEventLaneRecord,
+          },
+          estimates: {
+            kind: "ready",
+            byLane: {
+              alpha: { team: lowSure },
+              beta: { team: () => null },
+              gamma: { team: () => null },
+            },
+          },
+        })
+      )
+    )
+
+    expect(view.depthByTeam.get("five")).toMatchObject({
+      depth: 6,
+      estimated: true,
+      sureDepth: 3,
+    })
+    // Battle 3, already beaten, reads safe; battle 4 is the first above the safe depth.
+    expect(tokenClearBand(view.depthByTeam.get("five"), 2)).toBe("sure")
+    expect(tokenClearBand(view.depthByTeam.get("five"), 3)).toBe("likely")
   })
 
   it("steers the plan with the plan's marks", () => {

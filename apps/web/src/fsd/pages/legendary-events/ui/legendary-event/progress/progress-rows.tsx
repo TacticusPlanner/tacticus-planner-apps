@@ -139,9 +139,9 @@ export function ProgressRows({
         aria-hidden="true"
         className={cn(
           ROW_GRID,
-          // Under the lane picker, which ends 5.875rem below the sticky top (tab strip at 0, picker at
-          // 2.875rem), so the column icons stay readable down the lane (LE audit 3, R1).
-          "sticky top-[calc(var(--mobile-sticky-top)+5.875rem)] z-10 items-center border-b bg-background py-1.5 text-xs text-muted-foreground"
+          // Under the tab strip and the lane picker, at their measured heights (LE audit 4, E3), so
+          // the column icons stay readable down the lane (LE audit 3, R1).
+          "sticky top-[calc(var(--mobile-sticky-top)+var(--le-tabs-h,3.625rem)+var(--le-lanes-h,3rem))] z-10 items-center border-b bg-background py-1.5 text-xs text-muted-foreground"
         )}
         data-testid="progress-rows-header"
       >

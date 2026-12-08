@@ -14,6 +14,7 @@ import {
   createPlanEvaluator,
   coversObjectives,
   objectivesAddedBySameUnits,
+  storedTeamsCeiling,
   teamSwaps,
 } from "./plan-evaluator"
 import {
@@ -611,5 +612,64 @@ describe("syncedDepthBelowPlan", () => {
         inputs
       )
     ).toBeNull()
+  })
+})
+
+describe("storedTeamsCeiling (LE audit 4, N1)", () => {
+  it("measures the wizard's base on the teams it stores, the figure the event page reads", () => {
+    const inputs = planInputs()
+    const evaluator = createPlanEvaluator(inputs, economy)
+    const result = recommendUpgradesNow({
+      alreadyPlanned: () => false,
+      masterTotal: () => 0,
+      hordeMultiplier: () => 1,
+      inputs,
+      evaluator,
+      targetPoints: Number.POSITIVE_INFINITY,
+      farmingDays: (_, steps) => steps.length * 10,
+      cap: 1,
+    })
+    const first = result.recommendations[0]
+    expect(first).toBeDefined()
+    const ticked = evaluator.evaluate(chosenFrom([first!], NOW_MS))
+
+    // What the event page reads after Create: the ticked teams, stored, on the synced roster,
+    // with no team generated (kept teams only, every lane already at its teams).
+    const stored: LegendaryEventTeam[] = ticked.teams.map(
+      (team, sortOrder) => ({
+        id: `stored-${sortOrder}`,
+        laneId: team.laneId,
+        name: team.name,
+        sortOrder,
+        memberUnitIds: team.memberUnitIds,
+        reserveUnitId: team.reserveUnitId,
+        objectiveIndexes: team.objectiveIndexes,
+        runDepths: [],
+      })
+    )
+    const storedInputs = { ...inputs, plan: { ...inputs.plan, teams: stored } }
+    const eventPage = storedTeamsCeiling(
+      storedInputs,
+      economy,
+      storedInputs.lanes.flatMap((lane) =>
+        storedDrafts(storedInputs, lane, stored)
+      ),
+      undefined
+    )
+    const base = storedTeamsCeiling(inputs, economy, ticked.teams, undefined)
+    expect(base).toBe(eventPage)
+    // The base never counts a team the plan doesn't store, so it is at most the ticked ceiling and
+    // the first row's "+N" (ticked − base) is what the event page's Upgrade impact adds.
+    expect(base).not.toBeNull()
+    expect(ticked.ceiling!).toBeGreaterThanOrEqual(base!)
+  })
+
+  it("equals the synced ceiling while nothing is ticked", () => {
+    const inputs = planInputs()
+    const evaluator = createPlanEvaluator(inputs, economy)
+    const synced = evaluator.evaluate([])
+    expect(storedTeamsCeiling(inputs, economy, synced.teams, undefined)).toBe(
+      synced.ceiling
+    )
   })
 })

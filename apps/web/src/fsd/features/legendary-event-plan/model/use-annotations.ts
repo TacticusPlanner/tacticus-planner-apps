@@ -108,12 +108,13 @@ export function useAnnotations(eventId: string) {
       "battle"
     )
 
-  /** Marks the cells a planned token clears (the Next token card's actions): one write. */
+  /** Marks (or unmarks, with null: its Undo) the cells a planned token clears (the Next token
+   *  card's actions): one write. */
   const markToken = (
     laneId: LegendaryEventLaneId,
     battleIndex: number,
     objectiveIds: readonly number[],
-    status: LegendaryEventAnnotationStatus
+    status: LegendaryEventAnnotationStatus | null
   ) => write(laneId, battleIndex, [...objectiveIds], status, "token")
 
   return {

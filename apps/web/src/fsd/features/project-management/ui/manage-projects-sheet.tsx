@@ -128,7 +128,15 @@ function ProjectForm({
     const target =
       targetEventId === null || project?.isDefault
         ? null
-        : { kind: "legendaryEvent" as const, eventId: targetEventId }
+        : project?.target?.eventId === targetEventId
+          ? project.target
+          : // A new event drops the old target's run and points (the plan wizard sets them).
+            {
+              kind: "legendaryEvent" as const,
+              eventId: targetEventId,
+              run: null,
+              points: null,
+            }
 
     if (project) {
       void actions

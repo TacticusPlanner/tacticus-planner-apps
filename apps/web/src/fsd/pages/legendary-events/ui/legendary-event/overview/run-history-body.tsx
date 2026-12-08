@@ -16,13 +16,14 @@ import type {
   RunHistoryLane,
   RunHistoryTeam,
 } from "../../../lib/run-history"
+import type { LegendaryEventSchedule } from "@/entities/legendary-event"
 import { EntityIcon } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 import { numberFormat } from "@/shared/lib"
 
 import { RUN_COUNT } from "../../../model/legendary-event/overview/last-run.view-model"
 import { RunHistoryDeltas } from "./run-history-deltas"
-import { useRunDate } from "../../../model/legendary-event/overview/use-run-date"
+import { useRunDays } from "../../../model/legendary-event/overview/use-run-date"
 
 /** One record's history (the Last run card and each Earlier runs entry): run, date and event
  *  points, the lanes with their teams, then the roster changes since. */
@@ -30,14 +31,17 @@ export function RunHistoryBody({
   history,
   isMobile,
   since,
+  schedule,
 }: {
   history: RunHistory
   isMobile: boolean
   since: "last" | "then"
+  /** The event's run starts: the summary then gives the run's days, not the sync date. */
+  schedule?: LegendaryEventSchedule
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
-  const date = useRunDate(history.progressAt)
+  const date = useRunDays(history, schedule)
   return (
     <div className="flex min-w-0 flex-col gap-4" data-testid="last-run-body">
       <p

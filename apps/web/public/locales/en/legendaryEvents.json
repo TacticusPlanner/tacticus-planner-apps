@@ -114,7 +114,7 @@
       "now": "Now",
       "planned": "Planned"
     },
-    "nowHint": "The reward outlook reads this run from your synced progress, so these inputs count from the next run on.",
+    "nowHint": "Missions aren't synced: tick each one here as you finish it, and the Next token stops suggesting it. This run's points, currency and chests come from your sync.",
     "doneHint": "This run is over: your synced progress already counts its missions and packs.",
     "missionsNotSynced": "Missions aren't synced from the game. Tick them here as you finish them.",
     "regularMissions": "Regular missions",
@@ -825,7 +825,7 @@
       "clear": {
         "sure": "Safe clear",
         "likely": "Likely clear",
-        "likelySure": "Likely clear (safe up to battle {{sure}})"
+        "likelySure": "Above your safe depth ({{sure}}): may need a retry"
       },
       "members": "Members",
       "objectives": "Clears",
@@ -876,7 +876,21 @@
         "allCleared": "Nothing left to play",
         "noTeams": "No token plan yet",
         "waiting": "No token to play yet"
-      }
+      },
+      "syncNow": "Sync now",
+      "toasts": {
+        "depth": "{{team}} now plays up to battle {{depth}} this run",
+        "objectives_one": "{{team}} no longer plays this objective",
+        "objectives_other": "{{team}} no longer plays these {{count}} objectives",
+        "maybe": "Marked {{lane}} battle {{battle}} Maybe clear: safer battles come first",
+        "stopHere": "Marked {{lane}} battle {{battle}} Stop here",
+        "undo": "Undo"
+      },
+      "battles": "{{lane}} · Battles {{from}}–{{to}}",
+      "tokens_one": "{{count}} token",
+      "tokens_other": "{{count}} tokens",
+      "viewRunPlan_one": "View this run's {{count}} planned token",
+      "viewRunPlan_other": "View this run's {{count}} planned tokens"
     },
     "plan": {
       "title": "Token plan",
@@ -1487,5 +1501,13 @@
       "diamond": "Diamond",
       "adamantine": "Adamantine"
     }
+  },
+  "results": {
+    "title": "Run {{run}} results",
+    "targetReached": "Planned {{target}}: reached, {{gap}} to spare",
+    "targetShort": "Planned {{target}}: {{gap}} short",
+    "stars": "Now at {{stars}}",
+    "planNext": "Plan run {{run}}",
+    "details": "See each lane"
   }
 }

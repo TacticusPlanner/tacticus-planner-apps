@@ -6,6 +6,8 @@ import {
   currentLegendaryEventRun,
   isCompleteTeam,
   openMissions,
+  buildSyncedLaneProgress,
+  teamClearedThrough,
   teamDepthForRun,
   teamEffectiveDepth,
   unitNextAscensionStep,
@@ -285,15 +287,29 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
         const manual = stored
           ? (teamDepthForRun(stored, run)?.expectedBattleClears ?? null)
           : null
+        const estimatedSure = estimateByTeam.get(team.id)?.sureDepth ?? null
         return [
           team.id,
           {
             depth: team.depth,
             estimated: manual === null,
             total: lane.model.battles.length,
+            // Never below the battles the team's objectives already cleared (LE audit 4, R8).
             sureDepth:
-              manual === null
-                ? (estimateByTeam.get(team.id)?.sureDepth ?? null)
+              manual === null && estimatedSure !== null
+                ? Math.min(
+                    Math.max(
+                      estimatedSure,
+                      teamClearedThrough(
+                        lane.model,
+                        lane.synced
+                          ? buildSyncedLaneProgress(lane.model, lane.synced)
+                          : undefined,
+                        team.objectiveIndexes
+                      )
+                    ),
+                    team.depth ?? estimatedSure
+                  )
                 : null,
           },
         ]

@@ -60,6 +60,7 @@ export {
   buildSyncedLaneProgress,
   objectiveClearedCounts,
   objectiveClearedThrough,
+  teamClearedThrough,
   type BattleProgressView,
   type LaneProgressView,
 } from "./lib/synced-lane-progress"

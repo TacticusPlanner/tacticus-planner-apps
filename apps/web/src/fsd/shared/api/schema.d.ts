@@ -5907,6 +5907,10 @@ export interface components {
     ProjectTargetDto: {
       kind: components["schemas"]["ProjectTargetKind"]
       eventId: string
+      /** Format: int32 */
+      run: null | number
+      /** Format: int32 */
+      points: null | number
     }
     /** @enum {string} */
     ProjectTargetKind: "legendaryEvent"

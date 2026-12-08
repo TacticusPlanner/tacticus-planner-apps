@@ -58,21 +58,21 @@ export function TargetCard({
   const bar = targetBar(target, syncedCeiling, upgradedCeiling)
   // One number line under the badge (audit W6): "1,782 short · 1,356 with upgrades".
   const details: string[] = []
+  // The amounts count from the plan's points without upgrades on the teams it stores, the figure the
+  // event page shows after Create (LE audit 4, N1).
   if (target.kind === "points") {
-    if (verdict.kind === "reachableNow") {
+    if (syncedCeiling >= target.points) {
       details.push(
         t("planWizard.target.card.spare", {
-          points: number.format(verdict.spare),
+          points: number.format(syncedCeiling - target.points),
         })
       )
     } else {
-      if (verdict.short !== null) {
-        details.push(
-          t("planWizard.target.card.short", {
-            points: number.format(verdict.short),
-          })
-        )
-      }
+      details.push(
+        t("planWizard.target.card.short", {
+          points: number.format(target.points - syncedCeiling),
+        })
+      )
       if (upgradedCeiling > syncedCeiling) {
         details.push(
           upgradedCeiling >= target.points

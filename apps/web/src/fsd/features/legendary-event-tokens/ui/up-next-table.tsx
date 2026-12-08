@@ -18,28 +18,23 @@ import { TruncatedText } from "@/shared/ui"
 
 import { gainsFromSteps } from "../lib/mission-gains"
 import type { TokenMissionStep } from "../lib/mission-order"
-import type { PlannedToken } from "../lib/token-plan"
+import type { UpNextGroup } from "../lib/token-groups"
 import type { TeamClearDepth } from "../lib/token-plan-view"
 import { BattleInfoButton } from "./battle-info"
 import { TokenObjectives } from "./token-objectives"
 import { TokenMissionsPopover, TokenTeamPopover } from "./token-popovers"
-
-/** One planned token of the schedule, with its plan-wide index. */
-interface UpNextEntry {
-  token: PlannedToken
-  index: number
-}
 
 /**
  * The Next token card's schedule (REQ-176): the tokens after the next one as a table, one row
  * each, with its plan number, battle, the cells it clears, its team (portraits opening the team's
  * details), its points and the running total, like V1 Tokenomics' table. On a phone the table keeps
  * three columns (#, battle, points): the battle cell carries the team and the cells on a second
- * line, and the running total stays in the Token plan, so it never scrolls sideways at 360px.
+ * line, and the running total stays in the Token plan, so it never scrolls sideways at 360px. A
+ * row is one token or a run of one team's next battles (`groupUpNext`, LE audit 4 R9).
  */
 export function UpNextTable({
   event,
-  entries,
+  groups,
   steps,
   membersByTeam,
   depthByTeam,
@@ -47,7 +42,7 @@ export function UpNextTable({
   isMobile,
 }: {
   event: Pick<LegendaryEvent, "alpha" | "beta" | "gamma">
-  entries: readonly UpNextEntry[]
+  groups: readonly UpNextGroup[]
   /** Per plan index, the missions each token moves (Missions order only). */
   steps: readonly (readonly TokenMissionStep[])[] | undefined
   membersByTeam: ReadonlyMap<string, readonly string[]>
@@ -93,16 +88,27 @@ export function UpNextTable({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {entries.map(({ token, index }) => {
+        {groups.map((group) => {
+          const [first] = group.entries
+          const last = group.entries.at(-1)
+          if (!first || !last) return null
+          const { token, index } = first
+          const size = group.entries.length
           const battle = (
             <BattleInfoButton
               battleIndex={token.battleIndex}
               laneId={token.laneId}
             >
-              {t("tokenPlan.nextToken.battle", {
-                lane: t(`lanes.${token.laneId}`),
-                battle: token.battleIndex + 1,
-              })}
+              {size === 1
+                ? t("tokenPlan.nextToken.battle", {
+                    lane: t(`lanes.${token.laneId}`),
+                    battle: token.battleIndex + 1,
+                  })
+                : t("tokenPlan.nextToken.battles", {
+                    lane: t(`lanes.${token.laneId}`),
+                    from: token.battleIndex + 1,
+                    to: last.token.battleIndex + 1,
+                  })}
             </BattleInfoButton>
           )
           const stepsOf = steps?.[index]
@@ -119,6 +125,14 @@ export function UpNextTable({
                   data-testid="up-next-maybe"
                 >
                   {t("tokenPlan.plan.maybe")}
+                </span>
+              ) : null}
+              {size > 1 ? (
+                <span
+                  className="text-xs text-muted-foreground"
+                  data-testid="up-next-group-size"
+                >
+                  {t("tokenPlan.nextToken.tokens", { count: size })}
                 </span>
               ) : null}
               {stepsOf ? (
@@ -153,20 +167,21 @@ export function UpNextTable({
           const points = (
             <span className="font-medium tabular-nums">
               {t("tokenPlan.plan.points", {
-                points: number.format(token.points),
+                points: number.format(group.points),
               })}
             </span>
           )
           const running = (
             <span className="text-muted-foreground tabular-nums">
               {t("tokenPlan.plan.running", {
-                points: number.format(token.runningPoints),
+                points: number.format(last.token.runningPoints),
               })}
             </span>
           )
           return (
             <TableRow
               data-index={index}
+              data-size={size}
               data-team={token.teamId}
               data-testid="up-next-row"
               key={index}
@@ -177,7 +192,7 @@ export function UpNextTable({
                   isMobile && "align-top"
                 )}
               >
-                {index + 1}
+                {size === 1 ? index + 1 : `${index + 1}–${last.index + 1}`}
               </TableCell>
               {isMobile ? (
                 <>

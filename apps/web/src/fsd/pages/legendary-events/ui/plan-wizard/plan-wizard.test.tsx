@@ -267,6 +267,12 @@ describe("PlanWizard", () => {
       name: "votanUthar · Unlock",
     })
     expect(call.targetEventId).toBe(utharEvent.id)
+    // The project keeps the planned run and points, so its deadline holds once that run starts
+    // (LE audit 4, A2).
+    expect(call.projectTarget).toEqual({
+      run: expect.any(Number),
+      points: expect.any(Number),
+    })
     expect(call.writes.lanes.length).toBeGreaterThan(0)
     expect(capture).toHaveBeenCalledWith(
       expect.objectContaining({

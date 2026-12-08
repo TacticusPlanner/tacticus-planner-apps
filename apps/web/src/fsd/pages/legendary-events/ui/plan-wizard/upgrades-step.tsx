@@ -21,6 +21,7 @@ import {
   recommendationParts,
   shortfallReasons,
   upgradeGroups,
+  shownGain,
   upgradesVerdict,
 } from "../../model/plan-wizard/upgrades-step.model"
 import type {
@@ -233,7 +234,9 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
                           </label>
                           <span className="shrink-0 text-sm font-medium tabular-nums">
                             {t("planWizard.upgrades.gain", {
-                              points: number.format(recommendation.gain),
+                              points: number.format(
+                                shownGain(list, index, syncedCeiling)
+                              ),
                             })}
                           </span>
                         </div>

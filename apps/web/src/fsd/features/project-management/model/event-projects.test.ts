@@ -16,7 +16,9 @@ const project = (
   color: null,
   status,
   isDefault: false,
-  target: eventId ? { kind: "legendaryEvent", eventId } : null,
+  target: eventId
+    ? { kind: "legendaryEvent", eventId, run: null, points: null }
+    : null,
   goalIds: [] as string[],
   revision: 0,
   createdAt: "2026-10-01T00:00:00Z",

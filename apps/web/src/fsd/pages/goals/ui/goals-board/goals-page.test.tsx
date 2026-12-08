@@ -1458,7 +1458,12 @@ describe("GoalsPage", () => {
             overviewProject,
             {
               ...otherProject,
-              target: { kind: "legendaryEvent", eventId: "votanUthar" },
+              target: {
+                kind: "legendaryEvent",
+                eventId: "votanUthar",
+                run: null,
+                points: null,
+              },
             },
           ],
         })

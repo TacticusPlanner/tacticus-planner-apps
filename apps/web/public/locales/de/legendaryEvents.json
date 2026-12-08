@@ -114,7 +114,7 @@
       "now": "Aktuell",
       "planned": "Geplant"
     },
-    "nowHint": "Die Belohnungsaussicht liest diesen Durchlauf aus deinem synchronisierten Fortschritt, daher zählen diese Eingaben erst ab dem nächsten Durchlauf.",
+    "nowHint": "Missionen werden nicht synchronisiert: Hake jede hier ab, sobald du sie erledigt hast, dann schlägt das nächste Token sie nicht mehr vor. Punkte, Währung und Truhen dieses Durchlaufs kommen aus deiner Synchronisierung.",
     "doneHint": "Dieser Durchlauf ist vorbei: Dein synchronisierter Fortschritt enthält seine Missionen und Pakete bereits.",
     "missionsNotSynced": "Missionen werden nicht aus dem Spiel synchronisiert. Hake sie hier ab, sobald du sie erledigt hast.",
     "regularMissions": "Normale Missionen",
@@ -825,7 +825,7 @@
       "clear": {
         "sure": "Sicher geschafft",
         "likely": "Wahrscheinlich geschafft",
-        "likelySure": "Wahrscheinlich geschafft (sicher bis Kampf {{sure}})"
+        "likelySure": "Über deiner sicheren Tiefe ({{sure}}): evtl. ein zweiter Versuch nötig"
       },
       "members": "Mitglieder",
       "objectives": "Erfüllt",
@@ -876,7 +876,21 @@
         "allCleared": "Nichts mehr zu spielen",
         "noTeams": "Noch kein Token-Plan",
         "waiting": "Noch kein Token zu spielen"
-      }
+      },
+      "syncNow": "Jetzt synchronisieren",
+      "toasts": {
+        "depth": "{{team}} spielt in diesem Durchlauf jetzt bis Kampf {{depth}}",
+        "objectives_one": "{{team}} spielt dieses Ziel nicht mehr",
+        "objectives_other": "{{team}} spielt diese {{count}} Ziele nicht mehr",
+        "maybe": "{{lane}} Kampf {{battle}} als „Vielleicht schaffbar“ markiert: sicherere Kämpfe zuerst",
+        "stopHere": "{{lane}} Kampf {{battle}} als „Hier aufhören“ markiert",
+        "undo": "Rückgängig"
+      },
+      "battles": "{{lane}} · Kämpfe {{from}}–{{to}}",
+      "tokens_one": "{{count}} Token",
+      "tokens_other": "{{count}} Tokens",
+      "viewRunPlan_one": "Den {{count}} geplanten Token dieses Durchlaufs ansehen",
+      "viewRunPlan_other": "Die {{count}} geplanten Tokens dieses Durchlaufs ansehen"
     },
     "plan": {
       "title": "Token-Plan",
@@ -1487,5 +1501,13 @@
       "diamond": "Diamant",
       "adamantine": "Adamant"
     }
+  },
+  "results": {
+    "title": "Ergebnis von Durchlauf {{run}}",
+    "targetReached": "Geplant {{target}}: erreicht, {{gap}} übrig",
+    "targetShort": "Geplant {{target}}: {{gap}} zu wenig",
+    "stars": "Jetzt bei {{stars}}",
+    "planNext": "Durchlauf {{run}} planen",
+    "details": "Jede Bahn ansehen"
   }
 }

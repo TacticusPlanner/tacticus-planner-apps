@@ -114,7 +114,7 @@
       "now": "En cours",
       "planned": "Prévue"
     },
-    "nowHint": "Les prévisions de récompenses lisent cette manche depuis ta progression synchronisée : ces saisies comptent à partir de la manche suivante.",
+    "nowHint": "Les missions ne sont pas synchronisées : cochez-les ici une fois terminées, et le prochain jeton ne les propose plus. Les points, la monnaie et les coffres de ce passage viennent de votre synchronisation.",
     "doneHint": "Cette manche est terminée : ta progression synchronisée compte déjà ses missions et ses packs.",
     "missionsNotSynced": "Les missions ne sont pas synchronisées depuis le jeu. Coche-les ici au fur et à mesure.",
     "regularMissions": "Missions normales",
@@ -825,7 +825,7 @@
       "clear": {
         "sure": "Passe sans risque",
         "likely": "Passe probablement",
-        "likelySure": "Passe probablement (sûr jusqu’au combat {{sure}})"
+        "likelySure": "Au-delà de votre profondeur sûre ({{sure}}) : un nouvel essai peut être nécessaire"
       },
       "members": "Membres",
       "objectives": "Réussit",
@@ -876,7 +876,21 @@
         "allCleared": "Plus rien à jouer",
         "noTeams": "Pas encore de plan de jetons",
         "waiting": "Pas encore de jeton à jouer"
-      }
+      },
+      "syncNow": "Synchroniser",
+      "toasts": {
+        "depth": "{{team}} joue désormais jusqu'au combat {{depth}} pour ce passage",
+        "objectives_one": "{{team}} ne joue plus cet objectif",
+        "objectives_other": "{{team}} ne joue plus ces {{count}} objectifs",
+        "maybe": "{{lane}} combat {{battle}} marqué « Peut-être faisable » : les combats plus sûrs d'abord",
+        "stopHere": "{{lane}} combat {{battle}} marqué « S'arrêter ici »",
+        "undo": "Annuler"
+      },
+      "battles": "{{lane}} · Combats {{from}}–{{to}}",
+      "tokens_one": "{{count}} jeton",
+      "tokens_other": "{{count}} jetons",
+      "viewRunPlan_one": "Voir le {{count}} jeton prévu de ce passage",
+      "viewRunPlan_other": "Voir les {{count}} jetons prévus de ce passage"
     },
     "plan": {
       "title": "Plan de jetons",
@@ -1487,5 +1501,13 @@
       "diamond": "Diamant",
       "adamantine": "Adamantine"
     }
+  },
+  "results": {
+    "title": "Résultats du passage {{run}}",
+    "targetReached": "Prévu {{target}} : atteint, {{gap}} de marge",
+    "targetShort": "Prévu {{target}} : {{gap}} de moins",
+    "stars": "Maintenant à {{stars}}",
+    "planNext": "Planifier le passage {{run}}",
+    "details": "Voir chaque voie"
   }
 }

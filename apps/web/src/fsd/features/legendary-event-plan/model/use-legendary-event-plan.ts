@@ -237,6 +237,37 @@ export function useLegendaryEventPlan({
       })
     )
 
+  /** Puts back the current run's depth a token action changed (its Undo, or Clear marks on the
+   *  battle it marked): the stored depth before it, or null for the estimate. Not logged: it undoes
+   *  a logged change (LE audit 4, R4). */
+  const revertDepth = (team: LegendaryEventTeam, depth: number | null) =>
+    writeDepth(team, depth, () => {})
+
+  /** Sets a team's covered objectives (a Stop here on battle 1 drops the token's, and its Undo puts
+   *  them back; LE audit 4, R5). Members, name and depth stay. */
+  const setObjectives = (
+    team: LegendaryEventTeam,
+    objectiveIndexes: readonly number[]
+  ) =>
+    enqueue({
+      send: (base) => {
+        const stored = base.teams.find((entry) => entry.id === team.id) ?? team
+        return updateLegendaryEventTeam(
+          eventId,
+          team.id,
+          teamUpdateRequest(
+            {
+              ...draftOfTeam(stored, run),
+              objectiveIndexes: objectiveIndexes.toSorted((a, b) => a - b),
+            },
+            run,
+            base.revision,
+            stored
+          )
+        )
+      },
+    })
+
   /** Use estimate: clears the current run's manual depth so the estimate shows again. */
   const restoreEstimate = (team: LegendaryEventTeam, estimate: number) =>
     writeDepth(team, null, () =>
@@ -257,6 +288,8 @@ export function useLegendaryEventPlan({
     deleteTeam,
     reorderLane,
     setDepth,
+    revertDepth,
+    setObjectives,
     restoreEstimate,
   }
 }

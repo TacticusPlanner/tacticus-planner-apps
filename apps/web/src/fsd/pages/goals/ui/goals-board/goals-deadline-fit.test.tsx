@@ -40,7 +40,12 @@ const row = (goalId: string, priority: number): GoalRow => ({
 const rows = [row("ragnar", 1), row("kharn", 2), row("calgar", 3)]
 const DEADLINE = Date.parse("2026-11-27T00:00:00Z")
 const END = Date.parse("2026-12-04T00:00:00Z")
-const target = { kind: "legendaryEvent" as const, eventId: "votanUthar" }
+const target = {
+  kind: "legendaryEvent" as const,
+  eventId: "votanUthar",
+  run: null,
+  points: null,
+}
 
 // The Uthar worked example (run 3, Nov 27 to Dec 4): Ragnar fits, Kharn finishes during the run,
 // Calgar 7 days after it ends.

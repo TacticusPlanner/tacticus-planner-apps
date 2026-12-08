@@ -114,7 +114,7 @@
       "now": "Ahora",
       "planned": "Prevista"
     },
-    "nowHint": "La previsión de recompensas lee esta ronda de tu progreso sincronizado, así que estos datos cuentan a partir de la siguiente ronda.",
+    "nowHint": "Las misiones no se sincronizan: márcalas aquí al terminarlas y la siguiente ficha dejará de sugerirlas. Los puntos, la moneda y los cofres de esta ronda vienen de tu sincronización.",
     "doneHint": "Esta ronda ha terminado: tu progreso sincronizado ya cuenta sus misiones y packs.",
     "missionsNotSynced": "Las misiones no se sincronizan desde el juego. Márcalas aquí a medida que las completes.",
     "regularMissions": "Misiones normales",
@@ -825,7 +825,7 @@
       "clear": {
         "sure": "Se supera seguro",
         "likely": "Probablemente se supera",
-        "likelySure": "Probablemente se supera (seguro hasta la batalla {{sure}})"
+        "likelySure": "Por encima de tu profundidad segura ({{sure}}): puede requerir otro intento"
       },
       "members": "Miembros",
       "objectives": "Supera",
@@ -876,7 +876,21 @@
         "allCleared": "No queda nada por jugar",
         "noTeams": "Aún no hay plan de fichas",
         "waiting": "Aún no hay ficha que jugar"
-      }
+      },
+      "syncNow": "Sincronizar ahora",
+      "toasts": {
+        "depth": "{{team}} ahora juega hasta la batalla {{depth}} en esta ronda",
+        "objectives_one": "{{team}} ya no juega este objetivo",
+        "objectives_other": "{{team}} ya no juega estos {{count}} objetivos",
+        "maybe": "{{lane}} batalla {{battle}} marcada como «Quizá superable»: primero las batallas más seguras",
+        "stopHere": "{{lane}} batalla {{battle}} marcada como «Parar aquí»",
+        "undo": "Deshacer"
+      },
+      "battles": "{{lane}} · Batallas {{from}}–{{to}}",
+      "tokens_one": "{{count}} ficha",
+      "tokens_other": "{{count}} fichas",
+      "viewRunPlan_one": "Ver la {{count}} ficha planificada de esta ronda",
+      "viewRunPlan_other": "Ver las {{count}} fichas planificadas de esta ronda"
     },
     "plan": {
       "title": "Plan de fichas",
@@ -1487,5 +1501,13 @@
       "diamond": "Diamante",
       "adamantine": "Adamantina"
     }
+  },
+  "results": {
+    "title": "Resultados de la ronda {{run}}",
+    "targetReached": "Planificado {{target}}: alcanzado, sobran {{gap}}",
+    "targetShort": "Planificado {{target}}: faltan {{gap}}",
+    "stars": "Ahora en {{stars}}",
+    "planNext": "Planificar la ronda {{run}}",
+    "details": "Ver cada carril"
   }
 }

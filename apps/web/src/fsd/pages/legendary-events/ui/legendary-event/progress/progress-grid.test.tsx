@@ -113,7 +113,7 @@ describe("ProgressSection", () => {
       />,
       { wrapper: i18nWrapper(i18n) }
     )
-    expect(screen.getByTestId("progress-lanes")).toHaveClass("lg:grid-cols-2")
+    expect(screen.getByTestId("progress-lanes")).toHaveClass("@3xl:grid-cols-2")
 
     rerender(
       <ProgressSection
@@ -124,8 +124,26 @@ describe("ProgressSection", () => {
       />
     )
     expect(screen.getByTestId("progress-lanes")).not.toHaveClass(
-      "lg:grid-cols-2"
+      "@3xl:grid-cols-2"
     )
+  })
+
+  it("puts three lanes side by side only when the section fits every table (LE audit 4, R6)", () => {
+    const progressGrid = buildProgressGridViewModel(lysanderEvent, entry)
+    render(
+      <ProgressSection
+        event={lysanderEvent}
+        laneIds={["alpha", "beta", "gamma"]}
+        layout="grid"
+        progressGrid={progressGrid}
+      />,
+      { wrapper: i18nWrapper(i18n) }
+    )
+    const lanes = screen.getByTestId("progress-lanes")
+    // A 1024px window leaves the section ~45rem: two up, never three ~14rem tables that clip Points.
+    expect(lanes).toHaveClass("@3xl:grid-cols-2", "@min-[68rem]:grid-cols-3")
+    expect(lanes).not.toHaveClass("lg:grid-cols-3")
+    expect(lanes.parentElement).toHaveClass("@container")
   })
 
   it("heads the lane with points earned of the maximum, a bar and the stable heading id", () => {

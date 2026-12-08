@@ -27,7 +27,9 @@ import {
   MAX_PROJECTS,
   newProjectColorFromCache,
   projectQueries,
+  updateProject,
 } from "@/entities/project"
+import type { ProjectTarget } from "@/entities/project"
 import { assertLaneHasRoom } from "@/features/legendary-event-plan"
 import { ApiError } from "@/shared/api"
 
@@ -167,6 +169,39 @@ export async function writeLane(
   return plan
 }
 
+/** The run and points the wizard planned for: the project's target keeps them, so its deadline
+ *  stays on that run once the run starts (LE audit 4, A2). */
+export interface PlanProjectTarget {
+  run: LegendaryEventRun
+  points: number | null
+}
+
+/**
+ * Points an existing project the wizard filed into at the planned run, when it targets this event
+ * or nothing (a project aimed at another event keeps its target). Best effort: the goals and teams
+ * are what Create promises; a failed target write leaves the project as it was.
+ */
+async function aimExistingProject(
+  queryClient: ReturnType<typeof useQueryClient>,
+  projectId: string,
+  target: ProjectTarget
+) {
+  const list = await queryClient.query(projectQueries.list()).catch(() => null)
+  const project = list?.projects.find((entry) => entry.projectId === projectId)
+  if (!project || project.isDefault) return
+  const current = project.target
+  if (current && current.eventId !== target.eventId) return
+  if (current?.run === target.run && current.points === target.points) return
+  await updateProject(projectId, {
+    name: project.name,
+    description: project.description,
+    color: project.color,
+    status: project.status,
+    revision: project.revision,
+    target,
+  }).catch(() => null)
+}
+
 /**
  * Create (spec: creation files goals in a project targeting the event): the project when new, each
  * unit's goals in one combined creation into it, each lane's team writes through the plan's write
@@ -192,6 +227,7 @@ export function usePlanCreate(eventId: string) {
     writes,
     destination,
     targetEventId,
+    projectTarget,
     runs,
     teamName,
     onlyFailed,
@@ -199,6 +235,7 @@ export function usePlanCreate(eventId: string) {
     writes: PlanWrites
     destination: PlanDestination
     targetEventId: string
+    projectTarget: PlanProjectTarget
     runs: readonly LegendaryEventRun[]
     teamName: (team: DraftTeam) => string
     onlyFailed: boolean
@@ -266,14 +303,24 @@ export function usePlanCreate(eventId: string) {
       }
     }
 
-    if (destination.kind === "existing")
+    const target: ProjectTarget = {
+      kind: "legendaryEvent",
+      eventId: targetEventId,
+      run: projectTarget.run,
+      points: projectTarget.points,
+    }
+    if (destination.kind === "existing") {
       projectId.current = destination.projectId
+      if (!onlyFailed) {
+        await aimExistingProject(queryClient, destination.projectId, target)
+      }
+    }
     const projectOk = await attempt("project", async () => {
       const project = await createProject({
         name: destination.kind === "new" ? destination.name : "",
         description: null,
         color: newProjectColorFromCache(queryClient),
-        target: { kind: "legendaryEvent", eventId: targetEventId },
+        target,
       })
       projectId.current = project.projectId
     })

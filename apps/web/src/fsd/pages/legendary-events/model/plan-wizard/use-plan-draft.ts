@@ -21,7 +21,11 @@ import {
   targetOptions,
   toggleRecommendation,
 } from "./plan-draft"
-import { NO_TEAM_ADJUSTMENTS, createPlanEvaluator } from "./plan-evaluator"
+import {
+  NO_TEAM_ADJUSTMENTS,
+  createPlanEvaluator,
+  storedTeamsCeiling,
+} from "./plan-evaluator"
 import type { PlanEvaluator, TeamAdjustments } from "./plan-evaluator"
 import { PLAN_LANE_IDS, planRuns } from "./plan-inputs"
 import type { PlanEconomy, PlanInputs } from "./plan-inputs"
@@ -502,6 +506,23 @@ export function usePlanDraft(
       draftEvaluator.evaluate(chosenFrom(tickedRecommendations, inputs.nowMs)),
     [draftEvaluator, inputs.nowMs, tickedRecommendations]
   )
+  // The points without the upgrades on the teams Create stores, which is what the event page reads
+  // (LE audit 4, N1). With nothing ticked these are the generated teams, so it equals the search's
+  // synced ceiling.
+  const baseCeiling = useMemo(
+    () =>
+      tickedRecommendations.length === 0
+        ? syncedCeiling
+        : storedTeamsCeiling(inputs, planEconomy, evaluation.teams, horizon),
+    [
+      tickedRecommendations.length,
+      syncedCeiling,
+      inputs,
+      planEconomy,
+      evaluation.teams,
+      horizon,
+    ]
+  )
   // Plan anyway's ceiling: the ticked upgrades all done, whenever they are ready.
   const anywayCeiling = useMemo(
     () =>
@@ -596,7 +617,10 @@ export function usePlanDraft(
     /** The verdicts as of the last search that ended on settled inputs. */
     lastSettledOptions: lastSettled,
     chosenTarget,
-    syncedCeiling,
+    /** The plan's points without its upgrades, on the teams Create stores: what the event page reads
+     *  after Create (LE audit 4, N1). The verdicts' kinds and the search use the generated synced
+     *  ceiling; every shown "now", "short" and "+N" uses this one. */
+    syncedCeiling: baseCeiling,
     /** The exploring search's recommendations: every step's verdict reads them. */
     recommendations,
     /** The recommendations the Upgrades step lists and ticks: Plan anyway's while it is on. */

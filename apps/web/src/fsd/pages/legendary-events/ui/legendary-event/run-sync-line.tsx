@@ -1,0 +1,42 @@
+import { useTranslation } from "react-i18next"
+import { RefreshCw } from "lucide-react"
+import { Button } from "@workspace/ui/components/button"
+import { Spinner } from "@workspace/ui/components/spinner"
+
+import { usePlayerDataSyncStatus } from "@/features/player-data-sync"
+
+/**
+ * The run tab's sync line under the Next token heading (LE audit 4, R3): when the last sync was
+ * ("Last synced 12 minutes ago", or the running sync's progress) and Sync now, so the play → sync →
+ * next token loop closes on the tab instead of in the bottom nav or Ctrl+K.
+ */
+export function RunSyncLine() {
+  const { t } = useTranslation("legendaryEvents")
+  const { isSyncing, statusText, syncDisabled, syncNow } =
+    usePlayerDataSyncStatus()
+  return (
+    <span
+      className="flex flex-wrap items-center gap-x-2"
+      data-testid="next-token-sync"
+    >
+      <span aria-live="polite" data-testid="next-token-sync-status">
+        {statusText}
+      </span>
+      <Button
+        className="h-auto px-0"
+        data-testid="next-token-sync-now"
+        disabled={syncDisabled}
+        onClick={() => syncNow()}
+        type="button"
+        variant="link"
+      >
+        {isSyncing ? (
+          <Spinner aria-hidden="true" />
+        ) : (
+          <RefreshCw aria-hidden="true" />
+        )}
+        {t("tokenPlan.nextToken.syncNow")}
+      </Button>
+    </span>
+  )
+}

@@ -30,7 +30,11 @@ export function LegendaryEventPlanEntry({
   teams,
   showButton,
   share,
+  compact = false,
 }: {
+  /** An icon button for the plan wizard (its name as the accessible label), for the phone tab
+   *  strip (LE audit 4, R1). */
+  compact?: boolean
   eventId: string
   teams: readonly { laneId: LegendaryEventLaneId }[] | undefined
   showButton: boolean
@@ -92,11 +96,21 @@ export function LegendaryEventPlanEntry({
           asChild
           data-planned={planned}
           data-testid="legendary-event-plan-wizard"
+          size={compact ? "icon" : undefined}
           variant={planned ? "outline" : "default"}
         >
-          <Link to={`/legendary-events/${eventId}/plan/edit?from=overview`}>
+          <Link
+            aria-label={
+              compact
+                ? t(planned ? "planWizard.refine" : "planWizard.open")
+                : undefined
+            }
+            to={`/legendary-events/${eventId}/plan/edit?from=overview`}
+          >
             <Sparkles aria-hidden="true" />
-            {t(planned ? "planWizard.refine" : "planWizard.open")}
+            {compact
+              ? null
+              : t(planned ? "planWizard.refine" : "planWizard.open")}
           </Link>
         </Button>
       ) : null}

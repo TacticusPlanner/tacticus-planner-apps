@@ -41,6 +41,7 @@ import { TargetStep } from "./target-step"
 import { TeamsStep } from "./teams-step"
 import { UpgradesStep } from "./upgrades-step"
 import { usePlanCreate } from "../../model/plan-wizard/use-plan-create"
+import type { PlanProjectTarget } from "../../model/plan-wizard/use-plan-create"
 import { usePlanDestination } from "../../model/plan-wizard/use-plan-destination"
 import { usePlanDraft } from "../../model/plan-wizard/use-plan-draft"
 import type { PlanSource } from "../../model/plan-wizard/use-plan-source"
@@ -48,6 +49,7 @@ import type { PlanSource } from "../../model/plan-wizard/use-plan-source"
 interface CreateSnapshot {
   writes: PlanWrites
   destination: PlanDestination
+  projectTarget: PlanProjectTarget
   runs: readonly LegendaryEventRun[]
   teamName: (team: DraftTeam) => string
 }
@@ -189,6 +191,13 @@ export function PlanWizard({
       frozen = {
         writes,
         destination: destination.value,
+        projectTarget: {
+          run: draft.horizon,
+          points:
+            draft.chosenTarget?.kind === "points"
+              ? draft.chosenTarget.points
+              : null,
+        },
         runs: draft.runs,
         teamName: (team) => names.get(team.key) ?? "",
       }

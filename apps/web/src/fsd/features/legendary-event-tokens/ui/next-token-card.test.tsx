@@ -210,7 +210,9 @@ describe("NextTokenCard", () => {
     })
     const band = screen.getByTestId("next-token-clear-band")
     expect(band).toHaveAttribute("data-band", "likely")
-    expect(band).toHaveTextContent("Likely clear (safe up to battle 5)")
+    expect(band).toHaveTextContent(
+      "Above your safe depth (5): may need a retry"
+    )
   })
 
   it("offers Try another team only on a likely clear, ending the team after the battle before", () => {
@@ -233,18 +235,21 @@ describe("NextTokenCard", () => {
     )
     fireEvent.click(screen.getByTestId("next-token-stop"))
 
-    expect(onStopTeam).toHaveBeenCalledWith(five.laneId, 5, "five")
+    expect(onStopTeam).toHaveBeenCalledWith(five.laneId, 5, "five", "Five")
     expect(onMarkToken).not.toHaveBeenCalled()
   })
 
-  it("lists the next five tokens after it, with View all opening the plan", () => {
+  it("lists the tokens after it, one row per run of a team's battles, with View all opening the run's plan", () => {
     const onViewPlan = vi.fn()
     renderCard(buildTokenPlanView(workedViewInput()), { onViewPlan })
     const upNext = within(screen.getByTestId("next-token-up-next"))
 
-    expect(upNext.getAllByTestId("up-next-row")).toHaveLength(5)
+    // Melee's battles 4–5 share a row (LE audit 4, R9): five tokens, four rows.
+    const rows = upNext.getAllByTestId("up-next-row")
+    expect(rows.map((row) => row.dataset.size)).toEqual(["2", "1", "1", "1"])
+    // The count is this run's tokens, as the Plan tab's run header counts them.
     fireEvent.click(
-      upNext.getByRole("button", { name: "View all 6 planned tokens" })
+      upNext.getByRole("button", { name: "View this run's 6 planned tokens" })
     )
     expect(onViewPlan).toHaveBeenCalledOnce()
   })
@@ -265,21 +270,39 @@ describe("NextTokenCard", () => {
       "Points",
       "Total",
     ])
-    const [first] = within(table).getAllByTestId("up-next-row")
+    const [, single] = within(table).getAllByTestId("up-next-row")
     if (view.kind !== "ready" || !view.next) throw new Error("no plan")
-    const token = view.plan.tokens[view.next.index + 1]
-    if (!first || !token) throw new Error("no token up next")
-    expect(first).toHaveAttribute("data-index", String(view.next.index + 1))
-    expect(first).toHaveTextContent(`Alpha · Battle ${token.battleIndex + 1}`)
-    expect(within(first).getByTestId("up-next-team-name")).toHaveTextContent(
+    const token = view.plan.tokens[view.next.index + 3]
+    if (!single || !token) throw new Error("no token up next")
+    expect(single).toHaveAttribute("data-index", String(view.next.index + 3))
+    expect(single).toHaveTextContent(`Alpha · Battle ${token.battleIndex + 1}`)
+    expect(within(single).getByTestId("up-next-team-name")).toHaveTextContent(
       token.teamName
     )
     expect(
-      within(first).getByRole("button", {
+      within(single).getByRole("button", {
         name: `Show the units of ${token.teamName}`,
       })
     ).toBeInTheDocument()
-    expect(first).toHaveTextContent(`+${token.points}`)
+    expect(single).toHaveTextContent(`+${token.points}`)
+  })
+
+  it("groups a team's next battles into one row with their summed points (LE audit 4, R9)", () => {
+    const view = buildTokenPlanView(workedViewInput())
+    renderCard(view, { isMobile: true })
+    if (view.kind !== "ready" || !view.next) throw new Error("no plan")
+    const [group] = screen.getAllByTestId("up-next-row")
+    const tokens = view.plan.tokens.slice(1, 3)
+    if (!group) throw new Error("no row")
+
+    expect(group).toHaveTextContent("Alpha · Battles 4–5")
+    expect(within(group).getByTestId("up-next-group-size")).toHaveTextContent(
+      "2 tokens"
+    )
+    expect(group).toHaveTextContent(
+      `+${tokens.reduce((sum, token) => sum + token.points, 0)}`
+    )
+    expect(group).toHaveTextContent("2–3")
   })
 
   it("keeps three columns on a phone, the team and cells under the battle", () => {
@@ -292,7 +315,7 @@ describe("NextTokenCard", () => {
         .map((cell) => cell.textContent)
     ).toEqual(["#", "Battle", "Points"])
     expect(within(table).queryByTestId("up-next-team-name")).toBeNull()
-    expect(within(table).getAllByTestId("up-next-team").length).toBe(5)
+    expect(within(table).getAllByTestId("up-next-team").length).toBe(4)
   })
 
   it("skips a flagged token and battles not playable yet", () => {
@@ -375,6 +398,7 @@ describe("NextTokenCard", () => {
       2,
       [0, 1, 4],
       "stopHere",
+      expect.any(String),
       expect.any(String)
     )
   })
@@ -399,6 +423,7 @@ describe("NextTokenCard", () => {
       2,
       [1, 4],
       "maybeClear",
+      expect.any(String),
       expect.any(String)
     )
   })

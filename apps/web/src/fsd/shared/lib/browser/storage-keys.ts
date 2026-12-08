@@ -112,6 +112,8 @@ export const storageKeys = {
   userSelectedProject: "tp.user.project.selected",
   userGoalsCollapsedGroups: "tp.user.goals.collapsedGroups",
   userLegendaryEventShownTokens: "tp.user.legendaryEvents.shownTokens",
+  userLegendaryEventMarkDepths: "tp.user.legendaryEvents.markDepths",
+  userLegendaryEventTeamOrigins: "tp.user.legendaryEvents.teamOrigins",
   userV1ImportPendingMaterialSteps: "tp.user.v1Import.pendingMaterialSteps",
   userNavRecentPages: "tp.user.nav.recentPages",
 } as const
@@ -125,6 +127,7 @@ export const sessionStorageKeys = {
   authTabId: "tp.auth.tabId",
   authPendingRedirect: "tp.auth.pendingRedirect",
   signInAccountKeptNotice: "tp.signInAccountKeptNotice",
+  planWizardDraft: "tp.legendaryEvents.planWizardDraft",
 } as const
 
 const staleReloadPrefix = "tp.staleReload."
