@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change battle-boards-for-all-modes. Update Purpose after archive.
+Draw every battle's board the same way, from its art and its `battle-boards` grid with the battle's spawn set, in each view that shows a battle.
 
 ## Requirements
 

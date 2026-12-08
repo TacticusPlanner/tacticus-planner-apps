@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change battle-boards-for-all-modes. Update Purpose after archive.
+Ship the game's own render of every board a battle uses, generated from the pinned datamine, so no battle view is left without a picture of its board.
 
 ## Requirements
 
