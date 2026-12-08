@@ -27,7 +27,7 @@ import { TokenMissionsPopover, TokenTeamPopover } from "./token-popovers"
 /**
  * The Next token card's schedule (REQ-176): the tokens after the next one as a table, one row
  * each, with its plan number, battle, the cells it clears, its team (portraits opening the team's
- * details), its points and the running total, like V1 Tokenomics' table. On a phone the table keeps
+ * details), its points and the running total (a bare number under the Total header, so it fits at 1024px), like V1 Tokenomics' table. On a phone the table keeps
  * three columns (#, battle, points): the battle cell carries the team and the cells on a second
  * line, and the running total stays in the Token plan, so it never scrolls sideways at 360px. A
  * row is one token or a run of one team's next battles (`groupUpNext`, LE audit 4 R9).
@@ -173,9 +173,7 @@ export function UpNextTable({
           )
           const running = (
             <span className="text-muted-foreground tabular-nums">
-              {t("tokenPlan.plan.running", {
-                points: number.format(last.token.runningPoints),
-              })}
+              {number.format(last.token.runningPoints)}
             </span>
           )
           return (
@@ -213,7 +211,7 @@ export function UpNextTable({
                 <>
                   <TableCell>{battle}</TableCell>
                   <TableCell>{cells}</TableCell>
-                  <TableCell className="max-w-64">{team}</TableCell>
+                  <TableCell className="max-w-56">{team}</TableCell>
                   <TableCell className="text-right">{points}</TableCell>
                   <TableCell className="pr-0 text-right">{running}</TableCell>
                 </>
