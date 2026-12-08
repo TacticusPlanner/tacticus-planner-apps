@@ -11,6 +11,8 @@ import type { PickerEstimates } from "@/features/legendary-event-plan"
 import { useOpenTeamEditor } from "../../../model/legendary-event/teams/team-editor-launcher"
 import type { TeamEditorLauncher } from "../../../model/legendary-event/teams/team-editor-launcher"
 import type { TeamsViewModel } from "./teams-section"
+import { cappedClears } from "../../../model/legendary-event/teams/clears-cap"
+import type { LanePotentialsViewModel } from "../../../model/legendary-event/lane-potential.view-model"
 
 /**
  * The event page's single team editor (design D4), mounted once beside the tabs so the Teams
@@ -23,8 +25,11 @@ export function TeamEditorHost({
   teams,
   launcher,
   onlyUnlocked,
+  potentials,
 }: {
   event: Pick<LegendaryEvent, LegendaryEventLaneId>
+  /** Each lane's roster potential: a unit's Clears ~n never passes it (LE audit 4, N6). */
+  potentials?: LanePotentialsViewModel
   teams: TeamsViewModel
   launcher: TeamEditorLauncher
   onlyUnlocked: boolean
@@ -39,11 +44,15 @@ export function TeamEditorHost({
   const estimator =
     estimates.kind === "ready" ? estimates.byLane[laneId] : undefined
   const estimateTeam = estimator?.team
+  const potential = potentials?.[laneId]
+  const cap =
+    potential?.kind === "ready" ? potential.potential.defeatAllDepth : null
   const pickerEstimates: PickerEstimates | undefined =
     estimates.kind === "pending"
       ? "pending"
       : estimator && {
-          clearsOf: (unitId) => estimator.unit(unitId)?.depth ?? null,
+          clearsOf: (unitId) =>
+            cappedClears(estimator.unit(unitId)?.depth ?? null, cap),
           config: estimator.inputs?.config,
         }
   const savedTeams = laneTeams(state.plan, laneId)

@@ -112,8 +112,9 @@ export function useLegendaryEventTutorial(
           ]),
       onTab("run", "nextToken", "bottom"),
       onTab("run", "runInputs", "bottom"),
-      onTab("run", "progressGrid", "top"),
+      // Last run sits above Synced progress (LE audit 4, A1).
       ...(hasLastRun ? [onTab("run", "lastRun", "top")] : []),
+      onTab("run", "progressGrid", "top"),
     ]
     return { desktop: steps, mobile: steps }
   }, [hasLastRun, planEmpty, selectTab, t])

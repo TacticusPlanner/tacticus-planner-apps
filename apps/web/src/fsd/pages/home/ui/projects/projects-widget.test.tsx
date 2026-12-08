@@ -291,7 +291,12 @@ describe("ProjectsWidget", () => {
       const targeted = (eventId: string, goalIds = ["g1"]) =>
         ready([
           project({
-            target: { kind: "legendaryEvent", eventId },
+            target: {
+              kind: "legendaryEvent",
+              eventId,
+              run: null,
+              points: null,
+            },
             goalIds,
           }),
         ])

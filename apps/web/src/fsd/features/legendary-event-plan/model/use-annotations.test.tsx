@@ -193,6 +193,32 @@ describe("useAnnotations", () => {
     expect(cached().revision).toBe(3)
   })
 
+  it("undoes a token mark by restoring each cell's earlier mark (correctness review)", async () => {
+    const { result, cached } = setup(plan(2, [mark(2, 4, "maybeClear")]))
+    // The server answers with the optimistic plan the queue sent from.
+    api.write.mockImplementation(() =>
+      Promise.resolve({ ...cached(), revision: cached().revision + 1 })
+    )
+
+    let undo!: () => void
+    await act(async () => {
+      undo = result.current.markTokenWithUndo("alpha", 2, [0, 1, 4], "stopHere")
+      await Promise.resolve()
+    })
+    await act(async () => {
+      undo()
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+
+    await vi.waitFor(() =>
+      expect(
+        cached()
+          .annotations.map((entry) => `${entry.objectiveId}:${entry.status}`)
+          .join(",")
+      ).toBe("4:maybeClear")
+    )
+  })
+
   it("adopts the returned plan when a token mark conflicts", async () => {
     const theirs = plan(7, [mark(2, 4, "maybeClear")])
     api.write.mockRejectedValue(

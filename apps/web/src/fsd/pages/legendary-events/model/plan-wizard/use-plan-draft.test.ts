@@ -8,6 +8,7 @@ import { planWrites } from "./plan-create"
 import { EMPTY_PLAN, RUN_3_START_MS, planInputs } from "./plan.fixtures"
 import type { UpgradeRecommendation } from "./plan-upgrades"
 import type { PlanSource } from "./use-plan-source"
+import { clearPlanDraft } from "./plan-draft-storage"
 import type { RecommendationsState } from "./use-plan-draft"
 import {
   ECONOMY_SETTLE_MS,
@@ -179,6 +180,19 @@ describe("usePlanDraft", () => {
   })
   afterEach(() => {
     vi.useRealTimers()
+    clearPlanDraft()
+  })
+
+  it("keeps the target, run and run inputs across a remount, as after a reload (LE audit 4, W1)", () => {
+    const first = renderHook(() => usePlanDraft(SOURCE, null))
+    const later = first.result.current.runs.at(-1)
+    act(() => {
+      if (later !== undefined) first.result.current.chooseHorizon(later)
+    })
+    first.unmount()
+
+    const { result } = renderHook(() => usePlanDraft(SOURCE, null))
+    expect(result.current.horizon).toBe(later)
   })
 
   it("restarts the search once, 400 ms after the last of several run-input clicks", () => {

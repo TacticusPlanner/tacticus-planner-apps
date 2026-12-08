@@ -53,6 +53,7 @@ import { SkipLink } from "./skip-link"
 import {
   PAGE_HEADING_ID,
   useFocusPageHeadingOnNavigate,
+  useScrollResetOnNavigate,
 } from "./use-focus-page-heading"
 
 // Matches vaul's exit transition (TRANSITIONS.DURATION = 0.5s).
@@ -76,6 +77,7 @@ export function MobileShell({
   quickActions: QuickActionsController
 }) {
   useFocusPageHeadingOnNavigate()
+  useScrollResetOnNavigate()
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">

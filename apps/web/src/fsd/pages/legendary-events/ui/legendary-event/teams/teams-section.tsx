@@ -285,7 +285,7 @@ export function TeamsSection({
   return (
     <section
       aria-labelledby={titleId}
-      className="flex min-w-0 scroll-mt-[calc(var(--mobile-sticky-top)+6.25rem)] flex-col gap-3 md:scroll-mt-4"
+      className="flex min-w-0 scroll-mt-[calc(var(--mobile-sticky-top)+var(--le-tabs-h,3.625rem)+var(--le-lanes-h,3rem)+0.5rem)] flex-col gap-3 md:scroll-mt-4"
       data-lane={laneId}
       data-testid="legendary-event-teams"
     >
@@ -397,7 +397,7 @@ export function TeamsSection({
         <TeamSuggestionsDialog
           footer={
             <Link
-              className="self-start text-sm text-primary underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center self-start text-sm text-primary underline-offset-4 hover:underline pointer-fine:min-h-0"
               data-testid="team-suggestions-plan-wizard"
               to={`/legendary-events/${teams.eventId}/plan/edit?from=suggestions`}
             >

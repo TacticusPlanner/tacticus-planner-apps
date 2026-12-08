@@ -563,11 +563,11 @@ describe("Home events (Right now + Upcoming events)", () => {
     const [live, upcoming] = screen.getAllByTestId("home-le-plan")
     expect(live).toHaveAttribute(
       "href",
-      "/legendary-events/astarLysander/plan/edit"
+      "/legendary-events/astarLysander/plan/edit?from=home"
     )
     expect(upcoming).toHaveAttribute(
       "href",
-      "/legendary-events/votanUthar/plan/edit"
+      "/legendary-events/votanUthar/plan/edit?from=home"
     )
   })
 

@@ -136,3 +136,26 @@ export function objectiveClearedThrough(
     battles.every((battle) => battle.cleared[column] === true)
   )
 }
+
+/**
+ * The deepest battle `depth` such that every objective in `objectiveIndexes` (catalog `index`) is
+ * cleared in each battle 1..depth: what a team covering those objectives has shown it can beat. 0
+ * with no covered objectives or no progress. The Next token's safe depth never sits below it (LE
+ * audit 4, R8): a battle the team already beat is never "above its safe depth".
+ */
+export function teamClearedThrough(
+  model: Pick<LanePointsModel, "objectives">,
+  progress: Pick<LaneProgressView, "battles"> | undefined,
+  objectiveIndexes: readonly number[]
+): number {
+  if (!progress || objectiveIndexes.length === 0) return 0
+  let depth = 0
+  while (
+    depth < progress.battles.length &&
+    objectiveIndexes.every((index) =>
+      objectiveClearedThrough(model, progress, index, depth + 1)
+    )
+  )
+    depth += 1
+  return depth
+}

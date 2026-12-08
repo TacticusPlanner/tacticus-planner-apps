@@ -41,11 +41,20 @@ export function runAssumptions(
 export function targetBar(
   target: StepTarget,
   syncedCeiling: number,
-  upgradedCeiling: number
-): { synced: number; upgraded: number } | null {
+  upgradedCeiling: number,
+  /** The synced points now: a "now" mark on the bar (LE audit 4, N7). */
+  currentPoints?: number
+): { synced: number; upgraded: number; now: number | null } | null {
   if (target.kind !== "points" || target.points <= 0) return null
   const share = (ceiling: number) =>
     Math.min(100, Math.max(0, (ceiling * 100) / target.points))
   const synced = share(syncedCeiling)
-  return { synced, upgraded: Math.max(synced, share(upgradedCeiling)) }
+  return {
+    synced,
+    upgraded: Math.max(synced, share(upgradedCeiling)),
+    now:
+      currentPoints === undefined || currentPoints <= 0
+        ? null
+        : share(currentPoints),
+  }
 }

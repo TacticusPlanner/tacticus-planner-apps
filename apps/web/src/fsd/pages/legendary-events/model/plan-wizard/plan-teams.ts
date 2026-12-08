@@ -140,6 +140,32 @@ export function syncedDepthBelowPlan(
   return null
 }
 
+/**
+ * The team re-estimated on the synced roster for every plan run, as the event page reads it once
+ * the plan is stored (LE audit 4, N1): the depth the user set, else the estimate on today's roster
+ * (or a kept team's deeper stored depth).
+ */
+export function onSyncedRoster(
+  team: DraftTeam,
+  runs: readonly LegendaryEventRun[],
+  planLane: PlanLane,
+  inputs: Pick<PlanInputs, "config" | "plan" | "roster">
+): DraftTeam {
+  const stored = new Map(inputs.plan.teams.map((entry) => [entry.id, entry]))
+  const roster = new Map(
+    inputs.roster.map((unit) => [unit.unitId as string, unit])
+  )
+  return {
+    ...team,
+    depthByRun: Object.fromEntries(
+      runs.map((run) => [
+        run,
+        depthOn(team, run, stored, planLane, roster, inputs),
+      ])
+    ),
+  }
+}
+
 export interface LaneGenerationInput {
   inputs: Pick<PlanInputs, "units" | "config" | "nameOf" | "plan">
   planLane: PlanLane

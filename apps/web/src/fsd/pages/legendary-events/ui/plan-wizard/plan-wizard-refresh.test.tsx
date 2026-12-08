@@ -51,6 +51,7 @@ describe("targetBar", () => {
     expect(targetBar(UNLOCK, 6136, 10_450)).toEqual({
       synced: 61.36,
       upgraded: 100,
+      now: null,
     })
   })
 

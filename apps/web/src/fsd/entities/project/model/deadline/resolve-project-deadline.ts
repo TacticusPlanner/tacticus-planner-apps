@@ -9,10 +9,11 @@ import type {
 
 import type { ProjectTarget } from "../types"
 
-/** A project target as the deadline reads it. `run` names one Legendary Event run; without it the
- *  target means the event's next run (the only form projects can hold today). */
-export type ProjectDeadlineTarget = ProjectTarget & {
-  run?: LegendaryEventRun | null
+/** A project target as the deadline reads it. `run` names one Legendary Event run (the plan
+ *  wizard stores the run it planned for, LE audit 4 A2); without it the target means the event's
+ *  next run. `points` plays no part in the deadline. */
+export type ProjectDeadlineTarget = Pick<ProjectTarget, "kind" | "eventId"> & {
+  run?: number | null
 }
 
 /** One catalog Legendary Event: its id and run start dates. */

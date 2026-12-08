@@ -114,7 +114,7 @@
       "now": "En cours",
       "planned": "Prévue"
     },
-    "nowHint": "Les prévisions de récompenses lisent cette manche depuis ta progression synchronisée : ces saisies comptent à partir de la manche suivante.",
+    "nowHint": "Les missions ne sont pas synchronisées : cochez-les ici une fois terminées, et le prochain jeton ne les propose plus. Les points, la monnaie et les coffres de ce passage viennent de votre synchronisation.",
     "doneHint": "Cette manche est terminée : ta progression synchronisée compte déjà ses missions et ses packs.",
     "missionsNotSynced": "Les missions ne sont pas synchronisées depuis le jeu. Coche-les ici au fur et à mesure.",
     "regularMissions": "Missions normales",
@@ -286,7 +286,8 @@
         "goals": "Avec les objectifs prévus",
         "out": "Hors de portée"
       },
-      "showBattles": "Potentiel de l’effectif : voir tous les combats"
+      "showBattles": "Potentiel de l’effectif : voir tous les combats",
+      "rowsLabel": "Lignes : {{objectives}}"
     },
     "viewBattles_one": "{{lane}} : ouvrir les infos de son {{count}} combat",
     "viewBattles_other": "{{lane}} : ouvrir les infos de ses {{count}} combats"
@@ -825,7 +826,7 @@
       "clear": {
         "sure": "Passe sans risque",
         "likely": "Passe probablement",
-        "likelySure": "Passe probablement (sûr jusqu’au combat {{sure}})"
+        "likelySure": "Au-delà de votre profondeur sûre ({{sure}}) : un nouvel essai peut être nécessaire"
       },
       "members": "Membres",
       "objectives": "Réussit",
@@ -876,7 +877,21 @@
         "allCleared": "Plus rien à jouer",
         "noTeams": "Pas encore de plan de jetons",
         "waiting": "Pas encore de jeton à jouer"
-      }
+      },
+      "syncNow": "Synchroniser",
+      "toasts": {
+        "depth": "{{team}} joue désormais jusqu'au combat {{depth}} pour ce passage",
+        "objectives_one": "{{team}} ne joue plus cet objectif",
+        "objectives_other": "{{team}} ne joue plus ces {{count}} objectifs",
+        "maybe": "{{lane}} combat {{battle}} marqué « Peut-être faisable » : les combats plus sûrs d'abord",
+        "stopHere": "{{lane}} combat {{battle}} marqué « S'arrêter ici »",
+        "undo": "Annuler"
+      },
+      "battles": "{{lane}} · Combats {{from}}–{{to}}",
+      "tokens_one": "{{count}} jeton",
+      "tokens_other": "{{count}} jetons",
+      "viewRunPlan_one": "Voir le {{count}} jeton prévu de ce passage",
+      "viewRunPlan_other": "Voir les {{count}} jetons prévus de ce passage"
     },
     "plan": {
       "title": "Plan de jetons",
@@ -965,7 +980,8 @@
         "tokens": "Jetons utilisés sur la réserve de la session",
         "points": "Points en fin de session",
         "chests": "Coffres obtenus",
-        "shards": "Éclats en fin de session"
+        "shards": "Éclats en fin de session",
+        "currency": "Monnaie restante en fin de session"
       },
       "split": "{{free}} gratuits + {{ad}} pub",
       "splitBonus": "{{free}} gratuits + {{ad}} pub + {{bonus}} livraison bonus",
@@ -977,7 +993,16 @@
       "gainPoints": "+{{points}} points",
       "gainCurrency": "+{{earned}} de monnaie gagnée · {{currency}} après les coffres",
       "gainChests_one": "+{{chests}} coffre",
-      "gainChests_other": "+{{chests}} coffres"
+      "gainChests_other": "+{{chests}} coffres",
+      "summaryShort": {
+        "tokens": "jetons",
+        "points": "points",
+        "chests": "coffres",
+        "shards": "éclats"
+      },
+      "headerTarget": "À la fin du passage {{run}} : {{step}} atteint · {{points}} points de marge",
+      "headerTargetShort": "À la fin du passage {{run}} : il manque {{points}} points pour {{step}}",
+      "withGoalsLead": "Une fois les objectifs atteints :"
     },
     "closeGap": {
       "title": "Combler l'écart : +{{points}} points pour {{step}}",
@@ -1246,10 +1271,9 @@
       "horizon": "À atteindre d'ici la fin de",
       "horizonRun": "Manche {{run}}",
       "horizonNote": "Planifiez une manche à la fois : les priorités peuvent beaucoup changer avant les manches suivantes.",
-      "runEnds": "La manche {{run}} se termine le {{date}}",
+      "runEnds": "La manche {{run}} : dernier jour le {{date}}",
       "runEndsGuessed": "La manche {{run}} se termine peut-être vers le {{date}} (estimé d'après les manches passées)",
       "runDatesUnknown": "Les dates de la manche {{run}} ne sont pas encore connues",
-      "shards": "{{name}} a {{shards}} fragments",
       "points": "{{points}} points",
       "unreachable": "Inatteignable d'ici la fin de cette manche",
       "verdicts": {
@@ -1270,7 +1294,9 @@
         "short": "{{points}} manquants",
         "spareWithUpgrades": "{{points}} de marge avec toutes les améliorations recommandées",
         "shortWithUpgrades": "{{points}} manquants avec améliorations"
-      }
+      },
+      "now": "{{name}} : <stars/> · {{points}} points",
+      "nowLocked": "{{name}} : non débloqué · {{shards}} éclats · {{points}} points"
     },
     "banner": "{{step}} semble hors de portée : {{best}}",
     "bannerLink": "Changer d'objectif",
@@ -1324,7 +1350,9 @@
         "verdictShort": "Une fois ces améliorations faites : il manque {{points}} points",
         "ready_one": "Les améliorations sélectionnées seront toutes prêtes vers le {{date}}, après {{count}} jour de farm.",
         "ready_other": "Les améliorations sélectionnées seront toutes prêtes vers le {{date}}, après {{count}} jours de farm."
-      }
+      },
+      "onslaughtSummary_one": "Améliorations d'étoile mythique omises pour {{count}} alliance",
+      "onslaughtSummary_other": "Améliorations d'étoile mythique omises pour {{count}} alliances"
     },
     "teams": {
       "yours": "La vôtre",
@@ -1347,7 +1375,9 @@
       "keep_one": "Garder mon équipe",
       "keep_other": "Garder mes équipes",
       "replace_one": "Remplacer par les générées",
-      "replace_other": "Remplacer par les générées"
+      "replace_other": "Remplacer par les générées",
+      "objectivesMore": "+{{count}}",
+      "objectivesCovered": "Couvre {{objectives}}"
     },
     "runs": {
       "description": "Les missions et les options payantes changent les points atteignables, donc les verdicts ci-dessous en dépendent. Enregistrées avec le plan quand vous appuyez sur Créer."
@@ -1382,7 +1412,11 @@
       "updateTeamNamed": "Mettre à jour {{name}}",
       "removeTeamNamed": "Retirer {{name}}",
       "goalsCaveat_one": "Ceci compte l’objectif ci-dessus comme atteint. D’ici là, la page de l’événement utilise votre effectif synchronisé, ses chiffres partent donc plus bas.",
-      "goalsCaveat_other": "Ceci compte les {{count}} objectifs ci-dessus comme atteints. D’ici là, la page de l’événement utilise votre effectif synchronisé, ses chiffres partent donc plus bas."
+      "goalsCaveat_other": "Ceci compte les {{count}} objectifs ci-dessus comme atteints. D’ici là, la page de l’événement utilise votre effectif synchronisé, ses chiffres partent donc plus bas.",
+      "finalOnceDone": "Une fois les améliorations faites, à la fin du passage {{run}} : {{step}} atteint · {{points}} points de marge",
+      "today": "Avec votre effectif actuel : {{step}} · {{points}} points",
+      "todayNone": "Avec votre effectif actuel : aucune nouvelle étape · {{points}} points",
+      "upgradesCaveat": "Ici, les améliorations conservées comptent comme faites. D'ici là, la page de l'événement compte votre effectif synchronisé, ses chiffres partent donc plus bas."
     },
     "toast": {
       "created": "Plan créé : {{goals}}, {{teams}}",
@@ -1418,7 +1452,8 @@
       "run": "Manche {{run}} : {{missions}} missions sur {{of}}",
       "bundle": "pack",
       "paidOn": "options payantes activées"
-    }
+    },
+    "done": "Terminé"
   },
   "runDates": {
     "window": "{{start}} – {{end}}",
@@ -1487,5 +1522,13 @@
       "diamond": "Diamant",
       "adamantine": "Adamantine"
     }
+  },
+  "results": {
+    "title": "Résultats du passage {{run}}",
+    "targetReached": "Prévu {{target}} points : atteint, {{gap}} de marge",
+    "targetShort": "Prévu {{target}} points : {{gap}} manquants",
+    "stars": "Maintenant à <stars/>",
+    "planNext": "Planifier le passage {{run}}",
+    "details": "Voir chaque voie"
   }
 }

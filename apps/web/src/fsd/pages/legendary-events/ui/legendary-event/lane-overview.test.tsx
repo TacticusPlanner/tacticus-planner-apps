@@ -134,9 +134,27 @@ describe("LaneOverviewFigures", () => {
     await renderFigures("alpha", { isMobile: true })
     const numbers = within(screen.getByTestId("roster-potential-map"))
       .getAllByRole("listitem", { hidden: true })
-      .map((column) => column.textContent.trim())
+      .map(
+        (column) =>
+          column.querySelector<HTMLElement>("[data-labelled]")?.dataset.labelled
+      )
 
-    expect(numbers.slice(0, 4)).toEqual(["1", "", "", "4"])
+    expect(numbers.slice(0, 4)).toEqual(["true", "false", "false", "true"])
+  })
+
+  it("names each objective row and keeps Teams reach apart from Cleared (LE audit 4, W6)", async () => {
+    await renderFigures()
+    expect(
+      screen
+        .getByTestId("roster-potential-rows")
+        .querySelectorAll("[data-label]")[1]
+    ).toHaveAttribute("data-label", "Eviscerate")
+    const swatch = (state: string) =>
+      screen
+        .getAllByTestId("roster-potential-cell")
+        .find((cell) => cell.dataset.state === state)?.className ?? ""
+    expect(swatch("teams")).not.toContain("event-legendary")
+    expect(swatch("cleared")).toContain("event-legendary")
   })
 
   it("makes the whole map one tap target on mobile, listing every battle in a sheet (audit X5)", async () => {

@@ -35,6 +35,7 @@ export {
 } from "./lib/objective-label"
 export { unitDealtDamageTypes } from "./lib/damage-profile-exclusions"
 export { objectivesSatisfied } from "./lib/objective-match"
+export { rememberTeamOrigin, takeTeamOrigin } from "./lib/team-origins"
 export {
   buildCrossLaneLeaderboard,
   buildLaneLeaderboard,
@@ -60,6 +61,7 @@ export {
   buildSyncedLaneProgress,
   objectiveClearedCounts,
   objectiveClearedThrough,
+  teamClearedThrough,
   type BattleProgressView,
   type LaneProgressView,
 } from "./lib/synced-lane-progress"

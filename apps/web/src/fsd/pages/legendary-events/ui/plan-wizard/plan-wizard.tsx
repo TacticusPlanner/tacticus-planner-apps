@@ -41,6 +41,8 @@ import { TargetStep } from "./target-step"
 import { TeamsStep } from "./teams-step"
 import { UpgradesStep } from "./upgrades-step"
 import { usePlanCreate } from "../../model/plan-wizard/use-plan-create"
+import { clearPlanDraft } from "../../model/plan-wizard/plan-draft-storage"
+import type { PlanProjectTarget } from "../../model/plan-wizard/use-plan-create"
 import { usePlanDestination } from "../../model/plan-wizard/use-plan-destination"
 import { usePlanDraft } from "../../model/plan-wizard/use-plan-draft"
 import type { PlanSource } from "../../model/plan-wizard/use-plan-source"
@@ -48,11 +50,13 @@ import type { PlanSource } from "../../model/plan-wizard/use-plan-source"
 interface CreateSnapshot {
   writes: PlanWrites
   destination: PlanDestination
+  projectTarget: PlanProjectTarget
   runs: readonly LegendaryEventRun[]
   teamName: (team: DraftTeam) => string
 }
 
-export type PlanWizardEntry = "overview" | "plan" | "suggestions" | "link"
+export type PlanWizardEntry =
+  "overview" | "plan" | "suggestions" | "home" | "link"
 
 /** New teams are named by their display name, within the API's 60-character limit. */
 const TEAM_NAME_MAX_LENGTH = 60
@@ -141,6 +145,18 @@ export function PlanWizard({
       source: openedFrom,
     })
   }, [captureEvent, openedFrom, source.event.id])
+  // Each step shown, once per visit to it: page views drop `?step=`, so this is how a funnel sees
+  // which step loses players (LE audit 4, X1).
+  const reportedStep = useRef<string | null>(null)
+  useEffect(() => {
+    if (reportedStep.current === step) return
+    reportedStep.current = step
+    captureEvent({
+      type: "legendary_event_plan_wizard_step_viewed",
+      eventId: source.event.id,
+      step,
+    })
+  }, [captureEvent, source.event.id, step])
   const name = source.inputs.nameOf(source.event.id)
   const eventPath = `/legendary-events/${source.event.id}`
 
@@ -189,6 +205,13 @@ export function PlanWizard({
       frozen = {
         writes,
         destination: destination.value,
+        projectTarget: {
+          run: draft.horizon,
+          points:
+            draft.chosenTarget?.kind === "points"
+              ? draft.chosenTarget.points
+              : null,
+        },
         runs: draft.runs,
         teamName: (team) => names.get(team.key) ?? "",
       }
@@ -210,7 +233,18 @@ export function PlanWizard({
       ok: result.ok,
     })
     if (!result.ok) return
+    // The plan is written: a later visit starts a fresh draft (LE audit 4, W1).
+    clearPlanDraft()
     const projectId = result.projectId
+    // Done with nothing to write (LE audit 4, N3) just returns to the event.
+    if (
+      sent.goals.length === 0 &&
+      sent.lanes.length === 0 &&
+      sent.runs.length === 0
+    ) {
+      setCreated(true)
+      return
+    }
     toast.success(
       t("planWizard.toast.created", {
         goals: t("planWizard.counts.goals", { count: goals }),
@@ -253,6 +287,12 @@ export function PlanWizard({
         : t("planWizard.createOne", { what: parts[0] })
   } else if (counts.runs) {
     createLabel = t("planWizard.saveRunInputs")
+  } else if (
+    shownWrites.lanes.length === 0 &&
+    destination.value?.kind === "existing"
+  ) {
+    // Refine plan with nothing to change (LE audit 4, N3): no "Create plan" that creates nothing.
+    createLabel = t("planWizard.done")
   } else {
     createLabel = t("planWizard.create")
   }
@@ -277,7 +317,8 @@ export function PlanWizard({
       {isMobile ? <span data-hides-mobile-nav="" hidden /> : null}
       {/* No second title under the page header (audit W4): the step's heading is the first h2. */}
       <Link
-        className="flex items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground"
+        className="flex min-h-11 items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground pointer-fine:min-h-0"
+        data-testid="plan-wizard-back"
         to={eventPath}
       >
         <ArrowLeft aria-hidden="true" className="size-icon" />
@@ -303,16 +344,18 @@ export function PlanWizard({
           value={index + 1}
         />
       </div>
-      <div className="flex min-w-0 gap-6">
+      {/* Below 1280px the stepper runs across the top, so the step keeps the width at 1024 with
+          the app's sidebars open (LE audit 4, W2). */}
+      <div className="flex min-w-0 flex-col gap-4 xl:flex-row xl:gap-6">
         <nav
           aria-label={t("planWizard.stepsLabel")}
-          className="hidden w-48 shrink-0 md:flex md:flex-col md:gap-2"
+          className="hidden md:flex md:flex-col md:gap-2 xl:w-48 xl:shrink-0"
           data-testid="plan-wizard-stepper"
         >
-          <p className="px-2 text-sm font-medium">
+          <p className="hidden px-2 text-sm font-medium xl:block">
             {t("planWizard.title", { name })}
           </p>
-          <ol className="flex flex-col gap-1">
+          <ol className="flex flex-wrap gap-1 xl:flex-col">
             {PLAN_WIZARD_STEPS.map((entry, position) => (
               <li key={entry}>
                 <Pressable

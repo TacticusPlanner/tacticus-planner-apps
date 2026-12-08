@@ -269,6 +269,57 @@ describe("TokenPlanList", () => {
     expect(row).toHaveTextContent("+240")
   })
 
+  it("starts a team playing several rows as one line on mobile, with the lane once in the header (LE audit 4, W5)", () => {
+    renderList(buildTokenPlanView(workedViewInput()), true)
+    expand()
+
+    const groups = screen.getAllByTestId("token-plan-group")
+    const several = groups.find(
+      (group) =>
+        group.dataset.team === "melee" &&
+        within(group).queryByTestId("token-plan-group-summary") !== null
+    )
+    expect(several).toBeDefined()
+    const summary = within(several!).getByTestId("token-plan-group-summary")
+    expect(summary).toHaveTextContent(/Battles? \d/)
+    expect(within(several!).queryAllByTestId("token-plan-row")).toHaveLength(0)
+    fireEvent.click(within(several!).getByTestId("token-plan-group-toggle"))
+    expect(
+      within(several!).queryAllByTestId(/token-plan-(row|run)$/).length
+    ).toBeGreaterThan(1)
+    // A team row shows its lane once, in the header, not on each row.
+    expect(
+      within(groups[0]!).getAllByTestId("token-plan-group-lane")
+    ).toHaveLength(1)
+  })
+
+  it("shows a folded team's rows once the viewport leaves the phone layout (no toggle left)", () => {
+    const view = buildTokenPlanView(workedViewInput())
+    const { rerender } = renderList(view, true)
+    expand()
+    const folded = screen
+      .getAllByTestId("token-plan-group")
+      .find((group) => within(group).queryByTestId("token-plan-group-toggle"))
+    expect(folded).toBeDefined()
+    const team = folded!.dataset.team
+
+    rerender(
+      <TokenPlanList
+        event={utharEvent}
+        eventId="votanUthar"
+        isMobile={false}
+        view={view}
+      />
+    )
+    const group = screen
+      .getAllByTestId("token-plan-group")
+      .find((item) => item.dataset.team === team)!
+    expect(within(group).queryByTestId("token-plan-group-toggle")).toBeNull()
+    expect(
+      within(group).queryAllByTestId(/token-plan-(row|run)$/).length
+    ).toBeGreaterThan(0)
+  })
+
   it("is hidden with an empty plan", () => {
     renderList(
       buildTokenPlanView(

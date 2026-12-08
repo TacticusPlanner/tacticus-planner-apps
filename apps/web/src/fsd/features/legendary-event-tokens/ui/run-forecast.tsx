@@ -11,13 +11,21 @@ import {
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
 
-import type { LegendaryEventRun } from "@/entities/legendary-event"
+import type {
+  AscensionStep,
+  LegendaryEventRun,
+} from "@/entities/legendary-event"
 import { useAnalyticsActions } from "@/shared/analytics"
 import { CollapsibleSection, EntityIcon, IconLine } from "@/shared/ui"
 
 import type { MilestoneGap } from "../lib/milestone-push"
-import { forecastHeadline, stepReachedBefore } from "../lib/run-forecast"
-import type { RunForecast } from "../lib/run-forecast"
+import {
+  forecastHeadline,
+  goalsDoneFigures,
+  leftoverThroughRun,
+  stepReachedBefore,
+} from "../lib/run-forecast"
+import type { GoalsDoneFigures, RunForecast } from "../lib/run-forecast"
 import { usePastLastStepText } from "../model/use-past-last-step-text"
 import type { TokenPlanView } from "../lib/token-plan-view"
 import { MilestoneGapSection } from "./milestone-gap"
@@ -47,6 +55,7 @@ const OPEN = storedPreference("legendaryEvents", "runForecastOpen")
 export function RunForecastSection({
   eventId,
   view,
+  goalsView,
   isMobile,
   runInputs,
   onOpenTeams,
@@ -54,9 +63,14 @@ export function RunForecastSection({
   defaultOpen = false,
   trackExpand = true,
   headlineRun,
+  target,
+  leftoverThrough,
 }: {
   eventId: string
   view: TokenPlanView
+  /** The forecast with the plan's upgrade goals done, while any is open: each run then also shows
+   *  its with-goals figures (LE audit 4, N4). */
+  goalsView?: TokenPlanView
   isMobile: boolean
   /** A run's inputs (missions and packs), shown in its block; absent where they can't be edited. */
   runInputs?: (run: RunForecast) => ReactNode
@@ -69,6 +83,11 @@ export function RunForecastSection({
   /** The run the header sums up (the wizard's chosen run); defaults to the run in progress or the
    *  next one. */
   headlineRun?: LegendaryEventRun
+  /** The wizard's points target: the header then gives one verdict in points, as the plan
+   *  summary does (LE audit 4, N5). */
+  target?: { step: AscensionStep; points: number }
+  /** Count leftover tokens only through this run (the wizard's target run, LE audit 4 N5). */
+  leftoverThrough?: LegendaryEventRun
 }) {
   const { t } = useTranslation("legendaryEvents")
   const { captureEvent } = useAnalyticsActions()
@@ -82,6 +101,9 @@ export function RunForecastSection({
   }
   if (view.kind !== "ready" || !view.forecast) return null
   const { runs } = view.forecast
+  const leftover = leftoverThroughRun(view.leftover, runs, leftoverThrough)
+  const goalRuns =
+    goalsView?.kind === "ready" ? goalsView.forecast?.runs : undefined
   // The header names the run being planned, not always the last run (audit W3).
   const headline = forecastHeadline(runs, headlineRun)
   if (!headline) return null
@@ -98,7 +120,7 @@ export function RunForecastSection({
       headingId="legendary-event-run-forecast-title"
       onOpenChange={toggle}
       open={open}
-      summary={<ForecastHeader last={headline} />}
+      summary={<ForecastHeader last={headline} target={target} />}
       summaryTestId="run-forecast-header"
       testId="legendary-event-run-forecast"
       title={t("tokenPlan.forecast.title")}
@@ -111,6 +133,9 @@ export function RunForecastSection({
               gap={
                 view.milestoneGap?.run === run.run ? view.milestoneGap : null
               }
+              goals={
+                run.state === "done" ? null : goalsDoneFigures(run, goalRuns)
+              }
               inputs={runInputs?.(run)}
               isMobile={isMobile}
               key={run.run}
@@ -118,11 +143,11 @@ export function RunForecastSection({
             />
           ))}
         </ol>
-        {view.leftover ? (
+        {leftover ? (
           <LeftoverLine
-            laneId={view.leftover.laneId}
+            laneId={leftover.laneId}
             onOpenTeams={onOpenTeams}
-            tokens={view.leftover.tokens}
+            tokens={leftover.tokens}
           />
         ) : null}
       </div>
@@ -133,14 +158,33 @@ export function RunForecastSection({
 /** "By the end of run N: …", or "By the end of the next run: …" when the run is unknown. When run N
  *  plays no token, the header says so: its points are the earlier runs' (row 15, Lysander: "By the
  *  end of run 3: 16,276 points" read as if run 3 added points). */
-function ForecastHeader({ last }: { last: RunForecast }) {
+function ForecastHeader({
+  last,
+  target,
+}: {
+  last: RunForecast
+  target: { step: AscensionStep; points: number } | undefined
+}) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const pastText = usePastLastStepText()
   const number = numberFormat(i18n.language)
   const unknown = last.supply.unknownRun
   const points = number.format(last.endingPoints)
   const parts: string[] = []
-  if (last.next.step === "fullyAscended") {
+  if (target && !unknown) {
+    parts.push(
+      t(
+        last.endingPoints >= target.points
+          ? "tokenPlan.forecast.headerTarget"
+          : "tokenPlan.forecast.headerTargetShort",
+        {
+          run: last.run,
+          step: t(`outlook.steps.${target.step}`),
+          points: number.format(Math.abs(last.endingPoints - target.points)),
+        }
+      )
+    )
+  } else if (last.next.step === "fullyAscended") {
     parts.push(
       unknown
         ? t("tokenPlan.forecast.headerAllStepsUnknown", { points })
@@ -178,6 +222,98 @@ function ForecastHeader({ last }: { last: RunForecast }) {
   return parts.join(" · ")
 }
 
+/** The run's ending figures once the plan's upgrade goals are done (LE audit 4, N4). */
+function GoalsDoneLine({ goals }: { goals: GoalsDoneFigures }) {
+  const { t, i18n } = useTranslation("legendaryEvents")
+  const number = numberFormat(i18n.language)
+  // The same icon and amount as the run's summary above, with the names in the hints, not
+  // repeated as words (ui-style-guide rule 6; LE audit 4, N4).
+  const items: StatItem[] = [
+    {
+      key: "points",
+      icon: (
+        <EntityIcon alt="" className="shrink-0" size="icon" src={pointsIcon} />
+      ),
+      value: number.format(goals.points),
+      label: t("tokenPlan.forecast.summary.points"),
+    },
+    {
+      key: "currency",
+      icon: (
+        <Coins
+          aria-hidden="true"
+          className="size-icon shrink-0 text-muted-foreground"
+        />
+      ),
+      value: number.format(goals.currency),
+      label: t("tokenPlan.forecast.summary.currency"),
+    },
+    {
+      key: "chests",
+      icon: (
+        <EntityIcon alt="" className="shrink-0" size="icon" src={chestsIcon} />
+      ),
+      value: number.format(goals.chests),
+      label: t("tokenPlan.forecast.summary.chests"),
+    },
+    {
+      key: "shards",
+      icon: (
+        <EntityIcon alt="" className="shrink-0" size="icon" src={shardsIcon} />
+      ),
+      value: number.format(goals.shards),
+      label: t("tokenPlan.forecast.summary.shards"),
+    },
+  ]
+  return (
+    <p
+      className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted-foreground"
+      data-testid="run-forecast-with-goals"
+    >
+      <span>{t("tokenPlan.forecast.withGoalsLead")}</span>
+      <StatChips items={items} />
+    </p>
+  )
+}
+
+interface StatItem {
+  key: string
+  icon: ReactNode
+  value: string
+  /** The figure's name: its tooltip and accessible name. */
+  label: string
+  /** A short visible label after the amount. */
+  short?: string
+}
+
+/** Icon-and-amount figures, each named in its tooltip. */
+function StatChips({ items }: { items: readonly StatItem[] }) {
+  return (
+    <>
+      {items.map((item) => (
+        <Tooltip key={item.key}>
+          <TooltipTrigger asChild>
+            <span
+              className="inline-flex items-center gap-1 tabular-nums"
+              data-stat={item.key}
+            >
+              {item.icon}
+              <span className="sr-only">{item.label}</span>
+              {item.value}
+              {item.short === undefined ? null : (
+                <span className="text-xs text-muted-foreground">
+                  {item.short}
+                </span>
+              )}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>{item.label}</TooltipContent>
+        </Tooltip>
+      ))}
+    </>
+  )
+}
+
 /** A line with a lucide glyph where the game has none (currency, steps, the next step). */
 function GlyphLine({
   icon: Icon,
@@ -205,29 +341,37 @@ function RunSummary({ run }: { run: RunForecast }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
   const items = [
-    {
-      key: "tokens",
-      icon: tokensIcon,
-      value: `${number.format(run.tokensUsed)}/${number.format(run.supply.total)}`,
-      label: t("tokenPlan.forecast.summary.tokens"),
-    },
+    ...(run.state === "done"
+      ? []
+      : [
+          {
+            key: "tokens",
+            icon: tokensIcon,
+            value: `${number.format(run.tokensUsed)}/${number.format(run.supply.total)}`,
+            label: t("tokenPlan.forecast.summary.tokens"),
+            short: t("tokenPlan.forecast.summaryShort.tokens"),
+          },
+        ]),
     {
       key: "points",
       icon: pointsIcon,
       value: number.format(run.endingPoints),
       label: t("tokenPlan.forecast.summary.points"),
+      short: t("tokenPlan.forecast.summaryShort.points"),
     },
     {
       key: "chests",
       icon: chestsIcon,
       value: number.format(run.chestsClaimed),
       label: t("tokenPlan.forecast.summary.chests"),
+      short: t("tokenPlan.forecast.summaryShort.chests"),
     },
     {
       key: "shards",
       icon: shardsIcon,
       value: number.format(run.endingShards),
       label: t("tokenPlan.forecast.summary.shards"),
+      short: t("tokenPlan.forecast.summaryShort.shards"),
     },
   ]
   return (
@@ -249,6 +393,10 @@ function RunSummary({ run }: { run: RunForecast }) {
                 src={item.icon}
               />
               {item.value}
+              {/* Labeled, not icons alone (LE audit 4, N5). */}
+              <span className="text-xs text-muted-foreground">
+                {item.short}
+              </span>
             </span>
           </TooltipTrigger>
           <TooltipContent>{item.label}</TooltipContent>
@@ -346,10 +494,13 @@ function RunDetails({ run }: { run: RunForecast }) {
 function RunBlock({
   run,
   gap,
+  goals,
   isMobile,
   inputs,
 }: {
   run: RunForecast
+  /** The run's figures once the plan's goals are done, when they differ. */
+  goals: GoalsDoneFigures | null
   /** The run's "Close the gap" pushes (the run in progress only). */
   gap: MilestoneGap | null
   isMobile: boolean
@@ -378,6 +529,7 @@ function RunBlock({
     run.state === "done" ? null : (
       <div className="flex min-w-0 flex-col gap-2">
         <RunDetails run={run} />
+        {goals ? <GoalsDoneLine goals={goals} /> : null}
         {gap ? <MilestoneGapSection gap={gap} /> : null}
       </div>
     )
@@ -395,11 +547,12 @@ function RunBlock({
   if (isMobile && run.state === "done") {
     return (
       <li
-        className="rounded-lg border p-2"
+        className="flex flex-col gap-1 rounded-lg border p-2"
         data-run={run.run}
         data-testid="run-forecast-run"
       >
         {title}
+        <RunSummary run={run} />
       </li>
     )
   }
@@ -430,7 +583,8 @@ function RunBlock({
       data-testid="run-forecast-run"
     >
       {title}
-      {run.state === "done" ? null : <RunSummary run={run} />}
+      {/* A finished run keeps its totals (LE audit 4, N5). */}
+      <RunSummary run={run} />
       {body}
       {inputsBlock}
     </li>

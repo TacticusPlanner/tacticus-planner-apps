@@ -47,7 +47,35 @@ const ROUTES = [
   "/library/raid-bosses",
   "/library/shops",
   "/library/characters/ultraTigurius",
+  // An LE event's tabs and its plan wizard (LE audit 4, T1: the wizard's back link was 20px tall).
+  // `:event` is the first event the hub links to, since which one is up next changes.
+  "/legendary-events/:event",
+  "/legendary-events/:event/teams",
+  "/legendary-events/:event/plan",
+  "/legendary-events/:event/run",
+  "/legendary-events/:event/plan/edit",
 ]
+
+/** The routes with `:event` replaced by the first event the LE hub links to. */
+async function resolveRoutes(page: Page) {
+  if (ROUTES.every((path) => !path.includes(":event"))) return ROUTES
+  await page.goto("/legendary-events")
+  const href = await page
+    .locator('main a[href^="/legendary-events/"]')
+    .evaluateAll((links) =>
+      links
+        .map((link) => link.getAttribute("href") ?? "")
+        .find(
+          (path) =>
+            /^\/legendary-events\/[A-Za-z]+$/.test(path) &&
+            !/master-table|tier-list/.test(path)
+        )
+    )
+  const eventId = href?.split("/").at(-1)
+  return eventId === undefined
+    ? ROUTES.filter((path) => !path.includes(":event"))
+    : ROUTES.map((path) => path.replace(":event", eventId))
+}
 
 /** Rule 5: 48px hit areas on touch, with a little slack for borders and rounding. */
 const MIN_TARGET = 44
@@ -66,10 +94,11 @@ function headings(page: Page) {
   )
 }
 
-/** Controls in `<main>` whose hit area is under the rule 5 minimum, described for the report. */
-function smallTargets(page: Page) {
+/** Controls in `root` (`<main>`, or an open dialog) whose hit area is under the rule 5 minimum,
+ *  described for the report. */
+function smallTargets(page: Page, root = "main") {
   return page.evaluate(
-    ({ minTarget, minField }) => {
+    ({ minTarget, minField, root }) => {
       const controls =
         'button, a[href], [role="button"], [role="tab"], [role="checkbox"], [role="radio"], [role="switch"], input:not([type="hidden"]), textarea, select, [role="combobox"]'
       const fields =
@@ -103,7 +132,7 @@ function smallTargets(page: Page) {
         return `${element.tagName.toLowerCase()}${role === null ? "" : `[role=${role}]`} "${label}"`
       }
 
-      const main = document.querySelector("main") ?? document.body
+      const main = document.querySelector(root) ?? document.body
       const problems: string[] = []
       for (const element of main.querySelectorAll(controls)) {
         const rect = element.getBoundingClientRect()
@@ -129,7 +158,7 @@ function smallTargets(page: Page) {
       }
       return problems
     },
-    { minTarget: MIN_TARGET, minField: MIN_FIELD }
+    { minTarget: MIN_TARGET, minField: MIN_FIELD, root }
   )
 }
 
@@ -177,7 +206,7 @@ test.describe("desktop", () => {
   test("every page has one h1, in PageHeader", async ({ page }) => {
     test.setTimeout(ROUTES.length * 60_000)
     const failures: string[] = []
-    for (const path of ROUTES) {
+    for (const path of await resolveRoutes(page)) {
       if (!(await openSettled(page, path))) {
         failures.push(`${path}: the page title never showed`)
         continue
@@ -208,7 +237,7 @@ test.describe("phone", () => {
   }) => {
     test.setTimeout(ROUTES.length * 60_000)
     const failures: string[] = []
-    for (const path of ROUTES) {
+    for (const path of await resolveRoutes(page)) {
       if (!(await openSettled(page, path))) {
         failures.push(`${path}: the page title never showed`)
         continue
@@ -227,4 +256,47 @@ test.describe("phone", () => {
     }
     expect(failures, failures.join("\n")).toEqual([])
   })
+
+  // LE audit 4, T1: the team editor's objective chips and the Suggest teams link were under 44px,
+  // and dialogs weren't scanned.
+  test("LE dialogs meet rule 5", async ({ page }) => {
+    test.setTimeout(180_000)
+    const routes = await resolveRoutes(page)
+    const teams = routes.find((path) => path.endsWith("/teams"))
+    test.skip(teams === undefined, "the hub links to no event")
+    expect(await openSettled(page, teams!)).toBe(true)
+    const failures: string[] = []
+    await page.getByRole("button", { name: "Create team" }).first().click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    failures.push(...(await smallTargets(page, '[role="dialog"]')))
+    await page.keyboard.press("Escape")
+    await page
+      .getByRole("button", { name: /Suggest teams/ })
+      .first()
+      .click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    failures.push(...(await smallTargets(page, '[role="dialog"]')))
+    expect(failures, failures.join("\n")).toEqual([])
+  })
+
+  // LE audit 4, E3: the stuck lane picker covered the bottom of the tab strip, hiding the active
+  // tab's underline.
+  for (const tab of ["teams", "run"]) {
+    test(`LE ${tab}: the stuck lane picker sits below the tab strip`, async ({
+      page,
+    }) => {
+      const routes = await resolveRoutes(page)
+      const path = routes.find((entry) => entry.endsWith(`/${tab}`))
+      test.skip(path === undefined, "the hub links to no event")
+      expect(await openSettled(page, path!)).toBe(true)
+      await page.evaluate(() => window.scrollTo(0, 1500))
+      const tabs = await page.getByTestId("legendary-event-tabs").boundingBox()
+      const lanes = await page
+        .getByTestId("legendary-event-lane-picker-bar")
+        .boundingBox()
+      expect(tabs).not.toBeNull()
+      expect(lanes).not.toBeNull()
+      expect(lanes!.y).toBeGreaterThanOrEqual(tabs!.y + tabs!.height - 1)
+    })
+  }
 })

@@ -328,3 +328,55 @@ export function stepReachedBefore(
   if (next === "fullyAscended") return undefined
   return ASCENSION_STEPS[ASCENSION_STEPS.indexOf(next) - 1]
 }
+
+/** A run's ending figures once the plan's upgrade goals are done (LE audit 4, N4). */
+export interface GoalsDoneFigures {
+  points: number
+  currency: number
+  chests: number
+  shards: number
+}
+
+/**
+ * The same run in the with-goals forecast, when any of its ending figures differs from the synced
+ * one (LE audit 4, N4): the Plan tab then shows both, as Run status does for points, so its
+ * currency, chests and shards no longer differ from the wizard's with no note. Null otherwise.
+ */
+export function goalsDoneFigures(
+  run: Pick<
+    RunForecast,
+    "run" | "endingPoints" | "endingCurrency" | "chestsClaimed" | "endingShards"
+  >,
+  goals: readonly RunForecast[] | undefined
+): GoalsDoneFigures | null {
+  const match = goals?.find((entry) => entry.run === run.run)
+  if (!match) return null
+  const figures = {
+    points: match.endingPoints,
+    currency: match.endingCurrency,
+    chests: match.chestsClaimed,
+    shards: match.endingShards,
+  }
+  return figures.points === run.endingPoints &&
+    figures.currency === run.endingCurrency &&
+    figures.chests === run.chestsClaimed &&
+    figures.shards === run.endingShards
+    ? null
+    : figures
+}
+
+/**
+ * The leftover-tokens line through `through` only (the wizard's target run, LE audit 4 N5): run 3's
+ * unplayed tokens don't count against a run-2 plan. Without `through` the view's own leftover.
+ */
+export function leftoverThroughRun<L extends { tokens: number }>(
+  leftover: L | null,
+  runs: readonly Pick<RunForecast, "run" | "tokensLeftOver">[],
+  through: LegendaryEventRun | undefined
+): L | null {
+  if (!leftover || through === undefined) return leftover
+  const tokens = runs
+    .filter((run) => run.run <= through)
+    .reduce((sum, run) => sum + run.tokensLeftOver, 0)
+  return tokens > 0 ? { ...leftover, tokens } : null
+}

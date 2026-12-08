@@ -22,7 +22,12 @@ import { Button } from "@workspace/ui/components/button"
 
 import type { TokenMissionStep } from "../lib/mission-order"
 import type { TokenMarker } from "../lib/run-forecast"
-import { groupTokenBattleRuns } from "../lib/token-battle-runs"
+import {
+  groupTokenBattleRuns,
+  teamNameShowsLane,
+  tokenGroupSummary,
+} from "../lib/token-battle-runs"
+import type { TokenGroupSummary } from "../lib/token-battle-runs"
 import { groupTokensByTeam } from "../lib/token-groups"
 import type { TeamClearDepth, TokenPlanView } from "../lib/token-plan-view"
 import type { RunTokenSection } from "../lib/token-runs"
@@ -46,7 +51,7 @@ export type OpenTeamHandler = (
 // track takes the free width, so the points and the running total end at the card's edge, as the
 // figures of the other LE tables do (LE audit 3, P1).
 const ROW_GRID =
-  "grid min-w-0 grid-cols-[4.5rem_4.5rem_7rem_minmax(0,1fr)_4rem_6.5rem] items-center gap-2"
+  "grid min-w-0 grid-cols-[4.5rem_7rem_minmax(0,1fr)_4rem_6.5rem] items-center gap-2"
 
 /** A row's text: reading size on a phone (16px on touch, ui-sizing), `text-sm` in the desktop grid,
  *  whose fixed tracks are sized for it. */
@@ -114,8 +119,10 @@ export function RunSectionHeader({
 
 /** Plan tokens `start`..`start + count − 1` grouped by consecutive team (its name, then its
  *  members' portraits opening the team's details), each team's consecutive battles of one lane
- *  clearing the same cells folded into one expandable row. A team playing a single row carries
- *  that row on its header (on mobile the team, members and points share the first line). */
+ *  clearing the same cells folded into one expandable row. Every row has the same parts in the
+ *  same places (LE audit 4, W5): the team header on its own line, then count and battles, points,
+ *  cells and running total; the lane shows once, in the header, when the team's name doesn't
+ *  already say it. On a phone a team playing several rows starts as one summary line. */
 export function TokenGroups({
   tokens,
   start,
@@ -146,81 +153,211 @@ export function TokenGroups({
   depthByTeam: ReadonlyMap<string, TeamClearDepth>
   /** A unit's chip in the team popover (rank, rarity, abilities from the synced roster). */
   chipOf?: (unitId: string) => EventUnitChipData
-  /** Whether the folded battle rows start expanded (the Token plan's Expand all). */
+  /** Whether the folded battle rows (and, on a phone, the team groups) start expanded. */
   expandRuns?: boolean
 }) {
   return (
     <ol className="flex min-w-0 flex-col divide-y">
-      {groupTokensByTeam(tokens.slice(start, start + count)).map((group) => {
-        const runs = groupTokenBattleRuns(group.tokens, start + group.start)
-        const header = (
-          <div className="flex min-w-0 flex-wrap items-center gap-x-2">
-            <h4 className="min-w-0 text-base font-semibold pointer-fine:text-sm">
-              <TeamName
-                laneId={group.tokens[0]?.laneId}
-                onOpenTeam={onOpenTeam}
-                teamId={group.teamId}
-                teamName={group.teamName}
-              />
-            </h4>
-            <TokenTeamPopover
-              depth={depthByTeam.get(group.teamId)}
-              members={(membersByTeam.get(group.teamId) ?? []).map((unitId) =>
-                chipOf(unitId)
-              )}
-              teamName={group.teamName}
-              testId="token-plan-team-members"
-            />
-          </div>
-        )
-        const single = runs.length === 1
-        return (
-          <li
-            className="flex min-w-0 flex-col gap-1 py-3 first:pt-0 last:pb-0"
-            data-team={group.teamId}
-            data-testid="token-plan-group"
-            key={start + group.start}
-          >
-            {single ? null : header}
-            <ol className="flex min-w-0 flex-col divide-y">
-              {runs.map((run) => {
-                const first = run.tokens[0]
-                const teamHeader = single ? header : undefined
-                if (run.tokens.length === 1 && first) {
-                  return (
-                    <TokenRow
-                      event={event}
-                      index={run.start}
-                      isMobile={isMobile}
-                      key={run.start}
-                      marker={markers[run.start]}
-                      showCount
-                      steps={steps?.[run.start]}
-                      teamHeader={teamHeader}
-                      token={first}
-                    />
-                  )
-                }
-                return (
-                  <TokenBattleRunRow
-                    defaultExpanded={expandRuns}
-                    event={event}
-                    isMobile={isMobile}
-                    // Expand all / Collapse all resets every row to the new choice.
-                    key={`${run.start}-${expandRuns}`}
-                    markers={markers}
-                    start={run.start}
-                    steps={steps}
-                    teamHeader={teamHeader}
-                    tokens={run.tokens}
-                  />
-                )
-              })}
-            </ol>
-          </li>
-        )
-      })}
+      {groupTokensByTeam(tokens.slice(start, start + count)).map((group) => (
+        <TokenGroupItem
+          chipOf={chipOf}
+          depthByTeam={depthByTeam}
+          event={event}
+          expandRuns={expandRuns}
+          group={group}
+          isMobile={isMobile}
+          // Expand all / Collapse all resets every group to the new choice.
+          key={`${start + group.start}-${expandRuns}`}
+          markers={markers}
+          membersByTeam={membersByTeam}
+          onOpenTeam={onOpenTeam}
+          start={start + group.start}
+          steps={steps}
+        />
+      ))}
     </ol>
+  )
+}
+
+function TokenGroupItem({
+  group,
+  start,
+  markers,
+  steps,
+  event,
+  isMobile,
+  onOpenTeam,
+  membersByTeam,
+  depthByTeam,
+  chipOf,
+  expandRuns,
+}: {
+  group: { teamId: string; teamName: string; tokens: PlannedTokenRow[] }
+  start: number
+  markers: readonly (TokenMarker | undefined)[]
+  steps: readonly (readonly TokenMissionStep[])[] | undefined
+  event: Pick<LegendaryEvent, "alpha" | "beta" | "gamma">
+  isMobile: boolean
+  onOpenTeam: OpenTeamHandler | undefined
+  membersByTeam: ReadonlyMap<string, readonly string[]>
+  depthByTeam: ReadonlyMap<string, TeamClearDepth>
+  chipOf: (unitId: string) => EventUnitChipData
+  expandRuns: boolean
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const runs = groupTokenBattleRuns(group.tokens, start)
+  const collapsible = isMobile && runs.length > 1
+  const [open, setOpen] = useState(expandRuns || !collapsible)
+  const laneId = group.tokens[0]?.laneId
+  const lane = laneId ? t(`lanes.${laneId}`) : ""
+  const summary = tokenGroupSummary(group.tokens)
+  const regionId = `token-plan-group-${start}`
+  // Rows show whenever no toggle does: a group folded on a phone stays readable if the viewport
+  // then crosses the mobile breakpoint (rotation, resize), which removes the toggle.
+  const canFold = collapsible && summary !== null
+  const showRows = open || !canFold
+  return (
+    <li
+      className="flex min-w-0 flex-col gap-1 py-3 first:pt-0 last:pb-0"
+      data-team={group.teamId}
+      data-testid="token-plan-group"
+    >
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2">
+        <h4 className="min-w-0 text-base font-semibold pointer-fine:text-sm">
+          {laneId && !teamNameShowsLane(group.teamName, lane) ? (
+            <span
+              className="font-normal text-muted-foreground"
+              data-testid="token-plan-group-lane"
+            >
+              {lane} ·{" "}
+            </span>
+          ) : null}
+          <TeamName
+            laneId={laneId}
+            onOpenTeam={onOpenTeam}
+            teamId={group.teamId}
+            teamName={group.teamName}
+          />
+        </h4>
+        <TokenTeamPopover
+          depth={depthByTeam.get(group.teamId)}
+          members={(membersByTeam.get(group.teamId) ?? []).map((unitId) =>
+            chipOf(unitId)
+          )}
+          teamName={group.teamName}
+          testId="token-plan-team-members"
+        />
+      </div>
+      {collapsible && summary ? (
+        <GroupSummaryLine
+          expanded={open}
+          markers={markers.slice(start, start + summary.count)}
+          onToggle={() => setOpen(!open)}
+          regionId={regionId}
+          summary={summary}
+        />
+      ) : null}
+      {showRows ? (
+        <ol className="flex min-w-0 flex-col divide-y" id={regionId}>
+          {runs.map((run) => {
+            const first = run.tokens[0]
+            if (run.tokens.length === 1 && first) {
+              return (
+                <TokenRow
+                  event={event}
+                  index={run.start}
+                  isMobile={isMobile}
+                  key={run.start}
+                  marker={markers[run.start]}
+                  showCount
+                  steps={steps?.[run.start]}
+                  token={first}
+                />
+              )
+            }
+            return (
+              <TokenBattleRunRow
+                defaultExpanded={expandRuns}
+                event={event}
+                isMobile={isMobile}
+                key={run.start}
+                markers={markers}
+                start={run.start}
+                steps={steps}
+                tokens={run.tokens}
+              />
+            )
+          })}
+        </ol>
+      ) : null}
+    </li>
+  )
+}
+
+/** A phone's one line for a team playing several rows: its tokens, the battles they span, the
+ *  points and the running total, expanding to the rows (LE audit 4, W5). */
+function GroupSummaryLine({
+  summary,
+  markers,
+  expanded,
+  regionId,
+  onToggle,
+}: {
+  summary: TokenGroupSummary
+  markers: readonly (TokenMarker | undefined)[]
+  expanded: boolean
+  regionId: string
+  onToggle: () => void
+}) {
+  const { t, i18n } = useTranslation("legendaryEvents")
+  const number = numberFormat(i18n.language)
+  const battles =
+    summary.firstBattle === summary.lastBattle
+      ? t("tokenPlan.plan.battle", { battle: summary.firstBattle })
+      : t("tokenPlan.plan.battles", {
+          first: summary.firstBattle,
+          last: summary.lastBattle,
+        })
+  return (
+    <div
+      className="flex min-w-0 flex-col gap-1 text-base pointer-fine:text-sm"
+      data-testid="token-plan-group-summary"
+    >
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <span className="flex min-w-0 items-center gap-1.5">
+          <Pressable
+            aria-controls={regionId}
+            aria-expanded={expanded}
+            aria-label={t(
+              expanded
+                ? "tokenPlan.plan.collapseRun"
+                : "tokenPlan.plan.expandRun",
+              { count: summary.count }
+            )}
+            className="relative inline-flex size-6 shrink-0 items-center justify-center rounded-sm pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5"
+            data-testid="token-plan-group-toggle"
+            onClick={onToggle}
+          >
+            <ChevronRight
+              aria-hidden="true"
+              className={expanded ? "size-icon-sm rotate-90" : "size-icon-sm"}
+            />
+          </Pressable>
+          <TokenCount count={summary.count} />
+          <span className="min-w-0">{battles}</span>
+        </span>
+        <PointsFigure points={number.format(summary.points)} />
+      </div>
+      <div className="flex min-w-0 items-center justify-end gap-2">
+        <RunningFigure points={number.format(summary.running)} />
+      </div>
+      {expanded ? null : (
+        <TokenMarkerList
+          milestones={markers.flatMap((marker) => marker?.milestones ?? [])}
+          steps={markers.flatMap((marker) => marker?.steps ?? [])}
+        />
+      )}
+    </div>
   )
 }
 
@@ -281,62 +418,30 @@ function TokenCount({ count }: { count: number }) {
   )
 }
 
-/** A row's two mobile lines, its parts in one order on every row (LE audit 3, P2): token count,
- *  lane, battle, then points. With the team header (a team's only row) the team and members share
- *  the first line with the points, then count, lane, battle and cells ahead of the running total;
- *  otherwise count, lane and battle lead the first line and the cells the second. */
+/** A row's two mobile lines, its parts in one order on every row (LE audit 3, P2; audit 4, W5):
+ *  token count and battle, then points; the cells, then the running total. The lane sits once in
+ *  the team header. */
 function MobileRowLines({
-  teamHeader,
   toggle,
   count,
-  lane,
   battle,
   cells,
   points,
   running,
 }: {
-  teamHeader: ReactNode | undefined
   toggle: ReactNode
   count: ReactNode
-  lane: string
   battle: ReactNode
   cells: ReactNode
   points: ReactNode
   running: ReactNode
 }) {
-  if (hasNode(teamHeader)) {
-    return (
-      <>
-        <div className="flex min-w-0 items-center justify-between gap-2">
-          <div className="min-w-0">{teamHeader}</div>
-          {points}
-        </div>
-        <div className="flex min-w-0 items-center justify-between gap-2">
-          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-            {toggle}
-            {count}
-            <span className="shrink-0">
-              {hasNode(count) ? "· " : null}
-              {lane} ·
-            </span>
-            <span className="min-w-0">{battle}</span>
-            {cells}
-          </span>
-          {running}
-        </div>
-      </>
-    )
-  }
   return (
     <>
       <div className="flex min-w-0 items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-1.5">
           {toggle}
           {count}
-          <span className="shrink-0">
-            {hasNode(count) ? "· " : null}
-            {lane} ·
-          </span>
           <span className="min-w-0">{battle}</span>
         </span>
         {points}
@@ -354,8 +459,8 @@ function MobileRowLines({
   )
 }
 
-/** Consecutive battles of one lane clearing the same cells as one row: its token count, "Alpha ·
- *  Battles 1–11" (opening the first battle's info), the cells, the summed points and the running
+/** Consecutive battles of one lane clearing the same cells as one row: its token count, "Battles
+ *  1–11" (opening the first battle's info), the cells, the summed points and the running
  *  points after the last, then each battle's points and every milestone reached; a separate button
  *  expands the per-battle rows (which then carry the markers). */
 function TokenBattleRunRow({
@@ -365,7 +470,6 @@ function TokenBattleRunRow({
   markers,
   steps,
   isMobile,
-  teamHeader,
   defaultExpanded,
 }: {
   event: Pick<LegendaryEvent, "alpha" | "beta" | "gamma">
@@ -374,8 +478,6 @@ function TokenBattleRunRow({
   markers: readonly (TokenMarker | undefined)[]
   steps: readonly (readonly TokenMissionStep[])[] | undefined
   isMobile: boolean
-  /** The team's header, when this is the team's only row. */
-  teamHeader?: ReactNode
   defaultExpanded: boolean
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
@@ -386,7 +488,6 @@ function TokenBattleRunRow({
   const number = numberFormat(i18n.language)
   const end = start + tokens.length - 1
   const regionId = `token-plan-run-${start}`
-  const lane = t(`lanes.${first.laneId}`)
   const sum = tokens.reduce((total, token) => total + token.points, 0)
   const runMarkers = markers.slice(start, end + 1)
   const toggle = (
@@ -442,21 +543,17 @@ function TokenBattleRunRow({
           battle={battle}
           cells={cells}
           count={count}
-          lane={lane}
           points={points}
           running={running}
-          teamHeader={teamHeader}
           toggle={toggle}
         />
       ) : (
         <>
-          {teamHeader}
           <div className={ROW_GRID}>
             <span className="flex items-center gap-1">
               {toggle}
               {count}
             </span>
-            <span>{lane}</span>
             <span>{battle}</span>
             {cells}
             <span className="text-right">{points}</span>
@@ -583,7 +680,7 @@ function TokenMarkerList({
   )
 }
 
-/** One planned token of the Token plan: its token count (a team's or a run's own row), lane,
+/** One planned token of the Token plan: its token count (a team's or a run's own row),
  *  battle (opening its info on the event page), cleared objectives, points and running points,
  *  then its milestone and step markers. */
 function TokenRow({
@@ -594,7 +691,6 @@ function TokenRow({
   steps,
   isMobile,
   showCount = false,
-  teamHeader,
 }: {
   event: Pick<LegendaryEvent, "alpha" | "beta" | "gamma">
   token: PlannedTokenRow
@@ -604,12 +700,9 @@ function TokenRow({
   isMobile: boolean
   /** Lead with the token count (one) instead of nothing (an expanded run's battle rows). */
   showCount?: boolean
-  /** The team's header, when this is the team's only row. */
-  teamHeader?: ReactNode
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
-  const lane = t(`lanes.${token.laneId}`)
   const battle = (
     <BattleInfoButton battleIndex={token.battleIndex} laneId={token.laneId}>
       {t("tokenPlan.plan.battle", { battle: token.battleIndex + 1 })}
@@ -640,18 +733,14 @@ function TokenRow({
           battle={battle}
           cells={cells}
           count={lead}
-          lane={lane}
           points={points}
           running={running}
-          teamHeader={teamHeader}
           toggle={null}
         />
       ) : (
         <>
-          {teamHeader}
           <div className={ROW_GRID}>
             <span className="flex items-center pl-7 tabular-nums">{lead}</span>
-            <span>{lane}</span>
             <span>{battle}</span>
             {cells}
             <span className="text-right">{points}</span>

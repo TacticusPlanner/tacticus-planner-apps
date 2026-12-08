@@ -1,6 +1,6 @@
-import { useDeferredValue, useMemo, useRef, useState } from "react"
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 import type { KeyboardEvent, ReactNode } from "react"
-import { useTranslation } from "react-i18next"
+import { Trans, useTranslation } from "react-i18next"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
@@ -22,7 +22,7 @@ import {
   numberFormat,
 } from "@/shared/lib"
 import type { StoredPreference } from "@/shared/lib"
-import { CollapsibleSection } from "@/shared/ui"
+import { CollapsibleSection, CompactProgression } from "@/shared/ui"
 
 import { legendaryEventRunWindow } from "@/entities/legendary-event"
 import { RosterPotentialMap } from "../legendary-event/roster-potential-map"
@@ -62,6 +62,8 @@ export function TargetStep({
   const { runDates } = source
   const name = source.inputs.nameOf(source.event.id)
   const shards = source.inputs.progress?.currentShards
+  const points = source.inputs.progress?.currentPoints
+  const eventUnit = source.inputs.eventUnit
   const exploring =
     draft.recommendations.status === "estimating" ||
     draft.recommendations.status === "running"
@@ -86,6 +88,16 @@ export function TargetStep({
     [inputs, evaluation, horizonRuns]
   )
   const cards = useRef(new Map<AscensionStep, HTMLButtonElement>())
+  // The preselected (or newly chosen) card scrolls into view, so on a phone the pick isn't below
+  // the fold while the card above it reads as the choice (LE audit 4, W3).
+  const selected = draft.target
+  useEffect(() => {
+    if (selected === null) return
+    const card = cards.current.get(selected)
+    if (typeof card?.scrollIntoView === "function") {
+      card.scrollIntoView({ block: "nearest" })
+    }
+  }, [selected])
   const options = draft.options.options
   const syncedCeiling = draft.syncedCeiling ?? 0
   const upgradedCeiling =
@@ -154,8 +166,12 @@ export function TargetStep({
             : "planWizard.target.runEnds",
           {
             run: horizon,
+            // The last playable day: a run ending at 00:00 UTC on Dec 20 is last played on
+            // Dec 19 (LE audit 4, N8).
             date: formatShortDate(
-              horizonWindow.endMs,
+              horizonWindow.guessed
+                ? horizonWindow.endMs
+                : horizonWindow.endMs - 1,
               dateLocale,
               source.inputs.nowMs
             ),
@@ -189,14 +205,37 @@ export function TargetStep({
         >
           {deadline}
         </p>
-        {shards !== undefined ? (
-          <p className="text-sm text-muted-foreground">
-            {t("planWizard.target.shards", {
+        {/* Where the unit stands now: its stars once unlocked, never "0 shards" for a unit
+            already at 3 red stars (LE audit 4, N7). */}
+        {eventUnit ? (
+          <p
+            className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground"
+            data-testid="plan-wizard-target-now"
+          >
+            {/* The stars as icons (ui-style-guide rule 6), named by their text. */}
+            <Trans
+              components={{
+                stars: (
+                  <CompactProgression value={eventUnit.progressionIndex} />
+                ),
+              }}
+              i18nKey="planWizard.target.now"
+              ns="legendaryEvents"
+              values={{ name, points: number.format(points ?? 0) }}
+            />
+          </p>
+        ) : shards === undefined ? null : (
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid="plan-wizard-target-now"
+          >
+            {t("planWizard.target.nowLocked", {
               name,
               shards: number.format(shards),
+              points: number.format(points ?? 0),
             })}
           </p>
-        ) : null}
+        )}
       </div>
       {runs.length > 1 ? (
         <div className="flex flex-col gap-2">
@@ -277,6 +316,7 @@ export function TargetStep({
                 onKeyDown={(event) => onCardKey(event, at)}
                 onSelect={() => choose(target.step)}
                 rechecking={rechecking}
+                currentPoints={points}
                 syncedCeiling={syncedCeiling}
                 target={target}
                 upgradedCeiling={upgradedCeiling}

@@ -33,7 +33,12 @@ const project = {
   color: null,
   status: "Active",
   isDefault: false,
-  target: { kind: "legendaryEvent", eventId: "votanUthar" },
+  target: {
+    kind: "legendaryEvent",
+    eventId: "votanUthar",
+    run: null,
+    points: null,
+  },
   revision: 1,
 }
 
@@ -76,6 +81,8 @@ describe("Project Related to", () => {
       {
         kind: "legendaryEvent",
         eventId: "votanUthar",
+        run: null,
+        points: null,
       }
     )
   })
@@ -111,7 +118,12 @@ describe("ProjectTargetChip", () => {
     render(
       <MemoryRouter>
         <ProjectTargetChip
-          target={{ kind: "legendaryEvent", eventId: "votanUthar" }}
+          target={{
+            kind: "legendaryEvent",
+            eventId: "votanUthar",
+            run: null,
+            points: null,
+          }}
         />
       </MemoryRouter>
     )
@@ -124,7 +136,12 @@ describe("ProjectTargetChip", () => {
   it("shows the id without a link once the event is gone", () => {
     render(
       <ProjectTargetChip
-        target={{ kind: "legendaryEvent", eventId: "retiredEvent" }}
+        target={{
+          kind: "legendaryEvent",
+          eventId: "retiredEvent",
+          run: null,
+          points: null,
+        }}
       />
     )
 

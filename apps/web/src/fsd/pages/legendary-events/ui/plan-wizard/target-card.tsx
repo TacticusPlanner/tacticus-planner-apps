@@ -34,6 +34,7 @@ export function TargetCard({
   rechecking,
   syncedCeiling,
   upgradedCeiling,
+  currentPoints,
   onSelect,
   onKeyDown,
   buttonRef,
@@ -49,30 +50,32 @@ export function TargetCard({
   rechecking: boolean
   syncedCeiling: number
   upgradedCeiling: number
+  /** The synced points now, marked on the bar (LE audit 4, N7). */
+  currentPoints?: number
   onSelect: () => void
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void
   buttonRef: Ref<HTMLButtonElement>
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
-  const bar = targetBar(target, syncedCeiling, upgradedCeiling)
+  const bar = targetBar(target, syncedCeiling, upgradedCeiling, currentPoints)
   // One number line under the badge (audit W6): "1,782 short · 1,356 with upgrades".
   const details: string[] = []
+  // The amounts count from the plan's points without upgrades on the teams it stores, the figure the
+  // event page shows after Create (LE audit 4, N1).
   if (target.kind === "points") {
-    if (verdict.kind === "reachableNow") {
+    if (syncedCeiling >= target.points) {
       details.push(
         t("planWizard.target.card.spare", {
-          points: number.format(verdict.spare),
+          points: number.format(syncedCeiling - target.points),
         })
       )
     } else {
-      if (verdict.short !== null) {
-        details.push(
-          t("planWizard.target.card.short", {
-            points: number.format(verdict.short),
-          })
-        )
-      }
+      details.push(
+        t("planWizard.target.card.short", {
+          points: number.format(target.points - syncedCeiling),
+        })
+      )
       if (upgradedCeiling > syncedCeiling) {
         details.push(
           upgradedCeiling >= target.points
@@ -160,6 +163,14 @@ export function TargetCard({
             data-testid="plan-wizard-target-bar-synced"
             style={{ width: `${bar.synced}%` }}
           />
+          {bar.now === null ? null : (
+            // Where the synced points are today (LE audit 4, N7).
+            <span
+              className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-foreground"
+              data-testid="plan-wizard-target-bar-now"
+              style={{ left: `${bar.now}%` }}
+            />
+          )}
         </span>
       ) : null}
       <span

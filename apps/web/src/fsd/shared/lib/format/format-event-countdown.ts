@@ -28,13 +28,20 @@ export function formatEventCountdown(
   {
     withHours = false,
     narrow = false,
+    calendarDays = false,
   }: {
     withHours?: boolean
     /** Each unit in its narrowest form ("2d 10h"), for a compact tile. */
     narrow?: boolean
+    /** From a day out, count calendar days in the device's zone, so the span matches a date shown
+     *  beside it ("Starts Dec 13 · in 5 days" on Dec 8 at any hour, LE audit 4 N8). */
+    calendarDays?: boolean
   } = {}
 ): string {
   const remaining = Math.max(0, targetMs - nowMs)
+  if (remaining >= DAY_MS && calendarDays && !withHours) {
+    return unitText(localDaysBetween(nowMs, targetMs), "day", locale, narrow)
+  }
   if (remaining >= DAY_MS) {
     if (!withHours)
       return unitText(Math.round(remaining / DAY_MS), "day", locale, narrow)
@@ -56,4 +63,13 @@ export function formatEventCountdown(
   ]
     .filter(Boolean)
     .join(" ")
+}
+
+/** Whole calendar days from `fromMs`'s local date to `toMs`'s (device zone), DST-safe. */
+function localDaysBetween(fromMs: number, toMs: number): number {
+  const day = (ms: number) => {
+    const date = new Date(ms)
+    return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+  }
+  return Math.round((day(toMs) - day(fromMs)) / DAY_MS)
 }

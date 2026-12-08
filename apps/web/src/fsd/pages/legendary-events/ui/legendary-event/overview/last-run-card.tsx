@@ -10,6 +10,7 @@ import {
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { History } from "lucide-react"
 
+import type { LegendaryEventSchedule } from "@/entities/legendary-event"
 import { EmptyState, ErrorAlert, PageSection } from "@/shared/ui"
 
 import type { RunHistory } from "../../../lib/run-history"
@@ -30,6 +31,7 @@ import { useRunDate } from "../../../model/legendary-event/overview/use-run-date
  */
 export function LastRunCard({
   lastRun,
+  schedule,
   isMobile,
   onViewed,
   onEarlierExpanded,
@@ -37,6 +39,8 @@ export function LastRunCard({
   loadMore,
 }: {
   lastRun: LastRunViewModel
+  /** The event's run starts, for each run's days (LE audit 4, A3). */
+  schedule?: LegendaryEventSchedule
   isMobile: boolean
 } & Omit<LastRunSectionViewModel, "state">) {
   const { t } = useTranslation("legendaryEvents")
@@ -103,12 +107,14 @@ export function LastRunCard({
       onEarlierExpanded={onEarlierExpanded}
       onViewed={onViewed}
       previous={lastRun.previous}
+      schedule={schedule}
     />
   )
 }
 
 function ReadyCard({
   previous,
+  schedule,
   earlier,
   isMobile,
   onViewed,
@@ -117,6 +123,7 @@ function ReadyCard({
   loadMore,
 }: {
   previous: RunHistory
+  schedule: LegendaryEventSchedule | undefined
   earlier: RunHistory[]
   isMobile: boolean
 } & Omit<LastRunSectionViewModel, "state">) {
@@ -151,7 +158,12 @@ function ReadyCard({
         </CardTitle>
       </CardHeader>
       <CardContent className="flex min-w-0 flex-col gap-4">
-        <RunHistoryBody history={previous} isMobile={isMobile} since="last" />
+        <RunHistoryBody
+          history={previous}
+          isMobile={isMobile}
+          schedule={schedule}
+          since="last"
+        />
         {earlier.length > 0 ? (
           <EarlierRuns
             histories={earlier}

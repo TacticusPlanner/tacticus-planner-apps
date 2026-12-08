@@ -12,7 +12,9 @@ const lysander = {
 }
 const project = (eventId: string | null) => ({
   projectId: "p1",
-  target: eventId ? { kind: "legendaryEvent" as const, eventId } : null,
+  target: eventId
+    ? { kind: "legendaryEvent" as const, eventId, run: null, points: null }
+    : null,
 })
 
 describe("useProjectDeadline", () => {

@@ -39,7 +39,8 @@ export function TokenMarkButtons({
       token.battleIndex,
       tokenMarkIds(token.clearedIds, status),
       status,
-      token.teamId
+      token.teamId,
+      token.teamName
     )
   return (
     <div
@@ -71,7 +72,12 @@ export function TokenMarkButtons({
           hint={t("tokenPlan.nextToken.actions.stopHint", labels)}
           isMobile={isMobile}
           onClick={() =>
-            onStopTeam(token.laneId, token.battleIndex, token.teamId)
+            onStopTeam(
+              token.laneId,
+              token.battleIndex,
+              token.teamId,
+              token.teamName
+            )
           }
           testId={`${testIdPrefix}-stop`}
         >

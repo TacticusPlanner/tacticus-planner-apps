@@ -16,7 +16,7 @@ import {
   unitClearEstimate,
   useObjectiveLabel,
 } from "@/entities/legendary-event"
-import { CountBadge } from "@/shared/ui"
+import { CountBadge, HintTrigger, ObjectiveIcon } from "@/shared/ui"
 import type {
   LegendaryEventLaneId,
   LegendaryEventRun,
@@ -195,7 +195,7 @@ export function TeamsStep({
           side by side, at one breakpoint. */}
       <ToggleGroup
         aria-label={t("planWizard.teams.lanesLabel")}
-        className="w-full lg:hidden"
+        className="sticky top-(--mobile-sticky-top) z-10 w-full bg-background lg:hidden"
         data-testid="plan-wizard-lane-picker"
         onValueChange={(next) => {
           if (next) onLaneChange(next as LegendaryEventLaneId)
@@ -389,6 +389,11 @@ function TeamRow({
         return objective ? [objectiveLabel(objective).label] : []
       })
     : []
+  const laneObjectives = draft.inputs.event[team.laneId].unitsRestrictions
+  const covered = team.objectiveIndexes.flatMap((index) => {
+    const objective = laneObjectives.find((entry) => entry.index === index)
+    return objective ? [{ index, ...objectiveLabel(objective) }] : []
+  })
   return (
     <li
       className="flex flex-col gap-2 rounded-xl border p-3"
@@ -396,7 +401,9 @@ function TeamRow({
       data-testid="plan-wizard-team"
     >
       <div className="flex items-center gap-2">
-        <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
+        <span className="min-w-0 flex-1 font-medium wrap-break-word">
+          {name}
+        </span>
         {team.storedId !== null ? (
           <Badge variant="outline">{t("planWizard.teams.yours")}</Badge>
         ) : null}
@@ -419,6 +426,45 @@ function TeamRow({
           <X aria-hidden="true" />
         </Button>
       </div>
+      {covered.length > 0 ? (
+        // The first 3 then "+N" (4 shows whole), named in one hint that works on touch and
+        // keyboard too (ui-style-guide rules 6, 8; LE audit 4, W4).
+        <HintTrigger
+          className="self-start"
+          data-testid="plan-wizard-team-objectives"
+          hint={
+            <ul className="flex flex-col gap-1">
+              {covered.map(({ index, label, icon }) => (
+                <li className="flex items-center gap-2" key={index}>
+                  <ObjectiveIcon icon={icon} />
+                  {label}
+                </li>
+              ))}
+            </ul>
+          }
+          label={t("planWizard.teams.objectivesCovered", {
+            objectives: new Intl.ListFormat(i18n.language, {
+              style: "short",
+              type: "unit",
+            }).format(covered.map(({ label }) => label)),
+          })}
+        >
+          <span aria-hidden="true" className="flex items-center gap-1">
+            {(covered.length > 4 ? covered.slice(0, 3) : covered).map(
+              ({ index, icon }) => (
+                <ObjectiveIcon icon={icon} key={index} />
+              )
+            )}
+            {covered.length > 4 ? (
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {t("planWizard.teams.objectivesMore", {
+                  count: covered.length - 3,
+                })}
+              </span>
+            ) : null}
+          </span>
+        </HintTrigger>
+      ) : null}
       <div className="@container flex flex-wrap gap-1">
         {team.memberUnitIds.map((unitId) => (
           <EventUnitChip

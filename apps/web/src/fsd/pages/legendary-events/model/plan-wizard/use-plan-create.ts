@@ -11,6 +11,7 @@ import {
 import {
   createLegendaryEventTeam,
   deleteLegendaryEventTeam,
+  rememberTeamOrigin,
   teamDepthForRun,
   updateLegendaryEventTeam,
   updateLegendaryEventRunInputs,
@@ -27,7 +28,9 @@ import {
   MAX_PROJECTS,
   newProjectColorFromCache,
   projectQueries,
+  updateProject,
 } from "@/entities/project"
+import type { ProjectTarget } from "@/entities/project"
 import { assertLaneHasRoom } from "@/features/legendary-event-plan"
 import { ApiError } from "@/shared/api"
 
@@ -143,7 +146,8 @@ export async function writeLane(
     const members = memberKey(team.memberUnitIds)
     const sameMembers = (entry: LegendaryEventTeam) =>
       entry.laneId === lane.laneId && memberKey(entry.memberUnitIds) === members
-    if (!plan.teams.some(sameMembers)) {
+    const isNew = !plan.teams.some(sameMembers)
+    if (isNew) {
       // The wizard writes past the shared editor, so it applies the editor's full-lane guard itself.
       assertLaneHasRoom(plan, lane.laneId)
       // The first plan run reads the live estimate; later runs are left unrecorded too, so a
@@ -161,10 +165,48 @@ export async function writeLane(
     }
     const created = plan.teams.find(sameMembers)
     if (created) {
+      // Remembered so deleting the team later can say the wizard made it (LE audit 4, X1).
+      if (isNew) rememberTeamOrigin(eventId, created.id, "wizard")
       plan = await writeDepthOverride(eventId, plan, created.id, team, runs)
     }
   }
   return plan
+}
+
+/** The run and points the wizard planned for: the project's target keeps them, so its deadline
+ *  stays on that run once the run starts (LE audit 4, A2). */
+export interface PlanProjectTarget {
+  run: LegendaryEventRun
+  points: number | null
+}
+
+/**
+ * Points an existing project the wizard filed into at the planned run, when it targets this event
+ * or nothing (a project aimed at another event keeps its target). Best effort: the goals and teams
+ * are what Create promises; a failed target write leaves the project as it was.
+ */
+async function aimExistingProject(
+  queryClient: ReturnType<typeof useQueryClient>,
+  projectId: string,
+  target: ProjectTarget
+) {
+  // A fresh read: a cached revision (edited on another device) would fail the write's check.
+  const list = await queryClient
+    .query({ ...projectQueries.list(), staleTime: 0 })
+    .catch(() => null)
+  const project = list?.projects.find((entry) => entry.projectId === projectId)
+  if (!project || project.isDefault) return
+  const current = project.target
+  if (current && current.eventId !== target.eventId) return
+  if (current?.run === target.run && current.points === target.points) return
+  await updateProject(projectId, {
+    name: project.name,
+    description: project.description,
+    color: project.color,
+    status: project.status,
+    revision: project.revision,
+    target,
+  }).catch(() => null)
 }
 
 /**
@@ -192,6 +234,7 @@ export function usePlanCreate(eventId: string) {
     writes,
     destination,
     targetEventId,
+    projectTarget,
     runs,
     teamName,
     onlyFailed,
@@ -199,6 +242,7 @@ export function usePlanCreate(eventId: string) {
     writes: PlanWrites
     destination: PlanDestination
     targetEventId: string
+    projectTarget: PlanProjectTarget
     runs: readonly LegendaryEventRun[]
     teamName: (team: DraftTeam) => string
     onlyFailed: boolean
@@ -266,14 +310,24 @@ export function usePlanCreate(eventId: string) {
       }
     }
 
-    if (destination.kind === "existing")
+    const target: ProjectTarget = {
+      kind: "legendaryEvent",
+      eventId: targetEventId,
+      run: projectTarget.run,
+      points: projectTarget.points,
+    }
+    if (destination.kind === "existing") {
       projectId.current = destination.projectId
+      if (!onlyFailed) {
+        await aimExistingProject(queryClient, destination.projectId, target)
+      }
+    }
     const projectOk = await attempt("project", async () => {
       const project = await createProject({
         name: destination.kind === "new" ? destination.name : "",
         description: null,
         color: newProjectColorFromCache(queryClient),
-        target: { kind: "legendaryEvent", eventId: targetEventId },
+        target,
       })
       projectId.current = project.projectId
     })

@@ -11,6 +11,7 @@ import {
   vi,
 } from "vitest"
 
+import { clearPlanDraft } from "../../model/plan-wizard/plan-draft-storage"
 import { utharEvent } from "@/test/fixtures/legendary-events"
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
 import { render, screen, waitFor, within } from "@/test/render"
@@ -91,6 +92,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  clearPlanDraft()
 })
 
 function renderWizard(source = SOURCE, search = "") {
@@ -147,13 +149,19 @@ describe("PlanWizard", () => {
       eventId: utharEvent.id,
       source: "link",
     })
+    // LE audit 4, X1: each step shown is reported, since page views drop `?step=`.
+    expect(capture).toHaveBeenCalledWith({
+      type: "legendary_event_plan_wizard_step_viewed",
+      eventId: utharEvent.id,
+      step: "target",
+    })
     expect(tourSteps).toMatchObject({ desktop: expect.any(Array) })
     expect(screen.getByTestId("plan-wizard-run-inputs")).toBeInTheDocument()
     expect(
       screen.getByRole("heading", { name: /by the end of run 2\?/ })
     ).toBeInTheDocument()
     expect(screen.getByTestId("plan-wizard-deadline")).toHaveTextContent(
-      /^Run 2 ends Oct 12$/
+      /^Run 2: last day Oct 11$/
     )
     expect(screen.getByTestId("plan-wizard-horizon-2")).toBeChecked()
     const options = screen.getAllByTestId("plan-wizard-target-option")
@@ -267,6 +275,12 @@ describe("PlanWizard", () => {
       name: "votanUthar · Unlock",
     })
     expect(call.targetEventId).toBe(utharEvent.id)
+    // The project keeps the planned run and points, so its deadline holds once that run starts
+    // (LE audit 4, A2).
+    expect(call.projectTarget).toEqual({
+      run: expect.any(Number),
+      points: expect.any(Number),
+    })
     expect(call.writes.lanes.length).toBeGreaterThan(0)
     expect(capture).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -722,6 +736,12 @@ describe("PlanWizard", () => {
     await searchOver()
     await next()
     const notice = screen.getByTestId("plan-wizard-upgrades-onslaught")
+    // One line until opened, so the upgrades list leads (LE audit 4, W3).
+    expect(notice).not.toHaveAttribute("open")
+    await userEvent.click(
+      within(notice).getByText("Mythic-star upgrades left out for 1 alliance")
+    )
+    expect(notice).toHaveAttribute("open")
     expect(notice).toHaveTextContent(/Xenos units are left out/)
     expect(
       within(notice).getByRole("link", { name: "Set Onslaught progress" })

@@ -114,7 +114,7 @@
       "now": "Ahora",
       "planned": "Prevista"
     },
-    "nowHint": "La previsión de recompensas lee esta ronda de tu progreso sincronizado, así que estos datos cuentan a partir de la siguiente ronda.",
+    "nowHint": "Las misiones no se sincronizan: márcalas aquí al terminarlas y la siguiente ficha dejará de sugerirlas. Los puntos, la moneda y los cofres de esta ronda vienen de tu sincronización.",
     "doneHint": "Esta ronda ha terminado: tu progreso sincronizado ya cuenta sus misiones y packs.",
     "missionsNotSynced": "Las misiones no se sincronizan desde el juego. Márcalas aquí a medida que las completes.",
     "regularMissions": "Misiones normales",
@@ -286,7 +286,8 @@
         "goals": "Con objetivos planificados",
         "out": "Fuera de alcance"
       },
-      "showBattles": "Potencial de la plantilla: ver todas las batallas"
+      "showBattles": "Potencial de la plantilla: ver todas las batallas",
+      "rowsLabel": "Filas: {{objectives}}"
     },
     "viewBattles_one": "{{lane}}: abrir la información de su {{count}} batalla",
     "viewBattles_other": "{{lane}}: abrir la información de sus {{count}} batallas"
@@ -825,7 +826,7 @@
       "clear": {
         "sure": "Se supera seguro",
         "likely": "Probablemente se supera",
-        "likelySure": "Probablemente se supera (seguro hasta la batalla {{sure}})"
+        "likelySure": "Por encima de tu profundidad segura ({{sure}}): puede requerir otro intento"
       },
       "members": "Miembros",
       "objectives": "Supera",
@@ -876,7 +877,21 @@
         "allCleared": "No queda nada por jugar",
         "noTeams": "Aún no hay plan de fichas",
         "waiting": "Aún no hay ficha que jugar"
-      }
+      },
+      "syncNow": "Sincronizar ahora",
+      "toasts": {
+        "depth": "{{team}} ahora juega hasta la batalla {{depth}} en esta ronda",
+        "objectives_one": "{{team}} ya no juega este objetivo",
+        "objectives_other": "{{team}} ya no juega estos {{count}} objetivos",
+        "maybe": "{{lane}} batalla {{battle}} marcada como «Quizá superable»: primero las batallas más seguras",
+        "stopHere": "{{lane}} batalla {{battle}} marcada como «Parar aquí»",
+        "undo": "Deshacer"
+      },
+      "battles": "{{lane}} · Batallas {{from}}–{{to}}",
+      "tokens_one": "{{count}} ficha",
+      "tokens_other": "{{count}} fichas",
+      "viewRunPlan_one": "Ver la {{count}} ficha planificada de esta ronda",
+      "viewRunPlan_other": "Ver las {{count}} fichas planificadas de esta ronda"
     },
     "plan": {
       "title": "Plan de fichas",
@@ -965,7 +980,8 @@
         "tokens": "Fichas usadas del suministro de la ejecución",
         "points": "Puntos al final de la ejecución",
         "chests": "Cofres obtenidos",
-        "shards": "Fragmentos al final de la ejecución"
+        "shards": "Fragmentos al final de la ejecución",
+        "currency": "Moneda restante al final de la ejecución"
       },
       "split": "{{free}} gratis + {{ad}} de anuncios",
       "splitBonus": "{{free}} gratis + {{ad}} de anuncios + {{bonus}} de entrega extra",
@@ -977,7 +993,16 @@
       "gainPoints": "+{{points}} puntos",
       "gainCurrency": "+{{earned}} de moneda ganada · {{currency}} tras los cofres",
       "gainChests_one": "+{{chests}} cofre",
-      "gainChests_other": "+{{chests}} cofres"
+      "gainChests_other": "+{{chests}} cofres",
+      "summaryShort": {
+        "tokens": "fichas",
+        "points": "puntos",
+        "chests": "cofres",
+        "shards": "fragmentos"
+      },
+      "headerTarget": "Al final de la ronda {{run}}: {{step}} alcanzado · sobran {{points}} puntos",
+      "headerTargetShort": "Al final de la ronda {{run}}: a {{step}} le faltan {{points}} puntos",
+      "withGoalsLead": "Con los objetivos completados:"
     },
     "closeGap": {
       "title": "Cerrar la brecha: +{{points}} puntos para {{step}}",
@@ -1246,10 +1271,9 @@
       "horizon": "Alcanzarlo al final de la",
       "horizonRun": "Ronda {{run}}",
       "horizonNote": "Planifica una ronda cada vez: las prioridades pueden cambiar mucho antes de las rondas siguientes.",
-      "runEnds": "La ronda {{run}} termina el {{date}}",
+      "runEnds": "La ronda {{run}}: último día el {{date}}",
       "runEndsGuessed": "La ronda {{run}} quizá termine hacia el {{date}} (estimado según rondas anteriores)",
       "runDatesUnknown": "Las fechas de la ronda {{run}} aún no se conocen",
-      "shards": "{{name}} tiene {{shards}} fragmentos",
       "points": "{{points}} puntos",
       "unreachable": "No alcanzable al final de esta ronda",
       "verdicts": {
@@ -1270,7 +1294,9 @@
         "short": "faltan {{points}}",
         "spareWithUpgrades": "{{points}} de margen con todas las mejoras recomendadas",
         "shortWithUpgrades": "faltan {{points}} con mejoras"
-      }
+      },
+      "now": "{{name}}: <stars/> · {{points}} puntos",
+      "nowLocked": "{{name}}: sin desbloquear · {{shards}} fragmentos · {{points}} puntos"
     },
     "banner": "{{step}} parece fuera de alcance: {{best}}",
     "bannerLink": "Cambiar objetivo",
@@ -1324,7 +1350,9 @@
         "verdictShort": "Cuando estas mejoras estén hechas: faltan {{points}} puntos",
         "ready_one": "Las mejoras seleccionadas estarán todas listas hacia el {{date}}, tras {{count}} día de farmeo.",
         "ready_other": "Las mejoras seleccionadas estarán todas listas hacia el {{date}}, tras {{count}} días de farmeo."
-      }
+      },
+      "onslaughtSummary_one": "Mejoras de estrella mítica omitidas para {{count}} alianza",
+      "onslaughtSummary_other": "Mejoras de estrella mítica omitidas para {{count}} alianzas"
     },
     "teams": {
       "yours": "Tuyo",
@@ -1347,7 +1375,9 @@
       "keep_one": "Mantener mi equipo",
       "keep_other": "Mantener mis equipos",
       "replace_one": "Reemplazar por generados",
-      "replace_other": "Reemplazar por generados"
+      "replace_other": "Reemplazar por generados",
+      "objectivesMore": "+{{count}}",
+      "objectivesCovered": "Cubre {{objectives}}"
     },
     "runs": {
       "description": "Las misiones y las opciones de pago cambian los puntos alcanzables, así que las valoraciones de abajo los siguen. Se guardan con el plan al pulsar Crear."
@@ -1382,7 +1412,11 @@
       "updateTeamNamed": "Actualizar {{name}}",
       "removeTeamNamed": "Quitar {{name}}",
       "goalsCaveat_one": "Esto cuenta el objetivo de arriba como hecho. Hasta entonces, la página del evento usa tu plantilla sincronizada, así que sus cifras empiezan más bajas.",
-      "goalsCaveat_other": "Esto cuenta los {{count}} objetivos de arriba como hechos. Hasta entonces, la página del evento usa tu plantilla sincronizada, así que sus cifras empiezan más bajas."
+      "goalsCaveat_other": "Esto cuenta los {{count}} objetivos de arriba como hechos. Hasta entonces, la página del evento usa tu plantilla sincronizada, así que sus cifras empiezan más bajas.",
+      "finalOnceDone": "Cuando termines las mejoras, al final de la ronda {{run}}: {{step}} alcanzado · sobran {{points}} puntos",
+      "today": "Con tu plantilla actual: {{step}} · {{points}} puntos",
+      "todayNone": "Con tu plantilla actual: ningún paso nuevo · {{points}} puntos",
+      "upgradesCaveat": "Aquí las mejoras que mantuviste cuentan como hechas. Hasta entonces, la página del evento cuenta tu plantilla sincronizada, así que sus cifras empiezan más bajas."
     },
     "toast": {
       "created": "Plan creado: {{goals}}, {{teams}}",
@@ -1418,7 +1452,8 @@
       "run": "Ronda {{run}}: {{missions}} de {{of}} misiones",
       "bundle": "paquete",
       "paidOn": "opciones de pago activadas"
-    }
+    },
+    "done": "Listo"
   },
   "runDates": {
     "window": "{{start}} – {{end}}",
@@ -1487,5 +1522,13 @@
       "diamond": "Diamante",
       "adamantine": "Adamantina"
     }
+  },
+  "results": {
+    "title": "Resultados de la ronda {{run}}",
+    "targetReached": "Planificado {{target}} puntos: alcanzado, {{gap}} de margen",
+    "targetShort": "Planificado {{target}} puntos: faltan {{gap}}",
+    "stars": "Ahora en <stars/>",
+    "planNext": "Planificar la ronda {{run}}",
+    "details": "Ver cada carril"
   }
 }

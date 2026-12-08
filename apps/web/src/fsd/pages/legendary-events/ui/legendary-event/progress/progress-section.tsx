@@ -1,4 +1,5 @@
 import { useId, useState } from "react"
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Card, CardContent, CardHeader } from "@workspace/ui/components/card"
 import { Skeleton } from "@workspace/ui/components/skeleton"
@@ -27,11 +28,16 @@ import type {
 import { WhatIfPanel } from "./what-if-panel"
 import { EstimatesDisclaimer } from "../estimates-disclaimer"
 
-/** On desktop the shown lanes sit side by side, as the Event board's columns do. */
+/**
+ * On desktop the shown lanes sit side by side, as the Event board's columns do, once the section is
+ * wide enough for every lane's table (~20rem with its Points column and "⋯" mark menu). It reads the
+ * section's own width (container query), so at 1024px, with the sidebars open, the lanes go two up
+ * instead of clipping Points and the mark menu into a sideways scroll (LE audit 4, R6).
+ */
 const LANE_GRID: Record<number, string> = {
-  1: "lg:grid-cols-1",
-  2: "lg:grid-cols-2",
-  3: "lg:grid-cols-3",
+  1: "",
+  2: "@3xl:grid-cols-2",
+  3: "@3xl:grid-cols-2 @min-[68rem]:grid-cols-3",
 }
 
 /**
@@ -45,6 +51,7 @@ const LANE_GRID: Record<number, string> = {
  */
 export function ProgressSection({
   event,
+  laneSelector,
   laneIds,
   progressGrid,
   layout,
@@ -52,6 +59,8 @@ export function ProgressSection({
   whatIf,
 }: {
   event: LegendaryEvent
+  /** The lane selection, under the heading: on phones it sticks only while this section shows. */
+  laneSelector?: ReactNode
   laneIds: readonly LegendaryEventLaneId[]
   progressGrid: ProgressGridViewModel
   layout: "grid" | "rows"
@@ -126,6 +135,7 @@ export function ProgressSection({
           ) : null}
         </div>
       </div>
+      {laneSelector}
       {/* The same "How points work" as the Teams tab (audit X2). */}
       <HowPointsDisclosure />
       {progressGrid.kind === "loading" ? (
@@ -141,25 +151,27 @@ export function ProgressSection({
           {t("progress.unavailable")}
         </p>
       ) : (
-        <div
-          className={cn(
-            "grid min-w-0 grid-cols-1 gap-3 lg:items-start",
-            layout === "grid" && LANE_GRID[laneIds.length]
-          )}
-          data-testid="progress-lanes"
-        >
-          {laneIds.map((laneId) => (
-            <ProgressLane
-              event={event}
-              key={laneId}
-              laneId={laneId}
-              layout={layout}
-              editing={laneMarksOn}
-              marks={editable ? marks : undefined}
-              progress={progressGrid.lanes[laneId]}
-              whatIf={whatIfShown ? laneWhatIf(whatIf, laneId) : undefined}
-            />
-          ))}
+        <div className="@container min-w-0">
+          <div
+            className={cn(
+              "grid min-w-0 grid-cols-1 gap-3 lg:items-start",
+              layout === "grid" && LANE_GRID[laneIds.length]
+            )}
+            data-testid="progress-lanes"
+          >
+            {laneIds.map((laneId) => (
+              <ProgressLane
+                event={event}
+                key={laneId}
+                laneId={laneId}
+                layout={layout}
+                editing={laneMarksOn}
+                marks={editable ? marks : undefined}
+                progress={progressGrid.lanes[laneId]}
+                whatIf={whatIfShown ? laneWhatIf(whatIf, laneId) : undefined}
+              />
+            ))}
+          </div>
         </div>
       )}
       {whatIfShown ? <WhatIfPanel whatIf={whatIf} /> : null}

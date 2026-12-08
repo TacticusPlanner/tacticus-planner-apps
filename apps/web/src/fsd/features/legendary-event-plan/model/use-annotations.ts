@@ -17,6 +17,7 @@ import { useAnalyticsActions } from "@/shared/analytics"
 import {
   annotationsUnchanged,
   notClearedObjectiveIds,
+  storedMarkGroups,
   withAnnotations,
 } from "./annotation-patches"
 
@@ -25,7 +26,8 @@ import {
  * `markBattle` every not-cleared cell of a battle; each action is one optimistic `PUT …/annotations`
  * through the shared plan write queue (a 409 adopts the returned plan with the "reloaded" toast,
  * any other error rolls back with a translated toast). Nothing is sent when the cells already hold
- * the status. `markToken` sets the cells of one planned token (the Next token card's actions).
+ * the status. `markToken` sets the cells of one planned token (the Next token card's actions), and
+ * `markTokenWithUndo` also returns the Undo that restores their earlier marks.
  */
 export function useAnnotations(eventId: string) {
   const { t } = useTranslation("legendaryEvents")
@@ -108,13 +110,42 @@ export function useAnnotations(eventId: string) {
       "battle"
     )
 
-  /** Marks the cells a planned token clears (the Next token card's actions): one write. */
+  /** Marks (or unmarks, with null: its Undo) the cells a planned token clears (the Next token
+   *  card's actions): one write. */
   const markToken = (
     laneId: LegendaryEventLaneId,
     battleIndex: number,
     objectiveIds: readonly number[],
-    status: LegendaryEventAnnotationStatus
+    status: LegendaryEventAnnotationStatus | null
   ) => write(laneId, battleIndex, [...objectiveIds], status, "token")
+
+  /** Marks the cells of a planned token like `markToken` and returns its Undo, which puts each
+   *  cell back to the mark it had before (or none), instead of unmarking them all. */
+  const markTokenWithUndo = (
+    laneId: LegendaryEventLaneId,
+    battleIndex: number,
+    objectiveIds: readonly number[],
+    status: LegendaryEventAnnotationStatus
+  ) => {
+    const before = storedMarkGroups(
+      queryClient.getQueryData<LegendaryEventPlan>(queryKey)?.annotations,
+      laneId,
+      battleIndex,
+      objectiveIds
+    )
+    void markToken(laneId, battleIndex, objectiveIds, status)
+    return () => {
+      for (const group of before) {
+        void write(
+          laneId,
+          battleIndex,
+          group.objectiveIds,
+          group.status,
+          "token"
+        )
+      }
+    }
+  }
 
   return {
     enabled,
@@ -122,5 +153,6 @@ export function useAnnotations(eventId: string) {
     markCell,
     markBattle,
     markToken,
+    markTokenWithUndo,
   }
 }

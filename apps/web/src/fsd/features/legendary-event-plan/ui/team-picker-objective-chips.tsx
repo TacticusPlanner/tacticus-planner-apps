@@ -50,7 +50,7 @@ export function TeamPickerObjectiveChips({
             role="checkbox"
             aria-checked={isSelected}
             className={cn(
-              "flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border py-1 pr-2.5 pl-1.5 text-xs whitespace-nowrap",
+              "flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border py-1 pr-2.5 pl-1.5 text-xs whitespace-nowrap pointer-fine:min-h-8",
               isSelected
                 ? "border-primary bg-primary/20 text-foreground ring-1 ring-primary"
                 : "bg-transparent text-muted-foreground hover:text-foreground"

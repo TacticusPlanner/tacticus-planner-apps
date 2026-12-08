@@ -207,6 +207,7 @@ export function useAnalyticsActions() {
             lane_id: event.laneId,
             member_count: event.memberCount,
             objective_count: event.objectiveCount,
+            ...(event.origin === undefined ? {} : { origin: event.origin }),
           })
           break
         case "legendary_event_depth_set":
@@ -279,6 +280,19 @@ export function useAnalyticsActions() {
           client.capture(event.type, {
             event_id: event.eventId,
             source: event.source,
+          })
+          break
+        case "legendary_event_plan_wizard_step_viewed":
+          client.capture(event.type, {
+            event_id: event.eventId,
+            step: event.step,
+          })
+          break
+        case "legendary_event_tab_viewed":
+          client.capture(event.type, {
+            event_id: event.eventId,
+            tab: event.tab,
+            is_default: event.isDefault,
           })
           break
         case "legendary_event_plan_target_chosen":

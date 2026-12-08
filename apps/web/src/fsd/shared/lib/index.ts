@@ -80,6 +80,8 @@ export {
   useStoredPreference,
   userStoragePrefix,
   writePreference,
+  IN_PAGE_NAVIGATION,
+  isInPageNavigation,
   type StorageKey,
   type StoredPreference,
 } from "./browser"

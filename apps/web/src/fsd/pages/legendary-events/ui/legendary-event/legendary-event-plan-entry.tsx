@@ -3,6 +3,7 @@ import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
 import { FolderOpen, MoreHorizontal, Share2, Sparkles } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@workspace/ui/components/icon-button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,7 +31,11 @@ export function LegendaryEventPlanEntry({
   teams,
   showButton,
   share,
+  compact = false,
 }: {
+  /** An icon button for the plan wizard (its name as the accessible label), for the phone tab
+   *  strip (LE audit 4, R1). */
+  compact?: boolean
   eventId: string
   teams: readonly { laneId: LegendaryEventLaneId }[] | undefined
   showButton: boolean
@@ -87,7 +92,22 @@ export function LegendaryEventPlanEntry({
       className="flex items-center justify-end gap-2"
       data-testid="legendary-event-actions"
     >
-      {showButton ? (
+      {showButton && compact ? (
+        // Icon-only on the phone tab strip: IconButton names it and shows that name as a tooltip
+        // (ui-style-guide rules 8, 14); `asChild` keeps the link's long-press menu.
+        <IconButton
+          asChild
+          data-planned={planned}
+          data-testid="legendary-event-plan-wizard"
+          label={t(planned ? "planWizard.refine" : "planWizard.open")}
+          variant={planned ? "outline" : "default"}
+        >
+          <Link to={`/legendary-events/${eventId}/plan/edit?from=overview`}>
+            <Sparkles aria-hidden="true" />
+          </Link>
+        </IconButton>
+      ) : null}
+      {showButton && !compact ? (
         <Button
           asChild
           data-planned={planned}

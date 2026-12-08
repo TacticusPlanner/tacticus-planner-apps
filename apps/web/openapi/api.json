@@ -21276,7 +21276,7 @@
         }
       },
       "ProjectTargetDto": {
-        "required": ["kind", "eventId"],
+        "required": ["kind", "eventId", "run", "points"],
         "type": "object",
         "properties": {
           "kind": {
@@ -21284,6 +21284,14 @@
           },
           "eventId": {
             "type": "string"
+          },
+          "run": {
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "points": {
+            "type": ["null", "integer"],
+            "format": "int32"
           }
         }
       },

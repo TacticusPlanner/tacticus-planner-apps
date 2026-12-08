@@ -121,6 +121,16 @@ const history = vi.hoisted(() => ({
   failRecords: false,
 }))
 const analytics = vi.hoisted(() => ({ capture: vi.fn() }))
+// The run tab's sync line reads the app's sync status (LE audit 4, R3).
+const sync = vi.hoisted(() => ({
+  isSyncing: false,
+  statusText: "Last synced 5 minutes ago",
+  syncDisabled: false,
+  syncNow: vi.fn(),
+}))
+vi.mock("@/features/player-data-sync", () => ({
+  usePlayerDataSyncStatus: () => sync,
+}))
 vi.mock("@/shared/analytics", () => ({
   useAnalyticsActions: () => ({ captureEvent: analytics.capture }),
 }))
@@ -533,6 +543,26 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     ).toBeNull()
   })
 
+  it("reports the default tab and each tab change (LE audit 4, X1)", async () => {
+    renderPage("/legendary-events/votanUthar")
+    await overviewReady()
+    expect(analytics.capture).toHaveBeenCalledWith({
+      type: "legendary_event_tab_viewed",
+      eventId: "votanUthar",
+      tab: "overview",
+      isDefault: true,
+    })
+    act(() => selectTab("teams"))
+    await waitFor(() =>
+      expect(analytics.capture).toHaveBeenCalledWith({
+        type: "legendary_event_tab_viewed",
+        eventId: "votanUthar",
+        tab: "teams",
+        isDefault: false,
+      })
+    )
+  })
+
   it("keeps the shown lanes across tabs and page views", async () => {
     const view = renderPage("/legendary-events/astarLysander")
     await runReady()
@@ -943,7 +973,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       ["desktop", 1280],
       ["mobile", 390],
     ])(
-      "%s: the Last run card closes the run tab, the tour highlights it last, and it is reported once",
+      "%s: the Last run card sits above the progress grid, the tour highlights it before the grid, and it is reported once",
       async (_form, width) => {
         setViewportWidth(width)
         history.records = [lastRunRecord]
@@ -959,8 +989,9 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
             lastRun
           )
         ).toBe(true)
+        // After a run it is what the tab is for (LE audit 4, A1).
         expect(
-          follows(screen.getByTestId("legendary-event-progress-grid"), lastRun)
+          follows(lastRun, screen.getByTestId("legendary-event-progress-grid"))
         ).toBe(true)
 
         const { desktop, mobile } = tour.steps as {
@@ -968,7 +999,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
           mobile: { target: string }[]
         }
         for (const steps of [desktop, mobile]) {
-          expect(steps.at(-1)?.target).toBe(
+          expect(steps.at(-2)?.target).toBe(
             '[data-testid="legendary-event-last-run"]'
           )
         }

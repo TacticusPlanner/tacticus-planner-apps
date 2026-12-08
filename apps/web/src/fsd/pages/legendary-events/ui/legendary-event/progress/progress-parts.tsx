@@ -258,7 +258,7 @@ export function LaneProgressHeader({
         {/* The scroll margin keeps the heading below the mobile header, the sticky tab strip and lane picker
             when the Overview lane summary scrolls to it. */}
         <h3
-          className="scroll-mt-[calc(var(--mobile-sticky-top)+6.25rem)] font-semibold md:scroll-mt-4"
+          className="scroll-mt-[calc(var(--mobile-sticky-top)+var(--le-tabs-h,3.625rem)+var(--le-lanes-h,3rem)+0.5rem)] font-semibold md:scroll-mt-4"
           id={progressHeadingId(laneId)}
         >
           {lane}

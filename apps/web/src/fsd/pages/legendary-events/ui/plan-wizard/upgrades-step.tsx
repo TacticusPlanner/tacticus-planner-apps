@@ -1,10 +1,8 @@
 import { useId } from "react"
 import { useTranslation } from "react-i18next"
-import { Info } from "lucide-react"
 import { Link } from "react-router"
 import { characterIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
-import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
@@ -13,7 +11,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { useGoalLabels } from "@/features/legendary-event-goals"
 import type { GoalLabels } from "@/features/legendary-event-goals"
-import { EntityIcon, RankBadge } from "@/shared/ui"
+import { EntityIcon, HowToRead, RankBadge } from "@/shared/ui"
 
 import type { LegendaryEventRun, UpgradeStep } from "@/entities/legendary-event"
 
@@ -21,6 +19,7 @@ import {
   recommendationParts,
   shortfallReasons,
   upgradeGroups,
+  shownGain,
   upgradesVerdict,
 } from "../../model/plan-wizard/upgrades-step.model"
 import type {
@@ -48,7 +47,7 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
     shownRecommendations: recommendations,
     chosenTarget,
     evaluation,
-    syncedCeiling,
+    baseCeiling,
     planAnyway,
   } = draft
 
@@ -95,19 +94,20 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
   // Plan anyway counts every ticked upgrade as done (spec: Plan anyway past this event's runs).
   const ceiling =
     (planAnyway.active ? planAnyway.ceiling : evaluation.ceiling) ?? 0
-  const verdict = upgradesVerdict(targetPoints, syncedCeiling, ceiling)
+  const verdict = upgradesVerdict(targetPoints, baseCeiling, ceiling)
 
   const missingOnslaught = draft.missingOnslaughtAlliances
   const onslaughtNotice =
     missingOnslaught.length > 0 ? (
-      // An info alert with a link button, not a plain box with an underlined link (LE audit 2, W7).
-      <Alert
+      // A one-line disclosure like the wizard's other notes, so the upgrades list opens on the
+      // first screen (LE audit 4, W3); inside, the info text with a link button (LE audit 2, W7).
+      <HowToRead
         data-testid="plan-wizard-upgrades-onslaught"
-        role="status"
-        variant="info"
+        summary={t("planWizard.upgrades.onslaughtSummary", {
+          count: missingOnslaught.length,
+        })}
       >
-        <Info aria-hidden />
-        <AlertDescription className="flex flex-col items-start gap-2 text-foreground">
+        <div className="flex flex-col items-start gap-2">
           {t("planWizard.upgrades.onslaughtMissing", {
             count: missingOnslaught.length,
             alliances: new Intl.ListFormat(i18n.language, {
@@ -125,8 +125,8 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
               {t("planWizard.upgrades.onslaughtLink")}
             </Link>
           </Button>
-        </AlertDescription>
-      </Alert>
+        </div>
+      </HowToRead>
     ) : null
 
   return (
@@ -233,7 +233,9 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
                           </label>
                           <span className="shrink-0 text-sm font-medium tabular-nums">
                             {t("planWizard.upgrades.gain", {
-                              points: number.format(recommendation.gain),
+                              points: number.format(
+                                shownGain(list, index, baseCeiling)
+                              ),
                             })}
                           </span>
                         </div>

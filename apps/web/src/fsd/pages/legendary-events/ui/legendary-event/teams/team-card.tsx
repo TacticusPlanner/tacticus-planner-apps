@@ -145,7 +145,7 @@ export function TeamCard({
     <li
       className={cn(
         SORTABLE_ITEM_GROUP,
-        "@container/card flex min-w-0 scroll-mt-[calc(var(--mobile-sticky-top)+6.25rem)] flex-col gap-3 rounded-xl border bg-card p-3 md:scroll-mt-4",
+        "@container/card flex min-w-0 scroll-mt-[calc(var(--mobile-sticky-top)+var(--le-tabs-h,3.625rem)+var(--le-lanes-h,3rem)+0.5rem)] flex-col gap-3 rounded-xl border bg-card p-3 md:scroll-mt-4",
         sortable?.isDragging && "relative z-10 shadow-lg"
       )}
       data-dragging={sortable?.isDragging || undefined}

@@ -30,7 +30,10 @@ import type { QuickActionsController } from "./quick-actions"
 import { RouteLoadingFill } from "./route-loading-fill"
 import { SectionActions } from "./section-actions"
 import { SkipLink } from "./skip-link"
-import { useFocusPageHeadingOnNavigate } from "./use-focus-page-heading"
+import {
+  useFocusPageHeadingOnNavigate,
+  useScrollResetOnNavigate,
+} from "./use-focus-page-heading"
 
 export function DesktopShell({
   activeSection,
@@ -62,6 +65,7 @@ export function DesktopShell({
   onSectionExpandedChange: (expanded: boolean) => void
 }) {
   useFocusPageHeadingOnNavigate()
+  useScrollResetOnNavigate()
 
   // The expand and collapse buttons are different elements (panel vs. page header), so hand
   // focus to whichever one replaces the clicked button.

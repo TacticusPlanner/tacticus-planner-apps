@@ -1,4 +1,5 @@
 import { startTransition, useEffect, useId, useOptimistic, useRef } from "react"
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Tabs } from "@workspace/ui/components/tabs"
 import {
@@ -22,6 +23,11 @@ import {
 import { LEGENDARY_EVENT_TABS } from "../../model/legendary-event/legendary-event-page.view-model"
 import type { LegendaryEventTab } from "../../model/legendary-event/legendary-event-page.view-model"
 import type { LaneSelection } from "../../model/legendary-event/use-lane-selection"
+import {
+  LE_LANES_HEIGHT_VAR,
+  LE_TABS_HEIGHT_VAR,
+  useStickyHeightVar,
+} from "./use-sticky-height-var"
 
 /** The run tab's name: Current run while the event is active, Next run before it, Last run once
  *  it is archived. */
@@ -34,23 +40,29 @@ const RUN_TAB_LABEL = {
 /** The Overview / Teams / Plan / run strip (design D3): left-aligned underline tabs (ui-style-guide
  *  rule 4). It scrolls sideways when it does not fit,
  *  and on mobile it sticks under the app header, so a tab can be switched from anywhere on the
- *  page. */
+ *  page. `actions` sit at the strip's end (on phones, the plan button and "…" menu, so the first
+ *  screen isn't a row of its own: LE audit 4, R1). Its height is published for the strips that
+ *  stick under it (E3). */
 export function LegendaryEventTabs({
   selectedTab,
   onSelectTab,
   lifecycle,
   isMobile,
+  actions,
 }: {
   selectedTab: LegendaryEventTab
   onSelectTab: (tab: LegendaryEventTab) => void
   lifecycle: LegendaryEventLifecycle["state"]
   isMobile: boolean
+  actions?: ReactNode
 }) {
   const { t } = useTranslation("legendaryEvents")
   // The strip shows the picked tab at once; the tab's content renders in a transition, so a tap
   // repaints before a heavy tab (Plan's upgrade impact, say) has rendered (web vitals plan item 7).
   const [shownTab, showTab] = useOptimistic(selectedTab)
   const scroller = useRef<HTMLDivElement>(null)
+  const strip = useRef<HTMLDivElement>(null)
+  useStickyHeightVar(strip, LE_TABS_HEIGHT_VAR, isMobile)
   // Keeps the selected tab in view when the strip is scrolled sideways, without scrolling the
   // page; again whenever the strip's size changes (web fonts landing, a rotation).
   useEffect(() => {
@@ -76,13 +88,15 @@ export function LegendaryEventTabs({
   return (
     <div
       className={cn(
-        "min-w-0 bg-background",
+        "flex min-w-0 items-center gap-2 bg-background",
         isMobile && "sticky top-(--mobile-sticky-top) z-20 -mx-4 px-4 py-1"
       )}
       data-sticky={isMobile ? "true" : undefined}
       data-testid="legendary-event-tabs"
+      ref={strip}
     >
       <Tabs
+        className="min-w-0 flex-1"
         onValueChange={(value) =>
           startTransition(() => {
             showTab(value as LegendaryEventTab)
@@ -107,6 +121,7 @@ export function LegendaryEventTabs({
           ))}
         </PageTabsList>
       </Tabs>
+      {actions === undefined ? null : <div className="shrink-0">{actions}</div>}
     </div>
   )
 }
@@ -129,13 +144,17 @@ export function LaneSelector({
   // The switches show a tap at once; the lane blocks follow in the selection's transition.
   const [shown, showLanes] = useOptimistic(lanes.shown)
   const labelId = useId()
+  const bar = useRef<HTMLDivElement>(null)
+  useStickyHeightVar(bar, LE_LANES_HEIGHT_VAR, isMobile)
   if (isMobile) {
-    // Sticks under the sticky tab strip, so the lane can be switched far down a long tab.
+    // Sticks under the sticky tab strip, at the strip's measured height (LE audit 4, E3), so the
+    // lane can be switched far down a long tab.
     return (
       <div
-        className="sticky top-[calc(var(--mobile-sticky-top)+2.875rem)] z-20 -mx-4 bg-background px-4 py-1"
+        className="sticky top-[calc(var(--mobile-sticky-top)+var(--le-tabs-h,3.625rem))] z-20 -mx-4 bg-background px-4 py-1"
         data-sticky="true"
         data-testid="legendary-event-lane-picker-bar"
+        ref={bar}
       >
         <ToggleGroup
           aria-label={t("tabs.laneLabel")}

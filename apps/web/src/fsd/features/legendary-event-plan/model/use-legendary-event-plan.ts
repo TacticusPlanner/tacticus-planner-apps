@@ -6,6 +6,8 @@ import {
   createLegendaryEventTeam,
   deleteLegendaryEventTeam,
   legendaryEventPlanQueries,
+  rememberTeamOrigin,
+  takeTeamOrigin,
   updateLegendaryEventTeam,
   updateLegendaryEventTeamOrder,
   usePlanWriteQueue,
@@ -18,6 +20,7 @@ import type {
   PlanMutationOutcome,
 } from "@/entities/legendary-event"
 import { useAnalyticsActions } from "@/shared/analytics"
+import type { LegendaryEventTeamOrigin } from "@/shared/analytics"
 
 import { estimateSnapshot } from "./depth-estimate-context"
 import type { DepthEstimateContext } from "./depth-estimate-context"
@@ -58,7 +61,8 @@ export function useLegendaryEventPlan({
   const teamAnalytics = (
     type: "legendary_event_team_edited" | "legendary_event_team_deleted",
     laneId: LegendaryEventLaneId,
-    team: Pick<TeamDraft, "memberUnitIds" | "objectiveIndexes">
+    team: Pick<TeamDraft, "memberUnitIds" | "objectiveIndexes">,
+    origin?: LegendaryEventTeamOrigin
   ) =>
     captureEvent({
       type,
@@ -66,6 +70,7 @@ export function useLegendaryEventPlan({
       laneId,
       memberCount: team.memberUnitIds.length,
       objectiveCount: team.objectiveIndexes.length,
+      ...(origin === undefined ? {} : { origin }),
     })
 
   /**
@@ -105,9 +110,11 @@ export function useLegendaryEventPlan({
     draft: TeamDraft,
     shown: DepthEstimateContext = noEstimateShown,
     origin: TeamOrigin = manualOrigin
-  ) =>
-    enqueue({
+  ) => {
+    let existing = new Set<string>()
+    return enqueue({
       send: async (base) => {
+        existing = new Set(base.teams.map((team) => team.id))
         // A full lane is refused by the API (legendaryEventTeamLimitReached); every entry point to
         // a new team (Add, a suggestion, a leaderboard unit) lands here, so the guard is checked
         // once against the confirmed plan and the request is not sent. The queue toasts it.
@@ -117,7 +124,10 @@ export function useLegendaryEventPlan({
           teamCreateRequest(laneId, draft, run, base.revision)
         )
       },
-      onSaved: () => {
+      onSaved: (plan) => {
+        // Remembered so deleting the team later can say how it was made (LE audit 4, X1).
+        const created = plan.teams.find((entry) => !existing.has(entry.id))
+        if (created) rememberTeamOrigin(eventId, created.id, origin.source)
         captureEvent({
           type: "legendary_event_team_created",
           eventId,
@@ -130,6 +140,7 @@ export function useLegendaryEventPlan({
         editorDepthAnalytics(laneId, null, draft.expectedBattleClears, shown)
       },
     })
+  }
 
   const updateTeam = (
     team: LegendaryEventTeam,
@@ -167,7 +178,12 @@ export function useLegendaryEventPlan({
       patch: (plan) => withoutTeam(plan, team.id),
       send: (base) => deleteLegendaryEventTeam(eventId, team.id, base.revision),
       onSaved: () => {
-        teamAnalytics("legendary_event_team_deleted", team.laneId, team)
+        teamAnalytics(
+          "legendary_event_team_deleted",
+          team.laneId,
+          team,
+          takeTeamOrigin(eventId, team.id)
+        )
         toast.success(t("teams.toasts.deleted", { name }))
       },
     })
@@ -237,6 +253,37 @@ export function useLegendaryEventPlan({
       })
     )
 
+  /** Puts back the current run's depth a token action changed (its Undo, or Clear marks on the
+   *  battle it marked): the stored depth before it, or null for the estimate. Not logged: it undoes
+   *  a logged change (LE audit 4, R4). */
+  const revertDepth = (team: LegendaryEventTeam, depth: number | null) =>
+    writeDepth(team, depth, () => {})
+
+  /** Sets a team's covered objectives (a Stop here on battle 1 drops the token's, and its Undo puts
+   *  them back; LE audit 4, R5). Members, name and depth stay. */
+  const setObjectives = (
+    team: LegendaryEventTeam,
+    objectiveIndexes: readonly number[]
+  ) =>
+    enqueue({
+      send: (base) => {
+        const stored = base.teams.find((entry) => entry.id === team.id) ?? team
+        return updateLegendaryEventTeam(
+          eventId,
+          team.id,
+          teamUpdateRequest(
+            {
+              ...draftOfTeam(stored, run),
+              objectiveIndexes: objectiveIndexes.toSorted((a, b) => a - b),
+            },
+            run,
+            base.revision,
+            stored
+          )
+        )
+      },
+    })
+
   /** Use estimate: clears the current run's manual depth so the estimate shows again. */
   const restoreEstimate = (team: LegendaryEventTeam, estimate: number) =>
     writeDepth(team, null, () =>
@@ -257,6 +304,8 @@ export function useLegendaryEventPlan({
     deleteTeam,
     reorderLane,
     setDepth,
+    revertDepth,
+    setObjectives,
     restoreEstimate,
   }
 }

@@ -87,6 +87,20 @@ export function upgradesVerdict(
     : { kind: "short", short: targetPoints - ceiling }
 }
 
+/** The "+N" a recommendation row shows: the first row counts from the plan's points without
+ *  upgrades on the teams it stores (the event page's figure, LE audit 4, N1), each later row from
+ *  the row before it, as the search found them. */
+export function shownGain(
+  recommendations: readonly { gain: number; ceilingAfter: number }[],
+  index: number,
+  baseCeiling: number | null
+): number {
+  const recommendation = recommendations[index]
+  if (!recommendation) return 0
+  if (index > 0 || baseCeiling === null) return recommendation.gain
+  return Math.max(0, recommendation.ceilingAfter - baseCeiling)
+}
+
 /** How a recommendation reads (spec: recommendations rank units up): the step it ends on ("Rank to
  *  Gold III", or Unlock alone), and what comes first: Unlock and the ascension the rank needs. */
 export interface RecommendationParts {

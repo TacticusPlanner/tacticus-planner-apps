@@ -96,7 +96,10 @@ One row directly under the header, three fixed slots, left to right:
   each tab owns its toolbar (Tier list: Heroes / Enemies, each with its own
   Find row). A control that scopes every tab (the event picker, the shop
   search that jumps to a day, the day on Daily Shops, the LE countdown and
-  "Plan this event") sits above the tabs instead.
+  "Plan this event") sits above the tabs instead. One exception on phones: a
+  page whose tab strip sticks may put "Plan this event" (as an `IconButton`)
+  and its "…" menu at the strip's end, so the first screen isn't spent on a
+  row of its own (the LE event page).
 
 ## 3. Which control for which option
 

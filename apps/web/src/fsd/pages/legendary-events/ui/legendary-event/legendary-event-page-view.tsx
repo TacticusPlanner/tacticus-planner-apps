@@ -40,6 +40,11 @@ import { CrossLaneLeaderboard } from "./overview/cross-lane-leaderboard"
 import { EventBoard } from "./overview/event-board"
 import { LaneSummary } from "./overview/lane-summary"
 import { LastRunCard } from "./overview/last-run-card"
+import { RunResultsCard } from "./overview/run-results-card"
+import {
+  rosterProgression,
+  runResults,
+} from "../../model/legendary-event/overview/run-results.view-model"
 import { ProgressSection } from "./progress/progress-section"
 import { CurrentRunStatus } from "./current-run-status"
 import { planGoalsNote } from "../../model/legendary-event/current-run-status.view-model"
@@ -47,6 +52,7 @@ import type { PlanWizardEntry } from "../plan-wizard/plan-wizard"
 import { RewardOutlook } from "./reward-outlook"
 import { RunStatusCard } from "./run-status-card"
 import { RunStatusLine } from "./run-status-line"
+import { RunSyncLine } from "./run-sync-line"
 import { hasShareImageContent } from "../../model/legendary-event/share/share-image.view-model"
 import { TeamEditorHost } from "./teams/team-editor-host"
 import { TeamsSection } from "./teams/teams-section"
@@ -142,8 +148,11 @@ function LegendaryEventPageBody({
       {/* The app header scrolls away on phones: the tab strip and lane picker stick on their own
           (LE audit 3 G1). */}
       {isMobile ? <span data-compact-mobile-header="" hidden /> : null}
-      <ActionRow {...props} />
+      {/* On phones the plan button and "…" sit at the end of the tab strip, so the run tab's first
+          screen reaches Next token (LE audit 4, R1). */}
+      {isMobile ? null : <ActionRow {...props} />}
       <LegendaryEventTabs
+        actions={isMobile ? <ActionRow {...props} compact /> : undefined}
         isMobile={isMobile}
         lifecycle={props.lifecycle.state}
         onSelectTab={props.onSelectTab}
@@ -151,6 +160,11 @@ function LegendaryEventPageBody({
       />
       {selectedTab === "overview" ? (
         <TabPanel tab="overview">
+          <RunResultsLead
+            {...props}
+            eventProjects={eventProjects}
+            planHref={canPlan ? planHref("overview") : undefined}
+          />
           <RunStatusCard
             {...props}
             current={(runStatus) => (
@@ -272,6 +286,9 @@ function LegendaryEventPageBody({
                     : undefined
                 }
                 eventId={props.event.id}
+                // While the plan's upgrade goals are open, each run also shows its figures with
+                // them done (LE audit 4, N4).
+                goalsView={goalsNote ? tokens.goalsView : undefined}
                 isMobile={isMobile}
                 onOpenTeams={tokens.onOpenTeams}
                 view={tokens.view}
@@ -322,7 +339,6 @@ function LegendaryEventPageBody({
       ) : null}
       {selectedTab === "run" ? (
         <TabPanel tab="run">
-          {laneSelector}
           <NextTokenCard
             chipOf={chipOf}
             event={props.event}
@@ -335,6 +351,12 @@ function LegendaryEventPageBody({
             onOpenTeams={tokens.onOpenTeams}
             missionsInput={missionsInput}
             onViewPlan={props.onViewPlan}
+            syncStatus={
+              props.runInputs.enabled &&
+              props.lifecycle.state !== "archived" ? (
+                <RunSyncLine />
+              ) : undefined
+            }
             view={tokens.view}
           />
           <RunStatusLine
@@ -345,8 +367,22 @@ function LegendaryEventPageBody({
             runInputs={props.runInputs}
             runStatus={props.runStatus}
           />
+          {/* Last run sits above Synced progress: after a run it is what the tab is for (LE audit 4,
+              A1). */}
+          <LastRunCard
+            isMobile={isMobile}
+            lastRun={props.lastRun.state}
+            schedule={props.event}
+            loadMore={props.lastRun.loadMore}
+            onEarlierEntryToggled={props.lastRun.onEarlierEntryToggled}
+            onEarlierExpanded={props.lastRun.onEarlierExpanded}
+            onViewed={props.lastRun.onViewed}
+          />
           <ProgressSection
             event={props.event}
+            // The lane selection only filters this section on the run tab, so it sits (and sticks)
+            // inside it, not over Next token (LE audit 4, R2).
+            laneSelector={laneSelector}
             laneIds={shown}
             layout={isMobile ? "rows" : "grid"}
             marks={props.marks}
@@ -359,23 +395,52 @@ function LegendaryEventPageBody({
                 : undefined
             }
           />
-          <LastRunCard
-            isMobile={isMobile}
-            lastRun={props.lastRun.state}
-            loadMore={props.lastRun.loadMore}
-            onEarlierEntryToggled={props.lastRun.onEarlierEntryToggled}
-            onEarlierExpanded={props.lastRun.onEarlierExpanded}
-            onViewed={props.lastRun.onViewed}
-          />
         </TabPanel>
       ) : null}
       <TeamEditorHost
         event={props.event}
         launcher={props.teamEditor}
         onlyUnlocked={props.leaderboard.onlyUnlocked}
+        potentials={props.potentials}
         teams={props.teams}
       />
     </div>
+  )
+}
+
+/** For a few days after a run the Overview leads with its results (LE audit 4, A1). */
+function RunResultsLead({
+  eventProjects,
+  planHref,
+  ...props
+}: LegendaryEventPageViewModel & {
+  eventProjects: ReturnType<typeof useEventProjects>
+  planHref: string | undefined
+}) {
+  const results = runResults({
+    previous:
+      props.lastRun.state.kind === "ready"
+        ? props.lastRun.state.previous
+        : null,
+    currentRun: props.runInputs.runs.currentRun,
+    nextRun: props.runInputs.runs.nextRun,
+    targets:
+      eventProjects.status === "ready"
+        ? eventProjects.projects.flatMap(({ project }) =>
+            project.target ? [project.target] : []
+          )
+        : [],
+    nowMs: props.nowMs,
+  })
+  if (!results) return null
+  return (
+    <RunResultsCard
+      onSeeDetails={() => props.onSelectTab("run")}
+      planHref={planHref}
+      progression={rosterProgression(props.eventBoard.roster, props.event.id)}
+      results={results}
+      schedule={props.event}
+    />
   )
 }
 
@@ -407,11 +472,15 @@ function PlanEmptyState({ planHref }: { planHref: string | undefined }) {
 /** The one row above the tabs (audit E1): the plan wizard button and the "More actions" menu
  *  (Share image, projects) at the right. The estimates note sits at the end of the tab strip (LE
  *  audit 2, E4). */
-function ActionRow(props: LegendaryEventPageViewModel) {
+function ActionRow({
+  compact = false,
+  ...props
+}: LegendaryEventPageViewModel & { compact?: boolean }) {
   const teams = props.teams.state
   return (
     <div className="flex items-center justify-end gap-2">
       <LegendaryEventPlanEntry
+        compact={compact}
         eventId={props.event.id}
         share={
           hasShareImageContent(props.progressGrid, teams)

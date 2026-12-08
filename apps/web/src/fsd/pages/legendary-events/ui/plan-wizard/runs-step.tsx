@@ -59,6 +59,17 @@ export function RunsStep({
         eventId={event.id}
         headlineRun={draft.horizon}
         isMobile={isMobile}
+        // One verdict in the summary's unit, and leftovers only through the target run (LE audit
+        // 4, N5).
+        leftoverThrough={draft.horizon}
+        target={
+          draft.chosenTarget?.kind === "points"
+            ? {
+                step: draft.chosenTarget.step,
+                points: draft.chosenTarget.points,
+              }
+            : undefined
+        }
         onOpenTeams={(laneId) => onOpenTeams(laneId)}
         openPreference={RUN_FORECAST_OPEN_KEY}
         trackExpand={false}

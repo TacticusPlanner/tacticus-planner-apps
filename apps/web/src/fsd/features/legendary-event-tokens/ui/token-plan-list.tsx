@@ -14,7 +14,10 @@ import { CollapsibleSection } from "@/shared/ui"
 import { storedPreference, useStoredFlag, numberFormat } from "@/shared/lib"
 import type { StoredPreference } from "@/shared/lib"
 
-import { hasFoldedBattleRuns } from "../lib/token-battle-runs"
+import {
+  hasFoldedBattleRuns,
+  hasMultiRowGroups,
+} from "../lib/token-battle-runs"
 import type { LaneFullClear, TokenPlanView } from "../lib/token-plan-view"
 import { useMissionsOrder } from "../model/token-plan-order"
 import { RunMissionsSummary, TokenPlanOrderSwitch } from "./mission-order-view"
@@ -81,7 +84,10 @@ export function TokenPlanList({
         ...(view.byRun.overflow ? [view.byRun.overflow] : []),
       ]
     : [{ start: 0, count: plan.tokens.length }]
-  const canExpandRuns = hasFoldedBattleRuns(plan.tokens, slices)
+  // On a phone a team playing several rows starts as one line (LE audit 4, W5).
+  const canExpandRuns =
+    hasFoldedBattleRuns(plan.tokens, slices) ||
+    (isMobile && hasMultiRowGroups(plan.tokens, slices))
 
   const toggle = () => {
     if (!open && trackExpand) {

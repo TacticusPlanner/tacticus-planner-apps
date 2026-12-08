@@ -17,7 +17,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
 import { useObjectiveLabel } from "@/entities/legendary-event"
-import { DetailsSheet, ObjectiveIcon } from "@/shared/ui"
+import { DetailsSheet, HintTrigger, ObjectiveIcon } from "@/shared/ui"
 import type {
   LegendaryEventLane,
   PotentialCellState,
@@ -38,7 +38,8 @@ const STATES: readonly PotentialCellState[] = [
 /** Filled, outlined, hatched, dashed, empty (design D3): the states never rely on colour alone. */
 const CELL_CLASS: Record<PotentialCellState, string> = {
   cleared: "bg-(--event-legendary)",
-  teams: "border-2 border-(--event-legendary) bg-background",
+  // Another hue as well as an outline, so it doesn't read as Cleared (LE audit 4, W6).
+  teams: "border-2 border-(--chart-2) bg-(--chart-2)/15",
   roster:
     "border border-(--event-legendary)/60 bg-[repeating-linear-gradient(135deg,var(--event-legendary)_0_1.5px,transparent_1.5px_4px)]",
   goals: "border border-dashed border-(--chart-3) bg-(--chart-3)/30",
@@ -84,16 +85,47 @@ export function RosterPotentialMap({
     )
   }
   return (
-    <div className="flex min-w-0 flex-col gap-2" data-testid="roster-potential">
+    <div
+      className="@container/map flex min-w-0 flex-col gap-2"
+      data-testid="roster-potential"
+    >
       <PotentialSummary lane={lane} view={view} />
       <div className="flex min-w-0 gap-1">
-        <div aria-hidden className="flex shrink-0 flex-col gap-px pt-0">
-          {columns.map((column, row) => (
-            <span className="flex h-3.5 items-center" key={row}>
-              <ObjectiveIcon className="size-icon-sm" icon={column.icon} />
-            </span>
-          ))}
-        </div>
+        {/* The rows' objectives, named in one hint that works on touch and keyboard too (LE
+            audit 4, W6; ui-style-guide rule 8); the columns' labels already say every row. */}
+        <HintTrigger
+          className="shrink-0 self-start"
+          data-testid="roster-potential-rows"
+          hint={
+            <ul className="flex flex-col gap-1">
+              {columns.map((column, row) => (
+                <li
+                  className="flex items-center gap-2"
+                  data-label={column.label}
+                  key={row}
+                >
+                  <ObjectiveIcon icon={column.icon} />
+                  {column.label}
+                </li>
+              ))}
+            </ul>
+          }
+          label={t("laneOverview.potential.rowsLabel", {
+            objectives: columns.map((column) => column.label).join(", "),
+          })}
+        >
+          <span aria-hidden className="flex flex-col gap-px">
+            {columns.map((column, row) => (
+              <span
+                className="flex h-3.5 items-center"
+                data-label={column.label}
+                key={row}
+              >
+                <ObjectiveIcon className="size-icon-sm" icon={column.icon} />
+              </span>
+            ))}
+          </span>
+        </HintTrigger>
         {isMobile ? (
           // Columns are 17px wide on a phone, too narrow to tap one by one (LE audit 2, X5): the
           // whole map is one button that opens every battle in a content-height bottom sheet
@@ -239,7 +271,7 @@ function PotentialBattlesTable({
   )
 }
 
-/** One battle's column: a cell per row, then its number (every third on a phone). */
+/** One battle's column: a cell per row, then its number (every third while narrow). */
 function PotentialColumn({
   cells,
   battle,
@@ -259,11 +291,21 @@ function PotentialColumn({
           key={row}
         />
       ))}
+      {/* Every third battle's number while the columns are narrow, so two-digit numbers don't
+          run together (LE audit 4, W6); all of them once the map is wide. */}
       <span
         aria-hidden
-        className="text-center text-xs/3 text-muted-foreground tabular-nums"
+        className={cn(
+          "text-center text-xs/3 text-muted-foreground tabular-nums",
+          battle % 3 === 0
+            ? null
+            : isMobile
+              ? "invisible"
+              : "invisible @2xl/map:visible"
+        )}
+        data-labelled={battle % 3 === 0}
       >
-        {!isMobile || battle % 3 === 0 ? battle + 1 : " "}
+        {battle + 1}
       </span>
     </span>
   )

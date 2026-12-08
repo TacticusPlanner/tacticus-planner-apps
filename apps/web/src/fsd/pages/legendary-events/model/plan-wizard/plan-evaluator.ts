@@ -7,7 +7,12 @@ import type {
 import { ceilingOf, draftTokenView } from "./plan-ceiling"
 import { planRuns, projectedRosters, rosterKey } from "./plan-inputs"
 import type { ChosenUpgrade, PlanEconomy, PlanInputs } from "./plan-inputs"
-import { generateLaneTeams, memberKey, storedDrafts } from "./plan-teams"
+import {
+  generateLaneTeams,
+  memberKey,
+  onSyncedRoster,
+  storedDrafts,
+} from "./plan-teams"
 import type { DraftTeam } from "./plan-teams"
 import { required } from "@/shared/lib"
 
@@ -124,6 +129,34 @@ export function createPlanEvaluator(
     }
   }
   return { evaluate }
+}
+
+/**
+ * The plan's points without its upgrades, as the event page will read them (LE audit 4, N1): the
+ * teams the plan stores (`teams`, the ticked evaluation's), each on the synced roster, with no team
+ * generated or swapped. Generating teams for today's roster instead can find a five the plan never
+ * stores (Lysander: Beta battle 14, 112 points), so the wizard's "now" read 16,468 where the event
+ * page reads 16,356.
+ */
+export function storedTeamsCeiling(
+  inputs: PlanInputs,
+  economy: PlanEconomy,
+  teams: readonly DraftTeam[],
+  horizon?: LegendaryEventRun
+): number | null {
+  const runs = planRuns(inputs.resolution)
+  const synced = teams.map((team) =>
+    onSyncedRoster(
+      team,
+      runs,
+      required(
+        inputs.lanes.find((lane) => lane.laneId === team.laneId),
+        `lane ${team.laneId}`
+      ),
+      inputs
+    )
+  )
+  return ceilingOf(draftTokenView(inputs, synced, economy), horizon)
 }
 
 /** A kept team a generated set beats (spec: swap suggestions): removing it lets the lane add

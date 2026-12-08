@@ -21,6 +21,7 @@ import { useGoalLabels } from "@/features/legendary-event-goals"
 import { numberFormat } from "@/shared/lib"
 import { EntityIcon } from "@/shared/ui"
 
+import { stepAt } from "../../model/plan-wizard/plan-ceiling"
 import type { PlanWrites } from "../../model/plan-wizard/plan-create"
 import { teamNameSaysLane } from "../../model/plan-wizard/review-step.model"
 import { runAssumptions } from "../../model/plan-wizard/target-step.model"
@@ -64,6 +65,10 @@ export function ReviewStep({
   const nameId = useId()
   const { chosenTarget, evaluation } = draft
   const ceiling = evaluation.ceiling ?? 0
+  // The plan's points with today's roster (the event page's figure until the upgrades are done).
+  const base = draft.baseCeiling ?? ceiling
+  const upgradesCounted = ceiling > base
+  const todayStep = stepAt(draft.targets, base)
   const lastRun = draft.horizon
   const nameOf = draft.inputs.nameOf
   const displayName = useTeamDisplayName()
@@ -255,29 +260,54 @@ export function ReviewStep({
       </div>
 
       {chosenTarget?.kind === "points" ? (
-        <p className="font-medium" data-testid="plan-wizard-final-verdict">
-          {ceiling >= chosenTarget.points
-            ? t("planWizard.review.final", {
-                run: lastRun,
-                step: t(`outlook.steps.${chosenTarget.step}`),
-                points: number.format(ceiling - chosenTarget.points),
-              })
-            : t("planWizard.review.finalShort", {
-                run: lastRun,
-                step: t(`outlook.steps.${chosenTarget.step}`),
-                points: number.format(chosenTarget.points - ceiling),
-              })}
-        </p>
-      ) : null}
-      {chosenTarget?.kind === "points" && writes.goals.length > 0 ? (
-        // The verdict counts the goals as done; the event page counts the synced roster until
-        // they are, so its figures start lower (LE audit 2, W1).
-        <p
-          className="-mt-3 text-sm text-muted-foreground"
-          data-testid="plan-wizard-final-goals-caveat"
-        >
-          {t("planWizard.review.goalsCaveat", { count: writes.goals.length })}
-        </p>
+        <div className="flex flex-col gap-1" data-testid="plan-wizard-final">
+          <p className="font-medium" data-testid="plan-wizard-final-verdict">
+            {ceiling >= chosenTarget.points
+              ? t(
+                  upgradesCounted
+                    ? "planWizard.review.finalOnceDone"
+                    : "planWizard.review.final",
+                  {
+                    run: lastRun,
+                    step: t(`outlook.steps.${chosenTarget.step}`),
+                    points: number.format(ceiling - chosenTarget.points),
+                  }
+                )
+              : t("planWizard.review.finalShort", {
+                  run: lastRun,
+                  step: t(`outlook.steps.${chosenTarget.step}`),
+                  points: number.format(chosenTarget.points - ceiling),
+                })}
+          </p>
+          {upgradesCounted ? (
+            // Both outcomes lead (LE audit 4, N2): the event page shows today's roster until the
+            // counted upgrades are done, so the second line is what it says right after Create.
+            <p className="font-medium" data-testid="plan-wizard-final-today">
+              {todayStep === null
+                ? t("planWizard.review.todayNone", {
+                    points: number.format(base),
+                  })
+                : t("planWizard.review.today", {
+                    step: t(`outlook.steps.${todayStep}`),
+                    points: number.format(base),
+                  })}
+            </p>
+          ) : null}
+          {upgradesCounted ? (
+            // Shown while any counted upgrade is not done, also on Refine plan once its goals
+            // exist (LE audit 4, N3).
+            <p
+              className="text-sm text-muted-foreground"
+              data-testid="plan-wizard-final-goals-caveat"
+            >
+              {writes.goals.length > 0
+                ? t("planWizard.review.goalsCaveat", {
+                    count: writes.goals.length,
+                  })
+                : t("planWizard.review.upgradesCaveat")}
+            </p>
+          ) : null}
+        </div>
       ) : null}
 
       {exploring ? (

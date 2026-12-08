@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Tabs } from "@workspace/ui/components/tabs"
 
+import { IN_PAGE_NAVIGATION } from "@/shared/lib"
 import {
   EmptyState,
   LocalReadFailure,
@@ -48,7 +49,10 @@ export function ItemsPage() {
     <div className="flex flex-col gap-4" data-testid="items-page">
       <Tabs
         onValueChange={(next) => {
-          if (isItemsTab(next)) void navigate(`${ITEMS_PATH}/${next}`)
+          if (isItemsTab(next))
+            void navigate(`${ITEMS_PATH}/${next}`, {
+              state: IN_PAGE_NAVIGATION,
+            })
         }}
         value={tab}
       >

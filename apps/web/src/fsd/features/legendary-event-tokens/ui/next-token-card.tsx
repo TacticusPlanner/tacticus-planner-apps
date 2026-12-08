@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react"
 import type { ReactNode } from "react"
 import type { TFunction } from "i18next"
 import { useTranslation } from "react-i18next"
@@ -16,6 +17,7 @@ import type {
 import { gainsFromProgress } from "../lib/mission-gains"
 import type { MissionGain } from "../lib/mission-gains"
 import type { TokenMissionStep } from "../lib/mission-order"
+import { groupUpNext } from "../lib/token-groups"
 import type { NextTokenChoice, PlannedToken } from "../lib/token-plan"
 import {
   missionsNextToken,
@@ -36,13 +38,18 @@ import { UpNextTable } from "./up-next-table"
 import { hasNode, numberFormat } from "@/shared/lib"
 import { EmptyState, PageSection } from "@/shared/ui"
 
+/** How many rows Up next lists (a row may hold several of one team's tokens). */
+const UP_NEXT_ROWS = 5
+
 export type MarkTokenHandler = (
   laneId: LegendaryEventLaneId,
   battleIndex: number,
   objectiveIds: number[],
   status: LegendaryEventAnnotationStatus,
-  /** The token's team: it fell short, so its depth drops to the battles before this one. */
-  teamId: string
+  /** The token's team: what it can't clear is up to the handler (`tokenMarkOutcome`). */
+  teamId: string,
+  /** The team's shown name, for the message saying what the action did. */
+  teamName: string
 ) => void
 
 /** Try another team: ends a team before `battleIndex` (its depth becomes the battles before it) without
@@ -50,7 +57,8 @@ export type MarkTokenHandler = (
 export type StopTeamHandler = (
   laneId: LegendaryEventLaneId,
   battleIndex: number,
-  teamId: string
+  teamId: string,
+  teamName: string
 ) => void
 
 /** The card showed a playable Next token (analytics remember it to see whether sync clears it). */
@@ -85,6 +93,7 @@ export function NextTokenCard({
   onOpenTeams,
   onViewPlan,
   missionsInput,
+  syncStatus,
   chipOf = unknownChip,
 }: {
   eventId: string
@@ -104,12 +113,19 @@ export function NextTokenCard({
   onViewPlan?: () => void
   /** The run's mission ticks, shown in Missions order (the plan feature's quick input). */
   missionsInput?: ReactNode
+  /** The last sync and Sync now, under the heading (LE audit 4, R3). */
+  syncStatus?: ReactNode
   /** A unit's chip in the team popover (rank, rarity, abilities from the synced roster). */
   chipOf?: (unitId: string) => EventUnitChipData
 }) {
   const { t } = useTranslation("legendaryEvents")
   const [byMissions, setByMissions] = useMissionsOrder()
   useNextTokenShown(eventId, view)
+  const changed = useChangedFlag(
+    view.kind === "ready" && view.next
+      ? `${view.next.token.laneId}:${view.next.token.battleIndex}:${view.next.token.teamId}`
+      : null
+  )
   if (view.kind === "hidden") return null
   const canOrder = view.kind === "ready" && view.missionOrder !== null
   const ordered =
@@ -134,10 +150,20 @@ export function NextTokenCard({
           <span aria-hidden="true" className="h-9" />
         ) : undefined
       }
+      description={syncStatus}
       testId="legendary-event-next-token"
       title={t("tokenPlan.nextToken.title")}
     >
-      <Card className="py-4">
+      {/* A ring for a moment when the next token changes (a sync or a mark moved it), so the new
+          battle doesn't pass unnoticed (LE audit 4, R3). */}
+      <Card
+        className={cn(
+          "py-4 transition-shadow duration-500",
+          changed && "ring-2 ring-primary"
+        )}
+        data-changed={changed ? "true" : undefined}
+        data-testid="next-token-card"
+      >
         <CardContent>
           {view.kind === "loading" ? (
             <div data-testid="next-token-loading">
@@ -231,6 +257,28 @@ export function NextTokenCard({
       </Card>
     </PageSection>
   )
+}
+
+/** How long the card is ringed after its token changes. */
+const CHANGED_MS = 2500
+
+/** True for a moment after `key` changes from one non-null value to another. */
+function useChangedFlag(key: string | null) {
+  const [previous, setPrevious] = useState(key)
+  // Counts the changes, so a second change while ringed restarts the timer.
+  const [change, setChange] = useState<number | null>(null)
+  if (key !== previous) {
+    setPrevious(key)
+    if (previous !== null && key !== null) {
+      setChange((count) => (count ?? 0) + 1)
+    }
+  }
+  useEffect(() => {
+    if (change === null) return
+    const timer = setTimeout(() => setChange(null), CHANGED_MS)
+    return () => clearTimeout(timer)
+  }, [change])
+  return change !== null
 }
 
 function TokenView({
@@ -408,11 +456,10 @@ function UpNext({
   onViewPlan: (() => void) | undefined
 }) {
   const { t } = useTranslation("legendaryEvents")
-  const upcoming = upNextTokens(
-    { tokens },
-    { index: nextIndex },
-    undefined,
-    runEnd
+  const upcoming = groupUpNext(
+    upNextTokens({ tokens }, { index: nextIndex }, tokens.length, runEnd),
+    UP_NEXT_ROWS,
+    steps !== undefined
   )
   if (upcoming.length === 0) return null
   return (
@@ -436,16 +483,16 @@ function UpNext({
             type="button"
             variant="link"
           >
-            {t("tokenPlan.nextToken.viewPlan", {
-              count: total,
-            })}
+            {runEnd === null
+              ? t("tokenPlan.nextToken.viewPlan", { count: total })
+              : t("tokenPlan.nextToken.viewRunPlan", { count: runEnd })}
           </Button>
         ) : null}
       </div>
       <UpNextTable
         chipOf={chipOf}
         depthByTeam={view.depthByTeam}
-        entries={upcoming}
+        groups={upcoming}
         event={event}
         isMobile={isMobile}
         membersByTeam={view.membersByTeam}

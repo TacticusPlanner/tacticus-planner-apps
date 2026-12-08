@@ -16,35 +16,69 @@ export function tokenMarkIds(
     : clearedIds.filter((id) => id === 0)
 }
 
-/** What a Next token card action does once the token's team fell short. */
+/** What a Next token card action does (LE audit 4, R4 and R5). */
 export interface TokenMarkOutcome {
-  /** The team's new manual depth for the current run: the battles before the one it failed. Null
-   *  on battle 1, since a depth is at least 1. */
+  /** The team's new manual depth for the current run (the battles before the one it can't clear),
+   *  or null to leave its depth alone. */
   depth: number | null
-  /** Mark the token's cells too: no other team of the lane reaches the battle, so nobody will. */
+  /** The team's objective indexes (0-based) it drops: it can't clear them on the lane's first
+   *  battle, so it won't later either. */
+  dropObjectives: number[]
+  /** Mark the token's cells: a Maybe clear always does; a Stop here only when no other team of the
+   *  lane reaches the battle, so nobody will play them. */
   markCells: boolean
 }
 
 /**
- * A Maybe clear / Stop here on a token means its team can't clear that battle, not that
- * nobody can: the team's depth becomes manual at the battles before it (battle number − 1), and the
- * cells are marked only when no other team of the lane reaches the battle. Otherwise the plan moves
- * the battle to that team.
+ * What a token action does. Maybe clear ("might clear with a retry") only marks the token's cells:
+ * the plan keeps the battle but suggests safer ones first, and Clear marks undoes it fully. It never
+ * touches the team's depth (it used to cap it for good, R4). Stop here ("no chance with this team")
+ * ends the team before this battle: its depth becomes the battles before it. On battle 1, where no
+ * depth fits, the team drops the objectives the token was for, so the plan doesn't send it to the
+ * next battle for the same objectives (R5); a defeat-all-only token there is marked. Cells are marked
+ * only when no other team of the lane reaches the battle (or covers the dropped objective).
  */
 export function tokenMarkOutcome(input: {
+  status: LegendaryEventAnnotationStatus
   teamId: string
   laneId: string
   battleIndex: number
-  teams: readonly { id: string; laneId: string }[]
+  /** The cells the token clears (0 defeat-all, k objective index k − 1). */
+  clearedIds: readonly number[]
+  teams: readonly {
+    id: string
+    laneId: string
+    objectiveIndexes?: readonly number[]
+  }[]
   /** A team's depth this run (manual, else the estimate); null when it has none. */
   depthOf: (teamId: string) => number | null
 }): TokenMarkOutcome {
-  const otherReaches = input.teams.some(
+  if (input.status === "maybeClear") {
+    return { depth: null, dropObjectives: [], markCells: true }
+  }
+  const others = input.teams.filter(
     (team) =>
       team.id !== input.teamId &&
       team.laneId === input.laneId &&
       (input.depthOf(team.id) ?? 0) > input.battleIndex
   )
-  if (input.battleIndex < 1) return { depth: null, markCells: true }
-  return { depth: input.battleIndex, markCells: !otherReaches }
+  if (input.battleIndex >= 1) {
+    return {
+      depth: input.battleIndex,
+      dropObjectives: [],
+      markCells: others.length === 0,
+    }
+  }
+  const own = input.teams.find((team) => team.id === input.teamId)
+  const dropObjectives = input.clearedIds
+    .filter((id) => id > 0)
+    .map((id) => id - 1)
+    .filter((index) => own?.objectiveIndexes?.includes(index) ?? false)
+  if (dropObjectives.length === 0) {
+    return { depth: null, dropObjectives: [], markCells: true }
+  }
+  const covered = others.some((team) =>
+    dropObjectives.some((index) => team.objectiveIndexes?.includes(index))
+  )
+  return { depth: null, dropObjectives, markCells: !covered }
 }

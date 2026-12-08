@@ -114,7 +114,7 @@
       "now": "Now",
       "planned": "Planned"
     },
-    "nowHint": "The reward outlook reads this run from your synced progress, so these inputs count from the next run on.",
+    "nowHint": "Missions aren't synced: tick each one here as you finish it, and the Next token stops suggesting it. This run's points, currency and chests come from your sync.",
     "doneHint": "This run is over: your synced progress already counts its missions and packs.",
     "missionsNotSynced": "Missions aren't synced from the game. Tick them here as you finish them.",
     "regularMissions": "Regular missions",
@@ -286,7 +286,8 @@
         "goals": "With planned goals",
         "out": "Out of reach"
       },
-      "showBattles": "Roster potential: show every battle"
+      "showBattles": "Roster potential: show every battle",
+      "rowsLabel": "Rows: {{objectives}}"
     },
     "viewBattles_one": "{{lane}}: open the battle info for its {{count}} battle",
     "viewBattles_other": "{{lane}}: open the battle info for its {{count}} battles"
@@ -825,7 +826,7 @@
       "clear": {
         "sure": "Safe clear",
         "likely": "Likely clear",
-        "likelySure": "Likely clear (safe up to battle {{sure}})"
+        "likelySure": "Above your safe depth ({{sure}}): may need a retry"
       },
       "members": "Members",
       "objectives": "Clears",
@@ -876,7 +877,21 @@
         "allCleared": "Nothing left to play",
         "noTeams": "No token plan yet",
         "waiting": "No token to play yet"
-      }
+      },
+      "syncNow": "Sync now",
+      "toasts": {
+        "depth": "{{team}} now plays up to battle {{depth}} this run",
+        "objectives_one": "{{team}} no longer plays this objective",
+        "objectives_other": "{{team}} no longer plays these {{count}} objectives",
+        "maybe": "Marked {{lane}} battle {{battle}} Maybe clear: safer battles come first",
+        "stopHere": "Marked {{lane}} battle {{battle}} Stop here",
+        "undo": "Undo"
+      },
+      "battles": "{{lane}} · Battles {{from}}–{{to}}",
+      "tokens_one": "{{count}} token",
+      "tokens_other": "{{count}} tokens",
+      "viewRunPlan_one": "View this run's {{count}} planned token",
+      "viewRunPlan_other": "View this run's {{count}} planned tokens"
     },
     "plan": {
       "title": "Token plan",
@@ -965,7 +980,8 @@
         "tokens": "Tokens used of the run's supply",
         "points": "Points at the end of the run",
         "chests": "Chests claimed",
-        "shards": "Shards at the end of the run"
+        "shards": "Shards at the end of the run",
+        "currency": "Currency left at the end of the run"
       },
       "split": "{{free}} free + {{ad}} ad",
       "splitBonus": "{{free}} free + {{ad}} ad + {{bonus}} bonus delivery",
@@ -977,7 +993,16 @@
       "gainPoints": "+{{points}} points",
       "gainCurrency": "+{{earned}} currency earned · {{currency}} left after chests",
       "gainChests_one": "+{{chests}} chest",
-      "gainChests_other": "+{{chests}} chests"
+      "gainChests_other": "+{{chests}} chests",
+      "summaryShort": {
+        "tokens": "tokens",
+        "points": "points",
+        "chests": "chests",
+        "shards": "shards"
+      },
+      "headerTarget": "By the end of run {{run}}: {{step}} reached · {{points}} points spare",
+      "headerTargetShort": "By the end of run {{run}}: {{step}} is {{points}} points short",
+      "withGoalsLead": "Once goals are done:"
     },
     "closeGap": {
       "title": "Close the gap: +{{points}} points for {{step}}",
@@ -1246,10 +1271,9 @@
       "horizon": "Reach it by the end of",
       "horizonRun": "Run {{run}}",
       "horizonNote": "Plan one run at a time: priorities can change a lot before the later runs.",
-      "runEnds": "Run {{run}} ends {{date}}",
+      "runEnds": "Run {{run}}: last day {{date}}",
       "runEndsGuessed": "Run {{run}} ends maybe around {{date}} (guessed from past runs)",
       "runDatesUnknown": "Run {{run}}'s dates are not known yet",
-      "shards": "{{name}} has {{shards}} shards",
       "points": "{{points}} points",
       "unreachable": "Not reachable by the end of this run",
       "verdicts": {
@@ -1270,7 +1294,9 @@
         "short": "{{points}} short",
         "spareWithUpgrades": "{{points}} spare with every recommended upgrade",
         "shortWithUpgrades": "{{points}} short with upgrades"
-      }
+      },
+      "now": "{{name}}: <stars/> · {{points}} points",
+      "nowLocked": "{{name}}: not unlocked · {{shards}} shards · {{points}} points"
     },
     "banner": "{{step}} looks out of reach: {{best}}",
     "bannerLink": "Change target",
@@ -1324,7 +1350,9 @@
         "verdictShort": "Once these upgrades are done: {{points}} points short",
         "ready_one": "The selected upgrades are all ready about {{date}}, after {{count}} day of farming.",
         "ready_other": "The selected upgrades are all ready about {{date}}, after {{count}} days of farming."
-      }
+      },
+      "onslaughtSummary_one": "Mythic-star upgrades left out for {{count}} alliance",
+      "onslaughtSummary_other": "Mythic-star upgrades left out for {{count}} alliances"
     },
     "teams": {
       "yours": "Yours",
@@ -1347,7 +1375,9 @@
       "keep_one": "Keep my team",
       "keep_other": "Keep my teams",
       "replace_one": "Replace with generated",
-      "replace_other": "Replace with generated"
+      "replace_other": "Replace with generated",
+      "objectivesMore": "+{{count}}",
+      "objectivesCovered": "Covers {{objectives}}"
     },
     "runs": {
       "description": "Missions and paid options change the points you can reach, so the verdicts below follow them. Saved with the plan when you press Create."
@@ -1382,7 +1412,11 @@
       "updateTeamNamed": "Update {{name}}",
       "createTeamNamed": "Create {{name}}",
       "goalsCaveat_one": "This counts the goal above as done. Until it is, the event page counts your synced roster, so its figures start lower.",
-      "goalsCaveat_other": "This counts the {{count}} goals above as done. Until they are, the event page counts your synced roster, so its figures start lower."
+      "goalsCaveat_other": "This counts the {{count}} goals above as done. Until they are, the event page counts your synced roster, so its figures start lower.",
+      "finalOnceDone": "Once the upgrades are done, by the end of run {{run}}: {{step}} reached · {{points}} points spare",
+      "today": "With today's roster: {{step}} · {{points}} points",
+      "todayNone": "With today's roster: no new step · {{points}} points",
+      "upgradesCaveat": "This counts the upgrades you kept as done. Until they are, the event page counts your synced roster, so its figures start lower."
     },
     "toast": {
       "created": "Plan created: {{goals}}, {{teams}}",
@@ -1418,7 +1452,8 @@
       "run": "Run {{run}}: {{missions}} of {{of}} missions",
       "bundle": "bundle",
       "paidOn": "paid options on"
-    }
+    },
+    "done": "Done"
   },
   "runDates": {
     "window": "{{start}} – {{end}}",
@@ -1487,5 +1522,13 @@
       "diamond": "Diamond",
       "adamantine": "Adamantine"
     }
+  },
+  "results": {
+    "title": "Run {{run}} results",
+    "targetReached": "Planned {{target}} points: reached, {{gap}} to spare",
+    "targetShort": "Planned {{target}} points: {{gap}} short",
+    "stars": "Now at <stars/>",
+    "planNext": "Plan run {{run}}",
+    "details": "See each lane"
   }
 }
