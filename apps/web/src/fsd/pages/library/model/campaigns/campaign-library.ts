@@ -34,6 +34,8 @@ export interface CampaignLibraryEntry {
   battles: CampaignBattleStorageModel[]
   /** The factions the campaign lets the player deploy (the same on every battle of a campaign). */
   alliesFactions: readonly string[]
+  /** The energy its battles cost (see `campaignEnergy`). */
+  energyCost: number | undefined
 }
 
 /** A battle's drop as its row shows it: the item it can drop, else its first reward that isn't gold. */
@@ -71,7 +73,7 @@ function campaignSlug(
 /** A campaign the catalog names, before its battles are attached: what navigation search lists. */
 export type CampaignListing = Omit<
   CampaignLibraryEntry,
-  "battles" | "alliesFactions"
+  "battles" | "alliesFactions" | "energyCost"
 >
 
 /**
@@ -134,6 +136,7 @@ export function buildCampaignLibrary(
         ...listing,
         battles: ordered,
         alliesFactions: ordered[0]?.alliesFactions ?? [],
+        energyCost: campaignEnergy(ordered),
       },
     ]
   })
@@ -153,6 +156,46 @@ export function battleNode(
   battle: Pick<CampaignBattleStorageModel, "nodeNumber" | "challenge">
 ): string {
   return `${battle.nodeNumber}${battle.challenge ? "B" : ""}`
+}
+
+/** How the game frames a battle's node on its campaign map. */
+export type BattleNodeKind =
+  "standard" | "boss" | "elite" | "eliteBoss" | "challenge"
+
+// The map types the game draws with its spiky elite ring.
+const ELITE_TYPES = new Set(["Elite", "EliteMirror", "Extremis"])
+
+/**
+ * A battle's node frame: a campaign event's challenge battle has its own (red) frame; otherwise an
+ * Elite, Mirror Elite or Extremis battle has the spiky elite ring and any other the round one, each
+ * with a boss's decoration (wings, laurels) when the game names a boss for it.
+ */
+export function battleNodeKind(
+  battle: Pick<CampaignBattleStorageModel, "type" | "challenge" | "boss">
+): BattleNodeKind {
+  if (battle.challenge) return "challenge"
+  const boss = Boolean(battle.boss)
+  if (ELITE_TYPES.has(battle.type)) return boss ? "eliteBoss" : "elite"
+  return boss ? "boss" : "standard"
+}
+
+/**
+ * The energy a campaign's battles cost: the cost most of them share (every battle of a campaign
+ * costs the same, except the tutorial battles that open Indomitus). A battle that costs something
+ * else shows its own cost.
+ */
+export function campaignEnergy(
+  battles: readonly Pick<CampaignBattleStorageModel, "energyCost">[]
+): number | undefined {
+  const counts = new Map<number, number>()
+  for (const { energyCost } of battles) {
+    counts.set(energyCost, (counts.get(energyCost) ?? 0) + 1)
+  }
+  let best: { cost: number; count: number } | undefined
+  for (const [cost, count] of counts) {
+    if (!best || count > best.count) best = { cost, count }
+  }
+  return best?.cost
 }
 
 /** What a battle drops (see `CampaignBattleDrop`), or undefined for a battle that gives only gold. */

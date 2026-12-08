@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
-import { energyIcon, powerIcon } from "@workspace/game-catalog"
+import { deploySlotsIcon, energyIcon, powerIcon } from "@workspace/game-catalog"
 import type { CampaignBattleStorageModel } from "@workspace/game-catalog"
-import { UsersIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 import { toById, useCatalogDataset } from "@/shared/local-data"
 import {
@@ -54,12 +54,25 @@ const BATTLE_DIALOG_NAMESPACES = [
  * location matches what they were filtering for. A centered dialog on desktop; on a phone a
  * content-height details sheet (ui-style-guide rule 8), since the battle rarely fills the screen.
  */
+/** Previous / Next through the battles of the campaign the dialog was opened from, and where the
+ *  open battle sits among them ("3 of 33"). A step is missing at the first or last battle. */
+export interface CampaignBattleNavigation {
+  previousLabel: string
+  nextLabel: string
+  onPrevious?: () => void
+  onNext?: () => void
+  position?: string
+}
+
 export function CampaignBattleDialog({
   target,
   onClose,
+  navigation,
 }: {
   target: CampaignBattleTarget | null
   onClose: () => void
+  /** Set by a host that lists the campaign's battles (the Library's campaign page). */
+  navigation?: CampaignBattleNavigation
 }) {
   // Loads the copy without suspending: the dialog re-renders once it is ready.
   useTranslation(BATTLE_DIALOG_NAMESPACES, { useSuspense: false })
@@ -79,6 +92,9 @@ export function CampaignBattleDialog({
       >
         {target ? (
           <div className="flex min-w-0 flex-col gap-3">
+            {navigation ? (
+              <CampaignBattleStepper navigation={navigation} />
+            ) : null}
             <CampaignBattleContentBoundary isMobile target={target} />
           </div>
         ) : null}
@@ -98,11 +114,49 @@ export function CampaignBattleDialog({
             <ResponsiveDialogTitle>{title}</ResponsiveDialogTitle>
           </ResponsiveDialogHeader>
           <ResponsiveDialogBody className="flex min-w-0 flex-col gap-3">
+            {navigation ? (
+              <CampaignBattleStepper navigation={navigation} />
+            ) : null}
             <CampaignBattleContentBoundary isMobile={false} target={target} />
           </ResponsiveDialogBody>
         </>
       ) : null}
     </ResponsiveDialog>
+  )
+}
+
+/** Previous and Next buttons around the open battle's position in its campaign. A missing step
+ *  (the first or last battle) leaves its button disabled, so the other stays where it was. */
+function CampaignBattleStepper({
+  navigation,
+}: {
+  navigation: CampaignBattleNavigation
+}) {
+  const { previousLabel, nextLabel, onPrevious, onNext, position } = navigation
+  return (
+    <div
+      className="flex items-center justify-between gap-2"
+      data-testid="campaign-battle-stepper"
+    >
+      <Button
+        disabled={!onPrevious}
+        onClick={onPrevious}
+        size="sm"
+        variant="outline"
+      >
+        <ChevronLeftIcon aria-hidden />
+        {previousLabel}
+      </Button>
+      {position ? (
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {position}
+        </span>
+      ) : null}
+      <Button disabled={!onNext} onClick={onNext} size="sm" variant="outline">
+        {nextLabel}
+        <ChevronRightIcon aria-hidden />
+      </Button>
+    </div>
   )
 }
 
@@ -191,7 +245,7 @@ function CampaignBattleContent({
               })}
             </li>
             <li className="inline-flex items-center gap-1">
-              <UsersIcon aria-hidden className="size-icon" />
+              <EntityIcon size="icon" alt="" src={deploySlotsIcon()} />
               {t("locationDetails.slots", {
                 count: battle.slots,
                 formatted: number.format(battle.slots),

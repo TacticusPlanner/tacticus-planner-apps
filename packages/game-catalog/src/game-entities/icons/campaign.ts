@@ -158,3 +158,22 @@ export function campaignIcon(
     `atlases/ui_icon_campaign_0${index}${mirror}${elite}.webp`
   )
 }
+
+/**
+ * The sprites the game's campaign map draws a battle's node with: the round frame that holds the
+ * battle number, the spiky ring around it on Elite, Mirror Elite and Extremis maps, and the
+ * decoration a boss battle adds (laurels on a round frame, wings under an elite ring). The map's
+ * challenge frame is not in the datamine; it is the elite ring tinted red.
+ */
+export function battleNodeSprites() {
+  return {
+    frame: datamineAssetUrl("atlases/button_round_standard.webp"),
+    eliteRing: datamineAssetUrl(
+      "atlases/ui_campaign_elite_button_frame_default.webp"
+    ),
+    laurel: datamineAssetUrl("atlases/ui_decor_laurel.webp"),
+    eliteWing: datamineAssetUrl(
+      "atlases/ui_campaign_elite_frame_decor_default.webp"
+    ),
+  } as const
+}

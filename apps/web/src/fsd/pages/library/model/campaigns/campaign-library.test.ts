@@ -7,7 +7,9 @@ import type {
 import {
   battleDrop,
   battleNode,
+  battleNodeKind,
   buildCampaignLibrary,
+  campaignEnergy,
   campaignPath,
   listCampaigns,
   visibleEnemies,
@@ -250,5 +252,32 @@ describe("visibleEnemies", () => {
       shown: ["a", "b", "c"],
       hidden: 3,
     })
+  })
+})
+
+const kind = (overrides: Partial<CampaignBattleStorageModel>) =>
+  battleNodeKind(battle("X01", "campaign1", "Standard", 0, overrides))
+
+describe("battleNodeKind", () => {
+  it("frames a battle as the game's campaign map does", () => {
+    expect(kind({})).toBe("standard")
+    expect(kind({ boss: "necroWarden" })).toBe("boss")
+    expect(kind({ type: "Mirror", boss: "ultraCalgar" })).toBe("boss")
+    expect(kind({ type: "Elite" })).toBe("elite")
+    expect(kind({ type: "EliteMirror", boss: "blackAbaddon" })).toBe(
+      "eliteBoss"
+    )
+    expect(kind({ type: "Extremis" })).toBe("elite")
+    expect(kind({ challenge: true })).toBe("challenge")
+    expect(kind({ type: "Extremis", challenge: true })).toBe("challenge")
+  })
+})
+
+describe("campaignEnergy", () => {
+  it("is the cost most battles share, so the odd tutorial battles keep their own", () => {
+    expect(
+      campaignEnergy([0, 3, 5, 6, 6, 6].map((energyCost) => ({ energyCost })))
+    ).toBe(6)
+    expect(campaignEnergy([])).toBeUndefined()
   })
 })

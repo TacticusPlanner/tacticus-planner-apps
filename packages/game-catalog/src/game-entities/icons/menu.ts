@@ -56,6 +56,11 @@ export function powerIcon(): string {
   return datamineAssetUrl("fonts/power_level.webp")
 }
 
+/** The game's deploy chevron, for how many units a battle lets the player deploy. */
+export function deploySlotsIcon(): string {
+  return datamineAssetUrl("fonts/deploy.webp")
+}
+
 /** The game's die, for a chance or a random roll. */
 export function chanceIcon(): string {
   return datamineAssetUrl("fonts/chance.webp")

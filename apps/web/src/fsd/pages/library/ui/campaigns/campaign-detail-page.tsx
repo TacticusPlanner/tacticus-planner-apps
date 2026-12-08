@@ -1,10 +1,11 @@
 import { useSearchParams } from "react-router"
 import { useTranslation } from "react-i18next"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
+import { energyIcon } from "@workspace/game-catalog"
 
 import { unitNeighbours } from "@/entities/unit"
 import { useNumberFormat } from "@/shared/lib"
-import { AllowedFactionsChip } from "@/shared/ui"
+import { AllowedFactionsChip, EntityIcon } from "@/shared/ui"
 import { CampaignBattleDialog } from "@/widgets/battle-preview"
 import { useEventRewardFormat } from "@/widgets/event-rewards"
 
@@ -85,11 +86,25 @@ export function CampaignDetailPage({
           {entry.icon !== undefined ? <CampaignIcon src={entry.icon} /> : null}
           <div className="flex min-w-0 flex-col">
             <h2 className="text-lg font-semibold">{name}</h2>
-            <p className="text-sm text-muted-foreground">
-              {t("campaigns.battleCount", {
-                count: entry.battles.length,
-                formatted: number.format(entry.battles.length),
-              })}
+            <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+              <span>
+                {t("campaigns.battleCount", {
+                  count: entry.battles.length,
+                  formatted: number.format(entry.battles.length),
+                })}
+              </span>
+              {entry.energyCost === undefined ? null : (
+                <span
+                  className="inline-flex items-center gap-1"
+                  data-testid="campaign-energy"
+                >
+                  <EntityIcon alt="" size="icon" src={energyIcon()} />
+                  {t("campaigns.energyEach", {
+                    count: entry.energyCost,
+                    formatted: number.format(entry.energyCost),
+                  })}
+                </span>
+              )}
             </p>
           </div>
         </div>
@@ -105,6 +120,7 @@ export function CampaignDetailPage({
             <li key={battle.id}>
               <CampaignBattleRow
                 battle={battle}
+                campaignEnergy={entry.energyCost}
                 rewards={rewards}
                 slug={entry.slug}
               />
@@ -124,21 +140,40 @@ export function CampaignDetailPage({
 function CampaignBattleDialogHost({ entry }: { entry: CampaignLibraryEntry }) {
   const labels = useCampaignLabels()
   const [search, setSearch] = useSearchParams()
-  const openBattle = entry.battles.find(
+  const { t } = useTranslation("library")
+  const openIndex = entry.battles.findIndex(
     (battle) => battle.id === search.get(BATTLE_PARAM)
   )
-  const closeBattle = () =>
+  const openBattle = entry.battles[openIndex]
+  const showBattle = (battleId: string | undefined) =>
     setSearch(
       (current) => {
         const next = new URLSearchParams(current)
-        next.delete(BATTLE_PARAM)
+        if (battleId === undefined) next.delete(BATTLE_PARAM)
+        else next.set(BATTLE_PARAM, battleId)
         return next
       },
       { replace: true, preventScrollReset: true }
     )
+  const previous = entry.battles[openIndex - 1]
+  const next = entry.battles[openIndex + 1]
   return (
     <CampaignBattleDialog
-      onClose={closeBattle}
+      navigation={
+        openBattle
+          ? {
+              previousLabel: t("campaigns.previousBattle"),
+              nextLabel: t("campaigns.nextBattle"),
+              onPrevious: previous ? () => showBattle(previous.id) : undefined,
+              onNext: next ? () => showBattle(next.id) : undefined,
+              position: t("unit.nav.position", {
+                index: openIndex + 1,
+                total: entry.battles.length,
+              }),
+            }
+          : undefined
+      }
+      onClose={() => showBattle(undefined)}
       target={
         openBattle
           ? {
