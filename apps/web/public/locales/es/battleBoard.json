@@ -16,5 +16,7 @@
   "levelsUp_other": "{{count}} niveles sobre el suelo",
   "levelsDown_one": "{{count}} nivel bajo el suelo",
   "levelsDown_other": "{{count}} niveles bajo el suelo",
-  "enemiesInOrder": "Los enemigos de tus notas ocupan las posiciones enemigas en el orden en que los anotaste."
+  "enemiesInOrder": "Los enemigos de tus notas ocupan las posiciones enemigas en el orden en que los anotaste.",
+  "toggle": "Mapa",
+  "unavailable": "Mapa no disponible"
 }

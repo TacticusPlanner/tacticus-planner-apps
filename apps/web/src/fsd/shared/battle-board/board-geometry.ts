@@ -3,12 +3,15 @@ import type { GuildWarSeasonStorageModel } from "@workspace/game-catalog"
 /**
  * A battle board's grid as the game catalog serves it: the logical grid (`columns` x `rows`, row 0
  * on the attacker's side), each hex's terrain, elevation and whether it is blocked, the visual board
- * the art draws around it, and the hexes each side deploys on. Served on the Guild War map pool
- * today; any board the catalog serves later has the same shape.
+ * the art draws around it, and the hexes each side deploys on. The Guild War map pool serves it on
+ * each map; every other battle reads it from `battle-boards` by board and spawn set
+ * (`useBattleBoard` in `@/widgets/battle-preview`). `defenderSlots` is how many of the defender's spawn points the game
+ * fills: Guild War fields as many defenders as the attacker has spawn points (the default); other
+ * modes mark every enemy spawn point.
  */
 export type BattleBoardGrid = NonNullable<
   GuildWarSeasonStorageModel["maps"][number]["board"]
->
+> & { defenderSlots?: number }
 
 /** The board art is square; the geometry works on it at this width, whatever size it is shipped at. */
 export const BOARD_ART_SIZE = 512
@@ -21,8 +24,10 @@ export const BOARD_ART_SIZE = 512
  * above the ground `risePerLevel` higher (a raised platform's top shows higher on the art). The
  * camera looks down at an angle, so a row is not as tall as a regular hex would be. Fitted against
  * the game: 13x15 to the deploy screen's deployment hexes, mapped onto its art, and 13x14 to its
- * art's border notches (one per row, half a column outside the grid) and raised platform rims. A
- * size not listed (the 11x12 PvP boards) gets no geometry.
+ * art's border notches (one per row, half a column outside the grid) and raised platform rims.
+ * 11x12 (small campaign and PvP boards) is fitted the same way as 13x14: its border notches give the
+ * steps and the origin, checked against water holes, rock blocks and raised pads. A size not listed
+ * gets no geometry (the plain art is shown).
  */
 const ART_FITS: Record<
   string,
@@ -47,6 +52,13 @@ const ART_FITS: Record<
     columnStep: 34.5,
     rowStep: 35.5,
     risePerLevel: 5.5,
+  },
+  "11x12": {
+    originX: 38.9,
+    originY: 492.2,
+    columnStep: 43.1,
+    rowStep: 44.55,
+    risePerLevel: 6.85,
   },
 }
 
@@ -93,9 +105,9 @@ export const cellKey = (column: number, row: number) => `${column}:${row}`
 
 /**
  * Where each side deploys: the attacker's spawn points, and the defender's that the game fills, by
- * slot (1-based). The game fills the defender's spawn points in order, one per unit, and a side
- * fields as many units as the attacker has spawn points: the rest are spares the deploy screen never
- * uses.
+ * slot (1-based). The game fills the defender's spawn points in order, one per unit; in Guild War a
+ * side fields as many units as the attacker has spawn points, and the rest are spares the deploy
+ * screen never uses (`defenderSlots` overrides that count).
  */
 export function deployment(board: BattleBoardGrid): {
   attackers: Set<string>
@@ -107,7 +119,7 @@ export function deployment(board: BattleBoardGrid): {
     ),
     defenderSlots: new Map(
       board.defenderSpawns
-        .slice(0, board.attackerSpawns.length)
+        .slice(0, board.defenderSlots ?? board.attackerSpawns.length)
         .map((cell, index) => [cellKey(cell.column, cell.row), index + 1])
     ),
   }

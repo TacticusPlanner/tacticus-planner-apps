@@ -381,9 +381,7 @@
       "detailDescription": "This enemy's stats at its level in this battle."
     },
     "map": {
-      "toggle": "Map",
-      "alt": "Map of {{lane}} battle {{number}}",
-      "unavailable": "Map not available"
+      "alt": "Map of {{lane}} battle {{number}}"
     }
   },
   "annotations": {

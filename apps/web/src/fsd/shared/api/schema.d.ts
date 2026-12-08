@@ -230,6 +230,40 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/api/v1/game-catalog/battle-boards": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Gets the battle boards served battles play on. */
+    get: operations["TacticusPlannerApiFeaturesGameCatalogGetGameCatalogBattleBoardsEndpoint1"]
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/game-catalog/battle-boards/{envelopeHash}": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Gets the battle boards served battles play on. */
+    get: operations["TacticusPlannerApiFeaturesGameCatalogGetGameCatalogBattleBoardsEndpoint2"]
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   "/api/v1/game-catalog/campaign-battles": {
     parameters: {
       query?: never
@@ -2832,6 +2866,41 @@ export interface components {
       orbs: number
       orbRarity: null | string
     }
+    GameCatalogBattleBoard: {
+      id: string
+      /** Format: int32 */
+      columns: number
+      /** Format: int32 */
+      rows: number
+      /** Format: int32 */
+      visualColumns: number
+      /** Format: int32 */
+      visualRows: number
+      /** Format: int32 */
+      visualFirstColumn: number
+      /** Format: int32 */
+      visualFirstRow: number
+      tiles: components["schemas"]["IReadOnlyListOfGameCatalogBattleBoardTile"]
+      spawnPointSets: components["schemas"]["IReadOnlyListOfIReadOnlyListOfGameCatalogBattleBoardSpawn"]
+    }
+    GameCatalogBattleBoardSpawn: {
+      /** Format: int32 */
+      team: number
+      /** Format: int32 */
+      column: number
+      /** Format: int32 */
+      row: number
+    }
+    GameCatalogBattleBoardTile: {
+      /** Format: int32 */
+      column: number
+      /** Format: int32 */
+      row: number
+      terrain: string
+      /** Format: int32 */
+      elevation: number
+      blocked: boolean
+    }
     GameCatalogCampaignBattleView: {
       id: string
       campaignGroupId: string
@@ -2860,6 +2929,13 @@ export interface components {
       detailedEnemyTypes: components["schemas"]["IReadOnlyListOfGameCatalogCampaignDetailedEnemy"]
       /** Format: int32 */
       lightningVictoryTurns: null | number
+      /** @default  */
+      boardId?: string
+      /**
+       * Format: int32
+       * @default 0
+       */
+      spawnPointsSet?: number
     }
     GameCatalogCampaignDefinitionView: {
       groupId: string
@@ -3017,6 +3093,15 @@ export interface components {
       datasetKey: string
       datasetHash: string
       data: null | components["schemas"]["GameCatalogAscensionCostView"][]
+    }
+    GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogBattleBoard: {
+      version: string
+      schemaHash: string
+      gameVersion: string
+      sourceHash: string
+      datasetKey: string
+      datasetHash: string
+      data: null | components["schemas"]["GameCatalogBattleBoard"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogCampaignBattleView: {
       version: string
@@ -3764,6 +3849,11 @@ export interface components {
       baseRewards: components["schemas"]["IReadOnlyListOfString"]
       starRewards: components["schemas"]["IReadOnlyListOfString"]
       enemies: components["schemas"]["IReadOnlyListOfGameCatalogIncursionEnemy"]
+      /**
+       * Format: int32
+       * @default 0
+       */
+      spawnPointsSet?: number
     }
     GameCatalogIncursionChest: {
       id: string
@@ -3829,6 +3919,11 @@ export interface components {
       tier: number
       disallowedFactions: components["schemas"]["IReadOnlyListOfString"]
       waves: components["schemas"]["IReadOnlyListOfGameCatalogLreWave"]
+      /**
+       * Format: int32
+       * @default 0
+       */
+      spawnPointsSet?: number
     }
     GameCatalogLreChestsMilestone: {
       /** Format: int32 */
@@ -4246,6 +4341,11 @@ export interface components {
       fieldNpcIds: components["schemas"]["IReadOnlyListOfString"]
       disallowedFactionIds: components["schemas"]["IReadOnlyListOfString"]
       modifiers: components["schemas"]["IReadOnlyListOfGameCatalogRaidBossEncounterModifierView"]
+      /**
+       * Format: int32
+       * @default 0
+       */
+      spawnPointsSet?: number
     }
     GameCatalogRaidBossesView: {
       seasonConfigRotation: components["schemas"]["IReadOnlyListOfString"]
@@ -5320,6 +5420,8 @@ export interface components {
     IReadOnlyListOfEventShopPlanResponse: components["schemas"]["EventShopPlanResponse"][]
     IReadOnlyListOfGameCatalogAbilityPowerModifier: components["schemas"]["GameCatalogAbilityPowerModifier"][]
     IReadOnlyListOfGameCatalogAmountByRarity: components["schemas"]["GameCatalogAmountByRarity"][]
+    IReadOnlyListOfGameCatalogBattleBoardSpawn: components["schemas"]["GameCatalogBattleBoardSpawn"][]
+    IReadOnlyListOfGameCatalogBattleBoardTile: components["schemas"]["GameCatalogBattleBoardTile"][]
     IReadOnlyListOfGameCatalogCampaignDetailedEnemy: components["schemas"]["GameCatalogCampaignDetailedEnemy"][]
     IReadOnlyListOfGameCatalogCampaignGuaranteedReward: components["schemas"]["GameCatalogCampaignGuaranteedReward"][]
     IReadOnlyListOfGameCatalogCampaignMedalReward: components["schemas"]["GameCatalogCampaignMedalReward"][]
@@ -5438,6 +5540,7 @@ export interface components {
     IReadOnlyListOfIncursionBattleProgressOverrideResponse: components["schemas"]["IncursionBattleProgressOverrideResponse"][]
     IReadOnlyListOfInt32: number[]
     IReadOnlyListOfInt64: number[]
+    IReadOnlyListOfIReadOnlyListOfGameCatalogBattleBoardSpawn: components["schemas"]["IReadOnlyListOfGameCatalogBattleBoardSpawn"][]
     IReadOnlyListOfIReadOnlyListOfInt32: components["schemas"]["IReadOnlyListOfInt32"][]
     IReadOnlyListOfIReadOnlyListOfString: components["schemas"]["IReadOnlyListOfString"][]
     IReadOnlyListOfLegendaryEventObjectiveAnnotationResponse: components["schemas"]["LegendaryEventObjectiveAnnotationResponse"][]
@@ -7067,6 +7170,98 @@ export interface operations {
         }
         content: {
           "application/json": components["schemas"]["GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogAscensionCostView"]
+        }
+      }
+      /** @description The dataset has not changed. */
+      304: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The envelope hash is not the current release's. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGameCatalogGetGameCatalogBattleBoardsEndpoint1: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description One record per board a served campaign, Legendary Event, quest event, Incursion, guild raid or Guild War battle uses, ordered by id: the logical grid, where it sits on the game's visual board, every tile's terrain, elevation and blocked flag, and every spawn point set (a battle's 0-based spawnPointsSet) with each spawn's team (0 is the player's). */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogBattleBoard"]
+        }
+      }
+      /** @description The dataset has not changed. */
+      304: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The envelope hash is not the current release's. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGameCatalogGetGameCatalogBattleBoardsEndpoint2: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        envelopeHash: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description One record per board a served campaign, Legendary Event, quest event, Incursion, guild raid or Guild War battle uses, ordered by id: the logical grid, where it sits on the game's visual board, every tile's terrain, elevation and blocked flag, and every spawn point set (a battle's 0-based spawnPointsSet) with each spawn's team (0 is the player's). */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogBattleBoard"]
         }
       }
       /** @description The dataset has not changed. */

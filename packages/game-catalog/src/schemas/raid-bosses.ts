@@ -68,6 +68,8 @@ const raidBossEncounterSchema = z.looseObject({
   fieldNpcIds: z.array(z.string()),
   disallowedFactionIds: z.array(z.string()),
   modifiers: z.array(raidBossEncounterModifierSchema),
+  // The 0-based spawn point set of the battle's board in `battle-boards` (absent until the API serves it: 0).
+  spawnPointsSet: z.number().int().nonnegative().optional(),
 })
 
 const raidBossSetSchema = z.looseObject({

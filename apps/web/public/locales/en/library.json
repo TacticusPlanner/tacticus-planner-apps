@@ -117,6 +117,7 @@
     "abilities": "Abilities",
     "traits": "Traits",
     "noEncounterData": "No season encounter data for this unit.",
+    "board": "Battle board",
     "fieldEnemies": "Field enemies",
     "atHpLost": "At {{hpLost}}% HP lost",
     "noModifiers": "No modifiers.",

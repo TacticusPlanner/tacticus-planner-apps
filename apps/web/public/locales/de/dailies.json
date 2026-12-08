@@ -983,7 +983,8 @@
     "power": "Gegnerstärke {{power}}",
     "enemies": "Gegner",
     "enemyCount_one": "{{formatted}} Gegner",
-    "enemyCount_other": "{{formatted}} Gegner"
+    "enemyCount_other": "{{formatted}} Gegner",
+    "boardAlt": "Schlachtfeld"
   },
   "battleProgress": {
     "open": "Medaillen",

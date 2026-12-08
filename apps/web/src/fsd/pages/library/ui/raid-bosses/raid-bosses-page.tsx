@@ -173,8 +173,14 @@ export function RaidBossesPage() {
     ? (catalog.nameById.get(selectedUnit.unitSetId) ?? "")
     : ""
 
-  const { stepIndex, setStepIndex, modifierContext, fieldEnemies, adjusted } =
-    useRaidBossDetail(catalog, selectedUnit, exactLocation)
+  const {
+    stepIndex,
+    setStepIndex,
+    modifierContext,
+    fieldEnemies,
+    adjusted,
+    battleBoard,
+  } = useRaidBossDetail(catalog, selectedUnit, exactLocation)
 
   const onSeasonChange = useCallback(
     (nextSeasonId: string) =>
@@ -261,6 +267,7 @@ export function RaidBossesPage() {
         modifierContext,
         fieldEnemies,
         adjusted,
+        battleBoard,
       }
     : undefined
 

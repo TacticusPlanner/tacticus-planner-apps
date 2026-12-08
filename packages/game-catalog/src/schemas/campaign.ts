@@ -82,6 +82,9 @@ export const campaignBattleViewSchema = z.looseObject({
   detailedEnemyTypes: z.array(campaignDetailedEnemySchema),
   // The turn limit of the battle's lightning victory, or null when it has none (early Indomitus nodes).
   lightningVictoryTurns: z.number().int().positive().nullable(),
+  // The battle's board in `battle-boards` and its 0-based spawn point set (absent until the API serves them).
+  boardId: z.string().optional(),
+  spawnPointsSet: z.number().int().nonnegative().optional(),
 })
 
 // A campaign group's definition: metadata plus the ids of the battles in the campaign-battles dataset.

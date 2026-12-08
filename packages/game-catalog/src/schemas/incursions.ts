@@ -23,6 +23,8 @@ const incursionBattleSchema = z.looseObject({
   baseRewards: z.array(rewardSchema),
   starRewards: z.array(rewardSchema).length(3),
   enemies: z.array(incursionEnemySchema),
+  // The 0-based spawn point set of the battle's board in `battle-boards` (absent until the API serves it: 0).
+  spawnPointsSet: z.number().int().nonnegative().optional(),
 })
 
 const incursionChestSchema = z.looseObject({

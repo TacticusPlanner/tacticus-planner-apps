@@ -46,7 +46,7 @@ export function FarmUnlockPaths({
         {shown.map((path) => (
           <li className="grid gap-0.5" key={path.battleId}>
             <span className="flex items-center gap-1.5">
-              {path.icon ? (
+              {path.icon !== undefined ? (
                 <EntityIcon
                   size="icon"
                   alt=""

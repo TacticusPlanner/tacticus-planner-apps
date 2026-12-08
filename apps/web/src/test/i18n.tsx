@@ -3,6 +3,7 @@ import i18next from "i18next"
 import type { i18n as I18n } from "i18next"
 import { I18nextProvider, initReactI18next } from "react-i18next"
 
+import enBattleBoard from "../../public/locales/en/battleBoard.json"
 import enCharacters from "../../public/locales/en/characters.json"
 import enCommon from "../../public/locales/en/common.json"
 import enDamageTypes from "../../public/locales/en/damageTypes.json"
@@ -33,6 +34,7 @@ export async function createTestI18n(
     react: { useSuspense: false },
     resources: {
       en: {
+        battleBoard: enBattleBoard,
         characters: enCharacters,
         common: enCommon,
         damageTypes: enDamageTypes,

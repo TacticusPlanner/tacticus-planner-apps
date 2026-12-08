@@ -162,7 +162,7 @@ function CampaignHeader({
 }) {
   return (
     <div className="flex min-h-9 items-center gap-2">
-      {location?.icon ? (
+      {location?.icon !== undefined ? (
         <EntityIcon
           size="icon-lg"
           alt=""
@@ -243,7 +243,7 @@ function AttemptRow({
           <span aria-hidden className="size-6 shrink-0" />
         )
       ) : null}
-      {placement !== "underCampaign" && location?.icon ? (
+      {placement !== "underCampaign" && location?.icon !== undefined ? (
         <EntityIcon
           size="icon"
           alt=""

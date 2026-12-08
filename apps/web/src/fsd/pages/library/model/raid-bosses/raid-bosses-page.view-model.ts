@@ -23,4 +23,9 @@ export type RaidBossesPageViewProps = {
   fieldEnemies: { name: string; iconSrc?: string }[]
   /** Boss-only adjusted-stats model + HP-lost controls; `null` for a prime or no encounter. */
   adjusted: RaidBossAdjustedProps | null
+  /** The exact encounter's battle board; `null` without an encounter context. */
+  battleBoard: RaidBossBoard | null
 }
+
+/** A guild raid encounter's board in `battle-boards` and its 0-based spawn point set. */
+export type RaidBossBoard = { boardId: string; spawnPointsSet: number }

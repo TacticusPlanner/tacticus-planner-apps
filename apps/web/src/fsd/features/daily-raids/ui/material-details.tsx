@@ -341,7 +341,7 @@ function NodeLocation({
 }) {
   return (
     <>
-      {location?.icon ? (
+      {location?.icon !== undefined ? (
         <EntityIcon
           size="icon"
           alt=""

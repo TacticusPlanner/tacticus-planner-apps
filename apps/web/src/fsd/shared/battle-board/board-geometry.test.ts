@@ -63,6 +63,14 @@ describe("battle board geometry", () => {
     expect(y).toBeCloseTo(420.7, 0)
   })
 
+  it("fits the small 11x12 boards (campaigns, PvP) too", () => {
+    const geometry = boardGeometry(board({ visualColumns: 11, visualRows: 12 }))
+    // Visual column 3, row 2: on the 11x12 art 38.9 + 3 * 43.1, 492.2 - 2.5 * 44.55.
+    const [x, y] = centre(hexAt(geometry, 0, 0).points)
+    expect(x).toBeCloseTo(168.2, 0)
+    expect(y).toBeCloseTo(380.8, 0)
+  })
+
   it("lays flat-top hexes in columns, odd visual columns half a row higher", () => {
     const geometry = boardGeometry(board())
     const [x0, y0] = centre(hexAt(geometry, 0, 0).points)

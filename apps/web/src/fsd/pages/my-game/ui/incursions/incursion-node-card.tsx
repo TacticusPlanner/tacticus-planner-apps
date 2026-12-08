@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { incursionBoardImage, medalIcon } from "@workspace/game-catalog"
+import { medalIcon } from "@workspace/game-catalog"
 import type { NpcStorageModel } from "@workspace/game-catalog"
 import { Badge } from "@workspace/ui/components/badge"
 import {
@@ -16,6 +16,7 @@ import {
 
 import { NpcLevelBadge, NpcPortrait, useNpcLabels } from "@/entities/npc"
 import { EntityIcon } from "@/shared/ui"
+import { BattleBoardPicture } from "@/widgets/battle-preview"
 
 import {
   enemyStatRow,
@@ -162,13 +163,14 @@ function BattleBody({
           )
         })}
       </ul>
-      <img
-        src={incursionBoardImage(battle.boardId)}
-        alt={t("battle.board")}
-        loading="lazy"
-        className="w-full max-w-60 rounded-md border"
-        data-testid="incursion-battle-board"
-      />
+      <div data-testid="incursion-battle-board">
+        <BattleBoardPicture
+          alt={t("battle.board")}
+          boardId={battle.boardId}
+          className="w-full max-w-60"
+          spawnPointsSet={battle.spawnPointsSet}
+        />
+      </div>
       <dl className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1">
         {battle.baseRewards.length > 0 ? (
           <>

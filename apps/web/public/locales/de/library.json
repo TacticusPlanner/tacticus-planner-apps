@@ -117,6 +117,7 @@
     "abilities": "Fähigkeiten",
     "traits": "Eigenschaften",
     "noEncounterData": "Keine Saison-Begegnungsdaten für diese Einheit.",
+    "board": "Schlachtfeld",
     "fieldEnemies": "Feldgegner",
     "atHpLost": "Bei {{hpLost}} % Leben verloren",
     "noModifiers": "Keine Modifikatoren.",

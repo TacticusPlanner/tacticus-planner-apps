@@ -1,17 +1,20 @@
-import { LE_MAP_IDS } from "../le-map-ids"
-import { QUEST_MAP_IDS } from "../quest-map-ids"
+import { BATTLE_BOARD_IDS } from "../battle-board-ids"
 import { curatedAssetUrl } from "./asset-path"
 
 /**
- * Full URL of a battle board image for a served board or map id, looking in `quest_maps` first and then
- * `le_maps`, or `undefined` when no image ships for that id (the caller renders a "map not available"
- * placeholder).
+ * The game's art of a battle board (any mode: campaigns, Legendary Events, quest events, Incursions,
+ * guild raids, Guild War) at 360 px, for a picker tile; `undefined` for a board with no shipped art,
+ * so the caller draws its grid or a placeholder instead of requesting a file that would 404.
  */
 export function battleBoardImage(boardId: string): string | undefined {
-  if (QUEST_MAP_IDS.has(boardId)) {
-    return curatedAssetUrl(`quest_maps/${boardId}.webp`)
-  }
-  return LE_MAP_IDS.has(boardId)
-    ? curatedAssetUrl(`le_maps/${boardId}.webp`)
+  return BATTLE_BOARD_IDS.has(boardId)
+    ? curatedAssetUrl(`boards/${boardId}.webp`)
+    : undefined
+}
+
+/** A battle board's art at 1080 px, for a drawn board; `undefined` as `battleBoardImage`. */
+export function battleBoardImageLarge(boardId: string): string | undefined {
+  return BATTLE_BOARD_IDS.has(boardId)
+    ? curatedAssetUrl(`boards_large/${boardId}.webp`)
     : undefined
 }

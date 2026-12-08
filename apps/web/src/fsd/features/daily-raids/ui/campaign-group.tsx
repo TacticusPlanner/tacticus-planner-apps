@@ -37,7 +37,7 @@ export function CampaignGroup({
     >
       {location && !lone ? (
         <div className="flex items-center gap-2 border-b pb-1.5">
-          {location.icon ? (
+          {location.icon !== undefined ? (
             <EntityIcon
               size="icon-2xl"
               alt=""

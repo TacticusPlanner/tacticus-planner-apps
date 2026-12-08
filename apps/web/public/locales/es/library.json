@@ -117,6 +117,7 @@
     "abilities": "Habilidades",
     "traits": "Rasgos",
     "noEncounterData": "No hay datos de encuentros de temporada para esta unidad.",
+    "board": "Tablero de batalla",
     "fieldEnemies": "Enemigos de campo",
     "atHpLost": "Con {{hpLost}} % de salud perdida",
     "noModifiers": "Sin modificadores.",

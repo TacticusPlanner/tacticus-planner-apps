@@ -347,6 +347,12 @@ describe("RaidBossesPage", () => {
     expect(screen.getByTestId("raid-boss-abilities")).toHaveTextContent(
       "Deals 20 damage"
     )
+    // The encounter's board, which a boss alone (fought on several boards) does not show.
+    expect(
+      within(screen.getByTestId("raid-boss-board")).getByTestId(
+        "battle-map-image"
+      )
+    ).toHaveAttribute("data-map", "GB_01")
   })
 
   it("returns a contextual detail to its selected season reference", async () => {
@@ -446,6 +452,8 @@ describe("RaidBossesPage", () => {
     )
     expect(screen.getByTestId("unit-nav-position")).toHaveTextContent(/^1 of /)
     expect(screen.queryByTestId("raid-boss-mobile-picker")).toBeNull()
+    // No encounter context, so no one board to show.
+    expect(screen.queryByTestId("raid-boss-board")).toBeNull()
   })
 
   it("steps to the next boss or prime with Next", async () => {

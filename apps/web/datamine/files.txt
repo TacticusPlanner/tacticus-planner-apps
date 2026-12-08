@@ -2,14 +2,19 @@
 # gitignored cache (node_modules/.cache/datamine) for the generators. Relative to that repo's root;
 # a trailing `/` takes the whole folder. List a path only when a generator reads it. Sorted.
 raw/VERSION
+raw/gameconfig/battles/battleSets.json
+raw/gameconfig/battles/campaigns.json
 raw/gameconfig/globalValues.json
 raw/gameconfig/items.json
+raw/gameconfig/liveEvents/linearHeroEvent.json
+raw/gameconfig/liveEvents/mowEvent.json
 raw/gameconfig/quests/groups.json
 raw/gameconfig/units/abilities.json
 raw/gameconfig/units/factions.json
 raw/gameconfig/units/lineup.json
 raw/gameconfig/units/npc.json
 raw/gameconfig/upgrades.json
+raw/globalconfig/guildBoss/guildBossSeasonDataConfigsGDTO.json
 raw/globalconfig/guildBoss/unitSets.json
 raw/globalconfig/guildWar.json
 raw/languages/

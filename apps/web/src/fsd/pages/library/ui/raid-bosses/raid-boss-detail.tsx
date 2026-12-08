@@ -1,3 +1,4 @@
+import { useState } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { rarityIcon } from "@workspace/game-catalog"
@@ -36,6 +37,7 @@ import {
   RarityIcon,
 } from "@/shared/ui"
 import { useNumberFormat } from "@/shared/lib"
+import { BoardMap } from "@/widgets/battle-preview"
 
 import {
   buildProgressionStepLabels,
@@ -44,6 +46,7 @@ import {
 import { RaidBossAbilityPanel } from "./raid-boss-ability-panel"
 import { RaidBossAdjustedStats } from "./raid-boss-adjusted-stats"
 import type { RaidBossAdjustedProps } from "./raid-boss-adjusted-stats"
+import type { RaidBossBoard } from "../../model/raid-bosses/raid-bosses-page.view-model"
 
 export type RaidBossDetailProps = {
   unit: RaidBoss
@@ -54,6 +57,8 @@ export type RaidBossDetailProps = {
   fieldEnemies: { name: string; iconSrc?: string }[]
   /** The boss-only adjusted-stats model + its HP-lost controls; `null` for a prime or no encounter. */
   adjusted: RaidBossAdjustedProps | null
+  /** The exact encounter's battle board; `null` (or absent) without an encounter context. */
+  battleBoard?: RaidBossBoard | null
   compact?: boolean
 }
 
@@ -133,6 +138,34 @@ function ModifierRows({
   )
 }
 
+/** The exact encounter's battle board (in a Map disclosure on a phone); nothing without an
+ *  encounter context. */
+function RaidBossBoardSection({
+  battleBoard,
+  compact,
+}: {
+  battleBoard: RaidBossBoard | null
+  compact: boolean
+}) {
+  const { t } = useTranslation("library")
+  const [open, setOpen] = useState(false)
+  if (!battleBoard) return null
+  return (
+    <div data-testid="raid-boss-board">
+      <h3 className="mb-2 text-sm font-semibold">{t("raidBosses.board")}</h3>
+      <BoardMap
+        alt={t("raidBosses.board")}
+        boardId={battleBoard.boardId}
+        disclosureId="raid-boss-board"
+        isMobile={compact}
+        onOpenChange={setOpen}
+        open={open}
+        spawnPointsSet={battleBoard.spawnPointsSet}
+      />
+    </div>
+  )
+}
+
 export function RaidBossDetail({
   unit,
   name,
@@ -141,6 +174,7 @@ export function RaidBossDetail({
   modifierContext,
   fieldEnemies,
   adjusted,
+  battleBoard = null,
   compact = false,
 }: RaidBossDetailProps) {
   const { t } = useTranslation("library")
@@ -323,6 +357,8 @@ export function RaidBossDetail({
       </div>
 
       <Separator />
+
+      <RaidBossBoardSection battleBoard={battleBoard} compact={compact} />
 
       {fieldEnemies.length > 0 ? (
         <div data-testid="raid-boss-field-enemies">

@@ -22,7 +22,8 @@ import type { RaidBossesCatalog } from "./use-raid-bosses-catalog"
 const NO_NPCS: NpcStorageModel[] = []
 
 /** The selected entity's detail state: progression step, prime HP-lost points and the modifier,
- *  field-enemy and adjusted-stats views derived from them (and from an exact encounter context). */
+ *  field-enemy and adjusted-stats views derived from them (and from an exact encounter context,
+ *  which also names the battle's board). */
 export function useRaidBossDetail(
   catalog: RaidBossesCatalog,
   selectedUnit: RaidBoss | undefined,
@@ -141,7 +142,26 @@ export function useRaidBossDetail(
     exactLocation,
   ])
 
-  return { stepIndex, setStepIndex, modifierContext, fieldEnemies, adjusted }
+  // Only an exact encounter has one board: a boss alone fights on several.
+  const battleBoard = useMemo(
+    () =>
+      exactLocation
+        ? {
+            boardId: exactLocation.encounter.boardId,
+            spawnPointsSet: exactLocation.encounter.spawnPointsSet ?? 0,
+          }
+        : null,
+    [exactLocation]
+  )
+
+  return {
+    stepIndex,
+    setStepIndex,
+    modifierContext,
+    fieldEnemies,
+    adjusted,
+    battleBoard,
+  }
 }
 
 /** The selection whose change resets the progression step: the boss, or its exact encounter. */

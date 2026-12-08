@@ -381,9 +381,7 @@
       "detailDescription": "Die Werte dieses Gegners auf seiner Stufe in diesem Kampf."
     },
     "map": {
-      "toggle": "Karte",
-      "alt": "Karte von {{lane}} Kampf {{number}}",
-      "unavailable": "Karte nicht verfügbar"
+      "alt": "Karte von {{lane}} Kampf {{number}}"
     }
   },
   "annotations": {
