@@ -10,7 +10,7 @@ import type {
   MasterTableRow,
   MasterTableUnitSet,
 } from "@/entities/legendary-event"
-import { EntityIcon } from "@/shared/ui"
+import { EntityIcon, HintTrigger } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 import { MasterTableUnit } from "./master-table-parts"
@@ -237,8 +237,8 @@ function EventHeader({
   )
 }
 
-/** An event without a team under In teams: one narrow column headed by its portrait, its name and
- *  "No teams" in the tooltip-free label (LE audit 3, M3). */
+/** An event without a team under In teams: one narrow column headed by its portrait (named in a
+ *  hint) and "No teams" (LE audit 3, M3). */
 function NoTeamsHeader({ eventId, name }: { eventId: string; name: string }) {
   const { t } = useTranslation("legendaryEvents")
   return (
@@ -250,13 +250,16 @@ function NoTeamsHeader({ eventId, name }: { eventId: string; name: string }) {
       scope="col"
     >
       <span className="inline-flex flex-col items-center gap-0.5 text-xs">
-        <EntityIcon
-          size="icon"
-          alt=""
-          className="shrink-0 rounded-full"
-          src={characterIcon(eventId as UnitId)}
-        />
-        <span className="sr-only">{name}</span>
+        {/* The portrait is all that tells these columns apart, so it names its event in a hint
+            and as its accessible name (ui-style-guide rule 6). */}
+        <HintTrigger label={name}>
+          <EntityIcon
+            size="icon"
+            alt=""
+            className="shrink-0 rounded-full"
+            src={characterIcon(eventId as UnitId)}
+          />
+        </HintTrigger>
         {t("masterTable.noTeamsHead")}
       </span>
     </th>

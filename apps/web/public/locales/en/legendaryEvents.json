@@ -825,7 +825,7 @@
       "clear": {
         "sure": "Safe clear",
         "likely": "Likely clear",
-        "likelySure": "Likely clear (sure up to battle {{sure}})"
+        "likelySure": "Likely clear (safe up to battle {{sure}})"
       },
       "members": "Members",
       "objectives": "Clears",
@@ -1298,14 +1298,14 @@
         "none": "None",
         "label": "Select"
       },
-      "newSuggestions_one": "{{count}} new suggestion not ticked",
-      "newSuggestions_other": "{{count}} new suggestions not ticked",
-      "tickNew": "Tick them",
+      "newSuggestions_one": "{{count}} new suggestion not selected",
+      "newSuggestions_other": "{{count}} new suggestions not selected",
+      "tickNew": "Select them",
       "group": "Ready for run {{run}}",
       "groupLater": "Ready after run {{run}} starts",
       "ceilingAfter": "Reaches {{ceiling}}",
       "ceilingAfterTarget": "Reaches {{ceiling}} of {{points}}",
-      "ceilingNote": "Each row's ceiling assumes every row above it is ticked.",
+      "ceilingNote": "Each row's ceiling assumes every row above it is selected.",
       "onslaughtMissing_one": "Mythic-star upgrades for {{alliances}} units are left out: set your Onslaught sector so the planner can count Onslaught time for the Mythic shards.",
       "onslaughtMissing_other": "Mythic-star upgrades for {{alliances}} units are left out: set your Onslaught sectors so the planner can count Onslaught time for the Mythic shards.",
       "onslaughtLink": "Set Onslaught progress",
@@ -1318,12 +1318,12 @@
       "anyway": {
         "offer": "Plan anyway lists the upgrades that would reach this target however long they take, so you can start on them for a later run or the event's next appearance.",
         "on": "Plan anyway",
-        "active": "Planning anyway: points count every ticked upgrade as done, even those ready only after run {{run}} starts. Teams for this event still use only what's ready in time.",
+        "active": "Planning anyway: points count every selected upgrade as done, even those ready only after run {{run}} starts. Teams for this event still use only what's ready in time.",
         "off": "Show only upgrades ready in time",
         "verdictReachable": "Once these upgrades are done: reachable · {{points}} points spare",
         "verdictShort": "Once these upgrades are done: {{points}} points short",
-        "ready_one": "The ticked upgrades are all ready about {{date}}, after {{count}} day of farming.",
-        "ready_other": "The ticked upgrades are all ready about {{date}}, after {{count}} days of farming."
+        "ready_one": "The selected upgrades are all ready about {{date}}, after {{count}} day of farming.",
+        "ready_other": "The selected upgrades are all ready about {{date}}, after {{count}} days of farming."
       }
     },
     "teams": {
@@ -1343,7 +1343,7 @@
       "editTeam": "Edit {{name}}",
       "lanesLabel": "Lanes",
       "depthOf": "Run {{run}}: {{depth}} of {{battles}} battles",
-      "depthWithoutUpgrades": "{{depth}} with your roster today: the ticked upgrades add the rest",
+      "depthWithoutUpgrades": "{{depth}} with your roster today: the selected upgrades add the rest",
       "keep_one": "Keep my team",
       "keep_other": "Keep my teams",
       "replace_one": "Replace with generated",

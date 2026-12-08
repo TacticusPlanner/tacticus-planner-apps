@@ -1,5 +1,7 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import { TriangleAlert } from "lucide-react"
+import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -101,24 +103,29 @@ export function PlanSummary({
           .join(" · ")}
       </p>
       {facts.tooAmbitious ? (
-        <div
-          className="flex flex-col items-start gap-1 rounded-lg bg-warning px-2 py-1.5 text-warning-foreground"
+        // The shared warning Alert, with its icon so colour is not the only signal (rule 12).
+        <Alert
+          className="px-3 py-2"
           data-testid="plan-wizard-summary-warning"
+          variant="warning"
         >
-          <span>{t("planWizard.banner", { step: stepName, best })}</span>
-          <Button
-            className="h-auto px-0"
-            disabled={locked}
-            onClick={() => {
-              // On phones this sits in the summary sheet: close it so the Target step shows.
-              setExpanded(false)
-              onChangeTarget()
-            }}
-            variant="link"
-          >
-            {t("planWizard.bannerLink")}
-          </Button>
-        </div>
+          <TriangleAlert aria-hidden="true" />
+          <AlertDescription className="flex flex-col items-start gap-1">
+            <span>{t("planWizard.banner", { step: stepName, best })}</span>
+            <Button
+              className="h-auto px-0"
+              disabled={locked}
+              onClick={() => {
+                // On phones this sits in the summary sheet: close it so the Target step shows.
+                setExpanded(false)
+                onChangeTarget()
+              }}
+              variant="link"
+            >
+              {t("planWizard.bannerLink")}
+            </Button>
+          </AlertDescription>
+        </Alert>
       ) : null}
     </>
   )

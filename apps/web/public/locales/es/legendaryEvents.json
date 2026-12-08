@@ -1298,14 +1298,14 @@
         "none": "Ninguna",
         "label": "Seleccionar"
       },
-      "newSuggestions_one": "{{count}} sugerencia nueva sin marcar",
-      "newSuggestions_other": "{{count}} sugerencias nuevas sin marcar",
-      "tickNew": "Marcarlas",
+      "newSuggestions_one": "{{count}} sugerencia nueva sin seleccionar",
+      "newSuggestions_other": "{{count}} sugerencias nuevas sin seleccionar",
+      "tickNew": "Seleccionarlas",
       "group": "Lista para la ronda {{run}}",
       "groupLater": "Listas después del inicio de la ronda {{run}}",
       "ceilingAfter": "Alcanza {{ceiling}}",
       "ceilingAfterTarget": "Alcanza {{ceiling}} de {{points}}",
-      "ceilingNote": "El techo de cada fila supone que todas las filas anteriores están marcadas.",
+      "ceilingNote": "El techo de cada fila supone que todas las filas anteriores están seleccionadas.",
       "onslaughtMissing_one": "Las mejoras a estrellas míticas de unidades {{alliances}} se omiten: indica tu sector de Onslaught para que el planificador cuente el tiempo de Onslaught para los fragmentos míticos.",
       "onslaughtMissing_other": "Las mejoras a estrellas míticas de unidades {{alliances}} se omiten: indica tus sectores de Onslaught para que el planificador cuente el tiempo de Onslaught para los fragmentos míticos.",
       "onslaughtLink": "Indicar progreso de Onslaught",
@@ -1318,12 +1318,12 @@
       "anyway": {
         "offer": "«Planificar igualmente» muestra las mejoras que alcanzarían este objetivo, tarden lo que tarden, para que empieces con ellas de cara a una ronda posterior o al regreso del evento.",
         "on": "Planificar igualmente",
-        "active": "Planificando igualmente: los puntos cuentan cada mejora marcada como hecha, aunque solo esté lista después del inicio de la ronda {{run}}. Los equipos de este evento siguen usando solo lo que esté listo a tiempo.",
+        "active": "Planificando igualmente: los puntos cuentan cada mejora seleccionada como hecha, aunque solo esté lista después del inicio de la ronda {{run}}. Los equipos de este evento siguen usando solo lo que esté listo a tiempo.",
         "off": "Mostrar solo mejoras listas a tiempo",
         "verdictReachable": "Cuando estas mejoras estén hechas: alcanzable · sobran {{points}} puntos",
         "verdictShort": "Cuando estas mejoras estén hechas: faltan {{points}} puntos",
-        "ready_one": "Las mejoras marcadas estarán todas listas hacia el {{date}}, tras {{count}} día de farmeo.",
-        "ready_other": "Las mejoras marcadas estarán todas listas hacia el {{date}}, tras {{count}} días de farmeo."
+        "ready_one": "Las mejoras seleccionadas estarán todas listas hacia el {{date}}, tras {{count}} día de farmeo.",
+        "ready_other": "Las mejoras seleccionadas estarán todas listas hacia el {{date}}, tras {{count}} días de farmeo."
       }
     },
     "teams": {
@@ -1343,7 +1343,7 @@
       "editTeam": "Editar {{name}}",
       "lanesLabel": "Líneas",
       "depthOf": "Ronda {{run}}: {{depth}} de {{battles}} batallas",
-      "depthWithoutUpgrades": "{{depth}} con tu plantilla actual: las mejoras marcadas añaden el resto",
+      "depthWithoutUpgrades": "{{depth}} con tu plantilla actual: las mejoras seleccionadas añaden el resto",
       "keep_one": "Mantener mi equipo",
       "keep_other": "Mantener mis equipos",
       "replace_one": "Reemplazar por generados",

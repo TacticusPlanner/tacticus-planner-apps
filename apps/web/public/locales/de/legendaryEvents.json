@@ -1318,12 +1318,12 @@
       "anyway": {
         "offer": "„Trotzdem planen“ listet die Upgrades, die dieses Ziel erreichen würden, egal wie lange sie dauern, damit du sie für einen späteren Durchlauf oder die nächste Rückkehr des Events angehen kannst.",
         "on": "Trotzdem planen",
-        "active": "Trotzdem planen: Die Punkte zählen jedes angehakte Upgrade als erledigt, auch wenn es erst nach dem Start von Durchlauf {{run}} fertig ist. Die Teams für dieses Event nutzen weiterhin nur, was rechtzeitig fertig ist.",
+        "active": "Trotzdem planen: Die Punkte zählen jedes ausgewählte Upgrade als erledigt, auch wenn es erst nach dem Start von Durchlauf {{run}} fertig ist. Die Teams für dieses Event nutzen weiterhin nur, was rechtzeitig fertig ist.",
         "off": "Nur rechtzeitig fertige Upgrades zeigen",
         "verdictReachable": "Wenn diese Upgrades erledigt sind: erreichbar · {{points}} Punkte übrig",
         "verdictShort": "Wenn diese Upgrades erledigt sind: {{points}} Punkte fehlen",
-        "ready_one": "Die angehakten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tag Farmen.",
-        "ready_other": "Die angehakten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tagen Farmen."
+        "ready_one": "Die ausgewählten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tag Farmen.",
+        "ready_other": "Die ausgewählten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tagen Farmen."
       }
     },
     "teams": {
@@ -1343,7 +1343,7 @@
       "editTeam": "{{name}} bearbeiten",
       "lanesLabel": "Lanes",
       "depthOf": "Durchlauf {{run}}: {{depth}} von {{battles}} Kämpfen",
-      "depthWithoutUpgrades": "{{depth}} mit deinem heutigen Kader: die angehakten Verbesserungen bringen den Rest",
+      "depthWithoutUpgrades": "{{depth}} mit deinem heutigen Kader: die ausgewählten Verbesserungen bringen den Rest",
       "keep_one": "Mein Team behalten",
       "keep_other": "Meine Teams behalten",
       "replace_one": "Durch generierte ersetzen",

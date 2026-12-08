@@ -116,11 +116,11 @@ export function ProgressRows({
         </span>
         {/* "Best", named in a hint: "High" alone was unexplained (LE audit 2, P2). */}
         {battle.highScore > 0 ? (
-          // A touch hit area of 44px over the 16px line, as the shared buttons grow theirs
-          // (LE audit 3, R2).
+          // A 44px touch hit area over the 16px line (LE audit 3, R2).
           <HintTrigger
-            className="relative ml-auto flex w-fit text-muted-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-3.5"
+            className="ml-auto flex w-fit text-muted-foreground"
             data-testid="progress-row-high-score"
+            touchTarget
             label={t("progress.highScoreHint", {
               score: number.format(battle.highScore),
             })}

@@ -1298,14 +1298,14 @@
         "none": "Aucune",
         "label": "Sélectionner"
       },
-      "newSuggestions_one": "{{count}} nouvelle suggestion non cochée",
-      "newSuggestions_other": "{{count}} nouvelles suggestions non cochées",
-      "tickNew": "Les cocher",
+      "newSuggestions_one": "{{count}} nouvelle suggestion non sélectionnée",
+      "newSuggestions_other": "{{count}} nouvelles suggestions non sélectionnées",
+      "tickNew": "Les sélectionner",
       "group": "Prête pour la manche {{run}}",
       "groupLater": "Prêtes après le début de la manche {{run}}",
       "ceilingAfter": "Atteint {{ceiling}}",
       "ceilingAfterTarget": "Atteint {{ceiling}} sur {{points}}",
-      "ceilingNote": "Le plafond de chaque ligne suppose que toutes les lignes au-dessus sont cochées.",
+      "ceilingNote": "Le plafond de chaque ligne suppose que toutes les lignes au-dessus sont sélectionnées.",
       "onslaughtMissing_one": "Les améliorations vers les étoiles mythiques des unités {{alliances}} sont ignorées : indiquez votre secteur d'Onslaught pour que le planificateur compte le temps d'Onslaught pour les fragments mythiques.",
       "onslaughtMissing_other": "Les améliorations vers les étoiles mythiques des unités {{alliances}} sont ignorées : indiquez vos secteurs d'Onslaught pour que le planificateur compte le temps d'Onslaught pour les fragments mythiques.",
       "onslaughtLink": "Indiquer la progression d'Onslaught",
@@ -1318,12 +1318,12 @@
       "anyway": {
         "offer": "« Planifier quand même » liste les améliorations qui atteindraient cet objectif, quel que soit leur délai, pour les commencer en vue d'une manche suivante ou du retour de l'événement.",
         "on": "Planifier quand même",
-        "active": "Planification quand même : les points comptent chaque amélioration cochée comme faite, même celles prêtes seulement après le début de la manche {{run}}. Les équipes de cet événement n'utilisent toujours que ce qui est prêt à temps.",
+        "active": "Planification quand même : les points comptent chaque amélioration sélectionnée comme faite, même celles prêtes seulement après le début de la manche {{run}}. Les équipes de cet événement n'utilisent toujours que ce qui est prêt à temps.",
         "off": "N'afficher que les améliorations prêtes à temps",
         "verdictReachable": "Une fois ces améliorations faites : atteignable · {{points}} points de marge",
         "verdictShort": "Une fois ces améliorations faites : il manque {{points}} points",
-        "ready_one": "Les améliorations cochées seront toutes prêtes vers le {{date}}, après {{count}} jour de farm.",
-        "ready_other": "Les améliorations cochées seront toutes prêtes vers le {{date}}, après {{count}} jours de farm."
+        "ready_one": "Les améliorations sélectionnées seront toutes prêtes vers le {{date}}, après {{count}} jour de farm.",
+        "ready_other": "Les améliorations sélectionnées seront toutes prêtes vers le {{date}}, après {{count}} jours de farm."
       }
     },
     "teams": {
@@ -1343,7 +1343,7 @@
       "editTeam": "Modifier {{name}}",
       "lanesLabel": "Voies",
       "depthOf": "Manche {{run}} : {{depth}} combats sur {{battles}}",
-      "depthWithoutUpgrades": "{{depth}} avec ton effectif actuel : les améliorations cochées ajoutent le reste",
+      "depthWithoutUpgrades": "{{depth}} avec ton effectif actuel : les améliorations sélectionnées ajoutent le reste",
       "keep_one": "Garder mon équipe",
       "keep_other": "Garder mes équipes",
       "replace_one": "Remplacer par les générées",

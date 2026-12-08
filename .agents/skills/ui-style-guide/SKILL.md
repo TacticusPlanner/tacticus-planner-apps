@@ -292,6 +292,11 @@ Short, true right now, written for players — not developers.
 | 13  | A count beside a label is a `CountBadge`, not parentheses         | "Resume (2)"                                                                           | "Resume" with a 2 badge                                              |
 | 14  | Say a field's limits when they are broken, not up front           | "3–40 characters" under an empty name field                                            | The limit as the field's error, once a save is tried                 |
 
+Rule 12 is about buttons and menu commands. An option in a select that picks
+where something goes reads as a noun, so "New project" is right there (the LE
+plan wizard's Project select); the button that then makes it still says
+"Create".
+
 Copy rule 11 in code: numbers use `useNumberFormat()` (or `numberFormat(locale)` outside a
 component) from `@/shared/lib`, which formats in the app language and caches the format; dates,
 durations and countdowns use the `@/shared/lib` date helpers (`formatShortDate`, `formatDateRange`, `formatEventCountdown`, `formatRelativeTime`). A date format those helpers don't cover
