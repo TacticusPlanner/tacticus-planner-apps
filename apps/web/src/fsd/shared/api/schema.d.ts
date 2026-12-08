@@ -2882,6 +2882,28 @@ export interface components {
       visualFirstRow: number
       tiles: components["schemas"]["IReadOnlyListOfGameCatalogBattleBoardTile"]
       spawnPointSets: components["schemas"]["IReadOnlyListOfIReadOnlyListOfGameCatalogBattleBoardSpawn"]
+      bossPlatforms?:
+        null | components["schemas"]["GameCatalogBattleBoardBossPlatform"][]
+      doors?: null | components["schemas"]["GameCatalogBattleBoardDoor"][]
+    }
+    GameCatalogBattleBoardBossPlatform: {
+      /** Format: int32 */
+      size: number
+      hexes: components["schemas"]["IReadOnlyListOfGameCatalogBattleBoardHex"]
+      initial: boolean
+    }
+    GameCatalogBattleBoardDoor: {
+      /** Format: int32 */
+      column: number
+      /** Format: int32 */
+      row: number
+      triggers: components["schemas"]["IReadOnlyListOfGameCatalogBattleBoardHex"]
+    }
+    GameCatalogBattleBoardHex: {
+      /** Format: int32 */
+      column: number
+      /** Format: int32 */
+      row: number
     }
     GameCatalogBattleBoardSpawn: {
       /** Format: int32 */
@@ -2890,6 +2912,10 @@ export interface components {
       column: number
       /** Format: int32 */
       row: number
+      /** @default false */
+      wave?: boolean
+      /** @default false */
+      secondary?: boolean
     }
     GameCatalogBattleBoardTile: {
       /** Format: int32 */
@@ -2900,6 +2926,11 @@ export interface components {
       /** Format: int32 */
       elevation: number
       blocked: boolean
+    }
+    GameCatalogBattleEnemy: {
+      id: string
+      /** Format: int32 */
+      ladderIndex: number
     }
     GameCatalogCampaignBattleView: {
       id: string
@@ -2936,6 +2967,8 @@ export interface components {
        * @default 0
        */
       spawnPointsSet?: number
+      enemyLineup?:
+        null | components["schemas"]["IReadOnlyListOfGameCatalogBattleEnemy"][]
     }
     GameCatalogCampaignDefinitionView: {
       groupId: string
@@ -3854,6 +3887,8 @@ export interface components {
        * @default 0
        */
       spawnPointsSet?: number
+      enemyLineup?:
+        null | components["schemas"]["IReadOnlyListOfGameCatalogBattleEnemy"][]
     }
     GameCatalogIncursionChest: {
       id: string
@@ -4256,6 +4291,8 @@ export interface components {
       enemies: components["schemas"]["IReadOnlyListOfGameCatalogQuestEnemyView"]
       objectives: components["schemas"]["IReadOnlyListOfGameCatalogQuestObjectiveView"]
       loot: components["schemas"]["GameCatalogQuestLootView"]
+      enemyLineup?:
+        null | components["schemas"]["IReadOnlyListOfGameCatalogBattleEnemy"][]
     }
     GameCatalogQuestCrate: {
       /** Format: int32 */
@@ -5420,8 +5457,10 @@ export interface components {
     IReadOnlyListOfEventShopPlanResponse: components["schemas"]["EventShopPlanResponse"][]
     IReadOnlyListOfGameCatalogAbilityPowerModifier: components["schemas"]["GameCatalogAbilityPowerModifier"][]
     IReadOnlyListOfGameCatalogAmountByRarity: components["schemas"]["GameCatalogAmountByRarity"][]
+    IReadOnlyListOfGameCatalogBattleBoardHex: components["schemas"]["GameCatalogBattleBoardHex"][]
     IReadOnlyListOfGameCatalogBattleBoardSpawn: components["schemas"]["GameCatalogBattleBoardSpawn"][]
     IReadOnlyListOfGameCatalogBattleBoardTile: components["schemas"]["GameCatalogBattleBoardTile"][]
+    IReadOnlyListOfGameCatalogBattleEnemy: components["schemas"]["GameCatalogBattleEnemy"][]
     IReadOnlyListOfGameCatalogCampaignDetailedEnemy: components["schemas"]["GameCatalogCampaignDetailedEnemy"][]
     IReadOnlyListOfGameCatalogCampaignGuaranteedReward: components["schemas"]["GameCatalogCampaignGuaranteedReward"][]
     IReadOnlyListOfGameCatalogCampaignMedalReward: components["schemas"]["GameCatalogCampaignMedalReward"][]

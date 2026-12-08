@@ -2,6 +2,10 @@
   "legend": {
     "attacker": "Votre déploiement",
     "defender": "Déploiement ennemi",
+    "rival": "Seconde faction ennemie",
+    "boss": "Départ du boss",
+    "wave": "Point d'apparition des vagues",
+    "trigger": "Ouvre le secteur suivant",
     "blocked": "Bloqué"
   },
   "hex": "Colonne {{column}}, rangée {{row}}",
@@ -18,5 +22,8 @@
   "levelsDown_other": "{{count}} niveaux sous le sol",
   "enemiesInOrder": "Les ennemis de vos notes occupent les emplacements ennemis dans l'ordre où vous les avez notés.",
   "toggle": "Carte",
-  "unavailable": "Carte non disponible"
+  "unavailable": "Carte non disponible",
+  "bossStarts": "Le boss commence sur l'un des emplacements marqués.",
+  "enemiesLater_one": "{{count}} ennemi de plus arrive pendant la bataille.",
+  "enemiesLater_other": "{{count}} ennemis de plus arrivent pendant la bataille."
 }

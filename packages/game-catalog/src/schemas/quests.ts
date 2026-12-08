@@ -1,4 +1,6 @@
 import { z } from "zod"
+
+import { battleEnemyLineupSchema } from "./battle-boards"
 import { Rarity } from "@workspace/game-domain"
 import {
   factionIdSchema,
@@ -33,6 +35,7 @@ const questBattleSchema = z.looseObject({
   lightningVictoryTurns: z.number().int(),
   power: z.number().int().nullish(),
   enemies: z.array(questEnemySchema),
+  enemyLineup: battleEnemyLineupSchema,
   objectives: z.array(questObjectiveSchema),
   loot: z.looseObject({
     upgradeId: upgradeIdSchema,

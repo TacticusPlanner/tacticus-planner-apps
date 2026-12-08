@@ -11193,6 +11193,65 @@
           },
           "spawnPointSets": {
             "$ref": "#/components/schemas/IReadOnlyListOfIReadOnlyListOfGameCatalogBattleBoardSpawn"
+          },
+          "bossPlatforms": {
+            "type": ["null", "array"],
+            "items": {
+              "$ref": "#/components/schemas/GameCatalogBattleBoardBossPlatform"
+            }
+          },
+          "doors": {
+            "type": ["null", "array"],
+            "items": {
+              "$ref": "#/components/schemas/GameCatalogBattleBoardDoor"
+            }
+          }
+        }
+      },
+      "GameCatalogBattleBoardBossPlatform": {
+        "required": ["size", "hexes", "initial"],
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hexes": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogBattleBoardHex"
+          },
+          "initial": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GameCatalogBattleBoardDoor": {
+        "required": ["column", "row", "triggers"],
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "row": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "triggers": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogBattleBoardHex"
+          }
+        }
+      },
+      "GameCatalogBattleBoardHex": {
+        "required": ["column", "row"],
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "row": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -11211,6 +11270,14 @@
           "row": {
             "type": "integer",
             "format": "int32"
+          },
+          "wave": {
+            "type": "boolean",
+            "default": false
+          },
+          "secondary": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -11235,6 +11302,19 @@
           },
           "blocked": {
             "type": "boolean"
+          }
+        }
+      },
+      "GameCatalogBattleEnemy": {
+        "required": ["id", "ladderIndex"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ladderIndex": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -11335,6 +11415,12 @@
             "type": "integer",
             "format": "int32",
             "default": 0
+          },
+          "enemyLineup": {
+            "type": ["null", "array"],
+            "items": {
+              "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogBattleEnemy"
+            }
           }
         }
       },
@@ -14478,6 +14564,12 @@
             "type": "integer",
             "format": "int32",
             "default": 0
+          },
+          "enemyLineup": {
+            "type": ["null", "array"],
+            "items": {
+              "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogBattleEnemy"
+            }
           }
         }
       },
@@ -15689,6 +15781,12 @@
           },
           "loot": {
             "$ref": "#/components/schemas/GameCatalogQuestLootView"
+          },
+          "enemyLineup": {
+            "type": ["null", "array"],
+            "items": {
+              "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogBattleEnemy"
+            }
           }
         }
       },
@@ -19366,6 +19464,12 @@
           "$ref": "#/components/schemas/GameCatalogAmountByRarity"
         }
       },
+      "IReadOnlyListOfGameCatalogBattleBoardHex": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogBattleBoardHex"
+        }
+      },
       "IReadOnlyListOfGameCatalogBattleBoardSpawn": {
         "type": "array",
         "items": {
@@ -19376,6 +19480,12 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/GameCatalogBattleBoardTile"
+        }
+      },
+      "IReadOnlyListOfGameCatalogBattleEnemy": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GameCatalogBattleEnemy"
         }
       },
       "IReadOnlyListOfGameCatalogCampaignDetailedEnemy": {

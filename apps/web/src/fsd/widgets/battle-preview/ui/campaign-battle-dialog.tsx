@@ -250,6 +250,7 @@ function CampaignBattleBoardAndEnemies({
             alt={t("locationDetails.boardAlt")}
             boardId={battle.boardId}
             disclosureId="campaign-battle-board"
+            enemyLineup={battle.enemyLineup}
             isMobile={isMobile}
             onOpenChange={setBoardOpen}
             open={boardOpen}

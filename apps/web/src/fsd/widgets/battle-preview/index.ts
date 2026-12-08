@@ -9,7 +9,7 @@ export {
   type EnemyNpcs,
   type EnemyTileViewModel,
 } from "./model/enemy-tile"
-export { BattleBoardPicture, BoardMap } from "./ui/board-map"
+export { BattleBoardPicture, BoardMap, type BoardBoss } from "./ui/board-map"
 export { useCampaignBattleDialog } from "./model/campaign-battle-dialog-store"
 export {
   CampaignBattleDialog,

@@ -156,6 +156,7 @@ function RaidBossBoardSection({
       <BoardMap
         alt={t("raidBosses.board")}
         boardId={battleBoard.boardId}
+        boss={battleBoard.boss}
         disclosureId="raid-boss-board"
         isMobile={compact}
         onOpenChange={setOpen}

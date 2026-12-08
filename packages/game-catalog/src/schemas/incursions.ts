@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { battleEnemyLineupSchema } from "./battle-boards"
+
 const countSchema = z.number().int().nonnegative()
 
 // A game reward string: "type", "type:N" or "type:N-M" (see ../incursions/incursion-rewards.ts).
@@ -25,6 +27,7 @@ const incursionBattleSchema = z.looseObject({
   enemies: z.array(incursionEnemySchema),
   // The 0-based spawn point set of the battle's board in `battle-boards` (absent until the API serves it: 0).
   spawnPointsSet: z.number().int().nonnegative().optional(),
+  enemyLineup: battleEnemyLineupSchema,
 })
 
 const incursionChestSchema = z.looseObject({
