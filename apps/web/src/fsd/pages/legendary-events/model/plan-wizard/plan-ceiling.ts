@@ -181,3 +181,19 @@ export function bestStepWithinReach(
     null
   )
 }
+
+/**
+ * The highest step `points` reaches among the step targets (in step order), or null below the
+ * first: what the plan reaches with today's roster beside what it reaches once the upgrades are
+ * done (LE audit 4, N2).
+ */
+export function stepAt(
+  targets: readonly StepTarget[],
+  points: number
+): AscensionStep | null {
+  return (
+    targets.findLast(
+      (target) => target.kind === "points" && target.points <= points
+    )?.step ?? null
+  )
+}

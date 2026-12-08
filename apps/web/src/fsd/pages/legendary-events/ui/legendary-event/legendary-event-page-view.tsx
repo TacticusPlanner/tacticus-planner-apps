@@ -286,6 +286,9 @@ function LegendaryEventPageBody({
                     : undefined
                 }
                 eventId={props.event.id}
+                // While the plan's upgrade goals are open, each run also shows its figures with
+                // them done (LE audit 4, N4).
+                goalsView={goalsNote ? tokens.goalsView : undefined}
                 isMobile={isMobile}
                 onOpenTeams={tokens.onOpenTeams}
                 view={tokens.view}
@@ -398,6 +401,7 @@ function LegendaryEventPageBody({
         event={props.event}
         launcher={props.teamEditor}
         onlyUnlocked={props.leaderboard.onlyUnlocked}
+        potentials={props.potentials}
         teams={props.teams}
       />
     </div>

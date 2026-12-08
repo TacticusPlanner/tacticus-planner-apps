@@ -22,7 +22,8 @@ import {
   numberFormat,
 } from "@/shared/lib"
 import type { StoredPreference } from "@/shared/lib"
-import { CollapsibleSection } from "@/shared/ui"
+import { progressionAt } from "@workspace/game-domain"
+import { CollapsibleSection, progressionText } from "@/shared/ui"
 
 import { legendaryEventRunWindow } from "@/entities/legendary-event"
 import { RosterPotentialMap } from "../legendary-event/roster-potential-map"
@@ -62,6 +63,8 @@ export function TargetStep({
   const { runDates } = source
   const name = source.inputs.nameOf(source.event.id)
   const shards = source.inputs.progress?.currentShards
+  const points = source.inputs.progress?.currentPoints
+  const eventUnit = source.inputs.eventUnit
   const exploring =
     draft.recommendations.status === "estimating" ||
     draft.recommendations.status === "running"
@@ -154,8 +157,12 @@ export function TargetStep({
             : "planWizard.target.runEnds",
           {
             run: horizon,
+            // The last playable day: a run ending at 00:00 UTC on Dec 20 is last played on
+            // Dec 19 (LE audit 4, N8).
             date: formatShortDate(
-              horizonWindow.endMs,
+              horizonWindow.guessed
+                ? horizonWindow.endMs
+                : horizonWindow.endMs - 1,
               dateLocale,
               source.inputs.nowMs
             ),
@@ -189,14 +196,34 @@ export function TargetStep({
         >
           {deadline}
         </p>
-        {shards !== undefined ? (
-          <p className="text-sm text-muted-foreground">
-            {t("planWizard.target.shards", {
+        {/* Where the unit stands now: its stars once unlocked, never "0 shards" for a unit
+            already at 3 red stars (LE audit 4, N7). */}
+        {eventUnit ? (
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid="plan-wizard-target-now"
+          >
+            {t("planWizard.target.now", {
               name,
-              shards: number.format(shards),
+              stars: progressionText(
+                t,
+                progressionAt(Number(eventUnit.progressionIndex))
+              ),
+              points: number.format(points ?? 0),
             })}
           </p>
-        ) : null}
+        ) : shards === undefined ? null : (
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid="plan-wizard-target-now"
+          >
+            {t("planWizard.target.nowLocked", {
+              name,
+              shards: number.format(shards),
+              points: number.format(points ?? 0),
+            })}
+          </p>
+        )}
       </div>
       {runs.length > 1 ? (
         <div className="flex flex-col gap-2">
@@ -277,6 +304,7 @@ export function TargetStep({
                 onKeyDown={(event) => onCardKey(event, at)}
                 onSelect={() => choose(target.step)}
                 rechecking={rechecking}
+                currentPoints={points}
                 syncedCeiling={syncedCeiling}
                 target={target}
                 upgradedCeiling={upgradedCeiling}

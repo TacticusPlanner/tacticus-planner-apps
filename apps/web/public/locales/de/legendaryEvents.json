@@ -991,7 +991,16 @@
       "gainPoints": "+{{points}} Punkte",
       "gainCurrency": "+{{earned}} Währung verdient · {{currency}} übrig nach Truhen",
       "gainChests_one": "+{{chests}} Truhe",
-      "gainChests_other": "+{{chests}} Truhen"
+      "gainChests_other": "+{{chests}} Truhen",
+      "withGoals": "Sobald die Ziele erledigt sind: {{points}} Punkte · {{currency}} Währung übrig · {{chests}} Truhen · {{shards}} Splitter",
+      "summaryShort": {
+        "tokens": "Tokens",
+        "points": "Punkte",
+        "chests": "Truhen",
+        "shards": "Splitter"
+      },
+      "headerTarget": "Bis Ende von Durchlauf {{run}}: {{step}} erreicht · {{points}} Punkte übrig",
+      "headerTargetShort": "Bis Ende von Durchlauf {{run}}: {{step}} fehlen {{points}} Punkte"
     },
     "closeGap": {
       "title": "Lücke schließen: +{{points}} Punkte für {{step}}",
@@ -1260,10 +1269,9 @@
       "horizon": "Erreichen bis zum Ende von",
       "horizonRun": "Durchlauf {{run}}",
       "horizonNote": "Plane einen Durchlauf nach dem anderen: Bis zu den späteren Durchläufen können sich Prioritäten stark ändern.",
-      "runEnds": "Durchlauf {{run}} endet am {{date}}",
+      "runEnds": "Durchlauf {{run}}: letzter Tag {{date}}",
       "runEndsGuessed": "Durchlauf {{run}} endet vielleicht um den {{date}} (geschätzt aus früheren Durchläufen)",
       "runDatesUnknown": "Die Termine von Durchlauf {{run}} sind noch unbekannt",
-      "shards": "{{name}} hat {{shards}} Splitter",
       "points": "{{points}} Punkte",
       "unreachable": "Bis zum Ende dieses Durchlaufs nicht erreichbar",
       "verdicts": {
@@ -1284,7 +1292,9 @@
         "short": "{{points}} zu wenig",
         "spareWithUpgrades": "{{points}} übrig mit allen empfohlenen Upgrades",
         "shortWithUpgrades": "{{points}} zu wenig mit Upgrades"
-      }
+      },
+      "now": "{{name}}: {{stars}} · {{points}} Punkte",
+      "nowLocked": "{{name}}: nicht freigeschaltet · {{shards}} Splitter · {{points}} Punkte"
     },
     "banner": "{{step}} scheint außer Reichweite: {{best}}",
     "bannerLink": "Ziel ändern",
@@ -1396,7 +1406,11 @@
       "updateTeamNamed": "{{name}} aktualisieren",
       "removeTeamNamed": "{{name}} entfernen",
       "goalsCaveat_one": "Hier zählt das Ziel oben als erledigt. Bis dahin rechnet die Event-Seite mit deinem synchronisierten Kader, ihre Werte starten also niedriger.",
-      "goalsCaveat_other": "Hier zählen die {{count}} Ziele oben als erledigt. Bis dahin rechnet die Event-Seite mit deinem synchronisierten Kader, ihre Werte starten also niedriger."
+      "goalsCaveat_other": "Hier zählen die {{count}} Ziele oben als erledigt. Bis dahin rechnet die Event-Seite mit deinem synchronisierten Kader, ihre Werte starten also niedriger.",
+      "finalOnceDone": "Sobald die Upgrades erledigt sind, bis Ende von Durchlauf {{run}}: {{step}} erreicht · {{points}} Punkte übrig",
+      "today": "Mit dem heutigen Kader: {{step}} · {{points}} Punkte",
+      "todayNone": "Mit dem heutigen Kader: keine neue Stufe · {{points}} Punkte",
+      "upgradesCaveat": "Hier zählen die behaltenen Upgrades als erledigt. Bis dahin zählt die Event-Seite deinen synchronisierten Kader, ihre Werte starten also niedriger."
     },
     "toast": {
       "created": "Plan erstellt: {{goals}}, {{teams}}",
@@ -1432,7 +1446,8 @@
       "run": "Durchlauf {{run}}: {{missions}} von {{of}} Missionen",
       "bundle": "Paket",
       "paidOn": "kostenpflichtige Optionen an"
-    }
+    },
+    "done": "Fertig"
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

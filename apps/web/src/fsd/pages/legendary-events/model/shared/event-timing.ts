@@ -36,12 +36,16 @@ export function eventTiming(
   if (lifecycle.runStartMs === undefined) return undefined
   const active = lifecycle.state === "active"
   const targetMs = active ? lifecycle.runEndMs : lifecycle.runStartMs
+  // A date without a time names the run's last playable day: a run ending at 00:00 UTC on Dec 20
+  // is last played on Dec 19 (LE audit 4, N8).
+  const dateMs = active && !withTime ? targetMs - 1 : targetMs
   return {
     date: withTime
       ? formatLocalDateTime(targetMs, dateLocale)
-      : formatShortDate(targetMs, dateLocale, nowMs),
+      : formatShortDate(dateMs, dateLocale, nowMs),
     inKey: active ? "hub.endsIn" : "hub.startsIn",
     lineKey: active ? "hub.endsLine" : "hub.startsLine",
-    when: formatEventCountdown(targetMs, nowMs, locale),
+    // Calendar days in the device's zone, so the span matches the date beside it (LE audit 4, N8).
+    when: formatEventCountdown(dateMs, nowMs, locale, { calendarDays: true }),
   }
 }

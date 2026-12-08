@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   buildCurrentRunStatusModel,
-  goalsDonePoints,
+  goalsDoneEnd,
   planGoalsNote,
 } from "./current-run-status.view-model"
 import {
@@ -145,7 +145,7 @@ describe("planGoalsNote", () => {
   })
 })
 
-describe("goalsDonePoints", () => {
+describe("goalsDoneEnd", () => {
   const withEnd = (end: number | null) => {
     const model = buildCurrentRunStatusModel(syncedRunStatus, currentRunView())
     return {
@@ -157,11 +157,27 @@ describe("goalsDonePoints", () => {
   }
 
   it("gives the goals-done end points when they differ from the synced ones", () => {
-    expect(goalsDonePoints(withEnd(16_356), withEnd(16_724))).toBe(16_724)
+    expect(goalsDoneEnd(withEnd(16_356), withEnd(16_724))).toBe(16_724)
   })
 
   it("adds nothing when the goals change nothing or there is no figure", () => {
-    expect(goalsDonePoints(withEnd(16_356), withEnd(16_356))).toBeNull()
-    expect(goalsDonePoints(withEnd(16_356), withEnd(null))).toBeNull()
+    expect(goalsDoneEnd(withEnd(16_356), withEnd(16_356))).toBeNull()
+    expect(goalsDoneEnd(withEnd(16_356), withEnd(null))).toBeNull()
+  })
+
+  it("gives currency, chests and shards with the goals done too (LE audit 4, N4)", () => {
+    const synced = buildCurrentRunStatusModel(syncedRunStatus, currentRunView())
+    const goals = {
+      ...synced,
+      rows: synced.rows.map((row) =>
+        row.key === "shards" && row.end !== null
+          ? { ...row, end: row.end + 25 }
+          : row
+      ),
+    }
+    const shards = synced.rows.find((row) => row.key === "shards")?.end
+    if (shards === null || shards === undefined) throw new Error("no shards")
+    expect(goalsDoneEnd(synced, goals, "shards")).toBe(shards + 25)
+    expect(goalsDoneEnd(synced, goals, "currency")).toBeNull()
   })
 })

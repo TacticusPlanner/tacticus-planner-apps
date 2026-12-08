@@ -991,7 +991,16 @@
       "gainPoints": "+{{points}} points",
       "gainCurrency": "+{{earned}} currency earned · {{currency}} left after chests",
       "gainChests_one": "+{{chests}} chest",
-      "gainChests_other": "+{{chests}} chests"
+      "gainChests_other": "+{{chests}} chests",
+      "withGoals": "Once goals are done: {{points}} points · {{currency}} currency left · {{chests}} chests · {{shards}} shards",
+      "summaryShort": {
+        "tokens": "tokens",
+        "points": "points",
+        "chests": "chests",
+        "shards": "shards"
+      },
+      "headerTarget": "By the end of run {{run}}: {{step}} reached · {{points}} points spare",
+      "headerTargetShort": "By the end of run {{run}}: {{step}} is {{points}} points short"
     },
     "closeGap": {
       "title": "Close the gap: +{{points}} points for {{step}}",
@@ -1260,10 +1269,9 @@
       "horizon": "Reach it by the end of",
       "horizonRun": "Run {{run}}",
       "horizonNote": "Plan one run at a time: priorities can change a lot before the later runs.",
-      "runEnds": "Run {{run}} ends {{date}}",
+      "runEnds": "Run {{run}}: last day {{date}}",
       "runEndsGuessed": "Run {{run}} ends maybe around {{date}} (guessed from past runs)",
       "runDatesUnknown": "Run {{run}}'s dates are not known yet",
-      "shards": "{{name}} has {{shards}} shards",
       "points": "{{points}} points",
       "unreachable": "Not reachable by the end of this run",
       "verdicts": {
@@ -1284,7 +1292,9 @@
         "short": "{{points}} short",
         "spareWithUpgrades": "{{points}} spare with every recommended upgrade",
         "shortWithUpgrades": "{{points}} short with upgrades"
-      }
+      },
+      "now": "{{name}}: {{stars}} · {{points}} points",
+      "nowLocked": "{{name}}: not unlocked · {{shards}} shards · {{points}} points"
     },
     "banner": "{{step}} looks out of reach: {{best}}",
     "bannerLink": "Change target",
@@ -1396,7 +1406,11 @@
       "updateTeamNamed": "Update {{name}}",
       "createTeamNamed": "Create {{name}}",
       "goalsCaveat_one": "This counts the goal above as done. Until it is, the event page counts your synced roster, so its figures start lower.",
-      "goalsCaveat_other": "This counts the {{count}} goals above as done. Until they are, the event page counts your synced roster, so its figures start lower."
+      "goalsCaveat_other": "This counts the {{count}} goals above as done. Until they are, the event page counts your synced roster, so its figures start lower.",
+      "finalOnceDone": "Once the upgrades are done, by the end of run {{run}}: {{step}} reached · {{points}} points spare",
+      "today": "With today's roster: {{step}} · {{points}} points",
+      "todayNone": "With today's roster: no new step · {{points}} points",
+      "upgradesCaveat": "This counts the upgrades you kept as done. Until they are, the event page counts your synced roster, so its figures start lower."
     },
     "toast": {
       "created": "Plan created: {{goals}}, {{teams}}",
@@ -1432,7 +1446,8 @@
       "run": "Run {{run}}: {{missions}} of {{of}} missions",
       "bundle": "bundle",
       "paidOn": "paid options on"
-    }
+    },
+    "done": "Done"
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

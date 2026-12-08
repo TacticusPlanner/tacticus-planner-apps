@@ -20,7 +20,7 @@ import { EntityIcon, IconLine } from "@/shared/ui"
 
 import {
   buildCurrentRunStatusModel,
-  goalsDonePoints,
+  goalsDoneEnd,
 } from "../../model/legendary-event/current-run-status.view-model"
 import type {
   RunStatusCountsOn,
@@ -68,10 +68,12 @@ export function CurrentRunStatus({
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
   const model = buildCurrentRunStatusModel(runStatus, view)
-  const goalsPoints =
+  const goalsModel =
     planned && goalsNote && goalsView?.kind === "ready"
-      ? goalsDonePoints(model, buildCurrentRunStatusModel(runStatus, goalsView))
+      ? buildCurrentRunStatusModel(runStatus, goalsView)
       : null
+  const goalsEnd = (key: RunStatusRow["key"]) =>
+    goalsModel ? goalsDoneEnd(model, goalsModel, key) : null
   const { tokens } = model
   const tokensText = tokens
     ? t("tokens", { current: tokens.current, max: tokens.max })
@@ -212,16 +214,17 @@ export function CurrentRunStatus({
                         )}
                       </span>
                     )}
-                    {row.key === "points" && goalsPoints !== null ? (
+                    {goalsEnd(row.key) === null ? null : (
                       <span
                         className="block text-xs text-muted-foreground"
+                        data-row={row.key}
                         data-testid="run-status-with-goals"
                       >
                         {t("runStatus.current.withGoals", {
-                          value: number.format(goalsPoints),
+                          value: number.format(goalsEnd(row.key) ?? 0),
                         })}
                       </span>
-                    ) : null}
+                    )}
                   </td>
                 ) : null}
               </tr>

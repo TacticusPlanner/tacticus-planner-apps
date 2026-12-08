@@ -9,6 +9,8 @@ import { utharEvent } from "@/test/fixtures/legendary-events"
 import {
   forecastHeadline,
   forecastRuns,
+  goalsDoneFigures,
+  leftoverThroughRun,
   ohSoCloseHint,
   stepReachedBefore,
 } from "./run-forecast"
@@ -528,5 +530,56 @@ describe("stepReachedBefore", () => {
     expect(stepReachedBefore("blueStar")).toBe("fiveStars")
     expect(stepReachedBefore("unlock")).toBeUndefined()
     expect(stepReachedBefore("fullyAscended")).toBeUndefined()
+  })
+})
+
+describe("goalsDoneFigures (LE audit 4, N4)", () => {
+  const run = {
+    run: 2 as const,
+    endingPoints: 16_356,
+    endingCurrency: 4520,
+    chestsClaimed: 11,
+    endingShards: 275,
+  }
+
+  it("gives the run's with-goals figures when any of them differs", () => {
+    expect(
+      goalsDoneFigures(run, [
+        {
+          ...run,
+          endingPoints: 16_468,
+          endingCurrency: 4930,
+          chestsClaimed: 12,
+          endingShards: 300,
+        } as unknown as RunForecast,
+      ])
+    ).toEqual({ points: 16_468, currency: 4930, chests: 12, shards: 300 })
+  })
+
+  it("is null when the goals change nothing or the run is missing", () => {
+    expect(goalsDoneFigures(run, [run as unknown as RunForecast])).toBeNull()
+    expect(goalsDoneFigures(run, [])).toBeNull()
+    expect(goalsDoneFigures(run, undefined)).toBeNull()
+  })
+})
+
+describe("leftoverThroughRun (LE audit 4, N5)", () => {
+  const runs = [
+    { run: 1 as const, tokensLeftOver: 0 },
+    { run: 2 as const, tokensLeftOver: 12 },
+    { run: 3 as const, tokensLeftOver: 75 },
+  ]
+  const leftover = { tokens: 87, laneId: "alpha" as const }
+
+  it("counts only the runs through the wizard's target run", () => {
+    expect(leftoverThroughRun(leftover, runs, 2)).toEqual({
+      tokens: 12,
+      laneId: "alpha",
+    })
+    expect(leftoverThroughRun(leftover, runs, 1)).toBeNull()
+  })
+
+  it("keeps the view's leftover without a target run", () => {
+    expect(leftoverThroughRun(leftover, runs, undefined)).toBe(leftover)
   })
 })

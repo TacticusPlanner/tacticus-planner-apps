@@ -991,7 +991,16 @@
       "gainPoints": "+{{points}} points",
       "gainCurrency": "+{{earned}} de monnaie gagnée · {{currency}} après les coffres",
       "gainChests_one": "+{{chests}} coffre",
-      "gainChests_other": "+{{chests}} coffres"
+      "gainChests_other": "+{{chests}} coffres",
+      "withGoals": "Une fois les objectifs terminés : {{points}} points · {{currency}} de monnaie restante · {{chests}} coffres · {{shards}} éclats",
+      "summaryShort": {
+        "tokens": "jetons",
+        "points": "points",
+        "chests": "coffres",
+        "shards": "éclats"
+      },
+      "headerTarget": "À la fin du passage {{run}} : {{step}} atteint · {{points}} points de marge",
+      "headerTargetShort": "À la fin du passage {{run}} : il manque {{points}} points pour {{step}}"
     },
     "closeGap": {
       "title": "Combler l'écart : +{{points}} points pour {{step}}",
@@ -1260,10 +1269,9 @@
       "horizon": "À atteindre d'ici la fin de",
       "horizonRun": "Manche {{run}}",
       "horizonNote": "Planifiez une manche à la fois : les priorités peuvent beaucoup changer avant les manches suivantes.",
-      "runEnds": "La manche {{run}} se termine le {{date}}",
+      "runEnds": "La manche {{run}} : dernier jour le {{date}}",
       "runEndsGuessed": "La manche {{run}} se termine peut-être vers le {{date}} (estimé d'après les manches passées)",
       "runDatesUnknown": "Les dates de la manche {{run}} ne sont pas encore connues",
-      "shards": "{{name}} a {{shards}} fragments",
       "points": "{{points}} points",
       "unreachable": "Inatteignable d'ici la fin de cette manche",
       "verdicts": {
@@ -1284,7 +1292,9 @@
         "short": "{{points}} manquants",
         "spareWithUpgrades": "{{points}} de marge avec toutes les améliorations recommandées",
         "shortWithUpgrades": "{{points}} manquants avec améliorations"
-      }
+      },
+      "now": "{{name}} : {{stars}} · {{points}} points",
+      "nowLocked": "{{name}} : non débloqué · {{shards}} éclats · {{points}} points"
     },
     "banner": "{{step}} semble hors de portée : {{best}}",
     "bannerLink": "Changer d'objectif",
@@ -1396,7 +1406,11 @@
       "updateTeamNamed": "Mettre à jour {{name}}",
       "removeTeamNamed": "Retirer {{name}}",
       "goalsCaveat_one": "Ceci compte l’objectif ci-dessus comme atteint. D’ici là, la page de l’événement utilise votre effectif synchronisé, ses chiffres partent donc plus bas.",
-      "goalsCaveat_other": "Ceci compte les {{count}} objectifs ci-dessus comme atteints. D’ici là, la page de l’événement utilise votre effectif synchronisé, ses chiffres partent donc plus bas."
+      "goalsCaveat_other": "Ceci compte les {{count}} objectifs ci-dessus comme atteints. D’ici là, la page de l’événement utilise votre effectif synchronisé, ses chiffres partent donc plus bas.",
+      "finalOnceDone": "Une fois les améliorations faites, à la fin du passage {{run}} : {{step}} atteint · {{points}} points de marge",
+      "today": "Avec votre effectif actuel : {{step}} · {{points}} points",
+      "todayNone": "Avec votre effectif actuel : aucune nouvelle étape · {{points}} points",
+      "upgradesCaveat": "Ici, les améliorations conservées comptent comme faites. D'ici là, la page de l'événement compte votre effectif synchronisé, ses chiffres partent donc plus bas."
     },
     "toast": {
       "created": "Plan créé : {{goals}}, {{teams}}",
@@ -1432,7 +1446,8 @@
       "run": "Manche {{run}} : {{missions}} missions sur {{of}}",
       "bundle": "pack",
       "paidOn": "options payantes activées"
-    }
+    },
+    "done": "Terminé"
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

@@ -991,7 +991,16 @@
       "gainPoints": "+{{points}} puntos",
       "gainCurrency": "+{{earned}} de moneda ganada · {{currency}} tras los cofres",
       "gainChests_one": "+{{chests}} cofre",
-      "gainChests_other": "+{{chests}} cofres"
+      "gainChests_other": "+{{chests}} cofres",
+      "withGoals": "Cuando completes los objetivos: {{points}} puntos · {{currency}} de moneda restante · {{chests}} cofres · {{shards}} fragmentos",
+      "summaryShort": {
+        "tokens": "fichas",
+        "points": "puntos",
+        "chests": "cofres",
+        "shards": "fragmentos"
+      },
+      "headerTarget": "Al final de la ronda {{run}}: {{step}} alcanzado · sobran {{points}} puntos",
+      "headerTargetShort": "Al final de la ronda {{run}}: a {{step}} le faltan {{points}} puntos"
     },
     "closeGap": {
       "title": "Cerrar la brecha: +{{points}} puntos para {{step}}",
@@ -1260,10 +1269,9 @@
       "horizon": "Alcanzarlo al final de la",
       "horizonRun": "Ronda {{run}}",
       "horizonNote": "Planifica una ronda cada vez: las prioridades pueden cambiar mucho antes de las rondas siguientes.",
-      "runEnds": "La ronda {{run}} termina el {{date}}",
+      "runEnds": "La ronda {{run}}: último día el {{date}}",
       "runEndsGuessed": "La ronda {{run}} quizá termine hacia el {{date}} (estimado según rondas anteriores)",
       "runDatesUnknown": "Las fechas de la ronda {{run}} aún no se conocen",
-      "shards": "{{name}} tiene {{shards}} fragmentos",
       "points": "{{points}} puntos",
       "unreachable": "No alcanzable al final de esta ronda",
       "verdicts": {
@@ -1284,7 +1292,9 @@
         "short": "faltan {{points}}",
         "spareWithUpgrades": "{{points}} de margen con todas las mejoras recomendadas",
         "shortWithUpgrades": "faltan {{points}} con mejoras"
-      }
+      },
+      "now": "{{name}}: {{stars}} · {{points}} puntos",
+      "nowLocked": "{{name}}: sin desbloquear · {{shards}} fragmentos · {{points}} puntos"
     },
     "banner": "{{step}} parece fuera de alcance: {{best}}",
     "bannerLink": "Cambiar objetivo",
@@ -1396,7 +1406,11 @@
       "updateTeamNamed": "Actualizar {{name}}",
       "removeTeamNamed": "Quitar {{name}}",
       "goalsCaveat_one": "Esto cuenta el objetivo de arriba como hecho. Hasta entonces, la página del evento usa tu plantilla sincronizada, así que sus cifras empiezan más bajas.",
-      "goalsCaveat_other": "Esto cuenta los {{count}} objetivos de arriba como hechos. Hasta entonces, la página del evento usa tu plantilla sincronizada, así que sus cifras empiezan más bajas."
+      "goalsCaveat_other": "Esto cuenta los {{count}} objetivos de arriba como hechos. Hasta entonces, la página del evento usa tu plantilla sincronizada, así que sus cifras empiezan más bajas.",
+      "finalOnceDone": "Cuando termines las mejoras, al final de la ronda {{run}}: {{step}} alcanzado · sobran {{points}} puntos",
+      "today": "Con tu plantilla actual: {{step}} · {{points}} puntos",
+      "todayNone": "Con tu plantilla actual: ningún paso nuevo · {{points}} puntos",
+      "upgradesCaveat": "Aquí las mejoras que mantuviste cuentan como hechas. Hasta entonces, la página del evento cuenta tu plantilla sincronizada, así que sus cifras empiezan más bajas."
     },
     "toast": {
       "created": "Plan creado: {{goals}}, {{teams}}",
@@ -1432,7 +1446,8 @@
       "run": "Ronda {{run}}: {{missions}} de {{of}} misiones",
       "bundle": "paquete",
       "paidOn": "opciones de pago activadas"
-    }
+    },
+    "done": "Listo"
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

@@ -160,9 +160,10 @@ describe("LegendaryEventsHubPage", () => {
     expect(synced).toHaveTextContent("Event 2 of 3")
     expect(synced).toHaveTextContent("5/12 tokens")
     expect(synced).toHaveTextContent("3,410 points")
-    // Run ends 2026-09-06T00:00Z: 3.5 days away, rounded to whole days.
+    // Run ends 2026-09-06T00:00Z: its last playable day is Sep 5, 3 calendar days away (LE
+    // audit 4, N8).
     expect(active.getByTestId("event-timing-line")).toHaveTextContent(
-      /^Ends Sep 6 · in 4 days$/
+      /^Ends Sep 5 · in 3 days$/
     )
   })
 

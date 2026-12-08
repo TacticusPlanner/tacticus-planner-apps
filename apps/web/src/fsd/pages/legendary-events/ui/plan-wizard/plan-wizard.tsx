@@ -220,6 +220,15 @@ export function PlanWizard({
     })
     if (!result.ok) return
     const projectId = result.projectId
+    // Done with nothing to write (LE audit 4, N3) just returns to the event.
+    if (
+      sent.goals.length === 0 &&
+      sent.lanes.length === 0 &&
+      sent.runs.length === 0
+    ) {
+      setCreated(true)
+      return
+    }
     toast.success(
       t("planWizard.toast.created", {
         goals: t("planWizard.counts.goals", { count: goals }),
@@ -262,6 +271,12 @@ export function PlanWizard({
         : t("planWizard.createOne", { what: parts[0] })
   } else if (counts.runs) {
     createLabel = t("planWizard.saveRunInputs")
+  } else if (
+    shownWrites.lanes.length === 0 &&
+    destination.value?.kind === "existing"
+  ) {
+    // Refine plan with nothing to change (LE audit 4, N3): no "Create plan" that creates nothing.
+    createLabel = t("planWizard.done")
   } else {
     createLabel = t("planWizard.create")
   }

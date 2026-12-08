@@ -218,14 +218,16 @@ export function planGoalsNote(
   }
 }
 
-/** Run status's second end-of-run points figure: the points once the event units' goals are done
- *  (LE audit 3, W3), or null when it adds nothing (no figure, or the same as the synced one). */
-export function goalsDonePoints(
+/** Run status's second end-of-run figure of one row: the value once the event units' goals are
+ *  done (LE audit 3 W3 for points; every goal-dependent row since LE audit 4 N4), or null when it
+ *  adds nothing (no figure, or the same as the synced one). */
+export function goalsDoneEnd(
   synced: CurrentRunStatusModel,
-  goals: CurrentRunStatusModel
+  goals: CurrentRunStatusModel,
+  key: RunStatusRow["key"] = "points"
 ): number | null {
   const end = (model: CurrentRunStatusModel) =>
-    model.rows.find((row) => row.key === "points")?.end ?? null
+    model.rows.find((row) => row.key === key)?.end ?? null
   const withGoals = end(goals)
   return withGoals !== null && withGoals !== end(synced) ? withGoals : null
 }
