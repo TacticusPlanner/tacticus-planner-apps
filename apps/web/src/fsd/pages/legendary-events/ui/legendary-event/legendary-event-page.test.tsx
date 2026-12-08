@@ -300,8 +300,13 @@ const filterSwitch = (name: string) => {
   openFilters()
   return screen.getByRole("switch", { name })
 }
+/** A Units or Points option in the Filters panel, by its test id. */
+const filterOption = (testId: string) => {
+  openFilters()
+  return screen.getByTestId(testId)
+}
 const toggleOnlyUnlocked = () => {
-  fireEvent.click(filterSwitch("Only unlocked"))
+  fireEvent.click(filterOption("leaderboard-only-unlocked"))
   closeFilters()
 }
 const follows = (first: HTMLElement, second: HTMLElement) =>
@@ -676,23 +681,23 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     act(() => selectTab("teams"))
     await screen.findByTestId("legendary-event-overview-leaderboard")
     expect(lockedRows().length).toBeGreaterThan(0)
-    expect(filterSwitch("Deduct scored points")).toHaveAttribute(
+    expect(filterOption("leaderboard-deduct-scored")).toHaveAttribute(
       "aria-checked",
       "true"
     )
 
     toggleOnlyUnlocked()
-    fireEvent.click(filterSwitch("Deduct scored points"))
+    fireEvent.click(filterOption("leaderboard-points-all"))
     expect(lockedRows()).toHaveLength(0)
     closeFilters()
 
     showOnlyLane("alpha")
     await screen.findByTestId("legendary-event-leaderboard")
-    expect(filterSwitch("Only unlocked")).toHaveAttribute(
+    expect(filterOption("leaderboard-only-unlocked")).toHaveAttribute(
       "aria-checked",
       "true"
     )
-    expect(filterSwitch("Deduct scored points")).toHaveAttribute(
+    expect(filterOption("leaderboard-deduct-scored")).toHaveAttribute(
       "aria-checked",
       "false"
     )
@@ -712,11 +717,11 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     await overviewReady()
     act(() => selectTab("teams"))
     await screen.findByTestId("legendary-event-leaderboard")
-    expect(filterSwitch("Only unlocked")).toHaveAttribute(
+    expect(filterOption("leaderboard-only-unlocked")).toHaveAttribute(
       "aria-checked",
       "false"
     )
-    expect(filterSwitch("Deduct scored points")).toHaveAttribute(
+    expect(filterOption("leaderboard-deduct-scored")).toHaveAttribute(
       "aria-checked",
       "true"
     )

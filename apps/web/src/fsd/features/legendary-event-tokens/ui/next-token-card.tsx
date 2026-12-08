@@ -2,13 +2,7 @@ import type { ReactNode } from "react"
 import type { TFunction } from "i18next"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card"
+import { Card, CardContent } from "@workspace/ui/components/card"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -40,7 +34,7 @@ import { TokenObjectives } from "./token-objectives"
 import { TokenMissionsPopover, TokenTeamPopover } from "./token-popovers"
 import { UpNextTable } from "./up-next-table"
 import { hasNode, numberFormat } from "@/shared/lib"
-import { EmptyState } from "@/shared/ui"
+import { EmptyState, PageSection } from "@/shared/ui"
 
 export type MarkTokenHandler = (
   laneId: LegendaryEventLaneId,
@@ -124,111 +118,118 @@ export function NextTokenCard({
       : null
 
   return (
-    <Card data-testid="legendary-event-next-token">
-      {/* While loading, the Order switch's height, so the content doesn't move down when it
-          appears (CLS audit 2026-11-15). */}
-      <CardHeader className={view.kind === "loading" ? "min-h-9" : undefined}>
-        <CardTitle>
-          <h2>{t("tokenPlan.nextToken.title")}</h2>
-        </CardTitle>
-        {canOrder && view.next ? (
-          <CardAction data-testid="next-token-order">
+    // The heading sits above the card, as every section's does (LE audit 2, X3). While loading,
+    // the Order switch's height, so the content doesn't move down when it appears (CLS audit
+    // 2026-11-15).
+    <PageSection
+      actions={
+        canOrder && view.next ? (
+          <span data-testid="next-token-order">
             <TokenPlanOrderSwitch
               onChange={(order) => setByMissions(order === "missions")}
               order={ordered ? "missions" : "points"}
             />
-          </CardAction>
-        ) : null}
-      </CardHeader>
-      <CardContent>
-        {view.kind === "loading" ? (
-          <div data-testid="next-token-loading">
-            <span className="sr-only">{t("tokenPlan.nextToken.loading")}</span>
-            {/* About a planned token's height (the token and four Up next rows, which stack on a
+          </span>
+        ) : view.kind === "loading" ? (
+          <span aria-hidden="true" className="h-9" />
+        ) : undefined
+      }
+      testId="legendary-event-next-token"
+      title={t("tokenPlan.nextToken.title")}
+    >
+      <Card className="py-4">
+        <CardContent>
+          {view.kind === "loading" ? (
+            <div data-testid="next-token-loading">
+              <span className="sr-only">
+                {t("tokenPlan.nextToken.loading")}
+              </span>
+              {/* About a planned token's height (the token and four Up next rows, which stack on a
                 phone), the common state on this card, so the cards below don't jump down when the
                 plan arrives (CLS audit 2026-11-15). */}
-            <Skeleton className="h-100 w-full rounded-lg md:h-76" />
-          </div>
-        ) : null}
-        {view.kind === "unavailable" ? (
-          <Note testId="next-token-unavailable">
-            {t("tokenPlan.nextToken.unavailable")}
-          </Note>
-        ) : null}
-        {view.kind === "planError" ? (
-          <Note testId="next-token-plan-error">{t("teams.loadError")}</Note>
-        ) : null}
-        {view.kind === "ready" && view.empty ? (
-          <NextTokenEmptyNote empty={view.empty} onOpenTeams={onOpenTeams} />
-        ) : null}
-        {view.kind === "ready" && view.next && ordered ? (
-          <div className="flex flex-col gap-3" data-order="missions">
-            <TokenView
-              event={event}
-              isMobile={isMobile}
-              onMarkToken={onMarkToken}
-              onStopTeam={onStopTeam}
-              onTokenShown={onTokenShown}
-              run={run}
-              chipOf={chipOf}
-              gains={ordered.gains}
-              reason={t("tokenPlan.nextToken.reasons.missionsOrder")}
-              token={ordered.token}
-              view={view}
-            />
-            {hasNode(missionsInput) ? (
-              <div
-                className="flex min-w-0 flex-col gap-2 border-t pt-3"
-                data-testid="next-token-missions-input"
-              >
-                {missionsInput}
-              </div>
-            ) : null}
-            <UpNext
-              chipOf={chipOf}
-              event={event}
-              isMobile={isMobile}
-              nextIndex={ordered.index}
-              onViewPlan={onViewPlan}
-              runEnd={view.runEnd}
-              steps={view.missionOrder?.steps}
-              tokens={view.missionOrder?.tokens ?? []}
-              total={view.plan.tokens.length}
-              view={view}
-            />
-          </div>
-        ) : null}
-        {view.kind === "ready" && view.next && !ordered ? (
-          <div className="flex flex-col gap-3" data-order="points">
-            <TokenView
-              event={event}
-              isMobile={isMobile}
-              onMarkToken={onMarkToken}
-              onStopTeam={onStopTeam}
-              onTokenShown={onTokenShown}
-              run={run}
-              chipOf={chipOf}
-              gains={gainsFromProgress(view.missions?.progressed ?? [])}
-              reason={nextTokenReason(t, view.next)}
-              token={view.next.token}
-              view={view}
-            />
-            <UpNext
-              chipOf={chipOf}
-              event={event}
-              isMobile={isMobile}
-              nextIndex={view.next.index}
-              onViewPlan={onViewPlan}
-              runEnd={view.runEnd}
-              steps={undefined}
-              tokens={view.plan.tokens}
-              total={view.plan.tokens.length}
-              view={view}
-            />
-          </div>
-        ) : null}
-      </CardContent>
-    </Card>
+              <Skeleton className="h-100 w-full rounded-lg md:h-76" />
+            </div>
+          ) : null}
+          {view.kind === "unavailable" ? (
+            <Note testId="next-token-unavailable">
+              {t("tokenPlan.nextToken.unavailable")}
+            </Note>
+          ) : null}
+          {view.kind === "planError" ? (
+            <Note testId="next-token-plan-error">{t("teams.loadError")}</Note>
+          ) : null}
+          {view.kind === "ready" && view.empty ? (
+            <NextTokenEmptyNote empty={view.empty} onOpenTeams={onOpenTeams} />
+          ) : null}
+          {view.kind === "ready" && view.next && ordered ? (
+            <div className="flex flex-col gap-3" data-order="missions">
+              <TokenView
+                event={event}
+                isMobile={isMobile}
+                onMarkToken={onMarkToken}
+                onStopTeam={onStopTeam}
+                onTokenShown={onTokenShown}
+                run={run}
+                chipOf={chipOf}
+                gains={ordered.gains}
+                reason={t("tokenPlan.nextToken.reasons.missionsOrder")}
+                token={ordered.token}
+                view={view}
+              />
+              {hasNode(missionsInput) ? (
+                <div
+                  className="flex min-w-0 flex-col gap-2 border-t pt-3"
+                  data-testid="next-token-missions-input"
+                >
+                  {missionsInput}
+                </div>
+              ) : null}
+              <UpNext
+                chipOf={chipOf}
+                event={event}
+                isMobile={isMobile}
+                nextIndex={ordered.index}
+                onViewPlan={onViewPlan}
+                runEnd={view.runEnd}
+                steps={view.missionOrder?.steps}
+                tokens={view.missionOrder?.tokens ?? []}
+                total={view.plan.tokens.length}
+                view={view}
+              />
+            </div>
+          ) : null}
+          {view.kind === "ready" && view.next && !ordered ? (
+            <div className="flex flex-col gap-3" data-order="points">
+              <TokenView
+                event={event}
+                isMobile={isMobile}
+                onMarkToken={onMarkToken}
+                onStopTeam={onStopTeam}
+                onTokenShown={onTokenShown}
+                run={run}
+                chipOf={chipOf}
+                gains={gainsFromProgress(view.missions?.progressed ?? [])}
+                reason={nextTokenReason(t, view.next)}
+                token={view.next.token}
+                view={view}
+              />
+              <UpNext
+                chipOf={chipOf}
+                event={event}
+                isMobile={isMobile}
+                nextIndex={view.next.index}
+                onViewPlan={onViewPlan}
+                runEnd={view.runEnd}
+                steps={undefined}
+                tokens={view.plan.tokens}
+                total={view.plan.tokens.length}
+                view={view}
+              />
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
+    </PageSection>
   )
 }
 

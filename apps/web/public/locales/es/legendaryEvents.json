@@ -74,7 +74,7 @@
         "chests": "Cofres",
         "shards": "Fragmentos"
       },
-      "gainEarned": "+{{value}} ganados",
+      "gainEarned": "· {{value}} ganados",
       "tokensShort_one": "falta {{count}} ficha en esta ronda",
       "tokensShort_other": "faltan {{count}} fichas en esta ronda",
       "coveredBy": {
@@ -91,7 +91,12 @@
         "bonusDelivery": "cuenta con la entrega extra",
         "both_one": "cuenta con {{count}} ficha de anuncio y la entrega extra",
         "both_other": "cuenta con {{count}} fichas de anuncio y la entrega extra"
-      }
+      },
+      "currencyLeft": "{{value}} restantes",
+      "goalsNote_one": "Usa tu plantilla sincronizada: el objetivo de {{project}} suma más cuando esté hecho.",
+      "goalsNote_other": "Usa tu plantilla sincronizada: los {{count}} objetivos de {{project}} suman más cuando estén hechos.",
+      "noPlan": "Aún no hay plan, así que no hay previsión para la ronda {{run}}.",
+      "openProject": "Abrir proyecto"
     },
     "open": "Abrir estado de la ronda"
   },
@@ -281,13 +286,10 @@
     "perBattle": "Por batalla",
     "remainingValue": "{{points}} restantes",
     "perBattleValue": "{{points}} por batalla",
-    "deductScored": "Descontar puntos conseguidos",
     "objectiveFilter": "Filtrar por objetivo",
     "objectiveCount": "{{cleared}} / {{total}}",
     "laneObjectives": "Objetivos de {{lane}}",
     "laneObjectiveFilter": "Filtrar por objetivo de {{lane}}",
-    "onlyUnlocked": "Solo desbloqueadas",
-    "onlyInTeams": "Solo en mis equipos",
     "locked": "Bloqueada",
     "objectiveMet": "{{objective}}: cumple",
     "objectiveNotMet": "{{objective}}: no cumple",
@@ -471,7 +473,6 @@
       "countBelowMinimum": "{{members}}/5 · al menos {{min}}",
       "search": "Buscar unidades",
       "searchPlaceholder": "Buscar por nombre",
-      "onlyUnlocked": "Solo desbloqueadas",
       "empty": "Ninguna unidad coincide.",
       "locked": "Bloqueada",
       "add": "Añadir a {{name}}",
@@ -491,7 +492,8 @@
       "estimating": "Estimando…",
       "pointsScope": "Puntos restantes en todo el carril, todas las batallas",
       "tier": "Nivel {{tier}}",
-      "options": "Opciones"
+      "options": "Opciones",
+      "clears": "Supera ~{{depth}}"
     },
     "toasts": {
       "reloaded": "Tu plan cambió en otro dispositivo y se ha recargado. Inténtalo de nuevo.",
@@ -620,8 +622,8 @@
           "content": "Elige los eventos, qué unidades listar, cómo se cuentan los puntos y busca por nombre. La vista queda en el enlace, así que puedes compartirla."
         },
         "events": {
-          "title": "Eventos",
-          "content": "Elige los eventos que comparar. Los activos y próximos vienen seleccionados; los archivados están bajo el separador."
+          "title": "Filtros",
+          "content": "Abre Filtros para elegir los eventos que comparar y qué unidades listar. Los activos y próximos vienen seleccionados."
         },
         "pointsMode": {
           "title": "Modo de puntos",
@@ -762,7 +764,6 @@
     "buttonWithCount_other": "Sugerir equipos ({{count}} sugerencias)",
     "title": "Equipos sugeridos para {{lane}}",
     "description": "Equipos de tu plantilla, ordenados por los puntos que suman a tus equipos actuales y luego por los tokens que ahorran. No se guarda nada hasta que guardes el equipo.",
-    "onlyUnlocked": "Solo desbloqueadas",
     "preferGoals": "Preferir unidades con objetivos",
     "reason": "Cubre {{objectives}} · supera ~{{depth}} · +{{points}} puntos sobre tus equipos",
     "use": "Usar este equipo",
@@ -1331,7 +1332,12 @@
       "nothing": "Nada que cambiar",
       "removeTeam": "Quitar {{name}} de {{lane}}",
       "updateTeam": "Actualizar {{name}} en {{lane}}",
-      "createTeam": "Crear {{name}} en {{lane}}"
+      "createTeam": "Crear {{name}} en {{lane}}",
+      "createTeamNamed": "Crear {{name}}",
+      "updateTeamNamed": "Actualizar {{name}}",
+      "removeTeamNamed": "Quitar {{name}}",
+      "goalsCaveat_one": "Esto cuenta el objetivo de arriba como hecho. Hasta entonces, la página del evento usa tu plantilla sincronizada, así que sus cifras empiezan más bajas.",
+      "goalsCaveat_other": "Esto cuenta los {{count}} objetivos de arriba como hechos. Hasta entonces, la página del evento usa tu plantilla sincronizada, así que sus cifras empiezan más bajas."
     },
     "toast": {
       "created": "Plan creado: {{goals}}, {{teams}}",

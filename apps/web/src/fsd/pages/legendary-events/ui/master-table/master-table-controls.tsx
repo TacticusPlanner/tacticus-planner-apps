@@ -1,17 +1,10 @@
 import { useId } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { ChevronDown } from "lucide-react"
 import { characterIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
-import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Label } from "@workspace/ui/components/label"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@workspace/ui/components/popover"
 import {
   Select,
   SelectContent,
@@ -27,6 +20,8 @@ import type {
 } from "@/entities/legendary-event"
 import {
   EntityIcon,
+  FilterField,
+  FiltersControl,
   PageToolbar,
   SearchField,
   SegmentedControl,
@@ -60,8 +55,8 @@ export interface MasterTableControlsProps {
 }
 
 /**
- * The master table's toolbar (ui-style-guide rule 2): Find holds the search, the Units filter and
- * the event picker; View holds the Points segmented control (on mobile behind the View button, whose sheet
+ * The master table's toolbar (ui-style-guide rule 2): Find holds the search and Filters, whose
+ * panel has the Units choice and the labelled Events list; View holds the Points segmented control (on mobile behind the View button, whose sheet
  * also has Sort by, as the card list has no sortable headers). Notes on why a choice is disabled
  * sit under the row. Tour targets keep the same test ids on both forms.
  */
@@ -73,24 +68,21 @@ export function MasterTableControls(props: MasterTableControlsProps) {
       find={
         <>
           <MasterTableSearch {...props} />
-          {/* Units filters rows, so it sits in the Find slot (audit D6). */}
-          <UnitSetControl {...props} />
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button data-testid="master-table-events" variant="outline">
-                {t("masterTable.events.trigger", {
-                  count: props.state.selectedEventIds.length,
-                })}
-                <ChevronDown aria-hidden="true" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              align="start"
-              className="max-h-(--radix-popover-content-available-height) w-72 overflow-y-auto p-2"
-            >
-              <EventPickerList {...props} />
-            </PopoverContent>
-          </Popover>
+          {/* Units and Events sit in Filters, so the phone toolbar is one row (LE audit 2, M1),
+              with the Events list labelled (M2) and Units in the leaderboard's words (X4). */}
+          <FiltersControl
+            count={props.state.unitSet === "all" ? 0 : 1}
+            onClear={() => props.onUnitSetChange("all")}
+            size="form"
+            testId="master-table-filters"
+          >
+            <UnitSetControl {...props} />
+            <FilterField label={t("masterTable.events.label")}>
+              <div data-testid="master-table-events">
+                <EventPickerList {...props} />
+              </div>
+            </FilterField>
+          </FiltersControl>
         </>
       }
       testId="master-table-controls"

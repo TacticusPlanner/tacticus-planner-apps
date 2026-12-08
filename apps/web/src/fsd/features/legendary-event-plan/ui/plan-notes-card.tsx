@@ -1,13 +1,7 @@
 import { useId } from "react"
 import { useTranslation } from "react-i18next"
 import { Check } from "lucide-react"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card"
+import { Card, CardContent } from "@workspace/ui/components/card"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { Textarea } from "@workspace/ui/components/textarea"
@@ -17,7 +11,7 @@ import { usePlanNotes } from "../model/use-plan-notes"
 import { useNotesAutosave } from "../model/use-notes-autosave"
 import type { NotesSaveStatus } from "../model/use-notes-autosave"
 import { numberFormat } from "@/shared/lib"
-import { ErrorAlert } from "@/shared/ui"
+import { ErrorAlert, PageSection } from "@/shared/ui"
 
 /** The character count shows only once the notes come near the limit. */
 const COUNT_FROM = MAX_PLAN_NOTES_LENGTH * 0.9
@@ -39,60 +33,59 @@ export function PlanNotesCard({ eventId }: { eventId: string }) {
   const showCount = value.length >= COUNT_FROM
 
   return (
-    <Card data-testid="legendary-event-notes">
-      <CardHeader>
-        <CardTitle>
-          <h2>
-            <label htmlFor={fieldId}>{t("notes.title")}</label>
-          </h2>
-        </CardTitle>
-        <CardDescription>{t("notes.description")}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-2">
-        {state === "loading" ? (
-          <Skeleton
-            className="h-16 w-full rounded-2xl"
-            data-testid="legendary-event-notes-loading"
-          />
-        ) : null}
-        {state === "error" ? (
-          <ErrorAlert testId="legendary-event-notes-error">
-            {t("notes.loadError")}
-          </ErrorAlert>
-        ) : null}
-        {state === "ready" ? (
-          <>
-            <Textarea
-              aria-describedby={hintId}
-              data-testid="legendary-event-notes-input"
-              id={fieldId}
-              maxLength={MAX_PLAN_NOTES_LENGTH}
-              onBlur={flush}
-              onChange={(event) => change(event.target.value)}
-              placeholder={t("notes.placeholder")}
-              value={value}
+    // The heading sits above the card, as every section's does (LE audit 2, X3).
+    <PageSection
+      description={t("notes.description")}
+      testId="legendary-event-notes"
+      title={<label htmlFor={fieldId}>{t("notes.title")}</label>}
+    >
+      <Card className="py-4">
+        <CardContent className="flex flex-col gap-2">
+          {state === "loading" ? (
+            <Skeleton
+              className="h-16 w-full rounded-2xl"
+              data-testid="legendary-event-notes-loading"
             />
-            <p
-              aria-live="polite"
-              className="flex min-h-5 flex-wrap items-center gap-x-2 text-xs text-muted-foreground"
-              data-status={status}
-              data-testid="legendary-event-notes-status"
-              id={hintId}
-            >
-              <SaveStatus status={status} />
-              {showCount ? (
-                <span data-testid="legendary-event-notes-count">
-                  {t("notes.count", {
-                    length: number.format(value.length),
-                    max: number.format(MAX_PLAN_NOTES_LENGTH),
-                  })}
-                </span>
-              ) : null}
-            </p>
-          </>
-        ) : null}
-      </CardContent>
-    </Card>
+          ) : null}
+          {state === "error" ? (
+            <ErrorAlert testId="legendary-event-notes-error">
+              {t("notes.loadError")}
+            </ErrorAlert>
+          ) : null}
+          {state === "ready" ? (
+            <>
+              <Textarea
+                aria-describedby={hintId}
+                data-testid="legendary-event-notes-input"
+                id={fieldId}
+                maxLength={MAX_PLAN_NOTES_LENGTH}
+                onBlur={flush}
+                onChange={(event) => change(event.target.value)}
+                placeholder={t("notes.placeholder")}
+                value={value}
+              />
+              <p
+                aria-live="polite"
+                className="flex min-h-5 flex-wrap items-center gap-x-2 text-xs text-muted-foreground"
+                data-status={status}
+                data-testid="legendary-event-notes-status"
+                id={hintId}
+              >
+                <SaveStatus status={status} />
+                {showCount ? (
+                  <span data-testid="legendary-event-notes-count">
+                    {t("notes.count", {
+                      length: number.format(value.length),
+                      max: number.format(MAX_PLAN_NOTES_LENGTH),
+                    })}
+                  </span>
+                ) : null}
+              </p>
+            </>
+          ) : null}
+        </CardContent>
+      </Card>
+    </PageSection>
   )
 }
 

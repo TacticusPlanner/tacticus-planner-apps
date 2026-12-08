@@ -164,9 +164,10 @@ const openFilters = () => {
 }
 const closeFilters = () =>
   fireEvent.click(screen.getByRole("button", { name: "Done" }))
-const filterSwitch = (name: string) => {
+/** A Units or Points option in the Filters panel, by its test id. */
+const filterOption = (testId: string) => {
   openFilters()
-  return screen.getByRole("switch", { name })
+  return screen.getByTestId(testId)
 }
 const units = () =>
   screen.getAllByTestId("leaderboard-row").map((r) => r.dataset.unit)
@@ -344,7 +345,7 @@ describe("CrossLaneLeaderboard", () => {
       { wrapper: i18nWrapper(i18n) }
     )
     openFilters()
-    await user.click(screen.getByRole("switch", { name: "Only in my teams" }))
+    await user.click(screen.getByTestId("leaderboard-only-in-teams"))
     expect(units()).toEqual(["bloodDante"])
     closeFilters()
     expect(
@@ -368,14 +369,15 @@ describe("CrossLaneLeaderboard", () => {
   it("disables Only in my teams while the plan is unavailable", () => {
     renderOverview()
     openFilters()
-    expect(
-      screen.getByRole("switch", { name: "Only in my teams" })
-    ).toBeDisabled()
+    expect(screen.getByTestId("leaderboard-only-in-teams")).toHaveAttribute(
+      "aria-disabled",
+      "true"
+    )
   })
 
   it("re-orders by points per battle when Deduct scored points is off", () => {
     renderOverview()
-    fireEvent.click(filterSwitch("Deduct scored points"))
+    fireEvent.click(filterOption("leaderboard-points-all"))
     expect(units()).toEqual(["other", "bloodDante"])
     expect(laneFigures("bloodDante")).toEqual(["152", "100", "—"])
   })

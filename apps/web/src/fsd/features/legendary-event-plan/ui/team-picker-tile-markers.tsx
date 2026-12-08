@@ -9,8 +9,8 @@ import { EntityIcon } from "@/shared/ui"
 const SUPPORT_TRAITS = ["Healer", "Mechanic"] as const
 
 /**
- * A picker tile's top-left markers, mirroring the reserve button: the horde-mode tier badge in its
- * tier colour, then an icon per support trait (Healer, Mechanic) stacked below it. Renders nothing
+ * A picker tile's markers, in the row above the unit beside the reserve button: the horde-mode tier
+ * badge in its tier colour, then an icon per support trait (Healer, Mechanic). Renders nothing
  * for an untiered unit with neither trait. Decorative to pointer input: a tap reaches the tile.
  */
 export function TeamPickerTileMarkers({
@@ -25,7 +25,7 @@ export function TeamPickerTileMarkers({
   if (!tier && supports.length === 0) return null
   return (
     <span
-      className="pointer-events-none absolute top-0.5 left-0.5 flex flex-col items-center gap-0.5"
+      className="pointer-events-none flex min-w-0 items-center gap-0.5"
       data-testid="team-picker-markers"
     >
       {tier ? (

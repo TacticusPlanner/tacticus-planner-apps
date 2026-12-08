@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { Badge } from "@workspace/ui/components/badge"
 import { Check } from "lucide-react"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { MIN_TEAM_MEMBERS, useObjectiveLabel } from "@/entities/legendary-event"
 import { ObjectiveIcon } from "@/shared/ui"
@@ -10,8 +11,8 @@ import { numberFormat } from "@/shared/lib"
 import type { ClearDepthSummary } from "../model/clear-depth-display"
 
 /**
- * The editor footer's read-only summary (design D2): the member count ("n/5 · at least 3" below
- * three, with the minimum message Save is described by), the covered objectives as compact chips
+ * The editor footer's read-only summary (design D2): the member count ("n/5 · at least 3" for one
+ * or two members, with the minimum message Save is described by), the covered objectives as compact chips
  * (one already cleared in every battle 1..`clearedThrough` carries a cleared mark) and the clear
  * depth (the value, the estimate marked "estimated", or not set). It reads the same draft as the
  * body; the depth stepper stays in the body.
@@ -42,8 +43,8 @@ export function TeamEditorSummary({
   return (
     <div
       aria-label={t("teams.editor.footer.summary")}
-      // One line on phones, scrolling sideways when it doesn't fit (audit D1).
-      className="flex min-w-0 items-center gap-x-3 gap-y-1.5 text-sm max-md:overflow-x-auto md:flex-wrap"
+      // Wraps onto a second row when it doesn't fit, so no part is cut off (LE audit 2, D1).
+      className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-sm max-md:basis-full"
       data-testid="team-editor-summary"
       role="group"
     >
@@ -52,7 +53,8 @@ export function TeamEditorSummary({
         data-testid="team-editor-summary-count"
         variant="outline"
       >
-        {needsMembers
+        {/* The minimum shows once a member is picked, not on an empty team (audit D2). */}
+        {needsMembers && memberCount > 0
           ? t("teams.picker.countBelowMinimum", {
               members: memberCount,
               min: MIN_TEAM_MEMBERS,
@@ -63,7 +65,7 @@ export function TeamEditorSummary({
       </Badge>
       <ul
         aria-label={t("teams.editor.coverage")}
-        className="flex min-w-0 shrink-0 items-center gap-1 md:flex-wrap"
+        className="flex min-w-0 flex-wrap items-center gap-1"
         data-testid="team-editor-summary-coverage"
       >
         {checkedObjectives.length === 0 ? (
@@ -126,9 +128,12 @@ export function TeamEditorSummary({
       </span>
       {needsMembers ? (
         <p
-          // On phones the count badge already says "at least 3"; the sentence stays for screen
-          // readers (Save is described by it).
-          className="w-full text-sm text-muted-foreground max-md:sr-only"
+          // On phones the count badge already says "at least 3", and an empty team needs no
+          // warning yet; the sentence stays for screen readers (Save is described by it).
+          className={cn(
+            "w-full text-sm text-muted-foreground max-md:sr-only",
+            memberCount === 0 && "sr-only"
+          )}
           data-testid="team-editor-needs-members"
           id={needsMembersId}
         >

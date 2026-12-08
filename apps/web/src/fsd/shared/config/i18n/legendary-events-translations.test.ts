@@ -174,9 +174,7 @@ describe("Legendary Events translations", () => {
     expect(resource.leaderboard.rosterNotSynced).not.toBe(
       en.leaderboard.rosterNotSynced
     )
-    expect(resource.leaderboard.onlyUnlocked).not.toBe(
-      en.leaderboard.onlyUnlocked
-    )
+    expect(resource.tabs.lanesLabel).not.toBe(en.tabs.lanesLabel)
     expect(resource.progress.noLane).not.toBe(en.progress.noLane)
     expect(resource.laneOverview.howPoints.body).not.toBe(
       en.laneOverview.howPoints.body

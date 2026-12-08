@@ -274,6 +274,18 @@ describe("TeamEditorDialog", () => {
       )
     })
 
+    it("shows no minimum on an empty team, only Save's description (audit D2)", () => {
+      renderEditor()
+      expect(count()).toHaveTextContent(/^0\/5$/)
+      expect(screen.getByTestId("team-editor-summary-count")).toHaveTextContent(
+        /^0\/5$/
+      )
+      expect(save()).toBeDisabled()
+      expect(save()).toHaveAccessibleDescription(
+        "A team needs at least 3 characters"
+      )
+    })
+
     it("enables Save once a third member is added", () => {
       renderEditor()
       tap(teamUnits.a.id)

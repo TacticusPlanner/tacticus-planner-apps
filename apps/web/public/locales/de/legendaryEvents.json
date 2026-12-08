@@ -74,7 +74,7 @@
         "chests": "Truhen",
         "shards": "Splitter"
       },
-      "gainEarned": "+{{value}} verdient",
+      "gainEarned": "· {{value}} verdient",
       "tokensShort_one": "in diesem Durchlauf fehlt {{count}} Token",
       "tokensShort_other": "in diesem Durchlauf fehlen {{count}} Token",
       "coveredBy": {
@@ -91,7 +91,12 @@
         "bonusDelivery": "braucht die Bonuslieferung",
         "both_one": "braucht {{count}} Werbe-Token und die Bonuslieferung",
         "both_other": "braucht {{count}} Werbe-Token und die Bonuslieferung"
-      }
+      },
+      "currencyLeft": "{{value}} übrig",
+      "goalsNote_one": "Rechnet mit deinem synchronisierten Kader: das Ziel in {{project}} bringt mehr, sobald es erledigt ist.",
+      "goalsNote_other": "Rechnet mit deinem synchronisierten Kader: die {{count}} Ziele in {{project}} bringen mehr, sobald sie erledigt sind.",
+      "noPlan": "Noch kein Plan, daher keine Prognose für Durchlauf {{run}}.",
+      "openProject": "Projekt öffnen"
     },
     "open": "Durchlaufstatus öffnen"
   },
@@ -281,13 +286,10 @@
     "perBattle": "Pro Kampf",
     "remainingValue": "{{points}} verbleibend",
     "perBattleValue": "{{points}} pro Kampf",
-    "deductScored": "Erzielte Punkte abziehen",
     "objectiveFilter": "Nach Ziel filtern",
     "objectiveCount": "{{cleared}} / {{total}}",
     "laneObjectives": "{{lane}}-Ziele",
     "laneObjectiveFilter": "Nach {{lane}}-Ziel filtern",
-    "onlyUnlocked": "Nur freigeschaltete",
-    "onlyInTeams": "Nur in meinen Teams",
     "locked": "Gesperrt",
     "objectiveMet": "{{objective}}: erfüllt",
     "objectiveNotMet": "{{objective}}: nicht erfüllt",
@@ -471,7 +473,6 @@
       "countBelowMinimum": "{{members}}/5 · mindestens {{min}}",
       "search": "Einheiten suchen",
       "searchPlaceholder": "Nach Namen suchen",
-      "onlyUnlocked": "Nur freigeschaltete",
       "empty": "Keine Einheit passt.",
       "locked": "Gesperrt",
       "add": "{{name}} hinzufügen",
@@ -491,7 +492,8 @@
       "estimating": "Wird geschätzt…",
       "pointsScope": "Verbleibende Punkte auf der ganzen Bahn, alle Kämpfe",
       "tier": "Tier {{tier}}",
-      "options": "Optionen"
+      "options": "Optionen",
+      "clears": "Schafft ~{{depth}}"
     },
     "toasts": {
       "reloaded": "Dein Plan wurde auf einem anderen Gerät geändert und neu geladen. Versuche es erneut.",
@@ -620,8 +622,8 @@
           "content": "Wähle die Events, welche Einheiten gelistet werden, wie Punkte gezählt werden, und suche nach Namen. Die Ansicht bleibt im Link, sodass du sie teilen kannst."
         },
         "events": {
-          "title": "Events",
-          "content": "Wähle die Events zum Vergleich. Aktive und kommende Events sind vorausgewählt; archivierte stehen unter der Trennlinie."
+          "title": "Filter",
+          "content": "Öffne die Filter, um die Events zum Vergleich und die gelisteten Einheiten zu wählen. Aktive und kommende Events sind vorausgewählt."
         },
         "pointsMode": {
           "title": "Punktemodus",
@@ -762,7 +764,6 @@
     "buttonWithCount_other": "Teams vorschlagen ({{count}} Vorschläge)",
     "title": "Vorgeschlagene Teams für {{lane}}",
     "description": "Teams aus deinem Kader, sortiert nach den Punkten, die sie zu deinen aktuellen Teams hinzufügen, dann nach den gesparten Token. Nichts wird gespeichert, bis du das Team speicherst.",
-    "onlyUnlocked": "Nur freigeschaltete",
     "preferGoals": "Einheiten mit Zielen bevorzugen",
     "reason": "Deckt {{objectives}} ab · schafft ~{{depth}} · +{{points}} Punkte zu deinen Teams",
     "use": "Dieses Team verwenden",
@@ -1331,7 +1332,12 @@
       "nothing": "Nichts zu ändern",
       "removeTeam": "{{name}} aus {{lane}} entfernen",
       "updateTeam": "{{name}} in {{lane}} aktualisieren",
-      "createTeam": "{{name}} in {{lane}} erstellen"
+      "createTeam": "{{name}} in {{lane}} erstellen",
+      "createTeamNamed": "{{name}} erstellen",
+      "updateTeamNamed": "{{name}} aktualisieren",
+      "removeTeamNamed": "{{name}} entfernen",
+      "goalsCaveat_one": "Hier zählt das Ziel oben als erledigt. Bis dahin rechnet die Event-Seite mit deinem synchronisierten Kader, ihre Werte starten also niedriger.",
+      "goalsCaveat_other": "Hier zählen die {{count}} Ziele oben als erledigt. Bis dahin rechnet die Event-Seite mit deinem synchronisierten Kader, ihre Werte starten also niedriger."
     },
     "toast": {
       "created": "Plan erstellt: {{goals}}, {{teams}}",

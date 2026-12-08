@@ -94,7 +94,7 @@
       },
       "currencyLeft": "{{value}} left",
       "noPlan": "No plan yet, so nothing is forecast for run {{run}}.",
-      "goalsNote_one": "Counts your synced roster: the {{count}} goal in {{project}} adds more once done.",
+      "goalsNote_one": "Counts your synced roster: the goal in {{project}} adds more once done.",
       "goalsNote_other": "Counts your synced roster: the {{count}} goals in {{project}} add more once done.",
       "openProject": "Open project"
     },
@@ -286,13 +286,10 @@
     "perBattle": "Per battle",
     "remainingValue": "{{points}} remaining",
     "perBattleValue": "{{points}} per battle",
-    "deductScored": "Deduct scored points",
     "objectiveFilter": "Filter by objective",
     "objectiveCount": "{{cleared}} / {{total}}",
     "laneObjectives": "{{lane}} objectives",
     "laneObjectiveFilter": "Filter by {{lane}} objective",
-    "onlyUnlocked": "Only unlocked",
-    "onlyInTeams": "Only in my teams",
     "locked": "Locked",
     "objectiveMet": "{{objective}}: met",
     "objectiveNotMet": "{{objective}}: not met",
@@ -476,7 +473,6 @@
       "countBelowMinimum": "{{members}}/5 · at least {{min}}",
       "search": "Search units",
       "searchPlaceholder": "Search by name",
-      "onlyUnlocked": "Only unlocked",
       "empty": "No unit matches.",
       "locked": "Locked",
       "add": "Add {{name}}",
@@ -496,7 +492,8 @@
       "estimating": "Estimating…",
       "pointsScope": "Points left on the whole lane, all battles",
       "tier": "Tier {{tier}}",
-      "options": "Options"
+      "options": "Options",
+      "clears": "Clears ~{{depth}}"
     },
     "toasts": {
       "reloaded": "Your plan changed on another device and was reloaded. Try again.",
@@ -625,8 +622,8 @@
           "content": "Choose the events, which units to list, how points are counted, and search by name. The view stays in the link, so you can share it."
         },
         "events": {
-          "title": "Events",
-          "content": "Pick the events to compare. Active and upcoming events are selected first; archived events sit below the divider."
+          "title": "Filters",
+          "content": "Open Filters to pick the events to compare and which units to list. Active and upcoming events are selected first."
         },
         "pointsMode": {
           "title": "Points mode",
@@ -767,7 +764,6 @@
     "buttonWithCount_other": "Suggest teams ({{count}} suggestions)",
     "title": "Suggested teams for {{lane}}",
     "description": "Teams from your roster, ranked by the points they add over your current teams, then the tokens they save. Nothing is saved until you save the team.",
-    "onlyUnlocked": "Only unlocked",
     "preferGoals": "Prefer units with goals",
     "reason": "Covers {{objectives}} · clears ~{{depth}} · +{{points}} points over your teams",
     "use": "Use this team",

@@ -18,6 +18,7 @@ import {
   FiltersControl,
   ObjectiveIcon,
   SearchField,
+  SegmentedControl,
 } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
@@ -33,9 +34,9 @@ import {
 
 /**
  * The one controls bar shared by the lane and Overview leaderboards (design D7): a name search
- * first (matched like the Master table's, not counted as a filter), then "Only unlocked"
- * (disabled while ownership is unknown), "Only in my teams" (disabled while the plan is
- * unavailable), "Deduct scored points", "Goals Preview" (disabled while
+ * first (matched like the Master table's, not counted as a filter), then the Master table's
+ * "Units: All / Unlocked / In teams" (Unlocked needs a synced roster, In teams the plan) and
+ * "Points: Remaining / All", "Goals Preview" (disabled while
  * goals load, failed or none target the event's units) and the objective multi-select
  * chips, one group per lane with a lane heading when there are several (design D2 of the Overview
  * refinement). The switches and chips sit in the shared Filters panel (`FiltersControl`: a dialog
@@ -63,10 +64,14 @@ export function LeaderboardControls({
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
-  const unlockedId = useId()
-  const inTeamsId = useId()
   const teamsAvailable = state.teamUnitIds !== undefined
-  const deductId = useId()
+  // One Units choice over the two stored flags; In teams wins if both were ever set.
+  const unitSet =
+    teamsAvailable && state.onlyInTeams
+      ? "inTeams"
+      : rosterAvailable && state.onlyUnlocked
+        ? "unlocked"
+        : "all"
   const previewId = useId()
   const previewHintId = useId()
   const previewReady = goals.availability === "ready"
@@ -105,36 +110,60 @@ export function LeaderboardControls({
           testId="leaderboard-filters"
         >
           <div className="flex min-w-0 flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <Switch
-                checked={rosterAvailable && state.onlyUnlocked}
-                data-testid="leaderboard-only-unlocked"
-                disabled={!rosterAvailable}
-                id={unlockedId}
-                onCheckedChange={state.onOnlyUnlockedChange}
-              />
-              <Label htmlFor={unlockedId}>
-                {t("leaderboard.onlyUnlocked")}
-              </Label>
-            </div>
-            <div className="flex items-center gap-2">
-              <Switch
-                checked={teamsAvailable && state.onlyInTeams}
-                disabled={!teamsAvailable}
-                id={inTeamsId}
-                onCheckedChange={state.onOnlyInTeamsChange}
-              />
-              <Label htmlFor={inTeamsId}>{t("leaderboard.onlyInTeams")}</Label>
-            </div>
-            <div className="flex items-center gap-2">
-              <Switch
-                checked={state.deductScored}
-                data-testid="leaderboard-deduct-scored"
-                id={deductId}
-                onCheckedChange={state.onDeductScoredChange}
-              />
-              <Label htmlFor={deductId}>{t("leaderboard.deductScored")}</Label>
-            </div>
+            {/* The same Units and Points choices, in the same words, as the Master table (LE
+                audit 2, X4). */}
+            <SegmentedControl
+              label={t("masterTable.unitSet.label")}
+              onValueChange={(set) => {
+                state.onOnlyUnlockedChange(set === "unlocked")
+                state.onOnlyInTeamsChange(set === "inTeams")
+              }}
+              options={[
+                {
+                  value: "all",
+                  label: t("masterTable.unitSet.all"),
+                  testId: "leaderboard-units-all",
+                },
+                {
+                  value: "unlocked",
+                  label: t("masterTable.unitSet.unlocked"),
+                  testId: "leaderboard-only-unlocked",
+                  disabledReason: rosterAvailable
+                    ? undefined
+                    : t("masterTable.unitSet.noRoster"),
+                },
+                {
+                  value: "inTeams",
+                  label: t("masterTable.unitSet.inTeams"),
+                  testId: "leaderboard-only-in-teams",
+                  disabledReason: teamsAvailable
+                    ? undefined
+                    : t("masterTable.unitSet.teamsUnavailable"),
+                },
+              ]}
+              testId="leaderboard-unit-set"
+              value={unitSet}
+            />
+            <SegmentedControl
+              label={t("masterTable.points.label")}
+              onValueChange={(mode) =>
+                state.onDeductScoredChange(mode === "remaining")
+              }
+              options={[
+                {
+                  value: "remaining",
+                  label: t("masterTable.points.remaining"),
+                  testId: "leaderboard-deduct-scored",
+                },
+                {
+                  value: "all",
+                  label: t("masterTable.points.all"),
+                  testId: "leaderboard-points-all",
+                },
+              ]}
+              testId="leaderboard-points-mode"
+              value={state.deductScored ? "remaining" : "all"}
+            />
             <div className="flex min-h-11 items-center gap-2 md:min-h-0">
               <Switch
                 aria-describedby={previewHintId}

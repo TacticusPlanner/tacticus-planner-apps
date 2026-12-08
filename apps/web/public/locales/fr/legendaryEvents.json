@@ -74,7 +74,7 @@
         "chests": "Coffres",
         "shards": "Fragments"
       },
-      "gainEarned": "+{{value}} gagnés",
+      "gainEarned": "· {{value}} gagnés",
       "tokensShort_one": "{{count}} jeton manquant dans cette manche",
       "tokensShort_other": "{{count}} jetons manquants dans cette manche",
       "coveredBy": {
@@ -91,7 +91,12 @@
         "bonusDelivery": "compte sur la livraison bonus",
         "both_one": "compte sur {{count}} jeton de pub et la livraison bonus",
         "both_other": "compte sur {{count}} jetons de pub et la livraison bonus"
-      }
+      },
+      "currencyLeft": "{{value}} restants",
+      "goalsNote_one": "Utilise votre effectif synchronisé : l’objectif de {{project}} rapporte plus une fois atteint.",
+      "goalsNote_other": "Utilise votre effectif synchronisé : les {{count}} objectifs de {{project}} rapportent plus une fois atteints.",
+      "noPlan": "Pas encore de plan, donc aucune prévision pour la manche {{run}}.",
+      "openProject": "Ouvrir le projet"
     },
     "open": "Ouvrir l'état de la manche"
   },
@@ -281,13 +286,10 @@
     "perBattle": "Par combat",
     "remainingValue": "{{points}} restants",
     "perBattleValue": "{{points}} par combat",
-    "deductScored": "Déduire les points marqués",
     "objectiveFilter": "Filtrer par objectif",
     "objectiveCount": "{{cleared}} / {{total}}",
     "laneObjectives": "Objectifs {{lane}}",
     "laneObjectiveFilter": "Filtrer par objectif {{lane}}",
-    "onlyUnlocked": "Débloquées uniquement",
-    "onlyInTeams": "Uniquement dans mes équipes",
     "locked": "Verrouillée",
     "objectiveMet": "{{objective}} : rempli",
     "objectiveNotMet": "{{objective}} : non rempli",
@@ -471,7 +473,6 @@
       "countBelowMinimum": "{{members}}/5 · au moins {{min}}",
       "search": "Rechercher des unités",
       "searchPlaceholder": "Rechercher par nom",
-      "onlyUnlocked": "Uniquement débloquées",
       "empty": "Aucune unité ne correspond.",
       "locked": "Verrouillée",
       "add": "Ajouter {{name}}",
@@ -491,7 +492,8 @@
       "estimating": "Estimation…",
       "pointsScope": "Points restants sur toute la voie, tous les combats",
       "tier": "Tier {{tier}}",
-      "options": "Options"
+      "options": "Options",
+      "clears": "Franchit ~{{depth}}"
     },
     "toasts": {
       "reloaded": "Ton plan a été modifié sur un autre appareil et a été rechargé. Réessaie.",
@@ -620,8 +622,8 @@
           "content": "Choisissez les événements, les unités à lister, la façon de compter les points, et recherchez par nom. La vue reste dans le lien, vous pouvez donc la partager."
         },
         "events": {
-          "title": "Événements",
-          "content": "Choisissez les événements à comparer. Les événements actifs et à venir sont présélectionnés ; les archivés sont sous le séparateur."
+          "title": "Filtres",
+          "content": "Ouvrez Filtres pour choisir les événements à comparer et les unités à lister. Les événements actifs et à venir sont présélectionnés."
         },
         "pointsMode": {
           "title": "Mode de points",
@@ -762,7 +764,6 @@
     "buttonWithCount_other": "Suggérer des équipes ({{count}} suggestions)",
     "title": "Équipes suggérées pour {{lane}}",
     "description": "Des équipes tirées de votre effectif, classées selon les points qu'elles ajoutent à vos équipes actuelles, puis les jetons qu'elles économisent. Rien n'est enregistré tant que vous n'enregistrez pas l'équipe.",
-    "onlyUnlocked": "Débloquées uniquement",
     "preferGoals": "Privilégier les unités avec objectifs",
     "reason": "Couvre {{objectives}} · franchit ~{{depth}} · +{{points}} points par rapport à vos équipes",
     "use": "Utiliser cette équipe",
@@ -1331,7 +1332,12 @@
       "nothing": "Rien à modifier",
       "removeTeam": "Retirer {{name}} de {{lane}}",
       "updateTeam": "Mettre à jour {{name}} dans {{lane}}",
-      "createTeam": "Créer {{name}} dans {{lane}}"
+      "createTeam": "Créer {{name}} dans {{lane}}",
+      "createTeamNamed": "Créer {{name}}",
+      "updateTeamNamed": "Mettre à jour {{name}}",
+      "removeTeamNamed": "Retirer {{name}}",
+      "goalsCaveat_one": "Ceci compte l’objectif ci-dessus comme atteint. D’ici là, la page de l’événement utilise votre effectif synchronisé, ses chiffres partent donc plus bas.",
+      "goalsCaveat_other": "Ceci compte les {{count}} objectifs ci-dessus comme atteints. D’ici là, la page de l’événement utilise votre effectif synchronisé, ses chiffres partent donc plus bas."
     },
     "toast": {
       "created": "Plan créé : {{goals}}, {{teams}}",

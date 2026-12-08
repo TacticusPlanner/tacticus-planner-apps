@@ -1,0 +1,53 @@
+import { useId } from "react"
+import type { ReactNode } from "react"
+import { cn } from "@workspace/ui/lib/utils"
+
+/**
+ * A titled part of a page: the `<h2>` above the content (`text-lg font-semibold`), with the
+ * section's own actions at the right of the heading row. The one place a page section's heading
+ * sits, so a card below it never repeats the title inside (LE audit 2, X3). A collapsible section
+ * is `CollapsibleSection`, whose heading is its toggle.
+ */
+export function PageSection({
+  title,
+  actions,
+  description,
+  testId,
+  id,
+  className,
+  children,
+}: {
+  title: ReactNode
+  /** Controls for the whole section, at the right of the heading row. */
+  actions?: ReactNode
+  /** One line under the heading. */
+  description?: ReactNode
+  testId?: string
+  /** The section's id, for an in-page link. */
+  id?: string
+  className?: string
+  children: ReactNode
+}) {
+  const headingId = useId()
+  return (
+    <section
+      aria-labelledby={headingId}
+      className={cn("flex min-w-0 flex-col gap-3", className)}
+      data-testid={testId}
+      id={id}
+    >
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold" id={headingId}>
+            {title}
+          </h2>
+          {actions}
+        </div>
+        {description === undefined ? null : (
+          <p className="text-sm text-muted-foreground">{description}</p>
+        )}
+      </div>
+      {children}
+    </section>
+  )
+}
