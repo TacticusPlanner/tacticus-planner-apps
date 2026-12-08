@@ -75,6 +75,8 @@ describe("ability icon assets", () => {
     "BossEndFightUndefeated",
     "DeathwingKnight",
     "HaywireMineSteppable",
+    // An orphan in the game's abilities (Azrael's relic is LionHelmRelic, which has an icon).
+    "LionHelm",
     "RepairEnthusiast",
     "RunsAround",
     "RunsAway",

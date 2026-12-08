@@ -1,10 +1,10 @@
 import type { Rarity } from "@workspace/game-domain"
 
-import { curatedAssetUrl, datamineAssetUrl } from "./asset-path"
+import { datamineAssetUrl } from "./asset-path"
 import type { LayeredIcon } from "./layered"
 
 // Id-based icons for the goal-cost resources (ability badges, forge badges, MoW components, orbs,
-// gold, XP books). Every asset but the Onslaught glyph is a game sprite under /game_catalog/datamines;
+// gold, XP books). Every asset is a game sprite under /game_catalog/datamines;
 // the shop reward vocabulary maps the same files ad hoc, these are the shared resolvers for goal chips.
 
 const allianceKey = (alliance: string) => alliance.toLowerCase()
@@ -96,9 +96,9 @@ export function energyIcon(): string {
   return datamineAssetUrl(`atlases/ui_icon_resource_stamina_small.webp`)
 }
 
-/** The Onslaught glyph shown beside a goal's projected tokens (planner art; the game has none). */
+/** The Onslaught Battle Token, shown beside a goal's projected tokens (the home screen's Onslaught token). */
 export function onslaughtTokenIcon(): string {
-  return curatedAssetUrl(`campaigns/Onslaught.webp`)
+  return gameModeTokenIcon("onslaught")
 }
 
 export function goldIcon(): string {

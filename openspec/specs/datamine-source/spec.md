@@ -77,6 +77,17 @@ Every image under `public/game_catalog/` SHALL be either a pinned game sprite un
 - **WHEN** the app shows an ability badge for a rarity and alliance
 - **THEN** it stacks the game's rarity frame and alliance emblem sprites from `datamines/` in one square box
 
+#### Scenario: A campaign event's Extremis icon renders
+
+- **WHEN** the app shows the Extremis icon of a campaign event
+- **THEN** it stacks the game's Extremis card ring and the event's faction emblem, the one its Standard tier shows, from `datamines/`
+- **AND** the emblem keeps its own shape in the ring's centre
+
+#### Scenario: A crafted material's badge renders
+
+- **WHEN** the app shows the crafted badge on an upgrade material
+- **THEN** it stacks the game's corner plate and hammer sprites from `datamines/` in the material's bottom-left corner
+
 ### Requirement: Game name namespaces come from the pinned datamine
 
 The `upgrades`, `abilities`, `equipmentItems`, `characters`, `mows`, `traits`, `factions` and `mythicQuestTasks`

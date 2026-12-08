@@ -8,13 +8,14 @@ import {
   onslaughtTokenIcon,
   raidBossPortrait,
 } from "@workspace/game-catalog"
+import type { GameIcon } from "@workspace/game-catalog"
 
 import type { NpcEncounter } from "@/entities/npc"
 
 /** The game mode's own menu icon (the NPC filter's game mode options); none for Survival. */
 export function encounterSourceIcon(
   source: NpcEncounter["source"]
-): string | undefined {
+): GameIcon | undefined {
   switch (source) {
     case "campaign":
       return gameMenuIcon("battle")
@@ -42,7 +43,7 @@ export function encounterSourceIcon(
  */
 export function encounterGroupIcon(
   encounter: Pick<NpcEncounter, "source" | "groupId" | "battles">
-): string | undefined {
+): GameIcon | undefined {
   switch (encounter.source) {
     case "campaign":
     case "campaignEvent":

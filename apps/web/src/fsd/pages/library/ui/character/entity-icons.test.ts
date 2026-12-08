@@ -69,11 +69,23 @@ describe("entity icon mapping", () => {
     ).toBe(
       "/game_catalog/datamines/atlases/ui_icon_faction_adeptus_mechanicus_01.webp"
     )
-    expect(
-      campaignIcon(campaignIdSchema.parse("eventCampaign1"), "Extremis")
-    ).toBe(
-      "/game_catalog/curated/campaigns/death-guard-vs-admech-eventExtremis.webp"
+    const extremis = campaignIcon(
+      campaignIdSchema.parse("eventCampaign1"),
+      "Extremis"
     )
+    expect(extremis).toMatchObject({
+      layers: [
+        {
+          src: "/game_catalog/datamines/ui/ui_campaignevent_card_faction_portrait_underlay.webp",
+        },
+        {
+          src: "/game_catalog/datamines/atlases/ui_icon_faction_adeptus_mechanicus_01.webp",
+        },
+      ],
+    })
+    expect(
+      campaignIcon(campaignIdSchema.parse("eventCampaign1"), "Extremis", true)
+    ).toEqual(extremis)
     expect(
       campaignIcon(campaignIdSchema.parse("eventCampaign1"), "Standard", true)
     ).toBe(

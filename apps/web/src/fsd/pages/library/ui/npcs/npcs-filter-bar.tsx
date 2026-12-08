@@ -5,6 +5,7 @@ import {
   statIcon,
   traitIcon,
 } from "@workspace/game-catalog"
+import type { GameIcon } from "@workspace/game-catalog"
 import { Input } from "@workspace/ui/components/input"
 import {
   Select,
@@ -24,16 +25,17 @@ import type { NpcFilterOptions } from "../../model/npcs/npcs-page.view-model"
 
 const ANY = "__any__"
 
-type Option = { id: string; name: string; icon?: string }
+type Option = { id: string; name: string; icon?: GameIcon }
 
 /** Id/name options as the shared selects take them, each with its game icon. */
 function toSelectOptions(options: Option[]): SelectOption<string>[] {
   return options.map((option) => ({
     value: option.id,
     label: option.name,
-    icon: option.icon ? (
-      <EntityIcon size="icon" src={option.icon} alt="" className="shrink-0" />
-    ) : undefined,
+    icon:
+      option.icon === undefined ? undefined : (
+        <EntityIcon size="icon" src={option.icon} alt="" className="shrink-0" />
+      ),
   }))
 }
 
@@ -67,7 +69,7 @@ function IconSelect({
           {options.map((option) => (
             <SelectItem key={option.id} value={option.id}>
               <span className="flex items-center gap-2">
-                {option.icon ? (
+                {option.icon !== undefined ? (
                   <EntityIcon
                     size="icon"
                     src={option.icon}

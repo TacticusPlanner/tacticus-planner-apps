@@ -85,7 +85,7 @@ describe("goal resource icons", () => {
       "/game_catalog/datamines/atlases/ui_icon_resource_stamina_small.webp"
     )
     expect(onslaughtTokenIcon()).toBe(
-      "/game_catalog/curated/campaigns/Onslaught.webp"
+      "/game_catalog/datamines/atlases/ui_icon_resource_token_battle_waves.webp"
     )
   })
 })
