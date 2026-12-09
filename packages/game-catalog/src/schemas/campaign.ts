@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 import { battleEnemyLineupSchema } from "./battle-boards"
-import { Alliance, Rank } from "@workspace/game-domain"
+import { Alliance, Rank, Rarity } from "@workspace/game-domain"
 import {
   battleIdSchema,
   campaignIdSchema,
@@ -91,6 +91,9 @@ export const campaignBattleViewSchema = z.looseObject({
   // The unit on a boss battle's map node (a character id on storyline maps, an NPC id on campaign-event
   // maps), or null; absent until the API serves it.
   boss: z.string().nullable().optional(),
+  // The highest unit rarity a campaign-event battle allows (Common/Uncommon/Rare on Standard,
+  // Epic/Legendary/Mythic on Extremis), or null outside events; absent until the API serves it.
+  rarityCap: z.enum(Rarity).nullable().optional(),
 })
 
 // A campaign group's definition: metadata plus the ids of the battles in the campaign-battles dataset.

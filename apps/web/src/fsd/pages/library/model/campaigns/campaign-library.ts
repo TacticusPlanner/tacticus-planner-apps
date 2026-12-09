@@ -5,6 +5,7 @@ import type {
   CampaignDescriptor,
   GameIcon,
 } from "@workspace/game-catalog"
+import type { Rarity } from "@workspace/game-domain"
 
 /** The Library's Campaigns list. */
 export const CAMPAIGNS_PATH = "/library/campaigns"
@@ -245,4 +246,29 @@ export function visibleEnemies<T>(enemies: readonly T[]): {
     shown: enemies.slice(0, ENEMIES_SHOWN),
     hidden: enemies.length - ENEMIES_SHOWN,
   }
+}
+
+/** A run of a campaign's battles that share a rarity cap (`rarityCap` undefined outside events). */
+export interface CampaignBattleSection<T> {
+  rarityCap: Rarity | undefined
+  battles: T[]
+}
+
+/**
+ * A campaign's battles split where their rarity cap changes, in play order: a campaign event's
+ * Standard track gives Common, Uncommon and Rare sections, Extremis Epic, Legendary and Mythic. A
+ * campaign without caps (storylines, or a catalog served before the API had them) is one section.
+ */
+export function battleSections<T extends { rarityCap?: Rarity | null }>(
+  battles: readonly T[]
+): CampaignBattleSection<T>[] {
+  const sections: CampaignBattleSection<T>[] = []
+  for (const battle of battles) {
+    const rarityCap = battle.rarityCap ?? undefined
+    const last = sections.at(-1)
+    if (last !== undefined && last.rarityCap === rarityCap)
+      last.battles.push(battle)
+    else sections.push({ rarityCap, battles: [battle] })
+  }
+  return sections
 }

@@ -431,7 +431,8 @@
           "content": "Ce que chaque combat rapporte, son énergie, ses emplacements d'unité et la puissance ennemie, ainsi que ses ennemis. Ouvrez un combat pour voir le niveau et les statistiques de chaque ennemi."
         }
       }
-    }
+    },
+    "rarityCap": "Unités jusqu'à {{rarity}}"
   },
   "unit": {
     "nav": {

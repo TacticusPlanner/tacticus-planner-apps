@@ -29,6 +29,7 @@ import {
   CampaignBattleDialogHost,
   useCampaignBattleDialog,
 } from "@/widgets/battle-preview"
+import { useEventRewardFormat } from "@/widgets/event-rewards"
 import type { DailiesOutletContext } from "./dailies-layout"
 import { DailiesEventToolbar } from "./dailies-event-toolbar"
 import { useHseTutorial } from "./hse-page.tutorial"
@@ -233,7 +234,10 @@ export function HsePage() {
         </div>
       ) : null}
       <HseTeamsSection view={teams} />
-      <CampaignBattleDialogHost dialog={battleDialog} />
+      <CampaignBattleDialogHost
+        dialog={battleDialog}
+        useRewardFormat={useEventRewardFormat}
+      />
     </section>
   )
 }

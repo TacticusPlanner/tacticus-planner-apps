@@ -110,7 +110,11 @@ async function renderPage(entry: string) {
         },
       }),
       battle("IE01", "elite1", "Elite", 0),
-      battle("DGS01", "eventCampaign4", "Standard", 0),
+      battle("DGS01", "eventCampaign4", "Standard", 0, { rarityCap: "Common" }),
+      battle("DGS02", "eventCampaign4", "Standard", 1, { rarityCap: "Common" }),
+      battle("DGS03", "eventCampaign4", "Standard", 2, {
+        rarityCap: "Uncommon",
+      }),
       battle("DGE01", "eventCampaign4", "Extremis", 0),
     ],
     npcs: [],
@@ -220,6 +224,28 @@ describe("CampaignsPage", () => {
     expect(screen.getByTestId("location")).toHaveTextContent(
       /^\/library\/campaigns\/campaign1$/
     )
+  })
+
+  it("splits a campaign event's battles into rarity-cap sections", async () => {
+    await renderPage("/library/campaigns/eventCampaign4-standard")
+    const battles = await screen.findByRole("region", { name: "Battles" })
+    const sections = within(battles).getAllByTestId("campaign-battle-section")
+    expect(
+      sections.map((section) => [
+        section.getAttribute("data-rarity-cap"),
+        within(section).getByRole("heading").textContent,
+        within(section).getAllByRole("link").length,
+      ])
+    ).toEqual([
+      ["Common", "Units up to Common", 2],
+      ["Uncommon", "Units up to Uncommon", 1],
+    ])
+  })
+
+  it("draws storyline battles without rarity sections", async () => {
+    await renderPage("/library/campaigns/campaign1")
+    const battles = await screen.findByRole("region", { name: "Battles" })
+    expect(within(battles).queryByRole("heading")).not.toBeInTheDocument()
   })
 
   it("goes back to the list for a campaign the catalog doesn't have", async () => {

@@ -431,7 +431,8 @@
           "content": "What each battle drops, its energy, unit slots and enemy power, and the enemies it fields. Open a battle to see each enemy's level and stats."
         }
       }
-    }
+    },
+    "rarityCap": "Units up to {{rarity}}"
   },
   "unit": {
     "nav": {

@@ -13,6 +13,7 @@ import {
   CampaignBattleDialogHost,
   useCampaignBattleDialog,
 } from "@/widgets/battle-preview"
+import { useEventRewardFormat } from "@/widgets/event-rewards"
 
 import { useTodayShopRecommendations } from "../../model/today-shop-recommendations"
 import { TodayShops } from "../today-shops"
@@ -131,7 +132,10 @@ export function TodayDashboard({
             </div>
           ) : null}
         </div>
-        <CampaignBattleDialogHost dialog={battleDialog} />
+        <CampaignBattleDialogHost
+          dialog={battleDialog}
+          useRewardFormat={useEventRewardFormat}
+        />
       </div>
     </MaterialDetailsProvider>
   )

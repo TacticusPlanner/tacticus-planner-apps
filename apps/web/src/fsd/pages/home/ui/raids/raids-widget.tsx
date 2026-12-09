@@ -27,6 +27,7 @@ import {
   CampaignBattleDialogHost,
   useCampaignBattleDialog,
 } from "@/widgets/battle-preview"
+import { useEventRewardFormat } from "@/widgets/event-rewards"
 
 import { homeCardLimit } from "../../model/home-card-limit"
 import {
@@ -227,7 +228,10 @@ export function RaidsWidget() {
           {body}
         </MaterialDetailsProvider>
       </CardContent>
-      <CampaignBattleDialogHost dialog={battleDialog} />
+      <CampaignBattleDialogHost
+        dialog={battleDialog}
+        useRewardFormat={useEventRewardFormat}
+      />
     </Card>
   )
 }

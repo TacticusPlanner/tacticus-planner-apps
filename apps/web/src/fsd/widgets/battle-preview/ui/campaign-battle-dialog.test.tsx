@@ -48,6 +48,9 @@ const battle = {
 
 let i18n: I18n
 
+const testRewardFormat = { reward: (id: string) => ({ label: `Reward ${id}` }) }
+const useTestRewardFormat = () => testRewardFormat
+
 /** A page that lists raids and hosts the dialog, reporting each of its renders. */
 function RaidsPage({
   onRender,
@@ -138,8 +141,52 @@ describe("CampaignBattleDialog", () => {
     ])
   })
 
-  it("opens as a content-height details sheet on a phone", async () => {
+  it("opens full screen on a phone with the map shown and Previous / Next at the bottom", async () => {
     setViewportWidth(390)
+    render(
+      <CampaignBattleDialog
+        navigation={{
+          previousLabel: "Previous battle",
+          nextLabel: "Next battle",
+          onNext: () => {},
+          position: "2 of 3",
+        }}
+        onClose={() => {}}
+        target={{
+          battleId: battle.id,
+          title: { campaignName: "Indomitus", nodeLabel: "Elite 40" },
+        }}
+      />,
+      { route: "/", wrapper: i18nWrapper(i18n) }
+    )
+
+    const dialog = await screen.findByRole("dialog")
+    expect(dialog).toHaveAttribute("data-slot", "sheet-content")
+    expect(within(dialog).getByRole("heading", { level: 2 })).toHaveTextContent(
+      "Indomitus Elite 40"
+    )
+    expect(
+      await within(dialog).findByTestId("campaign-battle-summary")
+    ).toHaveTextContent("10 energy")
+    expect(
+      await within(dialog).findAllByTestId("battle-enemy-tile")
+    ).toHaveLength(2)
+    // The board shows without a Map disclosure.
+    expect(
+      await within(dialog).findByTestId("battle-map-image")
+    ).toHaveAttribute("data-map", "C1_40")
+    expect(
+      within(dialog).queryByRole("button", { name: "Map" })
+    ).not.toBeInTheDocument()
+    // Previous / Next sit in the footer, after the body.
+    const stepper = within(dialog).getByTestId("campaign-battle-stepper")
+    expect(
+      stepper.closest("[data-slot=responsive-dialog-footer]")
+    ).not.toBeNull()
+    expect(stepper).toHaveTextContent("2 of 3")
+  })
+
+  it("explains energy, unit slots and enemy power in hints you can open", async () => {
     render(
       <CampaignBattleDialog
         onClose={() => {}}
@@ -151,21 +198,77 @@ describe("CampaignBattleDialog", () => {
       { route: "/", wrapper: i18nWrapper(i18n) }
     )
 
-    const dialog = await screen.findByRole("dialog")
-    expect(dialog).toHaveAttribute("data-slot", "drawer-content")
-    expect(within(dialog).getByRole("heading", { level: 2 })).toHaveTextContent(
-      "Indomitus Elite 40"
+    const summary = await screen.findByTestId("campaign-battle-summary")
+    expect(
+      within(summary)
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-label"))
+    ).toEqual(["10 energy", "5 unit slots", "Enemy power 12,345"])
+  })
+
+  it("lists the battle's rewards with drop rate and pieces per energy", async () => {
+    await seedGameCatalog({
+      "campaign-battles": [
+        {
+          ...battle,
+          rewards: {
+            guaranteed: [
+              { id: "gold", min: 93, max: 160 },
+              { id: "upgDmgU010", min: 1, max: 1 },
+            ],
+            potential: [
+              {
+                id: "upgDmgU010",
+                chanceId: "upgradeUncommon_elite",
+                rewardKind: "upgradeUncommon",
+                numerator: 2,
+                denominator: 8,
+                effectiveRate: 0.333,
+              },
+            ],
+            medals: [
+              { medals: 1, id: "gold", min: 50, max: 50 },
+              { medals: 3, id: "upgDmgC006", min: 1, max: 1 },
+            ],
+            milestones: [],
+          },
+        },
+      ],
+      npcs: lysanderBattleNpcs,
+    })
+    render(
+      <CampaignBattleDialog
+        onClose={() => {}}
+        useRewardFormat={useTestRewardFormat}
+        target={{
+          battleId: battle.id,
+          title: { campaignName: "Indomitus", nodeLabel: "Elite 40" },
+        }}
+      />,
+      { route: "/", wrapper: i18nWrapper(i18n) }
     )
+
+    const perWin = await screen.findByTestId("campaign-battle-win-rewards")
+    const rows = within(perWin).getAllByRole("row").slice(1)
+    // The item first: 1 guaranteed and a 33.3% chance of one more is 1.333 a win, 0.13 per energy.
+    expect(rows[0]).toHaveTextContent("Reward upgDmgU010×1")
+    expect(rows[0]).toHaveTextContent("Guaranteed, 33.3% for +1")
+    expect(rows[0]).toHaveTextContent("0.13")
+    expect(rows[0]).toHaveTextContent("8 energy each")
+    // Gold last, as a range: 126.5 a win, 13 per energy.
+    expect(rows[1]).toHaveTextContent("Reward gold93–160")
+    expect(rows[1]).toHaveTextContent("Guaranteed")
+    expect(rows[1]).toHaveTextContent("13")
     expect(
-      await within(dialog).findByTestId("campaign-battle-summary")
-    ).toHaveTextContent("10 energy")
+      within(perWin).getByRole("button", { name: "Per energy" })
+    ).toBeInTheDocument()
+
+    const oneTime = screen.getByTestId("campaign-battle-one-time-rewards")
     expect(
-      await within(dialog).findAllByTestId("battle-enemy-tile")
-    ).toHaveLength(2)
-    // On a phone the board waits behind a collapsed Map disclosure.
-    expect(
-      await within(dialog).findByRole("button", { name: "Map" })
-    ).toHaveAttribute("aria-expanded", "false")
+      within(oneTime)
+        .getAllByTestId("campaign-battle-one-time-condition")
+        .map((condition) => condition.getAttribute("aria-label"))
+    ).toEqual(["First win with 1 medal", "First win with 3 medals"])
   })
 
   it("says so when the battle is not in the game data", async () => {

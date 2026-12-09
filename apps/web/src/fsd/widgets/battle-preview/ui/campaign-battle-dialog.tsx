@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from "react"
+import { lazy, Suspense } from "react"
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
@@ -10,10 +11,12 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { toById, useCatalogDataset } from "@/shared/local-data"
 import {
   CampaignLocationName,
-  DetailsSheet,
   EntityIcon,
+  HintLines,
+  HintTrigger,
   ResponsiveDialog,
   ResponsiveDialogBody,
+  ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "@/shared/ui"
@@ -26,11 +29,13 @@ import type {
 } from "../model/campaign-battle-dialog-store"
 import { campaignEnemyTiles } from "../model/campaign-enemy-tiles"
 import type { EnemyNpcs } from "../model/enemy-tile"
+import { CampaignBattleRewards } from "./campaign-battle-rewards"
+import type { CampaignRewardFormat } from "./campaign-battle-rewards"
 import { EnemyList } from "./enemy-list"
 
 // The board (its grid and the board ids) loads with the dialog's content, not with Home and Today.
-const BoardMap = lazy(async () => ({
-  default: (await import("./board-map")).BoardMap,
+const BattleBoardPicture = lazy(async () => ({
+  default: (await import("./board-map")).BattleBoardPicture,
 }))
 
 /** The copy namespaces the dialog reads beyond the preloaded `common`, `dailies` and `library`: the
@@ -48,11 +53,11 @@ const BATTLE_DIALOG_NAMESPACES = [
 
 /**
  * A campaign location's battle, opened by tapping a planned raid location (V1's expandable raid
- * location) or a battle on the Library's campaign page: its energy cost, unit slots and enemy power, then its board (beside the
- * enemies on desktop, in a "Map" disclosure on a phone) and the enemies it fields with their level,
- * from the `campaign-battles`, `battle-boards` and `npcs` reads. Shows the player how well a suggested
- * location matches what they were filtering for. A centered dialog on desktop; on a phone a
- * content-height details sheet (ui-style-guide rule 8), since the battle rarely fills the screen.
+ * location) or a battle on the Library's campaign page: its energy cost, unit slots and enemy power
+ * (each explained in a hint a tap opens), its board (beside the enemies on desktop, above them on a
+ * phone) and the enemies it fields with their level, then its rewards when the host formats them,
+ * from the `campaign-battles`, `battle-boards` and `npcs` reads. A centered dialog on desktop; full
+ * screen on a phone, where Previous / Next sit in the footer within thumb reach.
  */
 /** Previous / Next through the battles of the campaign the dialog was opened from, and where the
  *  open battle sits among them ("3 of 33"). A step is missing at the first or last battle. */
@@ -68,11 +73,16 @@ export function CampaignBattleDialog({
   target,
   onClose,
   navigation,
+  useRewardFormat,
 }: {
   target: CampaignBattleTarget | null
   onClose: () => void
   /** Set by a host that lists the campaign's battles (the Library's campaign page). */
   navigation?: CampaignBattleNavigation
+  /** The hook that names the battle's rewards and gives their icons (`useEventRewardFormat`), called
+   *  only while a battle is open so its copy and catalogs load with the dialog, not the page. Without
+   *  it the dialog lists no rewards. */
+  useRewardFormat?: () => CampaignRewardFormat
 }) {
   // Loads the copy without suspending: the dialog re-renders once it is ready.
   useTranslation(BATTLE_DIALOG_NAMESPACES, { useSuspense: false })
@@ -82,25 +92,6 @@ export function CampaignBattleDialog({
     if (!open) onClose()
   }
 
-  if (isMobile) {
-    return (
-      <DetailsSheet
-        onOpenChange={onOpenChange}
-        open={target !== null}
-        testId="campaign-battle-dialog"
-        title={title}
-      >
-        {target ? (
-          <div className="flex min-w-0 flex-col gap-3">
-            {navigation ? (
-              <CampaignBattleStepper navigation={navigation} />
-            ) : null}
-            <CampaignBattleContentBoundary isMobile target={target} />
-          </div>
-        ) : null}
-      </DetailsSheet>
-    )
-  }
   return (
     <ResponsiveDialog
       data-testid="campaign-battle-dialog"
@@ -114,11 +105,20 @@ export function CampaignBattleDialog({
             <ResponsiveDialogTitle>{title}</ResponsiveDialogTitle>
           </ResponsiveDialogHeader>
           <ResponsiveDialogBody className="flex min-w-0 flex-col gap-3">
-            {navigation ? (
+            {navigation && !isMobile ? (
               <CampaignBattleStepper navigation={navigation} />
             ) : null}
-            <CampaignBattleContentBoundary isMobile={false} target={target} />
+            <CampaignBattleContentBoundary
+              isMobile={isMobile}
+              useRewardFormat={useRewardFormat}
+              target={target}
+            />
           </ResponsiveDialogBody>
+          {navigation && isMobile ? (
+            <ResponsiveDialogFooter>
+              <CampaignBattleStepper navigation={navigation} />
+            </ResponsiveDialogFooter>
+          ) : null}
         </>
       ) : null}
     </ResponsiveDialog>
@@ -135,7 +135,7 @@ function CampaignBattleStepper({
   const { previousLabel, nextLabel, onPrevious, onNext, position } = navigation
   return (
     <div
-      className="flex items-center justify-between gap-2"
+      className="flex w-full items-center justify-between gap-2"
       data-testid="campaign-battle-stepper"
     >
       <Button
@@ -165,11 +165,19 @@ function CampaignBattleStepper({
  *  wait for it. */
 export function CampaignBattleDialogHost({
   dialog,
+  useRewardFormat,
 }: {
   dialog: CampaignBattleDialogStore
+  useRewardFormat?: () => CampaignRewardFormat
 }) {
   const target = useCampaignBattleTarget(dialog)
-  return <CampaignBattleDialog onClose={dialog.close} target={target} />
+  return (
+    <CampaignBattleDialog
+      onClose={dialog.close}
+      useRewardFormat={useRewardFormat}
+      target={target}
+    />
+  )
 }
 
 /** Its own boundary: copy still loading suspends the dialog's body, never the page behind it (the
@@ -177,6 +185,7 @@ export function CampaignBattleDialogHost({
 function CampaignBattleContentBoundary(props: {
   target: CampaignBattleTarget
   isMobile: boolean
+  useRewardFormat: (() => CampaignRewardFormat) | undefined
 }) {
   return (
     <Suspense fallback={<CampaignBattleLoading />}>
@@ -199,14 +208,15 @@ function CampaignBattleLoading() {
 function CampaignBattleContent({
   target,
   isMobile,
+  useRewardFormat,
 }: {
   target: CampaignBattleTarget
   isMobile: boolean
+  useRewardFormat: (() => CampaignRewardFormat) | undefined
 }) {
-  const { t, i18n } = useTranslation("dailies")
+  const { t } = useTranslation("dailies")
   const battlesRead = useCatalogDataset("campaign-battles")
   const npcsRead = useCatalogDataset("npcs", toById)
-  const number = numberFormat(i18n.language)
   const battle =
     battlesRead.status === "ready"
       ? battlesRead.data.find((entry) => entry.id === target.battleId)
@@ -233,33 +243,7 @@ function CampaignBattleContent({
         </div>
       ) : battle ? (
         <>
-          <ul
-            className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground"
-            data-testid="campaign-battle-summary"
-          >
-            <li className="inline-flex items-center gap-1">
-              <EntityIcon size="icon" alt="" src={energyIcon()} />
-              {t("locationDetails.energy", {
-                count: battle.energyCost,
-                formatted: number.format(battle.energyCost),
-              })}
-            </li>
-            <li className="inline-flex items-center gap-1">
-              <EntityIcon size="icon" alt="" src={deploySlotsIcon()} />
-              {t("locationDetails.slots", {
-                count: battle.slots,
-                formatted: number.format(battle.slots),
-              })}
-            </li>
-            {battle.enemyPower > 0 ? (
-              <li className="inline-flex items-center gap-1">
-                <EntityIcon size="icon" alt="" src={powerIcon()} />
-                {t("locationDetails.power", {
-                  power: number.format(battle.enemyPower),
-                })}
-              </li>
-            ) : null}
-          </ul>
+          <CampaignBattleSummary battle={battle} />
           <CampaignBattleBoardAndEnemies
             battle={battle}
             isMobile={isMobile}
@@ -268,6 +252,12 @@ function CampaignBattleContent({
               npcsRead.status === "error" ? npcsRead.retry : undefined
             }
           />
+          {useRewardFormat ? (
+            <CampaignBattleRewards
+              battle={battle}
+              useRewardFormat={useRewardFormat}
+            />
+          ) : null}
         </>
       ) : (
         <p className="text-sm text-muted-foreground">
@@ -278,8 +268,8 @@ function CampaignBattleContent({
   )
 }
 
-/** The battle's board (beside the enemies on desktop, in a "Map" disclosure on a phone) and its
- *  enemies with their level; `onRetryNpcs` is set when the enemy levels failed to load. */
+/** The battle's board (beside the enemies on desktop, above them on a phone) and its enemies with
+ *  their level; `onRetryNpcs` is set when the enemy levels failed to load. */
 function CampaignBattleBoardAndEnemies({
   battle,
   isMobile,
@@ -292,25 +282,25 @@ function CampaignBattleBoardAndEnemies({
   onRetryNpcs: (() => void) | undefined
 }) {
   const { t, i18n } = useTranslation("dailies")
-  const [boardOpen, setBoardOpen] = useState(false)
   const number = numberFormat(i18n.language)
   return (
     <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
       {battle.boardId ? (
-        <Suspense
-          fallback={<Skeleton className="aspect-296/408 w-full max-w-74" />}
+        <div
+          className="mx-auto w-full max-w-sm sm:mx-0 sm:w-74 sm:shrink-0"
+          data-testid="battle-map"
         >
-          <BoardMap
-            alt={t("locationDetails.boardAlt")}
-            boardId={battle.boardId}
-            disclosureId="campaign-battle-board"
-            enemyLineup={battle.enemyLineup}
-            isMobile={isMobile}
-            onOpenChange={setBoardOpen}
-            open={boardOpen}
-            spawnPointsSet={battle.spawnPointsSet}
-          />
-        </Suspense>
+          <Suspense fallback={<Skeleton className="aspect-296/408 w-full" />}>
+            <BattleBoardPicture
+              alt={t("locationDetails.boardAlt")}
+              boardId={battle.boardId}
+              className="w-full"
+              enemyLineup={battle.enemyLineup}
+              isMobile={isMobile}
+              spawnPointsSet={battle.spawnPointsSet}
+            />
+          </Suspense>
+        </div>
       ) : null}
       <div
         className="flex min-w-0 flex-1 flex-col gap-2"
@@ -341,5 +331,71 @@ function CampaignBattleBoardAndEnemies({
         />
       </div>
     </div>
+  )
+}
+
+/** A summary stat in its visible words, explained in a hint a tap (or hover) opens. */
+function SummaryStat({
+  icon,
+  label,
+  hint,
+}: {
+  icon: string
+  label: string
+  hint: string
+}): ReactNode {
+  return (
+    <li>
+      <HintTrigger
+        className="gap-1"
+        hint={<HintLines lines={[label, hint]} />}
+        label={label}
+      >
+        <EntityIcon alt="" size="icon" src={icon} />
+        {label}
+      </HintTrigger>
+    </li>
+  )
+}
+
+/** The battle's energy, unit slots and enemy power, each explained in a hint. */
+function CampaignBattleSummary({
+  battle,
+}: {
+  battle: CampaignBattleStorageModel
+}) {
+  const { t, i18n } = useTranslation("dailies")
+  const number = numberFormat(i18n.language)
+  return (
+    <ul
+      className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground"
+      data-testid="campaign-battle-summary"
+    >
+      <SummaryStat
+        hint={t("locationDetails.energyHint")}
+        icon={energyIcon()}
+        label={t("locationDetails.energy", {
+          count: battle.energyCost,
+          formatted: number.format(battle.energyCost),
+        })}
+      />
+      <SummaryStat
+        hint={t("locationDetails.slotsHint")}
+        icon={deploySlotsIcon()}
+        label={t("locationDetails.slots", {
+          count: battle.slots,
+          formatted: number.format(battle.slots),
+        })}
+      />
+      {battle.enemyPower > 0 ? (
+        <SummaryStat
+          hint={t("locationDetails.powerHint")}
+          icon={powerIcon()}
+          label={t("locationDetails.power", {
+            power: number.format(battle.enemyPower),
+          })}
+        />
+      ) : null}
+    </ul>
   )
 }

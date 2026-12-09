@@ -984,7 +984,26 @@
     "enemies": "Enemies",
     "enemyCount_one": "{{formatted}} enemy",
     "enemyCount_other": "{{formatted}} enemies",
-    "boardAlt": "Battle board"
+    "boardAlt": "Battle board",
+    "energyHint": "The energy each attempt costs.",
+    "slotsHint": "How many of your units you can deploy.",
+    "powerHint": "The enemies' combined power. Bring a team stronger than this.",
+    "rewards": {
+      "title": "Rewards",
+      "everyWin": "Every win",
+      "dropRate": "Drop rate",
+      "dropRateHint": "The chance one win drops it.",
+      "perEnergy": "Per energy",
+      "perEnergyHint": "Pieces you get on average for each energy you spend: the guaranteed amount plus the drop chance, divided by the battle's energy.",
+      "guaranteed": "Guaranteed",
+      "guaranteedPlusOne": "Guaranteed, {{percent}} for +1",
+      "energyEach": "{{energy}} energy each",
+      "oneTime": "One-time",
+      "reward": "Reward",
+      "medals_one": "First win with {{count}} medal",
+      "medals_other": "First win with {{count}} medals",
+      "milestone": "{{milestone}} milestone"
+    }
   },
   "battleProgress": {
     "open": "Medals",

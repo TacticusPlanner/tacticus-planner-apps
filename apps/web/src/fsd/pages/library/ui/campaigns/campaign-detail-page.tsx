@@ -1,7 +1,7 @@
 import { useSearchParams } from "react-router"
 import { useTranslation } from "react-i18next"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
-import { energyIcon } from "@workspace/game-catalog"
+import { energyIcon, rarityIcon } from "@workspace/game-catalog"
 
 import { unitNeighbours } from "@/entities/unit"
 import { useNumberFormat } from "@/shared/lib"
@@ -10,6 +10,7 @@ import { CampaignBattleDialog } from "@/widgets/battle-preview"
 import { useEventRewardFormat } from "@/widgets/event-rewards"
 
 import {
+  battleSections,
   CAMPAIGNS_PATH,
   campaignPath,
 } from "../../model/campaigns/campaign-library"
@@ -33,7 +34,7 @@ export function CampaignDetailPage({
   entries: readonly CampaignLibraryEntry[]
   entry: CampaignLibraryEntry
 }) {
-  const { t } = useTranslation("library")
+  const { t } = useTranslation(["library", "progression"])
   const isMobile = useIsMobile()
   const number = useNumberFormat()
   const labels = useCampaignLabels()
@@ -115,18 +116,39 @@ export function CampaignDetailPage({
         className="flex flex-col gap-2"
         data-testid="campaign-battles"
       >
-        <ul className="flex flex-col gap-2">
-          {entry.battles.map((battle) => (
-            <li key={battle.id}>
-              <CampaignBattleRow
-                battle={battle}
-                campaignEnergy={entry.energyCost}
-                rewards={rewards}
-                slug={entry.slug}
-              />
-            </li>
-          ))}
-        </ul>
+        {battleSections(entry.battles).map((section) => (
+          <div
+            className="flex flex-col gap-2"
+            data-rarity-cap={section.rarityCap}
+            data-testid="campaign-battle-section"
+            key={`${section.rarityCap}-${section.battles[0]?.id}`}
+          >
+            {section.rarityCap === undefined ? null : (
+              <h3 className="mt-2 flex items-center gap-2 border-b pb-1 text-sm font-semibold">
+                <EntityIcon
+                  alt=""
+                  size="icon-md"
+                  src={rarityIcon(section.rarityCap)}
+                />
+                {t("campaigns.rarityCap", {
+                  rarity: t(`progression:rarities.${section.rarityCap}`),
+                })}
+              </h3>
+            )}
+            <ul className="flex flex-col gap-2">
+              {section.battles.map((battle) => (
+                <li key={battle.id}>
+                  <CampaignBattleRow
+                    battle={battle}
+                    campaignEnergy={entry.energyCost}
+                    rewards={rewards}
+                    slug={entry.slug}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </section>
       <CampaignBattleDialogHost entry={entry} />
     </div>
@@ -174,6 +196,7 @@ function CampaignBattleDialogHost({ entry }: { entry: CampaignLibraryEntry }) {
           : undefined
       }
       onClose={() => showBattle(undefined)}
+      useRewardFormat={useEventRewardFormat}
       target={
         openBattle
           ? {
