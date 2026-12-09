@@ -1,13 +1,12 @@
 import { useTranslation } from "react-i18next"
 import {
   abilityBadgeIcon,
+  allianceOrbIcon,
   energyIcon,
   forgeBadgeIcon,
   goldIcon,
   mowComponentIcon,
   onslaughtTokenIcon,
-  orbAllianceIcon,
-  orbIcon,
   shardIcon,
 } from "@workspace/game-catalog"
 import type { GameIcon } from "@workspace/game-catalog"
@@ -18,6 +17,8 @@ import type { GoalKind } from "@/entities/goal"
 import type { ResourceNeed } from "@/entities/goal-farming"
 import { shopCurrencyIcon } from "@/entities/shops/reward"
 import { numberFormat } from "@/shared/lib"
+import { foldResourceChips } from "@/shared/ui"
+import type { ResourceChip } from "@/shared/ui"
 import { sumPools } from "./goal-resource-totals"
 
 const EMPTY_AVAILABLE = {
@@ -39,28 +40,7 @@ export type GoalResourceChipKind =
   | "mythicShards"
   | "shopCurrency"
 
-export type GoalResourceChip = {
-  key: string
-  kind: GoalResourceChipKind
-  icon: GameIcon | undefined
-  /** Alliance emblem drawn over the icon (V1's orb: rarity orb with the alliance on top). */
-  overlay?: string
-  /** Full localized resource name, used in the tooltip and the accessible name. */
-  name: string
-  /** Available/needed quantities (Machine of War materials): shows "a/n", the label reads "a of n". */
-  pool?: { available: number; needed: number }
-  /** The raw count behind `text` (summed when chips fold into one). */
-  quantity?: number
-  /** Display text beside the icon (a formatted quantity, or ). */
-  text: string
-  /** Shortened text shown instead of `text` when they differ (gold: "42k"); the label keeps the full value. */
-  display?: string
-  /** Extra tooltip line (the energy chip's standalone figures). */
-  hint?: string
-  /** Per-rarity chips folded into this one (UserJot "Improve goals table layout"): the chip shows
-   *  their total and opens a popover listing each rarity. */
-  parts?: GoalResourceChip[]
-}
+export type GoalResourceChip = ResourceChip<GoalResourceChipKind>
 
 export type GoalResourceChipsInput = {
   goalType: GoalKind
@@ -94,15 +74,13 @@ export function useGoalResourceChips({
     key: string,
     icon: GameIcon | undefined,
     name: string,
-    quantity: number | undefined,
-    overlay?: string
+    quantity: number | undefined
   ) => {
     if (quantity !== undefined && quantity > 0) {
       chips.push({
         key,
         kind,
         icon,
-        overlay,
         name,
         quantity,
         text: fmt(quantity),
@@ -115,8 +93,7 @@ export function useGoalResourceChips({
     icon: GameIcon,
     name: string,
     needed: number | undefined,
-    available: number | undefined,
-    overlay?: string
+    available: number | undefined
   ) => {
     if (needed === undefined || needed <= 0) return
     const pool = { available: available ?? 0, needed }
@@ -124,7 +101,6 @@ export function useGoalResourceChips({
       key,
       kind,
       icon,
-      overlay,
       name,
       pool,
       text: `${fmt(pool.available)}/${fmt(needed)}`,
@@ -134,7 +110,6 @@ export function useGoalResourceChips({
     kind: "orbs" | "abilityBadges" | "forgeBadges",
     amounts: Partial<Record<Rarity, number>> | undefined,
     icon: (rarity: Rarity) => GameIcon,
-    overlay?: string,
     available?: Partial<Record<Rarity, number>>
   ) => {
     const start = chips.length
@@ -150,47 +125,29 @@ export function useGoalResourceChips({
           icon(rarity),
           name,
           amounts?.[rarity],
-          available[rarity],
-          overlay
+          available[rarity]
         )
       } else {
-        add(kind, key, icon(rarity), name, amounts?.[rarity], overlay)
+        add(kind, key, icon(rarity), name, amounts?.[rarity])
       }
     }
     // Two or more rarities fold into one chip (the highest rarity's art) so a long Remaining list
     // stays scannable; a lone rarity keeps its own chip.
     const parts = chips.splice(start)
-    if (parts.length < 2) {
-      chips.push(...parts)
-      return
-    }
-    const top = parts.at(-1) as GoalResourceChip
     const name = t(`goals.resourceChips.${kind}Total`)
-    if (available) {
-      // Surplus of one rarity can't stand in for another, so a rarity counts at most what it needs.
-      const total = sumPools(parts)
-      chips.push({
+    // Surplus of one rarity can't stand in for another, so a rarity counts at most what it needs.
+    const pool = available ? sumPools(parts) : undefined
+    chips.push(
+      ...foldResourceChips(parts, {
         key: kind,
         kind,
-        icon: top.icon,
-        overlay: top.overlay,
         name,
-        pool: total,
-        text: `${fmt(total.available)}/${fmt(total.needed)}`,
-        parts,
+        pool,
+        text: pool
+          ? `${fmt(pool.available)}/${fmt(pool.needed)}`
+          : fmt(parts.reduce((sum, part) => sum + (part.quantity ?? 0), 0)),
       })
-    } else {
-      const total = parts.reduce((sum, part) => sum + (part.quantity ?? 0), 0)
-      chips.push({
-        key: kind,
-        kind,
-        icon: top.icon,
-        overlay: top.overlay,
-        name,
-        text: fmt(total),
-        parts,
-      })
-    }
+    )
   }
   const addEnergy = () => {
     add(
@@ -269,8 +226,7 @@ export function useGoalResourceChips({
     addByRarity(
       "orbs",
       orbPool ? orbPool.neededByRarity : remaining?.orbsByType,
-      orbIcon,
-      orbAllianceIcon(alliance),
+      (rarity) => allianceOrbIcon(rarity, alliance),
       orbPool?.availableByRarity
     )
     addShards()
@@ -289,7 +245,6 @@ export function useGoalResourceChips({
       "abilityBadges",
       materials?.badgesByRarity,
       (rarity) => abilityBadgeIcon(rarity, alliance),
-      undefined,
       pool?.badgesByRarity
     )
     if (isMow) {
@@ -297,7 +252,6 @@ export function useGoalResourceChips({
         "forgeBadges",
         materials?.forgeBadgesByRarity,
         forgeBadgeIcon,
-        undefined,
         pool?.forgeBadgesByRarity
       )
       addPool(

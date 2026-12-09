@@ -1,5 +1,6 @@
 import type { i18n as I18n } from "i18next"
 import { beforeAll, describe, expect, it } from "vitest"
+import userEvent from "@testing-library/user-event"
 
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
 import { render, screen } from "@/test/render"
@@ -21,6 +22,8 @@ const first = {
   marginal: false,
   points: 500,
   objectives: [true],
+  minPoints: 300,
+  sureObjectives: [true],
 }
 
 function renderBlock(estimate: QuestBattleEstimate | null) {
@@ -39,7 +42,8 @@ describe("QuestEstimateBlock", () => {
     i18n = await createTestI18n("en", { en: { quest: enQuest } })
   })
 
-  it("names the trade-off of the team without objectives", () => {
+  it("names the trade-off of the team without objectives", async () => {
+    const user = userEvent.setup()
     renderBlock({
       kind: "ready",
       required: 50_000,
@@ -51,6 +55,8 @@ describe("QuestEstimateBlock", () => {
         marginal: true,
         points: 400,
         objectives: [false],
+        minPoints: 300,
+        sureObjectives: [false],
         team,
         givenUp: [{ index: 0, breakers: ["thousAhriman"] }],
       },
@@ -58,21 +64,36 @@ describe("QuestEstimateBlock", () => {
       capGains: [],
     })
 
-    expect(screen.getByTestId("quest-estimate")).toHaveTextContent(
-      "rough estimate"
-    )
+    // One line: power against needed, the verdict, no points for a fail; the second team's line.
     expect(screen.getByTestId("quest-estimate-first")).toHaveTextContent(
-      "With objectives: Doesn't clear · team 40,000 vs 50,000 needed"
+      /40,000\s?\/ 50,000/
+    )
+    expect(screen.getByTestId("quest-estimate-verdict")).toHaveTextContent(
+      "Doesn't clear"
     )
     expect(screen.getByTestId("quest-estimate-second")).toHaveTextContent(
-      "Without objectives: clears for 400 instead of 500"
+      "Without objectives:Close400"
     )
+    // The "i" spells it out.
+    await user.click(screen.getByRole("button", { name: "Clear estimate" }))
+    expect(
+      await screen.findByTestId("quest-estimate-details")
+    ).toHaveTextContent(
+      "With objectives: Doesn't clear · team 40,000 vs 50,000 needed"
+    )
+    expect(
+      screen.getByTestId("quest-estimate-second-details")
+    ).toHaveTextContent("Without objectives: clears for 400 instead of 500")
     expect(screen.getByTestId("quest-estimate-given-up")).toHaveTextContent(
       /needs Ahriman, excluded by/
     )
+    expect(screen.getByTestId("quest-estimate-details")).toHaveTextContent(
+      "A rough estimate"
+    )
   })
 
-  it("shows the shortfall and the cap gains", () => {
+  it("shows the shortfall and the cap gains", async () => {
+    const user = userEvent.setup()
     renderBlock({
       kind: "ready",
       required: 50_000,
@@ -82,7 +103,8 @@ describe("QuestEstimateBlock", () => {
       capGains: [{ unitId: "b", gain: 1200 }],
     })
 
-    expect(screen.getByTestId("quest-estimate-short")).toHaveTextContent(
+    await user.click(screen.getByRole("button", { name: "Clear estimate" }))
+    expect(await screen.findByTestId("quest-estimate-short")).toHaveTextContent(
       "20% short"
     )
     expect(screen.getByTestId("quest-estimate-cap-gain")).toHaveTextContent(

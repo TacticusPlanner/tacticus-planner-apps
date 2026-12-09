@@ -23,6 +23,8 @@ const estimate = (clears: boolean, marginal = false): QuestBattleEstimate => ({
     marginal,
     points: 550,
     objectives: [true],
+    minPoints: 300,
+    sureObjectives: [true],
   },
   second: null,
   shortfall: null,
@@ -55,7 +57,6 @@ describe("questReadiness", () => {
 
     expect(readiness).toMatchObject({
       cleared: 2,
-      close: 1,
       unknown: 1,
       total: 4,
       tiers: [
@@ -66,6 +67,9 @@ describe("questReadiness", () => {
     expect(readiness?.projection.score.total).toBe(1100)
     expect(readiness?.projection.score.cratesOpened).toBe(1)
     expect(readiness?.projection.battleMedals).toEqual([3, 3, 0, 0])
+    // At least: 3 medals and only the objectives the team surely meets, no Lightning Victory.
+    expect(readiness?.least.score.total).toBe(700)
+    expect(readiness?.least.score.cratesOpened).toBe(1)
   })
 
   it("is null when no battle has an estimate", () => {

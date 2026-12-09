@@ -10,23 +10,22 @@ import type { UpgradeStorageModel } from "@workspace/game-catalog"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
-import { NpcPortrait } from "@/entities/npc"
-import type { NpcRecord } from "@/entities/npc"
 import { BattleNode, EntityIcon, IconStat, UpgradeIcon } from "@/shared/ui"
-import { numberFormat, visibleEnemies } from "@/shared/lib"
+import { numberFormat } from "@/shared/lib"
 
-import { battlesByTier, dropOdds, splitEnemies } from "../model/quest-battles"
+import { battlesByTier, dropOdds } from "../model/quest-battles"
 import type { QuestBattle } from "../model/quest-battles"
 import type { QuestVerdict } from "../model/quest-estimates"
 import { tierToImprove } from "../model/quest-score"
 import type { QuestScore } from "../model/quest-score"
 import { ObjectiveChips } from "./objective-chips"
+import { QuestVerdictPill } from "./quest-verdict-pill"
 
 /**
  * The quest's battles under their tier, Common first, laid out like the Library's campaign rows: the
- * number in the game's node frame, the drop with its rate, the objectives as icon chips, the enemies
- * (×N), then fixed columns for the deploy slots and the verdict with points, so they line up from
- * row to row. Tier headings show the tier's points and how many battles can still gain points. Every
+ * number in the game's node frame, the drop with its rate and the objectives as icon chips, then
+ * fixed columns for the deploy slots and the verdict with points, so they line up from row to row.
+ * Enemies live in the battle sheet; every row fits one line on a phone. Tier headings show the tier's points and how many battles can still gain points. Every
  * tier stays open, on a phone too: the battle sheet steps through them all anyway.
  */
 export function BattleList({
@@ -35,7 +34,6 @@ export function BattleList({
   selected,
   onSelect,
   upgradesById,
-  npcs,
   isMobile,
   verdicts,
 }: {
@@ -44,8 +42,6 @@ export function BattleList({
   selected: number | null
   onSelect: (battle: number) => void
   upgradesById: ReadonlyMap<string, UpgradeStorageModel> | undefined
-  /** Enemy names and kinds for the row portraits; undefined while loading or failed. */
-  npcs: ReadonlyMap<string, NpcRecord> | undefined
   isMobile: boolean
   /** Each battle's clear verdict; absent when no estimate can be made. */
   verdicts?: ReadonlyMap<number, QuestVerdict>
@@ -116,7 +112,8 @@ export function BattleList({
         return (
           <section
             aria-labelledby={headingId}
-            className="flex min-w-0 flex-col gap-2"
+            // Clear of the sticky top bar when the readiness card's tier chip scrolls here.
+            className="flex min-w-0 scroll-mt-28 flex-col gap-2"
             data-testid="quest-tier"
             data-tier={group.tier}
             key={group.tier}
@@ -131,7 +128,6 @@ export function BattleList({
                     battle={battle}
                     battleScore={scoreOf(battle.number)}
                     isMobile={isMobile}
-                    npcs={npcs}
                     number={number}
                     onSelect={onSelect}
                     percent={percent}
@@ -155,7 +151,6 @@ function BattleRow({
   selected,
   onSelect,
   upgrade,
-  npcs,
   isMobile,
   verdict,
   number,
@@ -166,7 +161,6 @@ function BattleRow({
   selected: boolean
   onSelect: (battle: number) => void
   upgrade: UpgradeStorageModel | undefined
-  npcs: ReadonlyMap<string, NpcRecord> | undefined
   isMobile: boolean
   verdict: QuestVerdict | undefined
   number: Intl.NumberFormat
@@ -178,9 +172,6 @@ function BattleRow({
     defaultValue: upgrade?.label ?? battle.loot.upgradeId,
   })
   const odds = dropOdds(battle)
-  const { enemies, enemyCount } = splitEnemies(battle, (id) => npcs?.get(id))
-  // The battle's detail lists every enemy; the row shows the first types and counts the rest.
-  const { shown, hidden } = visibleEnemies(enemies)
   return (
     <Pressable
       aria-current={selected ? "true" : undefined}
@@ -200,8 +191,8 @@ function BattleRow({
         kind="standard"
         label={String(battle.number)}
       />
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+      <span className="flex min-w-0 flex-1 items-center">
+        <span className="flex min-w-0 items-center gap-x-2">
           <span className="inline-flex shrink-0 items-center gap-1">
             <UpgradeIcon id={battle.loot.upgradeId} rarity={upgrade?.rarity} />
             <IconStat
@@ -215,43 +206,12 @@ function BattleRow({
               {percent.format(odds)}
             </IconStat>
           </span>
-          <ObjectiveChips compact objectives={battle.objectives} />
+          <ObjectiveChips
+            compact
+            iconOnly={isMobile}
+            objectives={battle.objectives}
+          />
         </span>
-        <ul
-          aria-label={t("quest:battles.enemies", {
-            count: enemyCount,
-          })}
-          className="flex min-w-0 items-center gap-1.5"
-          data-testid="quest-battle-row-enemies"
-        >
-          {shown.map((enemy, index) => {
-            const name = npcs?.get(enemy.id)?.name ?? enemy.id
-            return (
-              <li
-                className="inline-flex items-center gap-0.5"
-                key={`${enemy.id}-${index}`}
-              >
-                <NpcPortrait
-                  characterId={npcs?.get(enemy.id)?.characterId}
-                  name={name}
-                  size={isMobile ? "portrait-xs" : "portrait-sm"}
-                  variationId={enemy.id}
-                />
-                <span className="text-xs font-semibold text-muted-foreground tabular-nums">
-                  ×{number.format(enemy.count)}
-                </span>
-              </li>
-            )
-          })}
-          {hidden > 0 ? (
-            <li className="text-xs font-semibold text-muted-foreground tabular-nums">
-              {t("quest:battles.moreEnemies", {
-                count: hidden,
-                formatted: number.format(hidden),
-              })}
-            </li>
-          ) : null}
-        </ul>
       </span>
       <span className="flex w-8 shrink-0 justify-end">
         <IconStat
@@ -263,7 +223,7 @@ function BattleRow({
         </IconStat>
       </span>
       <span className="flex w-16 shrink-0 flex-col items-end gap-0.5">
-        <VerdictBadge verdict={verdict} />
+        <QuestVerdictPill testId="quest-battle-verdict" verdict={verdict} />
         {battleScore ? (
           <span
             className="flex items-center gap-1 text-xs tabular-nums"
@@ -287,37 +247,5 @@ function BattleRow({
         className="size-icon-sm shrink-0 self-center text-muted-foreground"
       />
     </Pressable>
-  )
-}
-
-const VERDICT_STYLES: Record<QuestVerdict, string> = {
-  clears: "bg-success text-success-foreground",
-  close: "bg-warning text-warning-foreground",
-  fails: "bg-destructive/15 text-destructive",
-  unknown: "bg-muted text-muted-foreground",
-  pending: "text-muted-foreground",
-}
-
-function VerdictBadge({ verdict }: { verdict: QuestVerdict | undefined }) {
-  const { t } = useTranslation("quest")
-  if (!verdict) return null
-  return (
-    <span
-      className={cn(
-        "shrink-0 rounded-full px-1.5 text-xs font-medium",
-        VERDICT_STYLES[verdict]
-      )}
-      data-testid="quest-battle-verdict"
-      data-verdict={verdict}
-    >
-      {verdict === "pending" ? (
-        <>
-          <span aria-hidden>–</span>
-          <span className="sr-only">{t("estimate.verdict.pending")}</span>
-        </>
-      ) : (
-        t(`estimate.verdict.${verdict}`)
-      )}
-    </span>
   )
 }

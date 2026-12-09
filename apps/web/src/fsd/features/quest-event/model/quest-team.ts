@@ -35,23 +35,37 @@ export type QuestTeamCharacter = {
 
 type Objective = { type: string; target?: string | null; score: number }
 
+/** A unit's rarity and stars, and rank. */
+export type QuestUnitLevel = { progression: Progression; rank: Rank }
+
 /**
  * A synced unit's state clamped to a tier's rarity cap (design D1): progression and rank, ability
  * levels and items. Slots applied are kept only when the rank is not lowered. `capItem` swaps each
  * item for what it counts as under the cap (`questItemCapper`; Quest audit E1); without it item
  * levels are only clamped to the cap's item level. `atCap` is true when the unit reaches the cap's
- * progression.
+ * progression. `aboveCap` is the unit's own rarity, stars and rank when the cap lowers either of
+ * them, else null.
  */
 export function capUnitState(
   unit: QuestRosterUnit,
   cap: QuestTierCap,
   capItem: QuestItemCapper = clampItemLevel
-): { values: CharacterPowerValues; atCap: boolean } {
+): {
+  values: CharacterPowerValues
+  atCap: boolean
+  aboveCap: QuestUnitLevel | null
+} {
   const atCap =
     progressionIndex(unit.progressionIndex) >= progressionIndex(cap.progression)
   const rankLowered = rankIndex(unit.rank) > rankIndex(cap.rank)
+  const progressionLowered =
+    progressionIndex(unit.progressionIndex) > progressionIndex(cap.progression)
   return {
     atCap,
+    aboveCap:
+      rankLowered || progressionLowered
+        ? { progression: unit.progressionIndex, rank: unit.rank }
+        : null,
     values: {
       progression: atCap ? cap.progression : unit.progressionIndex,
       rank: rankLowered ? cap.rank : unit.rank,
@@ -142,6 +156,11 @@ type QuestTeamMember = {
   /** Null when the unit power data is unavailable. */
   power: number | null
   atCap: boolean
+  /** The unit's rarity and stars, and rank, clamped to the tier's cap (what it fights at). */
+  progression: Progression
+  rank: Rank
+  /** The unit's own level when the cap lowers it (the featured hero's loaner never is). */
+  aboveCap: QuestUnitLevel | null
 }
 
 export type QuestObjectiveBadge =
@@ -159,6 +178,9 @@ export type QuestTeam = {
   eligibleCount: number
   /** Every eligible unit besides the featured hero, strongest first: the team's other options. */
   eligible: Omit<QuestTeamMember, "featured">[]
+  /** Units of the allowed factions that break an objective the featured hero meets, strongest
+   *  first: listed after the eligible ones, so a player can still compare them. */
+  offObjective: Omit<QuestTeamMember, "featured">[]
   /** Slots for units other than the featured hero. */
   openSlots: number
   badges: QuestObjectiveBadge[]
@@ -175,6 +197,8 @@ export type QuestTeamCandidate = {
   /** Rarity-then-rank order for the fallback when power is unavailable. */
   progression: Progression
   rank: Rank
+  /** The unit's own level when the cap lowers it, else null. */
+  aboveCap: QuestUnitLevel | null
 }
 
 function byStrength(a: QuestTeamCandidate, b: QuestTeamCandidate) {
@@ -201,6 +225,8 @@ function byStrength(a: QuestTeamCandidate, b: QuestTeamCandidate) {
 export function selectQuestTeam(input: {
   featured: QuestTeamCharacter
   featuredPower: number | null
+  /** The featured hero's loaner at the cap (`featuredHeroState`). */
+  featuredLevel: QuestUnitLevel
   candidates: readonly QuestTeamCandidate[]
   allowedFactionIds: readonly string[]
   objectives: readonly Objective[]
@@ -214,17 +240,18 @@ export function selectQuestTeam(input: {
     : objectives.filter(
         (objective) => passesObjective(featured, objective, summoners) === true
       )
-  const eligible = input.candidates
+  const allowed = input.candidates
     .filter(
       ({ character }) =>
         character.id !== featured.id &&
-        input.allowedFactionIds.includes(character.faction) &&
-        active.every(
-          (objective) =>
-            passesObjective(character, objective, summoners) !== false
-        )
+        input.allowedFactionIds.includes(character.faction)
     )
     .toSorted(byStrength)
+  const meetsActive = ({ character }: QuestTeamCandidate) =>
+    active.every(
+      (objective) => passesObjective(character, objective, summoners) !== false
+    )
+  const eligible = allowed.filter(meetsActive)
   const openSlots = Math.max(0, input.deploySlots - 1)
   const picked = eligible.slice(0, openSlots)
 
@@ -248,6 +275,8 @@ export function selectQuestTeam(input: {
       featured: true,
       power: input.featuredPower,
       atCap: true,
+      aboveCap: null,
+      ...input.featuredLevel,
     },
     ...picked.map((candidate) => ({ ...candidate, featured: false })),
   ]
@@ -276,22 +305,32 @@ export function selectQuestTeam(input: {
       : { kind: "notMet" }
   })
 
+  const option = (candidate: QuestTeamCandidate) => ({
+    unitId: candidate.character.id,
+    power: candidate.power,
+    atCap: candidate.atCap,
+    progression: candidate.progression,
+    rank: candidate.rank,
+    aboveCap: candidate.aboveCap,
+  })
   return {
     members: team.map((member) => ({
       unitId: member.character.id,
       featured: member.featured,
       power: member.power,
       atCap: member.atCap,
+      progression: member.progression,
+      rank: member.rank,
+      aboveCap: member.aboveCap,
     })),
     totalPower: powerUnavailable
       ? null
       : team.reduce((sum, member) => sum + (member.power ?? 0), 0),
     eligibleCount: eligible.length,
-    eligible: eligible.map((candidate) => ({
-      unitId: candidate.character.id,
-      power: candidate.power,
-      atCap: candidate.atCap,
-    })),
+    eligible: eligible.map(option),
+    offObjective: allowed
+      .filter((candidate) => !meetsActive(candidate))
+      .map(option),
     openSlots,
     badges,
     breakers: objectives.map((objective) =>

@@ -256,7 +256,8 @@
     "crusadeUnit": "Kreuzzugseinheit",
     "eventCurrencyBonus": "% Bonus auf Eventwährung",
     "premiumMissions": "Premium-Missionen freigeschaltet",
-    "statBoost": "Werteschub"
+    "statBoost": "Werteschub",
+    "questToken": "Quest-Marke"
   },
   "search": {
     "title": "Shop durchsuchen",

@@ -71,11 +71,12 @@ export function createQuestPlanner(input: {
   ): QuestTeamCandidate | null => {
     const character = characterOf(unit.unitId)
     if (!character) return null
-    const { values, atCap } = capUnitState(unit, cap, capItem)
+    const { values, atCap, aboveCap } = capUnitState(unit, cap, capItem)
     return {
       character,
       power: powerOf ? powerOf(unit.unitId, values) : null,
       atCap,
+      aboveCap,
       progression: values.progression,
       rank: values.rank,
     }
@@ -122,6 +123,7 @@ export function createQuestPlanner(input: {
       selectQuestTeam({
         featured,
         featuredPower: tier.featuredPower,
+        featuredLevel: { progression: cap.progression, rank: cap.rank },
         candidates,
         allowedFactionIds: input.allowedFactionIds,
         objectives: battle.objectives,

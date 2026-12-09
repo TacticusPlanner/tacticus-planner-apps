@@ -2,16 +2,7 @@ import { useState } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { CheckIcon, ChevronDownIcon } from "lucide-react"
-import {
-  abilityBadgeIcon,
-  chestIcon,
-  goldIcon,
-  heroStarIcon,
-  orbIcon,
-  raidTicketIcon,
-  shardIcon,
-  xpBookIcon,
-} from "@workspace/game-catalog"
+import { chestIcon, heroStarIcon } from "@workspace/game-catalog"
 import type { QuestCrateStorageModel } from "@workspace/game-catalog"
 import { isProgression } from "@workspace/game-domain"
 import type { Rarity } from "@workspace/game-domain"
@@ -19,7 +10,12 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
-import { EntityIcon, HintTrigger, progressionText } from "@/shared/ui"
+import {
+  EntityIcon,
+  HintTrigger,
+  progressionText,
+  ResourceChipList,
+} from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 import type {
@@ -28,27 +24,16 @@ import type {
   QuestShards,
   ShardMeaning,
 } from "../model/quest-rewards"
+import {
+  questRewardIcon,
+  useQuestRewardChips,
+} from "../model/use-quest-reward-chips"
+import { HeroShards } from "./quest-hero-payoff"
 
 type CrateReward = QuestCrateStorageModel["rewards"][number]
 
 /** The unopened crates the track shows before "Show all"; the next one leads. */
 const CRATES_SHOWN = 3
-
-function rewardIcon(reward: CrateReward, alliance: string | null) {
-  const rarity = reward.rarity ?? "Common"
-  switch (reward.type) {
-    case "Coins":
-      return goldIcon()
-    case "RaidTicket":
-      return raidTicketIcon()
-    case "XpBook":
-      return xpBookIcon(rarity)
-    case "AbilityBadge":
-      return alliance ? abilityBadgeIcon(rarity, alliance) : undefined
-    case "AscensionOrb":
-      return orbIcon(rarity)
-  }
-}
 
 /** A crate's rewards as game icons with amounts; each is a hint naming the reward (tap on touch). */
 export function CrateRewards({
@@ -96,7 +81,7 @@ export function CrateRewards({
                 size="icon"
                 alt=""
                 className="object-contain"
-                src={rewardIcon(reward, alliance)}
+                src={questRewardIcon(reward, alliance)}
               />
               <span className="text-muted-foreground tabular-nums">
                 {amount}
@@ -113,14 +98,17 @@ export function CrateRewards({
 function RewardsLeftStrip({
   left,
   hero,
+  heroId,
   alliance,
 }: {
   left: QuestRewardsLeft<CrateReward>
   hero: string
+  heroId: string | null
   alliance: string | null
 }) {
   const { t, i18n } = useTranslation("quest")
   const number = numberFormat(i18n.language)
+  const chips = useQuestRewardChips(left.rewards, alliance)
   if (left.medals === 0 && left.crates === 0) {
     return (
       <p
@@ -162,9 +150,12 @@ function RewardsLeftStrip({
             })}
             touchTarget
           >
-            <EntityIcon size="icon" alt="" src={shardIcon("Regular")} />
             <span data-testid="quest-left-shards">
-              {number.format(left.shards)}
+              {heroId ? (
+                <HeroShards heroId={heroId} shards={left.shards} />
+              ) : (
+                number.format(left.shards)
+              )}
             </span>
           </HintTrigger>
         </li>
@@ -175,9 +166,7 @@ function RewardsLeftStrip({
           </span>
         </li>
       </ul>
-      {left.rewards.length > 0 ? (
-        <CrateRewards alliance={alliance} rewards={left.rewards} />
-      ) : null}
+      <ResourceChipList chips={chips} testIdPrefix="quest-left-reward" />
     </div>
   )
 }
@@ -261,6 +250,7 @@ export function RewardsCard({
   retryCrates,
   alliance,
   hero,
+  heroId = null,
   shards,
   meaning,
   goalAction,
@@ -274,6 +264,8 @@ export function RewardsCard({
   retryCrates: () => void
   alliance: string | null
   hero: string
+  /** The featured hero, for its shard icon; null shows the bare count. */
+  heroId?: string | null
   shards: QuestShards
   meaning: ShardMeaning
   goalAction: ReactNode
@@ -423,7 +415,12 @@ export function RewardsCard({
         </h3>
       )}
       {left ? (
-        <RewardsLeftStrip alliance={alliance} hero={hero} left={left} />
+        <RewardsLeftStrip
+          alliance={alliance}
+          hero={hero}
+          heroId={heroId}
+          left={left}
+        />
       ) : null}
       <div hidden={isMobile && !open} id="quest-rewards-body">
         {!isMobile || open ? body : null}

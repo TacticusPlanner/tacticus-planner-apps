@@ -33,7 +33,11 @@ export {
   type QuestPrepFarming,
   type QuestPrepView,
 } from "./ui/quest-prep-list"
-export { QuestHeroPayoff } from "./ui/quest-hero-payoff"
+export {
+  HeroShards,
+  QuestHeroPayoff,
+  ShardMeaningResult,
+} from "./ui/quest-hero-payoff"
 export { UpcomingQuests } from "./ui/upcoming-quests"
 export {
   clearsAllEstimated,
@@ -43,7 +47,9 @@ export {
 export type { QuestRankUp } from "./model/quest-prep"
 export { ObjectiveChips } from "./ui/objective-chips"
 export {
+  BUNDLE_SHARDS_PER_MEDAL,
   crateTrack,
+  MEDALS_PER_QUEST,
   questRewardsLeft,
   questShards,
   shardMeaning,

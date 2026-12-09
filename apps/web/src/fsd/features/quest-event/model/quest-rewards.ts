@@ -9,10 +9,14 @@ import type { QuestScore } from "./quest-score"
  * `loot.star1`, x1 in game); the second and third medals pay XP and an ability badge instead.
  */
 const SHARDS_PER_WON_BATTLE = 1
-/** The Quest Bundle adds 2 shards for every medal (datamine `offerBundleBonus.rewardsPerStar`). */
-const BUNDLE_SHARDS_PER_MEDAL = 2
+/**
+ * The Quest Bundle's shards per medal when the quest serves none (datamine
+ * `offerBundleBonus.rewardsPerStar`); callers pass the served `bundle.shardsPerMedal` when known.
+ */
+export const BUNDLE_SHARDS_PER_MEDAL = 2
 const BATTLES_PER_QUEST = 17
-const MEDALS_PER_QUEST = BATTLES_PER_QUEST * MAX_MEDALS
+/** Every medal of a quest: 17 battles × 3. */
+export const MEDALS_PER_QUEST = BATTLES_PER_QUEST * MAX_MEDALS
 
 export type QuestCrateView<TCrate> = {
   crate: TCrate
@@ -47,13 +51,13 @@ export function crateTrack<TCrate extends { number: number; points: number }>(
 
 /**
  * Featured-hero shards from medals (one entry per battle): earned, the quest maximum and what is
- * still reachable. 1 shard per won battle, plus 2 per medal with the Quest Bundle (17 or 119 max).
+ * still reachable. 1 shard per won battle, plus `bundlePerMedal` per medal with the Quest Bundle
+ * (0 without it; 2 per medal gives 119 max).
  */
 export function questShards(
   medals: readonly number[],
-  bundle: boolean
+  bundlePerMedal: number
 ): QuestShards {
-  const bundlePerMedal = bundle ? BUNDLE_SHARDS_PER_MEDAL : 0
   const won = medals.filter((count) => count > 0).length
   const medalsWon = medals.reduce(
     (sum, count) => sum + Math.min(Math.max(count, 0), MAX_MEDALS),

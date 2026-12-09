@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 import { characterIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
 import { Badge } from "@workspace/ui/components/badge"
+import { cn } from "@workspace/ui/lib/utils"
 import {
   Select,
   SelectContent,
@@ -25,7 +26,8 @@ export type QuestPickerHero = {
 /**
  * Picks which catalog quest the tab shows, by featured hero portrait and localized name, in calendar
  * order with each run's dates and a Live or Next mark (audit N2). Heroes the calendar does not list
- * come last. On mobile the trigger takes the toolbar's width.
+ * come last. On mobile the trigger takes the toolbar's width. The trigger shows the hero's portrait
+ * larger than the list rows: the header below it has no portrait of its own (feedback round 2).
  */
 export function QuestPicker({
   heroes,
@@ -41,6 +43,7 @@ export function QuestPicker({
   const { t } = useTranslation(["quest", "characters"])
   const dateLocale = useDateLocale()
   if (heroes.length === 0) return null
+  const selected = heroes.find((hero) => hero.id === value)
   const label = (hero: QuestPickerHero) =>
     hero.name
       ? t(`characters:${hero.id}`, { defaultValue: hero.name })
@@ -49,10 +52,25 @@ export function QuestPicker({
     <Select onValueChange={onChange} value={value ?? undefined}>
       <SelectTrigger
         aria-label={t("quest:picker.label")}
-        className={isMobile ? "w-full min-w-0" : "w-72"}
+        className={cn(
+          "py-1 data-[size=default]:h-auto",
+          isMobile ? "w-full min-w-0" : "w-80"
+        )}
         data-testid="quest-picker"
       >
-        <SelectValue placeholder={t("quest:picker.label")} />
+        <SelectValue placeholder={t("quest:picker.label")}>
+          {selected ? (
+            <span className="flex min-w-0 items-center gap-2">
+              <EntityIcon
+                size="portrait-sm"
+                alt=""
+                className="rounded-full"
+                src={characterIcon(selected.id as UnitId)}
+              />
+              <span className="truncate">{label(selected)}</span>
+            </span>
+          ) : null}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {heroes.map((hero) => (

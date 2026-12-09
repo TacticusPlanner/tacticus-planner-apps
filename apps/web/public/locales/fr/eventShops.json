@@ -256,7 +256,8 @@
     "crusadeUnit": "Unité de croisade",
     "eventCurrencyBonus": "% de bonus de monnaie d'événement",
     "premiumMissions": "Missions premium débloquées",
-    "statBoost": "Bonus de stats"
+    "statBoost": "Bonus de stats",
+    "questToken": "Jeton de quête"
   },
   "search": {
     "title": "Rechercher dans la boutique",

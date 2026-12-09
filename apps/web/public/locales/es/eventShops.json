@@ -256,7 +256,8 @@
     "crusadeUnit": "Unidad de cruzada",
     "eventCurrencyBonus": "% de bonificación de moneda del evento",
     "premiumMissions": "Misiones prémium desbloqueadas",
-    "statBoost": "Mejora de atributos"
+    "statBoost": "Mejora de atributos",
+    "questToken": "Ficha de misión"
   },
   "search": {
     "title": "Buscar en la tienda",

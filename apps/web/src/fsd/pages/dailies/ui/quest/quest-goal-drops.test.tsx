@@ -29,7 +29,26 @@ describe("QuestGoalDrops", () => {
               upgradeId: "powerPack" as UpgradeId,
               have: 14,
               need: 24,
-              units: ["Maladus", "Dante"],
+              goals: [
+                {
+                  goalId: "g1",
+                  priority: 1,
+                  unitId: "ultraMaladus",
+                  unitType: "Character",
+                  unitLabel: "Maladus",
+                  targetLabel: "Rank D1",
+                  goalKind: "Rank",
+                },
+                {
+                  goalId: "g2",
+                  priority: 2,
+                  unitId: "bloodDante",
+                  unitType: "Character",
+                  unitLabel: "Dante",
+                  targetLabel: "Upgrade",
+                  goalKind: "Upgrades",
+                },
+              ] as never,
               battles: [
                 { number: 1, numerator: 3, denominator: 4 },
                 { number: 9, numerator: 1, denominator: 2 },
@@ -46,7 +65,18 @@ describe("QuestGoalDrops", () => {
     expect(screen.getByTestId("quest-goal-drop-have")).toHaveTextContent(
       "14 / 24"
     )
-    expect(screen.getByText("Maladus, Dante")).toBeInTheDocument()
+    const chip = screen.getByRole("button", { name: /2 goals need/ })
+    await user.click(chip)
+    expect(chip).toHaveTextContent("2 goals")
+    expect(
+      screen
+        .getAllByTestId("quest-goals-popover-goal")
+        .map((goal) => goal.textContent)
+    ).toEqual([
+      expect.stringContaining("Maladus"),
+      expect.stringContaining("Dante"),
+    ])
+    await user.keyboard("{Escape}")
     const chips = screen.getAllByTestId("quest-goal-drop-battle")
     expect(chips.map((chip) => chip.textContent)).toEqual([
       "Battle 175%",
@@ -66,7 +96,7 @@ describe("QuestGoalDrops", () => {
             upgradeId: `upgrade${index}` as UpgradeId,
             have: index,
             need: 10,
-            units: [],
+            goals: [],
             battles: [{ number: index + 1, numerator: 1, denominator: 2 }],
           })),
         }}

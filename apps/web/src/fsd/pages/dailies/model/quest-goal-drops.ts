@@ -1,4 +1,7 @@
-import type { DailyRaidsViewModel } from "@/features/daily-raids"
+import type {
+  DailyRaidGoalViewModel,
+  DailyRaidsViewModel,
+} from "@/features/daily-raids"
 
 import { questDropNeed } from "./quest-drop-need"
 import { firstDifference } from "@/shared/lib"
@@ -8,8 +11,8 @@ type QuestGoalDrop<TId extends string = string> = {
   upgradeId: TId
   have: number
   need: number
-  /** Up to 3 units of the goals needing it, in goal priority. */
-  units: string[]
+  /** The goals needing it, in goal priority. */
+  goals: DailyRaidGoalViewModel[]
   battles: { number: number; numerator: number; denominator: number }[]
 }
 
@@ -46,7 +49,7 @@ export function questGoalDrops<TId extends string>(
         upgradeId,
         have: need.have,
         need: need.need,
-        units: need.units,
+        goals: need.goals,
         battles: [],
       }
       byUpgrade.set(upgradeId, drop)

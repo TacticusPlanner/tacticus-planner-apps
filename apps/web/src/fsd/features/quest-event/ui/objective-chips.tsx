@@ -27,11 +27,14 @@ import type { Objective } from "../model/use-objective-wording"
 export function ObjectiveChips({
   objectives,
   compact = false,
+  iconOnly = false,
   badges,
   heroName = "",
 }: {
   objectives: readonly Objective[]
   compact?: boolean
+  /** With `compact`: the icon alone (the score in the tooltip), for a phone battle row on one line. */
+  iconOnly?: boolean
   /** Whether the suggested team meets each objective, in `objectives` order. */
   badges?: readonly QuestObjectiveBadge[]
   heroName?: string
@@ -42,7 +45,11 @@ export function ObjectiveChips({
   if (objectives.length === 0) return null
   return (
     <ul
-      className={cn("flex min-w-0 flex-wrap gap-1.5", compact && "gap-1")}
+      className={cn(
+        "flex min-w-0 flex-wrap gap-1.5",
+        compact && "gap-1",
+        iconOnly && "flex-nowrap"
+      )}
       data-testid="quest-objective-chips"
     >
       {objectives.map((objective, index) => {
@@ -84,7 +91,11 @@ export function ObjectiveChips({
                   <span className="inline-flex items-center gap-0.5">
                     <ObjectiveIcon icon={icon} />
                     {/* No icon for this objective: its words, so the chip is never a bare number. */}
-                    <span aria-hidden>{icon === undefined ? text : score}</span>
+                    {iconOnly && icon !== undefined ? null : (
+                      <span aria-hidden>
+                        {icon === undefined ? text : score}
+                      </span>
+                    )}
                     <span className="sr-only">
                       {restriction ? `${t("objectives.restriction")}: ` : null}
                       {text}

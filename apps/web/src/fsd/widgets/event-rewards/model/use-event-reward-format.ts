@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import {
   datamineAssetUrl,
   gameModeTokenIcon,
+  questEventTokenIcon,
   resourceGlyphIcon,
   upgradeLayeredIcon,
 } from "@workspace/game-catalog"
@@ -52,6 +53,7 @@ const SEASONAL_REWARDS: Partial<
     key: "salvageRunToken",
     iconUrl: gameModeTokenIcon("salvageRun"),
   },
+  stamina_lhe: { key: "questToken", iconUrl: questEventTokenIcon() },
   xp_crusadePoints: { key: "crusadePoints", iconUrl: EVENT_POINTS_ICON },
   crusadeNpc: { key: "crusadeUnit" },
   seasonalEcBonus: { key: "eventCurrencyBonus" },
@@ -63,6 +65,7 @@ type SeasonalRewardKey =
   | "survivalToken"
   | "onslaughtToken"
   | "salvageRunToken"
+  | "questToken"
   | "crusadePoints"
   | "crusadeUnit"
   | "eventCurrencyBonus"

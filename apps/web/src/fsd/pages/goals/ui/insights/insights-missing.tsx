@@ -15,12 +15,11 @@ import {
 
 import {
   abilityBadgeIcon,
+  allianceOrbIcon,
   forgeBadgeIcon,
   goldIcon,
   mowComponentIcon,
   onslaughtAllianceIcon,
-  orbAllianceIcon,
-  orbIcon,
   shardIcon,
   xpBookIcon,
 } from "@workspace/game-catalog"
@@ -58,7 +57,6 @@ const ALLIANCES = ["Imperial", "Xenos", "Chaos"] as const
 type Item = {
   key: string
   icon: GameIcon
-  overlay?: string
   name: string
   count: number
 }
@@ -181,8 +179,7 @@ export function InsightsMissing({
       showTotal: true,
       rows: allianceRows("orbs", (alliance) =>
         byRarity(alliance, missing.orbs[alliance], (rarity) => ({
-          icon: orbIcon(rarity),
-          overlay: orbAllianceIcon(alliance),
+          icon: allianceOrbIcon(rarity, alliance),
           name: t("goals.resourceChips.orbs", { rarity: rarityName(rarity) }),
         }))
       ),
@@ -398,7 +395,7 @@ function MissingRow({
       <dd>
         <ul className="flex flex-wrap gap-x-3 gap-y-1.5">
           {row.items.map((item) => {
-            const label = t("goals.resourceChips.chipLabel", {
+            const label = t("resourceChips.chipLabel", {
               name: item.name,
               quantity: fmt(item.count),
             })
@@ -409,16 +406,7 @@ function MissingRow({
                     aria-label={label}
                     className="flex items-center gap-1 text-sm font-medium tabular-nums"
                   >
-                    <span className="relative inline-flex">
-                      <EntityIcon size="icon-lg" alt="" src={item.icon} />
-                      {item.overlay ? (
-                        <img
-                          alt=""
-                          className="absolute top-1/2 left-1/2 size-1/2 -translate-1/2 object-contain"
-                          src={item.overlay}
-                        />
-                      ) : null}
-                    </span>
+                    <EntityIcon size="icon-lg" alt="" src={item.icon} />
                     <span aria-hidden>{fmt(item.count)}</span>
                   </li>
                 </TooltipTrigger>

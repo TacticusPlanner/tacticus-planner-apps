@@ -7,34 +7,34 @@
     "none": "No hay ningún Evento de Misión en curso ni programado",
     "preview": "Vista previa",
     "previewNote": "Esta misión aún no ha empezado. Podrás anotar puntos cuando empiece.",
-    "window": "{{start}} – {{end}}",
-    "endsIn": "termina en {{when}}",
-    "startsIn": "empieza en {{when}}",
+    "endsIn": "Termina en {{when}}",
+    "startsIn": "Empieza en {{when}}",
     "claim": "Las batallas han terminado. Reclama tus recompensas: quedan {{when}}",
     "unknownHero": "Héroe desconocido"
   },
   "header": {
-    "owned": "Desbloqueado · {{shards}} fragmentos",
-    "notOwned": "No desbloqueado · {{shards}} fragmentos",
+    "owned": "En propiedad",
+    "notOwned": "No lo tienes",
     "noPlayerData": "Sincroniza tu cuenta para ver tus fragmentos",
     "enemies": "Facciones enemigas",
     "enemiesShort": "Enemigas",
     "rule": "{{hero}} debe desplegarse en todas las batallas y juega al límite de rareza del nivel, con +20 % de salud, armadura y daño.",
     "ruleLabel": "Regla de alineación",
     "payoff": {
-      "line": "Esta misión: hasta {{shards}} fragmentos",
-      "bundle": "{{shards}} con el Paquete de Misión",
-      "unlocks": "lo desbloquea",
-      "short": "faltan {{short}} para desbloquear",
-      "reaches": "alcanza {{last}}",
-      "noStep": "no basta para la siguiente estrella",
+      "unlocks": "desbloquea",
+      "short": "faltan {{short}}",
+      "noStep": "ninguna estrella nueva",
       "label": "Qué significan los fragmentos de esta misión para {{hero}}",
       "hintBase": "1 fragmento por la primera medalla de cada batalla: {{shards}}.",
-      "hintBundle": "El Paquete de Misión añade 2 por medalla en {{medals}} medallas: +{{bonus}}.",
+      "hintBundle": "El Paquete de Misión añade {{perMedal}} por medalla en {{medals}} medallas: +{{bonus}}.",
       "hintHeld": "Tienes {{held}} fragmentos.",
       "hintUnlock": "Desbloquear cuesta {{cost}} fragmentos.",
-      "hintSteps": "Pasos de estrella cubiertos con el paquete: {{steps}}."
-    }
+      "hintSteps": "Pasos de estrella cubiertos con el paquete: {{steps}}.",
+      "quest": "Misión",
+      "bundleName": "Paquete de misión"
+    },
+    "shardsLabel_one": "{{shards}} fragmento",
+    "shardsLabel_other": "{{shards}} fragmentos"
   },
   "picker": {
     "label": "Misión",
@@ -59,11 +59,7 @@
     "hint": "Toca una batalla para ver su equipo, enemigos y botín.",
     "tierPerfect": "Todas perfectas",
     "toImprove_one": "{{formatted}} por mejorar",
-    "toImprove_other": "{{formatted}} por mejorar",
-    "enemies_one": "{{count}} enemigo",
-    "enemies_other": "{{count}} enemigos",
-    "moreEnemies_one": "+{{formatted}} más",
-    "moreEnemies_other": "+{{formatted}} más"
+    "toImprove_other": "{{formatted}} por mejorar"
   },
   "entry": {
     "medalsValue_one": "{{count}} medalla",
@@ -113,7 +109,7 @@
     "npcsError": "No se pudieron cargar los detalles de los enemigos.",
     "drop": "Botín",
     "odds": "{{percent}} por victoria",
-    "jar": "El botín de misión usa el sistema de jarra: la probabilidad es por intento ganado, no una garantía.",
+    "jar": "El botín de misión usa el sistema de jarra: cada {{denominator}} victorias dan exactamente {{numerator}}, así que una mala racha termina como mucho en la victoria {{denominator}}.",
     "have": "Tienes {{have}} / necesitas {{need}}",
     "noGoal": "Ningún objetivo lo necesita",
     "needError": "No se pudo leer lo que tus objetivos necesitan de este botín.",
@@ -122,7 +118,8 @@
     "capAbility": "habilidades {{level}}",
     "capItem": "objetos {{level}}",
     "jarSummary": "Sobre la probabilidad",
-    "description": "Reglas de alineación, tu mejor intento, el equipo sugerido, el tablero, los enemigos y el botín."
+    "description": "Reglas de alineación, tu mejor intento, el equipo sugerido, el tablero, los enemigos y el botín.",
+    "factsTitle": "Reglas de la batalla"
   },
   "rewards": {
     "title": "Recompensas",
@@ -145,7 +142,7 @@
     "amount": "×{{amount}}",
     "amountRange": "×{{min}}–{{max}}",
     "shardsTitle": "Fragmentos de {{hero}}",
-    "bundle": "Paquete de Misión (+2 fragmentos por medalla)",
+    "bundle": "Paquete de Misión (+{{perMedal}} fragmentos por medalla)",
     "shards": "{{earned}} conseguidos · {{max}} máx. · {{reachable}} aún alcanzables",
     "unlocks": "Desbloquea a {{hero}} y sobran {{spare}} fragmentos",
     "unlocksExact": "Desbloquea a {{hero}}",
@@ -168,7 +165,15 @@
       "shardsCount_one": "Queda {{formatted}} fragmento de {{hero}}",
       "shardsCount_other": "Quedan {{formatted}} fragmentos de {{hero}}"
     },
-    "rewardLabel": "{{name}} {{amount}}"
+    "rewardLabel": "{{name}} {{amount}}",
+    "total": {
+      "Coins": "Monedas",
+      "RaidTicket": "Tickets de incursión",
+      "XpBook": "Libros de PX",
+      "AbilityBadge": "Insignias de habilidad",
+      "AscensionOrb": "Orbes de ascensión"
+    },
+    "range": "{{min}}–{{max}}"
   },
   "tokens": {
     "title": "Intentos",
@@ -195,8 +200,12 @@
     "title": "Equipo sugerido",
     "error": "No se pudo leer tu plantilla.",
     "featured": "protagonista",
-    "atCap": "en el límite",
     "belowCap": "bajo el límite",
+    "aboveCap": {
+      "label": "{{name}} supera el límite de este nivel",
+      "own": "El tuyo",
+      "here": "Aquí lucha con"
+    },
     "total": "Poder del equipo {{power}}",
     "sync": "Sincroniza tu cuenta para ver un equipo de tu plantilla.",
     "short_one": "Solo {{count}} unidad válida para {{slots}} huecos",
@@ -224,7 +233,9 @@
     "optionsHint": "De más fuerte a más débil, al límite del nivel. Elige unidades para comparar el poder del equipo; la selección no se guarda.",
     "optionsSelected": "{{count}} de {{slots}} elegidas · poder del equipo {{power}}",
     "optionsReset": "Volver a la sugerencia",
-    "optionsDone": "Listo"
+    "optionsDone": "Listo",
+    "offObjective_one": "{{count}} unidad incumple un objetivo",
+    "offObjective_other": "{{count}} unidades incumplen un objetivo"
   },
   "estimate": {
     "title": "Estimación de victoria",
@@ -249,7 +260,10 @@
     "capGain": "{{name}}: +{{gain}} de poder en el límite",
     "projected": "Previsión si repites: {{total}} / {{max}} · {{opened}} de {{count}} cofres (estimación aproximada)",
     "projectedShards": "Previsión: {{shards}} fragmentos (estimación aproximada)",
-    "secondClearsEasily": "Sin objetivos: gana con holgura por {{points}} en vez de {{instead}}"
+    "secondClearsEasily": "Sin objetivos: gana con holgura por {{points}} en vez de {{instead}}",
+    "powerLabel": "Poder del equipo {{power}}, se necesita {{required}}",
+    "withoutObjectives": "Sin objetivos:",
+    "roughNote": "Una estimación aproximada a partir del poder de las unidades en el límite del nivel."
   },
   "goalDrops": {
     "title": "Botín para tus objetivos",
@@ -257,7 +271,11 @@
     "have": "{{have}} / {{need}}",
     "battles": "Batallas",
     "showAll": "Mostrar los {{count}}",
-    "showFewer": "Mostrar menos"
+    "showFewer": "Mostrar menos",
+    "goals_one": "{{formatted}} objetivo",
+    "goals_other": "{{formatted}} objetivos",
+    "goalsLabel_one": "{{count}} objetivo necesita {{name}}",
+    "goalsLabel_other": "{{count}} objetivos necesitan {{name}}"
   },
   "nav": {
     "previous": "Anterior",
@@ -271,16 +289,22 @@
   "readiness": {
     "title": "¿Qué puedo superar?",
     "cleared": "Tu plantilla supera {{cleared}} de {{total}} batallas",
-    "close_one": "{{count}} por poco",
-    "close_other": "{{count}} por poco",
     "tier": "{{cleared}}/{{count}}",
-    "points": "Unos {{total}} / {{max}} puntos",
-    "crates": "{{opened}} de {{count}} cajas",
     "shards": "{{shards}} fragmentos",
     "unknownSome_one": "{{count}} batalla sin estimación: datos de enemigos incompletos.",
     "unknownSome_other": "{{count}} batallas sin estimación: datos de enemigos incompletos.",
     "sync": "Sincroniza tu cuenta para ver qué batallas supera tu plantilla.",
-    "unknown": "Sin estimación: faltan datos de enemigos o el poder de las unidades."
+    "unknown": "Sin estimación: faltan datos de enemigos o el poder de las unidades.",
+    "range": "{{least}}–{{most}}",
+    "tierLabel": "{{tier}}: {{cleared}} de {{total}} batallas superadas. Mostrarlas",
+    "tierStatus": "{{tier}}: {{cleared}} de {{total}} batallas superadas",
+    "rangeLabel": "Cómo se calcula el rango",
+    "leastHint": "Como mínimo: cada batalla que tu plantilla supera, con 3 medallas, sin Victoria relámpago y solo con los objetivos que tu alineación cumple seguro.",
+    "mostHint": "Como máximo: las mismas batallas con Victoria relámpago completa y todos los objetivos, incluidos los que dependen de cómo juegues (como no recibir daño).",
+    "ofBattles": "de {{total}} batallas",
+    "pointsLabel": "Puntos",
+    "cratesLabel": "Cofres",
+    "ofMax": "/ {{max}}"
   },
   "prep": {
     "title": "Subidas de rango que superan más batallas",
@@ -314,5 +338,34 @@
     "medalsLabel": "Medallas, batalla {{number}}",
     "lightningLabel": "Puntos de Victoria relámpago, batalla {{number}}",
     "objectiveLabel": "{{objective}} ({{score}} puntos), batalla {{number}}"
+  },
+  "bundle": {
+    "title": "Paquete de misión",
+    "once": "Una vez por misión",
+    "onPurchase": "Al comprar",
+    "perMedal": "Al final de la misión, por medalla",
+    "upTo": "hasta {{medals}} medallas:",
+    "progress": {
+      "title": "Tu {{hero}}",
+      "now": "Ahora",
+      "quest": "Tras la misión",
+      "withBundle": "Con el lote"
+    },
+    "sources": {
+      "title": "Otras fuentes de fragmentos",
+      "nodes_one": "{{formatted}} nodo de campaña",
+      "nodes_other": "{{formatted}} nodos de campaña",
+      "shops_one": "{{formatted}} oferta de tienda",
+      "shops_other": "{{formatted}} ofertas de tienda",
+      "none": "Ninguna: solo las misiones dan fragmentos.",
+      "details": "Dónde conseguirlos",
+      "label": "Dónde conseguir fragmentos de {{hero}}",
+      "nodesTitle": "Nodos de campaña",
+      "unknownNode": "Nodo de campaña",
+      "shopsTitle": "Tiendas",
+      "chance": "{{chance}} de probabilidad por incursión",
+      "chanceEnergy": "{{chance}} de probabilidad por incursión · unas {{energy}} de energía por fragmento",
+      "shopQty": "×{{qty}} por"
+    }
   }
 }

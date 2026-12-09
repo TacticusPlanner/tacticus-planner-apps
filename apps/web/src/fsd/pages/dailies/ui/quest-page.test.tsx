@@ -19,7 +19,7 @@ import {
 
 import { CreateGoalLauncherProvider } from "@/features/goal-planning"
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
-import { render, screen, waitFor, within } from "@/test/render"
+import { act, render, screen, waitFor, within } from "@/test/render"
 import {
   resetTestDatabases,
   seedGameCatalog,
@@ -97,6 +97,7 @@ const hero = (
   alliance: faction === "Necrons" ? "Xenos" : "Imperial",
   initialRarity: "Common",
   traits,
+  shardLocations: [],
   meleeDamage: "Power",
   meleeHits: 1,
   rangedDamage: null,
@@ -195,12 +196,17 @@ describe("QuestPage", () => {
       )
     )
     await waitFor(() =>
-      expect(screen.getByTestId("quest-header-ownership")).toHaveTextContent(
-        "Not owned · 12 shards"
-      )
+      expect(
+        within(screen.getByTestId("quest-header-ownership")).getByRole("img", {
+          name: "12 shards",
+        })
+      ).toBeVisible()
+    )
+    expect(screen.getByTestId("quest-header-ownership")).toHaveTextContent(
+      "Not owned"
     )
     expect(screen.getByTestId("quest-header-countdown")).toHaveTextContent(
-      /ends in 6/
+      /Ends in 6/
     )
     expect(screen.getByTestId("quest-header-enemies")).toHaveAccessibleName(
       /Black Legion/
@@ -296,6 +302,18 @@ describe("QuestPage", () => {
     // The one-time rewards still to earn, at a glance.
     expect(screen.getByTestId("quest-left-medals")).toHaveTextContent("48")
     expect(screen.getByTestId("quest-left-shards")).toHaveTextContent("16")
+    // Crate contents use the Goals page grouping: a reward in several rarities is one chip.
+    expect(screen.getAllByTestId("quest-left-reward-chip")).toHaveLength(5)
+    expect(screen.getAllByTestId("quest-left-reward-chip-group")).toHaveLength(
+      3
+    )
+    await user.click(
+      screen.getByRole("button", { name: /^XP books: .*Show by rarity$/ })
+    )
+    expect(
+      await screen.findByTestId("quest-left-reward-chip-breakdown")
+    ).toHaveTextContent("Mythic XP book")
+    await user.keyboard("{Escape}")
     await user.click(screen.getByRole("switch", { name: /Quest Bundle/ }))
     expect(screen.getByTestId("quest-shards-line")).toHaveTextContent(
       "7 earned · 119 max · 112 still reachable"
@@ -380,7 +398,26 @@ describe("QuestPage", () => {
     ).toEqual([
       expect.stringContaining("Nubari"),
       expect.stringContaining("Calgar"),
+      // A Psyker breaks battle 11's objective: listed below the divider, still pickable.
+      expect.stringContaining("Mephiston"),
     ])
+    expect(
+      within(options).getByTestId("quest-team-options-off-objective")
+    ).toHaveTextContent("1 unit breaks an objective")
+    expect(
+      within(options).getAllByTestId("quest-team-option-progression")
+    ).toHaveLength(3)
+    // Gold 3 Mephiston is above the Rare cap: a mark beside the row shows his own level. With a
+    // mouse the hint is a tooltip, which a click races (hover opens it after a delay, pointerdown
+    // closes it), so open it the keyboard way: focus opens it at once.
+    const aboveCap = within(options).getByRole("button", {
+      name: /Mephiston is above this tier's cap/,
+    })
+    act(() => aboveCap.focus())
+    expect(await screen.findByTestId("quest-above-cap-hint")).toHaveTextContent(
+      /Yours.*Fights here at/
+    )
+    await user.keyboard("{Escape}")
     expect(
       within(options).getByTestId("quest-team-options-power")
     ).toHaveTextContent("1 of 4 picked")
@@ -420,21 +457,32 @@ describe("QuestPage", () => {
     expect(within(detail).getByRole("heading", { level: 3 })).toHaveTextContent(
       "Battle 4 · Uncommon"
     )
-    expect(
-      within(detail).getByTestId("quest-battle-slots-line")
-    ).toHaveTextContent("3 units, Nubari included")
-    const cap = within(detail).getByTestId("quest-battle-cap")
-    expect(cap).toHaveTextContent("Uncommon cap:")
-    expect(cap).toHaveTextContent("abilities 17")
-    expect(
-      within(detail).getByText("Lightning Victory in 2 turns")
-    ).toBeVisible()
-    expect(within(detail).getByTestId("quest-battle-power")).toHaveTextContent(
-      "Enemy power 1,183"
-    )
+    // One row: the most points (the cap is in the "i"); the board's facts sit above the map.
+    expect(within(detail).queryByTestId("quest-battle-cap")).toBeNull()
     expect(within(detail).getByTestId("quest-battle-max")).toHaveTextContent(
       "Up to 600 points"
     )
+    expect(
+      within(detail).getByTestId("quest-battle-slots")
+    ).toHaveAccessibleName("3 units, Nubari included")
+    expect(
+      within(detail).getByTestId("quest-battle-lightning")
+    ).toHaveAccessibleName("Lightning Victory in 2 turns")
+    expect(
+      within(detail).getByTestId("quest-battle-power")
+    ).toHaveAccessibleName("Enemy power 1,183")
+    // Every fact, spelled out, in the row's "i" popover.
+    await user.click(
+      within(detail).getByRole("button", { name: "Battle rules" })
+    )
+    expect(
+      await screen.findByTestId("quest-battle-slots-line")
+    ).toHaveTextContent("3 units, Nubari included")
+    expect(screen.getByTestId("quest-battle-cap")).toHaveTextContent(
+      "Uncommon cap:"
+    )
+    expect(screen.getByText(/abilities 17/)).toBeVisible()
+    await user.keyboard("{Escape}")
     expect(
       within(detail).getByTestId("quest-battle-enemy-count")
     ).toHaveTextContent("6 enemies")
@@ -493,7 +541,7 @@ describe("QuestPage", () => {
     renderPage()
     expect(await screen.findByTestId("quest-header-preview")).toBeVisible()
     expect(screen.getByTestId("quest-header-countdown")).toHaveTextContent(
-      /starts in 17 /
+      /Starts in 17 /
     )
     // No disabled inputs before the quest starts: the detail says when scores open (audit S4).
     expect(await screen.findByTestId("quest-scores-open")).toHaveTextContent(
@@ -589,9 +637,9 @@ describe("QuestPage", () => {
     expect(await screen.findByTestId("quest-browsing")).toHaveTextContent(
       "Next quest not announced yet"
     )
-    expect(await screen.findByTestId("quest-header-hero")).toHaveTextContent(
-      "Nubari"
-    )
+    // The header shows the hero id until the character catalog loads, so wait for the name.
+    const header = await screen.findByTestId("quest-header-hero")
+    await waitFor(() => expect(header).toHaveTextContent("Nubari"))
     await screen.findAllByTestId("quest-battle-row")
     expect(screen.queryByTestId("quest-tracking")).toBeNull()
   })
@@ -615,10 +663,44 @@ describe("QuestPage", () => {
         },
       ],
     }
+    await replaceGameCatalogDataset("shops", [], {
+      key: catalogManifestMetadataKey,
+      hash: "manifest-test",
+      catalogVersion: "test",
+      gameVersion: "test",
+      schemaHash: "test",
+      updatedAt: "2026-01-01T00:00:00Z",
+    })
     renderPage()
-    expect(await screen.findByTestId("quest-header-payoff")).toHaveTextContent(
-      "This quest: up to 17 shards · 119 with the Quest Bundle"
+    const payoff = await screen.findByTestId("quest-header-payoff")
+    expect(payoff).toHaveTextContent(/Quest.*Quest Bundle/)
+    expect(
+      within(payoff).getByRole("img", { name: "+17 shards" })
+    ).toBeVisible()
+    expect(
+      within(payoff).getByRole("img", { name: "+119 shards" })
+    ).toBeVisible()
+    // "Quest Bundle" scrolls to the offer card at the end of the page.
+    const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView")
+    await user.click(
+      within(payoff).getByRole("button", { name: "Quest Bundle" })
     )
+    expect(scrollIntoView).toHaveBeenCalled()
+    const bundle = screen.getByTestId("quest-bundle")
+    expect(within(bundle).getByTestId("quest-bundle-price")).toHaveTextContent(
+      "$19.99"
+    )
+    expect(within(bundle).getByTestId("quest-bundle-shards")).toHaveTextContent(
+      "+102"
+    )
+    // Not owned: the progression rows say so, and what the quest's shards come to.
+    expect(
+      within(bundle).getByTestId("quest-bundle-progress-now")
+    ).toHaveTextContent("Not owned")
+    // Nubari has no campaign node or shop offer: the quests are the only source.
+    expect(
+      await within(bundle).findByTestId("quest-bundle-sources")
+    ).toHaveTextContent("None: quests are the only source.")
     // No synced roster: the readiness card asks for a sync and the prep list stays hidden.
     expect(await screen.findByTestId("quest-readiness")).toHaveTextContent(
       "Sync your account"

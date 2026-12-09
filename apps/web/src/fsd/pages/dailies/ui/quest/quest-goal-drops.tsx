@@ -10,12 +10,14 @@ import { EntityIcon, UpgradeIcon } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 import type { QuestGoalDrops as QuestGoalDropsModel } from "../../model/quest-goal-drops"
+import { QuestGoalsChip } from "./quest-goals-chip"
 
 /** The drops shown before "Show all"; the rest wait behind the toggle. */
 const DROPS_SHOWN = 5
 
 /**
- * The quest's drops your goals still need, one row each: the material and the goals' units, a chip
+ * The quest's drops your goals still need, one row each: the material and an "N goals" chip (the
+ * goals in a popover), a chip
  * per battle that drops it with its odds (opening that battle on press), and have / need. The first
  * five show; "Show all" opens the rest. On a phone the chips wrap under the material.
  */
@@ -74,15 +76,9 @@ export function QuestGoalDrops({
                   id={drop.upgradeId}
                   rarity={upgrade?.rarity}
                 />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">
-                    {name}
-                  </span>
-                  {drop.units.length > 0 ? (
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {drop.units.join(", ")}
-                    </span>
-                  ) : null}
+                <span className="flex min-w-0 flex-1 items-center gap-2">
+                  <span className="truncate text-sm font-medium">{name}</span>
+                  <QuestGoalsChip goals={drop.goals} name={name} />
                 </span>
                 <ul
                   aria-label={t("quest:goalDrops.battles")}
@@ -99,12 +95,7 @@ export function QuestGoalDrops({
                           {t("quest:battles.battle", { number: battle.number })}
                         </span>
                         <span className="inline-flex items-center gap-0.5 text-muted-foreground tabular-nums">
-                          <EntityIcon
-                            size="icon"
-                            alt=""
-
-                            src={chanceIcon()}
-                          />
+                          <EntityIcon size="icon" alt="" src={chanceIcon()} />
                           {percent.format(
                             battle.numerator / battle.denominator
                           )}

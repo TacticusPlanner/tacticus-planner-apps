@@ -16,6 +16,7 @@ import {
   QuestPicker,
   QuestSummary,
   questRewardsLeft,
+  BUNDLE_SHARDS_PER_MEDAL,
   questShards,
   questTokenPlan,
   RewardsCard,
@@ -70,6 +71,7 @@ import { useQuestPrep } from "../model/use-quest-prep"
 import { QuestBattleDetail } from "./quest/quest-battle-detail"
 import { QuestBattleDialog } from "./quest/quest-battle-dialog"
 import { QuestGoalDrops } from "./quest/quest-goal-drops"
+import { QuestBundleCard } from "./quest/quest-bundle-card"
 import { QuestPageTracking } from "./quest/quest-page-tracking"
 import { useQuestTutorial } from "./quest-page.tutorial"
 
@@ -91,6 +93,12 @@ function revealDetail(source: BattleSource, isMobile: boolean) {
     .querySelector('[data-testid="quest-detail-column"]')
     ?.scrollIntoView({ behavior: "smooth", block: "start" })
 }
+
+/** The header's "Quest Bundle" link scrolls to the bundle's offer card at the end of the page. */
+const showBundle = () =>
+  document
+    .querySelector("#quest-bundle")
+    ?.scrollIntoView({ behavior: "smooth", block: "start" })
 
 /**
  * Dailies > Quest (design D6): the running quest (or the one in its claim window, or the next one as a
@@ -307,7 +315,11 @@ export function QuestPage() {
   const heroRecord = heroId ? charactersById?.get(heroId) : undefined
   const medals = battles.map((battle) => entries[battle.number]?.medals ?? 0)
   const bundle = editable && progress.bundle
-  const shards = questShards(medals, bundle)
+  // One per-medal figure for the header, rewards and bundle card: the served one, else the default.
+  const bundlePerMedal =
+    quest?.bundle?.shardsPerMedal ?? BUNDLE_SHARDS_PER_MEDAL
+  const ownedPerMedal = bundle ? bundlePerMedal : 0
+  const shards = questShards(medals, ownedPerMedal)
   const ownedRecord =
     heroId && playerCharacters.status === "ready"
       ? playerCharacters.data.get(heroId)
@@ -330,16 +342,28 @@ export function QuestPage() {
     })
   const meaning = meaningFor(shards)
   // The header's payoff row: the quest's full shards, without and with the bundle (item 3).
-  const plainMax = questShards(NO_MEDALS, false)
-  const bundleMax = questShards(NO_MEDALS, true)
-  const payoff = heroRecord ? (
-    <QuestHeroPayoff
-      bundle={{ shards: bundleMax.max, meaning: meaningFor(bundleMax) }}
-      held={ownership?.shards ?? null}
-      hero={shownHeroLabel}
-      plain={{ shards: plainMax.max, meaning: meaningFor(plainMax) }}
-    />
-  ) : null
+  const plainMax = questShards(NO_MEDALS, 0)
+  const bundleMax = questShards(NO_MEDALS, bundlePerMedal)
+  const payoff =
+    heroRecord && heroId ? (
+      <QuestHeroPayoff
+        bundle={{ shards: bundleMax.max, meaning: meaningFor(bundleMax) }}
+        held={ownership?.shards ?? null}
+        hero={shownHeroLabel}
+        heroId={heroId}
+        onBundle={quest?.bundle ? showBundle : undefined}
+        plain={{ shards: plainMax.max, meaning: meaningFor(plainMax) }}
+      />
+    ) : null
+  // The bundle card's progression rows (feedback round 3): now, then the quest's full shards
+  // without and with the bundle; only with synced player data.
+  const bundleProgress = ownership
+    ? {
+        current: ownedRecord?.progressionIndex ?? null,
+        plain: meaningFor(plainMax),
+        bundle: meaningFor(bundleMax),
+      }
+    : null
   const goalAction = heroId
     ? questGoalAction({
         heroId,
@@ -413,29 +437,29 @@ export function QuestPage() {
     />
   )
   const team = (
-    <>
-      <QuestTeamSection
-        battleNumber={selected?.number ?? null}
-        nameOf={unitName}
-        onOptionsOpen={() =>
-          heroId && selected
-            ? captureEvent({
-                type: "quest_team_options_opened",
-                heroId,
-                battle: selected.number,
-              })
-            : undefined
-        }
-        view={teamView}
-      />
-      {selected ? (
-        <QuestEstimateBlock
-          estimate={selectedPlan?.estimate ?? null}
-          nameOf={unitName}
-          objectives={selected.objectives}
-        />
-      ) : null}
-    </>
+    <QuestTeamSection
+      battleNumber={selected?.number ?? null}
+      estimate={
+        selected && selectedPlan?.estimate ? (
+          <QuestEstimateBlock
+            estimate={selectedPlan.estimate}
+            nameOf={unitName}
+            objectives={selected.objectives}
+          />
+        ) : null
+      }
+      nameOf={unitName}
+      onOptionsOpen={() =>
+        heroId && selected
+          ? captureEvent({
+              type: "quest_team_options_opened",
+              heroId,
+              battle: selected.number,
+            })
+          : undefined
+      }
+      view={teamView}
+    />
   )
   // Without a roster only the featured hero's own verdicts hold.
   const badges =
@@ -557,6 +581,7 @@ export function QuestPage() {
     const rewardsCard = (
       <RewardsCard
         alliance={heroRecord?.alliance ?? null}
+        heroId={heroId}
         crates={crateViews}
         goalAction={
           goalAction ? (
@@ -592,7 +617,7 @@ export function QuestPage() {
         open={rewardsOpen}
         projectedShards={
           projection
-            ? questShards(projection.battleMedals, bundle).earned
+            ? questShards(projection.battleMedals, ownedPerMedal).earned
             : null
         }
         retryCrates={crates.retry}
@@ -610,7 +635,6 @@ export function QuestPage() {
       <BattleList
         battles={battles}
         isMobile={isMobile}
-        npcs={npcsRead.status === "ready" ? npcsRead.data : undefined}
         onSelect={selectFrom("list")}
         score={browsing ? null : score}
         selected={selectedNumber}
@@ -619,7 +643,16 @@ export function QuestPage() {
       />
     )
     const readinessCard = (
-      <QuestReadinessCard compact={isMobile} view={readinessView} />
+      <QuestReadinessCard
+        compact={isMobile}
+        heroId={quest.featuredCharacterId}
+        onTier={(tier) =>
+          document
+            .querySelector(`[data-testid="quest-tier"][data-tier="${tier}"]`)
+            ?.scrollIntoView({ behavior: "smooth", block: "start" })
+        }
+        view={readinessView}
+      />
     )
     const prepList = (
       <QuestPrepList
@@ -640,6 +673,7 @@ export function QuestPage() {
         battles={battles}
         browsing={browsing}
         bundle={bundle}
+        bundlePerMedal={bundlePerMedal}
         editable={editable}
         entries={entries}
         live={instance?.phase === "running"}
@@ -651,6 +685,19 @@ export function QuestPage() {
         tokens={tokensCard}
       />
     )
+    const bundleCard = quest.bundle ? (
+      <QuestBundleCard
+        bundle={quest.bundle}
+        heroId={quest.featuredCharacterId}
+        heroName={shownHeroLabel}
+        progress={bundleProgress}
+        shardNodes={
+          heroRecord
+            ? heroRecord.shardLocations.filter((node) => !node.isMythic)
+            : null
+        }
+      />
+    ) : null
     if (isMobile) {
       return (
         <div className="space-y-5" data-testid="quest-sections">
@@ -660,6 +707,7 @@ export function QuestPage() {
           {list}
           {rewardsCard}
           {tracking}
+          {bundleCard}
           <QuestBattleDialog
             battle={selected}
             next={step(1)}
@@ -700,6 +748,7 @@ export function QuestPage() {
           </div>
         </div>
         {tracking}
+        {bundleCard}
       </div>
     )
   })()

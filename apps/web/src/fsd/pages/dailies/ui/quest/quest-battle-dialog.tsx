@@ -14,6 +14,12 @@ import {
   ResponsiveDialogTitle,
 } from "@/shared/ui"
 
+/** Focus the sheet itself on open instead of its first control. */
+function focusSheet(event: Event) {
+  event.preventDefault()
+  if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus()
+}
+
 /**
  * A quest battle on a phone (audit D1): full screen, titled "Battle 4 · Uncommon" with its node
  * frame, the detail in the body, and Previous / Next in the footer within thumb reach, so logging
@@ -44,6 +50,9 @@ export function QuestBattleDialog({
     <ResponsiveDialog
       data-testid="quest-battle-sheet"
       onOpenChange={onOpenChange}
+      // Focus the sheet itself, not its first control: the facts row's "i" would show its tooltip
+      // over the cap line as soon as the sheet opens.
+      onOpenAutoFocus={focusSheet}
       open={open && !!battle}
     >
       {battle ? (

@@ -39,6 +39,7 @@ const candidate = (
   atCap: true,
   progression: "Legendary:RedFiveStars",
   rank: "Diamond3",
+  aboveCap: null,
 })
 
 const uncommon = questTierCap("Uncommon", undefined)
@@ -61,12 +62,17 @@ const item = (id: string, rarity: string, levels: number) =>
 
 describe("capUnitState", () => {
   it("clamps abilities, progression, rank and items to the tier's cap", () => {
-    const { values, atCap } = capUnitState(synced, {
+    const { values, atCap, aboveCap } = capUnitState(synced, {
       ...uncommon,
       itemLevel: 5,
     })
 
     expect(atCap).toBe(true)
+    // The unit's own level, for the "lowered by the cap" mark.
+    expect(aboveCap).toEqual({
+      progression: "Legendary:RedFourStars",
+      rank: "Gold2",
+    })
     expect(values).toMatchObject({
       progression: "Uncommon:FourStars",
       rank: "Bronze1",
@@ -84,12 +90,13 @@ describe("capUnitState", () => {
       progressionIndex: "Rare:FiveStars" as const,
       abilities: [{ level: 20 }, { level: 20 }],
     }
-    const { values, atCap } = capUnitState(
+    const { values, atCap, aboveCap } = capUnitState(
       rare,
       questTierCap("Legendary", undefined)
     )
 
     expect(atCap).toBe(false)
+    expect(aboveCap).toBeNull()
     expect(values).toMatchObject({
       progression: "Rare:FiveStars",
       rank: "Silver1",
@@ -197,6 +204,7 @@ describe("selectQuestTeam", () => {
   const base = {
     featured: nubari,
     featuredPower: 1000,
+    featuredLevel: { progression: "Rare:FourStars", rank: "Silver1" } as const,
     allowedFactionIds: ["AdeptusAstartes", "Ultramarines"],
     summoners: new Set<string>(),
   }
@@ -313,6 +321,10 @@ describe("selectQuestTeam", () => {
     const team = selectQuestTeam({
       ...base,
       featuredPower: null,
+      featuredLevel: {
+        progression: "Rare:FourStars",
+        rank: "Silver1",
+      } as const,
       candidates: [
         { ...candidate(unit("low"), null), rank: "Gold1" },
         { ...candidate(unit("high"), null), rank: "Diamond1" },

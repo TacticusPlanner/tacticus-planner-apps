@@ -7,34 +7,34 @@
     "none": "Kein Quest-Event läuft oder ist geplant",
     "preview": "Vorschau",
     "previewNote": "Diese Quest hat noch nicht begonnen. Punkte lassen sich eintragen, sobald sie startet.",
-    "window": "{{start}} – {{end}}",
-    "endsIn": "endet in {{when}}",
-    "startsIn": "beginnt in {{when}}",
+    "endsIn": "Endet in {{when}}",
+    "startsIn": "Beginnt in {{when}}",
     "claim": "Die Kämpfe sind vorbei. Hol dir deine Belohnungen: noch {{when}}",
     "unknownHero": "Unbekannter Held"
   },
   "header": {
-    "owned": "Im Besitz · {{shards}} Splitter",
-    "notOwned": "Nicht im Besitz · {{shards}} Splitter",
+    "owned": "Im Besitz",
+    "notOwned": "Nicht im Besitz",
     "noPlayerData": "Synchronisiere dein Konto, um deine Splitter zu sehen",
     "enemies": "Gegnerische Fraktionen",
     "enemiesShort": "Gegner",
     "rule": "{{hero}} muss in jedem Kampf eingesetzt werden und spielt mit der Seltenheitsgrenze der Stufe, mit +20 % Gesundheit, Rüstung und Schaden.",
     "ruleLabel": "Aufstellungsregel",
     "payoff": {
-      "line": "Diese Quest: bis zu {{shards}} Splitter",
-      "bundle": "{{shards}} mit dem Quest-Paket",
       "unlocks": "schaltet frei",
-      "short": "{{short}} fehlen zum Freischalten",
-      "reaches": "erreicht {{last}}",
-      "noStep": "nicht genug für den nächsten Stern",
+      "short": "{{short}} fehlen",
+      "noStep": "kein neuer Stern",
       "label": "Was die Splitter dieser Quest für {{hero}} bedeuten",
       "hintBase": "1 Splitter für die erste Medaille jedes Kampfes: {{shards}}.",
-      "hintBundle": "Das Quest-Paket gibt 2 pro Medaille über {{medals}} Medaillen: +{{bonus}}.",
+      "hintBundle": "Das Quest-Paket gibt {{perMedal}} pro Medaille über {{medals}} Medaillen: +{{bonus}}.",
       "hintHeld": "Du hast {{held}} Splitter.",
       "hintUnlock": "Freischalten kostet {{cost}} Splitter.",
-      "hintSteps": "Mit dem Paket abgedeckte Sternstufen: {{steps}}."
-    }
+      "hintSteps": "Mit dem Paket abgedeckte Sternstufen: {{steps}}.",
+      "quest": "Quest",
+      "bundleName": "Quest-Paket"
+    },
+    "shardsLabel_one": "{{shards}} Splitter",
+    "shardsLabel_other": "{{shards}} Splitter"
   },
   "picker": {
     "label": "Quest",
@@ -59,11 +59,7 @@
     "hint": "Tippe auf eine Schlacht für Team, Gegner und Beute.",
     "tierPerfect": "Alle perfekt",
     "toImprove_one": "{{formatted}} zu verbessern",
-    "toImprove_other": "{{formatted}} zu verbessern",
-    "enemies_one": "{{count}} Gegner",
-    "enemies_other": "{{count}} Gegner",
-    "moreEnemies_one": "+{{formatted}} weiterer",
-    "moreEnemies_other": "+{{formatted}} weitere"
+    "toImprove_other": "{{formatted}} zu verbessern"
   },
   "entry": {
     "medalsValue_one": "{{count}} Medaille",
@@ -113,7 +109,7 @@
     "npcsError": "Gegnerdetails konnten nicht geladen werden.",
     "drop": "Beute",
     "odds": "{{percent}} pro Sieg",
-    "jar": "Questbeute nutzt das Krugsystem: Die Chance gilt je gewonnenem Versuch und ist keine Garantie.",
+    "jar": "Questbeute nutzt das Krugsystem: Je {{denominator}} Siege bringen genau {{numerator}}, eine Pechsträhne endet also spätestens mit dem {{denominator}}. Sieg.",
     "have": "Vorhanden {{have}} / benötigt {{need}}",
     "noGoal": "Kein Ziel braucht das",
     "needError": "Dein Zielbedarf für diese Beute konnte nicht gelesen werden.",
@@ -122,7 +118,8 @@
     "capAbility": "Fähigkeiten {{level}}",
     "capItem": "Gegenstände {{level}}",
     "jarSummary": "Zur Chance",
-    "description": "Aufstellungsregeln, dein bester Versuch, das vorgeschlagene Team, das Spielfeld, die Gegner und der Drop."
+    "description": "Aufstellungsregeln, dein bester Versuch, das vorgeschlagene Team, das Spielfeld, die Gegner und der Drop.",
+    "factsTitle": "Kampfregeln"
   },
   "rewards": {
     "title": "Belohnungen",
@@ -145,7 +142,7 @@
     "amount": "×{{amount}}",
     "amountRange": "×{{min}}–{{max}}",
     "shardsTitle": "Splitter von {{hero}}",
-    "bundle": "Quest-Paket (+2 Splitter pro Medaille)",
+    "bundle": "Quest-Paket (+{{perMedal}} Splitter pro Medaille)",
     "shards": "{{earned}} erhalten · {{max}} max. · noch {{reachable}} erreichbar",
     "unlocks": "Schaltet {{hero}} frei, mit {{spare}} Splittern übrig",
     "unlocksExact": "Schaltet {{hero}} frei",
@@ -168,7 +165,15 @@
       "shardsCount_one": "{{formatted}} {{hero}}-Splitter übrig",
       "shardsCount_other": "{{formatted}} {{hero}}-Splitter übrig"
     },
-    "rewardLabel": "{{name}} {{amount}}"
+    "rewardLabel": "{{name}} {{amount}}",
+    "total": {
+      "Coins": "Münzen",
+      "RaidTicket": "Raid-Tickets",
+      "XpBook": "EP-Bücher",
+      "AbilityBadge": "Fähigkeitsabzeichen",
+      "AscensionOrb": "Aufstiegskugeln"
+    },
+    "range": "{{min}}–{{max}}"
   },
   "tokens": {
     "title": "Versuche",
@@ -195,8 +200,12 @@
     "title": "Teamvorschlag",
     "error": "Dein Roster konnte nicht gelesen werden.",
     "featured": "Questheld",
-    "atCap": "am Limit",
     "belowCap": "unter dem Limit",
+    "aboveCap": {
+      "label": "{{name}} liegt über der Obergrenze dieser Stufe",
+      "own": "Deiner",
+      "here": "Kämpft hier mit"
+    },
     "total": "Teamstärke {{power}}",
     "sync": "Synchronisiere dein Konto, um ein Team aus deinem Roster zu sehen.",
     "short_one": "Nur {{count}} geeignete Einheit für {{slots}} Plätze",
@@ -224,7 +233,9 @@
     "optionsHint": "Stärkste zuerst, auf Stufenobergrenze. Wähle Einheiten, um die Teamstärke zu vergleichen; die Auswahl wird nicht gespeichert.",
     "optionsSelected": "{{count}} von {{slots}} gewählt · Teamstärke {{power}}",
     "optionsReset": "Auf Vorschlag zurücksetzen",
-    "optionsDone": "Fertig"
+    "optionsDone": "Fertig",
+    "offObjective_one": "{{count}} Einheit verfehlt ein Ziel",
+    "offObjective_other": "{{count}} Einheiten verfehlen ein Ziel"
   },
   "estimate": {
     "title": "Siegesschätzung",
@@ -249,7 +260,10 @@
     "capGain": "{{name}}: +{{gain}} Stärke am Limit",
     "projected": "Prognose bei Wiederholung: {{total}} / {{max}} · {{opened}} von {{count}} Kisten (grobe Schätzung)",
     "projectedShards": "Prognose: {{shards}} Splitter (grobe Schätzung)",
-    "secondClearsEasily": "Ohne Ziele: klarer Sieg für {{points}} statt {{instead}}"
+    "secondClearsEasily": "Ohne Ziele: klarer Sieg für {{points}} statt {{instead}}",
+    "powerLabel": "Teamstärke {{power}}, benötigt {{required}}",
+    "withoutObjectives": "Ohne Ziele:",
+    "roughNote": "Eine grobe Schätzung aus der Einheitenstärke an der Obergrenze der Stufe."
   },
   "goalDrops": {
     "title": "Beute für deine Ziele",
@@ -257,7 +271,11 @@
     "have": "{{have}} / {{need}}",
     "battles": "Schlachten",
     "showAll": "Alle {{count}} anzeigen",
-    "showFewer": "Weniger anzeigen"
+    "showFewer": "Weniger anzeigen",
+    "goals_one": "{{formatted}} Ziel",
+    "goals_other": "{{formatted}} Ziele",
+    "goalsLabel_one": "{{count}} Ziel benötigt {{name}}",
+    "goalsLabel_other": "{{count}} Ziele benötigen {{name}}"
   },
   "nav": {
     "previous": "Zurück",
@@ -271,16 +289,22 @@
   "readiness": {
     "title": "Was schaffe ich?",
     "cleared": "Dein Kader schafft {{cleared}} von {{total}} Kämpfen",
-    "close_one": "{{count}} nur knapp",
-    "close_other": "{{count}} nur knapp",
     "tier": "{{cleared}}/{{count}}",
-    "points": "Etwa {{total}} / {{max}} Punkte",
-    "crates": "{{opened}} von {{count}} Kisten",
     "shards": "{{shards}} Splitter",
     "unknownSome_one": "{{count}} Kampf ohne Schätzung: Gegnerdaten unvollständig.",
     "unknownSome_other": "{{count}} Kämpfe ohne Schätzung: Gegnerdaten unvollständig.",
     "sync": "Synchronisiere dein Konto, um zu sehen, welche Kämpfe dein Kader schafft.",
-    "unknown": "Keine Schätzung: Gegnerdaten oder Einheitenstärke fehlen."
+    "unknown": "Keine Schätzung: Gegnerdaten oder Einheitenstärke fehlen.",
+    "range": "{{least}}–{{most}}",
+    "tierLabel": "{{tier}}: {{cleared}} von {{total}} Kämpfen geschafft. Anzeigen",
+    "tierStatus": "{{tier}}: {{cleared}} von {{total}} Kämpfen geschafft",
+    "rangeLabel": "So wird der Bereich berechnet",
+    "leastHint": "Mindestens: jeder Kampf, den dein Kader schafft, mit 3 Medaillen ohne Blitzsieg und nur mit den Zielen, die deine Aufstellung sicher erfüllt.",
+    "mostHint": "Höchstens: dieselben Kämpfe mit vollem Blitzsieg und allen Zielen, auch denen, die von deinem Spiel abhängen (etwa kein Schaden).",
+    "ofBattles": "von {{total}} Kämpfen",
+    "pointsLabel": "Punkte",
+    "cratesLabel": "Kisten",
+    "ofMax": "/ {{max}}"
   },
   "prep": {
     "title": "Rangaufstiege für mehr Kämpfe",
@@ -314,5 +338,34 @@
     "medalsLabel": "Medaillen, Kampf {{number}}",
     "lightningLabel": "Blitzsieg-Punkte, Kampf {{number}}",
     "objectiveLabel": "{{objective}} ({{score}} Punkte), Kampf {{number}}"
+  },
+  "bundle": {
+    "title": "Quest-Paket",
+    "once": "Einmal pro Quest",
+    "onPurchase": "Sofort beim Kauf",
+    "perMedal": "Am Ende der Quest, pro Medaille",
+    "upTo": "bis zu {{medals}} Medaillen:",
+    "progress": {
+      "title": "Dein {{hero}}",
+      "now": "Jetzt",
+      "quest": "Nach der Quest",
+      "withBundle": "Mit dem Paket"
+    },
+    "sources": {
+      "title": "Weitere Splitterquellen",
+      "nodes_one": "{{formatted}} Kampagnenknoten",
+      "nodes_other": "{{formatted}} Kampagnenknoten",
+      "shops_one": "{{formatted}} Shop-Angebot",
+      "shops_other": "{{formatted}} Shop-Angebote",
+      "none": "Keine: nur Quests liefern Splitter.",
+      "details": "Wo es sie gibt",
+      "label": "Wo es Splitter von {{hero}} gibt",
+      "nodesTitle": "Kampagnenknoten",
+      "unknownNode": "Kampagnenknoten",
+      "shopsTitle": "Shops",
+      "chance": "{{chance}} Chance pro Raid",
+      "chanceEnergy": "{{chance}} Chance pro Raid · etwa {{energy}} Energie pro Splitter",
+      "shopQty": "×{{qty}} für"
+    }
   }
 }

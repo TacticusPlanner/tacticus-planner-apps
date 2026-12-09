@@ -2247,11 +2247,8 @@
       "orbsTotal": "Orbs",
       "abilityBadgesTotal": "Fähigkeitsabzeichen",
       "forgeBadgesTotal": "Schmiedeabzeichen",
-      "byRarityLabel": "{{label}}. Nach Seltenheit anzeigen",
       "xpBooks": "{{rarity}} EP-Bücher",
       "xpBooksValue": "{{available}} von {{needed}}",
-      "chipLabel": "{{name}}: {{quantity}}",
-      "poolLabel": "{{name}}: {{available}} von {{needed}}",
       "standalone": "Einzeln: {{slots}} Upgrade-Slots, {{energy}} Energie"
     },
     "overview": {
@@ -3340,5 +3337,10 @@
       "challengesCompleted": "Abgeschlossene Herausforderungen",
       "challengesTotal": "Herausforderungen gesamt"
     }
+  },
+  "resourceChips": {
+    "chipLabel": "{{name}}: {{quantity}}",
+    "poolLabel": "{{name}}: {{available}} von {{needed}}",
+    "byRarityLabel": "{{label}}. Nach Seltenheit anzeigen"
   }
 }

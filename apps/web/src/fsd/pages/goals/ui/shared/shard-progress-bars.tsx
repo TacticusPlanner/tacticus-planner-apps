@@ -33,7 +33,7 @@ export function ShardProgressBars({
     >
       {bars.map((bar) => {
         const name = t(`goals.resourceChips.${bar.key}`)
-        const label = t("goals.resourceChips.poolLabel", {
+        const label = t("resourceChips.poolLabel", {
           name,
           available: fmt(bar.owned),
           needed: fmt(bar.needed),

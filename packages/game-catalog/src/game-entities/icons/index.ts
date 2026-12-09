@@ -16,7 +16,7 @@ export {
   type OnslaughtTierIcon,
   type OnslaughtAllianceIcon,
 } from "./onslaught"
-export { shardIcon } from "./shard"
+export { characterShardIcon, shardIcon } from "./shard"
 export { characterIcon, mowBadgeIcon, mowIcon } from "./character"
 export { npcPortrait } from "./npc"
 export { battleBoardImage, battleBoardImageLarge } from "./battle-board"
@@ -41,6 +41,7 @@ export {
   heroReleaseEventResourceIcon,
   legendaryEventResourceIcon,
   questEventPointsIcon,
+  questEventTokenIcon,
   type ChestTier,
   type HeroReleaseEventResource,
   type LegendaryEventResource,

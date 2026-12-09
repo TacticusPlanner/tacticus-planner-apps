@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import { battleEnemyLineupSchema } from "./battle-boards"
+import { eventShopRewardRangeSchema } from "./event-shops"
 import { Rarity } from "@workspace/game-domain"
 import {
   factionIdSchema,
@@ -63,6 +64,16 @@ export const questEventSchema = z.looseObject({
     pointsPerStar: z.number().int().positive(),
     maxPointsForLightningVictory: z.number().int().nonnegative(),
   }),
+  // The real-money Quest Bundle: US price in cents, the rewards paid on purchase (raw reward ids:
+  // alliance orbs, summoning tokens, quest tokens `stamina_lhe`, raid tickets) and the featured hero's
+  // extra shards per medal paid at the end of the quest. Null when the datamine has no product.
+  bundle: z
+    .looseObject({
+      priceCents: z.number().int().nonnegative(),
+      rewards: z.array(eventShopRewardRangeSchema),
+      shardsPerMedal: z.number().int().nonnegative(),
+    })
+    .nullish(),
 })
 
 // The 17-crate reward track shared by every quest (quest-crates dataset), keyed by `number`.

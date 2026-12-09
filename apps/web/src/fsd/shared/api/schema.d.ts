@@ -4296,6 +4296,13 @@ export interface components {
       enemyLineup?:
         null | components["schemas"]["IReadOnlyListOfGameCatalogBattleEnemy"][]
     }
+    GameCatalogQuestBundle: {
+      /** Format: int32 */
+      priceCents: number
+      rewards: components["schemas"]["IReadOnlyListOfGameCatalogRewardRangeView"]
+      /** Format: int32 */
+      shardsPerMedal: number
+    }
     GameCatalogQuestCrate: {
       /** Format: int32 */
       number: number
@@ -4326,6 +4333,7 @@ export interface components {
       battles: components["schemas"]["IReadOnlyListOfGameCatalogQuestBattleView"]
       tokens: components["schemas"]["GameCatalogQuestTokens"]
       scorePoints: components["schemas"]["GameCatalogQuestScorePoints"]
+      bundle?: null | components["schemas"]["GameCatalogQuestBundle"]
     }
     GameCatalogQuestLootView: {
       upgradeId: string

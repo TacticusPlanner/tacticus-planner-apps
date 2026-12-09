@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next"
 import {
   abilityBadgeIcon,
+  allianceOrbIcon,
   equipmentSlotIcon,
   goldIcon,
-  orbIcon,
   shardIcon,
   xpBookIcon,
 } from "@workspace/game-catalog"
@@ -44,7 +44,7 @@ function RewardChip({
       })
       break
     case "ascensionOrb":
-      icon = orbIcon("Mythic")
+      icon = allianceOrbIcon("Mythic", reward.alliance)
       label = t("characterUnit.mythic.rewards.ascensionOrb", {
         alliance: t(`npcs.alliances.${reward.alliance}`, {
           defaultValue: reward.alliance,
