@@ -39,6 +39,7 @@ const candidate = (
   atCap: true,
   progression: "Legendary:RedFiveStars",
   rank: "Diamond3",
+  aboveCap: null,
 })
 
 const uncommon = questTierCap("Uncommon", undefined)

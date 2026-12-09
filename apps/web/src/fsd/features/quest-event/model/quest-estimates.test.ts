@@ -95,6 +95,7 @@ const team = (
     atCap: member.atCap ?? true,
     progression: "Rare:FourStars" as const,
     rank: "Silver1" as const,
+    aboveCap: null,
   })),
   totalPower,
   eligibleCount: members.length - 1,
