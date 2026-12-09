@@ -256,7 +256,6 @@
     "objectives": "Erfüllte Ziele",
     "objectiveCleared": "{{objective}}: {{cleared}} / {{total}} erfüllt",
     "objectiveReachable": "{{objective}}: {{cleared}} / {{total}} erfüllt oder in Reichweite",
-    "rosterReaches": "Dein Roster schafft bis Kampf {{battle}}",
     "mode": {
       "label": "Anzeigen",
       "now": "Jetzt",
@@ -280,18 +279,26 @@
     "battlesToClear_zero": "nichts mehr zu schaffen",
     "battlesToClear_one": "{{count}} Kampf zu schaffen",
     "battlesToClear_other": "{{count}} Kämpfe zu schaffen",
-    "weakest": "Am schwächsten: {{objective}}, bis Kampf {{battle}}",
-    "weakestNone": "Am schwächsten: {{objective}}, dein Roster schafft es noch nicht",
+    "strongest": "Stärkstes Ziel",
+    "weakest": "Schwächstes Ziel",
+    "reach": "{{objective}} · bis Kampf {{battle}}",
+    "reachNone": "{{objective}} · Kampf 1 noch nicht schaffbar",
+    "even": "Jedes Ziel bis Kampf {{battle}}",
+    "evenNone": "Dein Roster schafft Kampf 1 noch nicht",
     "objectiveRoster": {
       "label": "Deine Charaktere pro Ziel",
       "none": "{{objective}}: keiner deiner Charaktere passt",
-      "some": "{{objective}}: {{count}} deiner Charaktere passen · die stärksten 7 im Schnitt {{rank}}"
+      "some": "{{objective}}: {{count}} deiner Charaktere passen · die stärksten 7 im Schnitt {{rank}}",
+      "popover_one": "{{count}} deiner Charaktere erfüllt dieses Ziel. Der Rang des Chips ist der Durchschnitt deiner stärksten {{top}}: {{rank}}.",
+      "popover_other": "{{count}} deiner Charaktere erfüllen dieses Ziel. Der Rang des Chips ist der Durchschnitt deiner stärksten {{top}}: {{rank}}.",
+      "popoverNone": "Noch keiner deiner Charaktere erfüllt dieses Ziel.",
+      "top_one": "Dein stärkster Charakter dafür",
+      "top_other": "Deine stärksten {{count}} dafür"
     },
     "info": {
       "label": "So liest du die Team-Übersicht",
       "teams": "Die gespeicherten Teams jeder Lane und in wie vielen Kämpfen sie in diesem Lauf innerhalb ihrer Tiefe noch Punkte holen können.",
-      "reach": "Die letzte Zeile zeigt, wie weit die besten Teams deines synchronisierten Rosters kommen, geschaffte Kämpfe mitgezählt.",
-      "weakest": "Das schwächste Ziel ist das, das die besten Einheiten deines Rosters in den wenigsten Kämpfen erfüllen: hier lohnt sich Aufbau.",
+      "strongestWeakest": "Stärkstes (↗) und schwächstes (↘) Ziel sind die Ziele, die die besten Einheiten deines Rosters über die meisten bzw. wenigsten Kämpfe schaffen. Baue für das schwächste.",
       "objectives": "Jedes Ziel zeigt, wie viele deiner Charaktere passen, schattiert nach dem durchschnittlichen Rang der stärksten sieben."
     }
   },

@@ -1,11 +1,15 @@
 import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
-import { ChevronRight } from "lucide-react"
+import { ChevronRight, Equal, TrendingDown, TrendingUp } from "lucide-react"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { Pressable } from "@workspace/ui/components/pressable"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
-import { chipRankTone, useObjectiveLabel } from "@/entities/legendary-event"
+import {
+  EventUnitTile,
+  chipRankTone,
+  useObjectiveLabel,
+} from "@/entities/legendary-event"
 import type {
   LegendaryEvent,
   LegendaryEventLaneId,
@@ -20,15 +24,17 @@ import {
 import { numberFormat } from "@/shared/lib"
 import { rankIcon } from "@workspace/game-catalog"
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@workspace/ui/components/tooltip"
+  Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@workspace/ui/components/popover"
 
 import type { LanePotentialsViewModel } from "../../../model/legendary-event/lane-potential.view-model"
 import { buildTeamsOverview } from "../../../model/legendary-event/overview/teams-overview.view-model"
 import type {
   LaneTeamsOverview,
+  ObjectiveDepth,
   ObjectiveRoster,
 } from "../../../model/legendary-event/overview/teams-overview.view-model"
 import type { TeamsViewModel } from "../teams/teams-section"
@@ -36,9 +42,8 @@ import type { TeamsViewModel } from "../teams/teams-section"
 /**
  * The Overview Teams overview (spec: the Overview tab summarises the event), shaped like the lane
  * summary: one activatable row per lane with its team count, how many battles those teams still
- * have points to earn in, how far the synced roster reaches and its weakest objective.
- * Activating a row opens Teams at that
- * lane's Teams section. Hidden while signed out.
+ * have points to earn in, the objectives the synced roster reaches furthest and least far, and how
+ * many characters fit each objective. Activating a row opens Teams at that lane's Teams section. Hidden while signed out.
  */
 export function TeamsOverview({
   event,
@@ -72,8 +77,7 @@ export function TeamsOverview({
       hint={
         <InfoPopover className="shrink-0" label={t("teamsOverview.info.label")}>
           <p>{t("teamsOverview.info.teams")}</p>
-          <p>{t("teamsOverview.info.reach")}</p>
-          <p>{t("teamsOverview.info.weakest")}</p>
+          <p>{t("teamsOverview.info.strongestWeakest")}</p>
           <p>{t("teamsOverview.info.objectives")}</p>
         </InfoPopover>
       }
@@ -113,15 +117,6 @@ function TeamsOverviewRow({
   onOpenTeams: (lane: LegendaryEventLaneId) => void
 }) {
   const { t } = useTranslation("legendaryEvents")
-  const objectiveLabel = useObjectiveLabel()
-  const weakest = lane.weakestObjective
-  const weakestObjective =
-    weakest === null
-      ? undefined
-      : objectives.find((objective) => objective.index === weakest.index)
-  const weakestLabel = weakestObjective
-    ? objectiveLabel(weakestObjective)
-    : undefined
   const name = t(`lanes.${lane.laneId}`)
   const summary =
     lane.teamCount === 0
@@ -133,14 +128,20 @@ function TeamsOverviewRow({
           }),
         })
   return (
-    <Pressable
-      aria-label={t("teamsOverview.open", { lane: name })}
-      className="flex min-w-0 items-center gap-3 rounded-md px-2 py-2.5 text-left"
+    // The whole row opens the lane's teams: the button is stretched behind the content (so the
+    // objective chips, buttons of their own, aren't nested in it).
+    <div
+      className="relative flex min-w-0 items-center gap-3 px-2 py-2.5"
       data-lane={lane.laneId}
       data-testid="teams-overview-row"
-      onClick={() => onOpenTeams(lane.laneId)}
     >
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <Pressable
+        aria-label={t("teamsOverview.open", { lane: name })}
+        className="absolute inset-0 rounded-md"
+        data-testid="teams-overview-open"
+        onClick={() => onOpenTeams(lane.laneId)}
+      />
+      <span className="pointer-events-none relative flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
           <span className="font-semibold">{name}</span>
           <span
@@ -154,35 +155,11 @@ function TeamsOverviewRow({
             {summary}
           </span>
         </span>
-        {lane.rosterReach === null ? null : (
-          <span
-            className="text-sm text-muted-foreground"
-            data-testid="teams-overview-roster-reach"
-          >
-            {lane.rosterReach === 0
-              ? t("laneOverview.potential.cantWin")
-              : t("laneSummary.rosterReaches", { battle: lane.rosterReach })}
-          </span>
-        )}
-        {weakest && weakestLabel ? (
-          // Where the roster runs out first: the objective to build for (feedback Dec 9).
-          <span
-            className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground"
-            data-testid="teams-overview-weakest"
-          >
-            <ObjectiveIcon icon={weakestLabel.icon} />
-            <span className="min-w-0">
-              {weakest.depth === 0
-                ? t("teamsOverview.weakestNone", {
-                    objective: weakestLabel.label,
-                  })
-                : t("teamsOverview.weakest", {
-                    objective: weakestLabel.label,
-                    battle: weakest.depth,
-                  })}
-            </span>
-          </span>
-        ) : null}
+        <ObjectiveReachLines
+          objectives={objectives}
+          strongest={lane.strongestObjective}
+          weakest={lane.weakestObjective}
+        />
         {lane.objectiveRoster.length > 0 ? (
           <ObjectiveRosterLine
             objectives={objectives}
@@ -192,15 +169,103 @@ function TeamsOverviewRow({
       </span>
       <ChevronRight
         aria-hidden="true"
-        className="size-icon-sm shrink-0 text-muted-foreground"
+        className="pointer-events-none relative size-icon-sm shrink-0 text-muted-foreground"
       />
-    </Pressable>
+    </div>
   )
 }
 
-/** One column per lane objective (the lane summary's layout): the objective's icon over a chip
- *  with how many of the roster's characters fit it, shaded by and showing the average rank of the
- *  strongest seven (feedback Dec 9). */
+/** The strongest and weakest objectives (roster potential depth), a trend icon standing in for
+ *  the words (feedback Dec 9); one line when every objective reaches as far. */
+function ObjectiveReachLines({
+  objectives,
+  strongest,
+  weakest,
+}: {
+  objectives: readonly LegendaryEventObjective[]
+  strongest: ObjectiveDepth | null
+  weakest: ObjectiveDepth | null
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  if (!strongest || !weakest) return null
+  if (strongest.depth === weakest.depth) {
+    return (
+      <span
+        className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground"
+        data-testid="teams-overview-even"
+      >
+        <Equal aria-hidden="true" className="size-icon-sm shrink-0" />
+        <span className="min-w-0">
+          {strongest.depth === 0
+            ? t("teamsOverview.evenNone")
+            : t("teamsOverview.even", { battle: strongest.depth })}
+        </span>
+      </span>
+    )
+  }
+  return (
+    <>
+      <ObjectiveReachLine
+        kind="strongest"
+        objectives={objectives}
+        reach={strongest}
+      />
+      <ObjectiveReachLine
+        kind="weakest"
+        objectives={objectives}
+        reach={weakest}
+      />
+    </>
+  )
+}
+
+function ObjectiveReachLine({
+  kind,
+  objectives,
+  reach,
+}: {
+  kind: "strongest" | "weakest"
+  objectives: readonly LegendaryEventObjective[]
+  reach: ObjectiveDepth
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const objectiveLabel = useObjectiveLabel()
+  const objective = objectives.find((item) => item.index === reach.index)
+  if (!objective) return null
+  const { label, icon } = objectiveLabel(objective)
+  const Trend = kind === "strongest" ? TrendingUp : TrendingDown
+  return (
+    <span
+      className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground"
+      data-testid={`teams-overview-${kind}`}
+    >
+      <Trend
+        aria-hidden="true"
+        className={
+          kind === "strongest"
+            ? "size-icon-sm shrink-0 text-success-foreground"
+            : "size-icon-sm shrink-0 text-warning-foreground"
+        }
+      />
+      <span className="sr-only">{t(`teamsOverview.${kind}`)}</span>
+      <ObjectiveIcon icon={icon} />
+      <span className="min-w-0">
+        {reach.depth === 0
+          ? t("teamsOverview.reachNone", { objective: label })
+          : t("teamsOverview.reach", {
+              objective: label,
+              battle: reach.depth,
+            })}
+      </span>
+    </span>
+  )
+}
+
+/** One column per lane objective, laid out as the lane summary's objectives line so the columns
+ *  line up: the objective's icon, and in place of the bar a chip with how many of the roster's
+ *  characters fit it,
+ *  shaded by and showing the average rank of the strongest seven. Each opens a popover that
+ *  explains the chip and lists those seven (feedback Dec 9). */
 function ObjectiveRosterLine({
   objectives,
   roster,
@@ -208,60 +273,111 @@ function ObjectiveRosterLine({
   objectives: readonly LegendaryEventObjective[]
   roster: readonly ObjectiveRoster[]
 }) {
-  const { t, i18n } = useTranslation(["legendaryEvents", "progression"])
-  const objectiveLabel = useObjectiveLabel()
-  const number = numberFormat(i18n.language)
+  const { t } = useTranslation("legendaryEvents")
   return (
     <span
       aria-label={t("teamsOverview.objectiveRoster.label")}
-      className="mt-1 grid max-w-2xl grid-cols-5 gap-x-2"
+      className="mt-1 grid max-w-2xl grid-cols-5 gap-x-2 gap-y-1"
       data-testid="teams-overview-objectives"
       role="list"
     >
       {roster.map((entry) => {
         const objective = objectives.find((item) => item.index === entry.index)
         if (!objective) return null
-        const { label, icon } = objectiveLabel(objective)
-        const text =
-          entry.averageRank === null
-            ? t("teamsOverview.objectiveRoster.none", { objective: label })
-            : t("teamsOverview.objectiveRoster.some", {
-                objective: label,
-                count: entry.ownedCount,
-                rank: t(`progression:ranks.${entry.averageRank}`),
-              })
         return (
-          <Tooltip key={entry.index}>
-            <TooltipTrigger asChild>
-              <span
-                className="flex min-w-0 flex-col items-start gap-1"
-                data-objective={entry.index}
-                data-rank={entry.averageRank ?? undefined}
-                data-testid="teams-overview-objective"
-                role="listitem"
-              >
-                <ObjectiveIcon icon={icon} />
-                <span className="sr-only">{text}</span>
-                <span
-                  aria-hidden="true"
-                  className="flex items-center gap-0.5 rounded-md border px-1 text-xs text-foreground tabular-nums"
-                  style={chipRankTone(entry.averageRank ?? undefined)}
-                >
-                  {entry.averageRank === null ? null : (
-                    <EntityIcon
-                      alt=""
-                      size="icon"
-                      src={rankIcon(entry.averageRank)}
-                    />
-                  )}
-                  {number.format(entry.ownedCount)}
-                </span>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>{text}</TooltipContent>
-          </Tooltip>
+          <span className="flex min-w-0" key={entry.index} role="listitem">
+            <ObjectiveRosterChip entry={entry} objective={objective} />
+          </span>
         )
       })}
     </span>
+  )
+}
+
+function ObjectiveRosterChip({
+  entry,
+  objective,
+}: {
+  entry: ObjectiveRoster
+  objective: LegendaryEventObjective
+}) {
+  const { t, i18n } = useTranslation(["legendaryEvents", "progression"])
+  const objectiveLabel = useObjectiveLabel()
+  const number = numberFormat(i18n.language)
+  const { label, icon } = objectiveLabel(objective)
+  const rank =
+    entry.averageRank === null
+      ? undefined
+      : t(`progression:ranks.${entry.averageRank}`)
+  const text =
+    rank === undefined
+      ? t("teamsOverview.objectiveRoster.none", { objective: label })
+      : t("teamsOverview.objectiveRoster.some", {
+          objective: label,
+          count: entry.ownedCount,
+          rank,
+        })
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Pressable
+          aria-label={text}
+          className="pointer-events-auto flex w-full min-w-0 flex-col items-start gap-1 rounded-md text-xs"
+          data-objective={entry.index}
+          data-rank={entry.averageRank ?? undefined}
+          data-testid="teams-overview-objective"
+        >
+          <ObjectiveIcon icon={icon} />
+          <span
+            aria-hidden="true"
+            className="flex w-full min-w-0 items-center justify-center gap-0.5 rounded-md border px-1 text-foreground tabular-nums"
+            style={chipRankTone(entry.averageRank ?? undefined)}
+          >
+            {entry.averageRank === null ? null : (
+              <EntityIcon
+                alt=""
+                size="icon-sm"
+                src={rankIcon(entry.averageRank)}
+              />
+            )}
+            {number.format(entry.ownedCount)}
+          </span>
+        </Pressable>
+      </PopoverTrigger>
+      <PopoverContent
+        className="grid w-72 gap-2 text-sm"
+        data-testid="teams-overview-objective-popover"
+      >
+        <PopoverTitle className="flex items-center gap-1">
+          <ObjectiveIcon icon={icon} />
+          {label}
+        </PopoverTitle>
+        <p className="text-muted-foreground">
+          {rank === undefined
+            ? t("teamsOverview.objectiveRoster.popoverNone")
+            : t("teamsOverview.objectiveRoster.popover", {
+                count: entry.ownedCount,
+                top: entry.topUnits.length,
+                rank,
+              })}
+        </p>
+        {entry.topUnits.length > 0 ? (
+          <span
+            aria-label={t("teamsOverview.objectiveRoster.top", {
+              count: entry.topUnits.length,
+            })}
+            className="flex flex-wrap gap-2"
+            data-testid="teams-overview-objective-top"
+            role="list"
+          >
+            {entry.topUnits.map((unit) => (
+              <span key={unit.unitId} role="listitem">
+                <EventUnitTile unit={unit} />
+              </span>
+            ))}
+          </span>
+        ) : null}
+      </PopoverContent>
+    </Popover>
   )
 }

@@ -154,7 +154,7 @@ The Overview tab SHALL show, in order, a **Teams overview** (see "The Overview T
 
 ### Requirement: The Overview Teams overview summarises each lane's teams
 
-The Teams overview (signed in; hidden while the plan failed to load, a skeleton while it loads) SHALL have one row per lane (Alpha, Beta, Gamma) with the lane's name, its saved team count and how many battles those teams still have points to earn in ("2 teams · 6 battles to clear": a battle counts when a complete team's depth, manual or estimated, is past it and it still holds points for that team: defeat-all, an objective the team covers, or kill score or high score short of the synced progress; "nothing left to clear" when none does), "No teams yet" when the lane has none, and, while the lane's roster potential is ready, the roster's reach (see `legendary-event-roster-potential`). While the potential is ready the row SHALL also name the **weakest objective**: the one with the lowest roster potential depth (the first in catalog order on a tie), with its icon, "Weakest: <objective>, up to battle D" ("your roster can't clear it yet" at depth 0). With a synced roster the row SHALL end with one column per objective in catalog order, five to a row on every screen size: the objective's icon over a chip with the number of owned characters the lane allows that satisfy it, showing the rank icon of, and shaded in the rank colour of, the rounded average rank of the strongest seven of them as the Event board orders them (no icon or shading when none is owned). Activating a Teams overview row SHALL select Teams with that lane shown and scroll its Teams section into view.
+The Teams overview (signed in; hidden while the plan failed to load, a skeleton while it loads) SHALL have one row per lane (Alpha, Beta, Gamma) with the lane's name, its saved team count and how many battles those teams still have points to earn in ("2 teams · 6 battles to clear": a battle counts when a complete team's depth, manual or estimated, is past it and it still holds points for that team: defeat-all, an objective the team covers, or kill score or high score short of the synced progress; "nothing left to clear" when none does), "No teams yet" when the lane has none. While the lane's roster potential is ready the row SHALL name the **strongest objective** and the **weakest objective**: the ones with the highest and the lowest roster potential depth (the first in catalog order on a tie), each on its own line marked by a rising or falling trend icon (named "Strongest objective" / "Weakest objective" for assistive technology) with the objective's icon, "<objective> · up to battle D" ("can't clear battle 1 yet" at depth 0); when every objective reaches the same depth one line reads "Every objective up to battle D" instead. With a synced roster the row SHALL end with one column per objective in catalog order, five to a row on every screen size, laid out as the lane summary's objectives line so the columns line up: the objective's icon over, in place of the bar, a column-wide chip with the number of owned characters the lane allows that satisfy it, showing the rank icon of, and shaded in the rank colour of, the rounded average rank of the strongest seven of them as the Event board orders them (no icon or shading when none is owned). Each chip SHALL be its own button (not part of the row's jump) that opens a popover with the objective, an explanation of the count and the average rank, and those strongest seven characters as unit tiles. Activating a Teams overview row SHALL select Teams with that lane shown and scroll its Teams section into view.
 
 #### Scenario: Teams overview counts
 
@@ -162,11 +162,13 @@ The Teams overview (signed in; hidden while the plan failed to load, a skeleton 
 - **WHEN** Overview renders signed in
 - **THEN** the Alpha row reads "2 teams · 6 battles to clear" and the Gamma row reads "No teams yet"
 
-#### Scenario: Teams overview weakest objective and roster per objective
+#### Scenario: Teams overview strongest and weakest objectives and roster per objective
 
 - **GIVEN** Alpha's roster potential reaches its five objectives to battles 14, 3, 9, 3 and 12, and nine owned allowed characters satisfy the first objective, the strongest seven at Diamond 1 three times and Gold 1 four times
 - **WHEN** Overview renders
-- **THEN** the Alpha row reads "Weakest: <second objective>, up to battle 3" and its first objective column shows a chip "9" with the Gold 2 rank icon and Gold shading
+- **THEN** the Alpha row's strongest line reads "<first objective> · up to battle 14", its weakest line reads "<second objective> · up to battle 3", and its first objective column shows a chip "9" with the Gold 2 rank icon and Gold shading
+- **WHEN** the user activates that chip
+- **THEN** a popover explains the count and the average rank and lists those seven characters, and Teams is not opened
 
 #### Scenario: Teams overview jumps to the lane's teams
 

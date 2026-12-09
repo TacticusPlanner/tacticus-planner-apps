@@ -256,7 +256,6 @@
     "objectives": "Objetivos cumplidos",
     "objectiveCleared": "{{objective}}: {{cleared}} / {{total}} cumplidos",
     "objectiveReachable": "{{objective}}: {{cleared}} / {{total}} cumplidos o a tu alcance",
-    "rosterReaches": "Tu plantilla puede superar hasta la batalla {{battle}}",
     "mode": {
       "label": "Mostrar",
       "now": "Ahora",
@@ -280,18 +279,26 @@
     "battlesToClear_zero": "nada por superar",
     "battlesToClear_one": "{{count}} batalla por superar",
     "battlesToClear_other": "{{count}} batallas por superar",
-    "weakest": "Más débil: {{objective}}, hasta la batalla {{battle}}",
-    "weakestNone": "Más débil: {{objective}}, tu plantilla aún no puede cumplirlo",
+    "strongest": "Objetivo más fuerte",
+    "weakest": "Objetivo más débil",
+    "reach": "{{objective}} · hasta la batalla {{battle}}",
+    "reachNone": "{{objective}} · aún no supera la batalla 1",
+    "even": "Todos los objetivos hasta la batalla {{battle}}",
+    "evenNone": "Tu plantilla aún no supera la batalla 1",
     "objectiveRoster": {
       "label": "Tus personajes por objetivo",
       "none": "{{objective}}: ninguno de tus personajes encaja",
-      "some": "{{objective}}: encajan {{count}} de tus personajes · media de los 7 mejores {{rank}}"
+      "some": "{{objective}}: encajan {{count}} de tus personajes · media de los 7 mejores {{rank}}",
+      "popover_one": "{{count}} de tus personajes cumple este objetivo. El rango del chip es la media de tus {{top}} más fuertes: {{rank}}.",
+      "popover_other": "{{count}} de tus personajes cumplen este objetivo. El rango del chip es la media de tus {{top}} más fuertes: {{rank}}.",
+      "popoverNone": "Ninguno de tus personajes cumple este objetivo todavía.",
+      "top_one": "Tu personaje más fuerte para él",
+      "top_other": "Tus {{count}} más fuertes para él"
     },
     "info": {
       "label": "Cómo leer el resumen de equipos",
       "teams": "Los equipos guardados de cada carril y en cuántas batallas aún pueden ganar puntos dentro de su profundidad en esta tanda.",
-      "reach": "La última línea indica hasta dónde llegan los mejores equipos de tu plantilla sincronizada, contando las batallas ya superadas.",
-      "weakest": "El objetivo más débil es el que las mejores unidades de tu plantilla cumplen en menos batallas: el que conviene reforzar.",
+      "strongestWeakest": "El objetivo más fuerte (↗) y el más débil (↘) son los que las mejores unidades de tu plantilla superan durante más y menos batallas. Mejora para el más débil.",
       "objectives": "Cada objetivo muestra cuántos de tus personajes encajan, sombreado por el rango medio de los siete más fuertes."
     }
   },

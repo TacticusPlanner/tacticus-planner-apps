@@ -256,7 +256,6 @@
     "objectives": "Objectives cleared",
     "objectiveCleared": "{{objective}}: {{cleared}} / {{total}} cleared",
     "objectiveReachable": "{{objective}}: {{cleared}} / {{total}} cleared or within reach",
-    "rosterReaches": "Your roster can clear up to battle {{battle}}",
     "mode": {
       "label": "Show",
       "now": "Now",
@@ -280,18 +279,26 @@
     "battlesToClear_zero": "nothing left to clear",
     "battlesToClear_one": "{{count}} battle to clear",
     "battlesToClear_other": "{{count}} battles to clear",
-    "weakest": "Weakest: {{objective}}, up to battle {{battle}}",
-    "weakestNone": "Weakest: {{objective}}, your roster can't clear it yet",
+    "strongest": "Strongest objective",
+    "weakest": "Weakest objective",
+    "reach": "{{objective}} · up to battle {{battle}}",
+    "reachNone": "{{objective}} · can't clear battle 1 yet",
+    "even": "Every objective up to battle {{battle}}",
+    "evenNone": "Your roster can't clear battle 1 yet",
     "objectiveRoster": {
       "label": "Your characters per objective",
       "none": "{{objective}}: none of your characters fit",
-      "some": "{{objective}}: {{count}} of your characters fit · strongest 7 average {{rank}}"
+      "some": "{{objective}}: {{count}} of your characters fit · strongest 7 average {{rank}}",
+      "popover_one": "{{count}} of your characters fits this objective. The chip's rank is the average of your strongest {{top}}: {{rank}}.",
+      "popover_other": "{{count}} of your characters fit this objective. The chip's rank is the average of your strongest {{top}}: {{rank}}.",
+      "popoverNone": "None of your characters fit this objective yet.",
+      "top_one": "Your strongest character for it",
+      "top_other": "Your strongest {{count}} for it"
     },
     "info": {
       "label": "How to read the teams overview",
       "teams": "Each lane's saved teams, and how many battles they still have points to earn in within their depths this run.",
-      "reach": "The last line is how far your synced roster's best teams can clear, counting battles already cleared.",
-      "weakest": "The weakest objective is the one your roster's best units clear for the fewest battles: the one to build for.",
+      "strongestWeakest": "Strongest (↗) and weakest (↘) are the objectives your roster's best units clear for the most and the fewest battles. Build for the weakest.",
       "objectives": "Each objective shows how many of your characters fit it, shaded by the average rank of the strongest seven."
     }
   },

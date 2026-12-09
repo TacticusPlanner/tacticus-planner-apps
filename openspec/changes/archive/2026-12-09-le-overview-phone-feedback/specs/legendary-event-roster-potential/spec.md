@@ -2,9 +2,9 @@
 
 ### Requirement: Overview lane summary shows roster reach
 
-The Overview tab's Teams overview SHALL add, per lane, "Your roster can clear up to battle D" from the defeat-all potential depth ("Roster can't win battle 1" at depth 0), or nothing when the potential is unavailable; the lane summary carries no reach line.
+The Overview tab SHALL NOT show a separate roster reach line: the Teams overview's strongest objective line (see `legendary-events-hub`) carries how far the roster reaches, and the lane summary carries no reach line.
 
 #### Scenario: Overview line
 
 - **WHEN** the worked example's Overview renders
-- **THEN** Alpha's Teams overview row includes "Your roster can clear up to battle 6" and its lane summary row has no reach line
+- **THEN** neither Alpha's Teams overview row nor its lane summary row has a "Your roster can clear up to battle" line, and the Teams overview row names Alpha's strongest objective

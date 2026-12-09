@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest"
 
 import type {
   LegendaryEventPlan,
+  LegendaryEventRosterUnit,
   LegendaryEventTeam,
 } from "@/entities/legendary-event"
 import { legendaryEventCharacters } from "@/test/fixtures/legendary-event-characters"
@@ -87,13 +88,27 @@ const potentials = {
   gamma: { kind: "loading" },
 } as LanePotentialsViewModel
 
-function renderOverview(state: TeamsViewModel["state"]) {
+const rosterUnit = (unitId: string): LegendaryEventRosterUnit =>
+  ({
+    unitId,
+    rank: "Gold2",
+    progressionIndex: "Legendary:RedFourStars",
+    abilities: [
+      { abilityId: "active", level: 35 },
+      { abilityId: "passive", level: 28 },
+    ],
+  }) as unknown as LegendaryEventRosterUnit
+
+function renderOverview(
+  state: TeamsViewModel["state"],
+  lanePotentials: LanePotentialsViewModel = potentials
+) {
   const onOpenTeams = vi.fn()
   render(
     <TeamsOverview
       event={utharEvent}
       onOpenTeams={onOpenTeams}
-      potentials={potentials}
+      potentials={lanePotentials}
       teams={teams(state)}
     />,
     { wrapper: i18nWrapper(i18n) }
@@ -111,7 +126,7 @@ describe("TeamsOverview", () => {
     i18n = await createTestI18n("en")
   })
 
-  it("shows each lane's teams, the battles left to clear and the roster's reach", () => {
+  it("shows each lane's teams, the battles left to clear and its strongest and weakest objectives", () => {
     renderOverview({
       kind: "ready",
       plan,
@@ -123,12 +138,12 @@ describe("TeamsOverview", () => {
       within(row("alpha")).getByTestId("teams-overview-counts")
     ).toHaveTextContent("2 teams · 6 battles to clear")
     expect(
-      within(row("alpha")).getByTestId("teams-overview-roster-reach")
-    ).toHaveTextContent("Your roster can clear up to battle 14")
+      within(row("alpha")).getByTestId("teams-overview-strongest")
+    ).toHaveTextContent(/^Strongest objective.+ · up to battle 14$/)
     // The first of the two objectives the roster reaches least far.
     expect(
       within(row("alpha")).getByTestId("teams-overview-weakest")
-    ).toHaveTextContent(/^Weakest: .+, up to battle 3$/)
+    ).toHaveTextContent(/^Weakest objective.+ · up to battle 3$/)
     expect(
       within(row("beta")).queryByTestId("teams-overview-weakest")
     ).toBeNull()
@@ -140,7 +155,7 @@ describe("TeamsOverview", () => {
       within(row("beta")).getByTestId("teams-overview-counts")
     ).toHaveTextContent("1 team · 4 battles to clear")
     expect(
-      within(row("beta")).queryByTestId("teams-overview-roster-reach")
+      within(row("beta")).queryByTestId("teams-overview-strongest")
     ).toBeNull()
     expect(
       within(row("gamma")).getByTestId("teams-overview-counts")
@@ -166,9 +181,61 @@ describe("TeamsOverview", () => {
       units: legendaryEventCharacters,
       roster: undefined,
     })
-    expect(row("gamma")).toHaveAccessibleName("Open the Gamma teams")
-    fireEvent.click(row("gamma"))
+    const open = within(row("gamma")).getByTestId("teams-overview-open")
+    expect(open).toHaveAccessibleName("Open the Gamma teams")
+    fireEvent.click(open)
     expect(onOpenTeams).toHaveBeenCalledWith("gamma")
+  })
+
+  it("shows one line when every objective reaches as far", () => {
+    const even = {
+      ...potentials,
+      alpha: {
+        ...potentials.alpha,
+        potential: {
+          ...(potentials.alpha as { potential: object }).potential,
+          objectiveDepths: [9, 9, 9, 9, 9],
+        },
+      },
+    } as LanePotentialsViewModel
+    renderOverview(
+      {
+        kind: "ready",
+        plan,
+        units: legendaryEventCharacters,
+        roster: undefined,
+      },
+      even
+    )
+    expect(
+      within(row("alpha")).getByTestId("teams-overview-even")
+    ).toHaveTextContent("Every objective up to battle 9")
+    expect(
+      within(row("alpha")).queryByTestId("teams-overview-strongest")
+    ).toBeNull()
+  })
+
+  it("counts the roster per objective and lists the strongest in a popover", () => {
+    const onOpenTeams = renderOverview({
+      kind: "ready",
+      plan,
+      units: legendaryEventCharacters,
+      roster: [rosterUnit("ultraCalgar"), rosterUnit("ultraTitus")],
+    })
+    const chips = within(row("alpha")).getAllByTestId(
+      "teams-overview-objective"
+    )
+    expect(chips).toHaveLength(5)
+    const owned = chips.find((chip) => chip.dataset.rank === "Gold2")
+    if (!owned) throw new Error("expected an objective with owned units")
+    fireEvent.click(owned)
+    // The chip is its own button: it opens its popover, not the lane's teams.
+    expect(onOpenTeams).not.toHaveBeenCalled()
+    const popover = screen.getByTestId("teams-overview-objective-popover")
+    expect(popover).toHaveTextContent(/average of your strongest \d: Gold II/)
+    expect(
+      within(popover).getAllByTestId("event-unit-tile").length
+    ).toBeGreaterThan(0)
   })
 
   it("is a skeleton while loading", () => {

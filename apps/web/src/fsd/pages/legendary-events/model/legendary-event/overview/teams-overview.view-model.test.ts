@@ -12,6 +12,7 @@ import {
   buildTeamsOverview,
   cardReach,
   objectiveRoster,
+  strongestObjective,
   weakestObjective,
 } from "./teams-overview.view-model"
 
@@ -120,7 +121,30 @@ describe("weakestObjective", () => {
   })
 })
 
-const owned = (rank: "Gold1" | "Diamond1" | "Silver1") => ({ rank })
+describe("strongestObjective", () => {
+  it("picks the highest potential depth, in catalog order on a tie", () => {
+    const objectives = [{ index: 2 }, { index: 0 }, { index: 1 }]
+    expect(strongestObjective(objectives, [9, 3, 9])).toEqual({
+      index: 0,
+      depth: 9,
+    })
+    expect(strongestObjective(objectives, [1, 3, 14])).toEqual({
+      index: 2,
+      depth: 14,
+    })
+  })
+
+  it("has none without depths", () => {
+    expect(strongestObjective([{ index: 0 }], [])).toBeNull()
+  })
+})
+
+const owned = (unitId: string, rank: "Gold1" | "Diamond1" | "Silver1") => ({
+  unitId,
+  owned: true,
+  rank,
+})
+const locked = (unitId: string) => ({ unitId, owned: false })
 
 describe("objectiveRoster", () => {
   it("counts owned units and averages the strongest seven's ranks", () => {
@@ -130,18 +154,32 @@ describe("objectiveRoster", () => {
         ownedCount: 9,
         // Seven counted: Diamond1 (15) x3, Gold1 (12) x4 -> 13.29 -> Gold2; the last two are not.
         units: [
-          ...Array.from({ length: 3 }, () => owned("Diamond1")),
-          ...Array.from({ length: 4 }, () => owned("Gold1")),
-          owned("Silver1"),
-          owned("Silver1"),
-          {},
+          ...Array.from({ length: 3 }, (_, i) => owned(`d${i}`, "Diamond1")),
+          ...Array.from({ length: 4 }, (_, i) => owned(`g${i}`, "Gold1")),
+          owned("s0", "Silver1"),
+          owned("s1", "Silver1"),
+          locked("x"),
         ],
       },
-      { objectiveIndexes: [1], ownedCount: 0, units: [{}, {}] },
+      {
+        objectiveIndexes: [1],
+        ownedCount: 0,
+        units: [locked("x"), locked("y")],
+      },
     ])
-    expect(result).toEqual([
-      { index: 0, ownedCount: 9, averageRank: "Gold2" },
-      { index: 1, ownedCount: 0, averageRank: null },
+    expect(
+      result.map(({ topUnits, ...rest }) => ({
+        ...rest,
+        top: topUnits.map((unit) => unit.unitId),
+      }))
+    ).toEqual([
+      {
+        index: 0,
+        ownedCount: 9,
+        averageRank: "Gold2",
+        top: ["d0", "d1", "d2", "g0", "g1", "g2", "g3"],
+      },
+      { index: 1, ownedCount: 0, averageRank: null, top: [] },
     ])
   })
 })
@@ -182,13 +220,13 @@ describe("buildTeamsOverview", () => {
     ])
   })
 
-  it("carries the roster's reach once the lane's potential is ready", () => {
+  it("carries the strongest and weakest objectives once the lane's potential is ready", () => {
     const potentials = {
       alpha: {
         kind: "ready",
         potential: {
           defeatAllDepth: 14,
-          objectiveDepths: [],
+          objectiveDepths: [14, 6, 9, 14, 11],
           pointsLeft: 0,
           lanePointsLeft: 0,
           fallsBehindBattle: null,
@@ -201,10 +239,21 @@ describe("buildTeamsOverview", () => {
     } as LanePotentialsViewModel
     const result = overview(ready([]), potentials)
     if (result.kind !== "ready") throw new Error("expected ready")
-    expect(result.lanes.map((lane) => lane.rosterReach)).toEqual([
-      14,
-      null,
-      null,
+    const alphaIndexes = utharEvent.alpha.unitsRestrictions
+      .map((objective) => objective.index)
+      .toSorted((a, b) => a - b)
+    expect(
+      result.lanes.map((lane) => ({
+        strongestObjective: lane.strongestObjective,
+        weakestObjective: lane.weakestObjective,
+      }))
+    ).toEqual([
+      {
+        strongestObjective: { index: alphaIndexes[0], depth: 14 },
+        weakestObjective: { index: alphaIndexes[1], depth: 6 },
+      },
+      { strongestObjective: null, weakestObjective: null },
+      { strongestObjective: null, weakestObjective: null },
     ])
   })
 })
