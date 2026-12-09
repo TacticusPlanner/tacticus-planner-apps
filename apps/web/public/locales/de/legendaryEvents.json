@@ -638,8 +638,7 @@
     "objectiveUncovered": "{{objective}}: kein Teammitglied deckt es ab",
     "uncovered": "Deckt nicht ab: {{objectives}}",
     "sort": {
-      "title": "Teams sortieren",
-      "label": "Teams sortieren: {{sort}}",
+      "title": "Sortieren",
       "options": {
         "run": "Lauf-Reihenfolge",
         "points": "Meiste Punkte",

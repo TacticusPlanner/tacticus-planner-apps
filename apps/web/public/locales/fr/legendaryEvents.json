@@ -638,8 +638,7 @@
     "objectiveUncovered": "{{objective}} : aucun membre de l’équipe ne le couvre",
     "uncovered": "Ne couvre pas : {{objectives}}",
     "sort": {
-      "title": "Trier les équipes",
-      "label": "Trier les équipes : {{sort}}",
+      "title": "Trier",
       "options": {
         "run": "Ordre de la course",
         "points": "Plus de points",

@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table"
+import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import {
   Tooltip,
@@ -202,16 +203,16 @@ export function RosterPotentialLine({
       testId="roster-potential-details"
       title={t("laneOverview.potential.title")}
       trigger={
-        // Reads as a link (feedback Dec 9): primary, underlined, with a chevron.
-        <Pressable
-          className="flex min-h-11 w-fit max-w-full min-w-0 items-center gap-1 rounded-sm text-left text-sm font-medium text-primary hover:text-primary/80"
+        // A text link with a chevron (feedback Dec 9), underlined like the lane's battles link.
+        <Button
+          className="h-auto min-h-11 max-w-full justify-start p-0 text-left text-sm font-normal whitespace-normal underline underline-offset-4"
           data-testid="roster-potential-open"
+          type="button"
+          variant="link"
         >
-          <span className="min-w-0 underline decoration-primary/40 underline-offset-4">
-            {potentialLink(t, view.potential)}
-          </span>
+          {potentialLink(t, view.potential)}
           <ChevronRight aria-hidden className="size-icon shrink-0" />
-        </Pressable>
+        </Button>
       }
     >
       <div className="flex min-w-0 flex-col gap-3">

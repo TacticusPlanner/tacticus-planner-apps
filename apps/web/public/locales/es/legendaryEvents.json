@@ -638,8 +638,7 @@
     "objectiveUncovered": "{{objective}}: ningún miembro del equipo lo cubre",
     "uncovered": "No cubre: {{objectives}}",
     "sort": {
-      "title": "Ordenar equipos",
-      "label": "Ordenar equipos: {{sort}}",
+      "title": "Ordenar",
       "options": {
         "run": "Orden de la carrera",
         "points": "Más puntos",

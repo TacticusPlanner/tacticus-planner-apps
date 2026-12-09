@@ -50,7 +50,7 @@ const ROW_ICON: Record<RunStatusRow["key"], LegendaryEventResource | null> = {
 /**
  * The run tab's Run status (spec: Run status on the run tab): points and shards as two tiles, each
  * with its synced number and its end-of-run forecast, the next points milestone, and one line for
- * the next character step (Oh So Close as an amber callout), so each fact shows once. The Reward outlook stays on Overview.
+ * the next character step (Oh So Close as a warning callout), so each fact shows once. The Reward outlook stays on Overview.
  * Before the event has a team (`planned` false) there is no forecast to show: the table keeps only
  * Now and one line asks for a plan (LE audit 2, E1), linking to the wizard when `planHref` is set.
  * Resources show as the game's icons, and each End of run cell is one number and its gain; what the
@@ -265,7 +265,8 @@ export function CurrentRunStatus({
           )}
           {model.ohSoClose ? (
             <GlyphLine
-              className="rounded-md border border-(--season-fit-caution)/50 bg-(--season-fit-caution)/10 px-2 py-1"
+              className="rounded-md bg-warning px-2 py-1 text-warning-foreground"
+              iconClassName="text-warning-foreground"
               icon={TriangleAlert}
               testId="run-status-oh-so-close"
             >
@@ -537,11 +538,13 @@ function GlyphLine({
   children,
   testId,
   className,
+  iconClassName,
 }: {
   icon: LucideIcon
   children: ReactNode
   testId: string
   className?: string
+  iconClassName?: string
 }) {
   return (
     <li
@@ -550,7 +553,10 @@ function GlyphLine({
     >
       <Icon
         aria-hidden="true"
-        className="size-icon shrink-0 text-muted-foreground"
+        className={cn(
+          "size-icon shrink-0",
+          iconClassName ?? "text-muted-foreground"
+        )}
       />
       <span className="min-w-0">{children}</span>
     </li>

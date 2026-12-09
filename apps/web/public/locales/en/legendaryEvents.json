@@ -638,8 +638,7 @@
     "objectiveUncovered": "{{objective}}: no team member covers it",
     "uncovered": "Doesn't cover: {{objectives}}",
     "sort": {
-      "title": "Sort teams",
-      "label": "Sort teams: {{sort}}",
+      "title": "Sort",
       "options": {
         "run": "Run order",
         "points": "Most points",

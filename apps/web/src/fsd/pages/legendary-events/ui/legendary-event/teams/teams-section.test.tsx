@@ -373,21 +373,17 @@ describe("TeamsSection", () => {
     const TEAMS_SORT = storedPreference("legendaryEvents", "teamsSort")
     writePreference(TEAMS_SORT, undefined)
     renderSection(ready())
-    const sort = screen.getByTestId("team-sort")
-    expect(sort).toHaveAccessibleName("Sort teams: Run order")
+    const sort = screen.getByRole("combobox", { name: "Sort" })
+    expect(sort).toHaveTextContent("Run order")
     // Without a token plan Run order keeps the stored order.
     expect(cardNames()).toEqual(["Melee", "Flyers"])
     const user = userEvent.setup()
     await user.click(sort)
-    await user.click(await screen.findByTestId("team-sort-points"))
-    expect(screen.getByTestId("team-sort")).toHaveAccessibleName(
-      "Sort teams: Most points"
-    )
+    await user.click(await screen.findByRole("option", { name: "Most points" }))
+    expect(screen.getByTestId("team-sort")).toHaveTextContent("Most points")
     cleanup()
     renderSection(ready())
-    expect(screen.getByTestId("team-sort")).toHaveAccessibleName(
-      "Sort teams: Most points"
-    )
+    expect(screen.getByTestId("team-sort")).toHaveTextContent("Most points")
     writePreference(TEAMS_SORT, undefined)
   })
 

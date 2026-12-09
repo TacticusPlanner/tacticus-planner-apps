@@ -221,9 +221,9 @@ export function ProgressSection({
                 : t("progress.editMarksHint")}
             </ResponsiveDialogDescription>
           </ResponsiveDialogHeader>
-          {/* The rows' column header sticks to the dialog's top, not under the page's bars; no top
-              padding, or rows show through above the stuck header. */}
-          <ResponsiveDialogBody className="gap-3 px-3 pt-0 [--le-lanes-h:0px] [--le-tabs-h:0px] [--mobile-sticky-top:0px]">
+          {/* The rows' column header sticks to the dialog's top, not under the page's bars: -0.5rem
+              lifts it over the body's top padding, so no row shows above it. */}
+          <ResponsiveDialogBody className="gap-3 [--le-lanes-h:0px] [--le-tabs-h:0px] [--mobile-sticky-top:-0.5rem]">
             {laneIds.map((laneId) => (
               <ProgressLane
                 event={event}
@@ -240,12 +240,10 @@ export function ProgressSection({
                 }
               />
             ))}
-          </ResponsiveDialogBody>
-          {dialog === "whatIf" && whatIf ? (
-            <div className="shrink-0 border-t px-3 py-2">
+            {dialog === "whatIf" && whatIf ? (
               <WhatIfPanel placement="dialog" whatIf={whatIf} />
-            </div>
-          ) : null}
+            ) : null}
+          </ResponsiveDialogBody>
           <ResponsiveDialogFooter>
             <Button
               data-testid="progress-mode-done"

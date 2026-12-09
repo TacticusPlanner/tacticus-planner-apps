@@ -1,19 +1,22 @@
+import { useId } from "react"
 import { useTranslation } from "react-i18next"
-import { ArrowDownUp } from "lucide-react"
-import { Button } from "@workspace/ui/components/button"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@workspace/ui/components/dropdown-menu"
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/select"
+
+import { ToolbarField } from "@/shared/ui"
 
 import { TEAM_SORTS } from "../../../model/legendary-event/teams/team-sort"
 import type { TeamSort } from "../../../model/legendary-event/teams/team-sort"
 
-/** The team cards' sort (feedback Dec 9): a compact menu button naming the current order. */
+/**
+ * The team cards' sort (feedback Dec 9): five exclusive orders, so a labelled Select
+ * (ui-style-guide rule 3).
+ */
 export function TeamSortMenu({
   value,
   onChange,
@@ -22,41 +25,36 @@ export function TeamSortMenu({
   onChange: (sort: TeamSort) => void
 }) {
   const { t } = useTranslation("legendaryEvents")
+  const labelId = useId()
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          aria-label={t("teams.sort.label", {
-            sort: t(`teams.sort.options.${value}`),
-          })}
+    <ToolbarField label={t("teams.sort.title")} labelId={labelId}>
+      <Select
+        onValueChange={(next) => {
+          const sort = TEAM_SORTS.find((entry) => entry === next)
+          if (sort) onChange(sort)
+        }}
+        value={value}
+      >
+        <SelectTrigger
+          aria-labelledby={labelId}
+          className="min-w-36"
           data-testid="team-sort"
           size="sm"
-          variant="ghost"
         >
-          <ArrowDownUp aria-hidden="true" />
-          {t(`teams.sort.options.${value}`)}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuLabel>{t("teams.sort.title")}</DropdownMenuLabel>
-        <DropdownMenuRadioGroup
-          onValueChange={(next) => {
-            const sort = TEAM_SORTS.find((entry) => entry === next)
-            if (sort) onChange(sort)
-          }}
-          value={value}
-        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent position="popper">
           {TEAM_SORTS.map((sort) => (
-            <DropdownMenuRadioItem
+            <SelectItem
               data-testid={`team-sort-${sort}`}
               key={sort}
               value={sort}
             >
               {t(`teams.sort.options.${sort}`)}
-            </DropdownMenuRadioItem>
+            </SelectItem>
           ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        </SelectContent>
+      </Select>
+    </ToolbarField>
   )
 }

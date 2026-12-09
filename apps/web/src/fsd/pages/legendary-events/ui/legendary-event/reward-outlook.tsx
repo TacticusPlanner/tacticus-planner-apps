@@ -41,11 +41,11 @@ export function RewardOutlook({
       className="flex flex-col gap-2 border-t pt-3"
       data-testid="reward-outlook"
     >
-      <h3
-        className="flex items-center gap-1 text-sm font-semibold"
-        id="legendary-event-outlook-title"
-      >
-        <span>
+      <div className="flex items-center gap-1">
+        <h3
+          className="flex items-center gap-1 text-sm font-semibold"
+          id="legendary-event-outlook-title"
+        >
           {compact && goal && goal.step !== "fullyAscended" ? (
             <Trans
               components={{ step: <StepIcon step={goal.step} /> }}
@@ -55,7 +55,7 @@ export function RewardOutlook({
           ) : (
             t("outlook.title")
           )}
-        </span>
+        </h3>
         {/* The compact card keeps "How this is worked out" in an "i" by the heading, out of the
             way of the figures (feedback Dec 9). */}
         {compact && outlook.kind === "ready" ? (
@@ -66,7 +66,7 @@ export function RewardOutlook({
             <ExplanationLines projection={outlook.projection} />
           </InfoPopover>
         ) : null}
-      </h3>
+      </div>
       {outlook.kind === "loading" ? (
         // About the loaded lines' height (three lines and the disclosure, wrapping on a phone),
         // so the card doesn't grow under the content below it (CLS audit 2026-11-15).
