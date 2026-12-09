@@ -124,6 +124,8 @@ export interface LegendaryEventPageViewModel {
   lanes: LaneSelection
   /** Opens the run tab with the lane shown and scrolls its Synced progress grid into view. */
   onJumpToLane: (lane: LegendaryEventLaneId) => void
+  /** Opens Teams with the lane shown and scrolls its Teams section into view. */
+  onOpenTeams: (lane: LegendaryEventLaneId) => void
   /** Opens Plan, scrolled to the Token plan. */
   onViewPlan: () => void
   leaderboard: LeaderboardViewModel

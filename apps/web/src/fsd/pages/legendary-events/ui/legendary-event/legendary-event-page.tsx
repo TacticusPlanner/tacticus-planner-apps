@@ -699,6 +699,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
       onSelectTab: selectTab,
       lanes,
       onJumpToLane: jumpToLane,
+      onOpenTeams: openTeams,
       onViewPlan: viewPlan,
       leaderboard: {
         ...(previewLeaderboardRows ?? leaderboardRows),

@@ -919,8 +919,8 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     // No teams here, so Plan is its empty state and the tour leaves out its steps.
     expect(desktop.map((step) => step.target)).toEqual([
       '[data-testid="legendary-event-tabs"]',
-      '[data-testid="legendary-event-run-status"]',
       '[data-testid="legendary-event-lane-summary"]',
+      '[data-testid="legendary-event-run-status"]',
       '[data-testid="legendary-event-board"]',
       '[data-testid="legendary-event-teams"]',
       '[data-testid="legendary-event-overview-leaderboard"], [data-testid="legendary-event-leaderboard"]',

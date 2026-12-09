@@ -145,6 +145,7 @@
   },
   "notes": {
     "title": "Notes",
+    "info": "À propos des notes",
     "description": "Vos notes personnelles pour cet événement : plans d’équipe, ce qu’il faut tenter à la prochaine manche, tout ce qu’il faut retenir. Vous seul les voyez.",
     "placeholder": "ex. Bêta en dernier ; essayer Calgar au combat 9 d’Alpha à la prochaine manche",
     "count": "{{length}} / {{max}} caractères",
@@ -245,18 +246,43 @@
   },
   "laneSummary": {
     "title": "Résumé des voies",
-    "battles": "{{cleared}}/{{total}} terminées",
+    "percent": "{{percent}} %",
+    "fullyCleared_one": "{{count}} entièrement terminé",
+    "fullyCleared_other": "{{count}} entièrement terminés",
     "open": "Ouvrir la grille de progression de {{lane}}",
     "noLane": "Aucune progression dans cette voie",
     "unavailable": "Données synchronisées indisponibles",
     "objectives": "Objectifs remplis",
     "objectiveCleared": "{{objective}} : {{cleared}} / {{total}} remplis",
+    "objectiveReachable": "{{objective}} : {{cleared}} / {{total}} remplis ou à portée",
     "rosterReaches": "Votre roster peut réussir jusqu'au combat {{battle}}",
+    "mode": {
+      "label": "Afficher",
+      "now": "Maintenant",
+      "potential": "Potentiel du roster",
+      "potentialUnavailable": "Nécessite votre roster synchronisé et les estimations de réussite"
+    },
     "info": {
       "label": "Comment lire le résumé des voies",
       "objectives": "Chaque icône est un objectif de la voie, avec les combats où il est rempli.",
       "badges": "Un × rouge marque un objectif qui exclut quelque chose (par exemple pas d'unités Bolter). ≥ et ≤ marquent un minimum ou un maximum.",
-      "reach": "La dernière ligne indique jusqu'où vont les meilleures équipes de votre roster synchronisé, combats déjà réussis compris."
+      "potential": "Le potentiel du roster ajoute, dans une partie plus claire de chaque barre, les points et objectifs que les meilleures équipes de votre roster synchronisé peuvent encore atteindre."
+    }
+  },
+  "teamsOverview": {
+    "title": "Aperçu des équipes",
+    "open": "Ouvrir les équipes de {{lane}}",
+    "noTeams": "Aucune équipe pour l'instant",
+    "counts": "{{teams}} · {{left}}",
+    "teams_one": "{{count}} équipe",
+    "teams_other": "{{count}} équipes",
+    "stillToClear_zero": "plus rien à réussir",
+    "stillToClear_one": "{{count}} encore à réussir",
+    "stillToClear_other": "{{count}} encore à réussir",
+    "info": {
+      "label": "Comment lire l'aperçu des équipes",
+      "teams": "Les équipes enregistrées de chaque voie, et combien d'entre elles ont encore des points à gagner dans leur profondeur pendant cette manche.",
+      "reach": "La dernière ligne indique jusqu'où vont les meilleures équipes de votre roster synchronisé, en comptant les combats déjà réussis."
     }
   },
   "laneOverview": {

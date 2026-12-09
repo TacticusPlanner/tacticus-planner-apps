@@ -145,6 +145,7 @@
   },
   "notes": {
     "title": "Notes",
+    "info": "About notes",
     "description": "Your own notes for this event: team plans, what to try next run, anything to remember. Only you see them.",
     "placeholder": "e.g. Beta last; try Calgar in Alpha battle 9 next run",
     "count": "{{length}} / {{max}} characters",
@@ -245,17 +246,42 @@
   },
   "laneSummary": {
     "title": "Lane summary",
-    "battles": "{{cleared}}/{{total}} cleared",
+    "percent": "{{percent}}%",
+    "fullyCleared_one": "{{count}} fully cleared",
+    "fullyCleared_other": "{{count}} fully cleared",
     "open": "Open the {{lane}} progress grid",
     "noLane": "No progress in this lane",
     "unavailable": "Synced data unavailable",
     "objectives": "Objectives cleared",
     "objectiveCleared": "{{objective}}: {{cleared}} / {{total}} cleared",
+    "objectiveReachable": "{{objective}}: {{cleared}} / {{total}} cleared or within reach",
     "rosterReaches": "Your roster can clear up to battle {{battle}}",
+    "mode": {
+      "label": "Show",
+      "now": "Now",
+      "potential": "Roster potential",
+      "potentialUnavailable": "Needs your synced roster and clear estimates"
+    },
     "info": {
       "label": "How to read the lane summary",
       "objectives": "Each icon is one of the lane's objectives, with the battles that have it cleared.",
       "badges": "A red × marks an objective that rules something out (for example no Bolter units). ≥ and ≤ mark a minimum or maximum.",
+      "potential": "Roster potential adds, in a lighter part of each bar, the points and objectives your synced roster's best teams can still reach."
+    }
+  },
+  "teamsOverview": {
+    "title": "Teams overview",
+    "open": "Open the {{lane}} teams",
+    "noTeams": "No teams yet",
+    "counts": "{{teams}} · {{left}}",
+    "teams_one": "{{count}} team",
+    "teams_other": "{{count}} teams",
+    "stillToClear_zero": "nothing left to clear",
+    "stillToClear_one": "{{count}} still to clear",
+    "stillToClear_other": "{{count}} still to clear",
+    "info": {
+      "label": "How to read the teams overview",
+      "teams": "Each lane's saved teams, and how many of them still have points to earn within their depth this run.",
       "reach": "The last line is how far your synced roster's best teams can clear, counting battles already cleared."
     }
   },

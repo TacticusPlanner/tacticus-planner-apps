@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { render, screen } from "@testing-library/react"
+import { render, screen } from "@/test/render"
 import userEvent from "@testing-library/user-event"
 import { toast } from "@workspace/ui/lib/toast"
 import { beforeEach, describe, expect, it, vi } from "vitest"
@@ -76,7 +76,12 @@ describe("PlanNotesCard", () => {
   it("shows the stored notes, imported from V1 or saved earlier, with no save controls", () => {
     setup(plan(3, { notes: "Beta last" }))
     expect(input().value).toBe("Beta last")
-    expect(screen.queryByRole("button")).toBeNull()
+    // The only button is the heading's info button; the description sits behind it.
+    expect(
+      screen.getAllByRole("button").map((button) => button.textContent)
+    ).toHaveLength(1)
+    expect(screen.getByRole("button", { name: "notes.info" })).toBeVisible()
+    expect(screen.queryByText("notes.description")).toBeNull()
     expect(screen.queryByTestId("legendary-event-notes-count")).toBeNull()
   })
 
