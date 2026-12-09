@@ -214,7 +214,7 @@ function BattleStrip({
                 <span
                   className={cn(
                     "h-2 flex-1 rounded-xs",
-                    index < tier.cleared ? "bg-(--primary)" : "bg-muted"
+                    index < tier.cleared ? "bg-(--primary)" : "bg-foreground/15"
                   )}
                   key={index}
                 />
@@ -269,7 +269,7 @@ function RangeMeter({
         </div>
         <div
           aria-hidden
-          className="relative h-2 overflow-hidden rounded-full bg-muted"
+          className="relative h-2 overflow-hidden rounded-full bg-foreground/10"
         >
           <span
             className="absolute inset-y-0 left-0 rounded-full bg-(--primary)/30"

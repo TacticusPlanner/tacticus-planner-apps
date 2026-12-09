@@ -687,7 +687,7 @@ export function QuestPage() {
         progress={bundleProgress}
         shardNodes={
           heroRecord
-            ? heroRecord.shardLocations.filter((node) => !node.isMythic).length
+            ? heroRecord.shardLocations.filter((node) => !node.isMythic)
             : null
         }
       />

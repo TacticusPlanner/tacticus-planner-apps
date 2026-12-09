@@ -360,7 +360,12 @@
       "shops_other": "{{formatted}} Shop-Angebote",
       "none": "Keine: nur Quests liefern Splitter.",
       "details": "Wo es sie gibt",
-      "label": "Wo es Splitter von {{hero}} gibt"
+      "label": "Wo es Splitter von {{hero}} gibt",
+      "nodesTitle": "Kampagnenknoten",
+      "shopsTitle": "Shops",
+      "chance": "{{chance}} Chance pro Raid",
+      "chanceEnergy": "{{chance}} Chance pro Raid · etwa {{energy}} Energie pro Splitter",
+      "shopQty": "×{{qty}} für"
     }
   }
 }

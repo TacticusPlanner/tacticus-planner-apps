@@ -360,7 +360,12 @@
       "shops_other": "{{formatted}} ofertas de tienda",
       "none": "Ninguna: solo las misiones dan fragmentos.",
       "details": "Dónde conseguirlos",
-      "label": "Dónde conseguir fragmentos de {{hero}}"
+      "label": "Dónde conseguir fragmentos de {{hero}}",
+      "nodesTitle": "Nodos de campaña",
+      "shopsTitle": "Tiendas",
+      "chance": "{{chance}} de probabilidad por incursión",
+      "chanceEnergy": "{{chance}} de probabilidad por incursión · unas {{energy}} de energía por fragmento",
+      "shopQty": "×{{qty}} por"
     }
   }
 }

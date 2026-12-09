@@ -360,7 +360,12 @@
       "shops_other": "{{formatted}} offres de boutique",
       "none": "Aucune : seules les quêtes en donnent.",
       "details": "Où les obtenir",
-      "label": "Où obtenir des fragments de {{hero}}"
+      "label": "Où obtenir des fragments de {{hero}}",
+      "nodesTitle": "Nœuds de campagne",
+      "shopsTitle": "Boutiques",
+      "chance": "{{chance}} de chance par raid",
+      "chanceEnergy": "{{chance}} de chance par raid · environ {{energy}} d’énergie par fragment",
+      "shopQty": "×{{qty}} pour"
     }
   }
 }

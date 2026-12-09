@@ -1,17 +1,18 @@
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import type { QuestEventStorageModel } from "@workspace/game-catalog"
-import type { Progression, UnitId } from "@workspace/game-domain"
+import type { Progression } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 
 import { CompactProgression } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 import { useUnitShopShardSupply } from "@/entities/goal-farming"
-import { PlannedMaterialDetails } from "@/features/daily-raids"
-import { LockedNodesOf } from "@/features/goal-planning"
+import type { FarmLocation } from "@/entities/goal-farming"
 import { HeroShards, ShardMeaningResult } from "@/features/quest-event"
 import type { ShardMeaning } from "@/features/quest-event"
 import { RewardText, useEventRewardFormat } from "@/widgets/event-rewards"
+
+import { QuestShardSources } from "./quest-shard-sources"
 
 type QuestBundle = NonNullable<QuestEventStorageModel["bundle"]>
 
@@ -47,7 +48,7 @@ export function QuestBundleCard({
   progress?: QuestBundleProgress | null
   /** The hero's campaign (and campaign event) nodes that drop regular shards; null while the
    *  catalog loads. */
-  shardNodes?: number | null
+  shardNodes?: readonly FarmLocation[] | null
 }) {
   const { t, i18n } = useTranslation("quest")
   const format = useEventRewardFormat()
@@ -177,16 +178,14 @@ function BundleSources({
 }: {
   heroId: string
   heroName: string
-  nodes: number
+  nodes: readonly FarmLocation[]
 }) {
   const { t, i18n } = useTranslation("quest")
   const number = numberFormat(i18n.language)
   const { offers } = useUnitShopShardSupply(heroId)
   if (!offers) return null
-  const sources = {
-    nodes,
-    shops: offers.filter((offer) => !offer.isMythic).length,
-  }
+  const shopOffers = offers.filter((offer) => !offer.isMythic)
+  const sources = { nodes: nodes.length, shops: shopOffers.length }
   const parts = [
     sources.nodes > 0
       ? t("bundle.sources.nodes", {
@@ -212,11 +211,10 @@ function BundleSources({
       ) : (
         <p className="flex flex-wrap items-center gap-x-2 text-sm">
           <span className="tabular-nums">{parts.join(" · ")}</span>
-          <PlannedMaterialDetails
-            LockedNodes={LockedNodesOf}
+          <QuestShardSources
             label={label}
-            projectId={null}
-            resourceId={`shard:${heroId}`}
+            nodes={nodes}
+            offers={shopOffers}
             trigger={
               <Button
                 className="h-auto p-0"
@@ -227,7 +225,6 @@ function BundleSources({
                 {t("bundle.sources.details")}
               </Button>
             }
-            visual={{ kind: "shard", unitId: heroId as UnitId }}
           />
         </p>
       )}

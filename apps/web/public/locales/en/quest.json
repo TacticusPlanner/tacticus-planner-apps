@@ -360,7 +360,12 @@
       "shops_other": "{{formatted}} shop offers",
       "none": "None: quests are the only source.",
       "details": "Where to get them",
-      "label": "Where to get {{hero}} shards"
+      "label": "Where to get {{hero}} shards",
+      "nodesTitle": "Campaign nodes",
+      "shopsTitle": "Shops",
+      "chance": "{{chance}} chance per raid",
+      "chanceEnergy": "{{chance}} chance per raid · about {{energy}} energy per shard",
+      "shopQty": "×{{qty}} for"
     }
   }
 }

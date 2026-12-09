@@ -1,4 +1,3 @@
-import type { ReactElement } from "react"
 import { useTranslation } from "react-i18next"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Pressable } from "@workspace/ui/components/pressable"
@@ -27,7 +26,6 @@ export function PlannedMaterialDetails({
   LockedNodes,
   plan,
   size = "icon-lg",
-  trigger,
 }: {
   projectId: string | null
   resourceId: string
@@ -36,8 +34,6 @@ export function PlannedMaterialDetails({
   LockedNodes?: MaterialDetailsSource["LockedNodes"]
   plan?: MaterialPlanEstimate | null
   size?: "icon-lg" | "icon-2xl"
-  /** Replaces the icon trigger, e.g. a text button (Quest Bundle card's shard sources). */
-  trigger?: ReactElement
 }) {
   return (
     <DetailsOverlay
@@ -45,14 +41,12 @@ export function PlannedMaterialDetails({
       title={label}
       tooltip={label}
       trigger={
-        trigger ?? (
-          <Pressable
-            aria-label={label}
-            className="shrink-0 rounded-sm border-0 bg-transparent p-0"
-          >
-            <ResourceIcon label={label} size={size} visual={visual} />
-          </Pressable>
-        )
+        <Pressable
+          aria-label={label}
+          className="shrink-0 rounded-sm border-0 bg-transparent p-0"
+        >
+          <ResourceIcon label={label} size={size} visual={visual} />
+        </Pressable>
       }
     >
       <PlannedMaterialDetailsBody
