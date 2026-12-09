@@ -9,24 +9,30 @@
  *   then the name with the ability levels under it. The board's columns are at least 8rem wide so
  *   the name keeps ~7 characters; the full name is in the details. The classes in
  *   `event-unit-chip.tsx` spell it out, as Tailwind needs.
+ * - `card`: a team card member, five to a row (feedback Dec 9): the portrait with the rank icon on
+ *   its corner, then the name and the ability levels under it, centred, on the rank colour.
  */
 export type EventUnitChipLayout =
-  { kind: "row" } | { kind: "stack" } | { kind: "tile" }
+  { kind: "row" } | { kind: "stack" } | { kind: "tile" } | { kind: "card" }
 
 /**
  * The layout for a place:
  * - the Event board's unit table (chips filling a column) shows tiles;
- * - chips sizing to their content (team cards, token cards) are always a row, as they grow to fit
+ * - chips sizing to their content (token cards) are always a row, as they grow to fit
  *   the name, up to their 10rem cap;
- * - a chip without its name (the team picker, whose tile names the unit) stacks.
+ * - a chip without its name (the team picker, whose tile names the unit) stacks;
+ * - a team card's members are cards, with or without the name.
  */
 export function eventUnitChipLayout({
   fill,
   showName,
+  card = false,
 }: {
   fill: boolean
   showName: boolean
+  card?: boolean
 }): EventUnitChipLayout {
+  if (card) return { kind: "card" }
   if (!showName) return { kind: "stack" }
   return fill ? { kind: "tile" } : { kind: "row" }
 }

@@ -280,24 +280,6 @@ export function buildTeamsSectionState({
   }
 }
 
-/** Move up / Move down availability on mobile: hidden at the ends. */
-export function moveTargets(
-  ids: readonly string[],
-  id: string
-): { up: string[] | null; down: string[] | null } {
-  const index = ids.indexOf(id)
-  // Null past either end (and for an id not in the list).
-  const swap = (other: number) => {
-    const otherId = ids[other]
-    if (index < 0 || otherId === undefined) return null
-    const next = [...ids]
-    next[index] = otherId
-    next[other] = id
-    return next
-  }
-  return { up: swap(index - 1), down: swap(index + 1) }
-}
-
 /** The editor picker's Goals Preview for one lane (Stage 6): the page's switch value, the preview
  *  roster when one exists, and the lane's estimated clears on it. */
 export function pickerGoalsPreview(

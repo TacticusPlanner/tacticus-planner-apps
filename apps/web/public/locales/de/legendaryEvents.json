@@ -101,7 +101,8 @@
         "currency": "<currency/> Der Durchlauf bringt {{earned}}; nach dem Öffnen der Truhen bleiben {{left}} übrig.",
         "goals_one": "Rechnet mit deinem synchronisierten Kader. Mit erledigtem Ziel in {{project}}:",
         "goals_other": "Rechnet mit deinem synchronisierten Kader. Mit den {{count}} erledigten Zielen in {{project}}:"
-      }
+      },
+      "nowAndEnd": "Jetzt → {{end}}"
     },
     "open": "Durchlaufstatus öffnen",
     "blackstone": "Schwarzstein",
@@ -158,7 +159,8 @@
       "error": "Deine Notizen konnten nicht gespeichert werden. Versuche es erneut."
     },
     "saved": "Gespeichert",
-    "notSaved": "Nicht gespeichert. Tippe weiter oder verlasse das Feld, um es erneut zu versuchen."
+    "notSaved": "Nicht gespeichert. Tippe weiter oder verlasse das Feld, um es erneut zu versuchen.",
+    "goToPlan": "Zum Plan"
   },
   "outlook": {
     "title": "Belohnungsaussicht",
@@ -215,7 +217,8 @@
     },
     "leaderboards": "Bestenlisten",
     "laneLabel": "Bahn",
-    "lanesLabel": "Bahnen"
+    "lanesLabel": "Bahnen",
+    "allLanes": "Alle"
   },
   "battleInfo": {
     "open": "Kampfinfo: {{lane}} Kampf {{battle}}",
@@ -238,10 +241,6 @@
     "noUnits": "Keine Einheiten",
     "keysHint": "Mit den Pfeiltasten zwischen den Einheiten wechseln.",
     "locked": "Gesperrt",
-    "units": "Einheiten",
-    "unitsNone": "Einklappen",
-    "unitsBest": "Beste {{count}}",
-    "unitsAll": "Ausklappen",
     "swipeHint_one": "Seitlich wischen für das {{count}} Ziel",
     "swipeHint_other": "Seitlich wischen für alle {{count}} Ziele",
     "howToRead": "So liest du das Board",
@@ -253,7 +252,11 @@
     "hiddenUnits_one": "{{count}} weitere Einheit anzeigen",
     "hiddenUnits_other": "{{count}} weitere Einheiten anzeigen",
     "createTeam_one": "Team für {{count}} Ziel",
-    "createTeam_other": "Team für {{count}} Ziele"
+    "createTeam_other": "Team für {{count}} Ziele",
+    "expand": "Ausklappen",
+    "collapse": "Einklappen",
+    "showAll": "Alle zeigen",
+    "showBest": "Beste {{count}} zeigen"
   },
   "laneSummary": {
     "title": "Lane-Zusammenfassung",
@@ -324,7 +327,6 @@
   },
   "laneOverview": {
     "labelWithRule": "{{lane}} · {{rule}}",
-    "killPoints": "{{points}} Kill-Punkte pro Kampf",
     "battles": "{{count}} Kämpfe",
     "objectives": "Ziele",
     "howPoints": {
@@ -350,7 +352,10 @@
         "out": "Außer Reichweite"
       },
       "showBattles": "Kaderpotenzial: alle Kämpfe zeigen",
-      "rowsLabel": "Zeilen: {{objectives}}"
+      "rowsLabel": "Zeilen: {{objectives}}",
+      "link": "Roster-Potenzial: bis Kampf {{battle}}",
+      "linkCantWin": "Roster-Potenzial: Kampf 1 nicht schaffbar",
+      "pointsLeft": "{{points}} von {{total}} offenen Punkten"
     },
     "viewBattles_one": "{{lane}}: Kampfinfo für seinen {{count}} Kampf öffnen",
     "viewBattles_other": "{{lane}}: Kampfinfo für seine {{count}} Kämpfe öffnen"
@@ -406,7 +411,13 @@
     "remainingPoints": "Verbleibende Punkte",
     "perBattlePoints": "Punkte pro Kampf",
     "showAll": "Alle {{count}} anzeigen",
-    "progression": "Fortschritt"
+    "progression": "Fortschritt",
+    "rankInfo": {
+      "label": "Wie die Rangliste sortiert ist",
+      "lane": "Einheiten sind nach den Punkten sortiert, die sie in dieser Bahn noch holen können (Verbleibend oder Pro Kampf), dann nach der Zahl erfüllter Ziele, dann nach Name.",
+      "crossLane": "Einheiten sind nach ihren Punkten über die gezeigten Bahnen summiert sortiert (Verbleibend oder Pro Kampf), dann nach Name.",
+      "notInvestment": "Die meisten Punkte heißen nicht, dass sich die Einheit am meisten lohnt: Punkte zählen nur die erfüllten Ziele, nicht wie stark sie ist oder wie weit sie kommt. Prüfe ihre geschätzten Kämpfe und deine Teams, bevor du investierst."
+    }
   },
   "progress": {
     "title": "Synchronisierter Fortschritt",
@@ -431,7 +442,9 @@
     "clearedFirst": "Kampf 1 geschafft",
     "clearedLeading": "Kämpfe 1–{{last}} geschafft",
     "showCleared": "Anzeigen",
-    "hideCleared": "Ausblenden"
+    "hideCleared": "Ausblenden",
+    "editMarksHint": "Markiere Kämpfe als Vielleicht schaffen oder Hier stoppen; der Token-Plan folgt deinen Markierungen.",
+    "done": "Fertig"
   },
   "whatIf": {
     "toggle": "Was wäre, wenn",
@@ -444,7 +457,8 @@
     "change": "{{from}} → {{to}}",
     "up": "+{{value}}",
     "down": "−{{value}}",
-    "cell": "Was wäre, wenn: {{objective}} in Kampf {{battle}} schaffen"
+    "cell": "Was wäre, wenn: {{objective}} in Kampf {{battle}} schaffen",
+    "dialogHint": "Hake die Kämpfe ab, die du schaffen willst, um zu sehen, was sie bringen. Nichts wird gespeichert."
   },
   "battles": {
     "loading": "Kämpfe werden geladen…",
@@ -471,7 +485,8 @@
     },
     "map": {
       "alt": "Karte von {{lane}} Kampf {{number}}"
-    }
+    },
+    "killPoints": "{{points}} Kill-Punkte pro Kampf"
   },
   "annotations": {
     "maybeClear": "Vielleicht schaffbar",
@@ -512,8 +527,6 @@
       "unavailable": "Stärkedaten nicht verfügbar",
       "noRoster": "Synchronisiere deinen Kader, um die Team-Stärke zu sehen"
     },
-    "notCovered": "Von den aktuellen Mitgliedern nicht abgedeckt",
-    "dragHandle": "{{name}} zum Umsortieren ziehen",
     "depth": {
       "label": "Kampftiefe",
       "set": "Tiefe festlegen",
@@ -526,8 +539,6 @@
       "label": "Aktionen für {{name}}",
       "edit": "Bearbeiten",
       "delete": "Löschen",
-      "moveUp": "Nach oben",
-      "moveDown": "Nach unten",
       "editDepth": "Kampftiefe bearbeiten",
       "closeDepth": "Kampftiefe ausblenden"
     },
@@ -616,13 +627,26 @@
       },
       "manual": "Von dir gesetzte Tiefe",
       "toneManual": "Von dir gesetzt",
-      "toneRoom": "Mit Reserve"
+      "toneRoom": "Mit Reserve",
+      "range": "1–{{depth}}",
+      "unsetShort": "Keine Tiefe",
+      "cannotClearShort": "Nicht schaffbar"
     },
     "editDepth": "Tiefe bearbeiten",
     "details": "Details",
     "objectives": "Ziele",
     "objectiveUncovered": "{{objective}}: kein Teammitglied deckt es ab",
-    "uncovered": "Deckt nicht ab: {{objectives}}"
+    "uncovered": "Deckt nicht ab: {{objectives}}",
+    "sort": {
+      "title": "Sortieren",
+      "options": {
+        "run": "Lauf-Reihenfolge",
+        "points": "Meiste Punkte",
+        "depth": "Weitester Kampf",
+        "objectives": "Meiste Ziele",
+        "weakest": "Schwächste zuerst"
+      }
+    }
   },
   "objective": {
     "minHits_one": "Mind. {{count}} Treffer",

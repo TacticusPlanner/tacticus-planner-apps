@@ -101,7 +101,8 @@
         "currency": "<currency/> The run earns {{earned}}; {{left}} are left after opening the chests.",
         "goals_one": "Counts your synced roster. With the goal in {{project}} done:",
         "goals_other": "Counts your synced roster. With the {{count}} goals in {{project}} done:"
-      }
+      },
+      "nowAndEnd": "Now → {{end}}"
     },
     "open": "Open run status",
     "blackstone": "Blackstone",
@@ -158,7 +159,8 @@
       "error": "Your notes could not be saved. Try again."
     },
     "saved": "Saved",
-    "notSaved": "Not saved. Keep typing or leave the box to try again."
+    "notSaved": "Not saved. Keep typing or leave the box to try again.",
+    "goToPlan": "Go to Plan"
   },
   "outlook": {
     "title": "Reward outlook",
@@ -215,7 +217,8 @@
     },
     "leaderboards": "Leaderboards",
     "laneLabel": "Lane",
-    "lanesLabel": "Lanes"
+    "lanesLabel": "Lanes",
+    "allLanes": "All"
   },
   "battleInfo": {
     "open": "Battle info: {{lane}} battle {{battle}}",
@@ -238,10 +241,6 @@
     "noUnits": "No units",
     "keysHint": "Use the arrow keys to move between units.",
     "locked": "Locked",
-    "units": "Units",
-    "unitsNone": "Collapse",
-    "unitsBest": "Best {{count}}",
-    "unitsAll": "Expand",
     "swipeHint_one": "Swipe sideways for the {{count}} objective",
     "swipeHint_other": "Swipe sideways for all {{count}} objectives",
     "howToRead": "How to read the board",
@@ -253,7 +252,11 @@
     "hiddenUnits_one": "{{count}} more unit, show it",
     "hiddenUnits_other": "{{count}} more units, show them",
     "createTeam_one": "Team for {{count}} objective",
-    "createTeam_other": "Team for {{count}} objectives"
+    "createTeam_other": "Team for {{count}} objectives",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "showAll": "Show all",
+    "showBest": "Show best {{count}}"
   },
   "laneSummary": {
     "title": "Lane summary",
@@ -324,7 +327,6 @@
   },
   "laneOverview": {
     "labelWithRule": "{{lane}} · {{rule}}",
-    "killPoints": "{{points}} kill points per battle",
     "battles": "{{count}} battles",
     "objectives": "Objectives",
     "howPoints": {
@@ -350,7 +352,10 @@
         "out": "Out of reach"
       },
       "showBattles": "Roster potential: show every battle",
-      "rowsLabel": "Rows: {{objectives}}"
+      "rowsLabel": "Rows: {{objectives}}",
+      "link": "Roster potential: up to battle {{battle}}",
+      "linkCantWin": "Roster potential: can't win battle 1",
+      "pointsLeft": "{{points}} of {{total}} points left"
     },
     "viewBattles_one": "{{lane}}: open the battle info for its {{count}} battle",
     "viewBattles_other": "{{lane}}: open the battle info for its {{count}} battles"
@@ -406,7 +411,13 @@
     "remainingPoints": "Remaining points",
     "perBattlePoints": "Points per battle",
     "showAll": "Show all {{count}}",
-    "progression": "Progression"
+    "progression": "Progression",
+    "rankInfo": {
+      "label": "How the leaderboard is ranked",
+      "lane": "Units are ranked by the points they can still earn in this lane (Remaining, or Per battle), then by how many objectives they meet, then by name.",
+      "crossLane": "Units are ranked by their points summed over the shown lanes (Remaining, or Per battle), then by name.",
+      "notInvestment": "Most points doesn't mean the best unit to invest in: points only count the objectives a unit meets, not how strong it is or how far it can clear. Check its estimated clears and your teams before investing."
+    }
   },
   "progress": {
     "title": "Synced progress",
@@ -431,7 +442,9 @@
     "clearedFirst": "Battle 1 cleared",
     "clearedLeading": "Battles 1–{{last}} cleared",
     "showCleared": "Show",
-    "hideCleared": "Hide"
+    "hideCleared": "Hide",
+    "editMarksHint": "Mark battles Maybe clear or Stop here; the token plan follows your marks.",
+    "done": "Done"
   },
   "whatIf": {
     "toggle": "What if",
@@ -444,7 +457,8 @@
     "change": "{{from}} → {{to}}",
     "up": "+{{value}}",
     "down": "−{{value}}",
-    "cell": "What if: clear {{objective}} in battle {{battle}}"
+    "cell": "What if: clear {{objective}} in battle {{battle}}",
+    "dialogHint": "Tick the battles you expect to clear to see what they add. Nothing is saved."
   },
   "battles": {
     "loading": "Loading battles…",
@@ -471,7 +485,8 @@
     },
     "map": {
       "alt": "Map of {{lane}} battle {{number}}"
-    }
+    },
+    "killPoints": "{{points}} kill points per battle"
   },
   "annotations": {
     "maybeClear": "Maybe clear",
@@ -512,8 +527,6 @@
       "unavailable": "Power data unavailable",
       "noRoster": "Sync your roster to see team power"
     },
-    "notCovered": "Not covered by the current members",
-    "dragHandle": "Drag to reorder {{name}}",
     "depth": {
       "label": "Clear depth",
       "set": "Set depth",
@@ -526,8 +539,6 @@
       "label": "Actions for {{name}}",
       "edit": "Edit",
       "delete": "Delete",
-      "moveUp": "Move up",
-      "moveDown": "Move down",
       "editDepth": "Edit clear depth",
       "closeDepth": "Hide clear depth"
     },
@@ -616,13 +627,26 @@
       },
       "manual": "Depth set by you",
       "toneManual": "Set by you",
-      "toneRoom": "Room to spare"
+      "toneRoom": "Room to spare",
+      "range": "1–{{depth}}",
+      "unsetShort": "No depth",
+      "cannotClearShort": "Can't clear"
     },
     "editDepth": "Edit clear depth",
     "details": "Details",
     "objectives": "Objectives",
     "objectiveUncovered": "{{objective}}: no team member covers it",
-    "uncovered": "Doesn't cover: {{objectives}}"
+    "uncovered": "Doesn't cover: {{objectives}}",
+    "sort": {
+      "title": "Sort",
+      "options": {
+        "run": "Run order",
+        "points": "Most points",
+        "depth": "Deepest battle",
+        "objectives": "Most objectives",
+        "weakest": "Weakest first"
+      }
+    }
   },
   "objective": {
     "minHits_one": "Min {{count}} hit",

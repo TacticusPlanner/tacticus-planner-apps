@@ -4,6 +4,17 @@ import { useTranslation } from "react-i18next"
 import { Card, CardContent, CardHeader } from "@workspace/ui/components/card"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Switch } from "@workspace/ui/components/switch"
+import { Button } from "@workspace/ui/components/button"
+import { FlaskConical, Pencil } from "lucide-react"
+
+import {
+  ResponsiveDialog,
+  ResponsiveDialogBody,
+  ResponsiveDialogDescription,
+  ResponsiveDialogFooter,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+} from "@/shared/ui"
 import { cn } from "@workspace/ui/lib/utils"
 
 import type {
@@ -46,8 +57,9 @@ const LANE_GRID: Record<number, string> = {
  * the maximum, then the battles × objectives grid read from the last sync.
  * `layout` picks the desktop grid or the mobile compact rows. With editable `marks` (signed in, plan
  * loaded) not-cleared cells and incomplete rows carry Maybe clear / Stop here marks, and the marks
- * legend opens from an info button beside the heading. On the mobile rows the marks wait behind an Edit marks
- * switch (off on open), so scrolling past the grid can't open a mark menu.
+ * legend opens from an info button beside the heading. On the mobile rows the page's grid is
+ * read-only: What if and Edit marks are buttons that open the grid full screen in that mode, with
+ * Done to close it (feedback Dec 9), so scrolling past the grid can't open a mark menu.
  */
 export function ProgressSection({
   event,
@@ -69,18 +81,33 @@ export function ProgressSection({
   whatIf?: WhatIfViewModel
 }) {
   const { t } = useTranslation("legendaryEvents")
-  const switchId = useId()
   const whatIfSwitchId = useId()
-  const [editing, setEditing] = useState(false)
   const [whatIfOn, setWhatIfOn] = useState(false)
-  const whatIfShown = whatIf !== undefined && whatIfOn
+  // Phones: the full-screen mode open over the read-only grid, if any.
+  // The mode outlives the open state, so the sheet keeps its title and content while it slides out.
+  const [mode, setMode] = useState<"whatIf" | "marks">("whatIf")
+  const [open, setOpen] = useState(false)
+  const openSheet = (next: "whatIf" | "marks") => {
+    setMode(next)
+    setOpen(true)
+  }
+  const phone = layout === "rows"
+  const whatIfShown = whatIf !== undefined && whatIfOn && !phone
   const editable = marks?.editable === true && !whatIfShown
-  const needsToggle = marks?.editable === true && layout === "rows"
-  const laneMarksOn = editable && (layout !== "rows" || editing)
   const changeWhatIf = (on: boolean) => {
     setWhatIfOn(on)
     // Leaving what-if drops the ticks: nothing of it is kept.
     if (!on) whatIf?.onReset()
+  }
+  const closeDialog = () => {
+    if (mode === "whatIf") whatIf?.onReset()
+    setOpen(false)
+  }
+  // Leaving the phone layout (a tablet turning) unmounts the sheet: What if carries on with the
+  // desktop switch on, so its ticks stay in view rather than hidden until it is next turned on.
+  if (open && !phone) {
+    setOpen(false)
+    if (mode === "whatIf") setWhatIfOn(true)
   }
   return (
     <section
@@ -104,36 +131,47 @@ export function ProgressSection({
             {editable ? <MarksLegend /> : null}
           </EstimatesDisclaimer>
         </span>
-        <div className="flex flex-wrap items-center gap-4">
-          {whatIf ? (
-            <label
-              className="flex min-h-10 items-center gap-2 text-sm"
-              htmlFor={whatIfSwitchId}
-            >
-              {t("whatIf.toggle")}
-              <Switch
-                checked={whatIfOn}
-                data-testid="progress-what-if-toggle"
-                id={whatIfSwitchId}
-                onCheckedChange={changeWhatIf}
-              />
-            </label>
-          ) : null}
-          {needsToggle && !whatIfShown ? (
-            <label
-              className="flex min-h-10 items-center gap-2 text-sm"
-              htmlFor={switchId}
-            >
-              {t("progress.editMarks")}
-              <Switch
-                checked={editing}
-                data-testid="progress-edit-toggle"
-                id={switchId}
-                onCheckedChange={setEditing}
-              />
-            </label>
-          ) : null}
-        </div>
+        {/* Only once the grid has loaded: a tap before then would open the sheet later on its
+            own. */}
+        {phone && progressGrid.kind === "ready" ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {whatIf ? (
+              <Button
+                onClick={() => openSheet("whatIf")}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                <FlaskConical aria-hidden="true" />
+                {t("whatIf.toggle")}
+              </Button>
+            ) : null}
+            {marks?.editable ? (
+              <Button
+                onClick={() => openSheet("marks")}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                <Pencil aria-hidden="true" />
+                {t("progress.editMarks")}
+              </Button>
+            ) : null}
+          </div>
+        ) : whatIf && !phone ? (
+          <label
+            className="flex min-h-10 items-center gap-2 text-sm"
+            htmlFor={whatIfSwitchId}
+          >
+            {t("whatIf.toggle")}
+            <Switch
+              checked={whatIfOn}
+              data-testid="progress-what-if-toggle"
+              id={whatIfSwitchId}
+              onCheckedChange={changeWhatIf}
+            />
+          </label>
+        ) : null}
       </div>
       {laneSelector}
       {/* The same "How points work" as the Teams tab (audit X2). */}
@@ -165,7 +203,7 @@ export function ProgressSection({
                 key={laneId}
                 laneId={laneId}
                 layout={layout}
-                editing={laneMarksOn}
+                editing={editable && !phone}
                 marks={editable ? marks : undefined}
                 progress={progressGrid.lanes[laneId]}
                 whatIf={whatIfShown ? laneWhatIf(whatIf, laneId) : undefined}
@@ -175,6 +213,60 @@ export function ProgressSection({
         </div>
       )}
       {whatIfShown ? <WhatIfPanel whatIf={whatIf} /> : null}
+      {/* Mounted while open whatever the grid's state, so a refetch shows a skeleton in the
+          sheet rather than closing it (and keeping the ticks) or reopening it later. */}
+      {phone ? (
+        <ResponsiveDialog
+          onOpenChange={(open) => {
+            if (!open) closeDialog()
+          }}
+          open={open}
+        >
+          <ResponsiveDialogHeader>
+            <ResponsiveDialogTitle>
+              {mode === "whatIf" ? t("whatIf.toggle") : t("progress.editMarks")}
+            </ResponsiveDialogTitle>
+            <ResponsiveDialogDescription>
+              {mode === "whatIf"
+                ? t("whatIf.dialogHint")
+                : t("progress.editMarksHint")}
+            </ResponsiveDialogDescription>
+          </ResponsiveDialogHeader>
+          {/* The rows' column header sticks to the dialog's top, not under the page's bars: -0.5rem
+              lifts it over the body's top padding, so no row shows above it. */}
+          <ResponsiveDialogBody className="gap-3 [--le-lanes-h:0px] [--le-tabs-h:0px] [--mobile-sticky-top:-0.5rem]">
+            {progressGrid.kind === "ready" ? null : (
+              <Skeleton className="h-64 w-full rounded-xl" />
+            )}
+            {progressGrid.kind !== "ready"
+              ? null
+              : laneIds.map((laneId) => (
+                  <ProgressLane
+                    event={event}
+                    key={laneId}
+                    laneId={laneId}
+                    layout={layout}
+                    editing={mode === "marks"}
+                    marks={mode === "marks" ? marks : undefined}
+                    progress={progressGrid.lanes[laneId]}
+                    whatIf={
+                      mode === "whatIf" && whatIf
+                        ? laneWhatIf(whatIf, laneId)
+                        : undefined
+                    }
+                  />
+                ))}
+            {mode === "whatIf" && whatIf ? (
+              <WhatIfPanel placement="dialog" whatIf={whatIf} />
+            ) : null}
+          </ResponsiveDialogBody>
+          <ResponsiveDialogFooter>
+            <Button onClick={closeDialog} type="button">
+              {t("progress.done")}
+            </Button>
+          </ResponsiveDialogFooter>
+        </ResponsiveDialog>
+      ) : null}
     </section>
   )
 }

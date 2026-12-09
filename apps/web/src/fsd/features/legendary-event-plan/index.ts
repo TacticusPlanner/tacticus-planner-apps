@@ -17,8 +17,18 @@ export { TeamEditorDialog } from "./ui/team-editor-dialog"
 export { ClearDepthField } from "./ui/clear-depth-field"
 export { editStartsFromEstimate } from "./model/clear-depth-display"
 export { TeamSuggestionsDialog } from "./ui/team-suggestions-dialog"
-export { useTeamSuggestionCount } from "./model/use-team-suggestions"
-export type { TeamSuggestionsSource } from "./model/team-suggestions-state"
+export {
+  MAX_SUGGESTIONS_SHOWN,
+  useTeamSuggestionCount,
+} from "./model/use-team-suggestions"
+export {
+  buildTeamSuggestionsState,
+  DEFAULT_SUGGESTION_TOGGLES,
+} from "./model/team-suggestions-state"
+export type {
+  TeamSuggestionsSource,
+  TeamSuggestionsState,
+} from "./model/team-suggestions-state"
 export { useAnnotations } from "./model/use-annotations"
 export { AnnotationMenu } from "./ui/annotation-menu"
 export { BattleAnnotationMenu } from "./ui/battle-annotation-menu"

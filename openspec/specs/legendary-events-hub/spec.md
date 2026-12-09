@@ -133,8 +133,8 @@ Every hub row (active, upcoming, not announced and archived) SHALL show, below i
 - **Overview** shows the Teams overview (see "The Overview tab summarises the event"), the lane summary, the plan notes, then the Run status card.
 - **Teams** shows the Event board (see "The Teams tab shows an Event board of the shown lanes").
 - **Progress** shows the shown lanes' Synced progress grids (see `legendary-event-synced-progress`).
-- **Leaderboards** shows one Eligibility leaderboard (specified in `legendary-event-eligibility`): the cross-lane leaderboard over the shown lanes when two or three are shown, and the lane's own leaderboard (with its objective icons and estimated clears) when one is.
-- **Plan** shows, in order, the collapsible Run forecast (see `legendary-event-run-forecast`), every lane's Upgrade impact section, each naming its lane (see `legendary-event-upgrade-impact`), and the Token plan, open by default (see `legendary-event-token-plan`). While the event has no teams Plan SHALL instead show one empty state ("No teams yet"): where the action row offers Plan this event it says to plan the event and repeats no action; elsewhere (archived, or the plan unavailable) it reads "No teams were planned for this event." Plan shows no lane selection and no Battles section: a battle's details open in the battle info dialog (see `legendary-event-battle-preview`).
+- **Leaderboards** shows one Eligibility leaderboard (specified in `legendary-event-eligibility`): the cross-lane leaderboard over the shown lanes when two or three are shown, and the lane's own leaderboard (with its objective icons and estimated clears) when one is. On a phone the Leaderboards tab's lane picker SHALL add an **All** choice after Gamma that shows the cross-lane leaderboard over all three lanes; it is not remembered and does not change the other tabs' lane.
+- **Plan** shows, in order, the plan notes (the same notes as Overview's, when the plan is available), the collapsible Run forecast (see `legendary-event-run-forecast`), every lane's Upgrade impact section, each naming its lane (see `legendary-event-upgrade-impact`), and the Token plan, open by default (see `legendary-event-token-plan`). While the event has no teams Plan SHALL show, under the notes, one empty state ("No teams yet"): where the action row offers Plan this event it says to plan the event and repeats no action; elsewhere (archived, or the plan unavailable) it reads "No teams were planned for this event." Plan shows no lane selection and no Battles section: a battle's details open in the battle info dialog (see `legendary-event-battle-preview`).
 - **The run tab** shows, in order, the Next token card with the tokens up next (see `legendary-event-token-plan`), a one-line **run status** (tokens and points from the last sync, the Inputs button and a "Run status" button that selects Overview, where the full card is) and the Last run card (see `legendary-event-run-history`). Each figure has one home: the full Run status card shows only on Overview.
 
 The Teams, Progress and Leaderboards tabs' lane blocks (the Event board's columns, the progress grids and the leaderboard) SHALL follow one **lane selection** for the page, remembered per browser and shown above the blocks: on desktop a segmented control with a toggle per lane, pressed (with a check) while it shows, shows one, two or all three lanes (all three by default; pressing the last shown lane leaves it shown), and below 768px an Alpha / Beta / Gamma segmented single choice shows one lane at a time (the first selected lane).
@@ -160,13 +160,13 @@ The selected tab SHALL be the last path segment of the event page (`/legendary-e
 
 - **GIVEN** the event has a team
 - **WHEN** the user selects Plan with only Beta shown on the other tabs
-- **THEN** the page shows no lane selection, the Run forecast, Alpha's, Beta's and Gamma's Upgrade impact, then the Token plan, and no Battles section
+- **THEN** the page shows no lane selection, the plan notes, the Run forecast, Alpha's, Beta's and Gamma's Upgrade impact, then the Token plan, and no Battles section
 
 #### Scenario: Plan without teams
 
 - **GIVEN** the event has no teams
 - **WHEN** the user selects Plan
-- **THEN** Plan shows only the "No plan yet" empty state, whose **Plan this event** button opens the plan wizard, and Plan this event stays in the action row above the tabs
+- **THEN** Plan shows the plan notes and the "No plan yet" empty state, whose **Plan this event** button opens the plan wizard, and Plan this event stays in the action row above the tabs
 
 #### Scenario: Shown lanes carry over between tabs and visits
 
@@ -178,6 +178,12 @@ The selected tab SHALL be the last path segment of the event page (`/legendary-e
 
 - **WHEN** the page renders below 768px
 - **THEN** each lane block shows one lane, picked with Alpha, Beta, Gamma, and picking Beta shows Beta's blocks on every tab
+
+#### Scenario: All lanes on the phone Leaderboards
+
+- **GIVEN** the page renders below 768px with Beta picked
+- **WHEN** the user selects Leaderboards and picks All
+- **THEN** the cross-lane leaderboard over Alpha, Beta and Gamma shows, and the Teams tab still shows Beta
 
 #### Scenario: Mobile keeps the strip in reach
 
@@ -209,7 +215,7 @@ The selected tab SHALL be the last path segment of the event page (`/legendary-e
 
 ### Requirement: Run status is read from the synced progress chunk
 
-The Run status section SHALL show, from the synced `lre-progress` entry whose `id` equals the event id: "Event N of 3" from `currentEventRun` (omitted when null); tokens `current/max` with "next token in …", counted down from the instant the chunk was observed plus `nextTokenInSeconds` and read as "next token ready" once that instant has passed (omitted when the bucket is null or full); `currentPoints`; `currentCurrency`, labelled as currency in hand ("120 currency in hand"); claimed chests as `currentClaimedChestIndex` (read as a count of chests opened, and -1 when the API omits the field, which reads as 0), capped at the chests the shards account for while the event unit is not in the synced roster (the same count the Reward outlook uses); `currentShards`; and the next points milestone: the first entry of the event's own `rewards.pointsMilestones` (from its `lres` record) whose `cumulativePoints` exceeds `currentPoints`, as "Milestone M · N points to go · +E currency", or "No milestones left" when no such entry exists or the event's record is unavailable. It SHALL show the run timing from the lifecycle. It SHALL NOT show when the player data was last synced, and SHALL NOT offer its own sync control. Rows and figures SHALL be labelled by icons rather than words, each icon carrying its word as alt text: points, chests, shards, blackstone and the event's currency, whose icon is the featured faction's Hero Release currency from the datamine (Adeptus Astartes uses its requisition icon; a generic coin when the faction has none). A star target ("4 stars") SHALL show as the shared compact progression icon. The end-of-run column SHALL fit one row per figure (the number and its gain); the currency the run earns and what is left after opening chests, and the note on goals counted from a linked project, SHALL sit in an "i" info popover by the column heading. It SHALL carry the Inputs button (see `legendary-event-run-inputs`) and, on Overview, the Reward outlook (see `legendary-event-reward-projection`). With a synced entry the synced values and the current run's forecast share one table (see `legendary-event-run-forecast`), and Overview's outlook is the compact one. When the chunk has no entry for the event it SHALL show a "no synced progress for this event yet" body, the run timing, the Inputs button and the outlook computed from zero.
+The Run status section SHALL show, from the synced `lre-progress` entry whose `id` equals the event id: "Event N of 3" from `currentEventRun` (omitted when null); tokens `current/max` with "next token in …", counted down from the instant the chunk was observed plus `nextTokenInSeconds` and read as "next token ready" once that instant has passed (omitted when the bucket is null or full); `currentPoints`; `currentShards`; and the next points milestone: the first entry of the event's own `rewards.pointsMilestones` (from its `lres` record) whose `cumulativePoints` exceeds `currentPoints`, as "Milestone M · N points to go · +E currency", or "No milestones left" when no such entry exists or the event's record is unavailable. It SHALL show the run timing from the lifecycle. It SHALL NOT show when the player data was last synced, and SHALL NOT offer its own sync control. Rows and figures SHALL be labelled by icons rather than words, each icon carrying its word as alt text: points, chests, shards, blackstone and the event's currency, whose icon is the featured faction's Hero Release currency from the datamine (Adeptus Astartes uses its requisition icon; a generic coin when the faction has none). A star target ("4 stars") SHALL show as the shared compact progression icon. Points and shards SHALL show as two tiles side by side, each with its synced number large and, with a forecast, "→ <end of run> +gain" under it, under one caption "Now → End of run R"; the card SHALL NOT show the currency in hand or the chests claimed as figures of their own (`currentCurrency` and `currentClaimedChestIndex`, read as a count of chests opened and -1 when the API omits the field, which reads as 0, capped at the chests the shards account for while the event unit is not in the synced roster, still feed the forecast and the Reward outlook). The currency the run earns and what is left after opening chests, and the note on goals counted from a linked project, SHALL sit in an "i" info popover by the caption. It SHALL carry the Inputs button (see `legendary-event-run-inputs`) and, on Overview, the Reward outlook (see `legendary-event-reward-projection`). With a synced entry the synced values and the current run's forecast share the tiles (see `legendary-event-run-forecast`), and Overview's outlook is the compact one. When the chunk has no entry for the event it SHALL show a "no synced progress for this event yet" body, the run timing, the Inputs button and the outlook computed from zero.
 
 Assumptions:
 
@@ -221,7 +227,7 @@ Assumptions:
 - **GIVEN** Lysander's synced entry has `currentEventRun` 1, tokens `{ current: 3, max: 12, nextTokenInSeconds: 5400 }`, `currentPoints` 3410, `currentCurrency` 120, `currentClaimedChestIndex` 4, `currentShards` 125, and the first milestone above 3,410 in Lysander's `rewards.pointsMilestones` is `{ milestone: 14, cumulativePoints: 3500, engramPayout: 60 }`
 - **WHEN** the section renders
 - **AND** the chunk was observed at the current instant
-- **THEN** it shows "Event 1 of 3", "3/12 tokens, next in 1 hr 30 min", "3,410 points", "120 currency in hand", "4 chests claimed", "125 shards", and "Milestone 14 · 90 points to go · +60 currency"
+- **THEN** it shows "Event 1 of 3", "3/12 tokens, next in 1 hr 30 min", a points tile "3,410", a shards tile "125", and "Milestone 14 · 90 points to go · +60 currency", and no currency or chests figure
 
 #### Scenario: Next-token countdown advances between syncs
 
@@ -244,8 +250,8 @@ Assumptions:
 #### Scenario: End-of-run extras in the info popover
 
 - **GIVEN** a synced Lysander entry and a project with goals targeting the event
-- **WHEN** the user opens the "i" by the end-of-run column
-- **THEN** the popover names the currency the run earns and what is left after the chests, and the goals counted with an Open project link, and the column itself shows one row per figure
+- **WHEN** the user opens the "i" by the "Now → End of run" caption
+- **THEN** the popover names the currency the run earns and what is left after the chests, and the goals counted with an Open project link, and the card itself shows only the points and shards tiles
 
 #### Scenario: Ladder is per event
 
@@ -276,12 +282,14 @@ An objective's display label SHALL be built from its catalog filter `{ kind, tar
 
 ### Requirement: Lane overview section
 
-Each Event board lane column SHALL show, under the lane's label with the allowed-alliance rule derived from `allowedUnitsFilter` (for example "Alpha · No Xenos"), its kill points per battle, the battle count and the roster potential mini map (`legendary-event-roster-potential`, spanning the column's width) in place of a per-battle points ladder; the battle count SHALL be a link that opens Plan with that lane's Battles picked, scrolled into view; the lane's objectives with their scores are the column's unit-table headings. A collapsed "how points work" disclosure under the board SHALL explain kill points, objective scores, defeat-all and high-score points in one paragraph. Each battle's points SHALL remain available through the map column's label and tooltip.
+Each Event board lane column SHALL show on its title row the lane's name, its allowed factions chip and its battle count ("18 battles") as an underlined link that opens the battle info dialog (see `legendary-event-battle-preview`), and under it the roster potential line (`legendary-event-roster-potential`). The column SHALL NOT show the lane's kill points per battle: each battle's details show them (see `legendary-event-battle-preview`). The lane's objectives with their scores are the column's unit-table headings. A collapsed "how points work" disclosure under the board SHALL explain kill points, objective scores, defeat-all and high-score points in one paragraph. Each battle's points SHALL remain available through the roster potential map's column label and tooltip.
 
 #### Scenario: Lane column figures
 
 - **WHEN** Lysander's Event board renders
-- **THEN** the Alpha column shows "Alpha · No Xenos", "32 kill points per battle", "18 battles", an 18-column roster potential map whose first column is labelled "Battle 1 · 32 points" and last "Battle 18 · 57 points", and five objective headings (Eviscerate 75, Suppressive Fire 95, Flying 80, Min 5 hits 85, No Resilient 40); the disclosure under the board is collapsed
+- **THEN** the Alpha column's title row shows "Alpha", its allowed factions chip and "18 battles" as a link, then "Roster potential: up to battle D", no kill points line, and five objective headings (Eviscerate 75, Suppressive Fire 95, Flying 80, Min 5 hits 85, No Resilient 40); the disclosure under the board is collapsed
+- **WHEN** the user presses "18 battles"
+- **THEN** the battle info dialog opens at Alpha's first battle that isn't fully cleared
 
 ### Requirement: Loading and failure states are distinct
 
@@ -331,7 +339,12 @@ The hub SHALL have a page tour with steps for the Active group (or the no-event 
 
 ### Requirement: The Overview tab summarises the event
 
-The Overview tab SHALL show, in order, a **Teams overview** (see "The Overview Teams overview summarises each lane's teams"), the **lane summary**, the plan notes when the plan is available, then the **Run status card** (its one home; the run tab has a one-line run status) with, unless the event is archived, a **Go to current run** button ("Go to next run" while upcoming) that selects the run tab, on every screen size. The lane summary SHALL have one row per lane whose first line carries the lane's name, its earned points of its maximum ("3,622 / 9,000") and that share as a whole percentage rounded down ("40%"), and the count of fully cleared battles ("7 fully cleared", a battle counting when all six of its cells are cleared) only when at least one battle is; then a full-width bar, and an **objectives line** with one column per lane objective in the lane's objective order, five to a row on every screen size (the objective's icon and "cleared/battles" above a bar where cleared is the number of the lane's battles whose synced progress has that objective cleared, in the same accent colour as the lane bar), with a **Now / Roster potential** control (see "The lane summary previews the roster potential"). The plan notes' heading SHALL carry an info button holding what the notes are for, with no description line under the heading. The notes are a planner-only input, so they SHALL save as they are typed (shortly after the last keystroke, on leaving the field and on leaving the page) with a Saving / Saved line and no Save or Discard buttons; a failed save says the notes were not saved. The Eligibility leaderboard is on Teams only, on every screen size. Activating a lane summary row SHALL select the run tab with that lane shown (added to the shown lanes on desktop, picked on mobile) and scroll the page so that lane's Synced progress grid is at the top of the viewport (below the sticky strip on mobile). When the synced progress read failed the lane summary SHALL show "synced data unavailable" in place of the figures and the objectives line; when the event has no synced entry it SHALL show 0 of the maximum for each lane and 0 of the battle count for each objective.
+The Overview tab SHALL show, in order, a **Teams overview** (see "The Overview Teams overview summarises each lane's teams"), the **lane summary**, the plan notes when the plan is available, then the **Run status card** (its one home; the run tab has a one-line run status) with, unless the event is archived, a **Go to current run** button ("Go to next run" while upcoming) that selects the run tab, on every screen size. The lane summary SHALL have one row per lane whose first line carries the lane's name, its earned points of its maximum ("3,622 / 9,000") and that share as a whole percentage rounded down ("40%"), and the count of fully cleared battles ("7 fully cleared", a battle counting when all six of its cells are cleared) only when at least one battle is; then a full-width bar, and an **objectives line** with one column per lane objective in the lane's objective order, five to a row on every screen size (the objective's icon and "cleared/battles" above a bar where cleared is the number of the lane's battles whose synced progress has that objective cleared, in the same accent colour as the lane bar), with a **Now / Roster potential** control (see "The lane summary previews the roster potential"). The plan notes' heading SHALL carry an info button holding what the notes are for, with no description line under the heading, and a **Go to Plan** button that selects the Plan tab, which the same notes head. The notes are a planner-only input, so they SHALL save as they are typed (shortly after the last keystroke, on leaving the field and on leaving the page) with a Saving / Saved line and no Save or Discard buttons; a failed save says the notes were not saved. The Eligibility leaderboard is on Teams only, on every screen size. Activating a lane summary row SHALL select the run tab with that lane shown (added to the shown lanes on desktop, picked on mobile) and scroll the page so that lane's Synced progress grid is at the top of the viewport (below the sticky strip on mobile). When the synced progress read failed the lane summary SHALL show "synced data unavailable" in place of the figures and the objectives line; when the event has no synced entry it SHALL show 0 of the maximum for each lane and 0 of the battle count for each objective.
+
+#### Scenario: Notes lead to Plan
+
+- **WHEN** the user presses Go to Plan on Overview's plan notes
+- **THEN** the Plan tab is selected with the same notes at its top
 
 #### Scenario: Lane summary figures
 
@@ -396,7 +409,7 @@ A row of an active or upcoming event SHALL list runs 1 to 3 with their start dat
 
 ### Requirement: The Teams tab shows an Event board of the shown lanes
 
-The Teams tab SHALL show, after the lane selection, an Event board headed **Teams**, with a **Leaderboards** button at the right of the heading that selects the Leaderboards tab, laid out like V1's Teams tab: one column per shown lane in lane order, laid out by the board's own width rather than the screen's: lanes share a row only when each has room for its five objective columns of at least 8rem (about 41rem each: two a row from 84rem of board width, three from 127rem), and stack below that, so no objective column is clipped and every tile keeps room for its name (a 1440px screen with the sidebar shows one lane a row). Each column SHALL show its name, then its allowed-units rule as the shared allowed factions chip (the factions of the units the lane allows, the rule as its note; the rule as text when the lane allows no known unit), and its overview figures (see "Lane overview section"), a unit table, then the lane's Teams section with its team cards, Create team and Suggest teams (see `legendary-event-teams`), so a lane's teams are edited in place. The unit table SHALL have one column per objective in objective order, headed by its icon, label, points and "cleared / battles" from synced progress (omitted while progress is unavailable), listing every unit the lane allows that satisfies it: owned units first by power, strongest first, then units the player does not own, marked "Locked"; a dashed line SHALL follow the fifth unit. Pressing objective headings SHALL select them: the selected objectives merge into one leading column listing the units that satisfy all of them, until the selection is cleared. Pressing a unit SHALL do what pressing its column does: in an unselected column it selects that column's objective; in the selected (merged) column it clears the selection. While any objective is selected a toolbar above the table SHALL show a **Team for N objectives** button, which opens the page's team editor on a new team with the selected objectives and no members, and an icon button that clears the selection. Every unit SHALL show as a unit chip (see the unit chip requirement), in the unit table and on the team cards alike; no chip SHALL show stars, which appear only in the unit details. Once teams have loaded, an objective no saved team covers SHALL be marked "No team". Each column SHALL list its best seven units (the dashed team line still under the fifth) by default, on every screen size; the lane's Units control picks Collapse, Best 7 or Expand (see "Event board unit lists collapse"). On a phone (below 768px) the unit table SHALL NOT scroll vertically inside the page. The unit table scrolls in both directions inside its box; its heading row SHALL stay at the top and span every column, moving sideways with the columns when they are wider than the box.
+The Teams tab SHALL show, after the lane selection, an Event board headed **Teams**, with a **Leaderboards** button at the right of the heading that selects the Leaderboards tab, laid out like V1's Teams tab: one column per shown lane in lane order, laid out by the board's own width rather than the screen's: lanes share a row only when each has room for its five objective columns of at least 8rem (about 41rem each: two a row from 84rem of board width, three from 127rem), and stack below that, so no objective column is clipped and every tile keeps room for its name (a 1440px screen with the sidebar shows one lane a row). Each column SHALL show its name, then its allowed-units rule as the shared allowed factions chip (the factions of the units the lane allows, the rule as its note; the rule as text when the lane allows no known unit) and its battle count on one title row, then its overview figures (see "Lane overview section"), a unit table, then the lane's Teams section with its team cards, Create team and Suggest teams (see `legendary-event-teams`), so a lane's teams are edited in place. The unit table SHALL have one column per objective in objective order, headed in two short lines: its icon and points, then "cleared/battles" from synced progress (omitted while progress is unavailable) and its label, cut with an ellipsis, listing every unit the lane allows that satisfies it: owned units first by power, strongest first, then units the player does not own, marked "Locked"; a dashed line SHALL follow the fifth unit. Pressing objective headings SHALL select them: the selected objectives merge into one leading column listing the units that satisfy all of them, until the selection is cleared. Pressing a unit SHALL do what pressing its column does: in an unselected column it selects that column's objective; in the selected (merged) column it clears the selection. While any objective is selected a toolbar above the table SHALL show a **Team for N objectives** button, which opens the page's team editor on a new team with the selected objectives and no members, and an icon button that clears the selection. Every unit SHALL show as a unit chip (see the unit chip requirement), in the unit table and on the team cards alike; no chip SHALL show stars, which appear only in the unit details. Once teams have loaded, an objective no saved team covers SHALL be marked "No team" (a dashed heading edge and a red dot by its points, "No team" for assistive technology) only when one of the lane's Suggest teams proposals (the ones Suggest teams offers with its default options, see `legendary-event-team-suggestions`) covers it; an objective no proposal covers SHALL show no mark, as no team the roster can build would cover it. Each column SHALL list its best seven units (the dashed team line still under the fifth) by default, on every screen size; buttons at the end of the list show more or fewer (see "Event board unit lists collapse"). On a phone (below 768px) the unit table SHALL NOT scroll vertically inside the page. The unit table scrolls in both directions inside its box; its heading row SHALL stay at the top and span every column, moving sideways with the columns when they are wider than the box.
 
 The Teams tab SHALL NOT show a leaderboard; the Eligibility leaderboard is on the Leaderboards tab.
 
@@ -408,9 +421,15 @@ The Teams tab SHALL NOT show a leaderboard; the Eligibility leaderboard is on th
 
 #### Scenario: Uncovered objective
 
-- **GIVEN** no saved Alpha team covers Alpha's second objective
+- **GIVEN** no saved Alpha team covers Alpha's second objective, and one of Alpha's Suggest teams proposals covers it
 - **WHEN** the Event board renders
-- **THEN** that objective is marked "No team"
+- **THEN** that objective's heading has a dashed edge and a red dot, and reads "No team" to assistive technology
+
+#### Scenario: Uncovered objective no proposal covers
+
+- **GIVEN** no saved Alpha team covers Alpha's fifth objective and no Suggest teams proposal covers it either
+- **WHEN** the Event board renders
+- **THEN** that objective's heading shows no "No team" mark
 
 #### Scenario: A unit picks its column
 
@@ -447,9 +466,10 @@ The Teams tab SHALL NOT show a leaderboard; the Eligibility leaderboard is on th
 A unit chip on the event page SHALL show:
 
 - **The unit's display name** (the localized name the rest of the app shows, e.g. "Helbrecht"), on one line, cut with an ellipsis when it doesn't fit and never wrapped.
-  - **Beside the portrait** (a row, with the ability levels side by side under the name) or **across the top**, above the portrait. Every chip in one place SHALL use the same layout:
+  - **Beside the portrait** (a row, with the ability levels side by side under the name), **under the portrait** or **across the top**, above the portrait. Every chip in one place SHALL use the same layout:
     - **The unit table** (and the Teams overview's top-seven popover): a V1-style **tile**: square-edged, on the rank colour (stronger than the chips' shading), a 32px portrait with its rarity badge, a 24px rank icon, then the name with the ability levels side by side under it.
-    - **Team cards and token cards:** beside the portrait, with the ability levels side by side.
+    - **Team cards:** a **card**, five across the team card (six with the reserve): the portrait with its rank icon at its lower corner, then the name, then the ability levels side by side, centred, shaded in the rank colour as the tile is; each part still follows the unit tile view.
+    - **Token cards:** beside the portrait, with the ability levels side by side.
     - **The team picker:** shows no name on the chip.
 - **The portrait.**
 - For an owned unit:
@@ -616,19 +636,19 @@ With Relic shown, an owned unit's chip SHALL show the relic the unit has equippe
 
 ### Requirement: Event board unit lists collapse
 
-Each Event board lane SHALL let the player collapse its unit table to the objective headings ("minimize all the characters listed in an LRE track", December 2026 survey): above the table one segmented control labelled Units picks **Collapse** (the lane lists no units), **Best 7** or **Expand** (every unit; offered only when a column has more than seven). Under the listed units one more row SHALL show, per column, **+N**: the units the column leaves hidden (all of them while collapsed, those past the seventh under Best 7, none once expanded; the row is left out when nothing is hidden). Pressing a +N shows more: a collapsed lane opens to Best 7, Best 7 expands. The objective headings (with their points, cleared counts and No team marks), the lane's figures and its Teams section stay. The collapsed lanes SHALL be remembered per browser (`legendaryEvents.eventBoardCollapsedLanes`), so they stay collapsed after a reload and on every event. Picking an objective heading in a collapsed lane SHALL expand that lane, so the units that fit the selection show.
+Each Event board lane SHALL let the player collapse its unit table to the objective headings ("minimize all the characters listed in an LRE track", December 2026 survey) with buttons at the end of the list, under the table: while the lane lists units, **Show all** (offered only when a column has more than seven units; **Show best 7** once all show) and **Collapse** (the lane lists no units); while it is collapsed, **Expand** (back to the best seven). The lane SHALL NOT show a Units control above the table. Under the listed units one more row SHALL show, per column, **+N**: the units the column leaves hidden (all of them while collapsed, those past the seventh under the best seven, none once all show; the row is left out when nothing is hidden). Pressing a +N shows more: a collapsed lane opens to the best seven, the best seven to all. The objective headings (with their points, cleared counts and No team marks), the lane's figures and its Teams section stay. The collapsed lanes SHALL be remembered per browser (`legendaryEvents.eventBoardCollapsedLanes`), so they stay collapsed after a reload and on every event. Picking an objective heading in a collapsed lane SHALL expand that lane, so the units that fit the selection show.
 
 #### Scenario: Collapse one lane
 
 - **GIVEN** the Teams tab of Lysander with all three lanes shown
-- **WHEN** the user picks Collapse above Alpha's unit table
-- **THEN** Alpha lists no units but keeps its objective headings and team cards, Collapse reads as picked, and Beta and Gamma still list their units; picking Best 7 lists Alpha's units again
+- **WHEN** the user presses Collapse under Alpha's unit table
+- **THEN** Alpha lists no units but keeps its objective headings and team cards, an Expand button replaces Collapse, and Beta and Gamma still list their units; pressing Expand lists Alpha's best seven again
 
 #### Scenario: Hidden units row
 
-- **GIVEN** Alpha's first column lists 12 units under Best 7 and its second 5
+- **GIVEN** Alpha's first column lists 12 units under the best seven and its second 5
 - **WHEN** the table renders
-- **THEN** the last row reads "+5" under the first column and nothing under the second; pressing +5 expands Alpha and the row goes away
+- **THEN** the last row reads "+5" under the first column and nothing under the second, and Show all is offered; pressing +5 shows all of Alpha's units, the row goes away and Show all reads Show best 7
 
 #### Scenario: A collapsed lane stays collapsed after a reload
 

@@ -126,6 +126,9 @@ export function LegendaryEventTabs({
   )
 }
 
+/** The phone lane picker's "All" value. */
+const ALL = "all"
+
 /**
  * The page's lane selection (spec: one lane selection): the shared segmented style (outline
  * `ToggleGroup`, joined items, as `SegmentedControl`) above the lane blocks.
@@ -136,9 +139,13 @@ export function LegendaryEventTabs({
 export function LaneSelector({
   lanes,
   isMobile,
+  all,
 }: {
   lanes: LaneSelection
   isMobile: boolean
+  /** Phones only: an "All" choice after the lanes (the Leaderboards tab's cross-lane list,
+   *  feedback Dec 9), kept by the caller. */
+  all?: { selected: boolean; onSelect: (selected: boolean) => void }
 }) {
   const { t } = useTranslation("legendaryEvents")
   // The switches show a tap at once; the lane blocks follow in the selection's transition.
@@ -163,6 +170,11 @@ export function LaneSelector({
           onValueChange={(next) => {
             // A pressed lane stays pressed: one lane always shows.
             if (!next) return
+            if (next === ALL) {
+              all?.onSelect(true)
+              return
+            }
+            all?.onSelect(false)
             startTransition(() => {
               showLanes([next as LegendaryEventLaneId])
               lanes.onPick(next as LegendaryEventLaneId)
@@ -170,7 +182,7 @@ export function LaneSelector({
           }}
           spacing={0}
           type="single"
-          value={shown[0]}
+          value={all?.selected ? ALL : shown[0]}
           variant="outline"
         >
           {LEGENDARY_EVENT_LANE_IDS.map((lane) => (
@@ -184,6 +196,11 @@ export function LaneSelector({
               {t(`lanes.${lane}`)}
             </ToggleGroupItem>
           ))}
+          {all ? (
+            <ToggleGroupItem className="flex-1 px-3" value={ALL}>
+              {t("tabs.allLanes")}
+            </ToggleGroupItem>
+          ) : null}
         </ToggleGroup>
       </div>
     )

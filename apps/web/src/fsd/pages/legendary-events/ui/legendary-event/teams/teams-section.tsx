@@ -1,4 +1,4 @@
-import { useCallback, useId, useMemo, useState } from "react"
+import { useId, useMemo, useState } from "react"
 import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
 import { Plus, Sparkles } from "lucide-react"
@@ -22,20 +22,15 @@ import type {
 import {
   TeamSuggestionsDialog,
   laneTeams,
-  useTeamSuggestionCount,
 } from "@/features/legendary-event-plan"
 import type {
   LegendaryEventPlanActions,
   PickerGoalsPreview,
   TeamSuggestionsSource,
+  TeamSuggestionsState,
 } from "@/features/legendary-event-plan"
-import {
-  ConfirmationDialog,
-  CountBadge,
-  ErrorAlert,
-  SortableList,
-} from "@/shared/ui"
-import { useUnitName } from "@/shared/unit-name"
+import { ConfirmationDialog, CountBadge, ErrorAlert } from "@/shared/ui"
+import { storedPreference, useStoredPreference } from "@/shared/lib"
 
 import { laneEstimateInputs } from "../../../model/legendary-event/legendary-event-page.view-model"
 import type { ClearEstimatesViewModel } from "../../../model/legendary-event/legendary-event-page.view-model"
@@ -47,11 +42,18 @@ import type { TeamCardActions } from "./team-card"
 import { useTeamEditorSuggestionOpen } from "../../../model/legendary-event/teams/team-editor-launcher"
 import type { TeamEditorLauncher } from "../../../model/legendary-event/teams/team-editor-launcher"
 import { TeamsEmptyState } from "./teams-empty-state"
+import { suggestionCount } from "../../../model/legendary-event/teams/lane-suggestions"
 import {
   buildTeamCardViewModel,
-  moveTargets,
   rosterMap,
 } from "../../../model/legendary-event/teams/teams.view-model"
+import {
+  holdOrder,
+  parseTeamSort,
+  sortTeamCards,
+} from "../../../model/legendary-event/teams/team-sort"
+import type { TeamSort } from "../../../model/legendary-event/teams/team-sort"
+import { TeamSortMenu } from "./team-sort-menu"
 import type {
   TeamCardViewModel,
   TeamPowerSource,
@@ -60,14 +62,12 @@ import type {
 
 const NO_UNITS: readonly LegendaryEventUnit[] = []
 
+/** The team cards' sort, per browser, for every lane. */
+const TEAMS_SORT = storedPreference("legendaryEvents", "teamsSort")
+
 type TeamsActions = Pick<
   LegendaryEventPlanActions,
-  | "createTeam"
-  | "updateTeam"
-  | "deleteTeam"
-  | "reorderLane"
-  | "setDepth"
-  | "restoreEstimate"
+  "createTeam" | "updateTeam" | "deleteTeam" | "setDepth" | "restoreEstimate"
 >
 
 /** The Teams section's goal integration (Stage 6): badges, Prefer units with goals and the
@@ -99,9 +99,10 @@ export interface TeamsViewModel {
 
 /**
  * A lane's Teams section (design D5, D6), under its Event board column's unit table: one
- * card per team in stored order, an explicit Add team button, Suggest teams (also in the empty
- * state), delete confirmation, and reorder — drag on desktop, Move up / Move down in the card
- * menu on mobile. Add team, Edit and Use this team open the page's single editor through
+ * card per team in the chosen sort (Run order by default: the order the token plan plays them;
+ * remembered per browser, feedback Dec 9), an explicit Add team button, Suggest teams (also in
+ * the empty state) and delete confirmation. The stored order stays as the ties' order; there is
+ * no manual reordering. Add team, Edit and Use this team open the page's single editor through
  * `editor` (design D4). A suggestion opens the editor as a new team; cancelling it returns to the
  * suggestions.
  */
@@ -109,13 +110,18 @@ export function TeamsSection({
   laneId,
   lane,
   teams,
-  isMobile,
   editor,
+  suggestions,
+  runOrder,
 }: {
   laneId: LegendaryEventLaneId
   lane: LegendaryEventLane
   teams: TeamsViewModel
-  isMobile: boolean
+  /** The lane's default Suggest teams proposals (for the button's count). */
+  suggestions: TeamSuggestionsState
+  /** Each played team's first token in the token plan; undefined while the plan is not ready
+   *  (Run order then keeps the stored order). */
+  runOrder?: ReadonlyMap<string, number>
   /** The page's team editor. */
   editor: TeamEditorLauncher
 }) {
@@ -141,12 +147,8 @@ export function TeamsSection({
   // A lane holds at most MAX_TEAMS_PER_LANE teams (the API refuses one more).
   const laneFull = savedTeams.length >= MAX_TEAMS_PER_LANE
 
-  // What Suggest teams reads; the button shows how many proposals the dialog opens with.
-  const unitName = useUnitName()
-  const nameOfUnit = useCallback(
-    (unit: { id: string }) => unitName("Character", unit.id),
-    [unitName]
-  )
+  // What Suggest teams reads; the button shows how many proposals the dialog opens with (worked
+  // out once for the page, so the board's "No team" marks agree with it).
   const suggestionsSource: TeamSuggestionsSource = useMemo(
     () => ({
       eventId: teams.eventId,
@@ -174,7 +176,7 @@ export function TeamsSection({
       teams.goals.goalUnitIds,
     ]
   )
-  const suggestionCount = useTeamSuggestionCount(suggestionsSource, nameOfUnit)
+  const suggestionTotal = suggestionCount(suggestions)
 
   const displayName = useTeamDisplayName()
   const nameOf = (team: LegendaryEventTeam) =>
@@ -186,7 +188,8 @@ export function TeamsSection({
         : undefined,
     [state]
   )
-  const cards = useMemo(
+  const [sort, setSort] = useStoredPreference(TEAMS_SORT, parseTeamSort)
+  const unsorted = useMemo(
     () =>
       state.kind === "ready"
         ? savedTeams.map((team) => ({
@@ -220,6 +223,23 @@ export function TeamsSection({
       displayName,
     ]
   )
+  const sorted = useMemo(
+    () => sortTeamCards(unsorted, sort, runOrder, lane.battleIds.length),
+    [unsorted, sort, runOrder, lane.battleIds.length]
+  )
+  // A depth edit changes what every sort reads (the depth, the points, the token plan), so the
+  // lane holds its order from the first edit until the sort or its teams change: the card being
+  // edited never jumps away under its stepper.
+  const [held, setHeld] = useState<{
+    sort: TeamSort
+    ids: readonly string[]
+  } | null>(null)
+  const cards =
+    (held?.sort === sort ? holdOrder(sorted, held.ids) : null) ?? sorted
+  const holdCurrentOrder = () => {
+    if (held?.sort === sort && holdOrder(sorted, held.ids)) return
+    setHeld({ sort, ids: cards.map((card) => card.id) })
+  }
 
   if (state.kind === "hidden") return null
 
@@ -243,9 +263,9 @@ export function TeamsSection({
         estimateInputs === undefined ? suggestReasonId : undefined
       }
       aria-label={
-        suggestionCount === null
+        suggestionTotal === null
           ? undefined
-          : t("suggestions.buttonWithCount", { count: suggestionCount })
+          : t("suggestions.buttonWithCount", { count: suggestionTotal })
       }
       data-testid={testId}
       disabled={estimateInputs === undefined}
@@ -255,32 +275,28 @@ export function TeamsSection({
       <Sparkles />
       {t("suggestions.button")}
       {/* No badge at 0: a "0" reads as an error (audit T5); the label still says it. */}
-      {suggestionCount === null ? null : (
+      {suggestionTotal === null ? null : (
         <CountBadge
-          count={suggestionCount}
+          count={suggestionTotal}
           testId="legendary-event-suggest-teams-count"
         />
       )}
     </Button>
   )
-  const ids = cards.map((card) => card.id)
   const lastRunOf = (teamId: string) =>
     teamLastRunClearedBattle(teams.lastRunClears, teamId, laneId)
-  const cardActions = (card: TeamCardViewModel): TeamCardActions => {
-    const { up, down } = moveTargets(ids, card.id)
-    return {
-      onEdit: () => openEditor(card.team),
-      onDelete: () => setDeleting(card.team),
-      onDepthChange: (depth, shown) =>
-        void actions.setDepth(card.team, depth, shown),
-      onUseEstimate: (estimate) =>
-        void actions.restoreEstimate(card.team, estimate),
-      onMoveUp:
-        isMobile && up ? () => void actions.reorderLane(laneId, up) : null,
-      onMoveDown:
-        isMobile && down ? () => void actions.reorderLane(laneId, down) : null,
-    }
-  }
+  const cardActions = (card: TeamCardViewModel): TeamCardActions => ({
+    onEdit: () => openEditor(card.team),
+    onDelete: () => setDeleting(card.team),
+    onDepthChange: (depth, shown) => {
+      holdCurrentOrder()
+      void actions.setDepth(card.team, depth, shown)
+    },
+    onUseEstimate: (estimate) => {
+      holdCurrentOrder()
+      void actions.restoreEstimate(card.team, estimate)
+    },
+  })
 
   return (
     <section
@@ -295,6 +311,15 @@ export function TeamsSection({
         </h4>
         {state.kind === "ready" ? (
           <div className="flex flex-wrap items-center gap-2">
+            {cards.length > 1 ? (
+              <TeamSortMenu
+                onChange={(next) => {
+                  setHeld(null)
+                  setSort(next)
+                }}
+                value={sort}
+              />
+            ) : null}
             {estimateInputs === undefined ? (
               <span
                 className="text-xs text-muted-foreground"
@@ -359,37 +384,15 @@ export function TeamsSection({
 
       {state.kind === "ready" && cards.length > 0 ? (
         <ul className="flex min-w-0 flex-col gap-3" data-testid="team-list">
-          {isMobile ? (
-            cards.map((card) => (
-              <TeamCard
-                actions={cardActions(card)}
-                card={card}
-                key={card.id}
-                lane={lane}
-                lastRunClearedBattle={lastRunOf(card.id)}
-              />
-            ))
-          ) : (
-            <SortableList
-              getId={(card) => card.id}
-              getLabel={(id) =>
-                cards.find((card) => card.id === id)?.name ?? ""
-              }
-              items={cards}
-              onReorder={(orderedIds) =>
-                void actions.reorderLane(laneId, orderedIds)
-              }
-              renderItem={(card, sortable) => (
-                <TeamCard
-                  actions={cardActions(card)}
-                  card={card}
-                  lane={lane}
-                  lastRunClearedBattle={lastRunOf(card.id)}
-                  sortable={sortable}
-                />
-              )}
+          {cards.map((card) => (
+            <TeamCard
+              actions={cardActions(card)}
+              card={card}
+              key={card.id}
+              lane={lane}
+              lastRunClearedBattle={lastRunOf(card.id)}
             />
-          )}
+          ))}
         </ul>
       ) : null}
 

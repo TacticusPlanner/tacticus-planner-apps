@@ -27,7 +27,14 @@ import { useTeamEditorLauncher } from "../../../model/legendary-event/teams/team
 import { TeamsSection } from "./teams-section"
 import type { TeamsViewModel } from "./teams-section"
 import type { TeamsSectionState } from "../../../model/legendary-event/teams/teams.view-model"
-import { compareCodeUnits } from "@/shared/lib"
+import {
+  compareCodeUnits,
+  storedPreference,
+  writePreference,
+} from "@/shared/lib"
+import { useLaneSuggestionStates } from "../../../model/legendary-event/teams/lane-suggestions"
+
+const nameOfUnit = (unit: { id: string }) => unit.id
 
 beforeEach(async () => {
   await seedGameCatalog({ characters: Object.values(teamUnits) })
@@ -128,20 +135,33 @@ const lanes = {
 function SectionWithEditor({
   teams,
   laneId,
-  isMobile,
 }: {
   teams: TeamsViewModel
   laneId: "alpha" | "beta" | "gamma"
   isMobile: boolean
 }) {
   const launcher = useTeamEditorLauncher()
+  // The page works the default suggestions out once for every lane (feedback Dec 9).
+  const suggestions = useLaneSuggestionStates(
+    lanes as unknown as LegendaryEvent,
+    [laneId],
+    {
+      eventId: teams.eventId,
+      state: teams.state,
+      run: teams.run,
+      estimates: teams.estimates,
+      progressByLane: teams.progressByLane,
+      goalUnitIds: teams.goals.goalUnitIds,
+    },
+    nameOfUnit
+  )
   return (
     <>
       <TeamsSection
         editor={launcher}
-        isMobile={isMobile}
         lane={teamLane}
         laneId={laneId}
+        suggestions={suggestions[laneId]}
         teams={teams}
       />
       <TeamEditorHost
@@ -340,9 +360,9 @@ describe("TeamsSection", () => {
     expect(screen.queryByTestId("legendary-event-teams")).toBeNull()
   })
 
-  it("offers drag handles on desktop and no move items", async () => {
+  it("has no manual reordering: no drag handles and no move items", async () => {
     renderSection(ready())
-    expect(screen.getAllByTestId("team-card-drag-handle")).toHaveLength(2)
+    expect(screen.queryByTestId("team-card-drag-handle")).toBeNull()
     const user = userEvent.setup()
     await user.click(screen.getAllByTestId("team-card-menu")[0]!)
     expect(await screen.findByTestId("team-card-edit")).toBeInTheDocument()
@@ -350,23 +370,64 @@ describe("TeamsSection", () => {
     expect(screen.queryByTestId("team-card-move-down")).toBeNull()
   })
 
-  it("moves down on mobile, hiding Move up on the first card and Move down on the last", async () => {
-    const actions = renderSection(ready(), { isMobile: true })
-    expect(screen.queryByTestId("team-card-drag-handle")).toBeNull()
+  it("sorts the cards by Run order by default and remembers another sort", async () => {
+    const TEAMS_SORT = storedPreference("legendaryEvents", "teamsSort")
+    writePreference(TEAMS_SORT, undefined)
+    renderSection(ready())
+    const sort = screen.getByRole("combobox", { name: "Sort" })
+    expect(sort).toHaveTextContent("Run order")
+    // Without a token plan Run order keeps the stored order.
+    expect(cardNames()).toEqual(["Melee", "Flyers"])
     const user = userEvent.setup()
+    await user.click(sort)
+    await user.click(await screen.findByRole("option", { name: "Most points" }))
+    expect(screen.getByRole("combobox", { name: "Sort" })).toHaveTextContent(
+      "Most points"
+    )
+    cleanup()
+    renderSection(ready())
+    expect(screen.getByRole("combobox", { name: "Sort" })).toHaveTextContent(
+      "Most points"
+    )
+    writePreference(TEAMS_SORT, undefined)
+  })
 
-    await user.click(screen.getAllByTestId("team-card-menu")[1]!)
-    expect(await screen.findByTestId("team-card-move-up")).toBeInTheDocument()
-    expect(screen.queryByTestId("team-card-move-down")).toBeNull()
-    await user.keyboard("{Escape}")
-
-    await user.click(screen.getAllByTestId("team-card-menu")[0]!)
-    expect(screen.queryByTestId("team-card-move-up")).toBeNull()
-    await user.click(await screen.findByTestId("team-card-move-down"))
-    expect(actions.reorderLane).toHaveBeenCalledWith("alpha", [
-      "flyers",
-      "melee",
-    ])
+  it("keeps the order while a depth is edited, until the sort changes", async () => {
+    const TEAMS_SORT = storedPreference("legendaryEvents", "teamsSort")
+    writePreference(TEAMS_SORT, "depth")
+    const depth = (expectedBattleClears: number) => [
+      {
+        run: 1 as const,
+        expectedBattleClears,
+        expectedBattleClearsSource: "manual" as const,
+        recordedAt: "2026-10-01T00:00:00Z",
+      },
+    ]
+    const melee = { ...team("melee", "Melee", "alpha", 0), runDepths: depth(5) }
+    const flyers = team("flyers", "Flyers", "alpha", 1)
+    const actions = renderSection(ready({ ...plan, teams: [melee, flyers] }))
+    expect(cardNames()).toEqual(["Melee", "Flyers"])
+    const user = userEvent.setup()
+    const flyersCard = screen.getAllByTestId("legendary-event-team-card")[1]!
+    await user.click(
+      within(within(flyersCard).getByTestId("team-card-depth")).getByTestId(
+        "number-stepper-increase"
+      )
+    )
+    await waitFor(() => expect(actions.setDepth).toHaveBeenCalled())
+    // The write lands: Flyers is now the deeper team, but the card stays where it was edited.
+    actions.rerender(
+      ready({ ...plan, teams: [melee, { ...flyers, runDepths: depth(9) }] })
+    )
+    expect(cardNames()).toEqual(["Melee", "Flyers"])
+    await user.click(screen.getByRole("combobox", { name: "Sort" }))
+    await user.click(await screen.findByRole("option", { name: "Run order" }))
+    await user.click(screen.getByRole("combobox", { name: "Sort" }))
+    await user.click(
+      await screen.findByRole("option", { name: "Deepest battle" })
+    )
+    expect(cardNames()).toEqual(["Flyers", "Melee"])
+    writePreference(TEAMS_SORT, undefined)
   })
 
   it("confirms before deleting a team", async () => {

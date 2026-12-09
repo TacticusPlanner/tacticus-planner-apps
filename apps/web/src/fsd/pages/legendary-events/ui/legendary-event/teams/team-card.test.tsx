@@ -23,10 +23,7 @@ import { act, fireEvent, render, screen, within } from "@/test/render"
 import { seedGameCatalog } from "@/test/seed"
 
 import { TeamCard } from "./team-card"
-import {
-  buildTeamCardViewModel,
-  moveTargets,
-} from "../../../model/legendary-event/teams/teams.view-model"
+import { buildTeamCardViewModel } from "../../../model/legendary-event/teams/teams.view-model"
 import type { TeamCardViewModel } from "../../../model/legendary-event/teams/teams.view-model"
 
 beforeEach(async () => {
@@ -282,19 +279,6 @@ describe("buildTeamCardViewModel", () => {
       2
     )
     expect(card.expectedBattleClears).toBeNull()
-  })
-})
-
-describe("moveTargets", () => {
-  it("hides Move up on the first card and Move down on the last", () => {
-    expect(moveTargets(["a", "b", "c"], "a")).toEqual({
-      up: null,
-      down: ["b", "a", "c"],
-    })
-    expect(moveTargets(["a", "b", "c"], "c")).toEqual({
-      up: ["a", "c", "b"],
-      down: null,
-    })
   })
 })
 
@@ -642,16 +626,20 @@ describe("TeamCard", () => {
     )
   })
 
-  it("mutes a chip the members no longer derive", async () => {
+  it("shows a stored objective the members don't meet as not covered (feedback Dec 9)", () => {
     renderCard(team({ objectiveIndexes: [0, 2] }))
-    const muted = screen
-      .getAllByTestId("team-card-objective")
-      .filter((chip) => chip.dataset.muted === "true")
-    expect(muted).toHaveLength(1)
-    fireEvent.pointerMove(muted[0]!, { pointerType: "mouse" })
-    expect(await screen.findByRole("tooltip")).toHaveTextContent(
-      /· Not covered by the current members$/
+    // Objective 2 (No Resilient) is stored, but Beth is Resilient: the members don't meet it.
+    expect(screen.getAllByTestId("team-card-objective")).toHaveLength(1)
+    expect(screen.getByTestId("team-card-uncovered")).toHaveTextContent(
+      "No Resilient"
     )
+    expect(
+      screen
+        .getAllByTestId("team-card-objective-slot")
+        .some((slot) =>
+          slot.textContent.includes("No Resilient: no team member covers it")
+        )
+    ).toBe(true)
   })
 
   it("shows every lane objective in the coverage strip, faint where the team does not cover it", () => {
@@ -676,12 +664,12 @@ describe("TeamCard", () => {
     ).toHaveLength(uncoveredCount)
   })
 
-  it("shows the depth as a bar with its headline and hides the stepper until Edit", async () => {
+  it("shows the depth as a header pill and a bar, and hides the stepper until Edit", async () => {
     const user = userEvent.setup()
     renderCard(team())
-    expect(screen.getByTestId("team-card-depth-headline")).toHaveTextContent(
-      "Battles 1–7"
-    )
+    const pill = screen.getByTestId("team-card-depth-headline")
+    expect(pill).toHaveTextContent("1–7")
+    expect(pill).toHaveAccessibleName("Battles 1–7")
     const bar = screen.getByRole("img", { name: /^Clears battles 1–7 of / })
     expect(bar).toBeInTheDocument()
     const editor = screen.getByTestId("team-card-depth-editor")
@@ -708,9 +696,26 @@ describe("TeamCard", () => {
       </ul>,
       { wrapper: i18nWrapper(i18n) }
     )
-    expect(screen.getByTestId("team-card-depth-headline")).toHaveTextContent(
+    expect(screen.getByTestId("team-card-depth-headline")).toHaveAccessibleName(
       `Battles 1–${teamLane.battleIds.length}`
     )
+  })
+
+  it("lays the members out five across as unit cards (the reserve a sixth)", () => {
+    renderCard(team({ reserveUnitId: null }))
+    const members = screen.getByTestId("team-card-members")
+    expect(members.className).toContain("grid-cols-[repeat(5,minmax(0,8rem))]")
+    for (const chip of within(members).getAllByTestId("event-board-unit"))
+      expect(chip).toHaveAttribute("data-layout", "card")
+  })
+
+  it("keeps the reserve in the sixth column on a partial team", () => {
+    // Three members and the reserve: the reserve sits under other teams' reserves, not 4th.
+    renderCard(team())
+    const reserve = screen
+      .getAllByTestId("team-card-member")
+      .find((member) => member.dataset.reserve === "true")
+    expect(reserve).toHaveClass("col-start-6")
   })
 
   describe("Team power (spec: legendary-event-teams)", () => {

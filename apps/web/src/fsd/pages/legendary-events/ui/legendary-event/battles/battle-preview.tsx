@@ -14,11 +14,13 @@ export function BattlePreview({
   battle,
   retryNpcs,
   isMobile,
+  killPoints,
 }: {
   laneId: LegendaryEventLaneId
   battle: BattlePreviewViewModel
   retryNpcs: (() => void) | undefined
   isMobile: boolean
+  killPoints?: number
 }) {
   const { t } = useTranslation("legendaryEvents")
   const map = (
@@ -34,7 +36,7 @@ export function BattlePreview({
   )
   return (
     <>
-      <BattleHeader battle={battle} />
+      <BattleHeader battle={battle} killPoints={killPoints} />
       {retryNpcs ? (
         <ErrorAlert
           onRetry={retryNpcs}

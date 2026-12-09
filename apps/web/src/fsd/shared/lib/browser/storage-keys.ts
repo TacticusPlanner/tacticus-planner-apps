@@ -61,6 +61,7 @@ export const preferenceRecords = {
     "planWizardAssumptionsOpen",
     "planWizardTokenPlanOpen",
     "planWizardRunForecastOpen",
+    "teamsSort",
   ],
   dismissed: [
     "appInstallCard",

@@ -101,7 +101,8 @@
         "currency": "<currency/> La manche rapporte {{earned}} ; il en reste {{left}} après l’ouverture des coffres.",
         "goals_one": "Utilise votre effectif synchronisé. Avec l’objectif de {{project}} atteint :",
         "goals_other": "Utilise votre effectif synchronisé. Avec les {{count}} objectifs de {{project}} atteints :"
-      }
+      },
+      "nowAndEnd": "Maintenant → {{end}}"
     },
     "open": "Ouvrir l'état de la manche",
     "blackstone": "Pierre noire",
@@ -158,7 +159,8 @@
       "error": "Impossible d’enregistrer vos notes. Réessayez."
     },
     "saved": "Enregistré",
-    "notSaved": "Non enregistré. Continuez à écrire ou quittez la zone pour réessayer."
+    "notSaved": "Non enregistré. Continuez à écrire ou quittez la zone pour réessayer.",
+    "goToPlan": "Aller au plan"
   },
   "outlook": {
     "title": "Prévisions de récompenses",
@@ -215,7 +217,8 @@
     },
     "leaderboards": "Classements",
     "laneLabel": "Voie",
-    "lanesLabel": "Voies"
+    "lanesLabel": "Voies",
+    "allLanes": "Toutes"
   },
   "battleInfo": {
     "open": "Infos du combat : {{lane}} combat {{battle}}",
@@ -238,10 +241,6 @@
     "noUnits": "Aucune unité",
     "keysHint": "Utilisez les flèches pour passer d’une unité à l’autre.",
     "locked": "Verrouillée",
-    "units": "Unités",
-    "unitsNone": "Replier",
-    "unitsBest": "{{count}} meilleures",
-    "unitsAll": "Déplier",
     "swipeHint_one": "Balayez sur le côté pour l'objectif {{count}}",
     "swipeHint_other": "Balayez sur le côté pour les {{count}} objectifs",
     "howToRead": "Comment lire le tableau",
@@ -253,7 +252,11 @@
     "hiddenUnits_one": "{{count}} unité de plus, l'afficher",
     "hiddenUnits_other": "{{count}} unités de plus, les afficher",
     "createTeam_one": "Équipe pour {{count}} objectif",
-    "createTeam_other": "Équipe pour {{count}} objectifs"
+    "createTeam_other": "Équipe pour {{count}} objectifs",
+    "expand": "Déplier",
+    "collapse": "Replier",
+    "showAll": "Tout afficher",
+    "showBest": "Afficher les {{count}} meilleures"
   },
   "laneSummary": {
     "title": "Résumé des voies",
@@ -324,7 +327,6 @@
   },
   "laneOverview": {
     "labelWithRule": "{{lane}} · {{rule}}",
-    "killPoints": "{{points}} points d'élimination par combat",
     "battles": "{{count}} combats",
     "objectives": "Objectifs",
     "howPoints": {
@@ -350,7 +352,10 @@
         "out": "Hors de portée"
       },
       "showBattles": "Potentiel de l’effectif : voir tous les combats",
-      "rowsLabel": "Lignes : {{objectives}}"
+      "rowsLabel": "Lignes : {{objectives}}",
+      "link": "Potentiel de l'effectif : jusqu'au combat {{battle}}",
+      "linkCantWin": "Potentiel de l'effectif : ne gagne pas le combat 1",
+      "pointsLeft": "{{points}} sur {{total}} points restants"
     },
     "viewBattles_one": "{{lane}} : ouvrir les infos de son {{count}} combat",
     "viewBattles_other": "{{lane}} : ouvrir les infos de ses {{count}} combats"
@@ -406,7 +411,13 @@
     "remainingPoints": "Points restants",
     "perBattlePoints": "Points par combat",
     "showAll": "Tout afficher ({{count}})",
-    "progression": "Progression"
+    "progression": "Progression",
+    "rankInfo": {
+      "label": "Comment le classement est trié",
+      "lane": "Les unités sont classées selon les points qu'elles peuvent encore gagner dans cette voie (Restants ou Par combat), puis selon le nombre d'objectifs remplis, puis par nom.",
+      "crossLane": "Les unités sont classées selon leurs points additionnés sur les voies affichées (Restants ou Par combat), puis par nom.",
+      "notInvestment": "Le plus de points ne veut pas dire la meilleure unité où investir : les points ne comptent que les objectifs remplis, pas sa force ni jusqu'où elle passe. Vérifiez ses combats estimés et vos équipes avant d'investir."
+    }
   },
   "progress": {
     "title": "Progression synchronisée",
@@ -431,7 +442,9 @@
     "clearedFirst": "Combat 1 réussi",
     "clearedLeading": "Combats 1–{{last}} réussis",
     "showCleared": "Afficher",
-    "hideCleared": "Masquer"
+    "hideCleared": "Masquer",
+    "editMarksHint": "Marquez des combats Peut-être ou Arrêter ici ; le plan de jetons suit vos marques.",
+    "done": "Terminé"
   },
   "whatIf": {
     "toggle": "Et si",
@@ -444,7 +457,8 @@
     "change": "{{from}} → {{to}}",
     "up": "+{{value}}",
     "down": "−{{value}}",
-    "cell": "Et si : réussir {{objective}} au combat {{battle}}"
+    "cell": "Et si : réussir {{objective}} au combat {{battle}}",
+    "dialogHint": "Cochez les combats que vous pensez passer pour voir ce qu'ils apportent. Rien n'est enregistré."
   },
   "battles": {
     "loading": "Chargement des combats…",
@@ -471,7 +485,8 @@
     },
     "map": {
       "alt": "Carte du combat {{number}} de {{lane}}"
-    }
+    },
+    "killPoints": "{{points}} points d'élimination par combat"
   },
   "annotations": {
     "maybeClear": "Peut-être faisable",
@@ -512,8 +527,6 @@
       "unavailable": "Données de puissance indisponibles",
       "noRoster": "Synchronisez votre effectif pour voir la puissance de l'équipe"
     },
-    "notCovered": "Non couvert par les membres actuels",
-    "dragHandle": "Faire glisser pour réordonner {{name}}",
     "depth": {
       "label": "Profondeur",
       "set": "Définir la profondeur",
@@ -526,8 +539,6 @@
       "label": "Actions pour {{name}}",
       "edit": "Modifier",
       "delete": "Supprimer",
-      "moveUp": "Monter",
-      "moveDown": "Descendre",
       "editDepth": "Modifier la profondeur",
       "closeDepth": "Masquer la profondeur"
     },
@@ -616,13 +627,26 @@
       },
       "manual": "Profondeur fixée par vous",
       "toneManual": "Définie par vous",
-      "toneRoom": "Avec de la marge"
+      "toneRoom": "Avec de la marge",
+      "range": "1–{{depth}}",
+      "unsetShort": "Sans profondeur",
+      "cannotClearShort": "Ne passe pas"
     },
     "editDepth": "Modifier la profondeur",
     "details": "Détails",
     "objectives": "Objectifs",
     "objectiveUncovered": "{{objective}} : aucun membre de l’équipe ne le couvre",
-    "uncovered": "Ne couvre pas : {{objectives}}"
+    "uncovered": "Ne couvre pas : {{objectives}}",
+    "sort": {
+      "title": "Trier",
+      "options": {
+        "run": "Ordre de la course",
+        "points": "Plus de points",
+        "depth": "Combat le plus loin",
+        "objectives": "Plus d'objectifs",
+        "weakest": "Plus faibles d'abord"
+      }
+    }
   },
   "objective": {
     "minHits_one": "Min. {{count}} coup",
