@@ -292,8 +292,6 @@
     "title": "¿Qué puedo superar?",
     "cleared": "Tu plantilla supera {{cleared}} de {{total}} batallas",
     "tier": "{{cleared}}/{{count}}",
-    "points": "{{range}} / {{max}} puntos",
-    "crates": "{{range}} de {{count}} cofres",
     "shards": "{{shards}} fragmentos",
     "unknownSome_one": "{{count}} batalla sin estimación: datos de enemigos incompletos.",
     "unknownSome_other": "{{count}} batallas sin estimación: datos de enemigos incompletos.",
@@ -303,7 +301,11 @@
     "tierLabel": "{{tier}}: {{cleared}} de {{count}} batallas superadas. Mostrarlas",
     "rangeLabel": "Cómo se calcula el rango",
     "leastHint": "Como mínimo: cada batalla que tu plantilla supera, con 3 medallas, sin Victoria relámpago y solo con los objetivos que tu alineación cumple seguro.",
-    "mostHint": "Como máximo: las mismas batallas con Victoria relámpago completa y todos los objetivos, incluidos los que dependen de cómo juegues (como no recibir daño)."
+    "mostHint": "Como máximo: las mismas batallas con Victoria relámpago completa y todos los objetivos, incluidos los que dependen de cómo juegues (como no recibir daño).",
+    "ofBattles": "de {{total}} batallas",
+    "pointsLabel": "Puntos",
+    "cratesLabel": "Cofres",
+    "ofMax": "/ {{max}}"
   },
   "prep": {
     "title": "Subidas de rango que superan más batallas",

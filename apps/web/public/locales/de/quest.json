@@ -292,8 +292,6 @@
     "title": "Was schaffe ich?",
     "cleared": "Dein Kader schafft {{cleared}} von {{total}} Kämpfen",
     "tier": "{{cleared}}/{{count}}",
-    "points": "{{range}} / {{max}} Punkte",
-    "crates": "{{range}} von {{count}} Kisten",
     "shards": "{{shards}} Splitter",
     "unknownSome_one": "{{count}} Kampf ohne Schätzung: Gegnerdaten unvollständig.",
     "unknownSome_other": "{{count}} Kämpfe ohne Schätzung: Gegnerdaten unvollständig.",
@@ -303,7 +301,11 @@
     "tierLabel": "{{tier}}: {{cleared}} von {{count}} Kämpfen geschafft. Anzeigen",
     "rangeLabel": "So wird der Bereich berechnet",
     "leastHint": "Mindestens: jeder Kampf, den dein Kader schafft, mit 3 Medaillen ohne Blitzsieg und nur mit den Zielen, die deine Aufstellung sicher erfüllt.",
-    "mostHint": "Höchstens: dieselben Kämpfe mit vollem Blitzsieg und allen Zielen, auch denen, die von deinem Spiel abhängen (etwa kein Schaden)."
+    "mostHint": "Höchstens: dieselben Kämpfe mit vollem Blitzsieg und allen Zielen, auch denen, die von deinem Spiel abhängen (etwa kein Schaden).",
+    "ofBattles": "von {{total}} Kämpfen",
+    "pointsLabel": "Punkte",
+    "cratesLabel": "Kisten",
+    "ofMax": "/ {{max}}"
   },
   "prep": {
     "title": "Rangaufstiege für mehr Kämpfe",

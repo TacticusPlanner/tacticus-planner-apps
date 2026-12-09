@@ -292,8 +292,6 @@
     "title": "Que puis-je réussir ?",
     "cleared": "Votre roster réussit {{cleared}} combats sur {{total}}",
     "tier": "{{cleared}}/{{count}}",
-    "points": "{{range}} / {{max}} points",
-    "crates": "{{range}} coffres sur {{count}}",
     "shards": "{{shards}} fragments",
     "unknownSome_one": "{{count}} combat sans estimation : données ennemies incomplètes.",
     "unknownSome_other": "{{count}} combats sans estimation : données ennemies incomplètes.",
@@ -303,7 +301,11 @@
     "tierLabel": "{{tier}} : {{cleared}} combats sur {{count}} réussis. Les afficher",
     "rangeLabel": "Comment la fourchette est calculée",
     "leastHint": "Au moins : chaque combat que ton effectif réussit, avec 3 médailles, sans Victoire éclair et avec seulement les objectifs que ta composition remplit à coup sûr.",
-    "mostHint": "Au plus : les mêmes combats avec une Victoire éclair complète et tous les objectifs, y compris ceux qui dépendent de ton jeu (comme ne subir aucun dégât)."
+    "mostHint": "Au plus : les mêmes combats avec une Victoire éclair complète et tous les objectifs, y compris ceux qui dépendent de ton jeu (comme ne subir aucun dégât).",
+    "ofBattles": "sur {{total}} combats",
+    "pointsLabel": "Points",
+    "cratesLabel": "Coffres",
+    "ofMax": "/ {{max}}"
   },
   "prep": {
     "title": "Montées de rang pour réussir plus de combats",

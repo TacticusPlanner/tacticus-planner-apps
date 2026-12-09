@@ -1,6 +1,10 @@
 import { useTranslation } from "react-i18next"
 import { InfoIcon } from "lucide-react"
-import { rarityIcon } from "@workspace/game-catalog"
+import {
+  chestIcon,
+  questEventPointsIcon,
+  rarityIcon,
+} from "@workspace/game-catalog"
 import type { Rarity } from "@workspace/game-domain"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
@@ -67,105 +71,77 @@ export function QuestReadinessCard({
         const { readiness, crateCount, shards } = view
         const most = readiness.projection.score
         const least = readiness.least.score
-        const range = (low: number, high: number) =>
-          low === high
-            ? number.format(high)
-            : t("quest:readiness.range", {
-                least: number.format(low),
-                most: number.format(high),
-              })
+        const rangeHint = (
+          <HintTrigger
+            className="text-muted-foreground"
+            data-testid="quest-readiness-range-hint"
+            hint={
+              <span className="flex flex-col gap-1">
+                <span>{t("quest:readiness.leastHint")}</span>
+                <span>{t("quest:readiness.mostHint")}</span>
+              </span>
+            }
+            label={t("quest:readiness.rangeLabel")}
+            touchTarget
+          >
+            <InfoIcon aria-hidden className="size-icon-sm" />
+          </HintTrigger>
+        )
         return (
           <>
-            <p
-              className="text-lg font-semibold tabular-nums"
-              data-testid="quest-readiness-cleared"
-            >
-              {t("quest:readiness.cleared", {
-                cleared: number.format(readiness.cleared),
-                total: number.format(readiness.total),
-              })}
-            </p>
-            <ul
-              className="flex flex-wrap gap-1"
-              data-testid="quest-readiness-tiers"
-            >
-              {readiness.tiers.map((tier) => (
-                <li data-tier={tier.tier} key={tier.tier}>
-                  <Pressable
-                    aria-label={t("quest:readiness.tierLabel", {
-                      tier: t(`progression:rarities.${tier.tier}`),
-                      cleared: tier.cleared,
-                      count: tier.count,
-                    })}
-                    className={cn(
-                      "inline-flex min-h-7 items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-xs tabular-nums hover:bg-muted",
-                      tier.cleared === tier.count
-                        ? "text-muted-foreground"
-                        : "border-foreground/30 font-medium"
-                    )}
-                    data-testid="quest-readiness-tier"
-                    disabled={!onTier}
-                    onClick={() => onTier?.(tier.tier)}
-                  >
-                    <EntityIcon
-                      size="icon-sm"
-                      alt=""
-                      src={rarityIcon(tier.tier)}
-                    />
-                    {t("quest:readiness.tier", {
-                      cleared: number.format(tier.cleared),
-                      count: number.format(tier.count),
-                    })}
-                  </Pressable>
-                </li>
-              ))}
-            </ul>
-            <p
-              className="flex flex-wrap items-center gap-x-1.5 text-sm tabular-nums"
-              data-testid="quest-readiness-points"
-            >
-              <span>
-                {t("quest:readiness.points", {
-                  range: range(least.total, most.total),
-                  max: number.format(most.max),
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <p
+                aria-label={t("quest:readiness.cleared", {
+                  cleared: number.format(readiness.cleared),
+                  total: number.format(readiness.total),
                 })}
-              </span>
-              {crateCount === null ? null : (
-                <>
-                  <span aria-hidden>·</span>
-                  <span data-testid="quest-readiness-crates">
-                    {t("quest:readiness.crates", {
-                      range: range(least.cratesOpened, most.cratesOpened),
-                      count: number.format(crateCount),
-                    })}
-                  </span>
-                </>
-              )}
-              <span aria-hidden>·</span>
-              {heroId ? (
-                <HeroShards heroId={heroId} shards={shards} />
-              ) : (
-                <span>
-                  {t("quest:readiness.shards", {
-                    shards: number.format(shards),
+                className="flex items-baseline gap-1.5 tabular-nums"
+                data-testid="quest-readiness-cleared"
+              >
+                <span aria-hidden className="text-xl font-semibold">
+                  {number.format(readiness.cleared)}
+                </span>
+                <span aria-hidden className="text-muted-foreground">
+                  {t("quest:readiness.ofBattles", {
+                    total: number.format(readiness.total),
                   })}
                 </span>
-              )}
-              <HintTrigger
-                className="text-muted-foreground"
-                data-testid="quest-readiness-range-hint"
-                hint={
-                  <span className="flex flex-col gap-1">
-                    <span>{t("quest:readiness.leastHint")}</span>
-                    <span>{t("quest:readiness.mostHint")}</span>
-                  </span>
-                }
-                label={t("quest:readiness.rangeLabel")}
-                touchTarget
+              </p>
+              <span
+                className="inline-flex items-center gap-1 text-sm"
+                data-testid="quest-readiness-shards"
               >
-                <InfoIcon aria-hidden className="size-icon-sm" />
-              </HintTrigger>
-            </p>
+                {heroId ? (
+                  <HeroShards heroId={heroId} shards={shards} sign />
+                ) : (
+                  t("quest:readiness.shards", {
+                    shards: number.format(shards),
+                  })
+                )}
+                {rangeHint}
+              </span>
+            </div>
+            <BattleStrip onTier={onTier} tiers={readiness.tiers} />
+            <ul className="flex flex-col gap-2">
+              <RangeMeter
+                icon={questEventPointsIcon()}
+                label={t("quest:readiness.pointsLabel")}
+                least={least.total}
+                max={most.max}
+                most={most.total}
+                testId="quest-readiness-points"
+              />
+              {crateCount === null ? null : (
+                <RangeMeter
+                  icon={chestIcon("wood")}
+                  label={t("quest:readiness.cratesLabel")}
+                  least={least.cratesOpened}
+                  max={crateCount}
+                  most={most.cratesOpened}
+                  testId="quest-readiness-crates"
+                />
+              )}
+            </ul>
             {readiness.unknown > 0 ? (
               <p className="text-xs text-muted-foreground">
                 {t("quest:readiness.unknownSome", {
@@ -197,5 +173,114 @@ export function QuestReadinessCard({
       </div>
       {body}
     </section>
+  )
+}
+
+/**
+ * One cell per battle, grouped under each tier's rarity icon and sized by its battle count; a
+ * cleared battle's cell is filled. A tier's group scrolls to its battles (feedback round 2).
+ */
+function BattleStrip({
+  tiers,
+  onTier,
+}: {
+  tiers: QuestReadiness["tiers"]
+  onTier?: (tier: Rarity) => void
+}) {
+  const { t } = useTranslation(["quest", "progression"])
+  return (
+    <ul className="flex gap-1.5" data-testid="quest-readiness-tiers">
+      {tiers.map((tier) => (
+        <li
+          className="min-w-0"
+          data-tier={tier.tier}
+          key={tier.tier}
+          style={{ flex: `${tier.count} 1 0` }}
+        >
+          <Pressable
+            aria-label={t("quest:readiness.tierLabel", {
+              tier: t(`progression:rarities.${tier.tier}`),
+              cleared: tier.cleared,
+              count: tier.count,
+            })}
+            className="flex w-full flex-col items-center gap-1 rounded-sm py-0.5 hover:bg-muted"
+            data-testid="quest-readiness-tier"
+            disabled={!onTier}
+            onClick={() => onTier?.(tier.tier)}
+          >
+            <EntityIcon size="icon-sm" alt="" src={rarityIcon(tier.tier)} />
+            <span aria-hidden className="flex w-full gap-0.5">
+              {Array.from({ length: tier.count }, (_, index) => (
+                <span
+                  className={cn(
+                    "h-2 flex-1 rounded-xs",
+                    index < tier.cleared ? "bg-(--primary)" : "bg-muted"
+                  )}
+                  key={index}
+                />
+              ))}
+            </span>
+          </Pressable>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** "Points  6,400–8,300 / 8,800" over a bar: solid to the least, lighter to the most. */
+function RangeMeter({
+  icon,
+  label,
+  least,
+  most,
+  max,
+  testId,
+}: {
+  icon: string
+  label: string
+  least: number
+  most: number
+  max: number
+  testId: string
+}) {
+  const { t, i18n } = useTranslation("quest")
+  const number = numberFormat(i18n.language)
+  const share = (value: number) =>
+    `${max > 0 ? Math.min(100, (100 * value) / max) : 0}%`
+  const value =
+    least === most
+      ? number.format(most)
+      : t("readiness.range", {
+          least: number.format(least),
+          most: number.format(most),
+        })
+  return (
+    <li className="flex items-center gap-2" data-testid={testId}>
+      <EntityIcon size="icon" alt="" src={icon} />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex items-baseline justify-between gap-2 text-sm">
+          <span>{label}</span>
+          <span className="tabular-nums">
+            {value}{" "}
+            <span className="text-muted-foreground">
+              {t("readiness.ofMax", { max: number.format(max) })}
+            </span>
+          </span>
+        </div>
+        <div
+          aria-hidden
+          className="relative h-2 overflow-hidden rounded-full bg-muted"
+        >
+          <span
+            className="absolute inset-y-0 left-0 rounded-full bg-(--primary)/30"
+            style={{ width: share(most) }}
+          />
+          <span
+            className="absolute inset-y-0 left-0 rounded-full bg-(--primary)"
+            style={{ width: share(least) }}
+          />
+        </div>
+      </div>
+    </li>
   )
 }
