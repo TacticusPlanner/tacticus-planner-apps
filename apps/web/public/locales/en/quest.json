@@ -17,8 +17,8 @@
     "owned": "Owned · {{shards}} shards",
     "notOwned": "Not owned · {{shards}} shards",
     "noPlayerData": "Sync your account to see your shards",
-    "allowed": "Allowed factions",
     "enemies": "Enemy factions",
+    "enemiesShort": "Enemies",
     "rule": "{{hero}} must be deployed in every battle and plays at the tier's rarity cap with +20% health, armour and damage.",
     "ruleLabel": "Lineup rule"
   },
@@ -41,7 +41,6 @@
     "points": "{{points}} / {{max}}",
     "perfect": "Perfect",
     "tierPoints": "{{points}} / {{max}}",
-    "show": "Show battle {{number}}",
     "dropOdds": "Drops {{name}}: {{percent}} per win",
     "hint": "Open a battle for its team, enemies and drop.",
     "tierPerfect": "All perfect",
@@ -257,6 +256,6 @@
   "nav": {
     "previous": "Previous",
     "next": "Next",
-    "position": "{{index}} / {{count}}"
+    "position": "{{index}} of {{count}}"
   }
 }

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { ChevronDownIcon, ChevronRightIcon } from "lucide-react"
+import { ChevronRightIcon } from "lucide-react"
 import {
   chanceIcon,
   deploySlotsIcon,
@@ -7,14 +7,13 @@ import {
   rarityIcon,
 } from "@workspace/game-catalog"
 import type { UpgradeStorageModel } from "@workspace/game-catalog"
-import type { Rarity } from "@workspace/game-domain"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
 import { NpcPortrait } from "@/entities/npc"
 import type { NpcRecord } from "@/entities/npc"
 import { BattleNode, EntityIcon, IconStat, UpgradeIcon } from "@/shared/ui"
-import { numberFormat } from "@/shared/lib"
+import { numberFormat, visibleEnemies } from "@/shared/lib"
 
 import { battlesByTier, isBoardPickup } from "../model/quest-battles"
 import type { QuestBattle } from "../model/quest-battles"
@@ -22,16 +21,12 @@ import type { QuestVerdict } from "../model/quest-estimates"
 import type { QuestScore } from "../model/quest-score"
 import { ObjectiveChips } from "./objective-chips"
 
-/** The enemy types a row shows before "+N"; the battle's detail lists them all. */
-const ENEMIES_SHOWN = 3
-
 /**
  * The quest's battles under their tier, Common first, laid out like the Library's campaign rows: the
  * number in the game's node frame, the drop with its rate, the objectives as icon chips, the enemies
  * (×N), then fixed columns for the deploy slots and the verdict with points, so they line up from
- * row to row. Tier headings show the tier's points and how many battles can still gain points. On
- * mobile each tier is a disclosure (the first tier that is not perfect open by default, kept by the
- * caller in `openTiers`).
+ * row to row. Tier headings show the tier's points and how many battles can still gain points. Every
+ * tier stays open, on a phone too: the battle sheet steps through them all anyway.
  */
 export function BattleList({
   battles,
@@ -41,8 +36,6 @@ export function BattleList({
   upgradesById,
   npcs,
   isMobile,
-  openTiers,
-  onToggleTier,
   verdicts,
 }: {
   battles: readonly QuestBattle[]
@@ -53,8 +46,6 @@ export function BattleList({
   /** Enemy names and kinds for the row portraits; undefined while loading or failed. */
   npcs: ReadonlyMap<string, NpcRecord> | undefined
   isMobile: boolean
-  openTiers: ReadonlySet<Rarity>
-  onToggleTier: (tier: Rarity) => void
   /** Each battle's clear verdict; absent when no estimate can be made. */
   verdicts?: ReadonlyMap<number, QuestVerdict>
 }) {
@@ -86,7 +77,6 @@ export function BattleList({
             }).length
           : null
         const tierName = t(`progression:rarities.${group.tier}`)
-        const open = !isMobile || openTiers.has(group.tier)
         const headingId = `quest-tier-${group.tier}`
         const heading = (
           <span className="flex min-w-0 flex-1 items-baseline justify-between gap-2">
@@ -135,51 +125,26 @@ export function BattleList({
             data-tier={group.tier}
             key={group.tier}
           >
-            <h3 id={headingId}>
-              {isMobile ? (
-                <Pressable
-                  aria-controls={`${headingId}-battles`}
-                  aria-expanded={open}
-                  className="flex min-h-11 w-full items-center gap-2 rounded-xl border px-3 text-left"
-                  data-testid="quest-tier-toggle"
-                  onClick={() => onToggleTier(group.tier)}
-                >
-                  {heading}
-                  <ChevronDownIcon
-                    aria-hidden
-                    className={cn(
-                      "size-icon-sm shrink-0 transition-transform",
-                      open && "rotate-180"
-                    )}
-                  />
-                </Pressable>
-              ) : (
-                <span className="flex">{heading}</span>
-              )}
+            <h3 className="flex" id={headingId}>
+              {heading}
             </h3>
-            <ul
-              className="flex min-w-0 flex-col gap-1.5"
-              hidden={!open}
-              id={`${headingId}-battles`}
-            >
-              {open
-                ? group.battles.map((battle) => (
-                    <li key={battle.number}>
-                      <BattleRow
-                        battle={battle}
-                        battleScore={scoreOf(battle.number)}
-                        isMobile={isMobile}
-                        npcs={npcs}
-                        number={number}
-                        onSelect={onSelect}
-                        percent={percent}
-                        selected={selected === battle.number}
-                        upgrade={upgradesById?.get(battle.loot.upgradeId)}
-                        verdict={verdicts?.get(battle.number)}
-                      />
-                    </li>
-                  ))
-                : null}
+            <ul className="flex min-w-0 flex-col gap-1.5">
+              {group.battles.map((battle) => (
+                <li key={battle.number}>
+                  <BattleRow
+                    battle={battle}
+                    battleScore={scoreOf(battle.number)}
+                    isMobile={isMobile}
+                    npcs={npcs}
+                    number={number}
+                    onSelect={onSelect}
+                    percent={percent}
+                    selected={selected === battle.number}
+                    upgrade={upgradesById?.get(battle.loot.upgradeId)}
+                    verdict={verdicts?.get(battle.number)}
+                  />
+                </li>
+              ))}
             </ul>
           </section>
         )
@@ -223,22 +188,22 @@ function BattleRow({
   const enemies = battle.enemies.filter(
     (enemy) => !isBoardPickup(enemy.id, npcs?.get(enemy.id))
   )
-  const shown = enemies.slice(0, ENEMIES_SHOWN)
-  const hidden = enemies
-    .slice(ENEMIES_SHOWN)
-    .reduce((sum, enemy) => sum + enemy.count, 0)
+  // The battle's detail lists every enemy; the row shows the first types and counts the rest.
+  const { shown, hidden } = visibleEnemies(enemies)
   return (
     <Pressable
       aria-current={selected ? "true" : undefined}
-      aria-label={t("quest:battles.show", { number: battle.number })}
       className={cn(
         "flex w-full min-w-0 items-center gap-2 rounded-xl border p-2 text-left",
-        selected && "border-primary bg-muted"
+        selected && "border-primary bg-primary/10"
       )}
       data-battle={battle.number}
       data-testid="quest-battle-row"
       onClick={() => onSelect(battle.number)}
     >
+      <span className="sr-only">
+        {t("quest:battles.battle", { number: battle.number })}
+      </span>
       <BattleNode
         className={isMobile ? "size-portrait-sm" : undefined}
         kind="standard"
@@ -278,7 +243,7 @@ function BattleRow({
                 <NpcPortrait
                   characterId={npcs?.get(enemy.id)?.characterId}
                   name={name}
-                  size="icon"
+                  size={isMobile ? "portrait-xs" : "portrait-sm"}
                   variationId={enemy.id}
                 />
                 <span className="text-xs font-semibold text-muted-foreground tabular-nums">

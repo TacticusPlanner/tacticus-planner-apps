@@ -27,7 +27,7 @@ import {
   BattleNode,
   EntityIcon,
   HowToRead,
-  progressionText,
+  ProgressionSummary,
   UpgradeIcon,
 } from "@/shared/ui"
 import {
@@ -103,10 +103,8 @@ export function QuestBattleDetail({
     )
   const tierName = t(`progression:rarities.${battle.tier}`)
   const power = battle.power ?? enemyPower
-  // The cap in words (audit D3): stars, rank, ability and item levels, each named.
-  const capParts = [
-    progressionText(t, cap.progression),
-    t(`progression:ranks.${cap.rank}`, { defaultValue: cap.rank }),
+  // The cap's ability and item levels after its rarity, stars and rank icons (audit D3).
+  const capDetails = [
     t("quest:detail.capAbility", { level: cap.abilityLevel }),
     ...(cap.itemLevel === null
       ? []
@@ -205,7 +203,11 @@ export function QuestBattleDetail({
           </IconLine>
           <IconLine icon={rarityIcon(battle.tier)} testId="quest-battle-cap">
             {t("quest:detail.capLabel", { rarity: tierName })}{" "}
-            {capParts.join(" · ")}
+            <ProgressionSummary
+              details={capDetails}
+              progression={cap.progression}
+              rank={cap.rank}
+            />
           </IconLine>
           <IconLine icon={battleGlyphIcon("lightningVictory")}>
             {t("quest:detail.lightning", {

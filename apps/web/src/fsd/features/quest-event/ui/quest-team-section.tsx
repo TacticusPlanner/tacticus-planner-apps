@@ -6,7 +6,7 @@ import type { UnitId } from "@workspace/game-domain"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Button } from "@workspace/ui/components/button"
 
-import { EntityIcon } from "@/shared/ui"
+import { EntityIcon, HintTrigger } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 import type { QuestTeam } from "../model/quest-team"
@@ -105,12 +105,17 @@ function TeamBody({
               {nameOf(member.unitId)}
             </span>
             {member.featured ? (
-              <PinIcon
-                aria-label={t("team.featured")}
-                className="size-icon-sm shrink-0 text-muted-foreground"
+              <HintTrigger
+                className="shrink-0"
                 data-testid="quest-team-featured"
-                role="img"
-              />
+                label={t("team.featured")}
+                touchTarget
+              >
+                <PinIcon
+                  aria-hidden
+                  className="size-icon-sm text-muted-foreground"
+                />
+              </HintTrigger>
             ) : null}
             {member.power === null ? null : (
               <span className="tabular-nums" data-testid="quest-team-power">

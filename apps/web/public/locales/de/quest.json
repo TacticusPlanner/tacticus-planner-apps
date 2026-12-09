@@ -17,8 +17,8 @@
     "owned": "Im Besitz · {{shards}} Splitter",
     "notOwned": "Nicht im Besitz · {{shards}} Splitter",
     "noPlayerData": "Synchronisiere dein Konto, um deine Splitter zu sehen",
-    "allowed": "Erlaubte Fraktionen",
     "enemies": "Gegnerische Fraktionen",
+    "enemiesShort": "Gegner",
     "rule": "{{hero}} muss in jedem Kampf eingesetzt werden und spielt mit der Seltenheitsgrenze der Stufe, mit +20 % Gesundheit, Rüstung und Schaden.",
     "ruleLabel": "Aufstellungsregel"
   },
@@ -41,7 +41,6 @@
     "points": "{{points}} / {{max}}",
     "perfect": "Perfekt",
     "tierPoints": "{{points}} / {{max}}",
-    "show": "Kampf {{number}} anzeigen",
     "dropOdds": "Droppt {{name}}: {{percent}} pro Sieg",
     "hint": "Tippe auf eine Schlacht für Team, Gegner und Beute.",
     "tierPerfect": "Alle perfekt",
@@ -257,6 +256,6 @@
   "nav": {
     "previous": "Zurück",
     "next": "Weiter",
-    "position": "{{index}} / {{count}}"
+    "position": "{{index}} von {{count}}"
   }
 }

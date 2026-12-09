@@ -10,12 +10,16 @@ import { HintTrigger } from "./hint-trigger"
  * The factions a team may use (a campaign's, the chosen Incursions', a Survival event's) as one
  * read-only chip: the first few icons and "+N" (one icon on a phone), every faction named in the
  * hint, with `note` (another rule, such as "No Machines of War") under them (ui-style-guide rule 6).
+ * `heading` and `short` relabel it for another faction list (a quest's enemy factions).
  */
 export function AllowedFactionsChip({
   factions,
   note,
   className,
   interactive = true,
+  heading: headingProp,
+  short,
+  shortOnPhone = false,
   "data-testid": testId = "allowed-factions",
 }: {
   factions: Iterable<string> | undefined
@@ -25,6 +29,12 @@ export function AllowedFactionsChip({
   /** False inside a control that already opens the full list (a card that opens details): the
    *  same pill without its own hint, since a button can't hold another button. */
   interactive?: boolean
+  /** The hint's heading and the chip's accessible name; "Allowed factions" by default. */
+  heading?: string
+  /** The word before the icons; "Allowed" by default. */
+  short?: string
+  /** Keep the word on a phone, where two chips side by side need it to tell them apart. */
+  shortOnPhone?: boolean
   "data-testid"?: string
 }) {
   const { t } = useTranslation(["common", "factions"])
@@ -35,7 +45,7 @@ export function AllowedFactionsChip({
   const { all, shown, more } = allowedFactionsPreview(set, nameOf)
   // A phone keeps the chip in its row by showing one icon and counting the rest.
   const phone = allowedFactionsPreview(set, nameOf, 1)
-  const heading = t("common:allowedFactions.label")
+  const heading = headingProp ?? t("common:allowedFactions.label")
   const names = all.map((entry) => entry.name).join(", ")
   const label =
     note === undefined
@@ -45,8 +55,8 @@ export function AllowedFactionsChip({
     "h-8 shrink-0 gap-1.5 rounded-2xl border bg-muted/30 px-2.5 text-sm text-muted-foreground"
   const content = (
     <>
-      <span aria-hidden className="max-sm:hidden">
-        {t("common:allowedFactions.short")}
+      <span aria-hidden className={cn(!shortOnPhone && "max-sm:hidden")}>
+        {short ?? t("common:allowedFactions.short")}
       </span>
       <span aria-hidden className="flex items-center gap-0.5">
         {shown.map(({ faction }, index) => (

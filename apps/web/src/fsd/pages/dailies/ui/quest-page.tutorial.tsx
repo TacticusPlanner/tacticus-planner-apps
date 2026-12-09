@@ -75,7 +75,7 @@ export function useQuestTutorial({
         ...picker,
         step("quest-status", "header"),
         ...summary,
-        ...(hasBattles ? [step("quest-tier-toggle", "battles")] : []),
+        ...(hasBattles ? [step("quest-tier", "battles")] : []),
         ...tokens,
         ...rewards,
       ],

@@ -35,7 +35,7 @@ export function QuestBattleDialog({
   previous: (() => void) | undefined
   /** Opens the next battle; undefined on the last. */
   next: (() => void) | undefined
-  /** "4 / 17". */
+  /** "4 of 17". */
   position: string
   children: ReactNode
 }) {
@@ -74,24 +74,14 @@ export function QuestBattleDialog({
               className="flex w-full items-center justify-between gap-2"
               data-testid="quest-battle-stepper"
             >
-              <Button
-                disabled={!previous}
-                onClick={previous}
-                size="sm"
-                variant="outline"
-              >
+              <Button disabled={!previous} onClick={previous} variant="outline">
                 <ChevronLeftIcon aria-hidden />
                 {t("quest:nav.previous")}
               </Button>
               <span className="text-xs text-muted-foreground tabular-nums">
                 {position}
               </span>
-              <Button
-                disabled={!next}
-                onClick={next}
-                size="sm"
-                variant="outline"
-              >
+              <Button disabled={!next} onClick={next} variant="outline">
                 {t("quest:nav.next")}
                 <ChevronRightIcon aria-hidden />
               </Button>

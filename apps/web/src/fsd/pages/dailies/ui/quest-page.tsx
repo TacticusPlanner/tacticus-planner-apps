@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
-import type { Rarity } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
@@ -10,7 +9,6 @@ import { PageToolbar } from "@/shared/ui"
 import { GoalEditDialog } from "@/features/goal-planning"
 import {
   BattleList,
-  battlesByTier,
   CrateRewards,
   crateTrack,
   objectiveCounts,
@@ -262,28 +260,6 @@ export function QuestPage() {
     t(`characters:${id}` as never, {
       defaultValue: heroName(id) ?? id,
     }) as string
-  const firstOpenTier = useMemo(() => {
-    const groups = battlesByTier(battles)
-    return (
-      groups.find((group) => {
-        const tier = score?.tiers.find((entry) => entry.tier === group.tier)
-        return !tier || tier.points < tier.max
-      })?.tier ??
-      groups[0]?.tier ??
-      null
-    )
-  }, [battles, score])
-  const [toggledTiers, setToggledTiers] = useState<ReadonlySet<Rarity> | null>(
-    null
-  )
-  const openTiers =
-    toggledTiers ?? new Set(firstOpenTier ? [firstOpenTier] : [])
-  const toggleTier = (tier: Rarity) => {
-    const next = new Set(openTiers)
-    if (next.has(tier)) next.delete(tier)
-    else next.add(tier)
-    setToggledTiers(next)
-  }
   const select = (battle: number, source: BattleSource) => {
     setPicked(battle)
     if (isMobile) setSheetOpen(true)
@@ -295,7 +271,6 @@ export function QuestPage() {
   const pickHero = (id: string) => {
     setUrlHero(id === currentHero ? "" : id)
     setPicked(null)
-    setToggledTiers(null)
     captureEvent({
       type: "quest_hero_browsed",
       heroId: id,
@@ -618,8 +593,6 @@ export function QuestPage() {
         isMobile={isMobile}
         npcs={npcsRead.status === "ready" ? npcsRead.data : undefined}
         onSelect={selectFrom("list")}
-        onToggleTier={toggleTier}
-        openTiers={openTiers}
         score={browsing ? null : score}
         selected={selectedNumber}
         upgradesById={upgradesById}

@@ -11,7 +11,7 @@ import type { CampaignBattleStorageModel } from "@workspace/game-catalog"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import { NpcPortrait } from "@/entities/npc"
-import { useNumberFormat } from "@/shared/lib"
+import { useNumberFormat, visibleEnemies } from "@/shared/lib"
 import { BattleNode, EntityIcon, IconStat } from "@/shared/ui"
 import type { EventRewardFormat } from "@/widgets/event-rewards"
 
@@ -20,7 +20,6 @@ import {
   battleNode,
   battleNodeKind,
   campaignPath,
-  visibleEnemies,
 } from "../../model/campaigns/campaign-library"
 
 /**

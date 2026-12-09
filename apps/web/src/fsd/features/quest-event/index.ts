@@ -7,7 +7,6 @@ export { useQuestCatalog } from "./model/use-quest-catalog"
 export { useQuestProgress } from "./model/use-quest-progress"
 export { scoreQuest, battleMax, type QuestScoring } from "./model/quest-score"
 export {
-  battlesByTier,
   isBoardPickup,
   objectiveCounts,
   type QuestBattle,

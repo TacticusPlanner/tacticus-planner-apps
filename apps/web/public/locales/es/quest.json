@@ -17,8 +17,8 @@
     "owned": "Desbloqueado · {{shards}} fragmentos",
     "notOwned": "No desbloqueado · {{shards}} fragmentos",
     "noPlayerData": "Sincroniza tu cuenta para ver tus fragmentos",
-    "allowed": "Facciones permitidas",
     "enemies": "Facciones enemigas",
+    "enemiesShort": "Enemigas",
     "rule": "{{hero}} debe desplegarse en todas las batallas y juega al límite de rareza del nivel, con +20 % de salud, armadura y daño.",
     "ruleLabel": "Regla de alineación"
   },
@@ -41,7 +41,6 @@
     "points": "{{points}} / {{max}}",
     "perfect": "Perfecta",
     "tierPoints": "{{points}} / {{max}}",
-    "show": "Mostrar la batalla {{number}}",
     "dropOdds": "Suelta {{name}}: {{percent}} por victoria",
     "hint": "Toca una batalla para ver su equipo, enemigos y botín.",
     "tierPerfect": "Todas perfectas",
@@ -257,6 +256,6 @@
   "nav": {
     "previous": "Anterior",
     "next": "Siguiente",
-    "position": "{{index}} / {{count}}"
+    "position": "{{index}} de {{count}}"
   }
 }

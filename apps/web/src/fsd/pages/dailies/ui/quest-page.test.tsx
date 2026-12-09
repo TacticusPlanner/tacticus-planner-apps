@@ -193,11 +193,11 @@ describe("QuestPage", () => {
     expect(screen.getByTestId("quest-header-countdown")).toHaveTextContent(
       /ends in 6/
     )
-    expect(screen.getByTestId("quest-header-enemies")).toHaveTextContent(
-      "Black Legion"
+    expect(screen.getByTestId("quest-header-enemies")).toHaveAccessibleName(
+      /Black Legion/
     )
-    expect(screen.getByTestId("quest-header-allowed")).toHaveTextContent(
-      /Ultramarines.*Blood Angels/
+    expect(screen.getByTestId("quest-header-allowed")).toHaveAccessibleName(
+      /Blood Angels.*Ultramarines/
     )
     const common = await screen.findAllByTestId("quest-tier")
     expect(common[0]).toHaveAttribute("data-tier", "Common")
@@ -390,9 +390,9 @@ describe("QuestPage", () => {
     expect(
       within(detail).getByTestId("quest-battle-slots-line")
     ).toHaveTextContent("3 units, Nubari included")
-    expect(within(detail).getByTestId("quest-battle-cap")).toHaveTextContent(
-      "Uncommon cap: Uncommon 4★ · Bronze I · abilities 17"
-    )
+    const cap = within(detail).getByTestId("quest-battle-cap")
+    expect(cap).toHaveTextContent("Uncommon cap:")
+    expect(cap).toHaveTextContent("abilities 17")
     expect(
       within(detail).getByText("Lightning Victory in 2 turns")
     ).toBeVisible()
@@ -509,9 +509,8 @@ describe("QuestPage", () => {
     mocks.isMobile = true
     const user = userEvent.setup()
     renderPage()
-    const toggles = await screen.findAllByTestId("quest-tier-toggle")
-    expect(toggles[0]).toHaveAttribute("aria-expanded", "true")
-    await user.click(toggles[1]!)
+    expect(await screen.findAllByTestId("quest-battle-row")).toHaveLength(17)
+    expect(screen.queryByTestId("quest-tier-toggle")).toBeNull()
     await user.click(row(4))
     const sheet = await screen.findByTestId("quest-battle-sheet")
     expect(
@@ -523,7 +522,7 @@ describe("QuestPage", () => {
       "4"
     )
     const stepper = within(sheet).getByTestId("quest-battle-stepper")
-    expect(stepper).toHaveTextContent("4 / 17")
+    expect(stepper).toHaveTextContent("4 of 17")
     await user.click(within(stepper).getByRole("button", { name: /Next/ }))
     expect(
       within(screen.getByTestId("quest-battle-sheet")).getByTestId(
