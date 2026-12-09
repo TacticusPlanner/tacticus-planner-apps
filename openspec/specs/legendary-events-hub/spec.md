@@ -137,7 +137,7 @@ Every hub row (active, upcoming, not announced and archived) SHALL show, below i
 
 The Teams and run tabs' lane blocks (the Event board's columns, the leaderboard and the progress grids) SHALL follow one **lane selection** for the page, remembered per browser and shown above the blocks: on desktop a segmented control with a toggle per lane, pressed (with a check) while it shows, shows one, two or all three lanes (all three by default; pressing the last shown lane leaves it shown), and below 768px an Alpha / Beta / Gamma segmented single choice shows one lane at a time (the first selected lane).
 
-The selected tab SHALL be the last path segment of the event page (`/legendary-events/:eventId/overview`, `/teams`, `/plan`, `/run`); the bare event path shows the default tab. An unrecognized segment SHALL show the default tab. Old `?tab=` links carry no redirect and open the default tab. Selecting a tab SHALL write its segment by replacing the current history entry, so Back leaves the event page, and SHALL keep the query string. The segment is not carried to another event, so the tab resets to that event's default on navigation to another event, and it survives a reload of the same event. On mobile the tab strip SHALL stay fixed below the app header while the page scrolls, so a tab can be switched from any scroll position. On desktop the strip scrolls with the page.
+The selected tab SHALL be the last path segment of the event page (`/legendary-events/:eventId/overview`, `/teams`, `/plan`, `/run`); the bare event path shows the default tab. An unrecognized segment SHALL show the default tab. Old `?tab=` links carry no redirect and open the default tab. Selecting a tab SHALL write its segment as a new history entry (marked as an in-page navigation, so the page keeps its scroll), so Back returns to the previously selected tab, and SHALL keep the query string; showing the tab already selected (a jump within it) SHALL replace the entry instead. The segment is not carried to another event, so the tab resets to that event's default on navigation to another event, and it survives a reload of the same event. On mobile the tab strip SHALL stay fixed below the app header while the page scrolls, so a tab can be switched from any scroll position. On desktop the strip scrolls with the page.
 
 #### Scenario: Known active event renders on Current run
 
@@ -199,11 +199,11 @@ The selected tab SHALL be the last path segment of the event page (`/legendary-e
 - **WHEN** a user opens `/legendary-events/astarLysander/delta` while Lysander is active
 - **THEN** Current run is selected
 
-#### Scenario: Switching tabs adds no history entry
+#### Scenario: Back returns to the previous tab
 
 - **GIVEN** the user arrived at Lysander's page from `/legendary-events`
 - **WHEN** they select Teams, then Plan, then press Back
-- **THEN** the hub renders
+- **THEN** Lysander's Teams tab is shown, and a second Back returns to the tab the page opened on
 
 ### Requirement: Run status is read from the synced progress chunk
 
@@ -618,7 +618,7 @@ Each Event board lane SHALL let the player collapse its unit table to the object
 
 ### Requirement: The Overview Teams overview summarises each lane's teams
 
-The Teams overview (signed in; hidden while the plan failed to load, a skeleton while it loads) SHALL have one row per lane (Alpha, Beta, Gamma) with the lane's name, its saved team count and how many battles those teams still have points to earn in ("2 teams · 6 battles to clear": a battle counts when a complete team's depth, manual or estimated, is past it and it still holds points for that team: defeat-all, an objective the team covers, or kill score or high score short of the synced progress; "nothing left to clear" when none does), "No teams yet" when the lane has none. While the lane's roster potential is ready the row SHALL name the **strongest objective** and the **weakest objective**: the ones with the highest and the lowest roster potential depth (the first in catalog order on a tie), each on its own line marked by a rising or falling trend icon (named "Strongest objective" / "Weakest objective" for assistive technology) with the objective's icon, "<objective> · up to battle D" ("can't clear battle 1 yet" at depth 0); when every objective reaches the same depth one line reads "Every objective up to battle D" instead. With a synced roster the row SHALL end with one column per objective in catalog order, five to a row on every screen size, laid out as the lane summary's objectives line so the columns line up: the objective's icon centred over, in place of the bar, a column-wide chip with the number of owned characters the lane allows that satisfy it, showing the rank icon of, and shaded in the rank colour of, the rounded average rank of the strongest seven of them as the Event board orders them (no icon or shading when none is owned). Each chip SHALL be its own button (not part of the row's jump) that opens a popover with the objective, an explanation of the count and the average rank, and those strongest seven characters as the Event board's unit chips, one per row. Activating a Teams overview row SHALL select Teams with that lane shown and scroll its Teams section into view.
+The Teams overview (signed in; hidden while the plan failed to load, a skeleton while it loads) SHALL have one row per lane (Alpha, Beta, Gamma) with the lane's name, its saved team count and how many battles those teams still have points to earn in ("2 teams · 6 battles to clear": a battle counts when a complete team's depth, manual or estimated, is past it and it still holds points for that team: defeat-all, an objective the team covers, or kill score or high score short of the synced progress; "nothing left to clear" when none does), "No teams yet" when the lane has none. While the lane's roster potential is ready the row SHALL name the **strongest objective** and the **weakest objective**: the ones with the highest and the lowest roster potential depth (the first in catalog order on a tie), each on its own line marked by a rising or falling trend icon (named "Strongest objective" / "Weakest objective" for assistive technology) with the objective's icon, "<objective> · up to battle D" ("can't clear battle 1 yet" at depth 0); when every objective reaches the same depth one line reads "Every objective up to battle D" instead. With a synced roster the row SHALL end with one column per objective in catalog order, five to a row on every screen size, laid out as the lane summary's objectives line so the columns line up: the objective's icon centred over, in place of the bar, a column-wide chip with the number of owned characters the lane allows that satisfy it, showing the rank icon of, and shaded in the rank colour of, the rounded average rank of the strongest five of them as the Event board orders them (fewer when fewer are owned; no icon or shading when none is owned). Each chip SHALL be its own button (not part of the row's jump) that opens a popover with the objective, an explanation of the count and the average rank (the rank shown as its icon beside its name), and the strongest seven characters as the Event board's unit chips, one per row. Activating a Teams overview row SHALL select Teams with that lane shown and scroll its Teams section into view.
 
 #### Scenario: Teams overview counts
 
@@ -628,11 +628,11 @@ The Teams overview (signed in; hidden while the plan failed to load, a skeleton 
 
 #### Scenario: Teams overview strongest and weakest objectives and roster per objective
 
-- **GIVEN** Alpha's roster potential reaches its five objectives to battles 14, 3, 9, 3 and 12, and nine owned allowed characters satisfy the first objective, the strongest seven at Diamond 1 three times and Gold 1 four times
+- **GIVEN** Alpha's roster potential reaches its five objectives to battles 14, 3, 9, 3 and 12, and nine owned allowed characters satisfy the first objective, the strongest five at Diamond 1 three times and Gold 1 twice
 - **WHEN** Overview renders
-- **THEN** the Alpha row's strongest line reads "<first objective> · up to battle 14", its weakest line reads "<second objective> · up to battle 3", and its first objective column shows a chip "9" with the Gold 2 rank icon and Gold shading
+- **THEN** the Alpha row's strongest line reads "<first objective> · up to battle 14", its weakest line reads "<second objective> · up to battle 3", and its first objective column shows a chip "9" with the Gold 3 rank icon and Gold shading
 - **WHEN** the user activates that chip
-- **THEN** a popover explains the count and the average rank and lists those seven characters, and Teams is not opened
+- **THEN** a popover explains the count and the average rank and lists the strongest seven characters, and Teams is not opened
 
 #### Scenario: Teams overview jumps to the lane's teams
 

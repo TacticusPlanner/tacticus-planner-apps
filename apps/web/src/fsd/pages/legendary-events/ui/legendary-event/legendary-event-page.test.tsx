@@ -649,7 +649,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       expect(selectedTab()).toHaveTextContent("Current run")
     })
 
-    it("adds no history entry when switching tabs", async () => {
+    it("adds a history entry per tab switch, so Back returns to the previous tab", async () => {
       renderPage("/legendary-events/astarLysander")
       await runReady()
 
@@ -659,7 +659,11 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
         fireEvent.click(screen.getByTestId("back"))
       })
 
-      expect(await screen.findByTestId("home")).toBeInTheDocument()
+      await waitFor(() =>
+        expect(screen.getByTestId("current-path")).toHaveTextContent(
+          "/legendary-events/astarLysander/teams"
+        )
+      )
     })
   })
 

@@ -289,9 +289,9 @@
     "objectiveRoster": {
       "label": "Deine Charaktere pro Ziel",
       "none": "{{objective}}: keiner deiner Charaktere passt",
-      "some": "{{objective}}: {{count}} deiner Charaktere passen · die stärksten 7 im Schnitt {{rank}}",
-      "popover_one": "{{count}} deiner Charaktere erfüllt dieses Ziel. Der Rang des Chips ist der Durchschnitt deiner stärksten {{top}}: {{rank}}.",
-      "popover_other": "{{count}} deiner Charaktere erfüllen dieses Ziel. Der Rang des Chips ist der Durchschnitt deiner stärksten {{top}}: {{rank}}.",
+      "some": "{{objective}}: {{count}} deiner Charaktere passen · die stärksten {{top}} im Schnitt {{rank}}",
+      "popover_one": "{{count}} deiner Charaktere erfüllt dieses Ziel. Der Rang des Chips ist der Durchschnitt deiner stärksten {{top}}: <rank/> {{rank}}.",
+      "popover_other": "{{count}} deiner Charaktere erfüllen dieses Ziel. Der Rang des Chips ist der Durchschnitt deiner stärksten {{top}}: <rank/> {{rank}}.",
       "popoverNone": "Noch keiner deiner Charaktere erfüllt dieses Ziel.",
       "top_one": "Dein stärkster Charakter dafür",
       "top_other": "Deine stärksten {{count}} dafür"
@@ -300,7 +300,7 @@
       "label": "So liest du die Team-Übersicht",
       "teams": "Die gespeicherten Teams jeder Lane und in wie vielen Kämpfen sie in diesem Lauf innerhalb ihrer Tiefe noch Punkte holen können.",
       "strongestWeakest": "Stärkstes (↗) und schwächstes (↘) Ziel sind die Ziele, die die besten Einheiten deines Rosters über die meisten bzw. wenigsten Kämpfe schaffen. Baue für das schwächste.",
-      "objectives": "Jedes Ziel zeigt, wie viele deiner Charaktere passen, schattiert nach dem durchschnittlichen Rang der stärksten sieben."
+      "objectives": "Jedes Ziel zeigt, wie viele deiner Charaktere passen, schattiert nach dem durchschnittlichen Rang der stärksten fünf. Tippe darauf, um deine stärksten sieben zu sehen."
     }
   },
   "progressSummary": {

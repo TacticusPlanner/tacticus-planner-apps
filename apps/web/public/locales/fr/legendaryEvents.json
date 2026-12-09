@@ -285,22 +285,22 @@
     "reach": "{{objective}} · jusqu'au combat {{battle}}",
     "reachNone": "{{objective}} · ne passe pas encore le combat 1",
     "even": "Chaque objectif jusqu'au combat {{battle}}",
-    "evenNone": "Ton roster ne passe pas encore le combat 1",
+    "evenNone": "Votre roster ne passe pas encore le combat 1",
     "objectiveRoster": {
       "label": "Vos personnages par objectif",
       "none": "{{objective}} : aucun de vos personnages ne convient",
-      "some": "{{objective}} : {{count}} de vos personnages conviennent · moyenne des 7 meilleurs {{rank}}",
-      "popover_one": "{{count}} de tes personnages remplit cet objectif. Le rang de la puce est la moyenne de tes {{top}} plus forts : {{rank}}.",
-      "popover_other": "{{count}} de tes personnages remplissent cet objectif. Le rang de la puce est la moyenne de tes {{top}} plus forts : {{rank}}.",
-      "popoverNone": "Aucun de tes personnages ne remplit encore cet objectif.",
-      "top_one": "Ton personnage le plus fort pour lui",
-      "top_other": "Tes {{count}} plus forts pour lui"
+      "some": "{{objective}} : {{count}} de vos personnages conviennent · moyenne des {{top}} meilleurs {{rank}}",
+      "popover_one": "{{count}} de vos personnages remplit cet objectif. Le rang de la puce est la moyenne de vos {{top}} plus forts : <rank/> {{rank}}.",
+      "popover_other": "{{count}} de vos personnages remplissent cet objectif. Le rang de la puce est la moyenne de vos {{top}} plus forts : <rank/> {{rank}}.",
+      "popoverNone": "Aucun de vos personnages ne remplit encore cet objectif.",
+      "top_one": "Votre personnage le plus fort pour lui",
+      "top_other": "Vos {{count}} plus forts pour lui"
     },
     "info": {
       "label": "Comment lire l'aperçu des équipes",
       "teams": "Les équipes enregistrées de chaque voie, et dans combien de combats elles peuvent encore gagner des points dans leur profondeur pendant cette manche.",
-      "strongestWeakest": "L'objectif le plus fort (↗) et le plus faible (↘) sont ceux que les meilleures unités de ton roster passent sur le plus et le moins de combats. Développe le plus faible.",
-      "objectives": "Chaque objectif indique combien de vos personnages conviennent, teinté selon le rang moyen des sept plus forts."
+      "strongestWeakest": "L'objectif le plus fort (↗) et le plus faible (↘) sont ceux que les meilleures unités de votre roster passent sur le plus et le moins de combats. Développez le plus faible.",
+      "objectives": "Chaque objectif indique combien de vos personnages conviennent, teinté selon le rang moyen des cinq plus forts. Touchez-le pour voir vos sept plus forts."
     }
   },
   "progressSummary": {

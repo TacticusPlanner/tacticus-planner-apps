@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from "react"
 import { useLocation, useNavigate, useParams } from "react-router"
 
 import type { LegendaryEventLaneId } from "@/entities/legendary-event"
+import { IN_PAGE_NAVIGATION } from "@/shared/lib"
 
 import { LEGENDARY_EVENT_TABS } from "../../model/legendary-event/legendary-event-page.view-model"
 import type { LegendaryEventTab } from "../../model/legendary-event/legendary-event-page.view-model"
@@ -15,8 +16,8 @@ const isTab = (value: string | undefined): value is LegendaryEventTab =>
   (LEGENDARY_EVENT_TABS as readonly (string | undefined)[]).includes(value)
 
 /**
- * The page's tab, held in the path's last segment (`/legendary-events/:eventId/teams`; replace
- * history; the bare event path shows the default tab), and the jumps between tabs, each scrolled
+ * The page's tab, held in the path's last segment (`/legendary-events/:eventId/teams`; each
+ * switch is a history entry; the bare event path shows the default tab), and the jumps between tabs, each scrolled
  * into view once its section has rendered: the lane summary's jump to a lane's progress grid, a
  * token section's jump to a lane's Teams section or team card, and View full plan. A jump also shows its lane. An unknown
  * segment shows the default tab, which is the run tab while the event is active, else Overview.
@@ -30,14 +31,28 @@ export function useLaneJump(
   const { search } = useLocation()
   const navigate = useNavigate()
   const selectedTab: LegendaryEventTab = isTab(tabParam) ? tabParam : defaultTab
+  // A tab switch is a history entry, so Back returns to the previous tab (feedback Dec 9: Back on
+  // a phone left the event); in-page, so the shell keeps the scroll. Re-showing the tab in the URL
+  // (a jump within it) replaces, so it adds no entry. A switch still in flight is not asked for
+  // again: a Radix tab fires twice for one press (mousedown, then focus), and the router would let
+  // the second navigation take over the first's push.
+  const requestedTab = useRef(tabParam)
+  useEffect(() => {
+    requestedTab.current = tabParam
+  }, [tabParam])
   const show = useCallback(
     (tab: LegendaryEventTab) => {
+      const pending = requestedTab.current !== tabParam
+      if (pending && tab === requestedTab.current) return
+      requestedTab.current = tab
       void navigate(
         { pathname: `/legendary-events/${eventId ?? ""}/${tab}`, search },
-        { replace: true }
+        tab === tabParam
+          ? { replace: true, state: IN_PAGE_NAVIGATION }
+          : { state: IN_PAGE_NAVIGATION }
       )
     },
-    [eventId, navigate, search]
+    [eventId, navigate, search, tabParam]
   )
 
   const { reveal } = lanes

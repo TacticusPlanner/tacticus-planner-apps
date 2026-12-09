@@ -289,9 +289,9 @@
     "objectiveRoster": {
       "label": "Your characters per objective",
       "none": "{{objective}}: none of your characters fit",
-      "some": "{{objective}}: {{count}} of your characters fit · strongest 7 average {{rank}}",
-      "popover_one": "{{count}} of your characters fits this objective. The chip's rank is the average of your strongest {{top}}: {{rank}}.",
-      "popover_other": "{{count}} of your characters fit this objective. The chip's rank is the average of your strongest {{top}}: {{rank}}.",
+      "some": "{{objective}}: {{count}} of your characters fit · strongest {{top}} average {{rank}}",
+      "popover_one": "{{count}} of your characters fits this objective. The chip's rank is the average of your strongest {{top}}: <rank/> {{rank}}.",
+      "popover_other": "{{count}} of your characters fit this objective. The chip's rank is the average of your strongest {{top}}: <rank/> {{rank}}.",
       "popoverNone": "None of your characters fit this objective yet.",
       "top_one": "Your strongest character for it",
       "top_other": "Your strongest {{count}} for it"
@@ -300,7 +300,7 @@
       "label": "How to read the teams overview",
       "teams": "Each lane's saved teams, and how many battles they still have points to earn in within their depths this run.",
       "strongestWeakest": "Strongest (↗) and weakest (↘) are the objectives your roster's best units clear for the most and the fewest battles. Build for the weakest.",
-      "objectives": "Each objective shows how many of your characters fit it, shaded by the average rank of the strongest seven."
+      "objectives": "Each objective shows how many of your characters fit it, shaded by the average rank of the strongest five. Tap it to see your strongest seven."
     }
   },
   "progressSummary": {

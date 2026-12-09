@@ -289,9 +289,9 @@
     "objectiveRoster": {
       "label": "Tus personajes por objetivo",
       "none": "{{objective}}: ninguno de tus personajes encaja",
-      "some": "{{objective}}: encajan {{count}} de tus personajes · media de los 7 mejores {{rank}}",
-      "popover_one": "{{count}} de tus personajes cumple este objetivo. El rango del chip es la media de tus {{top}} más fuertes: {{rank}}.",
-      "popover_other": "{{count}} de tus personajes cumplen este objetivo. El rango del chip es la media de tus {{top}} más fuertes: {{rank}}.",
+      "some": "{{objective}}: encajan {{count}} de tus personajes · media de los {{top}} mejores {{rank}}",
+      "popover_one": "{{count}} de tus personajes cumple este objetivo. El rango del chip es la media de tus {{top}} más fuertes: <rank/> {{rank}}.",
+      "popover_other": "{{count}} de tus personajes cumplen este objetivo. El rango del chip es la media de tus {{top}} más fuertes: <rank/> {{rank}}.",
       "popoverNone": "Ninguno de tus personajes cumple este objetivo todavía.",
       "top_one": "Tu personaje más fuerte para él",
       "top_other": "Tus {{count}} más fuertes para él"
@@ -300,7 +300,7 @@
       "label": "Cómo leer el resumen de equipos",
       "teams": "Los equipos guardados de cada carril y en cuántas batallas aún pueden ganar puntos dentro de su profundidad en esta tanda.",
       "strongestWeakest": "El objetivo más fuerte (↗) y el más débil (↘) son los que las mejores unidades de tu plantilla superan durante más y menos batallas. Mejora para el más débil.",
-      "objectives": "Cada objetivo muestra cuántos de tus personajes encajan, sombreado por el rango medio de los siete más fuertes."
+      "objectives": "Cada objetivo muestra cuántos de tus personajes encajan, sombreado por el rango medio de los cinco más fuertes. Tócalo para ver tus siete más fuertes."
     }
   },
   "progressSummary": {
