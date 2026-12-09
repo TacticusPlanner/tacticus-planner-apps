@@ -85,11 +85,6 @@ describe("common namespace locale parity", () => {
         "endsOn",
         "timeLeft",
         "syncedUnavailable",
-        "fullyAscended",
-        "to",
-        "shards",
-        "shardsLabel",
-        "lanes",
       ] as const) {
         expect(locale.home.legendary[key], key).not.toBe(en.home.legendary[key])
       }
@@ -101,8 +96,6 @@ describe("common namespace locale parity", () => {
       expect(locale.home.legendary.startsIn).toContain("{{when}}")
       expect(locale.home.legendary.timeLeft).toContain("{{when}}")
       expect(locale.home.legendary.runShort).toContain("{{run}}")
-      expect(locale.home.legendary.shards).toContain("{{shards}}")
-      expect(locale.home.legendary.shards).toContain("{{total}}")
     }
   )
 

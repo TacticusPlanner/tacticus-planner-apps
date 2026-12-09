@@ -259,6 +259,14 @@
       "reach": "La última línea indica hasta dónde llegan los mejores equipos de tu plantilla sincronizada, contando las batallas ya superadas."
     }
   },
+  "progressSummary": {
+    "fullyAscended": "Ascensión completa",
+    "to": "Hasta",
+    "shards": "{{shards}} / {{total}} fragmentos",
+    "shardsLabel": "Fragmentos hasta {{step}}",
+    "lanes": "Carriles",
+    "lanePoints": "{{lane}}: {{points}} / {{max}} puntos"
+  },
   "laneOverview": {
     "labelWithRule": "{{lane}} · {{rule}}",
     "killPoints": "{{points}} puntos por bajas por batalla",

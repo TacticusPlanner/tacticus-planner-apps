@@ -21,6 +21,7 @@ import {
 import { useRememberedCount } from "../../model/use-remembered-count"
 import { HomeListSkeleton } from "../home-list-skeleton"
 import { ProjectsWidgetList } from "./projects-widget-list"
+import { HOME_CARD_ACTION_CLASS } from "../home-card-action"
 
 // The fit counts need the plan engine, which Home otherwise never loads, so they arrive in their
 // own chunk; the rows render without counts until it does.
@@ -124,7 +125,7 @@ export function ProjectsWidget() {
     <Card data-testid="home-projects-widget" id="home-projects">
       <CardHeader>
         <CardTitle>{t("home.projects.title")}</CardTitle>
-        <CardAction>
+        <CardAction className={HOME_CARD_ACTION_CLASS}>
           <Button asChild size="sm" variant="ghost">
             <Link data-testid="home-projects-all" to="/plan/projects">
               {t("home.projects.viewAll")}

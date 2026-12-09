@@ -178,6 +178,32 @@ describe("LegendaryEventsHubPage", () => {
     expect(active.queryByText(/Run \d of 3/)).toBeNull()
   })
 
+  it("shows every event's shards toward the next star and each lane's points", async () => {
+    renderHub()
+    await ready()
+
+    const cards = screen.getAllByTestId("legendary-event-card")
+    expect(cards).toHaveLength(5)
+    for (const card of cards) {
+      const progress = await within(card).findByTestId(
+        "legendary-event-card-progress"
+      )
+      expect(
+        within(progress)
+          .getAllByTestId("legendary-event-lane")
+          .map((lane) => lane.dataset.lane)
+      ).toEqual(["alpha", "beta", "gamma"])
+    }
+    // Lysander's synced entry has no lane progress yet: every lane at 0%.
+    const lysander = within(
+      screen.getByTestId("legendary-events-group-active")
+    ).getByTestId("legendary-event-card-progress")
+    expect(within(lysander).getByTestId("legendary-event-shards")).toBeVisible()
+    expect(
+      within(lysander).getAllByRole("progressbar", { name: /^Alpha: 0 \// })
+    ).toHaveLength(1)
+  })
+
   it("shows an upcoming row's local start and countdown", async () => {
     vi.stubEnv("TZ", "Europe/Kyiv")
     vi.setSystemTime(new Date("2026-09-20T00:00:00Z"))
@@ -194,7 +220,9 @@ describe("LegendaryEventsHubPage", () => {
     )
     // Only run 1 is announced: runs 2 and 3 are guessed 175 days apart.
     // Each run sits on its own line, with its status for screen readers.
-    const runs = within(uthar).getAllByRole("listitem")
+    const runs = within(
+      within(uthar).getByTestId("legendary-event-runs")
+    ).getAllByRole("listitem")
     expect(runs.map((run) => run.textContent)).toEqual([
       "AnnouncedRun 1: Oct 4",
       "Not announcedRun 2: ~Mar 2027 (guess)",
@@ -295,6 +323,7 @@ describe("LegendaryEventsHubPage", () => {
       ).toHaveTextContent("Synced data unavailable")
     )
     expect(names(screen.getByTestId("legendary-events-hub"))).toHaveLength(5)
+    expect(screen.queryByTestId("legendary-event-card-progress")).toBeNull()
   })
 
   it("opens the event page when a card is activated", async () => {
@@ -397,7 +426,12 @@ describe("LegendaryEventsHubPage", () => {
           "truncate"
         )
       }
-      expect(container.querySelector('[class*="overflow-x"]')).toBeNull()
+      // Progress bars clip their fill (overflow-x-hidden); nothing may scroll sideways.
+      expect(
+        container.querySelector(
+          '[class*="overflow-x-auto"], [class*="overflow-x-scroll"]'
+        )
+      ).toBeNull()
       expect(container.querySelector('[class*="min-w-["]')).toBeNull()
       expect(container.querySelector('[class*="w-["]')).toBeNull()
 

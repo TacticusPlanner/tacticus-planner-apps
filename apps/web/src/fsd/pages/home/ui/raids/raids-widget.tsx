@@ -37,6 +37,7 @@ import { useRememberedCount } from "../../model/use-remembered-count"
 import { homeRaidLocations } from "../../model/home-raid-locations"
 import { HomeListSkeleton } from "../home-list-skeleton"
 import { HomeLockedNodes } from "./home-locked-nodes"
+import { HOME_CARD_ACTION_CLASS } from "../home-card-action"
 
 // Reward names and icons load with the battle dialog, not with Home.
 const WithEventRewardFormat = lazy(async () => ({
@@ -213,7 +214,7 @@ export function RaidsWidget() {
           <CardTitle>{t("home.raids.title")}</CardTitle>
           {today ? <HomeRaidsEnergy energy={today.energy} /> : null}
         </div>
-        <CardAction>
+        <CardAction className={HOME_CARD_ACTION_CLASS}>
           <Button asChild size="sm" variant="ghost">
             {/* On a phone Today's controls and glance tiles push the plan below the fold, so the
                 link asks Today to scroll it into view. */}

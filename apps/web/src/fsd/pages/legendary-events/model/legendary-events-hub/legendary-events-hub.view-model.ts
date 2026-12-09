@@ -7,8 +7,11 @@ import type {
   LegendaryEvent,
   LegendaryEventLifecycle,
   LegendaryEventProgress,
+  LegendaryEventRosterUnit,
   ReadState,
 } from "@/entities/legendary-event"
+import { summarizeLegendaryEventProgress } from "@/widgets/legendary-event-progress"
+import type { LegendaryEventProgressSummary } from "@/widgets/legendary-event-progress"
 
 /** What a hub card shows from the sync, for an active event only. */
 type HubCardSynced =
@@ -51,6 +54,10 @@ export interface HubCardViewModel {
   /** Every run with its date (guessed from past run gaps when not announced); empty once the
    *  event is finished. */
   runs: HubCardRun[]
+  /** The unit's shards toward its next star and each lane's points, for every event (progress
+   *  carries over between runs; nothing cleared without a synced entry); `null` while the
+   *  progress loads or when it failed. */
+  progress: LegendaryEventProgressSummary | null
 }
 
 /** The dates of each run of an unfinished event (spec: guessed run dates on the hub). */
@@ -120,15 +127,30 @@ function syncedFor(
   }
 }
 
+/** Every event's progress summary from the synced entry (none yet: nothing cleared). */
+function progressFor(
+  event: LegendaryEvent,
+  progress: ReadState<LegendaryEventProgress[]>,
+  roster: ReadState<readonly LegendaryEventRosterUnit[] | undefined>
+): LegendaryEventProgressSummary | null {
+  if (progress.status !== "ready") return null
+  return summarizeLegendaryEventProgress(
+    event,
+    progress.data.find((item) => item.id === event.id),
+    roster
+  )
+}
+
 /** Groups the catalog events for the hub (active; upcoming split into up next and not announced
- *  yet, each by start; archived by localized name)
- *  and attaches the synced run, tokens and points to the active ones. */
+ *  yet, each by start; archived by localized name), attaches the synced run, tokens and points to
+ *  the active ones, and every event's shards and lane progress. */
 export function buildHubViewModel(
   events: readonly LegendaryEvent[],
   progress: ReadState<LegendaryEventProgress[]>,
   nowMs: number,
   nameOf: (eventId: string) => string,
-  locale: string
+  locale: string,
+  roster: ReadState<readonly LegendaryEventRosterUnit[] | undefined>
 ): HubViewModel {
   const groups = orderLegendaryEventsForHub(
     events,
@@ -150,6 +172,7 @@ export function buildHubViewModel(
       lifecycle,
       synced: withSync ? syncedFor(event.id, progress) : { kind: "none" },
       runs: hubRuns(event, lifecycle, events, nowMs),
+      progress: progressFor(event, progress, roster),
     })
   return {
     active: groups.active.map(toCard(true)),

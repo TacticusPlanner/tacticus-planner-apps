@@ -259,6 +259,14 @@
       "reach": "Die letzte Zeile zeigt, wie weit die besten Teams deines synchronisierten Rosters kommen, bereits geschaffte Kämpfe mitgezählt."
     }
   },
+  "progressSummary": {
+    "fullyAscended": "Vollständig aufgestiegen",
+    "to": "Bis",
+    "shards": "{{shards}} / {{total}} Splitter",
+    "shardsLabel": "Splitter bis {{step}}",
+    "lanes": "Bahnen",
+    "lanePoints": "{{lane}}: {{points}} / {{max}} Punkte"
+  },
   "laneOverview": {
     "labelWithRule": "{{lane}} · {{rule}}",
     "killPoints": "{{points}} Kill-Punkte pro Kampf",

@@ -259,6 +259,14 @@
       "reach": "La dernière ligne indique jusqu'où vont les meilleures équipes de votre roster synchronisé, combats déjà réussis compris."
     }
   },
+  "progressSummary": {
+    "fullyAscended": "Ascension complète",
+    "to": "Vers",
+    "shards": "{{shards}} / {{total}} fragments",
+    "shardsLabel": "Fragments jusqu'à {{step}}",
+    "lanes": "Voies",
+    "lanePoints": "{{lane}} : {{points}} / {{max}} points"
+  },
   "laneOverview": {
     "labelWithRule": "{{lane}} · {{rule}}",
     "killPoints": "{{points}} points d'élimination par combat",
