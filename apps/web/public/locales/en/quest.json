@@ -265,7 +265,10 @@
     "capGain": "{{name}}: +{{gain}} power at the cap",
     "projected": "Projected if you replay: {{total}} / {{max}} · {{opened}} of {{count}} crates (rough estimate)",
     "projectedShards": "Projected: {{shards}} shards (rough estimate)",
-    "secondClearsEasily": "Without objectives: clears easily for {{points}} instead of {{instead}}"
+    "secondClearsEasily": "Without objectives: clears easily for {{points}} instead of {{instead}}",
+    "powerLabel": "Team power {{power}}, needs {{required}}",
+    "withoutObjectives": "Without objectives:",
+    "roughNote": "A rough estimate from unit power at the tier's cap."
   },
   "goalDrops": {
     "title": "Drops for your goals",

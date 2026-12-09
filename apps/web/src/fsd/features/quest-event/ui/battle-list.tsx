@@ -19,6 +19,7 @@ import type { QuestVerdict } from "../model/quest-estimates"
 import { tierToImprove } from "../model/quest-score"
 import type { QuestScore } from "../model/quest-score"
 import { ObjectiveChips } from "./objective-chips"
+import { QuestVerdictPill } from "./quest-verdict-pill"
 
 /**
  * The quest's battles under their tier, Common first, laid out like the Library's campaign rows: the
@@ -222,7 +223,7 @@ function BattleRow({
         </IconStat>
       </span>
       <span className="flex w-16 shrink-0 flex-col items-end gap-0.5">
-        <VerdictBadge verdict={verdict} />
+        <QuestVerdictPill testId="quest-battle-verdict" verdict={verdict} />
         {battleScore ? (
           <span
             className="flex items-center gap-1 text-xs tabular-nums"
@@ -246,37 +247,5 @@ function BattleRow({
         className="size-icon-sm shrink-0 self-center text-muted-foreground"
       />
     </Pressable>
-  )
-}
-
-const VERDICT_STYLES: Record<QuestVerdict, string> = {
-  clears: "bg-success text-success-foreground",
-  close: "bg-warning text-warning-foreground",
-  fails: "bg-destructive/15 text-destructive",
-  unknown: "bg-muted text-muted-foreground",
-  pending: "text-muted-foreground",
-}
-
-function VerdictBadge({ verdict }: { verdict: QuestVerdict | undefined }) {
-  const { t } = useTranslation("quest")
-  if (!verdict) return null
-  return (
-    <span
-      className={cn(
-        "shrink-0 rounded-full px-1.5 text-xs font-medium",
-        VERDICT_STYLES[verdict]
-      )}
-      data-testid="quest-battle-verdict"
-      data-verdict={verdict}
-    >
-      {verdict === "pending" ? (
-        <>
-          <span aria-hidden>–</span>
-          <span className="sr-only">{t("estimate.verdict.pending")}</span>
-        </>
-      ) : (
-        t(`estimate.verdict.${verdict}`)
-      )}
-    </span>
   )
 }

@@ -265,7 +265,10 @@
     "capGain": "{{name}}: +{{gain}} Stärke am Limit",
     "projected": "Prognose bei Wiederholung: {{total}} / {{max}} · {{opened}} von {{count}} Kisten (grobe Schätzung)",
     "projectedShards": "Prognose: {{shards}} Splitter (grobe Schätzung)",
-    "secondClearsEasily": "Ohne Ziele: klarer Sieg für {{points}} statt {{instead}}"
+    "secondClearsEasily": "Ohne Ziele: klarer Sieg für {{points}} statt {{instead}}",
+    "powerLabel": "Teamstärke {{power}}, benötigt {{required}}",
+    "withoutObjectives": "Ohne Ziele:",
+    "roughNote": "Eine grobe Schätzung aus der Einheitenstärke an der Obergrenze der Stufe."
   },
   "goalDrops": {
     "title": "Beute für deine Ziele",

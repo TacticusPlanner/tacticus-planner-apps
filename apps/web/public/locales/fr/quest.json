@@ -265,7 +265,10 @@
     "capGain": "{{name}} : +{{gain}} de puissance au plafond",
     "projected": "Projection si tu rejoues : {{total}} / {{max}} · {{opened}} sur {{count}} caisses (estimation approximative)",
     "projectedShards": "Projection : {{shards}} fragments (estimation approximative)",
-    "secondClearsEasily": "Sans objectifs : passe facilement pour {{points}} au lieu de {{instead}}"
+    "secondClearsEasily": "Sans objectifs : passe facilement pour {{points}} au lieu de {{instead}}",
+    "powerLabel": "Puissance de l'équipe {{power}}, requis {{required}}",
+    "withoutObjectives": "Sans objectifs :",
+    "roughNote": "Une estimation approximative d'après la puissance des unités au plafond du palier."
   },
   "goalDrops": {
     "title": "Butin pour vos objectifs",

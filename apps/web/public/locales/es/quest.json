@@ -265,7 +265,10 @@
     "capGain": "{{name}}: +{{gain}} de poder en el límite",
     "projected": "Previsión si repites: {{total}} / {{max}} · {{opened}} de {{count}} cofres (estimación aproximada)",
     "projectedShards": "Previsión: {{shards}} fragmentos (estimación aproximada)",
-    "secondClearsEasily": "Sin objetivos: gana con holgura por {{points}} en vez de {{instead}}"
+    "secondClearsEasily": "Sin objetivos: gana con holgura por {{points}} en vez de {{instead}}",
+    "powerLabel": "Poder del equipo {{power}}, se necesita {{required}}",
+    "withoutObjectives": "Sin objetivos:",
+    "roughNote": "Una estimación aproximada a partir del poder de las unidades en el límite del nivel."
   },
   "goalDrops": {
     "title": "Botín para tus objetivos",

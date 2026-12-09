@@ -1,4 +1,8 @@
 import { useTranslation } from "react-i18next"
+import { powerIcon, questEventPointsIcon } from "@workspace/game-catalog"
+
+import { EntityIcon, InfoPopover } from "@/shared/ui"
+import { numberFormat } from "@/shared/lib"
 
 import { clearsEasily, estimateVerdict } from "../model/quest-estimates"
 import type {
@@ -7,12 +11,14 @@ import type {
 } from "../model/quest-estimates"
 import { useObjectiveWording } from "../model/use-objective-wording"
 import type { Objective } from "../model/use-objective-wording"
-import { numberFormat } from "@/shared/lib"
+import { QuestVerdictPill } from "./quest-verdict-pill"
 
 /**
- * One battle's clear estimates (spec: quest-event-clear-estimates): the objective team against the
- * required power with its margin and points, the hard-rules team when it is shown with what it gives
- * up, and the shortfall with the cap gains when neither clears. Labelled an uncalibrated estimate.
+ * One battle's clear estimate, folded under the suggested team (spec: quest-event-clear-estimates;
+ * feedback round 3, option C): one line with the team's power against the power needed, the verdict
+ * and the points, and an "i" with the rest: the margin or shortfall, what the team without
+ * objectives gives up, and the cap gains. The team without objectives keeps its own line when it is
+ * shown. Labelled an uncalibrated estimate in the "i".
  */
 export function QuestEstimateBlock({
   estimate,
@@ -25,86 +31,156 @@ export function QuestEstimateBlock({
 }) {
   const { t, i18n } = useTranslation("quest")
   const number = numberFormat(i18n.language)
+  if (!estimate) return null
+  if (estimate.kind === "unknown") {
+    return (
+      <p className="text-sm text-muted-foreground" data-testid="quest-estimate">
+        <span data-testid="quest-estimate-unknown">
+          {t("estimate.unknown")}
+        </span>
+      </p>
+    )
+  }
+  const { first, second } = estimate
+  return (
+    <div
+      className="flex min-w-0 flex-col gap-1 text-sm"
+      data-testid="quest-estimate"
+    >
+      <p
+        className="flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums"
+        data-testid="quest-estimate-first"
+      >
+        <span
+          aria-label={t("estimate.powerLabel", {
+            power: number.format(first.power),
+            required: number.format(Math.round(estimate.required)),
+          })}
+          className="inline-flex items-center gap-1"
+          role="img"
+        >
+          <EntityIcon size="icon" alt="" src={powerIcon()} />
+          <span aria-hidden>{number.format(first.power)}</span>
+          <span aria-hidden className="text-muted-foreground">
+            / {number.format(Math.round(estimate.required))}
+          </span>
+        </span>
+        <QuestVerdictPill
+          testId="quest-estimate-verdict"
+          verdict={estimateVerdict(first)}
+        />
+        {first.clears ? <Points points={first.points} /> : null}
+        <InfoPopover
+          data-testid="quest-estimate-info"
+          label={t("estimate.title")}
+        >
+          <EstimateDetails
+            estimate={estimate}
+            nameOf={nameOf}
+            objectives={objectives}
+          />
+        </InfoPopover>
+      </p>
+      {second ? (
+        <p
+          className="flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums"
+          data-testid="quest-estimate-second"
+        >
+          <span className="text-muted-foreground">
+            {t("estimate.withoutObjectives")}
+          </span>
+          <QuestVerdictPill
+            testId="quest-estimate-second-verdict"
+            verdict={estimateVerdict(second)}
+          />
+          {second.clears ? <Points points={second.points} /> : null}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+function Points({ points }: { points: number }) {
+  const { t, i18n } = useTranslation("quest")
+  const number = numberFormat(i18n.language)
+  const text = t("estimate.points", { points: number.format(points) })
+  return (
+    <span
+      aria-label={text}
+      className="inline-flex items-center gap-1"
+      role="img"
+    >
+      <EntityIcon size="icon" alt="" src={questEventPointsIcon()} />
+      <span aria-hidden>{number.format(points)}</span>
+    </span>
+  )
+}
+
+/** The "i": the full sentences behind the line, then the rough-estimate note. */
+function EstimateDetails({
+  estimate,
+  objectives,
+  nameOf,
+}: {
+  estimate: Extract<QuestBattleEstimate, { kind: "ready" }>
+  objectives: readonly Objective[]
+  nameOf: (unitId: string) => string
+}) {
+  const { t, i18n } = useTranslation("quest")
+  const number = numberFormat(i18n.language)
   const percent = numberFormat(i18n.language, {
     style: "percent",
     maximumFractionDigits: 0,
   })
-  if (!estimate) return null
-  const result = (team: QuestTeamEstimate) =>
-    t(`estimate.verdict.${estimateVerdict(team)}`)
+  const { first } = estimate
   return (
-    <section
-      aria-labelledby="quest-estimate-title"
-      className="flex min-w-0 flex-col gap-1.5 rounded-xl border p-3 text-sm"
-      data-testid="quest-estimate"
-    >
-      <h4 className="font-semibold" id="quest-estimate-title">
-        {t("estimate.title")}{" "}
-        <span className="font-normal text-muted-foreground">
-          {t("estimate.labelUncalibrated")}
-        </span>
-      </h4>
-      {estimate.kind === "unknown" ? (
-        <p
-          className="text-muted-foreground"
-          data-testid="quest-estimate-unknown"
+    <div className="flex flex-col gap-1.5" data-testid="quest-estimate-details">
+      <p className="tabular-nums">
+        {t("estimate.first", {
+          result: t(`estimate.verdict.${estimateVerdict(first)}`),
+          power: number.format(first.power),
+          required: number.format(Math.round(estimate.required)),
+        })}
+        {first.clears && !clearsEasily(first)
+          ? ` · ${t("estimate.margin", {
+              margin: percent.format(first.margin),
+            })}`
+          : null}
+      </p>
+      {estimate.second ? (
+        <SecondEstimate
+          firstPoints={first.points}
+          nameOf={nameOf}
+          objectives={objectives}
+          second={estimate.second}
+        />
+      ) : null}
+      {estimate.shortfall === null ? null : (
+        <div
+          className="flex flex-col gap-0.5"
+          data-testid="quest-estimate-short"
         >
-          {t("estimate.unknown")}
-        </p>
-      ) : (
-        <>
-          <p className="tabular-nums" data-testid="quest-estimate-first">
-            {t("estimate.first", {
-              result: result(estimate.first),
-              power: number.format(estimate.first.power),
-              required: number.format(Math.round(estimate.required)),
+          <p className="font-medium text-destructive">
+            {t("estimate.short", {
+              percent: percent.format(estimate.shortfall),
             })}
-            {estimate.first.clears && !clearsEasily(estimate.first)
-              ? ` · ${t("estimate.margin", {
-                  margin: percent.format(estimate.first.margin),
-                })}`
-              : null}
-            {estimate.first.clears
-              ? ` · ${t("estimate.points", {
-                  points: number.format(estimate.first.points),
-                })}`
-              : null}
           </p>
-          {estimate.second ? (
-            <SecondEstimate
-              firstPoints={estimate.first.points}
-              nameOf={nameOf}
-              objectives={objectives}
-              second={estimate.second}
-            />
+          {estimate.capGains.length > 0 ? (
+            <ul className="flex flex-col gap-0.5">
+              {estimate.capGains.map((gain) => (
+                <li data-testid="quest-estimate-cap-gain" key={gain.unitId}>
+                  {t("estimate.capGain", {
+                    name: nameOf(gain.unitId),
+                    gain: number.format(gain.gain),
+                  })}
+                </li>
+              ))}
+            </ul>
           ) : null}
-          {estimate.shortfall === null ? null : (
-            <div
-              className="flex flex-col gap-0.5"
-              data-testid="quest-estimate-short"
-            >
-              <p className="font-medium text-destructive">
-                {t("estimate.short", {
-                  percent: percent.format(estimate.shortfall),
-                })}
-              </p>
-              {estimate.capGains.length > 0 ? (
-                <ul className="flex flex-col gap-0.5">
-                  {estimate.capGains.map((gain) => (
-                    <li data-testid="quest-estimate-cap-gain" key={gain.unitId}>
-                      {t("estimate.capGain", {
-                        name: nameOf(gain.unitId),
-                        gain: number.format(gain.gain),
-                      })}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-          )}
-        </>
+        </div>
       )}
-    </section>
+      <p className="text-xs">{t("estimate.roughNote")}</p>
+    </div>
   )
 }
 
@@ -130,7 +206,10 @@ function SecondEstimate({
     maximumFractionDigits: 0,
   })
   return (
-    <div className="flex flex-col gap-0.5" data-testid="quest-estimate-second">
+    <div
+      className="flex flex-col gap-0.5"
+      data-testid="quest-estimate-second-details"
+    >
       <p className="tabular-nums">
         {second.clears
           ? t(
@@ -151,11 +230,7 @@ function SecondEstimate({
         const objective = objectives[given.index]
         if (!objective) return null
         return (
-          <p
-            className="text-muted-foreground"
-            data-testid="quest-estimate-given-up"
-            key={given.index}
-          >
+          <p data-testid="quest-estimate-given-up" key={given.index}>
             {given.breakers.length > 0
               ? t("estimate.givenUp", {
                   units: given.breakers.map(nameOf).join(", "),

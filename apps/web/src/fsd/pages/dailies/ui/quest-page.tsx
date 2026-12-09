@@ -432,29 +432,29 @@ export function QuestPage() {
     />
   )
   const team = (
-    <>
-      <QuestTeamSection
-        battleNumber={selected?.number ?? null}
-        nameOf={unitName}
-        onOptionsOpen={() =>
-          heroId && selected
-            ? captureEvent({
-                type: "quest_team_options_opened",
-                heroId,
-                battle: selected.number,
-              })
-            : undefined
-        }
-        view={teamView}
-      />
-      {selected ? (
-        <QuestEstimateBlock
-          estimate={selectedPlan?.estimate ?? null}
-          nameOf={unitName}
-          objectives={selected.objectives}
-        />
-      ) : null}
-    </>
+    <QuestTeamSection
+      battleNumber={selected?.number ?? null}
+      estimate={
+        selected && selectedPlan?.estimate ? (
+          <QuestEstimateBlock
+            estimate={selectedPlan.estimate}
+            nameOf={unitName}
+            objectives={selected.objectives}
+          />
+        ) : null
+      }
+      nameOf={unitName}
+      onOptionsOpen={() =>
+        heroId && selected
+          ? captureEvent({
+              type: "quest_team_options_opened",
+              heroId,
+              battle: selected.number,
+            })
+          : undefined
+      }
+      view={teamView}
+    />
   )
   // Without a roster only the featured hero's own verdicts hold.
   const badges =
