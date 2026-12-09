@@ -8,6 +8,7 @@ import type { Rarity } from "@workspace/game-domain"
 import {
   capUnitState,
   isBoardPickup,
+  questItemCapper,
   questTierCap,
 } from "@/features/quest-event"
 import { combineReadStates } from "@/shared/lib"
@@ -198,8 +199,13 @@ function cappedPool<Unit extends Parameters<typeof capUnitState>[0]>(
   candidatesAt: (powerOf: (unit: Unit) => number | null) => IncursionCandidate[]
 ): IncursionCandidate[] {
   const cap = questTierCap(rarity as Rarity, equipment)
+  const capItem = questItemCapper(equipment)
   return candidatesAt((unit) =>
-    characterPowerAt(unit.unitId, capUnitState(unit, cap).values, context)
+    characterPowerAt(
+      unit.unitId,
+      capUnitState(unit, cap, capItem).values,
+      context
+    )
   )
 }
 

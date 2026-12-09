@@ -4,3 +4,4 @@ export {
   isStandingBattleFrontier,
   isStandingBattleReached,
 } from "./unlocked-battles"
+export { visibleEnemies } from "./visible-enemies"

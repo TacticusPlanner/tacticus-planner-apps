@@ -20,8 +20,9 @@ type StepKey =
 /**
  * Joyride tour for Dailies > Quest: the quest picker (once the catalog has quests), the header, then (with battle data) the summary on a current
  * quest, the battle list and, on desktop, the selected battle's score inputs and detail, then the
- * token plan and the rewards. Mobile points
- * at the first tier disclosure instead, since the inputs and detail open in a bottom sheet. The flags
+ * token plan and the rewards. Mobile follows the page's phone order (summary, battles, attempts,
+ * rewards) and points at the first tier disclosure, since the inputs and detail open in a full-screen
+ * battle view. The flags
  * gate steps whose targets are not rendered, since react-joyride cannot recover from a missing one.
  */
 export function useQuestTutorial({
@@ -74,9 +75,9 @@ export function useQuestTutorial({
         ...picker,
         step("quest-status", "header"),
         ...summary,
+        ...(hasBattles ? [step("quest-tier", "battles")] : []),
         ...tokens,
         ...rewards,
-        ...(hasBattles ? [step("quest-tier-toggle", "battles")] : []),
       ],
     }
   }, [t, hasPicker, hasBattles, editable, browsing, hasTokens, hasEstimate])

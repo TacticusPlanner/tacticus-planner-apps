@@ -7,7 +7,8 @@ import { dateTimeFormat, useDateLocale, numberFormat } from "@/shared/lib"
 
 /**
  * The attempts left against the battles still below their maximum (spec: quest-event-token-plan),
- * with the optional "tokens now" entry on a running quest and the bank-full warning. A claim window
+ * with the optional "tokens now" entry on a running quest (its maximum shown, audit S3) and the bank-full
+ * warning, which says when the bank is already full. A claim window
  * says battles are closed; a preview gives the attempts a full quest offers.
  */
 export function TokenPlanCard({
@@ -59,6 +60,12 @@ export function TokenPlanCard({
                 touch
                 value={tokens?.count ?? null}
               />
+              <span
+                className="text-sm text-muted-foreground"
+                data-testid="quest-tokens-max"
+              >
+                {t("tokens.max", { max: number.format(plan.bankMax) })}
+              </span>
               {tokens ? (
                 <span
                   className="text-sm text-muted-foreground"
@@ -89,7 +96,14 @@ export function TokenPlanCard({
               </>
             )}
           </p>
-          {plan.bankFullMs !== null ? (
+          {plan.bankFullNow ? (
+            <p
+              className="text-sm text-warning-foreground"
+              data-testid="quest-tokens-bank-full"
+            >
+              {t("tokens.bankFullNow")}
+            </p>
+          ) : plan.bankFullMs !== null ? (
             <p
               className="text-sm text-warning-foreground"
               data-testid="quest-tokens-bank-full"

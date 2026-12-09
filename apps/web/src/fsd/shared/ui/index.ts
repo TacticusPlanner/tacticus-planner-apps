@@ -10,8 +10,10 @@ export {
   type EntityIconSize,
   type PortraitSize,
 } from "./game-icon-size"
+export { BattleNode, type BattleNodeKind } from "./battle-node"
 export { CampaignLocationName } from "./campaign-location-name"
 export { IconLine } from "./icon-line"
+export { IconStat } from "./icon-stat"
 export { CollapsibleSection } from "./collapsible-section"
 export { HowToRead } from "./how-to-read"
 export { PageSection } from "./page-section"

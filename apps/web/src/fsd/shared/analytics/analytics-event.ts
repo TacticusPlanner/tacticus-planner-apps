@@ -339,6 +339,61 @@ type LegendaryEventTierListUnitOpenedEvent = {
 /** An HRE's state on Dailies > HRE: running, a preview of the next one, or past. */
 type HreEventState = "running" | "upcoming" | "past"
 
+/** Where a Quest battle was opened from: a list row, a "Points left" chip, a goal drop, or the
+ *  battle view's Previous / Next. */
+type QuestBattleSource = "list" | "pointsLeft" | "goalDrops" | "stepper"
+
+/** Dailies > Quest: a battle's detail was opened. */
+type QuestBattleOpenedEvent = {
+  type: "quest_battle_opened"
+  heroId: string
+  battle: number
+  source: QuestBattleSource
+}
+
+/** Dailies > Quest: a best attempt changed (medals, Lightning Victory points or an objective tick). */
+type QuestScoreEnteredEvent = {
+  type: "quest_score_entered"
+  heroId: string
+  battle: number
+  field: "medals" | "lightning" | "objective"
+}
+
+/** Dailies > Quest: the "Tokens now" entry was set or cleared. */
+type QuestTokensSetEvent = {
+  type: "quest_tokens_set"
+  heroId: string
+  cleared: boolean
+}
+
+/** Dailies > Quest: another quest was picked; `status` is its calendar run (none when unlisted). */
+type QuestHeroBrowsedEvent = {
+  type: "quest_hero_browsed"
+  heroId: string
+  status: "live" | "next" | "later" | "past" | "none"
+}
+
+/** Dailies > Quest: a battle's "All options" team dialog was opened. */
+type QuestTeamOptionsOpenedEvent = {
+  type: "quest_team_options_opened"
+  heroId: string
+  battle: number
+}
+
+/** Dailies > Quest: the Rewards card's goal button was used. */
+type QuestGoalOpenedEvent = {
+  type: "quest_goal_opened"
+  heroId: string
+  action: "open" | "create"
+}
+
+/** Dailies > Quest: the Quest Bundle switch changed. */
+type QuestBundleToggledEvent = {
+  type: "quest_bundle_toggled"
+  heroId: string
+  bundle: boolean
+}
+
 /** Dailies > HRE was opened (once per visit and shown event). */
 type HreTabViewedEvent = {
   type: "hre_tab_viewed"
@@ -607,6 +662,13 @@ export type AnalyticsEvent =
   | LegendaryEventEarlierRunsExpandedEvent
   | LegendaryEventTierListViewedEvent
   | LegendaryEventTierListUnitOpenedEvent
+  | QuestBattleOpenedEvent
+  | QuestScoreEnteredEvent
+  | QuestTokensSetEvent
+  | QuestHeroBrowsedEvent
+  | QuestTeamOptionsOpenedEvent
+  | QuestGoalOpenedEvent
+  | QuestBundleToggledEvent
   | HreTabViewedEvent
   | SurvivalTabViewedEvent
   | HreEventSwitchedEvent

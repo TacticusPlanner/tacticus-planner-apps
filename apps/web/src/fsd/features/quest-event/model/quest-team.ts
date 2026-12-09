@@ -5,7 +5,7 @@ import { unitDealtDamageTypes } from "@/entities/legendary-event"
 import type { CharacterPowerValues } from "@/shared/unit-power"
 
 import { objectiveTraitId } from "./quest-objectives"
-import type { QuestTierCap } from "./quest-tier-cap"
+import type { QuestItemCapper, QuestTierCap } from "./quest-tier-cap"
 
 /** The featured hero's health, armour and damage bonus in a quest (wiki). */
 const FEATURED_STAT_FACTOR = 1.2
@@ -37,17 +37,19 @@ type Objective = { type: string; target?: string | null; score: number }
 
 /**
  * A synced unit's state clamped to a tier's rarity cap (design D1): progression and rank, ability
- * levels and item levels. Slots applied are kept only when the rank is not lowered. `atCap` is true
- * when the unit reaches the cap's progression.
+ * levels and items. Slots applied are kept only when the rank is not lowered. `capItem` swaps each
+ * item for what it counts as under the cap (`questItemCapper`; Quest audit E1); without it item
+ * levels are only clamped to the cap's item level. `atCap` is true when the unit reaches the cap's
+ * progression.
  */
 export function capUnitState(
   unit: QuestRosterUnit,
-  cap: QuestTierCap
+  cap: QuestTierCap,
+  capItem: QuestItemCapper = clampItemLevel
 ): { values: CharacterPowerValues; atCap: boolean } {
   const atCap =
     progressionIndex(unit.progressionIndex) >= progressionIndex(cap.progression)
   const rankLowered = rankIndex(unit.rank) > rankIndex(cap.rank)
-  const itemCap = cap.itemLevel ?? Number.POSITIVE_INFINITY
   return {
     atCap,
     values: {
@@ -62,13 +64,18 @@ export function capUnitState(
         unit.abilities?.[1]?.level ?? 1,
         cap.abilityLevel
       ),
-      items: (unit.equippedItems ?? []).map((item) => ({
-        equipmentId: item.equipmentId,
-        level: Math.min(item.level, itemCap),
-      })),
+      items: (unit.equippedItems ?? []).flatMap((item) => {
+        const capped = capItem(item, cap)
+        return capped ? [capped] : []
+      }),
     },
   }
 }
+
+const clampItemLevel: QuestItemCapper = (item, cap) => ({
+  equipmentId: item.equipmentId,
+  level: Math.min(item.level, cap.itemLevel ?? Number.POSITIVE_INFINITY),
+})
 
 /** The featured hero's loaner: the cap's progression and rank, abilities at the cap, no items, and
  *  the 1.2 stat factor, whether or not the player owns it. */

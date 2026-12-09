@@ -318,6 +318,79 @@ describe("useAnalyticsActions", () => {
     )
   })
 
+  it("captures the Quest page events with snake_case properties", async () => {
+    const { result } = await renderReady()
+
+    result.current.captureEvent({
+      type: "quest_battle_opened",
+      heroId: "tyranParasite",
+      battle: 4,
+      source: "stepper",
+    })
+    result.current.captureEvent({
+      type: "quest_score_entered",
+      heroId: "tyranParasite",
+      battle: 4,
+      field: "medals",
+    })
+    result.current.captureEvent({
+      type: "quest_tokens_set",
+      heroId: "tyranParasite",
+      cleared: false,
+    })
+    result.current.captureEvent({
+      type: "quest_hero_browsed",
+      heroId: "votanChampion",
+      status: "past",
+    })
+    result.current.captureEvent({
+      type: "quest_team_options_opened",
+      heroId: "tyranParasite",
+      battle: 11,
+    })
+    result.current.captureEvent({
+      type: "quest_goal_opened",
+      heroId: "tyranParasite",
+      action: "create",
+    })
+    result.current.captureEvent({
+      type: "quest_bundle_toggled",
+      heroId: "tyranParasite",
+      bundle: true,
+    })
+
+    expect(sdk.client.capture).toHaveBeenCalledWith("quest_battle_opened", {
+      hero_id: "tyranParasite",
+      battle: 4,
+      source: "stepper",
+    })
+    expect(sdk.client.capture).toHaveBeenCalledWith("quest_score_entered", {
+      hero_id: "tyranParasite",
+      battle: 4,
+      field: "medals",
+    })
+    expect(sdk.client.capture).toHaveBeenCalledWith("quest_tokens_set", {
+      hero_id: "tyranParasite",
+      cleared: false,
+    })
+    expect(sdk.client.capture).toHaveBeenCalledWith("quest_hero_browsed", {
+      hero_id: "votanChampion",
+      status: "past",
+    })
+    expect(sdk.client.capture).toHaveBeenCalledWith(
+      "quest_team_options_opened",
+      { hero_id: "tyranParasite", battle: 11 }
+    )
+    expect(sdk.client.capture).toHaveBeenCalledWith("quest_goal_opened", {
+      hero_id: "tyranParasite",
+      action: "create",
+    })
+    expect(sdk.client.capture).toHaveBeenCalledWith("quest_bundle_toggled", {
+      hero_id: "tyranParasite",
+      bundle: true,
+    })
+  })
+
   it("captures the HRE tab events with only the declared properties", async () => {
     const { result } = await renderReady()
 

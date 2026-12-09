@@ -1,5 +1,10 @@
 import { useTranslation } from "react-i18next"
 import { cn } from "@workspace/ui/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 
 import { ObjectiveIcon } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
@@ -15,7 +20,9 @@ import type { Objective } from "../model/use-objective-wording"
 /**
  * A battle's bonus objectives as chips with their score, each with the objective's icon as Legendary
  * Events draw it (a red X badge for "not", "≤" / "≥" for a hits bound). Lineup restrictions also
- * carry accessible text, so the distinction never rests on colour. `compact` is the battle-row form.
+ * carry accessible text, so the distinction never rests on colour. `compact` is the battle-row form:
+ * the icon and score only (the words in a tooltip and for screen readers), so two objectives fit a
+ * phone row without cutting their text; the battle's detail spells them out.
  */
 export function ObjectiveChips({
   objectives,
@@ -60,11 +67,40 @@ export function ObjectiveChips({
               return null
           }
         })()
+        const text = t("objectives.chip", { text: word(objective), score })
+        if (compact) {
+          return (
+            <li
+              className={cn(
+                "inline-flex shrink-0 items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-xs tabular-nums",
+                restriction && "border-warning-foreground/50 bg-warning"
+              )}
+              data-restriction={restriction ? "true" : undefined}
+              data-testid="quest-objective-chip"
+              key={`${objective.type}-${index}`}
+            >
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="inline-flex items-center gap-0.5">
+                    <ObjectiveIcon icon={icon} />
+                    {/* No icon for this objective: its words, so the chip is never a bare number. */}
+                    <span aria-hidden>{icon === undefined ? text : score}</span>
+                    <span className="sr-only">
+                      {restriction ? `${t("objectives.restriction")}: ` : null}
+                      {text}
+                    </span>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{text}</TooltipContent>
+              </Tooltip>
+            </li>
+          )
+        }
         return (
           <li
             className={cn(
               "inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5",
-              compact ? "text-xs" : "text-sm",
+              "text-sm",
               restriction && "border-warning-foreground/50 bg-warning"
             )}
             data-restriction={restriction ? "true" : undefined}
@@ -75,9 +111,7 @@ export function ObjectiveChips({
               <span className="sr-only">{t("objectives.restriction")}: </span>
             ) : null}
             <ObjectiveIcon icon={icon} />
-            <span className="truncate">
-              {t("objectives.chip", { text: word(objective), score })}
-            </span>
+            <span className="min-w-0">{text}</span>
             {badgeText ? <span className="sr-only"> · </span> : null}
             {badgeText ? (
               <span

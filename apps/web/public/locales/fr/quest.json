@@ -17,14 +17,18 @@
     "owned": "Débloqué · {{shards}} fragments",
     "notOwned": "Non débloqué · {{shards}} fragments",
     "noPlayerData": "Synchronisez votre compte pour voir vos fragments",
-    "allowed": "Factions autorisées",
     "enemies": "Factions ennemies",
-    "rule": "{{hero}} doit être déployé dans chaque combat et joue au plafond de rareté du palier, avec +20 % de santé, d'armure et de dégâts."
+    "enemiesShort": "Ennemies",
+    "rule": "{{hero}} doit être déployé dans chaque combat et joue au plafond de rareté du palier, avec +20 % de santé, d'armure et de dégâts.",
+    "ruleLabel": "Règle de composition"
   },
   "picker": {
     "label": "Quête",
     "back": "Revenir à la quête actuelle",
-    "browsing": "Vous consultez une quête passée ou à venir : lecture seule."
+    "browsing": "Vous consultez une quête passée ou à venir : lecture seule.",
+    "live": "En cours",
+    "next": "Suivante",
+    "notAnnounced": "La prochaine quête n'est pas encore annoncée. La dernière quête est affichée en lecture seule."
   },
   "battles": {
     "title": "Combats",
@@ -32,14 +36,20 @@
     "error": "Les combats de la quête n'ont pas pu être chargés.",
     "noData": "Pas encore de données de combat pour cette quête",
     "battle": "Combat {{number}}",
-    "slots_one": "{{count}} unité",
-    "slots_other": "{{count}} unités",
+    "slots_one": "Déploie {{count}} unité",
+    "slots_other": "Déploie {{count}} unités",
     "points": "{{points}} / {{max}}",
     "perfect": "Parfait",
     "tierPoints": "{{points}} / {{max}}",
-    "show": "Afficher le combat {{number}}",
-    "dropOdds": "Donne {{name}}, {{numerator}} sur {{denominator}}",
-    "hint": "Touchez une bataille pour voir son équipe, ses ennemis et son butin."
+    "dropOdds": "Donne {{name}} : {{percent}} par victoire",
+    "hint": "Touchez une bataille pour voir son équipe, ses ennemis et son butin.",
+    "tierPerfect": "Tout parfait",
+    "toImprove_one": "{{formatted}} à améliorer",
+    "toImprove_other": "{{formatted}} à améliorer",
+    "enemies_one": "{{count}} ennemi",
+    "enemies_other": "{{count}} ennemis",
+    "moreEnemies_one": "+{{formatted}} autre",
+    "moreEnemies_other": "+{{formatted}} autres"
   },
   "entry": {
     "title": "Votre meilleure tentative",
@@ -51,7 +61,8 @@
     "lightningIncrease": "Plus de points de Victoire éclair",
     "fullHp": "PV au maximum",
     "objectives": "Objectifs bonus",
-    "notWon": "Sans médaille, le combat n'est pas gagné : il compte 0."
+    "notWon": "Sans médaille, le combat n'est pas gagné : il compte 0.",
+    "opens": "Les scores s'ouvrent au début de la quête : {{when}}."
   },
   "summary": {
     "title": "Score",
@@ -95,16 +106,17 @@
     "pickups": "Bonus sur la carte",
     "npcsError": "Les détails des ennemis n'ont pas pu être chargés.",
     "drop": "Butin",
-    "odds": "{{numerator}} sur {{denominator}} ({{percent}})",
+    "odds": "{{percent}} par victoire",
     "jar": "Le butin de quête utilise le système de jarre : la chance s'applique à chaque tentative gagnée, sans garantie.",
     "have": "Possédé {{have}} / requis {{need}}",
     "noGoal": "Aucun objectif n'en a besoin",
     "needError": "Le besoin de vos objectifs pour ce butin n'a pas pu être lu.",
     "neededBy": "Requis par",
-    "capLabel": "Plafond {{rarity}} : jusqu’à",
-    "capAbility": "niveau de compétence {{level}}",
-    "capItem": "niveau d’objet {{level}}",
-    "jarSummary": "À propos de la chance"
+    "capLabel": "Plafond {{rarity}} :",
+    "capAbility": "capacités {{level}}",
+    "capItem": "objets {{level}}",
+    "jarSummary": "À propos de la chance",
+    "description": "Règles de composition, ta meilleure tentative, l'équipe suggérée, le plateau, les ennemis et le butin."
   },
   "rewards": {
     "title": "Récompenses",
@@ -142,12 +154,15 @@
     "openGoal": "Ouvrir l'objectif",
     "left": {
       "title": "Reste à gagner",
-      "medals": "Médailles restantes",
-      "shards": "Fragments de {{hero}} restants",
       "crates_one": "{{count}} coffre restant",
       "crates_other": "{{count}} coffres restants",
-      "none": "Toutes les récompenses uniques sont gagnées."
-    }
+      "none": "Toutes les récompenses uniques sont gagnées.",
+      "medalsCount_one": "{{formatted}} médaille restante",
+      "medalsCount_other": "{{formatted}} médailles restantes",
+      "shardsCount_one": "{{formatted}} fragment de {{hero}} restant",
+      "shardsCount_other": "{{formatted}} fragments de {{hero}} restants"
+    },
+    "rewardLabel": "{{name}} {{amount}}"
   },
   "tokens": {
     "title": "Tentatives",
@@ -157,7 +172,7 @@
     "clear": "Effacer les jetons",
     "asOf": "{{count}} jetons à {{time}}",
     "attempts": "{{attempts}} tentatives pour {{battles}} combats à améliorer",
-    "assumed": "si votre réserve est pleine maintenant",
+    "assumed": "en supposant ta réserve pleine ; saisis tes jetons pour un compte exact",
     "spare_one": "{{count}} nouvel essai en réserve",
     "spare_other": "{{count}} nouveaux essais en réserve",
     "short_one": "Il manque {{count}} tentative",
@@ -166,7 +181,9 @@
     "bankFull": "Réserve pleine à {{time}} ; jouez avant pour ne pas perdre de régénération",
     "tip": "Connectez-vous au moins toutes les 12 heures pour que les jetons continuent de se régénérer",
     "closed": "Les combats sont terminés",
-    "preview": "Vous aurez environ {{attempts}} tentatives"
+    "preview": "Vous aurez environ {{attempts}} tentatives",
+    "max": "Max {{max}}",
+    "bankFullNow": "Réserve pleine : les jetons ne se régénèrent pas. Joue un combat pour les relancer."
   },
   "team": {
     "title": "Équipe suggérée",
@@ -212,7 +229,8 @@
       "close": "Serré",
       "fails": "Pas gagnable",
       "unknown": "Pas d'estimation",
-      "pending": "Estimation en cours"
+      "pending": "Estimation en cours",
+      "easy": "Passe facilement"
     },
     "first": "Avec objectifs : {{result}} · équipe {{power}} contre {{required}} requis",
     "margin": "{{margin}} de marge",
@@ -223,8 +241,9 @@
     "givenUpNoUnit": "abandonne {{objective}}",
     "short": "{{percent}} de retard",
     "capGain": "{{name}} : +{{gain}} de puissance au plafond",
-    "projected": "Projection : {{total}} / {{max}} · {{opened}} coffres sur {{count}} (estimation approximative)",
-    "projectedShards": "Projection : {{shards}} fragments (estimation approximative)"
+    "projected": "Projection si tu rejoues : {{total}} / {{max}} · {{opened}} sur {{count}} caisses (estimation approximative)",
+    "projectedShards": "Projection : {{shards}} fragments (estimation approximative)",
+    "secondClearsEasily": "Sans objectifs : passe facilement pour {{points}} au lieu de {{instead}}"
   },
   "goalDrops": {
     "title": "Butin pour vos objectifs",
@@ -233,5 +252,10 @@
     "battles": "Batailles",
     "showAll": "Tout afficher ({{count}})",
     "showFewer": "Afficher moins"
+  },
+  "nav": {
+    "previous": "Précédent",
+    "next": "Suivant",
+    "position": "{{index}} sur {{count}}"
   }
 }

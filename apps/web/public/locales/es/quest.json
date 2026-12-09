@@ -17,14 +17,18 @@
     "owned": "Desbloqueado · {{shards}} fragmentos",
     "notOwned": "No desbloqueado · {{shards}} fragmentos",
     "noPlayerData": "Sincroniza tu cuenta para ver tus fragmentos",
-    "allowed": "Facciones permitidas",
     "enemies": "Facciones enemigas",
-    "rule": "{{hero}} debe desplegarse en todas las batallas y juega al límite de rareza del nivel, con +20 % de salud, armadura y daño."
+    "enemiesShort": "Enemigas",
+    "rule": "{{hero}} debe desplegarse en todas las batallas y juega al límite de rareza del nivel, con +20 % de salud, armadura y daño.",
+    "ruleLabel": "Regla de alineación"
   },
   "picker": {
     "label": "Misión",
     "back": "Volver a la misión actual",
-    "browsing": "Estás viendo una misión pasada o futura: solo lectura."
+    "browsing": "Estás viendo una misión pasada o futura: solo lectura.",
+    "live": "En curso",
+    "next": "Siguiente",
+    "notAnnounced": "La próxima misión aún no está anunciada. Se muestra la última, solo lectura."
   },
   "battles": {
     "title": "Batallas",
@@ -32,14 +36,20 @@
     "error": "No se pudieron cargar las batallas de la misión.",
     "noData": "Todavía no hay datos de batallas para esta misión",
     "battle": "Batalla {{number}}",
-    "slots_one": "{{count}} unidad",
-    "slots_other": "{{count}} unidades",
+    "slots_one": "Despliega {{count}} unidad",
+    "slots_other": "Despliega {{count}} unidades",
     "points": "{{points}} / {{max}}",
     "perfect": "Perfecta",
     "tierPoints": "{{points}} / {{max}}",
-    "show": "Mostrar la batalla {{number}}",
-    "dropOdds": "Suelta {{name}}, {{numerator}} de {{denominator}}",
-    "hint": "Toca una batalla para ver su equipo, enemigos y botín."
+    "dropOdds": "Suelta {{name}}: {{percent}} por victoria",
+    "hint": "Toca una batalla para ver su equipo, enemigos y botín.",
+    "tierPerfect": "Todas perfectas",
+    "toImprove_one": "{{formatted}} por mejorar",
+    "toImprove_other": "{{formatted}} por mejorar",
+    "enemies_one": "{{count}} enemigo",
+    "enemies_other": "{{count}} enemigos",
+    "moreEnemies_one": "+{{formatted}} más",
+    "moreEnemies_other": "+{{formatted}} más"
   },
   "entry": {
     "title": "Tu mejor intento",
@@ -51,7 +61,8 @@
     "lightningIncrease": "Más puntos de Victoria relámpago",
     "fullHp": "Salud completa",
     "objectives": "Objetivos adicionales",
-    "notWon": "Sin medallas la batalla no cuenta como ganada: suma 0."
+    "notWon": "Sin medallas la batalla no cuenta como ganada: suma 0.",
+    "opens": "Las puntuaciones se abren cuando empieza la misión: {{when}}."
   },
   "summary": {
     "title": "Puntuación",
@@ -95,16 +106,17 @@
     "pickups": "Objetos del mapa",
     "npcsError": "No se pudieron cargar los detalles de los enemigos.",
     "drop": "Botín",
-    "odds": "{{numerator}} de {{denominator}} ({{percent}})",
+    "odds": "{{percent}} por victoria",
     "jar": "El botín de misión usa el sistema de jarra: la probabilidad es por intento ganado, no una garantía.",
     "have": "Tienes {{have}} / necesitas {{need}}",
     "noGoal": "Ningún objetivo lo necesita",
     "needError": "No se pudo leer lo que tus objetivos necesitan de este botín.",
     "neededBy": "Lo necesitan",
-    "capLabel": "Límite {{rarity}}: hasta",
-    "capAbility": "nivel de habilidad {{level}}",
-    "capItem": "nivel de objeto {{level}}",
-    "jarSummary": "Sobre la probabilidad"
+    "capLabel": "Límite {{rarity}}:",
+    "capAbility": "habilidades {{level}}",
+    "capItem": "objetos {{level}}",
+    "jarSummary": "Sobre la probabilidad",
+    "description": "Reglas de alineación, tu mejor intento, el equipo sugerido, el tablero, los enemigos y el botín."
   },
   "rewards": {
     "title": "Recompensas",
@@ -142,12 +154,15 @@
     "openGoal": "Abrir objetivo",
     "left": {
       "title": "Por ganar",
-      "medals": "Medallas restantes",
-      "shards": "Fragmentos de {{hero}} restantes",
       "crates_one": "Queda {{count}} cofre",
       "crates_other": "Quedan {{count}} cofres",
-      "none": "Has ganado todas las recompensas únicas."
-    }
+      "none": "Has ganado todas las recompensas únicas.",
+      "medalsCount_one": "Queda {{formatted}} medalla",
+      "medalsCount_other": "Quedan {{formatted}} medallas",
+      "shardsCount_one": "Queda {{formatted}} fragmento de {{hero}}",
+      "shardsCount_other": "Quedan {{formatted}} fragmentos de {{hero}}"
+    },
+    "rewardLabel": "{{name}} {{amount}}"
   },
   "tokens": {
     "title": "Intentos",
@@ -157,7 +172,7 @@
     "clear": "Borrar fichas",
     "asOf": "{{count}} fichas a las {{time}}",
     "attempts": "{{attempts}} intentos para {{battles}} batallas por mejorar",
-    "assumed": "si tu reserva está llena ahora",
+    "assumed": "suponiendo que tu reserva está llena; introduce tus tokens para un recuento exacto",
     "spare_one": "{{count}} reintento de sobra",
     "spare_other": "{{count}} reintentos de sobra",
     "short_one": "Falta {{count}} intento",
@@ -166,7 +181,9 @@
     "bankFull": "Reserva llena a las {{time}}; juega antes para no desperdiciar la regeneración",
     "tip": "Entra al menos cada 12 horas para que las fichas sigan regenerándose",
     "closed": "Las batallas han terminado",
-    "preview": "Tendrás unos {{attempts}} intentos"
+    "preview": "Tendrás unos {{attempts}} intentos",
+    "max": "Máx. {{max}}",
+    "bankFullNow": "Reserva llena: los tokens no se regeneran. Juega una batalla para reanudarlos."
   },
   "team": {
     "title": "Equipo sugerido",
@@ -212,7 +229,8 @@
       "close": "Justo",
       "fails": "No se gana",
       "unknown": "Sin estimación",
-      "pending": "Cargando estimación"
+      "pending": "Cargando estimación",
+      "easy": "Gana con holgura"
     },
     "first": "Con objetivos: {{result}} · equipo {{power}} contra {{required}} necesario",
     "margin": "{{margin}} de margen",
@@ -223,8 +241,9 @@
     "givenUpNoUnit": "renuncia a {{objective}}",
     "short": "faltan {{percent}}",
     "capGain": "{{name}}: +{{gain}} de poder en el límite",
-    "projected": "Previsión: {{total}} / {{max}} · {{opened}} de {{count}} cofres (estimación aproximada)",
-    "projectedShards": "Previsión: {{shards}} fragmentos (estimación aproximada)"
+    "projected": "Previsión si repites: {{total}} / {{max}} · {{opened}} de {{count}} cofres (estimación aproximada)",
+    "projectedShards": "Previsión: {{shards}} fragmentos (estimación aproximada)",
+    "secondClearsEasily": "Sin objetivos: gana con holgura por {{points}} en vez de {{instead}}"
   },
   "goalDrops": {
     "title": "Botín para tus objetivos",
@@ -233,5 +252,10 @@
     "battles": "Batallas",
     "showAll": "Mostrar los {{count}}",
     "showFewer": "Mostrar menos"
+  },
+  "nav": {
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "position": "{{index}} de {{count}}"
   }
 }

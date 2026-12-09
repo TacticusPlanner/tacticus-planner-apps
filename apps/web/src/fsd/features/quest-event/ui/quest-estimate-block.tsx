@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next"
 
+import { clearsEasily, estimateVerdict } from "../model/quest-estimates"
 import type {
   QuestBattleEstimate,
   QuestTeamEstimate,
@@ -23,7 +24,6 @@ export function QuestEstimateBlock({
   nameOf: (unitId: string) => string
 }) {
   const { t, i18n } = useTranslation("quest")
-  const word = useObjectiveWording()
   const number = numberFormat(i18n.language)
   const percent = numberFormat(i18n.language, {
     style: "percent",
@@ -31,9 +31,7 @@ export function QuestEstimateBlock({
   })
   if (!estimate) return null
   const result = (team: QuestTeamEstimate) =>
-    team.clears
-      ? t(team.marginal ? "estimate.verdict.close" : "estimate.verdict.clears")
-      : t("estimate.verdict.fails")
+    t(`estimate.verdict.${estimateVerdict(team)}`)
   return (
     <section
       aria-labelledby="quest-estimate-title"
@@ -61,51 +59,24 @@ export function QuestEstimateBlock({
               power: number.format(estimate.first.power),
               required: number.format(Math.round(estimate.required)),
             })}
-            {estimate.first.clears
+            {estimate.first.clears && !clearsEasily(estimate.first)
               ? ` · ${t("estimate.margin", {
                   margin: percent.format(estimate.first.margin),
-                })} · ${t("estimate.points", {
+                })}`
+              : null}
+            {estimate.first.clears
+              ? ` · ${t("estimate.points", {
                   points: number.format(estimate.first.points),
                 })}`
               : null}
           </p>
           {estimate.second ? (
-            <div
-              className="flex flex-col gap-0.5"
-              data-testid="quest-estimate-second"
-            >
-              <p className="tabular-nums">
-                {estimate.second.clears
-                  ? t("estimate.secondClears", {
-                      points: number.format(estimate.second.points),
-                      instead: number.format(estimate.first.points),
-                      margin: percent.format(estimate.second.margin),
-                    })
-                  : t("estimate.secondFails", {
-                      power: number.format(estimate.second.power),
-                    })}
-              </p>
-              {estimate.second.givenUp.map((given) => {
-                const objective = objectives[given.index]
-                if (!objective) return null
-                return (
-                  <p
-                    className="text-muted-foreground"
-                    data-testid="quest-estimate-given-up"
-                    key={given.index}
-                  >
-                    {given.breakers.length > 0
-                      ? t("estimate.givenUp", {
-                          units: given.breakers.map(nameOf).join(", "),
-                          objective: word(objective),
-                        })
-                      : t("estimate.givenUpNoUnit", {
-                          objective: word(objective),
-                        })}
-                  </p>
-                )
-              })}
-            </div>
+            <SecondEstimate
+              firstPoints={estimate.first.points}
+              nameOf={nameOf}
+              objectives={objectives}
+              second={estimate.second}
+            />
           ) : null}
           {estimate.shortfall === null ? null : (
             <div
@@ -134,5 +105,68 @@ export function QuestEstimateBlock({
         </>
       )}
     </section>
+  )
+}
+
+/** The hard-rules team: its clear and points instead of the objective team's, and what it gives up. */
+function SecondEstimate({
+  second,
+  firstPoints,
+  objectives,
+  nameOf,
+}: {
+  second: QuestTeamEstimate & {
+    givenUp: readonly { index: number; breakers: readonly string[] }[]
+  }
+  firstPoints: number
+  objectives: readonly Objective[]
+  nameOf: (unitId: string) => string
+}) {
+  const { t, i18n } = useTranslation("quest")
+  const word = useObjectiveWording()
+  const number = numberFormat(i18n.language)
+  const percent = numberFormat(i18n.language, {
+    style: "percent",
+    maximumFractionDigits: 0,
+  })
+  return (
+    <div className="flex flex-col gap-0.5" data-testid="quest-estimate-second">
+      <p className="tabular-nums">
+        {second.clears
+          ? t(
+              clearsEasily(second)
+                ? "estimate.secondClearsEasily"
+                : "estimate.secondClears",
+              {
+                points: number.format(second.points),
+                instead: number.format(firstPoints),
+                margin: percent.format(second.margin),
+              }
+            )
+          : t("estimate.secondFails", {
+              power: number.format(second.power),
+            })}
+      </p>
+      {second.givenUp.map((given) => {
+        const objective = objectives[given.index]
+        if (!objective) return null
+        return (
+          <p
+            className="text-muted-foreground"
+            data-testid="quest-estimate-given-up"
+            key={given.index}
+          >
+            {given.breakers.length > 0
+              ? t("estimate.givenUp", {
+                  units: given.breakers.map(nameOf).join(", "),
+                  objective: word(objective),
+                })
+              : t("estimate.givenUpNoUnit", {
+                  objective: word(objective),
+                })}
+          </p>
+        )
+      })}
+    </div>
   )
 }

@@ -15,6 +15,31 @@ export function isBoardPickup(
   return npc ? npc.kind === "object" : enemyId.startsWith("powup")
 }
 
+/**
+ * A battle's served enemy entries split into the enemies it fields and its board pickups, with the
+ * enemies' unit count (pickups apart). `npcOf` resolves an entry's NPC record when loaded.
+ */
+export function splitEnemies<E extends { id: string; count: number }>(
+  battle: { enemies: readonly E[] },
+  npcOf: (id: string) => Pick<NpcStorageModel, "kind"> | undefined
+): { enemies: E[]; pickups: E[]; enemyCount: number } {
+  const enemies: E[] = []
+  const pickups: E[] = []
+  for (const enemy of battle.enemies)
+    (isBoardPickup(enemy.id, npcOf(enemy.id)) ? pickups : enemies).push(enemy)
+  return {
+    enemies,
+    pickups,
+    enemyCount: enemies.reduce((sum, enemy) => sum + enemy.count, 0),
+  }
+}
+
+/** A battle's drop odds per win, 0 when the catalog has no rate. */
+export function dropOdds(battle: Pick<QuestBattle, "loot">): number {
+  const { chanceNumerator, chanceDenominator } = battle.loot
+  return chanceDenominator > 0 ? chanceNumerator / chanceDenominator : 0
+}
+
 /** The battles grouped under their tier, Common first, each in `number` order. */
 export function battlesByTier(
   battles: readonly QuestBattle[]
