@@ -10,7 +10,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
 
-import { storedPreference, useStoredFlag } from "@/shared/lib"
+import { numberFormat, storedPreference, useStoredFlag } from "@/shared/lib"
 
 const NOTICE_DISMISSED = storedPreference("dismissed", "questApiNotice")
 
@@ -51,6 +51,7 @@ export function QuestTrackingSection({
   tokens,
   scores,
   bundle,
+  bundlePerMedal,
   onBundleChange,
 }: {
   live: boolean
@@ -60,10 +61,12 @@ export function QuestTrackingSection({
   tokens: ReactNode
   scores: ReactNode
   bundle: boolean
+  /** The bundle's shards per medal, for the switch label. */
+  bundlePerMedal: number
   /** Null shows the Quest Bundle switch disabled. */
   onBundleChange: ((next: boolean) => void) | null
 }) {
-  const { t } = useTranslation("quest")
+  const { t, i18n } = useTranslation("quest")
   return (
     <section
       aria-labelledby="quest-tracking-title"
@@ -96,7 +99,9 @@ export function QuestTrackingSection({
               onCheckedChange={(checked) => onBundleChange?.(checked)}
             />
             <Label className="text-sm font-normal" htmlFor="quest-bundle">
-              {t("rewards.bundle")}
+              {t("rewards.bundle", {
+                perMedal: numberFormat(i18n.language).format(bundlePerMedal),
+              })}
             </Label>
           </div>
           {scores}

@@ -11,8 +11,6 @@ import type { QuestScoring } from "./quest-score"
 export type QuestReadiness = {
   /** Battles a suggested team clears (with or without objectives). */
   cleared: number
-  /** Of those, the ones that clear only narrowly ("Close"). */
-  close: number
   /** Battles with no estimate (enemy data incomplete). */
   unknown: number
   total: number
@@ -41,15 +39,8 @@ export function questReadiness(
     return null
   const clears = (battle: QuestBattle) =>
     clearPoints(estimates.get(battle.number)) !== null
-  const close = (battle: QuestBattle) => {
-    const estimate = estimates.get(battle.number)
-    if (estimate?.kind !== "ready") return false
-    const team = estimate.first.clears ? estimate.first : estimate.second
-    return !!team?.clears && team.marginal
-  }
   return {
     cleared: battles.filter(clears).length,
-    close: battles.filter(close).length,
     unknown: battles.filter(
       (battle) => estimates.get(battle.number)?.kind !== "ready"
     ).length,
@@ -76,7 +67,7 @@ export function questReadinessState(
       status: "ready" as const,
       readiness,
       crateCount,
-      shards: questShards(readiness.projection.battleMedals, false).earned,
+      shards: questShards(readiness.projection.battleMedals, 0).earned,
     }
   }
   if (plan.status === "loading") return { status: "loading" as const }

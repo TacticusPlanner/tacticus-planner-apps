@@ -8,16 +8,19 @@ import { CompactProgression } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 import { useUnitShopShardSupply } from "@/entities/goal-farming"
 import type { FarmLocation } from "@/entities/goal-farming"
-import { HeroShards, ShardMeaningResult } from "@/features/quest-event"
+import {
+  HeroShards,
+  MEDALS_PER_QUEST,
+  ShardMeaningResult,
+} from "@/features/quest-event"
 import type { ShardMeaning } from "@/features/quest-event"
 import { RewardText, useEventRewardFormat } from "@/widgets/event-rewards"
+
+import { questShopShardOffers } from "../../model/quest-shard-sources"
 
 import { QuestShardSources } from "./quest-shard-sources"
 
 type QuestBundle = NonNullable<QuestEventStorageModel["bundle"]>
-
-/** Medals one quest can pay: 17 battles × 3. */
-const MEDALS_PER_QUEST = 51
 
 /** Where the quest's full shards take the hero, without and with the bundle (feedback round 3). */
 export type QuestBundleProgress = {
@@ -184,7 +187,7 @@ function BundleSources({
   const number = numberFormat(i18n.language)
   const { offers } = useUnitShopShardSupply(heroId)
   if (!offers) return null
-  const shopOffers = offers.filter((offer) => !offer.isMythic)
+  const shopOffers = questShopShardOffers(offers)
   const sources = { nodes: nodes.length, shops: shopOffers.length }
   const parts = [
     sources.nodes > 0

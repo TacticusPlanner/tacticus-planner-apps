@@ -201,12 +201,17 @@ function BattleStrip({
           style={{ flex: `${tier.count} 1 0` }}
         >
           <Pressable
-            aria-label={t("quest:readiness.tierLabel", {
-              tier: t(`progression:rarities.${tier.tier}`),
-              cleared: number.format(tier.cleared),
-              count: tier.count,
-              total: number.format(tier.count),
-            })}
+            aria-label={t(
+              onTier
+                ? "quest:readiness.tierLabel"
+                : "quest:readiness.tierStatus",
+              {
+                tier: t(`progression:rarities.${tier.tier}`),
+                cleared: number.format(tier.cleared),
+                count: tier.count,
+                total: number.format(tier.count),
+              }
+            )}
             className="flex w-full flex-col items-center justify-center gap-1 rounded-sm py-0.5 pointer-coarse:min-h-12"
             data-testid="quest-readiness-tier"
             disabled={!onTier}

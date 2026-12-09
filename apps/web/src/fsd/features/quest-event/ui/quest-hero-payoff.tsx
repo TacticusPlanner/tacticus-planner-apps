@@ -14,6 +14,7 @@ import {
 } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
+import { MEDALS_PER_QUEST } from "../model/quest-rewards"
 import type { ShardMeaning } from "../model/quest-rewards"
 
 /** What the quest's full shards mean for the hero, with and without the Quest Bundle. */
@@ -138,7 +139,7 @@ export function QuestHeroPayoff({
       </span>
     )
   }
-  const medals = (bundle.shards - plain.shards) / 2
+  const medals = MEDALS_PER_QUEST
   const cost = plain.meaning.kind === "unlock" ? plain.meaning.cost : null
   const steps =
     bundle.meaning.kind === "ascend"
@@ -159,6 +160,7 @@ export function QuestHeroPayoff({
           <span>
             {t("quest:header.payoff.hintBundle", {
               medals: number.format(medals),
+              perMedal: number.format((bundle.shards - plain.shards) / medals),
               bonus: number.format(bundle.shards - plain.shards),
             })}
           </span>
@@ -215,7 +217,6 @@ export function QuestHeroPayoff({
         onBundle ? (
           <Button
             className="h-auto p-0"
-            data-testid="quest-header-bundle-link"
             onClick={onBundle}
             size="xs"
             variant="link"

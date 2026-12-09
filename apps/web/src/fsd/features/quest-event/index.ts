@@ -47,7 +47,9 @@ export {
 export type { QuestRankUp } from "./model/quest-prep"
 export { ObjectiveChips } from "./ui/objective-chips"
 export {
+  BUNDLE_SHARDS_PER_MEDAL,
   crateTrack,
+  MEDALS_PER_QUEST,
   questRewardsLeft,
   questShards,
   shardMeaning,

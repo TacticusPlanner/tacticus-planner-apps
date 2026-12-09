@@ -75,7 +75,7 @@ describe("QuestEstimateBlock", () => {
       "Without objectives:Close400"
     )
     // The "i" spells it out.
-    await user.click(screen.getByTestId("quest-estimate-info"))
+    await user.click(screen.getByRole("button", { name: "Clear estimate" }))
     expect(
       await screen.findByTestId("quest-estimate-details")
     ).toHaveTextContent(
@@ -103,7 +103,7 @@ describe("QuestEstimateBlock", () => {
       capGains: [{ unitId: "b", gain: 1200 }],
     })
 
-    await user.click(screen.getByTestId("quest-estimate-info"))
+    await user.click(screen.getByRole("button", { name: "Clear estimate" }))
     expect(await screen.findByTestId("quest-estimate-short")).toHaveTextContent(
       "20% short"
     )

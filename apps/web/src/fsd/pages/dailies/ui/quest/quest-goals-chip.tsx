@@ -34,7 +34,6 @@ export function QuestGoalsChip({
         <Pressable
           aria-label={t("goalDrops.goalsLabel", { count: goals.length, name })}
           className="inline-flex min-h-8 items-center gap-0.5 rounded-full border px-2 text-xs font-medium pointer-coarse:min-h-12"
-          data-testid="quest-goals-chip"
         >
           {count}
           <ChevronDown

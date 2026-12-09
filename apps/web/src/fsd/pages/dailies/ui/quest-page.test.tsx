@@ -472,7 +472,9 @@ describe("QuestPage", () => {
       within(detail).getByTestId("quest-battle-power")
     ).toHaveAccessibleName("Enemy power 1,183")
     // Every fact, spelled out, in the row's "i" popover.
-    await user.click(within(detail).getByTestId("quest-battle-facts-info"))
+    await user.click(
+      within(detail).getByRole("button", { name: "Battle rules" })
+    )
     expect(
       await screen.findByTestId("quest-battle-slots-line")
     ).toHaveTextContent("3 units, Nubari included")
@@ -680,7 +682,9 @@ describe("QuestPage", () => {
     ).toBeVisible()
     // "Quest Bundle" scrolls to the offer card at the end of the page.
     const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView")
-    await user.click(within(payoff).getByTestId("quest-header-bundle-link"))
+    await user.click(
+      within(payoff).getByRole("button", { name: "Quest Bundle" })
+    )
     expect(scrollIntoView).toHaveBeenCalled()
     const bundle = screen.getByTestId("quest-bundle")
     expect(within(bundle).getByTestId("quest-bundle-price")).toHaveTextContent(

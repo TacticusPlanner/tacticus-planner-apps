@@ -83,12 +83,12 @@ export function heroReleaseChestIcon(factionId: string | undefined): string {
   return datamineAssetUrl(`chests/ui_icon_chest_hre_${key}.webp`)
 }
 
-/** The Quest Event's points, the game's seasonal-event points icon. */
 /** A Quest Event token (the game's `stamina_lhe`, "linear hero event"): the `lhe_tokens` font sprite. */
 export function questEventTokenIcon(): string {
   return datamineAssetUrl("fonts/lhe_tokens.webp")
 }
 
+/** The Quest Event's points, the game's seasonal-event points icon. */
 export function questEventPointsIcon(): string {
   return datamineAssetUrl(
     "liveevents/ui_icon_resource_event_points_seasonalevent.webp"

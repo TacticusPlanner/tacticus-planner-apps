@@ -16,6 +16,7 @@ import {
   QuestPicker,
   QuestSummary,
   questRewardsLeft,
+  BUNDLE_SHARDS_PER_MEDAL,
   questShards,
   questTokenPlan,
   RewardsCard,
@@ -93,6 +94,12 @@ function revealDetail(source: BattleSource, isMobile: boolean) {
     ?.scrollIntoView({ behavior: "smooth", block: "start" })
 }
 
+/** The header's "Quest Bundle" link scrolls to the bundle's offer card at the end of the page. */
+const showBundle = () =>
+  document
+    .querySelector("#quest-bundle")
+    ?.scrollIntoView({ behavior: "smooth", block: "start" })
+
 /**
  * Dailies > Quest (design D6): the running quest (or the one in its claim window, or the next one as a
  * read-only preview), its 17 battles by tier with the player's best attempt per battle, the points and
@@ -103,12 +110,6 @@ function revealDetail(source: BattleSource, isMobile: boolean) {
  * own, so picking a low battle shows its detail (L2). Mobile opens a battle full screen with
  * Previous / Next (D1).
  */
-/** The header's "Quest Bundle" link scrolls to the bundle's offer card at the end of the page. */
-const showBundle = () =>
-  document
-    .querySelector("#quest-bundle")
-    ?.scrollIntoView({ behavior: "smooth", block: "start" })
-
 export function QuestPage() {
   const { t } = useTranslation(["quest", "characters"])
   const isMobile = useIsMobile()
@@ -314,7 +315,11 @@ export function QuestPage() {
   const heroRecord = heroId ? charactersById?.get(heroId) : undefined
   const medals = battles.map((battle) => entries[battle.number]?.medals ?? 0)
   const bundle = editable && progress.bundle
-  const shards = questShards(medals, bundle)
+  // One per-medal figure for the header, rewards and bundle card: the served one, else the default.
+  const bundlePerMedal =
+    quest?.bundle?.shardsPerMedal ?? BUNDLE_SHARDS_PER_MEDAL
+  const ownedPerMedal = bundle ? bundlePerMedal : 0
+  const shards = questShards(medals, ownedPerMedal)
   const ownedRecord =
     heroId && playerCharacters.status === "ready"
       ? playerCharacters.data.get(heroId)
@@ -337,8 +342,8 @@ export function QuestPage() {
     })
   const meaning = meaningFor(shards)
   // The header's payoff row: the quest's full shards, without and with the bundle (item 3).
-  const plainMax = questShards(NO_MEDALS, false)
-  const bundleMax = questShards(NO_MEDALS, true)
+  const plainMax = questShards(NO_MEDALS, 0)
+  const bundleMax = questShards(NO_MEDALS, bundlePerMedal)
   const payoff =
     heroRecord && heroId ? (
       <QuestHeroPayoff
@@ -612,7 +617,7 @@ export function QuestPage() {
         open={rewardsOpen}
         projectedShards={
           projection
-            ? questShards(projection.battleMedals, bundle).earned
+            ? questShards(projection.battleMedals, ownedPerMedal).earned
             : null
         }
         retryCrates={crates.retry}
@@ -668,6 +673,7 @@ export function QuestPage() {
         battles={battles}
         browsing={browsing}
         bundle={bundle}
+        bundlePerMedal={bundlePerMedal}
         editable={editable}
         entries={entries}
         live={instance?.phase === "running"}

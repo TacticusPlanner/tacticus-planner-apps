@@ -12,9 +12,10 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 import { CampaignLocationName, DetailsOverlay, EntityIcon } from "@/shared/ui"
 import { numberFormat, readyData, useCampaignDisplay } from "@/shared/lib"
 import { toById, useCatalogDataset } from "@/shared/local-data"
-import { dropRate } from "@/entities/goal-farming"
 import type { FarmLocation } from "@/entities/goal-farming"
 import { shopCurrencyIcon } from "@/entities/shops/reward"
+
+import { questShardNodeRows } from "../../model/quest-shard-sources"
 
 /**
  * The featured hero's other regular-shard sources, opened from the Quest Bundle card (feedback
@@ -59,20 +60,7 @@ function SourcesBody({
   const battles = readyData(useCatalogDataset("campaign-battles", toById))
   const { campaignName, difficultyLabel } = useCampaignDisplay()
   const rows = useMemo(
-    () =>
-      nodes.map((node) => {
-        const battle = battles?.get(node.battleId)
-        const rate = dropRate(node)
-        return {
-          node,
-          battle,
-          rate,
-          energy:
-            battle && battle.energyCost > 0 && rate > 0
-              ? Math.ceil(battle.energyCost / rate)
-              : null,
-        }
-      }),
+    () => questShardNodeRows(nodes, battles),
     [battles, nodes]
   )
   return (

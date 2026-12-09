@@ -3,6 +3,7 @@ import {
   abilityBadgeIcon,
   allianceOrbIcon,
   goldIcon,
+  orbIcon,
   raidTicketIcon,
   xpBookIcon,
 } from "@workspace/game-catalog"
@@ -17,7 +18,10 @@ import type { ResourceChip } from "@/shared/ui"
 type CrateReward = QuestCrateStorageModel["rewards"][number]
 type RewardType = CrateReward["type"]
 
-/** A crate reward's game icon; ability badges and orbs take the featured hero's alliance art. */
+/**
+ * A crate reward's game icon; ability badges and orbs take the featured hero's alliance art (orbs
+ * fall back to the plain orb until the alliance is known).
+ */
 export function questRewardIcon(
   reward: CrateReward,
   alliance: string | null
@@ -33,7 +37,7 @@ export function questRewardIcon(
     case "AbilityBadge":
       return alliance ? abilityBadgeIcon(rarity, alliance) : undefined
     case "AscensionOrb":
-      return alliance ? allianceOrbIcon(rarity, alliance) : undefined
+      return alliance ? allianceOrbIcon(rarity, alliance) : orbIcon(rarity)
   }
 }
 

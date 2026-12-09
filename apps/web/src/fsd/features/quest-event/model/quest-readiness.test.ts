@@ -57,7 +57,6 @@ describe("questReadiness", () => {
 
     expect(readiness).toMatchObject({
       cleared: 2,
-      close: 1,
       unknown: 1,
       total: 4,
       tiers: [

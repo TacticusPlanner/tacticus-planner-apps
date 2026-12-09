@@ -19,6 +19,7 @@ export function QuestPageTracking({
   live,
   opensAt,
   bundle,
+  bundlePerMedal,
   actions,
   battles,
   entries,
@@ -33,6 +34,7 @@ export function QuestPageTracking({
   live: boolean
   opensAt: string | null
   bundle: boolean
+  bundlePerMedal: number
   actions: EditActions
   battles: readonly QuestBattle[]
   entries: ScoreTableProps["entries"]
@@ -46,6 +48,7 @@ export function QuestPageTracking({
   return (
     <QuestTrackingSection
       bundle={bundle}
+      bundlePerMedal={bundlePerMedal}
       live={live}
       onBundleChange={editable ? actions.setBundle : null}
       opensAt={opensAt}

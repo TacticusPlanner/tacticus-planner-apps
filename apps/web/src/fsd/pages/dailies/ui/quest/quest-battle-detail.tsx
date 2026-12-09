@@ -250,10 +250,7 @@ export function QuestBattleDetail({
               points: number.format(battleMax(battle, scoring)),
             })}
           </span>
-          <InfoPopover
-            data-testid="quest-battle-facts-info"
-            label={t("quest:detail.factsTitle")}
-          >
+          <InfoPopover label={t("quest:detail.factsTitle")}>
             <ul className="flex flex-col gap-1.5">
               <IconLine
                 icon={deploySlotsIcon()}

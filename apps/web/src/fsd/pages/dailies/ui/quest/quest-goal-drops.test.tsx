@@ -65,8 +65,9 @@ describe("QuestGoalDrops", () => {
     expect(screen.getByTestId("quest-goal-drop-have")).toHaveTextContent(
       "14 / 24"
     )
-    await user.click(screen.getByTestId("quest-goals-chip"))
-    expect(screen.getByTestId("quest-goals-chip")).toHaveTextContent("2 goals")
+    const chip = screen.getByRole("button", { name: /2 goals need/ })
+    await user.click(chip)
+    expect(chip).toHaveTextContent("2 goals")
     expect(
       screen
         .getAllByTestId("quest-goals-popover-goal")

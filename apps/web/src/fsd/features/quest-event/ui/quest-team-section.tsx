@@ -225,11 +225,9 @@ function TeamFooter({
 }) {
   const { t, i18n } = useTranslation("quest")
   const number = numberFormat(i18n.language)
-  if (
-    estimate === null &&
-    team.totalPower === null &&
-    team.eligibleCount === 0
-  ) {
+  // Off-objective units are only listed in the dialog, so they count as options too.
+  const optionCount = team.eligibleCount + team.offObjective.length
+  if (estimate === null && team.totalPower === null && optionCount === 0) {
     return null
   }
   return (
@@ -245,14 +243,14 @@ function TeamFooter({
       ) : (
         <div className="min-w-0 flex-1">{estimate}</div>
       )}
-      {team.eligibleCount > 0 ? (
+      {optionCount > 0 ? (
         <Button
           data-testid="quest-team-all-options"
           onClick={onOptions}
           size="sm"
           variant="outline"
         >
-          {t("team.allOptions", { count: team.eligibleCount })}
+          {t("team.allOptions", { count: optionCount })}
         </Button>
       ) : null}
     </div>

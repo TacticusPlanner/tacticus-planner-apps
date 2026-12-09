@@ -33,13 +33,13 @@ describe("questShards", () => {
   it("counts a shard per won battle, plus 2 per medal with the bundle", () => {
     const medals = [...Array.from({ length: 10 }, () => 3), 1, 0]
 
-    expect(questShards(medals, false)).toEqual({
+    expect(questShards(medals, 0)).toEqual({
       earned: 11,
       max: 17,
       reachable: 6,
       medalsLeft: 20,
     })
-    expect(questShards(medals, true)).toEqual({
+    expect(questShards(medals, 2)).toEqual({
       earned: 73,
       max: 119,
       reachable: 46,
@@ -47,10 +47,14 @@ describe("questShards", () => {
     })
   })
 
+  it("uses the served shards per medal", () => {
+    expect(questShards([], 3).max).toBe(17 + 51 * 3)
+  })
+
   it("pays one shard for a won battle whatever its medals", () => {
-    expect(questShards([1], false).earned).toBe(1)
-    expect(questShards([3], false).earned).toBe(1)
-    expect(questShards([0], false).earned).toBe(0)
+    expect(questShards([1], 0).earned).toBe(1)
+    expect(questShards([3], 0).earned).toBe(1)
+    expect(questShards([0], 0).earned).toBe(0)
   })
 })
 
@@ -72,7 +76,7 @@ describe("shardMeaning", () => {
     expect(
       shardMeaning({
         ...base,
-        shards: questShards([3, 3], false),
+        shards: questShards([3, 3], 0),
         owned: null,
         notOwnedShards: 12,
       })
@@ -83,7 +87,7 @@ describe("shardMeaning", () => {
     expect(
       shardMeaning({
         ...base,
-        shards: questShards([3, 3], true),
+        shards: questShards([3, 3], 2),
         owned: { progression: "Common:None", shards: 5 },
         notOwnedShards: null,
       })
@@ -103,7 +107,7 @@ describe("shardMeaning", () => {
   it("is unknown without the cost tables", () => {
     expect(
       shardMeaning({
-        shards: questShards([], false),
+        shards: questShards([], 0),
         owned: null,
         notOwnedShards: 0,
         initialRarity: "Rare",
@@ -229,7 +233,7 @@ describe("questRewardsLeft", () => {
 
   it("sums the unopened crates and counts the medals and shards still to win", () => {
     const left = questRewardsLeft(
-      questShards([3, 2], true),
+      questShards([3, 2], 2),
       crateTrack(crates, { total: 150, nextCrate: null })
     )
 
@@ -246,7 +250,7 @@ describe("questRewardsLeft", () => {
   })
 
   it("counts no crates when the crate track is unavailable", () => {
-    expect(questRewardsLeft(questShards([], false), null)).toMatchObject({
+    expect(questRewardsLeft(questShards([], 0), null)).toMatchObject({
       medals: 51,
       shards: 17,
       crates: 0,

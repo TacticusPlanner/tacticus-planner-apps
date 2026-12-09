@@ -70,10 +70,7 @@ export function QuestEstimateBlock({
           verdict={estimateVerdict(first)}
         />
         {first.clears ? <Points points={first.points} /> : null}
-        <InfoPopover
-          data-testid="quest-estimate-info"
-          label={t("estimate.title")}
-        >
+        <InfoPopover label={t("estimate.title")}>
           <EstimateDetails
             estimate={estimate}
             nameOf={nameOf}
