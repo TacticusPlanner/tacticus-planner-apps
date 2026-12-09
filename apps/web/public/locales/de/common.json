@@ -343,6 +343,15 @@
       "whatsNewDescription": "Das Änderungsprotokoll jeder Version lesen",
       "installAppDescription": "Den Planner in einem eigenen Fenster öffnen, über Startbildschirm oder Desktop"
     },
+    "factionSearch": {
+      "heading": "Fraktionen",
+      "characters_one": "{{count}} Charakter",
+      "characters_other": "{{count}} Charaktere",
+      "mows_one": "{{count}} Kriegsmaschine",
+      "mows_other": "{{count}} Kriegsmaschinen",
+      "npcs_one": "{{count}} NPC",
+      "npcs_other": "{{count}} NPCs"
+    },
     "breadcrumb": "Seitenpfad"
   },
   "onslaught": {

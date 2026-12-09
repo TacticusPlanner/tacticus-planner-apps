@@ -316,6 +316,7 @@ function PaletteGroup({
     recent: t("nav.quickActions.recentHeading"),
     actions: t("nav.quickActions.heading"),
     pages: t("nav.quickActions.pagesHeading"),
+    factions: t("nav.factionSearch.heading"),
     characters: t("library:collections.characters.label"),
     mows: t("library:collections.machinesOfWar.label"),
     npcs: t("library:collections.npcs.label"),
@@ -629,8 +630,9 @@ function EntityPortrait({ entity }: { entity: SearchEntity }) {
         aria-hidden="true"
         className={cn(
           "-my-0.5 size-icon-md shrink-0",
-          // A campaign icon is a whole emblem (Elite and Extremis ones winged), so it isn't cropped.
-          entity.kind === "campaigns"
+          // A campaign icon or faction emblem is a whole emblem (Elite and Extremis campaigns
+          // winged), so it isn't cropped.
+          entity.kind === "campaigns" || entity.kind === "factions"
             ? "object-contain"
             : [
                 "object-cover",
@@ -734,7 +736,9 @@ function EntityRow({
           />
         )}
         <RowText
-          description=""
+          description={
+            entry.kind === "entity" ? (entry.entity.description ?? "") : ""
+          }
           label={
             entry.kind === "entity"
               ? entry.entity.name

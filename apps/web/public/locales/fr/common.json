@@ -343,6 +343,15 @@
       "whatsNewDescription": "Lire le journal des modifications de chaque version",
       "installAppDescription": "Ouvrir le planificateur dans sa propre fenêtre, depuis l’écran d’accueil ou le bureau"
     },
+    "factionSearch": {
+      "heading": "Factions",
+      "characters_one": "{{count}} personnage",
+      "characters_other": "{{count}} personnages",
+      "mows_one": "{{count}} machine de guerre",
+      "mows_other": "{{count}} machines de guerre",
+      "npcs_one": "{{count}} PNJ",
+      "npcs_other": "{{count}} PNJ"
+    },
     "breadcrumb": "Fil d'Ariane"
   },
   "onslaught": {

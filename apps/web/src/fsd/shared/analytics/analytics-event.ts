@@ -508,6 +508,7 @@ type NavigationSearchItemSelectedEvent = {
     | "action"
     | "unitGoal"
     | "collectionSearch"
+    | "factions"
     | "characters"
     | "mows"
     | "npcs"

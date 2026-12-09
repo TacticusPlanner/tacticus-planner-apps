@@ -279,6 +279,38 @@ describe("buildNavigationGroups", () => {
     })
   })
 
+  it("lists a faction, then its units, and offers no goal for a unit found by its faction", () => {
+    const blackLegion: SearchEntity = {
+      kind: "factions",
+      id: "BlackLegion",
+      name: "Black Legion",
+      searchNames: ["BlackLegion"],
+      to: "/library/characters?faction=BlackLegion",
+      factionId: "BlackLegion",
+    }
+    const abaddon: SearchEntity = {
+      kind: "characters",
+      id: "blackAbaddon",
+      name: "Abaddon",
+      searchNames: [],
+      to: "/library/characters/blackAbaddon",
+      factionId: "BlackLegion",
+    }
+    const groups = buildNavigationGroups({
+      actions: [sync],
+      canCreateGoals: true,
+      collectionPath: "/my-game/collection",
+      entities: [abaddon, blackLegion],
+      getEntryPath: (item) => item.path,
+      items: navItems,
+      query: "Black Legion",
+      t,
+    })
+
+    expect(groups.map((group) => group.id)).toEqual(["factions", "characters"])
+    expect(groups[1]?.entries.map((entry) => entry.kind)).toEqual(["entity"])
+  })
+
   it("leads the resting actions with a goal for the unit whose page is open", () => {
     const calgar: SearchEntity = {
       kind: "characters",

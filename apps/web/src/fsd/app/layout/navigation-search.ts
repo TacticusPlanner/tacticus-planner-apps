@@ -34,7 +34,7 @@ export type NavigationEntry =
       /** Muted text after the label in ranked results: the child's group, else its section. */
       crumb: string
     }
-  /** A game entity's page (a unit, NPC, raid boss or Legendary Event). */
+  /** A game entity's page (a faction, unit, NPC, raid boss or Legendary Event). */
   | { kind: "entity"; key: string; entity: SearchEntity }
   /** Opens the new goal form with `unit` selected (a character or Machine of War). */
   | { kind: "unitGoal"; key: string; unit: SearchEntity }
@@ -256,10 +256,11 @@ export function buildNavigationGroups({
     normalized
   )
 
-  // The best matching unit, characters before Machines of War on equal matches.
+  // The best matching unit, characters before Machines of War on equal matches. A unit listed only
+  // because the query names its faction isn't the one meant.
   const bestUnit = rankedEntities
     .flatMap((group) => group.entries)
-    .filter(({ entity }) => isGoalUnit(entity))
+    .filter(({ entity, viaFaction }) => isGoalUnit(entity) && !viaFaction)
     .reduce<{ entity: SearchEntity; tier: number } | undefined>(
       (best, entry) => (best && best.tier <= entry.tier ? best : entry),
       undefined

@@ -343,6 +343,15 @@
       "whatsNewDescription": "Leer el registro de cambios de cada versión",
       "installAppDescription": "Abre el planificador en su propia ventana, desde la pantalla de inicio o el escritorio"
     },
+    "factionSearch": {
+      "heading": "Facciones",
+      "characters_one": "{{count}} personaje",
+      "characters_other": "{{count}} personajes",
+      "mows_one": "{{count}} máquina de guerra",
+      "mows_other": "{{count}} máquinas de guerra",
+      "npcs_one": "{{count}} PNJ",
+      "npcs_other": "{{count}} PNJ"
+    },
     "breadcrumb": "Ruta de navegación"
   },
   "onslaught": {
