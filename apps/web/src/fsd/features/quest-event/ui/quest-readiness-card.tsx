@@ -1,12 +1,16 @@
 import { useTranslation } from "react-i18next"
+import { InfoIcon } from "lucide-react"
 import { rarityIcon } from "@workspace/game-catalog"
+import type { Rarity } from "@workspace/game-domain"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
+import { Pressable } from "@workspace/ui/components/pressable"
 
-import { EntityIcon } from "@/shared/ui"
+import { EntityIcon, HintTrigger } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 import type { QuestReadiness } from "../model/quest-readiness"
+import { HeroShards } from "./quest-hero-payoff"
 
 export type QuestReadinessView =
   | { status: "loading" }
@@ -23,15 +27,23 @@ export type QuestReadinessView =
 
 /**
  * "What can I clear?" (Quest rework, item 1): with no input, how many battles the synced roster
- * clears at each tier's cap, per tier, and the points, crates and shards that adds up to. A rough
- * estimate, labelled so. Without a roster it asks for a sync; without enemy data it says so.
+ * clears at each tier's cap, per tier (a tap scrolls to the tier's battles), and the points, crates
+ * and shards that adds up to, as an at least–at most range: unit power predicts a 3-medal clear,
+ * not Lightning Victory or play-dependent objectives (feedback round 2). A rough estimate, labelled
+ * so. Without a roster it asks for a sync; without enemy data it says so.
  */
 export function QuestReadinessCard({
   view,
   compact,
+  heroId,
+  onTier,
 }: {
   view: QuestReadinessView
   compact: boolean
+  /** The featured hero, for the shard icon; without it shards read as a word. */
+  heroId?: string | null
+  /** Scrolls to the tier's battles in the battle list (feedback round 2). */
+  onTier?: (tier: Rarity) => void
 }) {
   const { t, i18n } = useTranslation(["quest", "progression"])
   const number = numberFormat(i18n.language)
@@ -53,7 +65,15 @@ export function QuestReadinessCard({
         )
       case "ready": {
         const { readiness, crateCount, shards } = view
-        const { score } = readiness.projection
+        const most = readiness.projection.score
+        const least = readiness.least.score
+        const range = (low: number, high: number) =>
+          low === high
+            ? number.format(high)
+            : t("quest:readiness.range", {
+                least: number.format(low),
+                most: number.format(high),
+              })
         return (
           <>
             <p
@@ -64,58 +84,87 @@ export function QuestReadinessCard({
                 cleared: number.format(readiness.cleared),
                 total: number.format(readiness.total),
               })}
-              {readiness.close > 0 ? (
-                <span className="text-sm font-normal text-muted-foreground">
-                  {" · "}
-                  {t("quest:readiness.close", { count: readiness.close })}
-                </span>
-              ) : null}
             </p>
             <ul
               className="flex flex-wrap gap-1"
               data-testid="quest-readiness-tiers"
             >
               {readiness.tiers.map((tier) => (
-                <li
-                  className={cn(
-                    "inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-xs tabular-nums",
-                    tier.cleared === tier.count
-                      ? "text-muted-foreground"
-                      : "border-foreground/30 font-medium"
-                  )}
-                  data-tier={tier.tier}
-                  key={tier.tier}
-                >
-                  <EntityIcon
-                    size="icon-sm"
-                    alt=""
-                    src={rarityIcon(tier.tier)}
-                  />
-                  <span className="sr-only">
-                    {t(`progression:rarities.${tier.tier}`)}
-                  </span>
-                  {t("quest:readiness.tier", {
-                    cleared: number.format(tier.cleared),
-                    count: number.format(tier.count),
-                  })}
+                <li data-tier={tier.tier} key={tier.tier}>
+                  <Pressable
+                    aria-label={t("quest:readiness.tierLabel", {
+                      tier: t(`progression:rarities.${tier.tier}`),
+                      cleared: tier.cleared,
+                      count: tier.count,
+                    })}
+                    className={cn(
+                      "inline-flex min-h-7 items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-xs tabular-nums hover:bg-muted",
+                      tier.cleared === tier.count
+                        ? "text-muted-foreground"
+                        : "border-foreground/30 font-medium"
+                    )}
+                    data-testid="quest-readiness-tier"
+                    disabled={!onTier}
+                    onClick={() => onTier?.(tier.tier)}
+                  >
+                    <EntityIcon
+                      size="icon-sm"
+                      alt=""
+                      src={rarityIcon(tier.tier)}
+                    />
+                    {t("quest:readiness.tier", {
+                      cleared: number.format(tier.cleared),
+                      count: number.format(tier.count),
+                    })}
+                  </Pressable>
                 </li>
               ))}
             </ul>
             <p
-              className="text-sm tabular-nums"
+              className="flex flex-wrap items-center gap-x-1.5 text-sm tabular-nums"
               data-testid="quest-readiness-points"
             >
-              {t("quest:readiness.points", {
-                total: number.format(score.total),
-                max: number.format(score.max),
-              })}
-              {crateCount === null
-                ? null
-                : ` · ${t("quest:readiness.crates", {
-                    opened: number.format(score.cratesOpened),
-                    count: number.format(crateCount),
-                  })}`}
-              {` · ${t("quest:readiness.shards", { shards: number.format(shards) })}`}
+              <span>
+                {t("quest:readiness.points", {
+                  range: range(least.total, most.total),
+                  max: number.format(most.max),
+                })}
+              </span>
+              {crateCount === null ? null : (
+                <>
+                  <span aria-hidden>·</span>
+                  <span data-testid="quest-readiness-crates">
+                    {t("quest:readiness.crates", {
+                      range: range(least.cratesOpened, most.cratesOpened),
+                      count: number.format(crateCount),
+                    })}
+                  </span>
+                </>
+              )}
+              <span aria-hidden>·</span>
+              {heroId ? (
+                <HeroShards heroId={heroId} shards={shards} />
+              ) : (
+                <span>
+                  {t("quest:readiness.shards", {
+                    shards: number.format(shards),
+                  })}
+                </span>
+              )}
+              <HintTrigger
+                className="text-muted-foreground"
+                data-testid="quest-readiness-range-hint"
+                hint={
+                  <span className="flex flex-col gap-1">
+                    <span>{t("quest:readiness.leastHint")}</span>
+                    <span>{t("quest:readiness.mostHint")}</span>
+                  </span>
+                }
+                label={t("quest:readiness.rangeLabel")}
+                touchTarget
+              >
+                <InfoIcon aria-hidden className="size-icon-sm" />
+              </HintTrigger>
             </p>
             {readiness.unknown > 0 ? (
               <p className="text-xs text-muted-foreground">

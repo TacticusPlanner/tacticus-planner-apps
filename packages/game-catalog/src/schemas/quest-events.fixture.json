@@ -731,6 +731,16 @@
   },
   {
     "featuredCharacterId": "astarEradicator",
+    "bundle": {
+      "priceCents": 1999,
+      "rewards": [
+        { "type": "heroAscensionOrbRare_Imperial", "min": 3, "max": 3 },
+        { "type": "summoningToken", "min": 5, "max": 5 },
+        { "type": "stamina_lhe", "min": 6, "max": 6 },
+        { "type": "raidTicket", "min": 20, "max": 20 }
+      ],
+      "shardsPerMedal": 2
+    },
     "allowedFactionIds": [
       "AdeptusAstartes",
       "Ultramarines",

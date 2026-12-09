@@ -7,34 +7,34 @@
     "none": "Aucun Événement de Quête en cours ni prévu",
     "preview": "Aperçu",
     "previewNote": "Cette quête n'a pas encore commencé. Les scores s'ouvrent à son lancement.",
-    "window": "{{start}} – {{end}}",
-    "endsIn": "se termine dans {{when}}",
-    "startsIn": "commence dans {{when}}",
+    "endsIn": "Se termine dans {{when}}",
+    "startsIn": "Commence dans {{when}}",
     "claim": "Les combats sont terminés. Récupérez vos récompenses : encore {{when}}",
     "unknownHero": "Héros inconnu"
   },
   "header": {
-    "owned": "Débloqué · {{shards}} fragments",
-    "notOwned": "Non débloqué · {{shards}} fragments",
+    "owned": "Possédé",
+    "notOwned": "Non possédé",
     "noPlayerData": "Synchronisez votre compte pour voir vos fragments",
     "enemies": "Factions ennemies",
     "enemiesShort": "Ennemies",
     "rule": "{{hero}} doit être déployé dans chaque combat et joue au plafond de rareté du palier, avec +20 % de santé, d'armure et de dégâts.",
     "ruleLabel": "Règle de composition",
     "payoff": {
-      "line": "Cette quête : jusqu'à {{shards}} fragments",
-      "bundle": "{{shards}} avec le Pack de Quête",
-      "unlocks": "le débloque",
-      "short": "il manque {{short}} pour le débloquer",
-      "reaches": "atteint {{last}}",
-      "noStep": "pas assez pour l'étoile suivante",
+      "unlocks": "débloque",
+      "short": "il en manque {{short}}",
+      "noStep": "aucune nouvelle étoile",
       "label": "Ce que les fragments de cette quête apportent à {{hero}}",
       "hintBase": "1 fragment pour la première médaille de chaque combat : {{shards}}.",
       "hintBundle": "Le Pack de Quête ajoute 2 par médaille sur {{medals}} médailles : +{{bonus}}.",
       "hintHeld": "Vous avez {{held}} fragments.",
       "hintUnlock": "Le déblocage coûte {{cost}} fragments.",
-      "hintSteps": "Étapes d'étoile couvertes avec le pack : {{steps}}."
-    }
+      "hintSteps": "Étapes d'étoile couvertes avec le pack : {{steps}}.",
+      "quest": "Quête",
+      "bundleName": "Pack de quête"
+    },
+    "shardsLabel_one": "{{shards}} fragment",
+    "shardsLabel_other": "{{shards}} fragments"
   },
   "picker": {
     "label": "Quête",
@@ -113,7 +113,7 @@
     "npcsError": "Les détails des ennemis n'ont pas pu être chargés.",
     "drop": "Butin",
     "odds": "{{percent}} par victoire",
-    "jar": "Le butin de quête utilise le système de jarre : la chance s'applique à chaque tentative gagnée, sans garantie.",
+    "jar": "Le butin de quête utilise le système de jarre : chaque série de {{denominator}} victoires en donne exactement {{numerator}}, donc une série sans butin s'arrête au plus tard à la {{denominator}}e victoire.",
     "have": "Possédé {{have}} / requis {{need}}",
     "noGoal": "Aucun objectif n'en a besoin",
     "needError": "Le besoin de vos objectifs pour ce butin n'a pas pu être lu.",
@@ -122,7 +122,8 @@
     "capAbility": "capacités {{level}}",
     "capItem": "objets {{level}}",
     "jarSummary": "À propos de la chance",
-    "description": "Règles de composition, ta meilleure tentative, l'équipe suggérée, le plateau, les ennemis et le butin."
+    "description": "Règles de composition, ta meilleure tentative, l'équipe suggérée, le plateau, les ennemis et le butin.",
+    "factsTitle": "Règles du combat"
   },
   "rewards": {
     "title": "Récompenses",
@@ -168,7 +169,15 @@
       "shardsCount_one": "{{formatted}} fragment de {{hero}} restant",
       "shardsCount_other": "{{formatted}} fragments de {{hero}} restants"
     },
-    "rewardLabel": "{{name}} {{amount}}"
+    "rewardLabel": "{{name}} {{amount}}",
+    "total": {
+      "Coins": "Pièces",
+      "RaidTicket": "Tickets de raid",
+      "XpBook": "Livres d'XP",
+      "AbilityBadge": "Insignes de compétence",
+      "AscensionOrb": "Orbes d'ascension"
+    },
+    "range": "{{min}}–{{max}}"
   },
   "tokens": {
     "title": "Tentatives",
@@ -224,7 +233,9 @@
     "optionsHint": "Les plus fortes d'abord, au plafond du palier. Choisissez des unités pour comparer la puissance ; la sélection n'est pas enregistrée.",
     "optionsSelected": "{{count}} sur {{slots}} choisies · puissance {{power}}",
     "optionsReset": "Revenir à la suggestion",
-    "optionsDone": "Terminé"
+    "optionsDone": "Terminé",
+    "offObjective_one": "{{count}} unité enfreint un objectif",
+    "offObjective_other": "{{count}} unités enfreignent un objectif"
   },
   "estimate": {
     "title": "Estimation de victoire",
@@ -257,7 +268,11 @@
     "have": "{{have}} / {{need}}",
     "battles": "Batailles",
     "showAll": "Tout afficher ({{count}})",
-    "showFewer": "Afficher moins"
+    "showFewer": "Afficher moins",
+    "goals_one": "{{formatted}} objectif",
+    "goals_other": "{{formatted}} objectifs",
+    "goalsLabel_one": "{{count}} objectif a besoin de {{name}}",
+    "goalsLabel_other": "{{count}} objectifs ont besoin de {{name}}"
   },
   "nav": {
     "previous": "Précédent",
@@ -271,16 +286,19 @@
   "readiness": {
     "title": "Que puis-je réussir ?",
     "cleared": "Votre roster réussit {{cleared}} combats sur {{total}}",
-    "close_one": "{{count}} de justesse",
-    "close_other": "{{count}} de justesse",
     "tier": "{{cleared}}/{{count}}",
-    "points": "Environ {{total}} / {{max}} points",
-    "crates": "{{opened}} caisses sur {{count}}",
+    "points": "{{range}} / {{max}} points",
+    "crates": "{{range}} coffres sur {{count}}",
     "shards": "{{shards}} fragments",
     "unknownSome_one": "{{count}} combat sans estimation : données ennemies incomplètes.",
     "unknownSome_other": "{{count}} combats sans estimation : données ennemies incomplètes.",
     "sync": "Synchronisez votre compte pour voir quels combats votre roster réussit.",
-    "unknown": "Pas d'estimation : données ennemies ou puissance des unités manquantes."
+    "unknown": "Pas d'estimation : données ennemies ou puissance des unités manquantes.",
+    "range": "{{least}}–{{most}}",
+    "tierLabel": "{{tier}} : {{cleared}} combats sur {{count}} réussis. Les afficher",
+    "rangeLabel": "Comment la fourchette est calculée",
+    "leastHint": "Au moins : chaque combat que ton effectif réussit, avec 3 médailles, sans Victoire éclair et avec seulement les objectifs que ta composition remplit à coup sûr.",
+    "mostHint": "Au plus : les mêmes combats avec une Victoire éclair complète et tous les objectifs, y compris ceux qui dépendent de ton jeu (comme ne subir aucun dégât)."
   },
   "prep": {
     "title": "Montées de rang pour réussir plus de combats",
@@ -314,5 +332,12 @@
     "medalsLabel": "Médailles, combat {{number}}",
     "lightningLabel": "Points de Victoire éclair, combat {{number}}",
     "objectiveLabel": "{{objective}} ({{score}} points), combat {{number}}"
+  },
+  "bundle": {
+    "title": "Pack de quête",
+    "once": "Une fois par quête",
+    "onPurchase": "À l'achat",
+    "perMedal": "À la fin de la quête, par médaille",
+    "upTo": "jusqu'à {{medals}} médailles :"
   }
 }

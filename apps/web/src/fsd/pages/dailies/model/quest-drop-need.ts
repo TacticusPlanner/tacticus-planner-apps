@@ -1,17 +1,23 @@
-import type { DailyRaidsViewModel } from "@/features/daily-raids"
+import type {
+  DailyRaidGoalViewModel,
+  DailyRaidsViewModel,
+} from "@/features/daily-raids"
 
-/** The player's goal need for one quest drop: have / need and up to 3 units, in goal priority. */
+/** The player's goal need for one quest drop: have / need and the goals needing it, by priority. */
 export type QuestDropNeed =
   | { status: "loading" }
   | { status: "error" }
   | { status: "none" }
-  | { status: "need"; have: number; need: number; units: string[] }
-
-const MAX_UNITS = 3
+  | {
+      status: "need"
+      have: number
+      need: number
+      goals: DailyRaidGoalViewModel[]
+    }
 
 /**
  * A drop's need over the player's active goals, read from the goal-farming run the Raids tab plans:
- * its have / need totals for the material, and the units of the goals needing it, by priority.
+ * its have / need totals for the material, and every goal needing it, by priority.
  */
 export function questDropNeed(
   raids: DailyRaidsViewModel,
@@ -22,17 +28,10 @@ export function questDropNeed(
   if (raids.status !== "ready") return { status: "none" }
   const totals = raids.resourceTotals.get(upgradeId)
   if (!totals || totals.target <= totals.owned) return { status: "none" }
-  const units: string[] = []
-  const goals = [...raids.goalsById.values()].toSorted(
-    (a, b) => a.priority - b.priority
-  )
-  for (const goal of goals) {
-    if (units.length >= MAX_UNITS) break
-    if (
-      !raids.resourceUrgencyByGoalAndResource.has(`${goal.goalId}:${upgradeId}`)
+  const goals = [...raids.goalsById.values()]
+    .filter((goal) =>
+      raids.resourceUrgencyByGoalAndResource.has(`${goal.goalId}:${upgradeId}`)
     )
-      continue
-    if (!units.includes(goal.unitLabel)) units.push(goal.unitLabel)
-  }
-  return { status: "need", have: totals.owned, need: totals.target, units }
+    .toSorted((a, b) => a.priority - b.priority)
+  return { status: "need", have: totals.owned, need: totals.target, goals }
 }

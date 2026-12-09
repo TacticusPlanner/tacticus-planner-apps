@@ -197,6 +197,7 @@ describe("selectQuestTeam", () => {
   const base = {
     featured: nubari,
     featuredPower: 1000,
+    featuredLevel: { progression: "Rare:FourStars", rank: "Silver1" } as const,
     allowedFactionIds: ["AdeptusAstartes", "Ultramarines"],
     summoners: new Set<string>(),
   }
@@ -313,6 +314,10 @@ describe("selectQuestTeam", () => {
     const team = selectQuestTeam({
       ...base,
       featuredPower: null,
+      featuredLevel: {
+        progression: "Rare:FourStars",
+        rank: "Silver1",
+      } as const,
       candidates: [
         { ...candidate(unit("low"), null), rank: "Gold1" },
         { ...candidate(unit("high"), null), rank: "Diamond1" },

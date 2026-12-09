@@ -71,6 +71,7 @@ export { orderCombinedEntries } from "./model/combined-raids-order"
 export { isLocationVisible } from "./model/location-visibility"
 export type {
   DailyRaidBattleResource,
+  DailyRaidGoalViewModel,
   DailyRaidLocationViewModel,
   DailyRaidResourceProgress,
   DailyRaidResourceVisual,
@@ -79,6 +80,7 @@ export type {
 } from "./model/daily-raids.domain"
 export type { MissionDeployGroup } from "./model/mission-deploy-groups"
 export { ResourceIconWithTooltip } from "./ui/resource-icon"
+export { GoalTargetBadge, UnitIcon } from "./ui/resource-card"
 // Material details (Raids, Plan > Schedule, Home): a material icon opens them inside the provider.
 export { MaterialDetailsProvider } from "./ui/material-details-provider"
 export { PlannedMaterialDetails } from "./ui/planned-material-details"

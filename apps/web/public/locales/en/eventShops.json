@@ -256,7 +256,8 @@
     "crusadeUnit": "Crusade unit",
     "eventCurrencyBonus": "% event currency bonus",
     "premiumMissions": "Premium missions unlocked",
-    "statBoost": "Stat Boost"
+    "statBoost": "Stat Boost",
+    "questToken": "Quest token"
   },
   "search": {
     "title": "Search the shop",

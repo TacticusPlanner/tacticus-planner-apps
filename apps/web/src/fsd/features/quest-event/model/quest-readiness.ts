@@ -18,8 +18,12 @@ export type QuestReadiness = {
   total: number
   /** Cleared battles against the tier's battle count, Common first. */
   tiers: { tier: Rarity; cleared: number; count: number }[]
-  /** Points, crates and medals if every cleared battle is won perfectly (no entries). */
+  /** At most: points, crates and medals if every cleared battle is won with full Lightning Victory
+   *  and every objective the team does not rule out (no entries). */
   projection: QuestProjection
+  /** At least: every cleared battle at 3 medals with no Lightning Victory and only the objectives
+   *  the lineup is sure of. */
+  least: QuestProjection
 }
 
 /**
@@ -56,6 +60,7 @@ export function questReadiness(
       count: group.battles.length,
     })),
     projection: projectQuest(battles, {}, estimates, crates, scoring),
+    least: projectQuest(battles, {}, estimates, crates, scoring, true, "least"),
   }
 }
 

@@ -1,15 +1,17 @@
-import { useState } from "react"
+import { Fragment, useState } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Check, Pin } from "lucide-react"
 import { characterIcon, powerIcon } from "@workspace/game-catalog"
-import type { UnitId } from "@workspace/game-domain"
+import type { Progression, Rank, UnitId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
 import {
   EntityIcon,
+  ListDivider,
+  ProgressionSummary,
   ResponsiveDialog,
   ResponsiveDialogBody,
   ResponsiveDialogDescription,
@@ -23,8 +25,10 @@ import { questPickedPower, toggleQuestPick } from "../model/quest-team"
 import type { QuestTeam } from "../model/quest-team"
 
 /**
- * Every unit eligible for a quest battle, strongest first at the tier cap, with the featured hero
- * pinned on top. Starts from the suggested team; picks only compare power and are not saved.
+ * Every unit eligible for a quest battle, strongest first at the tier cap, each with its rarity,
+ * stars and rank at the cap, with the featured hero pinned on top; the allowed-faction units that
+ * break an objective follow below a divider. Starts from the suggested team; picks only compare the
+ * team power in the footer and are not saved.
  */
 export function QuestTeamOptionsDialog({
   open,
@@ -46,7 +50,8 @@ export function QuestTeamOptionsDialog({
     .filter((member) => !member.featured)
     .map((member) => member.unitId)
   const [picked, setPicked] = useState<string[]>(suggested)
-  const power = questPickedPower(featured?.power ?? null, team.eligible, picked)
+  const options = [...team.eligible, ...team.offObjective]
+  const power = questPickedPower(featured?.power ?? null, options, picked)
 
   return (
     <ResponsiveDialog
@@ -73,40 +78,55 @@ export function QuestTeamOptionsDialog({
                   <Pin aria-hidden className="size-icon text-(--primary)" />
                 }
                 name={`${nameOf(featured.unitId)} · ${t("team.featured")}`}
-                power={featured.power}
+                progression={featured.progression}
+                rank={featured.rank}
                 selected
                 unitId={featured.unitId}
               />
             </li>
           ) : null}
-          {team.eligible.map((option, index) => {
+          {options.map((option, index) => {
             const selected = picked.includes(option.unitId)
             return (
-              <li key={option.unitId}>
-                <OptionRow
-                  atCap={option.atCap}
-                  lead={
-                    selected ? (
-                      <Check
-                        aria-hidden
-                        className="size-icon text-(--primary)"
-                        data-testid="quest-team-option-selected"
-                      />
-                    ) : (
-                      index + 1
-                    )
-                  }
-                  name={nameOf(option.unitId)}
-                  onPress={() =>
-                    setPicked((current) =>
-                      toggleQuestPick(current, option.unitId, team.openSlots)
-                    )
-                  }
-                  power={option.power}
-                  selected={selected}
-                  unitId={option.unitId}
-                />
-              </li>
+              <Fragment key={option.unitId}>
+                {index === team.eligible.length ? (
+                  <li>
+                    <ListDivider
+                      className="mt-2"
+                      data-testid="quest-team-options-off-objective"
+                      label={t("team.offObjective", {
+                        count: team.offObjective.length,
+                      })}
+                    />
+                  </li>
+                ) : null}
+                <li>
+                  <OptionRow
+                    atCap={option.atCap}
+                    lead={
+                      selected ? (
+                        <Check
+                          aria-hidden
+                          className="size-icon text-(--primary)"
+                          data-testid="quest-team-option-selected"
+                        />
+                      ) : (
+                        index + 1
+                      )
+                    }
+                    name={nameOf(option.unitId)}
+                    onPress={() =>
+                      setPicked((current) =>
+                        toggleQuestPick(current, option.unitId, team.openSlots)
+                      )
+                    }
+                    progression={option.progression}
+                    rank={option.rank}
+                    selected={selected}
+                    unitId={option.unitId}
+                  />
+                </li>
+              </Fragment>
             )
           })}
         </ol>
@@ -137,7 +157,8 @@ export function QuestTeamOptionsDialog({
 function OptionRow({
   unitId,
   name,
-  power,
+  progression,
+  rank,
   atCap,
   selected,
   lead,
@@ -145,14 +166,14 @@ function OptionRow({
 }: {
   unitId: string
   name: string
-  power: number | null
+  progression: Progression
+  rank: Rank
   atCap: boolean
   selected: boolean
   lead: ReactNode
   onPress?: () => void
 }) {
-  const { t, i18n } = useTranslation("quest")
-  const number = numberFormat(i18n.language)
+  const { t } = useTranslation("quest")
   const body = (
     <>
       <span className="flex w-6 shrink-0 justify-end text-xs text-muted-foreground tabular-nums">
@@ -165,15 +186,13 @@ function OptionRow({
         src={characterIcon(unitId as UnitId)}
       />
       <span className="min-w-0 flex-1 truncate">{name}</span>
-      {power === null ? null : (
-        <span className="inline-flex items-center gap-1 tabular-nums">
-          <EntityIcon size="icon" alt="" src={powerIcon()} />
-          {number.format(power)}
-        </span>
-      )}
-      <span className="w-16 shrink-0 text-right text-xs text-muted-foreground">
-        {atCap ? t("team.atCap") : t("team.belowCap")}
-      </span>
+      <ProgressionSummary
+        className="shrink-0 flex-nowrap"
+        data-testid="quest-team-option-progression"
+        progression={progression}
+        rank={rank}
+      />
+      {atCap ? null : <span className="sr-only">{t("team.belowCap")}</span>}
     </>
   )
   const className = cn(

@@ -27,7 +27,9 @@ import type { NpcRecord } from "@/entities/npc"
 import {
   BattleNode,
   EntityIcon,
+  HintTrigger,
   HowToRead,
+  InfoPopover,
   ProgressionSummary,
   UpgradeIcon,
 } from "@/shared/ui"
@@ -40,14 +42,16 @@ import type { EnemyNpcs } from "@/widgets/battle-preview"
 import { numberFormat } from "@/shared/lib"
 
 import type { QuestDropNeed } from "../../model/quest-drop-need"
+import { QuestGoalsChip } from "./quest-goals-chip"
 
 /**
  * One quest battle in full (spec: quest-event-battle-detail), in the order a player reads it (Quest
  * audit D1, S2): the title with the battle's node frame (left to the phone dialog's own title when
- * `showTitle` is false), the lineup rules (slots, the tier's rarity cap in words, Lightning Victory
- * turns, enemy power, maximum points), then the suggested team the page passes in (score inputs live
- * in the page's tracking section, Quest rework item 6), the objective chips, the board (always shown, full width), the enemies apart
- * from the board pickups, and the drop with its rate and goal need.
+ * `showTitle` is false), one row with the tier's cap and the most points (every fact in its "i"
+ * popover), then the suggested team the page passes in (score inputs live in the page's tracking
+ * section, Quest rework item 6), the objective chips, the deploy slots, Lightning Victory turns and
+ * enemy power right above the board (always shown, centred), the enemies apart from the board
+ * pickups, and the drop with its rate and goal need.
  */
 export function QuestBattleDetail({
   battle,
@@ -107,12 +111,62 @@ export function QuestBattleDetail({
   })
   const odds = dropOdds(battle)
 
-  // Always shown at the column's width, above the enemies (audit D4).
+  const powerText =
+    power === null
+      ? t("quest:detail.powerUnknown")
+      : t("quest:detail.power", { power: number.format(power) })
+  // What the board decides, right above it: deploy slots, Lightning Victory turns, enemy power.
+  const boardStats = (
+    <div
+      className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm tabular-nums"
+      data-testid="quest-battle-board-stats"
+    >
+      <HintTrigger
+        className="gap-1"
+        data-testid="quest-battle-slots"
+        label={t("quest:detail.slots", {
+          count: battle.deploySlots,
+          hero: heroName,
+        })}
+        touchTarget
+      >
+        <EntityIcon size="icon-md" alt="" src={deploySlotsIcon()} />
+        <span aria-hidden>{number.format(battle.deploySlots)}</span>
+      </HintTrigger>
+      <HintTrigger
+        className="gap-1"
+        data-testid="quest-battle-lightning"
+        label={t("quest:detail.lightning", {
+          count: battle.lightningVictoryTurns,
+        })}
+        touchTarget
+      >
+        <EntityIcon
+          size="icon-md"
+          alt=""
+          src={battleGlyphIcon("lightningVictory")}
+        />
+        <span aria-hidden>{number.format(battle.lightningVictoryTurns)}</span>
+      </HintTrigger>
+      <HintTrigger
+        className="gap-1"
+        data-testid="quest-battle-power"
+        label={powerText}
+        touchTarget
+      >
+        <EntityIcon size="icon-md" alt="" src={powerIcon()} />
+        <span aria-hidden>{power === null ? "–" : number.format(power)}</span>
+      </HintTrigger>
+    </div>
+  )
+  // Always shown, centred and as wide as the column allows up to 28rem, above the enemies (audit D4).
   const board = (
-    <div className="w-full" data-testid="battle-map">
+    <div className="flex w-full flex-col gap-2" data-testid="battle-map">
+      {boardStats}
       <BattleBoardPicture
         alt={t("quest:detail.boardAlt", { number: battle.number })}
         boardId={battle.boardId}
+        className="mx-auto w-full max-w-md"
         enemyLineup={battle.enemyLineup}
         isMobile={isMobile}
         spawnPointsSet={battle.spawnPointsSet}
@@ -183,37 +237,64 @@ export function QuestBattleDetail({
             </h3>
           </div>
         ) : null}
-        <ul className="flex flex-col gap-1 text-sm text-muted-foreground">
-          <IconLine icon={deploySlotsIcon()} testId="quest-battle-slots-line">
-            {t("quest:detail.slots", {
-              count: battle.deploySlots,
-              hero: heroName,
-            })}
-          </IconLine>
-          <IconLine icon={rarityIcon(battle.tier)} testId="quest-battle-cap">
-            {t("quest:detail.capLabel", { rarity: tierName })}{" "}
-            <ProgressionSummary
-              details={capDetails}
-              progression={cap.progression}
-              rank={cap.rank}
-            />
-          </IconLine>
-          <IconLine icon={battleGlyphIcon("lightningVictory")}>
-            {t("quest:detail.lightning", {
-              count: battle.lightningVictoryTurns,
-            })}
-          </IconLine>
-          <IconLine icon={powerIcon()} testId="quest-battle-power">
-            {power === null
-              ? t("quest:detail.powerUnknown")
-              : t("quest:detail.power", { power: number.format(power) })}
-          </IconLine>
-          <IconLine icon={questEventPointsIcon()} testId="quest-battle-max">
+        <div
+          className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground"
+          data-testid="quest-battle-facts"
+        >
+          <span
+            className="inline-flex items-center gap-1.5"
+            data-testid="quest-battle-cap"
+          >
+            <EntityIcon size="icon" alt="" src={rarityIcon(battle.tier)} />
+            {t("quest:detail.capLabel", { rarity: tierName })}
+            <ProgressionSummary progression={cap.progression} rank={cap.rank} />
+          </span>
+          <span aria-hidden>·</span>
+          <span
+            className="inline-flex items-center gap-1 tabular-nums"
+            data-testid="quest-battle-max"
+          >
+            <EntityIcon size="icon" alt="" src={questEventPointsIcon()} />
             {t("quest:detail.maxPoints", {
               points: number.format(battleMax(battle, scoring)),
             })}
-          </IconLine>
-        </ul>
+          </span>
+          <InfoPopover
+            data-testid="quest-battle-facts-info"
+            label={t("quest:detail.factsTitle")}
+          >
+            <ul className="flex flex-col gap-1.5">
+              <IconLine
+                icon={deploySlotsIcon()}
+                testId="quest-battle-slots-line"
+              >
+                {t("quest:detail.slots", {
+                  count: battle.deploySlots,
+                  hero: heroName,
+                })}
+              </IconLine>
+              <IconLine icon={rarityIcon(battle.tier)}>
+                {t("quest:detail.capLabel", { rarity: tierName })}{" "}
+                <ProgressionSummary
+                  details={capDetails}
+                  progression={cap.progression}
+                  rank={cap.rank}
+                />
+              </IconLine>
+              <IconLine icon={battleGlyphIcon("lightningVictory")}>
+                {t("quest:detail.lightning", {
+                  count: battle.lightningVictoryTurns,
+                })}
+              </IconLine>
+              <IconLine icon={powerIcon()}>{powerText}</IconLine>
+              <IconLine icon={questEventPointsIcon()}>
+                {t("quest:detail.maxPoints", {
+                  points: number.format(battleMax(battle, scoring)),
+                })}
+              </IconLine>
+            </ul>
+          </InfoPopover>
+        </div>
       </header>
       {team}
       <ObjectiveChips
@@ -258,12 +339,15 @@ export function QuestBattleDetail({
             </p>
           </div>
         </div>
-        <DropNeed need={need} />
+        <DropNeed name={dropName} need={need} />
         <HowToRead
           summary={t("quest:detail.jarSummary")}
           data-testid="quest-battle-jar"
         >
-          {t("quest:detail.jar")}
+          {t("quest:detail.jar", {
+            numerator: battle.loot.chanceNumerator,
+            denominator: battle.loot.chanceDenominator,
+          })}
         </HowToRead>
       </section>
     </article>
@@ -299,7 +383,7 @@ function IconLine({
   )
 }
 
-function DropNeed({ need }: { need: QuestDropNeed }) {
+function DropNeed({ need, name }: { need: QuestDropNeed; name: string }) {
   const { t, i18n } = useTranslation("quest")
   const number = numberFormat(i18n.language)
   if (need.status === "loading") return null
@@ -331,9 +415,10 @@ function DropNeed({ need }: { need: QuestDropNeed }) {
           need: number.format(need.need),
         })}
       </p>
-      {need.units.length > 0 ? (
-        <p className="text-muted-foreground">
-          {t("detail.neededBy")}: {need.units.join(", ")}
+      {need.goals.length > 0 ? (
+        <p className="flex items-center gap-2 text-muted-foreground">
+          {t("detail.neededBy")}
+          <QuestGoalsChip goals={need.goals} name={name} />
         </p>
       ) : null}
     </div>

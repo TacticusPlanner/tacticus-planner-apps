@@ -1,7 +1,16 @@
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { InfoIcon } from "lucide-react"
+import { characterShardIcon } from "@workspace/game-catalog"
+import type { UnitId } from "@workspace/game-domain"
+import { Button } from "@workspace/ui/components/button"
 
-import { HintTrigger, progressionText } from "@/shared/ui"
+import {
+  CompactProgression,
+  EntityIcon,
+  HintTrigger,
+  progressionText,
+} from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 import type { ShardMeaning } from "../model/quest-rewards"
@@ -15,21 +24,59 @@ export type QuestHeroPayoffParts = {
   held: number | null
 }
 
+/** A shard count with the featured hero's own shard icon in place of the word ("17 [shard]"). */
+export function HeroShards({
+  heroId,
+  shards,
+  sign = false,
+}: {
+  heroId: string
+  shards: number
+  /** "+17": an amount the quest adds. */
+  sign?: boolean
+}) {
+  const { t, i18n } = useTranslation("quest")
+  const number = numberFormat(i18n.language)
+  const text = `${sign ? "+" : ""}${number.format(shards)}`
+  return (
+    <span
+      aria-label={t("header.shardsLabel", { count: shards, shards: text })}
+      className="inline-flex items-center gap-0.5 tabular-nums"
+      role="img"
+    >
+      <span aria-hidden>{text}</span>
+      <EntityIcon
+        alt=""
+        size="icon-md"
+        src={characterShardIcon(heroId as UnitId)}
+      />
+    </span>
+  )
+}
+
 /**
- * The header's payoff row (Quest rework, item 3): the most shards the quest pays the featured hero,
- * with and without the Quest Bundle, and where that takes them: unlocked (or how many short), or
- * the last star step covered. A hint breaks the numbers down. Without synced data only the shard
- * counts show.
+ * The header's payoff row (Quest rework item 3, trimmed in feedback round 2): the most shards the
+ * quest pays the featured hero, with and without the Quest Bundle, as "+17 [shard] → …" with the
+ * hero's shard icon, and where that takes them: unlocked (or how many short), or the last star step
+ * covered as a compact progression. "Quest Bundle" is a link to the bundle's offer card. A hint breaks
+ * the numbers down. Without synced data only the shard counts show.
  */
 export function QuestHeroPayoff({
   hero,
+  heroId,
   plain,
   bundle,
   held,
-}: QuestHeroPayoffParts & { hero: string }) {
+  onBundle,
+}: QuestHeroPayoffParts & {
+  hero: string
+  heroId: string
+  /** Opens (scrolls to) the Quest Bundle offer card; without it the bundle name is plain text. */
+  onBundle?: () => void
+}) {
   const { t, i18n } = useTranslation(["quest", "progression"])
   const number = numberFormat(i18n.language)
-  const result = (meaning: ShardMeaning) => {
+  const result = (meaning: ShardMeaning): ReactNode => {
     if (meaning.kind === "unknown") return null
     if (meaning.kind === "unlock") {
       return meaning.spare >= 0
@@ -39,13 +86,29 @@ export function QuestHeroPayoff({
           })
     }
     const last = meaning.steps.at(-1)
-    return last
-      ? t("quest:header.payoff.reaches", { last: progressionText(t, last) })
-      : t("quest:header.payoff.noStep")
+    return last ? (
+      <CompactProgression
+        data-testid="quest-header-payoff-reach"
+        value={last}
+      />
+    ) : (
+      t("quest:header.payoff.noStep")
+    )
   }
-  const part = (text: string, meaning: ShardMeaning) => {
+  const part = (label: ReactNode, shards: number, meaning: ShardMeaning) => {
     const reached = result(meaning)
-    return reached ? `${text} → ${reached}` : text
+    return (
+      <span className="inline-flex flex-wrap items-center gap-x-1">
+        {label}
+        <HeroShards heroId={heroId} shards={shards} sign />
+        {reached === null ? null : (
+          <>
+            <span aria-hidden>→</span>
+            {reached}
+          </>
+        )}
+      </span>
+    )
   }
   const medals = (bundle.shards - plain.shards) / 2
   const cost = plain.meaning.kind === "unlock" ? plain.meaning.cost : null
@@ -53,28 +116,37 @@ export function QuestHeroPayoff({
     bundle.meaning.kind === "ascend"
       ? bundle.meaning.steps.map((step) => progressionText(t, step))
       : []
+  const bundleName = t("quest:header.payoff.bundleName")
   return (
     <p
-      className="flex flex-wrap items-center gap-x-1.5 text-sm"
+      className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm"
       data-testid="quest-header-payoff"
     >
-      <span>
-        {part(
-          t("quest:header.payoff.line", {
-            shards: number.format(plain.shards),
-          }),
-          plain.meaning
-        )}
-        <span className="text-muted-foreground">
-          {" · "}
-          {part(
-            t("quest:header.payoff.bundle", {
-              shards: number.format(bundle.shards),
-            }),
-            bundle.meaning
-          )}
-        </span>
+      {part(
+        <span>{t("quest:header.payoff.quest")}</span>,
+        plain.shards,
+        plain.meaning
+      )}
+      <span aria-hidden className="text-muted-foreground">
+        ·
       </span>
+      {part(
+        onBundle ? (
+          <Button
+            className="h-auto p-0"
+            data-testid="quest-header-bundle-link"
+            onClick={onBundle}
+            size="xs"
+            variant="link"
+          >
+            {bundleName}
+          </Button>
+        ) : (
+          <span>{bundleName}</span>
+        ),
+        bundle.shards,
+        bundle.meaning
+      )}
       <HintTrigger
         className="text-muted-foreground"
         data-testid="quest-header-payoff-hint"

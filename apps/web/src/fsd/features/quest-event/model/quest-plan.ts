@@ -122,6 +122,7 @@ export function createQuestPlanner(input: {
       selectQuestTeam({
         featured,
         featuredPower: tier.featuredPower,
+        featuredLevel: { progression: cap.progression, rank: cap.rank },
         candidates,
         allowedFactionIds: input.allowedFactionIds,
         objectives: battle.objectives,

@@ -47,7 +47,10 @@ describe("questGoalDrops", () => {
           upgradeId: "powerPack",
           have: 14,
           need: 24,
-          units: ["Maladus", "Dante"],
+          goals: [
+            { goalId: "g1", priority: 1, unitLabel: "Maladus" },
+            { goalId: "g2", priority: 2, unitLabel: "Dante" },
+          ],
           battles: [
             { number: 1, numerator: 3, denominator: 4 },
             { number: 9, numerator: 3, denominator: 4 },

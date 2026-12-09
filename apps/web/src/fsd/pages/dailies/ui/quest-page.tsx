@@ -70,6 +70,7 @@ import { useQuestPrep } from "../model/use-quest-prep"
 import { QuestBattleDetail } from "./quest/quest-battle-detail"
 import { QuestBattleDialog } from "./quest/quest-battle-dialog"
 import { QuestGoalDrops } from "./quest/quest-goal-drops"
+import { QuestBundleCard } from "./quest/quest-bundle-card"
 import { QuestPageTracking } from "./quest/quest-page-tracking"
 import { useQuestTutorial } from "./quest-page.tutorial"
 
@@ -102,6 +103,12 @@ function revealDetail(source: BattleSource, isMobile: boolean) {
  * own, so picking a low battle shows its detail (L2). Mobile opens a battle full screen with
  * Previous / Next (D1).
  */
+/** The header's "Quest Bundle" link scrolls to the bundle's offer card at the end of the page. */
+const showBundle = () =>
+  document
+    .querySelector("#quest-bundle")
+    ?.scrollIntoView({ behavior: "smooth", block: "start" })
+
 export function QuestPage() {
   const { t } = useTranslation(["quest", "characters"])
   const isMobile = useIsMobile()
@@ -332,14 +339,17 @@ export function QuestPage() {
   // The header's payoff row: the quest's full shards, without and with the bundle (item 3).
   const plainMax = questShards(NO_MEDALS, false)
   const bundleMax = questShards(NO_MEDALS, true)
-  const payoff = heroRecord ? (
-    <QuestHeroPayoff
-      bundle={{ shards: bundleMax.max, meaning: meaningFor(bundleMax) }}
-      held={ownership?.shards ?? null}
-      hero={shownHeroLabel}
-      plain={{ shards: plainMax.max, meaning: meaningFor(plainMax) }}
-    />
-  ) : null
+  const payoff =
+    heroRecord && heroId ? (
+      <QuestHeroPayoff
+        bundle={{ shards: bundleMax.max, meaning: meaningFor(bundleMax) }}
+        held={ownership?.shards ?? null}
+        hero={shownHeroLabel}
+        heroId={heroId}
+        onBundle={quest?.bundle ? showBundle : undefined}
+        plain={{ shards: plainMax.max, meaning: meaningFor(plainMax) }}
+      />
+    ) : null
   const goalAction = heroId
     ? questGoalAction({
         heroId,
@@ -557,6 +567,7 @@ export function QuestPage() {
     const rewardsCard = (
       <RewardsCard
         alliance={heroRecord?.alliance ?? null}
+        heroId={heroId}
         crates={crateViews}
         goalAction={
           goalAction ? (
@@ -610,7 +621,6 @@ export function QuestPage() {
       <BattleList
         battles={battles}
         isMobile={isMobile}
-        npcs={npcsRead.status === "ready" ? npcsRead.data : undefined}
         onSelect={selectFrom("list")}
         score={browsing ? null : score}
         selected={selectedNumber}
@@ -619,7 +629,16 @@ export function QuestPage() {
       />
     )
     const readinessCard = (
-      <QuestReadinessCard compact={isMobile} view={readinessView} />
+      <QuestReadinessCard
+        compact={isMobile}
+        heroId={quest.featuredCharacterId}
+        onTier={(tier) =>
+          document
+            .querySelector(`[data-testid="quest-tier"][data-tier="${tier}"]`)
+            ?.scrollIntoView({ behavior: "smooth", block: "start" })
+        }
+        view={readinessView}
+      />
     )
     const prepList = (
       <QuestPrepList
@@ -651,6 +670,12 @@ export function QuestPage() {
         tokens={tokensCard}
       />
     )
+    const bundleCard = quest.bundle ? (
+      <QuestBundleCard
+        bundle={quest.bundle}
+        heroId={quest.featuredCharacterId}
+      />
+    ) : null
     if (isMobile) {
       return (
         <div className="space-y-5" data-testid="quest-sections">
@@ -660,6 +685,7 @@ export function QuestPage() {
           {list}
           {rewardsCard}
           {tracking}
+          {bundleCard}
           <QuestBattleDialog
             battle={selected}
             next={step(1)}
@@ -700,6 +726,7 @@ export function QuestPage() {
           </div>
         </div>
         {tracking}
+        {bundleCard}
       </div>
     )
   })()

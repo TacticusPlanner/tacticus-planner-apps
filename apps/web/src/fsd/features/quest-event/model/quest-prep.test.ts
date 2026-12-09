@@ -21,6 +21,8 @@ const estimate = (clears: boolean, points = 1000): QuestBattleEstimate => ({
     marginal: false,
     points,
     objectives: [],
+    minPoints: 300,
+    sureObjectives: [],
   },
   second: null,
   shortfall: clears ? null : 0.5,

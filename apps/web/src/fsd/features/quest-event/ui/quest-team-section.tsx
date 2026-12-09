@@ -6,7 +6,7 @@ import type { UnitId } from "@workspace/game-domain"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Button } from "@workspace/ui/components/button"
 
-import { EntityIcon, HintTrigger } from "@/shared/ui"
+import { EntityIcon, HintTrigger, ProgressionSummary } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 import type { QuestTeam } from "../model/quest-team"
@@ -18,7 +18,8 @@ const MIN_TEAM = 3
 
 /**
  * The suggested team for a quest battle (spec: quest-event-teams): the featured hero pinned, then
- * the strongest eligible units, each with its power at the tier's cap and whether it reaches the cap,
+ * the strongest eligible units, each with its rarity, stars and rank at the tier's cap (as enemies
+ * show theirs) and its power there,
  * with notes for a short roster, an unsynced account and unavailable power, and every eligible unit
  * one press away to compare other lineups.
  */
@@ -116,14 +117,23 @@ function TeamBody({
                 />
               </HintTrigger>
             ) : null}
+            <ProgressionSummary
+              className="shrink-0 flex-nowrap"
+              data-testid="quest-team-progression"
+              progression={member.progression}
+              rank={member.rank}
+            />
+            {member.atCap ? null : (
+              <span className="sr-only">{t("team.belowCap")}</span>
+            )}
             {member.power === null ? null : (
-              <span className="tabular-nums" data-testid="quest-team-power">
+              <span
+                className="w-12 shrink-0 text-right text-xs text-muted-foreground tabular-nums"
+                data-testid="quest-team-power"
+              >
                 {number.format(member.power)}
               </span>
             )}
-            <span className="text-xs text-muted-foreground">
-              {member.atCap ? t("team.atCap") : t("team.belowCap")}
-            </span>
           </li>
         ))}
       </ul>

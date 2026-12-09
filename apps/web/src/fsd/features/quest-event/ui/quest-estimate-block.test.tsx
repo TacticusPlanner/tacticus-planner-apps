@@ -21,6 +21,8 @@ const first = {
   marginal: false,
   points: 500,
   objectives: [true],
+  minPoints: 300,
+  sureObjectives: [true],
 }
 
 function renderBlock(estimate: QuestBattleEstimate | null) {
@@ -51,6 +53,8 @@ describe("QuestEstimateBlock", () => {
         marginal: true,
         points: 400,
         objectives: [false],
+        minPoints: 300,
+        sureObjectives: [false],
         team,
         givenUp: [{ index: 0, breakers: ["thousAhriman"] }],
       },

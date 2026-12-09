@@ -70,7 +70,7 @@ Assumptions:
 
 ### Requirement: The team is the featured hero plus the strongest eligible units
 
-The suggested team SHALL be the featured hero followed by the eligible units with the highest capped power, up to `deploySlots` − 1, ties broken by unit id. When the battle has a `DamageType` d objective and neither the featured hero nor any picked unit deals d, the weakest picked unit SHALL be replaced by the strongest eligible unit that deals d, if one exists. Each member SHALL show its portrait, name, capped power and "at cap" or "below cap", and the team SHALL show its total capped power.
+The suggested team SHALL be the featured hero followed by the eligible units with the highest capped power, up to `deploySlots` − 1, ties broken by unit id. When the battle has a `DamageType` d objective and neither the featured hero nor any picked unit deals d, the weakest picked unit SHALL be replaced by the strongest eligible unit that deals d, if one exists. Each member SHALL show its portrait, name, its rarity and stars and its rank at the cap as icons (the featured hero at the cap's own), as the enemy rows show theirs, and its capped power; a member below the cap SHALL say "below cap" to assistive technology. The team SHALL show its total capped power.
 
 #### Scenario: Five slots
 
@@ -109,3 +109,13 @@ The team and its estimate SHALL sit in the battle detail under the score inputs 
 - **GIVEN** a 420px viewport
 - **WHEN** the player opens battle 4
 - **THEN** the team shows in the full-screen battle view under the score inputs
+
+### Requirement: The options dialog compares rarity and rank, with off-objective units apart
+
+The "All N options" dialog SHALL list the featured hero pinned on top, then every eligible unit strongest first, each with its rarity, stars and rank at the cap as icons instead of its power; the footer SHALL keep the picked team's power. Below a divider ("N units break an objective") it SHALL list the units of the allowed factions that break an active objective, strongest first, still pickable to compare power.
+
+#### Scenario: No Psyker
+
+- **GIVEN** Nubari battle 11 (`NotTrait` Psyker), an owned Ultramarines non-Psyker and an owned Blood Angels Psyker
+- **WHEN** the player opens all options
+- **THEN** the dialog lists Nubari, the non-Psyker, then "1 unit breaks an objective" and the Psyker

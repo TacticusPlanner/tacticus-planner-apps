@@ -48,10 +48,16 @@ export type QuestTeamEstimate = {
   /** E ÷ (r × B) − 1. */
   margin: number
   marginal: boolean
-  /** Points for a clear at 3 medals and full Lightning Victory with the objectives it keeps. */
+  /** At most: points for a clear at 3 medals and full Lightning Victory with every objective the
+   *  team does not rule out (including those that depend on play, like no damage taken). */
   points: number
-  /** The objective ticks a clear earns, in served order (feeds the projection). */
+  /** At least: 3 medals with no Lightning Victory and only the objectives the team's lineup is sure
+   *  to meet (Severyn, Dec 9 2026: unit power predicts the 3-medal clear, not how well it is played). */
+  minPoints: number
+  /** The objective ticks a clear can earn, in served order (feeds the "at most" projection). */
   objectives: boolean[]
+  /** The objective ticks the lineup is sure of, in served order (feeds the "at least" projection). */
+  sureObjectives: boolean[]
 }
 
 type QuestGivenUp = { index: number; breakers: string[] }
@@ -83,6 +89,20 @@ function keptObjectives(badges: readonly QuestObjectiveBadge[]): boolean[] {
   )
 }
 
+/** Ticks per objective the lineup itself guarantees (a met restriction or damage type). */
+function sureObjectives(badges: readonly QuestObjectiveBadge[]): boolean[] {
+  return badges.map((badge) => badge.kind === "met")
+}
+
+const objectivePoints = (
+  battle: Pick<QuestBattle, "objectives">,
+  ticks: readonly boolean[]
+) =>
+  battle.objectives.reduce(
+    (sum, objective, index) => sum + (ticks[index] ? objective.score : 0),
+    0
+  )
+
 function teamEstimate(
   team: QuestTeam,
   battle: Pick<QuestBattle, "objectives">,
@@ -91,6 +111,7 @@ function teamEstimate(
 ): QuestTeamEstimate | null {
   if (team.totalPower === null) return null
   const objectives = keptObjectives(team.badges)
+  const sure = sureObjectives(team.badges)
   const margin = required > 0 ? team.totalPower / required - 1 : 0
   const clears = team.totalPower >= required
   return {
@@ -98,14 +119,11 @@ function teamEstimate(
     clears,
     margin,
     marginal: clears && margin < MARGINAL_MARGIN,
-    points:
-      fullClearPoints(scoring) +
-      battle.objectives.reduce(
-        (sum, objective, index) =>
-          sum + (objectives[index] ? objective.score : 0),
-        0
-      ),
+    points: fullClearPoints(scoring) + objectivePoints(battle, objectives),
+    minPoints:
+      MAX_MEDALS * scoring.pointsPerStar + objectivePoints(battle, sure),
     objectives,
+    sureObjectives: sure,
   }
 }
 
@@ -206,11 +224,16 @@ export type QuestProjection = {
  * medal is final. Logging a partial score while attempts remain no longer lowers the projection
  * (Quest audit S1). Never stored.
  */
-/** A full clear (3 medals, full Lightning Victory) with the objectives of the estimate's first
- *  clearing team, else null. */
+/** Which end of an estimate's range a projection takes: "least" is 3 medals with no Lightning
+ *  Victory and only the sure objectives, "most" a full Lightning Victory with every objective kept. */
+export type EstimateBound = "least" | "most"
+
+/** A 3-medal clear by the estimate's first clearing team, else null: at most with full Lightning
+ *  Victory and every kept objective, at least with none and only the sure objectives. */
 function estimatedEntry(
   estimate: QuestBattleEstimate | undefined,
-  scoring: QuestScoring
+  scoring: QuestScoring,
+  bound: EstimateBound
 ): QuestBattleEntry | null {
   if (estimate?.kind !== "ready") return null
   const clear = estimate.first.clears
@@ -218,13 +241,14 @@ function estimatedEntry(
     : estimate.second?.clears
       ? estimate.second
       : null
-  return clear
+  if (!clear) return null
+  return bound === "most"
     ? {
         medals: MAX_MEDALS,
         lightning: scoring.maxPointsForLightningVictory,
         objectives: clear.objectives,
       }
-    : null
+    : { medals: MAX_MEDALS, lightning: 0, objectives: clear.sureObjectives }
 }
 
 export function projectQuest(
@@ -233,7 +257,8 @@ export function projectQuest(
   estimates: ReadonlyMap<number, QuestBattleEstimate>,
   crates: readonly { number: number; points: number }[],
   scoring: QuestScoring,
-  replays = true
+  replays = true,
+  bound: EstimateBound = "most"
 ): QuestProjection {
   const projected: Record<number, QuestBattleEntry> = {}
   const pointsOf = (battle: QuestBattle, entry: QuestBattleEntry) =>
@@ -245,7 +270,11 @@ export function projectQuest(
       projected[battle.number] = entered
       return Math.min(entered.medals, MAX_MEDALS)
     }
-    const estimated = estimatedEntry(estimates.get(battle.number), scoring)
+    const estimated = estimatedEntry(
+      estimates.get(battle.number),
+      scoring,
+      bound
+    )
     const best =
       entered && estimated
         ? pointsOf(battle, entered) >= pointsOf(battle, estimated)
