@@ -59,11 +59,7 @@
     "hint": "Open a battle for its team, enemies and drop.",
     "tierPerfect": "All perfect",
     "toImprove_one": "{{formatted}} to improve",
-    "toImprove_other": "{{formatted}} to improve",
-    "enemies_one": "{{count}} enemy",
-    "enemies_other": "{{count}} enemies",
-    "moreEnemies_one": "+{{formatted}} more",
-    "moreEnemies_other": "+{{formatted}} more"
+    "toImprove_other": "{{formatted}} to improve"
   },
   "entry": {
     "medalsValue_one": "{{count}} medal",
@@ -204,7 +200,6 @@
     "title": "Suggested team",
     "error": "Your roster could not be read.",
     "featured": "featured",
-    "atCap": "at cap",
     "belowCap": "below cap",
     "aboveCap": {
       "label": "{{name}} is above this tier's cap",
@@ -301,7 +296,7 @@
     "sync": "Sync your account to see which battles your roster clears.",
     "unknown": "No estimate: enemy data or unit power is missing.",
     "range": "{{least}}–{{most}}",
-    "tierLabel": "{{tier}}: {{cleared}} of {{count}} battles clear. Show them",
+    "tierLabel": "{{tier}}: {{cleared}} of {{total}} battles clear. Show them",
     "rangeLabel": "How the range is worked out",
     "leastHint": "At least: each battle your roster clears, at 3 medals with no Lightning Victory and only the objectives your lineup is sure to meet.",
     "mostHint": "At most: the same battles with full Lightning Victory and every objective, including those that depend on how you play (like no damage taken).",
@@ -365,6 +360,7 @@
       "details": "Where to get them",
       "label": "Where to get {{hero}} shards",
       "nodesTitle": "Campaign nodes",
+      "unknownNode": "Campaign node",
       "shopsTitle": "Shops",
       "chance": "{{chance}} chance per raid",
       "chanceEnergy": "{{chance}} chance per raid · about {{energy}} energy per shard",

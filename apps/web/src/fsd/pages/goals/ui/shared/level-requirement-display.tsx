@@ -52,7 +52,7 @@ export function LevelRequirementLine({
     : null
   const bookLabel =
     book && bookText
-      ? t("goals.resourceChips.chipLabel", {
+      ? t("resourceChips.chipLabel", {
           name: t("goals.resourceChips.xpBooks", {
             rarity: t(`progression:rarities.${book.rarity}`),
           }),

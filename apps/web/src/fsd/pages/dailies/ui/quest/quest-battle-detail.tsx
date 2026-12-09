@@ -130,7 +130,7 @@ export function QuestBattleDetail({
         })}
         touchTarget
       >
-        <EntityIcon size="icon-md" alt="" src={deploySlotsIcon()} />
+        <EntityIcon size="icon" alt="" src={deploySlotsIcon()} />
         <span aria-hidden>{number.format(battle.deploySlots)}</span>
       </HintTrigger>
       <HintTrigger
@@ -142,7 +142,7 @@ export function QuestBattleDetail({
         touchTarget
       >
         <EntityIcon
-          size="icon-md"
+          size="icon"
           alt=""
           src={battleGlyphIcon("lightningVictory")}
         />
@@ -154,7 +154,7 @@ export function QuestBattleDetail({
         label={powerText}
         touchTarget
       >
-        <EntityIcon size="icon-md" alt="" src={powerIcon()} />
+        <EntityIcon size="icon" alt="" src={powerIcon()} />
         <span aria-hidden>{power === null ? "–" : number.format(power)}</span>
       </HintTrigger>
     </div>

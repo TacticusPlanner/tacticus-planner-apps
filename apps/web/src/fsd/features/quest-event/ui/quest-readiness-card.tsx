@@ -91,13 +91,15 @@ export function QuestReadinessCard({
           <>
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <p
-                aria-label={t("quest:readiness.cleared", {
-                  cleared: number.format(readiness.cleared),
-                  total: number.format(readiness.total),
-                })}
                 className="flex items-baseline gap-1.5 tabular-nums"
                 data-testid="quest-readiness-cleared"
               >
+                <span className="sr-only">
+                  {t("quest:readiness.cleared", {
+                    cleared: number.format(readiness.cleared),
+                    total: number.format(readiness.total),
+                  })}
+                </span>
                 <span aria-hidden className="text-xl font-semibold">
                   {number.format(readiness.cleared)}
                 </span>
@@ -187,7 +189,8 @@ function BattleStrip({
   tiers: QuestReadiness["tiers"]
   onTier?: (tier: Rarity) => void
 }) {
-  const { t } = useTranslation(["quest", "progression"])
+  const { t, i18n } = useTranslation(["quest", "progression"])
+  const number = numberFormat(i18n.language)
   return (
     <ul className="flex gap-1.5" data-testid="quest-readiness-tiers">
       {tiers.map((tier) => (
@@ -200,10 +203,11 @@ function BattleStrip({
           <Pressable
             aria-label={t("quest:readiness.tierLabel", {
               tier: t(`progression:rarities.${tier.tier}`),
-              cleared: tier.cleared,
+              cleared: number.format(tier.cleared),
               count: tier.count,
+              total: number.format(tier.count),
             })}
-            className="flex w-full flex-col items-center gap-1 rounded-sm py-0.5 hover:bg-muted"
+            className="flex w-full flex-col items-center justify-center gap-1 rounded-sm py-0.5 pointer-coarse:min-h-12"
             data-testid="quest-readiness-tier"
             disabled={!onTier}
             onClick={() => onTier?.(tier.tier)}

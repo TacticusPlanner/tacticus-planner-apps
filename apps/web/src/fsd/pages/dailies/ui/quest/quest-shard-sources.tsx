@@ -7,6 +7,7 @@ import {
   shopIcon,
 } from "@workspace/game-catalog"
 import type { ShopShardOffer } from "@workspace/game-catalog"
+import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { CampaignLocationName, DetailsOverlay, EntityIcon } from "@/shared/ui"
 import { numberFormat, readyData, useCampaignDisplay } from "@/shared/lib"
@@ -81,67 +82,73 @@ function SourcesBody({
           <h3 className="font-semibold">
             {t("quest:bundle.sources.nodesTitle")}
           </h3>
-          <ul className="flex flex-col gap-1.5">
-            {rows.map(({ node, battle, rate, energy }) => {
-              const descriptor = battle
-                ? campaignDescriptor(
-                    battle.campaignGroupId,
-                    battle.type,
-                    battle.challenge
-                  )
-                : undefined
-              const difficulty = descriptor
-                ? difficultyLabel(descriptor)
-                : undefined
-              const nodeLabel = battle
-                ? `${battle.nodeNumber}${battle.challenge ? "B" : ""}`
-                : node.battleId
-              return (
-                <li
-                  className="flex items-start gap-2"
-                  data-testid="quest-shard-source-node"
-                  key={node.battleId}
-                >
-                  <EntityIcon
-                    size="icon"
-                    alt=""
-                    src={
-                      battle
-                        ? campaignIcon(
-                            battle.campaignGroupId,
-                            battle.type,
-                            battle.challenge
-                          )
-                        : undefined
-                    }
-                  />
-                  <span className="min-w-0 flex-1">
-                    {descriptor ? (
-                      <CampaignLocationName
-                        campaignName={campaignName(descriptor)}
-                        difficultyLabel={difficulty}
-                        nodeLabel={
-                          difficulty ? `${difficulty} ${nodeLabel}` : nodeLabel
-                        }
-                      />
-                    ) : (
-                      node.battleId
-                    )}
-                    <span className="block text-xs text-muted-foreground tabular-nums">
-                      {energy === null
-                        ? t("quest:bundle.sources.chance", {
-                            chance: percent.format(rate),
-                          })
-                        : t("quest:bundle.sources.chanceEnergy", {
-                            chance: percent.format(rate),
-                            energy: number.format(energy),
-                          })}
+          {battles === undefined ? (
+            <NodeSkeletons count={rows.length} />
+          ) : (
+            <ul className="flex flex-col gap-1.5">
+              {rows.map(({ node, battle, rate, energy }) => {
+                const descriptor = battle
+                  ? campaignDescriptor(
+                      battle.campaignGroupId,
+                      battle.type,
+                      battle.challenge
+                    )
+                  : undefined
+                const difficulty = descriptor
+                  ? difficultyLabel(descriptor)
+                  : undefined
+                const nodeLabel = battle
+                  ? `${battle.nodeNumber}${battle.challenge ? "B" : ""}`
+                  : ""
+                return (
+                  <li
+                    className="flex items-start gap-2"
+                    data-testid="quest-shard-source-node"
+                    key={node.battleId}
+                  >
+                    <EntityIcon
+                      size="icon"
+                      alt=""
+                      src={
+                        battle
+                          ? campaignIcon(
+                              battle.campaignGroupId,
+                              battle.type,
+                              battle.challenge
+                            )
+                          : undefined
+                      }
+                    />
+                    <span className="min-w-0 flex-1">
+                      {descriptor ? (
+                        <CampaignLocationName
+                          campaignName={campaignName(descriptor)}
+                          difficultyLabel={difficulty}
+                          nodeLabel={
+                            difficulty
+                              ? `${difficulty} ${nodeLabel}`
+                              : nodeLabel
+                          }
+                        />
+                      ) : (
+                        t("quest:bundle.sources.unknownNode")
+                      )}
+                      <span className="block text-xs text-muted-foreground tabular-nums">
+                        {energy === null
+                          ? t("quest:bundle.sources.chance", {
+                              chance: percent.format(rate),
+                            })
+                          : t("quest:bundle.sources.chanceEnergy", {
+                              chance: percent.format(rate),
+                              energy: number.format(energy),
+                            })}
+                      </span>
                     </span>
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
         </section>
       ) : null}
       {offers.length > 0 ? (
@@ -177,5 +184,25 @@ function SourcesBody({
         </section>
       ) : null}
     </div>
+  )
+}
+
+/** Placeholder node rows while the battle catalog loads (ui-style-guide rule 11). */
+function NodeSkeletons({ count }: { count: number }) {
+  return (
+    <ul
+      className="flex flex-col gap-1.5"
+      data-testid="quest-shard-source-loading"
+    >
+      {Array.from({ length: count }, (_, index) => (
+        <li className="flex items-start gap-2" key={index}>
+          <Skeleton className="size-icon shrink-0 rounded-sm" />
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <Skeleton className="h-4 w-40 max-w-full" />
+            <Skeleton className="h-3 w-24" />
+          </span>
+        </li>
+      ))}
+    </ul>
   )
 }

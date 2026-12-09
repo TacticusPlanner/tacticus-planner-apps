@@ -59,11 +59,7 @@
     "hint": "Toca una batalla para ver su equipo, enemigos y botín.",
     "tierPerfect": "Todas perfectas",
     "toImprove_one": "{{formatted}} por mejorar",
-    "toImprove_other": "{{formatted}} por mejorar",
-    "enemies_one": "{{count}} enemigo",
-    "enemies_other": "{{count}} enemigos",
-    "moreEnemies_one": "+{{formatted}} más",
-    "moreEnemies_other": "+{{formatted}} más"
+    "toImprove_other": "{{formatted}} por mejorar"
   },
   "entry": {
     "medalsValue_one": "{{count}} medalla",
@@ -204,7 +200,6 @@
     "title": "Equipo sugerido",
     "error": "No se pudo leer tu plantilla.",
     "featured": "protagonista",
-    "atCap": "en el límite",
     "belowCap": "bajo el límite",
     "aboveCap": {
       "label": "{{name}} supera el límite de este nivel",
@@ -301,7 +296,7 @@
     "sync": "Sincroniza tu cuenta para ver qué batallas supera tu plantilla.",
     "unknown": "Sin estimación: faltan datos de enemigos o el poder de las unidades.",
     "range": "{{least}}–{{most}}",
-    "tierLabel": "{{tier}}: {{cleared}} de {{count}} batallas superadas. Mostrarlas",
+    "tierLabel": "{{tier}}: {{cleared}} de {{total}} batallas superadas. Mostrarlas",
     "rangeLabel": "Cómo se calcula el rango",
     "leastHint": "Como mínimo: cada batalla que tu plantilla supera, con 3 medallas, sin Victoria relámpago y solo con los objetivos que tu alineación cumple seguro.",
     "mostHint": "Como máximo: las mismas batallas con Victoria relámpago completa y todos los objetivos, incluidos los que dependen de cómo juegues (como no recibir daño).",
@@ -365,6 +360,7 @@
       "details": "Dónde conseguirlos",
       "label": "Dónde conseguir fragmentos de {{hero}}",
       "nodesTitle": "Nodos de campaña",
+      "unknownNode": "Nodo de campaña",
       "shopsTitle": "Tiendas",
       "chance": "{{chance}} de probabilidad por incursión",
       "chanceEnergy": "{{chance}} de probabilidad por incursión · unas {{energy}} de energía por fragmento",

@@ -43,6 +43,7 @@ export function QuestPicker({
   const { t } = useTranslation(["quest", "characters"])
   const dateLocale = useDateLocale()
   if (heroes.length === 0) return null
+  const selected = heroes.find((hero) => hero.id === value)
   const label = (hero: QuestPickerHero) =>
     hero.name
       ? t(`characters:${hero.id}`, { defaultValue: hero.name })
@@ -52,24 +53,34 @@ export function QuestPicker({
       <SelectTrigger
         aria-label={t("quest:picker.label")}
         className={cn(
-          "py-1 data-[size=default]:h-auto [&_[data-slot=select-value]_[data-quest-portrait]>*]:size-icon-xl",
+          "py-1 data-[size=default]:h-auto",
           isMobile ? "w-full min-w-0" : "w-80"
         )}
         data-testid="quest-picker"
       >
-        <SelectValue placeholder={t("quest:picker.label")} />
+        <SelectValue placeholder={t("quest:picker.label")}>
+          {selected ? (
+            <span className="flex min-w-0 items-center gap-2">
+              <EntityIcon
+                size="portrait-sm"
+                alt=""
+                className="rounded-full"
+                src={characterIcon(selected.id as UnitId)}
+              />
+              <span className="truncate">{label(selected)}</span>
+            </span>
+          ) : null}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {heroes.map((hero) => (
           <SelectItem data-hero={hero.id} key={hero.id} value={hero.id}>
-            <span className="contents" data-quest-portrait>
-              <EntityIcon
-                size="icon"
-                alt=""
-                className="rounded-full"
-                src={characterIcon(hero.id as UnitId)}
-              />
-            </span>
+            <EntityIcon
+              size="icon"
+              alt=""
+              className="rounded-full"
+              src={characterIcon(hero.id as UnitId)}
+            />
             <span className="truncate">{label(hero)}</span>
             {hero.run ? (
               <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 pl-2 text-xs text-muted-foreground tabular-nums">

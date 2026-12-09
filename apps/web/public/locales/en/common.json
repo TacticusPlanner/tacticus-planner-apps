@@ -2247,11 +2247,8 @@
       "orbsTotal": "Orbs",
       "abilityBadgesTotal": "Ability badges",
       "forgeBadgesTotal": "Forge badges",
-      "byRarityLabel": "{{label}}. Show by rarity",
       "xpBooks": "{{rarity}} XP books",
       "xpBooksValue": "{{available}} of {{needed}}",
-      "chipLabel": "{{name}}: {{quantity}}",
-      "poolLabel": "{{name}}: {{available}} of {{needed}}",
       "standalone": "Standalone: {{slots}} upgrade slots, {{energy}} energy"
     },
     "overview": {
@@ -3340,5 +3337,10 @@
       "challengesCompleted": "Challenges completed",
       "challengesTotal": "Challenges total"
     }
+  },
+  "resourceChips": {
+    "chipLabel": "{{name}}: {{quantity}}",
+    "poolLabel": "{{name}}: {{available}} of {{needed}}",
+    "byRarityLabel": "{{label}}. Show by rarity"
   }
 }

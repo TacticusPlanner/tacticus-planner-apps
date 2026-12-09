@@ -36,12 +36,12 @@ export function ResourceChipList({
   const format = numberFormat(i18n.resolvedLanguage)
   const label = (chip: ResourceChip) =>
     chip.pool
-      ? t("goals.resourceChips.poolLabel", {
+      ? t("resourceChips.poolLabel", {
           name: chip.name,
           available: format.format(chip.pool.available),
           needed: format.format(chip.pool.needed),
         })
-      : t("goals.resourceChips.chipLabel", {
+      : t("resourceChips.chipLabel", {
           name: chip.name,
           quantity: chip.text,
         })
@@ -58,7 +58,7 @@ export function ResourceChipList({
             <Popover>
               <PopoverTrigger asChild>
                 <Pressable
-                  aria-label={t("goals.resourceChips.byRarityLabel", {
+                  aria-label={t("resourceChips.byRarityLabel", {
                     label: tooltip(chip),
                   })}
                   className="-mx-1 flex items-center gap-0.5 rounded-md px-1"

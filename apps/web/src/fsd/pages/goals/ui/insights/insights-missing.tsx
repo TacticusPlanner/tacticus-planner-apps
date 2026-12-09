@@ -395,7 +395,7 @@ function MissingRow({
       <dd>
         <ul className="flex flex-wrap gap-x-3 gap-y-1.5">
           {row.items.map((item) => {
-            const label = t("goals.resourceChips.chipLabel", {
+            const label = t("resourceChips.chipLabel", {
               name: item.name,
               quantity: fmt(item.count),
             })

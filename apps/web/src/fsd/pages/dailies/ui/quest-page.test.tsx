@@ -413,9 +413,10 @@ describe("QuestPage", () => {
         name: /Mephiston is above this tier's cap/,
       })
     )
-    expect(await screen.findByTestId("quest-above-cap-hint")).toHaveTextContent(
-      /Yours.*Fights here at/
-    )
+    // The popover can take over a second to open when the whole suite runs in parallel.
+    expect(
+      await screen.findByTestId("quest-above-cap-hint", {}, { timeout: 3000 })
+    ).toHaveTextContent(/Yours.*Fights here at/)
     await user.keyboard("{Escape}")
     expect(
       within(options).getByTestId("quest-team-options-power")

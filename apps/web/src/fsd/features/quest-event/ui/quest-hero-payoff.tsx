@@ -48,7 +48,7 @@ export function HeroShards({
       <span aria-hidden>{text}</span>
       <EntityIcon
         alt=""
-        size="icon-md"
+        size="icon"
         src={characterShardIcon(heroId as UnitId)}
       />
     </span>

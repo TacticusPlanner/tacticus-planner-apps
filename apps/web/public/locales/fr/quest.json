@@ -59,11 +59,7 @@
     "hint": "Touchez une bataille pour voir son équipe, ses ennemis et son butin.",
     "tierPerfect": "Tout parfait",
     "toImprove_one": "{{formatted}} à améliorer",
-    "toImprove_other": "{{formatted}} à améliorer",
-    "enemies_one": "{{count}} ennemi",
-    "enemies_other": "{{count}} ennemis",
-    "moreEnemies_one": "+{{formatted}} autre",
-    "moreEnemies_other": "+{{formatted}} autres"
+    "toImprove_other": "{{formatted}} à améliorer"
   },
   "entry": {
     "medalsValue_one": "{{count}} médaille",
@@ -204,7 +200,6 @@
     "title": "Équipe suggérée",
     "error": "Ton roster n'a pas pu être lu.",
     "featured": "héros de la quête",
-    "atCap": "au plafond",
     "belowCap": "sous le plafond",
     "aboveCap": {
       "label": "{{name}} dépasse le plafond de ce palier",
@@ -301,7 +296,7 @@
     "sync": "Synchronisez votre compte pour voir quels combats votre roster réussit.",
     "unknown": "Pas d'estimation : données ennemies ou puissance des unités manquantes.",
     "range": "{{least}}–{{most}}",
-    "tierLabel": "{{tier}} : {{cleared}} combats sur {{count}} réussis. Les afficher",
+    "tierLabel": "{{tier}} : {{cleared}} combats sur {{total}} réussis. Les afficher",
     "rangeLabel": "Comment la fourchette est calculée",
     "leastHint": "Au moins : chaque combat que ton effectif réussit, avec 3 médailles, sans Victoire éclair et avec seulement les objectifs que ta composition remplit à coup sûr.",
     "mostHint": "Au plus : les mêmes combats avec une Victoire éclair complète et tous les objectifs, y compris ceux qui dépendent de ton jeu (comme ne subir aucun dégât).",
@@ -365,6 +360,7 @@
       "details": "Où les obtenir",
       "label": "Où obtenir des fragments de {{hero}}",
       "nodesTitle": "Nœuds de campagne",
+      "unknownNode": "Nœud de campagne",
       "shopsTitle": "Boutiques",
       "chance": "{{chance}} de chance par raid",
       "chanceEnergy": "{{chance}} de chance par raid · environ {{energy}} d’énergie par fragment",

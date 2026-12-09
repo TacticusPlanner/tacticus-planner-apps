@@ -59,11 +59,7 @@
     "hint": "Tippe auf eine Schlacht für Team, Gegner und Beute.",
     "tierPerfect": "Alle perfekt",
     "toImprove_one": "{{formatted}} zu verbessern",
-    "toImprove_other": "{{formatted}} zu verbessern",
-    "enemies_one": "{{count}} Gegner",
-    "enemies_other": "{{count}} Gegner",
-    "moreEnemies_one": "+{{formatted}} weiterer",
-    "moreEnemies_other": "+{{formatted}} weitere"
+    "toImprove_other": "{{formatted}} zu verbessern"
   },
   "entry": {
     "medalsValue_one": "{{count}} Medaille",
@@ -204,7 +200,6 @@
     "title": "Teamvorschlag",
     "error": "Dein Roster konnte nicht gelesen werden.",
     "featured": "Questheld",
-    "atCap": "am Limit",
     "belowCap": "unter dem Limit",
     "aboveCap": {
       "label": "{{name}} liegt über der Obergrenze dieser Stufe",
@@ -301,7 +296,7 @@
     "sync": "Synchronisiere dein Konto, um zu sehen, welche Kämpfe dein Kader schafft.",
     "unknown": "Keine Schätzung: Gegnerdaten oder Einheitenstärke fehlen.",
     "range": "{{least}}–{{most}}",
-    "tierLabel": "{{tier}}: {{cleared}} von {{count}} Kämpfen geschafft. Anzeigen",
+    "tierLabel": "{{tier}}: {{cleared}} von {{total}} Kämpfen geschafft. Anzeigen",
     "rangeLabel": "So wird der Bereich berechnet",
     "leastHint": "Mindestens: jeder Kampf, den dein Kader schafft, mit 3 Medaillen ohne Blitzsieg und nur mit den Zielen, die deine Aufstellung sicher erfüllt.",
     "mostHint": "Höchstens: dieselben Kämpfe mit vollem Blitzsieg und allen Zielen, auch denen, die von deinem Spiel abhängen (etwa kein Schaden).",
@@ -365,6 +360,7 @@
       "details": "Wo es sie gibt",
       "label": "Wo es Splitter von {{hero}} gibt",
       "nodesTitle": "Kampagnenknoten",
+      "unknownNode": "Kampagnenknoten",
       "shopsTitle": "Shops",
       "chance": "{{chance}} Chance pro Raid",
       "chanceEnergy": "{{chance}} Chance pro Raid · etwa {{energy}} Energie pro Splitter",
