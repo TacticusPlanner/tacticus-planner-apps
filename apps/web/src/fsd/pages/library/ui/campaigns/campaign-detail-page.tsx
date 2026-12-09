@@ -7,7 +7,10 @@ import { unitNeighbours } from "@/entities/unit"
 import { useNumberFormat } from "@/shared/lib"
 import { AllowedFactionsChip, EntityIcon } from "@/shared/ui"
 import { CampaignBattleDialog } from "@/widgets/battle-preview"
-import { useEventRewardFormat } from "@/widgets/event-rewards"
+import {
+  useEventRewardFormat,
+  WithEventRewardFormat,
+} from "@/widgets/event-rewards"
 
 import {
   battleSections,
@@ -196,7 +199,7 @@ function CampaignBattleDialogHost({ entry }: { entry: CampaignLibraryEntry }) {
           : undefined
       }
       onClose={() => showBattle(undefined)}
-      useRewardFormat={useEventRewardFormat}
+      RewardFormat={WithEventRewardFormat}
       target={
         openBattle
           ? {

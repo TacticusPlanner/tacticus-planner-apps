@@ -1,3 +1,4 @@
+import type { ComponentType, ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { medalIcon, milestoneMedalIcon } from "@workspace/game-catalog"
 import type {
@@ -27,6 +28,12 @@ export interface CampaignRewardFormat {
   reward: (rewardId: string) => { label: string; iconUrl?: GameIcon }
 }
 
+/** A component that gets the reward format where it is rendered and hands it to its children
+ *  (`WithEventRewardFormat`), so the dialog loads reward copy and catalogs only when it opens. */
+export type CampaignRewardFormatSource = ComponentType<{
+  children: (format: CampaignRewardFormat) => ReactNode
+}>
+
 /**
  * A battle's rewards: what every win pays, with its drop rate and the pieces it gives per energy
  * spent (with the energy one piece costs when that's under one per energy), then the one-time
@@ -35,14 +42,13 @@ export interface CampaignRewardFormat {
  */
 export function CampaignBattleRewards({
   battle,
-  useRewardFormat,
+  format,
 }: {
   battle: Pick<CampaignBattleStorageModel, "rewards" | "energyCost">
-  /** Called as a hook: names and icons for the rewards. */
-  useRewardFormat: () => CampaignRewardFormat
+  /** Names and icons for the rewards. */
+  format: CampaignRewardFormat
 }) {
   const { t, i18n } = useTranslation("dailies")
-  const format = useRewardFormat()
   const { perWin, oneTime } = campaignBattleRewards(battle)
   if (perWin.length === 0 && oneTime.length === 0) return null
   return (

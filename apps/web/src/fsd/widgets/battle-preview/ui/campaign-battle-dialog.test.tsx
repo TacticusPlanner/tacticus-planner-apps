@@ -1,4 +1,5 @@
 import { Suspense } from "react"
+import type { ReactNode } from "react"
 import i18next from "i18next"
 import type { BackendModule, i18n as I18n, ReadCallback } from "i18next"
 import { I18nextProvider, initReactI18next } from "react-i18next"
@@ -49,7 +50,13 @@ const battle = {
 let i18n: I18n
 
 const testRewardFormat = { reward: (id: string) => ({ label: `Reward ${id}` }) }
-const useTestRewardFormat = () => testRewardFormat
+function TestRewardFormat({
+  children,
+}: {
+  children: (format: typeof testRewardFormat) => ReactNode
+}) {
+  return <>{children(testRewardFormat)}</>
+}
 
 /** A page that lists raids and hosts the dialog, reporting each of its renders. */
 function RaidsPage({
@@ -239,7 +246,7 @@ describe("CampaignBattleDialog", () => {
     render(
       <CampaignBattleDialog
         onClose={() => {}}
-        useRewardFormat={useTestRewardFormat}
+        RewardFormat={TestRewardFormat}
         target={{
           battleId: battle.id,
           title: { campaignName: "Indomitus", nodeLabel: "Elite 40" },

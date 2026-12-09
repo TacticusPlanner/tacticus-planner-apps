@@ -30,7 +30,7 @@ import type {
 import { campaignEnemyTiles } from "../model/campaign-enemy-tiles"
 import type { EnemyNpcs } from "../model/enemy-tile"
 import { CampaignBattleRewards } from "./campaign-battle-rewards"
-import type { CampaignRewardFormat } from "./campaign-battle-rewards"
+import type { CampaignRewardFormatSource } from "./campaign-battle-rewards"
 import { EnemyList } from "./enemy-list"
 
 // The board (its grid and the board ids) loads with the dialog's content, not with Home and Today.
@@ -73,16 +73,16 @@ export function CampaignBattleDialog({
   target,
   onClose,
   navigation,
-  useRewardFormat,
+  RewardFormat,
 }: {
   target: CampaignBattleTarget | null
   onClose: () => void
   /** Set by a host that lists the campaign's battles (the Library's campaign page). */
   navigation?: CampaignBattleNavigation
-  /** The hook that names the battle's rewards and gives their icons (`useEventRewardFormat`), called
-   *  only while a battle is open so its copy and catalogs load with the dialog, not the page. Without
-   *  it the dialog lists no rewards. */
-  useRewardFormat?: () => CampaignRewardFormat
+  /** Names the battle's rewards and gives their icons (`WithEventRewardFormat`). It renders only
+   *  while a battle is open, so its copy and catalogs load with the dialog, not the page. Without it
+   *  the dialog lists no rewards. */
+  RewardFormat?: CampaignRewardFormatSource
 }) {
   // Loads the copy without suspending: the dialog re-renders once it is ready.
   useTranslation(BATTLE_DIALOG_NAMESPACES, { useSuspense: false })
@@ -110,7 +110,7 @@ export function CampaignBattleDialog({
             ) : null}
             <CampaignBattleContentBoundary
               isMobile={isMobile}
-              useRewardFormat={useRewardFormat}
+              RewardFormat={RewardFormat}
               target={target}
             />
           </ResponsiveDialogBody>
@@ -165,16 +165,16 @@ function CampaignBattleStepper({
  *  wait for it. */
 export function CampaignBattleDialogHost({
   dialog,
-  useRewardFormat,
+  RewardFormat,
 }: {
   dialog: CampaignBattleDialogStore
-  useRewardFormat?: () => CampaignRewardFormat
+  RewardFormat?: CampaignRewardFormatSource
 }) {
   const target = useCampaignBattleTarget(dialog)
   return (
     <CampaignBattleDialog
       onClose={dialog.close}
-      useRewardFormat={useRewardFormat}
+      RewardFormat={RewardFormat}
       target={target}
     />
   )
@@ -185,7 +185,7 @@ export function CampaignBattleDialogHost({
 function CampaignBattleContentBoundary(props: {
   target: CampaignBattleTarget
   isMobile: boolean
-  useRewardFormat: (() => CampaignRewardFormat) | undefined
+  RewardFormat: CampaignRewardFormatSource | undefined
 }) {
   return (
     <Suspense fallback={<CampaignBattleLoading />}>
@@ -208,11 +208,11 @@ function CampaignBattleLoading() {
 function CampaignBattleContent({
   target,
   isMobile,
-  useRewardFormat,
+  RewardFormat,
 }: {
   target: CampaignBattleTarget
   isMobile: boolean
-  useRewardFormat: (() => CampaignRewardFormat) | undefined
+  RewardFormat: CampaignRewardFormatSource | undefined
 }) {
   const { t } = useTranslation("dailies")
   const battlesRead = useCatalogDataset("campaign-battles")
@@ -252,11 +252,12 @@ function CampaignBattleContent({
               npcsRead.status === "error" ? npcsRead.retry : undefined
             }
           />
-          {useRewardFormat ? (
-            <CampaignBattleRewards
-              battle={battle}
-              useRewardFormat={useRewardFormat}
-            />
+          {RewardFormat ? (
+            <RewardFormat>
+              {(format) => (
+                <CampaignBattleRewards battle={battle} format={format} />
+              )}
+            </RewardFormat>
           ) : null}
         </>
       ) : (
