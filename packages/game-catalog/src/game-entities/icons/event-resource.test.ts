@@ -20,6 +20,12 @@ describe("legendaryEventResourceIcon", () => {
       `${base}/fonts/lhe_tokens.webp`
     )
   })
+
+  it("uses the game's Legendary Event shards resource icon", () => {
+    expect(legendaryEventResourceIcon("shards")).toBe(
+      `${base}/atlases/ui_icon_resource_le_shards.webp`
+    )
+  })
 })
 
 describe("heroReleaseEventResourceIcon", () => {

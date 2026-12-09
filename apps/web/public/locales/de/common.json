@@ -917,6 +917,25 @@
       "showMore_other": "{{count}} weitere anzeigen",
       "showLess": "Weniger anzeigen"
     },
+    "legendary": {
+      "title": "Legendäres Event",
+      "allEvents": "Alle Events",
+      "loading": "Legendäres Event wird geladen…",
+      "error": "Legendäre Events konnten nicht geladen werden.",
+      "none": "Noch kein Legendäres Event angekündigt.",
+      "startsOn": "Beginnt am {{date}}",
+      "endsOn": "Endet am {{date}}",
+      "startsIn": "in {{when}}",
+      "timeLeft": "noch {{when}}",
+      "runShort": "({{run}}/3)",
+      "syncedUnavailable": "Synchronisierte Daten nicht verfügbar",
+      "fullyAscended": "Vollständig aufgestiegen",
+      "to": "Bis",
+      "shards": "{{shards}} / {{total}} Splitter",
+      "shardsLabel": "Splitter bis {{step}}",
+      "lanes": "Bahnen",
+      "lanePoints": "{{lane}}: {{points}} / {{max}} Punkte"
+    },
     "events": {
       "title": "Kommende Events",
       "endsIn": "Endet in {{when}}",
@@ -924,22 +943,14 @@
       "startsIn": "Beginnt in {{when}}",
       "startDateTba": "Startdatum folgt",
       "empty": "Keine Events geplant.",
-      "error": "Events konnten nicht geladen werden.",
       "loading": "Events werden geladen…",
       "run": "Event {{run}} von 3",
-      "points": "{{points}} Punkte",
       "sourceFailed": "{{type}} konnten nicht geladen werden.",
       "openHse": "Startbildschirm-Events",
-      "openLegendaryEvents": "Legendäre Events",
-      "openProject": "Projekt öffnen",
-      "projects_one": "{{count}} Projekt",
-      "projects_other": "{{count}} Projekte",
-      "planEvent": "Event planen",
       "showMore_one": "{{count}} weitere anzeigen",
       "showMore_other": "{{count}} weitere anzeigen",
       "showLess": "Weniger anzeigen",
-      "viewCalendar": "Kalender anzeigen",
-      "seeAllUpcoming": "Alle anstehenden anzeigen"
+      "viewCalendar": "Kalender anzeigen"
     },
     "calendar": {
       "title": "Ereigniskalender"

@@ -917,6 +917,25 @@
       "showMore_other": "Show {{count}} more",
       "showLess": "Show less"
     },
+    "legendary": {
+      "title": "Legendary Event",
+      "allEvents": "All events",
+      "loading": "Loading the Legendary Event…",
+      "error": "Couldn't load Legendary Events.",
+      "none": "No Legendary Event announced yet.",
+      "startsOn": "Starts {{date}}",
+      "endsOn": "Ends {{date}}",
+      "startsIn": "in {{when}}",
+      "timeLeft": "{{when}} left",
+      "runShort": "({{run}}/3)",
+      "syncedUnavailable": "Synced data unavailable",
+      "fullyAscended": "Fully ascended",
+      "to": "To",
+      "shards": "{{shards}} / {{total}} shards",
+      "shardsLabel": "Shards toward {{step}}",
+      "lanes": "Lanes",
+      "lanePoints": "{{lane}}: {{points}} / {{max}} points"
+    },
     "events": {
       "title": "Upcoming events",
       "endsIn": "Ends in {{when}}",
@@ -924,22 +943,14 @@
       "startsIn": "Starts in {{when}}",
       "startDateTba": "Start date TBA",
       "empty": "No events scheduled.",
-      "error": "Couldn't load events.",
       "loading": "Loading events…",
       "run": "Event {{run}} of 3",
-      "points": "{{points}} points",
       "sourceFailed": "Couldn't load {{type}}.",
       "openHse": "Home Screen Events",
-      "openLegendaryEvents": "Legendary Events",
-      "openProject": "Open project",
-      "projects_one": "{{count}} project",
-      "projects_other": "{{count}} projects",
-      "planEvent": "Plan this event",
       "showMore_one": "Show {{count}} more",
       "showMore_other": "Show {{count}} more",
       "showLess": "Show less",
-      "viewCalendar": "View calendar",
-      "seeAllUpcoming": "See all upcoming"
+      "viewCalendar": "View calendar"
     },
     "calendar": {
       "title": "Events calendar"

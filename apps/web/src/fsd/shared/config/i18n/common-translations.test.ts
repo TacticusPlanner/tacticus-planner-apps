@@ -68,20 +68,41 @@ describe("common namespace locale parity", () => {
         "run",
         "sourceFailed",
         "openHse",
-        "openLegendaryEvents",
         "endsIn",
         "startsIn",
         "empty",
-        "error",
         "loading",
       ] as const) {
         expect(locale.home.events[key], key).not.toBe(en.home.events[key])
       }
+      for (const key of [
+        "title",
+        "allEvents",
+        "loading",
+        "error",
+        "none",
+        "startsOn",
+        "endsOn",
+        "timeLeft",
+        "syncedUnavailable",
+        "fullyAscended",
+        "to",
+        "shards",
+        "shardsLabel",
+        "lanes",
+      ] as const) {
+        expect(locale.home.legendary[key], key).not.toBe(en.home.legendary[key])
+      }
       expect(locale.home.events.endsIn).toContain("{{when}}")
       expect(locale.home.events.startsIn).toContain("{{when}}")
       expect(locale.home.events.sourceFailed).toContain("{{type}}")
-      // "points" is also the French word, so only the placeholder is checked.
-      expect(locale.home.events.points).toContain("{{points}}")
+      expect(locale.home.legendary.startsOn).toContain("{{date}}")
+      expect(locale.home.legendary.endsOn).toContain("{{date}}")
+      expect(locale.home.legendary.startsIn).toContain("{{when}}")
+      expect(locale.home.legendary.timeLeft).toContain("{{when}}")
+      expect(locale.home.legendary.runShort).toContain("{{run}}")
+      expect(locale.home.legendary.shards).toContain("{{shards}}")
+      expect(locale.home.legendary.shards).toContain("{{total}}")
     }
   )
 

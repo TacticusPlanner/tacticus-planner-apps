@@ -12,7 +12,7 @@ import type { EntityIconSize } from "@/shared/ui"
 
 import type { HomeEventRow } from "../../model/select-home-events"
 
-/** A Home event's picture: the featured hero's portrait for a Legendary Event, the running
+/** A Home event's picture: the running
  *  campaign's icon (else the Campaign Events menu icon) for a Campaign Event, Incursion's icon, the
  *  featured hero's portrait (else the Quests menu icon) for a Quest Event, the featured hero's
  *  portrait (else the HRE icon) for a Hero Release Event, the Survival token for a Survival event, the event shop icon for an event shop, the Guild War icon for a Guild War phase, else
@@ -24,16 +24,6 @@ export function HomeEventVisual({
   row: HomeEventRow
   size: EntityIconSize
 }) {
-  if (row.type === "legendaryEvent") {
-    return (
-      <EntityIcon
-        alt=""
-        size={size}
-        className="shrink-0 rounded-full ring-2 ring-(--event-family-heroes)"
-        src={characterIcon(row.unitId as UnitId)}
-      />
-    )
-  }
   if (row.type === "campaignEvent") {
     return (
       <EntityIcon
