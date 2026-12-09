@@ -246,6 +246,7 @@
   },
   "laneSummary": {
     "title": "Resumen de carriles",
+    "battles": "{{cleared}}/{{total}} superadas",
     "percent": "{{percent}} %",
     "gain": "(+{{gain}})",
     "fullyCleared_one": "{{count}} superada por completo",

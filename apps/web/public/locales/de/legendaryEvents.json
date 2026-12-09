@@ -246,6 +246,7 @@
   },
   "laneSummary": {
     "title": "Lane-Zusammenfassung",
+    "battles": "{{cleared}}/{{total}} geschafft",
     "percent": "{{percent}} %",
     "gain": "(+{{gain}})",
     "fullyCleared_one": "{{count}} komplett geschafft",

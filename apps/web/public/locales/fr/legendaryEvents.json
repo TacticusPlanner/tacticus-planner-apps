@@ -246,6 +246,7 @@
   },
   "laneSummary": {
     "title": "Résumé des voies",
+    "battles": "{{cleared}}/{{total}} terminées",
     "percent": "{{percent}} %",
     "gain": "(+{{gain}})",
     "fullyCleared_one": "{{count}} entièrement terminé",

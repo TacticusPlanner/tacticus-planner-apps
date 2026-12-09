@@ -246,6 +246,7 @@
   },
   "laneSummary": {
     "title": "Lane summary",
+    "battles": "{{cleared}}/{{total}} cleared",
     "percent": "{{percent}}%",
     "gain": "(+{{gain}})",
     "fullyCleared_one": "{{count}} fully cleared",
