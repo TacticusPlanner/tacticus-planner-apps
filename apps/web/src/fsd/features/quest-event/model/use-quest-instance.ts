@@ -13,6 +13,8 @@ import { toById, useCatalogDataset } from "@/shared/local-data"
 
 import { selectQuestInstance } from "./quest-instance"
 import type { QuestInstance } from "./quest-instance"
+import { questSchedule } from "./quest-schedule"
+import type { QuestScheduleEntry } from "./quest-schedule"
 
 /** A quest lasts 3 days plus a 1-day claim window; reading a week back finds one still claimable. */
 const LOOKBACK_DAYS = 7
@@ -26,6 +28,8 @@ export type QuestInstanceState =
       instance: QuestInstance<EventsCalendarStorageModel> | null
       /** The instant the selection was made at, for countdowns (render stays pure). */
       nowMs: number
+      /** Each featured hero's run in the calendar (live, next, later or past), by start. */
+      schedule: readonly QuestScheduleEntry[]
     }
 
 function entriesAround(
@@ -70,6 +74,7 @@ export function useQuestInstance(): QuestInstanceState {
         nowMs
       ),
       nowMs,
+      schedule: questSchedule(entries, definitionsById, nowMs),
     }
   }, [read, nowMs])
 }

@@ -6,6 +6,7 @@ import type {
   GameIcon,
 } from "@workspace/game-catalog"
 import type { Rarity } from "@workspace/game-domain"
+import type { BattleNodeKind } from "@/shared/ui"
 
 /** The Library's Campaigns list. */
 export const CAMPAIGNS_PATH = "/library/campaigns"
@@ -158,10 +159,6 @@ export function battleNode(
 ): string {
   return `${battle.nodeNumber}${battle.challenge ? "B" : ""}`
 }
-
-/** How the game frames a battle's node on its campaign map. */
-export type BattleNodeKind =
-  "standard" | "boss" | "elite" | "eliteBoss" | "challenge"
 
 // The map types the game draws with its spiky elite ring.
 const ELITE_TYPES = new Set(["Elite", "EliteMirror", "Extremis"])

@@ -12,7 +12,7 @@ import {
   toggleQuestPick,
 } from "./quest-team"
 import type { QuestTeamCandidate, QuestTeamCharacter } from "./quest-team"
-import { questTierCap } from "./quest-tier-cap"
+import { questItemCapper, questTierCap } from "./quest-tier-cap"
 
 const unit = (
   id: string,
@@ -50,6 +50,14 @@ const synced = {
   abilities: [{ level: 40 }, { level: 30 }],
   equippedItems: [{ equipmentId: "I_Crit_L001", level: 9 }],
 }
+
+const item = (id: string, rarity: string, levels: number) =>
+  ({
+    id,
+    rarity,
+    isRelic: id.startsWith("R_"),
+    levels: Array.from({ length: levels }),
+  }) as never
 
 describe("capUnitState", () => {
   it("clamps abilities, progression, rank and items to the tier's cap", () => {
@@ -90,6 +98,35 @@ describe("capUnitState", () => {
       passiveAbilityLevel: 20,
       items: [{ equipmentId: "I_Crit_L001", level: 9 }],
     })
+  })
+
+  it("counts an item above the cap as its series' item at the cap rarity and max level", () => {
+    const equipment = [
+      item("I_Crit_R002", "Rare", 7),
+      item("I_Crit_E002", "Epic", 9),
+      item("I_Crit_U002", "Uncommon", 5),
+      item("I_Block_E005", "Epic", 9),
+      item("R_Crit_DawnBlade", "Mythic", 10),
+    ]
+    const cap = questTierCap("Rare", equipment)
+    const { values } = capUnitState(
+      {
+        ...synced,
+        equippedItems: [
+          { equipmentId: "I_Crit_E002", level: 1 },
+          { equipmentId: "I_Crit_U002", level: 3 },
+          { equipmentId: "I_Block_E005", level: 4 },
+          { equipmentId: "R_Crit_DawnBlade", level: 2 },
+        ],
+      },
+      cap,
+      questItemCapper(equipment)
+    )
+
+    expect(values.items).toEqual([
+      { equipmentId: "I_Crit_R002", level: 7 },
+      { equipmentId: "I_Crit_U002", level: 3 },
+    ])
   })
 
   it("gives the featured hero the cap with the 1.2 stat factor and more power for it", () => {

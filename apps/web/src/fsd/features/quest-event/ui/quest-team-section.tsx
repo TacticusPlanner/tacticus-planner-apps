@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import { PinIcon } from "lucide-react"
 import { characterIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
 import { Skeleton } from "@workspace/ui/components/skeleton"
@@ -25,10 +26,13 @@ export function QuestTeamSection({
   view,
   nameOf,
   battleNumber = null,
+  onOptionsOpen,
 }: {
   view: QuestTeamViewModel
   nameOf: (unitId: string) => string
   battleNumber?: number | null
+  /** Called as the "All options" dialog opens (analytics). */
+  onOptionsOpen?: () => void
 }) {
   const { t } = useTranslation("quest")
   return (
@@ -53,6 +57,7 @@ export function QuestTeamSection({
         <TeamBody
           battleNumber={battleNumber}
           nameOf={nameOf}
+          onOptionsOpen={onOptionsOpen}
           team={view.team}
           unsynced={view.status === "unsynced"}
         />
@@ -66,11 +71,13 @@ function TeamBody({
   unsynced,
   nameOf,
   battleNumber,
+  onOptionsOpen,
 }: {
   team: QuestTeam
   unsynced: boolean
   nameOf: (unitId: string) => string
   battleNumber: number | null
+  onOptionsOpen: (() => void) | undefined
 }) {
   const { t, i18n } = useTranslation("quest")
   const [optionsOpen, setOptionsOpen] = useState(false)
@@ -96,13 +103,15 @@ function TeamBody({
             />
             <span className="min-w-0 flex-1 truncate font-medium">
               {nameOf(member.unitId)}
-              {member.featured ? (
-                <span className="font-normal text-muted-foreground">
-                  {" "}
-                  · {t("team.featured")}
-                </span>
-              ) : null}
             </span>
+            {member.featured ? (
+              <PinIcon
+                aria-label={t("team.featured")}
+                className="size-icon-sm shrink-0 text-muted-foreground"
+                data-testid="quest-team-featured"
+                role="img"
+              />
+            ) : null}
             {member.power === null ? null : (
               <span className="tabular-nums" data-testid="quest-team-power">
                 {number.format(member.power)}
@@ -126,7 +135,10 @@ function TeamBody({
           {team.eligibleCount > 0 ? (
             <Button
               data-testid="quest-team-all-options"
-              onClick={() => setOptionsOpen(true)}
+              onClick={() => {
+                setOptionsOpen(true)
+                onOptionsOpen?.()
+              }}
               size="sm"
               variant="outline"
             >

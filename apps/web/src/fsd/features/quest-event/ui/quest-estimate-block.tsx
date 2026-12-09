@@ -8,6 +8,21 @@ import { useObjectiveWording } from "../model/use-objective-wording"
 import type { Objective } from "../model/use-objective-wording"
 import { numberFormat } from "@/shared/lib"
 
+/** The margin from which a clear reads "clears easily" instead of a percent. */
+const EASY_MARGIN = 1
+
+/** A margin of 100% or more is "clears easily": a bigger percent says nothing more (audit E1). */
+const easy = (team: { clears: boolean; margin: number }) =>
+  team.clears && team.margin >= EASY_MARGIN
+
+const verdictKey = (team: QuestTeamEstimate) => {
+  if (!team.clears) return "estimate.verdict.fails" as const
+  if (team.marginal) return "estimate.verdict.close" as const
+  return easy(team)
+    ? ("estimate.verdict.easy" as const)
+    : ("estimate.verdict.clears" as const)
+}
+
 /**
  * One battle's clear estimates (spec: quest-event-clear-estimates): the objective team against the
  * required power with its margin and points, the hard-rules team when it is shown with what it gives
@@ -23,17 +38,13 @@ export function QuestEstimateBlock({
   nameOf: (unitId: string) => string
 }) {
   const { t, i18n } = useTranslation("quest")
-  const word = useObjectiveWording()
   const number = numberFormat(i18n.language)
   const percent = numberFormat(i18n.language, {
     style: "percent",
     maximumFractionDigits: 0,
   })
   if (!estimate) return null
-  const result = (team: QuestTeamEstimate) =>
-    team.clears
-      ? t(team.marginal ? "estimate.verdict.close" : "estimate.verdict.clears")
-      : t("estimate.verdict.fails")
+  const result = (team: QuestTeamEstimate) => t(verdictKey(team))
   return (
     <section
       aria-labelledby="quest-estimate-title"
@@ -61,51 +72,24 @@ export function QuestEstimateBlock({
               power: number.format(estimate.first.power),
               required: number.format(Math.round(estimate.required)),
             })}
-            {estimate.first.clears
+            {estimate.first.clears && !easy(estimate.first)
               ? ` · ${t("estimate.margin", {
                   margin: percent.format(estimate.first.margin),
-                })} · ${t("estimate.points", {
+                })}`
+              : null}
+            {estimate.first.clears
+              ? ` · ${t("estimate.points", {
                   points: number.format(estimate.first.points),
                 })}`
               : null}
           </p>
           {estimate.second ? (
-            <div
-              className="flex flex-col gap-0.5"
-              data-testid="quest-estimate-second"
-            >
-              <p className="tabular-nums">
-                {estimate.second.clears
-                  ? t("estimate.secondClears", {
-                      points: number.format(estimate.second.points),
-                      instead: number.format(estimate.first.points),
-                      margin: percent.format(estimate.second.margin),
-                    })
-                  : t("estimate.secondFails", {
-                      power: number.format(estimate.second.power),
-                    })}
-              </p>
-              {estimate.second.givenUp.map((given) => {
-                const objective = objectives[given.index]
-                if (!objective) return null
-                return (
-                  <p
-                    className="text-muted-foreground"
-                    data-testid="quest-estimate-given-up"
-                    key={given.index}
-                  >
-                    {given.breakers.length > 0
-                      ? t("estimate.givenUp", {
-                          units: given.breakers.map(nameOf).join(", "),
-                          objective: word(objective),
-                        })
-                      : t("estimate.givenUpNoUnit", {
-                          objective: word(objective),
-                        })}
-                  </p>
-                )
-              })}
-            </div>
+            <SecondEstimate
+              firstPoints={estimate.first.points}
+              nameOf={nameOf}
+              objectives={objectives}
+              second={estimate.second}
+            />
           ) : null}
           {estimate.shortfall === null ? null : (
             <div
@@ -134,5 +118,68 @@ export function QuestEstimateBlock({
         </>
       )}
     </section>
+  )
+}
+
+/** The hard-rules team: its clear and points instead of the objective team's, and what it gives up. */
+function SecondEstimate({
+  second,
+  firstPoints,
+  objectives,
+  nameOf,
+}: {
+  second: QuestTeamEstimate & {
+    givenUp: readonly { index: number; breakers: readonly string[] }[]
+  }
+  firstPoints: number
+  objectives: readonly Objective[]
+  nameOf: (unitId: string) => string
+}) {
+  const { t, i18n } = useTranslation("quest")
+  const word = useObjectiveWording()
+  const number = numberFormat(i18n.language)
+  const percent = numberFormat(i18n.language, {
+    style: "percent",
+    maximumFractionDigits: 0,
+  })
+  return (
+    <div className="flex flex-col gap-0.5" data-testid="quest-estimate-second">
+      <p className="tabular-nums">
+        {second.clears
+          ? t(
+              easy(second)
+                ? "estimate.secondClearsEasily"
+                : "estimate.secondClears",
+              {
+                points: number.format(second.points),
+                instead: number.format(firstPoints),
+                margin: percent.format(second.margin),
+              }
+            )
+          : t("estimate.secondFails", {
+              power: number.format(second.power),
+            })}
+      </p>
+      {second.givenUp.map((given) => {
+        const objective = objectives[given.index]
+        if (!objective) return null
+        return (
+          <p
+            className="text-muted-foreground"
+            data-testid="quest-estimate-given-up"
+            key={given.index}
+          >
+            {given.breakers.length > 0
+              ? t("estimate.givenUp", {
+                  units: given.breakers.map(nameOf).join(", "),
+                  objective: word(objective),
+                })
+              : t("estimate.givenUpNoUnit", {
+                  objective: word(objective),
+                })}
+          </p>
+        )
+      })}
+    </div>
   )
 }

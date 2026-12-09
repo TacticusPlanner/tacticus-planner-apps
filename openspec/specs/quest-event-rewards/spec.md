@@ -8,12 +8,12 @@ Shows what a Quest Event pays: the 17 crates and their rewards, the featured-her
 
 ### Requirement: The rewards card lists the crate track
 
-The Quest tab SHALL show a rewards card listing the 17 `quest-crates` records in order, each with its points and its rewards (icon, localized name and amount; an orb or badge with a null `alliance` uses the featured hero's alliance). Crates the current total reaches SHALL be marked opened with accessible text, and the next crate SHALL be highlighted with the points still needed. On desktop it SHALL sit in the right column under the battle detail; on mobile it SHALL follow the summary as a disclosure, collapsed by default.
+The Quest tab SHALL show a rewards card listing the 17 `quest-crates` records in order, each with its rewards as icons with amounts (an orb or badge with a null `alliance` uses the featured hero's alliance). Each reward icon, and each icon of the "Still to earn" strip, SHALL be a hint naming the reward and its amount: a tooltip on hover and focus, a popover on tap. Crates the current total reaches SHALL be marked opened with their points and accessible text; the next crate SHALL be highlighted with only the points still needed; later crates SHALL show their points. On both layouts the card SHALL follow the attempts card; on mobile it SHALL be a disclosure, collapsed by default.
 
 #### Scenario: Next crate highlighted
 
 - **GIVEN** a total of 2,300, with crate 5 at 2,000 and crate 6 at 2,500
-- **THEN** crates 1 to 5 are marked opened and crate 6 shows "200 points to go"
+- **THEN** crates 1 to 5 are marked opened and crate 6 shows "200 points to go" without repeating its 2,500 points
 
 #### Scenario: Crates unavailable
 

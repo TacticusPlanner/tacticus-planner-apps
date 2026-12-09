@@ -417,6 +417,50 @@ export function useAnalyticsActions() {
             tier: event.tier,
           })
           break
+        case "quest_battle_opened":
+          client.capture(event.type, {
+            hero_id: event.heroId,
+            battle: event.battle,
+            source: event.source,
+          })
+          break
+        case "quest_score_entered":
+          client.capture(event.type, {
+            hero_id: event.heroId,
+            battle: event.battle,
+            field: event.field,
+          })
+          break
+        case "quest_tokens_set":
+          client.capture(event.type, {
+            hero_id: event.heroId,
+            cleared: event.cleared,
+          })
+          break
+        case "quest_hero_browsed":
+          client.capture(event.type, {
+            hero_id: event.heroId,
+            status: event.status,
+          })
+          break
+        case "quest_team_options_opened":
+          client.capture(event.type, {
+            hero_id: event.heroId,
+            battle: event.battle,
+          })
+          break
+        case "quest_goal_opened":
+          client.capture(event.type, {
+            hero_id: event.heroId,
+            action: event.action,
+          })
+          break
+        case "quest_bundle_toggled":
+          client.capture(event.type, {
+            hero_id: event.heroId,
+            bundle: event.bundle,
+          })
+          break
         case "hre_tab_viewed":
           client.capture(event.type, {
             event_state: event.eventState,

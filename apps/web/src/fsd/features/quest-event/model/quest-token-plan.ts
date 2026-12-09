@@ -23,6 +23,8 @@ export type QuestTokenPlan =
       spare: number
       /** When the bank fills from the entry, or null (no entry, or after the quest ends). */
       bankFullMs: number | null
+      /** True when the entry's bank is already full: tokens stop regenerating until one is spent. */
+      bankFullNow: boolean
     }
 
 /**
@@ -64,5 +66,6 @@ export function questTokenPlan(params: {
     battlesToImprove,
     spare: attempts - battlesToImprove,
     bankFullMs: bankFullMs !== null && bankFullMs < endMs ? bankFullMs : null,
+    bankFullNow: bankFullMs !== null && bankFullMs <= nowMs,
   }
 }

@@ -19,12 +19,16 @@
     "noPlayerData": "Sync your account to see your shards",
     "allowed": "Allowed factions",
     "enemies": "Enemy factions",
-    "rule": "{{hero}} must be deployed in every battle and plays at the tier's rarity cap with +20% health, armour and damage."
+    "rule": "{{hero}} must be deployed in every battle and plays at the tier's rarity cap with +20% health, armour and damage.",
+    "ruleLabel": "Lineup rule"
   },
   "picker": {
     "label": "Quest",
     "back": "Open the current quest",
-    "browsing": "Browsing a past or future quest: read-only."
+    "browsing": "Browsing a past or future quest: read-only.",
+    "live": "Live",
+    "next": "Next",
+    "notAnnounced": "Next quest not announced yet. Showing the last quest, read-only."
   },
   "battles": {
     "title": "Battles",
@@ -32,14 +36,21 @@
     "error": "The quest battles could not be loaded.",
     "noData": "No battle data for this quest yet",
     "battle": "Battle {{number}}",
-    "slots_one": "{{count}} unit",
-    "slots_other": "{{count}} units",
+    "slots_one": "Deploys {{count}} unit",
+    "slots_other": "Deploys {{count}} units",
     "points": "{{points}} / {{max}}",
     "perfect": "Perfect",
     "tierPoints": "{{points}} / {{max}}",
     "show": "Show battle {{number}}",
-    "dropOdds": "Drops {{name}}, {{numerator}} in {{denominator}}",
-    "hint": "Open a battle for its team, enemies and drop."
+    "dropOdds": "Drops {{name}}: {{percent}} per win",
+    "hint": "Open a battle for its team, enemies and drop.",
+    "tierPerfect": "All perfect",
+    "toImprove_one": "{{formatted}} to improve",
+    "toImprove_other": "{{formatted}} to improve",
+    "enemies_one": "{{count}} enemy",
+    "enemies_other": "{{count}} enemies",
+    "moreEnemies_one": "+{{formatted}} more",
+    "moreEnemies_other": "+{{formatted}} more"
   },
   "entry": {
     "title": "Your best attempt",
@@ -51,7 +62,8 @@
     "lightningIncrease": "More Lightning Victory points",
     "fullHp": "Full HP",
     "objectives": "Bonus objectives",
-    "notWon": "No medals means the battle was not won: it scores 0."
+    "notWon": "No medals means the battle was not won: it scores 0.",
+    "opens": "Scores open when the quest starts: {{when}}."
   },
   "summary": {
     "title": "Score",
@@ -95,16 +107,17 @@
     "pickups": "Board pickups",
     "npcsError": "Enemy details could not be loaded.",
     "drop": "Drop",
-    "odds": "{{numerator}} in {{denominator}} ({{percent}})",
+    "odds": "{{percent}} per win",
     "jar": "Quest drops use the jar system: the odds are per won attempt, not a guarantee.",
     "have": "Have {{have}} / need {{need}}",
     "noGoal": "No goal needs this",
     "needError": "Your goal need for this drop could not be read.",
     "neededBy": "Needed by",
-    "capLabel": "{{rarity}} cap: up to",
-    "capAbility": "ability level {{level}}",
-    "capItem": "item level {{level}}",
-    "jarSummary": "About the odds"
+    "capLabel": "{{rarity}} cap:",
+    "capAbility": "abilities {{level}}",
+    "capItem": "items {{level}}",
+    "jarSummary": "About the odds",
+    "description": "The battle's lineup rules, your best attempt, the suggested team, the board, the enemies and the drop."
   },
   "rewards": {
     "title": "Rewards",
@@ -142,12 +155,15 @@
     "openGoal": "Open goal",
     "left": {
       "title": "Still to earn",
-      "medals": "Medals left",
-      "shards": "{{hero}} shards left",
       "crates_one": "{{count}} crate left",
       "crates_other": "{{count}} crates left",
-      "none": "Every one-time reward is earned."
-    }
+      "none": "Every one-time reward is earned.",
+      "medalsCount_one": "{{formatted}} medal left",
+      "medalsCount_other": "{{formatted}} medals left",
+      "shardsCount_one": "{{formatted}} {{hero}} shard left",
+      "shardsCount_other": "{{formatted}} {{hero}} shards left"
+    },
+    "rewardLabel": "{{name}} {{amount}}"
   },
   "tokens": {
     "title": "Attempts",
@@ -157,7 +173,7 @@
     "clear": "Clear tokens",
     "asOf": "{{count}} tokens as of {{time}}",
     "attempts": "{{attempts}} attempts for {{battles}} battles to improve",
-    "assumed": "if your bank is full now",
+    "assumed": "assuming your bank is full now; enter your tokens for an exact count",
     "spare_one": "{{count}} spare retry",
     "spare_other": "{{count}} spare retries",
     "short_one": "{{count}} attempt short",
@@ -166,7 +182,9 @@
     "bankFull": "Bank full at {{time}}; play before then so regen isn't wasted",
     "tip": "Log in at least every 12 hours to keep tokens regenerating",
     "closed": "Battles are closed",
-    "preview": "You'll get about {{attempts}} attempts"
+    "preview": "You'll get about {{attempts}} attempts",
+    "max": "Max {{max}}",
+    "bankFullNow": "Bank is full: tokens aren't regenerating. Play a battle to restart them."
   },
   "team": {
     "title": "Suggested team",
@@ -212,7 +230,8 @@
       "close": "Close",
       "fails": "Doesn't clear",
       "unknown": "No estimate",
-      "pending": "Estimate loading"
+      "pending": "Estimate loading",
+      "easy": "Clears easily"
     },
     "first": "With objectives: {{result}} · team {{power}} vs {{required}} needed",
     "margin": "{{margin}} margin",
@@ -223,8 +242,9 @@
     "givenUpNoUnit": "gives up {{objective}}",
     "short": "{{percent}} short",
     "capGain": "{{name}}: +{{gain}} power at the cap",
-    "projected": "Projected: {{total}} / {{max}} · {{opened}} of {{count}} crates (rough estimate)",
-    "projectedShards": "Projected: {{shards}} shards (rough estimate)"
+    "projected": "Projected if you replay: {{total}} / {{max}} · {{opened}} of {{count}} crates (rough estimate)",
+    "projectedShards": "Projected: {{shards}} shards (rough estimate)",
+    "secondClearsEasily": "Without objectives: clears easily for {{points}} instead of {{instead}}"
   },
   "goalDrops": {
     "title": "Drops for your goals",
@@ -233,5 +253,10 @@
     "battles": "Battles",
     "showAll": "Show all {{count}}",
     "showFewer": "Show fewer"
+  },
+  "nav": {
+    "previous": "Previous",
+    "next": "Next",
+    "position": "{{index}} / {{count}}"
   }
 }

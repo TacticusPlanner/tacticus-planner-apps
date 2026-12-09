@@ -59,8 +59,8 @@ const not = (src: string): ObjectiveIconSpec => ({ src, badge: "not" })
 /**
  * The game icon that names what an objective is about, drawn as Legendary Events draw it: the trait,
  * faction or damage type it targets, hits, a ranged attack, summons or healing, with a red X badge
- * for "not" and a "≤" / "≥" badge for a hits bound. Undefined when the objective has no such subject
- * (no damage taken) or the type is unknown.
+ * for "not" and a "≤" / "≥" badge for a hits bound; "no unit takes damage" is the damage stat with the
+ * "not" badge. Undefined when the type is unknown or names no target.
  */
 export function objectiveIcon(objective: {
   type: string
@@ -68,6 +68,8 @@ export function objectiveIcon(objective: {
 }): ObjectiveIconSpec | undefined {
   const target = objective.target ?? ""
   switch (objective.type) {
+    case "NoDamageTakenByAnyHero":
+      return not(statIcon("damage"))
     case "NotTrait":
       return target ? not(traitIcon(objectiveTraitId(target))) : undefined
     case "NotFaction": {

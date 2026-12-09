@@ -138,6 +138,7 @@ describe("questTokenPlan", () => {
       battlesToImprove: 4,
       spare: 6,
       bankFullMs: Date.parse("2026-10-23T16:00:00Z"),
+      bankFullNow: false,
     })
   })
 
@@ -152,11 +153,12 @@ describe("questTokenPlan", () => {
       battlesToImprove: 0,
     })
 
-    // 4 held (the entry capped at the bank) plus 4 hourly ticks of 2.
+    // 4 held (the entry capped at the bank) plus 4 hourly ticks of 2; the bank is full now.
     expect(plan).toMatchObject({
       bankMax: 4,
       attempts: 12,
       bankFullMs: Date.parse("2026-10-23T20:00:00Z"),
+      bankFullNow: true,
     })
   })
 

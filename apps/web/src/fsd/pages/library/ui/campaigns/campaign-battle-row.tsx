@@ -1,4 +1,3 @@
-import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
 import {
@@ -8,17 +7,12 @@ import {
   powerIcon,
 } from "@workspace/game-catalog"
 import type { CampaignBattleStorageModel } from "@workspace/game-catalog"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@workspace/ui/components/tooltip"
 
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import { NpcPortrait } from "@/entities/npc"
 import { useNumberFormat } from "@/shared/lib"
-import { EntityIcon } from "@/shared/ui"
+import { BattleNode, EntityIcon, IconStat } from "@/shared/ui"
 import type { EventRewardFormat } from "@/widgets/event-rewards"
 
 import {
@@ -28,7 +22,6 @@ import {
   campaignPath,
   visibleEnemies,
 } from "../../model/campaigns/campaign-library"
-import { BattleNode } from "./battle-node"
 
 /**
  * One battle of a campaign: its number in the game's node frame, what it drops and at what rate,
@@ -73,13 +66,27 @@ export function CampaignBattleRow({
       replace
       to={campaignPath(slug, battle.id)}
     >
-      <BattleNode boss={boss} kind={battleNodeKind(battle)} label={node} />
+      <BattleNode
+        boss={
+          boss ? (
+            <NpcPortrait
+              characterId={boss.id}
+              className="size-full ring-1 ring-black/60"
+              name={boss.name}
+              size="icon"
+              variationId={boss.id}
+            />
+          ) : undefined
+        }
+        kind={battleNodeKind(battle)}
+        label={node}
+      />
       <span className="sr-only">{t("campaigns.battle", { node })}</span>
       <span className="flex min-w-0 flex-1 basis-48 items-center gap-2 text-sm">
         <BattleDrop battle={battle} rewards={rewards} />
         {campaignEnergy !== undefined &&
         battle.energyCost !== campaignEnergy ? (
-          <Stat
+          <IconStat
             icon={energyIcon()}
             label={t("campaigns.energy", {
               count: battle.energyCost,
@@ -87,7 +94,7 @@ export function CampaignBattleRow({
             })}
           >
             {number.format(battle.energyCost)}
-          </Stat>
+          </IconStat>
         ) : null}
       </span>
       <span className="ml-auto flex items-center gap-x-2 sm:gap-x-3">
@@ -126,18 +133,18 @@ export function CampaignBattleRow({
         </ul>
         <span className="flex w-16 shrink-0 justify-end sm:w-20">
           {battle.enemyPower > 0 ? (
-            <Stat
+            <IconStat
               icon={powerIcon()}
               label={t("campaigns.power", {
                 power: number.format(battle.enemyPower),
               })}
             >
               {number.format(battle.enemyPower)}
-            </Stat>
+            </IconStat>
           ) : null}
         </span>
         <span className="flex w-10 shrink-0 justify-end">
-          <Stat
+          <IconStat
             icon={deploySlotsIcon()}
             label={t("campaigns.slots", {
               count: battle.slots,
@@ -145,7 +152,7 @@ export function CampaignBattleRow({
             })}
           >
             {number.format(battle.slots)}
-          </Stat>
+          </IconStat>
         </span>
       </span>
     </Link>
@@ -203,7 +210,7 @@ function BattleDrop({
         ) : null}
       </span>
       {drop.chance === undefined ? null : (
-        <Stat
+        <IconStat
           icon={chanceIcon()}
           label={
             amount === undefined
@@ -221,36 +228,8 @@ function BattleDrop({
             : t("campaigns.dropExtraChanceShort", {
                 percent: percent.format(drop.chance),
               })}
-        </Stat>
+        </IconStat>
       )}
     </>
-  )
-}
-
-/**
- * A game icon and a number, named by `label`: its tooltip with a mouse, and read in place of the
- * number by a screen reader. A plain tooltip, not a `HintTrigger`: it sits inside the row's link,
- * whose tap opens the battle.
- */
-function Stat({
-  icon,
-  label,
-  children,
-}: {
-  icon: string
-  label: string
-  children: ReactNode
-}) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums">
-          <EntityIcon alt="" size="icon" src={icon} />
-          <span aria-hidden>{children}</span>
-          <span className="sr-only">{label}</span>
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
   )
 }

@@ -8,20 +8,20 @@ Shows one Quest Event battle in full: its board, its enemies with level and stat
 
 ### Requirement: The battle header states the lineup rules
 
-The detail SHALL open with the battle number and tier, the deploy slots ("3 units, Nubari included"), the rarity cap for the tier and what it limits, the Lightning Victory turn count, the enemy power (the served `power`, or "Enemy power not recorded" when null), and the battle's maximum points. The cap line SHALL name the tier's rarity and its maximum stars, rank, ability level and item level, read from `game-domain` (`abilityCapByRarity`, the progression and rank caps) and the served equipment ladder for that rarity.
+The detail SHALL open with the battle number in the game's node frame and the title "Battle N · Tier" (the phone's full-screen view carries the title in its own header), then the deploy slots ("3 units, Nubari included"), the rarity cap for the tier and what it limits, the Lightning Victory turn count, the enemy power (the served `power`, else the power computed from the enemies as `quest-event-clear-estimates` defines it, else "Enemy power not recorded"), and the battle's maximum points. The cap line SHALL name the tier's rarity and its labelled parts: its maximum stars, rank name, "abilities N" and "items N", read from `game-domain` (`abilityCapByRarity`, the progression and rank caps) and the served equipment ladder for that rarity. Below the header the detail SHALL read: the score inputs, the suggested team and its estimate, the objective chips, the board, the enemies, the drop.
 
 Assumptions:
 
-- Units above the cap are clamped to it in the battle: stars and rank, ability levels, and items, which drop to the cap rarity's maximum item level (confirmed by Severyn).
+- Units above the cap are clamped to it in the battle: stars and rank, ability levels, and items (see `quest-event-teams`), confirmed by Severyn.
 
 #### Scenario: Nubari battle 4
 
 - **GIVEN** Nubari battle 4 (Uncommon, position 1, `lightningVictoryTurns` 2)
-- **THEN** the header shows "Battle 4 · Uncommon", "3 units, Nubari included", the Uncommon cap with ability level 17, "Lightning Victory in 2 turns", "Enemy power 1,183" and "Up to 600 points"
+- **THEN** the header shows "Battle 4 · Uncommon", "3 units, Nubari included", "Uncommon cap: Uncommon 4★ · Bronze I · abilities 17", "Lightning Victory in 2 turns", "Enemy power 1,183" and "Up to 600 points"
 
 ### Requirement: The board image is shown with an unavailable state
 
-The detail SHALL show the board for the served `boardId` and `spawnPointsSet` with the shared board preview (`battle-board-preview`). On desktop the board SHALL sit beside the enemies; on mobile it SHALL be in a "Board" disclosure, collapsed by default. A board with no grid and no art (or art that fails to load) SHALL show the "Map not available" placeholder used by the LE preview.
+The detail SHALL show the board for the served `boardId` and `spawnPointsSet` with the shared board preview (`battle-board-preview`), always (no disclosure), at the detail's full width above the enemies on both layouts. A board with no grid and no art (or art that fails to load) SHALL show the "Map not available" placeholder used by the LE preview.
 
 #### Scenario: Missing board
 
@@ -71,7 +71,7 @@ Traits, factions and damage types SHALL be localized by id. The chip's icon SHAL
 
 ### Requirement: The drop shows its odds and the player's goal need
 
-The detail SHALL show the drop's material icon and localized name, its odds as "3 in 4" with a percent ("75%"), and the goal need for that material from `goal-farming` over the player's active goals: "Have X / need Y" and up to 3 units that need it, in goal priority order. With no active goal needing it, it SHALL say "No goal needs this". A tier row SHALL show the drop's material icon with the same odds as accessible text.
+The detail SHALL show the drop's material icon and localized name, its odds as the dice icon with "75% per win", and the goal need for that material from `goal-farming` over the player's active goals: "Have X / need Y" and up to 3 units that need it, in goal priority order. With no active goal needing it, it SHALL say "No goal needs this". The "About the odds" disclosure SHALL have a touch target of at least 44 px. A battle row SHALL show the drop's material icon with the same rate, and "Drops {name}: 75% per win" as its hint and accessible text.
 
 Assumptions:
 
@@ -80,7 +80,7 @@ Assumptions:
 #### Scenario: Mythic drop
 
 - **GIVEN** Nubari battle 17 drops `upgHpM004` at 1 in 6, and one goal needs 2 of it with 0 owned
-- **THEN** the detail shows "1 in 6 (17%)" and "Have 0 / need 2" with that goal's unit
+- **THEN** the detail shows "17% per win" and "Have 0 / need 2" with that goal's unit
 
 ### Requirement: Loading and missing data are distinct
 
