@@ -6,7 +6,7 @@ import { Pressable } from "@workspace/ui/components/pressable"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import {
-  EventUnitTile,
+  EventUnitChip,
   chipRankTone,
   useObjectiveLabel,
 } from "@/entities/legendary-event"
@@ -322,7 +322,7 @@ function ObjectiveRosterChip({
       <PopoverTrigger asChild>
         <Pressable
           aria-label={text}
-          className="pointer-events-auto flex w-full min-w-0 flex-col items-start gap-1 rounded-md text-xs"
+          className="pointer-events-auto flex w-full min-w-0 flex-col items-center gap-1 rounded-md text-xs"
           data-objective={entry.index}
           data-rank={entry.averageRank ?? undefined}
           data-testid="teams-overview-objective"
@@ -345,7 +345,7 @@ function ObjectiveRosterChip({
         </Pressable>
       </PopoverTrigger>
       <PopoverContent
-        className="grid w-72 gap-2 text-sm"
+        className="grid max-h-(--radix-popover-content-available-height) w-72 max-w-[calc(100vw-2rem)] gap-2 overflow-y-auto text-sm"
         data-testid="teams-overview-objective-popover"
       >
         <PopoverTitle className="flex items-center gap-1">
@@ -362,20 +362,20 @@ function ObjectiveRosterChip({
               })}
         </p>
         {entry.topUnits.length > 0 ? (
-          <span
+          // The Teams table's unit chips, one per row (feedback Dec 9).
+          <ul
             aria-label={t("teamsOverview.objectiveRoster.top", {
               count: entry.topUnits.length,
             })}
-            className="flex flex-wrap gap-2"
+            className="@container grid gap-1"
             data-testid="teams-overview-objective-top"
-            role="list"
           >
             {entry.topUnits.map((unit) => (
-              <span key={unit.unitId} role="listitem">
-                <EventUnitTile unit={unit} />
-              </span>
+              <li key={unit.unitId}>
+                <EventUnitChip fill unit={unit} />
+              </li>
             ))}
-          </span>
+          </ul>
         ) : null}
       </PopoverContent>
     </Popover>

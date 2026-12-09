@@ -234,7 +234,7 @@ describe("TeamsOverview", () => {
     const popover = screen.getByTestId("teams-overview-objective-popover")
     expect(popover).toHaveTextContent(/average of your strongest \d: Gold II/)
     expect(
-      within(popover).getAllByTestId("event-unit-tile").length
+      within(popover).getAllByTestId("event-board-unit").length
     ).toBeGreaterThan(0)
   })
 
