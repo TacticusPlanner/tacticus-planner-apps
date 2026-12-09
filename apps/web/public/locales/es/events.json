@@ -129,7 +129,7 @@
         },
         "legendaryEvent": {
           "title": "Evento Legendario",
-          "content": "El Evento Legendario en curso, o el siguiente: tus fichas, puntos, fragmentos hasta la siguiente estrella y los objetivos completados de cada carril, con un botón a su proyecto o plan."
+          "content": "El Evento Legendario en curso, o el siguiente: cuándo empieza o termina, tus fragmentos hasta la siguiente estrella y los objetivos completados de cada carril. Tócalo para abrir el evento."
         },
         "upcoming": {
           "title": "Próximos eventos",

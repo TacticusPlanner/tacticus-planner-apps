@@ -24,10 +24,9 @@ const LegendaryEventWidgetBody = lazy(() =>
 const LE_HUB_PATH = "/legendary-events"
 
 /**
- * Home's "Legendary Event" card (V1's Home LRE widget): the live event, else the next one, with its
- * run, dates and plan action, and from the last sync the run's tokens and points, the event unit's
- * shards toward its next star and, while a run is live, each lane's cleared objectives. The header
- * links to the Legendary Events hub.
+ * Home's "Legendary Event" card (V1's Home LRE widget, in V1's layout): the live event, else the
+ * next one, with its run and dates, and from the last sync the event unit's shards toward its next
+ * star and each lane's cleared objectives. The header links to the Legendary Events hub.
  */
 export function LegendaryEventWidget() {
   const { t } = useTranslation("common")

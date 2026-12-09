@@ -1,6 +1,5 @@
-import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { render, screen, waitFor, within } from "@/test/render"
 import { lysanderEvent } from "@/test/fixtures/legendary-events"
@@ -8,10 +7,7 @@ import { lysanderEvent } from "@/test/fixtures/legendary-events"
 import type { HomeLegendaryEventViewModel } from "../../model/legendary-event/home-legendary-event.view-model"
 import { LegendaryEventWidget } from "./legendary-event-widget"
 
-const { stateMock, eventProjectsMock } = vi.hoisted(() => ({
-  stateMock: vi.fn(),
-  eventProjectsMock: vi.fn(),
-}))
+const { stateMock } = vi.hoisted(() => ({ stateMock: vi.fn() }))
 
 vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: vi.fn() },
@@ -29,14 +25,6 @@ vi.mock("react-i18next", () => ({
 vi.mock("../../model/legendary-event/use-home-legendary-event", () => ({
   useHomeLegendaryEvent: () => stateMock(),
 }))
-vi.mock("@/features/project-management", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("@/features/project-management")>()
-  return {
-    ...actual,
-    useEventProjects: (eventId: string) => eventProjectsMock(eventId),
-  }
-})
 vi.mock("@/shared/unit-name", () => ({
   useUnitName: () => (_type: string, id: string) =>
     ({ astarLysander: "Lysander" })[id] ?? id,
@@ -48,34 +36,35 @@ const RUN_2_END = Date.parse("2026-12-20T00:00:00Z")
 
 type EventState = Extract<HomeLegendaryEventViewModel, { kind: "event" }>
 
-const eventState = (overrides: Partial<EventState> = {}): EventState => {
-  const live = overrides.live ?? false
-  return {
-    kind: "event",
-    eventId: "astarLysander",
-    live,
-    startMs: RUN_2_START,
-    endMs: RUN_2_END,
-    run: 2,
-    synced: {
-      kind: "entry",
-      tokens: null,
-      points: 12_531,
-      shards: { kind: "step", step: "fourStars", shards: 90, stepSize: 120 },
-      lanes: null,
-    },
-    row: {
-      type: "legendaryEvent",
-      key: "le:astarLysander",
-      unitId: "astarLysander",
-      live,
-      startMs: RUN_2_START,
-      endMs: RUN_2_END,
-      destination: "/legendary-events/astarLysander",
-    },
-    ...overrides,
-  }
+const [eviscerate, suppressive] = lysanderEvent.alpha.unitsRestrictions
+if (!eviscerate || !suppressive) throw new Error("expected objectives")
+
+const alphaLane = {
+  laneId: "alpha" as const,
+  pointsEarned: 4000,
+  maxPoints: 9000,
+  completeBattles: 3,
+  battleCount: 18,
+  objectives: [
+    { objective: eviscerate, cleared: 2 },
+    { objective: suppressive, cleared: 8 },
+  ],
 }
+
+const eventState = (overrides: Partial<EventState> = {}): EventState => ({
+  kind: "event",
+  eventId: "astarLysander",
+  live: false,
+  startMs: RUN_2_START,
+  endMs: RUN_2_END,
+  run: 2,
+  synced: {
+    kind: "ready",
+    shards: { kind: "step", step: "fourStars", shards: 90, stepSize: 120 },
+    lanes: [alphaLane],
+  },
+  ...overrides,
+})
 
 /** Renders the card and waits for its lazy body to read the state. */
 async function renderWidget(state: HomeLegendaryEventViewModel, nowMs = NOW) {
@@ -91,14 +80,6 @@ async function renderWidget(state: HomeLegendaryEventViewModel, nowMs = NOW) {
 }
 
 describe("LegendaryEventWidget", () => {
-  beforeEach(() => {
-    eventProjectsMock.mockReturnValue({
-      status: "ready",
-      projects: [],
-      archivedCount: 0,
-    })
-  })
-
   it("is titled Legendary Event and links to the hub", async () => {
     await renderWidget({ kind: "none" })
 
@@ -125,30 +106,24 @@ describe("LegendaryEventWidget", () => {
     )
   })
 
-  it("shows the next run's start, its points and shards, and the plan wizard", async () => {
+  it("shows the next run's start, shards and lanes before the run, with no plan action", async () => {
     await renderWidget(eventState())
 
-    const tile = screen.getByTestId("home-legendary-event-tile")
-    expect(tile).toHaveTextContent("Lysander")
-    expect(
-      within(tile).getByTestId("home-legendary-event-run")
-    ).toHaveTextContent("home.events.run:2")
-    expect(tile).toHaveTextContent("home.events.startsIn:3 days 12 hr")
+    const header = screen.getByTestId("home-legendary-event-tile")
+    expect(header).toHaveAttribute("href", "/legendary-events/astarLysander")
+    expect(header).toHaveTextContent("Lysander")
+    const run = within(header).getByTestId("home-legendary-event-run")
+    expect(run).toHaveTextContent("home.legendary.runShort:2")
+    expect(run).toHaveTextContent("home.events.run:2")
+    const when = screen.getByTestId("home-legendary-event-when")
+    expect(when).toHaveTextContent("home.legendary.startsOn:December 13")
+    expect(when).toHaveTextContent("home.legendary.startsIn:3d 12h")
     expect(screen.queryByTestId("home-legendary-event-live")).toBeNull()
-    expect(within(tile).getByTestId("home-events-row")).toHaveAttribute(
-      "href",
-      "/legendary-events/astarLysander"
-    )
-    expect(eventProjectsMock).toHaveBeenCalledWith("astarLysander")
-    expect(screen.getByTestId("home-le-plan")).toHaveAttribute(
-      "href",
-      "/legendary-events/astarLysander/plan/edit?from=home"
-    )
+    // The card only shows the event: no plan or project action.
+    expect(
+      screen.getAllByRole("link").map((link) => link.getAttribute("href"))
+    ).toEqual(["/legendary-events", "/legendary-events/astarLysander"])
 
-    expect(screen.getByTestId("home-legendary-event-points")).toHaveTextContent(
-      "legendaryEvents:points:12,531"
-    )
-    expect(screen.queryByTestId("home-legendary-event-tokens")).toBeNull()
     const shards = screen.getByTestId("home-legendary-event-shards")
     expect(shards).toHaveTextContent(
       "home.legendary.toStep:legendaryEvents:outlook.steps.fourStars"
@@ -158,56 +133,10 @@ describe("LegendaryEventWidget", () => {
       "aria-valuenow",
       "75"
     )
-    expect(screen.queryByTestId("home-legendary-event-lanes")).toBeNull()
-  })
 
-  it("shows a live run with its end, tokens and each lane's objectives", async () => {
-    const duringRun = Date.parse("2026-12-15T12:00:00Z")
-    const [eviscerate, suppressive] = lysanderEvent.alpha.unitsRestrictions
-    if (!eviscerate || !suppressive) throw new Error("expected objectives")
-    await renderWidget(
-      eventState({
-        live: true,
-        synced: {
-          kind: "entry",
-          tokens: { current: 4, max: 12, nextMs: duringRun + 30 * 60_000 },
-          points: 12_531,
-          shards: { kind: "fullyAscended" },
-          lanes: [
-            {
-              laneId: "alpha",
-              pointsEarned: 4000,
-              maxPoints: 9000,
-              completeBattles: 3,
-              battleCount: 18,
-              objectives: [
-                { objective: eviscerate, cleared: 2 },
-                { objective: suppressive, cleared: 8 },
-              ],
-            },
-          ],
-        },
-      }),
-      duringRun
-    )
-
-    expect(screen.getByTestId("home-legendary-event-live")).toHaveTextContent(
-      "nav.live"
-    )
-    expect(screen.getByTestId("home-legendary-event-tile")).toHaveTextContent(
-      "home.events.endsIn:4 days 12 hr"
-    )
-    expect(screen.getByTestId("home-legendary-event-tokens")).toHaveTextContent(
-      "legendaryEvents:runStatus.tokensNext:legendaryEvents:tokens:4,12,30 min"
-    )
-    expect(
-      screen.getByTestId("home-legendary-event-ascended")
-    ).toHaveTextContent("home.legendary.fullyAscended")
     const lane = screen.getByTestId("home-legendary-event-lane")
     expect(lane).toHaveAttribute("data-lane", "alpha")
-    expect(
-      within(lane).getByTestId("home-legendary-event-lane-battles")
-    ).toHaveTextContent("legendaryEvents:laneSummary.battles:3,18")
+    expect(lane).toHaveTextContent("legendaryEvents:lanes.alpha")
     expect(
       within(lane)
         .getAllByTestId("home-legendary-event-objective")
@@ -218,62 +147,37 @@ describe("LegendaryEventWidget", () => {
     ])
   })
 
-  it("says the next token is ready once its timer ran out since the sync", async () => {
+  it("shows a live run with its end and time left", async () => {
+    const duringRun = Date.parse("2026-12-15T12:00:00Z")
     await renderWidget(
       eventState({
         live: true,
         synced: {
-          kind: "entry",
-          tokens: { current: 4, max: 12, nextMs: NOW - 60_000 },
-          points: 0,
-          shards: null,
-          lanes: [],
+          kind: "ready",
+          shards: { kind: "fullyAscended" },
+          lanes: [alphaLane],
         },
-      })
+      }),
+      duringRun
     )
-    expect(screen.getByTestId("home-legendary-event-tokens")).toHaveTextContent(
-      "legendaryEvents:runStatus.tokensDue"
+
+    expect(screen.getByTestId("home-legendary-event-live")).toHaveTextContent(
+      "nav.live"
     )
+    const when = screen.getByTestId("home-legendary-event-when")
+    expect(when).toHaveTextContent("home.legendary.endsOn:December 20")
+    expect(when).toHaveTextContent("home.legendary.timeLeft:4d 12h")
+    expect(
+      screen.getByTestId("home-legendary-event-ascended")
+    ).toHaveTextContent("home.legendary.fullyAscended")
+    expect(screen.getByTestId("home-legendary-event-lane")).toBeInTheDocument()
   })
 
-  it("notes a live run without synced progress, and says nothing before a run", async () => {
-    const { unmount } = await renderWidget(
-      eventState({ live: true, synced: { kind: "none" } })
-    )
-    expect(
-      screen.getByTestId("home-legendary-event-no-entry")
-    ).toHaveTextContent("home.legendary.noEntry")
-    unmount()
-
-    await renderWidget(eventState({ synced: { kind: "none" } }))
-    expect(screen.queryByTestId("home-legendary-event-no-entry")).toBeNull()
-    expect(screen.queryByTestId("home-legendary-event-synced")).toBeNull()
-
+  it("says when synced progress can't be read", async () => {
     await renderWidget(eventState({ synced: { kind: "unavailable" } }))
     expect(
       screen.getByTestId("home-legendary-event-synced-unavailable")
-    ).toBeInTheDocument()
-  })
-
-  it("opens the targeting project instead of the wizard", async () => {
-    eventProjectsMock.mockReturnValue({
-      status: "ready",
-      projects: [{ project: { projectId: "p1", name: "Lysander push" } }],
-      archivedCount: 0,
-    })
-    await renderWidget(eventState())
-
-    expect(screen.getByTestId("home-le-project")).toHaveAttribute(
-      "href",
-      "/plan/goals?project=p1"
-    )
-    expect(screen.queryByTestId("home-le-plan")).toBeNull()
-    // The plan action sits beside the tile's link, not inside it.
-    await userEvent.setup().hover(screen.getByTestId("home-le-project"))
-    expect(
-      within(screen.getByTestId("home-events-row")).queryByTestId(
-        "home-le-project"
-      )
-    ).toBeNull()
+    ).toHaveTextContent("home.legendary.syncedUnavailable")
+    expect(screen.queryByTestId("home-legendary-event-lanes")).toBeNull()
   })
 })

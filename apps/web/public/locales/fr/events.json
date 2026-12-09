@@ -129,7 +129,7 @@
         },
         "legendaryEvent": {
           "title": "Événement Légendaire",
-          "content": "L'Événement Légendaire en cours, sinon le prochain : vos jetons, points, fragments jusqu'à la prochaine étoile et les objectifs réussis de chaque voie, avec un bouton vers son projet ou son plan."
+          "content": "L'Événement Légendaire en cours, sinon le prochain : quand il commence ou se termine, vos fragments jusqu'à la prochaine étoile et les objectifs réussis de chaque voie. Touchez-le pour ouvrir l'événement."
         },
         "upcoming": {
           "title": "Événements à venir",

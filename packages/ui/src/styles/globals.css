@@ -220,6 +220,10 @@
   --event-family-pvp: #cf4f8f;
   --event-family-guild: #3f9c5d;
   --event-family-passes: #8a76d4;
+  /* Legendary Event lanes (V1's track colours): Alpha blue, Beta gold, Gamma red. */
+  --lane-alpha: oklch(0.6 0.13 220);
+  --lane-beta: oklch(0.72 0.15 80);
+  --lane-gamma: oklch(0.6 0.18 15);
   --success: oklch(0.93 0.05 150);
   --success-foreground: oklch(0.37 0.09 150);
   /* Status colours (ui-style-guide rule 12): a tint behind a warning and its text/icon colour. */
@@ -390,6 +394,9 @@
   --event-family-pvp: #dd6aa3;
   --event-family-guild: #5cb87a;
   --event-family-passes: #a291e3;
+  --lane-alpha: oklch(0.72 0.14 220);
+  --lane-beta: oklch(0.82 0.16 80);
+  --lane-gamma: oklch(0.7 0.2 15);
   --success: oklch(0.29 0.055 150);
   --success-foreground: oklch(0.87 0.11 150);
   --warning: oklch(0.3 0.06 70);

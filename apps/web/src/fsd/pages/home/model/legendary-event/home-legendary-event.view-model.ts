@@ -20,10 +20,8 @@ import type {
   ReadState,
 } from "@/entities/legendary-event"
 
-import type { HomeEventRow } from "../select-home-events"
-
-/** One lane of the live run: points earned of the lane's maximum, fully cleared battles, and how
- *  many battles have each objective cleared (catalog `index` order). */
+/** One lane: points earned of the lane's maximum, fully cleared battles, and how many battles
+ *  have each objective cleared (catalog `index` order). */
 export interface HomeLegendaryEventLane {
   laneId: LegendaryEventLaneId
   pointsEarned: number
@@ -38,27 +36,17 @@ export type HomeLegendaryEventShards =
   | { kind: "step"; step: AscensionStep; shards: number; stepSize: number }
   | { kind: "fullyAscended" }
 
-/** The account's synced entry for the event, summarised for Home. */
-export type HomeLegendaryEventSynced =
+/** The account's synced progress for the event, summarised for Home. */
+type HomeLegendaryEventSynced =
   /** The progress read failed. */
   | { kind: "unavailable" }
-  /** No entry for the event (never played, or never synced). */
-  | { kind: "none" }
   | {
-      kind: "entry"
-      /** The run's tokens; only while a run is live and the sync carries a bucket. */
-      tokens: {
-        current: number
-        max: number
-        /** When the next token arrives (at or before now: due since the sync); `null` when full
-         *  or the timer is unknown. */
-        nextMs: number | null
-      } | null
-      points: number
+      kind: "ready"
       /** `null` without the event's reward ladder or while the roster loads. */
       shards: HomeLegendaryEventShards | null
-      /** The live run's lanes; `null` between runs (the game resets lanes each run). */
-      lanes: HomeLegendaryEventLane[] | null
+      /** Every lane, before and during a run (progress carries over between runs); all zero
+       *  without a synced entry. */
+      lanes: HomeLegendaryEventLane[]
     }
 
 export type HomeLegendaryEventViewModel =
@@ -68,6 +56,7 @@ export type HomeLegendaryEventViewModel =
   | { kind: "none" }
   | {
       kind: "event"
+      /** The event id, also the event unit's snowprint id. */
       eventId: string
       live: boolean
       /** The live run's window, else the next run's. */
@@ -76,8 +65,6 @@ export type HomeLegendaryEventViewModel =
       /** The run in progress, else the next run; `null` when the schedule can't place it. */
       run: LegendaryEventRun | null
       synced: HomeLegendaryEventSynced
-      /** The event as a Home event row, for the shared event tile (links to the event page). */
-      row: Extract<HomeEventRow, { type: "legendaryEvent" }>
     }
 
 /**
@@ -121,16 +108,16 @@ export function pickHomeLegendaryEvent(
   return best
 }
 
-/** The live run's lanes from the synced entry, mapped onto each lane's points model. */
-function liveLanes(
+/** Each lane from the synced entry (no entry: nothing cleared), mapped onto its points model. */
+function laneSummaries(
   event: LegendaryEvent,
-  entry: LegendaryEventProgress
+  entry: LegendaryEventProgress | undefined
 ): HomeLegendaryEventLane[] {
   return LEGENDARY_EVENT_LANE_IDS.map((laneId) => {
     const lane = event[laneId]
     const progress = buildSyncedLaneProgress(
       buildLanePointsModel(lane),
-      entry[laneId]
+      entry?.[laneId]
     )
     const objectives = lane.unitsRestrictions.toSorted(
       (a, b) => a.index - b.index
@@ -151,10 +138,10 @@ function liveLanes(
 }
 
 /** Shards toward the unit's next ascension step, counted the way the event page's Reward outlook
- *  counts them (synced shards from the unit's next step). */
+ *  counts them (synced shards from the unit's next step; no entry: none yet). */
 function shardsToward(
   rewards: LegendaryEventRewards | undefined,
-  entry: LegendaryEventProgress,
+  currentShards: number,
   roster: ReadState<readonly LegendaryEventRosterUnit[] | undefined>,
   eventId: string
 ): HomeLegendaryEventShards | null {
@@ -165,7 +152,7 @@ function shardsToward(
       ? roster.data?.find((record) => record.unitId === eventId)
       : undefined
   const goal = nextAscensionStep(
-    entry.currentShards,
+    currentShards,
     rewards.progression,
     unitNextAscensionStep(unit)
   )
@@ -181,21 +168,18 @@ function shardsToward(
 
 /**
  * Home's Legendary Event card (V1's Home LRE widget): the event, its run and dates, and from the
- * synced entry the run's tokens, points, the unit's shards toward its next star and, while a run
- * is live, each lane's cleared objectives. Tokens are read from the sync, never computed: the next
- * token is anchored to the instant the chunk was observed (`progressObservedAtMs`).
+ * synced progress the unit's shards toward its next star and each lane's cleared objectives,
+ * before a run as well as during it.
  */
 export function buildHomeLegendaryEventViewModel({
   events,
   progress,
   roster,
-  progressObservedAtMs,
   nowMs,
 }: {
   events: ReadState<readonly LegendaryEvent[]>
   progress: ReadState<readonly LegendaryEventProgress[]>
   roster: ReadState<readonly LegendaryEventRosterUnit[] | undefined>
-  progressObservedAtMs: number | null
   nowMs: number
 }): HomeLegendaryEventViewModel {
   if (events.status === "loading") return { kind: "loading" }
@@ -210,30 +194,6 @@ export function buildHomeLegendaryEventViewModel({
       ? progress.data.find((record) => record.id === event.id)
       : undefined
   const resolution = resolveLegendaryEventRunsAt(event, entry, nowMs)
-  const run = resolution.currentRun ?? resolution.nextRun
-
-  const synced = ((): HomeLegendaryEventSynced => {
-    if (progress.status === "error") return { kind: "unavailable" }
-    if (!entry) return { kind: "none" }
-    const bucket = live ? entry.currentEventTokens : null
-    const nextMs =
-      bucket &&
-      bucket.current < bucket.max &&
-      progressObservedAtMs !== null &&
-      bucket.nextTokenInSeconds >= 0
-        ? progressObservedAtMs + bucket.nextTokenInSeconds * 1000
-        : null
-    return {
-      kind: "entry",
-      tokens: bucket
-        ? { current: bucket.current, max: bucket.max, nextMs }
-        : null,
-      points: entry.currentPoints,
-      // A record cached before rewards were served lacks them until the next catalog sync.
-      shards: shardsToward(event.rewards, entry, roster, event.id),
-      lanes: live ? liveLanes(event, entry) : null,
-    }
-  })()
 
   return {
     kind: "event",
@@ -241,16 +201,20 @@ export function buildHomeLegendaryEventViewModel({
     live,
     startMs,
     endMs,
-    run,
-    synced,
-    row: {
-      type: "legendaryEvent",
-      key: `le:${event.id}:${startMs}`,
-      unitId: event.id,
-      live,
-      startMs,
-      endMs,
-      destination: `/legendary-events/${event.id}`,
-    },
+    run: resolution.currentRun ?? resolution.nextRun,
+    synced:
+      progress.status === "error"
+        ? { kind: "unavailable" }
+        : {
+            kind: "ready",
+            // A record cached before rewards were served lacks them until the next catalog sync.
+            shards: shardsToward(
+              event.rewards,
+              entry?.currentShards ?? 0,
+              roster,
+              event.id
+            ),
+            lanes: laneSummaries(event, entry),
+          },
   }
 }

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Gives players V1's Home Legendary Event widget in V2: one card on Home for the live Legendary Event (else the next one) with its run, dates and plan action, and, from the last sync, the run's tokens and points, the event unit's shards toward its next star and each lane's cleared objectives. Legendary Events show only here on Home, not in Right now or Upcoming events (`home-events-widget`).
+Gives players V1's Home Legendary Event widget in V2, in V1's layout: one card on Home for the live Legendary Event (else the next one) with its run and dates, and, from the last sync, the event unit's shards toward its next star and each lane's cleared objectives, before a run as well as during it. The card has no plan action. Legendary Events show only here on Home, not in Right now or Upcoming events (`home-events-widget`).
 
 ## Requirements
 
@@ -17,19 +17,19 @@ Home SHALL render a "Legendary Event" card (localized) whose header links "All e
 
 ### Requirement: The card shows the live event, else the next one
 
-The card SHALL show the event whose run is live (catalog `lres`, lifecycle per `legendary-events-hub`; the earliest run start when several are), else the event whose next run starts soonest. Archived events and events with no announced run date SHALL never be shown. The event SHALL show as a tile with the featured hero's portrait and name, linking to `/legendary-events/:eventId`; under the name a live event SHALL show the shared Live badge, its run ("Event N of 3") and an "ends in …" countdown, and an upcoming event its run, its local start date and time and a "starts in …" countdown. The run is the run in progress, else the next run (run resolution per `legendary-event-run-resolution`), and is left out when the schedule can't place it. Beside the tile link, never inside it, SHALL sit the event's plan action: "Open project" when exactly one active project targets the event, a menu labelled with their count when several do, else "Plan this event" linking to `/legendary-events/:eventId/plan/edit?from=home`; a placeholder while projects load.
+The card SHALL show the event whose run is live (catalog `lres`, lifecycle per `legendary-events-hub`; the earliest run start when several are), else the event whose next run starts soonest. Archived events and events with no announced run date SHALL never be shown. As in V1, its header row SHALL show the featured hero's portrait and name with the run as "(N/3)" ("Event N of 3" to screen readers), the shared Live badge under the name while live, and on the right "Starts <month day>" with "in …" for an upcoming event, or "Ends <month day>" with "… left" for a live one (local date, short countdown such as "3d 10h"). The header row SHALL link to `/legendary-events/:eventId`. The run is the run in progress, else the next run (run resolution per `legendary-event-run-resolution`), and is left out when the schedule can't place it. The card SHALL NOT offer a plan action or a link to a project targeting the event.
 
 #### Scenario: Between runs
 
-- **GIVEN** Lysander's run 1 started 2026-11-29 and run 2 starts 2026-12-13T00:00Z, and no project targets the event
+- **GIVEN** Lysander's run 1 started 2026-11-29 and run 2 starts 2026-12-13T00:00Z
 - **WHEN** Home renders at 2026-12-09T12:00Z
-- **THEN** the card shows Lysander with "Event 2 of 3", the start "Dec 13, 12:00 AM" (device time) and "starts in 3 days 12 hr", and "Plan this event" linking to `/legendary-events/astarLysander/plan/edit?from=home`
+- **THEN** the card shows Lysander "(2/3)" with "Starts December 13" and "in 3d 12h", and no "Plan this event" or project link
 
 #### Scenario: Live event wins
 
 - **GIVEN** Farsight's run is live and Uthar's next run starts tomorrow
 - **WHEN** Home renders
-- **THEN** the card shows Farsight, marked Live with "ends in …"
+- **THEN** the card shows Farsight, marked Live with "Ends <date>" and "… left"
 
 #### Scenario: Nothing announced
 
@@ -37,21 +37,18 @@ The card SHALL show the event whose run is live (catalog `lres`, lifecycle per `
 - **WHEN** Home renders
 - **THEN** the card says no Legendary Event is announced yet, and still links to the hub
 
-### Requirement: The card summarises the last sync
+### Requirement: The card shows synced progress before and during a run
 
-When the account's synced `lre-progress` has an entry for the event, the card SHALL show:
+Under its header the card SHALL show, from the account's synced `lre-progress` entry for the event:
 
-- the run's tokens, only while the run is live and the sync carries a token bucket: "current/max tokens", with "next in …" counted from the instant the chunk was synced (`nextTokenInSeconds`), "next token ready" once that instant has passed, and no timer when the bucket is full or the sync time is unknown;
-- the synced points;
-- the event unit's shards toward its next ascension step, as a bar with "To <step>" and "<shards> / <step size> shards" (the step and the shards counted as the event page's Reward outlook counts them: `nextAscensionStep` over the synced `currentShards` from the unit's next step, a roster that failed or never synced counting the unit as not owned); "Fully ascended" once every step is reached; nothing while the roster loads or without the event's reward ladder;
-- while the run is live, one row per lane: its name, its fully cleared battles ("N/18 cleared") and, for each objective in catalog order, its icon, "cleared/battles" and a bar (the same counts as the event page's lane summary), the objective's name and count in a tooltip and to screen readers. Between runs there are no lane rows, since the game resets lanes each run.
+- the event unit's shards toward its next ascension step, as a bar with "To <step>" and "<shards> / <step size> shards" (the step and the shards counted as the event page's Reward outlook counts them: `nextAscensionStep` over the synced `currentShards`, none without an entry, from the unit's next step, a roster that failed or never synced counting the unit as not owned); "Fully ascended" once every step is reached; nothing while the roster loads or without the event's reward ladder;
+- one row per lane, whether or not a run is live: a dot in the lane's colour (Alpha blue, Beta gold, Gamma red, as V1) and the lane's name, then for each objective in catalog order its icon, "cleared/battles" and a bar in the lane's colour (the same counts as the event page's lane summary), the objective's name and count in a tooltip and to screen readers. Without an entry every count is zero.
 
-Without an entry, a live event SHALL note that its run has no synced progress yet, and an upcoming event SHALL show nothing more. When the progress read fails the card SHALL say synced data is unavailable.
+When the progress read fails the card SHALL say synced data is unavailable and show neither shards nor lanes.
 
 Assumptions:
 
-- The next-token instant is the progress chunk's download time plus the synced `nextTokenInSeconds`; tokens are never computed locally.
-- Lane progress resets each run, while points, currency and shards carry over between runs.
+- Lane progress, points and shards carry over between runs, so the lanes show the same counts before a run starts as at the end of the previous one.
 
 #### Scenario: Shards toward the next star
 
@@ -59,26 +56,20 @@ Assumptions:
 - **WHEN** the card renders
 - **THEN** it shows "To 5 stars" and "150 / 180 shards" with the bar at 83%
 
-#### Scenario: Live run
+#### Scenario: Lanes before a run
 
-- **GIVEN** Lysander's run 2 is live, the sync shows 4/12 tokens with the next in 1,800 seconds, synced 10 minutes ago, and Alpha has Eviscerate cleared in battles 5 and 6 only
+- **GIVEN** Lysander's run 2 starts in 4 days and the sync has Alpha's Eviscerate cleared in battles 5 and 6 only
 - **WHEN** the card renders
-- **THEN** it shows "4/12 tokens, next in 20 min", the points, and an Alpha row whose Eviscerate shows "2/18"
-
-#### Scenario: Live run not synced yet
-
-- **GIVEN** Lysander's run is live and the account has no synced entry for it
-- **WHEN** the card renders
-- **THEN** it notes that the run has no synced progress yet
+- **THEN** it shows Alpha, Beta and Gamma rows, and Alpha's Eviscerate shows "2/18"
 
 #### Scenario: Phone width
 
-- **WHEN** the card is narrower than 24rem (a phone)
-- **THEN** each lane's name and cleared battles sit above its objectives, so the five objectives fit one line
+- **WHEN** a lane's objectives have less than 18rem beside its name (a phone)
+- **THEN** each objective's count sits under its icon, so the lane's name and its five objectives fit one line
 
 ### Requirement: Distinct loading and error states
 
-The card SHALL show skeletons in the shape of the event tile and its summary while the catalog or the progress read is pending, and an error message when the catalog read fails.
+The card SHALL show skeletons in the shape of its header and summary while the catalog or the progress read is pending, and an error message when the catalog read fails.
 
 #### Scenario: Loading
 

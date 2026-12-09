@@ -65,12 +65,6 @@ export type HomeEventRow =
       parameters: Readonly<Record<string, unknown>> | null
     })
   | (HomeEventRowBase & {
-      /** Only Home's Legendary Event card shows one; Right now and Upcoming events never list it. */
-      type: "legendaryEvent"
-      /** The event unit's snowprint id, also the event id. */
-      unitId: string
-    })
-  | (HomeEventRowBase & {
       type: "campaignEvent"
       /** The running campaign from the sync, for a live Campaign Event; the calendar names none. */
       campaignId: string | null

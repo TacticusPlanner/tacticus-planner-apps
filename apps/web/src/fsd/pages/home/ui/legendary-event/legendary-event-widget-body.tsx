@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next"
+import { Link } from "react-router"
 import { CircleCheck } from "lucide-react"
-import { legendaryEventResourceIcon } from "@workspace/game-catalog"
+import { characterIcon } from "@workspace/game-catalog"
+import type { UnitId } from "@workspace/game-domain"
 import { Progress } from "@workspace/ui/components/progress"
 import {
   Tooltip,
@@ -9,34 +11,36 @@ import {
 } from "@workspace/ui/components/tooltip"
 
 import { useObjectiveLabel } from "@/entities/legendary-event"
+import type { LegendaryEventLaneId } from "@/entities/legendary-event"
 import {
   dateTimeFormat,
   formatEventCountdown,
   useDateLocale,
   useNumberFormat,
 } from "@/shared/lib"
-import {
-  CountdownChip,
-  EntityIcon,
-  IconLine,
-  LiveBadge,
-  ObjectiveIcon,
-} from "@/shared/ui"
+import { EntityIcon, LiveBadge, ObjectiveIcon } from "@/shared/ui"
+import { useUnitName } from "@/shared/unit-name"
 
 import type {
   HomeLegendaryEventLane,
   HomeLegendaryEventShards,
-  HomeLegendaryEventSynced,
   HomeLegendaryEventViewModel,
 } from "../../model/legendary-event/home-legendary-event.view-model"
 import { useHomeLegendaryEvent } from "../../model/legendary-event/use-home-legendary-event"
-import { HomeEventTile } from "../events/home-event-tile"
-import { LegendaryEventPlanButton } from "../events/legendary-event-plan-button"
 import { LegendaryEventWidgetSkeleton } from "./legendary-event-widget-skeleton"
 
+type EventState = Extract<HomeLegendaryEventViewModel, { kind: "event" }>
+
+/** Each lane's colour (V1's track colours), for its dot and objective bars. */
+const LANE_DOT: Record<LegendaryEventLaneId, string> = {
+  alpha: "bg-(--lane-alpha)",
+  beta: "bg-(--lane-beta)",
+  gamma: "bg-(--lane-gamma)",
+}
+
 /** The Legendary Event card's body: reads the events, the synced progress and roster, and shows
- *  the event with its synced summary. Its own chunk (lazy from the card), so the lane and reward
- *  maths don't join Home's startup bundle. */
+ *  the event with its shards and lane progress. Its own chunk (lazy from the card), so the lane and
+ *  reward maths don't join Home's startup bundle. */
 export function LegendaryEventWidgetBody() {
   const state = useHomeLegendaryEvent()
   return <WidgetBody nowMs={state.nowMs} state={state} />
@@ -75,148 +79,109 @@ function WidgetBody({
 
   return (
     <div className="flex flex-col gap-4">
-      <HomeEventTile
-        action={<LegendaryEventPlanButton eventId={state.eventId} />}
-        data-testid="home-legendary-event-tile"
-        details={<EventTiming nowMs={nowMs} state={state} />}
-        row={state.row}
-      />
-      <SyncedSummary live={state.live} nowMs={nowMs} synced={state.synced} />
+      <EventHeader nowMs={nowMs} state={state} />
+      {state.synced.kind === "unavailable" ? (
+        <p
+          className="text-sm text-muted-foreground"
+          data-testid="home-legendary-event-synced-unavailable"
+        >
+          {t("home.legendary.syncedUnavailable")}
+        </p>
+      ) : (
+        <div
+          className="flex flex-col gap-4"
+          data-testid="home-legendary-event-synced"
+        >
+          {state.synced.shards ? (
+            <ShardsProgress shards={state.synced.shards} />
+          ) : null}
+          <Lanes lanes={state.synced.lanes} />
+        </div>
+      )}
     </div>
   )
 }
 
-/** The tile's second line: Live, the run, and when it ends (live) or starts (next). */
-function EventTiming({
-  state,
-  nowMs,
-}: {
-  state: Extract<HomeLegendaryEventViewModel, { kind: "event" }>
-  nowMs: number
-}) {
+/** V1's header: the unit's portrait, name and run, and on the right when the run starts (or, live,
+ *  ends) with its countdown. Links to the event page. */
+function EventHeader({ state, nowMs }: { state: EventState; nowMs: number }) {
   const { t, i18n } = useTranslation("common")
   const dateLocale = useDateLocale()
+  const unitName = useUnitName()
   const target = state.live ? state.endMs : state.startMs
-  const countdown = (narrow: boolean) =>
-    formatEventCountdown(target, nowMs, i18n.language, {
-      withHours: true,
-      narrow,
-    })
+  const date = dateTimeFormat(dateLocale, {
+    month: "long",
+    day: "numeric",
+  }).format(target)
+  const when = formatEventCountdown(target, nowMs, i18n.language, {
+    withHours: true,
+    narrow: true,
+  })
   return (
-    <>
-      {state.live ? (
-        <LiveBadge
-          data-testid="home-legendary-event-live"
-          label={t("nav.live")}
-        />
-      ) : null}
-      {state.run === null ? null : (
-        <span data-testid="home-legendary-event-run">
-          {t("home.events.run", { run: state.run })}
+    <div className="border-b pb-3">
+      <Link
+        className="-mx-2 -my-1 flex items-center justify-between gap-3 rounded-lg px-2 py-1 outline-none hover:bg-accent/50 focus-visible:ring-3 focus-visible:ring-ring/50"
+        data-testid="home-legendary-event-tile"
+        to={`/legendary-events/${state.eventId}`}
+      >
+        <span className="flex min-w-0 items-center gap-2.5">
+          <EntityIcon
+            alt=""
+            className="shrink-0 rounded-full ring-2 ring-(--event-family-heroes)"
+            size="portrait-sm"
+            src={characterIcon(state.eventId as UnitId)}
+          />
+          <span className="flex min-w-0 flex-col items-start gap-1">
+            <span className="flex min-w-0 items-baseline gap-1.5">
+              <span className="truncate font-medium">
+                {unitName("Character", state.eventId)}
+              </span>
+              {state.run === null ? null : (
+                <span
+                  className="shrink-0 text-sm text-muted-foreground"
+                  data-testid="home-legendary-event-run"
+                >
+                  <span aria-hidden="true">
+                    {t("home.legendary.runShort", { run: state.run })}
+                  </span>
+                  <span className="sr-only">
+                    {t("home.events.run", { run: state.run })}
+                  </span>
+                </span>
+              )}
+            </span>
+            {state.live ? (
+              <LiveBadge
+                data-testid="home-legendary-event-live"
+                label={t("nav.live")}
+              />
+            ) : null}
+          </span>
         </span>
-      )}
-      {state.live ? null : (
         <span
-          className="whitespace-nowrap"
-          data-testid="home-legendary-event-start"
+          className="flex shrink-0 flex-col items-end text-sm text-muted-foreground"
+          data-testid="home-legendary-event-when"
         >
-          {dateTimeFormat(dateLocale, {
-            month: "short",
-            day: "numeric",
-            hour: "numeric",
-            minute: "2-digit",
-          }).format(state.startMs)}
+          <span>
+            {t(
+              state.live ? "home.legendary.endsOn" : "home.legendary.startsOn",
+              {
+                date,
+              }
+            )}
+          </span>
+          <span className="text-xs tabular-nums">
+            {t(
+              state.live
+                ? "home.legendary.timeLeft"
+                : "home.legendary.startsIn",
+              {
+                when,
+              }
+            )}
+          </span>
         </span>
-      )}
-      <CountdownChip
-        srText={t(state.live ? "home.events.endsIn" : "home.events.startsIn", {
-          when: countdown(false),
-        })}
-        text={countdown(true)}
-      />
-    </>
-  )
-}
-
-/** What the last sync says about the event: tokens and points, shards toward the next star, and
- *  the live run's lanes. */
-function SyncedSummary({
-  synced,
-  live,
-  nowMs,
-}: {
-  synced: HomeLegendaryEventSynced
-  live: boolean
-  nowMs: number
-}) {
-  const { t, i18n } = useTranslation(["common", "legendaryEvents"])
-  const numbers = useNumberFormat()
-
-  if (synced.kind === "unavailable") {
-    return (
-      <p
-        className="text-sm text-muted-foreground"
-        data-testid="home-legendary-event-synced-unavailable"
-      >
-        {t("home.legendary.syncedUnavailable")}
-      </p>
-    )
-  }
-  if (synced.kind === "none") {
-    // Before a run there is nothing to sync yet; the plan action is the next step.
-    return live ? (
-      <p
-        className="text-sm text-muted-foreground"
-        data-testid="home-legendary-event-no-entry"
-      >
-        {t("home.legendary.noEntry")}
-      </p>
-    ) : null
-  }
-
-  const { tokens } = synced
-  const tokensText = tokens
-    ? t("legendaryEvents:tokens", { current: tokens.current, max: tokens.max })
-    : undefined
-
-  return (
-    <div
-      className="flex flex-col gap-4"
-      data-testid="home-legendary-event-synced"
-    >
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        {tokens && tokensText ? (
-          <IconLine
-            icon={legendaryEventResourceIcon("tokens")}
-            testId="home-legendary-event-tokens"
-          >
-            {tokens.nextMs === null
-              ? tokensText
-              : tokens.nextMs <= nowMs
-                ? t("legendaryEvents:runStatus.tokensDue", {
-                    tokens: tokensText,
-                  })
-                : t("legendaryEvents:runStatus.tokensNext", {
-                    tokens: tokensText,
-                    when: formatEventCountdown(
-                      tokens.nextMs,
-                      nowMs,
-                      i18n.language
-                    ),
-                  })}
-          </IconLine>
-        ) : null}
-        <IconLine
-          icon={legendaryEventResourceIcon("points")}
-          testId="home-legendary-event-points"
-        >
-          {t("legendaryEvents:points", {
-            points: numbers.format(synced.points),
-          })}
-        </IconLine>
-      </ul>
-      {synced.shards ? <ShardsProgress shards={synced.shards} /> : null}
-      {synced.lanes ? <Lanes lanes={synced.lanes} /> : null}
+      </Link>
     </div>
   )
 }
@@ -229,7 +194,7 @@ function ShardsProgress({ shards }: { shards: HomeLegendaryEventShards }) {
   if (shards.kind === "fullyAscended") {
     return (
       <p
-        className="flex items-center gap-1.5 text-sm"
+        className="flex items-center gap-1.5 text-sm text-muted-foreground"
         data-testid="home-legendary-event-ascended"
       >
         <CircleCheck
@@ -256,26 +221,15 @@ function ShardsProgress({ shards }: { shards: HomeLegendaryEventShards }) {
       data-step={shards.step}
       data-testid="home-legendary-event-shards"
     >
-      <p className="flex items-center justify-between gap-2 text-sm">
-        <span className="flex min-w-0 items-center gap-1.5">
-          <EntityIcon
-            alt=""
-            className="shrink-0"
-            size="icon"
-            src={legendaryEventResourceIcon("shards")}
-          />
-          <span className="truncate">
-            {t("home.legendary.toStep", { step })}
-          </span>
-        </span>
-        <span className="shrink-0 text-muted-foreground tabular-nums">
-          {text}
-        </span>
+      <p className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
+        <span className="truncate">{t("home.legendary.toStep", { step })}</span>
+        <span className="shrink-0 tabular-nums">{text}</span>
       </p>
       <Progress
         aria-label={t("home.legendary.shardsLabel", { step })}
         aria-valuetext={text}
-        indicatorClassName="bg-(--event-legendary)"
+        className="h-2.5"
+        indicatorClassName="bg-foreground/50"
         max={100}
         value={percent}
       />
@@ -283,39 +237,29 @@ function ShardsProgress({ shards }: { shards: HomeLegendaryEventShards }) {
   )
 }
 
-/** The live run's lanes: name, each objective's cleared battles, and fully cleared battles. */
+/** Every lane (V1's layout): a coloured dot and the lane's name, then each objective's icon,
+ *  "cleared / battles" and a bar in the lane's colour. */
 function Lanes({ lanes }: { lanes: readonly HomeLegendaryEventLane[] }) {
   const { t } = useTranslation(["common", "legendaryEvents"])
-  const numbers = useNumberFormat()
   return (
     <ul
       aria-label={t("home.legendary.lanes")}
-      className="@container flex flex-col divide-y"
+      className="flex flex-col gap-3"
       data-testid="home-legendary-event-lanes"
     >
       {lanes.map((lane) => (
         <li
-          className="flex min-w-0 flex-col gap-1.5 py-2 first:pt-0 last:pb-0 @sm:flex-row @sm:items-center @sm:gap-3"
+          className="flex min-w-0 items-center gap-2"
           data-lane={lane.laneId}
           data-testid="home-legendary-event-lane"
           key={lane.laneId}
         >
-          {/* The lane and its fully cleared battles, then one column per objective (V1's layout).
-              Where the card is narrow (a phone) the lane's name sits above its objectives, so its
-              five objectives still fit one line. */}
-          <span className="flex shrink-0 items-baseline gap-2 @sm:w-20 @sm:flex-col @sm:items-start @sm:gap-0">
-            <span className="text-sm font-medium">
-              {t(`legendaryEvents:lanes.${lane.laneId}`)}
-            </span>
+          <span className="flex w-16 shrink-0 items-center gap-1.5 text-sm text-muted-foreground">
             <span
-              className="text-xs whitespace-nowrap text-muted-foreground tabular-nums"
-              data-testid="home-legendary-event-lane-battles"
-            >
-              {t("legendaryEvents:laneSummary.battles", {
-                cleared: numbers.format(lane.completeBattles),
-                total: numbers.format(lane.battleCount),
-              })}
-            </span>
+              aria-hidden="true"
+              className={`size-2 shrink-0 rounded-full ${LANE_DOT[lane.laneId]}`}
+            />
+            {t(`legendaryEvents:lanes.${lane.laneId}`)}
           </span>
           <LaneObjectives lane={lane} />
         </li>
@@ -324,55 +268,59 @@ function Lanes({ lanes }: { lanes: readonly HomeLegendaryEventLane[] }) {
   )
 }
 
-/** One cleared-count indicator per objective: its icon, "cleared / battles" and a bar, as in the
- *  event page's lane summary. */
+/** One cleared-count indicator per objective. Where the row is narrow (a phone) the count sits
+ *  under the icon, so all five still fit beside the lane's name. */
 function LaneObjectives({ lane }: { lane: HomeLegendaryEventLane }) {
   const { t } = useTranslation(["common", "legendaryEvents"])
   const objectiveLabel = useObjectiveLabel()
   const numbers = useNumberFormat()
   const total = lane.battleCount
   return (
-    <span
-      aria-label={t("legendaryEvents:laneSummary.objectives")}
-      className="flex min-w-0 flex-1 flex-wrap justify-between gap-x-2 gap-y-1"
-      role="list"
-    >
-      {lane.objectives.map(({ objective, cleared }) => {
-        const { label, icon } = objectiveLabel(objective)
-        const text = t("legendaryEvents:laneSummary.objectiveCleared", {
-          objective: label,
-          cleared: numbers.format(cleared),
-          total: numbers.format(total),
-        })
-        return (
-          <Tooltip key={objective.index}>
-            <TooltipTrigger asChild>
-              <span
-                className="flex flex-col gap-1 text-xs text-muted-foreground"
-                data-objective={objective.index}
-                data-testid="home-legendary-event-objective"
-                role="listitem"
-              >
-                <span className="flex items-center gap-1">
-                  <ObjectiveIcon icon={icon} />
-                  <span className="sr-only">{text}</span>
-                  <span aria-hidden="true" className="tabular-nums">
-                    {numbers.format(cleared)}/{numbers.format(total)}
+    <span className="@container min-w-0 flex-1">
+      <span
+        aria-label={t("legendaryEvents:laneSummary.objectives")}
+        className="flex justify-between gap-1.5"
+        role="list"
+      >
+        {lane.objectives.map(({ objective, cleared }) => {
+          const { label, icon } = objectiveLabel(objective)
+          const text = t("legendaryEvents:laneSummary.objectiveCleared", {
+            objective: label,
+            cleared: numbers.format(cleared),
+            total: numbers.format(total),
+          })
+          return (
+            <Tooltip key={objective.index}>
+              <TooltipTrigger asChild>
+                <span
+                  className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-muted-foreground"
+                  data-objective={objective.index}
+                  data-testid="home-legendary-event-objective"
+                  role="listitem"
+                >
+                  <span className="flex flex-col items-center gap-0.5 @2xs:flex-row @2xs:gap-1">
+                    <ObjectiveIcon icon={icon} />
+                    <span className="sr-only">{text}</span>
+                    <span aria-hidden="true" className="tabular-nums">
+                      {numbers.format(cleared)}/{numbers.format(total)}
+                    </span>
                   </span>
+                  <Progress
+                    aria-hidden="true"
+                    className="h-1.5 w-full"
+                    indicatorClassName={LANE_DOT[lane.laneId]}
+                    max={100}
+                    value={
+                      total > 0 ? Math.min(100, (cleared / total) * 100) : 0
+                    }
+                  />
                 </span>
-                <Progress
-                  aria-hidden="true"
-                  className="h-1 w-full"
-                  indicatorClassName="bg-(--event-legendary)"
-                  max={100}
-                  value={total > 0 ? Math.min(100, (cleared / total) * 100) : 0}
-                />
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>{text}</TooltipContent>
-          </Tooltip>
-        )
-      })}
+              </TooltipTrigger>
+              <TooltipContent>{text}</TooltipContent>
+            </Tooltip>
+          )
+        })}
+      </span>
     </span>
   )
 }

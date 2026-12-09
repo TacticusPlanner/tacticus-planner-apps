@@ -81,8 +81,10 @@ describe("common namespace locale parity", () => {
         "loading",
         "error",
         "none",
+        "startsOn",
+        "endsOn",
+        "timeLeft",
         "syncedUnavailable",
-        "noEntry",
         "fullyAscended",
         "toStep",
         "shards",
@@ -94,6 +96,11 @@ describe("common namespace locale parity", () => {
       expect(locale.home.events.endsIn).toContain("{{when}}")
       expect(locale.home.events.startsIn).toContain("{{when}}")
       expect(locale.home.events.sourceFailed).toContain("{{type}}")
+      expect(locale.home.legendary.startsOn).toContain("{{date}}")
+      expect(locale.home.legendary.endsOn).toContain("{{date}}")
+      expect(locale.home.legendary.startsIn).toContain("{{when}}")
+      expect(locale.home.legendary.timeLeft).toContain("{{when}}")
+      expect(locale.home.legendary.runShort).toContain("{{run}}")
       expect(locale.home.legendary.toStep).toContain("{{step}}")
       expect(locale.home.legendary.shards).toContain("{{shards}}")
       expect(locale.home.legendary.shards).toContain("{{total}}")

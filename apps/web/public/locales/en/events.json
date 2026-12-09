@@ -129,7 +129,7 @@
         },
         "legendaryEvent": {
           "title": "Legendary Event",
-          "content": "The live Legendary Event, else the next one: your tokens, points, shards toward the next star and each lane's cleared objectives, with a button to its project or plan."
+          "content": "The live Legendary Event, else the next one: when it starts or ends, your shards toward the next star and each lane's cleared objectives. Tap it to open the event."
         },
         "upcoming": {
           "title": "Upcoming events",

@@ -129,7 +129,7 @@
         },
         "legendaryEvent": {
           "title": "Legendäres Event",
-          "content": "Das laufende Legendäre Event, sonst das nächste: deine Token, Punkte, Splitter bis zum nächsten Stern und die erfüllten Ziele jeder Bahn, mit einer Schaltfläche zu seinem Projekt oder Plan."
+          "content": "Das laufende Legendäre Event, sonst das nächste: wann es beginnt oder endet, deine Splitter bis zum nächsten Stern und die erfüllten Ziele jeder Bahn. Tippe darauf, um das Event zu öffnen."
         },
         "upcoming": {
           "title": "Kommende Events",

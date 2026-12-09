@@ -67,7 +67,6 @@ const build = (
     events: ready([lysander]),
     progress: ready([lysanderEntry()]),
     roster: ready([]),
-    progressObservedAtMs: null,
     nowMs: NOW,
     ...overrides,
   })
@@ -113,7 +112,7 @@ describe("buildHomeLegendaryEventViewModel", () => {
     )
   })
 
-  it("shows the next run between runs with points and shards, but no tokens or lanes", () => {
+  it("shows the next run between runs with its lanes' synced progress", () => {
     const viewModel = build({})
     expect(viewModel).toMatchObject({
       kind: "event",
@@ -121,14 +120,20 @@ describe("buildHomeLegendaryEventViewModel", () => {
       live: false,
       run: 2,
       startMs: Date.parse("2026-12-13T00:00:00Z"),
-      row: { destination: "/legendary-events/astarLysander", live: false },
-      synced: {
-        kind: "entry",
-        tokens: null,
-        points: 12_531,
-        lanes: null,
-      },
+      synced: { kind: "ready" },
     })
+    if (viewModel.kind !== "event" || viewModel.synced.kind !== "ready") {
+      throw new Error("expected a synced event")
+    }
+    // Progress carries over between runs, so the lanes show before run 2 starts.
+    expect(viewModel.synced.lanes.map(({ laneId }) => laneId)).toEqual([
+      "alpha",
+      "beta",
+      "gamma",
+    ])
+    expect(
+      viewModel.synced.lanes[0]?.objectives.map(({ cleared }) => cleared)
+    ).toEqual([2, 8, 0, 8, 13])
   })
 
   it("counts shards toward the unit's next star from its synced progression", () => {
@@ -155,24 +160,15 @@ describe("buildHomeLegendaryEventViewModel", () => {
     })
   })
 
-  it("adds the live run's tokens, with the next token anchored to the sync, and each lane", () => {
-    const observedAt = DURING_RUN_2 - 10 * 60_000
-    const viewModel = build({
-      nowMs: DURING_RUN_2,
-      progressObservedAtMs: observedAt,
-    })
-    if (viewModel.kind !== "event" || viewModel.synced.kind !== "entry") {
+  it("shows each lane of the live run", () => {
+    const viewModel = build({ nowMs: DURING_RUN_2 })
+    if (viewModel.kind !== "event" || viewModel.synced.kind !== "ready") {
       throw new Error("expected a synced event")
     }
     expect(viewModel.live).toBe(true)
     expect(viewModel.run).toBe(2)
     expect(viewModel.endMs).toBe(Date.parse("2026-12-13T00:00:00Z") + 7 * DAY)
-    expect(viewModel.synced.tokens).toEqual({
-      current: 4,
-      max: 12,
-      nextMs: observedAt + 1_800_000,
-    })
-    const [alpha, beta] = viewModel.synced.lanes ?? []
+    const [alpha, beta] = viewModel.synced.lanes
     // Alpha: 13 battles with defeat-all, No Resilient, and 1 to 4 objectives each; none complete.
     expect(alpha).toMatchObject({
       laneId: "alpha",
@@ -186,34 +182,19 @@ describe("buildHomeLegendaryEventViewModel", () => {
     expect(beta?.objectives.every(({ cleared }) => cleared === 0)).toBe(true)
   })
 
-  it("has no next token when the bucket is full or the sync time is unknown", () => {
-    const full = build({
-      nowMs: DURING_RUN_2,
-      progressObservedAtMs: DURING_RUN_2,
-      progress: ready([
-        lysanderEntry({
-          currentEventTokens: {
-            current: 12,
-            max: 12,
-            nextTokenInSeconds: 0,
-            regenDelayInSeconds: 3600,
-          },
-        }),
-      ]),
-    })
-    expect(full).toMatchObject({
-      synced: { tokens: { current: 12, max: 12, nextMs: null } },
-    })
-    expect(build({ nowMs: DURING_RUN_2 })).toMatchObject({
-      synced: { tokens: { nextMs: null } },
-    })
-  })
-
-  it("tells a missing entry apart from a failed progress read", () => {
-    expect(build({ progress: ready([]) })).toMatchObject({
-      kind: "event",
-      synced: { kind: "none" },
-    })
+  it("shows empty lanes without an entry, and nothing synced when the read fails", () => {
+    const empty = build({ progress: ready([]) })
+    if (empty.kind !== "event" || empty.synced.kind !== "ready") {
+      throw new Error("expected a synced event")
+    }
+    expect(empty.synced.lanes).toHaveLength(3)
+    expect(
+      empty.synced.lanes.every(({ objectives }) =>
+        objectives.every(({ cleared }) => cleared === 0)
+      )
+    ).toBe(true)
+    // No entry yet: no shards held toward unlocking Lysander.
+    expect(empty.synced.shards).toMatchObject({ step: "unlock", shards: 0 })
     expect(build({ progress: failed })).toMatchObject({
       kind: "event",
       synced: { kind: "unavailable" },
