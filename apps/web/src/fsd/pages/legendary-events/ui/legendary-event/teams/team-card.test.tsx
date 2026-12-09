@@ -628,13 +628,18 @@ describe("TeamCard", () => {
 
   it("shows a stored objective the members don't meet as not covered (feedback Dec 9)", () => {
     renderCard(team({ objectiveIndexes: [0, 2] }))
+    // Objective 2 (No Resilient) is stored, but Beth is Resilient: the members don't meet it.
     expect(screen.getAllByTestId("team-card-objective")).toHaveLength(1)
-    const uncovered = screen.getByTestId("team-card-uncovered")
-    const [, third] = teamLane.unitsRestrictions.toSorted(
-      (a, b) => a.index - b.index
+    expect(screen.getByTestId("team-card-uncovered")).toHaveTextContent(
+      "No Resilient"
     )
-    expect(third).toBeDefined()
-    expect(uncovered.textContent).not.toBe("")
+    expect(
+      screen
+        .getAllByTestId("team-card-objective-slot")
+        .some((slot) =>
+          slot.textContent.includes("No Resilient: no team member covers it")
+        )
+    ).toBe(true)
   })
 
   it("shows every lane objective in the coverage strip, faint where the team does not cover it", () => {
@@ -702,6 +707,15 @@ describe("TeamCard", () => {
     expect(members.className).toContain("grid-cols-[repeat(5,minmax(0,8rem))]")
     for (const chip of within(members).getAllByTestId("event-board-unit"))
       expect(chip).toHaveAttribute("data-layout", "card")
+  })
+
+  it("keeps the reserve in the sixth column on a partial team", () => {
+    // Three members and the reserve: the reserve sits under other teams' reserves, not 4th.
+    renderCard(team())
+    const reserve = screen
+      .getAllByTestId("team-card-member")
+      .find((member) => member.dataset.reserve === "true")
+    expect(reserve).toHaveClass("col-start-6")
   })
 
   describe("Team power (spec: legendary-event-teams)", () => {

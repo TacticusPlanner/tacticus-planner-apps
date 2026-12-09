@@ -694,7 +694,6 @@ function UnitTable({
       >
         {collapsed ? (
           <Button
-            data-testid="event-board-expand"
             onClick={() => {
               onToggleCollapsed()
               setShowAll(false)
@@ -710,7 +709,6 @@ function UnitTable({
           <>
             {longest > SHOWN ? (
               <Button
-                data-testid="event-board-show-all"
                 onClick={() => setShowAll(!showAll)}
                 size="sm"
                 type="button"
@@ -727,7 +725,6 @@ function UnitTable({
               </Button>
             ) : null}
             <Button
-              data-testid="event-board-collapse"
               onClick={onToggleCollapsed}
               size="sm"
               type="button"

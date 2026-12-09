@@ -42,7 +42,8 @@ type SortableCard = Pick<
  * - `points`: the most points left within its depth first.
  * - `depth`: the furthest battle first.
  * - `objectives`: the most covered objectives (stored and met) first.
- * - `weakest`: the teams close to the next battle first, then the shortest depth.
+ * - `weakest`: the teams that can't clear battle 1 first, then those close to the next battle,
+ *   then the shortest depth.
  */
 export function sortTeamCards<T extends SortableCard>(
   cards: readonly T[],
@@ -61,6 +62,9 @@ export function sortTeamCards<T extends SortableCard>(
       case "objectives":
         return -card.coverage.filter((entry) => entry.derived).length
       case "weakest": {
+        // A team that can't clear battle 1 is the weakest of all; then the ones close to their
+        // next battle; then the shortest depth (no depth yet last).
+        if (card.displayedDepth === 0) return -1
         const close = teamDepthBar(card, battleCount).tone === "close"
         const depth = card.displayedDepth ?? battleCount + 1
         return (close ? 0 : battleCount + 2) + depth

@@ -567,11 +567,11 @@ describe("ProgressSection marks", () => {
     expect(flying()).toHaveTextContent("Flying: not cleared, marked Stop here")
     expect(flying().tagName).toBe("SPAN")
 
-    await user.click(screen.getByTestId("progress-edit-open"))
-    const dialog = await screen.findByTestId("progress-mode-dialog")
+    await user.click(screen.getByRole("button", { name: "Edit marks" }))
+    const dialog = await screen.findByRole("dialog", { name: "Edit marks" })
     expect(flying(dialog).tagName).toBe("BUTTON")
-    await user.click(within(dialog).getByTestId("progress-mode-done"))
-    expect(screen.queryByTestId("progress-mode-dialog")).toBeNull()
+    await user.click(within(dialog).getByRole("button", { name: "Done" }))
+    expect(screen.queryByRole("dialog")).toBeNull()
   })
 
   it("makes the battle number of an incomplete mobile row its 40px row action", async () => {
@@ -579,10 +579,10 @@ describe("ProgressSection marks", () => {
     const writes = renderMarked(markedEntry, { layout: "rows" })
     // Marks stay off on mobile until Edit marks is on, so scrolling past the rows edits nothing.
     expect(screen.queryByRole("button", { name: "Mark battle 9" })).toBeNull()
-    await user.click(screen.getByTestId("progress-edit-open"))
+    await user.click(screen.getByRole("button", { name: "Edit marks" }))
     const rows = rowsIn(
       "alpha",
-      await screen.findByTestId("progress-mode-dialog")
+      await screen.findByRole("dialog", { name: "Edit marks" })
     )
     const action = within(rows[8]!).getByRole("button", {
       name: "Mark battle 9",

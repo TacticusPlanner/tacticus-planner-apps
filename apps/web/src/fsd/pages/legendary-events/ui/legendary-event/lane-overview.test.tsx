@@ -103,7 +103,9 @@ describe("LaneOverviewFigures", () => {
       />,
       { wrapper: i18nWrapper(i18n) }
     )
-    const link = screen.getByTestId("legendary-event-lane-battles")
+    const link = screen.getByRole("button", {
+      name: "Alpha: open the battle info for its 18 battles",
+    })
     expect(link).toHaveTextContent("18 battles")
     await userEvent.setup().click(link)
     expect(onViewBattles).toHaveBeenCalledOnce()

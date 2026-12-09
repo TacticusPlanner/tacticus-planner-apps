@@ -381,10 +381,14 @@ describe("TeamsSection", () => {
     const user = userEvent.setup()
     await user.click(sort)
     await user.click(await screen.findByRole("option", { name: "Most points" }))
-    expect(screen.getByTestId("team-sort")).toHaveTextContent("Most points")
+    expect(screen.getByRole("combobox", { name: "Sort" })).toHaveTextContent(
+      "Most points"
+    )
     cleanup()
     renderSection(ready())
-    expect(screen.getByTestId("team-sort")).toHaveTextContent("Most points")
+    expect(screen.getByRole("combobox", { name: "Sort" })).toHaveTextContent(
+      "Most points"
+    )
     writePreference(TEAMS_SORT, undefined)
   })
 

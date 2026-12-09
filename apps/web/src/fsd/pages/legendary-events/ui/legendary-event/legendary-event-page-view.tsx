@@ -202,7 +202,6 @@ function LegendaryEventPageBody({
               actions={
                 // The notes also head the Plan tab, where they are planned (feedback Dec 9).
                 <Button
-                  data-testid="legendary-event-notes-go-to-plan"
                   onClick={() => props.onSelectTab("plan")}
                   type="button"
                   variant="outline"

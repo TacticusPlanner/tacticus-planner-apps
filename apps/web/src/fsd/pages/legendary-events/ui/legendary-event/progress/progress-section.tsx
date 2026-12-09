@@ -84,7 +84,13 @@ export function ProgressSection({
   const whatIfSwitchId = useId()
   const [whatIfOn, setWhatIfOn] = useState(false)
   // Phones: the full-screen mode open over the read-only grid, if any.
-  const [dialog, setDialog] = useState<"whatIf" | "marks" | null>(null)
+  // The mode outlives the open state, so the sheet keeps its title and content while it slides out.
+  const [mode, setMode] = useState<"whatIf" | "marks">("whatIf")
+  const [open, setOpen] = useState(false)
+  const openSheet = (next: "whatIf" | "marks") => {
+    setMode(next)
+    setOpen(true)
+  }
   const phone = layout === "rows"
   const whatIfShown = whatIf !== undefined && whatIfOn && !phone
   const editable = marks?.editable === true && !whatIfShown
@@ -94,8 +100,14 @@ export function ProgressSection({
     if (!on) whatIf?.onReset()
   }
   const closeDialog = () => {
-    if (dialog === "whatIf") whatIf?.onReset()
-    setDialog(null)
+    if (mode === "whatIf") whatIf?.onReset()
+    setOpen(false)
+  }
+  // Leaving the phone layout (a tablet turning) unmounts the sheet: What if carries on with the
+  // desktop switch on, so its ticks stay in view rather than hidden until it is next turned on.
+  if (open && !phone) {
+    setOpen(false)
+    if (mode === "whatIf") setWhatIfOn(true)
   }
   return (
     <section
@@ -125,8 +137,7 @@ export function ProgressSection({
           <div className="flex flex-wrap items-center gap-2">
             {whatIf ? (
               <Button
-                data-testid="progress-what-if-open"
-                onClick={() => setDialog("whatIf")}
+                onClick={() => openSheet("whatIf")}
                 size="sm"
                 type="button"
                 variant="outline"
@@ -137,8 +148,7 @@ export function ProgressSection({
             ) : null}
             {marks?.editable ? (
               <Button
-                data-testid="progress-edit-open"
-                onClick={() => setDialog("marks")}
+                onClick={() => openSheet("marks")}
                 size="sm"
                 type="button"
                 variant="outline"
@@ -207,20 +217,17 @@ export function ProgressSection({
           sheet rather than closing it (and keeping the ticks) or reopening it later. */}
       {phone ? (
         <ResponsiveDialog
-          data-testid="progress-mode-dialog"
           onOpenChange={(open) => {
             if (!open) closeDialog()
           }}
-          open={dialog !== null}
+          open={open}
         >
           <ResponsiveDialogHeader>
             <ResponsiveDialogTitle>
-              {dialog === "whatIf"
-                ? t("whatIf.toggle")
-                : t("progress.editMarks")}
+              {mode === "whatIf" ? t("whatIf.toggle") : t("progress.editMarks")}
             </ResponsiveDialogTitle>
             <ResponsiveDialogDescription>
-              {dialog === "whatIf"
+              {mode === "whatIf"
                 ? t("whatIf.dialogHint")
                 : t("progress.editMarksHint")}
             </ResponsiveDialogDescription>
@@ -239,26 +246,22 @@ export function ProgressSection({
                     key={laneId}
                     laneId={laneId}
                     layout={layout}
-                    editing={dialog === "marks"}
-                    marks={dialog === "marks" ? marks : undefined}
+                    editing={mode === "marks"}
+                    marks={mode === "marks" ? marks : undefined}
                     progress={progressGrid.lanes[laneId]}
                     whatIf={
-                      dialog === "whatIf" && whatIf
+                      mode === "whatIf" && whatIf
                         ? laneWhatIf(whatIf, laneId)
                         : undefined
                     }
                   />
                 ))}
-            {dialog === "whatIf" && whatIf ? (
+            {mode === "whatIf" && whatIf ? (
               <WhatIfPanel placement="dialog" whatIf={whatIf} />
             ) : null}
           </ResponsiveDialogBody>
           <ResponsiveDialogFooter>
-            <Button
-              data-testid="progress-mode-done"
-              onClick={closeDialog}
-              type="button"
-            >
+            <Button onClick={closeDialog} type="button">
               {t("progress.done")}
             </Button>
           </ResponsiveDialogFooter>

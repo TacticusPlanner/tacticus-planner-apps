@@ -81,6 +81,18 @@ describe("sortTeamCards", () => {
       "a",
     ])
   })
+
+  it("puts a team that can't clear battle 1 before a team close to its next battle", () => {
+    const close = card("close", {
+      displayedDepth: 17,
+      expectedBattleClears: null,
+      estimate: { shortfallToNextPct: 3 } as Card["estimate"],
+    })
+    const none = card("none", { displayedDepth: 0, sortOrder: 1 })
+    expect(ids(sortTeamCards([close, none], "weakest", undefined, 18))).toEqual(
+      ["none", "close"]
+    )
+  })
 })
 
 describe("parseTeamSort", () => {

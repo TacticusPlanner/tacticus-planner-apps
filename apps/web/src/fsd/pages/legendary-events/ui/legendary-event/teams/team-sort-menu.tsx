@@ -35,21 +35,12 @@ export function TeamSortMenu({
         }}
         value={value}
       >
-        <SelectTrigger
-          aria-labelledby={labelId}
-          className="min-w-36"
-          data-testid="team-sort"
-          size="sm"
-        >
+        <SelectTrigger aria-labelledby={labelId} className="min-w-36" size="sm">
           <SelectValue />
         </SelectTrigger>
         <SelectContent position="popper">
           {TEAM_SORTS.map((sort) => (
-            <SelectItem
-              data-testid={`team-sort-${sort}`}
-              key={sort}
-              value={sort}
-            >
+            <SelectItem key={sort} value={sort}>
               {t(`teams.sort.options.${sort}`)}
             </SelectItem>
           ))}

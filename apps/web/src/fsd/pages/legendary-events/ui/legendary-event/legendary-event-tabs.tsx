@@ -197,11 +197,7 @@ export function LaneSelector({
             </ToggleGroupItem>
           ))}
           {all ? (
-            <ToggleGroupItem
-              className="flex-1 px-3"
-              data-testid="legendary-event-lane-pick-all"
-              value={ALL}
-            >
+            <ToggleGroupItem className="flex-1 px-3" value={ALL}>
               {t("tabs.allLanes")}
             </ToggleGroupItem>
           ) : null}

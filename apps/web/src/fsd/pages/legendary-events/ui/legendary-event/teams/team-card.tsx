@@ -625,7 +625,11 @@ function MemberPortrait({
 }) {
   return (
     <li
-      className="flex min-w-0 flex-col items-center"
+      // The reserve keeps the sixth column on a partial team too, so teams scan down by position.
+      className={cn(
+        "flex min-w-0 flex-col items-center",
+        reserveLabel && "col-start-6"
+      )}
       data-reserve={reserveLabel ? "true" : undefined}
       data-testid="team-card-member"
       data-unit={member.unitId}
