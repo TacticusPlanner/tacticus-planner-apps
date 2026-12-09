@@ -88,8 +88,14 @@ const lane = (laneId: LegendaryEventLaneId) =>
     .getAllByTestId("progress-lane")
     .find((element) => element.dataset.lane === laneId)!
 /** A lane's rows in battle order (cleared battles render below the open ones). */
-const rowsIn = (laneId: LegendaryEventLaneId) =>
-  within(lane(laneId))
+const rowsIn = (laneId: LegendaryEventLaneId, scope?: HTMLElement) =>
+  within(
+    scope
+      ? within(scope)
+          .getAllByTestId("progress-lane")
+          .find((element) => element.dataset.lane === laneId)!
+      : lane(laneId)
+  )
     .getAllByTestId("progress-row")
     .toSorted((a, b) => Number(a.dataset.battle) - Number(b.dataset.battle))
 const clearedFlags = (row: HTMLElement) =>
@@ -547,22 +553,25 @@ describe("ProgressSection marks", () => {
     ).toBeNull()
   })
 
-  it("shows saved marks read-only on mobile until Edit marks is on", async () => {
+  it("shows saved marks read-only on mobile; Edit marks opens them full screen", async () => {
     const user = userEvent.setup()
     renderMarked(markedEntry, {
       layout: "rows",
       initial: [annotation(6, 3, "stopHere")],
     })
-    const flying = () =>
-      within(rowsIn("alpha")[6]!)
+    const flying = (scope?: HTMLElement) =>
+      within(rowsIn("alpha", scope)[6]!)
         .getAllByTestId("progress-cell")
         .find((cell) => cell.dataset.mark === "stopHere")!
 
     expect(flying()).toHaveTextContent("Flying: not cleared, marked Stop here")
     expect(flying().tagName).toBe("SPAN")
 
-    await user.click(screen.getByTestId("progress-edit-toggle"))
-    expect(flying().tagName).toBe("BUTTON")
+    await user.click(screen.getByTestId("progress-edit-open"))
+    const dialog = await screen.findByTestId("progress-mode-dialog")
+    expect(flying(dialog).tagName).toBe("BUTTON")
+    await user.click(within(dialog).getByTestId("progress-mode-done"))
+    expect(screen.queryByTestId("progress-mode-dialog")).toBeNull()
   })
 
   it("makes the battle number of an incomplete mobile row its 40px row action", async () => {
@@ -570,8 +579,11 @@ describe("ProgressSection marks", () => {
     const writes = renderMarked(markedEntry, { layout: "rows" })
     // Marks stay off on mobile until Edit marks is on, so scrolling past the rows edits nothing.
     expect(screen.queryByRole("button", { name: "Mark battle 9" })).toBeNull()
-    await user.click(screen.getByTestId("progress-edit-toggle"))
-    const rows = rowsIn("alpha")
+    await user.click(screen.getByTestId("progress-edit-open"))
+    const rows = rowsIn(
+      "alpha",
+      await screen.findByTestId("progress-mode-dialog")
+    )
     const action = within(rows[8]!).getByRole("button", {
       name: "Mark battle 9",
     })

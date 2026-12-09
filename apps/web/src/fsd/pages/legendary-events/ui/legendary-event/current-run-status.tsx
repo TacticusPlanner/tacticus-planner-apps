@@ -34,6 +34,12 @@ import type { RunStatusViewModel } from "../../model/legendary-event/legendary-e
 import { CurrencyIcon, StepIcon } from "./run-status-icons"
 import { useResourceIconComponents } from "./use-resource-icon-components"
 
+/** The tiles the card shows (feedback Dec 9): chests and currency are left out. */
+const TILE_ROWS: ReadonlySet<RunStatusRow["key"]> = new Set([
+  "points",
+  "shards",
+])
+
 const ROW_ICON: Record<RunStatusRow["key"], LegendaryEventResource | null> = {
   points: "points",
   currency: null,
@@ -42,9 +48,9 @@ const ROW_ICON: Record<RunStatusRow["key"], LegendaryEventResource | null> = {
 }
 
 /**
- * The run tab's Run status (spec: Run status on the run tab): the synced values and the end-of-run
- * forecast in one Now / End of run table, the next points milestone, and one line for the next
- * character step, so each fact shows once. The Reward outlook stays on Overview.
+ * The run tab's Run status (spec: Run status on the run tab): points and shards as two tiles, each
+ * with its synced number and its end-of-run forecast, the next points milestone, and one line for
+ * the next character step (Oh So Close as an amber callout), so each fact shows once. The Reward outlook stays on Overview.
  * Before the event has a team (`planned` false) there is no forecast to show: the table keeps only
  * Now and one line asks for a plan (LE audit 2, E1), linking to the wizard when `planHref` is set.
  * Resources show as the game's icons, and each End of run cell is one number and its gain; what the
@@ -111,6 +117,7 @@ export function CurrentRunStatus({
     view.milestoneGap.run === model.endRun?.run
       ? view.milestoneGap
       : null
+  const tiles = model.rows.filter((row) => TILE_ROWS.has(row.key))
   const goalRows = model.rows.flatMap((row) => {
     const value = goalsEnd(row.key)
     return value === null ? [] : [{ key: row.key, value }]
@@ -168,74 +175,61 @@ export function CurrentRunStatus({
       {/* On a wide card the table and the milestone / goal lines sit side by side rather than the
           table filling a third of the width (LE audit 2, E3; LE audit 3, O2). */}
       <div className="grid min-w-0 gap-3 lg:grid-cols-2 lg:items-start lg:gap-6">
-        <table
-          className="w-full max-w-md text-sm"
+        {/* Two tiles, points and shards, each with its number now and at the end of the run
+            (feedback Dec 9: chests and currency left the card; the run's currency is in the
+            "i"). */}
+        <div
+          className="flex min-w-0 flex-col gap-1"
           data-testid="run-status-table"
         >
-          <thead>
-            <tr className="text-xs text-muted-foreground">
-              <th className="pb-1 text-left font-normal">
-                <span className="sr-only">
-                  {t("runStatus.current.resource")}
-                </span>
-              </th>
-              {/* A lone "Now" over the only column reads as a stray word (LE audit 3, O2). */}
-              <th
-                className={cn(
-                  "pb-1 text-right font-normal",
-                  endLabel ? undefined : "sr-only"
-                )}
+          {endLabel ? (
+            <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+              {t("runStatus.current.nowAndEnd", { end: endLabel })}
+              <EndOfRunInfo
+                currencyIcon={currencyIcon}
+                currencyRow={model.rows.find((row) => row.key === "currency")}
+                goalRows={goalRows}
+                goalsNote={goalsNote}
+              />
+            </p>
+          ) : null}
+          <ul className="grid max-w-md min-w-0 grid-cols-2 gap-2">
+            {tiles.map((row) => (
+              <li
+                className="flex min-w-0 flex-col rounded-lg bg-muted/50 px-3 py-2"
+                data-testid={`run-status-row-${row.key}`}
+                key={row.key}
               >
-                {t("runStatus.current.now")}
-              </th>
-              {endLabel ? (
-                <th className="pb-1 text-right font-normal">
-                  <span className="inline-flex items-center justify-end gap-1">
-                    {endLabel}
-                    <EndOfRunInfo
-                      currencyIcon={currencyIcon}
-                      currencyRow={model.rows.find(
-                        (row) => row.key === "currency"
-                      )}
-                      goalRows={goalRows}
-                      goalsNote={goalsNote}
-                    />
-                  </span>
-                </th>
-              ) : null}
-            </tr>
-          </thead>
-          <tbody>
-            {model.rows.map((row) => (
-              <tr data-testid={`run-status-row-${row.key}`} key={row.key}>
-                <th className="py-0.5 text-left font-normal" scope="row">
+                <span className="flex items-center gap-1.5">
                   <RowIcon
                     currencyIcon={currencyIcon}
                     label={t(`runStatus.current.rows.${row.key}`)}
                     rowKey={row.key}
                   />
-                </th>
-                <td className="py-0.5 text-right tabular-nums">
-                  {number.format(row.now)}
-                </td>
+                  <span className="text-lg font-semibold tabular-nums">
+                    {number.format(row.now)}
+                  </span>
+                </span>
                 {endLabel ? (
-                  <td className="py-0.5 text-right whitespace-nowrap tabular-nums">
-                    {row.end === null ? "—" : number.format(row.end)}
-                    {/* Currency's gain is what the run earns, not end minus now: chests spend it
-                        (LE audit 2, E5), so it sits in the column's "i". */}
-                    {row.gain === null || row.key === "currency" ? null : (
-                      <span className="ml-1 text-xs text-muted-foreground">
+                  <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                    <span className="sr-only">{endLabel} </span>
+                    {"→ "}
+                    <span className="font-medium text-foreground">
+                      {row.end === null ? "—" : number.format(row.end)}
+                    </span>
+                    {row.gain === null ? null : (
+                      <span className="ml-1">
                         {t("runStatus.current.gain", {
                           value: number.format(row.gain),
                         })}
                       </span>
                     )}
-                  </td>
+                  </span>
                 ) : null}
-              </tr>
+              </li>
             ))}
-          </tbody>
-        </table>
+          </ul>
+        </div>
         <ul className="flex flex-col gap-1 text-sm">
           <li data-testid="run-status-milestone">
             {model.milestone ? (
@@ -270,7 +264,11 @@ export function CurrentRunStatus({
             </GlyphLine>
           )}
           {model.ohSoClose ? (
-            <GlyphLine icon={TriangleAlert} testId="run-status-oh-so-close">
+            <GlyphLine
+              className="rounded-md border border-(--season-fit-caution)/50 bg-(--season-fit-caution)/10 px-2 py-1"
+              icon={TriangleAlert}
+              testId="run-status-oh-so-close"
+            >
               <Trans
                 components={icons}
                 i18nKey="runStatus.current.ohSoClose"
@@ -538,13 +536,18 @@ function GlyphLine({
   icon: Icon,
   children,
   testId,
+  className,
 }: {
   icon: LucideIcon
   children: ReactNode
   testId: string
+  className?: string
 }) {
   return (
-    <li className="flex items-center gap-1.5" data-testid={testId}>
+    <li
+      className={cn("flex items-center gap-1.5", className)}
+      data-testid={testId}
+    >
       <Icon
         aria-hidden="true"
         className="size-icon shrink-0 text-muted-foreground"

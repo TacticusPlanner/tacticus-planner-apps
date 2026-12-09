@@ -28,7 +28,7 @@ const steps = () =>
     .map((icon) => icon.getAttribute("data-progression"))
 
 describe("CurrentRunStatus", () => {
-  it("shows each fact once: tokens, a Now / End of run table, the milestone and the step", () => {
+  it("shows each fact once: tokens, points and shards tiles, the milestone and the step", () => {
     renderStatus()
 
     expect(screen.getByTestId("run-status-run")).toHaveTextContent(
@@ -41,16 +41,16 @@ describe("CurrentRunStatus", () => {
       "1 left this run"
     )
     const table = screen.getByTestId("run-status-table")
-    expect(within(table).getByText("End of run 1")).toBeInTheDocument()
-    // Each row is led by its resource's icon, named for screen readers; one number and its gain.
+    expect(table).toHaveTextContent("Now → End of run 1")
+    // Points and shards as tiles, each led by its resource's icon, named for screen readers: the
+    // number now, then the end of the run and its gain. Chests and currency left the card
+    // (feedback Dec 9).
     const points = screen.getByTestId("run-status-row-points")
     expect(within(points).getByRole("img", { name: "Points" })).toBeVisible()
-    expect(points).toHaveTextContent(/^12,41312,508\+95$/)
-    const currency = screen.getByTestId("run-status-row-currency")
-    expect(
-      within(currency).getByRole("img", { name: "Currency" })
-    ).toBeVisible()
-    expect(currency).toHaveTextContent(/^160110$/)
+    expect(points).toHaveTextContent(/^12,413End of run 1 → 12,508\+95$/)
+    expect(screen.getByTestId("run-status-row-shards")).toBeInTheDocument()
+    expect(screen.queryByTestId("run-status-row-currency")).toBeNull()
+    expect(screen.queryByTestId("run-status-row-chests")).toBeNull()
     const milestone = screen.getByTestId("run-status-milestone")
     expect(milestone).toHaveTextContent("Milestone 27 · 87 to go · +300")
     expect(within(milestone).getByRole("img", { name: "Points" })).toBeVisible()

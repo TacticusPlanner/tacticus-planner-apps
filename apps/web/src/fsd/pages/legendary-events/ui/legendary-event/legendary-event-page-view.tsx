@@ -1,4 +1,4 @@
-import { useCallback, useContext, useMemo } from "react"
+import { useCallback, useContext, useMemo, useState } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -20,15 +20,21 @@ import {
   LEGENDARY_EVENT_LANE_IDS,
   eventUnitChipData,
 } from "@/entities/legendary-event"
+import type { LegendaryEventLaneId } from "@/entities/legendary-event"
 import { storedPreference } from "@/shared/lib"
 import { EmptyState } from "@/shared/ui"
 import { Button } from "@workspace/ui/components/button"
 import { Link } from "react-router"
+import { ArrowRight } from "lucide-react"
 import { useUnitName } from "@/shared/unit-name"
 
 import { BattleInfoHost } from "./battles/battle-info-host"
 import { firstOpenBattleIndex } from "../../model/legendary-event/battles/battle-info-target"
-import { HowPointsDisclosure, LaneOverviewFigures } from "./lane-overview"
+import {
+  HowPointsDisclosure,
+  LaneBattlesLink,
+  LaneOverviewFigures,
+} from "./lane-overview"
 import { LeaderboardSection } from "./leaderboard/leaderboard-section"
 import type {
   LegendaryEventPageViewModel,
@@ -59,6 +65,11 @@ import { hasShareImageContent } from "../../model/legendary-event/share/share-im
 import { TeamEditorHost } from "./teams/team-editor-host"
 import { TeamsSection } from "./teams/teams-section"
 import { rosterMap } from "../../model/legendary-event/teams/teams.view-model"
+import {
+  suggestedObjectives,
+  useLaneSuggestionStates,
+} from "../../model/legendary-event/teams/lane-suggestions"
+import { teamRunOrder } from "../../model/legendary-event/teams/team-sort"
 
 /** Plan's Token plan opens by default and remembers its own open state. */
 const PLAN_TOKEN_PLAN_OPEN = storedPreference(
@@ -99,6 +110,7 @@ function LegendaryEventPageBody({
   ...props
 }: LegendaryEventPageViewModel & { isMobile: boolean }) {
   const { selectedTab, lanes, tokens } = props
+  const { t } = useTranslation("legendaryEvents")
   const shown = lanes.shown
   const unitName = useUnitName()
   const openBattleInfo = useContext(BattleInfoContext)
@@ -118,6 +130,8 @@ function LegendaryEventPageBody({
     return (unitId: string) => eventUnitChipData(unitId, rosterById)
   }, [syncedRoster])
   const laneSelector = <LaneSelector isMobile={isMobile} lanes={lanes} />
+  // Phones pick one lane at a time; the Leaderboards tab adds "All" (feedback Dec 9).
+  const [leaderboardAll, setLeaderboardAll] = useState(false)
   const leaderboardLayout = isMobile ? "list" : "table"
   const canPlan =
     props.runInputs.enabled && props.lifecycle.state !== "archived"
@@ -184,7 +198,21 @@ function LegendaryEventPageBody({
             progressGrid={props.progressGrid}
           />
           {props.runInputs.enabled ? (
-            <PlanNotesCard eventId={props.event.id} />
+            <PlanNotesCard
+              actions={
+                // The notes also head the Plan tab, where they are planned (feedback Dec 9).
+                <Button
+                  data-testid="legendary-event-notes-go-to-plan"
+                  onClick={() => props.onSelectTab("plan")}
+                  type="button"
+                  variant="outline"
+                >
+                  {t("notes.goToPlan")}
+                  <ArrowRight aria-hidden="true" />
+                </Button>
+              }
+              eventId={props.event.id}
+            />
           ) : null}
           <RunStatusCard
             {...props}
@@ -220,48 +248,20 @@ function LegendaryEventPageBody({
       {selectedTab === "teams" ? (
         <TabPanel tab="teams">
           {laneSelector}
-          <EventBoard
-            catalog={props.eventBoard}
-            event={props.event}
-            laneFigures={(laneId) => (
-              <LaneOverviewFigures
-                isMobile={isMobile}
-                lane={props.event[laneId]}
-                laneId={laneId}
-                onViewBattles={() =>
-                  openBattleInfo?.(
-                    laneId,
-                    firstOpenBattleIndex(
-                      props.progressGrid.kind === "ready"
-                        ? props.progressGrid.lanes[laneId]
-                        : undefined
-                    )
-                  )
-                }
-                potential={props.potentials[laneId]}
-              />
-            )}
-            laneIds={shown}
-            laneTeamsSection={(laneId) => (
-              <TeamsSection
-                editor={props.teamEditor}
-                isMobile={isMobile}
-                lane={props.event[laneId]}
-                laneId={laneId}
-                teams={props.teams}
-              />
-            )}
-            onOpenLeaderboards={() => props.onSelectTab("leaderboards")}
-            onAddTeam={(laneId, objectiveIndexes) =>
-              props.teamEditor.openTeamEditor({
+          <TeamsTabBoard
+            isMobile={isMobile}
+            onViewBattles={(laneId) =>
+              openBattleInfo?.(
                 laneId,
-                memberUnitIds: [],
-                objectiveIndexes,
-              })
+                firstOpenBattleIndex(
+                  props.progressGrid.kind === "ready"
+                    ? props.progressGrid.lanes[laneId]
+                    : undefined
+                )
+              )
             }
-            progressGrid={props.progressGrid}
-            teams={props.teams.state}
-            unitPower={props.teams.unitPower}
+            props={props}
+            shown={shown}
           />
           <HowPointsDisclosure />
         </TabPanel>
@@ -289,6 +289,11 @@ function LegendaryEventPageBody({
       ) : null}
       {selectedTab === "plan" ? (
         <TabPanel tab="plan">
+          {/* The same notes as Overview, at the top of where the run is planned (feedback
+              Dec 9). */}
+          {props.runInputs.enabled ? (
+            <PlanNotesCard eventId={props.event.id} />
+          ) : null}
           {noTeams ? (
             <PlanEmptyState planHref={canPlan ? planHref("plan") : undefined} />
           ) : (
@@ -403,8 +408,24 @@ function LegendaryEventPageBody({
       ) : null}
       {selectedTab === "leaderboards" ? (
         <TabPanel tab="leaderboards">
-          {laneSelector}
-          {shown.length === 1 && shown[0] ? (
+          <LaneSelector
+            all={
+              isMobile
+                ? { selected: leaderboardAll, onSelect: setLeaderboardAll }
+                : undefined
+            }
+            isMobile={isMobile}
+            lanes={lanes}
+          />
+          {isMobile && leaderboardAll ? (
+            <CrossLaneLeaderboard
+              event={props.event}
+              laneIds={LEGENDARY_EVENT_LANE_IDS}
+              layout={leaderboardLayout}
+              leaderboard={props.leaderboard}
+              progressGrid={props.progressGrid}
+            />
+          ) : shown.length === 1 && shown[0] ? (
             <LeaderboardSection
               event={props.event}
               laneId={shown[0]}
@@ -548,5 +569,93 @@ function TabPanel({
     >
       {children}
     </div>
+  )
+}
+
+/**
+ * The Teams tab's board, mounted only on that tab: every lane's default Suggest teams proposals are
+ * worked out here once, for the lanes' Suggest teams counts and the board's "No team" marks.
+ */
+function TeamsTabBoard({
+  props,
+  shown,
+  isMobile,
+  onViewBattles,
+}: {
+  props: LegendaryEventPageViewModel
+  shown: readonly LegendaryEventLaneId[]
+  isMobile: boolean
+  onViewBattles: (laneId: LegendaryEventLaneId) => void
+}) {
+  const unitName = useUnitName()
+  const nameOfUnit = useCallback(
+    (unit: { id: string }) => unitName("Character", unit.id),
+    [unitName]
+  )
+  const suggestions = useLaneSuggestionStates(
+    props.event,
+    {
+      eventId: props.teams.eventId,
+      state: props.teams.state,
+      run: props.teams.run,
+      estimates: props.teams.estimates,
+      progressByLane: props.teams.progressByLane,
+      goalUnitIds: props.teams.goals.goalUnitIds,
+    },
+    nameOfUnit
+  )
+  const tokensView = props.tokens.view
+  const runOrder = useMemo(
+    () =>
+      tokensView.kind === "ready"
+        ? teamRunOrder(tokensView.plan.tokens)
+        : undefined,
+    [tokensView]
+  )
+  return (
+    <EventBoard
+      catalog={props.eventBoard}
+      event={props.event}
+      laneFigures={(laneId) => (
+        <LaneOverviewFigures
+          isMobile={isMobile}
+          lane={props.event[laneId]}
+          laneId={laneId}
+          potential={props.potentials[laneId]}
+        />
+      )}
+      laneBattles={(laneId) => (
+        <LaneBattlesLink
+          lane={props.event[laneId]}
+          laneId={laneId}
+          onViewBattles={() => onViewBattles(laneId)}
+        />
+      )}
+      laneIds={shown}
+      laneSuggestedObjectives={(laneId) =>
+        suggestedObjectives(suggestions[laneId])
+      }
+      laneTeamsSection={(laneId) => (
+        <TeamsSection
+          editor={props.teamEditor}
+          lane={props.event[laneId]}
+          laneId={laneId}
+          runOrder={runOrder}
+          suggestions={suggestions[laneId]}
+          teams={props.teams}
+        />
+      )}
+      onOpenLeaderboards={() => props.onSelectTab("leaderboards")}
+      onAddTeam={(laneId, objectiveIndexes) =>
+        props.teamEditor.openTeamEditor({
+          laneId,
+          memberUnitIds: [],
+          objectiveIndexes,
+        })
+      }
+      progressGrid={props.progressGrid}
+      teams={props.teams.state}
+      unitPower={props.teams.unitPower}
+    />
   )
 }

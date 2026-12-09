@@ -10,7 +10,14 @@ import type { BattlePreviewViewModel } from "../../../model/legendary-event/batt
 
 /** The selected battle's header: number, enemy power and total enemy count, formatted for the UI
  *  language. */
-export function BattleHeader({ battle }: { battle: BattlePreviewViewModel }) {
+export function BattleHeader({
+  battle,
+  killPoints,
+}: {
+  battle: BattlePreviewViewModel
+  /** The lane's kill points per battle (moved here from the lane header, feedback Dec 9). */
+  killPoints?: number
+}) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
   return (
@@ -42,6 +49,14 @@ export function BattleHeader({ battle }: { battle: BattlePreviewViewModel }) {
           formatted: number.format(battle.enemyCount),
         })}
       </p>
+      {killPoints === undefined ? null : (
+        <p
+          className="text-sm text-muted-foreground tabular-nums"
+          data-testid="battle-kill-points"
+        >
+          {t("battles.killPoints", { points: number.format(killPoints) })}
+        </p>
+      )}
     </div>
   )
 }

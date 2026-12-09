@@ -101,7 +101,8 @@
         "currency": "<currency/> La ronda da {{earned}}; quedan {{left}} tras abrir los cofres.",
         "goals_one": "Usa tu plantilla sincronizada. Con el objetivo de {{project}} hecho:",
         "goals_other": "Usa tu plantilla sincronizada. Con los {{count}} objetivos de {{project}} hechos:"
-      }
+      },
+      "nowAndEnd": "Ahora → {{end}}"
     },
     "open": "Abrir estado de la ronda",
     "blackstone": "Piedra negra",
@@ -158,7 +159,8 @@
       "error": "No se pudieron guardar tus notas. Inténtalo de nuevo."
     },
     "saved": "Guardado",
-    "notSaved": "No guardado. Sigue escribiendo o sal del cuadro para intentarlo de nuevo."
+    "notSaved": "No guardado. Sigue escribiendo o sal del cuadro para intentarlo de nuevo.",
+    "goToPlan": "Ir al plan"
   },
   "outlook": {
     "title": "Previsión de recompensas",
@@ -215,7 +217,8 @@
     },
     "leaderboards": "Clasificaciones",
     "laneLabel": "Carril",
-    "lanesLabel": "Carriles"
+    "lanesLabel": "Carriles",
+    "allLanes": "Todas"
   },
   "battleInfo": {
     "open": "Información de la batalla: {{lane}} batalla {{battle}}",
@@ -238,10 +241,6 @@
     "noUnits": "Sin unidades",
     "keysHint": "Usa las flechas para moverte entre las unidades.",
     "locked": "Bloqueada",
-    "units": "Unidades",
-    "unitsNone": "Contraer",
-    "unitsBest": "Mejores {{count}}",
-    "unitsAll": "Expandir",
     "swipeHint_one": "Desliza de lado para ver {{count}} objetivo",
     "swipeHint_other": "Desliza de lado para ver los {{count}} objetivos",
     "howToRead": "Cómo leer el tablero",
@@ -253,7 +252,11 @@
     "hiddenUnits_one": "{{count}} unidad más, mostrarla",
     "hiddenUnits_other": "{{count}} unidades más, mostrarlas",
     "createTeam_one": "Equipo para {{count}} objetivo",
-    "createTeam_other": "Equipo para {{count}} objetivos"
+    "createTeam_other": "Equipo para {{count}} objetivos",
+    "expand": "Expandir",
+    "collapse": "Contraer",
+    "showAll": "Mostrar todos",
+    "showBest": "Mostrar los mejores {{count}}"
   },
   "laneSummary": {
     "title": "Resumen de carriles",
@@ -324,7 +327,6 @@
   },
   "laneOverview": {
     "labelWithRule": "{{lane}} · {{rule}}",
-    "killPoints": "{{points}} puntos por bajas por batalla",
     "battles": "{{count}} batallas",
     "objectives": "Objetivos",
     "howPoints": {
@@ -350,7 +352,10 @@
         "out": "Fuera de alcance"
       },
       "showBattles": "Potencial de la plantilla: ver todas las batallas",
-      "rowsLabel": "Filas: {{objectives}}"
+      "rowsLabel": "Filas: {{objectives}}",
+      "link": "Potencial de la plantilla: hasta la batalla {{battle}}",
+      "linkCantWin": "Potencial de la plantilla: no gana la batalla 1",
+      "pointsLeft": "{{points}} de {{total}} puntos restantes"
     },
     "viewBattles_one": "{{lane}}: abrir la información de su {{count}} batalla",
     "viewBattles_other": "{{lane}}: abrir la información de sus {{count}} batallas"
@@ -406,7 +411,13 @@
     "remainingPoints": "Puntos restantes",
     "perBattlePoints": "Puntos por batalla",
     "showAll": "Mostrar los {{count}}",
-    "progression": "Progresión"
+    "progression": "Progresión",
+    "rankInfo": {
+      "label": "Cómo se ordena la clasificación",
+      "lane": "Las unidades se ordenan por los puntos que aún pueden ganar en este carril (Restantes o Por batalla), luego por cuántos objetivos cumplen y luego por nombre.",
+      "crossLane": "Las unidades se ordenan por sus puntos sumados en los carriles mostrados (Restantes o Por batalla) y luego por nombre.",
+      "notInvestment": "Tener más puntos no significa que sea la mejor unidad para invertir: los puntos solo cuentan los objetivos que cumple, no lo fuerte que es ni hasta dónde llega. Revisa sus batallas estimadas y tus equipos antes de invertir."
+    }
   },
   "progress": {
     "title": "Progreso sincronizado",
@@ -431,7 +442,9 @@
     "clearedFirst": "Batalla 1 superada",
     "clearedLeading": "Batallas 1–{{last}} superadas",
     "showCleared": "Mostrar",
-    "hideCleared": "Ocultar"
+    "hideCleared": "Ocultar",
+    "editMarksHint": "Marca batallas como Quizá superar o Parar aquí; el plan de fichas sigue tus marcas.",
+    "done": "Listo"
   },
   "whatIf": {
     "toggle": "Y si…",
@@ -444,7 +457,8 @@
     "change": "{{from}} → {{to}}",
     "up": "+{{value}}",
     "down": "−{{value}}",
-    "cell": "Y si: superar {{objective}} en la batalla {{battle}}"
+    "cell": "Y si: superar {{objective}} en la batalla {{battle}}",
+    "dialogHint": "Marca las batallas que esperas superar para ver lo que suman. No se guarda nada."
   },
   "battles": {
     "loading": "Cargando batallas…",
@@ -471,7 +485,8 @@
     },
     "map": {
       "alt": "Mapa de la batalla {{number}} de {{lane}}"
-    }
+    },
+    "killPoints": "{{points}} puntos por bajas por batalla"
   },
   "annotations": {
     "maybeClear": "Quizá superable",
@@ -512,8 +527,6 @@
       "unavailable": "Datos de poder no disponibles",
       "noRoster": "Sincroniza tu plantilla para ver el poder del equipo"
     },
-    "notCovered": "Los miembros actuales no lo cubren",
-    "dragHandle": "Arrastra para reordenar {{name}}",
     "depth": {
       "label": "Profundidad",
       "set": "Fijar profundidad",
@@ -526,8 +539,6 @@
       "label": "Acciones de {{name}}",
       "edit": "Editar",
       "delete": "Eliminar",
-      "moveUp": "Subir",
-      "moveDown": "Bajar",
       "editDepth": "Editar profundidad",
       "closeDepth": "Ocultar profundidad"
     },
@@ -616,13 +627,27 @@
       },
       "manual": "Profundidad fijada por ti",
       "toneManual": "Fijada por ti",
-      "toneRoom": "Con margen"
+      "toneRoom": "Con margen",
+      "range": "1–{{depth}}",
+      "unsetShort": "Sin profundidad",
+      "cannotClearShort": "No supera"
     },
     "editDepth": "Editar profundidad",
     "details": "Detalles",
     "objectives": "Objetivos",
     "objectiveUncovered": "{{objective}}: ningún miembro del equipo lo cubre",
-    "uncovered": "No cubre: {{objectives}}"
+    "uncovered": "No cubre: {{objectives}}",
+    "sort": {
+      "title": "Ordenar equipos",
+      "label": "Ordenar equipos: {{sort}}",
+      "options": {
+        "run": "Orden de la carrera",
+        "points": "Más puntos",
+        "depth": "Batalla más lejana",
+        "objectives": "Más objetivos",
+        "weakest": "Más débiles primero"
+      }
+    }
   },
   "objective": {
     "minHits_one": "Mín. {{count}} golpe",

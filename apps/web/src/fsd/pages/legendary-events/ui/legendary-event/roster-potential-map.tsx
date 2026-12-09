@@ -202,21 +202,27 @@ export function RosterPotentialLine({
       testId="roster-potential-details"
       title={t("laneOverview.potential.title")}
       trigger={
+        // Reads as a link (feedback Dec 9): primary, underlined, with a chevron.
         <Pressable
-          className="flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-sm text-left text-sm font-medium hover:text-primary"
+          className="flex min-h-11 w-fit max-w-full min-w-0 items-center gap-1 rounded-sm text-left text-sm font-medium text-primary hover:text-primary/80"
           data-testid="roster-potential-open"
         >
-          <span className="min-w-0">
-            {potentialHeadline(t, view.potential, number)}
+          <span className="min-w-0 underline decoration-primary/40 underline-offset-4">
+            {potentialLink(t, view.potential)}
           </span>
-          <ChevronRight
-            aria-hidden
-            className="size-icon shrink-0 text-muted-foreground"
-          />
+          <ChevronRight aria-hidden className="size-icon shrink-0" />
         </Pressable>
       }
     >
       <div className="flex min-w-0 flex-col gap-3">
+        {/* The points left and the legend first, then the lines and the map (feedback Dec 9). */}
+        <p
+          className="text-sm font-medium"
+          data-testid="roster-potential-points"
+        >
+          {potentialPointsLeft(t, view.potential, number)}
+        </p>
+        <PotentialLegend cells={view.cells} />
         <PotentialDetailLines lane={lane} view={view} />
         {isMobile ? (
           <PotentialBattlesTable
@@ -240,7 +246,6 @@ export function RosterPotentialLine({
             <PotentialMapColumns cells={view.cells} lane={lane} />
           </div>
         )}
-        <PotentialLegend cells={view.cells} />
       </div>
     </DetailsOverlay>
   )
@@ -430,6 +435,28 @@ function PotentialColumn({
       </span>
     </span>
   )
+}
+
+/** The Teams board's potential link: "Roster potential: up to battle N". */
+function potentialLink(
+  t: TFunction<"legendaryEvents">,
+  potential: Extract<LanePotentialViewModel, { kind: "ready" }>["potential"]
+): string {
+  return potential.defeatAllDepth === 0
+    ? t("laneOverview.potential.linkCantWin")
+    : t("laneOverview.potential.link", { battle: potential.defeatAllDepth })
+}
+
+/** The potential details' first line: the points the roster can still earn of the lane's. */
+function potentialPointsLeft(
+  t: TFunction<"legendaryEvents">,
+  potential: Extract<LanePotentialViewModel, { kind: "ready" }>["potential"],
+  number: Intl.NumberFormat
+): string {
+  return t("laneOverview.potential.pointsLeft", {
+    points: number.format(potential.pointsLeft),
+    total: number.format(potential.lanePointsLeft),
+  })
 }
 
 /** The summary's first line: the battle the roster reaches and the points left. */

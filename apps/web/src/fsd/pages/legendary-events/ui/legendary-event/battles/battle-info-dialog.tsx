@@ -34,7 +34,10 @@ export function BattleInfoDialog({
   onClose,
   onChange,
 }: {
-  event: Record<LegendaryEventLaneId, Pick<LegendaryEventLane, "battlesPoints">>
+  event: Record<
+    LegendaryEventLaneId,
+    Pick<LegendaryEventLane, "battlesPoints" | "killPoints">
+  >
   target: BattleInfoTarget | null
   battles: Partial<Record<LegendaryEventLaneId, BattlesViewModel>>
   isMobile: boolean
@@ -74,6 +77,7 @@ export function BattleInfoDialog({
           <BattlePreview
             battle={battle}
             isMobile={isMobile}
+            killPoints={event[target.laneId].killPoints}
             laneId={target.laneId}
             retryNpcs={state.retryNpcs}
           />

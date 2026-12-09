@@ -29,6 +29,7 @@ import { LeaderboardControls } from "../leaderboard/leaderboard-controls"
 import {
   LeaderboardEmptyBody,
   LeaderboardProgression,
+  LeaderboardRankInfo,
   LeaderboardRankTile,
   LeaderboardRowActions,
   LeaderboardUnit,
@@ -193,12 +194,15 @@ export function CrossLaneLeaderboard({
       className="flex min-w-0 flex-col gap-3"
       data-testid="legendary-event-overview-leaderboard"
     >
-      <h2
-        className="text-lg font-semibold"
-        id="legendary-event-overview-leaderboard-title"
-      >
-        {t("leaderboard.title")}
-      </h2>
+      <div className="flex items-center gap-1">
+        <h2
+          className="text-lg font-semibold"
+          id="legendary-event-overview-leaderboard-title"
+        >
+          {t("leaderboard.title")}
+        </h2>
+        <LeaderboardRankInfo crossLane={true} />
+      </div>
       <LeaderboardControls
         goals={leaderboard.goals}
         groups={groups}

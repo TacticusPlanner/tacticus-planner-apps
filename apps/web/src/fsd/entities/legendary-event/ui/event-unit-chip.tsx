@@ -40,6 +40,7 @@ interface LayoutLooks {
   badge: string
   rank: string
   rankSize: "icon" | "icon-md"
+  traits: string
 }
 
 // The parts, the same in the row and stack layouts: a `portrait-sm` (40px) portrait with an `icon-sm` (16px)
@@ -50,6 +51,7 @@ const PARTS = {
   badge: "-bottom-1 -left-1",
   rank: "mr-1",
   rankSize: "icon" as const,
+  traits: "ml-1 hidden @[7.5rem]:flex",
 }
 
 // Tailwind only generates classes it finds spelled out, so each layout's are written in full.
@@ -78,12 +80,27 @@ const TILE: LayoutLooks = {
   badge: "-bottom-1 -left-1",
   rank: "mr-1",
   rankSize: "icon-md",
+  traits: "ml-1 hidden @[7.5rem]:flex",
+}
+// Card (team card members, five to a row, feedback Dec 9): the portrait with the rank icon on its
+// bottom-right corner, then the name and the levels under it, centred; the traits under those.
+const CARD: LayoutLooks = {
+  root: "[grid-template-areas:'portrait_rank''name_name''abilities_abilities''traits_traits'] grid-cols-[auto_auto] justify-items-center justify-center rounded-md border-0 px-0.5 pt-1 pb-0.5 text-center",
+  name: "w-full text-xs/4",
+  abilities: "flex-row justify-center gap-1",
+  portraitBox: "",
+  portrait: portraitClassName("portrait-sm"),
+  badge: "-bottom-1 -left-1",
+  rank: "-ml-3 self-end",
+  rankSize: "icon",
+  traits: "mt-0.5 flex justify-center",
 }
 
 /** The classes for a layout's parts: row (N1), stack (N4) or tile (a board column). */
 function layoutClasses(layout: EventUnitChipLayout): LayoutLooks {
   if (layout.kind === "row") return ROW
   if (layout.kind === "stack") return STACK
+  if (layout.kind === "card") return CARD
   return TILE
 }
 
@@ -122,6 +139,7 @@ export function EventUnitChip({
   fill = false,
   action,
   focusable = false,
+  card = false,
   className,
 }: {
   unit: EventUnitChipData
@@ -133,6 +151,8 @@ export function EventUnitChip({
   /** Without `action`: be a button that opens the details, so they can be read without a pointer
    *  or a long-press. */
   focusable?: boolean
+  /** A team card member: portrait over name and levels, filling its grid cell. */
+  card?: boolean
   className?: string
 }) {
   const { t } = useTranslation([
@@ -164,10 +184,10 @@ export function EventUnitChip({
   const rarity =
     owned && unit.progression ? progressionRarity(unit.progression) : null
   const tinted = owned && view.rankShading && unit.rank !== undefined
-  const layout = eventUnitChipLayout({ fill, showName: nameShown })
+  const layout = eventUnitChipLayout({ fill, showName: nameShown, card })
   const looks = layoutClasses(layout)
   const tone = tinted
-    ? layout.kind === "tile"
+    ? layout.kind === "tile" || layout.kind === "card"
       ? tileRankTone(unit.rank)
       : chipRankTone(unit.rank)
     : undefined
@@ -204,7 +224,7 @@ export function EventUnitChip({
         "grid min-w-0 grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center rounded-md border text-left text-foreground",
         looks.root,
         // A named chip keeps room for a short name; a nameless one (the picker) is as wide as its parts.
-        fill ? "w-full" : cn("max-w-40", nameShown && "min-w-24"),
+        fill || card ? "w-full" : cn("max-w-40", nameShown && "min-w-24"),
         locked ? "border-transparent bg-muted/40" : "border-border bg-card",
         className
       )}
@@ -307,7 +327,7 @@ export function EventUnitChip({
           </span>
         ) : null}
         {supportTraits.length > 0 || relic ? (
-          <span className="ml-1 hidden gap-0.5 [grid-area:traits] @[7.5rem]:flex">
+          <span className={cn("gap-0.5 [grid-area:traits]", looks.traits)}>
             {supportTraits.map((trait) => (
               <EntityIcon
                 alt=""
@@ -371,7 +391,7 @@ export function EventUnitChip({
         "relative flex min-w-0 rounded-md select-none",
         // A 48px hit area for touch on the ~48px chip, reaching into the gap between rows.
         "pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1",
-        fill && "w-full"
+        (fill || card) && "w-full"
       )}
       onClick={() => setDetailsOpen(true)}
       ref={anchorRef as RefObject<HTMLButtonElement>}

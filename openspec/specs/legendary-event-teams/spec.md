@@ -8,11 +8,11 @@ Defines the per-lane Teams section of a Legendary Event page: the team card, the
 
 ### Requirement: Each Event board lane column has a Teams section with one card per team
 
-Each lane column of the Teams tab's Event board SHALL show a Teams section, under its unit table, listing that lane's teams in their stored order as one card per team. A card SHALL show the team name, its members in position order as unit chips (the `legendary-events-hub` unit chip, with rank shading per the Rank shading setting and the unit details) with a count badge ("N/5") whenever fewer than five members, the reserve member as a unit chip marked as the reserve when present, a **coverage strip** beside the team name when the card is at least 28rem wide, and on a line of its own under the name on narrower cards, never squeezing the name out (so five named member chips keep a line of their own), with one fixed slot per lane objective in objective order (a covered objective shows its icon and points; a stored objective the current members no longer derive shows muted and does not count toward points; an uncovered one shows faint, so teams scan down by column), the clear depth as a **depth bar** of one segment per lane battle filled through the depth with a "Battles 1–n" headline (toned: set by you, room to spare, or within 10% of the next battle; "No depth set" when null) and an edit button that reveals the depth stepper (shown at once when there is no depth), a **Details** fold with the team's **points left** (see the points-left requirement), its **total power** and the last-run line, and an actions menu with Edit, Delete and, on mobile, Move up / Move down. The same team SHALL never be rendered more than once, whatever the number of objectives it covers. The section SHALL carry an explicit **Create team** button: in its header once the lane has a team, and as the one action of the lane's empty state while it has none; no scroll, swipe or other gesture SHALL create or open a team. A member chip SHALL be a button that opens the member's details (see the `legendary-events-hub` details requirement).
+Each lane column of the Teams tab's Event board SHALL show a Teams section, under its unit table, listing that lane's teams in the order of the lane's sort (see "A lane's teams follow a sort") as one card per team. A card SHALL show the team name, its members in position order as unit chips five across the card (the `legendary-events-hub` unit chip's card layout, following the unit tile view, with rank shading per the Rank shading setting and the unit details) with a count badge ("N/5") whenever fewer than five members, the reserve member when present as a sixth chip with a dashed border, labelled as the reserve, a **coverage strip** beside the team name when the card is at least 28rem wide, and on a line of its own under the name on narrower cards, never squeezing the name out (so five named member chips keep a line of their own), with one fixed slot per lane objective in objective order (an objective the current members derive shows its icon and points; any other objective shows faint and does not count toward points, even when the team stores it, so a card never shows an objective its members don't meet as covered, and teams scan down by column), the clear depth as a **depth pill** in the card header ("1–n"; "No depth" when null; "Can't clear" at depth 0; read as "Battles 1–n" by assistive technology), in the caution colour when within 10% of the next battle, and a **depth bar** of one segment per lane battle filled through the depth, toned (set by you, or within 10% of the next battle) with no headline of its own, and an edit button that reveals the depth stepper (shown at once when there is no depth), a **Details** fold with the team's **points left** (see the points-left requirement), its **total power** and the last-run line, and an actions menu with Edit and Delete. A card SHALL offer no manual reordering (no drag handle, no Move up / Move down). The same team SHALL never be rendered more than once, whatever the number of objectives it covers. The section SHALL carry an explicit **Create team** button: in its header once the lane has a team, and as the one action of the lane's empty state while it has none; no scroll, swipe or other gesture SHALL create or open a team. A member chip SHALL be a button that opens the member's details (see the `legendary-events-hub` details requirement).
 
 #### Scenario: Teams render in order on a lane
 
-- **GIVEN** Alpha has teams "Melee" (order 0) and "Flyers" (order 1) and Beta has one team
+- **GIVEN** Alpha has teams "Melee" (order 0) and "Flyers" (order 1), the token plan plays Melee first, and Beta has one team
 - **WHEN** the user opens the Alpha tab
 - **THEN** the Teams section lists Melee then Flyers, each once, and nothing from Beta
 
@@ -26,8 +26,26 @@ Each lane column of the Teams tab's Event board SHALL show a Teams section, unde
 
 - **GIVEN** a team whose members include `templHelbrecht`, owned at Legendary with 4 red stars, rank Diamond 1, active 8 and passive 8, and whose reserve is `templAncient`, not owned
 - **WHEN** its card renders in English
-- **THEN** Helbrecht's chip shows "Helbrecht" beside his portrait with an "L" badge and the Diamond 1 rank icon, and "A8" and "P8" side by side under the name
-- **AND** the reserve shows as a locked "Thoread" chip marked as the reserve
+- **THEN** the members show five across the card, and Helbrecht's chip shows his portrait with an "L" badge and the Diamond 1 rank icon at its corner, "Helbrecht" under it, and "A8" and "P8" side by side under the name
+- **AND** the reserve shows as a sixth, locked "Thoread" chip with a dashed border, labelled as the reserve
+
+#### Scenario: Members follow the unit tile view
+
+- **GIVEN** the player hid Passive ability in the Legendary Event unit tile view
+- **WHEN** a team card renders
+- **THEN** no member chip shows a "P" level
+
+#### Scenario: An objective the members don't meet
+
+- **GIVEN** an Alpha team stores the Flying objective but none of its members is Flying
+- **WHEN** its card renders
+- **THEN** Flying shows faint on the coverage strip, like an objective the team doesn't cover, and its points are not counted
+
+#### Scenario: Depth pill
+
+- **GIVEN** a team with a displayed depth of 9 on an 18-battle lane
+- **WHEN** its card renders
+- **THEN** its header shows a "1–9" pill read as "Battles 1–9", and the depth bar fills nine segments with no headline of its own
 
 #### Scenario: Points per battle on the card
 
@@ -99,22 +117,6 @@ Each card and the editor SHALL expose the clear depth of the current run as a st
 - **GIVEN** a team with a manual depth of 7 and an estimate of 6
 - **WHEN** a sync raises a member's rank so the estimate becomes 8
 - **THEN** the card still shows 7, with the hint "estimate ~8", and no write happens
-
-### Requirement: Teams are reordered within their lane
-
-On desktop the user SHALL reorder a lane's teams by dragging a card's handle (and by keyboard through the same list); on mobile through Move up / Move down in the card menu. A reorder SHALL send the lane's complete team id list in the new order and SHALL apply optimistically, rolling back on failure.
-
-#### Scenario: Desktop drag reorder
-
-- **GIVEN** Alpha has A, B, C
-- **WHEN** the user drags C above A at or above 768px
-- **THEN** the list shows C, A, B immediately and the stored order is C, A, B after the request completes
-
-#### Scenario: Mobile move down
-
-- **GIVEN** Alpha has A, B, C
-- **WHEN** the user picks Move down on A below 768px
-- **THEN** the list shows B, A, C and Move up is hidden for the first card and Move down for the last
 
 ### Requirement: The plan is persisted through the API with one revision
 
@@ -349,3 +351,25 @@ When a lane already holds 50 teams, Create team SHALL be disabled with a transla
 - **WHEN** the Alpha lane holds 50 teams
 - **THEN** Create team is disabled and the note says the lane holds the maximum of 50 teams
 - **AND** saving a team from a suggestion sends nothing and toasts the cap
+
+### Requirement: A lane's teams follow a sort
+
+Each lane's Teams section SHALL show, once it holds more than one team, a **Sort** menu in its header with: **Run order** (the default: the order the token plan plays the teams, by each team's first token; a team with no token follows the played ones), **Most points** (the most points left within its depth first), **Deepest battle** (the furthest displayed depth first), **Most objectives** (the most objectives the members derive first) and **Weakest first** (the teams within 10% of their next battle first, then the shortest depth). An incomplete team SHALL always come last, and ties SHALL keep the stored order. The pick SHALL apply to every lane and be remembered per browser (`legendaryEvents.teamsSort`). Sorting SHALL NOT change the stored order.
+
+#### Scenario: Run order by default
+
+- **GIVEN** Alpha has teams A (order 0) and B (order 1) and the token plan plays B before A
+- **WHEN** the Teams section renders with no sort picked
+- **THEN** it lists B then A, and the Sort menu reads Run order
+
+#### Scenario: Most points
+
+- **GIVEN** Alpha's team A has 300 points left and team B 500
+- **WHEN** the user picks Most points
+- **THEN** B lists before A, and after a reload the Sort menu still reads Most points
+
+#### Scenario: Incomplete team last
+
+- **GIVEN** Alpha's team C has three members and the most points left
+- **WHEN** the user picks Most points
+- **THEN** C lists last

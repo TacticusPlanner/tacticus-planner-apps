@@ -1,13 +1,17 @@
 import { useCallback, useId, useMemo, useState } from "react"
 import type { FocusEvent, KeyboardEvent, ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { ArrowRight, Check, Plus, X } from "lucide-react"
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  ChevronsUp,
+  Plus,
+  X,
+} from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { IconButton } from "@workspace/ui/components/icon-button"
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@workspace/ui/components/toggle-group"
 import {
   Card,
   CardContent,
@@ -135,6 +139,8 @@ export function EventBoard({
   unitPower,
   catalog,
   laneFigures,
+  laneBattles,
+  laneSuggestedObjectives,
   laneTeamsSection,
   onAddTeam,
   onOpenLeaderboards,
@@ -148,6 +154,13 @@ export function EventBoard({
   catalog: EventBoardCatalog
   /** The lane's overview figures, under its name. */
   laneFigures: (laneId: LegendaryEventLaneId) => ReactNode
+  /** The lane's battle count, on its name row (feedback Dec 9). */
+  laneBattles?: (laneId: LegendaryEventLaneId) => ReactNode
+  /** The objectives a Suggest teams proposal covers: "No team" only marks those (feedback Dec 9).
+   *  Without it no heading is marked. */
+  laneSuggestedObjectives?: (
+    laneId: LegendaryEventLaneId
+  ) => ReadonlySet<number>
   /** The lane's Teams section (its team cards, Add team and Suggest teams), under its table. */
   laneTeamsSection: (laneId: LegendaryEventLaneId) => ReactNode
   onAddTeam: AddBoardTeam
@@ -208,8 +221,8 @@ export function EventBoard({
       className="@container/board flex min-w-0 flex-col gap-3"
       data-testid="legendary-event-board"
     >
-      {/* Each lane sizes its own unit list (Units: Hidden / Best 7 / All), so the board has no
-          second, page-wide collapse button (LE audit 2, T4). */}
+      {/* Each lane sizes its own unit list (buttons at its end), so the board has no second,
+          page-wide collapse button (LE audit 2, T4). */}
       <div className="flex min-w-0 items-center gap-1">
         <h2 className="text-lg font-semibold" id="legendary-event-board-title">
           {t("eventBoard.title")}
@@ -255,6 +268,7 @@ export function EventBoard({
             }
             collapsed={collapsed.includes(laneId)}
             event={event}
+            battles={laneBattles?.(laneId)}
             figures={laneFigures(laneId)}
             key={laneId}
             laneId={laneId}
@@ -265,6 +279,7 @@ export function EventBoard({
             }
             onToggleObjective={toggleObjective}
             selected={selection[laneId] ?? []}
+            suggestedObjectives={laneSuggestedObjectives?.(laneId)}
             teamsSection={laneTeamsSection(laneId)}
             teamsState={teams}
             unitPower={unitPower}
@@ -288,7 +303,9 @@ function EventBoardColumn({
   unitPower,
   catalog,
   selected,
+  suggestedObjectives,
   collapsed,
+  battles,
   figures,
   teamsSection,
   onToggleObjective,
@@ -304,8 +321,10 @@ function EventBoardColumn({
   unitPower: TeamPowerSource
   catalog: EventBoardCatalog
   selected: readonly number[]
+  suggestedObjectives: ReadonlySet<number> | undefined
   /** Whether the lane's unit list is collapsed to its objective headings. */
   collapsed: boolean
+  battles?: ReactNode
   figures: ReactNode
   teamsSection: ReactNode
   onToggleObjective: (laneId: LegendaryEventLaneId, index: number) => void
@@ -380,6 +399,7 @@ function EventBoardColumn({
               </span>
             ) : null}
           </CardTitle>
+          {battles}
         </div>
         {figures}
       </CardHeader>
@@ -395,6 +415,7 @@ function EventBoardColumn({
           onToggleObjective={onToggleObjective}
           selected={selected}
           showCoverage={teamsReady}
+          suggestedObjectives={suggestedObjectives}
           unitsState={
             units === "loading" || units === "error" ? units : "ready"
           }
@@ -409,9 +430,8 @@ function EventBoardColumn({
 
 /**
  * A lane's unit table: one column per objective (or the merged selection), each listing the units
- * that satisfy it, best first. Above it a toolbar offers Create team (on the picked objectives)
- * and one segmented control that sizes the list: Collapse (headings only), the best seven or
- * Expand (all). Under each column a "+N" row counts the units left hidden and shows more. Pressing
+ * that satisfy it, best first. Above it, Create team starts a team on the picked objectives; at
+ * its end, buttons size the list: Show all / Show best seven and Collapse / Expand. Under each column a "+N" row counts the units left hidden and shows more. Pressing
  * a unit picks its column's objective, as its heading does (feedback Dec 9); the table is one Tab
  * stop with arrow-key movement (`useBoardGridFocus`).
  */
@@ -421,6 +441,7 @@ function UnitTable({
   objectivesByIndex,
   selected,
   showCoverage,
+  suggestedObjectives,
   unitsState,
   collapsed,
   onToggleObjective,
@@ -435,6 +456,7 @@ function UnitTable({
   objectivesByIndex: ReadonlyMap<number, EventBoardObjective>
   selected: readonly number[]
   showCoverage: boolean
+  suggestedObjectives: ReadonlySet<number> | undefined
   unitsState: "loading" | "error" | "ready"
   onToggleObjective: (laneId: LegendaryEventLaneId, index: number) => void
   onClearObjectives: (laneId: LegendaryEventLaneId) => void
@@ -491,57 +513,26 @@ function UnitTable({
   }
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        {selected.length > 0 ? (
-          <>
-            <Button
-              data-testid="event-board-create-team"
-              onClick={() => onAddTeam(laneId, selected)}
-              size="sm"
-              type="button"
-            >
-              <Plus aria-hidden="true" />
-              {t("eventBoard.createTeam", { count: selected.length })}
-            </Button>
-            <IconButton
-              label={t("eventBoard.clearSelection")}
-              onClick={() => onClearObjectives(laneId)}
-              size="icon-sm"
-            >
-              <X aria-hidden="true" />
-            </IconButton>
-          </>
-        ) : null}
-        {/* One control sizes the lane's unit list (audit E9), at the top so it is in reach before
-            the list (feedback Dec 9): collapsed, the best seven or all. */}
-        <ToggleGroup
-          aria-label={t("eventBoard.units")}
-          className="ml-auto"
-          data-testid="event-board-units"
-          onValueChange={(next) => {
-            if (!next) return
-            if ((next === "none") !== collapsed) onToggleCollapsed()
-            if (next !== "none") setShowAll(next === "all")
-          }}
-          size="sm"
-          spacing={0}
-          type="single"
-          value={unitsChoice(collapsed, showAll && longest > SHOWN)}
-          variant="outline"
-        >
-          <ToggleGroupItem value="none">
-            {t("eventBoard.unitsNone")}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="best">
-            {t("eventBoard.unitsBest", { count: SHOWN })}
-          </ToggleGroupItem>
-          {longest > SHOWN ? (
-            <ToggleGroupItem value="all">
-              {t("eventBoard.unitsAll")}
-            </ToggleGroupItem>
-          ) : null}
-        </ToggleGroup>
-      </div>
+      {selected.length > 0 ? (
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <Button
+            data-testid="event-board-create-team"
+            onClick={() => onAddTeam(laneId, selected)}
+            size="sm"
+            type="button"
+          >
+            <Plus aria-hidden="true" />
+            {t("eventBoard.createTeam", { count: selected.length })}
+          </Button>
+          <IconButton
+            label={t("eventBoard.clearSelection")}
+            onClick={() => onClearObjectives(laneId)}
+            size="icon-sm"
+          >
+            <X aria-hidden="true" />
+          </IconButton>
+        </div>
+      ) : null}
       {/* A narrow screen scrolls the columns sideways: it says so, each swipe stops at a column and
           the hidden side fades, so no objective is cut off unseen (LE audit 3 T1). */}
       {fadeStart || fadeEnd ? (
@@ -578,6 +569,7 @@ function UnitTable({
                   onToggle={(index) => onToggleObjective(laneId, index)}
                   selected={selected}
                   showCoverage={showCoverage}
+                  suggestedObjectives={suggestedObjectives}
                 />
               ))}
             </div>
@@ -694,6 +686,59 @@ function UnitTable({
           />
         ) : null}
       </div>
+      {/* The list's size, as buttons at its end (feedback Dec 9): show all or back to the best
+          seven, and collapse to the headings or expand again. */}
+      <div
+        className="flex min-w-0 flex-wrap justify-center gap-1"
+        data-testid="event-board-units"
+      >
+        {collapsed ? (
+          <Button
+            data-testid="event-board-expand"
+            onClick={() => {
+              onToggleCollapsed()
+              setShowAll(false)
+            }}
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
+            <ChevronDown aria-hidden="true" />
+            {t("eventBoard.expand")}
+          </Button>
+        ) : (
+          <>
+            {longest > SHOWN ? (
+              <Button
+                data-testid="event-board-show-all"
+                onClick={() => setShowAll(!showAll)}
+                size="sm"
+                type="button"
+                variant="ghost"
+              >
+                {showAll ? (
+                  <ChevronUp aria-hidden="true" />
+                ) : (
+                  <ChevronDown aria-hidden="true" />
+                )}
+                {showAll
+                  ? t("eventBoard.showBest", { count: SHOWN })
+                  : t("eventBoard.showAll")}
+              </Button>
+            ) : null}
+            <Button
+              data-testid="event-board-collapse"
+              onClick={onToggleCollapsed}
+              size="sm"
+              type="button"
+              variant="ghost"
+            >
+              <ChevronsUp aria-hidden="true" />
+              {t("eventBoard.collapse")}
+            </Button>
+          </>
+        )}
+      </div>
     </div>
   )
 }
@@ -790,19 +835,23 @@ function useBoardGridFocus(counts: readonly number[]) {
   }
 }
 
-/** One table heading: an objective (or the selected ones, merged) with its points, its synced
- *  cleared count and a dashed edge when no saved team covers it; pressing it selects it. */
+/** One table heading, in two short lines (feedback Dec 9, option A): the objective's icon and
+ *  points, then its synced cleared count and name. "No team" (a dashed edge and a red dot) marks
+ *  an objective no saved team covers while a Suggest teams proposal would; pressing it selects
+ *  it. */
 function ObjectiveHeading({
   id,
   entries,
   selected,
   showCoverage,
+  suggestedObjectives,
   onToggle,
 }: {
   id: string
   entries: EventBoardObjective[]
   selected: readonly number[]
   showCoverage: boolean
+  suggestedObjectives: ReadonlySet<number> | undefined
   onToggle: (index: number) => void
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
@@ -819,7 +868,10 @@ function ObjectiveHeading({
     >
       {entries.map((entry) => {
         const { label, icon } = objectiveLabel(entry.objective)
-        const uncovered = showCoverage && entry.coveringTeams === 0
+        const uncovered =
+          showCoverage &&
+          entry.coveringTeams === 0 &&
+          (suggestedObjectives?.has(entry.objective.index) ?? false)
         const isSelected = selected.includes(entry.objective.index)
         const cleared =
           entry.cleared === null
@@ -836,7 +888,7 @@ function ObjectiveHeading({
                 role="checkbox"
                 aria-checked={isSelected}
                 className={cn(
-                  "relative flex min-w-0 flex-col items-center gap-0.5 rounded-md border border-transparent px-0.5 py-1 text-center",
+                  "relative flex min-w-0 flex-col items-center gap-0.5 rounded-md border border-transparent p-1 text-center",
                   uncovered && "border-dashed border-muted-foreground/60",
                   isSelected && "bg-primary/15"
                 )}
@@ -850,25 +902,34 @@ function ObjectiveHeading({
                     className="absolute top-0.5 right-0.5 size-icon-xs text-primary"
                   />
                 ) : null}
-                <span className="text-xs font-semibold tabular-nums">
-                  {number.format(entry.objective.points)}
-                </span>
-                <ObjectiveIcon icon={icon} />
-                {entry.cleared === null ? null : (
-                  <span
-                    aria-hidden="true"
-                    className="text-xs text-muted-foreground tabular-nums"
-                  >
-                    {number.format(entry.cleared)}/
-                    {number.format(entry.battles)}
+                <span className="flex items-center gap-1">
+                  <ObjectiveIcon icon={icon} />
+                  <span className="text-sm font-semibold tabular-nums">
+                    {number.format(entry.objective.points)}
                   </span>
-                )}
-                <span className="line-clamp-2 text-xs/tight">{label}</span>
+                  {uncovered ? (
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 shrink-0 rounded-full bg-destructive"
+                      data-testid="event-board-no-team-dot"
+                    />
+                  ) : null}
+                </span>
+                <span className="w-full min-w-0 truncate text-xs/tight">
+                  {entry.cleared === null ? null : (
+                    <span
+                      aria-hidden="true"
+                      className="text-muted-foreground tabular-nums"
+                    >
+                      {number.format(entry.cleared)}/
+                      {number.format(entry.battles)}{" "}
+                    </span>
+                  )}
+                  {label}
+                </span>
                 {cleared ? <span className="sr-only">{cleared}</span> : null}
                 {uncovered ? (
-                  <span className="text-xs text-muted-foreground">
-                    {t("eventBoard.noTeam")}
-                  </span>
+                  <span className="sr-only">{t("eventBoard.noTeam")}</span>
                 ) : null}
               </Pressable>
             </TooltipTrigger>
@@ -882,11 +943,4 @@ function ObjectiveHeading({
       })}
     </div>
   )
-}
-
-/** The Units control's value. All counts only while the lane has more than the best few units,
- *  since the All option is shown only then: otherwise Best is what the board shows. */
-function unitsChoice(collapsed: boolean, showingAll: boolean) {
-  if (collapsed) return "none"
-  return showingAll ? "all" : "best"
 }

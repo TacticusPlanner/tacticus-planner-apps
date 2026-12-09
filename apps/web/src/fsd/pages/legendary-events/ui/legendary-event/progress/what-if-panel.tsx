@@ -14,7 +14,14 @@ import { GoalLine } from "../current-run-status"
  * → with them (phones: the new value and the change), the next milestone (not on phones) and the
  * character step line with them, and Reset. Nothing here is saved.
  */
-export function WhatIfPanel({ whatIf }: { whatIf: WhatIfViewModel }) {
+export function WhatIfPanel({
+  whatIf,
+  placement = "page",
+}: {
+  whatIf: WhatIfViewModel
+  /** `dialog`: the phone's full-screen What if, under the grid: no card, nothing sticky. */
+  placement?: "page" | "dialog"
+}) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const isMobile = useIsMobile()
   const number = numberFormat(i18n.language)
@@ -56,12 +63,15 @@ export function WhatIfPanel({ whatIf }: { whatIf: WhatIfViewModel }) {
     <div
       aria-live="polite"
       className={cn(
-        "sticky z-10 flex flex-col gap-2 rounded-xl border bg-background p-3 text-sm shadow-md",
+        "flex flex-col gap-2 text-sm",
+        placement === "page" &&
+          "sticky z-10 rounded-xl border bg-background p-3 shadow-md",
         // On a phone it sits above the bottom nav and leaves the back-to-top button's column free,
         // as the unsaved-changes bar does, so the two never overlap (LE audit 2, P4).
-        isMobile
-          ? "bottom-[calc(var(--mobile-nav-height)+1rem)] mr-14"
-          : "bottom-2"
+        placement === "page" &&
+          (isMobile
+            ? "bottom-[calc(var(--mobile-nav-height)+1rem)] mr-14"
+            : "bottom-2")
       )}
       data-mobile={isMobile ? "true" : undefined}
       data-testid="what-if-panel"

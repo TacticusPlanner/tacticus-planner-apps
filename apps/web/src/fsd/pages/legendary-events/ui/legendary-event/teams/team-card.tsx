@@ -1,9 +1,6 @@
 import { useState } from "react"
-import type { CSSProperties } from "react"
 import { useTranslation } from "react-i18next"
 import {
-  ArrowDown,
-  ArrowUp,
   Check,
   ChevronRight,
   Gauge,
@@ -44,13 +41,7 @@ import {
 } from "@/features/legendary-event-plan"
 import type { DepthEstimateContext } from "@/features/legendary-event-plan"
 import { useDebouncedCommit, numberFormat } from "@/shared/lib"
-import {
-  DragGrip,
-  SORTABLE_ITEM_GROUP,
-  TruncatedText,
-  ObjectiveIcon,
-} from "@/shared/ui"
-import type { SortableRenderProps } from "@/shared/ui"
+import { TruncatedText, ObjectiveIcon } from "@/shared/ui"
 
 import { PointsLeft, TeamPower } from "./team-card-figures"
 import {
@@ -75,28 +66,23 @@ export interface TeamCardActions {
   onDepthChange: (depth: number | null, shown: DepthEstimateContext) => void
   /** Use estimate: the manual depth is cleared so the estimate (`estimate`) shows again. */
   onUseEstimate: (estimate: number) => void
-  /** Mobile only; null hides the item (first / last card). */
-  onMoveUp?: (() => void) | null
-  onMoveDown?: (() => void) | null
 }
 
 /**
- * One team on a lane, laid out to scan as a row (design D4): name with the "N/5" badge for a
- * partial team and the actions menu; members in position order and the reserve as the Event board
- * draws them, beside a coverage strip with one slot per lane objective (covered ones with their
- * points); the depth as a bar over the lane's battles with "Battles 1–n" (toned: set by you, room
- * to spare, close to the next battle) and an edit button that opens the depth stepper with its
- * estimate (shown at once when there is no depth to show); and a Details fold with the points left,
- * Team power and what the same team cleared last run. On desktop the grip is the drag handle.
- * Stepper clicks show at once and are sent as one write once they settle. An incomplete team
- * (fewer than three members) warns that it needs three characters in place of the depth, and keeps
- * Edit, Delete and its place.
+ * One team on a lane, laid out to scan (design D4, feedback Dec 9): a header line with the name,
+ * the "N/5" badge for a partial team, a coverage strip with one slot per lane objective (covered
+ * ones with their points), the depth as a "1–n" pill and the actions menu; the members (and the
+ * reserve) five across as unit cards that follow the unit tile view; the depth as a bar over the
+ * lane's battles, with a word only when it needs one (set by you, close to the next battle); the
+ * depth stepper with its estimate (shown at once when there is no depth to show); and a Details
+ * fold with the points left, Team power and what the same team cleared last run. Stepper clicks
+ * show at once and are sent as one write once they settle. An incomplete team (fewer than three
+ * members) warns that it needs three characters in place of the depth, and keeps Edit and Delete.
  */
 export function TeamCard({
   card,
   lane,
   actions,
-  sortable,
   lastRunClearedBattle,
 }: {
   card: TeamCardViewModel
@@ -104,12 +90,9 @@ export function TeamCard({
   actions: TeamCardActions
   /** What the same team cleared in the previous run; absent hides the line. */
   lastRunClearedBattle?: number
-  /** Desktop drag wiring; absent on mobile. */
-  sortable?: SortableRenderProps
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
-  const style: CSSProperties | undefined = sortable?.style
   // The settled write: clearing the manual depth while an estimate exists is Use estimate.
   const commitDepth = (next: number | null) => {
     if (next === null && card.estimate) {
@@ -143,28 +126,13 @@ export function TeamCard({
 
   return (
     <li
-      className={cn(
-        SORTABLE_ITEM_GROUP,
-        "@container/card flex min-w-0 scroll-mt-[calc(var(--mobile-sticky-top)+var(--le-tabs-h,3.625rem)+var(--le-lanes-h,3rem)+0.5rem)] flex-col gap-3 rounded-xl border bg-card p-3 md:scroll-mt-4",
-        sortable?.isDragging && "relative z-10 shadow-lg"
-      )}
-      data-dragging={sortable?.isDragging || undefined}
+      className="@container/card flex min-w-0 scroll-mt-[calc(var(--mobile-sticky-top)+var(--le-tabs-h,3.625rem)+var(--le-lanes-h,3rem)+0.5rem)] flex-col gap-2 rounded-xl border bg-card p-3 md:scroll-mt-4"
       data-team={card.id}
       data-testid="legendary-event-team-card"
-      ref={sortable?.setNodeRef}
-      style={style}
     >
       {/* The restrictions sit beside the name. A narrow card (phones, three lanes on a laptop)
           shows only the covered ones there, and Details lists the rest (LE audit 3, T6). */}
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
-        {sortable ? (
-          <DragGrip
-            className="-ml-1"
-            data-testid="team-card-drag-handle"
-            dragHandle={sortable.dragHandle}
-            label={t("teams.dragHandle", { name: card.name })}
-          />
-        ) : null}
         <span className="flex min-w-0 flex-1 items-center gap-2">
           <h3 className="min-w-0 font-semibold" data-testid="team-card-name">
             <TruncatedText>{card.name}</TruncatedText>
@@ -187,6 +155,7 @@ export function TeamCard({
           format={(value) => number.format(value)}
           lane={lane}
         />
+        {card.incomplete ? null : <DepthPill bar={bar} card={card} />}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -220,24 +189,6 @@ export function TeamCard({
                   : t("teams.menu.editDepth")}
               </DropdownMenuItem>
             )}
-            {actions.onMoveUp ? (
-              <DropdownMenuItem
-                data-testid="team-card-move-up"
-                onSelect={actions.onMoveUp}
-              >
-                <ArrowUp />
-                {t("teams.menu.moveUp")}
-              </DropdownMenuItem>
-            ) : null}
-            {actions.onMoveDown ? (
-              <DropdownMenuItem
-                data-testid="team-card-move-down"
-                onSelect={actions.onMoveDown}
-              >
-                <ArrowDown />
-                {t("teams.menu.moveDown")}
-              </DropdownMenuItem>
-            ) : null}
             <DropdownMenuSeparator />
             <DropdownMenuItem
               data-testid="team-card-delete"
@@ -251,9 +202,16 @@ export function TeamCard({
         </DropdownMenu>
       </div>
 
+      {/* Five across, one equal cell each (and the reserve as a sixth), so teams scan down
+          by position (feedback Dec 9); at most 8rem a cell, so a wide card keeps compact chips. */}
       <ul
         aria-label={t("teams.members")}
-        className="flex min-w-0 flex-wrap items-center gap-1.5"
+        className={cn(
+          "grid min-w-0 items-start gap-1",
+          card.reserve
+            ? "grid-cols-[repeat(6,minmax(0,8rem))]"
+            : "grid-cols-[repeat(5,minmax(0,8rem))]"
+        )}
         data-testid="team-card-members"
       >
         {card.members.map((member) => (
@@ -348,8 +306,9 @@ function UncoveredObjectives({
 }) {
   const { t } = useTranslation("legendaryEvents")
   const objectiveLabel = useObjectiveLabel()
+  // A stored objective the members don't meet counts as not covered (feedback Dec 9).
   const uncovered = uncoveredObjectives(
-    card.coverage,
+    card.coverage.filter((entry) => entry.derived),
     lane.unitsRestrictions
   ).map((objective) => objectiveLabel(objective).label)
   if (uncovered.length === 0) return null
@@ -364,8 +323,8 @@ function UncoveredObjectives({
 }
 
 /** The lane's objectives as a fixed strip of icons, each with its points: bright when the team
- *  covers it, struck through once cleared through the team's depth, dashed when the members no
- *  longer derive it, and faint when the team does not cover it, so teams scan down by column. */
+ *  covers it (stored and met by the members), struck through once cleared through the team's
+ *  depth, and faint when the team does not cover it, so teams scan down by column. */
 function CoverageStrip({
   card,
   lane,
@@ -392,7 +351,9 @@ function CoverageStrip({
       {objectives.map((objective) => {
         const { label, icon } = objectiveLabel(objective)
         const entry = coverageByIndex.get(objective.index)
-        if (!entry)
+        // A stored objective the members don't meet shows as not covered, never as the team's
+        // (feedback Dec 9).
+        if (!entry?.derived)
           return (
             <Tooltip key={objective.index}>
               <TooltipTrigger asChild>
@@ -412,8 +373,7 @@ function CoverageStrip({
               <TooltipContent>{label}</TooltipContent>
             </Tooltip>
           )
-        const muted = !entry.derived
-        const cleared = !muted && entry.clearedThrough
+        const cleared = entry.clearedThrough
         const clearedLabel =
           cleared && card.displayedDepth !== null
             ? t("teams.clearedThrough", { battle: card.displayedDepth })
@@ -424,14 +384,12 @@ function CoverageStrip({
               <li
                 className={cn(
                   "relative flex w-9 min-w-0 shrink flex-col items-center rounded-md border border-transparent py-0.5",
-                  muted && "border-dashed border-border text-muted-foreground",
                   cleared && "text-muted-foreground"
                 )}
                 data-cleared={cleared ? "true" : undefined}
-                data-muted={muted ? "true" : undefined}
                 data-testid="team-card-objective"
               >
-                <ObjectiveIcon icon={icon} muted={muted || cleared} />
+                <ObjectiveIcon icon={icon} muted={cleared} />
                 <span
                   className={cn(
                     "text-xs/3 font-semibold tabular-nums",
@@ -447,18 +405,13 @@ function CoverageStrip({
                   />
                 ) : null}
                 <span className="sr-only">{label}</span>
-                {muted ? (
-                  <span className="sr-only">{t("teams.notCovered")}</span>
-                ) : null}
                 {clearedLabel ? (
                   <span className="sr-only">{clearedLabel}</span>
                 ) : null}
               </li>
             </TooltipTrigger>
             <TooltipContent>
-              {[label, muted ? t("teams.notCovered") : clearedLabel]
-                .filter(Boolean)
-                .join(" · ")}
+              {[label, clearedLabel].filter(Boolean).join(" · ")}
             </TooltipContent>
           </Tooltip>
         )
@@ -517,8 +470,53 @@ function DepthBands({ bar }: { bar: DepthBar }) {
   )
 }
 
+/** The depth in the card's header (feedback Dec 9): "1–n", in the caution tone when the team is
+ *  close to the next battle; "No depth" or "Can't clear" otherwise. */
+function DepthPill({
+  bar,
+  card,
+}: {
+  bar: DepthBar
+  card: Pick<TeamCardViewModel, "displayedDepth">
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const depth =
+    card.displayedDepth === null
+      ? null
+      : Math.min(card.displayedDepth, bar.total)
+  const text =
+    depth === null
+      ? t("teams.depthBar.unsetShort")
+      : depth === 0
+        ? t("teams.depthBar.cannotClearShort")
+        : t("teams.depthBar.range", { depth })
+  const label =
+    depth === null
+      ? t("teams.depthBar.unset")
+      : depth === 0
+        ? t("teams.depthBar.cannotClear")
+        : t("teams.depthBar.battles", { depth })
+  return (
+    <Badge
+      aria-label={label}
+      className={cn(
+        "shrink-0 tabular-nums",
+        depth === null || depth === 0
+          ? "text-muted-foreground"
+          : bar.tone === "close"
+            ? "border-transparent bg-(--season-fit-caution)/20"
+            : "border-transparent bg-(--event-legendary)/20"
+      )}
+      data-testid="team-card-depth-headline"
+      variant="outline"
+    >
+      {text}
+    </Badge>
+  )
+}
+
 /** The team's depth as one segment per lane battle, filled through the depth and toned by where
- *  it comes from (see `teamDepthBar`), with "Battles 1–n" as the headline figure. */
+ *  it comes from (see `teamDepthBar`); the "1–n" figure is the header's pill. */
 function TeamDepthBar({
   bar,
   card,
@@ -532,12 +530,6 @@ function TeamDepthBar({
     card.displayedDepth === null
       ? null
       : Math.min(card.displayedDepth, bar.total)
-  const headline =
-    depth === null
-      ? t("teams.depthBar.unset")
-      : depth === 0
-        ? t("teams.depthBar.cannotClear")
-        : t("teams.depthBar.battles", { depth })
   const bands = useDepthBandsText(bar)
   const hint =
     bar.tone === "manual"
@@ -550,16 +542,18 @@ function TeamDepthBar({
         ]
           .filter(Boolean)
           .join(" · ") || undefined
+  // Only a tone that asks for attention gets a word; room to spare is the quiet default
+  // (feedback Dec 9).
   const tone = depthToneWord(depth, bar.tone)
   const toneWord =
-    tone === null
+    tone === null || tone.key === "toneRoom"
       ? undefined
       : tone.key === "close"
         ? t("teams.depthBar.close", { battle: tone.battle })
         : t(`teams.depthBar.${tone.key}`)
   const label =
     depth === null
-      ? headline
+      ? t("teams.depthBar.unset")
       : depth === 0
         ? t("teams.depthBar.labelNone", { total: bar.total })
         : t("teams.depthBar.label", { depth, total: bar.total })
@@ -569,15 +563,6 @@ function TeamDepthBar({
       data-testid="team-card-depth-bar"
       data-tone={bar.tone}
     >
-      <span
-        className={cn(
-          "shrink-0 text-sm font-semibold tabular-nums",
-          depth === null && "font-medium text-primary"
-        )}
-        data-testid="team-card-depth-headline"
-      >
-        {headline}
-      </span>
       <Tooltip>
         <TooltipTrigger asChild>
           <span
@@ -630,7 +615,7 @@ function TeamDepthBar({
   )
 }
 
-/** A team member (or the reserve, marked with its label) as a unit chip that opens its details. */
+/** A team member (or the reserve, dashed and labelled) as a unit card that opens its details. */
 function MemberPortrait({
   member,
   reserveLabel,
@@ -640,23 +625,21 @@ function MemberPortrait({
 }) {
   return (
     <li
-      className={cn(
-        "relative flex items-center",
-        reserveLabel && "ml-1 border-l pl-2"
-      )}
+      className="flex min-w-0 flex-col items-center"
       data-reserve={reserveLabel ? "true" : undefined}
       data-testid="team-card-member"
       data-unit={member.unitId}
     >
       <EventUnitChip
-        className={cn(reserveLabel && "border-dashed border-border")}
+        card
+        className={cn(
+          reserveLabel && "border border-dashed border-muted-foreground/60"
+        )}
         focusable
         unit={member}
       />
       {reserveLabel ? (
-        <span className="ml-1 text-xs text-muted-foreground">
-          {reserveLabel}
-        </span>
+        <span className="text-xs text-muted-foreground">{reserveLabel}</span>
       ) : null}
     </li>
   )

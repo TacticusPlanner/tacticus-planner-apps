@@ -86,7 +86,10 @@ function renderBoard(
     ? { units: teams.units, roster: teams.roster }
     : { units: "loading", roster: undefined },
   laneIds: readonly LegendaryEventLaneId[] = ["alpha", "beta", "gamma"],
-  view: UnitTileView = DEFAULT_UNIT_TILE_VIEW
+  view: UnitTileView = DEFAULT_UNIT_TILE_VIEW,
+  /** Every objective a Suggest teams proposal covers, by default: "No team" may mark any. */
+  suggested: (laneId: LegendaryEventLaneId) => ReadonlySet<number> = (laneId) =>
+    new Set(lysanderEvent[laneId].unitsRestrictions.map((entry) => entry.index))
 ) {
   const onAddTeam = vi.fn()
   // The Legendary Events pages provide the account's unit tile view around the board.
@@ -99,6 +102,7 @@ function renderBoard(
         event={lysanderEvent}
         laneFigures={(laneId) => <p data-testid="lane-figures">{laneId}</p>}
         laneIds={laneIds}
+        laneSuggestedObjectives={suggested}
         laneTeamsSection={(laneId) => (
           <p data-testid="lane-teams">{`${laneId} teams`}</p>
         )}
@@ -216,6 +220,15 @@ describe("EventBoard", () => {
     ).toBe(true)
   })
 
+  it("marks no objective that no Suggest teams proposal covers (feedback Dec 9)", () => {
+    renderBoard(ready, undefined, undefined, undefined, () => new Set())
+    expect(
+      screen
+        .getAllByTestId("event-board-objective")
+        .some((entry) => entry.dataset.uncovered === "true")
+    ).toBe(false)
+  })
+
   it("shows objectives without coverage marks while teams load", () => {
     renderBoard({ kind: "loading" })
     expect(
@@ -318,22 +331,21 @@ describe("EventBoard", () => {
     expect(hidden).toEqual(
       totals.filter((total) => total > 7).map((total) => `+${total - 7}`)
     )
-    const showAll = alpha.getByRole("radio", { name: "Expand" })
-    expect(alpha.getByRole("radio", { name: "Best 7" })).toBeChecked()
-    fireEvent.click(showAll)
+    fireEvent.click(alpha.getByRole("button", { name: "Show all" }))
     const expanded = shown()
     expanded.forEach((units, index) => {
       expect(units).toHaveLength(totals[index]!)
       // The best seven stay first, in the same order.
       expect(units.slice(0, collapsed[index]!.length)).toEqual(collapsed[index])
     })
-    expect(showAll).toBeChecked()
     expect(alpha.queryByTestId("event-board-hidden-row")).toBeNull()
 
-    fireEvent.click(alpha.getByRole("radio", { name: "Best 7" }))
+    fireEvent.click(alpha.getByRole("button", { name: "Show best 7" }))
     expect(shown()).toEqual(collapsed)
     fireEvent.click(alpha.getAllByTestId("event-board-hidden-count")[0]!)
-    expect(showAll).toBeChecked()
+    expect(
+      alpha.getByRole("button", { name: "Show best 7" })
+    ).toBeInTheDocument()
   })
 
   describe("collapsing unit lists", () => {
@@ -349,21 +361,23 @@ describe("EventBoard", () => {
       const alpha = within(lane("alpha"))
       const objectives = alpha.getAllByTestId("event-board-objective").length
 
-      fireEvent.click(alpha.getByRole("radio", { name: "Collapse" }))
+      fireEvent.click(alpha.getByRole("button", { name: "Collapse" }))
       expect(units("alpha")).toBe(0)
       expect(units("beta")).toBeGreaterThan(0)
       expect(alpha.getAllByTestId("event-board-objective")).toHaveLength(
         objectives
       )
       expect(alpha.getByTestId("lane-teams")).toBeInTheDocument()
-      expect(alpha.getByRole("radio", { name: "Collapse" })).toBeChecked()
+      expect(
+        alpha.queryByRole("button", { name: "Collapse" })
+      ).not.toBeInTheDocument()
 
-      fireEvent.click(alpha.getByRole("radio", { name: "Best 7" }))
+      fireEvent.click(alpha.getByRole("button", { name: "Expand" }))
       expect(units("alpha")).toBeGreaterThan(0)
       reset()
     }, 15_000)
 
-    it("has no page-wide collapse: each lane's Units control does it (audit T4)", () => {
+    it("has no page-wide collapse: each lane's buttons do it (audit T4)", () => {
       renderBoard(withUnits)
       expect(
         screen.queryByRole("button", { name: /unit lists/ })
@@ -374,7 +388,7 @@ describe("EventBoard", () => {
       reset()
       renderBoard(withUnits)
       const alpha = within(lane("alpha"))
-      fireEvent.click(alpha.getByRole("radio", { name: "Collapse" }))
+      fireEvent.click(alpha.getByRole("button", { name: "Collapse" }))
 
       const [objective] = alpha.getAllByTestId("event-board-objective")
       if (!objective) throw new Error("no objective")

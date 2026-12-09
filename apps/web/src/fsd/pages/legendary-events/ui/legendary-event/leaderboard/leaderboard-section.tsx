@@ -15,7 +15,7 @@ import type {
 } from "../../../model/legendary-event/legendary-event-page.view-model"
 import { LeaderboardControls } from "./leaderboard-controls"
 import { LeaderboardList } from "./leaderboard-list"
-import { LeaderboardEmptyBody } from "./leaderboard-parts"
+import { LeaderboardEmptyBody, LeaderboardRankInfo } from "./leaderboard-parts"
 import { LeaderboardTable } from "./leaderboard-table"
 import {
   laneClearsOf,
@@ -147,12 +147,15 @@ export function LeaderboardSection({
       data-lane={laneId}
       data-testid="legendary-event-leaderboard"
     >
-      <h2
-        className="text-lg font-semibold"
-        id="legendary-event-leaderboard-title"
-      >
-        {t("leaderboard.title")}
-      </h2>
+      <div className="flex items-center gap-1">
+        <h2
+          className="text-lg font-semibold"
+          id="legendary-event-leaderboard-title"
+        >
+          {t("leaderboard.title")}
+        </h2>
+        <LeaderboardRankInfo crossLane={false} />
+      </div>
       <LeaderboardControls
         goals={leaderboard.goals}
         groups={groups}

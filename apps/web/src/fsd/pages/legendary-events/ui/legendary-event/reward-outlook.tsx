@@ -5,7 +5,7 @@ import type { ReactNode } from "react"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import type { RewardProjection } from "@/entities/legendary-event"
-import { HowToRead, IconLine } from "@/shared/ui"
+import { HowToRead, IconLine, InfoPopover } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 import type { RewardOutlookViewModel } from "../../model/legendary-event/legendary-event-page.view-model"
@@ -41,16 +41,31 @@ export function RewardOutlook({
       className="flex flex-col gap-2 border-t pt-3"
       data-testid="reward-outlook"
     >
-      <h3 className="text-sm font-semibold" id="legendary-event-outlook-title">
-        {compact && goal && goal.step !== "fullyAscended" ? (
-          <Trans
-            components={{ step: <StepIcon step={goal.step} /> }}
-            i18nKey="outlook.titleFor"
-            ns="legendaryEvents"
-          />
-        ) : (
-          t("outlook.title")
-        )}
+      <h3
+        className="flex items-center gap-1 text-sm font-semibold"
+        id="legendary-event-outlook-title"
+      >
+        <span>
+          {compact && goal && goal.step !== "fullyAscended" ? (
+            <Trans
+              components={{ step: <StepIcon step={goal.step} /> }}
+              i18nKey="outlook.titleFor"
+              ns="legendaryEvents"
+            />
+          ) : (
+            t("outlook.title")
+          )}
+        </span>
+        {/* The compact card keeps "How this is worked out" in an "i" by the heading, out of the
+            way of the figures (feedback Dec 9). */}
+        {compact && outlook.kind === "ready" ? (
+          <InfoPopover
+            data-testid="reward-outlook-explain"
+            label={t("outlook.explain.title")}
+          >
+            <ExplanationLines projection={outlook.projection} />
+          </InfoPopover>
+        ) : null}
       </h3>
       {outlook.kind === "loading" ? (
         // About the loaded lines' height (three lines and the disclosure, wrapping on a phone),
@@ -204,12 +219,14 @@ function OutlookBody({
           </IconLine>
         ))}
       </ul>
-      <HowToRead
-        data-testid="reward-outlook-explain"
-        summary={t("outlook.explain.title")}
-      >
-        <ExplanationLines projection={projection} />
-      </HowToRead>
+      {compact ? null : (
+        <HowToRead
+          data-testid="reward-outlook-explain"
+          summary={t("outlook.explain.title")}
+        >
+          <ExplanationLines projection={projection} />
+        </HowToRead>
+      )}
     </>
   )
 }

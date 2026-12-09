@@ -1,11 +1,15 @@
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { lysanderEvent } from "@/test/fixtures/legendary-events"
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
 import { fireEvent, render, screen, within } from "@/test/render"
 
-import { HowPointsDisclosure, LaneOverviewFigures } from "./lane-overview"
+import {
+  HowPointsDisclosure,
+  LaneBattlesLink,
+  LaneOverviewFigures,
+} from "./lane-overview"
 import { RosterPotentialMap } from "./roster-potential-map"
 import type {
   LanePotentialViewModel,
@@ -75,21 +79,34 @@ async function renderMap({
 }
 
 describe("LaneOverviewFigures", () => {
-  it("renders Lysander's Alpha lane figures with the roster potential as one line", async () => {
+  it("renders Lysander's Alpha lane figures with the roster potential as one link", async () => {
     await renderFigures()
     const alpha = within(screen.getByTestId("legendary-event-lane-figures"))
 
-    expect(
-      alpha.getByTestId("legendary-event-lane-kill-points")
-    ).toHaveTextContent("32 kill points per battle")
-    expect(alpha.getByTestId("legendary-event-lane-battles")).toHaveTextContent(
-      "18 battles"
-    )
+    // The kill points moved into the battle info (feedback Dec 9).
+    expect(alpha.queryByTestId("legendary-event-lane-kill-points")).toBeNull()
     // No map on the board (feedback Dec 9): the line opens it.
     expect(alpha.queryByTestId("roster-potential-map")).toBeNull()
     expect(alpha.getByTestId("roster-potential-open")).toHaveTextContent(
-      "Roster reaches battle 6 · 1,386 of 8,745 points left"
+      "Roster potential: up to battle 6"
     )
+  })
+
+  it("puts the lane's battle count on its name row as a link to the battles", async () => {
+    const i18n = await createTestI18n("en")
+    const onViewBattles = vi.fn()
+    render(
+      <LaneBattlesLink
+        lane={lysanderEvent.alpha}
+        laneId="alpha"
+        onViewBattles={onViewBattles}
+      />,
+      { wrapper: i18nWrapper(i18n) }
+    )
+    const link = screen.getByTestId("legendary-event-lane-battles")
+    expect(link).toHaveTextContent("18 battles")
+    await userEvent.setup().click(link)
+    expect(onViewBattles).toHaveBeenCalledOnce()
   })
 
   it("opens the details, the map and the legend from the line", async () => {
@@ -98,6 +115,10 @@ describe("LaneOverviewFigures", () => {
     await user.click(screen.getByTestId("roster-potential-open"))
     const details = await screen.findByTestId("roster-potential-details")
 
+    // The points left and the legend lead the details (feedback Dec 9).
+    expect(
+      within(details).getByTestId("roster-potential-points")
+    ).toHaveTextContent("1,386 of 8,745 points left")
     expect(
       within(details).getByTestId("roster-potential-details-lines")
     ).toHaveTextContent(

@@ -1,4 +1,5 @@
 import { useId } from "react"
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Check } from "lucide-react"
 import { Card, CardContent } from "@workspace/ui/components/card"
@@ -21,7 +22,14 @@ const COUNT_FROM = MAX_PLAN_NOTES_LENGTH * 0.9
  * Overview. Notes save as they are typed (audit E5); a quiet line says when they are saved, and a
  * failed save keeps the draft so nothing typed is lost.
  */
-export function PlanNotesCard({ eventId }: { eventId: string }) {
+export function PlanNotesCard({
+  eventId,
+  actions,
+}: {
+  eventId: string
+  /** Beside the heading, e.g. Overview's "Go to Plan" (feedback Dec 9). */
+  actions?: ReactNode
+}) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const { enabled, state, notes, save } = usePlanNotes(eventId)
   const { value, status, change, flush } = useNotesAutosave(notes, save)
@@ -41,6 +49,7 @@ export function PlanNotesCard({ eventId }: { eventId: string }) {
           <p>{t("notes.description")}</p>
         </InfoPopover>
       }
+      actions={actions}
       testId="legendary-event-notes"
       title={<label htmlFor={fieldId}>{t("notes.title")}</label>}
     >

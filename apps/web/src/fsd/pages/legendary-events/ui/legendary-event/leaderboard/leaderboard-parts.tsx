@@ -27,6 +27,7 @@ import {
   CompactProgression,
   EmptyState,
   EntityIcon,
+  InfoPopover,
   RankBadge,
   RarityIcon,
   ObjectiveIcon,
@@ -367,5 +368,24 @@ export function LeaderboardEmptyBody({
       testId={testId[body.kind]}
       variant="no-match"
     />
+  )
+}
+
+/** The leaderboard heading's "i" (feedback Dec 9): how the list is ranked, and that the most
+ *  points is not the same as the best unit to invest in. */
+export function LeaderboardRankInfo({ crossLane }: { crossLane: boolean }) {
+  const { t } = useTranslation("legendaryEvents")
+  return (
+    <InfoPopover
+      data-testid="leaderboard-rank-info"
+      label={t("leaderboard.rankInfo.label")}
+    >
+      <p>
+        {crossLane
+          ? t("leaderboard.rankInfo.crossLane")
+          : t("leaderboard.rankInfo.lane")}
+      </p>
+      <p>{t("leaderboard.rankInfo.notInvestment")}</p>
+    </InfoPopover>
   )
 }
