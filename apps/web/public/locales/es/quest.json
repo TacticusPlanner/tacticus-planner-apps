@@ -343,6 +343,22 @@
     "once": "Una vez por misión",
     "onPurchase": "Al comprar",
     "perMedal": "Al final de la misión, por medalla",
-    "upTo": "hasta {{medals}} medallas:"
+    "upTo": "hasta {{medals}} medallas:",
+    "progress": {
+      "title": "Tu {{hero}}",
+      "now": "Ahora",
+      "quest": "Tras la misión",
+      "withBundle": "Con el lote"
+    },
+    "sources": {
+      "title": "Otras fuentes de fragmentos",
+      "nodes_one": "{{formatted}} nodo de campaña",
+      "nodes_other": "{{formatted}} nodos de campaña",
+      "shops_one": "{{formatted}} oferta de tienda",
+      "shops_other": "{{formatted}} ofertas de tienda",
+      "none": "Ninguna: solo las misiones dan fragmentos.",
+      "details": "Dónde conseguirlos",
+      "label": "Dónde conseguir fragmentos de {{hero}}"
+    }
   }
 }

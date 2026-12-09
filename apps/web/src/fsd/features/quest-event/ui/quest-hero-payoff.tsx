@@ -56,6 +56,37 @@ export function HeroShards({
 }
 
 /**
+ * Where shards take the featured hero: "unlocks", "N short", the last star step covered as a
+ * compact progression, or "no new star"; nothing for an unknown meaning.
+ */
+export function ShardMeaningResult({
+  meaning,
+  testId,
+}: {
+  meaning: ShardMeaning
+  testId?: string
+}) {
+  const { t, i18n } = useTranslation("quest")
+  const number = numberFormat(i18n.language)
+  if (meaning.kind === "unknown") return null
+  if (meaning.kind === "unlock") {
+    return (
+      <span data-testid={testId}>
+        {meaning.spare >= 0
+          ? t("header.payoff.unlocks")
+          : t("header.payoff.short", { short: number.format(-meaning.spare) })}
+      </span>
+    )
+  }
+  const last = meaning.steps.at(-1)
+  return last ? (
+    <CompactProgression data-testid={testId} value={last} />
+  ) : (
+    <span data-testid={testId}>{t("header.payoff.noStep")}</span>
+  )
+}
+
+/**
  * The header's payoff row (Quest rework item 3, trimmed in feedback round 2): the most shards the
  * quest pays the featured hero, with and without the Quest Bundle, as "+17 [shard] → …" with the
  * hero's shard icon, and where that takes them: unlocked (or how many short), or the last star step
@@ -77,25 +108,6 @@ export function QuestHeroPayoff({
 }) {
   const { t, i18n } = useTranslation(["quest", "progression"])
   const number = numberFormat(i18n.language)
-  const result = (meaning: ShardMeaning): ReactNode => {
-    if (meaning.kind === "unknown") return null
-    if (meaning.kind === "unlock") {
-      return meaning.spare >= 0
-        ? t("quest:header.payoff.unlocks")
-        : t("quest:header.payoff.short", {
-            short: number.format(-meaning.spare),
-          })
-    }
-    const last = meaning.steps.at(-1)
-    return last ? (
-      <CompactProgression
-        data-testid="quest-header-payoff-reach"
-        value={last}
-      />
-    ) : (
-      t("quest:header.payoff.noStep")
-    )
-  }
   const part = (
     label: ReactNode,
     shards: number,
@@ -103,7 +115,13 @@ export function QuestHeroPayoff({
     className?: string,
     trailing?: ReactNode
   ) => {
-    const reached = result(meaning)
+    const reached =
+      meaning.kind === "unknown" ? null : (
+        <ShardMeaningResult
+          meaning={meaning}
+          testId="quest-header-payoff-reach"
+        />
+      )
     return (
       <span
         className={cn("inline-flex flex-wrap items-center gap-x-1", className)}

@@ -350,6 +350,15 @@ export function QuestPage() {
         plain={{ shards: plainMax.max, meaning: meaningFor(plainMax) }}
       />
     ) : null
+  // The bundle card's progression rows (feedback round 3): now, then the quest's full shards
+  // without and with the bundle; only with synced player data.
+  const bundleProgress = ownership
+    ? {
+        current: ownedRecord?.progressionIndex ?? null,
+        plain: meaningFor(plainMax),
+        bundle: meaningFor(bundleMax),
+      }
+    : null
   const goalAction = heroId
     ? questGoalAction({
         heroId,
@@ -674,6 +683,13 @@ export function QuestPage() {
       <QuestBundleCard
         bundle={quest.bundle}
         heroId={quest.featuredCharacterId}
+        heroName={shownHeroLabel}
+        progress={bundleProgress}
+        shardNodes={
+          heroRecord
+            ? heroRecord.shardLocations.filter((node) => !node.isMythic).length
+            : null
+        }
       />
     ) : null
     if (isMobile) {

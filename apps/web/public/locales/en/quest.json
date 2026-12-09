@@ -343,6 +343,22 @@
     "once": "Once per quest",
     "onPurchase": "Paid on purchase",
     "perMedal": "At the end of the quest, per medal",
-    "upTo": "up to {{medals}} medals:"
+    "upTo": "up to {{medals}} medals:",
+    "progress": {
+      "title": "Your {{hero}}",
+      "now": "Now",
+      "quest": "After the quest",
+      "withBundle": "With the bundle"
+    },
+    "sources": {
+      "title": "Other shard sources",
+      "nodes_one": "{{formatted}} campaign node",
+      "nodes_other": "{{formatted}} campaign nodes",
+      "shops_one": "{{formatted}} shop offer",
+      "shops_other": "{{formatted}} shop offers",
+      "none": "None: quests are the only source.",
+      "details": "Where to get them",
+      "label": "Where to get {{hero}} shards"
+    }
   }
 }

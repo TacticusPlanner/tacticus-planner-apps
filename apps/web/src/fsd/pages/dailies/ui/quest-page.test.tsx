@@ -97,6 +97,7 @@ const hero = (
   alliance: faction === "Necrons" ? "Xenos" : "Imperial",
   initialRarity: "Common",
   traits,
+  shardLocations: [],
   meleeDamage: "Power",
   meleeHits: 1,
   rangedDamage: null,
@@ -659,6 +660,14 @@ describe("QuestPage", () => {
         },
       ],
     }
+    await replaceGameCatalogDataset("shops", [], {
+      key: catalogManifestMetadataKey,
+      hash: "manifest-test",
+      catalogVersion: "test",
+      gameVersion: "test",
+      schemaHash: "test",
+      updatedAt: "2026-01-01T00:00:00Z",
+    })
     renderPage()
     const payoff = await screen.findByTestId("quest-header-payoff")
     expect(payoff).toHaveTextContent(/Quest.*Quest Bundle/)
@@ -679,6 +688,14 @@ describe("QuestPage", () => {
     expect(within(bundle).getByTestId("quest-bundle-shards")).toHaveTextContent(
       "+102"
     )
+    // Not owned: the progression rows say so, and what the quest's shards come to.
+    expect(
+      within(bundle).getByTestId("quest-bundle-progress-now")
+    ).toHaveTextContent("Not owned")
+    // Nubari has no campaign node or shop offer: the quests are the only source.
+    expect(
+      await within(bundle).findByTestId("quest-bundle-sources")
+    ).toHaveTextContent("None: quests are the only source.")
     // No synced roster: the readiness card asks for a sync and the prep list stays hidden.
     expect(await screen.findByTestId("quest-readiness")).toHaveTextContent(
       "Sync your account"

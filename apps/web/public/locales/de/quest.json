@@ -343,6 +343,22 @@
     "once": "Einmal pro Quest",
     "onPurchase": "Sofort beim Kauf",
     "perMedal": "Am Ende der Quest, pro Medaille",
-    "upTo": "bis zu {{medals}} Medaillen:"
+    "upTo": "bis zu {{medals}} Medaillen:",
+    "progress": {
+      "title": "Dein {{hero}}",
+      "now": "Jetzt",
+      "quest": "Nach der Quest",
+      "withBundle": "Mit dem Paket"
+    },
+    "sources": {
+      "title": "Weitere Splitterquellen",
+      "nodes_one": "{{formatted}} Kampagnenknoten",
+      "nodes_other": "{{formatted}} Kampagnenknoten",
+      "shops_one": "{{formatted}} Shop-Angebot",
+      "shops_other": "{{formatted}} Shop-Angebote",
+      "none": "Keine: nur Quests liefern Splitter.",
+      "details": "Wo es sie gibt",
+      "label": "Wo es Splitter von {{hero}} gibt"
+    }
   }
 }

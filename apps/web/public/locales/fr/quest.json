@@ -343,6 +343,22 @@
     "once": "Une fois par quête",
     "onPurchase": "À l'achat",
     "perMedal": "À la fin de la quête, par médaille",
-    "upTo": "jusqu'à {{medals}} médailles :"
+    "upTo": "jusqu'à {{medals}} médailles :",
+    "progress": {
+      "title": "Votre {{hero}}",
+      "now": "Maintenant",
+      "quest": "Après la quête",
+      "withBundle": "Avec le pack"
+    },
+    "sources": {
+      "title": "Autres sources de fragments",
+      "nodes_one": "{{formatted}} nœud de campagne",
+      "nodes_other": "{{formatted}} nœuds de campagne",
+      "shops_one": "{{formatted}} offre de boutique",
+      "shops_other": "{{formatted}} offres de boutique",
+      "none": "Aucune : seules les quêtes en donnent.",
+      "details": "Où les obtenir",
+      "label": "Où obtenir des fragments de {{hero}}"
+    }
   }
 }

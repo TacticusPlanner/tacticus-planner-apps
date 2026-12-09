@@ -33,7 +33,11 @@ export {
   type QuestPrepFarming,
   type QuestPrepView,
 } from "./ui/quest-prep-list"
-export { HeroShards, QuestHeroPayoff } from "./ui/quest-hero-payoff"
+export {
+  HeroShards,
+  QuestHeroPayoff,
+  ShardMeaningResult,
+} from "./ui/quest-hero-payoff"
 export { UpcomingQuests } from "./ui/upcoming-quests"
 export {
   clearsAllEstimated,
