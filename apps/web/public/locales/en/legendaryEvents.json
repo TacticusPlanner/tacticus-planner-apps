@@ -303,6 +303,14 @@
       "objectives": "Each objective shows how many of your characters fit it, shaded by the average rank of the strongest seven."
     }
   },
+  "progressSummary": {
+    "fullyAscended": "Fully ascended",
+    "to": "To",
+    "shards": "{{shards}} / {{total}} shards",
+    "shardsLabel": "Shards toward {{step}}",
+    "lanes": "Lanes",
+    "lanePoints": "{{lane}}: {{points}} / {{max}} points"
+  },
   "laneOverview": {
     "labelWithRule": "{{lane}} · {{rule}}",
     "killPoints": "{{points}} kill points per battle",

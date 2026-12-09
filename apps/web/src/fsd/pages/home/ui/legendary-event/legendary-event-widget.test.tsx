@@ -124,31 +124,30 @@ describe("LegendaryEventWidget", () => {
       screen.getAllByRole("link").map((link) => link.getAttribute("href"))
     ).toEqual(["/legendary-events", "/legendary-events/astarLysander"])
 
-    const shards = screen.getByTestId("home-legendary-event-shards")
+    const shards = screen.getByTestId("legendary-event-shards")
     // The step as its rarity and star icons ("To" Legendary 4★), the shards with their icon.
-    expect(shards).toHaveTextContent("home.legendary.to")
-    expect(
-      within(shards).getByTestId("home-legendary-event-step")
-    ).toHaveAttribute("data-progression", "Legendary:RedFourStars")
-    expect(shards).toHaveTextContent("home.legendary.shards:90,120")
+    expect(shards).toHaveTextContent("progressSummary.to")
+    expect(within(shards).getByTestId("legendary-event-step")).toHaveAttribute(
+      "data-progression",
+      "Legendary:RedFourStars"
+    )
+    expect(shards).toHaveTextContent("progressSummary.shards:90,120")
     expect(within(shards).getByRole("progressbar")).toHaveAttribute(
       "aria-valuenow",
       "75"
     )
 
     // Before a run each lane is one line: its points as a bar, the share and fully cleared battles.
-    const lane = screen.getByTestId("home-legendary-event-lane")
+    const lane = screen.getByTestId("legendary-event-lane")
     expect(lane).toHaveAttribute("data-lane", "alpha")
-    expect(lane).toHaveTextContent("legendaryEvents:lanes.alpha")
-    const points = within(lane).getByTestId("home-legendary-event-lane-points")
+    expect(lane).toHaveTextContent("lanes.alpha")
+    const points = within(lane).getByTestId("legendary-event-lane-points")
     expect(points).toHaveTextContent("44%")
-    expect(points).toHaveTextContent("legendaryEvents:laneSummary.battles:3,18")
+    expect(points).toHaveTextContent("laneSummary.battles:3,18")
     expect(within(points).getByRole("progressbar")).toHaveAccessibleName(
-      "home.legendary.lanePoints:legendaryEvents:lanes.alpha,4,000,9,000"
+      "progressSummary.lanePoints:lanes.alpha,4,000,9,000"
     )
-    expect(
-      within(lane).queryByTestId("home-legendary-event-objective")
-    ).toBeNull()
+    expect(within(lane).queryByTestId("legendary-event-objective")).toBeNull()
   })
 
   it("shows a live run with its end, time left and each lane's objectives", async () => {
@@ -171,16 +170,14 @@ describe("LegendaryEventWidget", () => {
     const when = screen.getByTestId("home-legendary-event-when")
     expect(when).toHaveTextContent("home.legendary.endsOn:December 20")
     expect(when).toHaveTextContent("home.legendary.timeLeft:4d 12h")
-    expect(
-      screen.getByTestId("home-legendary-event-ascended")
-    ).toHaveTextContent("home.legendary.fullyAscended")
-    const lane = screen.getByTestId("home-legendary-event-lane")
-    expect(
-      within(lane).queryByTestId("home-legendary-event-lane-points")
-    ).toBeNull()
+    expect(screen.getByTestId("legendary-event-ascended")).toHaveTextContent(
+      "progressSummary.fullyAscended"
+    )
+    const lane = screen.getByTestId("legendary-event-lane")
+    expect(within(lane).queryByTestId("legendary-event-lane-points")).toBeNull()
     expect(
       within(lane)
-        .getAllByTestId("home-legendary-event-objective")
+        .getAllByTestId("legendary-event-objective")
         .map((objective) => objective.textContent)
     ).toEqual([
       expect.stringContaining("2/18"),
@@ -193,6 +190,6 @@ describe("LegendaryEventWidget", () => {
     expect(
       screen.getByTestId("home-legendary-event-synced-unavailable")
     ).toHaveTextContent("home.legendary.syncedUnavailable")
-    expect(screen.queryByTestId("home-legendary-event-lanes")).toBeNull()
+    expect(screen.queryByTestId("legendary-event-lanes")).toBeNull()
   })
 })

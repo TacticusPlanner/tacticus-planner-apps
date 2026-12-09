@@ -928,13 +928,7 @@
       "startsIn": "in {{when}}",
       "timeLeft": "{{when}} left",
       "runShort": "({{run}}/3)",
-      "syncedUnavailable": "Synced data unavailable",
-      "fullyAscended": "Fully ascended",
-      "to": "To",
-      "shards": "{{shards}} / {{total}} shards",
-      "shardsLabel": "Shards toward {{step}}",
-      "lanes": "Lanes",
-      "lanePoints": "{{lane}}: {{points}} / {{max}} points"
+      "syncedUnavailable": "Synced data unavailable"
     },
     "events": {
       "title": "Upcoming events",

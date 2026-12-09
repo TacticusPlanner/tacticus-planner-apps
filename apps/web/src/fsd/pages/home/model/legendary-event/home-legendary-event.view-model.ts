@@ -1,53 +1,21 @@
 import {
-  LEGENDARY_EVENT_LANE_IDS,
-  buildLanePointsModel,
-  buildSyncedLaneProgress,
   deriveLegendaryEventLifecycle,
-  nextAscensionStep,
-  objectiveClearedCounts,
   resolveLegendaryEventRunsAt,
-  unitNextAscensionStep,
 } from "@/entities/legendary-event"
 import type {
-  AscensionStep,
   LegendaryEvent,
-  LegendaryEventLaneId,
-  LegendaryEventObjective,
   LegendaryEventProgress,
-  LegendaryEventRewards,
   LegendaryEventRosterUnit,
   LegendaryEventRun,
   ReadState,
 } from "@/entities/legendary-event"
-
-/** One lane: points earned of the lane's maximum, fully cleared battles, and how many battles
- *  have each objective cleared (catalog `index` order). */
-export interface HomeLegendaryEventLane {
-  laneId: LegendaryEventLaneId
-  pointsEarned: number
-  maxPoints: number
-  completeBattles: number
-  battleCount: number
-  objectives: { objective: LegendaryEventObjective; cleared: number }[]
-}
-
-/** The event unit's shards toward its next ascension step (V1's "To 4★ · 120 / 250 shards"). */
-export type HomeLegendaryEventShards =
-  | { kind: "step"; step: AscensionStep; shards: number; stepSize: number }
-  | { kind: "fullyAscended" }
+import { summarizeLegendaryEventProgress } from "@/widgets/legendary-event-progress"
+import type { LegendaryEventProgressSummary } from "@/widgets/legendary-event-progress"
 
 /** The account's synced progress for the event, summarised for Home. */
 type HomeLegendaryEventSynced =
   /** The progress read failed. */
-  | { kind: "unavailable" }
-  | {
-      kind: "ready"
-      /** `null` without the event's reward ladder or while the roster loads. */
-      shards: HomeLegendaryEventShards | null
-      /** Every lane, before and during a run (progress carries over between runs); all zero
-       *  without a synced entry. */
-      lanes: HomeLegendaryEventLane[]
-    }
+  { kind: "unavailable" } | ({ kind: "ready" } & LegendaryEventProgressSummary)
 
 export type HomeLegendaryEventViewModel =
   | { kind: "loading" }
@@ -108,64 +76,6 @@ export function pickHomeLegendaryEvent(
   return best
 }
 
-/** Each lane from the synced entry (no entry: nothing cleared), mapped onto its points model. */
-function laneSummaries(
-  event: LegendaryEvent,
-  entry: LegendaryEventProgress | undefined
-): HomeLegendaryEventLane[] {
-  return LEGENDARY_EVENT_LANE_IDS.map((laneId) => {
-    const lane = event[laneId]
-    const progress = buildSyncedLaneProgress(
-      buildLanePointsModel(lane),
-      entry?.[laneId]
-    )
-    const objectives = lane.unitsRestrictions.toSorted(
-      (a, b) => a.index - b.index
-    )
-    const counts = objectiveClearedCounts(progress, objectives.length)
-    return {
-      laneId,
-      pointsEarned: progress.pointsEarned,
-      maxPoints: progress.maxPoints,
-      completeBattles: progress.completeBattles,
-      battleCount: progress.battles.length,
-      objectives: objectives.map((objective, index) => ({
-        objective,
-        cleared: counts[index] ?? 0,
-      })),
-    }
-  })
-}
-
-/** Shards toward the unit's next ascension step, counted the way the event page's Reward outlook
- *  counts them (synced shards from the unit's next step; no entry: none yet). */
-function shardsToward(
-  rewards: LegendaryEventRewards | undefined,
-  currentShards: number,
-  roster: ReadState<readonly LegendaryEventRosterUnit[] | undefined>,
-  eventId: string
-): HomeLegendaryEventShards | null {
-  if (!rewards || roster.status === "loading") return null
-  // A roster that failed or never synced counts the unit as not owned (Unlock), as on the event page.
-  const unit =
-    roster.status === "ready"
-      ? roster.data?.find((record) => record.unitId === eventId)
-      : undefined
-  const goal = nextAscensionStep(
-    currentShards,
-    rewards.progression,
-    unitNextAscensionStep(unit)
-  )
-  return goal.step === "fullyAscended"
-    ? { kind: "fullyAscended" }
-    : {
-        kind: "step",
-        step: goal.step,
-        shards: goal.shardsTowardStep,
-        stepSize: goal.stepSize,
-      }
-}
-
 /**
  * Home's Legendary Event card (V1's Home LRE widget): the event, its run and dates, and from the
  * synced progress the unit's shards toward its next star and each lane's cleared objectives,
@@ -207,14 +117,7 @@ export function buildHomeLegendaryEventViewModel({
         ? { kind: "unavailable" }
         : {
             kind: "ready",
-            // A record cached before rewards were served lacks them until the next catalog sync.
-            shards: shardsToward(
-              event.rewards,
-              entry?.currentShards ?? 0,
-              roster,
-              event.id
-            ),
-            lanes: laneSummaries(event, entry),
+            ...summarizeLegendaryEventProgress(event, entry, roster),
           },
   }
 }

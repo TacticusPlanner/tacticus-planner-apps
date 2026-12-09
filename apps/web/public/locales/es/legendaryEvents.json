@@ -303,6 +303,14 @@
       "objectives": "Cada objetivo muestra cuántos de tus personajes encajan, sombreado por el rango medio de los siete más fuertes."
     }
   },
+  "progressSummary": {
+    "fullyAscended": "Ascensión completa",
+    "to": "Hasta",
+    "shards": "{{shards}} / {{total}} fragmentos",
+    "shardsLabel": "Fragmentos hasta {{step}}",
+    "lanes": "Carriles",
+    "lanePoints": "{{lane}}: {{points}} / {{max}} puntos"
+  },
   "laneOverview": {
     "labelWithRule": "{{lane}} · {{rule}}",
     "killPoints": "{{points}} puntos por bajas por batalla",

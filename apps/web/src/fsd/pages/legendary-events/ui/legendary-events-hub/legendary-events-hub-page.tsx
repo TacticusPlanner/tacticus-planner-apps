@@ -5,6 +5,7 @@ import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
 
 import {
+  useLegendaryEventRoster,
   useLegendaryEvents,
   useLegendaryEventsProgress,
   useMinuteNow,
@@ -42,6 +43,7 @@ export function LegendaryEventsHubPage() {
   // The cards count down, so the hub follows every minute, not only lifecycle flips.
   const nowMs = useMinuteNow()
   const progress = useLegendaryEventsProgress()
+  const roster = useLegendaryEventRoster()
   const unitName = useUnitName()
 
   // Cheap to rebuild, and the unit names resolve asynchronously, so no memo.
@@ -52,7 +54,8 @@ export function LegendaryEventsHubPage() {
           progress,
           nowMs,
           (id) => unitName("Character", id),
-          i18n.language
+          i18n.language,
+          roster
         )
       : undefined
   useTourPageSteps(

@@ -11,6 +11,7 @@ import {
 } from "@workspace/ui/components/card"
 
 import { LegendaryEventWidgetSkeleton } from "./legendary-event-widget-skeleton"
+import { HOME_CARD_ACTION_CLASS } from "../home-card-action"
 
 // The lane, run and reward maths and the objective labels are only for this card, so its body
 // arrives in its own chunk (as Your projects' fit counts do); the card shows its skeleton until then.
@@ -35,7 +36,7 @@ export function LegendaryEventWidget() {
     <Card data-testid="home-legendary-event" id="home-legendary-event">
       <CardHeader>
         <CardTitle>{t("home.legendary.title")}</CardTitle>
-        <CardAction>
+        <CardAction className={HOME_CARD_ACTION_CLASS}>
           <Button asChild size="sm" variant="ghost">
             <Link data-testid="home-legendary-event-all" to={LE_HUB_PATH}>
               {t("home.legendary.allEvents")}

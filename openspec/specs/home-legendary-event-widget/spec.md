@@ -8,7 +8,7 @@ Gives players V1's Home Legendary Event widget in V2, in V1's layout: one card o
 
 ### Requirement: Home has a Legendary Event card
 
-Home SHALL render a "Legendary Event" card (localized) whose header links "All events" to the Legendary Events hub, `/legendary-events`. At or above 1024px it SHALL sit at the top of the row's third column, above Upcoming events; below 1024px it SHALL stack between Daily Raids and Upcoming events (layout per `home-events-widget`).
+Home SHALL render a "Legendary Event" card (localized) whose header links "All events" to the Legendary Events hub, `/legendary-events`. The "All events" link SHALL be vertically centred on the card title and its text aligned with the card content's right edge, on touch screens too (shared with the other Home cards' header links). At or above 1024px it SHALL sit at the top of the row's third column, above Upcoming events; below 1024px it SHALL stack between Daily Raids and Upcoming events (layout per `home-events-widget`).
 
 #### Scenario: Card and hub link
 
@@ -17,7 +17,7 @@ Home SHALL render a "Legendary Event" card (localized) whose header links "All e
 
 ### Requirement: The card shows the live event, else the next one
 
-The card SHALL show the event whose run is live (catalog `lres`, lifecycle per `legendary-events-hub`; the earliest run start when several are), else the event whose next run starts soonest. Archived events and events with no announced run date SHALL never be shown. As in V1, its header row SHALL show the featured hero's portrait and name with the run as "(N/3)" ("Event N of 3" to screen readers), the shared Live badge under the name while live, and on the right "Starts <month day>" with "in …" for an upcoming event, or "Ends <month day>" with "… left" for a live one (local date, short countdown such as "3d 10h"). The header row SHALL link to `/legendary-events/:eventId`. The run is the run in progress, else the next run (run resolution per `legendary-event-run-resolution`), and is left out when the schedule can't place it. The card SHALL NOT offer a plan action or a link to a project targeting the event.
+The card SHALL show the event whose run is live (catalog `lres`, lifecycle per `legendary-events-hub`; the earliest run start when several are), else the event whose next run starts soonest. Archived events and events with no announced run date SHALL never be shown. As in V1, its header row SHALL show the featured hero's portrait and name with the run as "(N/3)" ("Event N of 3" to screen readers) and the shared Live badge beside it while live, and under the name "Starts <month day> · in …" for an upcoming event, or "Ends <month day> · … left" for a live one (local date, short countdown such as "3d 10h"). The header row SHALL be a bordered tile with a chevron, like Upcoming events' rows, linking to `/legendary-events/:eventId`, so it reads as the way into the event. The run is the run in progress, else the next run (run resolution per `legendary-event-run-resolution`), and is left out when the schedule can't place it. The card SHALL NOT offer a plan action or a link to a project targeting the event.
 
 #### Scenario: Between runs
 

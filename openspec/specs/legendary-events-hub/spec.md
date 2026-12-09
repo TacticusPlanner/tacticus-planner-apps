@@ -110,6 +110,22 @@ Each row SHALL show the event unit's portrait and localized name and its timing:
 - **WHEN** the hub renders in the `Europe/Kyiv` timezone
 - **THEN** the row shows the start as 4 Oct 2026 03:00 local and "starts in …"
 
+### Requirement: A hub row shows the event's progress
+
+Every hub row (active, upcoming, not announced and archived) SHALL show, below its identity and timing, the event's synced progress as Home's Legendary Event card shows it before a run (`home-legendary-event-widget`): the event unit's shards toward its next ascension step (or "Fully ascended") and each lane as one line with its points as a bar, the share of the lane's maximum points and "N/18 cleared". Lane progress carries over between runs; an event without a synced entry shows every lane at 0%. Rows SHALL show no progress while the player data loads or when its read failed. On desktop, rows in the same grid row SHALL keep their progress aligned at the bottom.
+
+#### Scenario: Progress on every row
+
+- **GIVEN** the synced `lre-progress` chunk has an entry for Lysander and none for Farsight
+- **WHEN** the hub renders
+- **THEN** both rows show the shards toward the next star and Alpha, Beta and Gamma lines, Farsight's at 0%
+
+#### Scenario: Player data unavailable
+
+- **GIVEN** the player-data read failed
+- **WHEN** the hub renders
+- **THEN** no row shows progress, and the active row says synced data is unavailable
+
 ### Requirement: The event page shows one event with in-page sections
 
 `/legendary-events/:eventId` SHALL render the event named by `:eventId` (the catalog `lres` id, a unit snowprint id such as `astarLysander`) as one page with a tab strip of four tabs in this order: **Overview**, **Teams**, **Plan** and the **run tab**, on desktop and mobile alike; the strip scrolls sideways when it does not fit. The run tab SHALL be named "Current run" while the event is active, "Next run" while it is upcoming and "Last run" once it is archived. The default tab SHALL be the run tab while the event is active, and Overview otherwise. The page title is the event unit's localized name; the page header's one-line description carries the run date and countdown ("Starts Dec 13 · in 5 days", "Ends … · in …" while active; the lifecycle words once archived or not announced), so it stays visible whichever tab is open. The page SHALL NOT render a header block of its own: one **action row** sits above the tabs, with an "About estimates" info button at the left (the note that estimates compare raw power only) and, at the right, the plan wizard button and one **More actions** menu holding Share image (once there is progress or a team to show) and the event's linked projects ("Go to Projects" while none is linked). An unknown `:eventId` SHALL replace the route with `/legendary-events`. The old `/events/legendary-events/:eventId` route SHALL NOT exist and SHALL NOT redirect.

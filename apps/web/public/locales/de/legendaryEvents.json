@@ -303,6 +303,14 @@
       "objectives": "Jedes Ziel zeigt, wie viele deiner Charaktere passen, schattiert nach dem durchschnittlichen Rang der stärksten sieben."
     }
   },
+  "progressSummary": {
+    "fullyAscended": "Vollständig aufgestiegen",
+    "to": "Bis",
+    "shards": "{{shards}} / {{total}} Splitter",
+    "shardsLabel": "Splitter bis {{step}}",
+    "lanes": "Bahnen",
+    "lanePoints": "{{lane}}: {{points}} / {{max}} Punkte"
+  },
   "laneOverview": {
     "labelWithRule": "{{lane}} · {{rule}}",
     "killPoints": "{{points}} Kill-Punkte pro Kampf",

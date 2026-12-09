@@ -303,6 +303,14 @@
       "objectives": "Chaque objectif indique combien de vos personnages conviennent, teinté selon le rang moyen des sept plus forts."
     }
   },
+  "progressSummary": {
+    "fullyAscended": "Ascension complète",
+    "to": "Vers",
+    "shards": "{{shards}} / {{total}} fragments",
+    "shardsLabel": "Fragments jusqu'à {{step}}",
+    "lanes": "Voies",
+    "lanePoints": "{{lane}} : {{points}} / {{max}} points"
+  },
   "laneOverview": {
     "labelWithRule": "{{lane}} · {{rule}}",
     "killPoints": "{{points}} points d'élimination par combat",
