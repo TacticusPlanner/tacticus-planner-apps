@@ -34,7 +34,7 @@ import type { ProjectTarget } from "@/entities/project"
 import { assertLaneHasRoom } from "@/features/legendary-event-plan"
 import { ApiError } from "@/shared/api"
 
-import { upgradeChainGoalSpecs } from "./farming-days"
+import { upgradeChainGoalSpecs } from "@/features/upgrade-farming"
 import type { PlanDestination, PlanWrites } from "./plan-create"
 import { memberKey } from "./plan-teams"
 import type { DraftTeam } from "./plan-teams"

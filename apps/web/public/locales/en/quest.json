@@ -20,7 +20,21 @@
     "enemies": "Enemy factions",
     "enemiesShort": "Enemies",
     "rule": "{{hero}} must be deployed in every battle and plays at the tier's rarity cap with +20% health, armour and damage.",
-    "ruleLabel": "Lineup rule"
+    "ruleLabel": "Lineup rule",
+    "payoff": {
+      "line": "This quest: up to {{shards}} shards",
+      "bundle": "{{shards}} with the Quest Bundle",
+      "unlocks": "unlocks",
+      "short": "{{short}} short of unlocking",
+      "reaches": "reaches {{last}}",
+      "noStep": "not enough for the next star",
+      "label": "What this quest's shards mean for {{hero}}",
+      "hintBase": "1 shard for each battle's first medal: {{shards}}.",
+      "hintBundle": "The Quest Bundle adds 2 per medal across {{medals}} medals: +{{bonus}}.",
+      "hintHeld": "You hold {{held}} shards.",
+      "hintUnlock": "Unlocking costs {{cost}} shards.",
+      "hintSteps": "Star steps covered with the bundle: {{steps}}."
+    }
   },
   "picker": {
     "label": "Quest",
@@ -52,16 +66,8 @@
     "moreEnemies_other": "+{{formatted}} more"
   },
   "entry": {
-    "title": "Your best attempt",
-    "medals": "Medals",
     "medalsValue_one": "{{count}} medal",
     "medalsValue_other": "{{count}} medals",
-    "lightning": "Lightning Victory points",
-    "lightningDecrease": "Fewer Lightning Victory points",
-    "lightningIncrease": "More Lightning Victory points",
-    "fullHp": "Full HP",
-    "objectives": "Bonus objectives",
-    "notWon": "No medals means the battle was not won: it scores 0.",
     "opens": "Scores open when the quest starts: {{when}}."
   },
   "summary": {
@@ -257,5 +263,56 @@
     "previous": "Previous",
     "next": "Next",
     "position": "{{index}} of {{count}}"
+  },
+  "upcoming": {
+    "title": "Upcoming quests",
+    "pick": "Open the {{hero}} quest"
+  },
+  "readiness": {
+    "title": "What can I clear?",
+    "cleared": "Your roster clears {{cleared}} of {{total}} battles",
+    "close_one": "{{count}} only just",
+    "close_other": "{{count}} only just",
+    "tier": "{{cleared}}/{{count}}",
+    "points": "About {{total}} / {{max}} points",
+    "crates": "{{opened}} of {{count}} crates",
+    "shards": "{{shards}} shards",
+    "unknownSome_one": "{{count}} battle has no estimate: enemy data incomplete.",
+    "unknownSome_other": "{{count}} battles have no estimate: enemy data incomplete.",
+    "sync": "Sync your account to see which battles your roster clears.",
+    "unknown": "No estimate: enemy data or unit power is missing."
+  },
+  "prep": {
+    "title": "Rank-ups that clear more battles",
+    "intro": "Units play at each tier's rarity cap, so a rank-up only helps tiers whose cap is above the unit's rank: mostly Legendary and Mythic.",
+    "empty": "No single rank-up clears another battle.",
+    "allClear": "Your roster already clears every battle with an estimate.",
+    "points": "+{{points}} points",
+    "battles_one": "{{count}} more battle:",
+    "battles_other": "{{count}} more battles:",
+    "battle": "B{{number}}",
+    "days_one": "About {{count}} day of farming",
+    "days_other": "About {{count}} days of farming",
+    "readyBy": "ready {{date}}",
+    "readyNow": "Ready now: you have everything it needs",
+    "lateStart": "after the quest starts",
+    "lateEnd": "after the quest ends",
+    "farmingPending": "Estimating farming time…",
+    "farmingUnknown": "Farming time can't be estimated",
+    "addGoal": "Add goal",
+    "openGoal": "Open goal",
+    "showAll": "Show all {{formatted}}",
+    "showFewer": "Show fewer"
+  },
+  "tracking": {
+    "title": "Track your progress",
+    "intro": "Optional. Enter your scores to count points, crates, shards and attempts left.",
+    "notice": "Quest progress isn't synced from Tacticus. Enter your scores below if you want them tracked.",
+    "noticeDismiss": "Dismiss",
+    "scores": "Scores",
+    "legend": "Medals · Lightning Victory (max {{max}}) · objectives",
+    "medalsLabel": "Medals, battle {{number}}",
+    "lightningLabel": "Lightning Victory points, battle {{number}}",
+    "objectiveLabel": "{{objective}} ({{score}} points), battle {{number}}"
   }
 }

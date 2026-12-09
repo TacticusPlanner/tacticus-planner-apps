@@ -20,7 +20,21 @@
     "enemies": "Facciones enemigas",
     "enemiesShort": "Enemigas",
     "rule": "{{hero}} debe desplegarse en todas las batallas y juega al límite de rareza del nivel, con +20 % de salud, armadura y daño.",
-    "ruleLabel": "Regla de alineación"
+    "ruleLabel": "Regla de alineación",
+    "payoff": {
+      "line": "Esta misión: hasta {{shards}} fragmentos",
+      "bundle": "{{shards}} con el Paquete de Misión",
+      "unlocks": "lo desbloquea",
+      "short": "faltan {{short}} para desbloquear",
+      "reaches": "alcanza {{last}}",
+      "noStep": "no basta para la siguiente estrella",
+      "label": "Qué significan los fragmentos de esta misión para {{hero}}",
+      "hintBase": "1 fragmento por la primera medalla de cada batalla: {{shards}}.",
+      "hintBundle": "El Paquete de Misión añade 2 por medalla en {{medals}} medallas: +{{bonus}}.",
+      "hintHeld": "Tienes {{held}} fragmentos.",
+      "hintUnlock": "Desbloquear cuesta {{cost}} fragmentos.",
+      "hintSteps": "Pasos de estrella cubiertos con el paquete: {{steps}}."
+    }
   },
   "picker": {
     "label": "Misión",
@@ -52,16 +66,8 @@
     "moreEnemies_other": "+{{formatted}} más"
   },
   "entry": {
-    "title": "Tu mejor intento",
-    "medals": "Medallas",
     "medalsValue_one": "{{count}} medalla",
     "medalsValue_other": "{{count}} medallas",
-    "lightning": "Puntos de Victoria relámpago",
-    "lightningDecrease": "Menos puntos de Victoria relámpago",
-    "lightningIncrease": "Más puntos de Victoria relámpago",
-    "fullHp": "Salud completa",
-    "objectives": "Objetivos adicionales",
-    "notWon": "Sin medallas la batalla no cuenta como ganada: suma 0.",
     "opens": "Las puntuaciones se abren cuando empieza la misión: {{when}}."
   },
   "summary": {
@@ -257,5 +263,56 @@
     "previous": "Anterior",
     "next": "Siguiente",
     "position": "{{index}} de {{count}}"
+  },
+  "upcoming": {
+    "title": "Próximas misiones",
+    "pick": "Abrir la misión de {{hero}}"
+  },
+  "readiness": {
+    "title": "¿Qué puedo superar?",
+    "cleared": "Tu plantilla supera {{cleared}} de {{total}} batallas",
+    "close_one": "{{count}} por poco",
+    "close_other": "{{count}} por poco",
+    "tier": "{{cleared}}/{{count}}",
+    "points": "Unos {{total}} / {{max}} puntos",
+    "crates": "{{opened}} de {{count}} cajas",
+    "shards": "{{shards}} fragmentos",
+    "unknownSome_one": "{{count}} batalla sin estimación: datos de enemigos incompletos.",
+    "unknownSome_other": "{{count}} batallas sin estimación: datos de enemigos incompletos.",
+    "sync": "Sincroniza tu cuenta para ver qué batallas supera tu plantilla.",
+    "unknown": "Sin estimación: faltan datos de enemigos o el poder de las unidades."
+  },
+  "prep": {
+    "title": "Subidas de rango que superan más batallas",
+    "intro": "Las unidades juegan al límite de rareza de cada nivel, así que una subida de rango solo ayuda a niveles cuyo límite supera el rango de la unidad: sobre todo Legendario y Mítico.",
+    "empty": "Ninguna subida de rango por sí sola supera otra batalla.",
+    "allClear": "Tu plantilla ya supera todas las batallas con estimación.",
+    "points": "+{{points}} puntos",
+    "battles_one": "{{count}} batalla más:",
+    "battles_other": "{{count}} batallas más:",
+    "battle": "B{{number}}",
+    "days_one": "Unos {{count}} día de farmeo",
+    "days_other": "Unos {{count}} días de farmeo",
+    "readyBy": "listo el {{date}}",
+    "readyNow": "Listo ya: tienes todo lo necesario",
+    "lateStart": "después de que empiece la misión",
+    "lateEnd": "después de que acabe la misión",
+    "farmingPending": "Estimando el tiempo de farmeo…",
+    "farmingUnknown": "No se puede estimar el tiempo de farmeo",
+    "addGoal": "Añadir objetivo",
+    "openGoal": "Abrir objetivo",
+    "showAll": "Mostrar las {{formatted}}",
+    "showFewer": "Mostrar menos"
+  },
+  "tracking": {
+    "title": "Sigue tu progreso",
+    "intro": "Opcional. Introduce tus puntuaciones para contar puntos, cajas, fragmentos e intentos restantes.",
+    "notice": "El progreso de la misión no se sincroniza desde Tacticus. Introduce tus puntuaciones abajo si quieres seguirlas.",
+    "noticeDismiss": "Cerrar",
+    "scores": "Puntuaciones",
+    "legend": "Medallas · Victoria relámpago (máx. {{max}}) · objetivos",
+    "medalsLabel": "Medallas, batalla {{number}}",
+    "lightningLabel": "Puntos de Victoria relámpago, batalla {{number}}",
+    "objectiveLabel": "{{objective}} ({{score}} puntos), batalla {{number}}"
   }
 }

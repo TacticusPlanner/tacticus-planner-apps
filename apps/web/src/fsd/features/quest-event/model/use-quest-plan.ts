@@ -17,20 +17,13 @@ import {
 } from "@/shared/unit-power"
 
 import type { QuestBattle } from "./quest-battles"
-import { estimateQuestBattle, questBattlePower } from "./quest-estimates"
-import type { QuestBattleEstimate } from "./quest-estimates"
+import { questBattlePower } from "./quest-estimates"
+import { createQuestPlanner } from "./quest-plan"
+import type { QuestBattlePlan } from "./quest-plan"
+import { questRankUps } from "./quest-prep"
+import type { QuestRankUp } from "./quest-prep"
 import type { QuestScoring } from "./quest-score"
-import { capUnitState, featuredHeroState, selectQuestTeam } from "./quest-team"
-import type { QuestTeam, QuestTeamCandidate } from "./quest-team"
-import { questItemCapper, questTierCap } from "./quest-tier-cap"
-
-type QuestBattlePlan = {
-  team: QuestTeam
-  /** The enemies' summed power at their ladder rows; null when it cannot be computed. */
-  enemyPower: number | null
-  /** Null when no estimate can be made: unit power absent or failed, or no synced roster. */
-  estimate: QuestBattleEstimate | null
-}
+import type { QuestTeam } from "./quest-team"
 
 export type QuestPlanViewModel =
   | { status: "loading" }
@@ -40,6 +33,8 @@ export type QuestPlanViewModel =
       /** No synced roster: each team is the featured hero alone. */
       unsynced: boolean
       battles: ReadonlyMap<number, QuestBattlePlan>
+      /** The prep list's rank-ups, computed on call (re-plans battles per unit). */
+      rankUps: () => QuestRankUp[]
     }
 
 export type QuestTeamViewModel =
@@ -116,86 +111,44 @@ export function useQuestPlan(input: {
     if (!featured) return { status: "loading" }
     const context = unitPower.status === "ready" ? unitPower.data : null
     const npcsById = npcs.status === "ready" ? npcs.data : undefined
-    const unsynced = units.length === 0
-    const plans = new Map<number, QuestBattlePlan>()
-    const capItem = questItemCapper(equipment)
-
-    for (const battle of battles) {
-      const cap = questTierCap(battle.tier, equipment)
-      const candidates = units.flatMap((unit): QuestTeamCandidate[] => {
-        const character = characters.get(unit.unitId)
-        if (!character) return []
-        const { values, atCap } = capUnitState(unit, cap, capItem)
-        return [
-          {
-            character,
-            power: context
-              ? characterPowerAt(unit.unitId, values, context)
-              : null,
-            atCap,
-            progression: values.progression,
-            rank: values.rank,
-          },
-        ]
-      })
-      const select = (ignoreObjectives: boolean) =>
-        selectQuestTeam({
-          featured,
-          featuredPower: context
-            ? characterPowerAt(featured.id, featuredHeroState(cap), context)
-            : null,
-          candidates,
-          allowedFactionIds,
-          objectives: battle.objectives,
-          deploySlots: battle.deploySlots,
-          summoners,
-          ignoreObjectives,
-        })
-      const team = select(false)
-      const enemyPower = context
-        ? questBattlePower(
-            battle,
-            (id) => npcsById?.get(id),
-            (id, row) => npcPowerAt(id, row, context)
-          )
-        : null
-      const estimate =
-        context && !unsynced && scoring
-          ? estimateQuestBattle({
+    const planner = createQuestPlanner({
+      units,
+      characterOf: (id) => characters.get(id),
+      featured,
+      powerOf: context
+        ? (unitId, values) => characterPowerAt(unitId, values, context)
+        : null,
+      battlePower: (battle) =>
+        context
+          ? questBattlePower(
               battle,
-              battlePower: enemyPower,
-              team,
-              buildHardRulesTeam: () => select(true),
-              scoring,
-              gainAtCap: (unitId) => {
-                const unit = units.find((entry) => entry.unitId === unitId)
-                const candidate = candidates.find(
-                  (entry) => entry.character.id === unitId
-                )
-                if (!unit || candidate?.power == null) return null
-                const { values } = capUnitState(unit, cap, capItem)
-                const full = characterPowerAt(
-                  unitId,
-                  {
-                    ...values,
-                    progression: cap.progression,
-                    rank: cap.rank,
-                    appliedUpgradeSlots:
-                      values.rank === cap.rank
-                        ? values.appliedUpgradeSlots
-                        : [],
-                    activeAbilityLevel: cap.abilityLevel,
-                    passiveAbilityLevel: cap.abilityLevel,
-                  },
-                  context
-                )
-                return full === null ? null : full - candidate.power
-              },
-            })
-          : null
-      plans.set(battle.number, { team, enemyPower, estimate })
+              (id) => npcsById?.get(id),
+              (id, row) => npcPowerAt(id, row, context)
+            )
+          : null,
+      allowedFactionIds,
+      summoners,
+      equipment,
+      scoring,
+    })
+    const plans = new Map(
+      battles.map((battle) => [battle.number, planner(battle)] as const)
+    )
+    return {
+      status: "ready",
+      unsynced: units.length === 0,
+      battles: plans,
+      rankUps: () =>
+        questRankUps({
+          battles,
+          units,
+          plans,
+          planner,
+          factionOf: (id) => characters.get(id)?.faction,
+          allowedFactionIds,
+          featuredId: featured.id,
+        }),
     }
-    return { status: "ready", unsynced, battles: plans }
   }, [
     read,
     unitPower,

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { InfoIcon } from "lucide-react"
 import { characterIcon } from "@workspace/game-catalog"
@@ -54,7 +55,8 @@ function QuestFactions({
 }
 
 /**
- * The Quest tab's header: the featured hero (portrait, localized name, owned or not and shards), the
+ * The Quest tab's header: the featured hero (portrait, localized name, owned or not and shards, and
+ * the payoff row: where the quest's shards take them), the
  * allowed and enemy factions, the lineup rule, and for the current quest its window and countdown,
  * a claim-window warning, or a preview label. `browsing` (another quest picked) drops the window and
  * countdown. An unresolved hero id shows the raw id with no portrait. The quest picker sits in the page toolbar.
@@ -67,6 +69,7 @@ export function QuestHeader({
   allowedFactionIds,
   enemyFactionIds,
   browsing,
+  payoff = null,
 }: {
   state: QuestInstanceState
   heroId: string | null
@@ -76,6 +79,8 @@ export function QuestHeader({
   allowedFactionIds: readonly string[]
   enemyFactionIds: readonly string[]
   browsing: boolean
+  /** The row under the shards saying where the quest's shards take the hero, or null. */
+  payoff?: ReactNode
 }) {
   const { t, i18n } = useTranslation(["quest", "characters"])
   const dateLocale = useDateLocale()
@@ -167,6 +172,7 @@ export function QuestHeader({
                 )
               : t("quest:header.noPlayerData")}
           </p>
+          {payoff}
           {instance ? (
             <p className="text-sm text-muted-foreground">
               {t(

@@ -284,7 +284,12 @@ describe("selectHomeEvents", () => {
     })
     // The following quest is already upcoming while this one runs.
     expect(events.upcoming).toMatchObject([
-      { type: "quest", featuredCharacterId: "orksWeirdboy", live: false },
+      {
+        type: "quest",
+        featuredCharacterId: "orksWeirdboy",
+        live: false,
+        destination: "/dailies/quest?hero=orksWeirdboy",
+      },
     ])
   })
 

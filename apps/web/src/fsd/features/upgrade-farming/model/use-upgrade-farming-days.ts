@@ -32,13 +32,13 @@ export type UpgradeFarmingDaysState =
     }
 
 /**
- * The wizard's farming-days estimator, built once its inputs load: the static catalog (characters,
- * upgrades, the account's eligible campaign nodes, ascension and unlock costs, shops — trimmed
- * from the goals page's `useGoalCatalog`), the synced roster, inventory shards and upgrades, and
- * the planning settings' daily energy, and the Onslaught progress, rewards and cadence that farm
- * missing Mythic shards (a failed or signed-out Onslaught read leaves those chains blocked rather
- * than holding the estimator). `unavailable` when the catalog holds no characters,
- * upgrades or farmable nodes to estimate against.
+ * The farming-days estimator (Legendary Event plan wizard, Quest prep list), built once its inputs
+ * load: the static catalog (characters, upgrades, the account's eligible campaign nodes, ascension
+ * and unlock costs, shops — trimmed from the goals page's `useGoalCatalog`), the synced roster,
+ * inventory shards and upgrades, the planning settings' daily energy, and the Onslaught progress,
+ * rewards and cadence that farm missing Mythic shards (a failed or signed-out Onslaught read leaves
+ * those chains blocked rather than holding the estimator). `unavailable` when the catalog holds no
+ * characters, upgrades or farmable nodes to estimate against.
  */
 export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
   const charactersRead = useCatalogDataset("characters", toById)

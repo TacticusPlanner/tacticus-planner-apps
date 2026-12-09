@@ -38,6 +38,11 @@ describe("resolveEventPlannerPath", () => {
 
   it("links a Quest, Campaign Event, Incursion and Guild Raid season to their pages", () => {
     expect(resolveEventPlannerPath(entry("Quest"))).toBe("/dailies/quest")
+    expect(
+      resolveEventPlannerPath(
+        entry("Quest", { parameters: { featuredCharacterId: "tyranParasite" } })
+      )
+    ).toBe("/dailies/quest?hero=tyranParasite")
     expect(resolveEventPlannerPath(entry("CampaignEvent"))).toBe(
       "/my-game/campaign-events"
     )

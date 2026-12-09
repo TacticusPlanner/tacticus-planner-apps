@@ -16,8 +16,6 @@ import type { QuestCrateStorageModel } from "@workspace/game-catalog"
 import { isProgression } from "@workspace/game-domain"
 import type { Rarity } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
-import { Label } from "@workspace/ui/components/label"
-import { Switch } from "@workspace/ui/components/switch"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
@@ -252,10 +250,11 @@ function ShardsMeaningLine({
  * What the quest pays (spec: quest-event-rewards): the crate track against the score (the next three
  * unopened crates, the next highlighted with the points it needs; "Show all" lists every crate with
  * the opened ones marked), each reward as its game icon and amount (the name on hover and for screen
- * readers), the featured hero's shards from medals with
- * the Quest Bundle toggle, what they mean for the hero, and the goal action. A strip of what is still
- * to earn (medals, shards, crates and their summed contents) stays visible even when the card is
- * collapsed. On mobile the card is a disclosure, collapsed by default. `crates` null shows the crate error with Retry only.
+ * readers), the featured hero's shards from medals (the Quest Bundle toggle sits in the tracking
+ * section), what they mean for the hero, and the goal action. A strip of what is still to earn
+ * (medals, shards, crates and their summed contents) stays visible even when the card is collapsed.
+ * On mobile the card is a disclosure, collapsed by default. `crates` null shows the crate error with
+ * Retry only.
  */
 export function RewardsCard({
   crates,
@@ -264,8 +263,6 @@ export function RewardsCard({
   hero,
   shards,
   meaning,
-  bundle,
-  onBundleChange,
   goalAction,
   isMobile,
   open,
@@ -279,9 +276,6 @@ export function RewardsCard({
   hero: string
   shards: QuestShards
   meaning: ShardMeaning
-  bundle: boolean
-  /** Null when the bundle cannot be changed (a preview or a browsed quest). */
-  onBundleChange: ((bundle: boolean) => void) | null
   goalAction: ReactNode
   isMobile: boolean
   open: boolean
@@ -322,17 +316,6 @@ export function RewardsCard({
             })}
           </p>
         )}
-        <div className="flex items-center gap-2">
-          <Switch
-            checked={bundle}
-            disabled={onBundleChange === null}
-            id="quest-bundle"
-            onCheckedChange={(checked) => onBundleChange?.(checked)}
-          />
-          <Label className="text-sm font-normal" htmlFor="quest-bundle">
-            {t("rewards.bundle")}
-          </Label>
-        </div>
         <ShardsMeaningLine hero={hero} meaning={meaning} />
         <div>{goalAction}</div>
       </div>

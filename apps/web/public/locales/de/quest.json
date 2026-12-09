@@ -20,7 +20,21 @@
     "enemies": "Gegnerische Fraktionen",
     "enemiesShort": "Gegner",
     "rule": "{{hero}} muss in jedem Kampf eingesetzt werden und spielt mit der Seltenheitsgrenze der Stufe, mit +20 % Gesundheit, Rüstung und Schaden.",
-    "ruleLabel": "Aufstellungsregel"
+    "ruleLabel": "Aufstellungsregel",
+    "payoff": {
+      "line": "Diese Quest: bis zu {{shards}} Splitter",
+      "bundle": "{{shards}} mit dem Quest-Paket",
+      "unlocks": "schaltet frei",
+      "short": "{{short}} fehlen zum Freischalten",
+      "reaches": "erreicht {{last}}",
+      "noStep": "nicht genug für den nächsten Stern",
+      "label": "Was die Splitter dieser Quest für {{hero}} bedeuten",
+      "hintBase": "1 Splitter für die erste Medaille jedes Kampfes: {{shards}}.",
+      "hintBundle": "Das Quest-Paket gibt 2 pro Medaille über {{medals}} Medaillen: +{{bonus}}.",
+      "hintHeld": "Du hast {{held}} Splitter.",
+      "hintUnlock": "Freischalten kostet {{cost}} Splitter.",
+      "hintSteps": "Mit dem Paket abgedeckte Sternstufen: {{steps}}."
+    }
   },
   "picker": {
     "label": "Quest",
@@ -52,16 +66,8 @@
     "moreEnemies_other": "+{{formatted}} weitere"
   },
   "entry": {
-    "title": "Dein bester Versuch",
-    "medals": "Medaillen",
     "medalsValue_one": "{{count}} Medaille",
     "medalsValue_other": "{{count}} Medaillen",
-    "lightning": "Blitzsieg-Punkte",
-    "lightningDecrease": "Weniger Blitzsieg-Punkte",
-    "lightningIncrease": "Mehr Blitzsieg-Punkte",
-    "fullHp": "Volle LP",
-    "objectives": "Bonusziele",
-    "notWon": "Ohne Medaille gilt der Kampf als nicht gewonnen: er zählt 0.",
     "opens": "Punkte können ab Questbeginn eingetragen werden: {{when}}."
   },
   "summary": {
@@ -257,5 +263,56 @@
     "previous": "Zurück",
     "next": "Weiter",
     "position": "{{index}} von {{count}}"
+  },
+  "upcoming": {
+    "title": "Kommende Quests",
+    "pick": "Quest von {{hero}} öffnen"
+  },
+  "readiness": {
+    "title": "Was schaffe ich?",
+    "cleared": "Dein Kader schafft {{cleared}} von {{total}} Kämpfen",
+    "close_one": "{{count}} nur knapp",
+    "close_other": "{{count}} nur knapp",
+    "tier": "{{cleared}}/{{count}}",
+    "points": "Etwa {{total}} / {{max}} Punkte",
+    "crates": "{{opened}} von {{count}} Kisten",
+    "shards": "{{shards}} Splitter",
+    "unknownSome_one": "{{count}} Kampf ohne Schätzung: Gegnerdaten unvollständig.",
+    "unknownSome_other": "{{count}} Kämpfe ohne Schätzung: Gegnerdaten unvollständig.",
+    "sync": "Synchronisiere dein Konto, um zu sehen, welche Kämpfe dein Kader schafft.",
+    "unknown": "Keine Schätzung: Gegnerdaten oder Einheitenstärke fehlen."
+  },
+  "prep": {
+    "title": "Rangaufstiege für mehr Kämpfe",
+    "intro": "Einheiten spielen auf der Seltenheitsgrenze der Stufe, daher hilft ein Rangaufstieg nur Stufen, deren Grenze über dem Rang der Einheit liegt: meist Legendär und Mythisch.",
+    "empty": "Kein einzelner Rangaufstieg schafft einen weiteren Kampf.",
+    "allClear": "Dein Kader schafft bereits jeden Kampf mit Schätzung.",
+    "points": "+{{points}} Punkte",
+    "battles_one": "{{count}} Kampf mehr:",
+    "battles_other": "{{count}} Kämpfe mehr:",
+    "battle": "K{{number}}",
+    "days_one": "Etwa {{count}} Tag Farmen",
+    "days_other": "Etwa {{count}} Tage Farmen",
+    "readyBy": "fertig am {{date}}",
+    "readyNow": "Jetzt bereit: du hast alles, was nötig ist",
+    "lateStart": "nach Questbeginn",
+    "lateEnd": "nach Questende",
+    "farmingPending": "Farmzeit wird geschätzt…",
+    "farmingUnknown": "Farmzeit nicht schätzbar",
+    "addGoal": "Ziel hinzufügen",
+    "openGoal": "Ziel öffnen",
+    "showAll": "Alle {{formatted}} zeigen",
+    "showFewer": "Weniger zeigen"
+  },
+  "tracking": {
+    "title": "Fortschritt verfolgen",
+    "intro": "Optional. Trage deine Punkte ein, um Punkte, Kisten, Splitter und verbleibende Versuche zu zählen.",
+    "notice": "Der Questfortschritt wird nicht aus Tacticus synchronisiert. Trage deine Punkte unten ein, wenn du sie verfolgen willst.",
+    "noticeDismiss": "Schließen",
+    "scores": "Punkte",
+    "legend": "Medaillen · Blitzsieg (max. {{max}}) · Ziele",
+    "medalsLabel": "Medaillen, Kampf {{number}}",
+    "lightningLabel": "Blitzsieg-Punkte, Kampf {{number}}",
+    "objectiveLabel": "{{objective}} ({{score}} Punkte), Kampf {{number}}"
   }
 }

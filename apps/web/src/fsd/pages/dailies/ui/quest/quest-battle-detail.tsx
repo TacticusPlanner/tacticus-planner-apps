@@ -45,8 +45,8 @@ import type { QuestDropNeed } from "../../model/quest-drop-need"
  * One quest battle in full (spec: quest-event-battle-detail), in the order a player reads it (Quest
  * audit D1, S2): the title with the battle's node frame (left to the phone dialog's own title when
  * `showTitle` is false), the lineup rules (slots, the tier's rarity cap in words, Lightning Victory
- * turns, enemy power, maximum points), then the score inputs and the suggested team the page passes
- * in, the objective chips, the board (always shown, full width), the enemies apart
+ * turns, enemy power, maximum points), then the suggested team the page passes in (score inputs live
+ * in the page's tracking section, Quest rework item 6), the objective chips, the board (always shown, full width), the enemies apart
  * from the board pickups, and the drop with its rate and goal need.
  */
 export function QuestBattleDetail({
@@ -58,7 +58,6 @@ export function QuestBattleDetail({
   upgrade,
   need,
   isMobile,
-  entry,
   team,
   badges,
   scoring,
@@ -73,9 +72,7 @@ export function QuestBattleDetail({
   upgrade: UpgradeStorageModel | undefined
   need: QuestDropNeed
   isMobile: boolean
-  /** The score inputs, right under the battle's facts; null when the page shows none. */
-  entry: ReactNode
-  /** The suggested team and its estimate, under the inputs. */
+  /** The suggested team and its estimate, right under the battle's facts. */
   team: ReactNode
   badges: readonly QuestObjectiveBadge[] | undefined
   scoring: QuestScoring
@@ -218,7 +215,6 @@ export function QuestBattleDetail({
           </IconLine>
         </ul>
       </header>
-      {entry}
       {team}
       <ObjectiveChips
         badges={badges}

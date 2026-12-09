@@ -453,6 +453,8 @@ export function useAnalyticsActions() {
           client.capture(event.type, {
             hero_id: event.heroId,
             action: event.action,
+            source: event.source,
+            unit_id: event.unitId,
           })
           break
         case "quest_bundle_toggled":

@@ -495,17 +495,9 @@
           "title": "Die Quest",
           "content": "Der Held der Quest, der jeden Kampf bestreiten muss, die erlaubten Fraktionen und die verbleibende Zeit. Wähle eine andere Quest, um ihre Kämpfe anzusehen."
         },
-        "summary": {
-          "title": "Deine Punkte",
-          "content": "Deine Punkte von 8.800, die Kisten, die sie öffnen, und die Kämpfe, in denen noch Punkte offen sind."
-        },
         "battles": {
           "title": "Kämpfe nach Stufe",
           "content": "Die 17 Kämpfe von Gewöhnlich bis Mythisch mit Plätzen, Bonuszielen, Beute und Punkten. Wähle einen aus, um ihn anzusehen."
-        },
-        "entry": {
-          "title": "Dein bester Versuch",
-          "content": "Trage Medaillen, Blitzsieg-Punkte und erfüllte Bonusziele ein. Nur dein bester Versuch zählt."
         },
         "detail": {
           "title": "Kampfdetails",
@@ -515,10 +507,6 @@
           "title": "Belohnungen",
           "content": "Die Kisten, die deine Punkte öffnen, die Splitter des Helden aus Medaillen und was sie freischalten, mit einer Abkürzung, um sie als Ziel zu planen."
         },
-        "tokens": {
-          "title": "Versuche",
-          "content": "Trage deine aktuellen Marken ein, um zu sehen, ob deine Versuche für die Kämpfe unter ihrem Maximum reichen."
-        },
         "team": {
           "title": "Teamvorschlag",
           "content": "Dein Questheld plus die stärksten Einheiten, die die Bonusziele einhalten, mit Stärke am Limit der Stufe. Abzeichen zeigen, welche Ziele das Team erfüllt."
@@ -526,6 +514,18 @@
         "estimate": {
           "title": "Siegesschätzung",
           "content": "Ob dein Team die Stärke des Kampfes am Limit der Stufe schlägt, mit und ohne Bonusziele. Zeilen zeigen das Urteil, die Übersicht prognostiziert deine Endpunkte."
+        },
+        "readiness": {
+          "title": "Was du schaffst",
+          "content": "Welche Kämpfe dein synchronisierter Kader auf der Grenze jeder Stufe schafft, und die Punkte, Kisten und Splitter, die das ergibt. Ohne Eingabe."
+        },
+        "prep": {
+          "title": "Rangaufstiege vorbereiten",
+          "content": "Die Rangaufstiege, die mehr Kämpfe schaffen, nach Punkten sortiert, mit Farmzeit und einer Abkürzung, um das Ziel anzulegen."
+        },
+        "tracking": {
+          "title": "Fortschritt verfolgen",
+          "content": "Optional: Tacticus teilt den Questfortschritt nicht, also trage hier Punkte und Marken ein, um Punkte, Kisten und Versuche zu zählen."
         }
       }
     },

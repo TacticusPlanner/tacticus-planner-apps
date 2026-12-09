@@ -19,7 +19,6 @@ import {
   questShards,
   questTokenPlan,
   RewardsCard,
-  ScoreEntry,
   scoreQuest,
   shardMeaning,
   TokenPlanCard,
@@ -36,6 +35,13 @@ import {
   questPickerHeroes,
   questRunStatus,
   createScoreEventGate,
+  QuestHeroPayoff,
+  QuestPrepList,
+  QuestReadinessCard,
+  questReadiness,
+  questReadinessState,
+  clearsAllEstimated,
+  UpcomingQuests,
 } from "@/features/quest-event"
 import type {
   QuestScoreField,
@@ -59,19 +65,32 @@ import type { EnemyNpcs } from "@/widgets/battle-preview"
 import { questDropNeed } from "../model/quest-drop-need"
 import { questGoalDrops } from "../model/quest-goal-drops"
 import { questGoalAction } from "../model/quest-goal-action"
+import { useQuestPrep } from "../model/use-quest-prep"
 
 import { QuestBattleDetail } from "./quest/quest-battle-detail"
 import { QuestBattleDialog } from "./quest/quest-battle-dialog"
 import { QuestGoalDrops } from "./quest/quest-goal-drops"
+import { QuestPageTracking } from "./quest/quest-page-tracking"
 import { useQuestTutorial } from "./quest-page.tutorial"
 
 const NO_FACTIONS: readonly string[] = []
 const EMPTY_ENTRIES: ReturnType<typeof useQuestProgress>["entries"] = {}
 const byUnitId = <T extends { unitId: string }>(records: T[] | null) =>
   new Map<string, T>((records ?? []).map((record) => [record.unitId, record]))
-type BattleSource = "list" | "pointsLeft" | "goalDrops" | "stepper"
+type BattleSource =
+  "list" | "pointsLeft" | "goalDrops" | "stepper" | "prep" | "scores"
 const anyValue = () => true
 const NO_RUNS: readonly QuestScheduleEntry[] = []
+const NO_MEDALS: readonly number[] = []
+
+/** On desktop the detail sits beside the battle list; a battle picked from below the grid (the
+ *  tracking section) brings it back into view. */
+function revealDetail(source: BattleSource, isMobile: boolean) {
+  if (isMobile || (source !== "scores" && source !== "pointsLeft")) return
+  document
+    .querySelector('[data-testid="quest-detail-column"]')
+    ?.scrollIntoView({ behavior: "smooth", block: "start" })
+}
 
 /**
  * Dailies > Quest (design D6): the running quest (or the one in its claim window, or the next one as a
@@ -189,7 +208,11 @@ export function QuestPage() {
         entered(battle, "objective")
         progress.actions.setObjective(battle, index, ticked)
       },
-      setBundle: progress.actions.setBundle,
+      setBundle: (next: boolean) => {
+        progress.actions.setBundle(next)
+        if (heroId)
+          captureEvent({ type: "quest_bundle_toggled", heroId, bundle: next })
+      },
       setTokens: progress.actions.setTokens,
     }
   }, [progress.actions, heroId, captureEvent, firstEntry])
@@ -259,6 +282,7 @@ export function QuestPage() {
   const select = (battle: number, source: BattleSource) => {
     setPicked(battle)
     if (isMobile) setSheetOpen(true)
+    revealDetail(source, isMobile)
     if (heroId)
       captureEvent({ type: "quest_battle_opened", heroId, battle, source })
   }
@@ -288,21 +312,34 @@ export function QuestPage() {
     heroId && playerCharacters.status === "ready"
       ? playerCharacters.data.get(heroId)
       : undefined
-  const meaning = shardMeaning({
-    shards,
-    owned: ownedRecord
-      ? {
-          progression: ownedRecord.progressionIndex,
-          shards: ownedRecord.shards,
-        }
-      : null,
-    notOwnedShards: ownership && !ownership.owned ? ownership.shards : null,
-    initialRarity: heroRecord?.initialRarity,
-    unlockCostByRarity:
-      unlockCosts.status === "ready" ? unlockCosts.data : undefined,
-    ascensionCostByProgression:
-      ascensionCosts.status === "ready" ? ascensionCosts.data : undefined,
-  })
+  const meaningFor = (value: ReturnType<typeof questShards>) =>
+    shardMeaning({
+      shards: value,
+      owned: ownedRecord
+        ? {
+            progression: ownedRecord.progressionIndex,
+            shards: ownedRecord.shards,
+          }
+        : null,
+      notOwnedShards: ownership && !ownership.owned ? ownership.shards : null,
+      initialRarity: heroRecord?.initialRarity,
+      unlockCostByRarity:
+        unlockCosts.status === "ready" ? unlockCosts.data : undefined,
+      ascensionCostByProgression:
+        ascensionCosts.status === "ready" ? ascensionCosts.data : undefined,
+    })
+  const meaning = meaningFor(shards)
+  // The header's payoff row: the quest's full shards, without and with the bundle (item 3).
+  const plainMax = questShards(NO_MEDALS, false)
+  const bundleMax = questShards(NO_MEDALS, true)
+  const payoff = heroRecord ? (
+    <QuestHeroPayoff
+      bundle={{ shards: bundleMax.max, meaning: meaningFor(bundleMax) }}
+      held={ownership?.shards ?? null}
+      hero={shownHeroLabel}
+      plain={{ shards: plainMax.max, meaning: meaningFor(plainMax) }}
+    />
+  ) : null
   const goalAction = heroId
     ? questGoalAction({
         heroId,
@@ -325,12 +362,33 @@ export function QuestPage() {
         })
       : null
 
+  // "What can I clear?" (item 1): the estimates alone, no input needed.
+  const readiness =
+    quest && estimates.size > 0
+      ? questReadiness(battles, estimates, crateList ?? [], quest.scorePoints)
+      : null
+  const readinessView = questReadinessState(
+    readiness,
+    plan,
+    crateList ? crateList.length : null
+  )
+  const shownRun = useMemo(
+    () => schedule.find((run) => run.heroId === heroId),
+    [schedule, heroId]
+  )
+  const prep = useQuestPrep({
+    plan,
+    heroId,
+    run: shownRun,
+    allClear: clearsAllEstimated(readiness),
+    onOpenGoal: setEditGoalId,
+  })
+
   useQuestTutorial({
     hasPicker: (questsById?.size ?? 0) > 0,
     hasBattles: battles.length > 0,
-    editable,
     browsing,
-    hasTokens: !!tokenPlan,
+    hasPrep: prep.view.status !== "hidden",
     hasEstimate: !!selectedPlan?.estimate,
   })
 
@@ -397,30 +455,12 @@ export function QuestPage() {
           timeStyle: "short",
         }).format(Date.parse(instance.entry.startUtc))
       : null
-  // A browsed quest shows no inputs at all; a preview says when scores open (audit S4).
-  const scoreEntry = (battle: QuestBattle, scoring: QuestScoring) =>
-    browsing ? null : opensAt ? (
-      <p
-        className="rounded-xl border p-3 text-sm text-muted-foreground"
-        data-testid="quest-scores-open"
-      >
-        {t("quest:entry.opens", { when: opensAt })}
-      </p>
-    ) : (
-      <ScoreEntry
-        actions={editable ? editActions : null}
-        battle={battle}
-        entry={entries[battle.number]}
-        scoring={scoring}
-      />
-    )
   const detail = (battle: QuestBattle, scoring: QuestScoring) => (
     <QuestBattleDetail
       badges={badges}
       battle={battle}
       cap={questTierCap(battle.tier, equipmentList)}
       enemyPower={selectedPlan?.enemyPower ?? null}
-      entry={scoreEntry(battle, scoring)}
       heroName={shownHeroLabel}
       isMobile={isMobile}
       need={questDropNeed(raids, battle.loot.upgradeId)}
@@ -492,7 +532,6 @@ export function QuestPage() {
           saveFailed={progress.saveFailed}
           score={score}
           showPointsLeft={editable}
-          tokenPlan={tokenPlan}
         />
       ) : null
     const tokensCard = tokenPlan ? (
@@ -518,7 +557,6 @@ export function QuestPage() {
     const rewardsCard = (
       <RewardsCard
         alliance={heroRecord?.alliance ?? null}
-        bundle={bundle}
         crates={crateViews}
         goalAction={
           goalAction ? (
@@ -531,6 +569,8 @@ export function QuestPage() {
                     type: "quest_goal_opened",
                     heroId,
                     action: goalAction.kind === "open" ? "open" : "create",
+                    source: "rewards",
+                    unitId: null,
                   })
               }}
               size="sm"
@@ -548,19 +588,6 @@ export function QuestPage() {
           browsing || !crateViews ? null : questRewardsLeft(shards, crateViews)
         }
         meaning={meaning}
-        onBundleChange={
-          editable
-            ? (next) => {
-                progress.actions.setBundle(next)
-                if (heroId)
-                  captureEvent({
-                    type: "quest_bundle_toggled",
-                    heroId,
-                    bundle: next,
-                  })
-              }
-            : null
-        }
         onOpenChange={setRewardsOpen}
         open={rewardsOpen}
         projectedShards={
@@ -591,14 +618,48 @@ export function QuestPage() {
         verdicts={verdicts}
       />
     )
+    const readinessCard = (
+      <QuestReadinessCard compact={isMobile} view={readinessView} />
+    )
+    const prepList = (
+      <QuestPrepList
+        farmingOf={prep.farmingOf}
+        goalOf={prep.goalOf}
+        nameOf={unitName}
+        onAddGoal={prep.onAddGoal}
+        onOpenGoal={prep.onOpenGoal}
+        onSelectBattle={selectFrom("prep")}
+        view={prep.view}
+      />
+    )
+    // Manual tracking comes last (item 6): the API does not sync quests. A browsed quest has none;
+    // a preview shows the attempts it will give and when scores open.
+    const tracking = (
+      <QuestPageTracking
+        actions={editActions}
+        battles={battles}
+        browsing={browsing}
+        bundle={bundle}
+        editable={editable}
+        entries={entries}
+        live={instance?.phase === "running"}
+        onSelect={selectFrom("scores")}
+        opensAt={opensAt}
+        score={score}
+        scoring={quest.scorePoints}
+        summary={summary}
+        tokens={tokensCard}
+      />
+    )
     if (isMobile) {
       return (
         <div className="space-y-5" data-testid="quest-sections">
-          {summary}
-          {list}
+          {readinessCard}
+          {prepList}
           {goalDrops}
-          {tokensCard}
+          {list}
           {rewardsCard}
+          {tracking}
           <QuestBattleDialog
             battle={selected}
             next={step(1)}
@@ -616,29 +677,29 @@ export function QuestPage() {
       )
     }
     return (
-      <div
-        className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-6"
-        data-testid="quest-sections"
-      >
-        <div className="space-y-5">
-          {summary}
-          {list}
-          {goalDrops}
-          {tokensCard}
-          {rewardsCard}
+      <div className="space-y-6" data-testid="quest-sections">
+        <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-6">
+          <div className="space-y-5">
+            {readinessCard}
+            {prepList}
+            {goalDrops}
+            {list}
+            {rewardsCard}
+          </div>
+          <div
+            className="sticky top-[calc(var(--desktop-top-bar-height)+1rem)] max-h-[calc(100svh-var(--desktop-top-bar-height)-2rem)] overflow-y-auto overscroll-contain rounded-xl"
+            data-testid="quest-detail-column"
+            // A new battle opens at its top, not at the last one's scroll position.
+            key={selected?.number}
+          >
+            {selected ? (
+              <div data-testid="quest-selected">
+                {detail(selected, quest.scorePoints)}
+              </div>
+            ) : null}
+          </div>
         </div>
-        <div
-          className="sticky top-[calc(var(--desktop-top-bar-height)+1rem)] max-h-[calc(100svh-var(--desktop-top-bar-height)-2rem)] overflow-y-auto overscroll-contain rounded-xl"
-          data-testid="quest-detail-column"
-          // A new battle opens at its top, not at the last one's scroll position.
-          key={selected?.number}
-        >
-          {selected ? (
-            <div data-testid="quest-selected">
-              {detail(selected, quest.scorePoints)}
-            </div>
-          ) : null}
-        </div>
+        {tracking}
       </div>
     )
   })()
@@ -675,6 +736,7 @@ export function QuestPage() {
           heroId={heroId}
           heroName={heroName(heroId)}
           ownership={ownership}
+          payoff={payoff}
           state={state}
         />
       </div>
@@ -695,6 +757,12 @@ export function QuestPage() {
           {t("quest:status.previewNote")}
         </p>
       ) : null}
+      <UpcomingQuests
+        nameOf={unitName}
+        onPick={pickHero}
+        schedule={schedule}
+        shownHeroId={heroId}
+      />
       {battleArea}
       <GoalEditDialog
         goalId={editGoalId}

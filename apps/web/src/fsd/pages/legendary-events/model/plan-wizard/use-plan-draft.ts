@@ -47,7 +47,7 @@ import { createSearchProgressTracker } from "./search-progress"
 import type { SearchProgressStore } from "./search-progress"
 import type { PlanSource } from "./use-plan-source"
 import { useDebouncedValue } from "./use-debounced-value"
-import { useUpgradeFarmingDays } from "./use-upgrade-farming-days"
+import { useUpgradeFarmingDays } from "@/features/upgrade-farming"
 import { compareCodeUnits } from "@/shared/lib"
 
 type ReadySource = Extract<PlanSource, { status: "ready" }>

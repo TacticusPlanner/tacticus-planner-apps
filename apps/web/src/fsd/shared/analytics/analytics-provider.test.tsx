@@ -352,6 +352,8 @@ describe("useAnalyticsActions", () => {
       type: "quest_goal_opened",
       heroId: "tyranParasite",
       action: "create",
+      source: "prep",
+      unitId: "ultraCalgar",
     })
     result.current.captureEvent({
       type: "quest_bundle_toggled",
@@ -384,6 +386,8 @@ describe("useAnalyticsActions", () => {
     expect(sdk.client.capture).toHaveBeenCalledWith("quest_goal_opened", {
       hero_id: "tyranParasite",
       action: "create",
+      source: "prep",
+      unit_id: "ultraCalgar",
     })
     expect(sdk.client.capture).toHaveBeenCalledWith("quest_bundle_toggled", {
       hero_id: "tyranParasite",

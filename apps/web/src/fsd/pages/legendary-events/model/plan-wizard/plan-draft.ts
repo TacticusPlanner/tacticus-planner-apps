@@ -8,7 +8,7 @@ import type {
 
 import { bestStepWithinReach, stepVerdict } from "./plan-ceiling"
 import type { StepTarget, StepVerdict } from "./plan-ceiling"
-import type { UpgradeChainRequest } from "./farming-days"
+import type { UpgradeChainRequest } from "@/features/upgrade-farming"
 import type { UpgradeRecommendation } from "./plan-upgrades"
 
 export const PLAN_WIZARD_STEPS = [
