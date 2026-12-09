@@ -2969,6 +2969,8 @@ export interface components {
       spawnPointsSet?: number
       enemyLineup?:
         null | components["schemas"]["IReadOnlyListOfGameCatalogBattleEnemy"][]
+      boss?: null | string
+      rarityCap?: null | string
     }
     GameCatalogCampaignDefinitionView: {
       groupId: string

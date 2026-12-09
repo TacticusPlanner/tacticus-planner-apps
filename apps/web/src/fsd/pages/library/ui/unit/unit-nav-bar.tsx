@@ -3,6 +3,7 @@ import type { To } from "react-router"
 import { useTranslation } from "react-i18next"
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { COLLECTION_ORIGIN_PATH } from "@/entities/unit"
 import type { UnitOrigin } from "@/entities/unit"
@@ -13,7 +14,9 @@ type NavTarget = { to: To; name: string; state: unknown }
  * The unit page's top bar: back (labelled by where it goes), the Library breadcrumb, and prev/next
  * with the unit's position. Back goes to the page's list unless the unit was opened from Collection.
  * The page tour button lives in the app header, as on every page. Every control keeps its text
- * label on mobile too (ui-style-guide: no icon-only controls); only the breadcrumb is dropped there.
+ * label on mobile too (ui-style-guide: no icon-only controls). On a phone the breadcrumb and the
+ * step chevrons are dropped and the bar stays on one row ("14 of 30" no longer pushes the steps
+ * onto a second line); a long back label shortens with an ellipsis if the phone is narrower still.
  */
 export function UnitNavBar({
   back: listBack,
@@ -52,11 +55,12 @@ export function UnitNavBar({
     const label = target
       ? t(`unit.nav.${direction}Unit`, { name: target.name })
       : t(`unit.nav.${direction}`)
+    const icon = isMobile ? null : <Icon aria-hidden="true" />
     const content = (
       <>
-        {direction === "previous" && <Icon aria-hidden="true" />}
+        {direction === "previous" && icon}
         {t(`unit.nav.${direction}`)}
-        {direction === "next" && <Icon aria-hidden="true" />}
+        {direction === "next" && icon}
       </>
     )
     if (!target) {
@@ -91,17 +95,20 @@ export function UnitNavBar({
   return (
     <nav
       aria-label={t("unit.nav.label")}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b bg-card px-4 py-3 md:px-6"
+      className={cn(
+        "flex items-center border-b bg-card px-4 py-3 md:px-6",
+        isMobile ? "flex-nowrap gap-x-3" : "flex-wrap gap-x-4 gap-y-2"
+      )}
       data-testid="unit-nav-bar"
     >
-      <Button asChild variant="outline">
+      <Button asChild className="min-w-0 shrink" variant="outline">
         <Link
           to={back.to}
           aria-label={t("unit.nav.backTo", { label: back.label })}
           data-testid="unit-nav-back"
         >
           <ArrowLeft aria-hidden="true" />
-          {back.label}
+          <span className="truncate">{back.label}</span>
         </Link>
       </Button>
       {isMobile ? null : (
@@ -115,11 +122,11 @@ export function UnitNavBar({
           <span className="font-semibold text-foreground">{current}</span>
         </p>
       )}
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-1.5 md:gap-2">
         {stepButton(previous, "previous")}
         {position ? (
           <span
-            className="text-xs text-muted-foreground tabular-nums"
+            className="text-xs whitespace-nowrap text-muted-foreground tabular-nums"
             data-testid="unit-nav-position"
           >
             {position}

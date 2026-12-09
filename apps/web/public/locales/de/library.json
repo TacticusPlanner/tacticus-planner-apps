@@ -431,7 +431,8 @@
           "content": "Was jeder Kampf als Beute gibt, seine Energie, Einheitenplätze und Gegnerstärke sowie seine Gegner. Öffne einen Kampf, um Stufe und Werte jedes Gegners zu sehen."
         }
       }
-    }
+    },
+    "rarityCap": "Seltenheitsgrenze: {{rarity}}"
   },
   "unit": {
     "nav": {

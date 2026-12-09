@@ -984,7 +984,26 @@
     "enemies": "Enemigos",
     "enemyCount_one": "{{formatted}} enemigo",
     "enemyCount_other": "{{formatted}} enemigos",
-    "boardAlt": "Tablero de batalla"
+    "boardAlt": "Tablero de batalla",
+    "energyHint": "La energía que cuesta cada intento.",
+    "slotsHint": "Cuántas de tus unidades puedes desplegar.",
+    "powerHint": "El poder total de los enemigos. Lleva un equipo más fuerte.",
+    "rewards": {
+      "title": "Recompensas",
+      "everyWin": "Cada victoria",
+      "dropRate": "Probabilidad de botín",
+      "dropRateHint": "La probabilidad de que una victoria lo suelte.",
+      "perEnergy": "Por energía",
+      "perEnergyHint": "Las piezas que obtienes de media por cada energía gastada: la cantidad garantizada más la probabilidad de botín, dividida por la energía de la batalla.",
+      "guaranteed": "Garantizado",
+      "guaranteedPlusOne": "Garantizado, {{percent}} para +1",
+      "energyEach": "{{energy}} de energía cada una",
+      "oneTime": "Una vez",
+      "reward": "Recompensa",
+      "medals_one": "Primera victoria con {{count}} medalla",
+      "medals_other": "Primera victoria con {{count}} medallas",
+      "milestone": "Hito {{milestone}}"
+    }
   },
   "battleProgress": {
     "open": "Medallas",

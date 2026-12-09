@@ -984,7 +984,26 @@
     "enemies": "Ennemis",
     "enemyCount_one": "{{formatted}} ennemi",
     "enemyCount_other": "{{formatted}} ennemis",
-    "boardAlt": "Plateau de combat"
+    "boardAlt": "Plateau de combat",
+    "energyHint": "L'énergie que coûte chaque tentative.",
+    "slotsHint": "Combien de vos unités vous pouvez déployer.",
+    "powerHint": "La puissance totale des ennemis. Venez avec une équipe plus forte.",
+    "rewards": {
+      "title": "Récompenses",
+      "everyWin": "Chaque victoire",
+      "dropRate": "Taux de butin",
+      "dropRateHint": "La chance qu'une victoire le donne.",
+      "perEnergy": "Par énergie",
+      "perEnergyHint": "Les pièces obtenues en moyenne pour chaque énergie dépensée : la quantité garantie plus la chance de butin, divisée par l'énergie du combat.",
+      "guaranteed": "Garanti",
+      "guaranteedPlusOne": "Garanti, {{percent}} pour +1",
+      "energyEach": "{{energy}} énergie chacune",
+      "oneTime": "Unique",
+      "reward": "Récompense",
+      "medals_one": "Première victoire avec {{count}} médaille",
+      "medals_other": "Première victoire avec {{count}} médailles",
+      "milestone": "Palier {{milestone}}"
+    }
   },
   "battleProgress": {
     "open": "Médailles",

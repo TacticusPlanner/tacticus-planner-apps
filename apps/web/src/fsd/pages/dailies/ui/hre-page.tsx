@@ -69,6 +69,7 @@ import {
   CampaignBattleDialogHost,
   useCampaignBattleDialog,
 } from "@/widgets/battle-preview"
+import { WithEventRewardFormat } from "@/widgets/event-rewards"
 import { useAnalyticsActions } from "@/shared/analytics"
 import { hreObjectiveSlots } from "../model/hre-objective-slots"
 import { hreTeamHints } from "../model/hre-team-hints"
@@ -671,7 +672,10 @@ export function HrePage() {
           </div>
         )
       ) : null}
-      <CampaignBattleDialogHost dialog={battleDialog} />
+      <CampaignBattleDialogHost
+        dialog={battleDialog}
+        RewardFormat={WithEventRewardFormat}
+      />
     </section>
   )
 }

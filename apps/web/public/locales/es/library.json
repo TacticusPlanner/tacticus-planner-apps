@@ -431,7 +431,8 @@
           "content": "Lo que suelta cada batalla, su energía, espacios de unidad y poder enemigo, y los enemigos que la componen. Abre una batalla para ver el nivel y las estadísticas de cada enemigo."
         }
       }
-    }
+    },
+    "rarityCap": "Límite de rareza: {{rarity}}"
   },
   "unit": {
     "nav": {

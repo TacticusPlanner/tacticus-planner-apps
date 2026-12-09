@@ -984,7 +984,26 @@
     "enemies": "Gegner",
     "enemyCount_one": "{{formatted}} Gegner",
     "enemyCount_other": "{{formatted}} Gegner",
-    "boardAlt": "Schlachtfeld"
+    "boardAlt": "Schlachtfeld",
+    "energyHint": "Die Energie, die jeder Versuch kostet.",
+    "slotsHint": "Wie viele deiner Einheiten du einsetzen kannst.",
+    "powerHint": "Die gesamte Stärke der Gegner. Bring ein stärkeres Team mit.",
+    "rewards": {
+      "title": "Belohnungen",
+      "everyWin": "Jeder Sieg",
+      "dropRate": "Droprate",
+      "dropRateHint": "Die Chance, dass ein Sieg es droppt.",
+      "perEnergy": "Pro Energie",
+      "perEnergyHint": "Wie viele Teile du im Schnitt pro eingesetzter Energie bekommst: die garantierte Menge plus die Dropchance, geteilt durch die Energie des Kampfes.",
+      "guaranteed": "Garantiert",
+      "guaranteedPlusOne": "Garantiert, {{percent}} für +1",
+      "energyEach": "{{energy}} Energie pro Stück",
+      "oneTime": "Einmalig",
+      "reward": "Belohnung",
+      "medals_one": "Erster Sieg mit {{count}} Medaille",
+      "medals_other": "Erster Sieg mit {{count}} Medaillen",
+      "milestone": "Meilenstein {{milestone}}"
+    }
   },
   "battleProgress": {
     "open": "Medaillen",

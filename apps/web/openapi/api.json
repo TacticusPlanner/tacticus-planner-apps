@@ -11421,6 +11421,12 @@
             "items": {
               "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogBattleEnemy"
             }
+          },
+          "boss": {
+            "type": ["null", "string"]
+          },
+          "rarityCap": {
+            "type": ["null", "string"]
           }
         }
       },

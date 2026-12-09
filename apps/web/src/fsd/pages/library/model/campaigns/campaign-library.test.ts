@@ -6,6 +6,7 @@ import type {
 
 import {
   battleDrop,
+  battleSections,
   battleNode,
   battleNodeKind,
   buildCampaignLibrary,
@@ -279,5 +280,35 @@ describe("campaignEnergy", () => {
       campaignEnergy([0, 3, 5, 6, 6, 6].map((energyCost) => ({ energyCost })))
     ).toBe(6)
     expect(campaignEnergy([])).toBeUndefined()
+  })
+})
+
+describe("battleSections", () => {
+  it("splits battles where their rarity cap changes, in play order", () => {
+    const sections = battleSections([
+      { id: "01", rarityCap: "Common" as const },
+      { id: "02", rarityCap: "Common" as const },
+      { id: "03", rarityCap: "Uncommon" as const },
+    ])
+    expect(
+      sections.map((section) => [
+        section.rarityCap,
+        section.battles.map((battle) => battle.id),
+      ])
+    ).toEqual([
+      ["Common", ["01", "02"]],
+      ["Uncommon", ["03"]],
+    ])
+  })
+
+  it("keeps a campaign without caps in one section", () => {
+    expect(
+      battleSections([{ id: "I01" }, { id: "I02", rarityCap: null }])
+    ).toEqual([
+      {
+        rarityCap: undefined,
+        battles: [{ id: "I01" }, { id: "I02", rarityCap: null }],
+      },
+    ])
   })
 })
