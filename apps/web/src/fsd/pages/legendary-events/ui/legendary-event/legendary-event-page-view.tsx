@@ -39,6 +39,7 @@ import { LaneSelector, LegendaryEventTabs } from "./legendary-event-tabs"
 import { CrossLaneLeaderboard } from "./overview/cross-lane-leaderboard"
 import { EventBoard } from "./overview/event-board"
 import { LaneSummary } from "./overview/lane-summary"
+import { TeamsOverview } from "./overview/teams-overview"
 import { LastRunCard } from "./overview/last-run-card"
 import { RunResultsCard } from "./overview/run-results-card"
 import {
@@ -66,7 +67,8 @@ const PLAN_TOKEN_PLAN_OPEN = storedPreference(
 
 /**
  * The event page on both forms (design D3): header (with the linked projects and the plan wizard
- * button), the tab strip, then one tab: Overview (lane summary, notes), Teams (the Event board,
+ * button), the tab strip, then one tab: Overview (teams overview, lane summary, notes, run
+ * status), Teams (the Event board,
  * each shown lane's column with its figures, unit table and team cards, then one eligibility
  * leaderboard over the shown lanes, one lane's own when only one is shown), Plan (Run forecast,
  * Token plan, every lane's Upgrade impact, then one lane's Battles picked in its battle row) or the
@@ -165,6 +167,23 @@ function LegendaryEventPageBody({
             eventProjects={eventProjects}
             planHref={canPlan ? planHref("overview") : undefined}
           />
+          {/* Teams first, Run status last: the run's figures are dense and the run tab leads with
+              them already (feedback Dec 9). */}
+          <TeamsOverview
+            event={props.event}
+            onOpenTeams={props.onOpenTeams}
+            potentials={props.potentials}
+            teams={props.teams}
+          />
+          <LaneSummary
+            event={props.event}
+            onJumpToLane={props.onJumpToLane}
+            potentials={props.potentials}
+            progressGrid={props.progressGrid}
+          />
+          {props.runInputs.enabled ? (
+            <PlanNotesCard eventId={props.event.id} />
+          ) : null}
           <RunStatusCard
             {...props}
             current={(runStatus) => (
@@ -182,23 +201,13 @@ function LegendaryEventPageBody({
               </>
             )}
             isMobile={isMobile}
-            // On phones the run tab sits right above the card, so the card repeats no link to it
-            // (LE audit 2, E6).
+            // The card closes Overview, far from the tab strip, so phones get the button too.
             onGoToRun={
-              props.lifecycle.state === "archived" || isMobile
+              props.lifecycle.state === "archived"
                 ? undefined
                 : () => props.onSelectTab("run")
             }
           />
-          <LaneSummary
-            event={props.event}
-            onJumpToLane={props.onJumpToLane}
-            potentials={props.potentials}
-            progressGrid={props.progressGrid}
-          />
-          {props.runInputs.enabled ? (
-            <PlanNotesCard eventId={props.event.id} />
-          ) : null}
         </TabPanel>
       ) : null}
       {selectedTab === "teams" ? (

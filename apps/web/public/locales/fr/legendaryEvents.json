@@ -145,6 +145,7 @@
   },
   "notes": {
     "title": "Notes",
+    "info": "À propos des notes",
     "description": "Vos notes personnelles pour cet événement : plans d’équipe, ce qu’il faut tenter à la prochaine manche, tout ce qu’il faut retenir. Vous seul les voyez.",
     "placeholder": "ex. Bêta en dernier ; essayer Calgar au combat 9 d’Alpha à la prochaine manche",
     "count": "{{length}} / {{max}} caractères",
@@ -246,17 +247,60 @@
   "laneSummary": {
     "title": "Résumé des voies",
     "battles": "{{cleared}}/{{total}} terminées",
+    "percent": "{{percent}} %",
+    "gain": "(+{{gain}})",
+    "fullyCleared_one": "{{count}} entièrement terminé",
+    "fullyCleared_other": "{{count}} entièrement terminés",
     "open": "Ouvrir la grille de progression de {{lane}}",
     "noLane": "Aucune progression dans cette voie",
     "unavailable": "Données synchronisées indisponibles",
     "objectives": "Objectifs remplis",
     "objectiveCleared": "{{objective}} : {{cleared}} / {{total}} remplis",
-    "rosterReaches": "Votre roster peut réussir jusqu'au combat {{battle}}",
+    "objectiveReachable": "{{objective}} : {{cleared}} / {{total}} remplis ou à portée",
+    "mode": {
+      "label": "Afficher",
+      "now": "Maintenant",
+      "potential": "Potentiel du roster",
+      "potentialUnavailable": "Nécessite votre roster synchronisé et les estimations de réussite"
+    },
     "info": {
       "label": "Comment lire le résumé des voies",
       "objectives": "Chaque icône est un objectif de la voie, avec les combats où il est rempli.",
       "badges": "Un × rouge marque un objectif qui exclut quelque chose (par exemple pas d'unités Bolter). ≥ et ≤ marquent un minimum ou un maximum.",
-      "reach": "La dernière ligne indique jusqu'où vont les meilleures équipes de votre roster synchronisé, combats déjà réussis compris."
+      "potential": "Le potentiel du roster ajoute, dans une partie plus claire de chaque barre, les points et objectifs que les meilleures équipes de votre roster synchronisé peuvent encore atteindre."
+    }
+  },
+  "teamsOverview": {
+    "title": "Aperçu des équipes",
+    "open": "Ouvrir les équipes de {{lane}}",
+    "noTeams": "Aucune équipe pour l'instant",
+    "counts": "{{teams}} · {{left}}",
+    "teams_one": "{{count}} équipe",
+    "teams_other": "{{count}} équipes",
+    "battlesToClear_zero": "plus rien à réussir",
+    "battlesToClear_one": "{{count}} combat à réussir",
+    "battlesToClear_other": "{{count}} combats à réussir",
+    "strongest": "Objectif le plus fort",
+    "weakest": "Objectif le plus faible",
+    "reach": "{{objective}} · jusqu'au combat {{battle}}",
+    "reachNone": "{{objective}} · ne passe pas encore le combat 1",
+    "even": "Chaque objectif jusqu'au combat {{battle}}",
+    "evenNone": "Ton roster ne passe pas encore le combat 1",
+    "objectiveRoster": {
+      "label": "Vos personnages par objectif",
+      "none": "{{objective}} : aucun de vos personnages ne convient",
+      "some": "{{objective}} : {{count}} de vos personnages conviennent · moyenne des 7 meilleurs {{rank}}",
+      "popover_one": "{{count}} de tes personnages remplit cet objectif. Le rang de la puce est la moyenne de tes {{top}} plus forts : {{rank}}.",
+      "popover_other": "{{count}} de tes personnages remplissent cet objectif. Le rang de la puce est la moyenne de tes {{top}} plus forts : {{rank}}.",
+      "popoverNone": "Aucun de tes personnages ne remplit encore cet objectif.",
+      "top_one": "Ton personnage le plus fort pour lui",
+      "top_other": "Tes {{count}} plus forts pour lui"
+    },
+    "info": {
+      "label": "Comment lire l'aperçu des équipes",
+      "teams": "Les équipes enregistrées de chaque voie, et dans combien de combats elles peuvent encore gagner des points dans leur profondeur pendant cette manche.",
+      "strongestWeakest": "L'objectif le plus fort (↗) et le plus faible (↘) sont ceux que les meilleures unités de ton roster passent sur le plus et le moins de combats. Développe le plus faible.",
+      "objectives": "Chaque objectif indique combien de vos personnages conviennent, teinté selon le rang moyen des sept plus forts."
     }
   },
   "laneOverview": {

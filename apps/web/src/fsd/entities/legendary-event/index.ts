@@ -104,6 +104,7 @@ export {
 } from "./model/unit-tile-view"
 export { EventUnitTile } from "./ui/event-unit-tile"
 export { rankTone } from "./lib/rank-tone"
+export { chipRankTone } from "./lib/chip-rank-tone"
 export { rankAbbreviation } from "./lib/rank-abbreviation"
 export {
   eventUnitChipData,

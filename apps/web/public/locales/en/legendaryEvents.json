@@ -145,6 +145,7 @@
   },
   "notes": {
     "title": "Notes",
+    "info": "About notes",
     "description": "Your own notes for this event: team plans, what to try next run, anything to remember. Only you see them.",
     "placeholder": "e.g. Beta last; try Calgar in Alpha battle 9 next run",
     "count": "{{length}} / {{max}} characters",
@@ -246,17 +247,60 @@
   "laneSummary": {
     "title": "Lane summary",
     "battles": "{{cleared}}/{{total}} cleared",
+    "percent": "{{percent}}%",
+    "gain": "(+{{gain}})",
+    "fullyCleared_one": "{{count}} fully cleared",
+    "fullyCleared_other": "{{count}} fully cleared",
     "open": "Open the {{lane}} progress grid",
     "noLane": "No progress in this lane",
     "unavailable": "Synced data unavailable",
     "objectives": "Objectives cleared",
     "objectiveCleared": "{{objective}}: {{cleared}} / {{total}} cleared",
-    "rosterReaches": "Your roster can clear up to battle {{battle}}",
+    "objectiveReachable": "{{objective}}: {{cleared}} / {{total}} cleared or within reach",
+    "mode": {
+      "label": "Show",
+      "now": "Now",
+      "potential": "Roster potential",
+      "potentialUnavailable": "Needs your synced roster and clear estimates"
+    },
     "info": {
       "label": "How to read the lane summary",
       "objectives": "Each icon is one of the lane's objectives, with the battles that have it cleared.",
       "badges": "A red × marks an objective that rules something out (for example no Bolter units). ≥ and ≤ mark a minimum or maximum.",
-      "reach": "The last line is how far your synced roster's best teams can clear, counting battles already cleared."
+      "potential": "Roster potential adds, in a lighter part of each bar, the points and objectives your synced roster's best teams can still reach."
+    }
+  },
+  "teamsOverview": {
+    "title": "Teams overview",
+    "open": "Open the {{lane}} teams",
+    "noTeams": "No teams yet",
+    "counts": "{{teams}} · {{left}}",
+    "teams_one": "{{count}} team",
+    "teams_other": "{{count}} teams",
+    "battlesToClear_zero": "nothing left to clear",
+    "battlesToClear_one": "{{count}} battle to clear",
+    "battlesToClear_other": "{{count}} battles to clear",
+    "strongest": "Strongest objective",
+    "weakest": "Weakest objective",
+    "reach": "{{objective}} · up to battle {{battle}}",
+    "reachNone": "{{objective}} · can't clear battle 1 yet",
+    "even": "Every objective up to battle {{battle}}",
+    "evenNone": "Your roster can't clear battle 1 yet",
+    "objectiveRoster": {
+      "label": "Your characters per objective",
+      "none": "{{objective}}: none of your characters fit",
+      "some": "{{objective}}: {{count}} of your characters fit · strongest 7 average {{rank}}",
+      "popover_one": "{{count}} of your characters fits this objective. The chip's rank is the average of your strongest {{top}}: {{rank}}.",
+      "popover_other": "{{count}} of your characters fit this objective. The chip's rank is the average of your strongest {{top}}: {{rank}}.",
+      "popoverNone": "None of your characters fit this objective yet.",
+      "top_one": "Your strongest character for it",
+      "top_other": "Your strongest {{count}} for it"
+    },
+    "info": {
+      "label": "How to read the teams overview",
+      "teams": "Each lane's saved teams, and how many battles they still have points to earn in within their depths this run.",
+      "strongestWeakest": "Strongest (↗) and weakest (↘) are the objectives your roster's best units clear for the most and the fewest battles. Build for the weakest.",
+      "objectives": "Each objective shows how many of your characters fit it, shaded by the average rank of the strongest seven."
     }
   },
   "laneOverview": {

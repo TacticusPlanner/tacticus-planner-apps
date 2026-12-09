@@ -7,6 +7,7 @@ import { createTestI18n, i18nWrapper } from "@/test/i18n"
 import { fireEvent, render, screen, within } from "@/test/render"
 
 import { buildProgressGridViewModel } from "../../../model/legendary-event/legendary-event-page.view-model"
+import type { LanePotentialsViewModel } from "../../../model/legendary-event/lane-potential.view-model"
 import { LaneSummary } from "./lane-summary"
 
 let i18n: I18n
@@ -33,12 +34,14 @@ const entry = {
 
 function renderSummary(
   progress: LegendaryEventProgress | undefined | "error",
-  onJumpToLane = vi.fn()
+  onJumpToLane = vi.fn(),
+  potentials?: LanePotentialsViewModel
 ) {
   render(
     <LaneSummary
       event={lysanderEvent}
       onJumpToLane={onJumpToLane}
+      potentials={potentials}
       progressGrid={buildProgressGridViewModel(lysanderEvent, progress)}
     />,
     { wrapper: i18nWrapper(i18n) }
@@ -56,23 +59,25 @@ describe("LaneSummary", () => {
     i18n = await createTestI18n("en")
   })
 
-  it("shows each lane's earned points of its maximum, a bar and the cleared battles", () => {
+  it("shows each lane's name, earned points of its maximum, the percentage, a bar and the cleared battles", () => {
     renderSummary(entry)
     expect(screen.getAllByTestId("lane-summary-row")).toHaveLength(3)
     const alpha = row("alpha")
     expect(within(alpha).getByTestId("lane-summary-points")).toHaveTextContent(
       "4,977 / 9,000"
     )
+    expect(within(alpha).getByTestId("lane-summary-percent")).toHaveTextContent(
+      "55%"
+    )
     expect(within(alpha).getByTestId("lane-summary-battles")).toHaveTextContent(
-      "7/18 cleared"
+      "7 fully cleared"
     )
     const bar = within(alpha).getByTestId("lane-summary-bar")
     expect(bar.querySelector('[data-slot="progress-indicator"]')).toHaveStyle({
       transform: `translateX(-${100 - (4977 / 9000) * 100}%)`,
     })
-    expect(
-      within(row("beta")).getByTestId("lane-summary-battles")
-    ).toHaveTextContent("0/18 cleared")
+    // No fully cleared battle yet: nothing to say.
+    expect(within(row("beta")).queryByTestId("lane-summary-battles")).toBeNull()
     expect(
       within(row("gamma")).getByTestId("lane-summary-points")
     ).toHaveTextContent(/^0 \//)
@@ -86,11 +91,11 @@ describe("LaneSummary", () => {
     const alpha = within(row("alpha")).getAllByTestId("lane-summary-objective")
     expect(alpha).toHaveLength(5)
     expect(alpha.map((item) => item.textContent)).toEqual([
-      "Eviscerate: 11 / 18 cleared11 / 18",
-      "Suppressive Fire: 11 / 18 cleared11 / 18",
-      "Flying: 10 / 18 cleared10 / 18",
-      "≥Min 5 hits: 7 / 18 cleared7 / 18",
-      "No Resilient: 8 / 18 cleared8 / 18",
+      "Eviscerate: 11 / 18 cleared11/18",
+      "Suppressive Fire: 11 / 18 cleared11/18",
+      "Flying: 10 / 18 cleared10/18",
+      "≥Min 5 hits: 7 / 18 cleared7/18",
+      "No Resilient: 8 / 18 cleared8/18",
     ])
     expect(
       within(alpha[0]!)
@@ -137,5 +142,81 @@ describe("LaneSummary", () => {
     fireEvent.click(row("beta"))
     expect(onJumpToLane).toHaveBeenCalledWith("beta")
     expect(row("beta")).toHaveAccessibleName("Open the Beta progress grid")
+  })
+
+  it("previews the roster potential when Roster potential is picked", () => {
+    // Alpha's roster reaches 2,000 more points and the first objective in battles 1-14.
+    const cells = Array.from({ length: 18 }, (_, battle) =>
+      Array.from({ length: 6 }, (_, column) =>
+        column === 1 && battle < 14 ? ("roster" as const) : ("out" as const)
+      )
+    )
+    const potentials = {
+      alpha: {
+        kind: "ready",
+        potential: {
+          defeatAllDepth: 14,
+          objectiveDepths: [14, 0, 0, 0, 0],
+          pointsLeft: 2000,
+          lanePointsLeft: 4023,
+          fallsBehindBattle: 15,
+          uncoveredObjectiveIndexes: [],
+        },
+        cells,
+      },
+      beta: { kind: "loading" },
+      gamma: { kind: "loading" },
+    } as LanePotentialsViewModel
+    renderSummary(entry, vi.fn(), potentials)
+    const alpha = row("alpha")
+    expect(alpha).toHaveAttribute("data-mode", "now")
+    expect(within(alpha).queryByTestId("lane-summary-gain")).toBeNull()
+
+    fireEvent.click(screen.getByTestId("lane-summary-mode-potential"))
+
+    expect(row("alpha")).toHaveAttribute("data-mode", "potential")
+    expect(
+      within(row("alpha")).getByTestId("lane-summary-points")
+    ).toHaveTextContent("6,977 / 9,000")
+    expect(
+      within(row("alpha")).getByTestId("lane-summary-percent")
+    ).toHaveTextContent("77%")
+    expect(
+      within(row("alpha")).getByTestId("lane-summary-gain")
+    ).toHaveTextContent("(+2,000)")
+    // The synced part stays solid, the reachable part lighter behind it.
+    expect(
+      within(row("alpha"))
+        .getByTestId("lane-summary-bar-earned")
+        .querySelector('[data-slot="progress-indicator"]')
+    ).toHaveStyle({ transform: `translateX(-${100 - (4977 / 9000) * 100}%)` })
+    expect(
+      within(row("alpha"))
+        .getByTestId("lane-summary-bar-potential")
+        .querySelector('[data-slot="progress-indicator"]')
+    ).toHaveStyle({ transform: `translateX(-${100 - (6977 / 9000) * 100}%)` })
+    expect(
+      within(row("alpha")).getAllByTestId("lane-summary-objective")[0]
+    ).toHaveTextContent("Eviscerate: 14 / 18 cleared or within reach")
+    expect(
+      within(row("alpha")).getAllByTestId("lane-summary-objective")[0]
+    ).toHaveTextContent("14/18(+3)")
+    expect(
+      within(row("alpha")).queryAllByTestId("lane-summary-objective-gain")
+    ).toHaveLength(1)
+    // A lane whose potential is not ready keeps its synced figures.
+    expect(
+      within(row("beta")).getByTestId("lane-summary-points")
+    ).toHaveTextContent(/^0 \//)
+  })
+
+  it("offers Roster potential only once a potential is ready", () => {
+    renderSummary(entry)
+    expect(screen.getByTestId("lane-summary-mode-potential")).toHaveAttribute(
+      "aria-disabled",
+      "true"
+    )
+    fireEvent.click(screen.getByTestId("lane-summary-mode-potential"))
+    expect(row("alpha")).toHaveAttribute("data-mode", "now")
   })
 })

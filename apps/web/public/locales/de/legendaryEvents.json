@@ -145,6 +145,7 @@
   },
   "notes": {
     "title": "Notizen",
+    "info": "Über Notizen",
     "description": "Deine eigenen Notizen zu diesem Event: Teampläne, was du im nächsten Durchlauf ausprobieren willst, alles zum Merken. Nur du siehst sie.",
     "placeholder": "z. B. Beta zuletzt; nächster Durchlauf Calgar in Alpha-Kampf 9 testen",
     "count": "{{length}} / {{max}} Zeichen",
@@ -246,17 +247,60 @@
   "laneSummary": {
     "title": "Lane-Zusammenfassung",
     "battles": "{{cleared}}/{{total}} geschafft",
+    "percent": "{{percent}} %",
+    "gain": "(+{{gain}})",
+    "fullyCleared_one": "{{count}} komplett geschafft",
+    "fullyCleared_other": "{{count}} komplett geschafft",
     "open": "Fortschrittsraster der Lane {{lane}} öffnen",
     "noLane": "Kein Fortschritt in dieser Lane",
     "unavailable": "Synchronisierte Daten nicht verfügbar",
     "objectives": "Erfüllte Ziele",
     "objectiveCleared": "{{objective}}: {{cleared}} / {{total}} erfüllt",
-    "rosterReaches": "Dein Roster schafft bis Kampf {{battle}}",
+    "objectiveReachable": "{{objective}}: {{cleared}} / {{total}} erfüllt oder in Reichweite",
+    "mode": {
+      "label": "Anzeigen",
+      "now": "Jetzt",
+      "potential": "Roster-Potenzial",
+      "potentialUnavailable": "Braucht dein synchronisiertes Roster und Abschlussschätzungen"
+    },
     "info": {
       "label": "So liest du die Lane-Übersicht",
       "objectives": "Jedes Symbol ist ein Ziel der Lane, mit den Kämpfen, in denen es erfüllt ist.",
       "badges": "Ein rotes × markiert ein Ziel, das etwas ausschließt (zum Beispiel keine Bolter-Einheiten). ≥ und ≤ markieren ein Minimum oder Maximum.",
-      "reach": "Die letzte Zeile zeigt, wie weit die besten Teams deines synchronisierten Rosters kommen, bereits geschaffte Kämpfe mitgezählt."
+      "potential": "Roster-Potenzial zeigt in einem helleren Teil jedes Balkens die Punkte und Ziele, die die besten Teams deines synchronisierten Rosters noch erreichen können."
+    }
+  },
+  "teamsOverview": {
+    "title": "Team-Übersicht",
+    "open": "Teams der Lane {{lane}} öffnen",
+    "noTeams": "Noch keine Teams",
+    "counts": "{{teams}} · {{left}}",
+    "teams_one": "{{count}} Team",
+    "teams_other": "{{count}} Teams",
+    "battlesToClear_zero": "nichts mehr zu schaffen",
+    "battlesToClear_one": "{{count}} Kampf zu schaffen",
+    "battlesToClear_other": "{{count}} Kämpfe zu schaffen",
+    "strongest": "Stärkstes Ziel",
+    "weakest": "Schwächstes Ziel",
+    "reach": "{{objective}} · bis Kampf {{battle}}",
+    "reachNone": "{{objective}} · Kampf 1 noch nicht schaffbar",
+    "even": "Jedes Ziel bis Kampf {{battle}}",
+    "evenNone": "Dein Roster schafft Kampf 1 noch nicht",
+    "objectiveRoster": {
+      "label": "Deine Charaktere pro Ziel",
+      "none": "{{objective}}: keiner deiner Charaktere passt",
+      "some": "{{objective}}: {{count}} deiner Charaktere passen · die stärksten 7 im Schnitt {{rank}}",
+      "popover_one": "{{count}} deiner Charaktere erfüllt dieses Ziel. Der Rang des Chips ist der Durchschnitt deiner stärksten {{top}}: {{rank}}.",
+      "popover_other": "{{count}} deiner Charaktere erfüllen dieses Ziel. Der Rang des Chips ist der Durchschnitt deiner stärksten {{top}}: {{rank}}.",
+      "popoverNone": "Noch keiner deiner Charaktere erfüllt dieses Ziel.",
+      "top_one": "Dein stärkster Charakter dafür",
+      "top_other": "Deine stärksten {{count}} dafür"
+    },
+    "info": {
+      "label": "So liest du die Team-Übersicht",
+      "teams": "Die gespeicherten Teams jeder Lane und in wie vielen Kämpfen sie in diesem Lauf innerhalb ihrer Tiefe noch Punkte holen können.",
+      "strongestWeakest": "Stärkstes (↗) und schwächstes (↘) Ziel sind die Ziele, die die besten Einheiten deines Rosters über die meisten bzw. wenigsten Kämpfe schaffen. Baue für das schwächste.",
+      "objectives": "Jedes Ziel zeigt, wie viele deiner Charaktere passen, schattiert nach dem durchschnittlichen Rang der stärksten sieben."
     }
   },
   "laneOverview": {

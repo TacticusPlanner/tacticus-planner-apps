@@ -52,8 +52,9 @@ function waitForElement(selector: string, timeoutMs: number): Promise<void> {
 
 /**
  * The event page tour (spec: the Events pages have Joyride tours), one tab at a time. Overview:
- * the tab strip, Run status and the lane summary. Teams: the Event board, the first shown lane's
- * Teams section (with its Create team button) and the eligibility leaderboard. Plan: the Token plan
+ * the tab strip, the lane summary and Run status (which closes the tab). Teams: the Event
+ * board, the first shown lane's Teams section (with its Create team button) and the eligibility
+ * leaderboard. Plan: the Token plan
  * header and Upgrade impact, both left out while the event has no teams (Plan is then one empty
  * state). The run tab: the Next token card (in whichever state it renders), the Inputs button of
  * its run status line (the same target on both forms), the progress grid (and its marks) and the
@@ -99,8 +100,8 @@ export function useLegendaryEventTutorial(
     })
     const steps: Step[] = [
       onTab("overview", "tabs", "bottom"),
-      onTab("overview", "runStatus", "bottom"),
-      onTab("overview", "laneSummary", "top"),
+      onTab("overview", "laneSummary", "bottom"),
+      onTab("overview", "runStatus", "top"),
       onTab("teams", "eventBoard", "top"),
       onTab("teams", "teams", "top"),
       onTab("teams", "eligibility", "top"),

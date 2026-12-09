@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines a lane's roster potential on a Legendary Event page: how far the synced roster can get on each lane from the clear estimates, the potential mini map on the lane overview, and the roster reach line in the Overview lane summary.
+Defines a lane's roster potential on a Legendary Event page: how far the synced roster can get on each lane from the clear estimates, the potential mini map on the lane overview, and how the Overview reflects it.
 
 ## Requirements
 
@@ -82,9 +82,9 @@ While the roster or estimates load the map SHALL show a skeleton of its grid; wh
 
 ### Requirement: Overview lane summary shows roster reach
 
-The Overview tab's lane summary SHALL add, per lane, "Roster reaches battle D" from the defeat-all potential depth, or nothing when the potential is unavailable.
+The Overview tab SHALL NOT show a separate roster reach line: the Teams overview's strongest objective line (see `legendary-events-hub`) carries how far the roster reaches, and the lane summary carries no reach line.
 
 #### Scenario: Overview line
 
 - **WHEN** the worked example's Overview renders
-- **THEN** Alpha's summary row includes "Roster reaches battle 6"
+- **THEN** neither Alpha's Teams overview row nor its lane summary row has a "Your roster can clear up to battle" line, and the Teams overview row names Alpha's strongest objective

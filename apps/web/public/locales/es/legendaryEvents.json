@@ -145,6 +145,7 @@
   },
   "notes": {
     "title": "Notas",
+    "info": "Acerca de las notas",
     "description": "Tus propias notas para este evento: planes de equipos, qué probar en la próxima ronda, cualquier cosa que recordar. Solo tú las ves.",
     "placeholder": "p. ej. Beta al final; probar a Calgar en la batalla 9 de Alfa la próxima ronda",
     "count": "{{length}} / {{max}} caracteres",
@@ -246,17 +247,60 @@
   "laneSummary": {
     "title": "Resumen de carriles",
     "battles": "{{cleared}}/{{total}} superadas",
+    "percent": "{{percent}} %",
+    "gain": "(+{{gain}})",
+    "fullyCleared_one": "{{count}} superada por completo",
+    "fullyCleared_other": "{{count}} superadas por completo",
     "open": "Abrir la cuadrícula de progreso de {{lane}}",
     "noLane": "Sin progreso en este carril",
     "unavailable": "Datos sincronizados no disponibles",
     "objectives": "Objetivos cumplidos",
     "objectiveCleared": "{{objective}}: {{cleared}} / {{total}} cumplidos",
-    "rosterReaches": "Tu plantilla puede superar hasta la batalla {{battle}}",
+    "objectiveReachable": "{{objective}}: {{cleared}} / {{total}} cumplidos o a tu alcance",
+    "mode": {
+      "label": "Mostrar",
+      "now": "Ahora",
+      "potential": "Potencial de la plantilla",
+      "potentialUnavailable": "Necesita tu plantilla sincronizada y las estimaciones de superación"
+    },
     "info": {
       "label": "Cómo leer el resumen de carriles",
       "objectives": "Cada icono es uno de los objetivos del carril, con las batallas en que está cumplido.",
       "badges": "Una × roja marca un objetivo que excluye algo (por ejemplo, sin unidades Bolter). ≥ y ≤ marcan un mínimo o un máximo.",
-      "reach": "La última línea indica hasta dónde llegan los mejores equipos de tu plantilla sincronizada, contando las batallas ya superadas."
+      "potential": "El potencial de la plantilla añade, en una parte más clara de cada barra, los puntos y objetivos que los mejores equipos de tu plantilla sincronizada aún pueden alcanzar."
+    }
+  },
+  "teamsOverview": {
+    "title": "Resumen de equipos",
+    "open": "Abrir los equipos de {{lane}}",
+    "noTeams": "Aún no hay equipos",
+    "counts": "{{teams}} · {{left}}",
+    "teams_one": "{{count}} equipo",
+    "teams_other": "{{count}} equipos",
+    "battlesToClear_zero": "nada por superar",
+    "battlesToClear_one": "{{count}} batalla por superar",
+    "battlesToClear_other": "{{count}} batallas por superar",
+    "strongest": "Objetivo más fuerte",
+    "weakest": "Objetivo más débil",
+    "reach": "{{objective}} · hasta la batalla {{battle}}",
+    "reachNone": "{{objective}} · aún no supera la batalla 1",
+    "even": "Todos los objetivos hasta la batalla {{battle}}",
+    "evenNone": "Tu plantilla aún no supera la batalla 1",
+    "objectiveRoster": {
+      "label": "Tus personajes por objetivo",
+      "none": "{{objective}}: ninguno de tus personajes encaja",
+      "some": "{{objective}}: encajan {{count}} de tus personajes · media de los 7 mejores {{rank}}",
+      "popover_one": "{{count}} de tus personajes cumple este objetivo. El rango del chip es la media de tus {{top}} más fuertes: {{rank}}.",
+      "popover_other": "{{count}} de tus personajes cumplen este objetivo. El rango del chip es la media de tus {{top}} más fuertes: {{rank}}.",
+      "popoverNone": "Ninguno de tus personajes cumple este objetivo todavía.",
+      "top_one": "Tu personaje más fuerte para él",
+      "top_other": "Tus {{count}} más fuertes para él"
+    },
+    "info": {
+      "label": "Cómo leer el resumen de equipos",
+      "teams": "Los equipos guardados de cada carril y en cuántas batallas aún pueden ganar puntos dentro de su profundidad en esta tanda.",
+      "strongestWeakest": "El objetivo más fuerte (↗) y el más débil (↘) son los que las mejores unidades de tu plantilla superan durante más y menos batallas. Mejora para el más débil.",
+      "objectives": "Cada objetivo muestra cuántos de tus personajes encajan, sombreado por el rango medio de los siete más fuertes."
     }
   },
   "laneOverview": {

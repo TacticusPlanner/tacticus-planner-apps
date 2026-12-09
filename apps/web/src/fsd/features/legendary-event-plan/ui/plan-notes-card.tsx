@@ -11,7 +11,7 @@ import { usePlanNotes } from "../model/use-plan-notes"
 import { useNotesAutosave } from "../model/use-notes-autosave"
 import type { NotesSaveStatus } from "../model/use-notes-autosave"
 import { numberFormat } from "@/shared/lib"
-import { ErrorAlert, PageSection } from "@/shared/ui"
+import { ErrorAlert, InfoPopover, PageSection } from "@/shared/ui"
 
 /** The character count shows only once the notes come near the limit. */
 const COUNT_FROM = MAX_PLAN_NOTES_LENGTH * 0.9
@@ -34,8 +34,13 @@ export function PlanNotesCard({ eventId }: { eventId: string }) {
 
   return (
     // The heading sits above the card, as every section's does (LE audit 2, X3).
+    // What the notes are for sits behind the heading's info button (feedback Dec 9).
     <PageSection
-      description={t("notes.description")}
+      hint={
+        <InfoPopover className="shrink-0" label={t("notes.info")}>
+          <p>{t("notes.description")}</p>
+        </InfoPopover>
+      }
       testId="legendary-event-notes"
       title={<label htmlFor={fieldId}>{t("notes.title")}</label>}
     >
@@ -64,9 +69,10 @@ export function PlanNotesCard({ eventId }: { eventId: string }) {
                 placeholder={t("notes.placeholder")}
                 value={value}
               />
+              {/* No reserved height: takes no room until it has something to say (feedback Dec 9). */}
               <p
                 aria-live="polite"
-                className="flex min-h-5 flex-wrap items-center gap-x-2 text-xs text-muted-foreground"
+                className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground"
                 data-status={status}
                 data-testid="legendary-event-notes-status"
                 id={hintId}
