@@ -29,13 +29,17 @@ import type {
 } from "../model/campaign-battle-dialog-store"
 import { campaignEnemyTiles } from "../model/campaign-enemy-tiles"
 import type { EnemyNpcs } from "../model/enemy-tile"
-import { CampaignBattleRewards } from "./campaign-battle-rewards"
 import type { CampaignRewardFormatSource } from "./campaign-battle-rewards"
 import { EnemyList } from "./enemy-list"
 
 // The board (its grid and the board ids) loads with the dialog's content, not with Home and Today.
 const BattleBoardPicture = lazy(async () => ({
   default: (await import("./board-map")).BattleBoardPicture,
+}))
+
+// So do the rewards tables.
+const CampaignBattleRewards = lazy(async () => ({
+  default: (await import("./campaign-battle-rewards")).CampaignBattleRewards,
 }))
 
 /** The copy namespaces the dialog reads beyond the preloaded `common`, `dailies` and `library`: the

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { lazy, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
 import { Button } from "@workspace/ui/components/button"
@@ -27,7 +27,6 @@ import {
   CampaignBattleDialogHost,
   useCampaignBattleDialog,
 } from "@/widgets/battle-preview"
-import { WithEventRewardFormat } from "@/widgets/event-rewards"
 
 import { homeCardLimit } from "../../model/home-card-limit"
 import {
@@ -38,6 +37,11 @@ import { useRememberedCount } from "../../model/use-remembered-count"
 import { homeRaidLocations } from "../../model/home-raid-locations"
 import { HomeListSkeleton } from "../home-list-skeleton"
 import { HomeLockedNodes } from "./home-locked-nodes"
+
+// Reward names and icons load with the battle dialog, not with Home.
+const WithEventRewardFormat = lazy(async () => ({
+  default: (await import("@/widgets/event-rewards")).WithEventRewardFormat,
+}))
 
 /** Home dashboard's Daily Raids widget: today's real (energy-budget) schedule for the account's Active
  * goals in global order (the same run as Today) — or, once today's real energy spend reaches the daily
