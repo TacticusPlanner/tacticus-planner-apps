@@ -101,8 +101,10 @@ export interface RunInputsViewModel {
 export const LEGENDARY_EVENT_TABS = [
   "overview",
   "teams",
+  "progress",
   "plan",
   "run",
+  "leaderboards",
 ] as const
 
 export type LegendaryEventTab = (typeof LEGENDARY_EVENT_TABS)[number]

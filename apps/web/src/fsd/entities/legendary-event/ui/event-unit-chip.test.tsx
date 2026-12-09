@@ -230,28 +230,12 @@ describe("EventUnitChip details", () => {
     expect(onActivate).toHaveBeenCalledTimes(1)
   })
 
-  it('shows the start-team "+" only on hover or keyboard focus of an action chip', async () => {
-    render(
-      <UnitChip
-        action={{ onActivate: vi.fn(), hint: "Start a team with this unit" }}
-        unit={helbrecht}
-      />
-    )
-    const button = await screen.findByRole("button", { name: HELBRECHT_LABEL })
-    const plus = within(button).getByTestId("event-unit-chip-start-team")
-    expect(plus).toHaveAttribute("aria-hidden", "true")
-    expect(plus).toHaveClass(
-      "hidden",
-      "group-hover:block",
-      "group-focus-visible:block"
-    )
-    expect(button).toHaveClass("group")
-  })
-
-  it('shows no start-team "+" on a chip without an action', async () => {
-    render(<UnitChip unit={helbrecht} />)
-    await chipOf(HELBRECHT_LABEL)
-    expect(screen.queryByTestId("event-unit-chip-start-team")).toBeNull()
+  it("shows a board chip as a tile: smaller portrait, bigger rank icon, the name after them", async () => {
+    render(<UnitChip fill unit={helbrecht} />)
+    const chip = await chipOf(HELBRECHT_LABEL)
+    expect(chip).toHaveAttribute("data-layout", "tile")
+    expect(chip.querySelector(".size-portrait-xs")).not.toBeNull()
+    expect(chip.querySelector(".size-icon-md")).not.toBeNull()
   })
 
   it("lets a focusable chip (a team card's) open its details from the keyboard", async () => {

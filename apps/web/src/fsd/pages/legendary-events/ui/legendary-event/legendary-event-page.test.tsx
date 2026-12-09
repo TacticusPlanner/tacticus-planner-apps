@@ -288,8 +288,10 @@ const pickedLane = () =>
   })
 // The Overview's lane summary renders once the event has loaded.
 const overviewReady = () => screen.findAllByTestId("lane-summary-row")
-// The run tab (an active event's default) shows its progress grid once the event has loaded.
-const runReady = () => screen.findAllByTestId("progress-lane")
+// The run tab (an active event's default) shows its run status line once the event has loaded.
+const runReady = () => screen.findAllByTestId("legendary-event-run-status-line")
+// The Progress tab shows its grid once the event has loaded.
+const progressReady = () => screen.findAllByTestId("progress-lane")
 const lanesOf = (testId: string) =>
   screen.getAllByTestId(testId).map((element) => element.dataset.lane)
 const lockedRows = () =>
@@ -377,28 +379,23 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       within(screen.getByTestId("legendary-event-tab-list"))
         .getAllByRole("tab")
         .map((tab) => tab.textContent)
-    ).toEqual(["Overview", "Teams", "Plan", "Current run"])
+    ).toEqual([
+      "Overview",
+      "Teams",
+      "Progress",
+      "Plan",
+      "Current run",
+      "Leaderboards",
+    ])
     await runReady()
     const tabs = screen.getByTestId("legendary-event-tabs")
     const actions = screen.getByTestId("legendary-event-actions")
-    const disclaimer = screen.getByTestId(
-      "legendary-event-estimates-disclaimer"
-    )
-    // The estimates note (with the marks legend, audit 3 R3) is a labelled info button right after the heading of what it explains
-    // (Synced progress on this tab), not a row of its own or part of the tab strip (audit E4).
-    expect(disclaimer).toHaveAccessibleName("About marks and estimates")
-    expect(tabs).not.toContainElement(disclaimer)
-    expect(
-      screen.getByTestId("legendary-event-progress-grid")
-    ).toContainElement(disclaimer)
     expect(follows(actions, tabs)).toBe(true)
     const runStatus = screen.getByTestId("legendary-event-run-status-line")
-    const grid = screen.getByTestId("legendary-event-progress-grid")
     expect(page).toContainElement(runStatus)
     expect(follows(tabs, runStatus)).toBe(true)
-    expect(follows(runStatus, grid)).toBe(true)
-    expect(lanesOf("progress-lane")).toEqual(["alpha", "beta", "gamma"])
-    // The other tabs' sections do not render on the run tab.
+    // Synced progress has its own tab (feedback Dec 9), as do the other tabs' sections.
+    expect(screen.queryByTestId("legendary-event-progress-grid")).toBeNull()
     expect(screen.queryByTestId("legendary-event-lane-summary")).toBeNull()
     expect(screen.queryByTestId("legendary-event-board")).toBeNull()
     expect(screen.queryByTestId("legendary-event-token-plan")).toBeNull()
@@ -410,6 +407,24 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     expect(selectedTab()).toHaveTextContent("Overview")
     // No synced entry for this event in this test's chunk.
     expect(await screen.findByTestId("run-status-no-entry")).toBeInTheDocument()
+  })
+
+  it("shows Synced progress on its own tab, with its estimates note after the heading", async () => {
+    renderPage("/legendary-events/astarLysander/progress")
+    await progressReady()
+    const tabs = screen.getByTestId("legendary-event-tabs")
+    const disclaimer = screen.getByTestId(
+      "legendary-event-estimates-disclaimer"
+    )
+    // The estimates note (with the marks legend, audit 3 R3) is a labelled info button right after
+    // the heading of what it explains, not a row of its own or part of the tab strip (audit E4).
+    expect(disclaimer).toHaveAccessibleName("About marks and estimates")
+    expect(tabs).not.toContainElement(disclaimer)
+    expect(
+      screen.getByTestId("legendary-event-progress-grid")
+    ).toContainElement(disclaimer)
+    expect(lanesOf("progress-lane")).toEqual(["alpha", "beta", "gamma"])
+    expect(selectedTab()).toHaveTextContent("Progress")
   })
 
   it("opens an upcoming event on Overview, with the lane summary and a Next run tab", async () => {
@@ -482,12 +497,12 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     )
   })
 
-  it("shows the Event board on Teams, each lane with its figures and Teams section, then one leaderboard", async () => {
+  it("shows the Teams board on Teams, each lane with its figures and Teams section, and a way to the leaderboards", async () => {
     renderPage("/legendary-events/astarLysander")
     await runReady()
 
     act(() => selectTab("teams"))
-    const board = await screen.findByTestId("legendary-event-board")
+    await screen.findByTestId("legendary-event-board")
     expect(lanesOf("event-board-lane")).toEqual(["alpha", "beta", "gamma"])
     expect(lanesOf("legendary-event-lane-figures")).toEqual([
       "alpha",
@@ -498,29 +513,44 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     expect(
       await screen.findAllByTestId("legendary-event-teams-empty")
     ).toHaveLength(3)
-    const crossLane = await screen.findByTestId(
-      "legendary-event-overview-leaderboard"
-    )
-    expect(follows(board, crossLane)).toBe(true)
+    // The leaderboards have their own tab (feedback Dec 9).
+    expect(
+      screen.queryByTestId("legendary-event-overview-leaderboard")
+    ).toBeNull()
     expect(screen.queryByTestId("legendary-event-lane-summary")).toBeNull()
+
+    // The last shown lane cannot be switched off.
+    switchLane("gamma")
+    switchLane("alpha")
+    expect(lanesOf("event-board-lane")).toEqual(["beta"])
+    switchLane("beta")
+    expect(lanesOf("event-board-lane")).toEqual(["beta"])
+    expect(laneSwitch("beta")).toHaveAttribute("aria-pressed", "true")
+
+    act(() => {
+      fireEvent.click(screen.getByTestId("event-board-open-leaderboards"))
+    })
+    expect(selectedTab()).toHaveTextContent("Leaderboards")
+    await screen.findByTestId("legendary-event-leaderboard")
+    expect(lanesOf("leaderboard-lane")).toEqual(["beta"])
+  })
+
+  it("shows the cross-lane leaderboard on Leaderboards while two or more lanes show", async () => {
+    renderPage("/legendary-events/astarLysander/leaderboards")
+    await screen.findByTestId("legendary-event-overview-leaderboard")
+    expect(screen.queryByTestId("legendary-event-board")).toBeNull()
 
     // Two lanes still compare across lanes; one lane shows its own leaderboard.
     switchLane("gamma")
-    expect(lanesOf("event-board-lane")).toEqual(["alpha", "beta"])
     expect(
       screen.getByTestId("legendary-event-overview-leaderboard")
     ).toBeInTheDocument()
     switchLane("alpha")
-    expect(lanesOf("event-board-lane")).toEqual(["beta"])
     await screen.findByTestId("legendary-event-leaderboard")
     expect(lanesOf("leaderboard-lane")).toEqual(["beta"])
     expect(
       screen.queryByTestId("legendary-event-overview-leaderboard")
     ).toBeNull()
-    // The last shown lane cannot be switched off.
-    switchLane("beta")
-    expect(lanesOf("event-board-lane")).toEqual(["beta"])
-    expect(laneSwitch("beta")).toHaveAttribute("aria-pressed", "true")
   })
 
   it("shows one empty state on Plan while the event has no teams", async () => {
@@ -564,8 +594,8 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
   })
 
   it("keeps the shown lanes across tabs and page views", async () => {
-    const view = renderPage("/legendary-events/astarLysander")
-    await runReady()
+    const view = renderPage("/legendary-events/astarLysander/progress")
+    await progressReady()
     switchLane("beta")
     expect(lanesOf("progress-lane")).toEqual(["alpha", "gamma"])
 
@@ -573,8 +603,8 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     expect(lanesOf("event-board-lane")).toEqual(["alpha", "gamma"])
     view.unmount()
 
-    renderPage("/legendary-events/astarLysander")
-    await runReady()
+    renderPage("/legendary-events/astarLysander/progress")
+    await progressReady()
     expect(lanesOf("progress-lane")).toEqual(["alpha", "gamma"])
   })
 
@@ -649,7 +679,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       expect(selectedTab()).toHaveTextContent("Current run")
     })
 
-    it("adds no history entry when switching tabs", async () => {
+    it("adds a history entry per tab switch, so Back returns to the previous tab", async () => {
       renderPage("/legendary-events/astarLysander")
       await runReady()
 
@@ -659,7 +689,11 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
         fireEvent.click(screen.getByTestId("back"))
       })
 
-      expect(await screen.findByTestId("home")).toBeInTheDocument()
+      await waitFor(() =>
+        expect(screen.getByTestId("current-path")).toHaveTextContent(
+          "/legendary-events/astarLysander/teams"
+        )
+      )
     })
   })
 
@@ -686,13 +720,13 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     )
   })
 
-  it("jumps from a lane summary row to the run tab with that lane shown, at its grid heading", async () => {
+  it("jumps from a lane summary row to the Progress tab with that lane shown, at its grid heading", async () => {
     // The setup file stubs scrollIntoView on HTMLElement.prototype, which shadows Element's.
     const scrollIntoView = vi
       .spyOn(HTMLElement.prototype, "scrollIntoView")
       .mockImplementation(() => {})
-    renderPage("/legendary-events/astarLysander")
-    await runReady()
+    renderPage("/legendary-events/astarLysander/progress")
+    await progressReady()
     switchLane("beta")
     act(() => selectTab("overview"))
     await overviewReady()
@@ -703,7 +737,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     act(() => {
       fireEvent.click(betaRow)
     })
-    expect(selectedTab()).toHaveTextContent("Current run")
+    expect(selectedTab()).toHaveTextContent("Progress")
     expect(lanesOf("progress-lane")).toEqual(["alpha", "beta", "gamma"])
     // Earlier tests' open selects can still scroll their options, so only headings count here.
     const headings = scrollIntoView.mock.instances.filter(
@@ -718,7 +752,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
   it("keeps Only unlocked, Deduct scored points and the objective filter across lane selections, resetting them on leaving", async () => {
     renderPage("/legendary-events/astarLysander")
     await runReady()
-    act(() => selectTab("teams"))
+    act(() => selectTab("leaderboards"))
     await screen.findByTestId("legendary-event-overview-leaderboard")
     expect(lockedRows().length).toBeGreaterThan(0)
     expect(filterOption("Points", "Remaining")).toHaveAttribute(
@@ -755,7 +789,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       )
     )
     await overviewReady()
-    act(() => selectTab("teams"))
+    act(() => selectTab("leaderboards"))
     await screen.findByTestId("legendary-event-leaderboard")
     expect(filterOption("Units", "Unlocked")).toHaveAttribute(
       "aria-checked",
@@ -773,7 +807,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     giveCyrusUnlockGoal()
     renderPage("/legendary-events/astarLysander")
     await runReady()
-    act(() => selectTab("teams"))
+    act(() => selectTab("leaderboards"))
     await screen.findByTestId("legendary-event-overview-leaderboard")
     openFilters()
     const previewSwitch = screen.getByRole("switch", { name: "Goals preview" })
@@ -806,7 +840,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       )
     )
     await overviewReady()
-    act(() => selectTab("teams"))
+    act(() => selectTab("leaderboards"))
     await screen.findByTestId("legendary-event-overview-leaderboard")
     expect(filterSwitch("Goals preview")).toHaveAttribute(
       "aria-checked",
@@ -817,7 +851,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
   it("launches goal creation from a leaderboard row with the unit prefilled", async () => {
     renderPage("/legendary-events/astarLysander")
     await runReady()
-    act(() => selectTab("teams"))
+    act(() => selectTab("leaderboards"))
     await screen.findByTestId("legendary-event-overview-leaderboard")
     toggleOnlyUnlocked()
     showOnlyLane("alpha")
@@ -852,7 +886,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     it("opens the editor from the cross-lane leaderboard on the chosen lane", async () => {
       renderPage("/legendary-events/astarLysander")
       await runReady()
-      act(() => selectTab("teams"))
+      act(() => selectTab("leaderboards"))
       await screen.findByTestId("legendary-event-overview-leaderboard")
       await openDanteMenu()
       const items = await screen.findAllByTestId("leaderboard-add-to-team")
@@ -867,15 +901,16 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
         within(editor).getByRole("heading", { level: 2 })
       ).toHaveTextContent("Create team on Gamma")
       expect(editorMembers()).toEqual(["bloodDante"])
+      // The editor opens over the leaderboards, which stay where they were.
       expect(
-        screen.getByTestId("legendary-event-teams-tab")
+        screen.getByTestId("legendary-event-leaderboards-tab")
       ).toBeInTheDocument()
     })
 
     it("opens the editor from a lane leaderboard covering the unit's objectives", async () => {
       renderPage("/legendary-events/astarLysander")
       await runReady()
-      act(() => selectTab("teams"))
+      act(() => selectTab("leaderboards"))
       showOnlyLane("alpha")
       await screen.findByTestId("legendary-event-leaderboard")
       await openDanteMenu()
@@ -923,10 +958,10 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       '[data-testid="legendary-event-run-status"]',
       '[data-testid="legendary-event-board"]',
       '[data-testid="legendary-event-teams"]',
-      '[data-testid="legendary-event-overview-leaderboard"], [data-testid="legendary-event-leaderboard"]',
+      '[data-testid="legendary-event-progress-grid"]',
       '[data-testid="legendary-event-next-token"]',
       '[data-testid="legendary-event-run-inputs"]',
-      '[data-testid="legendary-event-progress-grid"]',
+      '[data-testid="legendary-event-overview-leaderboard"], [data-testid="legendary-event-leaderboard"]',
     ])
     // `before` resolves only once the step's section is in the document, which an `act` scope
     // would withhold until it resolves, so it runs as Joyride runs it: outside act.
@@ -941,7 +976,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     } finally {
       actGlobal.IS_REACT_ACT_ENVIRONMENT = actEnvironment
     }
-    expect(selectedTab()).toHaveTextContent("Current run")
+    expect(selectedTab()).toHaveTextContent("Leaderboards")
   })
 
   describe("run history", () => {
@@ -973,7 +1008,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       ["desktop", 1280],
       ["mobile", 390],
     ])(
-      "%s: the Last run card sits above the progress grid, the tour highlights it before the grid, and it is reported once",
+      "%s: the Last run card sits under the run status line, the tour highlights it last on the run tab, and it is reported once",
       async (_form, width) => {
         setViewportWidth(width)
         history.records = [lastRunRecord]
@@ -989,10 +1024,8 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
             lastRun
           )
         ).toBe(true)
-        // After a run it is what the tab is for (LE audit 4, A1).
-        expect(
-          follows(lastRun, screen.getByTestId("legendary-event-progress-grid"))
-        ).toBe(true)
+        // Synced progress has its own tab (feedback Dec 9).
+        expect(screen.queryByTestId("legendary-event-progress-grid")).toBeNull()
 
         const { desktop, mobile } = tour.steps as {
           desktop: { target: string }[]
@@ -1037,7 +1070,9 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       expect(
         screen.getByTestId("legendary-event-run-status-line")
       ).toBeInTheDocument()
-      expect(await runReady()).toHaveLength(3)
+      expect(
+        await screen.findByTestId("legendary-event-next-token")
+      ).toBeInTheDocument()
     })
 
     it("shows each lane team's last-run clear on its card", async () => {
@@ -1114,8 +1149,8 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
 
     it("shows Plan's Run forecast, then every lane's Upgrade impact, with no lane toggles and no Battles", async () => {
       planApi.teams = [deepTeam]
-      renderPage("/legendary-events/astarLysander")
-      await runReady()
+      renderPage("/legendary-events/astarLysander/progress")
+      await progressReady()
       showOnlyLane("beta")
 
       act(() => selectTab("plan"))
@@ -1137,7 +1172,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       expect(screen.queryByTestId("legendary-event-next-token")).toBeNull()
     })
 
-    it("orders the run tab (Next token with the tokens up next, the run status line, progress grid) and Plan (Run forecast, Token plan)", async () => {
+    it("orders the run tab (Next token with the tokens up next, the run status line) and Plan (Run forecast, Token plan)", async () => {
       const scrollIntoView = vi
         .spyOn(HTMLElement.prototype, "scrollIntoView")
         .mockImplementation(() => {})
@@ -1152,7 +1187,6 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       const order = [
         screen.getByTestId("legendary-event-next-token"),
         screen.getByTestId("legendary-event-run-status-line"),
-        screen.getByTestId("legendary-event-progress-grid"),
       ]
       for (const [index, element] of order.slice(1).entries()) {
         expect(follows(order[index]!, element)).toBe(true)
@@ -1291,15 +1325,15 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
   describe("desktop (1280px)", () => {
     it("renders a static strip, lane switches, the cross-lane table and the lane table", async () => {
       await seedProgress(lysanderProgress)
-      renderPage("/legendary-events/astarLysander")
-      await runReady()
+      renderPage("/legendary-events/astarLysander/progress")
+      await progressReady()
 
       expect(screen.getByTestId("legendary-event-tabs")).not.toHaveAttribute(
         "data-sticky"
       )
       expect(screen.getAllByTestId("progress-grid").length).toBeGreaterThan(0)
       expect(screen.queryByTestId("legendary-event-lane-picker")).toBeNull()
-      act(() => selectTab("teams"))
+      act(() => selectTab("leaderboards"))
       expect(await screen.findByTestId("cross-lane-table")).toBeInTheDocument()
       showOnlyLane("alpha")
       expect(await screen.findByTestId("leaderboard-table")).toBeInTheDocument()
@@ -1311,8 +1345,8 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
 
     it("renders the strip sticky under the header, one lane at a time, row cards and compact rows", async () => {
       await seedProgress(lysanderProgress)
-      renderPage("/legendary-events/astarLysander")
-      await runReady()
+      renderPage("/legendary-events/astarLysander/progress")
+      await progressReady()
 
       const strip = screen.getByTestId("legendary-event-tabs")
       expect(strip).toHaveAttribute("data-sticky", "true")
@@ -1321,9 +1355,10 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       expect(lanesOf("progress-lane")).toEqual(["alpha"])
       expect(screen.queryByTestId("legendary-event-lane-switches")).toBeNull()
 
-      act(() => selectTab("teams"))
+      act(() => selectTab("leaderboards"))
       expect(await screen.findByTestId("leaderboard-list")).toBeInTheDocument()
       expect(screen.queryByTestId("leaderboard-table")).toBeNull()
+      act(() => selectTab("teams"))
       expect(lanesOf("event-board-lane")).toEqual(["alpha"])
       // The lane picker sticks under the tab strip, so a lane can be switched far down the tab.
       expect(
@@ -1335,6 +1370,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       act(() => pickLane("beta"))
       expect(pickedLane()).toHaveTextContent("Beta")
       expect(lanesOf("event-board-lane")).toEqual(["beta"])
+      act(() => selectTab("leaderboards"))
       expect(lanesOf("leaderboard-lane")).toEqual(["beta"])
     })
   })

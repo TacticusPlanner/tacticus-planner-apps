@@ -9,11 +9,11 @@ import { HowToRead } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 import type { LanePotentialViewModel } from "../../model/legendary-event/lane-potential.view-model"
-import { RosterPotentialMap } from "./roster-potential-map"
+import { RosterPotentialLine } from "./roster-potential-map"
 
-/** A lane's overview figures, in its Event board column header: kill points per battle, the
- *  battle count and the roster potential map. The objectives and their points are the column's
- *  table headings. */
+/** A lane's overview figures, in its Teams board column header: kill points per battle, the
+ *  battle count and the roster potential line, which opens the potential map. The objectives and
+ *  their points are the column's table headings. */
 export function LaneOverviewFigures({
   laneId,
   lane,
@@ -65,7 +65,7 @@ export function LaneOverviewFigures({
           </span>
         )}
       </p>
-      <RosterPotentialMap isMobile={isMobile} lane={lane} view={potential} />
+      <RosterPotentialLine isMobile={isMobile} lane={lane} view={potential} />
     </div>
   )
 }

@@ -1,4 +1,3 @@
-import { useState } from "react"
 import type { i18n as I18n } from "i18next"
 import { beforeAll, describe, expect, it } from "vitest"
 
@@ -10,14 +9,11 @@ import { BattleMap } from "./battle-map"
 let i18n: I18n
 
 function Harness({ isMobile, mapId }: { isMobile: boolean; mapId: string }) {
-  const [open, setOpen] = useState(false)
   return (
     <BattleMap
       alt="Map of Alpha battle 1"
       isMobile={isMobile}
       mapId={mapId}
-      onOpenChange={setOpen}
-      open={open}
       spawnPointsSet={0}
     />
   )
@@ -43,24 +39,15 @@ describe("BattleMap", () => {
     expect(image).toHaveAttribute("loading", "lazy")
   })
 
-  it("keeps the map in a collapsed disclosure on mobile that stays open across battles", () => {
+  it("always shows the map on mobile, with no Map disclosure, across battles", () => {
     const { rerender } = renderMap(true, "LE1_26")
-    const toggle = screen.getByRole("button", { name: "Map" })
-    expect(toggle).toHaveAttribute("aria-expanded", "false")
-    expect(screen.queryByRole("img")).toBeNull()
-
-    fireEvent.click(toggle)
-    expect(toggle).toHaveAttribute("aria-expanded", "true")
+    expect(screen.queryByRole("button", { name: "Map" })).toBeNull()
     expect(screen.getByTestId("battle-map-image")).toHaveAttribute(
       "data-map",
       "LE1_26"
     )
 
     rerender(<Harness isMobile mapId="LE1_27" />)
-    expect(screen.getByRole("button", { name: "Map" })).toHaveAttribute(
-      "aria-expanded",
-      "true"
-    )
     expect(screen.getByTestId("battle-map-image")).toHaveAttribute(
       "data-map",
       "LE1_27"

@@ -12,11 +12,7 @@ import type {
   LegendaryEventLifecycle,
 } from "@/entities/legendary-event"
 import { RunInputsDrawer } from "@/features/legendary-event-plan"
-import {
-  formatEventCountdown,
-  formatRelativeTime,
-  numberFormat,
-} from "@/shared/lib"
+import { formatEventCountdown, numberFormat } from "@/shared/lib"
 import { IconLine, PageSection } from "@/shared/ui"
 
 import { EstimatesDisclaimer } from "./estimates-disclaimer"
@@ -38,7 +34,6 @@ export function RunStatusCard({
   runStatus,
   outlook,
   runInputs,
-  syncedAtMs,
   isMobile,
   onGoToRun,
   current,
@@ -49,8 +44,6 @@ export function RunStatusCard({
   runStatus: RunStatusViewModel
   outlook: RewardOutlookViewModel
   runInputs: RunInputsViewModel
-  /** `null` before the first sync; `undefined` while unknown, which hides the line. */
-  syncedAtMs: number | null | undefined
   isMobile: boolean
   /** Opens the run tab (the Overview copy of the card). */
   onGoToRun?: () => void
@@ -199,26 +192,6 @@ export function RunStatusCard({
               {body}
               <RewardOutlook outlook={outlook} />
             </>
-          )}
-          {syncedAtMs === undefined ? (
-            // The line's height while the sync time loads, so the card doesn't grow under the
-            // content below it when the time arrives (CLS audit 2026-11-15).
-            <p
-              aria-hidden="true"
-              className="h-4"
-              data-testid="run-status-synced-at-pending"
-            />
-          ) : (
-            <p
-              className="text-xs text-muted-foreground"
-              data-testid="run-status-synced-at"
-            >
-              {syncedAtMs === null
-                ? t("runStatus.neverSynced")
-                : t("runStatus.syncedAgo", {
-                    when: formatRelativeTime(syncedAtMs, i18n.language),
-                  })}
-            </p>
           )}
         </CardContent>
       </Card>

@@ -49,7 +49,6 @@
     "noMilestone": "No milestones left",
     "noEntry": "No synced progress for this event yet.",
     "syncedUnavailable": "Synced data unavailable",
-    "syncedAgo": "Synced {{when}}",
     "neverSynced": "Not synced yet",
     "goToCurrentRun": "Go to current run",
     "goToNextRun": "Go to next run",
@@ -67,9 +66,9 @@
       "end": "End of run {{run}}",
       "endNext": "End of next run",
       "gain": "+{{value}}",
-      "stepThisRun": "{{step}} at token {{token}} this run",
-      "then": "then {{step}}, {{shards}} shards short",
-      "later": "Next: {{step}} · {{shards}} shards short at the end of the run",
+      "stepThisRun": "<step/> at token {{token}} this run",
+      "then": "then <step/>, {{shards}} <shards/> short",
+      "later": "Next: <step/> · {{shards}} <shards/> short at the end of the run",
       "laterAt": "reached at token {{token}} (run {{run}})",
       "rows": {
         "points": "Points",
@@ -77,7 +76,6 @@
         "chests": "Chests",
         "shards": "Shards"
       },
-      "gainEarned": "· {{value}} earned",
       "tokensShort_one": "{{count}} token short this run",
       "tokensShort_other": "{{count}} tokens short this run",
       "coveredBy": {
@@ -85,9 +83,9 @@
         "bonusDelivery": "bonus delivery covers it",
         "both": "the daily ads and bonus delivery cover it"
       },
-      "laterTokens": "Next: {{step}} · {{short}}",
-      "shardsShortAtEnd": "{{shards}} shards short at the end of the run",
-      "thenTokens": "then {{step}}, {{short}} ({{shards}} shards)",
+      "laterTokens": "Next: <step/> · {{short}}",
+      "shardsShortAtEnd": "{{shards}} <shards/> short at the end of the run",
+      "thenTokens": "then <step/>, {{short}} ({{shards}} <shards/>)",
       "countsOn": {
         "ads_one": "counts on {{count}} ad token",
         "ads_other": "counts on {{count}} ad tokens",
@@ -95,14 +93,19 @@
         "both_one": "counts on {{count}} ad token and bonus delivery",
         "both_other": "counts on {{count}} ad tokens and bonus delivery"
       },
-      "currencyLeft": "{{value}} left",
       "noPlan": "No plan yet, so nothing is forecast for run {{run}}.",
-      "goalsNote_one": "Counts your synced roster: the goal in {{project}} adds more once done.",
-      "goalsNote_other": "Counts your synced roster: the {{count}} goals in {{project}} add more once done.",
       "openProject": "Open project",
-      "withGoals": "{{value}} once goals are done"
+      "ohSoClose": "Oh So Close: {{shards}} <shards/> for {{blackstone}} <blackstone/>",
+      "endInfo": {
+        "label": "About the end of run figures",
+        "currency": "<currency/> The run earns {{earned}}; {{left}} are left after opening the chests.",
+        "goals_one": "Counts your synced roster. With the goal in {{project}} done:",
+        "goals_other": "Counts your synced roster. With the {{count}} goals in {{project}} done:"
+      }
     },
-    "open": "Open run status"
+    "open": "Open run status",
+    "blackstone": "Blackstone",
+    "milestoneIcons": "Milestone {{milestone}} · {{points}} <points/> to go · +{{currency}} <currency/>"
   },
   "runInputs": {
     "button": "Inputs",
@@ -168,9 +171,9 @@
       "twoBlueStars": "Two blue stars"
     },
     "next": "{{shards}} / {{threshold}} shards to {{step}}",
-    "chests_one": "{{chests}} chest left · {{currency}} currency",
-    "chests_other": "{{chests}} chests left · {{currency}} currency",
-    "points": "{{points}} points to reach {{target}} · about {{battles}} battles per lane",
+    "chests_one": "{{chests}} <chests/> left · {{currency}} <currency/>",
+    "chests_other": "{{chests}} <chests/> left · {{currency}} <currency/>",
+    "points": "{{points}} <points/> to reach {{target}} · about {{battles}} battles per lane",
     "fullyAscended": "Every reward step reached",
     "ladderLeft_one": "{{chests}} chest left in this event · up to {{shards}} more shards",
     "ladderLeft_other": "{{chests}} chests left in this event · up to {{shards}} more shards",
@@ -191,7 +194,7 @@
       "noBonus": "No payout bonus on points milestones",
       "startedRuns": "Later runs add only the missions and bundle you plan for them; the current run's are already in your synced currency."
     },
-    "titleFor": "To reach {{step}}"
+    "titleFor": "To reach <step/>"
   },
   "lanes": {
     "alpha": "Alpha",
@@ -203,12 +206,14 @@
     "label": "Event sections",
     "overview": "Overview",
     "teams": "Teams",
+    "progress": "Progress",
     "plan": "Plan",
     "run": {
       "current": "Current run",
       "next": "Next run",
       "last": "Last run"
     },
+    "leaderboards": "Leaderboards",
     "laneLabel": "Lane",
     "lanesLabel": "Lanes"
   },
@@ -224,25 +229,31 @@
     "notOwned": "Not owned"
   },
   "eventBoard": {
-    "title": "Event board",
+    "title": "Teams",
     "noTeam": "No team",
     "cleared": "Cleared in {{cleared}} of {{total}} battles",
     "clearSelection": "Clear selection",
     "columnUnits_one": "{{count}} unit",
     "columnUnits_other": "{{count}} units",
     "noUnits": "No units",
-    "addTeam": "Start a team with this unit",
     "keysHint": "Use the arrow keys to move between units.",
     "locked": "Locked",
     "units": "Units",
-    "unitsNone": "Hidden",
+    "unitsNone": "Collapse",
     "unitsBest": "Best {{count}}",
-    "unitsAll": "All {{count}}",
+    "unitsAll": "Expand",
     "swipeHint_one": "Swipe sideways for the {{count}} objective",
     "swipeHint_other": "Swipe sideways for all {{count}} objectives",
     "howToRead": "How to read the board",
     "teamLine_one": "The dashed line under the best {{count}} unit marks a full team; the units below it are reserves.",
-    "teamLine_other": "The dashed line under the best {{count}} units marks a full team; the units below it are reserves."
+    "teamLine_other": "The dashed line under the best {{count}} units marks a full team; the units below it are reserves.",
+    "leaderboards": "Leaderboards",
+    "pickObjective": "Picks this column's objective",
+    "unpickObjectives": "Clears the picked objectives",
+    "hiddenUnits_one": "{{count}} more unit, show it",
+    "hiddenUnits_other": "{{count}} more units, show them",
+    "createTeam_one": "Team for {{count}} objective",
+    "createTeam_other": "Team for {{count}} objectives"
   },
   "laneSummary": {
     "title": "Lane summary",
@@ -289,9 +300,9 @@
     "objectiveRoster": {
       "label": "Your characters per objective",
       "none": "{{objective}}: none of your characters fit",
-      "some": "{{objective}}: {{count}} of your characters fit · strongest 7 average {{rank}}",
-      "popover_one": "{{count}} of your characters fits this objective. The chip's rank is the average of your strongest {{top}}: {{rank}}.",
-      "popover_other": "{{count}} of your characters fit this objective. The chip's rank is the average of your strongest {{top}}: {{rank}}.",
+      "some": "{{objective}}: {{count}} of your characters fit · strongest {{top}} average {{rank}}",
+      "popover_one": "{{count}} of your characters fits this objective. The chip's rank is the average of your strongest {{top}}: <rank/> {{rank}}.",
+      "popover_other": "{{count}} of your characters fit this objective. The chip's rank is the average of your strongest {{top}}: <rank/> {{rank}}.",
       "popoverNone": "None of your characters fit this objective yet.",
       "top_one": "Your strongest character for it",
       "top_other": "Your strongest {{count}} for it"
@@ -300,7 +311,7 @@
       "label": "How to read the teams overview",
       "teams": "Each lane's saved teams, and how many battles they still have points to earn in within their depths this run.",
       "strongestWeakest": "Strongest (↗) and weakest (↘) are the objectives your roster's best units clear for the most and the fewest battles. Build for the weakest.",
-      "objectives": "Each objective shows how many of your characters fit it, shaded by the average rank of the strongest seven."
+      "objectives": "Each objective shows how many of your characters fit it, shaded by the average rank of the strongest five. Tap it to see your strongest seven."
     }
   },
   "progressSummary": {
@@ -643,7 +654,7 @@
       "steps": {
         "tabs": {
           "title": "Event tabs",
-          "content": "Overview sums up the event. Teams lays out each lane's objectives, units and teams; Plan holds the run forecast, the token plan, upgrade impact and battles; the run tab (Current run while the event is on, otherwise Next or Last run) shows your next tokens and synced progress. The lane switches pick which lanes show, one at a time on a phone. On a phone the strip stays under the header while you scroll."
+          "content": "Overview sums up the event. Teams lays out each lane's objectives, units and teams; Progress shows your synced progress per battle; Plan holds the run forecast, the token plan, upgrade impact and battles; the run tab (Current run while the event is on, otherwise Next or Last run) shows your next tokens; Leaderboards ranks every unit that can play. The lane switches pick which lanes show, one at a time on a phone. On a phone the strip stays under the header while you scroll."
         },
         "nextToken": {
           "title": "Next token",
@@ -666,7 +677,7 @@
           "content": "Each lane's points earned against its maximum and how many battles you have fully cleared. Pick a lane to jump to its progress grid."
         },
         "eventBoard": {
-          "title": "Event board",
+          "title": "Teams",
           "content": "Each shown lane's objectives with the units that fit each, strongest first, and the lane's teams under them. Pick objectives to see the units that fit all of them, and pick a unit to start a team with it."
         },
         "eligibility": {

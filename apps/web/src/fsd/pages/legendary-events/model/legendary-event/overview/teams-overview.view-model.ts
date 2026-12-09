@@ -56,18 +56,23 @@ export interface ObjectiveRoster {
   index: number
   /** Owned characters the lane allows that satisfy the objective. */
   ownedCount: number
-  /** The rounded average rank of the strongest seven of them (by power, as the Event board lists
+  /** The rounded average rank of the strongest five of them (by power, as the Event board lists
    *  them); null when none is owned. */
   averageRank: Rank | null
+  /** How many characters the average counts: the strongest five, or fewer when fewer are owned. */
+  averagedCount: number
   /** The strongest seven owned characters that fit it (fewer when fewer are owned). */
   topUnits: EventUnitChipData[]
 }
 
-/** The Event board's default list length: the strongest seven units per objective. */
+/** The Event board's default list length: the strongest seven units per objective, listed in the
+ *  chip's popover. */
 const TOP_UNITS = 7
+/** The average rank counts the strongest five: a team's worth (feedback Dec 9). */
+const AVERAGED_UNITS = 5
 
-/** Each objective's owned count and the average rank of its strongest seven owned units, from the
- *  Event board's unit table (strongest owned first). */
+/** Each objective's owned count, the average rank of its strongest five owned units and its
+ *  strongest seven, from the Event board's unit table (strongest owned first). */
 export function objectiveRoster(
   columns: readonly {
     objectiveIndexes: readonly number[]
@@ -80,7 +85,8 @@ export function objectiveRoster(
       0,
       Math.min(TOP_UNITS, column.ownedCount)
     )
-    const ranks = topUnits.flatMap((unit) =>
+    const averaged = topUnits.slice(0, AVERAGED_UNITS)
+    const ranks = averaged.flatMap((unit) =>
       unit.rank === undefined ? [] : [rankIndex(unit.rank)]
     )
     return {
@@ -94,6 +100,7 @@ export function objectiveRoster(
                 ranks.reduce((sum, rank) => sum + rank, 0) / ranks.length
               )
             ),
+      averagedCount: averaged.length,
       topUnits,
     }
   })

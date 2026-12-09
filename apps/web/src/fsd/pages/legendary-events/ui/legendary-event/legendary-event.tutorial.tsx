@@ -52,13 +52,13 @@ function waitForElement(selector: string, timeoutMs: number): Promise<void> {
 
 /**
  * The event page tour (spec: the Events pages have Joyride tours), one tab at a time. Overview:
- * the tab strip, the lane summary and Run status (which closes the tab). Teams: the Event
- * board, the first shown lane's Teams section (with its Create team button) and the eligibility
- * leaderboard. Plan: the Token plan
- * header and Upgrade impact, both left out while the event has no teams (Plan is then one empty
- * state). The run tab: the Next token card (in whichever state it renders), the Inputs button of
- * its run status line (the same target on both forms), the progress grid (and its marks) and the
- * Last run card (only when it renders, so the tour never shows an empty step).
+ * the tab strip, the lane summary and Run status (which closes the tab). Teams: the board and the
+ * first shown lane's Teams section (with its Create team button). Progress: the progress grid (and
+ * its marks). Plan: the Token plan header and Upgrade impact, both left out while the event has no
+ * teams (Plan is then one empty state). The run tab: the Next token card (in whichever state it
+ * renders), the Inputs button of its run status line (the same target on both forms) and the Last
+ * run card (only when it renders, so the tour never shows an empty step). Leaderboards: the
+ * eligibility leaderboard.
  * Every step first opens its tab through `selectTab` (a no-op when it is already open), so
  * stepping back across tabs lands on the right one too. Desktop and mobile share the steps.
  */
@@ -104,7 +104,7 @@ export function useLegendaryEventTutorial(
       onTab("overview", "runStatus", "top"),
       onTab("teams", "eventBoard", "top"),
       onTab("teams", "teams", "top"),
-      onTab("teams", "eligibility", "top"),
+      onTab("progress", "progressGrid", "top"),
       ...(planEmpty
         ? []
         : [
@@ -113,9 +113,8 @@ export function useLegendaryEventTutorial(
           ]),
       onTab("run", "nextToken", "bottom"),
       onTab("run", "runInputs", "bottom"),
-      // Last run sits above Synced progress (LE audit 4, A1).
       ...(hasLastRun ? [onTab("run", "lastRun", "top")] : []),
-      onTab("run", "progressGrid", "top"),
+      onTab("leaderboards", "eligibility", "top"),
     ]
     return { desktop: steps, mobile: steps }
   }, [hasLastRun, planEmpty, selectTab, t])

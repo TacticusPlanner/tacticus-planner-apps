@@ -197,3 +197,14 @@ export function toggleVisibleLane(
 export function isVisibleLanesValue(value: unknown): value is string {
   return typeof value === "string" && parseVisibleLanes(value).length > 0
 }
+
+/** The factions of the units a lane allows (its `availableUnitIds`), for the allowed factions chip. */
+export function laneAllowedFactions(
+  lane: Pick<LegendaryEventLane, "availableUnitIds">,
+  units: readonly Pick<LegendaryEventUnit, "id" | "faction">[]
+): ReadonlySet<string> {
+  const allowed = new Set(lane.availableUnitIds)
+  return new Set(
+    units.filter((unit) => allowed.has(unit.id)).map((unit) => unit.faction)
+  )
+}

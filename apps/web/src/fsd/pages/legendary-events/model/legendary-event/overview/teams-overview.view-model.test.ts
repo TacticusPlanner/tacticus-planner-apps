@@ -147,12 +147,12 @@ const owned = (unitId: string, rank: "Gold1" | "Diamond1" | "Silver1") => ({
 const locked = (unitId: string) => ({ unitId, owned: false })
 
 describe("objectiveRoster", () => {
-  it("counts owned units and averages the strongest seven's ranks", () => {
+  it("counts owned units, averages the strongest five's ranks and lists seven", () => {
     const result = objectiveRoster([
       {
         objectiveIndexes: [0],
         ownedCount: 9,
-        // Seven counted: Diamond1 (15) x3, Gold1 (12) x4 -> 13.29 -> Gold2; the last two are not.
+        // Five averaged: Diamond1 (15) x3, Gold1 (12) x2 -> 13.8 -> Gold3; seven listed.
         units: [
           ...Array.from({ length: 3 }, (_, i) => owned(`d${i}`, "Diamond1")),
           ...Array.from({ length: 4 }, (_, i) => owned(`g${i}`, "Gold1")),
@@ -176,10 +176,17 @@ describe("objectiveRoster", () => {
       {
         index: 0,
         ownedCount: 9,
-        averageRank: "Gold2",
+        averageRank: "Gold3",
+        averagedCount: 5,
         top: ["d0", "d1", "d2", "g0", "g1", "g2", "g3"],
       },
-      { index: 1, ownedCount: 0, averageRank: null, top: [] },
+      {
+        index: 1,
+        ownedCount: 0,
+        averageRank: null,
+        averagedCount: 0,
+        top: [],
+      },
     ])
   })
 })

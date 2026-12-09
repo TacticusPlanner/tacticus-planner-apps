@@ -1,5 +1,5 @@
-import { useMemo } from "react"
-import { useTranslation } from "react-i18next"
+import { Suspense, useMemo } from "react"
+import { Trans, useTranslation } from "react-i18next"
 import { ChevronRight, Equal, TrendingDown, TrendingUp } from "lucide-react"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { Pressable } from "@workspace/ui/components/pressable"
@@ -264,8 +264,8 @@ function ObjectiveReachLine({
 /** One column per lane objective, laid out as the lane summary's objectives line so the columns
  *  line up: the objective's icon, and in place of the bar a chip with how many of the roster's
  *  characters fit it,
- *  shaded by and showing the average rank of the strongest seven. Each opens a popover that
- *  explains the chip and lists those seven (feedback Dec 9). */
+ *  shaded by and showing the average rank of the strongest five. Each opens a popover that
+ *  explains the chip and lists the strongest seven (feedback Dec 9). */
 function ObjectiveRosterLine({
   objectives,
   roster,
@@ -315,6 +315,7 @@ function ObjectiveRosterChip({
       : t("teamsOverview.objectiveRoster.some", {
           objective: label,
           count: entry.ownedCount,
+          top: entry.averagedCount,
           rank,
         })
   return (
@@ -322,7 +323,7 @@ function ObjectiveRosterChip({
       <PopoverTrigger asChild>
         <Pressable
           aria-label={text}
-          className="pointer-events-auto flex w-full min-w-0 flex-col items-center gap-1 rounded-md text-xs"
+          className="pointer-events-auto flex w-full min-w-0 flex-col items-center gap-1 rounded-md text-sm"
           data-objective={entry.index}
           data-rank={entry.averageRank ?? undefined}
           data-testid="teams-overview-objective"
@@ -330,13 +331,13 @@ function ObjectiveRosterChip({
           <ObjectiveIcon icon={icon} />
           <span
             aria-hidden="true"
-            className="flex w-full min-w-0 items-center justify-center gap-0.5 rounded-md border px-1 text-foreground tabular-nums"
+            className="flex w-full min-w-0 items-center justify-center gap-1 rounded-md border px-1 py-0.5 font-medium text-foreground tabular-nums"
             style={chipRankTone(entry.averageRank ?? undefined)}
           >
             {entry.averageRank === null ? null : (
               <EntityIcon
                 alt=""
-                size="icon-sm"
+                size="icon"
                 src={rankIcon(entry.averageRank)}
               />
             )}
@@ -353,13 +354,27 @@ function ObjectiveRosterChip({
           {label}
         </PopoverTitle>
         <p className="text-muted-foreground">
-          {rank === undefined
-            ? t("teamsOverview.objectiveRoster.popoverNone")
-            : t("teamsOverview.objectiveRoster.popover", {
-                count: entry.ownedCount,
-                top: entry.topUnits.length,
-                rank,
-              })}
+          {entry.averageRank === null ? (
+            t("teamsOverview.objectiveRoster.popoverNone")
+          ) : (
+            // The average rank as its icon beside its name (feedback Dec 9).
+            <Trans
+              components={{
+                rank: (
+                  <EntityIcon
+                    alt=""
+                    className="inline-block align-text-bottom"
+                    size="icon"
+                    src={rankIcon(entry.averageRank)}
+                  />
+                ),
+              }}
+              count={entry.ownedCount}
+              i18nKey="teamsOverview.objectiveRoster.popover"
+              ns="legendaryEvents"
+              values={{ top: entry.averagedCount, rank }}
+            />
+          )}
         </p>
         {entry.topUnits.length > 0 ? (
           // The Teams table's unit chips, one per row (feedback Dec 9).
@@ -370,11 +385,21 @@ function ObjectiveRosterChip({
             className="@container grid gap-1"
             data-testid="teams-overview-objective-top"
           >
-            {entry.topUnits.map((unit) => (
-              <li key={unit.unitId}>
-                <EventUnitChip fill unit={unit} />
-              </li>
-            ))}
+            {/* The chips read unit names from a namespace the Overview hasn't loaded: suspend here,
+                not the whole page (feedback Dec 9: the first open reloaded the page). */}
+            <Suspense
+              fallback={entry.topUnits.map((unit) => (
+                <li key={unit.unitId}>
+                  <Skeleton className="h-11 w-full rounded-md" />
+                </li>
+              ))}
+            >
+              {entry.topUnits.map((unit) => (
+                <li key={unit.unitId}>
+                  <EventUnitChip fill unit={unit} />
+                </li>
+              ))}
+            </Suspense>
           </ul>
         ) : null}
       </PopoverContent>

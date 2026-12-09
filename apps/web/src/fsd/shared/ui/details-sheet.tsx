@@ -89,11 +89,14 @@ export function DetailsOverlay({
   size = "default",
   tooltip,
   trigger,
+  focusContentOnOpen = false,
   ...props
 }: DetailsProps & {
   trigger: ReactElement
   size?: "default" | "card"
   tooltip?: ReactNode
+  /** Focus the popover itself on open, not its first control (whose tooltip would cover the title). */
+  focusContentOnOpen?: boolean
 }) {
   const isMobile = useIsMobile()
   const titleId = useId()
@@ -123,6 +126,15 @@ export function DetailsOverlay({
           size === "card" ? "w-80" : "w-72"
         )}
         data-testid={testId}
+        onOpenAutoFocus={
+          focusContentOnOpen
+            ? (event) => {
+                event.preventDefault()
+                if (event.currentTarget instanceof HTMLElement)
+                  event.currentTarget.focus()
+              }
+            : undefined
+        }
       >
         <PopoverHeader>
           <PopoverTitle id={titleId}>{title}</PopoverTitle>

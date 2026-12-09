@@ -253,6 +253,7 @@ export {
   questEventPointsIcon,
   heroReleaseEventResourceIcon,
   heroReleaseCurrencyIcon,
+  legendaryEventCurrencyIcon,
   heroReleaseChestIcon,
   chestIcon,
   guildRaidChestTier,

@@ -164,7 +164,18 @@ describe("EventBoard", () => {
     }
     expect(
       within(lane("alpha")).getByTestId("legendary-event-lane-label")
-    ).toHaveTextContent("Alpha · No Xenos")
+    ).toHaveTextContent(/^Alpha$/)
+    // Without the units to name the factions, the rule stays as text.
+    expect(lane("alpha")).toHaveTextContent("No Xenos")
+  })
+
+  it("names a lane's allowed factions with the shared chip, its rule in the hint", () => {
+    renderBoard(withUnits, undefined, ["alpha"])
+    const allowed = within(lane("alpha")).getByTestId(
+      "event-board-lane-allowed"
+    )
+    expect(allowed).toHaveAccessibleName(/^Allowed factions: .+\. No Xenos$/)
+    expect(allowed).not.toHaveAccessibleName(/Necrons|Tyranids|Orks|Tau/)
   })
 
   it("keeps the sticky heading row as wide as the columns so it scrolls sideways with them", () => {
@@ -178,7 +189,7 @@ describe("EventBoard", () => {
     expect(table).toHaveClass("overflow-x-auto", "md:overflow-y-auto")
     expect(content).toHaveClass("w-full")
     const columnCount = lysanderEvent.alpha.unitsRestrictions.length
-    expect(content.style.minWidth).toContain(`${columnCount * 5.9}rem`)
+    expect(content.style.minWidth).toContain(`${columnCount * 8}rem`)
     const heading = within(content).getByRole("group", { name: "Objectives" })
     expect(heading).toHaveClass("sticky")
     expect(content).toContainElement(
@@ -214,13 +225,14 @@ describe("EventBoard", () => {
     ).toBe(false)
   })
 
-  it("lists each objective's units and starts a team from one", () => {
+  it("lists each objective's units; a unit picks its column's objective", () => {
     const { onAddTeam } = renderBoard(withUnits)
     const alpha = within(lane("alpha"))
     const columns = alpha.getAllByTestId("event-board-column")
     expect(columns).toHaveLength(lysanderEvent.alpha.unitsRestrictions.length)
+    expect(alpha.queryByTestId("event-board-create-team")).toBeNull()
     const [firstUnit] = within(columns[0]!).getAllByTestId(
-      "event-board-add-team"
+      "event-board-unit-button"
     )
     fireEvent.click(firstUnit!)
     const firstIndex = Math.min(
@@ -228,14 +240,19 @@ describe("EventBoard", () => {
         (objective) => objective.index
       )
     )
-    const firstUnitId = within(firstUnit!)
-      .getByTestId("event-board-unit")
-      .getAttribute("data-unit-id")
-    expect(onAddTeam).toHaveBeenCalledExactlyOnceWith(
-      "alpha",
-      [firstIndex],
-      firstUnitId
-    )
+    expect(onAddTeam).not.toHaveBeenCalled()
+    const [heading] = alpha.getAllByTestId("event-board-objective")
+    expect(heading).toHaveAttribute("aria-checked", "true")
+
+    fireEvent.click(alpha.getByTestId("event-board-create-team"))
+    expect(onAddTeam).toHaveBeenCalledExactlyOnceWith("alpha", [firstIndex])
+
+    // A unit in the picked column clears the pick.
+    const [pickedUnit] = within(
+      alpha.getAllByTestId("event-board-column")[0]!
+    ).getAllByTestId("event-board-unit-button")
+    fireEvent.click(pickedUnit!)
+    expect(alpha.queryByTestId("event-board-create-team")).toBeNull()
   })
 
   it("makes each unit table one Tab stop and moves between its units with the arrow keys", () => {
@@ -243,7 +260,7 @@ describe("EventBoard", () => {
     const alpha = within(lane("alpha"))
     const columns = alpha.getAllByTestId("event-board-column")
     const cells = columns.map((column) =>
-      within(column).queryAllByTestId("event-board-add-team")
+      within(column).queryAllByTestId("event-board-unit-button")
     )
     const all = cells.flat()
     expect(all.filter((cell) => cell.tabIndex === 0)).toEqual([cells[0]![0]])
@@ -294,8 +311,14 @@ describe("EventBoard", () => {
     )
 
     const alpha = within(lane("alpha"))
-    const showAll = alpha.getByRole("radio", { name: /^All / })
-    expect(showAll).toHaveTextContent(`All ${Math.max(...totals)}`)
+    // The 8th row counts what each column leaves hidden.
+    const hidden = alpha
+      .getAllByTestId("event-board-hidden-count")
+      .map((cell) => cell.textContent)
+    expect(hidden).toEqual(
+      totals.filter((total) => total > 7).map((total) => `+${total - 7}`)
+    )
+    const showAll = alpha.getByRole("radio", { name: "Expand" })
     expect(alpha.getByRole("radio", { name: "Best 7" })).toBeChecked()
     fireEvent.click(showAll)
     const expanded = shown()
@@ -305,9 +328,12 @@ describe("EventBoard", () => {
       expect(units.slice(0, collapsed[index]!.length)).toEqual(collapsed[index])
     })
     expect(showAll).toBeChecked()
+    expect(alpha.queryByTestId("event-board-hidden-row")).toBeNull()
 
     fireEvent.click(alpha.getByRole("radio", { name: "Best 7" }))
     expect(shown()).toEqual(collapsed)
+    fireEvent.click(alpha.getAllByTestId("event-board-hidden-count")[0]!)
+    expect(showAll).toBeChecked()
   })
 
   describe("collapsing unit lists", () => {
@@ -323,14 +349,14 @@ describe("EventBoard", () => {
       const alpha = within(lane("alpha"))
       const objectives = alpha.getAllByTestId("event-board-objective").length
 
-      fireEvent.click(alpha.getByRole("radio", { name: "Hidden" }))
+      fireEvent.click(alpha.getByRole("radio", { name: "Collapse" }))
       expect(units("alpha")).toBe(0)
       expect(units("beta")).toBeGreaterThan(0)
       expect(alpha.getAllByTestId("event-board-objective")).toHaveLength(
         objectives
       )
       expect(alpha.getByTestId("lane-teams")).toBeInTheDocument()
-      expect(alpha.getByRole("radio", { name: "Hidden" })).toBeChecked()
+      expect(alpha.getByRole("radio", { name: "Collapse" })).toBeChecked()
 
       fireEvent.click(alpha.getByRole("radio", { name: "Best 7" }))
       expect(units("alpha")).toBeGreaterThan(0)
@@ -348,7 +374,7 @@ describe("EventBoard", () => {
       reset()
       renderBoard(withUnits)
       const alpha = within(lane("alpha"))
-      fireEvent.click(alpha.getByRole("radio", { name: "Hidden" }))
+      fireEvent.click(alpha.getByRole("radio", { name: "Collapse" }))
 
       const [objective] = alpha.getAllByTestId("event-board-objective")
       if (!objective) throw new Error("no objective")

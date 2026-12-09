@@ -218,7 +218,7 @@ type LegendaryEventPlanWizardStepEvent = {
 type LegendaryEventTabViewedEvent = {
   type: "legendary_event_tab_viewed"
   eventId: string
-  tab: "overview" | "teams" | "plan" | "run"
+  tab: "overview" | "teams" | "progress" | "plan" | "run" | "leaderboards"
   /** Whether the tab was the page's default rather than picked. */
   isDefault: boolean
 }

@@ -112,9 +112,11 @@ describe("useLegendaryEventTutorial", () => {
     expect(opened).toEqual(
       [
         ...Array.from({ length: 3 }, () => "overview"),
-        ...Array.from({ length: 3 }, () => "teams"),
+        ...Array.from({ length: 2 }, () => "teams"),
+        "progress",
         ...Array.from({ length: 2 }, () => "plan"),
-        ...Array.from({ length: 3 }, () => "run"),
+        ...Array.from({ length: 2 }, () => "run"),
+        "leaderboards",
       ].map((tab) => [tab])
     )
     document.body.replaceChildren()
