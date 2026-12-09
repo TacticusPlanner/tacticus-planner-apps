@@ -29,15 +29,15 @@ describe("prepDeadline", () => {
   })
 })
 
-describe("existingRankGoal", () => {
-  const goal = (entityId: string, goalType: string, end: number) =>
-    ({
-      goalId: `${entityId}-${goalType}-${end}`,
-      entityId,
-      goalType,
-      config: { rank: { end } },
-    }) as unknown as GoalDetail
+const goal = (entityId: string, goalType: string, end: number) =>
+  ({
+    goalId: `${entityId}-${goalType}-${end}`,
+    entityId,
+    goalType,
+    config: { rank: { end } },
+  }) as unknown as GoalDetail
 
+describe("existingRankGoal", () => {
   it("finds the unit's Rank goal that reaches the rank-up's rank", () => {
     const goals = [
       goal("ultraCalgar", "Ascension", 99),
