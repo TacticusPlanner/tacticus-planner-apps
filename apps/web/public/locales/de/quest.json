@@ -17,14 +17,18 @@
     "owned": "Im Besitz · {{shards}} Splitter",
     "notOwned": "Nicht im Besitz · {{shards}} Splitter",
     "noPlayerData": "Synchronisiere dein Konto, um deine Splitter zu sehen",
-    "allowed": "Erlaubte Fraktionen",
     "enemies": "Gegnerische Fraktionen",
-    "rule": "{{hero}} muss in jedem Kampf eingesetzt werden und spielt mit der Seltenheitsgrenze der Stufe, mit +20 % Gesundheit, Rüstung und Schaden."
+    "enemiesShort": "Gegner",
+    "rule": "{{hero}} muss in jedem Kampf eingesetzt werden und spielt mit der Seltenheitsgrenze der Stufe, mit +20 % Gesundheit, Rüstung und Schaden.",
+    "ruleLabel": "Aufstellungsregel"
   },
   "picker": {
     "label": "Quest",
     "back": "Zurück zur aktuellen Quest",
-    "browsing": "Du siehst eine vergangene oder künftige Quest: nur lesbar."
+    "browsing": "Du siehst eine vergangene oder künftige Quest: nur lesbar.",
+    "live": "Live",
+    "next": "Nächste",
+    "notAnnounced": "Die nächste Quest ist noch nicht angekündigt. Die letzte Quest wird schreibgeschützt angezeigt."
   },
   "battles": {
     "title": "Kämpfe",
@@ -32,14 +36,20 @@
     "error": "Die Questkämpfe konnten nicht geladen werden.",
     "noData": "Für diese Quest gibt es noch keine Kampfdaten",
     "battle": "Kampf {{number}}",
-    "slots_one": "{{count}} Einheit",
-    "slots_other": "{{count}} Einheiten",
+    "slots_one": "{{count}} Einheit im Einsatz",
+    "slots_other": "{{count}} Einheiten im Einsatz",
     "points": "{{points}} / {{max}}",
     "perfect": "Perfekt",
     "tierPoints": "{{points}} / {{max}}",
-    "show": "Kampf {{number}} anzeigen",
-    "dropOdds": "Lässt {{name}} fallen, {{numerator}} zu {{denominator}}",
-    "hint": "Tippe auf eine Schlacht für Team, Gegner und Beute."
+    "dropOdds": "Droppt {{name}}: {{percent}} pro Sieg",
+    "hint": "Tippe auf eine Schlacht für Team, Gegner und Beute.",
+    "tierPerfect": "Alle perfekt",
+    "toImprove_one": "{{formatted}} zu verbessern",
+    "toImprove_other": "{{formatted}} zu verbessern",
+    "enemies_one": "{{count}} Gegner",
+    "enemies_other": "{{count}} Gegner",
+    "moreEnemies_one": "+{{formatted}} weiterer",
+    "moreEnemies_other": "+{{formatted}} weitere"
   },
   "entry": {
     "title": "Dein bester Versuch",
@@ -51,7 +61,8 @@
     "lightningIncrease": "Mehr Blitzsieg-Punkte",
     "fullHp": "Volle LP",
     "objectives": "Bonusziele",
-    "notWon": "Ohne Medaille gilt der Kampf als nicht gewonnen: er zählt 0."
+    "notWon": "Ohne Medaille gilt der Kampf als nicht gewonnen: er zählt 0.",
+    "opens": "Punkte können ab Questbeginn eingetragen werden: {{when}}."
   },
   "summary": {
     "title": "Punkte",
@@ -95,16 +106,17 @@
     "pickups": "Aufsammelbares auf der Karte",
     "npcsError": "Gegnerdetails konnten nicht geladen werden.",
     "drop": "Beute",
-    "odds": "{{numerator}} zu {{denominator}} ({{percent}})",
+    "odds": "{{percent}} pro Sieg",
     "jar": "Questbeute nutzt das Krugsystem: Die Chance gilt je gewonnenem Versuch und ist keine Garantie.",
     "have": "Vorhanden {{have}} / benötigt {{need}}",
     "noGoal": "Kein Ziel braucht das",
     "needError": "Dein Zielbedarf für diese Beute konnte nicht gelesen werden.",
     "neededBy": "Benötigt von",
-    "capLabel": "{{rarity}}-Grenze: bis",
-    "capAbility": "Fähigkeitsstufe {{level}}",
-    "capItem": "Gegenstandsstufe {{level}}",
-    "jarSummary": "Zur Chance"
+    "capLabel": "{{rarity}}-Obergrenze:",
+    "capAbility": "Fähigkeiten {{level}}",
+    "capItem": "Gegenstände {{level}}",
+    "jarSummary": "Zur Chance",
+    "description": "Aufstellungsregeln, dein bester Versuch, das vorgeschlagene Team, das Spielfeld, die Gegner und der Drop."
   },
   "rewards": {
     "title": "Belohnungen",
@@ -142,12 +154,15 @@
     "openGoal": "Ziel öffnen",
     "left": {
       "title": "Noch zu verdienen",
-      "medals": "Verbleibende Medaillen",
-      "shards": "Verbleibende {{hero}}-Splitter",
       "crates_one": "{{count}} Kiste übrig",
       "crates_other": "{{count}} Kisten übrig",
-      "none": "Alle einmaligen Belohnungen sind verdient."
-    }
+      "none": "Alle einmaligen Belohnungen sind verdient.",
+      "medalsCount_one": "{{formatted}} Medaille übrig",
+      "medalsCount_other": "{{formatted}} Medaillen übrig",
+      "shardsCount_one": "{{formatted}} {{hero}}-Splitter übrig",
+      "shardsCount_other": "{{formatted}} {{hero}}-Splitter übrig"
+    },
+    "rewardLabel": "{{name}} {{amount}}"
   },
   "tokens": {
     "title": "Versuche",
@@ -157,7 +172,7 @@
     "clear": "Marken löschen",
     "asOf": "{{count}} Marken, Stand {{time}}",
     "attempts": "{{attempts}} Versuche für {{battles}} verbesserbare Kämpfe",
-    "assumed": "wenn dein Vorrat jetzt voll ist",
+    "assumed": "angenommen, dein Speicher ist jetzt voll; trage deine Tokens für eine genaue Zahl ein",
     "spare_one": "{{count}} Versuch übrig",
     "spare_other": "{{count}} Versuche übrig",
     "short_one": "{{count}} Versuch zu wenig",
@@ -166,7 +181,9 @@
     "bankFull": "Vorrat voll um {{time}}; spiel vorher, damit keine Regeneration verloren geht",
     "tip": "Melde dich mindestens alle 12 Stunden an, damit Marken weiter regenerieren",
     "closed": "Die Kämpfe sind vorbei",
-    "preview": "Du bekommst etwa {{attempts}} Versuche"
+    "preview": "Du bekommst etwa {{attempts}} Versuche",
+    "max": "Max. {{max}}",
+    "bankFullNow": "Speicher voll: Es regenerieren keine Tokens. Spiele einen Kampf, um sie neu zu starten."
   },
   "team": {
     "title": "Teamvorschlag",
@@ -212,7 +229,8 @@
       "close": "Knapp",
       "fails": "Nicht schaffbar",
       "unknown": "Keine Schätzung",
-      "pending": "Schätzung lädt"
+      "pending": "Schätzung lädt",
+      "easy": "Klarer Sieg"
     },
     "first": "Mit Zielen: {{result}} · Team {{power}} gegen {{required}} benötigt",
     "margin": "{{margin}} Vorsprung",
@@ -223,8 +241,9 @@
     "givenUpNoUnit": "verzichtet auf {{objective}}",
     "short": "{{percent}} zu schwach",
     "capGain": "{{name}}: +{{gain}} Stärke am Limit",
-    "projected": "Prognose: {{total}} / {{max}} · {{opened}} von {{count}} Kisten (grobe Schätzung)",
-    "projectedShards": "Prognose: {{shards}} Splitter (grobe Schätzung)"
+    "projected": "Prognose bei Wiederholung: {{total}} / {{max}} · {{opened}} von {{count}} Kisten (grobe Schätzung)",
+    "projectedShards": "Prognose: {{shards}} Splitter (grobe Schätzung)",
+    "secondClearsEasily": "Ohne Ziele: klarer Sieg für {{points}} statt {{instead}}"
   },
   "goalDrops": {
     "title": "Beute für deine Ziele",
@@ -233,5 +252,10 @@
     "battles": "Schlachten",
     "showAll": "Alle {{count}} anzeigen",
     "showFewer": "Weniger anzeigen"
+  },
+  "nav": {
+    "previous": "Zurück",
+    "next": "Weiter",
+    "position": "{{index}} von {{count}}"
   }
 }

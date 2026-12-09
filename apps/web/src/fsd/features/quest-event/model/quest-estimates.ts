@@ -200,38 +200,61 @@ export type QuestProjection = {
 }
 
 /**
- * The projected quest (design D4): entered scores for battles with a medal, else the first estimate
- * when it clears, else the second, else nothing; scored by `scoreQuest`, so the rewards read it
- * unchanged. Never stored.
+ * The projected quest (design D4): for each battle the better of its entered score and its estimate
+ * (the first estimate when it clears, else the second), else nothing; scored by `scoreQuest`, so the
+ * rewards read it unchanged. With `replays` false (the battles are closed) an entered score with a
+ * medal is final. Logging a partial score while attempts remain no longer lowers the projection
+ * (Quest audit S1). Never stored.
  */
+/** A full clear (3 medals, full Lightning Victory) with the objectives of the estimate's first
+ *  clearing team, else null. */
+function estimatedEntry(
+  estimate: QuestBattleEstimate | undefined,
+  scoring: QuestScoring
+): QuestBattleEntry | null {
+  if (estimate?.kind !== "ready") return null
+  const clear = estimate.first.clears
+    ? estimate.first
+    : estimate.second?.clears
+      ? estimate.second
+      : null
+  return clear
+    ? {
+        medals: MAX_MEDALS,
+        lightning: scoring.maxPointsForLightningVictory,
+        objectives: clear.objectives,
+      }
+    : null
+}
+
 export function projectQuest(
   battles: readonly QuestBattle[],
   entries: Readonly<Record<number, QuestBattleEntry | undefined>>,
   estimates: ReadonlyMap<number, QuestBattleEstimate>,
   crates: readonly { number: number; points: number }[],
-  scoring: QuestScoring
+  scoring: QuestScoring,
+  replays = true
 ): QuestProjection {
   const projected: Record<number, QuestBattleEntry> = {}
+  const pointsOf = (battle: QuestBattle, entry: QuestBattleEntry) =>
+    scoreQuest([battle], { [battle.number]: entry }, [], scoring).total
   const battleMedals = battles.map((battle) => {
     const entry = entries[battle.number]
-    if (entry && entry.medals > 0) {
-      projected[battle.number] = entry
-      return Math.min(entry.medals, MAX_MEDALS)
+    const entered = entry && entry.medals > 0 ? entry : null
+    if (entered && !replays) {
+      projected[battle.number] = entered
+      return Math.min(entered.medals, MAX_MEDALS)
     }
-    const estimate = estimates.get(battle.number)
-    if (estimate?.kind !== "ready") return 0
-    const clear = estimate.first.clears
-      ? estimate.first
-      : estimate.second?.clears
-        ? estimate.second
-        : null
-    if (!clear) return 0
-    projected[battle.number] = {
-      medals: MAX_MEDALS,
-      lightning: scoring.maxPointsForLightningVictory,
-      objectives: clear.objectives,
-    }
-    return MAX_MEDALS
+    const estimated = estimatedEntry(estimates.get(battle.number), scoring)
+    const best =
+      entered && estimated
+        ? pointsOf(battle, entered) >= pointsOf(battle, estimated)
+          ? entered
+          : estimated
+        : (entered ?? estimated)
+    if (!best) return 0
+    projected[battle.number] = best
+    return Math.min(best.medals, MAX_MEDALS)
   })
   const medals = battleMedals.reduce((sum, count) => sum + count, 0)
   return {
@@ -271,4 +294,21 @@ export function calibrateQuestPowerRatio(
   const low = required(best[0], "the lowest best ratio")
   const high = required(best.at(-1), "the highest best ratio")
   return (low + high) / 2
+}
+
+/** A margin at or above this reads "clears easily" (audit E1). */
+const EASY_MARGIN = 1
+
+/** Whether a team clears with room to spare (margin at least 100%). */
+export function clearsEasily(team: { clears: boolean; margin: number }) {
+  return team.clears && team.margin >= EASY_MARGIN
+}
+
+/** A team's verdict against a battle: fails, close (marginal), clears easily, or clears. */
+export function estimateVerdict(
+  team: Pick<QuestTeamEstimate, "clears" | "margin" | "marginal">
+): "fails" | "close" | "easy" | "clears" {
+  if (!team.clears) return "fails"
+  if (team.marginal) return "close"
+  return clearsEasily(team) ? "easy" : "clears"
 }

@@ -41,8 +41,11 @@ describe("objectiveIcon", () => {
     expect(objectiveIcon({ type: "DoNoHealOrRepair" })).toContain("healer")
   })
 
-  it("has no icon for objectives without a subject or with an unknown type", () => {
-    expect(objectiveIcon({ type: "NoDamageTakenByAnyHero" })).toBeUndefined()
+  it("draws no damage taken as the damage stat with the red X", () => {
+    expect(badgeOf({ type: "NoDamageTakenByAnyHero" })).toBe("not")
+  })
+
+  it("has no icon for objectives without a target or with an unknown type", () => {
     expect(objectiveIcon({ type: "NotTrait", target: null })).toBeUndefined()
     expect(objectiveIcon({ type: "Acing" })).toBeUndefined()
   })

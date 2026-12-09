@@ -15,6 +15,7 @@ export function useHomePageTutorial() {
       key:
         | "rightNow"
         | "raids"
+        | "legendaryEvent"
         | "upcoming"
         | "projects"
         | "navigation"
@@ -27,6 +28,7 @@ export function useHomePageTutorial() {
     const shared: Step[] = [
       createStep('[data-testid="home-right-now"]', "rightNow"),
       createStep('[data-testid="home-raids-widget"]', "raids"),
+      createStep('[data-testid="home-legendary-event"]', "legendaryEvent"),
       createStep('[data-testid="home-events-widget"]', "upcoming"),
       createStep('[data-testid="home-projects-widget"]', "projects"),
       createStep('[data-testid="events-calendar-navigation"]', "navigation"),

@@ -13,6 +13,8 @@ import { toById, useCatalogDataset } from "@/shared/local-data"
 
 import { selectQuestInstance } from "./quest-instance"
 import type { QuestInstance } from "./quest-instance"
+import { lastQuestHero, questSchedule } from "./quest-schedule"
+import type { QuestScheduleEntry } from "./quest-schedule"
 
 /** A quest lasts 3 days plus a 1-day claim window; reading a week back finds one still claimable. */
 const LOOKBACK_DAYS = 7
@@ -26,6 +28,11 @@ export type QuestInstanceState =
       instance: QuestInstance<EventsCalendarStorageModel> | null
       /** The instant the selection was made at, for countdowns (render stays pure). */
       nowMs: number
+      /** Each featured hero's run in the calendar (live, next, later or past), by start. */
+      schedule: readonly QuestScheduleEntry[]
+      /** With no quest running, claimable or announced: the featured hero of the quest that ended
+       *  last (shown read-only, audit N1). Null otherwise or when none has ended. */
+      lastHeroId: string | null
     }
 
 function entriesAround(
@@ -62,14 +69,24 @@ export function useQuestInstance(): QuestInstanceState {
     if (read.status === "loading") return { status: "loading" }
     const [isSynced, definitionsById, entries] = read.data
     if (!isSynced) return { status: "loading" }
+    const instance = selectQuestInstance(
+      entriesAround(entries, nowMs),
+      definitionsById,
+      nowMs
+    )
     return {
       status: "ready",
-      instance: selectQuestInstance(
-        entriesAround(entries, nowMs),
-        definitionsById,
-        nowMs
-      ),
+      instance,
       nowMs,
+      schedule: questSchedule(
+        entries,
+        definitionsById,
+        nowMs,
+        LOOKAHEAD_DAYS * DAY_MS
+      ),
+      lastHeroId: instance
+        ? null
+        : lastQuestHero(entries, definitionsById, nowMs),
     }
   }, [read, nowMs])
 }

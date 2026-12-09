@@ -136,3 +136,20 @@ export function scoreQuest(
       ),
   }
 }
+
+/**
+ * How many of a tier's battles have a recorded score below their maximum ("N to improve"; 0 is "All
+ * perfect"); null without a score (browsing another quest).
+ */
+export function tierToImprove(
+  battles: readonly { number: number }[],
+  score: {
+    battles: readonly { number: number; points: number; max: number }[]
+  } | null
+): number | null {
+  if (!score) return null
+  return battles.filter((battle) => {
+    const entry = score.battles.find((item) => item.number === battle.number)
+    return entry !== undefined && entry.points < entry.max
+  }).length
+}

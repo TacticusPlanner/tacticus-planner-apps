@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { collapseUpcoming, selectHomeEvents } from "./select-home-events"
+import { selectHomeEvents } from "./select-home-events"
 import type { HomeEventRow } from "./select-home-events"
 
 const hse = (definitionId: string, startUtc: string, endUtc: string) => ({
@@ -8,11 +8,6 @@ const hse = (definitionId: string, startUtc: string, endUtc: string) => ({
   startUtc,
   endUtc,
 })
-const le = (id: string, start: string) => ({
-  id,
-  eventStageStartDatesUtc: [start],
-})
-
 const machineHunt = hse(
   "hse-machine-hunt",
   "2026-10-01T08:00:00Z",
@@ -41,22 +36,10 @@ const extra = hse(
 const early1 = hse("hse-a", "2026-10-04T00:00:00Z", "2026-10-05T00:00:00Z")
 const early2 = hse("hse-b", "2026-10-06T00:00:00Z", "2026-10-07T00:00:00Z")
 const early3 = hse("hse-c", "2026-10-08T00:00:00Z", "2026-10-09T00:00:00Z")
-// Lysander's run 2026-09-29 → 2026-10-06 (7 days).
-const lysander = le("astarLysander", "2026-09-29T00:00:00Z")
-const uthar = le("votanUthar", "2026-10-11T00:00:00Z")
-const lysanderProgress = {
-  id: "astarLysander",
-  currentEventRun: 2,
-  currentPoints: 3410,
-} as never
 
 const summary = (rows: readonly HomeEventRow[]) =>
   rows.map((row) => [
-    row.type === "homeScreen"
-      ? row.definitionId
-      : row.type === "legendaryEvent"
-        ? row.unitId
-        : row.type,
+    row.type === "homeScreen" ? row.definitionId : row.type,
     row.live,
   ])
 // Live rows, then upcoming rows, as one list.
@@ -74,28 +57,15 @@ const eventShop = (
 describe("selectHomeEvents", () => {
   afterEach(() => vi.unstubAllEnvs())
 
-  it("splits the live HSE and Legendary Event from the upcoming ones", () => {
+  it("splits the live HSE from the upcoming ones", () => {
     const events = selectHomeEvents({
       homeScreen: { live: [machineHunt], upcoming: [trainingRush] },
-      legendary: { events: [uthar, lysander], progress: [lysanderProgress] },
       nowMs: Date.parse("2026-10-03T12:00:00Z"),
     })
 
-    expect(summary(events.live)).toEqual([
-      ["hse-machine-hunt", true],
-      ["astarLysander", true],
-    ])
-    expect(summary(events.upcoming)).toEqual([
-      ["hse-training-rush", false],
-      ["votanUthar", false],
-    ])
+    expect(summary(events.live)).toEqual([["hse-machine-hunt", true]])
+    expect(summary(events.upcoming)).toEqual([["hse-training-rush", false]])
     const rows = both(events)
-    expect(rows[1]).toMatchObject({
-      destination: "/legendary-events/astarLysander",
-      runNumber: 2,
-      points: 3410,
-      endMs: Date.parse("2026-10-06T00:00:00Z"),
-    })
     // The HSE row opens the HSE tab on that instance (a placeholder's key is definitionId@startUtc).
     expect(rows[0]).toMatchObject({
       destination: `/dailies/hse?event=${encodeURIComponent("hse-machine-hunt@2026-10-01T08:00:00Z")}`,
@@ -108,32 +78,12 @@ describe("selectHomeEvents", () => {
         live: [{ ...machineHunt, occurrenceId: "occ-machine-hunt" }],
         upcoming: [],
       },
-      legendary: { events: [], progress: [] },
       nowMs: Date.parse("2026-10-03T12:00:00Z"),
     })
 
     expect(events.live[0]).toMatchObject({
       destination: "/dailies/hse?event=occ-machine-hunt",
     })
-  })
-
-  it("orders only-upcoming events across both types by start", () => {
-    const rows = both(
-      selectHomeEvents({
-        homeScreen: { live: [], upcoming: [trainingRush] },
-        legendary: {
-          events: [le("votanUthar", "2026-10-04T00:00:00Z")],
-          progress: [],
-        },
-        nowMs: Date.parse("2026-10-02T00:00:00Z"),
-      })
-    )
-
-    expect(summary(rows)).toEqual([
-      ["votanUthar", false],
-      ["hse-training-rush", false],
-    ])
-    expect(rows[0]).not.toHaveProperty("runNumber")
   })
 
   it("lists only the Home Screen Events that start first", () => {
@@ -147,14 +97,12 @@ describe("selectHomeEvents", () => {
           extra,
         ],
       },
-      legendary: { events: [lysander, uthar], progress: [] },
       nowMs: Date.parse("2026-10-03T12:00:00Z"),
     })
 
     expect(summary(events.upcoming)).toEqual([
       ["hse-training-rush", false],
       ["hse-warp-surge", false],
-      ["votanUthar", false],
     ])
   })
 
@@ -166,7 +114,6 @@ describe("selectHomeEvents", () => {
     )
     const events = selectHomeEvents({
       homeScreen: { live: [bloodTithe, machineHunt], upcoming: [] },
-      legendary: null,
       nowMs: Date.parse("2026-10-03T12:00:00Z"),
     })
 
@@ -177,7 +124,7 @@ describe("selectHomeEvents", () => {
   })
 
   it("orders live events by end, then start, then type, so events with one window sit together", () => {
-    // Three events end together (a Campaign Event, two HSEs); the Legendary Event ends later.
+    // Three events end together (a Campaign Event, two HSEs); Machine Hunt ends first.
     const endsAt = "2026-10-07T08:00:00Z"
     const bloodTithe = hse(
       "hse-global-blood-tithe",
@@ -194,7 +141,6 @@ describe("selectHomeEvents", () => {
         live: [skullHarvest, machineHunt, bloodTithe],
         upcoming: [],
       },
-      legendary: { events: [lysander], progress: [] },
       campaignEvent: {
         status: "live",
         startMs: Date.parse("2026-10-02T08:00:00Z"),
@@ -207,7 +153,6 @@ describe("selectHomeEvents", () => {
 
     expect(summary(events.live)).toEqual([
       ["hse-machine-hunt", true],
-      ["astarLysander", true],
       ["campaignEvent", true],
       ["hse-global-blood-tithe", true],
       ["hse-skull-harvest", true],
@@ -217,7 +162,6 @@ describe("selectHomeEvents", () => {
   it("lists a live Incursion as live, by its end among the other live events", () => {
     const events = selectHomeEvents({
       homeScreen: { live: [machineHunt], upcoming: [] },
-      legendary: null,
       incursion: {
         status: "live",
         startMs: Date.parse("2026-10-02T00:00:00Z"),
@@ -242,7 +186,6 @@ describe("selectHomeEvents", () => {
     }
     const events = selectHomeEvents({
       homeScreen: null,
-      legendary: null,
       campaignEvent: {
         ...window,
         campaignId: "eventCampaign1",
@@ -266,7 +209,6 @@ describe("selectHomeEvents", () => {
   it("marks a projected Campaign Event window's end as unconfirmed", () => {
     const events = selectHomeEvents({
       homeScreen: null,
-      legendary: null,
       campaignEvent: {
         status: "live",
         startMs: Date.parse("2026-10-02T00:00:00Z"),
@@ -286,7 +228,6 @@ describe("selectHomeEvents", () => {
   it("lists an upcoming Campaign Event by start, without a campaign", () => {
     const events = selectHomeEvents({
       homeScreen: { live: [], upcoming: [trainingRush] },
-      legendary: null,
       campaignEvent: {
         status: "upcoming",
         startMs: Date.parse("2026-10-06T00:00:00Z"),
@@ -308,7 +249,6 @@ describe("selectHomeEvents", () => {
   it("lists a live Quest Event by its end, linking to the Quest tab", () => {
     const events = selectHomeEvents({
       homeScreen: { live: [machineHunt], upcoming: [] },
-      legendary: null,
       incursion: {
         status: "live",
         startMs: Date.parse("2026-10-02T00:00:00Z"),
@@ -351,7 +291,6 @@ describe("selectHomeEvents", () => {
   it("gives an upcoming Quest Event a slot by start", () => {
     const events = selectHomeEvents({
       homeScreen: { live: [], upcoming: [trainingRush] },
-      legendary: null,
       quest: {
         live: [],
         next: {
@@ -384,7 +323,6 @@ describe("selectHomeEvents", () => {
       summary(
         selectHomeEvents({
           homeScreen: { live: [], upcoming: [trainingRush] },
-          legendary: null,
           incursion,
           nowMs,
         }).upcoming
@@ -397,7 +335,6 @@ describe("selectHomeEvents", () => {
       summary(
         selectHomeEvents({
           homeScreen: { live: [], upcoming: [early1, early2, early3] },
-          legendary: null,
           incursion,
           nowMs,
         }).upcoming
@@ -408,24 +345,9 @@ describe("selectHomeEvents", () => {
     ])
   })
 
-  it("lists only the next Legendary Event", () => {
-    const later = le("bloodDante", "2026-11-20T00:00:00Z")
-    const events = selectHomeEvents({
-      homeScreen: { live: [], upcoming: [early1, early2, early3] },
-      legendary: { events: [later, uthar], progress: [] },
-      nowMs: Date.parse("2026-10-03T12:00:00Z"),
-    })
-
-    expect(summary(events.upcoming)).toEqual([
-      ["hse-a", false],
-      ["votanUthar", false],
-    ])
-  })
-
   it("lists a running Hero Release Event and the next one, opening the HRE tab on each", () => {
     const events = selectHomeEvents({
       homeScreen: null,
-      legendary: null,
       hre: {
         live: [
           {
@@ -465,7 +387,6 @@ describe("selectHomeEvents", () => {
   it("lists a running Survival event and the next one, opening the Survival page on each", () => {
     const events = selectHomeEvents({
       homeScreen: null,
-      legendary: null,
       survival: {
         live: [
           {
@@ -507,7 +428,6 @@ describe("selectHomeEvents", () => {
     it("lists a running shop as live, opening its own shop", () => {
       const events = selectHomeEvents({
         homeScreen: null,
-        legendary: null,
         eventShops: [eventShop("october-2026", "2026-10-01T00:00:00Z")],
         nowMs,
       })
@@ -527,7 +447,6 @@ describe("selectHomeEvents", () => {
     it("lists the next dated shop by start, never an ended one", () => {
       const events = selectHomeEvents({
         homeScreen: { live: [], upcoming: [trainingRush] },
-        legendary: null,
         eventShops: [
           eventShop("june-2026", "2026-06-01T00:00:00Z"),
           eventShop("december-2026", "2026-12-01T00:00:00Z"),
@@ -550,7 +469,6 @@ describe("selectHomeEvents", () => {
     it("lists a shop with no start date as TBA, last and never live", () => {
       const events = selectHomeEvents({
         homeScreen: { live: [], upcoming: [trainingRush] },
-        legendary: null,
         eventShops: [eventShop("december-2026", null, null)],
         nowMs,
       })
@@ -569,23 +487,19 @@ describe("selectHomeEvents", () => {
     })
   })
 
-  it("skips archived Legendary Events and tolerates a missing source", () => {
-    const rows = both(
-      selectHomeEvents({
-        homeScreen: null,
-        legendary: {
-          events: [le("bloodDante", "2026-01-01T00:00:00Z"), uthar],
-          progress: [],
-        },
-        nowMs: Date.parse("2026-10-03T12:00:00Z"),
-      })
-    )
-    expect(summary(rows)).toEqual([["votanUthar", false]])
+  it("tolerates a missing source", () => {
+    expect(
+      both(
+        selectHomeEvents({
+          homeScreen: null,
+          nowMs: Date.parse("2026-10-03T12:00:00Z"),
+        })
+      )
+    ).toEqual([])
 
     expect(
       selectHomeEvents({
         homeScreen: { live: [], upcoming: [trainingRush] },
-        legendary: null,
         nowMs: Date.parse("2026-10-03T12:00:00Z"),
       }).upcoming
     ).toHaveLength(1)
@@ -599,9 +513,10 @@ describe("selectHomeEvents", () => {
           hse("hse-x", "2026-10-02T08:00:00Z", "2026-10-05T08:00:00Z"),
         ],
       },
-      legendary: {
-        events: [le("votanUthar", "2026-10-02T07:00:00Z")],
-        progress: [],
+      incursion: {
+        status: "upcoming" as const,
+        startMs: Date.parse("2026-10-02T07:00:00Z"),
+        endMs: Date.parse("2026-10-05T07:00:00Z"),
       },
       nowMs: Date.parse("2026-10-01T00:00:00Z"),
     }
@@ -611,68 +526,10 @@ describe("selectHomeEvents", () => {
     const honolulu = summary(both(selectHomeEvents(input)))
 
     expect(utc).toEqual([
-      ["votanUthar", false],
+      ["incursion", false],
       ["hse-x", false],
     ])
     expect(honolulu).toEqual(utc)
-  })
-})
-
-describe("collapseUpcoming", () => {
-  const nowMs = Date.parse("2026-10-03T12:00:00Z")
-
-  it("shows the first three by start", () => {
-    const events = selectHomeEvents({
-      homeScreen: { live: [], upcoming: [early1] },
-      legendary: { events: [lysander], progress: [] },
-      campaignEvent: {
-        status: "upcoming",
-        startMs: Date.parse("2026-10-05T00:00:00Z"),
-        endMs: Date.parse("2026-10-08T00:00:00Z"),
-        campaignId: null,
-        confirmed: true,
-      },
-      incursion: {
-        status: "upcoming",
-        startMs: Date.parse("2026-10-06T00:00:00Z"),
-        endMs: Date.parse("2026-10-09T00:00:00Z"),
-      },
-      eventShops: [eventShop("november-2026", "2026-10-07T00:00:00Z")],
-      nowMs,
-    })
-
-    expect(events.upcoming).toHaveLength(4)
-    expect(summary(collapseUpcoming(events, 3))).toEqual([
-      ["hse-a", false],
-      ["campaignEvent", false],
-      ["incursion", false],
-    ])
-  })
-
-  it("pins the next Legendary Event into the last slot when none is live", () => {
-    const events = selectHomeEvents({
-      homeScreen: { live: [], upcoming: [early1] },
-      legendary: { events: [uthar], progress: [] },
-      campaignEvent: {
-        status: "upcoming",
-        startMs: Date.parse("2026-10-05T00:00:00Z"),
-        endMs: Date.parse("2026-10-08T00:00:00Z"),
-        campaignId: null,
-        confirmed: true,
-      },
-      incursion: {
-        status: "upcoming",
-        startMs: Date.parse("2026-10-06T00:00:00Z"),
-        endMs: Date.parse("2026-10-09T00:00:00Z"),
-      },
-      nowMs,
-    })
-
-    expect(summary(collapseUpcoming(events, 3))).toEqual([
-      ["hse-a", false],
-      ["campaignEvent", false],
-      ["votanUthar", false],
-    ])
   })
 })
 
@@ -692,7 +549,6 @@ describe("selectHomeEvents Guild War", () => {
   it("links every phase to Offense, preparation too", () => {
     const events = selectHomeEvents({
       homeScreen: null,
-      legendary: null,
       guildWar: {
         live: guildWarPhase("war", 1, "2026-11-28T09:00:00Z"),
         next: guildWarPhase("preparation", 2, "2026-11-29T21:00:00Z"),
@@ -722,7 +578,6 @@ describe("selectHomeEvents Guild War", () => {
   it("adds no row for a missing phase", () => {
     const events = selectHomeEvents({
       homeScreen: null,
-      legendary: null,
       guildWar: {
         live: null,
         next: guildWarPhase("preparation", 1, "2026-11-27T09:00:00Z"),

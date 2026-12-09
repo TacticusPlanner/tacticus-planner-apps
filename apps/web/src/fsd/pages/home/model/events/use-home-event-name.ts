@@ -68,9 +68,6 @@ export function useHomeEventName(): (row: HomeEventRow) => string {
         })
   return (row) => {
     switch (row.type) {
-      case "legendaryEvent": {
-        return unitName("Character", row.unitId)
-      }
       case "campaignEvent": {
         return campaignEventName(row.campaignId)
       }

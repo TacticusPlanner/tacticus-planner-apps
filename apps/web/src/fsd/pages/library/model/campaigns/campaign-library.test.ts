@@ -13,7 +13,6 @@ import {
   campaignEnergy,
   campaignPath,
   listCampaigns,
-  visibleEnemies,
 } from "./campaign-library"
 
 const definition = (
@@ -237,22 +236,6 @@ describe("listCampaigns", () => {
       { slug: "eventCampaign6-standard", section: "events", hasIcon: true },
       { slug: "eventCampaign6-extremis", section: "events", hasIcon: true },
     ])
-  })
-})
-
-describe("visibleEnemies", () => {
-  it("shows every enemy type up to one over the limit", () => {
-    expect(visibleEnemies(["a", "b", "c", "d"])).toEqual({
-      shown: ["a", "b", "c", "d"],
-      hidden: 0,
-    })
-  })
-
-  it("shows the first 3 and counts the rest", () => {
-    expect(visibleEnemies(["a", "b", "c", "d", "e", "f"])).toEqual({
-      shown: ["a", "b", "c"],
-      hidden: 3,
-    })
   })
 })
 

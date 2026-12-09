@@ -22,10 +22,12 @@ import type { QuestBattleEstimate } from "./quest-estimates"
 import type { QuestScoring } from "./quest-score"
 import { capUnitState, featuredHeroState, selectQuestTeam } from "./quest-team"
 import type { QuestTeam, QuestTeamCandidate } from "./quest-team"
-import { questTierCap } from "./quest-tier-cap"
+import { questItemCapper, questTierCap } from "./quest-tier-cap"
 
 type QuestBattlePlan = {
   team: QuestTeam
+  /** The enemies' summed power at their ladder rows; null when it cannot be computed. */
+  enemyPower: number | null
   /** Null when no estimate can be made: unit power absent or failed, or no synced roster. */
   estimate: QuestBattleEstimate | null
 }
@@ -116,13 +118,14 @@ export function useQuestPlan(input: {
     const npcsById = npcs.status === "ready" ? npcs.data : undefined
     const unsynced = units.length === 0
     const plans = new Map<number, QuestBattlePlan>()
+    const capItem = questItemCapper(equipment)
 
     for (const battle of battles) {
       const cap = questTierCap(battle.tier, equipment)
       const candidates = units.flatMap((unit): QuestTeamCandidate[] => {
         const character = characters.get(unit.unitId)
         if (!character) return []
-        const { values, atCap } = capUnitState(unit, cap)
+        const { values, atCap } = capUnitState(unit, cap, capItem)
         return [
           {
             character,
@@ -149,15 +152,18 @@ export function useQuestPlan(input: {
           ignoreObjectives,
         })
       const team = select(false)
+      const enemyPower = context
+        ? questBattlePower(
+            battle,
+            (id) => npcsById?.get(id),
+            (id, row) => npcPowerAt(id, row, context)
+          )
+        : null
       const estimate =
         context && !unsynced && scoring
           ? estimateQuestBattle({
               battle,
-              battlePower: questBattlePower(
-                battle,
-                (id) => npcsById?.get(id),
-                (id, row) => npcPowerAt(id, row, context)
-              ),
+              battlePower: enemyPower,
               team,
               buildHardRulesTeam: () => select(true),
               scoring,
@@ -167,7 +173,7 @@ export function useQuestPlan(input: {
                   (entry) => entry.character.id === unitId
                 )
                 if (!unit || candidate?.power == null) return null
-                const { values } = capUnitState(unit, cap)
+                const { values } = capUnitState(unit, cap, capItem)
                 const full = characterPowerAt(
                   unitId,
                   {
@@ -187,7 +193,7 @@ export function useQuestPlan(input: {
               },
             })
           : null
-      plans.set(battle.number, { team, estimate })
+      plans.set(battle.number, { team, enemyPower, estimate })
     }
     return { status: "ready", unsynced, battles: plans }
   }, [

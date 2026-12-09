@@ -16,6 +16,9 @@ vi.mock("./right-now/right-now", () => ({
 vi.mock("./events/upcoming-events", () => ({
   UpcomingEvents: () => <div data-testid="home-events-widget" />,
 }))
+vi.mock("./legendary-event/legendary-event-widget", () => ({
+  LegendaryEventWidget: () => <div data-testid="home-legendary-event" />,
+}))
 vi.mock("./projects/projects-widget", () => ({
   ProjectsWidget: () => <div data-testid="home-projects-widget" />,
 }))
@@ -88,19 +91,29 @@ describe("HomePage layout", () => {
     ])
   })
 
-  it("stacks Raids, Upcoming, Projects on mobile and shows Raids, Projects, Upcoming in one lg row", () => {
+  it("stacks Raids, Legendary Event, Upcoming, Projects on mobile and shows Raids, Projects, then Legendary Event above Upcoming in one lg row", () => {
     render(<HomePage />)
     const row = screen.getByTestId("home-widgets-row")
 
     expect(row).toHaveClass("grid", "grid-cols-1", "lg:grid-cols-3")
-    const [raids, upcoming, projects] = [...row.children]
+    const [raids, events, projects] = [...row.children]
     expect(raids).toContainElement(screen.getByTestId("home-raids-widget"))
     expect(raids).toHaveClass("lg:order-1")
     expect(projects).toContainElement(
       screen.getByTestId("home-projects-widget")
     )
     expect(projects).toHaveClass("lg:order-2")
-    expect(upcoming).toContainElement(screen.getByTestId("home-events-widget"))
-    expect(upcoming).toHaveClass("lg:order-3")
+    // One column, split in two: the Legendary Event card first, Upcoming events below it.
+    const column = screen.getByTestId("home-events-column")
+    expect(events).toBe(column)
+    expect(column).toHaveClass("lg:order-3", "flex-col")
+    const legendary = screen.getByTestId("home-legendary-event")
+    const upcoming = screen.getByTestId("home-events-widget")
+    expect(column).toContainElement(legendary)
+    expect(column).toContainElement(upcoming)
+    expect(
+      legendary.compareDocumentPosition(upcoming) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
   })
 })

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { UsersIcon } from "lucide-react"
 import {
   battleGlyphIcon,
   chanceIcon,
+  deploySlotsIcon,
   powerIcon,
   questEventPointsIcon,
   rarityIcon,
@@ -13,8 +13,9 @@ import { Button } from "@workspace/ui/components/button"
 
 import {
   battleMax,
-  isBoardPickup,
+  dropOdds,
   ObjectiveChips,
+  splitEnemies,
 } from "@/features/quest-event"
 import type {
   QuestBattle,
@@ -24,21 +25,29 @@ import type {
 } from "@/features/quest-event"
 import type { NpcRecord } from "@/entities/npc"
 import {
+  BattleNode,
   EntityIcon,
   HowToRead,
   ProgressionSummary,
   UpgradeIcon,
 } from "@/shared/ui"
-import { BoardMap, buildEnemyTile, EnemyList } from "@/widgets/battle-preview"
+import {
+  BattleBoardPicture,
+  buildEnemyTile,
+  EnemyList,
+} from "@/widgets/battle-preview"
 import type { EnemyNpcs } from "@/widgets/battle-preview"
 import { numberFormat } from "@/shared/lib"
 
 import type { QuestDropNeed } from "../../model/quest-drop-need"
 
 /**
- * One quest battle in full (spec: quest-event-battle-detail): the header with the lineup rules (slots,
- * the tier's rarity cap, Lightning Victory turns, enemy power, maximum points), the board, the enemies
- * apart from the board pickups, the objective chips, and the drop with its odds and goal need.
+ * One quest battle in full (spec: quest-event-battle-detail), in the order a player reads it (Quest
+ * audit D1, S2): the title with the battle's node frame (left to the phone dialog's own title when
+ * `showTitle` is false), the lineup rules (slots, the tier's rarity cap in words, Lightning Victory
+ * turns, enemy power, maximum points), then the score inputs and the suggested team the page passes
+ * in, the objective chips, the board (always shown, full width), the enemies apart
+ * from the board pickups, and the drop with its rate and goal need.
  */
 export function QuestBattleDetail({
   battle,
@@ -49,11 +58,12 @@ export function QuestBattleDetail({
   upgrade,
   need,
   isMobile,
-  boardOpen,
-  onBoardOpenChange,
+  entry,
   team,
   badges,
   scoring,
+  enemyPower,
+  showTitle = true,
 }: {
   battle: QuestBattle
   heroName: string
@@ -63,12 +73,15 @@ export function QuestBattleDetail({
   upgrade: UpgradeStorageModel | undefined
   need: QuestDropNeed
   isMobile: boolean
-  boardOpen: boolean
-  onBoardOpenChange: (open: boolean) => void
-  /** The suggested team, under the header (desktop); null where the page shows it elsewhere. */
+  /** The score inputs, right under the battle's facts; null when the page shows none. */
+  entry: ReactNode
+  /** The suggested team and its estimate, under the inputs. */
   team: ReactNode
   badges: readonly QuestObjectiveBadge[] | undefined
   scoring: QuestScoring
+  /** The enemies' summed power, computed from their ladder rows; null when unknown. */
+  enemyPower: number | null
+  showTitle?: boolean
 }) {
   const { t, i18n } = useTranslation(["quest", "progression", "upgrades"])
   const number = numberFormat(i18n.language)
@@ -78,18 +91,14 @@ export function QuestBattleDetail({
   })
   const npcOf = (id: string): NpcRecord | undefined =>
     typeof npcs === "string" ? undefined : npcs.get(id)
-  const pickups = battle.enemies.filter((enemy) =>
-    isBoardPickup(enemy.id, npcOf(enemy.id))
-  )
-  const enemies = battle.enemies.filter(
-    (enemy) => !isBoardPickup(enemy.id, npcOf(enemy.id))
-  )
-  const enemyCount = enemies.reduce((sum, enemy) => sum + enemy.count, 0)
+  const { enemies, pickups, enemyCount } = splitEnemies(battle, npcOf)
   const tiles = (list: typeof battle.enemies, prefix: string) =>
     list.map((enemy, index) =>
       buildEnemyTile(enemy, `${prefix}-${index}`, npcs)
     )
   const tierName = t(`progression:rarities.${battle.tier}`)
+  const power = battle.power ?? enemyPower
+  // The cap's ability and item levels after its rarity, stars and rank icons (audit D3).
   const capDetails = [
     t("quest:detail.capAbility", { level: cap.abilityLevel }),
     ...(cap.itemLevel === null
@@ -99,23 +108,19 @@ export function QuestBattleDetail({
   const dropName = t(`upgrades:${battle.loot.upgradeId}`, {
     defaultValue: upgrade?.label ?? battle.loot.upgradeId,
   })
-  const odds =
-    battle.loot.chanceDenominator > 0
-      ? battle.loot.chanceNumerator / battle.loot.chanceDenominator
-      : 0
+  const odds = dropOdds(battle)
 
+  // Always shown at the column's width, above the enemies (audit D4).
   const board = (
-    <BoardMap
-      alt={t("quest:detail.boardAlt", { number: battle.number })}
-      disclosureId="quest-battle-board"
-      boardId={battle.boardId}
-      enemyLineup={battle.enemyLineup}
-      isMobile={isMobile}
-      onOpenChange={onBoardOpenChange}
-      open={boardOpen}
-      spawnPointsSet={battle.spawnPointsSet}
-      toggleLabel={t("quest:detail.board")}
-    />
+    <div className="w-full" data-testid="battle-map">
+      <BattleBoardPicture
+        alt={t("quest:detail.boardAlt", { number: battle.number })}
+        boardId={battle.boardId}
+        enemyLineup={battle.enemyLineup}
+        isMobile={isMobile}
+        spawnPointsSet={battle.spawnPointsSet}
+      />
+    </div>
   )
   const enemyList = (
     <div className="flex min-w-0 flex-col gap-3">
@@ -152,20 +157,37 @@ export function QuestBattleDetail({
 
   return (
     <article
-      aria-labelledby="quest-battle-detail-title"
+      aria-label={
+        showTitle
+          ? undefined
+          : t("quest:detail.title", { number: battle.number, tier: tierName })
+      }
+      aria-labelledby={showTitle ? "quest-battle-detail-title" : undefined}
       className="flex min-w-0 flex-col gap-4"
       data-battle={battle.number}
       data-testid="quest-battle-detail"
     >
-      <header className="flex flex-col gap-1">
-        <h3 className="text-lg font-semibold" id="quest-battle-detail-title">
-          {t("quest:detail.title", { number: battle.number, tier: tierName })}
-        </h3>
+      <header className="flex flex-col gap-2">
+        {showTitle ? (
+          <div className="flex items-center gap-2">
+            <BattleNode
+              className="size-portrait-sm"
+              kind="standard"
+              label={String(battle.number)}
+            />
+            <h3
+              className="text-lg font-semibold"
+              id="quest-battle-detail-title"
+            >
+              {t("quest:detail.title", {
+                number: battle.number,
+                tier: tierName,
+              })}
+            </h3>
+          </div>
+        ) : null}
         <ul className="flex flex-col gap-1 text-sm text-muted-foreground">
-          <IconLine
-            icon={<UsersIcon aria-hidden className="size-icon" />}
-            testId="quest-battle-slots-line"
-          >
+          <IconLine icon={deploySlotsIcon()} testId="quest-battle-slots-line">
             {t("quest:detail.slots", {
               count: battle.deploySlots,
               hero: heroName,
@@ -174,9 +196,9 @@ export function QuestBattleDetail({
           <IconLine icon={rarityIcon(battle.tier)} testId="quest-battle-cap">
             {t("quest:detail.capLabel", { rarity: tierName })}{" "}
             <ProgressionSummary
+              details={capDetails}
               progression={cap.progression}
               rank={cap.rank}
-              details={capDetails}
             />
           </IconLine>
           <IconLine icon={battleGlyphIcon("lightningVictory")}>
@@ -185,9 +207,9 @@ export function QuestBattleDetail({
             })}
           </IconLine>
           <IconLine icon={powerIcon()} testId="quest-battle-power">
-            {battle.power === null || battle.power === undefined
+            {power === null
               ? t("quest:detail.powerUnknown")
-              : t("quest:detail.power", { power: number.format(battle.power) })}
+              : t("quest:detail.power", { power: number.format(power) })}
           </IconLine>
           <IconLine icon={questEventPointsIcon()} testId="quest-battle-max">
             {t("quest:detail.maxPoints", {
@@ -196,6 +218,7 @@ export function QuestBattleDetail({
           </IconLine>
         </ul>
       </header>
+      {entry}
       {team}
       <ObjectiveChips
         badges={badges}
@@ -215,17 +238,8 @@ export function QuestBattleDetail({
           </Button>
         </div>
       ) : null}
-      {isMobile ? (
-        <>
-          {board}
-          {enemyList}
-        </>
-      ) : (
-        <div className="flex min-w-0 items-start gap-4">
-          {board}
-          <div className="min-w-0 flex-1">{enemyList}</div>
-        </div>
-      )}
+      {board}
+      {enemyList}
       <section
         className="flex flex-col gap-2 rounded-xl border p-3"
         data-testid="quest-battle-drop"
@@ -244,11 +258,7 @@ export function QuestBattleDetail({
               data-testid="quest-battle-odds"
             >
               <EntityIcon size="icon" alt="" src={chanceIcon()} />
-              {t("quest:detail.odds", {
-                numerator: battle.loot.chanceNumerator,
-                denominator: battle.loot.chanceDenominator,
-                percent: percent.format(odds),
-              })}
+              {t("quest:detail.odds", { percent: percent.format(odds) })}
             </p>
           </div>
         </div>

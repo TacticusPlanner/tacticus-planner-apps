@@ -1,10 +1,10 @@
-import type { CSSProperties } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import { battleNodeSprites } from "@workspace/game-catalog"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { NpcPortrait } from "@/entities/npc"
-
-import type { BattleNodeKind } from "../../model/campaigns/campaign-library"
+/** How the game frames a battle's node on its campaign map. */
+export type BattleNodeKind =
+  "standard" | "boss" | "elite" | "eliteBoss" | "challenge"
 
 /** Where a sprite sits in the node's square box, in percent of its side. */
 interface Placement {
@@ -62,10 +62,10 @@ function Sprite({
 }
 
 /**
- * A battle's number in the frame the game's campaign map draws around it (see `battleNodeKind`):
- * round, round with laurels for a boss, the spiky elite ring, the ring with wings for an elite boss,
- * or the red ring of a challenge battle; a boss battle shows its boss's portrait under the number.
- * Decorative: the row it sits in names the battle.
+ * A battle's number in the frame the game's campaign map draws around it: round, round with
+ * laurels for a boss, the spiky elite ring, the ring with wings for an elite boss, or the red ring of
+ * a challenge battle; a boss battle shows its boss's portrait (`boss`, drawn by the host) under the
+ * number. Decorative: the row it sits in names the battle. `className` sizes it (portrait-md default).
  */
 export function BattleNode({
   kind,
@@ -76,11 +76,12 @@ export function BattleNode({
   kind: BattleNodeKind
   /** The number as the game prints it ("13", "13B"). */
   label: string
-  /** The boss on the node: a character or NPC id, and its name. */
-  boss?: { id: string; name: string }
+  /** The boss's portrait under the number, sized to fill its slot. */
+  boss?: ReactNode
   className?: string
 }) {
   const sprites = battleNodeSprites()
+  const hasBoss = boss !== undefined && boss !== null
   const challenge = kind === "challenge"
   const elite = kind === "elite" || kind === "eliteBoss" || challenge
   return (
@@ -120,20 +121,14 @@ export function BattleNode({
           "absolute inset-0 flex items-center justify-center font-bold text-white tabular-nums [text-shadow:0_1px_2px_black]",
           label.length > 2 ? "text-xs" : "text-sm",
           // Room for the boss portrait under the number.
-          boss && "pb-3"
+          hasBoss && "pb-3"
         )}
       >
         {label}
       </span>
-      {boss ? (
+      {hasBoss ? (
         <span className="absolute" style={position(BOSS)}>
-          <NpcPortrait
-            characterId={boss.id}
-            className="size-full ring-1 ring-black/60"
-            name={boss.name}
-            size="icon"
-            variationId={boss.id}
-          />
+          {boss}
         </span>
       ) : null}
     </span>

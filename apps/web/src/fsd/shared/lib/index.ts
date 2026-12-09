@@ -4,6 +4,7 @@ export {
   isStandingBattleReached,
   type Battle,
   type FarmLocation,
+  visibleEnemies,
 } from "./battles"
 export { characterDamageTypes } from "./character-damage-types"
 export {

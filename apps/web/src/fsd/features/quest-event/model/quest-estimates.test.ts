@@ -292,7 +292,7 @@ describe("projectQuest", () => {
     capGains: [],
   })
 
-  it("keeps entered scores and adds the clears the estimates project", () => {
+  it("keeps entered scores once battles close and adds the clears the estimates project", () => {
     // Battles 1-10 entered for 4,600 points and 28 medals.
     const entries = Object.fromEntries(
       battles.slice(0, 10).map((battle, index) => [
@@ -311,7 +311,14 @@ describe("projectQuest", () => {
       [16, ready(false, true)],
       [17, ready(false, false)],
     ])
-    const projection = projectQuest(battles, entries, estimates, [], scoring)
+    const projection = projectQuest(
+      battles,
+      entries,
+      estimates,
+      [],
+      scoring,
+      false
+    )
 
     const entered = projectQuest(battles, entries, new Map(), [], scoring)
     expect(entered.score.total).toBe(4600)
@@ -326,6 +333,26 @@ describe("projectQuest", () => {
       ...Array.from({ length: 6 }, () => 3),
       0,
     ])
+  })
+  it("projects the better of an entered score and the estimate while attempts remain", () => {
+    // Battle 1 logged at 2 medals (400 points); its estimate clears for 500.
+    const entries = { 1: { medals: 2, lightning: 100, objectives: [true] } }
+    const estimates = new Map<number, QuestBattleEstimate>([
+      [1, ready(true, null)],
+    ])
+    const withReplays = projectQuest(battles, entries, estimates, [], scoring)
+    expect(withReplays.battleMedals[0]).toBe(3)
+    expect(withReplays.score.battles[0]?.points).toBe(500)
+
+    const closed = projectQuest(battles, entries, estimates, [], scoring, false)
+    expect(closed.battleMedals[0]).toBe(2)
+
+    // A logged perfect score beats the estimate's.
+    const perfect = { 1: { medals: 3, lightning: 100, objectives: [true] } }
+    expect(
+      projectQuest(battles, perfect, estimates, [], scoring).score.battles[0]
+        ?.points
+    ).toBe(500)
   })
 })
 

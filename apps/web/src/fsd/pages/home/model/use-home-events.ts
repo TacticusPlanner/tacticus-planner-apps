@@ -1,8 +1,4 @@
-import {
-  useLegendaryEvents,
-  useLegendaryEventsProgress,
-  useMinuteNow,
-} from "@/entities/legendary-event"
+import { useMinuteNow } from "@/entities/legendary-event"
 import { useIncursionWindow } from "@/entities/incursion"
 import { useHomeScreenEventCalendar } from "@/features/daily-raids"
 import type { ReadState } from "@/shared/lib"
@@ -147,24 +143,22 @@ function guildWarPhases(
 
 export type HomeEventsState =
   | { status: "loading" }
-  | { status: "error" }
   | {
       status: "ready"
       live: HomeEventRow[]
       upcoming: HomeEventRow[]
-      /** The source whose read failed while the other succeeded; its rows are missing. */
-      failedSource: "homeScreen" | "legendary" | null
+      /** The Home Screen Event calendar read failed: its rows are missing, the calendar's kinds stay. */
+      failedSource: "homeScreen" | null
       /** The instant the rows were selected at, for their countdowns. */
       nowMs: number
     }
 
-/** Home's events, read once and shared by the Right now band (live) and Upcoming events. */
+/** Home's events, read once and shared by the Right now band (live) and Upcoming events. Legendary
+ *  Events are not among them: Home's Legendary Event card reads its own. */
 export function useHomeEvents(): HomeEventsState {
   // No raid-point rules: Home needs none, and their zod-backed parse would join the Home bundle.
   const homeScreen = useHomeScreenEventCalendar()
-  const legendary = useLegendaryEvents()
-  const progress = useLegendaryEventsProgress()
-  // The rows count down; `legendary` re-renders only on a lifecycle flip.
+  // The rows count down.
   const minuteNowMs = useMinuteNow()
   const incursion = useIncursionWindow(minuteNowMs)
   const calendar = useCatalogDataset("events-calendar")
@@ -176,12 +170,7 @@ export function useHomeEvents(): HomeEventsState {
     (chunk) => chunk?.activeCampaignEventId ?? null
   )
 
-  if (homeScreen.status === "loading" || legendary.status === "loading") {
-    return { status: "loading" }
-  }
-  if (homeScreen.status === "error" && legendary.status === "error") {
-    return { status: "error" }
-  }
+  if (homeScreen.status === "loading") return { status: "loading" }
 
   // One instant for both choosing the rows and their countdowns, so a row is never labelled with a
   // clock it was not selected at.
@@ -205,13 +194,6 @@ export function useHomeEvents(): HomeEventsState {
       homeScreen.status === "ready"
         ? homeScreenLiveAndUpcoming(homeScreen)
         : null,
-    legendary:
-      legendary.status === "ready"
-        ? {
-            events: legendary.data,
-            progress: progress.status === "ready" ? progress.data : [],
-          }
-        : null,
     campaignEvent: campaignEventWindow && {
       ...campaignEventWindow.window,
       confirmed: campaignEventWindow.entry.confirmed,
@@ -233,12 +215,7 @@ export function useHomeEvents(): HomeEventsState {
     status: "ready",
     live,
     upcoming,
-    failedSource:
-      homeScreen.status === "error"
-        ? "homeScreen"
-        : legendary.status === "error"
-          ? "legendary"
-          : null,
+    failedSource: homeScreen.status === "error" ? "homeScreen" : null,
     nowMs,
   }
 }

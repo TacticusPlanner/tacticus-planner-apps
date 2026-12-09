@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
 
 import { findActiveChild } from "./find-active-child"
+import { useEventLiveSignals } from "./hse-live-context"
 import { NavChildIcon } from "./nav-child-icon"
 import { childrenOfActiveGroup } from "./nav-groups"
 import { NavLiveDot } from "./nav-live-dot"
@@ -33,8 +34,11 @@ export function SectionTabs({ item }: { item: NavItem }) {
     navigatingTo.current = null
   }, [pathname])
   // Keeps the open page's tab in view when the row scrolls sideways (an event page sits past
-  // All events, Master table and Tier list), without scrolling the page (LE audit 2, E2).
+  // All events, Master table and Tier list), without scrolling the page (LE audit 2, E2). A "Live"
+  // badge that turns on after the page opens widens its tab, so the check runs again then (Quest
+  // audit N3: the Quests tab's badge was cut off).
   const listRef = useRef<HTMLDivElement>(null)
+  const live = useEventLiveSignals()
   useEffect(() => {
     const box = listRef.current
     const tab = box?.querySelector<HTMLElement>('[data-state="active"]')
@@ -45,7 +49,7 @@ export function SectionTabs({ item }: { item: NavItem }) {
       box.scrollLeft -= boxRect.left - tabRect.left
     else if (tabRect.right > boxRect.right)
       box.scrollLeft += tabRect.right - boxRect.right
-  }, [pathname])
+  }, [pathname, live])
   // A grouped section (Guild: Guild and Guild War) tabs only the active page's group.
   const children = item.children
     ? childrenOfActiveGroup(item.children, pathname)

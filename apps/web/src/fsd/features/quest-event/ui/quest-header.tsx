@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next"
-import { characterIcon, factionIcon } from "@workspace/game-catalog"
+import { InfoIcon } from "lucide-react"
+import { characterIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Badge } from "@workspace/ui/components/badge"
@@ -12,33 +13,42 @@ import {
   useDateLocale,
   numberFormat,
 } from "@/shared/lib"
-import { EntityIcon, EventIcon } from "@/shared/ui"
+import {
+  AllowedFactionsChip,
+  EntityIcon,
+  EventIcon,
+  HintTrigger,
+} from "@/shared/ui"
 
 import type { QuestInstanceState } from "../model/use-quest-instance"
 
 /** Whether the player owns the shown hero and their current shards; null without synced data. */
 export type QuestHeroOwnership = { owned: boolean; shards: number } | null
 
-function FactionList({
-  label,
-  ids,
-  testId,
+/** The allowed and enemy factions as two chips in one row (a phone keeps them side by side). */
+function QuestFactions({
+  allowed,
+  enemies,
 }: {
-  label: string
-  ids: readonly string[]
-  testId: string
+  allowed: readonly string[]
+  enemies: readonly string[]
 }) {
-  const { t } = useTranslation("factions")
-  if (ids.length === 0) return null
+  const { t } = useTranslation("quest")
+  if (allowed.length === 0 && enemies.length === 0) return null
   return (
-    <div className="flex flex-wrap items-center gap-1.5" data-testid={testId}>
-      <span className="text-sm text-muted-foreground">{label}</span>
-      {ids.map((id) => (
-        <Badge className="gap-1" key={id} variant="secondary">
-          <EntityIcon size="icon" alt="" src={factionIcon(id)} />
-          {t(id as never, { defaultValue: id })}
-        </Badge>
-      ))}
+    <div className="flex flex-wrap items-center gap-2">
+      <AllowedFactionsChip
+        data-testid="quest-header-allowed"
+        factions={allowed}
+        shortOnPhone
+      />
+      <AllowedFactionsChip
+        data-testid="quest-header-enemies"
+        factions={enemies}
+        heading={t("header.enemies")}
+        short={t("header.enemiesShort")}
+        shortOnPhone
+      />
     </div>
   )
 }
@@ -129,6 +139,15 @@ export function QuestHeader({
             <p className="font-semibold" data-testid="quest-header-hero">
               {name}
             </p>
+            <HintTrigger
+              className="text-muted-foreground"
+              data-testid="quest-header-rule"
+              hint={t("quest:header.rule", { hero: name })}
+              label={t("quest:header.ruleLabel")}
+              touchTarget
+            >
+              <InfoIcon aria-hidden className="size-icon-sm" />
+            </HintTrigger>
             {instance?.phase === "preview" ? (
               <Badge data-testid="quest-header-preview" variant="outline">
                 {t("quest:status.preview")}
@@ -197,22 +216,7 @@ export function QuestHeader({
           </AlertDescription>
         </Alert>
       ) : null}
-      <FactionList
-        ids={allowedFactionIds}
-        label={t("quest:header.allowed")}
-        testId="quest-header-allowed"
-      />
-      <FactionList
-        ids={enemyFactionIds}
-        label={t("quest:header.enemies")}
-        testId="quest-header-enemies"
-      />
-      <p
-        className="text-sm text-muted-foreground"
-        data-testid="quest-header-rule"
-      >
-        {t("quest:header.rule", { hero: name })}
-      </p>
+      <QuestFactions allowed={allowedFactionIds} enemies={enemyFactionIds} />
     </div>
   )
 }

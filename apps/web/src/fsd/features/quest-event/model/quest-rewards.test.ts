@@ -138,6 +138,7 @@ describe("questTokenPlan", () => {
       battlesToImprove: 4,
       spare: 6,
       bankFullMs: Date.parse("2026-10-23T16:00:00Z"),
+      bankFullNow: false,
     })
   })
 
@@ -152,12 +153,27 @@ describe("questTokenPlan", () => {
       battlesToImprove: 0,
     })
 
-    // 4 held (the entry capped at the bank) plus 4 hourly ticks of 2.
+    // 4 held (the entry capped at the bank) plus 4 hourly ticks of 2; the bank is full now.
     expect(plan).toMatchObject({
       bankMax: 4,
       attempts: 12,
       bankFullMs: Date.parse("2026-10-23T20:00:00Z"),
+      bankFullNow: true,
     })
+  })
+
+  it("counts a full bank entered after the last clock tick as full now", () => {
+    const plan = questTokenPlan({
+      phase: "running",
+      bank,
+      startMs,
+      endMs,
+      nowMs: Date.parse("2026-10-23T14:00:00Z"),
+      tokens: { count: 6, atUtc: "2026-10-23T14:00:30Z" },
+      battlesToImprove: 4,
+    })
+
+    expect(plan).toMatchObject({ bankFullNow: true })
   })
 
   it("assumes a full bank without an entry", () => {
