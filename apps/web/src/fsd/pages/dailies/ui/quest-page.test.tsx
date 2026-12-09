@@ -19,7 +19,7 @@ import {
 
 import { CreateGoalLauncherProvider } from "@/features/goal-planning"
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
-import { render, screen, waitFor, within } from "@/test/render"
+import { act, render, screen, waitFor, within } from "@/test/render"
 import {
   resetTestDatabases,
   seedGameCatalog,
@@ -407,16 +407,16 @@ describe("QuestPage", () => {
     expect(
       within(options).getAllByTestId("quest-team-option-progression")
     ).toHaveLength(3)
-    // Gold 3 Mephiston is above the Rare cap: a mark beside the row shows his own level.
-    await user.click(
-      within(options).getByRole("button", {
-        name: /Mephiston is above this tier's cap/,
-      })
+    // Gold 3 Mephiston is above the Rare cap: a mark beside the row shows his own level. With a
+    // mouse the hint is a tooltip, which a click races (hover opens it after a delay, pointerdown
+    // closes it), so open it the keyboard way: focus opens it at once.
+    const aboveCap = within(options).getByRole("button", {
+      name: /Mephiston is above this tier's cap/,
+    })
+    act(() => aboveCap.focus())
+    expect(await screen.findByTestId("quest-above-cap-hint")).toHaveTextContent(
+      /Yours.*Fights here at/
     )
-    // The popover can take over a second to open when the whole suite runs in parallel.
-    expect(
-      await screen.findByTestId("quest-above-cap-hint", {}, { timeout: 3000 })
-    ).toHaveTextContent(/Yours.*Fights here at/)
     await user.keyboard("{Escape}")
     expect(
       within(options).getByTestId("quest-team-options-power")
@@ -637,9 +637,9 @@ describe("QuestPage", () => {
     expect(await screen.findByTestId("quest-browsing")).toHaveTextContent(
       "Next quest not announced yet"
     )
-    expect(await screen.findByTestId("quest-header-hero")).toHaveTextContent(
-      "Nubari"
-    )
+    // The header shows the hero id until the character catalog loads, so wait for the name.
+    const header = await screen.findByTestId("quest-header-hero")
+    await waitFor(() => expect(header).toHaveTextContent("Nubari"))
     await screen.findAllByTestId("quest-battle-row")
     expect(screen.queryByTestId("quest-tracking")).toBeNull()
   })
