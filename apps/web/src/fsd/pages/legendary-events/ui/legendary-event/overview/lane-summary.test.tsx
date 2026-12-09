@@ -91,11 +91,11 @@ describe("LaneSummary", () => {
     const alpha = within(row("alpha")).getAllByTestId("lane-summary-objective")
     expect(alpha).toHaveLength(5)
     expect(alpha.map((item) => item.textContent)).toEqual([
-      "Eviscerate: 11 / 18 cleared11 / 18",
-      "Suppressive Fire: 11 / 18 cleared11 / 18",
-      "Flying: 10 / 18 cleared10 / 18",
-      "≥Min 5 hits: 7 / 18 cleared7 / 18",
-      "No Resilient: 8 / 18 cleared8 / 18",
+      "Eviscerate: 11 / 18 cleared11/18",
+      "Suppressive Fire: 11 / 18 cleared11/18",
+      "Flying: 10 / 18 cleared10/18",
+      "≥Min 5 hits: 7 / 18 cleared7/18",
+      "No Resilient: 8 / 18 cleared8/18",
     ])
     expect(
       within(alpha[0]!)
@@ -170,6 +170,7 @@ describe("LaneSummary", () => {
     renderSummary(entry, vi.fn(), potentials)
     const alpha = row("alpha")
     expect(alpha).toHaveAttribute("data-mode", "now")
+    expect(within(alpha).queryByTestId("lane-summary-gain")).toBeNull()
 
     fireEvent.click(screen.getByTestId("lane-summary-mode-potential"))
 
@@ -180,6 +181,9 @@ describe("LaneSummary", () => {
     expect(
       within(row("alpha")).getByTestId("lane-summary-percent")
     ).toHaveTextContent("77%")
+    expect(
+      within(row("alpha")).getByTestId("lane-summary-gain")
+    ).toHaveTextContent("(+2,000)")
     // The synced part stays solid, the reachable part lighter behind it.
     expect(
       within(row("alpha"))
@@ -194,6 +198,12 @@ describe("LaneSummary", () => {
     expect(
       within(row("alpha")).getAllByTestId("lane-summary-objective")[0]
     ).toHaveTextContent("Eviscerate: 14 / 18 cleared or within reach")
+    expect(
+      within(row("alpha")).getAllByTestId("lane-summary-objective")[0]
+    ).toHaveTextContent("14/18(+3)")
+    expect(
+      within(row("alpha")).queryAllByTestId("lane-summary-objective-gain")
+    ).toHaveLength(1)
     // A lane whose potential is not ready keeps its synced figures.
     expect(
       within(row("beta")).getByTestId("lane-summary-points")

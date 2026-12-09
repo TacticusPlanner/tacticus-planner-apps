@@ -247,6 +247,7 @@
   "laneSummary": {
     "title": "Lane summary",
     "percent": "{{percent}}%",
+    "gain": "(+{{gain}})",
     "fullyCleared_one": "{{count}} fully cleared",
     "fullyCleared_other": "{{count}} fully cleared",
     "open": "Open the {{lane}} progress grid",
@@ -276,13 +277,22 @@
     "counts": "{{teams}} · {{left}}",
     "teams_one": "{{count}} team",
     "teams_other": "{{count}} teams",
-    "stillToClear_zero": "nothing left to clear",
-    "stillToClear_one": "{{count}} still to clear",
-    "stillToClear_other": "{{count}} still to clear",
+    "battlesToClear_zero": "nothing left to clear",
+    "battlesToClear_one": "{{count}} battle to clear",
+    "battlesToClear_other": "{{count}} battles to clear",
+    "weakest": "Weakest: {{objective}}, up to battle {{battle}}",
+    "weakestNone": "Weakest: {{objective}}, your roster can't clear it yet",
+    "objectiveRoster": {
+      "label": "Your characters per objective",
+      "none": "{{objective}}: none of your characters fit",
+      "some": "{{objective}}: {{count}} of your characters fit · strongest 7 average {{rank}}"
+    },
     "info": {
       "label": "How to read the teams overview",
-      "teams": "Each lane's saved teams, and how many of them still have points to earn within their depth this run.",
-      "reach": "The last line is how far your synced roster's best teams can clear, counting battles already cleared."
+      "teams": "Each lane's saved teams, and how many battles they still have points to earn in within their depths this run.",
+      "reach": "The last line is how far your synced roster's best teams can clear, counting battles already cleared.",
+      "weakest": "The weakest objective is the one your roster's best units clear for the fewest battles: the one to build for.",
+      "objectives": "Each objective shows how many of your characters fit it, shaded by the average rank of the strongest seven."
     }
   },
   "laneOverview": {

@@ -107,7 +107,7 @@ The hub SHALL have a page tour with steps for the Active group (or the no-event 
 
 ### Requirement: The Overview tab summarises the event
 
-The Overview tab SHALL show, in order, a **Teams overview** (see "The Overview Teams overview summarises each lane's teams"), the **lane summary**, the plan notes when the plan is available, then the **Run status card** (its one home; the run tab has a one-line run status) with, unless the event is archived, a **Go to current run** button ("Go to next run" while upcoming) that selects the run tab, on every screen size. The lane summary SHALL have one row per lane whose first line carries the lane's name, its earned points of its maximum ("3,622 / 9,000") and that share as a whole percentage rounded down ("40%"), and the count of fully cleared battles ("7 fully cleared", a battle counting when all six of its cells are cleared) only when at least one battle is; then a full-width bar, and an **objectives line** with one indicator per lane objective in the lane's objective order (the objective's icon, "cleared / battles" where cleared is the number of the lane's battles whose synced progress has that objective cleared, and a bar in the same accent colour as the lane bar), with a **Now / Roster potential** control (see "The lane summary previews the roster potential"). The plan notes' heading SHALL carry an info button holding what the notes are for, with no description line under the heading. The notes are a planner-only input, so they SHALL save as they are typed (shortly after the last keystroke, on leaving the field and on leaving the page) with a Saving / Saved line and no Save or Discard buttons; a failed save says the notes were not saved. The Eligibility leaderboard is on Teams only, on every screen size. Activating a lane summary row SHALL select the run tab with that lane shown (added to the shown lanes on desktop, picked on mobile) and scroll the page so that lane's Synced progress grid is at the top of the viewport (below the sticky strip on mobile). When the synced progress read failed the lane summary SHALL show "synced data unavailable" in place of the figures and the objectives line; when the event has no synced entry it SHALL show 0 of the maximum for each lane and 0 of the battle count for each objective.
+The Overview tab SHALL show, in order, a **Teams overview** (see "The Overview Teams overview summarises each lane's teams"), the **lane summary**, the plan notes when the plan is available, then the **Run status card** (its one home; the run tab has a one-line run status) with, unless the event is archived, a **Go to current run** button ("Go to next run" while upcoming) that selects the run tab, on every screen size. The lane summary SHALL have one row per lane whose first line carries the lane's name, its earned points of its maximum ("3,622 / 9,000") and that share as a whole percentage rounded down ("40%"), and the count of fully cleared battles ("7 fully cleared", a battle counting when all six of its cells are cleared) only when at least one battle is; then a full-width bar, and an **objectives line** with one column per lane objective in the lane's objective order, five to a row on every screen size (the objective's icon and "cleared/battles" above a bar where cleared is the number of the lane's battles whose synced progress has that objective cleared, in the same accent colour as the lane bar), with a **Now / Roster potential** control (see "The lane summary previews the roster potential"). The plan notes' heading SHALL carry an info button holding what the notes are for, with no description line under the heading. The notes are a planner-only input, so they SHALL save as they are typed (shortly after the last keystroke, on leaving the field and on leaving the page) with a Saving / Saved line and no Save or Discard buttons; a failed save says the notes were not saved. The Eligibility leaderboard is on Teams only, on every screen size. Activating a lane summary row SHALL select the run tab with that lane shown (added to the shown lanes on desktop, picked on mobile) and scroll the page so that lane's Synced progress grid is at the top of the viewport (below the sticky strip on mobile). When the synced progress read failed the lane summary SHALL show "synced data unavailable" in place of the figures and the objectives line; when the event has no synced entry it SHALL show 0 of the maximum for each lane and 0 of the battle count for each objective.
 
 #### Scenario: Lane summary figures
 
@@ -125,7 +125,7 @@ The Overview tab SHALL show, in order, a **Teams overview** (see "The Overview T
 
 - **GIVEN** Lysander Alpha has five objectives and the synced entry clears the first objective in 11 of 18 battles, the fourth in 7 and the fifth in 8
 - **WHEN** Overview renders
-- **THEN** the Alpha objectives line shows five indicators whose first reads "11 / 18" with a bar at about 61%, the fourth "7 / 18" and the fifth "8 / 18", each headed by the objective's icon
+- **THEN** the Alpha objectives line shows five columns in one row whose first reads "11/18" over a bar at about 61%, the fourth "7/18" and the fifth "8/18", each led by the objective's icon
 
 #### Scenario: Lane summary jumps to the grid
 
@@ -142,7 +142,7 @@ The Overview tab SHALL show, in order, a **Teams overview** (see "The Overview T
 
 - **GIVEN** the event has no synced entry, or a lane has no synced record
 - **WHEN** Overview renders
-- **THEN** that lane's objectives line reads "0 / 18" for every objective
+- **THEN** that lane's objectives line reads "0/18" for every objective
 
 #### Scenario: Run tab and Plan order with a plan
 
@@ -154,13 +154,19 @@ The Overview tab SHALL show, in order, a **Teams overview** (see "The Overview T
 
 ### Requirement: The Overview Teams overview summarises each lane's teams
 
-The Teams overview (signed in; hidden while the plan failed to load, a skeleton while it loads) SHALL have one row per lane (Alpha, Beta, Gamma) with the lane's name, its saved team count and how many of those teams are still expected to clear ("2 teams · 1 still to clear": a complete team whose depth, manual or estimated, is above 0 and whose points left over battles 1..that depth are above 0), "No teams yet" when the lane has none, and, while the lane's roster potential is ready, the roster's reach (see `legendary-event-roster-potential`). Activating a Teams overview row SHALL select Teams with that lane shown and scroll its Teams section into view.
+The Teams overview (signed in; hidden while the plan failed to load, a skeleton while it loads) SHALL have one row per lane (Alpha, Beta, Gamma) with the lane's name, its saved team count and how many battles those teams still have points to earn in ("2 teams · 6 battles to clear": a battle counts when a complete team's depth, manual or estimated, is past it and it still holds points for that team: defeat-all, an objective the team covers, or kill score or high score short of the synced progress; "nothing left to clear" when none does), "No teams yet" when the lane has none, and, while the lane's roster potential is ready, the roster's reach (see `legendary-event-roster-potential`). While the potential is ready the row SHALL also name the **weakest objective**: the one with the lowest roster potential depth (the first in catalog order on a tie), with its icon, "Weakest: <objective>, up to battle D" ("your roster can't clear it yet" at depth 0). With a synced roster the row SHALL end with one column per objective in catalog order, five to a row on every screen size: the objective's icon over a chip with the number of owned characters the lane allows that satisfy it, showing the rank icon of, and shaded in the rank colour of, the rounded average rank of the strongest seven of them as the Event board orders them (no icon or shading when none is owned). Activating a Teams overview row SHALL select Teams with that lane shown and scroll its Teams section into view.
 
 #### Scenario: Teams overview counts
 
-- **GIVEN** Alpha has two saved teams, one with a manual depth of 6 and points left and one without a depth or an estimate, and Gamma has none
+- **GIVEN** Alpha has no synced progress and two saved teams, one with a manual depth of 6 and one without a depth or an estimate, and Gamma has none
 - **WHEN** Overview renders signed in
-- **THEN** the Alpha row reads "2 teams · 1 still to clear" and the Gamma row reads "No teams yet"
+- **THEN** the Alpha row reads "2 teams · 6 battles to clear" and the Gamma row reads "No teams yet"
+
+#### Scenario: Teams overview weakest objective and roster per objective
+
+- **GIVEN** Alpha's roster potential reaches its five objectives to battles 14, 3, 9, 3 and 12, and nine owned allowed characters satisfy the first objective, the strongest seven at Diamond 1 three times and Gold 1 four times
+- **WHEN** Overview renders
+- **THEN** the Alpha row reads "Weakest: <second objective>, up to battle 3" and its first objective column shows a chip "9" with the Gold 2 rank icon and Gold shading
 
 #### Scenario: Teams overview jumps to the lane's teams
 
@@ -169,10 +175,10 @@ The Teams overview (signed in; hidden while the plan failed to load, a skeleton 
 
 ### Requirement: The lane summary previews the roster potential
 
-A **Now / Roster potential** segmented control beside the lane summary heading SHALL switch the whole card: Roster potential (offered once any lane's roster potential is ready, otherwise disabled with the reason) shows each lane whose potential is ready with its points as the earned points plus the potential's points left (capped at the maximum) and that percentage, a lighter part of each bar from the earned share to that share, and each objective counting the battles cleared or within a saved team's or the roster's reach; a lane whose potential is not ready keeps its synced figures.
+A **Now / Roster potential** segmented control beside the lane summary heading SHALL switch the whole card: Roster potential (offered once any lane's roster potential is ready, otherwise disabled with the reason) shows each lane whose potential is ready with its points as the earned points plus the potential's points left (capped at the maximum) the gain over the synced points in brackets ("(+1,745)") and that percentage, a part of each bar in a second colour from the earned share to that share, and each objective counting the battles cleared or within a saved team's or the roster's reach with its gain in brackets beside its bar ("(+7)"); a lane whose potential is not ready keeps its synced figures.
 
 #### Scenario: Roster potential preview
 
 - **GIVEN** Alpha has 4,977 of 9,000 earned and its roster potential has 2,000 points left and reaches the first objective in battles 1 to 14
 - **WHEN** the user picks Roster potential
-- **THEN** the Alpha row reads "6,977 / 9,000" and "77%", its bar is solid to about 55% and lighter to about 78%, and its first objective reads "14 / 18"
+- **THEN** the Alpha row reads "6,977 / 9,000" and "77%", "(+2,000)", its bar is in the lane colour to about 55% and in the potential colour to about 78%, and its first objective reads "14 / 18 (+3)"

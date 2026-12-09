@@ -1,34 +1,107 @@
 import {
   LEGENDARY_EVENT_LANE_IDS,
   buildLanePointsModel,
+  laneReachablePoints,
 } from "@/entities/legendary-event"
 import type {
   LaneProgressView,
   LegendaryEvent,
+  LaneReach,
   LegendaryEventLaneId,
   LegendaryEventRun,
 } from "@/entities/legendary-event"
 import { laneTeams } from "@/features/legendary-event-plan"
+import { rankAt, rankIndex } from "@workspace/game-domain"
+import type { Rank } from "@workspace/game-domain"
 
 import type { ClearEstimatesViewModel } from "../legendary-event-page.view-model"
 import type { LanePotentialsViewModel } from "../lane-potential.view-model"
 import { buildTeamCardViewModel, rosterMap } from "../teams/teams.view-model"
 import type {
   TeamCardViewModel,
+  TeamPowerSource,
   TeamsSectionState,
 } from "../teams/teams.view-model"
+import { buildEventBoardTable } from "./event-board.view-model"
 
 /** One lane's row of the Overview Teams overview. */
 export interface LaneTeamsOverview {
   laneId: LegendaryEventLaneId
   /** Saved teams on the lane, incomplete ones included. */
   teamCount: number
-  /** Teams still expected to clear: complete, with a depth (manual or estimated) and points left
-   *  over battles 1..that depth. */
-  stillToClear: number
+  /** Battles a saved team still has points to earn in: a complete team reaches the battle (its
+   *  depth, manual or estimated, is past it) and the battle still holds points for it (defeat-all,
+   *  a covered objective, kill score or high score short of the synced progress). */
+  battlesToClear: number
   /** The roster's defeat-all potential depth; null while the potential is loading or
    *  unavailable. */
   rosterReach: number | null
+  /** The objective the roster reaches least far (its potential depth, the first on a tie); null
+   *  while the potential is loading or unavailable. */
+  weakestObjective: { index: number; depth: number } | null
+  /** Per lane objective in catalog order: the roster's characters that fit it. */
+  objectiveRoster: ObjectiveRoster[]
+}
+
+/** How the synced roster covers one objective. */
+export interface ObjectiveRoster {
+  /** The objective's catalog `index`. */
+  index: number
+  /** Owned characters the lane allows that satisfy the objective. */
+  ownedCount: number
+  /** The rounded average rank of the strongest seven of them (by power, as the Event board lists
+   *  them); null when none is owned. */
+  averageRank: Rank | null
+}
+
+/** The Event board's default list length: the strongest seven units per objective. */
+const TOP_UNITS = 7
+
+/** Each objective's owned count and the average rank of its strongest seven owned units, from the
+ *  Event board's unit table (strongest owned first). */
+export function objectiveRoster(
+  columns: readonly {
+    objectiveIndexes: readonly number[]
+    ownedCount: number
+    units: readonly { rank?: Rank }[]
+  }[]
+): ObjectiveRoster[] {
+  return columns.map((column) => {
+    const ranks = column.units
+      .slice(0, Math.min(TOP_UNITS, column.ownedCount))
+      .flatMap((unit) =>
+        unit.rank === undefined ? [] : [rankIndex(unit.rank)]
+      )
+    return {
+      index: column.objectiveIndexes[0] ?? 0,
+      ownedCount: column.ownedCount,
+      averageRank:
+        ranks.length === 0
+          ? null
+          : rankAt(
+              Math.round(
+                ranks.reduce((sum, rank) => sum + rank, 0) / ranks.length
+              )
+            ),
+    }
+  })
+}
+
+/** The lane objective with the lowest roster potential depth, in catalog order on a tie. */
+export function weakestObjective(
+  objectives: readonly { index: number }[],
+  objectiveDepths: readonly number[]
+): { index: number; depth: number } | null {
+  const ordered = objectives.toSorted((a, b) => a.index - b.index)
+  let weakest: { index: number; depth: number } | null = null
+  for (const [column, objective] of ordered.entries()) {
+    const depth = objectiveDepths[column]
+    if (depth === undefined) continue
+    if (weakest === null || depth < weakest.depth) {
+      weakest = { index: objective.index, depth }
+    }
+  }
+  return weakest
 }
 
 export type TeamsOverviewViewModel =
@@ -36,22 +109,25 @@ export type TeamsOverviewViewModel =
   | { kind: "loading" }
   | { kind: "ready"; lanes: LaneTeamsOverview[] }
 
-/** A team still has clears ahead of it this run. */
-export function isStillToClear(
-  card: Pick<TeamCardViewModel, "incomplete" | "displayedDepth" | "pointsLeft">
-): boolean {
-  return (
-    !card.incomplete &&
-    card.displayedDepth !== null &&
-    card.displayedDepth > 0 &&
-    (card.pointsLeft ?? 0) > 0
-  )
+/** A team card's reach for the reachable points (spec: a team card shows the points it has left
+ *  within its depth); null for an incomplete team or one without a depth above 0. */
+export function cardReach(
+  card: Pick<TeamCardViewModel, "incomplete" | "displayedDepth" | "coverage">
+): LaneReach | null {
+  if (card.incomplete || card.displayedDepth === null) return null
+  if (card.displayedDepth <= 0) return null
+  return {
+    depth: card.displayedDepth,
+    coveredObjectiveIndexes: card.coverage
+      .filter((entry) => entry.derived)
+      .map((entry) => entry.index),
+  }
 }
 
 /**
- * The Overview Teams overview (spec: the Overview tab summarises the event): per lane, how many
- * teams it has, how many of them are still expected to clear (the same depth and points-left the
- * team cards show) and how far the roster reaches. Hidden while signed out or when the plan
+ * The Overview Teams overview (spec: the Overview Teams overview summarises each lane's teams):
+ * per lane, how many teams it has, how many battles its teams still have points to earn in (the
+ * same depths and coverage the team cards read) and how far the roster reaches. Hidden while signed out or when the plan
  * failed to load (the Teams tab shows that error); loading until the plan, the units and the
  * synced progress are in.
  */
@@ -62,9 +138,12 @@ export function buildTeamsOverview({
   estimates,
   progressByLane,
   potentials,
+  unitPower = null,
 }: {
   event: LegendaryEvent
   state: TeamsSectionState
+  /** The power data the Event board orders units by; without it units order by name. */
+  unitPower?: TeamPowerSource
   run: LegendaryEventRun
   estimates: ClearEstimatesViewModel
   progressByLane:
@@ -75,6 +154,8 @@ export function buildTeamsOverview({
     return { kind: "hidden" }
   if (state.kind === "loading") return { kind: "loading" }
   const rosterById = state.roster ? rosterMap(state.roster) : undefined
+  const powerContext =
+    unitPower === null || typeof unitPower === "string" ? null : unitPower
   return {
     kind: "ready",
     lanes: LEGENDARY_EVENT_LANE_IDS.map((laneId) => {
@@ -97,14 +178,41 @@ export function buildTeamsOverview({
           model
         )
       )
+      const reaches = cards
+        .map(cardReach)
+        .filter((reach): reach is LaneReach => reach !== null)
+      const { perBattle } = laneReachablePoints(
+        model,
+        progressByLane?.[laneId],
+        reaches
+      )
       const potential = potentials?.[laneId]
       return {
         laneId,
         teamCount: teams.length,
-        stillToClear: cards.filter(isStillToClear).length,
+        battlesToClear: perBattle.filter((points) => points > 0).length,
         rosterReach:
           potential?.kind === "ready"
             ? potential.potential.defeatAllDepth
+            : null,
+        objectiveRoster: rosterById
+          ? objectiveRoster(
+              buildEventBoardTable(
+                lane,
+                state.units,
+                rosterById,
+                powerContext,
+                new Set(),
+                (unitId) => unitId
+              )
+            )
+          : [],
+        weakestObjective:
+          potential?.kind === "ready"
+            ? weakestObjective(
+                lane.unitsRestrictions,
+                potential.potential.objectiveDepths
+              )
             : null,
       }
     }),

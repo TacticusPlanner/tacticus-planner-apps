@@ -247,6 +247,7 @@
   "laneSummary": {
     "title": "Lane-Zusammenfassung",
     "percent": "{{percent}} %",
+    "gain": "(+{{gain}})",
     "fullyCleared_one": "{{count}} komplett geschafft",
     "fullyCleared_other": "{{count}} komplett geschafft",
     "open": "Fortschrittsraster der Lane {{lane}} öffnen",
@@ -276,13 +277,22 @@
     "counts": "{{teams}} · {{left}}",
     "teams_one": "{{count}} Team",
     "teams_other": "{{count}} Teams",
-    "stillToClear_zero": "nichts mehr zu schaffen",
-    "stillToClear_one": "{{count}} schafft noch Kämpfe",
-    "stillToClear_other": "{{count}} schaffen noch Kämpfe",
+    "battlesToClear_zero": "nichts mehr zu schaffen",
+    "battlesToClear_one": "{{count}} Kampf zu schaffen",
+    "battlesToClear_other": "{{count}} Kämpfe zu schaffen",
+    "weakest": "Am schwächsten: {{objective}}, bis Kampf {{battle}}",
+    "weakestNone": "Am schwächsten: {{objective}}, dein Roster schafft es noch nicht",
+    "objectiveRoster": {
+      "label": "Deine Charaktere pro Ziel",
+      "none": "{{objective}}: keiner deiner Charaktere passt",
+      "some": "{{objective}}: {{count}} deiner Charaktere passen · die stärksten 7 im Schnitt {{rank}}"
+    },
     "info": {
       "label": "So liest du die Team-Übersicht",
-      "teams": "Die gespeicherten Teams jeder Lane und wie viele davon in diesem Lauf innerhalb ihrer Tiefe noch Punkte holen können.",
-      "reach": "Die letzte Zeile zeigt, wie weit die besten Teams deines synchronisierten Rosters kommen, geschaffte Kämpfe mitgezählt."
+      "teams": "Die gespeicherten Teams jeder Lane und in wie vielen Kämpfen sie in diesem Lauf innerhalb ihrer Tiefe noch Punkte holen können.",
+      "reach": "Die letzte Zeile zeigt, wie weit die besten Teams deines synchronisierten Rosters kommen, geschaffte Kämpfe mitgezählt.",
+      "weakest": "Das schwächste Ziel ist das, das die besten Einheiten deines Rosters in den wenigsten Kämpfen erfüllen: hier lohnt sich Aufbau.",
+      "objectives": "Jedes Ziel zeigt, wie viele deiner Charaktere passen, schattiert nach dem durchschnittlichen Rang der stärksten sieben."
     }
   },
   "laneOverview": {

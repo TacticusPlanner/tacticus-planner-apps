@@ -247,6 +247,7 @@
   "laneSummary": {
     "title": "Résumé des voies",
     "percent": "{{percent}} %",
+    "gain": "(+{{gain}})",
     "fullyCleared_one": "{{count}} entièrement terminé",
     "fullyCleared_other": "{{count}} entièrement terminés",
     "open": "Ouvrir la grille de progression de {{lane}}",
@@ -276,13 +277,22 @@
     "counts": "{{teams}} · {{left}}",
     "teams_one": "{{count}} équipe",
     "teams_other": "{{count}} équipes",
-    "stillToClear_zero": "plus rien à réussir",
-    "stillToClear_one": "{{count}} encore à réussir",
-    "stillToClear_other": "{{count}} encore à réussir",
+    "battlesToClear_zero": "plus rien à réussir",
+    "battlesToClear_one": "{{count}} combat à réussir",
+    "battlesToClear_other": "{{count}} combats à réussir",
+    "weakest": "Le plus faible : {{objective}}, jusqu'au combat {{battle}}",
+    "weakestNone": "Le plus faible : {{objective}}, votre roster ne peut pas encore le remplir",
+    "objectiveRoster": {
+      "label": "Vos personnages par objectif",
+      "none": "{{objective}} : aucun de vos personnages ne convient",
+      "some": "{{objective}} : {{count}} de vos personnages conviennent · moyenne des 7 meilleurs {{rank}}"
+    },
     "info": {
       "label": "Comment lire l'aperçu des équipes",
-      "teams": "Les équipes enregistrées de chaque voie, et combien d'entre elles ont encore des points à gagner dans leur profondeur pendant cette manche.",
-      "reach": "La dernière ligne indique jusqu'où vont les meilleures équipes de votre roster synchronisé, en comptant les combats déjà réussis."
+      "teams": "Les équipes enregistrées de chaque voie, et dans combien de combats elles peuvent encore gagner des points dans leur profondeur pendant cette manche.",
+      "reach": "La dernière ligne indique jusqu'où vont les meilleures équipes de votre roster synchronisé, en comptant les combats déjà réussis.",
+      "weakest": "L'objectif le plus faible est celui que les meilleures unités de votre roster remplissent sur le moins de combats : celui à renforcer.",
+      "objectives": "Chaque objectif indique combien de vos personnages conviennent, teinté selon le rang moyen des sept plus forts."
     }
   },
   "laneOverview": {

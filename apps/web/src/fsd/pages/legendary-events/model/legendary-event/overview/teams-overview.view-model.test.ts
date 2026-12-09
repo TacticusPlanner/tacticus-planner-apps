@@ -8,7 +8,12 @@ import { legendaryEventCharacters } from "@/test/fixtures/legendary-event-charac
 import { utharEvent } from "@/test/fixtures/legendary-events"
 
 import type { LanePotentialsViewModel } from "../lane-potential.view-model"
-import { buildTeamsOverview, isStillToClear } from "./teams-overview.view-model"
+import {
+  buildTeamsOverview,
+  cardReach,
+  objectiveRoster,
+  weakestObjective,
+} from "./teams-overview.view-model"
 
 const MEMBERS = [
   "ultraCalgar",
@@ -74,22 +79,70 @@ const overview = (
     potentials,
   })
 
-describe("isStillToClear", () => {
-  it("counts a complete team with a depth and points left", () => {
+describe("cardReach", () => {
+  const coverage = [
+    { index: 0, derived: true, points: 1, clearedThrough: false },
+    { index: 2, derived: false, points: 1, clearedThrough: false },
+  ]
+  it("reads a complete team's depth and its derived objectives", () => {
     expect(
-      isStillToClear({ incomplete: false, displayedDepth: 6, pointsLeft: 900 })
-    ).toBe(true)
+      cardReach({ incomplete: false, displayedDepth: 6, coverage })
+    ).toEqual({ depth: 6, coveredObjectiveIndexes: [0] })
   })
 
-  it("leaves out a team with nothing left, no depth, depth 0 or too few members", () => {
+  it("has no reach without a depth, at depth 0 or with too few members", () => {
     for (const card of [
-      { incomplete: false, displayedDepth: 6, pointsLeft: 0 },
-      { incomplete: false, displayedDepth: null, pointsLeft: null },
-      { incomplete: false, displayedDepth: 0, pointsLeft: 0 },
-      { incomplete: true, displayedDepth: null, pointsLeft: null },
+      { incomplete: false, displayedDepth: null, coverage },
+      { incomplete: false, displayedDepth: 0, coverage },
+      { incomplete: true, displayedDepth: null, coverage },
     ]) {
-      expect(isStillToClear(card)).toBe(false)
+      expect(cardReach(card)).toBeNull()
     }
+  })
+})
+
+describe("weakestObjective", () => {
+  it("picks the lowest potential depth, in catalog order on a tie", () => {
+    const objectives = [{ index: 2 }, { index: 0 }, { index: 1 }]
+    // Depths are in catalog order: index 0, 1, 2.
+    expect(weakestObjective(objectives, [9, 3, 3])).toEqual({
+      index: 1,
+      depth: 3,
+    })
+    expect(weakestObjective(objectives, [0, 3, 3])).toEqual({
+      index: 0,
+      depth: 0,
+    })
+  })
+
+  it("has none without depths", () => {
+    expect(weakestObjective([{ index: 0 }], [])).toBeNull()
+  })
+})
+
+const owned = (rank: "Gold1" | "Diamond1" | "Silver1") => ({ rank })
+
+describe("objectiveRoster", () => {
+  it("counts owned units and averages the strongest seven's ranks", () => {
+    const result = objectiveRoster([
+      {
+        objectiveIndexes: [0],
+        ownedCount: 9,
+        // Seven counted: Diamond1 (15) x3, Gold1 (12) x4 -> 13.29 -> Gold2; the last two are not.
+        units: [
+          ...Array.from({ length: 3 }, () => owned("Diamond1")),
+          ...Array.from({ length: 4 }, () => owned("Gold1")),
+          owned("Silver1"),
+          owned("Silver1"),
+          {},
+        ],
+      },
+      { objectiveIndexes: [1], ownedCount: 0, units: [{}, {}] },
+    ])
+    expect(result).toEqual([
+      { index: 0, ownedCount: 9, averageRank: "Gold2" },
+      { index: 1, ownedCount: 0, averageRank: null },
+    ])
   })
 })
 
@@ -100,7 +153,7 @@ describe("buildTeamsOverview", () => {
     expect(overview({ kind: "loading" }).kind).toBe("loading")
   })
 
-  it("counts each lane's teams and the ones still expected to clear", () => {
+  it("counts each lane's teams and the battles they still have points in", () => {
     const result = overview(
       ready([
         team("deep", { runDepths: depth(6) }),
@@ -116,15 +169,16 @@ describe("buildTeamsOverview", () => {
     )
     if (result.kind !== "ready") throw new Error("expected ready")
     expect(
-      result.lanes.map(({ laneId, teamCount, stillToClear }) => ({
+      result.lanes.map(({ laneId, teamCount, battlesToClear }) => ({
         laneId,
         teamCount,
-        stillToClear,
+        battlesToClear,
       }))
     ).toEqual([
-      { laneId: "alpha", teamCount: 4, stillToClear: 1 },
-      { laneId: "beta", teamCount: 1, stillToClear: 1 },
-      { laneId: "gamma", teamCount: 0, stillToClear: 0 },
+      // Only "deep" plays (depth 6); depth 0, no depth and two members play nothing.
+      { laneId: "alpha", teamCount: 4, battlesToClear: 6 },
+      { laneId: "beta", teamCount: 1, battlesToClear: 3 },
+      { laneId: "gamma", teamCount: 0, battlesToClear: 0 },
     ])
   })
 

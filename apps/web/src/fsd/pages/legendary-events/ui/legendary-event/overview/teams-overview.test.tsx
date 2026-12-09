@@ -75,7 +75,7 @@ const potentials = {
     kind: "ready",
     potential: {
       defeatAllDepth: 14,
-      objectiveDepths: [],
+      objectiveDepths: [14, 3, 9, 3, 12],
       pointsLeft: 0,
       lanePointsLeft: 0,
       fallsBehindBattle: null,
@@ -111,7 +111,7 @@ describe("TeamsOverview", () => {
     i18n = await createTestI18n("en")
   })
 
-  it("shows each lane's teams, the ones still to clear and the roster's reach", () => {
+  it("shows each lane's teams, the battles left to clear and the roster's reach", () => {
     renderOverview({
       kind: "ready",
       plan,
@@ -121,13 +121,24 @@ describe("TeamsOverview", () => {
     expect(screen.getAllByTestId("teams-overview-row")).toHaveLength(3)
     expect(
       within(row("alpha")).getByTestId("teams-overview-counts")
-    ).toHaveTextContent("2 teams · 1 still to clear")
+    ).toHaveTextContent("2 teams · 6 battles to clear")
     expect(
       within(row("alpha")).getByTestId("teams-overview-roster-reach")
     ).toHaveTextContent("Your roster can clear up to battle 14")
+    // The first of the two objectives the roster reaches least far.
+    expect(
+      within(row("alpha")).getByTestId("teams-overview-weakest")
+    ).toHaveTextContent(/^Weakest: .+, up to battle 3$/)
+    expect(
+      within(row("beta")).queryByTestId("teams-overview-weakest")
+    ).toBeNull()
+    // Without a synced roster there is nothing to count per objective.
+    expect(
+      within(row("alpha")).queryByTestId("teams-overview-objectives")
+    ).toBeNull()
     expect(
       within(row("beta")).getByTestId("teams-overview-counts")
-    ).toHaveTextContent("1 team · 1 still to clear")
+    ).toHaveTextContent("1 team · 4 battles to clear")
     expect(
       within(row("beta")).queryByTestId("teams-overview-roster-reach")
     ).toBeNull()

@@ -37,8 +37,9 @@ import type { ProgressGridViewModel } from "../../../model/legendary-event/legen
  * The Overview lane summary (spec: the Overview tab summarises the event): one activatable row
  * per lane led by the lane's name, its earned points of its maximum and the percentage, the count
  * of fully cleared battles once there is one, a bar and one cleared-count indicator per lane
- * objective. Now / Roster potential previews what the synced roster can still reach (a lighter
- * part of each bar). Activating a row jumps to that lane's Synced progress grid.
+ * objective. Now / Roster potential previews what the synced roster can still reach (a
+ * differently coloured part of each bar and the gain in brackets). Activating a row jumps to
+ * that lane's Synced progress grid.
  */
 export function LaneSummary({
   event,
@@ -186,6 +187,20 @@ function LaneSummaryRow({
                     max: number.format(figures.maxPoints),
                   })}
                 </span>
+                {mode === "potential" &&
+                figures.points > progress.pointsEarned ? (
+                  // What the roster adds, in the potential colour (feedback Dec 9).
+                  <span
+                    className="text-sm text-(--chart-2) tabular-nums"
+                    data-testid="lane-summary-gain"
+                  >
+                    {t("laneSummary.gain", {
+                      gain: number.format(
+                        figures.points - progress.pointsEarned
+                      ),
+                    })}
+                  </span>
+                ) : null}
                 <span
                   className="text-sm text-muted-foreground tabular-nums"
                   data-testid="lane-summary-percent"
@@ -251,8 +266,8 @@ function LaneSummaryRow({
   )
 }
 
-/** A summary bar: the earned part solid; in Roster potential mode, the part the roster can still
- *  reach lighter behind it. */
+/** A summary bar: the earned part in the lane colour; in Roster potential mode, the part the
+ *  roster can still reach in the potential colour behind it. */
 function LaneSummaryBar({
   earnedPercent,
   shownPercent,
@@ -291,7 +306,7 @@ function LaneSummaryBar({
       <Progress
         className={heightClassName}
         data-testid={`${testId}-potential`}
-        indicatorClassName="bg-(--event-legendary) opacity-40"
+        indicatorClassName="bg-(--chart-2)"
         max={100}
         value={shownPercent}
       />
@@ -327,9 +342,11 @@ function LaneObjectivesLine({
   const percentOf = (count: number) =>
     total > 0 ? Math.min(100, (count / total) * 100) : 0
   return (
+    // One column per objective, its count above its bar, so a lane's five objectives fit one row
+    // on a phone (feedback Dec 9, as V1's event card).
     <span
       aria-label={t("laneSummary.objectives")}
-      className="flex flex-wrap items-center gap-x-3 gap-y-1"
+      className="grid max-w-2xl grid-cols-5 gap-x-2 gap-y-1"
       data-testid="lane-summary-objectives"
       role="list"
     >
@@ -351,24 +368,39 @@ function LaneObjectivesLine({
           <Tooltip key={objective.index}>
             <TooltipTrigger asChild>
               <span
-                className="flex items-center gap-1 text-xs text-muted-foreground"
+                className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground"
                 data-objective={objective.index}
                 data-testid="lane-summary-objective"
                 role="listitem"
               >
-                <ObjectiveIcon icon={icon} />
-                <span className="sr-only">{text}</span>
-                <span aria-hidden="true" className="tabular-nums">
-                  {number.format(cleared)} / {number.format(total)}
+                <span className="flex min-w-0 items-center gap-1">
+                  <ObjectiveIcon icon={icon} />
+                  <span className="sr-only">{text}</span>
+                  <span aria-hidden="true" className="tabular-nums">
+                    {number.format(cleared)}/{number.format(total)}
+                  </span>
                 </span>
-                <LaneSummaryBar
-                  className="w-8"
-                  earnedPercent={percentOf(synced)}
-                  mode={mode}
-                  shownPercent={percentOf(cleared)}
-                  heightClassName="h-1"
-                  testId="lane-summary-objective-bar"
-                />
+                <span className="flex min-w-0 items-center gap-1">
+                  <LaneSummaryBar
+                    className="min-w-0 flex-1"
+                    earnedPercent={percentOf(synced)}
+                    heightClassName="h-1"
+                    mode={mode}
+                    shownPercent={percentOf(cleared)}
+                    testId="lane-summary-objective-bar"
+                  />
+                  {mode === "potential" && cleared > synced ? (
+                    <span
+                      aria-hidden="true"
+                      className="shrink-0 text-(--chart-2) tabular-nums"
+                      data-testid="lane-summary-objective-gain"
+                    >
+                      {t("laneSummary.gain", {
+                        gain: number.format(cleared - synced),
+                      })}
+                    </span>
+                  ) : null}
+                </span>
               </span>
             </TooltipTrigger>
             <TooltipContent>{text}</TooltipContent>

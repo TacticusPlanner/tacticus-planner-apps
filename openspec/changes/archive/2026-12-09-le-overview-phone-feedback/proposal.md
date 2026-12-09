@@ -5,8 +5,8 @@ Phone feedback on the Legendary Event Overview (Dec 9 2026, before Lysander run 
 ## What Changes
 
 - Overview order becomes Teams overview, lane summary, notes, Run status card. The card's Go to current run button shows on phones too, now that the card is far from the tab strip.
-- New Teams overview: one row per lane with its team count, how many teams are still expected to clear, "No teams yet", and the roster's reach line (moved from the lane summary). A row opens Teams at that lane's Teams section.
-- Lane summary: the lane name leads the figures' line, a whole percentage of points follows the points, "N fully cleared" shows only when N is above 0, and a Now / Roster potential control previews what the synced roster can still reach (lighter bar parts, potential points and percentage, objectives within reach).
+- New Teams overview: one row per lane with its team count, how many battles its teams still have points to earn in, "No teams yet", and the roster's reach line (moved from the lane summary). A row opens Teams at that lane's Teams section.
+- Lane summary: the lane name leads the figures' line, a whole percentage of points follows the points, "N fully cleared" shows only when N is above 0, and a Now / Roster potential control previews what the synced roster can still reach (a second bar colour, potential points and percentage with the gain in brackets, objectives within reach).
 - Notes: the description moves into an info button beside the heading, and the save line no longer reserves height.
 - The event tour visits the lane summary before Run status.
 
