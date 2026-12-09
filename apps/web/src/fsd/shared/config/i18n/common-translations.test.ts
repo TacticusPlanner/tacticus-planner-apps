@@ -68,20 +68,35 @@ describe("common namespace locale parity", () => {
         "run",
         "sourceFailed",
         "openHse",
-        "openLegendaryEvents",
         "endsIn",
         "startsIn",
         "empty",
-        "error",
         "loading",
       ] as const) {
         expect(locale.home.events[key], key).not.toBe(en.home.events[key])
       }
+      for (const key of [
+        "title",
+        "allEvents",
+        "loading",
+        "error",
+        "none",
+        "syncedUnavailable",
+        "noEntry",
+        "fullyAscended",
+        "toStep",
+        "shards",
+        "shardsLabel",
+        "lanes",
+      ] as const) {
+        expect(locale.home.legendary[key], key).not.toBe(en.home.legendary[key])
+      }
       expect(locale.home.events.endsIn).toContain("{{when}}")
       expect(locale.home.events.startsIn).toContain("{{when}}")
       expect(locale.home.events.sourceFailed).toContain("{{type}}")
-      // "points" is also the French word, so only the placeholder is checked.
-      expect(locale.home.events.points).toContain("{{points}}")
+      expect(locale.home.legendary.toStep).toContain("{{step}}")
+      expect(locale.home.legendary.shards).toContain("{{shards}}")
+      expect(locale.home.legendary.shards).toContain("{{total}}")
     }
   )
 

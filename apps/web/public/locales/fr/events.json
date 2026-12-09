@@ -121,15 +121,19 @@
       "steps": {
         "rightNow": {
           "title": "En ce moment",
-          "content": "L'état de vos jetons en un coup d'œil, les jetons au maximum en premier, ainsi que l'événement de l'écran d'accueil et l'Événement Légendaire en cours."
+          "content": "L'état de vos jetons en un coup d'œil, les jetons au maximum en premier, ainsi que les événements en cours."
         },
         "raids": {
           "title": "Raids quotidiens",
           "content": "Voyez ce qu'il reste à raider aujourd'hui pour vos objectifs actifs, un emplacement par ligne. Dépliez la liste pour en voir plus de dix."
         },
+        "legendaryEvent": {
+          "title": "Événement Légendaire",
+          "content": "L'Événement Légendaire en cours, sinon le prochain : vos jetons, points, fragments jusqu'à la prochaine étoile et les objectifs réussis de chaque voie, avec un bouton vers son projet ou son plan."
+        },
         "upcoming": {
           "title": "Événements à venir",
-          "content": "Ce qui commence ensuite. Le prochain Événement Légendaire apparaît toujours ici ou dans En ce moment, avec un bouton vers son projet ou son plan."
+          "content": "Ce qui commence ensuite, une ligne par type d'événement."
         },
         "projects": {
           "title": "Vos projets",

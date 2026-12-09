@@ -3,13 +3,11 @@ import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
 import {
   Card,
-  CardAction,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
 import { Button } from "@workspace/ui/components/button"
-import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import {
   dateTimeFormat,
@@ -18,30 +16,26 @@ import {
 } from "@/shared/lib"
 import { CountdownChip } from "@/shared/ui"
 
-import { homeCardLimit } from "../../model/home-card-limit"
+import { UPCOMING_EVENTS_LIMIT } from "../../model/home-card-limit"
 import {
   homeRememberedCounts,
   listSkeletonShape,
 } from "../../model/remembered-count"
 import { useRememberedCount } from "../../model/use-remembered-count"
-import { collapseUpcoming } from "../../model/select-home-events"
 import type { HomeEventRow } from "../../model/select-home-events"
 import type { HomeEventsState } from "../../model/use-home-events"
 import { HomeEventTile } from "./home-event-tile"
-import { LegendaryEventPlanButton } from "./legendary-event-plan-button"
 import { HomeListSkeleton } from "../home-list-skeleton"
 
-/** Home's "Upcoming events" card: the next occurrence of each kind (Home Screen Event, Legendary
- *  Event, Campaign Event, Incursion, Quest, Hero Release Event, Survival, event shop) by start, the next
- *  Legendary Event pinned among the shown rows unless one is live. A shop with no
- *  start date yet reads "Start date TBA". Distinct from the Events calendar. Each row links to its
- *  own planner page; the header's "See all upcoming" opens the Legendary Events hub at its upcoming
- *  groups. Shows Home's card count (`homeCardLimit`) until "Show more". */
+/** Home's "Upcoming events" card: the next occurrence of each kind (Home Screen Event, Campaign
+ *  Event, Incursion, Quest, Hero Release Event, Survival, event shop, Guild War) by start. Legendary
+ *  Events have their own card above it. A shop with no start date yet reads "Start date TBA".
+ *  Distinct from the Events calendar. Each row links to its own planner page. Shows
+ *  `UPCOMING_EVENTS_LIMIT` rows until "Show more". */
 export function UpcomingEvents({ events }: { events: HomeEventsState }) {
   const { t } = useTranslation("common")
   const [expanded, setExpanded] = useState(false)
-  const isMobile = useIsMobile()
-  const limit = homeCardLimit(isMobile)
+  const limit = UPCOMING_EVENTS_LIMIT
   // As many placeholder rows as the card showed last time, so it doesn't grow on arrival.
   const remembered = useRememberedCount(
     homeRememberedCounts.upcomingEvents,
@@ -61,22 +55,12 @@ export function UpcomingEvents({ events }: { events: HomeEventsState }) {
         </HomeListSkeleton>
       )
     }
-    if (events.status === "error") {
-      return (
-        <p className="text-sm text-destructive" data-testid="home-events-error">
-          {t("home.events.error")}
-        </p>
-      )
-    }
-
     const failedType =
       events.failedSource === "homeScreen"
         ? t("home.events.openHse")
-        : events.failedSource === "legendary"
-          ? t("home.events.openLegendaryEvents")
-          : undefined
+        : undefined
 
-    const collapsed = collapseUpcoming(events, limit)
+    const collapsed = events.upcoming.slice(0, limit)
     const hiddenCount = events.upcoming.length - collapsed.length
     const shown = expanded ? events.upcoming : collapsed
 
@@ -134,22 +118,11 @@ export function UpcomingEvents({ events }: { events: HomeEventsState }) {
     <Card data-testid="home-events-widget" id="home-upcoming">
       <CardHeader>
         <CardTitle>{t("home.events.title")}</CardTitle>
-        <CardAction>
-          {/* Home lists only the next Legendary Event; the hub lists every one still to come. */}
-          <Button asChild size="sm" variant="ghost">
-            <Link data-testid="home-events-see-all" to={LE_HUB_UPCOMING_PATH}>
-              {t("home.events.seeAllUpcoming")}
-            </Link>
-          </Button>
-        </CardAction>
       </CardHeader>
       <CardContent>{body}</CardContent>
     </Card>
   )
 }
-
-/** The Legendary Events hub, scrolled to its Up next / Not announced yet groups. */
-const LE_HUB_UPCOMING_PATH = "/legendary-events#upcoming"
 
 /** The Events calendar's card id on Home. */
 const CALENDAR_ID = "home-calendar"
@@ -174,16 +147,13 @@ function EmptyBody() {
         <Link className={link} to="/dailies/hse">
           {t("home.events.openHse")}
         </Link>
-        <Link className={link} to="/legendary-events">
-          {t("home.events.openLegendaryEvents")}
-        </Link>
       </p>
     </div>
   )
 }
 
 /** An upcoming event as a list row in Right now's tile style: its name, then when it starts and a
- *  short countdown. A Legendary Event keeps its plan action at the end of the row. */
+ *  short countdown. */
 function UpcomingEventRow({
   nowMs,
   row,
@@ -202,11 +172,6 @@ function UpcomingEventRow({
 
   return (
     <HomeEventTile
-      action={
-        row.type === "legendaryEvent" ? (
-          <LegendaryEventPlanButton eventId={row.unitId} />
-        ) : undefined
-      }
       details={
         <>
           <span className="whitespace-nowrap" data-testid="home-events-start">

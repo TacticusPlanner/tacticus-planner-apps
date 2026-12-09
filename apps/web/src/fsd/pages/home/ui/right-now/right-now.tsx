@@ -6,12 +6,10 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import { cn } from "@workspace/ui/lib/utils"
 
 import { useEffect, useState } from "react"
 
-import { useMinuteNow } from "@/entities/legendary-event"
-import { formatEventCountdown, useNumberFormat } from "@/shared/lib"
+import { formatEventCountdown } from "@/shared/lib"
 import { CountdownChip } from "@/shared/ui"
 
 import {
@@ -22,11 +20,10 @@ import {
 import type { HomeEventRow } from "../../model/select-home-events"
 import type { HomeEventsState } from "../../model/use-home-events"
 import { HomeEventTile } from "../events/home-event-tile"
-import { LegendaryEventPlanButton } from "../events/legendary-event-plan-button"
 import { TokenAvailability } from "../token-availability/token-availability"
 
 /** Home's first card: token status and whatever event is live, the two things a glance at Home is
- *  for. Upcoming events live in their own card further down. */
+ *  for. Upcoming events and the Legendary Event live in their own cards further down. */
 export function RightNow({ events }: { events: HomeEventsState }) {
   const { t } = useTranslation("common")
 
@@ -45,7 +42,6 @@ export function RightNow({ events }: { events: HomeEventsState }) {
 
 function LiveEvents({ events }: { events: HomeEventsState }) {
   const { t } = useTranslation("common")
-  const minuteNowMs = useMinuteNow()
   // As many placeholders as were live last time, so the list doesn't grow or shrink on arrival.
   const [placeholders] = useState(() =>
     rememberedCount(homeRememberedCounts.liveEvents)
@@ -75,8 +71,7 @@ function LiveEvents({ events }: { events: HomeEventsState }) {
       </div>
     )
   }
-  const live = events.status === "ready" ? events.live : []
-  const nowMs = events.status === "ready" ? events.nowMs : minuteNowMs
+  const { live, nowMs } = events
   // Read failures are reported once, in Upcoming events.
   if (live.length === 0) {
     return (
@@ -91,17 +86,11 @@ function LiveEvents({ events }: { events: HomeEventsState }) {
 
   return (
     // Two columns at every width: the tiles are small enough for a phone, and on desktop three rows
-    // end about level with the token rings beside them. Dense, so a full-width Legendary Event tile
-    // leaves no hole; the list's own order (soonest end first) is what screen readers follow.
-    <ul
-      className="grid grid-flow-row-dense grid-cols-2 gap-2"
-      data-testid="home-live-events"
-    >
+    // end about level with the token rings beside them. The list's own order (soonest end first) is
+    // what screen readers follow.
+    <ul className="grid grid-cols-2 gap-2" data-testid="home-live-events">
       {live.map((row) => (
-        <li
-          className={cn(row.type === "legendaryEvent" && "col-span-2")}
-          key={row.key}
-        >
+        <li key={row.key}>
           <LiveEventTile nowMs={nowMs} row={row} />
         </li>
       ))}
@@ -110,11 +99,9 @@ function LiveEvents({ events }: { events: HomeEventsState }) {
 }
 
 /** A live event as a compact tile: its name, then how long it has left. Everything here is live,
- *  so there is no Live marker. A Legendary Event adds its synced run and points and its plan
- *  action, and spans the grid's two columns to fit them. */
+ *  so there is no Live marker. */
 function LiveEventTile({ row, nowMs }: { row: HomeEventRow; nowMs: number }) {
   const { t, i18n } = useTranslation("common")
-  const numbers = useNumberFormat()
   const countdown = (narrow: boolean) =>
     formatEventCountdown(row.endMs, nowMs, i18n.language, {
       withHours: true,
@@ -122,15 +109,9 @@ function LiveEventTile({ row, nowMs }: { row: HomeEventRow; nowMs: number }) {
     })
   // A projected Campaign Event end is the catalog's guess, not the game's: no countdown, as on Today.
   const endUnconfirmed = row.type === "campaignEvent" && !row.endConfirmed
-  const isLegendary = row.type === "legendaryEvent"
 
   return (
     <HomeEventTile
-      action={
-        isLegendary ? (
-          <LegendaryEventPlanButton eventId={row.unitId} />
-        ) : undefined
-      }
       className="h-full"
       compact
       data-testid="home-live-event"
@@ -149,21 +130,6 @@ function LiveEventTile({ row, nowMs }: { row: HomeEventRow; nowMs: number }) {
               text={countdown(true)}
             />
           )}
-          {isLegendary && row.points !== undefined ? (
-            <span
-              className="flex flex-wrap gap-x-2"
-              data-testid="home-events-synced"
-            >
-              {row.runNumber === null || row.runNumber === undefined ? null : (
-                <span>{t("home.events.run", { run: row.runNumber })}</span>
-              )}
-              <span>
-                {t("home.events.points", {
-                  points: numbers.format(row.points),
-                })}
-              </span>
-            </span>
-          ) : null}
         </>
       }
       row={row}

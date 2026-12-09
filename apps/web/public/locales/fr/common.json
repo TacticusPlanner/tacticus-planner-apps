@@ -917,6 +917,20 @@
       "showMore_other": "Afficher {{count}} de plus",
       "showLess": "Afficher moins"
     },
+    "legendary": {
+      "title": "Événement Légendaire",
+      "allEvents": "Tous les événements",
+      "loading": "Chargement de l'Événement Légendaire…",
+      "error": "Impossible de charger les Événements Légendaires.",
+      "none": "Aucun Événement Légendaire annoncé pour l'instant.",
+      "syncedUnavailable": "Données synchronisées indisponibles",
+      "noEntry": "Aucune progression synchronisée pour cette manche pour l'instant.",
+      "fullyAscended": "Ascension complète",
+      "toStep": "Jusqu'à {{step}}",
+      "shards": "{{shards}} / {{total}} fragments",
+      "shardsLabel": "Fragments jusqu'à {{step}}",
+      "lanes": "Voies"
+    },
     "events": {
       "title": "Événements à venir",
       "endsIn": "Se termine dans {{when}}",
@@ -924,13 +938,10 @@
       "startsIn": "Commence dans {{when}}",
       "startDateTba": "Date de début à venir",
       "empty": "Aucun événement programmé.",
-      "error": "Impossible de charger les événements.",
       "loading": "Chargement des événements…",
       "run": "Événement {{run}} sur 3",
-      "points": "{{points}} points",
       "sourceFailed": "Impossible de charger les {{type}}.",
       "openHse": "Événements de l'écran d'accueil",
-      "openLegendaryEvents": "Événements Légendaires",
       "openProject": "Ouvrir le projet",
       "projects_one": "{{count}} projet",
       "projects_other": "{{count}} projets",
@@ -938,8 +949,7 @@
       "showMore_one": "Afficher {{count}} de plus",
       "showMore_other": "Afficher {{count}} de plus",
       "showLess": "Afficher moins",
-      "viewCalendar": "Voir le calendrier",
-      "seeAllUpcoming": "Voir tous les prochains"
+      "viewCalendar": "Voir le calendrier"
     },
     "calendar": {
       "title": "Calendrier des événements"
