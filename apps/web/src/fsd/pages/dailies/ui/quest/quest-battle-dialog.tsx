@@ -19,6 +19,11 @@ import {
  * frame, the detail in the body, and Previous / Next in the footer within thumb reach, so logging
  * every battle needs no trip back to the list.
  */
+function focusSheet(event: Event) {
+  event.preventDefault()
+  if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus()
+}
+
 export function QuestBattleDialog({
   battle,
   open,
@@ -44,6 +49,9 @@ export function QuestBattleDialog({
     <ResponsiveDialog
       data-testid="quest-battle-sheet"
       onOpenChange={onOpenChange}
+      // Focus the sheet itself, not its first control: the facts row's "i" would show its tooltip
+      // over the cap line as soon as the sheet opens.
+      onOpenAutoFocus={focusSheet}
       open={open && !!battle}
     >
       {battle ? (

@@ -4,6 +4,7 @@ import { InfoIcon } from "lucide-react"
 import { characterShardIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 
 import {
   CompactProgression,
@@ -95,10 +96,17 @@ export function QuestHeroPayoff({
       t("quest:header.payoff.noStep")
     )
   }
-  const part = (label: ReactNode, shards: number, meaning: ShardMeaning) => {
+  const part = (
+    label: ReactNode,
+    shards: number,
+    meaning: ShardMeaning,
+    className?: string
+  ) => {
     const reached = result(meaning)
     return (
-      <span className="inline-flex flex-wrap items-center gap-x-1">
+      <span
+        className={cn("inline-flex flex-wrap items-center gap-x-1", className)}
+      >
         {label}
         <HeroShards heroId={heroId} shards={shards} sign />
         {reached === null ? null : (
@@ -125,9 +133,11 @@ export function QuestHeroPayoff({
       {part(
         <span>{t("quest:header.payoff.quest")}</span>,
         plain.shards,
-        plain.meaning
+        plain.meaning,
+        "max-sm:basis-full"
       )}
-      <span aria-hidden className="text-muted-foreground">
+      {/* On a phone each part takes its own line, so no dot is left at a line end. */}
+      <span aria-hidden className="text-muted-foreground max-sm:hidden">
         ·
       </span>
       {part(

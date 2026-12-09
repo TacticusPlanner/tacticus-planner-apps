@@ -238,7 +238,7 @@ export function QuestBattleDetail({
           </div>
         ) : null}
         <div
-          className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground"
+          className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground"
           data-testid="quest-battle-facts"
         >
           <span
@@ -249,7 +249,6 @@ export function QuestBattleDetail({
             {t("quest:detail.capLabel", { rarity: tierName })}
             <ProgressionSummary progression={cap.progression} rank={cap.rank} />
           </span>
-          <span aria-hidden>·</span>
           <span
             className="inline-flex items-center gap-1 tabular-nums"
             data-testid="quest-battle-max"
