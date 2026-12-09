@@ -10,10 +10,7 @@ import { RightNow } from "../right-now/right-now"
 import { UpcomingEvents } from "./upcoming-events"
 
 const {
-  eventProjectsMock,
   hseMock,
-  legendaryMock,
-  progressMock,
   incursionWindowMock,
   calendarMock,
   eventShopsMock,
@@ -23,10 +20,7 @@ const {
   eventShopsMock: vi.fn((): unknown => ({ status: "loading" })),
   incursionWindowMock: vi.fn((): unknown => null),
   calendarMock: vi.fn((): unknown => ({ status: "loading" })),
-  eventProjectsMock: vi.fn(),
   hseMock: vi.fn(),
-  legendaryMock: vi.fn(),
-  progressMock: vi.fn(),
 }))
 
 vi.mock("react-i18next", () => ({
@@ -45,23 +39,6 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/features/daily-raids", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/features/daily-raids")>()
   return { ...actual, useHomeScreenEventCalendar: () => hseMock() }
-})
-vi.mock("@/entities/legendary-event", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("@/entities/legendary-event")>()
-  return {
-    ...actual,
-    useLegendaryEvents: () => legendaryMock(),
-    useLegendaryEventsProgress: () => progressMock(),
-  }
-})
-vi.mock("@/features/project-management", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("@/features/project-management")>()
-  return {
-    ...actual,
-    useEventProjects: (eventId: string) => eventProjectsMock(eventId),
-  }
 })
 vi.mock("@/shared/local-data", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/shared/local-data")>()
@@ -97,7 +74,6 @@ vi.mock("@/shared/unit-name", () => ({
 }))
 
 const NOW = Date.parse("2026-10-03T12:00:00Z")
-const retry = vi.fn()
 const entry = (definitionId: string, startUtc: string, endUtc: string) => ({
   definitionId,
   startUtc,
@@ -114,15 +90,6 @@ const rush = entry(
   "2026-10-09T08:00:00Z",
   "2026-10-12T08:00:00Z"
 )
-// Lysander's run 2026-09-29 → 2026-10-06; Uthar's starts 2026-10-11.
-const lysander = {
-  id: "astarLysander",
-  eventStageStartDatesUtc: ["2026-09-29T00:00:00Z"],
-}
-const uthar = {
-  id: "votanUthar",
-  eventStageStartDatesUtc: ["2026-10-11T00:00:00Z"],
-}
 
 const hseReady = (active: typeof hunt | null, upcoming: (typeof hunt)[]) => ({
   status: "ready",
@@ -135,18 +102,6 @@ const hseReady = (active: typeof hunt | null, upcoming: (typeof hunt)[]) => ({
   ],
   nowMs: NOW,
 })
-const legendaryReady = (events: unknown[]) => ({
-  status: "ready",
-  data: events,
-  nowMs: NOW,
-  retry,
-})
-const progressReady = (entries: unknown[] = []) => ({
-  status: "ready",
-  data: entries,
-  retry,
-})
-
 function LocationProbe() {
   const { pathname } = useLocation()
   return <span data-testid="current-path">{pathname}</span>
@@ -205,19 +160,8 @@ describe("Home events (Right now + Upcoming events)", () => {
     vi.useFakeTimers({ toFake: ["Date"] })
     vi.setSystemTime(NOW)
     hseMock.mockReturnValue(hseReady(hunt, [rush]))
-    legendaryMock.mockReturnValue(legendaryReady([lysander, uthar]))
     calendarMock.mockReturnValue({ status: "loading" })
     eventShopsMock.mockReturnValue({ status: "loading" })
-    progressMock.mockReturnValue(
-      progressReady([
-        { id: "astarLysander", currentEventRun: 2, currentPoints: 3410 },
-      ])
-    )
-    eventProjectsMock.mockReturnValue({
-      status: "ready",
-      projects: [],
-      archivedCount: 0,
-    })
   })
   afterEach(() => {
     vi.unstubAllEnvs()
@@ -225,68 +169,34 @@ describe("Home events (Right now + Upcoming events)", () => {
     vi.useRealTimers()
   })
 
-  it("puts live events in Right now with the Legendary Event's run and points", () => {
+  it("puts live events in Right now, never a Legendary Event", () => {
     renderWidget()
 
     const tiles = liveTiles()
-    expect(tiles).toHaveLength(2)
+    expect(tiles).toHaveLength(1)
     expect(tiles[0]).toHaveAttribute("data-type", "homeScreen")
     expect(tiles[0]).toHaveTextContent("definitions.hse-machine-hunt")
     // Everything in Right now is live, so no tile carries a Live marker.
     expect(screen.queryByTestId("home-events-live-badge")).toBeNull()
-    expect(tiles[1]).toHaveAttribute("data-type", "legendaryEvent")
-    // The Legendary Event spans both columns, for its points and plan action.
-    expect(
-      within(screen.getByTestId("home-live-events"))
-        .getAllByRole("listitem")
-        .at(1)
-    ).toHaveClass("col-span-2")
-    expect(tiles[1]).toHaveTextContent("Lysander")
-    expect(
-      within(tiles[1]!).getByTestId("home-events-synced")
-    ).toHaveTextContent("home.events.run:2")
-    expect(
-      within(tiles[1]!).getByTestId("home-events-synced")
-    ).toHaveTextContent("home.events.points:3,410")
-    expect(tiles[1]).toHaveTextContent("home.events.endsIn")
+    expect(tiles[0]).toHaveTextContent("home.events.endsIn")
+    // The Legendary Event has its own card; Right now offers no plan action.
+    expect(screen.queryByTestId("home-le-plan")).toBeNull()
   })
 
   it("lists only not-yet-started events in Upcoming events, with countdowns", () => {
     renderWidget()
 
     const items = upcomingItems()
-    expect(items).toHaveLength(2)
+    expect(items).toHaveLength(1)
     expect(items[0]).toHaveTextContent("definitions.hse-training-rush")
     // Read out in full; shown as a compact "5d 20h".
     expect(items[0]).toHaveTextContent("home.events.startsIn:5 days 20 hr")
     expect(items[0]).toHaveTextContent("5d 20h")
-    expect(items[1]).toHaveTextContent("Uthar")
     expect(
       within(screen.getByTestId("home-events-widget")).queryByTestId(
         "home-events-live-badge"
       )
     ).toBeNull()
-  })
-
-  it("selects and labels rows with one clock when the two sources tick apart", () => {
-    legendaryMock.mockReturnValue({
-      ...legendaryReady([lysander, uthar]),
-      nowMs: NOW + 2 * 86_400_000,
-    })
-    renderWidget()
-
-    expect(upcomingItems()[0]).toHaveTextContent(
-      "home.events.startsIn:5 days 20 hr"
-    )
-  })
-
-  it("omits run and points for a live Legendary Event without a synced entry", () => {
-    progressMock.mockReturnValue(progressReady([]))
-    renderWidget()
-
-    const lysanderTile = liveTiles()[1]!
-    expect(lysanderTile).toHaveTextContent("Lysander")
-    expect(within(lysanderTile).queryByTestId("home-events-synced")).toBeNull()
   })
 
   it("lists a live Incursion in Right now", () => {
@@ -296,7 +206,6 @@ describe("Home events (Right now + Upcoming events)", () => {
       endMs: Date.parse("2026-10-05T00:00:00Z"),
     })
     hseMock.mockReturnValue(hseReady(null, [rush]))
-    legendaryMock.mockReturnValue(legendaryReady([uthar]))
     renderWidget()
 
     const incursion = liveTiles().find(
@@ -312,7 +221,6 @@ describe("Home events (Right now + Upcoming events)", () => {
 
   it("shows a live Campaign Event's countdown only when its end is confirmed", () => {
     hseMock.mockReturnValue(hseReady(null, [rush]))
-    legendaryMock.mockReturnValue(legendaryReady([uthar]))
 
     calendarMock.mockReturnValue(campaignWindow(false))
     const { unmount } = renderWidget()
@@ -342,7 +250,6 @@ describe("Home events (Right now + Upcoming events)", () => {
       ],
     })
     hseMock.mockReturnValue(hseReady(null, [rush]))
-    legendaryMock.mockReturnValue(legendaryReady([uthar]))
     renderWidget()
 
     const tile = liveTiles().find((item) => item.dataset.type === "quest")
@@ -410,12 +317,11 @@ describe("Home events (Right now + Upcoming events)", () => {
       data: [entry("quest", "2026-10-07T00:00:00Z", "2026-10-10T00:00:00Z")],
     })
     hseMock.mockReturnValue(hseReady(null, [rush]))
-    legendaryMock.mockReturnValue(legendaryReady([uthar]))
     renderWidget()
 
     expect(
       screen.getAllByTestId("home-events-row").map((row) => row.dataset.type)
-    ).toEqual(["quest", "homeScreen", "legendaryEvent"])
+    ).toEqual(["quest", "homeScreen"])
     expect(upcomingItems()[0]).toHaveTextContent("definitions.quest")
     calendarMock.mockReturnValue({ status: "loading" })
   })
@@ -448,7 +354,6 @@ describe("Home events (Right now + Upcoming events)", () => {
       ],
     })
     hseMock.mockReturnValue(hseReady(null, [rush]))
-    legendaryMock.mockReturnValue(legendaryReady([uthar]))
     renderWidget()
 
     const hre = liveTiles().find((item) => item.dataset.type === "hre")
@@ -465,7 +370,6 @@ describe("Home events (Right now + Upcoming events)", () => {
     ).getAllByTestId("home-events-row")
     expect(rows.map((row) => row.dataset.type)).toEqual([
       "homeScreen",
-      "legendaryEvent",
       "eventShop",
     ])
     const shop = upcomingItems().at(-1)
@@ -478,8 +382,11 @@ describe("Home events (Right now + Upcoming events)", () => {
     )
   })
 
-  it("shows three upcoming rows on a phone until Show more", async () => {
-    setViewportWidth(390)
+  it.each([
+    ["on a phone", 390],
+    ["on desktop, where it shares its column with the Legendary Event", 1440],
+  ])("shows three upcoming rows %s until Show more", async (_name, width) => {
+    setViewportWidth(width)
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     calendarMock.mockReturnValue({
       status: "ready",
@@ -490,25 +397,24 @@ describe("Home events (Right now + Upcoming events)", () => {
           "2026-10-05T00:00:00Z",
           "2026-10-19T00:00:00Z"
         ),
+        entry("survival", "2026-10-06T00:00:00Z", "2026-10-08T00:00:00Z"),
       ],
     })
     hseMock.mockReturnValue(hseReady(null, [rush]))
-    legendaryMock.mockReturnValue(legendaryReady([uthar]))
     renderWidget()
 
     const types = () =>
       within(screen.getByTestId("home-events-list"))
         .getAllByTestId("home-events-row")
         .map((row) => row.dataset.type)
-    // Uthar is pinned into the third row.
-    expect(types()).toEqual(["quest", "hre", "legendaryEvent"])
+    expect(types()).toEqual(["quest", "hre", "survival"])
     const toggle = screen.getByTestId("home-events-toggle")
     expect(toggle).toHaveTextContent("home.events.showMore:1")
     expect(screen.queryByTestId("home-events-view-calendar")).toBeNull()
 
     await user.click(toggle)
 
-    expect(types()).toEqual(["quest", "hre", "homeScreen", "legendaryEvent"])
+    expect(types()).toEqual(["quest", "hre", "survival", "homeScreen"])
     expect(toggle).toHaveTextContent("home.events.showLess")
 
     // Expanded, the card offers the calendar below.
@@ -532,20 +438,18 @@ describe("Home events (Right now + Upcoming events)", () => {
       endMs: Date.parse("2026-10-10T00:00:00Z"),
     })
     hseMock.mockReturnValue(hseReady(null, [rush]))
-    legendaryMock.mockReturnValue(legendaryReady([uthar]))
     renderWidget()
 
     expect(liveTiles()).toHaveLength(0)
     expect(screen.getByTestId("home-live-none")).toBeInTheDocument()
     expect(
       screen.getAllByTestId("home-events-row").map((row) => row.dataset.type)
-    ).toEqual(["incursion", "homeScreen", "legendaryEvent"])
+    ).toEqual(["incursion", "homeScreen"])
     incursionWindowMock.mockReturnValue(null)
   })
 
   it("shows the nothing-live note when no event is running", () => {
     hseMock.mockReturnValue(hseReady(null, [rush]))
-    legendaryMock.mockReturnValue(legendaryReady([uthar]))
     renderWidget()
 
     expect(screen.getByTestId("home-live-none")).toHaveTextContent(
@@ -553,111 +457,39 @@ describe("Home events (Right now + Upcoming events)", () => {
     )
     expect(
       screen.getAllByTestId("home-events-row").map((row) => row.dataset.type)
-    ).toEqual(["homeScreen", "legendaryEvent"])
+    ).toEqual(["homeScreen"])
   })
 
-  it("offers the plan wizard for a Legendary Event no project targets", () => {
-    renderWidget()
-
-    expect(eventProjectsMock).toHaveBeenCalledWith("votanUthar")
-    const [live, upcoming] = screen.getAllByTestId("home-le-plan")
-    expect(live).toHaveAttribute(
-      "href",
-      "/legendary-events/astarLysander/plan/edit?from=home"
-    )
-    expect(upcoming).toHaveAttribute(
-      "href",
-      "/legendary-events/votanUthar/plan/edit?from=home"
-    )
-  })
-
-  it("opens the targeting project, or lists several in a menu", async () => {
-    const user = userEvent.setup()
-    const linked = (projectId: string, name: string) => ({
-      project: { projectId, name },
-      goals: 1,
-    })
-    eventProjectsMock.mockImplementation((eventId: string) => ({
-      status: "ready",
-      projects:
-        eventId === "astarLysander"
-          ? [linked("p1", "Lysander push")]
-          : [linked("p2", "Uthar A"), linked("p3", "Uthar B")],
-      archivedCount: 0,
-    }))
-    renderWidget()
-
-    expect(screen.getByTestId("home-le-project")).toHaveAttribute(
-      "href",
-      "/plan/goals?project=p1"
-    )
-    await user.click(screen.getByTestId("home-le-projects"))
-    expect(
-      await screen.findByRole("menuitem", { name: "Uthar B" })
-    ).toHaveAttribute("href", "/plan/goals?project=p3")
-  })
-
-  it.each([
-    ["the calendar", "loading", "ready"],
-    ["the catalog", "ready", "loading"],
-  ])("shows loading bodies while %s read is pending", (_name, hse, le) => {
-    hseMock.mockReturnValue(
-      hse === "loading" ? { status: "loading" } : hseReady(null, [])
-    )
-    legendaryMock.mockReturnValue(
-      le === "loading"
-        ? { status: "loading", nowMs: NOW, retry }
-        : legendaryReady([])
-    )
+  it("shows loading bodies while the calendar read is pending", () => {
+    hseMock.mockReturnValue({ status: "loading" })
     renderWidget()
 
     expect(screen.getByTestId("home-events-loading")).toBeInTheDocument()
     expect(screen.getByTestId("home-live-loading")).toBeInTheDocument()
   })
 
-  it("shows the error body only when both reads fail", () => {
+  it("keeps the calendar's events and notes the failed Home Screen Event read", () => {
     hseMock.mockReturnValue({ status: "error" })
-    legendaryMock.mockReturnValue({ status: "error", nowMs: NOW, retry })
-    renderWidget()
-
-    expect(screen.getByTestId("home-events-error")).toBeInTheDocument()
-    expect(screen.getByTestId("home-live-none")).toBeInTheDocument()
-    expect(screen.queryByTestId("home-events-row")).toBeNull()
-  })
-
-  it("keeps Legendary Event rows and notes the failed calendar read", () => {
-    hseMock.mockReturnValue({ status: "error" })
-    legendaryMock.mockReturnValue(legendaryReady([uthar]))
+    incursionWindowMock.mockReturnValue({
+      status: "upcoming",
+      startMs: Date.parse("2026-10-11T00:00:00Z"),
+      endMs: Date.parse("2026-10-14T00:00:00Z"),
+    })
     renderWidget()
 
     expect(screen.getByTestId("home-events-source-failed")).toHaveTextContent(
       "home.events.sourceFailed:home.events.openHse"
     )
+    expect(screen.getByTestId("home-live-none")).toBeInTheDocument()
     expect(upcomingItems()).toHaveLength(1)
-    expect(upcomingItems()[0]).toHaveTextContent("Uthar")
     expect(upcomingItems()[0]).toHaveTextContent(
       "home.events.startsIn:7 days 12 hr"
     )
+    incursionWindowMock.mockReturnValue(null)
   })
 
-  it("keeps Home Screen Event rows and notes the failed catalog read", () => {
-    legendaryMock.mockReturnValue({ status: "error", nowMs: NOW, retry })
-    renderWidget()
-
-    expect(screen.getByTestId("home-events-source-failed")).toHaveTextContent(
-      "home.events.openLegendaryEvents"
-    )
-    expect(liveTiles().map((tile) => tile.dataset.type)).toEqual(["homeScreen"])
-    expect(
-      within(screen.getByTestId("home-events-widget"))
-        .getAllByTestId("home-events-row")
-        .map((row) => row.dataset.type)
-    ).toEqual(["homeScreen"])
-  })
-
-  it("shows the empty body with links to both destinations when nothing is scheduled", () => {
+  it("shows the empty body with a link to Home Screen Events when nothing is scheduled", () => {
     hseMock.mockReturnValue(hseReady(null, []))
-    legendaryMock.mockReturnValue(legendaryReady([]))
     renderWidget()
 
     const empty = screen.getByTestId("home-events-empty")
@@ -665,11 +497,6 @@ describe("Home events (Right now + Upcoming events)", () => {
     expect(
       within(empty).getByRole("link", { name: "home.events.openHse" })
     ).toHaveAttribute("href", "/dailies/hse")
-    expect(
-      within(empty).getByRole("link", {
-        name: "home.events.openLegendaryEvents",
-      })
-    ).toHaveAttribute("href", "/legendary-events")
   })
 
   it("is titled Upcoming events, not the calendar, and the card itself is not a button", () => {
@@ -682,40 +509,14 @@ describe("Home events (Right now + Upcoming events)", () => {
     expect(card).not.toHaveAttribute("tabindex")
   })
 
-  it("links See all upcoming to the Legendary Events hub's upcoming groups", async () => {
-    const user = userEvent.setup()
-    renderWidget()
-
-    const link = within(screen.getByTestId("home-events-widget")).getByRole(
-      "link",
-      { name: "home.events.seeAllUpcoming" }
-    )
-    expect(link).toHaveAttribute("href", "/legendary-events#upcoming")
-
-    await user.click(link)
-    expect(currentPath()).toBe("/legendary-events")
-  })
-
-  it("offers See all upcoming while the events load", () => {
-    hseMock.mockReturnValue({ status: "loading" })
-    legendaryMock.mockReturnValue({ status: "loading", nowMs: NOW, retry })
-    renderWidget()
-
-    expect(screen.getByTestId("home-events-loading")).toBeInTheDocument()
-    expect(screen.getByTestId("home-events-see-all")).toHaveAttribute(
-      "href",
-      "/legendary-events#upcoming"
-    )
-  })
-
   it("renders each row as a link to its own destination", () => {
     renderWidget()
     const rows = screen.getAllByTestId("home-events-row")
 
-    expect(rows.map((row) => row.tagName)).toEqual(["A", "A", "A", "A"])
+    expect(rows.map((row) => row.tagName)).toEqual(["A", "A"])
     // An HSE row opens the HSE tab on that very instance.
     expect(rows[0]!.getAttribute("href")).toMatch(/^\/dailies\/hse\?event=/)
-    expect(rows[1]).toHaveAttribute("href", "/legendary-events/astarLysander")
+    expect(rows[1]!.getAttribute("href")).toMatch(/^\/dailies\/hse\?event=/)
   })
 
   it("opens a row's destination on click, and the card itself navigates nowhere", async () => {
@@ -726,7 +527,7 @@ describe("Home events (Right now + Upcoming events)", () => {
     expect(currentPath()).toBe("/home")
 
     await user.click(screen.getAllByTestId("home-events-row")[1]!)
-    expect(currentPath()).toBe("/legendary-events/astarLysander")
+    expect(currentPath()).toBe("/dailies/hse")
   })
 
   it("activates a focused row with Enter", async () => {
@@ -740,7 +541,6 @@ describe("Home events (Right now + Upcoming events)", () => {
 
   it("changes only the displayed local start with the device timezone", () => {
     hseMock.mockReturnValue(hseReady(null, [rush]))
-    legendaryMock.mockReturnValue(legendaryReady([]))
     const shown = (timeZone: string) => {
       vi.stubEnv("TZ", timeZone)
       const { unmount } = renderWidget()

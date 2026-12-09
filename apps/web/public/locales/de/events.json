@@ -121,15 +121,19 @@
       "steps": {
         "rightNow": {
           "title": "Gerade jetzt",
-          "content": "Dein Token-Status auf einen Blick, volle Token zuerst, dazu das laufende Startbildschirm-Event und Legendäre Event."
+          "content": "Dein Token-Status auf einen Blick, volle Token zuerst, dazu die Events, die gerade laufen."
         },
         "raids": {
           "title": "Tägliche Raids",
           "content": "Sieh, was für deine aktiven Ziele heute noch zu erledigen ist, eine Zeile pro Ort. Klappe die Liste auf, um mehr als zehn zu sehen."
         },
+        "legendaryEvent": {
+          "title": "Legendäres Event",
+          "content": "Das laufende Legendäre Event, sonst das nächste: wann es beginnt oder endet, deine Splitter bis zum nächsten Stern und die erfüllten Ziele jeder Bahn. Tippe darauf, um das Event zu öffnen."
+        },
         "upcoming": {
           "title": "Kommende Events",
-          "content": "Was als Nächstes beginnt. Das nächste Legendäre Event steht immer hier oder unter „Gerade jetzt“, mit einer Schaltfläche zu seinem Projekt oder Plan."
+          "content": "Was als Nächstes beginnt, eine Zeile pro Event-Art."
         },
         "projects": {
           "title": "Deine Projekte",

@@ -160,6 +160,7 @@ export {
 export { useMissionLabel } from "./model/use-mission-label"
 export {
   ASCENSION_STEPS,
+  ASCENSION_STEP_PROGRESSION,
   BUNDLE_CURRENCY,
   MISSION_CURRENCY,
   PREMIUM_BONUS_CURRENCY,

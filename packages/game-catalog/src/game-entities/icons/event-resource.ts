@@ -6,7 +6,7 @@ import { datamineAssetUrl } from "./asset-path"
 const legendaryEventResourceFiles = {
   points: "fonts/lhe_points",
   tokens: "fonts/lhe_tokens",
-  shards: "atlases/ui_icon_character_legendary_event_shard",
+  shards: "atlases/ui_icon_resource_le_shards",
   // The event's crates are the game's tiered chests (Regular to Mythic Event Crate).
   chests: "chests/ui_icon_chest_gold",
 } as const

@@ -29,6 +29,7 @@ describe("useHomePageTutorial", () => {
     expect(steps.desktop.map((step) => step.target)).toEqual([
       '[data-testid="home-right-now"]',
       '[data-testid="home-raids-widget"]',
+      '[data-testid="home-legendary-event"]',
       '[data-testid="home-events-widget"]',
       '[data-testid="home-projects-widget"]',
       '[data-testid="events-calendar-navigation"]',

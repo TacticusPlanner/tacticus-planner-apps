@@ -2,8 +2,6 @@ import { eventStatus } from "@workspace/game-catalog"
 import type { GameCatalogEventShopRecord } from "@workspace/game-catalog"
 
 import { homeScreenEventInstanceKey } from "@/features/daily-raids"
-import { deriveLegendaryEventLifecycle } from "@/entities/legendary-event"
-import type { LegendaryEventProgress } from "@/entities/legendary-event"
 
 import type { CalendarWindow } from "./calendar-window"
 import type { GuildWarPhase } from "./guild-war-phases"
@@ -18,12 +16,6 @@ export interface HomeScreenEventEntry {
   endUtc: string
   /** Occurrence parameters (e.g. a Faction Boost's `targetFactionId`), for its game art. */
   parameters?: Readonly<Record<string, unknown>> | null
-}
-
-/** The fields the rows read from a catalog Legendary Event. */
-export interface LegendaryEventEntry {
-  id: string
-  eventStageStartDatesUtc: readonly string[]
 }
 
 /** The Quest tab for a quest row: a running quest opens the tab as is, an upcoming one opens on its
@@ -84,14 +76,6 @@ export type HomeEventRow =
       parameters: Readonly<Record<string, unknown>> | null
     })
   | (HomeEventRowBase & {
-      type: "legendaryEvent"
-      /** The event unit's snowprint id, also the event id. */
-      unitId: string
-      /** From the sync, for a live event with a synced entry. */
-      runNumber?: number | null
-      points?: number
-    })
-  | (HomeEventRowBase & {
       type: "campaignEvent"
       /** The running campaign from the sync, for a live Campaign Event; the calendar names none. */
       campaignId: string | null
@@ -145,15 +129,13 @@ export interface HomeEvents {
  * device timezone only changes the displayed text). Every running occurrence is live. Upcoming holds
  * the next occurrence of each kind, so a run of Home Screen Events never pushes a Quest, Hero Release
  * Event or event shop off Home: the Home Screen Events that start first (several when they start
- * together), the next Legendary Event with a known start, Campaign Event, Incursion, Quest, Hero
- * Release Event, Survival, and the next dated event shop, else one whose start date is TBA. A shop with no date
+ * together), Campaign Event, Incursion, Quest, Hero Release Event, Survival, and the next dated event shop, else one whose start date is TBA. A shop with no date
  * is never live. A Guild War shows its running phase and the next one; a war phase opens Guild War
  * Offense, a preparation phase opens nothing until Guild War Defense exists. Any source may be `null`
  * when its read failed or is pending.
  */
 export function selectHomeEvents({
   homeScreen,
-  legendary,
   campaignEvent = null,
   incursion = null,
   quest = null,
@@ -166,10 +148,6 @@ export function selectHomeEvents({
   homeScreen: {
     live: readonly HomeScreenEventEntry[]
     upcoming: readonly HomeScreenEventEntry[]
-  } | null
-  legendary: {
-    events: readonly LegendaryEventEntry[]
-    progress: readonly LegendaryEventProgress[]
   } | null
   campaignEvent?:
     (CalendarWindow & { campaignId: string | null; confirmed: boolean }) | null
@@ -210,33 +188,6 @@ export function selectHomeEvents({
       upcoming.push(hseRow(entry, false))
     }
   }
-
-  let nextLegendary: HomeEventRow | null = null
-  for (const event of legendary?.events ?? []) {
-    const lifecycle = deriveLegendaryEventLifecycle(event, nowMs)
-    if (lifecycle.runStartMs === undefined) continue // archived, or upcoming with the date TBA
-    const isLive = lifecycle.state === "active"
-    const synced = isLive
-      ? legendary?.progress.find((entry) => entry.id === event.id)
-      : undefined
-    const row: HomeEventRow = {
-      type: "legendaryEvent",
-      key: `le:${event.id}:${lifecycle.runStartMs}`,
-      unitId: event.id,
-      live: isLive,
-      startMs: lifecycle.runStartMs,
-      endMs: lifecycle.runEndMs,
-      destination: `/legendary-events/${event.id}`,
-      ...(synced
-        ? { runNumber: synced.currentEventRun, points: synced.currentPoints }
-        : {}),
-    }
-    if (isLive) live.push(row)
-    else if (!nextLegendary || row.startMs < nextLegendary.startMs) {
-      nextLegendary = row
-    }
-  }
-  if (nextLegendary) upcoming.push(nextLegendary)
 
   const windowRows: HomeEventRow[] = []
   if (campaignEvent) {
@@ -404,7 +355,6 @@ function guildWarRowsOf(
 /** Breaks ties between live events that end and start together, so the order is the same on every
  *  visit. */
 const LIVE_TYPE_ORDER: readonly HomeEventRow["type"][] = [
-  "legendaryEvent",
   "campaignEvent",
   "incursion",
   "homeScreen",
@@ -424,28 +374,4 @@ function compareLive(a: HomeEventRow, b: HomeEventRow): number {
     LIVE_TYPE_ORDER.indexOf(a.type) - LIVE_TYPE_ORDER.indexOf(b.type)
   if (byType !== 0) return byType
   return a.key.localeCompare(b.key)
-}
-
-/**
- * The upcoming rows Home shows collapsed: the first `limit` by start, with the next Legendary Event
- * pinned into the last slot when none is live, so a Legendary Event is always visible in Right now
- * or Upcoming events. The rest stay behind "Show more", in start order.
- */
-export function collapseUpcoming(
-  { live, upcoming }: HomeEvents,
-  limit: number
-): HomeEventRow[] {
-  const shown = upcoming.slice(0, limit)
-  const hasLiveLegendary = live.some((row) => row.type === "legendaryEvent")
-  const nextLegendary = upcoming.find((row) => row.type === "legendaryEvent")
-  if (
-    !hasLiveLegendary &&
-    nextLegendary &&
-    !shown.includes(nextLegendary) &&
-    limit > 0
-  ) {
-    // Every shown row starts before it, so it stays last in start order.
-    shown.splice(limit - 1, 1, nextLegendary)
-  }
-  return shown
 }
