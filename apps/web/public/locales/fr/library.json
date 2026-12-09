@@ -432,7 +432,7 @@
         }
       }
     },
-    "rarityCap": "Unités jusqu'à {{rarity}}"
+    "rarityCap": "Plafond de rareté : {{rarity}}"
   },
   "unit": {
     "nav": {

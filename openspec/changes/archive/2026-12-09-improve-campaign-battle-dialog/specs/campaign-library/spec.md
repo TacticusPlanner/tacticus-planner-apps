@@ -2,14 +2,14 @@
 
 ### Requirement: Campaign event battles are grouped by rarity cap
 
-A campaign event's page SHALL group its battles under a heading with the rarity icon and "Units up to {rarity}"
+A campaign event's page SHALL group its battles under a heading with the rarity icon and "{rarity} rarity cap"
 wherever the battles' `rarityCap` changes (Common to Rare on Standard, Epic to Mythic on Extremis). A storyline
 campaign, and battles without a `rarityCap`, SHALL show no heading.
 
 #### Scenario: A campaign event is split by rarity cap
 
 - **WHEN** a user opens a Standard campaign event whose first battles cap units at Common and later ones at Uncommon
-- **THEN** the battles appear under "Units up to Common" and then "Units up to Uncommon"
+- **THEN** the battles appear under "Common rarity cap" and then "Uncommon rarity cap"
 
 #### Scenario: A storyline campaign has no rarity headings
 

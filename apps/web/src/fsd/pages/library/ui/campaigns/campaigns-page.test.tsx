@@ -237,8 +237,8 @@ describe("CampaignsPage", () => {
         within(section).getAllByRole("link").length,
       ])
     ).toEqual([
-      ["Common", "Units up to Common", 2],
-      ["Uncommon", "Units up to Uncommon", 1],
+      ["Common", "Common rarity cap", 2],
+      ["Uncommon", "Uncommon rarity cap", 1],
     ])
   })
 

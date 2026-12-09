@@ -10,7 +10,7 @@ Companion change: `campaign-battle-rarity-cap` in `tacticus-planner-api` serves 
 - The dialog lists the battle's rewards: every-win rewards with their drop rate and the item pieces per energy spent, and one-time rewards (first wins by medals, milestones).
 - Energy, unit slots and enemy power in the dialog are hints that open on tap as well as on hover.
 - The shared Library top bar stays on one row on a phone (the back label truncates, the position never wraps).
-- A campaign event's battles are grouped under "Units up to {rarity}" headings (Common to Rare on Standard, Epic to Mythic on Extremis).
+- A campaign event's battles are grouped under "{rarity} rarity cap" headings (Common to Rare on Standard, Epic to Mythic on Extremis).
 
 ## Capabilities
 
