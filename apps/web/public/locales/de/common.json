@@ -930,7 +930,7 @@
       "runShort": "({{run}}/3)",
       "syncedUnavailable": "Synchronisierte Daten nicht verfügbar",
       "fullyAscended": "Vollständig aufgestiegen",
-      "toStep": "Bis {{step}}",
+      "to": "Bis",
       "shards": "{{shards}} / {{total}} Splitter",
       "shardsLabel": "Splitter bis {{step}}",
       "lanes": "Bahnen",

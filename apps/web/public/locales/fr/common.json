@@ -930,7 +930,7 @@
       "runShort": "({{run}}/3)",
       "syncedUnavailable": "Données synchronisées indisponibles",
       "fullyAscended": "Ascension complète",
-      "toStep": "Jusqu'à {{step}}",
+      "to": "Vers",
       "shards": "{{shards}} / {{total}} fragments",
       "shardsLabel": "Fragments jusqu'à {{step}}",
       "lanes": "Voies",

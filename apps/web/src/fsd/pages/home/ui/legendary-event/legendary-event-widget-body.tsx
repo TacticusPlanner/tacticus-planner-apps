@@ -1,7 +1,10 @@
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
 import { CircleCheck } from "lucide-react"
-import { characterIcon } from "@workspace/game-catalog"
+import {
+  characterIcon,
+  legendaryEventResourceIcon,
+} from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
 import { Progress } from "@workspace/ui/components/progress"
 import {
@@ -10,7 +13,10 @@ import {
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
 
-import { useObjectiveLabel } from "@/entities/legendary-event"
+import {
+  ASCENSION_STEP_PROGRESSION,
+  useObjectiveLabel,
+} from "@/entities/legendary-event"
 import type { LegendaryEventLaneId } from "@/entities/legendary-event"
 import {
   dateTimeFormat,
@@ -18,7 +24,12 @@ import {
   useDateLocale,
   useNumberFormat,
 } from "@/shared/lib"
-import { EntityIcon, LiveBadge, ObjectiveIcon } from "@/shared/ui"
+import {
+  CompactProgression,
+  EntityIcon,
+  LiveBadge,
+  ObjectiveIcon,
+} from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
 import type {
@@ -31,7 +42,10 @@ import { LegendaryEventWidgetSkeleton } from "./legendary-event-widget-skeleton"
 
 type EventState = Extract<HomeLegendaryEventViewModel, { kind: "event" }>
 
-/** Each lane's colour (V1's track colours), for its dot and objective bars. */
+/** Every progress bar's colour: the Legendary Event accent, as on the event page. */
+const BAR = "bg-(--event-legendary)"
+
+/** Each lane's colour (V1's track colours), for its dot. */
 const LANE_DOT: Record<LegendaryEventLaneId, string> = {
   alpha: "bg-(--lane-alpha)",
   beta: "bg-(--lane-beta)",
@@ -221,15 +235,34 @@ function ShardsProgress({ shards }: { shards: HomeLegendaryEventShards }) {
       data-step={shards.step}
       data-testid="home-legendary-event-shards"
     >
+      {/* V1's "To Red 4★": the step as its rarity and star icons, the shards with the shard icon. */}
       <p className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-        <span className="truncate">{t("home.legendary.toStep", { step })}</span>
-        <span className="shrink-0 tabular-nums">{text}</span>
+        <span className="flex min-w-0 items-center gap-1.5">
+          {t("home.legendary.to")}
+          <CompactProgression
+            className="text-sm text-foreground"
+            data-testid="home-legendary-event-step"
+            value={ASCENSION_STEP_PROGRESSION[shards.step]}
+          />
+        </span>
+        <span className="flex shrink-0 items-center gap-1 tabular-nums">
+          <span className="sr-only">{text}</span>
+          <span aria-hidden="true">
+            {numbers.format(shards.shards)} / {numbers.format(shards.stepSize)}
+          </span>
+          <EntityIcon
+            alt=""
+            className="shrink-0"
+            size="icon"
+            src={legendaryEventResourceIcon("shards")}
+          />
+        </span>
       </p>
       <Progress
         aria-label={t("home.legendary.shardsLabel", { step })}
         aria-valuetext={text}
         className="h-2.5"
-        indicatorClassName="bg-foreground/50"
+        indicatorClassName={BAR}
         max={100}
         value={percent}
       />
@@ -238,7 +271,7 @@ function ShardsProgress({ shards }: { shards: HomeLegendaryEventShards }) {
 }
 
 /** Every lane (V1's layout): a coloured dot and the lane's name, then while a run is live each
- *  objective's icon, "cleared / battles" and a bar in the lane's colour; before a run only the
+ *  objective's icon, "cleared / battles" and a bar; before a run only the
  *  lane's points as a bar with its percentage and fully cleared battles. */
 function Lanes({
   lanes,
@@ -279,7 +312,7 @@ function Lanes({
   )
 }
 
-/** Before a run: the lane's points earned of its maximum as a bar in the lane's colour, with the
+/** Before a run: the lane's points earned of its maximum as a bar, with the
  *  percentage and the fully cleared battles. */
 function LanePoints({ lane }: { lane: HomeLegendaryEventLane }) {
   const { t } = useTranslation(["common", "legendaryEvents"])
@@ -301,7 +334,7 @@ function LanePoints({ lane }: { lane: HomeLegendaryEventLane }) {
         aria-label={label}
         aria-valuetext={percent.format(share)}
         className="h-2 min-w-0 flex-1"
-        indicatorClassName={LANE_DOT[lane.laneId]}
+        indicatorClassName={BAR}
         max={100}
         value={share * 100}
       />
@@ -358,7 +391,7 @@ function LaneObjectives({ lane }: { lane: HomeLegendaryEventLane }) {
                   <Progress
                     aria-hidden="true"
                     className="h-1.5 w-full"
-                    indicatorClassName={LANE_DOT[lane.laneId]}
+                    indicatorClassName={BAR}
                     max={100}
                     value={
                       total > 0 ? Math.min(100, (cleared / total) * 100) : 0

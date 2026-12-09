@@ -125,9 +125,11 @@ describe("LegendaryEventWidget", () => {
     ).toEqual(["/legendary-events", "/legendary-events/astarLysander"])
 
     const shards = screen.getByTestId("home-legendary-event-shards")
-    expect(shards).toHaveTextContent(
-      "home.legendary.toStep:legendaryEvents:outlook.steps.fourStars"
-    )
+    // The step as its rarity and star icons ("To" Legendary 4★), the shards with their icon.
+    expect(shards).toHaveTextContent("home.legendary.to")
+    expect(
+      within(shards).getByTestId("home-legendary-event-step")
+    ).toHaveAttribute("data-progression", "Legendary:RedFourStars")
     expect(shards).toHaveTextContent("home.legendary.shards:90,120")
     expect(within(shards).getByRole("progressbar")).toHaveAttribute(
       "aria-valuenow",

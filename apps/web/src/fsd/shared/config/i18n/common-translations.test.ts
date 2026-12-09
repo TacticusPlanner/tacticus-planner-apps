@@ -86,7 +86,7 @@ describe("common namespace locale parity", () => {
         "timeLeft",
         "syncedUnavailable",
         "fullyAscended",
-        "toStep",
+        "to",
         "shards",
         "shardsLabel",
         "lanes",
@@ -101,7 +101,6 @@ describe("common namespace locale parity", () => {
       expect(locale.home.legendary.startsIn).toContain("{{when}}")
       expect(locale.home.legendary.timeLeft).toContain("{{when}}")
       expect(locale.home.legendary.runShort).toContain("{{run}}")
-      expect(locale.home.legendary.toStep).toContain("{{step}}")
       expect(locale.home.legendary.shards).toContain("{{shards}}")
       expect(locale.home.legendary.shards).toContain("{{total}}")
     }

@@ -930,7 +930,7 @@
       "runShort": "({{run}}/3)",
       "syncedUnavailable": "Synced data unavailable",
       "fullyAscended": "Fully ascended",
-      "toStep": "To {{step}}",
+      "to": "To",
       "shards": "{{shards}} / {{total}} shards",
       "shardsLabel": "Shards toward {{step}}",
       "lanes": "Lanes",
