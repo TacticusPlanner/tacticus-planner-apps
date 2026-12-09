@@ -19,7 +19,11 @@ import { campaignPath, listCampaigns } from "@/pages/library"
 import { useCampaignDisplay } from "@/shared/lib"
 import { useCatalogDataset, firstRecord } from "@/shared/local-data"
 
-import { itemSearchPath, upgradeSearchPath } from "./entity-search"
+import {
+  factionEntities,
+  itemSearchPath,
+  upgradeSearchPath,
+} from "./entity-search"
 import type { SearchEntity } from "./entity-search"
 
 // Namespaces that hold entity names, loaded on demand: the palette mounts on open, so a cold
@@ -32,13 +36,16 @@ const NAME_NAMESPACES = [
   "unitSearchNames",
   "equipmentItems",
   "upgrades",
+  "factions",
 ] as const
 
 /** The catalog's label for an upgrade slot with no material yet; the palette leaves these out. */
 const PLACEHOLDER_UPGRADE_LABEL = "Coming soon"
 
 /**
- * Every game entity navigation search can open, built from the synced catalog: characters,
+ * Every game entity navigation search can open, built from the synced catalog: the factions of the
+ * characters, Machines of War and NPCs (each with its emblem, opening Library › Characters
+ * filtered to it), characters,
  * Machines of War, NPCs (one per name, as the NPC Library lists them), guild raid bosses and primes,
  * campaigns (one per tier, as the Campaigns Library lists them), items, when `withLegendaryEvents` Legendary Events, and when `withInventory` upgrade materials.
  * An item opens My game › Items searched for it when `withMyItems` (signed in), else Library ›
@@ -55,6 +62,8 @@ export function useEntitySearchIndex({
   withInventory?: boolean
 }): SearchEntity[] {
   const { t } = useTranslation(NAME_NAMESPACES, { useSuspense: false })
+  // The faction rows' unit counts; `common` is loaded with the app shell.
+  const { t: tCommon } = useTranslation("common")
   // Campaign names are composed from the `campaigns` namespace, which has no catalog fallback, so
   // campaigns join the index once it has loaded.
   const campaignDisplay = useCampaignDisplay({ useSuspense: false })
@@ -107,6 +116,7 @@ export function useEntitySearchIndex({
         searchNames: searchNames(record.id),
         to: `/library/characters/${record.id}`,
         iconSrc: characterIcon(record.id),
+        factionId: record.faction,
       })
     }
     for (const record of mowRecords ?? []) {
@@ -117,6 +127,7 @@ export function useEntitySearchIndex({
         searchNames: searchNames(record.id),
         to: `/library/machines-of-war/${record.id}`,
         iconSrc: mowIcon(record.id),
+        factionId: record.faction,
       })
     }
     for (const group of buildNpcGroups(npcRecords ?? [])) {
@@ -130,8 +141,16 @@ export function useEntitySearchIndex({
         searchNames: [],
         to: `/library/npcs/${group.id}`,
         iconSrc: npcPortraitSrc(variationId, group.characterId),
+        factionId: group.factionId,
       })
     }
+    entities.unshift(
+      ...factionEntities(
+        entities,
+        (id, fallback) => t(`factions:${id}`, { defaultValue: fallback }),
+        (kind, count) => tCommon(`nav.factionSearch.${kind}`, { count })
+      )
+    )
     for (const unit of [
       ...(bossPayload?.bosses ?? []),
       ...(bossPayload?.primes ?? []),
@@ -207,6 +226,7 @@ export function useEntitySearchIndex({
     return entities
   }, [
     t,
+    tCommon,
     characterRecords,
     mowRecords,
     npcRecords,

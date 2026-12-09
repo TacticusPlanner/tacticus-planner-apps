@@ -343,6 +343,15 @@
       "whatsNewDescription": "Read the changelog for each release",
       "installAppDescription": "Open the planner in its own window, from your home screen or desktop"
     },
+    "factionSearch": {
+      "heading": "Factions",
+      "characters_one": "{{count}} character",
+      "characters_other": "{{count}} characters",
+      "mows_one": "{{count}} Machine of War",
+      "mows_other": "{{count}} Machines of War",
+      "npcs_one": "{{count}} NPC",
+      "npcs_other": "{{count}} NPCs"
+    },
     "breadcrumb": "Breadcrumb"
   },
   "onslaught": {
