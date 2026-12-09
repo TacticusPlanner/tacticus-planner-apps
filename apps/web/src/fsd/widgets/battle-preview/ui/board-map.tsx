@@ -217,7 +217,7 @@ export function BoardMap({
   if (!collapsible) {
     return (
       <div className="flex justify-center" data-testid="battle-map">
-        <div className="w-full max-w-sm">{picture}</div>
+        <div className="w-full max-w-74">{picture}</div>
       </div>
     )
   }

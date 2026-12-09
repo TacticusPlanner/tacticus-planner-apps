@@ -198,6 +198,7 @@ export function RosterPotentialLine({
   }
   return (
     <DetailsOverlay
+      focusContentOnOpen
       testId="roster-potential-details"
       title={t("laneOverview.potential.title")}
       trigger={
