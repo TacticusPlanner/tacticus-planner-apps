@@ -26,6 +26,17 @@ export interface LegendaryEventEntry {
   eventStageStartDatesUtc: readonly string[]
 }
 
+/** The Quest tab for a quest row: a running quest opens the tab as is, an upcoming one opens on its
+ *  own hero (the tab shows it read-only until it is the current one). */
+function questDestination(
+  occurrence: { featuredCharacterId: string | null },
+  isLive: boolean
+): string {
+  return !isLive && occurrence.featuredCharacterId
+    ? `/dailies/quest?hero=${encodeURIComponent(occurrence.featuredCharacterId)}`
+    : "/dailies/quest"
+}
+
 /** A calendar occurrence with a featured hero (a Quest or a Hero Release Event). */
 export interface FeaturedOccurrence {
   /** Opens the event's planner tab on this occurrence, where the tab supports it. */
@@ -263,8 +274,7 @@ export function selectHomeEvents({
     live: isLive,
     startMs: occurrence.startMs,
     endMs: occurrence.endMs,
-    // The Quest tab opens on the running quest, else the next one.
-    destination: "/dailies/quest",
+    destination: questDestination(occurrence, isLive),
   })
   for (const occurrence of quest?.live ?? []) {
     live.push(questRow(occurrence, true))

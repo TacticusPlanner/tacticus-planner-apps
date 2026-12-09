@@ -339,9 +339,10 @@ type LegendaryEventTierListUnitOpenedEvent = {
 /** An HRE's state on Dailies > HRE: running, a preview of the next one, or past. */
 type HreEventState = "running" | "upcoming" | "past"
 
-/** Where a Quest battle was opened from: a list row, a "Points left" chip, a goal drop, or the
- *  battle view's Previous / Next. */
-type QuestBattleSource = "list" | "pointsLeft" | "goalDrops" | "stepper"
+/** Where a Quest battle was opened from: a list row, a "Points left" chip, a goal drop, the
+ *  battle view's Previous / Next, a prep-list battle link or a score-table row. */
+type QuestBattleSource =
+  "list" | "pointsLeft" | "goalDrops" | "stepper" | "prep" | "scores"
 
 /** Dailies > Quest: a battle's detail was opened. */
 type QuestBattleOpenedEvent = {
@@ -380,11 +381,15 @@ type QuestTeamOptionsOpenedEvent = {
   battle: number
 }
 
-/** Dailies > Quest: the Rewards card's goal button was used. */
+/** Dailies > Quest: a goal button was used: the Rewards card's (the featured hero's Unlock or
+ *  Ascension goal) or a prep-list row's (`unitId`'s Rank goal). */
 type QuestGoalOpenedEvent = {
   type: "quest_goal_opened"
   heroId: string
   action: "open" | "create"
+  source: "rewards" | "prep"
+  /** The prep row's unit; null for the Rewards card. */
+  unitId: string | null
 }
 
 /** Dailies > Quest: the Quest Bundle switch changed. */

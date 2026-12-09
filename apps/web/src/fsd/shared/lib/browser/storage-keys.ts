@@ -66,6 +66,7 @@ export const preferenceRecords = {
     "appInstallCard",
     "tourAutoStarted",
     "guildWarApiNotice",
+    "questApiNotice",
     "v2SurveyDec2026",
     "promoCodes",
     "whatsNewUpdate",

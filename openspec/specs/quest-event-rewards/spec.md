@@ -22,7 +22,7 @@ The Quest tab SHALL show a rewards card listing the 17 `quest-crates` records in
 
 ### Requirement: Featured-hero shards come from won battles, plus 2 per medal with the bundle
 
-Shards **earned** SHALL be 1 for each of the 17 battles with at least 1 medal, plus, with the Quest Bundle, 2 for each medal. The **maximum** SHALL be 17 without the bundle and 17 + 2 × 51 = 119 with it. The card SHALL show earned, maximum and still reachable (maximum minus earned). The bundle toggle SHALL be stored in the occurrence's progress entry as `bundle` and default to off.
+Shards **earned** SHALL be 1 for each of the 17 battles with at least 1 medal, plus, with the Quest Bundle, 2 for each medal. The **maximum** SHALL be 17 without the bundle and 17 + 2 × 51 = 119 with it. The card SHALL show earned, maximum and still reachable (maximum minus earned). The bundle toggle SHALL sit in the tracking section (spec: quest-event-tracker), be stored in the occurrence's progress entry as `bundle` and default to off.
 
 Assumptions:
 

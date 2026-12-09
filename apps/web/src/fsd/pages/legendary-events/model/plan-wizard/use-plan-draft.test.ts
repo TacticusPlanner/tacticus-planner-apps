@@ -25,7 +25,7 @@ const FARMING = vi.hoisted(() => ({
     missingOnslaughtAlliances: new Set<string>(),
   }),
 }))
-vi.mock("./use-upgrade-farming-days", () => ({
+vi.mock("@/features/upgrade-farming/model/use-upgrade-farming-days", () => ({
   useUpgradeFarmingDays: () => FARMING,
 }))
 

@@ -60,7 +60,11 @@ export function resolveEventPlannerPath(
       return `/dailies/hre?event=${encodeURIComponent(occurrenceKey(entry))}`
     }
     case "Quest": {
-      return "/dailies/quest"
+      // Opens that quest (read-only unless it is the current one), not only the current one.
+      const unitId = featuredCharacterId(entry)
+      return unitId
+        ? `/dailies/quest?hero=${encodeURIComponent(unitId)}`
+        : "/dailies/quest"
     }
     case "ShopEvent": {
       return eventShopId

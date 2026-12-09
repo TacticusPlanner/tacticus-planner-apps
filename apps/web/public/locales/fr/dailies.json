@@ -495,17 +495,9 @@
           "title": "La quête",
           "content": "Le héros vedette, qui doit jouer chaque combat, les factions que vous pouvez déployer et le temps restant. Choisissez une autre quête pour consulter ses combats."
         },
-        "summary": {
-          "title": "Votre score",
-          "content": "Vos points sur 8 800, les caisses qu'ils ouvrent et les combats où il reste des points."
-        },
         "battles": {
           "title": "Combats par palier",
           "content": "Les 17 combats de Commun à Mythique avec leurs places, objectifs bonus, butin et points. Sélectionnez-en un pour le voir."
-        },
-        "entry": {
-          "title": "Votre meilleure tentative",
-          "content": "Indiquez les médailles, les points de Victoire éclair et les objectifs bonus remplis. Seule votre meilleure tentative compte."
         },
         "detail": {
           "title": "Détail du combat",
@@ -515,10 +507,6 @@
           "title": "Récompenses",
           "content": "Les caisses que votre score ouvre, les fragments du héros obtenus avec les médailles et ce qu'ils débloquent, avec un raccourci pour en faire un objectif."
         },
-        "tokens": {
-          "title": "Tentatives",
-          "content": "Indiquez vos jetons actuels pour voir si vos tentatives couvrent les combats encore sous leur maximum."
-        },
         "team": {
           "title": "Équipe suggérée",
           "content": "Ton héros de quête plus les unités les plus fortes qui respectent les objectifs bonus, avec la puissance au plafond du palier. Les badges montrent les objectifs remplis par l'équipe."
@@ -526,6 +514,18 @@
         "estimate": {
           "title": "Estimation de victoire",
           "content": "Si ton équipe dépasse la puissance de la bataille au plafond du palier, avec et sans objectifs bonus. Les lignes montrent le verdict, le résumé projette tes points finaux."
+        },
+        "readiness": {
+          "title": "Ce que vous réussissez",
+          "content": "Les combats que votre roster synchronisé réussit au plafond de chaque palier, et les points, caisses et fragments que cela rapporte. Sans saisie."
+        },
+        "prep": {
+          "title": "Montées de rang à préparer",
+          "content": "Les montées de rang qui réussissent plus de combats, les plus rentables d'abord, avec le temps de farm et un raccourci pour ajouter l'objectif."
+        },
+        "tracking": {
+          "title": "Suivre votre progression",
+          "content": "Facultatif : Tacticus ne partage pas la progression de quête, saisissez donc ici vos scores et jetons pour compter points, caisses et tentatives."
         }
       }
     },

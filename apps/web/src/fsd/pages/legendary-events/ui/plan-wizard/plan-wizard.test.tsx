@@ -32,7 +32,7 @@ const FARMING: { status: string; estimate: () => unknown } = {
     missingOnslaughtAlliances: MISSING_ONSLAUGHT,
   }),
 }
-vi.mock("../../model/plan-wizard/use-upgrade-farming-days", () => ({
+vi.mock("@/features/upgrade-farming/model/use-upgrade-farming-days", () => ({
   useUpgradeFarmingDays: () => FARMING,
 }))
 

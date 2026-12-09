@@ -20,7 +20,21 @@
     "enemies": "Factions ennemies",
     "enemiesShort": "Ennemies",
     "rule": "{{hero}} doit être déployé dans chaque combat et joue au plafond de rareté du palier, avec +20 % de santé, d'armure et de dégâts.",
-    "ruleLabel": "Règle de composition"
+    "ruleLabel": "Règle de composition",
+    "payoff": {
+      "line": "Cette quête : jusqu'à {{shards}} fragments",
+      "bundle": "{{shards}} avec le Pack de Quête",
+      "unlocks": "le débloque",
+      "short": "il manque {{short}} pour le débloquer",
+      "reaches": "atteint {{last}}",
+      "noStep": "pas assez pour l'étoile suivante",
+      "label": "Ce que les fragments de cette quête apportent à {{hero}}",
+      "hintBase": "1 fragment pour la première médaille de chaque combat : {{shards}}.",
+      "hintBundle": "Le Pack de Quête ajoute 2 par médaille sur {{medals}} médailles : +{{bonus}}.",
+      "hintHeld": "Vous avez {{held}} fragments.",
+      "hintUnlock": "Le déblocage coûte {{cost}} fragments.",
+      "hintSteps": "Étapes d'étoile couvertes avec le pack : {{steps}}."
+    }
   },
   "picker": {
     "label": "Quête",
@@ -52,16 +66,8 @@
     "moreEnemies_other": "+{{formatted}} autres"
   },
   "entry": {
-    "title": "Votre meilleure tentative",
-    "medals": "Médailles",
     "medalsValue_one": "{{count}} médaille",
     "medalsValue_other": "{{count}} médailles",
-    "lightning": "Points de Victoire éclair",
-    "lightningDecrease": "Moins de points de Victoire éclair",
-    "lightningIncrease": "Plus de points de Victoire éclair",
-    "fullHp": "PV au maximum",
-    "objectives": "Objectifs bonus",
-    "notWon": "Sans médaille, le combat n'est pas gagné : il compte 0.",
     "opens": "Les scores s'ouvrent au début de la quête : {{when}}."
   },
   "summary": {
@@ -257,5 +263,56 @@
     "previous": "Précédent",
     "next": "Suivant",
     "position": "{{index}} sur {{count}}"
+  },
+  "upcoming": {
+    "title": "Prochaines quêtes",
+    "pick": "Ouvrir la quête de {{hero}}"
+  },
+  "readiness": {
+    "title": "Que puis-je réussir ?",
+    "cleared": "Votre roster réussit {{cleared}} combats sur {{total}}",
+    "close_one": "{{count}} de justesse",
+    "close_other": "{{count}} de justesse",
+    "tier": "{{cleared}}/{{count}}",
+    "points": "Environ {{total}} / {{max}} points",
+    "crates": "{{opened}} caisses sur {{count}}",
+    "shards": "{{shards}} fragments",
+    "unknownSome_one": "{{count}} combat sans estimation : données ennemies incomplètes.",
+    "unknownSome_other": "{{count}} combats sans estimation : données ennemies incomplètes.",
+    "sync": "Synchronisez votre compte pour voir quels combats votre roster réussit.",
+    "unknown": "Pas d'estimation : données ennemies ou puissance des unités manquantes."
+  },
+  "prep": {
+    "title": "Montées de rang pour réussir plus de combats",
+    "intro": "Les unités jouent au plafond de rareté de chaque palier : une montée de rang n'aide donc que les paliers dont le plafond dépasse le rang de l'unité, surtout Légendaire et Mythique.",
+    "empty": "Aucune montée de rang seule ne permet de réussir un autre combat.",
+    "allClear": "Votre roster réussit déjà tous les combats estimés.",
+    "points": "+{{points}} points",
+    "battles_one": "{{count}} combat de plus :",
+    "battles_other": "{{count}} combats de plus :",
+    "battle": "C{{number}}",
+    "days_one": "Environ {{count}} jour de farm",
+    "days_other": "Environ {{count}} jours de farm",
+    "readyBy": "prêt le {{date}}",
+    "readyNow": "Prêt maintenant : vous avez tout le nécessaire",
+    "lateStart": "après le début de la quête",
+    "lateEnd": "après la fin de la quête",
+    "farmingPending": "Estimation du temps de farm…",
+    "farmingUnknown": "Temps de farm impossible à estimer",
+    "addGoal": "Ajouter l'objectif",
+    "openGoal": "Ouvrir l'objectif",
+    "showAll": "Afficher les {{formatted}}",
+    "showFewer": "Afficher moins"
+  },
+  "tracking": {
+    "title": "Suivre votre progression",
+    "intro": "Facultatif. Saisissez vos scores pour compter les points, caisses, fragments et tentatives restantes.",
+    "notice": "La progression de quête n'est pas synchronisée depuis Tacticus. Saisissez vos scores ci-dessous si vous voulez les suivre.",
+    "noticeDismiss": "Fermer",
+    "scores": "Scores",
+    "legend": "Médailles · Victoire éclair (max {{max}}) · objectifs",
+    "medalsLabel": "Médailles, combat {{number}}",
+    "lightningLabel": "Points de Victoire éclair, combat {{number}}",
+    "objectiveLabel": "{{objective}} ({{score}} points), combat {{number}}"
   }
 }

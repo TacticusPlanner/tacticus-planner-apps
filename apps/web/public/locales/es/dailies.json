@@ -495,17 +495,9 @@
           "title": "La misión",
           "content": "El héroe protagonista, que debe jugar todas las batallas, las facciones que puedes desplegar y el tiempo restante. Elige otra misión para ver sus batallas."
         },
-        "summary": {
-          "title": "Tu puntuación",
-          "content": "Tus puntos sobre 8800, las cajas que abren y las batallas en las que aún quedan puntos."
-        },
         "battles": {
           "title": "Batallas por nivel",
           "content": "Las 17 batallas de Común a Mítico con sus huecos, objetivos adicionales, botín y puntos. Selecciona una para verla."
-        },
-        "entry": {
-          "title": "Tu mejor intento",
-          "content": "Anota medallas, puntos de Victoria relámpago y los objetivos adicionales que cumpliste. Solo cuenta tu mejor intento."
         },
         "detail": {
           "title": "Detalle de la batalla",
@@ -515,10 +507,6 @@
           "title": "Recompensas",
           "content": "Las cajas que abre tu puntuación, los fragmentos del héroe por medallas y lo que desbloquean, con un atajo para planificarlos como objetivo."
         },
-        "tokens": {
-          "title": "Intentos",
-          "content": "Anota tus fichas actuales para ver si tus intentos cubren las batallas que aún no están al máximo."
-        },
         "team": {
           "title": "Equipo sugerido",
           "content": "Tu protagonista más las unidades más fuertes que cumplen los objetivos extra, con el poder al límite del nivel. Las insignias muestran qué objetivos cumple el equipo."
@@ -526,6 +514,18 @@
         "estimate": {
           "title": "Estimación de victoria",
           "content": "Si tu equipo supera el poder de la batalla al límite del nivel, con y sin objetivos extra. Las filas muestran el veredicto y el resumen prevé tus puntos finales."
+        },
+        "readiness": {
+          "title": "Lo que puedes superar",
+          "content": "Qué batallas supera tu plantilla sincronizada en el límite de cada nivel, y los puntos, cajas y fragmentos que suma. Sin introducir nada."
+        },
+        "prep": {
+          "title": "Subidas de rango para preparar",
+          "content": "Las subidas de rango que superan más batallas, primero las de más puntos, con el tiempo de farmeo y un atajo para añadir el objetivo."
+        },
+        "tracking": {
+          "title": "Sigue tu progreso",
+          "content": "Opcional: Tacticus no comparte el progreso de la misión, así que introduce aquí tus puntuaciones y fichas para contar puntos, cajas e intentos."
         }
       }
     },

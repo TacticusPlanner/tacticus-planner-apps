@@ -135,6 +135,14 @@ const row = (number: number) =>
   screen
     .getAllByTestId("quest-battle-row")
     .find((element) => element.dataset.battle === String(number))!
+const scoreRow = (number: number) =>
+  screen
+    .getAllByTestId("quest-score-row")
+    .find((element) => element.dataset.battle === String(number))!
+const lightning = (number: number) =>
+  screen.getByRole("spinbutton", {
+    name: `Lightning Victory points, battle ${number}`,
+  })
 
 describe("QuestPage", () => {
   beforeAll(async () => {
@@ -219,13 +227,23 @@ describe("QuestPage", () => {
   it("scores battle 1 at 500, keeps it on reload, and counts nothing with 0 medals", async () => {
     const user = userEvent.setup()
     const { unmount } = renderPage()
-    await screen.findAllByTestId("quest-battle-row")
-    await user.click(screen.getByRole("radio", { name: "3 medals" }))
-    await user.click(screen.getByRole("button", { name: "Full HP" }))
-    await user.click(screen.getByRole("checkbox", { name: /No summons/ }))
+    await screen.findAllByTestId("quest-score-row")
+    // Scores are entered in the tracking section's table, not in the battle detail.
+    expect(screen.queryByTestId("quest-score-entry")).toBeNull()
+    await user.click(
+      within(scoreRow(1)).getByRole("radio", { name: "3 medals" })
+    )
+    await user.clear(lightning(1))
+    await user.type(lightning(1), "200")
+    await user.click(
+      within(scoreRow(1)).getByRole("checkbox", { name: /No summons/ })
+    )
     expect(within(row(1)).getByTestId("quest-battle-points")).toHaveTextContent(
       "500 / 600"
     )
+    expect(
+      within(scoreRow(1)).getByTestId("quest-score-points")
+    ).toHaveTextContent("500 / 600")
     expect(screen.getByTestId("quest-summary-total")).toHaveTextContent(
       "500 / 8,800"
     )
@@ -244,17 +262,19 @@ describe("QuestPage", () => {
         within(row(1)).getByTestId("quest-battle-points")
       ).toHaveTextContent("500 / 600")
     )
-    await user.click(screen.getByRole("radio", { name: "0 medals" }))
+    await user.click(
+      within(scoreRow(1)).getByRole("radio", { name: "0 medals" })
+    )
     expect(within(row(1)).getByTestId("quest-battle-points")).toHaveTextContent(
       "0 / 600"
     )
-    expect(screen.getByRole("button", { name: "Full HP" })).toBeDisabled()
+    expect(lightning(1)).toBeDisabled()
   })
 
   it("tracks the next crate, the hero's shards with the bundle, and the attempts left", async () => {
     const user = userEvent.setup()
     renderPage()
-    await screen.findAllByTestId("quest-battle-row")
+    await screen.findAllByTestId("quest-score-row")
     expect(await screen.findByTestId("quest-crate-to-go")).toHaveTextContent(
       "1,000 points to go"
     )
@@ -262,8 +282,11 @@ describe("QuestPage", () => {
       "9 attempts for 17 battles to improve (assuming your bank is full now; enter your tokens for an exact count) · 8 attempts short"
     )
 
-    await user.click(screen.getByRole("radio", { name: "3 medals" }))
-    await user.click(screen.getByRole("button", { name: "Full HP" }))
+    await user.click(
+      within(scoreRow(1)).getByRole("radio", { name: "3 medals" })
+    )
+    await user.clear(lightning(1))
+    await user.type(lightning(1), "200")
     expect(screen.getByTestId("quest-crate-to-go")).toHaveTextContent(
       "600 points to go"
     )
@@ -296,7 +319,16 @@ describe("QuestPage", () => {
     expect(await screen.findByTestId("quest-tokens-preview")).toHaveTextContent(
       "about 42 attempts"
     )
-    expect(screen.getByRole("switch", { name: /Quest Bundle/ })).toBeDisabled()
+    // The tracking section says when scores open, with no table or bundle switch yet.
+    expect(
+      within(screen.getByTestId("quest-tracking")).getByTestId(
+        "quest-scores-open"
+      )
+    ).toBeVisible()
+    expect(screen.queryByTestId("quest-score-table")).toBeNull()
+    expect(screen.queryByRole("switch", { name: /Quest Bundle/ })).toBeNull()
+    // No quest is running, so no sync notice.
+    expect(screen.queryByTestId("quest-api-notice")).toBeNull()
   })
 
   it("closes the battles in the claim window but keeps the rewards", async () => {
@@ -440,7 +472,11 @@ describe("QuestPage", () => {
     expect(await screen.findByTestId("quest-header-claim")).toHaveTextContent(
       /Battles are closed\. Claim your rewards: 14 \S+ left/
     )
-    expect(await screen.findByRole("radio", { name: "3 medals" })).toBeEnabled()
+    await screen.findAllByTestId("quest-score-row")
+    expect(
+      within(scoreRow(1)).getByRole("radio", { name: "3 medals" })
+    ).toBeEnabled()
+    expect(screen.queryByTestId("quest-api-notice")).toBeNull()
   })
 
   it("previews Kîmm read-only", async () => {
@@ -497,8 +533,10 @@ describe("QuestPage", () => {
       expect(screen.getByTestId("quest-header-hero")).toHaveTextContent("Cyrus")
     )
     expect(screen.getAllByTestId("quest-battle-row")).toHaveLength(17)
-    expect(screen.queryByTestId("quest-score-entry")).toBeNull()
+    expect(screen.queryByTestId("quest-tracking")).toBeNull()
     expect(screen.queryByTestId("quest-summary")).toBeNull()
+    // Browsing still shows what the roster clears.
+    expect(screen.getByTestId("quest-readiness")).toBeInTheDocument()
     await user.click(
       screen.getByRole("button", { name: "Open the current quest" })
     )
@@ -517,7 +555,7 @@ describe("QuestPage", () => {
     expect(
       within(sheet).getByRole("heading", { name: "Battle 4 · Uncommon" })
     ).toBeVisible()
-    expect(within(sheet).getByTestId("quest-score-entry")).toBeInTheDocument()
+    expect(within(sheet).queryByTestId("quest-score-table")).toBeNull()
     expect(within(sheet).getByTestId("quest-battle-detail")).toHaveAttribute(
       "data-battle",
       "4"
@@ -555,7 +593,61 @@ describe("QuestPage", () => {
       "Nubari"
     )
     await screen.findAllByTestId("quest-battle-row")
-    expect(screen.queryByTestId("quest-score-entry")).toBeNull()
+    expect(screen.queryByTestId("quest-tracking")).toBeNull()
+  })
+
+  it("shows the shards payoff, what the roster clears, upcoming quests and the no-sync notice", async () => {
+    const user = userEvent.setup()
+    mocks.instance = {
+      ...instance("running", "2026-10-23T18:00:00Z"),
+      schedule: [
+        {
+          heroId: "astarEradicator",
+          startUtc: nubariEntry.startUtc,
+          endUtc: nubariEntry.endUtc,
+          status: "live",
+        },
+        {
+          heroId: "votanChampion",
+          startUtc: "2026-11-11T00:00:00Z",
+          endUtc: "2026-11-14T00:00:00Z",
+          status: "next",
+        },
+      ],
+    }
+    renderPage()
+    expect(await screen.findByTestId("quest-header-payoff")).toHaveTextContent(
+      "This quest: up to 17 shards · 119 with the Quest Bundle"
+    )
+    // No synced roster: the readiness card asks for a sync and the prep list stays hidden.
+    expect(await screen.findByTestId("quest-readiness")).toHaveTextContent(
+      "Sync your account"
+    )
+    expect(screen.queryByTestId("quest-prep")).toBeNull()
+
+    // Manual tracking sits last, with the dismissable notice while the quest runs.
+    const sections = screen.getByTestId("quest-sections")
+    expect(
+      within(sections)
+        .getByTestId("quest-tracking")
+        .compareDocumentPosition(
+          within(sections).getByTestId("quest-battle-list")
+        ) & Node.DOCUMENT_POSITION_PRECEDING
+    ).toBeTruthy()
+    expect(screen.getByTestId("quest-api-notice")).toBeVisible()
+    await user.click(screen.getByRole("button", { name: "Dismiss" }))
+    expect(screen.queryByTestId("quest-api-notice")).toBeNull()
+
+    const runs = screen.getAllByTestId("quest-upcoming-run")
+    expect(runs.map((run) => run.dataset.hero)).toEqual([
+      "astarEradicator",
+      "votanChampion",
+    ])
+    expect(runs[0]).toHaveAttribute("aria-current", "true")
+    await user.click(runs[1]!)
+    await waitFor(() =>
+      expect(screen.getByTestId("quest-header-hero")).toHaveTextContent("Kîmm")
+    )
   })
 
   it("gives the tour targets that render on desktop and mobile", async () => {
