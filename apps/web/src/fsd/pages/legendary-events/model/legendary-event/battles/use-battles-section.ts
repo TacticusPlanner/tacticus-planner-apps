@@ -40,7 +40,6 @@ export function useBattlesSection({
   const [selectedByLane, setSelectedByLane] = useState<
     Partial<Record<LegendaryEventLaneId, number>>
   >({})
-  const [mapOpen, setMapOpen] = useState(false)
   const states = useMemo(
     () =>
       event
@@ -76,11 +75,9 @@ export function useBattlesSection({
             selectedIndex: selectedByLane[laneId],
             onSelect: (index: number) =>
               setSelectedByLane((current) => ({ ...current, [laneId]: index })),
-            mapOpen,
-            onMapOpenChange: setMapOpen,
           } satisfies BattlesViewModel,
         ])
       ),
-    [states, selectedByLane, mapOpen]
+    [states, selectedByLane]
   )
 }

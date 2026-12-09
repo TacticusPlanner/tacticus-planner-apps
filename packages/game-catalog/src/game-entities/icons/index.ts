@@ -37,6 +37,7 @@ export {
   guildRaidChestTier,
   heroReleaseChestIcon,
   heroReleaseCurrencyIcon,
+  legendaryEventCurrencyIcon,
   heroReleaseEventResourceIcon,
   legendaryEventResourceIcon,
   questEventPointsIcon,

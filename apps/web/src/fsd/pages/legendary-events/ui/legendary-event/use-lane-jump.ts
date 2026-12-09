@@ -89,7 +89,11 @@ export function useLaneJump(
   const jumpToLane = useCallback(
     (lane: LegendaryEventLaneId) =>
       // The heading carries the sticky-strip offset as scroll-margin (see progress-parts.tsx).
-      jump("run", () => document.getElementById(progressHeadingId(lane)), lane),
+      jump(
+        "progress",
+        () => document.getElementById(progressHeadingId(lane)),
+        lane
+      ),
     [jump]
   )
   const openTeams = useCallback(

@@ -1,9 +1,10 @@
-import { useTranslation } from "react-i18next"
+import { Trans, useTranslation } from "react-i18next"
 import type { TFunction } from "i18next"
 import { legendaryEventResourceIcon } from "@workspace/game-catalog"
 import type { LegendaryEventResource } from "@workspace/game-catalog"
-import { Coins, Flag, FolderOpen, Sparkles, TriangleAlert } from "lucide-react"
+import { Flag, Sparkles, TriangleAlert } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
+import { Fragment } from "react"
 import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { Button } from "@workspace/ui/components/button"
@@ -16,7 +17,7 @@ import {
 import type { TokenPlanView } from "@/features/legendary-event-tokens"
 import type { AscensionStep } from "@/entities/legendary-event"
 import { formatEventCountdown, numberFormat } from "@/shared/lib"
-import { EntityIcon, IconLine } from "@/shared/ui"
+import { EntityIcon, IconLine, InfoPopover } from "@/shared/ui"
 
 import {
   buildCurrentRunStatusModel,
@@ -30,6 +31,8 @@ import type {
   PlanGoalsNote,
 } from "../../model/legendary-event/current-run-status.view-model"
 import type { RunStatusViewModel } from "../../model/legendary-event/legendary-event-page.view-model"
+import { CurrencyIcon, StepIcon } from "./run-status-icons"
+import { useResourceIconComponents } from "./use-resource-icon-components"
 
 const ROW_ICON: Record<RunStatusRow["key"], LegendaryEventResource | null> = {
   points: "points",
@@ -44,9 +47,9 @@ const ROW_ICON: Record<RunStatusRow["key"], LegendaryEventResource | null> = {
  * character step, so each fact shows once. The Reward outlook stays on Overview.
  * Before the event has a team (`planned` false) there is no forecast to show: the table keeps only
  * Now and one line asks for a plan (LE audit 2, E1), linking to the wizard when `planHref` is set.
- * `goalsNote` says the forecast counts the synced roster while the plan's upgrade goals are open
- * (LE audit 2, W1); `goalsView`, the forecast with those goals done, adds the points the plan
- * promises under the synced End of run figure, so the page and the wizard agree (LE audit 3, W3).
+ * Resources show as the game's icons, and each End of run cell is one number and its gain; what the
+ * run earns in currency and the figures with the plan's upgrade goals done (`goalsNote`,
+ * `goalsView`: LE audit 2 W1, LE audit 3 W3) sit in the column's "i" (feedback Dec 9).
  */
 export function CurrentRunStatus({
   runStatus,
@@ -56,6 +59,7 @@ export function CurrentRunStatus({
   planHref,
   goalsNote = null,
   goalsView,
+  currencyIcon,
 }: {
   runStatus: Extract<RunStatusViewModel, { kind: "synced" }>
   view: TokenPlanView
@@ -64,9 +68,12 @@ export function CurrentRunStatus({
   planned?: boolean
   planHref?: string
   goalsNote?: PlanGoalsNote | null
+  /** The event's currency icon (`useEventCurrencyIcon`); a coin without one. */
+  currencyIcon?: string
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
+  const icons = useResourceIconComponents(currencyIcon)
   const model = buildCurrentRunStatusModel(runStatus, view)
   const goalsModel =
     planned && goalsNote && goalsView?.kind === "ready"
@@ -104,6 +111,10 @@ export function CurrentRunStatus({
     view.milestoneGap.run === model.endRun?.run
       ? view.milestoneGap
       : null
+  const goalRows = model.rows.flatMap((row) => {
+    const value = goalsEnd(row.key)
+    return value === null ? [] : [{ key: row.key, value }]
+  })
 
   return (
     <div
@@ -178,7 +189,19 @@ export function CurrentRunStatus({
                 {t("runStatus.current.now")}
               </th>
               {endLabel ? (
-                <th className="pb-1 text-right font-normal">{endLabel}</th>
+                <th className="pb-1 text-right font-normal">
+                  <span className="inline-flex items-center justify-end gap-1">
+                    {endLabel}
+                    <EndOfRunInfo
+                      currencyIcon={currencyIcon}
+                      currencyRow={model.rows.find(
+                        (row) => row.key === "currency"
+                      )}
+                      goalRows={goalRows}
+                      goalsNote={goalsNote}
+                    />
+                  </span>
+                </th>
               ) : null}
             </tr>
           </thead>
@@ -186,42 +209,24 @@ export function CurrentRunStatus({
             {model.rows.map((row) => (
               <tr data-testid={`run-status-row-${row.key}`} key={row.key}>
                 <th className="py-0.5 text-left font-normal" scope="row">
-                  <span className="flex items-center gap-2">
-                    <RowIcon resource={ROW_ICON[row.key]} />
-                    {t(`runStatus.current.rows.${row.key}`)}
-                  </span>
+                  <RowIcon
+                    currencyIcon={currencyIcon}
+                    label={t(`runStatus.current.rows.${row.key}`)}
+                    rowKey={row.key}
+                  />
                 </th>
                 <td className="py-0.5 text-right tabular-nums">
                   {number.format(row.now)}
                 </td>
                 {endLabel ? (
-                  <td className="py-0.5 text-right tabular-nums">
-                    {row.end === null
-                      ? "—"
-                      : row.key === "currency"
-                        ? // Currency's end is what chests leave; the run earns more (LE audit 2, E5).
-                          t("runStatus.current.currencyLeft", {
-                            value: number.format(row.end),
-                          })
-                        : number.format(row.end)}
-                    {row.gain === null ? null : (
+                  <td className="py-0.5 text-right whitespace-nowrap tabular-nums">
+                    {row.end === null ? "—" : number.format(row.end)}
+                    {/* Currency's gain is what the run earns, not end minus now: chests spend it
+                        (LE audit 2, E5), so it sits in the column's "i". */}
+                    {row.gain === null || row.key === "currency" ? null : (
                       <span className="ml-1 text-xs text-muted-foreground">
-                        {t(
-                          row.key === "currency"
-                            ? "runStatus.current.gainEarned"
-                            : "runStatus.current.gain",
-                          { value: number.format(row.gain) }
-                        )}
-                      </span>
-                    )}
-                    {goalsEnd(row.key) === null ? null : (
-                      <span
-                        className="block text-xs text-muted-foreground"
-                        data-row={row.key}
-                        data-testid="run-status-with-goals"
-                      >
-                        {t("runStatus.current.withGoals", {
-                          value: number.format(goalsEnd(row.key) ?? 0),
+                        {t("runStatus.current.gain", {
+                          value: number.format(row.gain),
                         })}
                       </span>
                     )}
@@ -233,13 +238,20 @@ export function CurrentRunStatus({
         </table>
         <ul className="flex flex-col gap-1 text-sm">
           <li data-testid="run-status-milestone">
-            {model.milestone
-              ? t("runStatus.milestone", {
+            {model.milestone ? (
+              <Trans
+                components={icons}
+                i18nKey="runStatus.milestoneIcons"
+                ns="legendaryEvents"
+                values={{
                   points: number.format(model.milestone.pointsToGo),
                   milestone: model.milestone.milestone,
                   currency: number.format(model.milestone.engramPayout),
-                })
-              : t("runStatus.noMilestone")}
+                }}
+              />
+            ) : (
+              t("runStatus.noMilestone")
+            )}
           </li>
           {planned && model.goal ? <GoalLine goal={model.goal} /> : null}
           {planned ? null : (
@@ -257,25 +269,17 @@ export function CurrentRunStatus({
               ) : null}
             </GlyphLine>
           )}
-          {planned && goalsNote ? (
-            <GlyphLine icon={FolderOpen} testId="run-status-goals-note">
-              {t("runStatus.current.goalsNote", {
-                count: goalsNote.count,
-                project: goalsNote.projectName,
-              })}{" "}
-              <Button asChild className="h-auto p-0" variant="link">
-                <Link to={goalsNote.href}>
-                  {t("runStatus.current.openProject")}
-                </Link>
-              </Button>
-            </GlyphLine>
-          ) : null}
           {model.ohSoClose ? (
             <GlyphLine icon={TriangleAlert} testId="run-status-oh-so-close">
-              {t("tokenPlan.forecast.ohSoClose", {
-                shards: model.ohSoClose.shards,
-                blackstone: number.format(model.ohSoClose.blackstone),
-              })}
+              <Trans
+                components={icons}
+                i18nKey="runStatus.current.ohSoClose"
+                ns="legendaryEvents"
+                values={{
+                  shards: number.format(model.ohSoClose.shards),
+                  blackstone: number.format(model.ohSoClose.blackstone),
+                }}
+              />
             </GlyphLine>
           ) : null}
         </ul>
@@ -285,22 +289,109 @@ export function CurrentRunStatus({
   )
 }
 
-/** The end-of-run points with the plan's goals done, when they differ from the synced forecast. */
-function RowIcon({ resource }: { resource: LegendaryEventResource | null }) {
+/**
+ * The End of run column's "i": what the run earns in currency (its gain is not end minus now:
+ * chests spend it, LE audit 2 E5) and, while the plan's upgrade goals are open, each figure with
+ * them done and a link to the project. Nothing when it has neither.
+ */
+function EndOfRunInfo({
+  currencyRow,
+  goalsNote,
+  goalRows,
+  currencyIcon,
+}: {
+  currencyRow: RunStatusRow | undefined
+  goalsNote: PlanGoalsNote | null
+  goalRows: readonly { key: RunStatusRow["key"]; value: number }[]
+  currencyIcon: string | undefined
+}) {
+  const { t, i18n } = useTranslation("legendaryEvents")
+  const number = numberFormat(i18n.language)
+  const icons = useResourceIconComponents(currencyIcon)
+  const earned =
+    currencyRow && currencyRow.end !== null && currencyRow.gain !== null
+      ? { gain: currencyRow.gain, left: currencyRow.end }
+      : null
+  if (!earned && !goalsNote) return null
+  return (
+    <InfoPopover
+      className="-my-1"
+      data-testid="run-status-end-info"
+      label={t("runStatus.current.endInfo.label")}
+    >
+      {earned ? (
+        <p data-testid="run-status-currency-earned">
+          <Trans
+            components={icons}
+            i18nKey="runStatus.current.endInfo.currency"
+            ns="legendaryEvents"
+            values={{
+              earned: number.format(earned.gain),
+              left: number.format(earned.left),
+            }}
+          />
+        </p>
+      ) : null}
+      {goalsNote ? (
+        <div className="grid gap-1" data-testid="run-status-goals-note">
+          <p>
+            {t("runStatus.current.endInfo.goals", {
+              count: goalsNote.count,
+              project: goalsNote.projectName,
+            })}
+          </p>
+          {goalRows.length > 0 ? (
+            <ul className="flex flex-wrap gap-x-3 gap-y-1 text-foreground">
+              {goalRows.map((row) => (
+                <li
+                  className="flex items-center gap-1 tabular-nums"
+                  data-row={row.key}
+                  data-testid="run-status-with-goals"
+                  key={row.key}
+                >
+                  <RowIcon currencyIcon={currencyIcon} rowKey={row.key} />
+                  {number.format(row.value)}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <Button asChild className="h-auto justify-start p-0" variant="link">
+            <Link to={goalsNote.href}>
+              {t("runStatus.current.openProject")}
+            </Link>
+          </Button>
+        </div>
+      ) : null}
+    </InfoPopover>
+  )
+}
+
+/** A table row's resource as the game's icon, named by `label` (the row header has no words). */
+function RowIcon({
+  rowKey,
+  currencyIcon,
+  label = "",
+}: {
+  rowKey: RunStatusRow["key"]
+  currencyIcon: string | undefined
+  label?: string
+}) {
+  const resource = ROW_ICON[rowKey]
   if (resource === null) {
-    return <Coins aria-hidden="true" className="size-icon shrink-0" />
+    return <CurrencyIcon label={label} src={currencyIcon} />
   }
   return (
     <EntityIcon
+      alt={label}
+      className="inline-block shrink-0 align-text-bottom"
       size="icon"
-      alt=""
-      className="shrink-0"
       src={legendaryEventResourceIcon(resource)}
     />
   )
 }
 
-/** The character step line (also the what-if panel's). */
+/** The character step line (also the what-if panel's): steps as their rarity and stars, shards as
+ *  the game's icon. */
 export function GoalLine({
   goal,
   testId = "run-status-goal",
@@ -311,7 +402,27 @@ export function GoalLine({
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
   const pastText = usePastLastStepText()
-  const step = (value: AscensionStep) => t(`outlook.steps.${value}`)
+  const icons = useResourceIconComponents(undefined)
+  const stepText = (
+    key:
+      | "stepThisRun"
+      | "then"
+      | "thenTokens"
+      | "later"
+      | "laterTokens"
+      | "shardsShortAtEnd",
+    step: AscensionStep | null,
+    values: Record<string, string | number>
+  ) => (
+    <Trans
+      components={
+        step === null ? icons : { ...icons, step: <StepIcon step={step} /> }
+      }
+      i18nKey={`runStatus.current.${key}`}
+      ns="legendaryEvents"
+      values={values}
+    />
+  )
   const coveredText = (short: RunStatusTokensShort) =>
     short.coveredBy === "none"
       ? null
@@ -333,39 +444,31 @@ export function GoalLine({
     )
   }
   if (goal.kind === "thisRun") {
-    const reached = [
-      t("runStatus.current.stepThisRun", {
-        step: step(goal.step),
-        token: goal.token,
-      }),
+    const reached: ReactNode[] = [
+      stepText("stepThisRun", goal.step, { token: goal.token }),
       goal.countsOn ? countsOnText(t, goal.countsOn) : null,
     ]
-      .filter(Boolean)
-      .join(" · ")
     const then = goal.then
+    const rest: ReactNode[] = then
+      ? then.tokensShort
+        ? [
+            stepText("thenTokens", then.step, {
+              short: t("runStatus.current.tokensShort", {
+                count: then.tokensShort.tokens,
+              }),
+              shards: number.format(then.shardsShort),
+            }),
+            coveredText(then.tokensShort),
+          ]
+        : [
+            stepText("then", then.step, {
+              shards: number.format(then.shardsShort),
+            }),
+          ]
+      : [pastText(goal.past)]
     return (
       <GlyphLine icon={Sparkles} testId={testId}>
-        {then
-          ? `${reached} · ${
-              then.tokensShort
-                ? [
-                    t("runStatus.current.thenTokens", {
-                      step: step(then.step),
-                      short: t("runStatus.current.tokensShort", {
-                        count: then.tokensShort.tokens,
-                      }),
-                      shards: number.format(then.shardsShort),
-                    }),
-                    coveredText(then.tokensShort),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")
-                : t("runStatus.current.then", {
-                    step: step(then.step),
-                    shards: number.format(then.shardsShort),
-                  })
-            }`
-          : [reached, pastText(goal.past)].filter(Boolean).join(" · ")}
+        {joinNodes([...reached, ...rest])}
       </GlyphLine>
     )
   }
@@ -378,35 +481,47 @@ export function GoalLine({
   if (goal.tokensShort) {
     return (
       <GlyphLine icon={Flag} testId={testId}>
-        {t("runStatus.current.laterTokens", {
-          step: step(goal.step),
+        {stepText("laterTokens", goal.step, {
           short: shortText(goal.tokensShort),
         })}
         <span
           className="block text-xs text-muted-foreground"
           data-testid={`${testId}-shards`}
         >
-          {[
-            t("runStatus.current.shardsShortAtEnd", {
+          {joinNodes([
+            stepText("shardsShortAtEnd", null, {
               shards: number.format(goal.shardsShort),
             }),
             at,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
+          ])}
         </span>
       </GlyphLine>
     )
   }
-  const short = t("runStatus.current.later", {
-    step: step(goal.step),
-    shards: number.format(goal.shardsShort),
-  })
   return (
     <GlyphLine icon={Flag} testId={testId}>
-      {at ? `${short} · ${at}` : short}
+      {joinNodes([
+        stepText("later", goal.step, {
+          shards: number.format(goal.shardsShort),
+        }),
+        at,
+      ])}
     </GlyphLine>
   )
+}
+
+/** The parts that are set, joined by " · ". */
+function joinNodes(parts: ReactNode[]): ReactNode {
+  const kept = parts.filter(
+    (part) => part !== null && part !== undefined && part !== ""
+  )
+  return kept.map((part, index) => (
+    // The parts are fixed per render; their order is their identity.
+    <Fragment key={index}>
+      {index > 0 ? " · " : null}
+      {part}
+    </Fragment>
+  ))
 }
 
 /** "counts on 2 ad tokens", "counts on bonus delivery" or both. */

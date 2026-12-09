@@ -6,6 +6,7 @@ import { createTestI18n, i18nWrapper } from "@/test/i18n"
 import { fireEvent, render, screen, within } from "@/test/render"
 
 import { HowPointsDisclosure, LaneOverviewFigures } from "./lane-overview"
+import { RosterPotentialMap } from "./roster-potential-map"
 import type {
   LanePotentialViewModel,
   LanePotentialsViewModel,
@@ -57,8 +58,24 @@ async function renderFigures(
   )
 }
 
+// The plan wizard's map: the summary, the map and the legend in place.
+async function renderMap({
+  view = READY_ALPHA,
+  isMobile = false,
+}: { view?: LanePotentialViewModel; isMobile?: boolean } = {}) {
+  const i18n = await createTestI18n("en")
+  return render(
+    <RosterPotentialMap
+      isMobile={isMobile}
+      lane={lysanderEvent.alpha}
+      view={view}
+    />,
+    { wrapper: i18nWrapper(i18n) }
+  )
+}
+
 describe("LaneOverviewFigures", () => {
-  it("renders Lysander's Alpha lane figures", async () => {
+  it("renders Lysander's Alpha lane figures with the roster potential as one line", async () => {
     await renderFigures()
     const alpha = within(screen.getByTestId("legendary-event-lane-figures"))
 
@@ -68,8 +85,82 @@ describe("LaneOverviewFigures", () => {
     expect(alpha.getByTestId("legendary-event-lane-battles")).toHaveTextContent(
       "18 battles"
     )
+    // No map on the board (feedback Dec 9): the line opens it.
+    expect(alpha.queryByTestId("roster-potential-map")).toBeNull()
+    expect(alpha.getByTestId("roster-potential-open")).toHaveTextContent(
+      "Roster reaches battle 6 · 1,386 of 8,745 points left"
+    )
+  })
 
-    const columns = alpha.getAllByTestId("roster-potential-column")
+  it("opens the details, the map and the legend from the line", async () => {
+    const user = userEvent.setup()
+    await renderFigures()
+    await user.click(screen.getByTestId("roster-potential-open"))
+    const details = await screen.findByTestId("roster-potential-details")
+
+    expect(
+      within(details).getByTestId("roster-potential-details-lines")
+    ).toHaveTextContent(
+      "Falls behind at battle 7 · no unit for Flying, No Resilient"
+    )
+    expect(
+      within(details).getAllByTestId("roster-potential-column")
+    ).toHaveLength(18)
+    expect(
+      within(within(details).getByTestId("roster-potential-legend"))
+        .getAllByRole("listitem")
+        .map((item) => item.textContent)
+    ).toEqual(["Cleared", "Teams reach", "Roster can reach", "Out of reach"])
+  })
+
+  it("lists every battle in the details on mobile", async () => {
+    const user = userEvent.setup()
+    await renderFigures("alpha", { isMobile: true })
+    await user.click(screen.getByTestId("roster-potential-open"))
+    const details = await screen.findByTestId("roster-potential-details")
+    const rows = within(details).getAllByRole("row")
+    // A header row, then one row per battle: its number, points and six state cells.
+    expect(within(rows[1]!).getAllByRole("cell")).toHaveLength(8)
+    expect(
+      within(details).getByTestId("roster-potential-legend")
+    ).toBeInTheDocument()
+  })
+
+  it("asks for clear estimates when the potential is unavailable", async () => {
+    await renderFigures("alpha", {
+      potentials: {
+        alpha: { kind: "unavailable", cells: alphaCells },
+        beta: LOADING,
+        gamma: LOADING,
+      },
+    })
+
+    expect(screen.getByTestId("roster-potential-summary")).toHaveTextContent(
+      "Roster potential needs clear estimates"
+    )
+    expect(screen.queryByTestId("roster-potential-open")).toBeNull()
+  })
+
+  it("shows a skeleton while the potential loads", async () => {
+    await renderFigures("beta")
+
+    expect(screen.getByTestId("roster-potential-loading")).toBeInTheDocument()
+  })
+
+  it("keeps the how-points disclosure collapsed until opened", async () => {
+    await renderFigures()
+    const disclosure = screen.getByTestId("legendary-event-how-points")
+
+    expect(disclosure).not.toHaveAttribute("open")
+    fireEvent.click(within(disclosure).getByText("How points work"))
+    expect(disclosure).toHaveAttribute("open")
+  })
+})
+
+describe("RosterPotentialMap", () => {
+  it("labels every battle column", async () => {
+    await renderMap()
+    const columns = screen.getAllByTestId("roster-potential-column")
     expect(columns).toHaveLength(18)
     expect(columns[0]).toHaveAccessibleName(
       "Battle 1 · 32 points · Defeat all: Cleared · Eviscerate: Teams reach · Suppressive Fire: Out of reach · Flying: Out of reach · Min 5 hits: Out of reach · No Resilient: Out of reach"
@@ -80,7 +171,7 @@ describe("LaneOverviewFigures", () => {
   })
 
   it("summarises how far the roster gets and where it falls behind", async () => {
-    await renderFigures()
+    await renderMap()
     const summary = screen.getByTestId("roster-potential-summary")
 
     expect(summary).toHaveTextContent(
@@ -92,7 +183,7 @@ describe("LaneOverviewFigures", () => {
   })
 
   it("draws each cell's state and names every state in the legend", async () => {
-    await renderFigures()
+    await renderMap()
     const states = screen
       .getAllByTestId("roster-potential-column")
       .map((column) =>
@@ -110,28 +201,8 @@ describe("LaneOverviewFigures", () => {
     ).toEqual(["Cleared", "Teams reach", "Roster can reach", "Out of reach"])
   })
 
-  it("asks for clear estimates when the potential is unavailable", async () => {
-    await renderFigures("alpha", {
-      potentials: {
-        alpha: { kind: "unavailable", cells: alphaCells },
-        beta: LOADING,
-        gamma: LOADING,
-      },
-    })
-
-    expect(screen.getByTestId("roster-potential-summary")).toHaveTextContent(
-      "Roster potential needs clear estimates"
-    )
-  })
-
-  it("shows a skeleton while the potential loads", async () => {
-    await renderFigures("beta")
-
-    expect(screen.getByTestId("roster-potential-loading")).toBeInTheDocument()
-  })
-
   it("numbers every third battle on mobile", async () => {
-    await renderFigures("alpha", { isMobile: true })
+    await renderMap({ isMobile: true })
     const numbers = within(screen.getByTestId("roster-potential-map"))
       .getAllByRole("listitem", { hidden: true })
       .map(
@@ -143,7 +214,7 @@ describe("LaneOverviewFigures", () => {
   })
 
   it("names each objective row and keeps Teams reach apart from Cleared (LE audit 4, W6)", async () => {
-    await renderFigures()
+    await renderMap()
     expect(
       screen
         .getByTestId("roster-potential-rows")
@@ -159,7 +230,7 @@ describe("LaneOverviewFigures", () => {
 
   it("makes the whole map one tap target on mobile, listing every battle in a sheet (audit X5)", async () => {
     const user = userEvent.setup()
-    await renderFigures("alpha", { isMobile: true })
+    await renderMap({ isMobile: true })
     expect(screen.queryByTestId("roster-potential-column")).toBeNull()
     await user.click(
       screen.getByRole("button", {
@@ -171,14 +242,5 @@ describe("LaneOverviewFigures", () => {
     // A header row, then one row per battle: its number, points and six state cells.
     expect(within(rows[1]!).getAllByRole("cell")).toHaveLength(8)
     expect(within(rows[1]!).getAllByRole("cell")[0]).toHaveTextContent("1")
-  })
-
-  it("keeps the how-points disclosure collapsed until opened", async () => {
-    await renderFigures()
-    const disclosure = screen.getByTestId("legendary-event-how-points")
-
-    expect(disclosure).not.toHaveAttribute("open")
-    fireEvent.click(within(disclosure).getByText("How points work"))
-    expect(disclosure).toHaveAttribute("open")
   })
 })

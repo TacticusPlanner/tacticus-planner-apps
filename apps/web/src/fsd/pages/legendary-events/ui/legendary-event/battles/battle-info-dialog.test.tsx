@@ -36,8 +36,6 @@ describe("BattleInfoDialog", () => {
       },
       selectedIndex: undefined,
       onSelect: () => {},
-      mapOpen: false,
-      onMapOpenChange: () => {},
     }
     render(
       <BattleInfoDialog
@@ -65,8 +63,6 @@ describe("BattleInfoDialog", () => {
       },
       selectedIndex: undefined,
       onSelect: () => {},
-      mapOpen: false,
-      onMapOpenChange: () => {},
     }
     const onChange = vi.fn()
     const onClose = vi.fn()

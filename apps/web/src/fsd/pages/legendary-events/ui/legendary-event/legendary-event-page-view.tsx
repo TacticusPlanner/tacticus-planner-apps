@@ -49,6 +49,7 @@ import {
 import { ProgressSection } from "./progress/progress-section"
 import { CurrentRunStatus } from "./current-run-status"
 import { planGoalsNote } from "../../model/legendary-event/current-run-status.view-model"
+import { useEventCurrencyIcon } from "../../model/legendary-event/use-event-currency-icon"
 import type { PlanWizardEntry } from "../plan-wizard/plan-wizard"
 import { RewardOutlook } from "./reward-outlook"
 import { RunStatusCard } from "./run-status-card"
@@ -125,6 +126,7 @@ function LegendaryEventPageBody({
   const noTeams =
     teamsState.kind === "ready" && teamsState.plan.teams.length === 0
   const eventProjects = useEventProjects(props.event.id)
+  const currencyIcon = useEventCurrencyIcon(props.event.id)
   const goalsNote =
     eventProjects.status === "ready"
       ? planGoalsNote(eventProjects.projects)
@@ -189,6 +191,7 @@ function LegendaryEventPageBody({
             current={(runStatus) => (
               <>
                 <CurrentRunStatus
+                  currencyIcon={currencyIcon}
                   goalsNote={goalsNote}
                   goalsView={tokens.goalsView}
                   nowMs={props.nowMs}
@@ -197,7 +200,11 @@ function LegendaryEventPageBody({
                   runStatus={runStatus}
                   view={tokens.view}
                 />
-                <RewardOutlook compact outlook={props.outlook} />
+                <RewardOutlook
+                  compact
+                  currencyIcon={currencyIcon}
+                  outlook={props.outlook}
+                />
               </>
             )}
             isMobile={isMobile}
@@ -244,6 +251,7 @@ function LegendaryEventPageBody({
                 teams={props.teams}
               />
             )}
+            onOpenLeaderboards={() => props.onSelectTab("leaderboards")}
             onAddTeam={(laneId, objectiveIndexes, unitId) =>
               props.teamEditor.openTeamEditor({
                 laneId,
@@ -256,23 +264,27 @@ function LegendaryEventPageBody({
             unitPower={props.teams.unitPower}
           />
           <HowPointsDisclosure />
-          {shown.length === 1 && shown[0] ? (
-            <LeaderboardSection
-              event={props.event}
-              laneId={shown[0]}
-              layout={leaderboardLayout}
-              leaderboard={props.leaderboard}
-              progressGrid={props.progressGrid}
-            />
-          ) : (
-            <CrossLaneLeaderboard
-              event={props.event}
-              laneIds={shown}
-              layout={leaderboardLayout}
-              leaderboard={props.leaderboard}
-              progressGrid={props.progressGrid}
-            />
-          )}
+        </TabPanel>
+      ) : null}
+      {selectedTab === "progress" ? (
+        <TabPanel tab="progress">
+          <ProgressSection
+            event={props.event}
+            // The lane selection sits (and sticks) inside the section, under its heading (LE
+            // audit 4, R2).
+            laneSelector={laneSelector}
+            laneIds={shown}
+            layout={isMobile ? "rows" : "grid"}
+            marks={props.marks}
+            progressGrid={props.progressGrid}
+            whatIf={
+              tokens.view.kind === "ready" &&
+              props.runStatus.kind === "synced" &&
+              props.lifecycle.state !== "archived"
+                ? props.whatIf
+                : undefined
+            }
+          />
         </TabPanel>
       ) : null}
       {selectedTab === "plan" ? (
@@ -376,8 +388,8 @@ function LegendaryEventPageBody({
             runInputs={props.runInputs}
             runStatus={props.runStatus}
           />
-          {/* Last run sits above Synced progress: after a run it is what the tab is for (LE audit 4,
-              A1). */}
+          {/* After a run its results are what the tab is for (LE audit 4, A1); Synced progress has
+              its own tab (feedback Dec 9). */}
           <LastRunCard
             isMobile={isMobile}
             lastRun={props.lastRun.state}
@@ -387,23 +399,28 @@ function LegendaryEventPageBody({
             onEarlierExpanded={props.lastRun.onEarlierExpanded}
             onViewed={props.lastRun.onViewed}
           />
-          <ProgressSection
-            event={props.event}
-            // The lane selection only filters this section on the run tab, so it sits (and sticks)
-            // inside it, not over Next token (LE audit 4, R2).
-            laneSelector={laneSelector}
-            laneIds={shown}
-            layout={isMobile ? "rows" : "grid"}
-            marks={props.marks}
-            progressGrid={props.progressGrid}
-            whatIf={
-              tokens.view.kind === "ready" &&
-              props.runStatus.kind === "synced" &&
-              props.lifecycle.state !== "archived"
-                ? props.whatIf
-                : undefined
-            }
-          />
+        </TabPanel>
+      ) : null}
+      {selectedTab === "leaderboards" ? (
+        <TabPanel tab="leaderboards">
+          {laneSelector}
+          {shown.length === 1 && shown[0] ? (
+            <LeaderboardSection
+              event={props.event}
+              laneId={shown[0]}
+              layout={leaderboardLayout}
+              leaderboard={props.leaderboard}
+              progressGrid={props.progressGrid}
+            />
+          ) : (
+            <CrossLaneLeaderboard
+              event={props.event}
+              laneIds={shown}
+              layout={leaderboardLayout}
+              leaderboard={props.leaderboard}
+              progressGrid={props.progressGrid}
+            />
+          )}
         </TabPanel>
       ) : null}
       <TeamEditorHost

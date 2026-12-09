@@ -14,15 +14,11 @@ export function BattlePreview({
   battle,
   retryNpcs,
   isMobile,
-  mapOpen,
-  onMapOpenChange,
 }: {
   laneId: LegendaryEventLaneId
   battle: BattlePreviewViewModel
   retryNpcs: (() => void) | undefined
   isMobile: boolean
-  mapOpen: boolean
-  onMapOpenChange: (open: boolean) => void
 }) {
   const { t } = useTranslation("legendaryEvents")
   const map = (
@@ -33,8 +29,6 @@ export function BattlePreview({
       })}
       isMobile={isMobile}
       mapId={battle.mapId}
-      onOpenChange={onMapOpenChange}
-      open={mapOpen}
       spawnPointsSet={battle.spawnPointsSet}
     />
   )

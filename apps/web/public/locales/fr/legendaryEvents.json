@@ -49,7 +49,6 @@
     "noMilestone": "Plus aucun palier",
     "noEntry": "Aucune progression synchronisée pour cet événement pour l'instant.",
     "syncedUnavailable": "Données synchronisées indisponibles",
-    "syncedAgo": "Synchronisé {{when}}",
     "neverSynced": "Pas encore synchronisé",
     "goToCurrentRun": "Aller à la session en cours",
     "goToNextRun": "Aller à la prochaine session",
@@ -67,9 +66,9 @@
       "end": "Fin de la manche {{run}}",
       "endNext": "Fin de la prochaine manche",
       "gain": "+{{value}}",
-      "stepThisRun": "{{step}} au jeton {{token}} de cette manche",
-      "then": "puis {{step}}, {{shards}} fragments manquants",
-      "later": "Suivant : {{step}} · {{shards}} fragments manquants en fin de manche",
+      "stepThisRun": "<step/> au jeton {{token}} de cette manche",
+      "then": "puis <step/>, {{shards}} <shards/> manquants",
+      "later": "Suivant : <step/> · {{shards}} <shards/> manquants en fin de manche",
       "laterAt": "atteint au jeton {{token}} (manche {{run}})",
       "rows": {
         "points": "Points",
@@ -77,7 +76,6 @@
         "chests": "Coffres",
         "shards": "Fragments"
       },
-      "gainEarned": "· {{value}} gagnés",
       "tokensShort_one": "{{count}} jeton manquant dans cette manche",
       "tokensShort_other": "{{count}} jetons manquants dans cette manche",
       "coveredBy": {
@@ -85,9 +83,9 @@
         "bonusDelivery": "la livraison bonus suffit",
         "both": "les pubs et la livraison bonus suffisent"
       },
-      "laterTokens": "Suivant : {{step}} · {{short}}",
-      "shardsShortAtEnd": "{{shards}} fragments manquants en fin de manche",
-      "thenTokens": "puis {{step}}, {{short}} ({{shards}} fragments)",
+      "laterTokens": "Suivant : <step/> · {{short}}",
+      "shardsShortAtEnd": "{{shards}} <shards/> manquants en fin de manche",
+      "thenTokens": "puis <step/>, {{short}} ({{shards}} <shards/>)",
       "countsOn": {
         "ads_one": "compte sur {{count}} jeton de pub",
         "ads_other": "compte sur {{count}} jetons de pub",
@@ -95,14 +93,19 @@
         "both_one": "compte sur {{count}} jeton de pub et la livraison bonus",
         "both_other": "compte sur {{count}} jetons de pub et la livraison bonus"
       },
-      "currencyLeft": "{{value}} restants",
-      "goalsNote_one": "Utilise votre effectif synchronisé : l’objectif de {{project}} rapporte plus une fois atteint.",
-      "goalsNote_other": "Utilise votre effectif synchronisé : les {{count}} objectifs de {{project}} rapportent plus une fois atteints.",
       "noPlan": "Pas encore de plan, donc aucune prévision pour la manche {{run}}.",
       "openProject": "Ouvrir le projet",
-      "withGoals": "{{value}} une fois les objectifs atteints"
+      "ohSoClose": "Oh So Close : {{shards}} <shards/> pour {{blackstone}} <blackstone/>",
+      "endInfo": {
+        "label": "À propos des chiffres de fin de manche",
+        "currency": "<currency/> La manche rapporte {{earned}} ; il en reste {{left}} après l’ouverture des coffres.",
+        "goals_one": "Utilise votre effectif synchronisé. Avec l’objectif de {{project}} atteint :",
+        "goals_other": "Utilise votre effectif synchronisé. Avec les {{count}} objectifs de {{project}} atteints :"
+      }
     },
-    "open": "Ouvrir l'état de la manche"
+    "open": "Ouvrir l'état de la manche",
+    "blackstone": "Pierre noire",
+    "milestoneIcons": "Palier {{milestone}} · encore {{points}} <points/> · +{{currency}} <currency/>"
   },
   "runInputs": {
     "button": "Saisies",
@@ -168,9 +171,9 @@
       "twoBlueStars": "Deux étoiles bleues"
     },
     "next": "{{shards}} / {{threshold}} fragments pour {{step}}",
-    "chests_one": "{{chests}} coffre restant · {{currency}} de monnaie",
-    "chests_other": "{{chests}} coffres restants · {{currency}} de monnaie",
-    "points": "{{points}} points pour atteindre {{target}} · environ {{battles}} combats par voie",
+    "chests_one": "{{chests}} <chests/> restant · {{currency}} <currency/>",
+    "chests_other": "{{chests}} <chests/> restants · {{currency}} <currency/>",
+    "points": "{{points}} <points/> pour atteindre {{target}} · environ {{battles}} combats par voie",
     "fullyAscended": "Toutes les étapes de récompense atteintes",
     "ladderLeft_one": "{{chests}} coffre restant dans cet événement · jusqu'à {{shards}} fragments de plus",
     "ladderLeft_other": "{{chests}} coffres restants dans cet événement · jusqu'à {{shards}} fragments de plus",
@@ -191,7 +194,7 @@
       "noBonus": "Aucun bonus sur les paliers de points",
       "startedRuns": "Les manches suivantes n'ajoutent que les missions et le pack que tu prévois pour elles ; ceux de la manche en cours sont déjà dans ta monnaie synchronisée."
     },
-    "titleFor": "Pour atteindre {{step}}"
+    "titleFor": "Pour atteindre <step/>"
   },
   "lanes": {
     "alpha": "Alpha",
@@ -203,12 +206,14 @@
     "label": "Sections de l'événement",
     "overview": "Aperçu",
     "teams": "Équipes",
+    "progress": "Progression",
     "plan": "Plan",
     "run": {
       "current": "Manche en cours",
       "next": "Prochaine manche",
       "last": "Dernière manche"
     },
+    "leaderboards": "Classements",
     "laneLabel": "Voie",
     "lanesLabel": "Voies"
   },
@@ -224,7 +229,7 @@
     "notOwned": "Non possédée"
   },
   "eventBoard": {
-    "title": "Tableau de l'événement",
+    "title": "Équipes",
     "noTeam": "Aucune équipe",
     "cleared": "Rempli dans {{cleared}} combats sur {{total}}",
     "clearSelection": "Effacer la sélection",
@@ -242,7 +247,8 @@
     "swipeHint_other": "Balayez sur le côté pour les {{count}} objectifs",
     "howToRead": "Comment lire le tableau",
     "teamLine_one": "La ligne pointillée sous la meilleure unité ({{count}}) marque une équipe complète ; les unités en dessous sont des réserves.",
-    "teamLine_other": "La ligne pointillée sous les {{count}} meilleures unités marque une équipe complète ; les unités en dessous sont des réserves."
+    "teamLine_other": "La ligne pointillée sous les {{count}} meilleures unités marque une équipe complète ; les unités en dessous sont des réserves.",
+    "leaderboards": "Classements"
   },
   "laneSummary": {
     "title": "Résumé des voies",
@@ -643,7 +649,7 @@
       "steps": {
         "tabs": {
           "title": "Onglets de l'événement",
-          "content": "L'Aperçu résume l'événement. Équipes présente les objectifs, les unités et les équipes de chaque voie ; Plan réunit la prévision par manche, le plan de jetons, l'impact des améliorations et les combats ; l'onglet de la manche (Manche en cours pendant l'événement, sinon Prochaine ou Dernière manche) montre vos prochains jetons et la progression synchronisée. Les interrupteurs de voie choisissent les voies affichées, une à la fois sur mobile. Sur mobile, la barre reste sous l'en-tête pendant le défilement."
+          "content": "Aperçu résume l’événement. Équipes présente les objectifs, unités et équipes de chaque voie ; Progression montre votre progression synchronisée par combat ; Plan contient la prévision des manches, le plan de jetons, l’impact des améliorations et les combats ; l’onglet de manche (Manche en cours pendant l’événement, sinon Prochaine ou Dernière manche) montre vos prochains jetons ; Classements classe chaque unité qui peut jouer. Les sélecteurs de voie choisissent les voies affichées, une à la fois sur téléphone. Sur téléphone, la barre reste sous l’en-tête pendant le défilement."
         },
         "nextToken": {
           "title": "Prochain jeton",
@@ -666,7 +672,7 @@
           "content": "Les points gagnés de chaque voie par rapport à son maximum et le nombre de combats entièrement terminés. Choisissez une voie pour aller à sa grille de progression."
         },
         "eventBoard": {
-          "title": "Tableau de l'événement",
+          "title": "Équipes",
           "content": "Les objectifs de chaque voie affichée avec les unités qui conviennent, les plus fortes d'abord, et en dessous les équipes de la voie. Choisissez des objectifs pour voir les unités qui les remplissent tous et choisissez une unité pour commencer une équipe avec elle."
         },
         "eligibility": {

@@ -1,7 +1,7 @@
 import { useCallback, useId, useMemo, useState } from "react"
 import type { FocusEvent, KeyboardEvent, ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { Check } from "lucide-react"
+import { ArrowRight, Check } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import {
   ToggleGroup,
@@ -30,7 +30,7 @@ import {
   RankShadingLegend,
   useUnitTileSettings,
 } from "@/entities/legendary-event"
-import { ErrorAlert, ObjectiveIcon } from "@/shared/ui"
+import { AllowedFactionsChip, ErrorAlert, ObjectiveIcon } from "@/shared/ui"
 import type {
   LegendaryEvent,
   LegendaryEventLaneId,
@@ -58,6 +58,7 @@ import type {
 import {
   buildEventBoardLane,
   buildEventBoardTable,
+  laneAllowedFactions,
 } from "../../../model/legendary-event/overview/event-board.view-model"
 import {
   expandLane,
@@ -135,6 +136,7 @@ export function EventBoard({
   laneFigures,
   laneTeamsSection,
   onAddTeam,
+  onOpenLeaderboards,
 }: {
   event: LegendaryEvent
   /** The shown lanes, in lane order (the page's lane selection). */
@@ -148,6 +150,8 @@ export function EventBoard({
   /** The lane's Teams section (its team cards, Add team and Suggest teams), under its table. */
   laneTeamsSection: (laneId: LegendaryEventLaneId) => ReactNode
   onAddTeam: AddBoardTeam
+  /** Opens the Leaderboards tab: a button beside the heading. */
+  onOpenLeaderboards?: () => void
 }) {
   const { t } = useTranslation("legendaryEvents")
   const rankShading = useUnitTileSettings().view.rankShading
@@ -205,7 +209,7 @@ export function EventBoard({
     >
       {/* Each lane sizes its own unit list (Units: Hidden / Best 7 / All), so the board has no
           second, page-wide collapse button (LE audit 2, T4). */}
-      <span className="flex min-w-0 items-center gap-1">
+      <div className="flex min-w-0 items-center gap-1">
         <h2 className="text-lg font-semibold" id="legendary-event-board-title">
           {t("eventBoard.title")}
         </h2>
@@ -220,7 +224,21 @@ export function EventBoard({
           ) : null}
           <p>{t("eventBoard.teamLine", { count: TEAM_LINE })}</p>
         </EstimatesDisclaimer>
-      </span>
+        {onOpenLeaderboards ? (
+          // The leaderboards have their own tab; this is the way there from the teams (feedback
+          // Dec 9).
+          <Button
+            className="ml-auto"
+            data-testid="event-board-open-leaderboards"
+            onClick={onOpenLeaderboards}
+            type="button"
+            variant="outline"
+          >
+            {t("eventBoard.leaderboards")}
+            <ArrowRight aria-hidden="true" />
+          </Button>
+        ) : null}
+      </div>
       <div
         className={cn(
           "grid min-w-0 grid-cols-1 gap-3",
@@ -327,6 +345,13 @@ function EventBoardColumn({
       new Map(board.objectives.map((entry) => [entry.objective.index, entry])),
     [board.objectives]
   )
+  const allowedFactions = useMemo(
+    () =>
+      Array.isArray(units)
+        ? laneAllowedFactions(lane, units as readonly LegendaryEventUnit[])
+        : undefined,
+    [lane, units]
+  )
   return (
     <Card
       className={cn("min-w-0 gap-3 py-3", className)}
@@ -336,12 +361,23 @@ function EventBoardColumn({
     >
       <CardHeader className="flex min-w-0 flex-col items-stretch gap-2 px-2">
         <div className="flex w-full min-w-0 flex-row items-center justify-between gap-2">
-          <CardTitle className="min-w-0">
+          {/* A lane that bars units names the factions it allows with the shared chip, its rule
+              ("No Chaos") under them in the hint (feedback Dec 9). */}
+          <CardTitle className="flex min-w-0 items-center gap-2">
             <h3 className="truncate" data-testid="legendary-event-lane-label">
-              {rule
-                ? t("laneOverview.labelWithRule", { lane: laneName, rule })
-                : laneName}
+              {laneName}
             </h3>
+            {rule && allowedFactions && allowedFactions.size > 0 ? (
+              <AllowedFactionsChip
+                data-testid="event-board-lane-allowed"
+                factions={allowedFactions}
+                note={rule}
+              />
+            ) : rule ? (
+              <span className="truncate text-sm font-normal text-muted-foreground">
+                {rule}
+              </span>
+            ) : null}
           </CardTitle>
           {selected.length > 0 ? (
             <Button

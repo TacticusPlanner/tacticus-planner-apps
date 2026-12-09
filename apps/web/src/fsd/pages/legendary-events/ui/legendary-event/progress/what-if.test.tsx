@@ -136,8 +136,13 @@ describe("ProgressSection what-if (REQ-252)", () => {
       "Chests1516"
     )
     expect(screen.getByTestId("what-if-goal")).toHaveTextContent(
-      "Next: 4 stars · 2 tokens short this run"
+      "Next: 4 · 2 tokens short this run"
     )
+    expect(
+      within(screen.getByTestId("what-if-goal")).getByTestId(
+        "run-status-step-icon"
+      )
+    ).toHaveAttribute("data-progression", "Legendary:RedFourStars")
 
     await user.click(screen.getByTestId("what-if-reset"))
     expect(model.onReset).toHaveBeenCalledTimes(1)

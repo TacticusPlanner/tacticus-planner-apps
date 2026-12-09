@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
@@ -46,8 +45,6 @@ export function BattleInfoDialog({
   const { t } = useTranslation("legendaryEvents")
   const lane = target ? battles[target.laneId] : undefined
   const state = lane?.state
-  // The dialog's own Map disclosure, apart from Plan's Battles section.
-  const [mapOpen, setMapOpen] = useState(false)
   // By number, not position: the ready list leaves out battles the read did not serve.
   const battle =
     target && state?.kind === "ready"
@@ -78,8 +75,6 @@ export function BattleInfoDialog({
             battle={battle}
             isMobile={isMobile}
             laneId={target.laneId}
-            mapOpen={mapOpen}
-            onMapOpenChange={setMapOpen}
             retryNpcs={state.retryNpcs}
           />
         ) : state?.kind === "error" ? (

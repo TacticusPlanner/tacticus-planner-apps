@@ -49,7 +49,6 @@
     "noMilestone": "Keine Meilensteine mehr",
     "noEntry": "Für dieses Event gibt es noch keinen synchronisierten Fortschritt.",
     "syncedUnavailable": "Synchronisierte Daten nicht verfügbar",
-    "syncedAgo": "Synchronisiert {{when}}",
     "neverSynced": "Noch nicht synchronisiert",
     "goToCurrentRun": "Zum aktuellen Lauf",
     "goToNextRun": "Zum nächsten Lauf",
@@ -67,9 +66,9 @@
       "end": "Ende Durchlauf {{run}}",
       "endNext": "Ende nächster Durchlauf",
       "gain": "+{{value}}",
-      "stepThisRun": "{{step}} bei Token {{token}} in diesem Durchlauf",
-      "then": "danach {{step}}, {{shards}} Splitter fehlen",
-      "later": "Nächstes: {{step}} · am Ende des Durchlaufs fehlen {{shards}} Splitter",
+      "stepThisRun": "<step/> bei Token {{token}} in diesem Durchlauf",
+      "then": "danach <step/>, {{shards}} <shards/> fehlen",
+      "later": "Nächstes: <step/> · am Ende des Durchlaufs fehlen {{shards}} <shards/>",
       "laterAt": "erreicht bei Token {{token}} (Durchlauf {{run}})",
       "rows": {
         "points": "Punkte",
@@ -77,7 +76,6 @@
         "chests": "Truhen",
         "shards": "Splitter"
       },
-      "gainEarned": "· {{value}} verdient",
       "tokensShort_one": "in diesem Durchlauf fehlt {{count}} Token",
       "tokensShort_other": "in diesem Durchlauf fehlen {{count}} Token",
       "coveredBy": {
@@ -85,9 +83,9 @@
         "bonusDelivery": "die Bonuslieferung deckt das",
         "both": "Werbung und Bonuslieferung decken das"
       },
-      "laterTokens": "Nächstes: {{step}} · {{short}}",
-      "shardsShortAtEnd": "am Ende des Durchlaufs fehlen {{shards}} Splitter",
-      "thenTokens": "danach {{step}}, {{short}} ({{shards}} Splitter)",
+      "laterTokens": "Nächstes: <step/> · {{short}}",
+      "shardsShortAtEnd": "am Ende des Durchlaufs fehlen {{shards}} <shards/>",
+      "thenTokens": "danach <step/>, {{short}} ({{shards}} <shards/>)",
       "countsOn": {
         "ads_one": "braucht {{count}} Werbe-Token",
         "ads_other": "braucht {{count}} Werbe-Token",
@@ -95,14 +93,19 @@
         "both_one": "braucht {{count}} Werbe-Token und die Bonuslieferung",
         "both_other": "braucht {{count}} Werbe-Token und die Bonuslieferung"
       },
-      "currencyLeft": "{{value}} übrig",
-      "goalsNote_one": "Rechnet mit deinem synchronisierten Kader: das Ziel in {{project}} bringt mehr, sobald es erledigt ist.",
-      "goalsNote_other": "Rechnet mit deinem synchronisierten Kader: die {{count}} Ziele in {{project}} bringen mehr, sobald sie erledigt sind.",
       "noPlan": "Noch kein Plan, daher keine Prognose für Durchlauf {{run}}.",
       "openProject": "Projekt öffnen",
-      "withGoals": "{{value}} nach erledigten Zielen"
+      "ohSoClose": "Oh So Close: {{shards}} <shards/> für {{blackstone}} <blackstone/>",
+      "endInfo": {
+        "label": "Zu den Werten am Ende des Durchlaufs",
+        "currency": "<currency/> Der Durchlauf bringt {{earned}}; nach dem Öffnen der Truhen bleiben {{left}} übrig.",
+        "goals_one": "Rechnet mit deinem synchronisierten Kader. Mit erledigtem Ziel in {{project}}:",
+        "goals_other": "Rechnet mit deinem synchronisierten Kader. Mit den {{count}} erledigten Zielen in {{project}}:"
+      }
     },
-    "open": "Durchlaufstatus öffnen"
+    "open": "Durchlaufstatus öffnen",
+    "blackstone": "Schwarzstein",
+    "milestoneIcons": "Meilenstein {{milestone}} · noch {{points}} <points/> · +{{currency}} <currency/>"
   },
   "runInputs": {
     "button": "Eingaben",
@@ -168,9 +171,9 @@
       "twoBlueStars": "Zwei blaue Sterne"
     },
     "next": "{{shards}} / {{threshold}} Splitter bis {{step}}",
-    "chests_one": "Noch {{chests}} Truhe · {{currency}} Währung",
-    "chests_other": "Noch {{chests}} Truhen · {{currency}} Währung",
-    "points": "Noch {{points}} Punkte bis {{target}} · etwa {{battles}} Kämpfe pro Bahn",
+    "chests_one": "Noch {{chests}} <chests/> · {{currency}} <currency/>",
+    "chests_other": "Noch {{chests}} <chests/> · {{currency}} <currency/>",
+    "points": "Noch {{points}} <points/> bis {{target}} · etwa {{battles}} Kämpfe pro Bahn",
     "fullyAscended": "Alle Belohnungsstufen erreicht",
     "ladderLeft_one": "Noch {{chests}} Truhe in diesem Event · bis zu {{shards}} weitere Splitter",
     "ladderLeft_other": "Noch {{chests}} Truhen in diesem Event · bis zu {{shards}} weitere Splitter",
@@ -191,7 +194,7 @@
       "noBonus": "Kein Bonus auf Punkte-Meilensteine",
       "startedRuns": "Spätere Durchläufe zählen nur die Missionen und das Bundle, die du für sie planst; die des aktuellen Durchlaufs stecken schon in deiner synchronisierten Währung."
     },
-    "titleFor": "Bis {{step}}"
+    "titleFor": "Bis <step/>"
   },
   "lanes": {
     "alpha": "Alpha",
@@ -203,12 +206,14 @@
     "label": "Bereiche des Events",
     "overview": "Übersicht",
     "teams": "Teams",
+    "progress": "Fortschritt",
     "plan": "Plan",
     "run": {
       "current": "Aktueller Durchlauf",
       "next": "Nächster Durchlauf",
       "last": "Letzter Durchlauf"
     },
+    "leaderboards": "Bestenlisten",
     "laneLabel": "Bahn",
     "lanesLabel": "Bahnen"
   },
@@ -224,7 +229,7 @@
     "notOwned": "Nicht im Besitz"
   },
   "eventBoard": {
-    "title": "Eventübersicht",
+    "title": "Teams",
     "noTeam": "Kein Team",
     "cleared": "In {{cleared}} von {{total}} Kämpfen erfüllt",
     "clearSelection": "Auswahl aufheben",
@@ -242,7 +247,8 @@
     "swipeHint_other": "Seitlich wischen für alle {{count}} Ziele",
     "howToRead": "So liest du das Board",
     "teamLine_one": "Die gestrichelte Linie unter der besten {{count}} Einheit markiert ein volles Team; die Einheiten darunter sind Reserve.",
-    "teamLine_other": "Die gestrichelte Linie unter den besten {{count}} Einheiten markiert ein volles Team; die Einheiten darunter sind Reserve."
+    "teamLine_other": "Die gestrichelte Linie unter den besten {{count}} Einheiten markiert ein volles Team; die Einheiten darunter sind Reserve.",
+    "leaderboards": "Bestenlisten"
   },
   "laneSummary": {
     "title": "Lane-Zusammenfassung",
@@ -643,7 +649,7 @@
       "steps": {
         "tabs": {
           "title": "Event-Tabs",
-          "content": "Die Übersicht fasst das Event zusammen. Teams zeigt die Ziele, Einheiten und Teams jeder Bahn; Plan enthält die Durchlaufprognose, den Token-Plan, die Wirkung von Verbesserungen und die Kämpfe; der Durchlauf-Tab (Aktueller Durchlauf während des Events, sonst Nächster oder Letzter Durchlauf) zeigt deine nächsten Tokens und den synchronisierten Fortschritt. Mit den Bahnschaltern wählst du, welche Bahnen angezeigt werden, auf dem Smartphone je eine. Auf dem Smartphone bleibt die Leiste beim Scrollen unter der Kopfzeile."
+          "content": "Übersicht fasst das Event zusammen. Teams zeigt die Ziele, Einheiten und Teams jeder Bahn; Fortschritt zeigt deinen synchronisierten Fortschritt pro Kampf; Plan enthält die Durchlaufprognose, den Tokenplan, die Upgrade-Wirkung und die Kämpfe; der Durchlauf-Tab (Aktueller Durchlauf während des Events, sonst Nächster oder Letzter Durchlauf) zeigt deine nächsten Token; Bestenlisten ordnet jede Einheit, die spielen kann. Die Bahnschalter wählen, welche Bahnen erscheinen, auf dem Handy eine nach der anderen. Auf dem Handy bleibt die Leiste beim Scrollen unter der Kopfzeile."
         },
         "nextToken": {
           "title": "Nächster Token",
@@ -666,7 +672,7 @@
           "content": "Die erzielten Punkte jeder Lane im Verhältnis zum Maximum und wie viele Kämpfe du vollständig abgeschlossen hast. Wähle eine Lane, um zu ihrem Fortschrittsraster zu springen."
         },
         "eventBoard": {
-          "title": "Eventübersicht",
+          "title": "Teams",
           "content": "Die Ziele jeder angezeigten Bahn mit den passenden Einheiten, die stärksten zuerst, und darunter die Teams der Bahn. Wähle Ziele, um die Einheiten zu sehen, die alle erfüllen, und wähle eine Einheit, um damit ein Team zu beginnen."
         },
         "eligibility": {

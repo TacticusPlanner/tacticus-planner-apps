@@ -1,6 +1,7 @@
-import { useTranslation } from "react-i18next"
+import { Trans, useTranslation } from "react-i18next"
 import { legendaryEventResourceIcon } from "@workspace/game-catalog"
 import type { LegendaryEventResource } from "@workspace/game-catalog"
+import type { ReactNode } from "react"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import type { RewardProjection } from "@/entities/legendary-event"
@@ -8,6 +9,8 @@ import { HowToRead, IconLine } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 import type { RewardOutlookViewModel } from "../../model/legendary-event/legendary-event-page.view-model"
+import { StepIcon } from "./run-status-icons"
+import { useResourceIconComponents } from "./use-resource-icon-components"
 
 /**
  * The Run status card's Reward outlook (design D6): the next ascension step, the chests and
@@ -18,8 +21,11 @@ import type { RewardOutlookViewModel } from "../../model/legendary-event/legenda
 export function RewardOutlook({
   outlook,
   compact = false,
+  currencyIcon,
 }: {
   outlook: RewardOutlookViewModel
+  /** The event's currency icon (`useEventCurrencyIcon`); a coin without one. */
+  currencyIcon?: string
   /** Under the Now / End of run table (which shows the shards and the step line): the step moves
    *  into the heading ("To reach 4 stars") and its shards line is dropped; nothing once every step
    *  is reached. */
@@ -36,9 +42,15 @@ export function RewardOutlook({
       data-testid="reward-outlook"
     >
       <h3 className="text-sm font-semibold" id="legendary-event-outlook-title">
-        {compact && goal && goal.step !== "fullyAscended"
-          ? t("outlook.titleFor", { step: t(`outlook.steps.${goal.step}`) })
-          : t("outlook.title")}
+        {compact && goal && goal.step !== "fullyAscended" ? (
+          <Trans
+            components={{ step: <StepIcon step={goal.step} /> }}
+            i18nKey="outlook.titleFor"
+            ns="legendaryEvents"
+          />
+        ) : (
+          t("outlook.title")
+        )}
       </h3>
       {outlook.kind === "loading" ? (
         // About the loaded lines' height (three lines and the disclosure, wrapping on a phone),
@@ -48,7 +60,11 @@ export function RewardOutlook({
           data-testid="reward-outlook-loading"
         />
       ) : (
-        <OutlookBody compact={compact} projection={outlook.projection} />
+        <OutlookBody
+          compact={compact}
+          currencyIcon={currencyIcon}
+          projection={outlook.projection}
+        />
       )}
     </section>
   )
@@ -57,11 +73,14 @@ export function RewardOutlook({
 function OutlookBody({
   projection,
   compact,
+  currencyIcon,
 }: {
   projection: RewardProjection
   compact: boolean
+  currencyIcon: string | undefined
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
+  const icons = useResourceIconComponents(currencyIcon)
   const number = numberFormat(i18n.language)
   const decimal = numberFormat(i18n.language, {
     minimumFractionDigits: 1,
@@ -71,7 +90,7 @@ function OutlookBody({
 
   const lines: {
     testId: string
-    text: string
+    text: ReactNode
     icon?: LegendaryEventResource
   }[] = []
   if (goal.step === "fullyAscended") {
@@ -110,14 +129,21 @@ function OutlookBody({
       }),
     })
   } else if (chests && currency) {
+    // The line's own icons name the chests and the currency (feedback Dec 9).
     lines.push({
       testId: "reward-outlook-chests",
-      icon: "chests",
-      text: t("outlook.chests", {
-        count: chests.toGo,
-        chests: number.format(chests.toGo),
-        currency: number.format(currency.forChestsToGo),
-      }),
+      text: (
+        <Trans
+          components={icons}
+          count={chests.toGo}
+          i18nKey="outlook.chests"
+          ns="legendaryEvents"
+          values={{
+            chests: number.format(chests.toGo),
+            currency: number.format(currency.forChestsToGo),
+          }}
+        />
+      ),
     })
   }
   if (points?.state === "affordableNow") {
@@ -135,12 +161,18 @@ function OutlookBody({
   } else if (points?.state === "milestone") {
     lines.push({
       testId: "reward-outlook-points",
-      icon: "points",
-      text: t("outlook.points", {
-        points: number.format(points.pointsToGo),
-        target: number.format(points.cumulativePoints),
-        battles: decimal.format(points.averageBattlesPerLane),
-      }),
+      text: (
+        <Trans
+          components={icons}
+          i18nKey="outlook.points"
+          ns="legendaryEvents"
+          values={{
+            points: number.format(points.pointsToGo),
+            target: number.format(points.cumulativePoints),
+            battles: decimal.format(points.averageBattlesPerLane),
+          }}
+        />
+      ),
     })
   } else if (points?.state === "beyondPointsLadder") {
     lines.push({

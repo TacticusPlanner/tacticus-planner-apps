@@ -193,7 +193,6 @@ let i18n: I18n
 
 function renderCard(
   runStatus: RunStatusViewModel,
-  syncedAtMs: number | null | undefined = OBSERVED,
   outlook: RewardOutlookViewModel = { kind: "unavailable" },
   runInputsView: RunInputsViewModel = signedOut
 ) {
@@ -206,7 +205,6 @@ function renderCard(
       outlook={outlook}
       runInputs={runInputsView}
       runStatus={runStatus}
-      syncedAtMs={syncedAtMs}
     />,
     { wrapper: i18nWrapper(i18n) }
   )
@@ -275,7 +273,6 @@ describe("RunStatusCard", () => {
         outlook={{ kind: "unavailable" }}
         runInputs={signedOut}
         runStatus={build(progress, rewards, NOW)}
-        syncedAtMs={NOW}
       />,
       { wrapper: i18nWrapper(i18n) }
     )
@@ -407,41 +404,17 @@ describe("RunStatusCard", () => {
     expect(screen.queryByTestId("run-status-values")).toBeNull()
   })
 
-  it("shows the last-synced age and no sync button", () => {
-    renderCard({ kind: "noEntry" }, NOW - 25 * 60_000)
+  it("shows no sync time and no sync button", () => {
+    renderCard({ kind: "noEntry" })
 
-    expect(screen.getByTestId("run-status-synced-at")).toHaveTextContent(
-      "Synced 25 minutes ago"
-    )
+    // The app shell's Sync shows when the data last synced (feedback Dec 9).
+    expect(screen.queryByText(/Synced|Not synced yet/)).toBeNull()
     // The only button is the About estimates info beside the heading.
     expect(
       within(screen.getByTestId("legendary-event-run-status"))
         .getAllByRole("button")
         .map((button) => button.getAttribute("aria-label"))
     ).toEqual(["About estimates"])
-  })
-
-  it("says not synced yet before the first sync, and hides the line while unknown", () => {
-    const { unmount } = renderCard({ kind: "noEntry" }, null)
-    expect(screen.getByTestId("run-status-synced-at")).toHaveTextContent(
-      "Not synced yet"
-    )
-    unmount()
-
-    render(
-      <RunStatusCard
-        event={utharEvent}
-        isMobile={false}
-        lifecycle={lifecycle}
-        nowMs={NOW}
-        outlook={{ kind: "unavailable" }}
-        runInputs={signedOut}
-        runStatus={{ kind: "noEntry" }}
-        syncedAtMs={undefined}
-      />,
-      { wrapper: i18nWrapper(i18n) }
-    )
-    expect(screen.queryByTestId("run-status-synced-at")).toBeNull()
   })
 
   it("reads each event's own points ladder for the milestone line", () => {
@@ -478,7 +451,7 @@ describe("RunStatusCard", () => {
       ...fields,
     })
     const renderOutlook = (outlook: RewardOutlookViewModel) =>
-      renderCard({ kind: "noEntry" }, OBSERVED, outlook)
+      renderCard({ kind: "noEntry" }, outlook)
 
     // Run 3's missions and bundle count once run 3 is the run the Now / End of run table forecasts:
     // between runs 2 and 3 (row 15, Lysander: 14,250 with run 3 missions vs the wizard's 14,500).
@@ -491,10 +464,10 @@ describe("RunStatusCard", () => {
         "250 / 400 shards to Unlock"
       )
       expect(screen.getByTestId("reward-outlook-chests")).toHaveTextContent(
-        "6 chests left · 1,850 currency"
+        "6 left · 1,850"
       )
       expect(screen.getByTestId("reward-outlook-points")).toHaveTextContent(
-        "5,000 points to reach 10,000 · about 6.7 battles per lane"
+        "5,000 to reach 10,000 · about 6.7 battles per lane"
       )
       expect(screen.queryByTestId("reward-outlook-no-entry")).toBeNull()
     })
@@ -517,7 +490,7 @@ describe("RunStatusCard", () => {
         "100 / 400 shards to Unlock"
       )
       expect(screen.getByTestId("reward-outlook-chests")).toHaveTextContent(
-        "12 chests left · 2,990 currency"
+        "12 left · 2,990"
       )
       fireEvent.click(screen.getByText("How this is worked out"))
       expect(
@@ -551,10 +524,10 @@ describe("RunStatusCard", () => {
         "25 / 120 shards to 4 stars"
       )
       expect(screen.getByTestId("reward-outlook-chests")).toHaveTextContent(
-        "4 chests left · 1,540 currency"
+        "4 left · 1,540"
       )
       expect(screen.getByTestId("reward-outlook-points")).toHaveTextContent(
-        "1,611 points to reach 14,750 · about 9.8 battles per lane"
+        "1,611 to reach 14,750 · about 9.8 battles per lane"
       )
     })
 
@@ -581,10 +554,10 @@ describe("RunStatusCard", () => {
         "0 / 400 shards to Unlock"
       )
       expect(screen.getByTestId("reward-outlook-chests")).toHaveTextContent(
-        "16 chests left · 3,350 currency"
+        "16 left · 3,350"
       )
       expect(screen.getByTestId("reward-outlook-points")).toHaveTextContent(
-        "13,000 points to reach 13,000"
+        "13,000 to reach 13,000"
       )
     })
 
@@ -600,7 +573,7 @@ describe("RunStatusCard", () => {
       renderOutlook(outlookFor(synced()))
 
       expect(screen.getByTestId("reward-outlook-points")).toHaveTextContent(
-        "points to reach"
+        "to reach"
       )
       const outlook = outlookFor(synced())
       const between = outlookFor(synced(), utharPlan, betweenRuns)
@@ -657,12 +630,13 @@ describe("RunStatusCard", () => {
       render(<RewardOutlook compact outlook={outlookFor(synced())} />, {
         wrapper: i18nWrapper(i18n),
       })
+      const heading = screen.getByRole("heading", { name: /^To reach / })
       expect(
-        screen.getByRole("heading", { name: "To reach Unlock" })
-      ).toBeInTheDocument()
+        within(heading).getByTestId("run-status-step-icon")
+      ).toHaveAttribute("data-progression", "Legendary:RedThreeStars")
       expect(screen.queryByTestId("reward-outlook-next")).toBeNull()
       expect(screen.getByTestId("reward-outlook-chests")).toHaveTextContent(
-        "6 chests left · 1,850 currency"
+        "6 left · 1,850"
       )
     })
 
@@ -747,7 +721,6 @@ describe("RunStatusCard", () => {
     it("computes from zero with a note without a synced entry", () => {
       renderCard(
         { kind: "noEntry" },
-        OBSERVED,
         outlookFor(undefined, { ...utharPlan, runs: [runInputs(1, 10)] })
       )
       expect(screen.getByTestId("run-status-no-entry")).toBeInTheDocument()
@@ -758,7 +731,7 @@ describe("RunStatusCard", () => {
         "0 / 400 shards to Unlock"
       )
       expect(screen.getByTestId("reward-outlook-chests")).toHaveTextContent(
-        "16 chests left · 3,350 currency"
+        "16 left · 3,350"
       )
     })
 
@@ -811,7 +784,6 @@ describe("RunStatusCard", () => {
       ).toEqual({ kind: "unavailable" })
       renderCard(
         build({ status: "error", retry }, utharEvent.rewards),
-        OBSERVED,
         outlookFor("error")
       )
       expect(screen.getByTestId("run-status-unavailable")).toBeInTheDocument()
@@ -826,7 +798,6 @@ describe("RunStatusCard", () => {
 
     renderCard(
       { kind: "noEntry" },
-      OBSERVED,
       { kind: "unavailable" },
       {
         enabled: true,

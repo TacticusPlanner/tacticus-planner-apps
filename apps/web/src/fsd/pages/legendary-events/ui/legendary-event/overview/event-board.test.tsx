@@ -164,7 +164,18 @@ describe("EventBoard", () => {
     }
     expect(
       within(lane("alpha")).getByTestId("legendary-event-lane-label")
-    ).toHaveTextContent("Alpha · No Xenos")
+    ).toHaveTextContent(/^Alpha$/)
+    // Without the units to name the factions, the rule stays as text.
+    expect(lane("alpha")).toHaveTextContent("No Xenos")
+  })
+
+  it("names a lane's allowed factions with the shared chip, its rule in the hint", () => {
+    renderBoard(withUnits, undefined, ["alpha"])
+    const allowed = within(lane("alpha")).getByTestId(
+      "event-board-lane-allowed"
+    )
+    expect(allowed).toHaveAccessibleName(/^Allowed factions: .+\. No Xenos$/)
+    expect(allowed).not.toHaveAccessibleName(/Necrons|Tyranids|Orks|Tau/)
   })
 
   it("keeps the sticky heading row as wide as the columns so it scrolls sideways with them", () => {

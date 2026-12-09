@@ -49,7 +49,6 @@
     "noMilestone": "No quedan hitos",
     "noEntry": "Todavía no hay progreso sincronizado para este evento.",
     "syncedUnavailable": "Datos sincronizados no disponibles",
-    "syncedAgo": "Sincronizado {{when}}",
     "neverSynced": "Aún sin sincronizar",
     "goToCurrentRun": "Ir a la ejecución actual",
     "goToNextRun": "Ir a la próxima ejecución",
@@ -67,9 +66,9 @@
       "end": "Fin de la ronda {{run}}",
       "endNext": "Fin de la próxima ronda",
       "gain": "+{{value}}",
-      "stepThisRun": "{{step}} en la ficha {{token}} de esta ronda",
-      "then": "después {{step}}, faltan {{shards}} fragmentos",
-      "later": "Siguiente: {{step}} · faltan {{shards}} fragmentos al final de la ronda",
+      "stepThisRun": "<step/> en la ficha {{token}} de esta ronda",
+      "then": "después <step/>, faltan {{shards}} <shards/>",
+      "later": "Siguiente: <step/> · faltan {{shards}} <shards/> al final de la ronda",
       "laterAt": "se alcanza en la ficha {{token}} (ronda {{run}})",
       "rows": {
         "points": "Puntos",
@@ -77,7 +76,6 @@
         "chests": "Cofres",
         "shards": "Fragmentos"
       },
-      "gainEarned": "· {{value}} ganados",
       "tokensShort_one": "falta {{count}} ficha en esta ronda",
       "tokensShort_other": "faltan {{count}} fichas en esta ronda",
       "coveredBy": {
@@ -85,9 +83,9 @@
         "bonusDelivery": "la entrega extra lo cubre",
         "both": "los anuncios y la entrega extra lo cubren"
       },
-      "laterTokens": "Siguiente: {{step}} · {{short}}",
-      "shardsShortAtEnd": "faltan {{shards}} fragmentos al final de la ronda",
-      "thenTokens": "después {{step}}, {{short}} ({{shards}} fragmentos)",
+      "laterTokens": "Siguiente: <step/> · {{short}}",
+      "shardsShortAtEnd": "faltan {{shards}} <shards/> al final de la ronda",
+      "thenTokens": "después <step/>, {{short}} ({{shards}} <shards/>)",
       "countsOn": {
         "ads_one": "cuenta con {{count}} ficha de anuncio",
         "ads_other": "cuenta con {{count}} fichas de anuncio",
@@ -95,14 +93,19 @@
         "both_one": "cuenta con {{count}} ficha de anuncio y la entrega extra",
         "both_other": "cuenta con {{count}} fichas de anuncio y la entrega extra"
       },
-      "currencyLeft": "{{value}} restantes",
-      "goalsNote_one": "Usa tu plantilla sincronizada: el objetivo de {{project}} suma más cuando esté hecho.",
-      "goalsNote_other": "Usa tu plantilla sincronizada: los {{count}} objetivos de {{project}} suman más cuando estén hechos.",
       "noPlan": "Aún no hay plan, así que no hay previsión para la ronda {{run}}.",
       "openProject": "Abrir proyecto",
-      "withGoals": "{{value}} con los objetivos cumplidos"
+      "ohSoClose": "Oh So Close: {{shards}} <shards/> por {{blackstone}} <blackstone/>",
+      "endInfo": {
+        "label": "Sobre las cifras al final de la ronda",
+        "currency": "<currency/> La ronda da {{earned}}; quedan {{left}} tras abrir los cofres.",
+        "goals_one": "Usa tu plantilla sincronizada. Con el objetivo de {{project}} hecho:",
+        "goals_other": "Usa tu plantilla sincronizada. Con los {{count}} objetivos de {{project}} hechos:"
+      }
     },
-    "open": "Abrir estado de la ronda"
+    "open": "Abrir estado de la ronda",
+    "blackstone": "Piedra negra",
+    "milestoneIcons": "Hito {{milestone}} · faltan {{points}} <points/> · +{{currency}} <currency/>"
   },
   "runInputs": {
     "button": "Datos",
@@ -168,9 +171,9 @@
       "twoBlueStars": "Dos estrellas azules"
     },
     "next": "{{shards}} / {{threshold}} fragmentos para {{step}}",
-    "chests_one": "{{chests}} cofre restante · {{currency}} de moneda",
-    "chests_other": "{{chests}} cofres restantes · {{currency}} de moneda",
-    "points": "{{points}} puntos para llegar a {{target}} · unas {{battles}} batallas por carril",
+    "chests_one": "{{chests}} <chests/> restante · {{currency}} <currency/>",
+    "chests_other": "{{chests}} <chests/> restantes · {{currency}} <currency/>",
+    "points": "{{points}} <points/> para llegar a {{target}} · unas {{battles}} batallas por carril",
     "fullyAscended": "Todas las recompensas alcanzadas",
     "ladderLeft_one": "Queda {{chests}} cofre en este evento · hasta {{shards}} fragmentos más",
     "ladderLeft_other": "Quedan {{chests}} cofres en este evento · hasta {{shards}} fragmentos más",
@@ -191,7 +194,7 @@
       "noBonus": "Sin bonificación en los hitos de puntos",
       "startedRuns": "Las rondas posteriores solo suman las misiones y el paquete que planees para ellas; los de la ronda actual ya están en tu moneda sincronizada."
     },
-    "titleFor": "Para llegar a {{step}}"
+    "titleFor": "Para llegar a <step/>"
   },
   "lanes": {
     "alpha": "Alfa",
@@ -203,12 +206,14 @@
     "label": "Secciones del evento",
     "overview": "Resumen",
     "teams": "Equipos",
+    "progress": "Progreso",
     "plan": "Plan",
     "run": {
       "current": "Ronda actual",
       "next": "Próxima ronda",
       "last": "Última ronda"
     },
+    "leaderboards": "Clasificaciones",
     "laneLabel": "Carril",
     "lanesLabel": "Carriles"
   },
@@ -224,7 +229,7 @@
     "notOwned": "No obtenida"
   },
   "eventBoard": {
-    "title": "Tablero del evento",
+    "title": "Equipos",
     "noTeam": "Sin equipo",
     "cleared": "Cumplido en {{cleared}} de {{total}} batallas",
     "clearSelection": "Borrar selección",
@@ -242,7 +247,8 @@
     "swipeHint_other": "Desliza de lado para ver los {{count}} objetivos",
     "howToRead": "Cómo leer el tablero",
     "teamLine_one": "La línea discontinua bajo la mejor {{count}} unidad marca un equipo completo; las unidades de abajo son reservas.",
-    "teamLine_other": "La línea discontinua bajo las mejores {{count}} unidades marca un equipo completo; las unidades de abajo son reservas."
+    "teamLine_other": "La línea discontinua bajo las mejores {{count}} unidades marca un equipo completo; las unidades de abajo son reservas.",
+    "leaderboards": "Clasificaciones"
   },
   "laneSummary": {
     "title": "Resumen de carriles",
@@ -643,7 +649,7 @@
       "steps": {
         "tabs": {
           "title": "Pestañas del evento",
-          "content": "El Resumen condensa el evento. Equipos muestra los objetivos, unidades y equipos de cada carril; Plan reúne la previsión por ronda, el plan de fichas, el impacto de las mejoras y las batallas; la pestaña de la ronda (Ronda actual durante el evento, si no Próxima o Última ronda) muestra tus próximas fichas y el progreso sincronizado. Los interruptores de carril eligen qué carriles se muestran, uno cada vez en el móvil. En el móvil la franja se queda bajo la cabecera mientras te desplazas."
+          "content": "Resumen resume el evento. Equipos muestra los objetivos, unidades y equipos de cada carril; Progreso muestra tu progreso sincronizado por batalla; Plan contiene la previsión de rondas, el plan de fichas, el impacto de mejoras y las batallas; la pestaña de ronda (Ronda actual durante el evento, si no Siguiente o Última ronda) muestra tus próximas fichas; Clasificaciones ordena cada unidad que puede jugar. Los interruptores de carril eligen qué carriles se ven, de uno en uno en el móvil. En el móvil la barra se queda bajo la cabecera al desplazarte."
         },
         "nextToken": {
           "title": "Siguiente ficha",
@@ -666,7 +672,7 @@
           "content": "Los puntos conseguidos en cada carril frente a su máximo y cuántas batallas has superado por completo. Elige un carril para saltar a su cuadrícula de progreso."
         },
         "eventBoard": {
-          "title": "Tablero del evento",
+          "title": "Equipos",
           "content": "Los objetivos de cada carril mostrado con las unidades que encajan, las más fuertes primero, y debajo los equipos del carril. Elige objetivos para ver las unidades que los cumplen todos y elige una unidad para empezar un equipo con ella."
         },
         "eligibility": {

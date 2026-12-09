@@ -1,4 +1,5 @@
 import type { i18n as I18n } from "i18next"
+import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router"
 import { beforeAll, describe, expect, it } from "vitest"
 
@@ -20,6 +21,12 @@ const renderStatus = (view = currentRunView()) =>
     { wrapper: i18nWrapper(i18n) }
   )
 
+/** The steps the goal line draws as rarity and stars, in order (the star count is their text). */
+const steps = () =>
+  screen
+    .queryAllByTestId("run-status-step-icon")
+    .map((icon) => icon.getAttribute("data-progression"))
+
 describe("CurrentRunStatus", () => {
   it("shows each fact once: tokens, a Now / End of run table, the milestone and the step", () => {
     renderStatus()
@@ -35,18 +42,28 @@ describe("CurrentRunStatus", () => {
     )
     const table = screen.getByTestId("run-status-table")
     expect(within(table).getByText("End of run 1")).toBeInTheDocument()
-    expect(screen.getByTestId("run-status-row-points")).toHaveTextContent(
-      "Points12,41312,508+95"
-    )
-    expect(screen.getByTestId("run-status-row-currency")).toHaveTextContent(
-      "Currency160110 left· 300 earned"
-    )
-    expect(screen.getByTestId("run-status-milestone")).toHaveTextContent(
-      "Milestone 27 · 87 points to go · +300 currency"
-    )
+    // Each row is led by its resource's icon, named for screen readers; one number and its gain.
+    const points = screen.getByTestId("run-status-row-points")
+    expect(within(points).getByRole("img", { name: "Points" })).toBeVisible()
+    expect(points).toHaveTextContent(/^12,41312,508\+95$/)
+    const currency = screen.getByTestId("run-status-row-currency")
+    expect(
+      within(currency).getByRole("img", { name: "Currency" })
+    ).toBeVisible()
+    expect(currency).toHaveTextContent(/^160110$/)
+    const milestone = screen.getByTestId("run-status-milestone")
+    expect(milestone).toHaveTextContent("Milestone 27 · 87 to go · +300")
+    expect(within(milestone).getByRole("img", { name: "Points" })).toBeVisible()
+    expect(
+      within(milestone).getByRole("img", { name: "Currency" })
+    ).toBeVisible()
     expect(screen.getByTestId("run-status-goal")).toHaveTextContent(
-      "Unlock at token 1 this run · then 4 stars, 120 shards short"
+      "3 at token 1 this run · then 4, 120 short"
     )
+    expect(steps()).toEqual([
+      "Legendary:RedThreeStars",
+      "Legendary:RedFourStars",
+    ])
     expect(screen.queryByTestId("reward-outlook-next")).toBeNull()
   })
 
@@ -94,8 +111,9 @@ describe("CurrentRunStatus", () => {
     )
 
     expect(screen.getByTestId("run-status-goal")).toHaveTextContent(
-      "Next: Unlock · 25 shards short at the end of the run · reached at token 4 (run 2)"
+      "Next: 3 · 25 short at the end of the run · reached at token 4 (run 2)"
     )
+    expect(steps()).toEqual(["Legendary:RedThreeStars"])
   })
 
   it("says how many tokens the run is short of the next step and what covers them", () => {
@@ -120,11 +138,13 @@ describe("CurrentRunStatus", () => {
     )
 
     expect(screen.getByTestId("run-status-goal")).toHaveTextContent(
-      "Next: Unlock · 3 tokens short this run · bonus delivery covers it"
+      "Next: 3 · 3 tokens short this run · bonus delivery covers it"
     )
-    expect(screen.getByTestId("run-status-goal-shards")).toHaveTextContent(
-      "25 shards short at the end of the run · reached at token 4 (run 2)"
+    const shards = screen.getByTestId("run-status-goal-shards")
+    expect(shards).toHaveTextContent(
+      "25 short at the end of the run · reached at token 4 (run 2)"
     )
+    expect(within(shards).getByRole("img", { name: "Shards" })).toBeVisible()
   })
 
   it("names the next step's token shortfall after a step reached this run", () => {
@@ -141,8 +161,12 @@ describe("CurrentRunStatus", () => {
     )
 
     expect(screen.getByTestId("run-status-goal")).toHaveTextContent(
-      "Unlock at token 1 this run · then 4 stars, 1 token short this run (120 shards) · watching the daily ads covers it"
+      "3 at token 1 this run · then 4, 1 token short this run (120 ) · watching the daily ads covers it"
     )
+    expect(steps()).toEqual([
+      "Legendary:RedThreeStars",
+      "Legendary:RedFourStars",
+    ])
   })
 
   it("flags a step reached this run that counts on ad and bonus delivery tokens", () => {
@@ -166,7 +190,7 @@ describe("CurrentRunStatus", () => {
     )
 
     expect(screen.getByTestId("run-status-goal")).toHaveTextContent(
-      "Unlock at token 6 this run · counts on 2 ad tokens and bonus delivery · then 4 stars, 120 shards short"
+      "3 at token 6 this run · counts on 2 ad tokens and bonus delivery · then 4, 120 short"
     )
   })
 
@@ -191,7 +215,7 @@ describe("CurrentRunStatus", () => {
     renderStatus({ kind: "loading" })
 
     expect(screen.getByTestId("run-status-row-points")).toHaveTextContent(
-      "Points12,413"
+      /^12,413$/
     )
     expect(screen.queryByText(/End of run/)).toBeNull()
     expect(screen.queryByTestId("run-status-goal")).toBeNull()
@@ -219,25 +243,52 @@ describe("CurrentRunStatus goals-done points", () => {
       { wrapper: i18nWrapper(i18n) }
     )
 
-  it("adds the end-of-run points once the plan's goals are done under the synced figure", () => {
+  it("lists the end-of-run figures with the plan's goals done in the column's info", async () => {
+    const user = userEvent.setup()
     renderWithGoals()
-    expect(screen.getByTestId("run-status-with-goals")).toHaveTextContent(
-      "12,900 once goals are done"
+    expect(screen.queryByTestId("run-status-with-goals")).toBeNull()
+    await user.click(
+      screen.getByRole("button", { name: "About the end of run figures" })
     )
-    expect(
-      within(screen.getByTestId("run-status-row-points")).getByTestId(
-        "run-status-with-goals"
-      )
-    ).toBeInTheDocument()
+    expect(screen.getByTestId("run-status-goals-note")).toHaveTextContent(
+      "Counts your synced roster. With the goal in Lysander done:"
+    )
+    const withGoals = screen.getByTestId("run-status-with-goals")
+    expect(withGoals).toHaveAttribute("data-row", "points")
+    expect(withGoals).toHaveTextContent("12,900")
+    expect(screen.getByRole("link", { name: "Open project" })).toHaveAttribute(
+      "href",
+      "/goals"
+    )
   })
 
-  it("leaves it out when the goals change nothing", () => {
+  it("says what the run earns in currency in the column's info", async () => {
+    const user = userEvent.setup()
+    renderWithGoals()
+    await user.click(
+      screen.getByRole("button", { name: "About the end of run figures" })
+    )
+    expect(screen.getByTestId("run-status-currency-earned")).toHaveTextContent(
+      "The run earns 300; 110 are left after opening the chests."
+    )
+  })
+
+  it("leaves it out when the goals change nothing", async () => {
+    const user = userEvent.setup()
     renderWithGoals(currentRunView())
+    await user.click(
+      screen.getByRole("button", { name: "About the end of run figures" })
+    )
+    expect(screen.getByTestId("run-status-goals-note")).toBeInTheDocument()
     expect(screen.queryByTestId("run-status-with-goals")).toBeNull()
   })
 
-  it("leaves it out without open goals", () => {
+  it("leaves it out without open goals", async () => {
+    const user = userEvent.setup()
     renderWithGoals(undefined, null)
-    expect(screen.queryByTestId("run-status-with-goals")).toBeNull()
+    await user.click(
+      screen.getByRole("button", { name: "About the end of run figures" })
+    )
+    expect(screen.queryByTestId("run-status-goals-note")).toBeNull()
   })
 })

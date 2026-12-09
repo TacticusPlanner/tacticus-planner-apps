@@ -55,6 +55,25 @@ export function heroReleaseCurrencyIcon(factionId: string): string | undefined {
   return key ? datamineAssetUrl(`fonts/Hre_Currency_${key}.webp`) : undefined
 }
 
+// The Legendary Event pays in its featured faction's event currency, the one that faction's Hero
+// Release Events use (the game's G_HRE_CURRENCY terms: Teaching Engrams for Tau, Oaths for the
+// Adeptus Astartes). The Oath has no text glyph, so its resource icon stands in.
+const legendaryEventCurrencyFiles: Record<string, string> = {
+  AdeptusAstartes: "liveevents/ui_icon_resource_requisition_AdeptusAstartes",
+}
+
+/** The event currency of a Legendary Event featuring `factionId`, or `undefined` when the
+ *  datamine has no icon for that faction's currency. */
+export function legendaryEventCurrencyIcon(
+  factionId: string | undefined
+): string | undefined {
+  if (!factionId) return undefined
+  const own = legendaryEventCurrencyFiles[factionId]
+  return own
+    ? datamineAssetUrl(`${own}.webp`)
+    : heroReleaseCurrencyIcon(factionId)
+}
+
 const heroReleaseChestKeys: Record<string, string> = {
   AdeptusAstartes: "astar",
   AdeptusMechanicus: "admec",

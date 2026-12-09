@@ -55,8 +55,6 @@ export interface BattlesViewModel {
   selectedIndex: number | undefined
   onSelect: (index: number) => void
   /** The mobile Map disclosure, kept open across battles and lanes while on the page. */
-  mapOpen: boolean
-  onMapOpenChange: (open: boolean) => void
 }
 
 /**

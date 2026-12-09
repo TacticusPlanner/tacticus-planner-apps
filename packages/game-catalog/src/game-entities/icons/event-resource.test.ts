@@ -5,6 +5,7 @@ import {
   heroReleaseChestIcon,
   heroReleaseCurrencyIcon,
   heroReleaseEventResourceIcon,
+  legendaryEventCurrencyIcon,
   legendaryEventResourceIcon,
   guildRaidChestTier,
 } from "./event-resource"
@@ -25,6 +26,22 @@ describe("legendaryEventResourceIcon", () => {
     expect(legendaryEventResourceIcon("shards")).toBe(
       `${base}/atlases/ui_icon_resource_le_shards.webp`
     )
+  })
+})
+
+describe("legendaryEventCurrencyIcon", () => {
+  it("uses the featured faction's event currency", () => {
+    expect(legendaryEventCurrencyIcon("Tau")).toBe(
+      `${base}/fonts/Hre_Currency_Tau.webp`
+    )
+    expect(legendaryEventCurrencyIcon("AdeptusAstartes")).toBe(
+      `${base}/liveevents/ui_icon_resource_requisition_AdeptusAstartes.webp`
+    )
+  })
+
+  it("has no icon for a faction the datamine has none for", () => {
+    expect(legendaryEventCurrencyIcon("Custodes")).toBeUndefined()
+    expect(legendaryEventCurrencyIcon(undefined)).toBeUndefined()
   })
 })
 

@@ -174,8 +174,9 @@ export function BoardMap({
   spawnPointsSet = 0,
   alt,
   isMobile,
-  open,
+  open = true,
   onOpenChange,
+  collapsible = true,
   disclosureId,
   toggleLabel,
   enemyLineup,
@@ -187,8 +188,11 @@ export function BoardMap({
   enemyLineup?: EnemyLineup | null
   boss?: BoardBoss
   isMobile: boolean
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  /** The mobile "Map" disclosure's state; unused when not `collapsible`. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** False shows the board on mobile at once, centred, with no "Map" disclosure. */
+  collapsible?: boolean
   disclosureId: string
   toggleLabel?: string
 }) {
@@ -210,6 +214,13 @@ export function BoardMap({
       </div>
     )
   }
+  if (!collapsible) {
+    return (
+      <div className="flex justify-center" data-testid="battle-map">
+        <div className="w-full max-w-sm">{picture}</div>
+      </div>
+    )
+  }
   return (
     <div className="flex flex-col gap-2" data-testid="battle-map">
       {/* A disclosure row like the team cards' Details, not a boxed field with a chevron that
@@ -219,7 +230,7 @@ export function BoardMap({
         aria-expanded={open}
         className="flex min-h-11 w-fit items-center gap-1 rounded-sm text-sm text-muted-foreground hover:text-foreground"
         data-testid="battle-map-toggle"
-        onClick={() => onOpenChange(!open)}
+        onClick={() => onOpenChange?.(!open)}
       >
         <ChevronRightIcon
           aria-hidden

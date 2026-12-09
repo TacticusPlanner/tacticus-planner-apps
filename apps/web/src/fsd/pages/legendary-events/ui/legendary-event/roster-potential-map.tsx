@@ -1,4 +1,6 @@
 import { useTranslation } from "react-i18next"
+import type { TFunction } from "i18next"
+import { ChevronRight } from "lucide-react"
 import {
   Table,
   TableBody,
@@ -17,7 +19,12 @@ import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
 import { useObjectiveLabel } from "@/entities/legendary-event"
-import { DetailsSheet, HintTrigger, ObjectiveIcon } from "@/shared/ui"
+import {
+  DetailsOverlay,
+  DetailsSheet,
+  HintTrigger,
+  ObjectiveIcon,
+} from "@/shared/ui"
 import type {
   LegendaryEventLane,
   PotentialCellState,
@@ -63,19 +70,6 @@ export function RosterPotentialMap({
 }) {
   const { t } = useTranslation("legendaryEvents")
   const columns = useProgressColumns(lane)
-  const labelOf = (cells: readonly PotentialCellState[], battle: number) =>
-    [
-      t("laneOverview.potential.column", {
-        battle: battle + 1,
-        points: lane.battlesPoints[battle] ?? 0,
-      }),
-      ...cells.map((state, row) =>
-        t("laneOverview.potential.cellLabel", {
-          row: columns[row]?.label ?? "",
-          state: t(`laneOverview.potential.states.${state}`),
-        })
-      ),
-    ].join(" · ")
   if (view.kind === "loading") {
     return (
       <div data-testid="roster-potential-loading">
@@ -159,57 +153,183 @@ export function RosterPotentialMap({
             />
           </DetailsSheet>
         ) : (
-          <ol
-            aria-label={t("laneOverview.potential.title")}
-            className="flex min-w-0 flex-1 gap-px"
-            data-testid="roster-potential-map"
-          >
-            {view.cells.map((cells, battle) => {
-              const label = labelOf(cells, battle)
-              return (
-                <li className="min-w-0 flex-1" key={battle}>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Pressable
-                        aria-label={label}
-                        className="flex w-full min-w-0 rounded-sm"
-                        data-testid="roster-potential-column"
-                      >
-                        <PotentialColumn
-                          battle={battle}
-                          cells={cells}
-                          isMobile={false}
-                        />
-                      </Pressable>
-                    </TooltipTrigger>
-                    <TooltipContent>{label}</TooltipContent>
-                  </Tooltip>
-                </li>
-              )
-            })}
-          </ol>
+          <PotentialMapColumns cells={view.cells} lane={lane} />
         )}
       </div>
-      <ul
-        className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground"
-        data-testid="roster-potential-legend"
-      >
-        {STATES.filter(
-          // Only the plan wizard's map has planned goals to show.
-          (state) =>
-            state !== "goals" ||
-            view.cells.some((cells) => cells.includes(state))
-        ).map((state) => (
-          <li className="flex items-center gap-1" key={state}>
-            <span
-              aria-hidden
-              className={cn("size-3 rounded-xs", CELL_CLASS[state])}
-            />
-            {t(`laneOverview.potential.states.${state}`)}
-          </li>
-        ))}
-      </ul>
+      <PotentialLegend cells={view.cells} />
     </div>
+  )
+}
+
+/**
+ * The Teams tab's roster potential (feedback Dec 9): the summary's first line as a button that
+ * opens the potential in a popover (desktop: the map with a label per battle) or a bottom sheet
+ * (phone: every battle in a table), with the other summary lines and the legend in it.
+ */
+export function RosterPotentialLine({
+  lane,
+  view,
+  isMobile,
+}: {
+  lane: LegendaryEventLane
+  view: LanePotentialViewModel
+  isMobile: boolean
+}) {
+  const { t, i18n } = useTranslation("legendaryEvents")
+  const columns = useProgressColumns(lane)
+  const number = numberFormat(i18n.language)
+  if (view.kind === "loading") {
+    return (
+      <div data-testid="roster-potential-loading">
+        <span className="sr-only">{t("hub.loading")}</span>
+        <Skeleton className="h-5 w-3/4 rounded-sm" />
+      </div>
+    )
+  }
+  if (view.kind === "unavailable") {
+    return (
+      <p
+        className="text-sm text-muted-foreground"
+        data-testid="roster-potential-summary"
+      >
+        {t("laneOverview.potential.needsEstimates")}
+      </p>
+    )
+  }
+  return (
+    <DetailsOverlay
+      testId="roster-potential-details"
+      title={t("laneOverview.potential.title")}
+      trigger={
+        <Pressable
+          className="flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-sm text-left text-sm font-medium hover:text-primary"
+          data-testid="roster-potential-open"
+        >
+          <span className="min-w-0">
+            {potentialHeadline(t, view.potential, number)}
+          </span>
+          <ChevronRight
+            aria-hidden
+            className="size-icon shrink-0 text-muted-foreground"
+          />
+        </Pressable>
+      }
+    >
+      <div className="flex min-w-0 flex-col gap-3">
+        <PotentialDetailLines lane={lane} view={view} />
+        {isMobile ? (
+          <PotentialBattlesTable
+            cells={view.cells}
+            columns={columns}
+            lane={lane}
+          />
+        ) : (
+          <div className="@container/map flex min-w-0 gap-1">
+            <span aria-hidden className="flex shrink-0 flex-col gap-px">
+              {columns.map((column, row) => (
+                <span
+                  className="flex h-3.5 items-center"
+                  data-label={column.label}
+                  key={row}
+                >
+                  <ObjectiveIcon className="size-icon-sm" icon={column.icon} />
+                </span>
+              ))}
+            </span>
+            <PotentialMapColumns cells={view.cells} lane={lane} />
+          </div>
+        )}
+        <PotentialLegend cells={view.cells} />
+      </div>
+    </DetailsOverlay>
+  )
+}
+
+/** The map's battles as columns, each with its label (battle, points, each row's state) as a
+ *  tooltip. */
+function PotentialMapColumns({
+  lane,
+  cells: battles,
+}: {
+  lane: LegendaryEventLane
+  cells: readonly (readonly PotentialCellState[])[]
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const columns = useProgressColumns(lane)
+  const labelOf = (cells: readonly PotentialCellState[], battle: number) =>
+    [
+      t("laneOverview.potential.column", {
+        battle: battle + 1,
+        points: lane.battlesPoints[battle] ?? 0,
+      }),
+      ...cells.map((state, row) =>
+        t("laneOverview.potential.cellLabel", {
+          row: columns[row]?.label ?? "",
+          state: t(`laneOverview.potential.states.${state}`),
+        })
+      ),
+    ].join(" · ")
+  const view = { cells: battles }
+  return (
+    <ol
+      aria-label={t("laneOverview.potential.title")}
+      className="flex min-w-0 flex-1 gap-px"
+      data-testid="roster-potential-map"
+    >
+      {view.cells.map((cells, battle) => {
+        const label = labelOf(cells, battle)
+        return (
+          <li className="min-w-0 flex-1" key={battle}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Pressable
+                  aria-label={label}
+                  className="flex w-full min-w-0 rounded-sm"
+                  data-testid="roster-potential-column"
+                >
+                  <PotentialColumn
+                    battle={battle}
+                    cells={cells}
+                    isMobile={false}
+                  />
+                </Pressable>
+              </TooltipTrigger>
+              <TooltipContent>{label}</TooltipContent>
+            </Tooltip>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+/** The cell states as swatches; "With planned goals" only where a cell shows it. */
+function PotentialLegend({
+  cells,
+}: {
+  cells: readonly (readonly PotentialCellState[])[]
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const view = { cells }
+  return (
+    <ul
+      className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground"
+      data-testid="roster-potential-legend"
+    >
+      {STATES.filter(
+        // Only the plan wizard's map has planned goals to show.
+        (state) =>
+          state !== "goals" || view.cells.some((cells) => cells.includes(state))
+      ).map((state) => (
+        <li className="flex items-center gap-1" key={state}>
+          <span
+            aria-hidden
+            className={cn("size-3 rounded-xs", CELL_CLASS[state])}
+          />
+          {t(`laneOverview.potential.states.${state}`)}
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -311,6 +431,21 @@ function PotentialColumn({
   )
 }
 
+/** The summary's first line: the battle the roster reaches and the points left. */
+function potentialHeadline(
+  t: TFunction<"legendaryEvents">,
+  potential: Extract<LanePotentialViewModel, { kind: "ready" }>["potential"],
+  number: Intl.NumberFormat
+): string {
+  return potential.defeatAllDepth === 0
+    ? t("laneOverview.potential.cantWin")
+    : t("laneOverview.potential.reaches", {
+        battle: potential.defeatAllDepth,
+        points: number.format(potential.pointsLeft),
+        total: number.format(potential.lanePointsLeft),
+      })
+}
+
 function PotentialSummary({
   lane,
   view,
@@ -319,7 +454,6 @@ function PotentialSummary({
   view: Exclude<LanePotentialViewModel, { kind: "loading" }>
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
-  const objectiveLabel = useObjectiveLabel()
   const number = numberFormat(i18n.language)
   if (view.kind === "unavailable") {
     return (
@@ -331,6 +465,31 @@ function PotentialSummary({
       </p>
     )
   }
+  return (
+    <div
+      className="flex flex-col text-sm"
+      data-testid="roster-potential-summary"
+    >
+      <p className="font-medium">
+        {potentialHeadline(t, view.potential, number)}
+      </p>
+      <PotentialDetailLines lane={lane} view={view} />
+    </div>
+  )
+}
+
+/** The summary's other lines: where the roster falls behind, objectives no unit meets, and what
+ *  the planned goals add. */
+function PotentialDetailLines({
+  lane,
+  view,
+}: {
+  lane: LegendaryEventLane
+  view: Extract<LanePotentialViewModel, { kind: "ready" }>
+}) {
+  const { t, i18n } = useTranslation("legendaryEvents")
+  const objectiveLabel = useObjectiveLabel()
+  const number = numberFormat(i18n.language)
   const { potential } = view
   const uncovered = lane.unitsRestrictions
     .filter((objective) =>
@@ -347,17 +506,8 @@ function PotentialSummary({
   return (
     <div
       className="flex flex-col text-sm"
-      data-testid="roster-potential-summary"
+      data-testid="roster-potential-details-lines"
     >
-      <p className="font-medium">
-        {potential.defeatAllDepth === 0
-          ? t("laneOverview.potential.cantWin")
-          : t("laneOverview.potential.reaches", {
-              battle: potential.defeatAllDepth,
-              points: number.format(potential.pointsLeft),
-              total: number.format(potential.lanePointsLeft),
-            })}
-      </p>
       <p className="text-muted-foreground">
         {potential.fallsBehindBattle === null
           ? t("laneOverview.potential.reachesAll") + uncoveredText
