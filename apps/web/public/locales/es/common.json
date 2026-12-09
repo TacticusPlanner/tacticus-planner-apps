@@ -933,7 +933,8 @@
       "toStep": "Hasta {{step}}",
       "shards": "{{shards}} / {{total}} fragmentos",
       "shardsLabel": "Fragmentos hasta {{step}}",
-      "lanes": "Carriles"
+      "lanes": "Carriles",
+      "lanePoints": "{{lane}}: {{points}} / {{max}} puntos"
     },
     "events": {
       "title": "Próximos eventos",

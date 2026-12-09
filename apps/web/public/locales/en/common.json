@@ -933,7 +933,8 @@
       "toStep": "To {{step}}",
       "shards": "{{shards}} / {{total}} shards",
       "shardsLabel": "Shards toward {{step}}",
-      "lanes": "Lanes"
+      "lanes": "Lanes",
+      "lanePoints": "{{lane}}: {{points}} / {{max}} points"
     },
     "events": {
       "title": "Upcoming events",

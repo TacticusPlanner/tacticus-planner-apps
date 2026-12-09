@@ -106,7 +106,7 @@ describe("LegendaryEventWidget", () => {
     )
   })
 
-  it("shows the next run's start, shards and lanes before the run, with no plan action", async () => {
+  it("shows the next run's start, shards and each lane's points before the run, with no plan action", async () => {
     await renderWidget(eventState())
 
     const header = screen.getByTestId("home-legendary-event-tile")
@@ -134,20 +134,22 @@ describe("LegendaryEventWidget", () => {
       "75"
     )
 
+    // Before a run each lane is one line: its points as a bar, the share and fully cleared battles.
     const lane = screen.getByTestId("home-legendary-event-lane")
     expect(lane).toHaveAttribute("data-lane", "alpha")
     expect(lane).toHaveTextContent("legendaryEvents:lanes.alpha")
+    const points = within(lane).getByTestId("home-legendary-event-lane-points")
+    expect(points).toHaveTextContent("44%")
+    expect(points).toHaveTextContent("legendaryEvents:laneSummary.battles:3,18")
+    expect(within(points).getByRole("progressbar")).toHaveAccessibleName(
+      "home.legendary.lanePoints:legendaryEvents:lanes.alpha,4,000,9,000"
+    )
     expect(
-      within(lane)
-        .getAllByTestId("home-legendary-event-objective")
-        .map((objective) => objective.textContent)
-    ).toEqual([
-      expect.stringContaining("2/18"),
-      expect.stringContaining("8/18"),
-    ])
+      within(lane).queryByTestId("home-legendary-event-objective")
+    ).toBeNull()
   })
 
-  it("shows a live run with its end and time left", async () => {
+  it("shows a live run with its end, time left and each lane's objectives", async () => {
     const duringRun = Date.parse("2026-12-15T12:00:00Z")
     await renderWidget(
       eventState({
@@ -170,7 +172,18 @@ describe("LegendaryEventWidget", () => {
     expect(
       screen.getByTestId("home-legendary-event-ascended")
     ).toHaveTextContent("home.legendary.fullyAscended")
-    expect(screen.getByTestId("home-legendary-event-lane")).toBeInTheDocument()
+    const lane = screen.getByTestId("home-legendary-event-lane")
+    expect(
+      within(lane).queryByTestId("home-legendary-event-lane-points")
+    ).toBeNull()
+    expect(
+      within(lane)
+        .getAllByTestId("home-legendary-event-objective")
+        .map((objective) => objective.textContent)
+    ).toEqual([
+      expect.stringContaining("2/18"),
+      expect.stringContaining("8/18"),
+    ])
   })
 
   it("says when synced progress can't be read", async () => {

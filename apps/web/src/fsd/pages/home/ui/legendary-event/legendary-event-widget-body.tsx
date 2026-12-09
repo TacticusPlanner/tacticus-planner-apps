@@ -95,7 +95,7 @@ function WidgetBody({
           {state.synced.shards ? (
             <ShardsProgress shards={state.synced.shards} />
           ) : null}
-          <Lanes lanes={state.synced.lanes} />
+          <Lanes compact={!state.live} lanes={state.synced.lanes} />
         </div>
       )}
     </div>
@@ -237,9 +237,16 @@ function ShardsProgress({ shards }: { shards: HomeLegendaryEventShards }) {
   )
 }
 
-/** Every lane (V1's layout): a coloured dot and the lane's name, then each objective's icon,
- *  "cleared / battles" and a bar in the lane's colour. */
-function Lanes({ lanes }: { lanes: readonly HomeLegendaryEventLane[] }) {
+/** Every lane (V1's layout): a coloured dot and the lane's name, then while a run is live each
+ *  objective's icon, "cleared / battles" and a bar in the lane's colour; before a run only the
+ *  lane's points as a bar with its percentage and fully cleared battles. */
+function Lanes({
+  lanes,
+  compact,
+}: {
+  lanes: readonly HomeLegendaryEventLane[]
+  compact: boolean
+}) {
   const { t } = useTranslation(["common", "legendaryEvents"])
   return (
     <ul
@@ -261,10 +268,53 @@ function Lanes({ lanes }: { lanes: readonly HomeLegendaryEventLane[] }) {
             />
             {t(`legendaryEvents:lanes.${lane.laneId}`)}
           </span>
-          <LaneObjectives lane={lane} />
+          {compact ? (
+            <LanePoints lane={lane} />
+          ) : (
+            <LaneObjectives lane={lane} />
+          )}
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Before a run: the lane's points earned of its maximum as a bar in the lane's colour, with the
+ *  percentage and the fully cleared battles. */
+function LanePoints({ lane }: { lane: HomeLegendaryEventLane }) {
+  const { t } = useTranslation(["common", "legendaryEvents"])
+  const numbers = useNumberFormat()
+  const percent = useNumberFormat({ style: "percent" })
+  const share =
+    lane.maxPoints > 0 ? Math.min(1, lane.pointsEarned / lane.maxPoints) : 0
+  const label = t("home.legendary.lanePoints", {
+    lane: t(`legendaryEvents:lanes.${lane.laneId}`),
+    points: numbers.format(lane.pointsEarned),
+    max: numbers.format(lane.maxPoints),
+  })
+  return (
+    <span
+      className="flex min-w-0 flex-1 items-center gap-3 text-xs text-muted-foreground"
+      data-testid="home-legendary-event-lane-points"
+    >
+      <Progress
+        aria-label={label}
+        aria-valuetext={percent.format(share)}
+        className="h-2 min-w-0 flex-1"
+        indicatorClassName={LANE_DOT[lane.laneId]}
+        max={100}
+        value={share * 100}
+      />
+      <span className="w-9 shrink-0 text-right tabular-nums">
+        {percent.format(share)}
+      </span>
+      <span className="shrink-0 tabular-nums">
+        {t("legendaryEvents:laneSummary.battles", {
+          cleared: numbers.format(lane.completeBattles),
+          total: numbers.format(lane.battleCount),
+        })}
+      </span>
+    </span>
   )
 }
 

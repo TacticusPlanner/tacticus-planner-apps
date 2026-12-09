@@ -933,7 +933,8 @@
       "toStep": "Bis {{step}}",
       "shards": "{{shards}} / {{total}} Splitter",
       "shardsLabel": "Splitter bis {{step}}",
-      "lanes": "Bahnen"
+      "lanes": "Bahnen",
+      "lanePoints": "{{lane}}: {{points}} / {{max}} Punkte"
     },
     "events": {
       "title": "Kommende Events",

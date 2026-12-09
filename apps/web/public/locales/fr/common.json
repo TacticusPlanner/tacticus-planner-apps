@@ -933,7 +933,8 @@
       "toStep": "Jusqu'à {{step}}",
       "shards": "{{shards}} / {{total}} fragments",
       "shardsLabel": "Fragments jusqu'à {{step}}",
-      "lanes": "Voies"
+      "lanes": "Voies",
+      "lanePoints": "{{lane}} : {{points}} / {{max}} points"
     },
     "events": {
       "title": "Événements à venir",

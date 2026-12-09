@@ -42,7 +42,7 @@ The card SHALL show the event whose run is live (catalog `lres`, lifecycle per `
 Under its header the card SHALL show, from the account's synced `lre-progress` entry for the event:
 
 - the event unit's shards toward its next ascension step, as a bar with "To <step>" and "<shards> / <step size> shards" (the step and the shards counted as the event page's Reward outlook counts them: `nextAscensionStep` over the synced `currentShards`, none without an entry, from the unit's next step, a roster that failed or never synced counting the unit as not owned); "Fully ascended" once every step is reached; nothing while the roster loads or without the event's reward ladder;
-- one row per lane, whether or not a run is live: a dot in the lane's colour (Alpha blue, Beta gold, Gamma red, as V1) and the lane's name, then for each objective in catalog order its icon, "cleared/battles" and a bar in the lane's colour (the same counts as the event page's lane summary), the objective's name and count in a tooltip and to screen readers. Without an entry every count is zero.
+- one row per lane, whether or not a run is live, starting with a dot in the lane's colour (Alpha blue, Beta gold, Gamma red, as V1) and the lane's name. While a run is live the row SHALL show, for each objective in catalog order, its icon, "cleared/battles" and a bar in the lane's colour (the same counts as the event page's lane summary), the objective's name and count in a tooltip and to screen readers. Before a run it SHALL show only the lane's points earned of its maximum as a bar in the lane's colour, the percentage and the fully cleared battles ("N/18 cleared"), the points to screen readers. Without an entry every count is zero.
 
 When the progress read fails the card SHALL say synced data is unavailable and show neither shards nor lanes.
 
@@ -58,13 +58,19 @@ Assumptions:
 
 #### Scenario: Lanes before a run
 
-- **GIVEN** Lysander's run 2 starts in 4 days and the sync has Alpha's Eviscerate cleared in battles 5 and 6 only
+- **GIVEN** Lysander's run 2 starts in 4 days and the sync has Alpha at 4,000 of 9,000 points with 3 battles fully cleared
 - **WHEN** the card renders
-- **THEN** it shows Alpha, Beta and Gamma rows, and Alpha's Eviscerate shows "2/18"
+- **THEN** it shows Alpha, Beta and Gamma rows, Alpha's with a bar at 44%, "44%" and "3/18 cleared", and no objective icons
+
+#### Scenario: Lanes during a run
+
+- **GIVEN** Lysander's run 2 is live and the sync has Alpha's Eviscerate cleared in battles 5 and 6 only
+- **WHEN** the card renders
+- **THEN** Alpha's row shows each objective, and Eviscerate shows "2/18"
 
 #### Scenario: Phone width
 
-- **WHEN** a lane's objectives have less than 18rem beside its name (a phone)
+- **WHEN** during a run a lane's objectives have less than 18rem beside its name (a phone)
 - **THEN** each objective's count sits under its icon, so the lane's name and its five objectives fit one line
 
 ### Requirement: Distinct loading and error states
