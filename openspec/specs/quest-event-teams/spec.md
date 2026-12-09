@@ -70,7 +70,7 @@ Assumptions:
 
 ### Requirement: The team is the featured hero plus the strongest eligible units
 
-The suggested team SHALL be the featured hero followed by the eligible units with the highest capped power, up to `deploySlots` − 1, ties broken by unit id. When the battle has a `DamageType` d objective and neither the featured hero nor any picked unit deals d, the weakest picked unit SHALL be replaced by the strongest eligible unit that deals d, if one exists. Each member SHALL show its portrait, name, its rarity and stars and its rank at the cap as icons (the featured hero at the cap's own), as the enemy rows show theirs, and its capped power; a member below the cap SHALL say "below cap" to assistive technology. The team SHALL show its total capped power.
+The suggested team SHALL be the featured hero followed by the eligible units with the highest capped power, up to `deploySlots` − 1, ties broken by unit id. When the battle has a `DamageType` d objective and neither the featured hero nor any picked unit deals d, the weakest picked unit SHALL be replaced by the strongest eligible unit that deals d, if one exists. Each member SHALL show its portrait, name, its rarity and stars and its rank at the cap as icons (the featured hero at the cap's own), as the enemy rows show theirs, and its capped power; a member below the cap SHALL say "below cap" to assistive technology. The team's footer SHALL show the clear estimate of `quest-event-clear-estimates` when the battle has one, else the team's total capped power.
 
 #### Scenario: Five slots
 
