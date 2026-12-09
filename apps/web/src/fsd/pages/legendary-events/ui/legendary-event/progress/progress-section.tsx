@@ -119,7 +119,9 @@ export function ProgressSection({
             {editable ? <MarksLegend /> : null}
           </EstimatesDisclaimer>
         </span>
-        {phone ? (
+        {/* Only once the grid has loaded: a tap before then would open the sheet later on its
+            own. */}
+        {phone && progressGrid.kind === "ready" ? (
           <div className="flex flex-wrap items-center gap-2">
             {whatIf ? (
               <Button
@@ -146,7 +148,7 @@ export function ProgressSection({
               </Button>
             ) : null}
           </div>
-        ) : whatIf ? (
+        ) : whatIf && !phone ? (
           <label
             className="flex min-h-10 items-center gap-2 text-sm"
             htmlFor={whatIfSwitchId}
@@ -201,7 +203,9 @@ export function ProgressSection({
         </div>
       )}
       {whatIfShown ? <WhatIfPanel whatIf={whatIf} /> : null}
-      {phone && progressGrid.kind === "ready" ? (
+      {/* Mounted while open whatever the grid's state, so a refetch shows a skeleton in the
+          sheet rather than closing it (and keeping the ticks) or reopening it later. */}
+      {phone ? (
         <ResponsiveDialog
           data-testid="progress-mode-dialog"
           onOpenChange={(open) => {
@@ -224,22 +228,27 @@ export function ProgressSection({
           {/* The rows' column header sticks to the dialog's top, not under the page's bars: -0.5rem
               lifts it over the body's top padding, so no row shows above it. */}
           <ResponsiveDialogBody className="gap-3 [--le-lanes-h:0px] [--le-tabs-h:0px] [--mobile-sticky-top:-0.5rem]">
-            {laneIds.map((laneId) => (
-              <ProgressLane
-                event={event}
-                key={laneId}
-                laneId={laneId}
-                layout={layout}
-                editing={dialog === "marks"}
-                marks={dialog === "marks" ? marks : undefined}
-                progress={progressGrid.lanes[laneId]}
-                whatIf={
-                  dialog === "whatIf" && whatIf
-                    ? laneWhatIf(whatIf, laneId)
-                    : undefined
-                }
-              />
-            ))}
+            {progressGrid.kind === "ready" ? null : (
+              <Skeleton className="h-64 w-full rounded-xl" />
+            )}
+            {progressGrid.kind !== "ready"
+              ? null
+              : laneIds.map((laneId) => (
+                  <ProgressLane
+                    event={event}
+                    key={laneId}
+                    laneId={laneId}
+                    layout={layout}
+                    editing={dialog === "marks"}
+                    marks={dialog === "marks" ? marks : undefined}
+                    progress={progressGrid.lanes[laneId]}
+                    whatIf={
+                      dialog === "whatIf" && whatIf
+                        ? laneWhatIf(whatIf, laneId)
+                        : undefined
+                    }
+                  />
+                ))}
             {dialog === "whatIf" && whatIf ? (
               <WhatIfPanel placement="dialog" whatIf={whatIf} />
             ) : null}

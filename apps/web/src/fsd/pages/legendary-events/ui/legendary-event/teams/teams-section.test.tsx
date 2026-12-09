@@ -144,6 +144,7 @@ function SectionWithEditor({
   // The page works the default suggestions out once for every lane (feedback Dec 9).
   const suggestions = useLaneSuggestionStates(
     lanes as unknown as LegendaryEvent,
+    [laneId],
     {
       eventId: teams.eventId,
       state: teams.state,
@@ -384,6 +385,44 @@ describe("TeamsSection", () => {
     cleanup()
     renderSection(ready())
     expect(screen.getByTestId("team-sort")).toHaveTextContent("Most points")
+    writePreference(TEAMS_SORT, undefined)
+  })
+
+  it("keeps the order while a depth is edited, until the sort changes", async () => {
+    const TEAMS_SORT = storedPreference("legendaryEvents", "teamsSort")
+    writePreference(TEAMS_SORT, "depth")
+    const depth = (expectedBattleClears: number) => [
+      {
+        run: 1 as const,
+        expectedBattleClears,
+        expectedBattleClearsSource: "manual" as const,
+        recordedAt: "2026-10-01T00:00:00Z",
+      },
+    ]
+    const melee = { ...team("melee", "Melee", "alpha", 0), runDepths: depth(5) }
+    const flyers = team("flyers", "Flyers", "alpha", 1)
+    const actions = renderSection(ready({ ...plan, teams: [melee, flyers] }))
+    expect(cardNames()).toEqual(["Melee", "Flyers"])
+    const user = userEvent.setup()
+    const flyersCard = screen.getAllByTestId("legendary-event-team-card")[1]!
+    await user.click(
+      within(within(flyersCard).getByTestId("team-card-depth")).getByTestId(
+        "number-stepper-increase"
+      )
+    )
+    await waitFor(() => expect(actions.setDepth).toHaveBeenCalled())
+    // The write lands: Flyers is now the deeper team, but the card stays where it was edited.
+    actions.rerender(
+      ready({ ...plan, teams: [melee, { ...flyers, runDepths: depth(9) }] })
+    )
+    expect(cardNames()).toEqual(["Melee", "Flyers"])
+    await user.click(screen.getByRole("combobox", { name: "Sort" }))
+    await user.click(await screen.findByRole("option", { name: "Run order" }))
+    await user.click(screen.getByRole("combobox", { name: "Sort" }))
+    await user.click(
+      await screen.findByRole("option", { name: "Deepest battle" })
+    )
+    expect(cardNames()).toEqual(["Flyers", "Melee"])
     writePreference(TEAMS_SORT, undefined)
   })
 

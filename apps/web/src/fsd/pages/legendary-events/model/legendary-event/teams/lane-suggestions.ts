@@ -36,21 +36,27 @@ export interface LaneSuggestionsInput {
 
 const NO_UNITS: readonly LegendaryEventUnit[] = []
 
+const NOT_SHOWN: TeamSuggestionsState = { kind: "loading" }
+
 /**
- * Each lane's Suggest teams proposals with the dialog's default toggles, worked out once for the
- * page: the Suggest teams button counts them and the board's "No team" mark only shows on an
- * objective a proposal covers (feedback Dec 9), so the two always agree.
+ * Each shown lane's Suggest teams proposals with the dialog's default toggles, worked out once for
+ * the page: the Suggest teams button counts them and the board's "No team" mark only shows on an
+ * objective a proposal covers (feedback Dec 9), so the two always agree. A lane that isn't shown
+ * is not worked out (it reads as loading).
  */
 export function useLaneSuggestionStates(
   event: LegendaryEvent,
+  laneIds: readonly LegendaryEventLaneId[],
   input: LaneSuggestionsInput,
   nameOf: (unit: LegendaryEventUnit) => string
 ): Record<LegendaryEventLaneId, TeamSuggestionsState> {
   const { eventId, state, run, estimates, progressByLane, goalUnitIds } = input
+  const shownKey = laneIds.join(",")
   return useMemo(
     () =>
       Object.fromEntries(
         LEGENDARY_EVENT_LANE_IDS.map((laneId) => {
+          if (!shownKey.split(",").includes(laneId)) return [laneId, NOT_SHOWN]
           const lane = event[laneId]
           const estimateInputs = laneEstimateInputs(estimates, laneId)
           return [
@@ -76,7 +82,17 @@ export function useLaneSuggestionStates(
           ]
         })
       ) as Record<LegendaryEventLaneId, TeamSuggestionsState>,
-    [event, eventId, state, run, estimates, progressByLane, goalUnitIds, nameOf]
+    [
+      event,
+      shownKey,
+      eventId,
+      state,
+      run,
+      estimates,
+      progressByLane,
+      goalUnitIds,
+      nameOf,
+    ]
   )
 }
 

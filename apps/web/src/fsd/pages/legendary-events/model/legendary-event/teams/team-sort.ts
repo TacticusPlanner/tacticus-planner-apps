@@ -86,3 +86,23 @@ export function teamRunOrder(
   }
   return order
 }
+
+/**
+ * `cards` in a held order (`ids`): after a depth edit the lane keeps its order, so the card being
+ * edited doesn't jump away under the stepper. Null once the lane's teams are no longer the held
+ * ones (a team added or deleted), so the sort applies again.
+ */
+export function holdOrder<T extends { id: string }>(
+  cards: readonly T[],
+  ids: readonly string[]
+): T[] | null {
+  if (cards.length !== ids.length) return null
+  const byId = new Map(cards.map((card) => [card.id, card]))
+  const held: T[] = []
+  for (const id of ids) {
+    const card = byId.get(id)
+    if (!card) return null
+    held.push(card)
+  }
+  return held
+}

@@ -2,7 +2,7 @@
 
 ### Requirement: A lane's teams follow a sort
 
-Each lane's Teams section SHALL show, once it holds more than one team, a **Sort** menu in its header with: **Run order** (the default: the order the token plan plays the teams, by each team's first token; a team with no token follows the played ones), **Most points** (the most points left within its depth first), **Deepest battle** (the furthest displayed depth first), **Most objectives** (the most objectives the members derive first) and **Weakest first** (the teams within 10% of their next battle first, then the shortest depth). An incomplete team SHALL always come last, and ties SHALL keep the stored order. The pick SHALL apply to every lane and be remembered per browser (`legendaryEvents.teamsSort`). Sorting SHALL NOT change the stored order.
+Each lane's Teams section SHALL show, once it holds more than one team, a **Sort** menu in its header with: **Run order** (the default: the order the token plan plays the teams, by each team's first token; a team with no token follows the played ones), **Most points** (the most points left within its depth first), **Deepest battle** (the furthest displayed depth first), **Most objectives** (the most objectives the members derive first) and **Weakest first** (the teams within 10% of their next battle first, then the shortest depth). An incomplete team SHALL always come last, and ties SHALL keep the stored order. The pick SHALL apply to every lane and be remembered per browser (`legendaryEvents.teamsSort`). Sorting SHALL NOT change the stored order. A depth edit (the stepper or Use estimate) SHALL NOT move the cards: the lane holds its order from that edit until another sort is picked or the lane's teams change (a team created or deleted), or the page is opened again.
 
 #### Scenario: Run order by default
 
@@ -15,6 +15,12 @@ Each lane's Teams section SHALL show, once it holds more than one team, a **Sort
 - **GIVEN** Alpha's team A has 300 points left and team B 500
 - **WHEN** the user picks Most points
 - **THEN** B lists before A, and after a reload the Sort menu still reads Most points
+
+#### Scenario: A depth edit doesn't move the card
+
+- **GIVEN** Alpha sorted by Deepest battle lists Melee (depth 5) then Flyers (no depth)
+- **WHEN** the user steps Flyers' depth to 9
+- **THEN** the list still reads Melee, Flyers; picking Run order and then Deepest battle again lists Flyers then Melee
 
 #### Scenario: Incomplete team last
 

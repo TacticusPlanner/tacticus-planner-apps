@@ -594,6 +594,7 @@ function TeamsTabBoard({
   )
   const suggestions = useLaneSuggestionStates(
     props.event,
+    shown,
     {
       eventId: props.teams.eventId,
       state: props.teams.state,

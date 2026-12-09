@@ -48,9 +48,11 @@ import {
   rosterMap,
 } from "../../../model/legendary-event/teams/teams.view-model"
 import {
+  holdOrder,
   parseTeamSort,
   sortTeamCards,
 } from "../../../model/legendary-event/teams/team-sort"
+import type { TeamSort } from "../../../model/legendary-event/teams/team-sort"
 import { TeamSortMenu } from "./team-sort-menu"
 import type {
   TeamCardViewModel,
@@ -221,10 +223,23 @@ export function TeamsSection({
       displayName,
     ]
   )
-  const cards = useMemo(
+  const sorted = useMemo(
     () => sortTeamCards(unsorted, sort, runOrder, lane.battleIds.length),
     [unsorted, sort, runOrder, lane.battleIds.length]
   )
+  // A depth edit changes what every sort reads (the depth, the points, the token plan), so the
+  // lane holds its order from the first edit until the sort or its teams change: the card being
+  // edited never jumps away under its stepper.
+  const [held, setHeld] = useState<{
+    sort: TeamSort
+    ids: readonly string[]
+  } | null>(null)
+  const cards =
+    (held?.sort === sort ? holdOrder(sorted, held.ids) : null) ?? sorted
+  const holdCurrentOrder = () => {
+    if (held?.sort === sort && holdOrder(sorted, held.ids)) return
+    setHeld({ sort, ids: cards.map((card) => card.id) })
+  }
 
   if (state.kind === "hidden") return null
 
@@ -273,10 +288,14 @@ export function TeamsSection({
   const cardActions = (card: TeamCardViewModel): TeamCardActions => ({
     onEdit: () => openEditor(card.team),
     onDelete: () => setDeleting(card.team),
-    onDepthChange: (depth, shown) =>
-      void actions.setDepth(card.team, depth, shown),
-    onUseEstimate: (estimate) =>
-      void actions.restoreEstimate(card.team, estimate),
+    onDepthChange: (depth, shown) => {
+      holdCurrentOrder()
+      void actions.setDepth(card.team, depth, shown)
+    },
+    onUseEstimate: (estimate) => {
+      holdCurrentOrder()
+      void actions.restoreEstimate(card.team, estimate)
+    },
   })
 
   return (
@@ -293,7 +312,13 @@ export function TeamsSection({
         {state.kind === "ready" ? (
           <div className="flex flex-wrap items-center gap-2">
             {cards.length > 1 ? (
-              <TeamSortMenu onChange={setSort} value={sort} />
+              <TeamSortMenu
+                onChange={(next) => {
+                  setHeld(null)
+                  setSort(next)
+                }}
+                value={sort}
+              />
             ) : null}
             {estimateInputs === undefined ? (
               <span

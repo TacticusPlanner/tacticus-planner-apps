@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { parseTeamSort, sortTeamCards, teamRunOrder } from "./team-sort"
+import {
+  holdOrder,
+  parseTeamSort,
+  sortTeamCards,
+  teamRunOrder,
+} from "./team-sort"
 
 type Card = Parameters<typeof sortTeamCards>[0][number]
 
@@ -83,5 +88,19 @@ describe("parseTeamSort", () => {
     expect(parseTeamSort("depth")).toBe("depth")
     expect(parseTeamSort("drag")).toBe("run")
     expect(parseTeamSort(undefined)).toBe("run")
+  })
+})
+
+describe("holdOrder", () => {
+  it("keeps the held order while the lane holds the same teams", () => {
+    const cards = [{ id: "a" }, { id: "b" }, { id: "c" }]
+    expect(holdOrder(cards, ["c", "a", "b"])?.map((entry) => entry.id)).toEqual(
+      ["c", "a", "b"]
+    )
+  })
+
+  it("lets the sort apply again once a team is added or deleted", () => {
+    expect(holdOrder([{ id: "a" }, { id: "b" }], ["a"])).toBeNull()
+    expect(holdOrder([{ id: "a" }, { id: "b" }], ["a", "x"])).toBeNull()
   })
 })
