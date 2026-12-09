@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest"
 import { eventUnitChipLayout } from "./event-unit-chip-layout"
 
 describe("eventUnitChipLayout", () => {
-  it("lets a board column's chips follow the column's width", () => {
+  it("shows a board column's chips as tiles", () => {
     expect(eventUnitChipLayout({ fill: true, showName: true })).toEqual({
-      kind: "auto",
+      kind: "tile",
     })
   })
 

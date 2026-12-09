@@ -13,3 +13,14 @@ export function chipRankTone(
     borderColor: `color-mix(in oklab, ${token} 70%, var(--card))`,
   }
 }
+
+/** The board tile's rank background, as V1's "Rank Background": the rank colour at 55% over the
+ *  card, so a column reads by rank at a glance (feedback Dec 9). */
+export function tileRankTone(
+  rank: Rank | undefined
+): CSSProperties | undefined {
+  if (rank === undefined) return undefined
+  return {
+    backgroundColor: `color-mix(in oklab, var(--rank-${rank.toLowerCase()}) 55%, var(--card))`,
+  }
+}

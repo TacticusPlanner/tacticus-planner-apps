@@ -252,10 +252,10 @@ function LegendaryEventPageBody({
               />
             )}
             onOpenLeaderboards={() => props.onSelectTab("leaderboards")}
-            onAddTeam={(laneId, objectiveIndexes, unitId) =>
+            onAddTeam={(laneId, objectiveIndexes) =>
               props.teamEditor.openTeamEditor({
                 laneId,
-                memberUnitIds: [unitId],
+                memberUnitIds: [],
                 objectiveIndexes,
               })
             }

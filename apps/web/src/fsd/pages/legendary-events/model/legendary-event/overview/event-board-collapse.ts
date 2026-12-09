@@ -38,3 +38,15 @@ export function expandLane(
     ? collapsed.filter((entry) => entry !== laneId)
     : collapsed
 }
+
+/** How many of a column's units the board leaves out: all of them while the lane is collapsed,
+ *  those past the best `shown` until it is expanded, none once expanded. */
+export function hiddenUnitCount(
+  units: number,
+  collapsed: boolean,
+  showAll: boolean,
+  shown: number
+): number {
+  if (collapsed) return units
+  return showAll ? 0 : Math.max(0, units - shown)
+}

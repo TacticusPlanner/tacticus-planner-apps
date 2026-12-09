@@ -34,13 +34,14 @@ describe("Unit chip translations", () => {
         "unitsBest",
         "unitsAll",
         "keysHint",
+        "createTeam_other",
+        "pickObjective",
       ]) {
         const value = (resource.eventBoard as Record<string, string>)[key]
         const english = (en.eventBoard as Record<string, string>)[key]
         expect(value, key).toBeTruthy()
         expect(value, key).not.toBe(english)
-        if (key === "unitsBest" || key === "unitsAll")
-          expect(value, key).toContain("{{count}}")
+        if (key === "unitsBest") expect(value, key).toContain("{{count}}")
       }
     }
   )

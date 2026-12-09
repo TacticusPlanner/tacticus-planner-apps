@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react"
 import type { CSSProperties, RefObject } from "react"
 import { useTranslation } from "react-i18next"
-import { Plus } from "lucide-react"
 import { characterIcon, rankIcon, traitIcon } from "@workspace/game-catalog"
 import { progressionRarity } from "@workspace/game-domain"
 import type { UnitId } from "@workspace/game-domain"
@@ -23,7 +22,7 @@ import { ItemIcon } from "@/shared/equipment"
 import { EntityIcon, portraitClassName } from "@/shared/ui"
 
 import type { EventUnitChipData } from "../lib/event-unit-chip-data"
-import { chipRankTone } from "../lib/chip-rank-tone"
+import { chipRankTone, tileRankTone } from "../lib/chip-rank-tone"
 import { eventUnitChipLayout } from "../lib/event-unit-chip-layout"
 import type { EventUnitChipLayout } from "../lib/event-unit-chip-layout"
 import { useUnitTileSettings } from "../model/unit-tile-view"
@@ -40,15 +39,17 @@ interface LayoutLooks {
   portrait: string
   badge: string
   rank: string
+  rankSize: "icon" | "icon-md"
 }
 
-// The parts, the same in every layout: a `portrait-sm` (40px) portrait with an `icon-sm` (16px)
+// The parts, the same in the row and stack layouts: a `portrait-sm` (40px) portrait with an `icon-sm` (16px)
 // rarity badge on its bottom-left corner, and an `icon` (20px) rank icon (UI style guide, rule 6).
 const PARTS = {
   portraitBox: "mr-1",
   portrait: portraitClassName("portrait-sm"),
   badge: "-bottom-1 -left-1",
   rank: "mr-1",
+  rankSize: "icon" as const,
 }
 
 // Tailwind only generates classes it finds spelled out, so each layout's are written in full.
@@ -66,20 +67,24 @@ const ROW: LayoutLooks = {
   abilities: "flex-row gap-2",
   ...PARTS,
 }
-// Auto (board columns): stacked (~94px, fits a 5.9rem column), and a row once the column is
-// 8.5rem wide (see `eventUnitChipLayout`).
-const AUTO: LayoutLooks = {
-  root: `${STACK.root} @[8.5rem]:[grid-template-areas:'portrait_rank_name_traits''portrait_rank_abilities_traits'] @[8.5rem]:py-1`,
-  name: "mb-1 @[8.5rem]:mb-0",
-  abilities: "@[8.5rem]:flex-row @[8.5rem]:gap-2",
-  ...PARTS,
+// Tile (board columns, V1 style, feedback Dec 9): a square-edged row, a `portrait-xs` (32px)
+// portrait and an `icon-md` (24px) rank icon, then the name over the ability levels.
+const TILE: LayoutLooks = {
+  root: "[grid-template-areas:'portrait_rank_name_traits''portrait_rank_abilities_traits'] rounded-sm border-0 px-1 py-1",
+  name: "",
+  abilities: "flex-row gap-1.5",
+  portraitBox: "mr-1",
+  portrait: portraitClassName("portrait-xs"),
+  badge: "-bottom-1 -left-1",
+  rank: "mr-1",
+  rankSize: "icon-md",
 }
 
-/** The classes for a layout's parts: row (N1), stack (N4) or auto (a board column's choice). */
+/** The classes for a layout's parts: row (N1), stack (N4) or tile (a board column). */
 function layoutClasses(layout: EventUnitChipLayout): LayoutLooks {
   if (layout.kind === "row") return ROW
   if (layout.kind === "stack") return STACK
-  return AUTO
+  return TILE
 }
 
 /** Activating the chip, when it is itself the control (the Event board's unit table). */
@@ -97,8 +102,8 @@ export interface EventUnitChipAction {
  * its portrait with a rarity letter badge, its rank icon and its active and passive ability
  * levels. Each place uses one layout for all its chips (see `eventUnitChipLayout`): team and
  * token cards show the name beside the portrait (a row, design N1); the Event board's columns
- * stack it across the top (design N4) and turn every chip into a row once the column is wide
- * enough. The account's unit tile view (`useUnitTileSettings`, V1's "Unit tile view") picks which
+ * show V1-style tiles (the name after the rank icon, on the rank colour); a nameless chip (the
+ * team picker) stacks (design N4). The account's unit tile view (`useUnitTileSettings`, V1's "Unit tile view") picks which
  * parts show: portrait, name, rarity, rank, rank shading (the rank colour tint), each ability
  * level, the Healer/Mechanic icon and the equipped relic. It always shows the portrait or the name. Ascension stars
  * show only in the details. A unit the player does not own is muted and reads "Locked"; with no roster only the name and portrait show. A Healer or
@@ -159,6 +164,13 @@ export function EventUnitChip({
   const rarity =
     owned && unit.progression ? progressionRarity(unit.progression) : null
   const tinted = owned && view.rankShading && unit.rank !== undefined
+  const layout = eventUnitChipLayout({ fill, showName: nameShown })
+  const looks = layoutClasses(layout)
+  const tone = tinted
+    ? layout.kind === "tile"
+      ? tileRankTone(unit.rank)
+      : chipRankTone(unit.rank)
+    : undefined
   const relic =
     owned && view.relic && unit.equipmentIds
       ? relicOf(unit.equipmentIds)
@@ -185,9 +197,6 @@ export function EventUnitChip({
       : names.longName
   const label = [baseLabel, ...traitLabels].join(", ")
 
-  const layout = eventUnitChipLayout({ fill, showName: nameShown })
-  const looks = layoutClasses(layout)
-
   const chip = (
     <span
       aria-label={label}
@@ -208,7 +217,7 @@ export function EventUnitChip({
       data-testid="event-board-unit"
       data-unit-id={unit.unitId}
       role="img"
-      style={tinted ? chipRankTone(unit.rank) : undefined}
+      style={tone}
     >
       {nameShown ? (
         <span
@@ -262,7 +271,7 @@ export function EventUnitChip({
         {owned && unit.rank && view.rank ? (
           <EntityIcon
             alt=""
-            size="icon"
+            size={looks.rankSize}
             className={cn(
               "shrink-0 drop-shadow-[0_0_1px_rgb(0_0_0/0.6)] [grid-area:rank]",
               looks.rank
@@ -323,7 +332,7 @@ export function EventUnitChip({
   // Only a chip filling a column is a container query's subject: a chip sizing to its content has
   // no width of its own to query, so it picks its layout by the name alone.
   const sized =
-    layout.kind === "auto" ? (
+    layout.kind === "tile" ? (
       <span className="@container block w-full min-w-0">{chip}</span>
     ) : (
       chip
@@ -338,7 +347,7 @@ export function EventUnitChip({
       {...longPress}
       aria-describedby={hintId}
       className={cn(
-        "group relative block rounded-md select-none hover:brightness-110",
+        "relative block rounded-sm select-none hover:brightness-110",
         fill ? "w-full" : "w-auto"
       )}
       data-testid={action.testId}
@@ -348,14 +357,6 @@ export function EventUnitChip({
       tabIndex={action.tabIndex}
     >
       {sized}
-      {/* What a click does, shown where a pointer or keyboard focus can see it. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0.5 right-0.5 hidden rounded-sm bg-primary text-primary-foreground group-hover:block group-focus-visible:block"
-        data-testid="event-unit-chip-start-team"
-      >
-        <Plus className="size-icon-xs" strokeWidth={3} />
-      </span>
       <span hidden id={hintId}>
         {action.hint}
       </span>
