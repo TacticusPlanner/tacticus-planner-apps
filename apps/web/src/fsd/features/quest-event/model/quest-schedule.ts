@@ -13,15 +13,47 @@ export type QuestScheduleEntry = {
 
 const QUEST_DEFINITION_TYPE = "Quest"
 
+function questHero(
+  entry: QuestCalendarEntry,
+  definitionsById: ReadonlyMap<string, QuestDefinition>
+): string | null {
+  if (definitionsById.get(entry.definitionId)?.type !== QUEST_DEFINITION_TYPE)
+    return null
+  const hero = entry.parameters?.featuredCharacterId
+  return typeof hero === "string" ? hero : null
+}
+
+/**
+ * The featured hero of the quest that ended last before now (audit N1: shown read-only when no quest
+ * is running, claimable or announced), read from every calendar run, so a hero who also has a run
+ * far ahead still counts; null when no quest has ended.
+ */
+export function lastQuestHero(
+  entries: readonly QuestCalendarEntry[],
+  definitionsById: ReadonlyMap<string, QuestDefinition>,
+  nowMs: number
+): string | null {
+  let last: { heroId: string; endMs: number } | null = null
+  for (const entry of entries) {
+    const heroId = questHero(entry, definitionsById)
+    const endMs = Date.parse(entry.endUtc)
+    if (heroId === null || endMs > nowMs) continue
+    if (!last || endMs > last.endMs) last = { heroId, endMs }
+  }
+  return last?.heroId ?? null
+}
+
 /**
  * One calendar run per featured hero (audit N1, N2): the running one, else the nearest upcoming
- * one, else the latest past one. Exactly one upcoming run across all heroes is "next". Sorted by
- * start, earliest first.
+ * one, else the latest past one. The nearest upcoming run across all heroes is "next" when it starts
+ * within `nextWithinMs` (the window the page looks ahead for the current quest), so the picker
+ * never marks a run "next" while the page says none is announced. Sorted by start, earliest first.
  */
 export function questSchedule(
   entries: readonly QuestCalendarEntry[],
   definitionsById: ReadonlyMap<string, QuestDefinition>,
-  nowMs: number
+  nowMs: number,
+  nextWithinMs = Number.POSITIVE_INFINITY
 ): QuestScheduleEntry[] {
   const byHero = new Map<string, QuestCalendarEntry>()
   const rank = (entry: QuestCalendarEntry) => {
@@ -38,10 +70,8 @@ export function questSchedule(
     return rank(a) === 1 ? delta < 0 : delta > 0
   }
   for (const entry of entries) {
-    if (definitionsById.get(entry.definitionId)?.type !== QUEST_DEFINITION_TYPE)
-      continue
-    const hero = entry.parameters?.featuredCharacterId
-    if (typeof hero !== "string") continue
+    const hero = questHero(entry, definitionsById)
+    if (hero === null) continue
     const held = byHero.get(hero)
     if (!held || better(entry, held)) byHero.set(hero, entry)
   }
@@ -53,7 +83,9 @@ export function questSchedule(
       rank: rank(entry),
     }))
     .toSorted((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc))
-  const next = runs.find((run) => run.rank === 1)
+  const next = runs.find(
+    (run) => run.rank === 1 && Date.parse(run.startUtc) - nowMs <= nextWithinMs
+  )
   return runs.map(({ rank: runRank, ...run }) => ({
     ...run,
     status:
@@ -65,4 +97,33 @@ export function questSchedule(
             ? "next"
             : "later",
   }))
+}
+
+/** A hero's status in the schedule, "none" when the calendar has no run for them (analytics). */
+export function questRunStatus(
+  schedule: readonly QuestScheduleEntry[],
+  heroId: string
+): QuestScheduleStatus | "none" {
+  return schedule.find((run) => run.heroId === heroId)?.status ?? "none"
+}
+
+/**
+ * The picker's heroes in calendar order, each with its run (dates and Live / Next, audit N2); heroes
+ * with no run come last, in catalog order.
+ */
+export function questPickerHeroes<T extends { id: string }>(
+  heroes: readonly T[],
+  schedule: readonly QuestScheduleEntry[]
+): (T & { run: QuestScheduleEntry | undefined })[] {
+  const order = new Map(schedule.map((run, index) => [run.heroId, index]))
+  return heroes
+    .map((hero) => ({
+      ...hero,
+      run: schedule.find((run) => run.heroId === hero.id),
+    }))
+    .toSorted(
+      (a, b) =>
+        (order.get(a.id) ?? Number.POSITIVE_INFINITY) -
+        (order.get(b.id) ?? Number.POSITIVE_INFINITY)
+    )
 }

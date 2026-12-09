@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { questSchedule } from "./quest-schedule"
+import { lastQuestHero, questSchedule } from "./quest-schedule"
 
 const definitions = new Map([
   ["quest", { type: "Quest" }],
@@ -60,5 +60,37 @@ describe("questSchedule", () => {
         status: "past",
       },
     ])
+  })
+
+  it("marks no run next when the nearest starts past the look-ahead", () => {
+    const schedule = questSchedule(
+      [run("orksWeirdboy", "2027-06-06T00:00:00Z", "2027-06-09T00:00:00Z")],
+      definitions,
+      nowMs,
+      120 * 86_400_000
+    )
+    expect(schedule.map(({ status }) => status)).toEqual(["later"])
+  })
+})
+
+describe("lastQuestHero", () => {
+  it("picks the run that ended last, even for a hero with a run far ahead", () => {
+    const entries = [
+      run("votanChampion", "2026-11-11T00:00:00Z", "2026-11-14T00:00:00Z"),
+      run("astarEradicator", "2026-12-01T00:00:00Z", "2026-12-04T00:00:00Z"),
+      run("astarEradicator", "2027-06-01T00:00:00Z", "2027-06-04T00:00:00Z"),
+      run("hseHero", "2026-12-10T00:00:00Z", "2026-12-13T00:00:00Z", "hse"),
+    ]
+    expect(lastQuestHero(entries, definitions, nowMs)).toBe("astarEradicator")
+  })
+
+  it("is null before any quest has ended", () => {
+    expect(
+      lastQuestHero(
+        [run("orksWeirdboy", "2027-01-06T00:00:00Z", "2027-01-09T00:00:00Z")],
+        definitions,
+        nowMs
+      )
+    ).toBeNull()
   })
 })

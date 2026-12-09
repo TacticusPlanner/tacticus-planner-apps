@@ -295,3 +295,20 @@ export function calibrateQuestPowerRatio(
   const high = required(best.at(-1), "the highest best ratio")
   return (low + high) / 2
 }
+
+/** A margin at or above this reads "clears easily" (audit E1). */
+const EASY_MARGIN = 1
+
+/** Whether a team clears with room to spare (margin at least 100%). */
+export function clearsEasily(team: { clears: boolean; margin: number }) {
+  return team.clears && team.margin >= EASY_MARGIN
+}
+
+/** A team's verdict against a battle: fails, close (marginal), clears easily, or clears. */
+export function estimateVerdict(
+  team: Pick<QuestTeamEstimate, "clears" | "margin" | "marginal">
+): "fails" | "close" | "easy" | "clears" {
+  if (!team.clears) return "fails"
+  if (team.marginal) return "close"
+  return clearsEasily(team) ? "easy" : "clears"
+}

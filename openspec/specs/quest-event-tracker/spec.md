@@ -14,7 +14,7 @@ The tab SHALL select a calendar occurrence whose definition `type` is `Quest`, i
 2. **Claim window**: now is at or after `endUtc` and before `endUtc` plus the definition's `rewardsClaimWindowHours`.
 3. **Preview**: the next upcoming occurrence, labelled as a preview with a "starts in" countdown.
 
-With none of these, it SHALL open the quest of the latest past occurrence read-only, as a browsed quest, saying "Next quest not announced yet. Showing the last quest, read-only." With no past occurrence either, it SHALL show the empty state "No Quest Event is running or scheduled" and still offer the quest picker. Several candidates at one step SHALL resolve to the latest `startUtc`, then the lowest occurrence id.
+With none of these, it SHALL open the quest of the occurrence that ended last in the whole calendar read-only (even when that hero also has a run further ahead), as a browsed quest, saying "Next quest not announced yet. Showing the last quest, read-only." With no past occurrence either, it SHALL show the empty state "No Quest Event is running or scheduled" and still offer the quest picker. Several candidates at one step SHALL resolve to the latest `startUtc`, then the lowest occurrence id.
 
 #### Scenario: Nubari running
 
@@ -55,7 +55,7 @@ The tab SHALL read the `quest-events` record whose `featuredCharacterId` equals 
 
 ### Requirement: A picker browses every quest in the catalog
 
-The tab SHALL offer a quest picker listing every `quest-events` record by its featured hero's portrait and localized name, in calendar order: each hero's running run, else its nearest upcoming run, else its latest past run, by start date, with that run's dates, and a "Live" mark on the running quest and a "Next" mark on the first upcoming one. Heroes without a calendar run SHALL come last. The picker SHALL default to the selected occurrence's hero. Picking another hero SHALL show that quest's battles and battle details read-only: no countdown, no score inputs, no points summary, and an "Open the current quest" action. The browsed hero SHALL be held in the URL (`?hero=`), so reload, Back and shared links keep it; an id the catalog does not have SHALL be ignored.
+The tab SHALL offer a quest picker listing every `quest-events` record by its featured hero's portrait and localized name, in calendar order: each hero's running run, else its nearest upcoming run, else its latest past run, by start date, with that run's dates, and a "Live" mark on the running quest and a "Next" mark on the first upcoming one when it starts within the 120 days the tab looks ahead for its preview, so the picker never marks a run "Next" while the tab says none is announced. Heroes without a calendar run SHALL come last. The picker SHALL default to the selected occurrence's hero. Picking another hero SHALL show that quest's battles and battle details read-only: no countdown, no score inputs, no points summary, and an "Open the current quest" action. The browsed hero SHALL be held in the URL (`?hero=`), so reload, Back and shared links keep it; an id the catalog does not have SHALL be ignored.
 
 #### Scenario: Browse Cyrus during Nubari
 
@@ -158,7 +158,7 @@ On a phone the summary SHALL drop its visible title and add the attempts line of
 
 ### Requirement: Desktop and mobile layouts
 
-Both layouts SHALL read header, summary, battles, goal drops, attempts, rewards. On desktop (768px and up) the header SHALL sit above two columns: that sequence on the left, and the selected battle's detail on the right, with battle 1 selected by default (or the first battle in the points-left list once any score is entered). The right column SHALL stay in view (sticky under the top bar) and scroll on its own, so picking any battle shows its detail. On mobile the page SHALL be one column, with every tier's battles shown; selecting a battle SHALL open it full screen, titled "Battle N · Tier" with its node frame, with the detail in the body and Previous / Next with "N of 17" in the footer.
+Both layouts SHALL read header, summary, battles, goal drops, attempts, rewards. On desktop (768px and up) the header SHALL sit above two columns: that sequence on the left, and the selected battle's detail on the right, with battle 1 selected by default (or the first battle in the points-left list once any score is entered). The right column SHALL stay in view (sticky under the top bar) and scroll on its own, so picking any battle shows its detail. On mobile the page SHALL be one column, with every tier's battles shown; selecting a battle SHALL open it full screen, titled "Battle N · Tier" with its node frame, with the detail in the body and Previous / Next with "N of 17" in the footer. Opening another battle, in the full-screen view or the desktop column, SHALL show it from its top, not at the previous battle's scroll position.
 
 #### Scenario: Desktop low battle
 

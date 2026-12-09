@@ -33,8 +33,12 @@ import {
   QuestEstimateBlock,
   QuestTeamSection,
   questTierCap,
+  questPickerHeroes,
+  questRunStatus,
+  createScoreEventGate,
 } from "@/features/quest-event"
 import type {
+  QuestScoreField,
   QuestScheduleEntry,
   QuestVerdict,
   QuestBattle,
@@ -98,14 +102,7 @@ export function QuestPage() {
   )
   const currentHero = instance?.featuredCharacterId ?? null
   // No quest running, claimable or announced: the last one that ran, read-only (audit N1).
-  const lastHero = useMemo(
-    () =>
-      state.status === "ready" && !state.instance
-        ? (state.schedule.findLast((run) => run.status === "past")?.heroId ??
-          null)
-        : null,
-    [state]
-  )
+  const lastHero = state.status === "ready" ? state.lastHeroId : null
   const browsedHero =
     urlHero !== "" && (questsById === undefined || questsById.has(urlHero))
       ? urlHero
@@ -171,13 +168,12 @@ export function QuestPage() {
   const [picked, setPicked] = useState<number | null>(null)
   // Editing a battle pins it as the selection, so the default (the battle with the most points
   // left) never moves the detail away while the player types.
+  // One event per battle and field: a stepper or typed number changes on every step (audit X1).
+  const [firstEntry] = useState(createScoreEventGate)
   const editActions = useMemo(() => {
-    const entered = (
-      battle: number,
-      field: "medals" | "lightning" | "objective"
-    ) => {
+    const entered = (battle: number, field: QuestScoreField) => {
       setPicked(battle)
-      if (heroId)
+      if (firstEntry(heroId, battle, field))
         captureEvent({ type: "quest_score_entered", heroId, battle, field })
     }
     return {
@@ -196,7 +192,7 @@ export function QuestPage() {
       setBundle: progress.actions.setBundle,
       setTokens: progress.actions.setTokens,
     }
-  }, [progress.actions, heroId, captureEvent])
+  }, [progress.actions, heroId, captureEvent, firstEntry])
   const hasScore = !!score && score.total > 0
   const defaultBattle = hasScore
     ? (score.pointsLeft[0]?.number ?? battles[0]?.number ?? null)
@@ -274,7 +270,7 @@ export function QuestPage() {
     captureEvent({
       type: "quest_hero_browsed",
       heroId: id,
-      status: schedule.find((run) => run.heroId === id)?.status ?? "none",
+      status: questRunStatus(schedule, id),
     })
   }
 
@@ -339,21 +335,17 @@ export function QuestPage() {
   })
 
   // Calendar order with dates and Live / Next (audit N2); heroes with no run come last.
-  const heroes = useMemo(() => {
-    const runs = new Map(schedule.map((run) => [run.heroId, run]))
-    const order = new Map(schedule.map((run, index) => [run.heroId, index]))
-    return [...(questsById?.keys() ?? [])]
-      .map((id) => ({
-        id,
-        name: charactersById?.get(id)?.name,
-        run: runs.get(id),
-      }))
-      .toSorted(
-        (a, b) =>
-          (order.get(a.id) ?? Number.POSITIVE_INFINITY) -
-          (order.get(b.id) ?? Number.POSITIVE_INFINITY)
-      )
-  }, [questsById, charactersById, schedule])
+  const heroes = useMemo(
+    () =>
+      questPickerHeroes(
+        [...(questsById?.keys() ?? [])].map((id) => ({
+          id,
+          name: charactersById?.get(id)?.name,
+        })),
+        schedule
+      ),
+    [questsById, charactersById, schedule]
+  )
   const picker = (
     <QuestPicker
       heroes={heroes}
@@ -638,6 +630,8 @@ export function QuestPage() {
         <div
           className="sticky top-[calc(var(--desktop-top-bar-height)+1rem)] max-h-[calc(100svh-var(--desktop-top-bar-height)-2rem)] overflow-y-auto overscroll-contain rounded-xl"
           data-testid="quest-detail-column"
+          // A new battle opens at its top, not at the last one's scroll position.
+          key={selected?.number}
         >
           {selected ? (
             <div data-testid="quest-selected">

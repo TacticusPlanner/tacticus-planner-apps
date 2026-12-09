@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next"
 
+import { clearsEasily, estimateVerdict } from "../model/quest-estimates"
 import type {
   QuestBattleEstimate,
   QuestTeamEstimate,
@@ -7,21 +8,6 @@ import type {
 import { useObjectiveWording } from "../model/use-objective-wording"
 import type { Objective } from "../model/use-objective-wording"
 import { numberFormat } from "@/shared/lib"
-
-/** The margin from which a clear reads "clears easily" instead of a percent. */
-const EASY_MARGIN = 1
-
-/** A margin of 100% or more is "clears easily": a bigger percent says nothing more (audit E1). */
-const easy = (team: { clears: boolean; margin: number }) =>
-  team.clears && team.margin >= EASY_MARGIN
-
-const verdictKey = (team: QuestTeamEstimate) => {
-  if (!team.clears) return "estimate.verdict.fails" as const
-  if (team.marginal) return "estimate.verdict.close" as const
-  return easy(team)
-    ? ("estimate.verdict.easy" as const)
-    : ("estimate.verdict.clears" as const)
-}
 
 /**
  * One battle's clear estimates (spec: quest-event-clear-estimates): the objective team against the
@@ -44,7 +30,8 @@ export function QuestEstimateBlock({
     maximumFractionDigits: 0,
   })
   if (!estimate) return null
-  const result = (team: QuestTeamEstimate) => t(verdictKey(team))
+  const result = (team: QuestTeamEstimate) =>
+    t(`estimate.verdict.${estimateVerdict(team)}`)
   return (
     <section
       aria-labelledby="quest-estimate-title"
@@ -72,7 +59,7 @@ export function QuestEstimateBlock({
               power: number.format(estimate.first.power),
               required: number.format(Math.round(estimate.required)),
             })}
-            {estimate.first.clears && !easy(estimate.first)
+            {estimate.first.clears && !clearsEasily(estimate.first)
               ? ` · ${t("estimate.margin", {
                   margin: percent.format(estimate.first.margin),
                 })}`
@@ -147,7 +134,7 @@ function SecondEstimate({
       <p className="tabular-nums">
         {second.clears
           ? t(
-              easy(second)
+              clearsEasily(second)
                 ? "estimate.secondClearsEasily"
                 : "estimate.secondClears",
               {

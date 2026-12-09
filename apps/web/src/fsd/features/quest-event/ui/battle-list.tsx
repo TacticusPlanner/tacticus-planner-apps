@@ -15,9 +15,10 @@ import type { NpcRecord } from "@/entities/npc"
 import { BattleNode, EntityIcon, IconStat, UpgradeIcon } from "@/shared/ui"
 import { numberFormat, visibleEnemies } from "@/shared/lib"
 
-import { battlesByTier, isBoardPickup } from "../model/quest-battles"
+import { battlesByTier, dropOdds, splitEnemies } from "../model/quest-battles"
 import type { QuestBattle } from "../model/quest-battles"
 import type { QuestVerdict } from "../model/quest-estimates"
+import { tierToImprove } from "../model/quest-score"
 import type { QuestScore } from "../model/quest-score"
 import { ObjectiveChips } from "./objective-chips"
 
@@ -70,12 +71,7 @@ export function BattleList({
       </p>
       {battlesByTier(battles).map((group) => {
         const tierScore = score?.tiers.find((tier) => tier.tier === group.tier)
-        const toImprove = score
-          ? group.battles.filter((battle) => {
-              const entry = scoreOf(battle.number)
-              return entry !== undefined && entry.points < entry.max
-            }).length
-          : null
+        const toImprove = tierToImprove(group.battles, score)
         const tierName = t(`progression:rarities.${group.tier}`)
         const headingId = `quest-tier-${group.tier}`
         const heading = (
@@ -181,13 +177,8 @@ function BattleRow({
   const dropName = t(`upgrades:${battle.loot.upgradeId}`, {
     defaultValue: upgrade?.label ?? battle.loot.upgradeId,
   })
-  const odds =
-    battle.loot.chanceDenominator > 0
-      ? battle.loot.chanceNumerator / battle.loot.chanceDenominator
-      : 0
-  const enemies = battle.enemies.filter(
-    (enemy) => !isBoardPickup(enemy.id, npcs?.get(enemy.id))
-  )
+  const odds = dropOdds(battle)
+  const { enemies, enemyCount } = splitEnemies(battle, (id) => npcs?.get(id))
   // The battle's detail lists every enemy; the row shows the first types and counts the rest.
   const { shown, hidden } = visibleEnemies(enemies)
   return (
@@ -228,7 +219,7 @@ function BattleRow({
         </span>
         <ul
           aria-label={t("quest:battles.enemies", {
-            count: enemies.reduce((sum, enemy) => sum + enemy.count, 0),
+            count: enemyCount,
           })}
           className="flex min-w-0 items-center gap-1.5"
           data-testid="quest-battle-row-enemies"

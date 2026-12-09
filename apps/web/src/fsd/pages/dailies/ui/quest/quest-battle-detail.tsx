@@ -13,8 +13,9 @@ import { Button } from "@workspace/ui/components/button"
 
 import {
   battleMax,
-  isBoardPickup,
+  dropOdds,
   ObjectiveChips,
+  splitEnemies,
 } from "@/features/quest-event"
 import type {
   QuestBattle,
@@ -90,13 +91,7 @@ export function QuestBattleDetail({
   })
   const npcOf = (id: string): NpcRecord | undefined =>
     typeof npcs === "string" ? undefined : npcs.get(id)
-  const pickups = battle.enemies.filter((enemy) =>
-    isBoardPickup(enemy.id, npcOf(enemy.id))
-  )
-  const enemies = battle.enemies.filter(
-    (enemy) => !isBoardPickup(enemy.id, npcOf(enemy.id))
-  )
-  const enemyCount = enemies.reduce((sum, enemy) => sum + enemy.count, 0)
+  const { enemies, pickups, enemyCount } = splitEnemies(battle, npcOf)
   const tiles = (list: typeof battle.enemies, prefix: string) =>
     list.map((enemy, index) =>
       buildEnemyTile(enemy, `${prefix}-${index}`, npcs)
@@ -113,10 +108,7 @@ export function QuestBattleDetail({
   const dropName = t(`upgrades:${battle.loot.upgradeId}`, {
     defaultValue: upgrade?.label ?? battle.loot.upgradeId,
   })
-  const odds =
-    battle.loot.chanceDenominator > 0
-      ? battle.loot.chanceNumerator / battle.loot.chanceDenominator
-      : 0
+  const odds = dropOdds(battle)
 
   // Always shown at the column's width, above the enemies (audit D4).
   const board = (

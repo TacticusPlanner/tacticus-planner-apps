@@ -80,6 +80,7 @@ const instance = (
     claimEndMs: Date.parse(entry.endUtc) + 24 * 3_600_000,
   },
   schedule: [],
+  lastHeroId: null,
 })
 
 let i18n: I18n
@@ -544,6 +545,7 @@ describe("QuestPage", () => {
           status: "past",
         },
       ],
+      lastHeroId: "astarEradicator",
     }
     renderPage()
     expect(await screen.findByTestId("quest-browsing")).toHaveTextContent(

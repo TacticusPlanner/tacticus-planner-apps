@@ -83,7 +83,8 @@ export function ObjectiveChips({
                 <TooltipTrigger asChild>
                   <span className="inline-flex items-center gap-0.5">
                     <ObjectiveIcon icon={icon} />
-                    <span aria-hidden>{score}</span>
+                    {/* No icon for this objective: its words, so the chip is never a bare number. */}
+                    <span aria-hidden>{icon === undefined ? text : score}</span>
                     <span className="sr-only">
                       {restriction ? `${t("objectives.restriction")}: ` : null}
                       {text}

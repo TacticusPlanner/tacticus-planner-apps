@@ -66,6 +66,8 @@ export function questTokenPlan(params: {
     battlesToImprove,
     spare: attempts - battlesToImprove,
     bankFullMs: bankFullMs !== null && bankFullMs < endMs ? bankFullMs : null,
-    bankFullNow: bankFullMs !== null && bankFullMs <= nowMs,
+    // A full bank entered just now counts as full, though `nowMs` ticks once a minute.
+    bankFullNow:
+      bankFullMs !== null && (count >= bank.max || bankFullMs <= nowMs),
   }
 }

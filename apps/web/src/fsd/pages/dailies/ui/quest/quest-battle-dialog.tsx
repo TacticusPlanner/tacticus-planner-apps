@@ -66,7 +66,11 @@ export function QuestBattleDialog({
               </ResponsiveDialogDescription>
             </div>
           </ResponsiveDialogHeader>
-          <ResponsiveDialogBody className="flex min-w-0 flex-col gap-4">
+          <ResponsiveDialogBody
+            className="flex min-w-0 flex-col gap-4"
+            // Previous / Next open the battle at its top, not at the last one's scroll position.
+            key={battle.number}
+          >
             {children}
           </ResponsiveDialogBody>
           <ResponsiveDialogFooter>

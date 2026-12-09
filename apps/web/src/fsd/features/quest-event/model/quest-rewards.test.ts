@@ -162,6 +162,20 @@ describe("questTokenPlan", () => {
     })
   })
 
+  it("counts a full bank entered after the last clock tick as full now", () => {
+    const plan = questTokenPlan({
+      phase: "running",
+      bank,
+      startMs,
+      endMs,
+      nowMs: Date.parse("2026-10-23T14:00:00Z"),
+      tokens: { count: 6, atUtc: "2026-10-23T14:00:30Z" },
+      battlesToImprove: 4,
+    })
+
+    expect(plan).toMatchObject({ bankFullNow: true })
+  })
+
   it("assumes a full bank without an entry", () => {
     expect(
       questTokenPlan({

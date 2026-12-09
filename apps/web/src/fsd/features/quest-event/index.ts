@@ -2,13 +2,23 @@
 // battle kept in this browser, the points and crates it adds up to, and the pieces of a battle's
 // detail. The page composes these with the shared battle preview and the goal need.
 export { useIsQuestLive, useQuestInstance } from "./model/use-quest-instance"
-export type { QuestScheduleEntry } from "./model/quest-schedule"
+export {
+  questPickerHeroes,
+  questRunStatus,
+  type QuestScheduleEntry,
+} from "./model/quest-schedule"
+export {
+  createScoreEventGate,
+  type QuestScoreField,
+} from "./model/quest-score-events"
 export { useQuestCatalog } from "./model/use-quest-catalog"
 export { useQuestProgress } from "./model/use-quest-progress"
 export { scoreQuest, battleMax, type QuestScoring } from "./model/quest-score"
 export {
+  dropOdds,
   isBoardPickup,
   objectiveCounts,
+  splitEnemies,
   type QuestBattle,
 } from "./model/quest-battles"
 export { QuestHeader, type QuestHeroOwnership } from "./ui/quest-header"

@@ -107,7 +107,6 @@ function TeamBody({
             {member.featured ? (
               <HintTrigger
                 className="shrink-0"
-                data-testid="quest-team-featured"
                 label={t("team.featured")}
                 touchTarget
               >
