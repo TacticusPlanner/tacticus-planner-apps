@@ -206,6 +206,11 @@
     "featured": "héros de la quête",
     "atCap": "au plafond",
     "belowCap": "sous le plafond",
+    "aboveCap": {
+      "label": "{{name}} dépasse le plafond de ce palier",
+      "own": "Le vôtre",
+      "here": "Combat ici à"
+    },
     "total": "Puissance de l'équipe {{power}}",
     "sync": "Synchronise ton compte pour voir une équipe de ton roster.",
     "short_one": "Seulement {{count}} unité éligible pour {{slots}} places",

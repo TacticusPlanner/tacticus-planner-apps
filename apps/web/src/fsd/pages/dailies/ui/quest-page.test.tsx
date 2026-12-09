@@ -406,6 +406,16 @@ describe("QuestPage", () => {
     expect(
       within(options).getAllByTestId("quest-team-option-progression")
     ).toHaveLength(3)
+    // Gold 3 Mephiston is above the Rare cap: a mark beside the row shows his own level.
+    await user.click(
+      within(options).getByRole("button", {
+        name: /Mephiston is above this tier's cap/,
+      })
+    )
+    expect(await screen.findByTestId("quest-above-cap-hint")).toHaveTextContent(
+      /Yours.*Fights here at/
+    )
+    await user.keyboard("{Escape}")
     expect(
       within(options).getByTestId("quest-team-options-power")
     ).toHaveTextContent("1 of 4 picked")
@@ -445,9 +455,8 @@ describe("QuestPage", () => {
     expect(within(detail).getByRole("heading", { level: 3 })).toHaveTextContent(
       "Battle 4 · Uncommon"
     )
-    // One row: the cap and the most points; the board's facts sit above the map.
-    const cap = within(detail).getByTestId("quest-battle-cap")
-    expect(cap).toHaveTextContent("Uncommon cap:")
+    // One row: the most points (the cap is in the "i"); the board's facts sit above the map.
+    expect(within(detail).queryByTestId("quest-battle-cap")).toBeNull()
     expect(within(detail).getByTestId("quest-battle-max")).toHaveTextContent(
       "Up to 600 points"
     )
@@ -465,6 +474,9 @@ describe("QuestPage", () => {
     expect(
       await screen.findByTestId("quest-battle-slots-line")
     ).toHaveTextContent("3 units, Nubari included")
+    expect(screen.getByTestId("quest-battle-cap")).toHaveTextContent(
+      "Uncommon cap:"
+    )
     expect(screen.getByText(/abilities 17/)).toBeVisible()
     await user.keyboard("{Escape}")
     expect(

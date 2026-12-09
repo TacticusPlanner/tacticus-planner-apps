@@ -206,6 +206,11 @@
     "featured": "Questheld",
     "atCap": "am Limit",
     "belowCap": "unter dem Limit",
+    "aboveCap": {
+      "label": "{{name}} liegt über der Obergrenze dieser Stufe",
+      "own": "Deiner",
+      "here": "Kämpft hier mit"
+    },
     "total": "Teamstärke {{power}}",
     "sync": "Synchronisiere dein Konto, um ein Team aus deinem Roster zu sehen.",
     "short_one": "Nur {{count}} geeignete Einheit für {{slots}} Plätze",

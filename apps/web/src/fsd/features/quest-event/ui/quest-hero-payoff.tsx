@@ -100,7 +100,8 @@ export function QuestHeroPayoff({
     label: ReactNode,
     shards: number,
     meaning: ShardMeaning,
-    className?: string
+    className?: string,
+    trailing?: ReactNode
   ) => {
     const reached = result(meaning)
     return (
@@ -115,6 +116,7 @@ export function QuestHeroPayoff({
             {reached}
           </>
         )}
+        {trailing}
       </span>
     )
   }
@@ -125,19 +127,70 @@ export function QuestHeroPayoff({
       ? bundle.meaning.steps.map((step) => progressionText(t, step))
       : []
   const bundleName = t("quest:header.payoff.bundleName")
-  return (
-    <p
-      className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm"
-      data-testid="quest-header-payoff"
+  const hint = (
+    <HintTrigger
+      className="text-muted-foreground"
+      data-testid="quest-header-payoff-hint"
+      hint={
+        <span className="flex flex-col gap-1">
+          <span>
+            {t("quest:header.payoff.hintBase", {
+              shards: number.format(plain.shards),
+            })}
+          </span>
+          <span>
+            {t("quest:header.payoff.hintBundle", {
+              medals: number.format(medals),
+              bonus: number.format(bundle.shards - plain.shards),
+            })}
+          </span>
+          {held === null ? null : (
+            <span>
+              {t("quest:header.payoff.hintHeld", {
+                held: number.format(held),
+              })}
+            </span>
+          )}
+          {cost === null ? null : (
+            <span>
+              {t("quest:header.payoff.hintUnlock", {
+                cost: number.format(cost),
+              })}
+            </span>
+          )}
+          {steps.length > 0 ? (
+            <span>
+              {t("quest:header.payoff.hintSteps", {
+                steps: steps.join(", "),
+              })}
+            </span>
+          ) : null}
+          {bundle.meaning.kind === "ascend" ? (
+            <span className="text-muted-foreground">
+              {t("quest:rewards.orbsNote")}
+            </span>
+          ) : null}
+        </span>
+      }
+      label={t("quest:header.payoff.label", { hero })}
+      touchTarget
     >
+      <InfoIcon aria-hidden className="size-icon-sm" />
+    </HintTrigger>
+  )
+  // `contents`: the parts flow in the header's ownership row ("Owned · 59 · Quest +17 → … · Quest
+  // Bundle +119 → …"), one line on desktop. On a phone the bundle part starts its own line, so no dot
+  // is left at a line end.
+  return (
+    <span className="contents" data-testid="quest-header-payoff">
+      <span aria-hidden>·</span>
       {part(
         <span>{t("quest:header.payoff.quest")}</span>,
         plain.shards,
         plain.meaning,
-        "max-sm:basis-full"
+        "text-foreground"
       )}
-      {/* On a phone each part takes its own line, so no dot is left at a line end. */}
-      <span aria-hidden className="text-muted-foreground max-sm:hidden">
+      <span aria-hidden className="max-sm:hidden">
         ·
       </span>
       {part(
@@ -155,57 +208,10 @@ export function QuestHeroPayoff({
           <span>{bundleName}</span>
         ),
         bundle.shards,
-        bundle.meaning
+        bundle.meaning,
+        "text-foreground max-sm:basis-full",
+        hint
       )}
-      <HintTrigger
-        className="text-muted-foreground"
-        data-testid="quest-header-payoff-hint"
-        hint={
-          <span className="flex flex-col gap-1">
-            <span>
-              {t("quest:header.payoff.hintBase", {
-                shards: number.format(plain.shards),
-              })}
-            </span>
-            <span>
-              {t("quest:header.payoff.hintBundle", {
-                medals: number.format(medals),
-                bonus: number.format(bundle.shards - plain.shards),
-              })}
-            </span>
-            {held === null ? null : (
-              <span>
-                {t("quest:header.payoff.hintHeld", {
-                  held: number.format(held),
-                })}
-              </span>
-            )}
-            {cost === null ? null : (
-              <span>
-                {t("quest:header.payoff.hintUnlock", {
-                  cost: number.format(cost),
-                })}
-              </span>
-            )}
-            {steps.length > 0 ? (
-              <span>
-                {t("quest:header.payoff.hintSteps", {
-                  steps: steps.join(", "),
-                })}
-              </span>
-            ) : null}
-            {bundle.meaning.kind === "ascend" ? (
-              <span className="text-muted-foreground">
-                {t("quest:rewards.orbsNote")}
-              </span>
-            ) : null}
-          </span>
-        }
-        label={t("quest:header.payoff.label", { hero })}
-        touchTarget
-      >
-        <InfoIcon aria-hidden className="size-icon-sm" />
-      </HintTrigger>
-    </p>
+    </span>
   )
 }

@@ -47,7 +47,7 @@ import { QuestGoalsChip } from "./quest-goals-chip"
 /**
  * One quest battle in full (spec: quest-event-battle-detail), in the order a player reads it (Quest
  * audit D1, S2): the title with the battle's node frame (left to the phone dialog's own title when
- * `showTitle` is false), one row with the tier's cap and the most points (every fact in its "i"
+ * `showTitle` is false), one row with the most points (the tier's cap and every other fact in its "i"
  * popover), then the suggested team the page passes in (score inputs live in the page's tracking
  * section, Quest rework item 6), the objective chips, the deploy slots, Lightning Victory turns and
  * enemy power right above the board (always shown, centred), the enemies apart from the board
@@ -242,14 +242,6 @@ export function QuestBattleDetail({
           data-testid="quest-battle-facts"
         >
           <span
-            className="inline-flex items-center gap-1.5"
-            data-testid="quest-battle-cap"
-          >
-            <EntityIcon size="icon" alt="" src={rarityIcon(battle.tier)} />
-            {t("quest:detail.capLabel", { rarity: tierName })}
-            <ProgressionSummary progression={cap.progression} rank={cap.rank} />
-          </span>
-          <span
             className="inline-flex items-center gap-1 tabular-nums"
             data-testid="quest-battle-max"
           >
@@ -272,7 +264,10 @@ export function QuestBattleDetail({
                   hero: heroName,
                 })}
               </IconLine>
-              <IconLine icon={rarityIcon(battle.tier)}>
+              <IconLine
+                icon={rarityIcon(battle.tier)}
+                testId="quest-battle-cap"
+              >
                 {t("quest:detail.capLabel", { rarity: tierName })}{" "}
                 <ProgressionSummary
                   details={capDetails}

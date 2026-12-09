@@ -206,6 +206,11 @@
     "featured": "featured",
     "atCap": "at cap",
     "belowCap": "below cap",
+    "aboveCap": {
+      "label": "{{name}} is above this tier's cap",
+      "own": "Yours",
+      "here": "Fights here at"
+    },
     "total": "Team power {{power}}",
     "sync": "Sync your account to see a team from your roster.",
     "short_one": "Only {{count}} eligible unit for {{slots}} slots",

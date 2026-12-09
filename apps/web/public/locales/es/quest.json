@@ -206,6 +206,11 @@
     "featured": "protagonista",
     "atCap": "en el límite",
     "belowCap": "bajo el límite",
+    "aboveCap": {
+      "label": "{{name}} supera el límite de este nivel",
+      "own": "El tuyo",
+      "here": "Aquí lucha con"
+    },
     "total": "Poder del equipo {{power}}",
     "sync": "Sincroniza tu cuenta para ver un equipo de tu plantilla.",
     "short_one": "Solo {{count}} unidad válida para {{slots}} huecos",

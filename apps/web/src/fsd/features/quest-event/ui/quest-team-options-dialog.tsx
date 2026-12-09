@@ -22,7 +22,8 @@ import {
 import { numberFormat } from "@/shared/lib"
 
 import { questPickedPower, toggleQuestPick } from "../model/quest-team"
-import type { QuestTeam } from "../model/quest-team"
+import type { QuestTeam, QuestUnitLevel } from "../model/quest-team"
+import { QuestAboveCapHint } from "./quest-above-cap-hint"
 
 /**
  * Every unit eligible for a quest battle, strongest first at the tier cap, each with its rarity,
@@ -73,6 +74,7 @@ export function QuestTeamOptionsDialog({
           {featured ? (
             <li>
               <OptionRow
+                aboveCap={featured.aboveCap}
                 atCap={featured.atCap}
                 lead={
                   <Pin aria-hidden className="size-icon text-(--primary)" />
@@ -102,6 +104,7 @@ export function QuestTeamOptionsDialog({
                 ) : null}
                 <li>
                   <OptionRow
+                    aboveCap={option.aboveCap}
                     atCap={option.atCap}
                     lead={
                       selected ? (
@@ -160,6 +163,7 @@ function OptionRow({
   progression,
   rank,
   atCap,
+  aboveCap,
   selected,
   lead,
   onPress,
@@ -169,6 +173,7 @@ function OptionRow({
   progression: Progression
   rank: Rank
   atCap: boolean
+  aboveCap: QuestUnitLevel | null
   selected: boolean
   lead: ReactNode
   onPress?: () => void
@@ -195,28 +200,40 @@ function OptionRow({
       {atCap ? null : <span className="sr-only">{t("team.belowCap")}</span>}
     </>
   )
-  const className = cn(
-    "flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-left text-sm",
-    selected && "border-primary/60 bg-primary/10"
-  )
-  if (!onPress) {
-    return (
-      <div className={className} data-testid="quest-team-option">
-        {body}
-      </div>
-    )
-  }
+  const inner = "flex min-w-0 flex-1 items-center gap-2 py-1.5 pl-2 text-left"
+  // The "lowered by the cap" mark is its own button, so it sits beside the row's checkbox, not in it.
   return (
-    <Pressable
-      // Picking several, so each item is a checkbox (ui-style-guide rule 3).
-      role="checkbox"
-      aria-checked={selected}
-      className={className}
+    <div
+      className={cn(
+        "flex w-full items-center gap-2 rounded-md border pr-2 text-sm",
+        selected && "border-primary/60 bg-primary/10"
+      )}
       data-testid="quest-team-option"
       data-unit={unitId}
-      onClick={onPress}
     >
-      {body}
-    </Pressable>
+      {onPress ? (
+        <Pressable
+          // Picking several, so each item is a checkbox (ui-style-guide rule 3).
+          role="checkbox"
+          aria-checked={selected}
+          className={cn(inner, "rounded-md")}
+          data-testid="quest-team-option-toggle"
+          onClick={onPress}
+        >
+          {body}
+        </Pressable>
+      ) : (
+        <div className={inner}>{body}</div>
+      )}
+      {aboveCap ? (
+        <QuestAboveCapHint
+          capped={{ progression, rank }}
+          name={name}
+          own={aboveCap}
+        />
+      ) : (
+        <span aria-hidden className="size-icon-sm shrink-0" />
+      )}
+    </div>
   )
 }

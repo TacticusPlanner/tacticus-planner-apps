@@ -11,6 +11,7 @@ import { numberFormat } from "@/shared/lib"
 
 import type { QuestTeam } from "../model/quest-team"
 import type { QuestTeamViewModel } from "../model/use-quest-plan"
+import { QuestAboveCapHint } from "./quest-above-cap-hint"
 import { QuestTeamOptionsDialog } from "./quest-team-options-dialog"
 
 /** Every quest battle needs at least this many units deployed. */
@@ -125,6 +126,15 @@ function TeamBody({
             />
             {member.atCap ? null : (
               <span className="sr-only">{t("team.belowCap")}</span>
+            )}
+            {member.aboveCap ? (
+              <QuestAboveCapHint
+                capped={member}
+                name={nameOf(member.unitId)}
+                own={member.aboveCap}
+              />
+            ) : (
+              <span aria-hidden className="size-icon-sm shrink-0" />
             )}
             {member.power === null ? null : (
               <span

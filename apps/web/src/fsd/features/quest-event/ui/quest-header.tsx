@@ -43,6 +43,58 @@ function QuestFactions({
   )
 }
 
+/** "Owned · 59 [shard]" (or "Not owned"), or a sync hint without player data. */
+function QuestOwnership({
+  heroId,
+  ownership,
+}: {
+  heroId: string
+  ownership: QuestHeroOwnership
+}) {
+  const { t } = useTranslation("quest")
+  return (
+    <span
+      className="inline-flex items-center gap-x-1.5"
+      data-testid="quest-header-ownership"
+    >
+      {ownership ? (
+        <>
+          <span>{t(ownership.owned ? "header.owned" : "header.notOwned")}</span>
+          <span aria-hidden>·</span>
+          <HeroShards heroId={heroId} shards={ownership.shards} />
+        </>
+      ) : (
+        t("header.noPlayerData")
+      )}
+    </span>
+  )
+}
+
+/** "Ends in …" while the quest runs, "Starts in …" before it. */
+function QuestCountdown({
+  instance,
+  nowMs,
+}: {
+  instance: { phase: string; entry: { startUtc: string; endUtc: string } }
+  nowMs: number
+}) {
+  const { t, i18n } = useTranslation("quest")
+  const running = instance.phase === "running"
+  const when = formatEventCountdown(
+    Date.parse(running ? instance.entry.endUtc : instance.entry.startUtc),
+    nowMs,
+    i18n.language
+  )
+  return (
+    <span
+      className="text-sm text-muted-foreground"
+      data-testid="quest-header-countdown"
+    >
+      {running ? t("status.endsIn", { when }) : t("status.startsIn", { when })}
+    </span>
+  )
+}
+
 /**
  * The Quest tab's header: the featured hero (localized name, owned or not and shards with the hero's
  * shard icon, and the payoff row: where the quest's shards take them), the allowed and enemy
@@ -69,7 +121,7 @@ export function QuestHeader({
   allowedFactionIds: readonly string[]
   enemyFactionIds: readonly string[]
   browsing: boolean
-  /** The row under the shards saying where the quest's shards take the hero, or null. */
+  /** Where the quest's shards take the hero, flowing after the owned shards in one row, or null. */
   payoff?: ReactNode
 }) {
   const { t, i18n } = useTranslation(["quest", "characters"])
@@ -108,11 +160,14 @@ export function QuestHeader({
     : heroId
   const nowMs = state.status === "ready" ? state.nowMs : 0
 
+  // Two rows (feedback round 3: less height, no empty right side on desktop): the name with the
+  // countdown, then owned shards and the payoff in one flowing row. The faction chips sit on the right
+  // on a wide screen, under the rows on a phone.
   return (
     <div className="flex min-w-0 flex-col gap-3" data-testid="quest-header">
-      <div className="flex min-w-0 items-start gap-3">
-        <div className="min-w-0 flex-1 space-y-0.5">
-          <div className="flex flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <p className="font-semibold" data-testid="quest-header-hero">
               {name}
             </p>
@@ -130,51 +185,19 @@ export function QuestHeader({
                 {t("quest:status.preview")}
               </Badge>
             ) : null}
+            {instance && instance.phase !== "claim" ? (
+              <QuestCountdown instance={instance} nowMs={nowMs} />
+            ) : null}
           </div>
-          <p
-            className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground"
-            data-testid="quest-header-ownership"
+          <div
+            className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm text-muted-foreground"
+            data-testid="quest-header-row"
           >
-            {ownership ? (
-              <>
-                <span>
-                  {t(
-                    ownership.owned
-                      ? "quest:header.owned"
-                      : "quest:header.notOwned"
-                  )}
-                </span>
-                <span aria-hidden>·</span>
-                <HeroShards heroId={heroId} shards={ownership.shards} />
-              </>
-            ) : (
-              t("quest:header.noPlayerData")
-            )}
-          </p>
-          {payoff}
-          {instance && instance.phase !== "claim" ? (
-            <p
-              className="text-sm text-muted-foreground"
-              data-testid="quest-header-countdown"
-            >
-              {instance.phase === "running"
-                ? t("quest:status.endsIn", {
-                    when: formatEventCountdown(
-                      Date.parse(instance.entry.endUtc),
-                      nowMs,
-                      i18n.language
-                    ),
-                  })
-                : t("quest:status.startsIn", {
-                    when: formatEventCountdown(
-                      Date.parse(instance.entry.startUtc),
-                      nowMs,
-                      i18n.language
-                    ),
-                  })}
-            </p>
-          ) : null}
+            <QuestOwnership heroId={heroId} ownership={ownership} />
+            {payoff}
+          </div>
         </div>
+        <QuestFactions allowed={allowedFactionIds} enemies={enemyFactionIds} />
       </div>
       {instance?.phase === "claim" ? (
         <Alert data-testid="quest-header-claim">
@@ -189,7 +212,6 @@ export function QuestHeader({
           </AlertDescription>
         </Alert>
       ) : null}
-      <QuestFactions allowed={allowedFactionIds} enemies={enemyFactionIds} />
     </div>
   )
 }
