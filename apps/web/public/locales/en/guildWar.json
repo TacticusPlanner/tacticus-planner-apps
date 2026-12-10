@@ -252,7 +252,8 @@
     "healthLeftPlaceholder": "Left",
     "healthMaxPlaceholder": "Max",
     "buffCount": "How many zones gave {{name}}",
-    "buffTimes": "×{{count}}"
+    "buffTimes": "×{{count}}",
+    "fromNotes": "From your notes"
   },
   "repeat": {
     "banner": "Attacking again at {{zone}} · {{rarity}}. Pick your team, then log the result: the enemies still standing carry over.",

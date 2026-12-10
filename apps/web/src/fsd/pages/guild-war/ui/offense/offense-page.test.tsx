@@ -528,14 +528,15 @@ describe("OffensePage", () => {
     expect(within(viewer).getByTestId("battle-board-legend")).toHaveTextContent(
       "Your deployment"
     )
-    // The enemy's five slots are numbered, and a tapped hex says what it is.
+    // The enemy's five slots are numbered, and a tapped hex says what it is, as every board does.
     expect(within(large).getAllByTestId("battle-board-slot")).toHaveLength(5)
     await user.click(
       within(large).getByRole("button", { name: /Enemy slot 1$/ })
     )
     expect(
-      within(viewer).getByRole("region", { name: "Hex details" })
+      await screen.findByRole("region", { name: "Hex details" })
     ).toHaveTextContent("Enemy slot 1")
+    await user.keyboard("{Escape}")
     await user.click(within(viewer).getByRole("button", { name: "Next map" }))
     expect(
       within(viewer).getByRole("button", { name: "Picked" })

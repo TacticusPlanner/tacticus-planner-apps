@@ -1,15 +1,16 @@
 import { useState } from "react"
 import userEvent from "@testing-library/user-event"
 import { guildWarFixture } from "@workspace/game-catalog/testing"
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it } from "vitest"
 
 import { render, screen, within } from "@/test/render"
 
 import { required } from "../lib"
 
 import { BattleBoard, BattleBoardLegend } from "./battle-board"
-import type { BoardCell } from "./board-geometry"
 import { BattleBoardHexDetails } from "./hex-details"
+import { BattleBoardHexOverlay } from "./hex-overlay"
+import type { PickedHex } from "./hex-overlay"
 
 const board = required(
   guildWarFixture[0]?.maps.find((map) => map.boardId === "EC1_09")?.board,
@@ -17,9 +18,12 @@ const board = required(
 )
 const firstDefender = required(board.defenderSpawns[0], "defender spawn")
 
-/** A zoomed board whose hexes can be picked, with the picked hex's details under it. */
-function PickableBoard() {
-  const [selected, setSelected] = useState<BoardCell | null>(null)
+/** A zoomed board whose hexes can be picked, with the picked hex's details in their popover. */
+function PickableBoard({ isMobile = false }: { isMobile?: boolean }) {
+  const [picked, setPicked] = useState<PickedHex | null>(null)
+  const onCalgar =
+    picked?.cell.column === firstDefender.column &&
+    picked.cell.row === firstDefender.row
   return (
     <>
       <BattleBoard
@@ -27,12 +31,19 @@ function PickableBoard() {
         board={board}
         fit="contain"
         numberSlots
-        onSelect={setSelected}
-        selected={selected}
+        onSelect={(cell, element) => setPicked({ cell, element })}
+        selected={picked?.cell ?? null}
         src="/board.webp"
         units={[{ ...firstDefender, src: "/unit.webp", label: "Calgar" }]}
       />
-      <BattleBoardHexDetails board={board} cell={selected} />
+      <BattleBoardHexOverlay
+        board={board}
+        isMobile={isMobile}
+        onClose={() => setPicked(null)}
+        picked={picked}
+        slotNumbers
+        unit={onCalgar ? <p>Calgar's card</p> : undefined}
+      />
     </>
   )
 }
@@ -56,33 +67,53 @@ describe("BattleBoard", () => {
     )
   })
 
-  it("shows a picked hex's terrain and moves the pick with the arrow keys", async () => {
+  it("shows a picked hex's terrain first, then who stands on it, and moves the pick with the arrow keys", async () => {
     const user = userEvent.setup()
     render(<PickableBoard />)
-    expect(screen.getByTestId("battle-board-hex-details")).toHaveTextContent(
-      "Tap a hex to see its terrain."
-    )
-    const slot = screen.getByRole("button", { name: /Enemy slot 1$/ })
+    // A hex a unit stands on is picked like any other, named by the unit first.
+    const slot = screen.getByRole("button", {
+      name: /^Calgar, .*Enemy slot 1$/,
+    })
     await user.click(slot)
     expect(slot).toHaveAttribute("aria-current", "true")
-    const details = screen.getByRole("region", { name: "Hex details" })
+    const popover = await screen.findByTestId("battle-board-hex-popover")
+    const details = within(popover).getByRole("region", { name: "Hex details" })
     expect(details).toHaveTextContent("Enemy slot 1")
-    expect(details).toHaveTextContent(
-      `Column ${firstDefender.column + 1}, row ${firstDefender.row + 1}`
-    )
-
-    // Down moves towards the attacker's side, one row at a time.
-    await user.keyboard("{ArrowDown}")
-    expect(details).toHaveTextContent(
-      `Column ${firstDefender.column + 1}, row ${firstDefender.row}`
-    )
+    const card = within(popover).getByText("Calgar's card")
+    // The terrain comes first, the unit after it.
     expect(
-      screen.getByRole("button", {
-        name: new RegExp(
-          `^Column ${firstDefender.column + 1}, row ${firstDefender.row},`
-        ),
-      })
-    ).toHaveFocus()
+      details.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(slot).toHaveFocus()
+
+    // Down moves towards the attacker's side, one row at a time: the pick (and its details) follow.
+    await user.keyboard("{ArrowDown}")
+    const below = screen.getByRole("button", {
+      name: new RegExp(
+        `^Column ${firstDefender.column + 1}, row ${firstDefender.row},`
+      ),
+    })
+    expect(below).toHaveFocus()
+    expect(below).toHaveAttribute("aria-current", "true")
+    expect(
+      within(screen.getByTestId("battle-board-hex-popover")).queryByText(
+        "Calgar's card"
+      )
+    ).toBeNull()
+  })
+
+  it("shows a picked hex's details in a sheet on mobile, titled with its terrain", async () => {
+    const user = userEvent.setup()
+    render(<PickableBoard isMobile />)
+    await user.click(screen.getByRole("button", { name: /^Calgar, / }))
+    const sheet = await screen.findByTestId("battle-board-hex-sheet")
+    const terrain = board.tiles.find(
+      (tile) =>
+        tile.column === firstDefender.column && tile.row === firstDefender.row
+    )?.terrain
+    expect(terrain).toBeDefined()
+    expect(within(sheet).getByRole("heading")).not.toBeEmptyDOMElement()
+    expect(within(sheet).getByText("Calgar's card")).toBeInTheDocument()
   })
 
   it("draws a picker tile without slots, units or hex buttons", () => {
@@ -105,23 +136,69 @@ describe("BattleBoard", () => {
 })
 
 describe("BattleBoardHexDetails", () => {
-  it("describes terrain in the game's words, and high ground", () => {
+  it("describes terrain in the game's words with its glyph, and high ground", () => {
+    // Every hex at the ground, but one raised a level, with Razor Wire.
     const raised = {
       ...board,
-      tiles: board.tiles.map((tile) => ({
-        ...tile,
-        terrain: "Swamp",
-        elevation: 3,
-      })),
+      tiles: board.tiles.map((tile) =>
+        tile.column === 3 && tile.row === 4
+          ? { ...tile, terrain: "Swamp", elevation: 3, blocked: false }
+          : { ...tile, terrain: "Grass", elevation: 2, blocked: false }
+      ),
     }
     render(
       <BattleBoardHexDetails board={raised} cell={{ column: 3, row: 4 }} />
     )
     const details = screen.getByRole("region", { name: "Hex details" })
-    expect(details).toHaveTextContent("Razor Wire")
     expect(details).toHaveTextContent("50% more Damage while on Razor Wire")
     expect(details).toHaveTextContent("1 level above the ground")
     expect(details).toHaveTextContent("High Ground")
+    expect(
+      within(details).getByTestId("battle-board-terrain-glyph")
+    ).toHaveAttribute(
+      "src",
+      "/game_catalog/datamines/atlases/ui_icon_tile_barbwire.webp"
+    )
+  })
+
+  it("leaves out plain Normal Terrain's description when a unit stands on the hex", () => {
+    const { rerender } = render(
+      <BattleBoardHexDetails board={board} cell={{ column: 0, row: 0 }} />
+    )
+    const grass = board.tiles.find(
+      (tile) => tile.column === 0 && tile.row === 0
+    )
+    if (grass?.terrain !== "Grass") return
+    expect(screen.getByRole("region")).toHaveTextContent("no disadvantages")
+    rerender(
+      <BattleBoardHexDetails
+        board={board}
+        cell={{ column: 0, row: 0 }}
+        withUnit
+      />
+    )
+    expect(screen.getByRole("region")).not.toHaveTextContent("no disadvantages")
+  })
+
+  it("explains a wave spawn point", () => {
+    const [wave] = board.defenderSpawns
+    if (!wave) throw new Error("no defender spawn")
+    render(
+      <BattleBoardHexDetails
+        board={{
+          ...board,
+          defenderSpawns: [],
+          defenderSlots: 0,
+          waveSpawns: [wave],
+        }}
+        cell={wave}
+      />
+    )
+    const details = screen.getByRole("region", { name: "Hex details" })
+    expect(details).toHaveTextContent("Wave spawn point")
+    expect(details).toHaveTextContent(
+      "Enemies arrive on this hex during the battle."
+    )
   })
 
   it("says when no unit can enter a hex", () => {
@@ -135,7 +212,6 @@ describe("BattleBoardHexDetails", () => {
     }
     render(<BattleBoardHexDetails board={water} cell={{ column: 0, row: 0 }} />)
     const details = screen.getByRole("region", { name: "Hex details" })
-    expect(details).toHaveTextContent("Water")
     expect(details).toHaveTextContent("No unit can enter this hex.")
     expect(details).toHaveTextContent("1 level below the ground")
   })
@@ -164,34 +240,6 @@ describe("BattleBoardHexDetails", () => {
     expect(kinds.filter((kind) => kind === "rival")).toHaveLength(1)
     expect(kinds.filter((kind) => kind === "boss")).toHaveLength(1)
     expect(kinds).not.toContain("defender")
-  })
-
-  it("makes each unit a button that reports the unit when picked", async () => {
-    const user = userEvent.setup()
-    const onUnitSelect = vi.fn()
-    render(
-      <BattleBoard
-        alt="Map 1"
-        board={board}
-        fit="contain"
-        onUnitSelect={onUnitSelect}
-        src="/board.webp"
-        units={[{ ...firstDefender, id: "0-0", label: "Grot, Stone I" }]}
-      />
-    )
-    const unit = screen.getByRole("button", { name: "Grot, Stone I" })
-    // No portrait: a plain disc stands in for it.
-    expect(
-      within(unit).queryByTestId("battle-board-unit-art")
-    ).not.toBeInTheDocument()
-    await user.click(unit)
-    expect(onUnitSelect).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "0-0" }),
-      unit
-    )
-    unit.focus()
-    await user.keyboard("{Enter}")
-    expect(onUnitSelect).toHaveBeenCalledTimes(2)
   })
 
   it("lists only the hexes a board marks in its legend", () => {

@@ -25,5 +25,16 @@
   "unavailable": "Carte non disponible",
   "bossStarts": "Le boss commence sur l'un des emplacements marqués.",
   "enemiesLater_one": "{{count}} ennemi de plus arrive pendant la bataille.",
-  "enemiesLater_other": "{{count}} ennemis de plus arrivent pendant la bataille."
+  "enemiesLater_other": "{{count}} ennemis de plus arrivent pendant la bataille.",
+  "role": {
+    "defender": "Hexagone de déploiement ennemi",
+    "rival": "Hexagone de déploiement de la seconde faction ennemie",
+    "wave": "Point d'apparition des vagues",
+    "boss": "Le boss peut commencer ici",
+    "trigger": "Ouvre le secteur suivant"
+  },
+  "roleNote": {
+    "wave": "Des ennemis arrivent sur cet hexagone pendant la bataille.",
+    "trigger": "Une unité qui marche sur cet hexagone ouvre la porte du secteur suivant."
+  }
 }

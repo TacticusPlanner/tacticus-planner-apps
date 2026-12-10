@@ -5,15 +5,27 @@ import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
-import { BattleBoard, BattleBoardLegend } from "@/shared/battle-board"
-import type { BattleBoardGrid } from "@/shared/battle-board"
+import {
+  BATTLE_BOARD_NAMESPACES,
+  BattleBoard,
+  BattleBoardHexOverlay,
+  BattleBoardLegend,
+} from "@/shared/battle-board"
+import type { BattleBoardGrid, PickedHex } from "@/shared/battle-board"
 
 import type { EnemyLineup } from "../model/enemy-placement"
-import { useBoardUnits, useEnemyNpcs } from "../model/use-board-enemies"
+import {
+  enemyOnHex,
+  useBoardUnits,
+  useEnemyNpcs,
+} from "../model/use-board-enemies"
 import { useBattleBoard } from "../model/use-battle-board"
-import { BoardEnemyDetails } from "./board-enemy-details"
+import { EnemyDetail } from "./enemy-detail"
 
-/** Under a board: its legend, and when they apply, where the boss starts and who arrives later. */
+/**
+ * Under a board: its legend, when they apply where the boss starts and who arrives later, and that
+ * a hex can be picked.
+ */
 function BoardNotes({
   grid,
   bossSpots,
@@ -43,6 +55,7 @@ function BoardNotes({
           {t("enemiesLater", { count: later })}
         </p>
       ) : null}
+      <p className="text-xs text-muted-foreground">{t("pickHex")}</p>
     </div>
   )
 }
@@ -58,8 +71,8 @@ export interface BoardBoss {
  * art cropped to the grid with the player's and the enemy's deployment hexes, the grid alone when
  * no art ships (or it fails to load), the plain art when there is no grid, and "Map not available"
  * with neither. With the battle's served `enemyLineup`, each enemy's portrait stands on its starting
- * hex (a second enemy faction's in purple) and opens its details when picked; enemies that arrive
- * later are counted under the board. With `boss` (a guild raid encounter), the boss stands on every
+ * hex (a second enemy faction's in purple); enemies that arrive later are counted under the board.
+ * Any hex can be picked: its terrain shows first, then the enemy standing on it. With `boss` (a guild raid encounter), the boss stands on every
  * platform it can start on. A legend names the marked hexes. `className` sizes it (default: full
  * width up to 18.5rem).
  */
@@ -80,8 +93,11 @@ export function BattleBoardPicture({
   boss?: BoardBoss
   isMobile?: boolean
 }) {
-  // The board's copy loads alongside a page's own without suspending it.
-  const { t, ready } = useTranslation("battleBoard", { useSuspense: false })
+  // The board's copy (and its hexes' terrain) loads alongside a page's own without suspending it:
+  // hexes can be picked once it has.
+  const { t, ready } = useTranslation([...BATTLE_BOARD_NAMESPACES], {
+    useSuspense: false,
+  })
   const detectedMobile = useIsMobile()
   const isMobile = isMobileProp ?? detectedMobile
   const { npcs, fliesIn } = useEnemyNpcs()
@@ -91,11 +107,8 @@ export function BattleBoardPicture({
     bossPlatforms: boss !== undefined,
   })
   const { units, tiles } = useBoardUnits(grid, placement, npcs, boss)
-  const [picked, setPicked] = useState<{
-    key: string
-    element: SVGGElement
-  } | null>(null)
-  const pickedTile = picked ? tiles.get(picked.key) : undefined
+  const [picked, setPicked] = useState<PickedHex | null>(null)
+  const enemy = picked ? enemyOnHex(units, tiles, picked.cell) : undefined
   // Track which art failed so the next battle's board is tried again.
   const [erroredSrc, setErroredSrc] = useState<string | null>(null)
   const art = src === erroredSrc ? undefined : src
@@ -130,14 +143,10 @@ export function BattleBoardPicture({
           fit="contain"
           lazy
           onArtError={() => setErroredSrc(src ?? null)}
-          onUnitSelect={
-            tiles.size > 0
-              ? (unit, element) =>
-                  unit.id && tiles.has(unit.id)
-                    ? setPicked({ key: unit.id, element })
-                    : undefined
-              : undefined
+          onSelect={
+            ready ? (cell, element) => setPicked({ cell, element }) : undefined
           }
+          selected={picked?.cell ?? null}
           src={art}
           units={units}
         />
@@ -150,14 +159,12 @@ export function BattleBoardPicture({
           later={later}
         />
       ) : null}
-      <BoardEnemyDetails
+      <BattleBoardHexOverlay
+        board={ready ? grid : undefined}
         isMobile={isMobile}
         onClose={() => setPicked(null)}
-        picked={
-          picked && pickedTile
-            ? { tile: pickedTile, element: picked.element }
-            : null
-        }
+        picked={picked}
+        unit={enemy ? <EnemyDetail tile={enemy} /> : undefined}
       />
     </>
   )

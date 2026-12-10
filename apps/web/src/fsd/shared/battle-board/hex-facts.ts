@@ -1,4 +1,4 @@
-import { GROUND, cellKey, deployment } from "./board-geometry"
+import { cellKey, deployment } from "./board-geometry"
 import type { BattleBoardGrid, BoardCell } from "./board-geometry"
 
 /**
@@ -7,16 +7,66 @@ import type { BattleBoardGrid, BoardCell } from "./board-geometry"
  */
 const IMPASSABLE_TERRAIN = new Set(["Block", "Water", "HulkWall", "HulkDoor"])
 
-/** What the game's hex info says about a hex: its terrain, height and whose deployment hex it is. */
+/** What else a hex is for besides a side's deployment, as the board marks it. */
+type HexMarker = "rival" | "wave" | "boss" | "trigger"
+
+/**
+ * What the game's hex info says about a hex: its terrain, height, whose deployment hex it is and
+ * what else the board marks it as.
+ */
 export interface HexFacts extends BoardCell {
   /** The board config's `TileId` (Grass, DryBush, Swamp, Trench…), named by the `terrain` namespace. */
   terrain: string
   impassable: boolean
-  /** Levels above the ground (negative below it): a unit attacking from higher deals more Damage. */
+  /**
+   * Levels above the board's ground (negative below it), as `boardGround` finds it: a unit
+   * attacking from higher deals more Damage.
+   */
   levelsAboveGround: number
   side?: "attacker" | "defender"
   /** A defender hex's slot, 1 to 5, as `boardGeometry` numbers it. */
   slot?: number
+  /** A second enemy faction's, a wave spawn point, where a guild raid boss can start, or a door's trigger. */
+  marker?: HexMarker
+}
+
+const isImpassable = (tile: BattleBoardGrid["tiles"][number]) =>
+  tile.blocked || IMPASSABLE_TERRAIN.has(tile.terrain)
+
+/**
+ * The elevation a board's ground is at: the one most of the hexes units can enter share (the lower
+ * on a tie). Boards differ: most lay their ground at 2, others at 1, so a hex's height is read
+ * against its own board's ground, not a fixed level.
+ */
+export function boardGround(board: BattleBoardGrid): number {
+  const counts = new Map<number, number>()
+  for (const tile of board.tiles) {
+    if (isImpassable(tile)) continue
+    counts.set(tile.elevation, (counts.get(tile.elevation) ?? 0) + 1)
+  }
+  let ground: number | undefined
+  let most = 0
+  for (const [elevation, count] of counts) {
+    if (
+      count > most ||
+      (count === most && ground !== undefined && elevation < ground)
+    ) {
+      ground = elevation
+      most = count
+    }
+  }
+  return ground ?? 2
+}
+
+const has = (cells: readonly BoardCell[] | undefined, key: string) =>
+  cells?.some((cell) => cellKey(cell.column, cell.row) === key) ?? false
+
+function markerOf(board: BattleBoardGrid, key: string): HexMarker | undefined {
+  if (has(board.bossPlatforms?.flat(), key)) return "boss"
+  if (has(board.rivalSpawns, key)) return "rival"
+  if (has(board.waveSpawns, key)) return "wave"
+  if (has(board.doorTriggers, key)) return "trigger"
+  return undefined
 }
 
 /** The facts of a board's hex, or undefined for a cell outside its grid. */
@@ -31,14 +81,16 @@ export function hexFacts(
   const key = cellKey(tile.column, tile.row)
   const { attackers, defenderSlots } = deployment(board)
   const slot = defenderSlots.get(key)
+  const marker = markerOf(board, key)
   return {
     column: tile.column,
     row: tile.row,
     terrain: tile.terrain,
-    impassable: tile.blocked || IMPASSABLE_TERRAIN.has(tile.terrain),
-    levelsAboveGround: tile.elevation - GROUND,
+    impassable: isImpassable(tile),
+    levelsAboveGround: tile.elevation - boardGround(board),
     ...(attackers.has(key) ? { side: "attacker" as const } : {}),
     ...(slot === undefined ? {} : { side: "defender" as const, slot }),
+    ...(marker ? { marker } : {}),
   }
 }
 

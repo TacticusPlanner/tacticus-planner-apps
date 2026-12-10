@@ -14,6 +14,8 @@ import enNpcThreats from "../../public/locales/en/npcThreats.json"
 import enLegendaryEvents from "../../public/locales/en/legendaryEvents.json"
 import enMows from "../../public/locales/en/mows.json"
 import enProgression from "../../public/locales/en/progression.json"
+import enTerrain from "../../public/locales/en/terrain.json"
+import enTerrainDescriptions from "../../public/locales/en/terrainDescriptions.json"
 import enTraits from "../../public/locales/en/traits.json"
 import deCommon from "../../public/locales/de/common.json"
 import deLegendaryEvents from "../../public/locales/de/legendaryEvents.json"
@@ -45,6 +47,8 @@ export async function createTestI18n(
         legendaryEvents: enLegendaryEvents,
         mows: enMows,
         progression: enProgression,
+        terrain: enTerrain,
+        terrainDescriptions: enTerrainDescriptions,
         traits: enTraits,
         ...extra.en,
       },

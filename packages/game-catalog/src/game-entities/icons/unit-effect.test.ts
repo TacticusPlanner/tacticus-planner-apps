@@ -23,6 +23,9 @@ describe("status, tile and medal icons", () => {
     expect(tileIcon("trench")).toBe(
       "/game_catalog/datamines/atlases/ui_icon_trait_tile_trench.webp"
     )
+    expect(tileIcon("razorWire")).toBe(
+      "/game_catalog/datamines/atlases/ui_icon_tile_barbwire.webp"
+    )
   })
 
   it("returns the medals, crit and block stats and the MoW ammo", () => {

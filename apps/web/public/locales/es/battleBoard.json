@@ -25,5 +25,16 @@
   "unavailable": "Mapa no disponible",
   "bossStarts": "El jefe empieza en uno de los puntos marcados.",
   "enemiesLater_one": "{{count}} enemigo más llega durante la batalla.",
-  "enemiesLater_other": "{{count}} enemigos más llegan durante la batalla."
+  "enemiesLater_other": "{{count}} enemigos más llegan durante la batalla.",
+  "role": {
+    "defender": "Hexágono de despliegue enemigo",
+    "rival": "Hexágono de despliegue de la segunda facción enemiga",
+    "wave": "Punto de aparición de oleadas",
+    "boss": "El jefe puede empezar aquí",
+    "trigger": "Abre el siguiente sector"
+  },
+  "roleNote": {
+    "wave": "Los enemigos llegan a este hexágono durante la batalla.",
+    "trigger": "Una unidad que pise este hexágono abre la puerta al siguiente sector."
+  }
 }

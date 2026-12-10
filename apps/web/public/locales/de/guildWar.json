@@ -252,7 +252,8 @@
     "healthLeftPlaceholder": "Übrig",
     "healthMaxPlaceholder": "Max",
     "buffCount": "Wie viele Zonen {{name}} gaben",
-    "buffTimes": "×{{count}}"
+    "buffTimes": "×{{count}}",
+    "fromNotes": "Aus deinen Notizen"
   },
   "repeat": {
     "banner": "Erneuter Angriff auf {{zone}} · {{rarity}}. Wähle dein Team und trage dann das Ergebnis ein: Die verbliebenen Gegner werden übernommen.",

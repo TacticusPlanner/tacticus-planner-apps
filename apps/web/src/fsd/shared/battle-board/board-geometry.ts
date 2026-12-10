@@ -72,7 +72,7 @@ const ART_FITS: Record<
 }
 
 /** Elevation 2 is the ground; water sits a level below it, platforms one or two above. */
-export const GROUND = 2
+const GROUND = 2
 // The picture is cropped to the grid plus half a hex on every side.
 const MARGIN_HEXES = 0.5
 

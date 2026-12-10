@@ -6,7 +6,7 @@ import type { BattleBoardStorageModel } from "@workspace/game-catalog"
 import { beforeAll, describe, expect, it } from "vitest"
 
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
-import { fireEvent, render, screen } from "@/test/render"
+import { fireEvent, render, screen, within } from "@/test/render"
 import { seedGameCatalog } from "@/test/seed"
 import { lysanderBattleNpcs } from "@/test/fixtures/lysander-battles"
 import { setViewportWidth } from "@/test/viewport"
@@ -199,13 +199,43 @@ describe("BattleBoardPicture enemies", () => {
     )
 
     await user.click(grot)
-    const popover = await screen.findByTestId("battle-board-enemy-popover")
-    expect(popover).toHaveAccessibleName("Grot")
+    const popover = await screen.findByTestId("battle-board-hex-popover")
+    // Titled with the hex's terrain, which comes first; the enemy's details follow it.
+    expect(popover).toHaveAccessibleName("Normal Terrain")
+    expect(
+      within(popover).getByRole("region", { name: "Hex details" })
+    ).toBeInTheDocument()
+    expect(
+      within(popover).getByTestId("battle-enemy-detail")
+    ).toHaveTextContent("Grot")
     await user.keyboard("{Escape}")
     expect(
-      screen.queryByTestId("battle-board-enemy-popover")
+      screen.queryByTestId("battle-board-hex-popover")
     ).not.toBeInTheDocument()
     expect(grot).toHaveFocus()
+  })
+
+  it("shows an empty hex's terrain alone", async () => {
+    setViewportWidth(1280)
+    const user = userEvent.setup()
+    await seedGameCatalog({
+      "battle-boards": [board("C2_01")],
+      npcs: lysanderBattleNpcs,
+    })
+    renderBattle("C2_01", {
+      enemyLineup: [[{ id: "orksNpc1Grot", ladderIndex: 4 }]],
+    })
+    await screen.findByRole("button", { name: /^Grot, / })
+    const empty = screen
+      .getAllByRole("button", { name: /^Column / })
+      .find((hex) => !/Grot|Blocked/.test(hex.getAttribute("aria-label") ?? ""))
+    if (!empty) throw new Error("no empty hex")
+    await user.click(empty)
+    const popover = await screen.findByTestId("battle-board-hex-popover")
+    expect(
+      within(popover).getByRole("region", { name: "Hex details" })
+    ).toBeInTheDocument()
+    expect(within(popover).queryByTestId("battle-enemy-detail")).toBeNull()
   })
 
   it("opens an enemy's details in a sheet on mobile", async () => {
@@ -221,7 +251,7 @@ describe("BattleBoardPicture enemies", () => {
 
     await user.click(await screen.findByRole("button", { name: /^Grot, / }))
     expect(
-      await screen.findByTestId("battle-board-enemy-sheet")
+      await screen.findByTestId("battle-board-hex-sheet")
     ).toBeInTheDocument()
   })
 

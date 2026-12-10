@@ -252,7 +252,8 @@
     "healthLeftPlaceholder": "Restant",
     "healthMaxPlaceholder": "Max",
     "buffCount": "Combien de zones ont donné {{name}}",
-    "buffTimes": "×{{count}}"
+    "buffTimes": "×{{count}}",
+    "fromNotes": "D'après vos notes"
   },
   "repeat": {
     "banner": "Nouvelle attaque sur {{zone}} · {{rarity}}. Choisissez votre équipe, puis notez le résultat : les ennemis encore debout sont repris.",

@@ -695,10 +695,15 @@ atlases/ui_icon_tabs_heroes.webp
 atlases/ui_icon_tabs_home.webp
 atlases/ui_icon_tabs_shop.webp
 atlases/ui_icon_tabs_social.webp
+atlases/ui_icon_tile_barbwire.webp
+atlases/ui_icon_tile_bridge.webp
+atlases/ui_icon_tile_drybush.webp
 atlases/ui_icon_tile_effect_contaminated.webp
 atlases/ui_icon_tile_effect_despoiled_ground.webp
 atlases/ui_icon_tile_effect_fire.webp
+atlases/ui_icon_tile_healing.webp
 atlases/ui_icon_tile_ice.webp
+atlases/ui_icon_tile_normal.webp
 atlases/ui_icon_timer.webp
 atlases/ui_icon_trait_2_man_team_01.webp
 atlases/ui_icon_trait_act_of_faith_01.webp

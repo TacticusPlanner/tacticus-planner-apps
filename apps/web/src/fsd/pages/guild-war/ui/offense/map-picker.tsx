@@ -9,6 +9,7 @@ import {
 import type { UnitId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { IconButton } from "@workspace/ui/components/icon-button"
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -16,13 +17,14 @@ import {
 
 import {
   BattleBoard,
-  BattleBoardHexDetails,
+  BattleBoardHexOverlay,
   BattleBoardLegend,
   boardGeometry,
 } from "@/shared/battle-board"
-import type { BoardCell } from "@/shared/battle-board"
+import type { PickedHex } from "@/shared/battle-board"
 import { useUnitName } from "@/shared/unit-name"
 import {
+  EntityIcon,
   ResponsiveDialog,
   ResponsiveDialogBody,
   ResponsiveDialogFooter,
@@ -33,13 +35,39 @@ import {
 import type { GuildWarSeason } from "../../lib/season"
 import { enemiesOnBoard } from "../../model/board-enemies"
 
+/** An enemy character noted for the attack, standing on a picked hex: its portrait and name. */
+function NotedEnemy({ unitId }: { unitId: string }) {
+  const { t } = useTranslation("guildWar")
+  const unitName = useUnitName()
+  const name = unitName("Character", unitId)
+  return (
+    <div
+      className="flex min-w-0 items-center gap-3"
+      data-testid="guild-war-hex-enemy"
+    >
+      <EntityIcon
+        alt=""
+        size="portrait-sm"
+        src={characterIcon(unitId as UnitId)}
+      />
+      <div className="flex min-w-0 flex-col">
+        <span className="truncate font-medium">{name}</span>
+        <span className="text-xs text-muted-foreground">
+          {t("enemy.fromNotes")}
+        </span>
+      </div>
+    </div>
+  )
+}
+
 /**
  * One board at full dialog width (a full-screen sheet on phones, where it grows into the sheet's
  * whole height instead of a square), from the 1080 px art cropped to its battle grid with the
  * deployment and blocked hexes marked (and what they mean) and the enemy's slots numbered, with the
- * previous and next board of the pool and Pick this map (Picked once it is the attack's). A hex
- * can be picked to see its terrain, and the enemy characters noted for the attack stand on the
- * enemy slots in the order they were listed.
+ * previous and next board of the pool and Pick this map (Picked once it is the attack's). The enemy
+ * characters noted for the attack stand on the enemy slots in the order they were listed. A hex can
+ * be picked to see its terrain, then who stands on it, as on every other board
+ * (`BattleBoardHexOverlay`: a popover on desktop, a details sheet on phones).
  */
 function MapViewer({
   season,
@@ -60,11 +88,11 @@ function MapViewer({
 }) {
   const { t } = useTranslation(["guildWar", "battleBoard"])
   const unitName = useUnitName()
+  const isMobile = useIsMobile()
   // The picked hex, of the board it was picked on: moving to another board clears it.
-  const [picked, setPicked] = useState<{
-    index: number
-    cell: BoardCell
-  } | null>(null)
+  const [picked, setPicked] = useState<(PickedHex & { index: number }) | null>(
+    null
+  )
   const count = season.maps.length
   const map = season.maps[index]
   const large = map ? battleBoardImageLarge(map.boardId) : undefined
@@ -72,22 +100,27 @@ function MapViewer({
   const isPicked = map.boardId === value
   const step = (by: number) => onIndexChange((index + by + count) % count)
   const board = map.board && boardGeometry(map.board) ? map.board : undefined
-  const selected = picked?.index === index ? picked.cell : null
-  const units = board
-    ? enemiesOnBoard(board, enemies).flatMap((enemy) => {
-        const src = characterIcon(enemy.unitId as UnitId)
-        if (!src) return []
-        const name = unitName("Character", enemy.unitId)
-        return [
-          {
-            column: enemy.column,
-            row: enemy.row,
-            src,
-            label: t("battleBoard:unitOnSlot", { name, slot: enemy.slot }),
-          },
-        ]
-      })
-    : []
+  const current = picked?.index === index ? picked : null
+  const placed = board ? enemiesOnBoard(board, enemies) : []
+  const units = placed.flatMap((enemy) => {
+    const src = characterIcon(enemy.unitId as UnitId)
+    if (!src) return []
+    const name = unitName("Character", enemy.unitId)
+    return [
+      {
+        column: enemy.column,
+        row: enemy.row,
+        src,
+        label: t("battleBoard:unitOnSlot", { name, slot: enemy.slot }),
+      },
+    ]
+  })
+  const enemy = current
+    ? placed.find(
+        (entry) =>
+          entry.column === current.cell.column && entry.row === current.cell.row
+      )
+    : undefined
   return (
     <ResponsiveDialog
       data-testid="guild-war-map-viewer"
@@ -115,15 +148,17 @@ function MapViewer({
           className="w-full rounded-lg max-md:min-h-0 max-md:flex-1 md:aspect-square"
           fit="contain"
           numberSlots
-          onSelect={(cell) => setPicked({ index, cell })}
-          selected={selected}
+          onSelect={(cell, element) => setPicked({ index, cell, element })}
+          selected={current?.cell ?? null}
           src={large}
           units={units}
         />
         {board ? (
           <>
             <BattleBoardLegend />
-            <BattleBoardHexDetails board={board} cell={selected} />
+            <p className="text-xs text-muted-foreground">
+              {t("battleBoard:pickHex")}
+            </p>
             {units.length > 0 ? (
               <p className="text-xs text-muted-foreground">
                 {t("battleBoard:enemiesInOrder")}
@@ -131,6 +166,14 @@ function MapViewer({
             ) : null}
           </>
         ) : null}
+        <BattleBoardHexOverlay
+          board={board}
+          isMobile={isMobile}
+          onClose={() => setPicked(null)}
+          picked={current}
+          slotNumbers
+          unit={enemy ? <NotedEnemy unitId={enemy.unitId} /> : undefined}
+        />
       </ResponsiveDialogBody>
       <ResponsiveDialogFooter>
         <IconButton

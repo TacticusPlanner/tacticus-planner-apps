@@ -25,5 +25,16 @@
   "unavailable": "Karte nicht verfügbar",
   "bossStarts": "Der Boss startet auf einem der markierten Felder.",
   "enemiesLater_one": "{{count}} weiterer Gegner kommt während des Kampfes hinzu.",
-  "enemiesLater_other": "{{count}} weitere Gegner kommen während des Kampfes hinzu."
+  "enemiesLater_other": "{{count}} weitere Gegner kommen während des Kampfes hinzu.",
+  "role": {
+    "defender": "Gegnerisches Aufstellungsfeld",
+    "rival": "Aufstellungsfeld der zweiten Feindfraktion",
+    "wave": "Wellen-Spawnpunkt",
+    "boss": "Der Boss kann hier starten",
+    "trigger": "Öffnet den nächsten Sektor"
+  },
+  "roleNote": {
+    "wave": "Gegner erscheinen während des Kampfes auf diesem Feld.",
+    "trigger": "Betritt eine Einheit dieses Feld, öffnet sich die Tür zum nächsten Sektor."
+  }
 }
