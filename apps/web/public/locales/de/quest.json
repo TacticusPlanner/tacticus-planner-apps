@@ -365,7 +365,11 @@
       "shopsTitle": "Shops",
       "chance": "{{chance}} Chance pro Raid",
       "chanceEnergy": "{{chance}} Chance pro Raid · etwa {{energy}} Energie pro Splitter",
-      "shopQty": "×{{qty}} für"
+      "shopQty": "×{{qty}} für",
+      "matchIntro": "Jede Quelle allein, für die Splitter des Pakets:",
+      "matchDays_one": "etwa {{formatted}} Tag",
+      "matchDays_other": "etwa {{formatted}} Tage",
+      "matchNever": "nicht im Angebot"
     }
   }
 }

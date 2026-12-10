@@ -365,7 +365,11 @@
       "shopsTitle": "Shops",
       "chance": "{{chance}} chance per raid",
       "chanceEnergy": "{{chance}} chance per raid · about {{energy}} energy per shard",
-      "shopQty": "×{{qty}} for"
+      "shopQty": "×{{qty}} for",
+      "matchIntro": "Each source on its own, for the bundle's",
+      "matchDays_one": "about {{formatted}} day",
+      "matchDays_other": "about {{formatted}} days",
+      "matchNever": "not in stock"
     }
   }
 }

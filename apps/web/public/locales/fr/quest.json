@@ -365,7 +365,11 @@
       "shopsTitle": "Boutiques",
       "chance": "{{chance}} de chance par raid",
       "chanceEnergy": "{{chance}} de chance par raid · environ {{energy}} d’énergie par fragment",
-      "shopQty": "×{{qty}} pour"
+      "shopQty": "×{{qty}} pour",
+      "matchIntro": "Chaque source seule, pour les fragments du pack :",
+      "matchDays_one": "environ {{formatted}} jour",
+      "matchDays_other": "environ {{formatted}} jours",
+      "matchNever": "pas en stock"
     }
   }
 }

@@ -365,7 +365,11 @@
       "shopsTitle": "Tiendas",
       "chance": "{{chance}} de probabilidad por incursión",
       "chanceEnergy": "{{chance}} de probabilidad por incursión · unas {{energy}} de energía por fragmento",
-      "shopQty": "×{{qty}} por"
+      "shopQty": "×{{qty}} por",
+      "matchIntro": "Cada fuente por sí sola, para los fragmentos del paquete:",
+      "matchDays_one": "unos {{formatted}} día",
+      "matchDays_other": "unos {{formatted}} días",
+      "matchNever": "sin existencias"
     }
   }
 }
