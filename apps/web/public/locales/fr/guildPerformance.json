@@ -52,6 +52,7 @@
       "titleLatest": "Impossible de charger les données du raid",
       "body": "Les données du raid ne sont pas arrivées. Réessayez ou choisissez une autre saison."
     },
+    "hitsFailure": "Impossible de charger les coups. Réessayez.",
     "noSeason": {
       "title": "Pas encore de données de raid",
       "body": "Les frappes apparaissent ici après la première actualisation du raid pour {{guild}}. Les chefs et co-chefs peuvent actualiser depuis la barre d’outils."
@@ -581,9 +582,8 @@
     "copy": "Copier ma saison pour Discord",
     "copied": "Copié",
     "copyFirst": "Saison {{season}} · {{name}} : PI {{pi}} · {{damage}} de dégâts · {{hits}}",
-    "copyHitsBombs_one": "{{count}} coup + {{bombs}} bombes",
-    "copyHitsBombs_other": "{{count}} coups + {{bombs}} bombes",
-    "copyLine": "{{rarity}} : {{hits}} coups · moyenne {{average}} · meilleur {{best}} ({{boss}})",
+    "copyLine_one": "{{rarity}} : {{count}} coup · moyenne {{average}} · meilleur {{best}} ({{boss}})",
+    "copyLine_other": "{{rarity}} : {{count}} coups · moyenne {{average}} · meilleur {{best}} ({{boss}})",
     "allHits_one": "Votre {{count}} coup dans Dégâts",
     "allHits_other": "Vos {{count}} coups dans Dégâts",
     "othersHidden": "Les coups des autres membres sont masqués par les paramètres de votre guilde",

@@ -52,6 +52,7 @@
       "titleLatest": "Die Raiddaten konnten nicht geladen werden",
       "body": "Die Raiddaten sind nicht angekommen. Versuche es erneut oder wähle eine andere Saison."
     },
+    "hitsFailure": "Die Treffer konnten nicht geladen werden. Versuche es erneut.",
     "noSeason": {
       "title": "Noch keine Raiddaten",
       "body": "Treffer erscheinen hier nach der ersten Raid-Aktualisierung für {{guild}}. Anführer und Co-Anführer können über die Werkzeugleiste aktualisieren."
@@ -581,9 +582,8 @@
     "copy": "Meine Saison für Discord kopieren",
     "copied": "Kopiert",
     "copyFirst": "Saison {{season}} · {{name}}: PI {{pi}} · {{damage}} Schaden · {{hits}}",
-    "copyHitsBombs_one": "{{count}} Treffer + {{bombs}} Bomben",
-    "copyHitsBombs_other": "{{count}} Treffer + {{bombs}} Bomben",
-    "copyLine": "{{rarity}}: {{hits}} Treffer · Durchschnitt {{average}} · bester {{best}} ({{boss}})",
+    "copyLine_one": "{{rarity}}: {{count}} Treffer · Durchschnitt {{average}} · bester {{best}} ({{boss}})",
+    "copyLine_other": "{{rarity}}: {{count}} Treffer · Durchschnitt {{average}} · bester {{best}} ({{boss}})",
     "allHits_one": "Alle {{count}} deiner Treffer unter Schaden",
     "allHits_other": "Alle {{count}} deiner Treffer unter Schaden",
     "othersHidden": "Treffer anderer Mitglieder sind durch die Einstellungen deiner Gilde ausgeblendet",

@@ -14,6 +14,9 @@ import { EMPTY_HIT_FILTERS } from "./hit-filters"
 const parse = (query: string, base = DEFAULT_FILTER) =>
   parseView(new URLSearchParams(query), base)
 
+const ONE = "0f8a1c2e-0000-4000-8000-000000000001"
+const NINE = "0f8a1c2e-0000-4000-8000-000000000009"
+
 describe("performance view in the URL", () => {
   it("reads nothing as the defaults and writes them back as nothing", () => {
     const view = parse("")
@@ -71,19 +74,24 @@ describe("performance view in the URL", () => {
   })
 
   it("round-trips Performance's player and sorted, distinct exclusions", () => {
-    const view = parse("pp=p-2&px=p-9,p-1,p-9")
+    const view = parse(`pp=p-2&px=${NINE},${ONE},${NINE}`)
 
     expect((({ player, excluded }) => ({ player, excluded }))(view)).toEqual({
       player: "p-2",
-      excluded: ["p-1", "p-9"],
+      excluded: [ONE, NINE],
     })
     expect(writeView(view, DEFAULT_FILTER).toString()).toBe(
-      "pp=p-2&px=p-1%2Cp-9"
+      `pp=p-2&px=${ONE}%2C${NINE}`
     )
   })
 
+  it("drops malformed excluded ids, which the API would refuse", () => {
+    expect(parse(`px=not-a-guid,${ONE},p-1`).excluded).toEqual([ONE])
+    expect(parse("px=kraken").excluded).toEqual([])
+  })
+
   it("drops Performance's player and exclusions below Whole guild", () => {
-    const view = forLevel(parse("season=113&pp=p-2&px=p-1"), false)
+    const view = forLevel(parse(`season=113&pp=p-2&px=${ONE}`), false)
 
     expect((({ player, excluded }) => ({ player, excluded }))(view)).toEqual({
       player: null,

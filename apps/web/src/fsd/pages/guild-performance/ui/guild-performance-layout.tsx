@@ -157,7 +157,8 @@ export function GuildPerformanceLayout() {
   )
   // Opening a player from Whole guild is a page of its own in the history, so the browser's Back returns
   // to Whole guild, and so does "Back to whole guild" (by going back). Every other change, a switch to
-  // another player included, replaces the entry and keeps that mark.
+  // another player included, replaces the entry and keeps that mark; one that closes the player along
+  // the way (excluding them, or a filter they leave) replaces it with Whole guild and drops the mark.
   const openedPlayer = isOpenedPlayer(location.state)
   // Where Whole guild was scrolled when a player opened, restored when it shows again.
   const wholeGuildScroll = useRef<number | null>(null)
@@ -171,9 +172,10 @@ export function GuildPerformanceLayout() {
       requestAnimationFrame(() => window.scrollTo({ top: scroll }))
     }
   }, [view.player])
-  const setView = (update: Partial<PerformanceView>) => {
+  const setView = (update: Partial<PerformanceView>, how?: "back") => {
     const next = writeView({ ...view, ...update }, base)
-    if (update.player === null && view.player !== null && openedPlayer) {
+    const closes = update.player === null && view.player !== null
+    if (closes && how === "back" && openedPlayer) {
       void navigate(-1)
       return
     }
@@ -182,7 +184,10 @@ export function GuildPerformanceLayout() {
       setParams(next, { state: { [OPENED_PLAYER]: true } })
       return
     }
-    setParams(next, { replace: true, state: location.state as unknown })
+    setParams(next, {
+      replace: true,
+      state: closes ? null : (location.state as unknown),
+    })
   }
   // A shared link's Performance player and exclusions are Whole guild only: they leave the URL below it.
   const dropsOthers =

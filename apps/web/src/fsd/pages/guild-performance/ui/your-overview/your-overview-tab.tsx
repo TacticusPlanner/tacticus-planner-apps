@@ -31,6 +31,8 @@ import { CaptureButton, EmptyState, StatTile, TruncatedText } from "@/shared/ui"
 import { EMPTY_HIT_FILTERS } from "../../model/hit-filters"
 import { usePerformanceContext } from "../../model/performance-context"
 import { FairShareInfo, PiInfo } from "../performance/explanations"
+import { HitsState } from "../performance-states"
+import type { HitsQueryState } from "../performance-states"
 import { writeView } from "../../model/performance-filters"
 import type {
   BestHit,
@@ -84,6 +86,7 @@ export function YourOverviewTab() {
         <BestHits
           best={bestHits(summary, hits)}
           hits={hits}
+          hitsQuery={hitsQuery}
           season={season}
           summary={summary}
         />
@@ -358,11 +361,14 @@ function Comparison({ comparison }: { comparison: EncounterComparison }) {
 function BestHits({
   best,
   hits,
+  hitsQuery,
   season,
   summary,
 }: {
   best: readonly BestHit[]
   hits: readonly GuildRaidHit[]
+  /** Until the hits read succeeds, the list waits (or offers a retry) and Copy stays off. */
+  hitsQuery: HitsQueryState
   season: YourSeason
   summary: GuildRaidSummary
 }) {
@@ -388,20 +394,21 @@ function BestHits({
       name: row.player.label ?? "",
       pi: fmtDecimal(row.pi, 2, locale),
       damage: fmtCompact(row.damage, locale),
-      hits:
+      hits: [
+        t("guildPerformance:performance.hits", { count: row.hits }),
         season.bombs != null && season.bombs > 0
-          ? t("guildPerformance:yourOverview.copyHitsBombs", {
-              count: row.hits,
-              bombs: season.bombs,
-            })
-          : t("guildPerformance:performance.hits", { count: row.hits }),
+          ? t("guildPerformance:yourOverview.bombs", { count: season.bombs })
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" "),
     })
     const lines = discordRarities(hits).map((line) =>
       t("guildPerformance:yourOverview.copyLine", {
         rarity: t(`progression:rarities.${line.difficulty}`, {
           defaultValue: line.difficulty,
         }),
-        hits: line.hits,
+        count: line.hits,
         average: fmtCompact(line.average, locale),
         best: fmtCompact(line.best, locale),
         boss: display.name(line.bestUnitSetId),
@@ -416,9 +423,18 @@ function BestHits({
   }
 
   const target = (entry: BestHit) =>
-    `${display.encounterName(entry.hit.unitSetId, entry.hit.encounterIndex)} · ${t(
-      `guildPerformance:damage.slot.${entry.hit.encounterIndex === 0 ? "boss" : entry.hit.encounterIndex === 1 ? "left" : "right"}`
-    )}`
+    [
+      display.encounterName(entry.hit.unitSetId, entry.hit.encounterIndex),
+      t("guildPerformance:damage.raritySet", {
+        rarity: t(`progression:rarities.${entry.hit.difficulty}`, {
+          defaultValue: entry.hit.difficulty,
+        }),
+        set: entry.hit.set + 1,
+      }),
+      t(
+        `guildPerformance:damage.slot.${entry.hit.encounterIndex === 0 ? "boss" : entry.hit.encounterIndex === 1 ? "left" : "right"}`
+      ),
+    ].join(" · ")
 
   return (
     <section
@@ -431,6 +447,7 @@ function BestHits({
         </h2>
         <Button
           className="ml-auto"
+          disabled={!hitsQuery.isSuccess}
           onClick={() => void copy()}
           variant="outline"
         >
@@ -438,7 +455,9 @@ function BestHits({
           {t("guildPerformance:yourOverview.copy")}
         </Button>
       </div>
-      {best.length === 0 ? null : (
+      {!hitsQuery.isSuccess ? (
+        <HitsState query={hitsQuery} />
+      ) : best.length === 0 ? null : (
         <ol className="flex flex-col gap-2">
           {best.map((entry, index) => (
             <li
@@ -514,13 +533,15 @@ function BestHits({
           ))}
         </ol>
       )}
-      <Link
-        className="self-start text-sm font-medium text-primary underline-offset-2 hover:underline"
-        data-testid="your-damage-link"
-        to={damageLink}
-      >
-        {t("guildPerformance:yourOverview.allHits", { count: all })}
-      </Link>
+      {hitsQuery.isSuccess ? (
+        <Link
+          className="self-start text-sm font-medium text-primary underline-offset-2 hover:underline"
+          data-testid="your-damage-link"
+          to={damageLink}
+        >
+          {t("guildPerformance:yourOverview.allHits", { count: all })}
+        </Link>
+      ) : null}
       {flags.seesOthers ? null : (
         <p className="text-sm text-muted-foreground">
           {t("guildPerformance:yourOverview.othersHidden")}

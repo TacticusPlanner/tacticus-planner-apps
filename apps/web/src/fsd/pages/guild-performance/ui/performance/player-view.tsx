@@ -28,6 +28,8 @@ import {
   divergingTicks,
 } from "../../model/chart-ticks"
 import { BarList } from "./bar-list"
+import { HitsState } from "../performance-states"
+import type { HitsQueryState } from "../performance-states"
 import { PiInfo } from "./explanations"
 
 /** The strip's axis: −50% to +100%, the guild average a third of the way along. */
@@ -53,9 +55,12 @@ function EnemyLabel({ bar }: { bar: PlayerEnemyBar }) {
 export function HitStrip({
   dots,
   title,
+  hits,
 }: {
   dots: readonly StripDot[]
   title: string
+  /** The hits read the dots come from: until it succeeds the strip waits, or offers a retry. */
+  hits: HitsQueryState
 }) {
   const { t } = useTranslation("guildPerformance")
   const { locale } = usePerformanceContext()
@@ -68,55 +73,64 @@ export function HitStrip({
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-sm font-semibold">{title}</h2>
-        <span className="text-xs text-muted-foreground">
-          {t("performance.strip.caption", { count: dots.length })}
-        </span>
+        {hits.isSuccess ? (
+          <span className="text-xs text-muted-foreground">
+            {t("performance.strip.caption", { count: dots.length })}
+          </span>
+        ) : null}
       </div>
-      <div
-        aria-label={
-          dots.length === 0
-            ? t("performance.strip.none")
-            : t("performance.strip.label", {
-                count: dots.length,
-                low: fmtSignedPct(1 + low, locale),
-                high: fmtSignedPct(1 + high, locale),
-              })
-        }
-        className="relative h-16 rounded-md border bg-muted/40"
-        role="img"
-      >
-        <span
-          aria-hidden
-          className="absolute inset-y-1 border-l-2 border-dashed border-foreground/70"
-          style={{ left: AVERAGE_AT }}
-        />
-        {dots.map((dot, index) => (
-          <span
-            aria-hidden
-            className={cn(
-              "absolute size-2.5 -translate-x-1/2 rounded-full",
-              dot.kill
-                ? "border-2 border-current bg-transparent"
-                : bandFillClass[dot.band],
-              dot.kill && bandTextClass[dot.band]
-            )}
-            data-kill={dot.kill ? "true" : undefined}
-            data-position={dot.position.toFixed(3)}
-            key={dot.key}
-            style={{
-              left: `${dot.position * 100}%`,
-              // Spread the dots over the strip's height so equal hits stay visible.
-              top: `${8 + ((index * 11) % 40)}px`,
-            }}
-          />
-        ))}
-      </div>
-      <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
-        <span>−50%</span>
-        <span>{t("performance.strip.average")}</span>
-        <span>+50%</span>
-        <span>{t("performance.strip.max")}</span>
-      </div>
+      {hits.isSuccess ? (
+        <>
+          <div
+            aria-label={
+              dots.length === 0
+                ? t("performance.strip.none")
+                : t("performance.strip.label", {
+                    count: dots.length,
+                    low: fmtSignedPct(1 + low, locale),
+                    high: fmtSignedPct(1 + high, locale),
+                  })
+            }
+            className="relative h-16 rounded-md border bg-muted/40"
+            role="img"
+          >
+            <span
+              aria-hidden
+              className="absolute inset-y-1 border-l-2 border-dashed border-foreground/70"
+              style={{ left: AVERAGE_AT }}
+            />
+            {dots.map((dot, index) => (
+              <span
+                aria-hidden
+                className={cn(
+                  "absolute size-2.5 -translate-x-1/2 rounded-full",
+                  dot.kill
+                    ? "border-2 border-current bg-transparent"
+                    : bandFillClass[dot.band],
+                  dot.kill && bandTextClass[dot.band]
+                )}
+                data-kill={dot.kill ? "true" : undefined}
+                data-position={dot.position.toFixed(3)}
+                key={dot.key}
+                style={{
+                  left: `${dot.position * 100}%`,
+                  // Spread the dots over the strip's height so equal hits stay visible.
+                  // In % of the strip, so the dots stay inside it at any UI size (8–47 of its 64 units).
+                  top: `${((8 + ((index * 11) % 40)) / 64) * 100}%`,
+                }}
+              />
+            ))}
+          </div>
+          <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
+            <span>−50%</span>
+            <span>{t("performance.strip.average")}</span>
+            <span>+50%</span>
+            <span>{t("performance.strip.max")}</span>
+          </div>
+        </>
+      ) : (
+        <HitsState query={hits} />
+      )}
     </section>
   )
 }
@@ -208,11 +222,13 @@ export function PlayerView({
   name,
   nonKill,
   onBack,
+  hits,
 }: {
   detail: PlayerDetail
   name: string
   nonKill: boolean
   onBack: () => void
+  hits: HitsQueryState
 }) {
   const { t } = useTranslation("guildPerformance")
   const { locale } = usePerformanceContext()
@@ -249,6 +265,7 @@ export function PlayerView({
       <PerEnemyCharts detail={detail} showMax />
       <HitStrip
         dots={detail.dots}
+        hits={hits}
         title={t("performance.player.stripTitle", { name })}
       />
     </div>
@@ -260,10 +277,12 @@ export function MemberView({
   detail,
   flags,
   name,
+  hits,
 }: {
   detail: PlayerDetail
   flags: RaidAccessFlags
   name: string
+  hits: HitsQueryState
 }) {
   const { t } = useTranslation("guildPerformance")
   const { locale } = usePerformanceContext()
@@ -281,7 +300,7 @@ export function MemberView({
             <StatusChip kind="you" />
             <PiInfo testId="performance-pi-info" />
           </span>
-          <span className="text-5xl font-bold tracking-tight tabular-nums">
+          <span className="text-4xl font-bold tracking-tight tabular-nums">
             {fmtDecimal(pi, 2, locale)}
           </span>
           {piBand ? (
@@ -336,7 +355,11 @@ export function MemberView({
         </div>
       </section>
       <PerEnemyCharts detail={detail} showMax={flags.seesTotals} />
-      <HitStrip dots={detail.dots} title={t("performance.member.stripTitle")} />
+      <HitStrip
+        dots={detail.dots}
+        hits={hits}
+        title={t("performance.member.stripTitle")}
+      />
       <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
         {t("performance.member.othersHidden")}
       </p>

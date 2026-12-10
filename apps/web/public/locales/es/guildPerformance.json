@@ -52,6 +52,7 @@
       "titleLatest": "No se pudieron cargar los datos de la incursión",
       "body": "Los datos de la incursión no llegaron. Inténtalo de nuevo o elige otra temporada."
     },
+    "hitsFailure": "No se pudieron cargar los golpes. Inténtalo de nuevo.",
     "noSeason": {
       "title": "Aún no hay datos de la incursión",
       "body": "Los golpes aparecen aquí tras la primera actualización de la incursión de {{guild}}. Los líderes y colíderes pueden actualizar desde la barra de herramientas."
@@ -581,9 +582,8 @@
     "copy": "Copiar mi temporada para Discord",
     "copied": "Copiado",
     "copyFirst": "Temporada {{season}} · {{name}}: PI {{pi}} · {{damage}} de daño · {{hits}}",
-    "copyHitsBombs_one": "{{count}} golpe + {{bombs}} bombas",
-    "copyHitsBombs_other": "{{count}} golpes + {{bombs}} bombas",
-    "copyLine": "{{rarity}}: {{hits}} golpes · media {{average}} · mejor {{best}} ({{boss}})",
+    "copyLine_one": "{{rarity}}: {{count}} golpe · media {{average}} · mejor {{best}} ({{boss}})",
+    "copyLine_other": "{{rarity}}: {{count}} golpes · media {{average}} · mejor {{best}} ({{boss}})",
     "allHits_one": "Tu {{count}} golpe en Daño",
     "allHits_other": "Tus {{count}} golpes en Daño",
     "othersHidden": "Los golpes de otros miembros están ocultos por los ajustes de tu gremio",

@@ -24,6 +24,9 @@ export type PerformanceView = {
   excluded: readonly string[]
 }
 
+/** A player id as the API writes it; anything else in `px` is dropped. */
+const GUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
+
 const ids = (text: string | null) =>
   text
     ? [...new Set(text.split(",").filter(Boolean))].toSorted((a, b) =>
@@ -130,7 +133,8 @@ export function parseView(
     },
     hits: parseHitFilters(params),
     player: params.get("pp") || null,
-    excluded: ids(params.get("px")),
+    // The API answers 400 to a malformed id, so a hand-edited link keeps only the well-formed ones.
+    excluded: ids(params.get("px")).filter((id) => GUID.test(id)),
   }
 }
 

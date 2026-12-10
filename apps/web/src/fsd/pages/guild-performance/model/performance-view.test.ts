@@ -159,6 +159,9 @@ describe("playerCharts", () => {
     ])
     expect(charts.charts.pi.baseline).toBe(1)
     expect(charts.charts.average.baseline).toBe(1_300_000)
+    // Max % prints the max its bars are measured against: this summary's, exclusions applied.
+    expect(charts.charts.max.reference).toBe(3_000_000)
+    expect(charts.charts.average.reference).toBe(1_300_000)
   })
 
   it("leaves out a player without a PI and needs two players", () => {
@@ -179,10 +182,11 @@ describe("the breakdown", () => {
   const ghazghkull = enemy("ghazghkull", 2, 1_000_000)
   const players = [
     row("A", {
+      // Neither best first nor in fight order, so both orders have to sort.
       enemies: [
-        playerEnemy(mortarion, 700_000, 0.7),
-        playerEnemy(magnus, 1_300_000, 1.3),
         playerEnemy(ghazghkull, 1_000_000, 1),
+        playerEnemy(magnus, 1_300_000, 1.3),
+        playerEnemy(mortarion, 700_000, 0.7),
       ],
     }),
     row("B", { pi: 0.9, enemies: [playerEnemy(magnus, 1_000_000, 0.95)] }),

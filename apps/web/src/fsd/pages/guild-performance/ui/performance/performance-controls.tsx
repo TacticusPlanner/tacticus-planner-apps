@@ -18,6 +18,7 @@ import {
   TruncatedText,
 } from "@/shared/ui"
 
+import type { PerformanceContext } from "../../model/performance-context"
 import type { PerformanceView } from "../../model/performance-filters"
 
 type Player = { id: string; label: string }
@@ -39,7 +40,7 @@ export function PerformanceControls({
 }: {
   summary: GuildRaidSummary
   view: PerformanceView
-  setView: (update: Partial<PerformanceView>) => void
+  setView: PerformanceContext["setView"]
 }) {
   const { t } = useTranslation("guildPerformance")
   const players = playersOf(summary)
@@ -56,7 +57,9 @@ export function PerformanceControls({
         <SearchableSelect<string>
           clearLabel={t("performance.player.back")}
           label={t("performance.toolbar.player")}
-          onChange={(player) => setView({ player: player ?? null })}
+          onChange={(player) =>
+            player ? setView({ player }) : setView({ player: null }, "back")
+          }
           options={selectable.map((player) => ({
             value: player.id,
             label: player.label,

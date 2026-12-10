@@ -1088,7 +1088,8 @@ const others = (count: number) =>
   Array.from({ length: count }, (_, index) =>
     player(
       {
-        playerId: `p-${index + 10}`,
+        // A real UUID, as `px` keeps only well-formed ids.
+        playerId: `0f8a1c2e-0000-4000-8000-0000000000${index + 10}`,
         label: `Player ${index + 10}`,
         isCaller: false,
         isFormer: false,
@@ -1171,7 +1172,7 @@ describe("Performance", () => {
     api.summary.mockResolvedValue(
       summary({ players: [...guildRows(), ...others(1)] })
     )
-    renderAt("/guild/raid/performance?px=p-10")
+    renderAt("/guild/raid/performance?px=0f8a1c2e-0000-4000-8000-000000000010")
 
     await waitFor(() =>
       expect(screen.getByTestId("performance-count").textContent).toContain(
@@ -1184,7 +1185,7 @@ describe("Performance", () => {
           JSON.stringify(
             (params as { query?: { excludedPlayers?: unknown } }).query
               ?.excludedPlayers
-          ) === JSON.stringify(["p-10"])
+          ) === JSON.stringify(["0f8a1c2e-0000-4000-8000-000000000010"])
       )
     ).toBe(true)
   })
@@ -1250,6 +1251,68 @@ describe("Performance", () => {
         "/guild/raid/performance?pp=p-me"
       )
     )
+  })
+
+  it("excludes the open player in place, without going back in the history", async () => {
+    const id = "0f8a1c2e-0000-4000-8000-000000000010"
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    api.summary.mockResolvedValue(
+      summary({ players: [...guildRows(), ...others(2)] })
+    )
+    renderAt("/guild/raid/performance")
+
+    await userEvent.click(
+      within(await screen.findByTestId("performance-breakdown")).getByRole(
+        "button",
+        { name: /^Player 10/ }
+      )
+    )
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        `/guild/raid/performance?pp=${id}`
+      )
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "performance.toolbar.exclude" })
+    )
+    await userEvent.click(
+      await screen.findByRole("checkbox", { name: "Player 10" })
+    )
+
+    // The exclusion stays: going back would have restored the URL before it.
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        `/guild/raid/performance?px=${id}`
+      )
+    )
+  })
+
+  it("keeps the breakdown's Show all when a player is opened and closed", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    api.summary.mockResolvedValue(summary({ players: others(10) }))
+    renderAt("/guild/raid/performance")
+
+    const breakdown = await screen.findByTestId("performance-breakdown")
+    await userEvent.click(
+      within(breakdown).getByRole("button", {
+        name: "performance.breakdown.showAllPlayers:10",
+      })
+    )
+    await userEvent.click(
+      within(breakdown).getByRole("button", { name: /^Player 19/ })
+    )
+    await userEvent.click(
+      (
+        await screen.findAllByRole("button", {
+          name: "performance.player.back",
+        })
+      )[0]!
+    )
+    expect(
+      within(await screen.findByTestId("performance-breakdown")).getAllByRole(
+        "listitem"
+      )
+    ).toHaveLength(10)
   })
 
   it("drops a player the summary does not list", async () => {
@@ -1357,6 +1420,21 @@ describe("Your overview", () => {
     ).toBeInTheDocument()
   })
 
+  it("waits for the hits before listing best hits or copying", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    api.summary.mockResolvedValue(
+      summary({ players: [player(me, 1.09, 21_840_000)] })
+    )
+    api.hits.mockReturnValue(new Promise(() => {}))
+    renderAt("/guild/raid/your-overview")
+
+    expect(await screen.findByTestId("gp-hits-loading")).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "guildPerformance:yourOverview.copy" })
+    ).toBeDisabled()
+    expect(screen.queryByTestId("your-damage-link")).not.toBeInTheDocument()
+  })
+
   it("copies the caller's season for Discord and says so, or says it could not", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, "clipboard", {
@@ -1381,7 +1459,7 @@ describe("Your overview", () => {
     )
     expect(String(writeText.mock.calls[0]?.[0]).split("\n")).toEqual([
       "guildPerformance:yourOverview.copyFirst",
-      "guildPerformance:yourOverview.copyLine|2.10M",
+      "guildPerformance:yourOverview.copyLine:1|2.10M",
     ])
 
     writeText.mockRejectedValue(new Error("denied"))

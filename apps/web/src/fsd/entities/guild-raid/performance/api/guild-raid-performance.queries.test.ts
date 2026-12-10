@@ -41,6 +41,20 @@ describe("excludedKey", () => {
     expect(excludedKey([])).toBe("")
   })
 
+  it("gives different exclusions different keys", () => {
+    const filter = { ...base, bosses: null }
+    expect(excludedKey(["a"])).not.toBe(excludedKey(["b"]))
+    expect(excludedKey(["a"])).not.toBe(excludedKey(["a", "b"]))
+    expect(
+      guildRaidPerformanceQueries.summary("latest", filter, ["a"]).queryKey
+    ).not.toEqual(
+      guildRaidPerformanceQueries.summary("latest", filter, ["b"]).queryKey
+    )
+    expect(
+      guildRaidPerformanceQueries.hits(114, filter, ["a"]).queryKey
+    ).not.toEqual(guildRaidPerformanceQueries.hits(114, filter, ["b"]).queryKey)
+  })
+
   it("keeps the summary with and without exclusions apart", () => {
     const filter = { ...base, bosses: null }
     expect(

@@ -52,6 +52,7 @@
       "titleLatest": "Couldn't load the raid data",
       "body": "The raid data didn't arrive. Try again, or pick another season."
     },
+    "hitsFailure": "Couldn't load the hits. Try again.",
     "noSeason": {
       "title": "No raid data yet",
       "body": "Hits appear here after the first raid refresh for {{guild}}. Leaders and Co-Leaders can refresh from the toolbar."
@@ -581,9 +582,8 @@
     "copy": "Copy my season for Discord",
     "copied": "Copied",
     "copyFirst": "Season {{season}} · {{name}}: PI {{pi}} · {{damage}} damage · {{hits}}",
-    "copyHitsBombs_one": "{{count}} hit + {{bombs}} bombs",
-    "copyHitsBombs_other": "{{count}} hits + {{bombs}} bombs",
-    "copyLine": "{{rarity}}: {{hits}} hits · average {{average}} · best {{best}} ({{boss}})",
+    "copyLine_one": "{{rarity}}: {{count}} hit · average {{average}} · best {{best}} ({{boss}})",
+    "copyLine_other": "{{rarity}}: {{count}} hits · average {{average}} · best {{best}} ({{boss}})",
     "allHits_one": "All {{count}} of your hits on Damage",
     "allHits_other": "All {{count}} of your hits on Damage",
     "othersHidden": "Other members' hits are hidden by your guild's settings",

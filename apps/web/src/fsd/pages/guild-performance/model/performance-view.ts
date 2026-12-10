@@ -37,6 +37,8 @@ export type PlayerChart = {
   rows: ChartRow[]
   /** The longest bar or the baseline, whichever is larger: the scale every bar shares. */
   scale: number
+  /** What the baseline stands for in damage: the guild's max for Max % (100%), else the baseline. */
+  reference: number
 }
 
 export type PlayerCharts = {
@@ -64,6 +66,7 @@ function chart(
   return {
     kind,
     baseline,
+    reference: baseline,
     rows: sorted,
     scale: Math.max(baseline, ...sorted.map((row) => row.value)),
   }
@@ -108,15 +111,18 @@ export function playerCharts(summary: GuildRaidSummary): PlayerCharts | null {
         players.map((row) => ({ player: row.player, value: row.damage })),
         true
       ),
-      max: chart(
-        "max",
-        1,
-        players.map((row) => ({
-          player: row.player,
-          value: guildMax > 0 ? row.maxDamage / guildMax : 0,
-        })),
-        false
-      ),
+      max: {
+        ...chart(
+          "max",
+          1,
+          players.map((row) => ({
+            player: row.player,
+            value: guildMax > 0 ? row.maxDamage / guildMax : 0,
+          })),
+          false
+        ),
+        reference: guildMax,
+      },
     },
   }
 }

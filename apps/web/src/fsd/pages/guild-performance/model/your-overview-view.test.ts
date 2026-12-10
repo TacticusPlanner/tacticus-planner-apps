@@ -201,7 +201,34 @@ describe("bestHits", () => {
   })
 })
 
+describe("bestHits at its edges", () => {
+  it("keeps exactly the caller's five best of more", () => {
+    const damages = [
+      1_100_000, 2_900_000, 1_500_000, 2_200_000, 900_000, 2_600_000, 1_800_000,
+    ]
+    const hits = damages.map((damage, index) =>
+      hit(hiveTyrant, damage, me, index)
+    )
+
+    expect(
+      bestHits(summary(), hits).map((entry) => entry.hit.damageDealt)
+    ).toEqual([2_900_000, 2_600_000, 2_200_000, 1_800_000, 1_500_000])
+  })
+
+  it("leaves the % and band out where the encounter has no guild average", () => {
+    const unknown = enemy("ghazghkull", "Legendary", 3, 1_000_000)
+    const [entry] = bestHits(summary(), [hit(unknown, 1_000_000, me, 1)])
+
+    expect(entry).toMatchObject({ ratio: null, band: null })
+  })
+})
+
 describe("discordRarities", () => {
+  it("gives no lines without the caller's hits", () => {
+    expect(discordRarities([])).toEqual([])
+    expect(discordRarities([hit(magnus, 9_000_000, other)])).toEqual([])
+  })
+
   it("gives one line per rarity of the caller's hits, highest first", () => {
     const lines = discordRarities([
       hit(hiveTyrant, 1_000_000),

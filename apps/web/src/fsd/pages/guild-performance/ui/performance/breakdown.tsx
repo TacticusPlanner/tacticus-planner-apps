@@ -36,6 +36,9 @@ type GuildRaidPlayerRef = GuildRaidPlayerFigures["player"]
 const MODES = ["efficiency", "order", "enemy"] as const
 type Mode = (typeof MODES)[number]
 
+/** The breakdown's mode and Show all, kept by its parent so a player's view and Back keep them. */
+export type BreakdownState = { mode: Mode; all: boolean }
+
 /** Rows shown before "Show all". */
 export const BREAKDOWN_ROWS = 8
 
@@ -79,14 +82,16 @@ function Chip({ chip }: { chip: BreakdownChip }) {
  */
 export function Breakdown({
   players,
+  state: { mode, all },
+  onStateChange,
 }: {
   players: readonly GuildRaidPlayerFigures[]
+  state: BreakdownState
+  onStateChange: (state: BreakdownState) => void
 }) {
   const { t } = useTranslation("guildPerformance")
   const { summary } = usePerformanceContext()
   const isMobile = useIsMobile()
-  const [mode, setMode] = useState<Mode>("efficiency")
-  const [all, setAll] = useState(false)
 
   const playerRows =
     mode === "efficiency"
@@ -111,8 +116,7 @@ export function Breakdown({
         <SegmentedControl<Mode>
           label={t("performance.breakdown.mode")}
           onValueChange={(next) => {
-            setMode(next)
-            setAll(false)
+            onStateChange({ mode: next, all: false })
           }}
           options={MODES.map((value) => ({
             value,
@@ -145,7 +149,7 @@ export function Breakdown({
         <Button
           className="justify-start rounded-none border-t"
           data-testid="performance-breakdown-toggle"
-          onClick={() => setAll(!all)}
+          onClick={() => onStateChange({ mode, all: !all })}
           variant="ghost"
         >
           {all

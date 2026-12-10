@@ -37,6 +37,7 @@ import {
 import { BarList } from "./bar-list"
 import type { BarTick, BarRow } from "./bar-list"
 import { Breakdown } from "./breakdown"
+import type { BreakdownState } from "./breakdown"
 import { ChartInfo, PiInfo } from "./explanations"
 import { MemberView, PlayerView } from "./player-view"
 import { useOpenPlayer } from "./use-open-player"
@@ -81,6 +82,12 @@ export function PerformanceTab() {
     if (dropsPlayer) setView({ player: null })
   }, [dropsPlayer, setView])
 
+  // Kept here, above Whole guild, so opening a player and coming back keeps the breakdown as it was:
+  // its mode and Show all, so the scroll restored on Back lands on the same row.
+  const [breakdown, setBreakdown] = useState<BreakdownState>({
+    mode: "efficiency",
+    all: false,
+  })
   const ownView = !flags.seesOthers && flags.seesOwnHits
   const hitsQuery = useQuery({
     ...guildRaidPerformanceQueries.hits(
@@ -109,7 +116,12 @@ export function PerformanceTab() {
     const detail = own ? playerDetail(summary, own.player.playerId, hits) : null
     if (!own || !detail) return <EmptyFilter reset={reset} />
     return (
-      <MemberView detail={detail} flags={flags} name={own.player.label ?? ""} />
+      <MemberView
+        detail={detail}
+        flags={flags}
+        hits={hitsQuery}
+        name={own.player.label ?? ""}
+      />
     )
   }
 
@@ -120,21 +132,33 @@ export function PerformanceTab() {
     return (
       <PlayerView
         detail={detail}
+        hits={hitsQuery}
         name={who.kind === "named" ? who.label : ""}
         nonKill={summary.filter.kills === "Exclude"}
-        onBack={() => setView({ player: null })}
+        onBack={() => setView({ player: null }, "back")}
       />
     )
   }
 
   if (rows.length === 0) return <EmptyFilter reset={reset} />
-  return <WholeGuild excludedCount={excluded.length} summary={summary} />
+  return (
+    <WholeGuild
+      breakdown={breakdown}
+      excludedCount={excluded.length}
+      onBreakdownChange={setBreakdown}
+      summary={summary}
+    />
+  )
 }
 
 function WholeGuild({
   summary,
   excludedCount,
+  breakdown,
+  onBreakdownChange,
 }: {
+  breakdown: BreakdownState
+  onBreakdownChange: (state: BreakdownState) => void
   summary: GuildRaidSummary
   excludedCount: number
 }) {
@@ -194,7 +218,13 @@ function WholeGuild({
           ))}
         </div>
       )}
-      {charts === null ? null : <Breakdown players={charts.players} />}
+      {charts === null ? null : (
+        <Breakdown
+          onStateChange={onBreakdownChange}
+          players={charts.players}
+          state={breakdown}
+        />
+      )}
     </div>
   )
 }
@@ -273,13 +303,12 @@ function useChartGeometry(chart: PlayerChart): {
 
 function useBaselineText(chart: PlayerChart) {
   const { t } = useTranslation("guildPerformance")
-  const { locale, summary } = usePerformanceContext()
+  const { locale } = usePerformanceContext()
+  // From the chart, so the summary with exclusions applied names the max its bars are measured against.
   const value =
     chart.kind === "pi"
       ? fmtDecimal(1, 2, locale)
-      : chart.kind === "max"
-        ? fmtCompact(summary.overall?.maxDamage ?? 0, locale)
-        : fmtCompact(chart.baseline, locale)
+      : fmtCompact(chart.reference, locale)
   return t(`performance.charts.${chart.kind}.baseline`, { value })
 }
 

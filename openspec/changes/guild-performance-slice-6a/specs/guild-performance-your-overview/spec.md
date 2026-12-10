@@ -41,7 +41,7 @@ Under Your season SHALL sit "Your average vs the guild's, per encounter": one ro
 
 ### Requirement: The caller's best hits are listed with their teams
 
-"Your best hits" SHALL list the caller's top 5 hits in the filter by damage, from the hits read: rank, target ("Hive Tyrant L2 · Boss"), the team strip, time, damage and the % against the enemy's guild average in the band colour. Below it, "All N of your hits on Damage" SHALL open Damage with the current season and filters and `hp` set to the caller. Below Whole guild it SHALL also read "Other members' hits are hidden by your guild's settings".
+"Your best hits" SHALL list the caller's top 5 hits in the filter by damage, from the hits read: rank, target ("Hive Tyrant · Legendary 2 · Boss": encounter, rarity and set, slot), the team strip, time, damage and the % against the enemy's guild average in the band colour. Below it, "All N of your hits on Damage" SHALL open Damage with the current season and filters and `hp` set to the caller. Below Whole guild it SHALL also read "Other members' hits are hidden by your guild's settings". Until the hits read succeeds, the list SHALL show a loading state (or an error with Retry) and Copy SHALL be off. Copy's counts SHALL be pluralised on their own ("12 hits + 1 bomb", "Legendary: 1 hit").
 
 "Copy my season for Discord" SHALL copy plain text of the caller's own figures only: a first line "Season 114 · <label>: PI 1.09 · 21.84M damage · 16 hits + 3 bombs", then one line per rarity of their hits in the filter, highest first, "Legendary: 12 hits · average 1.37M · best 2.88M (Hive Tyrant)". It SHALL toast "Copied", or "Couldn't copy the summary" on failure.
 

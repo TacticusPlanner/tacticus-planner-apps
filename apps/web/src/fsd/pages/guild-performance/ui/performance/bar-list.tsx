@@ -29,9 +29,10 @@ export type BarRow = {
 /**
  * A ranked bar list: a label, a bar whose width is the value over `scale`, a dashed line at `baseline`
  * and the printed value. `diverging` grows each bar from a centre line instead (the baseline): right for
- * a positive value, left for a negative one, `scale` reaching either edge. One labelled image for screen
- * readers; the printed values are the data. With `onSelect`, a labelled list of row buttons instead,
- * each named by its `action`.
+ * a positive value, left for a negative one, `scale` reaching either edge. A labelled list: each row
+ * reads as its label and printed value (the bars are decoration). With `onSelect`, each row is a button
+ * named by its `action`. Rows and the axis share the list's column tracks (subgrid), so the bars, the
+ * gridlines and their labels line up however wide each row's value is.
  */
 export function BarList({
   rows,
@@ -71,11 +72,19 @@ export function BarList({
   const origin = diverging ? 50 : 0
   const geometry = { at, origin }
 
+  const ranked = rows[0]?.rank != null
   const listClass = cn(
-    "flex flex-col",
-    dense ? "gap-0.5" : "gap-1.5",
+    "grid gap-x-2",
+    columns(ranked),
+    dense ? "gap-y-0.5" : "gap-y-1.5",
     className
   )
+  const axis =
+    ticks.length === 0 ? null : (
+      <li aria-hidden className={cn(SUBGRID, onSelect && "px-2")}>
+        <Axis at={at} ranked={ranked} ticks={ticks} />
+      </li>
+    )
   if (onSelect) {
     return (
       <ul
@@ -84,11 +93,13 @@ export function BarList({
         data-testid={testId}
       >
         {rows.map((row) => (
-          <li key={row.key}>
+          <li className={SUBGRID} key={row.key}>
             <Pressable
               aria-label={row.action}
               className={cn(
-                "w-full cursor-pointer rounded-md px-2 py-0.5 text-left hover:bg-muted focus-visible:bg-muted",
+                SUBGRID,
+                // On a touch screen each row is a 48px target; a mouse keeps the dense rows.
+                "w-full cursor-pointer items-center rounded-md px-2 py-0.5 text-left hover:bg-muted focus-visible:bg-muted pointer-coarse:min-h-12",
                 row.highlight && "bg-primary/10"
               )}
               onClick={() => onSelect(row.key)}
@@ -98,39 +109,43 @@ export function BarList({
                 baseline={diverging ? 0 : baseline}
                 dense={dense}
                 geometry={geometry}
-                row={{ ...row, highlight: false }}
+                row={row}
                 ticks={ticks}
               />
             </Pressable>
           </li>
         ))}
-        <li aria-hidden className="px-2">
-          <Axis at={at} ranked={rows[0]?.rank != null} ticks={ticks} />
-        </li>
+        {axis}
       </ul>
     )
   }
   return (
-    <div
-      aria-label={label}
-      className={listClass}
-      data-testid={testId}
-      role="img"
-    >
+    <ul aria-label={label} className={listClass} data-testid={testId}>
       {rows.map((row) => (
-        <Row
-          baseline={diverging ? 0 : baseline}
-          dense={dense}
-          geometry={geometry}
+        <li
+          className={cn(
+            SUBGRID,
+            // The caller's band, padded past the row like a clickable row's.
+            row.highlight && "-mx-2 rounded-md bg-primary/10 px-2"
+          )}
           key={row.key}
-          row={row}
-          ticks={ticks}
-        />
+        >
+          <Row
+            baseline={diverging ? 0 : baseline}
+            dense={dense}
+            geometry={geometry}
+            row={row}
+            ticks={ticks}
+          />
+        </li>
       ))}
-      <Axis at={at} ranked={rows[0]?.rank != null} ticks={ticks} />
-    </div>
+      {axis}
+    </ul>
   )
 }
+
+/** A row that takes the list's column tracks. */
+const SUBGRID = "col-span-full grid grid-cols-subgrid"
 
 const columns = (ranked: boolean) =>
   ranked
@@ -148,16 +163,10 @@ function Axis({
   ranked: boolean
   at: (value: number) => number
 }) {
-  if (ticks.length === 0) return null
   return (
-    <div
-      aria-hidden
-      className={cn(
-        "grid gap-2 text-2xs text-muted-foreground tabular-nums",
-        columns(ranked)
-      )}
-    >
-      <span className="relative col-start-2 h-3.5">
+    <div className={cn(SUBGRID, "text-xs text-muted-foreground tabular-nums")}>
+      {/* Under the bars: column 2, or 2–3 where ranked rows run their bar under the value. */}
+      <span className={cn("relative col-start-2 h-4", ranked && "col-span-2")}>
         {ticks.map((tick) => (
           <span
             className={cn(
@@ -197,12 +206,10 @@ function Row({
   return (
     <div
       className={cn(
-        "grid items-center gap-2",
-        columns(row.rank != null),
+        SUBGRID,
+        "items-center",
         row.rank != null && "gap-y-1 py-1",
-        dense ? "min-h-5 text-xs" : "min-h-8 text-sm",
-        // The caller's band, padded past the row like a clickable row's.
-        row.highlight && "-mx-2 rounded-md bg-primary/10 px-2"
+        dense ? "min-h-5 text-xs" : "min-h-8 text-sm"
       )}
       data-band={row.band ?? "neutral"}
     >
