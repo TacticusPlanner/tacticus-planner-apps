@@ -9,7 +9,7 @@ import type { NavItem } from "./nav-items"
 
 /**
  * The V2 phone bottom bar (VITE_MOBILE_NAV_V2): Home · LE · Sync · Plan · Dailies, all lucide
- * glyphs, Sync in the centre with its status ring. Create goal lives on the Goals toolbar and the
+ * glyphs, Sync in the centre with its status ring. LE opens the running event, or All events. Create goal lives on the Goals toolbar and the
  * Menu's chips, and the Menu opens from the header. A guest gets Library · Sign up · My Game.
  */
 export function MobileBottomNavV2({
@@ -23,9 +23,13 @@ export function MobileBottomNavV2({
   const { pathname } = useLocation()
   const tap = useMobileNavTap("v2")
   const find = (path: string) => items.find((item) => item.path === path)
+  const legendaryEvents = find("/legendary-events")
   const link = (
     item: NavItem | undefined,
-    overrides?: Pick<Parameters<typeof MobileNavLink>[0], "icon" | "label">
+    overrides?: Pick<
+      Parameters<typeof MobileNavLink>[0],
+      "icon" | "label" | "to"
+    >
   ) =>
     item ? (
       <MobileNavLink
@@ -45,9 +49,11 @@ export function MobileBottomNavV2({
       {isAuthenticated ? (
         <>
           {link(find("/home"))}
-          {link(find("/legendary-events"), {
+          {/* The running event's page while one is live, All events otherwise. */}
+          {link(legendaryEvents, {
             icon: Trophy,
             label: t("nav.barLegendaryEvents"),
+            to: legendaryEvents?.liveEntryPath,
           })}
           <MobileSyncSlot label={t("nav.barSync")} onTap={() => tap("sync")} />
           {link(find("/plan"))}

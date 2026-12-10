@@ -1119,6 +1119,39 @@ describe("Phone navigation V2 (VITE_MOBILE_NAV_V2)", () => {
     )
   })
 
+  it("opens All events from LE while no event runs, and the running event while one does", () => {
+    const { unmount } = renderV2(true, "/home", "/home", "Home")
+    expect(screen.getByTestId("mobile-nav-legendary-events")).toHaveAttribute(
+      "href",
+      "/legendary-events"
+    )
+    unmount()
+
+    const live = navItems.map((item) =>
+      item.path === "/legendary-events"
+        ? { ...item, liveEntryPath: "/legendary-events/astarLysander" }
+        : item
+    )
+    render(
+      <MemoryRouter initialEntries={["/home"]}>
+        <MobileShell
+          activeSection={undefined}
+          isAuthenticated
+          onCreateGoal={vi.fn()}
+          pageDescription={undefined}
+          pageTitle="Home"
+          quickActions={noQuickActions}
+          visibleItems={filterVisibleNavItems(live, true)}
+        />
+      </MemoryRouter>,
+      { wrapper: TooltipProvider }
+    )
+    expect(screen.getByTestId("mobile-nav-legendary-events")).toHaveAttribute(
+      "href",
+      "/legendary-events/astarLysander"
+    )
+  })
+
   it("reports the V2 bar's taps as v2", () => {
     renderV2(true, "/home", "/home", "Home")
 

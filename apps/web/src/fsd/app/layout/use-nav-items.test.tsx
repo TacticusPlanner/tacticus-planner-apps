@@ -135,6 +135,31 @@ describe("useNavItems", () => {
     })
   })
 
+  it("points the phone bar's LE slot at the running event, or nowhere special when none runs", async () => {
+    const liveEntry = (items: ReturnType<typeof useNavItems>) =>
+      items.find((item) => item.path === "/legendary-events")?.liveEntryPath
+
+    // Two running: the earlier start (Lysander, 2026-08-30) wins.
+    events.state = {
+      status: "ready",
+      data: [uthar, lysanderEvent],
+      retry: vi.fn(),
+      nowMs: NOW,
+    }
+    expect(liveEntry(await renderNavItems())).toBe(
+      "/legendary-events/astarLysander"
+    )
+
+    // Before Lysander's start nothing runs, so the slot keeps All events.
+    events.state = {
+      status: "ready",
+      data: [lysanderEvent],
+      retry: vi.fn(),
+      nowMs: Date.parse("2026-08-01T00:00:00Z"),
+    }
+    expect(liveEntry(await renderNavItems())).toBeUndefined()
+  })
+
   it("keeps only the static children while the read is pending or failed", async () => {
     expect(
       legendaryEventsChildren(await renderNavItems())?.map(

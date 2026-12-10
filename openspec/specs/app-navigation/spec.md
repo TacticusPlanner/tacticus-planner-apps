@@ -1080,12 +1080,17 @@ With the V2 phone navigation, the section tab row SHALL show under the header on
 
 ### Requirement: The V2 phone bottom bar has five slots with Sync in the centre
 
-With the V2 phone navigation, the signed-in bottom bar SHALL show Home, LE, Sync, Plan and Dailies in that order, each with a lucide glyph (a trophy for LE), Sync in the centre keeping its status disc, countdown ring and cooldown. It SHALL have no Create goal or Menu slot: the Menu opens from the header, Create goal stays a Menu chip, and the Goals toolbar SHALL show Create goal on phones. Bar labels SHALL use short forms where the full name does not fit (LE, "Synchro", "Quotidien", "Sincro"). A signed-out visitor's bar SHALL show Library, Sign up and My Game.
+With the V2 phone navigation, the signed-in bottom bar SHALL show Home, LE, Sync, Plan and Dailies in that order, each with a lucide glyph (a trophy for LE), Sync in the centre keeping its status disc, countdown ring and cooldown. LE SHALL open the running Legendary Event's page while one is live, and All events while none is. It SHALL have no Create goal or Menu slot: the Menu opens from the header, Create goal stays a Menu chip, and the Goals toolbar SHALL show Create goal on phones. Bar labels SHALL use short forms where the full name does not fit (LE, "Synchro", "Quotidien", "Sincro"). A signed-out visitor's bar SHALL show Library, Sign up and My Game.
 
 #### Scenario: Signed-in bar
 
 - **WHEN** a signed-in user opens any page on a phone with V2
 - **THEN** the bar shows Home, LE, Sync, Plan and Dailies, and no Create goal or Menu
+
+#### Scenario: LE opens the running event or All events
+
+- **WHEN** a signed-in user taps LE on a phone with V2
+- **THEN** the running Legendary Event's page opens while one is live, and All events opens while none is
 
 #### Scenario: Guest bar
 

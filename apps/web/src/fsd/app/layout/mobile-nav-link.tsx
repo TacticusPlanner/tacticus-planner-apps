@@ -18,6 +18,7 @@ export function MobileNavLink({
   label,
   onTap,
   pathname,
+  to,
 }: {
   /** Replaces the section's own glyph (the V2 bar's Trophy for Legendary Events). */
   icon?: LucideIcon
@@ -26,6 +27,8 @@ export function MobileNavLink({
   label?: string
   onTap?: () => void
   pathname: string
+  /** Opens this instead of the section's own path (the live Legendary Event). */
+  to?: string
 }) {
   // Also declares the `dailies` namespace: Dailies' child labels/descriptions live there instead
   // of `common.json` (see nav-items.ts), and `t()` needs it declared to type-check the union key.
@@ -46,7 +49,7 @@ export function MobileNavLink({
       )}
       data-testid={`mobile-nav-${item.path.slice(1)}`}
       onClick={onTap}
-      to={item.path}
+      to={to ?? item.path}
     >
       <MobileNavIcon>
         <span className="relative flex">
