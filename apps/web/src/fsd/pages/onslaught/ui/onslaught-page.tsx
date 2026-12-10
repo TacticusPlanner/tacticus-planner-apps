@@ -5,6 +5,7 @@ import { onslaughtAllianceIcon } from "@workspace/game-catalog"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 
 import {
+  GameFileSource,
   onslaughtAlliances,
   onslaughtProgressQueries,
   onslaughtReward,
@@ -117,6 +118,7 @@ export function OnslaughtPage() {
 
   return (
     <div className="space-y-8" data-testid="onslaught-page">
+      <GameFileSource enabled={isAuthenticated} section="onslaught" />
       {message ? (
         <Alert
           variant={message.tone === "error" ? "destructive" : "default"}

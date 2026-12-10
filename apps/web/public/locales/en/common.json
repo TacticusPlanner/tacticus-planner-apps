@@ -3374,5 +3374,40 @@
     "chipLabel": "{{name}}: {{quantity}}",
     "poolLabel": "{{name}}: {{available}} of {{needed}}",
     "byRarityLabel": "{{label}}. Show by rarity"
+  },
+  "link": {
+    "button": "Tacticus Planner Link",
+    "title": "Tacticus Planner Link",
+    "description": "Sync progress the Tacticus API doesn't share, straight from the game on this PC.",
+    "what": "Sync reads Incursion stars, campaign medals and Lightning Victories, and Onslaught positions from the game's file on this PC and saves them over what you entered by hand.",
+    "lastSync": "Last synced {{when}}.",
+    "sync": "Sync",
+    "upload": "Upload file",
+    "cancel": "Cancel",
+    "syncAnyway": "Sync anyway",
+    "source": "From your game file, {{when}}",
+    "notRunning": {
+      "title": "Tacticus Planner Link isn't running on this PC.",
+      "download": "Download Tacticus Planner Link",
+      "reallow": "If you blocked local network access for this site, allow it in the site settings next to the address bar, then try again.",
+      "upload": "Or upload user_progression.json from %USERPROFILE%\\AppData\\LocalLow\\Snowprint\\Warhammer 40,000_ Tacticus."
+    },
+    "noGameFile": "Tacticus Planner Link is running but can't find the game's progress file. Start Tacticus once on this PC, then try again.",
+    "badFile": "This isn't a Tacticus progress file. Pick user_progression.json from the game's folder.",
+    "failed": "The sync didn't go through. Try again.",
+    "otherAccount": "This file belongs to {{fileName}}, but your planner is synced with {{syncedName}}. Sync it anyway?",
+    "sections": {
+      "incursion": "Incursion",
+      "campaigns": "Campaigns",
+      "onslaught": "Onslaught"
+    },
+    "outcome": {
+      "updated_one": "Updated ({{count}} entry)",
+      "updated_other": "Updated ({{count}} entries)",
+      "unchanged": "No changes since the last sync",
+      "olderThanLastSync": "Skipped: this file is older than the last sync",
+      "formatChanged": "Couldn't be read after a game update",
+      "absent": "Not in the file right now"
+    }
   }
 }

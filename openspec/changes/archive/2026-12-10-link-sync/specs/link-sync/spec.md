@@ -2,7 +2,7 @@
 
 ### Requirement: The extractor turns the game file into sync sections
 
-`@tacticus-planner/link-extractor` SHALL parse the text of `user_progression.json` and return the `incursion`, `campaigns` and `onslaught` sections of the `link/sync` request, each with a SHA-256 `hash` of its canonical JSON, plus `playerName`. A section whose part of the file fails its schema SHALL be returned as `formatChanged` and SHALL NOT be sent; the other sections SHALL still be returned. Text that is not JSON SHALL fail as a whole.
+`@workspace/link-extractor` SHALL parse the text of `user_progression.json` and return the `incursion`, `campaigns` and `onslaught` sections of the `link/sync` request, each with a SHA-256 `hash` of its canonical JSON, plus `playerName`. A section whose part of the file fails its schema SHALL be returned as `formatChanged` and SHALL NOT be sent; the other sections SHALL still be returned. Text that is not JSON SHALL fail as a whole.
 
 #### Scenario: Fixture parses
 

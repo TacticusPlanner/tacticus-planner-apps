@@ -1,0 +1,96 @@
+import { describe, expect, it, vi } from "vitest"
+
+import { readGameFileFromLink } from "./link-client"
+
+type Route = (url: string) => Response | Promise<Response>
+
+function fakeFetch(route: Route) {
+  return vi.fn<typeof fetch>((input) => {
+    const url =
+      typeof input === "string"
+        ? input
+        : input instanceof URL
+          ? input.href
+          : input.url
+    return Promise.resolve(route(url))
+  })
+}
+
+const linkStatus = (userProgression: unknown) =>
+  Response.json({
+    linkVersion: "0.1.0",
+    gameFolderFound: true,
+    userProgression,
+  })
+
+describe("readGameFileFromLink", () => {
+  it("reads the file from the first port that answers as Link", async () => {
+    const fetchImpl = fakeFetch((url) => {
+      if (url.startsWith("http://127.0.0.1:47823")) {
+        throw new TypeError("Failed to fetch")
+      }
+      if (url === "http://127.0.0.1:47824/v1/status") {
+        return linkStatus({ size: 2, sha256: "ab" })
+      }
+      if (url === "http://127.0.0.1:47824/v1/files/user-progression") {
+        return new Response("{}", {
+          headers: {
+            "X-File-Modified-At": "2026-12-10T10:00:00Z",
+            "X-Link-Version": "0.1.0",
+          },
+        })
+      }
+      return new Response(null, { status: 404 })
+    })
+
+    await expect(readGameFileFromLink(fetchImpl)).resolves.toEqual({
+      status: "ok",
+      text: "{}",
+      fileWrittenAt: "2026-12-10T10:00:00Z",
+      linkVersion: "0.1.0",
+    })
+  })
+
+  it("skips a port held by another program", async () => {
+    const fetchImpl = fakeFetch((url) =>
+      url.endsWith("/v1/status")
+        ? Response.json({ hello: "world" })
+        : new Response(null, { status: 404 })
+    )
+
+    await expect(readGameFileFromLink(fetchImpl)).resolves.toEqual({
+      status: "notRunning",
+    })
+    expect(fetchImpl).toHaveBeenCalledTimes(3)
+  })
+
+  it("reports not running when no port answers", async () => {
+    const fetchImpl = fakeFetch(() => {
+      throw new TypeError("Failed to fetch")
+    })
+
+    await expect(readGameFileFromLink(fetchImpl)).resolves.toEqual({
+      status: "notRunning",
+    })
+  })
+
+  it("reports a missing game file", async () => {
+    const fetchImpl = fakeFetch(() => linkStatus(null))
+
+    await expect(readGameFileFromLink(fetchImpl)).resolves.toEqual({
+      status: "noGameFile",
+    })
+  })
+
+  it("reports a missing game file when the file read fails", async () => {
+    const fetchImpl = fakeFetch((url) =>
+      url.endsWith("/v1/status")
+        ? linkStatus({ size: 2, sha256: "ab" })
+        : new Response("file not found", { status: 404 })
+    )
+
+    await expect(readGameFileFromLink(fetchImpl)).resolves.toEqual({
+      status: "noGameFile",
+    })
+  })
+})

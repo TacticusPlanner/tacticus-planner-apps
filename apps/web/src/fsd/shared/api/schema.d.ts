@@ -2165,6 +2165,27 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/api/v1/link/sync": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Gets the current profile's last Tacticus Planner Link sync. */
+    get: operations["TacticusPlannerApiFeaturesLinkSyncGetLinkSyncEndpoint"]
+    put?: never
+    /**
+     * Writes the parsed sections of the player's game file into the manual overrides.
+     * @description For each section sent, replaces the override records it covers: Incursion stars of each MoW in the section, battle progress of the regular campaigns in the section, and the Onslaught position of each alliance in the section. A section whose hash matches the last sync, or that comes from an older file, writes nothing.
+     */
+    post: operations["TacticusPlannerApiFeaturesLinkSyncLinkSyncEndpoint"]
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   "/api/v1/me/roster-snapshots": {
     parameters: {
       query?: never
@@ -5623,6 +5644,13 @@ export interface components {
     IReadOnlyListOfLegendaryEventRunRecordTeamResponse: components["schemas"]["LegendaryEventRunRecordTeamResponse"][]
     IReadOnlyListOfLegendaryEventTeamResponse: components["schemas"]["LegendaryEventTeamResponse"][]
     IReadOnlyListOfLegendaryEventTeamRunDepthResponse: components["schemas"]["LegendaryEventTeamRunDepthResponse"][]
+    IReadOnlyListOfLinkCampaignBattle: components["schemas"]["LinkCampaignBattle"][]
+    IReadOnlyListOfLinkCampaignGroup: components["schemas"]["LinkCampaignGroup"][]
+    IReadOnlyListOfLinkIncursionLevel: components["schemas"]["LinkIncursionLevel"][]
+    IReadOnlyListOfLinkIncursionMow: components["schemas"]["LinkIncursionMow"][]
+    IReadOnlyListOfLinkIncursionTier: components["schemas"]["LinkIncursionTier"][]
+    IReadOnlyListOfLinkOnslaughtAlliance: components["schemas"]["LinkOnslaughtAlliance"][]
+    IReadOnlyListOfLinkSyncSectionStateResponse: components["schemas"]["LinkSyncSectionStateResponse"][]
     IReadOnlyListOfPersonalRosterSnapshotResponse: components["schemas"]["PersonalRosterSnapshotResponse"][]
     IReadOnlyListOfPlayerDataManifestChunk: components["schemas"]["PlayerDataManifestChunk"][]
     IReadOnlyListOfRosterAbilityResponse: components["schemas"]["RosterAbilityResponse"][]
@@ -5786,6 +5814,99 @@ export interface components {
       | "SupportTraits"
       | "Relic"
     LegendaryEventTilePartArray: components["schemas"]["LegendaryEventTilePart"][]
+    LinkCampaignBattle: {
+      /** Format: int32 */
+      battleIndex: number
+      /** Format: int32 */
+      stars: number
+      lightningVictory: boolean
+    }
+    LinkCampaignGroup: {
+      groupId: string
+      battles: components["schemas"]["IReadOnlyListOfLinkCampaignBattle"]
+    }
+    LinkCampaignsSection: {
+      hash: string
+      groups: components["schemas"]["IReadOnlyListOfLinkCampaignGroup"]
+    }
+    LinkIncursionLevel: {
+      /** Format: int32 */
+      nodeIndex: number
+      /** Format: int32 */
+      stars: number
+    }
+    LinkIncursionMow: {
+      mowId: string
+      tiers: components["schemas"]["IReadOnlyListOfLinkIncursionTier"]
+    }
+    LinkIncursionSection: {
+      hash: string
+      mows: components["schemas"]["IReadOnlyListOfLinkIncursionMow"]
+    }
+    LinkIncursionTier: {
+      /** Format: int32 */
+      tierIndex: number
+      levels: components["schemas"]["IReadOnlyListOfLinkIncursionLevel"]
+    }
+    LinkOnslaughtAlliance: {
+      alliance: string
+      /** Format: int32 */
+      highestUnlockedTier: number
+    }
+    LinkOnslaughtSection: {
+      hash: string
+      alliances: components["schemas"]["IReadOnlyListOfLinkOnslaughtAlliance"]
+    }
+    LinkSyncRequest: {
+      /** Format: int32 */
+      contractVersion: number
+      source: string
+      linkVersion: null | string
+      /** Format: date-time */
+      fileWrittenAt: string
+      sections: components["schemas"]["LinkSyncSections"]
+    }
+    LinkSyncResponse: {
+      /** Format: date-time */
+      syncedAt: string
+      /** Format: int64 */
+      revision: number
+      sections: components["schemas"]["LinkSyncSectionResults"]
+    }
+    LinkSyncSectionResult: {
+      status: string
+      /** Format: int32 */
+      written: number
+      /** Format: int32 */
+      skipped: number
+    }
+    LinkSyncSectionResults: {
+      incursion: null | components["schemas"]["LinkSyncSectionResult"]
+      campaigns: null | components["schemas"]["LinkSyncSectionResult"]
+      onslaught: null | components["schemas"]["LinkSyncSectionResult"]
+    }
+    LinkSyncSections: {
+      incursion: null | components["schemas"]["LinkIncursionSection"]
+      campaigns: null | components["schemas"]["LinkCampaignsSection"]
+      onslaught: null | components["schemas"]["LinkOnslaughtSection"]
+    }
+    LinkSyncSectionStateResponse: {
+      name: string
+      hash: string
+      /** Format: date-time */
+      fileWrittenAt: string
+      /** Format: date-time */
+      syncedAt: string
+    }
+    LinkSyncStateResponse: {
+      /** Format: date-time */
+      syncedAt: string
+      source: string
+      linkVersion: null | string
+      /** Format: date-time */
+      fileWrittenAt: string
+      sections: components["schemas"]["IReadOnlyListOfLinkSyncSectionStateResponse"]
+    }
     ListGoalsResponse: {
       goals: components["schemas"]["ListOfGoalDetailResponse"]
       /** Format: int64 */
@@ -13460,6 +13581,111 @@ export interface operations {
       }
       /** @description The caller has no profile. */
       404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesLinkSyncGetLinkSyncEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The last sync and the sections it wrote. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["LinkSyncStateResponse"]
+        }
+      }
+      /** @description The profile never synced. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesLinkSyncLinkSyncEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LinkSyncRequest"]
+      }
+    }
+    responses: {
+      /** @description What each section did. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["LinkSyncResponse"]
+        }
+      }
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The overrides kept changing during the sync; send it again. */
+      409: {
         headers: {
           [name: string]: unknown
         }

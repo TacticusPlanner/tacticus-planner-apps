@@ -7,3 +7,5 @@ pnpm-lock.yaml
 .design-sync/
 # Written by eslint --suppress-rule / --prune-suppressions.
 eslint-suppressions.json
+# Redacted game-file fixture, kept minified like the game writes it.
+packages/link-extractor/src/fixtures/

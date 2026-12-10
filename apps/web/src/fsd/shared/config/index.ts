@@ -4,6 +4,7 @@ export {
   appEnvironment,
   getRequiredEnvironmentValue,
   isMobileNavV2Enabled,
+  isTacticusLinkEnabled,
   isUiKitEnabled,
   type AppEnvironment,
 } from "./environment"

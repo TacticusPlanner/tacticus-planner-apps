@@ -70,6 +70,7 @@ vi.mock("@/shared/auth", () => ({
 // The phone navigation V2 flag is a build-time constant; the getter lets a test turn it on.
 const navFlags = vi.hoisted(() => ({ v2: false }))
 vi.mock("@/shared/config", () => ({
+  isTacticusLinkEnabled: false,
   appEnvironment: "production",
   isUiKitEnabled: true,
   get isMobileNavV2Enabled() {

@@ -4,7 +4,7 @@ Players type Incursion stars, campaign medals and Lightning Victory, and the Ons
 
 ## What Changes
 
-- `@tacticus-planner/link-extractor` package: zod schemas for the version 1 paths of the file (Incursion `MowEvent.eventProgress`, `campaigns.data`, `onslaught.data`, `player.name`) and a pure function from file text to the `link/sync` request sections. A section whose shape does not match is reported as `formatChanged` and left out. Redacted fixtures from a real file (no names or ids of any player).
+- `@workspace/link-extractor` package: zod schemas for the version 1 paths of the file (Incursion `MowEvent.eventProgress`, `campaigns.data`, `onslaught.data`, `player.name`) and a pure function from file text to the `link/sync` request sections. A section whose shape does not match is reported as `formatChanged` and left out. A redacted fixture from a real file (only the version 1 parts, the player renamed, no names or ids of other players).
 - Behind `VITE_TACTICUS_LINK=true` (set only in `apps/web/.env.staging`): a Link icon in the desktop header opening a Link dialog with **Sync** (calls `http://127.0.0.1:<port>/v1/status` and `/v1/files/user-progression` only after the click; not-running and blocked states) and **Upload file** (same parser), a wrong-account warning when the file's player name differs from the synced one, the upload to `POST link/sync` with the player's normal token, and a summary of what changed. Sync is always sent right away, no review step.
 - The Incursion, campaign battle and Onslaught views show "From your game file, <time>" from `GET link/sync` for sections Link wrote; overrides are re-fetched after a sync.
 
@@ -16,4 +16,4 @@ Players type Incursion stars, campaign medals and Lightning Victory, and the Ons
 
 ## Impact
 
-New workspace package, new web feature slice, new env flag. Consumes `POST/GET link/sync` from the API companion change `link-sync` (re-pin the OpenAPI artifact after the API merges). No change for users while the flag is off (production).
+New workspace package, Link files in the `player-data-sync` feature, a new env flag. Consumes `POST/GET link/sync` from the API companion change `link-sync` (re-pin the OpenAPI artifact after the API merges). No change for users while the flag is off (production).

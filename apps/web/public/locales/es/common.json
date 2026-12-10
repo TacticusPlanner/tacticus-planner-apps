@@ -3374,5 +3374,40 @@
     "chipLabel": "{{name}}: {{quantity}}",
     "poolLabel": "{{name}}: {{available}} de {{needed}}",
     "byRarityLabel": "{{label}}. Ver por rareza"
+  },
+  "link": {
+    "button": "Tacticus Planner Link",
+    "title": "Tacticus Planner Link",
+    "description": "Sincroniza el progreso que la API de Tacticus no comparte, directamente desde el juego en este PC.",
+    "what": "La sincronización lee las estrellas de Incursión, las medallas y victorias relámpago de campaña y las posiciones de Onslaught del archivo del juego en este PC, y reemplaza lo que introdujiste a mano.",
+    "lastSync": "Última sincronización {{when}}.",
+    "sync": "Sincronizar",
+    "upload": "Subir archivo",
+    "cancel": "Cancelar",
+    "syncAnyway": "Sincronizar de todos modos",
+    "source": "De tu archivo del juego, {{when}}",
+    "notRunning": {
+      "title": "Tacticus Planner Link no se está ejecutando en este PC.",
+      "download": "Descargar Tacticus Planner Link",
+      "reallow": "Si bloqueaste el acceso a la red local para este sitio, permítelo en la configuración del sitio junto a la barra de direcciones y vuelve a intentarlo.",
+      "upload": "O sube user_progression.json desde %USERPROFILE%\\AppData\\LocalLow\\Snowprint\\Warhammer 40,000_ Tacticus."
+    },
+    "noGameFile": "Tacticus Planner Link se está ejecutando, pero no encuentra el archivo de progreso del juego. Abre Tacticus una vez en este PC y vuelve a intentarlo.",
+    "badFile": "Esto no es un archivo de progreso de Tacticus. Elige user_progression.json en la carpeta del juego.",
+    "failed": "La sincronización no se completó. Vuelve a intentarlo.",
+    "otherAccount": "Este archivo pertenece a {{fileName}}, pero tu planificador está sincronizado con {{syncedName}}. ¿Sincronizar de todos modos?",
+    "sections": {
+      "incursion": "Incursión",
+      "campaigns": "Campañas",
+      "onslaught": "Onslaught"
+    },
+    "outcome": {
+      "updated_one": "Actualizado ({{count}} entrada)",
+      "updated_other": "Actualizado ({{count}} entradas)",
+      "unchanged": "Sin cambios desde la última sincronización",
+      "olderThanLastSync": "Omitido: este archivo es más antiguo que la última sincronización",
+      "formatChanged": "No se pudo leer tras una actualización del juego",
+      "absent": "No está en el archivo ahora mismo"
+    }
   }
 }

@@ -13,6 +13,7 @@ export {
   setErrorReporter,
 } from "./report-error"
 export { isMacPlatform } from "./is-mac-platform"
+export { isWindowsPlatform } from "./is-windows-platform"
 export {
   isLocalStorageEvent,
   safeSessionStorage,

@@ -3374,5 +3374,40 @@
     "chipLabel": "{{name}} : {{quantity}}",
     "poolLabel": "{{name}} : {{available}} sur {{needed}}",
     "byRarityLabel": "{{label}}. Afficher par rareté"
+  },
+  "link": {
+    "button": "Tacticus Planner Link",
+    "title": "Tacticus Planner Link",
+    "description": "Synchronise la progression que l'API Tacticus ne partage pas, directement depuis le jeu sur ce PC.",
+    "what": "La synchronisation lit les étoiles d'Incursion, les médailles et victoires éclair de campagne et les positions d'Onslaught dans le fichier du jeu sur ce PC, et remplace ce que tu as saisi à la main.",
+    "lastSync": "Dernière synchronisation {{when}}.",
+    "sync": "Synchroniser",
+    "upload": "Envoyer un fichier",
+    "cancel": "Annuler",
+    "syncAnyway": "Synchroniser quand même",
+    "source": "Depuis ton fichier de jeu, {{when}}",
+    "notRunning": {
+      "title": "Tacticus Planner Link ne tourne pas sur ce PC.",
+      "download": "Télécharger Tacticus Planner Link",
+      "reallow": "Si tu as bloqué l'accès au réseau local pour ce site, autorise-le dans les paramètres du site à côté de la barre d'adresse, puis réessaie.",
+      "upload": "Ou envoie user_progression.json depuis %USERPROFILE%\\AppData\\LocalLow\\Snowprint\\Warhammer 40,000_ Tacticus."
+    },
+    "noGameFile": "Tacticus Planner Link tourne mais ne trouve pas le fichier de progression du jeu. Lance Tacticus une fois sur ce PC, puis réessaie.",
+    "badFile": "Ce n'est pas un fichier de progression Tacticus. Choisis user_progression.json dans le dossier du jeu.",
+    "failed": "La synchronisation a échoué. Réessaie.",
+    "otherAccount": "Ce fichier appartient à {{fileName}}, mais ton planificateur est synchronisé avec {{syncedName}}. Synchroniser quand même ?",
+    "sections": {
+      "incursion": "Incursion",
+      "campaigns": "Campagnes",
+      "onslaught": "Onslaught"
+    },
+    "outcome": {
+      "updated_one": "Mis à jour ({{count}} entrée)",
+      "updated_other": "Mis à jour ({{count}} entrées)",
+      "unchanged": "Aucun changement depuis la dernière synchronisation",
+      "olderThanLastSync": "Ignoré : ce fichier est plus ancien que la dernière synchronisation",
+      "formatChanged": "Illisible après une mise à jour du jeu",
+      "absent": "Absent du fichier pour le moment"
+    }
   }
 }
