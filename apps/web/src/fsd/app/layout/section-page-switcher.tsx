@@ -13,7 +13,7 @@ import {
 import { cn } from "@workspace/ui/lib/utils"
 
 import { findActiveChild } from "./find-active-child"
-import { NavChildIcon, NavItemIcon } from "./nav-child-icon"
+import { NavChildIcon } from "./nav-child-icon"
 import { groupNavChildren } from "./nav-groups"
 import { NavLiveDot } from "./nav-live-dot"
 import { subItemLabel } from "./nav-items"
@@ -66,7 +66,8 @@ export function SectionPageSwitcher({
         className="-mx-1 flex items-center gap-1 rounded-md px-1 py-0.5 outline-hidden hover:bg-accent/25 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:bg-accent/25 data-[state=open]:text-foreground"
         data-testid="section-page-switcher"
       >
-        <NavItemIcon className="size-icon-sm" item={item} />
+        {/* The rail's own glyph, not the section's game art, so the path matches the rail. */}
+        <item.icon aria-hidden="true" className="size-icon-sm" />
         {label}
         <ChevronDown aria-hidden="true" className="size-icon-sm" />
       </DropdownMenuTrigger>
