@@ -269,7 +269,7 @@
     "title": "Drops for your goals",
     "empty": "Your goals need none of this quest's drops.",
     "have": "{{have}} / {{need}}",
-    "battles": "Battles",
+    "battles": "Battles and goals",
     "showAll": "Show all {{count}}",
     "showFewer": "Show fewer",
     "goals_one": "{{formatted}} goal",

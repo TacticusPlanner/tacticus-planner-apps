@@ -269,7 +269,7 @@
     "title": "Butin pour vos objectifs",
     "empty": "Vos objectifs n'ont besoin d'aucun butin de cette quête.",
     "have": "{{have}} / {{need}}",
-    "battles": "Batailles",
+    "battles": "Batailles et objectifs",
     "showAll": "Tout afficher ({{count}})",
     "showFewer": "Afficher moins",
     "goals_one": "{{formatted}} objectif",

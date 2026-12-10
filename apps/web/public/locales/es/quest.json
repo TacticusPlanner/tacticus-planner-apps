@@ -269,7 +269,7 @@
     "title": "Botín para tus objetivos",
     "empty": "Tus objetivos no necesitan ningún botín de esta misión.",
     "have": "{{have}} / {{need}}",
-    "battles": "Batallas",
+    "battles": "Batallas y objetivos",
     "showAll": "Mostrar los {{count}}",
     "showFewer": "Mostrar menos",
     "goals_one": "{{formatted}} objetivo",

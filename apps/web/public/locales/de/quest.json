@@ -269,7 +269,7 @@
     "title": "Beute für deine Ziele",
     "empty": "Deine Ziele brauchen keine Beute dieser Quest.",
     "have": "{{have}} / {{need}}",
-    "battles": "Schlachten",
+    "battles": "Schlachten und Ziele",
     "showAll": "Alle {{count}} anzeigen",
     "showFewer": "Weniger anzeigen",
     "goals_one": "{{formatted}} Ziel",

@@ -16,10 +16,10 @@ import { QuestGoalsChip } from "./quest-goals-chip"
 const DROPS_SHOWN = 5
 
 /**
- * The quest's drops your goals still need, one row each: the material and an "N goals" chip (the
- * goals in a popover), a chip
- * per battle that drops it with its odds (opening that battle on press), and have / need. The first
- * five show; "Show all" opens the rest. On a phone the chips wrap under the material.
+ * The quest's drops your goals still need, one row each: the material, a chip per battle that drops
+ * it with its odds (opening that battle on press) followed by an "N goals" chip (the goals in a
+ * popover), and have / need. The first five show; "Show all" opens the rest. On a phone the chips
+ * share one line under the material (feedback round 4).
  */
 export function QuestGoalDrops({
   drops,
@@ -76,9 +76,8 @@ export function QuestGoalDrops({
                   id={drop.upgradeId}
                   rarity={upgrade?.rarity}
                 />
-                <span className="flex min-w-0 flex-1 items-center gap-2">
-                  <span className="truncate text-sm font-medium">{name}</span>
-                  <QuestGoalsChip goals={drop.goals} name={name} />
+                <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                  {name}
                 </span>
                 <ul
                   aria-label={t("quest:goalDrops.battles")}
@@ -103,6 +102,9 @@ export function QuestGoalDrops({
                       </Pressable>
                     </li>
                   ))}
+                  <li>
+                    <QuestGoalsChip goals={drop.goals} name={name} />
+                  </li>
                 </ul>
                 <span
                   className="w-14 shrink-0 text-right text-sm font-semibold tabular-nums"
