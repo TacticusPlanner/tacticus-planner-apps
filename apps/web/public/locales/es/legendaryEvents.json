@@ -545,7 +545,6 @@
       "nameTooLong": "Usa como máximo {{max}} caracteres.",
       "defaultName": "Equipo {{number}}",
       "members": "Miembros",
-      "coverage": "Objetivos cubiertos",
       "depth": "Profundidad para la ronda {{run}}",
       "save": "Guardar equipo",
       "needsMembers": "Un equipo necesita al menos {{min}} personajes",
@@ -553,13 +552,11 @@
       "notSaved": "Tu plan se ha recargado, así que este equipo no se guardó. Revísalo y vuelve a guardarlo.",
       "cancel": "Cancelar",
       "saveAndAddAnother": "Guardar y añadir otro",
-      "footer": {
-        "summary": "Resumen del equipo",
-        "noCoverage": "Ningún objetivo cubierto",
-        "depth": "Profundidad {{depth}}",
-        "depthEstimated": "Profundidad ~{{depth}} · estimada",
-        "depthUnset": "Profundidad sin definir"
-      }
+      "team": "Equipo",
+      "addReserve": "Añadir reserva",
+      "depthLabel": "Profundidad",
+      "estimate": "estimación",
+      "stopPickingReserve": "Dejar de elegir reserva"
     },
     "picker": {
       "count": "{{members}}/5",
@@ -570,23 +567,20 @@
       "locked": "Bloqueada",
       "add": "Añadir a {{name}}",
       "remove": "Quitar a {{name}}",
-      "setReserve": "Poner a {{name}} como reserva",
       "unsetReserve": "Quitar a {{name}} como reserva",
       "full": "Un equipo tiene como máximo cinco miembros. Quita uno para añadir otro.",
-      "points": "Quedan {{points}} pts",
       "objectives": "Ordenar por objetivo",
       "objectiveChip_one": "{{objective}}: {{count}} unidad lo cumple",
       "objectiveChip_other": "{{objective}}: {{count}} unidades lo cumplen",
       "doesNotSatisfy": "No cumple: {{objectives}}",
-      "notMatchingDivider": "No cumplen los objetivos elegidos",
+      "notMatchingDivider": "Otras unidades",
       "sort": "Ordenar",
       "sortPointsLeft": "Puntos restantes",
       "sortPower": "Poder",
-      "estimating": "Estimando…",
-      "pointsScope": "Puntos restantes en todo el carril, todas las batallas",
       "tier": "Nivel {{tier}}",
       "options": "Opciones",
-      "clears": "Supera ~{{depth}}"
+      "matchingDivider": "Cumple {{objectives}}",
+      "pickReserve": "Toca una unidad para hacerla reserva."
     },
     "toasts": {
       "reloaded": "Tu plan cambió en otro dispositivo y se ha recargado. Inténtalo de nuevo.",

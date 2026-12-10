@@ -40,8 +40,10 @@ function Harness({
   estimates,
   units = teamUnitList,
   initialMembers = [],
+  pickingReserve = false,
 }: {
   initialMembers?: string[]
+  pickingReserve?: boolean
   roster?: { unitId: string }[]
   units?: typeof teamUnitList
   goalsPreview?: PickerGoalsPreview
@@ -68,6 +70,7 @@ function Harness({
         setDraft((current) => toggleReserve(current, unitId, context))
       }
       onlyUnlockedDefault={false}
+      pickingReserve={pickingReserve}
       reserveUnitId={draft.reserveUnitId}
       roster={roster as never}
       units={units}
@@ -94,30 +97,41 @@ describe("TeamUnitPicker", () => {
     i18n = await createTestI18n("en")
   })
 
-  it("lists only the lane's allowed units with their points left", () => {
+  it("lists only the lane's allowed units as checkbox rows (create team B)", () => {
     render(<Harness />, { wrapper: i18nWrapper(i18n) })
     const ids = screen
       .getAllByTestId("team-picker-tile")
       .map((element) => element.dataset.unit)
     expect(ids).not.toContain(teamUnits.x.id)
     expect(ids).toHaveLength(6)
-    // A, no progress: (30 + 20 + 25 + 15) × 18 battles.
-    expect(
-      within(tile(teamUnits.a.id)).getByTestId("team-picker-points")
-    ).toHaveTextContent("1,620 pts left")
+    const row = within(tile(teamUnits.a.id)).getByTestId("team-picker-toggle")
+    expect(row).toHaveAttribute("role", "checkbox")
+    expect(row).toHaveAttribute("aria-checked", "false")
+    tap(teamUnits.a.id)
+    expect(row).toHaveAttribute("aria-checked", "true")
+    expect(tile(teamUnits.a.id)).toHaveAttribute("data-selected", "true")
   })
 
-  it("sets a reserve through the tile's secondary action, apart from the members", () => {
-    render(<Harness />, { wrapper: i18nWrapper(i18n) })
-    tap(teamUnits.a.id)
-    fireEvent.click(
-      within(tile(teamUnits.r.id)).getByTestId("team-picker-reserve")
+  it("sets the reserve with a tap while the editor picks one, apart from the members", () => {
+    const { rerender } = render(<Harness initialMembers={[teamUnits.a.id]} />, {
+      wrapper: i18nWrapper(i18n),
+    })
+    expect(
+      screen.queryByTestId("team-picker-reserve-hint")
+    ).not.toBeInTheDocument()
+    rerender(<Harness initialMembers={[teamUnits.a.id]} pickingReserve />)
+    expect(screen.getByTestId("team-picker-reserve-hint")).toHaveTextContent(
+      "Tap a unit to make it the reserve."
     )
+    tap(teamUnits.r.id)
 
     expect(tile(teamUnits.a.id)).toHaveAttribute("data-selected", "true")
     expect(tile(teamUnits.a.id)).not.toHaveAttribute("data-reserve")
     expect(tile(teamUnits.r.id)).toHaveAttribute("data-reserve", "true")
     expect(tile(teamUnits.r.id)).not.toHaveAttribute("data-selected")
+    expect(
+      within(tile(teamUnits.r.id)).getByTestId("team-picker-toggle")
+    ).toHaveAttribute("aria-checked", "true")
   })
 
   it("lists a member the lane no longer allows above the grid, with a remove button", () => {
@@ -189,8 +203,11 @@ describe("TeamUnitPicker", () => {
     expect(tile(teamUnits.b.id)).not.toHaveAttribute("data-locked")
     expect(tile(teamUnits.b.id)).toHaveAttribute("data-preview", "true")
     expect(
-      within(tile(teamUnits.b.id)).getByTestId("team-picker-unit-state")
-    ).toHaveTextContent("~2")
+      within(tile(teamUnits.b.id)).getByTestId("team-picker-preview-marker")
+    ).toBeInTheDocument()
+    expect(
+      within(tile(teamUnits.b.id)).getByTestId("event-board-unit")
+    ).toHaveAttribute("data-rank", "Stone1")
     expect(
       within(tile(teamUnits.b.id)).getByRole("img", { name: "Goals: Unlock" })
     ).toBeInTheDocument()
@@ -199,12 +216,12 @@ describe("TeamUnitPicker", () => {
     expect(onToggle).toHaveBeenCalledWith(false)
     expect(tile(teamUnits.b.id)).toHaveAttribute("data-locked", "true")
     expect(
-      within(tile(teamUnits.b.id)).queryByTestId("team-picker-unit-state")
-    ).not.toBeInTheDocument()
+      within(tile(teamUnits.b.id)).getByTestId("event-board-unit")
+    ).toHaveAttribute("data-owned", "false")
     // The synced roster's owned unit keeps its rarity and rank, with no preview marker.
     expect(
-      within(tile(teamUnits.a.id)).getByTestId("team-picker-unit-state")
-    ).toBeInTheDocument()
+      within(tile(teamUnits.a.id)).getByTestId("event-board-unit")
+    ).toHaveAttribute("data-rank", "Gold1")
     expect(
       screen.queryByTestId("team-picker-preview-marker")
     ).not.toBeInTheDocument()
@@ -218,32 +235,20 @@ describe("TeamUnitPicker", () => {
     const listed = () =>
       screen.getAllByTestId("team-picker-tile").map((el) => el.dataset.unit)
 
-    it("shows an owned unit's rarity, rank and estimated clears without Goals Preview", async () => {
+    it("shows an owned unit as the board's tile, without estimated clears (feedback Dec 10)", async () => {
       render(
         <Harness estimates={withPower} roster={[owned(teamUnits.a.id)]} />,
         { wrapper: i18nWrapper(i18n) }
       )
       await screen.findByText("Beth")
-      const state = within(tile(teamUnits.a.id)).getByTestId(
-        "team-picker-unit-state"
-      )
-      expect(state).toHaveTextContent("~9")
+      const chip = within(tile(teamUnits.a.id)).getByTestId("event-board-unit")
+      expect(chip).toHaveAttribute("data-layout", "pick")
+      expect(chip).toHaveAttribute("data-owned", "true")
+      expect(chip).toHaveAttribute("data-rank", "Gold1")
+      expect(tile(teamUnits.a.id)).not.toHaveTextContent("~9")
       expect(
-        within(tile(teamUnits.b.id)).queryByTestId("team-picker-unit-state")
-      ).not.toBeInTheDocument()
-      expect(
-        within(tile(teamUnits.a.id)).getByTestId("team-picker-points")
-      ).toHaveTextContent("pts left")
-    })
-
-    it("shows a placeholder dash while estimates load", async () => {
-      render(<Harness estimates="pending" roster={[owned(teamUnits.a.id)]} />, {
-        wrapper: i18nWrapper(i18n),
-      })
-      await screen.findByText("Beth")
-      expect(
-        within(tile(teamUnits.a.id)).getByTestId("team-picker-clears")
-      ).toHaveTextContent("–")
+        within(tile(teamUnits.b.id)).getByTestId("event-board-unit")
+      ).toHaveAttribute("data-owned", "false")
     })
 
     it("orders by power by default, and by points left on request", async () => {
@@ -356,14 +361,20 @@ describe("TeamUnitPicker", () => {
         within(tile(teamUnits.r.id)).getByTestId("team-picker-toggle")
       ).toHaveAccessibleDescription("Does not satisfy Melee")
       expect(tile(teamUnits.a.id)).not.toHaveAttribute("data-dimmed")
-      // A divider separates the matching units from the others.
+      // Dividers name the matching units and separate the others.
+      const meets = screen.getByTestId("team-picker-matching-divider")
+      expect(meets).toHaveTextContent("Meets Melee")
+      expect(meets.nextElementSibling).toBe(tile(teamUnits.a.id))
       const divider = screen.getByTestId("team-picker-not-matching-divider")
-      expect(divider).toHaveTextContent("Not matching the selected objectives")
+      expect(divider).toHaveTextContent("Other units")
       expect(divider.previousElementSibling).toBe(tile(teamUnits.b.id))
       expect(divider.nextElementSibling).toBe(tile(teamUnits.r.id))
       fireEvent.click(chip("Melee"))
       expect(
         screen.queryByTestId("team-picker-not-matching-divider")
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByTestId("team-picker-matching-divider")
       ).not.toBeInTheDocument()
     })
 
@@ -387,7 +398,7 @@ describe("TeamUnitPicker", () => {
     })
   })
 
-  describe("tier and support markers (spec: picker tiles mark tier and support traits)", () => {
+  describe("tier and support markers (spec: picker rows mark tier and support traits)", () => {
     const withTrait = (id: string, ...traits: string[]) =>
       ({
         ...teamUnitList.find((unit) => unit.id === id)!,
@@ -411,35 +422,30 @@ describe("TeamUnitPicker", () => {
     }
     const markers = (unitId: string) =>
       within(tile(unitId)).queryByTestId("team-picker-markers")
+    // The chip names its support traits (its trait icons need the trait catalog).
+    const chip = (unitId: string) =>
+      within(tile(unitId)).getByTestId("event-board-unit")
 
-    it("stacks the tier badge over the healer icon", () => {
+    it("marks the tier beside the row, the healer on the unit as the board does", () => {
       render(<Harness estimates={estimates} units={units} />, {
         wrapper: i18nWrapper(i18n),
       })
-      const column = markers(teamUnits.a.id)!
-      const tier = within(column).getByTestId("team-picker-tier")
+      const tier = within(markers(teamUnits.a.id)!).getByTestId(
+        "team-picker-tier"
+      )
       expect(tier).toHaveAttribute("data-tier", "S")
       expect(tier).toHaveTextContent("Tier S")
-      const trait = within(column).getByTestId("team-picker-trait")
-      expect(trait).toHaveAttribute("data-trait", "Healer")
-      expect(
-        Boolean(
-          tier.compareDocumentPosition(trait) & Node.DOCUMENT_POSITION_FOLLOWING
-        )
-      ).toBe(true)
+      expect(chip(teamUnits.a.id)).toHaveAccessibleName(/Healer/)
     })
 
     it("shows only the trait for an untiered mechanic, and nothing for a plain unit", () => {
       render(<Harness estimates={estimates} units={units} />, {
         wrapper: i18nWrapper(i18n),
       })
-      const column = markers(teamUnits.e.id)!
-      expect(within(column).queryByTestId("team-picker-tier")).toBeNull()
-      expect(within(column).getByTestId("team-picker-trait")).toHaveAttribute(
-        "data-trait",
-        "Mechanic"
-      )
+      expect(markers(teamUnits.e.id)).toBeNull()
+      expect(chip(teamUnits.e.id)).toHaveAccessibleName(/Mechanic/)
       expect(markers(teamUnits.c.id)).toBeNull()
+      expect(chip(teamUnits.c.id)).not.toHaveAccessibleName(/Healer|Mechanic/)
     })
 
     it("marks a locked unit too", async () => {
@@ -453,21 +459,15 @@ describe("TeamUnitPicker", () => {
       )
       await screen.findByText("Beth")
       expect(tile(teamUnits.d.id)).toHaveAttribute("data-locked", "true")
-      const column = markers(teamUnits.d.id)!
-      expect(within(column).getByTestId("team-picker-tier")).toHaveAttribute(
-        "data-tier",
-        "A"
-      )
       expect(
-        within(column).getByTestId("team-picker-trait")
-      ).toBeInTheDocument()
+        within(markers(teamUnits.d.id)!).getByTestId("team-picker-tier")
+      ).toHaveAttribute("data-tier", "A")
+      expect(chip(teamUnits.d.id)).toHaveAccessibleName(/Healer/)
     })
 
     it("shows no tier badge without estimates", () => {
       render(<Harness units={units} />, { wrapper: i18nWrapper(i18n) })
-      expect(
-        within(markers(teamUnits.a.id)!).queryByTestId("team-picker-tier")
-      ).toBeNull()
+      expect(markers(teamUnits.a.id)).toBeNull()
     })
   })
 })

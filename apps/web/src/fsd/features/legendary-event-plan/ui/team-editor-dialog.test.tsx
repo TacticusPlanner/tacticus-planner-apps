@@ -96,12 +96,20 @@ const tap = (unitId: string) => {
     .find((element) => element.dataset.unit === unitId)!
   fireEvent.click(within(tile).getByTestId("team-picker-toggle"))
 }
-/** The covered objectives' labels, as the footer lists them. */
-const chips = () =>
-  screen
-    .queryAllByTestId("team-editor-summary-objective-label")
-    .map((label) => label.textContent)
 const nameInput = () => screen.getByTestId("team-editor-name")
+/** The covered objectives' labels, as the default name lists them after the lane. */
+const chips = () => {
+  const parts = nameInput().getAttribute("placeholder")!.split(" · ").slice(1)
+  return parts[0]?.startsWith("Team ") ? [] : parts
+}
+/** Picks `unitId` as the reserve: "Add a reserve" (tray or panel), then its row. */
+const addReserve = (unitId: string) => {
+  fireEvent.click(
+    screen.queryByTestId("team-editor-tray-add-reserve") ??
+      screen.getByTestId("team-editor-panel-add-reserve")
+  )
+  tap(unitId)
+}
 /** The member tiles' units, in grid order. */
 const memberTiles = () =>
   screen
@@ -259,13 +267,12 @@ describe("TeamEditorDialog", () => {
       renderEditor()
       tap(teamUnits.a.id)
       tap(teamUnits.b.id)
-      fireEvent.click(
-        within(
-          screen
-            .getAllByTestId("team-picker-tile")
-            .find((element) => element.dataset.unit === teamUnits.c.id)!
-        ).getByTestId("team-picker-reserve")
-      )
+      addReserve(teamUnits.c.id)
+      expect(
+        screen
+          .getAllByTestId("team-picker-tile")
+          .find((element) => element.dataset.unit === teamUnits.c.id)
+      ).toHaveAttribute("data-reserve", "true")
       expect(count()).toHaveTextContent("2/5 · at least 3")
       expect(message()).toHaveTextContent("A team needs at least 3 characters")
       expect(save()).toBeDisabled()
@@ -307,27 +314,62 @@ describe("TeamEditorDialog", () => {
     })
   })
 
-  it("shows Name, then Clear depth, then the picker, with the member count in the summary only", () => {
+  it("on desktop, shows the picker with the team panel at its right: Name, the team, Clear depth (create team B)", () => {
     renderEditor()
-    const name = nameInput()
-    const depth = screen.getByTestId("team-editor-depth")
+    const panel = screen.getByTestId("team-editor-panel")
     const picker = screen.getByTestId("team-unit-picker")
     const follows = (a: Element, b: Element) =>
       Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
-    expect(follows(name, depth)).toBe(true)
-    expect(follows(depth, picker)).toBe(true)
-    // One count, in the footer summary beside Save (audit 3 D6).
-    const counts = screen.getAllByTestId("team-picker-count")
-    expect(counts).toHaveLength(1)
-    expect(follows(picker, counts[0]!)).toBe(true)
+    expect(follows(picker, panel)).toBe(true)
+    const name = within(panel).getByTestId("team-editor-name")
+    const team = within(panel).getByTestId("team-editor-panel-team")
+    const depth = within(panel).getByTestId("team-editor-depth")
+    expect(follows(name, team)).toBe(true)
+    expect(follows(team, depth)).toBe(true)
+    // One count, in the panel.
+    expect(screen.getAllByTestId("team-picker-count")).toHaveLength(1)
+    expect(within(team).getByTestId("team-picker-count")).toBeInTheDocument()
+
+    tap(teamUnits.a.id)
+    const rows = within(team).getAllByTestId("team-editor-panel-member")
+    expect(rows.map((row) => row.dataset.unit)).toEqual([teamUnits.a.id])
+    fireEvent.click(within(rows[0]!).getByRole("button", { name: /^Remove/ }))
+    expect(
+      within(team).queryAllByTestId("team-editor-panel-member")
+    ).toHaveLength(0)
   })
 
-  describe("objectives already cleared (spec: cleared through the depth are marked)", () => {
-    // No Resilient (catalog index 2, objective id 3) cleared in battles 1 and 2.
+  it("on desktop, picks a reserve from the list and lists it under the members", () => {
+    renderEditor()
+    tap(teamUnits.a.id)
+    const add = screen.getByTestId("team-editor-panel-add-reserve")
+    fireEvent.click(add)
+    expect(add).toHaveAttribute("data-picking", "true")
+    expect(add).toHaveTextContent("Stop picking a reserve")
+    expect(screen.getByTestId("team-picker-reserve-hint")).toBeInTheDocument()
+    tap(teamUnits.b.id)
+    // Picking ends with the pick.
+    expect(
+      screen.queryByTestId("team-picker-reserve-hint")
+    ).not.toBeInTheDocument()
+    const rows = screen.getAllByTestId("team-editor-panel-member")
+    expect(rows.map((row) => row.dataset.unit)).toEqual([
+      teamUnits.a.id,
+      teamUnits.b.id,
+    ])
+    expect(rows[1]).toHaveAttribute("data-reserve", "true")
+    expect(
+      screen.queryByTestId("team-editor-panel-add-reserve")
+    ).not.toBeInTheDocument()
+  })
+
+  describe("on a phone (create team B)", () => {
+    beforeEach(() => setViewportWidth(390))
+    // No Resilient, Melee and Min 5 hits cleared in battles 1 and 2.
     const model = buildLanePointsModel(teamLane)
     const progress = buildSyncedLaneProgress(model, {
       encounters: [0, 1].map(() => ({
-        objectivesCleared: [3],
+        objectivesCleared: [1, 2, 3],
         highScore: 0,
         encounterPoints: 0,
       })),
@@ -343,29 +385,76 @@ describe("TeamEditorDialog", () => {
       shortfallToNextPct: 0,
       calibrated: true,
     })
-    const noResilient = () =>
-      screen
-        .getAllByTestId("team-editor-summary-objective")
-        .find((chip) => chip.textContent.includes("No Resilient"))!
+    const tray = () => screen.getByTestId("team-editor-tray")
+    const pill = () => screen.getByTestId("team-editor-depth-pill")
 
-    it("marks No Resilient at the estimated depth 1 and drops the mark at depth 3", () => {
-      renderEditor({ estimateTeam, progress })
+    it("keeps the tray (portraits, reserve slot, count, depth pill) in the footer, outside the body", () => {
+      renderEditor()
+      const body = screen
+        .getByTestId("team-editor")
+        .querySelector('[data-slot="responsive-dialog-body"]')!
+      expect(body).not.toContainElement(tray())
+      expect(body).toContainElement(nameInput())
+      expect(within(tray()).getByTestId("team-picker-count")).toHaveTextContent(
+        /^0\/5$/
+      )
+      expect(screen.getAllByTestId("team-picker-count")).toHaveLength(1)
+      expect(pill()).toHaveTextContent("No depth")
+
       tap(teamUnits.a.id)
-      expect(noResilient()).toHaveAttribute("data-cleared", "true")
+      tap(teamUnits.b.id)
+      const members = within(tray()).getAllByTestId("team-editor-tray-member")
+      expect(members.map((member) => member.dataset.unit)).toEqual([
+        teamUnits.a.id,
+        teamUnits.b.id,
+      ])
+      // A tap on a portrait removes that member.
+      fireEvent.click(members[0]!)
       expect(
-        within(noResilient()).getByText("Already cleared through battle 1")
-      ).toHaveClass("sr-only")
-
-      const depthField = screen.getByTestId("team-editor-depth")
-      fireEvent.click(within(depthField).getByTestId("number-stepper-increase"))
-      fireEvent.click(within(depthField).getByTestId("number-stepper-increase"))
-      expect(noResilient()).not.toHaveAttribute("data-cleared")
+        within(tray())
+          .getAllByTestId("team-editor-tray-member")
+          .map((member) => member.dataset.unit)
+      ).toEqual([teamUnits.b.id])
     })
 
-    it("marks nothing without progress", () => {
-      renderEditor({ estimateTeam })
+    it("sets the reserve from the dashed slot, and removes it with a tap", () => {
+      renderEditor()
       tap(teamUnits.a.id)
-      expect(noResilient()).not.toHaveAttribute("data-cleared")
+      addReserve(teamUnits.b.id)
+      const reserve = within(tray()).getByTestId("team-editor-tray-reserve")
+      expect(reserve).toHaveAttribute("data-unit", teamUnits.b.id)
+      fireEvent.click(reserve)
+      expect(
+        within(tray()).getByTestId("team-editor-tray-add-reserve")
+      ).toBeInTheDocument()
+    })
+
+    it("starts the depth pill after the battles already cleared, marked estimate", () => {
+      renderEditor({ estimateTeam, progress })
+      for (const unit of [teamUnits.a, teamUnits.b, teamUnits.c, teamUnits.d])
+        tap(unit.id)
+      // Four members: estimated to 4; battles 1-2 cleared for Melee and Min 5 hits.
+      expect(pill()).toHaveTextContent("3–4")
+      expect(pill()).toHaveTextContent("estimate")
+      expect(pill()).toHaveAttribute("data-estimated", "true")
+    })
+
+    it("opens the depth editor over the create sheet and keeps a stepped depth", async () => {
+      const { onSubmit } = renderEditor({ estimateTeam })
+      for (const unit of [teamUnits.a, teamUnits.b, teamUnits.c]) tap(unit.id)
+      fireEvent.click(pill())
+      const stepper = await screen.findByTestId("team-editor-depth-stepper")
+      fireEvent.click(within(stepper).getByTestId("number-stepper-increase"))
+      fireEvent.click(screen.getByTestId("team-editor-depth-done"))
+      expect(pill()).toHaveTextContent("1–4")
+      expect(pill()).not.toHaveAttribute("data-estimated")
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("team-editor-save"))
+      })
+      expect(onSubmit).toHaveBeenLastCalledWith(
+        expect.objectContaining({ expectedBattleClears: 4 }),
+        expect.anything()
+      )
     })
   })
 
@@ -447,35 +536,9 @@ describe("TeamEditorDialog", () => {
     })
   })
 
-  describe("footer summary (spec: the editor keeps its summary and actions in view)", () => {
-    const estimateTeam = (memberUnitIds: readonly string[]): ClearEstimate => ({
-      depth: memberUnitIds.length,
-      sureDepth: memberUnitIds.length,
-      stretchDepth: memberUnitIds.length,
-      battleCount: 18,
-      power: 100_000,
-      balanceFactor: 1,
-      marginAbovePct: 12,
-      shortfallToNextPct: 30,
-      calibrated: true,
-    })
-    const footer = () => screen.getByTestId("team-editor-summary")
-    const footerObjectives = () =>
-      within(footer())
-        .queryAllByTestId("team-editor-summary-objective-label")
-        .map((chip) => chip.textContent)
-
-    it("shows the count, covered objectives, estimated depth and actions for four members", () => {
-      renderEditor({ estimateTeam })
-      for (const unit of [teamUnits.a, teamUnits.b, teamUnits.c, teamUnits.d])
-        tap(unit.id)
-      expect(
-        within(footer()).getByTestId("team-picker-count")
-      ).toHaveTextContent("4/5")
-      expect(footerObjectives()).toEqual(["Melee", "Min 5 hits"])
-      const depth = within(footer()).getByTestId("team-editor-summary-depth")
-      expect(depth).toHaveTextContent("Clear depth ~4 · estimated")
-      expect(depth).toHaveAttribute("data-estimated", "true")
+  describe("footer (spec: the editor keeps its team and actions in view)", () => {
+    it("shows Save and add another, Cancel and Save team for a new team", () => {
+      renderEditor()
       const actions = screen.getByTestId("team-editor-actions")
       expect(
         within(actions)
@@ -484,32 +547,15 @@ describe("TeamEditorDialog", () => {
       ).toEqual(["Save and add another", "Cancel", "Save team"])
     })
 
-    it("says at least 3 below three members and shows a manual depth", () => {
+    it("says at least 3 below three members", () => {
       renderEditor()
       tap(teamUnits.a.id)
-      expect(
-        within(footer()).getByTestId("team-picker-count")
-      ).toHaveTextContent("1/5 · at least 3")
-      expect(
-        within(footer()).getByTestId("team-editor-summary-depth")
-      ).toHaveTextContent("Clear depth not set")
-      fireEvent.click(
-        within(screen.getByTestId("team-editor-depth")).getByTestId(
-          "number-stepper-increase"
-        )
+      expect(screen.getByTestId("team-picker-count")).toHaveTextContent(
+        "1/5 · at least 3"
       )
-      expect(
-        within(footer()).getByTestId("team-editor-summary-depth")
-      ).toHaveTextContent("Clear depth 1")
-    })
-
-    it("sits outside the scrolling body", () => {
-      renderEditor()
-      const body = screen
-        .getByTestId("team-editor")
-        .querySelector('[data-slot="responsive-dialog-body"]')!
-      expect(body).not.toContainElement(footer())
-      expect(body).not.toContainElement(screen.getByTestId("team-editor-save"))
+      expect(screen.getByTestId("team-editor-needs-members")).toHaveTextContent(
+        "A team needs at least 3 characters"
+      )
     })
 
     it("offers only Cancel and Save when editing a team", () => {

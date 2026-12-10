@@ -31,8 +31,9 @@ export function TeamPickerObjectiveChips({
   return (
     <div
       aria-label={t("teams.picker.objectives")}
-      // One sideways-scrolling row on phones, so the unit grid starts higher (audit D1).
-      className="flex gap-1.5 max-md:-mx-1 max-md:overflow-x-auto max-md:px-1 max-md:pb-1 md:flex-wrap"
+      // One row that scrolls sideways when it doesn't fit, on phones and desktop alike, so the unit
+      // list starts higher (audit D1; feedback Dec 10: objectives in one row on desktop too).
+      className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1"
       data-testid="team-picker-objectives"
       role="group"
     >

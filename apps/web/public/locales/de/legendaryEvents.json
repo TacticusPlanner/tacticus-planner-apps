@@ -545,7 +545,6 @@
       "nameTooLong": "Höchstens {{max}} Zeichen.",
       "defaultName": "Team {{number}}",
       "members": "Mitglieder",
-      "coverage": "Abgedeckte Ziele",
       "depth": "Kampftiefe für Durchlauf {{run}}",
       "save": "Team speichern",
       "needsMembers": "Ein Team braucht mindestens {{min}} Charaktere",
@@ -553,13 +552,11 @@
       "notSaved": "Dein Plan wurde neu geladen, daher wurde dieses Team nicht gespeichert. Prüfe es und speichere erneut.",
       "cancel": "Abbrechen",
       "saveAndAddAnother": "Speichern und weiteres anlegen",
-      "footer": {
-        "summary": "Team-Übersicht",
-        "noCoverage": "Kein Ziel abgedeckt",
-        "depth": "Kampftiefe {{depth}}",
-        "depthEstimated": "Kampftiefe ~{{depth}} · geschätzt",
-        "depthUnset": "Kampftiefe nicht gesetzt"
-      }
+      "team": "Team",
+      "addReserve": "Reserve hinzufügen",
+      "depthLabel": "Kampftiefe",
+      "estimate": "Schätzung",
+      "stopPickingReserve": "Reserve-Auswahl beenden"
     },
     "picker": {
       "count": "{{members}}/5",
@@ -570,23 +567,20 @@
       "locked": "Gesperrt",
       "add": "{{name}} hinzufügen",
       "remove": "{{name}} entfernen",
-      "setReserve": "{{name}} als Reserve festlegen",
       "unsetReserve": "{{name}} als Reserve entfernen",
       "full": "Ein Team hat höchstens fünf Mitglieder. Entferne eines, um ein anderes hinzuzufügen.",
-      "points": "Noch {{points}} Pkt.",
       "objectives": "Nach Ziel ordnen",
       "objectiveChip_one": "{{objective}}: {{count}} Einheit erfüllt es",
       "objectiveChip_other": "{{objective}}: {{count}} Einheiten erfüllen es",
       "doesNotSatisfy": "Erfüllt nicht: {{objectives}}",
-      "notMatchingDivider": "Erfüllt die gewählten Ziele nicht",
+      "notMatchingDivider": "Weitere Einheiten",
       "sort": "Sortieren",
       "sortPointsLeft": "Verbleibende Punkte",
       "sortPower": "Stärke",
-      "estimating": "Wird geschätzt…",
-      "pointsScope": "Verbleibende Punkte auf der ganzen Bahn, alle Kämpfe",
       "tier": "Tier {{tier}}",
       "options": "Optionen",
-      "clears": "Schafft ~{{depth}}"
+      "matchingDivider": "Erfüllt {{objectives}}",
+      "pickReserve": "Tippe auf eine Einheit, um sie zur Reserve zu machen."
     },
     "toasts": {
       "reloaded": "Dein Plan wurde auf einem anderen Gerät geändert und neu geladen. Versuche es erneut.",

@@ -1,23 +1,12 @@
 import { Fragment, useId, useMemo, useState } from "react"
 import type { Ref } from "react"
 import { useTranslation } from "react-i18next"
-import { ShieldPlus } from "lucide-react"
-import { IconButton } from "@workspace/ui/components/icon-button"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { Input } from "@workspace/ui/components/input"
 import { Switch } from "@workspace/ui/components/switch"
-import { cn } from "@workspace/ui/lib/utils"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@workspace/ui/components/tooltip"
-import { Pressable } from "@workspace/ui/components/pressable"
 
-import { UnitGoalBadge } from "@/entities/goal"
 import {
-  EventUnitChip,
-  ownedUnitChipData,
+  eventUnitChipData,
   unitEffectivePower,
   useObjectiveLabel,
 } from "@/entities/legendary-event"
@@ -50,29 +39,25 @@ import { TeamPickerObjectiveChips } from "./team-picker-objective-chips"
 import { TeamPickerSearchRow } from "./team-picker-search-row"
 import { SelectedChip } from "./team-picker-selected-chip"
 import { TeamPickerSort } from "./team-picker-sort"
-import { TeamPickerTileMarkers } from "./team-picker-tile-markers"
-import { TeamPickerUnitState } from "./team-picker-unit-state"
-import { ListDivider, ObjectiveIcon, SegmentedControl } from "@/shared/ui"
-import { numberFormat } from "@/shared/lib"
+import { TeamPickerRow } from "./team-picker-row"
+import { ListDivider, SegmentedControl } from "@/shared/ui"
 
 /**
- * The editor's unit picker (design D7): the lane's allowed units as tiles (portrait, name, an owned
- * unit's rarity, rank and estimated clears, the objectives each satisfies with the others muted,
- * the points it has left, locked styling), a name search, an "only unlocked" switch and a Points
- * left / Power sort (Power by default) that resets when the editor closes. A tap toggles membership
- * up to five; the editor refuses a sixth and pulses its count badge. A tile's secondary action
- * sets the reserve. Selected members and the reserve are marked on their tiles (a selected unit
- * stays listed whatever the filters say), so a second tap removes them; one the lane no longer
- * allows (no tile) is listed above the grid with a remove button. With Goals Preview
- * available, a switch
- * (starting from the page's value) shows tiles at their goal targets:
- * owned state, rarity, rank, estimated clears and a preview marker. The lane's objectives sit above
- * the grid as multi-select chips, starting from `initialObjectives`, each with how many listed units
- * satisfy it together with the selected ones: units
- * satisfying every selected objective come first, the others follow dimmed below a labelled divider
- * (still selectable, with an accessible "does not satisfy" description); the selection lives as
- * long as the picker, so it resets when the editor closes and survives Save and add another. A tile's top-left corner marks
- * its horde-mode tier and Healer / Mechanic traits.
+ * The editor's unit picker (design D7, create team B from the Dec 10 feedback): a name search with
+ * its options (Units all / unlocked, a Points left / Power sort, Power by default, and Goals
+ * Preview), then the lane's objectives as multi-select chips, then the lane's allowed units as
+ * checkbox rows (`TeamPickerRow`: the unit as the board shows it, following the LE unit tile view,
+ * its goal badge and horde-mode tier). A tap toggles membership up to five; the editor refuses a
+ * sixth and pulses its count. While the editor picks a reserve (`pickingReserve`), a tap sets or
+ * clears the reserve instead. Members and the reserve stay listed whatever the filters say; one
+ * the lane no longer allows (no row) is listed above the list with a remove button. With Goals
+ * Preview on, rows show units at their goal targets with a preview marker.
+ *
+ * Each chip says how many listed units satisfy it together with the selected ones. Units meeting
+ * every selected objective come first under a "Meets …" divider, the others follow dimmed under
+ * "Other units" (still selectable, with an accessible "does not satisfy" description). The chip
+ * selection lives as long as the picker: it resets when the editor closes and survives Save and add
+ * another.
  */
 export function TeamUnitPicker({
   lane,
@@ -89,6 +74,7 @@ export function TeamUnitPicker({
   progress,
   estimates,
   initialObjectives = [],
+  pickingReserve = false,
 }: {
   lane: LegendaryEventLane
   units: readonly LegendaryEventUnit[]
@@ -108,8 +94,10 @@ export function TeamUnitPicker({
   estimates?: PickerEstimates
   /** The objective chips selected when the picker opens (a suggestion's objectives). */
   initialObjectives?: readonly number[]
+  /** The editor is picking a reserve: a row tap sets (or clears) the reserve. */
+  pickingReserve?: boolean
 }) {
-  const { t, i18n } = useTranslation("legendaryEvents")
+  const { t } = useTranslation("legendaryEvents")
   const isMobile = useIsMobile()
   const unitName = useUnitName()
   const searchNamesOf = useUnitSearchNames()
@@ -132,7 +120,6 @@ export function TeamUnitPicker({
       new Map((shownRoster ?? []).map((unit) => [unit.unitId as string, unit])),
     [shownRoster]
   )
-  const number = numberFormat(i18n.language)
   const nameOf = (unit: { id: string }) => unitName("Character", unit.id)
   const powerConfig =
     estimates !== "pending" && estimates?.config?.unitPower
@@ -171,12 +158,6 @@ export function TeamUnitPicker({
       powerConfig,
     ]
   )
-  /** A shown unit's estimated clears: the preview roster's while Goals Preview is on. */
-  const clearsOf = (unitId: string): number | null | "pending" => {
-    if (previewOn) return goalsPreview?.clearsOf?.(unitId) ?? null
-    if (estimates === "pending") return "pending"
-    return estimates?.clearsOf(unitId) ?? null
-  }
   const selected = new Set([
     ...memberUnitIds,
     ...(reserveUnitId ? [reserveUnitId] : []),
@@ -283,7 +264,15 @@ export function TeamUnitPicker({
           ) : null}
         </ul>
       ) : null}
-      {memberUnitIds.length === MAX_TEAM_MEMBERS ? (
+      {pickingReserve ? (
+        <p
+          className="text-sm text-primary"
+          data-testid="team-picker-reserve-hint"
+          role="status"
+        >
+          {t("teams.picker.pickReserve")}
+        </p>
+      ) : memberUnitIds.length === MAX_TEAM_MEMBERS ? (
         <p className="text-sm text-muted-foreground">
           {t("teams.picker.full")}
         </p>
@@ -320,30 +309,33 @@ export function TeamUnitPicker({
           {t("teams.picker.empty")}
         </p>
       ) : (
-        // Two columns below 384px: a picker chip needs ~94px plus the tile padding.
+        // One column of rows on a phone, two on desktop (create team B, feedback Dec 10).
         <ul
-          className="grid grid-cols-2 gap-2 min-[24rem]:grid-cols-3 md:grid-cols-5"
+          className="grid gap-1.5 md:grid-cols-2"
           data-testid="team-picker-grid"
         >
           {shown.map((tile, at) => {
             const id = tile.unit.id
-            const isMember = memberUnitIds.includes(id)
-            const isReserve = reserveUnitId === id
             const name = nameOf(tile.unit)
-            // Rarity, rank and clears for every unit the shown roster holds (spec: picker tiles
-            // show each owned unit's strength); the preview marker stays preview-only.
-            const shownUnit =
-              tile.owned === true ? rosterById.get(id) : undefined
-            const previewed = previewOn && goalsPreview?.previewed.has(id)
-            const clears = shownUnit ? clearsOf(id) : null
-            const lines = goalLines?.(id) ?? []
-            const dimmed = !tile.matches
             const missing = selectedLabels
               .filter((entry) => !tile.satisfied.includes(entry.index))
               .map((entry) => entry.label)
-            const missingId = `${describedByPrefix}-${id}`
             return (
               <Fragment key={id}>
+                {at === 0 && selectedLabels.length > 0 && tile.matches ? (
+                  <li
+                    className="col-span-full"
+                    data-testid="team-picker-matching-divider"
+                  >
+                    <ListDivider
+                      label={t("teams.picker.matchingDivider", {
+                        objectives: selectedLabels
+                          .map((entry) => entry.label)
+                          .join(" · "),
+                      })}
+                    />
+                  </li>
+                ) : null}
                 {at === dividerAt ? (
                   <li
                     className="col-span-full"
@@ -352,132 +344,32 @@ export function TeamUnitPicker({
                     <ListDivider label={t("teams.picker.notMatchingDivider")} />
                   </li>
                 ) : null}
-                <li
-                  className={cn(
-                    "relative flex min-w-0 flex-col items-stretch rounded-xl border bg-card",
-                    isMember &&
-                      "border-primary bg-primary/15 ring-2 ring-primary",
-                    isReserve && "border-dashed border-primary bg-primary/5",
-                    // Fade the whole tile (not a background tint, which reads lighter than
-                    // `bg-card` in dark mode) so not-matching units clearly recede; hover and
-                    // focus bring a tile back so it stays readable while choosing it.
-                    dimmed &&
-                      !isMember &&
-                      !isReserve &&
-                      "opacity-45 transition-opacity focus-within:opacity-100 hover:opacity-100"
+                <TeamPickerRow
+                  // Rarity, rank, levels and Healer / Mechanic as the board shows them, for every
+                  // unit the shown roster holds (synced, or Goals Preview's targets).
+                  chip={eventUnitChipData(
+                    id,
+                    shownRoster ? rosterById : undefined,
+                    tile.unit.traits
                   )}
-                  data-dimmed={dimmed ? "true" : undefined}
-                  data-locked={tile.owned === false ? "true" : undefined}
-                  data-preview={previewed ? "true" : undefined}
-                  data-reserve={isReserve ? "true" : undefined}
-                  data-selected={isMember ? "true" : undefined}
-                  data-testid="team-picker-tile"
-                  data-unit={id}
-                >
-                  {/* Markers and the reserve button get a row of their own above the unit, so
-                      they never cover its portrait or ability levels (LE audit 2, D1). */}
-                  <span className="flex h-7 min-w-0 items-center justify-between gap-1 px-1 pt-1">
-                    <TeamPickerTileMarkers
-                      tier={hordeTiers?.get(id) ?? null}
-                      traits={tile.unit.traits}
-                    />
-                    {/* Both labels say the state ("Add"/"Remove", "Set"/"Unset reserve"), so
-                        neither control also carries aria-pressed. */}
-                    <IconButton
-                      className="ml-auto"
-                      data-testid="team-picker-reserve"
-                      label={t(
-                        isReserve
-                          ? "teams.picker.unsetReserve"
-                          : "teams.picker.setReserve",
-                        { name }
-                      )}
-                      onClick={() => onToggleReserve(id)}
-                      size="icon-xs"
-                      type="button"
-                      variant={isReserve ? "secondary" : "ghost"}
-                    >
-                      <ShieldPlus />
-                    </IconButton>
-                  </span>
-                  <Pressable
-                    aria-label={t(
-                      isMember ? "teams.picker.remove" : "teams.picker.add",
-                      { name }
-                    )}
-                    aria-describedby={dimmed ? missingId : undefined}
-                    className="flex min-w-0 flex-1 flex-col items-center gap-1 p-1 pt-0 text-center md:p-1.5 md:pt-0"
-                    data-testid="team-picker-toggle"
-                    onClick={() => onToggleMember(id)}
-                  >
-                    {dimmed ? (
-                      <span className="sr-only" id={missingId}>
-                        {t("teams.picker.doesNotSatisfy", {
-                          objectives: missing.join(", "),
-                        })}
-                      </span>
-                    ) : null}
-                    <span>
-                      {/* Borderless inside the tile: no card inside a card (audit D2). */}
-                      <EventUnitChip
-                        className="border-transparent"
-                        showName={false}
-                        unit={
-                          shownUnit
-                            ? ownedUnitChipData(id, shownUnit)
-                            : { unitId: id, owned: tile.owned }
-                        }
-                      />
-                    </span>
-                    <span className="flex w-full min-w-0 items-center justify-center gap-0.5">
-                      <span className="truncate text-xs font-medium">
-                        {name}
-                      </span>
-                      {lines.length > 0 ? (
-                        <UnitGoalBadge
-                          className="size-4"
-                          label={t("goalBadge.label")}
-                          lines={lines}
-                          tooltip={false}
-                        />
-                      ) : null}
-                    </span>
-                    {shownUnit ? (
-                      <TeamPickerUnitState
-                        clears={clears}
-                        previewed={Boolean(previewed)}
-                      />
-                    ) : null}
-                    {/* Phones leave the objective icons out of each tile: the dimmed tiles and the
-                        objective chips above already say which units fit, and the grid shows
-                        more units above the footer (LE audit 3, D1). */}
-                    <span className="flex flex-wrap justify-center gap-0.5 max-md:hidden">
-                      {objectives.map((objective) => (
-                        <ObjectiveIcon
-                          className="size-icon-sm"
-                          icon={objectiveLabel(objective).icon}
-                          key={objective.index}
-                          muted={!tile.satisfied.includes(objective.index)}
-                        />
-                      ))}
-                    </span>
-                    <Tooltip>
-                      <TooltipTrigger asChild disableTouchToggle>
-                        <span
-                          className="text-xs text-muted-foreground tabular-nums"
-                          data-testid="team-picker-points"
-                        >
-                          {t("teams.picker.points", {
-                            points: number.format(tile.remainingPoints),
-                          })}
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        {t("teams.picker.pointsScope")}
-                      </TooltipContent>
-                    </Tooltip>
-                  </Pressable>
-                </li>
+                  dimmed={!tile.matches}
+                  goalLines={goalLines?.(id) ?? []}
+                  isMember={memberUnitIds.includes(id)}
+                  isReserve={reserveUnitId === id}
+                  locked={tile.owned === false}
+                  missing={missing}
+                  missingId={`${describedByPrefix}-${id}`}
+                  name={name}
+                  onToggle={() =>
+                    pickingReserve ? onToggleReserve(id) : onToggleMember(id)
+                  }
+                  pickingReserve={pickingReserve}
+                  previewed={Boolean(
+                    previewOn && goalsPreview?.previewed.has(id)
+                  )}
+                  tier={hordeTiers?.get(id) ?? null}
+                  unitId={id}
+                />
               </Fragment>
             )
           })}

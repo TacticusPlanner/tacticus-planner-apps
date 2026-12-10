@@ -85,6 +85,13 @@ const TILE: LayoutLooks = {
   rankSize: "icon-md",
   traits: "ml-1 hidden @[7.5rem]:flex",
 }
+// Pick (the team editor's unit rows, feedback Dec 10): the tile with a `portrait-sm` (40px) portrait,
+// so a row reaches the 48px touch height.
+const PICK: LayoutLooks = {
+  ...TILE,
+  root: "[grid-template-areas:'portrait_rank_name_traits''portrait_rank_abilities_traits'] rounded-sm border-0 px-1 py-0.5",
+  portrait: portraitClassName("portrait-sm"),
+}
 // Card (team card members, five to a row, feedback Dec 9): the portrait with the rarity badge and
 // the rank icon on its bottom corners, the same `icon-sm` size (feedback Dec 10: a rank icon in its
 // own column shrank with a narrow card), then the name and the levels under it, centred; the traits
@@ -107,6 +114,7 @@ function layoutClasses(layout: EventUnitChipLayout): LayoutLooks {
   if (layout.kind === "row") return ROW
   if (layout.kind === "stack") return STACK
   if (layout.kind === "card") return CARD
+  if (layout.kind === "pick") return PICK
   return TILE
 }
 
@@ -146,6 +154,7 @@ export function EventUnitChip({
   action,
   focusable = false,
   card = false,
+  pick = false,
   className,
 }: {
   unit: EventUnitChipData
@@ -159,6 +168,8 @@ export function EventUnitChip({
   focusable?: boolean
   /** A team card member: portrait over name and levels, filling its grid cell. */
   card?: boolean
+  /** A row of the team editor's unit list: the board's tile with a bigger portrait. */
+  pick?: boolean
   className?: string
 }) {
   const { t } = useTranslation([
@@ -190,14 +201,19 @@ export function EventUnitChip({
   const rarity =
     owned && unit.progression ? progressionRarity(unit.progression) : null
   const tinted = owned && view.rankShading && unit.rank !== undefined
-  const layout = eventUnitChipLayout({ fill, showName: nameShown, card })
+  const layout = eventUnitChipLayout({
+    fill,
+    showName: nameShown,
+    card,
+    pick,
+  })
   const looks = layoutClasses(layout)
   const rankShown = owned && unit.rank && view.rank ? unit.rank : null
   // On a card the rank sits on the portrait's corner, when there is a portrait to sit on.
   const rankOnPortrait =
     rankShown && portraitShown && looks.rankOnPortrait ? rankShown : null
   const tone = tinted
-    ? layout.kind === "tile" || layout.kind === "card"
+    ? layout.kind === "tile" || layout.kind === "card" || layout.kind === "pick"
       ? tileRankTone(unit.rank)
       : chipRankTone(unit.rank)
     : undefined
@@ -234,7 +250,9 @@ export function EventUnitChip({
         "grid min-w-0 grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center rounded-md border text-left text-foreground",
         looks.root,
         // A named chip keeps room for a short name; a nameless one (the picker) is as wide as its parts.
-        fill || card ? "w-full" : cn("max-w-40", nameShown && "min-w-24"),
+        fill || card || pick
+          ? "w-full"
+          : cn("max-w-40", nameShown && "min-w-24"),
         locked ? "border-transparent bg-muted/40" : "border-border bg-card",
         className
       )}
@@ -373,7 +391,7 @@ export function EventUnitChip({
   // Only a chip filling a column is a container query's subject: a chip sizing to its content has
   // no width of its own to query, so it picks its layout by the name alone.
   const sized =
-    layout.kind === "tile" ? (
+    layout.kind === "tile" || layout.kind === "pick" ? (
       <span className="@container block w-full min-w-0">{chip}</span>
     ) : (
       chip

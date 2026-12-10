@@ -545,7 +545,6 @@
       "nameTooLong": "{{max}} caractères au maximum.",
       "defaultName": "Équipe {{number}}",
       "members": "Membres",
-      "coverage": "Objectifs couverts",
       "depth": "Profondeur pour la manche {{run}}",
       "save": "Enregistrer l'équipe",
       "needsMembers": "Une équipe a besoin d'au moins {{min}} personnages",
@@ -553,13 +552,11 @@
       "notSaved": "Ton plan a été rechargé, cette équipe n'a donc pas été enregistrée. Vérifie-la et enregistre à nouveau.",
       "cancel": "Annuler",
       "saveAndAddAnother": "Enregistrer et en ajouter une autre",
-      "footer": {
-        "summary": "Résumé de l'équipe",
-        "noCoverage": "Aucun objectif couvert",
-        "depth": "Profondeur {{depth}}",
-        "depthEstimated": "Profondeur ~{{depth}} · estimée",
-        "depthUnset": "Profondeur non définie"
-      }
+      "team": "Équipe",
+      "addReserve": "Ajouter une réserve",
+      "depthLabel": "Profondeur",
+      "estimate": "estimation",
+      "stopPickingReserve": "Arrêter de choisir une réserve"
     },
     "picker": {
       "count": "{{members}}/5",
@@ -570,23 +567,20 @@
       "locked": "Verrouillée",
       "add": "Ajouter {{name}}",
       "remove": "Retirer {{name}}",
-      "setReserve": "Mettre {{name}} en réserve",
       "unsetReserve": "Retirer {{name}} de la réserve",
       "full": "Une équipe compte au plus cinq membres. Retires-en un pour en ajouter un autre.",
-      "points": "{{points}} pts restants",
       "objectives": "Classer par objectif",
       "objectiveChip_one": "{{objective}} : {{count}} unité le remplit",
       "objectiveChip_other": "{{objective}} : {{count}} unités le remplissent",
       "doesNotSatisfy": "Ne remplit pas : {{objectives}}",
-      "notMatchingDivider": "Ne remplissent pas les objectifs choisis",
+      "notMatchingDivider": "Autres unités",
       "sort": "Trier",
       "sortPointsLeft": "Points restants",
       "sortPower": "Puissance",
-      "estimating": "Estimation…",
-      "pointsScope": "Points restants sur toute la voie, tous les combats",
       "tier": "Tier {{tier}}",
       "options": "Options",
-      "clears": "Franchit ~{{depth}}"
+      "matchingDivider": "Remplit {{objectives}}",
+      "pickReserve": "Touchez une unité pour en faire la réserve."
     },
     "toasts": {
       "reloaded": "Ton plan a été modifié sur un autre appareil et a été rechargé. Réessaie.",

@@ -65,10 +65,7 @@ describe("Legendary Events translations", () => {
           resource.teams.editor.saveAndAddAnother,
           en.teams.editor.saveAndAddAnother,
         ],
-        [
-          resource.teams.editor.footer.depthEstimated,
-          en.teams.editor.footer.depthEstimated,
-        ],
+        [resource.teams.editor.addReserve, en.teams.editor.addReserve],
         [
           resource.leaderboardActions.addToTeam,
           en.leaderboardActions.addToTeam,

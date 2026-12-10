@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef, useState } from "react"
 import type { SubmitEvent } from "react"
 import { useTranslation } from "react-i18next"
+import { Pencil } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Spinner } from "@workspace/ui/components/spinner"
@@ -8,8 +9,7 @@ import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import {
   buildLanePointsModel,
-  objectiveClearedThrough,
-  teamEffectiveDepth,
+  teamClearedThrough,
   useObjectiveLabel,
 } from "@/entities/legendary-event"
 import type {
@@ -29,6 +29,7 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "@/shared/ui"
+import { cn } from "@workspace/ui/lib/utils"
 
 import type { TeamDraft } from "../model/plan-patches"
 import {
@@ -46,35 +47,40 @@ import {
 } from "../model/team-editor-draft"
 import {
   clearDepthSummary,
+  draftDepthPill,
   editStartsFromEstimate,
 } from "../model/clear-depth-display"
 import type { PickerEstimates, PickerGoalsPreview } from "../model/team-picker"
 import { depthEstimateContext } from "../model/depth-estimate-context"
 import type { DepthEstimateContext } from "../model/depth-estimate-context"
 import type { PlanMutationOutcome } from "../model/use-legendary-event-plan"
+import { ClearDepthEditor } from "./clear-depth-editor"
 import { ClearDepthField } from "./clear-depth-field"
-import { TeamEditorSummary } from "./team-editor-summary"
+import { TeamEditorPanelMembers, TeamEditorTray } from "./team-editor-tray"
 import { TeamUnitPicker } from "./team-unit-picker"
+import { useUnitName } from "@/shared/unit-name"
 
 /**
- * The team editor (design D3, D7, D8): a dialog on desktop and a bottom sheet on mobile. Opened
- * empty from Add team, with a suggestion's members from Use this team, or prefilled from Edit;
- * mount it with a fresh `key` per opening so the draft starts from the team. The team covers
- * exactly what its members derive (shown in the footer); the depth is the current run's, and mirrors the
- * card: the members' live estimate shows while no manual depth is set. Below three members Save is
- * unavailable and the footer says a team needs three characters. The dialog closes only once
- * the save succeeded — after a conflict or an error the draft stays for another try; after a
- * conflict (the plan was reloaded, this save was not applied) the dialog says so.
+ * The team editor (design D3, D7, D8; create team B from the Dec 10 feedback): a dialog on desktop
+ * and a full-screen sheet on a phone. Opened empty from Create team, with a suggestion's members
+ * from Use this team, or prefilled from Edit; mount it with a fresh `key` per opening so the draft
+ * starts from the team. The team covers exactly what its members derive; the depth is the current
+ * run's, and mirrors the card: the members' live estimate shows while no manual depth is set.
+ * Below three members Save is unavailable and the editor says a team needs three characters. The
+ * dialog closes only once the save succeeded: after a conflict or an error the draft stays for
+ * another try; after a conflict (the plan was reloaded, this save was not applied) it says so.
  *
- * The body reads Name, then a Members row (the count badge, which pulses on a refused sixth
- * member, and the Clear depth field), then the picker; a suggestion's (or the edited team's)
- * objectives start selected as the picker's chips.
+ * On a phone the body reads Name, then the picker (search, objective chips, unit rows); the footer
+ * holds the tray (member portraits, the reserve slot, Team n/5, the clear depth pill, which opens
+ * the depth editor's half-height sheet over this one: an agreed exception) above Cancel and Save
+ * team. On desktop the picker fills the left and a panel on the right holds Name, the team's
+ * rows with the reserve, and the clear depth stepper; Cancel and Save team sit in the footer.
+ * The reserve is picked from the list: "Add a reserve" switches the list's taps to the reserve
+ * until one is picked.
  *
- * The footer stays in view while the body scrolls: the member count, the covered objectives as
- * read-only chips (one already cleared in every battle 1..the draft's depth carries a cleared
- * mark), the depth line and the actions, all read from the same draft as the body. A new team also offers Save and add another (design D3): after a successful save the
- * draft is reset for the next team on the lane while the picker's chips, search, Only unlocked and
- * Goals Preview stay, and focus moves to the search field.
+ * A new team also offers Save and add another (design D3): after a successful save the draft is
+ * reset for the next team on the lane while the picker's chips, search, Units and Goals Preview
+ * stay, and focus moves to the search field.
  */
 export function TeamEditorDialog({
   open,
@@ -178,22 +184,26 @@ export function TeamEditorDialog({
     ? new Set(roster.map((entry) => entry.unitId as string))
     : undefined
   const model = useMemo(() => buildLanePointsModel(lane), [lane])
-  const draftDepth = teamEffectiveDepth(draft.depth, estimate)
   const lockedMemberCount = owned
     ? draft.memberUnitIds.filter((unitId) => !owned.has(unitId)).length
     : 0
-
-  const clearedIndexes =
-    draftDepth === null
-      ? []
-      : checked.filter((index) =>
-          objectiveClearedThrough(model, progress, index, draftDepth)
-        )
+  // The battles the covered objectives already cleared: the depth pill starts after them, as the
+  // team card's does.
+  const cleared = teamClearedThrough(model, progress, checked)
+  const depthSummary = clearDepthSummary(draft.depth, estimate)
+  const [pickingReserve, setPickingReserve] = useState(false)
+  const [depthOpen, setDepthOpen] = useState(false)
+  const unitName = useUnitName()
+  const nameOfUnit = (unitId: string) => unitName("Character", unitId)
 
   const handleToggleMember = (unitId: string) => {
     const result = toggleMember(draft, unitId, context)
     if (result.refused) setPulse((count) => count + 1)
     else setDraft(result.draft)
+  }
+  const handleToggleReserve = (unitId: string) => {
+    setDraft((current) => toggleReserve(current, unitId, context))
+    setPickingReserve(false)
   }
 
   const save = async (addAnother: boolean) => {
@@ -216,6 +226,7 @@ export function TeamEditorDialog({
     if (outcome !== "saved") return
     if (addAnother) {
       setDraft(emptyEditorDraft())
+      setPickingReserve(false)
       searchInputRef.current?.focus()
     } else {
       onOpenChange(false)
@@ -238,6 +249,115 @@ export function TeamEditorDialog({
     >
       {t("teams.editor.saveAndAddAnother")}
     </Button>
+  )
+
+  const nameField = (
+    <div
+      className={cn(
+        "flex flex-col gap-1.5",
+        isMobile && "flex-row flex-wrap items-center gap-x-3"
+      )}
+    >
+      <label className="text-sm font-medium" htmlFor={nameId}>
+        {t("teams.editor.name")}
+      </label>
+      <Input
+        className={isMobile ? "min-w-0 flex-1" : undefined}
+        aria-invalid={nameTooLong || undefined}
+        data-testid="team-editor-name"
+        id={nameId}
+        onChange={(event) =>
+          setDraft((current) => ({
+            ...current,
+            name: event.target.value,
+          }))
+        }
+        placeholder={defaultName}
+        value={draft.name ?? defaultName}
+      />
+      {nameTooLong ? (
+        <p className="basis-full text-sm text-destructive">
+          {t("teams.editor.nameTooLong", { max: TEAM_NAME_MAX_LENGTH })}
+        </p>
+      ) : null}
+    </div>
+  )
+  const slots = {
+    memberUnitIds: draft.memberUnitIds,
+    reserveUnitId: draft.reserveUnitId,
+    nameOf: nameOfUnit,
+    onRemoveMember: handleToggleMember,
+    onRemoveReserve: handleToggleReserve,
+    pickingReserve,
+    onPickReserve: setPickingReserve,
+    pulse,
+    needsMembersId,
+  }
+  const pill = draftDepthPill(depthSummary, cleared)
+  const pillText =
+    pill.kind === "unset"
+      ? t("teams.depthBar.unsetShort")
+      : pill.kind === "none"
+        ? t("teams.depthBar.cannotClearShort")
+        : pill.kind === "done"
+          ? t("teams.depthBar.doneShort")
+          : pill.from === pill.to
+            ? t("teams.depthBar.rangeOne", { battle: pill.to })
+            : t("teams.depthBar.rangeFrom", { from: pill.from, to: pill.to })
+  const pillState =
+    pill.kind === "unset"
+      ? t("teams.depthBar.unset")
+      : pill.kind === "none"
+        ? t("teams.depthBar.cannotClear")
+        : pill.kind === "done"
+          ? t("teams.depthBar.doneLabel", { cleared: pill.cleared })
+          : t("teams.depthBar.rangeLabel", { from: pill.from, to: pill.to })
+  const estimated =
+    (pill.kind === "range" || pill.kind === "none") && pill.estimated
+  const depthPill = (
+    <Button
+      aria-label={`${t("teams.editor.depth", { run })}: ${pillState}${
+        estimated ? `, ${t("estimates.estimated")}` : ""
+      }`}
+      className={cn(
+        "shrink-0 rounded-full tabular-nums",
+        pill.kind === "range"
+          ? "border-transparent bg-(--event-legendary)/20"
+          : "text-muted-foreground"
+      )}
+      data-estimated={estimated ? "true" : undefined}
+      data-testid="team-editor-depth-pill"
+      onClick={() => setDepthOpen(true)}
+      type="button"
+      variant="outline"
+    >
+      {pillText}
+      {estimated ? (
+        <span className="text-xs font-normal text-muted-foreground">
+          {t("teams.editor.estimate")}
+        </span>
+      ) : null}
+      <Pencil aria-hidden="true" />
+    </Button>
+  )
+  const picker = (
+    <TeamUnitPicker
+      estimates={estimates}
+      goalLines={goalLines}
+      goalsPreview={goalsPreview}
+      initialObjectives={initialObjectives ?? team?.objectiveIndexes}
+      lane={lane}
+      memberUnitIds={draft.memberUnitIds}
+      onToggleMember={handleToggleMember}
+      onToggleReserve={handleToggleReserve}
+      onlyUnlockedDefault={onlyUnlockedDefault}
+      pickingReserve={pickingReserve}
+      progress={progress}
+      reserveUnitId={draft.reserveUnitId}
+      roster={roster}
+      searchInputRef={searchInputRef}
+      units={units}
+    />
   )
 
   return (
@@ -267,44 +387,30 @@ export function TeamEditorDialog({
                 })}
           </ResponsiveDialogTitle>
         </ResponsiveDialogHeader>
-        <ResponsiveDialogBody className="gap-5 max-md:gap-3">
-          {/* On a phone the name sits beside its label and the depth row has no Members
-              heading above it, so more unit tiles show above the footer (LE audit 3, D1). */}
-          <div className="flex flex-col gap-1.5 max-md:flex-row max-md:flex-wrap max-md:items-center max-md:gap-x-3">
-            <label className="text-sm font-medium" htmlFor={nameId}>
-              {t("teams.editor.name")}
-            </label>
-            <Input
-              className="max-md:min-w-0 max-md:flex-1"
-              aria-invalid={nameTooLong || undefined}
-              data-testid="team-editor-name"
-              id={nameId}
-              onChange={(event) =>
-                setDraft((current) => ({
-                  ...current,
-                  name: event.target.value,
-                }))
-              }
-              placeholder={defaultName}
-              value={draft.name ?? defaultName}
-            />
-            {nameTooLong ? (
-              <p className="text-sm text-destructive max-md:basis-full">
-                {t("teams.editor.nameTooLong", { max: TEAM_NAME_MAX_LENGTH })}
-              </p>
-            ) : null}
-          </div>
-
-          <section className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-medium max-md:sr-only">
-                {t("teams.editor.members")}
-              </h3>
-              <div className="flex items-start gap-2">
-                <span className="pt-1.5 text-sm text-muted-foreground">
+        {isMobile ? (
+          <ResponsiveDialogBody className="gap-3">
+            {nameField}
+            {picker}
+            {saveAnother}
+          </ResponsiveDialogBody>
+        ) : (
+          // Desktop: the picker on the left, the team on a panel at the right that stays in view
+          // while the list scrolls (create team B desktop, feedback Dec 10).
+          <ResponsiveDialogBody className="flex-row items-start gap-6">
+            <div className="flex min-w-0 flex-1 flex-col gap-3">{picker}</div>
+            <aside
+              aria-label={t("teams.editor.members")}
+              className="sticky top-0 flex w-72 shrink-0 flex-col gap-4 border-l pl-6"
+              data-testid="team-editor-panel"
+            >
+              {nameField}
+              <TeamEditorPanelMembers {...slots} />
+              <section className="flex flex-col gap-2 border-t pt-3">
+                <h3 className="text-sm font-medium">
                   {t("teams.editor.depth", { run })}
-                </span>
+                </h3>
                 <ClearDepthField
+                  align="start"
                   battleCount={lane.battleIds.length}
                   data-testid="team-editor-depth"
                   estimate={estimate}
@@ -314,29 +420,10 @@ export function TeamEditorDialog({
                   }
                   value={draft.depth}
                 />
-              </div>
-            </div>
-            <TeamUnitPicker
-              estimates={estimates}
-              goalLines={goalLines}
-              goalsPreview={goalsPreview}
-              initialObjectives={initialObjectives ?? team?.objectiveIndexes}
-              lane={lane}
-              memberUnitIds={draft.memberUnitIds}
-              onToggleMember={handleToggleMember}
-              onToggleReserve={(unitId) =>
-                setDraft((current) => toggleReserve(current, unitId, context))
-              }
-              onlyUnlockedDefault={onlyUnlockedDefault}
-              progress={progress}
-              reserveUnitId={draft.reserveUnitId}
-              roster={roster}
-              searchInputRef={searchInputRef}
-              units={units}
-            />
-          </section>
-          {isMobile ? saveAnother : null}
-        </ResponsiveDialogBody>
+              </section>
+            </aside>
+          </ResponsiveDialogBody>
+        )}
         {reloaded ? (
           <p
             className="px-6 pt-2 text-sm text-destructive"
@@ -347,24 +434,14 @@ export function TeamEditorDialog({
           </p>
         ) : null}
         <ResponsiveDialogFooter>
-          <TeamEditorSummary
-            checkedObjectives={objectives.filter((objective) =>
-              checked.includes(objective.index)
-            )}
-            clearedIndexes={clearedIndexes}
-            clearedThrough={draftDepth}
-            depth={clearDepthSummary(draft.depth, estimate)}
-            memberCount={draft.memberUnitIds.length}
-            needsMembersId={needsMembersId}
-            pulse={pulse}
-          />
+          {isMobile ? <TeamEditorTray {...slots} depth={depthPill} /> : null}
           <div
-            className="flex shrink-0 gap-2 max-md:basis-full max-md:*:flex-1 md:ml-auto"
+            className="flex shrink-0 gap-2 max-md:basis-full max-md:*:flex-1 md:w-full"
             data-testid="team-editor-actions"
           >
-            {/* A secondary action is ghost and comes first (ui-style-guide rule 8); on a phone it
-                moves to the end of the body so the footer keeps one row. */}
-            {isMobile ? null : saveAnother}
+            {/* A secondary action is ghost and comes first, at the left (ui-style-guide rule 8);
+                on a phone it moves to the end of the body so the footer keeps two buttons. */}
+            {isMobile ? null : <span className="mr-auto">{saveAnother}</span>}
             <Button
               className={actionClassName}
               disabled={saving}
@@ -389,6 +466,20 @@ export function TeamEditorDialog({
           </div>
         </ResponsiveDialogFooter>
       </form>
+      {isMobile ? (
+        <ClearDepthEditor
+          battleCount={lane.battleIds.length}
+          cleared={cleared}
+          data-testid="team-editor-depth"
+          estimate={estimate}
+          lockedMemberCount={lockedMemberCount}
+          onChange={(depth) => setDraft((current) => ({ ...current, depth }))}
+          onOpenChange={setDepthOpen}
+          open={depthOpen}
+          title={t("teams.editor.depth", { run })}
+          value={draft.depth}
+        />
+      ) : null}
     </ResponsiveDialog>
   )
 }

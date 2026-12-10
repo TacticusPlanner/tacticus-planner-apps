@@ -545,7 +545,6 @@
       "nameTooLong": "Use at most {{max}} characters.",
       "defaultName": "Team {{number}}",
       "members": "Members",
-      "coverage": "Covered objectives",
       "depth": "Clear depth for run {{run}}",
       "save": "Save team",
       "needsMembers": "A team needs at least {{min}} characters",
@@ -553,13 +552,11 @@
       "notSaved": "Your plan was reloaded, so this team was not saved. Check it and save again.",
       "cancel": "Cancel",
       "saveAndAddAnother": "Save and add another",
-      "footer": {
-        "summary": "Team summary",
-        "noCoverage": "No objective covered",
-        "depth": "Clear depth {{depth}}",
-        "depthEstimated": "Clear depth ~{{depth}} · estimated",
-        "depthUnset": "Clear depth not set"
-      }
+      "team": "Team",
+      "addReserve": "Add a reserve",
+      "depthLabel": "Clear depth",
+      "estimate": "estimate",
+      "stopPickingReserve": "Stop picking a reserve"
     },
     "picker": {
       "count": "{{members}}/5",
@@ -570,23 +567,20 @@
       "locked": "Locked",
       "add": "Add {{name}}",
       "remove": "Remove {{name}}",
-      "setReserve": "Set {{name}} as reserve",
       "unsetReserve": "Remove {{name}} as reserve",
       "full": "A team has at most five members. Remove one to add another.",
-      "points": "{{points}} pts left",
       "objectives": "Rank by objective",
       "objectiveChip_one": "{{objective}}: {{count}} unit satisfies it",
       "objectiveChip_other": "{{objective}}: {{count}} units satisfy it",
       "doesNotSatisfy": "Does not satisfy {{objectives}}",
-      "notMatchingDivider": "Not matching the selected objectives",
+      "notMatchingDivider": "Other units",
       "sort": "Sort",
       "sortPointsLeft": "Points left",
       "sortPower": "Power",
-      "estimating": "Estimating…",
-      "pointsScope": "Points left on the whole lane, all battles",
       "tier": "Tier {{tier}}",
       "options": "Options",
-      "clears": "Clears ~{{depth}}"
+      "matchingDivider": "Meets {{objectives}}",
+      "pickReserve": "Tap a unit to make it the reserve."
     },
     "toasts": {
       "reloaded": "Your plan changed on another device and was reloaded. Try again.",
