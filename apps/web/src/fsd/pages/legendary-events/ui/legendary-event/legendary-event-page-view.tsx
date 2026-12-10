@@ -55,7 +55,6 @@ import { useEventCurrencyIcon } from "../../model/legendary-event/use-event-curr
 import type { PlanWizardEntry } from "../plan-wizard/plan-wizard"
 import { RewardOutlook } from "./reward-outlook"
 import { RunStatusCard } from "./run-status-card"
-import { RunStatusLine } from "./run-status-line"
 import { RunSyncLine } from "./run-sync-line"
 import { hasShareImageContent } from "../../model/legendary-event/share/share-image.view-model"
 import { TeamEditorHost } from "./teams/team-editor-host"
@@ -283,11 +282,6 @@ function LegendaryEventPageBody({
       ) : null}
       {selectedTab === "plan" ? (
         <TabPanel tab="plan">
-          {/* The same notes as Overview, at the top of where the run is planned (feedback
-              Dec 9). */}
-          {props.runInputs.enabled ? (
-            <PlanNotesCard eventId={props.event.id} />
-          ) : null}
           {noTeams ? (
             <PlanEmptyState planHref={canPlan ? planHref("plan") : undefined} />
           ) : (
@@ -311,26 +305,23 @@ function LegendaryEventPageBody({
                 goalsView={goalsNote ? tokens.goalsView : undefined}
                 isMobile={isMobile}
                 onOpenTeams={tokens.onOpenTeams}
+                variant="section"
                 view={tokens.view}
               />
-              {props.upgradeImpact
-                ? LEGENDARY_EVENT_LANE_IDS.map((laneId) => {
+              {props.upgradeImpact ? (
+                <UpgradeImpactSection
+                  eventId={props.event.id}
+                  goalTargets={props.upgradeImpact.goalTargets}
+                  lanes={LEGENDARY_EVENT_LANE_IDS.flatMap((laneId) => {
                     const state = props.upgradeImpact?.byLane[laneId]
-                    return state && props.upgradeImpact ? (
-                      <UpgradeImpactSection
-                        eventId={props.event.id}
-                        goalTargets={props.upgradeImpact.goalTargets}
-                        key={laneId}
-                        laneId={laneId}
-                        layout={leaderboardLayout}
-                        nameOf={(unitId) => unitName("Character", unitId)}
-                        showLane
-                        state={state}
-                        teamName={props.upgradeImpact.teamName}
-                      />
-                    ) : null
-                  })
-                : null}
+                    return state ? [{ laneId, state }] : []
+                  })}
+                  layout={leaderboardLayout}
+                  nameOf={(unitId) => unitName("Character", unitId)}
+                  onOpenTeams={(laneId) => tokens.onOpenTeams(laneId)}
+                  teamName={props.upgradeImpact.teamName}
+                />
+              ) : null}
               <TokenPlanList
                 chipOf={chipOf}
                 defaultOpen
@@ -351,10 +342,16 @@ function LegendaryEventPageBody({
                       )
                     : undefined
                 }
+                variant="section"
                 view={tokens.view}
               />
             </>
           )}
+          {/* The same notes as Overview, at the end of where the run is planned (feedback Dec 10,
+              Plan tab A). */}
+          {props.runInputs.enabled ? (
+            <PlanNotesCard eventId={props.event.id} />
+          ) : null}
         </TabPanel>
       ) : null}
       {selectedTab === "run" ? (
@@ -379,13 +376,23 @@ function LegendaryEventPageBody({
             }
             view={tokens.view}
           />
-          <RunStatusLine
-            event={props.event}
+          {/* The run's status as Overview's tiles, without the Reward outlook (feedback Dec 10,
+              run tab A). */}
+          <RunStatusCard
+            {...props}
+            current={(runStatus) => (
+              <CurrentRunStatus
+                currencyIcon={currencyIcon}
+                goalsNote={goalsNote}
+                goalsView={tokens.goalsView}
+                nowMs={props.nowMs}
+                planHref={canPlan ? planHref("overview") : undefined}
+                planned={!noTeams}
+                runStatus={runStatus}
+                view={tokens.view}
+              />
+            )}
             isMobile={isMobile}
-            nowMs={props.nowMs}
-            onOpenOverview={() => props.onSelectTab("overview")}
-            runInputs={props.runInputs}
-            runStatus={props.runStatus}
           />
           {/* After a run its results are what the tab is for (LE audit 4, A1); Synced progress has
               its own tab (feedback Dec 9). */}

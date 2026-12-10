@@ -131,7 +131,7 @@ describe("useLegendaryEventTutorial", () => {
       '[data-testid="legendary-event-token-plan-header"]'
     )
     expect(targets).not.toContain(
-      '[data-testid="legendary-event-upgrade-impact"]'
+      '[data-testid="legendary-event-upgrade-impact-section"]'
     )
   })
 

@@ -905,7 +905,9 @@
     "noTeams": "Füge ein Team hinzu, um zu sehen, welche Verbesserungen Punkte bringen",
     "noRows": "Kein einzelner nächster Schritt bringt auf dieser Lane Punkte",
     "loading": "Wirkung wird geladen…",
-    "toggle": "Wirkung von Verbesserungen ein- oder ausblenden"
+    "toggle": "Wirkung von Verbesserungen ein- oder ausblenden",
+    "infoLabel": "Über die Wirkung von Verbesserungen",
+    "openTeams": "Zu den Teams"
   },
   "suggestions": {
     "button": "Teams vorschlagen",
@@ -1016,7 +1018,10 @@
       "tokens_one": "{{count}} Token",
       "tokens_other": "{{count}} Tokens",
       "viewRunPlan_one": "Den {{count}} geplanten Token dieses Durchlaufs ansehen",
-      "viewRunPlan_other": "Die {{count}} geplanten Tokens dieses Durchlaufs ansehen"
+      "viewRunPlan_other": "Die {{count}} geplanten Tokens dieses Durchlaufs ansehen",
+      "position": "{{lane}} · Token {{index}} von {{count}}",
+      "battleOnly": "Kampf {{battle}}",
+      "teamLabel": "Team ·"
     },
     "plan": {
       "title": "Token-Plan",
@@ -1075,7 +1080,11 @@
       "collapseAll": "Alle zuklappen",
       "tokens_one": "{{count}} Token",
       "tokens_other": "{{count}} Tokens",
-      "openTeam": "Team {{team}} öffnen"
+      "openTeam": "Team {{team}} öffnen",
+      "info": {
+        "label": "Über den Token-Plan",
+        "body": "Jeder geplante Token in der Reihenfolge des Plans, nach Team gruppiert, mit den Punkten, Meilensteinen und Belohnungsstufen, die er erreicht. Der Balken unter einem Lauf zeigt seine Punkte nach Bahn; eine goldene Markierung ist eine erreichte Belohnungsstufe."
+      }
     },
     "forecast": {
       "title": "Durchlaufprognose",
@@ -1127,7 +1136,16 @@
       },
       "headerTarget": "Bis Ende von Durchlauf {{run}}: {{step}} erreicht · {{points}} Punkte übrig",
       "headerTargetShort": "Bis Ende von Durchlauf {{run}}: {{step}} fehlen {{points}} Punkte",
-      "withGoalsLead": "Wenn die Ziele erledigt sind:"
+      "withGoalsLead": "Wenn die Ziele erledigt sind:",
+      "info": {
+        "label": "Über die Laufprognose",
+        "body": "Jeder Lauf setzt die Tokens des Token-Plans der Reihe nach ein und nimmt Punkte, Truhen und Splitter in den nächsten mit. Die Kacheln zeigen, wo ein Lauf endet und was er dazugibt; der laufende oder nächste Lauf ist hervorgehoben."
+      },
+      "pickRun": "Lauf",
+      "gain": "+{{value}}",
+      "tokensPlanned_one": "von {{total}} Token geplant",
+      "tokensPlanned_other": "von {{total}} Tokens geplant",
+      "goToTeams": "Zu den Teams"
     },
     "closeGap": {
       "title": "Lücke schließen: +{{points}} Punkte für {{step}}",

@@ -3,6 +3,8 @@ import { Target } from "lucide-react"
 import { characterIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
+import { Card, CardContent } from "@workspace/ui/components/card"
+import { cn } from "@workspace/ui/lib/utils"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import {
   Table,
@@ -14,18 +16,15 @@ import {
 } from "@workspace/ui/components/table"
 
 import { UnitGoalBadge, useCreateGoalLauncher } from "@/entities/goal"
+import { LANE_TONE } from "@/entities/legendary-event"
 import type {
   LegendaryEventGoalTarget,
   LegendaryEventLaneId,
   UpgradeImpactRow,
 } from "@/entities/legendary-event"
 import { useAnalyticsActions } from "@/shared/analytics"
-import {
-  storedPreference,
-  usePersistedSelection,
-  numberFormat,
-} from "@/shared/lib"
-import { CollapsibleSection, EntityIcon } from "@/shared/ui"
+import { numberFormat } from "@/shared/lib"
+import { EntityIcon, InfoPopover, PageSection } from "@/shared/ui"
 
 import {
   prefillGoalType,
@@ -35,20 +34,66 @@ import {
 import type { UpgradeImpactState } from "../model/upgrade-impact-state"
 import { useGoalLabels } from "../model/use-goal-labels"
 
-const UPGRADE_IMPACT_OPEN_KEY = storedPreference(
-  "legendaryEvents",
-  "upgradeImpactOpen"
-)
-const isOpenState = (value: unknown): value is "open" | "closed" =>
-  value === "open" || value === "closed"
-
 /**
- * A lane tab's Upgrade impact (spec: Upgrade impact section on a lane tab), after Teams: collapsed
- * by default with its open state remembered per device, a header summary derived from the rows,
- * then one row per next step that adds points (unit, step, team depth changes, gain) with Create
- * goal, or "In goals" when an Active goal already reaches the step.
+ * The Plan tab's Upgrade impact (spec: Upgrade impact section on the Plan tab): one headed section
+ * with one card, a row per lane in lane order (its colour dot, name and a summary derived from the
+ * rows or the empty-state reason), each lane's next steps that add points listed under it (unit,
+ * step, team depth changes, gain) with Create goal, or "In goals" when an Active goal already
+ * reaches the step (feedback Dec 10, Plan tab A: no collapsed section per lane).
  */
 export function UpgradeImpactSection({
+  eventId,
+  lanes,
+  layout,
+  nameOf,
+  teamName,
+  goalTargets,
+  onOpenTeams,
+}: {
+  eventId: string
+  lanes: readonly { laneId: LegendaryEventLaneId; state: UpgradeImpactState }[]
+  layout: "table" | "list"
+  nameOf: (unitId: string) => string
+  teamName: (teamId: string) => string
+  /** The event's goal targets by unit; undefined while goals load or failed. */
+  goalTargets: ReadonlyMap<string, LegendaryEventGoalTarget> | undefined
+  /** Opens a lane's Teams section: a lane without teams offers it. */
+  onOpenTeams?: (laneId: LegendaryEventLaneId) => void
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  if (lanes.length === 0) return null
+  return (
+    <PageSection
+      hint={
+        <InfoPopover className="shrink-0" label={t("upgradeImpact.infoLabel")}>
+          <p>{t("upgradeImpact.hint")}</p>
+        </InfoPopover>
+      }
+      testId="legendary-event-upgrade-impact-section"
+      title={t("upgradeImpact.title")}
+    >
+      <Card className="py-1">
+        <CardContent className="flex min-w-0 flex-col divide-y px-3">
+          {lanes.map(({ laneId, state }) => (
+            <UpgradeImpactLane
+              eventId={eventId}
+              goalTargets={goalTargets}
+              key={laneId}
+              laneId={laneId}
+              layout={layout}
+              nameOf={nameOf}
+              onOpenTeams={onOpenTeams}
+              state={state}
+              teamName={teamName}
+            />
+          ))}
+        </CardContent>
+      </Card>
+    </PageSection>
+  )
+}
+
+function UpgradeImpactLane({
   eventId,
   laneId,
   state,
@@ -56,30 +101,22 @@ export function UpgradeImpactSection({
   nameOf,
   teamName,
   goalTargets,
-  showLane = false,
+  onOpenTeams,
 }: {
   eventId: string
   laneId: LegendaryEventLaneId
-  /** Name the lane in the heading (more than one lane's section shows). */
-  showLane?: boolean
   state: UpgradeImpactState
   layout: "table" | "list"
   nameOf: (unitId: string) => string
   teamName: (teamId: string) => string
-  /** The event's goal targets by unit; undefined while goals load or failed. */
   goalTargets: ReadonlyMap<string, LegendaryEventGoalTarget> | undefined
+  onOpenTeams: ((laneId: LegendaryEventLaneId) => void) | undefined
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
   const labels = useGoalLabels()
   const launch = useCreateGoalLauncher()
   const { captureEvent } = useAnalyticsActions()
-  const [openState, setOpenState] = usePersistedSelection(
-    UPGRADE_IMPACT_OPEN_KEY,
-    isOpenState,
-    "closed"
-  )
-  const open = openState === "open"
   const rows = state.kind === "ready" ? state.impact.rows : []
   const summary = (() => {
     switch (state.kind) {
@@ -100,21 +137,6 @@ export function UpgradeImpactSection({
       }
     }
   })()
-
-  const toggle = () => {
-    const next = !open
-    setOpenState(next ? "open" : "closed")
-    if (next) {
-      captureEvent({
-        type: "legendary_event_upgrade_impact_expanded",
-        eventId,
-        laneId,
-        // null while there are no rows to count yet (loading, no teams, no estimates).
-        rowCount: state.kind === "ready" ? rows.length : null,
-      })
-    }
-  }
-
   const createGoal = (row: UpgradeImpactRow) => {
     const prefill = upgradeStepPrefill(row.unitId, row.step)
     captureEvent({
@@ -189,144 +211,146 @@ export function UpgradeImpactSection({
     </span>
   )
 
-  const nothingToShow =
-    state.kind === "noTeams" ||
-    state.kind === "needsEstimates" ||
-    (state.kind === "ready" && rows.length === 0)
   let body = null
-  if (open) {
-    if (state.kind === "loading") {
-      body = <Skeleton className="h-24 w-full rounded-xl" />
-    } else if (rows.length > 0) {
-      body =
-        layout === "table" ? (
-          <div className="min-w-0 overflow-x-auto rounded-lg border">
-            <Table data-testid="upgrade-impact-table">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("upgradeImpact.unit")}</TableHead>
-                  <TableHead>{t("upgradeImpact.step")}</TableHead>
-                  <TableHead>{t("upgradeImpact.teams")}</TableHead>
-                  <TableHead className="text-right">
-                    {t("upgradeImpact.points")}
-                  </TableHead>
-                  <TableHead>
-                    <span className="sr-only">
-                      {t("upgradeImpact.createGoal")}
-                    </span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow
-                    data-step={row.step.kind}
-                    data-testid="upgrade-impact-row"
-                    data-unit={row.unitId}
-                    key={`${row.unitId}:${row.step.kind}`}
+  if (state.kind === "loading") {
+    body = <Skeleton className="h-24 w-full rounded-xl" />
+  } else if (rows.length > 0) {
+    body =
+      layout === "table" ? (
+        <div className="min-w-0 overflow-x-auto rounded-lg border">
+          <Table data-testid="upgrade-impact-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("upgradeImpact.unit")}</TableHead>
+                <TableHead>{t("upgradeImpact.step")}</TableHead>
+                <TableHead>{t("upgradeImpact.teams")}</TableHead>
+                <TableHead className="text-right">
+                  {t("upgradeImpact.points")}
+                </TableHead>
+                <TableHead>
+                  <span className="sr-only">
+                    {t("upgradeImpact.createGoal")}
+                  </span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow
+                  data-step={row.step.kind}
+                  data-testid="upgrade-impact-row"
+                  data-unit={row.unitId}
+                  key={`${row.unitId}:${row.step.kind}`}
+                >
+                  <TableCell className="max-w-48">{unit(row)}</TableCell>
+                  <TableCell data-testid="upgrade-impact-step">
+                    {labels.step(row.step)}
+                  </TableCell>
+                  <TableCell
+                    className="text-muted-foreground"
+                    data-testid="upgrade-impact-teams"
                   >
-                    <TableCell className="max-w-48">{unit(row)}</TableCell>
-                    <TableCell data-testid="upgrade-impact-step">
-                      {labels.step(row.step)}
-                    </TableCell>
-                    <TableCell
-                      className="text-muted-foreground"
-                      data-testid="upgrade-impact-teams"
-                    >
-                      {teamChanges(row).join(", ")}
-                    </TableCell>
-                    <TableCell
-                      className="text-right font-semibold tabular-nums"
-                      data-testid="upgrade-impact-gain"
-                    >
-                      {t("upgradeImpact.gain", {
-                        points: number.format(row.gainPoints),
-                      })}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {action(row, false)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        ) : (
-          <ul
-            className="flex min-w-0 flex-col gap-2"
-            data-testid="upgrade-impact-list"
-          >
-            {rows.map((row) => (
-              <li
-                className="flex min-w-0 items-center gap-2 rounded-xl border p-2.5"
-                data-step={row.step.kind}
-                data-testid="upgrade-impact-row"
-                data-unit={row.unitId}
-                key={`${row.unitId}:${row.step.kind}`}
-              >
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <div className="flex min-w-0 items-center justify-between gap-2">
-                    {unit(row)}
-                    <span
-                      className="shrink-0 text-sm"
-                      data-testid="upgrade-impact-step"
-                    >
-                      {labels.step(row.step)}
-                    </span>
-                  </div>
-                  <div className="flex min-w-0 items-center justify-between gap-2 text-sm">
-                    <span
-                      className="truncate text-muted-foreground"
-                      data-testid="upgrade-impact-teams"
-                    >
-                      {teamChanges(row).join(", ")}
-                    </span>
-                    <span
-                      className="shrink-0 font-semibold tabular-nums"
-                      data-testid="upgrade-impact-gain"
-                    >
-                      {t("upgradeImpact.gain", {
-                        points: number.format(row.gainPoints),
-                      })}
-                    </span>
-                  </div>
+                    {teamChanges(row).join(", ")}
+                  </TableCell>
+                  <TableCell
+                    className="text-right font-semibold tabular-nums"
+                    data-testid="upgrade-impact-gain"
+                  >
+                    {t("upgradeImpact.gain", {
+                      points: number.format(row.gainPoints),
+                    })}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {action(row, false)}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      ) : (
+        <ul
+          className="flex min-w-0 flex-col gap-2"
+          data-testid="upgrade-impact-list"
+        >
+          {rows.map((row) => (
+            <li
+              className="flex min-w-0 items-center gap-2 rounded-xl border p-2.5"
+              data-step={row.step.kind}
+              data-testid="upgrade-impact-row"
+              data-unit={row.unitId}
+              key={`${row.unitId}:${row.step.kind}`}
+            >
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <div className="flex min-w-0 items-center justify-between gap-2">
+                  {unit(row)}
+                  <span
+                    className="shrink-0 text-sm"
+                    data-testid="upgrade-impact-step"
+                  >
+                    {labels.step(row.step)}
+                  </span>
                 </div>
-                {action(row, true)}
-              </li>
-            ))}
-          </ul>
-        )
-    }
+                <div className="flex min-w-0 items-center justify-between gap-2 text-sm">
+                  <span
+                    className="truncate text-muted-foreground"
+                    data-testid="upgrade-impact-teams"
+                  >
+                    {teamChanges(row).join(", ")}
+                  </span>
+                  <span
+                    className="shrink-0 font-semibold tabular-nums"
+                    data-testid="upgrade-impact-gain"
+                  >
+                    {t("upgradeImpact.gain", {
+                      points: number.format(row.gainPoints),
+                    })}
+                  </span>
+                </div>
+              </div>
+              {action(row, true)}
+            </li>
+          ))}
+        </ul>
+      )
   }
 
   return (
-    // The same collapsible section as Run forecast and Token plan on the Plan tab (audit X2).
-    <CollapsibleSection
+    <div
+      className="flex min-w-0 flex-col gap-2 py-3"
       data-lane={laneId}
       data-state={state.kind}
-      headingId={`legendary-event-upgrade-impact-title-${laneId}`}
-      headingTestId="legendary-event-upgrade-impact"
-      onOpenChange={toggle}
-      open={open}
-      // Nothing to open (no teams, no estimates, no rows): the header says why and doesn't
-      // expand to an empty body (LE audit 4, T2).
-      empty={nothingToShow}
-      summary={summary}
-      summaryTestId="upgrade-impact-summary"
-      testId="legendary-event-upgrade-impact-section"
-      title={
-        showLane
-          ? t("upgradeImpact.titleLane", { lane: t(`lanes.${laneId}`) })
-          : t("upgradeImpact.title")
-      }
-      toggleTestId="upgrade-impact-toggle"
+      data-testid="legendary-event-upgrade-impact"
     >
-      <div className="flex min-w-0 flex-col gap-2">
-        <p className="text-sm text-muted-foreground">
-          {t("upgradeImpact.hint")}
-        </p>
-        {body}
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="flex items-center gap-1.5 font-semibold">
+            <span
+              aria-hidden="true"
+              className={cn("size-2 rounded-full", LANE_TONE[laneId].fill)}
+            />
+            {t(`lanes.${laneId}`)}
+          </span>
+          <span
+            className="text-sm text-muted-foreground"
+            data-testid="upgrade-impact-summary"
+          >
+            {summary}
+          </span>
+        </span>
+        {state.kind === "noTeams" && onOpenTeams ? (
+          <Button
+            data-testid="upgrade-impact-open-teams"
+            onClick={() => onOpenTeams(laneId)}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {t("upgradeImpact.openTeams")}
+          </Button>
+        ) : null}
       </div>
-    </CollapsibleSection>
+      {body}
+    </div>
   )
 }

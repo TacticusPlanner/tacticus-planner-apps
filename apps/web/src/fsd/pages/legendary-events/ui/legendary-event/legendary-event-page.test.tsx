@@ -289,7 +289,7 @@ const pickedLane = () =>
 // The Overview's lane summary renders once the event has loaded.
 const overviewReady = () => screen.findAllByTestId("lane-summary-row")
 // The run tab (an active event's default) shows its run status line once the event has loaded.
-const runReady = () => screen.findAllByTestId("legendary-event-run-status-line")
+const runReady = () => screen.findAllByTestId("legendary-event-run-status")
 // The Progress tab shows its grid once the event has loaded.
 const progressReady = () => screen.findAllByTestId("progress-lane")
 const lanesOf = (testId: string) =>
@@ -391,7 +391,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     await runReady()
     const tabs = screen.getByTestId("legendary-event-tabs")
     expect(tabs).toContainElement(screen.getByTestId("legendary-event-actions"))
-    const runStatus = screen.getByTestId("legendary-event-run-status-line")
+    const runStatus = screen.getByTestId("legendary-event-run-status")
     expect(page).toContainElement(runStatus)
     expect(follows(tabs, runStatus)).toBe(true)
     // Synced progress has its own tab (feedback Dec 9), as do the other tabs' sections.
@@ -399,14 +399,11 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     expect(screen.queryByTestId("legendary-event-lane-summary")).toBeNull()
     expect(screen.queryByTestId("legendary-event-board")).toBeNull()
     expect(screen.queryByTestId("legendary-event-token-plan")).toBeNull()
-    expect(screen.queryByTestId("legendary-event-run-status")).toBeNull()
-    // Run status opens Overview, where the full card is.
-    act(() => {
-      fireEvent.click(screen.getByRole("button", { name: "Open run status" }))
-    })
-    expect(selectedTab()).toHaveTextContent("Overview")
+    // The run tab shows the full Run status tiles (Plan + Next run visuals, Dec 10).
     // No synced entry for this event in this test's chunk.
-    expect(await screen.findByTestId("run-status-no-entry")).toBeInTheDocument()
+    expect(
+      await within(runStatus).findByTestId("run-status-no-entry")
+    ).toBeInTheDocument()
   })
 
   it("shows Synced progress on its own tab, with its estimates note after the heading", async () => {
@@ -1018,10 +1015,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
         const lastRun = screen.getByTestId("legendary-event-last-run")
         expect(within(lastRun).getByTestId("last-run-run")).toBeInTheDocument()
         expect(
-          follows(
-            screen.getByTestId("legendary-event-run-status-line"),
-            lastRun
-          )
+          follows(screen.getByTestId("legendary-event-run-status"), lastRun)
         ).toBe(true)
         // Synced progress has its own tab (feedback Dec 9).
         expect(screen.queryByTestId("legendary-event-progress-grid")).toBeNull()
@@ -1067,7 +1061,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
         "History unavailable"
       )
       expect(
-        screen.getByTestId("legendary-event-run-status-line")
+        screen.getByTestId("legendary-event-run-status")
       ).toBeInTheDocument()
       expect(
         await screen.findByTestId("legendary-event-next-token")
@@ -1157,21 +1151,24 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       expect(screen.queryByTestId("legendary-event-lane-switches")).toBeNull()
       // Battles live in the battle info dialog (Teams board, tokens), not on Plan (audit E12).
       expect(screen.queryByTestId("legendary-event-battles")).toBeNull()
-      const impacts = await screen.findAllByTestId(
+      const section = await screen.findByTestId(
         "legendary-event-upgrade-impact-section"
       )
-      expect(impacts.map((section) => section.dataset.lane)).toEqual([
+      const impacts = within(section).getAllByTestId(
+        "legendary-event-upgrade-impact"
+      )
+      expect(impacts.map((lane) => lane.dataset.lane)).toEqual([
         "alpha",
         "beta",
         "gamma",
       ])
       expect(
-        follows(screen.getByTestId("legendary-event-run-forecast"), impacts[0]!)
+        follows(screen.getByTestId("legendary-event-run-forecast"), section)
       ).toBe(true)
       expect(screen.queryByTestId("legendary-event-next-token")).toBeNull()
     })
 
-    it("orders the run tab (Next token with the tokens up next, the run status line) and Plan (Run forecast, Token plan)", async () => {
+    it("orders the run tab (Next token with the tokens up next, Run status) and Plan (Run forecast, Token plan)", async () => {
       const scrollIntoView = vi
         .spyOn(HTMLElement.prototype, "scrollIntoView")
         .mockImplementation(() => {})
@@ -1181,11 +1178,10 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       const card = await screen.findByTestId("next-token-view")
       await runReady()
 
-      // The full Run status card is on Overview only; the run tab has its one line (audit X2).
-      expect(screen.queryByTestId("legendary-event-run-status")).toBeNull()
+      // The run tab shows the Run status tiles under Next token (Plan + Next run visuals, Dec 10).
       const order = [
         screen.getByTestId("legendary-event-next-token"),
-        screen.getByTestId("legendary-event-run-status-line"),
+        screen.getByTestId("legendary-event-run-status"),
       ]
       for (const [index, element] of order.slice(1).entries()) {
         expect(follows(order[index]!, element)).toBe(true)
@@ -1210,7 +1206,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       // The tour's Token plan step highlights this header row, not the whole card.
       expect(
         within(tokenPlan).getByTestId("legendary-event-token-plan-header")
-      ).toContainElement(screen.getByTestId("token-plan-toggle"))
+      ).toContainElement(screen.getByTestId("token-plan-summary"))
       scrollIntoView.mockRestore()
     })
 
