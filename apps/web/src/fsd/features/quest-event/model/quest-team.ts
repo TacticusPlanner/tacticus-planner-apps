@@ -40,7 +40,7 @@ export type QuestTeamCharacter = {
 export type QuestUnitRole = "healer" | "mechanic" | "summoner"
 
 /** A unit's quest roles: the Healer and Mechanic traits, and any summoning (catalog `summons`). */
-export function questUnitRoles(unit: QuestTeamCharacter): QuestUnitRole[] {
+function questUnitRoles(unit: QuestTeamCharacter): QuestUnitRole[] {
   const roles: QuestUnitRole[] = []
   if (unit.traits.includes("Healer")) roles.push("healer")
   if (unit.traits.includes("Mechanic")) roles.push("mechanic")
@@ -222,7 +222,7 @@ const NO_SUSTAIN_OBJECTIVES = new Set([
  * summons ruled out (`UseNoSummons` in force) summoners don't count: the forced ones are already
  * left out, and the others must not summon.
  */
-export function preferredQuestRoles(
+function preferredQuestRoles(
   objectives: readonly Objective[],
   summonsRuledOut: boolean
 ): readonly QuestUnitRole[] {
