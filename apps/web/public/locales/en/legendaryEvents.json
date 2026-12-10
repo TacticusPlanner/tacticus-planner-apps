@@ -253,8 +253,6 @@
     "hiddenUnits_other": "{{count}} more units, show them",
     "createTeam_one": "Team for {{count}} objective",
     "createTeam_other": "Team for {{count}} objectives",
-    "expand": "Expand",
-    "collapse": "Collapse",
     "showAll": "Show all",
     "showBest": "Show best {{count}}"
   },
@@ -512,7 +510,7 @@
     }
   },
   "teams": {
-    "title": "Teams",
+    "title": "Selected teams",
     "add": "Create team",
     "empty": "No teams on {{lane}} yet.",
     "loading": "Loading teams…",
@@ -538,9 +536,7 @@
     "menu": {
       "label": "Actions for {{name}}",
       "edit": "Edit",
-      "delete": "Delete",
-      "editDepth": "Edit clear depth",
-      "closeDepth": "Hide clear depth"
+      "delete": "Delete"
     },
     "editor": {
       "createTitle": "Create team on {{lane}}",
@@ -618,25 +614,33 @@
       "label": "Clears battles 1–{{depth}} of {{total}}",
       "labelNone": "Clears no battle of {{total}}",
       "close": "Close to battle {{battle}}",
-      "bands": {
-        "sure": "Clears battles 1–{{sure}} safely",
-        "sureNone": "No battle safely",
+      "manual": "Depth set by you",
+      "unsetShort": "No depth",
+      "cannotClearShort": "Can't clear",
+      "rangeFrom": "{{from}}–{{to}}",
+      "rangeOne": "{{battle}}",
+      "doneShort": "Cleared",
+      "rangeLabel": "Battles {{from}}–{{to}} to play",
+      "doneLabel": "Battles 1–{{cleared}} already cleared",
+      "summary": {
+        "clearedOne": "1 cleared",
+        "cleared": "1–{{to}} cleared",
+        "unset": "no depth set",
+        "cannotClear": "can't clear battle 1 yet",
+        "manual": "to {{depth}}, set by you",
+        "clears": "clears to {{depth}}",
+        "sure": "safe to {{sure}}",
         "likely": "{{battle}} likely",
         "likelyRange": "{{from}}–{{to}} likely",
-        "stretch": "up to {{stretch}} at best"
-      },
-      "manual": "Depth set by you",
-      "toneManual": "Set by you",
-      "toneRoom": "Room to spare",
-      "range": "1–{{depth}}",
-      "unsetShort": "No depth",
-      "cannotClearShort": "Can't clear"
+        "stretch": "up to {{stretch}} at best",
+        "close": "close to {{battle}}",
+        "pointsLeft": "{{points}} pts left"
+      }
     },
     "editDepth": "Edit clear depth",
     "details": "Details",
     "objectives": "Objectives",
     "objectiveUncovered": "{{objective}}: no team member covers it",
-    "uncovered": "Doesn't cover: {{objectives}}",
     "sort": {
       "title": "Sort",
       "options": {
@@ -646,6 +650,21 @@
         "objectives": "Most objectives",
         "weakest": "Weakest first"
       }
+    },
+    "depthEditor": {
+      "title": "{{name}}: clear depth",
+      "open": "Edit clear depth of {{name}}",
+      "cleared": "Cleared already",
+      "safe": "Clears safely",
+      "likely": "Likely",
+      "likelyMargin": "Likely ({{percent}}% above battle {{battle}})",
+      "atBest": "At best",
+      "battle": "Battle {{battle}}",
+      "shortValue": "{{percent}}% short",
+      "estimated": "Estimated",
+      "setByYou": "Set by you",
+      "useEstimate": "Use estimate ({{depth}})",
+      "done": "Done"
     }
   },
   "objective": {

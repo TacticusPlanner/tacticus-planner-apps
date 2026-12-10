@@ -1,9 +1,9 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import type { TFunction } from "i18next"
 import {
   Check,
   ChevronRight,
-  Gauge,
   MoreHorizontal,
   Pencil,
   Trash2,
@@ -35,7 +35,7 @@ import type {
   EventUnitChipData,
 } from "@/entities/legendary-event"
 import {
-  ClearDepthField,
+  ClearDepthEditor,
   depthEstimateContext,
   editStartsFromEstimate,
 } from "@/features/legendary-event-plan"
@@ -43,10 +43,10 @@ import type { DepthEstimateContext } from "@/features/legendary-event-plan"
 import { useDebouncedCommit, numberFormat } from "@/shared/lib"
 import { TruncatedText, ObjectiveIcon } from "@/shared/ui"
 
-import { PointsLeft, TeamPower } from "./team-card-figures"
+import { TeamPower } from "./team-card-figures"
 import {
-  depthBandClauses,
-  depthToneWord,
+  depthRange,
+  depthSummaryClauses,
   teamDepthBar,
 } from "../../../model/legendary-event/teams/team-depth-bar"
 import type {
@@ -54,7 +54,6 @@ import type {
   DepthTone,
 } from "../../../model/legendary-event/teams/team-depth-bar"
 import type { TeamCardViewModel } from "../../../model/legendary-event/teams/teams.view-model"
-import { uncoveredObjectives } from "../../../model/legendary-event/teams/teams.view-model"
 
 const FULL_TEAM = 5
 
@@ -69,15 +68,15 @@ export interface TeamCardActions {
 }
 
 /**
- * One team on a lane, laid out to scan (design D4, feedback Dec 9): a header line with the name,
- * the "N/5" badge for a partial team, a coverage strip with one slot per lane objective (covered
- * ones with their points), the depth as a "1–n" pill and the actions menu; the members (and the
+ * One team on a lane, laid out to scan (design D4, feedback Dec 9–10): a header line with the
+ * name, the "N/5" badge for a partial team, a coverage strip with one slot per lane objective
+ * (covered ones with their points), the range pill and the actions menu; the members (and the
  * reserve) five across as unit cards that follow the unit tile view; the depth as a bar over the
- * lane's battles, with a word only when it needs one (set by you, close to the next battle); the
- * depth stepper with its estimate (shown at once when there is no depth to show); and a Details
- * fold with the points left, Team power and what the same team cleared last run. Stepper clicks
- * show at once and are sent as one write once they settle. An incomplete team (fewer than three
- * members) warns that it needs three characters in place of the depth, and keeps Edit and Delete.
+ * lane's battles (the ones already cleared in grey) with one summary line under it; and a Details
+ * fold with Team power and what the same team cleared last run. The range pill starts after the
+ * battles the team has already cleared ("8–14") and opens the depth editor. Stepper clicks show at
+ * once and are sent as one write once they settle. An incomplete team (fewer than three members)
+ * warns that it needs three characters in place of the depth, and keeps Edit and Delete.
  */
 export function TeamCard({
   card,
@@ -119,9 +118,7 @@ export function TeamCard({
     card.expectedBattleClears,
     commitDepth
   )
-  const needsDepth = depth === null && !card.estimate
   const [editing, setEditing] = useState(false)
-  const editorShown = editing || needsDepth
   const bar = teamDepthBar(card, lane.battleIds.length)
 
   return (
@@ -155,7 +152,13 @@ export function TeamCard({
           format={(value) => number.format(value)}
           lane={lane}
         />
-        {card.incomplete ? null : <DepthPill bar={bar} card={card} />}
+        {card.incomplete ? null : (
+          <DepthPill
+            bar={bar}
+            name={card.name}
+            onOpen={() => setEditing(true)}
+          />
+        )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -175,20 +178,6 @@ export function TeamCard({
               <Pencil />
               {t("teams.menu.edit")}
             </DropdownMenuItem>
-            {/* In the menu, not an icon beside it (ui-style-guide rule 14, LE audit 2, T2). */}
-            {/* Hidden while the depth editor must stay open (no depth yet): "Hide" would do
-                nothing there. */}
-            {card.incomplete || needsDepth ? null : (
-              <DropdownMenuItem
-                data-testid="team-card-depth-edit"
-                onSelect={() => setEditing((open) => !open)}
-              >
-                <Gauge />
-                {editorShown
-                  ? t("teams.menu.closeDepth")
-                  : t("teams.menu.editDepth")}
-              </DropdownMenuItem>
-            )}
             <DropdownMenuSeparator />
             <DropdownMenuItem
               data-testid="team-card-delete"
@@ -234,35 +223,26 @@ export function TeamCard({
           {t("teams.incomplete", { min: MIN_TEAM_MEMBERS })}
         </span>
       ) : (
-        <div className="flex min-w-0 flex-col gap-2">
-          <TeamDepthBar bar={bar} card={card} />
-          {/* The stepper stays mounted so a run of clicks survives closing it; it only shows
-              while editing, or while the team has no depth at all to show. */}
-          <div
-            className="flex min-w-0 flex-wrap items-start justify-end gap-2"
-            data-testid="team-card-depth-editor"
-            hidden={!editorShown}
-          >
-            <span
-              className={cn(
-                "pt-1.5 text-xs",
-                needsDepth
-                  ? "font-medium text-primary"
-                  : "text-muted-foreground"
-              )}
-              data-testid="team-card-depth-label"
-            >
-              {needsDepth ? t("teams.depth.set") : t("teams.depth.label")}
-            </span>
-            <ClearDepthField
-              battleCount={lane.battleIds.length}
-              data-testid="team-card-depth"
-              estimate={card.estimate}
-              lockedMemberCount={card.lockedMemberCount}
-              onChange={setDepth}
-              value={depth}
-            />
-          </div>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <TeamDepthBar bar={bar} />
+          <DepthSummary
+            bar={bar}
+            pointsLeft={card.pointsLeft}
+            format={(value) => number.format(value)}
+          />
+          {/* Mounted with the card, so a run of stepper clicks survives closing it. */}
+          <ClearDepthEditor
+            battleCount={lane.battleIds.length}
+            cleared={card.clearedBattles}
+            data-testid="team-card-depth"
+            estimate={card.estimate}
+            lockedMemberCount={card.lockedMemberCount}
+            onChange={setDepth}
+            onOpenChange={setEditing}
+            open={editing}
+            title={t("teams.depthEditor.title", { name: card.name })}
+            value={depth}
+          />
         </div>
       )}
 
@@ -275,10 +255,7 @@ export function TeamCard({
           {t("teams.details")}
         </summary>
         <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1 font-medium tabular-nums">
-          <PointsLeft card={card} format={(value) => number.format(value)} />
           <TeamPower card={card} format={(value) => number.format(value)} />
-          <DepthBands bar={bar} />
-          <UncoveredObjectives card={card} lane={lane} />
           {lastRunClearedBattle === undefined ? null : (
             <span
               className="text-xs font-normal text-muted-foreground"
@@ -292,33 +269,6 @@ export function TeamCard({
         </div>
       </details>
     </li>
-  )
-}
-
-/** "Doesn't cover: …" in the Details fold: the lane objectives no member covers, which a narrow
- *  card leaves out of its coverage strip (LE audit 3, T6). */
-function UncoveredObjectives({
-  card,
-  lane,
-}: {
-  card: TeamCardViewModel
-  lane: Pick<LegendaryEventLane, "unitsRestrictions">
-}) {
-  const { t } = useTranslation("legendaryEvents")
-  const objectiveLabel = useObjectiveLabel()
-  // A stored objective the members don't meet counts as not covered (feedback Dec 9).
-  const uncovered = uncoveredObjectives(
-    card.coverage.filter((entry) => entry.derived),
-    lane.unitsRestrictions
-  ).map((objective) => objectiveLabel(objective).label)
-  if (uncovered.length === 0) return null
-  return (
-    <span
-      className="basis-full text-xs font-normal text-muted-foreground"
-      data-testid="team-card-uncovered"
-    >
-      {t("teams.uncovered", { objectives: uncovered.join(", ") })}
-    </span>
   )
 }
 
@@ -445,173 +395,154 @@ function stretchStripes(tone: DepthTone): string {
   return `repeating-linear-gradient(135deg, ${TONE_COLOR[tone]} 0 1.25px, transparent 1.25px 5px)`
 }
 
-/** The estimate's bands as one sentence ("Clears battles 1–10 for sure, 11 likely, up to 12 at
- *  best"); undefined when they add nothing to the headline depth. */
-function useDepthBandsText(bar: DepthBar): string | undefined {
-  const { t } = useTranslation("legendaryEvents")
-  const clauses = depthBandClauses(bar)
-  if (clauses.length === 0) return undefined
-  return clauses
-    .map(({ key, values }) => t(`teams.depthBar.bands.${key}`, values))
-    .join(", ")
-}
-
-/** The estimate's bands in the Details fold, so they read without hovering the bar. */
-function DepthBands({ bar }: { bar: DepthBar }) {
-  const text = useDepthBandsText(bar)
-  if (text === undefined) return null
-  return (
-    <span
-      className="basis-full text-xs font-normal text-muted-foreground"
-      data-testid="team-card-bands"
-    >
-      {text}
-    </span>
-  )
-}
-
-/** The depth in the card's header (feedback Dec 9): "1–n", in the caution tone when the team is
- *  close to the next battle; "No depth" or "Can't clear" otherwise. */
+/** The range pill in the card's header (feedback Dec 10): the battles still to play, starting
+ *  after the ones already cleared ("8–14"), "Cleared" once the depth is all cleared, "No depth" or
+ *  "Can't clear" otherwise; in the caution tone when the team is close to the next battle. It
+ *  opens the depth editor. */
 function DepthPill({
   bar,
-  card,
+  name,
+  onOpen,
 }: {
   bar: DepthBar
-  card: Pick<TeamCardViewModel, "displayedDepth">
+  name: string
+  onOpen: () => void
 }) {
   const { t } = useTranslation("legendaryEvents")
-  const depth =
-    card.displayedDepth === null
-      ? null
-      : Math.min(card.displayedDepth, bar.total)
+  const range = depthRange(bar)
   const text =
-    depth === null
+    range.kind === "unset"
       ? t("teams.depthBar.unsetShort")
-      : depth === 0
+      : range.kind === "none"
         ? t("teams.depthBar.cannotClearShort")
-        : t("teams.depthBar.range", { depth })
-  const label =
-    depth === null
+        : range.kind === "done"
+          ? t("teams.depthBar.doneShort")
+          : range.from === range.to
+            ? t("teams.depthBar.rangeOne", { battle: range.to })
+            : t("teams.depthBar.rangeFrom", { from: range.from, to: range.to })
+  const state =
+    range.kind === "unset"
       ? t("teams.depthBar.unset")
-      : depth === 0
+      : range.kind === "none"
         ? t("teams.depthBar.cannotClear")
-        : t("teams.depthBar.battles", { depth })
+        : range.kind === "done"
+          ? t("teams.depthBar.doneLabel", { cleared: range.cleared })
+          : t("teams.depthBar.rangeLabel", { from: range.from, to: range.to })
   return (
-    <Badge
-      aria-label={label}
+    <Button
+      aria-label={`${t("teams.depthEditor.open", { name })}: ${state}`}
       className={cn(
-        "shrink-0 tabular-nums",
-        depth === null || depth === 0
-          ? "text-muted-foreground"
-          : bar.tone === "close"
+        "shrink-0 rounded-full tabular-nums",
+        range.kind === "range" &&
+          (bar.tone === "close"
             ? "border-transparent bg-(--season-fit-caution)/20"
-            : "border-transparent bg-(--event-legendary)/20"
+            : "border-transparent bg-(--event-legendary)/20"),
+        range.kind !== "range" && "text-muted-foreground"
       )}
       data-testid="team-card-depth-headline"
+      onClick={onOpen}
+      size="sm"
+      type="button"
       variant="outline"
     >
       {text}
-    </Badge>
+      <Pencil aria-hidden="true" />
+    </Button>
   )
 }
 
-/** The team's depth as one segment per lane battle, filled through the depth and toned by where
- *  it comes from (see `teamDepthBar`); the "1–n" figure is the header's pill. */
-function TeamDepthBar({
+/** The depth's one summary line under the bar ("1–7 cleared · safe to 12 · 13–14 likely · 112
+ *  pts left"), so the bar reads without a hover. */
+function DepthSummary({
   bar,
-  card,
+  pointsLeft,
+  format,
 }: {
   bar: DepthBar
-  card: Pick<TeamCardViewModel, "displayedDepth" | "estimate">
+  pointsLeft: number | null
+  format: (value: number) => string
 }) {
   const { t } = useTranslation("legendaryEvents")
-  // A stored depth past the lane's last battle reads as the whole lane, as the bar fills.
-  const depth =
-    card.displayedDepth === null
-      ? null
-      : Math.min(card.displayedDepth, bar.total)
-  const bands = useDepthBandsText(bar)
-  const hint =
-    bar.tone === "manual"
-      ? t("teams.depthBar.manual")
-      : [
-          bar.tone === "close" && depth !== null
-            ? t("teams.depthBar.close", { battle: depth + 1 })
-            : undefined,
-          bands,
-        ]
-          .filter(Boolean)
-          .join(" · ") || undefined
-  // Only a tone that asks for attention gets a word; room to spare is the quiet default
-  // (feedback Dec 9).
-  const tone = depthToneWord(depth, bar.tone)
-  const toneWord =
-    tone === null || tone.key === "toneRoom"
-      ? undefined
-      : tone.key === "close"
-        ? t("teams.depthBar.close", { battle: tone.battle })
-        : t(`teams.depthBar.${tone.key}`)
-  const label =
-    depth === null
-      ? t("teams.depthBar.unset")
-      : depth === 0
-        ? t("teams.depthBar.labelNone", { total: bar.total })
-        : t("teams.depthBar.label", { depth, total: bar.total })
+  const text = depthSummaryText(bar, pointsLeft, format, t)
   return (
-    <div
-      className="flex min-w-0 flex-1 items-center gap-2"
+    <p
+      className="text-xs text-muted-foreground tabular-nums"
+      data-testid="team-card-depth-summary"
+    >
+      {text}
+    </p>
+  )
+}
+
+function depthSummaryText(
+  bar: DepthBar,
+  pointsLeft: number | null,
+  format: (value: number) => string,
+  t: TFunction<"legendaryEvents">
+): string {
+  const parts = depthSummaryClauses(bar).map(({ key, values }) =>
+    t(`teams.depthBar.summary.${key}`, values)
+  )
+  if (pointsLeft !== null && pointsLeft > 0)
+    parts.push(
+      t("teams.depthBar.summary.pointsLeft", { points: format(pointsLeft) })
+    )
+  return parts.join(" · ")
+}
+
+/** Grey for battles already cleared (feedback Dec 10). */
+const CLEARED_CLASS = "bg-muted-foreground/45"
+
+/** The team's depth as one segment per lane battle: grey through the battles already cleared,
+ *  then filled through the depth and toned by where it comes from (see `teamDepthBar`); the
+ *  summary line under it says the same in words. */
+function TeamDepthBar({ bar }: { bar: DepthBar }) {
+  const { t } = useTranslation("legendaryEvents")
+  const summary = depthSummaryText(bar, null, String, t)
+  return (
+    <span
+      aria-label={summary}
+      className="flex h-2 min-w-16 gap-px"
       data-testid="team-card-depth-bar"
       data-tone={bar.tone}
+      role="img"
     >
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span
-            aria-label={[label, hint].filter(Boolean).join(" · ")}
-            className="flex h-2 min-w-16 flex-1 gap-px"
-            role="img"
-          >
-            {Array.from({ length: bar.total }, (_, index) => (
-              <span
-                key={index}
-                className={cn(
-                  "h-full flex-1 first:rounded-l-full last:rounded-r-full",
-                  index < bar.filled ? TONE_CLASS[bar.tone] : "bg-muted"
-                )}
-                // Sure battles are solid; close ones (past sure, within the depth) are striped with
-                // gaps, and stretch ones (past the depth) are empty with thin stripes of the tone.
-                style={
-                  index >= bar.sure && index < bar.filled
-                    ? { backgroundImage: CLOSE_STRIPES }
-                    : index >= bar.filled && index < bar.stretch
-                      ? { backgroundImage: stretchStripes(bar.tone) }
-                      : undefined
-                }
-                data-band={
-                  index < bar.sure
-                    ? "sure"
-                    : index < bar.filled
-                      ? "close"
-                      : index < bar.stretch
-                        ? "stretch"
-                        : undefined
-                }
-              />
-            ))}
-          </span>
-        </TooltipTrigger>
-        {hint ? <TooltipContent>{hint}</TooltipContent> : null}
-      </Tooltip>
-      {/* The tone in words too, so the colour is not the only signal (ui-style-guide rule 12,
-          LE audit 2, T3). */}
-      {toneWord ? (
+      {Array.from({ length: bar.total }, (_, index) => (
         <span
-          className="shrink-0 text-xs text-muted-foreground"
-          data-testid="team-card-depth-tone"
-        >
-          {toneWord}
-        </span>
-      ) : null}
-    </div>
+          key={index}
+          className={cn(
+            "h-full flex-1 first:rounded-l-full last:rounded-r-full",
+            index < bar.cleared
+              ? CLEARED_CLASS
+              : index < bar.filled
+                ? TONE_CLASS[bar.tone]
+                : "bg-muted"
+          )}
+          // Sure battles are solid; close ones (past sure, within the depth) are striped with
+          // gaps, and stretch ones (past the depth) are empty with thin stripes of the tone.
+          style={
+            index < bar.cleared
+              ? undefined
+              : index >= bar.sure && index < bar.filled
+                ? { backgroundImage: CLOSE_STRIPES }
+                : index >= bar.filled && index < bar.stretch
+                  ? { backgroundImage: stretchStripes(bar.tone) }
+                  : undefined
+          }
+          data-band={
+            index < bar.cleared
+              ? "cleared"
+              : index < bar.sure
+                ? "sure"
+                : index < bar.filled
+                  ? "close"
+                  : index < bar.stretch
+                    ? "stretch"
+                    : undefined
+          }
+        />
+      ))}
+    </span>
   )
 }
 

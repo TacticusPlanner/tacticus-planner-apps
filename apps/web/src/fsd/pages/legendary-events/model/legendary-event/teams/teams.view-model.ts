@@ -3,6 +3,7 @@ import {
   derivedTeamCoverage,
   isCompleteTeam,
   objectiveClearedThrough,
+  teamClearedThrough,
   teamDepthForRun,
   teamEffectiveDepth,
   memberPowers,
@@ -60,6 +61,10 @@ export interface TeamCardViewModel {
    *  progress (spec: a team card shows the points it has left within its depth); null without a
    *  displayed depth. */
   pointsLeft: number | null
+  /** The deepest battle where every objective the members cover is already cleared in sync
+   *  (battles 1..n): the card's range and bar start after it (feedback Dec 10). 0 without progress
+   *  or covered objectives. */
+  clearedBattles: number
   /** The current run's manual depth; null when that run has none. */
   expectedBattleClears: number | null
   /** The team's clear estimate on the lane; null when estimates are unavailable, no member is
@@ -156,6 +161,9 @@ export function buildTeamCardViewModel(
           displayedDepth
         ),
     }))
+  const coveredIndexes = coverage
+    .filter((entry) => entry.derived)
+    .map((entry) => entry.index)
   return {
     id: team.id,
     name: team.name,
@@ -170,10 +178,11 @@ export function buildTeamCardViewModel(
         ? null
         : teamPointsLeft(model, progress, {
             depth: displayedDepth,
-            coveredObjectiveIndexes: coverage
-              .filter((entry) => entry.derived)
-              .map((entry) => entry.index),
+            coveredObjectiveIndexes: coveredIndexes,
           }),
+    clearedBattles: incomplete
+      ? 0
+      : teamClearedThrough(model, progress, coveredIndexes),
     expectedBattleClears,
     estimate,
     displayedDepth,
@@ -315,16 +324,4 @@ export function pickerGoalsPreview(
       : undefined,
     onToggle,
   }
-}
-
-/** The lane objectives no member covers, in objective order: the Details fold names them, since a
- *  narrow card leaves them out of its coverage strip (LE audit 3, T6). */
-export function uncoveredObjectives<T extends { index: number }>(
-  coverage: readonly Pick<TeamCardCoverage, "index">[],
-  objectives: readonly T[]
-): T[] {
-  const covered = new Set(coverage.map((entry) => entry.index))
-  return objectives
-    .filter((objective) => !covered.has(objective.index))
-    .toSorted((a, b) => a.index - b.index)
 }

@@ -15,6 +15,7 @@ export type { PickerEstimates, PickerGoalsPreview } from "./model/team-picker"
 export { assertLaneHasRoom, laneTeams } from "./model/plan-patches"
 export { TeamEditorDialog } from "./ui/team-editor-dialog"
 export { ClearDepthField } from "./ui/clear-depth-field"
+export { ClearDepthEditor } from "./ui/clear-depth-editor"
 export { editStartsFromEstimate } from "./model/clear-depth-display"
 export { TeamSuggestionsDialog } from "./ui/team-suggestions-dialog"
 export {

@@ -253,8 +253,6 @@
     "hiddenUnits_other": "{{count}} unités de plus, les afficher",
     "createTeam_one": "Équipe pour {{count}} objectif",
     "createTeam_other": "Équipe pour {{count}} objectifs",
-    "expand": "Déplier",
-    "collapse": "Replier",
     "showAll": "Tout afficher",
     "showBest": "Afficher les {{count}} meilleures"
   },
@@ -512,7 +510,7 @@
     }
   },
   "teams": {
-    "title": "Équipes",
+    "title": "Équipes sélectionnées",
     "add": "Créer une équipe",
     "empty": "Aucune équipe sur {{lane}} pour l'instant.",
     "loading": "Chargement des équipes…",
@@ -538,9 +536,7 @@
     "menu": {
       "label": "Actions pour {{name}}",
       "edit": "Modifier",
-      "delete": "Supprimer",
-      "editDepth": "Modifier la profondeur",
-      "closeDepth": "Masquer la profondeur"
+      "delete": "Supprimer"
     },
     "editor": {
       "createTitle": "Créer une équipe sur {{lane}}",
@@ -618,25 +614,33 @@
       "label": "Passe les combats 1–{{depth}} sur {{total}}",
       "labelNone": "Ne passe aucun des {{total}} combats",
       "close": "Proche du combat {{battle}}",
-      "bands": {
-        "sure": "Passe les combats 1–{{sure}} sans risque",
-        "sureNone": "Aucun combat sans risque",
-        "likely": "{{battle}} probablement",
-        "likelyRange": "{{from}}–{{to}} probablement",
-        "stretch": "jusqu’à {{stretch}} au mieux"
-      },
       "manual": "Profondeur fixée par vous",
-      "toneManual": "Définie par vous",
-      "toneRoom": "Avec de la marge",
-      "range": "1–{{depth}}",
       "unsetShort": "Sans profondeur",
-      "cannotClearShort": "Ne passe pas"
+      "cannotClearShort": "Ne passe pas",
+      "rangeFrom": "{{from}}–{{to}}",
+      "rangeOne": "{{battle}}",
+      "doneShort": "Passés",
+      "rangeLabel": "Combats {{from}} à {{to}} à jouer",
+      "doneLabel": "Combats 1 à {{cleared}} déjà passés",
+      "summary": {
+        "clearedOne": "1 passé",
+        "cleared": "1–{{to}} passés",
+        "unset": "aucune profondeur",
+        "cannotClear": "ne passe pas encore le combat 1",
+        "manual": "jusqu'à {{depth}}, fixée par vous",
+        "clears": "passe jusqu'à {{depth}}",
+        "sure": "sans risque jusqu'à {{sure}}",
+        "likely": "{{battle}} probable",
+        "likelyRange": "{{from}}–{{to}} probables",
+        "stretch": "jusqu'à {{stretch}} au mieux",
+        "close": "proche du {{battle}}",
+        "pointsLeft": "{{points}} pts restants"
+      }
     },
     "editDepth": "Modifier la profondeur",
     "details": "Détails",
     "objectives": "Objectifs",
     "objectiveUncovered": "{{objective}} : aucun membre de l’équipe ne le couvre",
-    "uncovered": "Ne couvre pas : {{objectives}}",
     "sort": {
       "title": "Trier",
       "options": {
@@ -646,6 +650,21 @@
         "objectives": "Plus d'objectifs",
         "weakest": "Plus faibles d'abord"
       }
+    },
+    "depthEditor": {
+      "title": "{{name}} : profondeur",
+      "open": "Modifier la profondeur de {{name}}",
+      "cleared": "Déjà passés",
+      "safe": "Sans risque",
+      "likely": "Probables",
+      "likelyMargin": "Probables ({{percent}} % au-dessus du combat {{battle}})",
+      "atBest": "Au mieux",
+      "battle": "Combat {{battle}}",
+      "shortValue": "{{percent}} % en dessous",
+      "estimated": "Estimée",
+      "setByYou": "Fixée par vous",
+      "useEstimate": "Utiliser l'estimation ({{depth}})",
+      "done": "Terminé"
     }
   },
   "objective": {

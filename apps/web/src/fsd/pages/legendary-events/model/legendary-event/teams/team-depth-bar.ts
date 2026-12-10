@@ -9,6 +9,9 @@ export type DepthTone = "manual" | "close" | "room" | "none"
 const CLOSE_TO_NEXT_PCT = 10
 
 export interface DepthBar {
+  /** Battles 1..cleared are already cleared in sync for every objective the team covers
+   *  (≤ total): the range and the summary start after them (feedback Dec 10). */
+  cleared: number
   /** Battles 1..filled are inside the depth; 0 when the team clears none or has no depth. */
   filled: number
   /** Battles 1..sure clear for sure (≤ filled); equals `filled` for a manual depth. */
@@ -21,21 +24,29 @@ export interface DepthBar {
 
 /** The depth bar of a team card: its displayed depth over the lane's battles, toned by where the
  *  depth comes from and, for an estimate, how close the next battle is, with the estimate's sure
- *  and stretch depths around it. */
+ *  and stretch depths around it and the battles the team has already cleared. */
 export function teamDepthBar(
   card: Pick<
     TeamCardViewModel,
     "displayedDepth" | "expectedBattleClears" | "estimate"
-  >,
+  > & { clearedBattles?: number },
   total: number
 ): DepthBar {
   const depth = card.displayedDepth
-  if (depth === null)
-    return { filled: 0, sure: 0, stretch: 0, total, tone: "none" }
   const clamp = (value: number) => Math.min(Math.max(value, 0), total)
+  const cleared = clamp(card.clearedBattles ?? 0)
+  if (depth === null)
+    return { cleared, filled: 0, sure: 0, stretch: 0, total, tone: "none" }
   const filled = clamp(depth)
   if (card.expectedBattleClears !== null)
-    return { filled, sure: filled, stretch: filled, total, tone: "manual" }
+    return {
+      cleared,
+      filled,
+      sure: filled,
+      stretch: filled,
+      total,
+      tone: "manual",
+    }
   const shortfall = card.estimate?.shortfallToNextPct
   const tone =
     shortfall !== null &&
@@ -45,50 +56,83 @@ export function teamDepthBar(
       : "room"
   const sure = Math.min(clamp(card.estimate?.sureDepth ?? filled), filled)
   const stretch = Math.max(clamp(card.estimate?.stretchDepth ?? filled), filled)
-  return { filled, sure, stretch, total, tone }
+  return { cleared, filled, sure, stretch, total, tone }
 }
 
-/** One clause of the bands sentence, as a `teams.depthBar.bands.*` key and its values. */
-export type DepthBandClause =
+/** The card's range pill (feedback Dec 10): the battles still to play, starting after the ones
+ *  already cleared ("8–14", or "14" for one), `done` once the depth is all cleared, `none` when
+ *  the team can't clear battle 1 and `unset` without a depth. */
+export type DepthRange =
+  | { kind: "unset" }
+  | { kind: "none" }
+  | { kind: "done"; cleared: number }
+  | { kind: "range"; from: number; to: number }
+
+export function depthRange(bar: DepthBar): DepthRange {
+  if (bar.tone === "none") return { kind: "unset" }
+  const from = bar.cleared + 1
+  if (bar.filled === 0 && bar.cleared === 0) return { kind: "none" }
+  if (from > bar.filled) return { kind: "done", cleared: bar.cleared }
+  return { kind: "range", from, to: bar.filled }
+}
+
+/** One clause of the card's summary line under the bar, as a `teams.depthBar.summary.*` key and
+ *  its values. */
+export type DepthSummaryClause =
+  | { key: "clearedOne"; values: Record<string, never> }
+  | { key: "cleared"; values: { to: number } }
+  | { key: "unset"; values: Record<string, never> }
+  | { key: "cannotClear"; values: Record<string, never> }
+  | { key: "manual"; values: { depth: number } }
+  | { key: "clears"; values: { depth: number } }
   | { key: "sure"; values: { sure: number } }
-  | { key: "sureNone"; values: Record<string, never> }
   | { key: "likely"; values: { battle: number } }
   | { key: "likelyRange"; values: { from: number; to: number } }
   | { key: "stretch"; values: { stretch: number } }
+  | { key: "close"; values: { battle: number } }
 
-/** The estimate's bands as clauses ("1–10 for sure", "11 likely", "up to 12 at best"), leaving out
- *  a band that adds nothing; empty for a manual depth or when the three depths agree. */
-export function depthBandClauses(bar: DepthBar): DepthBandClause[] {
-  if (bar.tone === "manual" || bar.tone === "none") return []
-  const { sure, filled, stretch } = bar
-  if (sure === filled && stretch === filled) return []
-  const clauses: DepthBandClause[] = [
-    sure > 0
-      ? { key: "sure", values: { sure } }
-      : { key: "sureNone", values: {} },
-  ]
-  if (sure < filled)
-    clauses.push(
-      sure + 1 === filled
-        ? { key: "likely", values: { battle: filled } }
-        : { key: "likelyRange", values: { from: sure + 1, to: filled } }
-    )
-  if (stretch > filled) clauses.push({ key: "stretch", values: { stretch } })
+/**
+ * The card's one summary line (feedback Dec 10: "1–7 cleared · safe to 12 · 13–14 likely"): the
+ * battles already cleared, then what the depth adds past them. A manual depth says it is the
+ * player's; an estimate gives its bands, leaving out a band that adds nothing or lies inside the
+ * cleared battles, and says when the next battle is close.
+ */
+export function depthSummaryClauses(bar: DepthBar): DepthSummaryClause[] {
+  const clauses: DepthSummaryClause[] = []
+  const { cleared, filled, sure, stretch } = bar
+  if (cleared === 1) clauses.push({ key: "clearedOne", values: {} })
+  else if (cleared > 1)
+    clauses.push({ key: "cleared", values: { to: cleared } })
+  if (bar.tone === "none") {
+    clauses.push({ key: "unset", values: {} })
+    return clauses
+  }
+  if (filled === 0) {
+    if (cleared === 0) clauses.push({ key: "cannotClear", values: {} })
+    return clauses
+  }
+  if (bar.tone === "manual") {
+    if (filled > cleared)
+      clauses.push({ key: "manual", values: { depth: filled } })
+    return clauses
+  }
+  if (sure === filled && stretch === filled) {
+    if (filled > cleared)
+      clauses.push({ key: "clears", values: { depth: filled } })
+  } else {
+    if (sure > cleared) clauses.push({ key: "sure", values: { sure } })
+    const likelyFrom = Math.max(sure, cleared) + 1
+    if (likelyFrom === filled)
+      clauses.push({ key: "likely", values: { battle: filled } })
+    else if (likelyFrom < filled)
+      clauses.push({
+        key: "likelyRange",
+        values: { from: likelyFrom, to: filled },
+      })
+    if (stretch > Math.max(filled, cleared))
+      clauses.push({ key: "stretch", values: { stretch } })
+  }
+  if (bar.tone === "close" && filled < bar.total)
+    clauses.push({ key: "close", values: { battle: filled + 1 } })
   return clauses
-}
-
-/** The tone in words beside the bar, so colour is not the only signal (LE audit 2, T3): a key
- *  under `teams.depthBar`, with the battle the team is close to; null without a depth. */
-export type DepthToneWord =
-  { key: "toneManual" | "toneRoom" } | { key: "close"; battle: number }
-
-export function depthToneWord(
-  depth: number | null,
-  tone: DepthTone
-): DepthToneWord | null {
-  if (depth === null || depth === 0) return null
-  if (tone === "manual") return { key: "toneManual" }
-  if (tone === "room") return { key: "toneRoom" }
-  if (tone === "close") return { key: "close", battle: depth + 1 }
-  return null
 }

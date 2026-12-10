@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { depthBandClauses, teamDepthBar, depthToneWord } from "./team-depth-bar"
+import { depthRange, depthSummaryClauses, teamDepthBar } from "./team-depth-bar"
 
 const estimate = (
   depth: number,
@@ -26,7 +26,14 @@ describe("teamDepthBar", () => {
         { displayedDepth: null, expectedBattleClears: null, estimate: null },
         18
       )
-    ).toEqual({ filled: 0, sure: 0, stretch: 0, total: 18, tone: "none" })
+    ).toEqual({
+      cleared: 0,
+      filled: 0,
+      sure: 0,
+      stretch: 0,
+      total: 18,
+      tone: "none",
+    })
   })
 
   it("marks a manual depth as manual, whatever the estimate", () => {
@@ -39,7 +46,14 @@ describe("teamDepthBar", () => {
         },
         18
       )
-    ).toEqual({ filled: 9, sure: 9, stretch: 9, total: 18, tone: "manual" })
+    ).toEqual({
+      cleared: 0,
+      filled: 9,
+      sure: 9,
+      stretch: 9,
+      total: 18,
+      tone: "manual",
+    })
   })
 
   it("marks an estimate within 10% of the next battle as close, else as room", () => {
@@ -67,7 +81,14 @@ describe("teamDepthBar", () => {
         },
         18
       )
-    ).toEqual({ filled: 7, sure: 6, stretch: 8, total: 18, tone: "room" })
+    ).toEqual({
+      cleared: 0,
+      filled: 7,
+      sure: 6,
+      stretch: 8,
+      total: 18,
+      tone: "room",
+    })
     expect(
       teamDepthBar(
         {
@@ -90,53 +111,95 @@ describe("teamDepthBar", () => {
   })
 })
 
-describe("depthBandClauses", () => {
-  const bar = (sure: number, filled: number, stretch: number) => ({
-    filled,
-    sure,
-    stretch,
-    total: 14,
-    tone: "room" as const,
+describe("cleared battles", () => {
+  it("reads the team's cleared battles, capped at the lane", () => {
+    const at = (clearedBattles: number) =>
+      teamDepthBar(
+        {
+          displayedDepth: 12,
+          expectedBattleClears: null,
+          estimate: estimate(12, 40),
+          clearedBattles,
+        },
+        18
+      ).cleared
+    expect(at(7)).toBe(7)
+    expect(at(30)).toBe(18)
+  })
+})
+
+const bar = (
+  cleared: number,
+  sure: number,
+  filled: number,
+  stretch: number,
+  tone: "room" | "close" | "manual" | "none" = "room"
+) => ({ cleared, filled, sure, stretch, total: 18, tone })
+
+describe("depthRange", () => {
+  it("starts after the cleared battles", () => {
+    expect(depthRange(bar(7, 12, 14, 14))).toEqual({
+      kind: "range",
+      from: 8,
+      to: 14,
+    })
+    expect(depthRange(bar(0, 10, 10, 10))).toEqual({
+      kind: "range",
+      from: 1,
+      to: 10,
+    })
   })
 
-  it("is empty when the bands agree or the depth is manual", () => {
-    expect(depthBandClauses(bar(10, 10, 10))).toEqual([])
-    expect(depthBandClauses({ ...bar(9, 10, 11), tone: "manual" })).toEqual([])
+  it("is done once the depth is all cleared", () => {
+    expect(depthRange(bar(10, 8, 8, 8))).toEqual({ kind: "done", cleared: 10 })
   })
 
-  it("leaves out an at-best band equal to the likely depth", () => {
-    expect(depthBandClauses(bar(10, 11, 11))).toEqual([
-      { key: "sure", values: { sure: 10 } },
-      { key: "likely", values: { battle: 11 } },
+  it("tells no depth from a team that can't clear battle 1", () => {
+    expect(depthRange(bar(0, 0, 0, 0, "none"))).toEqual({ kind: "unset" })
+    expect(depthRange(bar(0, 0, 0, 0))).toEqual({ kind: "none" })
+  })
+})
+
+describe("depthSummaryClauses", () => {
+  it("reads cleared, safe and likely battles past the cleared ones", () => {
+    expect(depthSummaryClauses(bar(7, 12, 14, 14))).toEqual([
+      { key: "cleared", values: { to: 7 } },
+      { key: "sure", values: { sure: 12 } },
+      { key: "likelyRange", values: { from: 13, to: 14 } },
     ])
   })
 
-  it("leaves out a likely band equal to the sure depth", () => {
-    expect(depthBandClauses(bar(11, 11, 12))).toEqual([
-      { key: "sure", values: { sure: 11 } },
+  it("leaves out a safe band inside the cleared battles", () => {
+    expect(depthSummaryClauses(bar(9, 6, 11, 12))).toEqual([
+      { key: "cleared", values: { to: 9 } },
+      { key: "likelyRange", values: { from: 10, to: 11 } },
       { key: "stretch", values: { stretch: 12 } },
     ])
   })
 
-  it("spans several likely battles and a team sure of none", () => {
-    expect(depthBandClauses(bar(0, 2, 3))).toEqual([
-      { key: "sureNone", values: {} },
-      { key: "likelyRange", values: { from: 1, to: 2 } },
-      { key: "stretch", values: { stretch: 3 } },
+  it("says one depth once when the bands agree, and a manual depth is the player's", () => {
+    expect(depthSummaryClauses(bar(0, 10, 10, 10))).toEqual([
+      { key: "clears", values: { depth: 10 } },
+    ])
+    expect(depthSummaryClauses(bar(1, 9, 9, 9, "manual"))).toEqual([
+      { key: "clearedOne", values: {} },
+      { key: "manual", values: { depth: 9 } },
     ])
   })
-})
 
-describe("depthToneWord", () => {
-  it("names the tone, with the battle a close team reaches", () => {
-    expect(depthToneWord(11, "manual")).toEqual({ key: "toneManual" })
-    expect(depthToneWord(11, "room")).toEqual({ key: "toneRoom" })
-    expect(depthToneWord(12, "close")).toEqual({ key: "close", battle: 13 })
+  it("names a close next battle", () => {
+    expect(depthSummaryClauses(bar(0, 11, 11, 11, "close"))).toEqual([
+      { key: "clears", values: { depth: 11 } },
+      { key: "close", values: { battle: 12 } },
+    ])
   })
 
-  it("has no word without a depth", () => {
-    expect(depthToneWord(null, "room")).toBeNull()
-    expect(depthToneWord(0, "close")).toBeNull()
-    expect(depthToneWord(5, "none")).toBeNull()
+  it("says when there is no depth or no battle in reach", () => {
+    expect(depthSummaryClauses(bar(0, 0, 0, 0, "none"))).toEqual([
+      { key: "unset", values: {} },
+    ])
+    expect(depthSummaryClauses(bar(0, 0, 0, 0))).toEqual([
+      { key: "cannotClear", values: {} },
+    ])
   })
 })

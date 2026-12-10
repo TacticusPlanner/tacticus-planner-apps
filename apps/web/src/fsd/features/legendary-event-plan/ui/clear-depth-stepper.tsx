@@ -13,6 +13,7 @@ export function ClearDepthStepper({
   onChange,
   clearable = true,
   disabled = false,
+  touch = false,
   "data-testid": testId = "clear-depth-stepper",
 }: {
   value: number | null
@@ -20,6 +21,8 @@ export function ClearDepthStepper({
   onChange: (depth: number | null) => void
   clearable?: boolean
   disabled?: boolean
+  /** Touch-sized buttons (the depth editor's sheet on a phone). */
+  touch?: boolean
   "data-testid"?: string
 }) {
   const { t } = useTranslation("legendaryEvents")
@@ -37,6 +40,7 @@ export function ClearDepthStepper({
       max={Math.max(1, battleCount)}
       min={1}
       onChange={onChange}
+      touch={touch}
       // Until a depth is set or estimated, the clears come from the estimate (LE audit 3, D6).
       placeholder={t("teams.depth.placeholder")}
       value={value}

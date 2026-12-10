@@ -253,8 +253,6 @@
     "hiddenUnits_other": "{{count}} unidades más, mostrarlas",
     "createTeam_one": "Equipo para {{count}} objetivo",
     "createTeam_other": "Equipo para {{count}} objetivos",
-    "expand": "Expandir",
-    "collapse": "Contraer",
     "showAll": "Mostrar todos",
     "showBest": "Mostrar los mejores {{count}}"
   },
@@ -512,7 +510,7 @@
     }
   },
   "teams": {
-    "title": "Equipos",
+    "title": "Equipos seleccionados",
     "add": "Crear equipo",
     "empty": "Aún no hay equipos en {{lane}}.",
     "loading": "Cargando equipos…",
@@ -538,9 +536,7 @@
     "menu": {
       "label": "Acciones de {{name}}",
       "edit": "Editar",
-      "delete": "Eliminar",
-      "editDepth": "Editar profundidad",
-      "closeDepth": "Ocultar profundidad"
+      "delete": "Eliminar"
     },
     "editor": {
       "createTitle": "Crear equipo en {{lane}}",
@@ -618,25 +614,33 @@
       "label": "Supera las batallas 1–{{depth}} de {{total}}",
       "labelNone": "No supera ninguna de {{total}} batallas",
       "close": "Cerca de la batalla {{battle}}",
-      "bands": {
-        "sure": "Supera las batallas 1–{{sure}} seguro",
-        "sureNone": "Ninguna batalla segura",
-        "likely": "{{battle}} probablemente",
-        "likelyRange": "{{from}}–{{to}} probablemente",
-        "stretch": "hasta {{stretch}} en el mejor caso"
-      },
       "manual": "Profundidad fijada por ti",
-      "toneManual": "Fijada por ti",
-      "toneRoom": "Con margen",
-      "range": "1–{{depth}}",
       "unsetShort": "Sin profundidad",
-      "cannotClearShort": "No supera"
+      "cannotClearShort": "No supera",
+      "rangeFrom": "{{from}}–{{to}}",
+      "rangeOne": "{{battle}}",
+      "doneShort": "Superadas",
+      "rangeLabel": "Batallas {{from}}–{{to}} por jugar",
+      "doneLabel": "Batallas 1–{{cleared}} ya superadas",
+      "summary": {
+        "clearedOne": "1 superada",
+        "cleared": "1–{{to}} superadas",
+        "unset": "sin profundidad",
+        "cannotClear": "aún no supera la batalla 1",
+        "manual": "hasta {{depth}}, fijada por ti",
+        "clears": "supera hasta {{depth}}",
+        "sure": "segura hasta {{sure}}",
+        "likely": "{{battle}} probable",
+        "likelyRange": "{{from}}–{{to}} probables",
+        "stretch": "hasta {{stretch}} en el mejor caso",
+        "close": "cerca de {{battle}}",
+        "pointsLeft": "quedan {{points}} pts"
+      }
     },
     "editDepth": "Editar profundidad",
     "details": "Detalles",
     "objectives": "Objetivos",
     "objectiveUncovered": "{{objective}}: ningún miembro del equipo lo cubre",
-    "uncovered": "No cubre: {{objectives}}",
     "sort": {
       "title": "Ordenar",
       "options": {
@@ -646,6 +650,21 @@
         "objectives": "Más objetivos",
         "weakest": "Más débiles primero"
       }
+    },
+    "depthEditor": {
+      "title": "{{name}}: profundidad",
+      "open": "Editar la profundidad de {{name}}",
+      "cleared": "Ya superadas",
+      "safe": "Seguras",
+      "likely": "Probables",
+      "likelyMargin": "Probables ({{percent}} % por encima de la batalla {{battle}})",
+      "atBest": "En el mejor caso",
+      "battle": "Batalla {{battle}}",
+      "shortValue": "faltan {{percent}} %",
+      "estimated": "Estimada",
+      "setByYou": "Fijada por ti",
+      "useEstimate": "Usar estimación ({{depth}})",
+      "done": "Listo"
     }
   },
   "objective": {

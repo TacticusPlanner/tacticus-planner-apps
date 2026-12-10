@@ -253,8 +253,6 @@
     "hiddenUnits_other": "{{count}} weitere Einheiten anzeigen",
     "createTeam_one": "Team für {{count}} Ziel",
     "createTeam_other": "Team für {{count}} Ziele",
-    "expand": "Ausklappen",
-    "collapse": "Einklappen",
     "showAll": "Alle zeigen",
     "showBest": "Beste {{count}} zeigen"
   },
@@ -512,7 +510,7 @@
     }
   },
   "teams": {
-    "title": "Teams",
+    "title": "Ausgewählte Teams",
     "add": "Team erstellen",
     "empty": "Noch keine Teams auf {{lane}}.",
     "loading": "Teams werden geladen …",
@@ -538,9 +536,7 @@
     "menu": {
       "label": "Aktionen für {{name}}",
       "edit": "Bearbeiten",
-      "delete": "Löschen",
-      "editDepth": "Kampftiefe bearbeiten",
-      "closeDepth": "Kampftiefe ausblenden"
+      "delete": "Löschen"
     },
     "editor": {
       "createTitle": "Team auf {{lane}} erstellen",
@@ -618,25 +614,33 @@
       "label": "Schafft Kämpfe 1–{{depth}} von {{total}}",
       "labelNone": "Schafft keinen von {{total}} Kämpfen",
       "close": "Knapp vor Kampf {{battle}}",
-      "bands": {
-        "sure": "Schafft Kämpfe 1–{{sure}} sicher",
-        "sureNone": "Kein Kampf sicher",
+      "manual": "Von dir gesetzte Tiefe",
+      "unsetShort": "Keine Tiefe",
+      "cannotClearShort": "Nicht schaffbar",
+      "rangeFrom": "{{from}}–{{to}}",
+      "rangeOne": "{{battle}}",
+      "doneShort": "Geschafft",
+      "rangeLabel": "Kämpfe {{from}}–{{to}} zu spielen",
+      "doneLabel": "Kämpfe 1–{{cleared}} schon geschafft",
+      "summary": {
+        "clearedOne": "1 geschafft",
+        "cleared": "1–{{to}} geschafft",
+        "unset": "keine Tiefe gesetzt",
+        "cannotClear": "schafft Kampf 1 noch nicht",
+        "manual": "bis {{depth}}, von dir gesetzt",
+        "clears": "schafft bis {{depth}}",
+        "sure": "sicher bis {{sure}}",
         "likely": "{{battle}} wahrscheinlich",
         "likelyRange": "{{from}}–{{to}} wahrscheinlich",
-        "stretch": "bestenfalls bis {{stretch}}"
-      },
-      "manual": "Von dir gesetzte Tiefe",
-      "toneManual": "Von dir gesetzt",
-      "toneRoom": "Mit Reserve",
-      "range": "1–{{depth}}",
-      "unsetShort": "Keine Tiefe",
-      "cannotClearShort": "Nicht schaffbar"
+        "stretch": "bestenfalls bis {{stretch}}",
+        "close": "knapp vor {{battle}}",
+        "pointsLeft": "noch {{points}} Pkt."
+      }
     },
     "editDepth": "Tiefe bearbeiten",
     "details": "Details",
     "objectives": "Ziele",
     "objectiveUncovered": "{{objective}}: kein Teammitglied deckt es ab",
-    "uncovered": "Deckt nicht ab: {{objectives}}",
     "sort": {
       "title": "Sortieren",
       "options": {
@@ -646,6 +650,21 @@
         "objectives": "Meiste Ziele",
         "weakest": "Schwächste zuerst"
       }
+    },
+    "depthEditor": {
+      "title": "{{name}}: Kampftiefe",
+      "open": "Kampftiefe von {{name}} bearbeiten",
+      "cleared": "Schon geschafft",
+      "safe": "Sicher geschafft",
+      "likely": "Wahrscheinlich",
+      "likelyMargin": "Wahrscheinlich ({{percent}} % über Kampf {{battle}})",
+      "atBest": "Bestenfalls",
+      "battle": "Kampf {{battle}}",
+      "shortValue": "{{percent}} % zu wenig",
+      "estimated": "Geschätzt",
+      "setByYou": "Von dir gesetzt",
+      "useEstimate": "Schätzung verwenden ({{depth}})",
+      "done": "Fertig"
     }
   },
   "objective": {
