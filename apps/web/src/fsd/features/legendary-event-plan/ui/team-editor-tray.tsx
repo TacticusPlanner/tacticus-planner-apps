@@ -33,15 +33,17 @@ export interface TeamSlotsProps {
 function Portrait({
   unitId,
   className,
+  size = "portrait-sm",
 }: {
   unitId: string
   className?: string
+  size?: "portrait-xs" | "portrait-sm"
 }) {
   return (
     <EntityIcon
       alt=""
       className={cn("rounded-md", className)}
-      size="portrait-sm"
+      size={size}
       src={characterIcon(unitId as UnitId)}
     />
   )
@@ -102,18 +104,23 @@ export function TeamEditorTray({
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <ul
           aria-label={t("teams.editor.members")}
-          className="flex items-center gap-1"
+          // Six 40px slots and "Team n/5" share one row at 375px.
+          className="flex items-center gap-0.5"
         >
           {memberUnitIds.map((unitId) => (
             <li key={unitId}>
               <Pressable
                 aria-label={t("teams.picker.remove", { name: nameOf(unitId) })}
-                className="relative flex size-11 items-center justify-center rounded-md"
+                className="relative flex size-10 items-center justify-center rounded-md"
                 data-testid="team-editor-tray-member"
                 data-unit={unitId}
                 onClick={() => onRemoveMember(unitId)}
               >
-                <Portrait className="ring-2 ring-primary" unitId={unitId} />
+                <Portrait
+                  className="ring-2 ring-primary"
+                  size="portrait-xs"
+                  unitId={unitId}
+                />
                 <span
                   aria-hidden="true"
                   className="absolute -top-0.5 -right-0.5 flex size-icon-sm items-center justify-center rounded-full bg-muted text-muted-foreground"
@@ -126,25 +133,26 @@ export function TeamEditorTray({
           {Array.from({ length: empty }, (_, at) => (
             <li
               aria-hidden="true"
-              className="flex size-11 items-center justify-center"
+              className="flex size-10 items-center justify-center"
               key={`empty-${at}`}
             >
-              <span className="size-portrait-sm rounded-md border-2 border-dashed border-muted-foreground/30" />
+              <span className="size-portrait-xs rounded-md border-2 border-dashed border-muted-foreground/30" />
             </li>
           ))}
-          <li className="ml-1">
+          <li className="ml-0.5">
             {reserveUnitId ? (
               <Pressable
                 aria-label={t("teams.picker.unsetReserve", {
                   name: nameOf(reserveUnitId),
                 })}
-                className="relative flex size-11 items-center justify-center rounded-md"
+                className="relative flex size-10 items-center justify-center rounded-md"
                 data-testid="team-editor-tray-reserve"
                 data-unit={reserveUnitId}
                 onClick={() => onRemoveReserve(reserveUnitId)}
               >
                 <Portrait
                   className="opacity-80 outline-2 outline-offset-1 outline-primary outline-dashed"
+                  size="portrait-xs"
                   unitId={reserveUnitId}
                 />
                 <span
@@ -163,13 +171,13 @@ export function TeamEditorTray({
                     : "teams.editor.addReserve"
                 )}
                 data-picking={pickingReserve ? "true" : undefined}
-                className="flex size-11 items-center justify-center rounded-md"
+                className="flex size-10 items-center justify-center rounded-md"
                 data-testid="team-editor-tray-add-reserve"
                 onClick={() => onPickReserve(!pickingReserve)}
               >
                 <span
                   className={cn(
-                    "flex size-portrait-sm items-center justify-center rounded-md border-2 border-dashed",
+                    "flex size-portrait-xs items-center justify-center rounded-md border-2 border-dashed",
                     pickingReserve
                       ? "border-primary bg-primary/10 text-primary"
                       : "border-muted-foreground/50 text-muted-foreground"
@@ -181,7 +189,7 @@ export function TeamEditorTray({
             )}
           </li>
         </ul>
-        <span className="ml-auto flex items-center gap-1.5 text-sm font-medium">
+        <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium">
           {t("teams.editor.team")}
           <TeamMemberCount count={memberUnitIds.length} pulse={pulse} />
         </span>
