@@ -108,7 +108,12 @@ export function QuestBundleCard({
         <BundleProgress heroName={heroName} progress={progress} />
       ) : null}
       {shardNodes === null ? null : (
-        <BundleSources heroId={heroId} heroName={heroName} nodes={shardNodes} />
+        <BundleSources
+          heroId={heroId}
+          heroName={heroName}
+          nodes={shardNodes}
+          target={bundle.shardsPerMedal * MEDALS_PER_QUEST}
+        />
       )}
     </section>
   )
@@ -178,10 +183,13 @@ function BundleSources({
   heroId,
   heroName,
   nodes,
+  target,
 }: {
   heroId: string
   heroName: string
   nodes: readonly FarmLocation[]
+  /** The bundle's shards, which each source is measured against. */
+  target: number
 }) {
   const { t, i18n } = useTranslation("quest")
   const number = numberFormat(i18n.language)
@@ -215,8 +223,10 @@ function BundleSources({
         <p className="flex flex-wrap items-center gap-x-2 text-sm">
           <span className="tabular-nums">{parts.join(" · ")}</span>
           <QuestShardSources
+            heroId={heroId}
             label={label}
             nodes={nodes}
+            target={target}
             offers={shopOffers}
             trigger={
               <Button

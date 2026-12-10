@@ -235,7 +235,12 @@
     "optionsReset": "Volver a la sugerencia",
     "optionsDone": "Listo",
     "offObjective_one": "{{count}} unidad incumple un objetivo",
-    "offObjective_other": "{{count}} unidades incumplen un objetivo"
+    "offObjective_other": "{{count}} unidades incumplen un objetivo",
+    "roles": {
+      "healer": "Sanador",
+      "mechanic": "Mecánico",
+      "summoner": "Invocador"
+    }
   },
   "estimate": {
     "title": "Estimación de victoria",
@@ -269,7 +274,7 @@
     "title": "Botín para tus objetivos",
     "empty": "Tus objetivos no necesitan ningún botín de esta misión.",
     "have": "{{have}} / {{need}}",
-    "battles": "Batallas",
+    "battles": "Batallas y objetivos",
     "showAll": "Mostrar los {{count}}",
     "showFewer": "Mostrar menos",
     "goals_one": "{{formatted}} objetivo",
@@ -365,7 +370,11 @@
       "shopsTitle": "Tiendas",
       "chance": "{{chance}} de probabilidad por incursión",
       "chanceEnergy": "{{chance}} de probabilidad por incursión · unas {{energy}} de energía por fragmento",
-      "shopQty": "×{{qty}} por"
+      "shopQty": "×{{qty}} por",
+      "matchIntro": "Cada fuente por sí sola, para los fragmentos del paquete:",
+      "matchDays_one": "unos {{formatted}} día",
+      "matchDays_other": "unos {{formatted}} días",
+      "matchNever": "sin existencias"
     }
   }
 }

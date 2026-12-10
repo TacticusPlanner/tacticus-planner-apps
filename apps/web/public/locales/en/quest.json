@@ -235,7 +235,12 @@
     "optionsReset": "Reset to suggested",
     "optionsDone": "Done",
     "offObjective_one": "{{count}} unit breaks an objective",
-    "offObjective_other": "{{count}} units break an objective"
+    "offObjective_other": "{{count}} units break an objective",
+    "roles": {
+      "healer": "Healer",
+      "mechanic": "Mechanic",
+      "summoner": "Summoner"
+    }
   },
   "estimate": {
     "title": "Clear estimate",
@@ -269,7 +274,7 @@
     "title": "Drops for your goals",
     "empty": "Your goals need none of this quest's drops.",
     "have": "{{have}} / {{need}}",
-    "battles": "Battles",
+    "battles": "Battles and goals",
     "showAll": "Show all {{count}}",
     "showFewer": "Show fewer",
     "goals_one": "{{formatted}} goal",
@@ -365,7 +370,11 @@
       "shopsTitle": "Shops",
       "chance": "{{chance}} chance per raid",
       "chanceEnergy": "{{chance}} chance per raid · about {{energy}} energy per shard",
-      "shopQty": "×{{qty}} for"
+      "shopQty": "×{{qty}} for",
+      "matchIntro": "Each source on its own, for the bundle's",
+      "matchDays_one": "about {{formatted}} day",
+      "matchDays_other": "about {{formatted}} days",
+      "matchNever": "not in stock"
     }
   }
 }

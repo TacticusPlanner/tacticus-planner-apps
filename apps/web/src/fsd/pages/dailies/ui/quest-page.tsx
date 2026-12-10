@@ -31,6 +31,7 @@ import {
   questVerdict,
   projectQuest,
   QuestEstimateBlock,
+  ObjectiveChips,
   QuestTeamSection,
   questTierCap,
   questPickerHeroes,
@@ -436,6 +437,17 @@ export function QuestPage() {
       value={heroId}
     />
   )
+  // Without a roster only the featured hero's own verdicts hold.
+  const badges =
+    teamView.status === "ready"
+      ? teamView.team.badges
+      : teamView.status === "unsynced"
+        ? teamView.team.badges.map((badge) =>
+            badge.kind === "unreachable" || badge.kind === "dependsOnPlay"
+              ? badge
+              : { kind: "none" as const }
+          )
+        : undefined
   const team = (
     <QuestTeamSection
       battleNumber={selected?.number ?? null}
@@ -449,6 +461,15 @@ export function QuestPage() {
         ) : null
       }
       nameOf={unitName}
+      objectives={
+        selected ? (
+          <ObjectiveChips
+            badges={badges}
+            heroName={shownHeroLabel}
+            objectives={selected.objectives}
+          />
+        ) : null
+      }
       onOptionsOpen={() =>
         heroId && selected
           ? captureEvent({
@@ -461,17 +482,6 @@ export function QuestPage() {
       view={teamView}
     />
   )
-  // Without a roster only the featured hero's own verdicts hold.
-  const badges =
-    teamView.status === "ready"
-      ? teamView.team.badges
-      : teamView.status === "unsynced"
-        ? teamView.team.badges.map((badge) =>
-            badge.kind === "unreachable" || badge.kind === "dependsOnPlay"
-              ? badge
-              : { kind: "none" as const }
-          )
-        : undefined
   const opensAt =
     instance?.phase === "preview" && !browsing
       ? dateTimeFormat(dateLocale, {

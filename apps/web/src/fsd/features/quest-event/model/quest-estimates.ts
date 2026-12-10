@@ -341,3 +341,39 @@ export function estimateVerdict(
   if (team.marginal) return "close"
   return clearsEasily(team) ? "easy" : "clears"
 }
+
+const VERDICT_RANK: Record<QuestVerdict, number> = {
+  clears: 2,
+  close: 1,
+  fails: 0,
+  unknown: -1,
+  pending: -1,
+}
+
+/** Without estimates, the role pick stays when the team keeps at least this share of the power. */
+const ROLE_POWER_SHARE = 0.95
+
+/**
+ * Whether the suggested team keeps its role pick (feedback round 4, like the LE team suggestions'
+ * support swap): the role only breaks ties, so the team with it stays when its verdict is as good
+ * as the strongest team's and it still clears (when both fail, the strongest shows how close the
+ * battle is). Without estimates, it stays when it keeps 95% of the strongest team's power, or when
+ * power is unknown.
+ */
+export function keepsRolePick(
+  withRole: { team: QuestTeam; estimate: QuestBattleEstimate | null },
+  strongest: { team: QuestTeam; estimate: QuestBattleEstimate | null }
+): boolean {
+  const roleVerdict = questVerdict(withRole.estimate)
+  const strongestVerdict = questVerdict(strongest.estimate)
+  if (VERDICT_RANK[roleVerdict] >= 0 && VERDICT_RANK[strongestVerdict] >= 0) {
+    return (
+      roleVerdict !== "fails" &&
+      VERDICT_RANK[roleVerdict] >= VERDICT_RANK[strongestVerdict]
+    )
+  }
+  const rolePower = withRole.team.totalPower
+  const strongestPower = strongest.team.totalPower
+  if (rolePower === null || strongestPower === null) return true
+  return rolePower >= ROLE_POWER_SHARE * strongestPower
+}

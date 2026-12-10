@@ -235,7 +235,12 @@
     "optionsReset": "Revenir à la suggestion",
     "optionsDone": "Terminé",
     "offObjective_one": "{{count}} unité enfreint un objectif",
-    "offObjective_other": "{{count}} unités enfreignent un objectif"
+    "offObjective_other": "{{count}} unités enfreignent un objectif",
+    "roles": {
+      "healer": "Soigneur",
+      "mechanic": "Mécanicien",
+      "summoner": "Invocateur"
+    }
   },
   "estimate": {
     "title": "Estimation de victoire",
@@ -269,7 +274,7 @@
     "title": "Butin pour vos objectifs",
     "empty": "Vos objectifs n'ont besoin d'aucun butin de cette quête.",
     "have": "{{have}} / {{need}}",
-    "battles": "Batailles",
+    "battles": "Batailles et objectifs",
     "showAll": "Tout afficher ({{count}})",
     "showFewer": "Afficher moins",
     "goals_one": "{{formatted}} objectif",
@@ -365,7 +370,11 @@
       "shopsTitle": "Boutiques",
       "chance": "{{chance}} de chance par raid",
       "chanceEnergy": "{{chance}} de chance par raid · environ {{energy}} d’énergie par fragment",
-      "shopQty": "×{{qty}} pour"
+      "shopQty": "×{{qty}} pour",
+      "matchIntro": "Chaque source seule, pour les fragments du pack :",
+      "matchDays_one": "environ {{formatted}} jour",
+      "matchDays_other": "environ {{formatted}} jours",
+      "matchNever": "pas en stock"
     }
   }
 }

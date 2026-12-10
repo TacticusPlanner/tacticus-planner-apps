@@ -391,6 +391,12 @@ describe("QuestPage", () => {
     expect(screen.getByTestId("quest-team-no-power")).toBeVisible()
     await user.click(screen.getByTestId("quest-team-all-options"))
     const options = await screen.findByRole("dialog")
+    // The battle's objectives sit above the list, with the team's verdicts.
+    expect(
+      within(
+        within(options).getByTestId("quest-team-options-objectives")
+      ).getAllByRole("listitem").length
+    ).toBeGreaterThan(0)
     expect(
       within(options)
         .getAllByTestId("quest-team-option")

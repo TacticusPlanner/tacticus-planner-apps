@@ -22,14 +22,20 @@ import {
 import { numberFormat } from "@/shared/lib"
 
 import { questPickedPower, toggleQuestPick } from "../model/quest-team"
-import type { QuestTeam, QuestUnitLevel } from "../model/quest-team"
+import type {
+  QuestTeam,
+  QuestUnitLevel,
+  QuestUnitRole,
+} from "../model/quest-team"
 import { QuestAboveCapHint } from "./quest-above-cap-hint"
+import { QuestRoleIcons } from "./quest-role-icons"
 
 /**
  * Every unit eligible for a quest battle, strongest first at the tier cap, each with its rarity,
  * stars and rank at the cap, with the featured hero pinned on top; the allowed-faction units that
  * break an objective follow below a divider. Starts from the suggested team; picks only compare the
- * team power in the footer and are not saved.
+ * team power in the footer and are not saved. The battle's objectives head the list, and each unit
+ * shows its healer, mechanic and summoner roles (feedback round 4).
  */
 export function QuestTeamOptionsDialog({
   open,
@@ -37,7 +43,10 @@ export function QuestTeamOptionsDialog({
   team,
   battleNumber,
   nameOf,
+  objectives = null,
 }: {
+  /** The battle's objective chips, shown above the units. */
+  objectives?: ReactNode
   open: boolean
   onOpenChange: (open: boolean) => void
   team: QuestTeam
@@ -70,6 +79,11 @@ export function QuestTeamOptionsDialog({
         </ResponsiveDialogDescription>
       </ResponsiveDialogHeader>
       <ResponsiveDialogBody>
+        {objectives === null ? null : (
+          <div className="mb-3" data-testid="quest-team-options-objectives">
+            {objectives}
+          </div>
+        )}
         <ol className="flex flex-col gap-1.5">
           {featured ? (
             <li>
@@ -82,6 +96,7 @@ export function QuestTeamOptionsDialog({
                 name={`${nameOf(featured.unitId)} · ${t("team.featured")}`}
                 progression={featured.progression}
                 rank={featured.rank}
+                roles={featured.roles}
                 selected
                 unitId={featured.unitId}
               />
@@ -125,6 +140,7 @@ export function QuestTeamOptionsDialog({
                     }
                     progression={option.progression}
                     rank={option.rank}
+                    roles={option.roles}
                     selected={selected}
                     unitId={option.unitId}
                   />
@@ -167,7 +183,9 @@ function OptionRow({
   selected,
   lead,
   onPress,
+  roles,
 }: {
+  roles: readonly QuestUnitRole[]
   unitId: string
   name: string
   progression: Progression
@@ -190,7 +208,10 @@ function OptionRow({
         className="shrink-0 rounded-full bg-portrait"
         src={characterIcon(unitId as UnitId)}
       />
-      <span className="min-w-0 flex-1 truncate">{name}</span>
+      <span className="flex min-w-0 flex-1 items-center gap-1">
+        <span className="min-w-0 truncate">{name}</span>
+        <QuestRoleIcons roles={roles} />
+      </span>
       <ProgressionSummary
         className="shrink-0 flex-nowrap"
         data-testid="quest-team-option-progression"

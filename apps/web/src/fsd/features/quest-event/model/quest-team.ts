@@ -31,6 +31,23 @@ export type QuestTeamCharacter = {
   rangedHits: number | null
   activeAbilityDamage?: readonly string[]
   passiveAbilityDamage?: readonly string[]
+  /** Catalog `summons`: any value but "none" summons (feedback round 4). */
+  summons?: string
+}
+
+/** The roles that matter in a quest (feedback round 4): healers and mechanics keep a team up,
+ *  summoners draw enemy attacks away with their summons. */
+export type QuestUnitRole = "healer" | "mechanic" | "summoner"
+
+/** A unit's quest roles: the Healer and Mechanic traits, and any summoning (catalog `summons`). */
+function questUnitRoles(unit: QuestTeamCharacter): QuestUnitRole[] {
+  const roles: QuestUnitRole[] = []
+  if (unit.traits.includes("Healer")) roles.push("healer")
+  if (unit.traits.includes("Mechanic")) roles.push("mechanic")
+  if (unit.summons !== undefined && unit.summons !== "none") {
+    roles.push("summoner")
+  }
+  return roles
 }
 
 type Objective = { type: string; target?: string | null; score: number }
@@ -152,6 +169,8 @@ export function passesObjective(
 
 type QuestTeamMember = {
   unitId: string
+  /** Healer, mechanic or summoner, for the role icons. */
+  roles: QuestUnitRole[]
   featured: boolean
   /** Null when the unit power data is unavailable. */
   power: number | null
@@ -187,6 +206,32 @@ export type QuestTeam = {
   /** Per objective, the members that break it (empty when none does). */
   breakers: string[][]
   powerUnavailable: boolean
+  /** The roles the team keeps one of (`preferredQuestRoles`); empty for no preference. */
+  preferredRoles: readonly QuestUnitRole[]
+}
+
+/** Objectives that make healing pointless or forbidden: a no-healing rule, or no damage taken. */
+const NO_SUSTAIN_OBJECTIVES = new Set([
+  "DoNoHealOrRepair",
+  "NoDamageTakenByAnyHero",
+])
+
+/**
+ * The roles the suggested team keeps one of (feedback round 4): a healer, mechanic or summoner
+ * (summons distract enemies). A no-healing or no-damage-taken objective leaves summoners only. With
+ * summons ruled out (`UseNoSummons` in force) summoners don't count: the forced ones are already
+ * left out, and the others must not summon.
+ */
+function preferredQuestRoles(
+  objectives: readonly Objective[],
+  summonsRuledOut: boolean
+): readonly QuestUnitRole[] {
+  const noSustain = objectives.some((objective) =>
+    NO_SUSTAIN_OBJECTIVES.has(objective.type)
+  )
+  const roles: QuestUnitRole[] = noSustain ? [] : ["healer", "mechanic"]
+  if (!summonsRuledOut) roles.push("summoner")
+  return roles
 }
 
 export type QuestTeamCandidate = {
@@ -216,8 +261,53 @@ function byStrength(a: QuestTeamCandidate, b: QuestTeamCandidate) {
 }
 
 /**
+ * Puts the strongest eligible unit with a preferred role in place of the weakest pick (`picked` is
+ * changed in place), unless the featured hero or a pick already has one. Returns that unit.
+ */
+function addRolePick(
+  featured: QuestTeamCharacter,
+  picked: QuestTeamCandidate[],
+  eligible: readonly QuestTeamCandidate[],
+  preferredRoles: readonly QuestUnitRole[]
+): QuestTeamCandidate | undefined {
+  const hasRole = (unit: QuestTeamCharacter) =>
+    questUnitRoles(unit).some((role) => preferredRoles.includes(role))
+  if (
+    picked.length === 0 ||
+    hasRole(featured) ||
+    picked.some(({ character }) => hasRole(character))
+  ) {
+    return undefined
+  }
+  // Every eligible unit is picked while slots stay open, so a role pick only ever replaces one.
+  const rolePick = eligible.find(
+    (candidate) => !picked.includes(candidate) && hasRole(candidate.character)
+  )
+  if (rolePick) picked[picked.length - 1] = rolePick
+  return rolePick
+}
+
+/** Puts a damage-type swap in a free slot, else in place of the weakest pick but the role pick.
+ *  The objective's points outrank the role: with one open slot, the role pick gives way. */
+function placeSwap(
+  picked: QuestTeamCandidate[],
+  swap: QuestTeamCandidate,
+  openSlots: number,
+  rolePick: QuestTeamCandidate | undefined
+) {
+  if (picked.length < openSlots) {
+    picked.push(swap)
+    return
+  }
+  const replaced = picked.findLastIndex((candidate) => candidate !== rolePick)
+  picked[replaced >= 0 ? replaced : picked.length - 1] = swap
+}
+
+/**
  * The suggested team (design D2): the featured hero, then the eligible candidates by capped power
- * (ties by id) up to `deploySlots` − 1, with one swap for a `DamageType` objective nobody meets.
+ * (ties by id) up to `deploySlots` − 1. When nobody in it has a preferred role
+ * (`preferredQuestRoles`), the strongest eligible unit that does takes the weakest pick's place;
+ * then one swap for a `DamageType` objective nobody meets, which keeps that role pick.
  * A restriction the featured hero fails is unreachable and filters nobody (design D4).
  * `ignoreObjectives` builds the hard-rules team (allowed factions only) and still badges it against
  * the objectives, for the estimate without objectives.
@@ -233,6 +323,8 @@ export function selectQuestTeam(input: {
   deploySlots: number
   summoners: ReadonlySet<string>
   ignoreObjectives?: boolean
+  /** False builds the team without the role pick, for `keepsRolePick` (default true). */
+  preferRoles?: boolean
 }): QuestTeam {
   const { featured, objectives, summoners } = input
   const active = input.ignoreObjectives
@@ -255,6 +347,15 @@ export function selectQuestTeam(input: {
   const openSlots = Math.max(0, input.deploySlots - 1)
   const picked = eligible.slice(0, openSlots)
 
+  const preferredRoles = preferredQuestRoles(
+    objectives,
+    active.some((objective) => objective.type === "UseNoSummons")
+  )
+  const rolePick =
+    input.preferRoles === false
+      ? undefined
+      : addRolePick(featured, picked, eligible, preferredRoles)
+
   for (const objective of input.ignoreObjectives ? [] : objectives) {
     if (objective.type !== "DamageType") continue
     const type = objective.target ?? ""
@@ -265,8 +366,7 @@ export function selectQuestTeam(input: {
     const swap = eligible.find(
       (candidate) => !picked.includes(candidate) && dealt(candidate.character)
     )
-    if (swap && picked.length > 0) picked[picked.length - 1] = swap
-    else if (swap) picked.push(swap)
+    if (swap) placeSwap(picked, swap, openSlots, rolePick)
   }
 
   const team = [
@@ -307,6 +407,7 @@ export function selectQuestTeam(input: {
 
   const option = (candidate: QuestTeamCandidate) => ({
     unitId: candidate.character.id,
+    roles: questUnitRoles(candidate.character),
     power: candidate.power,
     atCap: candidate.atCap,
     progression: candidate.progression,
@@ -316,6 +417,7 @@ export function selectQuestTeam(input: {
   return {
     members: team.map((member) => ({
       unitId: member.character.id,
+      roles: questUnitRoles(member.character),
       featured: member.featured,
       power: member.power,
       atCap: member.atCap,
@@ -342,6 +444,7 @@ export function selectQuestTeam(input: {
         .map(({ character }) => character.id)
     ),
     powerUnavailable,
+    preferredRoles,
   }
 }
 

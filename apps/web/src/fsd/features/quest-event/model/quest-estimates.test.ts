@@ -8,6 +8,7 @@ import type { QuestBattle } from "./quest-battles"
 import {
   calibrateQuestPowerRatio,
   estimateQuestBattle,
+  keepsRolePick,
   projectQuest,
   questBattlePower,
   questVerdict,
@@ -90,6 +91,7 @@ const team = (
 ): QuestTeam => ({
   members: members.map((member, index) => ({
     unitId: member.unitId,
+    roles: [],
     featured: index === 0,
     power: 0,
     atCap: member.atCap ?? true,
@@ -105,6 +107,7 @@ const team = (
   badges,
   breakers,
   powerUnavailable: false,
+  preferredRoles: [],
 })
 
 const psykerBattle = {
@@ -391,5 +394,40 @@ describe("calibrateQuestPowerRatio", () => {
     ])
     expect(ratio).toBeGreaterThan(0.8)
     expect(ratio).toBeLessThanOrEqual(1.1)
+  })
+})
+
+describe("keepsRolePick", () => {
+  const ready = (clears: boolean, marginal = false) =>
+    ({ kind: "ready", first: { clears, marginal } }) as QuestBattleEstimate
+  const side = (
+    power: number | null,
+    estimate: QuestBattleEstimate | null
+  ) => ({
+    team: team([{ unitId: "hero" }], power as number),
+    estimate,
+  })
+
+  it("keeps the role pick only when it clears as well as the strongest team", () => {
+    expect(keepsRolePick(side(90, ready(true)), side(100, ready(true)))).toBe(
+      true
+    )
+    expect(
+      keepsRolePick(side(90, ready(true, true)), side(100, ready(true)))
+    ).toBe(false)
+    expect(
+      keepsRolePick(side(90, ready(true, true)), side(100, ready(true, true)))
+    ).toBe(true)
+    // When both fail, the strongest team shows how close the battle is.
+    expect(keepsRolePick(side(90, ready(false)), side(100, ready(false)))).toBe(
+      false
+    )
+  })
+
+  it("without estimates, keeps the role pick within 95% of the strongest team's power", () => {
+    const unknown = { kind: "unknown" } as const
+    expect(keepsRolePick(side(96, unknown), side(100, unknown))).toBe(true)
+    expect(keepsRolePick(side(80, null), side(100, null))).toBe(false)
+    expect(keepsRolePick(side(null, null), side(null, null))).toBe(true)
   })
 })
