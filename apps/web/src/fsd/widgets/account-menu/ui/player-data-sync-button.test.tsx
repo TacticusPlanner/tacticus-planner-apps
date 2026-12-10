@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@/test/render"
 import { describe, expect, it, vi } from "vitest"
-import { SidebarProvider } from "@workspace/ui/components/sidebar"
+import { MemoryRouter } from "react-router"
 import { TooltipProvider } from "@workspace/ui/components/tooltip"
 
 import type { PlayerDataStatus } from "@/shared/player-data-status"
@@ -52,11 +52,11 @@ function mockStatus(
 
 function renderButton() {
   return render(
-    <TooltipProvider>
-      <SidebarProvider>
+    <MemoryRouter>
+      <TooltipProvider>
         <PlayerDataSyncButton />
-      </SidebarProvider>
-    </TooltipProvider>
+      </TooltipProvider>
+    </MemoryRouter>
   )
 }
 
@@ -113,13 +113,13 @@ describe("PlayerDataSyncButton", () => {
     expect(screen.queryByTestId("auto-sync-fill")).not.toBeInTheDocument()
   })
 
-  it("shows the platform shortcut hint next to its label", () => {
+  it("shows its short label under the icon and announces the shortcut", () => {
     mockStatus("idle")
     renderButton()
 
-    expect(screen.getByTestId("player-data-sync-button")).toHaveTextContent(
-      "Ctrl+Shift+S"
-    )
+    const button = screen.getByTestId("player-data-sync-button")
+    expect(button).toHaveTextContent("nav.sync")
+    expect(button).toHaveAttribute("aria-keyshortcuts", "Control+Shift+S")
   })
 
   it("starts a sync on Ctrl/Cmd+Shift+S when not already syncing", () => {

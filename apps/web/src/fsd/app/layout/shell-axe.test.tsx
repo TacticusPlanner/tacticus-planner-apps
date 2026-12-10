@@ -51,10 +51,8 @@ describe("shell accessibility", () => {
         activeSection={home}
         getEntryPath={(item) => item.path}
         onCreateGoal={vi.fn()}
-        onPrimaryExpandedChange={vi.fn()}
         onSectionExpandedChange={vi.fn()}
         pageDescription="Home description"
-        primaryExpanded={false}
         quickActions={quickActions}
         sectionExpanded
         sectionTitle="Home"

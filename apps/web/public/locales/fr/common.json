@@ -283,6 +283,8 @@
     "home": "Accueil",
     "homeDescription": "Aperçu de votre compte et raccourcis.",
     "createGoal": "Créer un objectif",
+    "newGoal": "Nouvel objectif",
+    "createGoalDescription": "Ajoutez un objectif pour un personnage ou une machine de guerre.",
     "goals": "Plan",
     "goalsDescription": "Suivez votre progression vers vos objectifs.",
     "myGame": "Mon jeu",
@@ -313,6 +315,7 @@
     "primaryNavigation": "Navigation principale",
     "sectionNavigation": "Pages de {{section}}",
     "collapseSection": "Masquer le menu {{section}}",
+    "collapseSectionDescription": "Tant que le menu est masqué, le nom de la section au-dessus du titre liste ses pages.",
     "expandSection": "Afficher le menu {{section}}",
     "quickActions": {
       "heading": "Actions rapides",
@@ -352,7 +355,9 @@
       "npcs_one": "{{count}} PNJ",
       "npcs_other": "{{count}} PNJ"
     },
-    "breadcrumb": "Fil d'Ariane"
+    "breadcrumb": "Fil d'Ariane",
+    "tour": "Visite",
+    "tourDescription": "Faites une courte visite de l'application."
   },
   "onslaught": {
     "sector": "Secteur",
@@ -2693,8 +2698,8 @@
         "content": "Utilisez cette barre de navigation pour vous déplacer entre les sections de l'interface, dont Mon jeu et les Événements Légendaires."
       },
       "sidebarFooter": {
-        "title": "Outils de la barre latérale",
-        "content": "Relancez cette visite à tout moment et développez ou réduisez la navigation principale depuis ici."
+        "title": "Visite",
+        "content": "Relancez cette visite à tout moment depuis ici."
       },
       "bottomNavigationGroup": {
         "title": "Votre barre principale",
@@ -2710,7 +2715,7 @@
       },
       "sectionNavigation": {
         "title": "Pages de la section",
-        "content": "Ce menu liste les pages de la section en cours. Masquez-le avec le bouton de son en-tête et réaffichez-le avec le bouton à côté du titre de la page ; il reste tel que vous l'avez laissé pendant la navigation."
+        "content": "Ce menu liste les pages de la section en cours. Masquez-le avec le bouton de son en-tête et réaffichez-le avec le bouton à côté du titre de la page ; tant qu'il est masqué, le nom de la section à côté du titre liste ses pages. Il reste tel que vous l'avez laissé pendant la navigation."
       },
       "feedback": {
         "title": "Envoyer un commentaire",

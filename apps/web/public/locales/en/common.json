@@ -283,6 +283,8 @@
     "home": "Home",
     "homeDescription": "Your account overview and quick links.",
     "createGoal": "Create goal",
+    "newGoal": "New goal",
+    "createGoalDescription": "Add a goal for a character or machine of war.",
     "goals": "Plan",
     "goalsDescription": "Track progress toward your targets.",
     "myGame": "My Game",
@@ -313,6 +315,7 @@
     "primaryNavigation": "Main navigation",
     "sectionNavigation": "{{section}} pages",
     "collapseSection": "Hide {{section}} menu",
+    "collapseSectionDescription": "The section name above the page title lists its pages while the menu is hidden.",
     "expandSection": "Show {{section}} menu",
     "quickActions": {
       "heading": "Quick actions",
@@ -352,7 +355,9 @@
       "npcs_one": "{{count}} NPC",
       "npcs_other": "{{count}} NPCs"
     },
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "tour": "Tour",
+    "tourDescription": "Take a short tour of the app."
   },
   "onslaught": {
     "sector": "Sector",
@@ -2693,8 +2698,8 @@
         "content": "This menu groups the app's sections, including My Game and Legendary Events — use it to navigate between them at any time."
       },
       "sidebarFooter": {
-        "title": "Sidebar tools",
-        "content": "Replay this tour any time, and expand or collapse the main navigation rail from here."
+        "title": "Tour",
+        "content": "Replay this tour any time from here."
       },
       "bottomNavigationGroup": {
         "title": "Your main bar",
@@ -2710,7 +2715,7 @@
       },
       "sectionNavigation": {
         "title": "Section pages",
-        "content": "This menu lists the pages in the current section. Hide it with the button in its header and bring it back with the button beside the page title; it stays as you left it while you navigate."
+        "content": "This menu lists the pages in the current section. Hide it with the button in its header and bring it back with the button beside the page title; while it is hidden, the section name beside the title lists its pages. It stays as you left it while you navigate."
       },
       "feedback": {
         "title": "Send feedback",
