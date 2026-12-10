@@ -112,6 +112,11 @@ crafted upgrade in that range through its recipe, recursively, until only non-cr
 materials remain. The offered set SHALL be deduplicated, and each entry SHALL carry the
 total quantity that range requires, which SHALL prefill the target's quantity when it is
 selected. A Machine of War SHALL be offered the same expansion over its ability recipes.
+When the Upgrade goal counts toward a Rank goal that ends past the range's end (partway through
+the next rank, e.g. Diamond I (3/6) against a range ending at Diamond I), the range SHALL reach to
+that goal's end, its applied slots included, so the quantities cover every slot of the goals it
+counts toward; the card SHALL say which end the quantities reach to. Editing an Upgrade goal SHALL
+offer its materials the same way.
 
 Whenever the Upgrade goal type can be enabled for the selected unit, the offered set SHALL
 NOT be empty.
@@ -128,6 +133,13 @@ NOT be empty.
 - **WHEN** the user selects an offered material
 - **THEN** its target quantity prefills with the total number of that material the selected
   rank range requires, counting every crafted upgrade it is an ingredient of
+
+#### Scenario: Quantity reaches a linked Rank goal ending partway through a rank
+
+- **GIVEN** a Rank goal Gold III → Diamond I (3/6) for the selected Character
+- **WHEN** the Upgrade card's range is Gold III → Diamond I and it counts toward that Rank goal
+- **THEN** each material's quantity includes what the first three slots of Diamond I need, and
+  the "Counts toward" field says the quantities reach to Diamond I (3/6)
 
 #### Scenario: Changing the rank range changes the suggestions
 

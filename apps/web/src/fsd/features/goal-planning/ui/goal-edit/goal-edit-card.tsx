@@ -20,8 +20,10 @@ import { RankBadge } from "@/shared/ui"
 
 import {
   characterRelevantUpgradeQuantities,
+  linkedRankEndBeyond,
   mowRelevantUpgradeQuantities,
 } from "../../model/goal-creation-form/goal-spec-builder"
+import type { LinkedRankEnd } from "../../model/goal-creation-form/goal-spec-builder"
 import type { useProgressionPreview } from "../../model/goal-creation-form/use-progression-preview"
 import type { GoalFormIssueView } from "../../model/goal-creation-form/use-goal-validation-state"
 import {
@@ -77,6 +79,7 @@ export function GoalEditCard({
   mythic,
   note,
   links,
+  linkedRanks = [],
 }: {
   detail: GoalDetail
   /** The unit's live rank and progression from the synced roster, for the ladders' Current marker
@@ -107,6 +110,8 @@ export function GoalEditCard({
   note?: ReactNode
   /** Upgrade goals: the "Counts toward" field. */
   links?: ReactNode
+  /** Upgrade goals: the Rank targets of the goals it counts toward (its quantities reach their ends). */
+  linkedRanks?: readonly LinkedRankEnd[]
 }) {
   const resourcePreview = previews.resourcePreview ?? LOADING
 
@@ -220,6 +225,7 @@ export function GoalEditCard({
           detail={detail}
           draft={draft}
           issues={issues}
+          linkedRanks={linkedRanks}
           links={links}
           mythic={mythic}
           note={note}
@@ -250,6 +256,7 @@ function EditUpgradeCard({
   mythic,
   note,
   links,
+  linkedRanks,
 }: {
   detail: GoalDetail
   draft: Extract<GoalTargetDraft, { kind: "Upgrade" }>
@@ -265,20 +272,23 @@ function EditUpgradeCard({
   note?: ReactNode
   /** Upgrade goals: the "Counts toward" field. */
   links?: ReactNode
+  linkedRanks: readonly LinkedRankEnd[]
 }) {
   const { t } = useTranslation()
-  // The materials a range needs, with how many — as in creation.
+  // The materials a range needs, with how many — as in creation (to a linked Rank goal's end past it).
   const requiredFor = (
     ranges: Pick<typeof draft, "rankRange" | "activeRange" | "passiveRange">
   ): ReadonlyMap<UpgradeId, number> => {
     if (detail.entityType === "Character") {
       const character = units.getCharacter(detail.entityId as never)
       if (!character) return new Map()
+      const end = ranges.rankRange ? rankAt(ranges.rankRange.end) : lastRank
       return characterRelevantUpgradeQuantities(
         character,
         rankAt(ranges.rankRange?.start ?? 0),
-        ranges.rankRange ? rankAt(ranges.rankRange.end) : lastRank,
-        upgradesById
+        end,
+        upgradesById,
+        linkedRankEndBeyond(end, linkedRanks)
       )
     }
     const mow = units.mowsById?.get(detail.entityId)

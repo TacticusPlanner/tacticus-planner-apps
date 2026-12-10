@@ -1996,7 +1996,8 @@
           "label": "Compte pour",
           "hint": "Ses matériaux comptent pour ces objectifs au lieu d'être farmés en plus.",
           "option": "{{type}} → {{target}}",
-          "empty": "Aucun objectif en cours pour cette unité."
+          "empty": "Aucun objectif en cours pour cette unité.",
+          "reachesTo": "Les quantités incluent les améliorations jusqu’à {{target}}, où se termine un objectif pour lequel il compte."
         }
       },
       "previewTitle": "Ressources nécessaires",

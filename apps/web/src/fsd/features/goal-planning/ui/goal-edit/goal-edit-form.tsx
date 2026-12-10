@@ -5,11 +5,7 @@ import { useIsAuthenticated } from "@azure/msal-react"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 
-import {
-  goalTargetKeyOf,
-  linkCandidates,
-  useGlobalGoalPlan,
-} from "@/entities/goal"
+import { goalTargetKeyOf, useGlobalGoalPlan } from "@/entities/goal"
 import type { GoalDetail } from "@/entities/goal"
 import { usePlanningSettings } from "@/entities/planning-setting"
 import { projectQueries } from "@/entities/project"
@@ -28,7 +24,10 @@ import { useMythicMaterialSelection } from "../../model/goal-creation-form/use-m
 import { useGoalEditSave } from "../../model/goal-edit/use-goal-edit-save"
 import { useGoalLocationGroups } from "../../model/farming/use-goal-location-groups"
 import { useGoalCatalog } from "../../model/shared/use-goal-catalog"
-import { getChangedGoalTargetIssue } from "../../model/target-edit/goal-target-edit"
+import {
+  getChangedGoalTargetIssue,
+  upgradeRangeEnd,
+} from "../../model/target-edit/goal-target-edit"
 import { goalEditIssues } from "../../model/goal-edit/goal-edit-issues"
 import { useTakenTargets } from "../../model/goal-creation-form/first-free-target"
 import { GoalProjectsField } from "../projects/goal-projects-field"
@@ -39,6 +38,7 @@ import { MythicMaterialSourceField } from "../create-goal/mythic-material-source
 import { GoalEditTarget } from "./goal-edit-target"
 import { GoalEditCard } from "./goal-edit-card"
 import { GoalLinksField } from "../shared/goal-links-field"
+import { upgradeLinkReach } from "../../model/goal-creation-form/upgrade-links"
 import { useGoalEditEstimate } from "../../model/goal-edit/use-goal-edit-estimate"
 import { usePlayerChunk } from "@/shared/local-data"
 import { readyData } from "@/shared/lib"
@@ -175,6 +175,13 @@ export function GoalEditForm({
     catalog.charactersById,
     draft.farmingLocationIds
   )
+  // Upgrade goals: the goals it counts toward, and the linked Rank end its quantities reach past its range.
+  const linkReach = upgradeLinkReach(
+    detail,
+    plan.inFlight,
+    draft.linkedGoalIds,
+    upgradeRangeEnd(draft.target)
+  )
   const targetIssue = draft.target
     ? getChangedGoalTargetIssue(detail, draft.target)
     : null
@@ -293,12 +300,14 @@ export function GoalEditForm({
                   links={
                     detail.goalType === "Upgrade" ? (
                       <GoalLinksField
-                        candidates={linkCandidates(plan.inFlight, detail)}
+                        candidates={linkReach.candidates}
                         onChange={(linkedGoalIds) => edit({ linkedGoalIds })}
+                        reachesTo={linkReach.reachesTo}
                         selected={draft.linkedGoalIds}
                       />
                     ) : undefined
                   }
+                  linkedRanks={linkReach.targets}
                   mythic={mythicField}
                   note={notesField}
                   onChange={(target) => edit({ target })}

@@ -3,7 +3,10 @@ import { useMemo, useState } from "react"
 import { linkCandidates } from "@/entities/goal"
 import type { GoalDetail } from "@/entities/goal"
 
-import type { UpgradeRanges } from "./goal-spec-builder"
+import { rankAt } from "@workspace/game-domain"
+
+import { linkedRankEndBeyond } from "./goal-spec-builder"
+import type { LinkedRankEnd, UpgradeRanges } from "./goal-spec-builder"
 
 type Range = { start: number; end: number }
 
@@ -39,6 +42,42 @@ export function defaultUpgradeLinks(
           : false
     )
     .map((goal) => goal.goalId)
+}
+
+/** The Rank targets of the selected links, in candidate order. */
+export function linkedRankTargets(
+  candidates: readonly GoalDetail[],
+  selected: readonly string[]
+): LinkedRankEnd[] {
+  return candidates.flatMap((goal) =>
+    selected.includes(goal.goalId) && goal.config.rank ? [goal.config.rank] : []
+  )
+}
+
+/** An edited Upgrade goal's "Counts toward" as its quantities read it: the candidates (none for another
+ *  goal type), the selected Rank targets, and the end past its own rank range's end they reach to (null
+ *  without a range or when none reaches further). */
+export function upgradeLinkReach(
+  detail: Pick<GoalDetail, "goalType" | "entityType" | "entityId">,
+  inFlight: readonly GoalDetail[],
+  selected: readonly string[],
+  rankRangeEnd: number | null | undefined
+): {
+  candidates: GoalDetail[]
+  targets: LinkedRankEnd[]
+  reachesTo: LinkedRankEnd | null
+} {
+  const candidates =
+    detail.goalType === "Upgrade" ? linkCandidates(inFlight, detail) : []
+  const targets = linkedRankTargets(candidates, selected)
+  return {
+    candidates,
+    targets,
+    reachesTo:
+      rankRangeEnd == null
+        ? null
+        : linkedRankEndBeyond(rankAt(rankRangeEnd), targets),
+  }
 }
 
 /** "Counts toward" for the create form: the unit's in-flight Rank (or MoW Ability) goals, and which the

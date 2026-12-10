@@ -4,7 +4,7 @@ import type {
   Rarity,
   UpgradeId,
 } from "@workspace/game-domain"
-import { rankIndex } from "@workspace/game-domain"
+import { rankAt, rankIndex } from "@workspace/game-domain"
 import type { MowStorageModel } from "@workspace/game-catalog"
 
 import {
@@ -23,8 +23,10 @@ import type {
   CombinedGoalSpec,
   FarmingStrategy,
   GoalKind,
+  RankTarget,
   UpgradeTarget,
 } from "@/entities/goal"
+import { rankTargetSlots } from "@/entities/goal"
 import { mowAbilityUpgradeIds } from "@/entities/goal-farming"
 import { acquisitionSourcesFromPlan } from "./acquisition-plan"
 import type { GoalAcquisitionPlan } from "./acquisition-plan"
@@ -161,12 +163,46 @@ export function characterRelevantUpgradeQuantities(
   character: Character,
   rankStart: Rank,
   rankEnd: Rank,
-  upgradesById: ReadonlyMap<UpgradeId, UpgradeWithFarmLocations>
+  upgradesById: ReadonlyMap<UpgradeId, UpgradeWithFarmLocations>,
+  /** A linked Rank goal's end past `rankEnd` (see {@link linkedRankEndBeyond}): the range then runs to it,
+   *  applied slots included. */
+  linkedEnd?: LinkedRankEnd | null
 ): Map<UpgradeId, number> {
   return decomposeToBaseQuantities(
-    rankUpUpgradeIds(character, rankStart, rankEnd, false),
+    linkedEnd
+      ? rankUpUpgradeIds(
+          character,
+          rankStart,
+          rankAt(linkedEnd.end),
+          false,
+          rankTargetSlots(linkedEnd)
+        )
+      : rankUpUpgradeIds(character, rankStart, rankEnd, false),
     upgradesById
   )
+}
+
+/** A Rank goal's end target: its end rank index and the slots applied there. */
+export type LinkedRankEnd = Pick<
+  RankTarget,
+  "end" | "endPointFive" | "endAppliedUpgrades"
+>
+
+/** The furthest end among an Upgrade goal's linked Rank goals when it reaches past the Upgrade goal's own
+ *  (whole-rank) `rankEnd` — e.g. a Rank goal to Diamond1 (3/6) against an Upgrade range ending at
+ *  Diamond1 — so the Upgrade goal's quantities cover every slot of the goals it counts toward. Null when
+ *  none does. */
+export function linkedRankEndBeyond(
+  rankEnd: Rank,
+  linked: readonly LinkedRankEnd[]
+): LinkedRankEnd | null {
+  const order = (target: LinkedRankEnd) =>
+    target.end * 10 + rankTargetSlots(target)
+  const furthest = linked.reduce<LinkedRankEnd | null>(
+    (best, target) => (!best || order(target) > order(best) ? target : best),
+    null
+  )
+  return furthest && order(furthest) > rankIndex(rankEnd) * 10 ? furthest : null
 }
 
 /** An Upgrade goal's progression range(s): a Character's rank range, or a Mow's per-track ability level

@@ -2,16 +2,21 @@ import { describe, expect, it } from "vitest"
 
 import type { GoalDetail } from "@/entities/goal"
 
-import { defaultUpgradeLinks } from "./upgrade-links"
+import { defaultUpgradeLinks, upgradeLinkReach } from "./upgrade-links"
 
 const rankGoal = (
   goalId: string,
   start: number,
   end: number,
-  pointFive = false
+  pointFive = false,
+  endAppliedUpgrades = 0
 ) =>
   ({
     goalId,
+    goalType: "Rank",
+    entityType: "Character",
+    entityId: "baldr",
+    status: "Active",
     config: {
       rank: {
         start,
@@ -19,7 +24,7 @@ const rankGoal = (
         startAppliedUpgrades: 0,
         end,
         endPointFive: pointFive,
-        endAppliedUpgrades: 0,
+        endAppliedUpgrades,
       },
       ability: null,
     },
@@ -44,5 +49,44 @@ describe("defaultUpgradeLinks", () => {
 
   it("links nothing without a range", () => {
     expect(defaultUpgradeLinks(goals, {})).toEqual([])
+  })
+})
+
+describe("upgradeLinkReach", () => {
+  // Gold3 (14) -> Diamond1 (15) (3/6), as in the report (REQ-293).
+  const partial = rankGoal("to-d1-3", 14, 15, false, 3)
+  const upgrade = {
+    goalType: "Upgrade",
+    entityType: "Character",
+    entityId: "baldr",
+  } as const
+
+  it("reaches a selected Rank goal's partial end past the range's end", () => {
+    expect(upgradeLinkReach(upgrade, [partial], ["to-d1-3"], 15)).toEqual({
+      candidates: [partial],
+      targets: [partial.config.rank],
+      reachesTo: partial.config.rank,
+    })
+  })
+
+  it("ignores goals that are not selected", () => {
+    expect(upgradeLinkReach(upgrade, [partial], [], 15)).toEqual({
+      candidates: [partial],
+      targets: [],
+      reachesTo: null,
+    })
+  })
+
+  it("offers no candidates to another goal type", () => {
+    expect(
+      upgradeLinkReach({ ...upgrade, goalType: "Rank" }, [partial], [], 15)
+        .candidates
+    ).toEqual([])
+  })
+
+  it("reaches nothing without a rank range", () => {
+    expect(
+      upgradeLinkReach(upgrade, [partial], ["to-d1-3"], null).reachesTo
+    ).toBe(null)
   })
 })
