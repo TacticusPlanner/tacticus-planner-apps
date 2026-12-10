@@ -25,8 +25,10 @@ interface WhatIfRow {
 
 /** What the ticked battles change (spec: what-if on the run tab). */
 export interface WhatIfSummary {
-  /** Ticked battles, one token each. */
+  /** Ticked battles. */
   battles: number
+  /** The tokens they take: the fewest teams meeting each battle's ticks (`useWhatIfTokens`). */
+  tokens: number
   endRun: CurrentRunStatusModel["endRun"]
   rows: WhatIfRow[]
   /** The next points milestone with the ticks. */
@@ -51,10 +53,12 @@ export interface WhatIfViewModel {
 
 export function buildWhatIfSummary({
   battles,
+  tokens,
   base,
   whatIf,
 }: {
   battles: number
+  tokens: number
   base: { runStatus: Synced; view: TokenPlanView }
   whatIf: { runStatus: Synced; view: TokenPlanView }
 }): WhatIfSummary {
@@ -62,6 +66,7 @@ export function buildWhatIfSummary({
   const after = buildCurrentRunStatusModel(whatIf.runStatus, whatIf.view)
   return {
     battles,
+    tokens,
     endRun: after.endRun,
     rows: after.rows.map((row, index) => {
       const from = before.rows[index]

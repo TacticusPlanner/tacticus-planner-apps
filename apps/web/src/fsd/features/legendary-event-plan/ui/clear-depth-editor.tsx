@@ -1,5 +1,7 @@
-import { Fragment } from "react"
+import { Fragment, useCallback } from "react"
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
+import type { TFunction } from "i18next"
 import { Button } from "@workspace/ui/components/button"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
@@ -25,7 +27,8 @@ import { ClearDepthStepper } from "./clear-depth-stepper"
  * likely, at best, how far short the next one is). Edits apply as they are made, so it ends with
  * Done; Use estimate clears a manual depth. On a phone it is a half-height sheet over the page or
  * the team editor (an agreed exception to the full-screen task sheet: a few lines of content), on
- * desktop a narrow dialog.
+ * desktop a narrow dialog, or with `inline` a panel in place (the team card's, feedback Dec 10:
+ * stepper beside the breakdown, Done closes it).
  */
 export function ClearDepthEditor({
   open,
@@ -37,6 +40,7 @@ export function ClearDepthEditor({
   lockedMemberCount,
   battleCount,
   onChange,
+  inline = false,
   "data-testid": testId = "clear-depth-editor",
 }: {
   open: boolean
@@ -51,6 +55,8 @@ export function ClearDepthEditor({
   lockedMemberCount: number
   battleCount: number
   onChange: (depth: number | null) => void
+  /** On desktop, render in place (a panel where the caller puts it) instead of a dialog. */
+  inline?: boolean
   "data-testid"?: string
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
@@ -58,27 +64,11 @@ export function ClearDepthEditor({
   const number = numberFormat(i18n.language)
   const display = clearDepthDisplay(value, estimate)
   const rows = clearDepthBreakdown(cleared, estimate, battleCount)
-  const range = (from: number, to: number) =>
-    from === to ? String(from) : `${from}–${to}`
   const rowLabel = (row: ClearDepthBreakdownRow) =>
-    row.key === "likely" && row.marginPct !== null
-      ? t("teams.depthEditor.likelyMargin", {
-          percent: number.format(row.marginPct),
-          battle: row.to,
-        })
-      : row.key === "short"
-        ? t("teams.depthEditor.battle", { battle: row.battle })
-        : t(`teams.depthEditor.${row.key}`)
+    breakdownRowLabel(row, t, number)
   const rowValue = (row: ClearDepthBreakdownRow) =>
-    row.key === "short"
-      ? t("teams.depthEditor.shortValue", { percent: number.format(row.pct) })
-      : range(row.from, row.to)
-  const source =
-    display.kind === "estimate"
-      ? t("teams.depthEditor.estimated")
-      : value === null
-        ? null
-        : t("teams.depthEditor.setByYou")
+    breakdownRowValue(row, t, number)
+  const source = depthSource(display.kind, value, t)
   const useEstimate =
     display.kind === "manual" && estimate ? (
       <Button
@@ -92,56 +82,85 @@ export function ClearDepthEditor({
       </Button>
     ) : null
 
-  const body = (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col items-center gap-1">
-        <ClearDepthStepper
-          battleCount={battleCount}
-          clearable={!estimate}
-          data-testid={`${testId}-stepper`}
-          onChange={onChange}
-          touch={isMobile}
-          value={display.stepperValue}
-        />
-        {source ? (
-          <span
-            className="text-xs text-muted-foreground"
-            data-testid={`${testId}-source`}
-          >
-            {source}
-          </span>
-        ) : null}
-        {display.kind === "estimate" && !display.estimate.calibrated ? (
-          <span className="text-center text-xs text-muted-foreground">
-            {t("estimates.uncalibrated")}
-          </span>
-        ) : null}
-      </div>
-      {rows.length > 0 ? (
-        <dl
-          className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 text-sm"
-          data-testid={`${testId}-breakdown`}
+  const stepper = (
+    <div className="flex flex-col items-center gap-1">
+      <ClearDepthStepper
+        battleCount={battleCount}
+        clearable={!estimate}
+        data-testid={`${testId}-stepper`}
+        onChange={onChange}
+        touch={isMobile}
+        value={display.stepperValue}
+      />
+      {source ? (
+        <span
+          className="text-xs text-muted-foreground"
+          data-testid={`${testId}-source`}
         >
-          {rows.map((row) => (
-            <Fragment key={row.key}>
-              <dt className="text-muted-foreground">{rowLabel(row)}</dt>
-              <dd
-                className="text-right font-medium tabular-nums"
-                data-row={row.key}
-              >
-                {rowValue(row)}
-              </dd>
-            </Fragment>
-          ))}
-        </dl>
+          {source}
+        </span>
       ) : null}
-      {estimate && lockedMemberCount > 0 ? (
-        <p className="text-xs text-muted-foreground">
-          {t("estimates.lockedNotCounted", { count: lockedMemberCount })}
-        </p>
+      {display.kind === "estimate" && !display.estimate.calibrated ? (
+        <span className="text-center text-xs text-muted-foreground">
+          {t("estimates.uncalibrated")}
+        </span>
       ) : null}
     </div>
   )
+  const breakdown =
+    rows.length > 0 ? (
+      <dl
+        className="grid min-w-48 flex-1 grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 text-sm"
+        data-testid={`${testId}-breakdown`}
+      >
+        {rows.map((row) => (
+          <Fragment key={row.key}>
+            <dt className="text-muted-foreground">{rowLabel(row)}</dt>
+            <dd
+              className="text-right font-medium tabular-nums"
+              data-row={row.key}
+            >
+              {rowValue(row)}
+            </dd>
+          </Fragment>
+        ))}
+      </dl>
+    ) : null
+  const lockedNote =
+    estimate && lockedMemberCount > 0 ? (
+      <p className="text-xs text-muted-foreground">
+        {t("estimates.lockedNotCounted", { count: lockedMemberCount })}
+      </p>
+    ) : null
+  const done = (
+    <Button
+      data-testid={`${testId}-done`}
+      onClick={() => onOpenChange(false)}
+      type="button"
+    >
+      {t("teams.depthEditor.done")}
+    </Button>
+  )
+  const body = (
+    <div className="flex flex-col gap-4">
+      {stepper}
+      {breakdown}
+      {lockedNote}
+    </div>
+  )
+
+  if (inline && !isMobile)
+    return open ? (
+      <InlineDepthPanel
+        breakdown={breakdown}
+        done={done}
+        lockedNote={lockedNote}
+        stepper={stepper}
+        testId={testId}
+        title={title}
+        useEstimate={useEstimate}
+      />
+    ) : null
 
   if (isMobile)
     return (
@@ -154,14 +173,7 @@ export function ClearDepthEditor({
         <div className="flex flex-col gap-3 pb-2">
           {body}
           {useEstimate ? <div className="flex">{useEstimate}</div> : null}
-          <Button
-            className="w-full"
-            data-testid={`${testId}-done`}
-            onClick={() => onOpenChange(false)}
-            type="button"
-          >
-            {t("teams.depthEditor.done")}
-          </Button>
+          <div className="flex *:flex-1">{done}</div>
         </div>
       </DetailsSheet>
     )
@@ -179,14 +191,88 @@ export function ClearDepthEditor({
       <ResponsiveDialogBody>{body}</ResponsiveDialogBody>
       <ResponsiveDialogFooter>
         {useEstimate}
-        <Button
-          data-testid={`${testId}-done`}
-          onClick={() => onOpenChange(false)}
-          type="button"
-        >
-          {t("teams.depthEditor.done")}
-        </Button>
+        {done}
       </ResponsiveDialogFooter>
     </ResponsiveDialog>
   )
+}
+
+/** The editor in place (the team card's on desktop): the stepper beside the breakdown, Use
+ *  estimate and Done under them. It takes focus when it opens, so the keyboard lands in it. */
+function InlineDepthPanel({
+  title,
+  stepper,
+  breakdown,
+  lockedNote,
+  useEstimate,
+  done,
+  testId,
+}: {
+  title: string
+  stepper: ReactNode
+  breakdown: ReactNode
+  lockedNote: ReactNode
+  useEstimate: ReactNode
+  done: ReactNode
+  testId: string
+}) {
+  const focusPanel = useCallback((node: HTMLElement | null) => {
+    node?.focus({ preventScroll: true })
+  }, [])
+  return (
+    <section
+      aria-label={title}
+      className="flex flex-col gap-3 rounded-lg border bg-muted/30 p-3 outline-none"
+      data-testid={testId}
+      ref={focusPanel}
+      tabIndex={-1}
+    >
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        {stepper}
+        {breakdown}
+      </div>
+      {lockedNote}
+      <div className="flex items-center justify-end gap-2">
+        {useEstimate}
+        {done}
+      </div>
+    </section>
+  )
+}
+
+function breakdownRowLabel(
+  row: ClearDepthBreakdownRow,
+  t: TFunction<"legendaryEvents">,
+  number: Intl.NumberFormat
+): string {
+  if (row.key === "likely" && row.marginPct !== null)
+    return t("teams.depthEditor.likelyMargin", {
+      percent: number.format(row.marginPct),
+      battle: row.to,
+    })
+  if (row.key === "short")
+    return t("teams.depthEditor.battle", { battle: row.battle })
+  return t(`teams.depthEditor.${row.key}`)
+}
+
+function breakdownRowValue(
+  row: ClearDepthBreakdownRow,
+  t: TFunction<"legendaryEvents">,
+  number: Intl.NumberFormat
+): string {
+  if (row.key === "short")
+    return t("teams.depthEditor.shortValue", {
+      percent: number.format(row.pct),
+    })
+  return row.from === row.to ? String(row.from) : `${row.from}–${row.to}`
+}
+
+/** Where the stepper's depth comes from: "Estimated", "Set by you", or nothing without one. */
+function depthSource(
+  kind: ReturnType<typeof clearDepthDisplay>["kind"],
+  value: number | null,
+  t: TFunction<"legendaryEvents">
+): string | null {
+  if (kind === "estimate") return t("teams.depthEditor.estimated")
+  return value === null ? null : t("teams.depthEditor.setByYou")
 }

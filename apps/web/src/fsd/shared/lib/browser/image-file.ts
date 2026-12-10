@@ -17,7 +17,22 @@ export async function captureElementPng(element: HTMLElement): Promise<Blob> {
     width: element.offsetWidth,
     height: element.offsetHeight,
     filter: keepInCapture,
+    includeStyleProperties: standardStyleProperties(element),
   })
+}
+
+/**
+ * The CSS properties a capture copies onto each cloned node: every property but custom properties
+ * (`--*`). The clone carries resolved values, so the theme's and Tailwind's variables (several
+ * hundred, on every node) are never read; copying them made a capture take seconds on a phone.
+ */
+function standardStyleProperties(element: Element): string[] {
+  const style = getComputedStyle(element)
+  const names: string[] = []
+  for (const name of style) {
+    if (!name.startsWith("--")) names.push(name)
+  }
+  return names
 }
 
 type ShareNavigator = {

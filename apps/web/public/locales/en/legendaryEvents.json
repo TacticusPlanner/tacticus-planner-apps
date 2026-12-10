@@ -451,15 +451,18 @@
     "hint": "Tick the battles and objectives you expect to clear to see what they change.",
     "notSaved": "Not saved",
     "reset": "Reset",
-    "battles_one": "What if: {{count}} battle (1 token)",
-    "battles_other": "What if: {{count}} battles ({{count}} tokens)",
+    "battles_one": "What if: {{count}} battle ({{tokens}})",
+    "battles_other": "What if: {{count}} battles ({{tokens}})",
     "change": "{{from}} → {{to}}",
     "up": "+{{value}}",
     "down": "−{{value}}",
     "cell": "What if: clear {{objective}} in battle {{battle}}",
     "dialogHint": "Tick battles you expect to clear. Tap a battle number to tick the whole battle. Nothing is saved.",
-    "sheetBattles_one": "1 battle · 1 token",
-    "sheetBattles_other": "{{count}} battles · {{count}} tokens",
+    "sheetBattles_one": "1 battle · {{tokens}}",
+    "sheetBattles_other": "{{count}} battles · {{tokens}}",
+    "tokens_one": "1 token",
+    "tokens_other": "{{count}} tokens",
+    "tokensNote": "Tokens: the fewest of your teams that cover each battle's ticks, with suggested teams from your roster where no team does. An objective no team covers takes a token of its own.",
     "sheetEmpty": "No battle ticked yet",
     "sheetPoints": "Points {{from}} → {{to}}",
     "details": "Details",
@@ -535,9 +538,7 @@
     "reserve": "Reserve",
     "members": "Members",
     "power": {
-      "label": "Team power",
-      "unavailable": "Power data unavailable",
-      "noRoster": "Sync your roster to see team power"
+      "unavailable": "Power data unavailable"
     },
     "depth": {
       "label": "Clear depth",
@@ -640,12 +641,22 @@
         "stretch": "up to {{stretch}} at best",
         "close": "close to {{battle}}",
         "pointsLeft": "{{points}} pts left"
+      },
+      "segment": {
+        "battle": "Battle {{battle}}",
+        "cleared": "already cleared",
+        "manual": "in the depth you set",
+        "clears": "clears",
+        "sure": "clears safely",
+        "likely": "likely",
+        "stretch": "at best",
+        "close": "close: a small upgrade may clear it",
+        "open": "out of reach",
+        "unset": "no depth set"
       }
     },
     "editDepth": "Edit clear depth",
-    "details": "Details",
     "objectives": "Objectives",
-    "objectiveUncovered": "{{objective}}: no team member covers it",
     "sort": {
       "title": "Sort",
       "options": {
@@ -670,7 +681,10 @@
       "setByYou": "Set by you",
       "useEstimate": "Use estimate ({{depth}})",
       "done": "Done"
-    }
+    },
+    "laneCount_one": "{{count}} team",
+    "laneCount_other": "{{count}} teams",
+    "pickLane": "Which lane?"
   },
   "objective": {
     "minHits_one": "Min {{count}} hit",

@@ -15,6 +15,7 @@ import { required } from "@/shared/lib"
 import {
   NO_WHAT_IF_CELLS,
   applyWhatIf,
+  coverTokens,
   toggleWhatIfCell,
   whatIfCellKey,
 } from "./what-if"
@@ -118,9 +119,51 @@ describe("applyWhatIf (REQ-252)", () => {
     expect(outcome?.progress.beta?.encounters[1]?.objectivesCleared).toEqual([])
   })
 
+  it("spends the tokens a counter gives each battle, from its not-cleared ticks", () => {
+    const calls: [string, number, readonly number[]][] = []
+    const outcome = applyWhatIf(
+      event,
+      progress({
+        currentEventTokens: { current: 10, max: 12, nextTokenInSeconds: 0 },
+      } as Partial<LegendaryEventProgress>),
+      tick(["beta", 0, 0], ["beta", 0, 3], ["beta", 0, 4], ["beta", 2, 0]),
+      (laneId, battleIndex, objectiveIds) => {
+        calls.push([laneId, battleIndex, objectiveIds])
+        return battleIndex === 0 ? 2 : 1
+      }
+    )
+
+    expect(outcome).toMatchObject({ battles: 2, tokens: 3 })
+    expect(outcome?.progress.currentEventTokens?.current).toBe(7)
+    expect(calls).toEqual([
+      ["beta", 0, [0, 3, 4]],
+      ["beta", 2, [0]],
+    ])
+  })
+
   it("is null without ticks, a synced entry or a battle left to play", () => {
     expect(applyWhatIf(event, progress(), NO_WHAT_IF_CELLS)).toBeNull()
     expect(applyWhatIf(event, undefined, tick(["beta", 0, 0]))).toBeNull()
     expect(applyWhatIf(event, progress(), tick(["alpha", 0, 2]))).toBeNull()
+  })
+})
+
+describe("coverTokens", () => {
+  const cover = (...ids: number[]) => new Set(ids)
+
+  it("takes one token for defeat-all alone", () => {
+    expect(coverTokens([0], [])).toBe(1)
+  })
+
+  it("takes the fewest teams that meet the ticked objectives", () => {
+    const covers = [cover(1, 2), cover(3), cover(2, 3), cover(1)]
+    expect(coverTokens([0, 1, 2, 3], covers)).toBe(2)
+    expect(coverTokens([2, 3], covers)).toBe(1)
+  })
+
+  it("counts each objective no team meets as a token of its own", () => {
+    expect(coverTokens([0, 1, 4, 5], [cover(1, 2)])).toBe(3)
+    expect(coverTokens([0, 4], [])).toBe(1)
+    expect(coverTokens([4, 5], [])).toBe(2)
   })
 })

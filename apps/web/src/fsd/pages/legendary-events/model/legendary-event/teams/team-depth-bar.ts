@@ -136,3 +136,87 @@ export function depthSummaryClauses(bar: DepthBar): DepthSummaryClause[] {
     clauses.push({ key: "close", values: { battle: filled + 1 } })
   return clauses
 }
+
+/** What one battle segment of the depth bar stands for: already `cleared`, inside the depth
+ *  (`sure`, then `likely` for an estimate's close battles), a `stretch` past it, or `open`. */
+export type DepthSegmentBand =
+  "cleared" | "sure" | "likely" | "stretch" | "open"
+
+export function depthSegmentBand(
+  bar: DepthBar,
+  index: number
+): DepthSegmentBand {
+  if (index < bar.cleared) return "cleared"
+  if (index < bar.sure) return "sure"
+  if (index < bar.filled) return "likely"
+  if (index < bar.stretch) return "stretch"
+  return "open"
+}
+
+/** The hover hint of one battle segment, as a `teams.depthBar.segment.*` key: what the bar says
+ *  about that battle (feedback Dec 10: the bar had no hover on desktop). */
+export type DepthSegmentHint =
+  | "cleared"
+  | "manual"
+  | "clears"
+  | "sure"
+  | "likely"
+  | "stretch"
+  | "close"
+  | "open"
+  | "unset"
+
+export function depthSegmentHint(
+  bar: DepthBar,
+  index: number
+): DepthSegmentHint {
+  const band = depthSegmentBand(bar, index)
+  if (band === "open" && bar.tone === "none") return "unset"
+  if (band === "sure") {
+    if (bar.tone === "manual") return "manual"
+    return bar.sure === bar.filled && bar.stretch === bar.filled
+      ? "clears"
+      : "sure"
+  }
+  if (
+    band === "open" &&
+    bar.tone === "close" &&
+    index === bar.filled &&
+    bar.filled > 0
+  )
+    return "close"
+  return band
+}
+
+/** What leads a summary clause (feedback Dec 10, option C): the swatch of the bar band it
+ *  describes, the warning icon for a close next battle, or nothing. */
+export type DepthClauseMarker = DepthSegmentBand | "close" | null
+
+export function depthClauseMarker(
+  key: DepthSummaryClause["key"]
+): DepthClauseMarker {
+  switch (key) {
+    case "clearedOne":
+    case "cleared": {
+      return "cleared"
+    }
+    case "manual":
+    case "clears":
+    case "sure": {
+      return "sure"
+    }
+    case "likely":
+    case "likelyRange": {
+      return "likely"
+    }
+    case "stretch": {
+      return "stretch"
+    }
+    case "close": {
+      return "close"
+    }
+    default: {
+      return null
+    }
+  }
+}

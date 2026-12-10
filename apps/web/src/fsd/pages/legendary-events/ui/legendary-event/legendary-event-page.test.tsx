@@ -369,8 +369,9 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     renderPage("/legendary-events/astarLysander")
     const page = await screen.findByTestId("legendary-event-page")
 
-    // The page header (shell) names the event and carries the countdown; the page itself has one
-    // action row above the tabs and no header block of its own (audit E1, E3).
+    // The page header (shell) names the event and carries the countdown; the page itself has no
+    // header block of its own, and its actions sit at the end of the tab strip (audit E1, E3;
+    // feedback Dec 10).
     expect(screen.queryByTestId("legendary-event-title")).toBeNull()
     expect(screen.queryByTestId("legendary-event-header")).toBeNull()
     expect(screen.queryByTestId("event-timing")).toBeNull()
@@ -389,8 +390,7 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     ])
     await runReady()
     const tabs = screen.getByTestId("legendary-event-tabs")
-    const actions = screen.getByTestId("legendary-event-actions")
-    expect(follows(actions, tabs)).toBe(true)
+    expect(tabs).toContainElement(screen.getByTestId("legendary-event-actions"))
     const runStatus = screen.getByTestId("legendary-event-run-status-line")
     expect(page).toContainElement(runStatus)
     expect(follows(tabs, runStatus)).toBe(true)

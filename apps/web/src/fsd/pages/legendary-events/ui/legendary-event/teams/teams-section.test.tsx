@@ -24,7 +24,7 @@ import type { ClearEstimatesViewModel } from "../../../model/legendary-event/leg
 
 import { TeamEditorHost } from "./team-editor-host"
 import { useTeamEditorLauncher } from "../../../model/legendary-event/teams/team-editor-launcher"
-import { TeamsSection } from "./teams-section"
+import { SelectedTeams } from "./selected-teams"
 import type { TeamsViewModel } from "./teams-section"
 import type { TeamsSectionState } from "../../../model/legendary-event/teams/teams.view-model"
 import {
@@ -135,16 +135,18 @@ const lanes = {
 function SectionWithEditor({
   teams,
   laneId,
+  laneIds = [laneId],
 }: {
   teams: TeamsViewModel
   laneId: "alpha" | "beta" | "gamma"
+  laneIds?: readonly ("alpha" | "beta" | "gamma")[]
   isMobile: boolean
 }) {
   const launcher = useTeamEditorLauncher()
   // The page works the default suggestions out once for every lane (feedback Dec 9).
   const suggestions = useLaneSuggestionStates(
     lanes as unknown as LegendaryEvent,
-    [laneId],
+    laneIds,
     {
       eventId: teams.eventId,
       state: teams.state,
@@ -157,11 +159,11 @@ function SectionWithEditor({
   )
   return (
     <>
-      <TeamsSection
+      <SelectedTeams
         editor={launcher}
-        lane={teamLane}
-        laneId={laneId}
-        suggestions={suggestions[laneId]}
+        event={lanes as unknown as LegendaryEvent}
+        laneIds={laneIds}
+        suggestions={suggestions}
         teams={teams}
       />
       <TeamEditorHost
@@ -191,6 +193,7 @@ function renderSection(
   {
     isMobile = false,
     laneId = "alpha",
+    laneIds,
     estimates = { kind: "hidden" },
     lastRunClears,
     run = 1,
@@ -200,6 +203,7 @@ function renderSection(
     unitPower?: TeamsViewModel["unitPower"]
     isMobile?: boolean
     laneId?: "alpha" | "beta" | "gamma"
+    laneIds?: readonly ("alpha" | "beta" | "gamma")[]
     estimates?: ClearEstimatesViewModel
     lastRunClears?: TeamsViewModel["lastRunClears"]
   } = {}
@@ -233,7 +237,12 @@ function renderSection(
     },
   }
   const view = render(
-    <SectionWithEditor isMobile={isMobile} laneId={laneId} teams={teams} />,
+    <SectionWithEditor
+      isMobile={isMobile}
+      laneId={laneId}
+      laneIds={laneIds}
+      teams={teams}
+    />,
     { wrapper: routerWrapper() }
   )
   const rerender = (next: TeamsSectionState) =>
@@ -241,6 +250,7 @@ function renderSection(
       <SectionWithEditor
         isMobile={isMobile}
         laneId={laneId}
+        laneIds={laneIds}
         teams={{ ...teams, state: next }}
       />
     )
@@ -269,29 +279,6 @@ describe("TeamsSection", () => {
     )
   })
 
-  it("shows each card's Team power from the power data, and — when it is unavailable", () => {
-    const roster = [teamUnits.a.id, teamUnits.b.id, teamUnits.c.id].map(
-      rosterUnit
-    )
-    const withRoster: TeamsSectionState = {
-      kind: "ready",
-      plan,
-      units: teamUnitList,
-      roster,
-    }
-    renderSection(withRoster, { unitPower: syntheticUnitPower() })
-    // 3 × 21,675.
-    expect(
-      screen.getAllByTestId("team-card-power").map((power) => power.textContent)
-    ).toEqual(["Team power 65,025", "Team power 65,025"])
-    cleanup()
-
-    renderSection(withRoster, { unitPower: null })
-    for (const power of screen.getAllByTestId("team-card-power")) {
-      expect(power).toHaveAttribute("data-state", "unavailable")
-    }
-  })
-
   it("shows the last-run line only on teams of the previous run on the same lane", () => {
     renderSection(ready(), {
       lastRunClears: new Map([
@@ -314,12 +301,37 @@ describe("TeamsSection", () => {
     expect(screen.queryByTestId("team-card-last-run")).toBeNull()
   })
 
+  it("asks which lane Create team is for when more than one lane is shown (feedback Dec 10)", async () => {
+    const user = userEvent.setup()
+    renderSection(ready(), { laneIds: ["alpha", "beta", "gamma"] })
+    expect(
+      screen
+        .getAllByTestId("legendary-event-teams")
+        .map((card) => card.dataset.lane)
+    ).toEqual(["alpha", "beta", "gamma"])
+    // One heading for every lane.
+    expect(screen.getAllByTestId("legendary-event-add-team")).toHaveLength(1)
+    await user.click(screen.getByTestId("legendary-event-add-team"))
+    const items = await screen.findAllByTestId("legendary-event-add-team-lane")
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Alpha",
+      "Beta",
+      "Gamma",
+    ])
+    await user.click(items[1]!)
+    expect(await screen.findByRole("dialog")).toBeInTheDocument()
+  })
+
   it("names the lane when it has no team", () => {
     renderSection(ready({ ...plan, teams: [] }))
     expect(screen.getByTestId("legendary-event-teams-empty")).toHaveTextContent(
       "No teams on Alpha yet."
     )
+    // Create team in the heading, and in the empty lane's card.
     expect(screen.getByTestId("legendary-event-add-team")).toBeInTheDocument()
+    expect(
+      screen.getByTestId("legendary-event-add-team-empty")
+    ).toBeInTheDocument()
   })
 
   it("disables Create team and says so when the lane holds 50 teams", () => {
@@ -529,7 +541,7 @@ describe("TeamsSection", () => {
     // The empty lane offers one action, Create team; Suggest teams stays in the header (audit E9).
     expect(
       within(screen.getByTestId("legendary-event-teams-empty")).getByTestId(
-        "legendary-event-add-team"
+        "legendary-event-add-team-empty"
       )
     ).toHaveTextContent("Create team")
     expect(

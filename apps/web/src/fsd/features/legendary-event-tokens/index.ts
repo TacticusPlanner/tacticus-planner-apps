@@ -30,7 +30,9 @@ export {
 export {
   NO_WHAT_IF_CELLS,
   applyWhatIf,
+  coverTokens,
   toggleWhatIfCell,
   whatIfCellKey,
   type WhatIfCells,
+  type WhatIfTokens,
 } from "./lib/what-if"

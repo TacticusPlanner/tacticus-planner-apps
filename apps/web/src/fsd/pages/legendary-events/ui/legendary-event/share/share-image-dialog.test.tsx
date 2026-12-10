@@ -191,6 +191,30 @@ describe("ShareImageDialog", () => {
     expect(within(dialog).queryByRole("button", { name: "Share" })).toBeNull()
   })
 
+  it("captures the image only on a press, once until the preview changes", async () => {
+    const dialog = await openDialog()
+    // Opening and switching never capture: a capture holds the page on a phone.
+    await userEvent.click(within(dialog).getByRole("switch", { name: "Teams" }))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(domToBlob).not.toHaveBeenCalled()
+
+    const download = within(dialog).getByRole("button", { name: "Download" })
+    await userEvent.click(download)
+    await waitFor(() => expect(downloadBlob).toHaveBeenCalledOnce())
+    await waitFor(() => expect(download).toBeEnabled())
+    await userEvent.click(download)
+    await waitFor(() => expect(downloadBlob).toHaveBeenCalledTimes(2))
+    expect(domToBlob).toHaveBeenCalledOnce()
+    // Only custom properties are left out of the copied styles.
+    const [, options] = domToBlob.mock.calls[0] as [
+      HTMLElement,
+      { includeStyleProperties: string[] },
+    ]
+    expect(
+      options.includeStyleProperties.some((name) => name.startsWith("--"))
+    ).toBe(false)
+  })
+
   it("opens the share sheet with the image where the browser shares files", async () => {
     const share = vi.fn(async () => {})
     Object.assign(navigator, { share, canShare: () => true })

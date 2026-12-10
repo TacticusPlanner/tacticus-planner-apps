@@ -107,8 +107,10 @@ interface LaneState {
   killScore: number[]
   /** Per battle, the high score award earned so far (at most `battlePoints`). */
   highScore: number[]
-  stopHere: Set<string>
-  maybeClear: Set<string>
+  /** Per battle, per objective id: the cell carries a Stop here mark. */
+  stopHere: boolean[][]
+  /** Per battle, per objective id: the cell carries a Maybe clear mark. */
+  maybeClear: boolean[][]
 }
 
 interface Candidate {
@@ -120,19 +122,26 @@ interface Candidate {
   points: number
 }
 
-const cellKey = (battleIndex: number, id: number) => `${battleIndex}:${id}`
+/** Whether a mark grid holds the cell (lookups run for every team on every battle, every token). */
+const marked = (grid: readonly boolean[][], battleIndex: number, id: number) =>
+  grid[battleIndex]?.[id] === true
 
-function initialLaneState(lane: TokenPlanLane): LaneState {
+/** A lane's starting state, read once per lane: the safest next token plans the same lanes once per
+ *  playable choice. `initialLaneState` copies the parts a plan changes. */
+const startByLane = new WeakMap<TokenPlanLane, Readonly<LaneState>>()
+function laneStart(lane: TokenPlanLane): Readonly<LaneState> {
+  const cached = startByLane.get(lane)
+  if (cached) return cached
   // The same per-battle reading as the progress grid: cleared cells, kill score and high score.
   const progress = buildSyncedLaneProgress(lane.model, lane.synced)
-  const stopHere = new Set<string>()
-  const maybeClear = new Set<string>()
+  const stopHere: boolean[][] = []
+  const maybeClear: boolean[][] = []
   for (const annotation of lane.annotations) {
-    const key = cellKey(annotation.battleIndex, annotation.objectiveId)
-    if (annotation.status === "stopHere") stopHere.add(key)
-    else maybeClear.add(key)
+    const grid = annotation.status === "stopHere" ? stopHere : maybeClear
+    const row = (grid[annotation.battleIndex] ??= [])
+    row[annotation.objectiveId] = true
   }
-  return {
+  const start: LaneState = {
     lane,
     cleared: progress.battles.map((battle) => [...battle.cleared]),
     killScore: progress.battles.map((battle) => battle.killScore),
@@ -140,12 +149,37 @@ function initialLaneState(lane: TokenPlanLane): LaneState {
     stopHere,
     maybeClear,
   }
+  startByLane.set(lane, start)
+  return start
+}
+
+function initialLaneState(lane: TokenPlanLane): LaneState {
+  const start = laneStart(lane)
+  return {
+    ...start,
+    cleared: start.cleared.map((cells) => [...cells]),
+    killScore: [...start.killScore],
+    highScore: [...start.highScore],
+  }
 }
 
 const isComplete = (cells: readonly boolean[]) => cells.every(Boolean)
 
 const isAvailable = (state: LaneState, battleIndex: number) =>
   battleIndex === 0 || state.cleared[battleIndex - 1]?.[0] === true
+
+/** A team's objective ids (1-based, as the cells count them), built once per team: `tokenOn` runs
+ *  for every team on every open battle for each planned token, and the safest next token plans the
+ *  event once per playable choice. */
+const coveredByTeam = new WeakMap<TokenPlanTeam, ReadonlySet<number>>()
+function coveredIds(team: TokenPlanTeam): ReadonlySet<number> {
+  let covered = coveredByTeam.get(team)
+  if (!covered) {
+    covered = new Set(team.objectiveIndexes.map((index) => index + 1))
+    coveredByTeam.set(team, covered)
+  }
+  return covered
+}
 
 /** The value of one team's token on one battle (spec: token value), or null when it earns nothing. */
 function tokenOn(
@@ -162,29 +196,27 @@ function tokenOn(
   const cells = state.cleared[battleIndex]
   const battle = state.lane.model.battles[battleIndex]
   if (!cells || !battle) return null
-  const covered = new Set(team.objectiveIndexes.map((index) => index + 1))
-  const clearedIds = cells.flatMap((isCleared, id) =>
-    !isCleared &&
-    !state.stopHere.has(cellKey(battleIndex, id)) &&
-    (id === 0 || covered.has(id))
-      ? [id]
-      : []
-  )
-  const won = cells[0] === true || clearedIds.includes(0)
-  // Objectives only count on a won battle; a Stop here defeat-all is never played.
-  if (!won) return null
+  const covered = coveredIds(team)
+  const stopped = state.stopHere[battleIndex]
+  const clearedIds: number[] = []
   // A won battle awards its full kill score and its full high score.
-  const points =
+  let points =
     Math.max(0, battle.battlePoints - (state.killScore[battleIndex] ?? 0)) +
-    Math.max(0, battle.battlePoints - (state.highScore[battleIndex] ?? 0)) +
-    clearedIds.reduce(
-      (sum, id) =>
-        sum +
-        (id === 0
-          ? battle.defeatAllPoints
-          : (battle.objectiveScores[id - 1] ?? 0)),
-      0
-    )
+    Math.max(0, battle.battlePoints - (state.highScore[battleIndex] ?? 0))
+  // An index loop: this runs for every team on every open battle for each planned token.
+  for (let id = 0; id < cells.length; id++) {
+    if (cells[id] || stopped?.[id] === true) continue
+    if (id === 0) {
+      clearedIds.push(0)
+      points += battle.defeatAllPoints
+    } else if (covered.has(id)) {
+      clearedIds.push(id)
+      points += battle.objectiveScores[id - 1] ?? 0
+    }
+  }
+  // Objectives only count on a won battle; a Stop here defeat-all is never played.
+  const won = cells[0] === true || clearedIds[0] === 0
+  if (!won) return null
   return points > 0 ? { clearedIds, points } : null
 }
 
@@ -198,7 +230,7 @@ function bestInLane(
   let best: Candidate | null = null
   for (const [battleIndex, cells] of state.cleared.entries()) {
     if (isComplete(cells) || !isAvailable(state, battleIndex)) continue
-    if (!cells[0] && state.stopHere.has(cellKey(battleIndex, 0))) continue
+    if (!cells[0] && marked(state.stopHere, battleIndex, 0)) continue
     for (const team of state.lane.teams) {
       const token = tokenOn(state, battleIndex, team, run)
       if (token && (!best || token.points > best.points)) {
@@ -270,6 +302,33 @@ function earnedPoints(state: LaneState): number {
   }, 0)
 }
 
+/** Each lane's best token, kept until that lane is played or the run (and so the depths) changes:
+ *  a token only changes its own lane. */
+interface LaneBest {
+  run: LegendaryEventRun | null | undefined
+  best: (Candidate | null | undefined)[]
+}
+
+/** Each lane's best token, from `laneBest` where a lane's is kept, filling it in where it isn't. */
+function laneCandidates(
+  states: readonly LaneState[],
+  laneBest: LaneBest,
+  run: LegendaryEventRun | null
+): Candidate[] {
+  if (laneBest.run !== run) {
+    laneBest.run = run
+    laneBest.best = []
+  }
+  return states.flatMap((state, laneOrder) => {
+    let best = laneBest.best[laneOrder]
+    if (best === undefined) {
+      best = bestInLane(state, laneOrder, run)
+      laneBest.best[laneOrder] = best
+    }
+    return best ? [best] : []
+  })
+}
+
 /**
  * Orders every token the event still rewards (spec: token plan from synced progress, teams, depths
  * and marks). Pure; recomputed by the caller whenever an input changes, never persisted.
@@ -288,18 +347,14 @@ export function planTokens({
   const tokens: PlannedToken[] = []
   let runningPoints = startingPoints
   let slot = 0
+  const laneBest: LaneBest = { run: undefined, best: [] }
 
   for (;;) {
     const runSlot = runSlots?.find((entry) => slot < entry.end)
     const run = runSlot?.run ?? null
     const forced =
       tokens.length === 0 && first ? forcedCandidate(states, first, run) : null
-    const candidates = forced
-      ? [forced]
-      : states.flatMap((state, laneOrder) => {
-          const best = bestInLane(state, laneOrder, run)
-          return best ? [best] : []
-        })
+    const candidates = forced ? [forced] : laneCandidates(states, laneBest, run)
     const chosen = chooseAcrossLanes(candidates, tokens.at(-1))
     if (!chosen) {
       // Nothing left at this run's depths: the next run may reach further.
@@ -308,6 +363,7 @@ export function planTokens({
       continue
     }
     const state = required(states[chosen.laneOrder], "the chosen lane")
+    laneBest.best[chosen.laneOrder] = undefined
     const cleared = required(
       state.cleared[chosen.battleIndex],
       "the chosen battle's clears"
@@ -331,7 +387,7 @@ export function planTokens({
       points: chosen.points,
       runningPoints,
       maybe: chosen.clearedIds.some((id) =>
-        state.maybeClear.has(cellKey(chosen.battleIndex, id))
+        marked(state.maybeClear, chosen.battleIndex, id)
       ),
       playableNow:
         syncedAvailable[chosen.laneOrder]?.[chosen.battleIndex] === true,
@@ -392,13 +448,13 @@ export function playableNowChoices(
     const state = initialLaneState(lane)
     return state.cleared.flatMap((cells, battleIndex) => {
       if (isComplete(cells) || !isAvailable(state, battleIndex)) return []
-      if (!cells[0] && state.stopHere.has(cellKey(battleIndex, 0))) return []
+      if (!cells[0] && marked(state.stopHere, battleIndex, 0)) return []
       return lane.teams.flatMap((team) => {
         const token = tokenOn(state, battleIndex, team, null)
         if (
           !token ||
           token.clearedIds.some((id) =>
-            state.maybeClear.has(cellKey(battleIndex, id))
+            marked(state.maybeClear, battleIndex, id)
           )
         )
           return []

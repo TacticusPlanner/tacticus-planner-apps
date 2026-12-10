@@ -82,7 +82,8 @@ export function DetailsSheet({
 
 /**
  * Details of one tapped item: a popover beside the item on desktop, a `DetailsSheet` on a phone.
- * `size="card"` widens the popover for a unit or enemy card (rule 8 widths). `tooltip` names an
+ * `size="card"` widens the popover for a unit or enemy card, `size="chart"` for a battle map or
+ * chart that needs room to read (rule 8 widths). `tooltip` names an
  * icon-only trigger on hover (desktop only; on a phone the sheet's title says it).
  */
 export function DetailsOverlay({
@@ -93,7 +94,7 @@ export function DetailsOverlay({
   ...props
 }: DetailsProps & {
   trigger: ReactElement
-  size?: "default" | "card"
+  size?: "default" | "card" | "chart"
   tooltip?: ReactNode
   /** Focus the popover itself on open, not its first control (whose tooltip would cover the title). */
   focusContentOnOpen?: boolean
@@ -123,7 +124,7 @@ export function DetailsOverlay({
         aria-labelledby={titleId}
         className={cn(
           "flex max-h-(--radix-popover-content-available-height) max-w-[calc(100vw-2rem)] flex-col gap-3 overflow-y-auto",
-          size === "card" ? "w-80" : "w-72"
+          size === "card" ? "w-80" : size === "chart" ? "w-120" : "w-72"
         )}
         data-testid={testId}
         onOpenAutoFocus={

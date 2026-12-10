@@ -59,7 +59,7 @@ import { RunStatusLine } from "./run-status-line"
 import { RunSyncLine } from "./run-sync-line"
 import { hasShareImageContent } from "../../model/legendary-event/share/share-image.view-model"
 import { TeamEditorHost } from "./teams/team-editor-host"
-import { TeamsSection } from "./teams/teams-section"
+import { SelectedTeams } from "./teams/selected-teams"
 import { rosterMap } from "../../model/legendary-event/teams/teams.view-model"
 import {
   suggestedObjectives,
@@ -162,11 +162,11 @@ function LegendaryEventPageBody({
       {/* The app header scrolls away on phones: the tab strip and lane picker stick on their own
           (LE audit 3 G1). */}
       {isMobile ? <span data-compact-mobile-header="" hidden /> : null}
-      {/* On phones the plan button and "…" sit at the end of the tab strip, so the run tab's first
-          screen reaches Next token (LE audit 4, R1). */}
-      {isMobile ? null : <ActionRow {...props} />}
+      {/* The plan button and "…" sit at the end of the tab strip: on phones so the run tab's first
+          screen reaches Next token (LE audit 4, R1), on desktop to save the row above the tabs
+          (feedback Dec 10). */}
       <LegendaryEventTabs
-        actions={isMobile ? <ActionRow {...props} compact /> : undefined}
+        actions={<ActionRow {...props} compact={isMobile} />}
         isMobile={isMobile}
         lifecycle={props.lifecycle.state}
         onSelectTab={props.onSelectTab}
@@ -510,9 +510,8 @@ function PlanEmptyState({ planHref }: { planHref: string | undefined }) {
   )
 }
 
-/** The one row above the tabs (audit E1): the plan wizard button and the "More actions" menu
- *  (Share image, projects) at the right. The estimates note sits at the end of the tab strip (LE
- *  audit 2, E4). */
+/** The tab strip's end (audit E1, feedback Dec 10): the plan wizard button and the "More actions"
+ *  menu (Share image, projects). */
 function ActionRow({
   compact = false,
   ...props
@@ -608,49 +607,50 @@ function TeamsTabBoard({
     [tokensView]
   )
   return (
-    <EventBoard
-      catalog={props.eventBoard}
-      event={props.event}
-      laneFigures={(laneId) => (
-        <LaneOverviewFigures
-          isMobile={isMobile}
-          lane={props.event[laneId]}
-          laneId={laneId}
-          potential={props.potentials[laneId]}
-        />
-      )}
-      laneBattles={(laneId) => (
-        <LaneBattlesLink
-          lane={props.event[laneId]}
-          laneId={laneId}
-          onViewBattles={() => onViewBattles(laneId)}
-        />
-      )}
-      laneIds={shown}
-      laneSuggestedObjectives={(laneId) =>
-        suggestedObjectives(suggestions[laneId])
-      }
-      laneTeamsSection={(laneId) => (
-        <TeamsSection
-          editor={props.teamEditor}
-          lane={props.event[laneId]}
-          laneId={laneId}
-          runOrder={runOrder}
-          suggestions={suggestions[laneId]}
-          teams={props.teams}
-        />
-      )}
-      onOpenLeaderboards={() => props.onSelectTab("leaderboards")}
-      onAddTeam={(laneId, objectiveIndexes) =>
-        props.teamEditor.openTeamEditor({
-          laneId,
-          memberUnitIds: [],
-          objectiveIndexes,
-        })
-      }
-      progressGrid={props.progressGrid}
-      teams={props.teams.state}
-      unitPower={props.teams.unitPower}
-    />
+    <>
+      <EventBoard
+        catalog={props.eventBoard}
+        event={props.event}
+        laneFigures={(laneId) => (
+          <LaneOverviewFigures
+            isMobile={isMobile}
+            lane={props.event[laneId]}
+            laneId={laneId}
+            potential={props.potentials[laneId]}
+          />
+        )}
+        laneBattles={(laneId) => (
+          <LaneBattlesLink
+            lane={props.event[laneId]}
+            laneId={laneId}
+            onViewBattles={() => onViewBattles(laneId)}
+          />
+        )}
+        laneIds={shown}
+        laneSuggestedObjectives={(laneId) =>
+          suggestedObjectives(suggestions[laneId])
+        }
+        onOpenLeaderboards={() => props.onSelectTab("leaderboards")}
+        onAddTeam={(laneId, objectiveIndexes) =>
+          props.teamEditor.openTeamEditor({
+            laneId,
+            memberUnitIds: [],
+            objectiveIndexes,
+          })
+        }
+        progressGrid={props.progressGrid}
+        teams={props.teams.state}
+        unitPower={props.teams.unitPower}
+      />
+      {/* The saved teams, a section of their own under the board (feedback Dec 10). */}
+      <SelectedTeams
+        editor={props.teamEditor}
+        event={props.event}
+        laneIds={shown}
+        runOrder={runOrder}
+        suggestions={suggestions}
+        teams={props.teams}
+      />
+    </>
   )
 }
