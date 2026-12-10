@@ -681,7 +681,10 @@
       "setByYou": "Von dir gesetzt",
       "useEstimate": "Schätzung verwenden ({{depth}})",
       "done": "Fertig"
-    }
+    },
+    "laneCount_one": "{{count}} Team",
+    "laneCount_other": "{{count}} Teams",
+    "pickLane": "Welche Bahn?"
   },
   "objective": {
     "minHits_one": "Mind. {{count}} Treffer",

@@ -681,7 +681,10 @@
       "setByYou": "Fijada por ti",
       "useEstimate": "Usar estimación ({{depth}})",
       "done": "Listo"
-    }
+    },
+    "laneCount_one": "{{count}} equipo",
+    "laneCount_other": "{{count}} equipos",
+    "pickLane": "¿Qué carril?"
   },
   "objective": {
     "minHits_one": "Mín. {{count}} golpe",

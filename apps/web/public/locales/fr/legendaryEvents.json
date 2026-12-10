@@ -681,7 +681,10 @@
       "setByYou": "Fixée par vous",
       "useEstimate": "Utiliser l'estimation ({{depth}})",
       "done": "Terminé"
-    }
+    },
+    "laneCount_one": "{{count}} équipe",
+    "laneCount_other": "{{count}} équipes",
+    "pickLane": "Quelle voie ?"
   },
   "objective": {
     "minHits_one": "Min. {{count}} coup",

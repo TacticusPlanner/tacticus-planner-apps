@@ -59,7 +59,7 @@ import { RunStatusLine } from "./run-status-line"
 import { RunSyncLine } from "./run-sync-line"
 import { hasShareImageContent } from "../../model/legendary-event/share/share-image.view-model"
 import { TeamEditorHost } from "./teams/team-editor-host"
-import { TeamsSection } from "./teams/teams-section"
+import { SelectedTeams } from "./teams/selected-teams"
 import { rosterMap } from "../../model/legendary-event/teams/teams.view-model"
 import {
   suggestedObjectives,
@@ -607,49 +607,50 @@ function TeamsTabBoard({
     [tokensView]
   )
   return (
-    <EventBoard
-      catalog={props.eventBoard}
-      event={props.event}
-      laneFigures={(laneId) => (
-        <LaneOverviewFigures
-          isMobile={isMobile}
-          lane={props.event[laneId]}
-          laneId={laneId}
-          potential={props.potentials[laneId]}
-        />
-      )}
-      laneBattles={(laneId) => (
-        <LaneBattlesLink
-          lane={props.event[laneId]}
-          laneId={laneId}
-          onViewBattles={() => onViewBattles(laneId)}
-        />
-      )}
-      laneIds={shown}
-      laneSuggestedObjectives={(laneId) =>
-        suggestedObjectives(suggestions[laneId])
-      }
-      laneTeamsSection={(laneId) => (
-        <TeamsSection
-          editor={props.teamEditor}
-          lane={props.event[laneId]}
-          laneId={laneId}
-          runOrder={runOrder}
-          suggestions={suggestions[laneId]}
-          teams={props.teams}
-        />
-      )}
-      onOpenLeaderboards={() => props.onSelectTab("leaderboards")}
-      onAddTeam={(laneId, objectiveIndexes) =>
-        props.teamEditor.openTeamEditor({
-          laneId,
-          memberUnitIds: [],
-          objectiveIndexes,
-        })
-      }
-      progressGrid={props.progressGrid}
-      teams={props.teams.state}
-      unitPower={props.teams.unitPower}
-    />
+    <>
+      <EventBoard
+        catalog={props.eventBoard}
+        event={props.event}
+        laneFigures={(laneId) => (
+          <LaneOverviewFigures
+            isMobile={isMobile}
+            lane={props.event[laneId]}
+            laneId={laneId}
+            potential={props.potentials[laneId]}
+          />
+        )}
+        laneBattles={(laneId) => (
+          <LaneBattlesLink
+            lane={props.event[laneId]}
+            laneId={laneId}
+            onViewBattles={() => onViewBattles(laneId)}
+          />
+        )}
+        laneIds={shown}
+        laneSuggestedObjectives={(laneId) =>
+          suggestedObjectives(suggestions[laneId])
+        }
+        onOpenLeaderboards={() => props.onSelectTab("leaderboards")}
+        onAddTeam={(laneId, objectiveIndexes) =>
+          props.teamEditor.openTeamEditor({
+            laneId,
+            memberUnitIds: [],
+            objectiveIndexes,
+          })
+        }
+        progressGrid={props.progressGrid}
+        teams={props.teams.state}
+        unitPower={props.teams.unitPower}
+      />
+      {/* The saved teams, a section of their own under the board (feedback Dec 10). */}
+      <SelectedTeams
+        editor={props.teamEditor}
+        event={props.event}
+        laneIds={shown}
+        runOrder={runOrder}
+        suggestions={suggestions}
+        teams={props.teams}
+      />
+    </>
   )
 }

@@ -681,7 +681,10 @@
       "setByYou": "Set by you",
       "useEstimate": "Use estimate ({{depth}})",
       "done": "Done"
-    }
+    },
+    "laneCount_one": "{{count}} team",
+    "laneCount_other": "{{count}} teams",
+    "pickLane": "Which lane?"
   },
   "objective": {
     "minHits_one": "Min {{count}} hit",

@@ -102,9 +102,6 @@ function renderBoard(
         laneFigures={(laneId) => <p data-testid="lane-figures">{laneId}</p>}
         laneIds={laneIds}
         laneSuggestedObjectives={suggested}
-        laneTeamsSection={(laneId) => (
-          <p data-testid="lane-teams">{`${laneId} teams`}</p>
-        )}
         onAddTeam={onAddTeam}
         progressGrid={{ kind: "unavailable" }}
         teams={teams}
@@ -148,7 +145,7 @@ describe("EventBoard", () => {
     expect(screen.queryByRole("switch", { name: "Rank shading" })).toBeNull()
   }, 15_000)
 
-  it("shows every given lane with its objectives, figures and Teams section", () => {
+  it("shows every given lane with its objectives and figures, the teams left to Selected teams", () => {
     renderBoard()
     expect(screen.getAllByTestId("event-board-lane")).toHaveLength(3)
     for (const laneId of ["alpha", "beta", "gamma"] as const) {
@@ -157,9 +154,7 @@ describe("EventBoard", () => {
         lysanderEvent[laneId].unitsRestrictions.length
       )
       expect(column.getByTestId("lane-figures")).toHaveTextContent(laneId)
-      expect(column.getByTestId("lane-teams")).toHaveTextContent(
-        `${laneId} teams`
-      )
+      expect(column.queryByTestId("legendary-event-teams")).toBeNull()
     }
     expect(
       within(lane("alpha")).getByTestId("legendary-event-lane-label")
@@ -397,6 +392,5 @@ describe("EventBoard", () => {
     const units = within(lane("alpha")).getAllByTestId("event-board-unit")
     expect(units.length).toBeGreaterThan(0)
     expect(units.every((unit) => unit.dataset.owned === undefined)).toBe(true)
-    expect(screen.queryByTestId("lane-teams")).not.toBeInTheDocument()
   })
 })
