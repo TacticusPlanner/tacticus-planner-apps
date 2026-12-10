@@ -84,7 +84,13 @@ export {
 export { traitIcon } from "./trait"
 export { damageTypeIcon } from "./damage-type"
 export { unitEffectIcon, type UnitEffectIcon } from "./unit-effect"
-export { tileIcon, type TileIcon } from "./tile"
+export {
+  terrainBadge,
+  terrainBadgeFrame,
+  tileIcon,
+  type TerrainBadge,
+  type TileIcon,
+} from "./tile"
 export { medalIcon, milestoneMedalIcon, type MilestoneMedal } from "./medal"
 export {
   equipmentLayeredIcon,

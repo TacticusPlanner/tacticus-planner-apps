@@ -297,6 +297,8 @@ export {
   damageTypeIcon,
   unitEffectIcon,
   tileIcon,
+  terrainBadge,
+  terrainBadgeFrame,
   medalIcon,
   milestoneMedalIcon,
   equipmentSlotIcon,
@@ -313,5 +315,6 @@ export {
   type OnslaughtAllianceIcon,
   type UnitEffectIcon,
   type TileIcon,
+  type TerrainBadge,
   type MilestoneMedal,
 } from "./game-entities"

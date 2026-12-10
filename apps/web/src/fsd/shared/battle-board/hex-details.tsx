@@ -1,40 +1,67 @@
 import { useTranslation } from "react-i18next"
 import { BanIcon } from "lucide-react"
-import { tileIcon } from "@workspace/game-catalog"
-import type { TileIcon } from "@workspace/game-catalog"
+import {
+  terrainBadge,
+  terrainBadgeFrame,
+  tileIcon,
+} from "@workspace/game-catalog"
+import type { TerrainBadge, TileIcon } from "@workspace/game-catalog"
 import { cn } from "@workspace/ui/lib/utils"
 
 import type { BattleBoardGrid, BoardCell } from "./board-geometry"
 import { hexFacts } from "./hex-facts"
 import type { HexFacts } from "./hex-facts"
 
-/** The game's glyph for each terrain its hex info draws one for (water and walls have none). */
-const TERRAIN_GLYPHS: Partial<Record<string, TileIcon>> = {
+/** The game's framed badge for each terrain that has one. */
+const TERRAIN_BADGES: Partial<Record<string, TerrainBadge>> = {
   Grass: "normal",
   DryBush: "tallGrass",
   Swamp: "razorWire",
-  Bridge: "bridge",
-  FirstAid: "healing",
-  BrokenIce: "ice",
+  BrokenIce: "brokenIce",
   Trench: "trench",
 }
 
-/** A terrain's glyph on a dark plate (the game draws them white, on its dark hex info panel). */
-function TerrainGlyph({ terrain }: { terrain: string | undefined }) {
-  const glyph = terrain ? TERRAIN_GLYPHS[terrain] : undefined
+/** Terrain the game ships a glyph but no framed badge for: drawn on the game's empty frame. */
+const FRAMED_GLYPHS: Partial<Record<string, TileIcon>> = {
+  Bridge: "bridge",
+  FirstAid: "healing",
+}
+
+/**
+ * A terrain's badge as the game draws it: its framed hex badge, or its glyph on the game's empty
+ * hex frame, or (water, walls: no glyph) a "no entry" mark on that frame.
+ */
+function TerrainGlyph({ terrain }: { terrain: string }) {
+  const badge = TERRAIN_BADGES[terrain]
+  if (badge) {
+    return (
+      <img
+        alt=""
+        className="size-icon-2xl shrink-0 object-contain"
+        data-testid="battle-board-terrain-glyph"
+        src={terrainBadge(badge)}
+      />
+    )
+  }
+  const glyph = FRAMED_GLYPHS[terrain]
   return (
-    <span className="flex size-icon-2xl shrink-0 items-center justify-center rounded-md bg-(--overlay)">
+    <span className="relative flex size-icon-2xl shrink-0 items-center justify-center">
+      <img
+        alt=""
+        className="absolute inset-0 size-full object-contain"
+        src={terrainBadgeFrame()}
+      />
       {glyph ? (
         <img
           alt=""
-          className="size-icon-lg object-contain"
+          className="relative size-icon-lg object-contain"
           data-testid="battle-board-terrain-glyph"
           src={tileIcon(glyph)}
         />
       ) : (
         <BanIcon
           aria-hidden
-          className="size-icon text-(--overlay-foreground)"
+          className="relative size-icon text-(--overlay-foreground)"
         />
       )}
     </span>
@@ -123,13 +150,11 @@ export function BattleBoardHexDetails({
       ) : null}
       {facts.levelsAboveGround > 0 ? (
         <div className="flex items-center gap-3">
-          <span className="flex size-icon-2xl shrink-0 items-center justify-center rounded-md bg-(--overlay)">
-            <img
-              alt=""
-              className="size-icon-lg object-contain"
-              src={tileIcon("elevation")}
-            />
-          </span>
+          <img
+            alt=""
+            className="size-icon-2xl shrink-0 object-contain"
+            src={terrainBadge("highGround")}
+          />
           <p className="text-muted-foreground">
             <span className="block font-medium text-foreground">
               {t("terrain:HighGround")}

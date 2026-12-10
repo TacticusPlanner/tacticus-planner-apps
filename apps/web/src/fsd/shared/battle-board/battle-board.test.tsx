@@ -155,10 +155,7 @@ describe("BattleBoardHexDetails", () => {
     expect(details).toHaveTextContent("High Ground")
     expect(
       within(details).getByTestId("battle-board-terrain-glyph")
-    ).toHaveAttribute(
-      "src",
-      "/game_catalog/datamines/atlases/ui_icon_tile_barbwire.webp"
-    )
+    ).toHaveAttribute("src", "/game_catalog/datamines/fonts/tile_barbwire.webp")
   })
 
   it("leaves out plain Normal Terrain's description when a unit stands on the hex", () => {
