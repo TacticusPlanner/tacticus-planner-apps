@@ -7,7 +7,11 @@ import type { RegisteredGuild } from "@/entities/guild"
 const registerGuild = vi.fn()
 
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, options?: Record<string, unknown>) =>
+      options ? `${key} ${JSON.stringify(options)}` : key,
+    i18n: { language: "en" },
+  }),
 }))
 
 vi.mock("@/entities/guild/api/guild.api", () => ({
@@ -51,6 +55,7 @@ const guild: RegisteredGuild = {
   callerClaimState: "verified",
   canManageMembers: true,
   pendingClaimCount: 0,
+  confirmedLeaderMemberIds: [],
 
   raidAccess: { officer: "WholeGuild", member: "OwnAndAggregates" },
 
@@ -123,6 +128,49 @@ describe("ReplaceGuildApiKeyCard", () => {
       await screen.findByText("guild.settings.apiKey.verificationRequired")
     ).toBeInTheDocument()
     expect(keyInput()).toHaveValue("new-key")
+  })
+
+  it("names the confirmed leaders who can confirm the caller", async () => {
+    registerGuild.mockRejectedValue(
+      new ApiError(403, "server text", {
+        issueCode: "guildVerificationRequired",
+      })
+    )
+    render(
+      <ReplaceGuildApiKeyCard
+        guild={{
+          ...guild,
+          callerRole: "CoLeader",
+          callerClaimState: "pending",
+          canManageMembers: false,
+          confirmedLeaderMemberIds: ["member-leader"],
+          members: [
+            {
+              guildMemberId: "member-leader",
+              maskedTacticusUserId: "••••1111",
+              linkedPlayerName: "Bob",
+              isLinked: true,
+              role: "Leader",
+              level: 50,
+              lastActiveInGameOn: null,
+              lastActiveInPlannerOn: null,
+              displayLabel: "Bob",
+              assignedName: null,
+            },
+          ],
+        }}
+        onReplaced={vi.fn()}
+      />
+    )
+
+    await userEvent.type(keyInput(), "new-key")
+    await userEvent.click(replaceButton())
+
+    expect(
+      await screen.findByText(
+        'guild.settings.apiKey.verificationRequiredAsk {"names":"Bob"}'
+      )
+    ).toBeInTheDocument()
   })
 
   it("tells members only a Leader or Co-Leader can replace the key", () => {

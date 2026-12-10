@@ -15,7 +15,7 @@ import {
 } from "@/features/guild-raid-access"
 import { GuildRaidDefaultsCard } from "@/features/guild-raid-filters"
 import { IN_PAGE_NAVIGATION } from "@/shared/lib"
-import { PageTabsList, PageTabsTrigger } from "@/shared/ui"
+import { CountBadge, PageTabsList, PageTabsTrigger } from "@/shared/ui"
 
 import type { GuildOutletContext } from "./guild-outlet-context"
 import { useGuildTutorial } from "./guild.tutorial"
@@ -26,7 +26,8 @@ type Category = (typeof GUILD_SETTINGS_CATEGORIES)[number]
 
 /**
  * Route element for `/guild/settings`, rendered inside GuildRegisteredView's `<Outlet/>`: the category tabs
- * (General, Raid, Personal) over the active category's cards.
+ * (General, Raid, Personal) over the active category's cards. General counts the claims waiting for a
+ * confirmed leader.
  */
 export function GuildSettingsRoute() {
   const context = useOutletContext<GuildOutletContext>()
@@ -60,6 +61,12 @@ export function GuildSettingsRoute() {
               value={category}
             >
               {t(`guild.settingsTabs.${category}`)}
+              {category === "general" && context.guild.canManageMembers ? (
+                <CountBadge
+                  count={context.guild.pendingClaimCount}
+                  testId="guild-settings-pending-claims"
+                />
+              ) : null}
             </PageTabsTrigger>
           ))}
         </PageTabsList>

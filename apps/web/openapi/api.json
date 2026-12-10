@@ -21450,7 +21450,8 @@
           "canManageMembers",
           "pendingClaimCount",
           "raidAccess",
-          "callerRaidAccess"
+          "callerRaidAccess",
+          "confirmedLeaderMemberIds"
         ],
         "type": "object",
         "properties": {
@@ -21500,6 +21501,9 @@
           },
           "callerRaidAccess": {
             "$ref": "#/components/schemas/GuildRaidAccess"
+          },
+          "confirmedLeaderMemberIds": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuid"
           }
         }
       },

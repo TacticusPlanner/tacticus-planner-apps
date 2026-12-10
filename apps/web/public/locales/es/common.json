@@ -1004,7 +1004,7 @@
       "register": "Registrar gremio",
       "registering": "Registrando…",
       "genericError": "Algo salió mal. Inténtalo de nuevo.",
-      "verificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner. La clave guardada no se cambió."
+      "verificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner, en Gremio › Ajustes › General › Jugadores. La clave guardada no se cambió."
     },
     "apiKeySteps": {
       "title": "Cómo obtener una clave de API del gremio",
@@ -1024,7 +1024,8 @@
         "replaced": "Clave de API del gremio reemplazada y gremio sincronizado.",
         "leadersOnly": "Solo el líder o un colíder de tu gremio puede reemplazar la clave de API del gremio.",
         "genericError": "Algo salió mal. Inténtalo de nuevo.",
-        "verificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner. La clave guardada no se cambió."
+        "verificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner, en Gremio › Ajustes › General › Jugadores. La clave guardada no se cambió.",
+        "verificationRequiredAsk": "Primero pide a {{names}} que te confirme en Gremio › Ajustes › General › Jugadores: solo un Líder o Colíder confirmado puede reemplazar la clave. La clave guardada no se cambió."
       }
     },
     "summary": {
@@ -1059,7 +1060,7 @@
         "upstreamUnavailable": "Tacticus no está disponible ahora mismo, así que no se pudo comprobar tu rol. No se eliminó nada. Inténtalo de nuevo más tarde.",
         "concurrency": "La lista de miembros del gremio cambió mientras se comprobaba. No se eliminó nada. Inténtalo de nuevo.",
         "rateLimited": "Demasiadas solicitudes a Tacticus. No se eliminó nada. Espera un momento e inténtalo de nuevo.",
-        "guildVerificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner. No se eliminó nada."
+        "guildVerificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner, en Gremio › Ajustes › General › Jugadores. No se eliminó nada."
       },
       "leaveHint": "¿Ya no estás en este gremio? Cancela y usa Salir del gremio: no necesita la clave de API del gremio."
     },
@@ -1209,9 +1210,13 @@
     },
     "claim": {
       "pending": "Un líder aún no ha confirmado tu cuenta de Planner.",
-      "pendingLeader": "Guardar una clave de API del gremio válida te confirma solo mientras el gremio no tenga un líder confirmado.",
+      "askLeaders": "Pide a {{names}} que te confirme en Gremio › Ajustes › General › Jugadores.",
+      "noConfirmedLeader": "Aún no hay ningún Líder ni Colíder confirmado en Planner. Guardar una clave de API del gremio válida en Ajustes › General te confirma.",
+      "openSettings": "Abrir Ajustes",
+      "noConfirmedLeaderMember": "Aún no hay ningún Líder ni Colíder confirmado en Planner. El primero queda confirmado al guardar una clave de API del gremio válida y después puede confirmarte.",
       "pendingMember": "Cuando un líder te asigne tu nombre en Tacticus, sincronizar tus datos de jugador te confirmará automáticamente.",
       "rejected": "Un líder rechazó tu reclamación sobre este miembro. Contacta con un líder si esta es tu cuenta.",
+      "rejectedAskLeaders": "Un líder rechazó tu reclamación sobre este miembro. Si esta es tu cuenta, pide a {{names}} que la confirme en Gremio › Ajustes › General › Jugadores.",
       "waiting_one": "{{count}} reclamación espera confirmación.",
       "waiting_other": "{{count}} reclamaciones esperan confirmación.",
       "review": "Revisar en Ajustes"
