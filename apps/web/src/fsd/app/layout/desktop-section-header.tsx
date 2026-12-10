@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { IconButton } from "@workspace/ui/components/icon-button"
 
 import { findActiveChild } from "./find-active-child"
+import { SectionPageSwitcher } from "./section-page-switcher"
 import { subItemLabel } from "./nav-items"
 import type { NavItem } from "./nav-items"
 import { sectionShortcut } from "./section-shortcut"
@@ -13,7 +14,8 @@ import { PAGE_HEADING_ID } from "./use-focus-page-heading"
  * Renders the desktop header's title row. The title is the active page's own name (the child's
  * label for a section with children, else the section's label) - the section menu beside the page
  * already names the section. Only while that menu is collapsed does the header add a reopen
- * button and a plain "{Section} › {Active child}" breadcrumb in its place. See design.md's
+ * button and a "{Section} › {Active child}" breadcrumb in its place, whose section name opens a list
+ * of the section's pages (SectionPageSwitcher). See design.md's
  * "Section menu header and collapsed header" decision.
  */
 export function DesktopSectionHeader({
@@ -85,7 +87,7 @@ export function DesktopSectionHeader({
         className="flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground"
         data-testid="section-header-breadcrumb"
       >
-        <span>{title}</span>
+        <SectionPageSwitcher item={item} label={title} />
         <span aria-hidden="true">›</span>
       </nav>
       {heading}

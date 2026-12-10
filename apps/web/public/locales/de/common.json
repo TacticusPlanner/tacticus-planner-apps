@@ -283,6 +283,8 @@
     "home": "Startseite",
     "homeDescription": "Kontoübersicht und Schnellzugriffe.",
     "createGoal": "Ziel erstellen",
+    "newGoal": "Neues Ziel",
+    "createGoalDescription": "Lege ein Ziel für einen Charakter oder eine Kriegsmaschine an.",
     "goals": "Plan",
     "goalsDescription": "Verfolge deinen Fortschritt zu deinen Zielen.",
     "myGame": "Mein Spiel",
@@ -313,6 +315,7 @@
     "primaryNavigation": "Hauptnavigation",
     "sectionNavigation": "Seiten von {{section}}",
     "collapseSection": "Menü „{{section}}“ ausblenden",
+    "collapseSectionDescription": "Solange das Menü ausgeblendet ist, listet der Bereichsname über dem Seitentitel seine Seiten.",
     "expandSection": "Menü „{{section}}“ einblenden",
     "quickActions": {
       "heading": "Schnellaktionen",
@@ -352,7 +355,9 @@
       "npcs_one": "{{count}} NPC",
       "npcs_other": "{{count}} NPCs"
     },
-    "breadcrumb": "Seitenpfad"
+    "breadcrumb": "Seitenpfad",
+    "tour": "Tour",
+    "tourDescription": "Mach eine kurze Tour durch die App."
   },
   "onslaught": {
     "sector": "Sektor",
@@ -2692,8 +2697,8 @@
         "content": "Nutze diese Navigationsleiste, um zwischen den Bereichen der Oberfläche zu wechseln – auch zu Mein Spiel und den Legendären Events."
       },
       "sidebarFooter": {
-        "title": "Seitenleisten-Werkzeuge",
-        "content": "Hier startest du diese Tour jederzeit neu und erweiterst oder verkleinerst die Hauptnavigation."
+        "title": "Tour",
+        "content": "Hier startest du diese Tour jederzeit neu."
       },
       "bottomNavigationGroup": {
         "title": "Deine Hauptleiste",
@@ -2709,7 +2714,7 @@
       },
       "sectionNavigation": {
         "title": "Seiten des Bereichs",
-        "content": "Dieses Menü listet die Seiten des aktuellen Bereichs. Blende es mit der Schaltfläche in seiner Kopfzeile aus und mit der Schaltfläche neben dem Seitentitel wieder ein; es bleibt beim Navigieren so, wie du es gelassen hast."
+        "content": "Dieses Menü listet die Seiten des aktuellen Bereichs. Blende es mit der Schaltfläche in seiner Kopfzeile aus und mit der Schaltfläche neben dem Seitentitel wieder ein; solange es ausgeblendet ist, listet der Bereichsname neben dem Titel seine Seiten. Es bleibt beim Navigieren so, wie du es gelassen hast."
       },
       "feedback": {
         "title": "Feedback senden",

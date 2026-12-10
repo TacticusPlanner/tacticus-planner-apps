@@ -283,6 +283,8 @@
     "home": "Inicio",
     "homeDescription": "Resumen de tu cuenta y accesos directos.",
     "createGoal": "Crear objetivo",
+    "newGoal": "Nuevo objetivo",
+    "createGoalDescription": "Añade un objetivo para un personaje o una máquina de guerra.",
     "goals": "Plan",
     "goalsDescription": "Sigue tu progreso hacia tus objetivos.",
     "myGame": "Mi juego",
@@ -313,6 +315,7 @@
     "primaryNavigation": "Navegación principal",
     "sectionNavigation": "Páginas de {{section}}",
     "collapseSection": "Ocultar el menú de {{section}}",
+    "collapseSectionDescription": "Mientras el menú está oculto, el nombre de la sección sobre el título enumera sus páginas.",
     "expandSection": "Mostrar el menú de {{section}}",
     "quickActions": {
       "heading": "Acciones rápidas",
@@ -352,7 +355,9 @@
       "npcs_one": "{{count}} PNJ",
       "npcs_other": "{{count}} PNJ"
     },
-    "breadcrumb": "Ruta de navegación"
+    "breadcrumb": "Ruta de navegación",
+    "tour": "Recorrido",
+    "tourDescription": "Haz un breve recorrido por la aplicación."
   },
   "onslaught": {
     "sector": "Sector",
@@ -2692,8 +2697,8 @@
         "content": "Usa esta barra de navegación para moverte entre las secciones de la interfaz, incluidos Mi juego y los Eventos Legendarios."
       },
       "sidebarFooter": {
-        "title": "Herramientas de la barra lateral",
-        "content": "Desde aquí puedes repetir este recorrido en cualquier momento y expandir o contraer la navegación principal."
+        "title": "Recorrido",
+        "content": "Desde aquí puedes repetir este recorrido en cualquier momento."
       },
       "bottomNavigationGroup": {
         "title": "Tu barra principal",
@@ -2709,7 +2714,7 @@
       },
       "sectionNavigation": {
         "title": "Páginas de la sección",
-        "content": "Este menú enumera las páginas de la sección actual. Ocúltalo con el botón de su encabezado y vuelve a mostrarlo con el botón junto al título de la página; se mantiene como lo dejaste mientras navegas."
+        "content": "Este menú enumera las páginas de la sección actual. Ocúltalo con el botón de su encabezado y vuelve a mostrarlo con el botón junto al título de la página; mientras está oculto, el nombre de la sección junto al título enumera sus páginas. Se mantiene como lo dejaste mientras navegas."
       },
       "feedback": {
         "title": "Enviar comentarios",

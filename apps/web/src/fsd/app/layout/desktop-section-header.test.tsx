@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@/test/render"
+import { fireEvent, render, screen, within } from "@/test/render"
 import { MemoryRouter } from "react-router"
 import { describe, expect, it, vi } from "vitest"
 
@@ -75,8 +75,12 @@ describe("DesktopSectionHeader", () => {
     expect(screen.getByTestId("section-header-title")).toHaveTextContent(
       "library:collections.machinesOfWar.label"
     )
-    const reopen = screen.getByRole("button")
+    const reopen = screen.getByTestId("desktop-section-toggle")
     expect(reopen).toHaveAttribute("aria-expanded", "false")
+    // The breadcrumb's section name lists the section's pages.
+    expect(
+      within(breadcrumb).getByTestId("section-page-switcher")
+    ).toHaveTextContent("Library")
 
     fireEvent.click(reopen)
     expect(onExpand).toHaveBeenCalledWith(true)

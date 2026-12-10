@@ -142,12 +142,7 @@ function ShellContent({
   const [createProjectOpen, setCreateProjectOpen] = useState(false)
   // Lives here, above the mobile/desktop branch, so it survives route changes and breakpoint
   // crossings.
-  const {
-    primaryExpanded,
-    setPrimaryExpanded,
-    sectionExpanded,
-    setSectionExpanded,
-  } = useDesktopMenuState()
+  const { sectionExpanded, setSectionExpanded } = useDesktopMenuState()
   const { pathname, search } = useLocation()
   const { getEntryPath } = useSectionEntryPath(visibleItems, pathname)
   // Stable, so CreateGoalLauncherProvider's value does not change on every shell render.
@@ -194,9 +189,7 @@ function ShellContent({
           <DesktopShell
             {...shellProps}
             getEntryPath={getEntryPath}
-            onPrimaryExpandedChange={setPrimaryExpanded}
             onSectionExpandedChange={setSectionExpanded}
-            primaryExpanded={primaryExpanded}
             sectionExpanded={sectionExpanded}
           />
         )}

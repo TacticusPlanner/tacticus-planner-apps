@@ -4,11 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { readPreference, writePreference } from "@/shared/lib"
 
-import {
-  PRIMARY_MENU,
-  SECTION_MENU,
-  useDesktopMenuState,
-} from "./use-desktop-menu-state"
+import { SECTION_MENU, useDesktopMenuState } from "./use-desktop-menu-state"
 
 describe("useDesktopMenuState", () => {
   afterEach(() => {
@@ -17,52 +13,41 @@ describe("useDesktopMenuState", () => {
     window.localStorage.clear()
   })
 
-  it("starts with a compact main rail and an expanded section menu on a new device", () => {
+  it("starts with an expanded section menu on a new device", () => {
     const { result } = renderHook(() => useDesktopMenuState())
 
-    expect(result.current.primaryExpanded).toBe(false)
     expect(result.current.sectionExpanded).toBe(true)
   })
 
-  it("keeps each menu choice independent and across re-renders", () => {
+  it("keeps the choice across re-renders", () => {
     const { result, rerender } = renderHook(() => useDesktopMenuState())
-
-    act(() => result.current.setPrimaryExpanded(true))
-    expect(result.current.primaryExpanded).toBe(true)
-    expect(result.current.sectionExpanded).toBe(true)
 
     act(() => result.current.setSectionExpanded(false))
     rerender()
-    expect(result.current.primaryExpanded).toBe(true)
     expect(result.current.sectionExpanded).toBe(false)
   })
 
-  it("remembers both choices on the device, so a reload restores them", () => {
+  it("remembers the choice on the device, so a reload restores it", () => {
     const first = renderHook(() => useDesktopMenuState())
-    act(() => first.result.current.setPrimaryExpanded(true))
     act(() => first.result.current.setSectionExpanded(false))
     first.unmount()
 
     const { result } = renderHook(() => useDesktopMenuState())
 
-    expect(readPreference(PRIMARY_MENU)).toBe("expanded")
     expect(readPreference(SECTION_MENU)).toBe("collapsed")
-    expect(result.current.primaryExpanded).toBe(true)
     expect(result.current.sectionExpanded).toBe(false)
   })
 
   it("never restores from the sidebar's own cookie or an unknown stored value", () => {
-    document.cookie = "sidebar_state=true; path=/"
-    writePreference(PRIMARY_MENU, "true")
+    document.cookie = "sidebar_state=false; path=/"
     writePreference(SECTION_MENU, "wide")
 
     const { result } = renderHook(() => useDesktopMenuState())
 
-    expect(result.current.primaryExpanded).toBe(false)
     expect(result.current.sectionExpanded).toBe(true)
   })
 
-  it("falls back to the defaults and still toggles when storage is blocked", () => {
+  it("falls back to the default and still toggles when storage is blocked", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("blocked")
     })
@@ -71,10 +56,9 @@ describe("useDesktopMenuState", () => {
     })
 
     const { result } = renderHook(() => useDesktopMenuState())
-    expect(result.current.primaryExpanded).toBe(false)
     expect(result.current.sectionExpanded).toBe(true)
 
-    act(() => result.current.setPrimaryExpanded(true))
-    expect(result.current.primaryExpanded).toBe(true)
+    act(() => result.current.setSectionExpanded(false))
+    expect(result.current.sectionExpanded).toBe(false)
   })
 })

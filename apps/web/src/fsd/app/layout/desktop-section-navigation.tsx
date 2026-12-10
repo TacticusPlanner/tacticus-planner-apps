@@ -2,13 +2,13 @@ import { Link, useLocation } from "react-router"
 import { PanelLeftClose } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
-import { CommandShortcut } from "@workspace/ui/components/command-shortcut"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
 import { cn } from "@workspace/ui/lib/utils"
+import { NavTooltipBody } from "@/shared/ui"
 
 import { findActiveChild } from "./find-active-child"
 import { NavChildIcon } from "./nav-child-icon"
@@ -24,7 +24,8 @@ const LIST_ID = "desktop-section-navigation-list"
 /**
  * Persistent menu of the active section's child pages: the section name, a collapse button, and
  * the child links. Collapsing removes the whole column (the page header then shows the reopen
- * button and breadcrumb - see DesktopSectionHeader), so its links also leave the tab order.
+ * button and a breadcrumb whose section name lists the pages - see DesktopSectionHeader), so its
+ * links also leave the tab order.
  */
 export function DesktopSectionNavigation({
   expanded,
@@ -51,7 +52,7 @@ export function DesktopSectionNavigation({
 
     return (
       <li key={child.path}>
-        {/* The label is on screen, so the tooltip adds the page's description. */}
+        {/* Named and explained like the rail's entries. */}
         <Tooltip>
           <TooltipTrigger asChild>
             <Link
@@ -72,7 +73,10 @@ export function DesktopSectionNavigation({
             </Link>
           </TooltipTrigger>
           <TooltipContent align="center" side="right">
-            {subItemDescription(t, child)}
+            <NavTooltipBody
+              description={subItemDescription(t, child)}
+              title={subItemLabel(t, child)}
+            />
           </TooltipContent>
         </Tooltip>
       </li>
@@ -101,27 +105,31 @@ export function DesktopSectionNavigation({
         {/* Same top offset as the page header (pt-4) so the section name and the page title share a
           vertical center; the whole row is the collapse button, with its icon at the right. */}
         <div className="px-2 pt-4 pb-1">
-          <Button
-            aria-controls={LIST_ID}
-            aria-expanded={expanded}
-            aria-keyshortcuts={shortcut.aria}
-            aria-label={toggleLabel}
-            className="h-8 w-full justify-between px-2"
-            data-testid={expanded ? "desktop-section-toggle" : undefined}
-            onClick={() => onExpandedChange(false)}
-            variant="ghost"
-          >
-            <span className="truncate text-sm font-semibold">{label}</span>
-            <span className="flex shrink-0 items-center gap-2">
-              <CommandShortcut
-                aria-hidden="true"
-                data-testid="section-shortcut-hint"
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                aria-controls={LIST_ID}
+                aria-expanded={expanded}
+                aria-keyshortcuts={shortcut.aria}
+                aria-label={toggleLabel}
+                className="h-8 w-full justify-between px-2"
+                data-testid={expanded ? "desktop-section-toggle" : undefined}
+                onClick={() => onExpandedChange(false)}
+                variant="ghost"
               >
-                {shortcut.hint}
-              </CommandShortcut>
-              <PanelLeftClose />
-            </span>
-          </Button>
+                <span className="truncate text-sm font-semibold">{label}</span>
+                <PanelLeftClose className="text-muted-foreground" />
+              </Button>
+            </TooltipTrigger>
+            {/* The key hint lives here, not on the row, so a long section name keeps its room. */}
+            <TooltipContent align="center" side="right">
+              <NavTooltipBody
+                description={t("nav.collapseSectionDescription")}
+                shortcut={shortcut.hint}
+                title={toggleLabel}
+              />
+            </TooltipContent>
+          </Tooltip>
         </div>
         <ul className="flex flex-col gap-0.5 px-2 pb-2" id={LIST_ID}>
           {groupNavChildren(item.children ?? []).map((group, index) =>
