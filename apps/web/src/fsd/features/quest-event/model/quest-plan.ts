@@ -4,7 +4,7 @@ import type { Rank, Rarity } from "@workspace/game-domain"
 import type { CharacterPowerValues } from "@/shared/unit-power"
 
 import type { QuestBattle } from "./quest-battles"
-import { estimateQuestBattle } from "./quest-estimates"
+import { estimateQuestBattle, keepsRolePick } from "./quest-estimates"
 import type { QuestBattleEstimate } from "./quest-estimates"
 import type { QuestScoring } from "./quest-score"
 import { capUnitState, featuredHeroState, selectQuestTeam } from "./quest-team"
@@ -41,6 +41,10 @@ type TierState = {
   candidates: QuestTeamCandidate[]
   featuredPower: number | null
 }
+
+const sameTeam = (a: QuestTeam, b: QuestTeam) =>
+  a.members.length === b.members.length &&
+  a.members.every((member, index) => member.unitId === b.members[index]?.unitId)
 
 /**
  * The battle planner behind `useQuestPlan` (spec: quest-event-teams, quest-event-clear-estimates):
@@ -119,7 +123,7 @@ export function createQuestPlanner(input: {
           return (unit && candidateOf(unit, cap)) ?? candidate
         })
       : tier.candidates
-    const select = (ignoreObjectives: boolean) =>
+    const select = (ignoreObjectives: boolean, preferRoles = true) =>
       selectQuestTeam({
         featured,
         featuredPower: tier.featuredPower,
@@ -130,16 +134,16 @@ export function createQuestPlanner(input: {
         deploySlots: battle.deploySlots,
         summoners: input.summoners,
         ignoreObjectives,
+        preferRoles,
       })
-    const team = select(false)
     const enemyPower = enemyPowerOf(battle)
-    const estimate =
+    const estimateOf = (team: QuestTeam) =>
       powerOf && !unsynced && scoring
         ? estimateQuestBattle({
             battle,
             battlePower: enemyPower,
             team,
-            buildHardRulesTeam: () => select(true),
+            buildHardRulesTeam: () => select(true, false),
             scoring,
             gainAtCap: (unitId) => {
               const unit = roster.find((entry) => entry.unitId === unitId)
@@ -161,6 +165,20 @@ export function createQuestPlanner(input: {
             },
           })
         : null
+    // A healer, mechanic or summoner only breaks ties (keepsRolePick).
+    const withRole = select(false)
+    const withRoleEstimate = estimateOf(withRole)
+    const strongest = select(false, false)
+    if (sameTeam(withRole, strongest)) {
+      return { team: withRole, enemyPower, estimate: withRoleEstimate }
+    }
+    const strongestEstimate = estimateOf(strongest)
+    const keep = keepsRolePick(
+      { team: withRole, estimate: withRoleEstimate },
+      { team: strongest, estimate: strongestEstimate }
+    )
+    const team = keep ? withRole : strongest
+    const estimate = keep ? withRoleEstimate : strongestEstimate
     return { team, enemyPower, estimate }
   }
 }

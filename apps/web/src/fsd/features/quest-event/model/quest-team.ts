@@ -323,6 +323,8 @@ export function selectQuestTeam(input: {
   deploySlots: number
   summoners: ReadonlySet<string>
   ignoreObjectives?: boolean
+  /** False builds the team without the role pick, for `keepsRolePick` (default true). */
+  preferRoles?: boolean
 }): QuestTeam {
   const { featured, objectives, summoners } = input
   const active = input.ignoreObjectives
@@ -349,7 +351,10 @@ export function selectQuestTeam(input: {
     objectives,
     active.some((objective) => objective.type === "UseNoSummons")
   )
-  const rolePick = addRolePick(featured, picked, eligible, preferredRoles)
+  const rolePick =
+    input.preferRoles === false
+      ? undefined
+      : addRolePick(featured, picked, eligible, preferredRoles)
 
   for (const objective of input.ignoreObjectives ? [] : objectives) {
     if (objective.type !== "DamageType") continue
