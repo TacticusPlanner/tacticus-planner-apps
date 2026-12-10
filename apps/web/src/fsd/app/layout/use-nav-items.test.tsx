@@ -47,6 +47,9 @@ function legendaryEventsChildren(items: ReturnType<typeof useNavItems>) {
   return items.find((item) => item.path === "/legendary-events")?.children
 }
 
+const liveEntry = (items: ReturnType<typeof useNavItems>) =>
+  items.find((item) => item.path === "/legendary-events")?.liveEntryPath
+
 const localDate = (iso: string) => formatShortDate(iso, "en", NOW)
 const countdown = (iso: string, nowMs: number) =>
   formatEventCountdown(Date.parse(iso), nowMs, "en")
@@ -136,9 +139,6 @@ describe("useNavItems", () => {
   })
 
   it("points the phone bar's LE slot at the running event, or nowhere special when none runs", async () => {
-    const liveEntry = (items: ReturnType<typeof useNavItems>) =>
-      items.find((item) => item.path === "/legendary-events")?.liveEntryPath
-
     // Two running: the earlier start (Lysander, 2026-08-30) wins.
     events.state = {
       status: "ready",

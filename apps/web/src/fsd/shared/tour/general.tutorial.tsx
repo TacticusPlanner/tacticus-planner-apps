@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import type { Step } from "react-joyride"
 
-import { isMobileNavV2Enabled } from "@/shared/config"
+import { isMobileNavV2Enabled } from "../config"
 
 const ACCOUNT_MENU_TARGET_SELECTOR =
   '[data-testid="auth-account-drawer"], [data-testid="mobile-guest-settings-content"]'
