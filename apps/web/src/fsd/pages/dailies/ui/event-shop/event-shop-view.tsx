@@ -114,7 +114,7 @@ export function EventShopView(props: EventShopViewProps) {
     >
       {/* The shared page tabs (ui-style-guide rule 4). The event picker and the shop search scope
           every tab, so they sit above it in the page toolbar. */}
-      <PageTabsList aria-label={t("tabs.label")}>
+      <PageTabsList pageLevel aria-label={t("tabs.label")}>
         {eventShopTabs(form).map((value) => (
           <PageTabsTrigger
             key={value}

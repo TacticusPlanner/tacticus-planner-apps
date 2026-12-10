@@ -192,6 +192,9 @@ export interface NavItem {
   // See `NavSubItem.liveIndicator`; the parent shows it too so it stays visible when collapsed.
   // "events" is live while either the HSE or the HRE signal is.
   liveIndicator?: "hse" | "hre" | "quest" | "events"
+  // Where the phone bottom bar's slot opens while something in the section is running: the live
+  // Legendary Event's page (set by `use-nav-items.ts`). Absent, the slot opens `path`.
+  liveEntryPath?: string
 }
 
 export const navItems: NavItem[] = [

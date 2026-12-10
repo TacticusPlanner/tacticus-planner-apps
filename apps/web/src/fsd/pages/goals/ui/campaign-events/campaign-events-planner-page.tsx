@@ -126,7 +126,10 @@ export function CampaignEventsPlannerPage() {
           }}
           value={tier}
         >
-          <PageTabsList aria-label={t("goals.campaignEvents.trackLabel")}>
+          <PageTabsList
+            pageLevel
+            aria-label={t("goals.campaignEvents.trackLabel")}
+          >
             {EVENT_TRACK_TIERS.map((option) => (
               <PageTabsTrigger
                 data-testid={`campaign-events-planner-tab-${option}`}

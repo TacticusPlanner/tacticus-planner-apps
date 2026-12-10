@@ -310,10 +310,14 @@
     "search": "Search pages and actions",
     "sync": "Sync",
     "syncCooldown": "{{minutes}} min",
+    "barLegendaryEvents": "LE",
+    "barSync": "Sync",
+    "barDailies": "Dailies",
     "syncWithTacticus": "Sync with Tacticus",
     "skipToContent": "Skip to content",
     "primaryNavigation": "Main navigation",
     "sectionNavigation": "{{section}} pages",
+    "pagePickerHint": "Pick another page in {{section}}.",
     "collapseSection": "Hide {{section}} menu",
     "collapseSectionDescription": "The section name before the page title lists its pages while the menu is hidden.",
     "expandSection": "Show {{section}} menu",
@@ -2710,9 +2714,17 @@
         "title": "Your main bar",
         "content": "Switch sections, add a goal, or sync from here. Open Menu to search pages and quick actions, and to reach My Game and Legendary Events."
       },
+      "bottomNavigationGroupV2": {
+        "title": "Your main bar",
+        "content": "Jump to Home, Legendary Events, Plan or Dailies, or sync with Tacticus from the centre button."
+      },
       "mobileHeader": {
         "title": "Page header",
         "content": "Shows where you are. Your account menu — theme, language, and this tour — lives on the right."
+      },
+      "mobileHeaderV2": {
+        "title": "Page header",
+        "content": "The ☰ button opens the Menu to search pages and quick actions. Tap the page name to switch to another page in this section. Your account menu, with theme, language and this tour, is on the right."
       },
       "accountMenu": {
         "title": "Account and preferences",

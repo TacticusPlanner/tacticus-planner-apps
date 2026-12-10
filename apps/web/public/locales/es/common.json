@@ -310,10 +310,14 @@
     "search": "Buscar páginas y acciones",
     "sync": "Sincronizar",
     "syncCooldown": "{{minutes}} min",
+    "barLegendaryEvents": "LE",
+    "barSync": "Sincro",
+    "barDailies": "Diarias",
     "syncWithTacticus": "Sincronizar con Tacticus",
     "skipToContent": "Saltar al contenido",
     "primaryNavigation": "Navegación principal",
     "sectionNavigation": "Páginas de {{section}}",
+    "pagePickerHint": "Elige otra página de {{section}}.",
     "collapseSection": "Ocultar el menú de {{section}}",
     "collapseSectionDescription": "Mientras el menú está oculto, el nombre de la sección antes del título enumera sus páginas.",
     "expandSection": "Mostrar el menú de {{section}}",
@@ -2710,9 +2714,17 @@
         "title": "Tu barra principal",
         "content": "Cambia de sección, añade un objetivo o sincroniza desde aquí. Abre el menú para buscar páginas y acciones rápidas, y para llegar a Mi juego y Eventos Legendarios."
       },
+      "bottomNavigationGroupV2": {
+        "title": "Tu barra principal",
+        "content": "Ve a Inicio, Eventos Legendarios, Plan o Diarias, o sincroniza con Tacticus desde el botón central."
+      },
       "mobileHeader": {
         "title": "Encabezado de página",
         "content": "Muestra dónde estás. Tu menú de cuenta — tema, idioma y este recorrido — está a la derecha."
+      },
+      "mobileHeaderV2": {
+        "title": "Encabezado de página",
+        "content": "El botón ☰ abre el menú para buscar páginas y acciones rápidas. Toca el nombre de la página para cambiar a otra página de esta sección. Tu menú de cuenta, con tema, idioma y este recorrido, está a la derecha."
       },
       "accountMenu": {
         "title": "Cuenta y preferencias",

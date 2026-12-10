@@ -310,10 +310,14 @@
     "search": "Rechercher des pages et des actions",
     "sync": "Synchroniser",
     "syncCooldown": "{{minutes}} min",
+    "barLegendaryEvents": "LE",
+    "barSync": "Synchro",
+    "barDailies": "Quotidien",
     "syncWithTacticus": "Synchroniser avec Tacticus",
     "skipToContent": "Aller au contenu",
     "primaryNavigation": "Navigation principale",
     "sectionNavigation": "Pages de {{section}}",
+    "pagePickerHint": "Choisissez une autre page de {{section}}.",
     "collapseSection": "Masquer le menu {{section}}",
     "collapseSectionDescription": "Tant que le menu est masqué, le nom de la section avant le titre liste ses pages.",
     "expandSection": "Afficher le menu {{section}}",
@@ -2710,9 +2714,17 @@
         "title": "Votre barre principale",
         "content": "Changez de section, ajoutez un objectif ou synchronisez depuis ici. Ouvrez le menu pour rechercher des pages et des actions rapides, et pour accéder à Mon jeu et aux Événements Légendaires."
       },
+      "bottomNavigationGroupV2": {
+        "title": "Votre barre principale",
+        "content": "Accédez à l'Accueil, aux Événements Légendaires, au Plan ou aux Quotidiennes, ou synchronisez avec Tacticus grâce au bouton central."
+      },
       "mobileHeader": {
         "title": "En-tête de page",
         "content": "Indique où vous êtes. Votre menu de compte — thème, langue et cette visite — se trouve à droite."
+      },
+      "mobileHeaderV2": {
+        "title": "En-tête de page",
+        "content": "Le bouton ☰ ouvre le menu pour rechercher des pages et des actions rapides. Touchez le nom de la page pour passer à une autre page de cette section. Votre menu de compte, avec le thème, la langue et cette visite, se trouve à droite."
       },
       "accountMenu": {
         "title": "Compte et préférences",

@@ -47,6 +47,9 @@ function legendaryEventsChildren(items: ReturnType<typeof useNavItems>) {
   return items.find((item) => item.path === "/legendary-events")?.children
 }
 
+const liveEntry = (items: ReturnType<typeof useNavItems>) =>
+  items.find((item) => item.path === "/legendary-events")?.liveEntryPath
+
 const localDate = (iso: string) => formatShortDate(iso, "en", NOW)
 const countdown = (iso: string, nowMs: number) =>
   formatEventCountdown(Date.parse(iso), nowMs, "en")
@@ -133,6 +136,28 @@ describe("useNavItems", () => {
       label: "Uthar",
       description: "Past Legendary Event with your synced progress",
     })
+  })
+
+  it("points the phone bar's LE slot at the running event, or nowhere special when none runs", async () => {
+    // Two running: the earlier start (Lysander, 2026-08-30) wins.
+    events.state = {
+      status: "ready",
+      data: [uthar, lysanderEvent],
+      retry: vi.fn(),
+      nowMs: NOW,
+    }
+    expect(liveEntry(await renderNavItems())).toBe(
+      "/legendary-events/astarLysander"
+    )
+
+    // Before Lysander's start nothing runs, so the slot keeps All events.
+    events.state = {
+      status: "ready",
+      data: [lysanderEvent],
+      retry: vi.fn(),
+      nowMs: Date.parse("2026-08-01T00:00:00Z"),
+    }
+    expect(liveEntry(await renderNavItems())).toBeUndefined()
   })
 
   it("keeps only the static children while the read is pending or failed", async () => {

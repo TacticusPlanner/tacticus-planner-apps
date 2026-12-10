@@ -276,6 +276,7 @@ export function RaidBossesPage() {
       {/* The page header already carries the title and description; the views are underline tabs. */}
       <Tabs value={tab} onValueChange={(value) => updateQuery({ tab: value })}>
         <PageTabsList
+          pageLevel
           data-testid="raid-boss-tabs"
           scrollTestId="raid-boss-tabs-scroll"
         >

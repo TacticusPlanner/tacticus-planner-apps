@@ -916,6 +916,21 @@ describe("useAnalyticsActions", () => {
       { query_length: 0, result_count: 12, view_mode: "mobile" }
     )
   })
+
+  it("captures a phone navigation tap with only the declared properties", async () => {
+    const { result } = await renderReady()
+
+    result.current.captureEvent({
+      type: "mobile_nav_tapped",
+      target: "sync",
+      navVersion: "v1",
+    })
+
+    expect(sdk.client.capture).toHaveBeenCalledWith("mobile_nav_tapped", {
+      target: "sync",
+      nav_version: "v1",
+    })
+  })
 })
 
 // These re-import the provider after vi.resetModules(), which leaves the statically imported

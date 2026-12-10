@@ -102,6 +102,12 @@ export function useNavItems(): NavItem[] {
     JSON.stringify(eventChildren),
     eventChildren
   )
+  // The running event (the earliest started, if two overlap): the phone bar's LE slot opens it, and
+  // All events while none is running.
+  const liveEvent = ordered.active[0]?.event
+  const liveEventPath = liveEvent
+    ? `/legendary-events/${liveEvent.id}`
+    : undefined
   const enabledFlags = useEnabledFeatureFlags()
   const hiddenPaths = useHiddenGuildRaidPaths()
   const stableHiddenPaths = useStableByKey(hiddenPaths.join(","), hiddenPaths)
@@ -117,11 +123,15 @@ export function useNavItems(): NavItem[] {
             !stableHiddenPaths.includes(child.path)
         )
         return item.dynamicChildren === "legendaryEvents"
-          ? { ...item, children: [...(children ?? []), ...stableEventChildren] }
+          ? {
+              ...item,
+              children: [...(children ?? []), ...stableEventChildren],
+              liveEntryPath: liveEventPath,
+            }
           : children && children.length !== item.children?.length
             ? { ...item, children }
             : item
       }),
-    [stableEventChildren, enabledFlags, stableHiddenPaths]
+    [stableEventChildren, liveEventPath, enabledFlags, stableHiddenPaths]
   )
 }

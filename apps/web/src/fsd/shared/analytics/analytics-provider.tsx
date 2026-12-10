@@ -552,6 +552,12 @@ export function useAnalyticsActions() {
             view_mode: event.viewMode,
           })
           break
+        case "mobile_nav_tapped":
+          client.capture(event.type, {
+            target: event.target,
+            nav_version: event.navVersion,
+          })
+          break
         case "navigation_search_item_selected":
           client.capture(event.type, {
             item_kind: event.itemKind,
