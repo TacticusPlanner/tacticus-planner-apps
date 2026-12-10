@@ -610,10 +610,7 @@
     },
     "lastRun": "Última ronda: superó hasta la batalla {{battle}}",
     "lastRunNone": "Última ronda: ninguna batalla superada",
-    "pointsLeft": "Quedan {{points}} puntos · batallas 1–{{depth}}",
-    "pointsLeftNeedsDepth": "Fija la profundidad para ver los puntos restantes",
     "clearedThrough": "Ya completado hasta la batalla {{battle}}",
-    "pointsLeftCannotClear": "Aún no supera la batalla 1",
     "laneFull": "Este carril ya tiene el máximo de {{max}} equipos.",
     "depthBar": {
       "battles": "Batallas 1–{{depth}}",

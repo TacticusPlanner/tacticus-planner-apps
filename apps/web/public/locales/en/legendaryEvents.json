@@ -610,10 +610,7 @@
     },
     "lastRun": "Last run: cleared up to battle {{battle}}",
     "lastRunNone": "Last run: no battle cleared",
-    "pointsLeft": "{{points}} points left · battles 1–{{depth}}",
-    "pointsLeftNeedsDepth": "Set depth to see points left",
     "clearedThrough": "Already cleared through battle {{battle}}",
-    "pointsLeftCannotClear": "Can't clear battle 1 yet",
     "laneFull": "This lane holds the maximum of {{max}} teams.",
     "depthBar": {
       "battles": "Battles 1–{{depth}}",

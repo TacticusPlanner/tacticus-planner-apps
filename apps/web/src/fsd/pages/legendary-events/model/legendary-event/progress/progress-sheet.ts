@@ -19,9 +19,7 @@ export function nextMark(
 }
 
 /** The objectives of a battle sync has not cleared (0 is defeat-all). */
-export function openObjectives(
-  battle: Pick<BattleProgressView, "cleared">
-): number[] {
+function openObjectives(battle: Pick<BattleProgressView, "cleared">): number[] {
   return battle.cleared.flatMap((cleared, objectiveId) =>
     cleared ? [] : [objectiveId]
   )

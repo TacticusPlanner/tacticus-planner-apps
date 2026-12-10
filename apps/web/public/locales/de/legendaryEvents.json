@@ -610,10 +610,7 @@
     },
     "lastRun": "Letzter Durchlauf: bis Kampf {{battle}} geschafft",
     "lastRunNone": "Letzter Durchlauf: kein Kampf geschafft",
-    "pointsLeft": "Noch {{points}} Punkte · Kämpfe 1–{{depth}}",
-    "pointsLeftNeedsDepth": "Tiefe festlegen, um die verbleibenden Punkte zu sehen",
     "clearedThrough": "Bereits bis Kampf {{battle}} erfüllt",
-    "pointsLeftCannotClear": "Schafft Kampf 1 noch nicht",
     "laneFull": "Diese Bahn enthält bereits die maximal {{max}} Teams.",
     "depthBar": {
       "battles": "Kämpfe 1–{{depth}}",
