@@ -964,6 +964,38 @@ describe("Phone navigation taps (spec: product-analytics)", () => {
   })
 })
 
+function renderV2(
+  isAuthenticated: boolean,
+  initialEntry: string,
+  sectionPath: string | undefined,
+  pageTitle: string
+) {
+  const section = navItems.find((item) => item.path === sectionPath)
+  return render(
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <Routes>
+        <Route
+          element={
+            <MobileShell
+              activeSection={section}
+              isAuthenticated={isAuthenticated}
+              onCreateGoal={vi.fn()}
+              pageDescription="Page description"
+              pageTitle={pageTitle}
+              quickActions={noQuickActions}
+              sectionTitle={section ? `${section.labelKey}` : undefined}
+              visibleItems={filterVisibleNavItems(navItems, isAuthenticated)}
+            />
+          }
+        >
+          <Route element={<p>Page body</p>} path="*" />
+        </Route>
+      </Routes>
+    </MemoryRouter>,
+    { wrapper: TooltipProvider }
+  )
+}
+
 describe("Phone navigation V2 (VITE_MOBILE_NAV_V2)", () => {
   beforeEach(() => {
     navFlags.v2 = true
@@ -973,44 +1005,14 @@ describe("Phone navigation V2 (VITE_MOBILE_NAV_V2)", () => {
     }
   })
 
-  function renderV2(
-    isAuthenticated: boolean,
-    initialEntry: string,
-    sectionPath: string | undefined,
-    pageTitle: string
-  ) {
-    const section = navItems.find((item) => item.path === sectionPath)
-    return render(
-      <MemoryRouter initialEntries={[initialEntry]}>
-        <Routes>
-          <Route
-            element={
-              <MobileShell
-                activeSection={section}
-                isAuthenticated={isAuthenticated}
-                onCreateGoal={vi.fn()}
-                pageDescription="Page description"
-                pageTitle={pageTitle}
-                quickActions={noQuickActions}
-                sectionTitle={section ? `${section.labelKey}` : undefined}
-                visibleItems={filterVisibleNavItems(navItems, isAuthenticated)}
-              />
-            }
-          >
-            <Route element={<p>Page body</p>} path="*" />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-      { wrapper: TooltipProvider }
-    )
-  }
-
   it("bars Home, LE, Sync, Plan and Dailies, with no Create goal or Menu slot", () => {
     renderV2(true, "/home", "/home", "Home")
 
     const nav = screen.getByTestId("primary-nav")
     expect(
-      Array.from(nav.children).map((item) => item.textContent.trim())
+      within(nav)
+        .getAllByTestId("mobile-nav-label")
+        .map((label) => label.textContent)
     ).toEqual([
       "nav.home",
       "nav.barLegendaryEvents",
@@ -1029,7 +1031,9 @@ describe("Phone navigation V2 (VITE_MOBILE_NAV_V2)", () => {
 
     const nav = screen.getByTestId("primary-nav")
     expect(
-      Array.from(nav.children).map((item) => item.textContent.trim())
+      within(nav)
+        .getAllByTestId("mobile-nav-label")
+        .map((label) => label.textContent)
     ).toEqual(["library:section.label", "auth.signUp", "nav.myGame"])
   })
 
