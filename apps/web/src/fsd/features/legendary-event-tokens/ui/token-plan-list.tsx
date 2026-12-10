@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { ChevronsDownUp, ChevronsUpDown } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
+import { Card, CardContent } from "@workspace/ui/components/card"
 
 import { useObjectiveLabel } from "@/entities/legendary-event"
 import type {
@@ -10,7 +11,7 @@ import type {
   LegendaryEventRun,
 } from "@/entities/legendary-event"
 import { useAnalyticsActions } from "@/shared/analytics"
-import { CollapsibleSection } from "@/shared/ui"
+import { CollapsibleSection, InfoPopover, PageSection } from "@/shared/ui"
 import { storedPreference, useStoredFlag, numberFormat } from "@/shared/lib"
 import type { StoredPreference } from "@/shared/lib"
 
@@ -45,6 +46,7 @@ export function TokenPlanList({
   onOpenTeam,
   chipOf,
   missionsInput,
+  variant = "collapsible",
 }: {
   eventId: string
   event: Pick<LegendaryEvent, "alpha" | "beta" | "gamma">
@@ -61,6 +63,10 @@ export function TokenPlanList({
   chipOf?: (unitId: string) => EventUnitChipData
   /** A run's mission inputs, shown in its Missions order summary (the event page's Plan tab). */
   missionsInput?: (run: LegendaryEventRun) => ReactNode
+  /** `section`: the event page's Plan tab, a headed section always open with the Order switch
+   *  and Expand all in its heading and each run's points as a lane-coloured bar (feedback Dec 10,
+   *  Plan tab A). `collapsible`: the plan wizard's collapsible section. */
+  variant?: "collapsible" | "section"
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const { captureEvent } = useAnalyticsActions()
@@ -100,116 +106,79 @@ export function TokenPlanList({
     setOpen(!open)
   }
 
-  return (
-    <CollapsibleSection
-      headingId="legendary-event-token-plan-title"
-      headingTestId="legendary-event-token-plan-header"
-      onOpenChange={toggle}
-      open={open}
-      summary={
-        <span className="tabular-nums">
-          {t("tokenPlan.plan.summary", {
-            count: plan.tokens.length,
-            points: number.format(plan.totalPoints),
-          })}
-        </span>
-      }
-      summaryTestId="token-plan-summary"
-      testId="legendary-event-token-plan"
-      title={t("tokenPlan.plan.title")}
-      toggleTestId="token-plan-toggle"
-    >
-      <div className="flex min-w-0 flex-col gap-3">
-        {view.missionOrder || canExpandRuns ? (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {view.missionOrder ? (
-              <TokenPlanOrderSwitch
-                onChange={(order) => setByMissions(order === "missions")}
-                order={missionOrder ? "missions" : "points"}
-              />
-            ) : null}
-            {canExpandRuns ? (
-              <Button
-                className="ml-auto min-h-9"
-                onClick={() => setExpandRuns(!expandRuns)}
-                size="sm"
-                type="button"
-                variant="outline"
-              >
-                {expandRuns ? (
-                  <ChevronsDownUp aria-hidden="true" />
-                ) : (
-                  <ChevronsUpDown aria-hidden="true" />
-                )}
-                {t(
-                  expandRuns
-                    ? "tokenPlan.plan.collapseAll"
-                    : "tokenPlan.plan.expandAll"
-                )}
-              </Button>
-            ) : null}
-          </div>
+  const controls =
+    view.missionOrder || canExpandRuns ? (
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {view.missionOrder ? (
+          <TokenPlanOrderSwitch
+            onChange={(order) => setByMissions(order === "missions")}
+            order={missionOrder ? "missions" : "points"}
+          />
         ) : null}
-        {view.byRun ? (
-          <ol className="flex min-w-0 flex-col gap-4">
-            {view.byRun.sections.map((section, sectionIndex) => (
-              <RunSection
-                header={<RunSectionHeader plan={plan} section={section} />}
-                key={`run${section.run}`}
-                testId="token-plan-run-section"
-              >
-                {missionOrder?.runs[sectionIndex] ? (
-                  <RunMissionsSummary
-                    input={missionsInput?.(missionOrder.runs[sectionIndex].run)}
-                    summary={missionOrder.runs[sectionIndex]}
-                  />
-                ) : null}
-                {section.count === 0 ? (
-                  <p
-                    className="text-sm text-muted-foreground"
-                    data-testid="token-plan-run-empty"
-                  >
-                    {t("tokenPlan.plan.byRun.empty", {
-                      count: section.available,
-                    })}
-                  </p>
-                ) : (
-                  <TokenGroups
-                    count={section.count}
-                    event={event}
-                    isMobile={isMobile}
-                    markers={markers}
-                    onOpenTeam={onOpenTeam}
-                    membersByTeam={view.membersByTeam}
-                    depthByTeam={view.depthByTeam}
-                    chipOf={chipOf}
-                    expandRuns={expandRuns}
-                    start={section.start}
-                    steps={steps}
-                    tokens={plan.tokens}
-                  />
-                )}
-              </RunSection>
-            ))}
-            {view.byRun.overflow ? (
-              <RunSection
-                header={
-                  <h3 className="text-sm font-semibold">
-                    {t("tokenPlan.plan.byRun.overflow", {
-                      count: view.byRun.overflow.count,
-                      run: view.byRun.sections.at(-1)?.unknownRun
-                        ? undefined
-                        : view.byRun.sections.at(-1)?.run,
-                      context: view.byRun.sections.at(-1)?.unknownRun
-                        ? "unknown"
-                        : undefined,
-                    })}
-                  </h3>
-                }
-                testId="token-plan-overflow"
-              >
+        {canExpandRuns ? (
+          <Button
+            className="ml-auto min-h-9"
+            onClick={() => setExpandRuns(!expandRuns)}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {expandRuns ? (
+              <ChevronsDownUp aria-hidden="true" />
+            ) : (
+              <ChevronsUpDown aria-hidden="true" />
+            )}
+            {t(
+              expandRuns
+                ? "tokenPlan.plan.collapseAll"
+                : "tokenPlan.plan.expandAll"
+            )}
+          </Button>
+        ) : null}
+      </div>
+    ) : null
+  const summary = (
+    <span className="tabular-nums">
+      {t("tokenPlan.plan.summary", {
+        count: plan.tokens.length,
+        points: number.format(plan.totalPoints),
+      })}
+    </span>
+  )
+  const content = (
+    <>
+      {view.byRun ? (
+        <ol className="flex min-w-0 flex-col gap-4">
+          {view.byRun.sections.map((section, sectionIndex) => (
+            <RunSection
+              header={
+                <RunSectionHeader
+                  markers={markers}
+                  plan={plan}
+                  section={section}
+                />
+              }
+              key={`run${section.run}`}
+              testId="token-plan-run-section"
+            >
+              {missionOrder?.runs[sectionIndex] ? (
+                <RunMissionsSummary
+                  input={missionsInput?.(missionOrder.runs[sectionIndex].run)}
+                  summary={missionOrder.runs[sectionIndex]}
+                />
+              ) : null}
+              {section.count === 0 ? (
+                <p
+                  className="text-sm text-muted-foreground"
+                  data-testid="token-plan-run-empty"
+                >
+                  {t("tokenPlan.plan.byRun.empty", {
+                    count: section.available,
+                  })}
+                </p>
+              ) : (
                 <TokenGroups
-                  count={view.byRun.overflow.count}
+                  count={section.count}
                   event={event}
                   isMobile={isMobile}
                   markers={markers}
@@ -218,34 +187,112 @@ export function TokenPlanList({
                   depthByTeam={view.depthByTeam}
                   chipOf={chipOf}
                   expandRuns={expandRuns}
-                  start={view.byRun.overflow.start}
+                  start={section.start}
+                  steps={steps}
                   tokens={plan.tokens}
                 />
-              </RunSection>
-            ) : null}
-          </ol>
-        ) : (
-          <TokenGroups
-            count={plan.tokens.length}
-            event={event}
-            isMobile={isMobile}
-            markers={markers}
-            onOpenTeam={onOpenTeam}
-            membersByTeam={view.membersByTeam}
-            depthByTeam={view.depthByTeam}
-            chipOf={chipOf}
-            expandRuns={expandRuns}
-            start={0}
-            tokens={plan.tokens}
-          />
-        )}
-        {view.fullClear.length > 0 ? (
-          <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">
-            {view.fullClear.map((entry) => (
-              <FullClearLine entry={entry} event={event} key={entry.laneId} />
-            ))}
-          </ul>
-        ) : null}
+              )}
+            </RunSection>
+          ))}
+          {view.byRun.overflow ? (
+            <RunSection
+              header={
+                <h3 className="text-sm font-semibold">
+                  {t("tokenPlan.plan.byRun.overflow", {
+                    count: view.byRun.overflow.count,
+                    run: view.byRun.sections.at(-1)?.unknownRun
+                      ? undefined
+                      : view.byRun.sections.at(-1)?.run,
+                    context: view.byRun.sections.at(-1)?.unknownRun
+                      ? "unknown"
+                      : undefined,
+                  })}
+                </h3>
+              }
+              testId="token-plan-overflow"
+            >
+              <TokenGroups
+                count={view.byRun.overflow.count}
+                event={event}
+                isMobile={isMobile}
+                markers={markers}
+                onOpenTeam={onOpenTeam}
+                membersByTeam={view.membersByTeam}
+                depthByTeam={view.depthByTeam}
+                chipOf={chipOf}
+                expandRuns={expandRuns}
+                start={view.byRun.overflow.start}
+                tokens={plan.tokens}
+              />
+            </RunSection>
+          ) : null}
+        </ol>
+      ) : (
+        <TokenGroups
+          count={plan.tokens.length}
+          event={event}
+          isMobile={isMobile}
+          markers={markers}
+          onOpenTeam={onOpenTeam}
+          membersByTeam={view.membersByTeam}
+          depthByTeam={view.depthByTeam}
+          chipOf={chipOf}
+          expandRuns={expandRuns}
+          start={0}
+          tokens={plan.tokens}
+        />
+      )}
+      {view.fullClear.length > 0 ? (
+        <ul className="flex flex-col gap-0.5 text-xs text-muted-foreground">
+          {view.fullClear.map((entry) => (
+            <FullClearLine entry={entry} event={event} key={entry.laneId} />
+          ))}
+        </ul>
+      ) : null}
+    </>
+  )
+
+  if (variant === "section") {
+    return (
+      <PageSection
+        actions={controls}
+        headerTestId="legendary-event-token-plan-header"
+        description={<span data-testid="token-plan-summary">{summary}</span>}
+        hint={
+          <InfoPopover
+            className="shrink-0"
+            label={t("tokenPlan.plan.info.label")}
+          >
+            <p>{t("tokenPlan.plan.info.body")}</p>
+          </InfoPopover>
+        }
+        testId="legendary-event-token-plan"
+        title={t("tokenPlan.plan.title")}
+      >
+        <Card className="py-3">
+          <CardContent className="flex min-w-0 flex-col gap-3 px-3">
+            {content}
+          </CardContent>
+        </Card>
+      </PageSection>
+    )
+  }
+
+  return (
+    <CollapsibleSection
+      headingId="legendary-event-token-plan-title"
+      headingTestId="legendary-event-token-plan-header"
+      onOpenChange={toggle}
+      open={open}
+      summary={summary}
+      summaryTestId="token-plan-summary"
+      testId="legendary-event-token-plan"
+      title={t("tokenPlan.plan.title")}
+      toggleTestId="token-plan-toggle"
+    >
+      <div className="flex min-w-0 flex-col gap-3">
+        {controls}
+        {content}
       </div>
     </CollapsibleSection>
   )

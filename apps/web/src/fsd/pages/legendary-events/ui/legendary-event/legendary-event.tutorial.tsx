@@ -20,7 +20,7 @@ const EVENT_TOUR_TARGETS = {
   // The cross-lane board with two or three lanes shown, the lane's own with one.
   eligibility:
     '[data-testid="legendary-event-overview-leaderboard"], [data-testid="legendary-event-leaderboard"]',
-  upgradeImpact: '[data-testid="legendary-event-upgrade-impact"]',
+  upgradeImpact: '[data-testid="legendary-event-upgrade-impact-section"]',
   progressGrid: '[data-testid="legendary-event-progress-grid"]',
 } as const
 

@@ -905,7 +905,9 @@
     "noTeams": "Añade un equipo para ver qué mejoras suman puntos",
     "noRows": "Ningún paso siguiente por sí solo suma puntos en este carril",
     "loading": "Cargando el impacto de las mejoras…",
-    "toggle": "Mostrar u ocultar el impacto de las mejoras"
+    "toggle": "Mostrar u ocultar el impacto de las mejoras",
+    "infoLabel": "Acerca del impacto de las mejoras",
+    "openTeams": "Ir a Equipos"
   },
   "suggestions": {
     "button": "Sugerir equipos",
@@ -1016,7 +1018,10 @@
       "tokens_one": "{{count}} ficha",
       "tokens_other": "{{count}} fichas",
       "viewRunPlan_one": "Ver la {{count}} ficha planificada de esta ronda",
-      "viewRunPlan_other": "Ver las {{count}} fichas planificadas de esta ronda"
+      "viewRunPlan_other": "Ver las {{count}} fichas planificadas de esta ronda",
+      "position": "{{lane}} · ficha {{index}} de {{count}}",
+      "battleOnly": "Batalla {{battle}}",
+      "teamLabel": "Equipo ·"
     },
     "plan": {
       "title": "Plan de fichas",
@@ -1075,7 +1080,11 @@
       "collapseAll": "Contraer todo",
       "tokens_one": "{{count}} ficha",
       "tokens_other": "{{count}} fichas",
-      "openTeam": "Abrir el equipo {{team}}"
+      "openTeam": "Abrir el equipo {{team}}",
+      "info": {
+        "label": "Acerca del plan de fichas",
+        "body": "Cada ficha planificada en el orden en que el plan la juega, agrupada por equipo, con los puntos, hitos y pasos de recompensa que alcanza. La barra bajo una ronda muestra sus puntos por carril; una marca dorada es un paso de recompensa alcanzado."
+      }
     },
     "forecast": {
       "title": "Previsión por ronda",
@@ -1127,7 +1136,16 @@
       },
       "headerTarget": "Al final de la ronda {{run}}: {{step}} alcanzado · sobran {{points}} puntos",
       "headerTargetShort": "Al final de la ronda {{run}}: a {{step}} le faltan {{points}} puntos",
-      "withGoalsLead": "Con los objetivos completados:"
+      "withGoalsLead": "Con los objetivos completados:",
+      "info": {
+        "label": "Acerca de la previsión de rondas",
+        "body": "Cada ronda gasta las fichas del plan en orden y lleva puntos, cofres y fragmentos a la siguiente. Las fichas muestran dónde termina una ronda y lo que suma; la ronda en curso, o la siguiente, va resaltada."
+      },
+      "pickRun": "Ronda",
+      "gain": "+{{value}}",
+      "tokensPlanned_one": "de {{total}} ficha planificada",
+      "tokensPlanned_other": "de {{total}} fichas planificadas",
+      "goToTeams": "Ir a Equipos"
     },
     "closeGap": {
       "title": "Cerrar la brecha: +{{points}} puntos para {{step}}",

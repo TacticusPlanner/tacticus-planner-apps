@@ -136,7 +136,11 @@ describe("NextTokenCard", () => {
 
     const view = screen.getByTestId("next-token-view")
     const battle = within(view).getByRole("heading", { level: 3 })
-    expect(battle).toHaveTextContent("Alpha · Battle 3")
+    expect(battle).toHaveTextContent("Battle 3")
+    // The lane and the token's place in the run sit above it (feedback Dec 10, run tab A).
+    expect(screen.getByTestId("next-token-position")).toHaveTextContent(
+      /^Alpha · token 1 of \d+$/
+    )
     expect(battle).toBe(screen.getByTestId("next-token-battle"))
     // Each part follows the one before it: battle, cells, team, reason.
     const [battleTitle, cells, team, reason] = [
@@ -154,20 +158,14 @@ describe("NextTokenCard", () => {
     renderCard(buildTokenPlanView(workedViewInput()))
 
     expect(screen.getByTestId("next-token-team")).toHaveTextContent("Melee")
+    // The team as the board's tiles (feedback Dec 10, run tab A).
     expect(
-      screen
-        .getAllByTestId("next-token-team-details-portrait")
-        .map((portrait) => portrait.dataset.unit)
+      within(screen.getByTestId("next-token-team-details"))
+        .getAllByTestId("event-board-unit")
+        .map((tile) => tile.dataset.unitId)
     ).toEqual(["ultraCalgar", "ultraTitus", "ultraApothecary"])
-    fireEvent.click(screen.getByTestId("next-token-team-details"))
-    expect(
-      screen.getAllByTestId("next-token-member").map((m) => m.dataset.unit)
-    ).toEqual(["ultraCalgar", "ultraTitus", "ultraApothecary"])
-    expect(
-      screen.getByTestId("next-token-team-details-depth")
-    ).toHaveTextContent("Clears battles 1–5 of 18 · set by you")
     expect(screen.getByTestId("next-token-battle")).toHaveTextContent(
-      "Alpha · Battle 3"
+      "Battle 3"
     )
     expect(screen.getByTestId("next-token-points")).toHaveTextContent(
       "+240 points"
@@ -322,7 +320,7 @@ describe("NextTokenCard", () => {
     renderCard(withMarks([mark(2, 4, "maybeClear")]))
 
     expect(screen.getByTestId("next-token-battle")).toHaveTextContent(
-      "Alpha · Battle 2"
+      "Battle 2"
     )
     expect(screen.getByTestId("next-token-points")).toHaveTextContent("+140")
     expect(screen.getByTestId("next-token-reason")).toHaveTextContent(
@@ -636,14 +634,14 @@ describe("NextTokenCard", () => {
         missionsInput: <p data-testid="ticks">ticks</p>,
       })
       expect(screen.getByTestId("next-token-battle")).toHaveTextContent(
-        "Alpha · Battle 3"
+        "Battle 3"
       )
       expect(screen.queryByTestId("ticks")).toBeNull()
 
       fireEvent.click(screen.getByRole("radio", { name: "Missions" }))
 
       expect(screen.getByTestId("next-token-battle")).toHaveTextContent(
-        "Alpha · Battle 2"
+        "Battle 2"
       )
       fireEvent.click(screen.getByTestId("next-token-progresses"))
       expect(

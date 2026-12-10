@@ -4,13 +4,16 @@ import { useTranslation } from "react-i18next"
 import { ChevronRight, Flag, Pencil } from "lucide-react"
 import { legendaryEventResourceIcon } from "@workspace/game-catalog"
 
+import {
+  ASCENSION_STEP_PROGRESSION,
+  LANE_TONE,
+} from "@/entities/legendary-event"
 import type {
   EventUnitChipData,
   LegendaryEvent,
   LegendaryEventLaneId,
 } from "@/entities/legendary-event"
-import { EntityIcon } from "@/shared/ui"
-import { Badge } from "@workspace/ui/components/badge"
+import { CompactProgression, EntityIcon } from "@/shared/ui"
 import { cn } from "@workspace/ui/lib/utils"
 import {
   Tooltip,
@@ -81,9 +84,12 @@ export function RunSection({
 export function RunSectionHeader({
   section,
   plan,
+  markers = [],
 }: {
   section: RunTokenSection
   plan: ReadyView["plan"]
+  /** Per plan index, what the token crosses: a reward step shows as a mark on the bar. */
+  markers?: readonly (TokenMarker | undefined)[]
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
@@ -93,7 +99,7 @@ export function RunSectionHeader({
     : t("tokenPlan.plan.byRun.title", { run: section.run, state })
   const tokens = plan.tokens.slice(section.start, section.start + section.count)
   const points = tokens.reduce((sum, token) => sum + token.points, 0)
-  return (
+  const heading = (
     <h3
       className="flex min-w-0 flex-wrap items-baseline gap-x-3 text-base pointer-fine:text-sm"
       data-run={section.run}
@@ -114,6 +120,71 @@ export function RunSectionHeader({
         </span>
       ) : null}
     </h3>
+  )
+  if (tokens.length === 0 || points <= 0) return heading
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      {heading}
+      <RunPointsBar
+        markers={markers.slice(section.start, section.start + section.count)}
+        tokens={tokens}
+      />
+    </div>
+  )
+}
+
+/** The run's points as one bar: a segment per run of tokens in one lane, in the lane's colour and
+ *  as wide as the points it earns, with a gold mark where a token reaches a reward step (feedback
+ *  Dec 10, Plan tab A). Decorative: the rows below say the same. */
+function RunPointsBar({
+  tokens,
+  markers,
+}: {
+  tokens: readonly PlannedTokenRow[]
+  markers: readonly (TokenMarker | undefined)[]
+}) {
+  const total = tokens.reduce((sum, token) => sum + token.points, 0)
+  const segments: { laneId: LegendaryEventLaneId; points: number }[] = []
+  for (const token of tokens) {
+    const last = segments.at(-1)
+    if (last?.laneId === token.laneId) last.points += token.points
+    else segments.push({ laneId: token.laneId, points: token.points })
+  }
+  let running = 0
+  const marks: { at: number; step: string }[] = []
+  tokens.forEach((token, offset) => {
+    running += token.points
+    for (const step of markers[offset]?.steps ?? []) {
+      marks.push({ at: (running / total) * 100, step })
+    }
+  })
+  return (
+    <div
+      aria-hidden="true"
+      className="relative flex h-1.5 min-w-0 gap-px overflow-visible rounded-full"
+      data-testid="token-plan-run-bar"
+    >
+      {segments.map((segment, index) => (
+        <span
+          className={cn(
+            "h-full first:rounded-l-full last:rounded-r-full",
+            LANE_TONE[segment.laneId].fill
+          )}
+          data-lane={segment.laneId}
+          key={index}
+          style={{ width: `${(segment.points / total) * 100}%` }}
+        />
+      ))}
+      {marks.map((mark, index) => (
+        <span
+          className="absolute top-1/2 size-3 -translate-1/2 rotate-45 rounded-xs border-2 border-card bg-gold"
+          data-step={mark.step}
+          data-testid="token-plan-run-bar-step"
+          key={index}
+          style={{ left: `${mark.at}%` }}
+        />
+      ))}
+    </div>
   )
 }
 
@@ -218,7 +289,12 @@ function TokenGroupItem({
   const showRows = open || !canFold
   return (
     <li
-      className="flex min-w-0 flex-col gap-1 py-3 first:pt-0 last:pb-0"
+      // The lane's colour down the group's edge (feedback Dec 10, Plan tab A).
+      className={cn(
+        "flex min-w-0 flex-col gap-1 border-l-3 py-3 pl-3",
+        laneId ? LANE_TONE[laneId].border : "border-transparent"
+      )}
+      data-lane={laneId}
       data-team={group.teamId}
       data-testid="token-plan-group"
     >
@@ -668,13 +744,18 @@ function TokenMarkerList({
               })
             )
           )}
-      {/* A badge, not link-blue text: it is a milestone, not a link (LE audit 2, P1). */}
+      {/* A gold chip with the step's rarity and stars, not link-blue text: it is a milestone,
+          not a link (LE audit 2, P1; feedback Dec 10, Plan tab A). */}
       {steps.map((step, index) => (
-        <Badge asChild key={`${step}${index}`} variant="secondary">
-          <li data-testid="token-plan-step-reached">
-            {t("tokenPlan.plan.step", { step: t(`outlook.steps.${step}`) })}
-          </li>
-        </Badge>
+        <li
+          className="inline-flex items-center gap-1.5 rounded-md bg-gold/15 px-2 py-0.5 text-foreground"
+          data-step={step}
+          data-testid="token-plan-step-reached"
+          key={`${step}${index}`}
+        >
+          <CompactProgression value={ASCENSION_STEP_PROGRESSION[step]} />
+          {t("tokenPlan.plan.step", { step: t(`outlook.steps.${step}`) })}
+        </li>
       ))}
     </ul>
   )

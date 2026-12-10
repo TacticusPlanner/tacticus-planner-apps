@@ -905,7 +905,9 @@
     "noTeams": "Add a team to see which upgrades add points",
     "noRows": "No single next step adds points on this lane",
     "loading": "Loading upgrade impact…",
-    "toggle": "Show or hide upgrade impact"
+    "toggle": "Show or hide upgrade impact",
+    "infoLabel": "About upgrade impact",
+    "openTeams": "Go to Teams"
   },
   "suggestions": {
     "button": "Suggest teams",
@@ -1016,7 +1018,10 @@
       "tokens_one": "{{count}} token",
       "tokens_other": "{{count}} tokens",
       "viewRunPlan_one": "View this run's {{count}} planned token",
-      "viewRunPlan_other": "View this run's {{count}} planned tokens"
+      "viewRunPlan_other": "View this run's {{count}} planned tokens",
+      "position": "{{lane}} · token {{index}} of {{count}}",
+      "battleOnly": "Battle {{battle}}",
+      "teamLabel": "Team ·"
     },
     "plan": {
       "title": "Token plan",
@@ -1075,7 +1080,11 @@
       "collapseAll": "Collapse all",
       "tokens_one": "{{count}} token",
       "tokens_other": "{{count}} tokens",
-      "openTeam": "Open team {{team}}"
+      "openTeam": "Open team {{team}}",
+      "info": {
+        "label": "About the token plan",
+        "body": "Every planned token in the order the plan plays it, grouped by team, with the points, milestones and reward steps each one reaches. The bar under a run shows its points by lane; a gold mark is a reward step reached."
+      }
     },
     "forecast": {
       "title": "Run forecast",
@@ -1127,7 +1136,16 @@
       },
       "headerTarget": "By the end of run {{run}}: {{step}} reached · {{points}} points spare",
       "headerTargetShort": "By the end of run {{run}}: {{step}} is {{points}} points short",
-      "withGoalsLead": "Once goals are done:"
+      "withGoalsLead": "Once goals are done:",
+      "info": {
+        "label": "About the run forecast",
+        "body": "Each run spends the token plan's tokens in order and carries points, chests and shards into the next. The tiles show where a run ends and what it adds; the run in progress, or the next one, is outlined."
+      },
+      "pickRun": "Run",
+      "gain": "+{{value}}",
+      "tokensPlanned_one": "of {{total}} token planned",
+      "tokensPlanned_other": "of {{total}} tokens planned",
+      "goToTeams": "Go to Teams"
     },
     "closeGap": {
       "title": "Close the gap: +{{points}} points for {{step}}",
