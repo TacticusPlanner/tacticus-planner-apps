@@ -1023,6 +1023,14 @@
       "getKey": "Schlüssel auf api.tacticusgame.com holen"
     },
     "settings": {
+      "confirmWithKey": {
+        "title": "Mit einem Gilden-API-Schlüssel bestätigen",
+        "description": "Du bist in Tacticus Anführer oder Co-Anführer, aber Planner hat dein Konto noch nicht bestätigt. Ein funktionierender Gilden-API-Schlüssel deiner Gilde bestätigt dich. Planner prüft diesen Schlüssel nur: Die Gilde behält ihren gespeicherten Schlüssel.",
+        "label": "Gilden-API-Schlüssel",
+        "confirm": "Mich bestätigen",
+        "confirming": "Wird bestätigt…",
+        "rejected": "Ein Anführer hat deinen Anspruch abgelehnt, daher kann dich ein Schlüssel nicht bestätigen. Bitte einen bestätigten Anführer oder Co-Anführer, dich unter Gilde › Einstellungen › Allgemein › Spieler zu bestätigen."
+      },
       "apiKey": {
         "title": "Gilden-API-Schlüssel",
         "description": "Planner nutzt diesen Schlüssel, um die Mitglieder und Raid-Daten deiner Gilde zu synchronisieren. Ersetze ihn, wenn du den Schlüssel auf api.tacticusgame.com neu erstellt oder widerrufen hast oder Planner meldet, dass Tacticus ihn abgelehnt hat.",
@@ -1220,7 +1228,8 @@
     "claim": {
       "pending": "Ein Anführer hat dein Planner-Konto noch nicht bestätigt.",
       "askLeaders": "Bitte {{names}}, dich unter Gilde › Einstellungen › Allgemein › Spieler zu bestätigen.",
-      "noConfirmedLeader": "Noch kein Anführer oder Co-Anführer ist in Planner bestätigt. Speichere einen funktionierenden Gilden-API-Schlüssel unter Einstellungen › Allgemein, um dich zu bestätigen.",
+      "orConfirmWithKey": "Oder bestätige dich mit einem funktionierenden Gilden-API-Schlüssel unter Einstellungen › Allgemein.",
+      "noConfirmedLeader": "Noch kein Anführer oder Co-Anführer ist in Planner bestätigt. Bestätige dich mit einem funktionierenden Gilden-API-Schlüssel unter Einstellungen › Allgemein.",
       "openSettings": "Einstellungen öffnen",
       "noConfirmedLeaderMember": "Noch kein Anführer oder Co-Anführer ist in Planner bestätigt. Der erste wird bestätigt, sobald er einen funktionierenden Gilden-API-Schlüssel speichert, und kann dich danach bestätigen.",
       "pendingMember": "Sobald ein Anführer dir deinen Tacticus-Namen gibt, bestätigt dich das Synchronisieren deiner Spielerdaten automatisch.",

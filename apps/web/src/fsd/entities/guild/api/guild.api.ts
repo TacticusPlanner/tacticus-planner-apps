@@ -27,6 +27,18 @@ export function registerGuild(request: S["RegisterGuildRequest"]) {
   return unwrap(apiClient().POST("/api/v1/guild/register", { body: request }))
 }
 
+/**
+ * Confirms the caller's own pending Leader or Co-Leader claim with a working Guild API key of their guild. The API
+ * only checks the key: the guild keeps the key it has stored.
+ */
+export function confirmGuildClaimWithKey(
+  request: S["ConfirmGuildClaimWithKeyRequest"]
+) {
+  return unwrap(
+    apiClient().POST("/api/v1/guild/claim/confirm-with-key", { body: request })
+  )
+}
+
 export function syncMyGuild() {
   return unwrap(apiClient().POST("/api/v1/guild/sync"))
 }

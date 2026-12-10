@@ -1023,6 +1023,14 @@
       "getKey": "Obtenir une clé sur api.tacticusgame.com"
     },
     "settings": {
+      "confirmWithKey": {
+        "title": "Vous confirmer avec une clé API de guilde",
+        "description": "Vous êtes Chef ou Co-chef dans Tacticus, mais Planner n'a pas encore confirmé votre compte. Une clé API valide de votre guilde vous confirme. Planner vérifie seulement cette clé : la guilde garde sa clé enregistrée.",
+        "label": "Clé API de guilde",
+        "confirm": "Me confirmer",
+        "confirming": "Confirmation…",
+        "rejected": "Un chef a refusé votre revendication, une clé ne peut donc pas vous confirmer. Demandez à un Chef ou Co-chef confirmé de vous confirmer dans Guilde › Paramètres › Général › Joueurs."
+      },
       "apiKey": {
         "title": "Clé API de guilde",
         "description": "Planner utilise cette clé pour synchroniser les membres et les données de raid de votre guilde. Remplacez-la si vous avez régénéré ou révoqué la clé sur api.tacticusgame.com, ou si Planner indique que Tacticus l'a refusée.",
@@ -1220,7 +1228,8 @@
     "claim": {
       "pending": "Aucun chef n'a encore confirmé votre compte Planner.",
       "askLeaders": "Demandez à {{names}} de vous confirmer dans Guilde › Paramètres › Général › Joueurs.",
-      "noConfirmedLeader": "Aucun Chef ni Co-chef n'est encore confirmé dans Planner. Enregistrer une clé API de guilde valide dans Paramètres › Général vous confirme.",
+      "orConfirmWithKey": "Ou confirmez-vous avec une clé API de guilde valide dans Paramètres › Général.",
+      "noConfirmedLeader": "Aucun Chef ni Co-chef n'est encore confirmé dans Planner. Confirmez-vous avec une clé API de guilde valide dans Paramètres › Général.",
       "openSettings": "Ouvrir les paramètres",
       "noConfirmedLeaderMember": "Aucun Chef ni Co-chef n'est encore confirmé dans Planner. Le premier est confirmé dès qu'il enregistre une clé API de guilde valide, puis il peut vous confirmer.",
       "pendingMember": "Dès qu'un chef vous attribue votre nom Tacticus, synchroniser vos données de joueur vous confirme automatiquement.",

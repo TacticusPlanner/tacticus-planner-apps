@@ -26,6 +26,7 @@ vi.mock("@/features/guild-raid-filters", () => ({
 }))
 
 vi.mock("@/features/guild-access", () => ({
+  ConfirmWithGuildKeyCard: () => <div data-testid="guild-confirm-key-card" />,
   ReplaceGuildApiKeyCard: () => <div data-testid="guild-api-key-card" />,
 }))
 
@@ -117,6 +118,52 @@ describe("GuildSettingsGeneral", () => {
 
     expect(screen.queryByTestId("guild-players")).toBeNull()
     expect(screen.getByTestId("guild-api-key-card")).toBeInTheDocument()
+  })
+
+  it("offers a waiting Leader or Co-Leader to confirm themselves with a key, first", () => {
+    outlet.guild = {
+      ...guild,
+      callerRole: "CoLeader",
+      callerClaimState: "pending",
+      canManageMembers: false,
+    }
+    render(<GuildSettingsGeneral />)
+
+    const order = [
+      ...screen
+        .getByTestId("guild-settings-general")
+        .querySelectorAll("[data-testid]"),
+    ].map((element) => element.getAttribute("data-testid"))
+    expect(order).toEqual([
+      "guild-confirm-key-card",
+      "guild-settings-api-key",
+      "guild-api-key-card",
+    ])
+  })
+
+  it.each([
+    ["a confirmed leader", {}],
+    [
+      "a waiting Officer",
+      {
+        callerRole: "Officer",
+        callerClaimState: "pending",
+        canManageMembers: false,
+      },
+    ],
+    [
+      "a rejected Co-Leader",
+      {
+        callerRole: "CoLeader",
+        callerClaimState: "rejected",
+        canManageMembers: false,
+      },
+    ],
+  ] as const)("offers no key confirmation to %s", (_, overrides) => {
+    outlet.guild = { ...guild, ...overrides }
+    render(<GuildSettingsGeneral />)
+
+    expect(screen.queryByTestId("guild-confirm-key-card")).toBeNull()
   })
 })
 

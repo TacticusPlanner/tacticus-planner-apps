@@ -7,7 +7,11 @@ import {
 } from "react-router"
 import { Tabs } from "@workspace/ui/components/tabs"
 
-import { ReplaceGuildApiKeyCard } from "@/features/guild-access"
+import { canConfirmWithKey } from "@/entities/guild"
+import {
+  ConfirmWithGuildKeyCard,
+  ReplaceGuildApiKeyCard,
+} from "@/features/guild-access"
 import { GuildPlayersCard } from "@/features/guild-players"
 import {
   GuildRaidAccessCard,
@@ -77,13 +81,19 @@ export function GuildSettingsRoute() {
   )
 }
 
-/** General: the Players table for confirmed leaders, and the Guild API key. */
+/**
+ * General: confirming a waiting Leader or Co-Leader with a key, the Players table for confirmed leaders, and the
+ * Guild API key.
+ */
 export function GuildSettingsGeneral() {
   const { guild, onGuildUpdated } = useOutletContext<GuildOutletContext>()
   useGuildTutorial("settingsGeneral")
 
   return (
     <div className="flex flex-col gap-4" data-testid="guild-settings-general">
+      {canConfirmWithKey(guild) ? (
+        <ConfirmWithGuildKeyCard onConfirmed={onGuildUpdated} />
+      ) : null}
       {guild.canManageMembers ? <GuildPlayersCard /> : null}
       <div data-testid="guild-settings-api-key">
         <ReplaceGuildApiKeyCard guild={guild} onReplaced={onGuildUpdated} />
