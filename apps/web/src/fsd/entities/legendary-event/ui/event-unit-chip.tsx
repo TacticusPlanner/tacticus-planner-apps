@@ -317,7 +317,7 @@ export function EventUnitChip({
               "shrink-0 drop-shadow-[0_0_1px_rgb(0_0_0/0.6)] [grid-area:rank]",
               looks.rank
             )}
-            src={rankIcon(unit.rank)}
+            src={rankIcon(rankShown)}
           />
         ) : null}
         {owned && abilitiesShown ? (
