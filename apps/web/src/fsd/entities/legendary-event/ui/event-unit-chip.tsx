@@ -39,7 +39,10 @@ interface LayoutLooks {
   portrait: string
   badge: string
   rank: string
-  rankSize: "icon" | "icon-md"
+  rankSize: "icon-sm" | "icon" | "icon-md"
+  /** Set when the rank icon sits on the portrait's corner (opposite the rarity badge) instead of
+   *  in its own grid cell: the corner's position classes. */
+  rankOnPortrait?: string
   traits: string
 }
 
@@ -82,8 +85,10 @@ const TILE: LayoutLooks = {
   rankSize: "icon-md",
   traits: "ml-1 hidden @[7.5rem]:flex",
 }
-// Card (team card members, five to a row, feedback Dec 9): the portrait with the rank icon on its
-// bottom-right corner, then the name and the levels under it, centred; the traits under those.
+// Card (team card members, five to a row, feedback Dec 9): the portrait with the rarity badge and
+// the rank icon on its bottom corners, the same `icon-sm` size (feedback Dec 10: a rank icon in its
+// own column shrank with a narrow card), then the name and the levels under it, centred; the traits
+// under those.
 const CARD: LayoutLooks = {
   root: "[grid-template-areas:'portrait_rank''name_name''abilities_abilities''traits_traits'] grid-cols-[auto_auto] justify-items-center justify-center rounded-md border-0 px-0.5 pt-1 pb-0.5 text-center",
   name: "w-full text-xs/4",
@@ -92,7 +97,8 @@ const CARD: LayoutLooks = {
   portrait: portraitClassName("portrait-sm"),
   badge: "-bottom-1 -left-1",
   rank: "-ml-3 self-end",
-  rankSize: "icon",
+  rankSize: "icon-sm",
+  rankOnPortrait: "-right-1 -bottom-1",
   traits: "mt-0.5 flex justify-center",
 }
 
@@ -186,6 +192,10 @@ export function EventUnitChip({
   const tinted = owned && view.rankShading && unit.rank !== undefined
   const layout = eventUnitChipLayout({ fill, showName: nameShown, card })
   const looks = layoutClasses(layout)
+  const rankShown = owned && unit.rank && view.rank ? unit.rank : null
+  // On a card the rank sits on the portrait's corner, when there is a portrait to sit on.
+  const rankOnPortrait =
+    rankShown && portraitShown && looks.rankOnPortrait ? rankShown : null
   const tone = tinted
     ? layout.kind === "tile" || layout.kind === "card"
       ? tileRankTone(unit.rank)
@@ -279,6 +289,17 @@ export function EventUnitChip({
                 rarity={rarity}
               />
             ) : null}
+            {rankOnPortrait ? (
+              <EntityIcon
+                alt=""
+                size={looks.rankSize}
+                className={cn(
+                  "absolute max-w-none drop-shadow-[0_0_1px_rgb(0_0_0/0.6)]",
+                  looks.rankOnPortrait
+                )}
+                src={rankIcon(rankOnPortrait)}
+              />
+            ) : null}
           </span>
         ) : rarity && view.rarity ? (
           // Without the portrait the badge takes its place, at the size it has beside text.
@@ -288,7 +309,7 @@ export function EventUnitChip({
             size="icon"
           />
         ) : null}
-        {owned && unit.rank && view.rank ? (
+        {rankShown && !rankOnPortrait ? (
           <EntityIcon
             alt=""
             size={looks.rankSize}
@@ -296,7 +317,7 @@ export function EventUnitChip({
               "shrink-0 drop-shadow-[0_0_1px_rgb(0_0_0/0.6)] [grid-area:rank]",
               looks.rank
             )}
-            src={rankIcon(unit.rank)}
+            src={rankIcon(rankShown)}
           />
         ) : null}
         {owned && abilitiesShown ? (

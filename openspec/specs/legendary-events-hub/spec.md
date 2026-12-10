@@ -468,7 +468,7 @@ A unit chip on the event page SHALL show:
 - **The unit's display name** (the localized name the rest of the app shows, e.g. "Helbrecht"), on one line, cut with an ellipsis when it doesn't fit and never wrapped.
   - **Beside the portrait** (a row, with the ability levels side by side under the name), **under the portrait** or **across the top**, above the portrait. Every chip in one place SHALL use the same layout:
     - **The unit table** (and the Teams overview's top-seven popover): a V1-style **tile**: square-edged, on the rank colour (stronger than the chips' shading), a 32px portrait with its rarity badge, a 24px rank icon, then the name with the ability levels side by side under it.
-    - **Team cards:** a **card**, five across the team card (six with the reserve): the portrait with its rank icon at its lower corner, then the name, then the ability levels side by side, centred, shaded in the rank colour as the tile is; each part still follows the unit tile view.
+    - **Team cards:** a **card**, five across the team card (six with the reserve): the portrait with its rarity badge and its rank icon on its two lower corners, the same size, then the name, then the ability levels side by side, centred, shaded in the rank colour as the tile is; each part still follows the unit tile view.
     - **Token cards:** beside the portrait, with the ability levels side by side.
     - **The team picker:** shows no name on the chip.
 - **The portrait.**
