@@ -695,9 +695,11 @@ atlases/ui_icon_tabs_heroes.webp
 atlases/ui_icon_tabs_home.webp
 atlases/ui_icon_tabs_shop.webp
 atlases/ui_icon_tabs_social.webp
+atlases/ui_icon_tile_bridge.webp
 atlases/ui_icon_tile_effect_contaminated.webp
 atlases/ui_icon_tile_effect_despoiled_ground.webp
 atlases/ui_icon_tile_effect_fire.webp
+atlases/ui_icon_tile_healing.webp
 atlases/ui_icon_tile_ice.webp
 atlases/ui_icon_timer.webp
 atlases/ui_icon_trait_2_man_team_01.webp
@@ -1379,6 +1381,7 @@ atlases/ui_onslaught_button_rank_stone_2.webp
 atlases/ui_onslaught_button_rank_stone_3.webp
 atlases/ui_onslaught_button_rank_stone_4.webp
 atlases/ui_pvp_sync_game_mode_icon.webp
+atlases/ui_underlay_hud_tile_frame.webp
 atlases/ui_underlay_upgrades.webp
 atlases/ui_underlay_upgrades_corner.webp
 avatars/ui_avatar_custo_dreadnought_01.webp
@@ -1566,6 +1569,12 @@ fonts/power_level.webp
 fonts/raids.webp
 fonts/spacewolves.webp
 fonts/summon.webp
+fonts/tile_barbwire.webp
+fonts/tile_elevation.webp
+fonts/tile_grass.webp
+fonts/tile_ice.webp
+fonts/tile_normal.webp
+fonts/tile_trench.webp
 guildboss/astraYarrick_BattlePreviewPopUp.webp
 guildboss/ui_image_portraitRound_GuildBoss10Boss1AdmecBelisarius.webp
 guildboss/ui_image_portraitRound_GuildBoss10MiniBoss1AdmecMarshall.webp

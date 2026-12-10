@@ -1,5 +1,4 @@
 import { useId, useMemo, useRef } from "react"
-import type { KeyboardEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -101,41 +100,22 @@ interface PlacedUnit {
 }
 
 /**
- * Units on their hexes: each portrait in a circle ringed in its side's colour. With `onSelect`, each
- * is a button (in the tab order, Enter or Space picks it) that reports the unit and its element.
+ * Units on their hexes: each portrait in a circle ringed in its side's colour. They are not
+ * buttons: a hex under them is picked instead (`HexButtons`), which names who stands on it.
  */
 function BoardUnits({
   placed,
   clipId,
-  onSelect,
 }: {
   placed: readonly PlacedUnit[]
   clipId: string
-  onSelect: ((unit: BoardUnit, element: SVGGElement) => void) | undefined
 }) {
   return placed.map(({ unit, hex, centre, radius }, index) => {
-    const pick = (element: SVGGElement) => onSelect?.(unit, element)
-    const button = onSelect
-      ? {
-          role: "button",
-          tabIndex: 0,
-          "aria-label": unit.label,
-          className: "group/unit cursor-pointer outline-none",
-          onClick: (event: { currentTarget: SVGGElement }) =>
-            pick(event.currentTarget),
-          onKeyDown: (event: KeyboardEvent<SVGGElement>) => {
-            if (event.key !== "Enter" && event.key !== " ") return
-            event.preventDefault()
-            pick(event.currentTarget)
-          },
-        }
-      : {}
     return (
       <g
         data-testid="battle-board-unit"
         data-unit={unit.id}
         key={unit.id ?? cellKey(hex.column, hex.row)}
-        {...button}
       >
         <title>{unit.label}</title>
         <clipPath id={`${clipId}-unit-${index}`}>
@@ -162,7 +142,7 @@ function BoardUnits({
         )}
         <circle
           className={cn(
-            "fill-none group-hover/unit:stroke-white group-focus-visible/unit:stroke-white",
+            "fill-none",
             ringClassName[hex.kind] ?? "stroke-(--battle-board-defender)"
           )}
           cx={centre.x}
@@ -252,20 +232,35 @@ function SlotNumbers({
   })
 }
 
+/** Who stands on each hex, by `cellKey`: every hex of a unit's footprint names the unit. */
+function unitLabelsOf(units: readonly BoardUnit[]): Map<string, string> {
+  return new Map(
+    units.flatMap((unit) =>
+      (unit.footprint ?? [unit]).map(
+        (cell) => [cellKey(cell.column, cell.row), unit.label] as const
+      )
+    )
+  )
+}
+
 /**
- * A transparent button over each hex, named by its position, terrain and deployment role. One hex
- * is in the tab order (the selected one, else the first): the arrow keys move between them.
+ * A transparent button over each hex, named by who stands on it, its position, terrain and
+ * deployment role. One hex is in the tab order (the selected one, else the first): the arrow keys
+ * move between them. Picking one reports its cell and its button.
  */
 function HexButtons({
   board,
   hexes,
+  unitLabels,
   selectedKey,
   onSelect,
 }: {
   board: BattleBoardGrid
   hexes: readonly BoardHex[]
+  /** Who stands on a hex, by `cellKey` (every hex of a unit's footprint). */
+  unitLabels: ReadonlyMap<string, string>
   selectedKey: string | undefined
-  onSelect: (cell: BoardCell) => void
+  onSelect: (cell: BoardCell, element: SVGElement) => void
 }) {
   const { t } = useTranslation(["battleBoard", "terrain"])
   const groupRef = useRef<SVGGElement>(null)
@@ -276,16 +271,19 @@ function HexButtons({
   const focusKey =
     selectedKey ?? (first ? cellKey(first.column, first.row) : undefined)
   const pick = (cell: BoardCell) => {
-    onSelect(cell)
-    groupRef.current
-      ?.querySelector<SVGElement>(
-        `[data-cell="${cellKey(cell.column, cell.row)}"]`
-      )
-      ?.focus()
+    const button = groupRef.current?.querySelector<SVGElement>(
+      `[data-cell="${cellKey(cell.column, cell.row)}"]`
+    )
+    if (!button) return
+    onSelect({ column: cell.column, row: cell.row }, button)
+    button.focus()
   }
   const labelOf = (hex: BoardHex) => {
-    const terrain = terrainOf.get(cellKey(hex.column, hex.row)) ?? ""
+    const key = cellKey(hex.column, hex.row)
+    const terrain = terrainOf.get(key) ?? ""
+    const unit = unitLabels.get(key)
     return [
+      ...(unit ? [unit] : []),
       t("battleBoard:hex", { column: hex.column + 1, row: hex.row + 1 }),
       t(`terrain:${terrain}`, { defaultValue: terrain }),
       ...(hex.slot === undefined
@@ -425,8 +423,8 @@ function BoardArt({
  * with the grid and the art around it, marking only the deployment and blocked hexes; "contain"
  * shows the whole grid (a zoomed view), where it can also number the defender's slots
  * (`numberSlots`), draw `units` on their hexes and, with `onSelect`, let each hex be picked (tapped,
- * or focused and moved across with the arrow keys) and mark the `selected` one; with `onUnitSelect`
- * each unit is a button instead (a battle preview opens the unit's details from it). Without a board
+ * or focused and moved across with the arrow keys; a hex a unit stands on too) and mark the
+ * `selected` one (`BattleBoardHexOverlay` shows what is picked). Without a board
  * grid (or one whose art size has no fit), the plain art; without art (`src` undefined), the grid on
  * the board's water colour; with neither, nothing.
  */
@@ -441,7 +439,6 @@ export function BattleBoard({
   units = [],
   selected = null,
   onSelect,
-  onUnitSelect,
   onArtError,
 }: {
   src: string | undefined
@@ -453,9 +450,8 @@ export function BattleBoard({
   numberSlots?: boolean
   units?: readonly BoardUnit[]
   selected?: BoardCell | null
-  onSelect?: (cell: BoardCell) => void
-  /** Called with the picked unit and its element (to anchor a popover on). */
-  onUnitSelect?: (unit: BoardUnit, element: SVGGElement) => void
+  /** Called with the picked hex and its button (to anchor a popover on and return focus to). */
+  onSelect?: (cell: BoardCell, element: SVGElement) => void
   /** Called when the art fails to load. */
   onArtError?: () => void
 }) {
@@ -486,8 +482,6 @@ export function BattleBoard({
   const { x, y, width, height } = viewBox
   const selectedHex = selectedKey ? byKey.get(selectedKey) : undefined
   const interactive = !tile && onSelect !== undefined
-  const unitsInteractive =
-    !tile && onUnitSelect !== undefined && placed.length > 0
   const unitRadius = geometry.hexHeight * UNIT_RADIUS
   return (
     <svg
@@ -496,9 +490,7 @@ export function BattleBoard({
       className={className}
       data-testid="battle-board-grid"
       preserveAspectRatio="xMidYMid meet"
-      role={
-        alt ? (interactive || unitsInteractive ? "group" : "img") : undefined
-      }
+      role={alt ? (interactive ? "group" : "img") : undefined}
       viewBox={`${x} ${y} ${width} ${height}`}
     >
       {/* "contain" letterboxes the crop: clip to it so the rest of the art stays hidden. */}
@@ -526,11 +518,7 @@ export function BattleBoard({
             vectorEffect="non-scaling-stroke"
           />
         ))}
-        <BoardUnits
-          clipId={clipId}
-          onSelect={tile ? undefined : onUnitSelect}
-          placed={placed}
-        />
+        <BoardUnits clipId={clipId} placed={placed} />
         {numberSlots && !tile ? (
           <SlotNumbers
             hexes={geometry.hexes.filter((hex) => hex.slot !== undefined)}
@@ -557,6 +545,7 @@ export function BattleBoard({
             hexes={geometry.hexes}
             onSelect={onSelect}
             selectedKey={selectedKey}
+            unitLabels={unitLabelsOf(units)}
           />
         ) : null}
       </g>

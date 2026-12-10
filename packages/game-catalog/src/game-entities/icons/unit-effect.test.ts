@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { medalIcon, milestoneMedalIcon } from "./medal"
 import { mowAmmoIcon } from "./resource"
 import { statIcon } from "./stat"
-import { tileIcon } from "./tile"
+import { terrainBadge, terrainBadgeFrame, tileIcon } from "./tile"
 import { unitEffectIcon } from "./unit-effect"
 
 describe("status, tile and medal icons", () => {
@@ -22,6 +22,15 @@ describe("status, tile and medal icons", () => {
     )
     expect(tileIcon("trench")).toBe(
       "/game_catalog/datamines/atlases/ui_icon_trait_tile_trench.webp"
+    )
+    expect(tileIcon("bridge")).toBe(
+      "/game_catalog/datamines/atlases/ui_icon_tile_bridge.webp"
+    )
+    expect(terrainBadge("razorWire")).toBe(
+      "/game_catalog/datamines/fonts/tile_barbwire.webp"
+    )
+    expect(terrainBadgeFrame()).toBe(
+      "/game_catalog/datamines/atlases/ui_underlay_hud_tile_frame.webp"
     )
   })
 

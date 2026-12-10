@@ -1,7 +1,11 @@
 import { useCallback, useMemo } from "react"
 
 import { useNpcPortraitSrc, useNpcsById } from "@/entities/npc"
-import type { BattleBoardGrid, BoardUnit } from "@/shared/battle-board"
+import type {
+  BattleBoardGrid,
+  BoardCell,
+  BoardUnit,
+} from "@/shared/battle-board"
 
 import { buildEnemyTile } from "./enemy-tile"
 import type { EnemyNpcs, EnemyTileViewModel } from "./enemy-tile"
@@ -85,4 +89,18 @@ export function useBoardUnits(
       : []
     return { units: [...enemies, ...bosses], tiles }
   }, [grid, placement, npcs, boss, portraitOf, enemyName, levelText])
+}
+
+/** The enemy standing on `cell` (on any hex of its footprint), or undefined for an empty hex. */
+export function enemyOnHex(
+  units: readonly BoardUnit[],
+  tiles: ReadonlyMap<string, EnemyTileViewModel>,
+  cell: BoardCell
+): EnemyTileViewModel | undefined {
+  const unit = units.find((candidate) =>
+    (candidate.footprint ?? [candidate]).some(
+      (hex) => hex.column === cell.column && hex.row === cell.row
+    )
+  )
+  return unit?.id ? tiles.get(unit.id) : undefined
 }

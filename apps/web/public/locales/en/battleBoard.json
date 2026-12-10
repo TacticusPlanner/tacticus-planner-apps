@@ -25,5 +25,16 @@
   "unavailable": "Map not available",
   "bossStarts": "The boss starts on one of the marked spots.",
   "enemiesLater_one": "{{count}} more enemy arrives during the battle.",
-  "enemiesLater_other": "{{count}} more enemies arrive during the battle."
+  "enemiesLater_other": "{{count}} more enemies arrive during the battle.",
+  "role": {
+    "defender": "Enemy deployment hex",
+    "rival": "Second enemy faction's deployment hex",
+    "wave": "Wave spawn point",
+    "boss": "The boss can start here",
+    "trigger": "Opens the next sector"
+  },
+  "roleNote": {
+    "wave": "Enemies arrive on this hex during the battle.",
+    "trigger": "A unit stepping on this hex opens the door to the next sector."
+  }
 }

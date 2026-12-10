@@ -86,6 +86,8 @@ export {
   damageTypeIcon,
   unitEffectIcon,
   tileIcon,
+  terrainBadge,
+  terrainBadgeFrame,
   medalIcon,
   milestoneMedalIcon,
   equipmentSlotIcon,
@@ -99,6 +101,7 @@ export {
 export type {
   UnitEffectIcon,
   TileIcon,
+  TerrainBadge,
   MilestoneMedal,
   CampaignDescriptor,
   CampaignDifficultyToken,

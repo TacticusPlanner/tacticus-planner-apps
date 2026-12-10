@@ -252,7 +252,8 @@
     "healthLeftPlaceholder": "Restante",
     "healthMaxPlaceholder": "Máx.",
     "buffCount": "Cuántas zonas dieron {{name}}",
-    "buffTimes": "×{{count}}"
+    "buffTimes": "×{{count}}",
+    "fromNotes": "De tus notas"
   },
   "repeat": {
     "banner": "Atacando de nuevo en {{zone}} · {{rarity}}. Elige tu equipo y registra el resultado: los enemigos que siguen en pie se mantienen.",
