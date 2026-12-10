@@ -1009,7 +1009,7 @@
       "register": "Gilde registrieren",
       "registering": "Wird registriert…",
       "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
-      "verificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen. Der gespeicherte Schlüssel wurde nicht geändert."
+      "verificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen, unter Gilde › Einstellungen › Allgemein › Spieler. Der gespeicherte Schlüssel wurde nicht geändert."
     },
     "apiKeySteps": {
       "title": "So bekommst du einen Gilden-API-Schlüssel",
@@ -1029,7 +1029,8 @@
         "replaced": "Gilden-API-Schlüssel ersetzt und Gilde synchronisiert.",
         "leadersOnly": "Nur der Anführer oder ein Ko-Anführer deiner Gilde kann den Gilden-API-Schlüssel ersetzen.",
         "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
-        "verificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen. Der gespeicherte Schlüssel wurde nicht geändert."
+        "verificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen, unter Gilde › Einstellungen › Allgemein › Spieler. Der gespeicherte Schlüssel wurde nicht geändert.",
+        "verificationRequiredAsk": "Bitte zuerst {{names}}, dich unter Gilde › Einstellungen › Allgemein › Spieler zu bestätigen: Nur ein bestätigter Anführer oder Co-Anführer kann den Schlüssel ersetzen. Der gespeicherte Schlüssel wurde nicht geändert."
       }
     },
     "summary": {
@@ -1064,7 +1065,7 @@
         "upstreamUnavailable": "Tacticus ist gerade nicht erreichbar, daher konnte deine Rolle nicht geprüft werden. Es wurde nichts gelöscht. Bitte versuche es später erneut.",
         "concurrency": "Die Mitgliederliste der Gilde hat sich während der Prüfung geändert. Es wurde nichts gelöscht. Bitte versuche es erneut.",
         "rateLimited": "Zu viele Anfragen an Tacticus. Es wurde nichts gelöscht. Bitte warte einen Moment und versuche es erneut.",
-        "guildVerificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen. Es wurde nichts gelöscht."
+        "guildVerificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen, unter Gilde › Einstellungen › Allgemein › Spieler. Es wurde nichts gelöscht."
       },
       "leaveHint": "Nicht mehr in dieser Gilde? Brich ab und nutze stattdessen „Gilde verlassen“: Dafür ist kein Gilden-API-Schlüssel nötig."
     },
@@ -1214,9 +1215,13 @@
     },
     "claim": {
       "pending": "Ein Anführer hat dein Planner-Konto noch nicht bestätigt.",
-      "pendingLeader": "Das Speichern eines funktionierenden Gilden-API-Schlüssels bestätigt dich nur, solange die Gilde keinen bestätigten Anführer hat.",
+      "askLeaders": "Bitte {{names}}, dich unter Gilde › Einstellungen › Allgemein › Spieler zu bestätigen.",
+      "noConfirmedLeader": "Noch kein Anführer oder Co-Anführer ist in Planner bestätigt. Speichere einen funktionierenden Gilden-API-Schlüssel unter Einstellungen › Allgemein, um dich zu bestätigen.",
+      "openSettings": "Einstellungen öffnen",
+      "noConfirmedLeaderMember": "Noch kein Anführer oder Co-Anführer ist in Planner bestätigt. Der erste wird bestätigt, sobald er einen funktionierenden Gilden-API-Schlüssel speichert, und kann dich danach bestätigen.",
       "pendingMember": "Sobald ein Anführer dir deinen Tacticus-Namen gibt, bestätigt dich das Synchronisieren deiner Spielerdaten automatisch.",
       "rejected": "Ein Anführer hat deinen Anspruch auf dieses Mitglied abgelehnt. Wende dich an einen Anführer, wenn es dein Konto ist.",
+      "rejectedAskLeaders": "Ein Anführer hat deinen Anspruch auf dieses Mitglied abgelehnt. Wenn es dein Konto ist, bitte {{names}}, es unter Gilde › Einstellungen › Allgemein › Spieler zu bestätigen.",
       "waiting_one": "{{count}} Anspruch wartet auf Bestätigung.",
       "waiting_other": "{{count}} Ansprüche warten auf Bestätigung.",
       "review": "In den Einstellungen prüfen"

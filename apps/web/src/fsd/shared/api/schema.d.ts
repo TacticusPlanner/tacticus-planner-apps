@@ -5980,6 +5980,7 @@ export interface components {
       pendingClaimCount: number
       raidAccess: components["schemas"]["GuildRaidAccessSettings"]
       callerRaidAccess: components["schemas"]["GuildRaidAccess"]
+      confirmedLeaderMemberIds: components["schemas"]["IReadOnlyListOfGuid"]
     }
     RegisterGuildRequest: {
       guildApiToken: string

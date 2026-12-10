@@ -1009,7 +1009,7 @@
       "register": "Register guild",
       "registering": "Registering…",
       "genericError": "Something went wrong. Please try again.",
-      "verificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first. The stored key was not changed."
+      "verificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first, in Guild › Settings › General › Players. The stored key was not changed."
     },
     "apiKeySteps": {
       "title": "How to get a Guild API key",
@@ -1029,7 +1029,8 @@
         "replaced": "Guild API key replaced and guild synced.",
         "leadersOnly": "Only your guild's Leader or Co-Leader can replace the Guild API key.",
         "genericError": "Something went wrong. Please try again.",
-        "verificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first. The stored key was not changed."
+        "verificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first, in Guild › Settings › General › Players. The stored key was not changed.",
+        "verificationRequiredAsk": "Ask {{names}} to confirm you in Guild › Settings › General › Players first: only a confirmed Leader or Co-Leader can replace the key. The stored key was not changed."
       }
     },
     "summary": {
@@ -1064,7 +1065,7 @@
         "upstreamUnavailable": "Tacticus is unavailable right now, so your role couldn't be checked. Nothing was deleted. Please try again later.",
         "concurrency": "The guild roster changed while it was being checked. Nothing was deleted. Please try again.",
         "rateLimited": "Too many requests to Tacticus. Nothing was deleted. Please wait a moment and try again.",
-        "guildVerificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first. Nothing was deleted."
+        "guildVerificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first, in Guild › Settings › General › Players. Nothing was deleted."
       },
       "leaveHint": "Not in this guild any more? Cancel and use Leave guild instead: it doesn't need the Guild API key."
     },
@@ -1214,9 +1215,13 @@
     },
     "claim": {
       "pending": "A leader hasn't confirmed your Planner account yet.",
-      "pendingLeader": "Storing a working Guild API key confirms you only while the guild has no confirmed leader.",
+      "askLeaders": "Ask {{names}} to confirm you in Guild › Settings › General › Players.",
+      "noConfirmedLeader": "No Leader or Co-Leader is confirmed in Planner yet. Storing a working Guild API key in Settings › General confirms you.",
+      "openSettings": "Open Settings",
+      "noConfirmedLeaderMember": "No Leader or Co-Leader is confirmed in Planner yet. The first one is confirmed when they store a working Guild API key, and can then confirm you.",
       "pendingMember": "Once a leader gives you your Tacticus name, syncing your player data confirms you automatically.",
       "rejected": "A leader rejected your claim on this member. Contact a leader if this is your account.",
+      "rejectedAskLeaders": "A leader rejected your claim on this member. If this is your account, ask {{names}} to confirm it in Guild › Settings › General › Players.",
       "waiting_one": "{{count}} claim is waiting for confirmation.",
       "waiting_other": "{{count}} claims are waiting for confirmation.",
       "review": "Review in Settings"

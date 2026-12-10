@@ -50,6 +50,7 @@ const guild: RegisteredGuild = {
   callerClaimState: "verified",
   canManageMembers: true,
   pendingClaimCount: 0,
+  confirmedLeaderMemberIds: [],
 
   raidAccess: { officer: "WholeGuild", member: "OwnAndAggregates" },
 
@@ -73,6 +74,27 @@ describe("GuildSettingsRoute", () => {
       "aria-selected",
       "true"
     )
+  })
+})
+
+describe("GuildSettingsRoute pending claims", () => {
+  it("counts the claims waiting on the General tab for a confirmed leader", () => {
+    outlet.guild = { ...guild, pendingClaimCount: 2 }
+    render(<GuildSettingsRoute />, { route: "/guild/settings/raid" })
+
+    expect(screen.getByTestId("guild-settings-tab-general")).toContainElement(
+      screen.getByTestId("guild-settings-pending-claims")
+    )
+    expect(
+      screen.getByTestId("guild-settings-pending-claims")
+    ).toHaveTextContent("2")
+  })
+
+  it("shows no count to a caller who can't manage members", () => {
+    outlet.guild = { ...guild, canManageMembers: false, pendingClaimCount: 2 }
+    render(<GuildSettingsRoute />, { route: "/guild/settings/raid" })
+
+    expect(screen.queryByTestId("guild-settings-pending-claims")).toBeNull()
   })
 })
 

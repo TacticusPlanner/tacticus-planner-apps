@@ -20,10 +20,10 @@ import {
 import { Input } from "@workspace/ui/components/input"
 import { Spinner } from "@workspace/ui/components/spinner"
 
-import { registerGuild } from "@/entities/guild"
+import { confirmedLeaderNames, registerGuild } from "@/entities/guild"
 import type { RegisteredGuild } from "@/entities/guild"
-import { ApiError, apiIssue } from "@/shared/api"
 
+import { replaceKeyErrorMessage } from "../model/replace-key-error"
 import { GuildApiKeySteps } from "./guild-api-key-steps"
 
 type Props = {
@@ -37,16 +37,14 @@ type Props = {
  * reuses the registration call rather than a dedicated endpoint.
  */
 export function ReplaceGuildApiKeyCard({ guild, onReplaced }: Props) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [apiKey, setApiKey] = useState("")
   const replacement = useMutation({ mutationFn: registerGuild })
-  const errorMessage = replacement.error
-    ? apiIssue(replacement.error, "guildVerificationRequired")
-      ? t("guild.settings.apiKey.verificationRequired")
-      : replacement.error instanceof ApiError
-        ? replacement.error.message
-        : t("guild.settings.apiKey.genericError")
-    : null
+  const errorMessage = replaceKeyErrorMessage(
+    replacement.error,
+    confirmedLeaderNames(guild, i18n.language),
+    t
+  )
 
   const handleSubmit = (event: SubmitEvent) => {
     event.preventDefault()

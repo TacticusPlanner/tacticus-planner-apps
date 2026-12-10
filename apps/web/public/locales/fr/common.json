@@ -1009,7 +1009,7 @@
       "register": "Enregistrer la guilde",
       "registering": "Enregistrement…",
       "genericError": "Une erreur s'est produite. Veuillez réessayer.",
-      "verificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner. La clé enregistrée n'a pas été modifiée."
+      "verificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner, dans Guilde › Paramètres › Général › Joueurs. La clé enregistrée n'a pas été modifiée."
     },
     "apiKeySteps": {
       "title": "Comment obtenir une clé API de guilde",
@@ -1029,7 +1029,8 @@
         "replaced": "Clé API de guilde remplacée et guilde synchronisée.",
         "leadersOnly": "Seul le chef ou un co-chef de votre guilde peut remplacer la clé API de guilde.",
         "genericError": "Une erreur s'est produite. Veuillez réessayer.",
-        "verificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner. La clé enregistrée n'a pas été modifiée."
+        "verificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner, dans Guilde › Paramètres › Général › Joueurs. La clé enregistrée n'a pas été modifiée.",
+        "verificationRequiredAsk": "Demandez d'abord à {{names}} de vous confirmer dans Guilde › Paramètres › Général › Joueurs : seul un Chef ou Co-chef confirmé peut remplacer la clé. La clé enregistrée n'a pas été modifiée."
       }
     },
     "summary": {
@@ -1064,7 +1065,7 @@
         "upstreamUnavailable": "Tacticus est indisponible pour le moment, votre rôle n'a donc pas pu être vérifié. Rien n'a été supprimé. Veuillez réessayer plus tard.",
         "concurrency": "La liste des membres de la guilde a changé pendant la vérification. Rien n'a été supprimé. Veuillez réessayer.",
         "rateLimited": "Trop de requêtes vers Tacticus. Rien n'a été supprimé. Patientez un instant et réessayez.",
-        "guildVerificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner. Rien n'a été supprimé."
+        "guildVerificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner, dans Guilde › Paramètres › Général › Joueurs. Rien n'a été supprimé."
       },
       "leaveHint": "Vous n'êtes plus dans cette guilde ? Annulez et utilisez plutôt Quitter la guilde : la clé API de guilde n'est pas nécessaire."
     },
@@ -1214,9 +1215,13 @@
     },
     "claim": {
       "pending": "Aucun chef n'a encore confirmé votre compte Planner.",
-      "pendingLeader": "Enregistrer une clé API de guilde valide ne vous confirme que tant que la guilde n'a aucun chef confirmé.",
+      "askLeaders": "Demandez à {{names}} de vous confirmer dans Guilde › Paramètres › Général › Joueurs.",
+      "noConfirmedLeader": "Aucun Chef ni Co-chef n'est encore confirmé dans Planner. Enregistrer une clé API de guilde valide dans Paramètres › Général vous confirme.",
+      "openSettings": "Ouvrir les paramètres",
+      "noConfirmedLeaderMember": "Aucun Chef ni Co-chef n'est encore confirmé dans Planner. Le premier est confirmé dès qu'il enregistre une clé API de guilde valide, puis il peut vous confirmer.",
       "pendingMember": "Dès qu'un chef vous attribue votre nom Tacticus, synchroniser vos données de joueur vous confirme automatiquement.",
       "rejected": "Un chef a refusé votre revendication sur ce membre. Contactez un chef s'il s'agit de votre compte.",
+      "rejectedAskLeaders": "Un chef a refusé votre revendication sur ce membre. S'il s'agit de votre compte, demandez à {{names}} de la confirmer dans Guilde › Paramètres › Général › Joueurs.",
       "waiting_one": "{{count}} revendication attend une confirmation.",
       "waiting_other": "{{count}} revendications attendent une confirmation.",
       "review": "Examiner dans les paramètres"

@@ -97,6 +97,7 @@ function guild(
       callerClaimState: "verified",
       canManageMembers: leader,
       pendingClaimCount: 0,
+      confirmedLeaderMemberIds: [],
       members: [],
       raidAccess: { officer: "WholeGuild", member: "OwnAndAggregates" },
       callerRaidAccess: access,
