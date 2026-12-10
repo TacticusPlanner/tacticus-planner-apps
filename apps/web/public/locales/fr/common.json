@@ -315,7 +315,7 @@
     "primaryNavigation": "Navigation principale",
     "sectionNavigation": "Pages de {{section}}",
     "collapseSection": "Masquer le menu {{section}}",
-    "collapseSectionDescription": "Tant que le menu est masqué, le nom de la section au-dessus du titre liste ses pages.",
+    "collapseSectionDescription": "Tant que le menu est masqué, le nom de la section avant le titre liste ses pages.",
     "expandSection": "Afficher le menu {{section}}",
     "quickActions": {
       "heading": "Actions rapides",

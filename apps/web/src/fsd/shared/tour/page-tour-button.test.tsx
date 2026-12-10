@@ -34,6 +34,19 @@ describe("PageTourButton", () => {
     expect(startPageTour).toHaveBeenCalledTimes(1)
   })
 
+  it("draws an icon button named by its tooltip in the desktop header", () => {
+    const startPageTour = vi.fn()
+    tourRef.current = { hasPageTour: true, isRunning: false, startPageTour }
+
+    render(<PageTourButton tooltip />)
+
+    const button = screen.getByTestId("page-tour-button")
+    expect(button).toHaveAccessibleName("tour.startPage")
+    expect(button).not.toHaveTextContent("tour.startPage")
+    fireEvent.click(button)
+    expect(startPageTour).toHaveBeenCalledTimes(1)
+  })
+
   it("renders nothing on a page with no tour of its own", () => {
     tourRef.current = {
       hasPageTour: false,

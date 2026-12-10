@@ -120,7 +120,7 @@ export function DesktopShell({
                   <>
                     {/* Renders only on a page that registered its own tour - the app-wide navigation
                       tour lives on the sidebar footer's persistent "Show me around" button. */}
-                    <PageTourButton className="shrink-0" />
+                    <PageTourButton tooltip />
                   </>
                 }
                 settings={
