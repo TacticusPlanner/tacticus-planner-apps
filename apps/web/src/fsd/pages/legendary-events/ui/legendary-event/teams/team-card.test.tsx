@@ -434,6 +434,12 @@ describe("TeamCard", () => {
     expect(summary()).toHaveTextContent(
       /^safe to 5 · 6 likely · up to 7 at best · [\d,]+ pts left$/
     )
+    // Each clause leads with the swatch of its bar band (feedback Dec 10, option C).
+    expect(
+      [...summary().querySelectorAll("[data-swatch]")].map((swatch) =>
+        swatch.getAttribute("data-swatch")
+      )
+    ).toEqual(["sure", "likely", "stretch"])
     const segments = [
       ...screen
         .getByTestId("team-card-depth-bar")

@@ -6,6 +6,7 @@ import {
   Check,
   MoreHorizontal,
   Pencil,
+  Star,
   Trash2,
   TriangleAlert,
 } from "lucide-react"
@@ -44,6 +45,7 @@ import { useDebouncedCommit, numberFormat } from "@/shared/lib"
 import { TruncatedText, ObjectiveIcon } from "@/shared/ui"
 
 import {
+  depthClauseMarker,
   depthRange,
   depthSegmentBand,
   depthSegmentHint,
@@ -52,6 +54,7 @@ import {
 } from "../../../model/legendary-event/teams/team-depth-bar"
 import type {
   DepthBar,
+  DepthClauseMarker,
   DepthSegmentBand,
   DepthTone,
 } from "../../../model/legendary-event/teams/team-depth-bar"
@@ -429,8 +432,10 @@ function DepthPill({
   )
 }
 
-/** The depth's one summary line under the bar ("1–7 cleared · safe to 12 · 13–14 likely · 112
- *  pts left"), so the bar reads without a hover. */
+/** The depth's summary under the bar (feedback Dec 10, option C): each clause led by the swatch
+ *  of the bar band it describes ("1–7 cleared", "safe to 12", "13–14 likely", "up to 14 at
+ *  best"), a close next battle by the warning icon, and the points left on the right, so the line
+ *  reads against the bar at a glance. */
 function DepthSummary({
   bar,
   pointsLeft,
@@ -441,14 +446,67 @@ function DepthSummary({
   format: (value: number) => string
 }) {
   const { t } = useTranslation("legendaryEvents")
-  const text = depthSummaryText(bar, pointsLeft, format, t)
+  const clauses = depthSummaryClauses(bar)
+  const showPoints = pointsLeft !== null && pointsLeft > 0
   return (
     <p
-      className="text-xs text-muted-foreground tabular-nums"
+      className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-muted-foreground tabular-nums"
       data-testid="team-card-depth-summary"
     >
-      {text}
+      {clauses.map(({ key, values }, index) => (
+        <span
+          className={cn(
+            "inline-flex items-center gap-1.5 whitespace-nowrap",
+            (key === "sure" || key === "manual" || key === "clears") &&
+              "text-foreground",
+            key === "close" && "text-(--season-fit-caution)"
+          )}
+          data-clause={key}
+          key={key}
+        >
+          {/* Read as one line by screen readers and in tests. */}
+          {index > 0 ? <span className="sr-only"> · </span> : null}
+          <ClauseMarker marker={depthClauseMarker(key)} tone={bar.tone} />
+          {t(`teams.depthBar.summary.${key}`, values)}
+        </span>
+      ))}
+      {showPoints ? (
+        <span
+          className="ml-auto inline-flex items-center gap-1 font-medium whitespace-nowrap text-foreground"
+          data-clause="pointsLeft"
+        >
+          {clauses.length > 0 ? <span className="sr-only"> · </span> : null}
+          <Star aria-hidden className="size-icon-xs text-(--chart-2)" />
+          {t("teams.depthBar.summary.pointsLeft", {
+            points: format(pointsLeft),
+          })}
+        </span>
+      ) : null}
     </p>
+  )
+}
+
+/** A clause's lead: a small swatch drawn like its bar band, or the warning icon. */
+function ClauseMarker({
+  marker,
+  tone,
+}: {
+  marker: DepthClauseMarker
+  tone: DepthTone
+}) {
+  if (marker === null) return null
+  if (marker === "close")
+    return <TriangleAlert aria-hidden className="size-icon-xs shrink-0" />
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "h-2 w-3.5 shrink-0 rounded-xs",
+        marker === "stretch" ? "bg-muted" : segmentClass(marker, tone)
+      )}
+      data-swatch={marker}
+      style={segmentStyle(marker, tone)}
+    />
   )
 }
 

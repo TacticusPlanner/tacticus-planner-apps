@@ -187,3 +187,36 @@ export function depthSegmentHint(
     return "close"
   return band
 }
+
+/** What leads a summary clause (feedback Dec 10, option C): the swatch of the bar band it
+ *  describes, the warning icon for a close next battle, or nothing. */
+export type DepthClauseMarker = DepthSegmentBand | "close" | null
+
+export function depthClauseMarker(
+  key: DepthSummaryClause["key"]
+): DepthClauseMarker {
+  switch (key) {
+    case "clearedOne":
+    case "cleared": {
+      return "cleared"
+    }
+    case "manual":
+    case "clears":
+    case "sure": {
+      return "sure"
+    }
+    case "likely":
+    case "likelyRange": {
+      return "likely"
+    }
+    case "stretch": {
+      return "stretch"
+    }
+    case "close": {
+      return "close"
+    }
+    default: {
+      return null
+    }
+  }
+}
