@@ -344,13 +344,6 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
       }),
     [progress, rewards, runs.eventUnit, progressObservedAtMs, nowMs]
   )
-  const whatIf = useWhatIf({
-    eventId,
-    tokenPlan: tokenPlanArgs,
-    runStatus: { rewards, unit: runs.eventUnit, progressObservedAtMs, nowMs },
-    baseView: tokenPlan,
-    baseRunStatus: runStatus,
-  })
   const outlook = useMemo(
     () =>
       buildRewardOutlookViewModel({
@@ -382,6 +375,29 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
       }),
     [plan.enabled, plan.query, units, unitsRead.retry, roster, progressValue]
   )
+  const nameOfUnit = useCallback(
+    (unit: { id: string }) => unitName("Character", unit.id),
+    [unitName]
+  )
+  const whatIf = useWhatIf({
+    eventId,
+    tokenPlan: tokenPlanArgs,
+    runStatus: { rewards, unit: runs.eventUnit, progressObservedAtMs, nowMs },
+    baseView: tokenPlan,
+    baseRunStatus: runStatus,
+    // A ticked battle's tokens: saved teams, then Suggest teams for the gaps (feedback Dec 10).
+    covers: {
+      event: eventData,
+      eventId,
+      state: teamsState,
+      run: runs.run,
+      estimates: clearEstimates,
+      progressByLane:
+        progressGrid.kind === "ready" ? progressGrid.lanes : undefined,
+      goalUnitIds,
+      nameOf: nameOfUnit,
+    },
+  })
   useTourPageSteps(
     useLegendaryEventTutorial(selectTab, {
       hasLastRun: runHistory.hasLastRun,

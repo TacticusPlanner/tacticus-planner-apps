@@ -200,6 +200,8 @@ export function RosterPotentialLine({
   return (
     <DetailsOverlay
       focusContentOnOpen
+      // Wide enough to read the map on desktop (feedback Dec 10: it looked very small).
+      size="chart"
       testId="roster-potential-details"
       title={t("laneOverview.potential.title")}
       trigger={
@@ -233,18 +235,18 @@ export function RosterPotentialLine({
           />
         ) : (
           <div className="@container/map flex min-w-0 gap-1">
-            <span aria-hidden className="flex shrink-0 flex-col gap-px">
+            <span aria-hidden className="flex shrink-0 flex-col gap-0.5">
               {columns.map((column, row) => (
                 <span
-                  className="flex h-3.5 items-center"
+                  className="flex h-5 items-center"
                   data-label={column.label}
                   key={row}
                 >
-                  <ObjectiveIcon className="size-icon-sm" icon={column.icon} />
+                  <ObjectiveIcon className="size-icon" icon={column.icon} />
                 </span>
               ))}
             </span>
-            <PotentialMapColumns cells={view.cells} lane={lane} />
+            <PotentialMapColumns cells={view.cells} lane={lane} large />
           </div>
         )}
       </div>
@@ -257,9 +259,12 @@ export function RosterPotentialLine({
 function PotentialMapColumns({
   lane,
   cells: battles,
+  large = false,
 }: {
   lane: LegendaryEventLane
   cells: readonly (readonly PotentialCellState[])[]
+  /** Taller cells, for the map in its own popover. */
+  large?: boolean
 }) {
   const { t } = useTranslation("legendaryEvents")
   const columns = useProgressColumns(lane)
@@ -280,7 +285,7 @@ function PotentialMapColumns({
   return (
     <ol
       aria-label={t("laneOverview.potential.title")}
-      className="flex min-w-0 flex-1 gap-px"
+      className={cn("flex min-w-0 flex-1", large ? "gap-0.5" : "gap-px")}
       data-testid="roster-potential-map"
     >
       {view.cells.map((cells, battle) => {
@@ -298,6 +303,7 @@ function PotentialMapColumns({
                     battle={battle}
                     cells={cells}
                     isMobile={false}
+                    large={large}
                   />
                 </Pressable>
               </TooltipTrigger>
@@ -403,16 +409,27 @@ function PotentialColumn({
   cells,
   battle,
   isMobile,
+  large = false,
 }: {
   cells: readonly PotentialCellState[]
   battle: number
   isMobile: boolean
+  large?: boolean
 }) {
   return (
-    <span className="flex w-full min-w-0 flex-col gap-px">
+    <span
+      className={cn(
+        "flex w-full min-w-0 flex-col",
+        large ? "gap-0.5" : "gap-px"
+      )}
+    >
       {cells.map((state, row) => (
         <span
-          className={cn("h-3.5 w-full rounded-xs", CELL_CLASS[state])}
+          className={cn(
+            "w-full rounded-xs",
+            large ? "h-5" : "h-3.5",
+            CELL_CLASS[state]
+          )}
           data-state={state}
           data-testid="roster-potential-cell"
           key={row}
@@ -423,12 +440,15 @@ function PotentialColumn({
       <span
         aria-hidden
         className={cn(
-          "text-center text-xs/3 text-muted-foreground tabular-nums",
+          "text-center text-muted-foreground tabular-nums",
+          large ? "pt-0.5 text-xs" : "text-xs/3",
           battle % 3 === 0
             ? null
             : isMobile
               ? "invisible"
-              : "invisible @2xl/map:visible"
+              : large
+                ? "invisible @sm/map:visible"
+                : "invisible @2xl/map:visible"
         )}
         data-labelled={battle % 3 === 0}
       >

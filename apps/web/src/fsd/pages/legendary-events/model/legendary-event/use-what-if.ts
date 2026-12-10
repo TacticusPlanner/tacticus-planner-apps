@@ -15,6 +15,8 @@ import type {
 import { buildRunStatusViewModel } from "./legendary-event-page.view-model"
 import type { RunStatusViewModel } from "./legendary-event-page.view-model"
 import { buildWhatIfSummary } from "./what-if.view-model"
+import { useWhatIfTokens } from "./what-if-covers"
+import type { WhatIfCoverSource } from "./what-if-covers"
 import type { WhatIfViewModel } from "./what-if.view-model"
 
 /** A what-if read never retries: it is a copy of the synced entry. */
@@ -34,6 +36,7 @@ export function useWhatIf({
   runStatus,
   baseView,
   baseRunStatus,
+  covers,
 }: {
   eventId: string
   /** The page's token plan input, with the synced entry as `progress`. */
@@ -41,6 +44,8 @@ export function useWhatIf({
   runStatus: Omit<RunStatusArgs, "progress">
   baseView: TokenPlanView
   baseRunStatus: RunStatusViewModel
+  /** The teams a ticked battle's token count reads (`useWhatIfTokens`). */
+  covers: WhatIfCoverSource
 }): WhatIfViewModel {
   const [state, setState] = useState<{ eventId: string; cells: WhatIfCells }>(
     () => ({ eventId, cells: NO_WHAT_IF_CELLS })
@@ -52,9 +57,10 @@ export function useWhatIf({
   // The ticks show at once; the re-plan behind the result follows in a deferred render, so a tap
   // paints before the event is planned again (feedback Dec 10: input delay on phones).
   const plannedCells = useDeferredValue(cells)
+  const tokensFor = useWhatIfTokens(plannedCells, covers)
   const outcome = useMemo(
-    () => (event ? applyWhatIf(event, synced, plannedCells) : null),
-    [event, synced, plannedCells]
+    () => (event ? applyWhatIf(event, synced, plannedCells, tokensFor) : null),
+    [event, synced, plannedCells, tokensFor]
   )
   const view = useTokenPlan({
     ...tokenPlan,
@@ -86,6 +92,7 @@ export function useWhatIf({
       baseRunStatus.kind === "synced"
         ? buildWhatIfSummary({
             battles: outcome.battles,
+            tokens: outcome.tokens,
             base: { runStatus: baseRunStatus, view: baseView },
             whatIf: { runStatus: whatIfRunStatus, view },
           })

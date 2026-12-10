@@ -451,15 +451,18 @@
     "hint": "Hake die Kämpfe und Ziele ab, die du schaffen willst, um zu sehen, was sie ändern.",
     "notSaved": "Nicht gespeichert",
     "reset": "Zurücksetzen",
-    "battles_one": "Was wäre, wenn: {{count}} Kampf (1 Token)",
-    "battles_other": "Was wäre, wenn: {{count}} Kämpfe ({{count}} Token)",
+    "battles_one": "Was wäre wenn: {{count}} Kampf ({{tokens}})",
+    "battles_other": "Was wäre wenn: {{count}} Kämpfe ({{tokens}})",
     "change": "{{from}} → {{to}}",
     "up": "+{{value}}",
     "down": "−{{value}}",
     "cell": "Was wäre, wenn: {{objective}} in Kampf {{battle}} schaffen",
     "dialogHint": "Hake die Kämpfe ab, die du schaffen willst. Tippe auf eine Kampfnummer, um den ganzen Kampf abzuhaken. Nichts wird gespeichert.",
-    "sheetBattles_one": "1 Kampf · 1 Token",
-    "sheetBattles_other": "{{count}} Kämpfe · {{count}} Tokens",
+    "sheetBattles_one": "1 Kampf · {{tokens}}",
+    "sheetBattles_other": "{{count}} Kämpfe · {{tokens}}",
+    "tokens_one": "1 Token",
+    "tokens_other": "{{count}} Tokens",
+    "tokensNote": "Tokens: die wenigsten deiner Teams, die die Häkchen jedes Kampfes abdecken, ergänzt um vorgeschlagene Teams aus deinem Roster, wo kein Team passt. Ein Ziel, das kein Team abdeckt, kostet ein eigenes Token.",
     "sheetEmpty": "Noch kein Kampf abgehakt",
     "sheetPoints": "Punkte {{from}} → {{to}}",
     "details": "Details",
@@ -535,9 +538,7 @@
     "reserve": "Reserve",
     "members": "Mitglieder",
     "power": {
-      "label": "Team-Stärke",
-      "unavailable": "Stärkedaten nicht verfügbar",
-      "noRoster": "Synchronisiere deinen Kader, um die Team-Stärke zu sehen"
+      "unavailable": "Stärkedaten nicht verfügbar"
     },
     "depth": {
       "label": "Kampftiefe",
@@ -640,12 +641,22 @@
         "stretch": "bestenfalls bis {{stretch}}",
         "close": "knapp vor {{battle}}",
         "pointsLeft": "noch {{points}} Pkt."
+      },
+      "segment": {
+        "battle": "Kampf {{battle}}",
+        "cleared": "bereits geschafft",
+        "manual": "in deiner Tiefe",
+        "clears": "wird geschafft",
+        "sure": "sicher geschafft",
+        "likely": "wahrscheinlich",
+        "stretch": "bestenfalls",
+        "close": "knapp: ein kleines Upgrade kann reichen",
+        "open": "außer Reichweite",
+        "unset": "keine Tiefe gesetzt"
       }
     },
     "editDepth": "Tiefe bearbeiten",
-    "details": "Details",
     "objectives": "Ziele",
-    "objectiveUncovered": "{{objective}}: kein Teammitglied deckt es ab",
     "sort": {
       "title": "Sortieren",
       "options": {

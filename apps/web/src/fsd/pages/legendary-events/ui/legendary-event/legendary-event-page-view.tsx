@@ -162,11 +162,11 @@ function LegendaryEventPageBody({
       {/* The app header scrolls away on phones: the tab strip and lane picker stick on their own
           (LE audit 3 G1). */}
       {isMobile ? <span data-compact-mobile-header="" hidden /> : null}
-      {/* On phones the plan button and "…" sit at the end of the tab strip, so the run tab's first
-          screen reaches Next token (LE audit 4, R1). */}
-      {isMobile ? null : <ActionRow {...props} />}
+      {/* The plan button and "…" sit at the end of the tab strip: on phones so the run tab's first
+          screen reaches Next token (LE audit 4, R1), on desktop to save the row above the tabs
+          (feedback Dec 10). */}
       <LegendaryEventTabs
-        actions={isMobile ? <ActionRow {...props} compact /> : undefined}
+        actions={<ActionRow {...props} compact={isMobile} />}
         isMobile={isMobile}
         lifecycle={props.lifecycle.state}
         onSelectTab={props.onSelectTab}
@@ -510,9 +510,8 @@ function PlanEmptyState({ planHref }: { planHref: string | undefined }) {
   )
 }
 
-/** The one row above the tabs (audit E1): the plan wizard button and the "More actions" menu
- *  (Share image, projects) at the right. The estimates note sits at the end of the tab strip (LE
- *  audit 2, E4). */
+/** The tab strip's end (audit E1, feedback Dec 10): the plan wizard button and the "More actions"
+ *  menu (Share image, projects). */
 function ActionRow({
   compact = false,
   ...props

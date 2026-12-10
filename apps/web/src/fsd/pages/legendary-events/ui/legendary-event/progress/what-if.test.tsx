@@ -35,6 +35,7 @@ const entry = {
 
 const summary: WhatIfSummary = {
   battles: 2,
+  tokens: 3,
   endRun: { run: 1, unknown: false },
   rows: [
     {
@@ -136,7 +137,7 @@ describe("ProgressSection what-if (REQ-252)", () => {
     ).toEqual([expect.stringContaining("in battle 2")])
 
     const panel = screen.getByTestId("what-if-panel")
-    expect(panel).toHaveTextContent("What if: 2 battles (2 tokens)")
+    expect(panel).toHaveTextContent("What if: 2 battles (3 tokens)")
     expect(screen.getByTestId("what-if-row-points")).toHaveTextContent(
       // The phone-only short value repeats the new value (CSS hides one of the two).
       "Points12,413 → 12,60012,600+18712,508 → 12,70012,700+192"
@@ -240,7 +241,7 @@ describe("ProgressSection what-if on a phone (feedback Dec 10)", () => {
     const body = dialog.querySelector('[data-slot="responsive-dialog-body"]')!
     const panel = within(dialog).getByTestId("what-if-panel")
     expect(body).not.toContainElement(panel)
-    expect(panel).toHaveTextContent("2 battles · 2 tokens")
+    expect(panel).toHaveTextContent("2 battles · 3 tokens")
     expect(within(panel).getByTestId("what-if-sheet-points")).toHaveTextContent(
       "Points 12,413 → 12,600+187"
     )

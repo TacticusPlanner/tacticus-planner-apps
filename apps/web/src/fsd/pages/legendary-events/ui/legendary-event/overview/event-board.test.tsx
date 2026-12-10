@@ -298,6 +298,24 @@ describe("EventBoard", () => {
     ])
   })
 
+  it("shows all or the best seven in every shown lane at once (feedback Dec 10)", () => {
+    renderBoard(withUnits)
+    fireEvent.click(
+      within(lane("alpha")).getByRole("button", { name: "Show all" })
+    )
+    for (const laneId of ["alpha", "beta", "gamma"])
+      expect(
+        within(lane(laneId)).getByRole("button", { name: "Show best 7" })
+      ).toHaveAttribute("aria-expanded", "true")
+    fireEvent.click(
+      within(lane("gamma")).getByRole("button", { name: "Show best 7" })
+    )
+    for (const laneId of ["alpha", "beta", "gamma"])
+      expect(
+        within(lane(laneId)).getByRole("button", { name: "Show all" })
+      ).toHaveAttribute("aria-expanded", "false")
+  })
+
   it("lists each column's best seven and shows the rest on request", () => {
     renderBoard(withUnits)
     const columns = () =>

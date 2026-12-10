@@ -451,15 +451,18 @@
     "hint": "Cochez les combats et objectifs que vous comptez réussir pour voir ce qu'ils changent.",
     "notSaved": "Non enregistré",
     "reset": "Réinitialiser",
-    "battles_one": "Et si : {{count}} combat (1 jeton)",
-    "battles_other": "Et si : {{count}} combats ({{count}} jetons)",
+    "battles_one": "Et si : {{count}} combat ({{tokens}})",
+    "battles_other": "Et si : {{count}} combats ({{tokens}})",
     "change": "{{from}} → {{to}}",
     "up": "+{{value}}",
     "down": "−{{value}}",
     "cell": "Et si : réussir {{objective}} au combat {{battle}}",
     "dialogHint": "Cochez les combats que vous pensez réussir. Touchez le numéro d'un combat pour le cocher en entier. Rien n'est enregistré.",
-    "sheetBattles_one": "1 combat · 1 jeton",
-    "sheetBattles_other": "{{count}} combats · {{count}} jetons",
+    "sheetBattles_one": "1 combat · {{tokens}}",
+    "sheetBattles_other": "{{count}} combats · {{tokens}}",
+    "tokens_one": "1 jeton",
+    "tokens_other": "{{count}} jetons",
+    "tokensNote": "Jetons : le moins possible de vos équipes couvrant les cases cochées de chaque combat, complétées par des équipes suggérées de votre roster là où aucune ne le fait. Un objectif qu'aucune équipe ne couvre coûte un jeton à lui seul.",
     "sheetEmpty": "Aucun combat coché pour le moment",
     "sheetPoints": "Points {{from}} → {{to}}",
     "details": "Détails",
@@ -535,9 +538,7 @@
     "reserve": "Réserve",
     "members": "Membres",
     "power": {
-      "label": "Puissance de l'équipe",
-      "unavailable": "Données de puissance indisponibles",
-      "noRoster": "Synchronisez votre effectif pour voir la puissance de l'équipe"
+      "unavailable": "Données de puissance indisponibles"
     },
     "depth": {
       "label": "Profondeur",
@@ -640,12 +641,22 @@
         "stretch": "jusqu'à {{stretch}} au mieux",
         "close": "proche du {{battle}}",
         "pointsLeft": "{{points}} pts restants"
+      },
+      "segment": {
+        "battle": "Combat {{battle}}",
+        "cleared": "déjà réussi",
+        "manual": "dans la profondeur que vous avez fixée",
+        "clears": "réussi",
+        "sure": "réussi sans risque",
+        "likely": "probable",
+        "stretch": "au mieux",
+        "close": "proche : une petite amélioration peut suffire",
+        "open": "hors de portée",
+        "unset": "aucune profondeur"
       }
     },
     "editDepth": "Modifier la profondeur",
-    "details": "Détails",
     "objectives": "Objectifs",
-    "objectiveUncovered": "{{objective}} : aucun membre de l’équipe ne le couvre",
     "sort": {
       "title": "Trier",
       "options": {

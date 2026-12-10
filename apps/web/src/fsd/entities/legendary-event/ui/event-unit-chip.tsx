@@ -96,8 +96,11 @@ const PICK: LayoutLooks = {
 // the rank icon on its bottom corners, the same `icon-sm` size (feedback Dec 10: a rank icon in its
 // own column shrank with a narrow card), then the name and the levels under it, centred; the traits
 // under those.
+// The portrait's column takes the width the rank column leaves (none while the rank sits on the
+// portrait): with two auto columns a long name spread its extra width over both, pushing the
+// portrait left of the name's centre (feedback Dec 10).
 const CARD: LayoutLooks = {
-  root: "[grid-template-areas:'portrait_rank''name_name''abilities_abilities''traits_traits'] grid-cols-[auto_auto] justify-items-center justify-center rounded-md border-0 px-0.5 pt-1 pb-0.5 text-center",
+  root: "[grid-template-areas:'portrait_rank''name_name''abilities_abilities''traits_traits'] grid-cols-[minmax(0,1fr)_auto] justify-items-center rounded-md border-0 px-0.5 pt-1 pb-0.5 text-center",
   name: "w-full text-xs/4",
   abilities: "flex-row justify-center gap-1",
   portraitBox: "",

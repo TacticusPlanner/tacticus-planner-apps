@@ -451,15 +451,18 @@
     "hint": "Marca las batallas y objetivos que esperas superar para ver qué cambian.",
     "notSaved": "No se guarda",
     "reset": "Restablecer",
-    "battles_one": "Y si: {{count}} batalla (1 ficha)",
-    "battles_other": "Y si: {{count}} batallas ({{count}} fichas)",
+    "battles_one": "Y si: {{count}} batalla ({{tokens}})",
+    "battles_other": "Y si: {{count}} batallas ({{tokens}})",
     "change": "{{from}} → {{to}}",
     "up": "+{{value}}",
     "down": "−{{value}}",
     "cell": "Y si: superar {{objective}} en la batalla {{battle}}",
     "dialogHint": "Marca las batallas que esperas superar. Toca el número de una batalla para marcarla entera. No se guarda nada.",
-    "sheetBattles_one": "1 batalla · 1 ficha",
-    "sheetBattles_other": "{{count}} batallas · {{count}} fichas",
+    "sheetBattles_one": "1 batalla · {{tokens}}",
+    "sheetBattles_other": "{{count}} batallas · {{tokens}}",
+    "tokens_one": "1 ficha",
+    "tokens_other": "{{count}} fichas",
+    "tokensNote": "Fichas: el menor número de tus equipos que cubren las marcas de cada batalla, con equipos sugeridos de tu plantilla donde ninguno lo hace. Un objetivo que ningún equipo cubre cuesta una ficha propia.",
     "sheetEmpty": "Aún no hay batallas marcadas",
     "sheetPoints": "Puntos {{from}} → {{to}}",
     "details": "Detalles",
@@ -535,9 +538,7 @@
     "reserve": "Reserva",
     "members": "Miembros",
     "power": {
-      "label": "Poder del equipo",
-      "unavailable": "Datos de poder no disponibles",
-      "noRoster": "Sincroniza tu plantilla para ver el poder del equipo"
+      "unavailable": "Datos de poder no disponibles"
     },
     "depth": {
       "label": "Profundidad",
@@ -640,12 +641,22 @@
         "stretch": "hasta {{stretch}} en el mejor caso",
         "close": "cerca de {{battle}}",
         "pointsLeft": "quedan {{points}} pts"
+      },
+      "segment": {
+        "battle": "Batalla {{battle}}",
+        "cleared": "ya superada",
+        "manual": "en la profundidad que fijaste",
+        "clears": "se supera",
+        "sure": "se supera con seguridad",
+        "likely": "probable",
+        "stretch": "en el mejor caso",
+        "close": "cerca: una pequeña mejora puede bastar",
+        "open": "fuera de alcance",
+        "unset": "sin profundidad"
       }
     },
     "editDepth": "Editar profundidad",
-    "details": "Detalles",
     "objectives": "Objetivos",
-    "objectiveUncovered": "{{objective}}: ningún miembro del equipo lo cubre",
     "sort": {
       "title": "Ordenar",
       "options": {

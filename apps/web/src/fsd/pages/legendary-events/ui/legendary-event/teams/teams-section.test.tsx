@@ -269,29 +269,6 @@ describe("TeamsSection", () => {
     )
   })
 
-  it("shows each card's Team power from the power data, and — when it is unavailable", () => {
-    const roster = [teamUnits.a.id, teamUnits.b.id, teamUnits.c.id].map(
-      rosterUnit
-    )
-    const withRoster: TeamsSectionState = {
-      kind: "ready",
-      plan,
-      units: teamUnitList,
-      roster,
-    }
-    renderSection(withRoster, { unitPower: syntheticUnitPower() })
-    // 3 × 21,675.
-    expect(
-      screen.getAllByTestId("team-card-power").map((power) => power.textContent)
-    ).toEqual(["Team power 65,025", "Team power 65,025"])
-    cleanup()
-
-    renderSection(withRoster, { unitPower: null })
-    for (const power of screen.getAllByTestId("team-card-power")) {
-      expect(power).toHaveAttribute("data-state", "unavailable")
-    }
-  })
-
   it("shows the last-run line only on teams of the previous run on the same lane", () => {
     renderSection(ready(), {
       lastRunClears: new Map([

@@ -175,6 +175,7 @@ export function EventBoard({
       setSelection((current) => ({ ...current, [laneId]: [] })),
     []
   )
+  const [showAll, setShowAll] = useState(false)
   const lanes = useMemo(
     () =>
       Object.fromEntries(
@@ -250,8 +251,10 @@ export function EventBoard({
             laneId={laneId}
             onAddTeam={onAddTeam}
             onClearObjectives={clearObjectives}
+            onShowAllChange={setShowAll}
             onToggleObjective={toggleObjective}
             selected={selection[laneId] ?? []}
+            showAll={showAll}
             suggestedObjectives={laneSuggestedObjectives?.(laneId)}
             teamsSection={laneTeamsSection(laneId)}
             teamsState={teams}
@@ -280,6 +283,8 @@ function EventBoardColumn({
   battles,
   figures,
   teamsSection,
+  showAll,
+  onShowAllChange,
   onToggleObjective,
   onClearObjectives,
   onAddTeam,
@@ -296,6 +301,8 @@ function EventBoardColumn({
   battles?: ReactNode
   figures: ReactNode
   teamsSection: ReactNode
+  showAll: boolean
+  onShowAllChange: (showAll: boolean) => void
   onToggleObjective: (laneId: LegendaryEventLaneId, index: number) => void
   onClearObjectives: (laneId: LegendaryEventLaneId) => void
   onAddTeam: AddBoardTeam
@@ -377,8 +384,10 @@ function EventBoardColumn({
           objectivesByIndex={objectivesByIndex}
           onAddTeam={onAddTeam}
           onClearObjectives={onClearObjectives}
+          onShowAllChange={onShowAllChange}
           onToggleObjective={onToggleObjective}
           selected={selected}
+          showAll={showAll}
           showCoverage={teamsReady}
           suggestedObjectives={suggestedObjectives}
           unitsState={
@@ -396,7 +405,7 @@ function EventBoardColumn({
 /**
  * A lane's unit table: one column per objective (or the merged selection), each listing the units
  * that satisfy it, best first. Above it, Create team starts a team on the picked objectives; at
- * its end, Show all / Show best seven sizes the list. Under each column a "+N" row counts the units left hidden and shows more. Pressing
+ * its end, Show all / Show best seven sizes the list in every shown lane at once. Under each column a "+N" row counts the units left hidden and shows more. Pressing
  * a unit picks its column's objective, as its heading does (feedback Dec 9); the table is one Tab
  * stop with arrow-key movement (`useBoardGridFocus`).
  */
@@ -406,6 +415,8 @@ function UnitTable({
   objectivesByIndex,
   selected,
   showCoverage,
+  showAll,
+  onShowAllChange,
   suggestedObjectives,
   unitsState,
   onToggleObjective,
@@ -417,6 +428,8 @@ function UnitTable({
   objectivesByIndex: ReadonlyMap<number, EventBoardObjective>
   selected: readonly number[]
   showCoverage: boolean
+  showAll: boolean
+  onShowAllChange: (showAll: boolean) => void
   suggestedObjectives: ReadonlySet<number> | undefined
   unitsState: "loading" | "error" | "ready"
   onToggleObjective: (laneId: LegendaryEventLaneId, index: number) => void
@@ -428,7 +441,6 @@ function UnitTable({
   // Each column lists its best seven (the team line and two more), so the lanes stay short and the
   // teams are in reach; Expand lists every unit. On a phone the table then grows with its
   // content rather than scrolling inside the scrolling page.
-  const [showAll, setShowAll] = useState(false)
   const capped = !showAll
   const grid = useBoardGridFocus(
     (columns ?? []).map((column) =>
@@ -460,7 +472,7 @@ function UnitTable({
   const hiddenCounts = (columns ?? []).map((column) =>
     hiddenUnitCount(column.units.length, showAll, SHOWN)
   )
-  const showMore = () => setShowAll(true)
+  const showMore = () => onShowAllChange(true)
   const pickColumn = (objectiveIndexes: readonly number[]) => {
     const [first] = objectiveIndexes
     if (objectiveIndexes.every((index) => selected.includes(index)))
@@ -651,7 +663,7 @@ function UnitTable({
         >
           <Button
             aria-expanded={showAll}
-            onClick={() => setShowAll(!showAll)}
+            onClick={() => onShowAllChange(!showAll)}
             size="sm"
             type="button"
             variant="ghost"
