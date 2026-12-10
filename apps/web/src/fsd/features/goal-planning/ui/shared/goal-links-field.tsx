@@ -2,8 +2,14 @@ import { useId } from "react"
 import { useTranslation } from "react-i18next"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 
-import { goalTargetLabel } from "@/entities/goal"
+import {
+  goalTargetLabel,
+  rankTargetKey,
+  rankTargetKeyLabel,
+} from "@/entities/goal"
 import type { GoalDetail } from "@/entities/goal"
+
+import type { LinkedRankEnd } from "../../model/goal-creation-form/goal-spec-builder"
 
 /** "Counts toward": the unit's Rank (or MoW Ability) goals an Upgrade goal links to, one checkbox each.
  *  A linked goal's slots take the Upgrade goal's materials instead of needing their own. */
@@ -11,10 +17,13 @@ export function GoalLinksField({
   candidates,
   selected,
   onChange,
+  reachesTo,
 }: {
   candidates: readonly GoalDetail[]
   selected: readonly string[]
   onChange: (linkedGoalIds: string[]) => void
+  /** A linked Rank goal's end past the Upgrade range's own end, which the quantities reach to. */
+  reachesTo?: LinkedRankEnd | null
 }) {
   const { t } = useTranslation()
   const hintId = useId()
@@ -52,6 +61,16 @@ export function GoalLinksField({
           })}
         </label>
       ))}
+      {reachesTo ? (
+        <p
+          className="text-sm text-muted-foreground"
+          data-testid="goal-upgrade-links-reaches-to"
+        >
+          {t("goals.create.upgrade.links.reachesTo", {
+            target: rankTargetKeyLabel(t, rankTargetKey(reachesTo)) ?? "",
+          })}
+        </p>
+      ) : null}
     </fieldset>
   )
 }

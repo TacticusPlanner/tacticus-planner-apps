@@ -429,7 +429,12 @@ function CreateUpgradeCard(args: CardArgs) {
     <UpgradeGoalCard
       choices={form.relevantUpgradeQuantities}
       issues={form.issues}
-      links={<GoalLinksField {...form.upgradeLinks} />}
+      links={
+        <GoalLinksField
+          {...form.upgradeLinks}
+          reachesTo={form.upgradeLinkedRankEnd}
+        />
+      }
       mode="create"
       mythic={mythic(args, "Upgrade")}
       note={note(form, "Upgrade")}

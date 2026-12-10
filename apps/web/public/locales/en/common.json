@@ -1996,7 +1996,8 @@
           "label": "Counts toward",
           "hint": "Its materials count toward these goals instead of being farmed on top of them.",
           "option": "{{type}} → {{target}}",
-          "empty": "No in-flight goal on this unit to count toward."
+          "empty": "No in-flight goal on this unit to count toward.",
+          "reachesTo": "Quantities include the upgrades up to {{target}}, where a goal it counts toward ends."
         }
       },
       "previewTitle": "Resources needed",

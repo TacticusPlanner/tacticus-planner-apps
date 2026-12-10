@@ -1996,7 +1996,8 @@
           "label": "Zählt für",
           "hint": "Seine Materialien zählen für diese Ziele, statt zusätzlich gefarmt zu werden.",
           "option": "{{type}} → {{target}}",
-          "empty": "Kein laufendes Ziel dieser Einheit, für das es zählen kann."
+          "empty": "Kein laufendes Ziel dieser Einheit, für das es zählen kann.",
+          "reachesTo": "Die Mengen enthalten die Aufwertungen bis {{target}}, wo ein Ziel endet, für das es zählt."
         }
       },
       "previewTitle": "Benötigte Ressourcen",

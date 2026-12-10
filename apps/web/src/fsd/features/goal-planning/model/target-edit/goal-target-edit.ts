@@ -384,3 +384,9 @@ export function withUpgradeRange(
     }),
   }
 }
+
+/** An Upgrade draft's rank range end, or null for any other draft or one without a rank range. */
+export const upgradeRangeEnd = (
+  draft: GoalTargetDraft | null
+): number | null =>
+  draft?.kind === "Upgrade" ? (draft.rankRange?.end ?? null) : null

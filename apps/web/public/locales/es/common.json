@@ -1996,7 +1996,8 @@
           "label": "Cuenta para",
           "hint": "Sus materiales cuentan para estos objetivos en lugar de farmearse aparte.",
           "option": "{{type}} → {{target}}",
-          "empty": "No hay un objetivo en curso de esta unidad para el que pueda contar."
+          "empty": "No hay un objetivo en curso de esta unidad para el que pueda contar.",
+          "reachesTo": "Las cantidades incluyen las mejoras hasta {{target}}, donde termina un objetivo para el que cuenta."
         }
       },
       "previewTitle": "Recursos necesarios",

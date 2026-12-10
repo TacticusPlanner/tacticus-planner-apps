@@ -18,6 +18,7 @@ import {
   characterRelevantUpgradeQuantities,
   computeMissingUpgrades,
   computeUpgradeGoalNeed,
+  linkedRankEndBeyond,
   mowRelevantUpgradeQuantities,
 } from "./goal-spec-builder"
 import { emptyAcquisitionPlan } from "./acquisition-plan"
@@ -610,6 +611,64 @@ describe("characterRelevantUpgradeQuantities", () => {
         upgradesById
       ).size
     ).toBe(6)
+  })
+})
+
+const rankEnd = (
+  end: number,
+  endAppliedUpgrades = 0,
+  endPointFive = false
+) => ({
+  end,
+  endAppliedUpgrades,
+  endPointFive,
+})
+
+describe("linked Rank goal ending partway", () => {
+  it("reaches past a whole-rank end to a linked goal ending partway through the next rank", () => {
+    // Stone1 -> Stone2 (index 1), linked Rank goal to Stone2 (3/6).
+    const reach = linkedRankEndBeyond("Stone2", [rankEnd(1, 3)])
+    expect(reach).toEqual(rankEnd(1, 3))
+    const quantities = characterRelevantUpgradeQuantities(
+      character,
+      "Stone1",
+      "Stone2",
+      noCraftedUpgrades,
+      reach
+    )
+    // Stone1's six, plus Stone2's first three slots in book order (h1, d3, a3).
+    expect(quantities.get(upgradeId("h1"))).toBe(2)
+    expect(quantities.get(upgradeId("d3"))).toBe(1)
+    expect(quantities.get(upgradeId("a3"))).toBe(1)
+    expect(quantities.has(upgradeId("h3"))).toBe(false)
+  })
+
+  it("reads a point-five end as its top row", () => {
+    const reach = linkedRankEndBeyond("Stone2", [rankEnd(1, 0, true)])
+    expect(reach).not.toBeNull()
+    expect(
+      characterRelevantUpgradeQuantities(
+        character,
+        "Stone1",
+        "Stone2",
+        noCraftedUpgrades,
+        reach
+      ).get(upgradeId("a3"))
+    ).toBe(1)
+  })
+
+  it("picks the furthest linked end", () => {
+    expect(
+      linkedRankEndBeyond("Stone2", [rankEnd(1, 2), rankEnd(1, 4), rankEnd(0)])
+    ).toEqual(rankEnd(1, 4))
+  })
+
+  it("keeps the range's own end when no linked goal reaches past it", () => {
+    expect(linkedRankEndBeyond("Stone2", [rankEnd(1), rankEnd(0, 3)])).toBe(
+      null
+    )
+    expect(linkedRankEndBeyond("Stone3", [rankEnd(1, 5)])).toBe(null)
+    expect(linkedRankEndBeyond("Stone2", [])).toBe(null)
   })
 })
 
