@@ -8,7 +8,7 @@ Gives every page of the web app the same header and toolbar, so a page's title, 
 
 ### Requirement: Every page has one page header
 
-The app shell SHALL render the page header above every page: the page's title (its `<h1>`), the help action ("Tour this page") right after it, a one-line description under the title row, then a divider. A page that has settings SHALL show one "Settings" button at the right end of the title row; the page supplies it, and a page without settings shows nothing there. On desktop (at least 768px) the Settings button SHALL show the settings icon and the label "Settings". On mobile (below 768px) it SHALL be an icon button in the mobile header, next to the icon-only tour button, with the accessible name "Settings".
+The app shell SHALL render the page header above every page: the page's title (its `<h1>`), its one-line description, the help action ("Tour this page"), then a divider. On desktop (at least 768px) the header SHALL be one slim row, 48px tall: the title, then the description right after it in muted text (cut short with an ellipsis when the row runs out of room), then at the right end the help action as an icon button named "Tour this page" by its tooltip and accessible name. A page that has settings SHALL show one "Settings" button at the right end of the title row, after the help action; the page supplies it, and a page without settings shows nothing there. On desktop (at least 768px) the Settings button SHALL show the settings icon and the label "Settings". On mobile (below 768px) it SHALL be an icon button in the mobile header, next to the icon-only tour button, with the accessible name "Settings".
 
 Every page in the navigation SHALL register its own page tour, so the header's "Tour this page" action is present on it. A tour step whose target may be absent (an empty list, a loading report, a control only a guild Leader or Co-Leader sees) SHALL be skipped when its target is not on the page.
 
@@ -16,7 +16,7 @@ Every page in the navigation SHALL register its own page tour, so the header's "
 
 - **GIVEN** a page that has settings, at 1440px
 - **WHEN** it renders
-- **THEN** the header shows the title, the tour action, and at the right end of the same row a "Settings" button with its icon, with the description on the line below
+- **THEN** the header is one row: the title, the description right after it, and at the right end the tour icon button and a "Settings" button with its icon
 
 #### Scenario: Mobile header with settings
 

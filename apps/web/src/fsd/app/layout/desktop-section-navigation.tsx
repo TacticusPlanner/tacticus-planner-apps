@@ -102,9 +102,9 @@ export function DesktopSectionNavigation({
         className="flex h-full w-52 flex-col overflow-y-auto border-r bg-section-menu"
         data-testid={expanded ? "desktop-section-navigation" : undefined}
       >
-        {/* Same top offset as the page header (pt-4) so the section name and the page title share a
+        {/* As tall as the page header's row (h-12) so the section name and the page title share a
           vertical center; the whole row is the collapse button, with its icon at the right. */}
-        <div className="px-2 pt-4 pb-1">
+        <div className="flex h-12 shrink-0 items-center px-2">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button

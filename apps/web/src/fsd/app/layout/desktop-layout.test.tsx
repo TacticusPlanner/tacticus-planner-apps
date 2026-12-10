@@ -322,7 +322,7 @@ describe("DesktopShell", () => {
     expect(screen.getByText("Machines of War description")).toBeInTheDocument()
   })
 
-  it("shows the 'Section >' breadcrumb and reopen button in the page header while the menu is collapsed", () => {
+  it("shows the 'Section /' path and reopen button in the page header while the menu is collapsed", () => {
     render(
       <MemoryRouter initialEntries={["/library/machines-of-war"]}>
         <TooltipProvider>
@@ -342,7 +342,7 @@ describe("DesktopShell", () => {
 
     const breadcrumb = screen.getByTestId("section-header-breadcrumb")
     expect(breadcrumb).toHaveTextContent("Lookup")
-    expect(breadcrumb).toHaveTextContent("\u203a")
+    expect(breadcrumb).toHaveTextContent("/")
     expect(screen.getByTestId("section-header-title")).toHaveTextContent(
       "library:collections.machinesOfWar.label"
     )

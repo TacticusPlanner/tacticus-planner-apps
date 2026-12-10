@@ -39,9 +39,13 @@ Run it after changing a page's controls (instructions at the top of the spec).
 
 ## 1. Page header
 
-- Order: title (`text-2xl`), help action ("Tour this page"), one-line
-  description (`text-sm text-muted-foreground`), then the divider. Every page
-  has the divider.
+- Desktop: one slim row (`h-12`, 48px): title (`text-xl`), the one-line
+  description right after it (`text-sm text-muted-foreground`, truncated),
+  then at the right end the help action ("Tour this page", an icon button named
+  by its tooltip) and Settings; then the divider. Every page has the divider.
+  With the section menu hidden, the row starts with the reopen button and the
+  "{Section} ⌄ /" path. Phones keep their own header (title, description
+  beneath).
 - Page settings: one labelled "Settings" button at the right end of the header
   row. Never a bare gear beside the title, never inside section tabs, never in
   the middle of the toolbar. The one icon-only exception is the phone header,

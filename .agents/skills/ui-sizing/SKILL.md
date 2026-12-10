@@ -21,7 +21,7 @@ screen width.
 
 | Role                                         | Touch                      | Mouse                        | Class                            |
 | -------------------------------------------- | -------------------------- | ---------------------------- | -------------------------------- |
-| Page title                                   | 24px                       | 24px                         | `text-2xl`                       |
+| Page title (app header, phone and desktop)   | 20px                       | 20px                         | `text-xl`                        |
 | Section / card title                         | 18px                       | 18px                         | `text-lg`                        |
 | Reading text, inputs                         | 16px                       | 14px                         | `text-base pointer-fine:text-sm` |
 | Default UI text (labels, table cells)        | 14px                       | 14px                         | `text-sm`                        |

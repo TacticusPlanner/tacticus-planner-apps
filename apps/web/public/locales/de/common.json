@@ -315,7 +315,7 @@
     "primaryNavigation": "Hauptnavigation",
     "sectionNavigation": "Seiten von {{section}}",
     "collapseSection": "Menü „{{section}}“ ausblenden",
-    "collapseSectionDescription": "Solange das Menü ausgeblendet ist, listet der Bereichsname über dem Seitentitel seine Seiten.",
+    "collapseSectionDescription": "Solange das Menü ausgeblendet ist, listet der Bereichsname vor dem Seitentitel seine Seiten.",
     "expandSection": "Menü „{{section}}“ einblenden",
     "quickActions": {
       "heading": "Schnellaktionen",
