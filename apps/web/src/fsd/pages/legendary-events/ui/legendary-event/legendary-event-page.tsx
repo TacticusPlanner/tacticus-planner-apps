@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useDeferredValue, useMemo, useState } from "react"
 import { Navigate, useParams } from "react-router"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
@@ -172,6 +172,10 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
         : plan.query,
     [plan.query, accountPaid]
   )
+  // A mark tap changes the plan's annotations: the token plans (Next token, Run status, What if)
+  // re-plan the event in a deferred render, after the tapped cell has painted (feedback Dec 10:
+  // input delay in the phone Edit marks sheet).
+  const tokenPlanQuery = useDeferredValue(paidPlanQuery)
   const annotations = useAnnotations(eventId)
   const teamEditor = useTeamEditorLauncher()
   const marksByLane = useMemo(
@@ -302,8 +306,8 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     watchAds: watchesDailyAds(accountSettings),
     plan: {
       enabled: plan.enabled,
-      status: paidPlanQuery.status,
-      data: paidPlanQuery.data,
+      status: tokenPlanQuery.status,
+      data: tokenPlanQuery.data,
     },
     resolution: runs.resolution,
     eventUnit: runs.ownedEventUnit,
@@ -323,7 +327,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
   })
   const potentials = useLanePotentials(eventData, units, progressGrid, {
     clearEstimates,
-    plan: plan.query.data,
+    plan: tokenPlanQuery.data,
     run: runs.run,
   })
 

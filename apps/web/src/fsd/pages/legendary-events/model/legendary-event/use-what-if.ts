@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useDeferredValue, useMemo, useState } from "react"
 
 import type { LegendaryEventProgress } from "@/entities/legendary-event"
 import {
@@ -49,9 +49,12 @@ export function useWhatIf({
   const { event, progress } = tokenPlan
   const synced: LegendaryEventProgress | undefined =
     typeof progress === "object" ? progress : undefined
+  // The ticks show at once; the re-plan behind the result follows in a deferred render, so a tap
+  // paints before the event is planned again (feedback Dec 10: input delay on phones).
+  const plannedCells = useDeferredValue(cells)
   const outcome = useMemo(
-    () => (event ? applyWhatIf(event, synced, cells) : null),
-    [event, synced, cells]
+    () => (event ? applyWhatIf(event, synced, plannedCells) : null),
+    [event, synced, plannedCells]
   )
   const view = useTokenPlan({
     ...tokenPlan,

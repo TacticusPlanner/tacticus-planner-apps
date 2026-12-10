@@ -188,6 +188,25 @@ describe("ProgressSection what-if on a phone (feedback Dec 10)", () => {
     ).toHaveTextContent("No battle ticked yet")
   })
 
+  it("switches between all three lanes when the page shows one, opening on the page's lane", async () => {
+    const user = userEvent.setup()
+    renderWhatIf({}, { layout: "rows", laneIds: ["beta"] })
+    const dialog = await open(user)
+    const switcher = within(dialog).getByTestId("progress-sheet-lanes")
+    expect(
+      within(switcher)
+        .getAllByRole("radio")
+        .map((item) => item.textContent)
+    ).toEqual(["Alpha", "Beta", "Gamma"])
+    expect(within(switcher).getByRole("radio", { name: "Beta" })).toBeChecked()
+    await user.click(within(switcher).getByRole("radio", { name: "Alpha" }))
+    expect(
+      within(dialog)
+        .getAllByTestId("progress-lane")
+        .map((lane) => lane.dataset.lane)
+    ).toEqual(["alpha"])
+  })
+
   it("ticks a whole battle from its number, defeat-all first", async () => {
     const user = userEvent.setup()
     const model = renderWhatIf({}, { layout: "rows" })
