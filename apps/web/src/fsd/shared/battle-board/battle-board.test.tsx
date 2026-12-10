@@ -10,6 +10,7 @@ import { required } from "../lib"
 import { BattleBoard, BattleBoardLegend } from "./battle-board"
 import { BattleBoardHexDetails } from "./hex-details"
 import { BattleBoardHexOverlay } from "./hex-overlay"
+import { HexHighGroundBadge, HexTerrainBadge } from "./hex-terrain-badge"
 import type { PickedHex } from "./hex-overlay"
 
 const board = required(
@@ -79,6 +80,20 @@ describe("BattleBoard", () => {
     const popover = await screen.findByTestId("battle-board-hex-popover")
     const details = within(popover).getByRole("region", { name: "Hex details" })
     expect(details).toHaveTextContent("Enemy slot 1")
+    // Titled with the terrain's name next to the game's badge for it.
+    const terrain = required(
+      board.tiles.find(
+        (tile) =>
+          tile.column === firstDefender.column && tile.row === firstDefender.row
+      ),
+      "Calgar's tile"
+    ).terrain
+    expect(terrain).toBe("Grass")
+    const heading = within(popover).getByTestId("battle-board-hex-title")
+    expect(heading).toHaveTextContent("Normal Terrain")
+    expect(
+      within(heading).getByTestId("battle-board-terrain-glyph")
+    ).toHaveAttribute("src", "/game_catalog/datamines/fonts/tile_normal.webp")
     const card = within(popover).getByText("Calgar's card")
     // The terrain comes first, the unit after it.
     expect(
@@ -153,9 +168,24 @@ describe("BattleBoardHexDetails", () => {
     expect(details).toHaveTextContent("50% more Damage while on Razor Wire")
     expect(details).toHaveTextContent("1 level above the ground")
     expect(details).toHaveTextContent("High Ground")
+    render(
+      <>
+        <HexTerrainBadge board={raised} cell={{ column: 3, row: 4 }} />
+        <HexHighGroundBadge board={raised} cell={{ column: 3, row: 4 }} />
+        <HexHighGroundBadge board={raised} cell={{ column: 0, row: 0 }} />
+      </>
+    )
+    expect(screen.getByTestId("battle-board-terrain-glyph")).toHaveAttribute(
+      "src",
+      "/game_catalog/datamines/fonts/tile_barbwire.webp"
+    )
+    // Only the raised hex carries the High Ground badge.
     expect(
-      within(details).getByTestId("battle-board-terrain-glyph")
-    ).toHaveAttribute("src", "/game_catalog/datamines/fonts/tile_barbwire.webp")
+      screen.getByTestId("battle-board-high-ground-badge")
+    ).toHaveAttribute(
+      "src",
+      "/game_catalog/datamines/fonts/tile_elevation.webp"
+    )
   })
 
   it("leaves out plain Normal Terrain's description when a unit stands on the hex", () => {

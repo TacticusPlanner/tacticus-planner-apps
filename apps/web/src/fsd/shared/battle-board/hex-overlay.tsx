@@ -13,6 +13,7 @@ import { DetailsSheet } from "../ui"
 
 import type { BattleBoardGrid, BoardCell } from "./board-geometry"
 import { BattleBoardHexDetails } from "./hex-details"
+import { HexHighGroundBadge, HexTerrainBadge } from "./hex-terrain-badge"
 import { useHexTerrainName } from "./hex-terrain-name"
 
 /** A hex picked on a `BattleBoard`: its cell and its button (where focus returns once it closes). */
@@ -44,7 +45,7 @@ function hexAnchor(element: SVGElement) {
 /**
  * The details of a hex picked on `board`, the same in every place a board is shown: a popover
  * beside the board on desktop, a content-height details sheet on mobile, titled with the hex's
- * terrain. The terrain comes first (`BattleBoardHexDetails`), then `unit` (the details of who
+ * terrain between its badge and (on a raised hex) the High Ground badge, like the game's hex info. The terrain comes first (`BattleBoardHexDetails`), then `unit` (the details of who
  * stands on the hex, if anyone). Closing it returns focus to the hex.
  */
 export function BattleBoardHexOverlay({
@@ -74,6 +75,16 @@ export function BattleBoardHexOverlay({
   if (!board) return null
   const open = picked !== null
   const title = picked ? terrainName(board, picked.cell) : ""
+  const heading = picked ? (
+    <span
+      className="flex items-center gap-3"
+      data-testid="battle-board-hex-title"
+    >
+      <HexTerrainBadge board={board} cell={picked.cell} />
+      <span className="min-w-0">{title}</span>
+      <HexHighGroundBadge board={board} cell={picked.cell} />
+    </span>
+  ) : null
   const onOpenChange = (next: boolean) => {
     if (!next) onClose()
   }
@@ -103,7 +114,7 @@ export function BattleBoardHexOverlay({
         onOpenChange={onOpenChange}
         open={open}
         testId="battle-board-hex-sheet"
-        title={title}
+        title={heading}
       >
         {body}
       </DetailsSheet>
@@ -134,7 +145,7 @@ export function BattleBoardHexOverlay({
         side="right"
         sideOffset={12}
       >
-        <PopoverTitle>{title}</PopoverTitle>
+        <PopoverTitle>{heading}</PopoverTitle>
         {body}
       </PopoverContent>
     </Popover>
