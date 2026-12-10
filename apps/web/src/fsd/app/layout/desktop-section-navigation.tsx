@@ -61,7 +61,7 @@ export function DesktopSectionNavigation({
                 "flex items-center rounded-md px-3 py-2 text-sm transition-colors",
                 isActive
                   ? "bg-accent font-medium text-accent-foreground shadow-[inset_3px_0_0_0_var(--accent-foreground)]"
-                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                  : "text-muted-foreground hover:bg-accent/25 hover:text-foreground"
               )}
               to={child.path}
             >
