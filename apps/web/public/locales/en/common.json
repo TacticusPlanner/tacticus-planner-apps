@@ -1023,6 +1023,14 @@
       "getKey": "Get a key at api.tacticusgame.com"
     },
     "settings": {
+      "confirmWithKey": {
+        "title": "Confirm yourself with a Guild API key",
+        "description": "You're a Leader or Co-Leader in Tacticus, but Planner hasn't confirmed your account yet. A working Guild API key for your guild confirms you. Planner only checks this key: the guild keeps its saved key.",
+        "label": "Guild API key",
+        "confirm": "Confirm me",
+        "confirming": "Confirming…",
+        "rejected": "A leader rejected your claim, so a key can't confirm you. Ask a confirmed Leader or Co-Leader to confirm you in Guild › Settings › General › Players."
+      },
       "apiKey": {
         "title": "Guild API key",
         "description": "Planner uses this key to sync your guild's members and raid data. Replace it if you regenerated or revoked the key on api.tacticusgame.com, or if Planner says Tacticus rejected it.",
@@ -1220,7 +1228,8 @@
     "claim": {
       "pending": "A leader hasn't confirmed your Planner account yet.",
       "askLeaders": "Ask {{names}} to confirm you in Guild › Settings › General › Players.",
-      "noConfirmedLeader": "No Leader or Co-Leader is confirmed in Planner yet. Storing a working Guild API key in Settings › General confirms you.",
+      "orConfirmWithKey": "Or confirm yourself with a working Guild API key in Settings › General.",
+      "noConfirmedLeader": "No Leader or Co-Leader is confirmed in Planner yet. Confirm yourself with a working Guild API key in Settings › General.",
       "openSettings": "Open Settings",
       "noConfirmedLeaderMember": "No Leader or Co-Leader is confirmed in Planner yet. The first one is confirmed when they store a working Guild API key, and can then confirm you.",
       "pendingMember": "Once a leader gives you your Tacticus name, syncing your player data confirms you automatically.",

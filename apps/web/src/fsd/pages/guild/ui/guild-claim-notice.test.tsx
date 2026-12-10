@@ -93,6 +93,12 @@ describe("GuildClaimNotice", () => {
       expect(notice).toHaveTextContent('guild.claim.askLeaders {"names":"Bob"}')
       expect(notice).not.toHaveTextContent("guild.claim.pendingMember")
       expect(notice).not.toHaveTextContent("guild.claim.noConfirmedLeader")
+      expect(
+        screen.getByTestId("guild-claim-confirm-with-key")
+      ).toHaveTextContent("guild.claim.orConfirmWithKey")
+      expect(
+        screen.getByRole("link", { name: "guild.claim.openSettings" })
+      ).toHaveAttribute("href", "/guild/settings/general")
     }
   )
 
@@ -117,6 +123,7 @@ describe("GuildClaimNotice", () => {
     const notice = screen.getByTestId("guild-claim-pending")
     expect(notice).toHaveTextContent("guild.claim.noConfirmedLeaderMember")
     expect(notice).toHaveTextContent("guild.claim.pendingMember")
+    expect(screen.queryByTestId("guild-claim-confirm-with-key")).toBeNull()
   })
 
   it("tells a rejected caller which leaders to ask", () => {

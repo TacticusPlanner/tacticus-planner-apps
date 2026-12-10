@@ -1023,6 +1023,14 @@
       "getKey": "Obtén una clave en api.tacticusgame.com"
     },
     "settings": {
+      "confirmWithKey": {
+        "title": "Confírmate con una clave de API del gremio",
+        "description": "Eres Líder o Colíder en Tacticus, pero Planner aún no ha confirmado tu cuenta. Una clave de API válida de tu gremio te confirma. Planner solo comprueba esta clave: el gremio conserva su clave guardada.",
+        "label": "Clave de API del gremio",
+        "confirm": "Confirmarme",
+        "confirming": "Confirmando…",
+        "rejected": "Un líder rechazó tu reclamación, así que una clave no puede confirmarte. Pide a un Líder o Colíder confirmado que te confirme en Gremio › Ajustes › General › Jugadores."
+      },
       "apiKey": {
         "title": "Clave de API del gremio",
         "description": "Planner usa esta clave para sincronizar los miembros y los datos de asalto de tu gremio. Reemplázala si regeneraste o revocaste la clave en api.tacticusgame.com, o si Planner indica que Tacticus la rechazó.",
@@ -1220,7 +1228,8 @@
     "claim": {
       "pending": "Un líder aún no ha confirmado tu cuenta de Planner.",
       "askLeaders": "Pide a {{names}} que te confirme en Gremio › Ajustes › General › Jugadores.",
-      "noConfirmedLeader": "Aún no hay ningún Líder ni Colíder confirmado en Planner. Guardar una clave de API del gremio válida en Ajustes › General te confirma.",
+      "orConfirmWithKey": "O confírmate con una clave de API del gremio válida en Ajustes › General.",
+      "noConfirmedLeader": "Aún no hay ningún Líder ni Colíder confirmado en Planner. Confírmate con una clave de API del gremio válida en Ajustes › General.",
       "openSettings": "Abrir Ajustes",
       "noConfirmedLeaderMember": "Aún no hay ningún Líder ni Colíder confirmado en Planner. El primero queda confirmado al guardar una clave de API del gremio válida y después puede confirmarte.",
       "pendingMember": "Cuando un líder te asigne tu nombre en Tacticus, sincronizar tus datos de jugador te confirmará automáticamente.",
