@@ -32,3 +32,8 @@ export const appEnvironment: AppEnvironment = getAppEnvironment()
 
 // The UI Kit showcase page is a dev/QA aid — available locally and on staging, hidden in production.
 export const isUiKitEnabled = getAppEnvironment() !== "production"
+
+// Phone navigation V2 (page picker header, 5-slot bottom bar) ships behind a build-time flag that
+// only .env.staging sets, so reviewers can try it on staging before it replaces today's phone nav.
+export const isMobileNavV2Enabled =
+  import.meta.env.VITE_MOBILE_NAV_V2 === "true"

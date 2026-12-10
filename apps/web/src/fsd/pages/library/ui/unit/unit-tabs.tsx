@@ -53,6 +53,8 @@ export function UnitTabs<Tab extends string>({
           : "gap-6",
         className
       )}
+      // The unit page's own views: the phone header drops its section tab row (one tab row).
+      data-page-tabs=""
       data-testid="unit-tabs"
     >
       {tabs.map((tab, index) => {

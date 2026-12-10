@@ -10,10 +10,14 @@ import { cn } from "@workspace/ui/lib/utils"
  */
 export function PageTabsList({
   className,
+  pageLevel = false,
   scrollRef,
   scrollTestId,
   ...props
 }: Omit<ComponentProps<typeof TabsList>, "variant"> & {
+  /** The page's own top-level views (not tabs inside a card, region or dialog). Marks the strip so
+   *  the phone header drops its section tab row, and a page never shows two tab rows. */
+  pageLevel?: boolean
   /** On the scroll box, to keep the selected tab in view. */
   scrollRef?: Ref<HTMLDivElement>
   scrollTestId?: string
@@ -24,6 +28,7 @@ export function PageTabsList({
     // stray vertical scrollbar on a sub-pixel overflow.
     <div
       className="min-w-0 overflow-x-auto overflow-y-hidden pt-1 pb-1.5"
+      data-page-tabs={pageLevel ? "" : undefined}
       data-slot="page-tabs-scroll"
       data-testid={scrollTestId}
       ref={scrollRef}

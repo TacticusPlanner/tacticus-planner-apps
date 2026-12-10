@@ -51,6 +51,7 @@ export function GuildSettingsRoute() {
         value={active}
       >
         <PageTabsList
+          pageLevel
           aria-label={t("guild.settingsTabs.label")}
           data-testid="guild-settings-tabs"
         >

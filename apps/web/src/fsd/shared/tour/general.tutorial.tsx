@@ -2,6 +2,8 @@ import { useCallback, useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import type { Step } from "react-joyride"
 
+import { isMobileNavV2Enabled } from "@/shared/config"
+
 const ACCOUNT_MENU_TARGET_SELECTOR =
   '[data-testid="auth-account-drawer"], [data-testid="mobile-guest-settings-content"]'
 
@@ -182,8 +184,16 @@ export function useMobileTutorialSteps(
       {
         target: '[data-testid="mobile-header"]',
         placement: "bottom",
-        title: t("tour.steps.mobileHeader.title"),
-        content: t("tour.steps.mobileHeader.content"),
+        title: t(
+          isMobileNavV2Enabled
+            ? "tour.steps.mobileHeaderV2.title"
+            : "tour.steps.mobileHeader.title"
+        ),
+        content: t(
+          isMobileNavV2Enabled
+            ? "tour.steps.mobileHeaderV2.content"
+            : "tour.steps.mobileHeader.content"
+        ),
       },
       {
         target: ACCOUNT_MENU_TARGET_SELECTOR,
@@ -210,8 +220,16 @@ export function useMobileTutorialSteps(
       {
         target: '[data-testid="primary-nav"]',
         placement: "top",
-        title: t("tour.steps.bottomNavigationGroup.title"),
-        content: t("tour.steps.bottomNavigationGroup.content"),
+        title: t(
+          isMobileNavV2Enabled
+            ? "tour.steps.bottomNavigationGroupV2.title"
+            : "tour.steps.bottomNavigationGroup.title"
+        ),
+        content: t(
+          isMobileNavV2Enabled
+            ? "tour.steps.bottomNavigationGroupV2.content"
+            : "tour.steps.bottomNavigationGroup.content"
+        ),
       },
     ],
     [t, openMenu, closeMenu]

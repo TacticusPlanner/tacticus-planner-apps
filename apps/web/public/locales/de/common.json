@@ -310,10 +310,14 @@
     "search": "Seiten und Aktionen durchsuchen",
     "sync": "Sync",
     "syncCooldown": "{{minutes}} Min.",
+    "barLegendaryEvents": "LE",
+    "barSync": "Sync",
+    "barDailies": "Tägliches",
     "syncWithTacticus": "Mit Tacticus synchronisieren",
     "skipToContent": "Zum Inhalt springen",
     "primaryNavigation": "Hauptnavigation",
     "sectionNavigation": "Seiten von {{section}}",
+    "pagePickerHint": "Wähle eine andere Seite in {{section}}.",
     "collapseSection": "Menü „{{section}}“ ausblenden",
     "collapseSectionDescription": "Solange das Menü ausgeblendet ist, listet der Bereichsname über dem Seitentitel seine Seiten.",
     "expandSection": "Menü „{{section}}“ einblenden",
@@ -2710,9 +2714,17 @@
         "title": "Deine Hauptleiste",
         "content": "Wechsle Bereiche, füge ein Ziel hinzu oder synchronisiere von hier. Öffne das Menü, um Seiten und Schnellaktionen zu durchsuchen und Mein Spiel und Legendäre Events zu erreichen."
       },
+      "bottomNavigationGroupV2": {
+        "title": "Deine Hauptleiste",
+        "content": "Wechsle zu Startseite, Legendären Events, Plan oder Tägliches, oder synchronisiere mit Tacticus über die mittlere Schaltfläche."
+      },
       "mobileHeader": {
         "title": "Seitenkopf",
         "content": "Zeigt, wo du dich befindest. Dein Kontomenü — Design, Sprache und diese Tour — findest du rechts."
+      },
+      "mobileHeaderV2": {
+        "title": "Seitenkopf",
+        "content": "Die Schaltfläche ☰ öffnet das Menü, um Seiten und Schnellaktionen zu durchsuchen. Tippe auf den Seitennamen, um zu einer anderen Seite dieses Bereichs zu wechseln. Dein Kontomenü mit Design, Sprache und dieser Tour findest du rechts."
       },
       "accountMenu": {
         "title": "Konto und Einstellungen",

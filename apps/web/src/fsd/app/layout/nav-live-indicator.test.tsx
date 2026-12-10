@@ -61,6 +61,7 @@ vi.mock("@/shared/config", () => ({
   appEnvironment: "production",
   BUY_ME_A_COFFEE_URL: "https://coffee.example",
   DISCORD_INVITE_URL: "https://discord.example",
+  isMobileNavV2Enabled: false,
   isUiKitEnabled: true,
 }))
 vi.mock("@azure/msal-react", () => ({

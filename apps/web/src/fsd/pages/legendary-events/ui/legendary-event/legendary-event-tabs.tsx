@@ -106,6 +106,7 @@ export function LegendaryEventTabs({
         value={shownTab}
       >
         <PageTabsList
+          pageLevel
           aria-label={t("tabs.label")}
           data-testid="legendary-event-tab-list"
           scrollRef={scroller}

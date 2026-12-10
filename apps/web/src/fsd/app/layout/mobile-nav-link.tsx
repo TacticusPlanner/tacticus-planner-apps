@@ -1,4 +1,5 @@
 import { Link } from "react-router"
+import type { LucideIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -12,10 +13,18 @@ import { NavLiveDot } from "./nav-live-dot"
 import type { NavItem } from "./nav-items"
 
 export function MobileNavLink({
+  icon,
   item,
+  label,
+  onTap,
   pathname,
 }: {
+  /** Replaces the section's own glyph (the V2 bar's Trophy for Legendary Events). */
+  icon?: LucideIcon
   item: NavItem
+  /** Replaces the section's name with a shorter bar label. */
+  label?: string
+  onTap?: () => void
   pathname: string
 }) {
   // Also declares the `dailies` namespace: Dailies' child labels/descriptions live there instead
@@ -23,6 +32,7 @@ export function MobileNavLink({
   const { t } = useTranslation(["common", "dailies", "library", "gameUi"])
   const isCurrent = pathname === item.path
   const isActive = matchesNavPath(pathname, item.path)
+  const Icon = icon ?? item.icon
 
   return (
     <Link
@@ -35,15 +45,16 @@ export function MobileNavLink({
           : "text-muted-foreground hover:text-foreground"
       )}
       data-testid={`mobile-nav-${item.path.slice(1)}`}
+      onClick={onTap}
       to={item.path}
     >
       <MobileNavIcon>
         <span className="relative flex">
-          <item.icon className="size-icon" />
+          <Icon className="size-icon" />
           <NavLiveDot corner item={item} />
         </span>
       </MobileNavIcon>
-      <MobileNavLabel>{t(item.labelKey)}</MobileNavLabel>
+      <MobileNavLabel>{label ?? t(item.labelKey)}</MobileNavLabel>
     </Link>
   )
 }

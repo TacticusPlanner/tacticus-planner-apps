@@ -67,9 +67,14 @@ vi.mock("@/shared/auth", () => ({
 
 // Mirrors desktop-layout.test.tsx's reasoning: nav-items.ts reads `isUiKitEnabled` from the real
 // `@/shared/config` module, which also calls `initReactI18next` at import time.
+// The phone navigation V2 flag is a build-time constant; the getter lets a test turn it on.
+const navFlags = vi.hoisted(() => ({ v2: false }))
 vi.mock("@/shared/config", () => ({
   appEnvironment: "production",
   isUiKitEnabled: true,
+  get isMobileNavV2Enabled() {
+    return navFlags.v2
+  },
 }))
 
 vi.mock("../providers/auth-control", () => ({ AuthControl: () => null }))
@@ -635,6 +640,7 @@ describe("MobileBottomNav quick actions in Menu search", () => {
     fireEvent.click(chip)
 
     expect(analytics.captureEvent.mock.calls).toEqual([
+      [{ type: "mobile_nav_tapped", target: "menu", navVersion: "v1" }],
       [
         {
           type: "navigation_search_opened",
@@ -927,5 +933,197 @@ describe("MobileShell landmarks and focus", () => {
     expect(
       screen.getByRole("status", { name: "common.loading" })
     ).toBeInTheDocument()
+  })
+})
+
+describe("Phone navigation taps (spec: product-analytics)", () => {
+  it("reports a bottom bar section tap with today's navigation", () => {
+    analytics.captureEvent.mockClear()
+    renderShell(vi.fn(), true)
+
+    fireEvent.click(screen.getByTestId("mobile-nav-dailies"))
+
+    expect(analytics.captureEvent).toHaveBeenCalledWith({
+      type: "mobile_nav_tapped",
+      target: "dailies",
+      navVersion: "v1",
+    })
+  })
+
+  it("reports Create goal and Sync taps with today's navigation", () => {
+    analytics.captureEvent.mockClear()
+    renderShell(vi.fn(), true)
+
+    fireEvent.click(screen.getByTestId("mobile-create-goal-button"))
+    fireEvent.click(screen.getByTestId("mobile-sync-button"))
+
+    expect(analytics.captureEvent.mock.calls).toEqual([
+      [{ type: "mobile_nav_tapped", target: "createGoal", navVersion: "v1" }],
+      [{ type: "mobile_nav_tapped", target: "sync", navVersion: "v1" }],
+    ])
+  })
+})
+
+describe("Phone navigation V2 (VITE_MOBILE_NAV_V2)", () => {
+  beforeEach(() => {
+    navFlags.v2 = true
+    analytics.captureEvent.mockClear()
+    return () => {
+      navFlags.v2 = false
+    }
+  })
+
+  function renderV2(
+    isAuthenticated: boolean,
+    initialEntry: string,
+    sectionPath: string | undefined,
+    pageTitle: string
+  ) {
+    const section = navItems.find((item) => item.path === sectionPath)
+    return render(
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <Routes>
+          <Route
+            element={
+              <MobileShell
+                activeSection={section}
+                isAuthenticated={isAuthenticated}
+                onCreateGoal={vi.fn()}
+                pageDescription="Page description"
+                pageTitle={pageTitle}
+                quickActions={noQuickActions}
+                sectionTitle={section ? `${section.labelKey}` : undefined}
+                visibleItems={filterVisibleNavItems(navItems, isAuthenticated)}
+              />
+            }
+          >
+            <Route element={<p>Page body</p>} path="*" />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+      { wrapper: TooltipProvider }
+    )
+  }
+
+  it("bars Home, LE, Sync, Plan and Dailies, with no Create goal or Menu slot", () => {
+    renderV2(true, "/home", "/home", "Home")
+
+    const nav = screen.getByTestId("primary-nav")
+    expect(
+      Array.from(nav.children).map((item) => item.textContent.trim())
+    ).toEqual([
+      "nav.home",
+      "nav.barLegendaryEvents",
+      "nav.barSync",
+      "nav.goals",
+      "nav.barDailies",
+    ])
+    expect(
+      screen.queryByTestId("mobile-create-goal-button")
+    ).not.toBeInTheDocument()
+    expect(within(nav).queryByTestId("mobile-menu-trigger")).toBeNull()
+  })
+
+  it("bars Library, Sign up and My Game for a guest", () => {
+    renderV2(false, "/library", "/library", "Library")
+
+    const nav = screen.getByTestId("primary-nav")
+    expect(
+      Array.from(nav.children).map((item) => item.textContent.trim())
+    ).toEqual(["library:section.label", "auth.signUp", "nav.myGame"])
+  })
+
+  it("opens the Menu from the header's menu button and reports the tap", () => {
+    renderV2(true, "/plan/goals", "/plan", "nav.goalsBoard")
+
+    const header = screen.getByTestId("mobile-header")
+    fireEvent.click(within(header).getByTestId("mobile-menu-trigger"))
+
+    expect(screen.getByTestId("mobile-menu")).toBeInTheDocument()
+    expect(analytics.captureEvent).toHaveBeenCalledWith({
+      type: "mobile_nav_tapped",
+      target: "menu",
+      navVersion: "v2",
+    })
+  })
+
+  it("shows Home's logo, title and badge, with no page picker", () => {
+    renderV2(true, "/home", "/home", "Home")
+
+    const header = screen.getByTestId("mobile-header")
+    expect(within(header).getByTestId("app-header-logo")).toBeInTheDocument()
+    expect(within(header).getByTestId("app-environment-badge")).toBeVisible()
+    expect(
+      within(header).getByRole("heading", { level: 1, name: "Home" })
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByTestId("mobile-page-picker-trigger")
+    ).not.toBeInTheDocument()
+  })
+
+  it("titles a section page with the section over the page name, without the logo or description", () => {
+    renderV2(true, "/plan/goals", "/plan", "Goals")
+
+    const header = screen.getByTestId("mobile-header")
+    expect(
+      within(header).getByTestId("mobile-header-section")
+    ).toHaveTextContent("nav.goals")
+    expect(
+      within(header).getByRole("heading", { level: 1, name: "Goals" })
+    ).toBeInTheDocument()
+    expect(within(header).queryByTestId("app-header-logo")).toBeNull()
+    expect(within(header).queryByText("Page description")).toBeNull()
+    // A page without its own tabs keeps the section tab row (CSS hides it on a page with tabs).
+    expect(within(header).getByTestId("section-tabs")).toBeInTheDocument()
+  })
+
+  it("keeps the logo on a section page for a guest", () => {
+    renderV2(false, "/library", "/library", "Library")
+
+    expect(
+      within(screen.getByTestId("mobile-header")).getByTestId("app-header-logo")
+    ).toBeInTheDocument()
+  })
+
+  it("lists the section's pages in groups from the title, marks the current one and goes to another", async () => {
+    const user = userEvent.setup()
+    renderV2(true, "/guild/members", "/guild", "Members")
+
+    await user.click(
+      screen.getByRole("button", { name: "nav.sectionNavigation" })
+    )
+    const sheet = await screen.findByTestId("mobile-page-picker")
+    expect(
+      within(sheet).getByRole("heading", { name: "guild.groups.guild" })
+    ).toBeInTheDocument()
+    expect(
+      within(sheet).getByRole("heading", { name: "guild.groups.guildRaid" })
+    ).toBeInTheDocument()
+    expect(
+      within(sheet).getByTestId("page-picker-/guild/members")
+    ).toHaveAttribute("aria-current", "page")
+    expect(analytics.captureEvent).toHaveBeenCalledWith({
+      type: "mobile_nav_tapped",
+      target: "pagePicker",
+      navVersion: "v2",
+    })
+
+    await user.click(within(sheet).getByTestId("page-picker-/guild/settings"))
+
+    await waitFor(() =>
+      expect(screen.queryByTestId("mobile-page-picker")).not.toBeInTheDocument()
+    )
+  })
+
+  it("reports the V2 bar's taps as v2", () => {
+    renderV2(true, "/home", "/home", "Home")
+
+    fireEvent.click(screen.getByTestId("mobile-nav-legendary-events"))
+
+    expect(analytics.captureEvent).toHaveBeenCalledWith({
+      type: "mobile_nav_tapped",
+      target: "legendaryEvents",
+      navVersion: "v2",
+    })
   })
 })

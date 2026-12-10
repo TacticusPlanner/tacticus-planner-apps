@@ -41,3 +41,30 @@ body:has([data-hides-mobile-nav]) [data-slot="mobile-section-tabs"],
 body:has([data-hides-mobile-nav]) [data-scroll-to-top] {
   display: none;
 }
+
+/* Phone navigation V2 (VITE_MOBILE_NAV_V2): a 4rem header row, plus the section tab row only on a
+   page without its own top-level tabs. A page marks its tab strip with `data-page-tabs`
+   (PageTabsList `pageLevel`, the unit page's tabs); the section's pages are then one tap away in
+   the header's page picker instead, so a page never stacks two tab rows. `--mobile-sticky-top` is
+   set again beside the height because `:root` resolved it against the old height. */
+body:has([data-mobile-nav-v2]) {
+  --mobile-header-height: calc(4rem + env(safe-area-inset-top, 0px));
+  --mobile-sticky-top: var(--mobile-header-height);
+}
+body:has([data-mobile-nav-v2] [data-slot="mobile-section-tabs"]) {
+  --mobile-header-height: calc(7.375rem + env(safe-area-inset-top, 0px));
+  --mobile-sticky-top: var(--mobile-header-height);
+}
+body:has([data-mobile-nav-v2]):has([data-page-tabs]) {
+  --mobile-header-height: calc(4rem + env(safe-area-inset-top, 0px));
+  --mobile-sticky-top: var(--mobile-header-height);
+}
+body:has([data-page-tabs])
+  [data-mobile-nav-v2]
+  [data-slot="mobile-section-tabs"] {
+  display: none;
+}
+/* The LE event page still lets the header scroll away (see the compact rule above). */
+body:has([data-mobile-nav-v2]):has([data-compact-mobile-header]) {
+  --mobile-sticky-top: 0px;
+}

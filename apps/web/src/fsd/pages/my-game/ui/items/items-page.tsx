@@ -56,7 +56,7 @@ export function ItemsPage() {
         }}
         value={tab}
       >
-        <PageTabsList aria-label={t("page.tabsLabel")}>
+        <PageTabsList pageLevel aria-label={t("page.tabsLabel")}>
           {ITEMS_TABS.map((value) => (
             <PageTabsTrigger
               data-testid={`items-tab-${value}`}
