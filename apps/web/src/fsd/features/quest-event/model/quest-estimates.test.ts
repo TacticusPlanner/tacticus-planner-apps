@@ -90,6 +90,7 @@ const team = (
 ): QuestTeam => ({
   members: members.map((member, index) => ({
     unitId: member.unitId,
+    roles: [],
     featured: index === 0,
     power: 0,
     atCap: member.atCap ?? true,
@@ -105,6 +106,7 @@ const team = (
   badges,
   breakers,
   powerUnavailable: false,
+  preferredRoles: [],
 })
 
 const psykerBattle = {

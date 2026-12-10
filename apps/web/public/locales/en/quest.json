@@ -235,7 +235,12 @@
     "optionsReset": "Reset to suggested",
     "optionsDone": "Done",
     "offObjective_one": "{{count}} unit breaks an objective",
-    "offObjective_other": "{{count}} units break an objective"
+    "offObjective_other": "{{count}} units break an objective",
+    "roles": {
+      "healer": "Healer",
+      "mechanic": "Mechanic",
+      "summoner": "Summoner"
+    }
   },
   "estimate": {
     "title": "Clear estimate",

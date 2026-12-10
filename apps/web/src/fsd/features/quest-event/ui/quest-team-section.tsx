@@ -13,6 +13,7 @@ import { numberFormat } from "@/shared/lib"
 import type { QuestTeam } from "../model/quest-team"
 import type { QuestTeamViewModel } from "../model/use-quest-plan"
 import { QuestAboveCapHint } from "./quest-above-cap-hint"
+import { QuestRoleIcons } from "./quest-role-icons"
 import { QuestTeamOptionsDialog } from "./quest-team-options-dialog"
 
 /** Every quest battle needs at least this many units deployed. */
@@ -31,7 +32,10 @@ export function QuestTeamSection({
   battleNumber = null,
   onOptionsOpen,
   estimate = null,
+  objectives = null,
 }: {
+  /** The battle's objective chips, shown in the "All options" dialog (feedback round 4). */
+  objectives?: ReactElement | null
   view: QuestTeamViewModel
   nameOf: (unitId: string) => string
   battleNumber?: number | null
@@ -63,6 +67,7 @@ export function QuestTeamSection({
         <TeamBody
           battleNumber={battleNumber}
           estimate={estimate}
+          objectives={objectives}
           nameOf={nameOf}
           onOptionsOpen={onOptionsOpen}
           team={view.team}
@@ -75,6 +80,7 @@ export function QuestTeamSection({
 
 function TeamBody({
   estimate,
+  objectives,
   team,
   unsynced,
   nameOf,
@@ -87,6 +93,7 @@ function TeamBody({
   battleNumber: number | null
   onOptionsOpen: (() => void) | undefined
   estimate: ReactElement | null
+  objectives: ReactElement | null
 }) {
   const { t, i18n } = useTranslation("quest")
   const [optionsOpen, setOptionsOpen] = useState(false)
@@ -110,8 +117,11 @@ function TeamBody({
               className="shrink-0 rounded-full bg-portrait"
               src={characterIcon(member.unitId as UnitId)}
             />
-            <span className="min-w-0 flex-1 truncate font-medium">
-              {nameOf(member.unitId)}
+            <span className="flex min-w-0 flex-1 items-center gap-1">
+              <span className="min-w-0 truncate font-medium">
+                {nameOf(member.unitId)}
+              </span>
+              <QuestRoleIcons roles={member.roles} />
             </span>
             {member.featured ? (
               <HintTrigger
@@ -169,6 +179,7 @@ function TeamBody({
           battleNumber={battleNumber}
           key={battleNumber ?? "none"}
           nameOf={nameOf}
+          objectives={objectives}
           onOpenChange={setOptionsOpen}
           open
           team={team}

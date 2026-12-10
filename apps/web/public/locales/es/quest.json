@@ -235,7 +235,12 @@
     "optionsReset": "Volver a la sugerencia",
     "optionsDone": "Listo",
     "offObjective_one": "{{count}} unidad incumple un objetivo",
-    "offObjective_other": "{{count}} unidades incumplen un objetivo"
+    "offObjective_other": "{{count}} unidades incumplen un objetivo",
+    "roles": {
+      "healer": "Sanador",
+      "mechanic": "Mecánico",
+      "summoner": "Invocador"
+    }
   },
   "estimate": {
     "title": "Estimación de victoria",

@@ -298,6 +298,143 @@ describe("selectQuestTeam", () => {
     expect(team.badges).toEqual([{ kind: "met" }])
   })
 
+  it("keeps a healer, mechanic or summoner: the strongest one takes the weakest pick's place", () => {
+    const team = selectQuestTeam({
+      ...base,
+      candidates: [
+        candidate(unit("a"), 900),
+        candidate(unit("b"), 800),
+        candidate(unit("medic", { traits: ["Healer"] }), 600),
+        candidate(unit("tech", { traits: ["Mechanic"] }), 700),
+      ],
+      objectives: [],
+      deploySlots: 3,
+    })
+
+    expect(team.members.map((member) => member.unitId)).toEqual([
+      "astarEradicator",
+      "a",
+      "tech",
+    ])
+    expect(team.members[2]?.roles).toEqual(["mechanic"])
+    expect(team.preferredRoles).toEqual(["healer", "mechanic", "summoner"])
+  })
+
+  it("adds no role pick when the team already has one", () => {
+    const team = selectQuestTeam({
+      ...base,
+      featured: unit("astarEradicator", {
+        faction: "AdeptusAstartes",
+        traits: ["Healer"],
+      }),
+      candidates: [
+        candidate(unit("a"), 900),
+        candidate(unit("b"), 800),
+        candidate(unit("tech", { traits: ["Mechanic"] }), 700),
+      ],
+      objectives: [],
+      deploySlots: 3,
+    })
+
+    expect(team.members.map((member) => member.unitId)).toEqual([
+      "astarEradicator",
+      "a",
+      "b",
+    ])
+  })
+
+  it.each(["DoNoHealOrRepair", "NoDamageTakenByAnyHero"])(
+    "prefers a summoner over healers on a %s battle",
+    (type) => {
+      const team = selectQuestTeam({
+        ...base,
+        candidates: [
+          candidate(unit("a"), 900),
+          candidate(unit("b"), 800),
+          candidate(unit("medic", { traits: ["Healer"] }), 850),
+          candidate(unit("caller", { summons: "optional" }), 500),
+        ],
+        objectives: [{ type, score: 100 }],
+        deploySlots: 3,
+      })
+
+      const ids = team.members.map((member) => member.unitId)
+      expect(ids).toContain("caller")
+      expect(team.preferredRoles).toEqual(["summoner"])
+    }
+  )
+
+  it("counts no summoner on a no-summons battle, where forced summoners are left out", () => {
+    const team = selectQuestTeam({
+      ...base,
+      summoners: new Set(["forced"]),
+      candidates: [
+        candidate(unit("a"), 900),
+        candidate(unit("b"), 800),
+        candidate(unit("forced", { summons: "forced" }), 850),
+        candidate(unit("caller", { summons: "optional" }), 600),
+        candidate(unit("medic", { traits: ["Healer"] }), 500),
+      ],
+      objectives: [{ type: "UseNoSummons", score: 100 }],
+      deploySlots: 3,
+    })
+
+    expect(team.members.map((member) => member.unitId)).toEqual([
+      "astarEradicator",
+      "a",
+      "medic",
+    ])
+    expect(team.preferredRoles).toEqual(["healer", "mechanic"])
+  })
+
+  it("has no role preference on a no-healing battle that also rules out summons", () => {
+    const team = selectQuestTeam({
+      ...base,
+      candidates: [
+        candidate(unit("a"), 900),
+        candidate(unit("b"), 800),
+        candidate(unit("caller", { summons: "optional" }), 500),
+      ],
+      objectives: [
+        { type: "DoNoHealOrRepair", score: 100 },
+        { type: "UseNoSummons", score: 100 },
+      ],
+      deploySlots: 3,
+    })
+
+    expect(team.members.map((member) => member.unitId)).toEqual([
+      "astarEradicator",
+      "a",
+      "b",
+    ])
+    expect(team.preferredRoles).toEqual([])
+  })
+
+  it("keeps the role pick when a damage type swap follows", () => {
+    const team = selectQuestTeam({
+      ...base,
+      candidates: [
+        candidate(unit("a"), 900),
+        candidate(unit("b"), 800),
+        candidate(unit("c"), 750),
+        candidate(unit("medic", { traits: ["Healer"] }), 600),
+        candidate(
+          unit("bolter", { rangedDamage: "Bolter", rangedHits: 2 }),
+          500
+        ),
+      ],
+      objectives: [{ type: "DamageType", target: "Bolter", score: 100 }],
+      deploySlots: 4,
+    })
+
+    expect(team.members.map((member) => member.unitId)).toEqual([
+      "astarEradicator",
+      "a",
+      "bolter",
+      "medic",
+    ])
+  })
+
   it("shows the featured hero alone when nobody is eligible", () => {
     const team = selectQuestTeam({
       ...base,

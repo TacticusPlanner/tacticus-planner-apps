@@ -235,7 +235,12 @@
     "optionsReset": "Auf Vorschlag zurücksetzen",
     "optionsDone": "Fertig",
     "offObjective_one": "{{count}} Einheit verfehlt ein Ziel",
-    "offObjective_other": "{{count}} Einheiten verfehlen ein Ziel"
+    "offObjective_other": "{{count}} Einheiten verfehlen ein Ziel",
+    "roles": {
+      "healer": "Heiler",
+      "mechanic": "Mechaniker",
+      "summoner": "Beschwörer"
+    }
   },
   "estimate": {
     "title": "Siegesschätzung",

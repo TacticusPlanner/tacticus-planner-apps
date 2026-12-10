@@ -235,7 +235,12 @@
     "optionsReset": "Revenir à la suggestion",
     "optionsDone": "Terminé",
     "offObjective_one": "{{count}} unité enfreint un objectif",
-    "offObjective_other": "{{count}} unités enfreignent un objectif"
+    "offObjective_other": "{{count}} unités enfreignent un objectif",
+    "roles": {
+      "healer": "Soigneur",
+      "mechanic": "Mécanicien",
+      "summoner": "Invocateur"
+    }
   },
   "estimate": {
     "title": "Estimation de victoire",
