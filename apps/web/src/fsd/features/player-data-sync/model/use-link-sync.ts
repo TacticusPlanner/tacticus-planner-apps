@@ -40,6 +40,31 @@ export type LinkSyncPhase =
   | { phase: "done"; outcomes: LinkSectionOutcome[] }
   | { phase: "failed" }
 
+/** Sends the file's sections (when any) and summarises the result; null when the upload failed. React
+ *  Compiler skips hooks with branches inside try/catch, so the try/catch lives out here. */
+async function sendFile(file: ReadFile): Promise<LinkSectionOutcome[] | null> {
+  const request = hasSectionsToSend(file.extraction)
+    ? buildLinkSyncRequest(file.extraction, file)
+    : null
+  try {
+    const response = request ? await postLinkSync(request) : null
+    return summarizeLinkSync(file.extraction, response)
+  } catch (error) {
+    reportError(error)
+    return null
+  }
+}
+
+/** The file's sections, or null when the text is not a game file. */
+async function parseFile(text: string): Promise<LinkExtraction | null> {
+  try {
+    return await extractLinkSections(text)
+  } catch (error) {
+    if (!(error instanceof LinkFileError)) reportError(error)
+    return null
+  }
+}
+
 /**
  * The Link dialog's flow: read the game file (through Link, or a file the player picked), parse it,
  * warn when it belongs to another account, then send it right away and summarise what changed.
@@ -50,28 +75,19 @@ export function useLinkSync(syncedPlayerName: string | null) {
 
   const send = async (file: ReadFile) => {
     setState({ phase: "working" })
-    try {
-      const response = hasSectionsToSend(file.extraction)
-        ? await postLinkSync(buildLinkSyncRequest(file.extraction, file))
-        : null
-      setState({
-        phase: "done",
-        outcomes: summarizeLinkSync(file.extraction, response),
-      })
-      // The sync rewrites Incursion, battle and Onslaught overrides and the sync state under one key.
-      await queryClient.invalidateQueries({ queryKey: playerDataOverrideKey })
-    } catch (error) {
-      reportError(error)
+    const outcomes = await sendFile(file)
+    if (!outcomes) {
       setState({ phase: "failed" })
+      return
     }
+    setState({ phase: "done", outcomes })
+    // The sync rewrites Incursion, battle and Onslaught overrides and the sync state under one key.
+    await queryClient.invalidateQueries({ queryKey: playerDataOverrideKey })
   }
 
   const accept = async (text: string, meta: Omit<ReadFile, "extraction">) => {
-    let extraction: LinkExtraction
-    try {
-      extraction = await extractLinkSections(text)
-    } catch (error) {
-      if (!(error instanceof LinkFileError)) reportError(error)
+    const extraction = await parseFile(text)
+    if (!extraction) {
       setState({ phase: "badFile" })
       return
     }
