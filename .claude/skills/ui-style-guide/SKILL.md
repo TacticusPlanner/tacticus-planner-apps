@@ -335,9 +335,15 @@ Pick the overlay by the job, then use its shared component. Mobile means below
   for details of one tapped item, through `DetailsSheet` (`@/shared/ui`): as
   tall as its content, up to 90% of the screen, swipe down to close, the page
   still visible above. Every other bottom sheet is full screen on a phone and
-  comes from `ResponsiveDialog` or `Sheet side="bottom"`.
+  comes from `ResponsiveDialog` or `Sheet side="bottom"`, with one exception:
+  a small editor of one value opened from a card (the Legendary Event clear
+  depth editor) may be a `DetailsSheet` on a phone, as tall as its content, as
+  a full-screen sheet would be mostly empty. Its desktop form stays a narrow
+  `ResponsiveDialog` with a Done footer.
 - No overlay opens another overlay, except a confirm on top of the dialog it
-  guards (unsaved changes, delete).
+  guards (unsaved changes, delete), and that small one-value editor opening
+  over the task it belongs to (the clear depth editor over the create team
+  sheet on a phone).
 
 **Tooltips.** Never a native `title`: it shows late, can't be styled, and never
 shows on touch or to keyboard users. Pick the wrapper by what carries the name:

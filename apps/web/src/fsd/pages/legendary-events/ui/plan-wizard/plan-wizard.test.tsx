@@ -546,9 +546,10 @@ describe("PlanWizard", () => {
       "data-state",
       "on"
     )
-    expect(
-      screen.getByTestId("team-editor-summary-depth")
-    ).not.toHaveTextContent("not set")
+    expect(screen.getByTestId("team-editor-depth")).toHaveAttribute(
+      "data-estimated",
+      "true"
+    )
   })
 
   it("sends an edited stored team's name with its update", async () => {

@@ -409,12 +409,14 @@ describe("TeamsSection", () => {
     expect(cardNames()).toEqual(["Melee", "Flyers"])
     const user = userEvent.setup()
     const flyersCard = screen.getAllByTestId("legendary-event-team-card")[1]!
+    await user.click(within(flyersCard).getByTestId("team-card-depth-headline"))
     await user.click(
-      within(within(flyersCard).getByTestId("team-card-depth")).getByTestId(
+      within(await screen.findByTestId("team-card-depth")).getByTestId(
         "number-stepper-increase"
       )
     )
     await waitFor(() => expect(actions.setDepth).toHaveBeenCalled())
+    await user.click(screen.getByTestId("team-card-depth-done"))
     // The write lands: Flyers is now the deeper team, but the card stays where it was edited.
     actions.rerender(
       ready({ ...plan, teams: [melee, { ...flyers, runDepths: depth(9) }] })
@@ -612,7 +614,9 @@ describe("TeamsSection", () => {
     expect(
       within(shortCard()).getByTestId("team-card-incomplete")
     ).toHaveTextContent("Needs at least 3 characters")
-    expect(within(shortCard()).queryByTestId("team-card-depth")).toBeNull()
+    expect(
+      within(shortCard()).queryByTestId("team-card-depth-headline")
+    ).toBeNull()
 
     await user.click(within(shortCard()).getByTestId("team-card-menu"))
     await user.click(await screen.findByTestId("team-card-edit"))
@@ -656,10 +660,8 @@ describe("TeamsSection", () => {
     )
     expect(within(shortCard()).queryByTestId("team-card-incomplete")).toBeNull()
     expect(
-      within(within(shortCard()).getByTestId("team-card-depth")).getByTestId(
-        "number-stepper-input"
-      )
-    ).toHaveValue(5)
+      within(shortCard()).getByTestId("team-card-depth-headline")
+    ).toHaveTextContent("1–5")
   })
 
   describe("teams stored under their lane id", () => {

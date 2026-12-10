@@ -28,7 +28,7 @@ export function supportTraitsOf(traits: readonly string[]): SupportTrait[] {
 }
 
 /** An owned unit's chip data from its synced roster record (ability levels default to 1). */
-export function ownedUnitChipData(
+function ownedUnitChipData(
   unitId: string,
   entry: LegendaryEventRosterUnit
 ): EventUnitChipData {

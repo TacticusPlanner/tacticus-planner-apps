@@ -921,11 +921,10 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
         within(editor).getByRole("heading", { level: 2 })
       ).toHaveTextContent("Create team on Alpha")
       expect(editorMembers()).toEqual(["bloodDante"])
-      expect(
-        within(editor)
-          .getAllByTestId("team-editor-summary-objective")
-          .map((chip) => chip.dataset.index)
-      ).toEqual(["2", "4"])
+      // The default name lists the objectives the unit covers.
+      expect(within(editor).getByTestId("team-editor-name")).toHaveValue(
+        "Alpha · Flying · No Resilient"
+      )
     })
   })
 

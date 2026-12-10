@@ -253,8 +253,6 @@
     "hiddenUnits_other": "{{count}} weitere Einheiten anzeigen",
     "createTeam_one": "Team für {{count}} Ziel",
     "createTeam_other": "Team für {{count}} Ziele",
-    "expand": "Ausklappen",
-    "collapse": "Einklappen",
     "showAll": "Alle zeigen",
     "showBest": "Beste {{count}} zeigen"
   },
@@ -443,8 +441,9 @@
     "clearedLeading": "Kämpfe 1–{{last}} geschafft",
     "showCleared": "Anzeigen",
     "hideCleared": "Ausblenden",
-    "editMarksHint": "Markiere Kämpfe als Vielleicht schaffen oder Hier stoppen; der Token-Plan folgt deinen Markierungen.",
-    "done": "Fertig"
+    "editMarksHint": "Tippe auf eine Zelle zum Wechseln: Vielleicht schaffbar, Hier aufhören, keine Markierung. Tippe auf eine Kampfnummer für den ganzen Kampf.",
+    "done": "Fertig",
+    "sheetLane": "Bahn"
   },
   "whatIf": {
     "toggle": "Was wäre, wenn",
@@ -458,7 +457,13 @@
     "up": "+{{value}}",
     "down": "−{{value}}",
     "cell": "Was wäre, wenn: {{objective}} in Kampf {{battle}} schaffen",
-    "dialogHint": "Hake die Kämpfe ab, die du schaffen willst, um zu sehen, was sie bringen. Nichts wird gespeichert."
+    "dialogHint": "Hake die Kämpfe ab, die du schaffen willst. Tippe auf eine Kampfnummer, um den ganzen Kampf abzuhaken. Nichts wird gespeichert.",
+    "sheetBattles_one": "1 Kampf · 1 Token",
+    "sheetBattles_other": "{{count}} Kämpfe · {{count}} Tokens",
+    "sheetEmpty": "Noch kein Kampf abgehakt",
+    "sheetPoints": "Punkte {{from}} → {{to}}",
+    "details": "Details",
+    "battle": "Was wäre, wenn: jedes Ziel von Kampf {{battle}} schaffen"
   },
   "battles": {
     "loading": "Kämpfe werden geladen…",
@@ -509,10 +514,17 @@
     },
     "toasts": {
       "error": "Deine Markierungen konnten nicht gespeichert werden."
+    },
+    "cycle": {
+      "cell": "{{objective}}, Kampf {{battle}}: {{mark}}. Tippen für {{next}}",
+      "battle": "Kampf {{battle}}: Markierung aller offenen Ziele wechseln",
+      "counts": "{{maybe}} vielleicht · {{stopped}}",
+      "stopped_one": "1 Kampf gestoppt",
+      "stopped_other": "{{count}} Kämpfe gestoppt"
     }
   },
   "teams": {
-    "title": "Teams",
+    "title": "Ausgewählte Teams",
     "add": "Team erstellen",
     "empty": "Noch keine Teams auf {{lane}}.",
     "loading": "Teams werden geladen …",
@@ -538,9 +550,7 @@
     "menu": {
       "label": "Aktionen für {{name}}",
       "edit": "Bearbeiten",
-      "delete": "Löschen",
-      "editDepth": "Kampftiefe bearbeiten",
-      "closeDepth": "Kampftiefe ausblenden"
+      "delete": "Löschen"
     },
     "editor": {
       "createTitle": "Team auf {{lane}} erstellen",
@@ -549,7 +559,6 @@
       "nameTooLong": "Höchstens {{max}} Zeichen.",
       "defaultName": "Team {{number}}",
       "members": "Mitglieder",
-      "coverage": "Abgedeckte Ziele",
       "depth": "Kampftiefe für Durchlauf {{run}}",
       "save": "Team speichern",
       "needsMembers": "Ein Team braucht mindestens {{min}} Charaktere",
@@ -557,13 +566,11 @@
       "notSaved": "Dein Plan wurde neu geladen, daher wurde dieses Team nicht gespeichert. Prüfe es und speichere erneut.",
       "cancel": "Abbrechen",
       "saveAndAddAnother": "Speichern und weiteres anlegen",
-      "footer": {
-        "summary": "Team-Übersicht",
-        "noCoverage": "Kein Ziel abgedeckt",
-        "depth": "Kampftiefe {{depth}}",
-        "depthEstimated": "Kampftiefe ~{{depth}} · geschätzt",
-        "depthUnset": "Kampftiefe nicht gesetzt"
-      }
+      "team": "Team",
+      "addReserve": "Reserve hinzufügen",
+      "depthLabel": "Kampftiefe",
+      "estimate": "Schätzung",
+      "stopPickingReserve": "Reserve-Auswahl beenden"
     },
     "picker": {
       "count": "{{members}}/5",
@@ -574,23 +581,20 @@
       "locked": "Gesperrt",
       "add": "{{name}} hinzufügen",
       "remove": "{{name}} entfernen",
-      "setReserve": "{{name}} als Reserve festlegen",
       "unsetReserve": "{{name}} als Reserve entfernen",
       "full": "Ein Team hat höchstens fünf Mitglieder. Entferne eines, um ein anderes hinzuzufügen.",
-      "points": "Noch {{points}} Pkt.",
       "objectives": "Nach Ziel ordnen",
       "objectiveChip_one": "{{objective}}: {{count}} Einheit erfüllt es",
       "objectiveChip_other": "{{objective}}: {{count}} Einheiten erfüllen es",
       "doesNotSatisfy": "Erfüllt nicht: {{objectives}}",
-      "notMatchingDivider": "Erfüllt die gewählten Ziele nicht",
+      "notMatchingDivider": "Weitere Einheiten",
       "sort": "Sortieren",
       "sortPointsLeft": "Verbleibende Punkte",
       "sortPower": "Stärke",
-      "estimating": "Wird geschätzt…",
-      "pointsScope": "Verbleibende Punkte auf der ganzen Bahn, alle Kämpfe",
       "tier": "Tier {{tier}}",
       "options": "Optionen",
-      "clears": "Schafft ~{{depth}}"
+      "matchingDivider": "Erfüllt {{objectives}}",
+      "pickReserve": "Tippe auf eine Einheit, um sie zur Reserve zu machen."
     },
     "toasts": {
       "reloaded": "Dein Plan wurde auf einem anderen Gerät geändert und neu geladen. Versuche es erneut.",
@@ -606,10 +610,7 @@
     },
     "lastRun": "Letzter Durchlauf: bis Kampf {{battle}} geschafft",
     "lastRunNone": "Letzter Durchlauf: kein Kampf geschafft",
-    "pointsLeft": "Noch {{points}} Punkte · Kämpfe 1–{{depth}}",
-    "pointsLeftNeedsDepth": "Tiefe festlegen, um die verbleibenden Punkte zu sehen",
     "clearedThrough": "Bereits bis Kampf {{battle}} erfüllt",
-    "pointsLeftCannotClear": "Schafft Kampf 1 noch nicht",
     "laneFull": "Diese Bahn enthält bereits die maximal {{max}} Teams.",
     "depthBar": {
       "battles": "Kämpfe 1–{{depth}}",
@@ -618,25 +619,33 @@
       "label": "Schafft Kämpfe 1–{{depth}} von {{total}}",
       "labelNone": "Schafft keinen von {{total}} Kämpfen",
       "close": "Knapp vor Kampf {{battle}}",
-      "bands": {
-        "sure": "Schafft Kämpfe 1–{{sure}} sicher",
-        "sureNone": "Kein Kampf sicher",
+      "manual": "Von dir gesetzte Tiefe",
+      "unsetShort": "Keine Tiefe",
+      "cannotClearShort": "Nicht schaffbar",
+      "rangeFrom": "{{from}}–{{to}}",
+      "rangeOne": "{{battle}}",
+      "doneShort": "Geschafft",
+      "rangeLabel": "Kämpfe {{from}}–{{to}} zu spielen",
+      "doneLabel": "Kämpfe 1–{{cleared}} schon geschafft",
+      "summary": {
+        "clearedOne": "1 geschafft",
+        "cleared": "1–{{to}} geschafft",
+        "unset": "keine Tiefe gesetzt",
+        "cannotClear": "schafft Kampf 1 noch nicht",
+        "manual": "bis {{depth}}, von dir gesetzt",
+        "clears": "schafft bis {{depth}}",
+        "sure": "sicher bis {{sure}}",
         "likely": "{{battle}} wahrscheinlich",
         "likelyRange": "{{from}}–{{to}} wahrscheinlich",
-        "stretch": "bestenfalls bis {{stretch}}"
-      },
-      "manual": "Von dir gesetzte Tiefe",
-      "toneManual": "Von dir gesetzt",
-      "toneRoom": "Mit Reserve",
-      "range": "1–{{depth}}",
-      "unsetShort": "Keine Tiefe",
-      "cannotClearShort": "Nicht schaffbar"
+        "stretch": "bestenfalls bis {{stretch}}",
+        "close": "knapp vor {{battle}}",
+        "pointsLeft": "noch {{points}} Pkt."
+      }
     },
     "editDepth": "Tiefe bearbeiten",
     "details": "Details",
     "objectives": "Ziele",
     "objectiveUncovered": "{{objective}}: kein Teammitglied deckt es ab",
-    "uncovered": "Deckt nicht ab: {{objectives}}",
     "sort": {
       "title": "Sortieren",
       "options": {
@@ -646,6 +655,21 @@
         "objectives": "Meiste Ziele",
         "weakest": "Schwächste zuerst"
       }
+    },
+    "depthEditor": {
+      "title": "{{name}}: Kampftiefe",
+      "open": "Kampftiefe von {{name}} bearbeiten",
+      "cleared": "Schon geschafft",
+      "safe": "Sicher geschafft",
+      "likely": "Wahrscheinlich",
+      "likelyMargin": "Wahrscheinlich ({{percent}} % über Kampf {{battle}})",
+      "atBest": "Bestenfalls",
+      "battle": "Kampf {{battle}}",
+      "shortValue": "{{percent}} % zu wenig",
+      "estimated": "Geschätzt",
+      "setByYou": "Von dir gesetzt",
+      "useEstimate": "Schätzung verwenden ({{depth}})",
+      "done": "Fertig"
     }
   },
   "objective": {

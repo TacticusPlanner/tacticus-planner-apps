@@ -253,8 +253,6 @@
     "hiddenUnits_other": "{{count}} more units, show them",
     "createTeam_one": "Team for {{count}} objective",
     "createTeam_other": "Team for {{count}} objectives",
-    "expand": "Expand",
-    "collapse": "Collapse",
     "showAll": "Show all",
     "showBest": "Show best {{count}}"
   },
@@ -443,8 +441,9 @@
     "clearedLeading": "Battles 1–{{last}} cleared",
     "showCleared": "Show",
     "hideCleared": "Hide",
-    "editMarksHint": "Mark battles Maybe clear or Stop here; the token plan follows your marks.",
-    "done": "Done"
+    "editMarksHint": "Tap a cell to switch: Maybe clear, Stop here, no mark. Tap a battle number for the whole battle.",
+    "done": "Done",
+    "sheetLane": "Lane"
   },
   "whatIf": {
     "toggle": "What if",
@@ -458,7 +457,13 @@
     "up": "+{{value}}",
     "down": "−{{value}}",
     "cell": "What if: clear {{objective}} in battle {{battle}}",
-    "dialogHint": "Tick the battles you expect to clear to see what they add. Nothing is saved."
+    "dialogHint": "Tick battles you expect to clear. Tap a battle number to tick the whole battle. Nothing is saved.",
+    "sheetBattles_one": "1 battle · 1 token",
+    "sheetBattles_other": "{{count}} battles · {{count}} tokens",
+    "sheetEmpty": "No battle ticked yet",
+    "sheetPoints": "Points {{from}} → {{to}}",
+    "details": "Details",
+    "battle": "What if: clear every objective of battle {{battle}}"
   },
   "battles": {
     "loading": "Loading battles…",
@@ -509,10 +514,17 @@
     },
     "toasts": {
       "error": "Your marks could not be saved."
+    },
+    "cycle": {
+      "cell": "{{objective}}, battle {{battle}}: {{mark}}. Tap for {{next}}",
+      "battle": "Battle {{battle}}: switch the mark of every objective not cleared",
+      "counts": "{{maybe}} maybe · {{stopped}}",
+      "stopped_one": "1 battle stopped",
+      "stopped_other": "{{count}} battles stopped"
     }
   },
   "teams": {
-    "title": "Teams",
+    "title": "Selected teams",
     "add": "Create team",
     "empty": "No teams on {{lane}} yet.",
     "loading": "Loading teams…",
@@ -538,9 +550,7 @@
     "menu": {
       "label": "Actions for {{name}}",
       "edit": "Edit",
-      "delete": "Delete",
-      "editDepth": "Edit clear depth",
-      "closeDepth": "Hide clear depth"
+      "delete": "Delete"
     },
     "editor": {
       "createTitle": "Create team on {{lane}}",
@@ -549,7 +559,6 @@
       "nameTooLong": "Use at most {{max}} characters.",
       "defaultName": "Team {{number}}",
       "members": "Members",
-      "coverage": "Covered objectives",
       "depth": "Clear depth for run {{run}}",
       "save": "Save team",
       "needsMembers": "A team needs at least {{min}} characters",
@@ -557,13 +566,11 @@
       "notSaved": "Your plan was reloaded, so this team was not saved. Check it and save again.",
       "cancel": "Cancel",
       "saveAndAddAnother": "Save and add another",
-      "footer": {
-        "summary": "Team summary",
-        "noCoverage": "No objective covered",
-        "depth": "Clear depth {{depth}}",
-        "depthEstimated": "Clear depth ~{{depth}} · estimated",
-        "depthUnset": "Clear depth not set"
-      }
+      "team": "Team",
+      "addReserve": "Add a reserve",
+      "depthLabel": "Clear depth",
+      "estimate": "estimate",
+      "stopPickingReserve": "Stop picking a reserve"
     },
     "picker": {
       "count": "{{members}}/5",
@@ -574,23 +581,20 @@
       "locked": "Locked",
       "add": "Add {{name}}",
       "remove": "Remove {{name}}",
-      "setReserve": "Set {{name}} as reserve",
       "unsetReserve": "Remove {{name}} as reserve",
       "full": "A team has at most five members. Remove one to add another.",
-      "points": "{{points}} pts left",
       "objectives": "Rank by objective",
       "objectiveChip_one": "{{objective}}: {{count}} unit satisfies it",
       "objectiveChip_other": "{{objective}}: {{count}} units satisfy it",
       "doesNotSatisfy": "Does not satisfy {{objectives}}",
-      "notMatchingDivider": "Not matching the selected objectives",
+      "notMatchingDivider": "Other units",
       "sort": "Sort",
       "sortPointsLeft": "Points left",
       "sortPower": "Power",
-      "estimating": "Estimating…",
-      "pointsScope": "Points left on the whole lane, all battles",
       "tier": "Tier {{tier}}",
       "options": "Options",
-      "clears": "Clears ~{{depth}}"
+      "matchingDivider": "Meets {{objectives}}",
+      "pickReserve": "Tap a unit to make it the reserve."
     },
     "toasts": {
       "reloaded": "Your plan changed on another device and was reloaded. Try again.",
@@ -606,10 +610,7 @@
     },
     "lastRun": "Last run: cleared up to battle {{battle}}",
     "lastRunNone": "Last run: no battle cleared",
-    "pointsLeft": "{{points}} points left · battles 1–{{depth}}",
-    "pointsLeftNeedsDepth": "Set depth to see points left",
     "clearedThrough": "Already cleared through battle {{battle}}",
-    "pointsLeftCannotClear": "Can't clear battle 1 yet",
     "laneFull": "This lane holds the maximum of {{max}} teams.",
     "depthBar": {
       "battles": "Battles 1–{{depth}}",
@@ -618,25 +619,33 @@
       "label": "Clears battles 1–{{depth}} of {{total}}",
       "labelNone": "Clears no battle of {{total}}",
       "close": "Close to battle {{battle}}",
-      "bands": {
-        "sure": "Clears battles 1–{{sure}} safely",
-        "sureNone": "No battle safely",
+      "manual": "Depth set by you",
+      "unsetShort": "No depth",
+      "cannotClearShort": "Can't clear",
+      "rangeFrom": "{{from}}–{{to}}",
+      "rangeOne": "{{battle}}",
+      "doneShort": "Cleared",
+      "rangeLabel": "Battles {{from}}–{{to}} to play",
+      "doneLabel": "Battles 1–{{cleared}} already cleared",
+      "summary": {
+        "clearedOne": "1 cleared",
+        "cleared": "1–{{to}} cleared",
+        "unset": "no depth set",
+        "cannotClear": "can't clear battle 1 yet",
+        "manual": "to {{depth}}, set by you",
+        "clears": "clears to {{depth}}",
+        "sure": "safe to {{sure}}",
         "likely": "{{battle}} likely",
         "likelyRange": "{{from}}–{{to}} likely",
-        "stretch": "up to {{stretch}} at best"
-      },
-      "manual": "Depth set by you",
-      "toneManual": "Set by you",
-      "toneRoom": "Room to spare",
-      "range": "1–{{depth}}",
-      "unsetShort": "No depth",
-      "cannotClearShort": "Can't clear"
+        "stretch": "up to {{stretch}} at best",
+        "close": "close to {{battle}}",
+        "pointsLeft": "{{points}} pts left"
+      }
     },
     "editDepth": "Edit clear depth",
     "details": "Details",
     "objectives": "Objectives",
     "objectiveUncovered": "{{objective}}: no team member covers it",
-    "uncovered": "Doesn't cover: {{objectives}}",
     "sort": {
       "title": "Sort",
       "options": {
@@ -646,6 +655,21 @@
         "objectives": "Most objectives",
         "weakest": "Weakest first"
       }
+    },
+    "depthEditor": {
+      "title": "{{name}}: clear depth",
+      "open": "Edit clear depth of {{name}}",
+      "cleared": "Cleared already",
+      "safe": "Clears safely",
+      "likely": "Likely",
+      "likelyMargin": "Likely ({{percent}}% above battle {{battle}})",
+      "atBest": "At best",
+      "battle": "Battle {{battle}}",
+      "shortValue": "{{percent}}% short",
+      "estimated": "Estimated",
+      "setByYou": "Set by you",
+      "useEstimate": "Use estimate ({{depth}})",
+      "done": "Done"
     }
   },
   "objective": {

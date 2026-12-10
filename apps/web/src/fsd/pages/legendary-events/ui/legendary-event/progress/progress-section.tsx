@@ -6,6 +6,10 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Switch } from "@workspace/ui/components/switch"
 import { Button } from "@workspace/ui/components/button"
 import { FlaskConical, Pencil } from "lucide-react"
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@workspace/ui/components/toggle-group"
 
 import {
   ResponsiveDialog,
@@ -36,7 +40,10 @@ import type {
   LaneWhatIf,
   WhatIfViewModel,
 } from "../../../model/legendary-event/what-if.view-model"
-import { WhatIfPanel } from "./what-if-panel"
+import { WhatIfPanel, WhatIfSheetResult } from "./what-if-panel"
+import type { ProgressSheetMode } from "./progress-sheet-parts"
+import { marksCounts } from "../../../model/legendary-event/progress/progress-sheet"
+import { AnnotationMarkIcon } from "@/entities/legendary-event"
 import { EstimatesDisclaimer } from "../estimates-disclaimer"
 
 /**
@@ -85,9 +92,15 @@ export function ProgressSection({
   const [whatIfOn, setWhatIfOn] = useState(false)
   // Phones: the full-screen mode open over the read-only grid, if any.
   // The mode outlives the open state, so the sheet keeps its title and content while it slides out.
-  const [mode, setMode] = useState<"whatIf" | "marks">("whatIf")
+  const [mode, setMode] = useState<ProgressSheetMode>("whatIf")
   const [open, setOpen] = useState(false)
-  const openSheet = (next: "whatIf" | "marks") => {
+  // The sheet shows one lane at a time, switched at its top (feedback Dec 10).
+  const [sheetLaneId, setSheetLaneId] = useState<LegendaryEventLaneId | null>(
+    null
+  )
+  const sheetLane =
+    sheetLaneId && laneIds.includes(sheetLaneId) ? sheetLaneId : laneIds[0]
+  const openSheet = (next: ProgressSheetMode) => {
     setMode(next)
     setOpen(true)
   }
@@ -226,48 +239,140 @@ export function ProgressSection({
             <ResponsiveDialogTitle>
               {mode === "whatIf" ? t("whatIf.toggle") : t("progress.editMarks")}
             </ResponsiveDialogTitle>
+            {/* The explanation is said here once (feedback Dec 10). */}
             <ResponsiveDialogDescription>
               {mode === "whatIf"
                 ? t("whatIf.dialogHint")
                 : t("progress.editMarksHint")}
             </ResponsiveDialogDescription>
           </ResponsiveDialogHeader>
+          {laneIds.length > 1 ? (
+            <div className="shrink-0 px-6 pb-2">
+              <ToggleGroup
+                aria-label={t("progress.sheetLane")}
+                className="w-full"
+                data-testid="progress-sheet-lanes"
+                onValueChange={(next) => {
+                  if (next) setSheetLaneId(next as LegendaryEventLaneId)
+                }}
+                spacing={0}
+                type="single"
+                value={sheetLane}
+                variant="outline"
+              >
+                {laneIds.map((laneId) => (
+                  <ToggleGroupItem
+                    className="min-h-11 flex-1"
+                    key={laneId}
+                    value={laneId}
+                  >
+                    {t(`lanes.${laneId}`)}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </div>
+          ) : null}
           {/* The rows' column header sticks to the dialog's top, not under the page's bars: -0.5rem
               lifts it over the body's top padding, so no row shows above it. */}
           <ResponsiveDialogBody className="gap-3 [--le-lanes-h:0px] [--le-tabs-h:0px] [--mobile-sticky-top:-0.5rem]">
-            {progressGrid.kind === "ready" ? null : (
+            {progressGrid.kind !== "ready" || !sheetLane ? (
               <Skeleton className="h-64 w-full rounded-xl" />
+            ) : (
+              <ProgressLane
+                event={event}
+                key={sheetLane}
+                laneId={sheetLane}
+                layout={layout}
+                editing={mode === "marks"}
+                marks={mode === "marks" ? marks : undefined}
+                progress={progressGrid.lanes[sheetLane]}
+                sheet={mode}
+                whatIf={
+                  mode === "whatIf" && whatIf
+                    ? laneWhatIf(whatIf, sheetLane)
+                    : undefined
+                }
+              />
             )}
-            {progressGrid.kind !== "ready"
-              ? null
-              : laneIds.map((laneId) => (
-                  <ProgressLane
-                    event={event}
-                    key={laneId}
-                    laneId={laneId}
-                    layout={layout}
-                    editing={mode === "marks"}
-                    marks={mode === "marks" ? marks : undefined}
-                    progress={progressGrid.lanes[laneId]}
-                    whatIf={
-                      mode === "whatIf" && whatIf
-                        ? laneWhatIf(whatIf, laneId)
-                        : undefined
-                    }
-                  />
-                ))}
-            {mode === "whatIf" && whatIf ? (
-              <WhatIfPanel placement="dialog" whatIf={whatIf} />
-            ) : null}
           </ResponsiveDialogBody>
           <ResponsiveDialogFooter>
-            <Button onClick={closeDialog} type="button">
+            {mode === "whatIf" && whatIf ? (
+              <>
+                <WhatIfSheetResult whatIf={whatIf} />
+                <Button
+                  data-testid="what-if-reset"
+                  disabled={!whatIf.summary}
+                  onClick={whatIf.onReset}
+                  type="button"
+                  variant="ghost"
+                >
+                  {t("whatIf.reset")}
+                </Button>
+              </>
+            ) : null}
+            {mode === "marks" &&
+            marks &&
+            sheetLane &&
+            progressGrid.kind === "ready" ? (
+              <MarksSheetLegend
+                laneId={sheetLane}
+                marks={marks}
+                progress={progressGrid.lanes[sheetLane]}
+              />
+            ) : null}
+            <Button
+              data-testid="progress-sheet-done"
+              onClick={closeDialog}
+              type="button"
+            >
               {t("progress.done")}
             </Button>
           </ResponsiveDialogFooter>
         </ResponsiveDialog>
       ) : null}
     </section>
+  )
+}
+
+/** The Edit marks sheet's key above Done: each mark's icon and name, then the shown lane's
+ *  counts ("2 maybe · 4 battles stopped"). */
+function MarksSheetLegend({
+  laneId,
+  marks,
+  progress,
+}: {
+  laneId: LegendaryEventLaneId
+  marks: ProgressMarksViewModel
+  progress: LaneProgressView
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const lane = laneMarks(marks, laneId)
+  const counts = marksCounts(progress.battles, lane.statusAt)
+  return (
+    <div
+      className="flex w-full basis-full flex-wrap items-center gap-x-3 gap-y-1 text-xs"
+      data-testid="progress-marks-sheet-legend"
+    >
+      <span className="flex items-center gap-1">
+        <AnnotationMarkIcon className="size-icon-sm" status="maybeClear" />
+        {t("annotations.maybeClear")}
+      </span>
+      <span className="flex items-center gap-1">
+        <AnnotationMarkIcon className="size-icon-sm" status="stopHere" />
+        {t("annotations.stopHere")}
+      </span>
+      <span
+        className="ml-auto text-muted-foreground tabular-nums"
+        data-testid="progress-marks-sheet-counts"
+      >
+        {t("annotations.cycle.counts", {
+          maybe: counts.maybe,
+          stopped: t("annotations.cycle.stopped", {
+            count: counts.stoppedBattles,
+          }),
+        })}
+      </span>
+    </div>
   )
 }
 
@@ -279,11 +384,14 @@ function ProgressLane({
   marks,
   editing,
   whatIf,
+  sheet,
 }: {
   event: LegendaryEvent
   laneId: LegendaryEventLaneId
   progress: LaneProgressView
   layout: "grid" | "rows"
+  /** The phone's What if or Edit marks sheet: no card around the lane, taps without menus. */
+  sheet?: ProgressSheetMode
   marks: ProgressMarksViewModel | undefined
   /** Marks open their menus (else saved marks show read-only). */
   editing: boolean
@@ -319,9 +427,24 @@ function ProgressLane({
         columns={columns}
         marks={lane}
         progress={progress}
+        sheet={sheet}
         whatIf={whatIf}
       />
     )
+
+  if (sheet) {
+    // No card inside the sheet (feedback Dec 10): the lane's header, then its rows.
+    return (
+      <div
+        className="flex min-w-0 flex-col gap-3"
+        data-lane={laneId}
+        data-testid="progress-lane"
+      >
+        <LaneProgressHeader laneId={laneId} progress={progress} />
+        {body}
+      </div>
+    )
+  }
 
   return (
     <Card

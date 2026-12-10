@@ -60,7 +60,16 @@ const summary: WhatIfSummary = {
   },
 }
 
-function renderWhatIf(whatIf: Partial<WhatIfViewModel> = {}) {
+function renderWhatIf(
+  whatIf: Partial<WhatIfViewModel> = {},
+  {
+    layout = "grid",
+    laneIds = ["alpha"],
+  }: {
+    layout?: "grid" | "rows"
+    laneIds?: ("alpha" | "beta")[]
+  } = {}
+) {
   const model: WhatIfViewModel = {
     cells: new Set(),
     onToggle: vi.fn(),
@@ -71,8 +80,8 @@ function renderWhatIf(whatIf: Partial<WhatIfViewModel> = {}) {
   render(
     <ProgressSection
       event={lysanderEvent}
-      laneIds={["alpha"]}
-      layout="grid"
+      laneIds={laneIds}
+      layout={layout}
       progressGrid={buildProgressGridViewModel(lysanderEvent, entry)}
       whatIf={model}
     />,
@@ -149,5 +158,84 @@ describe("ProgressSection what-if (REQ-252)", () => {
     await user.click(screen.getByTestId("progress-what-if-toggle"))
     expect(model.onReset).toHaveBeenCalledTimes(2)
     expect(screen.queryByTestId("what-if-panel")).toBeNull()
+  })
+})
+
+describe("ProgressSection what-if on a phone (feedback Dec 10)", () => {
+  const open = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(screen.getByRole("button", { name: "What if" }))
+    return screen.findByRole("dialog", { name: "What if" })
+  }
+
+  it("shows one lane at a time with a lane switch, explained once in the header", async () => {
+    const user = userEvent.setup()
+    renderWhatIf({}, { layout: "rows", laneIds: ["alpha", "beta"] })
+    const dialog = await open(user)
+    expect(dialog).toHaveTextContent(
+      "Tap a battle number to tick the whole battle. Nothing is saved."
+    )
+    const lanes = () =>
+      within(dialog)
+        .getAllByTestId("progress-lane")
+        .map((lane) => lane.dataset.lane)
+    expect(lanes()).toEqual(["alpha"])
+    await user.click(within(dialog).getByRole("radio", { name: "Beta" }))
+    expect(lanes()).toEqual(["beta"])
+    // No card in the sheet, and no hint repeated under the rows.
+    expect(within(dialog).queryByTestId("what-if-hint")).toBeNull()
+    expect(
+      within(dialog).getByTestId("what-if-sheet-battles")
+    ).toHaveTextContent("No battle ticked yet")
+  })
+
+  it("ticks a whole battle from its number, defeat-all first", async () => {
+    const user = userEvent.setup()
+    const model = renderWhatIf({}, { layout: "rows" })
+    const dialog = await open(user)
+    const battle2 = within(dialog)
+      .getAllByTestId("progress-row")
+      .find((row) => row.dataset.battle === "2")!
+    expect(
+      within(battle2)
+        .getAllByTestId("progress-cell")
+        .every((cell) => cell.classList.contains("size-9"))
+    ).toBe(true)
+    await user.click(
+      within(battle2).getByRole("button", {
+        name: "What if: clear every objective of battle 2",
+      })
+    )
+    expect(vi.mocked(model.onToggle).mock.calls.map((call) => call[2])).toEqual(
+      [0, 1, 2, 3, 4, 5]
+    )
+    expect(model.onToggle).toHaveBeenCalledWith("alpha", 1, 0, false)
+  })
+
+  it("pins the result above Reset and Done, with Details expanding the table", async () => {
+    const user = userEvent.setup()
+    const model = renderWhatIf(
+      { cells: new Set([whatIfCellKey("alpha", 1, 0)]), summary },
+      { layout: "rows" }
+    )
+    const dialog = await open(user)
+    const body = dialog.querySelector('[data-slot="responsive-dialog-body"]')!
+    const panel = within(dialog).getByTestId("what-if-panel")
+    expect(body).not.toContainElement(panel)
+    expect(panel).toHaveTextContent("2 battles · 2 tokens")
+    expect(within(panel).getByTestId("what-if-sheet-points")).toHaveTextContent(
+      "Points 12,413 → 12,600+187"
+    )
+    const details = within(panel).getByTestId("what-if-sheet-details")
+    expect(details).toHaveAttribute("aria-expanded", "false")
+    expect(within(panel).getByTestId("what-if-table")).not.toBeVisible()
+    await user.click(details)
+    expect(within(panel).getByTestId("what-if-table")).toBeVisible()
+    expect(within(panel).getByTestId("what-if-milestone")).toBeVisible()
+
+    await user.click(within(dialog).getByTestId("what-if-reset"))
+    expect(model.onReset).toHaveBeenCalledTimes(1)
+    await user.click(within(dialog).getByTestId("progress-sheet-done"))
+    // Done leaves What if: nothing of it is kept.
+    expect(model.onReset).toHaveBeenCalledTimes(2)
   })
 })

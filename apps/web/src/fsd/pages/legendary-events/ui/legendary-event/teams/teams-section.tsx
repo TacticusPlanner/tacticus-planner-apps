@@ -305,12 +305,47 @@ export function TeamsSection({
       data-lane={laneId}
       data-testid="legendary-event-teams"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Heading, then Suggest teams and Create team on one row, then the sort on its own row
+          (feedback Dec 10): the actions stay together and the sort reads as the list's control. */}
+      <div className="flex flex-col gap-2">
         <h4 className="font-semibold" id={titleId}>
           {t("teams.title")}
         </h4>
         {state.kind === "ready" ? (
-          <div className="flex flex-wrap items-center gap-2">
+          <>
+            <div
+              className="flex flex-wrap items-center gap-2"
+              data-testid="legendary-event-teams-actions"
+            >
+              {suggestButton("legendary-event-suggest-teams")}
+              {/* An empty lane offers Create team in its empty state instead (audit E9). */}
+              {cards.length > 0 ? (
+                <Button
+                  data-testid="legendary-event-add-team"
+                  disabled={laneFull}
+                  onClick={() => openEditor()}
+                >
+                  <Plus />
+                  {t("teams.add")}
+                </Button>
+              ) : null}
+              {estimateInputs === undefined ? (
+                <span
+                  className="text-xs text-muted-foreground"
+                  id={suggestReasonId}
+                >
+                  {t("suggestions.needsEstimates")}
+                </span>
+              ) : null}
+              {laneFull ? (
+                <span
+                  className="text-xs text-muted-foreground"
+                  data-testid="legendary-event-lane-full"
+                >
+                  {t("teams.laneFull", { max: MAX_TEAMS_PER_LANE })}
+                </span>
+              ) : null}
+            </div>
             {cards.length > 1 ? (
               <TeamSortMenu
                 onChange={(next) => {
@@ -320,35 +355,7 @@ export function TeamsSection({
                 value={sort}
               />
             ) : null}
-            {estimateInputs === undefined ? (
-              <span
-                className="text-xs text-muted-foreground"
-                id={suggestReasonId}
-              >
-                {t("suggestions.needsEstimates")}
-              </span>
-            ) : null}
-            {laneFull ? (
-              <span
-                className="text-xs text-muted-foreground"
-                data-testid="legendary-event-lane-full"
-              >
-                {t("teams.laneFull", { max: MAX_TEAMS_PER_LANE })}
-              </span>
-            ) : null}
-            {suggestButton("legendary-event-suggest-teams")}
-            {/* An empty lane offers Create team in its empty state instead (audit E9). */}
-            {cards.length > 0 ? (
-              <Button
-                data-testid="legendary-event-add-team"
-                disabled={laneFull}
-                onClick={() => openEditor()}
-              >
-                <Plus />
-                {t("teams.add")}
-              </Button>
-            ) : null}
-          </div>
+          </>
         ) : null}
       </div>
 

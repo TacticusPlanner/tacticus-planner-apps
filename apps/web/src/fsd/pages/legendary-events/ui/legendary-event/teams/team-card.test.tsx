@@ -115,9 +115,13 @@ function renderEstimatedCard(
   return { cardActions, card, view }
 }
 
+/** Opens the depth editor from the card's range pill. */
+const openDepth = () =>
+  fireEvent.click(screen.getByTestId("team-card-depth-headline"))
 const depthField = () => screen.getByTestId("team-card-depth")
 const stepperInput = () =>
   within(depthField()).getByTestId("number-stepper-input")
+const summary = () => screen.getByTestId("team-card-depth-summary")
 
 function renderCard(
   value: LegendaryEventTeam,
@@ -304,9 +308,7 @@ describe("TeamCard", () => {
     ])
     expect(members[3]).toHaveAttribute("data-reserve", "true")
     expect(screen.getAllByTestId("team-card-objective")).toHaveLength(2)
-    expect(screen.getByTestId("team-card-points")).toHaveTextContent(
-      "1,925 points left · battles 1–7"
-    )
+    expect(summary()).toHaveTextContent("to 7, set by you · 1,925 pts left")
   })
 
   it("draws each owned member as the Event board does, with rank, stars and ability levels", () => {
@@ -368,26 +370,70 @@ describe("TeamCard", () => {
       within(melee!).getByText("Already cleared through battle 7")
     ).toHaveClass("sr-only")
     expect(minHits).not.toHaveAttribute("data-cleared")
-    expect(screen.getByTestId("team-card-points")).toHaveTextContent(
-      "175 points left · battles 1–7"
+    expect(summary()).toHaveTextContent("175 pts left")
+  })
+
+  it("starts the range pill and the bar after the battles the team has already cleared (feedback Dec 10)", () => {
+    const model = buildLanePointsModel(teamLane)
+    // Both covered objectives (and defeat-all) cleared in battles 1–3.
+    const progress = buildSyncedLaneProgress(model, {
+      encounters: Array.from({ length: 3 }, () => ({
+        objectivesCleared: [0, 1, 2],
+        highScore: 100,
+        encounterPoints: 100,
+      })),
+    })
+    const card = buildTeamCardViewModel(
+      team(),
+      teamLane,
+      teamUnitList,
+      undefined,
+      1,
+      undefined,
+      null,
+      undefined,
+      progress,
+      model
     )
+    expect(card.clearedBattles).toBe(3)
+    render(
+      <ul>
+        <TeamCard actions={actions()} card={card} lane={teamLane} />
+      </ul>,
+      { wrapper: i18nWrapper(i18n) }
+    )
+    expect(screen.getByTestId("team-card-depth-headline")).toHaveTextContent(
+      "4–7"
+    )
+    expect(summary()).toHaveTextContent(/^1–3 cleared · to 7, set by you/)
+    const bands = [
+      ...screen
+        .getByTestId("team-card-depth-bar")
+        .querySelectorAll("[data-band]"),
+    ].map((segment) => segment.getAttribute("data-band"))
+    expect(bands.slice(0, 4)).toEqual(["cleared", "cleared", "cleared", "sure"])
+    openDepth()
+    expect(
+      within(screen.getByTestId("team-card-depth-breakdown")).getByText("1–3")
+    ).toHaveAttribute("data-row", "cleared")
   })
 
   it("says the team cannot clear battle 1 at depth 0", () => {
     renderEstimatedCard(team(), estimateOf({ depth: 0 }), { run: 2 })
-    expect(screen.getByTestId("team-card-points")).toHaveTextContent(
-      "Can't clear battle 1 yet"
+    expect(summary()).toHaveTextContent("can't clear battle 1 yet")
+    expect(screen.getByTestId("team-card-depth-headline")).toHaveTextContent(
+      "Can't clear"
     )
   })
 
-  it("spells out the estimate's bands in Details and stripes the close and stretch battles", () => {
+  it("spells out the estimate's bands under the bar and stripes the close and stretch battles", () => {
     renderEstimatedCard(
       team(),
       estimateOf({ depth: 6, sureDepth: 5, stretchDepth: 7 }),
       { run: 2 }
     )
-    expect(screen.getByTestId("team-card-bands")).toHaveTextContent(
-      "Clears battles 1–5 safely, 6 likely, up to 7 at best"
+    expect(summary()).toHaveTextContent(
+      /^safe to 5 · 6 likely · up to 7 at best · [\d,]+ pts left$/
     )
     const segments = [
       ...screen
@@ -405,26 +451,23 @@ describe("TeamCard", () => {
     )
   })
 
-  it("leaves the bands out of Details when they match the depth", () => {
+  it("says one depth when the bands match it", () => {
     renderEstimatedCard(team(), estimateOf(), { run: 2 })
-    expect(screen.getByTestId("team-card-details")).toBeInTheDocument()
-    expect(screen.queryByTestId("team-card-bands")).toBeNull()
+    expect(summary()).toHaveTextContent(/^clears to 6 · /)
   })
 
   it("shows a plain dash for an incomplete team", () => {
     renderCard(team({ memberUnitIds: [teamUnits.a.id, teamUnits.b.id] }))
-    const points = screen.getByTestId("team-card-points")
-    expect(points).toHaveTextContent("—")
-    expect(points).not.toHaveTextContent("Set depth")
+    expect(screen.queryByTestId("team-card-depth-summary")).toBeNull()
+    expect(screen.queryByTestId("team-card-depth-headline")).toBeNull()
   })
 
-  it("shows a dash with the reason when the team has no depth", () => {
+  it("says when the team has no depth", () => {
     renderCard(team(), 2)
-    const points = screen.getByTestId("team-card-points")
-    expect(points).toHaveTextContent("—")
-    expect(
-      within(points).getByText("Set depth to see points left")
-    ).toHaveClass("sr-only")
+    expect(summary()).toHaveTextContent("no depth set")
+    expect(screen.getByTestId("team-card-depth-headline")).toHaveTextContent(
+      "No depth"
+    )
   })
 
   it("hides the count badge for a full team", () => {
@@ -440,23 +483,18 @@ describe("TeamCard", () => {
 
   it("shows the stored depth of the current run", () => {
     renderCard(team(), 1)
-    expect(screen.getByTestId("team-card-depth-label")).toHaveTextContent(
-      "Clear depth"
+    openDepth()
+    expect(stepperInput()).toHaveValue(7)
+    expect(screen.getByTestId("team-card-depth-source")).toHaveTextContent(
+      "Set by you"
     )
-    expect(
-      within(screen.getByTestId("team-card-depth")).getByTestId(
-        "number-stepper-input"
-      )
-    ).toHaveValue(7)
   })
 
   it("prompts Set depth for a run without a depth and steps from 1", () => {
     vi.useFakeTimers()
     try {
       const cardActions = renderCard(team(), 2)
-      expect(screen.getByTestId("team-card-depth-label")).toHaveTextContent(
-        "Set depth"
-      )
+      openDepth()
       fireEvent.click(
         within(screen.getByTestId("team-card-depth")).getByTestId(
           "number-stepper-increase"
@@ -475,6 +513,7 @@ describe("TeamCard", () => {
     vi.useFakeTimers()
     try {
       const cardActions = renderCard(team(), 1)
+      openDepth()
       const stepper = screen.getByTestId("team-card-depth")
       const increase = within(stepper).getByTestId("number-stepper-increase")
       fireEvent.click(increase)
@@ -501,17 +540,14 @@ describe("TeamCard", () => {
     const { cardActions } = renderEstimatedCard(team(), estimateOf(), {
       run: 2,
     })
+    openDepth()
     expect(stepperInput()).toHaveValue(6)
-    expect(depthField()).toHaveAttribute("data-estimated", "true")
-    expect(screen.getByTestId("team-card-depth-estimated")).toHaveTextContent(
-      "estimated"
+    expect(screen.getByTestId("team-card-depth-source")).toHaveTextContent(
+      "Estimated"
     )
-    expect(screen.getByTestId("team-card-depth-margin")).toHaveTextContent(
-      "21% above battle 6 · 32% short of battle 7"
-    )
-    expect(screen.getByTestId("team-card-depth-label")).toHaveTextContent(
-      "Clear depth"
-    )
+    const breakdown = screen.getByTestId("team-card-depth-breakdown")
+    expect(breakdown).toHaveTextContent("Clears safely1–6")
+    expect(breakdown).toHaveTextContent("Battle 732% short")
     expect(screen.queryByTestId("team-card-depth-use-estimate")).toBeNull()
     expect(
       within(depthField()).queryByTestId("number-stepper-clear")
@@ -525,11 +561,14 @@ describe("TeamCard", () => {
       const { cardActions } = renderEstimatedCard(team(), estimateOf(), {
         run: 2,
       })
+      openDepth()
       fireEvent.click(
         within(depthField()).getByTestId("number-stepper-increase")
       )
       expect(stepperInput()).toHaveValue(7)
-      expect(depthField()).not.toHaveAttribute("data-estimated")
+      expect(screen.getByTestId("team-card-depth-source")).toHaveTextContent(
+        "Set by you"
+      )
       act(() => {
         vi.advanceTimersByTime(400)
       })
@@ -565,13 +604,16 @@ describe("TeamCard", () => {
         ],
       })
       const { cardActions } = renderEstimatedCard(manualNine, estimateOf())
+      openDepth()
       expect(stepperInput()).toHaveValue(9)
-      expect(screen.getByTestId("team-card-depth-hint")).toHaveTextContent(
-        "estimate ~6"
-      )
+      expect(
+        screen.getByTestId("team-card-depth-use-estimate")
+      ).toHaveTextContent("Use estimate (6)")
       fireEvent.click(screen.getByTestId("team-card-depth-use-estimate"))
       expect(stepperInput()).toHaveValue(6)
-      expect(depthField()).toHaveAttribute("data-estimated", "true")
+      expect(screen.getByTestId("team-card-depth-source")).toHaveTextContent(
+        "Estimated"
+      )
       act(() => {
         vi.advanceTimersByTime(400)
       })
@@ -587,20 +629,19 @@ describe("TeamCard", () => {
       team(),
       estimateOf({ depth: 8 })
     )
+    openDepth()
     expect(stepperInput()).toHaveValue(7)
-    expect(screen.getByTestId("team-card-depth-hint")).toHaveTextContent(
-      "estimate ~8"
-    )
+    expect(
+      screen.getByTestId("team-card-depth-use-estimate")
+    ).toHaveTextContent("Use estimate (8)")
     expect(cardActions.onDepthChange).not.toHaveBeenCalled()
     expect(cardActions.onUseEstimate).not.toHaveBeenCalled()
   })
 
-  it("carries uncalibrated in the estimated tag's tooltip", async () => {
+  it("says an uncalibrated estimate is a rough guide", () => {
     renderEstimatedCard(team(), estimateOf({ calibrated: false }), { run: 2 })
-    fireEvent.pointerMove(screen.getByTestId("team-card-depth-estimated"), {
-      pointerType: "mouse",
-    })
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("Rough guide")
+    openDepth()
+    expect(depthField()).toHaveTextContent("Rough guide")
   })
 
   it("reads Not enough for battle 1 yet for an estimate of 0", () => {
@@ -609,9 +650,10 @@ describe("TeamCard", () => {
       estimateOf({ depth: 0, marginAbovePct: null, shortfallToNextPct: 21 }),
       { run: 2 }
     )
+    openDepth()
     expect(stepperInput()).toHaveValue(null)
-    expect(screen.getByTestId("team-card-depth-margin")).toHaveTextContent(
-      "Not enough for battle 1 yet · 21% short of battle 1"
+    expect(screen.getByTestId("team-card-depth-breakdown")).toHaveTextContent(
+      "Battle 121% short"
     )
   })
 
@@ -621,18 +663,14 @@ describe("TeamCard", () => {
       run: 2,
       roster: ownedRoster(value.memberUnitIds.slice(1)),
     })
-    expect(screen.getByTestId("team-card-depth-locked")).toHaveTextContent(
-      "1 locked member not counted"
-    )
+    openDepth()
+    expect(depthField()).toHaveTextContent("1 locked member not counted")
   })
 
   it("shows a stored objective the members don't meet as not covered (feedback Dec 9)", () => {
     renderCard(team({ objectiveIndexes: [0, 2] }))
     // Objective 2 (No Resilient) is stored, but Beth is Resilient: the members don't meet it.
     expect(screen.getAllByTestId("team-card-objective")).toHaveLength(1)
-    expect(screen.getByTestId("team-card-uncovered")).toHaveTextContent(
-      "No Resilient"
-    )
     expect(
       screen
         .getAllByTestId("team-card-objective-slot")
@@ -651,38 +689,29 @@ describe("TeamCard", () => {
     expect(within(strip).getAllByTestId("team-card-objective")).toHaveLength(1)
   })
 
-  it("names the objectives no member covers in Details, the ones the strip shows faint (audit 3 T6)", () => {
-    renderCard(team({ objectiveIndexes: [0] }))
-    const strip = screen.getByRole("list", { name: "Objectives" })
-    const uncoveredCount =
-      teamLane.unitsRestrictions.length -
-      within(strip).getAllByTestId("team-card-objective").length
-    const line = screen.getByTestId("team-card-uncovered")
-    expect(line).toHaveTextContent(/^Doesn't cover: /)
-    expect(
-      line.textContent.replace("Doesn't cover: ", "").split(", ")
-    ).toHaveLength(uncoveredCount)
-  })
-
-  it("shows the depth as a header pill and a bar, and hides the stepper until Edit", async () => {
+  it("opens the depth editor from the range pill, not from the card's menu (feedback Dec 10)", async () => {
     const user = userEvent.setup()
     renderCard(team())
     const pill = screen.getByTestId("team-card-depth-headline")
     expect(pill).toHaveTextContent("1–7")
-    expect(pill).toHaveAccessibleName("Battles 1–7")
-    const bar = screen.getByRole("img", { name: /^Clears battles 1–7 of / })
-    expect(bar).toBeInTheDocument()
-    const editor = screen.getByTestId("team-card-depth-editor")
-    expect(editor).not.toBeVisible()
-    // Edit clear depth sits in the card's menu, not as a pencil beside it (audit T2).
-    expect(
-      screen.queryByRole("button", { name: "Edit clear depth" })
-    ).not.toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: /^Actions for / }))
-    await user.click(
-      await screen.findByRole("menuitem", { name: "Edit clear depth" })
+    expect(pill).toHaveAccessibleName(
+      "Edit clear depth of Melee: Battles 1–7 to play"
     )
-    expect(editor).toBeVisible()
+    expect(
+      screen.getByRole("img", { name: /^to 7, set by you/ })
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId("team-card-depth")).toBeNull()
+    await user.click(screen.getByRole("button", { name: /^Actions for / }))
+    expect(
+      screen.queryByRole("menuitem", { name: /clear depth/i })
+    ).not.toBeInTheDocument()
+    await user.keyboard("{Escape}")
+    await user.click(pill)
+    expect(
+      await screen.findByRole("dialog", { name: "Melee: clear depth" })
+    ).toBeInTheDocument()
+    await user.click(screen.getByTestId("team-card-depth-done"))
+    expect(screen.queryByRole("dialog")).toBeNull()
   })
 
   it("reads a depth past the lane's last battle as the whole lane", () => {
@@ -697,7 +726,7 @@ describe("TeamCard", () => {
       { wrapper: i18nWrapper(i18n) }
     )
     expect(screen.getByTestId("team-card-depth-headline")).toHaveAccessibleName(
-      `Battles 1–${teamLane.battleIds.length}`
+      `Edit clear depth of Melee: Battles 1–${teamLane.battleIds.length} to play`
     )
   })
 
@@ -733,18 +762,14 @@ describe("TeamCard", () => {
       return screen.getByTestId("team-card-power")
     }
 
-    it("shows the plain sum with digit grouping on the points-left line", () => {
+    it("shows the plain sum with digit grouping in Details", () => {
       const power = renderPower({ teamPower: 98895, teamPowerStatus: "ready" })
       expect(power).toHaveTextContent("Team power 98,895")
       expect(power).toHaveAttribute("data-state", "ready")
-      // Beside the points left in Details; the line wraps between the two, never inside either
-      // (French at 375px).
-      const points = screen.getByTestId("team-card-points")
-      expect(power.parentElement).toBe(points.parentElement)
+      expect(screen.getByTestId("team-card-details")).toContainElement(power)
+      // The Details line wraps between its parts, never inside one (French at 375px).
       expect(power.parentElement).toHaveClass("flex-wrap")
-      expect(power.parentElement).not.toHaveClass("whitespace-nowrap")
       expect(power).toHaveClass("whitespace-nowrap")
-      expect(points).toHaveClass("whitespace-nowrap")
     })
 
     it("shows a placeholder dash while the power data loads", () => {
@@ -768,9 +793,7 @@ describe("TeamCard", () => {
         "sr-only"
       )
       // The rest of the card is unchanged.
-      expect(screen.getByTestId("team-card-points")).toHaveTextContent(
-        "1,925 points left · battles 1–7"
-      )
+      expect(summary()).toHaveTextContent("1,925 pts left")
     })
 
     it("names the unsynced roster, not the power data, as the reason", async () => {
@@ -792,7 +815,9 @@ describe("TeamCard", () => {
       renderCard(team(), 1, actions(), 3)
       const line = screen.getByTestId("team-card-last-run")
       expect(line).toHaveTextContent("Last run: cleared up to battle 3")
-      expect(stepperInput()).toHaveValue(7)
+      expect(screen.getByTestId("team-card-depth-headline")).toHaveTextContent(
+        "1–7"
+      )
       expect(screen.getByTestId("team-card-details")).toContainElement(line)
     })
 
@@ -862,7 +887,7 @@ describe("TeamCard", () => {
         "Needs at least 3 characters"
       )
       expect(screen.queryByTestId("team-card-depth")).toBeNull()
-      expect(screen.queryByTestId("team-card-depth-label")).toBeNull()
+      expect(screen.queryByTestId("team-card-depth-headline")).toBeNull()
     })
 
     it("keeps Edit and Delete", async () => {
@@ -881,7 +906,9 @@ describe("TeamCard", () => {
       })
       expect(card.incomplete).toBe(false)
       expect(screen.queryByTestId("team-card-incomplete")).toBeNull()
-      expect(stepperInput()).toHaveValue(5)
+      expect(screen.getByTestId("team-card-depth-headline")).toHaveTextContent(
+        "1–5"
+      )
     })
   })
 })

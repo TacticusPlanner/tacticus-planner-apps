@@ -253,8 +253,6 @@
     "hiddenUnits_other": "{{count}} unidades más, mostrarlas",
     "createTeam_one": "Equipo para {{count}} objetivo",
     "createTeam_other": "Equipo para {{count}} objetivos",
-    "expand": "Expandir",
-    "collapse": "Contraer",
     "showAll": "Mostrar todos",
     "showBest": "Mostrar los mejores {{count}}"
   },
@@ -443,8 +441,9 @@
     "clearedLeading": "Batallas 1–{{last}} superadas",
     "showCleared": "Mostrar",
     "hideCleared": "Ocultar",
-    "editMarksHint": "Marca batallas como Quizá superar o Parar aquí; el plan de fichas sigue tus marcas.",
-    "done": "Listo"
+    "editMarksHint": "Toca una celda para cambiar: Quizá superable, Parar aquí, sin marca. Toca el número de una batalla para la batalla entera.",
+    "done": "Listo",
+    "sheetLane": "Carril"
   },
   "whatIf": {
     "toggle": "Y si…",
@@ -458,7 +457,13 @@
     "up": "+{{value}}",
     "down": "−{{value}}",
     "cell": "Y si: superar {{objective}} en la batalla {{battle}}",
-    "dialogHint": "Marca las batallas que esperas superar para ver lo que suman. No se guarda nada."
+    "dialogHint": "Marca las batallas que esperas superar. Toca el número de una batalla para marcarla entera. No se guarda nada.",
+    "sheetBattles_one": "1 batalla · 1 ficha",
+    "sheetBattles_other": "{{count}} batallas · {{count}} fichas",
+    "sheetEmpty": "Aún no hay batallas marcadas",
+    "sheetPoints": "Puntos {{from}} → {{to}}",
+    "details": "Detalles",
+    "battle": "Y si: superar todos los objetivos de la batalla {{battle}}"
   },
   "battles": {
     "loading": "Cargando batallas…",
@@ -509,10 +514,17 @@
     },
     "toasts": {
       "error": "No se pudieron guardar tus marcas."
+    },
+    "cycle": {
+      "cell": "{{objective}}, batalla {{battle}}: {{mark}}. Toca para {{next}}",
+      "battle": "Batalla {{battle}}: cambiar la marca de todos los objetivos sin superar",
+      "counts": "{{maybe}} quizá · {{stopped}}",
+      "stopped_one": "1 batalla parada",
+      "stopped_other": "{{count}} batallas paradas"
     }
   },
   "teams": {
-    "title": "Equipos",
+    "title": "Equipos seleccionados",
     "add": "Crear equipo",
     "empty": "Aún no hay equipos en {{lane}}.",
     "loading": "Cargando equipos…",
@@ -538,9 +550,7 @@
     "menu": {
       "label": "Acciones de {{name}}",
       "edit": "Editar",
-      "delete": "Eliminar",
-      "editDepth": "Editar profundidad",
-      "closeDepth": "Ocultar profundidad"
+      "delete": "Eliminar"
     },
     "editor": {
       "createTitle": "Crear equipo en {{lane}}",
@@ -549,7 +559,6 @@
       "nameTooLong": "Usa como máximo {{max}} caracteres.",
       "defaultName": "Equipo {{number}}",
       "members": "Miembros",
-      "coverage": "Objetivos cubiertos",
       "depth": "Profundidad para la ronda {{run}}",
       "save": "Guardar equipo",
       "needsMembers": "Un equipo necesita al menos {{min}} personajes",
@@ -557,13 +566,11 @@
       "notSaved": "Tu plan se ha recargado, así que este equipo no se guardó. Revísalo y vuelve a guardarlo.",
       "cancel": "Cancelar",
       "saveAndAddAnother": "Guardar y añadir otro",
-      "footer": {
-        "summary": "Resumen del equipo",
-        "noCoverage": "Ningún objetivo cubierto",
-        "depth": "Profundidad {{depth}}",
-        "depthEstimated": "Profundidad ~{{depth}} · estimada",
-        "depthUnset": "Profundidad sin definir"
-      }
+      "team": "Equipo",
+      "addReserve": "Añadir reserva",
+      "depthLabel": "Profundidad",
+      "estimate": "estimación",
+      "stopPickingReserve": "Dejar de elegir reserva"
     },
     "picker": {
       "count": "{{members}}/5",
@@ -574,23 +581,20 @@
       "locked": "Bloqueada",
       "add": "Añadir a {{name}}",
       "remove": "Quitar a {{name}}",
-      "setReserve": "Poner a {{name}} como reserva",
       "unsetReserve": "Quitar a {{name}} como reserva",
       "full": "Un equipo tiene como máximo cinco miembros. Quita uno para añadir otro.",
-      "points": "Quedan {{points}} pts",
       "objectives": "Ordenar por objetivo",
       "objectiveChip_one": "{{objective}}: {{count}} unidad lo cumple",
       "objectiveChip_other": "{{objective}}: {{count}} unidades lo cumplen",
       "doesNotSatisfy": "No cumple: {{objectives}}",
-      "notMatchingDivider": "No cumplen los objetivos elegidos",
+      "notMatchingDivider": "Otras unidades",
       "sort": "Ordenar",
       "sortPointsLeft": "Puntos restantes",
       "sortPower": "Poder",
-      "estimating": "Estimando…",
-      "pointsScope": "Puntos restantes en todo el carril, todas las batallas",
       "tier": "Nivel {{tier}}",
       "options": "Opciones",
-      "clears": "Supera ~{{depth}}"
+      "matchingDivider": "Cumple {{objectives}}",
+      "pickReserve": "Toca una unidad para hacerla reserva."
     },
     "toasts": {
       "reloaded": "Tu plan cambió en otro dispositivo y se ha recargado. Inténtalo de nuevo.",
@@ -606,10 +610,7 @@
     },
     "lastRun": "Última ronda: superó hasta la batalla {{battle}}",
     "lastRunNone": "Última ronda: ninguna batalla superada",
-    "pointsLeft": "Quedan {{points}} puntos · batallas 1–{{depth}}",
-    "pointsLeftNeedsDepth": "Fija la profundidad para ver los puntos restantes",
     "clearedThrough": "Ya completado hasta la batalla {{battle}}",
-    "pointsLeftCannotClear": "Aún no supera la batalla 1",
     "laneFull": "Este carril ya tiene el máximo de {{max}} equipos.",
     "depthBar": {
       "battles": "Batallas 1–{{depth}}",
@@ -618,25 +619,33 @@
       "label": "Supera las batallas 1–{{depth}} de {{total}}",
       "labelNone": "No supera ninguna de {{total}} batallas",
       "close": "Cerca de la batalla {{battle}}",
-      "bands": {
-        "sure": "Supera las batallas 1–{{sure}} seguro",
-        "sureNone": "Ninguna batalla segura",
-        "likely": "{{battle}} probablemente",
-        "likelyRange": "{{from}}–{{to}} probablemente",
-        "stretch": "hasta {{stretch}} en el mejor caso"
-      },
       "manual": "Profundidad fijada por ti",
-      "toneManual": "Fijada por ti",
-      "toneRoom": "Con margen",
-      "range": "1–{{depth}}",
       "unsetShort": "Sin profundidad",
-      "cannotClearShort": "No supera"
+      "cannotClearShort": "No supera",
+      "rangeFrom": "{{from}}–{{to}}",
+      "rangeOne": "{{battle}}",
+      "doneShort": "Superadas",
+      "rangeLabel": "Batallas {{from}}–{{to}} por jugar",
+      "doneLabel": "Batallas 1–{{cleared}} ya superadas",
+      "summary": {
+        "clearedOne": "1 superada",
+        "cleared": "1–{{to}} superadas",
+        "unset": "sin profundidad",
+        "cannotClear": "aún no supera la batalla 1",
+        "manual": "hasta {{depth}}, fijada por ti",
+        "clears": "supera hasta {{depth}}",
+        "sure": "segura hasta {{sure}}",
+        "likely": "{{battle}} probable",
+        "likelyRange": "{{from}}–{{to}} probables",
+        "stretch": "hasta {{stretch}} en el mejor caso",
+        "close": "cerca de {{battle}}",
+        "pointsLeft": "quedan {{points}} pts"
+      }
     },
     "editDepth": "Editar profundidad",
     "details": "Detalles",
     "objectives": "Objetivos",
     "objectiveUncovered": "{{objective}}: ningún miembro del equipo lo cubre",
-    "uncovered": "No cubre: {{objectives}}",
     "sort": {
       "title": "Ordenar",
       "options": {
@@ -646,6 +655,21 @@
         "objectives": "Más objetivos",
         "weakest": "Más débiles primero"
       }
+    },
+    "depthEditor": {
+      "title": "{{name}}: profundidad",
+      "open": "Editar la profundidad de {{name}}",
+      "cleared": "Ya superadas",
+      "safe": "Seguras",
+      "likely": "Probables",
+      "likelyMargin": "Probables ({{percent}} % por encima de la batalla {{battle}})",
+      "atBest": "En el mejor caso",
+      "battle": "Batalla {{battle}}",
+      "shortValue": "faltan {{percent}} %",
+      "estimated": "Estimada",
+      "setByYou": "Fijada por ti",
+      "useEstimate": "Usar estimación ({{depth}})",
+      "done": "Listo"
     }
   },
   "objective": {

@@ -23,4 +23,13 @@ describe("eventUnitChipLayout", () => {
       kind: "stack",
     })
   })
+
+  it("gives the team editor's unit rows the pick layout, with or without the name", () => {
+    expect(
+      eventUnitChipLayout({ fill: true, showName: true, pick: true })
+    ).toEqual({ kind: "pick" })
+    expect(
+      eventUnitChipLayout({ fill: true, showName: false, pick: true })
+    ).toEqual({ kind: "pick" })
+  })
 })

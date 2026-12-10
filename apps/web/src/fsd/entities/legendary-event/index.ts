@@ -108,7 +108,6 @@ export { chipRankTone } from "./lib/chip-rank-tone"
 export { rankAbbreviation } from "./lib/rank-abbreviation"
 export {
   eventUnitChipData,
-  ownedUnitChipData,
   type EventUnitChipData,
 } from "./lib/event-unit-chip-data"
 export {

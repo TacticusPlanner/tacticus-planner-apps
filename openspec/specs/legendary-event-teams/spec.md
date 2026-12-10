@@ -8,7 +8,7 @@ Defines the per-lane Teams section of a Legendary Event page: the team card, the
 
 ### Requirement: Each Event board lane column has a Teams section with one card per team
 
-Each lane column of the Teams tab's Event board SHALL show a Teams section, under its unit table, listing that lane's teams in the order of the lane's sort (see "A lane's teams follow a sort") as one card per team. A card SHALL show the team name, its members in position order as unit chips five across the card (the `legendary-events-hub` unit chip's card layout, following the unit tile view, with rank shading per the Rank shading setting and the unit details) with a count badge ("N/5") whenever fewer than five members, the reserve member when present as a sixth chip with a dashed border, labelled as the reserve, a **coverage strip** beside the team name when the card is at least 28rem wide, and on a line of its own under the name on narrower cards, never squeezing the name out (so five named member chips keep a line of their own), with one fixed slot per lane objective in objective order (an objective the current members derive shows its icon and points; any other objective shows faint and does not count toward points, even when the team stores it, so a card never shows an objective its members don't meet as covered, and teams scan down by column), the clear depth as a **depth pill** in the card header ("1–n"; "No depth" when null; "Can't clear" at depth 0; read as "Battles 1–n" by assistive technology), in the caution colour when within 10% of the next battle, and a **depth bar** of one segment per lane battle filled through the depth, toned (set by you, or within 10% of the next battle) with no headline of its own, and an edit button that reveals the depth stepper (shown at once when there is no depth), a **Details** fold with the team's **points left** (see the points-left requirement), its **total power** and the last-run line, and an actions menu with Edit and Delete. A card SHALL offer no manual reordering (no drag handle, no Move up / Move down). The same team SHALL never be rendered more than once, whatever the number of objectives it covers. The section SHALL carry an explicit **Create team** button: in its header once the lane has a team, and as the one action of the lane's empty state while it has none; no scroll, swipe or other gesture SHALL create or open a team. A member chip SHALL be a button that opens the member's details (see the `legendary-events-hub` details requirement).
+Each lane column of the Teams tab's Event board SHALL show a Teams section headed **Selected teams**, under its unit table, with Suggest teams and Create team on one row under the heading and the lane's Sort on a row of its own below them, listing that lane's teams in the order of the lane's sort (see "A lane's teams follow a sort") as one card per team. A card SHALL show the team name, its members in position order as unit chips five across the card (the `legendary-events-hub` unit chip's card layout, following the unit tile view, with rank shading per the Rank shading setting and the unit details) with a count badge ("N/5") whenever fewer than five members, the reserve member when present as a sixth chip with a dashed border, labelled as the reserve, a **coverage strip** beside the team name when the card is at least 28rem wide, and on a line of its own under the name on narrower cards, never squeezing the name out (so five named member chips keep a line of their own), with one fixed slot per lane objective in objective order (an objective the current members derive shows its icon and points; any other objective shows faint and does not count toward points, even when the team stores it, so a card never shows an objective its members don't meet as covered, and teams scan down by column), the clear depth as a **depth pill** in the card header that starts after the battles the team's covered objectives have already cleared ("4–9" when battles 1–3 are cleared for them, "1–9" when none are; "Cleared" when the depth adds nothing past them; "No depth" when null; "Can't clear" at depth 0; read as "Battles 4–9 to play" by assistive technology), in the caution colour when within 10% of the next battle, which is a button that opens the depth editor (see "Clear depth is a manual stepper per run"), a **depth bar** of one segment per lane battle, the battles already cleared grey and the rest filled through the depth, toned (set by you, or within 10% of the next battle), then one **summary line** under the bar ("1–3 cleared · safe to 7 · 8–9 likely · 112 pts left"; the points per the points-left requirement), a **Details** fold with the team's **total power** and the last-run line, and an actions menu with Edit and Delete. A card SHALL offer no manual reordering (no drag handle, no Move up / Move down). The same team SHALL never be rendered more than once, whatever the number of objectives it covers. The section SHALL carry an explicit **Create team** button: in its header once the lane has a team, and as the one action of the lane's empty state while it has none; no scroll, swipe or other gesture SHALL create or open a team. A member chip SHALL be a button that opens the member's details (see the `legendary-events-hub` details requirement).
 
 #### Scenario: Teams render in order on a lane
 
@@ -45,13 +45,27 @@ Each lane column of the Teams tab's Event board SHALL show a Teams section, unde
 
 - **GIVEN** a team with a displayed depth of 9 on an 18-battle lane
 - **WHEN** its card renders
-- **THEN** its header shows a "1–9" pill read as "Battles 1–9", and the depth bar fills nine segments with no headline of its own
+- **THEN** its header shows a "1–9" pill read as "Battles 1–9 to play", and the depth bar fills nine segments
+
+#### Scenario: Depth pill after cleared battles
+
+- **GIVEN** a team whose covered objectives are cleared in battles 1–3, with a manual depth of 7
+- **WHEN** its card renders
+- **THEN** the pill reads "4–7", the bar's first three segments are grey and the next four filled, and the summary line reads "1–3 cleared · to 7, set by you"
+- **WHEN** the user presses the pill
+- **THEN** the depth editor opens
+
+#### Scenario: Toolbar rows
+
+- **GIVEN** Alpha has two teams
+- **WHEN** the Teams section renders
+- **THEN** it is headed "Selected teams", Suggest teams and Create team share the row under it, and Sort sits on its own row below
 
 #### Scenario: Points per battle on the card
 
 - **GIVEN** an Alpha team covering objectives worth 20 and 25, with a displayed depth of 2, on a lane whose first two battles have battle points 32 and 28 and defeat-all 32, and no synced progress
 - **WHEN** its card renders
-- **THEN** it shows 274 points left in battles 1–2: battle 1 is 32 + 32 + 32 + 20 + 25 = 141 and battle 2 is 28 + 28 + 32 + 20 + 25 = 133
+- **THEN** its summary line ends "274 pts left": battle 1 is 32 + 32 + 32 + 20 + 25 = 141 and battle 2 is 28 + 28 + 32 + 20 + 25 = 133
 
 The total power SHALL be the sum of the non-reserve members' power (the `character-combat-power` estimate at their synced state, items included), without horde-mode multipliers; a member the roster does not hold adds 0 and is covered by the card's "not counted" note. It SHALL be labelled "Team power" with locale digit grouping, and it SHALL update when the roster syncs or the members change. While the roster or the `unit-power` dataset is loading it SHALL show a placeholder dash. When the roster could not be read, or power data is unavailable for any owned member, it SHALL show "—" with an accessible reason rather than a partial sum. On mobile the total power SHALL sit on the same line as the points left.
 
@@ -75,48 +89,48 @@ The total power SHALL be the sum of the non-reserve members' power (the `charact
 
 ### Requirement: Clear depth is a manual stepper per run
 
-Each card and the editor SHALL expose the clear depth of the current run as a stepper bounded 1..(lane battle count) with a clear control that sets it to null. The current run SHALL be the event's resolved run (`legendary-event-run-resolution`): the run in progress, else the next run to start, and run 1 when the run is unknown. Every depth write SHALL carry that run, so a depth set during another run is kept. Any value set by the user SHALL be stored with source `manual`. On the card, each stepper change SHALL show at once, and a rapid run of changes SHALL be sent as one write carrying the final value once the changes settle; a run that ends on the starting value SHALL send nothing. When the current run has no manual depth and a clear estimate exists (see `legendary-event-clear-estimates`), the stepper SHALL show the estimate marked "estimated" with its margin line ("N% above battle n · M% short of battle n+1"), and − or + SHALL start from the estimate and store a manual depth. When a manual depth exists and an estimate exists, the card SHALL show a muted "estimate ~n" hint and a **Use estimate** control that clears the current run's manual depth. An estimated depth of 0 SHALL read "Not enough for battle 1 yet". Members that are not owned SHALL be noted as not counted. The estimate SHALL never be written to the API; the `estimate` source is not used by this client. Every depth write SHALL report the estimate shown at the time (or none) with the analytics event.
+A card's **depth editor** (opened from its depth pill: a content-height sheet on a phone, a narrow dialog on desktop, closed with Done) and the team editor SHALL expose the clear depth of the current run as a stepper bounded 1..(lane battle count) with a clear control that sets it to null. The current run SHALL be the event's resolved run (`legendary-event-run-resolution`): the run in progress, else the next run to start, and run 1 when the run is unknown. Every depth write SHALL carry that run, so a depth set during another run is kept. Any value set by the user SHALL be stored with source `manual`. The depth editor SHALL say whether the depth is Estimated or Set by you and break it down: the battles already cleared for the team's objectives, the ones it clears safely, the likely ones (with the margin above the last), the ones at best, and the first battle it falls short of with its shortfall. From a card, each stepper change SHALL show at once, and a rapid run of changes SHALL be sent as one write carrying the final value once the changes settle; a run that ends on the starting value SHALL send nothing. When the current run has no manual depth and a clear estimate exists (see `legendary-event-clear-estimates`), the stepper SHALL show the estimate marked "estimated" with its margin line ("N% above battle n · M% short of battle n+1"), and − or + SHALL start from the estimate and store a manual depth. When a manual depth exists and an estimate exists, the editors SHALL offer **Use estimate (n)** that clears the current run's manual depth. An estimated depth of 0 SHALL read "Not enough for battle 1 yet". Members that are not owned SHALL be noted as not counted. The estimate SHALL never be written to the API; the `estimate` source is not used by this client. Every depth write SHALL report the estimate shown at the time (or none) with the analytics event.
 
 #### Scenario: Depth set from the card
 
 - **GIVEN** a team with no depth on an 18-battle lane and no estimate available
-- **WHEN** the user presses + three times in quick succession
-- **THEN** the card shows 1, 2 then 3 as they are pressed, and once the presses settle one write saves the team with `run` 1, `expectedBattleClears` 3 and source `manual`
+- **WHEN** the user opens the card's depth editor and presses + three times in quick succession
+- **THEN** the editor shows 1, 2 then 3 as they are pressed, and once the presses settle one write saves the team with `run` 1, `expectedBattleClears` 3 and source `manual`
 
 #### Scenario: Depth is per run
 
 - **GIVEN** a team with a run-1 depth of 7, the synced progress says the event is in run 2, and no estimate is available
 - **WHEN** the card renders
-- **THEN** it shows "Set depth", and setting 9 saves `run` 2 while the run-1 depth of 7 is still in the plan
+- **THEN** its pill reads "No depth", and setting 9 in its depth editor saves `run` 2 while the run-1 depth of 7 is still in the plan
 
 #### Scenario: Depth cleared
 
 - **WHEN** the user clears the depth and no estimate is available
-- **THEN** the card shows "Set depth" and the team is saved with a null depth and null source for the current run
+- **THEN** the pill reads "No depth" and the team is saved with a null depth and null source for the current run
 
 #### Scenario: Estimate shown without a manual depth
 
 - **GIVEN** the worked Uthar Alpha team with an estimated depth of 6 and no manual depth for the current run
 - **WHEN** the card renders
-- **THEN** the stepper shows 6 marked "estimated" with "12% above battle 6 · 37% short of battle 7", and nothing is written
+- **THEN** its depth editor shows 6, Estimated, with battle 6 likely 12% above it and battle 7 37% short, and nothing is written
 
 #### Scenario: Override from the estimate
 
 - **GIVEN** that card
 - **WHEN** the user presses + once
-- **THEN** the card shows 7 without the "estimated" mark, one write saves `expectedBattleClears` 7 with source `manual`, and the analytics event carries `estimate` 6
+- **THEN** the editor shows 7, Set by you, one write saves `expectedBattleClears` 7 with source `manual`, and the analytics event carries `estimate` 6
 
 #### Scenario: Use estimate
 
 - **GIVEN** a team with a manual depth of 9 for the current run and an estimate of 6
 - **WHEN** the user presses Use estimate
-- **THEN** the current run's depth is saved as null and the card shows 6 marked "estimated"
+- **THEN** the current run's depth is saved as null and the editor shows 6, Estimated
 
 #### Scenario: Roster change moves the estimate, not the manual value
 
 - **GIVEN** a team with a manual depth of 7 and an estimate of 6
 - **WHEN** a sync raises a member's rank so the estimate becomes 8
-- **THEN** the card still shows 7, with the hint "estimate ~8", and no write happens
+- **THEN** the card still shows 7 and its depth editor offers Use estimate (8), and no write happens
 
 ### Requirement: The plan is persisted through the API with one revision
 
@@ -216,7 +230,7 @@ Opening the editor on a team whose stored name is empty or equals its lane id SH
 
 ### Requirement: A team card shows the points it has left within its depth
 
-A card's points figure SHALL be the lane reachable points (`legendary-event-upgrade-impact`) of that team alone over battles 1..its displayed depth on the synced progress, read as "N points left · battles 1–D". Other teams are not deducted. Without a usable depth it SHALL show "—" with a reason, or "Can't clear battle 1 yet" at depth 0 (see scenarios).
+A card's points figure SHALL be the lane reachable points (`legendary-event-upgrade-impact`) of that team alone over battles 1..its displayed depth on the synced progress, read as "N pts left" at the end of the card's summary line, which already names the battles. Other teams are not deducted. Without a usable depth, or with nothing left, the line SHALL show no points (see scenarios).
 
 Assumptions:
 
@@ -228,79 +242,38 @@ Assumptions:
 - **GIVEN** Lysander Alpha (battle points 32, 28, 33, 37, 44, 48, 45, 48, 44, 46, 48, 47, 48, 49, ...; defeat-all 32; Eviscerate 75, Suppressive Fire 95, Flying 80, Min 5 Hits 85, No Resilient 40) with synced progress where battles 1–13 have defeat-all and No Resilient cleared and full kill and high scores, Eviscerate cleared in battles 5 and 6, Flying cleared nowhere, and battle 14 onward untouched
 - **AND** a team "Flying · No Resilient" covering Flying and No Resilient with an estimated depth of 11
 - **WHEN** its card renders
-- **THEN** each of battles 1–11 has kill score 0, high score 0, defeat-all 0, No Resilient 0 and Flying 80 left, so it shows "880 points left · battles 1–11"
+- **THEN** each of battles 1–11 has kill score 0, high score 0, defeat-all 0, No Resilient 0 and Flying 80 left, so its summary line ends "880 pts left"
 
 #### Scenario: A deeper team earns from the battles past the cleared ones
 
 - **GIVEN** the same progress and a team covering No Resilient with an estimated depth of 14
 - **WHEN** its card renders
-- **THEN** battles 1–13 add 0 and battle 14 adds 49 + 49 + 32 + 40 = 170, so it shows "170 points left · battles 1–14"
+- **THEN** battles 1–13 add 0 and battle 14 adds 49 + 49 + 32 + 40 = 170, so its summary line ends "170 pts left"
 - **AND** the No Resilient chip is not marked cleared, because battle 14 has it open
 
 #### Scenario: Partially cleared objective
 
 - **GIVEN** the same progress and a team covering Eviscerate with an estimated depth of 11
 - **WHEN** its card renders
-- **THEN** Eviscerate is open in battles 1–4 and 7–11, so it shows 9 × 75 = "675 points left · battles 1–11", and the Eviscerate chip is not marked cleared
+- **THEN** Eviscerate is open in battles 1–4 and 7–11, so its summary line ends 9 × 75 = "675 pts left", and the Eviscerate chip is not marked cleared
 
 #### Scenario: No depth
 
 - **GIVEN** a complete team with no manual depth and no estimate
 - **WHEN** its card renders
-- **THEN** the points figure shows "—" with "Set depth to see points left"
+- **THEN** the summary line reads "no depth set" with no points
 
 #### Scenario: Depth 0
 
 - **GIVEN** a complete team whose estimate is 0 clears
 - **WHEN** its card renders
-- **THEN** the points figure reads "Can't clear battle 1 yet", not "0 points left · battles 1–0"
+- **THEN** the summary line reads "can't clear battle 1 yet" with no points
 
 #### Scenario: Incomplete team
 
 - **GIVEN** a team with fewer than three members
 - **WHEN** its card renders
-- **THEN** the points figure shows a plain "—" without the "Set depth" reason
-
-### Requirement: Covered objectives already cleared through the depth are marked
-
-An objective is **cleared through depth D** when the synced progress has it cleared in every battle 1..D (D ≥ 1). On a team card (D = displayed depth) and in the editor footer (D = the draft's manual or estimated depth), such a covered objective SHALL show a cleared mark ("Already cleared through battle D" for screen readers), stay visible, and not count toward points. With no depth nothing is marked.
-
-#### Scenario: Card marks a spent objective
-
-- **GIVEN** the Lysander Alpha worked example and the "Flying · No Resilient" team at depth 11
-- **WHEN** its card renders
-- **THEN** the No Resilient chip shows the cleared mark and reads "Already cleared through battle 11" to screen readers, and the Flying chip does not
-
-#### Scenario: Editor marks it while picking
-
-- **GIVEN** the same progress and an editor draft with three Flying, non-Resilient members and an estimated depth of 12
-- **WHEN** the footer chips render
-- **THEN** No Resilient is covered and shows the cleared mark ("Already cleared through battle 12"), and Flying shows none
-
-#### Scenario: Depth past the cleared battles
-
-- **WHEN** the draft's depth changes from 12 to 14
-- **THEN** the No Resilient mark disappears, because battle 14 has it open
-
-### Requirement: The team editor shows its result above the picker
-
-The team editor body SHALL be ordered Name, then one row holding the Members heading with its count on the left and Clear depth for the current run on the right, then the selected chips, search, switches, objective chips and unit grid, on the desktop dialog and the mobile sheet. The body has no Covered objectives section: the footer (`legendary-event-team-editor-workflow`) shows them.
-
-#### Scenario: Desktop order
-
-- **WHEN** the editor opens at or above 768px
-- **THEN** the Members row with Clear depth sits directly under Name, above the unit grid, with no scrolling needed to reach it
-
-#### Scenario: Mobile order
-
-- **WHEN** the editor opens below 768px
-- **THEN** the sheet shows Name, then Members and Clear depth on one row at 375px; the members summary is one line, the objective chips are one row that scrolls sideways, the Units control, Sort and Goals Preview fold under an Options disclosure beside the search, opening in the editor's own body (no second sheet), and the unit grid scrolls underneath within the sheet body with room for more than one row of units
-
-#### Scenario: Coverage updates in place
-
-- **GIVEN** the editor is scrolled to the unit grid
-- **WHEN** the user picks a unit
-- **THEN** the footer summary's covered objectives update without scrolling
+- **THEN** the summary line shows no points
 
 ### Requirement: Team editor covers the objectives its members derive
 
@@ -310,13 +283,13 @@ The team editor (Create team or Edit; dialog on desktop, sheet on mobile) SHALL 
 
 - **GIVEN** units A and B both satisfy Melee and Min 5 Hits and only A satisfies No Resilient
 - **WHEN** the user selects A then B
-- **THEN** after A the footer shows Melee, Min 5 Hits and No Resilient; after B only Melee and Min 5 Hits
+- **THEN** after A the default name reads "Alpha · Melee · Min 5 Hits · No Resilient"; after B "Alpha · Melee · Min 5 Hits"
 
 #### Scenario: Sixth member is refused
 
 - **GIVEN** five members are selected
 - **WHEN** the user taps a sixth unit
-- **THEN** the selection is unchanged and the count badge draws attention
+- **THEN** the selection is unchanged and the Team n/5 count draws attention
 
 #### Scenario: Reserve does not affect coverage
 
@@ -327,7 +300,7 @@ The team editor (Create team or Edit; dialog on desktop, sheet on mobile) SHALL 
 #### Scenario: Picker respects the lane
 
 - **WHEN** the editor opens on Beta
-- **THEN** only units allowed on Beta are listed and the objective icons shown are Beta's
+- **THEN** only units allowed on Beta are listed and the objective chips are Beta's
 
 #### Scenario: Name, Save and failures are unchanged
 
@@ -340,7 +313,7 @@ The team editor (Create team or Edit; dialog on desktop, sheet on mobile) SHALL 
 
 - **GIVEN** a saved team whose members derive Melee and Min 5 Hits but whose stored objectives are only Melee
 - **WHEN** it is edited and saved without changes
-- **THEN** the editor shows Melee and Min 5 Hits covered, and the saved team stores both
+- **THEN** the editor's default name lists Melee and Min 5 Hits, and the saved team stores both
 
 ### Requirement: A lane holds at most 50 teams
 
@@ -379,3 +352,44 @@ Each lane's Teams section SHALL show, once it holds more than one team, a **Sort
 - **GIVEN** Alpha's team C has two members (incomplete) and the most points left
 - **WHEN** the user picks Most points
 - **THEN** C lists last
+
+### Requirement: Covered objectives already cleared through a card's depth are marked
+
+An objective is **cleared through depth D** when the synced progress has it cleared in every battle 1..D (D ≥ 1). On a team card (D = displayed depth), such a covered objective SHALL show a cleared mark ("Already cleared through battle D" for screen readers), stay visible, and not count toward points. With no depth nothing is marked.
+
+#### Scenario: Card marks a spent objective
+
+- **GIVEN** the Lysander Alpha worked example and the "Flying · No Resilient" team at depth 11
+- **WHEN** its card renders
+- **THEN** the No Resilient chip shows the cleared mark and reads "Already cleared through battle 11" to screen readers, and the Flying chip does not
+
+#### Scenario: Depth past the cleared battles
+
+- **WHEN** the team's depth changes from 11 to 14
+- **THEN** the No Resilient mark disappears, because battle 14 has it open
+
+### Requirement: The team editor keeps the team beside the unit list
+
+The team editor SHALL keep its team in view beside the unit list (create team B, feedback Dec 10). On a phone (below 768px) the sheet body SHALL read Name, then the picker (search with its Options, objective chips, unit rows), and its footer SHALL hold the **team tray**: the members as portraits in team order (a tap removes that member; an empty slot shows as a dashed outline), the reserve slot (a dashed "+" that starts picking a reserve from the list; once set, the reserve's portrait, a tap removes it), "Team n/5" and the clear depth as a pill that starts after the battles the covered objectives have already cleared ("3–4" and "estimate" while no depth is set by hand), which opens the depth editor's content-height sheet over the create sheet; then Cancel and Save team. On desktop the dialog SHALL show the picker at the left and a team panel at the right that stays in view while the list scrolls: Name, Team n/5 with a row per member (portrait, name, remove) and the reserve row ("Add a reserve" when none), then Clear depth for the current run as a stepper with its estimate. The editor has no Covered objectives section: the covered objectives show in the default name and the chips.
+
+#### Scenario: Desktop layout
+
+- **WHEN** the editor opens at or above 768px
+- **THEN** the team panel at the right shows Name, then Team 0/5, then Clear depth, beside the unit list, with no scrolling needed to reach it
+
+#### Scenario: Mobile layout
+
+- **WHEN** the editor opens below 768px
+- **THEN** the sheet shows Name, then the search with Options (the Units control, Sort and Goals Preview fold under it, opening in the editor's own body), the objective chips in one row that scrolls sideways and the unit rows; the footer shows the tray and Cancel and Save team, the actions with touch targets of at least 44px
+
+#### Scenario: Picking a reserve
+
+- **GIVEN** a draft with three members
+- **WHEN** the user presses the reserve slot (phone) or Add a reserve (desktop) and taps a unit in the list
+- **THEN** that unit becomes the reserve, the list's taps add members again, and the reserve shows in the tray or panel
+
+#### Scenario: Depth pill on a phone
+
+- **GIVEN** a four-member draft covering objectives cleared in battles 1–2, estimated to battle 4
+- **WHEN** the tray renders
+- **THEN** its pill reads "3–4 estimate"; pressing it opens the depth editor over the create sheet, and a depth stepped there shows on the pill and is saved with the team

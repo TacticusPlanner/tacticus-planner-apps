@@ -19,6 +19,8 @@ import {
   ProgressCell,
   ProgressColumnIcon,
 } from "./progress-parts"
+import { SheetBattleNumber, SheetCell } from "./progress-sheet-parts"
+import type { ProgressSheetMode } from "./progress-sheet-parts"
 import { HintTrigger } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
@@ -32,15 +34,20 @@ const ROW_GRID = "col-span-full grid grid-cols-subgrid"
  *  row that shows the column icons once, in battle order with the cleared ones from battle 1
  *  folded behind one "Battles 1–n cleared" row. Cleared state and points are read-only; saved marks always show; with editable `marks`, a
  *  not-cleared cell opens its mark menu and an incomplete row's battle number is its row action,
- *  with 40px touch targets. */
+ *  with 40px touch targets. In the phone's full-screen sheet (`sheet`) every cell is one 36px size
+ *  and a tap acts at once: What if ticks, Edit marks cycles the mark, and the battle number does
+ *  the same for the whole battle (feedback Dec 10). */
 export function ProgressRows({
   progress,
   columns,
   marks,
   whatIf,
+  sheet,
 }: {
   progress: LaneProgressView
   columns: readonly ProgressColumn[]
+  /** The phone's What if or Edit marks sheet: one cell size, taps without menus. */
+  sheet?: ProgressSheetMode
   marks?: LaneMarks
   /** What-if mode: not-cleared cells tick instead of opening their marks. */
   whatIf?: LaneWhatIf
@@ -61,7 +68,14 @@ export function ProgressRows({
       data-testid="progress-row"
       key={battle.index}
     >
-      {marks?.editable && !battle.complete ? (
+      {sheet ? (
+        <SheetBattleNumber
+          battle={battle}
+          marks={marks}
+          mode={sheet}
+          whatIf={whatIf}
+        />
+      ) : marks?.editable && !battle.complete ? (
         <BattleAnnotationMenu
           battle={battle.index + 1}
           onChange={(status) => marks.onMarkBattle(battle, status)}
@@ -92,16 +106,29 @@ export function ProgressRows({
       )}
       {battle.cleared.map((cleared, index) => (
         <span className="flex justify-center" key={index}>
-          <ProgressCell
-            battleIndex={battle.index}
-            cleared={cleared}
-            label={columns[index]?.label ?? ""}
-            marks={marks}
-            objectiveId={index}
-            whatIf={whatIf}
-            wonInSync={battle.cleared[0] === true}
-            touch
-          />
+          {sheet ? (
+            <SheetCell
+              battleIndex={battle.index}
+              cleared={cleared}
+              label={columns[index]?.label ?? ""}
+              marks={marks}
+              mode={sheet}
+              objectiveId={index}
+              whatIf={whatIf}
+              wonInSync={battle.cleared[0] === true}
+            />
+          ) : (
+            <ProgressCell
+              battleIndex={battle.index}
+              cleared={cleared}
+              label={columns[index]?.label ?? ""}
+              marks={marks}
+              objectiveId={index}
+              whatIf={whatIf}
+              wonInSync={battle.cleared[0] === true}
+              touch
+            />
+          )}
         </span>
       ))}
       <span className="text-right text-xs whitespace-nowrap">
@@ -114,8 +141,9 @@ export function ProgressRows({
             max: number.format(battle.maxPoints),
           })}
         </span>
-        {/* "Best", named in a hint: "High" alone was unexplained (LE audit 2, P2). */}
-        {battle.highScore > 0 ? (
+        {/* "Best", named in a hint: "High" alone was unexplained (LE audit 2, P2). Not in the
+            phone's input sheets, where it only crowds the rows (feedback Dec 10). */}
+        {battle.highScore > 0 && !sheet ? (
           // A 44px touch hit area over the 16px line (LE audit 3, R2).
           <HintTrigger
             className="ml-auto flex w-fit text-muted-foreground"

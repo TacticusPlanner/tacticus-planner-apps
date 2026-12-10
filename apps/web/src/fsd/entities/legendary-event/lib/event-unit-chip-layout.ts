@@ -11,9 +11,15 @@
  *   `event-unit-chip.tsx` spell it out, as Tailwind needs.
  * - `card`: a team card member, five to a row (feedback Dec 9): the portrait with the rank icon on
  *   its corner, then the name and the ability levels under it, centred, on the rank colour.
+ * - `pick`: a row of the team editor's unit list (feedback Dec 10): the board's tile with a
+ *   `portrait-sm` (40px) portrait, filling the row.
  */
 export type EventUnitChipLayout =
-  { kind: "row" } | { kind: "stack" } | { kind: "tile" } | { kind: "card" }
+  | { kind: "row" }
+  | { kind: "stack" }
+  | { kind: "tile" }
+  | { kind: "card" }
+  | { kind: "pick" }
 
 /**
  * The layout for a place:
@@ -21,18 +27,22 @@ export type EventUnitChipLayout =
  * - chips sizing to their content (token cards) are always a row, as they grow to fit
  *   the name, up to their 10rem cap;
  * - a chip without its name (the team picker, whose tile names the unit) stacks;
- * - a team card's members are cards, with or without the name.
+ * - a team card's members are cards, with or without the name;
+ * - the team editor's unit rows are picks.
  */
 export function eventUnitChipLayout({
   fill,
   showName,
   card = false,
+  pick = false,
 }: {
   fill: boolean
   showName: boolean
   card?: boolean
+  pick?: boolean
 }): EventUnitChipLayout {
   if (card) return { kind: "card" }
+  if (pick) return { kind: "pick" }
   if (!showName) return { kind: "stack" }
   return fill ? { kind: "tile" } : { kind: "row" }
 }

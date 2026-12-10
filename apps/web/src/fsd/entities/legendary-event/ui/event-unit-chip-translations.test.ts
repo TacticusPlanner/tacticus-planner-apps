@@ -29,8 +29,6 @@ describe("Unit chip translations", () => {
     "translates the Event board's unit table strings into %s",
     (_locale, resource) => {
       for (const key of [
-        "collapse",
-        "expand",
         "showAll",
         "showBest",
         "keysHint",

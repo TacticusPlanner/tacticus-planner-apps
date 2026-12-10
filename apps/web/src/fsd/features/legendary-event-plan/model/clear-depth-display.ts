@@ -53,3 +53,26 @@ export function hasRange(
     estimate.stretchDepth !== estimate.depth
   )
 }
+
+/**
+ * The create team tray's depth pill on a phone (create team B, feedback Dec 10), like the team
+ * card's: the battles left to play, from the first one the covered objectives haven't cleared to
+ * the depth ("4–8"), "estimate" when no depth is set by hand. Cleared means every battle up to the
+ * depth is already done; unset means neither a depth nor an estimate.
+ */
+export type DraftDepthPill =
+  | { kind: "unset" }
+  | { kind: "none"; estimated: boolean }
+  | { kind: "done"; cleared: number }
+  | { kind: "range"; from: number; to: number; estimated: boolean }
+
+export function draftDepthPill(
+  summary: ClearDepthSummary,
+  cleared: number
+): DraftDepthPill {
+  if (summary.kind === "unset") return { kind: "unset" }
+  const estimated = summary.kind === "estimate"
+  if (summary.depth === 0 && cleared === 0) return { kind: "none", estimated }
+  if (summary.depth <= cleared) return { kind: "done", cleared }
+  return { kind: "range", from: cleared + 1, to: summary.depth, estimated }
+}

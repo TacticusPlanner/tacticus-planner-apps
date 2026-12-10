@@ -15,7 +15,6 @@ import type {
 import { legendaryEventCharacters } from "@/test/fixtures/legendary-event-characters"
 import { lysanderEvent } from "@/test/fixtures/legendary-events"
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
-import { storedPreference, writePreference } from "@/shared/lib"
 import { fireEvent, render, screen, within } from "@/test/render"
 
 import type { TeamsSectionState } from "../../../model/legendary-event/teams/teams.view-model"
@@ -121,10 +120,6 @@ const lane = (laneId: string) =>
   screen
     .getAllByTestId("event-board-lane")
     .find((column) => column.dataset.lane === laneId)!
-
-/** How many unit chips a lane's unit table lists. */
-const units = (laneId: string) =>
-  within(lane(laneId)).queryAllByTestId("event-board-unit").length
 
 describe("EventBoard", () => {
   beforeAll(async () => {
@@ -348,54 +343,15 @@ describe("EventBoard", () => {
     ).toBeInTheDocument()
   })
 
-  describe("collapsing unit lists", () => {
-    const COLLAPSED = storedPreference(
-      "legendaryEvents",
-      "eventBoardCollapsedLanes"
-    )
-    const reset = () => writePreference(COLLAPSED, undefined)
-
-    it("hides one lane's units, keeping its objectives and teams, and shows them again", () => {
-      reset()
-      renderBoard(withUnits)
-      const alpha = within(lane("alpha"))
-      const objectives = alpha.getAllByTestId("event-board-objective").length
-
-      fireEvent.click(alpha.getByRole("button", { name: "Collapse" }))
-      expect(units("alpha")).toBe(0)
-      expect(units("beta")).toBeGreaterThan(0)
-      expect(alpha.getAllByTestId("event-board-objective")).toHaveLength(
-        objectives
-      )
-      expect(alpha.getByTestId("lane-teams")).toBeInTheDocument()
-      expect(
-        alpha.queryByRole("button", { name: "Collapse" })
-      ).not.toBeInTheDocument()
-
-      fireEvent.click(alpha.getByRole("button", { name: "Expand" }))
-      expect(units("alpha")).toBeGreaterThan(0)
-      reset()
-    }, 15_000)
-
-    it("has no page-wide collapse: each lane's buttons do it (audit T4)", () => {
-      renderBoard(withUnits)
-      expect(
-        screen.queryByRole("button", { name: /unit lists/ })
-      ).not.toBeInTheDocument()
-    })
-
-    it("opens a collapsed lane when one of its objectives is picked", () => {
-      reset()
-      renderBoard(withUnits)
-      const alpha = within(lane("alpha"))
-      fireEvent.click(alpha.getByRole("button", { name: "Collapse" }))
-
-      const [objective] = alpha.getAllByTestId("event-board-objective")
-      if (!objective) throw new Error("no objective")
-      fireEvent.click(objective)
-      expect(units("alpha")).toBeGreaterThan(0)
-      reset()
-    }, 15_000)
+  it("never collapses a lane to its headings: only Show all and the best seven (feedback Dec 10)", () => {
+    renderBoard(withUnits)
+    const alpha = within(lane("alpha"))
+    expect(
+      alpha.queryByRole("button", { name: "Collapse" })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: /unit lists/ })
+    ).not.toBeInTheDocument()
   })
 
   it("merges the selected objectives into one column and clears them", () => {

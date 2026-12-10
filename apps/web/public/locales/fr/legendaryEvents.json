@@ -253,8 +253,6 @@
     "hiddenUnits_other": "{{count}} unités de plus, les afficher",
     "createTeam_one": "Équipe pour {{count}} objectif",
     "createTeam_other": "Équipe pour {{count}} objectifs",
-    "expand": "Déplier",
-    "collapse": "Replier",
     "showAll": "Tout afficher",
     "showBest": "Afficher les {{count}} meilleures"
   },
@@ -443,8 +441,9 @@
     "clearedLeading": "Combats 1–{{last}} réussis",
     "showCleared": "Afficher",
     "hideCleared": "Masquer",
-    "editMarksHint": "Marquez des combats Peut-être ou Arrêter ici ; le plan de jetons suit vos marques.",
-    "done": "Terminé"
+    "editMarksHint": "Touchez une case pour changer : Peut-être faisable, S'arrêter ici, aucune marque. Touchez le numéro d'un combat pour tout le combat.",
+    "done": "Terminé",
+    "sheetLane": "Voie"
   },
   "whatIf": {
     "toggle": "Et si",
@@ -458,7 +457,13 @@
     "up": "+{{value}}",
     "down": "−{{value}}",
     "cell": "Et si : réussir {{objective}} au combat {{battle}}",
-    "dialogHint": "Cochez les combats que vous pensez passer pour voir ce qu'ils apportent. Rien n'est enregistré."
+    "dialogHint": "Cochez les combats que vous pensez réussir. Touchez le numéro d'un combat pour le cocher en entier. Rien n'est enregistré.",
+    "sheetBattles_one": "1 combat · 1 jeton",
+    "sheetBattles_other": "{{count}} combats · {{count}} jetons",
+    "sheetEmpty": "Aucun combat coché pour le moment",
+    "sheetPoints": "Points {{from}} → {{to}}",
+    "details": "Détails",
+    "battle": "Et si : réussir tous les objectifs du combat {{battle}}"
   },
   "battles": {
     "loading": "Chargement des combats…",
@@ -509,10 +514,17 @@
     },
     "toasts": {
       "error": "Impossible d'enregistrer tes marques."
+    },
+    "cycle": {
+      "cell": "{{objective}}, combat {{battle}} : {{mark}}. Touchez pour {{next}}",
+      "battle": "Combat {{battle}} : changer la marque de tous les objectifs non réussis",
+      "counts": "{{maybe}} peut-être · {{stopped}}",
+      "stopped_one": "1 combat arrêté",
+      "stopped_other": "{{count}} combats arrêtés"
     }
   },
   "teams": {
-    "title": "Équipes",
+    "title": "Équipes sélectionnées",
     "add": "Créer une équipe",
     "empty": "Aucune équipe sur {{lane}} pour l'instant.",
     "loading": "Chargement des équipes…",
@@ -538,9 +550,7 @@
     "menu": {
       "label": "Actions pour {{name}}",
       "edit": "Modifier",
-      "delete": "Supprimer",
-      "editDepth": "Modifier la profondeur",
-      "closeDepth": "Masquer la profondeur"
+      "delete": "Supprimer"
     },
     "editor": {
       "createTitle": "Créer une équipe sur {{lane}}",
@@ -549,7 +559,6 @@
       "nameTooLong": "{{max}} caractères au maximum.",
       "defaultName": "Équipe {{number}}",
       "members": "Membres",
-      "coverage": "Objectifs couverts",
       "depth": "Profondeur pour la manche {{run}}",
       "save": "Enregistrer l'équipe",
       "needsMembers": "Une équipe a besoin d'au moins {{min}} personnages",
@@ -557,13 +566,11 @@
       "notSaved": "Ton plan a été rechargé, cette équipe n'a donc pas été enregistrée. Vérifie-la et enregistre à nouveau.",
       "cancel": "Annuler",
       "saveAndAddAnother": "Enregistrer et en ajouter une autre",
-      "footer": {
-        "summary": "Résumé de l'équipe",
-        "noCoverage": "Aucun objectif couvert",
-        "depth": "Profondeur {{depth}}",
-        "depthEstimated": "Profondeur ~{{depth}} · estimée",
-        "depthUnset": "Profondeur non définie"
-      }
+      "team": "Équipe",
+      "addReserve": "Ajouter une réserve",
+      "depthLabel": "Profondeur",
+      "estimate": "estimation",
+      "stopPickingReserve": "Arrêter de choisir une réserve"
     },
     "picker": {
       "count": "{{members}}/5",
@@ -574,23 +581,20 @@
       "locked": "Verrouillée",
       "add": "Ajouter {{name}}",
       "remove": "Retirer {{name}}",
-      "setReserve": "Mettre {{name}} en réserve",
       "unsetReserve": "Retirer {{name}} de la réserve",
       "full": "Une équipe compte au plus cinq membres. Retires-en un pour en ajouter un autre.",
-      "points": "{{points}} pts restants",
       "objectives": "Classer par objectif",
       "objectiveChip_one": "{{objective}} : {{count}} unité le remplit",
       "objectiveChip_other": "{{objective}} : {{count}} unités le remplissent",
       "doesNotSatisfy": "Ne remplit pas : {{objectives}}",
-      "notMatchingDivider": "Ne remplissent pas les objectifs choisis",
+      "notMatchingDivider": "Autres unités",
       "sort": "Trier",
       "sortPointsLeft": "Points restants",
       "sortPower": "Puissance",
-      "estimating": "Estimation…",
-      "pointsScope": "Points restants sur toute la voie, tous les combats",
       "tier": "Tier {{tier}}",
       "options": "Options",
-      "clears": "Franchit ~{{depth}}"
+      "matchingDivider": "Remplit {{objectives}}",
+      "pickReserve": "Touchez une unité pour en faire la réserve."
     },
     "toasts": {
       "reloaded": "Ton plan a été modifié sur un autre appareil et a été rechargé. Réessaie.",
@@ -606,10 +610,7 @@
     },
     "lastRun": "Dernière manche : réussi jusqu'au combat {{battle}}",
     "lastRunNone": "Dernière manche : aucun combat réussi",
-    "pointsLeft": "{{points}} points restants · combats 1–{{depth}}",
-    "pointsLeftNeedsDepth": "Définissez la profondeur pour voir les points restants",
     "clearedThrough": "Déjà validé jusqu'au combat {{battle}}",
-    "pointsLeftCannotClear": "Ne franchit pas encore le combat 1",
     "laneFull": "Cette voie contient déjà le maximum de {{max}} équipes.",
     "depthBar": {
       "battles": "Combats 1–{{depth}}",
@@ -618,25 +619,33 @@
       "label": "Passe les combats 1–{{depth}} sur {{total}}",
       "labelNone": "Ne passe aucun des {{total}} combats",
       "close": "Proche du combat {{battle}}",
-      "bands": {
-        "sure": "Passe les combats 1–{{sure}} sans risque",
-        "sureNone": "Aucun combat sans risque",
-        "likely": "{{battle}} probablement",
-        "likelyRange": "{{from}}–{{to}} probablement",
-        "stretch": "jusqu’à {{stretch}} au mieux"
-      },
       "manual": "Profondeur fixée par vous",
-      "toneManual": "Définie par vous",
-      "toneRoom": "Avec de la marge",
-      "range": "1–{{depth}}",
       "unsetShort": "Sans profondeur",
-      "cannotClearShort": "Ne passe pas"
+      "cannotClearShort": "Ne passe pas",
+      "rangeFrom": "{{from}}–{{to}}",
+      "rangeOne": "{{battle}}",
+      "doneShort": "Passés",
+      "rangeLabel": "Combats {{from}} à {{to}} à jouer",
+      "doneLabel": "Combats 1 à {{cleared}} déjà passés",
+      "summary": {
+        "clearedOne": "1 passé",
+        "cleared": "1–{{to}} passés",
+        "unset": "aucune profondeur",
+        "cannotClear": "ne passe pas encore le combat 1",
+        "manual": "jusqu'à {{depth}}, fixée par vous",
+        "clears": "passe jusqu'à {{depth}}",
+        "sure": "sans risque jusqu'à {{sure}}",
+        "likely": "{{battle}} probable",
+        "likelyRange": "{{from}}–{{to}} probables",
+        "stretch": "jusqu'à {{stretch}} au mieux",
+        "close": "proche du {{battle}}",
+        "pointsLeft": "{{points}} pts restants"
+      }
     },
     "editDepth": "Modifier la profondeur",
     "details": "Détails",
     "objectives": "Objectifs",
     "objectiveUncovered": "{{objective}} : aucun membre de l’équipe ne le couvre",
-    "uncovered": "Ne couvre pas : {{objectives}}",
     "sort": {
       "title": "Trier",
       "options": {
@@ -646,6 +655,21 @@
         "objectives": "Plus d'objectifs",
         "weakest": "Plus faibles d'abord"
       }
+    },
+    "depthEditor": {
+      "title": "{{name}} : profondeur",
+      "open": "Modifier la profondeur de {{name}}",
+      "cleared": "Déjà passés",
+      "safe": "Sans risque",
+      "likely": "Probables",
+      "likelyMargin": "Probables ({{percent}} % au-dessus du combat {{battle}})",
+      "atBest": "Au mieux",
+      "battle": "Combat {{battle}}",
+      "shortValue": "{{percent}} % en dessous",
+      "estimated": "Estimée",
+      "setByYou": "Fixée par vous",
+      "useEstimate": "Utiliser l'estimation ({{depth}})",
+      "done": "Terminé"
     }
   },
   "objective": {

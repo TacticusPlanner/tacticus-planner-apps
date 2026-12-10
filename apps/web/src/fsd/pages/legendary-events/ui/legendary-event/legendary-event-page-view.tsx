@@ -30,11 +30,7 @@ import { useUnitName } from "@/shared/unit-name"
 
 import { BattleInfoHost } from "./battles/battle-info-host"
 import { firstOpenBattleIndex } from "../../model/legendary-event/battles/battle-info-target"
-import {
-  HowPointsDisclosure,
-  LaneBattlesLink,
-  LaneOverviewFigures,
-} from "./lane-overview"
+import { LaneBattlesLink, LaneOverviewFigures } from "./lane-overview"
 import { LeaderboardSection } from "./leaderboard/leaderboard-section"
 import type {
   LegendaryEventPageViewModel,
@@ -262,7 +258,6 @@ function LegendaryEventPageBody({
             props={props}
             shown={shown}
           />
-          <HowPointsDisclosure />
         </TabPanel>
       ) : null}
       {selectedTab === "progress" ? (
