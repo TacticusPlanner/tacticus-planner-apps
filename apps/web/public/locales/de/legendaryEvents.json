@@ -441,8 +441,9 @@
     "clearedLeading": "Kämpfe 1–{{last}} geschafft",
     "showCleared": "Anzeigen",
     "hideCleared": "Ausblenden",
-    "editMarksHint": "Markiere Kämpfe als Vielleicht schaffen oder Hier stoppen; der Token-Plan folgt deinen Markierungen.",
-    "done": "Fertig"
+    "editMarksHint": "Tippe auf eine Zelle zum Wechseln: Vielleicht schaffbar, Hier aufhören, keine Markierung. Tippe auf eine Kampfnummer für den ganzen Kampf.",
+    "done": "Fertig",
+    "sheetLane": "Bahn"
   },
   "whatIf": {
     "toggle": "Was wäre, wenn",
@@ -456,7 +457,13 @@
     "up": "+{{value}}",
     "down": "−{{value}}",
     "cell": "Was wäre, wenn: {{objective}} in Kampf {{battle}} schaffen",
-    "dialogHint": "Hake die Kämpfe ab, die du schaffen willst, um zu sehen, was sie bringen. Nichts wird gespeichert."
+    "dialogHint": "Hake die Kämpfe ab, die du schaffen willst. Tippe auf eine Kampfnummer, um den ganzen Kampf abzuhaken. Nichts wird gespeichert.",
+    "sheetBattles_one": "1 Kampf · 1 Token",
+    "sheetBattles_other": "{{count}} Kämpfe · {{count}} Tokens",
+    "sheetEmpty": "Noch kein Kampf abgehakt",
+    "sheetPoints": "Punkte {{from}} → {{to}}",
+    "details": "Details",
+    "battle": "Was wäre, wenn: jedes Ziel von Kampf {{battle}} schaffen"
   },
   "battles": {
     "loading": "Kämpfe werden geladen…",
@@ -507,6 +514,13 @@
     },
     "toasts": {
       "error": "Deine Markierungen konnten nicht gespeichert werden."
+    },
+    "cycle": {
+      "cell": "{{objective}}, Kampf {{battle}}: {{mark}}. Tippen für {{next}}",
+      "battle": "Kampf {{battle}}: Markierung aller offenen Ziele wechseln",
+      "counts": "{{maybe}} vielleicht · {{stopped}}",
+      "stopped_one": "1 Kampf gestoppt",
+      "stopped_other": "{{count}} Kämpfe gestoppt"
     }
   },
   "teams": {

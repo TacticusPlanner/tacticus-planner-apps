@@ -441,8 +441,9 @@
     "clearedLeading": "Combats 1–{{last}} réussis",
     "showCleared": "Afficher",
     "hideCleared": "Masquer",
-    "editMarksHint": "Marquez des combats Peut-être ou Arrêter ici ; le plan de jetons suit vos marques.",
-    "done": "Terminé"
+    "editMarksHint": "Touchez une case pour changer : Peut-être faisable, S'arrêter ici, aucune marque. Touchez le numéro d'un combat pour tout le combat.",
+    "done": "Terminé",
+    "sheetLane": "Voie"
   },
   "whatIf": {
     "toggle": "Et si",
@@ -456,7 +457,13 @@
     "up": "+{{value}}",
     "down": "−{{value}}",
     "cell": "Et si : réussir {{objective}} au combat {{battle}}",
-    "dialogHint": "Cochez les combats que vous pensez passer pour voir ce qu'ils apportent. Rien n'est enregistré."
+    "dialogHint": "Cochez les combats que vous pensez réussir. Touchez le numéro d'un combat pour le cocher en entier. Rien n'est enregistré.",
+    "sheetBattles_one": "1 combat · 1 jeton",
+    "sheetBattles_other": "{{count}} combats · {{count}} jetons",
+    "sheetEmpty": "Aucun combat coché pour le moment",
+    "sheetPoints": "Points {{from}} → {{to}}",
+    "details": "Détails",
+    "battle": "Et si : réussir tous les objectifs du combat {{battle}}"
   },
   "battles": {
     "loading": "Chargement des combats…",
@@ -507,6 +514,13 @@
     },
     "toasts": {
       "error": "Impossible d'enregistrer tes marques."
+    },
+    "cycle": {
+      "cell": "{{objective}}, combat {{battle}} : {{mark}}. Touchez pour {{next}}",
+      "battle": "Combat {{battle}} : changer la marque de tous les objectifs non réussis",
+      "counts": "{{maybe}} peut-être · {{stopped}}",
+      "stopped_one": "1 combat arrêté",
+      "stopped_other": "{{count}} combats arrêtés"
     }
   },
   "teams": {

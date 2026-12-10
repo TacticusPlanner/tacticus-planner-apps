@@ -441,8 +441,9 @@
     "clearedLeading": "Battles 1–{{last}} cleared",
     "showCleared": "Show",
     "hideCleared": "Hide",
-    "editMarksHint": "Mark battles Maybe clear or Stop here; the token plan follows your marks.",
-    "done": "Done"
+    "editMarksHint": "Tap a cell to switch: Maybe clear, Stop here, no mark. Tap a battle number for the whole battle.",
+    "done": "Done",
+    "sheetLane": "Lane"
   },
   "whatIf": {
     "toggle": "What if",
@@ -456,7 +457,13 @@
     "up": "+{{value}}",
     "down": "−{{value}}",
     "cell": "What if: clear {{objective}} in battle {{battle}}",
-    "dialogHint": "Tick the battles you expect to clear to see what they add. Nothing is saved."
+    "dialogHint": "Tick battles you expect to clear. Tap a battle number to tick the whole battle. Nothing is saved.",
+    "sheetBattles_one": "1 battle · 1 token",
+    "sheetBattles_other": "{{count}} battles · {{count}} tokens",
+    "sheetEmpty": "No battle ticked yet",
+    "sheetPoints": "Points {{from}} → {{to}}",
+    "details": "Details",
+    "battle": "What if: clear every objective of battle {{battle}}"
   },
   "battles": {
     "loading": "Loading battles…",
@@ -507,6 +514,13 @@
     },
     "toasts": {
       "error": "Your marks could not be saved."
+    },
+    "cycle": {
+      "cell": "{{objective}}, battle {{battle}}: {{mark}}. Tap for {{next}}",
+      "battle": "Battle {{battle}}: switch the mark of every objective not cleared",
+      "counts": "{{maybe}} maybe · {{stopped}}",
+      "stopped_one": "1 battle stopped",
+      "stopped_other": "{{count}} battles stopped"
     }
   },
   "teams": {

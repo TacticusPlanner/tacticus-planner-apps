@@ -441,8 +441,9 @@
     "clearedLeading": "Batallas 1–{{last}} superadas",
     "showCleared": "Mostrar",
     "hideCleared": "Ocultar",
-    "editMarksHint": "Marca batallas como Quizá superar o Parar aquí; el plan de fichas sigue tus marcas.",
-    "done": "Listo"
+    "editMarksHint": "Toca una celda para cambiar: Quizá superable, Parar aquí, sin marca. Toca el número de una batalla para la batalla entera.",
+    "done": "Listo",
+    "sheetLane": "Carril"
   },
   "whatIf": {
     "toggle": "Y si…",
@@ -456,7 +457,13 @@
     "up": "+{{value}}",
     "down": "−{{value}}",
     "cell": "Y si: superar {{objective}} en la batalla {{battle}}",
-    "dialogHint": "Marca las batallas que esperas superar para ver lo que suman. No se guarda nada."
+    "dialogHint": "Marca las batallas que esperas superar. Toca el número de una batalla para marcarla entera. No se guarda nada.",
+    "sheetBattles_one": "1 batalla · 1 ficha",
+    "sheetBattles_other": "{{count}} batallas · {{count}} fichas",
+    "sheetEmpty": "Aún no hay batallas marcadas",
+    "sheetPoints": "Puntos {{from}} → {{to}}",
+    "details": "Detalles",
+    "battle": "Y si: superar todos los objetivos de la batalla {{battle}}"
   },
   "battles": {
     "loading": "Cargando batallas…",
@@ -507,6 +514,13 @@
     },
     "toasts": {
       "error": "No se pudieron guardar tus marcas."
+    },
+    "cycle": {
+      "cell": "{{objective}}, batalla {{battle}}: {{mark}}. Toca para {{next}}",
+      "battle": "Batalla {{battle}}: cambiar la marca de todos los objetivos sin superar",
+      "counts": "{{maybe}} quizá · {{stopped}}",
+      "stopped_one": "1 batalla parada",
+      "stopped_other": "{{count}} batallas paradas"
     }
   },
   "teams": {

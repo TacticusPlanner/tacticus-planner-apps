@@ -574,33 +574,49 @@ describe("ProgressSection marks", () => {
     expect(screen.queryByRole("dialog")).toBeNull()
   })
 
-  it("makes the battle number of an incomplete mobile row its 40px row action", async () => {
+  it("cycles a cell's mark with a tap in the phone sheet, and a battle's from its number (feedback Dec 10)", async () => {
     const user = userEvent.setup()
     const writes = renderMarked(markedEntry, { layout: "rows" })
     // Marks stay off on mobile until Edit marks is on, so scrolling past the rows edits nothing.
-    expect(screen.queryByRole("button", { name: "Mark battle 9" })).toBeNull()
+    expect(screen.queryByTestId("progress-row-action")).toBeNull()
     await user.click(screen.getByRole("button", { name: "Edit marks" }))
-    const rows = rowsIn(
-      "alpha",
-      await screen.findByRole("dialog", { name: "Edit marks" })
-    )
-    const action = within(rows[8]!).getByRole("button", {
-      name: "Mark battle 9",
-    })
+    const dialog = await screen.findByRole("dialog", { name: "Edit marks" })
+    const row = (index: number) => rowsIn("alpha", dialog)[index]!
+    const flying = () =>
+      within(row(6)).getByRole("button", { name: /^Flying, battle 7/ })
 
-    expect(action).toHaveTextContent("9")
-    expect(action).toHaveClass("size-10")
-    expect(within(rows[3]!).queryByTestId("progress-row-action")).toBeNull()
+    // One cell size for every cell, cleared or not.
+    expect(flying()).toHaveClass("size-9")
     expect(
-      within(rows[6]!).getByRole("button", { name: "Flying: not cleared" })
-    ).toHaveClass("size-10")
+      within(row(6))
+        .getAllByTestId("progress-cell")
+        .find((cell) => cell.dataset.cleared === "true")
+    ).toHaveClass("size-9")
+    expect(within(row(3)).queryByTestId("progress-row-action")).toBeNull()
 
-    await user.click(action)
-    await user.click(screen.getByRole("menuitem", { name: "Stop here" }))
-    expect(writes.battle).toHaveBeenCalledWith(
+    await user.click(flying())
+    expect(writes.cell).toHaveBeenLastCalledWith("alpha", 6, 3, "maybeClear")
+    expect(flying()).toHaveAttribute("data-mark", "maybeClear")
+    await user.click(flying())
+    expect(writes.cell).toHaveBeenLastCalledWith("alpha", 6, 3, "stopHere")
+    await user.click(flying())
+    expect(writes.cell).toHaveBeenLastCalledWith("alpha", 6, 3, null)
+    expect(flying()).not.toHaveAttribute("data-mark")
+    // No menu ever opens.
+    expect(screen.queryByRole("menu")).toBeNull()
+
+    await user.click(
+      within(row(8)).getByRole("button", {
+        name: "Battle 9: switch the mark of every objective not cleared",
+      })
+    )
+    expect(writes.battle).toHaveBeenLastCalledWith(
       "alpha",
       expect.objectContaining({ index: 8 }),
-      "stopHere"
+      "maybeClear"
     )
+    expect(
+      within(dialog).getByTestId("progress-marks-sheet-counts")
+    ).toHaveTextContent(/maybe · 0 battles stopped/)
   })
 })
