@@ -5,6 +5,7 @@ import type { GuildRaidFilterRequest } from "@/entities/guild-raid/performance"
 import {
   changedFilterCount,
   DEFAULT_FILTER,
+  forLevel,
   parseView,
   writeView,
 } from "./performance-filters"
@@ -21,6 +22,8 @@ describe("performance view in the URL", () => {
       season: "latest",
       filter: DEFAULT_FILTER,
       hits: EMPTY_HIT_FILTERS,
+      player: null,
+      excluded: [],
     })
     expect(writeView(view, DEFAULT_FILTER).toString()).toBe("")
   })
@@ -65,6 +68,29 @@ describe("performance view in the URL", () => {
 
   it("drops object keys that are not filter values", () => {
     expect(parse("enc=toString&dmg=constructor").filter).toEqual(DEFAULT_FILTER)
+  })
+
+  it("round-trips Performance's player and sorted, distinct exclusions", () => {
+    const view = parse("pp=p-2&px=p-9,p-1,p-9")
+
+    expect((({ player, excluded }) => ({ player, excluded }))(view)).toEqual({
+      player: "p-2",
+      excluded: ["p-1", "p-9"],
+    })
+    expect(writeView(view, DEFAULT_FILTER).toString()).toBe(
+      "pp=p-2&px=p-1%2Cp-9"
+    )
+  })
+
+  it("drops Performance's player and exclusions below Whole guild", () => {
+    const view = forLevel(parse("season=113&pp=p-2&px=p-1"), false)
+
+    expect((({ player, excluded }) => ({ player, excluded }))(view)).toEqual({
+      player: null,
+      excluded: [],
+    })
+    expect(writeView(view, DEFAULT_FILTER).toString()).toBe("season=113")
+    expect(forLevel(parse("pp=p-2"), true).player).toBe("p-2")
   })
 })
 

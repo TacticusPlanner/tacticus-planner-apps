@@ -125,8 +125,8 @@
   /* Chart gridlines and radar rings; highlight behind level-dependent values in rules text. */
   --chart-grid: #e6e9ee;
   /* Guild Performance: value against the guild average, raid slots, leaderboard places. */
-  --band-above: oklch(0.52 0.14 150);
-  --band-around: oklch(0.56 0.13 75);
+  --band-above: oklch(0.48 0.14 150);
+  --band-around: oklch(0.5 0.13 75);
   --band-below: oklch(0.52 0.17 25);
   --slot-boss: oklch(0.55 0.15 293);
   --slot-left: oklch(0.55 0.1 180);

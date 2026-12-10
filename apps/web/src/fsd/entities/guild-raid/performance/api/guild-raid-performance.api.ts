@@ -38,21 +38,32 @@ export type GuildRaidFilterRequest = {
 export const bossPickKey = (pick: GuildRaidBossPick) =>
   `${pick.bossId}:${pick.difficulty}`
 
-const query = (filter: GuildRaidFilterRequest) => ({
+const query = (
+  filter: GuildRaidFilterRequest,
+  excludedPlayers: readonly string[]
+) => ({
   bosses: filter.bosses?.map(bossPickKey),
   encounters: filter.encounters,
   damage: filter.damage,
   kills: filter.kills,
+  // Only a Whole guild caller may send any: the API answers 400 to anyone else.
+  excludedPlayers:
+    excludedPlayers.length > 0 ? [...excludedPlayers] : undefined,
 })
 
+/** `excludedPlayers`: guild player ids whose hits the figures leave out (Performance, Whole guild only). */
 export function getGuildRaidSummary(
   season: GuildRaidSeasonRef,
   filter: GuildRaidFilterRequest,
+  excludedPlayers: readonly string[] = [],
   signal?: AbortSignal
 ) {
   return unwrap(
     apiClient().GET("/api/v1/guild/raid/seasons/{season}/summary", {
-      params: { path: { season: String(season) }, query: query(filter) },
+      params: {
+        path: { season: String(season) },
+        query: query(filter, excludedPlayers),
+      },
       signal,
     })
   )
@@ -61,11 +72,15 @@ export function getGuildRaidSummary(
 export function getGuildRaidHits(
   season: GuildRaidSeasonRef,
   filter: GuildRaidFilterRequest,
+  excludedPlayers: readonly string[] = [],
   signal?: AbortSignal
 ) {
   return unwrap(
     apiClient().GET("/api/v1/guild/raid/seasons/{season}/hits", {
-      params: { path: { season: String(season) }, query: query(filter) },
+      params: {
+        path: { season: String(season) },
+        query: query(filter, excludedPlayers),
+      },
       signal,
     })
   )

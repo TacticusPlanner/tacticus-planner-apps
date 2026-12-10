@@ -18,6 +18,28 @@ export type PerformanceView = {
   filter: GuildRaidFilterRequest
   /** The Damage hit list's own filters. */
   hits: HitFilters
+  /** Performance's selected player (`pp`), a guild player id; Whole guild only. */
+  player: string | null
+  /** Performance's excluded players (`px`), sorted guild player ids; Whole guild only. */
+  excluded: readonly string[]
+}
+
+const ids = (text: string | null) =>
+  text
+    ? [...new Set(text.split(",").filter(Boolean))].toSorted((a, b) =>
+        a < b ? -1 : a > b ? 1 : 0
+      )
+    : []
+
+/**
+ * The view a caller's level may use: below Whole guild there is no player to pick and nobody to
+ * exclude, so a shared link's `pp` and `px` are dropped (and never sent to the API, which refuses them).
+ */
+export function forLevel(
+  view: PerformanceView,
+  seesOthers: boolean
+): PerformanceView {
+  return seesOthers ? view : { ...view, player: null, excluded: [] }
 }
 
 const encounterValues = {
@@ -107,6 +129,8 @@ export function parseView(
       kills: kills === "1" ? "Include" : kills === "0" ? "Exclude" : base.kills,
     },
     hits: parseHitFilters(params),
+    player: params.get("pp") || null,
+    excluded: ids(params.get("px")),
   }
 }
 
@@ -134,6 +158,9 @@ export function writeView(
     params.set("kills", filter.kills === "Include" ? "1" : "0")
   }
   writeHitFilters(params, view.hits)
+  if (view.player) params.set("pp", view.player)
+  if (view.excluded.length > 0)
+    params.set("px", ids(view.excluded.join(",")).join(","))
   return params
 }
 

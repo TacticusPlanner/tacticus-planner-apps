@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { filterKey } from "./guild-raid-performance.queries"
+import {
+  excludedKey,
+  filterKey,
+  guildRaidPerformanceQueries,
+} from "./guild-raid-performance.queries"
 
 const base = {
   encounters: "Boss",
@@ -27,6 +31,27 @@ describe("filterKey", () => {
   it("keeps the automatic pick apart from an empty pick", () => {
     expect(filterKey({ ...base, bosses: null })).not.toBe(
       filterKey({ ...base, bosses: [] })
+    )
+  })
+})
+
+describe("excludedKey", () => {
+  it("gives equal exclusions the same key whatever their order", () => {
+    expect(excludedKey(["b", "a", "b"])).toBe(excludedKey(["a", "b"]))
+    expect(excludedKey([])).toBe("")
+  })
+
+  it("keeps the summary with and without exclusions apart", () => {
+    const filter = { ...base, bosses: null }
+    expect(
+      guildRaidPerformanceQueries.summary("latest", filter, ["a"]).queryKey
+    ).not.toEqual(
+      guildRaidPerformanceQueries.summary("latest", filter).queryKey
+    )
+    expect(
+      guildRaidPerformanceQueries.hits(114, filter, ["b", "a"]).queryKey
+    ).toEqual(
+      guildRaidPerformanceQueries.hits(114, filter, ["a", "b"]).queryKey
     )
   })
 })

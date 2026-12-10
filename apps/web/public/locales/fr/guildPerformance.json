@@ -405,6 +405,209 @@
     "loopsSummary": {
       "title": "Allons-nous plus vite ?",
       "content": "Jetons par boucle par rapport à la première boucle."
+    },
+    "perfPlayer": {
+      "title": "Un joueur",
+      "content": "Choisissez un joueur pour voir son PI, son rang, ses moyennes par boss et chaque coup face à la moyenne de la guilde."
+    },
+    "perfExclude": {
+      "title": "Exclure des joueurs",
+      "content": "Laissez de côté des joueurs, comme des comptes secondaires ou quelqu'un qui a peu joué. Les moyennes de la guilde et le PI de chacun sont recalculés sans eux."
+    },
+    "perfCharts": {
+      "title": "Quatre graphiques",
+      "content": "PI, dégâts moyens, dégâts totaux face à une part équitable et dégâts max, une barre par joueur. La ligne pointillée est la référence ; vert est 20 % ou plus au-dessus, rouge plus de 20 % en dessous."
+    },
+    "perfMember": {
+      "title": "Votre PI",
+      "content": "Vos coups face à la moyenne de la guilde sur le même boss et la même rareté. 1,00 est la moyenne de la guilde ; vert est 20 % ou plus au-dessus."
+    },
+    "perfBreakdown": {
+      "title": "Détail par joueur et par boss",
+      "content": "Où chaque joueur est fort ou faible, boss par boss. Passez à Par boss/prime pour voir qui est au-dessus ou en dessous sur un ennemi."
+    },
+    "yourSeason": {
+      "title": "Votre saison",
+      "content": "Vos dégâts, coups, moyenne et PI pour les filtres, chacun avec le chiffre de la guilde pour comparer."
+    },
+    "yourVsGuild": {
+      "title": "Vous face à la guilde",
+      "content": "Votre moyenne sur chaque boss et prime face à celle de la guilde."
+    },
+    "yourBestHits": {
+      "title": "Vos meilleurs coups",
+      "content": "Vos cinq plus gros coups avec leurs équipes. Copier pour Discord colle un résumé par rareté."
+    }
+  },
+  "performance": {
+    "pi": "PI",
+    "piLine": "= moyenne de chaque coup ÷ moyenne de la guilde sur ce boss et cette rareté · 1,00 = moyenne de la guilde",
+    "players_one": "{{count}} joueur",
+    "players_other": "{{count}} joueurs",
+    "hits_one": "{{count}} coup",
+    "hits_other": "{{count}} coups",
+    "nonKillHits_one": "{{count}} coup sans coup de grâce",
+    "nonKillHits_other": "{{count}} coups sans coup de grâce",
+    "excludedCount_one": "{{count}} exclu",
+    "excludedCount_other": "{{count}} exclus",
+    "notEnough": "Pas assez de joueurs pour comparer",
+    "chart": "Graphique",
+    "chartLabel_one": "{{title}}, {{count}} joueur, du plus haut au plus bas",
+    "chartLabel_other": "{{title}}, {{count}} joueurs, du plus haut au plus bas",
+    "charts": {
+      "pi": {
+        "title": "Indice de performance",
+        "short": "PI",
+        "baseline": "référence {{value}}"
+      },
+      "average": {
+        "title": "Dégâts moyens face à la guilde",
+        "short": "Moy.",
+        "baseline": "moy. de la guilde {{value}}"
+      },
+      "total": {
+        "title": "Dégâts totaux face à la part équitable",
+        "short": "Total",
+        "baseline": "part équitable {{value}}"
+      },
+      "max": {
+        "title": "Dégâts max (% du max de la guilde)",
+        "short": "Max %",
+        "baseline": "max de la guilde {{value}}"
+      }
+    },
+    "bands": {
+      "above": "20 % ou plus au-dessus",
+      "around": "à ±20 % près",
+      "below": "plus de 20 % en dessous"
+    },
+    "breakdown": {
+      "title": "Détail par joueur et par boss",
+      "mode": "Détail",
+      "modes": {
+        "efficiency": "Par efficacité des jetons",
+        "order": "Par ordre de combat",
+        "enemy": "Par boss/prime"
+      },
+      "key": {
+        "above": "Vert ≥ +20 % de la moy. de la guilde",
+        "around": "Ambre à ±20 % près",
+        "below": "Rouge < −20 %"
+      },
+      "columns": {
+        "above": "≥ +20 %",
+        "around": "±20 %",
+        "below": "< −20 %"
+      },
+      "encounter": "Boss / prime",
+      "pi": "PI {{pi}}",
+      "showAllPlayers_one": "Afficher les {{count}} joueurs",
+      "showAllPlayers_other": "Afficher les {{count}} joueurs",
+      "showAllEncounters_one": "Afficher les {{count}} ennemis",
+      "showAllEncounters_other": "Afficher les {{count}} ennemis",
+      "open": "Ouvrir {{name}}",
+      "showFewer": "Afficher seulement les {{rows}} premiers"
+    },
+    "strip": {
+      "caption_one": "{{count}} coup · les coups de grâce sont creux s'ils sont inclus",
+      "caption_other": "{{count}} coups · les coups de grâce sont creux s'ils sont inclus",
+      "none": "Aucun coup à afficher",
+      "label_one": "{{count}} coup, de {{low}} à {{high}} face à la moyenne de la guilde",
+      "label_other": "{{count}} coups, de {{low}} à {{high}} face à la moyenne de la guilde",
+      "average": "Moyenne de la guilde",
+      "max": "+100 % ou plus"
+    },
+    "player": {
+      "pi": "PI {{pi}} ({{percent}})",
+      "rank_ordinal_one": "{{count}}er sur {{of}}",
+      "rank_ordinal_two": "{{count}}e sur {{of}}",
+      "rank_ordinal_few": "{{count}}e sur {{of}}",
+      "rank_ordinal_other": "{{count}}e sur {{of}}",
+      "back": "Revenir à toute la guilde",
+      "averageTitle": "Dégâts moyens face à la guilde (par boss/prime)",
+      "averageLabel_one": "Dégâts moyens face à ceux de la guilde sur {{count}} ennemi",
+      "averageLabel_other": "Dégâts moyens face à ceux de la guilde sur {{count}} ennemis",
+      "maxTitle": "Dégâts max (% du max de la guilde par boss/prime)",
+      "maxLabel_one": "Meilleur coup en part du meilleur de la guilde sur {{count}} ennemi",
+      "maxLabel_other": "Meilleur coup en part du meilleur de la guilde sur {{count}} ennemis",
+      "maxOf": "{{percent}} % de {{max}}",
+      "stripTitle": "Coups de {{name}} face à la moyenne de la guilde"
+    },
+    "member": {
+      "yourPi": "Votre PI · {{name}}",
+      "vsGuild": "{{percent}} face à la moyenne de la guilde · {{band}}",
+      "scaleLabel": "Votre PI {{pi}} sur une échelle de 0,50 à 1,50 ; la moyenne de la guilde est 1,00",
+      "average": "{{value}} moy. de la guilde",
+      "stripTitle": "Vos coups face à la moyenne de la guilde",
+      "othersHidden": "Les autres joueurs sont masqués par les paramètres de votre guilde."
+    },
+    "unconfirmed": {
+      "title": "Moyenne de la guilde par boss/prime",
+      "label_one": "Les dégâts moyens de la guilde sur {{count}} ennemi, dans l'ordre de combat",
+      "label_other": "Les dégâts moyens de la guilde sur {{count}} ennemis, dans l'ordre de combat"
+    },
+    "toolbar": {
+      "player": "Joueur",
+      "wholeGuild": "Toute la guilde",
+      "exclude": "Exclure des joueurs",
+      "allPlayers": "Tous les joueurs",
+      "excludeHint": "Les coups des joueurs exclus sortent des moyennes de la guilde : le PI de chacun est recalculé sans eux.",
+      "searchPlayers": "Rechercher des joueurs"
+    },
+    "openPlayer": "Ouvrir {{name}} : {{value}}",
+    "openHint": "Cliquez sur un joueur dans un graphique ou dans le détail pour voir ses graphiques par boss et ses coups."
+  },
+  "yourOverview": {
+    "season": "Votre saison",
+    "seasonN": "Saison {{season}}",
+    "damage": "Vos dégâts",
+    "hits": "Vos coups",
+    "pi": "Votre PI",
+    "best": "Votre meilleur coup",
+    "vsFairShare": "{{percent}} face à la part équitable ({{fairShare}})",
+    "bombs_one": "+ {{count}} bombe",
+    "bombs_other": "+ {{count}} bombes",
+    "guildHits_one": "guilde {{count}} coup",
+    "guildHits_other": "guilde {{count}} coups",
+    "vsAverage": "{{percent}} face à la moyenne de la guilde",
+    "bestGuild": "{{name}} · le meilleur de la guilde ici",
+    "vsGuildTitle": "Votre moyenne face à celle de la guilde, par ennemi",
+    "key": {
+      "guild": "Moy. de la guilde"
+    },
+    "guildValue": "guilde {{value}}",
+    "youValue": "vous {{value}}",
+    "bestHits": "Vos meilleurs coups",
+    "copy": "Copier ma saison pour Discord",
+    "copied": "Copié",
+    "copyFirst": "Saison {{season}} · {{name}} : PI {{pi}} · {{damage}} de dégâts · {{hits}}",
+    "copyHitsBombs_one": "{{count}} coup + {{bombs}} bombes",
+    "copyHitsBombs_other": "{{count}} coups + {{bombs}} bombes",
+    "copyLine": "{{rarity}} : {{hits}} coups · moyenne {{average}} · meilleur {{best}} ({{boss}})",
+    "allHits_one": "Votre {{count}} coup dans Dégâts",
+    "allHits_other": "Vos {{count}} coups dans Dégâts",
+    "othersHidden": "Les coups des autres membres sont masqués par les paramètres de votre guilde",
+    "noHits": "Aucun de vos coups ne correspond à ces filtres",
+    "unconfirmed": "Vos chiffres apparaissent dès qu'un chef vous confirme"
+  },
+  "explain": {
+    "pi": {
+      "title": "À propos du PI",
+      "what": "Le PI (indice de performance) compare chaque coup à la moyenne de la guilde sur le même boss et la même rareté : les coups sur les boss difficiles et faciles comptent pareil.",
+      "example": "Un coup de 1,5 M là où la guilde fait 1,2 M en moyenne vaut 1,25. Le PI d'un joueur est la moyenne des valeurs de ses coups : 1,00 est la moyenne de la guilde, 1,20 est 20 % au-dessus.",
+      "filters": "Il suit les filtres : choisissez d'autres boss ou types de dégâts et il est recalculé pour ces coups."
+    },
+    "fairShare": {
+      "title": "À propos de la part équitable",
+      "what": "La part équitable est ce que chaque joueur aurait infligé si les dégâts de la guilde dans les filtres étaient répartis également : les dégâts totaux de la guilde divisés par le nombre de joueurs ayant frappé.",
+      "example": "Avec 400 M de dégâts par 25 joueurs, la part équitable est de 16 M. Un joueur à 20 M est à +25 %.",
+      "compare": "Les dégâts totaux augmentent avec chaque jeton utilisé : lisez-les à côté du PI. Un total élevé avec un PI bas signifie beaucoup de coups, pas des coups forts."
+    },
+    "average": {
+      "title": "À propos des dégâts moyens",
+      "what": "La moyenne d'un joueur correspond à ses dégâts totaux dans les filtres divisés par ses coups. La moyenne de la guilde correspond aux dégâts de tous divisés par les coups de tous, et le % compare les deux.",
+      "example": "30 M en 20 coups font une moyenne de 1,5 M. Face à une moyenne de guilde de 1,2 M, cela fait +25 %.",
+      "compare": "Contrairement au PI, elle ne pondère pas les boss : les coups sur des boss qui encaissent plus de dégâts la font monter. Utilisez le PI pour comparer la qualité des coups, et ceci pour les dégâts bruts par jeton."
     }
   }
 }

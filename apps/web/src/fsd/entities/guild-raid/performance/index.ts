@@ -22,6 +22,7 @@ export {
 } from "./api/guild-raid-performance.queries"
 export {
   band,
+  type Band,
   fmtCompact,
   fmtDecimal,
   fmtFull,
@@ -42,6 +43,6 @@ export {
   DEFAULT_TEAM_MINIMUM_PLAYERS,
   TeamMinimumPlayersContext,
 } from "./model/team-minimum-players"
-export { bandTextClass } from "./lib/band-classes"
+export { bandFillClass, bandTextClass } from "./lib/band-classes"
 export { OutcomeMark, PlacementBadge, StatusChip } from "./ui/markers"
 export { SpreadStrip } from "./ui/spread-strip"

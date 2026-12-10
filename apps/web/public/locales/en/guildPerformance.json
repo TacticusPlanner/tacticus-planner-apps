@@ -405,6 +405,209 @@
     "loopsSummary": {
       "title": "Are we getting faster?",
       "content": "Tokens per loop against the first loop."
+    },
+    "perfPlayer": {
+      "title": "One player",
+      "content": "Pick a player to see their PI, rank, per-boss averages and every hit against the guild average."
+    },
+    "perfExclude": {
+      "title": "Exclude players",
+      "content": "Leave players out, such as alts or someone who barely played. The guild averages and everyone's PI are recomputed without them."
+    },
+    "perfCharts": {
+      "title": "Four charts",
+      "content": "PI, average damage, total damage against a fair share, and max damage, one bar per player. The dashed line is the baseline; green is 20% or more above it, red more than 20% below."
+    },
+    "perfMember": {
+      "title": "Your PI",
+      "content": "Your hits against the guild's average on the same boss and rarity. 1.00 is the guild average; green is 20% or more above it."
+    },
+    "perfBreakdown": {
+      "title": "Per-player boss breakdown",
+      "content": "Where each player is strong or weak, boss by boss. Switch to Per boss/prime to see who is above or below on one encounter."
+    },
+    "yourSeason": {
+      "title": "Your season",
+      "content": "Your damage, hits, average and PI for the filters, each with the guild figure to compare."
+    },
+    "yourVsGuild": {
+      "title": "You vs the guild",
+      "content": "Your average on each boss and prime against the guild's."
+    },
+    "yourBestHits": {
+      "title": "Your best hits",
+      "content": "Your five biggest hits with their teams. Copy for Discord pastes a summary per rarity."
+    }
+  },
+  "performance": {
+    "pi": "PI",
+    "piLine": "= average of each hit ÷ guild average on that boss and rarity · 1.00 = guild average",
+    "players_one": "{{count}} player",
+    "players_other": "{{count}} players",
+    "hits_one": "{{count}} hit",
+    "hits_other": "{{count}} hits",
+    "nonKillHits_one": "{{count}} non-kill hit",
+    "nonKillHits_other": "{{count}} non-kill hits",
+    "excludedCount_one": "{{count}} excluded",
+    "excludedCount_other": "{{count}} excluded",
+    "notEnough": "Not enough players to compare",
+    "chart": "Chart",
+    "chartLabel_one": "{{title}}, {{count}} player, high to low",
+    "chartLabel_other": "{{title}}, {{count}} players, high to low",
+    "charts": {
+      "pi": {
+        "title": "Performance Index",
+        "short": "PI",
+        "baseline": "baseline {{value}}"
+      },
+      "average": {
+        "title": "Average damage vs guild",
+        "short": "Avg",
+        "baseline": "guild avg {{value}}"
+      },
+      "total": {
+        "title": "Total damage vs fair share",
+        "short": "Total",
+        "baseline": "fair share {{value}}"
+      },
+      "max": {
+        "title": "Max damage (% of guild max)",
+        "short": "Max %",
+        "baseline": "guild max {{value}}"
+      }
+    },
+    "bands": {
+      "above": "20% or more above",
+      "around": "within ±20%",
+      "below": "more than 20% below"
+    },
+    "breakdown": {
+      "title": "Per-player boss breakdown",
+      "mode": "Breakdown",
+      "modes": {
+        "efficiency": "By token efficiency",
+        "order": "By encounter order",
+        "enemy": "Per boss/prime"
+      },
+      "key": {
+        "above": "Green ≥ +20% of guild avg",
+        "around": "Amber within ±20%",
+        "below": "Red < −20%"
+      },
+      "columns": {
+        "above": "≥ +20%",
+        "around": "±20%",
+        "below": "< −20%"
+      },
+      "encounter": "Boss / prime",
+      "pi": "PI {{pi}}",
+      "showAllPlayers_one": "Show all {{count}} players",
+      "showAllPlayers_other": "Show all {{count}} players",
+      "showAllEncounters_one": "Show all {{count}} encounters",
+      "showAllEncounters_other": "Show all {{count}} encounters",
+      "open": "Open {{name}}",
+      "showFewer": "Show the first {{rows}}"
+    },
+    "strip": {
+      "caption_one": "{{count}} hit · killing blows are hollow when included",
+      "caption_other": "{{count}} hits · killing blows are hollow when included",
+      "none": "No hits to plot",
+      "label_one": "{{count}} hit, from {{low}} to {{high}} against the guild average",
+      "label_other": "{{count}} hits, from {{low}} to {{high}} against the guild average",
+      "average": "Guild average",
+      "max": "+100% or more"
+    },
+    "player": {
+      "pi": "PI {{pi}} ({{percent}})",
+      "rank_ordinal_one": "rank {{count}}st of {{of}}",
+      "rank_ordinal_two": "rank {{count}}nd of {{of}}",
+      "rank_ordinal_few": "rank {{count}}rd of {{of}}",
+      "rank_ordinal_other": "rank {{count}}th of {{of}}",
+      "back": "Back to whole guild",
+      "averageTitle": "Average damage vs guild (per boss/prime)",
+      "averageLabel_one": "Average damage against the guild's on {{count}} encounter",
+      "averageLabel_other": "Average damage against the guild's on {{count}} encounters",
+      "maxTitle": "Max damage (% of guild max per boss/prime)",
+      "maxLabel_one": "Best hit as a share of the guild's best on {{count}} encounter",
+      "maxLabel_other": "Best hit as a share of the guild's best on {{count}} encounters",
+      "maxOf": "{{percent}}% of {{max}}",
+      "stripTitle": "{{name}}'s hits against the guild average"
+    },
+    "member": {
+      "yourPi": "Your PI · {{name}}",
+      "vsGuild": "{{percent}} vs guild average · {{band}}",
+      "scaleLabel": "Your PI {{pi}} on a scale from 0.50 to 1.50; the guild average is 1.00",
+      "average": "{{value}} guild avg",
+      "stripTitle": "Your hits against the guild average",
+      "othersHidden": "Other players are hidden by your guild's settings."
+    },
+    "unconfirmed": {
+      "title": "Guild average per boss/prime",
+      "label_one": "The guild's average damage on {{count}} encounter, in fight order",
+      "label_other": "The guild's average damage on {{count}} encounters, in fight order"
+    },
+    "toolbar": {
+      "player": "Player",
+      "wholeGuild": "Whole guild",
+      "exclude": "Exclude players",
+      "allPlayers": "All players",
+      "excludeHint": "Excluded players' hits leave the guild averages, so everyone's PI is recomputed without them.",
+      "searchPlayers": "Search players"
+    },
+    "openPlayer": "Open {{name}}: {{value}}",
+    "openHint": "Click a player in a chart or the breakdown to see their per-boss charts and hits."
+  },
+  "yourOverview": {
+    "season": "Your season",
+    "seasonN": "Season {{season}}",
+    "damage": "Your damage",
+    "hits": "Your hits",
+    "pi": "Your PI",
+    "best": "Your best hit",
+    "vsFairShare": "{{percent}} vs fair share ({{fairShare}})",
+    "bombs_one": "+ {{count}} bomb",
+    "bombs_other": "+ {{count}} bombs",
+    "guildHits_one": "guild {{count}} hit",
+    "guildHits_other": "guild {{count}} hits",
+    "vsAverage": "{{percent}} vs guild average",
+    "bestGuild": "{{name}} · the guild's best there",
+    "vsGuildTitle": "Your average vs the guild's, per encounter",
+    "key": {
+      "guild": "Guild avg"
+    },
+    "guildValue": "guild {{value}}",
+    "youValue": "you {{value}}",
+    "bestHits": "Your best hits",
+    "copy": "Copy my season for Discord",
+    "copied": "Copied",
+    "copyFirst": "Season {{season}} · {{name}}: PI {{pi}} · {{damage}} damage · {{hits}}",
+    "copyHitsBombs_one": "{{count}} hit + {{bombs}} bombs",
+    "copyHitsBombs_other": "{{count}} hits + {{bombs}} bombs",
+    "copyLine": "{{rarity}}: {{hits}} hits · average {{average}} · best {{best}} ({{boss}})",
+    "allHits_one": "All {{count}} of your hits on Damage",
+    "allHits_other": "All {{count}} of your hits on Damage",
+    "othersHidden": "Other members' hits are hidden by your guild's settings",
+    "noHits": "None of your hits match these filters",
+    "unconfirmed": "Your figures appear once a leader confirms you"
+  },
+  "explain": {
+    "pi": {
+      "title": "About PI",
+      "what": "PI (Performance Index) compares each hit with the guild's average on the same boss and rarity, so hits on tough and easy bosses count alike.",
+      "example": "A 1.5M hit where the guild averages 1.2M scores 1.25. A player's PI is the average of their hits' scores: 1.00 is the guild average, 1.20 is 20% above it.",
+      "filters": "It follows the filters: pick other bosses or damage types and it is computed again for those hits."
+    },
+    "fairShare": {
+      "title": "About fair share",
+      "what": "Fair share is what each player would have dealt if the guild's damage in the filters were split evenly: the guild's total damage divided by the number of players who hit.",
+      "example": "With 400M damage from 25 players, fair share is 16M. A player with 20M is at +25%.",
+      "compare": "Total damage grows with every token used, so read it beside PI: a high total with a low PI means many hits, not strong ones."
+    },
+    "average": {
+      "title": "About average damage",
+      "what": "A player's average is their total damage in the filters divided by their hits. The guild average is everyone's damage divided by everyone's hits, and the % compares the two.",
+      "example": "30M from 20 hits is a 1.5M average. Against a guild average of 1.2M that is +25%.",
+      "compare": "Unlike PI it does not weigh bosses: hits on bosses that take more damage raise it. Use PI to compare how well players hit, and this to see raw damage per token."
     }
   }
 }

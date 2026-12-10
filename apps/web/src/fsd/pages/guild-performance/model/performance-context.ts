@@ -1,5 +1,6 @@
 import { useOutletContext } from "react-router"
 
+import type { BuiltGuildRaidPage } from "@/entities/guild-raid/setting"
 import type {
   GuildRaidFilterRequest,
   GuildRaidSummary,
@@ -23,5 +24,5 @@ export type PerformanceContext = {
 export const usePerformanceContext = () =>
   useOutletContext<PerformanceContext>()
 
-export const TABS = ["damage", "leaderboard", "loops"] as const
-export type PerformanceTab = (typeof TABS)[number]
+/** A Guild Raid page the app has built, by its API page id. */
+export type PerformanceTab = BuiltGuildRaidPage

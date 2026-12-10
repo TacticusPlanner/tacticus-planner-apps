@@ -1075,12 +1075,16 @@
     "tabs": {
       "members": "Membres",
       "membersDescription": "La liste des membres de votre guilde.",
+      "raidYourOverview": "Votre vue d'ensemble",
+      "raidYourOverviewDescription": "Votre saison de raid : dégâts, coups, PI et vos meilleurs coups.",
       "raidDamage": "Dégâts",
       "raidDamageDescription": "Avec quelle force chaque membre a frappé, et avec quelle équipe.",
       "raidLeaderboard": "Classement",
       "raidLeaderboardDescription": "Les meilleures frappes sur chaque boss et les équipes qui les ont portées.",
       "raidLoops": "Boucles",
       "raidLoopsDescription": "Combien de jetons chaque boss a coûté, boucle par boucle.",
+      "raidPerformance": "Performances",
+      "raidPerformanceDescription": "Qui frappe au-dessus ou en dessous de la moyenne de la guilde, et sur quels boss.",
       "settings": "Paramètres",
       "settingsDescription": "Les paramètres du planificateur pour votre guilde.",
       "warOffense": "Attaque",
@@ -1259,7 +1263,7 @@
         "title": "Première page",
         "leaders": "Chefs, co-chefs et officiers",
         "members": "Membres",
-        "comingSoon": "{{page}} : bientôt disponible · ouvre Dégâts en attendant"
+        "comingSoon": "{{page}} : bientôt disponible · ouvre Votre vue d'ensemble en attendant"
       },
       "pages": {
         "overview": "Vue d'ensemble",
