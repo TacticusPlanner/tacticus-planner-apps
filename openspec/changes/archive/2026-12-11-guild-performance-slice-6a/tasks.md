@@ -43,4 +43,4 @@
 ## 8. Gates
 
 - [x] 8.1 Run `pnpm test:run`, `pnpm typecheck`, `pnpm lint`, `pnpm lint:fsd` and `git diff --check`; verify all pass
-- [ ] 8.2 Before merge: re-pin `api.ref` to the API merge SHA with `api:pull <sha>`; verify CI's contract check
+- [x] 8.2 Before merge: re-pin `api.ref` to the API merge SHA with `api:pull <sha>`; verify CI's contract check
