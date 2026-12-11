@@ -20,6 +20,16 @@ const statusLabelKeys = {
 
 const relativeTimeRefreshMs = 30 * 1000
 
+/** The sync error to show: a refused key is the one failure the player must fix in the game, so it
+ *  gets its own text instead of the raw message. */
+function syncErrorText(
+  error: string | null,
+  keyRejected: boolean,
+  keyRejectedText: string
+): string | null {
+  return error !== null && keyRejected ? keyRejectedText : error
+}
+
 /**
  * The status text/disabled-state logic shared by every "Sync with Tacticus" control (the desktop
  * sidebar button and mobile bottom-nav action in `app`, the quick action, and a page's own "sync to
@@ -29,7 +39,8 @@ const relativeTimeRefreshMs = 30 * 1000
 export function usePlayerDataSyncStatus() {
   const { i18n, t } = useTranslation()
   const {
-    error,
+    error: rawError,
+    keyRejected,
     lastSyncedAt,
     requiresReauth,
     status,
@@ -38,6 +49,11 @@ export function usePlayerDataSyncStatus() {
   } = usePlayerDataStatus()
   // Subscribes to every progress tick: call this only from a control that shows the status text.
   const progress = usePlayerDataProgress()
+  const error = syncErrorText(
+    rawError,
+    keyRejected,
+    t("manageAccount.playerData.keyRejected")
+  )
   // Shared clock for the relative times; pauses while the tab is hidden and catches up when shown.
   const relativeTimeTick = useNow(relativeTimeRefreshMs)
   const isSyncing = status === "syncing"

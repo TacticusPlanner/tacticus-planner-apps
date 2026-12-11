@@ -1,5 +1,9 @@
 import { isPlayerDataChunkKey } from "./chunk-keys"
-import { PlayerDataRateLimitError } from "./player-data-errors"
+import {
+  PlayerDataKeyRejectedError,
+  PlayerDataRateLimitError,
+  tacticusApiKeyForbiddenIssueCode,
+} from "./player-data-errors"
 import {
   playerDataChunkEnvelopeMetaSchema,
   playerDataChunkPayloadSchemas,
@@ -18,6 +22,22 @@ export type PlayerDataClient = {
 }
 
 const syncPath = "/api/v1/player-data/sync"
+
+/** Whether a failed sync is the API's 422 `tacticusApiKeyForbidden`: Tacticus refused the saved key. */
+async function isKeyRejected(response: Response): Promise<boolean> {
+  if (response.status !== 422) return false
+  try {
+    const body: unknown = await response.json()
+    return (
+      typeof body === "object" &&
+      body !== null &&
+      (body as { issueCode?: unknown }).issueCode ===
+        tacticusApiKeyForbiddenIssueCode
+    )
+  } catch {
+    return false
+  }
+}
 
 /**
  * Authenticated HTTP client for the per-profile player-data API. Unlike the anonymous game-catalog
@@ -49,6 +69,9 @@ export class PlayerDataHttpClient implements PlayerDataClient {
     }
 
     if (!response.ok) {
+      if (await isKeyRejected(response)) {
+        throw new PlayerDataKeyRejectedError()
+      }
       throw new Error(
         `PlayerData sync request failed with status ${response.status}.`
       )

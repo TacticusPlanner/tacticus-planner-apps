@@ -15,6 +15,7 @@ import type { QueryClient } from "@tanstack/react-query"
 import {
   getManifestMetadata,
   getPlayerDataMetadata,
+  PlayerDataKeyRejectedError,
   PlayerDataRateLimitError,
 } from "@workspace/player-data"
 import type {
@@ -127,6 +128,7 @@ export function PlayerDataProvider({
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [requiresReauth, setRequiresReauth] = useState(false)
+  const [keyRejected, setKeyRejected] = useState(false)
   const hasRequestedApiAccess = useRef(false)
   const queryClient = useQueryClient()
   // The ref is what `runSync` checks, so it stays stable; the state is what the controls render from.
@@ -170,6 +172,7 @@ export function PlayerDataProvider({
       setStatus("syncing")
       setError(null)
       setRequiresReauth(false)
+      setKeyRejected(false)
 
       try {
         const result = await fetchPlayerDataSync(
@@ -208,6 +211,7 @@ export function PlayerDataProvider({
 
         console.error("Player-data sync failed.", syncError)
         setError(syncError.message)
+        setKeyRejected(caught instanceof PlayerDataKeyRejectedError)
         // Unlike the catalog, there is no "last known good, still usable" distinction to fall back to
         // here from the provider's point of view — cached chunks (if any) remain in IndexedDB regardless
         // and are read directly by feature hooks, independent of this status.
@@ -338,10 +342,19 @@ export function PlayerDataProvider({
       lastSyncedAt,
       error,
       requiresReauth,
+      keyRejected,
       syncBlockedUntil,
       syncNow,
     }),
-    [status, lastSyncedAt, error, requiresReauth, syncBlockedUntil, syncNow]
+    [
+      status,
+      lastSyncedAt,
+      error,
+      requiresReauth,
+      keyRejected,
+      syncBlockedUntil,
+      syncNow,
+    ]
   )
 
   return (

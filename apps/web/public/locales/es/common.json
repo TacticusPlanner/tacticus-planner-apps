@@ -92,6 +92,7 @@
       "retrySync": "Error de sincronización — reintentar",
       "rateLimited": "Límite de sincronización alcanzado. Reintenta {{time}}.",
       "reauthRequired": "Sesión expirada — toca para iniciar sesión",
+      "keyRejected": "Tacticus rechazó tu clave de API. Se revocó o se reemplazó en el juego, o le falta el permiso Player. Guarda una clave nueva en los ajustes de tu cuenta.",
       "refreshRequired": "Actualización necesaria · {{lastSync}}",
       "syncNow": "Sincronizar ahora"
     },
