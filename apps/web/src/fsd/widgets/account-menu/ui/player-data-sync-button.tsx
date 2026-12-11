@@ -98,7 +98,7 @@ export function PlayerDataSyncButton() {
         status === "stale" ? (
           <span
             aria-hidden="true"
-            className="absolute top-0.5 right-2.5 size-2 rounded-full bg-accent motion-safe:animate-pulse"
+            className="absolute top-0.5 right-0.5 size-2 rounded-full bg-accent motion-safe:animate-pulse"
           />
         ) : null
       }
@@ -133,6 +133,7 @@ export function PlayerDataSyncButton() {
       indicatorClassName={statusClasses[status]}
       label={t("nav.sync")}
       onClick={syncNow}
+      shape="circle"
       tooltip={
         <NavTooltipBody
           description={statusLine}

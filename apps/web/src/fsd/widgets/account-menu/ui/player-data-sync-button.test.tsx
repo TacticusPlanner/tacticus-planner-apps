@@ -120,6 +120,7 @@ describe("PlayerDataSyncButton", () => {
     const button = screen.getByTestId("player-data-sync-button")
     expect(button).toHaveTextContent("nav.sync")
     expect(button).toHaveAttribute("aria-keyshortcuts", "Control+Shift+S")
+    expect(button).toHaveAttribute("data-shape", "circle")
   })
 
   it("starts a sync on Ctrl/Cmd+Shift+S when not already syncing", () => {

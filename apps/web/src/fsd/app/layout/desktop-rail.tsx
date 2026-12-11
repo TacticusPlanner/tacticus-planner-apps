@@ -50,7 +50,7 @@ export function DesktopRail({
 
   return (
     <aside
-      className="sticky top-(--desktop-top-bar-height) flex h-[calc(100svh-var(--desktop-top-bar-height))] w-22 shrink-0 flex-col gap-1 self-start overflow-y-auto border-r bg-sidebar px-0.5 py-3 text-sidebar-foreground"
+      className="sticky top-(--desktop-top-bar-height) no-scrollbar flex h-[calc(100svh-var(--desktop-top-bar-height))] w-22 shrink-0 flex-col gap-1 self-start overflow-y-auto border-r bg-sidebar fade-b px-0.5 pt-3 pb-6 text-sidebar-foreground short:gap-0 short:pt-2"
       data-testid="desktop-rail"
     >
       <div data-testid="desktop-sidebar-tools">
@@ -66,6 +66,7 @@ export function DesktopRail({
             icon={<PlusCircle />}
             label={t("nav.newGoal")}
             onClick={onCreateGoal}
+            shape="circle"
             tone="primary"
             tooltip={
               <NavTooltipBody
@@ -80,10 +81,10 @@ export function DesktopRail({
       ) : null}
       <div
         aria-hidden="true"
-        className="mx-3 my-2 h-px shrink-0 bg-sidebar-border"
+        className="mx-3 my-2 h-px shrink-0 bg-sidebar-border short:my-1"
       />
       <nav aria-label={t("nav.primaryNavigation")} data-testid="primary-nav">
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-1 short:gap-0">
           {visibleItems.map((item) => (
             <li key={item.path}>
               <RailNavLink getEntryPath={getEntryPath} item={item} />
@@ -107,6 +108,7 @@ function RailTourButton() {
       icon={<Compass />}
       label={t("nav.tour")}
       onClick={startTour}
+      shape="circle"
       tooltip={
         <NavTooltipBody
           description={t("nav.tourDescription")}
