@@ -93,6 +93,52 @@ describe("readGameFileFromLink", () => {
       status: "noGameFile",
     })
   })
+
+  it.each([
+    ["without", {}],
+    ["with an unreadable", { "X-File-Modified-At": "yesterday-ish" }],
+  ])(
+    "fails a file %s write time, so the API's older-file guard can't be skipped",
+    async (_, headers: Record<string, string>) => {
+      const fetchImpl = fakeFetch((url) =>
+        url.endsWith("/v1/status")
+          ? linkStatus({ size: 2, sha256: "ab" })
+          : new Response("{}", { headers })
+      )
+
+      await expect(readGameFileFromLink(fetchImpl)).resolves.toEqual({
+        status: "failed",
+      })
+    }
+  )
+
+  it("reports a failed read, not a missing Link, when the file fetch throws after the status", async () => {
+    const fetchImpl = fakeFetch((url) => {
+      if (url.endsWith("/v1/status")) return linkStatus({ size: 2 })
+      throw new DOMException("The operation timed out.", "TimeoutError")
+    })
+
+    await expect(readGameFileFromLink(fetchImpl)).resolves.toEqual({
+      status: "failed",
+    })
+  })
+
+  it("gives every localhost request a timeout", async () => {
+    const fetchImpl = fakeFetch((url) =>
+      url.endsWith("/v1/status")
+        ? linkStatus({ size: 2 })
+        : new Response("{}", {
+            headers: { "X-File-Modified-At": "2026-12-10T10:00:00Z" },
+          })
+    )
+
+    await readGameFileFromLink(fetchImpl)
+
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
+    for (const [, init] of fetchImpl.mock.calls) {
+      expect(init?.signal).toBeInstanceOf(AbortSignal)
+    }
+  })
 })
 
 describe("checkLink", () => {

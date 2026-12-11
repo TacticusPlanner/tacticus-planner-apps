@@ -65,6 +65,15 @@ async function parseFile(text: string): Promise<LinkExtraction | null> {
   }
 }
 
+/** The picked file's text, or null when the browser can't read it (gone, or being rewritten). */
+async function readUpload(file: File): Promise<string | null> {
+  try {
+    return await file.text()
+  } catch {
+    return null
+  }
+}
+
 /**
  * The Link dialog's flow: read the game file (through Link, or a file the player picked), parse it,
  * warn when it belongs to another account, then send it right away and summarise what changed.
@@ -124,7 +133,13 @@ export function useLinkSync(syncedPlayerName: string | null) {
 
   const syncFromUpload = async (file: File) => {
     setState({ phase: "working" })
-    await accept(await file.text(), {
+    const text = await readUpload(file)
+    if (text === null) {
+      // A read error is passing (the game may be rewriting the file): picking it again can work.
+      setState({ phase: "failed" })
+      return
+    }
+    await accept(text, {
       source: "upload",
       linkVersion: null,
       fileWrittenAt: new Date(file.lastModified).toISOString(),

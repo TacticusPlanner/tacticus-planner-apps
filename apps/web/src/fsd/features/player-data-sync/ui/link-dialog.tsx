@@ -63,20 +63,21 @@ function LinkDialogContent({
   const lastSync = useQuery(linkSyncQueries.current()).data
   const uploadRef = useRef<HTMLInputElement>(null)
   const [showUploadHelp, setShowUploadHelp] = useState(false)
-  const working = link.state.phase === "working"
-  const idle = link.state.phase === "idle"
+  const nowMs = useNow(60_000)
+  // While a sync runs the dialog still shows what the open-time check found.
+  const beforeResult =
+    link.state.phase === "idle" || link.state.phase === "working"
   const lastSyncAgo = formatRelativeTime(
     lastSync ? Date.parse(lastSync.syncedAt) : null,
-    i18n.language
+    i18n.language,
+    nowMs
   )
 
   return (
+    // The dialog closes at any time; a sync that is still running finishes on its own.
     <ResponsiveDialog
       data-testid="link-dialog"
-      onOpenChange={(next) => {
-        if (!next && working) return
-        onOpenChange(next)
-      }}
+      onOpenChange={onOpenChange}
       open
       width="narrow"
     >
@@ -91,12 +92,12 @@ function LinkDialogContent({
           <UploadHelp />
         ) : (
           <>
-            {idle ? (
+            {beforeResult ? (
               <LinkIntro check={check} />
             ) : (
               <LinkPhaseContent state={link.state} />
             )}
-            {lastSyncAgo && idle ? (
+            {lastSyncAgo && beforeResult ? (
               <p
                 className="text-sm text-muted-foreground"
                 data-testid="link-last-sync"
@@ -138,12 +139,11 @@ function LinkDialogContent({
 
 type LinkCheckQuery = ReturnType<typeof useLinkCheck>
 
-/** Before a sync: what Link reads, what the player needs, and what the open-time check found. */
+/** Before a sync: what the player needs, and what the open-time check found. */
 function LinkIntro({ check }: { check: LinkCheckQuery }) {
   const { t } = useTranslation()
   return (
     <>
-      <p className="text-sm">{t("link.what")}</p>
       <p className="text-sm" data-testid="link-requirements">
         {t("link.requirements")}{" "}
         <a
@@ -189,10 +189,7 @@ function LinkDialogActions({
         <Button onClick={link.reset} variant="outline">
           {t("link.cancel")}
         </Button>
-        <Button
-          data-testid="link-confirm-account"
-          onClick={() => void link.confirmAccount()}
-        >
+        <Button onClick={() => void link.confirmAccount()}>
           {t("link.syncAnyway")}
         </Button>
       </>
@@ -201,12 +198,10 @@ function LinkDialogActions({
   if (showUploadHelp) {
     return (
       <>
-        <Button data-testid="link-back" onClick={onBack} variant="outline">
+        <Button onClick={onBack} variant="outline">
           {t("link.back")}
         </Button>
-        <Button data-testid="link-choose-file" onClick={onChooseFile}>
-          {t("link.uploadHelp.choose")}
-        </Button>
+        <Button onClick={onChooseFile}>{t("link.uploadHelp.choose")}</Button>
       </>
     )
   }
@@ -215,18 +210,18 @@ function LinkDialogActions({
     idle && !check.isPending && check.data?.status !== "ready"
   return (
     <>
+      {/* A secondary action: ghost, at the left on desktop (ui-style-guide footer rule). */}
       <Button
-        data-testid="link-upload"
+        className="md:mr-auto"
         disabled={working}
         onClick={onShowUploadHelp}
-        variant="outline"
+        variant="ghost"
       >
         {t("link.upload")}
       </Button>
       {offerCheckAgain ? (
         <Button
           aria-busy={check.isFetching || undefined}
-          data-testid="link-check-again"
           disabled={check.isFetching}
           onClick={() => void check.refetch()}
         >
@@ -236,7 +231,6 @@ function LinkDialogActions({
       ) : (
         <Button
           aria-busy={working || undefined}
-          data-testid="link-sync"
           disabled={working || (idle && check.isPending)}
           onClick={() => void link.syncFromLink()}
         >
@@ -301,7 +295,7 @@ function LinkCheckStatus({
 function NotRunning() {
   const { t } = useTranslation()
   return (
-    <Alert data-testid="link-not-running">
+    <Alert data-testid="link-not-running" variant="warning">
       <AlertDescription className="flex flex-col gap-2">
         <span>{t("link.notRunning.title")}</span>
         <a
@@ -322,7 +316,7 @@ function NotRunning() {
 function NoGameFile() {
   const { t } = useTranslation()
   return (
-    <Alert data-testid="link-no-game-file">
+    <Alert data-testid="link-no-game-file" variant="warning">
       <AlertDescription>{t("link.noGameFile")}</AlertDescription>
     </Alert>
   )
@@ -352,7 +346,6 @@ function UploadHelp() {
                 {GAME_FOLDER_PATH}
               </code>
               <Button
-                data-testid="link-copy-path"
                 onClick={() => void copyPath()}
                 size="sm"
                 variant="outline"
@@ -374,7 +367,8 @@ function LinkPhaseContent({ state }: { state: LinkSyncPhase }) {
   switch (state.phase) {
     case "idle":
     case "working":
-      return <p className="text-sm">{t("link.what")}</p>
+      // The dialog shows the intro in these phases.
+      return null
     case "notRunning":
       return <NotRunning />
     case "noGameFile":
@@ -393,7 +387,7 @@ function LinkPhaseContent({ state }: { state: LinkSyncPhase }) {
       )
     case "confirmAccount":
       return (
-        <Alert data-testid="link-other-account">
+        <Alert data-testid="link-other-account" variant="warning">
           <AlertDescription>
             {t("link.otherAccount", {
               fileName: state.filePlayerName,

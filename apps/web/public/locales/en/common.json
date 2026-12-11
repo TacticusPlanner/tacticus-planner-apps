@@ -3378,10 +3378,9 @@
   "link": {
     "button": "Tacticus Planner Link",
     "title": "Tacticus Planner Link",
-    "description": "Sync progress the Tacticus API doesn't share, straight from the game on this PC.",
-    "what": "Sync reads Incursion stars, campaign medals and Lightning Victories, and Onslaught positions from the game's file on this PC and saves them over what you entered by hand.",
+    "description": "Sync Incursion stars, campaign medals and Lightning Victories, and Onslaught positions from the game on this PC. It replaces what you entered by hand.",
     "lastSync": "Last synced {{when}}.",
-    "sync": "Sync",
+    "sync": "Sync progress",
     "upload": "Upload file",
     "cancel": "Cancel",
     "syncAnyway": "Sync anyway",
@@ -3419,8 +3418,8 @@
       "onslaught": "Onslaught"
     },
     "outcome": {
-      "updated_one": "Updated ({{count}} entry)",
-      "updated_other": "Updated ({{count}} entries)",
+      "updated_one": "{{count}} entry updated",
+      "updated_other": "{{count}} entries updated",
       "unchanged": "No changes since the last sync",
       "olderThanLastSync": "Skipped: this file is older than the last sync",
       "formatChanged": "Couldn't be read after a game update",

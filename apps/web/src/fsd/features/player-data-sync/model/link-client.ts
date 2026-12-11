@@ -1,6 +1,16 @@
 /** Link's fixed port, then its two fallbacks (spec: tacticus-planner-link). */
 const LINK_PORTS = [47823, 47824, 47825] as const
 
+/**
+ * How long one port may take to answer the status check. Long enough for the browser's local network
+ * access prompt on a first visit, short enough that a program that holds the port and never answers
+ * doesn't stall the dialog.
+ */
+const STATUS_TIMEOUT_MS = 10_000
+
+/** How long reading the game file may take; the file is a few MB on loopback. */
+const FILE_TIMEOUT_MS = 30_000
+
 export const LINK_DOWNLOAD_URL =
   "https://github.com/TacticusPlanner/tacticus-planner-link/releases/latest"
 
@@ -23,6 +33,8 @@ export type LinkFileRead =
   | { status: "notRunning" }
   /** Link answered but found no game progress file on this PC. */
   | { status: "noGameFile" }
+  /** Link answered its status but the file read failed, timed out or came without its write time. */
+  | { status: "failed" }
 
 /** What Link reports before any file is read; the dialog checks it on open. */
 export type LinkCheck =
@@ -53,6 +65,7 @@ async function readStatus(
   try {
     const response = await fetchImpl(`${base}/v1/status`, {
       cache: "no-store",
+      signal: AbortSignal.timeout(STATUS_TIMEOUT_MS),
     })
     if (!response.ok) return null
     const body: unknown = await response.json()
@@ -79,11 +92,17 @@ async function findLink(
 }
 
 function fileModifiedAt(userProgression: unknown): string | null {
-  if (typeof userProgression !== "object" || userProgression === null) {
-    return null
-  }
-  const modifiedAt = (userProgression as { modifiedAt?: unknown }).modifiedAt
+  const modifiedAt = (
+    userProgression as { modifiedAt?: unknown } | null | undefined
+  )?.modifiedAt
   return typeof modifiedAt === "string" ? modifiedAt : null
+}
+
+/** The file's write time from Link's header; null when it is missing or not a date. */
+function writtenAtHeader(response: Response): string | null {
+  const value = response.headers.get("X-File-Modified-At")
+  if (!value || Number.isNaN(Date.parse(value))) return null
+  return value
 }
 
 /**
@@ -122,16 +141,20 @@ export async function readGameFileFromLink(
   try {
     const file = await fetchImpl(`${base}/v1/files/user-progression`, {
       cache: "no-store",
+      signal: AbortSignal.timeout(FILE_TIMEOUT_MS),
     })
-    if (!file.ok) return { status: "noGameFile" }
+    if (file.status === 404) return { status: "noGameFile" }
+    // The API refuses a file older than the last sync by this time, so a file without it never syncs.
+    const fileWrittenAt = file.ok ? writtenAtHeader(file) : null
+    if (!fileWrittenAt) return { status: "failed" }
     return {
       status: "ok",
       text: await file.text(),
-      fileWrittenAt:
-        file.headers.get("X-File-Modified-At") ?? new Date().toISOString(),
+      fileWrittenAt,
       linkVersion: file.headers.get("X-Link-Version") ?? status.linkVersion,
     }
   } catch {
-    return { status: "notRunning" }
+    // Link just answered its status, so this is a failed read, not a missing Link.
+    return { status: "failed" }
   }
 }

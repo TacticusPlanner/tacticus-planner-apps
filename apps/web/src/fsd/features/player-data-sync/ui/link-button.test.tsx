@@ -32,24 +32,32 @@ describe("LinkButton", () => {
   it("renders nothing without the Link flag", () => {
     render(<LinkButton isAuthenticated />)
 
-    expect(screen.queryByTestId("link-button")).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: "link.button" })
+    ).not.toBeInTheDocument()
   })
 
   it("shows for signed-in players on Windows with the flag", () => {
     flags.link = true
     render(<LinkButton isAuthenticated />)
 
-    expect(screen.getByTestId("link-button")).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "link.button" })
+    ).toBeInTheDocument()
   })
 
   it("stays hidden for guests and off Windows", () => {
     flags.link = true
     const { unmount } = render(<LinkButton isAuthenticated={false} />)
-    expect(screen.queryByTestId("link-button")).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: "link.button" })
+    ).not.toBeInTheDocument()
     unmount()
 
     flags.windows = false
     render(<LinkButton isAuthenticated />)
-    expect(screen.queryByTestId("link-button")).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: "link.button" })
+    ).not.toBeInTheDocument()
   })
 })

@@ -3378,10 +3378,9 @@
   "link": {
     "button": "Tacticus Planner Link",
     "title": "Tacticus Planner Link",
-    "description": "Synchronisiere Fortschritt, den die Tacticus-API nicht teilt, direkt aus dem Spiel auf diesem PC.",
-    "what": "Die Synchronisierung liest Incursion-Sterne, Kampagnenmedaillen und Blitzsiege sowie Onslaught-Positionen aus der Spieldatei auf diesem PC und überschreibt damit deine manuellen Eingaben.",
+    "description": "Synchronisiere Incursion-Sterne, Kampagnenmedaillen und Blitzsiege sowie Onslaught-Positionen aus dem Spiel auf diesem PC. Das ersetzt deine manuellen Eingaben.",
     "lastSync": "Zuletzt synchronisiert {{when}}.",
-    "sync": "Synchronisieren",
+    "sync": "Fortschritt synchronisieren",
     "upload": "Datei hochladen",
     "cancel": "Abbrechen",
     "syncAnyway": "Trotzdem synchronisieren",
@@ -3419,8 +3418,8 @@
       "onslaught": "Onslaught"
     },
     "outcome": {
-      "updated_one": "Aktualisiert ({{count}} Eintrag)",
-      "updated_other": "Aktualisiert ({{count}} Einträge)",
+      "updated_one": "{{count}} Eintrag aktualisiert",
+      "updated_other": "{{count}} Einträge aktualisiert",
       "unchanged": "Keine Änderungen seit der letzten Synchronisierung",
       "olderThanLastSync": "Übersprungen: Diese Datei ist älter als die letzte Synchronisierung",
       "formatChanged": "Nach einem Spielupdate nicht lesbar",

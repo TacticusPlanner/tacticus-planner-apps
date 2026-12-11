@@ -22,7 +22,6 @@ export function LinkButton({ isAuthenticated }: { isAuthenticated: boolean }) {
     <>
       <IconButton
         className="size-10"
-        data-testid="link-button"
         label={t("link.button")}
         onClick={() => setOpen(true)}
         variant="outline"

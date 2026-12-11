@@ -69,20 +69,24 @@ const response = {
   },
 }
 
-function renderDialog() {
+const button = (name: string) => screen.getByRole("button", { name })
+
+function renderDialog(onOpenChange: (open: boolean) => void = () => {}) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   )
-  return render(<LinkDialog onOpenChange={() => {}} open />, { wrapper })
+  return render(<LinkDialog onOpenChange={onOpenChange} open />, {
+    wrapper,
+  })
 }
 
 /** Sync waits for the open-time check, like a player would. */
 async function clickSync() {
   await screen.findByTestId("link-connected")
-  fireEvent.click(screen.getByTestId("link-sync"))
+  fireEvent.click(button("link.sync"))
 }
 
 describe("LinkDialog", () => {
@@ -122,12 +126,16 @@ describe("LinkDialog", () => {
     expect(await screen.findByTestId("link-not-running")).toHaveTextContent(
       "link.notRunning.download"
     )
-    expect(screen.queryByTestId("link-sync")).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: "link.sync" })
+    ).not.toBeInTheDocument()
 
     checkLink.mockResolvedValue(ready())
-    fireEvent.click(screen.getByTestId("link-check-again"))
+    fireEvent.click(button("link.checkAgain"))
 
-    expect(await screen.findByTestId("link-sync")).toBeEnabled()
+    expect(
+      await screen.findByRole("button", { name: "link.sync" })
+    ).toBeEnabled()
     expect(checkLink).toHaveBeenCalledTimes(2)
   })
 
@@ -136,7 +144,7 @@ describe("LinkDialog", () => {
     renderDialog()
 
     expect(await screen.findByTestId("link-no-game-file")).toBeInTheDocument()
-    expect(screen.getByTestId("link-check-again")).toBeEnabled()
+    expect(button("link.checkAgain")).toBeEnabled()
   })
 
   it("shows the not-running help when Link stops before Sync", async () => {
@@ -146,7 +154,7 @@ describe("LinkDialog", () => {
     await clickSync()
 
     expect(await screen.findByTestId("link-not-running")).toBeInTheDocument()
-    expect(screen.getByTestId("link-upload")).toBeEnabled()
+    expect(button("link.upload")).toBeEnabled()
     expect(postLinkSync).not.toHaveBeenCalled()
   })
 
@@ -195,7 +203,7 @@ describe("LinkDialog", () => {
     )
     expect(postLinkSync).not.toHaveBeenCalled()
 
-    fireEvent.click(screen.getByTestId("link-confirm-account"))
+    fireEvent.click(button("link.syncAnyway"))
 
     await screen.findByTestId("link-summary")
     expect(postLinkSync).toHaveBeenCalledTimes(1)
@@ -209,13 +217,13 @@ describe("LinkDialog", () => {
     })
     renderDialog()
 
-    fireEvent.click(screen.getByTestId("link-upload"))
+    fireEvent.click(button("link.upload"))
 
     expect(screen.getByTestId("link-upload-help")).toHaveTextContent("C:\\Game")
-    fireEvent.click(screen.getByTestId("link-copy-path"))
+    fireEvent.click(button("link.uploadHelp.copy"))
     expect(writeText).toHaveBeenCalledWith("C:\\Game")
 
-    fireEvent.click(screen.getByTestId("link-back"))
+    fireEvent.click(button("link.back"))
     expect(screen.queryByTestId("link-upload-help")).not.toBeInTheDocument()
   })
 
@@ -242,6 +250,32 @@ describe("LinkDialog", () => {
         fileWrittenAt: "2026-12-10T09:00:00.000Z",
       })
     )
+  })
+
+  it("reports a failure when the picked file can't be read", async () => {
+    renderDialog()
+    const unreadable = new File([gameFile], "user_progression.json")
+    unreadable.text = () =>
+      Promise.reject(new DOMException("Busy", "NotReadableError"))
+
+    fireEvent.change(screen.getByTestId("link-upload-input"), {
+      target: { files: [unreadable] },
+    })
+
+    expect(await screen.findByTestId("link-failed")).toBeInTheDocument()
+    expect(postLinkSync).not.toHaveBeenCalled()
+  })
+
+  it("closes while a sync is still running", async () => {
+    readGameFileFromLink.mockReturnValue(new Promise(() => {}))
+    const onOpenChange = vi.fn()
+    renderDialog(onOpenChange)
+
+    await clickSync()
+    expect(button("link.upload")).toBeDisabled()
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" })
+
+    expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 
   it("refuses a file that is not a game file", async () => {

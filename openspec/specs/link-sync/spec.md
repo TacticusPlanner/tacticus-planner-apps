@@ -43,6 +43,20 @@ Opening the Link dialog SHALL check Link's status (`GET /v1/status` only, fixed 
 - **WHEN** the dialog opens and no port answers
 - **THEN** the dialog shows the not-running state with download, re-allow and Upload file, and offers Check again instead of Sync
 
+### Requirement: Link requests can't stall the dialog
+
+Every localhost request SHALL time out (10 s per status check, 30 s for the file), and the dialog SHALL close at any time, also while a sync runs. A file read that fails or times out after Link answered its status SHALL show as a failed sync, not as Link not running. A file that comes without a valid `X-File-Modified-At` SHALL NOT be sent, so the API's older-than-last-sync guard always applies. A picked file that the browser cannot read SHALL show as a failed sync.
+
+#### Scenario: Port held by a program that never answers
+
+- **WHEN** a status or file request gets no answer
+- **THEN** it times out and the player can close the dialog meanwhile
+
+#### Scenario: No write time from Link
+
+- **WHEN** Link serves the file without `X-File-Modified-At`
+- **THEN** nothing is sent and the dialog shows the sync failed
+
 ### Requirement: The dialog says what the player needs
 
 Before syncing, the dialog SHALL say that Tacticus for PC must be installed on this PC and started before syncing, with a link to the official Tacticus PC download page. When Link answers, it SHALL show Link's version and when the game last wrote its file, and ask the player to start the game first when that was over a day ago.

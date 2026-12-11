@@ -3378,10 +3378,9 @@
   "link": {
     "button": "Tacticus Planner Link",
     "title": "Tacticus Planner Link",
-    "description": "Synchronise la progression que l'API Tacticus ne partage pas, directement depuis le jeu sur ce PC.",
-    "what": "La synchronisation lit les étoiles d'Incursion, les médailles et victoires éclair de campagne et les positions d'Onslaught dans le fichier du jeu sur ce PC, et remplace ce que tu as saisi à la main.",
+    "description": "Synchronise les étoiles d'Incursion, les médailles et victoires éclair de campagne et les positions d'Onslaught depuis le jeu sur ce PC. Cela remplace ce que tu as saisi à la main.",
     "lastSync": "Dernière synchronisation {{when}}.",
-    "sync": "Synchroniser",
+    "sync": "Synchroniser la progression",
     "upload": "Envoyer un fichier",
     "cancel": "Annuler",
     "syncAnyway": "Synchroniser quand même",
@@ -3419,8 +3418,8 @@
       "onslaught": "Onslaught"
     },
     "outcome": {
-      "updated_one": "Mis à jour ({{count}} entrée)",
-      "updated_other": "Mis à jour ({{count}} entrées)",
+      "updated_one": "{{count}} entrée mise à jour",
+      "updated_other": "{{count}} entrées mises à jour",
       "unchanged": "Aucun changement depuis la dernière synchronisation",
       "olderThanLastSync": "Ignoré : ce fichier est plus ancien que la dernière synchronisation",
       "formatChanged": "Illisible après une mise à jour du jeu",

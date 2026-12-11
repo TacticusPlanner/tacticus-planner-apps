@@ -315,9 +315,11 @@ function BattleProgressEditor({
         {t("battleProgress.note")}
       </p>
       {selected.isEvent ? null : (
-        <div className="mb-4">
-          <GameFileSource section="campaigns" />
-        </div>
+        <GameFileSource
+          className="mb-4"
+          enabled={isAuthenticated}
+          section="campaigns"
+        />
       )}
       <div className="grid gap-1.5">
         <Label htmlFor={pickerId} className="text-xs text-muted-foreground">
