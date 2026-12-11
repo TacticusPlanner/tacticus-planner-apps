@@ -146,6 +146,7 @@ function LinkPhaseContent({ state }: { state: LinkSyncPhase }) {
         <Alert data-testid="link-not-running">
           <AlertDescription className="flex flex-col gap-2">
             <span>{t("link.notRunning.title")}</span>
+            <span>{t("link.notRunning.start")}</span>
             <a
               className="underline underline-offset-4"
               href={LINK_DOWNLOAD_URL}

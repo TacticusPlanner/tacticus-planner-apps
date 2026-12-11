@@ -3388,6 +3388,7 @@
     "source": "Aus deiner Spieldatei, {{when}}",
     "notRunning": {
       "title": "Tacticus Planner Link läuft auf diesem PC nicht.",
+      "start": "Schon installiert? Öffne Tacticus Planner Link über das Startmenü und versuche es erneut. Mit Windows startet es nur, wenn du im Tray-Menü „Start with Windows“ aktivierst.",
       "download": "Tacticus Planner Link herunterladen",
       "reallow": "Falls du den Zugriff auf das lokale Netzwerk für diese Seite blockiert hast, erlaube ihn in den Website-Einstellungen neben der Adressleiste und versuche es erneut.",
       "upload": "Oder lade user_progression.json aus %USERPROFILE%\\AppData\\LocalLow\\Snowprint\\Warhammer 40,000_ Tacticus hoch."

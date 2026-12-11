@@ -31,7 +31,7 @@ The Link icon, dialog and source lines SHALL render only when `VITE_TACTICUS_LIN
 
 ### Requirement: Sync calls localhost only after a click
 
-The Link dialog SHALL call Link's local endpoint only after the player clicks **Sync**, trying the fixed port and then two fallbacks. When none answers, it SHALL show that Link is not running, with the download link, how to re-allow local access, and **Upload file**. **Upload file** SHALL feed the chosen file through the same extractor and upload.
+The Link dialog SHALL call Link's local endpoint only after the player clicks **Sync**, trying the fixed port and then two fallbacks. When none answers, it SHALL show that Link is not running, how to start an installed Link from the Start menu (Link does not start with Windows unless the player opts in), the download link, how to re-allow local access, and **Upload file**. **Upload file** SHALL feed the chosen file through the same extractor and upload.
 
 #### Scenario: Opening the dialog
 
