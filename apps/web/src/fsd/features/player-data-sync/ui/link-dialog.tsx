@@ -155,7 +155,8 @@ function LinkPhaseContent({ state }: { state: LinkSyncPhase }) {
               {t("link.notRunning.download")}
             </a>
             <span>{t("link.notRunning.reallow")}</span>
-            <span>{t("link.notRunning.upload")}</span>
+            {/* The game folder path is one long word: let it break anywhere. */}
+            <span className="wrap-anywhere">{t("link.notRunning.upload")}</span>
           </AlertDescription>
         </Alert>
       )
