@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Let players on Windows sync Incursion, regular campaign and Onslaught progress that the Tacticus API does not share, from the game's own progress file, through Tacticus Planner Link or a manual upload.
+Let players on Windows (and, by upload, on a Mac) sync Incursion, regular campaign and Onslaught progress that the Tacticus API does not share, from the game's own progress file, through Tacticus Planner Link or a manual upload.
 
 ## Requirements
 
@@ -68,12 +68,21 @@ Before syncing, the dialog SHALL say that Tacticus for PC must be installed on t
 
 ### Requirement: Upload file explains where the file is
 
-**Upload file** SHALL first show where the game keeps the file (the folder path, with a copy button), then open the file picker and feed the chosen file through the same extractor and upload.
+**Upload file** SHALL first show where the game keeps the file on Windows and on a Mac (each folder path with a copy button and how to paste it into the file picker, the player's own platform first), then open the file picker and feed the chosen file through the same extractor and upload.
 
 #### Scenario: Upload file
 
 - **WHEN** the player clicks Upload file
-- **THEN** the dialog shows the game folder path with a copy button before opening the file picker
+- **THEN** the dialog shows the Windows and Mac game folder paths, each with a copy button, before opening the file picker
+
+### Requirement: A Mac gets the upload only
+
+On a Mac (not an iPhone or iPad, which also report a Mac), signed-in players SHALL see the Link icon too. Its dialog SHALL say that Link runs on Windows only for now, show the upload help with the Mac path first, and offer only **Choose file**. It SHALL NOT call localhost.
+
+#### Scenario: Opening the dialog on a Mac
+
+- **WHEN** a signed-in player on a Mac opens the dialog and uploads the game file
+- **THEN** the file is sent like any upload and Link's status is never requested
 
 ### Requirement: Sync uploads right away and reports what changed
 

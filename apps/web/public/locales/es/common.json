@@ -3395,9 +3395,15 @@
     "back": "Atrás",
     "uploadHelp": {
       "intro": "¿Sin Link? Sube el archivo de progreso del juego en su lugar.",
-      "step1": "En el selector de archivos, pega esta ruta de carpeta en la barra de direcciones:",
+      "macIntro": "Por ahora Link solo está disponible para Windows. Sube el archivo de progreso del juego desde este Mac.",
+      "step1": "Abre la carpeta del juego en el selector de archivos. Copia la ruta de tu ordenador:",
       "step2": "Elige user_progression.json.",
       "copy": "Copiar ruta",
+      "copyFor": "Copiar ruta para {{platform}}",
+      "hint": {
+        "windows": "Pégala en la barra de direcciones del selector de archivos.",
+        "mac": "En el selector de archivos, pulsa Mayús + Cmd + G y pégala."
+      },
       "copied": "Ruta copiada",
       "copyFailed": "No se pudo copiar. Selecciona la ruta y cópiala a mano.",
       "choose": "Elegir archivo"

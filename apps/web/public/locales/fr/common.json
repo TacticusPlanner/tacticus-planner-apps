@@ -3395,9 +3395,15 @@
     "back": "Retour",
     "uploadHelp": {
       "intro": "Pas de Link ? Envoie plutôt le fichier de progression du jeu.",
-      "step1": "Dans le sélecteur de fichiers, colle ce chemin de dossier dans la barre d'adresse :",
+      "macIntro": "Link n'existe que pour Windows pour l'instant. Envoie plutôt le fichier de progression du jeu depuis ce Mac.",
+      "step1": "Ouvre le dossier du jeu dans le sélecteur de fichiers. Copie le chemin pour ton ordinateur :",
       "step2": "Choisis user_progression.json.",
       "copy": "Copier le chemin",
+      "copyFor": "Copier le chemin pour {{platform}}",
+      "hint": {
+        "windows": "Colle-le dans la barre d'adresse du sélecteur de fichiers.",
+        "mac": "Dans le sélecteur de fichiers, appuie sur Maj + Cmd + G, puis colle-le."
+      },
       "copied": "Chemin copié",
       "copyFailed": "Copie impossible. Sélectionne le chemin et copie-le à la main.",
       "choose": "Choisir le fichier"

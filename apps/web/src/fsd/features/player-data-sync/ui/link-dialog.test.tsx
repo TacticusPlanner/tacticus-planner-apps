@@ -16,7 +16,7 @@ const checkLink = vi.fn()
 vi.mock("../model/link-client", () => ({
   LINK_DOWNLOAD_URL: "https://example.test/link",
   TACTICUS_PC_DOWNLOAD_URL: "https://example.test/tacticus",
-  GAME_FOLDER_PATH: "C:\\Game",
+  GAME_FOLDER_PATHS: { windows: "C:\\Game", mac: "~/Game" },
   checkLink: () => checkLink(),
   readGameFileFromLink: () => readGameFileFromLink(),
 }))
@@ -71,16 +71,22 @@ const response = {
 
 const button = (name: string) => screen.getByRole("button", { name })
 
-function renderDialog(onOpenChange: (open: boolean) => void = () => {}) {
+function renderDialog(
+  onOpenChange: (open: boolean) => void = () => {},
+  platform: "windows" | "mac" = "windows"
+) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   )
-  return render(<LinkDialog onOpenChange={onOpenChange} open />, {
-    wrapper,
-  })
+  return render(
+    <LinkDialog onOpenChange={onOpenChange} open platform={platform} />,
+    {
+      wrapper,
+    }
+  )
 }
 
 /** Sync waits for the open-time check, like a player would. */
@@ -219,12 +225,49 @@ describe("LinkDialog", () => {
 
     fireEvent.click(button("link.upload"))
 
-    expect(screen.getByTestId("link-upload-help")).toHaveTextContent("C:\\Game")
-    fireEvent.click(button("link.uploadHelp.copy"))
+    expect(screen.getByTestId("link-upload-help")).toHaveTextContent(
+      "link.uploadHelp.intro"
+    )
+    expect(screen.getByTestId("link-path-windows")).toHaveTextContent(
+      "C:\\Game"
+    )
+    expect(screen.getByTestId("link-path-mac")).toHaveTextContent("~/Game")
+    fireEvent.click(button("link.uploadHelp.copyFor Windows"))
     expect(writeText).toHaveBeenCalledWith("C:\\Game")
+    fireEvent.click(button("link.uploadHelp.copyFor Mac"))
+    expect(writeText).toHaveBeenLastCalledWith("~/Game")
 
     fireEvent.click(button("link.back"))
     expect(screen.queryByTestId("link-upload-help")).not.toBeInTheDocument()
+  })
+
+  it("offers only the upload on a Mac and never calls Link", async () => {
+    postLinkSync.mockResolvedValue(response)
+    renderDialog(() => {}, "mac")
+
+    const help = screen.getByTestId("link-upload-help")
+    expect(help).toHaveTextContent("link.uploadHelp.macIntro")
+    // The Mac path comes first.
+    const text = help.textContent
+    expect(text.indexOf("~/Game")).toBeLessThan(text.indexOf("C:\\Game"))
+    expect(
+      screen.queryByRole("button", { name: "link.sync" })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: "link.back" })
+    ).not.toBeInTheDocument()
+    expect(button("link.uploadHelp.choose")).toBeEnabled()
+
+    fireEvent.change(screen.getByTestId("link-upload-input"), {
+      target: { files: [new File([gameFile], "user_progression.json")] },
+    })
+
+    await screen.findByTestId("link-summary")
+    expect(postLinkSync).toHaveBeenCalledWith(
+      expect.objectContaining({ source: "upload" })
+    )
+    expect(checkLink).not.toHaveBeenCalled()
+    expect(readGameFileFromLink).not.toHaveBeenCalled()
   })
 
   it("sends an uploaded file through the same parser", async () => {

@@ -7,14 +7,17 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
 
-const flags = vi.hoisted(() => ({ link: false, windows: true }))
+const flags = vi.hoisted(() => ({
+  link: false,
+  platform: "windows" as "windows" | "mac" | null,
+}))
 vi.mock("@/shared/config", () => ({
   get isTacticusLinkEnabled() {
     return flags.link
   },
 }))
-vi.mock("@/shared/lib", () => ({
-  isWindowsPlatform: () => flags.windows,
+vi.mock("../model/link-platform", () => ({
+  linkPlatform: () => flags.platform,
 }))
 vi.mock("./link-dialog", () => ({ LinkDialog: () => null }))
 
@@ -26,7 +29,7 @@ const render = (ui: ReactElement) =>
 describe("LinkButton", () => {
   afterEach(() => {
     flags.link = false
-    flags.windows = true
+    flags.platform = "windows"
   })
 
   it("renders nothing without the Link flag", () => {
@@ -46,7 +49,17 @@ describe("LinkButton", () => {
     ).toBeInTheDocument()
   })
 
-  it("stays hidden for guests and off Windows", () => {
+  it("shows on a Mac too, where the dialog offers the upload", () => {
+    flags.link = true
+    flags.platform = "mac"
+    render(<LinkButton isAuthenticated />)
+
+    expect(
+      screen.getByRole("button", { name: "link.button" })
+    ).toBeInTheDocument()
+  })
+
+  it("stays hidden for guests and off Windows and Mac", () => {
     flags.link = true
     const { unmount } = render(<LinkButton isAuthenticated={false} />)
     expect(
@@ -54,7 +67,7 @@ describe("LinkButton", () => {
     ).not.toBeInTheDocument()
     unmount()
 
-    flags.windows = false
+    flags.platform = null
     render(<LinkButton isAuthenticated />)
     expect(
       screen.queryByRole("button", { name: "link.button" })

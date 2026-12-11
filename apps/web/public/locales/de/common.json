@@ -3395,9 +3395,15 @@
     "back": "Zurück",
     "uploadHelp": {
       "intro": "Kein Link? Lade stattdessen die Fortschrittsdatei des Spiels hoch.",
-      "step1": "Füge im Dateiauswahlfenster diesen Ordnerpfad in die Adressleiste ein:",
+      "macIntro": "Link gibt es vorerst nur für Windows. Lade stattdessen die Fortschrittsdatei des Spiels von diesem Mac hoch.",
+      "step1": "Öffne den Spielordner im Dateiauswahlfenster. Kopiere den Pfad für deinen Computer:",
       "step2": "Wähle user_progression.json.",
       "copy": "Pfad kopieren",
+      "copyFor": "Pfad kopieren für {{platform}}",
+      "hint": {
+        "windows": "Füge ihn in die Adressleiste des Dateiauswahlfensters ein.",
+        "mac": "Drücke im Dateiauswahlfenster Umschalt + Cmd + G und füge ihn ein."
+      },
       "copied": "Pfad kopiert",
       "copyFailed": "Kopieren fehlgeschlagen. Markiere den Pfad und kopiere ihn von Hand.",
       "choose": "Datei wählen"

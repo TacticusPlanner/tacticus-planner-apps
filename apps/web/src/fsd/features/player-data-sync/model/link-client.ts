@@ -17,9 +17,15 @@ export const LINK_DOWNLOAD_URL =
 /** Snowprint's download page for the Tacticus PC launcher. */
 export const TACTICUS_PC_DOWNLOAD_URL = "https://download-tacticus.stash.gg"
 
-/** Where the game keeps the progress file, for players who upload it by hand. */
-export const GAME_FOLDER_PATH =
-  "%USERPROFILE%\\AppData\\LocalLow\\Snowprint\\Warhammer 40,000_ Tacticus"
+/**
+ * Where the game keeps the progress file, for players who upload it by hand. The Mac folder is the
+ * one the Mac app keeps its other local files in; nobody has checked it for this file on a Mac yet.
+ */
+export const GAME_FOLDER_PATHS = {
+  windows:
+    "%USERPROFILE%\\AppData\\LocalLow\\Snowprint\\Warhammer 40,000_ Tacticus",
+  mac: "~/Library/Application Support/com.snowprintstudios.tacticus",
+} as const
 
 export type LinkFileRead =
   | {

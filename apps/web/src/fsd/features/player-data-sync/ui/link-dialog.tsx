@@ -20,12 +20,13 @@ import {
 } from "@/shared/ui"
 
 import {
-  GAME_FOLDER_PATH,
+  GAME_FOLDER_PATHS,
   LINK_DOWNLOAD_URL,
   TACTICUS_PC_DOWNLOAD_URL,
 } from "../model/link-client"
 import type { LinkCheck } from "../model/link-client"
 import { isGameFileStale } from "../model/link-file-age"
+import type { LinkPlatform } from "../model/link-platform"
 import type { LinkSectionOutcome } from "../model/link-sync"
 import { useLinkCheck } from "../model/use-link-check"
 import { useLinkSync } from "../model/use-link-sync"
@@ -37,29 +38,35 @@ const linkClassName = "underline underline-offset-4"
 
 /**
  * Tacticus Planner Link (spec: link-sync): sync Incursion, campaign and Onslaught progress from the
- * game's file on this PC. Opening the dialog checks Link's status; only Sync reads the file.
+ * game's file on this PC. Opening the dialog checks Link's status; only Sync reads the file. On a
+ * Mac, where Link doesn't run, the dialog only offers the upload and never calls localhost.
  */
 export function LinkDialog({
   open,
   onOpenChange,
+  platform = "windows",
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  platform?: LinkPlatform
 }) {
   if (!open) return null
-  return <LinkDialogContent onOpenChange={onOpenChange} />
+  return <LinkDialogContent onOpenChange={onOpenChange} platform={platform} />
 }
 
 function LinkDialogContent({
   onOpenChange,
+  platform,
 }: {
   onOpenChange: (open: boolean) => void
+  platform: LinkPlatform
 }) {
   const { t, i18n } = useTranslation()
+  const uploadOnly = platform === "mac"
   const syncedPlayerName =
     readyData(usePlayerChunk("player-details", playerName)) ?? null
   const link = useLinkSync(syncedPlayerName)
-  const check = useLinkCheck()
+  const check = useLinkCheck(!uploadOnly)
   const lastSync = useQuery(linkSyncQueries.current()).data
   const uploadRef = useRef<HTMLInputElement>(null)
   const [showUploadHelp, setShowUploadHelp] = useState(false)
@@ -88,8 +95,8 @@ function LinkDialogContent({
         </ResponsiveDialogDescription>
       </ResponsiveDialogHeader>
       <ResponsiveDialogBody className="flex flex-col gap-4">
-        {showUploadHelp ? (
-          <UploadHelp />
+        {showUploadHelp || (uploadOnly && beforeResult) ? (
+          <UploadHelp platform={platform} />
         ) : (
           <>
             {beforeResult ? (
@@ -124,14 +131,21 @@ function LinkDialogContent({
         />
       </ResponsiveDialogBody>
       <ResponsiveDialogFooter>
-        <LinkDialogActions
-          check={check}
-          link={link}
-          onBack={() => setShowUploadHelp(false)}
-          onChooseFile={() => uploadRef.current?.click()}
-          onShowUploadHelp={() => setShowUploadHelp(true)}
-          showUploadHelp={showUploadHelp}
-        />
+        {uploadOnly ? (
+          <UploadOnlyActions
+            link={link}
+            onChooseFile={() => uploadRef.current?.click()}
+          />
+        ) : (
+          <LinkDialogActions
+            check={check}
+            link={link}
+            onBack={() => setShowUploadHelp(false)}
+            onChooseFile={() => uploadRef.current?.click()}
+            onShowUploadHelp={() => setShowUploadHelp(true)}
+            showUploadHelp={showUploadHelp}
+          />
+        )}
       </ResponsiveDialogFooter>
     </ResponsiveDialog>
   )
@@ -162,6 +176,40 @@ function LinkIntro({ check }: { check: LinkCheckQuery }) {
         pending={check.isPending}
       />
     </>
+  )
+}
+
+/** A Mac has no Link: the footer only picks a file, and asks before another account's file. */
+function UploadOnlyActions({
+  link,
+  onChooseFile,
+}: {
+  link: ReturnType<typeof useLinkSync>
+  onChooseFile: () => void
+}) {
+  const { t } = useTranslation()
+  const working = link.state.phase === "working"
+  if (link.state.phase === "confirmAccount") {
+    return (
+      <>
+        <Button onClick={link.reset} variant="outline">
+          {t("link.cancel")}
+        </Button>
+        <Button onClick={() => void link.confirmAccount()}>
+          {t("link.syncAnyway")}
+        </Button>
+      </>
+    )
+  }
+  return (
+    <Button
+      aria-busy={working || undefined}
+      disabled={working}
+      onClick={onChooseFile}
+    >
+      {working ? <Spinner /> : null}
+      {t("link.uploadHelp.choose")}
+    </Button>
   )
 }
 
@@ -322,42 +370,77 @@ function NoGameFile() {
   )
 }
 
-/** Shown before the file picker: where the game keeps the file, with the path to paste. */
-function UploadHelp() {
+const PLATFORM_NAMES: Record<LinkPlatform, string> = {
+  windows: "Windows",
+  mac: "Mac",
+}
+
+/**
+ * Shown before the file picker: where the game keeps the file on Windows and on a Mac, the
+ * player's own first, each with its path to copy and how to paste it into the file picker.
+ */
+function UploadHelp({ platform }: { platform: LinkPlatform }) {
   const { t } = useTranslation()
+  const platforms: LinkPlatform[] =
+    platform === "mac" ? ["mac", "windows"] : ["windows", "mac"]
+  return (
+    <div className="flex flex-col gap-3 text-sm" data-testid="link-upload-help">
+      <p>
+        {platform === "mac"
+          ? t("link.uploadHelp.macIntro")
+          : t("link.uploadHelp.intro")}
+      </p>
+      <ol className="flex list-decimal flex-col gap-3 ps-5">
+        <li>
+          <div className="flex flex-col gap-3">
+            <span>{t("link.uploadHelp.step1")}</span>
+            {platforms.map((item) => (
+              <GameFolderPath key={item} platform={item} />
+            ))}
+          </div>
+        </li>
+        <li>{t("link.uploadHelp.step2")}</li>
+      </ol>
+    </div>
+  )
+}
+
+function GameFolderPath({ platform }: { platform: LinkPlatform }) {
+  const { t } = useTranslation()
+  const path = GAME_FOLDER_PATHS[platform]
+  const name = PLATFORM_NAMES[platform]
   const copyPath = async () => {
     try {
-      await navigator.clipboard.writeText(GAME_FOLDER_PATH)
+      await navigator.clipboard.writeText(path)
       toast.success(t("link.uploadHelp.copied"))
     } catch {
       toast.error(t("link.uploadHelp.copyFailed"))
     }
   }
   return (
-    <div className="flex flex-col gap-3 text-sm" data-testid="link-upload-help">
-      <p>{t("link.uploadHelp.intro")}</p>
-      <ol className="flex list-decimal flex-col gap-3 ps-5">
-        <li>
-          <div className="flex flex-col gap-2">
-            <span>{t("link.uploadHelp.step1")}</span>
-            <span className="flex items-start gap-2">
-              {/* The game folder path is one long word: let it break anywhere. */}
-              <code className="min-w-0 flex-1 rounded-md bg-muted px-2 py-1.5 font-mono text-xs wrap-anywhere">
-                {GAME_FOLDER_PATH}
-              </code>
-              <Button
-                onClick={() => void copyPath()}
-                size="sm"
-                variant="outline"
-              >
-                <Copy />
-                {t("link.uploadHelp.copy")}
-              </Button>
-            </span>
-          </div>
-        </li>
-        <li>{t("link.uploadHelp.step2")}</li>
-      </ol>
+    <div
+      className="flex flex-col gap-1.5"
+      data-testid={`link-path-${platform}`}
+    >
+      <span className="font-medium">{name}</span>
+      <span className="flex items-start gap-2">
+        {/* The game folder path is one long word: let it break anywhere. */}
+        <code className="min-w-0 flex-1 rounded-md bg-muted px-2 py-1.5 font-mono text-xs wrap-anywhere">
+          {path}
+        </code>
+        <Button
+          aria-label={t("link.uploadHelp.copyFor", { platform: name })}
+          onClick={() => void copyPath()}
+          size="sm"
+          variant="outline"
+        >
+          <Copy />
+          {t("link.uploadHelp.copy")}
+        </Button>
+      </span>
+      <span className="text-muted-foreground">
+        {t(`link.uploadHelp.hint.${platform}`)}
+      </span>
     </div>
   )
 }

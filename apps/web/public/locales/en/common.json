@@ -3395,9 +3395,15 @@
     "back": "Back",
     "uploadHelp": {
       "intro": "No Link? Upload the game's progress file instead.",
-      "step1": "In the file picker, paste this folder path into the address bar:",
+      "macIntro": "Link runs on Windows only for now. Upload the game's progress file from this Mac instead.",
+      "step1": "Open the game's folder in the file picker. Copy the path for your computer:",
       "step2": "Pick user_progression.json.",
       "copy": "Copy path",
+      "copyFor": "Copy path for {{platform}}",
+      "hint": {
+        "windows": "Paste it into the file picker's address bar.",
+        "mac": "In the file picker, press Shift + Cmd + G, then paste it."
+      },
       "copied": "Path copied",
       "copyFailed": "Couldn't copy. Select the path and copy it by hand.",
       "choose": "Choose file"
