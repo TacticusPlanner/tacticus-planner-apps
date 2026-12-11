@@ -29,7 +29,7 @@ export function FairShareInfo({ testId }: { testId?: string }) {
 }
 
 /** "About average damage": the player's damage per hit against the guild's, and how it differs from PI. */
-export function AverageInfo({ testId }: { testId?: string }) {
+function AverageInfo({ testId }: { testId?: string }) {
   const { t } = useTranslation("guildPerformance")
   return (
     <InfoPopover data-testid={testId} label={t("explain.average.title")}>

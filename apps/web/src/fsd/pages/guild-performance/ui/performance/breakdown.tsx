@@ -48,7 +48,7 @@ type Mode = (typeof MODES)[number]
 export type BreakdownState = { mode: Mode; all: boolean }
 
 /** Rows shown before "Show all". */
-export const BREAKDOWN_ROWS = 8
+const BREAKDOWN_ROWS = 8
 
 const chipTone = {
   above: "border-band-above/50 bg-band-above/10",

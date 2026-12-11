@@ -62,7 +62,7 @@ export function yourSeason(summary: GuildRaidSummary): YourSeason | null {
   }
 }
 
-export type EncounterRow = {
+type EncounterRow = {
   key: string
   enemy: GuildRaidEnemySummary
   guildAverage: number

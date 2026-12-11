@@ -20,7 +20,7 @@ type PlayerEnemyFigures = GuildRaidPlayerFigures["enemies"][number]
 export const CHARTS = ["pi", "average", "total", "max"] as const
 export type ChartKind = (typeof CHARTS)[number]
 
-export type ChartRow = {
+type ChartRow = {
   player: GuildRaidPlayerFigures["player"]
   /** The bar's value: PI, average damage, total damage, or max as a fraction of the guild's max. */
   value: number
@@ -261,8 +261,8 @@ export type PlayerDetail = {
   dots: StripDot[]
 }
 
-export const STRIP_MIN = -0.5
-export const STRIP_MAX = 1
+const STRIP_MIN = -0.5
+const STRIP_MAX = 1
 
 /** A hit's place on the strip: its offset clamped to −50%…+100%, as 0…1. */
 export const stripPosition = (offset: number) =>

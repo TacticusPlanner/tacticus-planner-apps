@@ -52,7 +52,7 @@ function EnemyLabel({ bar }: { bar: PlayerEnemyBar }) {
 }
 
 /** Each of the player's hits as a dot against its encounter's guild average; killing blows hollow. */
-export function HitStrip({
+function HitStrip({
   dots,
   title,
   hits,
