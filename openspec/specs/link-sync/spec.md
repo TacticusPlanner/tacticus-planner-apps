@@ -66,6 +66,15 @@ Before syncing, the dialog SHALL say that Tacticus for PC must be installed on t
 - **WHEN** Link reports that the game wrote its file more than a day ago
 - **THEN** the dialog asks the player to start Tacticus on this PC before syncing
 
+### Requirement: The dialog points to newer Link releases
+
+When Link answers, the dialog SHALL compare its version with the latest published release of `TacticusPlanner/tacticus-planner-link` (GitHub's public releases API, at most hourly) and, when a newer x.y.z is out, say so with the download link; the installer updates Link in place. Link itself SHALL NOT check for updates (it makes no outbound calls). Dev builds (0.0.0) and unreadable versions SHALL never show the notice, and a failed lookup SHALL show nothing.
+
+#### Scenario: Newer release
+
+- **WHEN** Link 0.1.0 answers and the latest release is v0.2.0
+- **THEN** the dialog says Link 0.2.0 is available, with the download link
+
 ### Requirement: Upload file explains where the file is
 
 **Upload file** SHALL first show where the game keeps the file on Windows and on a Mac (each folder path with a copy button and how to paste it into the file picker, the player's own platform first), then open the file picker and feed the chosen file through the same extractor and upload.

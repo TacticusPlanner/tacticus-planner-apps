@@ -3391,6 +3391,10 @@
     "connected": "Tacticus Planner Link {{version}} is running. The game saved its file {{when}}.",
     "connectedNoTime": "Tacticus Planner Link {{version}} is running and found the game's file.",
     "staleFile": "That's over a day ago. Start Tacticus on this PC so the file has your latest progress, then sync.",
+    "update": {
+      "available": "Tacticus Planner Link {{version}} is available.",
+      "download": "Download and run the installer to update"
+    },
     "checkAgain": "Check again",
     "back": "Back",
     "uploadHelp": {

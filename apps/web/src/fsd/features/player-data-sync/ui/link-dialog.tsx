@@ -26,8 +26,10 @@ import {
 } from "../model/link-client"
 import type { LinkCheck } from "../model/link-client"
 import { isGameFileStale } from "../model/link-file-age"
+import { isNewerLinkVersion } from "../model/link-version"
 import type { LinkPlatform } from "../model/link-platform"
 import type { LinkSectionOutcome } from "../model/link-sync"
+import { useLatestLinkVersion } from "../model/use-latest-link-version"
 import { useLinkCheck } from "../model/use-link-check"
 import { useLinkSync } from "../model/use-link-sync"
 import type { LinkSyncPhase } from "../model/use-link-sync"
@@ -302,6 +304,7 @@ function LinkCheckStatus({
 }) {
   const { t, i18n } = useTranslation()
   const nowMs = useNow(60_000)
+  const latest = useLatestLinkVersion(check?.status === "ready").data ?? null
   if (pending) {
     return (
       <p
@@ -336,7 +339,28 @@ function LinkCheckStatus({
           {t("link.staleFile")}
         </p>
       ) : null}
+      {latest && isNewerLinkVersion(latest, check.linkVersion) ? (
+        <LinkUpdate version={latest} />
+      ) : null}
     </div>
+  )
+}
+
+/** A newer Link is out: the installer updates it in place. */
+function LinkUpdate({ version }: { version: string }) {
+  const { t } = useTranslation()
+  return (
+    <p className="ps-6 text-muted-foreground" data-testid="link-update">
+      {t("link.update.available", { version })}{" "}
+      <a
+        className={linkClassName}
+        href={LINK_DOWNLOAD_URL}
+        rel="noreferrer"
+        target="_blank"
+      >
+        {t("link.update.download")}
+      </a>
+    </p>
   )
 }
 

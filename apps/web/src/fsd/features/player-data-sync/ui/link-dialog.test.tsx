@@ -21,6 +21,13 @@ vi.mock("../model/link-client", () => ({
   readGameFileFromLink: () => readGameFileFromLink(),
 }))
 
+const latestRelease = vi.hoisted(() => ({ version: null as string | null }))
+vi.mock("../model/use-latest-link-version", () => ({
+  useLatestLinkVersion: (enabled: boolean) => ({
+    data: enabled ? latestRelease.version : undefined,
+  }),
+}))
+
 const ready = (fileWrittenAt: string | null = new Date().toISOString()) => ({
   status: "ready",
   linkVersion: "0.1.0",
@@ -102,6 +109,7 @@ describe("LinkDialog", () => {
     checkLink.mockResolvedValue(ready())
     postLinkSync.mockReset()
     syncedName.value = "Fixture Player"
+    latestRelease.version = null
   })
 
   it("checks Link's status on open but reads the file only on Sync", async () => {
@@ -123,6 +131,25 @@ describe("LinkDialog", () => {
     renderDialog()
 
     expect(await screen.findByTestId("link-stale")).toBeInTheDocument()
+  })
+
+  it("points to a newer Link release", async () => {
+    latestRelease.version = "0.2.0"
+    renderDialog()
+
+    const update = await screen.findByTestId("link-update")
+    expect(update).toHaveTextContent("link.update.available 0.2.0")
+    expect(
+      screen.getByRole("link", { name: "link.update.download" })
+    ).toHaveAttribute("href", "https://example.test/link")
+  })
+
+  it("says nothing about updates when Link is current", async () => {
+    latestRelease.version = "0.1.0"
+    renderDialog()
+
+    await screen.findByTestId("link-connected")
+    expect(screen.queryByTestId("link-update")).not.toBeInTheDocument()
   })
 
   it("shows the not-running help on open and checks again on request", async () => {
