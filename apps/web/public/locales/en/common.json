@@ -3386,11 +3386,28 @@
     "cancel": "Cancel",
     "syncAnyway": "Sync anyway",
     "source": "From your game file, {{when}}",
+    "requirements": "You need Tacticus for PC installed on this PC. Start the game before you sync: it saves your latest progress to its file when it starts.",
+    "getGame": "Get Tacticus for PC",
+    "checking": "Looking for Tacticus Planner Link on this PC…",
+    "connected": "Tacticus Planner Link {{version}} is running. The game saved its file {{when}}.",
+    "connectedNoTime": "Tacticus Planner Link {{version}} is running and found the game's file.",
+    "staleFile": "That's over a day ago. Start Tacticus on this PC so the file has your latest progress, then sync.",
+    "checkAgain": "Check again",
+    "back": "Back",
+    "uploadHelp": {
+      "intro": "No Link? Upload the game's progress file instead.",
+      "step1": "In the file picker, paste this folder path into the address bar:",
+      "step2": "Pick user_progression.json.",
+      "copy": "Copy path",
+      "copied": "Path copied",
+      "copyFailed": "Couldn't copy. Select the path and copy it by hand.",
+      "choose": "Choose file"
+    },
     "notRunning": {
       "title": "Tacticus Planner Link isn't running on this PC.",
       "download": "Download Tacticus Planner Link",
       "reallow": "If you blocked local network access for this site, allow it in the site settings next to the address bar, then try again.",
-      "upload": "Or upload user_progression.json from %USERPROFILE%\\AppData\\LocalLow\\Snowprint\\Warhammer 40,000_ Tacticus."
+      "upload": "Or upload the game's file instead."
     },
     "noGameFile": "Tacticus Planner Link is running but can't find the game's progress file. Start Tacticus once on this PC, then try again.",
     "badFile": "This isn't a Tacticus progress file. Pick user_progression.json from the game's folder.",

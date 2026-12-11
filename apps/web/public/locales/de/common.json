@@ -3386,11 +3386,28 @@
     "cancel": "Abbrechen",
     "syncAnyway": "Trotzdem synchronisieren",
     "source": "Aus deiner Spieldatei, {{when}}",
+    "requirements": "Du brauchst Tacticus für PC auf diesem PC. Starte das Spiel vor dem Synchronisieren: Beim Start speichert es deinen aktuellen Fortschritt in seiner Datei.",
+    "getGame": "Tacticus für PC herunterladen",
+    "checking": "Suche Tacticus Planner Link auf diesem PC…",
+    "connected": "Tacticus Planner Link {{version}} läuft. Das Spiel hat seine Datei {{when}} gespeichert.",
+    "connectedNoTime": "Tacticus Planner Link {{version}} läuft und hat die Datei des Spiels gefunden.",
+    "staleFile": "Das ist über einen Tag her. Starte Tacticus auf diesem PC, damit die Datei deinen aktuellen Fortschritt enthält, und synchronisiere dann.",
+    "checkAgain": "Erneut prüfen",
+    "back": "Zurück",
+    "uploadHelp": {
+      "intro": "Kein Link? Lade stattdessen die Fortschrittsdatei des Spiels hoch.",
+      "step1": "Füge im Dateiauswahlfenster diesen Ordnerpfad in die Adressleiste ein:",
+      "step2": "Wähle user_progression.json.",
+      "copy": "Pfad kopieren",
+      "copied": "Pfad kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen. Markiere den Pfad und kopiere ihn von Hand.",
+      "choose": "Datei wählen"
+    },
     "notRunning": {
       "title": "Tacticus Planner Link läuft auf diesem PC nicht.",
       "download": "Tacticus Planner Link herunterladen",
       "reallow": "Falls du den Zugriff auf das lokale Netzwerk für diese Seite blockiert hast, erlaube ihn in den Website-Einstellungen neben der Adressleiste und versuche es erneut.",
-      "upload": "Oder lade user_progression.json aus %USERPROFILE%\\AppData\\LocalLow\\Snowprint\\Warhammer 40,000_ Tacticus hoch."
+      "upload": "Oder lade stattdessen die Datei des Spiels hoch."
     },
     "noGameFile": "Tacticus Planner Link läuft, findet aber die Fortschrittsdatei des Spiels nicht. Starte Tacticus einmal auf diesem PC und versuche es erneut.",
     "badFile": "Das ist keine Tacticus-Fortschrittsdatei. Wähle user_progression.json aus dem Spielordner.",

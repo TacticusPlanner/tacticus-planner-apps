@@ -12,10 +12,20 @@ vi.mock("react-i18next", () => ({
 }))
 
 const readGameFileFromLink = vi.fn()
+const checkLink = vi.fn()
 vi.mock("../model/link-client", () => ({
   LINK_DOWNLOAD_URL: "https://example.test/link",
+  TACTICUS_PC_DOWNLOAD_URL: "https://example.test/tacticus",
+  GAME_FOLDER_PATH: "C:\\Game",
+  checkLink: () => checkLink(),
   readGameFileFromLink: () => readGameFileFromLink(),
 }))
+
+const ready = (fileWrittenAt: string | null = new Date().toISOString()) => ({
+  status: "ready",
+  linkVersion: "0.1.0",
+  fileWrittenAt,
+})
 
 const postLinkSync = vi.fn()
 vi.mock("@/entities/player-data-override", () => ({
@@ -69,29 +79,73 @@ function renderDialog() {
   return render(<LinkDialog onOpenChange={() => {}} open />, { wrapper })
 }
 
+/** Sync waits for the open-time check, like a player would. */
+async function clickSync() {
+  await screen.findByTestId("link-connected")
+  fireEvent.click(screen.getByTestId("link-sync"))
+}
+
 describe("LinkDialog", () => {
   beforeEach(() => {
     readGameFileFromLink.mockReset()
+    checkLink.mockReset()
+    checkLink.mockResolvedValue(ready())
     postLinkSync.mockReset()
     syncedName.value = "Fixture Player"
   })
 
-  it("calls nothing on localhost until Sync is clicked", () => {
+  it("checks Link's status on open but reads the file only on Sync", async () => {
     renderDialog()
 
-    expect(screen.getByTestId("link-dialog")).toBeInTheDocument()
+    expect(await screen.findByTestId("link-connected")).toHaveTextContent(
+      "link.connected 0.1.0"
+    )
+    expect(checkLink).toHaveBeenCalledTimes(1)
     expect(readGameFileFromLink).not.toHaveBeenCalled()
+    expect(screen.getByTestId("link-get-game")).toHaveAttribute(
+      "href",
+      "https://example.test/tacticus"
+    )
   })
 
-  it("shows the not-running help when Link does not answer", async () => {
-    readGameFileFromLink.mockResolvedValue({ status: "notRunning" })
+  it("asks to start the game when its file is over a day old", async () => {
+    checkLink.mockResolvedValue(ready("2020-01-01T00:00:00Z"))
     renderDialog()
 
-    fireEvent.click(screen.getByTestId("link-sync"))
+    expect(await screen.findByTestId("link-stale")).toBeInTheDocument()
+  })
+
+  it("shows the not-running help on open and checks again on request", async () => {
+    checkLink.mockResolvedValue({ status: "notRunning" })
+    renderDialog()
 
     expect(await screen.findByTestId("link-not-running")).toHaveTextContent(
       "link.notRunning.download"
     )
+    expect(screen.queryByTestId("link-sync")).not.toBeInTheDocument()
+
+    checkLink.mockResolvedValue(ready())
+    fireEvent.click(screen.getByTestId("link-check-again"))
+
+    expect(await screen.findByTestId("link-sync")).toBeEnabled()
+    expect(checkLink).toHaveBeenCalledTimes(2)
+  })
+
+  it("says when Link runs but finds no game file", async () => {
+    checkLink.mockResolvedValue({ status: "noGameFile", linkVersion: "0.1.0" })
+    renderDialog()
+
+    expect(await screen.findByTestId("link-no-game-file")).toBeInTheDocument()
+    expect(screen.getByTestId("link-check-again")).toBeEnabled()
+  })
+
+  it("shows the not-running help when Link stops before Sync", async () => {
+    readGameFileFromLink.mockResolvedValue({ status: "notRunning" })
+    renderDialog()
+
+    await clickSync()
+
+    expect(await screen.findByTestId("link-not-running")).toBeInTheDocument()
     expect(screen.getByTestId("link-upload")).toBeEnabled()
     expect(postLinkSync).not.toHaveBeenCalled()
   })
@@ -106,7 +160,7 @@ describe("LinkDialog", () => {
     postLinkSync.mockResolvedValue(response)
     renderDialog()
 
-    fireEvent.click(screen.getByTestId("link-sync"))
+    await clickSync()
 
     expect(
       await screen.findByTestId("link-summary-onslaught")
@@ -134,7 +188,7 @@ describe("LinkDialog", () => {
     postLinkSync.mockResolvedValue(response)
     renderDialog()
 
-    fireEvent.click(screen.getByTestId("link-sync"))
+    await clickSync()
 
     expect(await screen.findByTestId("link-other-account")).toHaveTextContent(
       "Fixture Player"
@@ -145,6 +199,24 @@ describe("LinkDialog", () => {
 
     await screen.findByTestId("link-summary")
     expect(postLinkSync).toHaveBeenCalledTimes(1)
+  })
+
+  it("explains where the file is before the file picker", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    })
+    renderDialog()
+
+    fireEvent.click(screen.getByTestId("link-upload"))
+
+    expect(screen.getByTestId("link-upload-help")).toHaveTextContent("C:\\Game")
+    fireEvent.click(screen.getByTestId("link-copy-path"))
+    expect(writeText).toHaveBeenCalledWith("C:\\Game")
+
+    fireEvent.click(screen.getByTestId("link-back"))
+    expect(screen.queryByTestId("link-upload-help")).not.toBeInTheDocument()
   })
 
   it("sends an uploaded file through the same parser", async () => {
@@ -193,7 +265,7 @@ describe("LinkDialog", () => {
     postLinkSync.mockRejectedValue(new Error("offline"))
     renderDialog()
 
-    fireEvent.click(screen.getByTestId("link-sync"))
+    await clickSync()
 
     expect(await screen.findByTestId("link-failed")).toBeInTheDocument()
   })

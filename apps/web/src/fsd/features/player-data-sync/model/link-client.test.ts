@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { readGameFileFromLink } from "./link-client"
+import { checkLink, readGameFileFromLink } from "./link-client"
 
 type Route = (url: string) => Response | Promise<Response>
 
@@ -91,6 +91,40 @@ describe("readGameFileFromLink", () => {
 
     await expect(readGameFileFromLink(fetchImpl)).resolves.toEqual({
       status: "noGameFile",
+    })
+  })
+})
+
+describe("checkLink", () => {
+  it("reports Link's version and the file's write time without reading the file", async () => {
+    const fetchImpl = fakeFetch((url) =>
+      url === "http://127.0.0.1:47823/v1/status"
+        ? linkStatus({ modifiedAt: "2026-12-10T10:00:00Z", size: 2 })
+        : new Response(null, { status: 404 })
+    )
+
+    await expect(checkLink(fetchImpl)).resolves.toEqual({
+      status: "ready",
+      linkVersion: "0.1.0",
+      fileWrittenAt: "2026-12-10T10:00:00Z",
+    })
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+  })
+
+  it("reports a missing game file", async () => {
+    const fetchImpl = fakeFetch(() => linkStatus(null))
+
+    await expect(checkLink(fetchImpl)).resolves.toEqual({
+      status: "noGameFile",
+      linkVersion: "0.1.0",
+    })
+  })
+
+  it("reports not running when no port answers as Link", async () => {
+    const fetchImpl = fakeFetch(() => Response.json({ hello: "world" }))
+
+    await expect(checkLink(fetchImpl)).resolves.toEqual({
+      status: "notRunning",
     })
   })
 })

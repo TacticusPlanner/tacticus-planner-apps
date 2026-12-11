@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change link-sync. Update Purpose after archive.
+Let players on Windows sync Incursion, regular campaign and Onslaught progress that the Tacticus API does not share, from the game's own progress file, through Tacticus Planner Link or a manual upload.
 
 ## Requirements
 
@@ -29,19 +29,37 @@ The Link icon, dialog and source lines SHALL render only when `VITE_TACTICUS_LIN
 - **WHEN** the flag is not set
 - **THEN** no Link icon or dialog appears and nothing calls localhost
 
-### Requirement: Sync calls localhost only after a click
+### Requirement: The dialog checks Link on open and reads the file only on Sync
 
-The Link dialog SHALL call Link's local endpoint only after the player clicks **Sync**, trying the fixed port and then two fallbacks. When none answers, it SHALL show that Link is not running, with the download link, how to re-allow local access, and **Upload file**. **Upload file** SHALL feed the chosen file through the same extractor and upload.
+Opening the Link dialog SHALL check Link's status (`GET /v1/status` only, fixed port then two fallbacks), and again when the player returns to the tab or clicks **Check again**. Only **Sync** SHALL read the file. When no port answers, the dialog SHALL show that Link is not running, with the download link, how to re-allow local access, and **Upload file**.
 
 #### Scenario: Opening the dialog
 
 - **WHEN** a signed-in player opens the Link dialog and does not click Sync
-- **THEN** no request goes to `127.0.0.1`
+- **THEN** only Link's status is requested, never the file
 
 #### Scenario: Link not running
 
-- **WHEN** the player clicks Sync and no port answers
-- **THEN** the dialog shows the not-running state with download, re-allow and Upload file
+- **WHEN** the dialog opens and no port answers
+- **THEN** the dialog shows the not-running state with download, re-allow and Upload file, and offers Check again instead of Sync
+
+### Requirement: The dialog says what the player needs
+
+Before syncing, the dialog SHALL say that Tacticus for PC must be installed on this PC and started before syncing, with a link to the official Tacticus PC download page. When Link answers, it SHALL show Link's version and when the game last wrote its file, and ask the player to start the game first when that was over a day ago.
+
+#### Scenario: Old game file
+
+- **WHEN** Link reports that the game wrote its file more than a day ago
+- **THEN** the dialog asks the player to start Tacticus on this PC before syncing
+
+### Requirement: Upload file explains where the file is
+
+**Upload file** SHALL first show where the game keeps the file (the folder path, with a copy button), then open the file picker and feed the chosen file through the same extractor and upload.
+
+#### Scenario: Upload file
+
+- **WHEN** the player clicks Upload file
+- **THEN** the dialog shows the game folder path with a copy button before opening the file picker
 
 ### Requirement: Sync uploads right away and reports what changed
 

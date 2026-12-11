@@ -3386,11 +3386,28 @@
     "cancel": "Cancelar",
     "syncAnyway": "Sincronizar de todos modos",
     "source": "De tu archivo del juego, {{when}}",
+    "requirements": "Necesitas Tacticus para PC instalado en este PC. Abre el juego antes de sincronizar: al iniciarse guarda tu progreso más reciente en su archivo.",
+    "getGame": "Descargar Tacticus para PC",
+    "checking": "Buscando Tacticus Planner Link en este PC…",
+    "connected": "Tacticus Planner Link {{version}} se está ejecutando. El juego guardó su archivo {{when}}.",
+    "connectedNoTime": "Tacticus Planner Link {{version}} se está ejecutando y encontró el archivo del juego.",
+    "staleFile": "Eso fue hace más de un día. Abre Tacticus en este PC para que el archivo tenga tu progreso más reciente y luego sincroniza.",
+    "checkAgain": "Comprobar de nuevo",
+    "back": "Atrás",
+    "uploadHelp": {
+      "intro": "¿Sin Link? Sube el archivo de progreso del juego en su lugar.",
+      "step1": "En el selector de archivos, pega esta ruta de carpeta en la barra de direcciones:",
+      "step2": "Elige user_progression.json.",
+      "copy": "Copiar ruta",
+      "copied": "Ruta copiada",
+      "copyFailed": "No se pudo copiar. Selecciona la ruta y cópiala a mano.",
+      "choose": "Elegir archivo"
+    },
     "notRunning": {
       "title": "Tacticus Planner Link no se está ejecutando en este PC.",
       "download": "Descargar Tacticus Planner Link",
       "reallow": "Si bloqueaste el acceso a la red local para este sitio, permítelo en la configuración del sitio junto a la barra de direcciones y vuelve a intentarlo.",
-      "upload": "O sube user_progression.json desde %USERPROFILE%\\AppData\\LocalLow\\Snowprint\\Warhammer 40,000_ Tacticus."
+      "upload": "O sube el archivo del juego en su lugar."
     },
     "noGameFile": "Tacticus Planner Link se está ejecutando, pero no encuentra el archivo de progreso del juego. Abre Tacticus una vez en este PC y vuelve a intentarlo.",
     "badFile": "Esto no es un archivo de progreso de Tacticus. Elige user_progression.json en la carpeta del juego.",
