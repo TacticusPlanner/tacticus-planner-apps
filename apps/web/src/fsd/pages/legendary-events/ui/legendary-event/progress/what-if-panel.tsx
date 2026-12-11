@@ -108,6 +108,13 @@ function WhatIfDetails({
         {summary.goal ? (
           <GoalLine goal={summary.goal} testId="what-if-goal" />
         ) : null}
+        {/* How the tokens are counted (feedback Dec 10). */}
+        <li
+          className="text-xs text-muted-foreground"
+          data-testid="what-if-tokens-note"
+        >
+          {t("whatIf.tokensNote")}
+        </li>
       </ul>
     </>
   )
@@ -140,7 +147,10 @@ export function WhatIfPanel({ whatIf }: { whatIf: WhatIfViewModel }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">
           {summary
-            ? t("whatIf.battles", { count: summary.battles })
+            ? t("whatIf.battles", {
+                count: summary.battles,
+                tokens: t("whatIf.tokens", { count: summary.tokens }),
+              })
             : t("whatIf.title")}
           <span className="ml-2 text-xs font-normal text-muted-foreground">
             {t("whatIf.notSaved")}
@@ -192,7 +202,10 @@ export function WhatIfSheetResult({ whatIf }: { whatIf: WhatIfViewModel }) {
         <div className="flex min-w-0 flex-col">
           <p className="font-semibold" data-testid="what-if-sheet-battles">
             {summary
-              ? t("whatIf.sheetBattles", { count: summary.battles })
+              ? t("whatIf.sheetBattles", {
+                  count: summary.battles,
+                  tokens: t("whatIf.tokens", { count: summary.tokens }),
+                })
               : t("whatIf.sheetEmpty")}
           </p>
           {points ? (

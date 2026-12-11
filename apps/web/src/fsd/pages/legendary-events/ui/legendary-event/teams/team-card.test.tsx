@@ -24,7 +24,6 @@ import { seedGameCatalog } from "@/test/seed"
 
 import { TeamCard } from "./team-card"
 import { buildTeamCardViewModel } from "../../../model/legendary-event/teams/teams.view-model"
-import type { TeamCardViewModel } from "../../../model/legendary-event/teams/teams.view-model"
 
 beforeEach(async () => {
   await seedGameCatalog({ characters: Object.values(teamUnits) })
@@ -435,6 +434,12 @@ describe("TeamCard", () => {
     expect(summary()).toHaveTextContent(
       /^safe to 5 · 6 likely · up to 7 at best · [\d,]+ pts left$/
     )
+    // Each clause leads with the swatch of its bar band (feedback Dec 10, option C).
+    expect(
+      [...summary().querySelectorAll("[data-swatch]")].map((swatch) =>
+        swatch.getAttribute("data-swatch")
+      )
+    ).toEqual(["sure", "likely", "stretch"])
     const segments = [
       ...screen
         .getByTestId("team-card-depth-bar")
@@ -442,7 +447,7 @@ describe("TeamCard", () => {
     ]
     expect(
       segments.map((segment) => segment.getAttribute("data-band"))
-    ).toEqual(["sure", "sure", "sure", "sure", "sure", "close", "stretch"])
+    ).toEqual(["sure", "sure", "sure", "sure", "sure", "likely", "stretch"])
     expect((segments[5] as HTMLElement).style.backgroundImage).toContain(
       "repeating-linear-gradient"
     )
@@ -667,26 +672,25 @@ describe("TeamCard", () => {
     expect(depthField()).toHaveTextContent("1 locked member not counted")
   })
 
-  it("shows a stored objective the members don't meet as not covered (feedback Dec 9)", () => {
+  it("leaves out a stored objective the members don't meet (feedback Dec 9)", () => {
     renderCard(team({ objectiveIndexes: [0, 2] }))
     // Objective 2 (No Resilient) is stored, but Beth is Resilient: the members don't meet it.
     expect(screen.getAllByTestId("team-card-objective")).toHaveLength(1)
-    expect(
-      screen
-        .getAllByTestId("team-card-objective-slot")
-        .some((slot) =>
-          slot.textContent.includes("No Resilient: no team member covers it")
-        )
-    ).toBe(true)
   })
 
-  it("shows every lane objective in the coverage strip, faint where the team does not cover it", () => {
+  it("shows only the objectives the team covers in the strip (feedback Dec 10)", () => {
     renderCard(team({ objectiveIndexes: [0] }))
     const strip = screen.getByRole("list", { name: "Objectives" })
-    expect(within(strip).getAllByRole("listitem")).toHaveLength(
-      teamLane.unitsRestrictions.length
-    )
+    expect(within(strip).getAllByRole("listitem")).toHaveLength(1)
     expect(within(strip).getAllByTestId("team-card-objective")).toHaveLength(1)
+  })
+
+  it("names each battle and what the bar says about it on hover (feedback Dec 10)", async () => {
+    renderCard(team())
+    const segments = screen.getAllByTestId("team-card-depth-segment")
+    expect(segments).toHaveLength(teamLane.battleIds.length)
+    fireEvent.pointerMove(segments[0]!, { pointerType: "mouse" })
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(/^Battle 1 · /)
   })
 
   it("opens the depth editor from the range pill, not from the card's menu (feedback Dec 10)", async () => {
@@ -707,11 +711,22 @@ describe("TeamCard", () => {
     ).not.toBeInTheDocument()
     await user.keyboard("{Escape}")
     await user.click(pill)
-    expect(
-      await screen.findByRole("dialog", { name: "Melee: clear depth" })
-    ).toBeInTheDocument()
-    await user.click(screen.getByTestId("team-card-depth-done"))
+    // On desktop it opens in place in the card, not as a dialog (feedback Dec 10).
+    const panel = await screen.findByRole("region", {
+      name: "Melee: clear depth",
+    })
+    expect(panel).toHaveFocus()
+    expect(pill).toHaveAttribute("aria-expanded", "true")
     expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getByTestId("legendary-event-team-card").children[1]).toBe(
+      panel
+    )
+    await user.click(screen.getByTestId("team-card-depth-done"))
+    expect(screen.queryByTestId("team-card-depth")).toBeNull()
+    // The pill toggles it too.
+    await user.click(pill)
+    await user.click(pill)
+    expect(screen.queryByTestId("team-card-depth")).toBeNull()
   })
 
   it("reads a depth past the lane's last battle as the whole lane", () => {
@@ -747,78 +762,15 @@ describe("TeamCard", () => {
     expect(reserve).toHaveClass("col-start-6")
   })
 
-  describe("Team power (spec: legendary-event-teams)", () => {
-    const renderPower = (power: Partial<TeamCardViewModel>) => {
-      const card = {
-        ...buildTeamCardViewModel(team(), teamLane, teamUnitList, undefined, 1),
-        ...power,
-      }
-      render(
-        <ul>
-          <TeamCard actions={actions()} card={card} lane={teamLane} />
-        </ul>,
-        { wrapper: i18nWrapper(i18n) }
-      )
-      return screen.getByTestId("team-card-power")
-    }
-
-    it("shows the plain sum with digit grouping in Details", () => {
-      const power = renderPower({ teamPower: 98895, teamPowerStatus: "ready" })
-      expect(power).toHaveTextContent("Team power 98,895")
-      expect(power).toHaveAttribute("data-state", "ready")
-      expect(screen.getByTestId("team-card-details")).toContainElement(power)
-      // The Details line wraps between its parts, never inside one (French at 375px).
-      expect(power.parentElement).toHaveClass("flex-wrap")
-      expect(power).toHaveClass("whitespace-nowrap")
-    })
-
-    it("shows a placeholder dash while the power data loads", () => {
-      const power = renderPower({
-        teamPower: null,
-        teamPowerStatus: "pending",
-      })
-      expect(power).toHaveTextContent("Team power —")
-      expect(power).toHaveAttribute("data-state", "pending")
-      expect(power).not.toHaveTextContent("Power data unavailable")
-    })
-
-    it("shows — with the reason for screen readers when power data is unavailable", () => {
-      const power = renderPower({
-        teamPower: null,
-        teamPowerStatus: "unavailable",
-      })
-      expect(power).toHaveAttribute("data-state", "unavailable")
-      expect(within(power).getByText("—")).toHaveAttribute("aria-hidden")
-      expect(within(power).getByText("Power data unavailable")).toHaveClass(
-        "sr-only"
-      )
-      // The rest of the card is unchanged.
-      expect(summary()).toHaveTextContent("1,925 pts left")
-    })
-
-    it("names the unsynced roster, not the power data, as the reason", async () => {
-      const power = renderPower({
-        teamPower: null,
-        teamPowerStatus: "noRoster",
-      })
-      expect(power).toHaveAttribute("data-state", "noRoster")
-      expect(power).not.toHaveTextContent("Power data unavailable")
-      fireEvent.pointerMove(power, { pointerType: "mouse" })
-      expect(await screen.findByRole("tooltip")).toHaveTextContent(
-        "Sync your roster to see team power"
-      )
-    })
-  })
-
   describe("last run line (spec: legendary-event-teams)", () => {
-    it("reads what the same team cleared last run in Details, which keeps this run's depth", () => {
+    it("reads what the same team cleared last run under the summary, which keeps this run's depth", () => {
       renderCard(team(), 1, actions(), 3)
       const line = screen.getByTestId("team-card-last-run")
       expect(line).toHaveTextContent("Last run: cleared up to battle 3")
       expect(screen.getByTestId("team-card-depth-headline")).toHaveTextContent(
         "1–7"
       )
-      expect(screen.getByTestId("team-card-details")).toContainElement(line)
+      expect(screen.queryByTestId("team-card-details")).not.toBeInTheDocument()
     })
 
     it("says no battle was cleared rather than battle 0", () => {

@@ -20,3 +20,23 @@ export function laneAllowedRule(
   )
   return negate(list)
 }
+
+/** Each lane's colour (V1's track colours) as Tailwind classes: a dot or bar fill, a border (the
+ *  Token plan's step edge, the Next token card's top edge) and text. */
+export const LANE_TONE = {
+  alpha: {
+    fill: "bg-(--lane-alpha)",
+    border: "border-(--lane-alpha)",
+    text: "text-(--lane-alpha)",
+  },
+  beta: {
+    fill: "bg-(--lane-beta)",
+    border: "border-(--lane-beta)",
+    text: "text-(--lane-beta)",
+  },
+  gamma: {
+    fill: "bg-(--lane-gamma)",
+    border: "border-(--lane-gamma)",
+    text: "text-(--lane-gamma)",
+  },
+} as const

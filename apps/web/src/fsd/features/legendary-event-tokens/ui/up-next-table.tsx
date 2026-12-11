@@ -9,6 +9,7 @@ import {
 } from "@workspace/ui/components/table"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { LANE_TONE } from "@/entities/legendary-event"
 import type {
   EventUnitChipData,
   LegendaryEvent,
@@ -94,22 +95,33 @@ export function UpNextTable({
           if (!first || !last) return null
           const { token, index } = first
           const size = group.entries.length
+          // The lane's colour dot before the battle (feedback Dec 10, run tab A).
           const battle = (
-            <BattleInfoButton
-              battleIndex={token.battleIndex}
-              laneId={token.laneId}
-            >
-              {size === 1
-                ? t("tokenPlan.nextToken.battle", {
-                    lane: t(`lanes.${token.laneId}`),
-                    battle: token.battleIndex + 1,
-                  })
-                : t("tokenPlan.nextToken.battles", {
-                    lane: t(`lanes.${token.laneId}`),
-                    from: token.battleIndex + 1,
-                    to: last.token.battleIndex + 1,
-                  })}
-            </BattleInfoButton>
+            <span className="inline-flex min-w-0 items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "size-2 shrink-0 rounded-full",
+                  LANE_TONE[token.laneId].fill
+                )}
+                data-testid="up-next-lane-dot"
+              />
+              <BattleInfoButton
+                battleIndex={token.battleIndex}
+                laneId={token.laneId}
+              >
+                {size === 1
+                  ? t("tokenPlan.nextToken.battle", {
+                      lane: t(`lanes.${token.laneId}`),
+                      battle: token.battleIndex + 1,
+                    })
+                  : t("tokenPlan.nextToken.battles", {
+                      lane: t(`lanes.${token.laneId}`),
+                      from: token.battleIndex + 1,
+                      to: last.token.battleIndex + 1,
+                    })}
+              </BattleInfoButton>
+            </span>
           )
           const stepsOf = steps?.[index]
           const cells = (

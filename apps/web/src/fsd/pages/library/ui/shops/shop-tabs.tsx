@@ -29,6 +29,7 @@ export function ShopTabs({
       onValueChange={(value) => setShopId(value as LibraryShopId)}
     >
       <PageTabsList
+        pageLevel
         aria-label={t("shops.shopLabel")}
         data-testid="shops-shop-toggle"
       >

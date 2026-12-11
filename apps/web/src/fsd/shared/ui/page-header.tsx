@@ -10,8 +10,9 @@ import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
 
 /**
- * The page header (ui-style-guide rule 1): title, the help action ("Tour this page"), the page's
- * Settings button at the right end of the title row, a one-line description, then the divider.
+ * The page header (ui-style-guide rule 1): one slim row with the title, the page's one-line
+ * description right after it (truncated when the row runs out of room), then at the right end the
+ * help action ("Tour this page", an icon button) and the page's Settings button, then the divider.
  *
  * The app shell renders it, because the title and description come from the route. A page fills
  * the settings slot from inside its own tree with `PageHeaderSettings`, which portals into the
@@ -24,11 +25,11 @@ export function PageHeader({
   description,
   className,
 }: {
-  /** The page's `<h1>`. */
+  /** The page's `<h1>`, with the collapsed section menu's path before it when the shell adds one. */
   title: ReactNode
-  /** Help actions right after the title, e.g. "Tour this page". */
+  /** Help actions at the right end of the row, before Settings, e.g. "Tour this page". */
   help?: ReactNode
-  /** The right end of the title row; the shell passes `PageHeaderSettingsSlot`. */
+  /** The right end of the row; the shell passes `PageHeaderSettingsSlot`. */
   settings?: ReactNode
   description?: string
   className?: string
@@ -38,22 +39,28 @@ export function PageHeader({
       className={cn("border-b bg-page-header", className)}
       data-slot="page-header"
     >
-      <div className="flex items-center gap-2 px-6 pt-4 pb-1">
-        <div className="flex min-w-0 items-center gap-2">
+      <div
+        className="flex h-12 items-center gap-2 px-6"
+        data-testid="page-header-row"
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           {title}
-          {help}
+          {description === undefined || description === "" ? null : (
+            <p
+              className="min-w-0 truncate text-sm text-muted-foreground"
+              data-testid="page-header-description"
+            >
+              {description}
+            </p>
+          )}
         </div>
-        {settings === undefined ? null : (
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+        {help === undefined && settings === undefined ? null : (
+          <div className="flex shrink-0 items-center gap-1">
+            {help}
             {settings}
           </div>
         )}
       </div>
-      {description === undefined || description === "" ? null : (
-        <p className="truncate px-6 pb-3 text-sm text-muted-foreground">
-          {description}
-        </p>
-      )}
     </header>
   )
 }

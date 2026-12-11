@@ -94,7 +94,7 @@ export function MobileHeader({
   )
 }
 
-function MobileGuestSignIn() {
+export function MobileGuestSignIn() {
   const { t } = useTranslation()
   const { checkingSignIn, disabled, signIn } = useSignInRedirect()
 
@@ -106,7 +106,7 @@ function MobileGuestSignIn() {
   )
 }
 
-function MobileGuestSettings() {
+export function MobileGuestSettings() {
   const { t } = useTranslation()
   const [open, setOpen] = useTourControlledPopoverOpen()
   const {

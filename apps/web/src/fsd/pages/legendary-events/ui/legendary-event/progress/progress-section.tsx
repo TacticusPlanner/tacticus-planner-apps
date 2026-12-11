@@ -43,7 +43,10 @@ import type {
 import { WhatIfPanel, WhatIfSheetResult } from "./what-if-panel"
 import type { ProgressSheetMode } from "./progress-sheet-parts"
 import { marksCounts } from "../../../model/legendary-event/progress/progress-sheet"
-import { AnnotationMarkIcon } from "@/entities/legendary-event"
+import {
+  AnnotationMarkIcon,
+  LEGENDARY_EVENT_LANE_IDS,
+} from "@/entities/legendary-event"
 import { EstimatesDisclaimer } from "../estimates-disclaimer"
 
 /**
@@ -94,14 +97,15 @@ export function ProgressSection({
   // The mode outlives the open state, so the sheet keeps its title and content while it slides out.
   const [mode, setMode] = useState<ProgressSheetMode>("whatIf")
   const [open, setOpen] = useState(false)
-  // The sheet shows one lane at a time, switched at its top (feedback Dec 10).
+  // The sheet shows one lane at a time, switched between all three at its top whatever the page's
+  // lane picker shows (feedback Dec 10); it opens on the page's first shown lane.
   const [sheetLaneId, setSheetLaneId] = useState<LegendaryEventLaneId | null>(
     null
   )
-  const sheetLane =
-    sheetLaneId && laneIds.includes(sheetLaneId) ? sheetLaneId : laneIds[0]
+  const sheetLane = sheetLaneId ?? laneIds[0]
   const openSheet = (next: ProgressSheetMode) => {
     setMode(next)
+    setSheetLaneId(laneIds[0] ?? null)
     setOpen(true)
   }
   const phone = layout === "rows"
@@ -246,7 +250,7 @@ export function ProgressSection({
                 : t("progress.editMarksHint")}
             </ResponsiveDialogDescription>
           </ResponsiveDialogHeader>
-          {laneIds.length > 1 ? (
+          {sheetLane ? (
             <div className="shrink-0 px-6 pb-2">
               <ToggleGroup
                 aria-label={t("progress.sheetLane")}
@@ -260,7 +264,7 @@ export function ProgressSection({
                 value={sheetLane}
                 variant="outline"
               >
-                {laneIds.map((laneId) => (
+                {LEGENDARY_EVENT_LANE_IDS.map((laneId) => (
                   <ToggleGroupItem
                     className="min-h-11 flex-1"
                     key={laneId}

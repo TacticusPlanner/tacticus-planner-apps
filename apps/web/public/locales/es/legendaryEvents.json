@@ -451,15 +451,18 @@
     "hint": "Marca las batallas y objetivos que esperas superar para ver qué cambian.",
     "notSaved": "No se guarda",
     "reset": "Restablecer",
-    "battles_one": "Y si: {{count}} batalla (1 ficha)",
-    "battles_other": "Y si: {{count}} batallas ({{count}} fichas)",
+    "battles_one": "Y si: {{count}} batalla ({{tokens}})",
+    "battles_other": "Y si: {{count}} batallas ({{tokens}})",
     "change": "{{from}} → {{to}}",
     "up": "+{{value}}",
     "down": "−{{value}}",
     "cell": "Y si: superar {{objective}} en la batalla {{battle}}",
     "dialogHint": "Marca las batallas que esperas superar. Toca el número de una batalla para marcarla entera. No se guarda nada.",
-    "sheetBattles_one": "1 batalla · 1 ficha",
-    "sheetBattles_other": "{{count}} batallas · {{count}} fichas",
+    "sheetBattles_one": "1 batalla · {{tokens}}",
+    "sheetBattles_other": "{{count}} batallas · {{tokens}}",
+    "tokens_one": "1 ficha",
+    "tokens_other": "{{count}} fichas",
+    "tokensNote": "Fichas: el menor número de tus equipos que cubren las marcas de cada batalla, con equipos sugeridos de tu plantilla donde ninguno lo hace. Un objetivo que ningún equipo cubre cuesta una ficha propia.",
     "sheetEmpty": "Aún no hay batallas marcadas",
     "sheetPoints": "Puntos {{from}} → {{to}}",
     "details": "Detalles",
@@ -535,9 +538,7 @@
     "reserve": "Reserva",
     "members": "Miembros",
     "power": {
-      "label": "Poder del equipo",
-      "unavailable": "Datos de poder no disponibles",
-      "noRoster": "Sincroniza tu plantilla para ver el poder del equipo"
+      "unavailable": "Datos de poder no disponibles"
     },
     "depth": {
       "label": "Profundidad",
@@ -640,12 +641,22 @@
         "stretch": "hasta {{stretch}} en el mejor caso",
         "close": "cerca de {{battle}}",
         "pointsLeft": "quedan {{points}} pts"
+      },
+      "segment": {
+        "battle": "Batalla {{battle}}",
+        "cleared": "ya superada",
+        "manual": "en la profundidad que fijaste",
+        "clears": "se supera",
+        "sure": "se supera con seguridad",
+        "likely": "probable",
+        "stretch": "en el mejor caso",
+        "close": "cerca: una pequeña mejora puede bastar",
+        "open": "fuera de alcance",
+        "unset": "sin profundidad"
       }
     },
     "editDepth": "Editar profundidad",
-    "details": "Detalles",
     "objectives": "Objetivos",
-    "objectiveUncovered": "{{objective}}: ningún miembro del equipo lo cubre",
     "sort": {
       "title": "Ordenar",
       "options": {
@@ -670,7 +681,10 @@
       "setByYou": "Fijada por ti",
       "useEstimate": "Usar estimación ({{depth}})",
       "done": "Listo"
-    }
+    },
+    "laneCount_one": "{{count}} equipo",
+    "laneCount_other": "{{count}} equipos",
+    "pickLane": "¿Qué carril?"
   },
   "objective": {
     "minHits_one": "Mín. {{count}} golpe",
@@ -891,7 +905,9 @@
     "noTeams": "Añade un equipo para ver qué mejoras suman puntos",
     "noRows": "Ningún paso siguiente por sí solo suma puntos en este carril",
     "loading": "Cargando el impacto de las mejoras…",
-    "toggle": "Mostrar u ocultar el impacto de las mejoras"
+    "toggle": "Mostrar u ocultar el impacto de las mejoras",
+    "infoLabel": "Acerca del impacto de las mejoras",
+    "openTeams": "Ir a Equipos"
   },
   "suggestions": {
     "button": "Sugerir equipos",
@@ -1002,7 +1018,10 @@
       "tokens_one": "{{count}} ficha",
       "tokens_other": "{{count}} fichas",
       "viewRunPlan_one": "Ver la {{count}} ficha planificada de esta ronda",
-      "viewRunPlan_other": "Ver las {{count}} fichas planificadas de esta ronda"
+      "viewRunPlan_other": "Ver las {{count}} fichas planificadas de esta ronda",
+      "position": "{{lane}} · ficha {{index}} de {{count}}",
+      "battleOnly": "Batalla {{battle}}",
+      "teamLabel": "Equipo ·"
     },
     "plan": {
       "title": "Plan de fichas",
@@ -1061,7 +1080,11 @@
       "collapseAll": "Contraer todo",
       "tokens_one": "{{count}} ficha",
       "tokens_other": "{{count}} fichas",
-      "openTeam": "Abrir el equipo {{team}}"
+      "openTeam": "Abrir el equipo {{team}}",
+      "info": {
+        "label": "Acerca del plan de fichas",
+        "body": "Cada ficha planificada en el orden en que el plan la juega, agrupada por equipo, con los puntos, hitos y pasos de recompensa que alcanza. La barra bajo una ronda muestra sus puntos por carril; una marca dorada es un paso de recompensa alcanzado."
+      }
     },
     "forecast": {
       "title": "Previsión por ronda",
@@ -1113,7 +1136,16 @@
       },
       "headerTarget": "Al final de la ronda {{run}}: {{step}} alcanzado · sobran {{points}} puntos",
       "headerTargetShort": "Al final de la ronda {{run}}: a {{step}} le faltan {{points}} puntos",
-      "withGoalsLead": "Con los objetivos completados:"
+      "withGoalsLead": "Con los objetivos completados:",
+      "info": {
+        "label": "Acerca de la previsión de rondas",
+        "body": "Cada ronda gasta las fichas del plan en orden y lleva puntos, cofres y fragmentos a la siguiente. Las fichas muestran dónde termina una ronda y lo que suma; la ronda en curso, o la siguiente, va resaltada."
+      },
+      "pickRun": "Ronda",
+      "gain": "+{{value}}",
+      "tokensPlanned_one": "de {{total}} ficha planificada",
+      "tokensPlanned_other": "de {{total}} fichas planificadas",
+      "goToTeams": "Ir a Equipos"
     },
     "closeGap": {
       "title": "Cerrar la brecha: +{{points}} puntos para {{step}}",

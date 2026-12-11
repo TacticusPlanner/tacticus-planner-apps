@@ -76,6 +76,7 @@ export function TierListPage() {
       value={kind}
     >
       <PageTabsList
+        pageLevel
         aria-label={t("npcTierList.kind.label")}
         data-testid="tier-list-kind"
       >

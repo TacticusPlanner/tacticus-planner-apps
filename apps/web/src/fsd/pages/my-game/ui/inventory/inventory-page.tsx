@@ -34,6 +34,7 @@ export function InventoryPage() {
         }}
       >
         <PageTabsList
+          pageLevel
           aria-label={t("inventory:page.tabsLabel")}
           data-testid="inventory-tabs"
         >

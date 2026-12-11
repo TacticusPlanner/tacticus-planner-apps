@@ -1,5 +1,6 @@
 export {
   confirmGuildClaim,
+  confirmGuildClaimWithKey,
   confirmGuildClaims,
   leaveGuild,
   purgeGuild,
@@ -21,4 +22,6 @@ export {
   type RegisteredGuild,
 } from "./api/guild.api"
 export { guildQueries, invalidateGuildMembers } from "./api/guild.queries"
+export { canConfirmWithKey } from "./model/can-confirm-with-key"
+export { confirmedLeaderNames } from "./model/confirmed-leaders"
 export { useGuildSync } from "./model/use-guild-sync"

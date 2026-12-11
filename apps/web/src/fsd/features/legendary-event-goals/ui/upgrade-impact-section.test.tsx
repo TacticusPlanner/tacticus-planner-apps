@@ -10,7 +10,6 @@ import { fireEvent, render, screen, within } from "@/test/render"
 import type { UpgradeImpactState } from "../model/upgrade-impact-state"
 import { UpgradeImpactSection } from "./upgrade-impact-section"
 import { I18nextProvider } from "react-i18next"
-import { readPreference, storedPreference, writePreference } from "@/shared/lib"
 
 const capture = vi.hoisted(() => vi.fn())
 vi.mock("@/shared/analytics", () => ({
@@ -73,10 +72,10 @@ function renderSection(
     <UpgradeImpactSection
       eventId="votanUthar"
       goalTargets={goalTargets}
-      laneId="alpha"
+      lanes={[{ laneId: "alpha", state }]}
       layout={layout}
       nameOf={(unitId) => NAMES[unitId] ?? unitId}
-      state={state}
+      onOpenTeams={openTeams}
       teamName={() => "Four"}
     />,
     { wrapper }
@@ -84,8 +83,7 @@ function renderSection(
 }
 
 const summary = () => screen.getByTestId("upgrade-impact-summary")
-const expand = () =>
-  fireEvent.click(screen.getByTestId("upgrade-impact-toggle"))
+const openTeams = vi.fn()
 
 describe("UpgradeImpactSection", () => {
   beforeAll(async () => {
@@ -95,18 +93,18 @@ describe("UpgradeImpactSection", () => {
     window.localStorage.clear()
     launch.mockReset()
     capture.mockReset()
+    openTeams.mockReset()
   })
 
-  it("starts collapsed with the derived summary, then shows the rows", () => {
+  it("shows each lane's summary and its rows in one card (feedback Dec 10)", () => {
     renderSection(WORKED)
+    expect(
+      screen.getByRole("heading", { name: "Upgrade impact" })
+    ).toBeInTheDocument()
+    const lane = screen.getByTestId("legendary-event-upgrade-impact")
+    expect(lane).toHaveAttribute("data-lane", "alpha")
+    expect(lane).toHaveTextContent("Alpha")
     expect(summary()).toHaveTextContent("4 upgrades add points · best +191")
-    expect(screen.queryAllByTestId("upgrade-impact-row")).toHaveLength(0)
-    expect(screen.getByTestId("upgrade-impact-toggle")).toHaveAttribute(
-      "aria-expanded",
-      "false"
-    )
-
-    expand()
     const rows = screen.getAllByTestId("upgrade-impact-row")
     expect(rows.map((element) => element.dataset.unit)).toEqual([
       "ultraCalgar",
@@ -123,29 +121,10 @@ describe("UpgradeImpactSection", () => {
     expect(
       within(rows[2]!).getByTestId("upgrade-impact-gain")
     ).toHaveTextContent("+191 points")
-    expect(
-      readPreference(storedPreference("legendaryEvents", "upgradeImpactOpen"))
-    ).toBe("open")
-    expect(capture).toHaveBeenCalledWith({
-      type: "legendary_event_upgrade_impact_expanded",
-      eventId: "votanUthar",
-      laneId: "alpha",
-      rowCount: 4,
-    })
-  })
-
-  it("remembers the open state", () => {
-    writePreference(
-      storedPreference("legendaryEvents", "upgradeImpactOpen"),
-      "open"
-    )
-    renderSection(WORKED)
-    expect(screen.getAllByTestId("upgrade-impact-row")).toHaveLength(4)
   })
 
   it("opens the goal sheet prefilled for a row's step", () => {
     renderSection(WORKED)
-    expand()
     fireEvent.click(
       screen.getByRole("button", { name: "Create goal for Tigurius" })
     )
@@ -182,7 +161,6 @@ describe("UpgradeImpactSection", () => {
         ],
       ]),
     })
-    expand()
     const tigurius = screen
       .getAllByTestId("upgrade-impact-row")
       .find((element) => element.dataset.unit === "ultraTigurius")!
@@ -204,10 +182,9 @@ describe("UpgradeImpactSection", () => {
       <UpgradeImpactSection
         eventId="votanUthar"
         goalTargets={undefined}
-        laneId="alpha"
+        lanes={[{ laneId: "alpha", state: { kind: "needsEstimates" } }]}
         layout="table"
         nameOf={(unitId) => unitId}
-        state={{ kind: "needsEstimates" }}
         teamName={() => "Four"}
       />
     )
@@ -216,10 +193,14 @@ describe("UpgradeImpactSection", () => {
       <UpgradeImpactSection
         eventId="votanUthar"
         goalTargets={undefined}
-        laneId="alpha"
+        lanes={[
+          {
+            laneId: "alpha",
+            state: { kind: "ready", impact: { baselinePoints: 0, rows: [] } },
+          },
+        ]}
         layout="table"
         nameOf={(unitId) => unitId}
-        state={{ kind: "ready", impact: { baselinePoints: 0, rows: [] } }}
         teamName={() => "Four"}
       />
     )
@@ -228,24 +209,15 @@ describe("UpgradeImpactSection", () => {
     )
   })
 
-  it("says why it is empty in the header and doesn't open (LE audit 4, T2)", () => {
-    renderSection({ kind: "needsEstimates" })
-    expect(screen.getByTestId("upgrade-impact-summary")).toHaveTextContent(
-      "Needs clear estimates"
-    )
-    expect(
-      screen.getByTestId("legendary-event-upgrade-impact-section")
-    ).toHaveAttribute("data-empty", "true")
-    expect(
-      within(screen.getByTestId("upgrade-impact-toggle")).queryByRole("button")
-    ).toBeNull()
-    expect(screen.getByTestId("upgrade-impact-toggle").tagName).toBe("SPAN")
-    expect(capture).not.toHaveBeenCalled()
+  it("offers Go to Teams on a lane without teams", () => {
+    renderSection({ kind: "noTeams" })
+    fireEvent.click(screen.getByTestId("upgrade-impact-open-teams"))
+    expect(openTeams).toHaveBeenCalledWith("alpha")
+    expect(screen.queryAllByTestId("upgrade-impact-row")).toHaveLength(0)
   })
 
   it("renders two-line cards with icon buttons on mobile", () => {
     renderSection(WORKED, { layout: "list" })
-    expand()
     expect(screen.getByTestId("upgrade-impact-list")).toBeInTheDocument()
     const button = screen.getByRole("button", {
       name: "Create goal for Calgar",

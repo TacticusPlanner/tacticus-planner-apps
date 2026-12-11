@@ -61,6 +61,7 @@ import {
   laneAllowedFactions,
 } from "../../../model/legendary-event/overview/event-board.view-model"
 import { hiddenUnitCount } from "../../../model/legendary-event/overview/event-board-collapse"
+import { LANE_GRID, LAST_OF_THREE } from "./lane-grid"
 import type {
   EventBoardLane,
   EventBoardObjective,
@@ -80,19 +81,6 @@ const SHOWN = 7
  *  side by side from about 1920px with the sidebar open; narrower screens scroll the table. */
 const COLUMN_MIN_REM = 8
 
-const LANE_GRID: Record<number, string> = {
-  1: "",
-  // By the board's own width, not the screen's: a lane needs its five 8rem objective columns
-  // (about 41rem with its padding) before it shares a row, so no column is clipped (LE audit 2,
-  // T1) and every tile keeps room for its name (feedback Dec 9).
-  2: "@[84rem]/board:grid-cols-2",
-  3: "@[84rem]/board:grid-cols-2 @[127rem]/board:grid-cols-3",
-}
-
-/** In the two-column layout of three lanes, the last lane spans both columns rather than sitting
- *  beside a lane-high gap (LE audit 3, T7). */
-const LAST_OF_THREE = "@[84rem]/board:col-span-2 @[127rem]/board:col-span-1"
-
 /** What the unit table lists: the catalog units and the synced roster (undefined when signed out
  *  or unavailable: ownership is then unknown). Independent of the plan. */
 interface EventBoardCatalog {
@@ -110,8 +98,8 @@ type AddBoardTeam = (
  * The Teams tab's Event board, as V1's Teams tab: the shown lanes (the page's lane selection) side
  * by side from 1024px (stacked below), each with its rule and overview figures, a unit table (one
  * column per objective listing the allowed units that satisfy it, strongest owned first, coloured
- * by rank, with a dashed line under the best five) and the lane's Teams section with its team
- * cards. Picking objective headings, or a unit in a column, merges them into one column of the
+ * by rank, with a dashed line under the best five); the saved teams are a section of their own
+ * under it (`SelectedTeams`, feedback Dec 10). Picking objective headings, or a unit in a column, merges them into one column of the
  * units satisfying all of them; Create team starts a team on the selection. Each column lists its best seven units until
  * Show all.
  */
@@ -125,7 +113,6 @@ export function EventBoard({
   laneFigures,
   laneBattles,
   laneSuggestedObjectives,
-  laneTeamsSection,
   onAddTeam,
   onOpenLeaderboards,
 }: {
@@ -145,8 +132,6 @@ export function EventBoard({
   laneSuggestedObjectives?: (
     laneId: LegendaryEventLaneId
   ) => ReadonlySet<number>
-  /** The lane's Teams section (its team cards, Add team and Suggest teams), under its table. */
-  laneTeamsSection: (laneId: LegendaryEventLaneId) => ReactNode
   onAddTeam: AddBoardTeam
   /** Opens the Leaderboards tab: a button beside the heading. */
   onOpenLeaderboards?: () => void
@@ -175,6 +160,7 @@ export function EventBoard({
       setSelection((current) => ({ ...current, [laneId]: [] })),
     []
   )
+  const [showAll, setShowAll] = useState(false)
   const lanes = useMemo(
     () =>
       Object.fromEntries(
@@ -250,10 +236,11 @@ export function EventBoard({
             laneId={laneId}
             onAddTeam={onAddTeam}
             onClearObjectives={clearObjectives}
+            onShowAllChange={setShowAll}
             onToggleObjective={toggleObjective}
             selected={selection[laneId] ?? []}
+            showAll={showAll}
             suggestedObjectives={laneSuggestedObjectives?.(laneId)}
-            teamsSection={laneTeamsSection(laneId)}
             teamsState={teams}
             unitPower={unitPower}
           />
@@ -265,8 +252,7 @@ export function EventBoard({
 
 /**
  * One shown lane on the Event board: its name and allowed-units rule, its figures, its unit table
- * (the board's columns for the lane, or the selected objectives merged into one) and its Teams
- * section.
+ * (the board's columns for the lane, or the selected objectives merged into one).
  */
 function EventBoardColumn({
   event,
@@ -279,7 +265,8 @@ function EventBoardColumn({
   suggestedObjectives,
   battles,
   figures,
-  teamsSection,
+  showAll,
+  onShowAllChange,
   onToggleObjective,
   onClearObjectives,
   onAddTeam,
@@ -295,7 +282,8 @@ function EventBoardColumn({
   suggestedObjectives: ReadonlySet<number> | undefined
   battles?: ReactNode
   figures: ReactNode
-  teamsSection: ReactNode
+  showAll: boolean
+  onShowAllChange: (showAll: boolean) => void
   onToggleObjective: (laneId: LegendaryEventLaneId, index: number) => void
   onClearObjectives: (laneId: LegendaryEventLaneId) => void
   onAddTeam: AddBoardTeam
@@ -377,17 +365,16 @@ function EventBoardColumn({
           objectivesByIndex={objectivesByIndex}
           onAddTeam={onAddTeam}
           onClearObjectives={onClearObjectives}
+          onShowAllChange={onShowAllChange}
           onToggleObjective={onToggleObjective}
           selected={selected}
+          showAll={showAll}
           showCoverage={teamsReady}
           suggestedObjectives={suggestedObjectives}
           unitsState={
             units === "loading" || units === "error" ? units : "ready"
           }
         />
-        {teamsState.kind === "hidden" ? null : (
-          <div className="min-w-0 border-t pt-3">{teamsSection}</div>
-        )}
       </CardContent>
     </Card>
   )
@@ -396,7 +383,7 @@ function EventBoardColumn({
 /**
  * A lane's unit table: one column per objective (or the merged selection), each listing the units
  * that satisfy it, best first. Above it, Create team starts a team on the picked objectives; at
- * its end, Show all / Show best seven sizes the list. Under each column a "+N" row counts the units left hidden and shows more. Pressing
+ * its end, Show all / Show best seven sizes the list in every shown lane at once. Under each column a "+N" row counts the units left hidden and shows more. Pressing
  * a unit picks its column's objective, as its heading does (feedback Dec 9); the table is one Tab
  * stop with arrow-key movement (`useBoardGridFocus`).
  */
@@ -406,6 +393,8 @@ function UnitTable({
   objectivesByIndex,
   selected,
   showCoverage,
+  showAll,
+  onShowAllChange,
   suggestedObjectives,
   unitsState,
   onToggleObjective,
@@ -417,6 +406,8 @@ function UnitTable({
   objectivesByIndex: ReadonlyMap<number, EventBoardObjective>
   selected: readonly number[]
   showCoverage: boolean
+  showAll: boolean
+  onShowAllChange: (showAll: boolean) => void
   suggestedObjectives: ReadonlySet<number> | undefined
   unitsState: "loading" | "error" | "ready"
   onToggleObjective: (laneId: LegendaryEventLaneId, index: number) => void
@@ -428,7 +419,6 @@ function UnitTable({
   // Each column lists its best seven (the team line and two more), so the lanes stay short and the
   // teams are in reach; Expand lists every unit. On a phone the table then grows with its
   // content rather than scrolling inside the scrolling page.
-  const [showAll, setShowAll] = useState(false)
   const capped = !showAll
   const grid = useBoardGridFocus(
     (columns ?? []).map((column) =>
@@ -460,7 +450,7 @@ function UnitTable({
   const hiddenCounts = (columns ?? []).map((column) =>
     hiddenUnitCount(column.units.length, showAll, SHOWN)
   )
-  const showMore = () => setShowAll(true)
+  const showMore = () => onShowAllChange(true)
   const pickColumn = (objectiveIndexes: readonly number[]) => {
     const [first] = objectiveIndexes
     if (objectiveIndexes.every((index) => selected.includes(index)))
@@ -651,7 +641,7 @@ function UnitTable({
         >
           <Button
             aria-expanded={showAll}
-            onClick={() => setShowAll(!showAll)}
+            onClick={() => onShowAllChange(!showAll)}
             size="sm"
             type="button"
             variant="ghost"

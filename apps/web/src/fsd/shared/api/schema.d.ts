@@ -1639,6 +1639,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/api/v1/guild/claim/confirm-with-key": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Confirms the caller's own Leader or Co-Leader claim with a working Guild API key.
+     * @description Fetches the guild with the supplied key, which must answer for a registered guild whose fresh roster shows the caller as Leader or Co-Leader. Saves that roster like a sync and verifies the caller's pending claim. The guild's stored key and who configured it never change. An already verified claim stays verified.
+     */
+    post: operations["TacticusPlannerApiFeaturesGuildsConfirmGuildClaimWithKeyEndpoint"]
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   "/api/v1/guild/development/role": {
     parameters: {
       query?: never
@@ -2651,6 +2671,9 @@ export interface components {
     ConfirmGuildClaimsResponse: {
       confirmed: components["schemas"]["IReadOnlyListOfGuid"]
       skipped: components["schemas"]["IReadOnlyListOfGuid"]
+    }
+    ConfirmGuildClaimWithKeyRequest: {
+      guildApiToken: string
     }
     CreateCombinedGoalsRequest: {
       entityType: components["schemas"]["GoalEntityType"]
@@ -5983,6 +6006,7 @@ export interface components {
       pendingClaimCount: number
       raidAccess: components["schemas"]["GuildRaidAccessSettings"]
       callerRaidAccess: components["schemas"]["GuildRaidAccess"]
+      confirmedLeaderMemberIds: components["schemas"]["IReadOnlyListOfGuid"]
     }
     RegisterGuildRequest: {
       guildApiToken: string
@@ -11488,6 +11512,93 @@ export interface operations {
       }
       /** @description The war or attack does not exist or belongs to another profile. */
       404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGuildsConfirmGuildClaimWithKeyEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ConfirmGuildClaimWithKeyRequest"]
+      }
+    }
+    responses: {
+      /** @description The guild, with the caller's claim verified. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["RegisteredGuildResponse"]
+        }
+      }
+      /** @description Blank/invalid key, malformed upstream guild response, no Tacticus User ID configured, or the key's guild is not registered. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The caller is absent from the guild, below Co-Leader, or not linked to its roster; or guildClaimRejected: a verified leader rejected the caller's claim. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The authenticated account/profile has not been provisioned. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description A database uniqueness or concurrency conflict. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The per-profile upstream-call limit for this endpoint is exhausted; see Retry-After. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The Tacticus API is currently unavailable. */
+      503: {
         headers: {
           [name: string]: unknown
         }

@@ -55,11 +55,10 @@ import { useEventCurrencyIcon } from "../../model/legendary-event/use-event-curr
 import type { PlanWizardEntry } from "../plan-wizard/plan-wizard"
 import { RewardOutlook } from "./reward-outlook"
 import { RunStatusCard } from "./run-status-card"
-import { RunStatusLine } from "./run-status-line"
 import { RunSyncLine } from "./run-sync-line"
 import { hasShareImageContent } from "../../model/legendary-event/share/share-image.view-model"
 import { TeamEditorHost } from "./teams/team-editor-host"
-import { TeamsSection } from "./teams/teams-section"
+import { SelectedTeams } from "./teams/selected-teams"
 import { rosterMap } from "../../model/legendary-event/teams/teams.view-model"
 import {
   suggestedObjectives,
@@ -162,11 +161,11 @@ function LegendaryEventPageBody({
       {/* The app header scrolls away on phones: the tab strip and lane picker stick on their own
           (LE audit 3 G1). */}
       {isMobile ? <span data-compact-mobile-header="" hidden /> : null}
-      {/* On phones the plan button and "…" sit at the end of the tab strip, so the run tab's first
-          screen reaches Next token (LE audit 4, R1). */}
-      {isMobile ? null : <ActionRow {...props} />}
+      {/* The plan button and "…" sit at the end of the tab strip: on phones so the run tab's first
+          screen reaches Next token (LE audit 4, R1), on desktop to save the row above the tabs
+          (feedback Dec 10). */}
       <LegendaryEventTabs
-        actions={isMobile ? <ActionRow {...props} compact /> : undefined}
+        actions={<ActionRow {...props} compact={isMobile} />}
         isMobile={isMobile}
         lifecycle={props.lifecycle.state}
         onSelectTab={props.onSelectTab}
@@ -283,11 +282,6 @@ function LegendaryEventPageBody({
       ) : null}
       {selectedTab === "plan" ? (
         <TabPanel tab="plan">
-          {/* The same notes as Overview, at the top of where the run is planned (feedback
-              Dec 9). */}
-          {props.runInputs.enabled ? (
-            <PlanNotesCard eventId={props.event.id} />
-          ) : null}
           {noTeams ? (
             <PlanEmptyState planHref={canPlan ? planHref("plan") : undefined} />
           ) : (
@@ -311,26 +305,23 @@ function LegendaryEventPageBody({
                 goalsView={goalsNote ? tokens.goalsView : undefined}
                 isMobile={isMobile}
                 onOpenTeams={tokens.onOpenTeams}
+                variant="section"
                 view={tokens.view}
               />
-              {props.upgradeImpact
-                ? LEGENDARY_EVENT_LANE_IDS.map((laneId) => {
+              {props.upgradeImpact ? (
+                <UpgradeImpactSection
+                  eventId={props.event.id}
+                  goalTargets={props.upgradeImpact.goalTargets}
+                  lanes={LEGENDARY_EVENT_LANE_IDS.flatMap((laneId) => {
                     const state = props.upgradeImpact?.byLane[laneId]
-                    return state && props.upgradeImpact ? (
-                      <UpgradeImpactSection
-                        eventId={props.event.id}
-                        goalTargets={props.upgradeImpact.goalTargets}
-                        key={laneId}
-                        laneId={laneId}
-                        layout={leaderboardLayout}
-                        nameOf={(unitId) => unitName("Character", unitId)}
-                        showLane
-                        state={state}
-                        teamName={props.upgradeImpact.teamName}
-                      />
-                    ) : null
-                  })
-                : null}
+                    return state ? [{ laneId, state }] : []
+                  })}
+                  layout={leaderboardLayout}
+                  nameOf={(unitId) => unitName("Character", unitId)}
+                  onOpenTeams={(laneId) => tokens.onOpenTeams(laneId)}
+                  teamName={props.upgradeImpact.teamName}
+                />
+              ) : null}
               <TokenPlanList
                 chipOf={chipOf}
                 defaultOpen
@@ -351,10 +342,16 @@ function LegendaryEventPageBody({
                       )
                     : undefined
                 }
+                variant="section"
                 view={tokens.view}
               />
             </>
           )}
+          {/* The same notes as Overview, at the end of where the run is planned (feedback Dec 10,
+              Plan tab A). */}
+          {props.runInputs.enabled ? (
+            <PlanNotesCard eventId={props.event.id} />
+          ) : null}
         </TabPanel>
       ) : null}
       {selectedTab === "run" ? (
@@ -379,13 +376,23 @@ function LegendaryEventPageBody({
             }
             view={tokens.view}
           />
-          <RunStatusLine
-            event={props.event}
+          {/* The run's status as Overview's tiles, without the Reward outlook (feedback Dec 10,
+              run tab A). */}
+          <RunStatusCard
+            {...props}
+            current={(runStatus) => (
+              <CurrentRunStatus
+                currencyIcon={currencyIcon}
+                goalsNote={goalsNote}
+                goalsView={tokens.goalsView}
+                nowMs={props.nowMs}
+                planHref={canPlan ? planHref("overview") : undefined}
+                planned={!noTeams}
+                runStatus={runStatus}
+                view={tokens.view}
+              />
+            )}
             isMobile={isMobile}
-            nowMs={props.nowMs}
-            onOpenOverview={() => props.onSelectTab("overview")}
-            runInputs={props.runInputs}
-            runStatus={props.runStatus}
           />
           {/* After a run its results are what the tab is for (LE audit 4, A1); Synced progress has
               its own tab (feedback Dec 9). */}
@@ -510,9 +517,8 @@ function PlanEmptyState({ planHref }: { planHref: string | undefined }) {
   )
 }
 
-/** The one row above the tabs (audit E1): the plan wizard button and the "More actions" menu
- *  (Share image, projects) at the right. The estimates note sits at the end of the tab strip (LE
- *  audit 2, E4). */
+/** The tab strip's end (audit E1, feedback Dec 10): the plan wizard button and the "More actions"
+ *  menu (Share image, projects). */
 function ActionRow({
   compact = false,
   ...props
@@ -608,49 +614,50 @@ function TeamsTabBoard({
     [tokensView]
   )
   return (
-    <EventBoard
-      catalog={props.eventBoard}
-      event={props.event}
-      laneFigures={(laneId) => (
-        <LaneOverviewFigures
-          isMobile={isMobile}
-          lane={props.event[laneId]}
-          laneId={laneId}
-          potential={props.potentials[laneId]}
-        />
-      )}
-      laneBattles={(laneId) => (
-        <LaneBattlesLink
-          lane={props.event[laneId]}
-          laneId={laneId}
-          onViewBattles={() => onViewBattles(laneId)}
-        />
-      )}
-      laneIds={shown}
-      laneSuggestedObjectives={(laneId) =>
-        suggestedObjectives(suggestions[laneId])
-      }
-      laneTeamsSection={(laneId) => (
-        <TeamsSection
-          editor={props.teamEditor}
-          lane={props.event[laneId]}
-          laneId={laneId}
-          runOrder={runOrder}
-          suggestions={suggestions[laneId]}
-          teams={props.teams}
-        />
-      )}
-      onOpenLeaderboards={() => props.onSelectTab("leaderboards")}
-      onAddTeam={(laneId, objectiveIndexes) =>
-        props.teamEditor.openTeamEditor({
-          laneId,
-          memberUnitIds: [],
-          objectiveIndexes,
-        })
-      }
-      progressGrid={props.progressGrid}
-      teams={props.teams.state}
-      unitPower={props.teams.unitPower}
-    />
+    <>
+      <EventBoard
+        catalog={props.eventBoard}
+        event={props.event}
+        laneFigures={(laneId) => (
+          <LaneOverviewFigures
+            isMobile={isMobile}
+            lane={props.event[laneId]}
+            laneId={laneId}
+            potential={props.potentials[laneId]}
+          />
+        )}
+        laneBattles={(laneId) => (
+          <LaneBattlesLink
+            lane={props.event[laneId]}
+            laneId={laneId}
+            onViewBattles={() => onViewBattles(laneId)}
+          />
+        )}
+        laneIds={shown}
+        laneSuggestedObjectives={(laneId) =>
+          suggestedObjectives(suggestions[laneId])
+        }
+        onOpenLeaderboards={() => props.onSelectTab("leaderboards")}
+        onAddTeam={(laneId, objectiveIndexes) =>
+          props.teamEditor.openTeamEditor({
+            laneId,
+            memberUnitIds: [],
+            objectiveIndexes,
+          })
+        }
+        progressGrid={props.progressGrid}
+        teams={props.teams.state}
+        unitPower={props.teams.unitPower}
+      />
+      {/* The saved teams, a section of their own under the board (feedback Dec 10). */}
+      <SelectedTeams
+        editor={props.teamEditor}
+        event={props.event}
+        laneIds={shown}
+        runOrder={runOrder}
+        suggestions={suggestions}
+        teams={props.teams}
+      />
+    </>
   )
 }

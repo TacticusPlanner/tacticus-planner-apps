@@ -6,7 +6,7 @@ import { HintTrigger, ObjectiveIcon } from "@/shared/ui"
 import type { LegendaryEventLane } from "@/entities/legendary-event"
 
 /** The cells a token clears: defeat-all as text, each objective with its icon (and name unless
- *  `compact`, where the icons are one hint target naming them all). `large` is the Next token card's: 24px icons
+ *  `compact`, where the icons are one hint target naming them all). `large` is the Next token card's: chips with 24px icons
  *  and `text-sm` names, so the restrictions read at a glance on a phone. */
 export function TokenObjectives({
   lane,
@@ -82,7 +82,7 @@ export function TokenObjectives({
     <ul
       className={cn(
         "flex min-w-0 flex-wrap items-center",
-        large ? "gap-x-3 gap-y-1.5" : "gap-1.5",
+        "gap-1.5",
         className
       )}
       data-testid="token-objectives"
@@ -91,7 +91,10 @@ export function TokenObjectives({
         <li
           className={cn(
             "flex items-center",
-            large ? "gap-1.5 text-sm" : "gap-1 text-xs"
+            // The Next token card's objectives read as chips (feedback Dec 10, run tab A).
+            large
+              ? "gap-1.5 rounded-full border py-1 pr-3 pl-1.5 text-sm"
+              : "gap-1 text-xs"
           )}
           data-objective={item.id}
           key={item.id}

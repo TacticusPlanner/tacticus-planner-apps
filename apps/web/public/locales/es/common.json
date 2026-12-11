@@ -283,6 +283,8 @@
     "home": "Inicio",
     "homeDescription": "Resumen de tu cuenta y accesos directos.",
     "createGoal": "Crear objetivo",
+    "newGoal": "Nuevo objetivo",
+    "createGoalDescription": "Añade un objetivo para un personaje o una máquina de guerra.",
     "goals": "Plan",
     "goalsDescription": "Sigue tu progreso hacia tus objetivos.",
     "myGame": "Mi juego",
@@ -308,11 +310,16 @@
     "search": "Buscar páginas y acciones",
     "sync": "Sincronizar",
     "syncCooldown": "{{minutes}} min",
+    "barLegendaryEvents": "LE",
+    "barSync": "Sincro",
+    "barDailies": "Diarias",
     "syncWithTacticus": "Sincronizar con Tacticus",
     "skipToContent": "Saltar al contenido",
     "primaryNavigation": "Navegación principal",
     "sectionNavigation": "Páginas de {{section}}",
+    "pagePickerHint": "Elige otra página de {{section}}.",
     "collapseSection": "Ocultar el menú de {{section}}",
+    "collapseSectionDescription": "Mientras el menú está oculto, el nombre de la sección antes del título enumera sus páginas.",
     "expandSection": "Mostrar el menú de {{section}}",
     "quickActions": {
       "heading": "Acciones rápidas",
@@ -352,7 +359,9 @@
       "npcs_one": "{{count}} PNJ",
       "npcs_other": "{{count}} PNJ"
     },
-    "breadcrumb": "Ruta de navegación"
+    "breadcrumb": "Ruta de navegación",
+    "tour": "Recorrido",
+    "tourDescription": "Haz un breve recorrido por la aplicación."
   },
   "onslaught": {
     "sector": "Sector",
@@ -1004,7 +1013,7 @@
       "register": "Registrar gremio",
       "registering": "Registrando…",
       "genericError": "Algo salió mal. Inténtalo de nuevo.",
-      "verificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner. La clave guardada no se cambió."
+      "verificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner, en Gremio › Ajustes › General › Jugadores. La clave guardada no se cambió."
     },
     "apiKeySteps": {
       "title": "Cómo obtener una clave de API del gremio",
@@ -1014,6 +1023,14 @@
       "getKey": "Obtén una clave en api.tacticusgame.com"
     },
     "settings": {
+      "confirmWithKey": {
+        "title": "Confírmate con una clave de API del gremio",
+        "description": "Eres Líder o Colíder en Tacticus, pero Planner aún no ha confirmado tu cuenta. Una clave de API válida de tu gremio te confirma. Planner solo comprueba esta clave: el gremio conserva su clave guardada.",
+        "label": "Clave de API del gremio",
+        "confirm": "Confirmarme",
+        "confirming": "Confirmando…",
+        "rejected": "Un líder rechazó tu reclamación, así que una clave no puede confirmarte. Pide a un Líder o Colíder confirmado que te confirme en Gremio › Ajustes › General › Jugadores."
+      },
       "apiKey": {
         "title": "Clave de API del gremio",
         "description": "Planner usa esta clave para sincronizar los miembros y los datos de asalto de tu gremio. Reemplázala si regeneraste o revocaste la clave en api.tacticusgame.com, o si Planner indica que Tacticus la rechazó.",
@@ -1024,7 +1041,8 @@
         "replaced": "Clave de API del gremio reemplazada y gremio sincronizado.",
         "leadersOnly": "Solo el líder o un colíder de tu gremio puede reemplazar la clave de API del gremio.",
         "genericError": "Algo salió mal. Inténtalo de nuevo.",
-        "verificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner. La clave guardada no se cambió."
+        "verificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner, en Gremio › Ajustes › General › Jugadores. La clave guardada no se cambió.",
+        "verificationRequiredAsk": "Primero pide a {{names}} que te confirme en Gremio › Ajustes › General › Jugadores: solo un Líder o Colíder confirmado puede reemplazar la clave. La clave guardada no se cambió."
       }
     },
     "summary": {
@@ -1059,7 +1077,7 @@
         "upstreamUnavailable": "Tacticus no está disponible ahora mismo, así que no se pudo comprobar tu rol. No se eliminó nada. Inténtalo de nuevo más tarde.",
         "concurrency": "La lista de miembros del gremio cambió mientras se comprobaba. No se eliminó nada. Inténtalo de nuevo.",
         "rateLimited": "Demasiadas solicitudes a Tacticus. No se eliminó nada. Espera un momento e inténtalo de nuevo.",
-        "guildVerificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner. No se eliminó nada."
+        "guildVerificationRequired": "Un Líder o Colíder confirmado debe confirmarte primero en Planner, en Gremio › Ajustes › General › Jugadores. No se eliminó nada."
       },
       "leaveHint": "¿Ya no estás en este gremio? Cancela y usa Salir del gremio: no necesita la clave de API del gremio."
     },
@@ -1213,9 +1231,14 @@
     },
     "claim": {
       "pending": "Un líder aún no ha confirmado tu cuenta de Planner.",
-      "pendingLeader": "Guardar una clave de API del gremio válida te confirma solo mientras el gremio no tenga un líder confirmado.",
+      "askLeaders": "Pide a {{names}} que te confirme en Gremio › Ajustes › General › Jugadores.",
+      "orConfirmWithKey": "O confírmate con una clave de API del gremio válida en Ajustes › General.",
+      "noConfirmedLeader": "Aún no hay ningún Líder ni Colíder confirmado en Planner. Confírmate con una clave de API del gremio válida en Ajustes › General.",
+      "openSettings": "Abrir Ajustes",
+      "noConfirmedLeaderMember": "Aún no hay ningún Líder ni Colíder confirmado en Planner. El primero queda confirmado al guardar una clave de API del gremio válida y después puede confirmarte.",
       "pendingMember": "Cuando un líder te asigne tu nombre en Tacticus, sincronizar tus datos de jugador te confirmará automáticamente.",
       "rejected": "Un líder rechazó tu reclamación sobre este miembro. Contacta con un líder si esta es tu cuenta.",
+      "rejectedAskLeaders": "Un líder rechazó tu reclamación sobre este miembro. Si esta es tu cuenta, pide a {{names}} que la confirme en Gremio › Ajustes › General › Jugadores.",
       "waiting_one": "{{count}} reclamación espera confirmación.",
       "waiting_other": "{{count}} reclamaciones esperan confirmación.",
       "review": "Revisar en Ajustes"
@@ -2000,7 +2023,8 @@
           "label": "Cuenta para",
           "hint": "Sus materiales cuentan para estos objetivos en lugar de farmearse aparte.",
           "option": "{{type}} → {{target}}",
-          "empty": "No hay un objetivo en curso de esta unidad para el que pueda contar."
+          "empty": "No hay un objetivo en curso de esta unidad para el que pueda contar.",
+          "reachesTo": "Las cantidades incluyen las mejoras hasta {{target}}, donde termina un objetivo para el que cuenta."
         }
       },
       "previewTitle": "Recursos necesarios",
@@ -2696,16 +2720,24 @@
         "content": "Usa esta barra de navegación para moverte entre las secciones de la interfaz, incluidos Mi juego y los Eventos Legendarios."
       },
       "sidebarFooter": {
-        "title": "Herramientas de la barra lateral",
-        "content": "Desde aquí puedes repetir este recorrido en cualquier momento y expandir o contraer la navegación principal."
+        "title": "Recorrido",
+        "content": "Desde aquí puedes repetir este recorrido en cualquier momento."
       },
       "bottomNavigationGroup": {
         "title": "Tu barra principal",
         "content": "Cambia de sección, añade un objetivo o sincroniza desde aquí. Abre el menú para buscar páginas y acciones rápidas, y para llegar a Mi juego y Eventos Legendarios."
       },
+      "bottomNavigationGroupV2": {
+        "title": "Tu barra principal",
+        "content": "Ve a Inicio, Eventos Legendarios, Plan o Diarias, o sincroniza con Tacticus desde el botón central."
+      },
       "mobileHeader": {
         "title": "Encabezado de página",
         "content": "Muestra dónde estás. Tu menú de cuenta — tema, idioma y este recorrido — está a la derecha."
+      },
+      "mobileHeaderV2": {
+        "title": "Encabezado de página",
+        "content": "El botón ☰ abre el menú para buscar páginas y acciones rápidas. Toca el nombre de la página para cambiar a otra página de esta sección. Tu menú de cuenta, con tema, idioma y este recorrido, está a la derecha."
       },
       "accountMenu": {
         "title": "Cuenta y preferencias",
@@ -2713,7 +2745,7 @@
       },
       "sectionNavigation": {
         "title": "Páginas de la sección",
-        "content": "Este menú enumera las páginas de la sección actual. Ocúltalo con el botón de su encabezado y vuelve a mostrarlo con el botón junto al título de la página; se mantiene como lo dejaste mientras navegas."
+        "content": "Este menú enumera las páginas de la sección actual. Ocúltalo con el botón de su encabezado y vuelve a mostrarlo con el botón junto al título de la página; mientras está oculto, el nombre de la sección junto al título enumera sus páginas. Se mantiene como lo dejaste mientras navegas."
       },
       "feedback": {
         "title": "Enviar comentarios",

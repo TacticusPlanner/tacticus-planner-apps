@@ -1,10 +1,13 @@
+import { useState } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Coins, TriangleAlert } from "lucide-react"
-import type { LucideIcon } from "lucide-react"
 import { legendaryEventResourceIcon } from "@workspace/game-catalog"
+import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
+import { Card, CardContent } from "@workspace/ui/components/card"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import { cn } from "@workspace/ui/lib/utils"
 import {
   Tooltip,
   TooltipContent,
@@ -16,7 +19,14 @@ import type {
   LegendaryEventRun,
 } from "@/entities/legendary-event"
 import { useAnalyticsActions } from "@/shared/analytics"
-import { CollapsibleSection, EntityIcon, IconLine } from "@/shared/ui"
+import {
+  CollapsibleSection,
+  EntityIcon,
+  IconLine,
+  InfoPopover,
+  PageSection,
+  SegmentedControl,
+} from "@/shared/ui"
 
 import type { MilestoneGap } from "../lib/milestone-push"
 import {
@@ -29,6 +39,7 @@ import type { GoalsDoneFigures, RunForecast } from "../lib/run-forecast"
 import { usePastLastStepText } from "../model/use-past-last-step-text"
 import type { TokenPlanView } from "../lib/token-plan-view"
 import { MilestoneGapSection } from "./milestone-gap"
+import { GlyphLine, LeftoverCallout, SectionRun } from "./run-forecast-tiles"
 import type { OpenTeamsHandler } from "./next-token-card"
 import {
   hasNode,
@@ -65,6 +76,7 @@ export function RunForecastSection({
   headlineRun,
   target,
   leftoverThrough,
+  variant = "collapsible",
 }: {
   eventId: string
   view: TokenPlanView
@@ -88,6 +100,10 @@ export function RunForecastSection({
   target?: { step: AscensionStep; points: number }
   /** Count leftover tokens only through this run (the wizard's target run, LE audit 4 N5). */
   leftoverThrough?: LegendaryEventRun
+  /** `section`: the event page's Plan tab, a headed section always open, each run's figures as
+   *  tiles and, on a phone, one run at a time behind a run switch (feedback Dec 10).
+   *  `collapsible`: the plan wizard's collapsible section. */
+  variant?: "collapsible" | "section"
 }) {
   const { t } = useTranslation("legendaryEvents")
   const { captureEvent } = useAnalyticsActions()
@@ -115,6 +131,56 @@ export function RunForecastSection({
     setOpen(!open)
   }
 
+  const blocks = (
+    <ForecastRuns
+      gapOf={(run) =>
+        view.milestoneGap?.run === run.run ? view.milestoneGap : null
+      }
+      goalsOf={(run) =>
+        run.state === "done" ? null : goalsDoneFigures(run, goalRuns)
+      }
+      inputsOf={runInputs}
+      isMobile={isMobile}
+      runs={runs}
+      variant={variant}
+    />
+  )
+
+  if (variant === "section") {
+    return (
+      <PageSection
+        description={
+          <span data-testid="run-forecast-header">
+            <ForecastHeader last={headline} target={target} />
+          </span>
+        }
+        hint={
+          <InfoPopover
+            className="shrink-0"
+            label={t("tokenPlan.forecast.info.label")}
+          >
+            <p>{t("tokenPlan.forecast.info.body")}</p>
+          </InfoPopover>
+        }
+        testId="legendary-event-run-forecast"
+        title={t("tokenPlan.forecast.title")}
+      >
+        <Card className="py-3">
+          <CardContent className="flex min-w-0 flex-col gap-3 px-3">
+            {blocks}
+            {leftover ? (
+              <LeftoverCallout
+                laneId={leftover.laneId}
+                onOpenTeams={onOpenTeams}
+                tokens={leftover.tokens}
+              />
+            ) : null}
+          </CardContent>
+        </Card>
+      </PageSection>
+    )
+  }
+
   return (
     <CollapsibleSection
       headingId="legendary-event-run-forecast-title"
@@ -127,22 +193,7 @@ export function RunForecastSection({
       toggleTestId="run-forecast-toggle"
     >
       <div className="flex min-w-0 flex-col gap-3">
-        <ol className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-3">
-          {runs.map((run) => (
-            <RunBlock
-              gap={
-                view.milestoneGap?.run === run.run ? view.milestoneGap : null
-              }
-              goals={
-                run.state === "done" ? null : goalsDoneFigures(run, goalRuns)
-              }
-              inputs={runInputs?.(run)}
-              isMobile={isMobile}
-              key={run.run}
-              run={run}
-            />
-          ))}
-        </ol>
+        {blocks}
         {leftover ? (
           <LeftoverLine
             laneId={leftover.laneId}
@@ -152,6 +203,79 @@ export function RunForecastSection({
         ) : null}
       </div>
     </CollapsibleSection>
+  )
+}
+
+/** The run the forecast opens on: the run in progress, else the next one, else the last. */
+function focusRun(runs: readonly RunForecast[]): RunForecast | undefined {
+  return (
+    runs.find((run) => run.state === "now") ??
+    runs.find((run) => run.state === "next") ??
+    runs.at(-1)
+  )
+}
+
+/** Every run's block side by side (stacked on a phone in the wizard), or, in the Plan tab's
+ *  section on a phone, a run switch over the chosen run's block. */
+function ForecastRuns({
+  runs,
+  variant,
+  isMobile,
+  gapOf,
+  goalsOf,
+  inputsOf,
+}: {
+  runs: readonly RunForecast[]
+  variant: "collapsible" | "section"
+  isMobile: boolean
+  gapOf: (run: RunForecast) => MilestoneGap | null
+  goalsOf: (run: RunForecast) => GoalsDoneFigures | null
+  inputsOf: ((run: RunForecast) => ReactNode) | undefined
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const focus = focusRun(runs)
+  const [picked, setPicked] = useState<number | null>(null)
+  const block = (run: RunForecast, highlight: boolean) => (
+    <RunBlock
+      gap={gapOf(run)}
+      goals={goalsOf(run)}
+      highlight={highlight}
+      inputs={inputsOf?.(run)}
+      isMobile={isMobile}
+      key={run.run}
+      run={run}
+      variant={variant}
+    />
+  )
+  if (variant === "section" && isMobile && runs.length > 1) {
+    const shown = runs.find((run) => run.run === picked) ?? focus
+    return (
+      <div className="flex min-w-0 flex-col gap-3">
+        <SegmentedControl
+          label={t("tokenPlan.forecast.pickRun")}
+          onValueChange={(value) => setPicked(Number(value))}
+          options={runs.map((run) => ({
+            value: String(run.run),
+            label: run.supply.unknownRun
+              ? t("tokenPlan.forecast.nextRun")
+              : t("tokenPlan.forecast.run", { run: run.run }),
+            testId: "run-forecast-pick",
+          }))}
+          testId="run-forecast-switch"
+          value={String(shown?.run ?? "")}
+        />
+        <ol className="flex min-w-0 flex-col">
+          {shown ? block(shown, false) : null}
+        </ol>
+      </div>
+    )
+  }
+  return (
+    <ol className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-3">
+      {runs.map((run) =>
+        block(run, variant === "section" && run.run === focus?.run)
+      )}
+    </ol>
   )
 }
 
@@ -311,27 +435,6 @@ function StatChips({ items }: { items: readonly StatItem[] }) {
         </Tooltip>
       ))}
     </>
-  )
-}
-
-/** A line with a lucide glyph where the game has none (currency, steps, the next step). */
-function GlyphLine({
-  icon: Icon,
-  children,
-  testId,
-}: {
-  icon: LucideIcon
-  children: ReactNode
-  testId?: string
-}) {
-  return (
-    <li className="flex items-center gap-1.5" data-testid={testId}>
-      <Icon
-        aria-hidden="true"
-        className="size-icon shrink-0 text-muted-foreground"
-      />
-      <span className="min-w-0">{children}</span>
-    </li>
   )
 }
 
@@ -497,6 +600,8 @@ function RunBlock({
   goals,
   isMobile,
   inputs,
+  variant,
+  highlight,
 }: {
   run: RunForecast
   /** The run's figures once the plan's goals are done, when they differ. */
@@ -505,6 +610,9 @@ function RunBlock({
   gap: MilestoneGap | null
   isMobile: boolean
   inputs: ReactNode
+  variant: "collapsible" | "section"
+  /** The run the Plan tab's section opens on, outlined (desktop). */
+  highlight: boolean
 }) {
   const { t } = useTranslation("legendaryEvents")
   const title = (
@@ -514,7 +622,15 @@ function RunBlock({
           ? t("tokenPlan.forecast.nextRun")
           : t("tokenPlan.forecast.run", { run: run.run })}
       </span>
-      {run.supply.unknownRun ? null : (
+      {run.supply.unknownRun ? null : variant === "section" ? (
+        <Badge
+          className={cn(highlight && "bg-primary/15 text-primary")}
+          data-testid="run-forecast-state"
+          variant="secondary"
+        >
+          {t(`tokenPlan.forecast.states.${run.state}`)}
+        </Badge>
+      ) : (
         <span
           className="text-xs text-muted-foreground"
           data-testid="run-forecast-state"
@@ -524,16 +640,13 @@ function RunBlock({
       )}
     </span>
   )
-  // A finished run shows its title and the "Done" state word only.
-  const body =
+  const extras =
     run.state === "done" ? null : (
-      <div className="flex min-w-0 flex-col gap-2">
-        <RunDetails run={run} />
+      <>
         {goals ? <GoalsDoneLine goals={goals} /> : null}
         {gap ? <MilestoneGapSection gap={gap} /> : null}
-      </div>
+      </>
     )
-
   const inputsBlock =
     hasNode(inputs) && run.state !== "done" ? (
       <div
@@ -544,6 +657,28 @@ function RunBlock({
       </div>
     ) : null
 
+  if (variant === "section") {
+    return (
+      <SectionRun
+        highlight={highlight}
+        isMobile={isMobile}
+        run={run}
+        title={title}
+      >
+        {extras}
+        {inputsBlock}
+      </SectionRun>
+    )
+  }
+
+  // A finished run shows its title and the "Done" state word only.
+  const body =
+    run.state === "done" ? null : (
+      <div className="flex min-w-0 flex-col gap-2">
+        <RunDetails run={run} />
+        {extras}
+      </div>
+    )
   if (isMobile && run.state === "done") {
     return (
       <li

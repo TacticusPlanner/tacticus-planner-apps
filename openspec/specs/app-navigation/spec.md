@@ -112,12 +112,12 @@ The mobile menu drawer and the desktop navigation search dialog SHALL show each 
 
 ### Requirement: Page header shows a description matching the active section or child page, and (on mobile) a matching title
 
-The page header SHALL display a short description beneath its title, on both desktop and mobile, matching the most specific active navigation item: if the current route matches a child page (`NavSubItem`) of the active top-level section, that child's own description is shown; otherwise the active top-level section's own description is shown. On mobile, the header title follows the same resolution as the description (child's label when a child is active, else the top-level section's own label). On desktop, the header title behaves differently — see the following requirement.
+The page header SHALL display a short description, matching the most specific active navigation item: if the current route matches a child page (`NavSubItem`) of the active top-level section, that child's own description is shown; otherwise the active top-level section's own description is shown. On mobile the description sits beneath the title; on desktop it sits on the title's own row, right after the title, and is cut short with an ellipsis when the row runs out of room. On mobile, the header title follows the same resolution as the description (child's label when a child is active, else the top-level section's own label). On desktop, the header title behaves differently — see the following requirement.
 
 #### Scenario: Header shows the section's title and description on the section's own page
 
 - **WHEN** a user is on a top-level section's own page that has no matching child item (e.g. Home), on either platform
-- **THEN** the header shows that section's own label as the title and that section's own description beneath it
+- **THEN** the header shows that section's own label as the title and that section's own description with it (beneath it on mobile, beside it on desktop)
 
 #### Scenario: Mobile header swaps to the child's title and description on a child page
 
@@ -243,17 +243,17 @@ This applies to the desktop sidebar only. On mobile, sections reachable via the 
 
 On mobile, each top-level section that has child pages (`NavItem.children`) SHALL expose them via a routed tab row directly beneath the header's title and description. This applies to every multi-child section, including Dailies and Plan (whose children are Goals, Projects, Insights, Schedule, and Event shop). No child page renders a further level of tabs inside its own content.
 
-On desktop, the header does not host a child-page picker at all — a section's child pages are discovered through the desktop section menu instead (see the persistent desktop section menu requirement), and the desktop header shows only the active page's title, plus a reopen button and "{Section} ›" breadcrumb while the section menu is collapsed (see the header title requirement). On mobile, the menu drawer also lists a section's child pages, per the drawer requirement — that duplication with the mobile header's tab row is intentional.
+On desktop, a section's child pages are listed in the desktop section menu (see the persistent desktop section menu requirement), and the desktop header shows only the active page's title while that menu is expanded. While the section menu is collapsed, the header adds a reopen button and a "{Section} /" path whose section name opens a list of the section's pages (see the header title requirement); the header never renders a tab row. On mobile, the menu drawer also lists a section's child pages, per the drawer requirement — that duplication with the mobile header's tab row is intentional.
 
 #### Scenario: The header's child-picker lists all of a section's child pages
 
 - **WHEN** a user is on any page within a section that has child pages, on mobile
 - **THEN** the shared header shows a tab row listing every child page of that section directly beneath the title and description, and allows switching between them, and no separate tab row is rendered within the page's own content
 
-#### Scenario: Desktop header offers no child-picker
+#### Scenario: Desktop header offers a page list only while the menu is collapsed
 
 - **WHEN** a user is on any page within a section that has child pages, on desktop
-- **THEN** the shared header shows only the page title (and, beneath it, the active page's description; while the section menu is collapsed, also the reopen button and "{Section} ›" breadcrumb) — no tab row, dropdown, or other interactive picker is rendered in the header
+- **THEN** with the section menu expanded the shared header shows only the page title and, on the same row, the active page's description; with the menu collapsed it also shows the reopen button and the "{Section} /" path, whose section name opens the section's page list; no tab row is rendered in the header in either state
 
 #### Scenario: No third-level tab row anywhere
 
@@ -424,7 +424,7 @@ Navigation search SHALL keep one highlighted row, which ↑/↓ (wrapping), Home
 
 ### Requirement: Desktop header titles the active page and hosts the collapsed section-menu breadcrumb
 
-On desktop, when the active top-level section has child pages, the page header's title SHALL be the active child page's own label, because the section menu beside the page already names the section. Only while the section menu is collapsed SHALL the header additionally show, before the title, a reopen button for the section menu and a plain, non-interactive "{Section label} ›" breadcrumb, so the location reads "{Section label} › {Active child label}" and the section menu's own header is not repeated. The breadcrumb and title SHALL NOT be links or pickers - switching to a different child happens only through the section menu, navigation search, or a bookmark/direct link. When the active top-level section has no child pages, the header title SHALL remain the section's own plain label with no breadcrumb and no reopen button.
+On desktop, when the active top-level section has child pages, the page header's title SHALL be the active child page's own label, because the section menu beside the page already names the section. Only while the section menu is collapsed SHALL the header additionally show, before the title, a reopen button for the section menu and a "{Section label} /" path, so the location reads "{Section label} / {Active child label}" and the section menu's own header is not repeated. The path's section label SHALL be a button, led by the section's icon and followed by a small down chevron, that opens a dropdown listing the section's child pages in navigation order, grouped and labelled like the section menu, each with its icon and live indicator, the current page marked with a check and `aria-current="page"`; picking a page navigates to it and leaves the section menu collapsed. The title SHALL stay a plain heading, not a link or picker. So a sibling page is one click away while the menu is hidden, besides navigation search and a bookmark/direct link. When the active top-level section has no child pages, the header title SHALL remain the section's own plain label with no breadcrumb and no reopen button.
 
 #### Scenario: Expanded section menu shows only the child title
 
@@ -434,7 +434,15 @@ On desktop, when the active top-level section has child pages, the page header's
 #### Scenario: Collapsed section menu shows a reopen button and breadcrumb
 
 - **WHEN** a user on desktop hides the section menu on `/plan/goals`
-- **THEN** the header, at its left edge, shows a reopen button, a plain "Plan ›" breadcrumb, and the "Goals" title, and no other reopen control remains elsewhere
+- **THEN** the header, at its left edge, shows a reopen button, a "Plan ⌄ /" path, and the "Goals" title, all on the header's one row, and no other reopen control remains elsewhere
+
+#### Scenario: The breadcrumb's section name lists the section's pages
+
+- **GIVEN** the section menu is collapsed on `/guild/war/offense`
+- **WHEN** the user activates "Guild" in the breadcrumb
+- **THEN** a dropdown lists Members and Settings under Guild, Damage, Leaderboard and Loops under Guild Raid, and Offense and History under Guild War, with Offense checked as the current page
+- **WHEN** the user picks History
+- **THEN** the app navigates to `/guild/war/history` and the section menu stays collapsed
 
 #### Scenario: Breadcrumb and title update when the active child changes
 
@@ -448,7 +456,7 @@ On desktop, when the active top-level section has child pages, the page header's
 
 ### Requirement: Desktop global bar separates global controls from page context
 
-At viewport widths of at least 768px, the application SHALL show a slim global bar above the main rail, section menu, and page header. It SHALL contain app identity on the left, a navigation search launcher in the middle, and at the far right the existing UserJot feedback button followed by account/preferences access. The feedback button SHALL replace any notification control and SHALL keep its existing behavior, label, and unread indicator. Search and account access SHALL no longer appear in the sidebar. The page header SHALL retain the title/breadcrumb, description, and page tour, and SHALL NOT host the language selector, the feedback button, or the public board link (which moves to the account menu as "Roadmap"). The sidebar SHALL retain Create Goal, Sync, the general tour button, and its expansion control, with the expansion control alone on the first row as a full-width row button (whole row is the click target; icon at the right end when expanded, on the shared icon axis when compact; icon and `aria-expanded` reflect the state) and the tour button alone on the second row (a full-width pill when expanded, icon-only when compact) at the top of the rail, above Create Goal and Sync; the two SHALL NOT share a row. In the compact rail the toggle, tour, Create Goal, Sync, and navigation icons SHALL share the same size and horizontal center axis; in the expanded rail the Sync, Create Goal, and navigation icons SHALL share the same left edge. Theme and language selection SHALL be inside the account/preferences menu only on desktop, so there is one language control.
+At viewport widths of at least 768px, the application SHALL show a slim global bar above the main rail, section menu, and page header. It SHALL contain app identity on the left, a navigation search launcher in the middle, and at the far right the existing UserJot feedback button followed by account/preferences access. The feedback button SHALL replace any notification control and SHALL keep its existing behavior, label, and unread indicator. Search and account access SHALL no longer appear in the sidebar. The page header SHALL retain the title/breadcrumb, description, and page tour, and SHALL NOT host the language selector, the feedback button, or the public board link (which moves to the account menu as "Roadmap"). The main rail SHALL retain the general tour button, Create Goal and Sync, in that order at its top, above the section entries. The rail SHALL have one fixed width (88px), with no expand/collapse control and no collapsed state. Every rail entry - tour, Create Goal, Sync, and each section - SHALL show its icon centered in a 56×32px indicator pill with a short visible label below it in the caption size (`text-xs`), wrapping to at most two lines at word boundaries and never hyphenated or clipped in any supported locale; the tour's label is "Tour" and Create Goal's is "New goal" (localized), each with its full name in the tooltip and accessible name. The active section's pill is tinted and outlined and its label bold; Create Goal's pill is filled with the primary colour; Sync's pill takes its status colour. Each rail entry SHALL show a design-system tooltip on hover and focus with its name, its keyboard shortcut where it has one, and its description or status below. Theme and language selection SHALL be inside the account/preferences menu only on desktop, so there is one language control.
 
 #### Scenario: Desktop global controls are present once
 
@@ -462,7 +470,7 @@ At viewport widths of at least 768px, the application SHALL show a slim global b
 
 #### Scenario: Narrow desktop remains usable
 
-- **WHEN** a desktop viewport is 768px wide and both navigation panels are expanded
+- **WHEN** a desktop viewport is 768px wide and the section menu is expanded
 - **THEN** global controls remain reachable without overlap, optional text truncates or hides with accessible labels retained, and wide page content scrolls within its own area rather than stretching the shell
 
 #### Scenario: Mobile shell is preserved
@@ -470,9 +478,14 @@ At viewport widths of at least 768px, the application SHALL show a slim global b
 - **WHEN** the viewport is below 768px
 - **THEN** the existing mobile header, bottom navigation, drawer, and child-page tabs remain unchanged, the account drawer follows the shared account card layout (see account-menu), and there is no desktop top bar or section column
 
+#### Scenario: The rail labels every entry and never collapses
+
+- **WHEN** a signed-in user views the desktop main rail in English, German, French or Spanish
+- **THEN** Tour, New goal, Sync and every section show their icon with a label below it, no label is clipped, and there is no control to collapse or expand the rail
+
 ### Requirement: Persistent desktop section menu lists the active section's child pages
 
-On desktop, a section with one or more child pages SHALL expose them in a persistent full-height column, from just under the global bar to the bottom of the viewport, beside the page content. The page header (title or breadcrumb, description, page tour) and route content SHALL sit in the content column to the right of the panel, so an expanded panel pushes the page header right instead of the header spanning above the panel; when the panel is collapsed or absent the header spans the full content width. The column's header row SHALL show the section label at the left and the collapse icon at the right, the whole row being the collapse button, with the same top padding as the page header so the section label and page title share a vertical center. Below it, child links SHALL appear in navigation order, visibly mark the active child including nested detail routes. Each child row SHALL lead with its icon (see the navigation icons requirement) and SHALL show no counts. Clicking a child SHALL navigate directly to its route without closing the menu. Collapsing the menu SHALL remove the whole column and release its width - leaving no separate floating control - and the page header SHALL provide the reopen button (see the header title requirement). A childless destination SHALL render neither an empty section column nor any toggle. Each child link SHALL show the child's description in a design-system tooltip on hover and focus (never a native `title`). Main rail entries SHALL use tooltips rather than child flyouts and SHALL retain existing section-entry resolution: while the rail is compact a rail entry's tooltip shows its label and, below it, its description; while the rail is expanded, where the label is on screen, it shows the description only.
+On desktop, a section with one or more child pages SHALL expose them in a persistent full-height column, from just under the global bar to the bottom of the viewport, beside the page content. The page header (title or breadcrumb, description, page tour) and route content SHALL sit in the content column to the right of the panel, so an expanded panel pushes the page header right instead of the header spanning above the panel; when the panel is collapsed or absent the header spans the full content width. The column's header row SHALL show the section label at the left and the collapse icon at the right, the whole row being the collapse button, as tall as the page header's row so the section label and page title share a vertical center. Below it, child links SHALL appear in navigation order, visibly mark the active child including nested detail routes. Each child row SHALL lead with its icon (see the navigation icons requirement) and SHALL show no counts. Clicking a child SHALL navigate directly to its route without closing the menu. Collapsing the menu SHALL remove the whole column and release its width - leaving no separate floating control and no icon strip - and the page header SHALL provide the reopen button and the section's page list (see the header title requirement). A childless destination SHALL render neither an empty section column nor any toggle. Each child link SHALL show a design-system tooltip on hover and focus (never a native `title`) with the child's label and, below it, its description - the same layout as the rail's tooltips. The collapse row's tooltip names the action, shows the platform-aware shortcut, and explains that the breadcrumb lists the pages while the menu is hidden. Main rail entries SHALL use tooltips rather than child flyouts and SHALL retain existing section-entry resolution.
 
 #### Scenario: Sibling pages stay visible
 
@@ -486,13 +499,13 @@ On desktop, a section with one or more child pages SHALL expose them in a persis
 
 #### Scenario: Rail tools sit at the top of the rail
 
-- **WHEN** a user views the desktop main rail
-- **THEN** the expansion toggle is alone on its first row and the tour button alone on its second row, both above Create Goal and Sync, and no control sits at the bottom of the rail
+- **WHEN** a signed-in user views the desktop main rail
+- **THEN** the tour button is first, then Create Goal and Sync, all above the section entries, and no control sits at the bottom of the rail
 
-#### Scenario: Sync aligns with Create Goal
+#### Scenario: Rail entries share one axis
 
-- **WHEN** the main rail is compact or expanded
-- **THEN** the Sync control has the same size and horizontal center as the Create Goal control when compact, and the same icon left edge when expanded
+- **WHEN** a signed-in user views the desktop main rail
+- **THEN** the Sync control's indicator pill has the same size and horizontal center as Create Goal's and every other rail entry's
 
 #### Scenario: Single-child and childless sections
 
@@ -517,14 +530,19 @@ On desktop, a section with one or more child pages SHALL expose them in a persis
 #### Scenario: Ctrl/Cmd+B does nothing on childless pages or the rail
 
 - **WHEN** a user presses Ctrl+B on a page with no section menu (for example Home)
-- **THEN** nothing changes and the keypress is not prevented; the main rail has no keyboard shortcut on any page
+- **THEN** nothing changes and the keypress is not prevented; the main rail has no collapse shortcut on any page
 
-#### Scenario: Shortcut hint is visible on the expanded panel toggle only
+#### Scenario: Shortcut hint is in the collapse row's tooltip
 
-- **WHEN** a user views the expanded section menu's collapse row on desktop
-- **THEN** a small hint with the platform-aware shortcut ("⌘B" on macOS, "Ctrl+B" elsewhere, styled like the search launcher's hint) is visible, is hidden from assistive technology (which gets `aria-keyshortcuts` and the title instead), while the page header reopen button (collapsed view) and the main rail toggle show no visible hint
+- **WHEN** a user hovers or focuses the expanded section menu's collapse row on desktop
+- **THEN** its tooltip shows the platform-aware shortcut ("⌘B" on macOS, "Ctrl+B" elsewhere) beside the action's name, the row itself shows only the section name and the collapse icon so a long name keeps its room, and the row exposes `aria-keyshortcuts`
 
-#### Scenario: Section menu animates like the main rail
+#### Scenario: Child tooltips name and explain the page
+
+- **WHEN** a user hovers or focuses a child link in the section menu
+- **THEN** its tooltip shows the child's label and, below it, its description
+
+#### Scenario: Section menu animates its width
 
 - **WHEN** the section menu is toggled
 - **THEN** its column width transitions over about 200ms with linear easing (no transition when reduced motion is preferred), content does not reflow during the transition, and once collapsed its links are inert, hidden from assistive technology, and out of the tab order
@@ -541,31 +559,31 @@ On desktop, a section with one or more child pages SHALL expose them in a persis
 
 ### Requirement: Desktop menu presentation is remembered per device
 
-Each desktop menu SHALL remember whether it is expanded or collapsed on the device, under its own `localStorage` key, and SHALL restore that choice on document load or refresh. Without a saved choice (a new device, a private window, blocked or unreadable storage) the main rail SHALL start compact and the section menu SHALL start expanded. The sidebar SHALL NOT write a cookie, and an older `sidebar_state` cookie left on the device SHALL NOT be a restoration source. Each menu SHALL be independently controllable. Manual choices SHALL persist across all client-side navigation, including sibling pages, different sections, search navigation, and Back/Forward, using one shared section-menu choice. Visiting a childless page or temporarily switching to the mobile layout SHALL NOT reset either choice. These menu choices SHALL NOT change the existing session memory for last-visited section children or persisted theme selection. Neither menu's width is adjustable.
+The desktop section menu SHALL remember whether it is expanded or collapsed on the device, under its own `localStorage` key, and SHALL restore that choice on document load or refresh. Without a saved choice (a new device, a private window, blocked or unreadable storage) it SHALL start expanded. The main rail has no collapsed state, so it stores nothing, and an earlier saved rail choice SHALL be ignored. The app SHALL NOT write a `sidebar_state` cookie, and an older `sidebar_state` cookie left on the device SHALL NOT be a restoration source. The choice SHALL persist across all client-side navigation, including sibling pages, different sections, search navigation, and Back/Forward, and picking a page from the collapsed header's page list. Visiting a childless page or temporarily switching to the mobile layout SHALL NOT reset it. It SHALL NOT change the existing session memory for last-visited section children or persisted theme selection. The section menu's width is not adjustable.
 
-#### Scenario: Refresh restores both choices
+#### Scenario: Refresh restores the choice
 
-- **GIVEN** the main rail has been expanded and the section menu collapsed
+- **GIVEN** the section menu has been collapsed
 - **WHEN** the user refreshes on a child page
-- **THEN** the main rail is still expanded and the section menu still collapsed
+- **THEN** the section menu is still collapsed
 
-#### Scenario: A new device starts from the defaults
+#### Scenario: A new device starts from the default
 
-- **GIVEN** no saved menu choice on the device, including when an older `sidebar_state` cookie says expanded
+- **GIVEN** no saved menu choice on the device, including when an older `sidebar_state` cookie is present
 - **WHEN** the app loads on desktop
-- **THEN** the main rail is compact and the section menu is expanded
+- **THEN** the section menu is expanded and the rail shows its labels
 
-#### Scenario: Toggling a menu sets no cookie
+#### Scenario: Toggling the menu sets no cookie
 
 - **GIVEN** the desktop layout
-- **WHEN** the user expands or collapses either menu
+- **WHEN** the user expands or collapses the section menu
 - **THEN** no `sidebar_state` cookie is written
 
-#### Scenario: Navigation preserves both choices
+#### Scenario: Navigation preserves the choice
 
-- **GIVEN** the main rail is expanded and the section menu collapsed
+- **GIVEN** the section menu is collapsed
 - **WHEN** the user navigates among Plan children, into Library through search, and Back/Forward
-- **THEN** the main rail remains expanded and the section menu remains collapsed
+- **THEN** the section menu remains collapsed
 
 #### Scenario: Childless page preserves hidden menu choice
 
@@ -573,20 +591,20 @@ Each desktop menu SHALL remember whether it is expanded or collapsed on the devi
 - **WHEN** the user visits Home and returns to a section with children without refreshing
 - **THEN** the section menu returns collapsed
 
-#### Scenario: Breakpoint transitions preserve choices
+#### Scenario: Breakpoint transitions preserve the choice
 
-- **GIVEN** a user has manually changed both desktop menu states
+- **GIVEN** a user has collapsed the section menu
 - **WHEN** the viewport shrinks below 768px and returns to desktop without refresh
-- **THEN** both choices are retained
+- **THEN** the choice is retained
 
-#### Scenario: Each toggle controls only its own menu
+#### Scenario: The section toggle leaves the rail unchanged
 
-- **WHEN** the user expands or collapses one navigation panel
-- **THEN** the other panel's expansion state is unchanged
+- **WHEN** the user expands or collapses the section menu
+- **THEN** the main rail is unchanged: same width, same labels
 
 ### Requirement: Navigation shows a live indicator for an active Home Screen Event
 
-While any Home Screen Event is active (any HSE, not only those with raid-point rules), the HSE navigation entry SHALL show a live indicator in every navigation renderer: the desktop side menu, the section tabs (mobile tabs), the mobile menu drawer and the desktop navigation dialog. The parent Dailies entry SHALL also show it, so it is visible with the menu collapsed and in the mobile bottom bar. With no active HSE no indicator is shown. The indicator SHALL read as "live now", not as an alert: it uses the green success colour tokens, never red. Beside an entry's label it is a small badge with a green dot and the localized word "Live"; on an icon (the mobile bottom bar and the compact desktop rail), where a label does not fit, it is a green dot alone. The badge is the shared Live badge that Home's Right now card also uses for live events. The indicator SHALL NOT rely on colour alone: it carries a localized "event live" accessible name that assistive technology announces with the entry, and its pulse animation SHALL be disabled under `prefers-reduced-motion`. Activity is decided in UTC and updates without a reload when an event starts or ends. Search results do not show the indicator.
+While any Home Screen Event is active (any HSE, not only those with raid-point rules), the HSE navigation entry SHALL show a live indicator in every navigation renderer: the desktop side menu, the collapsed desktop header's page list, the section tabs (mobile tabs), the mobile menu drawer and the desktop navigation dialog. The parent Dailies entry SHALL also show it, so it is visible with the menu collapsed and in the mobile bottom bar. With no active HSE no indicator is shown. The indicator SHALL read as "live now", not as an alert: it uses the green success colour tokens, never red. Beside an entry's label it is a small badge with a green dot and the localized word "Live"; on an icon (the mobile bottom bar and the desktop rail), where a label does not fit, it is a green dot alone. The badge is the shared Live badge that Home's Right now card also uses for live events. The indicator SHALL NOT rely on colour alone: it carries a localized "event live" accessible name that assistive technology announces with the entry, and its pulse animation SHALL be disabled under `prefers-reduced-motion`. Activity is decided in UTC and updates without a reload when an event starts or ends. Search results do not show the indicator.
 
 Assumptions:
 
@@ -595,8 +613,8 @@ Assumptions:
 #### Scenario: Active event marks HSE and Dailies on desktop
 
 - **GIVEN** an HSE is active
-- **WHEN** the desktop shell renders with the side menu expanded, and again with it collapsed
-- **THEN** the HSE entry (in the section menu and navigation dialog) and the Dailies entry each show the indicator with the accessible text "event live"
+- **WHEN** the desktop shell renders, with the section menu expanded and again with it collapsed
+- **THEN** the HSE entry (in the section menu, the collapsed header's page list, and the navigation dialog) and the Dailies rail entry (a dot on its icon) each show the indicator with the accessible text "event live"
 
 #### Scenario: Active event marks tabs and drawer on mobile
 
@@ -1012,3 +1030,74 @@ From three typed characters, when the query matches a faction's name at the star
 
 - **WHEN** a user searches for "black"
 - **THEN** the Factions group lists Black Legion and Black Templars, and the Characters group lists at most 5 of their characters
+
+### Requirement: The V2 phone navigation ships behind a staging-only build flag
+
+The phone navigation SHALL switch to the V2 header and bottom bar only in a build with `VITE_MOBILE_NAV_V2` set to `true`, which only the staging environment file sets. Every other build SHALL keep today's phone header, section tab row and bottom bar. Desktop is unaffected either way.
+
+#### Scenario: Production keeps today's phone navigation
+
+- **WHEN** a user opens the production build on a phone
+- **THEN** the header, section tab row and six-slot bottom bar are today's
+
+#### Scenario: Staging shows the V2 phone navigation
+
+- **WHEN** a user opens the staging build on a phone
+- **THEN** the V2 header and five-slot bottom bar are shown
+
+### Requirement: The V2 phone header puts the Menu at its left and the section's pages in its title
+
+With the V2 phone navigation, the header SHALL be one 4rem row with a Menu button at its left that opens the Menu drawer. On a page in a section with child pages, the title SHALL show the section's name over the page's name with a chevron, the h1 being the page's name only; tapping the title SHALL open a bottom sheet listing the section's pages in their groups (group labels, icons, live dots, Legendary Event dates) with the current page marked, and picking one SHALL go there, close the sheet and focus the new page's h1. The header SHALL show no description line. The logo SHALL show only on Home (beside the title and the Beta badge, with no picker) and, for a signed-out visitor, on every page. On a staging build the Staging badge SHALL show beside the section name.
+
+#### Scenario: A section page's title opens its pages
+
+- **WHEN** a signed-in user on Guild > Members, on a phone with V2, taps the title
+- **THEN** a sheet lists the Guild, Guild Raid and Guild War pages under their group labels with Members marked current, and tapping Settings opens Guild settings and closes the sheet
+
+#### Scenario: Home keeps the logo and Beta badge
+
+- **WHEN** a signed-in user opens Home on a phone with V2
+- **THEN** the header shows the Menu button, the logo, "Home" and the Beta badge, and no page picker
+
+#### Scenario: A guest keeps the logo
+
+- **WHEN** a signed-out visitor opens a Library page on a phone with V2
+- **THEN** the header shows the Menu button, the logo and the page picker
+
+### Requirement: A V2 phone page shows at most one tab row
+
+With the V2 phone navigation, the section tab row SHALL show under the header only on a page without its own top-level tabs. A page whose top-level views are tabs (an LE event, Survival, Event shop, the Campaign Events planner, Library Shops, Raid bosses, the Tier list, Inventory, Items, Guild settings, a Library unit page) SHALL drop the section row, and its sibling pages SHALL be reached from the header's page picker. Tabs inside a card, region or dialog SHALL NOT count. Sticky page strips SHALL start under the header's actual height, and an LE event page SHALL still let the header scroll away.
+
+#### Scenario: A page without tabs keeps the section row
+
+- **WHEN** a user opens Plan > Goals on a phone with V2
+- **THEN** the section tab row shows under the header
+
+#### Scenario: A page with its own tabs drops the section row
+
+- **WHEN** a user opens an LE event page on a phone with V2
+- **THEN** only the event's own tabs show, and the other LE pages are in the header's page picker
+
+### Requirement: The V2 phone bottom bar has five slots with Sync in the centre
+
+With the V2 phone navigation, the signed-in bottom bar SHALL show Home, LE, Sync, Plan and Dailies in that order, each with a lucide glyph (a trophy for LE), Sync in the centre keeping its status disc, countdown ring and cooldown. LE SHALL open the running Legendary Event's page while one is live, and All events while none is. It SHALL have no Create goal or Menu slot: the Menu opens from the header, Create goal stays a Menu chip, and the Goals toolbar SHALL show Create goal on phones. Bar labels SHALL use short forms where the full name does not fit (LE, "Synchro", "Quotidien", "Sincro"). A signed-out visitor's bar SHALL show Library, Sign up and My Game.
+
+#### Scenario: Signed-in bar
+
+- **WHEN** a signed-in user opens any page on a phone with V2
+- **THEN** the bar shows Home, LE, Sync, Plan and Dailies, and no Create goal or Menu
+
+#### Scenario: LE opens the running event or All events
+
+- **WHEN** a signed-in user taps LE on a phone with V2
+- **THEN** the running Legendary Event's page opens while one is live, and All events opens while none is
+
+#### Scenario: Guest bar
+
+- **WHEN** a signed-out visitor opens a Library page on a phone with V2
+- **THEN** the bar shows Library, Sign up and My Game
+
+#### Scenario: Create goal on the Goals toolbar
+
+- **WHEN** a signed-in user opens Plan > Goals on a phone with V2
+- **THEN** the page toolbar shows Create goal, preselecting the scoped project

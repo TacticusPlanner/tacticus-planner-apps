@@ -18,10 +18,11 @@ import type {
 } from "@/entities/rank-lookup"
 
 import { isValidUpgradeQuantity } from "../target-edit/goal-target-edit"
-import { useUpgradeLinks } from "./upgrade-links"
+import { linkedRankTargets, useUpgradeLinks } from "./upgrade-links"
 import {
   characterRelevantUpgradeQuantities,
   computeUpgradeGoalNeed,
+  linkedRankEndBeyond,
   mowRelevantUpgradeQuantities,
 } from "./goal-spec-builder"
 import type { UpgradeRanges } from "./goal-spec-builder"
@@ -76,58 +77,6 @@ export function useUpgradeFields({
     [currentRank, upgradeRankStart]
   )
 
-  // The upgrade ids an Upgrade goal on the current selection may target, each mapped to how many
-  // are actually required — mirrors the backend's own relevance check (GameCatalogGoalLookups.cs)
-  // so the picker only ever offers ids the server will actually accept, minus crafted upgrades
-  // (never a direct target — see `countOccurrences`'s own doc comment in goal-spec-builder.ts).
-  const relevantUpgradeQuantities = useMemo(() => {
-    if (character) {
-      return characterRelevantUpgradeQuantities(
-        character,
-        upgradeRankStart,
-        upgradeRankEnd,
-        upgradesById
-      )
-    }
-    if (mow) {
-      return mowRelevantUpgradeQuantities(mow, upgradesById, {
-        activeRange: mowActiveRange,
-        passiveRange: mowPassiveRange,
-      })
-    }
-    return new Map<UpgradeId, number>()
-  }, [
-    character,
-    mow,
-    upgradeRankStart,
-    upgradeRankEnd,
-    mowActiveRange,
-    mowPassiveRange,
-    upgradesById,
-  ])
-
-  // How many of each material the unit still needs over its whole remaining ladder (current rank to
-  // the last for a Character, both full tracks for a Mow) — the quantity hint for a prefilled
-  // material, which usually belongs to a later rank than the sheet's default one-rank range.
-  const remainingLadderQuantities = useMemo(() => {
-    if (upgradesById.size === 0) return undefined
-    if (character) {
-      return characterRelevantUpgradeQuantities(
-        character,
-        currentRank ?? firstRank,
-        lastRank,
-        upgradesById
-      )
-    }
-    if (mow) {
-      return mowRelevantUpgradeQuantities(mow, upgradesById, {
-        activeRange: null,
-        passiveRange: null,
-      })
-    }
-    return undefined
-  }, [character, mow, currentRank, upgradesById])
-
   // The range(s) sent with the goal: a Character's rank range, a Mow's set tracks only.
   const upgradeRanges = useMemo<UpgradeRanges>(() => {
     if (character) {
@@ -158,6 +107,73 @@ export function useUpgradeFields({
       : { entityType: "Mow", entityId: mow?.id ?? "" },
     upgradeRanges
   )
+
+  // The furthest end among the linked Rank goals when it reaches past the range's own end (a Rank goal
+  // ending partway through a rank): the quantities then cover those slots too, as the plan counts them.
+  const linkedRankEnd = useMemo(
+    () =>
+      character
+        ? linkedRankEndBeyond(
+            upgradeRankEnd,
+            linkedRankTargets(upgradeLinks.candidates, upgradeLinks.selected)
+          )
+        : null,
+    [character, upgradeRankEnd, upgradeLinks.candidates, upgradeLinks.selected]
+  )
+
+  // The upgrade ids an Upgrade goal on the current selection may target, each mapped to how many
+  // are actually required — mirrors the backend's own relevance check (GameCatalogGoalLookups.cs)
+  // so the picker only ever offers ids the server will actually accept, minus crafted upgrades
+  // (never a direct target — see `countOccurrences`'s own doc comment in goal-spec-builder.ts).
+  const relevantUpgradeQuantities = useMemo(() => {
+    if (character) {
+      return characterRelevantUpgradeQuantities(
+        character,
+        upgradeRankStart,
+        upgradeRankEnd,
+        upgradesById,
+        linkedRankEnd
+      )
+    }
+    if (mow) {
+      return mowRelevantUpgradeQuantities(mow, upgradesById, {
+        activeRange: mowActiveRange,
+        passiveRange: mowPassiveRange,
+      })
+    }
+    return new Map<UpgradeId, number>()
+  }, [
+    character,
+    mow,
+    upgradeRankStart,
+    upgradeRankEnd,
+    linkedRankEnd,
+    mowActiveRange,
+    mowPassiveRange,
+    upgradesById,
+  ])
+
+  // How many of each material the unit still needs over its whole remaining ladder (current rank to
+  // the last for a Character, both full tracks for a Mow) — the quantity hint for a prefilled
+  // material, which usually belongs to a later rank than the sheet's default one-rank range.
+  const remainingLadderQuantities = useMemo(() => {
+    if (upgradesById.size === 0) return undefined
+    if (character) {
+      return characterRelevantUpgradeQuantities(
+        character,
+        currentRank ?? firstRank,
+        lastRank,
+        upgradesById
+      )
+    }
+    if (mow) {
+      return mowRelevantUpgradeQuantities(mow, upgradesById, {
+        activeRange: null,
+        passiveRange: null,
+      })
+    }
+    return undefined
+  }, [character, mow, currentRank, upgradesById])
 
   const upgradeGoalNeed = useMemo(
     () =>
@@ -270,6 +286,8 @@ export function useUpgradeFields({
       setMowPassiveRange,
       upgradeRanges,
       upgradeLinks,
+      // The linked Rank goal's end the quantities reach to, past the range's own end (null if none).
+      upgradeLinkedRankEnd: linkedRankEnd,
       // What the spec builder takes for the Upgrade goal's range(s) and links.
       upgradeSpec: {
         upgradeRanges,

@@ -4,17 +4,18 @@ import { useTranslation } from "react-i18next"
 import { IconButton } from "@workspace/ui/components/icon-button"
 
 import { findActiveChild } from "./find-active-child"
+import { SectionPageSwitcher } from "./section-page-switcher"
 import { subItemLabel } from "./nav-items"
 import type { NavItem } from "./nav-items"
 import { sectionShortcut } from "./section-shortcut"
 import { PAGE_HEADING_ID } from "./use-focus-page-heading"
 
 /**
- * Renders the desktop header's title row. The title is the active page's own name (the child's
- * label for a section with children, else the section's label) - the section menu beside the page
- * already names the section. Only while that menu is collapsed does the header add a reopen
- * button and a plain "{Section} › {Active child}" breadcrumb in its place. See design.md's
- * "Section menu header and collapsed header" decision.
+ * Renders the title part of the desktop header's one slim row. The title is the active page's own
+ * name (the child's label for a section with children, else the section's label) - the section
+ * menu beside the page already names the section. Only while that menu is collapsed does the header
+ * add a reopen button and a "{Section} / {Active child}" path in its place, whose section name
+ * opens a list of the section's pages (SectionPageSwitcher).
  */
 export function DesktopSectionHeader({
   item,
@@ -39,7 +40,7 @@ export function DesktopSectionHeader({
   if (!children || !firstChild) {
     return (
       <h1
-        className="truncate text-2xl font-semibold tracking-tight outline-hidden"
+        className="shrink-0 text-xl font-semibold tracking-tight outline-hidden"
         data-testid="section-header-title"
         id={PAGE_HEADING_ID}
         tabIndex={-1}
@@ -53,7 +54,7 @@ export function DesktopSectionHeader({
   const childLabel = subItemLabel(t, activeChild)
   const heading = (
     <h1
-      className="truncate text-2xl font-semibold tracking-tight outline-hidden"
+      className="shrink-0 text-xl font-semibold tracking-tight outline-hidden"
       data-testid="section-header-title"
       id={PAGE_HEADING_ID}
       tabIndex={-1}
@@ -68,8 +69,9 @@ export function DesktopSectionHeader({
   const toggleLabel = t("nav.expandSection", { section: title })
 
   return (
-    <div className="flex min-w-0 items-center gap-2">
+    <div className="flex shrink-0 items-center gap-2">
       <IconButton
+        className="-ml-2 text-muted-foreground"
         aria-expanded={false}
         aria-keyshortcuts={shortcut.aria}
         data-testid="desktop-section-toggle"
@@ -85,8 +87,10 @@ export function DesktopSectionHeader({
         className="flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground"
         data-testid="section-header-breadcrumb"
       >
-        <span>{title}</span>
-        <span aria-hidden="true">›</span>
+        <SectionPageSwitcher item={item} label={title} />
+        <span aria-hidden="true" className="text-muted-foreground/60">
+          /
+        </span>
       </nav>
       {heading}
     </div>

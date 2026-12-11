@@ -61,6 +61,7 @@ vi.mock("@/shared/config", () => ({
   appEnvironment: "production",
   BUY_ME_A_COFFEE_URL: "https://coffee.example",
   DISCORD_INVITE_URL: "https://discord.example",
+  isMobileNavV2Enabled: false,
   isUiKitEnabled: true,
 }))
 vi.mock("@azure/msal-react", () => ({
@@ -138,15 +139,13 @@ function shell(ui: React.ReactNode, path = "/dailies/raids") {
     </MemoryRouter>
   )
 }
-const desktop = (primaryExpanded: boolean) => (
+const desktop = () => (
   <DesktopShell
     activeSection={dailies}
     getEntryPath={(item) => item.path}
     onCreateGoal={vi.fn()}
-    onPrimaryExpandedChange={vi.fn()}
     onSectionExpandedChange={vi.fn()}
     pageDescription="d"
-    primaryExpanded={primaryExpanded}
     quickActions={noQuickActions}
     sectionExpanded
     sectionTitle="Dailies"
@@ -166,26 +165,19 @@ describe.each([
     questLive.current = false
   })
 
-  it("desktop side menu (expanded) marks only Dailies, with text beside the label", () => {
-    shell(desktop(true))
+  it("desktop rail marks only Dailies, with a corner dot on its icon and the accessible text", () => {
+    shell(desktop())
     const nav = screen.getByTestId("primary-nav")
     expect(dots(nav)).toHaveLength(expected)
     expect(within(nav).queryAllByText(TEXT)).toHaveLength(expected)
-    expect(dots(screen.getByTestId("desktop-nav-dailies")).length).toBe(
-      expected
-    )
-    expect(dots(screen.getByTestId("desktop-nav-plan"))).toHaveLength(0)
-  })
-
-  it("desktop collapsed rail keeps a corner dot on the Dailies icon", () => {
-    shell(desktop(false))
     const link = screen.getByTestId("desktop-nav-dailies")
     expect(dots(link)).toHaveLength(expected)
     if (expected > 0) expect(dots(link)[0]).toHaveClass("absolute")
+    expect(dots(screen.getByTestId("desktop-nav-plan"))).toHaveLength(0)
   })
 
   it("desktop section menu marks the HSE child only", () => {
-    shell(desktop(true))
+    shell(desktop())
     const menu = screen.getByTestId("desktop-section-navigation")
     expect(dots(menu)).toHaveLength(expected)
     if (expected > 0) {
@@ -301,7 +293,7 @@ describe.each([
   })
 
   it("marks Dailies when either event runs", () => {
-    shell(desktop(true))
+    shell(desktop())
     expect(dots(screen.getByTestId("desktop-nav-dailies"))).toHaveLength(
       expected.dailies
     )

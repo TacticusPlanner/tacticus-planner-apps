@@ -119,7 +119,7 @@ export function SurvivalLayout() {
           }}
           value={tab ?? "team"}
         >
-          <PageTabsList aria-label={t("tabs.label")}>
+          <PageTabsList pageLevel aria-label={t("tabs.label")}>
             {SURVIVAL_TABS.map((entry) => (
               <PageTabsTrigger
                 data-testid={`survival-tab-${entry}`}

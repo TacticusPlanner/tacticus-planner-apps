@@ -11,6 +11,7 @@ describe("buildWhatIfSummary (REQ-252)", () => {
   it("pairs each row's value before and with the ticks, now and at the end of the run", () => {
     const summary = buildWhatIfSummary({
       battles: 1,
+      tokens: 1,
       base: { runStatus: syncedRunStatus, view: currentRunView() },
       whatIf: {
         runStatus: { ...syncedRunStatus, points: 12_600, currency: 460 },
@@ -39,6 +40,7 @@ describe("buildWhatIfSummary (REQ-252)", () => {
     const loading = { kind: "loading" } as const
     const summary = buildWhatIfSummary({
       battles: 2,
+      tokens: 2,
       base: { runStatus: syncedRunStatus, view: loading },
       whatIf: { runStatus: syncedRunStatus, view: loading },
     })

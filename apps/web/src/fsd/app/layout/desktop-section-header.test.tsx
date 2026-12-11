@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@/test/render"
+import { fireEvent, render, screen, within } from "@/test/render"
 import { MemoryRouter } from "react-router"
 import { describe, expect, it, vi } from "vitest"
 
@@ -35,7 +35,7 @@ describe("DesktopSectionHeader", () => {
 
     const title = screen.getByTestId("section-header-title")
     expect(title).toHaveTextContent("Home")
-    expect(title).not.toHaveTextContent("›")
+    expect(title).not.toHaveTextContent("/")
     expect(screen.queryByRole("link")).not.toBeInTheDocument()
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
@@ -56,7 +56,7 @@ describe("DesktopSectionHeader", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
 
-  it("adds a reopen button and a 'Section >' breadcrumb while the menu is collapsed", () => {
+  it("adds a reopen button and a 'Section /' path while the menu is collapsed", () => {
     const onExpand = vi.fn()
     render(
       <MemoryRouter initialEntries={["/library/machines-of-war"]}>
@@ -71,12 +71,16 @@ describe("DesktopSectionHeader", () => {
 
     const breadcrumb = screen.getByTestId("section-header-breadcrumb")
     expect(breadcrumb).toHaveTextContent("Library")
-    expect(breadcrumb).toHaveTextContent("\u203a")
+    expect(breadcrumb).toHaveTextContent("/")
     expect(screen.getByTestId("section-header-title")).toHaveTextContent(
       "library:collections.machinesOfWar.label"
     )
-    const reopen = screen.getByRole("button")
+    const reopen = screen.getByTestId("desktop-section-toggle")
     expect(reopen).toHaveAttribute("aria-expanded", "false")
+    // The breadcrumb's section name lists the section's pages.
+    expect(
+      within(breadcrumb).getByTestId("section-page-switcher")
+    ).toHaveTextContent("Library")
 
     fireEvent.click(reopen)
     expect(onExpand).toHaveBeenCalledWith(true)

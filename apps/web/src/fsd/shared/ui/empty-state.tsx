@@ -12,6 +12,8 @@ import { hasNode } from "../lib"
  * - `variant="empty"`: nothing exists yet ("No goals yet" + "Create goal").
  * - `variant="no-match"`: the search or filters match nothing; pass "Clear filters" (or "Clear
  *   search" when only the search is set) as the action.
+ * - `size="compact"`: one row (icon, title and sentence), for a secondary section whose emptiness
+ *   is expected, such as a run history before the first run (feedback Dec 10).
  *
  * It is a live region (`role="status"`), so a filter change that empties the list is announced.
  */
@@ -23,8 +25,10 @@ export function EmptyState({
   actions,
   className,
   testId,
+  size = "default",
 }: {
   variant?: "empty" | "no-match"
+  size?: "default" | "compact"
   /** Overrides the variant's icon (an inbox, or a crossed-out magnifier). */
   icon?: LucideIcon
   title?: ReactNode
@@ -35,6 +39,19 @@ export function EmptyState({
   testId?: string
 }) {
   const Icon = icon ?? (variant === "no-match" ? SearchX : Inbox)
+  if (size === "compact") {
+    return (
+      <CompactEmptyState
+        actions={actions}
+        className={className}
+        description={description}
+        icon={Icon}
+        testId={testId}
+        title={title}
+        variant={variant}
+      />
+    )
+  }
   return (
     <div
       className={cn(
@@ -56,6 +73,52 @@ export function EmptyState({
       ) : null}
       {hasNode(actions) ? (
         <div className="flex flex-wrap justify-center gap-2">{actions}</div>
+      ) : null}
+    </div>
+  )
+}
+
+/** `EmptyState`'s one-row form. */
+function CompactEmptyState({
+  variant,
+  icon: Icon,
+  title,
+  description,
+  actions,
+  className,
+  testId,
+}: {
+  variant: "empty" | "no-match"
+  icon: LucideIcon
+  title?: ReactNode
+  description?: ReactNode
+  actions?: ReactNode
+  className?: string
+  testId?: string
+}) {
+  const hasTitle = hasNode(title)
+  const hasDescription = hasNode(description)
+  return (
+    <div
+      className={cn(
+        "flex items-center gap-3 rounded-lg border border-dashed px-4 py-3 text-sm",
+        className
+      )}
+      data-size="compact"
+      data-testid={testId}
+      data-variant={variant}
+      role="status"
+    >
+      <Icon aria-hidden className="size-icon shrink-0 text-muted-foreground" />
+      <p className="min-w-0 flex-1">
+        {hasTitle ? <span className="font-medium">{title}</span> : null}
+        {hasTitle && hasDescription ? " · " : null}
+        {hasDescription ? (
+          <span className="text-muted-foreground">{description}</span>
+        ) : null}
+      </p>
+      {hasNode(actions) ? (
+        <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>
       ) : null}
     </div>
   )

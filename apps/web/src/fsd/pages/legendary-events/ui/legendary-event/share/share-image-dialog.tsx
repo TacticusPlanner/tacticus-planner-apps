@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Copy, Download, Share2 } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Switch } from "@workspace/ui/components/switch"
+import { Spinner } from "@workspace/ui/components/spinner"
 
 import type { LegendaryEvent } from "@/entities/legendary-event"
 import {
@@ -62,6 +63,7 @@ export function ShareImageDialog({
   const {
     setCard,
     busy,
+    pending,
     canShare,
     canCopy,
     share: shareImage,
@@ -132,7 +134,11 @@ export function ShareImageDialog({
             onClick={copy}
             variant="outline"
           >
-            <Copy data-icon="inline-start" />
+            {pending === "copy" ? (
+              <Spinner data-icon="inline-start" />
+            ) : (
+              <Copy data-icon="inline-start" />
+            )}
             {t("share.copy")}
           </Button>
         ) : null}
@@ -141,12 +147,20 @@ export function ShareImageDialog({
           onClick={download}
           variant={canShare ? "outline" : "default"}
         >
-          <Download data-icon="inline-start" />
+          {pending === "download" ? (
+            <Spinner data-icon="inline-start" />
+          ) : (
+            <Download data-icon="inline-start" />
+          )}
           {t("share.download")}
         </Button>
         {canShare ? (
           <Button disabled={busy || nothingShown} onClick={shareImage}>
-            <Share2 data-icon="inline-start" />
+            {pending === "share" ? (
+              <Spinner data-icon="inline-start" />
+            ) : (
+              <Share2 data-icon="inline-start" />
+            )}
             {t("share.share")}
           </Button>
         ) : null}

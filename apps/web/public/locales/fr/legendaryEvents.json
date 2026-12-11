@@ -451,15 +451,18 @@
     "hint": "Cochez les combats et objectifs que vous comptez réussir pour voir ce qu'ils changent.",
     "notSaved": "Non enregistré",
     "reset": "Réinitialiser",
-    "battles_one": "Et si : {{count}} combat (1 jeton)",
-    "battles_other": "Et si : {{count}} combats ({{count}} jetons)",
+    "battles_one": "Et si : {{count}} combat ({{tokens}})",
+    "battles_other": "Et si : {{count}} combats ({{tokens}})",
     "change": "{{from}} → {{to}}",
     "up": "+{{value}}",
     "down": "−{{value}}",
     "cell": "Et si : réussir {{objective}} au combat {{battle}}",
     "dialogHint": "Cochez les combats que vous pensez réussir. Touchez le numéro d'un combat pour le cocher en entier. Rien n'est enregistré.",
-    "sheetBattles_one": "1 combat · 1 jeton",
-    "sheetBattles_other": "{{count}} combats · {{count}} jetons",
+    "sheetBattles_one": "1 combat · {{tokens}}",
+    "sheetBattles_other": "{{count}} combats · {{tokens}}",
+    "tokens_one": "1 jeton",
+    "tokens_other": "{{count}} jetons",
+    "tokensNote": "Jetons : le moins possible de vos équipes couvrant les cases cochées de chaque combat, complétées par des équipes suggérées de votre roster là où aucune ne le fait. Un objectif qu'aucune équipe ne couvre coûte un jeton à lui seul.",
     "sheetEmpty": "Aucun combat coché pour le moment",
     "sheetPoints": "Points {{from}} → {{to}}",
     "details": "Détails",
@@ -535,9 +538,7 @@
     "reserve": "Réserve",
     "members": "Membres",
     "power": {
-      "label": "Puissance de l'équipe",
-      "unavailable": "Données de puissance indisponibles",
-      "noRoster": "Synchronisez votre effectif pour voir la puissance de l'équipe"
+      "unavailable": "Données de puissance indisponibles"
     },
     "depth": {
       "label": "Profondeur",
@@ -640,12 +641,22 @@
         "stretch": "jusqu'à {{stretch}} au mieux",
         "close": "proche du {{battle}}",
         "pointsLeft": "{{points}} pts restants"
+      },
+      "segment": {
+        "battle": "Combat {{battle}}",
+        "cleared": "déjà réussi",
+        "manual": "dans la profondeur que vous avez fixée",
+        "clears": "réussi",
+        "sure": "réussi sans risque",
+        "likely": "probable",
+        "stretch": "au mieux",
+        "close": "proche : une petite amélioration peut suffire",
+        "open": "hors de portée",
+        "unset": "aucune profondeur"
       }
     },
     "editDepth": "Modifier la profondeur",
-    "details": "Détails",
     "objectives": "Objectifs",
-    "objectiveUncovered": "{{objective}} : aucun membre de l’équipe ne le couvre",
     "sort": {
       "title": "Trier",
       "options": {
@@ -670,7 +681,10 @@
       "setByYou": "Fixée par vous",
       "useEstimate": "Utiliser l'estimation ({{depth}})",
       "done": "Terminé"
-    }
+    },
+    "laneCount_one": "{{count}} équipe",
+    "laneCount_other": "{{count}} équipes",
+    "pickLane": "Quelle voie ?"
   },
   "objective": {
     "minHits_one": "Min. {{count}} coup",
@@ -891,7 +905,9 @@
     "noTeams": "Ajoutez une équipe pour voir quelles améliorations rapportent des points",
     "noRows": "Aucune étape suivante seule ne rapporte de points sur cette voie",
     "loading": "Chargement de l'impact des améliorations…",
-    "toggle": "Afficher ou masquer l'impact des améliorations"
+    "toggle": "Afficher ou masquer l'impact des améliorations",
+    "infoLabel": "À propos de l'impact des améliorations",
+    "openTeams": "Aller aux équipes"
   },
   "suggestions": {
     "button": "Suggérer des équipes",
@@ -1002,7 +1018,10 @@
       "tokens_one": "{{count}} jeton",
       "tokens_other": "{{count}} jetons",
       "viewRunPlan_one": "Voir le {{count}} jeton prévu de ce passage",
-      "viewRunPlan_other": "Voir les {{count}} jetons prévus de ce passage"
+      "viewRunPlan_other": "Voir les {{count}} jetons prévus de ce passage",
+      "position": "{{lane}} · jeton {{index}} sur {{count}}",
+      "battleOnly": "Combat {{battle}}",
+      "teamLabel": "Équipe ·"
     },
     "plan": {
       "title": "Plan de jetons",
@@ -1061,7 +1080,11 @@
       "collapseAll": "Tout réduire",
       "tokens_one": "{{count}} jeton",
       "tokens_other": "{{count}} jetons",
-      "openTeam": "Ouvrir l’équipe {{team}}"
+      "openTeam": "Ouvrir l’équipe {{team}}",
+      "info": {
+        "label": "À propos du plan de jetons",
+        "body": "Chaque jeton prévu dans l'ordre où le plan le joue, regroupé par équipe, avec les points, paliers et étapes de récompense qu'il atteint. La barre sous une manche montre ses points par voie ; une marque dorée est une étape de récompense atteinte."
+      }
     },
     "forecast": {
       "title": "Prévision par manche",
@@ -1113,7 +1136,16 @@
       },
       "headerTarget": "À la fin du passage {{run}} : {{step}} atteint · {{points}} points de marge",
       "headerTargetShort": "À la fin du passage {{run}} : il manque {{points}} points pour {{step}}",
-      "withGoalsLead": "Une fois les objectifs atteints :"
+      "withGoalsLead": "Une fois les objectifs atteints :",
+      "info": {
+        "label": "À propos de la prévision des manches",
+        "body": "Chaque manche dépense les jetons du plan dans l'ordre et reporte points, coffres et fragments sur la suivante. Les tuiles montrent où une manche se termine et ce qu'elle ajoute ; la manche en cours, ou la suivante, est encadrée."
+      },
+      "pickRun": "Manche",
+      "gain": "+{{value}}",
+      "tokensPlanned_one": "sur {{total}} jeton prévu",
+      "tokensPlanned_other": "sur {{total}} jetons prévus",
+      "goToTeams": "Aller aux équipes"
     },
     "closeGap": {
       "title": "Combler l'écart : +{{points}} points pour {{step}}",

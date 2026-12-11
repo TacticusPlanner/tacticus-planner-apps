@@ -54,6 +54,7 @@ export function LastRunCard({
         <EmptyState
           description={t("history.noRecords")}
           icon={History}
+          size="compact"
           testId="legendary-event-history-note"
           title={t("history.noRecordsTitle")}
         />

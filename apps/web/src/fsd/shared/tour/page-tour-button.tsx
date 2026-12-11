@@ -2,6 +2,7 @@ import { HelpCircle } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@workspace/ui/components/icon-button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { useTour } from "./tour-provider"
@@ -15,14 +16,32 @@ import { useTour } from "./tour-provider"
 export function PageTourButton({
   className,
   iconOnly = false,
+  tooltip = false,
 }: {
   className?: string
+  /** The phone header's round 40px icon button. */
   iconOnly?: boolean
+  /** The desktop page header's icon button, named by its tooltip. */
+  tooltip?: boolean
 }) {
   const { t } = useTranslation()
   const { hasPageTour, isRunning, startPageTour } = useTour()
 
   if (!hasPageTour) return null
+
+  if (tooltip) {
+    return (
+      <IconButton
+        className={cn("text-muted-foreground", className)}
+        data-testid="page-tour-button"
+        disabled={isRunning}
+        label={t("tour.startPage")}
+        onClick={startPageTour}
+      >
+        <HelpCircle />
+      </IconButton>
+    )
+  }
 
   return (
     <Button

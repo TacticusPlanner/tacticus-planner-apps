@@ -283,6 +283,8 @@
     "home": "Accueil",
     "homeDescription": "Aperçu de votre compte et raccourcis.",
     "createGoal": "Créer un objectif",
+    "newGoal": "Nouvel objectif",
+    "createGoalDescription": "Ajoutez un objectif pour un personnage ou une machine de guerre.",
     "goals": "Plan",
     "goalsDescription": "Suivez votre progression vers vos objectifs.",
     "myGame": "Mon jeu",
@@ -308,11 +310,16 @@
     "search": "Rechercher des pages et des actions",
     "sync": "Synchroniser",
     "syncCooldown": "{{minutes}} min",
+    "barLegendaryEvents": "LE",
+    "barSync": "Synchro",
+    "barDailies": "Quotidien",
     "syncWithTacticus": "Synchroniser avec Tacticus",
     "skipToContent": "Aller au contenu",
     "primaryNavigation": "Navigation principale",
     "sectionNavigation": "Pages de {{section}}",
+    "pagePickerHint": "Choisissez une autre page de {{section}}.",
     "collapseSection": "Masquer le menu {{section}}",
+    "collapseSectionDescription": "Tant que le menu est masqué, le nom de la section avant le titre liste ses pages.",
     "expandSection": "Afficher le menu {{section}}",
     "quickActions": {
       "heading": "Actions rapides",
@@ -352,7 +359,9 @@
       "npcs_one": "{{count}} PNJ",
       "npcs_other": "{{count}} PNJ"
     },
-    "breadcrumb": "Fil d'Ariane"
+    "breadcrumb": "Fil d'Ariane",
+    "tour": "Visite",
+    "tourDescription": "Faites une courte visite de l'application."
   },
   "onslaught": {
     "sector": "Secteur",
@@ -1004,7 +1013,7 @@
       "register": "Enregistrer la guilde",
       "registering": "Enregistrement…",
       "genericError": "Une erreur s'est produite. Veuillez réessayer.",
-      "verificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner. La clé enregistrée n'a pas été modifiée."
+      "verificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner, dans Guilde › Paramètres › Général › Joueurs. La clé enregistrée n'a pas été modifiée."
     },
     "apiKeySteps": {
       "title": "Comment obtenir une clé API de guilde",
@@ -1014,6 +1023,14 @@
       "getKey": "Obtenir une clé sur api.tacticusgame.com"
     },
     "settings": {
+      "confirmWithKey": {
+        "title": "Vous confirmer avec une clé API de guilde",
+        "description": "Vous êtes Chef ou Co-chef dans Tacticus, mais Planner n'a pas encore confirmé votre compte. Une clé API valide de votre guilde vous confirme. Planner vérifie seulement cette clé : la guilde garde sa clé enregistrée.",
+        "label": "Clé API de guilde",
+        "confirm": "Me confirmer",
+        "confirming": "Confirmation…",
+        "rejected": "Un chef a refusé votre revendication, une clé ne peut donc pas vous confirmer. Demandez à un Chef ou Co-chef confirmé de vous confirmer dans Guilde › Paramètres › Général › Joueurs."
+      },
       "apiKey": {
         "title": "Clé API de guilde",
         "description": "Planner utilise cette clé pour synchroniser les membres et les données de raid de votre guilde. Remplacez-la si vous avez régénéré ou révoqué la clé sur api.tacticusgame.com, ou si Planner indique que Tacticus l'a refusée.",
@@ -1024,7 +1041,8 @@
         "replaced": "Clé API de guilde remplacée et guilde synchronisée.",
         "leadersOnly": "Seul le chef ou un co-chef de votre guilde peut remplacer la clé API de guilde.",
         "genericError": "Une erreur s'est produite. Veuillez réessayer.",
-        "verificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner. La clé enregistrée n'a pas été modifiée."
+        "verificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner, dans Guilde › Paramètres › Général › Joueurs. La clé enregistrée n'a pas été modifiée.",
+        "verificationRequiredAsk": "Demandez d'abord à {{names}} de vous confirmer dans Guilde › Paramètres › Général › Joueurs : seul un Chef ou Co-chef confirmé peut remplacer la clé. La clé enregistrée n'a pas été modifiée."
       }
     },
     "summary": {
@@ -1059,7 +1077,7 @@
         "upstreamUnavailable": "Tacticus est indisponible pour le moment, votre rôle n'a donc pas pu être vérifié. Rien n'a été supprimé. Veuillez réessayer plus tard.",
         "concurrency": "La liste des membres de la guilde a changé pendant la vérification. Rien n'a été supprimé. Veuillez réessayer.",
         "rateLimited": "Trop de requêtes vers Tacticus. Rien n'a été supprimé. Patientez un instant et réessayez.",
-        "guildVerificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner. Rien n'a été supprimé."
+        "guildVerificationRequired": "Un Chef ou Co-chef confirmé doit d'abord vous confirmer dans Planner, dans Guilde › Paramètres › Général › Joueurs. Rien n'a été supprimé."
       },
       "leaveHint": "Vous n'êtes plus dans cette guilde ? Annulez et utilisez plutôt Quitter la guilde : la clé API de guilde n'est pas nécessaire."
     },
@@ -1213,9 +1231,14 @@
     },
     "claim": {
       "pending": "Aucun chef n'a encore confirmé votre compte Planner.",
-      "pendingLeader": "Enregistrer une clé API de guilde valide ne vous confirme que tant que la guilde n'a aucun chef confirmé.",
+      "askLeaders": "Demandez à {{names}} de vous confirmer dans Guilde › Paramètres › Général › Joueurs.",
+      "orConfirmWithKey": "Ou confirmez-vous avec une clé API de guilde valide dans Paramètres › Général.",
+      "noConfirmedLeader": "Aucun Chef ni Co-chef n'est encore confirmé dans Planner. Confirmez-vous avec une clé API de guilde valide dans Paramètres › Général.",
+      "openSettings": "Ouvrir les paramètres",
+      "noConfirmedLeaderMember": "Aucun Chef ni Co-chef n'est encore confirmé dans Planner. Le premier est confirmé dès qu'il enregistre une clé API de guilde valide, puis il peut vous confirmer.",
       "pendingMember": "Dès qu'un chef vous attribue votre nom Tacticus, synchroniser vos données de joueur vous confirme automatiquement.",
       "rejected": "Un chef a refusé votre revendication sur ce membre. Contactez un chef s'il s'agit de votre compte.",
+      "rejectedAskLeaders": "Un chef a refusé votre revendication sur ce membre. S'il s'agit de votre compte, demandez à {{names}} de la confirmer dans Guilde › Paramètres › Général › Joueurs.",
       "waiting_one": "{{count}} revendication attend une confirmation.",
       "waiting_other": "{{count}} revendications attendent une confirmation.",
       "review": "Examiner dans les paramètres"
@@ -2000,7 +2023,8 @@
           "label": "Compte pour",
           "hint": "Ses matériaux comptent pour ces objectifs au lieu d'être farmés en plus.",
           "option": "{{type}} → {{target}}",
-          "empty": "Aucun objectif en cours pour cette unité."
+          "empty": "Aucun objectif en cours pour cette unité.",
+          "reachesTo": "Les quantités incluent les améliorations jusqu’à {{target}}, où se termine un objectif pour lequel il compte."
         }
       },
       "previewTitle": "Ressources nécessaires",
@@ -2696,16 +2720,24 @@
         "content": "Utilisez cette barre de navigation pour vous déplacer entre les sections de l'interface, dont Mon jeu et les Événements Légendaires."
       },
       "sidebarFooter": {
-        "title": "Outils de la barre latérale",
-        "content": "Relancez cette visite à tout moment et développez ou réduisez la navigation principale depuis ici."
+        "title": "Visite",
+        "content": "Relancez cette visite à tout moment depuis ici."
       },
       "bottomNavigationGroup": {
         "title": "Votre barre principale",
         "content": "Changez de section, ajoutez un objectif ou synchronisez depuis ici. Ouvrez le menu pour rechercher des pages et des actions rapides, et pour accéder à Mon jeu et aux Événements Légendaires."
       },
+      "bottomNavigationGroupV2": {
+        "title": "Votre barre principale",
+        "content": "Accédez à l'Accueil, aux Événements Légendaires, au Plan ou aux Quotidiennes, ou synchronisez avec Tacticus grâce au bouton central."
+      },
       "mobileHeader": {
         "title": "En-tête de page",
         "content": "Indique où vous êtes. Votre menu de compte — thème, langue et cette visite — se trouve à droite."
+      },
+      "mobileHeaderV2": {
+        "title": "En-tête de page",
+        "content": "Le bouton ☰ ouvre le menu pour rechercher des pages et des actions rapides. Touchez le nom de la page pour passer à une autre page de cette section. Votre menu de compte, avec le thème, la langue et cette visite, se trouve à droite."
       },
       "accountMenu": {
         "title": "Compte et préférences",
@@ -2713,7 +2745,7 @@
       },
       "sectionNavigation": {
         "title": "Pages de la section",
-        "content": "Ce menu liste les pages de la section en cours. Masquez-le avec le bouton de son en-tête et réaffichez-le avec le bouton à côté du titre de la page ; il reste tel que vous l'avez laissé pendant la navigation."
+        "content": "Ce menu liste les pages de la section en cours. Masquez-le avec le bouton de son en-tête et réaffichez-le avec le bouton à côté du titre de la page ; tant qu'il est masqué, le nom de la section à côté du titre liste ses pages. Il reste tel que vous l'avez laissé pendant la navigation."
       },
       "feedback": {
         "title": "Envoyer un commentaire",

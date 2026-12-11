@@ -2,11 +2,14 @@ import { useEffect, useState } from "react"
 import type { ReactNode } from "react"
 import type { TFunction } from "i18next"
 import { useTranslation } from "react-i18next"
+import { ShieldCheck } from "lucide-react"
+import { legendaryEventResourceIcon } from "@workspace/game-catalog"
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { EventUnitChip, LANE_TONE } from "@/entities/legendary-event"
 import type {
   EventUnitChipData,
   LegendaryEvent,
@@ -33,10 +36,10 @@ import { TokenPlanOrderSwitch } from "./mission-order-view"
 import { BattleInfoButton } from "./battle-info"
 import { TokenMarkButtons } from "./token-mark-buttons"
 import { TokenObjectives } from "./token-objectives"
-import { TokenMissionsPopover, TokenTeamPopover } from "./token-popovers"
+import { TokenMissionsPopover } from "./token-popovers"
 import { UpNextTable } from "./up-next-table"
 import { hasNode, numberFormat } from "@/shared/lib"
-import { EmptyState, PageSection } from "@/shared/ui"
+import { EmptyState, EntityIcon, PageSection } from "@/shared/ui"
 
 /** How many rows Up next lists (a row may hold several of one team's tokens). */
 const UP_NEXT_ROWS = 5
@@ -132,6 +135,13 @@ export function NextTokenCard({
     view.kind === "ready" && byMissions && view.next
       ? missionsNextToken(view)
       : null
+  const shownLane =
+    view.kind === "ready" && view.next
+      ? (ordered?.token ?? view.next.token).laneId
+      : null
+  // Where the shown token sits in the run (or the plan): "token 1 of 30".
+  const runLength =
+    view.kind === "ready" ? (view.runEnd ?? view.plan.tokens.length) : 0
 
   return (
     // The heading sits above the card, as every section's does (LE audit 2, X3). While loading,
@@ -159,6 +169,8 @@ export function NextTokenCard({
       <Card
         className={cn(
           "py-4 transition-shadow duration-500",
+          // The token's lane colour along the top (feedback Dec 10, run tab A).
+          shownLane && ["border-t-4", LANE_TONE[shownLane].border],
           changed && "ring-2 ring-primary"
         )}
         data-changed={changed ? "true" : undefined}
@@ -198,6 +210,7 @@ export function NextTokenCard({
                 run={run}
                 chipOf={chipOf}
                 gains={ordered.gains}
+                position={{ index: ordered.index + 1, count: runLength }}
                 reason={t("tokenPlan.nextToken.reasons.missionsOrder")}
                 token={ordered.token}
                 view={view}
@@ -235,6 +248,7 @@ export function NextTokenCard({
                 run={run}
                 chipOf={chipOf}
                 gains={gainsFromProgress(view.missions?.progressed ?? [])}
+                position={{ index: view.next.index + 1, count: runLength }}
                 reason={nextTokenReason(t, view.next)}
                 token={view.next.token}
                 view={view}
@@ -293,10 +307,13 @@ function TokenView({
   run,
   gains,
   chipOf,
+  position,
 }: {
   event: Pick<LegendaryEvent, "alpha" | "beta" | "gamma">
   view: ReadyView
   token: PlannedToken
+  /** The token's place in the run's plan (1-based) and the run's planned tokens. */
+  position: { index: number; count: number }
   /** Why this token is next. */
   reason: string
   isMobile: boolean
@@ -336,22 +353,50 @@ function TokenView({
       data-team={token.teamId}
       data-testid="next-token-view"
     >
-      <div className="flex min-w-0 flex-col gap-2.5 md:flex-1">
-        {/* The battle to play is the token's title, with its points beside it (REQ-176). */}
-        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 text-xl font-semibold">
-          <h3 className="min-w-0" data-testid="next-token-battle">
-            <BattleInfoButton
-              battleIndex={token.battleIndex}
-              className="font-semibold"
-              laneId={token.laneId}
+      <div className="flex min-w-0 flex-col gap-3 md:flex-1">
+        {/* The battle to play is the token's title, with its points beside it (REQ-176); the
+            lane and the token's place in the run above it in the lane's colour (feedback Dec 10,
+            run tab A). */}
+        <div className="flex min-w-0 items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-col">
+            <span
+              className={cn(
+                "text-sm font-medium",
+                LANE_TONE[token.laneId].text
+              )}
+              data-testid="next-token-position"
             >
-              {t("tokenPlan.nextToken.battle", { lane, battle })}
-            </BattleInfoButton>
-          </h3>
+              {position.count > 0 && position.index <= position.count
+                ? t("tokenPlan.nextToken.position", {
+                    lane,
+                    index: position.index,
+                    count: position.count,
+                  })
+                : lane}
+            </span>
+            <h3
+              className="min-w-0 text-2xl font-semibold"
+              data-testid="next-token-battle"
+            >
+              <BattleInfoButton
+                battleIndex={token.battleIndex}
+                className="font-semibold"
+                laneId={token.laneId}
+              >
+                {t("tokenPlan.nextToken.battleOnly", { battle })}
+              </BattleInfoButton>
+            </h3>
+          </div>
           <span
-            className="text-primary tabular-nums"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary/15 px-3 py-1 text-xl font-semibold text-primary tabular-nums"
             data-testid="next-token-points"
           >
+            <EntityIcon
+              alt=""
+              className="shrink-0"
+              size="icon-md"
+              src={legendaryEventResourceIcon("points")}
+            />
             {t("tokenPlan.nextToken.points", {
               points: number.format(token.points),
             })}
@@ -362,54 +407,80 @@ function TokenView({
           lane={event[token.laneId]}
           large
         />
-        <div className="flex min-w-0 items-center gap-2">
-          <TokenTeamPopover
-            depth={teamDepth}
-            members={members.map((unitId) => chipOf(unitId))}
-            size="sm"
-            teamName={token.teamName}
-            testId="next-token-team-details"
-          />
-          <span
-            className="min-w-0 flex-1 text-base font-medium pointer-fine:text-sm"
-            data-testid="next-token-team"
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <span
+              className="min-w-0 flex-1 text-sm text-muted-foreground"
+              data-testid="next-token-team"
+            >
+              {t("tokenPlan.nextToken.teamLabel")}{" "}
+              <span className="font-semibold text-foreground">
+                {token.teamName}
+              </span>
+            </span>
+            <TokenMissionsPopover
+              gains={gains}
+              testId="next-token-progresses"
+            />
+          </div>
+          {/* The team as the board's tiles, five across, following the unit tile settings. */}
+          <ul
+            className="grid min-w-0 grid-cols-5 gap-1 md:grid-cols-[repeat(5,minmax(0,7rem))]"
+            data-testid="next-token-team-details"
           >
-            {token.teamName}
-          </span>
-          <TokenMissionsPopover gains={gains} testId="next-token-progresses" />
+            {members.map((unitId) => (
+              <li className="flex min-w-0 flex-col" key={unitId}>
+                <EventUnitChip card focusable unit={chipOf(unitId)} />
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
-          {band ? (
-            <span
-              className={cn(
-                "font-medium",
-                band === "sure"
-                  ? "text-success-foreground"
-                  : "text-(--season-fit-caution)"
-              )}
-              data-band={band}
-              data-testid="next-token-clear-band"
-            >
-              {band === "sure"
-                ? t("tokenPlan.nextToken.clear.sure")
-                : teamDepth && (teamDepth.sureDepth ?? 0) > 0
-                  ? t("tokenPlan.nextToken.clear.likelySure", {
-                      sure: teamDepth.sureDepth,
-                    })
-                  : t("tokenPlan.nextToken.clear.likely")}
-            </span>
-          ) : null}
-          {token.maybe ? (
-            <span
+        <div className="flex min-w-0 items-start gap-1.5 text-sm">
+          <ShieldCheck
+            aria-hidden="true"
+            className={cn(
+              "mt-0.5 size-icon shrink-0",
+              band === "sure"
+                ? "text-success-foreground"
+                : "text-muted-foreground"
+            )}
+          />
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+            {band ? (
+              <span
+                className={cn(
+                  "font-medium",
+                  band === "sure"
+                    ? "text-success-foreground"
+                    : "text-(--season-fit-caution)"
+                )}
+                data-band={band}
+                data-testid="next-token-clear-band"
+              >
+                {band === "sure"
+                  ? t("tokenPlan.nextToken.clear.sure")
+                  : teamDepth && (teamDepth.sureDepth ?? 0) > 0
+                    ? t("tokenPlan.nextToken.clear.likelySure", {
+                        sure: teamDepth.sureDepth,
+                      })
+                    : t("tokenPlan.nextToken.clear.likely")}
+              </span>
+            ) : null}
+            {token.maybe ? (
+              <span
+                className="text-muted-foreground"
+                data-testid="next-token-maybe"
+              >
+                {t("tokenPlan.nextToken.maybe")}
+              </span>
+            ) : null}
+            <p
               className="text-muted-foreground"
-              data-testid="next-token-maybe"
+              data-testid="next-token-reason"
             >
-              {t("tokenPlan.nextToken.maybe")}
-            </span>
-          ) : null}
-          <p className="text-muted-foreground" data-testid="next-token-reason">
-            {reasonLine}
-          </p>
+              {reasonLine}
+            </p>
+          </div>
         </div>
       </div>
       {canMark ? (

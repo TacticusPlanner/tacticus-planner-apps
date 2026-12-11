@@ -85,15 +85,10 @@ function identityEntryPath(item: NavItem) {
 function DesktopShell(
   props: Omit<
     ComponentProps<typeof ControlledDesktopShell>,
-    | "primaryExpanded"
-    | "onPrimaryExpandedChange"
-    | "sectionExpanded"
-    | "onSectionExpandedChange"
-    | "quickActions"
+    "sectionExpanded" | "onSectionExpandedChange" | "quickActions"
   > &
     Partial<Pick<ComponentProps<typeof ControlledDesktopShell>, "quickActions">>
 ) {
-  const [primaryExpanded, setPrimaryExpanded] = useState(false)
   const [sectionExpanded, setSectionExpanded] = useState(true)
 
   return (
@@ -101,12 +96,15 @@ function DesktopShell(
       isAuthenticated
       quickActions={noQuickActions}
       {...props}
-      onPrimaryExpandedChange={setPrimaryExpanded}
       onSectionExpandedChange={setSectionExpanded}
-      primaryExpanded={primaryExpanded}
       sectionExpanded={sectionExpanded}
     />
   )
+}
+
+function LocationProbe() {
+  const { pathname } = useLocation()
+  return <span data-testid="location">{pathname}</span>
 }
 
 const homeItem = navItems.find((item) => item.path === "/home")!
@@ -132,7 +130,7 @@ function EntryPathHarness() {
 }
 
 describe("DesktopShell", () => {
-  it("has a single sidebar trigger, living inside the collapsible sidebar itself", () => {
+  it("draws a fixed-width rail with no collapse control", () => {
     render(
       <MemoryRouter>
         <TooltipProvider>
@@ -148,23 +146,48 @@ describe("DesktopShell", () => {
       </MemoryRouter>
     )
 
-    // The sidebar collapses to an icon rail rather than going off-canvas (see sidebar.tsx's "icon"
-    // mode), so it stays reachable while collapsed: only one trigger is needed, and it lives in
-    // the sidebar itself rather than being duplicated in the persistent content header.
-    const sidebar = document.querySelector('[data-slot="sidebar"]')
-    expect(sidebar).not.toBeNull()
-    const sidebarTrigger = sidebar?.querySelector(
-      '[data-slot="sidebar-trigger"]'
-    )
-    expect(sidebarTrigger).not.toBeNull()
-
-    const inset = document.querySelector('[data-slot="sidebar-inset"]')
-    expect(inset).not.toBeNull()
-    expect(inset?.querySelector('[data-slot="sidebar-trigger"]')).toBeNull()
-
+    const rail = screen.getByTestId("desktop-rail")
+    expect(rail).toHaveClass("w-22")
+    expect(rail.querySelector("[aria-expanded]")).toBeNull()
+    expect(document.querySelector('[data-slot="sidebar-trigger"]')).toBeNull()
     expect(
-      screen.getAllByRole("button", { name: "Toggle Sidebar" })
-    ).toHaveLength(1)
+      screen.queryByRole("button", { name: "Toggle Sidebar" })
+    ).not.toBeInTheDocument()
+  })
+
+  it("labels every rail entry under its icon", () => {
+    render(
+      <MemoryRouter>
+        <TooltipProvider>
+          <DesktopShell
+            visibleItems={navItems}
+            activeSection={homeItem}
+            pageDescription="Home description"
+            sectionTitle="Home"
+            onCreateGoal={vi.fn()}
+            getEntryPath={identityEntryPath}
+          />
+        </TooltipProvider>
+      </MemoryRouter>
+    )
+
+    for (const testId of [
+      "tour-button",
+      "desktop-create-goal-button",
+      "desktop-nav-home",
+      "desktop-nav-library",
+    ]) {
+      const entry = screen.getByTestId(testId)
+      const label = entry.querySelector('[data-slot="nav-rail-label"]')
+      expect(label).not.toBeNull()
+      expect(label?.textContent).not.toBe("")
+      expect(
+        entry.querySelector('[data-slot="nav-rail-indicator"]')
+      ).not.toBeNull()
+    }
+    expect(screen.getByTestId("desktop-nav-library")).toHaveTextContent(
+      "library:section.label"
+    )
   })
 
   it("renders the page description beneath the page title in the header", () => {
@@ -212,7 +235,7 @@ describe("DesktopShell", () => {
     expect(screen.getAllByTestId("userjot-feedback-button")).toHaveLength(1)
   })
 
-  it("puts the rail toggle first and the tour button second at the top of the rail, above Create Goal", () => {
+  it("puts the tour button first at the top of the rail, above Create Goal", () => {
     render(
       <MemoryRouter>
         <TooltipProvider>
@@ -228,20 +251,10 @@ describe("DesktopShell", () => {
       </MemoryRouter>
     )
 
+    const rail = screen.getByTestId("desktop-rail")
     const tools = screen.getByTestId("desktop-sidebar-tools")
-    // Stacked rows: the toggle never shares a row with the tour button.
-    expect(tools).toHaveClass("flex-col")
-    // The toggle is a full-width row whose state is announced and whose icon flips.
-    const toggle = tools.firstElementChild as HTMLElement
-    expect(toggle).toHaveClass("w-full")
-    expect(toggle).toHaveAttribute("aria-expanded", "false")
-    fireEvent.click(toggle)
-    expect(toggle).toHaveAttribute("aria-expanded", "true")
+    expect(rail.firstElementChild).toBe(tools)
     expect(tools.firstElementChild).toHaveAttribute(
-      "data-slot",
-      "sidebar-trigger"
-    )
-    expect(tools.firstElementChild?.nextElementSibling).toHaveAttribute(
       "data-testid",
       "tour-button"
     )
@@ -309,7 +322,7 @@ describe("DesktopShell", () => {
     expect(screen.getByText("Machines of War description")).toBeInTheDocument()
   })
 
-  it("shows the 'Section >' breadcrumb and reopen button in the page header while the menu is collapsed", () => {
+  it("shows the 'Section /' path and reopen button in the page header while the menu is collapsed", () => {
     render(
       <MemoryRouter initialEntries={["/library/machines-of-war"]}>
         <TooltipProvider>
@@ -329,7 +342,7 @@ describe("DesktopShell", () => {
 
     const breadcrumb = screen.getByTestId("section-header-breadcrumb")
     expect(breadcrumb).toHaveTextContent("Lookup")
-    expect(breadcrumb).toHaveTextContent("\u203a")
+    expect(breadcrumb).toHaveTextContent("/")
     expect(screen.getByTestId("section-header-title")).toHaveTextContent(
       "library:collections.machinesOfWar.label"
     )
@@ -338,6 +351,48 @@ describe("DesktopShell", () => {
     expect(
       within(screen.getByRole("banner")).getByTestId("desktop-section-toggle")
     ).toHaveAttribute("aria-expanded", "false")
+  })
+
+  it("lists the section's pages from the breadcrumb's section name while the menu is collapsed", async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={["/library/machines-of-war"]}>
+        <TooltipProvider>
+          <DesktopShell
+            visibleItems={navItems}
+            activeSection={lookupItem}
+            pageDescription="Machines of War description"
+            sectionTitle="Lookup"
+            onCreateGoal={vi.fn()}
+            getEntryPath={identityEntryPath}
+          />
+          <LocationProbe />
+        </TooltipProvider>
+      </MemoryRouter>
+    )
+
+    expect(screen.queryByTestId("section-page-switcher")).toBeNull()
+    fireEvent.click(screen.getByTestId("desktop-section-toggle"))
+
+    const switcher = screen.getByTestId("section-page-switcher")
+    expect(switcher).toHaveTextContent("Lookup")
+    await user.click(switcher)
+
+    const menu = await screen.findByRole("menu")
+    const items = within(menu).getAllByRole("menuitem")
+    expect(items).toHaveLength(lookupItem.children?.length ?? 0)
+    const current = within(menu).getByTestId(
+      "section-page-/library/machines-of-war"
+    )
+    expect(current).toHaveAttribute("aria-current", "page")
+
+    await user.click(within(menu).getByTestId("section-page-/library/npcs"))
+    expect(screen.getByTestId("location")).toHaveTextContent("/library/npcs")
+    // Switching pages leaves the menu collapsed.
+    expect(screen.getByTestId("desktop-section-toggle")).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    )
   })
 
   it("lists the Plan section children with an icon each and no count badge", () => {
@@ -540,10 +595,8 @@ describe("DesktopShell", () => {
     )
 
     const collapse = screen.getByTestId("desktop-section-toggle")
-    // The shortcut hint is visible (not just a title) and hidden from assistive tech.
-    const hint = within(collapse).getByTestId("section-shortcut-hint")
-    expect(hint).toHaveTextContent(/^(Ctrl\+B|⌘B)$/)
-    expect(hint).toHaveAttribute("aria-hidden", "true")
+    // The key hint moved into the tooltip, so the row keeps its room for the section name.
+    expect(within(collapse).queryByTestId("section-shortcut-hint")).toBeNull()
     expect(collapse).toHaveAttribute("aria-keyshortcuts")
     expect(collapse).toHaveAttribute("aria-expanded", "true")
     expect(collapse).toHaveAttribute("aria-controls")
@@ -563,15 +616,7 @@ describe("DesktopShell", () => {
       "motion-reduce:transition-none"
     )
     const reopen = screen.getByTestId("desktop-section-toggle")
-    // No visible hint in the collapsed view (title and aria-keyshortcuts only).
-    expect(within(reopen).queryByTestId("section-shortcut-hint")).toBeNull()
     expect(reopen).toHaveAttribute("aria-keyshortcuts")
-    // The main rail toggle has no shortcut hint.
-    expect(
-      screen
-        .getByRole("button", { name: "Toggle Sidebar" })
-        .querySelector('[data-testid="section-shortcut-hint"]')
-    ).toBeNull()
     expect(reopen).toHaveAttribute("aria-expanded", "false")
     expect(reopen).toHaveFocus()
 
@@ -587,6 +632,54 @@ describe("DesktopShell", () => {
     expect(screen.getByTestId("desktop-section-column")).not.toHaveAttribute(
       "inert"
     )
+  })
+
+  it("names and explains the collapse row in its tooltip, with the key hint", async () => {
+    render(
+      <MemoryRouter initialEntries={["/library/characters"]}>
+        <TooltipProvider delayDuration={0}>
+          <DesktopShell
+            visibleItems={navItems}
+            activeSection={lookupItem}
+            pageDescription="Lookup description"
+            sectionTitle="Lookup"
+            onCreateGoal={vi.fn()}
+            getEntryPath={identityEntryPath}
+          />
+        </TooltipProvider>
+      </MemoryRouter>
+    )
+
+    await userEvent.hover(screen.getByTestId("desktop-section-toggle"))
+    const toggleTip = await screen.findByRole("tooltip")
+    expect(toggleTip).toHaveTextContent("nav.collapseSection")
+    expect(toggleTip).toHaveTextContent("nav.collapseSectionDescription")
+    expect(toggleTip).toHaveTextContent(/Ctrl\+B|⌘B/)
+  })
+
+  it("names and explains each child page in its tooltip", async () => {
+    render(
+      <MemoryRouter initialEntries={["/library/characters"]}>
+        <TooltipProvider delayDuration={0}>
+          <DesktopShell
+            visibleItems={navItems}
+            activeSection={lookupItem}
+            pageDescription="Lookup description"
+            sectionTitle="Lookup"
+            onCreateGoal={vi.fn()}
+            getEntryPath={identityEntryPath}
+          />
+        </TooltipProvider>
+      </MemoryRouter>
+    )
+
+    const npcs = within(
+      screen.getByTestId("desktop-section-navigation")
+    ).getByRole("link", { name: /library:collections\.npcs\.label/ })
+    await userEvent.hover(npcs)
+    const tip = await screen.findByRole("tooltip")
+    expect(tip).toHaveTextContent("library:collections.npcs.description")
+    expect(tip).toHaveTextContent("library:collections.npcs.label")
   })
 
   it("Ctrl+B toggles the section menu, never the main rail, even from a focused input", () => {
@@ -605,19 +698,16 @@ describe("DesktopShell", () => {
         </TooltipProvider>
       </MemoryRouter>
     )
-    const rail = () => document.querySelector('[data-slot="sidebar"]')
     const input = screen.getByTestId("outside-input")
     input.focus()
 
     expect(fireEvent.keyDown(input, { ctrlKey: true, key: "b" })).toBe(false)
     expect(screen.queryByTestId("desktop-section-navigation")).toBeNull()
-    expect(rail()).toHaveAttribute("data-state", "collapsed")
     // Focus was outside the panel, so it is left where it was.
     expect(input).toHaveFocus()
 
     fireEvent.keyDown(input, { metaKey: true, key: "b" })
     expect(screen.getByTestId("desktop-section-navigation")).toBeInTheDocument()
-    expect(rail()).toHaveAttribute("data-state", "collapsed")
 
     // Key repeat is ignored.
     fireEvent.keyDown(input, { ctrlKey: true, key: "b", repeat: true })
@@ -671,52 +761,9 @@ describe("DesktopShell", () => {
     )
 
     expect(fireEvent.keyDown(window, { ctrlKey: true, key: "b" })).toBe(true)
-    expect(document.querySelector('[data-slot="sidebar"]')).toHaveAttribute(
-      "data-state",
-      "collapsed"
-    )
   })
 
-  it("controls the main rail and the section menu independently", () => {
-    render(
-      <MemoryRouter initialEntries={["/library/characters"]}>
-        <TooltipProvider>
-          <DesktopShell
-            visibleItems={navItems}
-            activeSection={lookupItem}
-            pageDescription="Lookup description"
-            sectionTitle="Lookup"
-            onCreateGoal={vi.fn()}
-            getEntryPath={identityEntryPath}
-          />
-        </TooltipProvider>
-      </MemoryRouter>
-    )
-
-    const rail = () => document.querySelector('[data-slot="sidebar"]')
-    // Defaults: compact main rail, expanded section menu.
-    expect(rail()).toHaveAttribute("data-state", "collapsed")
-    expect(screen.getByTestId("desktop-section-toggle")).toHaveAttribute(
-      "aria-expanded",
-      "true"
-    )
-
-    fireEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }))
-    expect(rail()).toHaveAttribute("data-state", "expanded")
-    expect(screen.getByTestId("desktop-section-toggle")).toHaveAttribute(
-      "aria-expanded",
-      "true"
-    )
-
-    fireEvent.click(screen.getByTestId("desktop-section-toggle"))
-    expect(rail()).toHaveAttribute("data-state", "expanded")
-    expect(screen.getByTestId("desktop-section-toggle")).toHaveAttribute(
-      "aria-expanded",
-      "false"
-    )
-  })
-
-  it("shows a rail entry's label and description while compact, and only the description while expanded", async () => {
+  it("names and explains a rail entry in its tooltip", async () => {
     render(
       <MemoryRouter initialEntries={["/library/characters"]}>
         <TooltipProvider delayDuration={0}>
@@ -734,42 +781,12 @@ describe("DesktopShell", () => {
     const home = screen.getByTestId("desktop-nav-home")
 
     await userEvent.hover(home)
-    const compactTip = await screen.findByRole("tooltip")
-    expect(compactTip).toHaveTextContent("nav.home")
-    expect(compactTip).toHaveTextContent("nav.homeDescription")
-    await userEvent.unhover(home)
-
-    fireEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }))
-    await userEvent.hover(home)
-    const expandedTip = await screen.findByRole("tooltip")
-    expect(expandedTip).toHaveTextContent(/^nav\.homeDescription$/)
+    const tip = await screen.findByRole("tooltip")
+    expect(tip).toHaveTextContent("nav.home")
+    expect(tip).toHaveTextContent("nav.homeDescription")
   })
 
-  it("starts compact even when an old sidebar cookie says expanded", () => {
-    document.cookie = "sidebar_state=true; path=/"
-    render(
-      <MemoryRouter>
-        <TooltipProvider>
-          <DesktopShell
-            visibleItems={navItems}
-            activeSection={homeItem}
-            pageDescription="Home"
-            sectionTitle="Home"
-            onCreateGoal={vi.fn()}
-            getEntryPath={identityEntryPath}
-          />
-        </TooltipProvider>
-      </MemoryRouter>
-    )
-    document.cookie = "sidebar_state=; path=/; max-age=0"
-
-    expect(document.querySelector('[data-slot="sidebar"]')).toHaveAttribute(
-      "data-state",
-      "collapsed"
-    )
-  })
-
-  it("keeps both menu choices through sibling, cross-section, and childless navigation", () => {
+  it("keeps the section menu choice through sibling, cross-section, and childless navigation", () => {
     function NavigatingShell() {
       const { pathname } = useLocation()
       const { activeItem } = resolveActiveNavigation(navItems, pathname)
@@ -799,28 +816,20 @@ describe("DesktopShell", () => {
       </MemoryRouter>
     )
 
-    fireEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }))
     fireEvent.click(screen.getByTestId("desktop-section-toggle"))
 
-    const railExpanded = () =>
-      document
-        .querySelector('[data-slot="sidebar"]')
-        ?.getAttribute("data-state")
     const sectionExpanded = () =>
       screen
         .queryByTestId("desktop-section-toggle")
         ?.getAttribute("aria-expanded")
 
     fireEvent.click(screen.getByText("npcs")) // sibling
-    expect(railExpanded()).toBe("expanded")
     expect(sectionExpanded()).toBe("false")
 
     fireEvent.click(screen.getByText("dailies")) // cross-section
-    expect(railExpanded()).toBe("expanded")
     expect(sectionExpanded()).toBe("false")
 
     fireEvent.click(screen.getByText("home")) // childless: no column, choice kept
-    expect(railExpanded()).toBe("expanded")
     expect(sectionExpanded()).toBeUndefined()
 
     fireEvent.click(screen.getByText("dailies"))
@@ -852,9 +861,7 @@ describe("DesktopShell", () => {
     expect(screen.getAllByTestId("auth-account")).toHaveLength(1)
     expect(screen.getAllByTestId("app-header-logo")).toHaveLength(1)
 
-    const sidebar = document.querySelector(
-      '[data-slot="sidebar"]'
-    ) as HTMLElement
+    const sidebar = screen.getByTestId("desktop-rail")
     expect(
       within(sidebar).getByTestId("desktop-create-goal-button")
     ).toBeInTheDocument()
@@ -1047,7 +1054,7 @@ describe("DesktopShell", () => {
     await vi.waitFor(() => expect(launcher).toHaveFocus())
   })
 
-  it("triggers Create Goal with Ctrl/Cmd+G and shows the shortcut hint", () => {
+  it("triggers Create Goal with Ctrl/Cmd+G and announces the shortcut", () => {
     const onCreateGoal = vi.fn()
     render(
       <MemoryRouter>
@@ -1064,11 +1071,10 @@ describe("DesktopShell", () => {
       </MemoryRouter>
     )
 
-    // The rail starts compact, which hides the inline hint.
-    fireEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }))
-
-    expect(screen.getByTestId("desktop-create-goal-button")).toHaveTextContent(
-      "Ctrl+G"
+    // The key hint is in the tooltip; the button announces it.
+    expect(screen.getByTestId("desktop-create-goal-button")).toHaveAttribute(
+      "aria-keyshortcuts",
+      "Control+G"
     )
 
     fireEvent.keyDown(window, { key: "g", ctrlKey: true })

@@ -593,6 +593,29 @@ type NavigationSearchDismissedEvent = {
   viewMode: ViewMode
 }
 
+/** What a phone navigation tap opened: a bottom bar slot, the Menu, or the header's page picker. */
+export type MobileNavTarget =
+  | "home"
+  | "plan"
+  | "dailies"
+  | "legendaryEvents"
+  | "library"
+  | "myGame"
+  | "createGoal"
+  | "sync"
+  | "signUp"
+  | "menu"
+  | "pagePicker"
+
+/** A phone bottom bar slot, the Menu button or the header's page picker was tapped. `navVersion`
+ *  says which phone navigation drew it: "v1" (today's bar) or "v2" (the page picker header and
+ *  five-slot bar behind VITE_MOBILE_NAV_V2). */
+type MobileNavTappedEvent = {
+  type: "mobile_nav_tapped"
+  target: MobileNavTarget
+  navVersion: "v1" | "v2"
+}
+
 /** An error nothing else handled (spec: client-error-reporting), sent as PostHog's `$exception` so
  *  it lands in Error Tracking. Message and stack have URL query strings removed; the route is
  *  reported as its nav section, never the URL. */
@@ -693,6 +716,7 @@ export type AnalyticsEvent =
   | DailyRaidsGroupingChangedEvent
   | DailyRaidsSortChangedEvent
   | NavigationSearchOpenedEvent
+  | MobileNavTappedEvent
   | NavigationSearchItemSelectedEvent
   | NavigationSearchDismissedEvent
   | AuthStepEvent

@@ -61,6 +61,7 @@ export {
 export {
   describeRankTargetKey,
   goalRankTargetKey,
+  rankTargetKey,
   rankTargetKeyLabel,
   rankTargetSlots,
 } from "./model/rank-target-key"
@@ -84,6 +85,7 @@ export type {
   GoalTargetEdit,
   ProgressionTarget,
   ProjectMembership,
+  RankTarget,
   UpgradeRange,
   UpgradeTarget,
   AcquisitionSource,

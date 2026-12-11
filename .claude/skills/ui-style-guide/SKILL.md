@@ -446,8 +446,9 @@ stay full screen.
 | Wide (1024px)  | `wide`   | Tables, side-by-side panels, browsing (the default) |
 
 Right sheets are `sm:max-w-md`. Popovers are `w-72` (the `PopoverContent`
-default), or `w-80` for a unit or enemy card, and never wider than
-`calc(100vw-2rem)`. Keep the default radius and padding; a popover heading is
+default), `w-80` for a unit or enemy card, or `w-120` for a battle map or
+chart that needs room to read (`DetailsOverlay size="chart"`), and never wider
+than `calc(100vw-2rem)`. Keep the default radius and padding; a popover heading is
 `PopoverTitle` (`text-sm font-medium`).
 
 **Touch and focus.** Footer buttons and the close button follow rule 5 (48px hit

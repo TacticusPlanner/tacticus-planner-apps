@@ -283,6 +283,8 @@
     "home": "Startseite",
     "homeDescription": "Kontoübersicht und Schnellzugriffe.",
     "createGoal": "Ziel erstellen",
+    "newGoal": "Neues Ziel",
+    "createGoalDescription": "Lege ein Ziel für einen Charakter oder eine Kriegsmaschine an.",
     "goals": "Plan",
     "goalsDescription": "Verfolge deinen Fortschritt zu deinen Zielen.",
     "myGame": "Mein Spiel",
@@ -308,11 +310,16 @@
     "search": "Seiten und Aktionen durchsuchen",
     "sync": "Sync",
     "syncCooldown": "{{minutes}} Min.",
+    "barLegendaryEvents": "LE",
+    "barSync": "Sync",
+    "barDailies": "Tägliches",
     "syncWithTacticus": "Mit Tacticus synchronisieren",
     "skipToContent": "Zum Inhalt springen",
     "primaryNavigation": "Hauptnavigation",
     "sectionNavigation": "Seiten von {{section}}",
+    "pagePickerHint": "Wähle eine andere Seite in {{section}}.",
     "collapseSection": "Menü „{{section}}“ ausblenden",
+    "collapseSectionDescription": "Solange das Menü ausgeblendet ist, listet der Bereichsname vor dem Seitentitel seine Seiten.",
     "expandSection": "Menü „{{section}}“ einblenden",
     "quickActions": {
       "heading": "Schnellaktionen",
@@ -352,7 +359,9 @@
       "npcs_one": "{{count}} NPC",
       "npcs_other": "{{count}} NPCs"
     },
-    "breadcrumb": "Seitenpfad"
+    "breadcrumb": "Seitenpfad",
+    "tour": "Tour",
+    "tourDescription": "Mach eine kurze Tour durch die App."
   },
   "onslaught": {
     "sector": "Sektor",
@@ -1004,7 +1013,7 @@
       "register": "Gilde registrieren",
       "registering": "Wird registriert…",
       "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
-      "verificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen. Der gespeicherte Schlüssel wurde nicht geändert."
+      "verificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen, unter Gilde › Einstellungen › Allgemein › Spieler. Der gespeicherte Schlüssel wurde nicht geändert."
     },
     "apiKeySteps": {
       "title": "So bekommst du einen Gilden-API-Schlüssel",
@@ -1014,6 +1023,14 @@
       "getKey": "Schlüssel auf api.tacticusgame.com holen"
     },
     "settings": {
+      "confirmWithKey": {
+        "title": "Mit einem Gilden-API-Schlüssel bestätigen",
+        "description": "Du bist in Tacticus Anführer oder Co-Anführer, aber Planner hat dein Konto noch nicht bestätigt. Ein funktionierender Gilden-API-Schlüssel deiner Gilde bestätigt dich. Planner prüft diesen Schlüssel nur: Die Gilde behält ihren gespeicherten Schlüssel.",
+        "label": "Gilden-API-Schlüssel",
+        "confirm": "Mich bestätigen",
+        "confirming": "Wird bestätigt…",
+        "rejected": "Ein Anführer hat deinen Anspruch abgelehnt, daher kann dich ein Schlüssel nicht bestätigen. Bitte einen bestätigten Anführer oder Co-Anführer, dich unter Gilde › Einstellungen › Allgemein › Spieler zu bestätigen."
+      },
       "apiKey": {
         "title": "Gilden-API-Schlüssel",
         "description": "Planner nutzt diesen Schlüssel, um die Mitglieder und Raid-Daten deiner Gilde zu synchronisieren. Ersetze ihn, wenn du den Schlüssel auf api.tacticusgame.com neu erstellt oder widerrufen hast oder Planner meldet, dass Tacticus ihn abgelehnt hat.",
@@ -1024,7 +1041,8 @@
         "replaced": "Gilden-API-Schlüssel ersetzt und Gilde synchronisiert.",
         "leadersOnly": "Nur der Anführer oder ein Ko-Anführer deiner Gilde kann den Gilden-API-Schlüssel ersetzen.",
         "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
-        "verificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen. Der gespeicherte Schlüssel wurde nicht geändert."
+        "verificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen, unter Gilde › Einstellungen › Allgemein › Spieler. Der gespeicherte Schlüssel wurde nicht geändert.",
+        "verificationRequiredAsk": "Bitte zuerst {{names}}, dich unter Gilde › Einstellungen › Allgemein › Spieler zu bestätigen: Nur ein bestätigter Anführer oder Co-Anführer kann den Schlüssel ersetzen. Der gespeicherte Schlüssel wurde nicht geändert."
       }
     },
     "summary": {
@@ -1059,7 +1077,7 @@
         "upstreamUnavailable": "Tacticus ist gerade nicht erreichbar, daher konnte deine Rolle nicht geprüft werden. Es wurde nichts gelöscht. Bitte versuche es später erneut.",
         "concurrency": "Die Mitgliederliste der Gilde hat sich während der Prüfung geändert. Es wurde nichts gelöscht. Bitte versuche es erneut.",
         "rateLimited": "Zu viele Anfragen an Tacticus. Es wurde nichts gelöscht. Bitte warte einen Moment und versuche es erneut.",
-        "guildVerificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen. Es wurde nichts gelöscht."
+        "guildVerificationRequired": "Ein bestätigter Anführer oder Co-Anführer muss dich zuerst in Planner bestätigen, unter Gilde › Einstellungen › Allgemein › Spieler. Es wurde nichts gelöscht."
       },
       "leaveHint": "Nicht mehr in dieser Gilde? Brich ab und nutze stattdessen „Gilde verlassen“: Dafür ist kein Gilden-API-Schlüssel nötig."
     },
@@ -1213,9 +1231,14 @@
     },
     "claim": {
       "pending": "Ein Anführer hat dein Planner-Konto noch nicht bestätigt.",
-      "pendingLeader": "Das Speichern eines funktionierenden Gilden-API-Schlüssels bestätigt dich nur, solange die Gilde keinen bestätigten Anführer hat.",
+      "askLeaders": "Bitte {{names}}, dich unter Gilde › Einstellungen › Allgemein › Spieler zu bestätigen.",
+      "orConfirmWithKey": "Oder bestätige dich mit einem funktionierenden Gilden-API-Schlüssel unter Einstellungen › Allgemein.",
+      "noConfirmedLeader": "Noch kein Anführer oder Co-Anführer ist in Planner bestätigt. Bestätige dich mit einem funktionierenden Gilden-API-Schlüssel unter Einstellungen › Allgemein.",
+      "openSettings": "Einstellungen öffnen",
+      "noConfirmedLeaderMember": "Noch kein Anführer oder Co-Anführer ist in Planner bestätigt. Der erste wird bestätigt, sobald er einen funktionierenden Gilden-API-Schlüssel speichert, und kann dich danach bestätigen.",
       "pendingMember": "Sobald ein Anführer dir deinen Tacticus-Namen gibt, bestätigt dich das Synchronisieren deiner Spielerdaten automatisch.",
       "rejected": "Ein Anführer hat deinen Anspruch auf dieses Mitglied abgelehnt. Wende dich an einen Anführer, wenn es dein Konto ist.",
+      "rejectedAskLeaders": "Ein Anführer hat deinen Anspruch auf dieses Mitglied abgelehnt. Wenn es dein Konto ist, bitte {{names}}, es unter Gilde › Einstellungen › Allgemein › Spieler zu bestätigen.",
       "waiting_one": "{{count}} Anspruch wartet auf Bestätigung.",
       "waiting_other": "{{count}} Ansprüche warten auf Bestätigung.",
       "review": "In den Einstellungen prüfen"
@@ -2000,7 +2023,8 @@
           "label": "Zählt für",
           "hint": "Seine Materialien zählen für diese Ziele, statt zusätzlich gefarmt zu werden.",
           "option": "{{type}} → {{target}}",
-          "empty": "Kein laufendes Ziel dieser Einheit, für das es zählen kann."
+          "empty": "Kein laufendes Ziel dieser Einheit, für das es zählen kann.",
+          "reachesTo": "Die Mengen enthalten die Aufwertungen bis {{target}}, wo ein Ziel endet, für das es zählt."
         }
       },
       "previewTitle": "Benötigte Ressourcen",
@@ -2696,16 +2720,24 @@
         "content": "Nutze diese Navigationsleiste, um zwischen den Bereichen der Oberfläche zu wechseln – auch zu Mein Spiel und den Legendären Events."
       },
       "sidebarFooter": {
-        "title": "Seitenleisten-Werkzeuge",
-        "content": "Hier startest du diese Tour jederzeit neu und erweiterst oder verkleinerst die Hauptnavigation."
+        "title": "Tour",
+        "content": "Hier startest du diese Tour jederzeit neu."
       },
       "bottomNavigationGroup": {
         "title": "Deine Hauptleiste",
         "content": "Wechsle Bereiche, füge ein Ziel hinzu oder synchronisiere von hier. Öffne das Menü, um Seiten und Schnellaktionen zu durchsuchen und Mein Spiel und Legendäre Events zu erreichen."
       },
+      "bottomNavigationGroupV2": {
+        "title": "Deine Hauptleiste",
+        "content": "Wechsle zu Startseite, Legendären Events, Plan oder Tägliches, oder synchronisiere mit Tacticus über die mittlere Schaltfläche."
+      },
       "mobileHeader": {
         "title": "Seitenkopf",
         "content": "Zeigt, wo du dich befindest. Dein Kontomenü — Design, Sprache und diese Tour — findest du rechts."
+      },
+      "mobileHeaderV2": {
+        "title": "Seitenkopf",
+        "content": "Die Schaltfläche ☰ öffnet das Menü, um Seiten und Schnellaktionen zu durchsuchen. Tippe auf den Seitennamen, um zu einer anderen Seite dieses Bereichs zu wechseln. Dein Kontomenü mit Design, Sprache und dieser Tour findest du rechts."
       },
       "accountMenu": {
         "title": "Konto und Einstellungen",
@@ -2713,7 +2745,7 @@
       },
       "sectionNavigation": {
         "title": "Seiten des Bereichs",
-        "content": "Dieses Menü listet die Seiten des aktuellen Bereichs. Blende es mit der Schaltfläche in seiner Kopfzeile aus und mit der Schaltfläche neben dem Seitentitel wieder ein; es bleibt beim Navigieren so, wie du es gelassen hast."
+        "content": "Dieses Menü listet die Seiten des aktuellen Bereichs. Blende es mit der Schaltfläche in seiner Kopfzeile aus und mit der Schaltfläche neben dem Seitentitel wieder ein; solange es ausgeblendet ist, listet der Bereichsname neben dem Titel seine Seiten. Es bleibt beim Navigieren so, wie du es gelassen hast."
       },
       "feedback": {
         "title": "Feedback senden",

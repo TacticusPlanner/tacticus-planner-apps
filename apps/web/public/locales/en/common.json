@@ -283,6 +283,8 @@
     "home": "Home",
     "homeDescription": "Your account overview and quick links.",
     "createGoal": "Create goal",
+    "newGoal": "New goal",
+    "createGoalDescription": "Add a goal for a character or machine of war.",
     "goals": "Plan",
     "goalsDescription": "Track progress toward your targets.",
     "myGame": "My Game",
@@ -308,11 +310,16 @@
     "search": "Search pages and actions",
     "sync": "Sync",
     "syncCooldown": "{{minutes}} min",
+    "barLegendaryEvents": "LE",
+    "barSync": "Sync",
+    "barDailies": "Dailies",
     "syncWithTacticus": "Sync with Tacticus",
     "skipToContent": "Skip to content",
     "primaryNavigation": "Main navigation",
     "sectionNavigation": "{{section}} pages",
+    "pagePickerHint": "Pick another page in {{section}}.",
     "collapseSection": "Hide {{section}} menu",
+    "collapseSectionDescription": "The section name before the page title lists its pages while the menu is hidden.",
     "expandSection": "Show {{section}} menu",
     "quickActions": {
       "heading": "Quick actions",
@@ -352,7 +359,9 @@
       "npcs_one": "{{count}} NPC",
       "npcs_other": "{{count}} NPCs"
     },
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "tour": "Tour",
+    "tourDescription": "Take a short tour of the app."
   },
   "onslaught": {
     "sector": "Sector",
@@ -1004,7 +1013,7 @@
       "register": "Register guild",
       "registering": "Registering…",
       "genericError": "Something went wrong. Please try again.",
-      "verificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first. The stored key was not changed."
+      "verificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first, in Guild › Settings › General › Players. The stored key was not changed."
     },
     "apiKeySteps": {
       "title": "How to get a Guild API key",
@@ -1014,6 +1023,14 @@
       "getKey": "Get a key at api.tacticusgame.com"
     },
     "settings": {
+      "confirmWithKey": {
+        "title": "Confirm yourself with a Guild API key",
+        "description": "You're a Leader or Co-Leader in Tacticus, but Planner hasn't confirmed your account yet. A working Guild API key for your guild confirms you. Planner only checks this key: the guild keeps its saved key.",
+        "label": "Guild API key",
+        "confirm": "Confirm me",
+        "confirming": "Confirming…",
+        "rejected": "A leader rejected your claim, so a key can't confirm you. Ask a confirmed Leader or Co-Leader to confirm you in Guild › Settings › General › Players."
+      },
       "apiKey": {
         "title": "Guild API key",
         "description": "Planner uses this key to sync your guild's members and raid data. Replace it if you regenerated or revoked the key on api.tacticusgame.com, or if Planner says Tacticus rejected it.",
@@ -1024,7 +1041,8 @@
         "replaced": "Guild API key replaced and guild synced.",
         "leadersOnly": "Only your guild's Leader or Co-Leader can replace the Guild API key.",
         "genericError": "Something went wrong. Please try again.",
-        "verificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first. The stored key was not changed."
+        "verificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first, in Guild › Settings › General › Players. The stored key was not changed.",
+        "verificationRequiredAsk": "Ask {{names}} to confirm you in Guild › Settings › General › Players first: only a confirmed Leader or Co-Leader can replace the key. The stored key was not changed."
       }
     },
     "summary": {
@@ -1059,7 +1077,7 @@
         "upstreamUnavailable": "Tacticus is unavailable right now, so your role couldn't be checked. Nothing was deleted. Please try again later.",
         "concurrency": "The guild roster changed while it was being checked. Nothing was deleted. Please try again.",
         "rateLimited": "Too many requests to Tacticus. Nothing was deleted. Please wait a moment and try again.",
-        "guildVerificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first. Nothing was deleted."
+        "guildVerificationRequired": "A confirmed Leader or Co-Leader must confirm you in Planner first, in Guild › Settings › General › Players. Nothing was deleted."
       },
       "leaveHint": "Not in this guild any more? Cancel and use Leave guild instead: it doesn't need the Guild API key."
     },
@@ -1213,9 +1231,14 @@
     },
     "claim": {
       "pending": "A leader hasn't confirmed your Planner account yet.",
-      "pendingLeader": "Storing a working Guild API key confirms you only while the guild has no confirmed leader.",
+      "askLeaders": "Ask {{names}} to confirm you in Guild › Settings › General › Players.",
+      "orConfirmWithKey": "Or confirm yourself with a working Guild API key in Settings › General.",
+      "noConfirmedLeader": "No Leader or Co-Leader is confirmed in Planner yet. Confirm yourself with a working Guild API key in Settings › General.",
+      "openSettings": "Open Settings",
+      "noConfirmedLeaderMember": "No Leader or Co-Leader is confirmed in Planner yet. The first one is confirmed when they store a working Guild API key, and can then confirm you.",
       "pendingMember": "Once a leader gives you your Tacticus name, syncing your player data confirms you automatically.",
       "rejected": "A leader rejected your claim on this member. Contact a leader if this is your account.",
+      "rejectedAskLeaders": "A leader rejected your claim on this member. If this is your account, ask {{names}} to confirm it in Guild › Settings › General › Players.",
       "waiting_one": "{{count}} claim is waiting for confirmation.",
       "waiting_other": "{{count}} claims are waiting for confirmation.",
       "review": "Review in Settings"
@@ -2000,7 +2023,8 @@
           "label": "Counts toward",
           "hint": "Its materials count toward these goals instead of being farmed on top of them.",
           "option": "{{type}} → {{target}}",
-          "empty": "No in-flight goal on this unit to count toward."
+          "empty": "No in-flight goal on this unit to count toward.",
+          "reachesTo": "Quantities include the upgrades up to {{target}}, where a goal it counts toward ends."
         }
       },
       "previewTitle": "Resources needed",
@@ -2696,16 +2720,24 @@
         "content": "This menu groups the app's sections, including My Game and Legendary Events — use it to navigate between them at any time."
       },
       "sidebarFooter": {
-        "title": "Sidebar tools",
-        "content": "Replay this tour any time, and expand or collapse the main navigation rail from here."
+        "title": "Tour",
+        "content": "Replay this tour any time from here."
       },
       "bottomNavigationGroup": {
         "title": "Your main bar",
         "content": "Switch sections, add a goal, or sync from here. Open Menu to search pages and quick actions, and to reach My Game and Legendary Events."
       },
+      "bottomNavigationGroupV2": {
+        "title": "Your main bar",
+        "content": "Jump to Home, Legendary Events, Plan or Dailies, or sync with Tacticus from the centre button."
+      },
       "mobileHeader": {
         "title": "Page header",
         "content": "Shows where you are. Your account menu — theme, language, and this tour — lives on the right."
+      },
+      "mobileHeaderV2": {
+        "title": "Page header",
+        "content": "The ☰ button opens the Menu to search pages and quick actions. Tap the page name to switch to another page in this section. Your account menu, with theme, language and this tour, is on the right."
       },
       "accountMenu": {
         "title": "Account and preferences",
@@ -2713,7 +2745,7 @@
       },
       "sectionNavigation": {
         "title": "Section pages",
-        "content": "This menu lists the pages in the current section. Hide it with the button in its header and bring it back with the button beside the page title; it stays as you left it while you navigate."
+        "content": "This menu lists the pages in the current section. Hide it with the button in its header and bring it back with the button beside the page title; while it is hidden, the section name beside the title lists its pages. It stays as you left it while you navigate."
       },
       "feedback": {
         "title": "Send feedback",

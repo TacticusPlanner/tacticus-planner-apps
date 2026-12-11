@@ -57,6 +57,17 @@ describe("PageHeader", () => {
     expect(onSettings).toHaveBeenCalledTimes(1)
   })
 
+  it("keeps the title, the description and the actions on one row", async () => {
+    render(<Shell onSettings={vi.fn()} />)
+
+    const row = within(screen.getByTestId("page-header-row"))
+    expect(row.getByRole("heading", { name: "Raids" })).toBeInTheDocument()
+    expect(row.getByTestId("page-header-description")).toHaveTextContent(
+      "Spend today's energy on your active goals."
+    )
+    expect(await row.findByTestId("page-settings")).toBeInTheDocument()
+  })
+
   it("draws the Settings button as a named icon on mobile", async () => {
     mobile.value = true
     render(<Shell onSettings={vi.fn()} />)

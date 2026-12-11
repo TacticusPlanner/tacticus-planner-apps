@@ -451,15 +451,18 @@
     "hint": "Tick the battles and objectives you expect to clear to see what they change.",
     "notSaved": "Not saved",
     "reset": "Reset",
-    "battles_one": "What if: {{count}} battle (1 token)",
-    "battles_other": "What if: {{count}} battles ({{count}} tokens)",
+    "battles_one": "What if: {{count}} battle ({{tokens}})",
+    "battles_other": "What if: {{count}} battles ({{tokens}})",
     "change": "{{from}} → {{to}}",
     "up": "+{{value}}",
     "down": "−{{value}}",
     "cell": "What if: clear {{objective}} in battle {{battle}}",
     "dialogHint": "Tick battles you expect to clear. Tap a battle number to tick the whole battle. Nothing is saved.",
-    "sheetBattles_one": "1 battle · 1 token",
-    "sheetBattles_other": "{{count}} battles · {{count}} tokens",
+    "sheetBattles_one": "1 battle · {{tokens}}",
+    "sheetBattles_other": "{{count}} battles · {{tokens}}",
+    "tokens_one": "1 token",
+    "tokens_other": "{{count}} tokens",
+    "tokensNote": "Tokens: the fewest of your teams that cover each battle's ticks, with suggested teams from your roster where no team does. An objective no team covers takes a token of its own.",
     "sheetEmpty": "No battle ticked yet",
     "sheetPoints": "Points {{from}} → {{to}}",
     "details": "Details",
@@ -535,9 +538,7 @@
     "reserve": "Reserve",
     "members": "Members",
     "power": {
-      "label": "Team power",
-      "unavailable": "Power data unavailable",
-      "noRoster": "Sync your roster to see team power"
+      "unavailable": "Power data unavailable"
     },
     "depth": {
       "label": "Clear depth",
@@ -640,12 +641,22 @@
         "stretch": "up to {{stretch}} at best",
         "close": "close to {{battle}}",
         "pointsLeft": "{{points}} pts left"
+      },
+      "segment": {
+        "battle": "Battle {{battle}}",
+        "cleared": "already cleared",
+        "manual": "in the depth you set",
+        "clears": "clears",
+        "sure": "clears safely",
+        "likely": "likely",
+        "stretch": "at best",
+        "close": "close: a small upgrade may clear it",
+        "open": "out of reach",
+        "unset": "no depth set"
       }
     },
     "editDepth": "Edit clear depth",
-    "details": "Details",
     "objectives": "Objectives",
-    "objectiveUncovered": "{{objective}}: no team member covers it",
     "sort": {
       "title": "Sort",
       "options": {
@@ -670,7 +681,10 @@
       "setByYou": "Set by you",
       "useEstimate": "Use estimate ({{depth}})",
       "done": "Done"
-    }
+    },
+    "laneCount_one": "{{count}} team",
+    "laneCount_other": "{{count}} teams",
+    "pickLane": "Which lane?"
   },
   "objective": {
     "minHits_one": "Min {{count}} hit",
@@ -891,7 +905,9 @@
     "noTeams": "Add a team to see which upgrades add points",
     "noRows": "No single next step adds points on this lane",
     "loading": "Loading upgrade impact…",
-    "toggle": "Show or hide upgrade impact"
+    "toggle": "Show or hide upgrade impact",
+    "infoLabel": "About upgrade impact",
+    "openTeams": "Go to Teams"
   },
   "suggestions": {
     "button": "Suggest teams",
@@ -1002,7 +1018,10 @@
       "tokens_one": "{{count}} token",
       "tokens_other": "{{count}} tokens",
       "viewRunPlan_one": "View this run's {{count}} planned token",
-      "viewRunPlan_other": "View this run's {{count}} planned tokens"
+      "viewRunPlan_other": "View this run's {{count}} planned tokens",
+      "position": "{{lane}} · token {{index}} of {{count}}",
+      "battleOnly": "Battle {{battle}}",
+      "teamLabel": "Team ·"
     },
     "plan": {
       "title": "Token plan",
@@ -1061,7 +1080,11 @@
       "collapseAll": "Collapse all",
       "tokens_one": "{{count}} token",
       "tokens_other": "{{count}} tokens",
-      "openTeam": "Open team {{team}}"
+      "openTeam": "Open team {{team}}",
+      "info": {
+        "label": "About the token plan",
+        "body": "Every planned token in the order the plan plays it, grouped by team, with the points, milestones and reward steps each one reaches. The bar under a run shows its points by lane; a gold mark is a reward step reached."
+      }
     },
     "forecast": {
       "title": "Run forecast",
@@ -1113,7 +1136,16 @@
       },
       "headerTarget": "By the end of run {{run}}: {{step}} reached · {{points}} points spare",
       "headerTargetShort": "By the end of run {{run}}: {{step}} is {{points}} points short",
-      "withGoalsLead": "Once goals are done:"
+      "withGoalsLead": "Once goals are done:",
+      "info": {
+        "label": "About the run forecast",
+        "body": "Each run spends the token plan's tokens in order and carries points, chests and shards into the next. The tiles show where a run ends and what it adds; the run in progress, or the next one, is outlined."
+      },
+      "pickRun": "Run",
+      "gain": "+{{value}}",
+      "tokensPlanned_one": "of {{total}} token planned",
+      "tokensPlanned_other": "of {{total}} tokens planned",
+      "goToTeams": "Go to Teams"
     },
     "closeGap": {
       "title": "Close the gap: +{{points}} points for {{step}}",

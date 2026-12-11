@@ -14,6 +14,7 @@ export function PageSection({
   actions,
   description,
   testId,
+  headerTestId,
   id,
   className,
   children,
@@ -26,6 +27,8 @@ export function PageSection({
   /** One line under the heading. */
   description?: ReactNode
   testId?: string
+  /** A test id (and tour target) for the heading row with its description. */
+  headerTestId?: string
   /** The section's id, for an in-page link. */
   id?: string
   className?: string
@@ -39,7 +42,7 @@ export function PageSection({
       data-testid={testId}
       id={id}
     >
-      <div className="flex min-w-0 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-col gap-0.5" data-testid={headerTestId}>
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
           <span className="flex min-w-0 items-center gap-1">
             <h2 className="text-lg font-semibold" id={headingId}>

@@ -7,7 +7,11 @@ import {
 } from "react-router"
 import { Tabs } from "@workspace/ui/components/tabs"
 
-import { ReplaceGuildApiKeyCard } from "@/features/guild-access"
+import { canConfirmWithKey } from "@/entities/guild"
+import {
+  ConfirmWithGuildKeyCard,
+  ReplaceGuildApiKeyCard,
+} from "@/features/guild-access"
 import { GuildPlayersCard } from "@/features/guild-players"
 import {
   GuildRaidAccessCard,
@@ -15,7 +19,7 @@ import {
 } from "@/features/guild-raid-access"
 import { GuildRaidDefaultsCard } from "@/features/guild-raid-filters"
 import { IN_PAGE_NAVIGATION } from "@/shared/lib"
-import { PageTabsList, PageTabsTrigger } from "@/shared/ui"
+import { CountBadge, PageTabsList, PageTabsTrigger } from "@/shared/ui"
 
 import type { GuildOutletContext } from "./guild-outlet-context"
 import { useGuildTutorial } from "./guild.tutorial"
@@ -26,7 +30,8 @@ type Category = (typeof GUILD_SETTINGS_CATEGORIES)[number]
 
 /**
  * Route element for `/guild/settings`, rendered inside GuildRegisteredView's `<Outlet/>`: the category tabs
- * (General, Raid, Personal) over the active category's cards.
+ * (General, Raid, Personal) over the active category's cards. General counts the claims waiting for a
+ * confirmed leader.
  */
 export function GuildSettingsRoute() {
   const context = useOutletContext<GuildOutletContext>()
@@ -50,6 +55,7 @@ export function GuildSettingsRoute() {
         value={active}
       >
         <PageTabsList
+          pageLevel
           aria-label={t("guild.settingsTabs.label")}
           data-testid="guild-settings-tabs"
         >
@@ -60,6 +66,12 @@ export function GuildSettingsRoute() {
               value={category}
             >
               {t(`guild.settingsTabs.${category}`)}
+              {category === "general" && context.guild.canManageMembers ? (
+                <CountBadge
+                  count={context.guild.pendingClaimCount}
+                  testId="guild-settings-pending-claims"
+                />
+              ) : null}
             </PageTabsTrigger>
           ))}
         </PageTabsList>
@@ -69,13 +81,19 @@ export function GuildSettingsRoute() {
   )
 }
 
-/** General: the Players table for confirmed leaders, and the Guild API key. */
+/**
+ * General: confirming a waiting Leader or Co-Leader with a key, the Players table for confirmed leaders, and the
+ * Guild API key.
+ */
 export function GuildSettingsGeneral() {
   const { guild, onGuildUpdated } = useOutletContext<GuildOutletContext>()
   useGuildTutorial("settingsGeneral")
 
   return (
     <div className="flex flex-col gap-4" data-testid="guild-settings-general">
+      {canConfirmWithKey(guild) ? (
+        <ConfirmWithGuildKeyCard onConfirmed={onGuildUpdated} />
+      ) : null}
       {guild.canManageMembers ? <GuildPlayersCard /> : null}
       <div data-testid="guild-settings-api-key">
         <ReplaceGuildApiKeyCard guild={guild} onReplaced={onGuildUpdated} />

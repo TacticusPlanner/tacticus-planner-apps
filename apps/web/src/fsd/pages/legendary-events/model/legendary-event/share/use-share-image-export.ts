@@ -12,24 +12,31 @@ import {
   shareImageFile,
 } from "@/shared/lib"
 
+type ShareAction = "share" | "copy" | "download"
+
 /**
  * The share image's actions over the preview element `setCard` points at: Share (the share sheet,
  * where the browser takes image files), Copy image (where the clipboard takes images) and Download.
- * The PNG renders once the preview has painted, and again whenever `content` (what the preview
- * shows) changes, so Share finds it ready: a share sheet only opens during the press. A failure
- * shows a toast.
+ * The PNG renders on the first press and is kept until `content` (what the preview shows) changes:
+ * a capture holds the page for a moment, so it never runs while the player looks at the preview or
+ * flips its switches (feedback Dec 10). `pending` names the action waiting for it. A share sheet
+ * only opens during the press, so a Share that waited too long asks for a second tap, which finds
+ * the image ready. A failure shows a toast.
  */
 export function useShareImageExport(fileName: string, content: unknown) {
   const { t } = useTranslation("legendaryEvents")
   const element = useRef<HTMLElement | null>(null)
   const image = useRef<Promise<Blob> | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [pending, setPending] = useState<ShareAction | null>(null)
 
   const render = useCallback((): Promise<Blob> => {
     if (image.current) return image.current
     const target = element.current
     if (!target) return Promise.reject(new Error("No share image to render"))
-    const pending = captureElementPng(target)
+    // After the next paint, so the pressed button's spinner shows before the capture holds the page.
+    const pending = new Promise<void>((resolve) => {
+      afterNextPaint(resolve)
+    }).then(() => captureElementPng(target))
     image.current = pending
     // A failed render is not kept: the next press tries again.
     pending.catch(() => {
@@ -42,42 +49,40 @@ export function useShareImageExport(fileName: string, content: unknown) {
     element.current = node
   }, [])
 
-  // The rendered image follows the preview: drop it and render again once the change has painted.
+  // The rendered image follows the preview: a change drops it, and the next press renders again.
   useEffect(() => {
     image.current = null
-    afterNextPaint(() => {
-      if (element.current) render().catch(() => {})
-    })
-  }, [content, render])
+  }, [content])
 
-  const run = (action: () => Promise<void>) => {
-    if (busy) return
-    setBusy(true)
+  const run = (name: ShareAction, action: () => Promise<void>) => {
+    if (pending) return
+    setPending(name)
     action()
       .catch(() => toast.error(t("share.failed")))
-      .finally(() => setBusy(false))
+      .finally(() => setPending(null))
   }
 
   return {
     setCard,
-    busy,
+    busy: pending !== null,
+    pending,
     canShare: canShareImageFiles(),
     canCopy: canCopyImage(),
     share: () =>
-      run(async () => {
+      run("share", async () => {
         const result = await shareImageFile(await render(), fileName)
         if (result === "needsTap") toast(t("share.tapAgain"))
       }),
     // The clipboard write starts during the press, with the image still rendering if need be.
     copy: () => {
       const blob = render()
-      run(async () => {
+      run("copy", async () => {
         await copyImage(blob)
         toast.success(t("share.copied"))
       })
     },
     download: () =>
-      run(async () => {
+      run("download", async () => {
         downloadBlob(await render(), fileName)
       }),
   }

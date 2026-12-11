@@ -15,6 +15,7 @@ const guild: RegisteredGuild = {
   callerClaimState: "verified",
   canManageMembers: true,
   pendingClaimCount: 0,
+  confirmedLeaderMemberIds: [],
 
   raidAccess: { officer: "WholeGuild", member: "OwnAndAggregates" },
 
