@@ -1,6 +1,9 @@
 import type { ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { PlayerDataRateLimitError } from "@workspace/player-data"
+import {
+  PlayerDataKeyRejectedError,
+  PlayerDataRateLimitError,
+} from "@workspace/player-data"
 import { replacePlayerDataChunk } from "@workspace/player-data/testing"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -127,6 +130,18 @@ describe("PlayerDataProvider", () => {
     })
     act(() => result.current.syncNow())
     await waitFor(() => expect(sync.run).toHaveBeenCalledTimes(2))
+  })
+
+  it("flags a sync that failed because Tacticus refused the saved key", async () => {
+    sync.run.mockRejectedValueOnce(new PlayerDataKeyRejectedError())
+    const { result } = renderHook(() => usePlayerDataStatus(), { wrapper })
+    await waitFor(() => expect(result.current.status).toBe("ready"))
+
+    act(() => result.current.syncNow())
+
+    await waitFor(() => expect(result.current.status).toBe("error"))
+    expect(result.current.keyRejected).toBe(true)
+    expect(result.current.requiresReauth).toBe(false)
   })
 
   it("falls back to a default cooldown when the 429 has no readable Retry-After", async () => {

@@ -92,6 +92,7 @@
       "retrySync": "Synchronisierung fehlgeschlagen — erneut versuchen",
       "rateLimited": "Sync-Limit erreicht. Erneut versuchen {{time}}.",
       "reauthRequired": "Anmeldung abgelaufen — zum Anmelden tippen",
+      "keyRejected": "Tacticus hat deinen API-Schlüssel abgelehnt. Er wurde im Spiel widerrufen oder ersetzt, oder ihm fehlt der Player-Bereich. Speichere einen neuen Schlüssel in deinen Kontoeinstellungen.",
       "refreshRequired": "Aktualisierung erforderlich · {{lastSync}}",
       "syncNow": "Jetzt synchronisieren"
     },

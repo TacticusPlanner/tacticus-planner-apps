@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { PlayerDataHttpClient } from "./player-data-api"
-import { PlayerDataRateLimitError } from "./player-data-errors"
+import {
+  PlayerDataKeyRejectedError,
+  PlayerDataRateLimitError,
+} from "./player-data-errors"
 
 const base = "https://api.example.test"
 const mowsChunk = { key: "mows", hash: "h1", url: "/api/v1/player-data/mows" }
@@ -53,6 +56,23 @@ describe("PlayerDataHttpClient", () => {
     expect(String(url)).toBe("https://api.example.test/api/v1/player-data/sync")
     expect(init?.method).toBe("POST")
     expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer token")
+  })
+
+  it("throws a key-rejected error when Tacticus refused the saved key", async () => {
+    respondWith({ status: 422, issueCode: "tacticusApiKeyForbidden" }, 422)
+
+    await expect(createClient().triggerSync()).rejects.toBeInstanceOf(
+      PlayerDataKeyRejectedError
+    )
+  })
+
+  it("treats any other 422 as a plain sync failure", async () => {
+    respondWith({ status: 422, issueCode: "validation" }, 422)
+
+    const failure = createClient().triggerSync()
+
+    await expect(failure).rejects.not.toBeInstanceOf(PlayerDataKeyRejectedError)
+    await expect(failure).rejects.toThrow("status 422")
   })
 
   it("never sends the token to a chunk URL on another origin", async () => {

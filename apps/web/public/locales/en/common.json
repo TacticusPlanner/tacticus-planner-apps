@@ -92,6 +92,7 @@
       "retrySync": "Sync failed — try again",
       "rateLimited": "Sync limit reached. Try again {{time}}.",
       "reauthRequired": "Sign-in expired — tap to sign in",
+      "keyRejected": "Tacticus refused your API key. It was revoked or replaced in the game, or lacks the Player scope. Save a new key in your account settings.",
       "refreshRequired": "Refresh required · {{lastSync}}",
       "syncNow": "Sync now"
     },
