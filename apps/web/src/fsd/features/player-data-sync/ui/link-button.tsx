@@ -3,6 +3,7 @@ import { MonitorDown } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { IconButton } from "@workspace/ui/components/icon-button"
 
+import { useAnalyticsActions } from "@/shared/analytics"
 import { isTacticusLinkEnabled } from "@/shared/config"
 
 import { linkPlatform } from "../model/link-platform"
@@ -19,6 +20,7 @@ const LinkDialog = lazy(() =>
 export function LinkButton({ isAuthenticated }: { isAuthenticated: boolean }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const { captureEvent } = useAnalyticsActions()
   const platform = linkPlatform()
   if (!isTacticusLinkEnabled || !isAuthenticated || !platform) {
     return null
@@ -28,7 +30,10 @@ export function LinkButton({ isAuthenticated }: { isAuthenticated: boolean }) {
       <IconButton
         className="size-10"
         label={t("link.button")}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          captureEvent({ type: "link_dialog_opened", platform })
+          setOpen(true)
+        }}
         variant="outline"
       >
         <MonitorDown />

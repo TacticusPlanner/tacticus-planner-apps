@@ -57,6 +57,11 @@ vi.mock("@/shared/local-data", () => ({
   }),
 }))
 
+const captureEvent = vi.hoisted(() => vi.fn())
+vi.mock("@/shared/analytics", () => ({
+  useAnalyticsActions: () => ({ captureEvent }),
+}))
+
 import { LinkDialog } from "./link-dialog"
 
 const gameFile = JSON.stringify({
@@ -110,6 +115,7 @@ describe("LinkDialog", () => {
     postLinkSync.mockReset()
     syncedName.value = "Fixture Player"
     latestRelease.version = null
+    captureEvent.mockReset()
   })
 
   it("checks Link's status on open but reads the file only on Sync", async () => {
@@ -170,6 +176,10 @@ describe("LinkDialog", () => {
       await screen.findByRole("button", { name: "link.sync" })
     ).toBeEnabled()
     expect(checkLink).toHaveBeenCalledTimes(2)
+    expect(captureEvent.mock.calls.map(([event]) => event)).toEqual([
+      { type: "link_status_checked", status: "notRunning", linkVersion: null },
+      { type: "link_status_checked", status: "ready", linkVersion: "0.1.0" },
+    ])
   })
 
   it("says when Link runs but finds no game file", async () => {
@@ -216,6 +226,13 @@ describe("LinkDialog", () => {
     expect(screen.getByTestId("link-summary-incursion")).toHaveTextContent(
       "link.outcome.absent"
     )
+    expect(captureEvent).toHaveBeenCalledWith({
+      type: "link_sync_finished",
+      source: "link",
+      result: "done",
+      linkVersion: "0.1.0",
+      updatedSections: 1,
+    })
   })
 
   it("asks before sending another account's file", async () => {
@@ -357,6 +374,13 @@ describe("LinkDialog", () => {
 
     expect(await screen.findByTestId("link-bad-file")).toBeInTheDocument()
     expect(postLinkSync).not.toHaveBeenCalled()
+    expect(captureEvent).toHaveBeenCalledWith({
+      type: "link_sync_finished",
+      source: "upload",
+      result: "badFile",
+      linkVersion: null,
+      updatedSections: 0,
+    })
   })
 
   it("shows a failure when the upload to the planner fails", async () => {
