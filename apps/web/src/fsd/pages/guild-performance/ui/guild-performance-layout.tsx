@@ -54,7 +54,10 @@ import type {
   PerformanceContext,
   PerformanceTab,
 } from "../model/performance-context"
-import { PerformanceControls } from "./performance/performance-controls"
+import {
+  ExcludePlayersField,
+  PerformanceControls,
+} from "./performance/performance-controls"
 import {
   DEFAULT_FILTER,
   forLevel,
@@ -184,9 +187,12 @@ export function GuildPerformanceLayout() {
       setParams(next, { state: { [OPENED_PLAYER]: true } })
       return
     }
+    // Any change but a switch of player drops the mark, so "Back to whole guild" then replaces the entry
+    // with Whole guild and keeps the change, rather than going back to the entry from before it.
+    const playerOnly = Object.keys(update).every((key) => key === "player")
     setParams(next, {
       replace: true,
-      state: closes ? null : (location.state as unknown),
+      state: closes || !playerOnly ? null : (location.state as unknown),
     })
   }
   // A shared link's Performance player and exclusions are Whole guild only: they leave the URL below it.
@@ -446,6 +452,22 @@ function PerformanceToolbar({
               appliedBosses={summary.filter.bosses}
               base={base}
               available={summary.availableBosses}
+              extra={
+                tab === "performance" && flags.seesOthers
+                  ? {
+                      count: view.excluded.length > 0 ? 1 : 0,
+                      // One change, so the filters and the exclusions clear together.
+                      onClear: () => setView({ filter: base, excluded: [] }),
+                      fields: (
+                        <ExcludePlayersField
+                          setView={setView}
+                          summary={summary}
+                          view={view}
+                        />
+                      ),
+                    }
+                  : undefined
+              }
               filter={view.filter}
               onChange={(filter) => setView({ filter })}
             />

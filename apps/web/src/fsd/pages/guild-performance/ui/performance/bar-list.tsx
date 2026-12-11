@@ -99,7 +99,7 @@ export function BarList({
               className={cn(
                 SUBGRID,
                 // On a touch screen each row is a 48px target; a mouse keeps the dense rows.
-                "w-full cursor-pointer items-center rounded-md px-2 py-0.5 text-left hover:bg-muted focus-visible:bg-muted pointer-coarse:min-h-12",
+                "w-full cursor-pointer items-center rounded-md px-2 py-0.5 text-left pointer-coarse:min-h-12",
                 row.highlight && "bg-primary/10"
               )}
               onClick={() => onSelect(row.key)}

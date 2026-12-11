@@ -33,7 +33,7 @@ import { usePerformanceContext } from "../../model/performance-context"
 import { FairShareInfo, PiInfo } from "../performance/explanations"
 import { HitsState } from "../performance-states"
 import type { HitsQueryState } from "../performance-states"
-import { writeView } from "../../model/performance-filters"
+import { changedFilterCount, writeView } from "../../model/performance-filters"
 import type {
   BestHit,
   EncounterComparison,
@@ -53,7 +53,9 @@ import {
  */
 export function YourOverviewTab() {
   const { t } = useTranslation("guildPerformance")
-  const { summary, view, flags } = usePerformanceContext()
+  const { summary, view, setView, base, flags } = usePerformanceContext()
+  // Clear filters only helps when a filter is set.
+  const filtered = changedFilterCount(view.filter, base) > 0
   const hitsQuery = useQuery({
     ...guildRaidPerformanceQueries.hits(summary.season, view.filter),
     enabled: flags.seesOwnHits,
@@ -70,13 +72,23 @@ export function YourOverviewTab() {
         <EmptyState
           testId="your-unconfirmed"
           title={t("yourOverview.unconfirmed")}
-          variant="no-match"
+          variant="empty"
         />
       ) : season === null ? (
         <EmptyState
+          actions={
+            filtered ? (
+              <Button
+                onClick={() => setView({ filter: base })}
+                variant="outline"
+              >
+                {t("filters.clear")}
+              </Button>
+            ) : undefined
+          }
           testId="your-no-hits"
           title={t("yourOverview.noHits")}
-          variant="no-match"
+          variant={filtered ? "no-match" : "empty"}
         />
       ) : (
         <SeasonCard season={season} summary={summary} />
@@ -236,7 +248,7 @@ function Comparison({ comparison }: { comparison: EncounterComparison }) {
       data-testid="your-vs-guild"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-sm font-semibold">
+        <h2 className="text-lg font-semibold">
           {t("guildPerformance:yourOverview.vsGuildTitle")}
         </h2>
         <span className="flex flex-wrap items-center gap-x-3 text-xs">
@@ -442,7 +454,7 @@ function BestHits({
       data-testid="your-best-hits"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-sm font-semibold">
+        <h2 className="text-lg font-semibold">
           {t("guildPerformance:yourOverview.bestHits")}
         </h2>
         <Button
@@ -490,9 +502,15 @@ function BestHits({
                       </span>
                     ) : null}
                   </span>
-                  <TruncatedText className="text-xs">
-                    {target(entry)}
-                  </TruncatedText>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <EncounterIcon
+                      slot={entry.hit.encounterIndex}
+                      unitSetId={entry.hit.unitSetId}
+                    />
+                    <TruncatedText className="text-xs">
+                      {target(entry)}
+                    </TruncatedText>
+                  </span>
                   <span className="text-xs text-muted-foreground">
                     {fmtTime(entry.hit.completedAt, locale)}
                   </span>
@@ -502,7 +520,6 @@ function BestHits({
                 <>
                   <span className="flex min-w-0 items-center gap-2">
                     <EncounterIcon
-                      size="portrait-xs"
                       slot={entry.hit.encounterIndex}
                       unitSetId={entry.hit.unitSetId}
                     />

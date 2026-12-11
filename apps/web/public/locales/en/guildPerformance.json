@@ -417,11 +417,11 @@
     },
     "perfCharts": {
       "title": "Four charts",
-      "content": "PI, average damage, total damage against a fair share, and max damage, one bar per player. The dashed line is the baseline; green is 20% or more above it, red more than 20% below."
+      "content": "PI, average damage, total damage against a fair share, and max damage, one bar per player. The dashed line is the baseline; bars are marked at 20% or more above it and more than 20% below."
     },
     "perfMember": {
       "title": "Your PI",
-      "content": "Your hits against the guild's average on the same boss and rarity. 1.00 is the guild average; green is 20% or more above it."
+      "content": "Your hits against the guild's average on the same boss and rarity. 1.00 is the guild average; 1.20 or more is 20% above it."
     },
     "perfBreakdown": {
       "title": "Per-player boss breakdown",
@@ -442,7 +442,6 @@
   },
   "performance": {
     "pi": "PI",
-    "piLine": "= average of each hit ÷ guild average on that boss and rarity · 1.00 = guild average",
     "players_one": "{{count}} player",
     "players_other": "{{count}} players",
     "hits_one": "{{count}} hit",
@@ -464,7 +463,7 @@
       "average": {
         "title": "Average damage vs guild",
         "short": "Avg",
-        "baseline": "guild avg {{value}}"
+        "baseline": "guild average {{value}}"
       },
       "total": {
         "title": "Total damage vs fair share",
@@ -491,9 +490,9 @@
         "enemy": "Per boss/prime"
       },
       "key": {
-        "above": "Green ≥ +20% of guild avg",
-        "around": "Amber within ±20%",
-        "below": "Red < −20%"
+        "above": "≥ +20% of the guild average",
+        "around": "within ±20%",
+        "below": "< −20%"
       },
       "columns": {
         "above": "≥ +20%",
@@ -531,14 +530,14 @@
       "maxTitle": "Max damage (% of guild max per boss/prime)",
       "maxLabel_one": "Best hit as a share of the guild's best on {{count}} encounter",
       "maxLabel_other": "Best hit as a share of the guild's best on {{count}} encounters",
-      "maxOf": "{{percent}}% of {{max}}",
+      "maxOf": "{{percent}} of {{max}}",
       "stripTitle": "{{name}}'s hits against the guild average"
     },
     "member": {
       "yourPi": "Your PI · {{name}}",
       "vsGuild": "{{percent}} vs guild average · {{band}}",
       "scaleLabel": "Your PI {{pi}} on a scale from 0.50 to 1.50; the guild average is 1.00",
-      "average": "{{value}} guild avg",
+      "average": "{{value}} guild average",
       "stripTitle": "Your hits against the guild average",
       "othersHidden": "Other players are hidden by your guild's settings."
     },
@@ -555,8 +554,7 @@
       "excludeHint": "Excluded players' hits leave the guild averages, so everyone's PI is recomputed without them.",
       "searchPlayers": "Search players"
     },
-    "openPlayer": "Open {{name}}: {{value}}",
-    "openHint": "Click a player in a chart or the breakdown to see their per-boss charts and hits."
+    "openPlayer": "Open {{name}}: {{value}}"
   },
   "yourOverview": {
     "season": "Your season",
@@ -574,13 +572,13 @@
     "bestGuild": "{{name}} · the guild's best there",
     "vsGuildTitle": "Your average vs the guild's, per encounter",
     "key": {
-      "guild": "Guild avg"
+      "guild": "Guild average"
     },
     "guildValue": "guild {{value}}",
     "youValue": "you {{value}}",
     "bestHits": "Your best hits",
     "copy": "Copy my season for Discord",
-    "copied": "Copied",
+    "copied": "Season copied",
     "copyFirst": "Season {{season}} · {{name}}: PI {{pi}} · {{damage}} damage · {{hits}}",
     "copyLine_one": "{{rarity}}: {{count}} hit · average {{average}} · best {{best}} ({{boss}})",
     "copyLine_other": "{{rarity}}: {{count}} hits · average {{average}} · best {{best}} ({{boss}})",

@@ -73,6 +73,18 @@ function chart(
 }
 
 /**
+ * Fair share: the filter's damage over the players who hit in it (`overall.hits` × `overall.averageDamage` ÷
+ * `overall.players`, which is every row's damage over the rows). One definition for Performance and Your
+ * overview; null where the level has no counts.
+ */
+export function fairShareOf(summary: GuildRaidSummary): number | null {
+  const overall = summary.overall
+  return overall?.hits != null && overall.players != null && overall.players > 0
+    ? (overall.hits * overall.averageDamage) / overall.players
+    : null
+}
+
+/**
  * The four per-player charts, or null with fewer than two players to compare. A player whose PI is null
  * (only hits on encounters averaging 0) is left out of every chart, not drawn at zero. Fair share is the
  * players' total damage over their count.
@@ -82,8 +94,10 @@ export function playerCharts(summary: GuildRaidSummary): PlayerCharts | null {
     .filter((row) => row.pi != null)
     .toSorted((a, b) => (b.pi ?? 0) - (a.pi ?? 0))
   if (players.length < 2) return null
-  const fairShare =
-    players.reduce((sum, row) => sum + row.damage, 0) / players.length
+  // Every row's damage over the rows, a null-PI row included (only the drawn bars leave those out). With
+  // real data this equals fairShareOf (Your overview's, from `overall`).
+  const rows = summary.players ?? []
+  const fairShare = rows.reduce((sum, row) => sum + row.damage, 0) / rows.length
   const guildAverage = summary.overall?.averageDamage ?? 0
   const guildMax = summary.overall?.maxDamage ?? 0
   return {

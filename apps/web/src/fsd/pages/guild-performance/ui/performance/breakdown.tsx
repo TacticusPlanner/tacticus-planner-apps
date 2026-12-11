@@ -5,6 +5,14 @@ import { ChevronDown } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Pressable } from "@workspace/ui/components/pressable"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table"
 import { cn } from "@workspace/ui/lib/utils"
 
 import {
@@ -66,7 +74,6 @@ function Chip({ chip }: { chip: BreakdownChip }) {
       data-band={chip.band}
     >
       <EncounterIcon
-        size="portrait-xs"
         slot={chip.enemy.encounterIndex}
         unitSetId={chip.enemy.unitSetId}
       />
@@ -110,7 +117,7 @@ export function Breakdown({
       data-testid="performance-breakdown"
     >
       <div className="flex flex-wrap items-center gap-3 border-b px-4 py-3">
-        <h2 className="text-sm font-semibold">
+        <h2 className="text-lg font-semibold">
           {t("performance.breakdown.title")}
         </h2>
         <SegmentedControl<Mode>
@@ -147,10 +154,10 @@ export function Breakdown({
       )}
       {total > BREAKDOWN_ROWS ? (
         <Button
-          className="justify-start rounded-none border-t"
+          className="mx-4 my-2 self-start"
           data-testid="performance-breakdown-toggle"
           onClick={() => onStateChange({ mode, all: !all })}
-          variant="ghost"
+          variant="link"
         >
           {all
             ? t("performance.breakdown.showFewer", { rows: BREAKDOWN_ROWS })
@@ -193,7 +200,7 @@ function Row({
     return (
       <li className="border-t px-2 py-0.5 first:border-t-0">
         <Pressable
-          className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md px-2 py-1 text-left hover:bg-muted focus-visible:bg-muted"
+          className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md px-2 py-1 text-left"
           onClick={onSelect}
           type="button"
         >
@@ -310,62 +317,65 @@ function EnemyRows({
   const nameOf = usePlayerName()
   const names = (players: readonly GuildRaidPlayerRef[]) =>
     players.length === 0 ? "—" : players.map(nameOf).join(", ")
-  return (
-    <ul className="flex flex-col">
-      {!mobile ? (
-        <li className="grid grid-cols-[12rem_repeat(3,minmax(0,1fr))] gap-3 px-4 py-2 text-xs font-medium text-muted-foreground">
-          <span>{t("performance.breakdown.encounter")}</span>
-          <span className="text-band-above">
-            {t("performance.breakdown.columns.above")}
-          </span>
-          <span className="text-band-around">
-            {t("performance.breakdown.columns.around")}
-          </span>
-          <span className="text-band-below">
-            {t("performance.breakdown.columns.below")}
-          </span>
-        </li>
-      ) : null}
-      {rows.map((row) => {
-        const head = (
-          <span className="flex w-48 min-w-0 shrink-0 items-center gap-2">
-            <EncounterIcon
-              size="portrait-xs"
-              slot={row.enemy.encounterIndex}
-              unitSetId={row.enemy.unitSetId}
-            />
-            <TruncatedText>
-              {display.encounterName(
-                row.enemy.unitSetId,
-                row.enemy.encounterIndex
-              )}
-            </TruncatedText>
-          </span>
-        )
-        const columns = (["above", "around", "below"] as const).map((key) => (
-          <span className="min-w-0 text-sm" key={key}>
-            {mobile ? (
-              <span className={cn("font-medium", bandTextClass[key])}>
-                {t(`performance.breakdown.columns.${key}`)}:{" "}
-              </span>
-            ) : null}
-            {names(row[key])}
-          </span>
-        ))
-        return mobile ? (
-          <Row head={head} key={row.key} mobile>
-            <div className="flex flex-col gap-1">{columns}</div>
+  const head = (row: BreakdownEnemyRow) => (
+    <span className="flex w-48 min-w-0 shrink-0 items-center gap-2">
+      <EncounterIcon
+        slot={row.enemy.encounterIndex}
+        unitSetId={row.enemy.unitSetId}
+      />
+      <TruncatedText>
+        {display.encounterName(row.enemy.unitSetId, row.enemy.encounterIndex)}
+      </TruncatedText>
+    </span>
+  )
+  const BANDS = ["above", "around", "below"] as const
+  if (mobile) {
+    return (
+      <ul className="flex flex-col">
+        {rows.map((row) => (
+          <Row head={head(row)} key={row.key} mobile>
+            <div className="flex flex-col gap-1">
+              {BANDS.map((key) => (
+                <span className="min-w-0 text-sm" key={key}>
+                  <span className={cn("font-medium", bandTextClass[key])}>
+                    {t(`performance.breakdown.columns.${key}`)}:{" "}
+                  </span>
+                  {names(row[key])}
+                </span>
+              ))}
+            </div>
           </Row>
-        ) : (
-          <li
-            className="grid grid-cols-[12rem_repeat(3,minmax(0,1fr))] items-start gap-3 border-t px-4 py-2.5"
-            key={row.key}
-          >
-            {head}
-            {columns}
-          </li>
-        )
-      })}
-    </ul>
+        ))}
+      </ul>
+    )
+  }
+  // Read by column under the band headers, so a table: each name list sits under its band.
+  return (
+    <Table className="table-fixed">
+      <TableHeader>
+        <TableRow>
+          <TableHead className="w-52 px-4">
+            {t("performance.breakdown.encounter")}
+          </TableHead>
+          {BANDS.map((key) => (
+            <TableHead className={bandTextClass[key]} key={key}>
+              {t(`performance.breakdown.columns.${key}`)}
+            </TableHead>
+          ))}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((row) => (
+          <TableRow key={row.key}>
+            <TableCell className="px-4">{head(row)}</TableCell>
+            {BANDS.map((key) => (
+              <TableCell className="text-sm whitespace-normal" key={key}>
+                {names(row[key])}
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   )
 }

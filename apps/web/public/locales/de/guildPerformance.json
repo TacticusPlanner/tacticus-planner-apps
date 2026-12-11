@@ -417,11 +417,11 @@
     },
     "perfCharts": {
       "title": "Vier Diagramme",
-      "content": "PI, Durchschnittsschaden, Gesamtschaden gegenüber einem fairen Anteil und Höchstschaden, ein Balken pro Spieler. Die gestrichelte Linie ist die Basislinie; Grün liegt 20 % oder mehr darüber, Rot mehr als 20 % darunter."
+      "content": "PI, Durchschnittsschaden, Gesamtschaden gegenüber einem fairen Anteil und Höchstschaden, ein Balken pro Spieler. Die gestrichelte Linie ist die Basislinie; markiert werden Balken 20 % oder mehr darüber und mehr als 20 % darunter."
     },
     "perfMember": {
       "title": "Dein PI",
-      "content": "Deine Treffer gegenüber dem Gildendurchschnitt auf demselben Boss und derselben Seltenheit. 1,00 ist der Gildendurchschnitt; Grün liegt 20 % oder mehr darüber."
+      "content": "Deine Treffer gegenüber dem Gildendurchschnitt auf demselben Boss und derselben Seltenheit. 1,00 ist der Gildendurchschnitt; ab 1,20 liegst du 20 % darüber."
     },
     "perfBreakdown": {
       "title": "Aufschlüsselung pro Spieler und Boss",
@@ -442,7 +442,6 @@
   },
   "performance": {
     "pi": "PI",
-    "piLine": "= Durchschnitt jedes Treffers ÷ Gildendurchschnitt auf diesem Boss und dieser Seltenheit · 1,00 = Gildendurchschnitt",
     "players_one": "{{count}} Spieler",
     "players_other": "{{count}} Spieler",
     "hits_one": "{{count}} Treffer",
@@ -464,7 +463,7 @@
       "average": {
         "title": "Durchschnittsschaden vs. Gilde",
         "short": "Ø",
-        "baseline": "Gilden-Ø {{value}}"
+        "baseline": "Gildendurchschnitt {{value}}"
       },
       "total": {
         "title": "Gesamtschaden vs. fairer Anteil",
@@ -491,9 +490,9 @@
         "enemy": "Pro Boss/Prime"
       },
       "key": {
-        "above": "Grün ≥ +20 % des Gilden-Ø",
-        "around": "Gelb innerhalb ±20 %",
-        "below": "Rot < −20 %"
+        "above": "≥ +20 % des Gildendurchschnitts",
+        "around": "innerhalb ±20 %",
+        "below": "< −20 %"
       },
       "columns": {
         "above": "≥ +20 %",
@@ -531,14 +530,14 @@
       "maxTitle": "Höchstschaden (% des Gildenhöchstwerts pro Boss/Prime)",
       "maxLabel_one": "Bester Treffer als Anteil am besten der Gilde bei {{count}} Gegner",
       "maxLabel_other": "Bester Treffer als Anteil am besten der Gilde bei {{count}} Gegnern",
-      "maxOf": "{{percent}} % von {{max}}",
+      "maxOf": "{{percent}} von {{max}}",
       "stripTitle": "Treffer von {{name}} gegenüber dem Gildendurchschnitt"
     },
     "member": {
       "yourPi": "Dein PI · {{name}}",
       "vsGuild": "{{percent}} vs. Gildendurchschnitt · {{band}}",
       "scaleLabel": "Dein PI {{pi}} auf einer Skala von 0,50 bis 1,50; der Gildendurchschnitt ist 1,00",
-      "average": "{{value}} Gilden-Ø",
+      "average": "{{value}} Gildendurchschnitt",
       "stripTitle": "Deine Treffer gegenüber dem Gildendurchschnitt",
       "othersHidden": "Andere Spieler sind durch die Einstellungen deiner Gilde ausgeblendet."
     },
@@ -555,8 +554,7 @@
       "excludeHint": "Die Treffer ausgeschlossener Spieler fallen aus den Gildendurchschnitten, sodass der PI aller ohne sie neu berechnet wird.",
       "searchPlayers": "Spieler suchen"
     },
-    "openPlayer": "{{name}} öffnen: {{value}}",
-    "openHint": "Klicke auf einen Spieler in einem Diagramm oder in der Aufschlüsselung, um seine Diagramme pro Boss und seine Treffer zu sehen."
+    "openPlayer": "{{name}} öffnen: {{value}}"
   },
   "yourOverview": {
     "season": "Deine Saison",
@@ -574,13 +572,13 @@
     "bestGuild": "{{name}} · der beste der Gilde dort",
     "vsGuildTitle": "Dein Durchschnitt vs. der der Gilde, pro Gegner",
     "key": {
-      "guild": "Gilden-Ø"
+      "guild": "Gildendurchschnitt"
     },
     "guildValue": "Gilde {{value}}",
     "youValue": "du {{value}}",
     "bestHits": "Deine besten Treffer",
     "copy": "Meine Saison für Discord kopieren",
-    "copied": "Kopiert",
+    "copied": "Saison kopiert",
     "copyFirst": "Saison {{season}} · {{name}}: PI {{pi}} · {{damage}} Schaden · {{hits}}",
     "copyLine_one": "{{rarity}}: {{count}} Treffer · Durchschnitt {{average}} · bester {{best}} ({{boss}})",
     "copyLine_other": "{{rarity}}: {{count}} Treffer · Durchschnitt {{average}} · bester {{best}} ({{boss}})",

@@ -10,6 +10,7 @@ import type {
 import { DIFFICULTIES } from "@/features/guild-raid-filters"
 
 import { enemyKey } from "./damage-view"
+import { fairShareOf } from "./performance-view"
 
 /**
  * Your overview (spec: guild-performance-your-overview). Every figure comes from the caller's `players`
@@ -35,10 +36,7 @@ export function yourSeason(summary: GuildRaidSummary): YourSeason | null {
   const row = summary.players?.find((entry) => entry.player.isCaller)
   if (!row || row.hits === 0) return null
   const overall = summary.overall
-  const fairShare =
-    overall?.hits != null && overall.players != null && overall.players > 0
-      ? (overall.hits * overall.averageDamage) / overall.players
-      : null
+  const fairShare = fairShareOf(summary)
   const enemies = new Map(
     (summary.enemies ?? []).map((enemy) => [enemyKey(enemy), enemy])
   )

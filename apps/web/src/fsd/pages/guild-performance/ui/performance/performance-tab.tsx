@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
+import { Button } from "@workspace/ui/components/button"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import {
   displayName,
   fmtCompact,
   fmtDecimal,
+  fmtPct,
   fmtSignedPct,
   guildRaidPerformanceQueries,
   StatusChip,
@@ -22,10 +24,10 @@ import {
 
 import { useHighlightMe } from "../../model/highlight-me"
 import { usePerformanceContext } from "../../model/performance-context"
+import { changedFilterCount } from "../../model/performance-filters"
 import type { ChartKind, PlayerChart } from "../../model/performance-view"
 import {
   CHARTS,
-  maxPercent,
   playerCharts,
   playerDetail,
 } from "../../model/performance-view"
@@ -109,7 +111,8 @@ export function PerformanceTab() {
     )
   }
   if (!summary) return <PerformanceSkeleton />
-  const reset = () => setView({ filter: base })
+  // Clears what can empty the page: the filters and the exclusions.
+  const reset = () => setView({ filter: base, excluded: [], player: null })
 
   if (ownView) {
     const own = rows.find((row) => row.player.isCaller)
@@ -146,6 +149,12 @@ export function PerformanceTab() {
       breakdown={breakdown}
       excludedCount={excluded.length}
       onBreakdownChange={setBreakdown}
+      // Only a filter or an exclusion can be cleared; a guild with one player has nothing to clear.
+      reset={
+        changedFilterCount(view.filter, base) > 0 || excluded.length > 0
+          ? reset
+          : null
+      }
       summary={summary}
     />
   )
@@ -156,7 +165,9 @@ function WholeGuild({
   excludedCount,
   breakdown,
   onBreakdownChange,
+  reset,
 }: {
+  reset: (() => void) | null
   breakdown: BreakdownState
   onBreakdownChange: (state: BreakdownState) => void
   summary: GuildRaidSummary
@@ -175,7 +186,6 @@ function WholeGuild({
           <span className="font-semibold text-foreground">
             {t("performance.pi")}
           </span>
-          {t("performance.piLine")}
           <PiInfo testId="performance-pi-info" />
         </span>
         <span
@@ -192,19 +202,18 @@ function WholeGuild({
             : null}
         </span>
       </div>
-      {charts === null ? null : (
-        <p
-          className="text-sm text-muted-foreground"
-          data-testid="performance-open-hint"
-        >
-          {t("performance.openHint")}
-        </p>
-      )}
       {charts === null ? (
         <EmptyState
+          actions={
+            reset ? (
+              <Button onClick={reset} variant="outline">
+                {t("filters.clear")}
+              </Button>
+            ) : undefined
+          }
           testId="performance-not-enough"
           title={t("performance.notEnough")}
-          variant="no-match"
+          variant={reset ? "no-match" : "empty"}
         />
       ) : isMobile ? (
         <MobileCharts charts={charts.charts} />
@@ -242,7 +251,7 @@ function useChartRows(chart: PlayerChart, ranked = false): BarRow[] {
       chart.kind === "pi"
         ? `${fmtDecimal(row.value, 2, locale)} (${percent})`
         : chart.kind === "max"
-          ? `${maxPercent(row.value)}%`
+          ? fmtPct(row.value, locale)
           : `${fmtCompact(row.value, locale)} (${percent})`
     const name = who.kind === "named" ? who.label : t("damage.guildmate")
     return {
@@ -283,7 +292,7 @@ function useChartGeometry(chart: PlayerChart): {
       scale: chart.scale,
       ticks: chartTicks(chart.scale).map((value) => ({
         value,
-        label: `${maxPercent(value)}%`,
+        label: fmtPct(value, locale),
       })),
     }
   }
@@ -328,7 +337,7 @@ function ChartCard({ chart }: { chart: PlayerChart }) {
       ref={card}
     >
       <header className="flex items-center gap-2">
-        <h2 className="flex-1 text-sm font-semibold">{title}</h2>
+        <h2 className="flex-1 text-lg font-semibold">{title}</h2>
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           {chart.kind === "max" ? null : (
             <span
@@ -423,7 +432,7 @@ function GuildAverages({ summary }: { summary: GuildRaidSummary }) {
       className="flex flex-col gap-2 rounded-lg border bg-card p-4"
       data-testid="performance-charts"
     >
-      <h2 className="text-sm font-semibold">
+      <h2 className="text-lg font-semibold">
         {t("performance.unconfirmed.title")}
       </h2>
       <BarList
@@ -434,7 +443,6 @@ function GuildAverages({ summary }: { summary: GuildRaidSummary }) {
           label: (
             <>
               <EncounterIcon
-                size="portrait-xs"
                 slot={enemy.encounterIndex}
                 unitSetId={enemy.unitSetId}
               />

@@ -67,7 +67,7 @@ describe("useGuildPerformanceTutorial", () => {
     expect(targets(leader.desktop)).toEqual([
       ...shell,
       "performance-player-select",
-      "performance-exclude",
+      "gp-filters",
       "performance-charts",
       "performance-breakdown",
     ])

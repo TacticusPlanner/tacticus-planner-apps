@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import type {
@@ -23,7 +24,10 @@ export function PerformanceFiltersControl({
   available,
   appliedBosses,
   onChange,
+  extra,
 }: {
+  /** A page's own filter fields (Performance's Exclude players), counted and cleared with the rest. */
+  extra?: { count: number; onClear: () => void; fields: ReactNode }
   filter: GuildRaidFilterRequest
   /** The guild's default filters, which the count and Clear measure against. */
   base: GuildRaidFilterRequest
@@ -36,8 +40,8 @@ export function PerformanceFiltersControl({
 
   return (
     <FiltersControl
-      count={changedFilterCount(filter, base)}
-      onClear={() => onChange(base)}
+      count={changedFilterCount(filter, base) + (extra?.count ?? 0)}
+      onClear={extra ? extra.onClear : () => onChange(base)}
       size="form"
       testId="gp-filters"
     >
@@ -55,6 +59,7 @@ export function PerformanceFiltersControl({
         filter={filter}
         onChange={onChange}
       />
+      {extra?.fields}
     </FiltersControl>
   )
 }

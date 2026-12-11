@@ -417,11 +417,11 @@
     },
     "perfCharts": {
       "title": "Cuatro gráficos",
-      "content": "PI, daño medio, daño total frente a una parte justa y daño máximo, una barra por jugador. La línea discontinua es la referencia; verde es un 20 % o más por encima, rojo más de un 20 % por debajo."
+      "content": "PI, daño medio, daño total frente a una parte justa y daño máximo, una barra por jugador. La línea discontinua es la referencia; se marcan las barras un 20 % o más por encima y más de un 20 % por debajo."
     },
     "perfMember": {
       "title": "Tu PI",
-      "content": "Tus golpes frente a la media del gremio en el mismo jefe y rareza. 1,00 es la media del gremio; verde es un 20 % o más por encima."
+      "content": "Tus golpes frente a la media del gremio en el mismo jefe y rareza. 1,00 es la media del gremio; desde 1,20 estás un 20 % por encima."
     },
     "perfBreakdown": {
       "title": "Desglose por jugador y jefe",
@@ -442,7 +442,6 @@
   },
   "performance": {
     "pi": "PI",
-    "piLine": "= media de cada golpe ÷ media del gremio en ese jefe y rareza · 1,00 = media del gremio",
     "players_one": "{{count}} jugador",
     "players_other": "{{count}} jugadores",
     "hits_one": "{{count}} golpe",
@@ -491,9 +490,9 @@
         "enemy": "Por jefe/prime"
       },
       "key": {
-        "above": "Verde ≥ +20 % de la media del gremio",
-        "around": "Ámbar dentro de ±20 %",
-        "below": "Rojo < −20 %"
+        "above": "≥ +20 % de la media del gremio",
+        "around": "dentro de ±20 %",
+        "below": "< −20 %"
       },
       "columns": {
         "above": "≥ +20 %",
@@ -531,7 +530,7 @@
       "maxTitle": "Daño máximo (% del máximo del gremio por jefe/prime)",
       "maxLabel_one": "Mejor golpe como parte del mejor del gremio en {{count}} enemigo",
       "maxLabel_other": "Mejor golpe como parte del mejor del gremio en {{count}} enemigos",
-      "maxOf": "{{percent}} % de {{max}}",
+      "maxOf": "{{percent}} de {{max}}",
       "stripTitle": "Golpes de {{name}} frente a la media del gremio"
     },
     "member": {
@@ -555,8 +554,7 @@
       "excludeHint": "Los golpes de los jugadores excluidos salen de las medias del gremio, así que el PI de todos se recalcula sin ellos.",
       "searchPlayers": "Buscar jugadores"
     },
-    "openPlayer": "Abrir {{name}}: {{value}}",
-    "openHint": "Haz clic en un jugador de un gráfico o del desglose para ver sus gráficos por jefe y sus golpes."
+    "openPlayer": "Abrir {{name}}: {{value}}"
   },
   "yourOverview": {
     "season": "Tu temporada",
@@ -580,7 +578,7 @@
     "youValue": "tú {{value}}",
     "bestHits": "Tus mejores golpes",
     "copy": "Copiar mi temporada para Discord",
-    "copied": "Copiado",
+    "copied": "Temporada copiada",
     "copyFirst": "Temporada {{season}} · {{name}}: PI {{pi}} · {{damage}} de daño · {{hits}}",
     "copyLine_one": "{{rarity}}: {{count}} golpe · media {{average}} · mejor {{best}} ({{boss}})",
     "copyLine_other": "{{rarity}}: {{count}} golpes · media {{average}} · mejor {{best}} ({{boss}})",

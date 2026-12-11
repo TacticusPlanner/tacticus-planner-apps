@@ -1137,7 +1137,9 @@ describe("Performance", () => {
     expect(
       await screen.findByText("explain.average.example")
     ).toBeInTheDocument()
-    expect(screen.getByTestId("performance-exclude")).toBeInTheDocument()
+    // Exclude players is a field of the Filters panel.
+    await userEvent.click(screen.getByTestId("gp-filters"))
+    expect(await screen.findByTestId("performance-exclude")).toBeInTheDocument()
   })
 
   it("says there are not enough players with one", async () => {
@@ -1273,9 +1275,7 @@ describe("Performance", () => {
         `/guild/raid/performance?pp=${id}`
       )
     )
-    await userEvent.click(
-      screen.getByRole("button", { name: "performance.toolbar.exclude" })
-    )
+    await userEvent.click(screen.getByTestId("gp-filters"))
     await userEvent.click(
       await screen.findByRole("checkbox", { name: "Player 10" })
     )

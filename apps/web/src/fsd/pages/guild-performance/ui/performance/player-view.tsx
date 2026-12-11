@@ -8,6 +8,7 @@ import {
   bandTextClass,
   fmtCompact,
   fmtDecimal,
+  fmtPct,
   fmtSignedPct,
   StatusChip,
 } from "@/entities/guild-raid/performance"
@@ -21,7 +22,7 @@ import type {
   StripDot,
 } from "../../model/performance-view"
 import { usePerformanceContext } from "../../model/performance-context"
-import { maxPercent, scalePosition } from "../../model/performance-view"
+import { scalePosition } from "../../model/performance-view"
 import {
   chartTicks,
   divergingScale,
@@ -40,7 +41,6 @@ function EnemyLabel({ bar }: { bar: PlayerEnemyBar }) {
   return (
     <>
       <EncounterIcon
-        size="portrait-xs"
         slot={bar.enemy.encounterIndex}
         unitSetId={bar.enemy.unitSetId}
       />
@@ -72,7 +72,7 @@ export function HitStrip({
       data-testid="performance-strip"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-sm font-semibold">{title}</h2>
+        <h2 className="text-lg font-semibold">{title}</h2>
         {hits.isSuccess ? (
           <span className="text-xs text-muted-foreground">
             {t("performance.strip.caption", { count: dots.length })}
@@ -122,9 +122,9 @@ export function HitStrip({
             ))}
           </div>
           <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
-            <span>−50%</span>
+            <span>{fmtSignedPct(0.5, locale)}</span>
             <span>{t("performance.strip.average")}</span>
-            <span>+50%</span>
+            <span>{fmtSignedPct(1.5, locale)}</span>
             <span>{t("performance.strip.max")}</span>
           </div>
         </>
@@ -153,7 +153,7 @@ function PerEnemyCharts({
       data-testid="performance-player-charts"
     >
       <section className="flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-4">
-        <h2 className="text-sm font-semibold">
+        <h2 className="text-lg font-semibold">
           {t("performance.player.averageTitle")}
         </h2>
         {/* One baseline per row would mislead: each encounter's guild average is printed and the % is against it. */}
@@ -179,7 +179,7 @@ function PerEnemyCharts({
       </section>
       {withMax ? (
         <section className="flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-4">
-          <h2 className="text-sm font-semibold">
+          <h2 className="text-lg font-semibold">
             {t("performance.player.maxTitle")}
           </h2>
           {/* Measured against each encounter's top hit, so a line at 100% would sit at the edge. */}
@@ -198,7 +198,7 @@ function PerEnemyCharts({
                       value: bar.maxFraction,
                       band: null,
                       text: t("performance.player.maxOf", {
-                        percent: maxPercent(bar.maxFraction),
+                        percent: fmtPct(bar.maxFraction, locale),
                         max: fmtCompact(bar.enemy.maxDamage, locale),
                       }),
                     },
@@ -207,7 +207,7 @@ function PerEnemyCharts({
             scale={1}
             ticks={chartTicks(1).map((value) => ({
               value,
-              label: `${maxPercent(value)}%`,
+              label: fmtPct(value, locale),
             }))}
           />
         </section>

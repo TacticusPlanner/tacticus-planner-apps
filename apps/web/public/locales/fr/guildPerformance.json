@@ -417,11 +417,11 @@
     },
     "perfCharts": {
       "title": "Quatre graphiques",
-      "content": "PI, dégâts moyens, dégâts totaux face à une part équitable et dégâts max, une barre par joueur. La ligne pointillée est la référence ; vert est 20 % ou plus au-dessus, rouge plus de 20 % en dessous."
+      "content": "PI, dégâts moyens, dégâts totaux face à une part équitable et dégâts max, une barre par joueur. La ligne pointillée est la référence ; les barres sont marquées à 20 % ou plus au-dessus et à plus de 20 % en dessous."
     },
     "perfMember": {
       "title": "Votre PI",
-      "content": "Vos coups face à la moyenne de la guilde sur le même boss et la même rareté. 1,00 est la moyenne de la guilde ; vert est 20 % ou plus au-dessus."
+      "content": "Vos coups face à la moyenne de la guilde sur le même boss et la même rareté. 1,00 est la moyenne de la guilde ; à partir de 1,20, vous êtes 20 % au-dessus."
     },
     "perfBreakdown": {
       "title": "Détail par joueur et par boss",
@@ -442,7 +442,6 @@
   },
   "performance": {
     "pi": "PI",
-    "piLine": "= moyenne de chaque coup ÷ moyenne de la guilde sur ce boss et cette rareté · 1,00 = moyenne de la guilde",
     "players_one": "{{count}} joueur",
     "players_other": "{{count}} joueurs",
     "hits_one": "{{count}} coup",
@@ -464,7 +463,7 @@
       "average": {
         "title": "Dégâts moyens face à la guilde",
         "short": "Moy.",
-        "baseline": "moy. de la guilde {{value}}"
+        "baseline": "moyenne de la guilde {{value}}"
       },
       "total": {
         "title": "Dégâts totaux face à la part équitable",
@@ -491,9 +490,9 @@
         "enemy": "Par boss/prime"
       },
       "key": {
-        "above": "Vert ≥ +20 % de la moy. de la guilde",
-        "around": "Ambre à ±20 % près",
-        "below": "Rouge < −20 %"
+        "above": "≥ +20 % de la moyenne de la guilde",
+        "around": "à ±20 % près",
+        "below": "< −20 %"
       },
       "columns": {
         "above": "≥ +20 %",
@@ -531,14 +530,14 @@
       "maxTitle": "Dégâts max (% du max de la guilde par boss/prime)",
       "maxLabel_one": "Meilleur coup en part du meilleur de la guilde sur {{count}} ennemi",
       "maxLabel_other": "Meilleur coup en part du meilleur de la guilde sur {{count}} ennemis",
-      "maxOf": "{{percent}} % de {{max}}",
+      "maxOf": "{{percent}} de {{max}}",
       "stripTitle": "Coups de {{name}} face à la moyenne de la guilde"
     },
     "member": {
       "yourPi": "Votre PI · {{name}}",
       "vsGuild": "{{percent}} face à la moyenne de la guilde · {{band}}",
       "scaleLabel": "Votre PI {{pi}} sur une échelle de 0,50 à 1,50 ; la moyenne de la guilde est 1,00",
-      "average": "{{value}} moy. de la guilde",
+      "average": "{{value}} moyenne de la guilde",
       "stripTitle": "Vos coups face à la moyenne de la guilde",
       "othersHidden": "Les autres joueurs sont masqués par les paramètres de votre guilde."
     },
@@ -555,8 +554,7 @@
       "excludeHint": "Les coups des joueurs exclus sortent des moyennes de la guilde : le PI de chacun est recalculé sans eux.",
       "searchPlayers": "Rechercher des joueurs"
     },
-    "openPlayer": "Ouvrir {{name}} : {{value}}",
-    "openHint": "Cliquez sur un joueur dans un graphique ou dans le détail pour voir ses graphiques par boss et ses coups."
+    "openPlayer": "Ouvrir {{name}} : {{value}}"
   },
   "yourOverview": {
     "season": "Votre saison",
@@ -574,13 +572,13 @@
     "bestGuild": "{{name}} · le meilleur de la guilde ici",
     "vsGuildTitle": "Votre moyenne face à celle de la guilde, par ennemi",
     "key": {
-      "guild": "Moy. de la guilde"
+      "guild": "Moyenne de la guilde"
     },
     "guildValue": "guilde {{value}}",
     "youValue": "vous {{value}}",
     "bestHits": "Vos meilleurs coups",
     "copy": "Copier ma saison pour Discord",
-    "copied": "Copié",
+    "copied": "Saison copiée",
     "copyFirst": "Saison {{season}} · {{name}} : PI {{pi}} · {{damage}} de dégâts · {{hits}}",
     "copyLine_one": "{{rarity}} : {{count}} coup · moyenne {{average}} · meilleur {{best}} ({{boss}})",
     "copyLine_other": "{{rarity}} : {{count}} coups · moyenne {{average}} · meilleur {{best}} ({{boss}})",

@@ -27,6 +27,7 @@ export {
   fmtDecimal,
   fmtFull,
   fmtHp,
+  fmtPct,
   fmtSignedPct,
   fmtTime,
   ratioTo,

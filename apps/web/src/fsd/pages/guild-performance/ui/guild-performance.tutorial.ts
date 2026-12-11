@@ -66,7 +66,8 @@ export function useGuildPerformanceTutorial(
     const performance = seesOthers
       ? [
           step("performance-player-select", "perfPlayer", true),
-          step("performance-exclude", "perfExclude", true),
+          // Exclude players is a field of Filters.
+          step("gp-filters", "perfExclude", true),
           step("performance-charts", "perfCharts", true),
           step("performance-breakdown", "perfBreakdown", true),
         ]
