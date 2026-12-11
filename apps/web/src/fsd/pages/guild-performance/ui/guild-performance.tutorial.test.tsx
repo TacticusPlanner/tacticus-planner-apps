@@ -48,4 +48,60 @@ describe("useGuildPerformanceTutorial", () => {
     // Own hits only sees no totals line, so its step is left out.
     expect(targets(member.desktop)).not.toContain("gp-dmg-totals")
   })
+
+  it("tours Performance's picks, charts and breakdown at Whole guild, and a member's scale alone", () => {
+    type Steps = {
+      desktop: { target: unknown }[]
+      mobile: { target: unknown }[]
+    }
+    const shell = ["gp-season", "gp-filters", "gp-access"]
+
+    renderHook(() =>
+      useGuildPerformanceTutorial(
+        "performance",
+        raidAccessFlags("WholeGuild"),
+        false
+      )
+    )
+    const leader = useTourPageSteps.mock.lastCall?.[0] as Steps
+    expect(targets(leader.desktop)).toEqual([
+      ...shell,
+      "performance-player-select",
+      "gp-filters",
+      "performance-charts",
+      "performance-breakdown",
+    ])
+    expect(targets(leader.mobile)).toEqual(targets(leader.desktop))
+
+    renderHook(() =>
+      useGuildPerformanceTutorial(
+        "performance",
+        raidAccessFlags("OwnAndAggregates"),
+        false
+      )
+    )
+    const member = useTourPageSteps.mock.lastCall?.[0] as Steps
+    expect(targets(member.desktop)).toEqual([...shell, "performance-charts"])
+  })
+
+  it("tours Your overview's season, comparison and best hits", () => {
+    renderHook(() =>
+      useGuildPerformanceTutorial(
+        "yourOverview",
+        raidAccessFlags("OwnAndAggregates"),
+        false
+      )
+    )
+    const member = useTourPageSteps.mock.lastCall?.[0] as {
+      desktop: { target: unknown }[]
+    }
+    expect(targets(member.desktop)).toEqual([
+      "gp-season",
+      "gp-filters",
+      "gp-access",
+      "your-season",
+      "your-vs-guild",
+      "your-best-hits",
+    ])
+  })
 })

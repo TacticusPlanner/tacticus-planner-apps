@@ -52,6 +52,7 @@
       "titleLatest": "Die Raiddaten konnten nicht geladen werden",
       "body": "Die Raiddaten sind nicht angekommen. Versuche es erneut oder wähle eine andere Saison."
     },
+    "hitsFailure": "Die Treffer konnten nicht geladen werden. Versuche es erneut.",
     "noSeason": {
       "title": "Noch keine Raiddaten",
       "body": "Treffer erscheinen hier nach der ersten Raid-Aktualisierung für {{guild}}. Anführer und Co-Anführer können über die Werkzeugleiste aktualisieren."
@@ -405,6 +406,206 @@
     "loopsSummary": {
       "title": "Werden wir schneller?",
       "content": "Marken pro Runde im Vergleich zur ersten Runde."
+    },
+    "perfPlayer": {
+      "title": "Ein Spieler",
+      "content": "Wähle einen Spieler, um seinen PI, seinen Platz, seine Durchschnitte pro Boss und jeden Treffer gegenüber dem Gildendurchschnitt zu sehen."
+    },
+    "perfExclude": {
+      "title": "Spieler ausschließen",
+      "content": "Lass Spieler weg, etwa Zweitkonten oder jemanden, der kaum gespielt hat. Die Gildendurchschnitte und der PI aller werden ohne sie neu berechnet."
+    },
+    "perfCharts": {
+      "title": "Vier Diagramme",
+      "content": "PI, Durchschnittsschaden, Gesamtschaden gegenüber einem fairen Anteil und Höchstschaden, ein Balken pro Spieler. Die gestrichelte Linie ist die Basislinie; markiert werden Balken 20 % oder mehr darüber und mehr als 20 % darunter."
+    },
+    "perfMember": {
+      "title": "Dein PI",
+      "content": "Deine Treffer gegenüber dem Gildendurchschnitt auf demselben Boss und derselben Seltenheit. 1,00 ist der Gildendurchschnitt; ab 1,20 liegst du 20 % darüber."
+    },
+    "perfBreakdown": {
+      "title": "Aufschlüsselung pro Spieler und Boss",
+      "content": "Wo jeder Spieler stark oder schwach ist, Boss für Boss. Wechsle zu Pro Boss/Prime, um zu sehen, wer bei einem Gegner darüber oder darunter liegt."
+    },
+    "yourSeason": {
+      "title": "Deine Saison",
+      "content": "Dein Schaden, deine Treffer, dein Durchschnitt und dein PI für die Filter, jeweils mit dem Gildenwert zum Vergleich."
+    },
+    "yourVsGuild": {
+      "title": "Du vs. die Gilde",
+      "content": "Dein Durchschnitt auf jedem Boss und Prime gegenüber dem der Gilde."
+    },
+    "yourBestHits": {
+      "title": "Deine besten Treffer",
+      "content": "Deine fünf größten Treffer mit ihren Teams. Für Discord kopieren fügt eine Zusammenfassung pro Seltenheit ein."
+    }
+  },
+  "performance": {
+    "pi": "PI",
+    "players_one": "{{count}} Spieler",
+    "players_other": "{{count}} Spieler",
+    "hits_one": "{{count}} Treffer",
+    "hits_other": "{{count}} Treffer",
+    "nonKillHits_one": "{{count}} Treffer ohne Todesstoß",
+    "nonKillHits_other": "{{count}} Treffer ohne Todesstoß",
+    "excludedCount_one": "{{count}} ausgeschlossen",
+    "excludedCount_other": "{{count}} ausgeschlossen",
+    "notEnough": "Nicht genug Spieler für einen Vergleich",
+    "chart": "Diagramm",
+    "chartLabel_one": "{{title}}, {{count}} Spieler, absteigend",
+    "chartLabel_other": "{{title}}, {{count}} Spieler, absteigend",
+    "charts": {
+      "pi": {
+        "title": "Leistungsindex",
+        "short": "PI",
+        "baseline": "Basislinie {{value}}"
+      },
+      "average": {
+        "title": "Durchschnittsschaden vs. Gilde",
+        "short": "Ø",
+        "baseline": "Gildendurchschnitt {{value}}"
+      },
+      "total": {
+        "title": "Gesamtschaden vs. fairer Anteil",
+        "short": "Gesamt",
+        "baseline": "fairer Anteil {{value}}"
+      },
+      "max": {
+        "title": "Höchstschaden (% des Gildenhöchstwerts)",
+        "short": "Max. %",
+        "baseline": "Gildenhöchstwert {{value}}"
+      }
+    },
+    "bands": {
+      "above": "20 % oder mehr darüber",
+      "around": "innerhalb ±20 %",
+      "below": "mehr als 20 % darunter"
+    },
+    "breakdown": {
+      "title": "Aufschlüsselung pro Spieler und Boss",
+      "mode": "Aufschlüsselung",
+      "modes": {
+        "efficiency": "Nach Markeneffizienz",
+        "order": "Nach Kampfreihenfolge",
+        "enemy": "Pro Boss/Prime"
+      },
+      "key": {
+        "above": "≥ +20 % des Gildendurchschnitts",
+        "around": "innerhalb ±20 %",
+        "below": "< −20 %"
+      },
+      "columns": {
+        "above": "≥ +20 %",
+        "around": "±20 %",
+        "below": "< −20 %"
+      },
+      "encounter": "Boss / Prime",
+      "pi": "PI {{pi}}",
+      "showAllPlayers_one": "Alle {{count}} Spieler anzeigen",
+      "showAllPlayers_other": "Alle {{count}} Spieler anzeigen",
+      "showAllEncounters_one": "Alle {{count}} Gegner anzeigen",
+      "showAllEncounters_other": "Alle {{count}} Gegner anzeigen",
+      "open": "{{name}} öffnen",
+      "showFewer": "Nur die ersten {{rows}} zeigen"
+    },
+    "strip": {
+      "caption_one": "{{count}} Treffer · Todesstöße sind hohl, wenn eingeschlossen",
+      "caption_other": "{{count}} Treffer · Todesstöße sind hohl, wenn eingeschlossen",
+      "none": "Keine Treffer zum Darstellen",
+      "label_one": "{{count}} Treffer, von {{low}} bis {{high}} gegenüber dem Gildendurchschnitt",
+      "label_other": "{{count}} Treffer, von {{low}} bis {{high}} gegenüber dem Gildendurchschnitt",
+      "average": "Gildendurchschnitt",
+      "max": "+100 % oder mehr"
+    },
+    "player": {
+      "pi": "PI {{pi}} ({{percent}})",
+      "rank_ordinal_one": "Platz {{count}} von {{of}}",
+      "rank_ordinal_two": "Platz {{count}} von {{of}}",
+      "rank_ordinal_few": "Platz {{count}} von {{of}}",
+      "rank_ordinal_other": "Platz {{count}} von {{of}}",
+      "back": "Zurück zur ganzen Gilde",
+      "averageTitle": "Durchschnittsschaden vs. Gilde (pro Boss/Prime)",
+      "averageLabel_one": "Durchschnittsschaden gegenüber dem der Gilde bei {{count}} Gegner",
+      "averageLabel_other": "Durchschnittsschaden gegenüber dem der Gilde bei {{count}} Gegnern",
+      "maxTitle": "Höchstschaden (% des Gildenhöchstwerts pro Boss/Prime)",
+      "maxLabel_one": "Bester Treffer als Anteil am besten der Gilde bei {{count}} Gegner",
+      "maxLabel_other": "Bester Treffer als Anteil am besten der Gilde bei {{count}} Gegnern",
+      "maxOf": "{{percent}} von {{max}}",
+      "stripTitle": "Treffer von {{name}} gegenüber dem Gildendurchschnitt"
+    },
+    "member": {
+      "yourPi": "Dein PI · {{name}}",
+      "vsGuild": "{{percent}} vs. Gildendurchschnitt · {{band}}",
+      "scaleLabel": "Dein PI {{pi}} auf einer Skala von 0,50 bis 1,50; der Gildendurchschnitt ist 1,00",
+      "average": "{{value}} Gildendurchschnitt",
+      "stripTitle": "Deine Treffer gegenüber dem Gildendurchschnitt",
+      "othersHidden": "Andere Spieler sind durch die Einstellungen deiner Gilde ausgeblendet."
+    },
+    "unconfirmed": {
+      "title": "Gildendurchschnitt pro Boss/Prime",
+      "label_one": "Der Durchschnittsschaden der Gilde bei {{count}} Gegner, in Kampfreihenfolge",
+      "label_other": "Der Durchschnittsschaden der Gilde bei {{count}} Gegnern, in Kampfreihenfolge"
+    },
+    "toolbar": {
+      "player": "Spieler",
+      "wholeGuild": "Ganze Gilde",
+      "exclude": "Spieler ausschließen",
+      "allPlayers": "Alle Spieler",
+      "excludeHint": "Die Treffer ausgeschlossener Spieler fallen aus den Gildendurchschnitten, sodass der PI aller ohne sie neu berechnet wird.",
+      "searchPlayers": "Spieler suchen"
+    },
+    "openPlayer": "{{name}} öffnen: {{value}}"
+  },
+  "yourOverview": {
+    "season": "Deine Saison",
+    "seasonN": "Saison {{season}}",
+    "damage": "Dein Schaden",
+    "hits": "Deine Treffer",
+    "pi": "Dein PI",
+    "best": "Dein bester Treffer",
+    "vsFairShare": "{{percent}} vs. fairer Anteil ({{fairShare}})",
+    "bombs_one": "+ {{count}} Bombe",
+    "bombs_other": "+ {{count}} Bomben",
+    "guildHits_one": "Gilde {{count}} Treffer",
+    "guildHits_other": "Gilde {{count}} Treffer",
+    "vsAverage": "{{percent}} vs. Gildendurchschnitt",
+    "bestGuild": "{{name}} · der beste der Gilde dort",
+    "vsGuildTitle": "Dein Durchschnitt vs. der der Gilde, pro Gegner",
+    "key": {
+      "guild": "Gildendurchschnitt"
+    },
+    "guildValue": "Gilde {{value}}",
+    "youValue": "du {{value}}",
+    "bestHits": "Deine besten Treffer",
+    "copy": "Meine Saison für Discord kopieren",
+    "copied": "Saison kopiert",
+    "copyFirst": "Saison {{season}} · {{name}}: PI {{pi}} · {{damage}} Schaden · {{hits}}",
+    "copyLine_one": "{{rarity}}: {{count}} Treffer · Durchschnitt {{average}} · bester {{best}} ({{boss}})",
+    "copyLine_other": "{{rarity}}: {{count}} Treffer · Durchschnitt {{average}} · bester {{best}} ({{boss}})",
+    "allHits_one": "Alle {{count}} deiner Treffer unter Schaden",
+    "allHits_other": "Alle {{count}} deiner Treffer unter Schaden",
+    "othersHidden": "Treffer anderer Mitglieder sind durch die Einstellungen deiner Gilde ausgeblendet",
+    "noHits": "Keiner deiner Treffer passt zu diesen Filtern",
+    "unconfirmed": "Deine Werte erscheinen, sobald ein Anführer dich bestätigt"
+  },
+  "explain": {
+    "pi": {
+      "title": "Über den PI",
+      "what": "Der PI (Leistungsindex) vergleicht jeden Treffer mit dem Gildendurchschnitt auf demselben Boss und derselben Seltenheit, sodass Treffer auf schweren und leichten Bossen gleich zählen.",
+      "example": "Ein Treffer von 1,5 Mio., wo die Gilde im Schnitt 1,2 Mio. erzielt, ergibt 1,25. Der PI eines Spielers ist der Durchschnitt seiner Treffer: 1,00 ist der Gildendurchschnitt, 1,20 liegt 20 % darüber.",
+      "filters": "Er folgt den Filtern: Wähle andere Bosse oder Schadensarten, und er wird für diese Treffer neu berechnet."
+    },
+    "fairShare": {
+      "title": "Über den fairen Anteil",
+      "what": "Der faire Anteil ist, was jeder Spieler verursacht hätte, wenn der Schaden der Gilde in den Filtern gleichmäßig aufgeteilt wäre: der Gesamtschaden der Gilde geteilt durch die Zahl der Spieler, die getroffen haben.",
+      "example": "Bei 400 Mio. Schaden von 25 Spielern ist der faire Anteil 16 Mio. Ein Spieler mit 20 Mio. liegt bei +25 %.",
+      "compare": "Der Gesamtschaden wächst mit jeder genutzten Marke, also lies ihn neben dem PI: ein hoher Gesamtschaden mit niedrigem PI bedeutet viele Treffer, keine starken."
+    },
+    "average": {
+      "title": "Über den Durchschnittsschaden",
+      "what": "Der Durchschnitt eines Spielers ist sein Gesamtschaden in den Filtern geteilt durch seine Treffer. Der Gildendurchschnitt ist der Schaden aller geteilt durch die Treffer aller, und die % vergleichen beide.",
+      "example": "30 Mio. aus 20 Treffern sind 1,5 Mio. im Schnitt. Gegen einen Gildendurchschnitt von 1,2 Mio. sind das +25 %.",
+      "compare": "Anders als der PI gewichtet er die Bosse nicht: Treffer auf Bosse, die mehr Schaden nehmen, heben ihn. Nutze den PI, um zu vergleichen, wie gut Spieler treffen, und diesen Wert für den reinen Schaden pro Marke."
     }
   }
 }

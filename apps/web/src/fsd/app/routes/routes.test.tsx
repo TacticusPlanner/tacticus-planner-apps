@@ -130,9 +130,11 @@ describe("app routes", () => {
 
     expect(raid?.children?.map((child) => child.path ?? "index")).toEqual([
       "index",
+      "your-overview",
       "damage",
       "leaderboard",
       "loops",
+      "performance",
       "*",
     ])
     expect(war?.path).toBe("war")

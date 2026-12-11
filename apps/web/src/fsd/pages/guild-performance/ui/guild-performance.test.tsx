@@ -69,6 +69,8 @@ import { DamageTab } from "./damage/damage-tab"
 import { LeaderboardTab } from "./leaderboard/leaderboard-tab"
 import { LoopsTab } from "./loops/loops-tab"
 import { GuildRaidLanding } from "./guild-raid-landing"
+import { PerformanceTab } from "./performance/performance-tab"
+import { YourOverviewTab } from "./your-overview/your-overview-tab"
 
 const me = { playerId: "p-me", label: "Kaela", isCaller: true, isFormer: false }
 const varro = {
@@ -252,6 +254,8 @@ function renderAt(path: string) {
           <Route element={<DamageTab />} path="damage" />
           <Route element={<LeaderboardTab />} path="leaderboard" />
           <Route element={<LoopsTab />} path="loops" />
+          <Route element={<PerformanceTab />} path="performance" />
+          <Route element={<YourOverviewTab />} path="your-overview" />
           <Route element={null} path="*" />
           <Route element={<GuildRaidLanding />} index />
         </Route>
@@ -949,13 +953,22 @@ describe("Guild default filters", () => {
 })
 
 describe("First page", () => {
-  it("opens Damage for a Member while the Members' first page is not built yet", async () => {
+  it("opens Your overview by default, for a Member by their setting and for a Leader until Overview is built", async () => {
     api.guild.mockResolvedValue(guild("OwnAndAggregates"))
-    renderAt("/guild/raid")
+    const { unmount } = renderAt("/guild/raid")
 
     await waitFor(() =>
       expect(screen.getByTestId("location").textContent).toBe(
-        "/guild/raid/damage"
+        "/guild/raid/your-overview"
+      )
+    )
+    unmount()
+
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    renderAt("/guild/raid")
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        "/guild/raid/your-overview"
       )
     )
   })
@@ -1000,7 +1013,7 @@ describe("First page", () => {
 
     await waitFor(() =>
       expect(screen.getByTestId("location").textContent).toBe(
-        "/guild/raid/leaderboard"
+        "/guild/raid/your-overview"
       )
     )
   })
@@ -1014,7 +1027,7 @@ describe("First page", () => {
 
     await waitFor(() =>
       expect(screen.getByTestId("location").textContent).toBe(
-        "/guild/raid/leaderboard?season=113"
+        "/guild/raid/your-overview?season=113"
       )
     )
   })
@@ -1039,6 +1052,459 @@ describe("First page", () => {
       expect(screen.getByTestId("location").textContent).toBe(
         "/guild/raid/damage"
       )
+    )
+  })
+})
+
+const player = (
+  ref: typeof me,
+  pi: number,
+  damage: number,
+  extra: Record<string, unknown> = {}
+) =>
+  ({
+    player: ref,
+    hits: 10,
+    bombs: 0,
+    damage,
+    averageDamage: damage / 10,
+    maxDamage: damage / 5,
+    pi,
+    enemies: [
+      {
+        unitSetId: "guildBossAvatarMagnus",
+        difficulty: "Legendary",
+        set: 2,
+        encounterIndex: 0,
+        hits: 10,
+        averageDamage: damage / 10,
+        maxDamage: damage / 5,
+        pi,
+      },
+    ],
+    ...extra,
+  }) as NonNullable<GuildRaidSummary["players"]>[number]
+
+const others = (count: number) =>
+  Array.from({ length: count }, (_, index) =>
+    player(
+      {
+        // A real UUID, as `px` keeps only well-formed ids.
+        playerId: `0f8a1c2e-0000-4000-8000-0000000000${index + 10}`,
+        label: `Player ${index + 10}`,
+        isCaller: false,
+        isFormer: false,
+      },
+      0.9 + index * 0.01,
+      10_000_000
+    )
+  )
+
+describe("Performance", () => {
+  const guildRows = () => [
+    player(me, 1.17, 38_200_000),
+    player(varro, 0.83, 41_400_000),
+  ]
+
+  it("compares players on four charts with the count, the breakdown and the toolbar's picks", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    api.summary.mockResolvedValue(summary({ players: guildRows() }))
+    renderAt("/guild/raid/performance")
+
+    for (const kind of ["pi", "average", "total", "max"]) {
+      expect(
+        await screen.findByTestId(`performance-chart-${kind}`)
+      ).toBeInTheDocument()
+    }
+    expect(screen.getByTestId("performance-count").textContent).toBe(
+      "performance.players:12 · performance.nonKillHits:38"
+    )
+    const pi = within(screen.getByTestId("performance-chart-pi"))
+    expect(pi.getByText("1.17 (+17%)")).toBeInTheDocument()
+    expect(pi.getByText("0.83 (−17%)")).toBeInTheDocument()
+    expect(screen.getByTestId("performance-breakdown")).toBeInTheDocument()
+    expect(screen.getByTestId("performance-player-select")).toBeInTheDocument()
+    // PI and fair share each explain themselves.
+    await userEvent.click(screen.getByTestId("performance-pi-info"))
+    expect(await screen.findByText("explain.pi.example")).toBeInTheDocument()
+    expect(
+      screen.getByTestId("performance-fair-share-info")
+    ).toHaveAccessibleName("explain.fairShare.title")
+    expect(
+      screen.getByTestId("performance-chart-pi-info")
+    ).toHaveAccessibleName("explain.pi.title")
+    await userEvent.click(screen.getByTestId("performance-average-info"))
+    expect(
+      await screen.findByText("explain.average.example")
+    ).toBeInTheDocument()
+    // Exclude players is a field of the Filters panel.
+    await userEvent.click(screen.getByTestId("gp-filters"))
+    expect(await screen.findByTestId("performance-exclude")).toBeInTheDocument()
+  })
+
+  it("says there are not enough players with one", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    renderAt("/guild/raid/performance")
+
+    expect(await screen.findByText("performance.notEnough")).toBeInTheDocument()
+  })
+
+  it("shows 8 breakdown rows, then all of them, then 8 again", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    api.summary.mockResolvedValue(summary({ players: others(10) }))
+    renderAt("/guild/raid/performance")
+
+    const breakdown = await screen.findByTestId("performance-breakdown")
+    expect(within(breakdown).getAllByRole("listitem")).toHaveLength(8)
+    await userEvent.click(
+      within(breakdown).getByRole("button", {
+        name: "performance.breakdown.showAllPlayers:10",
+      })
+    )
+    expect(within(breakdown).getAllByRole("listitem")).toHaveLength(10)
+    await userEvent.click(
+      within(breakdown).getByRole("button", {
+        name: "performance.breakdown.showFewer",
+      })
+    )
+    expect(within(breakdown).getAllByRole("listitem")).toHaveLength(8)
+  })
+
+  it("reads the summary again without the excluded players, and counts them", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    api.summary.mockResolvedValue(
+      summary({ players: [...guildRows(), ...others(1)] })
+    )
+    renderAt("/guild/raid/performance?px=0f8a1c2e-0000-4000-8000-000000000010")
+
+    await waitFor(() =>
+      expect(screen.getByTestId("performance-count").textContent).toContain(
+        "performance.excludedCount:1"
+      )
+    )
+    expect(
+      api.summary.mock.calls.some(
+        ([params]) =>
+          JSON.stringify(
+            (params as { query?: { excludedPlayers?: unknown } }).query
+              ?.excludedPlayers
+          ) === JSON.stringify(["0f8a1c2e-0000-4000-8000-000000000010"])
+      )
+    ).toBe(true)
+  })
+
+  it("opens one player's view from the URL and goes back to the whole guild", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    api.summary.mockResolvedValue(summary({ players: guildRows() }))
+    api.hits.mockResolvedValue({
+      season: 114,
+      filter: summary().filter,
+      hits: [hit(varro, 1_500_000), hit(me, 2_000_000)],
+    })
+    renderAt("/guild/raid/performance?pp=p-2")
+
+    const view = await screen.findByTestId("performance-player")
+    expect(
+      within(view).getByText(/performance\.player\.rank/)
+    ).toBeInTheDocument()
+    await waitFor(() =>
+      expect(
+        within(screen.getByTestId("performance-strip")).getByRole("img")
+      ).toHaveAccessibleName("performance.strip.label:1")
+    )
+    await userEvent.click(
+      within(view).getByRole("button", { name: "performance.player.back" })
+    )
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        "/guild/raid/performance"
+      )
+    )
+  })
+
+  it("opens a player from their bar or their name in the breakdown", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    api.summary.mockResolvedValue(summary({ players: guildRows() }))
+    renderAt("/guild/raid/performance")
+
+    const pi = await screen.findByTestId("performance-chart-pi")
+    await userEvent.click(
+      within(pi).getAllByRole("button", { name: "performance.openPlayer" })[1]!
+    )
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        "/guild/raid/performance?pp=p-2"
+      )
+    )
+    await userEvent.click(
+      (
+        await screen.findAllByRole("button", {
+          name: "performance.player.back",
+        })
+      )[0]!
+    )
+    await userEvent.click(
+      within(await screen.findByTestId("performance-breakdown")).getByRole(
+        "button",
+        { name: /^Kaela/ }
+      )
+    )
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        "/guild/raid/performance?pp=p-me"
+      )
+    )
+  })
+
+  it("excludes the open player in place, without going back in the history", async () => {
+    const id = "0f8a1c2e-0000-4000-8000-000000000010"
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    api.summary.mockResolvedValue(
+      summary({ players: [...guildRows(), ...others(2)] })
+    )
+    renderAt("/guild/raid/performance")
+
+    await userEvent.click(
+      within(await screen.findByTestId("performance-breakdown")).getByRole(
+        "button",
+        { name: /^Player 10/ }
+      )
+    )
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        `/guild/raid/performance?pp=${id}`
+      )
+    )
+    await userEvent.click(screen.getByTestId("gp-filters"))
+    await userEvent.click(
+      await screen.findByRole("checkbox", { name: "Player 10" })
+    )
+
+    // The exclusion stays: going back would have restored the URL before it.
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        `/guild/raid/performance?px=${id}`
+      )
+    )
+  })
+
+  it("keeps the breakdown's Show all when a player is opened and closed", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    api.summary.mockResolvedValue(summary({ players: others(10) }))
+    renderAt("/guild/raid/performance")
+
+    const breakdown = await screen.findByTestId("performance-breakdown")
+    await userEvent.click(
+      within(breakdown).getByRole("button", {
+        name: "performance.breakdown.showAllPlayers:10",
+      })
+    )
+    await userEvent.click(
+      within(breakdown).getByRole("button", { name: /^Player 19/ })
+    )
+    await userEvent.click(
+      (
+        await screen.findAllByRole("button", {
+          name: "performance.player.back",
+        })
+      )[0]!
+    )
+    expect(
+      within(await screen.findByTestId("performance-breakdown")).getAllByRole(
+        "listitem"
+      )
+    ).toHaveLength(10)
+  })
+
+  it("drops a player the summary does not list", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    api.summary.mockResolvedValue(summary({ players: guildRows() }))
+    renderAt("/guild/raid/performance?pp=nobody")
+
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        "/guild/raid/performance"
+      )
+    )
+  })
+
+  it("shows a member their PI on the scale, drops a shared link's player and exclusions and never sends them", async () => {
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    api.summary.mockResolvedValue(
+      summary({ players: [player(me, 1.09, 21_840_000)] })
+    )
+    renderAt("/guild/raid/performance?pp=p-2&px=p-2")
+
+    expect(await screen.findByTestId("performance-member")).toBeInTheDocument()
+    expect(screen.getByText("1.09")).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.getByTestId("location").textContent).toBe(
+        "/guild/raid/performance"
+      )
+    )
+    expect(
+      screen.queryByTestId("performance-player-select")
+    ).not.toBeInTheDocument()
+    expect(screen.queryByTestId("performance-exclude")).not.toBeInTheDocument()
+    expect(
+      screen.queryByTestId("performance-breakdown")
+    ).not.toBeInTheDocument()
+    for (const [params] of api.summary.mock.calls) {
+      expect(
+        (params as { query?: { excludedPlayers?: unknown } }).query
+          ?.excludedPlayers
+      ).toBeUndefined()
+    }
+  })
+
+  it("shows the guild averages per encounter while unconfirmed", async () => {
+    api.guild.mockResolvedValue(guild("GuildAggregates"))
+    renderAt("/guild/raid/performance")
+
+    expect(
+      await screen.findByText("performance.unconfirmed.title")
+    ).toBeInTheDocument()
+    expect(screen.getByTestId("gp-unconfirmed")).toBeInTheDocument()
+  })
+
+  it("switches between the charts over one ranked list on mobile", async () => {
+    setViewportWidth(390)
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    api.summary.mockResolvedValue(summary({ players: guildRows() }))
+    renderAt("/guild/raid/performance")
+
+    const charts = await screen.findByTestId("performance-charts")
+    expect(within(charts).getByText("1.17 (+17%)")).toBeInTheDocument()
+    await userEvent.click(
+      within(charts).getByRole("radio", {
+        name: "performance.charts.total.short",
+      })
+    )
+    expect(within(charts).getByText(/\(\+4%\)/)).toBeInTheDocument()
+    expect(within(charts).getByText(/\(−4%\)/)).toBeInTheDocument()
+  })
+})
+
+describe("Your overview", () => {
+  it("sums up the caller's season, compares each encounter and links their hits on Damage", async () => {
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    api.summary.mockResolvedValue(
+      summary({ players: [player(me, 1.09, 21_840_000, { bombs: 3 })] })
+    )
+    api.hits.mockResolvedValue({
+      season: 114,
+      filter: summary().filter,
+      hits: [hit(me, 2_100_000), hit(me, 1_800_000), hit(me, 1_200_000)],
+    })
+    renderAt("/guild/raid/your-overview")
+
+    const season = await screen.findByTestId("your-season")
+    expect(within(season).getByText("1.09")).toBeInTheDocument()
+    expect(within(season).getByTestId("your-pi-info")).toBeInTheDocument()
+    expect(
+      within(season).getByTestId("your-fair-share-info")
+    ).toBeInTheDocument()
+    expect(
+      within(season).getByText(
+        "guildPerformance:yourOverview.bombs:3 · guildPerformance:yourOverview.guildHits:38"
+      )
+    ).toBeInTheDocument()
+    expect(screen.getAllByTestId("your-vs-guild-row")).toHaveLength(1)
+    await waitFor(() =>
+      expect(screen.getAllByTestId("your-best-hit")).toHaveLength(3)
+    )
+    const link = screen.getByTestId("your-damage-link")
+    expect(link).toHaveTextContent("guildPerformance:yourOverview.allHits:3")
+    expect(link.getAttribute("href")).toBe("/guild/raid/damage?hp=p-me")
+    expect(
+      screen.getByText("guildPerformance:yourOverview.othersHidden")
+    ).toBeInTheDocument()
+  })
+
+  it("waits for the hits before listing best hits or copying", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    api.summary.mockResolvedValue(
+      summary({ players: [player(me, 1.09, 21_840_000)] })
+    )
+    api.hits.mockReturnValue(new Promise(() => {}))
+    renderAt("/guild/raid/your-overview")
+
+    expect(await screen.findByTestId("gp-hits-loading")).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "guildPerformance:yourOverview.copy" })
+    ).toBeDisabled()
+    expect(screen.queryByTestId("your-damage-link")).not.toBeInTheDocument()
+  })
+
+  it("copies the caller's season for Discord and says so, or says it could not", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    })
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    api.summary.mockResolvedValue(
+      summary({ players: [player(me, 1.09, 21_840_000, { bombs: 3 })] })
+    )
+    renderAt("/guild/raid/your-overview")
+
+    const copy = await screen.findByRole("button", {
+      name: "guildPerformance:yourOverview.copy",
+    })
+    await waitFor(() => expect(api.hits).toHaveBeenCalled())
+    await userEvent.click(copy)
+    await waitFor(() =>
+      expect(toasts.success).toHaveBeenCalledWith(
+        "guildPerformance:yourOverview.copied"
+      )
+    )
+    expect(String(writeText.mock.calls[0]?.[0]).split("\n")).toEqual([
+      "guildPerformance:yourOverview.copyFirst",
+      "guildPerformance:yourOverview.copyLine:1|2.10M",
+    ])
+
+    writeText.mockRejectedValue(new Error("denied"))
+    await userEvent.click(copy)
+    await waitFor(() =>
+      expect(toasts.error).toHaveBeenCalledWith(
+        "guildPerformance:damage.copyFailed"
+      )
+    )
+  })
+
+  it("says none of the caller's hits match, keeping the guild averages", async () => {
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    api.summary.mockResolvedValue(summary({ players: [] }))
+    renderAt("/guild/raid/your-overview")
+
+    expect(await screen.findByText("yourOverview.noHits")).toBeInTheDocument()
+    expect(screen.getAllByTestId("your-vs-guild-row")).toHaveLength(1)
+    expect(screen.queryByTestId("your-best-hits")).not.toBeInTheDocument()
+  })
+
+  it("waits for confirmation without the caller's figures", async () => {
+    api.guild.mockResolvedValue(guild("GuildAggregates"))
+    renderAt("/guild/raid/your-overview")
+
+    expect(
+      await screen.findByText("yourOverview.unconfirmed")
+    ).toBeInTheDocument()
+    expect(screen.getByTestId("gp-unconfirmed")).toBeInTheDocument()
+    expect(screen.queryByTestId("your-season")).not.toBeInTheDocument()
+    expect(screen.getByTestId("your-vs-guild")).toBeInTheDocument()
+  })
+
+  it("stacks into cards on mobile", async () => {
+    setViewportWidth(390)
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    api.summary.mockResolvedValue(
+      summary({ players: [player(me, 1.09, 21_840_000)] })
+    )
+    renderAt("/guild/raid/your-overview")
+
+    expect(await screen.findByTestId("your-season")).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.getAllByTestId("your-best-hit")).toHaveLength(1)
     )
   })
 })

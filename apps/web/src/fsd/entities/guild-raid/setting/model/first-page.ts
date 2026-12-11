@@ -13,13 +13,30 @@ type HiddenPages = {
   ]: readonly GuildRaidPage[]
 }
 
-/** The Guild Raid pages the app has built, in rail order; Slice 6 extends it. */
+/** The Guild Raid pages the app has built, in rail order; Slices 6b and 6c extend it. */
 export const BUILT_PAGES = [
+  "yourOverview",
   "damage",
   "leaderboard",
   "loops",
+  "performance",
 ] as const satisfies readonly GuildRaidPage[]
-type BuiltGuildRaidPage = (typeof BUILT_PAGES)[number]
+export type BuiltGuildRaidPage = (typeof BUILT_PAGES)[number]
+
+const PATHS = {
+  yourOverview: "your-overview",
+  damage: "damage",
+  leaderboard: "leaderboard",
+  loops: "loops",
+  performance: "performance",
+} as const satisfies Record<BuiltGuildRaidPage, string>
+
+/** A built page's URL segment under `/guild/raid/`: API page ids are camelCase, paths kebab-case. */
+export const pagePath = (page: BuiltGuildRaidPage) => PATHS[page]
+
+/** The built page a `/guild/raid/` segment opens, or null for any other segment. */
+export const pageOfPath = (path: string | undefined) =>
+  BUILT_PAGES.find((page) => PATHS[page] === path) ?? null
 
 export const isBuiltPage = (page: GuildRaidPage): page is BuiltGuildRaidPage =>
   (BUILT_PAGES as readonly GuildRaidPage[]).includes(page)
@@ -56,7 +73,8 @@ export function visiblePagesFor(
 /**
  * Where `/guild/raid` opens for `role`: the Leaders setting for Leaders, Co-Leaders and Officers, the
  * Members setting for Members. A page the app has not built yet, or one hidden from the role, opens the
- * role's first visible page instead; `null` when the guild hides every built page from the role.
+ * role's first visible page instead: Your overview, which no setting hides. `null` only if no built page
+ * is visible.
  */
 export function firstPageFor(
   settings: {

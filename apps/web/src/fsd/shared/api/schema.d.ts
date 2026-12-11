@@ -1868,7 +1868,7 @@ export interface paths {
     }
     /**
      * Lists a stored raid season's hits in a filter, as far as the caller's raid access allows.
-     * @description Takes the summary's filter, with the same defaults. WholeGuild: every hit in the filter. Own and OwnAndAggregates: the caller's own. Completion order. Never calls the Tacticus API and returns no hash, full Tacticus user id or profile id.
+     * @description Takes the summary's filter, with the same defaults. WholeGuild: every hit in the filter. Own and OwnAndAggregates: the caller's own. A WholeGuild caller can exclude players. Completion order. Never calls the Tacticus API and returns no hash, full Tacticus user id or profile id.
      */
     get: operations["TacticusPlannerApiFeaturesGuildsGetGuildRaidHitsEndpoint"]
     put?: never
@@ -1888,7 +1888,7 @@ export interface paths {
     }
     /**
      * Summarizes a stored raid season over a filter, as far as the caller's raid access allows.
-     * @description Computed from stored hits at read time; nothing derived is stored. The guild figures and every PI use every hit in the filter; the caller's level only decides which sections and rows come back. Own gets the guild's average per enemy but no other guild figure. The guild's Raid settings decide whether names show on others' top hits below Whole guild, and how many players must have used a lineup before it is in comps or on others' top hits. Never calls the Tacticus API.
+     * @description Computed from stored hits at read time; nothing derived is stored. The guild figures and every PI use every hit in the filter; the caller's level only decides which sections and rows come back. Own gets the guild's average per enemy but no other guild figure. A WholeGuild caller can exclude players, whose hits then count in no filtered figure (totals and loops still count them). The guild's Raid settings decide whether names show on others' top hits below Whole guild, and how many players must have used a lineup before it is in comps or on others' top hits. Never calls the Tacticus API.
      */
     get: operations["TacticusPlannerApiFeaturesGuildsGetGuildRaidSummaryEndpoint"]
     put?: never
@@ -5163,6 +5163,8 @@ export interface components {
       player: components["schemas"]["GuildRaidPlayerRef"]
       /** Format: int32 */
       hits: number
+      /** Format: int32 */
+      bombs: number
       /** Format: int64 */
       damage: number
       /** Format: double */
@@ -5254,6 +5256,7 @@ export interface components {
       encounters: components["schemas"]["GuildRaidEncounterFilter"]
       damage: components["schemas"]["GuildRaidDamageFilter"]
       kills: components["schemas"]["GuildRaidKillsFilter"]
+      excludedPlayers: components["schemas"]["IReadOnlyListOfGuid"]
     }
     GuildRaidSummaryResponse: {
       /** Format: int32 */
@@ -12266,6 +12269,7 @@ export interface operations {
         encounters?: components["schemas"]["GuildRaidEncounterFilter"]
         damage?: components["schemas"]["GuildRaidDamageFilter"]
         kills?: components["schemas"]["GuildRaidKillsFilter"]
+        excludedPlayers?: null | string[]
       }
       header?: never
       path: {
@@ -12284,7 +12288,7 @@ export interface operations {
           "application/json": components["schemas"]["GuildRaidHitsResponse"]
         }
       }
-      /** @description A filter value is unknown or a boss pick is malformed. */
+      /** @description A filter value is unknown, a boss pick or an excluded player is malformed, or a caller below WholeGuild excluded players. */
       400: {
         headers: {
           [name: string]: unknown
@@ -12338,6 +12342,7 @@ export interface operations {
         encounters?: components["schemas"]["GuildRaidEncounterFilter"]
         damage?: components["schemas"]["GuildRaidDamageFilter"]
         kills?: components["schemas"]["GuildRaidKillsFilter"]
+        excludedPlayers?: null | string[]
       }
       header?: never
       path: {
@@ -12356,7 +12361,7 @@ export interface operations {
           "application/json": components["schemas"]["GuildRaidSummaryResponse"]
         }
       }
-      /** @description A filter value is unknown or a boss pick is malformed. */
+      /** @description A filter value is unknown, a boss pick or an excluded player is malformed, or a caller below WholeGuild excluded players. */
       400: {
         headers: {
           [name: string]: unknown

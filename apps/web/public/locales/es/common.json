@@ -1093,12 +1093,16 @@
     "tabs": {
       "members": "Miembros",
       "membersDescription": "El plantel de miembros de tu gremio.",
+      "raidYourOverview": "Tu resumen",
+      "raidYourOverviewDescription": "Tu temporada en la incursión: daño, golpes, PI y tus mejores golpes.",
       "raidDamage": "Daño",
       "raidDamageDescription": "Con qué fuerza golpeó cada miembro, y con qué equipo.",
       "raidLeaderboard": "Clasificación",
       "raidLeaderboardDescription": "Los mejores golpes individuales a cada jefe y los equipos que los lograron.",
       "raidLoops": "Vueltas",
       "raidLoopsDescription": "Cuántas fichas costó cada jefe, vuelta a vuelta.",
+      "raidPerformance": "Rendimiento",
+      "raidPerformanceDescription": "Quién golpea por encima o por debajo de la media del gremio, y contra qué jefes.",
       "settings": "Ajustes",
       "settingsDescription": "Los ajustes del planificador de tu gremio.",
       "warOffense": "Ataque",
@@ -1282,7 +1286,7 @@
         "title": "Primera página",
         "leaders": "Líderes, colíderes y oficiales",
         "members": "Miembros",
-        "comingSoon": "{{page}}: próximamente · abre Daño mientras tanto"
+        "comingSoon": "{{page}}: próximamente · abre Tu resumen mientras tanto"
       },
       "pages": {
         "overview": "Resumen",

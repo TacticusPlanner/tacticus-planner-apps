@@ -46,6 +46,15 @@ export function fmtSignedPct(ratio: number | null | undefined, locale: string) {
       : `${digits}%`
 }
 
+/** A fraction as an unsigned whole percent in the viewer's locale, e.g. 0.86 → "86%" ("86 %" in French). */
+export function fmtPct(fraction: number | null | undefined, locale: string) {
+  if (fraction == null || !Number.isFinite(fraction)) return MISSING
+  return numberFormat(locale, {
+    style: "percent",
+    maximumFractionDigits: 0,
+  }).format(fraction)
+}
+
 /** A time as a short date and time in the viewer's locale, e.g. "Nov 27, 14:05". */
 export function fmtTime(value: string | number | Date, locale: string) {
   return dateTimeFormat(locale, {

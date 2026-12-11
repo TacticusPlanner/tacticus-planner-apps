@@ -32,10 +32,20 @@ const GuildRaidLanding = lazy(loadLanding)
 const loadLoops = () =>
   import("./ui/loops/loops-tab").then((m) => ({ default: m.LoopsTab }))
 const LoopsTab = lazy(loadLoops)
+const loadYourOverview = () =>
+  import("./ui/your-overview/your-overview-tab").then((m) => ({
+    default: m.YourOverviewTab,
+  }))
+const YourOverviewTab = lazy(loadYourOverview)
+const loadPerformance = () =>
+  import("./ui/performance/performance-tab").then((m) => ({
+    default: m.PerformanceTab,
+  }))
+const PerformanceTab = lazy(loadPerformance)
 
 // Nested under "/guild/raid" — see app/routes.tsx, which owns the path, the layout element and the
 // ProtectedRoute wrapping, and splices this array in as `children`. An unknown tab renders nothing here:
-// the layout redirects it to Damage, keeping the query. The index opens the role's first page.
+// the layout redirects it to Damage, keeping the query. Paths are `pagePath()`'s (kebab-case). The index opens the role's first page.
 export const routes: RouteObject[] = [
   {
     index: true,
@@ -43,6 +53,11 @@ export const routes: RouteObject[] = [
     loader: preloadOnMatch(loadLanding),
     // Only redirects: no page view of its own.
     handle: redirectOnlyHandle,
+  },
+  {
+    path: "your-overview",
+    element: <YourOverviewTab />,
+    loader: preloadOnMatch(loadYourOverview),
   },
   {
     path: "damage",
@@ -55,5 +70,10 @@ export const routes: RouteObject[] = [
     loader: preloadOnMatch(loadLeaderboard),
   },
   { path: "loops", element: <LoopsTab />, loader: preloadOnMatch(loadLoops) },
+  {
+    path: "performance",
+    element: <PerformanceTab />,
+    loader: preloadOnMatch(loadPerformance),
+  },
   { path: "*", element: null, handle: redirectOnlyHandle },
 ]

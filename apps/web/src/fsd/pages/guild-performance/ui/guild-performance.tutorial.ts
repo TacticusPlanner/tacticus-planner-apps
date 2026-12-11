@@ -21,6 +21,14 @@ type TabStep =
   | "loopsScale"
   | "loopsCard"
   | "loopsSummary"
+  | "perfCharts"
+  | "perfMember"
+  | "perfBreakdown"
+  | "perfPlayer"
+  | "perfExclude"
+  | "yourSeason"
+  | "yourVsGuild"
+  | "yourBestHits"
 
 /**
  * The Guild Performance tour: the shell (tabs, season, filters, access, refresh), then the open tab's
@@ -52,6 +60,23 @@ export function useGuildPerformanceTutorial(
       ...(canRefresh ? [step("gp-refresh", "refresh", true)] : []),
     ]
     const seesTotals = flags?.seesTotals ?? false
+    const seesOthers = flags?.seesOthers ?? false
+    // At Whole guild the charts, the breakdown and the toolbar's Player and Exclude; below it, the
+    // member view's scale alone.
+    const performance = seesOthers
+      ? [
+          step("performance-player-select", "perfPlayer", true),
+          // Exclude players is a field of Filters.
+          step("gp-filters", "perfExclude", true),
+          step("performance-charts", "perfCharts", true),
+          step("performance-breakdown", "perfBreakdown", true),
+        ]
+      : [step("performance-charts", "perfMember", true)]
+    const yourOverview = [
+      step("your-season", "yourSeason", true),
+      step("your-vs-guild", "yourVsGuild", true),
+      step("your-best-hits", "yourBestHits", true),
+    ]
     const tabSteps: Record<
       PerformanceTab,
       { desktop: Step[]; mobile: Step[] }
@@ -82,6 +107,8 @@ export function useGuildPerformanceTutorial(
           step("gp-lb-bar", "lbBar", true),
         ],
       },
+      yourOverview: { desktop: yourOverview, mobile: yourOverview },
+      performance: { desktop: performance, mobile: performance },
       loops: {
         desktop: [
           step("gp-loops-metric", "loopsMetric", true),

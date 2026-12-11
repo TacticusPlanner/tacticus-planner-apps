@@ -555,7 +555,7 @@ describe("DesktopShell", () => {
     )
 
     const sectionMenu = within(screen.getByTestId("desktop-section-navigation"))
-    expect(sectionMenu.getAllByRole("link")).toHaveLength(7)
+    expect(sectionMenu.getAllByRole("link")).toHaveLength(9)
     // Guild's children sit in three labelled groups: Guild, Guild Raid, then Guild War.
     expect(
       sectionMenu.getAllByTestId("nav-group-label").map((l) => l.textContent)
