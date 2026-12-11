@@ -6,6 +6,7 @@ import {
   bossPickKey,
   getGuildRaidHits,
   getGuildRaidSummary,
+  getGuildRaidTokens,
 } from "./guild-raid-performance.api"
 import type {
   GuildRaidFilterRequest,
@@ -68,6 +69,13 @@ export const guildRaidPerformanceQueries = {
       ] as const,
       queryFn: ({ signal }) =>
         getGuildRaidHits(season, filter, excludedPlayers, signal),
+      staleTime: SERVER_DATA_STALE_TIME,
+    }),
+  /** Season- and filter-free: one entry, refreshed with the rest of the raid data. */
+  tokens: () =>
+    queryOptions({
+      queryKey: [...guildRaidPerformanceKeys.all, "tokens"] as const,
+      queryFn: ({ signal }) => getGuildRaidTokens(signal),
       staleTime: SERVER_DATA_STALE_TIME,
     }),
 }

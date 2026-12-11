@@ -22,6 +22,9 @@ export type GuildRaidDamageFilter = S["GuildRaidDamageFilter"]
 type GuildRaidKillsFilter = S["GuildRaidKillsFilter"]
 export type GuildRaidDifficulty = S["GuildRaidDifficulty"]
 export type GuildRaidAccess = S["GuildRaidAccess"]
+export type GuildRaidTokens = S["GuildRaidTokensResponse"]
+export type GuildRaidTokensSeason = S["GuildRaidTokensSeason"]
+export type GuildRaidTokensRow = S["GuildRaidTokensRow"]
 
 /** A stored season number, or the newest stored season. */
 export type GuildRaidSeasonRef = number | "latest"
@@ -84,4 +87,10 @@ export function getGuildRaidHits(
       signal,
     })
   )
+}
+
+/** Each player's tokens and bombs in the guild's newest 12 stored seasons, oldest first, as the caller's access
+ *  allows (spec: guild-performance-tokens). */
+export function getGuildRaidTokens(signal?: AbortSignal) {
+  return unwrap(apiClient().GET("/api/v1/guild/raid/tokens", { signal }))
 }

@@ -56,7 +56,7 @@ const sources = {
 
 // Placeholder-only formats, and words that read the same in a translation: Boss and Prime (game
 // words), Live (de), Team and Tokens (de), Place and Page (fr), PI (the page's own term), Total and
-// Max % (es, fr), Boss / prime (fr).
+// Max % (es, fr), Boss / prime (fr), Name (de).
 const SAME_AS_ENGLISH = new Set([
   "chips.live",
   "damage.col.comp",
@@ -98,6 +98,10 @@ const SAME_AS_ENGLISH = new Set([
   "summary.parts.encounters.Primes",
   "summary.pick",
   "team.label",
+  "tokens.cell",
+  "tokens.legend.above",
+  "tokens.legend.around",
+  "tokens.sort.name",
 ])
 
 describe.each(Object.entries(sources))(

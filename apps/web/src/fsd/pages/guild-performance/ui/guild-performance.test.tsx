@@ -129,8 +129,8 @@ function summary(overrides: Partial<GuildRaidSummary> = {}): GuildRaidSummary {
   return {
     season: 114,
     seasons: [
-      { season: 114, final: false },
-      { season: 113, final: true },
+      { season: 114, final: false, startsAt: null, endsAt: null },
+      { season: 113, final: true, startsAt: null, endsAt: null },
     ],
     filter: {
       bosses: [{ bossId: "guildBossAvatarMagnus", difficulty: "Legendary" }],
@@ -747,9 +747,9 @@ describe("Shell scenarios", () => {
     api.summary.mockResolvedValue(
       summary({
         seasons: [
-          { season: 115, final: false },
-          { season: 114, final: false },
-          { season: 113, final: true },
+          { season: 115, final: false, startsAt: null, endsAt: null },
+          { season: 114, final: false, startsAt: null, endsAt: null },
+          { season: 113, final: true, startsAt: null, endsAt: null },
         ],
       })
     )
@@ -1386,6 +1386,34 @@ describe("Performance", () => {
 })
 
 describe("Your overview", () => {
+  it("reads the day of a live season and the dates of a final one in the season line", async () => {
+    const day = 24 * 60 * 60 * 1000
+    const startsAt = new Date(Date.now() - 8.5 * day).toISOString()
+    const endsAt = new Date(Date.parse(startsAt) + 13 * day).toISOString()
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    api.summary.mockResolvedValue(
+      summary({
+        players: [player(me, 1.09, 21_840_000)],
+        seasons: [
+          { season: 114, final: false, startsAt, endsAt },
+          { season: 113, final: true, startsAt: null, endsAt: null },
+        ],
+      })
+    )
+    api.hits.mockResolvedValue({
+      season: 114,
+      filter: summary().filter,
+      hits: [],
+    })
+    renderAt("/guild/raid/your-overview")
+
+    expect(
+      within(await screen.findByTestId("your-season")).getByText(
+        "guildPerformance:yourOverview.seasonLive"
+      )
+    ).toBeInTheDocument()
+  })
+
   it("sums up the caller's season, compares each encounter and links their hits on Damage", async () => {
     api.guild.mockResolvedValue(guild("OwnAndAggregates"))
     api.summary.mockResolvedValue(

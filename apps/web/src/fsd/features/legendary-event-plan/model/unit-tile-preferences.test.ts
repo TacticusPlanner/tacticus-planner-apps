@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { DEFAULT_UNIT_TILE_VIEW } from "@/entities/legendary-event"
+import { defaultGuildRaidTokensView } from "@/entities/planning-setting"
 import type { PlanningSettings } from "@/entities/planning-setting"
 
 import {
@@ -18,6 +19,7 @@ const settings = (
   preferences,
   revision: 3,
   legendaryEventTileHidden,
+  guildRaidTokens: defaultGuildRaidTokensView,
 })
 
 describe("unitTileViewOf", () => {

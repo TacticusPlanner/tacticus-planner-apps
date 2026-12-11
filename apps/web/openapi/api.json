@@ -6617,7 +6617,7 @@
     "/api/v1/guild/raid/settings": {
       "get": {
         "tags": ["Guild"],
-        "summary": "Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, what the summary hides below Whole guild, and the default filters.",
+        "summary": "Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, what the summary hides below Whole guild, the default filters, and the tokens expectations.",
         "description": "For any linked member, whatever their role, claim or raid access: the defaults while none are stored. Never calls the Tacticus API.",
         "operationId": "TacticusPlannerApiFeaturesGuildsGetGuildRaidSettingsEndpoint",
         "responses": {
@@ -6681,7 +6681,7 @@
       "put": {
         "tags": ["Guild"],
         "summary": "Replaces the guild's Guild Raid settings.",
-        "description": "For a confirmed Leader or Co-Leader. Send the revision you read; another change since answers 409 concurrency. Records the time and the caller's guild player. A boss pair is not checked against the stored seasons. Applies to the next read and never calls the Tacticus API.",
+        "description": "For a confirmed Leader or Co-Leader. Send the revision you read; another change since answers 409 concurrency. Records the time and the caller's guild player. A boss pair is not checked against the stored seasons. Leaving tokens out keeps the stored tokens expectations. Applies to the next read and never calls the Tacticus API.",
         "operationId": "TacticusPlannerApiFeaturesGuildsSetGuildRaidSettingsEndpoint",
         "requestBody": {
           "content": {
@@ -6705,7 +6705,7 @@
             }
           },
           "400": {
-            "description": "A field is missing or unknown, a hidden page is listed twice for a role group or is Your overview, the team minimum is outside 1 to 10, or the boss pairs are empty, over 40, duplicated or have a blank boss id.",
+            "description": "A field is missing or unknown, a hidden page is listed twice for a role group or is Your overview, the team minimum is outside 1 to 10, or the boss pairs are empty, over 40, duplicated or have a blank boss id, or tokens are incomplete, out of range or have Warn below over Full spend at or Full spend at over the season's tokens.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6746,6 +6746,71 @@
           },
           "409": {
             "description": "guildNotLinked, or concurrency.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/guild/raid/tokens": {
+      "get": {
+        "tags": ["Guild"],
+        "summary": "Counts each player's raid tokens (battle hits) and bombs in the guild's newest 12 stored seasons, as far as the caller's raid access allows.",
+        "description": "Seasons go oldest first. A null cell means no hit is recorded; a current member reads 0 in the live season. Averages cover final seasons only. The guild row is computed over every player. Reads only stored data and never calls the Tacticus API.",
+        "operationId": "TacticusPlannerApiFeaturesGuildsGetGuildRaidTokensEndpoint",
+        "responses": {
+          "200": {
+            "description": "The Tokens table.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuildRaidTokensResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request is missing required identity claims.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "guildRaidAccessDenied: None; or guildRaidPageHidden: the guild hides Tokens from the caller's role.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The authenticated account/profile has not been provisioned.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "guildNotLinked: no registered guild is linked to the caller.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7995,6 +8060,126 @@
           },
           "404": {
             "description": "The caller has no profile.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/link/sync": {
+      "get": {
+        "tags": ["Link"],
+        "summary": "Gets the current profile's last Tacticus Planner Link sync.",
+        "operationId": "TacticusPlannerApiFeaturesLinkSyncGetLinkSyncEndpoint",
+        "responses": {
+          "200": {
+            "description": "The last sync and the sections it wrote.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkSyncStateResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "The profile never synced."
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": ["Link"],
+        "summary": "Writes the parsed sections of the player's game file into the manual overrides.",
+        "description": "For each section sent, replaces the override records it covers: Incursion stars of each MoW in the section, battle progress of the regular campaigns in the section, and the Onslaught position of each alliance in the section. A section whose hash matches the last sync, or that comes from an older file, writes nothing.",
+        "operationId": "TacticusPlannerApiFeaturesLinkSyncLinkSyncEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkSyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "What each section did.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkSyncResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The overrides kept changing during the sync; send it again.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -18654,7 +18839,7 @@
         }
       },
       "GuildRaidSeasonRef": {
-        "required": ["season", "final"],
+        "required": ["season", "final", "startsAt", "endsAt"],
         "type": "object",
         "properties": {
           "season": {
@@ -18663,6 +18848,14 @@
           },
           "final": {
             "type": "boolean"
+          },
+          "startsAt": {
+            "type": ["null", "string"],
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": ["null", "string"],
+            "format": "date-time"
           }
         }
       },
@@ -18733,6 +18926,7 @@
           "hiddenPages",
           "privacy",
           "defaultFilter",
+          "tokens",
           "revision",
           "updatedAt",
           "updatedBy"
@@ -18750,6 +18944,9 @@
           },
           "defaultFilter": {
             "$ref": "#/components/schemas/GuildRaidDefaultFilter"
+          },
+          "tokens": {
+            "$ref": "#/components/schemas/GuildRaidTokens"
           },
           "revision": {
             "type": "integer",
@@ -18909,6 +19106,224 @@
             "items": {
               "$ref": "#/components/schemas/GuildRaidPlayerFigures"
             }
+          }
+        }
+      },
+      "GuildRaidTokens": {
+        "required": [
+          "mode",
+          "perSeason",
+          "perDay",
+          "fullSpendAt",
+          "warnBelow",
+          "allowPersonalBands"
+        ],
+        "type": "object",
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/GuildRaidTokensMode"
+          },
+          "perSeason": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "perDay": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "fullSpendAt": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "warnBelow": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "allowPersonalBands": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GuildRaidTokensAverage": {
+        "required": ["tokens", "bombs"],
+        "type": "object",
+        "properties": {
+          "tokens": {
+            "type": ["null", "number"],
+            "format": "double"
+          },
+          "bombs": {
+            "type": ["null", "number"],
+            "format": "double"
+          }
+        }
+      },
+      "GuildRaidTokensCell": {
+        "required": ["tokens", "bombs"],
+        "type": "object",
+        "properties": {
+          "tokens": {
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "bombs": {
+            "type": ["null", "integer"],
+            "format": "int32"
+          }
+        }
+      },
+      "GuildRaidTokensColourBy": {
+        "enum": ["Thresholds", "Gradient"],
+        "type": "string"
+      },
+      "GuildRaidTokensGuild": {
+        "required": ["cells", "averageTokens", "averageBombs"],
+        "type": "object",
+        "properties": {
+          "cells": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidTokensAverage"
+          },
+          "averageTokens": {
+            "type": ["null", "number"],
+            "format": "double"
+          },
+          "averageBombs": {
+            "type": ["null", "number"],
+            "format": "double"
+          }
+        }
+      },
+      "GuildRaidTokensMode": {
+        "enum": ["Fixed", "PerDay"],
+        "type": "string"
+      },
+      "GuildRaidTokensRequest": {
+        "required": [
+          "mode",
+          "perSeason",
+          "perDay",
+          "fullSpendAt",
+          "warnBelow",
+          "allowPersonalBands"
+        ],
+        "type": "object",
+        "properties": {
+          "mode": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidTokensMode"
+              }
+            ]
+          },
+          "perSeason": {
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "perDay": {
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "fullSpendAt": {
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "warnBelow": {
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "allowPersonalBands": {
+            "type": ["null", "boolean"]
+          }
+        }
+      },
+      "GuildRaidTokensResponse": {
+        "required": ["seasons", "players", "guild"],
+        "type": "object",
+        "properties": {
+          "seasons": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidTokensSeason"
+          },
+          "players": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidTokensRow"
+          },
+          "guild": {
+            "$ref": "#/components/schemas/GuildRaidTokensGuild"
+          }
+        }
+      },
+      "GuildRaidTokensRow": {
+        "required": ["player", "cells", "averageTokens", "averageBombs"],
+        "type": "object",
+        "properties": {
+          "player": {
+            "$ref": "#/components/schemas/GuildRaidPlayerRef"
+          },
+          "cells": {
+            "$ref": "#/components/schemas/IReadOnlyListOfGuildRaidTokensCell"
+          },
+          "averageTokens": {
+            "type": ["null", "number"],
+            "format": "double"
+          },
+          "averageBombs": {
+            "type": ["null", "number"],
+            "format": "double"
+          }
+        }
+      },
+      "GuildRaidTokensSeason": {
+        "required": [
+          "season",
+          "final",
+          "startsAt",
+          "endsAt",
+          "tokenDays",
+          "tokensPerSeason"
+        ],
+        "type": "object",
+        "properties": {
+          "season": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "final": {
+            "type": "boolean"
+          },
+          "startsAt": {
+            "type": ["null", "string"],
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": ["null", "string"],
+            "format": "date-time"
+          },
+          "tokenDays": {
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "tokensPerSeason": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GuildRaidTokensView": {
+        "required": ["colourBy", "fullSpendAt", "warnBelow"],
+        "type": "object",
+        "properties": {
+          "colourBy": {
+            "$ref": "#/components/schemas/GuildRaidTokensColourBy"
+          },
+          "fullSpendAt": {
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "warnBelow": {
+            "type": ["null", "integer"],
+            "format": "int32"
           }
         }
       },
@@ -20331,6 +20746,30 @@
           "$ref": "#/components/schemas/GuildRaidSeasonRef"
         }
       },
+      "IReadOnlyListOfGuildRaidTokensAverage": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidTokensAverage"
+        }
+      },
+      "IReadOnlyListOfGuildRaidTokensCell": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidTokensCell"
+        }
+      },
+      "IReadOnlyListOfGuildRaidTokensRow": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidTokensRow"
+        }
+      },
+      "IReadOnlyListOfGuildRaidTokensSeason": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/GuildRaidTokensSeason"
+        }
+      },
       "IReadOnlyListOfGuildWarAttackResponse": {
         "type": "array",
         "items": {
@@ -20445,6 +20884,48 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/LegendaryEventTeamRunDepthResponse"
+        }
+      },
+      "IReadOnlyListOfLinkCampaignBattle": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LinkCampaignBattle"
+        }
+      },
+      "IReadOnlyListOfLinkCampaignGroup": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LinkCampaignGroup"
+        }
+      },
+      "IReadOnlyListOfLinkIncursionLevel": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LinkIncursionLevel"
+        }
+      },
+      "IReadOnlyListOfLinkIncursionMow": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LinkIncursionMow"
+        }
+      },
+      "IReadOnlyListOfLinkIncursionTier": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LinkIncursionTier"
+        }
+      },
+      "IReadOnlyListOfLinkOnslaughtAlliance": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LinkOnslaughtAlliance"
+        }
+      },
+      "IReadOnlyListOfLinkSyncSectionStateResponse": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LinkSyncSectionStateResponse"
         }
       },
       "IReadOnlyListOfPersonalRosterSnapshotResponse": {
@@ -20964,6 +21445,309 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/LegendaryEventTilePart"
+        }
+      },
+      "LinkCampaignBattle": {
+        "required": ["battleIndex", "stars", "lightningVictory"],
+        "type": "object",
+        "properties": {
+          "battleIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stars": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lightningVictory": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LinkCampaignGroup": {
+        "required": ["groupId", "battles"],
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "battles": {
+            "$ref": "#/components/schemas/IReadOnlyListOfLinkCampaignBattle"
+          }
+        }
+      },
+      "LinkCampaignsSection": {
+        "required": ["hash", "groups"],
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string"
+          },
+          "groups": {
+            "$ref": "#/components/schemas/IReadOnlyListOfLinkCampaignGroup"
+          }
+        }
+      },
+      "LinkIncursionLevel": {
+        "required": ["nodeIndex", "stars"],
+        "type": "object",
+        "properties": {
+          "nodeIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stars": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LinkIncursionMow": {
+        "required": ["mowId", "tiers"],
+        "type": "object",
+        "properties": {
+          "mowId": {
+            "type": "string"
+          },
+          "tiers": {
+            "$ref": "#/components/schemas/IReadOnlyListOfLinkIncursionTier"
+          }
+        }
+      },
+      "LinkIncursionSection": {
+        "required": ["hash", "mows"],
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string"
+          },
+          "mows": {
+            "$ref": "#/components/schemas/IReadOnlyListOfLinkIncursionMow"
+          }
+        }
+      },
+      "LinkIncursionTier": {
+        "required": ["tierIndex", "levels"],
+        "type": "object",
+        "properties": {
+          "tierIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "levels": {
+            "$ref": "#/components/schemas/IReadOnlyListOfLinkIncursionLevel"
+          }
+        }
+      },
+      "LinkOnslaughtAlliance": {
+        "required": ["alliance", "highestUnlockedTier"],
+        "type": "object",
+        "properties": {
+          "alliance": {
+            "type": "string"
+          },
+          "highestUnlockedTier": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LinkOnslaughtSection": {
+        "required": ["hash", "alliances"],
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string"
+          },
+          "alliances": {
+            "$ref": "#/components/schemas/IReadOnlyListOfLinkOnslaughtAlliance"
+          }
+        }
+      },
+      "LinkSyncRequest": {
+        "required": [
+          "contractVersion",
+          "source",
+          "linkVersion",
+          "fileWrittenAt",
+          "sections"
+        ],
+        "type": "object",
+        "properties": {
+          "contractVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "source": {
+            "type": "string"
+          },
+          "linkVersion": {
+            "maxLength": 32,
+            "minLength": 0,
+            "type": ["null", "string"]
+          },
+          "fileWrittenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sections": {
+            "$ref": "#/components/schemas/LinkSyncSections"
+          }
+        }
+      },
+      "LinkSyncResponse": {
+        "required": ["syncedAt", "revision", "sections"],
+        "type": "object",
+        "properties": {
+          "syncedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sections": {
+            "$ref": "#/components/schemas/LinkSyncSectionResults"
+          }
+        }
+      },
+      "LinkSyncSectionResult": {
+        "required": ["status", "written", "skipped"],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "written": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skipped": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LinkSyncSectionResults": {
+        "required": ["incursion", "campaigns", "onslaught"],
+        "type": "object",
+        "properties": {
+          "incursion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkSyncSectionResult"
+              }
+            ]
+          },
+          "campaigns": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkSyncSectionResult"
+              }
+            ]
+          },
+          "onslaught": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkSyncSectionResult"
+              }
+            ]
+          }
+        }
+      },
+      "LinkSyncSections": {
+        "required": ["incursion", "campaigns", "onslaught"],
+        "type": "object",
+        "properties": {
+          "incursion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkIncursionSection"
+              }
+            ]
+          },
+          "campaigns": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkCampaignsSection"
+              }
+            ]
+          },
+          "onslaught": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkOnslaughtSection"
+              }
+            ]
+          }
+        }
+      },
+      "LinkSyncSectionStateResponse": {
+        "required": ["name", "hash", "fileWrittenAt", "syncedAt"],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "hash": {
+            "type": "string"
+          },
+          "fileWrittenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "syncedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LinkSyncStateResponse": {
+        "required": [
+          "syncedAt",
+          "source",
+          "linkVersion",
+          "fileWrittenAt",
+          "sections"
+        ],
+        "type": "object",
+        "properties": {
+          "syncedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string"
+          },
+          "linkVersion": {
+            "type": ["null", "string"]
+          },
+          "fileWrittenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sections": {
+            "$ref": "#/components/schemas/IReadOnlyListOfLinkSyncSectionStateResponse"
+          }
         }
       },
       "ListGoalsResponse": {
@@ -21946,6 +22730,16 @@
                 "$ref": "#/components/schemas/GuildRaidDefaultFilterRequest"
               }
             ]
+          },
+          "tokens": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidTokensRequest"
+              }
+            ]
           }
         }
       },
@@ -22837,6 +23631,16 @@
             "items": {
               "$ref": "#/components/schemas/LegendaryEventTilePart"
             }
+          },
+          "guildRaidTokens": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GuildRaidTokensView"
+              }
+            ]
           }
         }
       },
@@ -23001,7 +23805,8 @@
           "xpBookRarity",
           "preferences",
           "revision",
-          "legendaryEventTileHidden"
+          "legendaryEventTileHidden",
+          "guildRaidTokens"
         ],
         "type": "object",
         "properties": {
@@ -23021,6 +23826,9 @@
           },
           "legendaryEventTileHidden": {
             "$ref": "#/components/schemas/LegendaryEventTilePartArray"
+          },
+          "guildRaidTokens": {
+            "$ref": "#/components/schemas/GuildRaidTokensView"
           }
         }
       },

@@ -438,6 +438,22 @@
     "yourBestHits": {
       "title": "Your best hits",
       "content": "Your five biggest hits with their teams. Copy for Discord pastes a summary per rarity."
+    },
+    "tokensSettings": {
+      "title": "Your view",
+      "content": "Colour by thresholds or by each season's low to high. When your guild allows it, set your own bands; they're saved to your account."
+    },
+    "tokensTable": {
+      "title": "Tokens per season",
+      "content": "One column per season, the live one last and coloured against the days played so far. Avg sits next to the names. Press a header to sort."
+    },
+    "tokensBombs": {
+      "title": "Bombs",
+      "content": "Bombs per season, uncoloured because they're optional. It shares the Tokens table's sort."
+    },
+    "tokensCards": {
+      "title": "One card per player",
+      "content": "The last six seasons as bars, with the latest count, the average and the average bombs. Sort by average or by name."
     }
   },
   "performance": {
@@ -586,7 +602,9 @@
     "allHits_other": "All {{count}} of your hits on Damage",
     "othersHidden": "Other members' hits are hidden by your guild's settings",
     "noHits": "None of your hits match these filters",
-    "unconfirmed": "Your figures appear once a leader confirms you"
+    "unconfirmed": "Your figures appear once a leader confirms you",
+    "seasonLive": "Season {{season}} · day {{n}} of {{m}}",
+    "seasonDates": "Season {{season}} · {{range}}"
   },
   "explain": {
     "pi": {
@@ -607,5 +625,63 @@
       "example": "30M from 20 hits is a 1.5M average. Against a guild average of 1.2M that is +25%.",
       "compare": "Unlike PI it does not weigh bosses: hits on bosses that take more damage raise it. Use PI to compare how well players hit, and this to see raw damage per token."
     }
+  },
+  "seasonless": {
+    "caption": "Tokens covers the last 12 seasons and ignores filters"
+  },
+  "tokens": {
+    "settingsLabel": "Tokens view",
+    "colourBy": "Colour by",
+    "thresholds": "Thresholds",
+    "gradient": "Gradient",
+    "fullSpendAt": "Full spend at",
+    "warnBelow": "Warn below",
+    "decrease": "Lower",
+    "increase": "Raise",
+    "useGuildBands": "Use the guild's bands",
+    "setByLeaders": "Set by your guild's leaders",
+    "legendLabel": "Legend",
+    "legend": {
+      "above": "{{from}}+",
+      "around": "{{from}}–{{to}}",
+      "below": "under {{to}}",
+      "ramp": "Season low → high",
+      "hatch": "No hits recorded: not in the guild, or no attacks"
+    },
+    "tokensTitle": "Tokens",
+    "bombsTitle": "Bombs",
+    "outOf": "Out of {{count}} per season",
+    "ofCount": "of {{count}}",
+    "bombsNote": "Uncoloured: bombs are optional",
+    "player": "Player",
+    "avg": "Avg",
+    "avgTooltip": "Average over finished seasons; the live season is left out",
+    "season": "Season {{season}}",
+    "guildAverage": "Guild average",
+    "soFar": "{{value}} so far",
+    "soFarDay": "{{value}} so far · on day {{n}} of {{m}} full spend would be {{full}}",
+    "noRow": "You have no recorded raid hits in these seasons",
+    "cell": "{{player}}, {{column}}: {{value}}, {{band}}",
+    "bandNames": {
+      "above": "full spend",
+      "around": "short of full spend",
+      "below": "under the warning",
+      "ramp": "{{percent}} of the season's range",
+      "none": "no hits recorded"
+    },
+    "sort": {
+      "label": "Sort",
+      "lowestAvg": "Lowest average first",
+      "highestAvg": "Highest average first",
+      "name": "Name"
+    },
+    "showAll": "Show all {{count}} players",
+    "showFirst": "Show the first {{count}}",
+    "latest": "latest {{value}}",
+    "average": "avg {{value}}",
+    "averageBombs": "avg {{value}} bombs",
+    "sparkLabel": "Last {{count}} seasons: {{values}}",
+    "empty": "none",
+    "saveFailed": "Couldn't save your Tokens view"
   }
 }

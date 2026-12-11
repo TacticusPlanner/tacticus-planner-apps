@@ -42,6 +42,7 @@ export function useSaveGuildRaidSettings() {
         hiddenPages: next.hiddenPages,
         privacy: next.privacy,
         defaultFilter: next.defaultFilter,
+        tokens: next.tokens,
       })
     },
     onSuccess: (result) => {

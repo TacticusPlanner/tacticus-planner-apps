@@ -28,10 +28,20 @@ describe("planning settings API", () => {
     const settings = { dailyEnergy: 378, xpBookRarity: "Epic", revision: 2 }
     const fetch = respond(settings)
 
-    expect(await getPlanningSettings()).toEqual(settings)
+    expect(await getPlanningSettings()).toMatchObject(settings)
     expect((await lastRequest(fetch)).url).toBe(
       "https://api.example/api/v1/settings"
     )
+  })
+
+  it("reads the default Tokens view from an API that predates it", async () => {
+    respond({ dailyEnergy: 288, xpBookRarity: "Legendary", revision: 1 })
+
+    expect((await getPlanningSettings()).guildRaidTokens).toEqual({
+      colourBy: "Thresholds",
+      fullSpendAt: null,
+      warnBelow: null,
+    })
   })
 
   it("writes the settings", async () => {
@@ -41,6 +51,11 @@ describe("planning settings API", () => {
       preferences: ["LegendaryEventSkipDailyAds" as const],
       revision: 1,
       legendaryEventTileHidden: ["Name" as const],
+      guildRaidTokens: {
+        colourBy: "Gradient" as const,
+        fullSpendAt: 25,
+        warnBelow: 20,
+      },
     }
     const fetch = respond({ ...settings, revision: 2 })
 

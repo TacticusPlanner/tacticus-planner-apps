@@ -5,6 +5,7 @@ import {
   CalendarRange,
   BookOpen,
   Folders,
+  Coins,
   Gamepad2,
   History,
   Home,
@@ -69,6 +70,7 @@ type NavLabelKey =
   | "guild.tabs.raidLeaderboard"
   | "guild.tabs.raidLoops"
   | "guild.tabs.raidPerformance"
+  | "guild.tabs.raidTokens"
   | "guild.tabs.settings"
   | "guild.tabs.warOffense"
   | "guild.tabs.warHistory"
@@ -497,6 +499,14 @@ export const navItems: NavItem[] = [
         icon: Gauge,
         labelKey: "guild.tabs.raidPerformance",
         descriptionKey: "guild.tabs.raidPerformanceDescription",
+        groupLabelKey: "guild.groups.guildRaid",
+      },
+      {
+        path: "/guild/raid/tokens",
+        keywords: ["gr", "guild raid", "tokens", "bombs", "unused"],
+        icon: Coins,
+        labelKey: "guild.tabs.raidTokens",
+        descriptionKey: "guild.tabs.raidTokensDescription",
         groupLabelKey: "guild.groups.guildRaid",
       },
       {

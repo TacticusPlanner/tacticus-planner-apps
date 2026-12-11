@@ -135,6 +135,7 @@ describe("app routes", () => {
       "leaderboard",
       "loops",
       "performance",
+      "tokens",
       "*",
     ])
     expect(war?.path).toBe("war")

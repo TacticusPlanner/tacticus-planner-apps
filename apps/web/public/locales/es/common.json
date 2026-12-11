@@ -1108,13 +1108,16 @@
       "warOffense": "Ataque",
       "warOffenseDescription": "Registra tus ataques de la Guerra de gremios y mira qué unidades y equipos siguen libres.",
       "warHistory": "Historial",
-      "warHistoryDescription": "Tus Guerras de gremios pasadas, sus ataques y porcentajes de victoria."
+      "warHistoryDescription": "Tus Guerras de gremios pasadas, sus ataques y porcentajes de victoria.",
+      "raidTokens": "Fichas",
+      "raidTokensDescription": "Quién gastó sus fichas y bombas en cada temporada, y quién las dejó sin usar."
     },
     "settingsTabs": {
       "label": "Categorías de ajustes",
       "general": "General",
       "raid": "Incursión",
-      "personal": "Personal"
+      "personal": "Personal",
+      "tokens": "Fichas"
     },
     "groups": {
       "guild": "Gremio",
@@ -1334,6 +1337,32 @@
       "someone": "un antiguo miembro",
       "saveFailed": "No se pudo guardar el cambio",
       "conflict": "Otro líder cambió estos ajustes. Ahora se muestran sus valores."
+    },
+    "tokensSettings": {
+      "title": "Fichas",
+      "description": "Se aplican en la página Fichas para todo el gremio.",
+      "loadFailed": "No se pudieron cargar los ajustes de fichas",
+      "perSeason": {
+        "title": "Fichas por temporada",
+        "fixed": "Fijo",
+        "fromLength": "Según la duración",
+        "count": "Fichas por temporada",
+        "perDay": "Fichas por día",
+        "result": "= {{tokens}} por temporada ({{days}} días de fichas)",
+        "hint": "Las fichas se siguen regenerando el día entre temporadas y se gastan en la siguiente."
+      },
+      "bands": {
+        "title": "Rangos de color",
+        "fullSpendAt": "Gasto completo desde",
+        "warnBelow": "Avisar por debajo de",
+        "hint": "Quien está por debajo de «Avisar por debajo de» sale en rojo, y quien va de ahí hasta «Gasto completo desde», en ámbar."
+      },
+      "personal": {
+        "title": "Permitir que cada uno cambie sus rangos",
+        "hint": "Cada jugador puede colorear la página Fichas con sus propios rangos. Desactivado, todos usan estos."
+      },
+      "decrease": "Bajar",
+      "increase": "Subir"
     }
   },
   "goals": {
@@ -3070,6 +3099,18 @@
         "raidDefaults": {
           "title": "Valores predeterminados de la incursión",
           "content": "Elige la primera página de la incursión de gremio para líderes y para miembros, y los filtros con los que se abre cada página. Cada cambio se guarda al instante."
+        },
+        "tokensPerSeason": {
+          "title": "Fichas por temporada",
+          "content": "Una cantidad fija, o fichas por día por los días de fichas de la temporada."
+        },
+        "tokensBands": {
+          "title": "Rangos de color",
+          "content": "Dónde la página Fichas pasa a verde, ámbar y rojo. Nunca superan las fichas de la temporada."
+        },
+        "tokensPersonal": {
+          "title": "Rangos propios",
+          "content": "Deja que cada jugador defina sus propios rangos en la página Fichas, o mantén estos para todos."
         }
       }
     },

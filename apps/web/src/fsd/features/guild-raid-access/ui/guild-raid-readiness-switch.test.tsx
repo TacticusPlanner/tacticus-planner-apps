@@ -35,6 +35,11 @@ const stored = {
   dailyEnergy: 288,
   xpBookRarity: "Legendary",
   preferences: ["LegendaryEventShowPaidOptions"],
+  guildRaidTokens: {
+    colourBy: "Thresholds",
+    fullSpendAt: null,
+    warnBelow: null,
+  },
   revision: 3,
 }
 

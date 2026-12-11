@@ -27,6 +27,7 @@ describe("nav groups", () => {
           "/guild/raid/leaderboard",
           "/guild/raid/loops",
           "/guild/raid/performance",
+          "/guild/raid/tokens",
         ],
       ],
       ["guild.groups.guildWar", ["/guild/war/offense", "/guild/war/history"]],
@@ -54,6 +55,7 @@ describe("nav groups", () => {
       "/guild/raid/leaderboard",
       "/guild/raid/loops",
       "/guild/raid/performance",
+      "/guild/raid/tokens",
     ])
     expect(childrenOfActiveGroup(library, "/library/npcs")).toHaveLength(
       library.length

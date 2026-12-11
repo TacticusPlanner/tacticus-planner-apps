@@ -6,6 +6,7 @@ import {
   firstPageFor,
   hiddenPagesFor,
   isBuiltPage,
+  isSeasonlessPage,
   pageOfPath,
   pagePath,
   visiblePagesFor,
@@ -38,8 +39,24 @@ describe("firstPageFor", () => {
     expect(firstPageFor(defaults, "Member")).toBe("yourOverview")
     expect(firstPageFor(defaults, "Officer")).toBe("yourOverview")
     expect(firstPageFor(defaults, "Leader")).toBe("yourOverview")
-    expect(isBuiltPage("tokens")).toBe(false)
-    expect(isBuiltPage("performance")).toBe(true)
+    expect(isBuiltPage("readiness")).toBe(false)
+    expect(isBuiltPage("tokens")).toBe(true)
+  })
+
+  it("opens Tokens for an Officer when the Leaders setting is Tokens", () => {
+    const settings = {
+      firstPage: { leaders: "tokens", members: "yourOverview" },
+      hiddenPages: noneHidden,
+    } as const
+    expect(firstPageFor(settings, "Officer")).toBe("tokens")
+  })
+
+  it("opens Your overview for a Member when Tokens is set but hidden from Members", () => {
+    const settings = {
+      firstPage: { leaders: "overview", members: "tokens" },
+      hiddenPages: { officers: [], members: ["tokens"] },
+    } as const
+    expect(firstPageFor(settings, "Member")).toBe("yourOverview")
   })
 
   it("skips a first page hidden from the role", () => {
@@ -75,6 +92,7 @@ describe("hidden pages", () => {
       "leaderboard",
       "loops",
       "performance",
+      "tokens",
     ])
   })
 
@@ -84,6 +102,7 @@ describe("hidden pages", () => {
       "damage",
       "leaderboard",
       "performance",
+      "tokens",
     ])
     expect(hiddenPagesFor(hiddenPages, "Member")).toEqual([
       "overview",
@@ -94,12 +113,13 @@ describe("hidden pages", () => {
     expect(canHidePage("overview")).toBe(true)
   })
 
-  it("gives Performance a row in Who sees each page, and Your overview none", () => {
+  it("gives Performance and Tokens a row in Who sees each page, and Your overview none", () => {
     expect(BUILT_PAGES.filter(canHidePage)).toEqual([
       "damage",
       "leaderboard",
       "loops",
       "performance",
+      "tokens",
     ])
   })
 })
@@ -110,7 +130,16 @@ describe("page paths", () => {
     expect(pagePath("performance")).toBe("performance")
     expect(pageOfPath("your-overview")).toBe("yourOverview")
     expect(pageOfPath("yourOverview")).toBeNull()
-    expect(pageOfPath("tokens")).toBeNull()
+    expect(pageOfPath("tokens")).toBe("tokens")
+    expect(pageOfPath("readiness")).toBeNull()
     expect(pageOfPath(undefined)).toBeNull()
+  })
+})
+
+describe("seasonless pages", () => {
+  it("lists Tokens only", () => {
+    expect(isSeasonlessPage("tokens")).toBe(true)
+    expect(isSeasonlessPage("damage")).toBe(false)
+    expect(isSeasonlessPage(null)).toBe(false)
   })
 })

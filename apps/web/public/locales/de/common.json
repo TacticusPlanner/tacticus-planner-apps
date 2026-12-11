@@ -1108,13 +1108,16 @@
       "warOffense": "Angriff",
       "warOffenseDescription": "Erfasse deine Gildenkriegsangriffe und sieh, welche Einheiten und Teams noch frei sind.",
       "warHistory": "Verlauf",
-      "warHistoryDescription": "Deine vergangenen Gildenkriege, ihre Angriffe und Siegquoten."
+      "warHistoryDescription": "Deine vergangenen Gildenkriege, ihre Angriffe und Siegquoten.",
+      "raidTokens": "Tokens",
+      "raidTokensDescription": "Wer seine Marken und Bomben in jeder Saison genutzt hat und wer sie liegen ließ."
     },
     "settingsTabs": {
       "label": "Einstellungsbereiche",
       "general": "Allgemein",
       "raid": "Raid",
-      "personal": "Persönlich"
+      "personal": "Persönlich",
+      "tokens": "Tokens"
     },
     "groups": {
       "guild": "Gilde",
@@ -1334,6 +1337,32 @@
       "someone": "einem ehemaligen Mitglied",
       "saveFailed": "Die Änderung konnte nicht gespeichert werden",
       "conflict": "Ein anderer Anführer hat diese Einstellungen geändert. Jetzt werden seine Werte angezeigt."
+    },
+    "tokensSettings": {
+      "title": "Tokens",
+      "description": "Diese gelten auf der Tokens-Seite für alle in der Gilde.",
+      "loadFailed": "Die Tokens-Einstellungen konnten nicht geladen werden",
+      "perSeason": {
+        "title": "Marken pro Saison",
+        "fixed": "Fest",
+        "fromLength": "Aus der Saisonlänge",
+        "count": "Marken pro Saison",
+        "perDay": "Marken pro Tag",
+        "result": "= {{tokens}} pro Saison ({{days}} Tage Marken)",
+        "hint": "Marken laden sich auch am Tag zwischen zwei Saisons auf und werden in der nächsten verbraucht."
+      },
+      "bands": {
+        "title": "Farbbereiche",
+        "fullSpendAt": "Voll genutzt ab",
+        "warnBelow": "Warnen unter",
+        "hint": "Spieler unter „Warnen unter“ erscheinen rot, von „Warnen unter“ bis „Voll genutzt ab“ gelb."
+      },
+      "personal": {
+        "title": "Eigene Bereiche erlauben",
+        "hint": "Jeder Spieler kann die Tokens-Seite nach eigenen Bereichen färben. Aus, gelten für alle diese."
+      },
+      "decrease": "Senken",
+      "increase": "Erhöhen"
     }
   },
   "goals": {
@@ -3070,6 +3099,18 @@
         "raidDefaults": {
           "title": "Raid-Standards",
           "content": "Wähle die erste Gildenraid-Seite für Anführer und für Mitglieder sowie die Filter, mit denen jede Gildenraid-Seite öffnet. Jede Änderung wird sofort gespeichert."
+        },
+        "tokensPerSeason": {
+          "title": "Marken pro Saison",
+          "content": "Eine feste Zahl oder Marken pro Tag mal die Tage mit Marken der Saison."
+        },
+        "tokensBands": {
+          "title": "Farbbereiche",
+          "content": "Ab wann die Tokens-Seite grün, gelb und rot färbt. Sie gehen nie über die Marken der Saison hinaus."
+        },
+        "tokensPersonal": {
+          "title": "Eigene Bereiche",
+          "content": "Lass jeden Spieler eigene Bereiche auf der Tokens-Seite festlegen, oder behalte diese für alle."
         }
       }
     },

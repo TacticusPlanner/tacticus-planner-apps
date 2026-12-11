@@ -23,6 +23,7 @@ vi.mock("@/features/guild-raid-access", () => ({
 
 vi.mock("@/features/guild-raid-filters", () => ({
   GuildRaidDefaultsCard: () => <div data-testid="guild-raid-defaults" />,
+  GuildRaidTokensCard: () => <div data-testid="guild-raid-tokens" />,
 }))
 
 vi.mock("@/features/guild-access", () => ({
@@ -37,6 +38,7 @@ import {
   GuildSettingsPersonal,
   GuildSettingsRaid,
   GuildSettingsRoute,
+  GuildSettingsTokens,
 } from "./guild-settings-route"
 
 const guild: RegisteredGuild = {
@@ -60,7 +62,7 @@ const guild: RegisteredGuild = {
 }
 
 describe("GuildSettingsRoute", () => {
-  it("shows the General, Raid and Personal tabs with the URL's category selected", () => {
+  it("shows a confirmed leader the General, Raid, Tokens and Personal tabs with the URL's category selected", () => {
     outlet.guild = guild
     render(<GuildSettingsRoute />, { route: "/guild/settings/raid" })
 
@@ -69,12 +71,45 @@ describe("GuildSettingsRoute", () => {
     ).toEqual([
       "guild-settings-tab-general",
       "guild-settings-tab-raid",
+      "guild-settings-tab-tokens",
       "guild-settings-tab-personal",
     ])
     expect(screen.getByTestId("guild-settings-tab-raid")).toHaveAttribute(
       "aria-selected",
       "true"
     )
+  })
+})
+
+describe("GuildSettingsRoute for a member", () => {
+  it("leaves the Tokens tab out", () => {
+    outlet.guild = { ...guild, callerRole: "Member", canManageMembers: false }
+    render(<GuildSettingsRoute />, { route: "/guild/settings/general" })
+
+    expect(
+      screen.getAllByRole("tab").map((tab) => tab.getAttribute("data-testid"))
+    ).toEqual([
+      "guild-settings-tab-general",
+      "guild-settings-tab-raid",
+      "guild-settings-tab-personal",
+    ])
+  })
+})
+
+describe("GuildSettingsTokens", () => {
+  it("shows a confirmed leader the Tokens card", () => {
+    outlet.guild = guild
+    render(<GuildSettingsTokens />, { route: "/guild/settings/tokens" })
+
+    expect(screen.getByTestId("guild-raid-tokens")).toBeInTheDocument()
+  })
+
+  it("sends a member to General instead", () => {
+    outlet.guild = { ...guild, callerRole: "Member", canManageMembers: false }
+    render(<GuildSettingsTokens />, { route: "/guild/settings/tokens" })
+
+    expect(screen.queryByTestId("guild-settings-tokens")).toBeNull()
+    expect(screen.queryByTestId("guild-raid-tokens")).toBeNull()
   })
 })
 

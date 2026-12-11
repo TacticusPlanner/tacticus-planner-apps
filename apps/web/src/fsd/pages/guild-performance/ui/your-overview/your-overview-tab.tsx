@@ -26,10 +26,12 @@ import type {
   GuildRaidSummary,
 } from "@/entities/guild-raid/performance"
 import { EncounterIcon, useRaidBossDisplay } from "@/entities/raid-boss"
+import { useDateLocale, useNow } from "@/shared/lib"
 import { CaptureButton, EmptyState, StatTile, TruncatedText } from "@/shared/ui"
 
 import { EMPTY_HIT_FILTERS } from "../../model/hit-filters"
 import { usePerformanceContext } from "../../model/performance-context"
+import { seasonLine } from "../../model/season-line"
 import { FairShareInfo, PiInfo } from "../performance/explanations"
 import { HitsState } from "../performance-states"
 import type { HitsQueryState } from "../performance-states"
@@ -118,8 +120,29 @@ function SeasonCard({
   const { locale } = usePerformanceContext()
   const display = useRaidBossDisplay()
   const card = useRef<HTMLElement>(null)
+  const dateLocale = useDateLocale()
+  const now = useNow(60_000)
   const { row } = season
   const name = row.player.label ?? ""
+  const shown = summary.seasons.find((item) => item.season === summary.season)
+  const line = shown
+    ? seasonLine(shown, now, dateLocale)
+    : ({ kind: "plain" } as const)
+  const seasonText =
+    line.kind === "live"
+      ? t("guildPerformance:yourOverview.seasonLive", {
+          season: summary.season,
+          n: line.n,
+          m: line.m,
+        })
+      : line.kind === "dates"
+        ? t("guildPerformance:yourOverview.seasonDates", {
+            season: summary.season,
+            range: line.range,
+          })
+        : t("guildPerformance:yourOverview.seasonN", {
+            season: summary.season,
+          })
   const piBand = row.pi == null ? null : band(row.pi)
   const damageBand =
     season.damageRatio == null ? null : band(season.damageRatio)
@@ -155,11 +178,7 @@ function SeasonCard({
           <TruncatedText>{name}</TruncatedText>
         </h2>
         <StatusChip kind="you" />
-        <span className="text-sm text-muted-foreground">
-          {t("guildPerformance:yourOverview.seasonN", {
-            season: summary.season,
-          })}
-        </span>
+        <span className="text-sm text-muted-foreground">{seasonText}</span>
         <span className="ml-auto">
           <CaptureButton
             fileName={`your-season-${summary.season}`}

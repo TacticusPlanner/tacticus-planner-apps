@@ -1907,15 +1907,35 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, what the summary hides below Whole guild, and the default filters.
+     * Reads the guild's Guild Raid settings: the first page and the hidden pages per role group, what the summary hides below Whole guild, the default filters, and the tokens expectations.
      * @description For any linked member, whatever their role, claim or raid access: the defaults while none are stored. Never calls the Tacticus API.
      */
     get: operations["TacticusPlannerApiFeaturesGuildsGetGuildRaidSettingsEndpoint"]
     /**
      * Replaces the guild's Guild Raid settings.
-     * @description For a confirmed Leader or Co-Leader. Send the revision you read; another change since answers 409 concurrency. Records the time and the caller's guild player. A boss pair is not checked against the stored seasons. Applies to the next read and never calls the Tacticus API.
+     * @description For a confirmed Leader or Co-Leader. Send the revision you read; another change since answers 409 concurrency. Records the time and the caller's guild player. A boss pair is not checked against the stored seasons. Leaving tokens out keeps the stored tokens expectations. Applies to the next read and never calls the Tacticus API.
      */
     put: operations["TacticusPlannerApiFeaturesGuildsSetGuildRaidSettingsEndpoint"]
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/guild/raid/tokens": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Counts each player's raid tokens (battle hits) and bombs in the guild's newest 12 stored seasons, as far as the caller's raid access allows.
+     * @description Seasons go oldest first. A null cell means no hit is recorded; a current member reads 0 in the live season. Averages cover final seasons only. The guild row is computed over every player. Reads only stored data and never calls the Tacticus API.
+     */
+    get: operations["TacticusPlannerApiFeaturesGuildsGetGuildRaidTokensEndpoint"]
+    put?: never
     post?: never
     delete?: never
     options?: never
@@ -2159,6 +2179,27 @@ export interface paths {
     get: operations["TacticusPlannerApiFeaturesLegendaryEventPlansListLegendaryEventRunRecordsEndpoint"]
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/link/sync": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Gets the current profile's last Tacticus Planner Link sync. */
+    get: operations["TacticusPlannerApiFeaturesLinkSyncGetLinkSyncEndpoint"]
+    put?: never
+    /**
+     * Writes the parsed sections of the player's game file into the manual overrides.
+     * @description For each section sent, replaces the override records it covers: Incursion stars of each MoW in the section, battle progress of the regular campaigns in the section, and the Onslaught position of each alliance in the section. A section whose hash matches the last sync, or that comes from an older file, writes nothing.
+     */
+    post: operations["TacticusPlannerApiFeaturesLinkSyncLinkSyncEndpoint"]
     delete?: never
     options?: never
     head?: never
@@ -5208,6 +5249,10 @@ export interface components {
       /** Format: int32 */
       season: number
       final: boolean
+      /** Format: date-time */
+      startsAt: null | string
+      /** Format: date-time */
+      endsAt: null | string
     }
     GuildRaidSeasonStatusResponse: {
       /** Format: int32 */
@@ -5235,6 +5280,7 @@ export interface components {
       hiddenPages: components["schemas"]["GuildRaidHiddenPages"]
       privacy: components["schemas"]["GuildRaidPrivacy"]
       defaultFilter: components["schemas"]["GuildRaidDefaultFilter"]
+      tokens: components["schemas"]["GuildRaidTokens"]
       /** Format: int64 */
       revision: number
       /** Format: date-time */
@@ -5270,6 +5316,86 @@ export interface components {
       loops: null | components["schemas"]["GuildRaidLoopSummary"][]
       comps: null | components["schemas"]["GuildRaidCompSummary"][]
       players: null | components["schemas"]["GuildRaidPlayerFigures"][]
+    }
+    GuildRaidTokens: {
+      mode: components["schemas"]["GuildRaidTokensMode"]
+      /** Format: int32 */
+      perSeason: number
+      /** Format: int32 */
+      perDay: number
+      /** Format: int32 */
+      fullSpendAt: number
+      /** Format: int32 */
+      warnBelow: number
+      allowPersonalBands: boolean
+    }
+    GuildRaidTokensAverage: {
+      /** Format: double */
+      tokens: null | number
+      /** Format: double */
+      bombs: null | number
+    }
+    GuildRaidTokensCell: {
+      /** Format: int32 */
+      tokens: null | number
+      /** Format: int32 */
+      bombs: null | number
+    }
+    /** @enum {string} */
+    GuildRaidTokensColourBy: "Thresholds" | "Gradient"
+    GuildRaidTokensGuild: {
+      cells: components["schemas"]["IReadOnlyListOfGuildRaidTokensAverage"]
+      /** Format: double */
+      averageTokens: null | number
+      /** Format: double */
+      averageBombs: null | number
+    }
+    /** @enum {string} */
+    GuildRaidTokensMode: "Fixed" | "PerDay"
+    GuildRaidTokensRequest: {
+      mode: null | components["schemas"]["GuildRaidTokensMode"]
+      /** Format: int32 */
+      perSeason: null | number
+      /** Format: int32 */
+      perDay: null | number
+      /** Format: int32 */
+      fullSpendAt: null | number
+      /** Format: int32 */
+      warnBelow: null | number
+      allowPersonalBands: null | boolean
+    }
+    GuildRaidTokensResponse: {
+      seasons: components["schemas"]["IReadOnlyListOfGuildRaidTokensSeason"]
+      players: components["schemas"]["IReadOnlyListOfGuildRaidTokensRow"]
+      guild: components["schemas"]["GuildRaidTokensGuild"]
+    }
+    GuildRaidTokensRow: {
+      player: components["schemas"]["GuildRaidPlayerRef"]
+      cells: components["schemas"]["IReadOnlyListOfGuildRaidTokensCell"]
+      /** Format: double */
+      averageTokens: null | number
+      /** Format: double */
+      averageBombs: null | number
+    }
+    GuildRaidTokensSeason: {
+      /** Format: int32 */
+      season: number
+      final: boolean
+      /** Format: date-time */
+      startsAt: null | string
+      /** Format: date-time */
+      endsAt: null | string
+      /** Format: int32 */
+      tokenDays: null | number
+      /** Format: int32 */
+      tokensPerSeason: number
+    }
+    GuildRaidTokensView: {
+      colourBy: components["schemas"]["GuildRaidTokensColourBy"]
+      /** Format: int32 */
+      fullSpendAt: null | number
+      /** Format: int32 */
+      warnBelow: null | number
     }
     GuildRaidTopHit: {
       /** Format: int32 */
@@ -5607,6 +5733,10 @@ export interface components {
     IReadOnlyListOfGuildRaidPlayerEnemyFigures: components["schemas"]["GuildRaidPlayerEnemyFigures"][]
     IReadOnlyListOfGuildRaidPrimeStatusResponse: components["schemas"]["GuildRaidPrimeStatusResponse"][]
     IReadOnlyListOfGuildRaidSeasonRef: components["schemas"]["GuildRaidSeasonRef"][]
+    IReadOnlyListOfGuildRaidTokensAverage: components["schemas"]["GuildRaidTokensAverage"][]
+    IReadOnlyListOfGuildRaidTokensCell: components["schemas"]["GuildRaidTokensCell"][]
+    IReadOnlyListOfGuildRaidTokensRow: components["schemas"]["GuildRaidTokensRow"][]
+    IReadOnlyListOfGuildRaidTokensSeason: components["schemas"]["GuildRaidTokensSeason"][]
     IReadOnlyListOfGuildWarAttackResponse: components["schemas"]["GuildWarAttackResponse"][]
     IReadOnlyListOfGuildWarEnemyUnitDto: components["schemas"]["GuildWarEnemyUnitDto"][]
     IReadOnlyListOfGuildWarLineupUnitDto: components["schemas"]["GuildWarLineupUnitDto"][]
@@ -5626,6 +5756,13 @@ export interface components {
     IReadOnlyListOfLegendaryEventRunRecordTeamResponse: components["schemas"]["LegendaryEventRunRecordTeamResponse"][]
     IReadOnlyListOfLegendaryEventTeamResponse: components["schemas"]["LegendaryEventTeamResponse"][]
     IReadOnlyListOfLegendaryEventTeamRunDepthResponse: components["schemas"]["LegendaryEventTeamRunDepthResponse"][]
+    IReadOnlyListOfLinkCampaignBattle: components["schemas"]["LinkCampaignBattle"][]
+    IReadOnlyListOfLinkCampaignGroup: components["schemas"]["LinkCampaignGroup"][]
+    IReadOnlyListOfLinkIncursionLevel: components["schemas"]["LinkIncursionLevel"][]
+    IReadOnlyListOfLinkIncursionMow: components["schemas"]["LinkIncursionMow"][]
+    IReadOnlyListOfLinkIncursionTier: components["schemas"]["LinkIncursionTier"][]
+    IReadOnlyListOfLinkOnslaughtAlliance: components["schemas"]["LinkOnslaughtAlliance"][]
+    IReadOnlyListOfLinkSyncSectionStateResponse: components["schemas"]["LinkSyncSectionStateResponse"][]
     IReadOnlyListOfPersonalRosterSnapshotResponse: components["schemas"]["PersonalRosterSnapshotResponse"][]
     IReadOnlyListOfPlayerDataManifestChunk: components["schemas"]["PlayerDataManifestChunk"][]
     IReadOnlyListOfRosterAbilityResponse: components["schemas"]["RosterAbilityResponse"][]
@@ -5789,6 +5926,99 @@ export interface components {
       | "SupportTraits"
       | "Relic"
     LegendaryEventTilePartArray: components["schemas"]["LegendaryEventTilePart"][]
+    LinkCampaignBattle: {
+      /** Format: int32 */
+      battleIndex: number
+      /** Format: int32 */
+      stars: number
+      lightningVictory: boolean
+    }
+    LinkCampaignGroup: {
+      groupId: string
+      battles: components["schemas"]["IReadOnlyListOfLinkCampaignBattle"]
+    }
+    LinkCampaignsSection: {
+      hash: string
+      groups: components["schemas"]["IReadOnlyListOfLinkCampaignGroup"]
+    }
+    LinkIncursionLevel: {
+      /** Format: int32 */
+      nodeIndex: number
+      /** Format: int32 */
+      stars: number
+    }
+    LinkIncursionMow: {
+      mowId: string
+      tiers: components["schemas"]["IReadOnlyListOfLinkIncursionTier"]
+    }
+    LinkIncursionSection: {
+      hash: string
+      mows: components["schemas"]["IReadOnlyListOfLinkIncursionMow"]
+    }
+    LinkIncursionTier: {
+      /** Format: int32 */
+      tierIndex: number
+      levels: components["schemas"]["IReadOnlyListOfLinkIncursionLevel"]
+    }
+    LinkOnslaughtAlliance: {
+      alliance: string
+      /** Format: int32 */
+      highestUnlockedTier: number
+    }
+    LinkOnslaughtSection: {
+      hash: string
+      alliances: components["schemas"]["IReadOnlyListOfLinkOnslaughtAlliance"]
+    }
+    LinkSyncRequest: {
+      /** Format: int32 */
+      contractVersion: number
+      source: string
+      linkVersion: null | string
+      /** Format: date-time */
+      fileWrittenAt: string
+      sections: components["schemas"]["LinkSyncSections"]
+    }
+    LinkSyncResponse: {
+      /** Format: date-time */
+      syncedAt: string
+      /** Format: int64 */
+      revision: number
+      sections: components["schemas"]["LinkSyncSectionResults"]
+    }
+    LinkSyncSectionResult: {
+      status: string
+      /** Format: int32 */
+      written: number
+      /** Format: int32 */
+      skipped: number
+    }
+    LinkSyncSectionResults: {
+      incursion: null | components["schemas"]["LinkSyncSectionResult"]
+      campaigns: null | components["schemas"]["LinkSyncSectionResult"]
+      onslaught: null | components["schemas"]["LinkSyncSectionResult"]
+    }
+    LinkSyncSections: {
+      incursion: null | components["schemas"]["LinkIncursionSection"]
+      campaigns: null | components["schemas"]["LinkCampaignsSection"]
+      onslaught: null | components["schemas"]["LinkOnslaughtSection"]
+    }
+    LinkSyncSectionStateResponse: {
+      name: string
+      hash: string
+      /** Format: date-time */
+      fileWrittenAt: string
+      /** Format: date-time */
+      syncedAt: string
+    }
+    LinkSyncStateResponse: {
+      /** Format: date-time */
+      syncedAt: string
+      source: string
+      linkVersion: null | string
+      /** Format: date-time */
+      fileWrittenAt: string
+      sections: components["schemas"]["IReadOnlyListOfLinkSyncSectionStateResponse"]
+    }
     ListGoalsResponse: {
       goals: components["schemas"]["ListOfGoalDetailResponse"]
       /** Format: int64 */
@@ -6091,6 +6321,7 @@ export interface components {
       privacy: null | components["schemas"]["GuildRaidPrivacyRequest"]
       defaultFilter:
         null | components["schemas"]["GuildRaidDefaultFilterRequest"]
+      tokens?: null | components["schemas"]["GuildRaidTokensRequest"]
     }
     StartGuildWarRequest: {
       seasonId: string
@@ -6395,6 +6626,7 @@ export interface components {
       preferences?: null | components["schemas"]["UserPreference"][]
       legendaryEventTileHidden?:
         null | components["schemas"]["LegendaryEventTilePart"][]
+      guildRaidTokens?: null | components["schemas"]["GuildRaidTokensView"]
     }
     UpgradeMaterialTargetRequest: {
       upgradeId: string
@@ -6447,6 +6679,7 @@ export interface components {
       /** Format: int64 */
       revision: number
       legendaryEventTileHidden: components["schemas"]["LegendaryEventTilePartArray"]
+      guildRaidTokens: components["schemas"]["GuildRaidTokensView"]
     }
     V1GoalOutcome: {
       status: components["schemas"]["V1GoalOutcomeStatus"]
@@ -12486,7 +12719,7 @@ export interface operations {
           "application/json": components["schemas"]["GuildRaidSettingsResponse"]
         }
       }
-      /** @description A field is missing or unknown, a hidden page is listed twice for a role group or is Your overview, the team minimum is outside 1 to 10, or the boss pairs are empty, over 40, duplicated or have a blank boss id. */
+      /** @description A field is missing or unknown, a hidden page is listed twice for a role group or is Your overview, the team minimum is outside 1 to 10, or the boss pairs are empty, over 40, duplicated or have a blank boss id, or tokens are incomplete, out of range or have Warn below over Full spend at or Full spend at over the season's tokens. */
       400: {
         headers: {
           [name: string]: unknown
@@ -12523,6 +12756,62 @@ export interface operations {
         }
       }
       /** @description guildNotLinked, or concurrency. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGuildsGetGuildRaidTokensEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The Tokens table. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["GuildRaidTokensResponse"]
+        }
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildRaidAccessDenied: None; or guildRaidPageHidden: the guild hides Tokens from the caller's role. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The authenticated account/profile has not been provisioned. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildNotLinked: no registered guild is linked to the caller. */
       409: {
         headers: {
           [name: string]: unknown
@@ -13465,6 +13754,111 @@ export interface operations {
       }
       /** @description The caller has no profile. */
       404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesLinkSyncGetLinkSyncEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The last sync and the sections it wrote. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["LinkSyncStateResponse"]
+        }
+      }
+      /** @description The profile never synced. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesLinkSyncLinkSyncEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LinkSyncRequest"]
+      }
+    }
+    responses: {
+      /** @description What each section did. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["LinkSyncResponse"]
+        }
+      }
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The overrides kept changing during the sync; send it again. */
+      409: {
         headers: {
           [name: string]: unknown
         }

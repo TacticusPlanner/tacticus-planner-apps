@@ -530,7 +530,8 @@ function customSeed(season: {
       }))
 }
 
-function LastChange({ settings }: { settings: GuildRaidSettings }) {
+/** Who changed the Raid settings last, and when; the Raid defaults and Tokens cards share it. */
+export function LastChange({ settings }: { settings: GuildRaidSettings }) {
   const { t } = useTranslation()
   const locale = useDateLocale()
   if (!settings.updatedAt) {

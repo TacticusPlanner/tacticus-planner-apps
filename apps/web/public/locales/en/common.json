@@ -1108,13 +1108,16 @@
       "warOffense": "Offense",
       "warOffenseDescription": "Log your Guild War attacks and see which units and teams are still free.",
       "warHistory": "History",
-      "warHistoryDescription": "Your past Guild Wars, their attacks and win rates."
+      "warHistoryDescription": "Your past Guild Wars, their attacks and win rates.",
+      "raidTokens": "Tokens",
+      "raidTokensDescription": "Who spent their tokens and bombs each season, and who left them unused."
     },
     "settingsTabs": {
       "label": "Settings categories",
       "general": "General",
       "raid": "Raid",
-      "personal": "Personal"
+      "personal": "Personal",
+      "tokens": "Tokens"
     },
     "groups": {
       "guild": "Guild",
@@ -1334,6 +1337,32 @@
       "someone": "a former member",
       "saveFailed": "Couldn't save the change",
       "conflict": "Another leader changed these settings. Their values are shown now."
+    },
+    "tokensSettings": {
+      "title": "Tokens",
+      "description": "These apply to the Tokens page for everyone in the guild.",
+      "loadFailed": "Couldn't load the tokens settings",
+      "perSeason": {
+        "title": "Tokens per season",
+        "fixed": "Fixed",
+        "fromLength": "From season length",
+        "count": "Tokens per season",
+        "perDay": "Tokens per day",
+        "result": "= {{tokens}} per season ({{days}} days of tokens)",
+        "hint": "Tokens keep regenerating on the day between seasons, and are spent in the next one."
+      },
+      "bands": {
+        "title": "Colour bands",
+        "fullSpendAt": "Full spend at",
+        "warnBelow": "Warn below",
+        "hint": "Players under Warn below show red, and those from Warn below up to Full spend at show amber."
+      },
+      "personal": {
+        "title": "Let people change bands for themselves",
+        "hint": "Each player can colour the Tokens page by their own bands. Off, everyone uses these."
+      },
+      "decrease": "Lower",
+      "increase": "Raise"
     }
   },
   "goals": {
@@ -3070,6 +3099,18 @@
         "raidDefaults": {
           "title": "Raid defaults",
           "content": "Choose the first Guild Raid page for leaders and for members, and the filters every Guild Raid page opens with. Each change saves at once."
+        },
+        "tokensPerSeason": {
+          "title": "Tokens per season",
+          "content": "A fixed count, or tokens per day times the season's days of tokens."
+        },
+        "tokensBands": {
+          "title": "Colour bands",
+          "content": "Where the Tokens page turns green, amber and red. They never go past the season's tokens."
+        },
+        "tokensPersonal": {
+          "title": "Personal bands",
+          "content": "Let each player set their own bands on the Tokens page, or keep everyone on these."
         }
       }
     },

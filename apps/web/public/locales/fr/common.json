@@ -1108,13 +1108,16 @@
       "warOffense": "Attaque",
       "warOffenseDescription": "Notez vos attaques de Guerre de guilde et voyez quelles unités et équipes sont encore libres.",
       "warHistory": "Historique",
-      "warHistoryDescription": "Vos Guerres de guilde passées, leurs attaques et taux de victoire."
+      "warHistoryDescription": "Vos Guerres de guilde passées, leurs attaques et taux de victoire.",
+      "raidTokens": "Jetons",
+      "raidTokensDescription": "Qui a dépensé ses jetons et ses bombes à chaque saison, et qui les a laissés inutilisés."
     },
     "settingsTabs": {
       "label": "Catégories de paramètres",
       "general": "Général",
       "raid": "Raid",
-      "personal": "Personnel"
+      "personal": "Personnel",
+      "tokens": "Jetons"
     },
     "groups": {
       "guild": "Guilde",
@@ -1334,6 +1337,32 @@
       "someone": "un ancien membre",
       "saveFailed": "Impossible d'enregistrer la modification",
       "conflict": "Un autre chef a modifié ces réglages. Ses valeurs sont affichées maintenant."
+    },
+    "tokensSettings": {
+      "title": "Jetons",
+      "description": "Ces réglages s'appliquent à la page Jetons pour toute la guilde.",
+      "loadFailed": "Impossible de charger les réglages des jetons",
+      "perSeason": {
+        "title": "Jetons par saison",
+        "fixed": "Fixe",
+        "fromLength": "Selon la durée",
+        "count": "Jetons par saison",
+        "perDay": "Jetons par jour",
+        "result": "= {{tokens}} par saison ({{days}} jours de jetons)",
+        "hint": "Les jetons se rechargent aussi le jour entre deux saisons et se dépensent dans la suivante."
+      },
+      "bands": {
+        "title": "Seuils de couleur",
+        "fullSpendAt": "Tout dépensé à partir de",
+        "warnBelow": "Alerte en dessous de",
+        "hint": "Les joueurs sous « Alerte en dessous de » apparaissent en rouge, et ceux entre ce seuil et « Tout dépensé à partir de » en orange."
+      },
+      "personal": {
+        "title": "Autoriser chacun à choisir ses seuils",
+        "hint": "Chaque joueur peut colorer la page Jetons selon ses propres seuils. Désactivé, tout le monde utilise ceux-ci."
+      },
+      "decrease": "Baisser",
+      "increase": "Augmenter"
     }
   },
   "goals": {
@@ -3070,6 +3099,18 @@
         "raidDefaults": {
           "title": "Réglages par défaut du raid",
           "content": "Choisissez la première page du raid de guilde pour les chefs et pour les membres, et les filtres avec lesquels s'ouvre chaque page du raid. Chaque modification est enregistrée aussitôt."
+        },
+        "tokensPerSeason": {
+          "title": "Jetons par saison",
+          "content": "Un nombre fixe, ou des jetons par jour multipliés par les jours de jetons de la saison."
+        },
+        "tokensBands": {
+          "title": "Seuils de couleur",
+          "content": "Où la page Jetons passe au vert, à l'orange et au rouge. Ils ne dépassent jamais les jetons de la saison."
+        },
+        "tokensPersonal": {
+          "title": "Seuils personnels",
+          "content": "Laissez chaque joueur fixer ses propres seuils sur la page Jetons, ou gardez ceux-ci pour tous."
         }
       }
     },
