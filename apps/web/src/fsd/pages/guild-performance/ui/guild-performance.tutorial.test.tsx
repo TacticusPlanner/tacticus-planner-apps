@@ -104,4 +104,26 @@ describe("useGuildPerformanceTutorial", () => {
       "your-best-hits",
     ])
   })
+
+  it("tours Tokens' settings bar, then its tables on desktop and its cards on mobile", () => {
+    renderHook(() =>
+      useGuildPerformanceTutorial("tokens", raidAccessFlags("WholeGuild"), true)
+    )
+    const steps = useTourPageSteps.mock.lastCall?.[0] as {
+      desktop: { target: unknown }[]
+      mobile: { target: unknown }[]
+    }
+    const shell = ["gp-season", "gp-filters", "gp-access", "gp-refresh"]
+    expect(targets(steps.desktop)).toEqual([
+      ...shell,
+      "tokens-settings",
+      "tokens-table",
+      "tokens-bombs",
+    ])
+    expect(targets(steps.mobile)).toEqual([
+      ...shell,
+      "tokens-settings",
+      "tokens-cards",
+    ])
+  })
 })

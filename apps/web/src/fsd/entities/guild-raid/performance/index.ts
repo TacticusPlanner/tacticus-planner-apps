@@ -13,6 +13,9 @@ export {
   type GuildRaidPlayerFigures,
   type GuildRaidSeasonRef,
   type GuildRaidSummary,
+  type GuildRaidTokens,
+  type GuildRaidTokensRow,
+  type GuildRaidTokensSeason,
   type GuildRaidTopHit,
   type GuildRaidTotals,
 } from "./api/guild-raid-performance.api"

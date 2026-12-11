@@ -36,6 +36,9 @@ const GuildSettingsGeneral = lazy(() =>
 const GuildSettingsRaid = lazy(() =>
   import("./ui/guild-page").then((m) => ({ default: m.GuildSettingsRaid }))
 )
+const GuildSettingsTokens = lazy(() =>
+  import("./ui/guild-page").then((m) => ({ default: m.GuildSettingsTokens }))
+)
 const GuildSettingsPersonal = lazy(() =>
   import("./ui/guild-page").then((m) => ({ default: m.GuildSettingsPersonal }))
 )
@@ -65,6 +68,7 @@ export const routes: RouteObject[] = [
       },
       { path: "general", element: <GuildSettingsGeneral /> },
       { path: "raid", element: <GuildSettingsRaid /> },
+      { path: "tokens", element: <GuildSettingsTokens /> },
       { path: "personal", element: <GuildSettingsPersonal /> },
     ],
   },

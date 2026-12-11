@@ -1,0 +1,136 @@
+import { act, renderHook, waitFor } from "@testing-library/react"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import type { PlanningSettings } from "@/entities/planning-setting"
+
+const save = vi.fn<(settings: PlanningSettings) => Promise<PlanningSettings>>()
+let settings: PlanningSettings
+
+vi.mock("@/entities/planning-setting", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/planning-setting")>()),
+  usePlanningSettings: () => ({ settings, save }),
+}))
+const toastError = vi.fn()
+vi.mock("@workspace/ui/lib/toast", () => ({
+  toast: { error: (message: string) => toastError(message) },
+}))
+
+import { useTokensView } from "./use-tokens-view"
+
+const guild = { fullSpendAt: 26, warnBelow: 23, allowPersonalBands: true }
+
+beforeEach(() => {
+  save.mockReset()
+  toastError.mockReset()
+  settings = {
+    dailyEnergy: 288,
+    xpBookRarity: "Legendary",
+    preferences: [],
+    revision: 4,
+    legendaryEventTileHidden: [],
+    guildRaidTokens: {
+      colourBy: "Thresholds",
+      fullSpendAt: null,
+      warnBelow: null,
+    },
+  }
+})
+
+describe("useTokensView", () => {
+  it("saves a Member's own bands and colours by them", async () => {
+    save.mockImplementation((next) =>
+      Promise.resolve({ ...next, revision: next.revision + 1 })
+    )
+    const { result } = renderHook(() => useTokensView(guild))
+    expect(result.current.bands).toEqual({
+      fullSpendAt: 26,
+      warnBelow: 23,
+      own: false,
+    })
+
+    act(() => result.current.setBands({ fullSpendAt: 27, warnBelow: 23 }))
+
+    expect(result.current.bands).toEqual({
+      fullSpendAt: 27,
+      warnBelow: 23,
+      own: true,
+    })
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
+    expect(save.mock.calls[0]?.[0]).toMatchObject({
+      revision: 4,
+      guildRaidTokens: {
+        colourBy: "Thresholds",
+        fullSpendAt: 27,
+        warnBelow: 23,
+      },
+    })
+  })
+
+  it("sends quick changes one after another, each on the revision the last one returned", async () => {
+    save.mockImplementation((next) =>
+      Promise.resolve({ ...next, revision: next.revision + 1 })
+    )
+    const { result } = renderHook(() => useTokensView(guild))
+
+    act(() => result.current.setColourBy("Gradient"))
+    act(() => result.current.setBands({ fullSpendAt: 25, warnBelow: 20 }))
+
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2))
+    expect(save.mock.calls.map((call) => call[0].revision)).toEqual([4, 5])
+    expect(save.mock.calls[1]?.[0].guildRaidTokens).toEqual({
+      colourBy: "Gradient",
+      fullSpendAt: 25,
+      warnBelow: 20,
+    })
+  })
+
+  it("ignores stored own bands, and saves none, when the guild doesn't allow them", () => {
+    settings.guildRaidTokens = {
+      colourBy: "Thresholds",
+      fullSpendAt: 27,
+      warnBelow: 23,
+    }
+    const { result } = renderHook(() =>
+      useTokensView({ ...guild, allowPersonalBands: false })
+    )
+
+    expect(result.current.canSetBands).toBe(false)
+    expect(result.current.bands).toEqual({
+      fullSpendAt: 26,
+      warnBelow: 23,
+      own: false,
+    })
+    act(() => result.current.setBands({ fullSpendAt: 20, warnBelow: 10 }))
+    expect(save).not.toHaveBeenCalled()
+  })
+
+  it("puts the stored view back with a toast when a save fails", async () => {
+    save.mockRejectedValue(new Error("offline"))
+    const { result } = renderHook(() => useTokensView(guild))
+
+    act(() => result.current.setColourBy("Gradient"))
+    expect(result.current.colourBy).toBe("Gradient")
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(result.current.colourBy).toBe("Thresholds"))
+  })
+
+  it("clears the viewer's own bands", async () => {
+    settings.guildRaidTokens = {
+      colourBy: "Thresholds",
+      fullSpendAt: 27,
+      warnBelow: 23,
+    }
+    save.mockImplementation((next) => Promise.resolve(next))
+    const { result } = renderHook(() => useTokensView(guild))
+
+    act(() => result.current.clearOwnBands())
+
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
+    expect(save.mock.calls[0]?.[0].guildRaidTokens).toEqual({
+      colourBy: "Thresholds",
+      fullSpendAt: null,
+      warnBelow: null,
+    })
+  })
+})

@@ -69,3 +69,11 @@ describe("excludedKey", () => {
     )
   })
 })
+
+describe("tokens query", () => {
+  it("is one entry under the raid data, so the toolbar's refresh reaches it", () => {
+    const { queryKey } = guildRaidPerformanceQueries.tokens()
+    expect(queryKey).toEqual(["guild-raid-performance", "tokens"])
+    expect(guildRaidPerformanceQueries.tokens().queryKey).toEqual(queryKey)
+  })
+})

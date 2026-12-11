@@ -438,6 +438,22 @@
     "yourBestHits": {
       "title": "Vos meilleurs coups",
       "content": "Vos cinq plus gros coups avec leurs équipes. Copier pour Discord colle un résumé par rareté."
+    },
+    "tokensSettings": {
+      "title": "Votre affichage",
+      "content": "Colorez selon les seuils ou du plus bas au plus haut de chaque saison. Si votre guilde l'autorise, fixez vos propres seuils ; ils sont enregistrés dans votre compte."
+    },
+    "tokensTable": {
+      "title": "Jetons par saison",
+      "content": "Une colonne par saison, celle en cours en dernier, colorée selon les jours déjà joués. La moyenne est à côté des noms. Appuyez sur un en-tête pour trier."
+    },
+    "tokensBombs": {
+      "title": "Bombes",
+      "content": "Les bombes par saison, sans couleur car elles sont facultatives. Le tri suit celui du tableau des jetons."
+    },
+    "tokensCards": {
+      "title": "Une carte par joueur",
+      "content": "Les six dernières saisons en barres, avec la dernière valeur, la moyenne et la moyenne de bombes. Triez par moyenne ou par nom."
     }
   },
   "performance": {
@@ -586,7 +602,9 @@
     "allHits_other": "Vos {{count}} coups dans Dégâts",
     "othersHidden": "Les coups des autres membres sont masqués par les paramètres de votre guilde",
     "noHits": "Aucun de vos coups ne correspond à ces filtres",
-    "unconfirmed": "Vos chiffres apparaissent dès qu'un chef vous confirme"
+    "unconfirmed": "Vos chiffres apparaissent dès qu'un chef vous confirme",
+    "seasonLive": "Saison {{season}} · jour {{n}} sur {{m}}",
+    "seasonDates": "Saison {{season}} · {{range}}"
   },
   "explain": {
     "pi": {
@@ -607,5 +625,63 @@
       "example": "30 M en 20 coups font une moyenne de 1,5 M. Face à une moyenne de guilde de 1,2 M, cela fait +25 %.",
       "compare": "Contrairement au PI, elle ne pondère pas les boss : les coups sur des boss qui encaissent plus de dégâts la font monter. Utilisez le PI pour comparer la qualité des coups, et ceci pour les dégâts bruts par jeton."
     }
+  },
+  "seasonless": {
+    "caption": "Jetons couvre les 12 dernières saisons et ignore les filtres"
+  },
+  "tokens": {
+    "settingsLabel": "Affichage des jetons",
+    "colourBy": "Colorer selon",
+    "thresholds": "Seuils",
+    "gradient": "Dégradé",
+    "fullSpendAt": "Tout dépensé à partir de",
+    "warnBelow": "Alerte en dessous de",
+    "decrease": "Baisser",
+    "increase": "Augmenter",
+    "useGuildBands": "Utiliser les seuils de la guilde",
+    "setByLeaders": "Fixé par les chefs de votre guilde",
+    "legendLabel": "Légende",
+    "legend": {
+      "above": "{{from}}+",
+      "around": "{{from}}–{{to}}",
+      "below": "moins de {{to}}",
+      "ramp": "Saison du plus bas → au plus haut",
+      "hatch": "Aucun coup enregistré : hors de la guilde, ou aucune attaque"
+    },
+    "tokensTitle": "Jetons",
+    "bombsTitle": "Bombes",
+    "outOf": "Sur {{count}} par saison",
+    "ofCount": "sur {{count}}",
+    "bombsNote": "Sans couleur : les bombes sont facultatives",
+    "player": "Joueur",
+    "avg": "Moy.",
+    "avgTooltip": "Moyenne des saisons terminées ; la saison en cours n'est pas comptée",
+    "season": "Saison {{season}}",
+    "guildAverage": "Moyenne de la guilde",
+    "soFar": "{{value}} pour l'instant",
+    "soFarDay": "{{value}} pour l'instant · au jour {{n}} sur {{m}}, tout dépenser donnerait {{full}}",
+    "noRow": "Vous n'avez aucun coup de raid enregistré sur ces saisons",
+    "cell": "{{player}}, {{column}} : {{value}}, {{band}}",
+    "bandNames": {
+      "above": "tout dépensé",
+      "around": "presque tout dépensé",
+      "below": "sous le seuil d'alerte",
+      "ramp": "{{percent}} de l'écart de la saison",
+      "none": "aucun coup enregistré"
+    },
+    "sort": {
+      "label": "Trier",
+      "lowestAvg": "Moyenne la plus basse d'abord",
+      "highestAvg": "Moyenne la plus haute d'abord",
+      "name": "Nom"
+    },
+    "showAll": "Afficher les {{count}} joueurs",
+    "showFirst": "Afficher les {{count}} premiers",
+    "latest": "dernière {{value}}",
+    "average": "moy. {{value}}",
+    "averageBombs": "moy. {{value}} bombes",
+    "sparkLabel": "{{count}} dernières saisons : {{values}}",
+    "empty": "aucun",
+    "saveFailed": "Impossible d'enregistrer votre affichage des jetons"
   }
 }

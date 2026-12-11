@@ -438,6 +438,22 @@
     "yourBestHits": {
       "title": "Deine besten Treffer",
       "content": "Deine fünf größten Treffer mit ihren Teams. Für Discord kopieren fügt eine Zusammenfassung pro Seltenheit ein."
+    },
+    "tokensSettings": {
+      "title": "Deine Ansicht",
+      "content": "Färbe nach Schwellen oder vom Tief zum Hoch jeder Saison. Erlaubt es deine Gilde, legst du eigene Bereiche fest; sie werden in deinem Konto gespeichert."
+    },
+    "tokensTable": {
+      "title": "Marken pro Saison",
+      "content": "Eine Spalte pro Saison, die laufende zuletzt und gefärbt nach den bisher gespielten Tagen. Ø steht neben den Namen. Tippe auf eine Überschrift, um zu sortieren."
+    },
+    "tokensBombs": {
+      "title": "Bomben",
+      "content": "Bomben pro Saison, ungefärbt, weil sie freiwillig sind. Die Sortierung folgt der Markentabelle."
+    },
+    "tokensCards": {
+      "title": "Eine Karte pro Spieler",
+      "content": "Die letzten sechs Saisons als Balken, mit dem neuesten Wert, dem Durchschnitt und den Bomben im Durchschnitt. Sortiere nach Durchschnitt oder Name."
     }
   },
   "performance": {
@@ -586,7 +602,9 @@
     "allHits_other": "Alle {{count}} deiner Treffer unter Schaden",
     "othersHidden": "Treffer anderer Mitglieder sind durch die Einstellungen deiner Gilde ausgeblendet",
     "noHits": "Keiner deiner Treffer passt zu diesen Filtern",
-    "unconfirmed": "Deine Werte erscheinen, sobald ein Anführer dich bestätigt"
+    "unconfirmed": "Deine Werte erscheinen, sobald ein Anführer dich bestätigt",
+    "seasonLive": "Saison {{season}} · Tag {{n}} von {{m}}",
+    "seasonDates": "Saison {{season}} · {{range}}"
   },
   "explain": {
     "pi": {
@@ -607,5 +625,63 @@
       "example": "30 Mio. aus 20 Treffern sind 1,5 Mio. im Schnitt. Gegen einen Gildendurchschnitt von 1,2 Mio. sind das +25 %.",
       "compare": "Anders als der PI gewichtet er die Bosse nicht: Treffer auf Bosse, die mehr Schaden nehmen, heben ihn. Nutze den PI, um zu vergleichen, wie gut Spieler treffen, und diesen Wert für den reinen Schaden pro Marke."
     }
+  },
+  "seasonless": {
+    "caption": "Tokens umfasst die letzten 12 Saisons und ignoriert Filter"
+  },
+  "tokens": {
+    "settingsLabel": "Tokens-Ansicht",
+    "colourBy": "Färben nach",
+    "thresholds": "Schwellen",
+    "gradient": "Verlauf",
+    "fullSpendAt": "Voll genutzt ab",
+    "warnBelow": "Warnen unter",
+    "decrease": "Senken",
+    "increase": "Erhöhen",
+    "useGuildBands": "Bereiche der Gilde verwenden",
+    "setByLeaders": "Von den Anführern deiner Gilde festgelegt",
+    "legendLabel": "Legende",
+    "legend": {
+      "above": "{{from}}+",
+      "around": "{{from}}–{{to}}",
+      "below": "unter {{to}}",
+      "ramp": "Saison niedrig → hoch",
+      "hatch": "Keine Treffer erfasst: nicht in der Gilde oder keine Angriffe"
+    },
+    "tokensTitle": "Marken",
+    "bombsTitle": "Bomben",
+    "outOf": "Von {{count}} pro Saison",
+    "ofCount": "von {{count}}",
+    "bombsNote": "Ungefärbt: Bomben sind freiwillig",
+    "player": "Spieler",
+    "avg": "Ø",
+    "avgTooltip": "Durchschnitt über abgeschlossene Saisons; die laufende Saison zählt nicht",
+    "season": "Saison {{season}}",
+    "guildAverage": "Gildendurchschnitt",
+    "soFar": "{{value}} bisher",
+    "soFarDay": "{{value}} bisher · an Tag {{n}} von {{m}} wäre voll genutzt {{full}}",
+    "noRow": "Für dich sind in diesen Saisons keine Raidtreffer erfasst",
+    "cell": "{{player}}, {{column}}: {{value}}, {{band}}",
+    "bandNames": {
+      "above": "voll genutzt",
+      "around": "knapp unter voll genutzt",
+      "below": "unter der Warnschwelle",
+      "ramp": "{{percent}} der Spanne der Saison",
+      "none": "keine Treffer erfasst"
+    },
+    "sort": {
+      "label": "Sortieren",
+      "lowestAvg": "Niedrigster Durchschnitt zuerst",
+      "highestAvg": "Höchster Durchschnitt zuerst",
+      "name": "Name"
+    },
+    "showAll": "Alle {{count}} Spieler anzeigen",
+    "showFirst": "Die ersten {{count}} anzeigen",
+    "latest": "zuletzt {{value}}",
+    "average": "Ø {{value}}",
+    "averageBombs": "Ø {{value}} Bomben",
+    "sparkLabel": "Letzte {{count}} Saisons: {{values}}",
+    "empty": "keine",
+    "saveFailed": "Deine Tokens-Ansicht konnte nicht gespeichert werden"
   }
 }

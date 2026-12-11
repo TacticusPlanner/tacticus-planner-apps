@@ -36,6 +36,7 @@ import {
   firstPageFor,
   guildRaidSettingsQueries,
   hiddenPagesFor,
+  isSeasonlessPage,
   pageOfPath,
   pagePath,
 } from "@/entities/guild-raid/setting"
@@ -47,7 +48,7 @@ import {
   useNow,
   useStoredFlag,
 } from "@/shared/lib"
-import { PageToolbar, ToolbarField } from "@/shared/ui"
+import { FiltersButton, PageToolbar, ToolbarField } from "@/shared/ui"
 import { PageContainer } from "@/widgets/page-container"
 
 import type {
@@ -59,6 +60,7 @@ import {
   PerformanceControls,
 } from "./performance/performance-controls"
 import {
+  changedFilterCount,
   DEFAULT_FILTER,
   forLevel,
   parseView,
@@ -102,10 +104,13 @@ const isOpenedPlayer = (state: unknown) =>
   typeof state === "object" && state !== null && OPENED_PLAYER in state
 
 export function GuildPerformanceLayout() {
+  const { t } = useTranslation("guildPerformance")
   const locale = useDateLocale()
   const location = useLocation()
   const segment = location.pathname.split("/").filter(Boolean).at(2)
   const tab = pageOfPath(segment)
+  // Tokens reads every season and no filter: the toolbar greys them out and the URL keeps them untouched.
+  const seasonless = isSeasonlessPage(tab)
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
 
@@ -197,6 +202,7 @@ export function GuildPerformanceLayout() {
   }
   // A shared link's Performance player and exclusions are Whole guild only: they leave the URL below it.
   const dropsOthers =
+    !seasonless &&
     flags !== null &&
     !flags.seesOthers &&
     (params.has("pp") || params.has("px"))
@@ -272,6 +278,22 @@ export function GuildPerformanceLayout() {
         season={view.season === "latest" ? null : view.season}
       />
     )
+  } else if (seasonless) {
+    // A season with no hits says nothing about Tokens, which reads its own data.
+    const context: PerformanceContext = {
+      view,
+      setView,
+      base,
+      summary,
+      flags,
+      locale,
+    }
+    body = (
+      <>
+        {flags.isUnconfirmed ? <UnconfirmedBanner /> : null}
+        <Outlet context={context} />
+      </>
+    )
   } else if (summary.availableBosses.length === 0) {
     // The API lists every boss the season has a hit on, whatever the filter: none means no hits yet.
     body = (
@@ -327,7 +349,14 @@ export function GuildPerformanceLayout() {
         isLeader={guild.canManageMembers}
         privacy={settingsQuery.data?.privacy ?? DEFAULT_PRIVACY}
       />
-      {summary && !flags.noAccess ? (
+      {seasonless && !flags.noAccess ? (
+        <p
+          className="text-sm text-muted-foreground"
+          data-testid="gp-seasonless-caption"
+        >
+          {t("seasonless.caption")}
+        </p>
+      ) : summary && !flags.noAccess ? (
         <FilterSummary
           appliedBosses={summary.filter.bosses}
           base={base}
@@ -365,6 +394,7 @@ function PerformanceToolbar({
   canRefresh: boolean
 }) {
   const { t } = useTranslation("guildPerformance")
+  const seasonless = isSeasonlessPage(tab)
   const queryClient = useQueryClient()
   const raidStatus = useGuildRaidStatus()
   const locale = useDateLocale()
@@ -422,7 +452,7 @@ function PerformanceToolbar({
         <>
           <ToolbarField label={t("toolbar.season")} testId="gp-season">
             <Select
-              disabled={!summary}
+              disabled={!summary || seasonless}
               onValueChange={(value) =>
                 setView({
                   season:
@@ -447,7 +477,13 @@ function PerformanceToolbar({
               </SelectContent>
             </Select>
           </ToolbarField>
-          {summary && !flags.noAccess ? (
+          {seasonless && !flags.noAccess ? (
+            <FiltersButton
+              count={changedFilterCount(view.filter, base)}
+              disabled
+              testId="gp-filters"
+            />
+          ) : summary && !flags.noAccess ? (
             <PerformanceFiltersControl
               appliedBosses={summary.filter.bosses}
               base={base}

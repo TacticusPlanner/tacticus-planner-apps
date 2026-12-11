@@ -123,6 +123,31 @@ describe("useGuildTutorial", () => {
     }
   })
 
+  it("visits the Tokens card's three sections on desktop and mobile", () => {
+    renderHook(() => useGuildTutorial("settingsTokens"))
+    const steps = lastSteps()
+
+    onPage(
+      "guild-summary",
+      "guild-toolbar",
+      "guild-raid-tokens-per-season",
+      "guild-raid-tokens-bands",
+      "guild-raid-tokens-personal"
+    )
+    for (const form of [steps.desktop, steps.mobile]) {
+      expect(shown(form)).toEqual([
+        '[data-testid="guild-summary"]',
+        '[data-testid="guild-toolbar"]',
+        '[data-testid="guild-raid-tokens-per-season"]',
+        '[data-testid="guild-raid-tokens-bands"]',
+        '[data-testid="guild-raid-tokens-personal"]',
+      ])
+    }
+    expect(steps.desktop.at(-1)?.title).toBe(
+      "localized:tour.guild.steps.tokensPersonal.title"
+    )
+  })
+
   it("skips the Players and Raid defaults steps for a caller who cannot manage members", () => {
     renderHook(() => useGuildTutorial("settingsGeneral"))
     const general = lastSteps()

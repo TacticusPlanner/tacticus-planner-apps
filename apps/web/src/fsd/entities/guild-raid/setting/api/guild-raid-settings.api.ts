@@ -7,6 +7,7 @@ type S = ApiSchemas
 export type GuildRaidSettings = S["GuildRaidSettingsResponse"]
 export type GuildRaidPage = S["GuildRaidPage"]
 export type GuildRaidPrivacy = S["GuildRaidPrivacy"]
+export type GuildRaidTokens = S["GuildRaidTokens"]
 
 /**
  * A request schema with its top-level fields required: the API declares them nullable only so that it can answer

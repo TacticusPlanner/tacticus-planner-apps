@@ -438,6 +438,22 @@
     "yourBestHits": {
       "title": "Tus mejores golpes",
       "content": "Tus cinco golpes más grandes con sus equipos. Copiar para Discord pega un resumen por rareza."
+    },
+    "tokensSettings": {
+      "title": "Tu vista",
+      "content": "Colorea por umbrales o de menor a mayor en cada temporada. Si tu gremio lo permite, define tus propios rangos; se guardan en tu cuenta."
+    },
+    "tokensTable": {
+      "title": "Fichas por temporada",
+      "content": "Una columna por temporada, la que está en curso al final y coloreada según los días jugados. La media va junto a los nombres. Pulsa un encabezado para ordenar."
+    },
+    "tokensBombs": {
+      "title": "Bombas",
+      "content": "Bombas por temporada, sin color porque son opcionales. Sigue el orden de la tabla de fichas."
+    },
+    "tokensCards": {
+      "title": "Una tarjeta por jugador",
+      "content": "Las últimas seis temporadas como barras, con el último valor, la media y la media de bombas. Ordena por media o por nombre."
     }
   },
   "performance": {
@@ -586,7 +602,9 @@
     "allHits_other": "Tus {{count}} golpes en Daño",
     "othersHidden": "Los golpes de otros miembros están ocultos por los ajustes de tu gremio",
     "noHits": "Ninguno de tus golpes coincide con estos filtros",
-    "unconfirmed": "Tus cifras aparecen cuando un líder te confirme"
+    "unconfirmed": "Tus cifras aparecen cuando un líder te confirme",
+    "seasonLive": "Temporada {{season}} · día {{n}} de {{m}}",
+    "seasonDates": "Temporada {{season}} · {{range}}"
   },
   "explain": {
     "pi": {
@@ -607,5 +625,63 @@
       "example": "30 M en 20 golpes es una media de 1,5 M. Frente a una media del gremio de 1,2 M, es +25 %.",
       "compare": "A diferencia del PI, no pondera los jefes: los golpes a jefes que reciben más daño la suben. Usa el PI para comparar lo bien que golpean los jugadores, y esto para ver el daño bruto por ficha."
     }
+  },
+  "seasonless": {
+    "caption": "Fichas abarca las últimas 12 temporadas e ignora los filtros"
+  },
+  "tokens": {
+    "settingsLabel": "Vista de fichas",
+    "colourBy": "Colorear por",
+    "thresholds": "Umbrales",
+    "gradient": "Degradado",
+    "fullSpendAt": "Gasto completo desde",
+    "warnBelow": "Avisar por debajo de",
+    "decrease": "Bajar",
+    "increase": "Subir",
+    "useGuildBands": "Usar los rangos del gremio",
+    "setByLeaders": "Definido por los líderes de tu gremio",
+    "legendLabel": "Leyenda",
+    "legend": {
+      "above": "{{from}}+",
+      "around": "{{from}}–{{to}}",
+      "below": "menos de {{to}}",
+      "ramp": "Temporada de menor → mayor",
+      "hatch": "Sin golpes registrados: no estaba en el gremio o no atacó"
+    },
+    "tokensTitle": "Fichas",
+    "bombsTitle": "Bombas",
+    "outOf": "De {{count}} por temporada",
+    "ofCount": "de {{count}}",
+    "bombsNote": "Sin color: las bombas son opcionales",
+    "player": "Jugador",
+    "avg": "Media",
+    "avgTooltip": "Media de las temporadas terminadas; la temporada en curso no cuenta",
+    "season": "Temporada {{season}}",
+    "guildAverage": "Media del gremio",
+    "soFar": "{{value}} hasta ahora",
+    "soFarDay": "{{value}} hasta ahora · el día {{n}} de {{m}} el gasto completo sería {{full}}",
+    "noRow": "No tienes golpes de incursión registrados en estas temporadas",
+    "cell": "{{player}}, {{column}}: {{value}}, {{band}}",
+    "bandNames": {
+      "above": "gasto completo",
+      "around": "por debajo del gasto completo",
+      "below": "por debajo del aviso",
+      "ramp": "{{percent}} del rango de la temporada",
+      "none": "sin golpes registrados"
+    },
+    "sort": {
+      "label": "Ordenar",
+      "lowestAvg": "Media más baja primero",
+      "highestAvg": "Media más alta primero",
+      "name": "Nombre"
+    },
+    "showAll": "Mostrar los {{count}} jugadores",
+    "showFirst": "Mostrar los primeros {{count}}",
+    "latest": "última {{value}}",
+    "average": "media {{value}}",
+    "averageBombs": "media {{value}} bombas",
+    "sparkLabel": "Últimas {{count}} temporadas: {{values}}",
+    "empty": "ninguno",
+    "saveFailed": "No se pudo guardar tu vista de fichas"
   }
 }

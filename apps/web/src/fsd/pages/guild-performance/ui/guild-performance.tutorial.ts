@@ -29,6 +29,10 @@ type TabStep =
   | "yourSeason"
   | "yourVsGuild"
   | "yourBestHits"
+  | "tokensSettings"
+  | "tokensTable"
+  | "tokensBombs"
+  | "tokensCards"
 
 /**
  * The Guild Performance tour: the shell (tabs, season, filters, access, refresh), then the open tab's
@@ -108,6 +112,17 @@ export function useGuildPerformanceTutorial(
         ],
       },
       yourOverview: { desktop: yourOverview, mobile: yourOverview },
+      tokens: {
+        desktop: [
+          step("tokens-settings", "tokensSettings", true),
+          step("tokens-table", "tokensTable", true),
+          step("tokens-bombs", "tokensBombs", true),
+        ],
+        mobile: [
+          step("tokens-settings", "tokensSettings", true),
+          step("tokens-cards", "tokensCards", true),
+        ],
+      },
       performance: { desktop: performance, mobile: performance },
       loops: {
         desktop: [
