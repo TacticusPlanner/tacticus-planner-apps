@@ -404,8 +404,8 @@ describe("CrossLaneLeaderboard", () => {
     ])
     expect(lines[0]).toHaveTextContent(/^Alpha/)
     expect(
-      within(lines[0]!).getByTestId("leaderboard-lane-objective-count")
-    ).toHaveTextContent(/^\d+ \/ 5$/)
+      within(lines[0]!).getAllByTestId("leaderboard-objective")
+    ).toHaveLength(5)
   })
 
   it("groups the chips per lane under Alpha, Beta and Gamma with cleared counts", () => {
@@ -443,7 +443,7 @@ describe("CrossLaneLeaderboard", () => {
     expect(screen.queryAllByTestId("leaderboard-objective-count")).toEqual([])
   })
 
-  it("shows how many of each lane's objectives the unit meets above the figure, none for a disallowed lane", async () => {
+  it("shows each lane's objective icons above the figure, met ones at full strength, none for a disallowed lane", async () => {
     const user = userEvent.setup()
     renderOverview("table", {
       ...ready,
@@ -457,25 +457,22 @@ describe("CrossLaneLeaderboard", () => {
         .getAllByTestId("leaderboard-row")
         .find((r) => r.dataset.unit === "bloodDante")!
     ).getAllByTestId("leaderboard-lane-cell")
-    const count = (cell: HTMLElement) =>
-      within(cell).queryByTestId("leaderboard-lane-objective-count")
-        ?.textContent
-    expect(count(cells[0]!)).toBe("2 / 5")
-    expect(count(cells[1]!)).toBe(
-      `0 / ${lysanderEvent.beta.unitsRestrictions.length}`
-    )
-    expect(count(cells[2]!)).toBeUndefined()
-    const trigger = within(cells[0]!).getByTestId("leaderboard-lane-objectives")
-    expect(trigger).toHaveAccessibleName(/^Alpha: meets 2 of 5 objectives/)
-    await user.hover(trigger)
-    const hint = (await screen.findAllByRole("tooltip"))[0]!
-    // Alpha's objectives in lane order: only Flying (3rd) and No Resilient (5th) are met.
-    expect(
-      within(hint)
-        .getAllByTestId("leaderboard-objective")
+    const [alpha, beta, gamma] = cells.map((cell) =>
+      within(cell)
+        .queryAllByTestId("leaderboard-objective")
         .map((item) => item.dataset.met)
-    ).toEqual(["false", "false", "true", "false", "true"])
-    expect(within(hint).getByText("Flying: met")).toBeInTheDocument()
+    )
+    // Alpha's objectives in lane order: only Flying (3rd) and No Resilient (5th) are met.
+    expect(alpha).toEqual(["false", "false", "true", "false", "true"])
+    expect(beta).toEqual(
+      lysanderEvent.beta.unitsRestrictions.map(() => "false")
+    )
+    expect(gamma).toEqual([])
+    const flyingIndicator = within(cells[0]!).getByText("Flying: met")
+    await user.hover(flyingIndicator)
+    expect((await screen.findAllByRole("tooltip"))[0]).toHaveTextContent(
+      "Flying: met"
+    )
   })
 
   it("filters by objective across lanes and offers to clear an empty result", () => {
