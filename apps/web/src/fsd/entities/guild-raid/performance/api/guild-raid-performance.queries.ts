@@ -24,31 +24,50 @@ export function filterKey(filter: GuildRaidFilterRequest): string {
   return [bosses, filter.encounters, filter.damage, filter.kills].join("|")
 }
 
+/** Excluded players as one string: equal sets give equal keys, whatever their order. */
+export function excludedKey(excludedPlayers: readonly string[]): string {
+  return [...new Set(excludedPlayers)]
+    .toSorted((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+    .join(",")
+}
+
 export const guildRaidPerformanceKeys = {
   all: ["guild-raid-performance"] as const,
 }
 
 export const guildRaidPerformanceQueries = {
-  summary: (season: GuildRaidSeasonRef, filter: GuildRaidFilterRequest) =>
+  summary: (
+    season: GuildRaidSeasonRef,
+    filter: GuildRaidFilterRequest,
+    excludedPlayers: readonly string[] = []
+  ) =>
     queryOptions({
       queryKey: [
         ...guildRaidPerformanceKeys.all,
         "summary",
         season,
         filterKey(filter),
+        excludedKey(excludedPlayers),
       ] as const,
-      queryFn: ({ signal }) => getGuildRaidSummary(season, filter, signal),
+      queryFn: ({ signal }) =>
+        getGuildRaidSummary(season, filter, excludedPlayers, signal),
       staleTime: SERVER_DATA_STALE_TIME,
     }),
-  hits: (season: GuildRaidSeasonRef, filter: GuildRaidFilterRequest) =>
+  hits: (
+    season: GuildRaidSeasonRef,
+    filter: GuildRaidFilterRequest,
+    excludedPlayers: readonly string[] = []
+  ) =>
     queryOptions({
       queryKey: [
         ...guildRaidPerformanceKeys.all,
         "hits",
         season,
         filterKey(filter),
+        excludedKey(excludedPlayers),
       ] as const,
-      queryFn: ({ signal }) => getGuildRaidHits(season, filter, signal),
+      queryFn: ({ signal }) =>
+        getGuildRaidHits(season, filter, excludedPlayers, signal),
       staleTime: SERVER_DATA_STALE_TIME,
     }),
 }

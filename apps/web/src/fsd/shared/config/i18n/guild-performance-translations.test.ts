@@ -27,12 +27,16 @@ const placeholders = (text: unknown) =>
  */
 const commonPerformance = (locale: typeof enCommon) => ({
   group: locale.guild.groups.guildRaid,
+  yourOverview: locale.guild.tabs.raidYourOverview,
+  yourOverviewDescription: locale.guild.tabs.raidYourOverviewDescription,
   damage: locale.guild.tabs.raidDamage,
   damageDescription: locale.guild.tabs.raidDamageDescription,
   leaderboard: locale.guild.tabs.raidLeaderboard,
   leaderboardDescription: locale.guild.tabs.raidLeaderboardDescription,
   loops: locale.guild.tabs.raidLoops,
   loopsDescription: locale.guild.tabs.raidLoopsDescription,
+  performance: locale.guild.tabs.raidPerformance,
+  performanceDescription: locale.guild.tabs.raidPerformanceDescription,
   captureFailed: locale.capture.failed,
   raidDefaults: locale.guild.raidDefaults,
   tourRaidDefaults: locale.tour.guild.steps.raidDefaults,
@@ -51,7 +55,8 @@ const sources = {
 }
 
 // Placeholder-only formats, and words that read the same in a translation: Boss and Prime (game
-// words), Live (de), Team and Tokens (de), Place and Page (fr).
+// words), Live (de), Team and Tokens (de), Place and Page (fr), PI (the page's own term), Total and
+// Max % (es, fr), Boss / prime (fr).
 const SAME_AS_ENGLISH = new Set([
   "chips.live",
   "damage.col.comp",
@@ -79,6 +84,13 @@ const SAME_AS_ENGLISH = new Set([
   "loops.legend.boss",
   "loops.tiles.raritySet",
   "loops.tokensValue",
+  "performance.breakdown.encounter",
+  "performance.breakdown.pi",
+  "performance.charts.max.short",
+  "performance.charts.pi.short",
+  "performance.charts.total.short",
+  "performance.pi",
+  "performance.player.pi",
   "placement.label",
   "raidDefaults.pages.tokens",
   "raidDefaults.visibility.page",

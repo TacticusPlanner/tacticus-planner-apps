@@ -189,6 +189,19 @@ describe("DesktopShell", () => {
     expect(screen.getByTestId("desktop-nav-library")).toHaveTextContent(
       "library:section.label"
     )
+    // The tools above the divider are round buttons; the sections keep the oval pill.
+    expect(screen.getByTestId("tour-button")).toHaveAttribute(
+      "data-shape",
+      "circle"
+    )
+    expect(screen.getByTestId("desktop-create-goal-button")).toHaveAttribute(
+      "data-shape",
+      "circle"
+    )
+    expect(screen.getByTestId("desktop-nav-home")).toHaveAttribute(
+      "data-shape",
+      "pill"
+    )
   })
 
   it("renders the page description beneath the page title in the header", () => {
@@ -543,7 +556,7 @@ describe("DesktopShell", () => {
     )
 
     const sectionMenu = within(screen.getByTestId("desktop-section-navigation"))
-    expect(sectionMenu.getAllByRole("link")).toHaveLength(7)
+    expect(sectionMenu.getAllByRole("link")).toHaveLength(9)
     // Guild's children sit in three labelled groups: Guild, Guild Raid, then Guild War.
     expect(
       sectionMenu.getAllByTestId("nav-group-label").map((l) => l.textContent)

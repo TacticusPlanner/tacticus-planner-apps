@@ -4,6 +4,8 @@ import { guildQueries } from "@/entities/guild"
 import {
   guildRaidSettingsQueries,
   hiddenPagesFor,
+  isBuiltPage,
+  pagePath,
 } from "@/entities/guild-raid/setting"
 
 /**
@@ -19,7 +21,7 @@ export function useHiddenGuildRaidPaths(): readonly string[] {
   }).data
   const registered = guild?.state === "registered" ? guild.guild : null
   if (!registered || !settings) return []
-  return hiddenPagesFor(settings.hiddenPages, registered.callerRole).map(
-    (page) => `/guild/raid/${page}`
-  )
+  return hiddenPagesFor(settings.hiddenPages, registered.callerRole)
+    .filter(isBuiltPage)
+    .map((page) => `/guild/raid/${pagePath(page)}`)
 }

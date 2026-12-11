@@ -1,5 +1,6 @@
 import { useOutletContext } from "react-router"
 
+import type { BuiltGuildRaidPage } from "@/entities/guild-raid/setting"
 import type {
   GuildRaidFilterRequest,
   GuildRaidSummary,
@@ -11,7 +12,11 @@ import type { PerformanceView } from "./performance-filters"
 /** What the layout hands each tab: the view, the summary it read for it, and the caller's access. */
 export type PerformanceContext = {
   view: PerformanceView
-  setView: (update: Partial<PerformanceView>) => void
+  /**
+   * Changes the view. `"back"` marks an explicit return to Whole guild (Back to whole guild), which
+   * goes back in the history when the player was opened from it; any other change replaces the entry.
+   */
+  setView: (update: Partial<PerformanceView>, how?: "back") => void
   /** The filter an omitted key means: the guild's default, else the automatic one. Clearing goes back to it. */
   base: GuildRaidFilterRequest
   /** The summary for `view` (season resolved, filter echoed). */
@@ -23,5 +28,5 @@ export type PerformanceContext = {
 export const usePerformanceContext = () =>
   useOutletContext<PerformanceContext>()
 
-export const TABS = ["damage", "leaderboard", "loops"] as const
-export type PerformanceTab = (typeof TABS)[number]
+/** A Guild Raid page the app has built, by its API page id. */
+export type PerformanceTab = BuiltGuildRaidPage

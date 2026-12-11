@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { Spinner } from "@workspace/ui/components/spinner"
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import { guildQueries } from "@/entities/guild"
 import {
@@ -35,6 +36,8 @@ import {
   firstPageFor,
   guildRaidSettingsQueries,
   hiddenPagesFor,
+  pageOfPath,
+  pagePath,
 } from "@/entities/guild-raid/setting"
 import { useGuildRaidStatus } from "@/entities/guild-raid-status"
 import { apiIssue } from "@/shared/api"
@@ -47,13 +50,17 @@ import {
 import { PageToolbar, ToolbarField } from "@/shared/ui"
 import { PageContainer } from "@/widgets/page-container"
 
-import { TABS } from "../model/performance-context"
 import type {
   PerformanceContext,
   PerformanceTab,
 } from "../model/performance-context"
 import {
+  ExcludePlayersField,
+  PerformanceControls,
+} from "./performance/performance-controls"
+import {
   DEFAULT_FILTER,
+  forLevel,
   parseView,
   writeView,
 } from "../model/performance-filters"
@@ -77,9 +84,6 @@ import {
   UnconfirmedBanner,
 } from "./performance-states"
 
-const isTab = (value: string | undefined): value is PerformanceTab =>
-  TABS.includes(value as PerformanceTab)
-
 const SEASON_LABEL_KEYS = {
   live: "toolbar.seasonLive",
   ended: "toolbar.seasonEnded",
@@ -92,10 +96,16 @@ const SEASON_LABEL_KEYS = {
  * Damage · freshness and a leaders-only Refresh), the access notice and the filter summary, then the page.
  * The URL holds the view; the layout reads the summary once for every page.
  */
+const OPENED_PLAYER = "performanceOpenedPlayer"
+
+const isOpenedPlayer = (state: unknown) =>
+  typeof state === "object" && state !== null && OPENED_PLAYER in state
+
 export function GuildPerformanceLayout() {
   const locale = useDateLocale()
   const location = useLocation()
-  const tab = location.pathname.split("/").filter(Boolean).at(2)
+  const segment = location.pathname.split("/").filter(Boolean).at(2)
+  const tab = pageOfPath(segment)
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
 
@@ -144,9 +154,55 @@ export function GuildPerformanceLayout() {
       )
     : null
 
-  const view: PerformanceView = parseView(params, base)
-  const setView = (update: Partial<PerformanceView>) =>
-    setParams(writeView({ ...view, ...update }, base), { replace: true })
+  const view: PerformanceView = forLevel(
+    parseView(params, base),
+    flags?.seesOthers ?? false
+  )
+  // Opening a player from Whole guild is a page of its own in the history, so the browser's Back returns
+  // to Whole guild, and so does "Back to whole guild" (by going back). Every other change, a switch to
+  // another player included, replaces the entry and keeps that mark; one that closes the player along
+  // the way (excluding them, or a filter they leave) replaces it with Whole guild and drops the mark.
+  const openedPlayer = isOpenedPlayer(location.state)
+  // Where Whole guild was scrolled when a player opened, restored when it shows again.
+  const wholeGuildScroll = useRef<number | null>(null)
+  const shownPlayer = useRef(view.player)
+  useEffect(() => {
+    const was = shownPlayer.current
+    shownPlayer.current = view.player
+    const scroll = wholeGuildScroll.current
+    if (was !== null && view.player === null && scroll !== null) {
+      wholeGuildScroll.current = null
+      requestAnimationFrame(() => window.scrollTo({ top: scroll }))
+    }
+  }, [view.player])
+  const setView = (update: Partial<PerformanceView>, how?: "back") => {
+    const next = writeView({ ...view, ...update }, base)
+    const closes = update.player === null && view.player !== null
+    if (closes && how === "back" && openedPlayer) {
+      void navigate(-1)
+      return
+    }
+    if (update.player != null && view.player === null) {
+      wholeGuildScroll.current = window.scrollY
+      setParams(next, { state: { [OPENED_PLAYER]: true } })
+      return
+    }
+    // Any change but a switch of player drops the mark, so "Back to whole guild" then replaces the entry
+    // with Whole guild and keeps the change, rather than going back to the entry from before it.
+    const playerOnly = Object.keys(update).every((key) => key === "player")
+    setParams(next, {
+      replace: true,
+      state: closes || !playerOnly ? null : (location.state as unknown),
+    })
+  }
+  // A shared link's Performance player and exclusions are Whole guild only: they leave the URL below it.
+  const dropsOthers =
+    flags !== null &&
+    !flags.seesOthers &&
+    (params.has("pp") || params.has("px"))
+  useEffect(() => {
+    if (dropsOthers) setParams(writeView(view, base), { replace: true })
+  }, [dropsOthers, view, base, setParams])
 
   const summaryQuery = useQuery({
     ...guildRaidPerformanceQueries.summary(view.season, view.filter),
@@ -154,7 +210,7 @@ export function GuildPerformanceLayout() {
   })
   const summary = summaryQuery.data
   useGuildPerformanceTutorial(
-    isTab(tab) ? tab : "damage",
+    tab ?? "damage",
     flags,
     guild?.canManageMembers ?? false
   )
@@ -171,8 +227,8 @@ export function GuildPerformanceLayout() {
   }
   if (!guild || !flags) return <Navigate replace to="/guild" />
   // `/guild/raid` itself: its index route opens the role's first page.
-  if (tab === undefined) return <Outlet />
-  if (!isTab(tab)) {
+  if (segment === undefined) return <Outlet />
+  if (tab === null) {
     return (
       <Navigate
         replace
@@ -194,7 +250,7 @@ export function GuildPerformanceLayout() {
         to={
           page === null
             ? "/guild/members"
-            : `/guild/raid/${page}${params.size > 0 ? `?${params}` : ""}`
+            : `/guild/raid/${pagePath(page)}${params.size > 0 ? `?${params}` : ""}`
         }
       />
     )
@@ -259,6 +315,7 @@ export function GuildPerformanceLayout() {
       ) : null}
       <PerformanceToolbar
         base={base}
+        tab={tab}
         canRefresh={guild.canManageMembers}
         flags={flags}
         setView={setView}
@@ -292,6 +349,7 @@ export function GuildPerformanceLayout() {
 
 function PerformanceToolbar({
   base,
+  tab,
   view,
   setView,
   summary,
@@ -299,6 +357,7 @@ function PerformanceToolbar({
   canRefresh,
 }: {
   base: GuildRaidFilterRequest
+  tab: PerformanceTab
   view: PerformanceView
   setView: (update: Partial<PerformanceView>) => void
   summary: GuildRaidSummary | undefined
@@ -325,24 +384,27 @@ function PerformanceToolbar({
     lastObserved.current = observed
   }, [observed, queryClient])
 
+  const isMobile = useIsMobile()
   const seasonValue = summary ? String(summary.season) : undefined
   const statuses = seasonStatuses(summary?.seasons ?? [])
   const updated = observed
     ? formatRelativeTime(Date.parse(observed), locale, nowMs)
     : null
 
+  const freshness = updated ? (
+    <span className="text-sm text-muted-foreground" data-testid="gp-freshness">
+      {t("toolbar.updated", { time: updated })}
+    </span>
+  ) : null
+
   return (
     <PageToolbar
+      below={isMobile ? freshness : undefined}
       actions={
         <span className="flex items-center gap-2">
-          {updated ? (
-            <span
-              className="text-sm text-muted-foreground"
-              data-testid="gp-freshness"
-            >
-              {t("toolbar.updated", { time: updated })}
-            </span>
-          ) : null}
+          {/* On a phone the actions keep the top right, so the freshness line moves under the
+              toolbar rather than squeezing the Season picker underneath it. */}
+          {isMobile ? null : freshness}
           {canRefresh ? (
             <IconButton
               data-testid="gp-refresh"
@@ -390,8 +452,31 @@ function PerformanceToolbar({
               appliedBosses={summary.filter.bosses}
               base={base}
               available={summary.availableBosses}
+              extra={
+                tab === "performance" && flags.seesOthers
+                  ? {
+                      count: view.excluded.length > 0 ? 1 : 0,
+                      // One change, so the filters and the exclusions clear together.
+                      onClear: () => setView({ filter: base, excluded: [] }),
+                      fields: (
+                        <ExcludePlayersField
+                          setView={setView}
+                          summary={summary}
+                          view={view}
+                        />
+                      ),
+                    }
+                  : undefined
+              }
               filter={view.filter}
               onChange={(filter) => setView({ filter })}
+            />
+          ) : null}
+          {tab === "performance" && summary && flags.seesOthers ? (
+            <PerformanceControls
+              setView={setView}
+              summary={summary}
+              view={view}
             />
           ) : null}
         </>

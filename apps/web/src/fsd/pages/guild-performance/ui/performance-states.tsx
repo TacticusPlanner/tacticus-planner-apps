@@ -139,3 +139,40 @@ export function OwnOnlyNote() {
     </p>
   )
 }
+
+/** What a hits read's state needs: its outcome and a retry. */
+export type HitsQueryState = {
+  isSuccess: boolean
+  isError: boolean
+  refetch: () => unknown
+}
+
+/** The hits read's own states, beside figures that already loaded from the summary. */
+export function HitsState({ query }: { query: HitsQueryState }) {
+  const { t } = useTranslation("guildPerformance")
+  if (query.isError) {
+    return (
+      <Alert data-testid="gp-hits-error" variant="destructive">
+        <AlertDescription className="flex flex-wrap items-center gap-2">
+          <span>{t("state.hitsFailure")}</span>
+          <Button
+            onClick={() => void query.refetch()}
+            size="sm"
+            variant="outline"
+          >
+            {t("state.retry")}
+          </Button>
+        </AlertDescription>
+      </Alert>
+    )
+  }
+  return (
+    <Skeleton
+      aria-busy="true"
+      aria-label={t("state.loading")}
+      className="h-24 w-full"
+      data-testid="gp-hits-loading"
+      role="status"
+    />
+  )
+}

@@ -5,6 +5,7 @@ import { guildQueries } from "@/entities/guild"
 import {
   firstPageFor,
   guildRaidSettingsQueries,
+  pagePath,
 } from "@/entities/guild-raid/setting"
 import { PageContainer } from "@/widgets/page-container"
 
@@ -44,7 +45,10 @@ export function GuildRaidLanding() {
   return (
     <Navigate
       replace
-      to={{ pathname: `/guild/raid/${page}`, search: location.search }}
+      to={{
+        pathname: `/guild/raid/${pagePath(page)}`,
+        search: location.search,
+      }}
     />
   )
 }

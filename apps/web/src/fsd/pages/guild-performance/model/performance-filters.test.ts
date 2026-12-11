@@ -5,6 +5,7 @@ import type { GuildRaidFilterRequest } from "@/entities/guild-raid/performance"
 import {
   changedFilterCount,
   DEFAULT_FILTER,
+  forLevel,
   parseView,
   writeView,
 } from "./performance-filters"
@@ -12,6 +13,9 @@ import { EMPTY_HIT_FILTERS } from "./hit-filters"
 
 const parse = (query: string, base = DEFAULT_FILTER) =>
   parseView(new URLSearchParams(query), base)
+
+const ONE = "0f8a1c2e-0000-4000-8000-000000000001"
+const NINE = "0f8a1c2e-0000-4000-8000-000000000009"
 
 describe("performance view in the URL", () => {
   it("reads nothing as the defaults and writes them back as nothing", () => {
@@ -21,6 +25,8 @@ describe("performance view in the URL", () => {
       season: "latest",
       filter: DEFAULT_FILTER,
       hits: EMPTY_HIT_FILTERS,
+      player: null,
+      excluded: [],
     })
     expect(writeView(view, DEFAULT_FILTER).toString()).toBe("")
   })
@@ -65,6 +71,34 @@ describe("performance view in the URL", () => {
 
   it("drops object keys that are not filter values", () => {
     expect(parse("enc=toString&dmg=constructor").filter).toEqual(DEFAULT_FILTER)
+  })
+
+  it("round-trips Performance's player and sorted, distinct exclusions", () => {
+    const view = parse(`pp=p-2&px=${NINE},${ONE},${NINE}`)
+
+    expect((({ player, excluded }) => ({ player, excluded }))(view)).toEqual({
+      player: "p-2",
+      excluded: [ONE, NINE],
+    })
+    expect(writeView(view, DEFAULT_FILTER).toString()).toBe(
+      `pp=p-2&px=${ONE}%2C${NINE}`
+    )
+  })
+
+  it("drops malformed excluded ids, which the API would refuse", () => {
+    expect(parse(`px=not-a-guid,${ONE},p-1`).excluded).toEqual([ONE])
+    expect(parse("px=kraken").excluded).toEqual([])
+  })
+
+  it("drops Performance's player and exclusions below Whole guild", () => {
+    const view = forLevel(parse(`season=113&pp=p-2&px=${ONE}`), false)
+
+    expect((({ player, excluded }) => ({ player, excluded }))(view)).toEqual({
+      player: null,
+      excluded: [],
+    })
+    expect(writeView(view, DEFAULT_FILTER).toString()).toBe("season=113")
+    expect(forLevel(parse("pp=p-2"), true).player).toBe("p-2")
   })
 })
 

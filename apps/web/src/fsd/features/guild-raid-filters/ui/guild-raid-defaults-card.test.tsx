@@ -117,10 +117,14 @@ describe("GuildRaidDefaultsCard", () => {
     render(<GuildRaidDefaultsCard />)
 
     expect(
-      await screen.findByTestId("guild-raid-first-page-members")
+      await screen.findByTestId("guild-raid-first-page-leaders")
     ).toHaveTextContent(
-      'guild.raidDefaults.firstPage.comingSoon {"page":"guild.raidDefaults.pages.yourOverview"}'
+      'guild.raidDefaults.firstPage.comingSoon {"page":"guild.raidDefaults.pages.overview"}'
     )
+    // The whole label: the old "coming soon" wording contains this key too.
+    expect(
+      screen.getByTestId("guild-raid-first-page-members")
+    ).toHaveTextContent(/^guild\.raidDefaults\.pages\.yourOverview$/)
     expect(screen.getByTestId("guild-raid-defaults-changed")).toHaveTextContent(
       "guild.raidDefaults.notChanged"
     )

@@ -391,9 +391,7 @@
     "crossLane": {
       "notAllowed": "—",
       "notAllowedLabel": "{{lane}}: no permitido",
-      "laneFigure": "{{lane}}: {{points}}",
-      "objectivesLabel": "{{lane}}: cumple {{met}} de {{total}} objetivos ({{names}})",
-      "objectivesNone": "ninguno"
+      "laneFigure": "{{lane}}: {{points}}"
     },
     "lanes": "Carriles",
     "lanesAll": "Todos los carriles",

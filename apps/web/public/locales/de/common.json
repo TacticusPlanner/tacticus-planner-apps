@@ -1093,12 +1093,16 @@
     "tabs": {
       "members": "Mitglieder",
       "membersDescription": "Die Mitgliederliste deiner Gilde.",
+      "raidYourOverview": "Deine Übersicht",
+      "raidYourOverviewDescription": "Deine Saison im Raid: Schaden, Treffer, PI und deine besten Treffer.",
       "raidDamage": "Schaden",
       "raidDamageDescription": "Wie hart jedes Mitglied getroffen hat, und mit welchem Team.",
       "raidLeaderboard": "Bestenliste",
       "raidLeaderboardDescription": "Die besten Einzeltreffer auf jeden Boss und die Teams dahinter.",
       "raidLoops": "Runden",
       "raidLoopsDescription": "Was jeder Boss an Marken gekostet hat, Runde für Runde.",
+      "raidPerformance": "Leistung",
+      "raidPerformanceDescription": "Wer über oder unter dem Gildendurchschnitt trifft, und bei welchen Bossen.",
       "settings": "Einstellungen",
       "settingsDescription": "Die Planner-Einstellungen deiner Gilde.",
       "warOffense": "Angriff",
@@ -1282,7 +1286,7 @@
         "title": "Erste Seite",
         "leaders": "Anführer, Ko-Anführer und Offiziere",
         "members": "Mitglieder",
-        "comingSoon": "{{page}}: kommt bald · öffnet bis dahin Schaden"
+        "comingSoon": "{{page}}: kommt bald · öffnet bis dahin Deine Übersicht"
       },
       "pages": {
         "overview": "Übersicht",

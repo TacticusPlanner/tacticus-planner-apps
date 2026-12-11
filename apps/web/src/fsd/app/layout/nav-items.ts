@@ -11,10 +11,12 @@ import {
   LayoutGrid,
   ListOrdered,
   ListTodo,
+  Gauge,
   Repeat,
   Settings,
   Table2,
   Trophy,
+  UserRound,
   Users,
 } from "lucide-react"
 
@@ -62,9 +64,11 @@ type NavLabelKey =
   | "legendaryEvents.tabs.masterTable"
   | "legendaryEvents.tabs.tierList"
   | "guild.tabs.members"
+  | "guild.tabs.raidYourOverview"
   | "guild.tabs.raidDamage"
   | "guild.tabs.raidLeaderboard"
   | "guild.tabs.raidLoops"
+  | "guild.tabs.raidPerformance"
   | "guild.tabs.settings"
   | "guild.tabs.warOffense"
   | "guild.tabs.warHistory"
@@ -456,8 +460,16 @@ export const navItems: NavItem[] = [
         groupLabelKey: "guild.groups.guild",
       },
       {
+        path: "/guild/raid/your-overview",
+        keywords: ["gr", "guild raid", "my season", "my hits", "pi"],
+        icon: UserRound,
+        labelKey: "guild.tabs.raidYourOverview",
+        descriptionKey: "guild.tabs.raidYourOverviewDescription",
+        groupLabelKey: "guild.groups.guildRaid",
+      },
+      {
         path: "/guild/raid/damage",
-        keywords: ["gr", "guild raid", "performance", "hits"],
+        keywords: ["gr", "guild raid", "hits"],
         artSrc: gameMenuIcon("guildRaid"),
         labelKey: "guild.tabs.raidDamage",
         descriptionKey: "guild.tabs.raidDamageDescription",
@@ -477,6 +489,14 @@ export const navItems: NavItem[] = [
         icon: Repeat,
         labelKey: "guild.tabs.raidLoops",
         descriptionKey: "guild.tabs.raidLoopsDescription",
+        groupLabelKey: "guild.groups.guildRaid",
+      },
+      {
+        path: "/guild/raid/performance",
+        keywords: ["gr", "guild raid", "performance", "pi", "average"],
+        icon: Gauge,
+        labelKey: "guild.tabs.raidPerformance",
+        descriptionKey: "guild.tabs.raidPerformanceDescription",
         groupLabelKey: "guild.groups.guildRaid",
       },
       {

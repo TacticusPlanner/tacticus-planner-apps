@@ -1093,12 +1093,16 @@
     "tabs": {
       "members": "Members",
       "membersDescription": "Your guild's member roster.",
+      "raidYourOverview": "Your overview",
+      "raidYourOverviewDescription": "Your season in the raid: damage, hits, PI and your best hits.",
       "raidDamage": "Damage",
       "raidDamageDescription": "How hard each member hit, and with which team.",
       "raidLeaderboard": "Leaderboard",
       "raidLeaderboardDescription": "The best single hits on each boss, and the teams behind them.",
       "raidLoops": "Loops",
       "raidLoopsDescription": "What each boss cost in tokens, loop by loop.",
+      "raidPerformance": "Performance",
+      "raidPerformanceDescription": "Who hits above or below the guild average, and on which bosses.",
       "settings": "Settings",
       "settingsDescription": "Your guild's planner settings.",
       "warOffense": "Offense",
@@ -1282,7 +1286,7 @@
         "title": "First page",
         "leaders": "Leaders, Co-Leaders and Officers",
         "members": "Members",
-        "comingSoon": "{{page}}: coming soon · opens Damage until then"
+        "comingSoon": "{{page}}: coming soon · opens Your overview until then"
       },
       "pages": {
         "overview": "Overview",
