@@ -58,6 +58,7 @@ vi.mock("react-i18next", () => ({
   }),
 }))
 vi.mock("@/shared/config", () => ({
+  isTacticusLinkEnabled: false,
   appEnvironment: "production",
   BUY_ME_A_COFFEE_URL: "https://coffee.example",
   DISCORD_INVITE_URL: "https://discord.example",
@@ -80,6 +81,7 @@ vi.mock("@/widgets/account-menu/ui/player-data-sync-button", () => ({
   PlayerDataSyncButton: () => null,
 }))
 vi.mock("@/features/player-data-sync", () => ({
+  LinkButton: () => null,
   usePlayerDataSyncStatus: () => ({
     status: "idle",
     isSyncing: false,

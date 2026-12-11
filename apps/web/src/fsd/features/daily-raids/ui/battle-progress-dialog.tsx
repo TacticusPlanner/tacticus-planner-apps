@@ -21,6 +21,7 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import {
   battleProgressQueries,
+  GameFileSource,
   playerDataOverrideKey,
   updateBattleProgressOverrides,
   campaignEventProgressKey,
@@ -313,6 +314,13 @@ function BattleProgressEditor({
       <p className="mb-4 text-sm text-muted-foreground">
         {t("battleProgress.note")}
       </p>
+      {selected.isEvent ? null : (
+        <GameFileSource
+          className="mb-4"
+          enabled={isAuthenticated}
+          section="campaigns"
+        />
+      )}
       <div className="grid gap-1.5">
         <Label htmlFor={pickerId} className="text-xs text-muted-foreground">
           {t("battleProgress.campaign")}

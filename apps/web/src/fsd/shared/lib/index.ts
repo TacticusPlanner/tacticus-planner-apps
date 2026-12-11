@@ -62,6 +62,7 @@ export {
   installGlobalErrorCapture,
   isLocalStorageEvent,
   isMacPlatform,
+  isWindowsPlatform,
   migrateStorageOnStart,
   readPreference,
   reportError,

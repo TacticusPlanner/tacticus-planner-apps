@@ -15,6 +15,7 @@ const getProgress = vi.fn()
 const saveProgress = vi.fn()
 
 vi.mock("@/entities/player-data-override", () => ({
+  GameFileSource: () => null,
   playerDataOverrideKey: ["player-data-overrides"],
   updateIncursionProgressOverrides: (...args: unknown[]) =>
     saveProgress(...args),

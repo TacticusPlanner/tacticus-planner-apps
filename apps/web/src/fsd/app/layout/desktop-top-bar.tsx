@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { CommandShortcut } from "@workspace/ui/components/command-shortcut"
 import { Pressable } from "@workspace/ui/components/pressable"
 
+import { LinkButton } from "@/features/player-data-sync"
 import { isMacPlatform } from "@/shared/lib"
 import { CommunityHeaderLinks } from "@/widgets/account-menu"
 
@@ -86,6 +87,7 @@ export function DesktopTopBar({
         </Pressable>
       </div>
       <div className="flex shrink-0 items-center gap-2">
+        <LinkButton isAuthenticated={isAuthenticated} />
         <CommunityHeaderLinks />
         <div data-testid="desktop-feedback">
           <UserJotFeedbackButton />

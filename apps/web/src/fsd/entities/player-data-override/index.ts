@@ -8,6 +8,13 @@ export { battleProgressQueries } from "./api/battle-progress.queries"
 export { updateIncursionProgressOverrides } from "./api/incursion-progress.api"
 export { incursionProgressQueries } from "./api/incursion-progress.queries"
 export {
+  postLinkSync,
+  type LinkSyncRequest,
+  type LinkSyncResponse,
+} from "./api/link-sync.api"
+export { linkSyncQueries } from "./api/link-sync.queries"
+export { GameFileSource } from "./ui/game-file-source"
+export {
   onslaughtAlliances,
   onslaughtSectors,
   progressForAlliance,

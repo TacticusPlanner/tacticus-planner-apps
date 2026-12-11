@@ -3378,5 +3378,66 @@
     "chipLabel": "{{name}}: {{quantity}}",
     "poolLabel": "{{name}}: {{available}} of {{needed}}",
     "byRarityLabel": "{{label}}. Show by rarity"
+  },
+  "link": {
+    "button": "Tacticus Planner Link",
+    "title": "Tacticus Planner Link",
+    "description": "Sync Incursion stars, campaign medals and Lightning Victories, and Onslaught positions from the game on this PC. It replaces what you entered by hand.",
+    "lastSync": "Last synced {{when}}.",
+    "sync": "Sync progress",
+    "upload": "Upload file",
+    "cancel": "Cancel",
+    "syncAnyway": "Sync anyway",
+    "source": "From your game file, {{when}}",
+    "requirements": "You need Tacticus for PC installed on this PC. Start the game before you sync: it saves your latest progress to its file when it starts.",
+    "getGame": "Get Tacticus for PC",
+    "checking": "Looking for Tacticus Planner Link on this PC…",
+    "connected": "Tacticus Planner Link {{version}} is running. The game saved its file {{when}}.",
+    "connectedNoTime": "Tacticus Planner Link {{version}} is running and found the game's file.",
+    "staleFile": "That's over a day ago. Start Tacticus on this PC so the file has your latest progress, then sync.",
+    "update": {
+      "available": "Tacticus Planner Link {{version}} is available.",
+      "download": "Download and run the installer to update"
+    },
+    "checkAgain": "Check again",
+    "back": "Back",
+    "uploadHelp": {
+      "intro": "No Link? Upload the game's progress file instead.",
+      "macIntro": "Link runs on Windows only for now. Upload the game's progress file from this Mac instead.",
+      "step1": "Open the game's folder in the file picker. Copy the path for your computer:",
+      "step2": "Pick user_progression.json.",
+      "copy": "Copy path",
+      "copyFor": "Copy path for {{platform}}",
+      "hint": {
+        "windows": "Paste it into the file picker's address bar.",
+        "mac": "In the file picker, press Shift + Cmd + G, then paste it."
+      },
+      "copied": "Path copied",
+      "copyFailed": "Couldn't copy. Select the path and copy it by hand.",
+      "choose": "Choose file"
+    },
+    "notRunning": {
+      "title": "Tacticus Planner Link isn't running on this PC.",
+      "download": "Download Tacticus Planner Link",
+      "reallow": "If you blocked local network access for this site, allow it in the site settings next to the address bar, then try again.",
+      "upload": "Or upload the game's file instead."
+    },
+    "noGameFile": "Tacticus Planner Link is running but can't find the game's progress file. Start Tacticus once on this PC, then try again.",
+    "badFile": "This isn't a Tacticus progress file. Pick user_progression.json from the game's folder.",
+    "failed": "The sync didn't go through. Try again.",
+    "otherAccount": "This file belongs to {{fileName}}, but your planner is synced with {{syncedName}}. Sync it anyway?",
+    "sections": {
+      "incursion": "Incursion",
+      "campaigns": "Campaigns",
+      "onslaught": "Onslaught"
+    },
+    "outcome": {
+      "updated_one": "{{count}} entry updated",
+      "updated_other": "{{count}} entries updated",
+      "unchanged": "No changes since the last sync",
+      "olderThanLastSync": "Skipped: this file is older than the last sync",
+      "formatChanged": "Couldn't be read after a game update",
+      "absent": "Not in the file right now"
+    }
   }
 }

@@ -43,6 +43,7 @@
     "@tanstack/react-virtual": "3.14.32",
     "@workspace/game-catalog": "workspace:*",
     "@workspace/game-domain": "workspace:*",
+    "@workspace/link-extractor": "workspace:*",
     "@workspace/player-data": "workspace:*",
     "@workspace/ui": "workspace:*",
     "fflate": "0.8.3",

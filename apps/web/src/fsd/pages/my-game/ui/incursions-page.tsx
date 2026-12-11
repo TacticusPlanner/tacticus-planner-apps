@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
 
 import {
+  GameFileSource,
   incursionProgressQueries,
   playerDataOverrideKey,
   updateIncursionProgressOverrides,
@@ -115,6 +116,7 @@ export function IncursionsPage() {
 
   return (
     <div className="flex flex-col gap-6" data-testid="incursions-page">
+      <GameFileSource enabled={isAuthenticated} section="incursion" />
       {message ? (
         <Alert
           variant={message.tone === "error" ? "destructive" : "default"}

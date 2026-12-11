@@ -22,6 +22,7 @@ vi.mock("@/shared/auth", () => ({
 }))
 
 vi.mock("@/shared/config", () => ({
+  isTacticusLinkEnabled: false,
   get appEnvironment() {
     return appEnvironment()
   },

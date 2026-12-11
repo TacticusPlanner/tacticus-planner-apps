@@ -37,3 +37,8 @@ export const isUiKitEnabled = getAppEnvironment() !== "production"
 // only .env.staging sets, so reviewers can try it on staging before it replaces today's phone nav.
 export const isMobileNavV2Enabled =
   import.meta.env.VITE_MOBILE_NAV_V2 === "true"
+
+// Tacticus Planner Link (the desktop helper that serves the game's local progress file) ships behind
+// a build-time flag that only .env.staging sets: the Link icon, dialog and "From your game file" lines.
+export const isTacticusLinkEnabled =
+  import.meta.env.VITE_TACTICUS_LINK === "true"
