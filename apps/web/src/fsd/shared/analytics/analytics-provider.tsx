@@ -581,6 +581,23 @@ export function useAnalyticsActions() {
         case "roster_snapshot_kept":
           client.capture(event.type)
           break
+        case "link_dialog_opened":
+          client.capture(event.type, { platform: event.platform })
+          break
+        case "link_status_checked":
+          client.capture(event.type, {
+            status: event.status,
+            link_version: event.linkVersion,
+          })
+          break
+        case "link_sync_finished":
+          client.capture(event.type, {
+            source: event.source,
+            result: event.result,
+            link_version: event.linkVersion,
+            updated_sections: event.updatedSections,
+          })
+          break
         case "auth_step":
           client.capture(
             event.type,

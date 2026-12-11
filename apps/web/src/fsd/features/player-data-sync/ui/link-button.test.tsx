@@ -1,4 +1,4 @@
-import { render as rtlRender, screen } from "@testing-library/react"
+import { fireEvent, render as rtlRender, screen } from "@testing-library/react"
 import type { ReactElement } from "react"
 import { TooltipProvider } from "@workspace/ui/components/tooltip"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -20,6 +20,10 @@ vi.mock("../model/link-platform", () => ({
   linkPlatform: () => flags.platform,
 }))
 vi.mock("./link-dialog", () => ({ LinkDialog: () => null }))
+const captureEvent = vi.hoisted(() => vi.fn())
+vi.mock("@/shared/analytics", () => ({
+  useAnalyticsActions: () => ({ captureEvent }),
+}))
 
 import { LinkButton } from "./link-button"
 
@@ -47,6 +51,19 @@ describe("LinkButton", () => {
     expect(
       screen.getByRole("button", { name: "link.button" })
     ).toBeInTheDocument()
+  })
+
+  it("reports the dialog opening with the platform", () => {
+    flags.link = true
+    flags.platform = "mac"
+    render(<LinkButton isAuthenticated />)
+
+    fireEvent.click(screen.getByRole("button", { name: "link.button" }))
+
+    expect(captureEvent).toHaveBeenCalledWith({
+      type: "link_dialog_opened",
+      platform: "mac",
+    })
   })
 
   it("shows on a Mac too, where the dialog offers the upload", () => {

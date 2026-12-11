@@ -658,6 +658,32 @@ type AuthStepEvent = {
   recordedAppVersion: string | null
 }
 
+/** The Tacticus Planner Link dialog was opened from the top bar (`mac` = upload only). */
+type LinkDialogOpenedEvent = {
+  type: "link_dialog_opened"
+  platform: "windows" | "mac"
+}
+
+/** What the Link dialog found on this PC: sent for the first check after opening and again whenever
+ *  a later check (tab focus, Check again) finds something else, so not running -> ready shows. */
+type LinkStatusCheckedEvent = {
+  type: "link_status_checked"
+  status: "ready" | "noGameFile" | "notRunning"
+  /** Link's version, when Link answered. */
+  linkVersion: string | null
+}
+
+/** A Link sync ended: read through Link or from an uploaded file, and how it ended. Never the file,
+ *  the player name or what changed beyond a count. */
+type LinkSyncFinishedEvent = {
+  type: "link_sync_finished"
+  source: "link" | "upload"
+  result: "done" | "notRunning" | "noGameFile" | "badFile" | "failed"
+  linkVersion: string | null
+  /** How many sections (Incursion, campaigns, Onslaught) the sync updated; 0 unless `done`. */
+  updatedSections: number
+}
+
 export type AnalyticsEvent =
   | PageViewEvent
   | LegendaryEventTeamEvent
@@ -719,5 +745,8 @@ export type AnalyticsEvent =
   | MobileNavTappedEvent
   | NavigationSearchItemSelectedEvent
   | NavigationSearchDismissedEvent
+  | LinkDialogOpenedEvent
+  | LinkStatusCheckedEvent
+  | LinkSyncFinishedEvent
   | AuthStepEvent
   | ClientErrorEvent

@@ -931,6 +931,38 @@ describe("useAnalyticsActions", () => {
       nav_version: "v1",
     })
   })
+
+  it("captures the Link dialog events with only the declared properties", async () => {
+    const { result } = await renderReady()
+
+    result.current.captureEvent({ type: "link_dialog_opened", platform: "mac" })
+    result.current.captureEvent({
+      type: "link_status_checked",
+      status: "ready",
+      linkVersion: "0.1.2",
+    })
+    result.current.captureEvent({
+      type: "link_sync_finished",
+      source: "link",
+      result: "done",
+      linkVersion: "0.1.2",
+      updatedSections: 2,
+    })
+
+    expect(sdk.client.capture).toHaveBeenCalledWith("link_dialog_opened", {
+      platform: "mac",
+    })
+    expect(sdk.client.capture).toHaveBeenCalledWith("link_status_checked", {
+      status: "ready",
+      link_version: "0.1.2",
+    })
+    expect(sdk.client.capture).toHaveBeenCalledWith("link_sync_finished", {
+      source: "link",
+      result: "done",
+      link_version: "0.1.2",
+      updated_sections: 2,
+    })
+  })
 })
 
 // These re-import the provider after vi.resetModules(), which leaves the statically imported
