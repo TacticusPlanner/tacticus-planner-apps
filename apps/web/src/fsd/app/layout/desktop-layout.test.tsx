@@ -188,6 +188,19 @@ describe("DesktopShell", () => {
     expect(screen.getByTestId("desktop-nav-library")).toHaveTextContent(
       "library:section.label"
     )
+    // The tools above the divider are round buttons; the sections keep the oval pill.
+    expect(screen.getByTestId("tour-button")).toHaveAttribute(
+      "data-shape",
+      "circle"
+    )
+    expect(screen.getByTestId("desktop-create-goal-button")).toHaveAttribute(
+      "data-shape",
+      "circle"
+    )
+    expect(screen.getByTestId("desktop-nav-home")).toHaveAttribute(
+      "data-shape",
+      "pill"
+    )
   })
 
   it("renders the page description beneath the page title in the header", () => {

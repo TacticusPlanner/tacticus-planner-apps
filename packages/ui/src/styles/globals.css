@@ -5,6 +5,9 @@
 @import "@fontsource-variable/inter";
 
 @custom-variant dark (&:is(.dark *));
+/* Short windows (a laptop with browser bars, about 50rem tall or less): the desktop rail goes
+   compact there so it fits without scrolling. */
+@custom-variant short (@media (max-height: 50rem));
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../../../components/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
@@ -458,4 +461,16 @@
   &:is(:disabled, [aria-disabled="true"]) {
     background-image: none;
   }
+}
+
+/*
+ * Fades the bottom 1.5rem of a scroll area, so content cut off at its end reads as "more below".
+ * Pair it with at least as much bottom padding, so the last item is not faded once scrolled to.
+ */
+@utility fade-b {
+  mask-image: linear-gradient(
+    to bottom,
+    black calc(100% - 1.5rem),
+    transparent
+  );
 }

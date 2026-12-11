@@ -1,7 +1,7 @@
 import { useState } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { ArrowDown, ArrowUp, ArrowUpDown, Target } from "lucide-react"
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import {
   Table,
@@ -22,7 +22,7 @@ import type {
   LegendaryEventUnit,
 } from "@/entities/legendary-event"
 import { numberFormat } from "@/shared/lib"
-import { ErrorAlert, HintTrigger, ObjectiveIcon } from "@/shared/ui"
+import { ErrorAlert } from "@/shared/ui"
 import { useUnitFactionName, useUnitSearchNames } from "@/shared/unit-name"
 
 import { LeaderboardControls } from "../leaderboard/leaderboard-controls"
@@ -33,6 +33,7 @@ import {
   LeaderboardRankTile,
   LeaderboardRowActions,
   LeaderboardUnit,
+  ObjectiveIndicator,
 } from "../leaderboard/leaderboard-parts"
 import type { LeaderboardAddToTeam } from "../leaderboard/leaderboard-parts"
 import { useCappedRows } from "../leaderboard/use-capped-rows"
@@ -68,7 +69,7 @@ import {
 /**
  * The cross-lane Eligibility leaderboard (spec: one eligibility leaderboard on Teams): one row per
  * unit allowed on at least one of its lanes with each lane's figure ("—" where a lane disallows
- * it), each under the count of that lane's objectives it meets, ordered by their sum. Its lanes are the page's
+ * it), each under that lane's objective indicators, ordered by their sum. Its lanes are the page's
  * shown lanes (one lane control for the page, audit X1). The
  * table's Progression, Rank and lane columns sort on a header press. Shares the controls bar and
  * its state with the lane leaderboards; the chips are grouped per lane.
@@ -232,10 +233,10 @@ function crossLaneAddToTeam(
   }
 }
 
-/** The lane's objectives for one row as a count ("3/5"), with each objective's icon and whether
- *  the unit meets it in the hint (audit T6: a row of tiny icons was hard to read). An objective's
- *  satisfaction is a unit property, so `satisfiedKeys` is exact per lane. Nothing for a lane that
- *  disallows the unit. */
+/** The lane's objective indicators for one row: met when the unit satisfies the objective (an
+ *  objective's satisfaction is a unit property, so `satisfiedKeys` is exact per lane); nothing for
+ *  a lane that disallows the unit. The row of icons shows at a glance which restrictions the unit
+ *  fits. */
 function LaneObjectives({
   row,
   laneId,
@@ -245,56 +246,24 @@ function LaneObjectives({
   laneId: LegendaryEventLaneId
   groups: readonly ObjectiveChipGroup[]
 }) {
-  const { t } = useTranslation("legendaryEvents")
   if (!row.lanes[laneId]) return null
   const chips = groups.find((group) => group.laneId === laneId)?.chips ?? []
   if (chips.length === 0) return null
-  const met = chips.filter((chip) => row.satisfiedKeys.includes(chip.key))
-  const metNames = met.map((chip) => chip.label).join(", ")
   return (
-    <HintTrigger
-      className="gap-1 text-xs text-muted-foreground tabular-nums"
+    <span
+      className="inline-flex items-center"
       data-testid="leaderboard-lane-objectives"
-      hint={
-        <ul className="flex flex-col gap-1">
-          {chips.map((chip) => {
-            const isMet = row.satisfiedKeys.includes(chip.key)
-            return (
-              <li
-                className="flex items-center gap-1.5"
-                data-met={isMet}
-                data-testid="leaderboard-objective"
-                key={chip.key}
-              >
-                {chip.icon ? (
-                  <ObjectiveIcon icon={chip.icon} muted={!isMet} />
-                ) : null}
-                {t(
-                  isMet
-                    ? "leaderboard.objectiveMet"
-                    : "leaderboard.objectiveNotMet",
-                  { objective: chip.label }
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      }
-      label={t("leaderboard.crossLane.objectivesLabel", {
-        lane: t(`lanes.${laneId}`),
-        met: met.length,
-        total: chips.length,
-        names: metNames || t("leaderboard.crossLane.objectivesNone"),
-      })}
     >
-      <Target aria-hidden className="size-icon-sm" />
-      <span data-testid="leaderboard-lane-objective-count">
-        {t("leaderboard.objectiveCount", {
-          cleared: met.length,
-          total: chips.length,
-        })}
-      </span>
-    </HintTrigger>
+      {chips.map((chip) => (
+        <ObjectiveIndicator
+          icon={chip.icon}
+          key={chip.key}
+          label={chip.label}
+          met={row.satisfiedKeys.includes(chip.key)}
+          size="sm"
+        />
+      ))}
+    </span>
   )
 }
 
