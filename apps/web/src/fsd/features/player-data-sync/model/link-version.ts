@@ -20,10 +20,11 @@ export function isNewerLinkVersion(latest: string, running: string): boolean {
   const next = parseVersion(latest)
   const current = parseVersion(running)
   if (!next || !current || current.every((part) => part === 0)) return false
-  for (let index = 0; index < 3; index++) {
-    if (next[index] !== current[index]) return next[index] > current[index]
-  }
-  return false
+  const [nextMajor, nextMinor, nextPatch] = next
+  const [major, minor, patch] = current
+  if (nextMajor !== major) return nextMajor > major
+  if (nextMinor !== minor) return nextMinor > minor
+  return nextPatch > patch
 }
 
 /** The newest released Link version ("0.2.0"), or null when GitHub can't be reached. */
