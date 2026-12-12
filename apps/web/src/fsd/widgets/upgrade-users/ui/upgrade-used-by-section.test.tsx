@@ -106,8 +106,8 @@ describe("UpgradeUsedBySection", () => {
     expect(screen.getByTestId("upgrade-used-by-count")).toHaveTextContent("2")
     // Alpha: Stone1 takes 1 bolt in a slot + 2 inside the plate, Iron1 takes 1.
     expect(rows()).toEqual([
-      "Alpha, not owned, Stone I to Iron I, needs 4",
-      "Bravo, not owned, Stone I, needs 1",
+      "Alpha, Stone I to Iron I, needs 4",
+      "Bravo, Stone I, needs 1",
     ])
     expect(
       screen.getAllByTestId("upgrade-used-by-character")[0]
@@ -128,6 +128,16 @@ describe("UpgradeUsedBySection", () => {
     expect(rows()).toEqual([
       "Alpha, Stone I to Iron I, needs 4",
       "Bravo, Stone I, needs 1",
+    ])
+  })
+
+  it("marks the characters the player doesn't own under All characters", async () => {
+    roster = [{ unitId: "alpha", rank: "Stone1", appliedUpgradeSlots: [] }]
+    render(<UpgradeUsedBySection materialId={bolt} />, { route: "/" })
+    await userEvent.click(screen.getByRole("radio", { name: "All characters" }))
+    expect(rows()).toEqual([
+      "Alpha, Stone I to Iron I, needs 4",
+      "Bravo, not owned, Stone I, needs 1",
     ])
   })
 

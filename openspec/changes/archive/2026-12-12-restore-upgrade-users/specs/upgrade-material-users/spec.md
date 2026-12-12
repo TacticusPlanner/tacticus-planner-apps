@@ -27,7 +27,7 @@ The material details on My game › Inventory › Upgrades SHALL have a "Used by
 
 ### Requirement: Used by defaults to the owned characters that still need the material
 
-With a synced roster, "Used by" SHALL open on "Still needed": owned characters below a rank that uses the material, or at that rank with a slot that uses it not yet filled, with only the unfilled slots counted. Ranks a character has passed SHALL be left out. A segmented "Still needed / All characters" control SHALL switch to every character, with the characters the player doesn't own muted. Without a synced roster the control SHALL be hidden and every character listed.
+With a synced roster, "Used by" SHALL open on "Still needed": owned characters below a rank that uses the material, or at that rank with a slot that uses it not yet filled, with only the unfilled slots counted. Ranks a character has passed SHALL be left out. A segmented "Still needed / All characters" control SHALL switch to every character, with the characters the player doesn't own muted. Without a synced roster the control SHALL be hidden and every character listed, with no owned or not-owned marks.
 
 #### Scenario: Partly filled rank
 

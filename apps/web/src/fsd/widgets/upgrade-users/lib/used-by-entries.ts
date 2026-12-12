@@ -11,7 +11,8 @@ export type UsedByMode = "needed" | "all"
 export interface UsedByEntry {
   characterId: UnitId
   name: string
-  owned: boolean
+  /** Null without a roster: nothing says whether the player has the character. */
+  owned: boolean | null
   /** The lowest and highest rank whose rank-up (still) uses the material. */
   firstRank: Rank
   lastRank: Rank
@@ -47,7 +48,7 @@ export function usedByEntries(
     entries.push({
       characterId: user.characterId,
       name: name(user.characterId),
-      owned: progress !== undefined,
+      owned: owned ? progress !== undefined : null,
       firstRank: first.rank,
       lastRank: last.rank,
       amount: use.ranks.reduce((sum, rank) => sum + rankUseAmount(rank), 0),

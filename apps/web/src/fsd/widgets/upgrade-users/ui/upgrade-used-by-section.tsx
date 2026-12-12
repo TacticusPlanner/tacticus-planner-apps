@@ -192,19 +192,22 @@ function CharacterRow({ entry }: { entry: UsedByEntry }) {
   return (
     <Link
       aria-label={t(
-        entry.owned
+        entry.owned !== false
           ? "upgrades.usedBy.rowLabel"
           : "upgrades.usedBy.rowLabelUnowned",
         { name: entry.name, ranks, amount }
       )}
       className="flex min-w-0 items-center gap-2 interactive-surface px-2 py-1.5 text-sm"
-      data-owned={entry.owned}
+      data-owned={entry.owned ?? undefined}
       data-testid="upgrade-used-by-character"
       to={unitLibraryPath("character", entry.characterId)}
     >
       <EntityIcon
         alt=""
-        className={cn("shrink-0 rounded-full", !entry.owned && "opacity-60")}
+        className={cn(
+          "shrink-0 rounded-full",
+          entry.owned === false && "opacity-60"
+        )}
         size="portrait-sm"
         src={characterIcon(entry.characterId)}
       />
@@ -212,11 +215,11 @@ function CharacterRow({ entry }: { entry: UsedByEntry }) {
         <TruncatedText className="min-w-0 font-medium">
           {entry.name}
         </TruncatedText>
-        {entry.owned ? null : (
+        {entry.owned === false ? (
           <span className="text-xs text-muted-foreground">
             {t("upgrades.usedBy.notOwned")}
           </span>
-        )}
+        ) : null}
       </span>
       <span aria-hidden className="flex shrink-0 items-center gap-0.5">
         <RankBadge rank={entry.firstRank} showLabel={false} />

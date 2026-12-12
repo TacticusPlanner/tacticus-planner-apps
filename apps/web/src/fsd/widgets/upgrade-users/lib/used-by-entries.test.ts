@@ -86,7 +86,10 @@ describe("usedByEntries", () => {
     ])
   })
 
-  it("lists nothing as still needed without a roster", () => {
+  it("lists nothing as still needed without a roster, and all without ownership", () => {
     expect(usedByEntries(users, "needed", null, name, compare)).toEqual([])
+    expect(
+      usedByEntries(users, "all", null, name, compare).map((e) => e.owned)
+    ).toEqual([null, null, null])
   })
 })
