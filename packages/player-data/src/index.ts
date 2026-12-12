@@ -34,5 +34,7 @@ export {
   getManifestMetadata,
   hasCompletePlayerDataCache,
   clearPlayerDataDb,
+  closePlayerDataDb,
   deletePlayerDataDb,
+  playerDataDbName,
 } from "./player-data-storage"

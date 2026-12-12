@@ -35,6 +35,7 @@ import {
 } from "../../model/remembered-count"
 import { useRememberedCount } from "../../model/use-remembered-count"
 import { homeRaidLocations } from "../../model/home-raid-locations"
+import { HomeCardFailure } from "../home-card-failure"
 import { HomeListSkeleton } from "../home-list-skeleton"
 import { HomeLockedNodes } from "./home-locked-nodes"
 import { HOME_CARD_ACTION_CLASS } from "../home-card-action"
@@ -94,12 +95,10 @@ export function RaidsWidget() {
     }
     if (raids.status === "error") {
       return (
-        <p
-          className="text-sm text-destructive"
+        <HomeCardFailure
           data-testid="home-raids-schedule-error"
-        >
-          {t("home.raids.error")}
-        </p>
+          message={t("home.raids.error")}
+        />
       )
     }
     if (raids.status === "no-farmable") {

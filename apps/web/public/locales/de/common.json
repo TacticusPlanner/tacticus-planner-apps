@@ -3137,7 +3137,16 @@
   },
   "localData": {
     "readFailed": "Wir konnten diese Daten nicht von deinem Gerät lesen.",
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "reset": {
+      "action": "Lokale Daten zurücksetzen",
+      "title": "Lokale Daten zurücksetzen?",
+      "description": "Dadurch werden die auf diesem Gerät gespeicherten Planner-Daten gelöscht und neu vom Server geladen. Du bleibst angemeldet.",
+      "confirm": "Zurücksetzen und neu laden",
+      "blocked": "Ein anderer Planner-Tab verwendet diese Daten noch. Schließe deine anderen Planner-Tabs, dann lädt diese Seite von selbst neu, oder lade jetzt neu.",
+      "stuck": "Das Löschen der Daten dauert länger als erwartet. Lade die Seite neu, um es abzuschließen.",
+      "reloadAnyway": "Jetzt neu laden"
+    }
   },
   "publicSite": {
     "openPlanner": "Planer öffnen",

@@ -3137,7 +3137,16 @@
   },
   "localData": {
     "readFailed": "We couldn't read this data from your device.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "reset": {
+      "action": "Reset local data",
+      "title": "Reset local data?",
+      "description": "This clears the planner's data stored on this device and reloads it from the server. You stay signed in.",
+      "confirm": "Reset and reload",
+      "blocked": "Another planner tab is still using this data. Close your other planner tabs and this page reloads by itself, or reload now.",
+      "stuck": "Clearing the data is taking longer than expected. Reload the page to finish.",
+      "reloadAnyway": "Reload now"
+    }
   },
   "publicSite": {
     "openPlanner": "Open planner",

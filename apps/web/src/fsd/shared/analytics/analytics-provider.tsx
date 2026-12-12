@@ -617,6 +617,28 @@ export function useAnalyticsActions() {
             { timestamp: new Date(event.occurredAt) }
           )
           break
+        case "local_read_failed":
+          client.capture(event.type, {
+            reads: event.reads,
+            error_names: event.errorNames,
+            // The first failure's name, for a simple breakdown; `error_names` has them all.
+            error_name: event.errorNames[0] ?? null,
+            read_count: event.reads.length,
+            route_group: event.routeGroup,
+          })
+          break
+        case "local_data_reset":
+          // Sent at once: the page reloads right after a reset, before a batch would leave.
+          client.capture(
+            event.type,
+            {
+              outcome: event.outcome,
+              failing_read_count: event.failingReadCount,
+              route_group: event.routeGroup,
+            },
+            { send_instantly: true }
+          )
+          break
         case "client_error": {
           // Rebuilt from the already-sanitised text, so Error Tracking parses the stack into frames
           // (resolved through the uploaded source maps) without seeing the original query strings.
