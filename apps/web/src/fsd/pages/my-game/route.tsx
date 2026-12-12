@@ -81,6 +81,11 @@ const loadItemsReclaimTab = () =>
     default: m.ItemsReclaimTab,
   }))
 const ItemsReclaimTab = lazy(loadItemsReclaimTab)
+const loadSharedRosterPage = () =>
+  import("./ui/shared-roster/shared-roster-page").then((m) => ({
+    default: m.SharedRosterPage,
+  }))
+const SharedRosterPage = lazy(loadSharedRosterPage)
 const loadTeamsPage = () =>
   import("./ui/teams/teams-page").then((m) => ({ default: m.TeamsPage }))
 const TeamsPage = lazy(loadTeamsPage)
@@ -193,5 +198,16 @@ export const protectedRoutes: RouteObject[] = [
     path: "teams",
     element: <TeamsPage />,
     loader: preloadOnMatch(loadTeamsPage),
+  },
+]
+
+// A roster shared by link reuses Collection's list, so it lives in this slice, but it is mounted
+// at the top level ("/shared/roster/:token"), outside the My Game layout, by app/routes.tsx: open to
+// every visitor, signed in or not, with no auth guard or onboarding redirect.
+export const sharedRosterRoutes: RouteObject[] = [
+  {
+    path: "/shared/roster/:token",
+    element: <SharedRosterPage />,
+    loader: preloadOnMatch(loadSharedRosterPage),
   },
 ]

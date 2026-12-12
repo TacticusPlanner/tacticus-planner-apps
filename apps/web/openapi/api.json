@@ -4876,6 +4876,16 @@
               }
             }
           },
+          "422": {
+            "description": "The Tacticus API refused the key: it was revoked or replaced, or lacks a scope this call needs (issueCode tacticusApiKeyForbidden).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
           "429": {
             "description": "The per-profile upstream-call limit for this endpoint is exhausted; see Retry-After.",
             "content": {
@@ -5534,6 +5544,16 @@
           },
           "409": {
             "description": "A database uniqueness or concurrency conflict.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The Tacticus API refused the key: it was revoked or replaced, or lacks a scope this call needs (issueCode tacticusApiKeyForbidden).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6334,8 +6354,18 @@
               }
             }
           },
+          "422": {
+            "description": "Tacticus refused the stored Guild API key: it was revoked or replaced, or lacks the Guild Raid scope (issueCode guildRaidTokenRejected).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
           "502": {
-            "description": "The upstream credential (issueCode guildRaidTokenRejected), the credential's owner's guild membership (issueCode guildRaidKeyOwnerNotInGuild) or the upstream response was rejected.",
+            "description": "The credential's owner is no longer in a guild (issueCode guildRaidKeyOwnerNotInGuild) or the upstream response was rejected.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6345,7 +6375,7 @@
             }
           },
           "503": {
-            "description": "The upstream service is unavailable and no retained status exists.",
+            "description": "The upstream service is unavailable and no retained status exists, or the last attempt (within the one-minute cooldown) produced no status yet.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6839,6 +6869,16 @@
               }
             }
           },
+          "422": {
+            "description": "The Tacticus API refused the key: it was revoked or replaced, or lacks a scope this call needs (issueCode tacticusApiKeyForbidden).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
           "429": {
             "description": "The per-profile upstream-call limit for this endpoint is exhausted; see Retry-After.",
             "content": {
@@ -6926,6 +6966,16 @@
           },
           "409": {
             "description": "A database uniqueness conflict with an existing guild or membership.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The Tacticus API refused the key: it was revoked or replaced, or lacks a scope this call needs (issueCode tacticusApiKeyForbidden).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -8168,7 +8218,7 @@
             }
           },
           "400": {
-            "description": "The name is too long, no Tacticus API key is configured, or the Tacticus API rejected it.",
+            "description": "The name is too long, no Tacticus API key is configured, or the Tacticus API could not fetch the player for it.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -8209,6 +8259,16 @@
           },
           "409": {
             "description": "rosterSnapshotLimitReached (with limit and count), or playerDataNotSynced for fromLastSync=true.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The Tacticus API refused the key: it was revoked or replaced, or lacks a scope this call needs (issueCode tacticusApiKeyForbidden).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -8561,6 +8621,200 @@
           },
           "409": {
             "description": "rosterSnapshotLimitReached (extensions limit, count) at the limit; rosterSnapshotNotAutomatic (current is the snapshot) when it is not automatic.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/share-links/{kind}": {
+      "get": {
+        "tags": ["Me"],
+        "summary": "Reads the caller's share link of one kind.",
+        "description": "The only kind is roster.",
+        "operationId": "TacticusPlannerApiFeaturesShareLinksGetShareLinkEndpoint",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinkResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request is missing required identity claims.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The caller has no link of this kind, no profile, or the kind is unknown.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": ["Me"],
+        "summary": "Makes a new share link of one kind, replacing the caller's old one.",
+        "description": "The only kind is roster. The old link's token stops working at once. A roster link needs synced player data (409 playerDataNotSynced).",
+        "operationId": "TacticusPlannerApiFeaturesShareLinksReplaceShareLinkEndpoint",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The new link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinkResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request is missing required identity claims.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The caller has no profile, or the kind is unknown.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "playerDataNotSynced: a roster link needs synced player data.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": ["Me"],
+        "summary": "Turns off the caller's share link of one kind.",
+        "description": "The only kind is roster. Its token stops working at once. Idempotent.",
+        "operationId": "TacticusPlannerApiFeaturesShareLinksDeleteShareLinkEndpoint",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The link is gone (or there was none)."
+          },
+          "401": {
+            "description": "The request is missing required identity claims.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The caller has no profile, or the kind is unknown.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -9019,7 +9273,7 @@
             }
           },
           "400": {
-            "description": "No Tacticus API key is configured, or the Tacticus API rejected it.",
+            "description": "No Tacticus API key is configured, or the Tacticus API could not fetch the player for it.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -9050,6 +9304,16 @@
           },
           "404": {
             "description": "The authenticated user has not signed up yet.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The Tacticus API refused the key: it was revoked or replaced, or lacks a scope this call needs (issueCode tacticusApiKeyForbidden).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -9837,6 +10101,66 @@
             "JWTBearerAuth": []
           }
         ]
+      }
+    },
+    "/api/v1/shared/roster/{token}": {
+      "get": {
+        "tags": ["Shared"],
+        "summary": "Reads a roster shared by link. No sign-in needed.",
+        "description": "Returns the owner's current synced characters and MoWs, in-game name and last sync time, and nothing else. Every answer is Cache-Control: no-store and X-Robots-Tag: noindex.",
+        "operationId": "TacticusPlannerApiFeaturesShareLinksGetSharedRosterEndpoint",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedRosterResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The token is malformed, belongs to no roster link (never made, replaced or turned off), or its owner has no player data.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many public share reads from this client; see Retry-After.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/teams": {
@@ -22411,6 +22735,42 @@
                 "$ref": "#/components/schemas/GuildRaidDefaultFilterRequest"
               }
             ]
+          }
+        }
+      },
+      "SharedRosterResponse": {
+        "required": ["playerName", "syncedAt", "roster"],
+        "type": "object",
+        "properties": {
+          "playerName": {
+            "type": "string"
+          },
+          "syncedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "roster": {
+            "$ref": "#/components/schemas/RosterSnapshotResponse"
+          }
+        }
+      },
+      "ShareLinkKind": {
+        "enum": ["Roster"],
+        "type": "string"
+      },
+      "ShareLinkResponse": {
+        "required": ["kind", "token", "createdAt"],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ShareLinkKind"
+          },
+          "token": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

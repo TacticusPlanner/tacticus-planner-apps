@@ -71,7 +71,8 @@ const rosterOnlyQuickFilters = new Set<CollectionQuickFilter>([
   "abilitiesBehindLevel",
 ])
 
-/** A stored roster listed in place of the synced one (compare mode's "to" snapshot). */
+/** A stored roster listed in place of the synced one (compare mode's "to" snapshot, or a roster
+ *  shared by link). */
 export interface CollectionRosterOverride {
   characters: PlayerDataChunkDto<"characters">
   mows: PlayerDataChunkDto<"mows">
@@ -90,7 +91,7 @@ const ROSTER_ERROR: CollectionRoster = { state: "error" }
  */
 export function useCollectionView(
   query: CollectionQuery = defaultCollectionQuery,
-  /** Lists this stored roster (a snapshot's) in place of the synced one; signed-in only. */
+  /** Lists this stored roster (a snapshot's, or one shared by link) in place of the synced one. */
   rosterOverride?: CollectionRosterOverride,
   /** The player's teams, which the Teams filter reads (see `useCollectionTeams`). */
   teams: CollectionTeamsState = NO_TEAMS
@@ -135,7 +136,7 @@ export function useCollectionView(
   )
   const rosterStatus = isAuthenticated ? rosterRead.status : "anonymous"
   const roster = useMemo<CollectionRoster | undefined>(() => {
-    if (rosterStatus === "anonymous") return ANONYMOUS
+    // A stored roster (a snapshot, or a roster shared by link) lists for any visitor.
     if (rosterOverride) {
       return {
         state: "signedIn",
@@ -144,6 +145,7 @@ export function useCollectionView(
         shards: undefined,
       }
     }
+    if (rosterStatus === "anonymous") return ANONYMOUS
     if (rosterStatus === "error") return ROSTER_ERROR
     if (rosterStatus === "loading") return undefined
     return {

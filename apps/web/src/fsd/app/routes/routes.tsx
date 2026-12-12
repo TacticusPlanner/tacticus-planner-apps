@@ -50,6 +50,7 @@ import {
   preloadMyGameLayout,
   protectedRoutes as myGameProtectedRoutes,
   publicRoutes as myGamePublicRoutes,
+  sharedRosterRoutes,
 } from "@/pages/my-game"
 import {
   routes as survivalRoutes,
@@ -298,6 +299,9 @@ const appRoutes: RouteObject[] = [
         ],
         loader: preloadMyGameLayout,
       },
+      // A roster shared by link: open to every visitor, with no guard and no setup redirect, so a
+      // half-set-up account can still open a link it was sent.
+      ...sharedRosterRoutes,
       {
         path: "/legendary-events",
         element: (

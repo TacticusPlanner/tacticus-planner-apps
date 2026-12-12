@@ -14,6 +14,7 @@ import {
   apiClient,
   hasProblemText,
   isTransientApiError,
+  publicApiClient,
   unwrap,
 } from "./api-client"
 
@@ -164,6 +165,37 @@ describe("typed API client", () => {
     expect(request.url).toBe("https://api.example/api/v1/goals?archived=true")
     expect(request.headers.get("Authorization")).toBe("Bearer access-token")
     expect(request.headers.get("Accept")).toBe("application/json")
+  })
+
+  it("sends no bearer token from the public client", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(
+        json({ playerName: "P", syncedAt: "2026-12-12T00:00:00Z" })
+      )
+
+    await unwrap(
+      publicApiClient().GET("/api/v1/shared/roster/{token}", {
+        params: { path: { token: "abc" } },
+      })
+    )
+
+    const request = await lastRequest(fetchMock)
+    expect(request.url).toBe("https://api.example/api/v1/shared/roster/abc")
+    expect(request.headers.get("Authorization")).toBeNull()
+    expect(acquireAccessToken).not.toHaveBeenCalled()
+  })
+
+  it("throws an ApiError from the public client too", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      json({ status: 404, title: "Not Found", issueCode: "notFound" }, 404)
+    )
+
+    await expect(
+      publicApiClient().GET("/api/v1/shared/roster/{token}", {
+        params: { path: { token: "abc" } },
+      })
+    ).rejects.toMatchObject({ status: 404, issueCode: "notFound" })
   })
 
   it("serializes the body of a typed write", async () => {
