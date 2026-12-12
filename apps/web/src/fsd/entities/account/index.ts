@@ -33,15 +33,8 @@ export {
   isTacticusUserId,
   tacticusUserIdProblem,
 } from "./model/tacticus-user-id"
-export { shareLinkKeys } from "./api/share-link.keys"
-export { shareLinkQueries } from "./api/share-link.queries"
-export { sharedRosterPath, sharedRosterUrl } from "./lib/share-url"
-export {
-  shareLinkIssues,
-  type ShareLink,
-  type ShareLinkKind,
-  type SharedRoster,
-} from "./model/share-link"
+export { sharedRosterUrl } from "./lib/share-url"
+export { shareLinkIssues, type SharedRoster } from "./model/share-link"
 export {
   useDeleteShareLink,
   useReplaceShareLink,
