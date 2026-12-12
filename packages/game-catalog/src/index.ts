@@ -157,7 +157,9 @@ export {
   getGameCatalogMetadata,
   getManifestMetadata,
   hasCompleteGameCatalogCache,
+  catalogDbName,
   clearGameCatalogDb,
+  closeGameCatalogDb,
   deleteGameCatalogDb,
 } from "./game-catalog-storage"
 

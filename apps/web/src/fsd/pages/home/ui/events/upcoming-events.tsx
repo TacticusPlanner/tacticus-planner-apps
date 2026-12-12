@@ -25,6 +25,7 @@ import { useRememberedCount } from "../../model/use-remembered-count"
 import type { HomeEventRow } from "../../model/select-home-events"
 import type { HomeEventsState } from "../../model/use-home-events"
 import { HomeEventTile } from "./home-event-tile"
+import { HomeCardFailure } from "../home-card-failure"
 import { HomeListSkeleton } from "../home-list-skeleton"
 
 /** Home's "Upcoming events" card: the next occurrence of each kind (Home Screen Event, Campaign
@@ -67,12 +68,10 @@ export function UpcomingEvents({ events }: { events: HomeEventsState }) {
     return (
       <div className="flex flex-col gap-2">
         {failedType ? (
-          <p
-            className="text-sm text-destructive"
+          <HomeCardFailure
             data-testid="home-events-source-failed"
-          >
-            {t("home.events.sourceFailed", { type: failedType })}
-          </p>
+            message={t("home.events.sourceFailed", { type: failedType })}
+          />
         ) : null}
         {events.upcoming.length === 0 ? (
           <EmptyBody />

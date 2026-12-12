@@ -628,6 +628,26 @@ type ClientErrorEvent = {
   routeGroup: string
 }
 
+/** Local reads (IndexedDB) failed after their own retry: the reads that failed together within a
+ *  short window (`catalog:raids`, `player:characters`, `composite:<name>`) and the error name each
+ *  failed with, in the same order. Each read is sent once per page load. No data, ids or URLs;
+ *  the browser comes from PostHog's own user-agent properties. */
+type LocalReadFailedEvent = {
+  type: "local_read_failed"
+  reads: string[]
+  errorNames: string[]
+  routeGroup: string
+}
+
+/** The user reset the planner's data on this device (Reset local data): how the delete went
+ *  (`deleted`, `blocked` by another tab, or `stuck`) and how many local reads were failing then. */
+type LocalDataResetEvent = {
+  type: "local_data_reset"
+  outcome: "deleted" | "blocked" | "stuck"
+  failingReadCount: number
+  routeGroup: string
+}
+
 /**
  * Every event the product may report to the analytics destination. A discriminated union rather
  * than a free-form property bag, so declaring a new event is a type change here rather than an
@@ -750,3 +770,5 @@ export type AnalyticsEvent =
   | LinkSyncFinishedEvent
   | AuthStepEvent
   | ClientErrorEvent
+  | LocalReadFailedEvent
+  | LocalDataResetEvent
