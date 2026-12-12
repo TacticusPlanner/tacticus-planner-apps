@@ -12,6 +12,7 @@ describe("Library routes", () => {
       "machines-of-war/:entityId",
       "items",
       "items/:entityId",
+      "upgrades",
       "npcs/:entityId?",
       "campaigns/:entityId?",
       "raid-bosses",

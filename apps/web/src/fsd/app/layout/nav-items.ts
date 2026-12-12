@@ -55,6 +55,8 @@ type NavLabelKey =
   | "gameUi:inventory.title"
   // The game's own name for its Items screen (generated `gameUi` namespace, preloaded).
   | "gameUi:items.title"
+  // The game's own name for its Inventory's Upgrades tab (generated `gameUi` namespace, preloaded).
+  | "gameUi:inventory.tabs.upgrades"
   | "myGame.tabs.onslaught"
   | "myGame.tabs.campaigns"
   | "myGame.tabs.campaign-events"
@@ -100,6 +102,7 @@ type NavDescriptionKey =
       | "library:collections.shops.label"
       | "gameUi:inventory.title"
       | "gameUi:items.title"
+      | "gameUi:inventory.tabs.upgrades"
     >}Description`
   | "myGame.tabs.inventoryDescription"
   | "myGame.tabs.itemsDescription"
@@ -110,6 +113,7 @@ type NavDescriptionKey =
   | "library:collections.campaigns.description"
   | "library:collections.raidBosses.description"
   | "library:collections.items.description"
+  | "library:collections.upgrades.description"
   | "library:collections.shops.description"
 
 /** The label of a group of a section's children (see `NavSubItemBase.groupLabelKey`). */
@@ -546,6 +550,13 @@ export const navItems: NavItem[] = [
         artSrc: gameMenuIcon("forge"),
         labelKey: "gameUi:items.title",
         descriptionKey: "library:collections.items.description",
+      },
+      {
+        path: "/library/upgrades",
+        keywords: ["upgrade materials", "mats", "rank up", "crafting"],
+        artSrc: gameMenuIcon("inventory"),
+        labelKey: "gameUi:inventory.tabs.upgrades",
+        descriptionKey: "library:collections.upgrades.description",
       },
       {
         path: "/library/npcs",

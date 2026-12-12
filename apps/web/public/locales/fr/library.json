@@ -31,6 +31,9 @@
     },
     "items": {
       "description": "Chaque objet : statistiques par niveau et coûts d'amélioration."
+    },
+    "upgrades": {
+      "description": "Chaque matériau d'amélioration : recette, où le farmer et quels personnages l'utilisent."
     }
   },
   "loading": "Chargement des données de la bibliothèque…",
@@ -799,5 +802,17 @@
       }
     },
     "openInLibrary": "Ouvrir dans la Bibliothèque"
+  },
+  "upgrades": {
+    "tour": {
+      "find": {
+        "title": "Trouver une amélioration",
+        "content": "Cherchez par nom, ou filtrez par rareté, statistique ou basique et fabriqué."
+      },
+      "upgrade": {
+        "title": "Ouvrir une amélioration",
+        "content": "Sa recette, où elle tombe et quelles montées de rang l'utilisent, en commençant par vos personnages qui en ont encore besoin."
+      }
+    }
   }
 }

@@ -159,9 +159,16 @@ const listSearchPath = (path: string, name: string) =>
 export const itemSearchPath = (name: string, signedIn: boolean): string =>
   listSearchPath(signedIn ? "/my-game/items/pieces" : "/library/items", name)
 
-/** Where an upgrade material result opens: My game › Inventory › Upgrades searched for its name. */
-export const upgradeSearchPath = (name: string): string =>
-  listSearchPath("/my-game/inventory/upgrades", name)
+/** Where an upgrade material result opens: My game › Inventory › Upgrades searched for its name
+ *  when the player has an inventory (signed in), else its details on Library › Upgrades. */
+export const upgradeSearchPath = (
+  name: string,
+  id: string,
+  withInventory: boolean
+): string =>
+  withInventory
+    ? listSearchPath("/my-game/inventory/upgrades", name)
+    : `/library/upgrades?${new URLSearchParams({ material: id }).toString()}`
 
 /** A unit (character or Machine of War) can be the target of a new goal. */
 export function isGoalUnit(entity: SearchEntity): boolean {
