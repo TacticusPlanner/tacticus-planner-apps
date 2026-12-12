@@ -2145,6 +2145,7 @@
         "HreRunning": "Provient de l'événement de sortie de héros en cours.",
         "HreUpcoming": "Provient d'un prochain événement de sortie de héros."
       },
+      "shardSourcesHint": "Vous obtenez ces fragments dans une boutique ou en Onslaught ? Activez cette source dans Sources d'acquisition, sous Modifier l'objectif.",
       "unlockAt": "Se débloque à",
       "battlesToGo_one": "encore {{count}} combat",
       "battlesToGo_other": "encore {{count}} combats",

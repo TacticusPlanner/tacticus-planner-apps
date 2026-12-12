@@ -233,6 +233,124 @@ describe("useAcquisitionSourceSelection — default group selection", () => {
   })
 })
 
+describe("useAcquisitionSourceSelection — shop-only units (UserJot REQ-291)", () => {
+  const shopOnlyView = {
+    id: "shopOnly",
+    initialRarity: "Epic",
+    shardLocations: [],
+  } as unknown as CharacterStorageModel
+  const shopOnlyOffer: ShopShardOffer = {
+    ...guildOffer,
+    offerId: "guildWar:shards_shopOnly",
+    shopId: "guildWar",
+    unitId: "shopOnly",
+    rewardType: "shards_shopOnly",
+    days: ["SAT", "SUN"],
+  }
+  const shopOnlyMythicOffer: ShopShardOffer = {
+    ...shopOnlyOffer,
+    offerId: "guildWar:mythicShards_shopOnly",
+    rewardType: "mythicShards_shopOnly",
+    isMythic: true,
+  }
+  const shopOnlyProps = {
+    entityType: "Character" as const,
+    entityId: "shopOnly",
+    charactersById: new Map([["shopOnly", shopOnlyView]]),
+    unlockShardCostsById: new Map(),
+    lockedShards: 0,
+    battlesById,
+    dailyEnergy: 288,
+    defaultShopsWhenNoCampaign: true,
+  }
+
+  it("starts with Shops on and the regular offers checked when no campaign node drops the shards", () => {
+    const { result } = setup({
+      ...shopOnlyProps,
+      shopOffers: [shopOnlyOffer, shopOnlyMythicOffer],
+    })
+
+    expect(result.current.shopsEnabled).toBe(true)
+    expect(result.current.selectedShopOfferIds).toEqual([shopOnlyOffer.offerId])
+    expect(result.current.plan.shops).toEqual({
+      enabled: true,
+      offers: [shopOnlyOffer],
+    })
+    expect(result.current.defaultPlan.shops).toEqual(result.current.plan.shops)
+  })
+
+  it("follows the shops dataset finishing its load", () => {
+    const { result, rerender } = setup({
+      ...shopOnlyProps,
+      shopOffers: undefined,
+    })
+    expect(result.current.shopsEnabled).toBe(false)
+
+    rerender({ ...shopOnlyProps, shopOffers: [shopOnlyOffer] })
+
+    expect(result.current.plan.shops).toEqual({
+      enabled: true,
+      offers: [shopOnlyOffer],
+    })
+  })
+
+  it("keeps Shops off for a unit a campaign node drops the shards for", () => {
+    const { result } = setup({
+      defaultShopsWhenNoCampaign: true,
+      shopOffers: [guildOffer],
+    })
+
+    expect(result.current.plan.shops).toEqual({ enabled: false, offers: [] })
+  })
+
+  it("keeps Shops off without the flag (edit sheet) or with only mythic offers", () => {
+    const withoutFlag = setup({
+      ...shopOnlyProps,
+      defaultShopsWhenNoCampaign: false,
+      shopOffers: [shopOnlyOffer],
+    })
+    expect(withoutFlag.result.current.plan.shops.enabled).toBe(false)
+
+    const mythicOnly = setup({
+      ...shopOnlyProps,
+      shopOffers: [shopOnlyMythicOffer],
+    })
+    expect(mythicOnly.result.current.plan.shops.enabled).toBe(false)
+  })
+
+  it("an explicit uncheck or group toggle wins over the default, and reset restores it", () => {
+    const { result } = setup({ ...shopOnlyProps, shopOffers: [shopOnlyOffer] })
+
+    act(() => result.current.toggleShopOffer(shopOnlyOffer.offerId, false))
+    expect(result.current.plan.shops).toEqual({ enabled: true, offers: [] })
+
+    act(() => result.current.setShopsEnabled(false))
+    expect(result.current.plan.shops.enabled).toBe(false)
+
+    act(() => result.current.reset())
+    expect(result.current.plan.shops).toEqual({
+      enabled: true,
+      offers: [shopOnlyOffer],
+    })
+  })
+
+  it("a seed overrides the default", () => {
+    const { result } = setup({
+      ...shopOnlyProps,
+      shopOffers: [shopOnlyOffer],
+      seed: {
+        campaignEnabled: true,
+        regularBattleIds: [],
+        mythicBattleIds: [],
+        onslaughtEnabled: false,
+        shopOfferIds: [],
+      },
+    })
+
+    expect(result.current.plan.shops).toEqual({ enabled: false, offers: [] })
+  })
+})
+
 describe("useAcquisitionSourceSelection — seeded from an existing goal", () => {
   it("seeds group selection and campaign node split from a saved plan", () => {
     const { result } = setup({

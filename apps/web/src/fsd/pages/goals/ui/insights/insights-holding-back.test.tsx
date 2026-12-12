@@ -152,6 +152,43 @@ describe("InsightsHoldingBack", () => {
     ).toEqual(["unit-a · Rank", "unit-b · Rank"])
   })
 
+  it("points a blocked unit's shards at the goal's Shops and Onslaught sources", () => {
+    render(
+      <InsightsHoldingBack
+        blockers={[
+          {
+            key: "NoFarmLocation:shard:custoBladeChampion",
+            reason: "NoFarmLocation",
+            resourceId: "shard:custoBladeChampion",
+            label: "Kariyan shards",
+            remaining: 40,
+            goalIds: ["g1"],
+          },
+          {
+            key: "NoFarmLocation:mat1",
+            reason: "NoFarmLocation",
+            resourceId: upgradeIdSchema.parse("mat1"),
+            label: "Material One",
+            remaining: 3,
+            goalIds: ["g2"],
+          },
+        ]}
+        bottlenecks={[]}
+        goalInfoById={goalInfoById}
+        projectId={null}
+        upgrades={[]}
+      />,
+      { route: "/plan/insights" }
+    )
+
+    // Only the shard row gets the hint, not the upgrade material's.
+    const hints = screen.getAllByTestId("insights-blocker-shard-sources-hint")
+    expect(hints).toHaveLength(1)
+    expect(hints[0]).toHaveTextContent(
+      "Get these shards from a shop or Onslaught? Turn that source on under Acquisition sources in Edit goal."
+    )
+  })
+
   it("says so when nothing holds the plan back", () => {
     render(
       <InsightsHoldingBack

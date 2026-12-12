@@ -14,6 +14,7 @@ import type {
   PlanInsightsBottleneck,
   PlanUpgradeMaterial,
 } from "@/features/goal-planning"
+import { isShardResourceId } from "@/entities/goal-farming"
 import { numberFormat } from "@/shared/lib"
 
 import { FarmUnlockPaths } from "../shared/farm-unlock-paths"
@@ -141,6 +142,16 @@ export function InsightsHoldingBack({
                           testId="insights-blocker-unlock-paths"
                         />
                       </div>
+                    ) : null}
+                    {blocker.reason === "NoFarmLocation" &&
+                    blocker.resourceId !== null &&
+                    isShardResourceId(blocker.resourceId) ? (
+                      <p
+                        className="text-xs text-muted-foreground"
+                        data-testid="insights-blocker-shard-sources-hint"
+                      >
+                        {t("goals.estimate.shardSourcesHint")}
+                      </p>
                     ) : null}
                     {goalChips(
                       blocker.goalIds,
