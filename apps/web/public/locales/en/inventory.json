@@ -118,6 +118,21 @@
       "unknownGoal": "Unknown goal",
       "noGoals": "No active goal needs it.",
       "close": "Close"
+    },
+    "usedBy": {
+      "title": "Used by",
+      "show": "Characters to show",
+      "needed": "Still needed",
+      "all": "All characters",
+      "loading": "Loading the characters that use it",
+      "showMore_one": "Show {{count}} more",
+      "showMore_other": "Show {{count}} more",
+      "none": "No character's rank-ups use it.",
+      "noneNeeded": "None of your characters still need it.",
+      "rankRange": "{{from}} to {{to}}",
+      "rowLabel": "{{name}}, {{ranks}}, needs {{amount}}",
+      "rowLabelUnowned": "{{name}}, not owned, {{ranks}}, needs {{amount}}",
+      "notOwned": "Not owned"
     }
   },
   "ascension": {

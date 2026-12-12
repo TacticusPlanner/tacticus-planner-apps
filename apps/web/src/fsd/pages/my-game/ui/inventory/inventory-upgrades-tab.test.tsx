@@ -78,7 +78,12 @@ vi.mock("@/shared/local-data", () => ({
       retry: vi.fn(),
     }
   },
-  usePlayerChunk: () => ({ status: "ready", data: inventory, retry: vi.fn() }),
+  // The material details' "Used by" reads the roster too; this test has none.
+  usePlayerChunk: (key: string) => ({
+    status: "ready",
+    data: key === "inventory-upgrades" ? inventory : null,
+    retry: vi.fn(),
+  }),
 }))
 
 vi.mock("@/features/goal-planning", () => ({
@@ -201,7 +206,7 @@ describe("InventoryUpgradesTab", () => {
     ).toEqual(["1", "3", "2", "1"])
   })
 
-  it("opens a material's recipe, farm locations and goals", async () => {
+  it("opens a material's recipe, farm locations, goals and users", async () => {
     renderTab()
 
     await userEvent.click(screen.getByRole("button", { name: /^Plate,/ }))
@@ -215,6 +220,9 @@ describe("InventoryUpgradesTab", () => {
     expect(
       within(details).getByRole("link", { name: /Tigurius · Rank/ })
     ).toHaveAttribute("href", "/plan/goals?goal=goal-1")
+    expect(within(details).getByTestId("upgrade-used-by")).toHaveTextContent(
+      "No character's rank-ups use it."
+    )
 
     await userEvent.keyboard("{Escape}")
     await userEvent.click(screen.getByRole("button", { name: /^Bolt,/ }))

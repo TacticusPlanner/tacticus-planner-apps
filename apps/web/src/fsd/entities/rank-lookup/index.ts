@@ -21,3 +21,10 @@ export {
   useUpgradesById,
   type UpgradesById,
 } from "./model/use-upgrades"
+export {
+  rankUseAmount,
+  remainingUpgradeUse,
+  upgradeUsers,
+  type OwnedRankProgress,
+  type UpgradeUser,
+} from "./lib/upgrade-users"

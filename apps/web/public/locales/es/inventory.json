@@ -118,6 +118,21 @@
       "unknownGoal": "Objetivo desconocido",
       "noGoals": "Ningún objetivo activo la necesita.",
       "close": "Cerrar"
+    },
+    "usedBy": {
+      "title": "Lo usan",
+      "show": "Personajes que mostrar",
+      "needed": "Aún lo necesitan",
+      "all": "Todos los personajes",
+      "loading": "Cargando los personajes que lo usan",
+      "showMore_one": "Mostrar {{count}} más",
+      "showMore_other": "Mostrar {{count}} más",
+      "none": "Ningún ascenso de rango de personaje lo usa.",
+      "noneNeeded": "Ninguno de tus personajes lo necesita ya.",
+      "rankRange": "{{from}} a {{to}}",
+      "rowLabel": "{{name}}, {{ranks}}, necesita {{amount}}",
+      "rowLabelUnowned": "{{name}}, no lo tienes, {{ranks}}, necesita {{amount}}",
+      "notOwned": "No lo tienes"
     }
   },
   "ascension": {
