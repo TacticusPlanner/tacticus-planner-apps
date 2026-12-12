@@ -1,0 +1,8 @@
+// An upgrade material's details pieces, shared by My game › Inventory's material details and the
+// Library's Upgrades page: its recipe as a tree, where to farm it, and "Used by", the characters whose
+// rank-ups use it (directly or inside a crafted upgrade), defaulting to the owned characters that
+// still need it. Copy lives in the `inventory` namespace (`upgrades.details.*`, `upgrades.usedBy.*`).
+export { recipeTree, type RecipeNode } from "./lib/material-sources"
+export { FarmSpots } from "./ui/farm-spots"
+export { RecipeList } from "./ui/recipe-list"
+export { UpgradeUsedBySection } from "./ui/upgrade-used-by-section"
