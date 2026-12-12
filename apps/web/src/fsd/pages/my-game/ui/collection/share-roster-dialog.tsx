@@ -38,7 +38,7 @@ type CopyState = "idle" | "copied" | "failed"
 type Confirming = "replace" | "turnOff" | null
 
 /**
- * Share roster (spec: shared-roster): makes a read-only link to the player's live roster, copies
+ * Share roster (spec: roster-share-link): makes a read-only link to the player's live roster, copies
  * or shares it, replaces it with a new one or turns it off. Replacing and turning off cannot be
  * undone (the old link stops working), so each asks first.
  */

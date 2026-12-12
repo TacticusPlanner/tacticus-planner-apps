@@ -21,7 +21,7 @@ const ShareRosterDialog = lazy<ComponentType<ShareRosterDialogProps>>(() =>
   )
 )
 
-/** The Find slot's Share roster button (spec: shared-roster). Hidden until the roster has synced,
+/** The Find slot's Share roster button (spec: roster-share-link). Hidden until the roster has synced,
  *  since a link needs a synced roster to show. */
 export function ShareRosterButton({
   rosterAvailable,

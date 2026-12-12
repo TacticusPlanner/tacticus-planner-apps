@@ -34,7 +34,11 @@ export {
   tacticusUserIdProblem,
 } from "./model/tacticus-user-id"
 export { sharedRosterUrl } from "./lib/share-url"
-export { shareLinkIssues, type SharedRoster } from "./model/share-link"
+export {
+  shareLinkIssues,
+  type ShareLink,
+  type SharedRoster,
+} from "./model/share-link"
 export {
   useDeleteShareLink,
   useReplaceShareLink,
