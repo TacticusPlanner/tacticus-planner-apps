@@ -14,6 +14,7 @@ import {
 } from "@/shared/analytics"
 import { takeAuthJournal } from "@/shared/auth"
 import { setErrorReporter } from "@/shared/lib"
+import { setLocalDataReporter } from "@/shared/local-data"
 
 import { mapJournaledAuthStepToEvent } from "./auth-step-event"
 
@@ -106,6 +107,29 @@ function PostHogIdentity({
     })
     return () => setErrorReporter(null)
   }, [isIdentified, captureEvent, routeGroup])
+
+  // Local read failures and resets (spec: local-data-read-state), likewise only while identified;
+  // failures from before identification wait in the reporter's queue.
+  useEffect(() => {
+    if (!isIdentified || !isReady) return
+    setLocalDataReporter({
+      readFailed: ({ reads, errorNames }) =>
+        captureEvent({
+          type: "local_read_failed",
+          reads,
+          errorNames,
+          routeGroup: routeGroup ?? "unknown",
+        }),
+      reset: ({ outcome, failingReadCount }) =>
+        captureEvent({
+          type: "local_data_reset",
+          outcome,
+          failingReadCount,
+          routeGroup: routeGroup ?? "unknown",
+        }),
+    })
+    return () => setLocalDataReporter(null)
+  }, [isIdentified, isReady, captureEvent, routeGroup])
 
   // Sign-in steps recorded on this device while nobody was identified (restores, quiet renewals,
   // redirects) are sent once the user is, dated when they happened (spec: product-analytics).

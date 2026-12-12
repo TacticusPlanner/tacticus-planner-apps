@@ -18,6 +18,7 @@ import {
 
 import type { HomeLegendaryEventViewModel } from "../../model/legendary-event/home-legendary-event.view-model"
 import { useHomeLegendaryEvent } from "../../model/legendary-event/use-home-legendary-event"
+import { HomeCardFailure } from "../home-card-failure"
 import { LegendaryEventWidgetSkeleton } from "./legendary-event-widget-skeleton"
 
 type EventState = Extract<HomeLegendaryEventViewModel, { kind: "event" }>
@@ -42,12 +43,10 @@ function WidgetBody({
   if (state.kind === "loading") return <LegendaryEventWidgetSkeleton />
   if (state.kind === "error") {
     return (
-      <p
-        className="text-sm text-destructive"
+      <HomeCardFailure
         data-testid="home-legendary-event-error"
-      >
-        {t("home.legendary.error")}
-      </p>
+        message={t("home.legendary.error")}
+      />
     )
   }
   if (state.kind === "none") {

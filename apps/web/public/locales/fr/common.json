@@ -3137,7 +3137,16 @@
   },
   "localData": {
     "readFailed": "Nous n'avons pas pu lire ces données sur votre appareil.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "reset": {
+      "action": "Réinitialiser les données locales",
+      "title": "Réinitialiser les données locales ?",
+      "description": "Cela efface les données du planner stockées sur cet appareil et les recharge depuis le serveur. Vous restez connecté.",
+      "confirm": "Réinitialiser et recharger",
+      "blocked": "Un autre onglet du planner utilise encore ces données. Fermez vos autres onglets du planner et cette page se rechargera d'elle-même, ou rechargez maintenant.",
+      "stuck": "L'effacement des données prend plus de temps que prévu. Rechargez la page pour terminer.",
+      "reloadAnyway": "Recharger maintenant"
+    }
   },
   "publicSite": {
     "openPlanner": "Ouvrir le planificateur",

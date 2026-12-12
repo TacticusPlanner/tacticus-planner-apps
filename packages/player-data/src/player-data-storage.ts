@@ -294,3 +294,13 @@ export async function deletePlayerDataDb(): Promise<void> {
   generation++
   await playerDataDb.delete()
 }
+
+/**
+ * Closes this tab's connection for good (no automatic reopen), so a reset can delete the database
+ * without this tab blocking it or recreating it before the page reloads. A pending open is
+ * cancelled rather than awaited: on a broken database it may never finish.
+ */
+export function closePlayerDataDb(): void {
+  generation++
+  playerDataDb.close({ disableAutoOpen: true })
+}

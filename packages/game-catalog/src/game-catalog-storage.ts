@@ -194,3 +194,12 @@ export async function clearGameCatalogDb() {
 export async function deleteGameCatalogDb(): Promise<void> {
   await catalogDb.delete()
 }
+
+/**
+ * Closes this tab's connection for good (no automatic reopen), so a reset can delete the database
+ * without this tab blocking it or recreating it before the page reloads. A pending open is
+ * cancelled rather than awaited: on a broken database it may never finish.
+ */
+export function closeGameCatalogDb(): void {
+  catalogDb.close({ disableAutoOpen: true })
+}
