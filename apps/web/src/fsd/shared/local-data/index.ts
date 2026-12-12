@@ -15,6 +15,9 @@ export {
 } from "./refresh-after-sync"
 export { createProgressStore } from "./sync-progress"
 export {
+  recordLocalReadFailure,
+  recordLocalReadSuccess,
+  resetLocalReadFailures,
   setLocalDataReporter,
   useLocalReadFailing,
   watchLocalReadFailures,

@@ -6,7 +6,7 @@ import {
   recordLocalReadFailure,
   recordLocalReadSuccess,
   resetLocalReadFailures,
-} from "@/shared/local-data/local-read-failures"
+} from "@/shared/local-data"
 
 import { HomeCardFailure } from "./home-card-failure"
 
