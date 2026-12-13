@@ -3,5 +3,4 @@ export {
   canonicalUrl,
   usePageHead,
   usePageHeadOverride,
-  type PageHead,
 } from "./page-head"
