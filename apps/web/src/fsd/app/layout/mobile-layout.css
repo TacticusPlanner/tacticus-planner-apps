@@ -9,6 +9,12 @@
   --mobile-scroll-clearance: calc(var(--mobile-nav-height) + 5.75rem);
 }
 
+/* The back-to-top button floats above the Sync button (its top at the nav plus 9rem); while it
+   shows, the end of the page keeps room for it too, so it never covers the last row. */
+:root:has([data-scroll-to-top]) {
+  --mobile-scroll-clearance: calc(var(--mobile-nav-height) + 9.5rem);
+}
+
 /* The header: a 4rem row (3rem once the page scrolls, `data-scrolled`), plus the section tab row
    (3.375rem) only on a page without its own top-level tabs. A page marks its tab strip with
    `data-page-tabs` (PageTabsList `pageLevel`, the unit page's tabs); the section's pages are then one

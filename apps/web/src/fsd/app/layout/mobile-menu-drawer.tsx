@@ -13,10 +13,15 @@ import {
   DrawerTrigger,
 } from "@workspace/ui/components/drawer"
 
+import { useLocation } from "react-router"
+
 import { useNavigationSearchRequests } from "@/shared/lib"
 
 import type { NavItem } from "./nav-items"
-import { LazyNavigationPalette } from "./navigation-palette-lazy"
+import {
+  LazyNavigationPalette,
+  preloadNavigationPalette,
+} from "./navigation-palette-lazy"
 import type { QuickActionsController } from "./quick-actions"
 import { PAGE_HEADING_ID } from "./use-focus-page-heading"
 
@@ -51,6 +56,12 @@ export function MobileMenuDrawer({
       setMenuOpen(true)
     }, [])
   )
+  // Home's search field is the first thing many phone users tap: load the list up front there, so
+  // that tap focuses the field inside the gesture and iOS raises the keyboard.
+  const onHome = useLocation().pathname === "/home"
+  useEffect(() => {
+    if (onHome) preloadNavigationPalette()
+  }, [onHome])
   const flushTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   // Set when a drawer link closes the drawer: its close then hands focus to the page h1 (which
   // `useFocusPageHeadingOnNavigate` skips while the drawer holds focus), not back to the trigger.

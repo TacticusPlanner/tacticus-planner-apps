@@ -213,8 +213,8 @@ describe("MobileHeader", () => {
     expect(header.getByTestId("app-header-logo")).toBeInTheDocument()
     expect(header.getByTestId("app-environment-badge")).toBeInTheDocument()
 
-    fireEvent.click(header.getByTestId("mobile-feedback-button"))
-    fireEvent.click(header.getByTestId("mobile-whats-new-button"))
+    fireEvent.click(header.getByRole("button", { name: "feedback.button" }))
+    fireEvent.click(header.getByRole("button", { name: "feedback.changelog" }))
     expect(openUserJot).toHaveBeenCalled()
     expect(openChangelog).toHaveBeenCalled()
   })
@@ -278,6 +278,19 @@ describe("MobileBottomNav actions", () => {
     expect(
       screen.queryByTestId("mobile-create-goal-button")
     ).not.toBeInTheDocument()
+  })
+
+  it("marks More on a Menu page off the bar, and not on a page outside the Menu", () => {
+    const { unmount } = renderShell(true, "/library/characters")
+    expect(screen.getByTestId("mobile-menu-trigger")).toHaveClass(
+      "text-primary"
+    )
+    unmount()
+
+    renderShell(true, "/no-such-page")
+    expect(screen.getByTestId("mobile-menu-trigger")).not.toHaveClass(
+      "text-primary"
+    )
   })
 
   it("gives a guest the same bar, with Sign up floating where Sync is", () => {
@@ -952,8 +965,8 @@ describe("Phone navigation taps (spec: product-analytics)", () => {
     renderShell(true, "/home", home)
 
     fireEvent.click(screen.getByTestId("mobile-sync-button"))
-    fireEvent.click(screen.getByTestId("mobile-feedback-button"))
-    fireEvent.click(screen.getByTestId("mobile-whats-new-button"))
+    fireEvent.click(screen.getByRole("button", { name: "feedback.button" }))
+    fireEvent.click(screen.getByRole("button", { name: "feedback.changelog" }))
     fireEvent.click(screen.getByTestId("mobile-menu-trigger"))
 
     expect(
@@ -1027,7 +1040,9 @@ describe("Phone header and page picker", () => {
     expect(
       screen.queryByTestId("mobile-page-picker-trigger")
     ).not.toBeInTheDocument()
-    expect(within(header).getByTestId("mobile-whats-new-button")).toBeVisible()
+    expect(
+      within(header).getByRole("button", { name: "feedback.changelog" })
+    ).toBeVisible()
   })
 
   it("titles a section page with the section over the page name, without the logo or description", () => {
@@ -1042,8 +1057,12 @@ describe("Phone header and page picker", () => {
     ).toBeInTheDocument()
     expect(within(header).queryByTestId("app-header-logo")).toBeNull()
     // Feedback is on every page; What's new and the account stay on Home.
-    expect(within(header).getByTestId("mobile-feedback-button")).toBeVisible()
-    expect(within(header).queryByTestId("mobile-whats-new-button")).toBeNull()
+    expect(
+      within(header).getByRole("button", { name: "feedback.button" })
+    ).toBeVisible()
+    expect(
+      within(header).queryByRole("button", { name: "feedback.changelog" })
+    ).toBeNull()
     // A page without its own tabs keeps the section tab row (CSS hides it on a page with tabs).
     expect(within(header).getByTestId("section-tabs")).toBeInTheDocument()
   })

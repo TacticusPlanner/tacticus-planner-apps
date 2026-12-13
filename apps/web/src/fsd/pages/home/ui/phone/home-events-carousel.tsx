@@ -9,12 +9,13 @@ import { EmptyState, LiveBadge, TruncatedText } from "@/shared/ui"
 
 import { useHomeEventName } from "../../model/events/use-home-event-name"
 import { useHomeItemTap } from "../../model/use-home-analytics"
-import type { HomeEventRow } from "../../model/select-home-events"
+import { selectCarouselEvents } from "../../model/select-home-events"
+import type { CarouselEventRow } from "../../model/select-home-events"
 import type { HomeEventsState } from "../../model/use-home-events"
 import { HomeEventVisual } from "../events/home-event-visual"
 import { HomeCarousel, HomeSectionHeading } from "./home-carousel"
 
-type CarouselRow = Exclude<HomeEventRow, { type: "guildWar" }>
+type CarouselRow = CarouselEventRow
 
 /** What each card's footer says it opens (the event's planner page). */
 const ACTION_KEYS = {
@@ -41,9 +42,7 @@ export function HomeEventsCarousel({ events }: { events: HomeEventsState }) {
   const tap = useHomeItemTap()
   const rows: CarouselRow[] =
     events.status === "ready"
-      ? [...events.live, ...events.upcoming].filter(
-          (row): row is CarouselRow => row.type !== "guildWar"
-        )
+      ? selectCarouselEvents(events.live, events.upcoming)
       : []
 
   const body = (() => {
@@ -103,7 +102,6 @@ export function HomeEventsCarousel({ events }: { events: HomeEventsState }) {
         action={
           <Button
             className="-mr-2 text-muted-foreground"
-            data-testid="home-events-calendar"
             onClick={() =>
               document
                 .getElementById(CALENDAR_ID)

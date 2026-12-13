@@ -36,11 +36,7 @@ export function HomeGuildCard({ card }: { card: HomeGuildCardData }) {
             size="sm"
             variant="ghost"
           >
-            <Link
-              data-testid="home-guild-members"
-              onClick={() => tap("guild", "members")}
-              to="/guild/members"
-            >
+            <Link onClick={() => tap("guild", "members")} to="/guild/members">
               {t("guild.tabs.members")}
             </Link>
           </Button>

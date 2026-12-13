@@ -33,9 +33,7 @@ export function HomeLegendaryEventCard() {
             size="sm"
             variant="ghost"
           >
-            <Link data-testid="home-legendary-event-all" to="/legendary-events">
-              {t("home.legendary.allEvents")}
-            </Link>
+            <Link to="/legendary-events">{t("home.legendary.allEvents")}</Link>
           </Button>
         }
         id="home-legendary-event-heading"

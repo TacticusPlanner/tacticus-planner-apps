@@ -48,8 +48,11 @@ export function MobileBottomNav({
   const { pathname } = useLocation()
   const tap = useMobileNavTap()
   const find = (path: string) => items.find((item) => item.path === path)
-  const isMenuItemActive = BAR_PATHS.every(
-    (path) => !matchesNavPath(pathname, path)
+  // More is current on a Menu page the bar doesn't cover (not on a 404 or a page outside the Menu).
+  const isMenuItemActive = menuItems.some(
+    (item) =>
+      BAR_PATHS.every((path) => !matchesNavPath(item.path, path)) &&
+      matchesNavPath(pathname, item.path)
   )
   const link = (
     path: (typeof BAR_PATHS)[number],

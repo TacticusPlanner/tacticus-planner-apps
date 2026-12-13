@@ -375,3 +375,17 @@ function compareLive(a: HomeEventRow, b: HomeEventRow): number {
   if (byType !== 0) return byType
   return a.key.localeCompare(b.key)
 }
+
+/** A row the phone Home's Events carousel shows: every event but Guild War, which the Guild card
+ *  has. */
+export type CarouselEventRow = Exclude<HomeEventRow, { type: "guildWar" }>
+
+/** The phone Home's Events carousel: live events first, then upcoming ones, without Guild War. */
+export function selectCarouselEvents(
+  live: readonly HomeEventRow[],
+  upcoming: readonly HomeEventRow[]
+): CarouselEventRow[] {
+  return [...live, ...upcoming].filter(
+    (row): row is CarouselEventRow => row.type !== "guildWar"
+  )
+}

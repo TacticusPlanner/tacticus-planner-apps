@@ -27,19 +27,13 @@ import {
   tokenLabelI18nKeys,
   useTokenRead,
 } from "../../model/token-availability/token-entries"
-import type {
-  TokenEntry,
-  TokenLabelKey,
-} from "../../model/token-availability/token-entries"
+import type { TokenEntry } from "../../model/token-availability/token-entries"
+import {
+  countCapped,
+  tokenDestination,
+} from "../../model/token-availability/token-chips"
 import { useHomeItemTap } from "../../model/use-home-analytics"
 import { HomeCarousel, HomeSectionHeading } from "./home-carousel"
-
-/** Where a token chip leads: the page that spends those tokens, where the app has one. */
-const TOKEN_DESTINATIONS: Partial<Record<TokenLabelKey, string>> = {
-  guildRaid: "/dailies/guild-raids",
-  bombTokens: "/dailies/guild-raids",
-  onslaught: "/my-game/onslaught",
-}
 
 /**
  * The phone Home's "Right now": a carousel of compact chips, one per synced token type (a 40px
@@ -116,9 +110,7 @@ export function RightNowTokenChips() {
       </HomeCarousel>
     )
   })()
-  const cappedCount = entries.filter(
-    (entry) => entry.bucket.current >= entry.bucket.max
-  ).length
+  const cappedCount = countCapped(entries)
 
   return (
     <section
@@ -168,7 +160,7 @@ function TokenChip({
         : countdown.kind === "pending"
           ? formatExactCountdown(countdown.targetMs, nowMs)
           : null
-  const destination = TOKEN_DESTINATIONS[entry.labelKey]
+  const destination = tokenDestination(entry.labelKey)
   const content = (
     <>
       <span

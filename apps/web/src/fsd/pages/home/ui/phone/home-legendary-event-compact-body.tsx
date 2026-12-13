@@ -75,7 +75,7 @@ function CompactCard({ state, nowMs }: { state: EventState; nowMs: number }) {
       <Link
         className={ROW_LINK_CLASS}
         data-testid="home-legendary-event-tile"
-        onClick={() => tap("legendaryEvent", state.eventId)}
+        onClick={() => tap("legendaryEvent", "/legendary-events/:eventId")}
         to={`/legendary-events/${state.eventId}`}
       >
         <EntityIcon
@@ -175,7 +175,7 @@ function NextEventRow({
     <Link
       className={`${ROW_LINK_CLASS} border-t pt-3`}
       data-testid="home-legendary-event-next"
-      onClick={() => tap("nextLegendaryEvent", next.eventId)}
+      onClick={() => tap("nextLegendaryEvent", "/legendary-events/:eventId")}
       to={`/legendary-events/${next.eventId}`}
     >
       <EntityIcon

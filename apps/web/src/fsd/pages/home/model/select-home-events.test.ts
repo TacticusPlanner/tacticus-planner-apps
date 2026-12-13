@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { selectHomeEvents } from "./select-home-events"
+import { selectCarouselEvents, selectHomeEvents } from "./select-home-events"
 import type { HomeEventRow } from "./select-home-events"
 
 const hse = (definitionId: string, startUtc: string, endUtc: string) => ({
@@ -591,5 +591,21 @@ describe("selectHomeEvents Guild War", () => {
     })
     expect(events.live).toEqual([])
     expect(events.upcoming).toHaveLength(1)
+  })
+})
+
+describe("selectCarouselEvents", () => {
+  const row = (type: HomeEventRow["type"], key: string) =>
+    ({ type, key }) as unknown as HomeEventRow
+
+  it("puts live events first and leaves Guild War out", () => {
+    const rows = selectCarouselEvents(
+      [row("guildWar", "gw"), row("incursion", "live")],
+      [row("quest", "next"), row("guildWar", "gw-next")]
+    )
+    expect(rows.map((r) => (r as unknown as { key: string }).key)).toEqual([
+      "live",
+      "next",
+    ])
   })
 })

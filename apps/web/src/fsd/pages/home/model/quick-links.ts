@@ -129,3 +129,19 @@ export const HOME_QUICK_LINK_GROUPS: readonly QuickLinkGroup[] = [
     ],
   },
 ]
+
+/** Each group's first tile's place in the whole list. */
+const GROUP_OFFSETS = HOME_QUICK_LINK_GROUPS.map((_, index) =>
+  HOME_QUICK_LINK_GROUPS.slice(0, index).reduce(
+    (sum, group) => sum + group.links.length,
+    0
+  )
+)
+
+/** A tile's 0-based place across all groups, for the tap event's `position`. */
+export function quickLinkPosition(
+  groupIndex: number,
+  linkIndex: number
+): number {
+  return (GROUP_OFFSETS[groupIndex] ?? 0) + linkIndex
+}

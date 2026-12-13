@@ -5,7 +5,10 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { EntityIcon } from "@/shared/ui"
 
-import { HOME_QUICK_LINK_GROUPS } from "../../model/quick-links"
+import {
+  HOME_QUICK_LINK_GROUPS,
+  quickLinkPosition,
+} from "../../model/quick-links"
 import type { QuickLink, QuickLinkGroup } from "../../model/quick-links"
 import { useHomeItemTap } from "../../model/use-home-analytics"
 import { HomeCarousel } from "./home-carousel"
@@ -24,14 +27,6 @@ const GROUP_TINT: Record<QuickLinkGroup["id"], string> = {
   guild: "bg-(--event-family-pvp)/15",
   library: "bg-(--event-family-heroes)/15",
 }
-
-/** Each group's first tile's place in the whole list, for the tap event's position. */
-const GROUP_OFFSETS = HOME_QUICK_LINK_GROUPS.map((_, index) =>
-  HOME_QUICK_LINK_GROUPS.slice(0, index).reduce(
-    (sum, group) => sum + group.links.length,
-    0
-  )
-)
 
 /**
  * The phone Home's quick links: a carousel of tiles grouped by Menu section, each group under its
@@ -72,7 +67,7 @@ export function HomeQuickLinks() {
                     tap(
                       "quickLink",
                       link.path,
-                      (GROUP_OFFSETS[groupIndex] ?? 0) + linkIndex
+                      quickLinkPosition(groupIndex, linkIndex)
                     )
                   }
                   tint={GROUP_TINT[group.id]}

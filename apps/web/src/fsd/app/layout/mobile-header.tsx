@@ -68,7 +68,7 @@ export function MobileHeader({
     >
       <div
         className={cn(
-          "flex items-center gap-1 pr-2 transition-[height] group-data-scrolled/mobile-header:h-12",
+          "flex items-center gap-1 pr-2 group-data-scrolled/mobile-header:h-12",
           pickerSection ? "h-16 pl-4" : "h-16 pl-3"
         )}
       >
@@ -151,7 +151,6 @@ function MobileFeedbackButton({ onTap }: { onTap: () => void }) {
   return (
     <IconButton
       className={HEADER_ICON_CLASS}
-      data-testid="mobile-feedback-button"
       disabledReason={
         status === "failed"
           ? t("nav.quickActions.feedbackUnavailable")
@@ -177,7 +176,6 @@ function MobileWhatsNewButton({ onTap }: { onTap: () => void }) {
     <span className="relative flex">
       <IconButton
         className={HEADER_ICON_CLASS}
-        data-testid="mobile-whats-new-button"
         disabledReason={
           status === "failed"
             ? t("nav.quickActions.feedbackUnavailable")
