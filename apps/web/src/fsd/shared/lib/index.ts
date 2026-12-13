@@ -107,3 +107,10 @@ export { runCatching, runWithCleanup } from "./async"
 export { isRecord, required } from "./assert"
 export { clamp01, clampRatio, sumRanges } from "./math"
 export { csvLines, csvText, type CsvCell } from "./csv"
+export {
+  applyDocumentHead,
+  canonicalUrl,
+  usePageHead,
+  usePageHeadOverride,
+  type PageHead,
+} from "./page-head"

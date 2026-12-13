@@ -77,5 +77,6 @@
     "title": "Sign in to continue",
     "titleNamed": "Sign in to open {{page}}",
     "body": "That page plans with your own roster, so it needs a free account. You'll go straight there after signing in."
-  }
+  },
+  "documentTitle": "Free roster, raid and event planner for Warhammer 40,000: Tacticus"
 }

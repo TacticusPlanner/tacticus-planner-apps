@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
 import { Button } from "@workspace/ui/components/button"
 
+import { usePageHead } from "@/shared/lib"
+
 /**
  * What an address the app does not serve shows, inside the shell: a mistyped or outdated link says
  * so instead of silently dropping the visitor on another page. It offers the place a signed-in user
@@ -14,6 +16,8 @@ export function NotFoundPage({
   isAuthenticated: boolean
 }) {
   const { t } = useTranslation()
+  // A mistyped or outdated address: titled as such and kept out of search indexes.
+  usePageHead({ title: t("notFound.title"), noindex: true })
 
   return (
     <div

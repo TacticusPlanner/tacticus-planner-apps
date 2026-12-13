@@ -23,7 +23,7 @@ import {
   useItemSlotName,
 } from "@/shared/equipment"
 import { HintTrigger, LocalReadFailure } from "@/shared/ui"
-import { numberFormat } from "@/shared/lib"
+import { numberFormat, usePageHead } from "@/shared/lib"
 import { RelicAbility } from "@/widgets/ability-panel"
 
 import {
@@ -80,6 +80,15 @@ function ItemDetail({
   const isMobile = useIsMobile()
   const slotName = useItemSlotName()
   const name = itemName(item)
+  usePageHead({
+    title: t("seo.itemTitle", {
+      name,
+      rarity: t(`progression:rarities.${item.rarity}`, {
+        defaultValue: item.rarity,
+      }),
+      slot: slotName(item.type),
+    }),
+  })
   // Back returns to the list as it was left; Previous / Next carry that along.
   const listSearch = readItemsListSearch(useLocation().state)
   const neighbours = unitNeighbours(

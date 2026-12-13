@@ -814,5 +814,15 @@
         "content": "Sa recette, où elle tombe et quelles montées de rang l'utilisent."
       }
     }
+  },
+  "seo": {
+    "characterTitle": "{{name}} ({{faction}}) : stats, capacités et matériaux de rang",
+    "mowTitle": "{{name}} (Machine de guerre {{faction}}) : capacités et améliorations",
+    "itemTitle": "{{name}} ({{slot}} {{rarity}})",
+    "npcTitle": "{{name}} (ennemi {{faction}}) : stats et traits",
+    "campaignTitle": "{{name}} : combats, ennemis et récompenses",
+    "raidBossTitle": "{{name}} (boss de raid de guilde) : stats et capacités",
+    "raidPrimeTitle": "{{name}} (prime de raid de guilde) : stats et capacités",
+    "related": "Autres personnages {{faction}}"
   }
 }

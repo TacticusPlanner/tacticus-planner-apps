@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import { unitNeighbours } from "@/entities/unit"
+import { usePageHead } from "@/shared/lib"
 
 import { UnitNavBar } from "../unit/unit-nav-bar"
 import { RaidBossDetail } from "./raid-boss-detail"
@@ -25,6 +26,14 @@ export function RaidBossDetailPage({
 }: RaidBossesPageViewProps) {
   const { t } = useTranslation("library")
   const isMobile = useIsMobile()
+  usePageHead({
+    title: t(
+      selectedUnit.kind === "prime"
+        ? "seo.raidPrimeTitle"
+        : "seo.raidBossTitle",
+      { name: selectedName }
+    ),
+  })
   const order = [...bosses, ...primes]
   const neighbours = unitNeighbours(
     order.map((item) => item.unitSetId),

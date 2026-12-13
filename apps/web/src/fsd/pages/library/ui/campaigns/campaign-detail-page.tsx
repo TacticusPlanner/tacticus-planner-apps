@@ -4,7 +4,7 @@ import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { energyIcon, rarityIcon } from "@workspace/game-catalog"
 
 import { unitNeighbours } from "@/entities/unit"
-import { useNumberFormat } from "@/shared/lib"
+import { useNumberFormat, usePageHead } from "@/shared/lib"
 import { AllowedFactionsChip, EntityIcon } from "@/shared/ui"
 import { CampaignBattleDialog } from "@/widgets/battle-preview"
 import {
@@ -43,6 +43,9 @@ export function CampaignDetailPage({
   const labels = useCampaignLabels()
   const rewards = useEventRewardFormat()
   const name = labels.name(entry)
+  usePageHead({
+    title: t("seo.campaignTitle", { name }),
+  })
 
   const neighbours = unitNeighbours(
     entries.map((candidate) => candidate.slug),
