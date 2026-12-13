@@ -508,6 +508,23 @@ type RosterSnapshotTakenEvent = {
   count: number
 }
 
+/** The player made a roster share link (never the token); `replaced` when it replaced an old one. */
+type RosterShareLinkCreatedEvent = {
+  type: "roster_share_link_created"
+  replaced: boolean
+}
+
+/** The player copied their roster share link, or handed it to the device's share sheet. */
+type RosterShareLinkCopiedEvent = {
+  type: "roster_share_link_copied"
+  method: "copy" | "share"
+}
+
+/** The player turned their roster share link off. */
+type RosterShareLinkTurnedOffEvent = {
+  type: "roster_share_link_turned_off"
+}
+
 /** Collection's compare mode was turned on, or its sources changed. */
 type RosterCompareOpenedEvent = {
   type: "roster_compare_opened"
@@ -788,6 +805,9 @@ export type AnalyticsEvent =
   | AppInstallCardDismissedEvent
   | DataExportedEvent
   | RosterSnapshotTakenEvent
+  | RosterShareLinkCreatedEvent
+  | RosterShareLinkCopiedEvent
+  | RosterShareLinkTurnedOffEvent
   | RosterCompareOpenedEvent
   | RosterCompareMetricSelectedEvent
   | RosterSnapshotManagedEvent

@@ -531,6 +531,15 @@ export function useAnalyticsActions() {
             count: event.count,
           })
           break
+        case "roster_share_link_created":
+          client.capture(event.type, { replaced: event.replaced })
+          break
+        case "roster_share_link_copied":
+          client.capture(event.type, { method: event.method })
+          break
+        case "roster_share_link_turned_off":
+          client.capture(event.type)
+          break
         case "roster_compare_opened":
           client.capture(event.type, {
             from_kind: event.fromKind,

@@ -2258,6 +2258,34 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/api/v1/me/share-links/{kind}": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Reads the caller's share link of one kind.
+     * @description The only kind is roster.
+     */
+    get: operations["TacticusPlannerApiFeaturesShareLinksGetShareLinkEndpoint"]
+    put?: never
+    /**
+     * Makes a new share link of one kind, replacing the caller's old one.
+     * @description The only kind is roster. The old link's token stops working at once. A roster link needs synced player data (409 playerDataNotSynced).
+     */
+    post: operations["TacticusPlannerApiFeaturesShareLinksReplaceShareLinkEndpoint"]
+    /**
+     * Turns off the caller's share link of one kind.
+     * @description The only kind is roster. Its token stops working at once. Idempotent.
+     */
+    delete: operations["TacticusPlannerApiFeaturesShareLinksDeleteShareLinkEndpoint"]
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   "/api/v1/player-data-overrides/battle-progress": {
     parameters: {
       query?: never
@@ -2486,6 +2514,26 @@ export interface paths {
     get: operations["TacticusPlannerApiFeaturesUserSettingsGetUserSettingsEndpoint"]
     /** Updates the current profile's user settings. */
     put: operations["TacticusPlannerApiFeaturesUserSettingsUpdateUserSettingsEndpoint"]
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/shared/roster/{token}": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Reads a roster shared by link. No sign-in needed.
+     * @description Returns the owner's current synced characters and MoWs, in-game name and last sync time, and nothing else. Every answer is Cache-Control: no-store and X-Robots-Tag: noindex.
+     */
+    get: operations["TacticusPlannerApiFeaturesShareLinksGetSharedRosterEndpoint"]
+    put?: never
     post?: never
     delete?: never
     options?: never
@@ -6212,6 +6260,20 @@ export interface components {
       privacy: null | components["schemas"]["GuildRaidPrivacyRequest"]
       defaultFilter:
         null | components["schemas"]["GuildRaidDefaultFilterRequest"]
+    }
+    SharedRosterResponse: {
+      playerName: string
+      /** Format: date-time */
+      syncedAt: string
+      roster: components["schemas"]["RosterSnapshotResponse"]
+    }
+    /** @enum {string} */
+    ShareLinkKind: "Roster"
+    ShareLinkResponse: {
+      kind: components["schemas"]["ShareLinkKind"]
+      token: string
+      /** Format: date-time */
+      createdAt: string
     }
     StartGuildWarRequest: {
       seasonId: string
@@ -11187,6 +11249,15 @@ export interface operations {
           "application/problem+json": components["schemas"]["ApiProblem"]
         }
       }
+      /** @description The Tacticus API refused the key: it was revoked or replaced, or lacks a scope this call needs (issueCode tacticusApiKeyForbidden). */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
       /** @description The per-profile upstream-call limit for this endpoint is exhausted; see Retry-After. */
       429: {
         headers: {
@@ -11702,6 +11773,15 @@ export interface operations {
       }
       /** @description A database uniqueness or concurrency conflict. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The Tacticus API refused the key: it was revoked or replaced, or lacks a scope this call needs (issueCode tacticusApiKeyForbidden). */
+      422: {
         headers: {
           [name: string]: unknown
         }
@@ -12363,7 +12443,16 @@ export interface operations {
           "application/problem+json": components["schemas"]["ApiProblem"]
         }
       }
-      /** @description The upstream credential (issueCode guildRaidTokenRejected), the credential's owner's guild membership (issueCode guildRaidKeyOwnerNotInGuild) or the upstream response was rejected. */
+      /** @description Tacticus refused the stored Guild API key: it was revoked or replaced, or lacks the Guild Raid scope (issueCode guildRaidTokenRejected). */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The credential's owner is no longer in a guild (issueCode guildRaidKeyOwnerNotInGuild) or the upstream response was rejected. */
       502: {
         headers: {
           [name: string]: unknown
@@ -12372,7 +12461,7 @@ export interface operations {
           "application/problem+json": components["schemas"]["ApiProblem"]
         }
       }
-      /** @description The upstream service is unavailable and no retained status exists. */
+      /** @description The upstream service is unavailable and no retained status exists, or the last attempt (within the one-minute cooldown) produced no status yet. */
       503: {
         headers: {
           [name: string]: unknown
@@ -12721,6 +12810,15 @@ export interface operations {
           "application/problem+json": components["schemas"]["ApiProblem"]
         }
       }
+      /** @description The Tacticus API refused the key: it was revoked or replaced, or lacks a scope this call needs (issueCode tacticusApiKeyForbidden). */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
       /** @description The per-profile upstream-call limit for this endpoint is exhausted; see Retry-After. */
       429: {
         headers: {
@@ -12797,6 +12895,15 @@ export interface operations {
       }
       /** @description A database uniqueness conflict with an existing guild or membership. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The Tacticus API refused the key: it was revoked or replaced, or lacks a scope this call needs (issueCode tacticusApiKeyForbidden). */
+      422: {
         headers: {
           [name: string]: unknown
         }
@@ -13771,7 +13878,7 @@ export interface operations {
           "application/json": components["schemas"]["PersonalRosterSnapshotResponse"]
         }
       }
-      /** @description The name is too long, no Tacticus API key is configured, or the Tacticus API rejected it. */
+      /** @description The name is too long, no Tacticus API key is configured, or the Tacticus API could not fetch the player for it. */
       400: {
         headers: {
           [name: string]: unknown
@@ -13809,6 +13916,15 @@ export interface operations {
       }
       /** @description rosterSnapshotLimitReached (with limit and count), or playerDataNotSynced for fromLastSync=true. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The Tacticus API refused the key: it was revoked or replaced, or lacks a scope this call needs (issueCode tacticusApiKeyForbidden). */
+      422: {
         headers: {
           [name: string]: unknown
         }
@@ -14043,6 +14159,160 @@ export interface operations {
       }
       /** @description rosterSnapshotLimitReached (extensions limit, count) at the limit; rosterSnapshotNotAutomatic (current is the snapshot) when it is not automatic. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesShareLinksGetShareLinkEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        kind: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["ShareLinkResponse"]
+        }
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The caller has no link of this kind, no profile, or the kind is unknown. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesShareLinksReplaceShareLinkEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        kind: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The new link. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["ShareLinkResponse"]
+        }
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The caller has no profile, or the kind is unknown. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description playerDataNotSynced: a roster link needs synced player data. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesShareLinksDeleteShareLinkEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        kind: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The link is gone (or there was none). */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The caller has no profile, or the kind is unknown. */
+      404: {
         headers: {
           [name: string]: unknown
         }
@@ -14426,7 +14696,7 @@ export interface operations {
           "application/json": components["schemas"]["PlayerDataManifest"]
         }
       }
-      /** @description No Tacticus API key is configured, or the Tacticus API rejected it. */
+      /** @description No Tacticus API key is configured, or the Tacticus API could not fetch the player for it. */
       400: {
         headers: {
           [name: string]: unknown
@@ -14455,6 +14725,15 @@ export interface operations {
       }
       /** @description The authenticated user has not signed up yet. */
       404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The Tacticus API refused the key: it was revoked or replaced, or lacks a scope this call needs (issueCode tacticusApiKeyForbidden). */
+      422: {
         headers: {
           [name: string]: unknown
         }
@@ -15067,6 +15346,55 @@ export interface operations {
       }
       /** @description Forbidden */
       403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesShareLinksGetSharedRosterEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        token: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["SharedRosterResponse"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The token is malformed, belongs to no roster link (never made, replaced or turned off), or its owner has no player data. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Too many public share reads from this client; see Retry-After. */
+      429: {
         headers: {
           [name: string]: unknown
         }

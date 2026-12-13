@@ -4,6 +4,7 @@ export {
   apiIssue,
   hasProblemText,
   isTransientApiError,
+  publicApiClient,
   unwrap,
 } from "./api-client"
 export type { ApiSchemas } from "./api-client"

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react"
-import { useLocation } from "react-router"
+import { matchPath, useLocation } from "react-router"
 import { useTranslation } from "react-i18next"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { useIsAuthenticated } from "@azure/msal-react"
@@ -72,11 +72,15 @@ export function AppShell() {
     activeChild?.path ??
       ((activeItem?.children?.length ?? 0) === 0 ? activeItem?.path : undefined)
   )
+  // Pages outside the navigation name themselves (a roster shared by link).
+  const routeTitle = matchPath("/shared/roster/:token", pathname)
+    ? t("myGame.sharedRoster.title")
+    : undefined
   const pageTitle = activeChild
     ? subItemLabel(t, activeChild)
     : activeItem
       ? t(activeItem.labelKey)
-      : undefined
+      : routeTitle
   const pageDescription = activeChild
     ? subItemDescription(t, activeChild)
     : activeItem
@@ -84,7 +88,7 @@ export function AppShell() {
       : undefined
   // Desktop's header title stays pinned to the top-level section (never swaps to the active
   // child, unlike `pageTitle` above) — see design.md's "Desktop header composition" decision.
-  const sectionTitle = activeItem ? t(activeItem.labelKey) : undefined
+  const sectionTitle = activeItem ? t(activeItem.labelKey) : routeTitle
   // The section menu and mobile tab row list the active section's children, so they get the
   // visible copy (sign-in-only children dropped). A section hidden altogether keeps its
   // unfiltered entry so its protected route still renders a header while the guard runs.

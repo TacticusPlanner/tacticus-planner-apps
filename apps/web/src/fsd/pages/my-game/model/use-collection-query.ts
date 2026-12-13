@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router"
 
 import {
@@ -10,6 +10,7 @@ import {
 } from "@/features/unit-filters"
 import type { ParamFixes, UnitFilterOptions } from "@/features/unit-filters"
 import { storedPreference, usePersistedSelection } from "@/shared/lib"
+import type { StoredPreference } from "@/shared/lib"
 
 import {
   defaultCollectionFactionOrder,
@@ -159,6 +160,22 @@ function serialize<K extends keyof CollectionQuery>(
   return serializeUnitFilter(value as never)
 }
 
+/**
+ * A remembered selection, or (`persist: false`) one that starts at the remembered value and then
+ * lives only in this mounted page, so a page showing someone else's data never writes the
+ * viewer's settings.
+ */
+function useSelection<T extends string>(
+  preference: StoredPreference,
+  isValid: (value: unknown) => value is T,
+  fallback: T,
+  persist: boolean
+): [T, (next: T) => void] {
+  const stored = usePersistedSelection(preference, isValid, fallback)
+  const local = useState<T>(stored[0])
+  return persist ? stored : local
+}
+
 export interface CollectionQueryState {
   query: CollectionQuery
   /** Changes the given parts in one history replacement; a new sort, view, grouping, faction order
@@ -179,42 +196,46 @@ export interface CollectionQueryState {
  * the same way: `undefined` until they are read (loading, signed out) keeps the ids. The last selected sort, view, grouping and faction order are
  * remembered in this browser and apply when the URL carries none; a value arriving in a link is
  * shown without being remembered. The quick filter is remembered in this browser only, not in the
- * URL.
+ * URL. With `persist: false` (a roster shared by link) the remembered values are read but never
+ * written: changes last while the page is open.
  */
 export function useCollectionQuery(
   options: UnitFilterOptions | undefined,
-  teamIds?: readonly string[]
+  teamIds?: readonly string[],
+  { persist = true }: { persist?: boolean } = {}
 ): CollectionQueryState {
   const [params, setParams] = useSearchParams()
-  const [rememberedSort, rememberSort] = usePersistedSelection<CollectionSort>(
+  const [rememberedSort, rememberSort] = useSelection<CollectionSort>(
     SORT_STORAGE_KEY,
     isCollectionSort,
-    defaultCollectionSort
+    defaultCollectionSort,
+    persist
   )
-  const [rememberedView, rememberView] =
-    usePersistedSelection<CollectionLayout>(
-      VIEW_STORAGE_KEY,
-      isCollectionLayout,
-      defaultCollectionLayout
-    )
-  const [rememberedGroup, rememberGroup] =
-    usePersistedSelection<CollectionGrouping>(
-      GROUP_STORAGE_KEY,
-      isCollectionGrouping,
-      defaultCollectionGrouping
-    )
+  const [rememberedView, rememberView] = useSelection<CollectionLayout>(
+    VIEW_STORAGE_KEY,
+    isCollectionLayout,
+    defaultCollectionLayout,
+    persist
+  )
+  const [rememberedGroup, rememberGroup] = useSelection<CollectionGrouping>(
+    GROUP_STORAGE_KEY,
+    isCollectionGrouping,
+    defaultCollectionGrouping,
+    persist
+  )
   const [rememberedFactionOrder, rememberFactionOrder] =
-    usePersistedSelection<CollectionFactionOrder>(
+    useSelection<CollectionFactionOrder>(
       FACTION_ORDER_STORAGE_KEY,
       isCollectionFactionOrder,
-      defaultCollectionFactionOrder
+      defaultCollectionFactionOrder,
+      persist
     )
-  const [rememberedQuick, rememberQuick] =
-    usePersistedSelection<RememberedQuick>(
-      QUICK_STORAGE_KEY,
-      isRememberedQuick,
-      ""
-    )
+  const [rememberedQuick, rememberQuick] = useSelection<RememberedQuick>(
+    QUICK_STORAGE_KEY,
+    isRememberedQuick,
+    "",
+    persist
+  )
   const { query, fixes } = useMemo(
     () =>
       readCollectionQuery(params, options, teamIds, {

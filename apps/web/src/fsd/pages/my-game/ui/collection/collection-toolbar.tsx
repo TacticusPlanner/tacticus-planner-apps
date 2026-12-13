@@ -65,6 +65,9 @@ export interface CollectionToolbarProps {
   onRetry: () => void
   /** The page's other Find controls after Filters: Select units and Snapshots. */
   findActions?: ReactNode
+  /** Leaves the quick filters out of the chip row (a roster shared by link: they read the viewer's
+   *  own inventory, not the owner's). */
+  hideQuickFilters?: boolean
 }
 
 /**
@@ -87,6 +90,7 @@ export function CollectionToolbar(props: CollectionToolbarProps) {
     quickCounts,
     onRetry,
     findActions,
+    hideQuickFilters = false,
   } = props
   const { t } = useTranslation("common")
   const isMobile = useIsMobile()
@@ -99,30 +103,36 @@ export function CollectionToolbar(props: CollectionToolbarProps) {
     [teams]
   )
 
+  const ownedOnly = (
+    <OwnedOnlyChip
+      disabledReason={
+        rosterAvailable
+          ? undefined
+          : t("myGame.collection.toolbar.hideUnownedNeedsRoster")
+      }
+      label={t("myGame.collection.toolbar.ownedOnly")}
+      on={query.hideUnowned}
+      onChange={(hideUnowned) => update({ hideUnowned })}
+      size="sm"
+      testId="owned-only-chip"
+    />
+  )
+
   return (
     <PageToolbar
       chips={
-        <QuickFilterChips
-          value={query.quick}
-          availability={quickFilters}
-          counts={quickCounts}
-          onChange={(quick) => update({ quick })}
-          onRetry={onRetry}
-          leading={
-            <OwnedOnlyChip
-              disabledReason={
-                rosterAvailable
-                  ? undefined
-                  : t("myGame.collection.toolbar.hideUnownedNeedsRoster")
-              }
-              label={t("myGame.collection.toolbar.ownedOnly")}
-              on={query.hideUnowned}
-              onChange={(hideUnowned) => update({ hideUnowned })}
-              size="sm"
-              testId="owned-only-chip"
-            />
-          }
-        />
+        hideQuickFilters ? (
+          ownedOnly
+        ) : (
+          <QuickFilterChips
+            value={query.quick}
+            availability={quickFilters}
+            counts={quickCounts}
+            onChange={(quick) => update({ quick })}
+            onRetry={onRetry}
+            leading={ownedOnly}
+          />
+        )
       }
       find={
         <div

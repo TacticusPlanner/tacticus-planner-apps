@@ -150,13 +150,9 @@ async function readError(response: Response): Promise<ApiError> {
   )
 }
 
-// Bearer token on the way out; any non-2xx becomes the same ApiError as above, so callers never see
-// openapi-fetch's `{ error }` branch.
-const authAndErrors: Middleware = {
-  async onRequest({ request }) {
-    request.headers.set("Authorization", `Bearer ${await acquireAccessToken()}`)
-    return request
-  },
+// Any non-2xx becomes the same ApiError as above, so callers never see openapi-fetch's `{ error }`
+// branch.
+const errors: Middleware = {
   async onResponse({ response }) {
     if (!response.ok) {
       throw await readError(response)
@@ -165,13 +161,16 @@ const authAndErrors: Middleware = {
   },
 }
 
-/**
- * The typed client for `/api/v1` routes (spec: api-contract-sync): paths, params, bodies and responses
- * come from the generated `schema.d.ts`. Built per call: the base URL is read at call time like the
- * rest of the config, and `fetch` is looked up per request so a test's stubbed `fetch` is the one used.
- */
-export function apiClient(): Client<paths> {
-  const client = createClient<paths>({
+// Bearer token on the way out.
+const auth: Middleware = {
+  async onRequest({ request }) {
+    request.headers.set("Authorization", `Bearer ${await acquireAccessToken()}`)
+    return request
+  },
+}
+
+function createApiClient(): Client<paths> {
+  return createClient<paths>({
     baseUrl: getRequiredEnvironmentValue("VITE_API_BASE_URL").replace(
       /\/$/,
       ""
@@ -179,7 +178,27 @@ export function apiClient(): Client<paths> {
     headers: { Accept: "application/json" },
     fetch: (request) => globalThis.fetch(request),
   })
-  client.use(authAndErrors)
+}
+
+/**
+ * The typed client for `/api/v1` routes (spec: api-contract-sync): paths, params, bodies and responses
+ * come from the generated `schema.d.ts`. Built per call: the base URL is read at call time like the
+ * rest of the config, and `fetch` is looked up per request so a test's stubbed `fetch` is the one used.
+ */
+export function apiClient(): Client<paths> {
+  const client = createApiClient()
+  client.use(auth, errors)
+  return client
+}
+
+/**
+ * The typed client for the API's anonymous routes (a shared roster): no bearer token, so a signed-out
+ * visitor can call them and a signed-in one is not identified to the owner's data. Failures throw the
+ * same `ApiError` as `apiClient`.
+ */
+export function publicApiClient(): Client<paths> {
+  const client = createApiClient()
+  client.use(errors)
   return client
 }
 

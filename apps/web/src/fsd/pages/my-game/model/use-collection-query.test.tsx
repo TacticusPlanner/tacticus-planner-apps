@@ -30,17 +30,19 @@ function renderAt(
   {
     catalogLoading = false,
     teamIds = TEAM_IDS,
+    persist,
   }: {
     catalogLoading?: boolean
     /** `"loading"`: the player's teams are not known yet. */
     teamIds?: readonly string[] | "loading"
+    persist?: boolean
   } = {}
 ) {
   const catalog = catalogLoading ? undefined : options
   const teams = teamIds === "loading" ? undefined : teamIds
   return renderHook(
     () => ({
-      state: useCollectionQuery(catalog, teams),
+      state: useCollectionQuery(catalog, teams, { persist }),
       location: useLocation(),
       navigationType: useNavigationType(),
     }),
@@ -56,6 +58,31 @@ describe("useCollectionQuery", () => {
   it("starts from the default query without parameters", () => {
     const { result } = renderAt("/my-game/collection")
     expect(result.current.state.query).toEqual(defaultCollectionQuery)
+  })
+
+  describe("without persisting (a roster shared by link)", () => {
+    it("reads the remembered settings but never writes them", () => {
+      const view = storedPreference("collection", "view")
+      const quick = storedPreference("collection", "quick")
+      writePreference(view, "roster")
+      writePreference(quick, "canAscend")
+      const { result } = renderAt("/my-game/collection", { persist: false })
+      expect(result.current.state.query.view).toBe("roster")
+
+      act(() => result.current.state.update({ view: "cards", sort: "shards" }))
+      act(() => result.current.state.clear())
+
+      expect(result.current.state.query).toMatchObject({
+        view: "cards",
+        sort: "shards",
+        quick: null,
+      })
+      expect(readPreference(view)).toBe("roster")
+      expect(readPreference(quick)).toBe("canAscend")
+      expect(readPreference(storedPreference("collection", "sort"))).toBe(
+        undefined
+      )
+    })
   })
 
   it("reads every part of the query from the URL", () => {
