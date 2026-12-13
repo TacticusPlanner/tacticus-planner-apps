@@ -308,7 +308,7 @@
       "close": "pour fermer",
       "anywhere": "partout"
     },
-    "search": "Rechercher des pages et des actions",
+    "search": "Rechercher unités, objets et pages",
     "sync": "Synchroniser",
     "syncCooldown": "{{minutes}} min",
     "barLegendaryEvents": "LE",
