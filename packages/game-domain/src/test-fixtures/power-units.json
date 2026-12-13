@@ -6,14 +6,20 @@
       "damage": 30,
       "armour": 14,
       "movement": 3,
-      "traits": ["Psyker"],
+      "traits": [
+        "Psyker"
+      ],
       "meleeDamage": "Physical",
       "meleeHits": 1,
       "rangedDamage": "Psychic",
       "rangedHits": 1,
       "rangeDistance": 2,
-      "activeAbilityNames": ["StormOfWrath"],
-      "passiveAbilityNames": ["PsychicFortress"],
+      "activeAbilityNames": [
+        "StormOfWrath"
+      ],
+      "passiveAbilityNames": [
+        "PsychicFortress"
+      ],
       "rankUpUpgrades": [
         {
           "rank": "Stone1",
@@ -243,14 +249,22 @@
       "damage": 25,
       "armour": 20,
       "movement": 3,
-      "traits": ["BlessingsOfKhorne", "RapidAssault", "FinalJustice"],
+      "traits": [
+        "BlessingsOfKhorne",
+        "RapidAssault",
+        "FinalJustice"
+      ],
       "meleeDamage": "Eviscerate",
       "meleeHits": 4,
       "rangedDamage": null,
       "rangedHits": null,
       "rangeDistance": null,
-      "activeAbilityNames": ["KillMaimBurn"],
-      "passiveAbilityNames": ["TheBetrayer"],
+      "activeAbilityNames": [
+        "KillMaimBurn"
+      ],
+      "passiveAbilityNames": [
+        "TheBetrayer"
+      ],
       "rankUpUpgrades": [
         {
           "rank": "Stone1",
@@ -492,8 +506,12 @@
       "rangedDamage": "Projectile",
       "rangedHits": 1,
       "rangeDistance": 3,
-      "activeAbilityNames": ["Waaagh"],
-      "passiveAbilityNames": ["LightImUp"],
+      "activeAbilityNames": [
+        "Waaagh"
+      ],
+      "passiveAbilityNames": [
+        "LightImUp"
+      ],
       "rankUpUpgrades": [
         {
           "rank": "Stone1",
@@ -723,14 +741,22 @@
       "damage": 28,
       "armour": 20,
       "movement": 3,
-      "traits": ["CrushingStrike", "FinalJustice", "MkXGravis"],
+      "traits": [
+        "CrushingStrike",
+        "FinalJustice",
+        "MkXGravis"
+      ],
       "meleeDamage": "Power",
       "meleeHits": 2,
       "rangedDamage": null,
       "rangedHits": null,
       "rangeDistance": null,
-      "activeAbilityNames": ["GauntletsOfUltramar"],
-      "passiveAbilityNames": ["RitesOfBattle"],
+      "activeAbilityNames": [
+        "GauntletsOfUltramar"
+      ],
+      "passiveAbilityNames": [
+        "RitesOfBattle"
+      ],
       "rankUpUpgrades": [
         {
           "rank": "Stone1",
@@ -960,14 +986,21 @@
       "damage": 26,
       "armour": 23,
       "movement": 3,
-      "traits": ["BeastSlayer", "FinalJustice"],
+      "traits": [
+        "BeastSlayer",
+        "FinalJustice"
+      ],
       "meleeDamage": "Chain",
       "meleeHits": 4,
       "rangedDamage": null,
       "rangedHits": null,
       "rangeDistance": null,
-      "activeAbilityNames": ["TacticalPrecision"],
-      "passiveAbilityNames": ["FuelledByFury"],
+      "activeAbilityNames": [
+        "TacticalPrecision"
+      ],
+      "passiveAbilityNames": [
+        "FuelledByFury"
+      ],
       "rankUpUpgrades": [
         {
           "rank": "Stone1",
@@ -1837,7 +1870,10 @@
     {
       "id": "darkaNpc1Infiltrator",
       "movement": 3,
-      "traits": ["Infiltrate", "Overwatch"],
+      "traits": [
+        "Infiltrate",
+        "Overwatch"
+      ],
       "meleeDamage": "Physical",
       "meleeHits": 3,
       "rangedDamage": "Bolter",
