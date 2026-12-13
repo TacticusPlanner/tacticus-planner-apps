@@ -28,3 +28,10 @@ export {
   type OwnedRankProgress,
   type UpgradeUser,
 } from "./lib/upgrade-users"
+export {
+  UPGRADE_STATS,
+  compareUpgradeOrder,
+  isPlaceholderUpgrade,
+  isUpgradeStat,
+  upgradeStatRank,
+} from "./lib/upgrade-order"

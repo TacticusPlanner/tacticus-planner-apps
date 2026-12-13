@@ -1,14 +1,17 @@
-import { rarityOrder, rarityRank } from "@workspace/game-domain"
-import type { Rarity, UpgradeId } from "@workspace/game-domain"
+import { rarityOrder } from "@workspace/game-domain"
+import type { Rarity, UpgradeId, UpgradeStat } from "@workspace/game-domain"
 
+import {
+  compareUpgradeOrder,
+  isPlaceholderUpgrade,
+  upgradeStatRank,
+} from "@/entities/rank-lookup"
 import type { FarmLocation } from "@/shared/lib"
 
-import { UPGRADE_STATS } from "./inventory-upgrades-query"
 import type {
   InventoryGroup,
   InventorySort,
   InventoryUpgradesQuery,
-  UpgradeStat,
 } from "./inventory-upgrades-query"
 
 /** The catalog fields a material row needs (an `UpgradeWithFarmLocations` fits). */
@@ -43,9 +46,6 @@ export interface InventoryUpgradeRow {
   /** How many more a crafted material can be made from what is held now; null for a basic one. */
   canCraft: number | null
 }
-
-/** The game's placeholder materials ("Coming soon"), hidden unless one is somehow held. */
-const PLACEHOLDER_LABEL = "Coming soon"
 
 /** Owned amounts by id (several entries for one id add up). */
 export function heldById(
@@ -139,8 +139,8 @@ export function buildUpgradeRows(params: {
   return params.upgrades
     .filter(
       (upgrade) =>
-        upgrade.label !== PLACEHOLDER_LABEL ||
-        (params.held.get(upgrade.id) ?? 0) > 0
+        // The game's "Coming soon" placeholders show only if one is somehow held.
+        !isPlaceholderUpgrade(upgrade) || (params.held.get(upgrade.id) ?? 0) > 0
     )
     .map((upgrade) => {
       const need = params.needs.get(upgrade.id)
@@ -179,18 +179,11 @@ export function filterUpgradeRows(
   )
 }
 
-const statRank = (stat: string) => {
-  const index = UPGRADE_STATS.indexOf(stat as UpgradeStat)
-  return index === -1 ? UPGRADE_STATS.length : index
-}
-
 /** The grid's order: highest rarity first, then stat (Health, Damage, Armour), basic before crafted,
  *  then name. */
 function byRarity(a: InventoryUpgradeRow, b: InventoryUpgradeRow) {
   return firstDifference(
-    rarityRank(b.rarity) - rarityRank(a.rarity),
-    statRank(a.stat) - statRank(b.stat),
-    Number(a.crafted) - Number(b.crafted),
+    compareUpgradeOrder(a, b),
     a.name.localeCompare(b.name)
   )
 }
@@ -238,7 +231,7 @@ export function groupUpgradeRows(
       .filter((entry) => entry.rows.length > 0)
   }
   const stats = [...new Set(rows.map((row) => row.stat))].toSorted((a, b) =>
-    firstDifference(statRank(a) - statRank(b), a.localeCompare(b))
+    firstDifference(upgradeStatRank(a) - upgradeStatRank(b), a.localeCompare(b))
   )
   return stats.map((stat) => ({
     kind: "stat" as const,

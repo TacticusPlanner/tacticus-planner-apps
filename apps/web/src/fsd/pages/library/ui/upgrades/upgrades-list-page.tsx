@@ -1,10 +1,10 @@
-import { useCallback, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { X } from "lucide-react"
 import { rarityIcon, statIcon, UpgradeIcons } from "@workspace/game-catalog"
 import type { GameIcon } from "@workspace/game-catalog"
 import { rarityOrder } from "@workspace/game-domain"
-import type { Rarity, UpgradeId } from "@workspace/game-domain"
+import type { Rarity } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { Pressable } from "@workspace/ui/components/pressable"
 import {
@@ -16,6 +16,7 @@ import {
 } from "@workspace/ui/components/select"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
+import { UPGRADE_STATS } from "@/entities/rank-lookup"
 import type { UpgradeWithFarmLocations } from "@/entities/rank-lookup"
 import { useUrlQuery } from "@/shared/lib"
 import { useTourPageSteps } from "@/shared/tour"
@@ -40,11 +41,11 @@ import {
   CLEARED_LIBRARY_UPGRADE_FILTERS,
   LIBRARY_UPGRADE_GROUPS,
   LIBRARY_UPGRADE_KINDS,
-  LIBRARY_UPGRADE_STATS,
   activeLibraryUpgradeFilterCount,
   filterLibraryUpgrades,
   groupLibraryUpgrades,
   libraryUpgradesQueryNarrows,
+  listedLibraryUpgrade,
   readLibraryUpgradesQuery,
   writeLibraryUpgradesQuery,
 } from "../../model/upgrades/library-upgrades"
@@ -82,7 +83,8 @@ export function UpgradesListPage() {
   const setSearch = useCallback((q: string) => update({ q }), [update])
   // Clear filters remounts the search field, so a draft still waiting on its debounce is dropped.
   const [searchKey, setSearchKey] = useState(0)
-  const opener = useRef<HTMLElement | null>(null)
+  /** The tile that opened the details, to hand focus back to on close. */
+  const opener = useRef<{ button: HTMLElement; id: string } | null>(null)
   const upgrades =
     data.read.status === "ready" ? data.read.data.upgrades : undefined
   const { name } = data
@@ -106,13 +108,22 @@ export function UpgradesListPage() {
     update(CLEARED_LIBRARY_UPGRADE_FILTERS)
   }
 
+  const upgradesById =
+    data.read.status === "ready" ? data.read.data.upgradesById : undefined
+  const selected = upgradesById
+    ? listedLibraryUpgrade(upgradesById, query.material)
+    : undefined
+  // A `?material=` the page doesn't list (unknown, or a placeholder) opens nothing: drop it.
+  const unlistedMaterial =
+    upgradesById !== undefined &&
+    query.material !== "" &&
+    selected === undefined
+  useEffect(() => {
+    if (unlistedMaterial) update({ material: "" })
+  }, [unlistedMaterial, update])
+
   if (data.read.status === "error")
     return <LocalReadFailure retry={data.read.retry} />
-
-  const selected =
-    data.read.status === "ready" && query.material
-      ? data.read.data.upgradesById.get(query.material as UpgradeId)
-      : undefined
 
   return (
     <div className="flex flex-col gap-4" data-testid="library-upgrades-page">
@@ -197,7 +208,7 @@ export function UpgradesListPage() {
                     <UpgradeTile
                       name={name(upgrade.id, upgrade.label)}
                       onOpen={(button) => {
-                        opener.current = button
+                        opener.current = { button, id: upgrade.id }
                         update({ material: upgrade.id })
                       }}
                       upgrade={upgrade}
@@ -215,17 +226,20 @@ export function UpgradesListPage() {
         name={name}
         onCloseAutoFocus={(event) => {
           // Opened from state, not a Radix trigger: hand focus back to the tile.
-          if (!opener.current?.isConnected) return
+          const from = opener.current
+          opener.current = null
+          if (!from?.button.isConnected) return
           event.preventDefault()
-          opener.current.focus()
+          from.button.focus()
         }}
         onOpenChange={(open) => {
-          if (!open) update({ material: "" })
+          if (open) return
+          // Details opened another way (search, a link) don't return focus to an older tile.
+          if (opener.current?.id !== query.material) opener.current = null
+          update({ material: "" })
         }}
         upgrade={selected}
-        upgradesById={
-          data.read.status === "ready" ? data.read.data.upgradesById : undefined
-        }
+        upgradesById={upgradesById}
       />
     </div>
   )
@@ -331,7 +345,7 @@ function UpgradeFilterFields({
           data-testid="library-upgrades-stat-filter"
           label={t("upgrades.toolbar.stat")}
           onChange={(stat) => update({ stat })}
-          options={LIBRARY_UPGRADE_STATS.map((stat) => ({
+          options={UPGRADE_STATS.map((stat) => ({
             value: stat,
             label: t(`upgrades.stats.${stat}`),
             icon: optionIcon(STAT_ICONS[stat]),
@@ -349,11 +363,7 @@ function UpgradeFilterFields({
             }}
             value={query.kind}
           >
-            <SelectTrigger
-              className="w-full"
-              data-testid="library-upgrades-kind-filter"
-              id={id}
-            >
+            <SelectTrigger className="w-full" id={id}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="start" position="popper">

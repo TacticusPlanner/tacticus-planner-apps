@@ -44,7 +44,6 @@ export function UpgradeDetailsDialog(props: DetailsProps) {
   const { upgrade, onOpenChange, onCloseAutoFocus } = props
   return (
     <ResponsiveDialog
-      data-testid="library-upgrade-details"
       onCloseAutoFocus={onCloseAutoFocus}
       onOpenChange={onOpenChange}
       open={upgrade !== undefined}

@@ -35,7 +35,7 @@ export function FarmSpots({
   return (
     <section
       className="flex flex-col gap-2"
-      data-testid="inventory-material-farm"
+      data-testid="upgrade-material-farm"
     >
       <h3 className="flex items-center gap-1 text-sm font-semibold">
         {t("upgrades.details.farm")}

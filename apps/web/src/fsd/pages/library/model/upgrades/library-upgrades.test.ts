@@ -5,6 +5,7 @@ import {
   activeLibraryUpgradeFilterCount,
   filterLibraryUpgrades,
   groupLibraryUpgrades,
+  listedLibraryUpgrade,
   readLibraryUpgradesQuery,
   writeLibraryUpgradesQuery,
 } from "./library-upgrades"
@@ -111,5 +112,16 @@ describe("groupLibraryUpgrades", () => {
   it("keeps one group for None and none for an empty list", () => {
     expect(groupLibraryUpgrades(sorted, "none")).toHaveLength(1)
     expect(groupLibraryUpgrades([], "none")).toEqual([])
+  })
+})
+
+describe("listedLibraryUpgrade", () => {
+  const byId = new Map(upgrades.map((u) => [u.id, u]))
+
+  it("finds a listed material and nothing for a placeholder, an unknown id or none", () => {
+    expect(listedLibraryUpgrade(byId, "plate")?.id).toBe("plate")
+    expect(listedLibraryUpgrade(byId, "soon")).toBeUndefined()
+    expect(listedLibraryUpgrade(byId, "missing")).toBeUndefined()
+    expect(listedLibraryUpgrade(byId, "")).toBeUndefined()
   })
 })

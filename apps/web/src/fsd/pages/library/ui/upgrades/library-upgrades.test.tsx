@@ -94,7 +94,7 @@ describe("Library Upgrades", () => {
     ).toEqual(["plate", "bolt"])
 
     await user.click(screen.getByRole("button", { name: "Filters" }))
-    await user.click(await screen.findByTestId("library-upgrades-kind-filter"))
+    await user.click(await screen.findByRole("combobox", { name: "Kind" }))
     await user.click(await screen.findByRole("option", { name: "Crafted" }))
     expect(
       screen
@@ -107,7 +107,7 @@ describe("Library Upgrades", () => {
     const user = userEvent.setup()
     await renderPage()
     await user.click(await screen.findByRole("button", { name: "Plate" }))
-    const details = await screen.findByTestId("library-upgrade-details")
+    const details = await screen.findByRole("dialog")
     const traits = within(details).getByTestId("upgrade-material-traits")
     expect(traits).toHaveTextContent("UncommonArmourCrafted")
     // Rarity and stat each lead with their game icon.
@@ -125,7 +125,7 @@ describe("Library Upgrades", () => {
 
   it("opens a basic material's farm spots from the URL", async () => {
     await renderPage("/library/upgrades?material=bolt")
-    const details = await screen.findByTestId("library-upgrade-details")
+    const details = await screen.findByRole("dialog")
     expect(
       await within(details).findByText("12 energy each")
     ).toBeInTheDocument()
@@ -133,5 +133,11 @@ describe("Library Upgrades", () => {
     expect(
       await within(details).findByTestId("upgrade-used-by-character")
     ).toHaveTextContent("×3")
+  })
+
+  it("opens nothing for a placeholder or unknown material in the URL", async () => {
+    await renderPage("/library/upgrades?material=soon")
+    await screen.findByTestId("library-upgrades-list")
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 })

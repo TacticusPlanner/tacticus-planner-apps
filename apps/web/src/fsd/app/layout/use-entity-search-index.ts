@@ -15,6 +15,7 @@ import {
   portraitVariationOf,
 } from "@/entities/npc"
 import { unitDisplayName } from "@/entities/raid-boss"
+import { isPlaceholderUpgrade } from "@/entities/rank-lookup"
 import { campaignPath, listCampaigns } from "@/pages/library"
 import { useCampaignDisplay } from "@/shared/lib"
 import { useCatalogDataset, firstRecord } from "@/shared/local-data"
@@ -38,9 +39,6 @@ const NAME_NAMESPACES = [
   "upgrades",
   "factions",
 ] as const
-
-/** The catalog's label for an upgrade slot with no material yet; the palette leaves these out. */
-const PLACEHOLDER_UPGRADE_LABEL = "Coming soon"
 
 /**
  * Every game entity navigation search can open, built from the synced catalog: the factions of the
@@ -210,7 +208,7 @@ export function useEntitySearchIndex({
       })
     }
     for (const record of upgradeRecords ?? []) {
-      if (record.label === PLACEHOLDER_UPGRADE_LABEL) continue
+      if (isPlaceholderUpgrade(record)) continue
       const name = t(`upgrades:${record.id}`, { defaultValue: record.label })
       entities.push({
         kind: "upgrades",

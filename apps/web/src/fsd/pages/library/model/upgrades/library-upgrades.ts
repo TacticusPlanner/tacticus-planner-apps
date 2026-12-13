@@ -1,16 +1,18 @@
-import { rarityOrder, rarityRank } from "@workspace/game-domain"
-import type { Rarity } from "@workspace/game-domain"
+import { rarityOrder } from "@workspace/game-domain"
+import type { Rarity, UpgradeStat } from "@workspace/game-domain"
 
+import {
+  UPGRADE_STATS,
+  compareUpgradeOrder,
+  isPlaceholderUpgrade,
+  isUpgradeStat,
+} from "@/entities/rank-lookup"
 import {
   firstDifference,
   readList,
   readOneOf,
   writeUrlQuery,
 } from "@/shared/lib"
-
-/** The game's three upgrade stats, as the catalog names them, in the game's order. */
-export const LIBRARY_UPGRADE_STATS = ["Health", "Damage", "Armour"] as const
-type LibraryUpgradeStat = (typeof LIBRARY_UPGRADE_STATS)[number]
 
 export const LIBRARY_UPGRADE_KINDS = ["all", "basic", "crafted"] as const
 type LibraryUpgradeKind = (typeof LIBRARY_UPGRADE_KINDS)[number]
@@ -31,7 +33,7 @@ export interface LibraryUpgrade {
 export type LibraryUpgradesQuery = {
   q: string
   rarity: Rarity[]
-  stat: LibraryUpgradeStat[]
+  stat: UpgradeStat[]
   kind: LibraryUpgradeKind
   group: LibraryUpgradeGroup
   /** The material whose details are open; "" when none. */
@@ -62,10 +64,7 @@ export function readLibraryUpgradesQuery(
     rarity: readList(params, "rarity").filter((value): value is Rarity =>
       (rarityOrder as readonly string[]).includes(value)
     ),
-    stat: readList(params, "stat").filter(
-      (value): value is LibraryUpgradeStat =>
-        (LIBRARY_UPGRADE_STATS as readonly string[]).includes(value)
-    ),
+    stat: readList(params, "stat").filter(isUpgradeStat),
     kind: readOneOf(params.get("kind"), LIBRARY_UPGRADE_KINDS, "all"),
     group: readOneOf(params.get("group"), LIBRARY_UPGRADE_GROUPS, "rarity"),
     material: params.get("material") ?? "",
@@ -87,16 +86,19 @@ export const activeLibraryUpgradeFilterCount = (query: LibraryUpgradesQuery) =>
 export const libraryUpgradesQueryNarrows = (query: LibraryUpgradesQuery) =>
   query.q.trim() !== "" || activeLibraryUpgradeFilterCount(query) > 0
 
-/** The game's placeholder materials ("Coming soon"), never listed. */
-const PLACEHOLDER_LABEL = "Coming soon"
-
-const statRank = (stat: string) => {
-  const index = (LIBRARY_UPGRADE_STATS as readonly string[]).indexOf(stat)
-  return index === -1 ? LIBRARY_UPGRADE_STATS.length : index
+/** The material `?material=` names, if the page lists it (not unknown, not a placeholder). */
+export function listedLibraryUpgrade<
+  Id extends string,
+  Upgrade extends LibraryUpgrade,
+>(upgradesById: ReadonlyMap<Id, Upgrade>, id: string): Upgrade | undefined {
+  const upgrade = id === "" ? undefined : upgradesById.get(id as Id)
+  return upgrade === undefined || isPlaceholderUpgrade(upgrade)
+    ? undefined
+    : upgrade
 }
 
 /**
- * The materials the query keeps, highest rarity first, then stat (Health, Damage, Armour), basic
+ * The materials the query keeps (never the game's "Coming soon" placeholders), highest rarity first, then stat (Health, Damage, Armour), basic
  * before crafted, then name: the order of the Inventory's Upgrades grid.
  */
 export function filterLibraryUpgrades<Upgrade extends LibraryUpgrade>(
@@ -109,7 +111,7 @@ export function filterLibraryUpgrades<Upgrade extends LibraryUpgrade>(
   return upgrades
     .filter(
       (upgrade) =>
-        upgrade.label !== PLACEHOLDER_LABEL &&
+        !isPlaceholderUpgrade(upgrade) &&
         (search === "" ||
           nameOf(upgrade).toLocaleLowerCase(locale).includes(search)) &&
         (query.rarity.length === 0 || query.rarity.includes(upgrade.rarity)) &&
@@ -119,9 +121,7 @@ export function filterLibraryUpgrades<Upgrade extends LibraryUpgrade>(
     )
     .toSorted((a, b) =>
       firstDifference(
-        rarityRank(b.rarity) - rarityRank(a.rarity),
-        statRank(a.stat) - statRank(b.stat),
-        Number(a.crafted) - Number(b.crafted),
+        compareUpgradeOrder(a, b),
         nameOf(a).localeCompare(nameOf(b), locale)
       )
     )
@@ -138,7 +138,7 @@ export function groupLibraryUpgrades<Upgrade extends LibraryUpgrade>(
   const keys =
     group === "rarity"
       ? rarityOrder.toReversed()
-      : [...LIBRARY_UPGRADE_STATS, ...new Set(upgrades.map((u) => u.stat))]
+      : [...UPGRADE_STATS, ...new Set(upgrades.map((u) => u.stat))]
   return [...new Set<string>(keys)]
     .map((key) => ({
       key,

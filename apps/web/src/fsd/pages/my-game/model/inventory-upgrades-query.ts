@@ -1,9 +1,7 @@
 import { rarityOrder } from "@workspace/game-domain"
-import type { Rarity, UpgradeId } from "@workspace/game-domain"
+import type { Rarity, UpgradeId, UpgradeStat } from "@workspace/game-domain"
 
-/** The game's three upgrade stats, as the catalog names them. */
-export const UPGRADE_STATS = ["Health", "Damage", "Armour"] as const
-export type UpgradeStat = (typeof UPGRADE_STATS)[number]
+import { UPGRADE_STATS } from "@/entities/rank-lookup"
 
 export const UPGRADE_KINDS = ["basic", "crafted"] as const
 export type UpgradeKind = (typeof UPGRADE_KINDS)[number]

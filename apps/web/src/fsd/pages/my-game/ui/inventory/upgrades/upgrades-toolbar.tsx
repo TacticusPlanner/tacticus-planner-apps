@@ -6,6 +6,7 @@ import type { LucideIcon } from "lucide-react"
 import { rarityIcon, statIcon, UpgradeIcons } from "@workspace/game-catalog"
 import type { GameIcon } from "@workspace/game-catalog"
 import { rarityOrder } from "@workspace/game-domain"
+import type { UpgradeStat } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import {
   Select,
@@ -27,6 +28,7 @@ import {
   SegmentedControl,
   useViewPlacement,
 } from "@/shared/ui"
+import { UPGRADE_STATS } from "@/entities/rank-lookup"
 
 import {
   activePanelFilterCount,
@@ -37,13 +39,11 @@ import {
   INVENTORY_LAYOUTS,
   INVENTORY_SORTS,
   UPGRADE_KINDS,
-  UPGRADE_STATS,
 } from "../../../model/inventory-upgrades-query"
 import type {
   InventoryLayout,
   InventoryUpgradesQuery,
   UpgradeKind,
-  UpgradeStat,
 } from "../../../model/inventory-upgrades-query"
 
 /** The search writes the URL, so it waits for a pause in typing. */
