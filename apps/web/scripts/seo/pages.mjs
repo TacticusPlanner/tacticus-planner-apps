@@ -170,7 +170,7 @@ export function buildRoutes(catalog, names) {
   const routes = [
     {
       path: "/",
-      title: `Free roster, raid and event planner for ${GAME_NAME} | ${APP_NAME}`,
+      title: `Roster goals and daily plans for ${GAME_NAME} | ${APP_NAME}`,
       description:
         "Free fan-made planner for Tacticus: set goals for your roster and get a daily plan for raids, events and upgrades, synced from your game account.",
       heading: APP_NAME,
