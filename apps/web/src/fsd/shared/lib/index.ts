@@ -112,4 +112,4 @@ export {
   canonicalUrl,
   usePageHead,
   usePageHeadOverride,
-} from "./page-head"
+} from "./browser"

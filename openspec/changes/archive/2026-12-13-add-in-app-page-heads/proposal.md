@@ -14,4 +14,4 @@ Not changed: the shell's header stays the page's only `<h1>` (ui-style-guide rul
 
 ## Impact
 
-- `shared/lib/page-head`, `app/layout` (`use-document-head.ts`, app shell, public layout), not-found page, landing page, Library entity pages, `library.json`/`landing.json` in every locale, `scripts/seo/pages.mjs`.
+- `shared/lib/browser/page-head.ts`, `app/layout` (`use-document-head.ts`, app shell, public layout), not-found page, landing page, Library entity pages, `library.json`/`landing.json` in every locale, `scripts/seo/pages.mjs`.
