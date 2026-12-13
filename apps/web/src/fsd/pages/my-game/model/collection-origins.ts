@@ -1,4 +1,4 @@
-import { unitOriginState } from "@/entities/unit"
+import { unitLibraryPath, unitOriginState } from "@/entities/unit"
 import type { UnitKind, UnitTileUnit } from "@/entities/unit"
 import type { CollectionView } from "./collection-view"
 
@@ -16,6 +16,22 @@ export function collectionOrigins(
     mow: unitOriginState({ kind: "collection", ids: ids("mow") }),
   }
 }
+
+/** Where a listed unit leads: its Library page, carrying the list's order. Null origins (a roster
+ *  shared by link) make tiles and rows plain, since the Library page shows the viewer's own unit. */
+export function collectionUnitLink(
+  unit: UnitTileUnit,
+  origins: CollectionOrigins
+): { to: string; state: unknown } | undefined {
+  if (origins === null) return undefined
+  return {
+    to: unitLibraryPath(unit.kind, unit.unitId),
+    state: origins[unit.kind],
+  }
+}
+
+/** Per kind history state for unit links, or null for a list whose tiles do not link. */
+export type CollectionOrigins = Record<UnitKind, unknown> | null
 
 /** The units in the order the list shows them: faction group by faction group, tier section by
  *  tier section, or the one ungrouped list. */

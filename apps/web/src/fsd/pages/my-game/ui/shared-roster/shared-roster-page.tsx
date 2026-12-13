@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 import type { ReactNode } from "react"
 import { Link, useParams } from "react-router"
 import { AlertTriangle, Link2Off, RefreshCw } from "lucide-react"
@@ -10,10 +10,9 @@ import type { SharedRoster } from "@/entities/account"
 import { useUnitFilterOptions } from "@/features/unit-filters"
 import type { UnitFilterOptions } from "@/features/unit-filters"
 import { formatRelativeTime, useNow } from "@/shared/lib"
-import { EmptyState } from "@/shared/ui"
+import { EmptyState, ErrorAlert } from "@/shared/ui"
 import { PageContainer } from "@/widgets/page-container"
 
-import { collectionOrigins, listedUnits } from "../../model/collection-origins"
 import { useCollectionSelection } from "../../model/collection-selection"
 import {
   asSharedCollectionRoster,
@@ -62,31 +61,58 @@ export function SharedRosterPage() {
 }
 
 function SharedRosterContent({ token }: { token: string }) {
+  const { t } = useTranslation("common")
   const shared = useSharedRoster(token)
 
   if (shared.isPending) return <CollectionSkeleton />
-  if (shared.isError) {
+  // A failed first read has nothing to show; a link turned off since it loaded stops showing at
+  // once. Any other failed refresh keeps the roster that loaded, with the error above it.
+  const failure = shared.isError ? sharedRosterFailure(shared.error) : null
+  if (shared.isError && (!shared.data || failure?.kind === "notFound")) {
     return (
       <SharedRosterError
         error={shared.error}
+        errorAt={shared.errorUpdatedAt}
         retrying={shared.isFetching}
         onRetry={() => void shared.refetch()}
       />
     )
   }
-  return <SharedRosterList shared={shared.data} />
+  return (
+    <SharedRosterList
+      shared={shared.data}
+      refreshError={
+        failure ? (
+          <ErrorAlert
+            retryLabel={t("myGame.sharedRoster.retry")}
+            testId="shared-roster-refresh-failed"
+            onRetry={() => void shared.refetch()}
+          >
+            {t("myGame.sharedRoster.refreshFailed")}
+          </ErrorAlert>
+        ) : null
+      }
+    />
+  )
 }
 
-function SharedRosterList({ shared }: { shared: SharedRoster }) {
+function SharedRosterList({
+  shared,
+  refreshError,
+}: {
+  shared: SharedRoster
+  refreshError: ReactNode
+}) {
   const { t } = useTranslation("common")
   const options = useUnitFilterOptions()
-  const { query, update, clear } = useCollectionQuery(options, NO_TEAM_IDS)
+  // The viewer's remembered Collection settings apply, but changes here are not remembered.
+  const { query, update, clear } = useCollectionQuery(options, NO_TEAM_IDS, {
+    persist: false,
+  })
   const viewQuery = useMemo(() => sharedRosterQuery(query), [query])
   const roster = useMemo(() => asSharedCollectionRoster(shared), [shared])
   const state = useCollectionView(viewQuery, roster)
   const selection = useCollectionSelection(false)
-  const view = state.status === "ready" ? state.view : undefined
-  const origins = useMemo(() => collectionOrigins(listedUnits(view)), [view])
 
   if (state.status === "loading") return <CollectionSkeleton />
   if (state.status === "catalogError") {
@@ -110,6 +136,7 @@ function SharedRosterList({ shared }: { shared: SharedRoster }) {
   return (
     <div className="space-y-6" data-testid="shared-roster-page">
       <SharedRosterIntro shared={shared} />
+      {refreshError}
       <CollectionToolbar
         query={listed.query}
         update={update}
@@ -137,7 +164,8 @@ function SharedRosterList({ shared }: { shared: SharedRoster }) {
           view={listed}
           showOwned
           alwaysSelectable={false}
-          origins={origins}
+          // Plain tiles: a unit's Library page shows the viewer's own unit, not the owner's.
+          origins={null}
           selection={selection}
         />
       ) : listed.total > 0 ? (
@@ -161,11 +189,11 @@ function SharedRosterIntro({ shared }: { shared: SharedRoster }) {
 
   return (
     <div className="flex flex-col gap-1" data-testid="shared-roster-intro">
-      <h2 className="text-lg font-semibold">
-        {name
-          ? t("myGame.sharedRoster.heading", { name })
-          : t("myGame.sharedRoster.headingUnnamed")}
-      </h2>
+      {name ? (
+        <h2 className="text-lg font-semibold">
+          {t("myGame.sharedRoster.heading", { name })}
+        </h2>
+      ) : null}
       <p className="text-sm text-muted-foreground">
         {t("myGame.sharedRoster.synced", {
           time: formatRelativeTime(
@@ -183,10 +211,13 @@ function SharedRosterIntro({ shared }: { shared: SharedRoster }) {
 
 function SharedRosterError({
   error,
+  errorAt,
   retrying,
   onRetry,
 }: {
   error: unknown
+  /** When this error arrived (`errorUpdatedAt`), so a later 429 restarts the countdown. */
+  errorAt: number
   retrying: boolean
   onRetry: () => void
 }) {
@@ -221,7 +252,11 @@ function SharedRosterError({
     return (
       <RateLimited
         action={retry}
-        retryAfterSeconds={failure.retryAfterSeconds}
+        retryAt={
+          failure.retryAfterSeconds === undefined
+            ? null
+            : errorAt + failure.retryAfterSeconds * 1000
+        }
       />
     )
   }
@@ -236,28 +271,23 @@ function SharedRosterError({
   )
 }
 
-/** Too many shared roster reads from this client: when to try again, from the 429's Retry-After. */
+/** Too many shared roster reads from this client: when to try again, from the 429's Retry-After,
+ *  counted from when that answer arrived. */
 function RateLimited({
   action,
-  retryAfterSeconds,
+  retryAt,
 }: {
   action: ReactNode
-  retryAfterSeconds: number | undefined
+  retryAt: number | null
 }) {
   const { t, i18n } = useTranslation("common")
-  // Measured once, when the answer arrived.
-  const [retryAt] = useState(() =>
-    retryAfterSeconds === undefined
-      ? null
-      : Date.now() + retryAfterSeconds * 1000
-  )
   const now = useNow(MINUTE_MS)
 
   return (
     <EmptyState
       actions={action}
       description={
-        retryAt === null
+        retryAt === null || retryAt <= now
           ? t("myGame.sharedRoster.rateLimitedSoon")
           : t("myGame.sharedRoster.rateLimitedBody", {
               time: formatRelativeTime(retryAt, i18n.language, now),

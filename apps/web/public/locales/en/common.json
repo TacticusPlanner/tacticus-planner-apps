@@ -775,7 +775,6 @@
         "dialogTitle": "Share your roster",
         "dialogBody": "Anyone with the link can see your characters and Machines of War: ranks, stars, levels, abilities and equipment. Nothing else from your account.",
         "create": "Create link",
-        "creating": "Creating link…",
         "linkLabel": "Your link",
         "copy": "Copy link",
         "copied": "Copied",
@@ -783,7 +782,7 @@
         "nativeShare": "Share link",
         "createdAt": "Made {{time}}. It always shows your latest sync.",
         "replace": "Create new link",
-        "replaceTitle": "Replace your link?",
+        "replaceTitle": "Create a new link?",
         "replaceBody": "The current link stops working. Anyone you sent it to will need the new one.",
         "turnOff": "Turn off link",
         "turnOffTitle": "Turn off your link?",
@@ -791,6 +790,7 @@
         "turnedOff": "Link turned off",
         "cancel": "Cancel",
         "done": "Done",
+        "close": "Close",
         "notSynced": "Sync your roster before sharing it.",
         "failed": "Couldn't update your link. Try again.",
         "loadFailed": "Couldn't load your link.",
@@ -800,7 +800,6 @@
     "sharedRoster": {
       "title": "Shared roster",
       "heading": "{{name}}'s roster",
-      "headingUnnamed": "Shared roster",
       "synced": "Synced {{time}}",
       "readOnly": "Read-only, shared by link",
       "summary": "{{owned}} of {{total}} units owned",
@@ -811,6 +810,7 @@
       "rateLimitedSoon": "Try again in a minute.",
       "failedTitle": "Couldn't load this roster",
       "failedBody": "Check your connection and try again.",
+      "refreshFailed": "Couldn't refresh this roster. Showing what loaded earlier.",
       "retry": "Retry",
       "openCollection": "Open my collection"
     }

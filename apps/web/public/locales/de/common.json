@@ -775,7 +775,6 @@
         "dialogTitle": "Dein Roster teilen",
         "dialogBody": "Jeder mit dem Link sieht deine Charaktere und Kriegsmaschinen: Ränge, Sterne, Stufen, Fähigkeiten und Ausrüstung. Sonst nichts aus deinem Konto.",
         "create": "Link erstellen",
-        "creating": "Link wird erstellt …",
         "linkLabel": "Dein Link",
         "copy": "Link kopieren",
         "copied": "Kopiert",
@@ -783,7 +782,7 @@
         "nativeShare": "Link teilen",
         "createdAt": "Erstellt {{time}}. Er zeigt immer deine letzte Synchronisierung.",
         "replace": "Neuen Link erstellen",
-        "replaceTitle": "Link ersetzen?",
+        "replaceTitle": "Neuen Link erstellen?",
         "replaceBody": "Der aktuelle Link funktioniert dann nicht mehr. Alle, denen du ihn geschickt hast, brauchen den neuen.",
         "turnOff": "Link deaktivieren",
         "turnOffTitle": "Link deaktivieren?",
@@ -791,6 +790,7 @@
         "turnedOff": "Link deaktiviert",
         "cancel": "Abbrechen",
         "done": "Fertig",
+        "close": "Schließen",
         "notSynced": "Synchronisiere dein Roster, bevor du es teilst.",
         "failed": "Dein Link konnte nicht geändert werden. Versuch es erneut.",
         "loadFailed": "Dein Link konnte nicht geladen werden.",
@@ -800,7 +800,6 @@
     "sharedRoster": {
       "title": "Geteiltes Roster",
       "heading": "Roster von {{name}}",
-      "headingUnnamed": "Geteiltes Roster",
       "synced": "Synchronisiert {{time}}",
       "readOnly": "Nur lesen, per Link geteilt",
       "summary": "{{owned}} von {{total}} Einheiten im Besitz",
@@ -811,6 +810,7 @@
       "rateLimitedSoon": "Versuch es in einer Minute erneut.",
       "failedTitle": "Dieses Roster konnte nicht geladen werden",
       "failedBody": "Prüfe deine Verbindung und versuch es erneut.",
+      "refreshFailed": "Dieses Roster konnte nicht aktualisiert werden. Angezeigt wird der zuletzt geladene Stand.",
       "retry": "Erneut versuchen",
       "openCollection": "Meine Sammlung öffnen"
     }

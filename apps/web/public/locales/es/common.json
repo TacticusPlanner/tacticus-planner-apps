@@ -775,7 +775,6 @@
         "dialogTitle": "Comparte tu roster",
         "dialogBody": "Cualquiera con el enlace puede ver tus personajes y Máquinas de guerra: rangos, estrellas, niveles, habilidades y equipo. Nada más de tu cuenta.",
         "create": "Crear enlace",
-        "creating": "Creando enlace…",
         "linkLabel": "Tu enlace",
         "copy": "Copiar enlace",
         "copied": "Copiado",
@@ -783,7 +782,7 @@
         "nativeShare": "Compartir enlace",
         "createdAt": "Creado {{time}}. Siempre muestra tu última sincronización.",
         "replace": "Crear enlace nuevo",
-        "replaceTitle": "¿Reemplazar tu enlace?",
+        "replaceTitle": "¿Crear un enlace nuevo?",
         "replaceBody": "El enlace actual deja de funcionar. Quien lo tenga necesitará el nuevo.",
         "turnOff": "Desactivar enlace",
         "turnOffTitle": "¿Desactivar tu enlace?",
@@ -791,6 +790,7 @@
         "turnedOff": "Enlace desactivado",
         "cancel": "Cancelar",
         "done": "Listo",
+        "close": "Cerrar",
         "notSynced": "Sincroniza tu roster antes de compartirlo.",
         "failed": "No se pudo cambiar tu enlace. Inténtalo de nuevo.",
         "loadFailed": "No se pudo cargar tu enlace.",
@@ -800,7 +800,6 @@
     "sharedRoster": {
       "title": "Roster compartido",
       "heading": "Roster de {{name}}",
-      "headingUnnamed": "Roster compartido",
       "synced": "Sincronizado {{time}}",
       "readOnly": "Solo lectura, compartido por enlace",
       "summary": "{{owned}} de {{total}} unidades conseguidas",
@@ -811,6 +810,7 @@
       "rateLimitedSoon": "Inténtalo de nuevo en un minuto.",
       "failedTitle": "No se pudo cargar este roster",
       "failedBody": "Comprueba tu conexión e inténtalo de nuevo.",
+      "refreshFailed": "No se pudo actualizar este roster. Se muestra lo que se cargó antes.",
       "retry": "Reintentar",
       "openCollection": "Abrir mi colección"
     }

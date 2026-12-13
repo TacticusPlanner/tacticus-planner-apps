@@ -3,8 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
-import { unitLibraryPath, UnitTile } from "@/entities/unit"
-import type { UnitKind } from "@/entities/unit"
+import { UnitTile } from "@/entities/unit"
 import { EmptyState } from "@/shared/ui"
 
 import type {
@@ -13,6 +12,8 @@ import type {
   CollectionTierSection,
   CollectionView,
 } from "../../model/collection-view"
+import { collectionUnitLink } from "../../model/collection-origins"
+import type { CollectionOrigins } from "../../model/collection-origins"
 import type { CollectionSelection } from "../../model/collection-selection"
 import {
   CollectionRoster,
@@ -51,7 +52,7 @@ export function CollectionUnits({
   showOwned: boolean
   /** The desktop Roster: every row carries its checkbox, with no select mode. */
   alwaysSelectable: boolean
-  origins: Record<UnitKind, unknown>
+  origins: CollectionOrigins
   selection: CollectionSelection
 }) {
   const roster = view.query.view === "roster"
@@ -175,7 +176,7 @@ function UngroupedCards({
   selection,
 }: {
   units: readonly CollectionListedUnit[]
-  origins: Record<UnitKind, unknown>
+  origins: CollectionOrigins
   selection: CollectionSelection
 }) {
   return (
@@ -192,7 +193,7 @@ function TierCards({
   selection,
 }: {
   sections: readonly CollectionTierSection[]
-  origins: Record<UnitKind, unknown>
+  origins: CollectionOrigins
   selection: CollectionSelection
 }) {
   return (
@@ -223,7 +224,7 @@ function ListedTiles({
   selection,
 }: {
   units: readonly CollectionListedUnit[]
-  origins: Record<UnitKind, unknown>
+  origins: CollectionOrigins
   selection: CollectionSelection
 }) {
   return (
@@ -234,10 +235,7 @@ function ListedTiles({
             <UnitTile
               unit={unit}
               faction={{ id: factionId, name: factionName }}
-              link={{
-                to: unitLibraryPath(unit.kind, unit.unitId),
-                state: origins[unit.kind],
-              }}
+              link={collectionUnitLink(unit, origins)}
               testId={
                 unit.data.state === "owned"
                   ? "collection-owned-tile"
@@ -259,7 +257,7 @@ function FactionGroupCard({
 }: {
   group: CollectionFactionGroup
   showOwned: boolean
-  origins: Record<UnitKind, unknown>
+  origins: CollectionOrigins
   selection: CollectionSelection
 }) {
   return (
@@ -276,10 +274,7 @@ function FactionGroupCard({
             <SelectableUnit unit={unit} selection={selection}>
               <UnitTile
                 unit={unit}
-                link={{
-                  to: unitLibraryPath(unit.kind, unit.unitId),
-                  state: origins[unit.kind],
-                }}
+                link={collectionUnitLink(unit, origins)}
                 testId={
                   unit.data.state === "owned"
                     ? "collection-owned-tile"

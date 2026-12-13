@@ -15,7 +15,7 @@ import type { PlayerDataChunkDto } from "@workspace/player-data"
 import type { SharedRoster } from "@/entities/account"
 import { ApiError } from "@/shared/api"
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
-import { cleanup, render, screen } from "@/test/render"
+import { cleanup, render, screen, within } from "@/test/render"
 
 import type { CollectionQuery } from "../../model/collection-query"
 import { buildCollectionView } from "../../model/collection-view"
@@ -214,6 +214,26 @@ describe("SharedRosterPage", () => {
     expect(screen.queryByRole("button", { name: /Select units/ })).toBeNull()
     expect(viewCalls.rosters.at(-1)?.characters).toEqual([titus])
     expect(robotsMeta()).toHaveAttribute("content", "noindex")
+  })
+
+  it("shows plain tiles: a unit's Library page would show the viewer's own unit", async () => {
+    api.getSharedRoster.mockResolvedValue(shared)
+    renderPage()
+
+    expect(await screen.findByText("Titus")).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: /Titus/ })).toBeNull()
+  })
+
+  it("leaves the heading out when the owner has no in-game name", async () => {
+    api.getSharedRoster.mockResolvedValue({ ...shared, playerName: " " })
+    renderPage()
+
+    expect(
+      await screen.findByText(/Read-only, shared by link/)
+    ).toBeInTheDocument()
+    expect(
+      within(screen.getByTestId("shared-roster-intro")).queryByRole("heading")
+    ).toBeNull()
   })
 
   it("lists only the owner's units with Owned only", async () => {

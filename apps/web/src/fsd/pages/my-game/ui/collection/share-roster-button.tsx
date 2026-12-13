@@ -33,11 +33,7 @@ export function ShareRosterButton({
   if (!rosterAvailable) return null
   return (
     <>
-      <Button
-        onClick={() => setOpen(true)}
-        variant="outline"
-        data-testid="share-roster-button"
-      >
+      <Button onClick={() => setOpen(true)} variant="outline">
         <Share2 data-icon="inline-start" />
         {t("myGame.collection.share.button")}
       </Button>

@@ -25,6 +25,9 @@ const api = vi.hoisted(() => ({
 }))
 vi.mock("@/entities/account/api/share-link.api", () => api)
 
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
+vi.mock("@workspace/ui/lib/toast", () => ({ toast }))
+
 const captureEvent = vi.hoisted(() => vi.fn())
 vi.mock("@/shared/analytics", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shared/analytics")>()),
@@ -68,7 +71,7 @@ describe("ShareRosterDialog", () => {
 
     await user.click(await screen.findByRole("button", { name: "Create link" }))
 
-    const url = await screen.findByTestId("share-roster-url")
+    const url = await screen.findByLabelText("Your link")
     expect(url).toHaveValue(`${window.location.origin}/shared/roster/tok123`)
     expect(api.replaceShareLink).toHaveBeenCalledWith("Roster")
     expect(captureEvent).toHaveBeenCalledWith({
@@ -86,7 +89,7 @@ describe("ShareRosterDialog", () => {
       .mockResolvedValue()
     renderDialog()
 
-    await user.click(await screen.findByTestId("share-roster-copy"))
+    await user.click(await screen.findByRole("button", { name: "Copy link" }))
 
     expect(writeText).toHaveBeenCalledWith(
       `${window.location.origin}/shared/roster/tok123`
@@ -104,17 +107,23 @@ describe("ShareRosterDialog", () => {
     api.replaceShareLink.mockResolvedValue(link("new"))
     renderDialog()
 
-    await user.click(await screen.findByTestId("share-roster-replace"))
+    await user.click(
+      await screen.findByRole("button", { name: "Create new link" })
+    )
     expect(api.replaceShareLink).not.toHaveBeenCalled()
-    const confirm = await screen.findByTestId("share-roster-replace-dialog")
+    const confirm = await screen.findByRole("dialog", {
+      name: "Create a new link?",
+    })
     expect(
       within(confirm).getByText(/The current link stops working/)
     ).toBeInTheDocument()
 
-    await user.click(screen.getByTestId("share-roster-replace-confirm"))
+    await user.click(
+      within(confirm).getByRole("button", { name: "Create new link" })
+    )
 
     await waitFor(() =>
-      expect(screen.getByTestId("share-roster-url")).toHaveValue(
+      expect(screen.getByLabelText("Your link")).toHaveValue(
         `${window.location.origin}/shared/roster/new`
       )
     )
@@ -130,14 +139,21 @@ describe("ShareRosterDialog", () => {
     api.deleteShareLink.mockResolvedValue(undefined)
     renderDialog()
 
-    await user.click(await screen.findByTestId("share-roster-turn-off"))
+    await user.click(
+      await screen.findByRole("button", { name: "Turn off link" })
+    )
     expect(api.deleteShareLink).not.toHaveBeenCalled()
-    await user.click(await screen.findByTestId("share-roster-turn-off-confirm"))
+    const confirm = await screen.findByRole("dialog", {
+      name: "Turn off your link?",
+    })
+    await user.click(
+      within(confirm).getByRole("button", { name: "Turn off link" })
+    )
 
     expect(
       await screen.findByRole("button", { name: "Create link" })
     ).toBeInTheDocument()
-    expect(screen.queryByTestId("share-roster-url")).toBeNull()
+    expect(screen.queryByLabelText("Your link")).toBeNull()
     expect(api.deleteShareLink).toHaveBeenCalledWith("Roster")
     expect(captureEvent).toHaveBeenCalledWith({
       type: "roster_share_link_turned_off",
@@ -153,9 +169,44 @@ describe("ShareRosterDialog", () => {
 
     await user.click(await screen.findByRole("button", { name: "Create link" }))
 
-    expect(await screen.findByTestId("share-roster-error")).toHaveTextContent(
-      "Sync your roster before sharing it."
-    )
+    expect(
+      await screen.findByText("Sync your roster before sharing it.")
+    ).toBeInTheDocument()
+    expect(toast.error).not.toHaveBeenCalled()
     expect(captureEvent).not.toHaveBeenCalled()
+  })
+
+  it("tells a failed create in a toast and offers Close, not Cancel", async () => {
+    const user = userEvent.setup()
+    api.replaceShareLink.mockRejectedValue(new ApiError(500, "Boom"))
+    renderDialog()
+
+    await user.click(await screen.findByRole("button", { name: "Create link" }))
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "Couldn't update your link. Try again."
+      )
+    )
+    // The footer's dismiss (the header's X is also named Close).
+    expect(screen.getAllByRole("button", { name: "Close" })).toHaveLength(2)
+    expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull()
+  })
+
+  it("shows a failed link read with Retry", async () => {
+    const user = userEvent.setup()
+    api.getShareLink
+      .mockRejectedValueOnce(new ApiError(400, "Bad"))
+      .mockResolvedValue(link("tok123"))
+    renderDialog()
+
+    expect(
+      await screen.findByText("Couldn't load your link.")
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Retry" }))
+
+    expect(await screen.findByLabelText("Your link")).toHaveValue(
+      `${window.location.origin}/shared/roster/tok123`
+    )
   })
 })

@@ -2,9 +2,11 @@ import { useState } from "react"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { unitLibraryPath, UnitRosterRow } from "@/entities/unit"
-import type { UnitFaction, UnitKind, UnitTileUnit } from "@/entities/unit"
+import { UnitRosterRow } from "@/entities/unit"
+import type { UnitFaction, UnitTileUnit } from "@/entities/unit"
 
+import { collectionUnitLink } from "../../model/collection-origins"
+import type { CollectionOrigins } from "../../model/collection-origins"
 import type { CollectionSelection } from "../../model/collection-selection"
 import type {
   CollectionFactionGroup,
@@ -39,7 +41,7 @@ export function CollectionRoster({
 }: {
   groups: readonly CollectionFactionGroup[]
   showOwned: boolean
-  origins: Record<UnitKind, unknown>
+  origins: CollectionOrigins
   selection?: CollectionSelection
   /** Desktop: every row carries its checkbox, with no select mode (see `SelectableUnit`). */
   alwaysSelectable?: boolean
@@ -82,7 +84,7 @@ export function CollectionRosterList({
   alwaysSelectable = false,
 }: {
   units: readonly CollectionListedUnit[]
-  origins: Record<UnitKind, unknown>
+  origins: CollectionOrigins
   selection?: CollectionSelection
   /** Desktop: every row carries its checkbox, with no select mode (see `SelectableUnit`). */
   alwaysSelectable?: boolean
@@ -121,7 +123,7 @@ export function CollectionRosterTiers({
   alwaysSelectable = false,
 }: {
   sections: readonly CollectionTierSection[]
-  origins: Record<UnitKind, unknown>
+  origins: CollectionOrigins
   selection?: CollectionSelection
   /** Desktop: every row carries its checkbox, with no select mode (see `SelectableUnit`). */
   alwaysSelectable?: boolean
@@ -160,7 +162,7 @@ const rowKey = (unit: UnitTileUnit) => `${unit.kind}:${unit.unitId}`
  */
 function useRosterRow(
   units: readonly UnitTileUnit[],
-  origins: Record<UnitKind, unknown>,
+  origins: CollectionOrigins,
   selection: CollectionSelection | undefined,
   alwaysSelectable: boolean
 ) {
@@ -185,10 +187,7 @@ function useRosterRow(
           <UnitRosterRow
             unit={unit}
             faction={faction}
-            link={{
-              to: unitLibraryPath(unit.kind, unit.unitId),
-              state: origins[unit.kind],
-            }}
+            link={collectionUnitLink(unit, origins)}
             form={isMobile ? "expandable" : "link"}
             expanded={expandedId === key}
             onToggle={() =>

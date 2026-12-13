@@ -1,17 +1,19 @@
 import { useId, useState } from "react"
 import {
-  AlertTriangle,
   Check,
   Copy,
   Link2Off,
   RefreshCw,
   Share2,
+  TriangleAlert,
 } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { Alert, AlertTitle } from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Spinner } from "@workspace/ui/components/spinner"
 import { toast } from "@workspace/ui/lib/toast"
 
 import {
@@ -24,6 +26,7 @@ import { useAnalyticsActions } from "@/shared/analytics"
 import { formatRelativeTime } from "@/shared/lib"
 import {
   ConfirmationDialog,
+  ErrorAlert,
   ResponsiveDialog,
   ResponsiveDialogBody,
   ResponsiveDialogDescription,
@@ -58,7 +61,10 @@ export function ShareRosterDialog({
   const { captureEvent } = useAnalyticsActions()
   const [confirming, setConfirming] = useState<Confirming>(null)
   const pending = replace.isPending || turnOff.isPending
-  const failure = replace.error ?? turnOff.error
+  // Sync first is a state that stays until the player syncs, so it stays in the dialog; any other
+  // failed Create or Turn off is told once, in a toast.
+  const notSynced =
+    replace.error !== null && shareLinkFailure(replace.error) === "notSynced"
   const url = link.data ? sharedRosterUrl(link.data.token) : null
 
   const close = (next: boolean) => {
@@ -71,6 +77,12 @@ export function ShareRosterDialog({
     onOpenChange(next)
   }
 
+  const failed = (error: unknown) => {
+    setConfirming(null)
+    if (shareLinkFailure(error) !== "notSynced")
+      toast.error(t("myGame.collection.share.failed"))
+  }
+
   const create = () => {
     const replaced = link.data !== null && link.data !== undefined
     turnOff.reset()
@@ -79,7 +91,7 @@ export function ShareRosterDialog({
         setConfirming(null)
         captureEvent({ type: "roster_share_link_created", replaced })
       },
-      onError: () => setConfirming(null),
+      onError: failed,
     })
   }
 
@@ -91,7 +103,7 @@ export function ShareRosterDialog({
         captureEvent({ type: "roster_share_link_turned_off" })
         toast.success(t("myGame.collection.share.turnedOff"))
       },
-      onError: () => setConfirming(null),
+      onError: failed,
     })
   }
 
@@ -118,17 +130,12 @@ export function ShareRosterDialog({
               data-testid="share-roster-loading"
             />
           ) : link.isError ? (
-            <div
-              className="flex flex-col items-start gap-2 text-sm"
-              role="alert"
-              data-testid="share-roster-load-error"
+            <ErrorAlert
+              retryLabel={t("myGame.collection.share.retry")}
+              onRetry={() => void link.refetch()}
             >
-              <p>{t("myGame.collection.share.loadFailed")}</p>
-              <Button variant="outline" onClick={() => void link.refetch()}>
-                <RefreshCw aria-hidden />
-                {t("myGame.collection.share.retry")}
-              </Button>
-            </div>
+              {t("myGame.collection.share.loadFailed")}
+            </ErrorAlert>
           ) : url && link.data ? (
             <ShareLinkPanel
               key={link.data.token}
@@ -139,20 +146,11 @@ export function ShareRosterDialog({
               onTurnOff={() => setConfirming("turnOff")}
             />
           ) : null}
-          {failure ? (
-            <p
-              className="flex items-start gap-2 text-sm"
-              role="alert"
-              data-testid="share-roster-error"
-            >
-              <AlertTriangle
-                aria-hidden
-                className="mt-0.5 size-icon shrink-0 text-destructive"
-              />
-              {shareLinkFailure(failure) === "notSynced"
-                ? t("myGame.collection.share.notSynced")
-                : t("myGame.collection.share.failed")}
-            </p>
+          {notSynced ? (
+            <Alert variant="warning">
+              <TriangleAlert aria-hidden />
+              <AlertTitle>{t("myGame.collection.share.notSynced")}</AlertTitle>
+            </Alert>
           ) : null}
         </ResponsiveDialogBody>
         <ResponsiveDialogFooter>
@@ -167,16 +165,14 @@ export function ShareRosterDialog({
                 disabled={pending}
                 onClick={() => close(false)}
               >
-                {t("myGame.collection.share.cancel")}
+                {t("myGame.collection.share.close")}
               </Button>
               <Button
                 disabled={pending || link.isPending || link.isError}
                 onClick={create}
-                data-testid="share-roster-create"
               >
-                {replace.isPending
-                  ? t("myGame.collection.share.creating")
-                  : t("myGame.collection.share.create")}
+                {replace.isPending ? <Spinner /> : null}
+                {t("myGame.collection.share.create")}
               </Button>
             </>
           )}
@@ -188,12 +184,9 @@ export function ShareRosterDialog({
         description={t("myGame.collection.share.replaceBody")}
         confirmLabel={t("myGame.collection.share.replace")}
         cancelLabel={t("myGame.collection.share.cancel")}
-        confirmVariant="default"
         pending={replace.isPending}
         onConfirm={create}
         onCancel={() => setConfirming(null)}
-        data-testid="share-roster-replace-dialog"
-        confirmTestId="share-roster-replace-confirm"
       />
       <ConfirmationDialog
         open={confirming === "turnOff"}
@@ -204,8 +197,6 @@ export function ShareRosterDialog({
         pending={turnOff.isPending}
         onConfirm={remove}
         onCancel={() => setConfirming(null)}
-        data-testid="share-roster-turn-off-dialog"
-        confirmTestId="share-roster-turn-off-confirm"
       />
     </>
   )
@@ -262,13 +253,8 @@ function ShareLinkPanel({
             readOnly
             value={url}
             onFocus={(event) => event.target.select()}
-            data-testid="share-roster-url"
           />
-          <Button
-            variant="outline"
-            onClick={() => void copy()}
-            data-testid="share-roster-copy"
-          >
+          <Button variant="outline" onClick={() => void copy()}>
             {copyState === "copied" ? (
               <Check aria-hidden />
             ) : (
@@ -300,12 +286,7 @@ function ShareLinkPanel({
             {t("myGame.collection.share.nativeShare")}
           </Button>
         ) : null}
-        <Button
-          variant="ghost"
-          disabled={pending}
-          onClick={onReplace}
-          data-testid="share-roster-replace"
-        >
+        <Button variant="ghost" disabled={pending} onClick={onReplace}>
           <RefreshCw aria-hidden />
           {t("myGame.collection.share.replace")}
         </Button>
@@ -314,7 +295,6 @@ function ShareLinkPanel({
           className="text-destructive"
           disabled={pending}
           onClick={onTurnOff}
-          data-testid="share-roster-turn-off"
         >
           <Link2Off aria-hidden />
           {t("myGame.collection.share.turnOff")}
