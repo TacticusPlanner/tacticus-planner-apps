@@ -25,6 +25,14 @@ const GROUP_TINT: Record<QuickLinkGroup["id"], string> = {
   library: "bg-(--event-family-heroes)/15",
 }
 
+/** Each group's first tile's place in the whole list, for the tap event's position. */
+const GROUP_OFFSETS = HOME_QUICK_LINK_GROUPS.map((_, index) =>
+  HOME_QUICK_LINK_GROUPS.slice(0, index).reduce(
+    (sum, group) => sum + group.links.length,
+    0
+  )
+)
+
 /**
  * The phone Home's quick links: a carousel of tiles grouped by Menu section, each group under its
  * section's name. The list is fixed (see `HOME_QUICK_LINK_GROUPS`).
@@ -32,7 +40,6 @@ const GROUP_TINT: Record<QuickLinkGroup["id"], string> = {
 export function HomeQuickLinks() {
   const { t } = useTranslation(["common", "library"])
   const tap = useHomeItemTap()
-  let position = 0
 
   return (
     <HomeCarousel
@@ -41,7 +48,7 @@ export function HomeQuickLinks() {
       data-testid="home-quick-links"
       label={t("home.phone.quickLinks")}
     >
-      {HOME_QUICK_LINK_GROUPS.map((group) => (
+      {HOME_QUICK_LINK_GROUPS.map((group, groupIndex) => (
         <li
           className="flex shrink-0 snap-start flex-col gap-1.5"
           data-testid={`home-quick-links-${group.id}`}
@@ -57,18 +64,21 @@ export function HomeQuickLinks() {
             aria-labelledby={`home-quick-links-${group.id}`}
             className="flex gap-2"
           >
-            {group.links.map((link) => {
-              const linkPosition = position++
-              return (
-                <li key={link.path}>
-                  <QuickLinkTile
-                    link={link}
-                    onTap={() => tap("quickLink", link.path, linkPosition)}
-                    tint={GROUP_TINT[group.id]}
-                  />
-                </li>
-              )
-            })}
+            {group.links.map((link, linkIndex) => (
+              <li key={link.path}>
+                <QuickLinkTile
+                  link={link}
+                  onTap={() =>
+                    tap(
+                      "quickLink",
+                      link.path,
+                      (GROUP_OFFSETS[groupIndex] ?? 0) + linkIndex
+                    )
+                  }
+                  tint={GROUP_TINT[group.id]}
+                />
+              </li>
+            ))}
           </ul>
         </li>
       ))}
