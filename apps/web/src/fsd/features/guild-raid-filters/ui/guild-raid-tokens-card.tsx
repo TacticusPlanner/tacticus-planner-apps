@@ -1,7 +1,7 @@
 import { useId } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -41,7 +41,23 @@ const PER_DAY = { min: 1, max: 10 }
 export function GuildRaidTokensCard() {
   const { t } = useTranslation()
   const settingsQuery = useQuery(guildRaidSettingsQueries.settings())
-  const form = useSaveGuildRaidSettings()
+  const queryClient = useQueryClient()
+  const form = useSaveGuildRaidSettings({
+    // Tokens' per-season totals come from the API: a new count or mode needs a fresh read.
+    onStored: (stored, before) => {
+      const { mode, perSeason, perDay } = stored.tokens
+      if (
+        before === null ||
+        before.tokens.mode !== mode ||
+        before.tokens.perSeason !== perSeason ||
+        before.tokens.perDay !== perDay
+      ) {
+        void queryClient.invalidateQueries({
+          queryKey: guildRaidPerformanceQueries.tokens().queryKey,
+        })
+      }
+    },
+  })
   // The newest stored season's days of tokens; 14 until one is stored, or when the catalog can't place it.
   const tokenDays =
     useQuery(guildRaidPerformanceQueries.tokens()).data?.seasons.at(-1)

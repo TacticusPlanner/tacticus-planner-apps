@@ -21,7 +21,8 @@ type GuildBands = Pick<
 /**
  * The viewer's Tokens view (spec: guild-performance-tokens): Colour by and, when the guild allows them, their own
  * bands, kept in their user settings. A change shows at once; the saves go out one after another, each on the
- * revision the previous one returned. A failed save puts the stored view back with a toast.
+ * revision the previous one returned. A failed save shows a toast; once no save is left, the stored view shows
+ * again, so a failure never drops a newer change that is still on its way.
  */
 export function useTokensView(guild: GuildBands) {
   const { t } = useTranslation("guildPerformance")
@@ -47,7 +48,6 @@ export function useTokensView(guild: GuildBands) {
         })
       } catch {
         toast.error(t("tokens.saveFailed"))
-        setShown(null)
       } finally {
         inFlight.current -= 1
         if (inFlight.current === 0) setShown(null)

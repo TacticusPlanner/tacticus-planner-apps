@@ -199,6 +199,22 @@ describe("tokensView", () => {
     expect(view.bands).toEqual({ fullSpendAt: 20, warnBelow: 20 })
   })
 
+  it("clamps each column against its own season, not the newest", () => {
+    const mixed = {
+      ...worked,
+      seasons: worked.seasons.map((entry, index) => ({
+        ...entry,
+        tokensPerSeason: index === 0 ? 20 : 28,
+      })),
+    }
+    const view = tokensView(mixed, BANDS, "Thresholds", LAST_DAY)
+
+    expect(view.columns[0]?.bands).toEqual({ fullSpendAt: 20, warnBelow: 20 })
+    expect(view.columns[1]?.bands).toEqual(BANDS)
+    expect(view.maxTokens).toBe(28)
+    expect(view.sameTokensPerSeason).toBe(false)
+  })
+
   it("ramps each column from its lowest to its highest value in Gradient", () => {
     const view = tokensView(worked, BANDS, "Gradient", DAY_9)
 
@@ -251,38 +267,58 @@ describe("sortTokensRows", () => {
     sorted.map((row) => row.player.label)
 
   it("sorts by a season highest first, empty cells last", () => {
-    expect(labels(sortTokensRows(rows, { by: 1, direction: "desc" }))).toEqual([
-      "A",
-      "B",
-      "C",
-    ])
+    expect(
+      labels(
+        sortTokensRows(rows, { by: 1, direction: "desc", metric: "tokens" })
+      )
+    ).toEqual(["A", "B", "C"])
   })
 
   it("keeps empty cells last when sorting lowest first", () => {
-    expect(labels(sortTokensRows(rows, { by: 1, direction: "asc" }))).toEqual([
-      "B",
-      "A",
-      "C",
-    ])
+    expect(
+      labels(
+        sortTokensRows(rows, { by: 1, direction: "asc", metric: "tokens" })
+      )
+    ).toEqual(["B", "A", "C"])
   })
 
   it("sorts by the average", () => {
     expect(
-      labels(sortTokensRows(rows, { by: "avg", direction: "asc" }))
+      labels(
+        sortTokensRows(rows, { by: "avg", direction: "asc", metric: "tokens" })
+      )
     ).toEqual(["B", "C", "A"])
   })
 
+  it("sorts the Bombs table by bombs, not tokens", () => {
+    // Averages: A 26 tokens / 2.5 bombs, B 20 / 1, C 22 / 0.
+    const by = (metric: "tokens" | "bombs") =>
+      labels(sortTokensRows(rows, { by: "avg", direction: "desc", metric }))
+    expect(by("tokens")).toEqual(["A", "C", "B"])
+    expect(by("bombs")).toEqual(["A", "B", "C"])
+  })
+
   it("flips a header's sort on the second press", () => {
-    const first = nextTokensSort({ by: "label" }, 1)
-    expect(first).toEqual({ by: 1, direction: "desc" })
-    expect(nextTokensSort(first, 1)).toEqual({ by: 1, direction: "asc" })
-    expect(nextTokensSort({ by: 1, direction: "asc" }, 1)).toEqual({
+    const first = nextTokensSort({ by: "label" }, 1, "tokens")
+    expect(first).toEqual({ by: 1, direction: "desc", metric: "tokens" })
+    expect(nextTokensSort(first, 1, "tokens")).toEqual({
       by: 1,
-      direction: "desc",
+      direction: "asc",
+      metric: "tokens",
     })
-    expect(nextTokensSort(first, "avg")).toEqual({
+    expect(
+      nextTokensSort({ by: 1, direction: "asc", metric: "tokens" }, 1, "tokens")
+    ).toEqual({ by: 1, direction: "desc", metric: "tokens" })
+    expect(nextTokensSort(first, "avg", "tokens")).toEqual({
       by: "avg",
       direction: "desc",
+      metric: "tokens",
+    })
+    // The same column in the other table starts highest first.
+    expect(nextTokensSort(first, 1, "bombs")).toEqual({
+      by: 1,
+      direction: "desc",
+      metric: "bombs",
     })
   })
 })

@@ -115,6 +115,49 @@ describe("useTokensView", () => {
     await waitFor(() => expect(result.current.colourBy).toBe("Thresholds"))
   })
 
+  it("keeps a newer change on screen when an older save fails", async () => {
+    let failFirst: (error: Error) => void = () => {}
+    let finishSecond: (stored: PlanningSettings) => void = () => {}
+    save
+      .mockImplementationOnce(
+        () =>
+          new Promise((_, reject) => {
+            failFirst = reject
+          })
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finishSecond = resolve
+          })
+      )
+    const { result } = renderHook(() => useTokensView(guild))
+
+    act(() => result.current.setColourBy("Gradient"))
+    act(() => result.current.setBands({ fullSpendAt: 25, warnBelow: 20 }))
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
+    await act(async () => {
+      failFirst(new Error("offline"))
+    })
+
+    // The second save is still on its way: what it sends stays on screen.
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2))
+    expect(toastError).toHaveBeenCalledTimes(1)
+    expect(result.current.colourBy).toBe("Gradient")
+    expect(result.current.bands).toEqual({
+      fullSpendAt: 25,
+      warnBelow: 20,
+      own: true,
+    })
+
+    const sent = save.mock.calls[1]![0]
+    settings = { ...sent, revision: 5 }
+    await act(async () => {
+      finishSecond(settings)
+    })
+    expect(result.current.colourBy).toBe("Gradient")
+  })
+
   it("clears the viewer's own bands", async () => {
     settings.guildRaidTokens = {
       colourBy: "Thresholds",

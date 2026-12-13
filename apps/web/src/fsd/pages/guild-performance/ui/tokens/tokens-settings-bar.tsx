@@ -98,12 +98,7 @@ export function TokensSettingsBar({
             {t("tokens.setByLeaders")}
           </span>
         ) : ownBands ? (
-          <Button
-            data-testid="tokens-use-guild-bands"
-            onClick={onClearOwnBands}
-            size="sm"
-            variant="ghost"
-          >
+          <Button onClick={onClearOwnBands} size="sm" variant="ghost">
             {t("tokens.useGuildBands")}
           </Button>
         ) : null}

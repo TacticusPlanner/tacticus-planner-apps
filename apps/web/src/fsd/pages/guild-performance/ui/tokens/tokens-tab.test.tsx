@@ -8,7 +8,7 @@ import type {
 } from "@/entities/guild-raid/performance"
 import { ApiError } from "@/shared/api"
 import { setTestAuth } from "@/test/auth"
-import { render, screen, waitFor, within } from "@/test/render"
+import { act, render, screen, waitFor, within } from "@/test/render"
 import { setViewportWidth } from "@/test/viewport"
 
 const api = vi.hoisted(() => ({
@@ -25,14 +25,6 @@ const toasts = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
 
 vi.mock("@workspace/ui/lib/toast", () => ({ toast: toasts }))
 vi.mock("@/shared/tour", () => ({ useTourPageSteps: vi.fn() }))
-vi.mock("react-i18next", () => ({
-  useTranslation: () => ({
-    // The key, then each option's value: "tokens.season|113".
-    t: (key: string, options?: Record<string, unknown>) =>
-      [key, ...Object.values(options ?? {}).map(String)].join("|"),
-    i18n: { language: "en" },
-  }),
-}))
 vi.mock("@/shared/api", async (importOriginal) => {
   const { fakeApiClient } = await import("@/test/fake-api-client")
   return {
@@ -252,6 +244,12 @@ const rowLabels = (table: HTMLElement) =>
     .getAllByTestId("tokens-row")
     .map((row) => within(row).getAllByRole("rowheader")[0]?.textContent)
 
+/** The column veil is an unconditional inset shadow (the row's is under `group-hover/row:`). */
+const veiled = (element: Element | undefined) =>
+  element?.className
+    .split(" ")
+    .some((name) => name.startsWith("shadow-[inset")) ?? false
+
 const cellTexts = (row: HTMLElement) =>
   within(row)
     .getAllByTestId("tokens-cell")
@@ -291,16 +289,16 @@ describe("Tokens table", () => {
       .getAllByRole("columnheader")
       .map((header) => header.textContent)
     expect(headers).toEqual([
-      "tokens.player",
-      "tokens.avg",
-      "tokens.season|113",
-      "tokens.season|114",
-      "tokens.season|115chips.live",
+      "Player",
+      "Avg",
+      "Season 113",
+      "Season 114",
+      "Season 115Live",
     ])
-    expect(within(table).getByText("tokens.outOf|28")).toBeInTheDocument()
+    expect(within(table).getByText("Out of 28 per season")).toBeInTheDocument()
 
     // C, a former player, is left out; the guild row still counts C.
-    expect(rowLabels(table)).toEqual(["Achips.you", "B"])
+    expect(rowLabels(table)).toEqual(["AYou", "B"])
     const [a, b] = within(table).getAllByTestId("tokens-row")
     expect(cellTexts(a!)).toEqual(["26.0", "28", "24", "12"])
     expect(cellTexts(b!)).toEqual(["20.0", "", "20", "0"])
@@ -319,7 +317,9 @@ describe("Tokens table", () => {
     expect(guildCells).toEqual(["23.5", "25.0", "22.0", "6.0"])
 
     const bombs = screen.getByTestId("tokens-bombs")
-    expect(within(bombs).getByText("tokens.bombsNote")).toBeInTheDocument()
+    expect(
+      within(bombs).getByText("Uncoloured: bombs are optional")
+    ).toBeInTheDocument()
     expect(cellTexts(within(bombs).getAllByTestId("tokens-row")[0]!)).toEqual([
       "2.5",
       "3",
@@ -336,11 +336,6 @@ describe("Tokens table", () => {
     const [a, b] = within(table).getAllByTestId("tokens-row")
     await user.hover(within(a!).getAllByTestId("tokens-cell")[1]!)
 
-    // The column veil is an unconditional inset shadow (the row's is under `group-hover/row:`).
-    const veiled = (element: Element | undefined) =>
-      element?.className
-        .split(" ")
-        .some((name) => name.startsWith("shadow-[inset")) ?? false
     expect(veiled(within(b!).getAllByTestId("tokens-cell")[1])).toBe(true)
     expect(veiled(within(b!).getAllByTestId("tokens-cell")[2])).toBe(false)
     expect(veiled(within(table).getByTestId("tokens-sort-0"))).toBe(true)
@@ -359,13 +354,9 @@ describe("Tokens table", () => {
     const labels = within(a)
       .getAllByTestId("tokens-cell")
       .map((cell) => cell.getAttribute("aria-label"))
-    expect(labels[1]).toBe(
-      "tokens.cell|A|tokens.season|113|28|tokens.bandNames.above"
-    )
+    expect(labels[1]).toBe("A, Season 113: 28, full spend")
     // Day 9 of 13: full spend would be 19, so 12 is under the warning.
-    expect(labels[3]).toBe(
-      "tokens.cell|A|tokens.season|115|12|tokens.bandNames.below"
-    )
+    expect(labels[3]).toBe("A, Season 115: 12, under the warning")
   })
 
   it("says how far the live season is in the live cell's tooltip", async () => {
@@ -380,7 +371,11 @@ describe("Tokens table", () => {
     await user.hover(live)
 
     expect(
-      (await screen.findAllByText("tokens.soFarDay|12|9|13|19")).length
+      (
+        await screen.findAllByText(
+          "12 so far · on day 9 of 13 full spend would be 19"
+        )
+      ).length
     ).toBeGreaterThan(0)
   })
 
@@ -392,11 +387,8 @@ describe("Tokens table", () => {
     await user.click(
       within(within(table).getByTestId("tokens-sort-1")).getByRole("button")
     )
-    expect(rowLabels(table)).toEqual(["Achips.you", "B"])
-    expect(rowLabels(screen.getByTestId("tokens-bombs"))).toEqual([
-      "Achips.you",
-      "B",
-    ])
+    expect(rowLabels(table)).toEqual(["AYou", "B"])
+    expect(rowLabels(screen.getByTestId("tokens-bombs"))).toEqual(["AYou", "B"])
     expect(within(table).getByTestId("tokens-sort-1")).toHaveAttribute(
       "aria-sort",
       "descending"
@@ -405,7 +397,87 @@ describe("Tokens table", () => {
     await user.click(
       within(within(table).getByTestId("tokens-sort-1")).getByRole("button")
     )
-    expect(rowLabels(table)).toEqual(["B", "Achips.you"])
+    expect(rowLabels(table)).toEqual(["B", "AYou"])
+  })
+
+  it("sorts both tables by bombs from a Bombs header, and marks only that header", async () => {
+    const user = userEvent.setup({ advanceTimers: () => undefined })
+    // Avg tokens put D before B; avg bombs put B before D.
+    api.tokens.mockResolvedValue({
+      ...worked(),
+      players: [
+        ...worked().players,
+        {
+          player: player("D"),
+          cells: [empty, { tokens: 22, bombs: 0 }, { tokens: 0, bombs: 0 }],
+          averageTokens: 22,
+          averageBombs: 0,
+        },
+      ],
+    })
+    renderAt("/guild/raid/tokens")
+
+    const table = await screen.findByTestId("tokens-table")
+    const bombs = screen.getByTestId("tokens-bombs")
+    await user.click(
+      within(within(bombs).getByTestId("tokens-sort-avg")).getByRole("button")
+    )
+
+    expect(rowLabels(bombs)).toEqual(["AYou", "B", "D"])
+    expect(rowLabels(table)).toEqual(["AYou", "B", "D"])
+    expect(within(bombs).getByTestId("tokens-sort-avg")).toHaveAttribute(
+      "aria-sort",
+      "descending"
+    )
+    expect(within(table).getByTestId("tokens-sort-avg")).not.toHaveAttribute(
+      "aria-sort"
+    )
+
+    await user.click(
+      within(within(table).getByTestId("tokens-sort-avg")).getByRole("button")
+    )
+    expect(rowLabels(table)).toEqual(["AYou", "D", "B"])
+  })
+
+  it("moves the column veil to a header the pointer enters", async () => {
+    const user = userEvent.setup({ advanceTimers: () => undefined })
+    renderAt("/guild/raid/tokens")
+
+    const table = await screen.findByTestId("tokens-table")
+    const a = within(table).getAllByTestId("tokens-row")[0]!
+    await user.hover(within(a).getAllByTestId("tokens-cell")[1]!)
+    await user.hover(within(table).getByTestId("tokens-sort-1"))
+
+    expect(veiled(within(a).getAllByTestId("tokens-cell")[2])).toBe(true)
+    expect(veiled(within(a).getAllByTestId("tokens-cell")[1])).toBe(false)
+
+    await user.hover(
+      within(table).getByRole("columnheader", { name: "Player" })
+    )
+    expect(veiled(within(a).getAllByTestId("tokens-cell")[2])).toBe(false)
+  })
+
+  it("opens the live cell's explanation from the keyboard", async () => {
+    renderAt("/guild/raid/tokens")
+
+    const table = await screen.findByTestId("tokens-table")
+    const cells = within(
+      within(table).getAllByTestId("tokens-row")[0]!
+    ).getAllByTestId("tokens-cell")
+    const live = cells.at(-1)!
+    // Only a cell with an explanation is a tab stop.
+    expect(live).toHaveAttribute("tabindex", "0")
+    expect(cells[1]).not.toHaveAttribute("tabindex")
+
+    act(() => live.focus())
+
+    expect(
+      (
+        await screen.findAllByText(
+          "12 so far · on day 9 of 13 full spend would be 19"
+        )
+      ).length
+    ).toBeGreaterThan(0)
   })
 })
 
@@ -415,7 +487,7 @@ describe("Tokens shell", () => {
 
     expect(
       await screen.findByTestId("gp-seasonless-caption")
-    ).toHaveTextContent("seasonless.caption")
+    ).toHaveTextContent("Tokens covers the last 12 seasons and ignores filters")
     expect(
       within(screen.getByTestId("gp-season")).getByRole("combobox")
     ).toBeDisabled()
@@ -463,6 +535,28 @@ describe("Tokens shell", () => {
   })
 })
 
+describe("Tokens hidden while open", () => {
+  it("offers Retry when reading the settings again fails", async () => {
+    const user = userEvent.setup({ advanceTimers: () => undefined })
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    api.tokens.mockRejectedValue(
+      new ApiError(403, "hidden", { issueCode: "guildRaidPageHidden" })
+    )
+    api.settings
+      .mockResolvedValueOnce(settings())
+      .mockRejectedValue(new ApiError(500, "down"))
+    renderAt("/guild/raid/tokens")
+
+    const retry = await screen.findByRole("button", { name: "Retry" })
+    expect(screen.queryByTestId("tokens-skeleton")).not.toBeInTheDocument()
+
+    api.settings.mockResolvedValue(settings())
+    api.tokens.mockResolvedValue(worked())
+    await user.click(retry)
+    expect(await screen.findByTestId("tokens-table")).toBeInTheDocument()
+  })
+})
+
 describe("Tokens by level and state", () => {
   it("shows a Member their row and the Guild average row", async () => {
     api.guild.mockResolvedValue(guild("OwnAndAggregates"))
@@ -470,7 +564,7 @@ describe("Tokens by level and state", () => {
     renderAt("/guild/raid/tokens")
 
     const table = await screen.findByTestId("tokens-table")
-    expect(rowLabels(table)).toEqual(["Achips.you"])
+    expect(rowLabels(table)).toEqual(["AYou"])
     expect(within(table).getByTestId("tokens-guild-row")).toBeInTheDocument()
   })
 
@@ -482,7 +576,9 @@ describe("Tokens by level and state", () => {
     const table = await screen.findByTestId("tokens-table")
     expect(within(table).queryAllByTestId("tokens-row")).toHaveLength(0)
     expect(within(table).getByTestId("tokens-guild-row")).toBeInTheDocument()
-    expect(screen.getByText("state.unconfirmed")).toBeInTheDocument()
+    expect(
+      screen.getByText(/Waiting for a leader to confirm your account/)
+    ).toBeInTheDocument()
     expect(screen.queryByTestId("tokens-no-row")).not.toBeInTheDocument()
   })
 
@@ -492,7 +588,7 @@ describe("Tokens by level and state", () => {
     renderAt("/guild/raid/tokens")
 
     expect(await screen.findByTestId("tokens-no-row")).toHaveTextContent(
-      "tokens.noRow"
+      "You have no recorded raid hits in these seasons"
     )
   })
 
@@ -501,7 +597,7 @@ describe("Tokens by level and state", () => {
     api.tokens.mockRejectedValueOnce(new ApiError(500, "down"))
     renderAt("/guild/raid/tokens")
 
-    await user.click(await screen.findByRole("button", { name: "state.retry" }))
+    await user.click(await screen.findByRole("button", { name: "Retry" }))
     expect(await screen.findByTestId("tokens-table")).toBeInTheDocument()
   })
 
@@ -521,7 +617,7 @@ describe("Tokens by level and state", () => {
         .length
     expect(reads()).toBe(1)
 
-    await user.click(screen.getByRole("button", { name: "toolbar.refresh" }))
+    await user.click(screen.getByRole("button", { name: "Refresh raid data" }))
 
     await waitFor(() => expect(reads()).toBe(2))
   })
@@ -546,9 +642,7 @@ describe("Tokens personal view", () => {
     renderAt("/guild/raid/tokens")
 
     const full = await screen.findByTestId("tokens-fullSpendAt")
-    await user.click(
-      within(full).getByRole("button", { name: "tokens.increase" })
-    )
+    await user.click(within(full).getByRole("button", { name: "Raise" }))
 
     await waitFor(() => expect(api.saveUserSettings).toHaveBeenCalled())
     expect(api.saveUserSettings.mock.calls[0]?.[0]).toMatchObject({
@@ -560,11 +654,9 @@ describe("Tokens personal view", () => {
       },
     })
     expect(
-      await screen.findByTestId("tokens-use-guild-bands")
+      await screen.findByRole("button", { name: "Use the guild's bands" })
     ).toBeInTheDocument()
-    expect(screen.getByTestId("tokens-legend")).toHaveTextContent(
-      "tokens.legend.above|27"
-    )
+    expect(screen.getByTestId("tokens-legend")).toHaveTextContent("27+")
   })
 
   it("shows the guild's bands, disabled, when personal bands are off", async () => {
@@ -581,7 +673,7 @@ describe("Tokens personal view", () => {
     const input = within(full).getByTestId("number-stepper-input")
     expect(input).toBeDisabled()
     expect(input).toHaveValue(26)
-    expect(screen.getByTestId("tokens-set-by-leaders")).toBeInTheDocument()
+    expect(screen.getByText("Set by your guild's leaders")).toBeInTheDocument()
   })
 
   it("saves Colour by", async () => {
@@ -589,7 +681,7 @@ describe("Tokens personal view", () => {
     renderAt("/guild/raid/tokens")
 
     await screen.findByTestId("tokens-table")
-    await user.click(screen.getByRole("radio", { name: "tokens.gradient" }))
+    await user.click(screen.getByRole("radio", { name: "Gradient" }))
 
     await waitFor(() =>
       expect(api.saveUserSettings.mock.calls[0]?.[0]).toMatchObject({
@@ -597,7 +689,7 @@ describe("Tokens personal view", () => {
       })
     )
     expect(screen.getByTestId("tokens-legend")).toHaveTextContent(
-      "tokens.legend.ramp"
+      "Season low → high"
     )
   })
 })
@@ -611,7 +703,8 @@ describe("Tokens on mobile", () => {
     const many = Array.from({ length: 10 }, (_, index) => ({
       ...rowA,
       player: player(`P${String(index).padStart(2, "0")}`),
-      averageTokens: 20 + index,
+      // 20, 27, 24, 21, 28, 25, 22, 29, 26, 23: lowest, highest and name orders all differ.
+      averageTokens: 20 + ((index * 7) % 10),
     }))
     api.tokens.mockResolvedValue({ ...worked(), players: many })
     renderAt("/guild/raid/tokens")
@@ -623,12 +716,42 @@ describe("Tokens on mobile", () => {
     expect(shown[0]).toHaveTextContent("P00")
     expect(within(cards).getByTestId("tokens-guild-card")).toBeInTheDocument()
     // The live season's latest reads "so far".
-    expect(shown[0]).toHaveTextContent("tokens.latest|tokens.soFar|12")
+    expect(shown[0]).toHaveTextContent("latest 12 so far")
+    expect(shown[1]).toHaveTextContent("P03")
 
-    await user.click(screen.getByTestId("tokens-show-all"))
-    expect(within(cards).getAllByTestId("tokens-card")).toHaveLength(10)
-    expect(screen.getByTestId("tokens-show-all")).toHaveTextContent(
-      "tokens.showFirst|8"
+    await user.click(
+      screen.getByRole("button", { name: "Show all 10 players" })
     )
+    expect(within(cards).getAllByTestId("tokens-card")).toHaveLength(10)
+
+    await user.click(screen.getByRole("button", { name: "Show the first 8" }))
+    expect(within(cards).getAllByTestId("tokens-card")).toHaveLength(8)
+  })
+
+  it("sorts the cards highest average first, or by name", async () => {
+    const user = userEvent.setup({ advanceTimers: () => undefined })
+    const many = Array.from({ length: 4 }, (_, index) => ({
+      ...rowA,
+      player: player(`P${String(index)}`),
+      averageTokens: [22, 20, 23, 21][index]!,
+    }))
+    api.tokens.mockResolvedValue({ ...worked(), players: many })
+    renderAt("/guild/raid/tokens")
+    const cards = await screen.findByTestId("tokens-cards")
+    const names = () =>
+      within(cards)
+        .getAllByTestId("tokens-card")
+        .map((card) => within(card).getByText(/^P\d$/).textContent)
+    expect(names()).toEqual(["P1", "P3", "P0", "P2"])
+
+    await user.click(screen.getByRole("combobox", { name: "Sort" }))
+    await user.click(
+      await screen.findByRole("option", { name: "Highest average first" })
+    )
+    expect(names()).toEqual(["P2", "P0", "P3", "P1"])
+
+    await user.click(screen.getByRole("combobox", { name: "Sort" }))
+    await user.click(await screen.findByRole("option", { name: "Name" }))
+    expect(names()).toEqual(["P0", "P1", "P2", "P3"])
   })
 })

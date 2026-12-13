@@ -680,7 +680,8 @@
     "latest": "última {{value}}",
     "average": "media {{value}}",
     "averageBombs": "media {{value}} bombas",
-    "sparkLabel": "Últimas {{count}} temporadas: {{values}}",
+    "sparkLabel_one": "Última temporada: {{values}}",
+    "sparkLabel_other": "Últimas {{count}} temporadas: {{values}}",
     "empty": "ninguno",
     "saveFailed": "No se pudo guardar tu vista de fichas"
   }

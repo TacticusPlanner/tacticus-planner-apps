@@ -148,6 +148,19 @@ describe("useGuildTutorial", () => {
     )
   })
 
+  it("leaves the Tokens card's steps out while the card is loading or failed", () => {
+    renderHook(() => useGuildTutorial("settingsTokens"))
+    const steps = lastSteps()
+
+    onPage("guild-summary", "guild-toolbar")
+    for (const form of [steps.desktop, steps.mobile]) {
+      expect(shown(form)).toEqual([
+        '[data-testid="guild-summary"]',
+        '[data-testid="guild-toolbar"]',
+      ])
+    }
+  })
+
   it("skips the Players and Raid defaults steps for a caller who cannot manage members", () => {
     renderHook(() => useGuildTutorial("settingsGeneral"))
     const general = lastSteps()

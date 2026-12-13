@@ -1427,7 +1427,7 @@
       },
       "personal": {
         "title": "Autoriser chacun à choisir ses seuils",
-        "hint": "Chaque joueur peut colorer la page Jetons selon ses propres seuils. Désactivé, tout le monde utilise ceux-ci."
+        "hint": "Chaque joueur peut colorer la page Jetons selon ses propres seuils. Si c'est désactivé, tout le monde utilise ces seuils."
       },
       "decrease": "Baisser",
       "increase": "Augmenter"

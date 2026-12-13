@@ -1427,7 +1427,7 @@
       },
       "personal": {
         "title": "Eigene Bereiche erlauben",
-        "hint": "Jeder Spieler kann die Tokens-Seite nach eigenen Bereichen färben. Aus, gelten für alle diese."
+        "hint": "Jeder Spieler kann die Tokens-Seite nach eigenen Bereichen färben. Ist dies ausgeschaltet, gelten diese Bereiche für alle."
       },
       "decrease": "Senken",
       "increase": "Erhöhen"

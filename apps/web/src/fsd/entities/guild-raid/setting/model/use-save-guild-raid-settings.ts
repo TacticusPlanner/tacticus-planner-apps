@@ -20,8 +20,16 @@ type Pending = { next: GuildRaidSettings; run: number }
  * cached settings; the saves go out one after another through one mutation scope, each on the revision
  * the previous one returned, so a quick run of changes never conflicts with itself. A failure puts the
  * last stored settings back and drops the changes queued behind it; a 409 shows the stored settings.
+ * `onStored` hears each stored result with the settings stored before it.
  */
-export function useSaveGuildRaidSettings() {
+export function useSaveGuildRaidSettings({
+  onStored,
+}: {
+  onStored?: (
+    stored: GuildRaidSettings,
+    before: GuildRaidSettings | null
+  ) => void
+} = {}) {
   const queryClient = useQueryClient()
   const key = guildRaidSettingsKeys.settings()
   const [state, setState] = useState<GuildRaidSettingsSaveState>("idle")
@@ -46,7 +54,10 @@ export function useSaveGuildRaidSettings() {
       })
     },
     onSuccess: (result) => {
-      if (result) stored.current = result
+      if (!result) return
+      const before = stored.current
+      stored.current = result
+      onStored?.(result, before)
     },
     onError: (error) => {
       run.current += 1

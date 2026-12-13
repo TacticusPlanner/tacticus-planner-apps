@@ -1427,7 +1427,7 @@
       },
       "personal": {
         "title": "Permitir que cada uno cambie sus rangos",
-        "hint": "Cada jugador puede colorear la página Fichas con sus propios rangos. Desactivado, todos usan estos."
+        "hint": "Cada jugador puede colorear la página Fichas con sus propios rangos. Si está desactivado, todos usan estos rangos."
       },
       "decrease": "Bajar",
       "increase": "Subir"

@@ -41,6 +41,7 @@ describe("firstPageFor", () => {
     expect(firstPageFor(defaults, "Leader")).toBe("yourOverview")
     expect(isBuiltPage("readiness")).toBe(false)
     expect(isBuiltPage("tokens")).toBe(true)
+    expect(isBuiltPage("performance")).toBe(true)
   })
 
   it("opens Tokens for an Officer when the Leaders setting is Tokens", () => {

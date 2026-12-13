@@ -1386,7 +1386,7 @@ describe("Performance", () => {
 })
 
 describe("Your overview", () => {
-  it("reads the day of a live season and the dates of a final one in the season line", async () => {
+  it("reads the day of a live season in the season line", async () => {
     const day = 24 * 60 * 60 * 1000
     const startsAt = new Date(Date.now() - 8.5 * day).toISOString()
     const endsAt = new Date(Date.parse(startsAt) + 13 * day).toISOString()

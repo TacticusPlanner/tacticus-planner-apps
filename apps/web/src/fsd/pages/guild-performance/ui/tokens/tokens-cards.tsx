@@ -11,7 +11,7 @@ import {
 import { cn } from "@workspace/ui/lib/utils"
 
 import { fmtDecimal, StatusChip } from "@/entities/guild-raid/performance"
-import { ToolbarField } from "@/shared/ui"
+import { ToolbarField, TruncatedText } from "@/shared/ui"
 
 import type {
   TokensCellView,
@@ -31,8 +31,8 @@ const SPARK_SEASONS = 6
 type MobileSort = "lowestAvg" | "highestAvg" | "name"
 
 const SORTS: Record<MobileSort, TokensSort> = {
-  lowestAvg: { by: "avg", direction: "asc" },
-  highestAvg: { by: "avg", direction: "desc" },
+  lowestAvg: { by: "avg", direction: "asc", metric: "tokens" },
+  highestAvg: { by: "avg", direction: "desc", metric: "tokens" },
   name: { by: "label" },
 }
 
@@ -93,7 +93,6 @@ export function TokensCards({
       {rows.length > FIRST_CARDS ? (
         <Button
           className="self-start"
-          data-testid="tokens-show-all"
           onClick={() => setShowAll((all) => !all)}
           size="sm"
           variant="outline"
@@ -138,9 +137,11 @@ function PlayerCard({
       data-testid="tokens-card"
     >
       <header className="flex min-w-0 items-center gap-1.5 text-sm">
-        <span className={cn("truncate", row.player.isCaller && "font-medium")}>
+        <TruncatedText
+          className={cn("min-w-0", row.player.isCaller && "font-medium")}
+        >
           {row.player.label ?? ""}
-        </span>
+        </TruncatedText>
         {row.player.isCaller ? <StatusChip kind="you" /> : null}
       </header>
       <div className="flex items-end gap-3">

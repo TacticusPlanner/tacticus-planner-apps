@@ -11,6 +11,13 @@ const BAND_TINT: Record<Band, string> = {
   below: "bg-band-below/20",
 }
 
+/** The same tints as colours, for a cell that keeps an opaque ground under its tint. */
+const BAND_TINT_COLOUR: Record<Band, string> = {
+  above: "color-mix(in oklch, var(--band-above) 20%, transparent)",
+  around: "color-mix(in oklch, var(--band-around) 25%, transparent)",
+  below: "color-mix(in oklch, var(--band-below) 20%, transparent)",
+}
+
 /** A band's bar fill (the mobile spark-bars), solid. */
 export const BAND_FILL: Record<Band, string> = {
   above: "bg-band-above",
@@ -37,20 +44,30 @@ export const ROW_HOVER_CLASS =
 const rampColour = (at: number) =>
   `color-mix(in oklch, var(--band-above) ${Math.round(at * 100)}%, var(--band-below))`
 
-/** The class and style of a cell with `tone`; an empty cell is hatched. */
+/**
+ * The class and style of a cell with `tone`; an empty cell is hatched. `opaque` keeps the cell's own background
+ * colour (a sticky cell's `bg-card`) under the tint, so the seasons scrolling beneath never show through.
+ */
 export function toneOf(
   tone: TokensTone,
-  empty: boolean
+  empty: boolean,
+  opaque = false
 ): { className: string; style?: CSSProperties } {
   if (empty) return { className: HATCH_CLASS }
   if (tone === null) return { className: "" }
-  if (tone.kind === "band") return { className: BAND_TINT[tone.band] }
-  return {
-    className: "",
-    style: {
-      backgroundColor: `color-mix(in oklch, ${rampColour(tone.at)} 22%, transparent)`,
-    },
+  const tint =
+    tone.kind === "band"
+      ? BAND_TINT_COLOUR[tone.band]
+      : `color-mix(in oklch, ${rampColour(tone.at)} 22%, transparent)`
+  if (opaque) {
+    return {
+      className: "",
+      style: { backgroundImage: `linear-gradient(${tint}, ${tint})` },
+    }
   }
+  return tone.kind === "band"
+    ? { className: BAND_TINT[tone.band] }
+    : { className: "", style: { backgroundColor: tint } }
 }
 
 /** The solid fill of a spark-bar with `tone`. */

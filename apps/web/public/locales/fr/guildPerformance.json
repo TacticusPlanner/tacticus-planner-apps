@@ -680,7 +680,8 @@
     "latest": "dernière {{value}}",
     "average": "moy. {{value}}",
     "averageBombs": "moy. {{value}} bombes",
-    "sparkLabel": "{{count}} dernières saisons : {{values}}",
+    "sparkLabel_one": "Dernière saison : {{values}}",
+    "sparkLabel_other": "{{count}} dernières saisons : {{values}}",
     "empty": "aucun",
     "saveFailed": "Impossible d'enregistrer votre affichage des jetons"
   }

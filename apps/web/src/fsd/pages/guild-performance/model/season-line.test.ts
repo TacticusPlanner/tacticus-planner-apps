@@ -25,10 +25,23 @@ describe("seasonLine", () => {
       Date.parse("2026-12-10T18:00:00Z"),
       "en-US"
     )
-    expect(line.kind).toBe("dates")
-    expect(line.kind === "dates" && line.range.replaceAll(/\s/g, " ")).toBe(
-      "Nov 18 – Dec 1"
+    expect(line).toEqual({ kind: "dates", range: "Nov 18 – Dec 1" })
+  })
+
+  it("gives the years when the season is outside the current year", () => {
+    const line = seasonLine(
+      {
+        final: true,
+        startsAt: "2025-11-19T10:00:00Z",
+        endsAt: "2025-12-02T10:00:00Z",
+      },
+      Date.parse("2026-12-10T18:00:00Z"),
+      "en-US"
     )
+    expect(line).toEqual({
+      kind: "dates",
+      range: "Nov 19, 2025 – Dec 2, 2025",
+    })
   })
 
   it("gives the dates once a live season's end has passed", () => {

@@ -108,6 +108,9 @@ export function TokensTable({
                   "sticky left-0 z-20 bg-card px-2 py-1.5 text-left font-medium",
                   LABEL_WIDTH
                 )}
+                onMouseEnter={() => {
+                  setHoverCol(null)
+                }}
                 scope="col"
               >
                 {t("tokens.player")}
@@ -119,7 +122,11 @@ export function TokensTable({
                   hoverCol === "avg" && COLUMN_HOVER_CLASS
                 )}
                 column="avg"
+                kind={kind}
                 label={t("tokens.avg")}
+                onMouseEnter={() => {
+                  setHoverCol("avg")
+                }}
                 onSort={onSort}
                 sort={sort}
                 tooltip={t("tokens.avgTooltip")}
@@ -132,7 +139,11 @@ export function TokensTable({
                   )}
                   column={index}
                   key={column.season}
+                  kind={kind}
                   label={seasonLabel(column)}
+                  onMouseEnter={() => {
+                    setHoverCol(index)
+                  }}
                   onSort={onSort}
                   sort={sort}
                 >
@@ -176,22 +187,28 @@ export function TokensTable({
 
 function SortHeader({
   column,
+  kind,
   label,
   sort,
   onSort,
+  onMouseEnter,
   tooltip,
   className,
   children,
 }: {
   column: "avg" | number
+  /** The table it heads: the shared sort shows on the header pressed, not on the same column of the other table. */
+  kind: TokensKind
   label: string
   sort: TokensSort
   onSort: (column: "avg" | number) => void
+  onMouseEnter: () => void
   tooltip?: string
   className?: string
   children?: ReactNode
 }) {
-  const active = sort.by === column ? sort.direction : null
+  const active =
+    sort.by === column && sort.metric === kind ? sort.direction : null
   const button = (
     <Pressable
       className="inline-flex items-center gap-1 font-medium whitespace-nowrap hover:text-foreground"
@@ -200,9 +217,9 @@ function SortHeader({
     >
       {label}
       {active === "desc" ? (
-        <ArrowDown aria-hidden className="size-icon-xs" />
+        <ArrowDown aria-hidden className="size-icon-sm" />
       ) : active === "asc" ? (
-        <ArrowUp aria-hidden className="size-icon-xs" />
+        <ArrowUp aria-hidden className="size-icon-sm" />
       ) : null}
     </Pressable>
   )
@@ -217,6 +234,7 @@ function SortHeader({
       }
       className={cn("px-2 py-1.5 text-right", className)}
       data-testid={`tokens-sort-${column}`}
+      onMouseEnter={onMouseEnter}
       scope="col"
     >
       <span className="inline-flex flex-col items-end gap-0.5">
@@ -407,7 +425,8 @@ function ValueCell({
   onMouseEnter?: () => void
   avg?: boolean
 }) {
-  const tone = toneOf(cell.tone, cell.value === null)
+  // The Avg cell is sticky: its tint sits on its card ground.
+  const tone = toneOf(cell.tone, cell.value === null, avg)
   const text =
     cell.value === null ? "" : fmtDecimal(cell.value, avg ? 1 : 0, locale)
   const content = (
@@ -420,13 +439,16 @@ function ValueCell({
       aria-label={label}
       className={cn(
         "min-w-14 border-t px-2 py-1.5 text-right",
-        tooltip && "cursor-default",
+        tooltip &&
+          "cursor-default focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset",
         className,
         tone.className
       )}
       data-testid="tokens-cell"
       onMouseEnter={onMouseEnter}
       style={tone.style}
+      // A tab stop when it explains itself, so the tooltip opens from the keyboard too.
+      tabIndex={tooltip ? 0 : undefined}
     >
       {content}
     </td>

@@ -7,13 +7,6 @@ const { api } = vi.hoisted(() => ({
   api: { settings: vi.fn(), save: vi.fn(), tokens: vi.fn() },
 }))
 
-vi.mock("react-i18next", () => ({
-  useTranslation: () => ({
-    t: (key: string, options?: Record<string, unknown>) =>
-      options ? `${key} ${JSON.stringify(options)}` : key,
-    i18n: { language: "en" },
-  }),
-}))
 vi.mock("@/shared/api", async (importOriginal) => {
   const { fakeApiClient } = await import("@/test/fake-api-client")
   return {
@@ -27,6 +20,8 @@ vi.mock("@/shared/api", async (importOriginal) => {
     }),
   }
 })
+
+import { ApiError } from "@/shared/api"
 
 import { GuildRaidTokensCard } from "./guild-raid-tokens-card"
 
@@ -93,16 +88,12 @@ describe("GuildRaidTokensCard", () => {
     render(<GuildRaidTokensCard />)
 
     await user.click(
-      await screen.findByRole("radio", {
-        name: "guild.tokensSettings.perSeason.fromLength",
-      })
+      await screen.findByRole("radio", { name: "From season length" })
     )
 
     expect(
-      await screen.findByTestId("guild-raid-tokens-result")
-    ).toHaveTextContent(
-      'guild.tokensSettings.perSeason.result {"tokens":28,"days":14}'
-    )
+      await screen.findByText("= 28 per season (14 days of tokens)")
+    ).toBeInTheDocument()
     await waitFor(() =>
       expect(lastSaved()).toEqual({ ...defaults, mode: "PerDay" })
     )
@@ -118,22 +109,14 @@ describe("GuildRaidTokensCard", () => {
     render(<GuildRaidTokensCard />)
 
     const perDay = await screen.findByTestId("guild-raid-tokens-per-day")
-    await user.click(
-      within(perDay).getByRole("button", {
-        name: "guild.tokensSettings.increase",
-      })
-    )
+    await user.click(within(perDay).getByRole("button", { name: "Raise" }))
 
     expect(
-      await screen.findByTestId("guild-raid-tokens-result")
-    ).toHaveTextContent(
-      'guild.tokensSettings.perSeason.result {"tokens":42,"days":14}'
-    )
-    const full = within(screen.getByTestId("guild-raid-tokens-full-spend"))
-    expect(full.getByTestId("number-stepper-input")).toHaveAttribute(
-      "max",
-      "42"
-    )
+      await screen.findByText("= 42 per season (14 days of tokens)")
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("spinbutton", { name: "Full spend at" })
+    ).toHaveAttribute("max", "42")
     await waitFor(() =>
       expect(lastSaved()).toMatchObject({ mode: "PerDay", perDay: 3 })
     )
@@ -143,8 +126,9 @@ describe("GuildRaidTokensCard", () => {
     const user = userEvent.setup()
     render(<GuildRaidTokensCard />)
 
-    const fixed = within(await screen.findByTestId("guild-raid-tokens-fixed"))
-    const input = fixed.getByTestId("number-stepper-input")
+    const input = await screen.findByRole("spinbutton", {
+      name: "Tokens per season",
+    })
     await user.clear(input)
     await user.type(input, "20{Enter}")
 
@@ -158,6 +142,24 @@ describe("GuildRaidTokensCard", () => {
     )
   })
 
+  it("reads Tokens again once a new count is stored, and not for a band", async () => {
+    const user = userEvent.setup()
+    render(<GuildRaidTokensCard />)
+    const input = await screen.findByRole("spinbutton", {
+      name: "Tokens per season",
+    })
+    await waitFor(() => expect(api.tokens).toHaveBeenCalledTimes(1))
+
+    const warn = within(screen.getByTestId("guild-raid-tokens-warn-below"))
+    await user.click(warn.getByRole("button", { name: "Lower" }))
+    await waitFor(() => expect(api.save).toHaveBeenCalledTimes(1))
+    expect(api.tokens).toHaveBeenCalledTimes(1)
+
+    await user.clear(input)
+    await user.type(input, "30{Enter}")
+    await waitFor(() => expect(api.tokens).toHaveBeenCalledTimes(2))
+  })
+
   it("counts 14 days of tokens when the catalog can't place the season", async () => {
     const user = userEvent.setup()
     api.tokens.mockResolvedValue(tokensRead(null))
@@ -165,15 +167,78 @@ describe("GuildRaidTokensCard", () => {
     render(<GuildRaidTokensCard />)
 
     expect(
-      await screen.findByTestId("guild-raid-tokens-result")
-    ).toHaveTextContent('{"tokens":28,"days":14}')
+      await screen.findByText("= 28 per season (14 days of tokens)")
+    ).toBeInTheDocument()
     await user.click(
       screen.getByRole("switch", {
-        name: "guild.tokensSettings.personal.title",
+        name: "Let people change bands for themselves",
       })
     )
     await waitFor(() =>
       expect(lastSaved()).toMatchObject({ allowPersonalBands: false })
+    )
+  })
+
+  it("offers a retry when the settings don't load", async () => {
+    const user = userEvent.setup()
+    api.settings.mockRejectedValue(new ApiError(500, "down"))
+    render(<GuildRaidTokensCard />)
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Couldn't load the tokens settings"
+    )
+    api.settings.mockResolvedValue(stored())
+    await user.click(screen.getByRole("button", { name: "Retry" }))
+
+    expect(
+      await screen.findByRole("spinbutton", { name: "Tokens per season" })
+    ).toHaveValue(28)
+  })
+
+  it("puts the stored value back when a save fails", async () => {
+    const user = userEvent.setup()
+    api.save.mockRejectedValue(new ApiError(500, "down"))
+    render(<GuildRaidTokensCard />)
+
+    await user.click(
+      await screen.findByRole("switch", {
+        name: "Let people change bands for themselves",
+      })
+    )
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Couldn't save the change"
+    )
+    await waitFor(() =>
+      expect(
+        screen.getByRole("switch", {
+          name: "Let people change bands for themselves",
+        })
+      ).toBeChecked()
+    )
+  })
+
+  it("shows another leader's values after a conflict", async () => {
+    const user = userEvent.setup()
+    api.save.mockRejectedValue(
+      new ApiError(409, "conflict", { issueCode: "concurrency" })
+    )
+    render(<GuildRaidTokensCard />)
+    const input = await screen.findByRole("spinbutton", {
+      name: "Tokens per season",
+    })
+    api.settings.mockResolvedValue(stored({ perSeason: 40 }))
+
+    await user.clear(input)
+    await user.type(input, "30{Enter}")
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Another leader changed these settings. Their values are shown now."
+    )
+    await waitFor(() =>
+      expect(
+        screen.getByRole("spinbutton", { name: "Tokens per season" })
+      ).toHaveValue(40)
     )
   })
 })

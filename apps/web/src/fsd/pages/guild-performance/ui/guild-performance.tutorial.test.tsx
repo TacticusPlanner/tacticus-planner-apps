@@ -125,5 +125,12 @@ describe("useGuildPerformanceTutorial", () => {
       "tokens-settings",
       "tokens-cards",
     ])
+    // Tokens' own targets are missing while it loads, or without a season: every one of their steps is optional.
+    for (const form of [steps.desktop, steps.mobile]) {
+      const tokensSteps = (
+        form as { target: unknown; data?: { optional?: boolean } }[]
+      ).slice(shell.length)
+      expect(tokensSteps.every((step) => step.data?.optional)).toBe(true)
+    }
   })
 })

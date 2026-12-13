@@ -56,7 +56,7 @@ const sources = {
 
 // Placeholder-only formats, and words that read the same in a translation: Boss and Prime (game
 // words), Live (de), Team and Tokens (de), Place and Page (fr), PI (the page's own term), Total and
-// Max % (es, fr), Boss / prime (fr), Name (de).
+// Max % (es, fr), Boss / prime (fr).
 const SAME_AS_ENGLISH = new Set([
   "chips.live",
   "damage.col.comp",
@@ -101,8 +101,12 @@ const SAME_AS_ENGLISH = new Set([
   "tokens.cell",
   "tokens.legend.above",
   "tokens.legend.around",
-  "tokens.sort.name",
 ])
+
+// Words that read the same in one language only: Name (de).
+const SAME_AS_ENGLISH_IN: Partial<Record<string, ReadonlySet<string>>> = {
+  de: new Set(["tokens.sort.name"]),
+}
 
 describe.each(Object.entries(sources))(
   "Guild Performance translations: %s",
@@ -128,11 +132,12 @@ describe.each(Object.entries(sources))(
 
     it.each(Object.entries(source.translated))(
       "actually translates %s",
-      (_locale, resource) => {
+      (locale, resource) => {
         const copied = leaves(resource)
           .filter(([key, text]) => english.get(key) === text)
           .map(([key]) => key)
           .filter((key) => !SAME_AS_ENGLISH.has(key))
+          .filter((key) => !SAME_AS_ENGLISH_IN[locale]?.has(key))
         expect(copied).toEqual([])
       }
     )

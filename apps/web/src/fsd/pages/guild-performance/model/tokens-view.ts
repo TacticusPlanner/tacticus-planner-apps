@@ -135,8 +135,13 @@ export type TokensLegendEntry =
   | { kind: "hatch" }
 
 /** The tables' sort: by label, or by a column (a season's index or the average), highest or lowest first. */
+/** Tokens or bombs: which of a row's values a column shows and a sort compares. */
+export type TokensMetric = "tokens" | "bombs"
+
+/** By label, or by a column's `metric` (the table whose header was pressed). */
 export type TokensSort =
-  { by: "label" } | { by: "avg" | number; direction: "desc" | "asc" }
+  | { by: "label" }
+  | { by: "avg" | number; direction: "desc" | "asc"; metric: TokensMetric }
 
 export type TokensView = {
   columns: TokensColumn[]
@@ -321,8 +326,8 @@ export function sortTokensRows(
   if (sort.by === "label") return rows.toSorted(byLabel)
   const valueOf = (row: TokensRowView) =>
     sort.by === "avg"
-      ? row.avgTokens.value
-      : (row.tokens[sort.by]?.value ?? null)
+      ? (sort.metric === "tokens" ? row.avgTokens : row.avgBombs).value
+      : (row[sort.metric][sort.by]?.value ?? null)
   const sign = sort.direction === "desc" ? -1 : 1
   return rows.toSorted((a, b) => {
     const left = valueOf(a)
@@ -337,9 +342,12 @@ export function sortTokensRows(
 /** The next sort after pressing a column's header: highest first, then lowest first. */
 export function nextTokensSort(
   sort: TokensSort,
-  column: "avg" | number
+  column: "avg" | number,
+  metric: TokensMetric
 ): TokensSort {
-  return sort.by === column && sort.direction === "desc"
-    ? { by: column, direction: "asc" }
-    : { by: column, direction: "desc" }
+  return sort.by === column &&
+    sort.metric === metric &&
+    sort.direction === "desc"
+    ? { by: column, direction: "asc", metric }
+    : { by: column, direction: "desc", metric }
 }

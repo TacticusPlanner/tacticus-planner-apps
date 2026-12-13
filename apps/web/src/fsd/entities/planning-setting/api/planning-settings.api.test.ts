@@ -25,10 +25,16 @@ describe("planning settings API", () => {
   beforeEach(() => vi.restoreAllMocks())
 
   it("reads the settings", async () => {
-    const settings = { dailyEnergy: 378, xpBookRarity: "Epic", revision: 2 }
+    const settings = {
+      dailyEnergy: 378,
+      xpBookRarity: "Epic",
+      revision: 2,
+      guildRaidTokens: { colourBy: "Gradient", fullSpendAt: 25, warnBelow: 20 },
+    }
     const fetch = respond(settings)
 
-    expect(await getPlanningSettings()).toMatchObject(settings)
+    // A saved Tokens view is read as it is, not replaced by the default.
+    expect(await getPlanningSettings()).toEqual(settings)
     expect((await lastRequest(fetch)).url).toBe(
       "https://api.example/api/v1/settings"
     )

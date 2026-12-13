@@ -680,7 +680,8 @@
     "latest": "latest {{value}}",
     "average": "avg {{value}}",
     "averageBombs": "avg {{value}} bombs",
-    "sparkLabel": "Last {{count}} seasons: {{values}}",
+    "sparkLabel_one": "Last season: {{values}}",
+    "sparkLabel_other": "Last {{count}} seasons: {{values}}",
     "empty": "none",
     "saveFailed": "Couldn't save your Tokens view"
   }

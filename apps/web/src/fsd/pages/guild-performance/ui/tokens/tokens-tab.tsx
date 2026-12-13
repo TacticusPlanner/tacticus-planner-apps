@@ -41,9 +41,8 @@ export function TokensTab() {
   const isMobile = useIsMobile()
   const now = useNow(60_000)
   const guild = useQuery(guildQueries.current()).data
-  const guildTokens =
-    useQuery(guildRaidSettingsQueries.settings()).data?.tokens ??
-    DEFAULT_GUILD_TOKENS
+  const settingsQuery = useQuery(guildRaidSettingsQueries.settings())
+  const guildTokens = settingsQuery.data?.tokens ?? DEFAULT_GUILD_TOKENS
   const personal = useTokensView(guildTokens)
   const [sort, setSort] = useState<TokensSort>({ by: "label" })
   const query = useQuery(guildRaidPerformanceQueries.tokens())
@@ -58,7 +57,22 @@ export function TokensTab() {
     }
   }, [hidden, queryClient])
 
-  if (query.isPending || hidden) return <TokensSkeleton mobile={isMobile} />
+  // The settings read again failed: nothing will send the caller on, so offer a retry.
+  const stuck = hidden && settingsQuery.isError && !settingsQuery.isFetching
+  if (query.isPending || (hidden && !stuck)) {
+    return <TokensSkeleton mobile={isMobile} />
+  }
+  if (stuck) {
+    return (
+      <LoadFailure
+        retry={() => {
+          void settingsQuery.refetch()
+          void query.refetch()
+        }}
+        season={null}
+      />
+    )
+  }
   if (query.isError) {
     return <LoadFailure retry={() => void query.refetch()} season={null} />
   }
@@ -106,7 +120,7 @@ export function TokensTab() {
               key={kind}
               kind={kind}
               locale={locale}
-              onSort={(column) => setSort(nextTokensSort(sort, column))}
+              onSort={(column) => setSort(nextTokensSort(sort, column, kind))}
               rows={rows}
               sort={sort}
               view={view}

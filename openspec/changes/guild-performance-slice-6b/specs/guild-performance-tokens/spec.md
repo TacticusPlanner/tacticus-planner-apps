@@ -24,7 +24,7 @@ Sorting:
 
 - Rows SHALL sort by label by default.
 - Pressing a season or Avg header SHALL sort by that column, highest first, and pressing it again lowest first. Empty cells always go last.
-- The two tables share one sort.
+- The two tables share one sort, by the values of the table whose header was pressed: a Bombs header sorts by bombs. Only that header shows the sort.
 
 Below `WholeGuild`, the caller's row (when the read returns one) SHALL be followed by a "Guild average" row from `guild`, styled as a summary row with one decimal. At Whole guild, the "Guild average" row SHALL close the table.
 
@@ -38,8 +38,14 @@ Below `WholeGuild`, the caller's row (when the read returns one) SHALL be follow
 
 #### Scenario: Sort by a season
 
-- **WHEN** the Leader presses the "Season 114" header
-- **THEN** the rows read A (24), B (20), then C (hatched), in both tables
+- **WHEN** the Leader presses the Tokens table's "Season 114" header
+- **THEN** the rows read A (24), then B (20), in both tables
+
+#### Scenario: Sort by a Bombs column
+
+- **GIVEN** A averages 26 tokens and 2.5 bombs, B 20 and 1.0, and a current member D 22 and 0.0
+- **WHEN** the Leader presses the Bombs table's "Avg" header
+- **THEN** the rows read A, B, then D, in both tables, and only the Bombs table's "Avg" header shows the sort
 
 ### Requirement: Tokens cells are coloured by band
 

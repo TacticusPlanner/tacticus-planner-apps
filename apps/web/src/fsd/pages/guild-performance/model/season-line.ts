@@ -1,4 +1,4 @@
-import { dateTimeFormat } from "@/shared/lib"
+import { formatDateRange } from "@/shared/lib"
 
 import { seasonDay } from "./tokens-view"
 
@@ -9,12 +9,13 @@ export type SeasonLine =
 
 /**
  * Your overview's season line (spec: guild-performance-your-overview): the day of a live season, the short date
- * range of a final one, or the season alone when its dates are unknown.
+ * range of a final one (the shared format: the years when either end is outside this year), or the season alone
+ * when its dates are unknown.
  */
 export function seasonLine(
   season: { final: boolean; startsAt: string | null; endsAt: string | null },
   now: number,
-  locale: string | undefined
+  locale: string
 ): SeasonLine {
   if (season.startsAt === null || season.endsAt === null) {
     return { kind: "plain" }
@@ -28,11 +29,5 @@ export function seasonLine(
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
     return { kind: "plain" }
   }
-  return {
-    kind: "dates",
-    range: dateTimeFormat(locale, {
-      month: "short",
-      day: "numeric",
-    }).formatRange(start, end),
-  }
+  return { kind: "dates", range: formatDateRange(start, end, locale, now) }
 }
