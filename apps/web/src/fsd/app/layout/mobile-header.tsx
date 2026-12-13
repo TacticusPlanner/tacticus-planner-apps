@@ -35,7 +35,9 @@ const HEADER_ICON_CLASS = "size-10 rounded-full"
  * The phone header. Home: the logo and Beta (or Staging) badge, then Feedback, What's new, the
  * page tour and the account avatar. A section page: the page picker (section name over page name)
  * with the section's actions, Feedback and the page tour; the account lives on Home. Once the page
- * scrolls the 4rem row shrinks to 3rem (`data-scrolled`). The section tab row under it shows only
+ * scrolls the 4rem row shrinks to 3rem (`data-scrolled`) and a 1rem bottom margin takes up the
+ * difference, so the page under the header never moves when it shrinks or grows back (and the
+ * page's height stays the same, so the browser has nothing to re-anchor). The section tab row under it shows only
  * on a page without its own top-level tabs (mobile-layout.css), so a page never stacks two rows.
  */
 export function MobileHeader({
@@ -61,7 +63,7 @@ export function MobileHeader({
 
   return (
     <header
-      className="group/mobile-header sticky top-0 z-40 border-b bg-topbar pt-[env(safe-area-inset-top)]"
+      className="group/mobile-header sticky top-0 z-40 border-b bg-topbar pt-[env(safe-area-inset-top)] data-scrolled:mb-4"
       data-scrolled={scrolled ? "" : undefined}
       data-slot="mobile-header"
       data-testid="mobile-header"

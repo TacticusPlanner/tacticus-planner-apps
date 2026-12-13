@@ -308,7 +308,7 @@
       "close": "to close",
       "anywhere": "anywhere"
     },
-    "search": "Search pages and actions",
+    "search": "Search units, items and pages",
     "sync": "Sync",
     "syncCooldown": "{{minutes}} min",
     "barLegendaryEvents": "LE",
@@ -1025,7 +1025,6 @@
       "dismiss": "Dismiss promo code"
     },
     "phone": {
-      "search": "Search units, items and pages",
       "quickLinks": "Quick links",
       "links": {
         "warHistory": "War history"

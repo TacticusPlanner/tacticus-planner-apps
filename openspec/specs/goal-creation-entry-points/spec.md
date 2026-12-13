@@ -71,7 +71,7 @@ submit pending existing-goal selections or silently discard them.
 
 ### Requirement: Goals offers a contextual Create Goal entry point
 
-The Goals page (`/plan/goals`) SHALL render a filled, labelled Create Goal action in its page toolbar's Actions slot on every viewport, in addition to the app's existing global entry points (the desktop sidebar button, the Menu's Create goal action, and the keyboard shortcut). The phone bottom bar has no Create goal slot, so the toolbar action is the page's create action there. The action SHALL be visible without hovering, focusing, or opening another control, and SHALL open the same creation sheet the global entry points open — with no prefill while "All goals" is selected, and with the scoped project preselected while a project scope is selected.
+The Goals page (`/plan/goals`) SHALL render a filled Create Goal action in its page toolbar's Actions slot on every viewport (labelled at or above 768px; below it a filled "+" icon button named Create goal, with the View button as an icon too, so the project select keeps the toolbar's first row), in addition to the app's existing global entry points (the desktop sidebar button, the Menu's Create goal action, and the keyboard shortcut). The phone bottom bar has no Create goal slot, so the toolbar action is the page's create action there. The action SHALL be visible without hovering, focusing, or opening another control, and SHALL open the same creation sheet the global entry points open — with no prefill while "All goals" is selected, and with the scoped project preselected while a project scope is selected.
 
 #### Scenario: Desktop Goals shows the contextual entry point
 
