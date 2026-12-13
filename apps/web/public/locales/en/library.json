@@ -812,5 +812,15 @@
         "content": "Its recipe, where it drops and which characters' rank-ups use it."
       }
     }
+  },
+  "seo": {
+    "characterTitle": "{{name}} ({{faction}}): stats, abilities and rank-up materials",
+    "mowTitle": "{{name}} ({{faction}} Machine of War): abilities and upgrades",
+    "itemTitle": "{{name}} ({{rarity}} {{slot}})",
+    "npcTitle": "{{name}} ({{faction}} enemy): stats and traits",
+    "campaignTitle": "{{name}}: battles, enemies and rewards",
+    "raidBossTitle": "{{name}} (Guild Raid boss): stats and abilities",
+    "raidPrimeTitle": "{{name}} (Guild Raid prime): stats and abilities",
+    "related": "More {{faction}} characters"
   }
 }

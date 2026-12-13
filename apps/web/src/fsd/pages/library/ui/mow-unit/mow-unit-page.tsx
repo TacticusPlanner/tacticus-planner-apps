@@ -26,6 +26,7 @@ import {
   useMowsCatalog,
 } from "../../model/mows/use-mows-catalog"
 import { AbilityPanel } from "@/widgets/ability-panel"
+import { usePageHead } from "@/shared/lib"
 import { UnitHeader } from "../unit/unit-header"
 import type { ValuesMode } from "../unit/unit-header"
 import { UnitCreateGoalButton } from "../unit/unit-create-goal-button"
@@ -71,7 +72,14 @@ export function MowUnitPage() {
   // The ladder sets every level cap, so the page waits for it as for `mows`: datasets sync one at a
   // time, and an unsynced ladder reads as empty, which would cap every level at 1.
   const costs = useSyncedCatalogDataset("mow-upgrade-costs")
-  const { t } = useTranslation("library")
+  const { t } = useTranslation(["library", "common"])
+  const mow = entityId ? catalog.byId.get(entityId) : undefined
+  // A missing unit is titled as such and kept out of search indexes.
+  usePageHead(
+    catalog.status === "ready" && !mow
+      ? { title: t("common:notFound.title"), noindex: true }
+      : undefined
+  )
 
   if (catalog.status === "failed" || costs.status === "failed") {
     return (
@@ -96,7 +104,6 @@ export function MowUnitPage() {
       </p>
     )
   }
-  const mow = entityId ? catalog.byId.get(entityId) : undefined
   if (!mow) {
     return (
       <div
@@ -125,13 +132,25 @@ function MowUnit({
   mow: MowStorageModel
   costs: readonly MowCostRung[]
 }) {
-  const { t } = useTranslation(["library", "mows", "abilities", "progression"])
+  const { t } = useTranslation([
+    "library",
+    "mows",
+    "abilities",
+    "factions",
+    "progression",
+  ])
   const isMobile = useIsMobile()
   const isAuthenticated = useIsAuthenticated()
   const location = useLocation()
   const panelId = useId()
   const unitId = mow.id
   const name = t(`mows:${unitId}`, { defaultValue: mow.name })
+  usePageHead({
+    title: t("library:seo.mowTitle", {
+      name,
+      faction: t(`factions:${mow.faction}`, { defaultValue: mow.faction }),
+    }),
+  })
   const [tab, setTab] = useUnitTab(TABS)
 
   // --- Player data -----------------------------------------------------------------------------

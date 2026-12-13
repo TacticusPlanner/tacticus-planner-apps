@@ -42,3 +42,9 @@ export { readNow, useNow } from "./use-now"
 export { readFlag, readList, readOneOf, writeUrlQuery } from "./url-query"
 export { useUrlQuery } from "./use-url-query"
 export { IN_PAGE_NAVIGATION, isInPageNavigation } from "./in-page-navigation"
+export {
+  applyDocumentHead,
+  canonicalUrl,
+  usePageHead,
+  usePageHeadOverride,
+} from "./page-head"

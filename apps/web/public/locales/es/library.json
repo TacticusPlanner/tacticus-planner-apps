@@ -812,5 +812,15 @@
         "content": "Su receta, dónde cae y qué ascensos de rango la usan."
       }
     }
+  },
+  "seo": {
+    "characterTitle": "{{name}} ({{faction}}): estadísticas, habilidades y materiales de rango",
+    "mowTitle": "{{name}} (Máquina de guerra {{faction}}): habilidades y mejoras",
+    "itemTitle": "{{name}} ({{slot}} {{rarity}})",
+    "npcTitle": "{{name}} (enemigo {{faction}}): estadísticas y rasgos",
+    "campaignTitle": "{{name}}: combates, enemigos y recompensas",
+    "raidBossTitle": "{{name}} (jefe de asalto de gremio): estadísticas y habilidades",
+    "raidPrimeTitle": "{{name}} (prime de asalto de gremio): estadísticas y habilidades",
+    "related": "Más personajes de {{faction}}"
   }
 }

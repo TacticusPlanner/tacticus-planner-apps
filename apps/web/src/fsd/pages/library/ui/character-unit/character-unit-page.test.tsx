@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { CreateGoalLauncherContext } from "@/entities/goal"
 import { unitOriginState } from "@/entities/unit"
+import { usePageHeadOverride, compareCodeUnits } from "@/shared/lib"
 import type { ReadState } from "@/shared/lib"
 import type { UnitPowerContext } from "@/shared/unit-power"
 import {
@@ -252,7 +253,6 @@ import { buildUnitPowerContext, characterPowerAt } from "@/shared/unit-power"
 import { unitPowerCatalog } from "@/test/fixtures/unit-power"
 
 import { CharacterUnitPage } from "./character-unit-page"
-import { compareCodeUnits } from "@/shared/lib"
 
 // The real power data, plus a stand-in for the page's Tigurius relic (a relic the fixture holds,
 // under the page catalog's id) so an owned unit wearing it has a power figure.
@@ -318,6 +318,17 @@ function Where() {
   )
 }
 
+/** What the page declares for the browser title and robots meta (the shell writes them). */
+function HeadProbe() {
+  const head = usePageHeadOverride()
+  return (
+    <output data-testid="page-head">
+      {head?.title ?? ""}
+      {head?.noindex ? " [noindex]" : ""}
+    </output>
+  )
+}
+
 async function renderUnit(url: string, state?: unknown) {
   await seedUnitData()
   if (env.rosterPending) {
@@ -328,6 +339,7 @@ async function renderUnit(url: string, state?: unknown) {
     <CreateGoalLauncherContext.Provider value={launchCreateGoal}>
       <CharacterUnitPage />
       <Where />
+      <HeadProbe />
     </CreateGoalLauncherContext.Provider>,
     {
       route: "/library/characters/:entityId",
@@ -374,6 +386,9 @@ describe("CharacterUnitPage", () => {
   it("shows the not-found state for an id that isn't a character", async () => {
     await renderUnit("/library/characters/notACharacter")
     expect(screen.getByTestId("character-unit-not-found")).toBeInTheDocument()
+    expect(screen.getByTestId("page-head")).toHaveTextContent(
+      "Page not found [noindex]"
+    )
     expect(screen.getByRole("link", { name: "Characters" })).toHaveAttribute(
       "href",
       "/library/characters"
@@ -385,6 +400,10 @@ describe("CharacterUnitPage", () => {
     env.roster = [ownedTigurius]
     await renderUnit("/library/characters/ultraTigurius")
 
+    // The browser title names the character and its faction, as the build-time page does.
+    expect(screen.getByTestId("page-head")).toHaveTextContent(
+      /^Tigurius \(.+\): stats, abilities and rank-up materials$/
+    )
     const yourLine = screen.getByTestId("unit-your-line")
     expect(yourLine).toHaveTextContent(
       "Your unit: 2··abilities 58 / 46 · relic level 3"

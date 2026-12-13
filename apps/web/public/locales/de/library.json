@@ -812,5 +812,15 @@
         "content": "Ihr Rezept, wo sie droppt und welche Charaktere sie für Rangaufstiege brauchen."
       }
     }
+  },
+  "seo": {
+    "characterTitle": "{{name}} ({{faction}}): Werte, Fähigkeiten und Rangaufstiegsmaterialien",
+    "mowTitle": "{{name}} ({{faction}}-Kriegsmaschine): Fähigkeiten und Verbesserungen",
+    "itemTitle": "{{name}} ({{rarity}} {{slot}})",
+    "npcTitle": "{{name}} ({{faction}}-Gegner): Werte und Eigenschaften",
+    "campaignTitle": "{{name}}: Kämpfe, Gegner und Belohnungen",
+    "raidBossTitle": "{{name}} (Gildenraid-Boss): Werte und Fähigkeiten",
+    "raidPrimeTitle": "{{name}} (Gildenraid-Prime): Werte und Fähigkeiten",
+    "related": "Weitere Charaktere: {{faction}}"
   }
 }

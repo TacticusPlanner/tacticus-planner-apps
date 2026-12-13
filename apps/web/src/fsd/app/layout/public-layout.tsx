@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from "react"
+import { Suspense } from "react"
 import type { ReactNode } from "react"
 import { ExternalLink, LogIn, Settings, UserPlus } from "lucide-react"
 import { useTranslation } from "react-i18next"
@@ -23,8 +23,8 @@ import {
 import { GuestPreferencesCard, USERJOT_BOARD_URL } from "@/widgets/account-menu"
 
 import { AppLogo, EnvironmentBadge } from "./app-logo"
-import { documentTitle } from "./document-title"
 import { SkipLink } from "./skip-link"
+import { useDocumentHead } from "./use-document-head"
 
 /**
  * Chrome for the public pages (landing, privacy, terms), deliberately NOT the app shell: a visitor here
@@ -46,9 +46,7 @@ export function PublicLayout({
   const { t } = useTranslation()
   const appName = t("app.name")
 
-  useEffect(() => {
-    document.title = documentTitle(pageTitle, appName)
-  }, [appName, pageTitle])
+  useDocumentHead(pageTitle, appName)
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
