@@ -1,9 +1,11 @@
+import { MemoryRouter } from "react-router"
 import { replacePlayerDataChunk } from "@workspace/player-data/testing"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { spyOnIndexedDbReads } from "@/test/fixtures/indexeddb-failure"
 import { render, screen } from "@/test/render"
 
+import { RightNowTokenChips } from "../phone/right-now-token-chips"
 import { TokenAvailability } from "./token-availability"
 import { storedPreference, writePreference } from "@/shared/lib"
 
@@ -186,5 +188,49 @@ describe("TokenAvailability", () => {
     const row = await screen.findByTestId("token-row-arena")
     expect(row).toHaveAttribute("data-capped", "false")
     expect(row).not.toHaveTextContent("Capped")
+  })
+})
+
+describe("RightNowTokenChips (phone Home)", () => {
+  it("shows a chip per token type, capped first, counts the capped ones, and links the ones with a page", async () => {
+    await seedLiveProgress({
+      gameModeTokens: {
+        arena: bucket({ current: 15, max: 15 }),
+        guildRaid: {
+          tokens: bucket(),
+          bombTokens: bucket({ current: 1, max: 1 }),
+        },
+        onslaught: null,
+        salvageRun: bucket(),
+      },
+    })
+
+    render(
+      <MemoryRouter>
+        <RightNowTokenChips />
+      </MemoryRouter>
+    )
+
+    const arena = await screen.findByTestId("token-chip-arena")
+    expect(arena).toHaveAttribute("data-capped", "true")
+    expect(arena).toHaveTextContent("15/15Capped")
+    expect(arena.tagName).toBe("DIV")
+    expect(screen.getByTestId("token-chip-guildRaid")).toHaveAttribute(
+      "href",
+      "/dailies/guild-raids"
+    )
+    expect(
+      screen
+        .getAllByTestId(/^token-chip-/)
+        .map((chip) => chip.getAttribute("data-testid"))
+    ).toEqual([
+      "token-chip-arena",
+      "token-chip-bombTokens",
+      "token-chip-guildRaid",
+      "token-chip-salvageRun",
+    ])
+    expect(screen.getByTestId("home-right-now-capped")).toHaveTextContent(
+      "2 capped"
+    )
   })
 })

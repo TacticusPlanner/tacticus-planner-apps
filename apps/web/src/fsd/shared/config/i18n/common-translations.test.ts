@@ -195,9 +195,9 @@ describe("common namespace locale parity", () => {
       expect(locale.myGame.collection.summary).toContain("{{owned}}")
       expect(locale.myGame.collection.summary).toContain("{{total}}")
       expect(locale.unitTile.shardsToUnlock_other).toContain("{{required}}")
-      // The general tour now points at My Game instead of Progress.
+      // The general tour names the bar's More button by its label.
       expect(locale.tour.steps.bottomNavigationGroup.content).toContain(
-        locale.nav.myGame
+        locale.nav.barMore
       )
     }
   )

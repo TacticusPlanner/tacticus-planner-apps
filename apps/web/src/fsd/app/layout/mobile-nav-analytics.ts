@@ -1,10 +1,6 @@
 import { useAnalyticsActions } from "@/shared/analytics"
 import type { MobileNavTarget } from "@/shared/analytics"
 
-/** Which phone navigation drew a tap: today's bar ("v1") or the page picker header and five-slot
- *  bar behind VITE_MOBILE_NAV_V2 ("v2"). */
-export type MobileNavVersion = "v1" | "v2"
-
 const SECTION_TARGETS: Record<string, MobileNavTarget> = {
   "/home": "home",
   "/plan": "plan",
@@ -21,11 +17,12 @@ export function mobileNavSectionTarget(
   return SECTION_TARGETS[path]
 }
 
-/** Reports a tap on the phone's bottom bar, Menu button or page picker (spec: product-analytics). */
-export function useMobileNavTap(navVersion: MobileNavVersion) {
+/** Reports a tap on the phone's bottom bar, More or Sync button, page picker or a header button
+ *  (spec: product-analytics), as navigation "v3". */
+export function useMobileNavTap() {
   const { captureEvent } = useAnalyticsActions()
   return (target: MobileNavTarget | undefined) => {
     if (!target) return
-    captureEvent({ type: "mobile_nav_tapped", target, navVersion })
+    captureEvent({ type: "mobile_nav_tapped", target, navVersion: "v3" })
   }
 }

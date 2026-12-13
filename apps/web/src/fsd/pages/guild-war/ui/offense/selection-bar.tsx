@@ -120,7 +120,7 @@ function PhoneSelectionBar({
   const reasonId = useId()
   return (
     <FloatingBar
-      className="sticky bottom-[calc(var(--mobile-nav-height)+1rem)] mr-14 flex flex-col gap-2 p-2"
+      className="sticky bottom-[calc(var(--mobile-nav-height)+1rem)] mr-17 flex flex-col gap-2 p-2"
       data-testid="guild-war-selection-bar"
     >
       <StagedTeam cap={cap} roster={roster} selection={selection} />

@@ -8,7 +8,7 @@ Defines the behavior of the app-wide navigation shell — the desktop sidebar, t
 
 ### Requirement: Mobile menu drawer lists top-level sections with their child pages nested beneath them
 
-The mobile bottom navigation's "Menu" drawer SHALL list every top-level navigation section, with each section's child pages (if any) shown nested beneath it as direct links.
+The phone Menu drawer, opened from the bottom bar's More button or Home's search field, SHALL list every top-level navigation section, with each section's child pages (if any) shown nested beneath it as direct links.
 
 #### Scenario: Drawer keeps listing child pages
 
@@ -18,7 +18,7 @@ The mobile bottom navigation's "Menu" drawer SHALL list every top-level navigati
 #### Scenario: Mobile bottom bar keeps primary destinations unchanged
 
 - **WHEN** the mobile bottom navigation bar renders
-- **THEN** it shows only the sections and primary actions designated `mobilePlacement: "primary"`
+- **THEN** it shows Home, Plan, Dailies and LE, and More opens the drawer
 
 ### Requirement: Navigation search indexes every route and matches on label or description
 
@@ -112,22 +112,22 @@ The mobile menu drawer and the desktop navigation search dialog SHALL show each 
 
 ### Requirement: Page header shows a description matching the active section or child page, and (on mobile) a matching title
 
-The page header SHALL display a short description, matching the most specific active navigation item: if the current route matches a child page (`NavSubItem`) of the active top-level section, that child's own description is shown; otherwise the active top-level section's own description is shown. On mobile the description sits beneath the title; on desktop it sits on the title's own row, right after the title, and is cut short with an ellipsis when the row runs out of room. On mobile, the header title follows the same resolution as the description (child's label when a child is active, else the top-level section's own label). On desktop, the header title behaves differently — see the following requirement.
+On desktop the page header SHALL display a short description matching the most specific active navigation item: if the current route matches a child page (`NavSubItem`) of the active top-level section, that child's own description is shown; otherwise the active top-level section's own description is shown. It sits on the title's own row, right after the title, and is cut short with an ellipsis when the row runs out of room. On mobile the header SHALL show no description; its title (the page picker's page name) follows the same resolution (child's label when a child is active, else the top-level section's own label). On desktop, the header title behaves differently — see the following requirement.
 
 #### Scenario: Header shows the section's title and description on the section's own page
 
-- **WHEN** a user is on a top-level section's own page that has no matching child item (e.g. Home), on either platform
-- **THEN** the header shows that section's own label as the title and that section's own description with it (beneath it on mobile, beside it on desktop)
+- **WHEN** a user is on a top-level section's own page that has no matching child item (e.g. Home)
+- **THEN** on desktop the header shows that section's own label as the title with its description beside it; on mobile the h1 names the section and no description shows
 
 #### Scenario: Mobile header swaps to the child's title and description on a child page
 
 - **WHEN** a user on mobile navigates to a child page of a multi-child section (e.g. `/library/machines-of-war`)
-- **THEN** the header title switches to that child's own label (e.g. "Machines of War"), and the description beneath it switches to that child's own description — neither stays fixed to the parent section
+- **THEN** the header title switches to that child's own label (e.g. "Machines of War"), with the section's name above it, and no description shows
 
 #### Scenario: Mobile header title and description update when switching between sibling child pages
 
-- **WHEN** a user on mobile switches from one child page to a sibling child page within the same section (e.g. `/library/characters` to `/library/machines-of-war`), by any means (the header's own tab row, mobile drawer, or search)
-- **THEN** the header title and description update to the newly active child's own label and description
+- **WHEN** a user on mobile switches from one child page to a sibling child page within the same section (e.g. `/library/characters` to `/library/machines-of-war`), by any means (the header's tab row or page picker, the Menu drawer, or search)
+- **THEN** the header title updates to the newly active child's own label
 
 #### Scenario: Desktop header description updates when switching between sibling child pages, independent of the title
 
@@ -870,7 +870,7 @@ The desktop rail and the mobile bottom bar SHALL show each section's lucide glyp
 
 ### Requirement: Signed-out visitors get working entry points instead of account-only controls
 
-Goals and sync need an account, so a signed-out visitor SHALL NOT see Create Goal or Sync with Tacticus anywhere in the shell, and the Create Goal and Sync keyboard shortcuts SHALL do nothing for them. On desktop the global bar SHALL show Sign in and Sign up buttons beside the preferences menu, which holds only preferences, the Roadmap and Changelog rows and the legal links. On mobile the header SHALL keep its Sign in button, and the bottom bar SHALL show Library, a central Sign up action, My Game and Menu. Every sign-in and sign-up control SHALL use the shared redirect: disabled while an interaction is running, the "checking" label on Sign in while the silent restore runs, and the localized error toast when the redirect cannot start.
+Goals and sync need an account, so a signed-out visitor SHALL NOT see Create Goal or Sync with Tacticus anywhere in the shell, and the Create Goal and Sync keyboard shortcuts SHALL do nothing for them. On desktop the global bar SHALL show Sign in and Sign up buttons beside the preferences menu, which holds only preferences, the Roadmap and Changelog rows and the legal links. On mobile the header SHALL keep its Sign in button, and the bottom bar SHALL show the same Home, Plan, Dailies, LE and More as a signed-in user, with a floating Sign up button in place of Sync; a sign-in-only section leads to the sign-in prompt. Every sign-in and sign-up control SHALL use the shared redirect: disabled while an interaction is running, the "checking" label on Sign in while the silent restore runs, and the localized error toast when the redirect cannot start.
 
 #### Scenario: Guest on desktop
 
@@ -880,7 +880,7 @@ Goals and sync need an account, so a signed-out visitor SHALL NOT see Create Goa
 #### Scenario: Guest on mobile
 
 - **WHEN** a signed-out visitor opens My Game › Collection on a phone
-- **THEN** the bottom bar reads Library, Sign up, My Game, Menu
+- **THEN** the bottom bar reads Home, Plan, Dailies, LE and More, and a Sign up button floats above it in place of Sync
 
 #### Scenario: Sign-in cannot start
 
@@ -1043,73 +1043,54 @@ From three typed characters, when the query matches a faction's name at the star
 - **WHEN** a user searches for "black"
 - **THEN** the Factions group lists Black Legion and Black Templars, and the Characters group lists at most 5 of their characters
 
-### Requirement: The V2 phone navigation ships behind a staging-only build flag
+### Requirement: The phone header carries the page picker or the logo, and shrinks on scroll
 
-The phone navigation SHALL switch to the V2 header and bottom bar only in a build with `VITE_MOBILE_NAV_V2` set to `true`, which only the staging environment file sets. Every other build SHALL keep today's phone header, section tab row and bottom bar. Desktop is unaffected either way.
+Below 768px the header SHALL be one 4rem row. On a page in a section with child pages it SHALL show the page picker (the section's name over the page's name with a chevron, opening the sheet of the section's pages), then the section's own actions, Feedback and the page tour. On Home, and on a page without a picker, it SHALL show the logo with the Beta (or Staging) badge and no "Planner" word; Home's h1 stays for screen readers only. A signed-in user's Home header SHALL show Feedback, What's new (with its unread dot), the page tour and the account avatar, which opens the account sheet; the avatar SHALL NOT carry an unread dot. A signed-out visitor SHALL get Sign in and the preferences button instead of Feedback, What's new and the avatar. The header SHALL have no Menu (☰) button and no description line. Once the page scrolls down past 3rem the row SHALL shrink to 3rem and the picker's section caption SHALL hide, and it SHALL grow back near the top; sticky strips follow the header's actual height.
 
-#### Scenario: Production keeps today's phone navigation
+#### Scenario: Home header
 
-- **WHEN** a user opens the production build on a phone
-- **THEN** the header, section tab row and six-slot bottom bar are today's
+- **WHEN** a signed-in user opens Home on a phone
+- **THEN** the header shows the logo, the Beta badge, Feedback, What's new, the page tour and the avatar, and no Menu button
 
-#### Scenario: Staging shows the V2 phone navigation
+#### Scenario: Section page header
 
-- **WHEN** a user opens the staging build on a phone
-- **THEN** the V2 header and five-slot bottom bar are shown
+- **WHEN** a signed-in user opens Guild > Members on a phone
+- **THEN** the header shows the page picker reading Guild over Members, Feedback and the page tour, and no avatar
 
-### Requirement: The V2 phone header puts the Menu at its left and the section's pages in its title
+#### Scenario: Scrolled header
 
-With the V2 phone navigation, the header SHALL be one 4rem row with a Menu button at its left that opens the Menu drawer. On a page in a section with child pages, the title SHALL show the section's name over the page's name with a chevron, the h1 being the page's name only; tapping the title SHALL open a bottom sheet listing the section's pages in their groups (group labels, icons, live dots, Legendary Event dates) with the current page marked, and picking one SHALL go there, close the sheet and focus the new page's h1. The header SHALL show no description line. The logo SHALL show only on Home (beside the title and the Beta badge, with no picker) and, for a signed-out visitor, on every page. On a staging build the Staging badge SHALL show beside the section name.
+- **WHEN** the user scrolls a section page down
+- **THEN** the header row shrinks to 3rem and only the page's name shows in the picker
 
-#### Scenario: A section page's title opens its pages
+### Requirement: A phone page shows at most one tab row
 
-- **WHEN** a signed-in user on Guild > Members, on a phone with V2, taps the title
-- **THEN** a sheet lists the Guild, Guild Raid and Guild War pages under their group labels with Members marked current, and tapping Settings opens Guild settings and closes the sheet
-
-#### Scenario: Home keeps the logo and Beta badge
-
-- **WHEN** a signed-in user opens Home on a phone with V2
-- **THEN** the header shows the Menu button, the logo, "Home" and the Beta badge, and no page picker
-
-#### Scenario: A guest keeps the logo
-
-- **WHEN** a signed-out visitor opens a Library page on a phone with V2
-- **THEN** the header shows the Menu button, the logo and the page picker
-
-### Requirement: A V2 phone page shows at most one tab row
-
-With the V2 phone navigation, the section tab row SHALL show under the header only on a page without its own top-level tabs. A page whose top-level views are tabs (an LE event, Survival, Event shop, the Campaign Events planner, Library Shops, Raid bosses, the Tier list, Inventory, Items, Guild settings, a Library unit page) SHALL drop the section row, and its sibling pages SHALL be reached from the header's page picker. Tabs inside a card, region or dialog SHALL NOT count. Sticky page strips SHALL start under the header's actual height, and an LE event page SHALL still let the header scroll away.
+Below 768px the section tab row SHALL show under the header only on a page without its own top-level tabs. A page whose top-level views are tabs (an LE event, Survival, Event shop, the Campaign Events planner, Library Shops, Raid bosses, the Tier list, Inventory, Items, Guild settings, a Library unit page) SHALL drop the section row, and its sibling pages SHALL be reached from the header's page picker. Tabs inside a card, region or dialog SHALL NOT count. An LE event page SHALL still let the header scroll away.
 
 #### Scenario: A page without tabs keeps the section row
 
-- **WHEN** a user opens Plan > Goals on a phone with V2
+- **WHEN** a user opens Plan > Goals on a phone
 - **THEN** the section tab row shows under the header
 
 #### Scenario: A page with its own tabs drops the section row
 
-- **WHEN** a user opens an LE event page on a phone with V2
+- **WHEN** a user opens an LE event page on a phone
 - **THEN** only the event's own tabs show, and the other LE pages are in the header's page picker
 
-### Requirement: The V2 phone bottom bar has five slots with Sync in the centre
+### Requirement: The phone bottom bar is a floating pill with More and a Sync button
 
-With the V2 phone navigation, the signed-in bottom bar SHALL show Home, LE, Sync, Plan and Dailies in that order, each with a lucide glyph (a trophy for LE), Sync in the centre keeping its status disc, countdown ring and cooldown. LE SHALL open the running Legendary Event's page while one is live, and All events while none is. It SHALL have no Create goal or Menu slot: the Menu opens from the header, Create goal stays a Menu chip, and the Goals toolbar SHALL show Create goal on phones. Bar labels SHALL use short forms where the full name does not fit (LE, "Synchro", "Quotidien", "Sincro"). A signed-out visitor's bar SHALL show Library, Sign up and My Game.
+Below 768px the bottom bar SHALL be a floating rounded pill with Home, Plan, Dailies and LE in that order, each with a lucide glyph above a short label (a trophy for LE), and a separate round More button at its right that opens the Menu sheet. The active slot SHALL be marked by a bold label in the primary colour; More SHALL be marked on any page that none of the four slots covers. LE SHALL open the running Legendary Event's page while one is live, and All events while none is. A signed-in user SHALL get a round Sync button floating above the bar at the right, keeping its status disc, countdown ring and cooldown; a signed-out visitor SHALL get a Sign up button there. The bar SHALL have no Create goal slot. Floating action bars and the back-to-top button SHALL stay clear of the Sync button, and a page that hides the bar SHALL hide the Sync button too.
 
 #### Scenario: Signed-in bar
 
-- **WHEN** a signed-in user opens any page on a phone with V2
-- **THEN** the bar shows Home, LE, Sync, Plan and Dailies, and no Create goal or Menu
+- **WHEN** a signed-in user opens any page on a phone
+- **THEN** the pill shows Home, Plan, Dailies and LE, More sits at its right, and the Sync button floats above it
+
+#### Scenario: More opens the Menu
+
+- **WHEN** a user taps More
+- **THEN** the Menu sheet opens with its search, recent pages, page tree and action chips
 
 #### Scenario: LE opens the running event or All events
 
-- **WHEN** a signed-in user taps LE on a phone with V2
+- **WHEN** a signed-in user taps LE on a phone
 - **THEN** the running Legendary Event's page opens while one is live, and All events opens while none is
-
-#### Scenario: Guest bar
-
-- **WHEN** a signed-out visitor opens a Library page on a phone with V2
-- **THEN** the bar shows Library, Sign up and My Game
-
-#### Scenario: Create goal on the Goals toolbar
-
-- **WHEN** a signed-in user opens Plan > Goals on a phone with V2
-- **THEN** the page toolbar shows Create goal, preselecting the scoped project

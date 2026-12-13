@@ -6,6 +6,7 @@ export {
   type LegendaryEventProgressSummary,
 } from "./model/legendary-event-progress-summary"
 export {
+  LegendaryEventLaneColumns,
   LegendaryEventLanes,
   LegendaryEventShardsProgress,
 } from "./ui/legendary-event-progress"

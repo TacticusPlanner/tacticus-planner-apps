@@ -20,21 +20,37 @@ export function useHomePageTutorial() {
         | "projects"
         | "navigation"
         | "calendar"
+        | "search"
+        | "quickLinks"
+        | "events"
+        | "tokens"
     ): Step => ({
       target,
       title: t(`tour.home.steps.${key}.title`),
       content: t(`tour.home.steps.${key}.content`),
     })
-    const shared: Step[] = [
+    const calendar: Step[] = [
+      createStep('[data-testid="events-calendar-navigation"]', "navigation"),
+      createStep('[data-testid="events-calendar"]', "calendar"),
+    ]
+    const desktop: Step[] = [
       createStep('[data-testid="home-right-now"]', "rightNow"),
       createStep('[data-testid="home-raids-widget"]', "raids"),
       createStep('[data-testid="home-legendary-event"]', "legendaryEvent"),
       createStep('[data-testid="home-events-widget"]', "upcoming"),
       createStep('[data-testid="home-projects-widget"]', "projects"),
-      createStep('[data-testid="events-calendar-navigation"]', "navigation"),
-      createStep('[data-testid="events-calendar"]', "calendar"),
+      ...calendar,
     ]
-    return { desktop: shared, mobile: shared }
+    // The phone layout (phone/phone-home.tsx): search, quick links and carousels.
+    const mobile: Step[] = [
+      createStep('[data-testid="home-search"]', "search"),
+      createStep('[data-testid="home-quick-links"]', "quickLinks"),
+      createStep('[data-testid="token-availability"]', "tokens"),
+      createStep('[data-testid="home-events"]', "events"),
+      createStep('[data-testid="home-legendary-event"]', "legendaryEvent"),
+      ...calendar,
+    ]
+    return { desktop, mobile }
   }, [t])
   useTourPageSteps(steps)
 }

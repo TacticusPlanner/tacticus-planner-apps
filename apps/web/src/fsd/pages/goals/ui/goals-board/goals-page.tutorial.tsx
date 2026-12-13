@@ -2,7 +2,6 @@ import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import type { Step } from "react-joyride"
 
-import { isMobileNavV2Enabled } from "@/shared/config"
 import { useTourPageSteps } from "@/shared/tour"
 
 /**
@@ -44,12 +43,8 @@ export function useGoalsOverviewTutorial(deadlineScope = false) {
     const deadline = deadlineScope
       ? [createStep('[data-testid="goals-deadline-fit"]', "deadlineFit")]
       : []
-    // Today's mobile has no Create goal in the toolbar (the bottom nav's Add Goal is the page
-    // action); the V2 phone navigation puts it back in the toolbar.
-    const after = (mobile: boolean) => [
-      ...(mobile && !isMobileNavV2Enabled
-        ? []
-        : [createStep('[data-testid="goals-create-goal"]', "createGoal")]),
+    const after = () => [
+      createStep('[data-testid="goals-create-goal"]', "createGoal"),
       createStep('[data-testid="goals-planning-settings"]', "planningSettings"),
       createStep('[data-testid="goals-page"]', "list"),
     ]
@@ -69,7 +64,7 @@ export function useGoalsOverviewTutorial(deadlineScope = false) {
           '[data-testid="goals-select-toggle"], [data-testid="goals-select-all"]',
           "selectDesktop"
         ),
-        ...after(false),
+        ...after(),
       ],
       mobile: [
         ...before,
@@ -80,7 +75,7 @@ export function useGoalsOverviewTutorial(deadlineScope = false) {
           "reprioritize"
         ),
         createStep('[data-testid="goals-select-toggle"]', "select"),
-        ...after(true),
+        ...after(),
       ],
     }
   }, [t, deadlineScope])

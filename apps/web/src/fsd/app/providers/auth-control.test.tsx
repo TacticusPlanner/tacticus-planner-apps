@@ -610,14 +610,15 @@ describe("AuthControl", () => {
     expect(screen.queryByTestId("auth-account-drawer")).not.toBeInTheDocument()
   })
 
-  it("marks the mobile avatar and the drawer's Changelog row while the widget reports unread activity", () => {
+  it("marks the drawer's Changelog row, not the mobile avatar, while the widget reports unread activity", () => {
     isMobile.mockReturnValue(true)
     unreadCount.mockReturnValue(1)
     renderAuthControl()
 
+    // The phone header's What's new button carries the dot instead.
     expect(
-      screen.getByTestId("auth-account-unread-indicator")
-    ).toBeInTheDocument()
+      screen.queryByTestId("auth-account-unread-indicator")
+    ).not.toBeInTheDocument()
     fireEvent.click(screen.getByTestId("auth-account-trigger"))
     expect(
       screen.getByTestId("auth-changelog-unread-indicator")

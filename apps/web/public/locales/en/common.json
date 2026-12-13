@@ -362,7 +362,8 @@
     },
     "breadcrumb": "Breadcrumb",
     "tour": "Tour",
-    "tourDescription": "Take a short tour of the app."
+    "tourDescription": "Take a short tour of the app.",
+    "barMore": "More"
   },
   "onslaught": {
     "sector": "Sector",
@@ -979,6 +980,29 @@
       "copied": "Copied",
       "copyFailed": "Couldn't copy",
       "dismiss": "Dismiss promo code"
+    },
+    "phone": {
+      "search": "Search units, items and pages",
+      "quickLinks": "Quick links",
+      "links": {
+        "warHistory": "War history"
+      },
+      "cappedCount": "{{count}} capped",
+      "events": "Events",
+      "calendar": "Calendar",
+      "upcoming": "Upcoming",
+      "actions": {
+        "homeScreen": "Raid for points",
+        "hre": "Plan missions",
+        "quest": "Plan quest",
+        "incursion": "Plan teams",
+        "campaignEvent": "Plan campaign",
+        "survival": "Plan survival",
+        "eventShop": "Plan shop"
+      },
+      "guildRaidTokens": "Tokens {{tokens}} · bombs {{bombs}}",
+      "liveEndsIn": "Live, ends in {{when}}",
+      "nextLegendary": "Next:"
     }
   },
   "guild": {
@@ -2726,19 +2750,11 @@
       },
       "bottomNavigationGroup": {
         "title": "Your main bar",
-        "content": "Switch sections, add a goal, or sync from here. Open Menu to search pages and quick actions, and to reach My Game and Legendary Events."
-      },
-      "bottomNavigationGroupV2": {
-        "title": "Your main bar",
-        "content": "Jump to Home, Legendary Events, Plan or Dailies, or sync with Tacticus from the centre button."
+        "content": "Jump to Home, Plan, Dailies or Legendary Events. More opens the Menu to search every page and quick action. The round button above the bar syncs with Tacticus."
       },
       "mobileHeader": {
         "title": "Page header",
-        "content": "Shows where you are. Your account menu — theme, language, and this tour — lives on the right."
-      },
-      "mobileHeaderV2": {
-        "title": "Page header",
-        "content": "The ☰ button opens the Menu to search pages and quick actions. Tap the page name to switch to another page in this section. Your account menu, with theme, language and this tour, is on the right."
+        "content": "Tap the page name to switch to another page in this section. Feedback and this page's tour are on the right. On Home you also find What's new and your account menu."
       },
       "accountMenu": {
         "title": "Account and preferences",

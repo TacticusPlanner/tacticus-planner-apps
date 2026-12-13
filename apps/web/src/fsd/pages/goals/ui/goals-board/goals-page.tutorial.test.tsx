@@ -41,8 +41,8 @@ describe("useGoalsOverviewTutorial", () => {
       '[data-testid="goals-page"]',
     ])
     // Mobile points at the toolbar's View button instead of Season fit and Layout (they sit in its
-    // sheet), swaps the reprioritize target for the Reorder toggle, and has no Create
-    // goal step (the bottom nav's Add Goal is the page action there).
+    // sheet) and swaps the reprioritize target for the Reorder toggle. Create goal is on the
+    // toolbar on phones too (the bottom bar has no Create goal slot).
     expect(steps.mobile.map((step) => step.target)).toEqual([
       '[data-testid="goals-project-scope"]',
       '[data-testid="goals-status-filter"]',
@@ -50,6 +50,7 @@ describe("useGoalsOverviewTutorial", () => {
       '[data-testid="goals-view-options"]',
       '[data-testid="goals-mobile-reorder-toggle"]',
       '[data-testid="goals-select-toggle"]',
+      '[data-testid="goals-create-goal"]',
       '[data-testid="goals-planning-settings"]',
       '[data-testid="goals-page"]',
     ])

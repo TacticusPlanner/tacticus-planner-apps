@@ -150,6 +150,69 @@ export function LegendaryEventLanes({
   )
 }
 
+/** Each lane's lane colour, for its compact bar. */
+const LANE_BAR: Record<LegendaryEventLaneId, string> = {
+  alpha: "bg-(--lane-alpha)",
+  beta: "bg-(--lane-beta)",
+  gamma: "bg-(--lane-gamma)",
+}
+
+/** The three lanes side by side (the phone Home's compact card): each lane's name, the share of
+ *  its points earned, and a thin bar in the lane's colour. */
+export function LegendaryEventLaneColumns({
+  lanes,
+  className,
+}: {
+  lanes: readonly LegendaryEventLaneSummary[]
+  className?: string
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const numbers = useNumberFormat()
+  const percent = useNumberFormat({ style: "percent" })
+  return (
+    <ul
+      aria-label={t("progressSummary.lanes")}
+      className={cn("grid grid-cols-3 gap-3", className)}
+      data-testid="legendary-event-lane-columns"
+    >
+      {lanes.map((lane) => {
+        const share =
+          lane.maxPoints > 0
+            ? Math.min(1, lane.pointsEarned / lane.maxPoints)
+            : 0
+        return (
+          <li
+            className="flex min-w-0 flex-col gap-1"
+            data-lane={lane.laneId}
+            key={lane.laneId}
+          >
+            <span className="flex items-center justify-between gap-1 text-xs">
+              <span className="truncate text-muted-foreground">
+                {t(`lanes.${lane.laneId}`)}
+              </span>
+              <span className="font-medium tabular-nums">
+                {percent.format(share)}
+              </span>
+            </span>
+            <Progress
+              aria-label={t("progressSummary.lanePoints", {
+                lane: t(`lanes.${lane.laneId}`),
+                points: numbers.format(lane.pointsEarned),
+                max: numbers.format(lane.maxPoints),
+              })}
+              aria-valuetext={percent.format(share)}
+              className="h-1.5"
+              indicatorClassName={LANE_BAR[lane.laneId]}
+              max={100}
+              value={share * 100}
+            />
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 /** The lane's points earned of its maximum as a bar, with the percentage and the fully cleared
  *  battles. */
 function LanePoints({ lane }: { lane: LegendaryEventLaneSummary }) {

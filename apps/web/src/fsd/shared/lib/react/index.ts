@@ -12,3 +12,7 @@ export {
 } from "./use-read-state"
 export { hasNode } from "./has-node"
 export { useStableByKey } from "./use-stable-by-key"
+export {
+  requestNavigationSearch,
+  useNavigationSearchRequests,
+} from "./navigation-search-request"

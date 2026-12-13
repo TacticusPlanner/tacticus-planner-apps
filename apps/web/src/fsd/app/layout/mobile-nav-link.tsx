@@ -20,7 +20,7 @@ export function MobileNavLink({
   pathname,
   to,
 }: {
-  /** Replaces the section's own glyph (the V2 bar's Trophy for Legendary Events). */
+  /** Replaces the section's own glyph (the bar's Trophy for Legendary Events). */
   icon?: LucideIcon
   item: NavItem
   /** Replaces the section's name with a shorter bar label. */
@@ -42,10 +42,10 @@ export function MobileNavLink({
       aria-current={isCurrent ? "page" : undefined}
       className={cn(
         MOBILE_NAV_SLOT_CLASS,
-        "font-medium transition-colors",
+        "transition-colors",
         isActive
-          ? "text-primary shadow-[inset_0_2px_0_0_var(--primary)]"
-          : "text-muted-foreground hover:text-foreground"
+          ? "font-semibold text-primary"
+          : "font-medium text-muted-foreground hover:text-foreground"
       )}
       data-testid={`mobile-nav-${item.path.slice(1)}`}
       onClick={onTap}
@@ -53,7 +53,7 @@ export function MobileNavLink({
     >
       <MobileNavIcon>
         <span className="relative flex">
-          <Icon className="size-icon" />
+          <Icon className="size-icon" strokeWidth={isActive ? 2.5 : 2} />
           <NavLiveDot corner item={item} />
         </span>
       </MobileNavIcon>

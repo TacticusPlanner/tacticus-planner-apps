@@ -38,6 +38,8 @@ export {
   useStableByKey,
   withReadTimeout,
   useQueryReadState,
+  requestNavigationSearch,
+  useNavigationSearchRequests,
   type ReadState,
 } from "./react"
 export {

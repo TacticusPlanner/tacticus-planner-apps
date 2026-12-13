@@ -13,15 +13,14 @@ vi.mock("@/shared/tour", () => ({
 }))
 
 describe("useHomePageTutorial", () => {
-  it("registers identical, localized desktop and mobile steps targeting the dashboard widgets, navigation, and calendar", () => {
+  it("registers localized desktop steps for the dashboard widgets and phone steps for the phone layout", () => {
     renderHook(() => useHomePageTutorial())
     const steps = register.mock.lastCall?.[0] as {
       desktop: { target: string; title: string; content: string }[]
       mobile: { target: string; title: string; content: string }[]
     }
 
-    expect(steps.desktop).toEqual(steps.mobile)
-    for (const step of steps.desktop) {
+    for (const step of [...steps.desktop, ...steps.mobile]) {
       expect(step.target).toMatch(/^\[data-testid="[a-z-]+"\]$/)
       expect(step.title).toContain("localized:tour.home.steps")
       expect(step.content).toContain("localized:tour.home.steps")
@@ -32,6 +31,15 @@ describe("useHomePageTutorial", () => {
       '[data-testid="home-legendary-event"]',
       '[data-testid="home-events-widget"]',
       '[data-testid="home-projects-widget"]',
+      '[data-testid="events-calendar-navigation"]',
+      '[data-testid="events-calendar"]',
+    ])
+    expect(steps.mobile.map((step) => step.target)).toEqual([
+      '[data-testid="home-search"]',
+      '[data-testid="home-quick-links"]',
+      '[data-testid="token-availability"]',
+      '[data-testid="home-events"]',
+      '[data-testid="home-legendary-event"]',
       '[data-testid="events-calendar-navigation"]',
       '[data-testid="events-calendar"]',
     ])

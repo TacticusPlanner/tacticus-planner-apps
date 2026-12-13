@@ -62,7 +62,6 @@ vi.mock("@/shared/config", () => ({
   appEnvironment: "production",
   BUY_ME_A_COFFEE_URL: "https://coffee.example",
   DISCORD_INVITE_URL: "https://discord.example",
-  isMobileNavV2Enabled: false,
   isUiKitEnabled: true,
 }))
 vi.mock("@azure/msal-react", () => ({
@@ -92,6 +91,14 @@ vi.mock("@/features/player-data-sync", () => ({
   }),
 }))
 vi.mock("../providers/auth-control", () => ({ AuthControl: () => null }))
+vi.mock("../providers/userjot-provider", () => ({
+  useUserJot: () => ({
+    open: () => {},
+    openChangelog: () => {},
+    status: "ready",
+    unreadCount: 0,
+  }),
+}))
 vi.mock("@/widgets/account-menu/ui/theme-switcher", () => ({
   ThemeSwitcher: () => null,
 }))
@@ -205,8 +212,7 @@ describe.each([
       <MobileShell
         activeSection={dailies}
         isAuthenticated
-        onCreateGoal={vi.fn()}
-        pageDescription="d"
+        navItems={items}
         pageTitle="Dailies"
         quickActions={noQuickActions}
         visibleItems={items}

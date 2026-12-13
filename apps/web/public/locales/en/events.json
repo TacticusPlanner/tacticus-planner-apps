@@ -146,6 +146,22 @@
         "calendar": {
           "title": "Event details",
           "content": "Each event shows its in-game icon. Select one for its dates and Wiki link. On phones, events already running are listed once under Ongoing."
+        },
+        "search": {
+          "title": "Search",
+          "content": "Find any unit, item or page. Tap here to start typing."
+        },
+        "quickLinks": {
+          "title": "Quick links",
+          "content": "The pages players open most, grouped by section. Swipe for more."
+        },
+        "tokens": {
+          "title": "Right now",
+          "content": "Your token status at a glance, capped tokens first. Swipe for the rest."
+        },
+        "events": {
+          "title": "Events",
+          "content": "Live events first, then what starts next. Each card opens its planner."
         }
       }
     }

@@ -11,7 +11,7 @@
       "modules": []
     },
     "/home": {
-      "baselineKb": 1825,
+      "baselineKb": 1835,
       "modules": ["src/fsd/pages/home/index.ts"]
     },
     "/library/characters": {

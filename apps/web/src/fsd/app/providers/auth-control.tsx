@@ -31,7 +31,6 @@ import {
   AccountCard,
   GuestAccountMenu,
   GuestAuthButtons,
-  UnreadDot,
 } from "@/widgets/account-menu"
 import { ManageAccountDialog } from "@/features/account"
 import type { ManageAccountTab } from "@/features/account"
@@ -286,14 +285,8 @@ export function AuthControl() {
                 displayName={accountName}
                 pending={identityPending}
               />
-              {/* Mobile has no feedback button, so unread changelog activity shows here and on
-                  the drawer's Changelog row. */}
-              {hasUnread ? (
-                <UnreadDot
-                  className="absolute top-0 right-0 size-2.5 ring-2 ring-topbar"
-                  data-testid="auth-account-unread-indicator"
-                />
-              ) : null}
+              {/* Unread changelog activity shows on the header's What's new button and on the
+                  drawer's Changelog row. */}
             </Pressable>
           </DrawerTrigger>
           <DrawerContent

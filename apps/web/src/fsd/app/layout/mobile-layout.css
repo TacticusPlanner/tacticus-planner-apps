@@ -1,19 +1,40 @@
 /* Shared mobile header/nav sizing - fixed spacing plus safe-area insets so content and the
-   scroll-to-top FAB never sit under the iOS/Android system inset or overlap the fixed bars.
-   Header height grew from the original 4rem to 5rem to fit the page-description line under the
-   title, and now to ~7.75rem to also fit the section tab row beneath that (the icon/title row
-   itself is a fixed `h-20` in mobile-layout.tsx, independent of this variable) - kept as a single
-   constant rather than computed, since every mobile consumer already reads this one variable. */
+   floating buttons never sit under the iOS/Android system inset or overlap the fixed bars.
+
+   The bottom navigation is a floating pill (4.25rem) 0.75rem above the bottom edge, so it takes
+   5rem; the Sync button floats 1.5rem above that at 3.75rem tall. Content keeps that much room at
+   its end, or the last item of a long list stays hidden behind the Sync button. */
 :root {
-  --mobile-header-height: calc(7.75rem + env(safe-area-inset-top, 0px));
-  --mobile-nav-height: calc(5.25rem + env(safe-area-inset-bottom, 0px));
-  /* The scroll-to-top FAB floats `1rem` above the nav bar at `size-12` (3rem) tall, so its top edge
-     sits `4rem` above the nav — reserve that plus a bit of breathing room as scrollable-content
-     bottom padding, or the last item in a long list ends up permanently hidden behind the FAB once
-     scrolled all the way down. */
-  --mobile-scroll-clearance: calc(var(--mobile-nav-height) + 4.5rem);
+  --mobile-nav-height: calc(5rem + env(safe-area-inset-bottom, 0px));
+  --mobile-scroll-clearance: calc(var(--mobile-nav-height) + 5.75rem);
+}
+
+/* The header: a 4rem row (3rem once the page scrolls, `data-scrolled`), plus the section tab row
+   (3.375rem) only on a page without its own top-level tabs. A page marks its tab strip with
+   `data-page-tabs` (PageTabsList `pageLevel`, the unit page's tabs); the section's pages are then one
+   tap away in the header's page picker instead, so a page never stacks two tab rows. Every part is
+   set on `body` so `--mobile-header-height` is computed from the overrides below. */
+body {
+  --mobile-header-row: 4rem;
+  --mobile-section-row: 0px;
+  --mobile-header-height: calc(
+    var(--mobile-header-row) + var(--mobile-section-row) +
+      env(safe-area-inset-top, 0px)
+  );
   /* Where a page's own sticky strips (tabs, a lane picker) start: under the app header. */
   --mobile-sticky-top: var(--mobile-header-height);
+}
+body:has([data-slot="mobile-header"][data-scrolled]) {
+  --mobile-header-row: 3rem;
+}
+body:has([data-slot="mobile-section-tabs"]) {
+  --mobile-section-row: 3.375rem;
+}
+body:has([data-page-tabs]) {
+  --mobile-section-row: 0px;
+}
+body:has([data-page-tabs]) [data-slot="mobile-section-tabs"] {
+  display: none;
 }
 
 /* A page with its own sticky tab strip (an LE event page) lets the app header scroll away on
@@ -28,7 +49,8 @@ body:has([data-compact-mobile-header]) [data-slot="mobile-header"] {
 
 /* A full-page flow with its own bottom bar (the LE plan wizard's Back / Next) hides the bottom
    navigation while it is open, so two bars never stack (audit W1). */
-body:has([data-hides-mobile-nav]) [data-slot="mobile-bottom-nav"] {
+body:has([data-hides-mobile-nav]) [data-slot="mobile-bottom-nav"],
+body:has([data-hides-mobile-nav]) [data-slot="mobile-sync-fab"] {
   display: none;
 }
 
@@ -36,35 +58,9 @@ body:has([data-hides-mobile-nav]) [data-slot="mobile-bottom-nav"] {
    so nothing floats over it and no empty band sits under its bar (LE audit 3 W4, W5, G3). */
 body:has([data-hides-mobile-nav]) {
   --mobile-scroll-clearance: 0px;
+  --mobile-section-row: 0px;
 }
 body:has([data-hides-mobile-nav]) [data-slot="mobile-section-tabs"],
 body:has([data-hides-mobile-nav]) [data-scroll-to-top] {
   display: none;
-}
-
-/* Phone navigation V2 (VITE_MOBILE_NAV_V2): a 4rem header row, plus the section tab row only on a
-   page without its own top-level tabs. A page marks its tab strip with `data-page-tabs`
-   (PageTabsList `pageLevel`, the unit page's tabs); the section's pages are then one tap away in
-   the header's page picker instead, so a page never stacks two tab rows. `--mobile-sticky-top` is
-   set again beside the height because `:root` resolved it against the old height. */
-body:has([data-mobile-nav-v2]) {
-  --mobile-header-height: calc(4rem + env(safe-area-inset-top, 0px));
-  --mobile-sticky-top: var(--mobile-header-height);
-}
-body:has([data-mobile-nav-v2] [data-slot="mobile-section-tabs"]) {
-  --mobile-header-height: calc(7.375rem + env(safe-area-inset-top, 0px));
-  --mobile-sticky-top: var(--mobile-header-height);
-}
-body:has([data-mobile-nav-v2]):has([data-page-tabs]) {
-  --mobile-header-height: calc(4rem + env(safe-area-inset-top, 0px));
-  --mobile-sticky-top: var(--mobile-header-height);
-}
-body:has([data-page-tabs])
-  [data-mobile-nav-v2]
-  [data-slot="mobile-section-tabs"] {
-  display: none;
-}
-/* The LE event page still lets the header scroll away (see the compact rule above). */
-body:has([data-mobile-nav-v2]):has([data-compact-mobile-header]) {
-  --mobile-sticky-top: 0px;
 }

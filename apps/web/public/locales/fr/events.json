@@ -146,6 +146,22 @@
         "calendar": {
           "title": "Détails de l'événement",
           "content": "Chaque événement affiche son icône du jeu. Sélectionnez-en un pour voir ses dates et son lien Wiki. Sur mobile, les événements déjà en cours sont listés une seule fois sous En cours."
+        },
+        "search": {
+          "title": "Recherche",
+          "content": "Trouvez n'importe quelle unité, objet ou page. Touchez ici pour taper."
+        },
+        "quickLinks": {
+          "title": "Accès rapides",
+          "content": "Les pages les plus ouvertes, regroupées par section. Faites défiler pour en voir plus."
+        },
+        "tokens": {
+          "title": "En ce moment",
+          "content": "Vos jetons en un coup d'œil, ceux au maximum d'abord. Faites défiler pour le reste."
+        },
+        "events": {
+          "title": "Événements",
+          "content": "Les événements en cours d'abord, puis les prochains. Chaque carte ouvre son planificateur."
         }
       }
     }

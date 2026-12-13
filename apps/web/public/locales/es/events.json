@@ -146,6 +146,22 @@
         "calendar": {
           "title": "Detalles del evento",
           "content": "Cada evento muestra su icono del juego. Selecciona uno para ver sus fechas y su enlace a la Wiki. En el móvil, los eventos que ya están en curso aparecen una sola vez en En curso."
+        },
+        "search": {
+          "title": "Búsqueda",
+          "content": "Encuentra cualquier unidad, objeto o página. Toca aquí para escribir."
+        },
+        "quickLinks": {
+          "title": "Accesos rápidos",
+          "content": "Las páginas más abiertas, agrupadas por sección. Desliza para ver más."
+        },
+        "tokens": {
+          "title": "Ahora mismo",
+          "content": "Tus fichas de un vistazo, las que están al máximo primero. Desliza para ver el resto."
+        },
+        "events": {
+          "title": "Eventos",
+          "content": "Primero los eventos en curso, luego los próximos. Cada tarjeta abre su planificador."
         }
       }
     }

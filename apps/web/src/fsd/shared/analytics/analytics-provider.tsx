@@ -558,6 +558,16 @@ export function useAnalyticsActions() {
             nav_version: event.navVersion,
           })
           break
+        case "home_item_tapped":
+          client.capture(event.type, {
+            section: event.section,
+            target: event.target,
+            position: event.position,
+          })
+          break
+        case "home_carousel_scrolled":
+          client.capture(event.type, { carousel: event.carousel })
+          break
         case "navigation_search_item_selected":
           client.capture(event.type, {
             item_kind: event.itemKind,
