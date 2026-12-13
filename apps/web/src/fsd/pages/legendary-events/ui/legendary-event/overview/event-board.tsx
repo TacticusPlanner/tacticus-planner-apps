@@ -69,6 +69,7 @@ import type {
 } from "../../../model/legendary-event/overview/event-board.view-model"
 import { EstimatesDisclaimer } from "../estimates-disclaimer"
 import { useScrollEdges } from "./use-scroll-edges"
+import { useLaneEnemyFactions } from "../../../model/legendary-event/overview/use-lane-enemy-factions"
 
 /** The best-five line: V1 drew a dashed rule under the fifth unit of every column. */
 const TEAM_LINE = 5
@@ -161,6 +162,7 @@ export function EventBoard({
     []
   )
   const [showAll, setShowAll] = useState(false)
+  const enemyFactions = useLaneEnemyFactions(event)
   const lanes = useMemo(
     () =>
       Object.fromEntries(
@@ -229,6 +231,7 @@ export function EventBoard({
             className={
               laneIds.length === 3 && index === 2 ? LAST_OF_THREE : undefined
             }
+            enemyFactions={enemyFactions?.[laneId]}
             event={event}
             battles={laneBattles?.(laneId)}
             figures={laneFigures(laneId)}
@@ -261,6 +264,7 @@ function EventBoardColumn({
   teamsState,
   unitPower,
   catalog,
+  enemyFactions,
   selected,
   suggestedObjectives,
   battles,
@@ -278,6 +282,8 @@ function EventBoardColumn({
   teamsState: TeamsSectionState
   unitPower: TeamPowerSource
   catalog: EventBoardCatalog
+  /** The lane's enemy factions, most enemies first; undefined until the battles have loaded. */
+  enemyFactions: readonly string[] | undefined
   selected: readonly number[]
   suggestedObjectives: ReadonlySet<number> | undefined
   battles?: ReactNode
@@ -295,6 +301,7 @@ function EventBoardColumn({
   const lane = event[laneId]
   const laneName = t(`lanes.${laneId}`)
   const rule = allowedRule(lane)
+  const hasEnemies = enemyFactions !== undefined && enemyFactions.length > 0
   const teamsReady = teamsState.kind === "ready"
   const rosterById = useMemo(
     () => (catalog.roster ? rosterMap(catalog.roster) : undefined),
@@ -335,26 +342,50 @@ function EventBoardColumn({
       data-testid="event-board-lane"
     >
       <CardHeader className="flex min-w-0 flex-col items-stretch gap-2 px-2">
-        <div className="flex w-full min-w-0 flex-row items-center justify-between gap-2">
-          {/* A lane that bars units names the factions it allows with the shared chip, its rule
-              ("No Chaos") under them in the hint (feedback Dec 9). */}
-          <CardTitle className="flex min-w-0 items-center gap-2">
+        {/* A lane that bars units names the factions it allows with the shared chip, its rule
+            ("No Chaos") under them in the hint (feedback Dec 9); the enemy factions follow in a
+            second chip, as on a quest (V1's "vs Black Templars", feedback Dec 13). On a phone the
+            two chips take a row of their own under the name and the battles link. */}
+        <div className="flex w-full min-w-0 flex-row flex-wrap items-center gap-2">
+          <CardTitle className="min-w-0 shrink-0">
             <h3 className="truncate" data-testid="legendary-event-lane-label">
               {laneName}
             </h3>
-            {rule && allowedFactions && allowedFactions.size > 0 ? (
-              <AllowedFactionsChip
-                data-testid="event-board-lane-allowed"
-                factions={allowedFactions}
-                note={rule}
-              />
-            ) : rule ? (
-              <span className="truncate text-sm font-normal text-muted-foreground">
-                {rule}
-              </span>
-            ) : null}
           </CardTitle>
-          {battles}
+          {rule || hasEnemies ? (
+            <div
+              className={cn(
+                "flex min-w-0 items-center gap-2",
+                hasEnemies && "max-sm:order-last max-sm:basis-full"
+              )}
+            >
+              {rule && allowedFactions && allowedFactions.size > 0 ? (
+                <AllowedFactionsChip
+                  data-testid="event-board-lane-allowed"
+                  factions={allowedFactions}
+                  note={rule}
+                  shortOnPhone={hasEnemies}
+                />
+              ) : rule ? (
+                <span className="truncate text-sm font-normal text-muted-foreground">
+                  {rule}
+                </span>
+              ) : null}
+              {hasEnemies ? (
+                <AllowedFactionsChip
+                  data-testid="event-board-lane-enemies"
+                  factions={enemyFactions}
+                  heading={t("eventBoard.enemies")}
+                  ordered
+                  short={t("eventBoard.enemiesShort")}
+                  shortOnPhone
+                />
+              ) : null}
+            </div>
+          ) : null}
+          {battles === undefined ? null : (
+            <div className="ml-auto">{battles}</div>
+          )}
         </div>
         {figures}
       </CardHeader>

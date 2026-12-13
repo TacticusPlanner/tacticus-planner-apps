@@ -37,4 +37,19 @@ describe("allowedFactionsPreview", () => {
     expect(preview.shown.map((entry) => entry.faction)).toEqual(["eldar"])
     expect(preview.more).toBe(2)
   })
+
+  it("keeps the given order when ordered", () => {
+    const preview = allowedFactionsPreview(
+      new Set(["tau", "orks", "eldar"]),
+      nameOf,
+      1,
+      true
+    )
+    expect(preview.all.map((entry) => entry.faction)).toEqual([
+      "tau",
+      "orks",
+      "eldar",
+    ])
+    expect(preview.shown.map((entry) => entry.faction)).toEqual(["tau"])
+  })
 })

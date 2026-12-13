@@ -254,7 +254,9 @@
     "createTeam_one": "Équipe pour {{count}} objectif",
     "createTeam_other": "Équipe pour {{count}} objectifs",
     "showAll": "Tout afficher",
-    "showBest": "Afficher les {{count}} meilleures"
+    "showBest": "Afficher les {{count}} meilleures",
+    "enemies": "Factions ennemies",
+    "enemiesShort": "Ennemis"
   },
   "laneSummary": {
     "title": "Résumé des voies",

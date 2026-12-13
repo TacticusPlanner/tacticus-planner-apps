@@ -10,7 +10,8 @@ import { HintTrigger } from "./hint-trigger"
  * The factions a team may use (a campaign's, the chosen Incursions', a Survival event's) as one
  * read-only chip: the first few icons and "+N" (one icon on a phone), every faction named in the
  * hint, with `note` (another rule, such as "No Machines of War") under them (ui-style-guide rule 6).
- * `heading` and `short` relabel it for another faction list (a quest's enemy factions).
+ * `heading` and `short` relabel it for another faction list (a quest's or an LE lane's enemy
+ * factions); `ordered` keeps the given order (most enemies first) instead of sorting by name.
  */
 export function AllowedFactionsChip({
   factions,
@@ -20,6 +21,7 @@ export function AllowedFactionsChip({
   heading: headingProp,
   short,
   shortOnPhone = false,
+  ordered = false,
   "data-testid": testId = "allowed-factions",
 }: {
   factions: Iterable<string> | undefined
@@ -35,6 +37,8 @@ export function AllowedFactionsChip({
   short?: string
   /** Keep the word on a phone, where two chips side by side need it to tell them apart. */
   shortOnPhone?: boolean
+  /** Keep the factions in the given order (the first is shown on a phone) rather than by name. */
+  ordered?: boolean
   "data-testid"?: string
 }) {
   const { t } = useTranslation(["common", "factions"])
@@ -42,9 +46,14 @@ export function AllowedFactionsChip({
   if (set.size === 0) return null
   const nameOf = (faction: string) =>
     t(`factions:${faction}`, { defaultValue: faction })
-  const { all, shown, more } = allowedFactionsPreview(set, nameOf)
+  const { all, shown, more } = allowedFactionsPreview(
+    set,
+    nameOf,
+    undefined,
+    ordered
+  )
   // A phone keeps the chip in its row by showing one icon and counting the rest.
-  const phone = allowedFactionsPreview(set, nameOf, 1)
+  const phone = allowedFactionsPreview(set, nameOf, 1, ordered)
   const heading = headingProp ?? t("common:allowedFactions.label")
   const names = all.map((entry) => entry.name).join(", ")
   const label =

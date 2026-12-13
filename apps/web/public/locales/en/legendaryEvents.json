@@ -254,7 +254,9 @@
     "createTeam_one": "Team for {{count}} objective",
     "createTeam_other": "Team for {{count}} objectives",
     "showAll": "Show all",
-    "showBest": "Show best {{count}}"
+    "showBest": "Show best {{count}}",
+    "enemies": "Enemy factions",
+    "enemiesShort": "Enemies"
   },
   "laneSummary": {
     "title": "Lane summary",
