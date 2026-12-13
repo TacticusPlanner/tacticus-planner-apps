@@ -293,6 +293,20 @@ describe("Schedule page", () => {
       ).not.toBeInTheDocument()
     })
 
+    it("grows each day card to its contents instead of scrolling inside it", () => {
+      render(<SchedulePage />)
+
+      const card = screen.getByTestId("plan-day-1")
+      // The viewport-fill height is a floor, not a fixed height, so the page scrolls once.
+      expect(card).toHaveClass("min-h-(--plan-card-h,28rem)")
+      expect(card).not.toHaveClass("h-(--plan-card-h,28rem)")
+      expect(screen.getByTestId("plan-day-1-body")).not.toHaveClass(
+        "overflow-y-auto"
+      )
+      // A long day doesn't stretch its neighbours.
+      expect(screen.getByTestId("plan-days")).toHaveClass("items-start")
+    })
+
     it("uses the same strip on mobile", () => {
       useIsMobileMock.mockReturnValue(true)
       render(<SchedulePage />)
