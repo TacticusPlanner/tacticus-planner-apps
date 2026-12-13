@@ -298,12 +298,20 @@ describe("routeHtml", () => {
 })
 
 describe("crawl files", () => {
-  it("lists every route in the sitemap", () => {
+  it("lists every route in the sitemap except individual NPCs", () => {
     const xml = sitemapXml(routes, site)
-    expect(xml.match(/<url>/g)).toHaveLength(routes.length)
+    const npcPages = routes.filter((route) =>
+      route.path.startsWith("/library/npcs/")
+    )
+    expect(npcPages.length).toBeGreaterThan(0)
+    expect(xml.match(/<url>/g)).toHaveLength(routes.length - npcPages.length)
     expect(xml).toContain(
       "<loc>https://new.tacticusplanner.app/library/characters/astarCyrus</loc>"
     )
+    expect(xml).toContain(
+      "<loc>https://new.tacticusplanner.app/library/npcs</loc>"
+    )
+    expect(xml).not.toContain("/library/npcs/cyrus")
   })
 
   it("opens production to crawlers and closes everything else", () => {

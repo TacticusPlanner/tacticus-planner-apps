@@ -286,6 +286,9 @@ export function buildRoutes(catalog, names) {
       heading: npc.name,
       breadcrumb: ["NPCs", "/library/npcs"],
       priority: "0.4",
+      // Many NPCs are enemy versions of playable characters and few are searched for: they keep
+      // their own page and head, but stay out of the sitemap so thin pages don't weigh on the site.
+      inSitemap: false,
       title: `${npc.name} (${npcFaction} enemy): stats and traits | ${APP_NAME}`,
       description: `${npc.name} is ${withArticle(npcFaction)} enemy in ${GAME_NAME}. See its stats, traits and abilities.`,
       facts: [
@@ -482,10 +485,12 @@ export function routeHtml(template, route, site) {
 }
 
 export function sitemapXml(routes, site) {
-  const urls = routes.map(
-    (route) =>
-      `  <url><loc>${escapeHtml(`${site}${route.path}`)}</loc><priority>${route.priority}</priority></url>`
-  )
+  const urls = routes
+    .filter((route) => route.inSitemap !== false)
+    .map(
+      (route) =>
+        `  <url><loc>${escapeHtml(`${site}${route.path}`)}</loc><priority>${route.priority}</priority></url>`
+    )
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`
 }
 
@@ -545,7 +550,7 @@ ${links("/library/machines-of-war/")}
 ## Full data
 
 - [llms-full.txt](${site}/llms-full.txt): every character and Machine of War as plain text
-- [sitemap.xml](${site}/sitemap.xml): every public page
+- [sitemap.xml](${site}/sitemap.xml): every public page except individual NPCs
 
 ## Optional
 

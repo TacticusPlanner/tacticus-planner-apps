@@ -22,7 +22,7 @@ Every deploy build SHALL write `robots.txt`. In production it SHALL allow every 
 
 ### Requirement: Production serves a sitemap of its public pages
 
-Production SHALL serve `sitemap.xml` listing every public page: landing, privacy, terms, the Library lists, and each character, Machine of War, item, NPC, campaign and Guild Raid boss or prime page, using the app's own URL slugs. The list SHALL come from the game catalog the deployment's API serves at build time.
+Production SHALL serve `sitemap.xml` listing the public pages: landing, privacy, terms, the Library lists, and each character, Machine of War, item, campaign and Guild Raid boss or prime page, using the app's own URL slugs. Individual NPC pages SHALL keep their own HTML file but stay out of the sitemap. The list SHALL come from the game catalog the deployment's API serves at build time.
 
 #### Scenario: A new character appears in the sitemap
 
