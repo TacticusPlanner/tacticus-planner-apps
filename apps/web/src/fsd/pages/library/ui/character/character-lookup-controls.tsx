@@ -116,7 +116,12 @@ export function CharacterLookupControls({
               <span aria-hidden className="text-muted-foreground">
                 →
               </span>
-              <RankBadge rank={rankEnd} size="icon-lg" />
+              {/* The note under the range carries the Unconfirmed chip, which doesn't fit this row. */}
+              <RankBadge
+                rank={rankEnd}
+                showUnconfirmed={false}
+                size="icon-lg"
+              />
             </div>
             <Slider
               value={[rankIndex(rankStart), rankIndex(rankEnd)]}

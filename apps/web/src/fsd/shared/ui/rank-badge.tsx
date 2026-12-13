@@ -23,6 +23,7 @@ export function RankBadge({
   iconClassName,
   showLabel = true,
   tooltip = false,
+  showUnconfirmed = true,
 }: {
   rank: Rank
   className?: string
@@ -31,6 +32,8 @@ export function RankBadge({
   iconClassName?: string
   showLabel?: boolean
   tooltip?: boolean
+  /** False where a note beside the badge already explains the prediction. */
+  showUnconfirmed?: boolean
 }) {
   const { t } = useTranslation("progression")
   const label = t(`ranks.${rank}`, { defaultValue: rank })
@@ -48,7 +51,7 @@ export function RankBadge({
       {showLabel ? (
         <span className="text-sm font-medium whitespace-nowrap">{label}</span>
       ) : null}
-      {showLabel && isPredictedRank(rank) ? (
+      {showLabel && showUnconfirmed && isPredictedRank(rank) ? (
         <UnconfirmedChip reason="rank" />
       ) : null}
     </span>
