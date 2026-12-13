@@ -51,7 +51,7 @@ export function TierTileStrategy({ unitId }: { unitId: string }) {
       <Pressable
         aria-controls={open ? contentId : undefined}
         aria-expanded={open}
-        className="flex min-h-11 w-fit items-center gap-1 font-medium text-primary md:min-h-0"
+        className="flex w-fit items-center gap-1 font-medium text-primary pointer-coarse:min-h-12"
         data-testid="tier-strategy-toggle"
         onClick={() => setOpen(!open)}
       >

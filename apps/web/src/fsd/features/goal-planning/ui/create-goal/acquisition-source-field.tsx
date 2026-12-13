@@ -268,14 +268,14 @@ function SourceGroup({
       data-testid={`create-goal-acquisition-group-${testId}`}
     >
       {/* The label row toggles the group; the chevron alone shows or hides its options. */}
-      <div className="flex min-h-11 items-center gap-2 md:min-h-0">
+      <div className="flex items-center gap-2 pointer-coarse:min-h-12">
         <Checkbox
           checked={checked}
           data-testid={`create-goal-acquisition-group-${testId}-toggle`}
           id={checkboxId}
           onCheckedChange={(value) => onCheckedChange(value === true)}
         />
-        <Label className="min-h-11 flex-1 md:min-h-0" htmlFor={checkboxId}>
+        <Label className="flex-1 pointer-coarse:min-h-12" htmlFor={checkboxId}>
           {label}
         </Label>
         <Pressable

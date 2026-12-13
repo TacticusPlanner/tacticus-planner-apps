@@ -109,7 +109,7 @@ export function LeaderboardControls({
           <div className="flex min-w-0 flex-col gap-3">
             {/* The panel's switch first, then its segmented choices (ui-style-guide rule 3; LE
                 audit 3, D7). */}
-            <div className="flex min-h-11 items-center gap-2 md:min-h-0">
+            <div className="flex items-center gap-2 pointer-coarse:min-h-12">
               <Switch
                 aria-describedby={previewHintId}
                 checked={previewReady && goals.previewEnabled}

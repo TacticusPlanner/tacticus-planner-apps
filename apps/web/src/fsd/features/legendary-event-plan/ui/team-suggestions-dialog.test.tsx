@@ -275,7 +275,7 @@ describe("TeamSuggestionsDialog", () => {
     await screen.findAllByText("Incisus")
     expect(within(cards()[0]!).getByTestId("team-suggestion-use")).toHaveClass(
       "w-full",
-      "min-h-11"
+      "pointer-coarse:min-h-12"
     )
   })
 })

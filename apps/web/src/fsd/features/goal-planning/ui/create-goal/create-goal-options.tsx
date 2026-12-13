@@ -32,7 +32,7 @@ export function CreateGoalOptions({
       data-testid="create-goal-footer-options"
     >
       <Field
-        className="min-h-11 md:min-h-0 md:w-auto"
+        className="md:w-auto pointer-coarse:min-h-12"
         data-testid="create-goal-start-paused"
         orientation="horizontal"
       >
@@ -50,7 +50,10 @@ export function CreateGoalOptions({
           {t("goals.create.startPaused")}
         </FieldLabel>
       </Field>
-      <Field className="min-h-11 md:min-h-0 md:w-auto" orientation="horizontal">
+      <Field
+        className="md:w-auto pointer-coarse:min-h-12"
+        orientation="horizontal"
+      >
         <Checkbox
           checked={form.createAnother}
           id="create-goal-another"

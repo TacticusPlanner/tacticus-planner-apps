@@ -175,7 +175,7 @@ function EventPickerItem({
   const id = useId()
   return (
     <li
-      className="flex min-h-11 items-center gap-2 rounded-md px-2 md:min-h-9"
+      className="flex min-h-9 items-center gap-2 rounded-md px-2 pointer-coarse:min-h-12"
       data-event={eventId}
       data-testid="master-table-event-option"
     >

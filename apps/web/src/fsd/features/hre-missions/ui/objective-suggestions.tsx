@@ -77,7 +77,7 @@ export function ObjectiveSuggestionRows({
             {items.map((item) => (
               <li key={item.id} data-testid={`${testId}-suggestion-${item.id}`}>
                 <Pressable
-                  className="flex min-h-12 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm md:min-h-8"
+                  className="flex min-h-8 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm pointer-coarse:min-h-12"
                   data-testid={`${testId}-suggestion-${item.id}-trigger`}
                   onClick={() => {
                     scrollToDetail(objectiveDetailId(index, item.id))

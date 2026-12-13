@@ -353,7 +353,7 @@ function TargetToggle({
   const hintId = `${id}-hint`
   return (
     <div className="grid gap-2 sm:grid-cols-[12rem_1fr] sm:items-end">
-      <div className="flex min-h-11 items-center gap-2 md:min-h-9">
+      <div className="flex min-h-9 items-center gap-2 pointer-coarse:min-h-12">
         <Checkbox
           aria-describedby={disabledHint ? hintId : undefined}
           checked={checked}
