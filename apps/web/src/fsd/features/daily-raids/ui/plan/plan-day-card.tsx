@@ -68,7 +68,7 @@ export function PlanDayCard({
 
   return (
     <section
-      className="flex h-(--plan-card-h,28rem) min-h-112 w-[85vw] max-w-84 shrink-0 flex-col gap-2 rounded-[min(var(--radius-4xl),24px)] bg-card p-3 shadow-sm ring-1 ring-foreground/5 md:w-84 dark:ring-foreground/10"
+      className="flex min-h-(--plan-card-h,28rem) w-[85vw] max-w-84 shrink-0 flex-col gap-2 rounded-[min(var(--radius-4xl),24px)] bg-card p-3 shadow-sm ring-1 ring-foreground/5 md:w-84 dark:ring-foreground/10"
       data-plan-day={day.day}
       data-testid={`plan-day-${day.day}`}
     >
@@ -127,7 +127,7 @@ export function PlanDayCard({
         </div>
       </header>
       {mounted ? (
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
+        <div className="space-y-3" data-testid={`plan-day-${day.day}-body`}>
           {cells.actionable.length > 0
             ? renderCells(cells.actionable, `plan-day-${day.day}-raids`)
             : null}

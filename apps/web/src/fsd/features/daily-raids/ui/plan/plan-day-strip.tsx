@@ -37,8 +37,10 @@ export function PlanDayStrip({
   )
   useDragScroll(stripRef)
 
-  // Cards fill the viewport below the strip's own top edge, wherever that lands (the blocker panel
-  // above can add height), so the page itself never needs a vertical scrollbar.
+  // Cards are at least as tall as the viewport below the strip's own top edge, wherever that lands
+  // (the blocker panel above can add height), so a short plan still fills the screen. A longer day
+  // grows past that and the page scrolls once: there is no second scroll inside a card. Each card
+  // keeps its own height (`items-start`), so a long day doesn't pad every other card with empty space.
   const [cardHeight, setCardHeight] = useState<number>()
   useLayoutEffect(() => {
     const strip = stripRef.current
@@ -109,7 +111,7 @@ export function PlanDayStrip({
   return (
     <div
       ref={stripRef}
-      className="relative flex cursor-grab gap-3 overflow-x-auto pb-2 select-none active:cursor-grabbing"
+      className="relative flex cursor-grab items-start gap-3 overflow-x-auto pb-2 select-none active:cursor-grabbing"
       data-testid="plan-days"
       style={
         cardHeight !== undefined && cardHeight > 0
