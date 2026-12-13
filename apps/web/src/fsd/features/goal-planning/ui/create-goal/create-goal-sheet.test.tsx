@@ -889,7 +889,7 @@ describe("CreateGoalSheet", () => {
     expect(follows(rankCard, review)).toBeTruthy()
   })
 
-  it("offers Unlock for a shop-only character, with the Shops group as its source and no Campaigns group", async () => {
+  it("offers Unlock for a shop-only character, with the Shops group and its offers preselected and no Campaigns group", async () => {
     await seedGameCatalog({ shops: [shopOnlyShop] })
     createCombinedGoals.mockResolvedValue({
       goals: [{ goalId: "goal-1", projectIds: [] }],
@@ -920,9 +920,10 @@ describe("CreateGoalSheet", () => {
       screen.queryByTestId("create-goal-acquisition-group-campaigns")
     ).not.toBeInTheDocument()
 
-    fireEvent.click(
+    // No campaign node drops the shards, so the shop offer starts checked (UserJot REQ-291).
+    expect(
       screen.getByTestId("create-goal-shop-offer-checkbox-war:shards_hero2")
-    )
+    ).toBeChecked()
     fireEvent.click(screen.getByTestId("create-goal-submit"))
 
     await vi.waitFor(() => {

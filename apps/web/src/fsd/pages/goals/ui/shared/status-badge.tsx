@@ -17,7 +17,11 @@ import { Pressable } from "@workspace/ui/components/pressable"
 
 import type { GoalStatus } from "@/entities/goal"
 import { afterNextPaint, hasNode } from "@/shared/lib"
-import { isHreBlocker, resourceLabel } from "@/entities/goal-farming"
+import {
+  isHreBlocker,
+  isShardResourceId,
+  resourceLabel,
+} from "@/entities/goal-farming"
 import type {
   EstimateOutcome,
   EstimateResourceId,
@@ -315,6 +319,15 @@ function UnavailableMaterials({
                 resourceId={blocker.resourceId}
                 testId={`goal-unlock-paths-${blocker.resourceId}`}
               />
+            ) : null}
+            {blocker.reason === "NoFarmLocation" &&
+            isShardResourceId(blocker.resourceId) ? (
+              <span
+                className="text-muted-foreground"
+                data-testid="goal-shard-sources-hint"
+              >
+                {t("common:goals.estimate.shardSourcesHint")}
+              </span>
             ) : null}
           </li>
         )

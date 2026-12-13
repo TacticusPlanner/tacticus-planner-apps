@@ -89,6 +89,12 @@ export function useAcquisitionSourceSelection(params: {
    *  campaigns and Onslaught); the edit sheet leaves it off so a goal predating the picker isn't
    *  silently switched to Onslaught farming. Read live, so switching the entity type follows it. */
   defaultOnslaughtEnabled?: boolean
+  /** Whether a unit no campaign node drops regular shards for (e.g. Kariyan, Guild War shop only)
+   *  starts with the Shops group selected and its regular offers checked, when there's no seed and
+   *  no explicit toggle yet — otherwise its goal reads "No accessible farming location" until the
+   *  user finds the Shops group (UserJot REQ-291). Create passes `true`; the edit sheet leaves it
+   *  off so a saved goal's sources are never switched behind the user's back. */
+  defaultShopsWhenNoCampaign?: boolean
 }) {
   const defaultOnslaughtEnabled = params.defaultOnslaughtEnabled ?? false
   const characterView =
@@ -125,8 +131,9 @@ export function useAcquisitionSourceSelection(params: {
     () => params.seed?.onslaughtEnabled ?? null
   )
   const onslaughtEnabled = onslaughtChoice ?? defaultOnslaughtEnabled
-  const [shopsEnabled, setShopsEnabled] = useState(
-    () => (params.seed?.shopOfferIds.length ?? 0) > 0
+  // `null` means "not toggled yet" — falls back to `defaultShopsEnabled` below.
+  const [shopsChoice, setShopsEnabled] = useState<boolean | null>(() =>
+    params.seed ? params.seed.shopOfferIds.length > 0 : null
   )
   const [manualShopOfferIds, setManualShopOfferIds] = useState<string[] | null>(
     () => params.seed?.shopOfferIds ?? null
@@ -143,6 +150,26 @@ export function useAcquisitionSourceSelection(params: {
   )
   const shardLocationIds = manualSelection ?? defaultShardLocationIds
 
+  // The offers a fresh goal starts with: every regular-shard offer, but only for a unit that has no
+  // regular campaign node to farm (`defaultShopsWhenNoCampaign`). Mythic offers stay unchecked, as
+  // the picker shows them only when the range needs mythic shards. Read live, so it follows the
+  // shops dataset finishing its load and an entity switch.
+  const defaultShopOfferIds = useMemo(
+    () =>
+      params.defaultShopsWhenNoCampaign && regularShardLocations.length === 0
+        ? (params.shopOffers ?? [])
+            .filter((offer) => !offer.isMythic)
+            .map((offer) => offer.offerId)
+        : [],
+    [
+      params.defaultShopsWhenNoCampaign,
+      regularShardLocations,
+      params.shopOffers,
+    ]
+  )
+  const defaultShopsEnabled = defaultShopOfferIds.length > 0
+  const shopsEnabled = shopsChoice ?? defaultShopsEnabled
+
   const toggleShardLocation = (battleId: string, enabled: boolean) => {
     setManualSelection((current) => {
       const base = current ?? defaultShardLocationIds
@@ -153,8 +180,8 @@ export function useAcquisitionSourceSelection(params: {
   }
 
   const selectedShopOfferIds = useMemo(
-    () => manualShopOfferIds ?? [],
-    [manualShopOfferIds]
+    () => manualShopOfferIds ?? defaultShopOfferIds,
+    [manualShopOfferIds, defaultShopOfferIds]
   )
   const toggleShopOffer = (offerId: string, enabled: boolean) => {
     // Checking an offer implies the Shops group itself — otherwise a checked offer with the
@@ -162,7 +189,7 @@ export function useAcquisitionSourceSelection(params: {
     // starts unselected, unlike Campaigns, which defaults to enabled).
     if (enabled) setShopsEnabled(true)
     setManualShopOfferIds((current) => {
-      const base = current ?? []
+      const base = current ?? defaultShopOfferIds
       return enabled ? [...base, offerId] : base.filter((id) => id !== offerId)
     })
   }
@@ -179,7 +206,7 @@ export function useAcquisitionSourceSelection(params: {
     )
     setCampaignEnabled(nextSeed?.campaignEnabled ?? true)
     setOnslaughtEnabled(nextSeed?.onslaughtEnabled ?? null)
-    setShopsEnabled((nextSeed?.shopOfferIds.length ?? 0) > 0)
+    setShopsEnabled(nextSeed ? nextSeed.shopOfferIds.length > 0 : null)
     setManualShopOfferIds(nextSeed?.shopOfferIds ?? null)
   }
 
@@ -207,7 +234,7 @@ export function useAcquisitionSourceSelection(params: {
   )
 
   // The plan a null seed resolves to (cheapest-node Campaigns, plus Onslaught when
-  // `defaultOnslaughtEnabled`, no manual edits) — exposed so a caller can tell "untouched since seeding" apart from "user made an empty
+  // `defaultOnslaughtEnabled` and Shops when `defaultShopsWhenNoCampaign` applies, no manual edits) — exposed so a caller can tell "untouched since seeding" apart from "user made an empty
   // selection" without re-deriving the same default-node logic itself (the Edit goal dialog's
   // dirty check).
   const defaultRegularShardLocationIds = useMemo(() => {
@@ -230,12 +257,20 @@ export function useAcquisitionSourceSelection(params: {
         mythicBattleIds: defaultMythicShardLocationIds,
       },
       onslaught: { enabled: defaultOnslaughtEnabled },
-      shops: { enabled: false, offers: [] },
+      shops: {
+        enabled: defaultShopsEnabled,
+        offers: (params.shopOffers ?? []).filter((offer) =>
+          defaultShopOfferIds.includes(offer.offerId)
+        ),
+      },
     }),
     [
       defaultRegularShardLocationIds,
       defaultMythicShardLocationIds,
       defaultOnslaughtEnabled,
+      defaultShopsEnabled,
+      defaultShopOfferIds,
+      params.shopOffers,
     ]
   )
 

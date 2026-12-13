@@ -30,6 +30,15 @@ export function mythicShardResourceId(entityId: string): MythicShardResourceId {
   return `mythic-shard:${entityId}`
 }
 
+/** Whether `resourceId` is a character's shards (regular or mythic) rather than an upgrade. */
+export function isShardResourceId(
+  resourceId: string
+): resourceId is ShardResourceId | MythicShardResourceId {
+  return (
+    resourceId.startsWith("shard:") || resourceId.startsWith("mythic-shard:")
+  )
+}
+
 /** Any resource the engine can farm a day-by-day estimate for: an upgrade material, or (phase 7) a
  *  farmable character shard (regular or, via a flat supplier only, mythic). */
 export type EstimateResourceId =

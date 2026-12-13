@@ -2145,6 +2145,7 @@
         "HreRunning": "Se obtiene en el Evento de lanzamiento de héroe en curso.",
         "HreUpcoming": "Se obtiene en un próximo Evento de lanzamiento de héroe."
       },
+      "shardSourcesHint": "¿Consigues estos fragmentos en una tienda o en Onslaught? Activa esa fuente en Fuentes de obtención, en Editar objetivo.",
       "unlockAt": "Se desbloquea en",
       "battlesToGo_one": "falta {{count}} batalla",
       "battlesToGo_other": "faltan {{count}} batallas",

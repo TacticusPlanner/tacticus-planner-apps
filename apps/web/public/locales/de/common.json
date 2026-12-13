@@ -2145,6 +2145,7 @@
         "HreRunning": "Kommt aus dem laufenden Helden-Release-Event.",
         "HreUpcoming": "Kommt aus einem kommenden Helden-Release-Event."
       },
+      "shardSourcesHint": "Bekommst du diese Scherben aus einem Shop oder dem Onslaught? Aktiviere diese Quelle unter Bezugsquellen in „Ziel bearbeiten“.",
       "unlockAt": "Freigeschaltet bei",
       "battlesToGo_one": "noch {{count}} Kampf",
       "battlesToGo_other": "noch {{count}} Kämpfe",

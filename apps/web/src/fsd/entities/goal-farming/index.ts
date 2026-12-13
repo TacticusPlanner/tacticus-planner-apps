@@ -103,6 +103,7 @@ export {
 export {
   shardResourceId,
   mythicShardResourceId,
+  isShardResourceId,
   type Battle,
   type CountedResourceNeed,
   type EstimateBlockedReason,

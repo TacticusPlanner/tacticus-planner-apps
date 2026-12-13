@@ -2145,6 +2145,7 @@
         "HreRunning": "Comes from the Hero Release Event running now.",
         "HreUpcoming": "Comes from an upcoming Hero Release Event."
       },
+      "shardSourcesHint": "Get these shards from a shop or Onslaught? Turn that source on under Acquisition sources in Edit goal.",
       "unlockAt": "Unlocks at",
       "battlesToGo_one": "{{count}} battle to go",
       "battlesToGo_other": "{{count}} battles to go",

@@ -220,6 +220,7 @@ export function useCreateGoalForm({
     dailyEnergy: planningSettings.dailyEnergy,
     shopOffers,
     defaultOnslaughtEnabled: true, // Unlock filters Onslaught out itself.
+    defaultShopsWhenNoCampaign: true, // Shop-only units (UserJot REQ-291).
   })
   const {
     shardLocationIds,
