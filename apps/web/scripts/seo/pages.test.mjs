@@ -310,6 +310,7 @@ describe("crawl files", () => {
     const production = robotsTxt({ site, indexable: true })
     expect(production).toContain("User-agent: *\nAllow: /")
     expect(production).toContain("Disallow: /plan")
+    expect(production).toContain("Disallow: /shared/")
     expect(production).toContain(
       "Sitemap: https://new.tacticusplanner.app/sitemap.xml"
     )

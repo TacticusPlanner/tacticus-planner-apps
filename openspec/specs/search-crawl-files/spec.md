@@ -8,12 +8,12 @@ TBD - created by archiving change add-search-crawl-files. Update Purpose after a
 
 ### Requirement: A deployment serves robots.txt for its environment
 
-Every deploy build SHALL write `robots.txt`. In production it SHALL allow every crawler, disallow the sign-in-only sections (`/home`, `/plan`, `/dailies`, `/legendary-events`, `/guild`, `/account`, `/setup`, `/my-game/`, `/redirect.html`) and name the sitemap at the deployment's `VITE_SITE_URL`. Any other environment SHALL disallow everything, and its responses SHALL carry `X-Robots-Tag: noindex, nofollow`.
+Every deploy build SHALL write `robots.txt`. In production it SHALL allow every crawler, disallow the sign-in-only sections (`/home`, `/plan`, `/dailies`, `/legendary-events`, `/guild`, `/account`, `/setup`, `/my-game/`, `/redirect.html`) and players' shared roster links (`/shared/`) and name the sitemap at the deployment's `VITE_SITE_URL`. Any other environment SHALL disallow everything, and its responses SHALL carry `X-Robots-Tag: noindex, nofollow`.
 
 #### Scenario: Production robots.txt
 
 - **WHEN** a crawler fetches `/robots.txt` on production
-- **THEN** it gets plain text allowing all crawlers, disallowing the sign-in-only sections and naming `https://new.tacticusplanner.app/sitemap.xml`
+- **THEN** it gets plain text allowing all crawlers, disallowing the sign-in-only sections and shared roster links, and naming `https://new.tacticusplanner.app/sitemap.xml`
 
 #### Scenario: Staging stays out of indexes
 

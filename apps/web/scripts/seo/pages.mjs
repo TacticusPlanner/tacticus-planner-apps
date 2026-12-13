@@ -18,6 +18,8 @@ export const SIGN_IN_ONLY_PATHS = [
   "/setup",
   "/my-game/",
   "/redirect.html",
+  // Players' shared roster links: public, but personal and not worth indexing.
+  "/shared/",
 ]
 
 export function escapeHtml(value) {
