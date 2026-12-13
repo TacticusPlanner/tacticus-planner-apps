@@ -1859,6 +1859,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/api/v1/guild/raid/seasons/load-history": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Loads the guild's missing past Guild Raid seasons from Tacticus, as summaries.
+     * @description Reads the loadable seasons newest first, one Tacticus call each, until the guild stores 12 seasons or none are left, and stores each as a summary (detail Summary). A season Tacticus no longer serves is skipped; a failed read stops the loading and is reported in failedAt. A guild with nothing to load answers at once without calling Tacticus.
+     */
+    post: operations["TacticusPlannerApiFeaturesGuildsLoadGuildRaidHistoryEndpoint"]
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   "/api/v1/guild/raid/seasons/{season}/hits": {
     parameters: {
       query?: never
@@ -1879,6 +1899,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/api/v1/guild/raid/seasons/{season}/load": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Loads a past Guild Raid season from Tacticus and stores its summary.
+     * @description For a season listed NotLoaded in the summary's seasons. Reads it with the guild's stored key and stores only its summary (detail Summary), never its hits. A stored season answers from the store without calling Tacticus; concurrent loads of one season share one upstream read.
+     */
+    post: operations["TacticusPlannerApiFeaturesGuildsLoadGuildRaidSeasonEndpoint"]
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   "/api/v1/guild/raid/seasons/{season}/summary": {
     parameters: {
       query?: never
@@ -1888,7 +1928,7 @@ export interface paths {
     }
     /**
      * Summarizes a stored raid season over a filter, as far as the caller's raid access allows.
-     * @description Computed from stored hits at read time; nothing derived is stored. The guild figures and every PI use every hit in the filter; the caller's level only decides which sections and rows come back. Own gets the guild's average per enemy but no other guild figure. A WholeGuild caller can exclude players, whose hits then count in no filtered figure (totals and loops still count them). The guild's Raid settings decide whether names show on others' top hits below Whole guild, and how many players must have used a lineup before it is in comps or on others' top hits. Never calls the Tacticus API.
+     * @description Computed at read time from the stored hits, or for a summarised season (detail Summary) from its summary rows, which keep each player's team and best hit per enemy, and its loops as they were computed from the hits; the figures, comps, top hits and loops come out the same. The guild figures and every PI use every hit in the filter; the caller's level only decides which sections and rows come back. Own gets the guild's average per enemy but no other guild figure. A WholeGuild caller can exclude players, whose hits then count in no filtered figure (totals and loops still count them). The guild's Raid settings decide whether names show on others' top hits below Whole guild, and how many players must have used a lineup before it is in comps or on others' top hits. Never calls the Tacticus API.
      */
     get: operations["TacticusPlannerApiFeaturesGuildsGetGuildRaidSummaryEndpoint"]
     put?: never
@@ -5124,6 +5164,13 @@ export interface components {
       officers: null | components["schemas"]["GuildRaidPage"][]
       members: null | components["schemas"]["GuildRaidPage"][]
     }
+    GuildRaidHistoryLoadResponse: {
+      loaded: components["schemas"]["IReadOnlyListOfInt32"]
+      notFound: components["schemas"]["IReadOnlyListOfInt32"]
+      /** Format: int32 */
+      failedAt: null | number
+      failureIssueCode: null | string
+    }
     GuildRaidHit: {
       player: components["schemas"]["GuildRaidPlayerRef"]
       /** Format: int32 */
@@ -5293,10 +5340,13 @@ export interface components {
       teamMinimumPlayers: null | number
       showNames: null | boolean
     }
+    /** @enum {string} */
+    GuildRaidSeasonDetail: "Full" | "Summary" | "NotLoaded"
     GuildRaidSeasonRef: {
       /** Format: int32 */
       season: number
       final: boolean
+      detail: components["schemas"]["GuildRaidSeasonDetail"]
       /** Format: date-time */
       startsAt: null | string
       /** Format: date-time */
@@ -12584,6 +12634,71 @@ export interface operations {
       }
     }
   }
+  TacticusPlannerApiFeaturesGuildsLoadGuildRaidHistoryEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description What was loaded, skipped and where it stopped. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["GuildRaidHistoryLoadResponse"]
+        }
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildRaidAccessDenied: None. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The profile is not provisioned. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildNotLinked: no registered guild is linked to the caller; or guildRaidNotReady: there is a season to load but the guild has no stored key. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The per-profile upstream-call limit for this endpoint is exhausted; see Retry-After. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
   TacticusPlannerApiFeaturesGuildsGetGuildRaidHitsEndpoint: {
     parameters: {
       query?: {
@@ -12646,8 +12761,93 @@ export interface operations {
           "application/problem+json": components["schemas"]["ApiProblem"]
         }
       }
-      /** @description guildNotLinked: no registered guild is linked to the caller. */
+      /** @description guildNotLinked: no registered guild is linked to the caller; or guildRaidSeasonSummarized: only the season's summary is stored, not its hits. */
       409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGuildsLoadGuildRaidSeasonEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        season: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The season, as stored. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["GuildRaidSeasonRef"]
+        }
+      }
+      /** @description The request is missing required identity claims. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildRaidAccessDenied: None. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The profile is not provisioned, or guildRaidSeasonNotFound: the season is not loadable, or Tacticus no longer serves it. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description guildNotLinked: no registered guild is linked to the caller; or guildRaidNotReady: the guild has no stored key. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The per-profile upstream-call limit for this endpoint is exhausted; see Retry-After. */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description tacticusUnavailable: Tacticus answered for another season or unreadably; or guildRaidTokenRejected: it refused the stored key. */
+      502: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Tacticus could not be reached. */
+      503: {
         headers: {
           [name: string]: unknown
         }

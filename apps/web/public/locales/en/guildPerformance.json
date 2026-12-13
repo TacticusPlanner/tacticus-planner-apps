@@ -6,6 +6,8 @@
     "seasonLive": "Season {{season}} · Live",
     "seasonFinal": "Season {{season}} · Final",
     "seasonEnded": "Season {{season}} · Ended",
+    "seasonSummary": "Season {{season}} · Summary",
+    "seasonNotLoaded": "Season {{season}} · Not loaded",
     "updated": "Updated {{time}}",
     "refresh": "Refresh raid data"
   },
@@ -69,7 +71,13 @@
     "resetToDefault": "Reset to default",
     "emptyFilter": "No hits match your filters",
     "unconfirmed": "Waiting for a leader to confirm your account. You can see guild totals now; your own hits appear once you're confirmed.",
-    "ownOnly": "Guild totals, best hits and other members' hits are hidden by your guild's settings. Guild averages are shown so you can compare."
+    "ownOnly": "Guild totals, best hits and other members' hits are hidden by your guild's settings. Guild averages are shown so you can compare.",
+    "seasonLoading": "Loading Season {{season}} from Tacticus…",
+    "seasonUnavailable": "Season {{season}} isn't available from Tacticus anymore",
+    "detailNotKept": {
+      "title": "Detail isn't kept for Season {{season}}",
+      "body": "Every season keeps its totals, averages, PI, best hits with their teams, best teams and loops. The list of individual hits is kept for the two newest seasons."
+    }
   },
   "filters": {
     "everyTab": "These filters apply to every tab.",
@@ -241,7 +249,8 @@
     "avg": "average {{damage}}",
     "showPrimes_one": "Show {{count}} prime",
     "showPrimes_other": "Show {{count}} primes",
-    "ownOnly": "The guild's best hits are hidden by your guild's settings. Each card shows your own best hit."
+    "ownOnly": "The guild's best hits are hidden by your guild's settings. Each card shows your own best hit.",
+    "summaryNote": "Season {{season}} is kept as a summary: each card lists every player's highest hit on that boss or prime, so a player appears once."
   },
   "loops": {
     "metric": "Metric",
@@ -345,7 +354,7 @@
   "tour": {
     "season": {
       "title": "Season",
-      "content": "Every stored season, newest first. Live is the one running now."
+      "content": "Every stored season, newest first. Live is the one running now. Older seasons are kept as summaries: totals, averages, PI, best hits and teams, and loops, without the list of individual hits. Seasons marked Not loaded are fetched from Tacticus when you open them."
     },
     "filters": {
       "title": "Filters",
@@ -683,6 +692,7 @@
     "sparkLabel_one": "Last season: {{values}}",
     "sparkLabel_other": "Last {{count}} seasons: {{values}}",
     "empty": "none",
-    "saveFailed": "Couldn't save your Tokens view"
+    "saveFailed": "Couldn't save your Tokens view",
+    "olderFailed": "Couldn't load older seasons"
   }
 }

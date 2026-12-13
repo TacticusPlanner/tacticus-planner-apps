@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next"
 import type { TFunction } from "i18next"
 import { ArrowDown, ArrowUp } from "lucide-react"
 import { Pressable } from "@workspace/ui/components/pressable"
+import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Spinner } from "@workspace/ui/components/spinner"
 import { cn } from "@workspace/ui/lib/utils"
 import {
   Tooltip,
@@ -49,9 +51,12 @@ export function TokensTable({
   sort,
   onSort,
   locale,
+  pending = [],
 }: {
   kind: TokensKind
   view: TokensView
+  /** Older seasons still loading from Tacticus, oldest first: placeholder columns before the stored ones. */
+  pending?: readonly number[]
   /** The rows in `sort`'s order. */
   rows: readonly TokensRowView[]
   sort: TokensSort
@@ -131,6 +136,23 @@ export function TokensTable({
                 sort={sort}
                 tooltip={t("tokens.avgTooltip")}
               />
+              {pending.map((season) => (
+                <th
+                  aria-busy="true"
+                  className="px-2 py-1.5 text-right font-medium whitespace-nowrap"
+                  data-testid="tokens-pending-column"
+                  key={season}
+                  scope="col"
+                >
+                  <span className="inline-flex items-center gap-1">
+                    {t("tokens.season", { season })}
+                    <Spinner
+                      aria-label={t("state.seasonLoading", { season })}
+                      className="size-icon-xs"
+                    />
+                  </span>
+                </th>
+              ))}
               {view.columns.map((column, index) => (
                 <SortHeader
                   className={cn(
@@ -165,6 +187,7 @@ export function TokensTable({
                 kind={kind}
                 onHoverCol={setHoverCol}
                 locale={locale}
+                pending={pending}
                 row={row}
                 seasonLabel={seasonLabel}
                 view={view}
@@ -177,6 +200,7 @@ export function TokensTable({
               guild={view.guild}
               kind={kind}
               locale={locale}
+              pending={pending}
             />
           </tbody>
         </table>
@@ -258,6 +282,7 @@ function PlayerRow({
   view,
   locale,
   seasonLabel,
+  pending,
   hoverCol,
   onHoverCol,
 }: {
@@ -266,6 +291,7 @@ function PlayerRow({
   view: TokensView
   locale: string
   seasonLabel: (column: TokensColumn) => string
+  pending: readonly number[]
   hoverCol: HoverColumn
   onHoverCol: (column: HoverColumn) => void
 }) {
@@ -322,6 +348,7 @@ function PlayerRow({
         }}
         tooltip={t("tokens.avgTooltip")}
       />
+      <PendingCells pending={pending} />
       {view.columns.map((column, index) => {
         const cell = cells[index] ?? { value: null, tone: null }
         return (
@@ -469,6 +496,7 @@ function GuildRow({
   columns,
   guild,
   locale,
+  pending,
   hoverCol,
   onHoverCol,
 }: {
@@ -476,6 +504,7 @@ function GuildRow({
   columns: readonly TokensColumn[]
   guild: TokensGuildRow
   locale: string
+  pending: readonly number[]
   hoverCol: HoverColumn
   onHoverCol: (column: HoverColumn) => void
 }) {
@@ -513,6 +542,7 @@ function GuildRow({
       >
         {fmtDecimal(avg, 1, locale)}
       </td>
+      <PendingCells pending={pending} />
       {columns.map((column, index) => {
         const value = cells[index] ?? null
         return (
@@ -535,4 +565,13 @@ function GuildRow({
       })}
     </tr>
   )
+}
+
+/** A row's cells under the placeholder columns of seasons still loading. */
+function PendingCells({ pending }: { pending: readonly number[] }) {
+  return pending.map((season) => (
+    <td aria-busy="true" className="min-w-14 border-t px-2 py-1.5" key={season}>
+      <Skeleton className="ml-auto h-4 w-6" />
+    </td>
+  ))
 }

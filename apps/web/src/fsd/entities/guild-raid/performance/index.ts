@@ -11,6 +11,7 @@ export {
   type GuildRaidLoopSummary,
   type GuildRaidOverall,
   type GuildRaidPlayerFigures,
+  type GuildRaidSeasonDetail,
   type GuildRaidSeasonRef,
   type GuildRaidSummary,
   type GuildRaidTokens,
@@ -50,3 +51,6 @@ export {
 export { bandFillClass, bandTextClass } from "./lib/band-classes"
 export { OutcomeMark, PlacementBadge, StatusChip } from "./ui/markers"
 export { SpreadStrip } from "./ui/spread-strip"
+export { hasHitDetail, SEASON_NOT_FOUND } from "./model/season-detail"
+export { useLoadGuildRaidSeason } from "./model/use-load-guild-raid-season"
+export { useLoadGuildRaidHistory } from "./model/use-load-guild-raid-history"

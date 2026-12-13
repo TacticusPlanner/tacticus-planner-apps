@@ -3,6 +3,7 @@ import { useOutletContext } from "react-router"
 import type { BuiltGuildRaidPage } from "@/entities/guild-raid/setting"
 import type {
   GuildRaidFilterRequest,
+  GuildRaidSeasonDetail,
   GuildRaidSummary,
   RaidAccessFlags,
 } from "@/entities/guild-raid/performance"
@@ -21,6 +22,8 @@ export type PerformanceContext = {
   base: GuildRaidFilterRequest
   /** The summary for `view` (season resolved, filter echoed). */
   summary: GuildRaidSummary
+  /** How much of the summary's season is stored: only `Full` keeps hits, teams and loops. */
+  seasonDetail: GuildRaidSeasonDetail | undefined
   flags: RaidAccessFlags
   locale: string
 }

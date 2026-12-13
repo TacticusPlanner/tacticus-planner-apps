@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   Navigate,
@@ -19,13 +19,16 @@ import {
 } from "@workspace/ui/components/select"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
+import { toast } from "@workspace/ui/lib/toast"
 
 import { guildQueries } from "@/entities/guild"
 import {
   guildRaidPerformanceKeys,
   guildRaidPerformanceQueries,
   raidAccessFlags,
+  SEASON_NOT_FOUND,
   TeamMinimumPlayersContext,
+  useLoadGuildRaidSeason,
 } from "@/entities/guild-raid/performance"
 import type {
   GuildRaidFilterRequest,
@@ -90,6 +93,8 @@ const SEASON_LABEL_KEYS = {
   live: "toolbar.seasonLive",
   ended: "toolbar.seasonEnded",
   final: "toolbar.seasonFinal",
+  summary: "toolbar.seasonSummary",
+  notLoaded: "toolbar.seasonNotLoaded",
 } as const satisfies Record<SeasonStatus, string>
 
 /**
@@ -215,6 +220,73 @@ export function GuildPerformanceLayout() {
     enabled: flags !== null && !flags.noAccess && !settingsPending,
   })
   const summary = summaryQuery.data
+  const notFound = apiIssue(summaryQuery.error, SEASON_NOT_FOUND) !== null
+  // A URL season the guild hasn't stored: the newest season's list says whether it can be loaded.
+  const listQuery = useQuery({
+    ...guildRaidPerformanceQueries.summary("latest", view.filter),
+    enabled: notFound && view.season !== "latest",
+  })
+  const seasons = summary?.seasons ?? listQuery.data?.seasons
+
+  // Loading a not-loaded season (spec: guild-performance-shell, "A not-loaded season loads when chosen"). The
+  // URL keeps the season shown until the load succeeds; a season Tacticus no longer serves leaves the list.
+  const queryClient = useQueryClient()
+  const loadSeason = useLoadGuildRaidSeason()
+  // A season chosen in the switcher; a linked one is derived below, from the URL.
+  const [chosenSeason, setChosenSeason] = useState<number | null>(null)
+  // Sends the load; `settled` runs once it has an outcome the page acts on (success or not found).
+  const sendLoad = (season: number, settled?: () => void) => {
+    loadSeason.mutate(season, {
+      onSuccess: () => {
+        settled?.()
+        setView({ season })
+      },
+      onError: (error) => {
+        if (apiIssue(error, SEASON_NOT_FOUND) === null) return
+        settled?.()
+        toast.info(t("state.seasonUnavailable", { season }))
+        void queryClient.invalidateQueries({
+          queryKey: guildRaidPerformanceKeys.all,
+        })
+        // A link to it has no previous season to stay on: open the newest.
+        if (view.season === season) setView({ season: "latest" })
+      },
+    })
+  }
+  const startLoad = (season: number) => {
+    setChosenSeason(season)
+    sendLoad(season, () => setChosenSeason(null))
+  }
+  const pickSeason = (season: number) => {
+    if (seasons?.some((s) => s.season === season && s.detail === "NotLoaded")) {
+      startLoad(season)
+      return
+    }
+    setChosenSeason(null)
+    loadSeason.reset()
+    setView({ season: season === seasons?.[0]?.season ? "latest" : season })
+  }
+  const linkedNotLoaded =
+    typeof view.season === "number" &&
+    seasons?.some((s) => s.season === view.season && s.detail === "NotLoaded")
+      ? view.season
+      : null
+  const linkLoaded = useRef<number | null>(null)
+  // `sendLoad` is recreated each render: an effect event reads the latest without re-running the effect.
+  const loadLinked = useEffectEvent((season: number) => sendLoad(season))
+  useEffect(() => {
+    // The ref makes this run once per linked season.
+    if (linkedNotLoaded === null || linkLoaded.current === linkedNotLoaded) {
+      return
+    }
+    linkLoaded.current = linkedNotLoaded
+    loadLinked(linkedNotLoaded)
+  }, [linkedNotLoaded])
+  // The season being loaded: one chosen in the switcher, else one the URL names.
+  const pendingSeason = chosenSeason ?? linkedNotLoaded
+  const seasonDetail = summary?.seasons.find(
+    (s) => s.season === summary.season
+  )?.detail
   useGuildPerformanceTutorial(
     tab ?? "damage",
     flags,
@@ -262,12 +334,26 @@ export function GuildPerformanceLayout() {
     )
   }
 
-  const notFound =
-    apiIssue(summaryQuery.error, "guildRaidSeasonNotFound") !== null
   let body
   if (flags.noAccess) {
     body = <NoAccess />
-  } else if (summaryQuery.isPending) {
+  } else if (pendingSeason !== null && loadSeason.isError) {
+    body = (
+      <LoadFailure
+        retry={() => startLoad(pendingSeason)}
+        season={pendingSeason}
+      />
+    )
+  } else if (pendingSeason !== null) {
+    body = (
+      <PerformanceSkeleton
+        label={t("state.seasonLoading", { season: pendingSeason })}
+      />
+    )
+  } else if (
+    summaryQuery.isPending ||
+    (notFound && view.season !== "latest" && listQuery.isPending)
+  ) {
     body = <PerformanceSkeleton />
   } else if (notFound && view.season === "latest") {
     body = <NoSeasonYet guildName={`[${guild.tag}] ${guild.name}`} />
@@ -285,6 +371,7 @@ export function GuildPerformanceLayout() {
       setView,
       base,
       summary,
+      seasonDetail,
       flags,
       locale,
     }
@@ -316,6 +403,7 @@ export function GuildPerformanceLayout() {
       setView,
       base,
       summary,
+      seasonDetail,
       flags,
       locale,
     }
@@ -342,6 +430,9 @@ export function GuildPerformanceLayout() {
         flags={flags}
         setView={setView}
         summary={summary}
+        seasons={seasons}
+        pendingSeason={pendingSeason}
+        onPickSeason={pickSeason}
         view={view}
       />
       <AccessNotice
@@ -382,6 +473,9 @@ function PerformanceToolbar({
   view,
   setView,
   summary,
+  seasons = [],
+  pendingSeason,
+  onPickSeason,
   flags,
   canRefresh,
 }: {
@@ -390,6 +484,12 @@ function PerformanceToolbar({
   view: PerformanceView
   setView: (update: Partial<PerformanceView>) => void
   summary: GuildRaidSummary | undefined
+  /** The switcher's seasons: the summary's, or the newest season's while a linked season loads. */
+  seasons: GuildRaidSummary["seasons"] | undefined
+  /** A not-loaded season being loaded: shown selected and disabled meanwhile. */
+  pendingSeason: number | null
+  /** Opens a stored season, or loads a not-loaded one first. */
+  onPickSeason: (season: number) => void
   flags: RaidAccessFlags
   canRefresh: boolean
 }) {
@@ -415,8 +515,13 @@ function PerformanceToolbar({
   }, [observed, queryClient])
 
   const isMobile = useIsMobile()
-  const seasonValue = summary ? String(summary.season) : undefined
-  const statuses = seasonStatuses(summary?.seasons ?? [])
+  const seasonValue =
+    pendingSeason !== null
+      ? String(pendingSeason)
+      : summary
+        ? String(summary.season)
+        : undefined
+  const statuses = seasonStatuses(seasons)
   const updated = observed
     ? formatRelativeTime(Date.parse(observed), locale, nowMs)
     : null
@@ -452,23 +557,20 @@ function PerformanceToolbar({
         <>
           <ToolbarField label={t("toolbar.season")} testId="gp-season">
             <Select
-              disabled={!summary || seasonless}
-              onValueChange={(value) =>
-                setView({
-                  season:
-                    Number(value) === summary?.seasons[0]?.season
-                      ? "latest"
-                      : Number(value),
-                })
-              }
+              disabled={seasons.length === 0 || seasonless}
+              onValueChange={(value) => onPickSeason(Number(value))}
               value={seasonValue}
             >
               <SelectTrigger aria-label={t("toolbar.season")}>
                 <SelectValue placeholder={t("toolbar.seasonLoading")} />
               </SelectTrigger>
               <SelectContent position="popper">
-                {(summary?.seasons ?? []).map((season, index) => (
-                  <SelectItem key={season.season} value={String(season.season)}>
+                {seasons.map((season, index) => (
+                  <SelectItem
+                    disabled={season.season === pendingSeason}
+                    key={season.season}
+                    value={String(season.season)}
+                  >
                     {t(SEASON_LABEL_KEYS[statuses[index] ?? "final"], {
                       season: season.season,
                     })}

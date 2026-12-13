@@ -39,7 +39,8 @@ const MAX = 5
  */
 export function LeaderboardTab() {
   const { t } = useTranslation("guildPerformance")
-  const { summary, setView, flags, base } = usePerformanceContext()
+  const { summary, setView, flags, base, seasonDetail } =
+    usePerformanceContext()
   const isMobile = useIsMobile()
   const display = useRaidBossDisplay()
   const [bossTop, setBossTop] = useState(MAX)
@@ -94,6 +95,15 @@ export function LeaderboardTab() {
           </span>
         </div>
       )}
+      {/* A summary keeps one best hit per player on each boss and prime, so nobody appears twice on a card. */}
+      {!ownOnly && seasonDetail === "Summary" ? (
+        <p
+          className="text-xs text-muted-foreground"
+          data-testid="gp-lb-summary-note"
+        >
+          {t("leaderboard.summaryNote", { season: summary.season })}
+        </p>
+      ) : null}
       {isMobile && bosses.length > 1 ? (
         <div
           className="flex gap-2 overflow-x-auto pb-1"

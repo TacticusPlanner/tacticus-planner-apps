@@ -25,6 +25,9 @@ export type GuildRaidAccess = S["GuildRaidAccess"]
 export type GuildRaidTokens = S["GuildRaidTokensResponse"]
 export type GuildRaidTokensSeason = S["GuildRaidTokensSeason"]
 export type GuildRaidTokensRow = S["GuildRaidTokensRow"]
+/** How much of a season is stored: `Full` keeps each hit, `Summary` only per-player figures, `NotLoaded` can be
+ *  loaded from Tacticus (spec: guild-performance-shell). */
+export type GuildRaidSeasonDetail = S["GuildRaidSeasonDetail"]
 
 /** A stored season number, or the newest stored season. */
 export type GuildRaidSeasonRef = number | "latest"
@@ -93,4 +96,20 @@ export function getGuildRaidHits(
  *  allows (spec: guild-performance-tokens). */
 export function getGuildRaidTokens(signal?: AbortSignal) {
   return unwrap(apiClient().GET("/api/v1/guild/raid/tokens", { signal }))
+}
+
+/** Loads a past season from Tacticus and stores its summary; a stored season answers without calling Tacticus.
+ *  A season Tacticus no longer serves answers 404 `guildRaidSeasonNotFound`. */
+export function loadGuildRaidSeason(season: number) {
+  return unwrap(
+    apiClient().POST("/api/v1/guild/raid/seasons/{season}/load", {
+      params: { path: { season } },
+    })
+  )
+}
+
+/** Loads the guild's missing past seasons from Tacticus in one request, newest first, until it stores 12. It answers
+ *  with the seasons stored, those Tacticus no longer serves, and where a failed read stopped it (`failedAt`). */
+export function loadGuildRaidHistory() {
+  return unwrap(apiClient().POST("/api/v1/guild/raid/seasons/load-history"))
 }

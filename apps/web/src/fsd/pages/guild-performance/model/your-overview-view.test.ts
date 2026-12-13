@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 
+import { fmtCompact } from "@/entities/guild-raid/performance"
+
 import type {
   GuildRaidHit,
   GuildRaidPlayerFigures,
@@ -8,6 +10,7 @@ import type {
 
 import {
   bestHits,
+  copyLinesFromFigures,
   discordRarities,
   encounterComparison,
   yourSeason,
@@ -252,6 +255,83 @@ describe("discordRarities", () => {
         best: 2_880_000,
         bestUnitSetId: "hiveTyrant",
       },
+    ])
+  })
+})
+
+/** A per-enemy row of the caller's figures, from its hits and damage. */
+const enemyFigures = (
+  unitSetId: string,
+  difficulty: "Legendary" | "Mythic",
+  hits: number,
+  damage: number,
+  maxDamage: number
+) => ({
+  unitSetId,
+  difficulty,
+  set: 0,
+  encounterIndex: 0,
+  hits,
+  averageDamage: damage / hits,
+  maxDamage,
+  pi: 1,
+})
+
+describe("copyLinesFromFigures", () => {
+  it("sums a rarity's hits and damage over its enemies and names the best one's boss", () => {
+    const lines = copyLinesFromFigures([
+      enemyFigures(
+        "guildBossAvatarHiveTyrant",
+        "Legendary",
+        7,
+        9_800_000,
+        2_100_000
+      ),
+      enemyFigures(
+        "guildBossAvatarMagnus",
+        "Legendary",
+        5,
+        6_200_000,
+        2_880_000
+      ),
+    ])
+
+    expect(lines).toHaveLength(1)
+    const legendary = lines.at(0)
+    expect(legendary).toMatchObject({
+      difficulty: "Legendary",
+      hits: 12,
+      best: 2_880_000,
+      bestUnitSetId: "guildBossAvatarMagnus",
+    })
+    // 16,000,000 / 12, which the line reads as "average 1.33M".
+    expect(legendary?.average).toBeCloseTo(1_333_333.33, 1)
+    expect(fmtCompact(legendary?.average, "en-US")).toBe("1.33M")
+    expect(fmtCompact(legendary?.best, "en-US")).toBe("2.88M")
+  })
+
+  it("lists the highest rarity first and skips enemies without hits", () => {
+    expect(
+      copyLinesFromFigures([
+        enemyFigures(
+          "guildBossAvatarMagnus",
+          "Legendary",
+          5,
+          6_200_000,
+          2_880_000
+        ),
+        enemyFigures(
+          "guildBossAvatarMortarion",
+          "Mythic",
+          2,
+          1_800_000,
+          1_000_000
+        ),
+        { ...enemyFigures("guildBossAvatarGhaz", "Mythic", 1, 0, 0), hits: 0 },
+      ]).map((line) => [line.difficulty, line.hits])
+    ).toEqual([
+      ["Mythic", 2],
+      ["Legendary", 5],
     ])
   })
 })

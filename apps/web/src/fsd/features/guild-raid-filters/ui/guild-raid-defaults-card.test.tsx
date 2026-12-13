@@ -81,7 +81,9 @@ const echo = (body: Omit<Settings, "updatedAt" | "updatedBy">) => ({
 
 const latestSeason = {
   season: 114,
-  seasons: [{ season: 114, final: false, startsAt: null, endsAt: null }],
+  seasons: [
+    { season: 114, final: false, detail: "Full", startsAt: null, endsAt: null },
+  ],
   filter: {
     bosses: [{ bossId: "magnus", difficulty: "Mythic" }],
     automatic: true,

@@ -6,6 +6,8 @@
     "seasonLive": "Saison {{season}} · En cours",
     "seasonFinal": "Saison {{season}} · Terminée",
     "seasonEnded": "Saison {{season}} · Finie",
+    "seasonSummary": "Saison {{season}} · Résumé",
+    "seasonNotLoaded": "Saison {{season}} · Non chargée",
     "updated": "Mis à jour {{time}}",
     "refresh": "Actualiser les données du raid"
   },
@@ -69,7 +71,13 @@
     "resetToDefault": "Revenir à la valeur par défaut",
     "emptyFilter": "Aucune frappe ne correspond à vos filtres",
     "unconfirmed": "En attente de la confirmation de votre compte par un chef. Vous voyez déjà les totaux de la guilde ; vos frappes apparaîtront une fois confirmé.",
-    "ownOnly": "Les totaux de la guilde, les meilleures frappes et les frappes des autres membres sont masqués par les paramètres de votre guilde. Les moyennes de la guilde restent affichées pour comparer."
+    "ownOnly": "Les totaux de la guilde, les meilleures frappes et les frappes des autres membres sont masqués par les paramètres de votre guilde. Les moyennes de la guilde restent affichées pour comparer.",
+    "seasonLoading": "Chargement de la saison {{season}} depuis Tacticus…",
+    "seasonUnavailable": "La saison {{season}} n’est plus disponible sur Tacticus",
+    "detailNotKept": {
+      "title": "Le détail de la saison {{season}} n’est pas conservé",
+      "body": "Chaque saison conserve ses totaux, moyennes, PI, meilleures frappes avec leurs équipes, meilleures équipes et boucles. La liste des frappes individuelles est conservée pour les deux saisons les plus récentes."
+    }
   },
   "filters": {
     "everyTab": "Ces filtres s’appliquent à chaque onglet.",
@@ -241,7 +249,8 @@
     "avg": "moyenne {{damage}}",
     "showPrimes_one": "Afficher {{count}} prime",
     "showPrimes_other": "Afficher {{count}} primes",
-    "ownOnly": "Les meilleures frappes de la guilde sont masquées par les paramètres de votre guilde. Chaque carte affiche votre meilleure frappe."
+    "ownOnly": "Les meilleures frappes de la guilde sont masquées par les paramètres de votre guilde. Chaque carte affiche votre meilleure frappe.",
+    "summaryNote": "La saison {{season}} est conservée sous forme de résumé : chaque carte affiche la meilleure frappe de chaque joueur sur ce boss ou ce prime, donc chaque joueur n'apparaît qu'une fois."
   },
   "loops": {
     "metric": "Mesure",
@@ -345,7 +354,7 @@
   "tour": {
     "season": {
       "title": "Saison",
-      "content": "Chaque saison enregistrée, la plus récente d’abord. En cours est celle qui se joue."
+      "content": "Chaque saison enregistrée, la plus récente d’abord. En cours est celle qui se joue. Les anciennes saisons sont conservées sous forme de résumés, avec les totaux, les moyennes, le PI, les meilleures frappes et équipes, et les boucles, sans la liste des frappes individuelles. Les saisons marquées Non chargée sont récupérées depuis Tacticus quand vous les ouvrez."
     },
     "filters": {
       "title": "Filtres",
@@ -683,6 +692,7 @@
     "sparkLabel_one": "Dernière saison : {{values}}",
     "sparkLabel_other": "{{count}} dernières saisons : {{values}}",
     "empty": "aucun",
-    "saveFailed": "Impossible d'enregistrer votre affichage des jetons"
+    "saveFailed": "Impossible d'enregistrer votre affichage des jetons",
+    "olderFailed": "Impossible de charger les saisons plus anciennes"
   }
 }

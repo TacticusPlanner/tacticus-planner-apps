@@ -43,9 +43,12 @@ const SORTS: Record<MobileSort, TokensSort> = {
 export function TokensCards({
   view,
   locale,
+  pending = [],
 }: {
   view: TokensView
   locale: string
+  /** Older seasons still loading, oldest first: placeholder bars where the spark-bars have room. */
+  pending?: readonly number[]
 }) {
   const { t } = useTranslation("guildPerformance")
   const [sort, setSort] = useState<MobileSort>("lowestAvg")
@@ -54,6 +57,10 @@ export function TokensCards({
   const shown = showAll ? rows : rows.slice(0, FIRST_CARDS)
   const spark = view.columns.slice(-SPARK_SEASONS)
   const from = view.columns.length - spark.length
+  // Pending seasons are older than every stored one: they take the room the stored ones leave.
+  const placeholders = pending.slice(
+    Math.max(0, pending.length - (SPARK_SEASONS - spark.length))
+  )
 
   return (
     <section className="flex flex-col gap-3" data-testid="tokens-cards">
@@ -81,6 +88,7 @@ export function TokensCards({
               columns={spark}
               from={from}
               locale={locale}
+              pending={placeholders}
               row={row}
               view={view}
             />
@@ -112,12 +120,14 @@ function PlayerCard({
   columns,
   from,
   locale,
+  pending,
 }: {
   row: TokensRowView
   view: TokensView
   columns: readonly TokensColumn[]
   from: number
   locale: string
+  pending: readonly number[]
 }) {
   const { t } = useTranslation("guildPerformance")
   const newest = view.columns.at(-1)
@@ -149,6 +159,7 @@ function PlayerCard({
           cells={row.tokens.slice(from)}
           columns={columns}
           locale={locale}
+          pending={pending}
         />
         <div className="ml-auto flex flex-col text-right text-xs text-muted-foreground tabular-nums">
           <span className="text-sm font-medium text-foreground">
@@ -175,10 +186,12 @@ function SparkBars({
   cells,
   columns,
   locale,
+  pending,
 }: {
   cells: readonly TokensCellView[]
   columns: readonly TokensColumn[]
   locale: string
+  pending: readonly number[]
 }) {
   const { t } = useTranslation("guildPerformance")
   const values = cells
@@ -194,6 +207,14 @@ function SparkBars({
       className="flex h-10 items-end gap-1"
       role="img"
     >
+      {pending.map((season) => (
+        <span
+          aria-busy="true"
+          className="h-full w-3 animate-pulse rounded-sm bg-muted"
+          data-testid="tokens-spark-pending"
+          key={season}
+        />
+      ))}
       {columns.map((column, index) => {
         const cell = cells[index]
         if (!cell || cell.value === null) {

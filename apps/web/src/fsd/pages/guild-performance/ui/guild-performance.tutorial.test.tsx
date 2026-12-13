@@ -3,6 +3,11 @@ import { describe, expect, it, vi } from "vitest"
 
 import { raidAccessFlags } from "@/entities/guild-raid/performance"
 
+import de from "../../../../../public/locales/de/guildPerformance.json"
+import en from "../../../../../public/locales/en/guildPerformance.json"
+import es from "../../../../../public/locales/es/guildPerformance.json"
+import fr from "../../../../../public/locales/fr/guildPerformance.json"
+
 const useTourPageSteps = vi.hoisted(() => vi.fn())
 vi.mock("@/shared/tour", () => ({ useTourPageSteps }))
 vi.mock("react-i18next", () => ({
@@ -132,5 +137,32 @@ describe("useGuildPerformanceTutorial", () => {
       ).slice(shell.length)
       expect(tokensSteps.every((step) => step.data?.optional)).toBe(true)
     }
+  })
+
+  it("explains summaries and Not loaded seasons in the season step, on desktop and mobile", () => {
+    renderHook(() =>
+      useGuildPerformanceTutorial(
+        "damage",
+        raidAccessFlags("WholeGuild"),
+        false
+      )
+    )
+    const steps = useTourPageSteps.mock.lastCall?.[0] as {
+      desktop: { target: unknown; content: unknown }[]
+      mobile?: { target: unknown; content: unknown }[]
+    }
+    for (const layout of [steps.desktop, steps.mobile ?? steps.desktop]) {
+      const season = layout.find(
+        (step) => step.target === '[data-testid="gp-season"]'
+      )
+      expect(season?.content).toBe("tour.season.content")
+    }
+    expect(en.tour.season.content).toContain(
+      "Older seasons are kept as summaries: totals, averages, PI, best hits and teams, and loops"
+    )
+    expect(en.tour.season.content).toContain("Not loaded")
+    expect(de.tour.season.content).toContain("Nicht geladen")
+    expect(es.tour.season.content).toContain("Sin cargar")
+    expect(fr.tour.season.content).toContain("Non chargée")
   })
 })
