@@ -53,6 +53,7 @@ import {
   offersUnitFilterField,
   sectionFilterCounts,
   unitFilterAbilityAttacks,
+  unitFilterAbilityLevels,
   unitFilterAbilityRoles,
   unitFilterAbilityTargets,
   unitFilterAlliances,
@@ -108,15 +109,19 @@ const toNumber = (value: string | null) =>
   value === null ? null : Number(value)
 const asText = (value: number | null) => (value === null ? null : String(value))
 
+const abilityLevelOptions: SelectOption<number>[] = unitFilterAbilityLevels.map(
+  (level) => ({ value: level, label: String(level) })
+)
+
 // "None" (no stars yet) is never an owned unit's progression, so it is not offered.
 const starSteps = progressionOrder.filter((step) => !step.endsWith(":None"))
 
 /**
  * The standalone unit filter controls, shared by the desktop dialog and the mobile sheet, in five
  * sections: Unit, Progression, Attack, Abilities, and Traits and more. Each section title shows how
- * many of its filters are set. Rank range and stars range read the synced roster, so without one
- * they are disabled and explained. Each range (rank, stars, hits, attack range) is one cell with
- * both ends side by side, so a pair never splits across rows.
+ * many of its filters are set. Rank, stars and ability level ranges read the synced roster, so
+ * without one they are disabled and explained. Each range (rank, stars, ability levels, hits, attack
+ * range) is one cell with both ends side by side, so a pair never splits across rows.
  * `layout="panel"` (desktop) is a fixed three-column grid: a range takes two columns and ends its
  * row, so every row starts at the left edge. `layout="sheet"` (mobile) stacks one cell per row.
  */
@@ -133,7 +138,8 @@ export function UnitFilterFields({
   filters: UnitFilters
   update: (patch: Partial<UnitFilters>) => void
   options: UnitFilterOptions
-  /** `catalog` leaves out the filters that read the player's roster (rank and stars ranges). */
+  /** `catalog` leaves out the filters that read the player's roster (rank, stars and ability
+   *  level ranges). */
   scope?: UnitFilterScope
   /** A list of one kind: Unit type is left out, and for Machines of War the character-only fields. */
   kind?: UnitKind | null
@@ -163,6 +169,10 @@ export function UnitFilterFields({
     label: progressionText(t, step),
     icon: <ProgressionBadge value={step} />,
   }))
+  // A list or filter of one kind names its abilities as that kind does; a mixed list names both.
+  const abilityKind = kind ?? filters.kind ?? undefined
+  const ability1Label = label("ability1Level", { context: abilityKind })
+  const ability2Label = label("ability2Level", { context: abilityKind })
   const wide = layout === "panel" ? "col-span-2" : undefined
   const counts = sectionFilterCounts(filters)
   const offersTeams = teams !== undefined && teams.options.length > 0
@@ -276,7 +286,13 @@ export function UnitFilterFields({
         </Field>
       </FieldGroup>
       <FieldGroup
-        shown={offersAny("rarities", "rank", "stars")}
+        shown={offersAny(
+          "rarities",
+          "rank",
+          "stars",
+          "ability1Level",
+          "ability2Level"
+        )}
         title={label("groupProgression")}
         count={counts.progression}
         layout={layout}
@@ -372,6 +388,30 @@ export function UnitFilterFields({
             data-testid="unit-stars-max-filter"
           />
         </RangeField>
+        <AbilityLevelRange
+          offered={offers("ability1Level")}
+          label={ability1Label}
+          min={filters.ability1Min}
+          max={filters.ability1Max}
+          onMinChange={(level) => update({ ability1Min: level })}
+          onMaxChange={(level) => update({ ability1Max: level })}
+          disabled={!rosterAvailable}
+          describedBy={rosterNote}
+          className={wide}
+          testId="unit-ability1"
+        />
+        <AbilityLevelRange
+          offered={offers("ability2Level")}
+          label={ability2Label}
+          min={filters.ability2Min}
+          max={filters.ability2Max}
+          onMinChange={(level) => update({ ability2Min: level })}
+          onMaxChange={(level) => update({ ability2Max: level })}
+          disabled={!rosterAvailable}
+          describedBy={rosterNote}
+          className={wide}
+          testId="unit-ability2"
+        />
         {rosterNote ? (
           <p
             id={noteId}
@@ -753,6 +793,68 @@ function RangeField({
         {children[1]}
       </div>
     </div>
+  )
+}
+
+/** A range of one ability's level, 1 to 60, each end a searchable select of levels. */
+function AbilityLevelRange({
+  offered,
+  label: caption,
+  min,
+  max,
+  onMinChange,
+  onMaxChange,
+  disabled,
+  describedBy,
+  className,
+  testId,
+}: {
+  offered: boolean
+  label: string
+  min: number | null
+  max: number | null
+  onMinChange: (level: number | null) => void
+  onMaxChange: (level: number | null) => void
+  disabled: boolean
+  describedBy?: string
+  className?: string
+  testId: string
+}) {
+  const { t: label } = useTranslation("common", {
+    keyPrefix: "myGame.collection.toolbar",
+  })
+  const shared = {
+    placeholder: label("anyLevel"),
+    searchPlaceholder: label("searchLevels"),
+    emptyText: label("noLevels"),
+    options: abilityLevelOptions,
+    disabled,
+  }
+  return (
+    <RangeField
+      offered={offered}
+      label={caption}
+      icon="abilityLevel"
+      describedBy={describedBy}
+      className={className}
+    >
+      <SearchableSelect
+        {...shared}
+        label={label("abilityLevelFrom", { ability: caption })}
+        clearLabel={label("clearAbilityLevelFrom", { ability: caption })}
+        value={min ?? undefined}
+        onChange={(level) => onMinChange(level ?? null)}
+        data-testid={`${testId}-min-filter`}
+      />
+      <SearchableSelect
+        {...shared}
+        label={label("abilityLevelTo", { ability: caption })}
+        clearLabel={label("clearAbilityLevelTo", { ability: caption })}
+        value={max ?? undefined}
+        onChange={(level) => onMaxChange(level ?? null)}
+        data-testid={`${testId}-max-filter`}
+      />
+    </RangeField>
   )
 }
 

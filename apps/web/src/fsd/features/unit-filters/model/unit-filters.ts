@@ -1,4 +1,9 @@
-import { isProgression, isRank, rarityOrder } from "@workspace/game-domain"
+import {
+  isProgression,
+  isRank,
+  maxAbilityLevel,
+  rarityOrder,
+} from "@workspace/game-domain"
 import type {
   Alliance,
   Progression,
@@ -36,6 +41,12 @@ export const unitFilterAbilityRoles = abilityRoles
 export const unitFilterAbilityTargets = abilityTargets
 export const unitFilterAbilityAttacks = abilityAttacks
 
+/** The ability levels the Ability level ranges offer: 1 to the highest level in the game. */
+export const unitFilterAbilityLevels: readonly number[] = Array.from(
+  { length: maxAbilityLevel },
+  (_, index) => index + 1
+)
+
 export const unitFilterAttackTypes = ["melee", "ranged"] as const
 type UnitFilterAttackType = (typeof unitFilterAttackTypes)[number]
 
@@ -67,6 +78,14 @@ export interface UnitFilters {
   /** Roster scope only: rarity and stars of owned units. */
   starsMin: Progression | null
   starsMax: Progression | null
+  /**
+   * Roster scope only: owned units' ability levels, the first ability (a character's active, a
+   * Machine of War's primary) and the second (passive, secondary), each a range from 1 to 60.
+   */
+  ability1Min: number | null
+  ability1Max: number | null
+  ability2Min: number | null
+  ability2Max: number | null
   kind: UnitKind | null
   /** No summons, optional, conditional or forced summons; characters and MoWs alike. */
   summons: UnitSummons | null
@@ -98,6 +117,10 @@ export const defaultUnitFilters: UnitFilters = {
   rankMax: null,
   starsMin: null,
   starsMax: null,
+  ability1Min: null,
+  ability1Max: null,
+  ability2Min: null,
+  ability2Max: null,
   kind: null,
   summons: null,
   abilityRole: null,
@@ -160,7 +183,9 @@ export function sectionFilterCounts(
     progression: countSet(
       filters.rarities.length > 0,
       filters.rankMin !== null || filters.rankMax !== null,
-      filters.starsMin !== null || filters.starsMax !== null
+      filters.starsMin !== null || filters.starsMax !== null,
+      filters.ability1Min !== null || filters.ability1Max !== null,
+      filters.ability2Min !== null || filters.ability2Max !== null
     ),
     attack: countSet(
       filters.attack !== null,
@@ -199,6 +224,8 @@ export type UnitFilterField =
   | "rarities"
   | "rank"
   | "stars"
+  | "ability1Level"
+  | "ability2Level"
   | "attack"
   | "hits"
   | "range"
@@ -212,7 +239,12 @@ export type UnitFilterField =
   | "shardSources"
 
 /** The fields only the player's roster can answer. */
-const rosterFields = new Set<UnitFilterField>(["rank", "stars"])
+const rosterFields = new Set<UnitFilterField>([
+  "rank",
+  "stars",
+  "ability1Level",
+  "ability2Level",
+])
 /** The fields that read catalog properties Machines of War do not have (no starting rarity, no
  *  attack profile, traits or shard drops). */
 const characterOnlyFields = new Set<UnitFilterField>([

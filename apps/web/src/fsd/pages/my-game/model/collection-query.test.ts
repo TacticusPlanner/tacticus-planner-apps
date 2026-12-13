@@ -74,6 +74,16 @@ describe("activeFilterCount", () => {
     expect(activeUnitFilterCount(query)).toBe(8)
   })
 
+  it("counts each ability level range once", () => {
+    const query = {
+      ...defaultCollectionQuery,
+      ability1Min: 1,
+      ability1Max: 35,
+      ability2Max: 50,
+    }
+    expect(activeUnitFilterCount(query)).toBe(2)
+  })
+
   it("clears every panel filter but keeps the search, quick filter, Owned only and view", () => {
     const query: CollectionQuery = {
       search: "ti",
@@ -85,6 +95,10 @@ describe("activeFilterCount", () => {
       rankMax: "Diamond3",
       starsMin: "Legendary:RedThreeStars",
       starsMax: "Legendary:RedThreeStars",
+      ability1Min: 1,
+      ability1Max: 35,
+      ability2Min: 40,
+      ability2Max: null,
       hideUnowned: true,
       kind: "character",
       summons: "forced",

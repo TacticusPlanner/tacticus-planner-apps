@@ -165,6 +165,21 @@ describe("useCollectionQuery", () => {
     expect(result.current.location.search).toBe("?hitsMin=2&hitsMax=4")
   })
 
+  it("reads the ability level ranges, swapping one set backwards and dropping a level out of 1-60", () => {
+    const { result } = renderAt(
+      "/my-game/collection?ability1Min=35&ability1Max=1&ability2Min=0&ability2Max=60"
+    )
+    expect(result.current.state.query).toMatchObject({
+      ability1Min: 1,
+      ability1Max: 35,
+      ability2Min: null,
+      ability2Max: 60,
+    })
+    expect(result.current.location.search).toBe(
+      "?ability1Min=1&ability1Max=35&ability2Max=60"
+    )
+  })
+
   it("keeps catalog-checked values while the catalog loads", () => {
     const { result } = renderAt("/my-game/collection?trait=Psyker&move=3", {
       catalogLoading: true,
