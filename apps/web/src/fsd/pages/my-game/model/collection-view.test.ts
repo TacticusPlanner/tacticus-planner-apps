@@ -1023,6 +1023,40 @@ describe("buildCollectionView with a query", () => {
     expect(ids(view)).toEqual(["ultraCalgar", "ultraTitus"])
   })
 
+  it("ability level ranges list only owned units, characters and Machines of War, inside them", () => {
+    const roster = signedIn({
+      characters: [
+        character("ultraTitus", { abilities: abilities(35, 50) }),
+        character("ultraCalgar", { abilities: abilities(1, 20) }),
+        character("ultraTigurius", { abilities: abilities(36, 50) }),
+      ],
+      mows: [mowRecord("ultraDreadnought", { abilities: abilities(30, 45) })],
+      shards: [],
+    })
+
+    // The first ability (active / primary) from 1 to 35: Tigurius at 36 is out, unowned units too.
+    const first = buildCollectionView(
+      catalog,
+      roster,
+      labels,
+      query({ ability1Min: 1, ability1Max: 35 })
+    )
+    expect(new Set(ids(first))).toEqual(
+      new Set(["ultraCalgar", "ultraDreadnought", "ultraTitus"])
+    )
+
+    // Both ranges together, the second (passive / secondary) from 45 up.
+    const both = buildCollectionView(
+      catalog,
+      roster,
+      labels,
+      query({ ability1Max: 35, ability2Min: 45 })
+    )
+    expect(new Set(ids(both))).toEqual(
+      new Set(["ultraDreadnought", "ultraTitus"])
+    )
+  })
+
   it("hides factions without a match and counts only matching units", () => {
     const view = buildCollectionView(
       catalog,
@@ -1091,6 +1125,7 @@ describe("buildCollectionView with a query", () => {
         alliance: "Imperial",
         quick: "canAscend",
         rankMin: "Gold1",
+        ability1Min: 10,
         hideUnowned: true,
       })
     )
@@ -1103,6 +1138,7 @@ describe("buildCollectionView with a query", () => {
       alliance: "Imperial",
       quick: null,
       rankMin: null,
+      ability1Min: null,
       hideUnowned: false,
     })
   })

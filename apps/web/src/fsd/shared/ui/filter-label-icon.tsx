@@ -1,4 +1,5 @@
 import {
+  abilityBadgeIcon,
   battleGlyphIcon,
   campaignIcon,
   countdownIcon,
@@ -41,6 +42,8 @@ const FILTER_LABEL_ICONS = {
   rarity: [rarityIcon("Legendary")],
   rank: [rankIcon("Gold1")],
   stars: [heroStarIcon()],
+  // Ability levels are raised with ability badges.
+  abilityLevel: [abilityBadgeIcon("Legendary", "Imperial")],
   unitType: [gameMenuIcon("heroes")],
   attackType: [statIcon("melee")],
   summons: [battleGlyphIcon("summon")],
