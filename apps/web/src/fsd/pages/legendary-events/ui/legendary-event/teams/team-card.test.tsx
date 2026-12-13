@@ -121,6 +121,13 @@ const depthField = () => screen.getByTestId("team-card-depth")
 const stepperInput = () =>
   within(depthField()).getByTestId("number-stepper-input")
 const summary = () => screen.getByTestId("team-card-depth-summary")
+/** The depth bar's segments by band, in battle order (an open segment has none). */
+const barBands = () =>
+  [
+    ...screen
+      .getByTestId("team-card-depth-bar")
+      .querySelectorAll("[data-band]"),
+  ].map((segment) => segment.getAttribute("data-band"))
 
 function renderCard(
   value: LegendaryEventTeam,
@@ -405,15 +412,71 @@ describe("TeamCard", () => {
       "4–7"
     )
     expect(summary()).toHaveTextContent(/^1–3 cleared · to 7, set by you/)
-    const bands = [
-      ...screen
-        .getByTestId("team-card-depth-bar")
-        .querySelectorAll("[data-band]"),
-    ].map((segment) => segment.getAttribute("data-band"))
+    const bands = barBands()
     expect(bands.slice(0, 4)).toEqual(["cleared", "cleared", "cleared", "sure"])
     openDepth()
     expect(
       within(screen.getByTestId("team-card-depth-breakdown")).getByText("1–3")
+    ).toHaveAttribute("data-row", "cleared")
+  })
+
+  it("skips battles cleared after a missed one in the pill, bar and summary (REQ-300)", () => {
+    const model = buildLanePointsModel(teamLane)
+    const both = {
+      objectivesCleared: [0, 1, 2],
+      highScore: 100,
+      encounterPoints: 100,
+    }
+    // Both covered objectives cleared in battles 1–3 and 5–6; battle 4 has only defeat-all.
+    const progress = buildSyncedLaneProgress(model, {
+      encounters: [
+        both,
+        both,
+        both,
+        { objectivesCleared: [0], highScore: 100, encounterPoints: 100 },
+        both,
+        both,
+      ],
+    })
+    const card = buildTeamCardViewModel(
+      team(),
+      teamLane,
+      teamUnitList,
+      undefined,
+      1,
+      undefined,
+      null,
+      undefined,
+      progress,
+      model
+    )
+    expect(card.clearedBattles).toBe(3)
+    expect(card.clearedAfterGap).toEqual([5, 6])
+    render(
+      <ul>
+        <TeamCard actions={actions()} card={card} lane={teamLane} />
+      </ul>,
+      { wrapper: i18nWrapper(i18n) }
+    )
+    const pill = screen.getByTestId("team-card-depth-headline")
+    expect(pill).toHaveTextContent("4, 7")
+    expect(pill).toHaveAccessibleName(/Battles 4, 7 to play$/)
+    expect(summary()).toHaveTextContent(/^1–3, 5–6 cleared · to 7, set by you/)
+    const bands = barBands()
+    expect(bands.slice(0, 7)).toEqual([
+      "cleared",
+      "cleared",
+      "cleared",
+      "sure",
+      "cleared",
+      "cleared",
+      "sure",
+    ])
+    openDepth()
+    expect(
+      within(screen.getByTestId("team-card-depth-breakdown")).getByText(
+        "1–3, 5–6"
+      )
     ).toHaveAttribute("data-row", "cleared")
   })
 

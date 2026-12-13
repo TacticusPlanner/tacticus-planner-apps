@@ -37,6 +37,7 @@ import type {
 } from "@/entities/legendary-event"
 import {
   ClearDepthEditor,
+  depthPillLabels,
   depthEstimateContext,
   editStartsFromEstimate,
 } from "@/features/legendary-event-plan"
@@ -203,6 +204,7 @@ export function TeamCard({
         <ClearDepthEditor
           battleCount={lane.battleIds.length}
           cleared={card.clearedBattles}
+          clearedAfterGap={card.clearedAfterGap}
           data-testid="team-card-depth"
           estimate={card.estimate}
           inline
@@ -390,35 +392,20 @@ function DepthPill({
 }) {
   const { t } = useTranslation("legendaryEvents")
   const range = depthRange(bar)
-  const text =
-    range.kind === "unset"
-      ? t("teams.depthBar.unsetShort")
-      : range.kind === "none"
-        ? t("teams.depthBar.cannotClearShort")
-        : range.kind === "done"
-          ? t("teams.depthBar.doneShort")
-          : range.from === range.to
-            ? t("teams.depthBar.rangeOne", { battle: range.to })
-            : t("teams.depthBar.rangeFrom", { from: range.from, to: range.to })
-  const state =
-    range.kind === "unset"
-      ? t("teams.depthBar.unset")
-      : range.kind === "none"
-        ? t("teams.depthBar.cannotClear")
-        : range.kind === "done"
-          ? t("teams.depthBar.doneLabel", { cleared: range.cleared })
-          : t("teams.depthBar.rangeLabel", { from: range.from, to: range.to })
+  const { text, state } = depthPillLabels(range, t)
   return (
     <Button
       aria-expanded={editing}
       aria-label={`${t("teams.depthEditor.open", { name })}: ${state}`}
       className={cn(
         "shrink-0 rounded-full tabular-nums",
-        range.kind === "range" &&
+        (range.kind === "range" || range.kind === "list") &&
           (bar.tone === "close"
             ? "border-transparent bg-(--season-fit-caution)/20"
             : "border-transparent bg-(--event-legendary)/20"),
-        range.kind !== "range" && "text-muted-foreground"
+        range.kind !== "range" &&
+          range.kind !== "list" &&
+          "text-muted-foreground"
       )}
       data-testid="team-card-depth-headline"
       onClick={onOpen}
@@ -457,7 +444,10 @@ function DepthSummary({
         <span
           className={cn(
             "inline-flex items-center gap-1.5 whitespace-nowrap",
-            (key === "sure" || key === "manual" || key === "clears") &&
+            (key === "sure" ||
+              key === "sureList" ||
+              key === "manual" ||
+              key === "clears") &&
               "text-foreground",
             key === "close" && "text-(--season-fit-caution)"
           )}

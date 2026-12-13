@@ -62,10 +62,19 @@ export {
   buildSyncedLaneProgress,
   objectiveClearedCounts,
   objectiveClearedThrough,
+  teamClearedBattles,
   teamClearedThrough,
   type BattleProgressView,
   type LaneProgressView,
 } from "./lib/synced-lane-progress"
+export {
+  battleRuns,
+  compactBattleRuns,
+  battlesLeft,
+  formatBattleRuns,
+  splitClearedBattles,
+  type BattleRun,
+} from "./lib/battle-runs"
 export { type ReadState } from "./model/use-read-state"
 export { useLegendaryEvents } from "./model/use-legendary-events"
 export { useMinuteNow } from "./model/use-minute-now"

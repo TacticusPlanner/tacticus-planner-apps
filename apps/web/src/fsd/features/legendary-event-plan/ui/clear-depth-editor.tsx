@@ -5,6 +5,7 @@ import type { TFunction } from "i18next"
 import { Button } from "@workspace/ui/components/button"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
+import { formatBattleRuns } from "@/entities/legendary-event"
 import type { ClearEstimate } from "@/entities/legendary-event"
 import { numberFormat } from "@/shared/lib"
 import {
@@ -37,6 +38,7 @@ export function ClearDepthEditor({
   value,
   estimate,
   cleared,
+  clearedAfterGap = [],
   lockedMemberCount,
   battleCount,
   onChange,
@@ -51,6 +53,8 @@ export function ClearDepthEditor({
   estimate: ClearEstimate | null
   /** Battles 1..cleared already cleared for every objective the team covers. */
   cleared: number
+  /** Battles past the first gap that are cleared too (REQ-300); the breakdown skips them. */
+  clearedAfterGap?: readonly number[]
   /** Members the roster does not hold (not counted in the estimate). */
   lockedMemberCount: number
   battleCount: number
@@ -63,7 +67,12 @@ export function ClearDepthEditor({
   const isMobile = useIsMobile()
   const number = numberFormat(i18n.language)
   const display = clearDepthDisplay(value, estimate)
-  const rows = clearDepthBreakdown(cleared, estimate, battleCount)
+  const rows = clearDepthBreakdown(
+    cleared,
+    estimate,
+    battleCount,
+    clearedAfterGap
+  )
   const rowLabel = (row: ClearDepthBreakdownRow) =>
     breakdownRowLabel(row, t, number)
   const rowValue = (row: ClearDepthBreakdownRow) =>
@@ -264,6 +273,7 @@ function breakdownRowValue(
     return t("teams.depthEditor.shortValue", {
       percent: number.format(row.pct),
     })
+  if (row.runs) return formatBattleRuns(row.runs)
   return row.from === row.to ? String(row.from) : `${row.from}–${row.to}`
 }
 
