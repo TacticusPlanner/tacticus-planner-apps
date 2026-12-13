@@ -7,9 +7,8 @@ import { PageHeaderSettings, PageToolbar } from "@/shared/ui"
  *  scope (the shared project select, first like on every page that scopes by project), the status
  *  and Type filters, Select goals and, on mobile, Reorder. View: Layout,
  *  Group by, Sort, Season fit and, while grouped, Collapse/Expand all; on mobile they sit in the
- *  View sheet. Actions: Create goal on desktop (today's mobile has the bottom nav's Add Goal,
- *  which preselects the same project scope; the V2 phone navigation drops it from the bar, so
- *  phones get the toolbar's button too). Planning settings is the page header's Settings button. The
+ *  View sheet, behind an icon button. Actions: Create goal (an icon button on phones, so the
+ *  project select keeps row 1 next to View and Create goal). Planning settings is the page header's Settings button. The
  *  bulk actions live in the select bar while select mode is on. */
 export function GoalsToolbar({
   projectScope,
@@ -46,6 +45,7 @@ export function GoalsToolbar({
       <PageHeaderSettings>{planningSettings}</PageHeaderSettings>
       <PageToolbar
         actions={createGoal}
+        compactView
         find={
           <>
             {projectScope}

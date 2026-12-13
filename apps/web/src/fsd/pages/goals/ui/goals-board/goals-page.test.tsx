@@ -443,7 +443,13 @@ describe("GoalsPage", () => {
     renderPage()
 
     await screen.findByTestId("goals-page-empty")
-    expect(screen.getByTestId("goals-create-goal")).toBeInTheDocument()
+    // An icon button there (the project select keeps row 1), still named Create goal.
+    expect(screen.getByTestId("goals-create-goal")).toHaveAccessibleName(
+      "Create goal"
+    )
+    expect(screen.getByTestId("goals-create-goal")).not.toHaveTextContent(
+      "Create goal"
+    )
   })
 
   it("renders a Planning Settings entry point that opens the dialog", async () => {
