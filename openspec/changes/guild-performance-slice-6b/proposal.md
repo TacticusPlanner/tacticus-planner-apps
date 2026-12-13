@@ -9,7 +9,7 @@ Guild leaders can't see who used their raid tokens and bombs each season, or who
   - **Tokens heat table:** a sticky player column, one column per season (oldest left, the live season last and tagged "Live"), and Avg.
   - **Bombs table:** the same grid, uncoloured.
   - **Cells:** coloured by band, and hatched where no hit is recorded.
-  - **Live season:** coloured against thresholds pro-rated to the day of the season, with a dashed outline and a "X so far · on day N of M full spend would be T" tooltip.
+  - **Live season:** coloured against thresholds pro-rated to the day of the season, with a solid left edge on its column and a "X so far · on day N of M full spend would be T" tooltip.
   - **Equal thresholds:** when both thresholds are equal, the amber band leaves the cells and the legend.
   - **Mobile:** one card per player with spark-bars and a sort select.
   - **Shell:** Tokens ignores the shell's season and filters, and says so.

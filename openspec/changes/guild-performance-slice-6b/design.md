@@ -99,7 +99,7 @@ The split follows the handout's decided mobile form: a 13-column heat table is u
 
 ### Hatch and colour
 
-The hatch is a CSS `repeating-linear-gradient` on a neutral token. Band colours reuse `guild-raid/performance/lib/band-classes.ts` (above, around, below → green, amber, red), so the light theme's AA contrast from 6a carries over. The live column's dashed outline uses the existing border token.
+The hatch is a CSS `repeating-linear-gradient` on a neutral token. Band colours reuse `guild-raid/performance/lib/band-classes.ts` (above, around, below → green, amber, red), so the light theme's AA contrast from 6a carries over. The live column is marked by one solid left edge in the Live chip's text colour (`success-foreground`), from its header through the Guild average row. The hovered row and column are veiled with an inset shadow mixed from the foreground colour, so the veil lies over a cell's band colour without replacing it.
 
 ### Contract
 

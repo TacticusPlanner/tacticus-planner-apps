@@ -26,6 +26,11 @@ The app SHALL serve the Guild Raid pages at `/guild/raid/:page` under one shared
 - **WHEN** they open `/guild/raid/loops`
 - **THEN** they are redirected to `/guild`
 
+#### Scenario: Your overview's path
+
+- **WHEN** a member opens `/guild/raid/your-overview`
+- **THEN** Your overview opens
+
 ## ADDED Requirements
 
 ### Requirement: A page that ignores the season and filters says so

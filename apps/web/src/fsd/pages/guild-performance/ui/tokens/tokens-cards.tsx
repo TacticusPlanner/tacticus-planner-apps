@@ -142,7 +142,6 @@ function PlayerCard({
           {row.player.label ?? ""}
         </span>
         {row.player.isCaller ? <StatusChip kind="you" /> : null}
-        {row.player.isFormer ? <StatusChip kind="former" /> : null}
       </header>
       <div className="flex items-end gap-3">
         <SparkBars

@@ -299,15 +299,19 @@ describe("Tokens table", () => {
     ])
     expect(within(table).getByText("tokens.outOf|28")).toBeInTheDocument()
 
-    expect(rowLabels(table)).toEqual(["Achips.you", "B", "Cchips.former"])
-    const [a, b, c] = within(table).getAllByTestId("tokens-row")
+    // C, a former player, is left out; the guild row still counts C.
+    expect(rowLabels(table)).toEqual(["Achips.you", "B"])
+    const [a, b] = within(table).getAllByTestId("tokens-row")
     expect(cellTexts(a!)).toEqual(["26.0", "28", "24", "12"])
     expect(cellTexts(b!)).toEqual(["20.0", "", "20", "0"])
-    expect(cellTexts(c!)).toEqual(["22.0", "22", "", ""])
-    // Empty cells are hatched; the live column is outlined.
-    const cCells = within(c!).getAllByTestId("tokens-cell")
-    expect(cCells[2]?.className).toContain("repeating-linear-gradient")
-    expect(cCells[3]?.className).toContain("outline-dashed")
+    // Empty cells are hatched; the live column has one solid left edge, its header included.
+    const bCells = within(b!).getAllByTestId("tokens-cell")
+    expect(bCells[1]?.className).toContain("repeating-linear-gradient")
+    expect(bCells[3]?.className).toContain("border-l-success-foreground")
+    expect(bCells[2]?.className).not.toContain("border-l-success-foreground")
+    expect(within(table).getByTestId("tokens-sort-2").className).toContain(
+      "border-l-success-foreground"
+    )
 
     const guildCells = within(within(table).getByTestId("tokens-guild-row"))
       .getAllByRole("cell")
@@ -322,6 +326,29 @@ describe("Tokens table", () => {
       "2",
       "1",
     ])
+  })
+
+  it("veils the hovered cell's column, its header included", async () => {
+    const user = userEvent.setup({ advanceTimers: () => undefined })
+    renderAt("/guild/raid/tokens")
+
+    const table = await screen.findByTestId("tokens-table")
+    const [a, b] = within(table).getAllByTestId("tokens-row")
+    await user.hover(within(a!).getAllByTestId("tokens-cell")[1]!)
+
+    // The column veil is an unconditional inset shadow (the row's is under `group-hover/row:`).
+    const veiled = (element: Element | undefined) =>
+      element?.className
+        .split(" ")
+        .some((name) => name.startsWith("shadow-[inset")) ?? false
+    expect(veiled(within(b!).getAllByTestId("tokens-cell")[1])).toBe(true)
+    expect(veiled(within(b!).getAllByTestId("tokens-cell")[2])).toBe(false)
+    expect(veiled(within(table).getByTestId("tokens-sort-0"))).toBe(true)
+    // Rows highlight through CSS: each row is a hover group.
+    expect(a!.className).toContain("group/row")
+
+    await user.unhover(table)
+    expect(veiled(within(b!).getAllByTestId("tokens-cell")[1])).toBe(false)
   })
 
   it("names each cell's player, season, value and band", async () => {
@@ -349,7 +376,8 @@ describe("Tokens table", () => {
     const live = within(within(table).getAllByTestId("tokens-row")[0]!)
       .getAllByTestId("tokens-cell")
       .at(-1)!
-    await user.hover(within(live).getByText("12"))
+    // Anywhere in the cell opens it, not only the number.
+    await user.hover(live)
 
     expect(
       (await screen.findAllByText("tokens.soFarDay|12|9|13|19")).length
@@ -364,11 +392,10 @@ describe("Tokens table", () => {
     await user.click(
       within(within(table).getByTestId("tokens-sort-1")).getByRole("button")
     )
-    expect(rowLabels(table)).toEqual(["Achips.you", "B", "Cchips.former"])
+    expect(rowLabels(table)).toEqual(["Achips.you", "B"])
     expect(rowLabels(screen.getByTestId("tokens-bombs"))).toEqual([
       "Achips.you",
       "B",
-      "Cchips.former",
     ])
     expect(within(table).getByTestId("tokens-sort-1")).toHaveAttribute(
       "aria-sort",
@@ -378,8 +405,7 @@ describe("Tokens table", () => {
     await user.click(
       within(within(table).getByTestId("tokens-sort-1")).getByRole("button")
     )
-    // Lowest first, the empty cell still last.
-    expect(rowLabels(table)).toEqual(["B", "Achips.you", "Cchips.former"])
+    expect(rowLabels(table)).toEqual(["B", "Achips.you"])
   })
 })
 

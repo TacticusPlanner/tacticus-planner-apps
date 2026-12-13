@@ -8,7 +8,7 @@ The Guild Raid Tokens page answers "who spent their tokens and bombs each season
 
 Tokens at `/guild/raid/tokens` SHALL read `GET guild/raid/tokens` and ignore the shell's season and filters. On desktop it SHALL show a settings bar, then a **Tokens** card and a **Bombs** card, one above the other. Each card is a table:
 
-- a sticky first column with the player's label, a "You" chip and blue tint on the caller's row, and a "Former" chip for a former player
+- a sticky first column with the player's label, a "You" chip and blue tint on the caller's row (former players are left out; see "Tokens leaves former players out")
 - an "Avg" column straight after the label, sticky with it, so the average stays in view while the seasons scroll
 - one column per entry of `seasons`, oldest left, headed "Season 113", with the live season last and tagged "Live"
 
@@ -33,7 +33,7 @@ Below `WholeGuild`, the caller's row (when the read returns one) SHALL be follow
 - **GIVEN** the API's worked example (seasons 113 and 114 final, 115 live; A `{28,3}`, `{24,2}`, `{12,1}`; B null, `{20,1}`, `{0,0}`; C, former, `{22,0}`, null, null) and a `WholeGuild` Leader
 - **WHEN** they open Tokens
 - **THEN** the Tokens table has columns "Avg", "Season 113", "Season 114" and "Season 115 · Live"
-- **AND** A reads 26.0, 28, 24 and 12, B reads 20.0, hatched, 20 and 0, and C, with a "Former" chip, reads 22.0, 22, hatched and hatched
+- **AND** A reads 26.0, 28, 24 and 12, B reads 20.0, hatched, 20 and 0, and C, a former player, has no row
 - **AND** the closing "Guild average" row reads 23.5, 25.0, 22.0 and 6.0
 
 #### Scenario: Sort by a season
@@ -79,7 +79,7 @@ For the live season (the newest entry of `seasons` that is not final), when its 
 
 `tokenDays` must also be known for this.
 
-The live column is coloured against those thresholds. Its cells SHALL have a dashed outline, and their tooltip SHALL read "X so far · on day N of M full spend would be T", where T is the pro-rated `fullSpendAt`.
+The live column is coloured against those thresholds. Its column SHALL carry the live edge (see "Tokens marks the live column with an edge and follows the pointer"), and its cells' tooltip SHALL read "X so far · on day N of M full spend would be T", where T is the pro-rated `fullSpendAt`.
 
 When the dates are null, or now is past `endsAt`, the live column SHALL use the full thresholds, and the tooltip SHALL read "X so far". Gradient mode ignores pro-rating. The pro-rated thresholds use the bands in effect (see "Players can keep their own colour bands").
 
@@ -195,3 +195,29 @@ The Guild Raid tour SHALL add Tokens steps after the shell's:
 
 - **WHEN** a Leader plays the tour on Tokens on desktop
 - **THEN** it visits the shell steps, then the settings bar, the Tokens table and the Bombs table
+
+### Requirement: Tokens leaves former players out
+
+The Tokens table and cards SHALL show a row only for players who are current guild members. Former players SHALL NOT be listed, and the "Former" chip SHALL NOT appear on Tokens. The Guild average row SHALL stay as the tokens read gives it, still counting former players' spend in the seasons they were members.
+
+#### Scenario: A former player
+
+- **GIVEN** the tokens read lists current members A and B, and former member C
+- **WHEN** a member opens Tokens
+- **THEN** only A and B have rows, and the Guild average row reads as the API gave it
+
+### Requirement: Tokens marks the live column with an edge and follows the pointer
+
+In the Tokens and Bombs tables, the live season's column SHALL be marked by one solid edge down its left side, from its header through the Guild average row, in the Live chip's text colour, instead of a dashed outline on each cell.
+
+On hover, the row under the pointer SHALL be highlighted, its sticky player and Avg cells included, and so SHALL the column under the pointer, its header and Guild average cell included. The highlight SHALL lie over each cell's band colour without replacing it, and SHALL clear when the pointer leaves the table.
+
+#### Scenario: Hovering a cell
+
+- **WHEN** the pointer rests on player B's Season 110 cell
+- **THEN** B's row and the Season 110 column are highlighted, and every other cell keeps only its band colour
+
+#### Scenario: The live column
+
+- **GIVEN** Season 115 is live
+- **THEN** a solid edge runs down the left of the Season 115 column, and its cells have no dashed outline

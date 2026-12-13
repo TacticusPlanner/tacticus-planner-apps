@@ -42,7 +42,7 @@ const worked: GuildRaidTokens = {
   ],
   players: [
     {
-      player: player("C", false, true),
+      player: player("C"),
       cells: [{ tokens: 22, bombs: 0 }, empty, empty],
       averageTokens: 22,
       averageBombs: 0,
@@ -79,6 +79,25 @@ const DAY_9 = Date.parse("2026-12-10T18:00:00Z")
 const LAST_DAY = Date.parse("2026-12-14T12:00:00Z")
 
 describe("tokensView", () => {
+  it("leaves former players out, and the guild row as the API counted it", () => {
+    const view = tokensView(
+      {
+        ...worked,
+        players: worked.players.map((row) =>
+          row.player.label === "C"
+            ? { ...row, player: player("C", false, true) }
+            : row
+        ),
+      },
+      BANDS,
+      "Thresholds",
+      DAY_9
+    )
+
+    expect(view.rows.map((row) => row.player.label)).toEqual(["A", "B"])
+    expect(view.guild.tokens).toEqual([25, 22, 6])
+  })
+
   it("lays out the worked example, sorted by label", () => {
     const view = tokensView(worked, BANDS, "Thresholds", DAY_9)
 

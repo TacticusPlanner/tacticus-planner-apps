@@ -22,9 +22,16 @@ export const BAND_FILL: Record<Band, string> = {
 export const HATCH_CLASS =
   "bg-[repeating-linear-gradient(135deg,var(--color-muted)_0_4px,transparent_4px_8px)]"
 
-/** A cell of the live season: a dashed outline inside its edges. */
-export const LIVE_CLASS =
-  "outline-1 -outline-offset-2 outline-dashed outline-muted-foreground/60"
+/** The live season's column: one solid edge down its left side, in the Live chip's text colour. */
+export const LIVE_CLASS = "border-l-2 border-l-success-foreground"
+
+/** The hovered column's cells: a light veil over whatever tint the cell has. */
+export const COLUMN_HOVER_CLASS =
+  "shadow-[inset_0_0_0_999px_color-mix(in_oklch,var(--foreground)_8%,transparent)]"
+
+/** A row's cells while the row is hovered (its `tr` carries `group/row`). */
+export const ROW_HOVER_CLASS =
+  "group-hover/row:shadow-[inset_0_0_0_999px_color-mix(in_oklch,var(--foreground)_8%,transparent)]"
 
 /** The ramp's colour at `at` (0 red … 1 green), mixed between the band colours. */
 const rampColour = (at: number) =>

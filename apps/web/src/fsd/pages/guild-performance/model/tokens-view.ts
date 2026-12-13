@@ -216,13 +216,15 @@ export function tokensView(
     }
   })
   const newestBands = clampBands(bands, maxTokens)
+  // Former players are left out; the guild row still counts them, as they spent in those seasons.
+  const players = response.players.filter((row) => !row.player.isFormer)
 
   const tokenRamps = columns.map((_, index) =>
-    ramp(response.players.map((row) => row.cells[index]?.tokens ?? null))
+    ramp(players.map((row) => row.cells[index]?.tokens ?? null))
   )
-  const avgRamp = ramp(response.players.map((row) => row.averageTokens))
+  const avgRamp = ramp(players.map((row) => row.averageTokens))
 
-  const rows = response.players.map((row, rowIndex): TokensRowView => {
+  const rows = players.map((row, rowIndex): TokensRowView => {
     const tokens = columns.map((column, index) => {
       const value = row.cells[index]?.tokens ?? null
       return {

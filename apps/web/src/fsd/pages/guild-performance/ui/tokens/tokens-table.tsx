@@ -1,4 +1,4 @@
-import { useRef } from "react"
+import { useRef, useState } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import type { TFunction } from "i18next"
@@ -22,9 +22,17 @@ import type {
   TokensSort,
   TokensView,
 } from "../../model/tokens-view"
-import { LIVE_CLASS, toneOf } from "./tokens-tone"
+import {
+  COLUMN_HOVER_CLASS,
+  LIVE_CLASS,
+  ROW_HOVER_CLASS,
+  toneOf,
+} from "./tokens-tone"
 
 export type TokensKind = "tokens" | "bombs"
+
+/** The column under the pointer: Avg, a stored season's index, or none. */
+type HoverColumn = "avg" | number | null
 
 /** The player column's width; the sticky Avg column starts where it ends. */
 const LABEL_WIDTH = "w-40 min-w-40 max-w-40"
@@ -63,6 +71,8 @@ export function TokensTable({
         : null
   const seasonLabel = (column: TokensColumn) =>
     t("tokens.season", { season: column.season })
+  // The column under the pointer: its cells and header are veiled, as the row is through `group/row`.
+  const [hoverCol, setHoverCol] = useState<HoverColumn>(null)
 
   return (
     <section
@@ -85,7 +95,12 @@ export function TokensTable({
         />
       </header>
       <div className="overflow-x-auto">
-        <table className="w-max min-w-full border-separate border-spacing-0 text-sm tabular-nums">
+        <table
+          className="w-max min-w-full border-separate border-spacing-0 text-sm tabular-nums"
+          onMouseLeave={() => {
+            setHoverCol(null)
+          }}
+        >
           <thead>
             <tr className="text-xs text-muted-foreground">
               <th
@@ -98,7 +113,11 @@ export function TokensTable({
                 {t("tokens.player")}
               </th>
               <SortHeader
-                className={cn("sticky z-20 border-r bg-card", AVG_LEFT)}
+                className={cn(
+                  "sticky z-20 border-r bg-card",
+                  AVG_LEFT,
+                  hoverCol === "avg" && COLUMN_HOVER_CLASS
+                )}
                 column="avg"
                 label={t("tokens.avg")}
                 onSort={onSort}
@@ -107,6 +126,10 @@ export function TokensTable({
               />
               {view.columns.map((column, index) => (
                 <SortHeader
+                  className={cn(
+                    column.live && LIVE_CLASS,
+                    hoverCol === index && COLUMN_HOVER_CLASS
+                  )}
                   column={index}
                   key={column.season}
                   label={seasonLabel(column)}
@@ -126,8 +149,10 @@ export function TokensTable({
           <tbody>
             {rows.map((row) => (
               <PlayerRow
+                hoverCol={hoverCol}
                 key={row.key}
                 kind={kind}
+                onHoverCol={setHoverCol}
                 locale={locale}
                 row={row}
                 seasonLabel={seasonLabel}
@@ -136,6 +161,8 @@ export function TokensTable({
             ))}
             <GuildRow
               columns={view.columns}
+              hoverCol={hoverCol}
+              onHoverCol={setHoverCol}
               guild={view.guild}
               kind={kind}
               locale={locale}
@@ -213,12 +240,16 @@ function PlayerRow({
   view,
   locale,
   seasonLabel,
+  hoverCol,
+  onHoverCol,
 }: {
   kind: TokensKind
   row: TokensRowView
   view: TokensView
   locale: string
   seasonLabel: (column: TokensColumn) => string
+  hoverCol: HoverColumn
+  onHoverCol: (column: HoverColumn) => void
 }) {
   const { t } = useTranslation("guildPerformance")
   const name = row.player.label ?? ""
@@ -227,15 +258,19 @@ function PlayerRow({
   const tint = row.player.isCaller ? "bg-primary/5" : ""
   return (
     <tr
-      className={tint}
+      className={cn("group/row", tint)}
       data-caller={row.player.isCaller || undefined}
       data-testid="tokens-row"
     >
       <th
         className={cn(
           "sticky left-0 z-10 border-t bg-card px-2 py-1.5 text-left font-normal",
-          LABEL_WIDTH
+          LABEL_WIDTH,
+          ROW_HOVER_CLASS
         )}
+        onMouseEnter={() => {
+          onHoverCol(null)
+        }}
         scope="row"
       >
         <span
@@ -246,13 +281,17 @@ function PlayerRow({
         >
           <TruncatedText>{name}</TruncatedText>
           {row.player.isCaller ? <StatusChip kind="you" /> : null}
-          {row.player.isFormer ? <StatusChip kind="former" /> : null}
         </span>
       </th>
       <ValueCell
         avg
         cell={avg}
-        className={cn("sticky z-10 border-r bg-card", AVG_LEFT)}
+        className={cn(
+          "sticky z-10 border-r bg-card",
+          AVG_LEFT,
+          ROW_HOVER_CLASS,
+          hoverCol === "avg" && COLUMN_HOVER_CLASS
+        )}
         label={t("tokens.cell", {
           player: name,
           column: t("tokens.avg"),
@@ -260,6 +299,9 @@ function PlayerRow({
           band: bandName(t, avg),
         })}
         locale={locale}
+        onMouseEnter={() => {
+          onHoverCol("avg")
+        }}
         tooltip={t("tokens.avgTooltip")}
       />
       {view.columns.map((column, index) => {
@@ -268,10 +310,14 @@ function PlayerRow({
           <SeasonCell
             cell={cell}
             column={column}
+            hovered={hoverCol === index}
             key={column.season}
             kind={kind}
             locale={locale}
             name={name}
+            onMouseEnter={() => {
+              onHoverCol(index)
+            }}
             seasonLabel={seasonLabel(column)}
           />
         )
@@ -297,10 +343,14 @@ function SeasonCell({
   name,
   seasonLabel,
   locale,
+  hovered,
+  onMouseEnter,
 }: {
   kind: TokensKind
   cell: TokensCellView
   column: TokensColumn
+  hovered: boolean
+  onMouseEnter: () => void
   name: string
   seasonLabel: string
   locale: string
@@ -322,7 +372,11 @@ function SeasonCell({
   return (
     <ValueCell
       cell={cell}
-      className={column.live ? LIVE_CLASS : undefined}
+      className={cn(
+        column.live && LIVE_CLASS,
+        ROW_HOVER_CLASS,
+        hovered && COLUMN_HOVER_CLASS
+      )}
       label={t("tokens.cell", {
         player: name,
         column: seasonLabel,
@@ -330,6 +384,7 @@ function SeasonCell({
         band,
       })}
       locale={locale}
+      onMouseEnter={onMouseEnter}
       tooltip={tooltip}
     />
   )
@@ -341,6 +396,7 @@ function ValueCell({
   locale,
   tooltip,
   className,
+  onMouseEnter,
   avg = false,
 }: {
   cell: TokensCellView
@@ -348,6 +404,7 @@ function ValueCell({
   locale: string
   tooltip?: string
   className?: string
+  onMouseEnter?: () => void
   avg?: boolean
 }) {
   const tone = toneOf(cell.tone, cell.value === null)
@@ -358,28 +415,30 @@ function ValueCell({
       {avg && cell.value === null ? "—" : text}
     </span>
   )
-  return (
+  const td = (
     <td
       aria-label={label}
       className={cn(
         "min-w-14 border-t px-2 py-1.5 text-right",
+        tooltip && "cursor-default",
         className,
         tone.className
       )}
       data-testid="tokens-cell"
+      onMouseEnter={onMouseEnter}
       style={tone.style}
     >
-      {tooltip ? (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span className="block cursor-default">{content}</span>
-          </TooltipTrigger>
-          <TooltipContent>{tooltip}</TooltipContent>
-        </Tooltip>
-      ) : (
-        content
-      )}
+      {content}
     </td>
+  )
+  // The whole cell opens the tooltip, above it, so it never covers the neighbouring season.
+  return tooltip ? (
+    <Tooltip>
+      <TooltipTrigger asChild>{td}</TooltipTrigger>
+      <TooltipContent side="top">{tooltip}</TooltipContent>
+    </Tooltip>
+  ) : (
+    td
   )
 }
 
@@ -388,22 +447,33 @@ function GuildRow({
   columns,
   guild,
   locale,
+  hoverCol,
+  onHoverCol,
 }: {
   kind: TokensKind
   columns: readonly TokensColumn[]
   guild: TokensGuildRow
   locale: string
+  hoverCol: HoverColumn
+  onHoverCol: (column: HoverColumn) => void
 }) {
   const { t } = useTranslation("guildPerformance")
   const cells = kind === "tokens" ? guild.tokens : guild.bombs
   const avg = kind === "tokens" ? guild.avgTokens : guild.avgBombs
   return (
-    <tr className="bg-muted/40 font-medium" data-testid="tokens-guild-row">
+    <tr
+      className="group/row bg-muted/40 font-medium"
+      data-testid="tokens-guild-row"
+    >
       <th
         className={cn(
           "sticky left-0 z-10 border-t-2 bg-muted px-2 py-1.5 text-left",
-          LABEL_WIDTH
+          LABEL_WIDTH,
+          ROW_HOVER_CLASS
         )}
+        onMouseEnter={() => {
+          onHoverCol(null)
+        }}
         scope="row"
       >
         {t("tokens.guildAverage")}
@@ -411,8 +481,13 @@ function GuildRow({
       <td
         className={cn(
           "sticky z-10 border-t-2 border-r bg-muted px-2 py-1.5 text-right",
-          AVG_LEFT
+          AVG_LEFT,
+          ROW_HOVER_CLASS,
+          hoverCol === "avg" && COLUMN_HOVER_CLASS
         )}
+        onMouseEnter={() => {
+          onHoverCol("avg")
+        }}
       >
         {fmtDecimal(avg, 1, locale)}
       </td>
@@ -422,9 +497,15 @@ function GuildRow({
           <td
             className={cn(
               "border-t-2 px-2 py-1.5 text-right",
-              value === null && "text-muted-foreground"
+              value === null && "text-muted-foreground",
+              column.live && LIVE_CLASS,
+              ROW_HOVER_CLASS,
+              hoverCol === index && COLUMN_HOVER_CLASS
             )}
             key={column.season}
+            onMouseEnter={() => {
+              onHoverCol(index)
+            }}
           >
             {fmtDecimal(value, 1, locale)}
           </td>
