@@ -134,11 +134,13 @@ export type TokensLegendEntry =
   | { kind: "ramp" }
   | { kind: "hatch" }
 
-/** The tables' sort: by label, or by a column (a season's index or the average), highest or lowest first. */
 /** Tokens or bombs: which of a row's values a column shows and a sort compares. */
 export type TokensMetric = "tokens" | "bombs"
 
-/** By label, or by a column's `metric` (the table whose header was pressed). */
+/**
+ * The tables' sort: by label, or by a column's `metric` (the table whose header was pressed), highest or lowest first.
+ * A column is the average or a season by its number, so the sort stays on it when older seasons add columns.
+ */
 export type TokensSort =
   | { by: "label" }
   | { by: "avg" | number; direction: "desc" | "asc"; metric: TokensMetric }
@@ -293,7 +295,7 @@ export function tokensView(
 
   return {
     columns,
-    rows: sortTokensRows(rows, { by: "label" }),
+    rows: sortTokensRows(rows, { by: "label" }, columns),
     guild: {
       tokens: response.guild.cells.map((cell) => cell.tokens),
       bombs: response.guild.cells.map((cell) => cell.bombs),
@@ -318,16 +320,23 @@ const byLabel = (a: TokensRowView, b: TokensRowView) => {
   return left.localeCompare(right, undefined, { sensitivity: "base" })
 }
 
-/** `rows` in `sort`'s order. A column sort puts empty cells last either way, and breaks ties by label. */
+/**
+ * `rows` in `sort`'s order. A column sort puts empty cells last either way, and breaks ties by label; a season no
+ * longer among `columns` sorts by label.
+ */
 export function sortTokensRows(
   rows: readonly TokensRowView[],
-  sort: TokensSort
+  sort: TokensSort,
+  columns: readonly TokensColumn[]
 ): TokensRowView[] {
   if (sort.by === "label") return rows.toSorted(byLabel)
+  const by = sort.by
+  const index = columns.findIndex((column) => column.season === by)
+  if (by !== "avg" && index === -1) return rows.toSorted(byLabel)
   const valueOf = (row: TokensRowView) =>
-    sort.by === "avg"
+    by === "avg"
       ? (sort.metric === "tokens" ? row.avgTokens : row.avgBombs).value
-      : (row[sort.metric][sort.by]?.value ?? null)
+      : (row[sort.metric][index]?.value ?? null)
   const sign = sort.direction === "desc" ? -1 : 1
   return rows.toSorted((a, b) => {
     const left = valueOf(a)
@@ -337,6 +346,29 @@ export function sortTokensRows(
     }
     return left === right ? byLabel(a, b) : sign * (left - right)
   })
+}
+
+/** A season column of the tables: a stored season with its index in `columns`, or one still loading. */
+export type TokensSlot =
+  | { kind: "stored"; season: number; column: TokensColumn; index: number }
+  | { kind: "pending"; season: number }
+
+/** The stored and still-loading seasons as columns, oldest first: a loading season sits where its number puts it. */
+export function tokensSlots(
+  columns: readonly TokensColumn[],
+  pending: readonly number[]
+): TokensSlot[] {
+  return [
+    ...columns.map((column, index): TokensSlot => ({
+      kind: "stored",
+      season: column.season,
+      column,
+      index,
+    })),
+    ...pending
+      .filter((season) => columns.every((column) => column.season !== season))
+      .map((season): TokensSlot => ({ kind: "pending", season })),
+  ].toSorted((a, b) => a.season - b.season)
 }
 
 /** The next sort after pressing a column's header: highest first, then lowest first. */

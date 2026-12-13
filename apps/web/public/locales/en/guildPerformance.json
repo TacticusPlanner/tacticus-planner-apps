@@ -250,7 +250,7 @@
     "showPrimes_one": "Show {{count}} prime",
     "showPrimes_other": "Show {{count}} primes",
     "ownOnly": "The guild's best hits are hidden by your guild's settings. Each card shows your own best hit.",
-    "summaryNote": "Season {{season}} is kept as a summary: each card lists every player's highest hit on that boss or prime, so a player appears once."
+    "summaryNote": "Season {{season}} is kept as a summary: a card's hits are each listed player's highest on that boss or prime, so a player appears once."
   },
   "loops": {
     "metric": "Metric",

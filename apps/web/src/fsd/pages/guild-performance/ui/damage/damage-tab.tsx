@@ -68,16 +68,16 @@ export function DamageTab() {
     return <EmptyFilter reset={() => setView({ filter: base })} />
   }
 
-  // One picked target shows that encounter's own figures.
-  const [target] = view.hits.targets
+  // One picked target shows that encounter's own figures. A summarised season has no Target filter to clear a pick
+  // with, so a pick made on a full season waits there, in the URL, and applies again on the next full season.
+  const targets = hitDetail ? view.hits.targets : []
+  const [target] = targets
   const selected =
-    view.hits.targets.length === 1
+    targets.length === 1
       ? (enemies.find((enemy) => enemyKey(enemy) === target) ?? null)
       : null
   // The header's encounters: the picked targets, else every encounter in the view, highest first.
-  const picked = enemies.filter((enemy) =>
-    view.hits.targets.includes(enemyKey(enemy))
-  )
+  const picked = enemies.filter((enemy) => targets.includes(enemyKey(enemy)))
   const inView = (picked.length > 1 ? picked : enemies).toSorted(
     byEncounterHighestFirst
   )

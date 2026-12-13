@@ -15,12 +15,12 @@ import { ToolbarField, TruncatedText } from "@/shared/ui"
 
 import type {
   TokensCellView,
-  TokensColumn,
   TokensRowView,
+  TokensSlot,
   TokensSort,
   TokensView,
 } from "../../model/tokens-view"
-import { sortTokensRows } from "../../model/tokens-view"
+import { sortTokensRows, tokensSlots } from "../../model/tokens-view"
 import { barOf, HATCH_CLASS } from "./tokens-tone"
 
 /** The cards shown before "Show all N players". */
@@ -47,20 +47,16 @@ export function TokensCards({
 }: {
   view: TokensView
   locale: string
-  /** Older seasons still loading, oldest first: placeholder bars where the spark-bars have room. */
+  /** Older seasons still loading: placeholder bars among the spark-bars, where their numbers put them. */
   pending?: readonly number[]
 }) {
   const { t } = useTranslation("guildPerformance")
   const [sort, setSort] = useState<MobileSort>("lowestAvg")
   const [showAll, setShowAll] = useState(false)
-  const rows = sortTokensRows(view.rows, SORTS[sort])
+  const rows = sortTokensRows(view.rows, SORTS[sort], view.columns)
   const shown = showAll ? rows : rows.slice(0, FIRST_CARDS)
-  const spark = view.columns.slice(-SPARK_SEASONS)
-  const from = view.columns.length - spark.length
-  // Pending seasons are older than every stored one: they take the room the stored ones leave.
-  const placeholders = pending.slice(
-    Math.max(0, pending.length - (SPARK_SEASONS - spark.length))
-  )
+  // The newest six seasons, stored or loading, in season order.
+  const spark = tokensSlots(view.columns, pending).slice(-SPARK_SEASONS)
 
   return (
     <section className="flex flex-col gap-3" data-testid="tokens-cards">
@@ -84,14 +80,7 @@ export function TokensCards({
       <ul className="flex flex-col gap-2">
         {shown.map((row) => (
           <li key={row.key}>
-            <PlayerCard
-              columns={spark}
-              from={from}
-              locale={locale}
-              pending={placeholders}
-              row={row}
-              view={view}
-            />
+            <PlayerCard locale={locale} row={row} slots={spark} view={view} />
           </li>
         ))}
         <li>
@@ -117,17 +106,13 @@ export function TokensCards({
 function PlayerCard({
   row,
   view,
-  columns,
-  from,
+  slots,
   locale,
-  pending,
 }: {
   row: TokensRowView
   view: TokensView
-  columns: readonly TokensColumn[]
-  from: number
+  slots: readonly TokensSlot[]
   locale: string
-  pending: readonly number[]
 }) {
   const { t } = useTranslation("guildPerformance")
   const newest = view.columns.at(-1)
@@ -155,12 +140,7 @@ function PlayerCard({
         {row.player.isCaller ? <StatusChip kind="you" /> : null}
       </header>
       <div className="flex items-end gap-3">
-        <SparkBars
-          cells={row.tokens.slice(from)}
-          columns={columns}
-          locale={locale}
-          pending={pending}
-        />
+        <SparkBars cells={row.tokens} locale={locale} slots={slots} />
         <div className="ml-auto flex flex-col text-right text-xs text-muted-foreground tabular-nums">
           <span className="text-sm font-medium text-foreground">
             {t("tokens.latest", { value: latestText })}
@@ -181,42 +161,45 @@ function PlayerCard({
   )
 }
 
-/** One bar per season, its height the value over the season's tokens. */
+/** One bar per season, its height the value over the season's tokens; a loading season pulses. */
 function SparkBars({
   cells,
-  columns,
+  slots,
   locale,
-  pending,
 }: {
+  /** The row's cells, one per stored season. */
   cells: readonly TokensCellView[]
-  columns: readonly TokensColumn[]
+  slots: readonly TokensSlot[]
   locale: string
-  pending: readonly number[]
 }) {
   const { t } = useTranslation("guildPerformance")
-  const values = cells
-    .map((cell) =>
-      cell.value === null
-        ? t("tokens.empty")
-        : fmtDecimal(cell.value, 0, locale)
+  const shown = slots.flatMap((slot) =>
+    slot.kind === "stored" ? [cells[slot.index]?.value ?? null] : []
+  )
+  const values = shown
+    .map((value) =>
+      value === null ? t("tokens.empty") : fmtDecimal(value, 0, locale)
     )
     .join(", ")
   return (
     <div
-      aria-label={t("tokens.sparkLabel", { count: cells.length, values })}
+      aria-label={t("tokens.sparkLabel", { count: shown.length, values })}
       className="flex h-10 items-end gap-1"
       role="img"
     >
-      {pending.map((season) => (
-        <span
-          aria-busy="true"
-          className="h-full w-3 animate-pulse rounded-sm bg-muted"
-          data-testid="tokens-spark-pending"
-          key={season}
-        />
-      ))}
-      {columns.map((column, index) => {
-        const cell = cells[index]
+      {slots.map((slot) => {
+        if (slot.kind === "pending") {
+          return (
+            <span
+              aria-busy="true"
+              className="h-full w-3 animate-pulse rounded-sm bg-muted"
+              data-testid="tokens-spark-pending"
+              key={slot.season}
+            />
+          )
+        }
+        const { column } = slot
+        const cell = cells[slot.index]
         if (!cell || cell.value === null) {
           return (
             <span

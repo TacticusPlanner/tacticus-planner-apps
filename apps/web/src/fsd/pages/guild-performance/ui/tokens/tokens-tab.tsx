@@ -93,13 +93,11 @@ export function TokensTab() {
   }
 
   const view = tokensView(query.data, personal.bands, personal.colourBy, now)
-  const rows = sortTokensRows(view.rows, sort)
+  const rows = sortTokensRows(view.rows, sort, view.columns)
   const noRow =
     !flags.seesOthers && !flags.isUnconfirmed && view.rows.length === 0
-  // A season can show as a placeholder until its load's tokens read lands.
-  const pending = older.pending.filter((season) =>
-    view.columns.every((column) => column.season !== season)
-  )
+  // A loading season shows as a placeholder until its load's tokens read lands; a stored one replaces it.
+  const pending = older.pending
 
   return (
     <div className="flex flex-col gap-4" data-testid="tokens-tab">

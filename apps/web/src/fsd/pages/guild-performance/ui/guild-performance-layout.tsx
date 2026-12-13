@@ -234,12 +234,18 @@ export function GuildPerformanceLayout() {
   const loadSeason = useLoadGuildRaidSeason()
   // A season chosen in the switcher; a linked one is derived below, from the URL.
   const [chosenSeason, setChosenSeason] = useState<number | null>(null)
+  // The view and its setter as of the latest render: a load settles after the caller may have changed a filter, and
+  // its outcome must apply on top of that change rather than restore the view the load started from.
+  const latest = useRef({ view, setView })
+  useEffect(() => {
+    latest.current = { view, setView }
+  })
   // Sends the load; `settled` runs once it has an outcome the page acts on (success or not found).
   const sendLoad = (season: number, settled?: () => void) => {
     loadSeason.mutate(season, {
       onSuccess: () => {
         settled?.()
-        setView({ season })
+        latest.current.setView({ season })
       },
       onError: (error) => {
         if (apiIssue(error, SEASON_NOT_FOUND) === null) return
@@ -249,7 +255,9 @@ export function GuildPerformanceLayout() {
           queryKey: guildRaidPerformanceKeys.all,
         })
         // A link to it has no previous season to stay on: open the newest.
-        if (view.season === season) setView({ season: "latest" })
+        if (latest.current.view.season === season) {
+          latest.current.setView({ season: "latest" })
+        }
       },
     })
   }

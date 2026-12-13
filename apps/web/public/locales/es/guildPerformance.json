@@ -250,7 +250,7 @@
     "showPrimes_one": "Mostrar {{count}} prime",
     "showPrimes_other": "Mostrar {{count}} primes",
     "ownOnly": "Los mejores golpes del gremio están ocultos por los ajustes de tu gremio. Cada tarjeta muestra tu mejor golpe.",
-    "summaryNote": "La temporada {{season}} se guarda como resumen: cada tarjeta muestra el golpe más alto de cada jugador a ese jefe o prime, así que cada jugador aparece una sola vez."
+    "summaryNote": "La temporada {{season}} se guarda como resumen: los golpes de una tarjeta son los más altos de cada jugador que aparece en ella a ese jefe o prime, así que cada jugador aparece una sola vez."
   },
   "loops": {
     "metric": "Métrica",

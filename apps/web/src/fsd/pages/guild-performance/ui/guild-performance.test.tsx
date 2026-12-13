@@ -903,6 +903,38 @@ describe("Shell scenarios", () => {
       expect(screen.queryByTestId("gp-season-loading")).not.toBeInTheDocument()
     })
 
+    it("keeps a filter changed while the season loads", async () => {
+      let finish: (() => void) | undefined
+      api.load.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            finish = () => resolve(succeed())
+          })
+      )
+      renderAt("/guild/raid/damage")
+
+      await choose112()
+      await screen.findByTestId("gp-season-loading")
+      await userEvent.click(
+        screen.getByRole("button", { name: "filtersControl.button" })
+      )
+      await userEvent.click(
+        await screen.findByRole("radio", { name: "filters.encounter.All" })
+      )
+      await waitFor(() =>
+        expect(screen.getByTestId("location")).toHaveTextContent(
+          "/guild/raid/damage?enc=all"
+        )
+      )
+      finish?.()
+
+      await waitFor(() =>
+        expect(screen.getByTestId("location")).toHaveTextContent(
+          "/guild/raid/damage?season=112&enc=all"
+        )
+      )
+    })
+
     it("says a season no longer served is unavailable and stays on the open one", async () => {
       api.load.mockRejectedValue(notFound())
       renderAt("/guild/raid/damage")
@@ -1822,6 +1854,21 @@ describe("A summarised season", () => {
       expect(hitsRead()).toBe(false)
     }
   )
+
+  it("shows every encounter in view on Damage though a Target was picked on a full season", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    // A pick has no filter to clear it on a summarised season: it waits in the URL instead of narrowing the view.
+    renderAt("/guild/raid/damage?season=113&ht=Legendary:2:0")
+
+    await screen.findByTestId("gp-detail-not-kept")
+    expect(
+      screen.getByText("guildPerformance:damage.encountersCaption:1")
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText("guildPerformance:damage.detailCaption")
+    ).not.toBeInTheDocument()
+    expect(screen.getByTestId("location")).toHaveTextContent("ht=Legendary")
+  })
 
   it("replaces one player's hit strip with the note, keeping their charts", async () => {
     api.guild.mockResolvedValue(guild("WholeGuild", true))

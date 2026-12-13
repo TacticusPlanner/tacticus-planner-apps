@@ -8,6 +8,7 @@ import {
   nextTokensSort,
   seasonDay,
   sortTokensRows,
+  tokensSlots,
   tokensView,
 } from "./tokens-view"
 
@@ -262,14 +263,19 @@ describe("tokensView", () => {
 })
 
 describe("sortTokensRows", () => {
-  const rows = tokensView(worked, BANDS, "Thresholds", DAY_9).rows
+  const view = tokensView(worked, BANDS, "Thresholds", DAY_9)
+  const { rows, columns } = view
   const labels = (sorted: { player: { label: string | null } }[]) =>
     sorted.map((row) => row.player.label)
 
   it("sorts by a season highest first, empty cells last", () => {
     expect(
       labels(
-        sortTokensRows(rows, { by: 1, direction: "desc", metric: "tokens" })
+        sortTokensRows(
+          rows,
+          { by: 114, direction: "desc", metric: "tokens" },
+          columns
+        )
       )
     ).toEqual(["A", "B", "C"])
   })
@@ -277,15 +283,62 @@ describe("sortTokensRows", () => {
   it("keeps empty cells last when sorting lowest first", () => {
     expect(
       labels(
-        sortTokensRows(rows, { by: 1, direction: "asc", metric: "tokens" })
+        sortTokensRows(
+          rows,
+          { by: 114, direction: "asc", metric: "tokens" },
+          columns
+        )
       )
     ).toEqual(["B", "A", "C"])
+  })
+
+  it("finds the season by its number when older seasons add columns", () => {
+    // 114 moved one column right: the sort follows the season, not the position.
+    const older = tokensView(
+      {
+        ...worked,
+        seasons: [season(112, true), ...worked.seasons],
+        players: worked.players.map((row) => ({
+          ...row,
+          cells: [empty, ...row.cells],
+        })),
+        guild: { ...worked.guild, cells: [empty, ...worked.guild.cells] },
+      },
+      BANDS,
+      "Thresholds",
+      DAY_9
+    )
+    expect(
+      labels(
+        sortTokensRows(
+          older.rows,
+          { by: 114, direction: "asc", metric: "tokens" },
+          older.columns
+        )
+      )
+    ).toEqual(["B", "A", "C"])
+  })
+
+  it("sorts by label when the season is no longer shown", () => {
+    expect(
+      labels(
+        sortTokensRows(
+          rows,
+          { by: 100, direction: "desc", metric: "tokens" },
+          columns
+        )
+      )
+    ).toEqual(["A", "B", "C"])
   })
 
   it("sorts by the average", () => {
     expect(
       labels(
-        sortTokensRows(rows, { by: "avg", direction: "asc", metric: "tokens" })
+        sortTokensRows(
+          rows,
+          { by: "avg", direction: "asc", metric: "tokens" },
+          columns
+        )
       )
     ).toEqual(["B", "C", "A"])
   })
@@ -293,33 +346,59 @@ describe("sortTokensRows", () => {
   it("sorts the Bombs table by bombs, not tokens", () => {
     // Averages: A 26 tokens / 2.5 bombs, B 20 / 1, C 22 / 0.
     const by = (metric: "tokens" | "bombs") =>
-      labels(sortTokensRows(rows, { by: "avg", direction: "desc", metric }))
+      labels(
+        sortTokensRows(rows, { by: "avg", direction: "desc", metric }, columns)
+      )
     expect(by("tokens")).toEqual(["A", "C", "B"])
     expect(by("bombs")).toEqual(["A", "B", "C"])
   })
 
   it("flips a header's sort on the second press", () => {
-    const first = nextTokensSort({ by: "label" }, 1, "tokens")
-    expect(first).toEqual({ by: 1, direction: "desc", metric: "tokens" })
-    expect(nextTokensSort(first, 1, "tokens")).toEqual({
-      by: 1,
+    const first = nextTokensSort({ by: "label" }, 114, "tokens")
+    expect(first).toEqual({ by: 114, direction: "desc", metric: "tokens" })
+    expect(nextTokensSort(first, 114, "tokens")).toEqual({
+      by: 114,
       direction: "asc",
       metric: "tokens",
     })
     expect(
-      nextTokensSort({ by: 1, direction: "asc", metric: "tokens" }, 1, "tokens")
-    ).toEqual({ by: 1, direction: "desc", metric: "tokens" })
+      nextTokensSort(
+        { by: 114, direction: "asc", metric: "tokens" },
+        114,
+        "tokens"
+      )
+    ).toEqual({ by: 114, direction: "desc", metric: "tokens" })
     expect(nextTokensSort(first, "avg", "tokens")).toEqual({
       by: "avg",
       direction: "desc",
       metric: "tokens",
     })
     // The same column in the other table starts highest first.
-    expect(nextTokensSort(first, 1, "bombs")).toEqual({
-      by: 1,
+    expect(nextTokensSort(first, 114, "bombs")).toEqual({
+      by: 114,
       direction: "desc",
       metric: "bombs",
     })
+  })
+})
+
+describe("tokensSlots", () => {
+  const { columns } = tokensView(worked, BANDS, "Thresholds", DAY_9)
+
+  it("puts loading seasons among the stored ones by number", () => {
+    expect(
+      tokensSlots(columns, [116, 112, 114]).map(
+        (slot) => `${slot.kind === "pending" ? "~" : ""}${slot.season}`
+      )
+    ).toEqual(["~112", "113", "114", "115", "~116"])
+  })
+
+  it("keeps each stored season's index into the row cells", () => {
+    expect(
+      tokensSlots(columns, [110]).flatMap((slot) =>
+        slot.kind === "stored" ? [slot.index] : []
+      )
+    ).toEqual([0, 1, 2])
   })
 })
 

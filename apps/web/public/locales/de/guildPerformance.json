@@ -250,7 +250,7 @@
     "showPrimes_one": "{{count}} Prime anzeigen",
     "showPrimes_other": "{{count}} Primes anzeigen",
     "ownOnly": "Die Bestwerte der Gilde sind durch die Einstellungen deiner Gilde ausgeblendet. Jede Karte zeigt deinen eigenen besten Treffer.",
-    "summaryNote": "Saison {{season}} ist als Zusammenfassung gespeichert: Jede Karte zeigt den höchsten Treffer jedes Spielers auf diesen Boss oder Prime, daher erscheint jeder Spieler nur einmal."
+    "summaryNote": "Saison {{season}} ist als Zusammenfassung gespeichert: Die Treffer einer Karte sind die höchsten der gezeigten Spieler auf diesen Boss oder Prime, daher erscheint jeder Spieler nur einmal."
   },
   "loops": {
     "metric": "Kennzahl",

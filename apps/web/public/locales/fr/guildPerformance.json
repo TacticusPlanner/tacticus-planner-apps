@@ -250,7 +250,7 @@
     "showPrimes_one": "Afficher {{count}} prime",
     "showPrimes_other": "Afficher {{count}} primes",
     "ownOnly": "Les meilleures frappes de la guilde sont masquées par les paramètres de votre guilde. Chaque carte affiche votre meilleure frappe.",
-    "summaryNote": "La saison {{season}} est conservée sous forme de résumé : chaque carte affiche la meilleure frappe de chaque joueur sur ce boss ou ce prime, donc chaque joueur n'apparaît qu'une fois."
+    "summaryNote": "La saison {{season}} est conservée sous forme de résumé : les frappes d'une carte sont les meilleures de chaque joueur affiché sur ce boss ou ce prime, donc chaque joueur n'apparaît qu'une fois."
   },
   "loops": {
     "metric": "Mesure",

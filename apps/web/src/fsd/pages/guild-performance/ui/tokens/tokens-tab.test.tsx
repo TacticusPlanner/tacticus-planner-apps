@@ -317,7 +317,7 @@ describe("Tokens table", () => {
     expect(bCells[1]?.className).toContain("repeating-linear-gradient")
     expect(bCells[3]?.className).toContain("border-l-success-foreground")
     expect(bCells[2]?.className).not.toContain("border-l-success-foreground")
-    expect(within(table).getByTestId("tokens-sort-2").className).toContain(
+    expect(within(table).getByTestId("tokens-sort-115").className).toContain(
       "border-l-success-foreground"
     )
 
@@ -348,7 +348,7 @@ describe("Tokens table", () => {
 
     expect(veiled(within(b!).getAllByTestId("tokens-cell")[1])).toBe(true)
     expect(veiled(within(b!).getAllByTestId("tokens-cell")[2])).toBe(false)
-    expect(veiled(within(table).getByTestId("tokens-sort-0"))).toBe(true)
+    expect(veiled(within(table).getByTestId("tokens-sort-113"))).toBe(true)
     // Rows highlight through CSS: each row is a hover group.
     expect(a!.className).toContain("group/row")
 
@@ -395,17 +395,17 @@ describe("Tokens table", () => {
 
     const table = await screen.findByTestId("tokens-table")
     await user.click(
-      within(within(table).getByTestId("tokens-sort-1")).getByRole("button")
+      within(within(table).getByTestId("tokens-sort-114")).getByRole("button")
     )
     expect(rowLabels(table)).toEqual(["AYou", "B"])
     expect(rowLabels(screen.getByTestId("tokens-bombs"))).toEqual(["AYou", "B"])
-    expect(within(table).getByTestId("tokens-sort-1")).toHaveAttribute(
+    expect(within(table).getByTestId("tokens-sort-114")).toHaveAttribute(
       "aria-sort",
       "descending"
     )
 
     await user.click(
-      within(within(table).getByTestId("tokens-sort-1")).getByRole("button")
+      within(within(table).getByTestId("tokens-sort-114")).getByRole("button")
     )
     expect(rowLabels(table)).toEqual(["B", "AYou"])
   })
@@ -456,7 +456,7 @@ describe("Tokens table", () => {
     const table = await screen.findByTestId("tokens-table")
     const a = within(table).getAllByTestId("tokens-row")[0]!
     await user.hover(within(a).getAllByTestId("tokens-cell")[1]!)
-    await user.hover(within(table).getByTestId("tokens-sort-1"))
+    await user.hover(within(table).getByTestId("tokens-sort-114"))
 
     expect(veiled(within(a).getAllByTestId("tokens-cell")[2])).toBe(true)
     expect(veiled(within(a).getAllByTestId("tokens-cell")[1])).toBe(false)
@@ -867,6 +867,26 @@ describe("Tokens loads older seasons", () => {
     expect(oldest).toHaveAttribute("aria-busy", "true")
     expect(oldest).toHaveTextContent("Season 104")
     expect(api.load).toHaveBeenCalledTimes(1)
+  })
+
+  it("puts the seasons still loading among the stored ones by number", async () => {
+    // 110 was loaded on its own from the season switcher: the newer and older seasons around it are loading.
+    stored = [110]
+    api.load.mockReturnValue(new Promise(() => {}))
+    renderAt("/guild/raid/tokens")
+
+    const table = await screen.findByTestId("tokens-table")
+    await waitFor(() =>
+      expect(
+        within(table).getAllByTestId("tokens-pending-column")
+      ).toHaveLength(9)
+    )
+    expect(seasonHeaders(table)).toEqual([
+      ...[104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114].map(
+        (number) => `Season ${number}`
+      ),
+      "Season 115Live",
+    ])
   })
 
   it("keeps what loaded, drops the placeholders and offers Retry when a season fails", async () => {
