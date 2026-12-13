@@ -251,6 +251,22 @@ jobs:
       - name: Bundle budget
         run: pnpm --filter web bundle:budget
 
+      # robots.txt, sitemap.xml, llms.txt and one HTML page per public route (spec:
+      # search-crawl-files). Deploy builds only: it reads the live game catalog. After the budget
+      # check, which reads the untouched dist/index.html. A hotfix tag cut before the script
+      # existed builds without it.
+      - name: Write crawl files
+        if: ${{ inputs.upload-artifact }}
+        shell: bash
+        env:
+          MODE: ${{ inputs.vite-mode }}
+        run: |
+          if [ ! -f apps/web/scripts/seo-files.mjs ]; then
+            echo "::warning::This ref has no apps/web/scripts/seo-files.mjs; deploying without crawl files."
+            exit 0
+          fi
+          node apps/web/scripts/seo-files.mjs --mode "$MODE"
+
       # The PostHog plugin ends every chunk it uploads maps for with a `//# chunkId=` line. None means the
       # plugin never ran (e.g. turbo.json not passing the POSTHOG_* variables through to the build).
       - name: Check source maps were uploaded and not deployed

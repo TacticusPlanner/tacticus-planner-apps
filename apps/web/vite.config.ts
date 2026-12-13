@@ -201,7 +201,8 @@ export default defineConfig(({ command }) => {
           test: {
             name: "node",
             environment: "node",
-            include: ["src/**/*.test.ts"],
+            // scripts/**/*.test.mjs: the build scripts' pure helpers (e.g. scripts/seo).
+            include: ["src/**/*.test.ts", "scripts/**/*.test.mjs"],
           },
         },
         {
