@@ -3,7 +3,8 @@ import {
   derivedTeamCoverage,
   isCompleteTeam,
   objectiveClearedThrough,
-  teamClearedThrough,
+  splitClearedBattles,
+  teamClearedBattles,
   teamDepthForRun,
   teamEffectiveDepth,
   memberPowers,
@@ -65,6 +66,10 @@ export interface TeamCardViewModel {
    *  (battles 1..n): the card's range and bar start after it (feedback Dec 10). 0 without progress
    *  or covered objectives. */
   clearedBattles: number
+  /** Battles past `clearedBattles`'s first gap that the team has also cleared in sync (REQ-300:
+   *  1–3 and 5–11 cleared gives 3 and [5…11]): the range, bar and summary skip them. Ascending;
+   *  empty without a gap. */
+  clearedAfterGap: number[]
   /** The current run's manual depth; null when that run has none. */
   expectedBattleClears: number | null
   /** The team's clear estimate on the lane; null when estimates are unavailable, no member is
@@ -180,9 +185,9 @@ export function buildTeamCardViewModel(
             depth: displayedDepth,
             coveredObjectiveIndexes: coveredIndexes,
           }),
-    clearedBattles: incomplete
-      ? 0
-      : teamClearedThrough(model, progress, coveredIndexes),
+    ...clearedSplit(
+      incomplete ? [] : teamClearedBattles(model, progress, coveredIndexes)
+    ),
     expectedBattleClears,
     estimate,
     displayedDepth,
@@ -190,6 +195,15 @@ export function buildTeamCardViewModel(
     ...cardTeamPower(team.memberUnitIds, rosterById, powerSource),
     sortOrder: team.sortOrder,
   }
+}
+
+/** A team's cleared battles as the card fields `clearedBattles` and `clearedAfterGap`. */
+function clearedSplit(cleared: readonly number[]): {
+  clearedBattles: number
+  clearedAfterGap: number[]
+} {
+  const { clearedThrough, clearedAfterGap } = splitClearedBattles(cleared)
+  return { clearedBattles: clearedThrough, clearedAfterGap }
 }
 
 /** The roster keyed by unit id, as the card's ownership and power read it. */

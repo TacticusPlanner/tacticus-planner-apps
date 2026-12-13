@@ -9,7 +9,8 @@ import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import {
   buildLanePointsModel,
-  teamClearedThrough,
+  splitClearedBattles,
+  teamClearedBattles,
   useObjectiveLabel,
 } from "@/entities/legendary-event"
 import type {
@@ -47,6 +48,7 @@ import {
 } from "../model/team-editor-draft"
 import {
   clearDepthSummary,
+  depthPillLabels,
   draftDepthPill,
   editStartsFromEstimate,
 } from "../model/clear-depth-display"
@@ -189,7 +191,9 @@ export function TeamEditorDialog({
     : 0
   // The battles the covered objectives already cleared: the depth pill starts after them, as the
   // team card's does.
-  const cleared = teamClearedThrough(model, progress, checked)
+  const { clearedThrough: cleared, clearedAfterGap } = splitClearedBattles(
+    teamClearedBattles(model, progress, checked)
+  )
   const depthSummary = clearDepthSummary(draft.depth, estimate)
   const [pickingReserve, setPickingReserve] = useState(false)
   const [depthOpen, setDepthOpen] = useState(false)
@@ -293,27 +297,11 @@ export function TeamEditorDialog({
     pulse,
     needsMembersId,
   }
-  const pill = draftDepthPill(depthSummary, cleared)
-  const pillText =
-    pill.kind === "unset"
-      ? t("teams.depthBar.unsetShort")
-      : pill.kind === "none"
-        ? t("teams.depthBar.cannotClearShort")
-        : pill.kind === "done"
-          ? t("teams.depthBar.doneShort")
-          : pill.from === pill.to
-            ? t("teams.depthBar.rangeOne", { battle: pill.to })
-            : t("teams.depthBar.rangeFrom", { from: pill.from, to: pill.to })
-  const pillState =
-    pill.kind === "unset"
-      ? t("teams.depthBar.unset")
-      : pill.kind === "none"
-        ? t("teams.depthBar.cannotClear")
-        : pill.kind === "done"
-          ? t("teams.depthBar.doneLabel", { cleared: pill.cleared })
-          : t("teams.depthBar.rangeLabel", { from: pill.from, to: pill.to })
+  const pill = draftDepthPill(depthSummary, cleared, clearedAfterGap)
+  const { text: pillText, state: pillState } = depthPillLabels(pill, t)
   const estimated =
-    (pill.kind === "range" || pill.kind === "none") && pill.estimated
+    (pill.kind === "range" || pill.kind === "list" || pill.kind === "none") &&
+    pill.estimated
   const depthPill = (
     <Button
       aria-label={`${t("teams.editor.depth", { run })}: ${pillState}${
@@ -321,7 +309,7 @@ export function TeamEditorDialog({
       }`}
       className={cn(
         "shrink-0 rounded-full tabular-nums",
-        pill.kind === "range"
+        pill.kind === "range" || pill.kind === "list"
           ? "border-transparent bg-(--event-legendary)/20"
           : "text-muted-foreground"
       )}
@@ -470,6 +458,7 @@ export function TeamEditorDialog({
         <ClearDepthEditor
           battleCount={lane.battleIds.length}
           cleared={cleared}
+          clearedAfterGap={clearedAfterGap}
           data-testid="team-editor-depth"
           estimate={estimate}
           lockedMemberCount={lockedMemberCount}

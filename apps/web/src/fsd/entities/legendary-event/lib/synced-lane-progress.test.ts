@@ -11,6 +11,8 @@ import {
   buildSyncedLaneProgress,
   objectiveClearedCounts,
   objectiveClearedThrough,
+  teamClearedBattles,
+  teamClearedThrough,
 } from "./synced-lane-progress"
 
 const model = buildLanePointsModel(lysanderEvent.alpha)
@@ -258,5 +260,34 @@ describe("objectiveClearedThrough", () => {
   it("is false for a depth below 1 or without progress", () => {
     expect(objectiveClearedThrough(model, progress, 4, 0)).toBe(false)
     expect(objectiveClearedThrough(model, undefined, 4, 3)).toBe(false)
+  })
+})
+
+describe("teamClearedBattles", () => {
+  // REQ-300: the team's two objectives are cleared in battles 1–3 and 5–11, not in battle 4.
+  const both = encounter([0, 1, 2], 300)
+  const progress = buildSyncedLaneProgress(model, {
+    encounters: [
+      ...Array.from({ length: 3 }, () => both),
+      encounter([0, 1], 300),
+      ...Array.from({ length: 7 }, () => both),
+      encounter([0], 300),
+    ],
+  })
+  const covered = model.objectives
+    .slice(0, 2)
+    .map((objective) => objective.index)
+
+  it("lists every battle the covered objectives cleared, past a gap too", () => {
+    expect(teamClearedBattles(model, progress, covered)).toEqual([
+      1, 2, 3, 5, 6, 7, 8, 9, 10, 11,
+    ])
+    expect(teamClearedThrough(model, progress, covered)).toBe(3)
+  })
+
+  it("is empty without covered objectives, an unknown objective or progress", () => {
+    expect(teamClearedBattles(model, progress, [])).toEqual([])
+    expect(teamClearedBattles(model, progress, [99])).toEqual([])
+    expect(teamClearedBattles(model, undefined, covered)).toEqual([])
   })
 })

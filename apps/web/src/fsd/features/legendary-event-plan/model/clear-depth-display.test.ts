@@ -36,3 +36,28 @@ describe("draftDepthPill (create team tray, feedback Dec 10)", () => {
     })
   })
 })
+
+describe("draftDepthPill with battles cleared after a gap (REQ-300)", () => {
+  it("lists the battles left when cleared ones split them", () => {
+    expect(
+      draftDepthPill(
+        { kind: "estimate", depth: 12 },
+        3,
+        [5, 6, 7, 8, 9, 10, 11]
+      )
+    ).toEqual({
+      kind: "list",
+      runs: [
+        { from: 4, to: 4 },
+        { from: 12, to: 12 },
+      ],
+      estimated: true,
+    })
+  })
+
+  it("is a single range when the battles left are consecutive", () => {
+    expect(
+      draftDepthPill({ kind: "manual", depth: 11 }, 3, [5, 6, 7, 8, 9, 10, 11])
+    ).toEqual({ kind: "range", from: 4, to: 4, estimated: false })
+  })
+})
