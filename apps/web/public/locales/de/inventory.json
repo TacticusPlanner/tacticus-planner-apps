@@ -118,6 +118,21 @@
       "unknownGoal": "Unbekanntes Ziel",
       "noGoals": "Kein aktives Ziel benötigt es.",
       "close": "Schließen"
+    },
+    "usedBy": {
+      "title": "Verwendet von",
+      "show": "Angezeigte Charaktere",
+      "needed": "Noch benötigt",
+      "all": "Alle Charaktere",
+      "loading": "Charaktere, die es verwenden, werden geladen",
+      "showMore_one": "{{count}} weiteren anzeigen",
+      "showMore_other": "{{count}} weitere anzeigen",
+      "none": "Kein Charakter verwendet es für Rangaufstiege.",
+      "noneNeeded": "Keiner deiner Charaktere benötigt es noch.",
+      "rankRange": "{{from}} bis {{to}}",
+      "rowLabel": "{{name}}, {{ranks}}, benötigt {{amount}}",
+      "rowLabelUnowned": "{{name}}, nicht im Besitz, {{ranks}}, benötigt {{amount}}",
+      "notOwned": "Nicht im Besitz"
     }
   },
   "ascension": {

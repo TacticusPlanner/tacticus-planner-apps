@@ -33,6 +33,7 @@ import {
   UpgradeIcon,
 } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
+import { UpgradeUsedBySection } from "@/widgets/upgrade-users"
 
 import { bestFarmSpots, recipeTree } from "../../../model/inventory-upgrades"
 import type {
@@ -57,7 +58,8 @@ type DetailsProps = {
 /**
  * One material's details (opened from a tile or row, kept in `?material=`): have / need / short, its
  * recipe as a tree with what is held of each part and how many can be crafted now, its cheapest farm
- * locations by energy per drop, and the goals that need it, each opening that goal.
+ * locations by energy per drop, the goals that need it, each opening that goal, and the characters
+ * whose rank-ups use it.
  */
 export function MaterialDetailsDialog(props: DetailsProps) {
   const { row, onOpenChange, onCloseAutoFocus } = props
@@ -166,6 +168,8 @@ function DetailsContent({
         )}
 
         <MaterialGoals goalIds={row.goalIds} needsReady={needsReady} />
+
+        <UpgradeUsedBySection materialId={row.id} />
       </ResponsiveDialogBody>
       <ResponsiveDialogFooter>
         <Button onClick={() => onOpenChange(false)} variant="outline">
