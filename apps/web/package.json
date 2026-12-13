@@ -14,6 +14,7 @@
     "build:staging": "vite build --mode staging",
     "build:production": "vite build --mode production",
     "bundle:budget": "node scripts/bundle-budget.mjs",
+    "seo:files": "node scripts/seo-files.mjs",
     "api:pull": "node scripts/api-spec.mjs pull",
     "api:types": "node scripts/api-spec.mjs",
     "datamine:boards": "node scripts/datamine-boards.mjs",
