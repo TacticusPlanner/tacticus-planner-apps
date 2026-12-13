@@ -31,7 +31,7 @@ Every document response SHALL include `Content-Security-Policy: frame-ancestors 
 
 ### Requirement: A report-only Content Security Policy lists every origin the app uses
 
-Every document response SHALL include a `Content-Security-Policy-Report-Only` header that allows scripts only from the app's own origin and the UserJot CDN, and network connections and frames only to the app's own origin, the API, the sign-in authority, PostHog and UserJot. The entry document SHALL contain no inline script, so the policy needs no hash or nonce.
+Every document response SHALL include a `Content-Security-Policy-Report-Only` header that allows scripts only from the app's own origin and the UserJot CDN, and network connections and frames only to the app's own origin, the API, the sign-in authority, PostHog and UserJot. The entry document SHALL contain no inline script, so the policy needs no hash or nonce. The policy SHALL report each violation to PostHog's CSP report endpoint for the app's PostHog project, through both `report-uri` and `report-to` (with a matching `Reporting-Endpoints` header), so violations seen by real visitors can be reviewed before the policy is enforced.
 
 #### Scenario: Normal use reports no violation
 
@@ -43,6 +43,11 @@ Every document response SHALL include a `Content-Security-Policy-Report-Only` he
 - **WHEN** the entry document loads with a stored dark theme
 - **THEN** the dark theme is applied before the app renders, from a same-origin script file
 
+#### Scenario: A violation reaches PostHog
+
+- **WHEN** a visitor's browser loads a resource the report-only policy does not allow
+- **THEN** the resource still loads, and the browser sends a violation report to PostHog, where it is recorded as a `$csp_violation` event with the blocked URL, the violated directive and the document URL
+
 ### Requirement: Cache directives are unchanged by this policy
 
 Adding security headers SHALL NOT change any `Cache-Control` directive already defined for the entry document, assets or the redirect page.
@@ -51,3 +56,17 @@ Adding security headers SHALL NOT change any `Cache-Control` directive already d
 
 - **WHEN** the entry document is requested after the headers are added
 - **THEN** its `Cache-Control` still requires revalidation, as required by `app-error-recovery`
+
+### Requirement: The app evaluates no strings as code
+
+The app's own scripts SHALL NOT call `eval` or `new Function`, so the Content Security Policy allows scripts without `'unsafe-eval'`. Zod's JIT, which probes and compiles with `new Function`, SHALL be turned off through `globalThis.__zod_globalConfig` by a same-origin classic script that the entry document loads before the bundle.
+
+#### Scenario: Parsing data reports no eval violation
+
+- **WHEN** the app builds and parses Zod schemas on any page
+- **THEN** the browser reports no `script-src` violation for `eval` from the app's own assets
+
+#### Scenario: The policy is enforced
+
+- **WHEN** the policy is sent as `Content-Security-Policy` instead of report-only
+- **THEN** the app loads and parses its data as it does under the report-only policy

@@ -6,4 +6,4 @@
 ## 2. Policy sources
 
 - [x] 2.1 Add `https://collect.jotlens.com` to `connect-src` and `'self'` to `frame-src`
-- [ ] 2.2 After deploy, confirm PostHog shows no `eval` reports from the app's own assets and no `collect.jotlens.com` or `redirect.html` reports
+- [x] 2.2 After deploy, confirm PostHog shows no `eval` reports from the app's own assets and no `collect.jotlens.com` or `redirect.html` reports
