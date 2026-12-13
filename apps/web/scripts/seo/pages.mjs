@@ -2,13 +2,13 @@
 // robots.txt, sitemap.xml, llms.txt, llms-full.txt and one static HTML page per public route.
 // scripts/seo-files.mjs loads the catalog and locale names and writes the results into dist/.
 
-export const APP_NAME = "Tacticus Planner"
-export const GAME_NAME = "Warhammer 40,000: Tacticus"
+const APP_NAME = "Tacticus Planner"
+const GAME_NAME = "Warhammer 40,000: Tacticus"
 const DISCORD_URL = "https://discord.gg/8mcWKVAYZf" // = shared/config/external-links.ts
 const GITHUB_URL = "https://github.com/TacticusPlanner" // = shared/config/external-links.ts
 
 /** Sign-in-only sections: a signed-out visitor (or crawler) is sent to the landing page. */
-export const SIGN_IN_ONLY_PATHS = [
+const SIGN_IN_ONLY_PATHS = [
   "/home",
   "/plan",
   "/dailies",
@@ -22,7 +22,7 @@ export const SIGN_IN_ONLY_PATHS = [
   "/shared/",
 ]
 
-export function escapeHtml(value) {
+function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -31,7 +31,7 @@ export function escapeHtml(value) {
 }
 
 /** `SuppressiveFire` → `Suppressive Fire`; the fallback when a locale has no name for an id. */
-export function humanize(id) {
+function humanize(id) {
   return String(id)
     .replaceAll(/([a-z])([A-Z])/g, "$1 $2")
     .replaceAll(/[_-]+/g, " ")
@@ -42,7 +42,7 @@ const withArticle = (word) =>
   /^[AEIOU]/i.test(String(word)) ? `an ${word}` : `a ${word}`
 
 /** Same rule as entities/npc/lib/npc-slug.ts. */
-export function npcSlug(name) {
+function npcSlug(name) {
   return name
     .toLowerCase()
     .replaceAll(/[^a-z0-9]+/g, "-")
@@ -73,7 +73,7 @@ const STORYLINE_TIERS = {
   eliteMirror: " Mirror Elite",
 }
 
-export function campaignSlug(definition, type) {
+function campaignSlug(definition, type) {
   return definition.releaseType === "event"
     ? `${definition.groupId}-${type.toLowerCase()}`
     : definition.groupId
