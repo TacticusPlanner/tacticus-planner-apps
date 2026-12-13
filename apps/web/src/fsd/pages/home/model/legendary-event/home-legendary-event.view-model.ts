@@ -33,7 +33,16 @@ export type HomeLegendaryEventViewModel =
       /** The run in progress, else the next run; `null` when the schedule can't place it. */
       run: LegendaryEventRun | null
       synced: HomeLegendaryEventSynced
+      /** The event after this one (the phone Home's "Next" row); `null` when none is dated. */
+      next: HomeLegendaryEventNext | null
     }
+
+/** The Legendary Event that comes after the one Home shows. */
+export interface HomeLegendaryEventNext {
+  eventId: string
+  startMs: number
+  run: LegendaryEventRun | null
+}
 
 /**
  * The event Home's Legendary Event card shows: the live one (earliest run start first), else the
@@ -77,6 +86,29 @@ export function pickHomeLegendaryEvent(
 }
 
 /**
+ * The event after `currentId`: of the other events not running now, the one whose next run starts
+ * soonest. Archived events and events with no announced date are never picked.
+ */
+export function pickFollowingLegendaryEvent(
+  events: readonly LegendaryEvent[],
+  currentId: string,
+  nowMs: number
+): { event: LegendaryEvent; startMs: number } | null {
+  let best: { event: LegendaryEvent; startMs: number } | null = null
+  for (const event of events) {
+    if (event.id === currentId) continue
+    const lifecycle = deriveLegendaryEventLifecycle(event, nowMs)
+    if (lifecycle.runStartMs === undefined || lifecycle.state === "active") {
+      continue
+    }
+    if (!best || lifecycle.runStartMs < best.startMs) {
+      best = { event, startMs: lifecycle.runStartMs }
+    }
+  }
+  return best
+}
+
+/**
  * Home's Legendary Event card (V1's Home LRE widget): the event, its run and dates, and from the
  * synced progress the unit's shards toward its next star and each lane's cleared objectives,
  * before a run as well as during it.
@@ -104,6 +136,14 @@ export function buildHomeLegendaryEventViewModel({
       ? progress.data.find((record) => record.id === event.id)
       : undefined
   const resolution = resolveLegendaryEventRunsAt(event, entry, nowMs)
+  const following = pickFollowingLegendaryEvent(events.data, event.id, nowMs)
+  const followingEntry =
+    following && progress.status === "ready"
+      ? progress.data.find((record) => record.id === following.event.id)
+      : undefined
+  const followingRuns = following
+    ? resolveLegendaryEventRunsAt(following.event, followingEntry, nowMs)
+    : undefined
 
   return {
     kind: "event",
@@ -119,5 +159,12 @@ export function buildHomeLegendaryEventViewModel({
             kind: "ready",
             ...summarizeLegendaryEventProgress(event, entry, roster),
           },
+    next: following
+      ? {
+          eventId: following.event.id,
+          startMs: following.startMs,
+          run: followingRuns?.nextRun ?? followingRuns?.currentRun ?? null,
+        }
+      : null,
   }
 }

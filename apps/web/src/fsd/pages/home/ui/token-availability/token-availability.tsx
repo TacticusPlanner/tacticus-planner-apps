@@ -1,14 +1,10 @@
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { gameModeTokenIcon } from "@workspace/game-catalog"
-import type { GameModeToken } from "@workspace/game-catalog"
-import { getPlayerDataMetadata } from "@workspace/player-data"
-import type { PlayerDataChunkDto } from "@workspace/player-data"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { combineReadStates, useNow, useReadState } from "@/shared/lib"
-import { usePlayerChunk } from "@/shared/local-data"
+import { useNow } from "@/shared/lib"
 import { EntityIcon, LocalReadFailure } from "@/shared/ui"
 
 import {
@@ -23,60 +19,13 @@ import {
   tokenFillPercent,
   tokenFullAtMs,
 } from "../../model/token-availability/token-countdown"
-import type { TokenBucketData } from "../../model/token-availability/token-countdown"
-
-const NOW_TICK_MS = 1000
-
-type GameModeTokens = PlayerDataChunkDto<"live-progress">["gameModeTokens"]
-
-type TokenLabelKey = GameModeToken
-
-type TokenEntry = {
-  key: string
-  labelKey: TokenLabelKey
-  bucket: TokenBucketData
-}
-
-const tokenLabelI18nKeys = {
-  arena: "home.tokens.labels.arena",
-  guildRaid: "home.tokens.labels.guildRaid",
-  bombTokens: "home.tokens.labels.bombTokens",
-  onslaught: "home.tokens.labels.onslaught",
-  salvageRun: "home.tokens.labels.salvageRun",
-} as const satisfies Record<TokenLabelKey, string>
-
-function collectTokenEntries(tokens: GameModeTokens): TokenEntry[] {
-  const entries: TokenEntry[] = []
-  if (tokens.arena)
-    entries.push({ key: "arena", labelKey: "arena", bucket: tokens.arena })
-  if (tokens.guildRaid) {
-    entries.push({
-      key: "guildRaid",
-      labelKey: "guildRaid",
-      bucket: tokens.guildRaid.tokens,
-    })
-    entries.push({
-      key: "bombTokens",
-      labelKey: "bombTokens",
-      bucket: tokens.guildRaid.bombTokens,
-    })
-  }
-  if (tokens.onslaught) {
-    entries.push({
-      key: "onslaught",
-      labelKey: "onslaught",
-      bucket: tokens.onslaught,
-    })
-  }
-  if (tokens.salvageRun) {
-    entries.push({
-      key: "salvageRun",
-      labelKey: "salvageRun",
-      bucket: tokens.salvageRun,
-    })
-  }
-  return entries
-}
+import {
+  collectTokenEntries,
+  TOKEN_TICK_MS,
+  tokenLabelI18nKeys,
+  useTokenRead,
+} from "../../model/token-availability/token-entries"
+import type { TokenEntry } from "../../model/token-availability/token-entries"
 
 function TokenRow({
   entry,
@@ -120,7 +69,7 @@ function TokenRow({
         className={cn(
           "grid size-14 place-items-center rounded-full",
           isCapped
-            ? "[--token-ring:var(--destructive)]"
+            ? "[--token-ring:var(--warning-foreground)]"
             : "[--token-ring:var(--primary)]"
         )}
         style={{
@@ -147,7 +96,7 @@ function TokenRow({
           className={cn(
             "text-xs tabular-nums",
             isCapped
-              ? "font-semibold text-destructive"
+              ? "font-semibold text-warning-foreground"
               : "text-muted-foreground"
           )}
         >
@@ -179,12 +128,9 @@ export function TokenAvailability() {
   // import per this repo's FSD layering) gives the same "live-progress" chunk observation time
   // the Guild Raids page's token countdowns use — see guild-raid-status-view-model.ts. It is a
   // metadata read, so a composite one (every sync refreshes it).
-  const read = combineReadStates(
-    usePlayerChunk("live-progress"),
-    useReadState("player-data-metadata", getPlayerDataMetadata, [])
-  )
+  const read = useTokenRead()
   // Ticks every second for the countdowns; pauses while the tab is hidden and catches up when shown.
-  const nowMs = useNow(NOW_TICK_MS)
+  const nowMs = useNow(TOKEN_TICK_MS)
   // As many placeholder rings as there were tokens last time, so the band keeps its height.
   const [placeholders] = useState(() =>
     rememberedCount(homeRememberedCounts.tokens)

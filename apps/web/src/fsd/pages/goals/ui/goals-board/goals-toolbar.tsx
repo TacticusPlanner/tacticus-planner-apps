@@ -1,7 +1,6 @@
 import type { ReactNode } from "react"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
-import { isMobileNavV2Enabled } from "@/shared/config"
 import { PageHeaderSettings, PageToolbar } from "@/shared/ui"
 
 /** The Goals page toolbar (ui-style-guide rule 2, goals-navigation spec). Find: the project
@@ -46,7 +45,7 @@ export function GoalsToolbar({
     <>
       <PageHeaderSettings>{planningSettings}</PageHeaderSettings>
       <PageToolbar
-        actions={isMobile && !isMobileNavV2Enabled ? null : createGoal}
+        actions={createGoal}
         find={
           <>
             {projectScope}

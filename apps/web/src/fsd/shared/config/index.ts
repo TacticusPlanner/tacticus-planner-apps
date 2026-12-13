@@ -3,7 +3,6 @@ export type { SupportedLanguage } from "./i18n"
 export {
   appEnvironment,
   getRequiredEnvironmentValue,
-  isMobileNavV2Enabled,
   isTacticusLinkEnabled,
   isUiKitEnabled,
   type AppEnvironment,

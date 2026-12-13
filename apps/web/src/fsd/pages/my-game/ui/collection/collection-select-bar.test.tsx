@@ -25,13 +25,13 @@ describe("CollectionSelectBar", () => {
     mobile.value = false
   })
 
-  it("sits above the mobile bottom nav and clear of the scroll-to-top button", () => {
+  it("sits above the mobile bottom nav and clear of the floating Sync button", () => {
     mobile.value = true
     renderBar()
     const bar = screen.getByTestId("collection-select-bar")
     expect(bar).toHaveAttribute("data-mobile", "true")
     expect(bar.className).toContain("bottom-[calc(var(--mobile-nav-height)")
-    expect(bar.className).toContain("mr-14")
+    expect(bar.className).toContain("mr-17")
   })
 
   it("pins near the viewport bottom on desktop", () => {

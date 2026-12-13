@@ -138,7 +138,7 @@ export function WhatIfPanel({ whatIf }: { whatIf: WhatIfViewModel }) {
         // On a phone it sits above the bottom nav and leaves the back-to-top button's column free,
         // as the unsaved-changes bar does, so the two never overlap (LE audit 2, P4).
         isMobile
-          ? "bottom-[calc(var(--mobile-nav-height)+1rem)] mr-14"
+          ? "bottom-[calc(var(--mobile-nav-height)+1rem)] mr-17"
           : "bottom-2"
       )}
       data-mobile={isMobile ? "true" : undefined}

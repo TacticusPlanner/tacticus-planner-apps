@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
 import { HomePage } from "./home-page"
@@ -37,8 +37,30 @@ vi.mock("./promo-codes/promo-code-banners", () => ({
 vi.mock("./events-calendar/events-calendar", () => ({
   EventsCalendar: () => <div data-testid="events-calendar" />,
 }))
-vi.mock("@/widgets/app-install", () => ({
-  InstallAppCard: () => <div data-testid="app-install-card" />,
+vi.mock("./phone/right-now-token-chips", () => ({
+  RightNowTokenChips: () => <div data-testid="token-availability" />,
+}))
+vi.mock("./phone/home-search-field", () => ({
+  HomeSearchField: () => <div data-testid="home-search" />,
+}))
+vi.mock("./phone/home-quick-links", () => ({
+  HomeQuickLinks: () => <div data-testid="home-quick-links" />,
+}))
+vi.mock("./phone/home-notices", () => ({
+  HomeNotices: () => <div data-testid="home-notices" />,
+}))
+vi.mock("./phone/home-events-carousel", () => ({
+  HomeEventsCarousel: () => <div data-testid="home-events" />,
+}))
+vi.mock("./phone/home-guild-card", () => ({
+  HomeGuildCard: () => <div data-testid="home-guild" />,
+}))
+vi.mock("./phone/home-legendary-event-card", () => ({
+  HomeLegendaryEventCard: () => <div data-testid="home-legendary-event" />,
+}))
+const guildCard = vi.hoisted(() => ({ current: null as unknown }))
+vi.mock("../model/use-home-guild", () => ({
+  useHomeGuildCard: () => guildCard.current,
 }))
 const isMobileRef = vi.hoisted(() => ({ current: false }))
 vi.mock("@workspace/ui/hooks/use-mobile", () => ({
@@ -77,21 +99,41 @@ describe("HomePage layout", () => {
     ])
   })
 
-  it("shows the install banner after the other banners on phones only", () => {
+  it("lays a phone out as search and quick links, notices, Right now, Events, Guild, Legendary Event, then the calendar", async () => {
     isMobileRef.current = true
+    guildCard.current = { raid: null, war: null, nowMs: 0 }
     render(<HomePage />)
-    const order = sectionOrder()
+    await screen.findByTestId("home-search")
+    const page = screen.getByTestId("home-page")
+    const [top, ...rest] = [...page.children]
 
-    expect(order.slice(0, 5)).toEqual([
-      "home-v2-survey",
-      "home-whats-new",
-      "home-promo-code",
-      "app-install-card",
-      "home-right-now",
+    expect(within(top as HTMLElement).getByTestId("home-search")).toBeVisible()
+    expect(
+      within(top as HTMLElement).getByTestId("home-quick-links")
+    ).toBeVisible()
+    expect(rest.map((section) => section.getAttribute("data-testid"))).toEqual([
+      "home-notices",
+      "token-availability",
+      "home-events",
+      "home-guild",
+      "home-legendary-event",
+      "events-calendar",
     ])
+    // The desktop cards stay off the phone layout.
+    expect(screen.queryByTestId("home-widgets-row")).not.toBeInTheDocument()
   })
 
-  it("stacks Raids, Legendary Event, Upcoming, Projects on mobile and shows Raids, Projects, then Legendary Event above Upcoming in one lg row", () => {
+  it("leaves the Guild card out for a player without a registered guild", async () => {
+    isMobileRef.current = true
+    guildCard.current = null
+    render(<HomePage />)
+    await screen.findByTestId("home-search")
+
+    expect(screen.queryByTestId("home-guild")).not.toBeInTheDocument()
+  })
+
+  it("stacks Raids, Legendary Event, Upcoming, Projects below lg and shows Raids, Projects, then Legendary Event above Upcoming in one lg row", () => {
+    isMobileRef.current = false
     render(<HomePage />)
     const row = screen.getByTestId("home-widgets-row")
 

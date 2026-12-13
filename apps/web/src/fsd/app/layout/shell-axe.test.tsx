@@ -67,8 +67,7 @@ describe("shell accessibility", () => {
       <MobileShell
         activeSection={home}
         isAuthenticated={false}
-        onCreateGoal={vi.fn()}
-        pageDescription="Home description"
+        navItems={navItems}
         pageTitle="Home"
         quickActions={quickActions}
         visibleItems={navItems}

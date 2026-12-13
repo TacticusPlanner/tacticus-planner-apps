@@ -544,8 +544,9 @@ type DailyRaidsSortChangedEvent = {
 }
 
 /** How navigation search was opened: the Ctrl/⌘ K shortcut, the desktop top bar's search button,
- *  or the phone's Menu. */
-type NavigationSearchSource = "shortcut" | "topBar" | "mobileMenu"
+ *  the phone's Menu (the bar's More button), or the phone Home's search field. */
+type NavigationSearchSource =
+  "shortcut" | "topBar" | "mobileMenu" | "homeSearch"
 
 /** Navigation search was opened. */
 type NavigationSearchOpenedEvent = {
@@ -593,7 +594,9 @@ type NavigationSearchDismissedEvent = {
   viewMode: ViewMode
 }
 
-/** What a phone navigation tap opened: a bottom bar slot, the Menu, or the header's page picker. */
+/** What a phone navigation tap opened: a bottom bar slot, the More button (`menu`), the floating
+ *  Sync button, the header's page picker, or a header button (Feedback, What's new, the account
+ *  avatar). `createGoal`, `signUp`, `library` and `myGame` were bar slots of earlier versions. */
 export type MobileNavTarget =
   | "home"
   | "plan"
@@ -606,14 +609,43 @@ export type MobileNavTarget =
   | "signUp"
   | "menu"
   | "pagePicker"
+  | "feedback"
+  | "whatsNew"
+  | "account"
 
-/** A phone bottom bar slot, the Menu button or the header's page picker was tapped. `navVersion`
- *  says which phone navigation drew it: "v1" (today's bar) or "v2" (the page picker header and
- *  five-slot bar behind VITE_MOBILE_NAV_V2). */
+/** A phone navigation control was tapped. `navVersion` says which phone navigation drew it: "v1"
+ *  (the six-slot bar until December 2026), "v2" (the staging-only page picker header and five-slot
+ *  bar), "v3" (the floating bar with the round More button and the floating Sync button). */
 type MobileNavTappedEvent = {
   type: "mobile_nav_tapped"
   target: MobileNavTarget
-  navVersion: "v1" | "v2"
+  navVersion: "v1" | "v2" | "v3"
+}
+
+/** Where on the phone Home a tap landed (spec: product-analytics). */
+export type HomeSection =
+  | "search"
+  | "quickLink"
+  | "rightNow"
+  | "event"
+  | "guild"
+  | "legendaryEvent"
+  | "nextLegendaryEvent"
+
+/** A phone Home item was tapped: `section` is the block, `target` the opened page's route pattern
+ *  or the item's kind (a token's mode, an event's type), `position` its 0-based place in the block.
+ *  No ids or names. */
+type HomeItemTappedEvent = {
+  type: "home_item_tapped"
+  section: HomeSection
+  target: string
+  position: number
+}
+
+/** A phone Home carousel was swiped, once per carousel per Home visit. */
+type HomeCarouselScrolledEvent = {
+  type: "home_carousel_scrolled"
+  carousel: "quickLinks" | "rightNow" | "events"
 }
 
 /** An error nothing else handled (spec: client-error-reporting), sent as PostHog's `$exception` so
@@ -763,6 +795,8 @@ export type AnalyticsEvent =
   | DailyRaidsSortChangedEvent
   | NavigationSearchOpenedEvent
   | MobileNavTappedEvent
+  | HomeItemTappedEvent
+  | HomeCarouselScrolledEvent
   | NavigationSearchItemSelectedEvent
   | NavigationSearchDismissedEvent
   | LinkDialogOpenedEvent

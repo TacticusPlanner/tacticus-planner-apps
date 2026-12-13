@@ -43,7 +43,7 @@ export function UnsavedChangesBar({
       className={cn(
         "sticky z-30 flex items-center gap-2 px-3",
         isMobile
-          ? "bottom-[calc(var(--mobile-nav-height)+1rem)] mr-14 min-h-12 py-1.5"
+          ? "bottom-[calc(var(--mobile-nav-height)+1rem)] mr-17 min-h-12 py-1.5"
           : "bottom-4 py-2"
       )}
     >

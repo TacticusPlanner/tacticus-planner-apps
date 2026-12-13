@@ -362,7 +362,8 @@
     },
     "breadcrumb": "Seitenpfad",
     "tour": "Tour",
-    "tourDescription": "Mach eine kurze Tour durch die App."
+    "tourDescription": "Mach eine kurze Tour durch die App.",
+    "barMore": "Mehr"
   },
   "onslaught": {
     "sector": "Sektor",
@@ -979,6 +980,29 @@
       "copied": "Kopiert",
       "copyFailed": "Kopieren fehlgeschlagen",
       "dismiss": "Promo-Code ausblenden"
+    },
+    "phone": {
+      "search": "Einheiten, Gegenstände und Seiten suchen",
+      "quickLinks": "Schnellzugriff",
+      "links": {
+        "warHistory": "Kriegsverlauf"
+      },
+      "cappedCount": "{{count}} voll",
+      "events": "Events",
+      "calendar": "Kalender",
+      "upcoming": "Demnächst",
+      "actions": {
+        "homeScreen": "Für Punkte raiden",
+        "hre": "Missionen planen",
+        "quest": "Quest planen",
+        "incursion": "Teams planen",
+        "campaignEvent": "Kampagne planen",
+        "survival": "Survival planen",
+        "eventShop": "Shop planen"
+      },
+      "guildRaidTokens": "{{tokens}} Marken · {{bombs}} Bomben",
+      "liveEndsIn": "Live, endet in {{when}}",
+      "nextLegendary": "Nächstes:"
     }
   },
   "guild": {
@@ -2727,19 +2751,11 @@
       },
       "bottomNavigationGroup": {
         "title": "Deine Hauptleiste",
-        "content": "Wechsle Bereiche, füge ein Ziel hinzu oder synchronisiere von hier. Öffne das Menü, um Seiten und Schnellaktionen zu durchsuchen und Mein Spiel und Legendäre Events zu erreichen."
-      },
-      "bottomNavigationGroupV2": {
-        "title": "Deine Hauptleiste",
-        "content": "Wechsle zu Startseite, Legendären Events, Plan oder Tägliches, oder synchronisiere mit Tacticus über die mittlere Schaltfläche."
+        "content": "Wechsle zu Startseite, Plan, Tägliches oder Legendären Events. Mehr öffnet das Menü mit allen Seiten und Schnellaktionen. Die runde Schaltfläche über der Leiste synchronisiert mit Tacticus."
       },
       "mobileHeader": {
         "title": "Seitenkopf",
-        "content": "Zeigt, wo du dich befindest. Dein Kontomenü — Design, Sprache und diese Tour — findest du rechts."
-      },
-      "mobileHeaderV2": {
-        "title": "Seitenkopf",
-        "content": "Die Schaltfläche ☰ öffnet das Menü, um Seiten und Schnellaktionen zu durchsuchen. Tippe auf den Seitennamen, um zu einer anderen Seite dieses Bereichs zu wechseln. Dein Kontomenü mit Design, Sprache und dieser Tour findest du rechts."
+        "content": "Tippe auf den Seitennamen, um zu einer anderen Seite dieses Bereichs zu wechseln. Rechts findest du Feedback und die Tour dieser Seite. Auf der Startseite außerdem Neuigkeiten und dein Kontomenü."
       },
       "accountMenu": {
         "title": "Konto und Einstellungen",

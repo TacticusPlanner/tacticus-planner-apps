@@ -31,7 +31,7 @@ export function CollectionSelectBar({
       className={cn(
         "sticky flex flex-wrap items-center gap-2 p-2 pl-4",
         isMobile
-          ? "bottom-[calc(var(--mobile-nav-height)+1rem)] mr-14"
+          ? "bottom-[calc(var(--mobile-nav-height)+1rem)] mr-17"
           : "bottom-3"
       )}
       data-mobile={isMobile ? "true" : undefined}

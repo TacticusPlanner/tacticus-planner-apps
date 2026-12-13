@@ -26,8 +26,9 @@ import type { NavItem, NavSubItem } from "./nav-items"
 import { PAGE_HEADING_ID } from "./use-focus-page-heading"
 
 /**
- * The V2 phone header's title: the section's name over the page's name, with a chevron. Tapping it
- * opens a bottom sheet of the section's pages (grouped like the menu, the current one checked), the
+ * The phone header's title: the section's name over the page's name, with a chevron. Once the page
+ * scrolls, the header (`group/mobile-header`, `data-scrolled`) drops the section line and the page
+ * name shrinks to fit its 3rem row. Tapping it opens a bottom sheet of the section's pages (grouped like the menu, the current one checked), the
  * phone twin of the desktop header's section page switcher. The h1 stays the page name only; the
  * button that opens the sheet is laid over the whole title block.
  */
@@ -100,7 +101,7 @@ export function MobilePagePicker({
       open={open}
     >
       <div className="relative flex min-w-0 flex-col">
-        <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+        <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground group-data-scrolled/mobile-header:hidden">
           <span className="truncate" data-testid="mobile-header-section">
             {sectionLabel}
           </span>
@@ -111,7 +112,7 @@ export function MobilePagePicker({
         </span>
         <span className="flex min-w-0 items-center gap-1">
           <h1
-            className="truncate text-lg/6 font-semibold tracking-tight outline-hidden"
+            className="truncate text-xl/7 font-semibold tracking-tight outline-hidden group-data-scrolled/mobile-header:text-base"
             id={PAGE_HEADING_ID}
             tabIndex={-1}
           >

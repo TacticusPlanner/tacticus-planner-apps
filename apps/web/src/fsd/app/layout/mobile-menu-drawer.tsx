@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from "react"
+import { Suspense, useCallback, useEffect, useRef, useState } from "react"
 import type { ReactNode } from "react"
 import { X } from "lucide-react"
 import { useTranslation } from "react-i18next"
@@ -13,8 +13,15 @@ import {
   DrawerTrigger,
 } from "@workspace/ui/components/drawer"
 
+import { useLocation } from "react-router"
+
+import { useNavigationSearchRequests } from "@/shared/lib"
+
 import type { NavItem } from "./nav-items"
-import { LazyNavigationPalette } from "./navigation-palette-lazy"
+import {
+  LazyNavigationPalette,
+  preloadNavigationPalette,
+} from "./navigation-palette-lazy"
 import type { QuickActionsController } from "./quick-actions"
 import { PAGE_HEADING_ID } from "./use-focus-page-heading"
 
@@ -23,8 +30,9 @@ const DRAWER_EXIT_MS = 500
 
 /**
  * The phone's Menu: a full-height drawer with navigation search, the pages and the quick-action
- * chips. Today's bottom bar opens it from its last slot; the V2 phone navigation opens it from the
- * header's menu button. `trigger` gets whether the drawer is open, so the trigger can show it.
+ * chips. The bottom bar's round More button opens it; Home's search field opens it too
+ * (`requestNavigationSearch`), with the search field focused. `trigger` gets whether the drawer is
+ * open, so the trigger can show it.
  */
 export function MobileMenuDrawer({
   items,
@@ -40,6 +48,20 @@ export function MobileMenuDrawer({
 }) {
   const { t } = useTranslation()
   const [menuOpen, setMenuOpen] = useState(false)
+  // Home's search field opens the drawer to type straight away; More opens it to browse.
+  const [openedFromSearch, setOpenedFromSearch] = useState(false)
+  useNavigationSearchRequests(
+    useCallback(() => {
+      setOpenedFromSearch(true)
+      setMenuOpen(true)
+    }, [])
+  )
+  // Home's search field is the first thing many phone users tap: load the list up front there, so
+  // that tap focuses the field inside the gesture and iOS raises the keyboard.
+  const onHome = useLocation().pathname === "/home"
+  useEffect(() => {
+    if (onHome) preloadNavigationPalette()
+  }, [onHome])
   const flushTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   // Set when a drawer link closes the drawer: its close then hands focus to the page h1 (which
   // `useFocusPageHeadingOnNavigate` skips while the drawer holds focus), not back to the trigger.
@@ -54,7 +76,10 @@ export function MobileMenuDrawer({
     <Drawer
       direction="bottom"
       onOpenChange={(open) => {
-        if (open) onOpen?.()
+        if (open) {
+          onOpen?.()
+          setOpenedFromSearch(false)
+        }
         setMenuOpen(open)
       }}
       open={menuOpen}
@@ -87,6 +112,7 @@ export function MobileMenuDrawer({
         <Suspense fallback={null}>
           <LazyNavigationPalette
             actionsAsChips
+            focusOnOpen={openedFromSearch}
             density="comfortable"
             getEntryPath={(item) => item.path}
             inputPlacement="bottom"
@@ -108,7 +134,7 @@ export function MobileMenuDrawer({
               )
             }}
             onNavigate={closeForNavigation}
-            openedVia="mobileMenu"
+            openedVia={openedFromSearch ? "homeSearch" : "mobileMenu"}
             quickActions={quickActions}
           />
         </Suspense>

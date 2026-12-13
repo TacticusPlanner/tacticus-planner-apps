@@ -923,12 +923,36 @@ describe("useAnalyticsActions", () => {
     result.current.captureEvent({
       type: "mobile_nav_tapped",
       target: "sync",
-      navVersion: "v1",
+      navVersion: "v3",
     })
 
     expect(sdk.client.capture).toHaveBeenCalledWith("mobile_nav_tapped", {
       target: "sync",
-      nav_version: "v1",
+      nav_version: "v3",
+    })
+  })
+
+  it("captures the phone Home's taps and carousel swipes with only the declared properties", async () => {
+    const { result } = await renderReady()
+
+    result.current.captureEvent({
+      type: "home_item_tapped",
+      section: "quickLink",
+      target: "/my-game/collection",
+      position: 0,
+    })
+    result.current.captureEvent({
+      type: "home_carousel_scrolled",
+      carousel: "events",
+    })
+
+    expect(sdk.client.capture).toHaveBeenCalledWith("home_item_tapped", {
+      section: "quickLink",
+      target: "/my-game/collection",
+      position: 0,
+    })
+    expect(sdk.client.capture).toHaveBeenCalledWith("home_carousel_scrolled", {
+      carousel: "events",
     })
   })
 

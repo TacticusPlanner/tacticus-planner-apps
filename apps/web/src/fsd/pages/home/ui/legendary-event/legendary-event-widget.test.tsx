@@ -58,6 +58,7 @@ const eventState = (overrides: Partial<EventState> = {}): EventState => ({
   startMs: RUN_2_START,
   endMs: RUN_2_END,
   run: 2,
+  next: null,
   synced: {
     kind: "ready",
     shards: { kind: "step", step: "fourStars", shards: 90, stepSize: 120 },

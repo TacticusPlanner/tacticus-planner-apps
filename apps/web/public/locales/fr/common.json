@@ -362,7 +362,8 @@
     },
     "breadcrumb": "Fil d'Ariane",
     "tour": "Visite",
-    "tourDescription": "Faites une courte visite de l'application."
+    "tourDescription": "Faites une courte visite de l'application.",
+    "barMore": "Plus"
   },
   "onslaught": {
     "sector": "Secteur",
@@ -979,6 +980,29 @@
       "copied": "Copié",
       "copyFailed": "Copie impossible",
       "dismiss": "Masquer le code promo"
+    },
+    "phone": {
+      "search": "Rechercher unités, objets et pages",
+      "quickLinks": "Accès rapides",
+      "links": {
+        "warHistory": "Historique des guerres"
+      },
+      "cappedCount": "{{count}} au max",
+      "events": "Événements",
+      "calendar": "Calendrier",
+      "upcoming": "À venir",
+      "actions": {
+        "homeScreen": "Raider pour les points",
+        "hre": "Planifier les missions",
+        "quest": "Planifier la quête",
+        "incursion": "Planifier les équipes",
+        "campaignEvent": "Planifier la campagne",
+        "survival": "Planifier la survie",
+        "eventShop": "Planifier la boutique"
+      },
+      "guildRaidTokens": "{{tokens}} jetons · {{bombs}} bombes",
+      "liveEndsIn": "En cours, se termine dans {{when}}",
+      "nextLegendary": "Suivant :"
     }
   },
   "guild": {
@@ -2727,19 +2751,11 @@
       },
       "bottomNavigationGroup": {
         "title": "Votre barre principale",
-        "content": "Changez de section, ajoutez un objectif ou synchronisez depuis ici. Ouvrez le menu pour rechercher des pages et des actions rapides, et pour accéder à Mon jeu et aux Événements Légendaires."
-      },
-      "bottomNavigationGroupV2": {
-        "title": "Votre barre principale",
-        "content": "Accédez à l'Accueil, aux Événements Légendaires, au Plan ou aux Quotidiennes, ou synchronisez avec Tacticus grâce au bouton central."
+        "content": "Accédez à l'Accueil, au Plan, aux Quotidiennes ou aux Événements Légendaires. Plus ouvre le menu pour rechercher toutes les pages et actions rapides. Le bouton rond au-dessus de la barre synchronise avec Tacticus."
       },
       "mobileHeader": {
         "title": "En-tête de page",
-        "content": "Indique où vous êtes. Votre menu de compte — thème, langue et cette visite — se trouve à droite."
-      },
-      "mobileHeaderV2": {
-        "title": "En-tête de page",
-        "content": "Le bouton ☰ ouvre le menu pour rechercher des pages et des actions rapides. Touchez le nom de la page pour passer à une autre page de cette section. Votre menu de compte, avec le thème, la langue et cette visite, se trouve à droite."
+        "content": "Touchez le nom de la page pour passer à une autre page de cette section. Les commentaires et la visite de cette page sont à droite. Sur l'Accueil, vous trouverez aussi les nouveautés et le menu de votre compte."
       },
       "accountMenu": {
         "title": "Compte et préférences",

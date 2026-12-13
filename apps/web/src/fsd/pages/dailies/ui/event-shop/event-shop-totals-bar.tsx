@@ -47,7 +47,7 @@ export function EventShopShoppingListTotalsBar({
         "sticky z-30 flex justify-end",
         // Phone: above the mobile bottom navigation, clear of the floating action button.
         kind === "bar"
-          ? "bottom-[calc(var(--mobile-nav-height)+1rem)] mr-14"
+          ? "bottom-[calc(var(--mobile-nav-height)+1rem)] mr-17"
           : "bottom-4"
       )}
     >

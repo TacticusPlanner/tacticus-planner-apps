@@ -146,6 +146,22 @@
         "calendar": {
           "title": "Event-Details",
           "content": "Jedes Event zeigt sein Spielsymbol. Wähle eines für seine Termine und den Wiki-Link. Auf dem Handy stehen bereits laufende Events einmal unter „Laufend“."
+        },
+        "search": {
+          "title": "Suche",
+          "content": "Finde jede Einheit, jeden Gegenstand und jede Seite. Tippe hier, um zu schreiben."
+        },
+        "quickLinks": {
+          "title": "Schnellzugriff",
+          "content": "Die meistbesuchten Seiten, nach Bereich gruppiert. Wische für mehr."
+        },
+        "tokens": {
+          "title": "Gerade jetzt",
+          "content": "Deine Marken auf einen Blick, volle zuerst. Wische für den Rest."
+        },
+        "events": {
+          "title": "Events",
+          "content": "Laufende Events zuerst, dann was als Nächstes startet. Jede Karte öffnet ihren Planer."
         }
       }
     }

@@ -107,6 +107,7 @@ export function AppShell() {
                 activeSection={visibleActiveSection}
                 isAuthenticated={isAuthenticated}
                 isMobile={isMobile}
+                navItems={navItems}
                 pageDescription={pageDescription}
                 pageTitle={pageTitle}
                 sectionTitle={sectionTitle}
@@ -124,6 +125,7 @@ function ShellContent({
   activeSection,
   isAuthenticated,
   isMobile,
+  navItems,
   pageDescription,
   pageTitle,
   sectionTitle,
@@ -132,6 +134,7 @@ function ShellContent({
   activeSection: NavItem | undefined
   isAuthenticated: boolean
   isMobile: boolean
+  navItems: NavItem[]
   pageDescription: string | undefined
   pageTitle: string | undefined
   sectionTitle: string | undefined
@@ -184,7 +187,7 @@ function ShellContent({
       {/* Pages put their Settings button in the header the shell draws (PageHeaderSettings). */}
       <PageHeaderSlotProvider>
         {isMobile ? (
-          <MobileShell {...shellProps} />
+          <MobileShell {...shellProps} navItems={navItems} />
         ) : (
           <DesktopShell
             {...shellProps}

@@ -13,6 +13,7 @@ import {
 
 import {
   buildHomeLegendaryEventViewModel,
+  pickFollowingLegendaryEvent,
   pickHomeLegendaryEvent,
 } from "./home-legendary-event.view-model"
 
@@ -199,5 +200,42 @@ describe("buildHomeLegendaryEventViewModel", () => {
       kind: "event",
       synced: { kind: "unavailable" },
     })
+  })
+})
+
+describe("pickFollowingLegendaryEvent", () => {
+  it("picks the other event whose next run starts soonest, never a running one", () => {
+    const farsight = withRuns(farsightEvent, "2027-01-17T00:00:00Z")
+    const uthar = withRuns(utharEvent, "2027-02-14T00:00:00Z")
+    expect(
+      pickFollowingLegendaryEvent([lysander, uthar, farsight], lysander.id, NOW)
+        ?.event.id
+    ).toBe(farsight.id)
+
+    const runningFarsight = withRuns(farsightEvent, "2026-12-08T00:00:00Z")
+    expect(
+      pickFollowingLegendaryEvent(
+        [lysander, runningFarsight, uthar],
+        lysander.id,
+        NOW
+      )?.event.id
+    ).toBe(uthar.id)
+  })
+
+  it("names the following event's run and start on the card, or none", () => {
+    const farsight = withRuns(
+      farsightEvent,
+      "2027-01-17T00:00:00Z",
+      "2027-02-14T00:00:00Z",
+      "2027-03-14T00:00:00Z"
+    )
+    const state = build({ events: ready([lysander, farsight]) })
+    expect(state.kind === "event" && state.next).toEqual({
+      eventId: farsight.id,
+      startMs: Date.parse("2027-01-17T00:00:00Z"),
+      run: 1,
+    })
+    const alone = build({})
+    expect(alone.kind === "event" && alone.next).toBeNull()
   })
 })

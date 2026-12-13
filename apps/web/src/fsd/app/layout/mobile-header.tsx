@@ -1,11 +1,13 @@
-import { LogIn, Settings } from "lucide-react"
+import { LogIn, Megaphone, MessageSquareText, Settings } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@workspace/ui/components/icon-button"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@workspace/ui/components/popover"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { GuestPreferencesCard } from "@/widgets/account-menu"
 import { useSignInRedirect } from "@/shared/auth"
@@ -19,82 +21,186 @@ import { PageHeaderSettingsSlot } from "@/shared/ui"
 import { AuthControl } from "../providers/auth-control"
 import { useUserJot } from "../providers/userjot-provider"
 import { AppLogo, AppLogoHomeLink, EnvironmentBadge } from "./app-logo"
+import { useMobileNavTap } from "./mobile-nav-analytics"
+import { MobilePagePicker } from "./mobile-page-picker"
 import type { NavItem } from "./nav-items"
 import { SectionActions } from "./section-actions"
 import { SectionTabs } from "./section-tabs"
 import { PAGE_HEADING_ID } from "./use-focus-page-heading"
+import { useHeaderScrolled } from "./use-header-scrolled"
 
+const HEADER_ICON_CLASS = "size-10 rounded-full"
+
+/**
+ * The phone header. Home: the logo and Beta (or Staging) badge, then Feedback, What's new, the
+ * page tour and the account avatar. A section page: the page picker (section name over page name)
+ * with the section's actions, Feedback and the page tour; the account lives on Home. Once the page
+ * scrolls the 4rem row shrinks to 3rem (`data-scrolled`). The section tab row under it shows only
+ * on a page without its own top-level tabs (mobile-layout.css), so a page never stacks two rows.
+ */
 export function MobileHeader({
   activeSection,
   isAuthenticated,
-  pageDescription,
   pageTitle,
+  sectionTitle,
 }: {
   activeSection: NavItem | undefined
   isAuthenticated: boolean
-  pageDescription: string | undefined
   pageTitle: string | undefined
+  sectionTitle: string | undefined
 }) {
   const { t } = useTranslation()
+  const tap = useMobileNavTap()
+  const scrolled = useHeaderScrolled()
+  const title = pageTitle ?? t("app.name")
+  const pickerSection =
+    activeSection?.children && activeSection.children.length > 0
+      ? activeSection
+      : undefined
+  const isHome = activeSection?.path === "/home"
 
   return (
     <header
-      className="sticky top-0 z-40 border-b bg-topbar pt-[env(safe-area-inset-top)]"
+      className="group/mobile-header sticky top-0 z-40 border-b bg-topbar pt-[env(safe-area-inset-top)]"
+      data-scrolled={scrolled ? "" : undefined}
       data-slot="mobile-header"
       data-testid="mobile-header"
     >
-      <div className="flex h-20 items-center justify-between gap-3 px-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <AppLogoHomeLink
-            className="relative shrink-0 rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-            isAuthenticated={isAuthenticated}
-          >
-            <AppLogo className="size-10" />
-            <EnvironmentBadge className="absolute top-full left-1/2 -translate-x-1/2 -translate-y-1 bg-background" />
-          </AppLogoHomeLink>
-          <div className="flex min-w-0 flex-col">
+      <div
+        className={cn(
+          "flex items-center gap-1 pr-2 group-data-scrolled/mobile-header:h-12",
+          pickerSection ? "h-16 pl-4" : "h-16 pl-3"
+        )}
+      >
+        {pickerSection ? (
+          <div className="flex min-w-0 flex-1 items-center">
+            <MobilePagePicker
+              onOpen={() => tap("pagePicker")}
+              section={pickerSection}
+              sectionLabel={sectionTitle ?? title}
+              title={title}
+            />
+          </div>
+        ) : (
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <AppLogoHomeLink
+              className="shrink-0 rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+              isAuthenticated={isAuthenticated}
+            >
+              <AppLogo className="size-10 group-data-scrolled/mobile-header:size-8" />
+            </AppLogoHomeLink>
+            {/* Home's name is the logo itself; other pages without a picker show their title. */}
             <h1
-              className="truncate text-xl font-semibold tracking-tight outline-hidden"
+              className={cn(
+                "truncate text-xl font-semibold tracking-tight outline-hidden group-data-scrolled/mobile-header:text-base",
+                isHome && "sr-only"
+              )}
               id={PAGE_HEADING_ID}
               tabIndex={-1}
             >
-              {pageTitle ?? t("app.name")}
+              {title}
             </h1>
-            {/* Two lines rather than one cut mid-word: the title and two caption lines still
-                fit the 5rem bar (LE audit 3, G2). */}
-            {pageTitle && pageDescription ? (
-              <span className="line-clamp-2 text-xs text-muted-foreground">
-                {pageDescription}
-              </span>
-            ) : null}
+            <EnvironmentBadge />
           </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {/* Renders only on a page that registered its own tour - the app-wide navigation tour
-              lives on the "Show me around" button inside the account menu. */}
+        )}
+        <div className="flex shrink-0 items-center gap-0.5">
           <SectionActions item={activeSection} />
           <PageHeaderSettingsSlot />
-          <PageTourButton iconOnly />
-          {!isAuthenticated ? (
+          {isAuthenticated ? (
+            <MobileFeedbackButton onTap={() => tap("feedback")} />
+          ) : null}
+          {isAuthenticated && isHome ? (
+            <MobileWhatsNewButton onTap={() => tap("whatsNew")} />
+          ) : null}
+          <PageTourButton className={HEADER_ICON_CLASS} iconOnly />
+          {isAuthenticated ? null : (
             <>
               <MobileGuestSignIn />
               <MobileGuestSettings />
             </>
-          ) : (
-            <AuthControl />
           )}
+          {isAuthenticated && !pickerSection ? (
+            <span
+              className="pl-1"
+              onClickCapture={(event) => {
+                // React events bubble out of the account sheet's portal too: count the avatar only.
+                if (event.currentTarget.contains(event.target as Node)) {
+                  tap("account")
+                }
+              }}
+            >
+              <AuthControl />
+            </span>
+          ) : null}
         </div>
       </div>
-      {activeSection?.children && activeSection.children.length > 0 ? (
+      {pickerSection ? (
         <div className="border-t px-4 py-1.5" data-slot="mobile-section-tabs">
-          <SectionTabs item={activeSection} />
+          <SectionTabs item={pickerSection} />
         </div>
       ) : null}
     </header>
   )
 }
 
-export function MobileGuestSignIn() {
+/** Opens the UserJot feedback board (also in the account sheet). */
+function MobileFeedbackButton({ onTap }: { onTap: () => void }) {
+  const { t } = useTranslation()
+  const { open, status } = useUserJot()
+
+  return (
+    <IconButton
+      className={HEADER_ICON_CLASS}
+      disabledReason={
+        status === "failed"
+          ? t("nav.quickActions.feedbackUnavailable")
+          : undefined
+      }
+      label={t("feedback.button")}
+      onClick={() => {
+        onTap()
+        open()
+      }}
+    >
+      <MessageSquareText />
+    </IconButton>
+  )
+}
+
+/** Opens the changelog; a dot marks unread posts (also in the account sheet). */
+function MobileWhatsNewButton({ onTap }: { onTap: () => void }) {
+  const { t } = useTranslation()
+  const { openChangelog, status, unreadCount } = useUserJot()
+
+  return (
+    <span className="relative flex">
+      <IconButton
+        className={HEADER_ICON_CLASS}
+        disabledReason={
+          status === "failed"
+            ? t("nav.quickActions.feedbackUnavailable")
+            : undefined
+        }
+        label={t("feedback.changelog")}
+        onClick={() => {
+          onTap()
+          openChangelog()
+        }}
+      >
+        <Megaphone />
+      </IconButton>
+      {unreadCount > 0 ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1.5 right-1.5 size-2 rounded-full bg-destructive"
+          data-testid="mobile-whats-new-unread-indicator"
+        />
+      ) : null}
+    </span>
+  )
+}
+
+function MobileGuestSignIn() {
   const { t } = useTranslation()
   const { checkingSignIn, disabled, signIn } = useSignInRedirect()
 
@@ -106,7 +212,7 @@ export function MobileGuestSignIn() {
   )
 }
 
-export function MobileGuestSettings() {
+function MobileGuestSettings() {
   const { t } = useTranslation()
   const [open, setOpen] = useTourControlledPopoverOpen()
   const {
@@ -120,9 +226,10 @@ export function MobileGuestSettings() {
       <PopoverTrigger asChild>
         <Button
           aria-label={t("settings.label")}
+          className={HEADER_ICON_CLASS}
           data-testid="mobile-guest-settings"
           size="icon"
-          variant="outline"
+          variant="ghost"
         >
           <Settings />
         </Button>

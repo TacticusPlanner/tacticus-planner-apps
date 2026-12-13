@@ -437,13 +437,13 @@ describe("GoalsPage", () => {
     expect(onLaunch).toHaveBeenCalledWith()
   })
 
-  it("leaves Create goal to the bottom nav on mobile", async () => {
+  it("keeps Create goal on the toolbar on mobile, where the bottom bar has none", async () => {
     mobile.value = true
     listGoals.mockResolvedValue({ goals: [] })
     renderPage()
 
     await screen.findByTestId("goals-page-empty")
-    expect(screen.queryByTestId("goals-create-goal")).toBeNull()
+    expect(screen.getByTestId("goals-create-goal")).toBeInTheDocument()
   })
 
   it("renders a Planning Settings entry point that opens the dialog", async () => {
