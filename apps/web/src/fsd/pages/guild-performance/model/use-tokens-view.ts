@@ -48,10 +48,10 @@ export function useTokensView(guild: GuildBands) {
         })
       } catch {
         toast.error(t("tokens.saveFailed"))
-      } finally {
-        inFlight.current -= 1
-        if (inFlight.current === 0) setShown(null)
       }
+      // After the catch rather than in a `finally`, which the React Compiler can't compile.
+      inFlight.current -= 1
+      if (inFlight.current === 0) setShown(null)
     })
   }
 
