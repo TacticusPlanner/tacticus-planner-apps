@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-search-crawl-files. Update Purpose after archive.
+Lets search engines and AI agents find and read the public pages of the client-rendered app: robots.txt, sitemap, llms.txt files and one HTML file per public page with its own head and a text summary, written after each deploy build from the game catalog.
 
 ## Requirements
 
