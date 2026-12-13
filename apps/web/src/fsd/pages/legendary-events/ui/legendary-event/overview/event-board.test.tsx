@@ -26,6 +26,16 @@ vi.mock("@/entities/legendary-event", async (importOriginal) => ({
   derivedTeamCoverage: () => [0],
 }))
 
+// The lanes' enemy factions come from the catalog battles; a test sets them here.
+const enemyFactions = vi.hoisted(() => ({
+  value: undefined as
+    Record<"alpha" | "beta" | "gamma", readonly string[]> | undefined,
+}))
+vi.mock(
+  "../../../model/legendary-event/overview/use-lane-enemy-factions",
+  () => ({ useLaneEnemyFactions: () => enemyFactions.value })
+)
+
 let i18n: I18n
 
 const team = (
@@ -170,6 +180,31 @@ describe("EventBoard", () => {
     )
     expect(allowed).toHaveAccessibleName(/^Allowed factions: .+\. No Xenos$/)
     expect(allowed).not.toHaveAccessibleName(/Necrons|Tyranids|Orks|Tau/)
+  })
+
+  it("names a lane's enemy factions in a second chip, most enemies first, once the battles load", () => {
+    const { unmount } = renderBoard(withUnits, undefined, ["alpha"])
+    expect(
+      within(lane("alpha")).queryByTestId("event-board-lane-enemies")
+    ).toBeNull()
+    unmount()
+
+    enemyFactions.value = {
+      alpha: ["ThousandSons", "BlackLegion"],
+      beta: [],
+      gamma: [],
+    }
+    try {
+      renderBoard(withUnits, undefined, ["alpha", "beta"])
+      expect(
+        within(lane("alpha")).getByTestId("event-board-lane-enemies")
+      ).toHaveAccessibleName("Enemy factions: Thousand Sons, Black Legion")
+      expect(
+        within(lane("beta")).queryByTestId("event-board-lane-enemies")
+      ).toBeNull()
+    } finally {
+      enemyFactions.value = undefined
+    }
   })
 
   it("keeps the sticky heading row as wide as the columns so it scrolls sideways with them", () => {

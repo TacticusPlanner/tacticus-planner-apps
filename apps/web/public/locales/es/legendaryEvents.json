@@ -254,7 +254,9 @@
     "createTeam_one": "Equipo para {{count}} objetivo",
     "createTeam_other": "Equipo para {{count}} objetivos",
     "showAll": "Mostrar todos",
-    "showBest": "Mostrar los mejores {{count}}"
+    "showBest": "Mostrar los mejores {{count}}",
+    "enemies": "Facciones enemigas",
+    "enemiesShort": "Enemigos"
   },
   "laneSummary": {
     "title": "Resumen de carriles",

@@ -158,6 +158,7 @@ export {
   type LegendaryEventMissionRef,
   type LegendaryEventMissionTrack,
 } from "./lib/missions"
+export { laneEnemyFactions } from "./lib/lane-enemies"
 export { useMissionLabel } from "./model/use-mission-label"
 export {
   ASCENSION_STEPS,

@@ -254,7 +254,9 @@
     "createTeam_one": "Team für {{count}} Ziel",
     "createTeam_other": "Team für {{count}} Ziele",
     "showAll": "Alle zeigen",
-    "showBest": "Beste {{count}} zeigen"
+    "showBest": "Beste {{count}} zeigen",
+    "enemies": "Gegnerische Fraktionen",
+    "enemiesShort": "Gegner"
   },
   "laneSummary": {
     "title": "Lane-Zusammenfassung",
