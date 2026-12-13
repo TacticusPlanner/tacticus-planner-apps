@@ -511,8 +511,15 @@ export function robotsTxt({ site, indexable }) {
   ].join("\n")
 }
 
+/** A section's entity pages by name (then path, for two units with one name), for the llms files. */
 const entityRoutes = (routes, prefix) =>
-  routes.filter((route) => route.path.startsWith(prefix))
+  routes
+    .filter((route) => route.path.startsWith(prefix))
+    .toSorted(
+      (a, b) =>
+        a.heading.localeCompare(b.heading, "en", { sensitivity: "base" }) ||
+        a.path.localeCompare(b.path)
+    )
 
 /** The llmstxt.org index: what the site is, its key pages, and where the full data is. */
 export function llmsTxt(routes, { site, gameVersion }) {

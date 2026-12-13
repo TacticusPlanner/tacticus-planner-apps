@@ -339,6 +339,21 @@ describe("crawl files", () => {
     expect(full).toContain("- Faction: Adeptus Astartes")
   })
 
+  it("lists characters by name in both llms files", () => {
+    const context = { site, gameVersion: "1.44" }
+    const shuffled = [
+      { path: "/library/characters/b", heading: "zealot", description: "" },
+      { path: "/library/characters/a", heading: "Abaddon", description: "" },
+      { path: "/library/characters/c", heading: "Calgar", description: "" },
+    ]
+    const index = llmsTxt(shuffled, context)
+    expect(index.indexOf("[Abaddon]")).toBeLessThan(index.indexOf("[Calgar]"))
+    expect(index.indexOf("[Calgar]")).toBeLessThan(index.indexOf("[zealot]"))
+    const full = llmsFullTxt(shuffled, context)
+    expect(full.indexOf("## Abaddon")).toBeLessThan(full.indexOf("## Calgar"))
+    expect(full.indexOf("## Calgar")).toBeLessThan(full.indexOf("## zealot"))
+  })
+
   it("writes each route to its folder's index.html", () => {
     expect(routeFile("/")).toBe("index.html")
     expect(routeFile("/library/characters/astarCyrus")).toBe(
