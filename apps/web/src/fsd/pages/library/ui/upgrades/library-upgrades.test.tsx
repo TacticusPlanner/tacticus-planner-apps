@@ -108,6 +108,10 @@ describe("Library Upgrades", () => {
     await renderPage()
     await user.click(await screen.findByRole("button", { name: "Plate" }))
     const details = await screen.findByTestId("library-upgrade-details")
+    const traits = within(details).getByTestId("upgrade-material-traits")
+    expect(traits).toHaveTextContent("UncommonArmourCrafted")
+    // Rarity and stat each lead with their game icon.
+    expect(within(traits).getAllByRole("presentation")).toHaveLength(2)
     expect(
       within(details).getByTestId("library-upgrade-recipe")
     ).toHaveTextContent("2 ×Bolt")

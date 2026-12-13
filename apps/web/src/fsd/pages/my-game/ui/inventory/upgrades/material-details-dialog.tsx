@@ -22,6 +22,7 @@ import {
 import { useUnitName } from "@/shared/unit-name"
 import {
   FarmSpots,
+  MaterialTraits,
   RecipeList,
   UpgradeUsedBySection,
   recipeTree,
@@ -93,15 +94,11 @@ function DetailsContent({
         <div className="flex min-w-0 flex-col gap-1">
           <ResponsiveDialogTitle>{row.name}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            {t("upgrades.details.description", {
-              rarity: t(`progression:rarities.${row.rarity}`, {
-                defaultValue: row.rarity,
-              }),
-              stat: t(`upgrades.stats.${row.stat}`, { defaultValue: row.stat }),
-              kind: t(
-                `upgrades.toolbar.kinds.${row.crafted ? "crafted" : "basic"}`
-              ),
-            })}
+            <MaterialTraits
+              crafted={row.crafted}
+              rarity={row.rarity}
+              stat={row.stat}
+            />
           </ResponsiveDialogDescription>
         </div>
       </ResponsiveDialogHeader>

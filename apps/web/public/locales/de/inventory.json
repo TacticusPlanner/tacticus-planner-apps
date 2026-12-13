@@ -98,7 +98,6 @@
       "clearSearch": "Suche zurücksetzen"
     },
     "details": {
-      "description": "{{rarity}} · {{stat}} · {{kind}}",
       "have": "Vorhanden",
       "need": "Benötigt",
       "short": "Fehlt",

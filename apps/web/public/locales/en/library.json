@@ -805,11 +805,11 @@
     "tour": {
       "find": {
         "title": "Find an upgrade",
-        "content": "Search by name, or narrow by rarity, stat or basic and crafted."
+        "content": "Search by name, or narrow by rarity, stat or kind."
       },
       "upgrade": {
         "title": "Open an upgrade",
-        "content": "Its recipe, where it drops and which characters' rank-ups use it, with yours that still need it first."
+        "content": "Its recipe, where it drops and which characters' rank-ups use it."
       }
     }
   }

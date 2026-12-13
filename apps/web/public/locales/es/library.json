@@ -805,11 +805,11 @@
     "tour": {
       "find": {
         "title": "Buscar una mejora",
-        "content": "Busca por nombre o filtra por rareza, estadística o básica y fabricada."
+        "content": "Busca por nombre o filtra por rareza, estadística o tipo."
       },
       "upgrade": {
         "title": "Abrir una mejora",
-        "content": "Su receta, dónde cae y qué ascensos de rango la usan, empezando por tus personajes que aún la necesitan."
+        "content": "Su receta, dónde cae y qué ascensos de rango la usan."
       }
     }
   }

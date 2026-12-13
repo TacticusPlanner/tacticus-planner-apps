@@ -805,11 +805,11 @@
     "tour": {
       "find": {
         "title": "Aufwertung finden",
-        "content": "Suche nach Namen oder grenze nach Seltenheit, Wert oder einfach und hergestellt ein."
+        "content": "Suche nach Namen oder grenze nach Seltenheit, Wert oder Art ein."
       },
       "upgrade": {
         "title": "Aufwertung öffnen",
-        "content": "Ihr Rezept, wo sie droppt und welche Charaktere sie für Rangaufstiege brauchen, deine noch benötigenden zuerst."
+        "content": "Ihr Rezept, wo sie droppt und welche Charaktere sie für Rangaufstiege brauchen."
       }
     }
   }

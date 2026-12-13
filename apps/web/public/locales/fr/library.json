@@ -807,11 +807,11 @@
     "tour": {
       "find": {
         "title": "Trouver une amélioration",
-        "content": "Cherchez par nom, ou filtrez par rareté, statistique ou basique et fabriqué."
+        "content": "Cherchez par nom, ou filtrez par rareté, statistique ou type."
       },
       "upgrade": {
         "title": "Ouvrir une amélioration",
-        "content": "Sa recette, où elle tombe et quelles montées de rang l'utilisent, en commençant par vos personnages qui en ont encore besoin."
+        "content": "Sa recette, où elle tombe et quelles montées de rang l'utilisent."
       }
     }
   }

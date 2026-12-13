@@ -4,5 +4,6 @@
 // still need it. Copy lives in the `inventory` namespace (`upgrades.details.*`, `upgrades.usedBy.*`).
 export { recipeTree } from "./lib/material-sources"
 export { FarmSpots } from "./ui/farm-spots"
+export { MaterialTraits } from "./ui/material-traits"
 export { RecipeList } from "./ui/recipe-list"
 export { UpgradeUsedBySection } from "./ui/upgrade-used-by-section"
