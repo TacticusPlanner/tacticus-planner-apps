@@ -13,8 +13,7 @@ import type { HomeGuildCard as HomeGuildCardData } from "../../model/use-home-gu
 import { HomeEventVisual } from "../events/home-event-visual"
 import { HomeSectionHeading } from "./home-carousel"
 
-const ROW_CLASS =
-  "flex min-h-16 items-center gap-3 p-3 outline-hidden interactive-surface focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+const ROW_CLASS = "flex min-h-16 items-center gap-3 p-3 interactive-surface"
 
 /** The phone Home's Guild card: a Guild Raid row and a Guild War row, each only with data. */
 export function HomeGuildCard({ card }: { card: HomeGuildCardData }) {
@@ -60,7 +59,7 @@ export function HomeGuildCard({ card }: { card: HomeGuildCardData }) {
             <EntityIcon
               alt=""
               className="shrink-0"
-              size="icon-xl"
+              size="icon-lg"
               src={gameModeTokenIcon("guildRaid")}
             />
             <span className="flex min-w-0 flex-1 flex-col">
@@ -88,7 +87,7 @@ export function HomeGuildCard({ card }: { card: HomeGuildCardData }) {
             onClick={() => tap("guild", "guildWar", raid ? 1 : 0)}
             to={war.destination}
           >
-            <HomeEventVisual row={war} size="icon-xl" />
+            <HomeEventVisual row={war} size="icon-lg" />
             <span className="flex min-w-0 flex-1 flex-col">
               <TruncatedText className="font-medium">
                 {eventName(war)}

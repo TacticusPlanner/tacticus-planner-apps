@@ -1000,7 +1000,7 @@
         "survival": "Planificar supervivencia",
         "eventShop": "Planificar tienda"
       },
-      "guildRaidTokens": "Fichas {{tokens}} · bombas {{bombs}}",
+      "guildRaidTokens": "{{tokens}} fichas · {{bombs}} bombas",
       "liveEndsIn": "En curso, termina en {{when}}",
       "nextLegendary": "Siguiente:"
     }

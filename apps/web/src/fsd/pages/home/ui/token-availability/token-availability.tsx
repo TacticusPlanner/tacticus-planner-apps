@@ -69,7 +69,7 @@ function TokenRow({
         className={cn(
           "grid size-14 place-items-center rounded-full",
           isCapped
-            ? "[--token-ring:var(--destructive)]"
+            ? "[--token-ring:var(--warning-foreground)]"
             : "[--token-ring:var(--primary)]"
         )}
         style={{
@@ -96,7 +96,7 @@ function TokenRow({
           className={cn(
             "text-xs tabular-nums",
             isCapped
-              ? "font-semibold text-destructive"
+              ? "font-semibold text-warning-foreground"
               : "text-muted-foreground"
           )}
         >

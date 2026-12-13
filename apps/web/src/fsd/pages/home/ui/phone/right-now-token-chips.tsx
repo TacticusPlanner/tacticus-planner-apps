@@ -2,11 +2,13 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
 import { gameModeTokenIcon } from "@workspace/game-catalog"
+import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { useNow } from "@/shared/lib"
-import { EntityIcon, LocalReadFailure } from "@/shared/ui"
+import { usePlayerDataSyncStatus } from "@/features/player-data-sync"
+import { EmptyState, EntityIcon, LocalReadFailure } from "@/shared/ui"
 
 import {
   homeRememberedCounts,
@@ -85,12 +87,12 @@ export function RightNowTokenChips() {
     }
     if (entries.length === 0) {
       return (
-        <p
-          className="text-sm text-muted-foreground"
-          data-testid="token-availability-empty"
-        >
-          {t("home.tokens.empty")}
-        </p>
+        <EmptyState
+          actions={<SyncNowButton />}
+          size="compact"
+          testId="token-availability-empty"
+          title={t("home.tokens.empty")}
+        />
       )
     }
     const observedAt = read.data[1].get("live-progress")?.updatedAt
@@ -174,7 +176,7 @@ function TokenChip({
         className={cn(
           "grid size-10 shrink-0 place-items-center rounded-full",
           isCapped
-            ? "[--token-ring:var(--destructive)]"
+            ? "[--token-ring:var(--warning-foreground)]"
             : "[--token-ring:var(--primary)]"
         )}
         style={{
@@ -202,7 +204,7 @@ function TokenChip({
               className={cn(
                 "text-xs tabular-nums",
                 isCapped
-                  ? "font-semibold text-destructive"
+                  ? "font-semibold text-warning-foreground"
                   : "text-muted-foreground"
               )}
             >
@@ -218,10 +220,7 @@ function TokenChip({
 
   return destination ? (
     <Link
-      className={cn(
-        className,
-        "interactive-surface outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-      )}
+      className={cn(className, "interactive-surface")}
       data-capped={isCapped}
       data-testid={`token-chip-${entry.key}`}
       onClick={onTap}
@@ -237,5 +236,21 @@ function TokenChip({
     >
       {content}
     </div>
+  )
+}
+
+/** The token empty state's action: tokens come from a sync. */
+function SyncNowButton() {
+  const { t } = useTranslation("common")
+  const { syncDisabled, syncNow } = usePlayerDataSyncStatus()
+  return (
+    <Button
+      disabled={syncDisabled}
+      onClick={() => syncNow()}
+      size="sm"
+      variant="outline"
+    >
+      {t("manageAccount.playerData.syncNow")}
+    </Button>
   )
 }

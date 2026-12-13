@@ -12,7 +12,7 @@ export function HomeSearchField() {
   const tap = useHomeItemTap()
   return (
     <Pressable
-      className="flex h-12 w-full items-center gap-3 rounded-xl border bg-card px-4 text-left text-base text-muted-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex h-12 w-full items-center gap-3 rounded-xl border bg-card px-4 text-left text-base text-muted-foreground"
       data-testid="home-search"
       onClick={() => {
         tap("search", "search")

@@ -5,7 +5,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { formatEventCountdown } from "@/shared/lib"
-import { LiveBadge, TruncatedText } from "@/shared/ui"
+import { EmptyState, LiveBadge, TruncatedText } from "@/shared/ui"
 
 import { useHomeEventName } from "../../model/events/use-home-event-name"
 import { useHomeItemTap } from "../../model/use-home-analytics"
@@ -67,12 +67,11 @@ export function HomeEventsCarousel({ events }: { events: HomeEventsState }) {
     }
     if (rows.length === 0) {
       return (
-        <p
-          className="text-sm text-muted-foreground"
-          data-testid="home-events-empty"
-        >
-          {t("home.events.empty")}
-        </p>
+        <EmptyState
+          size="compact"
+          testId="home-events-empty"
+          title={t("home.events.empty")}
+        />
       )
     }
     return (
@@ -151,7 +150,7 @@ function HomeEventCard({
 
   return (
     <Link
-      className="flex w-58 flex-col rounded-2xl border bg-card interactive-surface outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex w-58 flex-col rounded-2xl border bg-card interactive-surface"
       data-live={row.live}
       data-testid="home-event-card"
       data-type={row.type}
@@ -159,7 +158,7 @@ function HomeEventCard({
       to={row.destination}
     >
       <span className="flex min-w-0 flex-1 items-center gap-3 px-3 pt-3 pb-2.5">
-        <HomeEventVisual row={row} size="icon-xl" />
+        <HomeEventVisual row={row} size="icon-2xl" />
         <span className="flex min-w-0 flex-col gap-0.5">
           {row.live ? (
             <LiveBadge className="self-start" label={t("nav.live")} />

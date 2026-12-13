@@ -10,7 +10,7 @@ import {
   formatEventCountdown,
   useDateLocale,
 } from "@/shared/lib"
-import { EntityIcon, LiveBadge } from "@/shared/ui"
+import { EmptyState, EntityIcon, LiveBadge } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 import { LegendaryEventLaneColumns } from "@/widgets/legendary-event-progress"
 
@@ -25,7 +25,7 @@ import { HomeCardFailure } from "../home-card-failure"
 type EventState = Extract<HomeLegendaryEventViewModel, { kind: "event" }>
 
 const ROW_LINK_CLASS =
-  "flex min-w-0 items-center gap-3 rounded-xl outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+  "flex min-w-0 items-center gap-3 rounded-xl interactive-surface"
 
 /** The compact card's body: one header row, the lanes side by side, and the next event's row. */
 export function HomeLegendaryEventCompactBody() {
@@ -45,12 +45,11 @@ export function HomeLegendaryEventCompactBody() {
   }
   if (state.kind === "none") {
     return (
-      <p
-        className="text-sm text-muted-foreground"
-        data-testid="home-legendary-event-none"
-      >
-        {t("home.legendary.none")}
-      </p>
+      <EmptyState
+        size="compact"
+        testId="home-legendary-event-none"
+        title={t("home.legendary.none")}
+      />
     )
   }
   return <CompactCard nowMs={state.nowMs} state={state} />
@@ -82,7 +81,7 @@ function CompactCard({ state, nowMs }: { state: EventState; nowMs: number }) {
         <EntityIcon
           alt=""
           className="shrink-0 rounded-full ring-2 ring-(--event-family-heroes)"
-          size="icon-xl"
+          size="portrait-sm"
           src={characterIcon(state.eventId as UnitId)}
         />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">

@@ -1000,7 +1000,7 @@
         "survival": "Survival planen",
         "eventShop": "Shop planen"
       },
-      "guildRaidTokens": "Marken {{tokens}} · Bomben {{bombs}}",
+      "guildRaidTokens": "{{tokens}} Marken · {{bombs}} Bomben",
       "liveEndsIn": "Live, endet in {{when}}",
       "nextLegendary": "Nächstes:"
     }

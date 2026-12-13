@@ -55,7 +55,7 @@ export function HomeQuickLinks() {
           key={group.id}
         >
           <span
-            className="text-xs font-medium text-muted-foreground"
+            className="text-sm font-medium text-muted-foreground"
             id={`home-quick-links-${group.id}`}
           >
             {t(group.labelKey)}
@@ -102,7 +102,7 @@ function QuickLinkTile({
   return (
     <Link
       className={cn(
-        "flex min-h-23 w-18 flex-col items-center gap-1.5 rounded-2xl px-1 pt-3 pb-2 outline-hidden focus-visible:ring-2 focus-visible:ring-ring active:opacity-80",
+        "flex min-h-23 w-18 flex-col items-center gap-1.5 rounded-2xl interactive-surface px-1 pt-3 pb-2",
         tint
       )}
       data-testid={`home-quick-link-${link.path}`}
