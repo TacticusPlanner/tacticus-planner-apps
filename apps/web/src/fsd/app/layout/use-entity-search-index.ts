@@ -15,6 +15,7 @@ import {
   portraitVariationOf,
 } from "@/entities/npc"
 import { unitDisplayName } from "@/entities/raid-boss"
+import { isPlaceholderUpgrade } from "@/entities/rank-lookup"
 import { campaignPath, listCampaigns } from "@/pages/library"
 import { useCampaignDisplay } from "@/shared/lib"
 import { useCatalogDataset, firstRecord } from "@/shared/local-data"
@@ -39,17 +40,16 @@ const NAME_NAMESPACES = [
   "factions",
 ] as const
 
-/** The catalog's label for an upgrade slot with no material yet; the palette leaves these out. */
-const PLACEHOLDER_UPGRADE_LABEL = "Coming soon"
-
 /**
  * Every game entity navigation search can open, built from the synced catalog: the factions of the
  * characters, Machines of War and NPCs (each with its emblem, opening Library › Characters
  * filtered to it), characters,
  * Machines of War, NPCs (one per name, as the NPC Library lists them), guild raid bosses and primes,
- * campaigns (one per tier, as the Campaigns Library lists them), items, when `withLegendaryEvents` Legendary Events, and when `withInventory` upgrade materials.
+ * campaigns (one per tier, as the Campaigns Library lists them), items, upgrade materials, and when
+ * `withLegendaryEvents` Legendary Events.
  * An item opens My game › Items searched for it when `withMyItems` (signed in), else Library ›
- * Items; a material opens My game › Inventory › Upgrades searched for it. A dataset that has not
+ * Items; a material opens My game › Inventory › Upgrades searched for it when `withInventory`, else
+ * its details on Library › Upgrades. A dataset that has not
  * synced yet adds nothing.
  */
 export function useEntitySearchIndex({
@@ -90,8 +90,7 @@ export function useEntitySearchIndex({
   const lreRecords =
     withLegendaryEvents && lres.status === "ready" ? lres.data : undefined
   const itemRecords = equipment.status === "ready" ? equipment.data : undefined
-  const upgradeRecords =
-    withInventory && upgrades.status === "ready" ? upgrades.data : undefined
+  const upgradeRecords = upgrades.status === "ready" ? upgrades.data : undefined
 
   return useMemo(() => {
     const searchNames = (id: string): readonly string[] => {
@@ -209,14 +208,14 @@ export function useEntitySearchIndex({
       })
     }
     for (const record of upgradeRecords ?? []) {
-      if (record.label === PLACEHOLDER_UPGRADE_LABEL) continue
+      if (isPlaceholderUpgrade(record)) continue
       const name = t(`upgrades:${record.id}`, { defaultValue: record.label })
       entities.push({
         kind: "upgrades",
         id: record.id,
         name,
         searchNames: [],
-        to: upgradeSearchPath(name),
+        to: upgradeSearchPath(name, record.id, withInventory),
         iconSrc: upgradeLayeredIcon(record.id, {
           rarity: record.rarity,
           crafted: record.craftable,
@@ -237,5 +236,6 @@ export function useEntitySearchIndex({
     itemRecords,
     upgradeRecords,
     withMyItems,
+    withInventory,
   ])
 }

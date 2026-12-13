@@ -31,6 +31,9 @@
     },
     "items": {
       "description": "Cada objeto: estadísticas por nivel y costes de mejora."
+    },
+    "upgrades": {
+      "description": "Cada material de mejora: receta, dónde farmearlo y qué personajes lo usan."
     }
   },
   "loading": "Cargando registros de la biblioteca…",
@@ -797,5 +800,17 @@
       }
     },
     "openInLibrary": "Abrir en la Biblioteca"
+  },
+  "upgrades": {
+    "tour": {
+      "find": {
+        "title": "Buscar una mejora",
+        "content": "Busca por nombre o filtra por rareza, estadística o tipo."
+      },
+      "upgrade": {
+        "title": "Abrir una mejora",
+        "content": "Su receta, dónde cae y qué ascensos de rango la usan."
+      }
+    }
   }
 }

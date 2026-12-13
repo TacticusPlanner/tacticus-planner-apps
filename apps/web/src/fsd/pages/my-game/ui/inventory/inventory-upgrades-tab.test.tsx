@@ -226,7 +226,7 @@ describe("InventoryUpgradesTab", () => {
 
     await userEvent.keyboard("{Escape}")
     await userEvent.click(screen.getByRole("button", { name: /^Bolt,/ }))
-    const farm = await screen.findByTestId("inventory-material-farm")
+    const farm = await screen.findByTestId("upgrade-material-farm")
     expect(farm).toHaveTextContent("12 energy each")
   })
 

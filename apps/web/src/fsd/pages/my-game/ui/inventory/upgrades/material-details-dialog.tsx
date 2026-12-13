@@ -1,28 +1,15 @@
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
-import { Info } from "lucide-react"
-import {
-  campaignDescriptor,
-  characterIcon,
-  mowIcon,
-} from "@workspace/game-catalog"
-import type {
-  BattleId,
-  Rarity,
-  UnitId,
-  UpgradeId,
-} from "@workspace/game-domain"
+import { characterIcon, mowIcon } from "@workspace/game-catalog"
+import type { BattleId, UnitId, UpgradeId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 
 import { goalTypeIcon, useGlobalGoalPlan } from "@/entities/goal"
 import type { GoalDetail } from "@/entities/goal"
-import { useCampaignDisplay, numberFormat } from "@/shared/lib"
+import { numberFormat } from "@/shared/lib"
 import type { Battle } from "@/shared/lib"
 import {
-  CampaignLocationName,
   EntityIcon,
-  energyIconUrl,
-  HintTrigger,
   ResponsiveDialog,
   ResponsiveDialogBody,
   ResponsiveDialogDescription,
@@ -33,13 +20,17 @@ import {
   UpgradeIcon,
 } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
-import { UpgradeUsedBySection } from "@/widgets/upgrade-users"
+import {
+  FarmSpots,
+  MaterialTraits,
+  RecipeList,
+  UpgradeUsedBySection,
+  recipeTree,
+} from "@/widgets/upgrade-material"
 
-import { bestFarmSpots, recipeTree } from "../../../model/inventory-upgrades"
 import type {
   InventoryUpgradeRow,
   InventoryUpgradeSource,
-  RecipeNode,
 } from "../../../model/inventory-upgrades"
 
 type DetailsProps = {
@@ -103,15 +94,11 @@ function DetailsContent({
         <div className="flex min-w-0 flex-col gap-1">
           <ResponsiveDialogTitle>{row.name}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            {t("upgrades.details.description", {
-              rarity: t(`progression:rarities.${row.rarity}`, {
-                defaultValue: row.rarity,
-              }),
-              stat: t(`upgrades.stats.${row.stat}`, { defaultValue: row.stat }),
-              kind: t(
-                `upgrades.toolbar.kinds.${row.crafted ? "crafted" : "basic"}`
-              ),
-            })}
+            <MaterialTraits
+              crafted={row.crafted}
+              rarity={row.rarity}
+              stat={row.stat}
+            />
           </ResponsiveDialogDescription>
         </div>
       </ResponsiveDialogHeader>
@@ -180,77 +167,6 @@ function DetailsContent({
   )
 }
 
-/** Where a basic material drops, cheapest energy per drop first; a loading or retry line while the
- *  campaign battles are read, so a failed read never reads as "no campaign battle drops it". */
-function FarmSpots({
-  farmLocations,
-  battles,
-  battlesById,
-}: {
-  farmLocations: InventoryUpgradeSource["farmLocations"]
-  battles: DetailsProps["battles"]
-  battlesById: DetailsProps["battlesById"]
-}) {
-  const { t, i18n } = useTranslation("inventory")
-  const spots = bestFarmSpots(
-    farmLocations,
-    (battleId) => battlesById?.get(battleId)?.energyCost
-  )
-  return (
-    <section
-      className="flex flex-col gap-2"
-      data-testid="inventory-material-farm"
-    >
-      <h3 className="flex items-center gap-1 text-sm font-semibold">
-        {t("upgrades.details.farm")}
-        <HintTrigger label={t("upgrades.details.energyHint")}>
-          <Info aria-hidden className="size-icon-sm text-muted-foreground" />
-        </HintTrigger>
-      </h3>
-      {battles.status === "loading" ? (
-        <p className="text-sm text-muted-foreground" role="status">
-          {t("upgrades.details.farmLoading")}
-        </p>
-      ) : battles.status === "error" ? (
-        <p
-          className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
-          role="status"
-        >
-          {t("upgrades.details.farmFailed")}
-          <Button onClick={battles.retry} size="sm" variant="outline">
-            {t("upgrades.retry")}
-          </Button>
-        </p>
-      ) : spots.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t("upgrades.details.noFarm")}
-        </p>
-      ) : (
-        <ul className="flex flex-col gap-1.5 text-sm">
-          {spots.map((spot) => (
-            <li
-              className="flex flex-wrap items-center justify-between gap-x-3"
-              key={spot.battleId}
-            >
-              <span className="font-medium">
-                <BattleName battle={battlesById?.get(spot.battleId)} />
-              </span>
-              <span className="flex items-center gap-1 text-muted-foreground tabular-nums">
-                <EntityIcon alt="" size="icon" src={energyIconUrl} />
-                {t("upgrades.details.energyPerItem", {
-                  energy: numberFormat(i18n.language, {
-                    maximumFractionDigits: 1,
-                  }).format(spot.energyPerItem),
-                })}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  )
-}
-
 function Stat({
   label,
   value,
@@ -273,75 +189,6 @@ function Stat({
         {value}
       </dd>
     </div>
-  )
-}
-
-/** A recipe's parts, each with its own parts nested below it when it is crafted. */
-function RecipeList({
-  nodes,
-  describe,
-  format,
-}: {
-  nodes: readonly RecipeNode[]
-  describe: (id: UpgradeId) => {
-    name: string
-    rarity: Rarity | undefined
-    crafted: boolean | undefined
-  }
-  format: (value: number) => string
-}) {
-  const { t } = useTranslation("inventory")
-  return (
-    <ul className="flex flex-col gap-1.5">
-      {nodes.map((node, index) => {
-        const part = describe(node.id)
-        return (
-          <li className="flex flex-col gap-1.5" key={`${node.id}-${index}`}>
-            <span className="flex items-center gap-2 text-sm">
-              <UpgradeIcon
-                crafted={part.crafted}
-                id={node.id}
-                rarity={part.rarity}
-              />
-              <span className="tabular-nums">{node.count} ×</span>
-              <span className="min-w-0 font-medium">{part.name}</span>
-              <span className="ms-auto shrink-0 text-muted-foreground tabular-nums">
-                {t("upgrades.details.partHave", { have: format(node.have) })}
-              </span>
-            </span>
-            {node.parts.length > 0 ? (
-              <div className="ms-4 border-s ps-3">
-                <RecipeList
-                  describe={describe}
-                  format={format}
-                  nodes={node.parts}
-                />
-              </div>
-            ) : null}
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
-
-/** A campaign battle in the app's one location format ("Fall of Cadia *Elite* 22"). */
-function BattleName({ battle }: { battle: Battle | undefined }) {
-  const { t } = useTranslation("inventory")
-  const { campaignName, difficultyLabel } = useCampaignDisplay()
-  const descriptor = battle
-    ? campaignDescriptor(battle.campaignGroupId, battle.type, battle.challenge)
-    : undefined
-  // A battle or campaign the catalog doesn't know yet: never show its raw id.
-  if (!battle || !descriptor) return t("upgrades.details.unknownBattle")
-  const difficulty = difficultyLabel(descriptor)
-  const node = `${battle.nodeNumber}${battle.challenge ? "B" : ""}`
-  return (
-    <CampaignLocationName
-      campaignName={campaignName(descriptor)}
-      difficultyLabel={difficulty}
-      nodeLabel={difficulty ? `${difficulty} ${node}` : node}
-    />
   )
 }
 

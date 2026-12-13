@@ -216,8 +216,11 @@ describe("item and upgrade results", () => {
     expect(itemSearchPath("Bolt Pistol", false)).toBe(
       "/library/items?q=Bolt+Pistol"
     )
-    expect(upgradeSearchPath("Lasgun & Scope")).toBe(
+    expect(upgradeSearchPath("Lasgun & Scope", "upgDmgC001", true)).toBe(
       "/my-game/inventory/upgrades?q=Lasgun+%26+Scope"
+    )
+    expect(upgradeSearchPath("Lasgun & Scope", "upgDmgC001", false)).toBe(
+      "/library/upgrades?material=upgDmgC001"
     )
   })
 

@@ -98,7 +98,6 @@
       "clearSearch": "Clear search"
     },
     "details": {
-      "description": "{{rarity}} · {{stat}} · {{kind}}",
       "have": "Have",
       "need": "Need",
       "short": "Short",

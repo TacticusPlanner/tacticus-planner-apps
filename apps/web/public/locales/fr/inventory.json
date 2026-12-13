@@ -98,7 +98,6 @@
       "clearSearch": "Effacer la recherche"
     },
     "details": {
-      "description": "{{rarity}} · {{stat}} · {{kind}}",
       "have": "Possédé",
       "need": "Requis",
       "short": "Manquant",

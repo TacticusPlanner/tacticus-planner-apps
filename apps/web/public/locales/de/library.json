@@ -31,6 +31,9 @@
     },
     "items": {
       "description": "Jeder Gegenstand: Werte pro Stufe und Verbesserungskosten."
+    },
+    "upgrades": {
+      "description": "Jedes Verbesserungsmaterial: Rezept, wo man es farmt und welche Charaktere es verwenden."
     }
   },
   "loading": "Bibliotheksdaten werden geladen…",
@@ -797,5 +800,17 @@
       }
     },
     "openInLibrary": "In der Bibliothek öffnen"
+  },
+  "upgrades": {
+    "tour": {
+      "find": {
+        "title": "Verbesserung finden",
+        "content": "Suche nach Namen oder grenze nach Seltenheit, Wert oder Art ein."
+      },
+      "upgrade": {
+        "title": "Verbesserung öffnen",
+        "content": "Ihr Rezept, wo sie droppt und welche Charaktere sie für Rangaufstiege brauchen."
+      }
+    }
   }
 }

@@ -1,15 +1,17 @@
-import { rarityOrder, rarityRank } from "@workspace/game-domain"
-import type { BattleId, Rarity, UpgradeId } from "@workspace/game-domain"
+import { rarityOrder } from "@workspace/game-domain"
+import type { Rarity, UpgradeId, UpgradeStat } from "@workspace/game-domain"
 
-import { dropRate } from "@/entities/goal-farming"
+import {
+  compareUpgradeOrder,
+  isPlaceholderUpgrade,
+  upgradeStatRank,
+} from "@/entities/rank-lookup"
 import type { FarmLocation } from "@/shared/lib"
 
-import { UPGRADE_STATS } from "./inventory-upgrades-query"
 import type {
   InventoryGroup,
   InventorySort,
   InventoryUpgradesQuery,
-  UpgradeStat,
 } from "./inventory-upgrades-query"
 
 /** The catalog fields a material row needs (an `UpgradeWithFarmLocations` fits). */
@@ -44,9 +46,6 @@ export interface InventoryUpgradeRow {
   /** How many more a crafted material can be made from what is held now; null for a basic one. */
   canCraft: number | null
 }
-
-/** The game's placeholder materials ("Coming soon"), hidden unless one is somehow held. */
-const PLACEHOLDER_LABEL = "Coming soon"
 
 /** Owned amounts by id (several entries for one id add up). */
 export function heldById(
@@ -140,8 +139,8 @@ export function buildUpgradeRows(params: {
   return params.upgrades
     .filter(
       (upgrade) =>
-        upgrade.label !== PLACEHOLDER_LABEL ||
-        (params.held.get(upgrade.id) ?? 0) > 0
+        // The game's "Coming soon" placeholders show only if one is somehow held.
+        !isPlaceholderUpgrade(upgrade) || (params.held.get(upgrade.id) ?? 0) > 0
     )
     .map((upgrade) => {
       const need = params.needs.get(upgrade.id)
@@ -180,18 +179,11 @@ export function filterUpgradeRows(
   )
 }
 
-const statRank = (stat: string) => {
-  const index = UPGRADE_STATS.indexOf(stat as UpgradeStat)
-  return index === -1 ? UPGRADE_STATS.length : index
-}
-
 /** The grid's order: highest rarity first, then stat (Health, Damage, Armour), basic before crafted,
  *  then name. */
 function byRarity(a: InventoryUpgradeRow, b: InventoryUpgradeRow) {
   return firstDifference(
-    rarityRank(b.rarity) - rarityRank(a.rarity),
-    statRank(a.stat) - statRank(b.stat),
-    Number(a.crafted) - Number(b.crafted),
+    compareUpgradeOrder(a, b),
     a.name.localeCompare(b.name)
   )
 }
@@ -239,71 +231,11 @@ export function groupUpgradeRows(
       .filter((entry) => entry.rows.length > 0)
   }
   const stats = [...new Set(rows.map((row) => row.stat))].toSorted((a, b) =>
-    firstDifference(statRank(a) - statRank(b), a.localeCompare(b))
+    firstDifference(upgradeStatRank(a) - upgradeStatRank(b), a.localeCompare(b))
   )
   return stats.map((stat) => ({
     kind: "stat" as const,
     key: stat,
     rows: rows.filter((row) => row.stat === stat),
   }))
-}
-
-/** One part of a recipe, with what is held of it and its own parts when it is crafted. */
-export interface RecipeNode {
-  id: UpgradeId
-  /** How many one craft of the parent takes. */
-  count: number
-  have: number
-  parts: RecipeNode[]
-}
-
-/** A crafted material's recipe as a tree, each part with its held count. */
-export function recipeTree(
-  id: UpgradeId,
-  held: ReadonlyMap<UpgradeId, number>,
-  upgradesById: ReadonlyMap<UpgradeId, InventoryUpgradeSource>,
-  path: ReadonlySet<UpgradeId> = new Set()
-): RecipeNode[] {
-  const upgrade = upgradesById.get(id)
-  if (!upgrade?.crafted || path.has(id)) return []
-  const nextPath = new Set([...path, id])
-  return upgrade.recipe.map((part) => ({
-    id: part.material,
-    count: part.count,
-    have: held.get(part.material) ?? 0,
-    parts: recipeTree(part.material, held, upgradesById, nextPath),
-  }))
-}
-
-/** A farm location with its energy cost and the energy one drop takes on average. */
-export interface FarmSpot {
-  battleId: BattleId
-  energyCost: number
-  dropRate: number
-  energyPerItem: number
-}
-
-/** A material's cheapest farm locations, by the energy one drop takes; locations the catalog has no
- *  battle for, or that never drop it, are left out. */
-export function bestFarmSpots(
-  locations: readonly FarmLocation[],
-  energyOf: (battleId: BattleId) => number | undefined,
-  limit = 4
-): FarmSpot[] {
-  return locations
-    .flatMap((location) => {
-      const energyCost = energyOf(location.battleId)
-      const rate = dropRate(location)
-      if (energyCost === undefined || rate <= 0) return []
-      return [
-        {
-          battleId: location.battleId,
-          energyCost,
-          dropRate: rate,
-          energyPerItem: energyCost / rate,
-        },
-      ]
-    })
-    .toSorted((a, b) => a.energyPerItem - b.energyPerItem)
-    .slice(0, limit)
 }

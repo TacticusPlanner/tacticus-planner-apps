@@ -31,6 +31,9 @@
     },
     "items": {
       "description": "Every item: stats by level and upgrade costs."
+    },
+    "upgrades": {
+      "description": "Every upgrade material: recipe, where to farm it and which characters use it."
     }
   },
   "loading": "Loading Library records…",
@@ -797,5 +800,17 @@
       }
     },
     "openInLibrary": "Open in Library"
+  },
+  "upgrades": {
+    "tour": {
+      "find": {
+        "title": "Find an upgrade",
+        "content": "Search by name, or narrow by rarity, stat or kind."
+      },
+      "upgrade": {
+        "title": "Open an upgrade",
+        "content": "Its recipe, where it drops and which characters' rank-ups use it."
+      }
+    }
   }
 }

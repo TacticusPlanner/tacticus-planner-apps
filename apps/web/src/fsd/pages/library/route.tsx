@@ -43,6 +43,11 @@ const ItemsListPage = lazy(loadItemsListPage)
 const loadItemPage = () =>
   import("./ui/items/item-page").then((m) => ({ default: m.ItemPage }))
 const ItemPage = lazy(loadItemPage)
+const loadUpgradesListPage = () =>
+  import("./ui/upgrades/upgrades-list-page").then((m) => ({
+    default: m.UpgradesListPage,
+  }))
+const UpgradesListPage = lazy(loadUpgradesListPage)
 const loadNpcsPage = () =>
   import("./ui/npcs/npcs-page").then((m) => ({ default: m.NpcsPage }))
 const NpcsPage = lazy(loadNpcsPage)
@@ -99,6 +104,11 @@ export const routes: RouteObject[] = [
     path: "items/:entityId",
     element: <ItemPage />,
     loader: preloadOnMatch(loadItemPage),
+  },
+  {
+    path: "upgrades",
+    element: <UpgradesListPage />,
+    loader: preloadOnMatch(loadUpgradesListPage),
   },
   // One route for the list and an NPC's page, so the list's filters survive opening an NPC and
   // coming back.
