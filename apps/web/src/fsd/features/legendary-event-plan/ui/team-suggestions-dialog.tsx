@@ -176,7 +176,7 @@ export function TeamSuggestionsDialog({
             value={toggles.onlyUnlocked ? "unlocked" : "all"}
           />
           <label
-            className="flex min-h-11 items-center gap-2 text-sm md:min-h-0"
+            className="flex items-center gap-2 text-sm pointer-coarse:min-h-12"
             htmlFor={goalsId}
           >
             <Switch
@@ -358,7 +358,7 @@ export function TeamSuggestionsDialog({
                   </p>
                   <Button
                     aria-describedby={`${reasonIdPrefix}-${index}`}
-                    className="min-h-11 w-full md:min-h-0 md:w-auto md:self-end"
+                    className="w-full md:w-auto md:self-end pointer-coarse:min-h-12"
                     data-testid="team-suggestion-use"
                     onClick={() => onUseSuggestion(suggestion, index + 1)}
                     size="sm"

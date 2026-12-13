@@ -80,10 +80,10 @@ export function GoalTypeToggleGroup({
   )
 
   return (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-2xl border p-3">
+    <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-2xl border p-3 pointer-coarse:gap-x-4 pointer-coarse:gap-y-0">
       {kinds.map((kind) => (
         <Field
-          className="min-h-11 md:min-h-0"
+          className="pointer-coarse:min-h-12"
           key={kind}
           orientation="horizontal"
         >
@@ -101,7 +101,7 @@ export function GoalTypeToggleGroup({
             data-testid={`create-goal-type-toggle-${kind}`}
           />
           <FieldLabel
-            className="min-h-11 flex-1 items-center font-normal md:min-h-0"
+            className="flex-1 items-center font-normal pointer-coarse:min-h-12"
             htmlFor={`${idPrefix}-${kind}`}
           >
             <EntityIcon
