@@ -9,12 +9,23 @@ import type { ApiSchemas } from "@/shared/api"
  *  the same way (see `normalizeXpBookRarity`). */
 export type PlanningSettings = ApiSchemas["UserSettingsResponse"]
 
+/** How the player colours the Guild Raid Tokens page, and their own bands (spec: guild-performance-tokens). */
+export type GuildRaidTokensView = PlanningSettings["guildRaidTokens"]
+
+/** Colour by thresholds, with the guild's bands. */
+export const defaultGuildRaidTokensView: GuildRaidTokensView = {
+  colourBy: "Thresholds",
+  fullSpendAt: null,
+  warnBelow: null,
+}
+
 export const defaultPlanningSettings: PlanningSettings = {
   dailyEnergy: 288,
   xpBookRarity: "Legendary",
   preferences: [],
   revision: 0,
   legendaryEventTileHidden: [],
+  guildRaidTokens: defaultGuildRaidTokensView,
 }
 
 /** An on/off account preference (spec: user preference flags): listed in `preferences` when on. Every

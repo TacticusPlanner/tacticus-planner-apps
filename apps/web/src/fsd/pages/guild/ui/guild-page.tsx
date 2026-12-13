@@ -6,6 +6,7 @@ import { GuildRegisteredView } from "./guild-registered-view"
 export {
   GuildSettingsGeneral,
   GuildSettingsPersonal,
+  GuildSettingsTokens,
   GuildSettingsRaid,
   GuildSettingsRoute,
 } from "./guild-settings-route"
