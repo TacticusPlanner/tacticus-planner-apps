@@ -1373,7 +1373,7 @@ describe("CreateGoalSheet", () => {
         name: "None",
       })
     )
-    pickStep("create-goal-rank-end", "Adamantine II")
+    pickStep("create-goal-rank-end", "Adamantine III")
 
     fireEvent.click(screen.getByTestId("create-goal-rank-additional-target"))
     listbox = await screen.findByRole("listbox")

@@ -1,5 +1,7 @@
 import {
-  maxRankForProgression,
+  highestReleasedRank,
+  maxReleasedRankForProgression,
+  rankIndex,
   rankOrder,
   rarityOrder,
   rarityRank,
@@ -77,7 +79,7 @@ export function enemyUnit(
     rarity: defenderRarity ?? null,
     rank:
       kind === "character" && defenderRarity
-        ? maxRankForProgression(startingProgression(defenderRarity))
+        ? maxReleasedRankForProgression(startingProgression(defenderRarity))
         : null,
     state: kind === "character" ? "killed" : null,
     healthLeft: null,
@@ -118,7 +120,7 @@ function health(unit: GuildWarEnemyUnit): GuildWarEnemyUnit {
 
 /** The highest rank a unit at a rarity can have: that rarity's rank cap. */
 function rarityMaxRank(rarity: Rarity): Rank {
-  return maxRankForProgression(startingProgression(rarity))
+  return maxReleasedRankForProgression(startingProgression(rarity))
 }
 
 /** The rarities an enemy can be noted at: none above the defenders' cap (all without one). */
@@ -139,7 +141,7 @@ export function enemyRanks(
   )
   const top = Math.min(
     ...limits.map((entry) => rankOrder.indexOf(rarityMaxRank(entry))),
-    rankOrder.length - 1
+    rankIndex(highestReleasedRank)
   )
   return rankOrder.slice(0, top + 1)
 }

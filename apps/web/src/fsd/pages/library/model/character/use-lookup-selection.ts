@@ -34,11 +34,8 @@ type RangeSelection = Pick<
   "rankStart" | "rankEnd" | "progressionStart" | "progressionEnd"
 >
 
-// Adamantine3 is planned but currently absent from the ladder entirely (see lastRank's own comment
-// in @workspace/game-catalog) — clamp any rank entering this page's selection (a shared URL, a
-// prefill from synced player data, or a range change) down to lastRank. Currently a no-op (nothing
-// typed as Rank can exceed lastRank while Adamantine3 is absent from the ladder), kept so this file
-// needs no changes once Adamantine3 ships and could again exceed the reachable ceiling.
+// Clamp any rank entering this page's selection (a shared URL, a prefill from synced player data,
+// or a range change) down to lastRank. A no-op while every Rank is on the ladder.
 const clampToCurrentMax = (rank: Rank): Rank =>
   rankIndex(rank) > rankIndex(lastRank) ? lastRank : rank
 

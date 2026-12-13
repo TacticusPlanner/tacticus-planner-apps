@@ -41,4 +41,6 @@ export const mowUpgradeCostSchema = z.looseObject({
   badges: amountByRaritySchema,
   forgeBadges: amountByRaritySchema.nullable(),
   components: z.number(),
+  // True on a rung the catalog predicts (levels 61-65, past the game's ladder); absent on real rungs.
+  predicted: z.boolean().optional(),
 })

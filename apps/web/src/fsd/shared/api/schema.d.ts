@@ -3137,6 +3137,7 @@ export interface components {
     GameCatalogCharacterRankUp: {
       rank: string
       upgradeIds: components["schemas"]["IReadOnlyListOfString"]
+      predicted?: null | boolean
     }
     GameCatalogCharacterView: {
       id: string
@@ -4240,6 +4241,7 @@ export interface components {
       forgeBadges: null | components["schemas"]["GameCatalogAmountByRarity"]
       /** Format: int32 */
       components: number
+      predicted?: null | boolean
     }
     GameCatalogMythicQuestRewardView: {
       type: string

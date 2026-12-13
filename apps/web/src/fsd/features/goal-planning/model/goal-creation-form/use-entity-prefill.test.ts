@@ -19,6 +19,7 @@ function renderPrefill() {
     const rankFields = useRankFields()
     const { resetPrefillGuard } = useEntityPrefill({
       entityId: incisus,
+      maxAbilityLevel: 60,
       playerEntity: synced,
       rank: "Bronze2" as Rank,
       rankFields,

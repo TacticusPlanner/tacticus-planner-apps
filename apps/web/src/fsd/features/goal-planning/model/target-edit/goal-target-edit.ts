@@ -3,6 +3,7 @@ import {
   lastProgression,
   lastRank,
   maxAbilityLevel,
+  maxAbilityLevelFor,
   progressionIndex,
   progressionOrder,
   rankAt,
@@ -218,10 +219,8 @@ export function getGoalTargetIssue(
       ) {
         return "abilityBelowStart"
       }
-      if (
-        draft.activeEnd > maxAbilityLevel ||
-        draft.passiveEnd > maxAbilityLevel
-      ) {
+      const maxLevel = maxAbilityLevelFor(detail.entityType)
+      if (draft.activeEnd > maxLevel || draft.passiveEnd > maxLevel) {
         return "abilityAboveMax"
       }
       return draft.activeEnd > activeStart || draft.passiveEnd > passiveStart
@@ -308,16 +307,18 @@ export function progressionEndOptionsFor(
 
 /**
  * One ability track's target levels: the start level, which leaves the track where it is so a single
- * Ability goal can raise just the other track, then every level above it up to the maximum, plus a stored
- * level below the start. A level of 0 (no start) offers from 1.
+ * Ability goal can raise just the other track, then every level above it up to `maxLevel` (a Machine of
+ * War's is `maxAbilityLevelFor("Mow")`), plus a stored level below the start. A level of 0 (no start)
+ * offers from 1.
  */
 export function abilityLevelOptionsFor(
   start: number,
-  stored?: number
+  stored?: number,
+  maxLevel: number = maxAbilityLevel
 ): number[] {
   const from = Math.max(start, 1)
   const options = Array.from(
-    { length: Math.max(0, maxAbilityLevel - from + 1) },
+    { length: Math.max(0, maxLevel - from + 1) },
     (_, i) => from + i
   )
   return stored === undefined || options.includes(stored) || stored < 1

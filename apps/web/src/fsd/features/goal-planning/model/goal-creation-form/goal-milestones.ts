@@ -45,11 +45,12 @@ export function nextProgressionMilestone(previous: Progression): Progression {
 
 /** The default target of a newly added Ability milestone: one level above the previous on each track. */
 export function nextAbilityMilestone(
-  previous: AbilityMilestone
+  previous: AbilityMilestone,
+  maxLevel: number = maxAbilityLevel
 ): AbilityMilestone {
   return {
-    activeEnd: Math.min(previous.activeEnd + 1, maxAbilityLevel),
-    passiveEnd: Math.min(previous.passiveEnd + 1, maxAbilityLevel),
+    activeEnd: Math.min(previous.activeEnd + 1, maxLevel),
+    passiveEnd: Math.min(previous.passiveEnd + 1, maxLevel),
   }
 }
 
@@ -69,7 +70,8 @@ function abilityMilestoneAbove(
 /** Whether another milestone can still be added after `last` (it isn't already at the ceiling). */
 export function canAddMilestone(
   kind: MilestoneKind,
-  last: { rank: Rank; progression: Progression; ability: AbilityMilestone }
+  last: { rank: Rank; progression: Progression; ability: AbilityMilestone },
+  maxLevel: number = maxAbilityLevel
 ): boolean {
   switch (kind) {
     case "Rank":
@@ -80,8 +82,7 @@ export function canAddMilestone(
       )
     case "Ability":
       return (
-        last.ability.activeEnd < maxAbilityLevel ||
-        last.ability.passiveEnd < maxAbilityLevel
+        last.ability.activeEnd < maxLevel || last.ability.passiveEnd < maxLevel
       )
   }
 }

@@ -1,5 +1,5 @@
 import {
-  maxRankForProgression,
+  maxReleasedRankForProgression,
   minProgressionForRank,
   progressionIndex,
   progressionOrder,
@@ -38,7 +38,7 @@ export function nextUpgradeSteps(
   if (
     nextRank &&
     rankIndex(nextRank) <=
-      rankIndex(maxRankForProgression(rosterUnit.progressionIndex))
+      rankIndex(maxReleasedRankForProgression(rosterUnit.progressionIndex))
   ) {
     steps.push({
       kind: "rank",
@@ -79,7 +79,7 @@ export function rankUpSteps(
   const target = rankIndex(rank)
   if (target <= rankIndex(state.rank)) return null
   const needed = minProgressionForRank(rank)
-  if (rankIndex(maxRankForProgression(needed)) < target) return null
+  if (rankIndex(maxReleasedRankForProgression(needed)) < target) return null
   if (progressionIndex(needed) > progressionIndex(state.progressionIndex)) {
     state = { ...state, progressionIndex: needed }
     steps.push({ kind: "ascension", progression: needed, unit: state })

@@ -1,6 +1,7 @@
 import {
   firstRank,
   maxAbilityLevel,
+  maxAbilityLevelFor,
   progressionIndex,
   progressionOrder,
   rankIndex,
@@ -18,6 +19,8 @@ type BulkTargetOptions = {
   progressionOptions: Progression[]
   /** The lowest ability level above every listed unit's lower track; null when all are at the cap. */
   abilityMin: number | null
+  /** The highest ability level any listed unit can be planned to (65 once a Machine of War is listed). */
+  abilityMax: number
 }
 
 /**
@@ -33,6 +36,7 @@ export function bulkTargetOptions(
       rankOptions: [...rankOrder],
       progressionOptions: [...progressionOrder],
       abilityMin: 1,
+      abilityMax: maxAbilityLevel,
     }
   }
 
@@ -48,6 +52,11 @@ export function bulkTargetOptions(
   const abilityFloor = Math.min(
     ...units.map((unit) => (unit.owned ? Math.min(...unit.abilityLevels) : 1))
   )
+  const abilityMax = Math.max(
+    ...units.map((unit) =>
+      maxAbilityLevelFor(unit.kind === "mow" ? "Mow" : "Character")
+    )
+  )
 
   return {
     rankOptions:
@@ -57,7 +66,8 @@ export function bulkTargetOptions(
     progressionOptions: progressionOrder.filter(
       (progression) => progressionIndex(progression) > progressionFloor
     ),
-    abilityMin: abilityFloor < maxAbilityLevel ? abilityFloor + 1 : null,
+    abilityMin: abilityFloor < abilityMax ? abilityFloor + 1 : null,
+    abilityMax,
   }
 }
 

@@ -121,14 +121,36 @@ describe("CharacterLookupControls", () => {
     const startValues = screen
       .getAllByRole("option")
       .map((option) => option.textContent)
-    expect(startValues.at(-1)).toBe("Adamantine II")
+    expect(startValues.at(-1)).toBe("Adamantine IIIUnconfirmed")
 
     fireEvent.click(startCombobox!) // close
     fireEvent.click(endCombobox!)
     const endValues = screen
       .getAllByRole("option")
       .map((option) => option.textContent)
-    expect(endValues.at(-1)).toBe("Adamantine II")
+    expect(endValues.at(-1)).toBe("Adamantine IIIUnconfirmed")
+  })
+
+  it("explains a range ending at the predicted Adamantine III", () => {
+    renderControls({
+      ...baseProps(),
+      rankStart: "Adamantine2",
+      rankEnd: "Adamantine3",
+    })
+    expect(screen.getByTestId("lookup-unconfirmed-note")).toHaveTextContent(
+      "Adamantine III isn't in the game yet"
+    )
+  })
+
+  it("adds no note to a released range", () => {
+    renderControls({
+      ...baseProps(),
+      rankStart: "Adamantine1",
+      rankEnd: "Adamantine2",
+    })
+    expect(
+      screen.queryByTestId("lookup-unconfirmed-note")
+    ).not.toBeInTheDocument()
   })
 
   it("toggles the point-five and include-owned switches", () => {

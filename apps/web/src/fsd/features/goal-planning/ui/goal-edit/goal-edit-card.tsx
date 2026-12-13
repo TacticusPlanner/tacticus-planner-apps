@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import {
   isProgression,
   lastRank,
-  maxAbilityLevel,
+  maxAbilityLevelFor,
   rankAt,
   rankOrder,
 } from "@workspace/game-domain"
@@ -50,8 +50,9 @@ const rankOptions = rankOrder.map((rank, index) => ({
   value: index,
   label: <RankBadge rank={rank} />,
 }))
+// The Upgrade range of a Machine of War's ability tracks (Characters use the rank range).
 const abilityLevelOptions = Array.from(
-  { length: maxAbilityLevel },
+  { length: maxAbilityLevelFor("Mow") },
   (_, index) => ({ value: index + 1, label: index + 1 })
 )
 

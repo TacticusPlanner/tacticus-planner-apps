@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest"
 
 import {
   abilityCapForProgression,
+  abilityCapForUnit,
+  isPredictedAbilityLevel,
+  maxAbilityLevelFor,
+  maxReleasedRankForProgression,
   levelCapByRarity,
   levelCapForProgression,
   maxAbilityLevel,
@@ -46,8 +50,17 @@ describe("progression rank limits", () => {
     expect(maxRankForProgression("Legendary:RedThreeStars")).toBe("Diamond3")
   })
 
-  it("caps max progression at Adamantine2", () => {
-    expect(maxRankForProgression("Mythic:MythicWings")).toBe("Adamantine2")
+  it("caps max progression at Adamantine3", () => {
+    expect(maxRankForProgression("Mythic:MythicWings")).toBe("Adamantine3")
+  })
+
+  it("caps a real roster at the highest released rank", () => {
+    expect(maxReleasedRankForProgression("Mythic:MythicWings")).toBe(
+      "Adamantine2"
+    )
+    expect(maxReleasedRankForProgression("Epic:RedThreeStars")).toBe(
+      maxRankForProgression("Epic:RedThreeStars")
+    )
   })
 
   it("finds the earliest progression for each rank cap", () => {
@@ -57,7 +70,7 @@ describe("progression rank limits", () => {
       "Silver1",
       "Gold1",
       "Diamond3",
-      "Adamantine2",
+      "Adamantine3",
     ] as const) {
       const progression = minProgressionForRank(rank)
       expect(maxRankForProgression(progression)).toBe(rank)
@@ -85,6 +98,20 @@ describe("ability level limits", () => {
     expect(minProgressionForAbilityLevel(35)).toBe("Epic:RedOneStar")
     expect(minProgressionForAbilityLevel(42)).toBe("Legendary:RedThreeStars")
     expect(minProgressionForAbilityLevel(60)).toBe("Mythic:OneBlueStar")
+  })
+
+  it("lets a Mythic Machine of War plan the predicted levels 61-65", () => {
+    expect(maxAbilityLevelFor("Character")).toBe(60)
+    expect(maxAbilityLevelFor("Mow")).toBe(65)
+    expect(abilityCapForUnit("Mow", "Mythic:OneBlueStar")).toBe(65)
+    expect(abilityCapForUnit("Mow", "Legendary:OneBlueStar")).toBe(50)
+    expect(abilityCapForUnit("Character", "Mythic:MythicWings")).toBe(60)
+  })
+
+  it("marks only MoW levels above 60 as predicted", () => {
+    expect(isPredictedAbilityLevel("Mow", 60)).toBe(false)
+    expect(isPredictedAbilityLevel("Mow", 61)).toBe(true)
+    expect(isPredictedAbilityLevel("Character", 61)).toBe(false)
   })
 
   it("clamps a level above the Mythic cap to the last progression", () => {

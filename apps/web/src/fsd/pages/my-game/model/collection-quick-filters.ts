@@ -2,7 +2,7 @@ import type { AscensionCostStorageModel } from "@workspace/game-catalog"
 import {
   lastProgression,
   levelCapForProgression,
-  maxRankForProgression,
+  maxReleasedRankForProgression,
   progressionAt,
   progressionIndex,
   progressionOrder,
@@ -81,7 +81,7 @@ export function needToAscend(unit: QuickFilterUnit): boolean {
     unit.kind === "character" &&
     unit.rank !== undefined &&
     progressionRarity(unit.progression) !== topRarity &&
-    unit.rank === maxRankForProgression(unit.progression)
+    unit.rank === maxReleasedRankForProgression(unit.progression)
   )
 }
 

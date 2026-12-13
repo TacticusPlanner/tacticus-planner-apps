@@ -26,6 +26,7 @@ type FieldsWithPrefill<TArgs extends unknown[]> = {
  */
 export function useEntityPrefill({
   entityId,
+  maxAbilityLevel,
   playerEntity,
   rank,
   rankFields,
@@ -35,6 +36,8 @@ export function useEntityPrefill({
   setEnabledTypes,
 }: {
   entityId: UnitId | undefined
+  /** The unit's highest plannable ability level (`maxAbilityLevelFor` its type). */
+  maxAbilityLevel: number
   playerEntity:
     | { progressionIndex: Progression; abilities?: { level: number }[] }
     | undefined
@@ -77,7 +80,11 @@ export function useEntityPrefill({
     // cannot be unlocked, and maxed-out targets have nowhere to go. Strip it rather than leave a
     // checked-but-disabled toggle sitting in the form.
     const rankMaxed = isAtMaxRank(rank)
-    const abilityMaxed = isAtMaxAbility(activeLevel, passiveLevel)
+    const abilityMaxed = isAtMaxAbility(
+      activeLevel,
+      passiveLevel,
+      maxAbilityLevel
+    )
     const progressionMaxed = isAtMaxProgression(playerEntity.progressionIndex)
     setEnabledTypes((current) => {
       const next = new Set(current)

@@ -1,5 +1,5 @@
 import {
-  maxRankForProgression,
+  maxReleasedRankForProgression,
   rankIndex,
   rankOrder,
 } from "@workspace/game-domain"
@@ -34,7 +34,8 @@ export function clearPoints(
 }
 
 /** The highest rank the unit's current rarity allows: the prep list ranks up, never ascends. */
-const topRank = (progression: Progression) => maxRankForProgression(progression)
+const topRank = (progression: Progression) =>
+  maxReleasedRankForProgression(progression)
 
 /**
  * The rank-ups worth doing before the quest (Severyn, Dec 9 2026: rank upgrades only): for each

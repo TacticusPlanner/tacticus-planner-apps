@@ -29,5 +29,10 @@
     "Epic": "Episch",
     "Legendary": "Legendär",
     "Mythic": "Mythisch"
+  },
+  "unconfirmed": {
+    "label": "Unbestätigt",
+    "rank": "Adamant III gibt es im Spiel noch nicht. Die Upgrades sind aus Adamant I → II geschätzt und können sich ändern.",
+    "abilityLevel": "Kriegsmaschinen-Stufen über 60 gibt es im Spiel noch nicht. Die Kosten sind geschätzt und können sich ändern."
   }
 }
