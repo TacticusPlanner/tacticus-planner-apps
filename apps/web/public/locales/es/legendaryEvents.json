@@ -229,7 +229,8 @@
   },
   "unitChip": {
     "abilities": "Activa {{active}} · Pasiva {{passive}}",
-    "notOwned": "No obtenida"
+    "notOwned": "No obtenida",
+    "openInLibrary": "Abrir en la Biblioteca"
   },
   "eventBoard": {
     "title": "Equipos",

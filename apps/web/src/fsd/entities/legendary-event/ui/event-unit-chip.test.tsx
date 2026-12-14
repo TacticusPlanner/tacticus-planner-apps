@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { fireEvent, render, screen, waitFor, within } from "@/test/render"
+import {
+  fireEvent,
+  render as renderWithProviders,
+  screen,
+  waitFor,
+  within,
+} from "@/test/render"
 
 import type { EventUnitChipData as UnitChipData } from "../lib/event-unit-chip-data"
 import {
@@ -9,6 +15,11 @@ import {
 } from "../model/unit-tile-view"
 import type { UnitTileSettings, UnitTileView } from "../model/unit-tile-view"
 import { EventUnitChip } from "./event-unit-chip"
+
+/** Rendered under a router: the details panel links to the unit's Library page. */
+function render(ui: Parameters<typeof renderWithProviders>[0]) {
+  return renderWithProviders(ui, { route: "/" })
+}
 
 const RELIC = { id: "R_Ring_Relic", rarity: "Legendary" as const }
 
@@ -214,6 +225,15 @@ describe("EventUnitChip details", () => {
     expect(details).toHaveTextContent("Active 8 · Passive 8")
   })
 
+  it("keeps the hover tooltip free of the Library link", async () => {
+    render(<UnitChip unit={helbrecht} />)
+    fireEvent.pointerMove(await chipOf(HELBRECHT_LABEL), {
+      pointerType: "mouse",
+    })
+    await waitFor(() => expect(visibleDetails()).not.toBeNull())
+    expect(visibleDetails()?.querySelector("a")).toBeNull()
+  })
+
   it("shows the details on keyboard focus of a table chip, and Enter still runs its action", async () => {
     const onActivate = vi.fn()
     render(
@@ -258,6 +278,27 @@ describe("EventUnitChip details", () => {
     expect(await screen.findByRole("dialog")).toHaveTextContent(
       "High Marshal Helbrecht"
     )
+  })
+
+  it("links the details panel to the unit's Library page", async () => {
+    render(<UnitChip focusable unit={helbrecht} />)
+    fireEvent.click(
+      await screen.findByRole("button", { name: HELBRECHT_LABEL })
+    )
+    const link = within(await screen.findByRole("dialog")).getByRole("link", {
+      name: "Open in Library",
+    })
+    expect(link).toHaveAttribute("href", "/library/characters/templHelbrecht")
+  })
+
+  it("links a locked unit's details panel to its Library page too", async () => {
+    render(<UnitChip focusable unit={thoread} />)
+    fireEvent.click(await screen.findByRole("button", { name: /Thoread/ }))
+    expect(
+      within(await screen.findByRole("dialog")).getByRole("link", {
+        name: "Open in Library",
+      })
+    ).toHaveAttribute("href", "/library/characters/templAncient")
   })
 
   it("returns focus to a focusable chip when its details close with Escape", async () => {

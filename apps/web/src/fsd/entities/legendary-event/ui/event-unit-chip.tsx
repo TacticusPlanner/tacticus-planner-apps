@@ -27,7 +27,10 @@ import { eventUnitChipLayout } from "../lib/event-unit-chip-layout"
 import type { EventUnitChipLayout } from "../lib/event-unit-chip-layout"
 import { useUnitTileSettings } from "../model/unit-tile-view"
 import { useEventUnitChipNames } from "../model/use-event-unit-chip-names"
-import { EventUnitChipDetails } from "./event-unit-chip-details"
+import {
+  EventUnitChipDetails,
+  EventUnitChipLibraryLink,
+} from "./event-unit-chip-details"
 import { RarityBadge } from "./rarity-badge"
 
 /** One layout's classes for the chip's parts. */
@@ -473,7 +476,11 @@ export function EventUnitChip({
               refocusOnClose.current = true
             }}
           >
-            {details}
+            <EventUnitChipDetails
+              footer={<EventUnitChipLibraryLink unitId={unit.unitId} />}
+              longName={names.longName}
+              unit={unit}
+            />
           </PopoverContent>
         </Popover>
       ) : null}

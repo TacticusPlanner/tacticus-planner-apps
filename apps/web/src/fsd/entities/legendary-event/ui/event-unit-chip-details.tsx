@@ -1,7 +1,11 @@
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { progressionVisual, rankIcon } from "@workspace/game-catalog"
 import { progressionRarity } from "@workspace/game-domain"
+import { Button } from "@workspace/ui/components/button"
+import { Link } from "react-router"
 
+import { unitLibraryPath } from "@/entities/unit/@x/legendary-event"
 import { EntityIcon, progressionText } from "@/shared/ui"
 
 import { RarityBadge } from "./rarity-badge"
@@ -10,14 +14,18 @@ import type { EventUnitChipData as UnitChipData } from "../lib/event-unit-chip-d
 /**
  * A unit's details, shared by the chip's hover/focus tooltip and its touch long-press panel: the
  * long name, then for an owned unit its rarity (badge, name, stars or wings), rank and ability
- * levels; "Not owned" for a locked unit; the name alone without a roster.
+ * levels; "Not owned" for a locked unit; the name alone without a roster. The panel adds an "Open in
+ * Library" link to the unit's page (REQ-301); the tooltip can't hold a control, so it leaves it out.
  */
 export function EventUnitChipDetails({
   unit,
   longName,
+  footer,
 }: {
   unit: UnitChipData
   longName: string
+  /** Under the details: the panel's `EventUnitChipLibraryLink`. */
+  footer?: ReactNode
 }) {
   const { t } = useTranslation(["legendaryEvents", "progression"])
   const rarity = unit.progression ? progressionRarity(unit.progression) : null
@@ -73,6 +81,22 @@ export function EventUnitChipDetails({
           })}
         </span>
       ) : null}
+      {footer}
     </span>
+  )
+}
+
+/** "Open in Library": the unit's Library page, which shows its abilities at the player's levels. */
+export function EventUnitChipLibraryLink({ unitId }: { unitId: string }) {
+  const { t } = useTranslation("legendaryEvents")
+  return (
+    <Button asChild className="mt-1" size="sm" variant="outline">
+      <Link
+        data-testid="unit-chip-library-link"
+        to={unitLibraryPath("character", unitId)}
+      >
+        {t("unitChip.openInLibrary")}
+      </Link>
+    </Button>
   )
 }

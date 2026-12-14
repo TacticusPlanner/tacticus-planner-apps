@@ -229,7 +229,8 @@
   },
   "unitChip": {
     "abilities": "Active niv. {{active}} · Passive niv. {{passive}}",
-    "notOwned": "Non possédée"
+    "notOwned": "Non possédée",
+    "openInLibrary": "Ouvrir dans la Bibliothèque"
   },
   "eventBoard": {
     "title": "Équipes",

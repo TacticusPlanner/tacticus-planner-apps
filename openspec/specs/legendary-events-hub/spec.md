@@ -548,6 +548,8 @@ A unit chip SHALL offer a details panel. It SHALL replace the native title toolt
 
 A locked unit's details SHALL show the long name and "Not owned". With no roster they SHALL show the long name only.
 
+The details panel (opened by a click, Enter or a long-press) SHALL end with an **Open in Library** link to the unit's Library character page (`/library/characters/:id`), which shows its abilities at the player's levels, for owned and locked units alike. The hover/focus tooltip SHALL NOT hold the link, so it stays non-interactive. A tap on a chip SHALL NOT navigate by itself.
+
 Opening the details:
 
 - **With a mouse:** on hover after a short delay; hidden on leave.
@@ -602,6 +604,18 @@ Opening the details:
 - **GIVEN** the user doesn't own `templAncient`
 - **WHEN** his chip's details open
 - **THEN** they show "Ancient Thoread" and "Not owned", and no rarity, rank or ability levels
+
+#### Scenario: Details panel links to the Library
+
+- **GIVEN** the Next token card on LRE › Current run shows `templHelbrecht` in its team
+- **WHEN** the user taps his chip
+- **THEN** the details panel opens with an "Open in Library" link to `/library/characters/templHelbrecht`
+- **AND** following it opens his Library page, and Back returns to the event page
+
+#### Scenario: Hover tooltip has no link
+
+- **WHEN** the user hovers a unit chip with a mouse
+- **THEN** the tooltip shows the details without the "Open in Library" link
 
 ### Requirement: Players choose what Legendary Event unit tiles show
 
