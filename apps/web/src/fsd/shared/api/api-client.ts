@@ -23,6 +23,8 @@ export type ApiProblem = {
   retryAfterSeconds?: number
   /** The request's id in the API's logs; what support needs to find a failure. */
   traceId?: string
+  /** The route template the request was made to (`/api/v1/goals/{goalId}`): never the concrete URL. */
+  route?: string
 }
 
 export class ApiError extends Error {
@@ -33,6 +35,7 @@ export class ApiError extends Error {
   readonly extensions: Record<string, unknown>
   readonly retryAfterSeconds?: number
   readonly traceId?: string
+  readonly route?: string
 
   constructor(status: number, message: string, problem: ApiProblem = {}) {
     super(message)
@@ -44,6 +47,7 @@ export class ApiError extends Error {
     this.extensions = problem.extensions ?? {}
     this.retryAfterSeconds = problem.retryAfterSeconds
     this.traceId = problem.traceId
+    this.route = problem.route
   }
 }
 
@@ -101,7 +105,10 @@ export function hasProblemText(error: ApiError): boolean {
  * failure (the actionable one), else the problem's `detail`, else its `title`, else a generic
  * "request failed" text — also used for any body that is not a JSON problem (a proxy error page).
  */
-async function readError(response: Response): Promise<ApiError> {
+async function readError(
+  response: Response,
+  route?: string
+): Promise<ApiError> {
   const generic = fallbackErrorText(response.status)
   // The API sends delta seconds only (never an HTTP date).
   const retryAfter = Number(response.headers.get("Retry-After") ?? NaN)
@@ -111,10 +118,10 @@ async function readError(response: Response): Promise<ApiError> {
   try {
     body = await response.clone().json()
   } catch {
-    return new ApiError(response.status, generic, { retryAfterSeconds })
+    return new ApiError(response.status, generic, { retryAfterSeconds, route })
   }
   if (typeof body !== "object" || body === null) {
-    return new ApiError(response.status, generic, { retryAfterSeconds })
+    return new ApiError(response.status, generic, { retryAfterSeconds, route })
   }
   const {
     title,
@@ -146,6 +153,7 @@ async function readError(response: Response): Promise<ApiError> {
       extensions,
       retryAfterSeconds,
       traceId: text(traceId),
+      route,
     }
   )
 }
@@ -153,9 +161,9 @@ async function readError(response: Response): Promise<ApiError> {
 // Any non-2xx becomes the same ApiError as above, so callers never see openapi-fetch's `{ error }`
 // branch.
 const errors: Middleware = {
-  async onResponse({ response }) {
+  async onResponse({ response, schemaPath }) {
     if (!response.ok) {
-      throw await readError(response)
+      throw await readError(response, schemaPath)
     }
     return response
   },

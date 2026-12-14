@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 
-import { SERVER_DATA_STALE_TIME } from "@/shared/api"
+import { SERVER_DATA_STALE_TIME, watchApiErrors } from "@/shared/api"
 import {
   registerLocalDataQueryClient,
   watchLocalReadFailures,
@@ -22,6 +22,7 @@ const queryClient = new QueryClient({
 registerLocalDataQueryClient(queryClient)
 watchLocalReadFailures(queryClient)
 forgetGuildRaidDataOnGuildChange(queryClient)
+watchApiErrors(queryClient)
 
 export function QueryProvider({ children }: { children: ReactNode }) {
   return (
