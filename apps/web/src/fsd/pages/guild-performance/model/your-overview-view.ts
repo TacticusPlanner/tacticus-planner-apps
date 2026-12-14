@@ -189,3 +189,33 @@ export function discordRarities(
     ]
   })
 }
+
+/** The Discord summary's rarity lines from the caller's per-enemy figures, highest rarity first: for a
+ *  summarised season, which keeps no hits. The average is the summed damage over the summed hits. */
+export function copyLinesFromFigures(
+  enemies: GuildRaidPlayerFigures["enemies"]
+): DiscordRarity[] {
+  return DIFFICULTIES.toReversed().flatMap((difficulty) => {
+    const rarity = enemies.filter(
+      (enemy) => enemy.difficulty === difficulty && enemy.hits > 0
+    )
+    if (rarity.length === 0) return []
+    const hits = rarity.reduce((sum, enemy) => sum + enemy.hits, 0)
+    const damage = rarity.reduce(
+      (sum, enemy) => sum + enemy.averageDamage * enemy.hits,
+      0
+    )
+    const best = rarity.reduce((top, enemy) =>
+      enemy.maxDamage > top.maxDamage ? enemy : top
+    )
+    return [
+      {
+        difficulty,
+        hits,
+        average: damage / hits,
+        best: best.maxDamage,
+        bestUnitSetId: best.unitSetId,
+      },
+    ]
+  })
+}

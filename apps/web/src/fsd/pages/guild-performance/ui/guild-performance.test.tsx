@@ -15,10 +15,15 @@ const api = vi.hoisted(() => ({
   summary: vi.fn(),
   hits: vi.fn(),
   settings: vi.fn(),
+  load: vi.fn(),
   calls: [] as string[],
   observedAt: "2026-11-28T10:00:00Z",
 }))
-const toasts = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
+const toasts = vi.hoisted(() => ({
+  success: vi.fn(),
+  error: vi.fn(),
+  info: vi.fn(),
+}))
 
 vi.mock("@workspace/ui/lib/toast", () => ({ toast: toasts }))
 
@@ -43,6 +48,7 @@ vi.mock("@/shared/api", async (importOriginal) => {
       if (call.path === "/api/v1/guild") return api.guild()
       if (call.path.endsWith("/summary")) return api.summary(call.params)
       if (call.path.endsWith("/hits")) return api.hits(call.params)
+      if (call.path.endsWith("/load")) return api.load(call.params)
       if (call.path === "/api/v1/guild/raid/settings") return api.settings()
       if (call.path.startsWith("/api/v1/guild/raid-status")) {
         // Each refresh observes the raid again, a minute later.
@@ -129,8 +135,20 @@ function summary(overrides: Partial<GuildRaidSummary> = {}): GuildRaidSummary {
   return {
     season: 114,
     seasons: [
-      { season: 114, final: false, startsAt: null, endsAt: null },
-      { season: 113, final: true, startsAt: null, endsAt: null },
+      {
+        season: 114,
+        final: false,
+        detail: "Full",
+        startsAt: null,
+        endsAt: null,
+      },
+      {
+        season: 113,
+        final: true,
+        detail: "Full",
+        startsAt: null,
+        endsAt: null,
+      },
     ],
     filter: {
       bosses: [{ bossId: "guildBossAvatarMagnus", difficulty: "Legendary" }],
@@ -202,6 +220,28 @@ function summary(overrides: Partial<GuildRaidSummary> = {}): GuildRaidSummary {
     ...overrides,
   } as GuildRaidSummary
 }
+
+/** Live 115, full 114, summarised 113 and loadable 112 and 111; `loaded` stores 112 as a summary. */
+const seasonRef = (
+  season: number,
+  detail: "Full" | "Summary" | "NotLoaded",
+  final = true
+) => ({ season, final, detail, startsAt: null, endsAt: null })
+
+function history(loaded = false): GuildRaidSummary["seasons"] {
+  return [
+    seasonRef(115, "Full", false),
+    seasonRef(114, "Full"),
+    seasonRef(113, "Summary"),
+    seasonRef(112, loaded ? "Summary" : "NotLoaded"),
+    seasonRef(111, "NotLoaded"),
+  ]
+}
+
+type SummaryParams = { path: { season: string } }
+
+const notFound = () =>
+  new ApiError(404, "not found", { issueCode: "guildRaidSeasonNotFound" })
 
 function settings(overrides: Record<string, unknown> = {}) {
   return {
@@ -277,6 +317,8 @@ beforeEach(() => {
   api.calls.length = 0
   toasts.success.mockReset()
   toasts.error.mockReset()
+  toasts.info.mockReset()
+  api.load.mockReset()
   api.guild.mockReset()
   api.summary.mockReset().mockResolvedValue(summary())
   api.settings.mockReset().mockResolvedValue(settings())
@@ -747,9 +789,27 @@ describe("Shell scenarios", () => {
     api.summary.mockResolvedValue(
       summary({
         seasons: [
-          { season: 115, final: false, startsAt: null, endsAt: null },
-          { season: 114, final: false, startsAt: null, endsAt: null },
-          { season: 113, final: true, startsAt: null, endsAt: null },
+          {
+            season: 115,
+            final: false,
+            detail: "Full",
+            startsAt: null,
+            endsAt: null,
+          },
+          {
+            season: 114,
+            final: false,
+            detail: "Full",
+            startsAt: null,
+            endsAt: null,
+          },
+          {
+            season: 113,
+            final: true,
+            detail: "Full",
+            startsAt: null,
+            endsAt: null,
+          },
         ],
       })
     )
@@ -765,6 +825,169 @@ describe("Shell scenarios", () => {
       "toolbar.seasonEnded",
       "toolbar.seasonFinal",
     ])
+  })
+
+  it("labels summarised and loadable seasons", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    api.summary.mockResolvedValue(summary({ season: 115, seasons: history() }))
+    renderAt("/guild/raid/damage")
+
+    await screen.findByTestId("gp-dmg-totals")
+    await userEvent.click(
+      screen.getByRole("combobox", { name: "toolbar.season" })
+    )
+    const options = await screen.findAllByRole("option")
+    expect(options.map((option) => option.textContent)).toEqual([
+      "toolbar.seasonLive",
+      "toolbar.seasonFinal",
+      "toolbar.seasonSummary",
+      "toolbar.seasonNotLoaded",
+      "toolbar.seasonNotLoaded",
+    ])
+  })
+
+  describe("loading an older season", () => {
+    // Season 112 is stored once its load succeeds.
+    let loaded: boolean
+    beforeEach(() => {
+      loaded = false
+      api.guild.mockResolvedValue(guild("WholeGuild"))
+      api.summary.mockImplementation((params: SummaryParams) => {
+        const asked = params.path.season
+        const seasons = history(loaded)
+        if (asked === "112") {
+          return loaded
+            ? Promise.resolve(summary({ season: 112, seasons }))
+            : Promise.reject(notFound())
+        }
+        return Promise.resolve(summary({ season: 115, seasons }))
+      })
+    })
+    const succeed = () => {
+      loaded = true
+      return {
+        season: 112,
+        final: true,
+        detail: "Summary",
+        startsAt: null,
+        endsAt: null,
+      }
+    }
+
+    it("shows the load in the body, then opens the season", async () => {
+      let finish: (() => void) | undefined
+      api.load.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            finish = () => resolve(succeed())
+          })
+      )
+      renderAt("/guild/raid/damage")
+
+      await choose112()
+
+      expect(await screen.findByTestId("gp-season-loading")).toHaveTextContent(
+        "state.seasonLoading"
+      )
+      expect(api.load).toHaveBeenCalledWith({ path: { season: 112 } })
+      // Not in the URL before it loads.
+      expect(screen.getByTestId("location")).toHaveTextContent(
+        /^\/guild\/raid\/damage$/
+      )
+      finish?.()
+      await waitFor(() =>
+        expect(screen.getByTestId("location")).toHaveTextContent(
+          "/guild/raid/damage?season=112"
+        )
+      )
+      expect(screen.queryByTestId("gp-season-loading")).not.toBeInTheDocument()
+    })
+
+    it("keeps a filter changed while the season loads", async () => {
+      let finish: (() => void) | undefined
+      api.load.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            finish = () => resolve(succeed())
+          })
+      )
+      renderAt("/guild/raid/damage")
+
+      await choose112()
+      await screen.findByTestId("gp-season-loading")
+      await userEvent.click(
+        screen.getByRole("button", { name: "filtersControl.button" })
+      )
+      await userEvent.click(
+        await screen.findByRole("radio", { name: "filters.encounter.All" })
+      )
+      await waitFor(() =>
+        expect(screen.getByTestId("location")).toHaveTextContent(
+          "/guild/raid/damage?enc=all"
+        )
+      )
+      finish?.()
+
+      await waitFor(() =>
+        expect(screen.getByTestId("location")).toHaveTextContent(
+          "/guild/raid/damage?season=112&enc=all"
+        )
+      )
+    })
+
+    it("says a season no longer served is unavailable and stays on the open one", async () => {
+      api.load.mockRejectedValue(notFound())
+      renderAt("/guild/raid/damage")
+
+      await choose112()
+
+      await waitFor(() =>
+        expect(toasts.info).toHaveBeenCalledWith("state.seasonUnavailable")
+      )
+      expect(screen.getByTestId("location")).toHaveTextContent(
+        /^\/guild\/raid\/damage$/
+      )
+      // The season list is read again.
+      await waitFor(() =>
+        expect(
+          api.calls.filter((call) => call.endsWith("/summary")).length
+        ).toBeGreaterThan(1)
+      )
+      expect(await screen.findByTestId("gp-dmg-totals")).toBeInTheDocument()
+    })
+
+    it("offers Retry after any other failure, and the retry opens the season", async () => {
+      api.load
+        .mockRejectedValueOnce(new ApiError(503, "unavailable"))
+        .mockImplementation(() => Promise.resolve(succeed()))
+      renderAt("/guild/raid/damage")
+
+      await choose112()
+
+      const failure = await screen.findByTestId("gp-load-error")
+      expect(failure).toHaveTextContent("state.failure.title")
+      await userEvent.click(
+        within(failure).getByRole("button", { name: "state.retry" })
+      )
+      await waitFor(() =>
+        expect(screen.getByTestId("location")).toHaveTextContent(
+          "/guild/raid/damage?season=112"
+        )
+      )
+      expect(api.load).toHaveBeenCalledTimes(2)
+    })
+
+    it("loads a not-loaded season a link names, as if chosen", async () => {
+      api.load.mockImplementation(() => Promise.resolve(succeed()))
+      renderAt("/guild/raid/damage?season=112")
+
+      await waitFor(() =>
+        expect(api.load).toHaveBeenCalledWith({ path: { season: 112 } })
+      )
+      expect(await screen.findByTestId("gp-dmg-totals")).toBeInTheDocument()
+      expect(api.load).toHaveBeenCalledTimes(1)
+      expect(screen.queryByTestId("gp-load-error")).not.toBeInTheDocument()
+    })
   })
 
   it("refreshes the raid and reads the figures again for a leader", async () => {
@@ -839,6 +1062,45 @@ describe("Shell scenarios", () => {
     expect(
       within(stats).getByText("guildPerformance:damage.stat.guildBestCaption")
     ).toBeInTheDocument()
+  })
+
+  it("drops the cached hits once a refresh finds the season summarised", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    api.hits.mockResolvedValue({
+      season: 114,
+      filter: summary().filter,
+      hits: [hit(me, 2_104_000), hit(varro, 1_200_000)],
+    })
+    renderAt("/guild/raid/damage?hp=p-2")
+    // At Whole guild the stats follow the picked player's hits: Varro's one hit.
+    await waitFor(() =>
+      expect(
+        within(screen.getByTestId("gp-dmg-stats")).getAllByText("1.20M")
+      ).toHaveLength(2)
+    )
+
+    api.summary.mockResolvedValue(
+      summary({
+        seasons: summary().seasons.map((season) => ({
+          ...season,
+          detail: "Summary" as const,
+        })),
+      })
+    )
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "toolbar.refresh" })
+      ).toBeEnabled()
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "toolbar.refresh" })
+    )
+
+    // The summary's figures, not the cached hits filtered to Varro.
+    await screen.findByTestId("gp-detail-not-kept")
+    const stats = screen.getByTestId("gp-dmg-stats")
+    expect(within(stats).getByText("38")).toBeInTheDocument()
+    expect(within(stats).queryByText("1.20M")).not.toBeInTheDocument()
   })
 
   it("keeps the summary's guild figures between Own hits only and Whole guild", async () => {
@@ -1395,8 +1657,14 @@ describe("Your overview", () => {
       summary({
         players: [player(me, 1.09, 21_840_000)],
         seasons: [
-          { season: 114, final: false, startsAt, endsAt },
-          { season: 113, final: true, startsAt: null, endsAt: null },
+          { season: 114, final: false, detail: "Full", startsAt, endsAt },
+          {
+            season: 113,
+            final: true,
+            detail: "Full",
+            startsAt: null,
+            endsAt: null,
+          },
         ],
       })
     )
@@ -1534,5 +1802,172 @@ describe("Your overview", () => {
     await waitFor(() =>
       expect(screen.getAllByTestId("your-best-hit")).toHaveLength(1)
     )
+  })
+})
+
+/** Opens the switcher and chooses season 112, listed fourth and not loaded. */
+async function choose112() {
+  await screen.findByTestId("gp-dmg-totals")
+  await userEvent.click(
+    screen.getByRole("combobox", { name: "toolbar.season" })
+  )
+  const option = (await screen.findAllByRole("option")).at(3)
+  if (!option) throw new Error("Season 112 is not listed")
+  await userEvent.click(option)
+}
+
+const hitsRead = () => api.calls.some((call) => call.endsWith("/hits"))
+
+/** Season 113 kept as a summary: best hits without teams, no loops. */
+const summarised = () =>
+  summary({
+    season: 113,
+    seasons: [
+      {
+        season: 114,
+        final: false,
+        detail: "Full",
+        startsAt: null,
+        endsAt: null,
+      },
+      {
+        season: 113,
+        final: true,
+        detail: "Summary",
+        startsAt: null,
+        endsAt: null,
+      },
+    ],
+    overall: {
+      hits: 38,
+      players: 12,
+      averageDamage: 1_420_000,
+      maxDamage: 3_100_000,
+      topHits: [{ damage: 2_880_000, units: keptTeam, player: varro }],
+    },
+    enemies: [
+      {
+        ...magnus,
+        topHits: [
+          { damage: 900_000, units: keptTeam, player: varro },
+          { damage: 700_000, units: keptTeam, player: me },
+        ],
+      },
+    ],
+    loops: summary().loops,
+    comps: [],
+    players: [player(me, 1.17, 38_200_000), player(varro, 0.83, 41_400_000)],
+  })
+
+const keptTeam = [
+  { unitId: "ultraTitus", kind: "hero" as const, position: 0, power: 1 },
+]
+
+/** The kept team's portraits on the page. */
+const keptPortraits = () =>
+  screen
+    .queryAllByRole("group", { name: "guildPerformance:team.label" })
+    .filter((team) => within(team).queryAllByRole("button").length > 0)
+
+describe("A summarised season", () => {
+  beforeEach(() => {
+    api.summary.mockResolvedValue(summarised())
+  })
+
+  it.each([
+    ["desktop", 1280],
+    ["mobile", 390],
+  ])(
+    "keeps Damage's best hit with its team and notes the hits aren't kept (%s)",
+    async (_, width) => {
+      setViewportWidth(width)
+      api.guild.mockResolvedValue(guild("WholeGuild"))
+      renderAt("/guild/raid/damage?season=113")
+
+      const note = await screen.findByTestId("gp-detail-not-kept")
+      expect(note).toHaveTextContent("state.detailNotKept.title")
+      expect(screen.getByTestId("gp-dmg-stats")).toBeInTheDocument()
+      expect(keptPortraits().length).toBeGreaterThan(0)
+      expect(screen.getByText("2,880,000")).toBeInTheDocument()
+      expect(screen.queryByTestId("gp-dmg-spread")).not.toBeInTheDocument()
+      expect(hitsRead()).toBe(false)
+    }
+  )
+
+  it("shows every encounter in view on Damage though a Target was picked on a full season", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    // A pick has no filter to clear it on a summarised season: it waits in the URL instead of narrowing the view.
+    renderAt("/guild/raid/damage?season=113&ht=Legendary:2:0")
+
+    await screen.findByTestId("gp-detail-not-kept")
+    expect(
+      screen.getByText("guildPerformance:damage.encountersCaption:1")
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText("guildPerformance:damage.detailCaption")
+    ).not.toBeInTheDocument()
+    expect(screen.getByTestId("location")).toHaveTextContent("ht=Legendary")
+  })
+
+  it("replaces one player's hit strip with the note, keeping their charts", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    renderAt("/guild/raid/performance?season=113&pp=p-2")
+
+    const view = await screen.findByTestId("performance-player")
+    expect(within(view).getByTestId("gp-detail-not-kept")).toBeInTheDocument()
+    expect(screen.queryByTestId("performance-strip")).not.toBeInTheDocument()
+    expect(hitsRead()).toBe(false)
+  })
+
+  it("replaces Your best hits with the note and copies from the figures", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    })
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    renderAt("/guild/raid/your-overview?season=113")
+
+    const best = await screen.findByTestId("your-best-hits")
+    expect(within(best).getByTestId("gp-detail-not-kept")).toBeInTheDocument()
+    expect(screen.queryByTestId("your-damage-link")).not.toBeInTheDocument()
+    const copy = within(best).getByRole("button", {
+      name: "guildPerformance:yourOverview.copy",
+    })
+    expect(copy).toBeEnabled()
+    await userEvent.click(copy)
+    await waitFor(() => expect(writeText).toHaveBeenCalled())
+    expect(String(writeText.mock.calls[0]?.[0])).toContain(
+      "guildPerformance:yourOverview.copyLine"
+    )
+    expect(hitsRead()).toBe(false)
+  })
+
+  it("shows each Leaderboard row's team and says each player's best hit is kept", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    renderAt("/guild/raid/leaderboard?season=113")
+
+    await waitFor(() => expect(keptPortraits()).toHaveLength(2))
+    expect(screen.getByTestId("gp-lb-summary-note")).toHaveTextContent(
+      "leaderboard.summaryNote"
+    )
+    expect(screen.queryByTestId("gp-detail-not-kept")).not.toBeInTheDocument()
+  })
+
+  it("has no summary note on a full season's Leaderboard", async () => {
+    api.summary.mockResolvedValue(summary())
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    renderAt("/guild/raid/leaderboard")
+
+    expect(await screen.findByTestId("gp-lb-topn")).toBeInTheDocument()
+    expect(screen.queryByTestId("gp-lb-summary-note")).not.toBeInTheDocument()
+  })
+
+  it("shows its kept loops on Loops, without the note", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild"))
+    renderAt("/guild/raid/loops?season=113")
+
+    expect(await screen.findByTestId("gp-loops-card")).toBeInTheDocument()
+    expect(screen.queryByTestId("gp-detail-not-kept")).not.toBeInTheDocument()
   })
 })

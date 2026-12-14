@@ -6,6 +6,8 @@
     "seasonLive": "Temporada {{season}} · En curso",
     "seasonFinal": "Temporada {{season}} · Finalizada",
     "seasonEnded": "Temporada {{season}} · Terminada",
+    "seasonSummary": "Temporada {{season}} · Resumen",
+    "seasonNotLoaded": "Temporada {{season}} · Sin cargar",
     "updated": "Actualizado {{time}}",
     "refresh": "Actualizar los datos de la incursión"
   },
@@ -69,7 +71,13 @@
     "resetToDefault": "Volver al valor predeterminado",
     "emptyFilter": "Ningún golpe coincide con tus filtros",
     "unconfirmed": "Esperando a que un líder confirme tu cuenta. Ya puedes ver los totales del gremio; tus golpes aparecen cuando te confirmen.",
-    "ownOnly": "Los totales del gremio, los mejores golpes y los golpes de otros miembros están ocultos por los ajustes de tu gremio. Se muestran los promedios del gremio para que puedas comparar."
+    "ownOnly": "Los totales del gremio, los mejores golpes y los golpes de otros miembros están ocultos por los ajustes de tu gremio. Se muestran los promedios del gremio para que puedas comparar.",
+    "seasonLoading": "Cargando la temporada {{season}} desde Tacticus…",
+    "seasonUnavailable": "La temporada {{season}} ya no está disponible en Tacticus",
+    "detailNotKept": {
+      "title": "No se guarda el detalle de la temporada {{season}}",
+      "body": "Cada temporada conserva sus totales, promedios, PI, mejores golpes con sus equipos, mejores equipos y vueltas. La lista de golpes individuales se guarda para las dos temporadas más recientes."
+    }
   },
   "filters": {
     "everyTab": "Estos filtros se aplican a todas las pestañas.",
@@ -241,7 +249,8 @@
     "avg": "media {{damage}}",
     "showPrimes_one": "Mostrar {{count}} prime",
     "showPrimes_other": "Mostrar {{count}} primes",
-    "ownOnly": "Los mejores golpes del gremio están ocultos por los ajustes de tu gremio. Cada tarjeta muestra tu mejor golpe."
+    "ownOnly": "Los mejores golpes del gremio están ocultos por los ajustes de tu gremio. Cada tarjeta muestra tu mejor golpe.",
+    "summaryNote": "La temporada {{season}} se guarda como resumen: los golpes de una tarjeta son los más altos de cada jugador que aparece en ella a ese jefe o prime, así que cada jugador aparece una sola vez."
   },
   "loops": {
     "metric": "Métrica",
@@ -345,7 +354,7 @@
   "tour": {
     "season": {
       "title": "Temporada",
-      "content": "Todas las temporadas guardadas, la más reciente primero. En curso es la que se está jugando."
+      "content": "Todas las temporadas guardadas, la más reciente primero. En curso es la que se está jugando. Las temporadas antiguas se guardan como resúmenes, con totales, promedios, PI, mejores golpes y equipos, y vueltas, sin la lista de golpes individuales. Las marcadas como Sin cargar se traen de Tacticus al abrirlas."
     },
     "filters": {
       "title": "Filtros",
@@ -683,6 +692,7 @@
     "sparkLabel_one": "Última temporada: {{values}}",
     "sparkLabel_other": "Últimas {{count}} temporadas: {{values}}",
     "empty": "ninguno",
-    "saveFailed": "No se pudo guardar tu vista de fichas"
+    "saveFailed": "No se pudo guardar tu vista de fichas",
+    "olderFailed": "No se pudieron cargar las temporadas anteriores"
   }
 }

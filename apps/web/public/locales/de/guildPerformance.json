@@ -6,6 +6,8 @@
     "seasonLive": "Saison {{season}} · Live",
     "seasonFinal": "Saison {{season}} · Abgeschlossen",
     "seasonEnded": "Saison {{season}} · Beendet",
+    "seasonSummary": "Saison {{season}} · Zusammenfassung",
+    "seasonNotLoaded": "Saison {{season}} · Nicht geladen",
     "updated": "Aktualisiert {{time}}",
     "refresh": "Raiddaten aktualisieren"
   },
@@ -69,7 +71,13 @@
     "resetToDefault": "Auf Standard zurücksetzen",
     "emptyFilter": "Keine Treffer passen zu deinen Filtern",
     "unconfirmed": "Warte darauf, dass ein Anführer dein Konto bestätigt. Gildensummen siehst du schon jetzt; deine eigenen Treffer erscheinen nach der Bestätigung.",
-    "ownOnly": "Gildensummen, Bestwerte und die Treffer anderer Mitglieder sind durch die Einstellungen deiner Gilde ausgeblendet. Gildendurchschnitte werden zum Vergleichen angezeigt."
+    "ownOnly": "Gildensummen, Bestwerte und die Treffer anderer Mitglieder sind durch die Einstellungen deiner Gilde ausgeblendet. Gildendurchschnitte werden zum Vergleichen angezeigt.",
+    "seasonLoading": "Saison {{season}} wird von Tacticus geladen …",
+    "seasonUnavailable": "Saison {{season}} ist bei Tacticus nicht mehr verfügbar",
+    "detailNotKept": {
+      "title": "Details für Saison {{season}} werden nicht aufbewahrt",
+      "body": "Jede Saison behält ihre Summen, Durchschnitte, PI, besten Treffer mit ihren Teams, besten Teams und Runden. Die Liste der einzelnen Treffer bleibt für die zwei neuesten Saisons erhalten."
+    }
   },
   "filters": {
     "everyTab": "Diese Filter gelten für jeden Tab.",
@@ -241,7 +249,8 @@
     "avg": "Durchschnitt {{damage}}",
     "showPrimes_one": "{{count}} Prime anzeigen",
     "showPrimes_other": "{{count}} Primes anzeigen",
-    "ownOnly": "Die Bestwerte der Gilde sind durch die Einstellungen deiner Gilde ausgeblendet. Jede Karte zeigt deinen eigenen besten Treffer."
+    "ownOnly": "Die Bestwerte der Gilde sind durch die Einstellungen deiner Gilde ausgeblendet. Jede Karte zeigt deinen eigenen besten Treffer.",
+    "summaryNote": "Saison {{season}} ist als Zusammenfassung gespeichert: Die Treffer einer Karte sind die höchsten der gezeigten Spieler auf diesen Boss oder Prime, daher erscheint jeder Spieler nur einmal."
   },
   "loops": {
     "metric": "Kennzahl",
@@ -345,7 +354,7 @@
   "tour": {
     "season": {
       "title": "Saison",
-      "content": "Jede gespeicherte Saison, neueste zuerst. Live ist die laufende."
+      "content": "Jede gespeicherte Saison, neueste zuerst. Live ist die laufende. Ältere Saisons bleiben als Zusammenfassungen erhalten, mit Summen, Durchschnitten, PI, besten Treffern und Teams sowie Runden, ohne die Liste der einzelnen Treffer. Saisons mit „Nicht geladen“ werden von Tacticus abgerufen, wenn du sie öffnest."
     },
     "filters": {
       "title": "Filter",
@@ -683,6 +692,7 @@
     "sparkLabel_one": "Letzte Saison: {{values}}",
     "sparkLabel_other": "Letzte {{count}} Saisons: {{values}}",
     "empty": "keine",
-    "saveFailed": "Deine Tokens-Ansicht konnte nicht gespeichert werden"
+    "saveFailed": "Deine Tokens-Ansicht konnte nicht gespeichert werden",
+    "olderFailed": "Ältere Saisons konnten nicht geladen werden"
   }
 }

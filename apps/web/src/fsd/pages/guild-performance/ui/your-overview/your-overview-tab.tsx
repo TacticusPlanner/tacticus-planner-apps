@@ -18,6 +18,7 @@ import {
   fmtSignedPct,
   fmtTime,
   guildRaidPerformanceQueries,
+  hasHitDetail,
   StatusChip,
   TeamStrip,
 } from "@/entities/guild-raid/performance"
@@ -33,7 +34,7 @@ import { EMPTY_HIT_FILTERS } from "../../model/hit-filters"
 import { usePerformanceContext } from "../../model/performance-context"
 import { seasonLine } from "../../model/season-line"
 import { FairShareInfo, PiInfo } from "../performance/explanations"
-import { HitsState } from "../performance-states"
+import { DetailNotKept, HitsState } from "../performance-states"
 import type { HitsQueryState } from "../performance-states"
 import { changedFilterCount, writeView } from "../../model/performance-filters"
 import type {
@@ -43,6 +44,7 @@ import type {
 } from "../../model/your-overview-view"
 import {
   bestHits,
+  copyLinesFromFigures,
   discordRarities,
   encounterComparison,
   ownHits,
@@ -55,12 +57,15 @@ import {
  */
 export function YourOverviewTab() {
   const { t } = useTranslation("guildPerformance")
-  const { summary, view, setView, base, flags } = usePerformanceContext()
+  const { summary, view, setView, base, flags, seasonDetail } =
+    usePerformanceContext()
   // Clear filters only helps when a filter is set.
   const filtered = changedFilterCount(view.filter, base) > 0
+  // A summarised season keeps no hits: Your best hits gives way to the detail-isn't-kept note.
+  const hitDetail = hasHitDetail(seasonDetail)
   const hitsQuery = useQuery({
     ...guildRaidPerformanceQueries.hits(summary.season, view.filter),
-    enabled: flags.seesOwnHits,
+    enabled: flags.seesOwnHits && hitDetail,
   })
   const hits = hitsQuery.data?.hits ?? []
   const season = flags.seesOwnHits ? yourSeason(summary) : null
@@ -99,6 +104,7 @@ export function YourOverviewTab() {
       {season !== null ? (
         <BestHits
           best={bestHits(summary, hits)}
+          hitDetail={hitDetail}
           hits={hits}
           hitsQuery={hitsQuery}
           season={season}
@@ -391,12 +397,15 @@ function Comparison({ comparison }: { comparison: EncounterComparison }) {
 
 function BestHits({
   best,
+  hitDetail,
   hits,
   hitsQuery,
   season,
   summary,
 }: {
   best: readonly BestHit[]
+  /** The season keeps each hit; else the list is the note and Copy reads the per-enemy figures. */
+  hitDetail: boolean
   hits: readonly GuildRaidHit[]
   /** Until the hits read succeeds, the list waits (or offers a retry) and Copy stays off. */
   hitsQuery: HitsQueryState
@@ -434,7 +443,10 @@ function BestHits({
         .filter(Boolean)
         .join(" "),
     })
-    const lines = discordRarities(hits).map((line) =>
+    const rarities = hitDetail
+      ? discordRarities(hits)
+      : copyLinesFromFigures(season.row.enemies)
+    const lines = rarities.map((line) =>
       t("guildPerformance:yourOverview.copyLine", {
         rarity: t(`progression:rarities.${line.difficulty}`, {
           defaultValue: line.difficulty,
@@ -478,7 +490,7 @@ function BestHits({
         </h2>
         <Button
           className="ml-auto"
-          disabled={!hitsQuery.isSuccess}
+          disabled={hitDetail && !hitsQuery.isSuccess}
           onClick={() => void copy()}
           variant="outline"
         >
@@ -486,7 +498,9 @@ function BestHits({
           {t("guildPerformance:yourOverview.copy")}
         </Button>
       </div>
-      {!hitsQuery.isSuccess ? (
+      {!hitDetail ? (
+        <DetailNotKept season={summary.season} />
+      ) : !hitsQuery.isSuccess ? (
         <HitsState query={hitsQuery} />
       ) : best.length === 0 ? null : (
         <ol className="flex flex-col gap-2">
@@ -569,7 +583,7 @@ function BestHits({
           ))}
         </ol>
       )}
-      {hitsQuery.isSuccess ? (
+      {hitDetail && hitsQuery.isSuccess ? (
         <Link
           className="self-start text-sm font-medium text-primary underline-offset-2 hover:underline"
           data-testid="your-damage-link"

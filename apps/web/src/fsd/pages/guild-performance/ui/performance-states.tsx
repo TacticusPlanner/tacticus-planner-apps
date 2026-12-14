@@ -6,16 +6,25 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { EmptyState } from "@/shared/ui"
 
-/** A skeleton in the shape of a tab: a totals line, a list beside a detail block. */
-export function PerformanceSkeleton() {
+/** A skeleton in the shape of a tab: a totals line, a list beside a detail block. `label` says what loads,
+ *  such as a season from Tacticus. */
+export function PerformanceSkeleton({ label }: { label?: string } = {}) {
   const { t } = useTranslation("guildPerformance")
   return (
     <div
       aria-busy="true"
-      aria-label={t("state.loading")}
+      aria-label={label ?? t("state.loading")}
       className="flex flex-col gap-4"
       role="status"
     >
+      {label ? (
+        <p
+          className="text-sm text-muted-foreground"
+          data-testid="gp-season-loading"
+        >
+          {label}
+        </p>
+      ) : null}
       <Skeleton className="h-10 w-full" />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <Skeleton className="h-80 w-full" />
@@ -137,6 +146,25 @@ export function OwnOnlyNote() {
     >
       {t("state.ownOnly")}
     </p>
+  )
+}
+
+/** In place of a part that needs individual hits, teams or loops on a summarised season (spec:
+ *  guild-performance-shell, "A summarised season says what isn't kept"). */
+export function DetailNotKept({ season }: { season: number }) {
+  const { t } = useTranslation("guildPerformance")
+  return (
+    <div
+      className="flex flex-col gap-1 rounded-lg border border-dashed p-3 text-sm"
+      data-testid="gp-detail-not-kept"
+    >
+      <span className="font-medium">
+        {t("state.detailNotKept.title", { season })}
+      </span>
+      <span className="text-muted-foreground">
+        {t("state.detailNotKept.body")}
+      </span>
+    </div>
   )
 }
 

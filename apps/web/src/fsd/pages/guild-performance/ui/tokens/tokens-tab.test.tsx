@@ -18,6 +18,7 @@ const api = vi.hoisted(() => ({
   tokens: vi.fn(),
   userSettings: vi.fn(),
   saveUserSettings: vi.fn(),
+  load: vi.fn(),
   calls: [] as string[],
   observedAt: "",
 }))
@@ -35,6 +36,7 @@ vi.mock("@/shared/api", async (importOriginal) => {
       if (call.path.endsWith("/summary")) return api.summary()
       if (call.path === "/api/v1/guild/raid/settings") return api.settings()
       if (call.path === "/api/v1/guild/raid/tokens") return api.tokens()
+      if (call.path.endsWith("/load-history")) return api.load()
       if (call.path === "/api/v1/settings") {
         return call.method === "PUT"
           ? api.saveUserSettings(call.body)
@@ -124,10 +126,17 @@ function summary() {
       {
         season: 115,
         final: false,
+        detail: "Full",
         startsAt: "2026-12-02T10:00:00Z",
         endsAt: "2026-12-15T10:00:00Z",
       },
-      { season: 114, final: true, startsAt: null, endsAt: null },
+      {
+        season: 114,
+        final: true,
+        detail: "Full",
+        startsAt: null,
+        endsAt: null,
+      },
     ],
     filter: {
       bosses: [],
@@ -267,6 +276,7 @@ beforeEach(() => {
   api.summary.mockReset().mockResolvedValue(summary())
   api.settings.mockReset().mockResolvedValue(settings())
   api.tokens.mockReset().mockResolvedValue(worked())
+  api.load.mockReset()
   api.userSettings.mockReset().mockResolvedValue(userSettings())
   api.saveUserSettings
     .mockReset()
@@ -307,7 +317,7 @@ describe("Tokens table", () => {
     expect(bCells[1]?.className).toContain("repeating-linear-gradient")
     expect(bCells[3]?.className).toContain("border-l-success-foreground")
     expect(bCells[2]?.className).not.toContain("border-l-success-foreground")
-    expect(within(table).getByTestId("tokens-sort-2").className).toContain(
+    expect(within(table).getByTestId("tokens-sort-115").className).toContain(
       "border-l-success-foreground"
     )
 
@@ -338,7 +348,7 @@ describe("Tokens table", () => {
 
     expect(veiled(within(b!).getAllByTestId("tokens-cell")[1])).toBe(true)
     expect(veiled(within(b!).getAllByTestId("tokens-cell")[2])).toBe(false)
-    expect(veiled(within(table).getByTestId("tokens-sort-0"))).toBe(true)
+    expect(veiled(within(table).getByTestId("tokens-sort-113"))).toBe(true)
     // Rows highlight through CSS: each row is a hover group.
     expect(a!.className).toContain("group/row")
 
@@ -385,17 +395,17 @@ describe("Tokens table", () => {
 
     const table = await screen.findByTestId("tokens-table")
     await user.click(
-      within(within(table).getByTestId("tokens-sort-1")).getByRole("button")
+      within(within(table).getByTestId("tokens-sort-114")).getByRole("button")
     )
     expect(rowLabels(table)).toEqual(["AYou", "B"])
     expect(rowLabels(screen.getByTestId("tokens-bombs"))).toEqual(["AYou", "B"])
-    expect(within(table).getByTestId("tokens-sort-1")).toHaveAttribute(
+    expect(within(table).getByTestId("tokens-sort-114")).toHaveAttribute(
       "aria-sort",
       "descending"
     )
 
     await user.click(
-      within(within(table).getByTestId("tokens-sort-1")).getByRole("button")
+      within(within(table).getByTestId("tokens-sort-114")).getByRole("button")
     )
     expect(rowLabels(table)).toEqual(["B", "AYou"])
   })
@@ -446,7 +456,7 @@ describe("Tokens table", () => {
     const table = await screen.findByTestId("tokens-table")
     const a = within(table).getAllByTestId("tokens-row")[0]!
     await user.hover(within(a).getAllByTestId("tokens-cell")[1]!)
-    await user.hover(within(table).getByTestId("tokens-sort-1"))
+    await user.hover(within(table).getByTestId("tokens-sort-114"))
 
     expect(veiled(within(a).getAllByTestId("tokens-cell")[2])).toBe(true)
     expect(veiled(within(a).getAllByTestId("tokens-cell")[1])).toBe(false)
@@ -753,5 +763,200 @@ describe("Tokens on mobile", () => {
     await user.click(screen.getByRole("combobox", { name: "Sort" }))
     await user.click(await screen.findByRole("option", { name: "Name" }))
     expect(names()).toEqual(["P0", "P1", "P2", "P3"])
+  })
+})
+
+const seasonRef = (
+  number: number,
+  detail: "Full" | "Summary" | "NotLoaded"
+) => ({
+  season: number,
+  final: number !== 115,
+  detail,
+  startsAt: null,
+  endsAt: null,
+})
+/** `count` seasons from 115 down. */
+const listed = (count: number) =>
+  Array.from({ length: count }, (_, index) => 115 - index)
+const seasonHeaders = (table: HTMLElement) =>
+  within(table)
+    .getAllByRole("columnheader")
+    .map((header) => header.textContent)
+    .filter((text) => text.startsWith("Season "))
+
+describe("Tokens loads older seasons", () => {
+  // Stored 115 (live) and 114; 113 down to 104 can be loaded. The load-history request stores them.
+  let stored: number[]
+  const history = (count = 12) => ({
+    ...summary(),
+    season: 115,
+    seasons: listed(count).map((number) =>
+      seasonRef(
+        number,
+        number >= 114
+          ? "Full"
+          : stored.includes(number)
+            ? "Summary"
+            : "NotLoaded"
+      )
+    ),
+  })
+  const tokensRead = (): GuildRaidTokens => {
+    const numbers = [...stored, 114, 115].toSorted((a, b) => a - b)
+    return {
+      seasons: numbers.map((number) => season(number, number !== 115)),
+      players: [
+        {
+          player: player("A", true),
+          cells: numbers.map(() => ({ tokens: 20, bombs: 1 })),
+          averageTokens: 20,
+          averageBombs: 1,
+        },
+      ],
+      guild: {
+        cells: numbers.map(() => ({ tokens: 20, bombs: 1 })),
+        averageTokens: 20,
+        averageBombs: 1,
+      },
+    }
+  }
+  /** Stores `numbers`, then answers as the API does, stopping at `failedAt` when given. */
+  const loadHistory =
+    (numbers: number[], failedAt: number | null = null) =>
+    () => {
+      stored.push(...numbers)
+      return Promise.resolve({
+        loaded: numbers,
+        notFound: [],
+        failedAt,
+        failureIssueCode: failedAt === null ? null : "tacticusUnreachable",
+      })
+    }
+  const all = [113, 112, 111, 110, 109, 108, 107, 106, 105, 104]
+
+  beforeEach(() => {
+    stored = []
+    api.summary.mockImplementation(() => Promise.resolve(history()))
+    api.tokens.mockImplementation(() => Promise.resolve(tokensRead()))
+  })
+
+  it("loads the missing seasons in one request, then shows 12 seasons", async () => {
+    api.load.mockImplementation(loadHistory(all))
+    renderAt("/guild/raid/tokens")
+
+    const table = await screen.findByTestId("tokens-table")
+    await waitFor(() => expect(seasonHeaders(table)).toHaveLength(12))
+    expect(api.load).toHaveBeenCalledTimes(1)
+    expect(
+      within(table).queryByTestId("tokens-pending-column")
+    ).not.toBeInTheDocument()
+  })
+
+  it("shows the seasons still loading as busy placeholder columns", async () => {
+    api.load.mockReturnValue(new Promise(() => {}))
+    renderAt("/guild/raid/tokens")
+
+    const table = await screen.findByTestId("tokens-table")
+    await waitFor(() =>
+      expect(
+        within(table).getAllByTestId("tokens-pending-column")
+      ).toHaveLength(10)
+    )
+    const [oldest] = within(table).getAllByTestId("tokens-pending-column")
+    expect(oldest).toHaveAttribute("aria-busy", "true")
+    expect(oldest).toHaveTextContent("Season 104")
+    expect(api.load).toHaveBeenCalledTimes(1)
+  })
+
+  it("puts the seasons still loading among the stored ones by number", async () => {
+    // 110 was loaded on its own from the season switcher: the newer and older seasons around it are loading.
+    stored = [110]
+    api.load.mockReturnValue(new Promise(() => {}))
+    renderAt("/guild/raid/tokens")
+
+    const table = await screen.findByTestId("tokens-table")
+    await waitFor(() =>
+      expect(
+        within(table).getAllByTestId("tokens-pending-column")
+      ).toHaveLength(9)
+    )
+    expect(seasonHeaders(table)).toEqual([
+      ...[104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114].map(
+        (number) => `Season ${number}`
+      ),
+      "Season 115Live",
+    ])
+  })
+
+  it("keeps what loaded, drops the placeholders and offers Retry when a season fails", async () => {
+    const user = userEvent.setup({ advanceTimers: () => undefined })
+    api.load.mockImplementationOnce(loadHistory([113, 112], 111))
+    renderAt("/guild/raid/tokens")
+
+    const failed = await screen.findByTestId("tokens-older-failed")
+    expect(failed).toHaveTextContent("Couldn't load older seasons")
+    const table = screen.getByTestId("tokens-table")
+    await waitFor(() =>
+      expect(seasonHeaders(table)).toEqual([
+        "Season 112",
+        "Season 113",
+        "Season 114",
+        "Season 115Live",
+      ])
+    )
+    expect(
+      within(table).queryByTestId("tokens-pending-column")
+    ).not.toBeInTheDocument()
+
+    api.load.mockImplementationOnce(loadHistory(all.slice(2)))
+    await user.click(within(failed).getByRole("button", { name: "Retry" }))
+    await waitFor(() => expect(seasonHeaders(table)).toHaveLength(12))
+    expect(api.load).toHaveBeenCalledTimes(2)
+    expect(screen.queryByTestId("tokens-older-failed")).not.toBeInTheDocument()
+  })
+
+  it("sends no load when the guild has 12 stored seasons", async () => {
+    stored = listed(12).filter((number) => number < 114)
+    api.summary.mockImplementation(() => Promise.resolve(history(13)))
+    renderAt("/guild/raid/tokens")
+
+    await screen.findByTestId("tokens-table")
+    await waitFor(() =>
+      expect(api.calls).toContain("GET /api/v1/guild/raid/tokens")
+    )
+    expect(api.load).not.toHaveBeenCalled()
+  })
+
+  describe("on mobile", () => {
+    beforeEach(() => setViewportWidth(390))
+    afterEach(() => setViewportWidth(1280))
+
+    it("shows placeholder spark-bars where the card has room", async () => {
+      api.load.mockReturnValue(new Promise(() => {}))
+      renderAt("/guild/raid/tokens")
+
+      const card = (await screen.findAllByTestId("tokens-card")).at(0)
+      if (!card) throw new Error("No card")
+      // Two stored seasons leave room for four of the ten pending ones.
+      await waitFor(() =>
+        expect(
+          within(card).getAllByTestId("tokens-spark-pending")
+        ).toHaveLength(4)
+      )
+    })
+
+    it("offers Retry above the cards when the request fails", async () => {
+      api.load.mockRejectedValue(new ApiError(429, "too many"))
+      renderAt("/guild/raid/tokens")
+
+      expect(
+        await screen.findByTestId("tokens-older-failed")
+      ).toBeInTheDocument()
+      expect(screen.getByTestId("tokens-cards")).toBeInTheDocument()
+      expect(
+        screen.queryByTestId("tokens-spark-pending")
+      ).not.toBeInTheDocument()
+    })
   })
 })

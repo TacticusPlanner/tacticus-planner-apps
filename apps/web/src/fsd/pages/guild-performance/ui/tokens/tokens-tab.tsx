@@ -2,6 +2,8 @@ import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
+import { Alert, AlertDescription } from "@workspace/ui/components/alert"
+import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { guildQueries } from "@/entities/guild"
@@ -21,6 +23,7 @@ import {
   tokensView,
 } from "../../model/tokens-view"
 import type { TokensSort } from "../../model/tokens-view"
+import { useLoadOlderSeasons } from "../../model/use-load-older-seasons"
 import { useTokensView } from "../../model/use-tokens-view"
 import { LoadFailure, NoSeasonYet } from "../performance-states"
 import { TokensCards } from "./tokens-cards"
@@ -36,7 +39,7 @@ const PAGE_HIDDEN = "guildRaidPageHidden"
  */
 export function TokensTab() {
   const { t } = useTranslation("guildPerformance")
-  const { flags, locale } = usePerformanceContext()
+  const { flags, locale, summary } = usePerformanceContext()
   const queryClient = useQueryClient()
   const isMobile = useIsMobile()
   const now = useNow(60_000)
@@ -46,6 +49,10 @@ export function TokensTab() {
   const personal = useTokensView(guildTokens)
   const [sort, setSort] = useState<TokensSort>({ by: "label" })
   const query = useQuery(guildRaidPerformanceQueries.tokens())
+  const older = useLoadOlderSeasons({
+    seasons: summary.seasons,
+    enabled: !flags.noAccess,
+  })
 
   const hidden = apiIssue(query.error, PAGE_HIDDEN) !== null
   useEffect(() => {
@@ -86,9 +93,11 @@ export function TokensTab() {
   }
 
   const view = tokensView(query.data, personal.bands, personal.colourBy, now)
-  const rows = sortTokensRows(view.rows, sort)
+  const rows = sortTokensRows(view.rows, sort, view.columns)
   const noRow =
     !flags.seesOthers && !flags.isUnconfirmed && view.rows.length === 0
+  // A loading season shows as a placeholder until its load's tokens read lands; a stored one replaces it.
+  const pending = older.pending
 
   return (
     <div className="flex flex-col gap-4" data-testid="tokens-tab">
@@ -103,6 +112,16 @@ export function TokensTab() {
         onColourByChange={personal.setColourBy}
         ownBands={personal.bands.own}
       />
+      {older.failed ? (
+        <Alert data-testid="tokens-older-failed" variant="destructive">
+          <AlertDescription className="flex flex-wrap items-center gap-2">
+            <span>{t("tokens.olderFailed")}</span>
+            <Button onClick={older.retry} size="sm" variant="outline">
+              {t("state.retry")}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : null}
       {noRow ? (
         <p
           className="text-sm text-muted-foreground"
@@ -112,7 +131,7 @@ export function TokensTab() {
         </p>
       ) : null}
       {isMobile ? (
-        <TokensCards locale={locale} view={view} />
+        <TokensCards locale={locale} pending={pending} view={view} />
       ) : (
         <>
           {(["tokens", "bombs"] as const).map((kind) => (
@@ -121,6 +140,7 @@ export function TokensTab() {
               kind={kind}
               locale={locale}
               onSort={(column) => setSort(nextTokensSort(sort, column, kind))}
+              pending={pending}
               rows={rows}
               sort={sort}
               view={view}

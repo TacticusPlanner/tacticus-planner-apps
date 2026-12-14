@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next"
 import type { TFunction } from "i18next"
 import { ArrowDown, ArrowUp } from "lucide-react"
 import { Pressable } from "@workspace/ui/components/pressable"
+import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Spinner } from "@workspace/ui/components/spinner"
 import { cn } from "@workspace/ui/lib/utils"
 import {
   Tooltip,
@@ -19,9 +21,11 @@ import type {
   TokensColumn,
   TokensGuildRow,
   TokensRowView,
+  TokensSlot,
   TokensSort,
   TokensView,
 } from "../../model/tokens-view"
+import { tokensSlots } from "../../model/tokens-view"
 import {
   COLUMN_HOVER_CLASS,
   LIVE_CLASS,
@@ -31,7 +35,7 @@ import {
 
 export type TokensKind = "tokens" | "bombs"
 
-/** The column under the pointer: Avg, a stored season's index, or none. */
+/** The column under the pointer: Avg, a stored season by its number, or none. */
 type HoverColumn = "avg" | number | null
 
 /** The player column's width; the sticky Avg column starts where it ends. */
@@ -49,9 +53,12 @@ export function TokensTable({
   sort,
   onSort,
   locale,
+  pending = [],
 }: {
   kind: TokensKind
   view: TokensView
+  /** Older seasons still loading from Tacticus: placeholder columns among the stored ones, by season number. */
+  pending?: readonly number[]
   /** The rows in `sort`'s order. */
   rows: readonly TokensRowView[]
   sort: TokensSort
@@ -73,6 +80,7 @@ export function TokensTable({
     t("tokens.season", { season: column.season })
   // The column under the pointer: its cells and header are veiled, as the row is through `group/row`.
   const [hoverCol, setHoverCol] = useState<HoverColumn>(null)
+  const slots = tokensSlots(view.columns, pending)
 
   return (
     <section
@@ -131,30 +139,55 @@ export function TokensTable({
                 sort={sort}
                 tooltip={t("tokens.avgTooltip")}
               />
-              {view.columns.map((column, index) => (
-                <SortHeader
-                  className={cn(
-                    column.live && LIVE_CLASS,
-                    hoverCol === index && COLUMN_HOVER_CLASS
-                  )}
-                  column={index}
-                  key={column.season}
-                  kind={kind}
-                  label={seasonLabel(column)}
-                  onMouseEnter={() => {
-                    setHoverCol(index)
-                  }}
-                  onSort={onSort}
-                  sort={sort}
-                >
-                  {column.live ? <StatusChip kind="live" /> : null}
-                  {kind === "tokens" && !view.sameTokensPerSeason ? (
-                    <span className="font-normal">
-                      {t("tokens.ofCount", { count: column.tokensPerSeason })}
+              {slots.map((slot) =>
+                slot.kind === "pending" ? (
+                  <th
+                    aria-busy="true"
+                    className="px-2 py-1.5 text-right font-medium whitespace-nowrap"
+                    data-testid="tokens-pending-column"
+                    key={slot.season}
+                    onMouseEnter={() => {
+                      setHoverCol(null)
+                    }}
+                    scope="col"
+                  >
+                    <span className="inline-flex items-center gap-1">
+                      {t("tokens.season", { season: slot.season })}
+                      <Spinner
+                        aria-label={t("state.seasonLoading", {
+                          season: slot.season,
+                        })}
+                        className="size-icon-sm"
+                      />
                     </span>
-                  ) : null}
-                </SortHeader>
-              ))}
+                  </th>
+                ) : (
+                  <SortHeader
+                    className={cn(
+                      slot.column.live && LIVE_CLASS,
+                      hoverCol === slot.season && COLUMN_HOVER_CLASS
+                    )}
+                    column={slot.season}
+                    key={slot.season}
+                    kind={kind}
+                    label={seasonLabel(slot.column)}
+                    onMouseEnter={() => {
+                      setHoverCol(slot.season)
+                    }}
+                    onSort={onSort}
+                    sort={sort}
+                  >
+                    {slot.column.live ? <StatusChip kind="live" /> : null}
+                    {kind === "tokens" && !view.sameTokensPerSeason ? (
+                      <span className="font-normal">
+                        {t("tokens.ofCount", {
+                          count: slot.column.tokensPerSeason,
+                        })}
+                      </span>
+                    ) : null}
+                  </SortHeader>
+                )
+              )}
             </tr>
           </thead>
           <tbody>
@@ -167,16 +200,16 @@ export function TokensTable({
                 locale={locale}
                 row={row}
                 seasonLabel={seasonLabel}
-                view={view}
+                slots={slots}
               />
             ))}
             <GuildRow
-              columns={view.columns}
               hoverCol={hoverCol}
               onHoverCol={setHoverCol}
               guild={view.guild}
               kind={kind}
               locale={locale}
+              slots={slots}
             />
           </tbody>
         </table>
@@ -255,7 +288,7 @@ function SortHeader({
 function PlayerRow({
   kind,
   row,
-  view,
+  slots,
   locale,
   seasonLabel,
   hoverCol,
@@ -263,7 +296,7 @@ function PlayerRow({
 }: {
   kind: TokensKind
   row: TokensRowView
-  view: TokensView
+  slots: readonly TokensSlot[]
   locale: string
   seasonLabel: (column: TokensColumn) => string
   hoverCol: HoverColumn
@@ -322,21 +355,31 @@ function PlayerRow({
         }}
         tooltip={t("tokens.avgTooltip")}
       />
-      {view.columns.map((column, index) => {
-        const cell = cells[index] ?? { value: null, tone: null }
+      {slots.map((slot) => {
+        if (slot.kind === "pending") {
+          return (
+            <PendingCell
+              key={slot.season}
+              onMouseEnter={() => {
+                onHoverCol(null)
+              }}
+            />
+          )
+        }
+        const cell = cells[slot.index] ?? { value: null, tone: null }
         return (
           <SeasonCell
             cell={cell}
-            column={column}
-            hovered={hoverCol === index}
-            key={column.season}
+            column={slot.column}
+            hovered={hoverCol === slot.season}
+            key={slot.season}
             kind={kind}
             locale={locale}
             name={name}
             onMouseEnter={() => {
-              onHoverCol(index)
+              onHoverCol(slot.season)
             }}
-            seasonLabel={seasonLabel(column)}
+            seasonLabel={seasonLabel(slot.column)}
           />
         )
       })}
@@ -466,14 +509,14 @@ function ValueCell({
 
 function GuildRow({
   kind,
-  columns,
+  slots,
   guild,
   locale,
   hoverCol,
   onHoverCol,
 }: {
   kind: TokensKind
-  columns: readonly TokensColumn[]
+  slots: readonly TokensSlot[]
   guild: TokensGuildRow
   locale: string
   hoverCol: HoverColumn
@@ -513,20 +556,31 @@ function GuildRow({
       >
         {fmtDecimal(avg, 1, locale)}
       </td>
-      {columns.map((column, index) => {
-        const value = cells[index] ?? null
+      {slots.map((slot) => {
+        if (slot.kind === "pending") {
+          return (
+            <PendingCell
+              className="border-t-2"
+              key={slot.season}
+              onMouseEnter={() => {
+                onHoverCol(null)
+              }}
+            />
+          )
+        }
+        const value = cells[slot.index] ?? null
         return (
           <td
             className={cn(
               "border-t-2 px-2 py-1.5 text-right",
               value === null && "text-muted-foreground",
-              column.live && LIVE_CLASS,
+              slot.column.live && LIVE_CLASS,
               ROW_HOVER_CLASS,
-              hoverCol === index && COLUMN_HOVER_CLASS
+              hoverCol === slot.season && COLUMN_HOVER_CLASS
             )}
-            key={column.season}
+            key={slot.season}
             onMouseEnter={() => {
-              onHoverCol(index)
+              onHoverCol(slot.season)
             }}
           >
             {fmtDecimal(value, 1, locale)}
@@ -534,5 +588,24 @@ function GuildRow({
         )
       })}
     </tr>
+  )
+}
+
+/** A row's cell under the placeholder column of a season still loading. */
+function PendingCell({
+  className = "border-t",
+  onMouseEnter,
+}: {
+  className?: string
+  onMouseEnter: () => void
+}) {
+  return (
+    <td
+      aria-busy="true"
+      className={cn("min-w-14 px-2 py-1.5", className)}
+      onMouseEnter={onMouseEnter}
+    >
+      <Skeleton className="ml-auto h-4 w-6" />
+    </td>
   )
 }

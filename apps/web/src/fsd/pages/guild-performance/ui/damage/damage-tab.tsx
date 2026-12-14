@@ -16,6 +16,7 @@ import {
   fmtFull,
   fmtSignedPct,
   guildRaidPerformanceQueries,
+  hasHitDetail,
   SpreadStrip,
   StatusChip,
 } from "@/entities/guild-raid/performance"
@@ -44,7 +45,7 @@ import {
   withinColumns,
 } from "../../model/hit-filters"
 import { byEncounterHighestFirst } from "../../model/leaderboard-view"
-import { EmptyFilter, OwnOnlyNote } from "../performance-states"
+import { DetailNotKept, EmptyFilter, OwnOnlyNote } from "../performance-states"
 import { HitCardFrame, HitList } from "./hit-table"
 
 /**
@@ -52,11 +53,14 @@ import { HitCardFrame, HitList } from "./hit-table"
  * the one encounter the hit list's Target filter picks.
  */
 export function DamageTab() {
-  const { summary, view, setView, flags, base } = usePerformanceContext()
+  const { summary, view, setView, flags, base, seasonDetail } =
+    usePerformanceContext()
   const display = useRaidBossDisplay()
+  // A summarised season keeps no hits: the API answers 409, so they're never asked for.
+  const hitDetail = hasHitDetail(seasonDetail)
   const hitsQuery = useQuery({
     ...guildRaidPerformanceQueries.hits(summary.season, view.filter),
-    enabled: flags.seesOwnHits,
+    enabled: flags.seesOwnHits && hitDetail,
   })
 
   const enemies = summary.enemies ?? []
@@ -64,16 +68,16 @@ export function DamageTab() {
     return <EmptyFilter reset={() => setView({ filter: base })} />
   }
 
-  // One picked target shows that encounter's own figures.
-  const [target] = view.hits.targets
+  // One picked target shows that encounter's own figures. A summarised season has no Target filter to clear a pick
+  // with, so a pick made on a full season waits there, in the URL, and applies again on the next full season.
+  const targets = hitDetail ? view.hits.targets : []
+  const [target] = targets
   const selected =
-    view.hits.targets.length === 1
+    targets.length === 1
       ? (enemies.find((enemy) => enemyKey(enemy) === target) ?? null)
       : null
   // The header's encounters: the picked targets, else every encounter in the view, highest first.
-  const picked = enemies.filter((enemy) =>
-    view.hits.targets.includes(enemyKey(enemy))
-  )
+  const picked = enemies.filter((enemy) => targets.includes(enemyKey(enemy)))
   const inView = (picked.length > 1 ? picked : enemies).toSorted(
     byEncounterHighestFirst
   )
@@ -90,8 +94,11 @@ export function DamageTab() {
           display.encounterName(enemy.unitSetId, enemy.encounterIndex)
         }
         enemy={selected}
-        hits={hitsQuery.data?.hits ?? null}
-        hitsLoading={hitsQuery.isPending && flags.seesOwnHits}
+        // A disabled query keeps its cache: a season summarised since its hits were read shows none of them.
+        hits={hitDetail ? (hitsQuery.data?.hits ?? null) : null}
+        hitsLoading={hitsQuery.isPending && flags.seesOwnHits && hitDetail}
+        hitDetail={hitDetail}
+        season={summary.season}
         combination={picked.length > 1}
         inView={inView}
         overall={summary.overall}
@@ -217,8 +224,13 @@ function EncounterDetail({
   ownRow,
   inView,
   combination,
+  hitDetail,
+  season,
   displayName: nameOf,
 }: {
+  /** The season keeps each hit: else the spread and the hit list give way to the detail-isn't-kept note. */
+  hitDetail: boolean
+  season: number
   enemy: GuildRaidEnemySummary | null
   /** Without one picked target: the picked targets, else every encounter in the view. */
   inView: readonly GuildRaidEnemySummary[]
@@ -409,6 +421,8 @@ function EncounterDetail({
         <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
           {t("guildPerformance:damage.confirmToSee")}
         </p>
+      ) : !hitDetail ? (
+        <DetailNotKept season={season} />
       ) : hitsLoading ? (
         <div
           aria-label={t("guildPerformance:state.loading")}

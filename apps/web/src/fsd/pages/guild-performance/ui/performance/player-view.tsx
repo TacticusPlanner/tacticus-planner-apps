@@ -10,6 +10,7 @@ import {
   fmtDecimal,
   fmtPct,
   fmtSignedPct,
+  hasHitDetail,
   StatusChip,
 } from "@/entities/guild-raid/performance"
 import type { RaidAccessFlags } from "@/entities/guild-raid/performance"
@@ -29,7 +30,7 @@ import {
   divergingTicks,
 } from "../../model/chart-ticks"
 import { BarList } from "./bar-list"
-import { HitsState } from "../performance-states"
+import { DetailNotKept, HitsState } from "../performance-states"
 import type { HitsQueryState } from "../performance-states"
 import { PiInfo } from "./explanations"
 
@@ -63,7 +64,9 @@ function HitStrip({
   hits: HitsQueryState
 }) {
   const { t } = useTranslation("guildPerformance")
-  const { locale } = usePerformanceContext()
+  const { locale, summary, seasonDetail } = usePerformanceContext()
+  if (!hasHitDetail(seasonDetail))
+    return <DetailNotKept season={summary.season} />
   const low = Math.min(...dots.map((dot) => dot.offset))
   const high = Math.max(...dots.map((dot) => dot.offset))
   return (

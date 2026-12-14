@@ -11,6 +11,7 @@ import {
   fmtPct,
   fmtSignedPct,
   guildRaidPerformanceQueries,
+  hasHitDetail,
   StatusChip,
 } from "@/entities/guild-raid/performance"
 import type { GuildRaidSummary } from "@/entities/guild-raid/performance"
@@ -60,6 +61,7 @@ export function PerformanceTab() {
     setView,
     flags,
     base,
+    seasonDetail,
   } = usePerformanceContext()
   // Exclusions are Performance's own: the layout's summary never carries them, so a set `px` reads again.
   const excluded = flags.seesOthers ? view.excluded : []
@@ -97,7 +99,11 @@ export function PerformanceTab() {
       view.filter,
       excluded
     ),
-    enabled: flags.seesOwnHits && (selected !== null || ownView),
+    // A summarised season keeps no hits: the strip shows the detail-isn't-kept note instead.
+    enabled:
+      flags.seesOwnHits &&
+      (selected !== null || ownView) &&
+      hasHitDetail(seasonDetail),
   })
   const hits = hitsQuery.data?.hits ?? []
 
