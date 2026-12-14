@@ -30,7 +30,7 @@
 ## 6. Checks
 
 - [x] 6.1 Run `pnpm test:run`, `pnpm typecheck`, `pnpm lint` (including knip), `pnpm lint:fsd` and `git diff --check`. Verify that all pass.
-- [ ] 6.2 Against the local stack with the companion API and a real guild key, check these on desktop and mobile:
+- [x] 6.2 Against the local stack with the companion API and a real guild key, check these on desktop and mobile:
   - Tokens loads older seasons, and the switcher lists Summary and Not loaded seasons.
   - Choosing a not-loaded season loads and opens it.
   - Damage, Performance, Your overview, Leaderboard and Loops show the summarised-season states.
