@@ -18,6 +18,7 @@ import {
   UpgradeIcon,
 } from "@/shared/ui"
 import {
+  CraftEnergyLine,
   FarmSpots,
   MaterialTraits,
   RecipeList,
@@ -107,6 +108,11 @@ function DetailsContent({
               }}
               format={format}
               nodes={recipe}
+            />
+            <CraftEnergyLine
+              battlesById={battlesById}
+              upgradeId={upgrade.id}
+              upgradesById={upgradesById}
             />
           </section>
         ) : null}

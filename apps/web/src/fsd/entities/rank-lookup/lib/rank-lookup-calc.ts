@@ -171,6 +171,24 @@ export function aggregateBaseUpgrades(
 }
 
 /**
+ * The crafted upgrades among `upgradeIds` (the slots of a rank range, as `rankUpUpgradeIds` returns
+ * them), each counted once per slot it fills, in first-seen order. Crafted parts inside their recipes
+ * are not listed: they are what the slot upgrade is made of, and `aggregateBaseUpgrades` already
+ * reduces every recipe to base materials.
+ */
+export function aggregateCraftedUpgrades(
+  upgradeIds: readonly UpgradeId[],
+  upgradesById: ReadonlyMap<UpgradeId, Upgrade>
+): BaseUpgradeNeed[] {
+  const counts = new Map<UpgradeId, number>()
+  for (const id of upgradeIds) {
+    if (!upgradesById.get(id)?.crafted) continue
+    counts.set(id, (counts.get(id) ?? 0) + 1)
+  }
+  return [...counts].map(([id, count]) => ({ id, count }))
+}
+
+/**
  * Same reduction as `aggregateBaseUpgrades`, but for entries that already carry an explicit target
  * amount (e.g. an Upgrade goal's `{upgradeId, quantity}` targets) instead of being counted once per
  * occurrence in a flat id list — the "required, with quantities" sibling to

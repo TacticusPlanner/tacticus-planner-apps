@@ -3,6 +3,7 @@ export {
   groupUpgradesByRank,
   aggregateBaseUpgrades,
   aggregateBaseUpgradeAmounts,
+  aggregateCraftedUpgrades,
   aggregateOwnedBaseUpgrades,
   appliedUpgradeIds,
   inventoryBaseUpgrades,
