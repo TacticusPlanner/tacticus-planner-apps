@@ -17,11 +17,13 @@ import type {
 import { useNumberFormat } from "@/shared/lib"
 import { TruncatedText } from "@/shared/ui"
 
+import { lineupMemberIds } from "../lib/lineup-variants"
 import { gainsFromSteps } from "../lib/mission-gains"
 import type { TokenMissionStep } from "../lib/mission-order"
 import type { UpNextGroup } from "../lib/token-groups"
 import type { TeamClearDepth } from "../lib/token-plan-view"
 import { BattleInfoButton } from "./battle-info"
+import { LineupSwapsLine } from "./lineup-swaps-line"
 import { TokenObjectives } from "./token-objectives"
 import { TokenMissionsPopover, TokenTeamPopover } from "./token-popovers"
 
@@ -153,15 +155,21 @@ export function UpNextTable({
                   testId={`token-plan-row-missions-${index}`}
                 />
               ) : null}
+              <LineupSwapsLine
+                compact
+                swaps={token.lineupSwaps}
+                testId="up-next-swaps"
+              />
             </span>
           )
           const team = (
             <span className="flex min-w-0 items-center gap-1">
               <TokenTeamPopover
                 depth={depthByTeam.get(token.teamId)}
-                members={(membersByTeam.get(token.teamId) ?? []).map((unitId) =>
-                  chipOf(unitId)
-                )}
+                members={lineupMemberIds(
+                  membersByTeam.get(token.teamId) ?? [],
+                  token.lineupSwaps
+                ).map((unitId) => chipOf(unitId))}
                 size={isMobile ? "xsTight" : "xs"}
                 teamName={token.teamName}
                 testId="up-next-team"

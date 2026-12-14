@@ -953,7 +953,7 @@
         "mostPointsPlayableNow": "Le plus de points parmi les combats jouables maintenant",
         "safestToMilestone": "Le combat le plus sûr qui atteint encore le palier {{milestone}} pendant cette manche",
         "safestToStep": "Le combat le plus sûr qui atteint encore {{step}} (palier {{milestone}}) pendant cette manche",
-        "missionsOrder": "Termine au plus tôt les missions ouvertes de cette manche, pour les mêmes points de manche"
+        "missionsOrder": "Termine la mission en cours en un minimum de combats, pour les mêmes points de manche"
       },
       "upcoming": "{{reason}} pour le début de la manche {{run}}",
       "upcomingUnknown": "{{reason}} pour le début de la prochaine manche",
@@ -1174,6 +1174,12 @@
       "combined": "Les {{count}} meilleurs ensemble le comblent (+{{points}})",
       "short": "Même ensemble, cela ne suffit pas",
       "scope": "Vérifie :"
+    },
+    "swaps": {
+      "title": "Échanges pour ce combat :",
+      "pair": "{{out}} → {{in}}",
+      "note": "Toujours une victoire sûre, avec plus de progression sur la mission en cours",
+      "short": "Échange {{pairs}}"
     }
   },
   "masterTable": {

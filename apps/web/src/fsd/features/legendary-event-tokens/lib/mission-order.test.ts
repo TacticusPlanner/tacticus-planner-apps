@@ -7,11 +7,12 @@ import type {
   LegendaryEventUnit,
 } from "@/entities/legendary-event"
 import { fixtureCharacter } from "@/test/fixtures/legendary-event-characters"
-import { utharEvent } from "@/test/fixtures/legendary-events"
+import { lysanderEvent, utharEvent } from "@/test/fixtures/legendary-events"
 
 import { missionOrder } from "./mission-order"
 import type { MissionOrderInput } from "./mission-order"
 import type { PlannedToken } from "./token-plan"
+import { required } from "@/shared/lib"
 
 const ref = (index: number): LegendaryEventMissionRef => ({
   track: "regular",
@@ -167,5 +168,118 @@ describe("missionOrder", () => {
     const result = missionOrder(input(slotted, [ADMECH]))
 
     expect(result.tokens.map((entry) => entry.slot)).toEqual([0, 1, 2, 3])
+  })
+})
+
+// Lysander regular 5: "Use 20 abilities with Xenos" (one per Xenos member per battle).
+const XENOS: LegendaryEventMissionRef = {
+  track: "regular",
+  mission: required(
+    eventMissions(lysanderEvent, "regular").find(
+      (mission) => mission.index === 5
+    ),
+    "Lysander regular 5"
+  ),
+}
+const XENOS_IDS = [
+  "eldarAutarch",
+  "eldarFarseer",
+  "eldarJainZar",
+  "eldarRanger",
+]
+const CHAOS_IDS = ["blackAbaddon", "blackHaarken", "blackObliterator"]
+const unitsOf = (ids: readonly string[]) => ids.map(fixtureCharacter)
+const laneTeams: Record<string, readonly LegendaryEventUnit[]> = {
+  // Two Xenos, three Chaos.
+  psychic: unitsOf([...XENOS_IDS.slice(0, 2), ...CHAOS_IDS]),
+  // Four Xenos, one Chaos.
+  physical: unitsOf([...XENOS_IDS, "blackAbaddon"]),
+}
+const beta = (teamId: string, battleIndex: number) =>
+  token({
+    laneId: "beta",
+    teamId,
+    teamName: teamId,
+    battleIndex,
+    playableNow: battleIndex === 0,
+  })
+const lane = (tokens: PlannedToken[], extra: Partial<MissionOrderInput> = {}) =>
+  missionOrder({
+    ...input(tokens, [XENOS]),
+    membersOf: (teamId) => laneTeams[teamId] ?? [],
+    ...extra,
+  })
+const orderOf = (result: ReturnType<typeof missionOrder>) =>
+  result.tokens.map((entry) => `${entry.teamId}${entry.battleIndex + 1}`)
+
+describe("missionOrder with several teams on a lane", () => {
+  it("plays the team that moves the mission most first, though the points plan has the other first", () => {
+    // Points order: Psychic clears each battle first (it earns the defeat-all).
+    const result = lane([
+      beta("psychic", 0),
+      beta("physical", 0),
+      beta("psychic", 1),
+      beta("physical", 1),
+    ])
+
+    expect(orderOf(result)).toEqual([
+      "physical1",
+      "physical2",
+      "psychic1",
+      "psychic2",
+    ])
+    expect(result.steps[0]).toEqual([
+      expect.objectContaining({ gained: 4, total: 4, needed: 20 }),
+    ])
+  })
+
+  it("plays the battle that opens a mission team's battle first", () => {
+    // Physical only plays battle 2, which opens once battle 1 is won.
+    const result = lane([
+      beta("psychic", 0),
+      beta("psychic", 1),
+      beta("physical", 1),
+    ])
+
+    expect(orderOf(result)).toEqual(["psychic1", "physical2", "psychic2"])
+  })
+
+  it("plays a swapped lineup when it moves the current mission further", () => {
+    const swapped = unitsOf([...XENOS_IDS, "genesMagus"])
+    const result = lane([beta("psychic", 0), beta("physical", 0)], {
+      variantsOf: (entry) =>
+        entry.teamId === "psychic"
+          ? [
+              {
+                target: XENOS,
+                members: swapped,
+                swaps: [
+                  { out: "blackAbaddon", in: "eldarJainZar" },
+                  { out: "blackHaarken", in: "eldarRanger" },
+                  { out: "blackObliterator", in: "genesMagus" },
+                ],
+              },
+            ]
+          : [],
+    })
+
+    // Five Xenos beat four: Psychic's swapped lineup goes first.
+    expect(orderOf(result)).toEqual(["psychic1", "physical1"])
+    expect(result.tokens[0]?.lineupSwaps).toHaveLength(3)
+    expect(result.tokens[1]?.lineupSwaps).toBeUndefined()
+    expect(result.steps[0]).toEqual([
+      expect.objectContaining({ gained: 5, total: 5 }),
+    ])
+  })
+
+  it("plays the team's own lineup when no open mission needs a swap", () => {
+    const result = lane([beta("psychic", 0)], {
+      missionsOf: () => [ANY_BATTLE],
+      variantsOf: () => [
+        { target: XENOS, members: unitsOf(XENOS_IDS), swaps: [] },
+      ],
+    })
+
+    expect(result.tokens[0]?.lineupSwaps).toBeUndefined()
   })
 })

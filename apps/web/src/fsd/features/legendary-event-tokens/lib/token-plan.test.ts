@@ -7,7 +7,8 @@ import {
   utharLane,
   workedLanes,
 } from "./token-plan.fixtures"
-import { nextToken, planTokens } from "./token-plan"
+import { nextToken, planTokens, revalueTokens } from "./token-plan"
+import { required } from "@/shared/lib"
 import type { PlannedToken } from "./token-plan"
 
 const summary = (tokens: PlannedToken[]) =>
@@ -286,5 +287,44 @@ describe("nextToken", () => {
 
   it("is null for an empty plan", () => {
     expect(nextToken({ tokens: [] })).toBeNull()
+  })
+})
+
+const pointsOf = (tokens: readonly PlannedToken[]) =>
+  tokens.reduce((total, token) => total + token.points, 0)
+
+describe("revalueTokens", () => {
+  const lanes = workedLanes({
+    teams: [{ ...fiveTeam, objectiveIndexes: [1] }, meleeTeam],
+  })
+  const plan = planTokens({ lanes, startingPoints: 5000 })
+
+  it("keeps every value when the order is the plan's", () => {
+    expect(revalueTokens(lanes, plan.tokens)).toEqual(plan.tokens)
+  })
+
+  it("gives a battle's defeat-all and scores to whichever team plays it first", () => {
+    const melee3 = plan.tokens.findIndex(
+      (token) => token.teamId === "melee" && token.battleIndex === 2
+    )
+    const five3 = plan.tokens.findIndex(
+      (token) => token.teamId === "five" && token.battleIndex === 2
+    )
+    expect(melee3).toBeLessThan(five3)
+    const reordered = [
+      required(plan.tokens[five3], "Five on battle 3"),
+      ...plan.tokens.filter((_, index) => index !== five3),
+    ]
+
+    const revalued = revalueTokens(lanes, reordered)
+
+    expect(revalued[0]).toMatchObject({ teamId: "five", battleIndex: 2 })
+    expect(revalued[0]?.clearedIds[0]).toBe(0)
+    const melee = revalued.find(
+      (token) => token.teamId === "melee" && token.battleIndex === 2
+    )
+    expect(melee?.clearedIds).not.toContain(0)
+    // The battle's cells are the same, so the plan's points are too.
+    expect(pointsOf(revalued)).toBe(pointsOf(plan.tokens))
   })
 })

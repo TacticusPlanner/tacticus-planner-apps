@@ -36,6 +36,7 @@ import type { TeamClearDepth, TokenPlanView } from "../lib/token-plan-view"
 import type { RunTokenSection } from "../lib/token-runs"
 import { unknownChip } from "../lib/unit-chips"
 import { BattleInfoButton } from "./battle-info"
+import { LineupSwapsLine } from "./lineup-swaps-line"
 import { TokenMissionSteps } from "./mission-order-view"
 import { TokenObjectives } from "./token-objectives"
 import { TokenTeamPopover } from "./token-popovers"
@@ -637,6 +638,14 @@ function TokenBattleRunRow({
           </div>
         </>
       )}
+      {/* A run's tokens share their swaps (`groupTokenBattleRuns`). */}
+      {expanded ? null : (
+        <LineupSwapsLine
+          compact
+          swaps={first.lineupSwaps}
+          testId="token-plan-run-swaps"
+        />
+      )}
       {/* Each battle's points show once the run is expanded (audit W12). */}
       {expanded ? null : (
         <TokenMarkerList
@@ -833,6 +842,11 @@ function TokenRow({
         <TokenMarkerList milestones={marker.milestones} steps={marker.steps} />
       ) : null}
       {steps ? <TokenMissionSteps steps={steps} /> : null}
+      <LineupSwapsLine
+        compact
+        swaps={token.lineupSwaps}
+        testId="token-plan-row-swaps"
+      />
     </li>
   )
 }

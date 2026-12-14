@@ -17,6 +17,7 @@ import type {
   LegendaryEventLaneId,
 } from "@/entities/legendary-event"
 
+import { lineupMemberIds } from "../lib/lineup-variants"
 import { gainsFromProgress } from "../lib/mission-gains"
 import type { MissionGain } from "../lib/mission-gains"
 import type { TokenMissionStep } from "../lib/mission-order"
@@ -34,6 +35,7 @@ import { useNextTokenShown } from "../model/use-next-token-shown"
 import { useTokenShown } from "../model/use-token-shown"
 import { TokenPlanOrderSwitch } from "./mission-order-view"
 import { BattleInfoButton } from "./battle-info"
+import { LineupSwapsLine } from "./lineup-swaps-line"
 import { TokenMarkButtons } from "./token-mark-buttons"
 import { TokenObjectives } from "./token-objectives"
 import { TokenMissionsPopover } from "./token-popovers"
@@ -329,7 +331,11 @@ function TokenView({
   const number = numberFormat(i18n.language)
   const lane = t(`lanes.${token.laneId}`)
   const battle = token.battleIndex + 1
-  const members = view.membersByTeam.get(token.teamId) ?? []
+  const members = lineupMemberIds(
+    view.membersByTeam.get(token.teamId) ?? [],
+    token.lineupSwaps
+  )
+  const swappedIn = new Set(token.lineupSwaps?.map((swap) => swap.in))
   const reasonLine =
     view.upcoming === null
       ? reasonText
@@ -429,11 +435,23 @@ function TokenView({
             data-testid="next-token-team-details"
           >
             {members.map((unitId) => (
-              <li className="flex min-w-0 flex-col" key={unitId}>
+              <li
+                className={cn(
+                  "flex min-w-0 flex-col",
+                  // A unit the Missions order swaps in for this battle.
+                  swappedIn.has(unitId) && "rounded-md ring-2 ring-primary"
+                )}
+                data-swapped={swappedIn.has(unitId) ? "true" : undefined}
+                key={unitId}
+              >
                 <EventUnitChip card focusable unit={chipOf(unitId)} />
               </li>
             ))}
           </ul>
+          <LineupSwapsLine
+            swaps={token.lineupSwaps}
+            testId="next-token-swaps"
+          />
         </div>
         <div className="flex min-w-0 items-start gap-1.5 text-sm">
           <ShieldCheck
