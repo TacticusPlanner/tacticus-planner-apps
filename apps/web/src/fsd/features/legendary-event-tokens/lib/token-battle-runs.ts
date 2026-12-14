@@ -1,4 +1,5 @@
 import type { PlannedToken } from "./token-plan"
+import { sameSwaps } from "./lineup-variants"
 import { groupTokensByTeam } from "./token-groups"
 
 /** Consecutive tokens of one team that play the next battle of the same lane and clear the same
@@ -15,8 +16,8 @@ function sameCells(a: readonly number[], b: readonly number[]): boolean {
 
 /**
  * Splits a team group's tokens (`start` being the first one's plan index) into runs of
- * consecutive battles of one lane that clear the same cells; a token that breaks the chain starts
- * a new run, so a run of one token is a plain row.
+ * consecutive battles of one lane that clear the same cells with the same lineup; a token that
+ * breaks the chain starts a new run, so a run of one token is a plain row.
  */
 export function groupTokenBattleRuns(
   tokens: readonly PlannedToken[],
@@ -31,7 +32,8 @@ export function groupTokenBattleRuns(
       previous &&
       previous.laneId === token.laneId &&
       previous.battleIndex + 1 === token.battleIndex &&
-      sameCells(previous.clearedIds, token.clearedIds)
+      sameCells(previous.clearedIds, token.clearedIds) &&
+      sameSwaps(previous, token)
     ) {
       last.tokens.push(token)
     } else {

@@ -953,7 +953,7 @@
         "mostPointsPlayableNow": "La mayor cantidad de puntos entre las batallas que puedes jugar ahora",
         "safestToMilestone": "La batalla más segura que aún alcanza el hito {{milestone}} en esta ronda",
         "safestToStep": "La batalla más segura que aún alcanza {{step}} (hito {{milestone}}) en esta ronda",
-        "missionsOrder": "Completa antes las misiones abiertas de esta ronda, con los mismos puntos de ronda"
+        "missionsOrder": "Completa la misión actual en el menor número de batallas, con los mismos puntos de ronda"
       },
       "upcoming": "{{reason}} para cuando empiece la ronda {{run}}",
       "upcomingUnknown": "{{reason}} para cuando empiece la próxima ronda",
@@ -1174,6 +1174,12 @@
       "combined": "Las {{count}} mejores juntas la cierran (+{{points}})",
       "short": "Ni juntas alcanzan",
       "scope": "Revisa:"
+    },
+    "swaps": {
+      "title": "Cambios para esta batalla:",
+      "pair": "{{out}} → {{in}}",
+      "note": "Sigue siendo una victoria segura, con más progreso en la misión actual",
+      "short": "Cambio {{pairs}}"
     }
   },
   "masterTable": {

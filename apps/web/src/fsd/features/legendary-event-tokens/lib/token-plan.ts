@@ -9,6 +9,8 @@ import type {
 } from "@/entities/legendary-event"
 import { required } from "@/shared/lib"
 
+import type { LineupSwap } from "./lineup-swaps"
+
 // Ported from V1 `TokenEstimationService` (`computeNextToken`, `computeAllTokenUsage`,
 // `computeNextBestTokenInTrack`, incremental restrictions and points) onto V2's lane cells (design
 // D2). Deliberate deviations from V1 are listed in design D3 and pinned by tests.
@@ -84,6 +86,9 @@ export interface PlannedToken {
   playableNow: boolean
   /** The supply slot it is spent in, with `runSlots` only (slots a run left unused are skipped). */
   slot?: number
+  /** Members the Missions order swaps for this play (spec: Missions order swaps); the team's own
+   *  lineup when absent. */
+  lineupSwaps?: readonly LineupSwap[]
 }
 
 interface TokenPlanLaneResult {
@@ -408,6 +413,61 @@ export function planTokens({
       completeInSync: completeInSync[laneOrder] ?? false,
     })),
   }
+}
+
+/**
+ * The same tokens played in a new order (the Missions order), each re-valued from synced progress
+ * and the tokens before it: the first token on a battle earns its defeat-all and scores, and a cell
+ * an earlier token cleared earns nothing again. A token whose lane or team the lanes no longer hold
+ * keeps its values.
+ */
+export function revalueTokens(
+  lanes: readonly TokenPlanLane[],
+  tokens: readonly PlannedToken[]
+): PlannedToken[] {
+  const states = new Map(
+    lanes.map((lane) => [lane.laneId, initialLaneState(lane)])
+  )
+  return tokens.map((token) => {
+    const state = states.get(token.laneId)
+    const team = state?.lane.teams.find((entry) => entry.id === token.teamId)
+    const cells = state?.cleared[token.battleIndex]
+    const battle = state?.lane.model.battles[token.battleIndex]
+    if (!state || !team || !cells || !battle) return token
+    const covered = coveredIds(team)
+    const stopped = state.stopHere[token.battleIndex]
+    const clearedIds: number[] = []
+    let points =
+      Math.max(
+        0,
+        battle.battlePoints - (state.killScore[token.battleIndex] ?? 0)
+      ) +
+      Math.max(
+        0,
+        battle.battlePoints - (state.highScore[token.battleIndex] ?? 0)
+      )
+    for (let id = 0; id < cells.length; id++) {
+      if (cells[id] || stopped?.[id] === true) continue
+      if (id === 0) {
+        clearedIds.push(0)
+        points += battle.defeatAllPoints
+      } else if (covered.has(id)) {
+        clearedIds.push(id)
+        points += battle.objectiveScores[id - 1] ?? 0
+      }
+    }
+    for (const id of clearedIds) cells[id] = true
+    state.killScore[token.battleIndex] = battle.battlePoints
+    state.highScore[token.battleIndex] = battle.battlePoints
+    return {
+      ...token,
+      clearedIds,
+      points,
+      maybe: clearedIds.some((id) =>
+        marked(state.maybeClear, token.battleIndex, id)
+      ),
+    }
+  })
 }
 
 /** The forced first token of `planTokens`, when it is a battle playable now that earns points. */

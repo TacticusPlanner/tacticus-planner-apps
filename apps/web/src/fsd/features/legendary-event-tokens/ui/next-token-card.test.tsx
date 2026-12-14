@@ -648,7 +648,7 @@ describe("NextTokenCard", () => {
         screen.getByTestId("next-token-progresses-mission")
       ).toHaveTextContent(/Defeat 75 .*\+75 · done/)
       expect(screen.getByTestId("next-token-reason")).toHaveTextContent(
-        "Finishes this run's open missions soonest"
+        "Finishes the current mission in the fewest battles"
       )
       expect(screen.getByTestId("ticks")).toBeInTheDocument()
       const upNext = within(screen.getByTestId("next-token-up-next"))
@@ -656,6 +656,32 @@ describe("NextTokenCard", () => {
       expect(
         readPreference(storedPreference("legendaryEvents", "missionsOrder"))
       ).toBe(true)
+    })
+
+    it("shows the lineup a Missions order token swaps in", () => {
+      const view = withMissionOrder()
+      if (view.kind !== "ready" || !view.missionOrder)
+        throw new Error("no order")
+      const [first, ...rest] = view.missionOrder.tokens
+      if (!first) throw new Error("empty order")
+      const swapped = {
+        ...first,
+        lineupSwaps: [{ out: "ultraTitus", in: "bloodIntercessor" }],
+      }
+      renderCard({
+        ...view,
+        missionOrder: { ...view.missionOrder, tokens: [swapped, ...rest] },
+      })
+
+      fireEvent.click(screen.getByRole("radio", { name: "Missions" }))
+
+      expect(screen.getByTestId("next-token-swaps")).toHaveTextContent(
+        "Swaps for this battle: ultraTitus → bloodIntercessor"
+      )
+      const tiles = within(screen.getByTestId("next-token-team-details"))
+        .getAllByRole("listitem")
+        .filter((tile) => tile.dataset.swapped === "true")
+      expect(tiles).toHaveLength(1)
     })
 
     it("has no switch without a Missions order", () => {

@@ -953,7 +953,7 @@
         "mostPointsPlayableNow": "Most points among battles you can play now",
         "safestToMilestone": "Safest battle that still reaches milestone {{milestone}} this run",
         "safestToStep": "Safest battle that still reaches {{step}} (milestone {{milestone}}) this run",
-        "missionsOrder": "Finishes this run's open missions soonest, for the same run points"
+        "missionsOrder": "Finishes the current mission in the fewest battles, for the same run points"
       },
       "upcoming": "{{reason}} for when run {{run}} starts",
       "upcomingUnknown": "{{reason}} for when the next run starts",
@@ -1174,6 +1174,12 @@
       "combined": "Together the top {{count}} close it (+{{points}})",
       "short": "Even together these fall short",
       "scope": "Checks:"
+    },
+    "swaps": {
+      "title": "Swaps for this battle:",
+      "pair": "{{out}} → {{in}}",
+      "note": "Still a safe clear, with more progress on the current mission",
+      "short": "Swap {{pairs}}"
     }
   },
   "masterTable": {

@@ -1,4 +1,5 @@
 import type { PlannedToken } from "./token-plan"
+import { sameSwaps } from "./lineup-variants"
 
 export interface TokenGroup {
   teamId: string
@@ -48,7 +49,8 @@ const sameRow = (a: IndexedToken, b: IndexedToken) =>
   a.token.laneId === b.token.laneId &&
   a.token.battleIndex + 1 === b.token.battleIndex &&
   a.token.maybe === b.token.maybe &&
-  a.token.clearedIds.join() === b.token.clearedIds.join()
+  a.token.clearedIds.join() === b.token.clearedIds.join() &&
+  sameSwaps(a.token, b.token)
 
 /**
  * Up next's rows (LE audit 4, R9): consecutive tokens of one team on the lane's next battles,

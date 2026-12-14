@@ -16,6 +16,7 @@ import type {
   ClearEstimate,
   LegendaryEvent,
   LegendaryEventLaneId,
+  LegendaryEventMissionRef,
   LegendaryEventLifecycle,
   LegendaryEventPlan,
   LegendaryEventProgress,
@@ -55,6 +56,7 @@ import { splitPlanByRun } from "./token-runs"
 import { tokenShortfall } from "./token-shortfall"
 import type { TokenShortfall } from "./token-shortfall"
 import type { PlanByRun } from "./token-runs"
+import { lineupMembers, lineupVariants } from "./lineup-variants"
 import { missionOrder } from "./mission-order"
 import type { MissionOrder } from "./mission-order"
 import type { TokenMarker, Forecast } from "./run-forecast"
@@ -68,6 +70,10 @@ type LaneTeamEstimator = {
     | (Pick<ClearEstimate, "depth"> &
         Partial<Pick<ClearEstimate, "sureDepth" | "stretchDepth">>)
     | null
+  /** One unit's estimate, to try the strongest units first in the Missions order's swaps. */
+  unit?: (unitId: string) => Pick<ClearEstimate, "power"> | null
+  /** The synced roster the estimates read (owned units); without it nothing is swapped. */
+  inputs?: { roster: ReadonlyMap<string, unknown> }
 }
 
 /** The clear estimates the depth fallback reads (design D8): `hidden` degrades to manual depths. */
@@ -429,11 +435,20 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
           : undefined
       )
     : null
+  const variantsOf = missionVariants(
+    source,
+    estimates,
+    event,
+    teamById,
+    estimateByTeam
+  )
   const ordered =
     source && byRun && tokenPlan.tokens.length > 0
       ? missionOrder({
           tokens: tokenPlan.tokens,
           sections: byRun.sections,
+          lanes,
+          variantsOf,
           missionsOf,
           completedOf: (run) =>
             completedMissions({
@@ -482,16 +497,11 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
           ...ordered,
           markers: orderedMarkers,
           nextProgress: source
-            ? tokenMissionProgress(
-                {
-                  open: missionsOf(missionRun),
-                  membersOf,
-                  enemiesOf: source.enemiesOf,
-                },
-                required(
-                  ordered.tokens[firstPlayableIndex(ordered.tokens)],
-                  "next playable token"
-                )
+            ? nextOrderedProgress(
+                ordered.tokens,
+                missionsOf(missionRun),
+                (token) => lineupMembers(membersByTeam, source, token),
+                source.enemiesOf
               )
             : [],
         }
@@ -635,6 +645,44 @@ export function missionsNextToken(view: Pick<TokenPlanReady, "missionOrder">): {
     index,
     gains,
   }
+}
+
+/** The swapped lineups the Missions order may play (spec: Missions order swaps); none without
+ *  ready estimates or a missions source. */
+function missionVariants(
+  source: TokenPlanMissionsSource | undefined,
+  estimates: TokenPlanEstimates,
+  event: TokenPlanViewInput["event"],
+  teamById: ReadonlyMap<string, LegendaryEventTeam>,
+  estimateByTeam: ReadonlyMap<string, ReturnType<LaneTeamEstimator["team"]>>
+) {
+  if (!source || estimates.kind !== "ready") return undefined
+  return lineupVariants({
+    source,
+    event,
+    estimates: estimates.byLane,
+    teamById,
+    sureDepthOf: (teamId) => estimateByTeam.get(teamId)?.sureDepth ?? null,
+  })
+}
+
+/** What the Missions order's first playable token adds to the current missions, with the lineup it
+ *  is played with. */
+function nextOrderedProgress(
+  tokens: readonly PlannedToken[],
+  open: readonly LegendaryEventMissionRef[],
+  membersOfToken: (token: PlannedToken) => readonly LegendaryEventUnit[],
+  enemiesOf: TokenPlanMissionsSource["enemiesOf"]
+): MissionProgress[] {
+  const token = required(
+    tokens[firstPlayableIndex(tokens)],
+    "next playable token"
+  )
+  const members = membersOfToken(token)
+  return tokenMissionProgress(
+    { open, membersOf: () => members, enemiesOf },
+    token
+  )
 }
 
 /** The first token that could be played next, else the first. */
