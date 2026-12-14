@@ -1064,6 +1064,45 @@ describe("Shell scenarios", () => {
     ).toBeInTheDocument()
   })
 
+  it("drops the cached hits once a refresh finds the season summarised", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    api.hits.mockResolvedValue({
+      season: 114,
+      filter: summary().filter,
+      hits: [hit(me, 2_104_000), hit(varro, 1_200_000)],
+    })
+    renderAt("/guild/raid/damage?hp=p-2")
+    // At Whole guild the stats follow the picked player's hits: Varro's one hit.
+    await waitFor(() =>
+      expect(
+        within(screen.getByTestId("gp-dmg-stats")).getAllByText("1.20M")
+      ).toHaveLength(2)
+    )
+
+    api.summary.mockResolvedValue(
+      summary({
+        seasons: summary().seasons.map((season) => ({
+          ...season,
+          detail: "Summary" as const,
+        })),
+      })
+    )
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "toolbar.refresh" })
+      ).toBeEnabled()
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "toolbar.refresh" })
+    )
+
+    // The summary's figures, not the cached hits filtered to Varro.
+    await screen.findByTestId("gp-detail-not-kept")
+    const stats = screen.getByTestId("gp-dmg-stats")
+    expect(within(stats).getByText("38")).toBeInTheDocument()
+    expect(within(stats).queryByText("1.20M")).not.toBeInTheDocument()
+  })
+
   it("keeps the summary's guild figures between Own hits only and Whole guild", async () => {
     api.guild.mockResolvedValue(guild("OwnAndAggregates"))
     renderAt("/guild/raid/damage?from=2030-01-01T00:00:00.000Z")

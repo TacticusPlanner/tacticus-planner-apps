@@ -94,7 +94,8 @@ export function DamageTab() {
           display.encounterName(enemy.unitSetId, enemy.encounterIndex)
         }
         enemy={selected}
-        hits={hitsQuery.data?.hits ?? null}
+        // A disabled query keeps its cache: a season summarised since its hits were read shows none of them.
+        hits={hitDetail ? (hitsQuery.data?.hits ?? null) : null}
         hitsLoading={hitsQuery.isPending && flags.seesOwnHits && hitDetail}
         hitDetail={hitDetail}
         season={summary.season}
