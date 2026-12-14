@@ -26,9 +26,8 @@ updates:
     commit-message:
       prefix: build(deps)
       prefix-development: build(deps-dev)
-    # Few, wide groups so a normal week is one PR: every minor/patch bump together, majors in a
-    # second PR. Comment "@dependabot ignore <name> major version" on the majors PR to drop one
-    # that needs a migration (then add it to ignore below with the reason).
+    # Few, wide groups so a normal week is one PR with every minor/patch bump. Majors stay out of
+    # groups and come one PR each, so a breaking one can be held without blocking the rest.
     groups:
       npm-minor-patch:
         patterns:
@@ -36,11 +35,6 @@ updates:
         update-types:
           - minor
           - patch
-      npm-major:
-        patterns:
-          - "*"
-        update-types:
-          - major
       # Security updates (enabled in repo settings) as one PR instead of one per advisory.
       npm-security:
         applies-to: security-updates
