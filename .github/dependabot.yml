@@ -1,5 +1,5 @@
-# Dependabot version updates. Security alerts and security updates are repo settings
-# (Settings → Advanced Security), not configured here.
+# Dependabot version updates. Security alerts and security updates are switched on in repo settings
+# (Settings → Advanced Security); this file only groups their PRs.
 version: 2
 updates:
   # pnpm workspace: root pnpm-lock.yaml plus the catalog: in pnpm-workspace.yaml.
@@ -21,118 +21,25 @@ updates:
       exclude:
         - vitest
         - "@vitest/*"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 5
     versioning-strategy: increase
     commit-message:
       prefix: build(deps)
       prefix-development: build(deps-dev)
+    # Few, wide groups so a normal week is one PR with every minor/patch bump. Majors stay out of
+    # groups and come one PR each, so a breaking one can be held without blocking the rest.
     groups:
-      react:
+      npm-minor-patch:
         patterns:
-          - react
-          - react-dom
-          - "@types/react"
-          - "@types/react-dom"
-      vite-vitest:
-        patterns:
-          - vite
-          - "@vitejs/*"
-          - vitest
-          - "@vitest/*"
-      lint:
-        patterns:
-          - eslint
-          - "@eslint/*"
-          - "eslint-plugin-*"
-          - typescript-eslint
-          - globals
-          - steiger
-          - "@feature-sliced/*"
-          - knip
-      tailwind-ui:
-        patterns:
-          - tailwindcss
-          - "@tailwindcss/*"
-          - tailwind-merge
-          - tw-animate-css
-          - radix-ui
-          - shadcn
-          - class-variance-authority
-          - lucide-react
-      # Releases several times a week.
-      posthog:
-        patterns:
-          - posthog-js
-          - "@posthog/*"
-      # Catch-alls for everything else. The exclusions keep packages that have their own group
-      # out of these; without them Dependabot also bumped grouped packages here, duplicating PRs.
-      prod-minor-patch:
-        dependency-type: production
-        exclude-patterns:
-          - react
-          - react-dom
-          - "@types/react"
-          - "@types/react-dom"
-          - vite
-          - "@vitejs/*"
-          - vitest
-          - "@vitest/*"
-          - eslint
-          - "@eslint/*"
-          - "eslint-plugin-*"
-          - typescript-eslint
-          - globals
-          - steiger
-          - "@feature-sliced/*"
-          - knip
-          - tailwindcss
-          - "@tailwindcss/*"
-          - tailwind-merge
-          - tw-animate-css
-          - radix-ui
-          - shadcn
-          - class-variance-authority
-          - lucide-react
-          - posthog-js
-          - "@posthog/*"
+          - "*"
         update-types:
           - minor
           - patch
-      dev-minor-patch:
-        dependency-type: development
-        exclude-patterns:
-          - react
-          - react-dom
-          - "@types/react"
-          - "@types/react-dom"
-          - vite
-          - "@vitejs/*"
-          - vitest
-          - "@vitest/*"
-          - eslint
-          - "@eslint/*"
-          - "eslint-plugin-*"
-          - typescript-eslint
-          - globals
-          - steiger
-          - "@feature-sliced/*"
-          - knip
-          - tailwindcss
-          - "@tailwindcss/*"
-          - tailwind-merge
-          - tw-animate-css
-          - radix-ui
-          - shadcn
-          - class-variance-authority
-          - lucide-react
-          - posthog-js
-          - "@posthog/*"
-        update-types:
-          - minor
-          - patch
-        update-types:
-          - minor
-          - patch
+      # Security updates (enabled in repo settings) as one PR instead of one per advisory.
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
     ignore:
       # 6.30.0+ breaks catalog: resolution (see the vulnerabilities-scan skill); lift once fixed upstream.
       - dependency-name: knip
