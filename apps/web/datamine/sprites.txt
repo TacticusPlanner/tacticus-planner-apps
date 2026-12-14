@@ -1541,6 +1541,7 @@ fonts/Rank_17.webp
 fonts/Rank_18.webp
 fonts/Rank_19.webp
 fonts/Rank_2.webp
+fonts/Rank_20.webp
 fonts/Rank_3.webp
 fonts/Rank_4.webp
 fonts/Rank_5.webp

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next"
 import { rankIcon } from "@workspace/game-catalog"
+import { isPredictedRank } from "@workspace/game-domain"
 import type { Rank } from "@workspace/game-domain"
 import {
   Tooltip,
@@ -10,9 +11,11 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { EntityIcon } from "./entity-icon"
 import type { EntityIconSize } from "./game-icon-size"
+import { UnconfirmedChip } from "./unconfirmed-chip"
 
 /** Rank icon + localized label. With `showLabel={false}` the label is dropped; pass `tooltip` to
- * surface it on hover instead (mirrors `RarityIcon`). */
+ * surface it on hover instead (mirrors `RarityIcon`). A labelled predicted rank (Adamantine III) carries
+ * the "Unconfirmed" chip. */
 export function RankBadge({
   rank,
   className,
@@ -20,6 +23,7 @@ export function RankBadge({
   iconClassName,
   showLabel = true,
   tooltip = false,
+  showUnconfirmed = true,
 }: {
   rank: Rank
   className?: string
@@ -28,6 +32,8 @@ export function RankBadge({
   iconClassName?: string
   showLabel?: boolean
   tooltip?: boolean
+  /** False where a note beside the badge already explains the prediction. */
+  showUnconfirmed?: boolean
 }) {
   const { t } = useTranslation("progression")
   const label = t(`ranks.${rank}`, { defaultValue: rank })
@@ -44,6 +50,9 @@ export function RankBadge({
       />
       {showLabel ? (
         <span className="text-sm font-medium whitespace-nowrap">{label}</span>
+      ) : null}
+      {showLabel && showUnconfirmed && isPredictedRank(rank) ? (
+        <UnconfirmedChip reason="rank" />
       ) : null}
     </span>
   )

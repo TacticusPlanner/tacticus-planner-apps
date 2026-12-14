@@ -62,17 +62,16 @@ export function isAtMaxProgression(
   )
 }
 
-/** True once both ability tracks are at the highest ability level — an Ability goal has nowhere left
- * to target. A unit at its current rarity's cap is not maxed: a higher target is planned with an
- * auto-suggested Ascension, as V1 allowed goals past the rarity cap. */
+/** True once both ability tracks are at the highest ability level (`maxLevel`, a Machine of War's
+ * is `maxAbilityLevelFor("Mow")`) — an Ability goal has nowhere left to target. A unit at its current
+ * rarity's cap is not maxed: a higher target is planned with an auto-suggested Ascension, as V1 allowed
+ * goals past the rarity cap. */
 export function isAtMaxAbility(
   currentActiveAbility: number,
-  currentPassiveAbility: number
+  currentPassiveAbility: number,
+  maxLevel: number = maxAbilityLevel
 ): boolean {
-  return (
-    currentActiveAbility >= maxAbilityLevel &&
-    currentPassiveAbility >= maxAbilityLevel
-  )
+  return currentActiveAbility >= maxLevel && currentPassiveAbility >= maxLevel
 }
 
 export type GoalValidationIssue =

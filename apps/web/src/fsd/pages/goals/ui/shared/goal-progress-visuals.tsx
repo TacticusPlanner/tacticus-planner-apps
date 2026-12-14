@@ -17,12 +17,17 @@ import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
 import { abilityIcon } from "@workspace/game-catalog"
+import {
+  isPredictedAbilityLevel,
+  isPredictedRank,
+} from "@workspace/game-domain"
 
 import {
   CompactProgression,
   EntityIcon,
   HintTrigger,
   RankBadge,
+  UnconfirmedChip,
 } from "@/shared/ui"
 import type { EntityIconSize } from "@/shared/ui"
 
@@ -86,19 +91,25 @@ function AbilityIconTrigger({
   )
 }
 
-/** "30 → 35": a track's current level, an arrow and the emphasised target. */
+/** "30 → 35": a track's current level, an arrow and the emphasised target, with the "Unconfirmed" chip
+ *  on a predicted Machine of War level (61-65). */
 function AbilityLevels({
   current,
   target,
+  mow,
 }: {
   current: number
   target: number
+  mow: boolean
 }) {
   return (
     <span className="inline-flex items-center gap-1">
       <span className="text-muted-foreground tabular-nums">{current}</span>
       <ArrowRight aria-hidden="true" className="size-icon-sm" />
       <span className="font-semibold tabular-nums">{target}</span>
+      {isPredictedAbilityLevel(mow ? "Mow" : "Character", target) ? (
+        <UnconfirmedChip reason="abilityLevel" />
+      ) : null}
     </span>
   )
 }
@@ -167,7 +178,11 @@ function AbilityTargetPills({
                   {label}
                 </span>
               )}
-              <AbilityLevels current={track.current} target={track.target} />
+              <AbilityLevels
+                current={track.current}
+                mow={mow}
+                target={track.target}
+              />
             </span>
           )
         })}
@@ -200,7 +215,11 @@ function AbilityTargetPills({
               ) : null}
               {label}
             </span>
-            <AbilityLevels current={track.current} target={track.target} />
+            <AbilityLevels
+              current={track.current}
+              mow={mow}
+              target={track.target}
+            />
           </span>
         )
       })}
@@ -267,6 +286,9 @@ function GoalTargetPreviewDisplay({
             <span className="text-xs text-muted-foreground">
               ({preview.targetSlots}/6)
             </span>
+          ) : null}
+          {isPredictedRank(preview.target) ? (
+            <UnconfirmedChip reason="rank" />
           ) : null}
         </span>
       )
@@ -453,6 +475,9 @@ export function GoalTargetDisplay({
         <span className="text-xs text-muted-foreground">
           ({progress.targetSlots}/6)
         </span>
+      ) : null}
+      {isPredictedRank(progress.target) ? (
+        <UnconfirmedChip reason="rank" />
       ) : null}
     </span>
   ) : progress.kind === "Ascension" ? (

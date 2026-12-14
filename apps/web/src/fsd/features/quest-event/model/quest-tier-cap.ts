@@ -1,7 +1,7 @@
 import type { EquipmentStorageModel } from "@workspace/game-catalog"
 import {
   abilityCapByRarity,
-  maxRankForProgression,
+  maxReleasedRankForProgression,
   progressionOrder,
   progressionRarity,
   rarityRank,
@@ -33,7 +33,7 @@ export function questTierCap(
   return {
     rarity,
     progression,
-    rank: maxRankForProgression(progression),
+    rank: maxReleasedRankForProgression(progression),
     abilityLevel: abilityCapByRarity[rarity],
     itemLevel: levels.length > 0 ? Math.max(...levels) : null,
   }

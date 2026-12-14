@@ -1,6 +1,6 @@
 import {
   firstRank,
-  maxAbilityLevel,
+  maxAbilityLevelFor,
   minProgressionForAbilityLevel,
   minProgressionForRank,
   progressionIndex,
@@ -171,7 +171,10 @@ export function buildUnitPlan(
   const level =
     targets.ability === null
       ? null
-      : Math.min(Math.max(targets.ability, 1), maxAbilityLevel)
+      : Math.min(
+          Math.max(targets.ability, 1),
+          maxAbilityLevelFor(entityTypeOf(unit))
+        )
   const abilityConfig =
     level === null
       ? null

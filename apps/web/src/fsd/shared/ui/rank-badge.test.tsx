@@ -18,4 +18,22 @@ describe("RankBadge", () => {
     const tooltips = await screen.findAllByRole("tooltip")
     expect(tooltips.some((node) => node.textContent === "Bronze I")).toBe(true)
   })
+
+  it("marks the predicted Adamantine III as unconfirmed", () => {
+    render(<RankBadge rank="Adamantine3" />)
+    expect(screen.getByText("Adamantine III")).toBeInTheDocument()
+    expect(screen.getByTestId("unconfirmed-chip")).toHaveTextContent(
+      "Unconfirmed"
+    )
+  })
+
+  it("shows no chip on a released rank or an icon-only badge", () => {
+    render(
+      <>
+        <RankBadge rank="Adamantine2" />
+        <RankBadge rank="Adamantine3" showLabel={false} />
+      </>
+    )
+    expect(screen.queryByTestId("unconfirmed-chip")).not.toBeInTheDocument()
+  })
 })

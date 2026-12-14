@@ -29,5 +29,10 @@
     "Epic": "Épica",
     "Legendary": "Legendaria",
     "Mythic": "Mítica"
+  },
+  "unconfirmed": {
+    "label": "No confirmado",
+    "rank": "Adamantina III aún no está en el juego. Sus mejoras se estiman a partir de Adamantina I → II y pueden cambiar.",
+    "abilityLevel": "Los niveles de Máquina de guerra por encima de 60 aún no están en el juego. Sus costes son estimados y pueden cambiar."
   }
 }

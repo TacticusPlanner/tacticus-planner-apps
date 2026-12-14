@@ -1,6 +1,6 @@
 import {
   abilityCapForProgression,
-  maxRankForProgression,
+  maxReleasedRankForProgression,
   progressionAt,
   progressionIndex as progressionOrdinal,
   rankIndex,
@@ -38,7 +38,7 @@ export function resolveGuildRaidInvestmentThreshold(
   const step = required(steps[clampedIndex - 1], `stat step ${clampedIndex}`)
 
   const progression = progressionAt(step.progressionIndex)
-  const requiredRank = maxRankForProgression(progression)
+  const requiredRank = maxReleasedRankForProgression(progression)
 
   return {
     progression,

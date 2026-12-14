@@ -1,4 +1,10 @@
-import { Rank, rankAt, rankIndex, type Rank as RankType } from "./rank"
+import {
+  highestReleasedRank,
+  Rank,
+  rankAt,
+  rankIndex,
+  type Rank as RankType,
+} from "./rank"
 import type { Rarity } from "./rarity"
 
 // The 20-step (rarity, stars) ascension path a unit actually walks through — ported 1:1 from V1's
@@ -121,11 +127,20 @@ const maxRankByRarity: Record<Rarity, RankType> = {
   Rare: Rank.Silver1,
   Epic: Rank.Gold1,
   Legendary: Rank.Diamond3,
-  Mythic: Rank.Adamantine2,
+  Mythic: Rank.Adamantine3,
 }
 
 export function maxRankForProgression(value: Progression): RankType {
   return maxRankByRarity[progressionRarity(value)]
+}
+
+/** `maxRankForProgression` capped at `highestReleasedRank`: the rank cap of a real roster unit
+ *  today, for views of roster state rather than planning. */
+export function maxReleasedRankForProgression(value: Progression): RankType {
+  const cap = maxRankForProgression(value)
+  return rankIndex(cap) > rankIndex(highestReleasedRank)
+    ? highestReleasedRank
+    : cap
 }
 
 export function minProgressionForRank(rank: RankType): Progression {
@@ -157,6 +172,39 @@ export const maxAbilityLevel: number = abilityCapByRarity.Mythic
 /** The ability-level ceiling for a unit whose progression is at the given step's rarity tier. */
 export function abilityCapForProgression(value: Progression): number {
   return abilityCapByRarity[progressionRarity(value)]
+}
+
+/** The unit kinds an ability track belongs to, as goals name them. */
+export type AbilityUnitType = "Character" | "Mow"
+
+/** The highest level a Machine of War's ability can be planned to. The game's Mythic cap is 60; the
+ *  catalog predicts MoW levels 61-65 (their `mow-upgrade-costs` rungs are marked `predicted`), so
+ *  those levels are unconfirmed. Characters stay at `maxAbilityLevel`. */
+export const maxMowAbilityLevel = 65
+
+/** The highest level an ability of `unitType` can be planned to. */
+export function maxAbilityLevelFor(unitType: AbilityUnitType): number {
+  return unitType === "Mow" ? maxMowAbilityLevel : maxAbilityLevel
+}
+
+/** True for an ability level above the game's real cap: a MoW level the catalog predicts (61-65), which
+ *  the UI marks as unconfirmed. */
+export function isPredictedAbilityLevel(
+  unitType: AbilityUnitType,
+  level: number
+): boolean {
+  return unitType === "Mow" && level > maxAbilityLevel
+}
+
+/** `abilityCapForProgression` for a unit of `unitType`: a Mythic Machine of War reaches the predicted
+ *  `maxMowAbilityLevel`. */
+export function abilityCapForUnit(
+  unitType: AbilityUnitType,
+  value: Progression
+): number {
+  return unitType === "Mow" && progressionRarity(value) === "Mythic"
+    ? maxMowAbilityLevel
+    : abilityCapForProgression(value)
 }
 
 /**

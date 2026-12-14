@@ -52,7 +52,6 @@ describe("game-domain progression constants match progression-rules", () => {
 
   it("caps ranks per rarity at the game's max rank, within the planner's ladder", () => {
     for (const step of heroProgressionSteps) {
-      // The game already lists Adamantine3, which the planner's rank ladder stops short of.
       const gameMax = isRank(step.maxRank) ? step.maxRank : lastRank
       expect(maxRankForProgression(step.progression), step.progression).toBe(
         gameMax

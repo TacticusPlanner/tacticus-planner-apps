@@ -9,7 +9,7 @@ import {
   abilityCapByRarity,
   allianceRank,
   firstRank,
-  maxRankForProgression,
+  maxReleasedRankForProgression,
   minProgressionForAbilityLevel,
   minProgressionForRank,
   progressionIndex,
@@ -690,7 +690,7 @@ function tierRarity(row: CollectionRow, sort: CollectionTierSort): Rarity {
 }
 
 const rankCap = (rarity: Rarity): Rank =>
-  maxRankForProgression(startingProgression(rarity))
+  maxReleasedRankForProgression(startingProgression(rarity))
 
 function tierFor(sort: CollectionTierSort, rarity: Rarity): CollectionTier {
   const previous = rarityOrder[rarityOrder.indexOf(rarity) - 1]

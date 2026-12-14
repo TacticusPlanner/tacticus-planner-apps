@@ -1,8 +1,12 @@
 import { useTranslation } from "react-i18next"
-import { isProgression, rankAt } from "@workspace/game-domain"
+import {
+  isPredictedAbilityLevel,
+  isProgression,
+  rankAt,
+} from "@workspace/game-domain"
 
 import type { CombinedGoalSpec } from "@/entities/goal"
-import { CompactProgression, RankBadge } from "@/shared/ui"
+import { CompactProgression, RankBadge, UnconfirmedChip } from "@/shared/ui"
 
 /**
  * A goal's start → target in one line, from a creation spec or a stored goal's config: "Gold II →
@@ -41,38 +45,10 @@ export function GoalRangeSummary({
         </span>
       ) : null
     }
-    case "Ability": {
-      const ability = config.ability
-      if (!ability) return null
-      const isMow = entityType === "Mow"
-      const tracks = [
-        {
-          track: t(
-            isMow
-              ? "goals.create.ability.tracks.primary"
-              : "goals.create.ability.tracks.active"
-          ),
-          start: ability.activeStart,
-          end: ability.activeEnd,
-        },
-        {
-          track: t(
-            isMow
-              ? "goals.create.ability.tracks.secondary"
-              : "goals.create.ability.tracks.passive"
-          ),
-          start: ability.passiveStart,
-          end: ability.passiveEnd,
-        },
-      ].filter((entry) => entry.end > entry.start)
-      return (
-        <span>
-          {tracks
-            .map((entry) => t("goals.create.ability.trackRange", entry))
-            .join(" · ")}
-        </span>
-      )
-    }
+    case "Ability":
+      return config.ability ? (
+        <AbilityRangeSummary ability={config.ability} entityType={entityType} />
+      ) : null
     case "Upgrade":
       return config.upgrade ? (
         <span>
@@ -84,4 +60,48 @@ export function GoalRangeSummary({
     default:
       return null
   }
+}
+
+/** "Active 20 → 21 · Passive 18 → 19" for the tracks that move, with the "Unconfirmed" chip when a
+ * Machine of War track ends on a predicted level (61-65). */
+function AbilityRangeSummary({
+  ability,
+  entityType,
+}: {
+  ability: NonNullable<CombinedGoalSpec["config"]["ability"]>
+  entityType: "Character" | "Mow"
+}) {
+  const { t } = useTranslation()
+  const isMow = entityType === "Mow"
+  const tracks = [
+    {
+      track: t(
+        isMow
+          ? "goals.create.ability.tracks.primary"
+          : "goals.create.ability.tracks.active"
+      ),
+      start: ability.activeStart,
+      end: ability.activeEnd,
+    },
+    {
+      track: t(
+        isMow
+          ? "goals.create.ability.tracks.secondary"
+          : "goals.create.ability.tracks.passive"
+      ),
+      start: ability.passiveStart,
+      end: ability.passiveEnd,
+    },
+  ].filter((entry) => entry.end > entry.start)
+  const predicted = tracks.some((entry) =>
+    isPredictedAbilityLevel(entityType, entry.end)
+  )
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1">
+      {tracks
+        .map((entry) => t("goals.create.ability.trackRange", entry))
+        .join(" · ")}
+      {predicted ? <UnconfirmedChip reason="abilityLevel" /> : null}
+    </span>
+  )
 }

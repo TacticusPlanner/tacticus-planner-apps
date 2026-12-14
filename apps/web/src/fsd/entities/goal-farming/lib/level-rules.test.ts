@@ -42,7 +42,10 @@ describe("toLevelRules", () => {
       Diamond3: 50,
       Adamantine1: 55,
       Adamantine2: 60,
+      // No slot row: ranking up to it needs Adamantine2's last slot.
+      Adamantine3: 65,
     })
+    expect(rules?.slotLevels.Adamantine3).toEqual([])
   })
 
   it("is undefined until the dataset is served", () => {

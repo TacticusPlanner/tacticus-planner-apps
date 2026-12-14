@@ -33,5 +33,10 @@
     "Epic": "Epic",
     "Legendary": "Legendary",
     "Mythic": "Mythic"
+  },
+  "unconfirmed": {
+    "label": "Unconfirmed",
+    "rank": "Adamantine III isn't in the game yet. Its upgrades are predicted from Adamantine I → II and may change.",
+    "abilityLevel": "Machine of War levels above 60 aren't in the game yet. Their costs are predicted and may change."
   }
 }

@@ -289,6 +289,24 @@ describe("getGoalTargetIssue", () => {
     ).toBe("abilityNoAdvance")
   })
 
+  it("caps a character's Ability target at 60 and a Machine of War's at 65", () => {
+    const ability = {
+      activeStart: 58,
+      activeEnd: 60,
+      passiveStart: 58,
+      passiveEnd: 60,
+    }
+    const character = goal("Ability", { ability })
+    const mow = { ...character, entityType: "Mow" as const }
+    const draft = { kind: "Ability" as const, activeEnd: 63, passiveEnd: 60 }
+
+    expect(getGoalTargetIssue(character, draft)).toBe("abilityAboveMax")
+    expect(getGoalTargetIssue(mow, draft)).toBeNull()
+    expect(getGoalTargetIssue(mow, { ...draft, activeEnd: 66 })).toBe(
+      "abilityAboveMax"
+    )
+  })
+
   it("rejects an Ascension target at or below the start", () => {
     const detail = goal("Ascension", {
       progression: { start: "Rare:FourStars", end: "Rare:FiveStars" },
@@ -469,6 +487,11 @@ describe("target options above the start", () => {
     expect(options[0]).toBe(48)
     expect(options).not.toContain(47)
     expect(abilityLevelOptionsFor(48, 40)[0]).toBe(40)
+  })
+
+  it("runs to the given maximum level", () => {
+    expect(abilityLevelOptionsFor(58).at(-1)).toBe(60)
+    expect(abilityLevelOptionsFor(58, undefined, 65).at(-1)).toBe(65)
   })
 })
 

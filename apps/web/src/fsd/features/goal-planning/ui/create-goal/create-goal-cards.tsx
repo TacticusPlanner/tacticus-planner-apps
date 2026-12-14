@@ -1,6 +1,6 @@
 import type { ReactNode, RefObject } from "react"
 import { useTranslation } from "react-i18next"
-import { abilityCapForProgression } from "@workspace/game-domain"
+import { abilityCapForUnit, maxAbilityLevelFor } from "@workspace/game-domain"
 
 import type { GoalKind } from "@/entities/goal"
 import { RankSelect } from "@/shared/ui"
@@ -359,6 +359,7 @@ function CreateAbilityCard(args: CardArgs) {
   const { milestoneFields } = form
   const ends = ladderEnds(form)
   const isMow = form.entityType === "Mow"
+  const maxLevel = maxAbilityLevelFor(form.entityType)
   return (
     <AbilityGoalCard
       entityType={form.entityType}
@@ -372,11 +373,11 @@ function CreateAbilityCard(args: CardArgs) {
       milestones={
         <AbilityMilestoneFields
           activeStart={form.abilityActiveStart}
-          canAdd={canAddMilestone("Ability", ends)}
+          canAdd={canAddMilestone("Ability", ends, maxLevel)}
           entityType={form.entityType}
           invalidIndex={invalidMilestone(form, "Ability")}
           milestones={milestoneFields.milestones.ability}
-          onAdd={() => milestoneFields.addAbility(ends.ability)}
+          onAdd={() => milestoneFields.addAbility(ends.ability, maxLevel)}
           onChange={(index, value) =>
             milestoneFields.update("ability", index, value)
           }
@@ -394,7 +395,7 @@ function CreateAbilityCard(args: CardArgs) {
           form.setAbilityPassiveTarget(value.passive)
       }}
       preview={isMow ? resourcePreview(form, form.missingUpgrades) : undefined}
-      rarityCap={abilityCapForProgression(form.progressionStart)}
+      rarityCap={abilityCapForUnit(form.entityType, form.progressionStart)}
       sources={
         isMow ? (
           <FarmingStrategyField

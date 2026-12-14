@@ -14,14 +14,26 @@ import {
 } from "@workspace/ui/components/select"
 
 import {
+  isPredictedAbilityLevel,
+  maxAbilityLevelFor,
   progressionIndex,
   progressionOrder,
   rankIndex,
   rankOrder,
 } from "@workspace/game-domain"
-import type { Progression, Rank, Rarity } from "@workspace/game-domain"
+import type {
+  AbilityUnitType,
+  Progression,
+  Rank,
+  Rarity,
+} from "@workspace/game-domain"
 
-import { closestOverlayContent, ProgressionBadge, RankBadge } from "@/shared/ui"
+import {
+  closestOverlayContent,
+  ProgressionBadge,
+  RankBadge,
+  UnconfirmedChip,
+} from "@/shared/ui"
 import type { AbilityMilestone } from "../../model/goal-creation-form/goal-milestones"
 import { abilityLevelsByRarity } from "../../model/shared/goal-validation"
 import { abilityLevelOptionsFor } from "../../model/target-edit/goal-target-edit"
@@ -242,6 +254,7 @@ export function AbilityMilestoneFields({
       renderTarget={(ability, index) => (
         <div className="grid grid-cols-2 gap-3">
           <AbilityTargetSelect
+            unitType={entityType}
             currentLevel={activeStart}
             label={t(
               isMow
@@ -255,6 +268,7 @@ export function AbilityMilestoneFields({
             value={ability.activeEnd}
           />
           <AbilityTargetSelect
+            unitType={entityType}
             currentLevel={passiveStart}
             label={t(
               isMow
@@ -274,14 +288,21 @@ export function AbilityMilestoneFields({
 }
 
 /** One track's milestone levels (`abilityLevelOptionsFor`) grouped by the rarity tier whose cap first
- * permits each level, under a tier heading per block. */
+ * permits each level, under a tier heading per block. A Machine of War's predicted levels 61-65 join the
+ * Mythic block. */
 function abilityTargetGroups(
-  currentLevel: number
+  currentLevel: number,
+  maxLevel: number
 ): { rarity: Rarity; levels: number[] }[] {
-  const levels = abilityLevelOptionsFor(currentLevel)
+  const levels = abilityLevelOptionsFor(currentLevel, undefined, maxLevel)
   const groups: { rarity: Rarity; levels: number[] }[] = []
   let tierStart = 1
-  for (const { rarity, level: cap } of abilityLevelsByRarity) {
+  for (const [index, entry] of abilityLevelsByRarity.entries()) {
+    const { rarity } = entry
+    const cap =
+      index === abilityLevelsByRarity.length - 1
+        ? Math.max(entry.level, maxLevel)
+        : entry.level
     const inTier = levels.filter((level) => level >= tierStart && level <= cap)
     if (inTier.length > 0) groups.push({ rarity, levels: inTier })
     tierStart = cap + 1
@@ -291,12 +312,14 @@ function abilityTargetGroups(
 
 /** One ability milestone track's level dropdown, portalled into the sheet. */
 function AbilityTargetSelect({
+  unitType,
   label,
   testId,
   currentLevel,
   value,
   onValueChange,
 }: {
+  unitType: AbilityUnitType
   label: string
   testId: string
   currentLevel: number
@@ -322,20 +345,25 @@ function AbilityTargetSelect({
           <SelectValue />
         </SelectTrigger>
         <SelectContent container={container}>
-          {abilityTargetGroups(currentLevel).map(({ rarity, levels }) => (
-            <SelectGroup key={rarity}>
-              <SelectLabel>
-                {t(`rarities.${rarity}`, { defaultValue: rarity })}
-              </SelectLabel>
-              {levels.map((level) => (
-                <SelectItem key={level} value={String(level)}>
-                  {level === currentLevel
-                    ? tGoals("goals.create.ability.noChange", { level })
-                    : level}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          ))}
+          {abilityTargetGroups(currentLevel, maxAbilityLevelFor(unitType)).map(
+            ({ rarity, levels }) => (
+              <SelectGroup key={rarity}>
+                <SelectLabel>
+                  {t(`rarities.${rarity}`, { defaultValue: rarity })}
+                </SelectLabel>
+                {levels.map((level) => (
+                  <SelectItem key={level} value={String(level)}>
+                    {level === currentLevel
+                      ? tGoals("goals.create.ability.noChange", { level })
+                      : level}
+                    {isPredictedAbilityLevel(unitType, level) ? (
+                      <UnconfirmedChip reason="abilityLevel" />
+                    ) : null}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            )
+          )}
         </SelectContent>
       </Select>
     </div>

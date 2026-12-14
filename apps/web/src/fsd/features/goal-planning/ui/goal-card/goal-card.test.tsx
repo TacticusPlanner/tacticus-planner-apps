@@ -151,14 +151,16 @@ describe("AscensionGoalCard", () => {
 function Ability({
   start,
   progressionCap = 50,
+  entityType = "Character",
 }: {
   start: number
   progressionCap?: number
+  entityType?: "Character" | "Mow"
 }) {
   const [value, setValue] = useState({ active: start, passive: start })
   return (
     <AbilityGoalCard
-      entityType="Character"
+      entityType={entityType}
       issues={[]}
       mode="create"
       onChange={setValue}
@@ -204,6 +206,31 @@ describe("AbilityGoalCard", () => {
     expect(
       within(activeStepper()).queryByRole("button", { name: /^\+5/ })
     ).not.toBeInTheDocument()
+  })
+
+  it("lets a Machine of War step past 60 and marks those levels unconfirmed", async () => {
+    render(<Ability entityType="Mow" progressionCap={65} start={60} />)
+    const stepper = screen.getByTestId("create-goal-ability-active-target")
+
+    expect(within(stepper).queryByTestId("unconfirmed-chip")).toBeNull()
+    await userEvent.click(
+      within(stepper).getByRole("button", { name: /^Next/ })
+    )
+    expect(within(stepper).getByRole("spinbutton")).toHaveValue(61)
+    expect(within(stepper).getByTestId("unconfirmed-chip")).toBeInTheDocument()
+    await userEvent.click(
+      within(stepper).getByRole("button", { name: /^Rarity cap/ })
+    )
+    expect(within(stepper).getByRole("spinbutton")).toHaveValue(65)
+  })
+
+  it("stops a character at 60", () => {
+    render(<Ability progressionCap={60} start={60} />)
+    expect(
+      within(activeStepper()).getByRole("button", {
+        name: "Raise Active ability, target level",
+      })
+    ).toBeDisabled()
   })
 
   it("hides the rarity cap at the cap, where Next goes past it", async () => {

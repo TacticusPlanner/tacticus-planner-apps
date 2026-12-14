@@ -23,7 +23,8 @@ describe("additionalTargetOptions", () => {
   })
 
   it("offers only None at the current maximum rank", () => {
-    expect(additionalTargetOptions("Adamantine2")).toEqual(["None"])
+    expect(additionalTargetOptions("Adamantine3")).toEqual(["None"])
+    expect(additionalTargetOptions("Adamantine2")).toHaveLength(6)
   })
 })
 
