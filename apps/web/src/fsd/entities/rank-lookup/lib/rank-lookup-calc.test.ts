@@ -3,6 +3,7 @@ import { unitIdSchema, upgradeIdSchema } from "@workspace/game-domain"
 
 import {
   aggregateBaseUpgrades,
+  aggregateCraftedUpgrades,
   aggregateOwnedBaseUpgrades,
   appliedUpgradeIds,
   groupUpgradesByRank,
@@ -232,6 +233,19 @@ describe("aggregateBaseUpgrades", () => {
     )
     const byId = Object.fromEntries(result.map((r) => [r.id, r.count]))
     expect(byId).toEqual({ base1: 1, base2: 6 })
+  })
+
+  it("counts each crafted slot upgrade once per slot, leaving out base ones and recipe parts", () => {
+    // craft2 sits inside craft1's recipe but is only counted where it fills a slot itself.
+    expect(
+      aggregateCraftedUpgrades(
+        upgradeIds(["craft1", "base1", "craft1", "craft2", "mystery"]),
+        upgrades
+      )
+    ).toEqual([
+      { id: "craft1", count: 2 },
+      { id: "craft2", count: 1 },
+    ])
   })
 })
 

@@ -14,6 +14,7 @@ import type { PlayerDataChunkDto } from "@workspace/player-data"
 
 import {
   aggregateBaseUpgrades,
+  aggregateCraftedUpgrades,
   aggregateOwnedBaseUpgrades,
   appliedUpgradeIds,
   groupUpgradesByRank,
@@ -33,10 +34,12 @@ import type { Battle } from "@/shared/lib"
 import { computeCampaignInsights } from "@/entities/campaign-insight"
 import { characterStatsAt } from "@/shared/unit-power"
 import type { UnitPowerContext } from "@/shared/unit-power"
+import { craftEnergy } from "@/widgets/upgrade-material"
 
 import type { LookupSelection } from "./use-lookup-selection"
 import type {
   BaseUpgradeViewModel,
+  CraftedUpgradeViewModel,
   RankGroupViewModel,
   RecipeViewModel,
   UpgradeViewModel,
@@ -47,7 +50,8 @@ type PlayerCharacter = PlayerDataChunkDto<"characters">[number]
 
 /**
  * Everything Character Lookup's results derive from the current character + rank/progression
- * selection: the per-rank upgrade groups, the aggregated base-upgrade totals (net of what's already
+ * selection: the per-rank upgrade groups, the crafted upgrades with the energy their parts take,
+ * the aggregated base-upgrade totals (net of what's already
  * owned, when that toggle is on), the campaign farming insights, and the unit's stat profile. Split
  * out of the page component since it's a large, self-contained slice of business logic — the page
  * itself only owns catalog reads, player-data reads, and the URL-synced selection.
@@ -170,24 +174,46 @@ export function useCharacterLookupCalc({
     playerCharacter,
   ])
 
+  // The range's slot upgrades, shared by the crafted list and the base-upgrade totals.
+  const rangeUpgradeIds = useMemo(
+    () =>
+      characterForCalc
+        ? rankUpUpgradeIds(
+            characterForCalc,
+            applied.rankStart,
+            applied.rankEnd,
+            applied.pointFive
+          )
+        : [],
+    [characterForCalc, applied.rankStart, applied.rankEnd, applied.pointFive]
+  )
+
   // Shared by baseUpgrades and campaignInsights below so the upgrade-id → count aggregation only
   // runs once per rank/point-five change.
-  const needs = useMemo(() => {
-    if (!characterForCalc) return []
-    const upgradeIds = rankUpUpgradeIds(
+  const needs = useMemo(
+    () => aggregateBaseUpgrades(rangeUpgradeIds, upgradesById),
+    [rangeUpgradeIds, upgradesById]
+  )
+
+  // Upgrades already applied to the character from the range's start on — empty unless the toggle
+  // is on and there's synced player data.
+  const appliedIds = useMemo(
+    () =>
+      effectiveIncludeOwned && characterForCalc && playerCharacter
+        ? appliedUpgradeIds(
+            characterForCalc,
+            playerCharacter.rank,
+            playerCharacter.appliedUpgradeSlots,
+            applied.rankStart
+          )
+        : [],
+    [
+      effectiveIncludeOwned,
       characterForCalc,
+      playerCharacter,
       applied.rankStart,
-      applied.rankEnd,
-      applied.pointFive
-    )
-    return aggregateBaseUpgrades(upgradeIds, upgradesById)
-  }, [
-    characterForCalc,
-    applied.rankStart,
-    applied.rankEnd,
-    applied.pointFive,
-    upgradesById,
-  ])
+    ]
+  )
 
   // Base-upgrade-id → owned amount (applied to the character + inventory, both base and crafted
   // expanded through their recipe) — empty unless the toggle is on and there's synced player data to
@@ -196,12 +222,6 @@ export function useCharacterLookupCalc({
     if (!effectiveIncludeOwned || !characterForCalc || !playerCharacter) {
       return new Map<string, number>()
     }
-    const appliedIds = appliedUpgradeIds(
-      characterForCalc,
-      playerCharacter.rank,
-      playerCharacter.appliedUpgradeSlots,
-      applied.rankStart
-    )
     const owned = aggregateOwnedBaseUpgrades(
       appliedIds,
       (inventoryUpgrades ?? []).map((entry) => ({
@@ -215,9 +235,68 @@ export function useCharacterLookupCalc({
     effectiveIncludeOwned,
     characterForCalc,
     playerCharacter,
-    applied.rankStart,
+    appliedIds,
     inventoryUpgrades,
     upgradesById,
+  ])
+
+  // The crafted upgrades the range's slots take, highest rarity first, with what is owned of each
+  // (applied to its slots or crafted in the inventory, when the toggle is on) and the energy to farm
+  // the parts of the ones still missing.
+  const craftedUpgrades = useMemo<CraftedUpgradeViewModel[]>(() => {
+    const energyOf = (battleId: BattleId) =>
+      battlesById.get(battleId)?.energyCost
+    const inventory = new Map(
+      effectiveIncludeOwned
+        ? (inventoryUpgrades ?? []).map((entry) => [
+            entry.upgradeId,
+            entry.amount,
+          ])
+        : []
+    )
+    return aggregateCraftedUpgrades(rangeUpgradeIds, upgradesById)
+      .map((need) => {
+        const up = upgradesById.get(need.id)
+        const owned =
+          appliedIds.filter((id) => id === need.id).length +
+          (inventory.get(need.id) ?? 0)
+        const missing = Math.max(0, need.count - owned)
+        const { energy, unfarmable } = craftEnergy(
+          need.id,
+          1,
+          upgradesById,
+          energyOf
+        )
+        const energyEach = energy === 0 && unfarmable.length > 0 ? null : energy
+        return {
+          id: need.id,
+          count: need.count,
+          owned,
+          missing,
+          label: t(`upgrades:${need.id}`, {
+            defaultValue: up?.label ?? need.id,
+          }),
+          rarity: up?.rarity ?? "Common",
+          href: `/library/upgrades?${new URLSearchParams({ material: need.id }).toString()}`,
+          energyEach,
+          energyTotal: energyEach === null ? null : energyEach * missing,
+          energyPartial: unfarmable.length > 0,
+        }
+      })
+      .toSorted((a, b) =>
+        firstDifference(
+          rarityRank(b.rarity) - rarityRank(a.rarity),
+          b.missing - a.missing
+        )
+      )
+  }, [
+    rangeUpgradeIds,
+    upgradesById,
+    battlesById,
+    appliedIds,
+    effectiveIncludeOwned,
+    inventoryUpgrades,
+    t,
   ])
 
   // `needs` with owned amounts deducted (floored at 0) — feeds campaign insights so farming
@@ -410,5 +489,12 @@ export function useCharacterLookupCalc({
     t,
   ])
 
-  return { groups, baseUpgrades, campaignInsights, eventInsights, profile }
+  return {
+    groups,
+    craftedUpgrades,
+    baseUpgrades,
+    campaignInsights,
+    eventInsights,
+    profile,
+  }
 }

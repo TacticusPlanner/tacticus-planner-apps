@@ -9,6 +9,7 @@ import { CharacterLookupControls } from "../character-lookup-controls"
 import { CharacterLookupResults } from "../character-lookup-results"
 import type {
   BaseUpgradeViewModel,
+  CraftedUpgradeViewModel,
   RankGroupViewModel,
 } from "../../../model/character/character-lookup-results.view-model"
 import { UnitProfile } from "../unit-profile"
@@ -25,6 +26,7 @@ interface CharacterLookupMobilePageProps {
   includeOwnedDisabled: boolean
   loading: boolean
   profile: UnitProfileViewModel | undefined
+  craftedUpgrades: CraftedUpgradeViewModel[]
   baseUpgrades: BaseUpgradeViewModel[]
   groups: RankGroupViewModel[]
   campaignInsights: CampaignInsight[]
@@ -48,6 +50,7 @@ export function CharacterLookupMobilePage({
   includeOwned,
   includeOwnedDisabled,
   profile,
+  craftedUpgrades,
   baseUpgrades,
   groups,
   campaignInsights,
@@ -112,6 +115,7 @@ export function CharacterLookupMobilePage({
       >
         {profile ? <UnitProfile profile={profile} /> : null}
         <CharacterLookupResults
+          craftedUpgrades={craftedUpgrades}
           baseUpgrades={baseUpgrades}
           groups={groups}
           campaignInsights={campaignInsights}

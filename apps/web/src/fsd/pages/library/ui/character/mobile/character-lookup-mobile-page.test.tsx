@@ -31,6 +31,7 @@ function baseProps() {
     includeOwnedDisabled: false,
     loading: false,
     profile: undefined,
+    craftedUpgrades: [],
     baseUpgrades: [],
     groups: [],
     campaignInsights: [],

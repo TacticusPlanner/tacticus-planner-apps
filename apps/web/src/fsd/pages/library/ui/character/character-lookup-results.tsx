@@ -17,14 +17,17 @@ import {
   BaseUpgradesCards,
   BaseUpgradesTable,
 } from "./character-lookup-base-upgrades"
+import { CraftedUpgradesSection } from "./character-lookup-crafted-upgrades"
 import { CampaignInsightList, TopRarityChip } from "./character-lookup-insights"
 import { RankGroupBody, RankGroupHeader } from "./character-lookup-rank-groups"
 import type {
   BaseUpgradeViewModel,
+  CraftedUpgradeViewModel,
   RankGroupViewModel,
 } from "../../model/character/character-lookup-results.view-model"
 
 export function CharacterLookupResults({
+  craftedUpgrades,
   baseUpgrades,
   groups,
   campaignInsights,
@@ -32,6 +35,7 @@ export function CharacterLookupResults({
   isMobile,
   showOwned,
 }: {
+  craftedUpgrades: CraftedUpgradeViewModel[]
   baseUpgrades: BaseUpgradeViewModel[]
   groups: RankGroupViewModel[]
   campaignInsights: CampaignInsight[]
@@ -149,6 +153,12 @@ export function CharacterLookupResults({
           </div>
         )}
       </section>
+
+      <CraftedUpgradesSection
+        craftedUpgrades={craftedUpgrades}
+        isMobile={isMobile}
+        showOwned={showOwned}
+      />
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">

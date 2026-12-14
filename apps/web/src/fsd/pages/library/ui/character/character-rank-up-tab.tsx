@@ -137,19 +137,25 @@ export function CharacterRankUpTab({
     ? mapCharacterStorageToDomain(character)
     : undefined
 
-  const { groups, baseUpgrades, campaignInsights, eventInsights, profile } =
-    useCharacterLookupCalc({
-      character,
-      characterForCalc,
-      applied,
-      upgradesById,
-      battlesById,
-      releaseTypeByGroupId,
-      effectiveIncludeOwned,
-      playerCharacter,
-      inventoryUpgrades,
-      powerContext,
-    })
+  const {
+    groups,
+    craftedUpgrades,
+    baseUpgrades,
+    campaignInsights,
+    eventInsights,
+    profile,
+  } = useCharacterLookupCalc({
+    character,
+    characterForCalc,
+    applied,
+    upgradesById,
+    battlesById,
+    releaseTypeByGroupId,
+    effectiveIncludeOwned,
+    playerCharacter,
+    inventoryUpgrades,
+    powerContext,
+  })
 
   const sharedProps = {
     rankStart: draft.rankStart,
@@ -162,6 +168,7 @@ export function CharacterRankUpTab({
     includeOwnedDisabled: !isAuthenticated,
     loading,
     profile,
+    craftedUpgrades,
     baseUpgrades,
     groups,
     campaignInsights,
