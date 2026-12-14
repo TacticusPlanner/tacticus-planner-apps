@@ -229,7 +229,8 @@
   },
   "unitChip": {
     "abilities": "Active {{active}} · Passive {{passive}}",
-    "notOwned": "Not owned"
+    "notOwned": "Not owned",
+    "openInLibrary": "Open in Library"
   },
   "eventBoard": {
     "title": "Teams",
