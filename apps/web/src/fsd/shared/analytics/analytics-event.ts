@@ -688,6 +688,31 @@ type LocalReadFailedEvent = {
   routeGroup: string
 }
 
+/** A control was tapped 3 or more times within a second (see `rage-tap.ts`): the sign that it did
+ *  nothing the player could see. Named by its test id with ids replaced, never by page text. */
+type RageTapEvent = {
+  type: "rage_tap"
+  control: string | null
+  controlKind: string
+  isDisabled: boolean
+  xBand: number
+  yBand: number
+  routePattern: string | null
+  routeGroup: string
+}
+
+/** An API call failed and left a query with nothing to show, or a mutation in its error state (see
+ *  `shared/api/api-error-watch.ts`). The API route template, never the URL. */
+type ApiErrorShownEvent = {
+  type: "api_error_shown"
+  apiRoute: string
+  status: number
+  issueCode: string | null
+  kind: "query" | "mutation"
+  routePattern: string | null
+  routeGroup: string
+}
+
 /** The user reset the planner's data on this device (Reset local data): how the delete went
  *  (`deleted`, `blocked` by another tab, or `stuck`) and how many local reads were failing then. */
 type LocalDataResetEvent = {
@@ -826,3 +851,5 @@ export type AnalyticsEvent =
   | ClientErrorEvent
   | LocalReadFailedEvent
   | LocalDataResetEvent
+  | RageTapEvent
+  | ApiErrorShownEvent

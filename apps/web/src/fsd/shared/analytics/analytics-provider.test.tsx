@@ -932,6 +932,48 @@ describe("useAnalyticsActions", () => {
     })
   })
 
+  it("captures the friction events with only the declared properties", async () => {
+    const { result } = await renderReady()
+
+    result.current.captureEvent({
+      type: "rage_tap",
+      control: "sync-button",
+      controlKind: "button",
+      isDisabled: true,
+      xBand: 4,
+      yBand: 9,
+      routePattern: "/home",
+      routeGroup: "home",
+    })
+    result.current.captureEvent({
+      type: "api_error_shown",
+      apiRoute: "/goals/{goalId}",
+      status: 409,
+      issueCode: "goalRevisionStale",
+      kind: "mutation",
+      routePattern: "/plan/goals",
+      routeGroup: "plan",
+    })
+
+    expect(sdk.client.capture).toHaveBeenCalledWith("rage_tap", {
+      control: "sync-button",
+      control_kind: "button",
+      is_disabled: true,
+      x_band: 4,
+      y_band: 9,
+      route_pattern: "/home",
+      route_group: "home",
+    })
+    expect(sdk.client.capture).toHaveBeenCalledWith("api_error_shown", {
+      api_route: "/goals/{goalId}",
+      status: 409,
+      issue_code: "goalRevisionStale",
+      kind: "mutation",
+      route_pattern: "/plan/goals",
+      route_group: "plan",
+    })
+  })
+
   it("captures the phone Home's taps and carousel swipes with only the declared properties", async () => {
     const { result } = await renderReady()
 

@@ -99,7 +99,8 @@ export function AbilityLevelStepper({
           </span>
         ) : null}
       </div>
-      <div className="flex items-center gap-1.5">
+      {/* Repeated +/- taps are how a stepper is used (rage_tap skips them). */}
+      <div className="flex items-center gap-1.5" data-rapid-taps="">
         <Button
           aria-label={t("goals.card.ability.decrease", { track: label })}
           className="max-md:size-11"

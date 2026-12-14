@@ -125,7 +125,9 @@ describe("API client problem bodies", () => {
       new Response("<html>Bad gateway</html>", { status: 502 })
     )
 
-    await expect(getGoals()).rejects.toEqual(new ApiError(403, "Forbidden"))
+    await expect(getGoals()).rejects.toEqual(
+      new ApiError(403, "Forbidden", { route: "/api/v1/goals" })
+    )
     const failure = getGoals()
     await expect(failure).rejects.toMatchObject({
       status: 502,
@@ -247,6 +249,8 @@ describe("typed API client", () => {
       issueCode: "goalRevisionStale",
       current,
       errors,
+      // The route template, never the concrete URL with the goal id.
+      route: "/api/v1/goals/{goalId}",
     })
   })
 

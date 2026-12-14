@@ -663,6 +663,27 @@ export function useAnalyticsActions() {
             { send_instantly: true }
           )
           break
+        case "rage_tap":
+          client.capture(event.type, {
+            control: event.control,
+            control_kind: event.controlKind,
+            is_disabled: event.isDisabled,
+            x_band: event.xBand,
+            y_band: event.yBand,
+            route_pattern: event.routePattern,
+            route_group: event.routeGroup,
+          })
+          break
+        case "api_error_shown":
+          client.capture(event.type, {
+            api_route: event.apiRoute,
+            status: event.status,
+            issue_code: event.issueCode,
+            kind: event.kind,
+            route_pattern: event.routePattern,
+            route_group: event.routeGroup,
+          })
+          break
         case "client_error": {
           // Rebuilt from the already-sanitised text, so Error Tracking parses the stack into frames
           // (resolved through the uploaded source maps) without seeing the original query strings.

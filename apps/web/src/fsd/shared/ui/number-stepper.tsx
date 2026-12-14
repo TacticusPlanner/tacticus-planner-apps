@@ -72,6 +72,8 @@ export function NumberStepper({
   return (
     <div
       className={cn("flex items-center gap-1.5", className)}
+      // Repeated +/- taps are how a stepper is used, not frustration (rage_tap skips them).
+      data-rapid-taps=""
       data-testid={testId}
     >
       <Button

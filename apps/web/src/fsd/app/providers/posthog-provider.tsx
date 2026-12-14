@@ -7,11 +7,15 @@ import type { Params } from "react-router"
 import { useIsAuthenticated } from "@azure/msal-react"
 
 import { useCurrentUser } from "@/entities/account"
+import { setApiErrorReporter } from "@/shared/api"
+import type { ShownApiError } from "@/shared/api"
 import {
   AnalyticsProvider,
   reportsPageView,
   useAnalyticsActions,
+  watchRageTaps,
 } from "@/shared/analytics"
+import type { RageTap } from "@/shared/analytics"
 import { takeAuthJournal } from "@/shared/auth"
 import { setErrorReporter } from "@/shared/lib"
 import { setLocalDataReporter } from "@/shared/local-data"
@@ -147,6 +151,35 @@ function PostHogIdentity({
     leafMatch && reportsPageView(leafMatch.handle)
       ? toRoutePattern(leafMatch.pathname, leafMatch.params)
       : undefined
+
+  // Friction signals (spec: product-analytics), only while identified and loaded: rage taps on the
+  // whole document and API failures a page can show. Each is tagged with the page it happened on,
+  // read when it fires.
+  const reportRageTap = useEffectEvent((tap: RageTap) => {
+    captureEvent({
+      type: "rage_tap",
+      ...tap,
+      routePattern: routePattern ?? null,
+      routeGroup: routeGroup ?? "unknown",
+    })
+  })
+  const reportApiError = useEffectEvent((error: ShownApiError) => {
+    captureEvent({
+      type: "api_error_shown",
+      ...error,
+      routePattern: routePattern ?? null,
+      routeGroup: routeGroup ?? "unknown",
+    })
+  })
+  useEffect(() => {
+    if (!isIdentified || !isReady) return
+    const stopRageTaps = watchRageTaps((tap) => reportRageTap(tap))
+    setApiErrorReporter((error) => reportApiError(error))
+    return () => {
+      stopRageTaps()
+      setApiErrorReporter(null)
+    }
+  }, [isIdentified, isReady])
 
   // Fires on an actual route-pattern change (specs/product-analytics/spec.md's "Navigation is
   // reported as declared page-view events") and once when the SDK becomes ready after
