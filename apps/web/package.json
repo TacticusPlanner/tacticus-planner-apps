@@ -107,7 +107,7 @@
     "steiger": "^0.10.0",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:",
-    "vite": "^8.4.0",
+    "vite": "^8.4.2",
     "vitest": "catalog:"
   }
 }
