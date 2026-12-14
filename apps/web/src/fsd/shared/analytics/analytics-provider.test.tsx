@@ -1021,14 +1021,16 @@ describe("AnalyticsProvider SDK loading", () => {
         // its own /flags and remote-config requests. These two keep the browser silent.
         advanced_disable_flags: true,
         disable_external_dependency_loading: true,
-        capture_pageleave: true,
+        // $pageleave only fires on tab close; $prev_pageview_duration covers time on page.
+        capture_pageleave: false,
         // Web vitals are enabled client-side (remote config is off), with attribution, and their
         // extension is bundled.
         capture_performance: {
           web_vitals: true,
           web_vitals_attribution: ["CLS", "INP", "LCP"],
         },
-        before_send: expect.any(Function),
+        // Per-user sampling of high-volume streams, then URL redaction.
+        before_send: [expect.any(Function), expect.any(Function)],
       })
     )
     expect(sdk.client.identify).toHaveBeenCalledWith("analytics-id")
