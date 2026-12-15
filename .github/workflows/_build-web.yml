@@ -251,16 +251,18 @@ jobs:
       - name: Bundle budget
         run: pnpm --filter web bundle:budget
 
-      # Signed-out smoke tests on the built app (apps/web/e2e/*.smoke.spec.ts): a phone scroll
-      # through long pages, which caught nothing else before the v2.11.0 back-to-top render loop
-      # reached production. Before the crawl files, so it serves the same dist a deploy would.
+      # Signed-out smoke tests on the built app (apps/web/e2e/*.smoke.spec.ts): a slow phone scroll
+      # through long pages, added after the v2.11.0 back-to-top render loop reached production.
+      # Before the crawl files, so it serves the same dist a deploy would.
       - name: Install Playwright Chromium
         if: ${{ inputs.run-validation }}
-        run: pnpm --filter web exec playwright install --with-deps chromium
+        working-directory: apps/web
+        run: pnpm exec playwright install --with-deps chromium
 
       - name: Smoke tests
         if: ${{ inputs.run-validation }}
-        run: pnpm --filter web e2e:smoke
+        working-directory: apps/web
+        run: pnpm e2e:smoke
 
       - name: Upload smoke test results
         if: ${{ failure() && inputs.run-validation }}
