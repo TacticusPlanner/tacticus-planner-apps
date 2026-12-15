@@ -33,13 +33,13 @@ export interface TokenMissionStep {
 }
 
 /** A damage mission's waves part (`MissionNeeds.waves`). */
-export interface WavesCount {
+interface WavesCount {
   total: number
   needed: number
 }
 
 /** A token's step on a damage mission's waves part. */
-export interface WavesStep extends WavesCount {
+interface WavesStep extends WavesCount {
   /** What the token adds to it. */
   gained: number
 }
