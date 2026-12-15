@@ -844,17 +844,13 @@
       "priceModes": {
         "list": "List",
         "forYou": "For you"
-      },
-      "priceHints": {
-        "list": "The same prices for everyone",
-        "forYou": "Priced from your goals, your campaign nodes and your Daily energy setting"
       }
     },
     "howToRead": {
       "summary": "How offers are valued",
       "rate": "Each reward is priced in Blackstone, then the total is turned into dollars at {{rate}} Blackstone per dollar, the rate of the $19.99 Blackstone pack. \"×\" is that worth over the offer's price.",
       "prices": "Prices come from the game's own Blackstone shops where it sells the item, from a similar item where it doesn't, and from the average contents of a chest or roll. Rewards with no fair price (event points, mode tokens) are left out of the value.",
-      "forYou": "Signed in, switch Prices to For you to value offers for you: shards your goals need at your cheapest price for them (energy on a campaign node you can raid, or the 35 Blackstone shop price), shards no goal needs at what the Rogue Trader pays (8.75 Blackstone), and energy at the price of the last refill your Daily energy setting buys. Days are that value in days of your daily energy."
+      "forYou": "Switch Prices to For you to value offers for you: shards your goals need at your cheapest price for them (energy on a campaign node you can raid, or the list price), shards no goal needs at what the Rogue Trader pays ({{surplus}} Blackstone), and energy at the price of the last refill your Daily energy setting buys. Days are that value in days of your daily energy."
     },
     "row": {
       "multiple": "{{multiple}}×",

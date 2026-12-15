@@ -844,17 +844,13 @@
       "priceModes": {
         "list": "Liste",
         "forYou": "Für dich"
-      },
-      "priceHints": {
-        "list": "Dieselben Preise für alle",
-        "forYou": "Bewertet nach deinen Zielen, deinen Kampagnenknoten und deiner Einstellung für tägliche Energie"
       }
     },
     "howToRead": {
       "summary": "So werden Angebote bewertet",
       "rate": "Jede Belohnung wird in Blackstone bewertet, dann wird die Summe zu {{rate}} Blackstone pro Dollar umgerechnet, dem Kurs des Blackstone-Pakets für 19,99 $. „ד ist dieser Wert geteilt durch den Preis des Angebots.",
       "prices": "Die Preise stammen aus den Blackstone-Shops des Spiels, wo es den Gegenstand verkauft, sonst von einem ähnlichen Gegenstand und vom durchschnittlichen Inhalt einer Truhe oder Ziehung. Belohnungen ohne fairen Preis (Eventpunkte, Modus-Marken) zählen nicht zum Wert.",
-      "forYou": "Angemeldet kannst du Preise auf „Für dich“ stellen, um Angebote für dich zu bewerten: Splitter, die deine Ziele brauchen, zu deinem günstigsten Preis (Energie auf einem Kampagnenknoten, den du abräumen kannst, oder 35 Blackstone im Shop), Splitter, die kein Ziel braucht, zu dem, was der Rogue Trader zahlt (8,75 Blackstone), und Energie zum Preis der letzten Auffüllung, die deine Einstellung für tägliche Energie kauft. Tage sind dieser Wert in Tagen deiner täglichen Energie."
+      "forYou": "Stell Preise auf „Für dich“, um Angebote für dich zu bewerten: Splitter, die deine Ziele brauchen, zu deinem günstigsten Preis (Energie auf einem Kampagnenknoten, den du abräumen kannst, oder der Listenpreis), Splitter, die kein Ziel braucht, zu dem, was der Rogue Trader zahlt ({{surplus}} Blackstone), und Energie zum Preis der letzten Auffüllung, die deine Einstellung für tägliche Energie kauft. Tage sind dieser Wert in Tagen deiner täglichen Energie."
     },
     "row": {
       "multiple": "{{multiple}}×",

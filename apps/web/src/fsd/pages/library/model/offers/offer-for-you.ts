@@ -136,7 +136,17 @@ export function forYouOffer(
   offer: Pick<LibraryOffer, "rewards">,
   context: ForYouContext
 ): ForYouOffer {
-  const rewards = offer.rewards.map((reward) => forYouReward(reward, context))
+  // Two lines can pay the same hero's shards (a battle pass's premium and extra premium tracks):
+  // a goal's need is used up once, line by line, and the rest of the shards are surplus.
+  const remaining = new Map(context.shardNeeds)
+  const rewards = offer.rewards.map((reward) => {
+    const item = forYouReward(reward, { ...context, shardNeeds: remaining })
+    const unitId = SHARDS.exec(reward.type)?.[1]
+    if (unitId !== undefined && item.needed !== undefined && item.needed > 0) {
+      remaining.set(unitId, (remaining.get(unitId) ?? 0) - item.needed)
+    }
+    return item
+  })
   const valueBs = rewards.reduce((sum, item) => sum + (item.valueBs ?? 0), 0)
   const daily = context.dailyEnergy * context.energyBs
   return { rewards, valueBs, days: daily > 0 ? valueBs / daily : null }

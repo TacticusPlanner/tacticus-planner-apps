@@ -122,4 +122,23 @@ describe("forYouOffer", () => {
     expect(offer.valueBs).toBe(538)
     expect(offer.days).toBe(2)
   })
+
+  it("uses a goal's need once across lines paying the same hero's shards", () => {
+    // A battle pass's premium and extra premium tracks both pay Space Wolf Priest shards.
+    const offer = forYouOffer(
+      {
+        rewards: [
+          reward("shards_spaceWolfPriest", 50, 35),
+          reward("shards_spaceWolfPriest", 50, 35),
+        ],
+      },
+      context({ shardNeeds: new Map([["spaceWolfPriest", 60]]) })
+    )
+    expect(offer.rewards[0]).toMatchObject({ basis: "goal", needed: 50 })
+    expect(offer.rewards[1]).toMatchObject({
+      basis: "goalAndSurplus",
+      needed: 10,
+    })
+    expect(offer.valueBs).toBe(60 * 35 + 40 * 8.75)
+  })
 })

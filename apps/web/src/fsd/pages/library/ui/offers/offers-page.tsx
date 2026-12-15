@@ -41,7 +41,7 @@ import type {
   LibraryOffer,
   LibraryOffersQuery,
 } from "../../model/offers/library-offers"
-import { forYouOffer } from "../../model/offers/offer-for-you"
+import { SURPLUS_SHARD_BS, forYouOffer } from "../../model/offers/offer-for-you"
 import type { ForYouOffer } from "../../model/offers/offer-for-you"
 import { useLibraryOffers } from "../../model/offers/use-library-offers"
 import { useOffersForYou } from "../../model/offers/use-offers-for-you"
@@ -65,6 +65,7 @@ export function OffersPage() {
   const { t } = useTranslation("library")
   useTourPageSteps(useLibraryOffersTutorial())
   const isAuthenticated = useIsAuthenticated()
+  const decimal = useNumberFormat({ maximumFractionDigits: 2 })
   const { read, categories, categoryLabel, nameOf, searchText, format } =
     useLibraryOffers()
   const { query, update } = useUrlQuery(
@@ -137,7 +138,6 @@ export function OffersPage() {
                 options={LIBRARY_OFFER_PRICES.map((prices) => ({
                   value: prices,
                   label: t(`offers.toolbar.priceModes.${prices}`),
-                  hint: t(`offers.toolbar.priceHints.${prices}`),
                 }))}
                 testId="library-offers-prices"
                 value={query.prices}
@@ -153,7 +153,13 @@ export function OffersPage() {
       <HowToRead summary={t("offers.howToRead.summary")}>
         <p>{t("offers.howToRead.rate", { rate: BLACKSTONE_PER_USD })}</p>
         <p className="mt-2">{t("offers.howToRead.prices")}</p>
-        <p className="mt-2">{t("offers.howToRead.forYou")}</p>
+        {isAuthenticated ? (
+          <p className="mt-2">
+            {t("offers.howToRead.forYou", {
+              surplus: decimal.format(SURPLUS_SHARD_BS),
+            })}
+          </p>
+        ) : null}
       </HowToRead>
       {read.status === "loading" ? (
         <Skeleton className="h-64 w-full" />

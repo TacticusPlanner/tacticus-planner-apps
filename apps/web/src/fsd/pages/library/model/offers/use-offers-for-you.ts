@@ -29,10 +29,14 @@ export function useOffersForYou(): OffersForYouState {
   const tiersRead = useCatalogDataset("global-values", toDailyEnergyTiers)
   const plan = usePlanItemNeeds()
   const catalog = useGoalCatalog()
-  const tiers = tiersRead.status === "ready" ? tiersRead.data : undefined
-  const energyBs = tiers
-    ? (energyPriceBs(tiers, settings.dailyEnergy) ?? LIST_ENERGY_BS)
-    : undefined
+  // A game config with no Daily energy tiers (or no refill) prices energy at the list rate.
+  const energyBs =
+    tiersRead.status === "ready"
+      ? tiersRead.data === null
+        ? LIST_ENERGY_BS
+        : (energyPriceBs(tiersRead.data, settings.dailyEnergy) ??
+          LIST_ENERGY_BS)
+      : undefined
   const { charactersById, battlesById } = catalog
 
   const farmShardBs = useCallback(
@@ -65,6 +69,9 @@ export function useOffersForYou(): OffersForYouState {
   )
 
   if (plan.isError) return { status: "error", retry: plan.retry }
+  // A failed campaign read never becomes ready, so it is an error here, not a wait.
+  if (catalog.catalogReadError)
+    return { status: "error", retry: catalog.retryCatalogReads }
   if (tiersRead.status === "error")
     return { status: "error", retry: tiersRead.retry }
   if (
