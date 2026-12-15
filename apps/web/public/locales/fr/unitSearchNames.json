@@ -12,6 +12,7 @@
   "admecManipulus": ["Manipulus Actus Fulgorosus"],
   "admecRuststalker": ["Exitor-Rho-1.15/x"],
   "astarEradicator": ["Nubari Shal'Dar"],
+  "astarLibrarian": ["Reszan Moradus"],
   "astarLysander": ["Darnath Lysander"],
   "astraBullgryn": ["Kut Skoden"],
   "astraCreed": [
@@ -138,6 +139,12 @@
     "Frère Kenric Jaeger",
     "Brother Jaeger",
     "Brother Kenric Jaeger"
+  ],
+  "templGrimaldus": [
+    "Chapelain Grimaldus",
+    "Chapelain Merek Grimaldus",
+    "Chaplain Grimaldus",
+    "Chaplain Merek Grimaldus"
   ],
   "templHelbrecht": ["Grand Sénéchal Helbrecht", "High Marshal Helbrecht"],
   "templSwordBrother": [

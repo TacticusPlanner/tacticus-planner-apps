@@ -1,6 +1,6 @@
 {
   "WrathfulDevotion": {
-    "description": "Wenn <style=\"Faction_WorldEaters\">Wrask</style> aus dem <style=\"Teleport_Strike_short\">Tiefschlag</style> kommt oder einen Gegner im <style=\"Stat_Melee\">Nahkampf</style> besiegt, erhalten er und angrenzende verbündete <style=\"Aliance_Chaos\">Chaos</style>-Einheiten für 1 Runde einen <style=\"Buff_Shield\">Schild</style> mit <style=\"Stat_Health\">{[shieldHp]} Lebenspunkten</style>.",
+    "description": "Wenn <style=\"Faction_WorldEaters\">Wrask</style> aus dem wartenden <style=\"Teleport_Strike_short\">Schocktruppen</style>-Modus aufs Schlachtfeld kommt oder einen Gegner im <style=\"Stat_Melee\">Nahkampf</style> besiegt, erhalten er und angrenzende verbündete <style=\"Aliance_Chaos\">Chaos</style>-Einheiten für 1 Runde einen <style=\"Buff_Shield\">Schild</style> mit <style=\"Stat_Health\">{[shieldHp]} Lebenspunkten</style>.",
     "variables": {
       "shieldHp": [
         40, 48, 56, 64, 72, 81, 90, 100, 109, 118, 127, 136, 146, 155, 164, 173,

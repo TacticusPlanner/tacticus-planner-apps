@@ -3,11 +3,11 @@
     "description": "Alle gegnerischen Einheiten, die sich exakt {[range]} Felder von <style=\"Faction_Aeldari\">Eldryon</style> entfernt befinden, erleiden <style=\"Stat_Damage\">+{[extraDmg]} Schaden</style> von den <style=\"NormalAttack\">normalen Angriffen</style> anderer verbündeter Einheiten. Andere verbündete <style=\"Faction_Aeldari\">Aeldari</style>-Einheiten verursachen stattdessen mit all ihren Angriffen <style=\"Stat_Damage\">+{[extraDmg_2]} Schaden</style> an betroffenen Einheiten.",
     "variables": {
       "extraDmg": [
-        9, 11, 13, 14, 16, 18, 20, 22, 24, 27, 29, 31, 33, 35, 37, 39, 41, 43,
-        45, 47, 50, 54, 62, 70, 78, 87, 95, 103, 111, 119, 128, 136, 144, 152,
-        160, 169, 177, 185, 193, 205, 221, 238, 256, 277, 314, 351, 388, 425,
-        462, 499, 504, 511, 518, 527, 536, 545, 554, 565, 576, 587, 601, 614,
-        628, 641, 655
+        10, 12, 14, 16, 18, 20, 23, 25, 27, 30, 32, 34, 36, 39, 41, 43, 46, 48,
+        50, 53, 56, 60, 69, 78, 87, 96, 105, 115, 124, 133, 142, 151, 160, 169,
+        178, 187, 196, 206, 215, 227, 245, 264, 285, 307, 348, 390, 431, 472,
+        513, 554, 560, 568, 575, 585, 595, 605, 615, 628, 640, 653, 668, 683,
+        698, 713, 728
       ],
       "extraDmg_2": [
         12, 14, 17, 19, 22, 24, 27, 30, 33, 35, 38, 41, 44, 46, 49, 52, 55, 57,

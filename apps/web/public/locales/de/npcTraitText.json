@@ -245,7 +245,7 @@
     "variables": {}
   },
   "TeleportStrike": {
-    "description": "Diese Einheit beginnt den Kampf im Tiefschlag. Einheiten im Tiefschlag können sich auf ein beliebiges freies Feld auf dem Schlachtfeld bewegen, das nicht an einen Gegner angrenzt, dürfen dann aber bis zum Ende ihres Zuges keine Fernkampfangriffe ausführen. Sie können sich auch von ihrer aktuellen Position aus normal bewegen. Einheiten im Tiefschlag können nicht als Ziel gewählt oder verletzt werden, bis sie eine Aktion ausgeführt oder ihren Zug beendet haben.",
+    "description": "Diese Einheit beginnt den Kampf wartend im Schocktruppen-Modus. Einheiten im Schocktruppen-Modus können sich auf ein beliebiges freies Feld auf dem Schlachtfeld bewegen, das nicht an einen Gegner angrenzt, dürfen dann aber bis zum Ende ihres Zuges keine Fernkampfangriffe ausführen. Sie können sich auch von ihrer aktuellen Position aus normal bewegen. Einheiten im abwartenden Schocktruppen-Modus können nicht als Ziel gewählt oder verletzt werden, bis sie eine Aktion ausgeführt oder ihren Zug beendet haben.",
     "variables": {}
   },
   "TerminatorArmour": {

@@ -1,0 +1,11 @@
+{
+  "TheUnwillingOrb": {
+    "description": "<style=\"Faction_Genestealers\">Xybia</style> deals <style=\"Stat_Damage\">+{[extraDmg]} Damage</style> for each friendly adjacent <style=\"Summon\">Summon</style> and <style=\"Decoy\">Decoy</style>. When she uses <i>Mind Control</i> on an enemy <style=\"Summon\">Summon</style>, instead of applying its normal effect, the target switches to Xybia's side for <style=\"STAT\">{[nrOfRounds]}</style> rounds. <i>Mind Control</i> is also immediately refreshed after using it this way.",
+    "variables": {
+      "extraDmg": [295, 311, 327, 343, 359, 375, 391, 406, 422, 438],
+      "nrOfRounds": [2, 2, 2, 3, 3, 3, 4, 4, 4, 5]
+    },
+    "constants": {},
+    "scaled": []
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "TheUnwillingOrb": {
+    "description": "<style=\"Faction_Genestealers\">Xybia</style> inflige <style=\"Stat_Damage\">+{[extraDmg]} de Daño</style> por cada <style=\"Summon\">invocación</style> y <style=\"Decoy\">señuelo</style> adyacentes aliados. Cuando usa <i>Control mental</i> sobre una <style=\"Summon\">invocación</style> enemiga, en lugar de aplicar su efecto normal, el objetivo se pasa al bando de Xybia durante <style=\"STAT\">{[nrOfRounds]}</style> rondas. Además, <i>Control mental</i> se recarga inmediatamente después de usarlo de esta manera.",
+    "variables": {
+      "extraDmg": [295, 311, 327, 343, 359, 375, 391, 406, 422, 438],
+      "nrOfRounds": [2, 2, 2, 3, 3, 3, 4, 4, 4, 5]
+    },
+    "constants": {},
+    "scaled": []
+  }
+}
