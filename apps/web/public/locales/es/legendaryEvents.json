@@ -1066,6 +1066,7 @@
       "order": {
         "label": "Orden",
         "points": "Puntos",
+        "safeFirst": "Seguras primero",
         "missions": "Misiones"
       },
       "missions": {

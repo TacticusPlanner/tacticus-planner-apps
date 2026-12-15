@@ -41,50 +41,8 @@ export function safeFirstOrder(
 
   const order = tokens.map((_, index) => index)
   for (const section of sections) {
-    const end = Math.min(section.start + section.count, tokens.length)
-    const pending = tokens
-      .slice(section.start, end)
-      .map((token, offset) => ({ token, index: section.start + offset }))
-    const placed = new Set<number>()
-    // Tokens before the section are played before it.
-    const played = (index: number) => index < section.start || placed.has(index)
-    const ready = ({
-      token,
-      index,
-    }: {
-      token: PlannedToken
-      index: number
-    }) => {
-      const opener = winner.get(
-        battleKey({ ...token, battleIndex: token.battleIndex - 1 })
-      )
-      if (opener !== undefined && opener < index && !played(opener))
-        return false
-      return pending.every(
-        (other) =>
-          other.index >= index || battleKey(other.token) !== battleKey(token)
-      )
-    }
-    let at = section.start
-    while (pending.length > 0) {
-      // The first pending token is always ready: everything it waits on is earlier in the plan.
-      let pick = 0
-      let pickTier = tierOf(required(pending[0], "a pending token").token)
-      for (const [position, entry] of pending.entries()) {
-        if (pickTier === 0) break
-        if (position === 0 || !ready(entry)) continue
-        const tier = tierOf(entry.token)
-        if (tier < pickTier) {
-          pick = position
-          pickTier = tier
-        }
-      }
-      const [chosen] = pending.splice(pick, 1)
-      const { index } = required(chosen, "the chosen token")
-      placed.add(index)
-      order[at] = index
-      at += 1
-    }
+    const sorted = sortSection(tokens, section, winner, tierOf)
+    order.splice(section.start, sorted.length, ...sorted)
   }
 
   if (order.every((index, at) => index === at)) return tokens
@@ -94,4 +52,67 @@ export function safeFirstOrder(
     runningPoints += token.points
     return { ...token, runningPoints }
   })
+}
+
+interface Entry {
+  token: PlannedToken
+  index: number
+}
+
+/** One section's plan indexes in safe-first order. */
+function sortSection(
+  tokens: readonly PlannedToken[],
+  section: Section,
+  winner: ReadonlyMap<string, number>,
+  tierOf: (token: PlannedToken) => SafetyTier
+): number[] {
+  const pending: Entry[] = tokens
+    .slice(section.start, section.start + section.count)
+    .map((token, offset) => ({ token, index: section.start + offset }))
+  const sorted: number[] = []
+  while (pending.length > 0) {
+    const position = safestReady(pending, winner, tierOf)
+    const [chosen] = pending.splice(position, 1)
+    sorted.push(required(chosen, "the chosen token").index)
+  }
+  return sorted
+}
+
+/** The position in `pending` of the first ready token of the lowest tier. The first pending token
+ *  is always ready: everything it waits on is earlier in the plan. */
+function safestReady(
+  pending: readonly Entry[],
+  winner: ReadonlyMap<string, number>,
+  tierOf: (token: PlannedToken) => SafetyTier
+): number {
+  let pick = 0
+  let pickTier = tierOf(required(pending[0], "a pending token").token)
+  for (const [position, entry] of pending.entries()) {
+    if (pickTier === 0) break
+    if (position === 0 || !isReady(entry, pending, winner)) continue
+    const tier = tierOf(entry.token)
+    if (tier < pickTier) {
+      pick = position
+      pickTier = tier
+    }
+  }
+  return pick
+}
+
+/** No earlier pending token wins the battle before this one or plays this battle. A winner before
+ *  the section is already played. */
+function isReady(
+  { token, index }: Entry,
+  pending: readonly Entry[],
+  winner: ReadonlyMap<string, number>
+): boolean {
+  const opener = winner.get(
+    battleKey({ ...token, battleIndex: token.battleIndex - 1 })
+  )
+  const key = battleKey(token)
+  return pending.every(
+    (other) =>
+      other.index >= index ||
+      (other.index !== opener && battleKey(other.token) !== key)
+  )
 }

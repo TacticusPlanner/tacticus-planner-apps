@@ -52,6 +52,7 @@ export const preferenceRecords = {
     "battlesLane",
     "rankShading",
     "missionsOrder",
+    "safeFirstOrder",
     "expandBattles",
     "upgradeImpactOpen",
     "tokenPlanOpen",

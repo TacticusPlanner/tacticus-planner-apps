@@ -40,16 +40,33 @@ describe("buildTokenPlanView", () => {
         token.points,
       ])
     ).toEqual([
-      // Safe-first: Five's battle 6 is past its safe depth (5), so it is the run's last token.
       ["melee", 2, 240],
       ["melee", 3, 248],
       ["melee", 4, 252],
+      ["five", 5, 191],
       ["melee", 1, 140],
       ["melee", 0, 65],
-      ["five", 5, 191],
     ])
-    expect(view.plan.tokens.at(-1)?.runningPoints).toBe(6136)
     expect(view.plan.totalPoints).toBe(1136)
+    // Safe first: Five's battle 6 is past its safe depth (5), so it is the run's last token.
+    expect(
+      view.safeFirstOrder?.tokens.map((token) => [
+        token.teamId,
+        token.battleIndex,
+        token.runningPoints,
+      ])
+    ).toEqual([
+      ["melee", 2, 5240],
+      ["melee", 3, 5488],
+      ["melee", 4, 5740],
+      ["melee", 1, 5880],
+      ["melee", 0, 5945],
+      ["five", 5, 6136],
+    ])
+    expect(view.safeFirstOrder?.next).toMatchObject({
+      index: 0,
+      reason: "mostPoints",
+    })
     expect(view.next).toMatchObject({
       index: 0,
       reason: "mostPoints",
@@ -148,15 +165,21 @@ describe("buildTokenPlanView", () => {
       )
     )
 
-    // Token 1 is flagged Maybe clear, so it and the battles it opens move to the end of the run.
+    // Token 1 is flagged and tokens 2–4 need battle 3 won first.
     expect(view.next).toMatchObject({
+      index: 4,
+      reason: "mostPointsPlayableNow",
+      token: { battleIndex: 1, points: 140 },
+    })
+    // Safe first moves the flagged token and the battles it opens to the end of the run.
+    expect(view.safeFirstOrder?.next).toMatchObject({
       index: 0,
       reason: "mostPointsPlayableNow",
       token: { battleIndex: 1, points: 140 },
     })
   })
 
-  it("plays safe clears before a likely clear worth more points", () => {
+  it("plays safe clears before a likely clear worth more points in Safe first order", () => {
     // Alpha battles 1 to 5 are won with Ultramarines; Five's battle 6 (+191) is past its safe
     // depth of 5, Melee's own objective on battles 1 to 5 (+65 each) is a manual depth.
     const base = workedViewInput()
@@ -175,8 +198,17 @@ describe("buildTokenPlanView", () => {
       })
     )
 
+    // The points order plays Five's +191 first.
+    expect(view.next).toMatchObject({
+      index: 0,
+      reason: "mostPoints",
+      token: { teamId: "five", battleIndex: 5 },
+    })
     expect(
-      view.plan.tokens.map((token) => [token.teamId, token.battleIndex])
+      view.safeFirstOrder?.tokens.map((token) => [
+        token.teamId,
+        token.battleIndex,
+      ])
     ).toEqual([
       ["melee", 0],
       ["melee", 1],
@@ -185,7 +217,7 @@ describe("buildTokenPlanView", () => {
       ["melee", 4],
       ["five", 5],
     ])
-    expect(view.next).toMatchObject({
+    expect(view.safeFirstOrder?.next).toMatchObject({
       index: 0,
       reason: "safeFirst",
       token: { teamId: "melee", battleIndex: 0, points: 65 },

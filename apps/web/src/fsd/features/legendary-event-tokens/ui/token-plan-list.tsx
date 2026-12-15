@@ -19,8 +19,13 @@ import {
   hasFoldedBattleRuns,
   hasMultiRowGroups,
 } from "../lib/token-battle-runs"
-import type { LaneFullClear, TokenPlanView } from "../lib/token-plan-view"
-import { useMissionsOrder } from "../model/token-plan-order"
+import type {
+  LaneFullClear,
+  TokenPlanReady,
+  TokenPlanView,
+} from "../lib/token-plan-view"
+import { useTokenPlanOrder } from "../model/token-plan-order"
+import type { TokenPlanOrder } from "../model/token-plan-order"
 import { RunMissionsSummary, TokenPlanOrderSwitch } from "./mission-order-view"
 import { RunSection, RunSectionHeader, TokenGroups } from "./token-plan-rows"
 import type { OpenTeamHandler } from "./token-plan-rows"
@@ -72,17 +77,12 @@ export function TokenPlanList({
   const { captureEvent } = useAnalyticsActions()
   const [open, setOpen] = useStoredFlag(openPreference, defaultOpen)
   // Remembered per device, shared by the event page and the plan wizard.
-  const [byMissions, setByMissions] = useMissionsOrder()
+  const [order, setOrder] = useTokenPlanOrder()
   const [expandRuns, setExpandRuns] = useStoredFlag(EXPAND_RUNS, false)
   if (view.kind !== "ready" || view.plan.tokens.length === 0) return null
   const number = numberFormat(i18n.language)
-  const missionOrder = byMissions ? view.missionOrder : null
-  const plan = missionOrder
-    ? { ...view.plan, tokens: missionOrder.tokens }
-    : view.plan
-  const markers = missionOrder
-    ? missionOrder.markers
-    : (view.forecast?.markers ?? [])
+  const { missionOrder, shownAs, tokens, markers } = listedOrder(view, order)
+  const plan = { ...view.plan, tokens }
   const steps = missionOrder?.steps
   const slices = view.byRun
     ? [
@@ -107,12 +107,13 @@ export function TokenPlanList({
   }
 
   const controls =
-    view.missionOrder || canExpandRuns ? (
+    hasOrders(view) || canExpandRuns ? (
       <div className="flex flex-wrap items-center justify-between gap-2">
-        {view.missionOrder ? (
+        {hasOrders(view) ? (
           <TokenPlanOrderSwitch
-            onChange={(order) => setByMissions(order === "missions")}
-            order={missionOrder ? "missions" : "points"}
+            missions={view.missionOrder !== null}
+            onChange={setOrder}
+            order={shownAs}
           />
         ) : null}
         {canExpandRuns ? (
@@ -332,4 +333,33 @@ function FullClearLine({
       })}
     </li>
   )
+}
+
+const hasOrders = (view: TokenPlanReady) =>
+  view.missionOrder !== null || view.safeFirstOrder !== null
+
+/** The plan in the chosen order, falling back to points when that order doesn't exist. */
+function listedOrder(view: TokenPlanReady, order: TokenPlanOrder) {
+  const missionOrder = order === "missions" ? view.missionOrder : null
+  if (missionOrder)
+    return {
+      missionOrder,
+      shownAs: "missions" as const,
+      tokens: missionOrder.tokens,
+      markers: missionOrder.markers,
+    }
+  const safeFirst = order === "safeFirst" ? view.safeFirstOrder : null
+  if (safeFirst)
+    return {
+      missionOrder: null,
+      shownAs: "safeFirst" as const,
+      tokens: safeFirst.tokens,
+      markers: safeFirst.markers,
+    }
+  return {
+    missionOrder: null,
+    shownAs: "points" as const,
+    tokens: view.plan.tokens,
+    markers: view.forecast?.markers ?? [],
+  }
 }
