@@ -90,13 +90,19 @@ export function TokenMissionsPopover({
                 <span
                   className={cn(
                     "shrink-0 font-semibold text-primary tabular-nums",
-                    gain.amount === 0 && "text-muted-foreground"
+                    gain.amount === 0 &&
+                      (gain.waves ?? 0) === 0 &&
+                      "text-muted-foreground"
                   )}
                   data-testid={`${testId}-gain`}
                 >
                   {gain.amount > 0
                     ? `${gain.estimate ? "~" : ""}+${number.format(gain.amount)}`
-                    : t("tokenPlan.nextToken.missions.uncounted")}
+                    : gain.waves !== undefined && gain.waves > 0
+                      ? t("tokenPlan.nextToken.missions.gainWaves", {
+                          waves: number.format(gain.waves),
+                        })
+                      : t("tokenPlan.nextToken.missions.uncounted")}
                   {gain.completes
                     ? ` · ${t("tokenPlan.nextToken.missions.finishes")}`
                     : ""}

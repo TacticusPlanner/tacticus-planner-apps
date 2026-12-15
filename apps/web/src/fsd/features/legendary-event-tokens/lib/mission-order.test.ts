@@ -13,6 +13,7 @@ import { missionOrder } from "./mission-order"
 import type { MissionOrderInput } from "./mission-order"
 import type { PlannedToken } from "./token-plan"
 import { required } from "@/shared/lib"
+import type { UnitId } from "@workspace/game-domain"
 
 const ref = (index: number): LegendaryEventMissionRef => ({
   track: "regular",
@@ -41,6 +42,7 @@ const token = (fields: Partial<PlannedToken>): PlannedToken => ({
 const counts = (admech: number) => ({
   waves: 3,
   enemies: admech + 10,
+  health: 0,
   byFaction: new Map([["AdeptusMechanicus", admech]]),
   byTrait: new Map<string, number>(),
 })
@@ -281,5 +283,118 @@ describe("missionOrder with several teams on a lane", () => {
     })
 
     expect(result.tokens[0]?.lineupSwaps).toBeUndefined()
+  })
+})
+
+// Uthar regular 8: "Defeat 15 waves…, Deal 25k Psychic damage" (both count).
+const PSYCHIC_DAMAGE = ref(8)
+const dealer = (id: string, damage: string): LegendaryEventUnit => ({
+  ...fixtureCharacter("astarCyrus"),
+  id: id as UnitId,
+  meleeDamage: damage,
+  rangedDamage: null,
+  activeAbilityDamage: [],
+  passiveAbilityDamage: [],
+})
+const psyker = dealer("psyker", "Psychic")
+const brawler = (n: number) => dealer(`brawler${n}`, "Physical")
+const damageTeams: Record<string, readonly LegendaryEventUnit[]> = {
+  // Half its damage is Psychic.
+  half: [psyker, brawler(1)],
+  // A quarter.
+  quarter: [psyker, brawler(1), brawler(2), brawler(3)],
+  none: [brawler(1)],
+}
+const battleOf = (health: number): BattleEnemies => ({
+  factions: new Set(),
+  traits: new Set(),
+  counts: {
+    waves: 6,
+    enemies: 10,
+    health,
+    byFaction: new Map(),
+    byTrait: new Map(),
+  },
+})
+const damageOrder = (tokens: PlannedToken[], health: number) =>
+  missionOrder({
+    ...input(tokens, [PSYCHIC_DAMAGE]),
+    membersOf: (teamId) => damageTeams[teamId] ?? [],
+    enemiesOf: () => battleOf(health),
+  })
+
+describe("missionOrder on a damage mission", () => {
+  it("reads the mission as damage and waves", () => {
+    expect(PSYCHIC_DAMAGE.mission).toMatchObject({
+      kind: "damageType",
+      count: 15,
+      damageType: "Psychic",
+    })
+  })
+
+  it("counts the team's share of the enemies' health, and finishes once 15 waves are defeated too", () => {
+    // 1,000,000 health: the first battle deals the 25,000 damage; the waves need three battles.
+    const result = damageOrder(
+      [
+        beta("half", 0),
+        token({ laneId: "beta", teamId: "half", battleIndex: 1 }),
+        token({ laneId: "beta", teamId: "half", battleIndex: 2 }),
+      ],
+      1_000_000
+    )
+
+    expect(result.steps.map((steps) => steps[0])).toEqual([
+      expect.objectContaining({
+        total: 25_000,
+        gained: 25_000,
+        needed: 25_000,
+        completes: false,
+        estimate: true,
+        waves: { total: 6, needed: 15, gained: 6 },
+      }),
+      expect.objectContaining({
+        total: 25_000,
+        gained: 0,
+        completes: false,
+        waves: { total: 12, needed: 15, gained: 6 },
+      }),
+      expect.objectContaining({
+        completes: true,
+        waves: { total: 15, needed: 15, gained: 3 },
+      }),
+    ])
+    expect(result.runs[0]?.missions).toEqual([
+      expect.objectContaining({
+        needed: 25_000,
+        reached: 25_000,
+        waves: { total: 15, needed: 15 },
+        doneAt: 2,
+      }),
+    ])
+  })
+
+  it("plays the team dealing more of the damage type first", () => {
+    // 20,000 health: half Psychic deals 10,000 a battle, a quarter 5,000.
+    const result = damageOrder([beta("quarter", 0), beta("half", 0)], 20_000)
+
+    expect(orderOf(result)).toEqual(["half1", "quarter1"])
+    expect(result.steps[0]).toEqual([
+      expect.objectContaining({ gained: 10_000 }),
+    ])
+    expect(result.steps[1]).toEqual([
+      expect.objectContaining({ gained: 5000, total: 15_000 }),
+    ])
+  })
+
+  it("counts the waves of a team without the damage type", () => {
+    const result = damageOrder([beta("none", 0)], 20_000)
+
+    expect(result.steps[0]).toEqual([
+      expect.objectContaining({
+        gained: 0,
+        total: 0,
+        waves: { total: 6, needed: 15, gained: 6 },
+      }),
+    ])
   })
 })

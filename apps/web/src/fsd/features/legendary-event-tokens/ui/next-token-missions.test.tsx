@@ -80,6 +80,30 @@ describe("NextTokenCard missions", () => {
     )
   })
 
+  it("shows the waves a play defeats on a damage mission it adds no damage to", () => {
+    renderCard({
+      ...worked(),
+      missions: {
+        progressed: [
+          {
+            ref: ref("regular", 8),
+            amount: 0,
+            waves: 6,
+            estimate: true,
+          },
+        ],
+      },
+    })
+
+    fireEvent.click(screen.getByTestId("next-token-progresses"))
+    expect(
+      screen.getByText("Deal 25,000 Psychic damage and defeat 15 waves")
+    ).toBeInTheDocument()
+    expect(screen.getByTestId("next-token-progresses-gain")).toHaveTextContent(
+      "+6 waves"
+    )
+  })
+
   it("shows no missions button without open missions", () => {
     renderCard({
       ...worked(),

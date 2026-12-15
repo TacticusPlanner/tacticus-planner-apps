@@ -991,6 +991,7 @@
         "button_one": "Bringt {{count}} Mission voran",
         "button_other": "Bringt {{count}} Missionen voran",
         "uncounted": "zählt",
+        "gainWaves": "+{{waves}} Wellen",
         "finishes": "erledigt"
       },
       "upNext": "Danach",
@@ -1070,10 +1071,12 @@
         "title": "Missionen in diesem Lauf",
         "doneAt": "erledigt bei Token {{token}}",
         "reached": "{{reached}}/{{needed}} bis Laufende",
+        "reachedWaves": "{{reached}}/{{needed}} Schaden, {{waves}}/{{wavesNeeded}} Wellen bis Laufende",
         "notReached": "mit diesem Plan nicht erreicht",
         "estimate": "ca.",
         "untracked": "Jeder Token zählt: {{missions}}",
         "step": "{{mission}} {{total}}/{{needed}}",
+        "stepWaves": "{{mission}} {{total}}/{{needed}} Schaden, {{waves}}/{{wavesNeeded}} Wellen",
         "completes": "Mission erledigt · {{mission}}",
         "none": "Keine offenen Missionen in diesem Lauf",
         "tracks": {
@@ -1374,6 +1377,7 @@
       "defeatTrait": "Besiege {{count}} Gegner mit {{trait}}",
       "useAbilitiesWithAlliance": "Setze {{count}}-mal Fähigkeiten mit {{alliance}}-Einheiten ein",
       "damageType": "Verursache {{damageType}}-Schaden über {{count}} Wellen",
+      "damageTypeAmount": "Verursache {{damage}} {{damageType}}-Schaden und besiege {{count}} Wellen",
       "defeatWithAlliance": "Besiege {{count}} Gegner mit {{alliance}}-Einheiten",
       "winWithoutTrait_one": "Gewinne {{count}} Kampf, ohne {{trait}}-Charaktere einzusetzen",
       "winWithoutTrait_other": "Gewinne {{count}} Kämpfe, ohne {{trait}}-Charaktere einzusetzen",

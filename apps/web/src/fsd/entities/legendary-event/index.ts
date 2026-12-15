@@ -33,7 +33,10 @@ export {
   defeatAllIcon,
   type ObjectiveIcon as ObjectiveIconModel,
 } from "./lib/objective-label"
-export { unitDealtDamageTypes } from "./lib/damage-profile-exclusions"
+export {
+  unitDamageShare,
+  unitDealtDamageTypes,
+} from "./lib/damage-profile-exclusions"
 export { isUnitAllowedOnLane, objectivesSatisfied } from "./lib/objective-match"
 export { LANE_TONE } from "./lib/lane-label"
 export { rememberTeamOrigin, takeTeamOrigin } from "./lib/team-origins"
@@ -158,11 +161,14 @@ export {
   doneMissionCount,
   doneMissionIndexes,
   eventMissions,
+  missionDamageTarget,
+  missionNeeds,
   openMissions,
   tokenMissionAmount,
   tokenProgressesMission,
   type BattleEnemies,
   type MissionAmount,
+  type MissionNeeds,
   type LegendaryEventMission,
   type LegendaryEventMissionRef,
   type LegendaryEventMissionTrack,

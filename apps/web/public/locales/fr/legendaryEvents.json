@@ -991,6 +991,7 @@
         "button_one": "Fait avancer {{count}} mission",
         "button_other": "Fait avancer {{count}} missions",
         "uncounted": "compte",
+        "gainWaves": "+{{waves}} vagues",
         "finishes": "terminée"
       },
       "upNext": "Ensuite",
@@ -1070,10 +1071,12 @@
         "title": "Missions de cette manche",
         "doneAt": "terminée au jeton {{token}}",
         "reached": "{{reached}}/{{needed}} à la fin de la manche",
+        "reachedWaves": "{{reached}}/{{needed}} dégâts, {{waves}}/{{wavesNeeded}} vagues à la fin de la manche",
         "notReached": "non atteinte avec ce plan",
         "estimate": "env.",
         "untracked": "Chaque jeton compte : {{missions}}",
         "step": "{{mission}} {{total}}/{{needed}}",
+        "stepWaves": "{{mission}} {{total}}/{{needed}} dégâts, {{waves}}/{{wavesNeeded}} vagues",
         "completes": "Mission terminée · {{mission}}",
         "none": "Aucune mission ouverte dans cette manche",
         "tracks": {
@@ -1374,6 +1377,7 @@
       "defeatTrait": "Vaincre {{count}} ennemis {{trait}}",
       "useAbilitiesWithAlliance": "Utiliser des capacités {{count}} fois avec des unités {{alliance}}",
       "damageType": "Infliger des dégâts {{damageType}} sur {{count}} vagues",
+      "damageTypeAmount": "Infliger {{damage}} dégâts {{damageType}} et vaincre {{count}} vagues",
       "defeatWithAlliance": "Vaincre {{count}} ennemis avec des unités {{alliance}}",
       "winWithoutTrait_one": "Gagner {{count}} bataille sans déployer de personnages {{trait}}",
       "winWithoutTrait_other": "Gagner {{count}} batailles sans déployer de personnages {{trait}}",

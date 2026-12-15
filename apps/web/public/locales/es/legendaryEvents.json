@@ -991,6 +991,7 @@
         "button_one": "Hace avanzar {{count}} misión",
         "button_other": "Hace avanzar {{count}} misiones",
         "uncounted": "cuenta",
+        "gainWaves": "+{{waves}} oleadas",
         "finishes": "completada"
       },
       "upNext": "A continuación",
@@ -1070,10 +1071,12 @@
         "title": "Misiones de esta ronda",
         "doneAt": "completada en el token {{token}}",
         "reached": "{{reached}}/{{needed}} al final de la ronda",
+        "reachedWaves": "{{reached}}/{{needed}} de daño, {{waves}}/{{wavesNeeded}} oleadas al final de la ronda",
         "notReached": "no se alcanza con este plan",
         "estimate": "aprox.",
         "untracked": "Cada token cuenta: {{missions}}",
         "step": "{{mission}} {{total}}/{{needed}}",
+        "stepWaves": "{{mission}} {{total}}/{{needed}} de daño, {{waves}}/{{wavesNeeded}} oleadas",
         "completes": "Misión completada · {{mission}}",
         "none": "No hay misiones abiertas en esta ronda",
         "tracks": {
@@ -1374,6 +1377,7 @@
       "defeatTrait": "Derrota a {{count}} enemigos {{trait}}",
       "useAbilitiesWithAlliance": "Usa habilidades {{count}} veces con unidades {{alliance}}",
       "damageType": "Inflige daño {{damageType}} durante {{count}} oleadas",
+      "damageTypeAmount": "Inflige {{damage}} de daño {{damageType}} y derrota {{count}} oleadas",
       "defeatWithAlliance": "Derrota a {{count}} enemigos con unidades {{alliance}}",
       "winWithoutTrait_one": "Gana {{count}} batalla sin desplegar personajes {{trait}}",
       "winWithoutTrait_other": "Gana {{count}} batallas sin desplegar personajes {{trait}}",
