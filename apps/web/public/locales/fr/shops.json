@@ -53,7 +53,8 @@
       "Chaos": "Chaos",
       "Imperial": "Impérium",
       "Xenos": "Xenos"
-    }
+    },
+    "upgradePool": "Amélioration {{rarity}} aléatoire"
   },
   "state": {
     "loading": "Chargement des recommandations de boutique…",

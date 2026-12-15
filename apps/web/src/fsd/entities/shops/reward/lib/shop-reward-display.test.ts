@@ -47,6 +47,23 @@ describe("shopRewardDisplay", () => {
     )
   })
 
+  it("maps a random upgrade of one rarity to the game's drop-table icon", () => {
+    const display = shopRewardDisplay("upgradesMythic", undefined, ctx)
+    expect(display).toMatchObject({
+      kind: "upgrade",
+      label: "shops:reward.upgradePool",
+    })
+    expect(display.iconUrl).toContain(
+      "droptables/ui_icon_droptable_upgrade_mythic.webp"
+    )
+  })
+
+  it("maps a shop currency reward to the shop's currency art", () => {
+    const display = shopRewardDisplay("elderShopCurrency", undefined, ctx)
+    expect(display.label).toBe("shops:currency.elderShopCurrency")
+    expect(display.iconUrl).toContain("elder_shop_currency")
+  })
+
   it("maps a forge-badge reward to the rarity forge-badge asset", () => {
     const display = shopRewardDisplay(
       "itemAscensionResource_Mythic",

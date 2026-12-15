@@ -53,7 +53,10 @@ const offers = [
   },
 ]
 
-async function renderPage(path = "/library/offers", data = offers) {
+async function renderPage(
+  path = "/library/offers",
+  data: readonly object[] = offers
+) {
   await seedGameCatalog({ offers: data })
   render(<OffersPage />, { route: "/library/offers", initialEntries: [path] })
 }
@@ -91,6 +94,34 @@ describe("Library Offers", () => {
     expect(bundle).toHaveTextContent("Quest offers")
     expect(screen.getByTestId("library-offers-count")).toHaveTextContent(
       "3 of 3 offers"
+    )
+  })
+
+  it("names a campaign offer by its campaign and draws a drop table's game icon", async () => {
+    await renderPage("/library/offers", [
+      {
+        id: "product_eventCampaign1_upgrades_m_epic_v3",
+        category: "Campaign Bundles",
+        priceUsdCents: 1399,
+        eventKind: null,
+        eventNumber: null,
+        eventWeek: null,
+        rewards: [
+          {
+            ...reward("UpgradesDeathGuardRank12C", 4, 354, "dropTable"),
+            icon: "ui_icon_droptable_upgrade_craftable_rareToLegendary",
+          },
+        ],
+        valueBs: 1416,
+      },
+    ])
+    const row = await screen.findByTestId("library-offer-row")
+    expect(row).toHaveTextContent("Adeptus Mechanicus upgrades (Epic, large)")
+    const icon = within(row).getByRole("img", {
+      name: "Death Guard crafted upgrade for Silver III",
+    })
+    expect(icon.getAttribute("src")).toContain(
+      "droptables/ui_icon_droptable_upgrade_craftable_rareToLegendary.webp"
     )
   })
 
