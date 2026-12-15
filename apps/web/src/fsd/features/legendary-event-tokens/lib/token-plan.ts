@@ -255,6 +255,33 @@ function markedLoss(
   return lost
 }
 
+/** The battles a team reaches in `run`: that run's depth when listed, else its depth (0 for none). */
+function teamDepth(team: TokenPlanTeam, run: LegendaryEventRun | null): number {
+  const depth =
+    run !== null && team.depthByRun && run in team.depthByRun
+      ? team.depthByRun[run]
+      : team.depth
+  return depth ?? 0
+}
+
+/**
+ * Between two teams whose tokens on the same battle are worth the same, whether `team` is the
+ * stronger pick than `current` (apps#1115, REQ-304): the one that reaches further past the battle,
+ * then the one covering fewer objectives (fewer restrictions in its lineup). A team covering more
+ * objectives only ties when those extra objectives are already cleared there, so it still wins
+ * every battle where they add points.
+ */
+function isStrongerPick(
+  team: TokenPlanTeam,
+  current: TokenPlanTeam,
+  run: LegendaryEventRun | null
+): boolean {
+  const depth = teamDepth(team, run)
+  const currentDepth = teamDepth(current, run)
+  if (depth !== currentDepth) return depth > currentDepth
+  return coveredIds(team).size < coveredIds(current).size
+}
+
 /** The value of one team's token on one battle (spec: token value), or null when it earns nothing. */
 function tokenOn(
   state: LaneState,
@@ -262,11 +289,7 @@ function tokenOn(
   team: TokenPlanTeam,
   run: LegendaryEventRun | null
 ): Pick<Candidate, "clearedIds" | "points"> | null {
-  const depth =
-    run !== null && team.depthByRun && run in team.depthByRun
-      ? team.depthByRun[run]
-      : team.depth
-  if ((depth ?? 0) <= battleIndex) return null
+  if (teamDepth(team, run) <= battleIndex) return null
   // Its Stop here marks on an earlier battle end it there.
   const stop = state.stopAt.get(team.id)
   if (stop !== undefined && battleIndex > stop) return null
@@ -297,8 +320,9 @@ function tokenOn(
   return points > 0 ? { clearedIds, points } : null
 }
 
-/** The lane's best token: highest value over its available battles, earlier battle then earlier
- *  team on a tie (V1 `computeNextBestTokenInTrack`). */
+/** The lane's best token: highest value over its available battles (V1
+ *  `computeNextBestTokenInTrack`); on a tie the earlier battle, then the stronger team
+ *  (`isStrongerPick`), then the earlier team. */
 function bestInLane(
   state: LaneState,
   laneOrder: number,
@@ -310,7 +334,14 @@ function bestInLane(
     if (!cells[0] && marked(state.stopHere, battleIndex, 0)) continue
     for (const team of state.lane.teams) {
       const token = tokenOn(state, battleIndex, team, run)
-      if (token && (!best || token.points > best.points)) {
+      if (
+        token &&
+        (!best ||
+          token.points > best.points ||
+          (token.points === best.points &&
+            best.battleIndex === battleIndex &&
+            isStrongerPick(team, best.team, run)))
+      ) {
         best = {
           laneId: state.lane.laneId,
           laneOrder,

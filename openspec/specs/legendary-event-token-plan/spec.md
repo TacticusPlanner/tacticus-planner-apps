@@ -14,7 +14,7 @@ The planner SHALL compute one ordered token plan per event, client side and neve
 - **Team reach.** A team reaches battle `b` (0-based) when its **depth** for the current run is greater than `b`. The depth is the team's stored depth for the current run (`currentLegendaryEventRun`) when one exists, else its Stage 5 clear estimate, else none; a team with no depth or depth 0 plans nothing. Only a team's non-reserve members and its stored covered objectives count; the reserve never does.
 - **Availability.** Battle `b` of a lane is available when it is the lane's first battle or battle `b − 1` has defeat-all cleared, counting cells cleared earlier in the plan.
 - **Token value.** A token of team `T` on an available, reachable battle `b` clears every cell of `b` that is not cleared, not marked Stop here, and is either defeat-all or an objective `T` covers. It is worth: (`battlesPoints[b]` − the battle's kill score, not below 0) + (`battlesPoints[b]` − the battle's high score, not below 0), only when the token clears defeat-all or defeat-all is already cleared; plus `defeatAll[b]` when it clears defeat-all; plus the catalog score of each objective it clears. A token that does not clear defeat-all and whose battle's defeat-all is not already cleared is worth 0 (objectives only count on a won battle). A battle whose defeat-all is marked Stop here is never played, so later battles of that lane stay unavailable unless sync already shows defeat-all cleared there.
-- **Choice per lane.** The lane's best token is the highest-value token over its available, not-complete battles from the first battle not complete upwards and its teams in their lane order; on equal value the earlier battle wins, then the earlier team.
+- **Choice per lane.** The lane's best token is the highest-value token over its available, not-complete battles from the first battle not complete upwards and its teams in their lane order; on equal value the earlier battle wins, then the **stronger team**: the team whose depth for the run reaches further past the battle, then the team covering fewer objectives (a team covering more objectives only ties where its extra objectives are already cleared or marked Stop here, so it still wins every battle where they score), then the earlier team.
 - **Choice across lanes.** The next token is the lanes' best token with the most points; on equal points, the one that continues the previous token's team on the next battle of the same lane; then the earlier lane (Alpha, Beta, Gamma).
 - **Plan.** Apply the chosen token (its cells become cleared, the battle's kill score and high score become `battlesPoints[b]` when it clears defeat-all) and repeat until no token is worth more than 0. Each planned token records its lane, battle, team, cleared cell ids, points, running points (synced `currentPoints` + the plan's points so far), and is **flagged Maybe** when any cell it clears is marked Maybe clear.
 - Only marks in effect count (`legendary-event-synced-progress`).
@@ -85,6 +85,19 @@ Assumptions:
 - **GIVEN** `lostaBile` with no synced progress, Alpha teams Final Vengeance + Max 2 hits (depth 6), Black Templars (5), No Bolter + Blast (4), No Bolter + Max 2 hits (7) and Final Vengeance (7), Beta teams No Power + Piercing (6), Max 3 hits + Parry (5) and Deep Strike (6), and Gamma teams Min 5 hits + Mechanical (6), No Flying + Flame (5), Infiltrate (4), Mechanical (7), Flame (6) and No Flying (7)
 - **WHEN** the plan is computed
 - **THEN** it has 55 tokens worth 8,615 points, equal to V1's plan for the same teams and depths; the first-pass tokens are Alpha battles 1 to 6 at 249, 253, 257, 261, 265 and 269, Gamma battles 1 to 6 at 242, 258, 260, 268, 268 and 270, Beta battles 1 to 6 at 238, 242, 246, 250, 254 and 258, then Gamma 7 at 204 and Alpha 7 at 203, followed by 35 second-pass tokens (140 five times, 125 nine times, 100 nine times, 95 seven times, 90 once and 30 four times)
+
+#### Scenario: Stronger team wins a tie where the extra objectives are cleared
+
+- **GIVEN** `votanUthar` Alpha with battles 1 to 3 won at full kill and high scores and Resilient and Max 2 Hits cleared on each, nothing cleared on later battles, no marks
+- **AND** two Alpha teams in this order, both with depth 6: **Three** covering Ultramarines, Resilient and Max 2 Hits, and **One** covering Ultramarines
+- **WHEN** the plan is computed
+- **THEN** One plays battles 1 to 3 (both teams are worth the same there and One covers fewer objectives) and Three plays battles 4 to 6 (its extra objectives score there)
+
+#### Scenario: The team that reaches further wins a tie
+
+- **GIVEN** the same Alpha progress with **One** (depth 4) before **Three** (depth 6)
+- **WHEN** the plan is computed
+- **THEN** Three plays battles 1 to 6 and One plays nothing
 
 ### Requirement: Fewest tokens to fully clear a battle per lane
 
