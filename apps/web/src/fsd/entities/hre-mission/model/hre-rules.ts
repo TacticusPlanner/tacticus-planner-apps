@@ -225,15 +225,6 @@ export function toHreRules(
   }
 }
 
-/** True when the event featuring `heroId` is served in the 1.45 format (mission chains). */
-export function hreHasChains(
-  records: readonly HreStorageModel[],
-  heroId: string | null
-): boolean {
-  const record = recordFor(records, heroId)
-  return record !== undefined && record.chains.length > 0
-}
-
 /** The pass week a premium chain's id names (`premium_chain_week2` → 2); 1 when it names none. */
 function chainWeek(id: string): number {
   const match = /week(\d+)$/.exec(id)

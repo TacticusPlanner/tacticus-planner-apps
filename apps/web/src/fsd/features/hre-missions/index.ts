@@ -5,11 +5,7 @@
 export { useHreInstance } from "./model/use-hre-instance"
 export { useIsHreLive } from "./model/use-is-hre-live"
 export { useHreProgress } from "./model/use-hre-progress"
-export {
-  DEFAULT_HRE_PAYOFF_EVENT,
-  parseHrePayoffProgress,
-  useHrePayoffProgress,
-} from "./model/use-hre-payoff-progress"
+export { useHrePayoffProgress } from "./model/use-hre-payoff-progress"
 export type {
   HrePayoffActions,
   HrePayoffEventProgress,

@@ -21,7 +21,7 @@ export type HrePayoffProgress = {
   events: Readonly<Record<string, HrePayoffEventProgress>>
 }
 
-export const DEFAULT_HRE_PAYOFF_EVENT: HrePayoffEventProgress = {
+const DEFAULT_HRE_PAYOFF_EVENT: HrePayoffEventProgress = {
   points: null,
   chains: {},
   crates: 0,

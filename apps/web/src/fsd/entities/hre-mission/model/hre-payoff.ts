@@ -19,7 +19,7 @@ export const HRE_RANK_PICKS = [1, 100, 1000, 10000, 25000, null] as const
 export type HreRankPick = (typeof HRE_RANK_PICKS)[number]
 
 /** One mission of a 1.45 chain: its currency and tasks. */
-export type HreChainMission = {
+type HreChainMission = {
   currency: number
   tasks: readonly {
     name: string
@@ -53,18 +53,16 @@ export type HrePayoffRules = {
   steps: readonly HreStep[]
 }
 
-export const HRE_PAYOFF_SOURCES = [
-  "milestones",
-  "chains",
-  "battlePass",
-  "dailyPayouts",
-  "leaderboardChests",
-  "premiumPass",
-  "bonusDelivery",
-  "premiumBattlePass",
-  "bundles",
-] as const
-export type HrePayoffSourceId = (typeof HRE_PAYOFF_SOURCES)[number]
+type HrePayoffSourceId =
+  | "milestones"
+  | "chains"
+  | "battlePass"
+  | "dailyPayouts"
+  | "leaderboardChests"
+  | "premiumPass"
+  | "bonusDelivery"
+  | "premiumBattlePass"
+  | "bundles"
 
 export type HrePayoff = {
   points: number
@@ -97,7 +95,7 @@ export function bracketForPick(
 }
 
 /** The steps a hero of this starting rarity can reach: its unlock and every step after it. */
-export function payoffSteps(
+function payoffSteps(
   rules: Pick<HrePayoffRules, "steps">,
   startRarity: string | null
 ): readonly HreStep[] {
