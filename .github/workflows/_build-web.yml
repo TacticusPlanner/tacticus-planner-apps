@@ -172,7 +172,7 @@ jobs:
     name: Typecheck and bundle
     if: ${{ !inputs.skip }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
 
@@ -250,6 +250,26 @@ jobs:
       # Startup-JS budget (openspec change trim-startup-bundle): fails the build on a regression.
       - name: Bundle budget
         run: pnpm --filter web bundle:budget
+
+      # Signed-out smoke tests on the built app (apps/web/e2e/*.smoke.spec.ts): a phone scroll
+      # through long pages, which caught nothing else before the v2.11.0 back-to-top render loop
+      # reached production. Before the crawl files, so it serves the same dist a deploy would.
+      - name: Install Playwright Chromium
+        if: ${{ inputs.run-validation }}
+        run: pnpm --filter web exec playwright install --with-deps chromium
+
+      - name: Smoke tests
+        if: ${{ inputs.run-validation }}
+        run: pnpm --filter web e2e:smoke
+
+      - name: Upload smoke test results
+        if: ${{ failure() && inputs.run-validation }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: smoke-test-results
+          path: apps/web/test-results
+          if-no-files-found: ignore
+          retention-days: 7
 
       # robots.txt, sitemap.xml, llms.txt and one HTML page per public route (spec:
       # search-crawl-files). Deploy builds only: it reads the live game catalog. After the budget
