@@ -5,6 +5,15 @@
 export { useHreInstance } from "./model/use-hre-instance"
 export { useIsHreLive } from "./model/use-is-hre-live"
 export { useHreProgress } from "./model/use-hre-progress"
+export {
+  DEFAULT_HRE_PAYOFF_EVENT,
+  parseHrePayoffProgress,
+  useHrePayoffProgress,
+} from "./model/use-hre-payoff-progress"
+export type {
+  HrePayoffActions,
+  HrePayoffEventProgress,
+} from "./model/use-hre-payoff-progress"
 export { useHreTokens } from "./model/use-hre-tokens"
 export { HreEventHeader } from "./ui/hre-event-header"
 export { HreEventSwitcher } from "./ui/hre-event-switcher"

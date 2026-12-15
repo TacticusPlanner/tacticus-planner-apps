@@ -32,6 +32,7 @@ describe("useHreTabViewed", () => {
       type: "hre_tab_viewed",
       eventState: "running",
       mission: 5,
+      layout: "tracker",
     })
   })
 

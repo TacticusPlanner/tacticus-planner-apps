@@ -59,6 +59,7 @@ export {
 export {
   type HreRewardRules,
   type HreRules,
+  type HreStep,
   hreHasChains,
   hreMissionsPending,
   toHrePayoffRules,

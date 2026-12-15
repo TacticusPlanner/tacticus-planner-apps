@@ -11,8 +11,10 @@
     "endsIn": "Se termine dans {{when}}",
     "startsIn": "Commence dans {{when}}",
     "previewNote": "Cet événement n'a pas encore commencé. La progression des missions, les raids et le rythme s'ouvrent dès qu'il est en cours.",
+    "payoffPreviewNote": "Cet événement n'a pas encore commencé. Planifie avec les points que tu vises ; Aujourd'hui et Ma progression s'ouvrent dès qu'il démarre.",
     "past": "Terminé",
-    "pastNote": "Cet événement est terminé. Ses missions sont affichées pour référence."
+    "pastNote": "Cet événement est terminé. Ses missions sont affichées pour référence.",
+    "payoffPastNote": "Cet événement est terminé. Ses gains sont affichés pour référence."
   },
   "switcher": {
     "label": "Choisir un événement de sortie de héros",
@@ -299,6 +301,85 @@
       "arenaSummoners": "Choisissez des adversaires avec des invocateurs : leurs invocations comptent aussi comme des éliminations.",
       "wholeTrack": "Déployez toutes les unités, des plus faibles aux plus fortes : utilisez la capacité de chacune, laissez-la tomber, et la suivante se déploie.",
       "noEventPoints": "Ces batailles comptent pour la mission mais ne rapportent pas de points d'événement."
+    }
+  },
+  "payoff": {
+    "title": "Où l'événement se termine",
+    "description": "Le palier du héros selon tes points, ton rang et tes dépenses. Les caisses donnent des fragments fixes ; seuls les extras payants sont estimés.",
+    "preset": "Dépenses",
+    "presets": {
+      "free": "Gratuit",
+      "light": "Léger : pass semaine 1 et Livraison bonus",
+      "heavy": "Élevé : chaque pass, livraison et pack"
+    },
+    "rank": "Rang au classement",
+    "ranks": {
+      "top": "Top {{rank}}",
+      "outside": "Hors du top {{rank}}"
+    },
+    "pointsNow": "Points d'événement actuels",
+    "pointsEnd": "Points d'événement à la fin",
+    "pointsDecrease": "1 000 points de moins",
+    "pointsIncrease": "1 000 points de plus",
+    "pointsClear": "Effacer",
+    "projected": "{{points}} points à la fin à ton rythme actuel.",
+    "currency": "Monnaie",
+    "total": "Total",
+    "sources": {
+      "milestones": "Paliers",
+      "chains": "Chaînes de missions gratuites",
+      "battlePass": "Quotidiennes du Battle Pass",
+      "dailyPayouts": "Gains quotidiens du classement",
+      "leaderboardChests": "Coffres du classement",
+      "premiumPass": "Pass d'événement et sa chaîne",
+      "bonusDelivery": "Livraison bonus (estimation)",
+      "premiumBattlePass": "Hebdomadaires du Battle Pass premium",
+      "bundles": "Packs de monnaie"
+    },
+    "crates": "Caisses",
+    "cratesValue": "{{crates}} sur {{total}} ouvertes ({{spent}} dépensés)",
+    "shards": "Fragments",
+    "shardsValue": "{{crates}} des caisses + {{chests}} des coffres du classement = {{total}}",
+    "reaches": "Atteint",
+    "notUnlocked": "Non débloqué",
+    "next": "Il manque {{shards}} fragments pour {{step}}",
+    "assumes": "Compte chaque mission des chaînes gratuites et chaque quotidienne du Battle Pass de l'événement.",
+    "assumesPaid": "Les extras payants utilisent la monnaie habituelle des offres ; vérifie les offres de l'événement en jeu.",
+    "needed": {
+      "title": "Points nécessaires par palier",
+      "description": "Points en fin d'événement pour chaque palier à ce rang et ces dépenses.",
+      "none": "Sans points",
+      "unreachable": "Inaccessible",
+      "points": "{{points}} points"
+    },
+    "today": {
+      "title": "Aujourd'hui",
+      "description": "La prochaine caisse et la prochaine mission de chaque chaîne.",
+      "crate": "Prochaine caisse",
+      "crateValue": "Caisse {{number}} : {{cost}} monnaie pour {{shards}} fragments.",
+      "crateReady": "Tu peux l'ouvrir maintenant.",
+      "crateMissing": "Encore {{currency}} monnaie.",
+      "allCrates": "Toutes les caisses sont ouvertes.",
+      "chainDone": "{{done}} sur {{total}} faites",
+      "missionPays": "Rapporte {{currency}} monnaie.",
+      "needsPass": "Nécessite le pass d'événement.",
+      "chainComplete": "Chaîne terminée."
+    },
+    "progress": {
+      "title": "Ma progression",
+      "description": "Missions faites par chaîne, caisses ouvertes et monnaie détenue, enregistrées dans ce navigateur.",
+      "crates": "Caisses ouvertes",
+      "currency": "Monnaie détenue",
+      "optional": "Facultatif",
+      "decrease": "Un de moins",
+      "increase": "Un de plus"
+    },
+    "chains": {
+      "free_chain_1": "Chaîne gratuite 1",
+      "free_chain_2": "Chaîne gratuite 2",
+      "bonus_chain": "Chaîne bonus",
+      "premium_chain_week1": "Chaîne premium, semaine 1",
+      "premium_chain_week2": "Chaîne premium, semaine 2"
     }
   }
 }

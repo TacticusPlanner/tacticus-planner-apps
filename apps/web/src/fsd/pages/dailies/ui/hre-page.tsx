@@ -81,6 +81,7 @@ import { HreCampaignTeams } from "./hre/hre-campaign-teams"
 import { HreTeamCard } from "./hre/hre-team-card"
 import { HreTeamSummary } from "./hre/hre-team-summary"
 import { DailiesEventToolbar } from "./dailies-event-toolbar"
+import { HrePayoffSection } from "./hre-payoff/hre-payoff-section"
 import { useHreTutorial } from "./hre-page.tutorial"
 
 const NO_MISSIONS: readonly HreMission[] = []
@@ -126,7 +127,10 @@ export function HrePage() {
   const defaultKey = ready?.defaultKey ?? null
   const instance = ready?.instance ?? null
   const hero = ready?.hero ?? null
-  const rules = ready?.rules ?? null
+  // A 1.45 event (mission chains) shows the payoff layout instead of the mission tracker.
+  const payoffRules = ready?.payoff ?? null
+  const payoffEvent = payoffRules ? instance : null
+  const rules = payoffRules ? null : (ready?.rules ?? null)
   const missions = rules?.missions ?? NO_MISSIONS
   // Without the served rules the event shows only its header and a notice.
   const event = rules ? instance : null
@@ -581,9 +585,10 @@ export function HrePage() {
     hasTokens: tokenRows.length > 0,
   })
   useHreTabViewed(
-    event && ready ? (past ? "past" : running ? "running" : "upcoming") : null,
+    ready ? ((event ?? payoffEvent)?.status ?? null) : null,
     running ? progress.mission : null,
-    instance?.key ?? null
+    instance?.key ?? null,
+    payoffEvent ? "payoff" : "tracker"
   )
 
   return (
@@ -620,7 +625,7 @@ export function HrePage() {
         <div data-testid="hre-status">
           <HreEventHeader state={state} />
         </div>
-        {instance && !rules ? (
+        {instance && !rules && !payoffRules ? (
           <p
             className="text-sm text-muted-foreground"
             data-testid={
@@ -650,6 +655,20 @@ export function HrePage() {
           </p>
         ) : null}
       </div>
+      {payoffEvent && payoffRules && ready ? (
+        <HrePayoffSection
+          endUtc={payoffEvent.entry.endUtc}
+          eventKey={payoffEvent.key}
+          factionId={hero?.faction ?? null}
+          heroName={heroName}
+          isMobile={isMobile}
+          nowMs={ready.nowMs}
+          rules={payoffRules}
+          status={payoffEvent.status}
+          startRarity={hero?.initialRarity ?? null}
+          startUtc={payoffEvent.entry.startUtc}
+        />
+      ) : null}
       {event ? (
         isMobile ? (
           <div className="space-y-5" data-testid="hre-sections">
