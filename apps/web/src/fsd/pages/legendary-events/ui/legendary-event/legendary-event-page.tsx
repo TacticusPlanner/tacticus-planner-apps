@@ -618,11 +618,14 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
       // Say what the action did, with Undo (LE audit 4, R4 and R5).
       const lane = t(`lanes.${laneId}`)
       const battle = battleIndex + 1
+      // A Stop here that also marked the battle says so: no other team reaches it (REQ-305).
       const message = dropped
-        ? t("tokenPlan.nextToken.toasts.depth", {
-            team: teamName,
-            depth: outcome.depth,
-          })
+        ? t(
+            outcome.markCells
+              ? "tokenPlan.nextToken.toasts.depthStopHere"
+              : "tokenPlan.nextToken.toasts.depth",
+            { team: teamName, depth: outcome.depth, lane, battle }
+          )
         : dropsObjectives
           ? t("tokenPlan.nextToken.toasts.objectives", {
               team: teamName,

@@ -11,8 +11,10 @@ import type { PlannedToken } from "../lib/token-plan"
 import type { MarkTokenHandler, StopTeamHandler } from "./next-token-card"
 
 /** A shown token's Maybe clear / Stop here actions (`testIdPrefix-partly`, `testIdPrefix-could-not`),
- *  each named after the mark it sets with its icon and a line on what it means, and Try another
- *  team (`testIdPrefix-stop`) when `onStopTeam` is given. */
+ *  each named after the mark it sets with its icon and a line on what it does (REQ-305: Maybe clear
+ *  holds the battle back for every team; Stop here ends the team, or on battle 1 drops the token's
+ *  objectives), and Try another team (`testIdPrefix-stop`, end the team without trying) when
+ *  `onStopTeam` is given. */
 export function TokenMarkButtons({
   token,
   isMobile,
@@ -33,6 +35,7 @@ export function TokenMarkButtons({
     battle: token.battleIndex + 1,
     previous: token.battleIndex,
   }
+  const firstBattle = token.battleIndex === 0
   const mark = (status: LegendaryEventAnnotationStatus) =>
     onMarkToken(
       token.laneId,
@@ -57,8 +60,17 @@ export function TokenMarkButtons({
         {t("tokenPlan.nextToken.actions.maybe")}
       </ActionButton>
       <ActionButton
-        ariaLabel={t("tokenPlan.nextToken.actions.stopHereLabel", labels)}
-        hint={t("tokenPlan.nextToken.actions.stopHereHint")}
+        ariaLabel={t(
+          firstBattle
+            ? "tokenPlan.nextToken.actions.stopHereFirstLabel"
+            : "tokenPlan.nextToken.actions.stopHereLabel",
+          labels
+        )}
+        hint={t(
+          firstBattle
+            ? "tokenPlan.nextToken.actions.stopHereFirstHint"
+            : "tokenPlan.nextToken.actions.stopHereHint"
+        )}
         icon={<AnnotationMarkIcon status="stopHere" />}
         isMobile={isMobile}
         onClick={() => mark("stopHere")}

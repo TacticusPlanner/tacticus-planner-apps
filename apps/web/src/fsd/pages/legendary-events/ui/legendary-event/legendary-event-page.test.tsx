@@ -1,3 +1,4 @@
+import { toast } from "@workspace/ui/lib/toast"
 import {
   MemoryRouter,
   Route,
@@ -17,7 +18,6 @@ import {
 } from "vitest"
 
 import { catalogManifestMetadataKey } from "@workspace/game-catalog"
-import { toast } from "@workspace/ui/lib/toast"
 import { replaceGameCatalogDataset } from "@workspace/game-catalog/testing"
 
 import { CreateGoalLauncherContext } from "@/entities/goal"
@@ -1244,12 +1244,19 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       await seedProgress(runOneProgress)
       planApi.teams = [deepTeam]
       planApi.put.mockReturnValue(new Promise(() => {}))
+      const success = vi.spyOn(toast, "success")
       renderPage("/legendary-events/astarLysander")
       await screen.findByTestId("next-token-view")
 
       act(() => {
         fireEvent.click(screen.getByTestId("next-token-could-not"))
       })
+      // The message says the battle got marked too, since no other team reaches it (REQ-305).
+      expect(success).toHaveBeenCalledWith(
+        "Deep now plays up to battle 1. No other team reaches Alpha battle 2, so it is marked Stop here",
+        expect.anything()
+      )
+      success.mockRestore()
 
       // Deep fell short on battle 2 and no other Alpha team reaches it: its depth drops to 1 (the
       // battles before), then the cells are marked; the first write is still in flight.
