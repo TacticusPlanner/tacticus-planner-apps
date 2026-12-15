@@ -18,6 +18,7 @@ describe("Library routes", () => {
       "raid-bosses",
       "raid-bosses/:entityId",
       "shops",
+      "offers",
     ])
   })
 

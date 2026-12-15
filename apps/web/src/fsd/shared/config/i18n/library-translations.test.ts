@@ -133,6 +133,10 @@ describe("Library translations", () => {
       expect(leafKeys(locale.items).toSorted(compareCodeUnits)).toEqual(
         leafKeys(en.items).toSorted(compareCodeUnits)
       )
+      // Offers copy has words shared with English ("Premium", "{{multiple}}×"), so only the keys are compared.
+      expect(leafKeys(locale.offers).toSorted(compareCodeUnits)).toEqual(
+        leafKeys(en.offers).toSorted(compareCodeUnits)
+      )
     }
   })
 })

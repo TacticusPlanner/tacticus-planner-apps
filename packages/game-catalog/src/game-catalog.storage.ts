@@ -50,3 +50,4 @@ export type NpcEncounterStorageModel = StorageModel<"npc-encounters">
 export type GuildWarSeasonStorageModel = StorageModel<"guild-war">
 export type SurvivalEventStorageModel = StorageModel<"survival-events">
 export type BattleBoardStorageModel = StorageModel<"battle-boards">
+export type OfferStorageModel = StorageModel<"offers">

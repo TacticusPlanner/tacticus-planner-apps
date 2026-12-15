@@ -1,0 +1,135 @@
+import { useTranslation } from "react-i18next"
+import { gemIcon } from "@workspace/game-catalog"
+import { Pressable } from "@workspace/ui/components/pressable"
+
+import { useNumberFormat } from "@/shared/lib"
+import { EntityIcon, TruncatedText } from "@/shared/ui"
+import type { EventRewardFormat } from "@/widgets/event-rewards"
+
+import {
+  isUnpricedReward,
+  offerMultiple,
+  offerName,
+  offerWorthUsd,
+  rewardsByValue,
+} from "../../model/offers/library-offers"
+import type {
+  LibraryOffer,
+  LibraryOfferReward,
+} from "../../model/offers/library-offers"
+
+/** Rewards drawn in a row before "+N". */
+const ROW_REWARDS = 4
+
+/**
+ * One offer in the list: its name and category, its most valuable rewards as icons with amounts,
+ * and its price, Blackstone value and value for money. Opens the offer's details.
+ */
+export function OfferRow({
+  offer,
+  format,
+  onOpen,
+}: {
+  offer: LibraryOffer
+  format: EventRewardFormat
+  onOpen: (button: HTMLElement) => void
+}) {
+  const { t } = useTranslation("library")
+  const usd = useNumberFormat({ style: "currency", currency: "USD" })
+  const whole = useNumberFormat({ maximumFractionDigits: 0 })
+  const ratio = useNumberFormat({
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
+  const multiple = offerMultiple(offer)
+  const rewards = rewardsByValue(offer.rewards)
+  const shown = rewards.slice(0, ROW_REWARDS)
+  const unpriced = offer.rewards.filter(isUnpricedReward).length
+  return (
+    <Pressable
+      aria-haspopup="dialog"
+      className="flex w-full flex-col gap-2 rounded-lg border bg-card p-3 text-left sm:flex-row sm:items-center sm:gap-4"
+      data-offer-id={offer.id}
+      data-testid="library-offer-row"
+      onClick={(event) => onOpen(event.currentTarget)}
+    >
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <TruncatedText className="text-sm font-medium">
+          {offerName(offer.id)}
+        </TruncatedText>
+        <span className="text-xs text-muted-foreground">
+          {unpriced > 0
+            ? `${offer.category} · ${t("offers.row.unpriced", { count: unpriced })}`
+            : offer.category}
+        </span>
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {shown.map((reward, index) => (
+            <RewardAmount
+              format={format}
+              key={`${reward.type}-${index}`}
+              reward={reward}
+            />
+          ))}
+          {rewards.length > shown.length ? (
+            <span className="text-xs text-muted-foreground">
+              {t("offers.row.moreRewards", {
+                count: rewards.length - shown.length,
+              })}
+            </span>
+          ) : null}
+        </span>
+      </span>
+      <span className="grid shrink-0 grid-cols-3 items-baseline gap-3 text-right sm:w-72">
+        <span className="flex flex-col">
+          <span className="sr-only">{t("offers.details.price")}</span>
+          <span className="text-sm">
+            {offer.priceUsdCents > 0
+              ? usd.format(offer.priceUsdCents / 100)
+              : t("offers.row.free")}
+          </span>
+        </span>
+        <span className="flex flex-col items-end">
+          <span className="sr-only">{t("offers.details.value")}</span>
+          <span className="flex items-center justify-end gap-1 text-sm">
+            <EntityIcon alt="" size="icon" src={gemIcon()} />
+            {whole.format(offer.valueBs)}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {t("offers.row.worth", {
+              worth: usd.format(offerWorthUsd(offer)),
+            })}
+          </span>
+        </span>
+        <span className="flex flex-col">
+          <span className="sr-only">{t("offers.details.multiple")}</span>
+          <span className="text-base font-semibold">
+            {multiple === null
+              ? "–"
+              : t("offers.row.multiple", { multiple: ratio.format(multiple) })}
+          </span>
+        </span>
+      </span>
+    </Pressable>
+  )
+}
+
+/** A reward's icon and amount; its name is in the icon's alt text. */
+function RewardAmount({
+  reward,
+  format,
+}: {
+  reward: LibraryOfferReward
+  format: EventRewardFormat
+}) {
+  const display = format.reward(reward.type)
+  const amount =
+    reward.min === reward.max
+      ? format.number(reward.min)
+      : `${format.number(reward.min)}–${format.number(reward.max)}`
+  return (
+    <span className="flex items-center gap-1 text-xs">
+      <EntityIcon alt={display.label} size="icon-lg" src={display.iconUrl} />
+      <span className="tabular-nums">{amount}</span>
+    </span>
+  )
+}

@@ -34,6 +34,10 @@
     },
     "upgrades": {
       "description": "Jedes Verbesserungsmaterial: Rezept, wo man es farmt und welche Charaktere es verwenden."
+    },
+    "offers": {
+      "label": "Angebote",
+      "description": "Jedes kostenpflichtige Angebot, bewertet in Blackstone und Dollar."
     }
   },
   "loading": "Bibliotheksdaten werden geladen…",
@@ -822,5 +826,81 @@
     "raidBossTitle": "{{name}} (Gildenraid-Boss): Werte und Fähigkeiten",
     "raidPrimeTitle": "{{name}} (Gildenraid-Prime): Werte und Fähigkeiten",
     "related": "Weitere Charaktere: {{faction}}"
+  },
+  "offers": {
+    "toolbar": {
+      "label": "Angebote finden",
+      "search": "Angebote suchen",
+      "category": "Kategorie",
+      "allCategories": "Alle Kategorien",
+      "sort": "Sortieren",
+      "sorts": {
+        "multiple": "Preis-Leistung",
+        "value": "Blackstone-Wert",
+        "price": "Preis"
+      },
+      "clearFilters": "Filter zurücksetzen"
+    },
+    "howToRead": {
+      "summary": "So werden Angebote bewertet",
+      "rate": "Jede Belohnung wird in Blackstone bewertet, dann wird die Summe zu {{rate}} Blackstone pro Dollar umgerechnet, dem Kurs des Blackstone-Pakets für 19,99 $. „ד ist dieser Wert geteilt durch den Preis des Angebots.",
+      "prices": "Die Preise stammen aus den Blackstone-Shops des Spiels, wo es den Gegenstand verkauft, sonst von einem ähnlichen Gegenstand und vom durchschnittlichen Inhalt einer Truhe oder Ziehung. Belohnungen ohne fairen Preis (Eventpunkte, Modus-Marken) zählen nicht zum Wert."
+    },
+    "row": {
+      "multiple": "{{multiple}}×",
+      "free": "Kostenlos",
+      "worth": "Wert {{worth}}",
+      "unpriced_one": "{{count}} Belohnung ohne Preis",
+      "unpriced_other": "{{count}} Belohnungen ohne Preis",
+      "moreRewards": "+{{count}}"
+    },
+    "showMore": "{{count}} weitere anzeigen",
+    "shownOf": "{{shown}} von {{total}} Angeboten",
+    "details": {
+      "price": "Preis",
+      "value": "Wert",
+      "worth": "Gegenwert",
+      "multiple": "Preis-Leistung",
+      "rewards": "Belohnungen",
+      "each": "{{amount}} × {{price}}",
+      "unpriced": "Ohne Preis",
+      "close": "Schließen",
+      "basis": {
+        "market": "Preis im Blackstone-Shop",
+        "projected": "Geschätzt nach einem ähnlichen Gegenstand",
+        "currency": "Kurs der Shop-Währung",
+        "chest": "Durchschnittlicher Truheninhalt",
+        "dropTable": "Durchschnittliche Ziehung",
+        "unpriced": "Nicht gezählt: kein fairer Preis",
+        "unknown": "Noch ohne Preis"
+      },
+      "via": {
+        "lhe_bundle_bonus": "Bundle-Bonus, mit 3 Medaillen in jedem Kampf",
+        "battlePassPremium": "Premium-Stufe",
+        "battlePassExtraPremium": "Extra-Premium-Stufe"
+      }
+    },
+    "empty": {
+      "title": "Noch keine Angebote",
+      "description": "Angebote erscheinen, sobald die Spieldaten synchronisiert sind."
+    },
+    "noMatch": {
+      "title": "Keine passenden Angebote",
+      "description": "Versuche eine andere Suche oder Kategorie.",
+      "clearSearch": "Suche zurücksetzen"
+    },
+    "tour": {
+      "find": {
+        "title": "Angebot finden",
+        "content": "Suche nach Name oder Belohnung, wähle eine Kategorie und sortiere nach Preis-Leistung, Blackstone-Wert oder Preis."
+      },
+      "offer": {
+        "title": "Angebot öffnen",
+        "content": "Sieh, was jede Belohnung in Blackstone wert ist und woher ihr Preis kommt."
+      }
+    },
+    "reward": {
+      "heroUnlock": "{{unit}} freischalten"
+    }
   }
 }

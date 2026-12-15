@@ -200,6 +200,7 @@ export {
   type GuildWarSeasonStorageModel,
   type SurvivalEventStorageModel,
   type BattleBoardStorageModel,
+  type OfferStorageModel,
   type NpcEncounterStorageModel,
 } from "./game-catalog.storage"
 
