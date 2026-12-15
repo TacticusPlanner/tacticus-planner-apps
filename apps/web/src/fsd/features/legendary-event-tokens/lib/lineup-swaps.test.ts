@@ -14,6 +14,7 @@ import { lysanderEvent } from "@/test/fixtures/legendary-events"
 import { missionSwapPath } from "./lineup-swaps"
 import { required } from "@/shared/lib"
 import type { SwapPathInput } from "./lineup-swaps"
+import type { UnitId } from "@workspace/game-domain"
 
 const mission = (index: number) =>
   required(
@@ -110,6 +111,48 @@ describe("missionSwapPath", () => {
         XENOS_ABILITIES
       )
     ).toEqual([])
+  })
+
+  it("keeps swapping units of the type in for a damage mission, the one dealing more of it first", () => {
+    const dealer = (
+      id: string,
+      melee: string,
+      ranged: string | null
+    ): LegendaryEventUnit => ({
+      ...required(unitsById.get("ultraCalgar"), "ultraCalgar"),
+      id: id as UnitId,
+      meleeDamage: melee,
+      rangedDamage: ranged,
+      activeAbilityDamage: [],
+      passiveAbilityDamage: [],
+    })
+    const units = new Map<string, LegendaryEventUnit>([
+      ["brawler1", dealer("brawler1", "Physical", null)],
+      ["brawler2", dealer("brawler2", "Physical", null)],
+      ["halfPsyker", dealer("halfPsyker", "Psychic", "Physical")],
+      ["psyker", dealer("psyker", "Psychic", null)],
+    ])
+    const path = missionSwapPath(
+      {
+        lane: { allowedUnitsFilter: [], unitsRestrictions: [] },
+        unitsById: units,
+        candidateIds: ["halfPsyker", "psyker"],
+        sureDepthOf: () => 10,
+      },
+      team(["brawler1", "brawler2"]),
+      {
+        ...mission(1),
+        kind: "damageType",
+        faction: null,
+        damageType: "Psychic",
+        text: "Defeat 15 waves of enemies in any wave-based game mode, Deal 25k Psychic damage",
+      }
+    )
+
+    expect(path.map((step) => step.swaps.at(-1))).toEqual([
+      { out: "brawler1", in: "psyker" },
+      { out: "brawler2", in: "halfPsyker" },
+    ])
   })
 
   it("leaves battle missions alone", () => {

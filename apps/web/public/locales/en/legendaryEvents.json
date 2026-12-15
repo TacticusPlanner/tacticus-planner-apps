@@ -991,6 +991,7 @@
         "button_one": "Progresses {{count}} mission",
         "button_other": "Progresses {{count}} missions",
         "uncounted": "counts",
+        "gainWaves": "+{{waves}} waves",
         "finishes": "done"
       },
       "upNext": "Up next",
@@ -1070,10 +1071,12 @@
         "title": "Missions this run",
         "doneAt": "done at token {{token}}",
         "reached": "{{reached}}/{{needed}} by the end of the run",
+        "reachedWaves": "{{reached}}/{{needed}} damage, {{waves}}/{{wavesNeeded}} waves by the end of the run",
         "notReached": "not reached by this plan",
         "estimate": "about",
         "untracked": "Every token counts: {{missions}}",
         "step": "{{mission}} {{total}}/{{needed}}",
+        "stepWaves": "{{mission}} {{total}}/{{needed}} damage, {{waves}}/{{wavesNeeded}} waves",
         "completes": "Mission done · {{mission}}",
         "none": "No open missions this run",
         "tracks": {
@@ -1374,6 +1377,7 @@
       "defeatTrait": "Defeat {{count}} {{trait}} enemies",
       "useAbilitiesWithAlliance": "Use abilities {{count}} times with {{alliance}} units",
       "damageType": "Deal {{damageType}} damage over {{count}} waves",
+      "damageTypeAmount": "Deal {{damage}} {{damageType}} damage and defeat {{count}} waves",
       "defeatWithAlliance": "Defeat {{count}} enemies with {{alliance}} units",
       "winWithoutTrait_one": "Win {{count}} battle without deploying any {{trait}} characters",
       "winWithoutTrait_other": "Win {{count}} battles without deploying any {{trait}} characters",

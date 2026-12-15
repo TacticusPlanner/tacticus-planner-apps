@@ -60,6 +60,7 @@ const enemies: Record<string, BattleEnemies> = {
     counts: {
       waves: 1,
       enemies: 40,
+      health: 0,
       byFaction: new Map([["AdeptusMechanicus", 40]]),
       byTrait: new Map(),
     },

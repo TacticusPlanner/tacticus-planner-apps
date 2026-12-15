@@ -1,5 +1,6 @@
 import {
   UNTRACKED_MISSION_KINDS,
+  missionNeeds,
   tokenMissionAmount,
 } from "@/entities/legendary-event"
 import type {
@@ -27,6 +28,20 @@ export interface TokenMissionStep {
   /** This token finishes the mission. */
   completes: boolean
   estimate: boolean
+  /** A damage mission's waves after this token (capped at `needed`); `total` is its damage. */
+  waves?: WavesStep
+}
+
+/** A damage mission's waves part (`MissionNeeds.waves`). */
+interface WavesCount {
+  total: number
+  needed: number
+}
+
+/** A token's step on a damage mission's waves part. */
+interface WavesStep extends WavesCount {
+  /** What the token adds to it. */
+  gained: number
 }
 
 /** One open mission of a run, as the Missions order reaches it. */
@@ -35,6 +50,8 @@ interface RunMissionStatus {
   needed: number
   /** The count the run's planned tokens reach (capped at `needed`). */
   reached: number
+  /** A damage mission's waves the run's tokens reach; `reached` is its damage. */
+  waves?: WavesCount
   /** The plan index of the token that finishes it, or null when the run never does. */
   doneAt: number | null
   estimate: boolean
@@ -93,14 +110,17 @@ export interface MissionOrderInput {
 interface Tracked {
   ref: LegendaryEventMissionRef
   needed: number
+  /** A damage mission's waves, needed as well (`MissionNeeds.waves`). */
+  waves?: number
   /** Every token progresses it (`UNTRACKED_MISSION_KINDS`): it finishes with the next token played. */
   untracked: boolean
   /** Its position among the run's tracked (measurable) missions, for their amounts. */
   slot: number
 }
 
-/** Per track, where its sequence stands: the current mission's position and what it still needs. */
-type Cursors = { at: number; left: number }[]
+/** Per track, where its sequence stands: the current mission's position and what it still needs
+ *  (and a damage mission's waves still to defeat). */
+type Cursors = { at: number; left: number; wavesLeft: number }[]
 
 interface Step {
   entry: Tracked
@@ -110,6 +130,7 @@ interface Step {
   gained: number
   completes: boolean
   estimate: boolean
+  waves?: WavesStep
   /** What it moved, as a share of the mission (a finished one adds one more). */
   value: number
 }
@@ -129,33 +150,76 @@ function playToken(
     const cursor = required(cursors[t], `cursor of track ${t}`)
     const entry = sequence[cursor.at]
     if (!entry) continue
-    const amount = entry.untracked ? null : amounts[entry.slot]
-    const moved = entry.untracked
-      ? cursor.left
-      : amount && amount.amount > 0
-        ? Math.min(amount.amount, cursor.left)
-        : 0
-    if (moved <= 0) continue
-    cursor.left -= moved
-    const completes = cursor.left === 0
-    steps.push({
+    const step = playEntry(
       entry,
-      total: entry.needed - cursor.left,
-      gained: moved,
-      completes,
-      estimate: entry.untracked || (amount?.estimate ?? false),
-      value: moved / entry.needed + (completes ? 1 : 0),
-    })
-    if (completes) {
+      cursor,
+      entry.untracked ? null : (amounts[entry.slot] ?? null)
+    )
+    if (!step) continue
+    steps.push(step)
+    if (step.completes) {
       cursor.at += 1
-      cursor.left = sequence[cursor.at]?.needed ?? 0
+      const next = sequence[cursor.at]
+      cursor.left = next?.needed ?? 0
+      cursor.wavesLeft = next?.waves ?? 0
     }
   }
   return steps
 }
 
+/** One token's play on a track's current mission, moving `cursor`; null when it moves nothing. */
+function playEntry(
+  entry: Tracked,
+  cursor: Cursors[number],
+  amount: MissionAmount | null
+): Step | null {
+  const moved = entry.untracked
+    ? cursor.left
+    : Math.max(0, Math.min(amount?.amount ?? 0, cursor.left))
+  const waves =
+    entry.waves === undefined
+      ? 0
+      : Math.max(0, Math.min(amount?.waves ?? 0, cursor.wavesLeft))
+  if (moved <= 0 && waves <= 0) return null
+  const before = missionShare(entry, cursor)
+  cursor.left -= moved
+  cursor.wavesLeft -= waves
+  const completes = cursor.left === 0 && cursor.wavesLeft === 0
+  return {
+    entry,
+    total: entry.needed - cursor.left,
+    gained: moved,
+    completes,
+    estimate: entry.untracked || (amount?.estimate ?? false),
+    // A damage mission moves as far as its part furthest behind.
+    value: missionShare(entry, cursor) - before + (completes ? 1 : 0),
+    ...(entry.waves === undefined
+      ? {}
+      : {
+          waves: {
+            total: entry.waves - cursor.wavesLeft,
+            needed: entry.waves,
+            gained: waves,
+          },
+        }),
+  }
+}
+
+/** How much of the current mission is done (0 to 1): a damage mission counts its part furthest
+ *  behind. */
+function missionShare(entry: Tracked, cursor: Cursors[number]): number {
+  const share = 1 - cursor.left / entry.needed
+  return entry.waves === undefined
+    ? share
+    : Math.min(share, 1 - cursor.wavesLeft / entry.waves)
+}
+
 const startCursors = (sequences: readonly (readonly Tracked[])[]): Cursors =>
-  sequences.map((sequence) => ({ at: 0, left: sequence[0]?.needed ?? 0 }))
+  sequences.map((sequence) => ({
+    at: 0,
+    left: sequence[0]?.needed ?? 0,
+    wavesLeft: sequence[0]?.waves ?? 0,
+  }))
 
 /**
  * The Missions order of the token plan (spec: Missions order): the same tokens, reordered inside
@@ -254,9 +318,12 @@ function playSection({
 }): RunMissionSummary {
   const slots = original.map((token) => token.slot)
 
-  const reached = measured.map(() => 0)
-  const doneAt: (number | null)[] = measured.map(() => null)
-  const estimate = measured.map(() => false)
+  const reach: MissionReach[] = measured.map(() => ({
+    reached: 0,
+    waves: 0,
+    doneAt: null,
+    estimate: false,
+  }))
   const cursors = startCursors(sequences)
   for (const [offset, { token, variant }] of ordered.entries()) {
     const index = section.start + offset
@@ -270,35 +337,70 @@ function playSection({
       sequences,
       cursors,
       amountsOf.of(token, variant)
-    )) {
-      const { entry } = step
-      if (!entry.untracked) {
-        reached[entry.slot] = step.total
-        estimate[entry.slot] = estimate[entry.slot] === true || step.estimate
-        if (step.completes) doneAt[entry.slot] = index
-      }
-      required(steps[index], `steps of token ${index}`).push({
-        ref: entry.ref,
-        total: step.total,
-        gained: step.gained,
-        needed: entry.needed,
-        completes: step.completes,
-        estimate: entry.untracked || estimate[entry.slot] === true,
-      })
-    }
+    ))
+      required(steps[index], `steps of token ${index}`).push(
+        recordStep(reach, step, index)
+      )
   }
   return {
     run: section.run,
-    missions: measured.map((ref, m) => ({
-      ref,
-      needed: Math.max(1, ref.mission.count),
-      reached: required(reached[m], `reached of mission ${m}`),
-      // Null until a token completes the mission.
-      doneAt: doneAt[m] ?? null,
-      estimate: required(estimate[m], `estimate of mission ${m}`),
-    })),
+    missions: measured.map((ref, m) =>
+      missionStatus(ref, required(reach[m], `reach of mission ${m}`))
+    ),
     untracked,
     completed,
+  }
+}
+
+/** How far a run's tokens take one tracked mission (`waves`: a damage mission's waves). */
+interface MissionReach {
+  reached: number
+  waves: number
+  /** Null until a token completes the mission. */
+  doneAt: number | null
+  estimate: boolean
+}
+
+/** A played step as the plan shows it, noted in its mission's reach. */
+function recordStep(
+  reach: MissionReach[],
+  step: Step,
+  index: number
+): TokenMissionStep {
+  const { entry } = step
+  const mission = entry.untracked ? undefined : reach[entry.slot]
+  if (mission) {
+    mission.reached = step.total
+    if (step.waves) mission.waves = step.waves.total
+    mission.estimate = mission.estimate || step.estimate
+    if (step.completes) mission.doneAt = index
+  }
+  return {
+    ref: entry.ref,
+    total: step.total,
+    gained: step.gained,
+    needed: entry.needed,
+    completes: step.completes,
+    estimate: entry.untracked || mission?.estimate === true,
+    ...(step.waves ? { waves: step.waves } : {}),
+  }
+}
+
+/** A run's open mission as its tokens reach it (`waves`: a damage mission's waves reached). */
+function missionStatus(
+  ref: LegendaryEventMissionRef,
+  reach: MissionReach
+): RunMissionStatus {
+  const needs = missionNeeds(ref.mission)
+  return {
+    ref,
+    needed: needs.needed,
+    reached: reach.reached,
+    ...(needs.waves === undefined
+      ? {}
+      : { waves: { total: reach.waves, needed: needs.waves } }),
+    doneAt: reach.doneAt,
+    estimate: reach.estimate,
   }
 }
 
@@ -390,9 +492,12 @@ function sequencesOf(
   for (const ref of open) {
     const untracked = UNTRACKED_MISSION_KINDS.has(ref.mission.kind)
     const sequence = byTrack.get(ref.track) ?? []
+    const needs = untracked
+      ? { needed: Math.max(1, ref.mission.count) }
+      : missionNeeds(ref.mission)
     sequence.push({
       ref,
-      needed: Math.max(1, ref.mission.count),
+      ...needs,
       untracked,
       slot: untracked ? -1 : measured.indexOf(ref),
     })
