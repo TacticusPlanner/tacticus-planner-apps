@@ -7,6 +7,6 @@ export {
   type PlanningSettings,
 } from "./model/types"
 
-export { toDailyEnergyTiers, type DailyEnergyTier } from "./model/energy-tiers"
+export { toDailyEnergyTiers } from "./model/energy-tiers"
 
 export { PlanningSettingsDialog } from "./ui/planning-settings-dialog"

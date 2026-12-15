@@ -66,7 +66,7 @@ export type ForYouContext = {
 }
 
 /** How a reward is priced for the player. */
-export type ForYouBasis =
+type ForYouBasis =
   /** The list price (the reward is not a shard or energy, or the player has no better price). */
   | "list"
   /** Shards a goal needs, at the player's cheapest price for them. */

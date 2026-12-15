@@ -20,7 +20,7 @@ type LibraryOfferSort = (typeof LIBRARY_OFFER_SORTS)[number]
 
 /** List prices for everyone, or For you prices for a signed-in player. */
 export const LIBRARY_OFFER_PRICES = ["list", "forYou"] as const
-export type LibraryOfferPrices = (typeof LIBRARY_OFFER_PRICES)[number]
+type LibraryOfferPrices = (typeof LIBRARY_OFFER_PRICES)[number]
 
 /** The Offers list's search, category, sort and open offer, carried in the URL. */
 export type LibraryOffersQuery = {
