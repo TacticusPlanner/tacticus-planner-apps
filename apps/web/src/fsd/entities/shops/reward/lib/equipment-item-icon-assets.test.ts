@@ -13,8 +13,15 @@ const shippedCatalogImages = new Set(
   ).map((path) => path.replace(/^\/public/, ""))
 )
 
-// Named items with no asset in V1 or the game data: they show EquipmentIcons.fallback.
-const KNOWN_GAPS = new Set(["I_Block_E005", "I_Block_L005"])
+// Named items with no asset in V1 or the game data: they show EquipmentIcons.fallback. The 1.45
+// relics came from the Android datamine, which has no sprites: drop them once Datamine PC ships their art.
+const KNOWN_GAPS = new Set([
+  "I_Block_E005",
+  "I_Block_L005",
+  "R_Booster_Block_TheUnwillingOrb",
+  "R_Booster_Crit_TempleRelics",
+  "R_Crit_BladeOfTheLaer",
+])
 
 // The 12 unnamed catalog items carry a `_<id>` placeholder name and are never shown by name.
 const namedIds = Object.entries(equipmentItems as Record<string, string>)
