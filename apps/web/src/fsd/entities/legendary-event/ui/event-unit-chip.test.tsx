@@ -258,13 +258,13 @@ describe("EventUnitChip details", () => {
     expect(chip.querySelector(".size-icon-md")).not.toBeNull()
   })
 
-  it("puts a team card's rank icon on the portrait, the rarity badge's size", async () => {
+  it("puts a team card's rank icon on the portrait, bigger than the rarity badge", async () => {
     render(<UnitChip card unit={helbrecht} />)
     const chip = await chipOf(HELBRECHT_LABEL)
     expect(chip).toHaveAttribute("data-layout", "card")
     const rank = chip.querySelector<HTMLElement>('img[src*="Rank_"]')
     const badge = screen.getByTestId("unit-chip-rarity")
-    expect(rank).toHaveClass("size-icon-sm", "absolute")
+    expect(rank).toHaveClass("size-icon-md", "absolute")
     expect(badge).toHaveClass("size-icon-sm")
     expect(rank?.parentElement).toBe(badge.parentElement)
   })

@@ -96,9 +96,11 @@ const PICK: LayoutLooks = {
   portrait: portraitClassName("portrait-sm"),
 }
 // Card (team card members, five to a row, feedback Dec 9): the portrait with the rarity badge and
-// the rank icon on its bottom corners, the same `icon-sm` size (feedback Dec 10: a rank icon in its
-// own column shrank with a narrow card), then the name and the levels under it, centred; the traits
-// under those.
+// the rank icon on its bottom corners (feedback Dec 10: a rank icon in its own column shrank with a
+// narrow card), then the name and the levels under it, centred; the traits under those. The rank
+// icon is `icon-md` (24px), as on the board's tiles and the team editor's rows, not the `icon-sm`
+// badge size: its tiers (I, II, III) differ only by small marks that don't read apart at 16px
+// (REQ-303). The rarity badge stays `icon-sm`.
 // The portrait's column takes the width the rank column leaves (none while the rank sits on the
 // portrait): with two auto columns a long name spread its extra width over both, pushing the
 // portrait left of the name's centre (feedback Dec 10).
@@ -110,8 +112,8 @@ const CARD: LayoutLooks = {
   portrait: portraitClassName("portrait-sm"),
   badge: "-bottom-1 -left-1",
   rank: "-ml-3 self-end",
-  rankSize: "icon-sm",
-  rankOnPortrait: "-right-1 -bottom-1",
+  rankSize: "icon-md",
+  rankOnPortrait: "-right-1.5 -bottom-1",
   traits: "mt-0.5 flex justify-center",
 }
 

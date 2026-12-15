@@ -9,8 +9,9 @@
  *   then the name with the ability levels under it. The board's columns are at least 8rem wide so
  *   the name keeps ~7 characters; the full name is in the details. The classes in
  *   `event-unit-chip.tsx` spell it out, as Tailwind needs.
- * - `card`: a team card member, five to a row (feedback Dec 9): the portrait with the rank icon on
- *   its corner, then the name and the ability levels under it, centred, on the rank colour.
+ * - `card`: a team card member, five to a row (feedback Dec 9): the portrait with a 24px rank icon
+ *   on its corner (REQ-303: D1/D2/D3 must read apart), then the name and the ability levels under
+ *   it, centred, on the rank colour.
  * - `pick`: a row of the team editor's unit list (feedback Dec 10): the board's tile with a
  *   `portrait-sm` (40px) portrait, filling the row.
  */
