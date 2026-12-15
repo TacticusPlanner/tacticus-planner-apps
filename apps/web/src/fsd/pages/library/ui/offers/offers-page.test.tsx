@@ -1,12 +1,32 @@
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
+import { setTestAuth } from "@/test/auth"
 import { render, screen, within } from "@/test/render"
 import { seedGameCatalog } from "@/test/seed"
 
+import type { OffersForYouState } from "../../model/offers/use-offers-for-you"
 import { OffersPage } from "./offers-page"
 
 vi.mock("@/shared/tour", () => ({ useTourPageSteps: () => {} }))
+
+/**
+ * The signed-in player: goals need 40 Weirdboy shards, which they farm at 20 Blackstone each, and
+ * energy costs them 0.5 Blackstone with 600 energy a day (300 Blackstone a day).
+ */
+const forYouState: OffersForYouState = {
+  status: "ready",
+  context: {
+    shardNeeds: new Map([["orksWeirdboy", 40]]),
+    farmShardBs: (unitId) => (unitId === "orksWeirdboy" ? 20 : undefined),
+    energyBs: 0.5,
+    dailyEnergy: 600,
+  },
+}
+
+vi.mock("../../model/offers/use-offers-for-you", () => ({
+  useOffersForYou: () => forYouState,
+}))
 
 const reward = (
   type: string,
@@ -131,6 +151,47 @@ describe("Library Offers", () => {
     expect(lines[0]).toHaveTextContent("3,570")
     expect(lines[0]).toHaveTextContent("102 × 35")
     expect(lines[2]).toHaveTextContent("Unpriced")
+  })
+
+  it("offers For you prices only when signed in", async () => {
+    await renderPage("/library/offers?prices=forYou")
+    await screen.findByTestId("library-offers-list")
+    expect(screen.queryByTestId("library-offers-prices")).toBeNull()
+    // Signed out, a For you link shows list values.
+    expect(screen.getAllByTestId("library-offer-row")[1]).toHaveTextContent(
+      "3,630"
+    )
+    expect(screen.queryByTestId("library-offer-days")).toBeNull()
+  })
+
+  it("values offers for the signed-in player", async () => {
+    setTestAuth({ authenticated: true })
+    const user = userEvent.setup()
+    await renderPage()
+    await screen.findByTestId("library-offers-list")
+    await user.click(screen.getByRole("radio", { name: "For you" }))
+
+    // The bundle: 20 tickets × 3 = 60, then 40 needed shards × 20 + 62 spare × 8.75 = 1,342.5.
+    const bundle = (await screen.findAllByTestId("library-offer-row")).find(
+      (row) =>
+        row.dataset.offerId === "realMoneyProduct_lhe_adventure_bundle_91"
+    )
+    if (!bundle) throw new Error("the Quest Bundle row is missing")
+    expect(bundle).toHaveTextContent("1,403")
+    // 1,402.5 Blackstone over 300 a day.
+    expect(within(bundle).getByTestId("library-offer-days")).toHaveTextContent(
+      "4.7 days of energy"
+    )
+
+    await user.click(bundle)
+    const details = await screen.findByRole("dialog")
+    expect(details).toHaveTextContent("Blackstone value for you")
+    const [shards] = within(details).getAllByTestId("library-offer-reward")
+    expect(shards?.dataset.basis).toBe("goalAndSurplus")
+    expect(shards).toHaveTextContent(
+      "Your goals need 40 · the rest at the Rogue Trader rate"
+    )
+    expect(shards).toHaveTextContent("40 × 20 + 62 × 8.75")
   })
 
   it("shows its empty state when the game data has no offers", async () => {

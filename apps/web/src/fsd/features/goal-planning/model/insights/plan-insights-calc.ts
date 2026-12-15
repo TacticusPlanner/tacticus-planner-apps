@@ -174,6 +174,7 @@ export function computePlanInsights(params: {
     mythicShards: 0,
   }
 
+  const shardNeedByUnit = new Map<string, number>()
   const goalNeeds: GoalNeed[] = []
   const orbGoalNeeds: OrbGoalNeed[] = []
   const provenance = new Map<EstimateResourceId, Set<string>>()
@@ -304,6 +305,12 @@ export function computePlanInsights(params: {
 
       totals.shards += need.shards
       totals.mythicShards += need.mythicShards
+      if (need.shards > 0) {
+        shardNeedByUnit.set(
+          detail.entityId,
+          (shardNeedByUnit.get(detail.entityId) ?? 0) + need.shards
+        )
+      }
     }
 
     // Upgrade materials are gross of base stock here; the totals, bottlenecks and campaign insights
@@ -630,6 +637,7 @@ export function computePlanInsights(params: {
     itemNeeds: {
       ...missing.needs(),
       upgrades: buildUpgradeNeeds(upgradeMaterials, craftedNeeds.needs()),
+      shards: shardNeedByUnit,
     },
     energyTotal,
     onslaughtTokens,

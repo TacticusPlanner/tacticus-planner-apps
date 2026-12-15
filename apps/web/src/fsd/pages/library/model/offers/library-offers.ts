@@ -18,12 +18,17 @@ export const LIBRARY_OFFERS_PAGE_SIZE = 50
 export const LIBRARY_OFFER_SORTS = ["multiple", "value", "price"] as const
 type LibraryOfferSort = (typeof LIBRARY_OFFER_SORTS)[number]
 
+/** List prices for everyone, or For you prices for a signed-in player. */
+export const LIBRARY_OFFER_PRICES = ["list", "forYou"] as const
+export type LibraryOfferPrices = (typeof LIBRARY_OFFER_PRICES)[number]
+
 /** The Offers list's search, category, sort and open offer, carried in the URL. */
 export type LibraryOffersQuery = {
   q: string
   /** The category to keep; "" for every category. */
   category: string
   sort: LibraryOfferSort
+  prices: LibraryOfferPrices
   /** The offer whose details are open; "" when none. */
   offer: string
 }
@@ -32,6 +37,7 @@ export const DEFAULT_LIBRARY_OFFERS_QUERY: LibraryOffersQuery = {
   q: "",
   category: "",
   sort: "multiple",
+  prices: "list",
   offer: "",
 }
 
@@ -47,6 +53,7 @@ export function readLibraryOffersQuery(
     q: params.get("q") ?? "",
     category: params.get("category") ?? "",
     sort: readOneOf(params.get("sort"), LIBRARY_OFFER_SORTS, "multiple"),
+    prices: readOneOf(params.get("prices"), LIBRARY_OFFER_PRICES, "list"),
     offer: params.get("offer") ?? "",
   }
 }
@@ -76,7 +83,7 @@ export const isUnpricedReward = (reward: LibraryOfferReward) =>
   reward.bs === null
 
 /** A reward's amount at the midpoint of its range. */
-const rewardAmount = (reward: Pick<LibraryOfferReward, "min" | "max">) =>
+export const rewardAmount = (reward: Pick<LibraryOfferReward, "min" | "max">) =>
   (reward.min + reward.max) / 2
 
 /** A reward's whole value in Blackstone (its amount at the midpoint times its price); null when unpriced. */
@@ -117,13 +124,22 @@ export function offerCategoryKey(category: string): string {
     .join("")
 }
 
-const SORT_KEYS: Record<
-  LibraryOfferSort,
-  (offer: LibraryOffer) => number | null
-> = {
-  multiple: offerMultiple,
-  value: (offer) => offer.valueBs,
-  price: (offer) => offer.priceUsdCents,
+/** An offer's value in Blackstone: its list value, or the player's own (For you). */
+export type OfferValueOf = (offer: LibraryOffer) => number
+
+const listValue: OfferValueOf = (offer) => offer.valueBs
+
+function sortKey(
+  sort: LibraryOfferSort,
+  valueOf: OfferValueOf
+): (offer: LibraryOffer) => number | null {
+  if (sort === "price") return (offer) => offer.priceUsdCents
+  if (sort === "value") return valueOf
+  return (offer) =>
+    offerMultiple({
+      valueBs: valueOf(offer),
+      priceUsdCents: offer.priceUsdCents,
+    })
 }
 
 /** Highest first; an offer with no key (a free offer's multiple) last. */
@@ -134,17 +150,18 @@ function compareKeys(a: number | null, b: number | null): number {
 }
 
 /**
- * The offers the query keeps, in its sort order (ties by id). The search matches the offer's name,
- * id, category and its rewards' types and labels.
+ * The offers the query keeps, in its sort order (ties by id), valued by `valueOf` (list values by
+ * default). The search matches the offer's name, id, category and its rewards' types and labels.
  */
 export function filterLibraryOffers(
   offers: readonly LibraryOffer[],
   query: LibraryOffersQuery,
   searchText: (offer: LibraryOffer) => string,
-  locale: string
+  locale: string,
+  valueOf: OfferValueOf = listValue
 ): LibraryOffer[] {
   const search = query.q.trim().toLocaleLowerCase(locale)
-  const key = SORT_KEYS[query.sort]
+  const key = sortKey(query.sort, valueOf)
   return offers
     .filter(
       (offer) =>

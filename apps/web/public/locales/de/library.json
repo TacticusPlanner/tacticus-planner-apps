@@ -839,12 +839,22 @@
         "value": "Blackstone-Wert",
         "price": "Preis"
       },
-      "clearFilters": "Filter zurücksetzen"
+      "clearFilters": "Filter zurücksetzen",
+      "prices": "Preise",
+      "priceModes": {
+        "list": "Liste",
+        "forYou": "Für dich"
+      },
+      "priceHints": {
+        "list": "Dieselben Preise für alle",
+        "forYou": "Bewertet nach deinen Zielen, deinen Kampagnenknoten und deiner Einstellung für tägliche Energie"
+      }
     },
     "howToRead": {
       "summary": "So werden Angebote bewertet",
       "rate": "Jede Belohnung wird in Blackstone bewertet, dann wird die Summe zu {{rate}} Blackstone pro Dollar umgerechnet, dem Kurs des Blackstone-Pakets für 19,99 $. „ד ist dieser Wert geteilt durch den Preis des Angebots.",
-      "prices": "Die Preise stammen aus den Blackstone-Shops des Spiels, wo es den Gegenstand verkauft, sonst von einem ähnlichen Gegenstand und vom durchschnittlichen Inhalt einer Truhe oder Ziehung. Belohnungen ohne fairen Preis (Eventpunkte, Modus-Marken) zählen nicht zum Wert."
+      "prices": "Die Preise stammen aus den Blackstone-Shops des Spiels, wo es den Gegenstand verkauft, sonst von einem ähnlichen Gegenstand und vom durchschnittlichen Inhalt einer Truhe oder Ziehung. Belohnungen ohne fairen Preis (Eventpunkte, Modus-Marken) zählen nicht zum Wert.",
+      "forYou": "Angemeldet kannst du Preise auf „Für dich“ stellen, um Angebote für dich zu bewerten: Splitter, die deine Ziele brauchen, zu deinem günstigsten Preis (Energie auf einem Kampagnenknoten, den du abräumen kannst, oder 35 Blackstone im Shop), Splitter, die kein Ziel braucht, zu dem, was der Rogue Trader zahlt (8,75 Blackstone), und Energie zum Preis der letzten Auffüllung, die deine Einstellung für tägliche Energie kauft. Tage sind dieser Wert in Tagen deiner täglichen Energie."
     },
     "row": {
       "multiple": "{{multiple}}×",
@@ -854,7 +864,9 @@
       "unpriced_other": "{{count}} Belohnungen ohne Preis",
       "moreRewards": "+{{count}}",
       "valueForMoney": "Preis-Leistung",
-      "hiddenRewards": "Außerdem: {{rewards}}"
+      "hiddenRewards": "Außerdem: {{rewards}}",
+      "days_one": "{{days}} Tag Energie",
+      "days_other": "{{days}} Tage Energie"
     },
     "showMore": "{{count}} weitere anzeigen",
     "details": {
@@ -879,6 +891,16 @@
         "lhe_bundle_bonus": "Bundle-Bonus, mit 3 Medaillen in jedem Kampf",
         "battlePassPremium": "Premium-Stufe",
         "battlePassExtraPremium": "Extra-Premium-Stufe"
+      },
+      "valueForYou": "Blackstone-Wert für dich",
+      "days_one": "Wert von {{days}} Tag deiner täglichen Energie.",
+      "days_other": "Wert von {{days}} Tagen deiner täglichen Energie.",
+      "eachSplit": "{{needed}} × {{price}} + {{rest}} × {{restPrice}}",
+      "forYou": {
+        "goal": "Deine Ziele brauchen {{needed}} · dein günstigster Preis",
+        "surplus": "Kein Ziel braucht sie · Kurs des Rogue Trader",
+        "goalAndSurplus": "Deine Ziele brauchen {{needed}} · der Rest zum Kurs des Rogue Trader",
+        "energy": "Energie zu deinem Auffüllpreis"
       }
     },
     "empty": {
