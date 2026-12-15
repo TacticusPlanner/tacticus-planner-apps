@@ -230,7 +230,16 @@
   "unitChip": {
     "abilities": "Aktiv {{active}} · Passiv {{passive}}",
     "notOwned": "Nicht im Besitz",
-    "openInLibrary": "In der Bibliothek öffnen"
+    "openInLibrary": "In der Bibliothek öffnen",
+    "damage": {
+      "title": "Schadensarten",
+      "melee": "Nahkampf",
+      "ranged": "Fernkampf",
+      "active": "Aktive Fähigkeit",
+      "passive": "Passive Fähigkeit",
+      "hits_one": "{{count}} Treffer",
+      "hits_other": "{{count}} Treffer"
+    }
   },
   "eventBoard": {
     "title": "Teams",

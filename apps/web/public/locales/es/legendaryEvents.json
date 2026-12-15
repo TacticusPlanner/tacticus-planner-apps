@@ -230,7 +230,16 @@
   "unitChip": {
     "abilities": "Activa {{active}} · Pasiva {{passive}}",
     "notOwned": "No obtenida",
-    "openInLibrary": "Abrir en la Biblioteca"
+    "openInLibrary": "Abrir en la Biblioteca",
+    "damage": {
+      "title": "Tipos de daño",
+      "melee": "Cuerpo a cuerpo",
+      "ranged": "A distancia",
+      "active": "Habilidad activa",
+      "passive": "Habilidad pasiva",
+      "hits_one": "{{count}} golpe",
+      "hits_other": "{{count}} golpes"
+    }
   },
   "eventBoard": {
     "title": "Equipos",

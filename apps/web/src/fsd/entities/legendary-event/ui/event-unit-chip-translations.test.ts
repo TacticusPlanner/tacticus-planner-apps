@@ -14,8 +14,8 @@ describe("Unit chip translations", () => {
     ["fr", fr],
   ])("translates every unit chip string into %s", (_locale, resource) => {
     for (const key of KEYS) {
-      const value = (resource.unitChip as Record<string, string>)[key]
-      const english = (en.unitChip as Record<string, string>)[key]
+      const value = (resource.unitChip as Record<string, unknown>)[key]
+      const english = (en.unitChip as Record<string, unknown>)[key]
       expect(value, key).toBeTruthy()
       expect(value, key).not.toBe(english)
     }
@@ -57,6 +57,22 @@ describe("Unit chip translations", () => {
     expect(Object.keys(tiles.parts)).toEqual(
       Object.keys(en.settings.unitTiles.parts)
     )
+  })
+
+  it.each([
+    ["de", de],
+    ["es", es],
+    ["fr", fr],
+  ])("translates the details' damage lines into %s", (_locale, resource) => {
+    const damage = resource.unitChip.damage
+    expect(Object.keys(damage)).toEqual(Object.keys(en.unitChip.damage))
+    for (const key of Object.keys(en.unitChip.damage) as Array<
+      keyof typeof damage
+    >) {
+      expect(damage[key], key).toBeTruthy()
+      expect(damage[key], key).not.toBe(en.unitChip.damage[key])
+    }
+    expect(damage.hits_other).toContain("{{count}}")
   })
 
   it("keeps the ability levels' placeholders in every language", () => {

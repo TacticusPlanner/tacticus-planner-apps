@@ -7,6 +7,7 @@ import {
   waitFor,
   within,
 } from "@/test/render"
+import { seedGameCatalog } from "@/test/seed"
 
 import type { EventUnitChipData as UnitChipData } from "../lib/event-unit-chip-data"
 import {
@@ -386,6 +387,36 @@ describe("EventUnitChip details", () => {
       vi.useRealTimers()
     }
     expect(onRowClick).not.toHaveBeenCalled()
+  })
+
+  it("lists the unit's damage types by where they come from", async () => {
+    await seedGameCatalog({
+      characters: [
+        {
+          id: "templHelbrecht",
+          name: "Helbrecht",
+          meleeDamage: "Power",
+          meleeHits: 3,
+          rangedDamage: "Bolter",
+          rangedHits: 2,
+          activeAbilityDamage: ["Bolter"],
+          passiveAbilityDamage: [],
+        },
+      ],
+    })
+    render(<UnitChip focusable unit={helbrecht} />)
+    fireEvent.click(
+      await screen.findByRole("button", { name: HELBRECHT_LABEL })
+    )
+    const damage = await within(await screen.findByRole("dialog")).findByTestId(
+      "unit-chip-damage"
+    )
+    const row = (origin: string) =>
+      damage.querySelector(`[data-origin="${origin}"]`)
+    expect(row("melee")).toHaveTextContent("Melee Power 3 hits")
+    expect(row("ranged")).toHaveTextContent("Ranged Bolter 2 hits")
+    expect(row("active")).toHaveTextContent("Active ability Bolter")
+    expect(row("passive")).toBeNull()
   })
 
   it("shows a locked unit's name and Not owned", async () => {

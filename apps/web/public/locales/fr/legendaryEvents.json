@@ -230,7 +230,16 @@
   "unitChip": {
     "abilities": "Active niv. {{active}} · Passive niv. {{passive}}",
     "notOwned": "Non possédée",
-    "openInLibrary": "Ouvrir dans la Bibliothèque"
+    "openInLibrary": "Ouvrir dans la Bibliothèque",
+    "damage": {
+      "title": "Types de dégâts",
+      "melee": "Mêlée",
+      "ranged": "Distance",
+      "active": "Capacité active",
+      "passive": "Capacité passive",
+      "hits_one": "{{count}} coup",
+      "hits_other": "{{count}} coups"
+    }
   },
   "eventBoard": {
     "title": "Équipes",

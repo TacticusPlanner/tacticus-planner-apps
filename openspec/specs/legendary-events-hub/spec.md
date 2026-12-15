@@ -551,8 +551,9 @@ A unit chip SHALL offer a details panel. It SHALL replace the native title toolt
 - **Its rarity:** letter badge, rarity name and its stars (or mythic wings).
 - **Its rank name.**
 - **Its ability levels**, in words ("Active 8 · Passive 8").
+- **Its damage types by source**, for a character the catalog knows, owned or locked: one line each for Melee, Ranged, Active ability and Passive ability with the damage type icons and names, and the hits for the melee and ranged attacks ("Melee · Power · 3 hits"). A source with no damage SHALL be left out, and ability damage the unit only reacts to (its damage-profile exclusions) SHALL NOT be listed.
 
-A locked unit's details SHALL show the long name and "Not owned". With no roster they SHALL show the long name only.
+A locked unit's details SHALL show the long name, "Not owned" and its damage types. With no roster they SHALL show the long name and damage types only.
 
 The details panel (opened by a click, Enter or a long-press) SHALL end with an **Open in Library** link to the unit's Library character page (`/library/characters/:id`), which shows its abilities at the player's levels, for owned and locked units alike. The hover/focus tooltip SHALL NOT hold the link, so it stays non-interactive. A tap on a chip SHALL NOT navigate by itself.
 
@@ -622,6 +623,19 @@ Opening the details:
 
 - **WHEN** the user hovers a unit chip with a mouse
 - **THEN** the tooltip shows the details without the "Open in Library" link
+
+#### Scenario: Details list damage types by source
+
+- **GIVEN** the catalog lists `templHelbrecht` with Power melee (3 hits), Bolter ranged (2 hits) and Bolter active ability damage, and no passive ability damage
+- **WHEN** his chip's details open
+- **THEN** they show "Melee" with Power and "3 hits", "Ranged" with Bolter and "2 hits", and "Active ability" with Bolter
+- **AND** no "Passive ability" line
+
+#### Scenario: Damage the unit only reacts to is left out
+
+- **GIVEN** `thousSekhetar`'s catalog passive ability damage is Psychic, which his damage-profile exclusions name
+- **WHEN** his chip's details open
+- **THEN** no "Passive ability" line lists Psychic
 
 ### Requirement: Players choose what Legendary Event unit tiles show
 
