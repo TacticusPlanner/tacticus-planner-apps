@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { tokenMarkIds, tokenMarkOutcome } from "./token-marks"
+import { gridStopTeam, tokenMarkIds, tokenMarkOutcome } from "./token-marks"
 
 describe("tokenMarkIds", () => {
   it("marks every cleared cell Stop here", () => {
@@ -112,5 +112,58 @@ describe("tokenMarkOutcome", () => {
       dropObjectives: [],
       markCells: true,
     })
+  })
+})
+
+describe("gridStopTeam", () => {
+  const teams = [
+    { id: "melee", laneId: "beta", objectiveIndexes: [0, 2] },
+    { id: "psykers", laneId: "beta", objectiveIndexes: [1] },
+    { id: "ranged", laneId: "beta", objectiveIndexes: [3] },
+    { id: "gamma", laneId: "gamma", objectiveIndexes: [1] },
+  ]
+  const depths: Record<string, number> = {
+    melee: 9,
+    psykers: 12,
+    ranged: 12,
+    gamma: 14,
+  }
+  // Battle 11 won in sync, none of its objectives cleared.
+  const won = [true, false, false, false, false, false]
+  const pick = (
+    tokens: { laneId: string; battleIndex: number; teamId: string }[],
+    battleIndex = 10,
+    cleared = won
+  ) =>
+    gridStopTeam({
+      laneId: "beta",
+      battleIndex,
+      cleared,
+      tokens,
+      teams,
+      depthOf: (id) => depths[id] ?? null,
+    })
+
+  it("picks the team the plan plays first on the battle", () => {
+    expect(
+      pick([
+        { laneId: "beta", battleIndex: 9, teamId: "ranged" },
+        { laneId: "beta", battleIndex: 10, teamId: "psykers" },
+        { laneId: "beta", battleIndex: 10, teamId: "ranged" },
+      ])
+    ).toBe("psykers")
+  })
+
+  it("else the furthest-reaching team with something left there, the earlier on a tie", () => {
+    expect(pick([])).toBe("psykers")
+    // Psykers' objective is already cleared on battle 11: Ranged is next.
+    expect(pick([], 10, [true, false, true, false, false, false])).toBe(
+      "ranged"
+    )
+  })
+
+  it("is null on battle 1 or when no team of the lane reaches the battle", () => {
+    expect(pick([], 0)).toBeNull()
+    expect(pick([], 12)).toBeNull()
   })
 })

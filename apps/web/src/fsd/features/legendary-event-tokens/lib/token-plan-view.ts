@@ -146,6 +146,9 @@ export interface TokenPlanViewInput {
   /** Plan each token with its run's stored depth (the 1-click plan's draft, whose teams carry a
    *  depth per run), instead of the current run's depth for every token. */
   perRunDepths?: boolean
+  /** Per team id, the battle (0-based) a Stop here ended it before this run, while its depth is
+   *  still the one that Stop here set: Close the gap never offers that battle to it again. */
+  stoppedTeams?: ReadonlyMap<string, number>
 }
 
 /** Why there is no next token (spec: Next token card), checked in this order. */
@@ -376,6 +379,7 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
           forecast: forecastInput,
           estimateDepthOf: (teamId) =>
             estimateByTeam.get(teamId)?.depth ?? null,
+          stoppedAt: (teamId) => input.stoppedTeams?.get(teamId) ?? null,
         })
       : null
 

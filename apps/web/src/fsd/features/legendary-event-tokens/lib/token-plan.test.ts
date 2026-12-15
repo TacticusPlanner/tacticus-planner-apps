@@ -9,6 +9,7 @@ import {
 } from "./token-plan.fixtures"
 import { nextToken, planTokens, revalueTokens } from "./token-plan"
 import { required } from "@/shared/lib"
+import type { LegendaryEventLaneRecord } from "@/entities/legendary-event"
 import type { PlannedToken } from "./token-plan"
 
 const summary = (tokens: PlannedToken[]) =>
@@ -19,6 +20,13 @@ const summary = (tokens: PlannedToken[]) =>
     token.points,
     token.runningPoints,
   ])
+
+/** The battles (1-based, ascending) a team plays in the plan. */
+const battlesOf = (plan: ReturnType<typeof planTokens>, teamId: string) =>
+  plan.tokens
+    .filter((token) => token.teamId === teamId)
+    .map((token) => token.battleIndex + 1)
+    .toSorted((a, b) => a - b)
 
 describe("planTokens", () => {
   it("works the Uthar Alpha example", () => {
@@ -117,6 +125,74 @@ describe("planTokens", () => {
     expect(battle2.map((token) => [token.points, token.clearedIds])).toEqual([
       [75, [1]],
     ])
+  })
+
+  describe("a team stopped by Stop here marks on a won battle (apps#1102)", () => {
+    // Battle 3 won in sync with none of its objectives: battle 4 is open.
+    const wonBattle3 = {
+      encounters: [
+        { objectivesCleared: [0, 1], highScore: 29, encounterPoints: 29 },
+        { objectivesCleared: [0], highScore: 31, encounterPoints: 31 },
+        { objectivesCleared: [0], highScore: 35, encounterPoints: 35 },
+      ],
+    } as unknown as LegendaryEventLaneRecord
+
+    it("plays no later battle once its objectives there are marked", () => {
+      const psyker = {
+        id: "psyker",
+        name: "Psyker",
+        objectiveIndexes: [3],
+        depth: 6,
+      }
+      const piercing = {
+        id: "piercing",
+        name: "Piercing",
+        objectiveIndexes: [4],
+        depth: 6,
+      }
+      const plan = planTokens({
+        lanes: workedLanes({
+          synced: wonBattle3,
+          teams: [psyker, piercing],
+          annotations: [mark(2, 4, "stopHere")],
+        }),
+        startingPoints: 0,
+      })
+
+      // Psyker's Melee is marked on battle 3: it still plays battles 1 and 2, never 4 to 6.
+      expect(battlesOf(plan, "psyker")).toEqual([1, 2])
+      // Piercing's objective isn't marked: it plays battle 3 and the later ones.
+      expect(battlesOf(plan, "piercing")).toEqual([1, 2, 3, 4, 5, 6])
+    })
+
+    it("stops only the team losing the most marked points on a whole-battle mark", () => {
+      const plan = planTokens({
+        lanes: workedLanes({
+          synced: wonBattle3,
+          annotations: [1, 2, 3, 4, 5].map((id) => mark(2, id, "stopHere")),
+        }),
+        startingPoints: 0,
+      })
+
+      // Melee (Ultramarines + Melee) is stopped; Five (Ultramarines only) plays on to battle 6.
+      expect(battlesOf(plan, "melee")).toEqual([1, 2])
+      expect(battlesOf(plan, "five")).toEqual([4, 5, 6])
+    })
+
+    it("stops nobody else once the team already ends before the battle", () => {
+      const plan = planTokens({
+        lanes: workedLanes({
+          synced: wonBattle3,
+          // Melee's depth was lowered to the battles before battle 3 (Stop here on the grid).
+          teams: [fiveTeam, { ...meleeTeam, depth: 2 }],
+          annotations: [1, 2, 3, 4, 5].map((id) => mark(2, id, "stopHere")),
+        }),
+        startingPoints: 0,
+      })
+
+      expect(battlesOf(plan, "melee")).toEqual([1, 2])
+      expect(battlesOf(plan, "five")).toEqual([4, 5, 6])
+    })
   })
 
   it("plans nothing for a team without a depth", () => {
