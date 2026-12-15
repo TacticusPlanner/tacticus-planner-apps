@@ -954,7 +954,8 @@
         "mostPointsPlayableNow": "Le plus de points parmi les combats jouables maintenant",
         "safestToMilestone": "Le combat le plus sûr qui atteint encore le palier {{milestone}} pendant cette manche",
         "safestToStep": "Le combat le plus sûr qui atteint encore {{step}} (palier {{milestone}}) pendant cette manche",
-        "missionsOrder": "Termine la mission en cours en un minimum de combats, pour les mêmes points de manche"
+        "missionsOrder": "Termine la mission en cours en un minimum de combats, pour les mêmes points de manche",
+        "safeFirst": "D'abord les combats sans risque : les plus risqués viennent plus tard dans cette manche, pour les mêmes points de manche"
       },
       "upcoming": "{{reason}} pour le début de la manche {{run}}",
       "upcomingUnknown": "{{reason}} pour le début de la prochaine manche",

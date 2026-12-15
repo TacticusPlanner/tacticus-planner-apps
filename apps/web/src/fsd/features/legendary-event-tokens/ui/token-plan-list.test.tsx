@@ -69,7 +69,7 @@ describe("TokenPlanList", () => {
     expect(screen.queryByTestId("token-plan-row")).toBeNull()
   })
 
-  it("groups consecutive tokens by team and marks milestones 13 and 14 on tokens 3 and 5", () => {
+  it("groups consecutive tokens by team and marks milestones 13 and 14 on tokens 3 and 6", () => {
     renderList(buildTokenPlanView(workedViewInput()))
     expand()
 
@@ -81,9 +81,9 @@ describe("TokenPlanList", () => {
           group.querySelectorAll("li[data-index]").length,
         ])
     ).toEqual([
-      ["melee", 1],
+      // Safe-first: Melee's battles 3–5, 2 and 1, then Five's likely battle 6 last.
+      ["melee", 3],
       ["five", 1],
-      ["melee", 2],
     ])
     expandRuns()
     const markers = screen.getAllByTestId("token-plan-marker")
@@ -94,7 +94,7 @@ describe("TokenPlanList", () => {
     expect(markers[0]).toHaveTextContent("Milestone 13 · +85 currency")
     expect(markers[1]!.closest("[data-index]")).toHaveAttribute(
       "data-index",
-      "4"
+      "5"
     )
     expect(markers[1]).toHaveTextContent("Milestone 14 · +90 currency")
     expect(capture).toHaveBeenCalledWith({
@@ -264,9 +264,15 @@ describe("TokenPlanList", () => {
     expand()
     expandRuns()
 
-    const row = screen.getAllByTestId("token-plan-row")[0]!
+    // Melee's battles come first and fold into one line on a phone; unfold them.
+    const [toggle] = screen.getAllByTestId("token-plan-group-toggle")
+    if (!toggle) throw new Error("no folded team")
+    fireEvent.click(toggle)
+    const [row] = screen.getAllByTestId("token-plan-row")
+    if (!row) throw new Error("no row")
     expect(row.children).toHaveLength(2)
-    expect(row).toHaveTextContent("+240")
+    // Battles 3–5 share one run line; battle 2 is the first single row.
+    expect(row).toHaveTextContent("+140")
   })
 
   it("starts a team playing several rows as one line on mobile, with the lane once in the header (LE audit 4, W5)", () => {

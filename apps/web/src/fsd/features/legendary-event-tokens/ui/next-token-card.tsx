@@ -25,8 +25,9 @@ import { groupUpNext } from "../lib/token-groups"
 import type { NextTokenChoice, PlannedToken } from "../lib/token-plan"
 import {
   missionsNextToken,
-  upNextTokens,
+  safetyTier,
   tokenClearBand,
+  upNextTokens,
 } from "../lib/token-plan-view"
 import type { NextTokenEmpty, TokenPlanView } from "../lib/token-plan-view"
 import { unknownChip } from "../lib/unit-chips"
@@ -548,7 +549,8 @@ function UpNext({
   const upcoming = groupUpNext(
     upNextTokens({ tokens }, { index: nextIndex }, tokens.length, runEnd),
     UP_NEXT_ROWS,
-    steps !== undefined
+    steps !== undefined,
+    (token) => safetyTier(view.depthByTeam.get(token.teamId), token)
   )
   if (upcoming.length === 0) return null
   return (

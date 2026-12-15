@@ -303,6 +303,22 @@ describe("NextTokenCard", () => {
     expect(group).toHaveTextContent("2–3")
   })
 
+  it("lists the run's likely clears last, tagged Likely clear (safe-first)", () => {
+    renderCard(buildTokenPlanView(workedViewInput()))
+    const rows = screen.getAllByTestId("up-next-row")
+    const last = rows.at(-1)
+    if (!last) throw new Error("no row")
+
+    // Five's battle 6 is past its safe depth of 5: Melee's safe battles come first.
+    expect(last).toHaveAttribute("data-team", "five")
+    expect(last).toHaveTextContent("Alpha · Battle 6")
+    expect(within(last).getByTestId("up-next-likely")).toHaveTextContent(
+      "Likely clear"
+    )
+    for (const row of rows.slice(0, -1))
+      expect(within(row).queryByTestId("up-next-likely")).toBeNull()
+  })
+
   it("keeps three columns on a phone, the team and cells under the battle", () => {
     renderCard(buildTokenPlanView(workedViewInput()), { isMobile: true })
     const table = screen.getByTestId("up-next-table")

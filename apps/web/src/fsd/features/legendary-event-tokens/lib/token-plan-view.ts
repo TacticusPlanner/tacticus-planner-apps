@@ -43,6 +43,8 @@ import type {
 import { runTokenSupply } from "./token-supply"
 import type { RunSupply } from "./token-supply"
 import { safestNextToken } from "./safest-next"
+import { safeFirstOrder } from "./safe-first-order"
+import type { SafetyTier } from "./safe-first-order"
 import type { TokenRisk } from "./safest-next"
 import { nextTokenMissions, tokenMissionProgress } from "./token-missions"
 import type {
@@ -370,8 +372,28 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
             tokenRisk(depthByTeam.get(token.teamId), token.battleIndex),
         })
       : null
-  const tokenPlan = safest?.plan ?? mostPoints
-  const forecast = safest?.forecast ?? mostPointsForecast
+  const pointsPlan = safest?.plan ?? mostPoints
+  // Safe plays first in each run (spec: Safe-first order); not in the 1-click plan, whose runs are
+  // projected.
+  const safeFirst = input.perRunDepths
+    ? pointsPlan.tokens
+    : safeFirstOrder(
+        pointsPlan.tokens,
+        supply
+          ? splitPlanByRun(pointsPlan.tokens.length, supply).sections
+          : [{ start: 0, count: pointsPlan.tokens.length }],
+        (token) => safetyTier(depthByTeam.get(token.teamId), token),
+        planInput.startingPoints
+      )
+  const reordered = safeFirst !== pointsPlan.tokens
+  const tokenPlan: TokenPlan = reordered
+    ? { ...pointsPlan, tokens: [...safeFirst] }
+    : pointsPlan
+  const pointsForecast = safest?.forecast ?? mostPointsForecast
+  const forecast =
+    reordered && forecastInput
+      ? forecastRuns({ ...forecastInput, tokens: tokenPlan.tokens })
+      : pointsForecast
   const gap =
     forecastInput && !input.perRunDepths
       ? milestoneGap({
@@ -394,11 +416,17 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
     ? forecast.runs.reduce((sum, entry) => sum + entry.tokensLeftOver, 0)
     : 0
 
-  const pointsNext = nextToken(tokenPlan)
+  const shown = nextToken(tokenPlan)
+  // The token the points order would show: when safe-first put another one first, that is why.
+  const pointsNext = reordered ? nextToken(pointsPlan) : shown
   const next: NextTokenChoice | null =
-    safest && pointsNext?.index === 0
-      ? { ...pointsNext, reason: "safestToMilestone", goal: safest.goal }
-      : pointsNext
+    shown && pointsNext && !sameToken(shown.token, pointsNext.token)
+      ? { ...shown, reason: "safeFirst" }
+      : safest && shown && pointsNext?.index === 0
+        ? { ...shown, reason: "safestToMilestone", goal: safest.goal }
+        : shown && pointsNext
+          ? { ...shown, reason: pointsNext.reason }
+          : shown
   const membersByTeam = new Map(
     teams.map((team) => [team.id, team.memberUnitIds])
   )
@@ -523,6 +551,24 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
         : null,
   }
 }
+
+/** A token's safe-first tier (`safeFirstOrder`): flagged Maybe clear last, a battle past the team's
+ *  safe depth (Likely clear) before it, everything else (safe clears, manual depths) first. */
+export function safetyTier(
+  depth: TeamClearDepth | undefined,
+  token: Pick<PlannedToken, "battleIndex" | "maybe">
+): SafetyTier {
+  if (token.maybe) return 2
+  return tokenClearBand(depth, token.battleIndex) === "likely" ? 1 : 0
+}
+
+const sameToken = (
+  a: Pick<PlannedToken, "laneId" | "battleIndex" | "teamId">,
+  b: Pick<PlannedToken, "laneId" | "battleIndex" | "teamId">
+) =>
+  a.laneId === b.laneId &&
+  a.battleIndex === b.battleIndex &&
+  a.teamId === b.teamId
 
 /** A token's risk from its team's clear depth (`safestNextToken`): past the sure depth is a likely
  *  clear; headroom counts the battles cleared past this one. Null without a depth. */

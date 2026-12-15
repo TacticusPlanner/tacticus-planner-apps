@@ -40,13 +40,15 @@ describe("buildTokenPlanView", () => {
         token.points,
       ])
     ).toEqual([
+      // Safe-first: Five's battle 6 is past its safe depth (5), so it is the run's last token.
       ["melee", 2, 240],
       ["melee", 3, 248],
       ["melee", 4, 252],
-      ["five", 5, 191],
       ["melee", 1, 140],
       ["melee", 0, 65],
+      ["five", 5, 191],
     ])
+    expect(view.plan.tokens.at(-1)?.runningPoints).toBe(6136)
     expect(view.plan.totalPoints).toBe(1136)
     expect(view.next).toMatchObject({
       index: 0,
@@ -146,12 +148,49 @@ describe("buildTokenPlanView", () => {
       )
     )
 
-    // Token 1 is flagged and tokens 2–4 need battle 3 won first.
+    // Token 1 is flagged Maybe clear, so it and the battles it opens move to the end of the run.
     expect(view.next).toMatchObject({
-      index: 4,
+      index: 0,
       reason: "mostPointsPlayableNow",
       token: { battleIndex: 1, points: 140 },
     })
+  })
+
+  it("plays safe clears before a likely clear worth more points", () => {
+    // Alpha battles 1 to 5 are won with Ultramarines; Five's battle 6 (+191) is past its safe
+    // depth of 5, Melee's own objective on battles 1 to 5 (+65 each) is a manual depth.
+    const base = workedViewInput()
+    const won = [29, 31, 35, 39, 41].map((points) => ({
+      objectivesCleared: [0, 1],
+      highScore: points,
+      encounterPoints: points,
+    }))
+    const view = ready(
+      buildTokenPlanView({
+        ...base,
+        progress: {
+          ...(base.progress as LegendaryEventProgress),
+          alpha: { encounters: won } as unknown as LegendaryEventLaneRecord,
+        },
+      })
+    )
+
+    expect(
+      view.plan.tokens.map((token) => [token.teamId, token.battleIndex])
+    ).toEqual([
+      ["melee", 0],
+      ["melee", 1],
+      ["melee", 2],
+      ["melee", 3],
+      ["melee", 4],
+      ["five", 5],
+    ])
+    expect(view.next).toMatchObject({
+      index: 0,
+      reason: "safeFirst",
+      token: { teamId: "melee", battleIndex: 0, points: 65 },
+    })
+    expect(view.plan.totalPoints).toBe(5 * 65 + 191)
   })
 
   it("names run 3 as next for Uthar between runs, with runs 1 and 2 Done", () => {
