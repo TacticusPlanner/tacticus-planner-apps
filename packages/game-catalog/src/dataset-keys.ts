@@ -37,6 +37,7 @@ export const servedDatasetKeys = [
   "guild-war",
   "survival-events",
   "battle-boards",
+  "offers",
 ] as const
 
 export type GameCatalogDatasetKey = (typeof servedDatasetKeys)[number]
@@ -62,6 +63,8 @@ export const optionalDatasetKeys: readonly GameCatalogDatasetKey[] = [
   "survival-events",
   // Served once the API ships it; without it battle boards show their plain art, with no grid.
   "battle-boards",
+  // Served once the API ships it; without it Library › Offers shows its empty state.
+  "offers",
 ]
 
 // Metadata-store key for the manifest sync metadata (etag/version) used for delta sync.

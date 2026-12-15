@@ -34,6 +34,10 @@
     },
     "upgrades": {
       "description": "Jedes Verbesserungsmaterial: Rezept, wo man es farmt und welche Charaktere es verwenden."
+    },
+    "offers": {
+      "label": "Angebote",
+      "description": "Jedes kostenpflichtige Angebot, bewertet in Blackstone und Dollar."
     }
   },
   "loading": "Bibliotheksdaten werden geladen…",
@@ -822,5 +826,141 @@
     "raidBossTitle": "{{name}} (Gildenraid-Boss): Werte und Fähigkeiten",
     "raidPrimeTitle": "{{name}} (Gildenraid-Prime): Werte und Fähigkeiten",
     "related": "Weitere Charaktere: {{faction}}"
+  },
+  "offers": {
+    "toolbar": {
+      "label": "Angebote finden",
+      "search": "Angebote suchen",
+      "category": "Kategorie",
+      "allCategories": "Alle Kategorien",
+      "sort": "Sortieren",
+      "sorts": {
+        "multiple": "Preis-Leistung",
+        "value": "Blackstone-Wert",
+        "price": "Preis"
+      },
+      "clearFilters": "Filter zurücksetzen"
+    },
+    "howToRead": {
+      "summary": "So werden Angebote bewertet",
+      "rate": "Jede Belohnung wird in Blackstone bewertet, dann wird die Summe zu {{rate}} Blackstone pro Dollar umgerechnet, dem Kurs des Blackstone-Pakets für 19,99 $. „ד ist dieser Wert geteilt durch den Preis des Angebots.",
+      "prices": "Die Preise stammen aus den Blackstone-Shops des Spiels, wo es den Gegenstand verkauft, sonst von einem ähnlichen Gegenstand und vom durchschnittlichen Inhalt einer Truhe oder Ziehung. Belohnungen ohne fairen Preis (Eventpunkte, Modus-Marken) zählen nicht zum Wert."
+    },
+    "row": {
+      "multiple": "{{multiple}}×",
+      "free": "Kostenlos",
+      "worth": "Wert {{worth}}",
+      "unpriced_one": "{{count}} Belohnung ohne Preis",
+      "unpriced_other": "{{count}} Belohnungen ohne Preis",
+      "moreRewards": "+{{count}}",
+      "valueForMoney": "Preis-Leistung",
+      "hiddenRewards": "Außerdem: {{rewards}}"
+    },
+    "showMore": "{{count}} weitere anzeigen",
+    "details": {
+      "price": "Preis",
+      "value": "Blackstone-Wert",
+      "worth": "Gegenwert",
+      "multiple": "Preis-Leistung",
+      "rewards": "Belohnungen",
+      "each": "{{amount}} × {{price}}",
+      "unpriced": "Ohne Preis",
+      "close": "Schließen",
+      "basis": {
+        "market": "Preis im Blackstone-Shop",
+        "projected": "Geschätzt nach einem ähnlichen Gegenstand",
+        "currency": "Kurs der Shop-Währung",
+        "chest": "Durchschnittlicher Truheninhalt",
+        "dropTable": "Durchschnittliche Ziehung",
+        "unpriced": "Nicht gezählt: kein fairer Preis",
+        "unknown": "Noch ohne Preis"
+      },
+      "via": {
+        "lhe_bundle_bonus": "Bundle-Bonus, mit 3 Medaillen in jedem Kampf",
+        "battlePassPremium": "Premium-Stufe",
+        "battlePassExtraPremium": "Extra-Premium-Stufe"
+      }
+    },
+    "empty": {
+      "title": "Noch keine Angebote",
+      "description": "Angebote erscheinen, sobald die Spieldaten synchronisiert sind."
+    },
+    "noMatch": {
+      "title": "Keine passenden Angebote",
+      "description": "Versuche eine andere Suche oder Kategorie.",
+      "clearSearch": "Suche zurücksetzen"
+    },
+    "tour": {
+      "find": {
+        "title": "Angebot finden",
+        "content": "Suche nach Name oder Belohnung, wähle eine Kategorie und sortiere nach Preis-Leistung, Blackstone-Wert oder Preis."
+      },
+      "offer": {
+        "title": "Angebot öffnen",
+        "content": "Sieh, was jede Belohnung in Blackstone wert ist und woher ihr Preis kommt."
+      }
+    },
+    "reward": {
+      "heroUnlock": "{{unit}} freischalten"
+    },
+    "categories": {
+      "seasonalOffers": "Saisonangebote",
+      "campaignBundles": "Kampagnenpakete",
+      "dailyOffers": "Tagesangebote",
+      "hseOffers": "HSE-Angebote",
+      "characterBoosterPacks": "Charakter-Boosterpakete",
+      "crusadeOffers": "Kreuzzug-Angebote",
+      "hreOffers": "HRE-Angebote",
+      "powerLevelOffers": "Machtstufen-Angebote",
+      "projectsOffers": "Projektangebote",
+      "campaignBossProgressPack": "Kampagnenboss-Fortschrittspakete",
+      "elderShopOffers": "Ältestenshop-Angebote",
+      "friendlyBoosters": "Freundschafts-Booster",
+      "expeditionOffers": "Expeditionsangebote",
+      "legOffers": "Legendäre-Events-Angebote",
+      "moweOffers": "Kriegsmaschinen-Event-Angebote",
+      "vip": "VIP",
+      "starterPacksAndChasers": "Starterpakete und Folgeangebote",
+      "battlePass": "Battle Pass",
+      "guildOffers": "Gildenangebote",
+      "lheOffers": "Quest-Angebote",
+      "blackstone": "Blackstone",
+      "welcomeBack": "Willkommen zurück",
+      "blackstoneSubscription": "Blackstone-Abo",
+      "balanceTriggeredOffers": "Guthabenabhängige Angebote",
+      "factionBoosters": "Fraktions-Booster"
+    },
+    "names": {
+      "battlePass": {
+        "premium": "Battle Pass {{number}}",
+        "extraPremium": "Battle Pass {{number}} Extra-Premium",
+        "extraPremiumUpgrade": "Battle Pass {{number}} Extra-Premium-Upgrade"
+      },
+      "questBundle": "Quest-Paket {{number}}",
+      "hre": {
+        "bundle": "HRE-Paket",
+        "ecBonus": "HRE-Eventwährungsbonus",
+        "weeklyPass": "HRE-Wochenpass"
+      },
+      "event": "{{name}}, Event {{number}}",
+      "week": "{{name}}, Woche {{week}}",
+      "hreDaily": {
+        "ecFocus": "HRE-Tagesangebot: Eventwährung",
+        "ecMixHigh": "HRE-Tagesangebot: Eventwährung und Energie, hoch",
+        "ecMixLow": "HRE-Tagesangebot: Eventwährung und Energie, niedrig",
+        "staminaFocus": "HRE-Tagesangebot: Energie"
+      },
+      "calendar": {
+        "advent": "Adventskalender, Tag {{day}}",
+        "seasonal": "Kalender {{season}}, Tag {{day}}"
+      },
+      "season": {
+        "holidays": "Feiertage"
+      },
+      "powerLevel": "Machtstufe {{level}}",
+      "variant": "{{name}} ({{variant}})"
+    },
+    "shownOf_one": "{{shown}} von {{total}} Angebot",
+    "shownOf_other": "{{shown}} von {{total}} Angeboten"
   }
 }

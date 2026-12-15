@@ -32,7 +32,8 @@ export const catalogDbName = "tacticus-planner-game-catalog"
 // v19: add the `npc-encounters` store (same additive cascade).
 // v20: add the `npc-tiers` store (same additive cascade).
 // v21: add the `event-shops` store (same additive cascade).
-export const catalogDbVersion = 21
+// v22: add the `offers` store (same additive cascade).
+export const catalogDbVersion = 22
 
 // One EntityTable per served dataset, keyed by "id" — computed from the same union that builds the
 // stores below (GameCatalogDatasetKey === typeof servedDatasetKeys[number]), so every dataset store is

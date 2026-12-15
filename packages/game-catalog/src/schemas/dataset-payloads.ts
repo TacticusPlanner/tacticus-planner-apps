@@ -23,6 +23,7 @@ import { guildRaidMetaPayloadSchema } from "./guild-raid-meta"
 import { guildWarSeasonSchema } from "./guild-war"
 import { survivalEventSchema } from "./survival-events"
 import { battleBoardSchema } from "./battle-boards"
+import { offerSchema } from "./offers"
 import { hordeModeTiersSchema } from "./horde-mode-tiers"
 import { npcTiersSchema } from "./npc-tiers"
 import { mowSchema, mowUpgradeCostSchema } from "./mow"
@@ -82,6 +83,7 @@ export const datasetPayloadSchemas = {
   "guild-war": z.array(guildWarSeasonSchema),
   "survival-events": z.array(survivalEventSchema),
   "battle-boards": z.array(battleBoardSchema),
+  offers: z.array(offerSchema),
 } satisfies Record<GameCatalogDatasetKey, z.ZodType>
 
 // Record (per-item) type for each dataset. Every dataset is a plain array, so the record type is the
@@ -126,4 +128,5 @@ export type GameCatalogRecordByKey = {
   "guild-war": z.infer<typeof guildWarSeasonSchema>
   "survival-events": z.infer<typeof survivalEventSchema>
   "battle-boards": z.infer<typeof battleBoardSchema>
+  offers: z.infer<typeof offerSchema>
 }

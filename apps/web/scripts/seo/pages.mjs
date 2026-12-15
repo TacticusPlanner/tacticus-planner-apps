@@ -151,6 +151,13 @@ const listRoutes = [
     description: `What each daily shop in ${GAME_NAME} offers, any day of the week.`,
     priority: "0.7",
   },
+  {
+    path: "/library/offers",
+    heading: "Offers",
+    title: `Tacticus offers: what each paid pack is worth in Blackstone | ${APP_NAME}`,
+    description: `Every paid offer in ${GAME_NAME} valued in Blackstone and dollars, so you can see which packs are worth their price.`,
+    priority: "0.7",
+  },
 ]
 
 /**

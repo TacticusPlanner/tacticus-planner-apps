@@ -44,6 +44,7 @@ type NavLabelKey =
   | "library:collections.campaigns.label"
   | "library:collections.raidBosses.label"
   | "library:collections.shops.label"
+  | "library:collections.offers.label"
   | "goals.tabs.overview"
   | "goals.tabs.projects"
   | "goals.tabs.insights"
@@ -100,6 +101,7 @@ type NavDescriptionKey =
       | "library:collections.campaigns.label"
       | "library:collections.raidBosses.label"
       | "library:collections.shops.label"
+      | "library:collections.offers.label"
       | "gameUi:inventory.title"
       | "gameUi:items.title"
       | "gameUi:inventory.tabs.upgrades"
@@ -115,6 +117,7 @@ type NavDescriptionKey =
   | "library:collections.items.description"
   | "library:collections.upgrades.description"
   | "library:collections.shops.description"
+  | "library:collections.offers.description"
 
 /** The label of a group of a section's children (see `NavSubItemBase.groupLabelKey`). */
 export type NavGroupLabelKey =
@@ -588,6 +591,20 @@ export const navItems: NavItem[] = [
         artSrc: gameMenuIcon("shop"),
         labelKey: "library:collections.shops.label",
         descriptionKey: "library:collections.shops.description",
+      },
+      {
+        path: "/library/offers",
+        keywords: [
+          "blackstone",
+          "bundles",
+          "packs",
+          "iap",
+          "value",
+          "battle pass",
+        ],
+        artSrc: gameMenuIcon("shop"),
+        labelKey: "library:collections.offers.label",
+        descriptionKey: "library:collections.offers.description",
       },
     ],
   },

@@ -1,0 +1,140 @@
+import userEvent from "@testing-library/user-event"
+import { describe, expect, it, vi } from "vitest"
+
+import { render, screen, within } from "@/test/render"
+import { seedGameCatalog } from "@/test/seed"
+
+import { OffersPage } from "./offers-page"
+
+vi.mock("@/shared/tour", () => ({ useTourPageSteps: () => {} }))
+
+const reward = (
+  type: string,
+  amount: number,
+  bs: number | null,
+  basis: string,
+  via: string | null = null
+) => ({ type, min: amount, max: amount, bs, basis, via })
+
+const offers = [
+  {
+    id: "realMoneyProduct_gems_004",
+    category: "Blackstone",
+    priceUsdCents: 1999,
+    eventKind: null,
+    eventNumber: null,
+    eventWeek: null,
+    rewards: [reward("gems", 2600, 1, "market")],
+    valueBs: 2600,
+  },
+  {
+    id: "realMoneyProduct_lhe_adventure_bundle_91",
+    category: "LHE Offers",
+    priceUsdCents: 1999,
+    eventKind: "questEvent",
+    eventNumber: 91,
+    eventWeek: null,
+    rewards: [
+      reward("raidTicket", 20, 3, "market"),
+      reward("stamina_lhe", 6, null, "unpriced"),
+      reward("shards_orksWeirdboy", 102, 35, "market", "lhe_bundle_bonus"),
+    ],
+    valueBs: 3630,
+  },
+  {
+    id: "product_bp_44",
+    category: "Battle Pass",
+    priceUsdCents: 999,
+    eventKind: "battlePass",
+    eventNumber: 44,
+    eventWeek: null,
+    rewards: [reward("gems", 8525, 1, "market", "battlePassPremium")],
+    valueBs: 8525,
+  },
+]
+
+async function renderPage(path = "/library/offers", data = offers) {
+  await seedGameCatalog({ offers: data })
+  render(<OffersPage />, { route: "/library/offers", initialEntries: [path] })
+}
+
+const rowIds = () =>
+  screen.getAllByTestId("library-offer-row").map((row) => row.dataset.offerId)
+
+describe("Library Offers", () => {
+  it("lists offers by value for money with price, value and multiple", async () => {
+    await renderPage()
+    await screen.findByTestId("library-offers-list")
+    expect(rowIds()).toEqual([
+      "product_bp_44",
+      "realMoneyProduct_lhe_adventure_bundle_91",
+      "realMoneyProduct_gems_004",
+    ])
+    const pass = screen.getAllByTestId("library-offer-row")[0]
+    // $9.99 for 8,525 Blackstone, worth $65.58 at 130 per dollar: 6.6×.
+    expect(pass).toHaveTextContent("$9.99")
+    expect(pass).toHaveTextContent("8,525")
+    expect(pass).toHaveTextContent("worth $65.58")
+    expect(pass).toHaveTextContent("6.6×")
+    expect(screen.getAllByTestId("library-offer-row")[1]).toHaveTextContent(
+      "1 reward unpriced"
+    )
+  })
+
+  it("names offers and categories in the player's words", async () => {
+    await renderPage()
+    await screen.findByTestId("library-offers-list")
+    const [pass, bundle] = screen.getAllByTestId("library-offer-row")
+    expect(pass).toHaveTextContent("Battle pass 44")
+    expect(pass).toHaveTextContent("value for money")
+    expect(bundle).toHaveTextContent("Quest bundle 91")
+    expect(bundle).toHaveTextContent("Quest offers")
+    expect(screen.getByTestId("library-offers-count")).toHaveTextContent(
+      "3 of 3 offers"
+    )
+  })
+
+  it("sorts by price and keeps one category", async () => {
+    const user = userEvent.setup()
+    await renderPage("/library/offers?sort=price")
+    await screen.findByTestId("library-offers-list")
+    expect(rowIds()[2]).toBe("product_bp_44")
+
+    await user.click(screen.getByRole("combobox", { name: "Category" }))
+    await user.click(await screen.findByRole("option", { name: "Blackstone" }))
+    expect(rowIds()).toEqual(["realMoneyProduct_gems_004"])
+  })
+
+  it("searches reward types", async () => {
+    await renderPage("/library/offers?q=weirdboy")
+    await screen.findByTestId("library-offers-list")
+    expect(rowIds()).toEqual(["realMoneyProduct_lhe_adventure_bundle_91"])
+  })
+
+  it("explains an offer's value reward by reward", async () => {
+    const user = userEvent.setup()
+    await renderPage()
+    const [, bundle] = await screen.findAllByTestId("library-offer-row")
+    if (!bundle) throw new Error("the Quest Bundle row is missing")
+    await user.click(bundle)
+    const details = await screen.findByRole("dialog")
+    const lines = within(details).getAllByTestId("library-offer-reward")
+    // Most valuable first, the unpriced token last.
+    expect(lines.map((line) => line.dataset.basis)).toEqual([
+      "market",
+      "market",
+      "unpriced",
+    ])
+    expect(lines[0]).toHaveTextContent(
+      "Blackstone shop price · Bundle bonus, with 3 medals on every battle"
+    )
+    expect(lines[0]).toHaveTextContent("3,570")
+    expect(lines[0]).toHaveTextContent("102 × 35")
+    expect(lines[2]).toHaveTextContent("Unpriced")
+  })
+
+  it("shows its empty state when the game data has no offers", async () => {
+    await renderPage("/library/offers", [])
+    expect(await screen.findByTestId("library-offers-empty")).toBeVisible()
+  })
+})

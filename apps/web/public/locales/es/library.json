@@ -34,6 +34,10 @@
     },
     "upgrades": {
       "description": "Cada material de mejora: receta, dónde farmearlo y qué personajes lo usan."
+    },
+    "offers": {
+      "label": "Ofertas",
+      "description": "Cada oferta de pago, valorada en Blackstone y dólares."
     }
   },
   "loading": "Cargando registros de la biblioteca…",
@@ -822,5 +826,141 @@
     "raidBossTitle": "{{name}} (jefe de asalto de gremio): estadísticas y habilidades",
     "raidPrimeTitle": "{{name}} (prime de asalto de gremio): estadísticas y habilidades",
     "related": "Más personajes de {{faction}}"
+  },
+  "offers": {
+    "toolbar": {
+      "label": "Buscar ofertas",
+      "search": "Buscar ofertas",
+      "category": "Categoría",
+      "allCategories": "Todas las categorías",
+      "sort": "Ordenar",
+      "sorts": {
+        "multiple": "Relación calidad-precio",
+        "value": "Valor en Blackstone",
+        "price": "Precio"
+      },
+      "clearFilters": "Borrar filtros"
+    },
+    "howToRead": {
+      "summary": "Cómo se valoran las ofertas",
+      "rate": "Cada recompensa se valora en Blackstone y el total se pasa a dólares a {{rate}} Blackstone por dólar, la tasa del paquete de Blackstone de 19,99 $. «×» es ese valor dividido entre el precio de la oferta.",
+      "prices": "Los precios salen de las tiendas de Blackstone del juego cuando vende el objeto, si no de un objeto parecido, y del contenido medio de un cofre o tirada. Las recompensas sin un precio justo (puntos de evento, fichas de modo) no cuentan en el valor."
+    },
+    "row": {
+      "multiple": "{{multiple}}×",
+      "free": "Gratis",
+      "worth": "vale {{worth}}",
+      "unpriced_one": "{{count}} recompensa sin precio",
+      "unpriced_other": "{{count}} recompensas sin precio",
+      "moreRewards": "+{{count}}",
+      "valueForMoney": "relación calidad-precio",
+      "hiddenRewards": "También: {{rewards}}"
+    },
+    "showMore": "Mostrar {{count}} más",
+    "details": {
+      "price": "Precio",
+      "value": "Valor en Blackstone",
+      "worth": "Equivale a",
+      "multiple": "Relación calidad-precio",
+      "rewards": "Recompensas",
+      "each": "{{amount}} × {{price}}",
+      "unpriced": "Sin precio",
+      "close": "Cerrar",
+      "basis": {
+        "market": "Precio en la tienda de Blackstone",
+        "projected": "Estimado por un objeto parecido",
+        "currency": "Tasa de la moneda de tienda",
+        "chest": "Contenido medio del cofre",
+        "dropTable": "Tirada media",
+        "unpriced": "No cuenta: sin precio justo",
+        "unknown": "Aún sin precio"
+      },
+      "via": {
+        "lhe_bundle_bonus": "Bonus del paquete, con 3 medallas en cada batalla",
+        "battlePassPremium": "Pista premium",
+        "battlePassExtraPremium": "Pista extra premium"
+      }
+    },
+    "empty": {
+      "title": "Aún no hay ofertas",
+      "description": "Las ofertas aparecen cuando se sincronizan los datos del juego."
+    },
+    "noMatch": {
+      "title": "No hay ofertas que coincidan",
+      "description": "Prueba otra búsqueda o categoría.",
+      "clearSearch": "Borrar búsqueda"
+    },
+    "tour": {
+      "find": {
+        "title": "Buscar una oferta",
+        "content": "Busca por nombre o recompensa, elige una categoría y ordena por relación calidad-precio, valor en Blackstone o precio."
+      },
+      "offer": {
+        "title": "Abrir una oferta",
+        "content": "Mira cuánto vale cada recompensa en Blackstone y de dónde sale su precio."
+      }
+    },
+    "reward": {
+      "heroUnlock": "Desbloquear {{unit}}"
+    },
+    "categories": {
+      "seasonalOffers": "Ofertas de temporada",
+      "campaignBundles": "Paquetes de campaña",
+      "dailyOffers": "Ofertas diarias",
+      "hseOffers": "Ofertas HSE",
+      "characterBoosterPacks": "Paquetes de mejora de personaje",
+      "crusadeOffers": "Ofertas de cruzada",
+      "hreOffers": "Ofertas HRE",
+      "powerLevelOffers": "Ofertas de nivel de poder",
+      "projectsOffers": "Ofertas de proyectos",
+      "campaignBossProgressPack": "Paquetes de progreso de jefe de campaña",
+      "elderShopOffers": "Ofertas de la tienda de ancianos",
+      "friendlyBoosters": "Mejoras amistosas",
+      "expeditionOffers": "Ofertas de expedición",
+      "legOffers": "Ofertas de evento legendario",
+      "moweOffers": "Ofertas de evento de máquina de guerra",
+      "vip": "VIP",
+      "starterPacksAndChasers": "Paquetes de inicio y continuaciones",
+      "battlePass": "Pase de batalla",
+      "guildOffers": "Ofertas de gremio",
+      "lheOffers": "Ofertas de misión",
+      "blackstone": "Blackstone",
+      "welcomeBack": "Bienvenido de nuevo",
+      "blackstoneSubscription": "Suscripción a Blackstone",
+      "balanceTriggeredOffers": "Ofertas según saldo",
+      "factionBoosters": "Mejoras de facción"
+    },
+    "names": {
+      "battlePass": {
+        "premium": "Pase de batalla {{number}}",
+        "extraPremium": "Pase de batalla {{number}} extra prémium",
+        "extraPremiumUpgrade": "Pase de batalla {{number}}, mejora extra prémium"
+      },
+      "questBundle": "Paquete de misión {{number}}",
+      "hre": {
+        "bundle": "Paquete HRE",
+        "ecBonus": "Bonificación de moneda de evento HRE",
+        "weeklyPass": "Pase semanal HRE"
+      },
+      "event": "{{name}}, evento {{number}}",
+      "week": "{{name}}, semana {{week}}",
+      "hreDaily": {
+        "ecFocus": "Oferta diaria HRE: moneda de evento",
+        "ecMixHigh": "Oferta diaria HRE: moneda de evento y energía, alta",
+        "ecMixLow": "Oferta diaria HRE: moneda de evento y energía, baja",
+        "staminaFocus": "Oferta diaria HRE: energía"
+      },
+      "calendar": {
+        "advent": "Calendario de Adviento, día {{day}}",
+        "seasonal": "Calendario de {{season}}, día {{day}}"
+      },
+      "season": {
+        "holidays": "fiestas"
+      },
+      "powerLevel": "Nivel de poder {{level}}",
+      "variant": "{{name}} ({{variant}})"
+    },
+    "shownOf_one": "{{shown}} de {{total}} oferta",
+    "shownOf_other": "{{shown}} de {{total}} ofertas"
   }
 }
