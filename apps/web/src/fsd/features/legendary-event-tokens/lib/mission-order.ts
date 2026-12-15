@@ -191,8 +191,15 @@ function playEntry(
     gained: moved,
     completes,
     estimate: entry.untracked || (amount?.estimate ?? false),
-    // A damage mission moves as far as its part furthest behind.
-    value: missionShare(entry, cursor) - before + (completes ? 1 : 0),
+    // A damage mission moves as far as its part furthest behind; when that is the waves (the same
+    // for every battle), more damage breaks the tie.
+    value:
+      missionShare(entry, cursor) -
+      before +
+      (completes ? 1 : 0) +
+      (entry.waves === undefined
+        ? 0
+        : (DAMAGE_TIE_WEIGHT * moved) / entry.needed),
     ...(entry.waves === undefined
       ? {}
       : {
@@ -204,6 +211,10 @@ function playEntry(
         }),
   }
 }
+
+/** How much a damage mission's damage counts on its own, next to its part furthest behind: enough
+ *  to order plays that tie on that part, too little to outweigh any real difference. */
+const DAMAGE_TIE_WEIGHT = 0.001
 
 /** How much of the current mission is done (0 to 1): a damage mission counts its part furthest
  *  behind. */
