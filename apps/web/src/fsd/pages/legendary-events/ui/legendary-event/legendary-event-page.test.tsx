@@ -18,7 +18,6 @@ import {
 } from "vitest"
 
 import { catalogManifestMetadataKey } from "@workspace/game-catalog"
-import { toast } from "@workspace/ui/lib/toast"
 import { replaceGameCatalogDataset } from "@workspace/game-catalog/testing"
 
 import { CreateGoalLauncherContext } from "@/entities/goal"
