@@ -102,9 +102,9 @@ type LegendaryEventDepthSetEvent = {
   estimate: number | null
   fromEstimate: boolean
 } & LegendaryEventEstimateSnapshot & {
-    /** Where the depth was set: the team card's stepper, the team editor, or a Next token card
-     *  action (Maybe clear / Stop here). */
-    source: "card" | "editor" | "tokenAction"
+    /** Where the depth was set: the team card's stepper, the team editor, a Next token card
+     *  action (Maybe clear / Stop here), or a Stop here on a whole battle of the progress grid. */
+    source: "card" | "editor" | "tokenAction" | "grid"
   }
 
 /** The clear estimate the player saw for a team, for tuning the curve: its safe and best depths

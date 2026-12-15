@@ -14,12 +14,14 @@ const input = ({
   shards = 375,
   points = 5000,
   estimateDepthOf = () => null,
+  stoppedAt,
 }: {
   lanes: TokenPlanLane[]
   tokens?: number
   shards?: number
   points?: number
   estimateDepthOf?: MilestoneGapInput["estimateDepthOf"]
+  stoppedAt?: MilestoneGapInput["stoppedAt"]
 }): MilestoneGapInput => ({
   plan: { lanes, startingPoints: points },
   forecast: {
@@ -50,6 +52,7 @@ const input = ({
     showPaidOptions: false,
   },
   estimateDepthOf,
+  stoppedAt,
 })
 
 /** Alpha's battle 3 defeat-all marked Stop here: the lane stops after battle 2. */
@@ -143,6 +146,34 @@ describe("milestoneGap", () => {
     )
 
     expect(gap?.pushes ?? []).toEqual([])
+  })
+
+  it("never retries a team a Stop here ended without marking the battle (apps#1102)", () => {
+    // The card's Stop here lowered Melee to the battles before battle 3 and marked nothing, because
+    // another team of the lane still reached it.
+    const gap = milestoneGap(
+      input({
+        lanes: workedLanes({ teams: [{ ...meleeTeam, depth: 2 }] }),
+        estimateDepthOf: (teamId) => (teamId === "melee" ? 5 : null),
+        stoppedAt: (teamId) => (teamId === "melee" ? 2 : null),
+      })
+    )
+
+    expect(
+      (gap?.pushes ?? []).filter((push) => push.kind === "belowEstimate")
+    ).toEqual([])
+  })
+
+  it("still retries a lowered team whose Stop here was on another battle", () => {
+    const gap = milestoneGap(
+      input({
+        lanes: workedLanes({ teams: [{ ...meleeTeam, depth: 2 }] }),
+        estimateDepthOf: (teamId) => (teamId === "melee" ? 5 : null),
+        stoppedAt: () => 3,
+      })
+    )
+
+    expect(gap?.pushes[0]).toMatchObject({ kind: "belowEstimate" })
   })
 
   it("skips a team whose manual depth matches its estimate", () => {

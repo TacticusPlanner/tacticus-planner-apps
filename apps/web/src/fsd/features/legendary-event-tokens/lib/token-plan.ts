@@ -116,6 +116,9 @@ interface LaneState {
   stopHere: boolean[][]
   /** Per battle, per objective id: the cell carries a Maybe clear mark. */
   maybeClear: boolean[][]
+  /** Per team id, the battle (0-based) its Stop here marks end it at: it plays no later battle
+   *  (`stoppedTeams`). Read from synced progress and marks only, so shared by every copy. */
+  stopAt: ReadonlyMap<string, number>
 }
 
 interface Candidate {
@@ -146,13 +149,15 @@ function laneStart(lane: TokenPlanLane): Readonly<LaneState> {
     const row = (grid[annotation.battleIndex] ??= [])
     row[annotation.objectiveId] = true
   }
+  const cleared = progress.battles.map((battle) => [...battle.cleared])
   const start: LaneState = {
     lane,
-    cleared: progress.battles.map((battle) => [...battle.cleared]),
+    cleared,
     killScore: progress.battles.map((battle) => battle.killScore),
     highScore: progress.battles.map((battle) => battle.highScore),
     stopHere,
     maybeClear,
+    stopAt: stoppedTeams(lane, cleared, stopHere),
   }
   startByLane.set(lane, start)
   return start
@@ -186,6 +191,70 @@ function coveredIds(team: TokenPlanTeam): ReadonlySet<number> {
   return covered
 }
 
+/**
+ * The battle each team's Stop here marks end it at (apps#1102): Stop here means "no chance with this
+ * team", so a team that can't clear its objectives on a battle won't clear a later one either, even
+ * when the battle itself is won (its defeat-all cleared, so the next battle is open). On a battle
+ * with Stop here marks, the teams whose still-uncleared covered objectives there are all marked (at
+ * least one) are the ones the marks stop. When one of them already ends right before the battle
+ * (depth = the battle), it is the team that fell short and nobody else is stopped. Otherwise the one
+ * that reaches the battle and loses the most marked points there (the earlier team on a tie) is
+ * stopped: a whole-battle mark covers every team's objectives, and only the team the plan sent there
+ * tried it.
+ */
+function stoppedTeams(
+  lane: TokenPlanLane,
+  cleared: readonly (readonly boolean[])[],
+  stopHere: readonly boolean[][]
+): Map<string, number> {
+  const stopAt = new Map<string, number>()
+  for (let battleIndex = 0; battleIndex < stopHere.length; battleIndex++) {
+    const team = teamStoppedOn(lane, battleIndex, cleared, stopHere)
+    if (team && !stopAt.has(team.id)) stopAt.set(team.id, battleIndex)
+  }
+  return stopAt
+}
+
+/** The team the Stop here marks on one battle stop (`stoppedTeams`), or null. */
+function teamStoppedOn(
+  lane: TokenPlanLane,
+  battleIndex: number,
+  cleared: readonly (readonly boolean[])[],
+  stopHere: readonly boolean[][]
+): TokenPlanTeam | null {
+  const marks = stopHere[battleIndex]
+  const cells = cleared[battleIndex]
+  const battle = lane.model.battles[battleIndex]
+  if (!marks || !cells || !battle) return null
+  let stopped: { team: TokenPlanTeam; lost: number } | null = null
+  for (const team of lane.teams) {
+    const lost = markedLoss(team, cells, marks, battle.objectiveScores)
+    if (lost === null) continue
+    // It already ends right before the battle: it is the team that fell short there.
+    if (team.depth === battleIndex) return null
+    if ((team.depth ?? 0) > battleIndex && (!stopped || lost > stopped.lost))
+      stopped = { team, lost }
+  }
+  return stopped?.team ?? null
+}
+
+/** The objective points a team loses to Stop here marks on a battle, when every objective it still
+ *  has to clear there (at least one) is marked; null otherwise. */
+function markedLoss(
+  team: TokenPlanTeam,
+  cells: readonly boolean[],
+  marks: readonly boolean[],
+  objectiveScores: readonly number[]
+): number | null {
+  let lost: number | null = null
+  for (const id of coveredIds(team)) {
+    if (cells[id] === true) continue
+    if (marks[id] !== true) return null
+    lost = (lost ?? 0) + (objectiveScores[id - 1] ?? 0)
+  }
+  return lost
+}
+
 /** The value of one team's token on one battle (spec: token value), or null when it earns nothing. */
 function tokenOn(
   state: LaneState,
@@ -198,6 +267,9 @@ function tokenOn(
       ? team.depthByRun[run]
       : team.depth
   if ((depth ?? 0) <= battleIndex) return null
+  // Its Stop here marks on an earlier battle end it there.
+  const stop = state.stopAt.get(team.id)
+  if (stop !== undefined && battleIndex > stop) return null
   const cells = state.cleared[battleIndex]
   const battle = state.lane.model.battles[battleIndex]
   if (!cells || !battle) return null
