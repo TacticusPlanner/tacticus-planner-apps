@@ -402,7 +402,8 @@ tables.unitSearchNames = unitSearchNames
 // → "Stone I", "Steinrang I" → "Stein I") because the badges and chips are sized for the short form;
 // rarities are the game's raw rarity names. Stars are never spelled out: the app shows a star icon and
 // the count, and the hand-written English `short` templates ("Legendary 5★") name a progression where
-// only text fits (accessible names, sentences); other locales fall back to them.
+// only text fits (accessible names, sentences); other locales fall back to them. Each locale's
+// hand-written `unconfirmed` texts (predicted ranks and levels the game doesn't have yet) are kept.
 const SHORT_RANK = {
   en: (term) => term.replace(/ Rank /, " "),
   de: (term) => term.replace(/rang /, " "),
@@ -424,6 +425,8 @@ const RANKS = RANK_METALS.flatMap((metal) =>
 const RARITIES = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"]
 const ROMAN = ["I", "II", "III"]
 const enProgression = readJson(`${localesDir}/en/progression.json`)
+const handWrittenUnconfirmed = (locale) =>
+  readJson(`${localesDir}/${locale}/progression.json`).unconfirmed
 
 const progressionTerm = (locale, key) => {
   const term = (languages[locale][key] ?? languages.en[key])?.trim()
@@ -461,6 +464,9 @@ const progression = Object.fromEntries(
           progressionTerm(locale, `Upgrades/RarityName_Raw_${rarity}`),
         ])
       ),
+      ...(handWrittenUnconfirmed(locale)
+        ? { unconfirmed: handWrittenUnconfirmed(locale) }
+        : {}),
     },
   ])
 )
