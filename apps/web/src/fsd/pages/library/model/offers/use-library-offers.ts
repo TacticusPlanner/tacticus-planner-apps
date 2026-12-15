@@ -1,7 +1,9 @@
 import { useCallback, useMemo } from "react"
 import { useTranslation } from "react-i18next"
+import { campaignDescriptor, datamineAssetUrl } from "@workspace/game-catalog"
+import { campaignIdSchema } from "@workspace/game-domain"
 
-import { dateTimeFormat } from "@/shared/lib"
+import { dateTimeFormat, useCampaignDisplay } from "@/shared/lib"
 import { toById, useCatalogDataset } from "@/shared/local-data"
 import { useEventRewardFormat } from "@/widgets/event-rewards"
 import type { EventRewardFormat } from "@/widgets/event-rewards"
@@ -12,6 +14,20 @@ import {
   offerNameParts,
 } from "./library-offers"
 import type { LibraryOffer, OfferNameParts } from "./library-offers"
+
+/** The game's rank names in order: a faction upgrade's `Rank<N>` is the N-th (1 = Stone I). */
+const RANKS = [
+  "Stone",
+  "Iron",
+  "Bronze",
+  "Silver",
+  "Gold",
+  "Diamond",
+  "Adamantine",
+].flatMap((metal) => [1, 2, 3].map((step) => `${metal}${step}`))
+
+/** A campaign bundle's faction upgrade: a random upgrade a faction's heroes use at a rank (`C` = crafted). */
+const FACTION_UPGRADE = /^Upgrades([A-Za-z]+)Rank(\d+)(C?)$/
 
 const MONTHS = [
   "january",
@@ -34,19 +50,62 @@ const MONTHS = [
  * and its rewards' types and labels.
  */
 export function useLibraryOffers() {
-  const { t, i18n } = useTranslation(["library", "characters"])
+  const { t, i18n } = useTranslation([
+    "library",
+    "characters",
+    "factions",
+    "progression",
+  ])
+  const campaignDisplay = useCampaignDisplay()
   const read = useCatalogDataset("offers")
   const characters = useCatalogDataset("characters", toById)
   const charactersById =
     characters.status === "ready" ? characters.data : undefined
   const eventFormat = useEventRewardFormat()
+  const offers = read.status === "ready" ? read.data : undefined
+  // The game's drop-table icon for a reward type, as the API serves it on the rewards.
+  const iconByType = useMemo(
+    () =>
+      new Map(
+        (offers ?? []).flatMap((offer) =>
+          offer.rewards.flatMap((reward) =>
+            reward.icon ? [[reward.type, reward.icon] as const] : []
+          )
+        )
+      ),
+    [offers]
+  )
   // Offers also pay a whole hero (`hero_<unit>`): their portrait, named "Unlock <hero>".
   const format = useMemo<EventRewardFormat>(
     () => ({
       ...eventFormat,
       reward: (rewardType, unitId) => {
         const unit = /^hero_(.+)$/.exec(rewardType)?.[1]
-        if (unit === undefined) return eventFormat.reward(rewardType, unitId)
+        if (unit === undefined) {
+          const display = eventFormat.reward(rewardType, unitId)
+          const icon = iconByType.get(rewardType)
+          const upgrade = FACTION_UPGRADE.exec(rewardType)
+          const rank = RANKS[Number(upgrade?.[2]) - 1]
+          return {
+            label:
+              upgrade?.[1] !== undefined && rank !== undefined
+                ? t(
+                    upgrade[3]
+                      ? "library:offers.reward.factionUpgradeCrafted"
+                      : "library:offers.reward.factionUpgrade",
+                    {
+                      faction: t(`factions:${upgrade[1]}` as never, {
+                        defaultValue: upgrade[1],
+                      }),
+                      rank: t(`progression:ranks.${rank}` as never),
+                    }
+                  )
+                : display.label,
+            iconUrl: icon
+              ? datamineAssetUrl(`droptables/${icon}.webp`)
+              : display.iconUrl,
+          }
+        }
         const name = t(`characters:${unit}` as never, {
           defaultValue: charactersById?.get(unit)?.name ?? unit,
         })
@@ -56,9 +115,8 @@ export function useLibraryOffers() {
         }
       },
     }),
-    [eventFormat, charactersById, t]
+    [eventFormat, iconByType, charactersById, t]
   )
-  const offers = read.status === "ready" ? read.data : undefined
   const language = i18n.language
   const categoryLabel = useCallback(
     (category: string) =>
@@ -89,7 +147,7 @@ export function useLibraryOffers() {
       variant === ""
         ? name
         : t("library:offers.names.variant", { name, variant })
-    const format = (parts: OfferNameParts): string => {
+    const format = (parts: OfferNameParts, offer: LibraryOffer): string => {
       switch (parts.kind) {
         case "battlePass":
           return t(`library:offers.names.battlePass.${parts.track}`, {
@@ -125,6 +183,39 @@ export function useLibraryOffers() {
             t("library:offers.names.powerLevel", { level: parts.level }),
             parts.variant
           )
+        case "campaign": {
+          const descriptor = campaignDescriptor(
+            campaignIdSchema.parse(parts.groupId),
+            "Standard"
+          )
+          const campaign = descriptor
+            ? campaignDisplay.campaignName(descriptor)
+            : parts.groupId
+          if (parts.offer === "heroUnlock") {
+            const heroes = offer.rewards.flatMap((reward) => {
+              const hero = /^hero_(.+)$/.exec(reward.type)?.[1]
+              return hero === undefined ? [] : [unitName(hero)]
+            })
+            return t("library:offers.names.campaign.heroUnlock", {
+              campaign,
+              heroes: heroes.join(", "),
+            })
+          }
+          const details = [
+            parts.rarity === null
+              ? ""
+              : parts.rarity === "rareToEpic"
+                ? t("library:offers.names.campaign.rareToEpic")
+                : t(`progression:rarities.${parts.rarity}` as never),
+            parts.size === null
+              ? ""
+              : t(`library:offers.names.campaign.size.${parts.size}`),
+          ].filter((detail) => detail !== "")
+          return withVariant(
+            t(`library:offers.names.campaign.${parts.offer}`, { campaign }),
+            details.join(", ")
+          )
+        }
         case "words": {
           const text = parts.words
             .map((word) => ("unit" in word ? unitName(word.unit) : word.text))
@@ -137,10 +228,10 @@ export function useLibraryOffers() {
     return new Map(
       (offers ?? []).map((offer) => [
         offer.id,
-        format(offerNameParts(offer.id, isUnit)),
+        format(offerNameParts(offer.id, isUnit), offer),
       ])
     )
-  }, [offers, charactersById, language, t])
+  }, [offers, charactersById, language, t, campaignDisplay])
   const nameOf = useCallback(
     (offer: Pick<LibraryOffer, "id">) => names.get(offer.id) ?? offer.id,
     [names]

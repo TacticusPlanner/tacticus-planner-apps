@@ -901,7 +901,9 @@
       }
     },
     "reward": {
-      "heroUnlock": "{{unit}} freischalten"
+      "heroUnlock": "{{unit}} freischalten",
+      "factionUpgrade": "{{faction}}-Upgrade für {{rank}}",
+      "factionUpgradeCrafted": "Hergestelltes {{faction}}-Upgrade für {{rank}}"
     },
     "categories": {
       "seasonalOffers": "Saisonangebote",
@@ -958,7 +960,19 @@
         "holidays": "Feiertage"
       },
       "powerLevel": "Machtstufe {{level}}",
-      "variant": "{{name}} ({{variant}})"
+      "variant": "{{name}} ({{variant}})",
+      "campaign": {
+        "heroUnlock": "{{campaign}}: Helden freischalten: {{heroes}}",
+        "pass": "{{campaign}}-Eventpass",
+        "armaments": "{{campaign}}-Ausrüstung",
+        "shards": "{{campaign}}-Heldensplitter",
+        "upgrades": "{{campaign}}-Upgrades",
+        "rareToEpic": "Selten und Episch",
+        "size": {
+          "small": "klein",
+          "large": "groß"
+        }
+      }
     },
     "shownOf_one": "{{shown}} von {{total}} Angebot",
     "shownOf_other": "{{shown}} von {{total}} Angeboten"

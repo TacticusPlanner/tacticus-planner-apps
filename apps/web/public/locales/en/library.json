@@ -901,7 +901,9 @@
       }
     },
     "reward": {
-      "heroUnlock": "Unlock {{unit}}"
+      "heroUnlock": "Unlock {{unit}}",
+      "factionUpgrade": "{{faction}} upgrade for {{rank}}",
+      "factionUpgradeCrafted": "{{faction}} crafted upgrade for {{rank}}"
     },
     "categories": {
       "seasonalOffers": "Seasonal offers",
@@ -958,7 +960,19 @@
         "holidays": "Holidays"
       },
       "powerLevel": "Power level {{level}}",
-      "variant": "{{name}} ({{variant}})"
+      "variant": "{{name}} ({{variant}})",
+      "campaign": {
+        "heroUnlock": "{{campaign}} hero unlock: {{heroes}}",
+        "pass": "{{campaign}} event pass",
+        "armaments": "{{campaign}} armaments",
+        "shards": "{{campaign}} hero shards",
+        "upgrades": "{{campaign}} upgrades",
+        "rareToEpic": "Rare and Epic",
+        "size": {
+          "small": "small",
+          "large": "large"
+        }
+      }
     },
     "shownOf_one": "{{shown}} of {{total}} offer",
     "shownOf_other": "{{shown}} of {{total}} offers"

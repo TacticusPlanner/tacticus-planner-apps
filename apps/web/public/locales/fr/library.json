@@ -903,7 +903,9 @@
       }
     },
     "reward": {
-      "heroUnlock": "Débloquer {{unit}}"
+      "heroUnlock": "Débloquer {{unit}}",
+      "factionUpgrade": "Amélioration {{faction}} pour {{rank}}",
+      "factionUpgradeCrafted": "Amélioration fabriquée {{faction}} pour {{rank}}"
     },
     "categories": {
       "seasonalOffers": "Offres saisonnières",
@@ -960,7 +962,19 @@
         "holidays": "fêtes"
       },
       "powerLevel": "Niveau de puissance {{level}}",
-      "variant": "{{name}} ({{variant}})"
+      "variant": "{{name}} ({{variant}})",
+      "campaign": {
+        "heroUnlock": "{{campaign}} : déblocage de héros : {{heroes}}",
+        "pass": "Pass d'événement {{campaign}}",
+        "armaments": "Armement {{campaign}}",
+        "shards": "Éclats de héros {{campaign}}",
+        "upgrades": "Améliorations {{campaign}}",
+        "rareToEpic": "Rare et Épique",
+        "size": {
+          "small": "petit",
+          "large": "grand"
+        }
+      }
     },
     "shownOf_one": "{{shown}} sur {{total}} offre",
     "shownOf_other": "{{shown}} sur {{total}} offres"

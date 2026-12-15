@@ -34,6 +34,9 @@ const offerRewardSchema = z.looseObject({
   basis: offerPriceBasisSchema.catch("unknown"),
   // The bonus this reward was expanded from (`lhe_bundle_bonus`, `battlePassPremium`, ...).
   via: z.string().min(1).nullable(),
+  // The game's icon for a reward that is a drop table: a sprite name under the datamine's
+  // `droptables/`. Absent from an API that does not serve it yet.
+  icon: z.string().min(1).nullable().optional(),
 })
 
 export const offerSchema = z.looseObject({

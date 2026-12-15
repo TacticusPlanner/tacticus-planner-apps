@@ -18,6 +18,7 @@ import {
 import type {
   LibraryOffer,
   LibraryOfferReward,
+  OfferCampaignKind,
   OfferNameParts,
 } from "./library-offers"
 
@@ -185,6 +186,13 @@ describe("filterLibraryOffers", () => {
   })
 })
 
+const campaign = (
+  groupId: string,
+  offer: OfferCampaignKind,
+  rarity: string | null = null,
+  size: "small" | "large" | null = null
+): OfferNameParts => ({ kind: "campaign", groupId, offer, rarity, size })
+
 const isUnit = (word: string) =>
   ["adeptCanoness", "astraYarrick"].includes(word)
 
@@ -222,6 +230,42 @@ describe("offer names", () => {
     [
       "product_power_level_12_1_002",
       { kind: "powerLevel", level: 12, variant: "1 002" },
+    ],
+    [
+      "campaign2_character_unlock_offer_AB",
+      campaign("campaign2", "heroUnlock"),
+    ],
+    [
+      "eventCampaign1_character_unlock_offer_C",
+      campaign("eventCampaign1", "heroUnlock"),
+    ],
+    [
+      "product_campaign_eventCampaign2_TitusUnlock",
+      campaign("eventCampaign2", "heroUnlock"),
+    ],
+    [
+      "product_campaign_eventCampaign1_pass",
+      campaign("eventCampaign1", "pass"),
+    ],
+    [
+      "product_eventCampaign1_armaments_CURE_HD",
+      campaign("eventCampaign1", "armaments", "rareToEpic"),
+    ],
+    [
+      "product_eventCampaign5_armaments_L_LD",
+      campaign("eventCampaign5", "armaments", "Legendary"),
+    ],
+    [
+      "product_eventCampaign1_shards_only",
+      campaign("eventCampaign1", "shards"),
+    ],
+    [
+      "product_eventCampaign1_upgrades_m_epic_v3",
+      campaign("eventCampaign1", "upgrades", "Epic", "large"),
+    ],
+    [
+      "product_eventCampaign7_upgrades_s_fallback_v2",
+      campaign("eventCampaign7", "upgrades", null, "small"),
     ],
   ])("reads %s", (id, parts) => {
     expect(offerNameParts(id, isUnit)).toEqual(parts)

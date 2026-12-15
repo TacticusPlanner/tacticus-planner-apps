@@ -223,7 +223,21 @@ export type OfferNameParts =
       variant: string
     }
   | { kind: "powerLevel"; level: number; variant: string }
+  | {
+      kind: "campaign"
+      /** The campaign's group id (`campaign2`, `eventCampaign1`). */
+      groupId: string
+      offer: OfferCampaignKind
+      /** The rarity the offer pays (`Legendary`), `rareToEpic` for a mix; null when the id names none. */
+      rarity: string | null
+      /** The bundle's size, when the game sells it in two (`small`, `large`). */
+      size: "small" | "large" | null
+    }
   | { kind: "words"; words: OfferNameWord[] }
+
+/** What a campaign offer sells. */
+export type OfferCampaignKind =
+  "heroUnlock" | "pass" | "armaments" | "shards" | "upgrades"
 
 const BATTLE_PASS_ID = /^bp_(\d+)(_ep(_upgrade)?)?$/
 const QUEST_BUNDLE_ID = /^lhe_adventure_bundle_(\d+)$/
@@ -234,6 +248,64 @@ const ADVENT_ID = /^calendar_advent_\d+_day_(\d+)(?:_(.+))?$/
 const SEASONAL_CALENDAR_ID =
   /^calendar_seasonal_event_([a-z]+)_\d+_day_(\d+)(?:_(.+))?$/
 const POWER_LEVEL_ID = /^power_level_(\d+)_(.+)$/
+const CAMPAIGN_HERO_UNLOCK_ID =
+  /^(?:((?:eventC|c)ampaign\d+)_character_unlock_offer_[A-Z]+|campaign_(eventCampaign\d+)_[A-Za-z]+Unlock)$/
+const CAMPAIGN_PASS_ID = /^campaign_(eventCampaign\d+)_pass$/
+const CAMPAIGN_ARMAMENTS_ID =
+  /^(eventCampaign\d+)_armaments_(rare|epic|legendary|mythic|L|M|CURE)$/
+const CAMPAIGN_SHARDS_ID = /^(eventCampaign\d+)_shards_only$/
+const CAMPAIGN_UPGRADES_ID =
+  /^(eventCampaign\d+)_upgrades_([sm])_(rare|epic|legendary|mythic|fallback)_v\d+$/
+
+/** A rarity as the ids spell it: a word, or the armaments' codes (L, M, and CURE for Rare and Epic items). */
+const ID_RARITIES: Readonly<Record<string, string>> = {
+  rare: "Rare",
+  epic: "Epic",
+  legendary: "Legendary",
+  mythic: "Mythic",
+  L: "Legendary",
+  M: "Mythic",
+  CURE: "rareToEpic",
+}
+
+/** A campaign offer's name parts (see {@link OfferNameParts}), or undefined for another id. */
+function campaignNameParts(core: string): OfferNameParts | undefined {
+  const campaign = (
+    groupId: string | undefined,
+    offer: OfferCampaignKind,
+    rarity: string | null = null,
+    size: "small" | "large" | null = null
+  ): OfferNameParts | undefined =>
+    groupId === undefined
+      ? undefined
+      : { kind: "campaign", groupId, offer, rarity, size }
+  const unlock = CAMPAIGN_HERO_UNLOCK_ID.exec(core)
+  if (unlock) {
+    return campaign(unlock[1] ?? unlock[2], "heroUnlock")
+  }
+  const pass = CAMPAIGN_PASS_ID.exec(core)
+  if (pass) return campaign(pass[1], "pass")
+  const armaments = CAMPAIGN_ARMAMENTS_ID.exec(core)
+  if (armaments) {
+    return campaign(
+      armaments[1],
+      "armaments",
+      ID_RARITIES[armaments[2] ?? ""] ?? null
+    )
+  }
+  const shards = CAMPAIGN_SHARDS_ID.exec(core)
+  if (shards) return campaign(shards[1], "shards")
+  const upgrades = CAMPAIGN_UPGRADES_ID.exec(core)
+  if (upgrades) {
+    return campaign(
+      upgrades[1],
+      "upgrades",
+      ID_RARITIES[upgrades[3] ?? ""] ?? null,
+      upgrades[2] === "s" ? "small" : "large"
+    )
+  }
+  return undefined
+}
 
 const HRE_OFFERS = {
   Bundle: "bundle",
@@ -307,7 +379,12 @@ export function offerNameParts(
       variant: power[2].replaceAll("_", " "),
     }
   }
-  return { kind: "words", words: offerIdWords(core, isUnit) }
+  return (
+    campaignNameParts(core) ?? {
+      kind: "words",
+      words: offerIdWords(core, isUnit),
+    }
+  )
 }
 
 /** The id's words: camelCase and underscores split, `w2` read as "week 2", unit ids kept whole. */
