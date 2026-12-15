@@ -549,7 +549,7 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
   }
 }
 
-export interface SafeFirstOrder {
+interface SafeFirstOrder {
   tokens: PlannedToken[]
   /** The forecast's markers for `tokens`. */
   markers: TokenMarker[]
