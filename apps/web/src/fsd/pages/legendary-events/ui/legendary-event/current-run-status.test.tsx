@@ -58,7 +58,7 @@ describe("CurrentRunStatus", () => {
       within(milestone).getByRole("img", { name: "Currency" })
     ).toBeVisible()
     expect(screen.getByTestId("run-status-goal")).toHaveTextContent(
-      "3 at token 1 this run · then 4, 120 short"
+      "3 at token 1 this run · then 4 (costs 120 ), 120 short"
     )
     expect(steps()).toEqual([
       "Legendary:RedThreeStars",
@@ -102,7 +102,12 @@ describe("CurrentRunStatus", () => {
         run: {
           endingShards: 375,
           stepsReached: [],
-          next: { step: "unlock", threshold: 400 },
+          next: {
+            step: "unlock",
+            threshold: 400,
+            shardsTowardStep: 375,
+            stepSize: 400,
+          },
           shardsMissing: 25,
         },
         stepAt: 3,
@@ -111,9 +116,37 @@ describe("CurrentRunStatus", () => {
     )
 
     expect(screen.getByTestId("run-status-goal")).toHaveTextContent(
-      "Next: 3 · 25 short at the end of the run · reached at token 4 (run 2)"
+      "Next: 3 (costs 400 ) · 25 short at the end of the run · reached at token 4 (run 2)"
     )
     expect(steps()).toEqual(["Legendary:RedThreeStars"])
+  })
+
+  it("names the next step's shard cost so its star count doesn't read as shards (REQ-307)", () => {
+    // A Legendary 4★ unit with 5 shards: 5★ costs 180, so 175 are short. The badge reads "5" (its
+    // stars) right before the shard figures; the cost keeps it from looking like "5 + 175".
+    renderStatus(
+      currentRunView({
+        run: {
+          endingShards: 5,
+          stepsReached: [],
+          next: {
+            step: "fiveStars",
+            threshold: 180,
+            shardsTowardStep: 5,
+            stepSize: 180,
+          },
+          shardsMissing: 175,
+        },
+        stepAt: null,
+      })
+    )
+
+    const goal = screen.getByTestId("run-status-goal")
+    expect(goal).toHaveTextContent(
+      "Next: 5 (costs 180 ) · 175 short at the end of the run"
+    )
+    expect(steps()).toEqual(["Legendary:RedFiveStars"])
+    expect(within(goal).getAllByRole("img", { name: "Shards" })).toHaveLength(2)
   })
 
   it("says how many tokens the run is short of the next step and what covers them", () => {
@@ -122,7 +155,12 @@ describe("CurrentRunStatus", () => {
         run: {
           endingShards: 375,
           stepsReached: [],
-          next: { step: "unlock", threshold: 400 },
+          next: {
+            step: "unlock",
+            threshold: 400,
+            shardsTowardStep: 375,
+            stepSize: 400,
+          },
           shardsMissing: 25,
         },
         stepAt: 3,
@@ -138,7 +176,7 @@ describe("CurrentRunStatus", () => {
     )
 
     expect(screen.getByTestId("run-status-goal")).toHaveTextContent(
-      "Next: 3 · 3 tokens short this run · bonus delivery covers it"
+      "Next: 3 (costs 400 ) · 3 tokens short this run · bonus delivery covers it"
     )
     const shards = screen.getByTestId("run-status-goal-shards")
     expect(shards).toHaveTextContent(
@@ -161,7 +199,7 @@ describe("CurrentRunStatus", () => {
     )
 
     expect(screen.getByTestId("run-status-goal")).toHaveTextContent(
-      "3 at token 1 this run · then 4, 1 token short this run (120 ) · watching the daily ads covers it"
+      "3 at token 1 this run · then 4 (costs 120 ), 1 token short this run, 120 short · watching the daily ads covers it"
     )
     expect(steps()).toEqual([
       "Legendary:RedThreeStars",
@@ -190,7 +228,7 @@ describe("CurrentRunStatus", () => {
     )
 
     expect(screen.getByTestId("run-status-goal")).toHaveTextContent(
-      "3 at token 6 this run · counts on 2 ad tokens and bonus delivery · then 4, 120 short"
+      "3 at token 6 this run · counts on 2 ad tokens and bonus delivery · then 4 (costs 120 ), 120 short"
     )
   })
 

@@ -18,10 +18,11 @@ import {
 } from "vitest"
 
 import { catalogManifestMetadataKey } from "@workspace/game-catalog"
+import { toast } from "@workspace/ui/lib/toast"
 import { replaceGameCatalogDataset } from "@workspace/game-catalog/testing"
 
 import { CreateGoalLauncherContext } from "@/entities/goal"
-import { storedPreference, writePreference } from "@/shared/lib"
+import { required, storedPreference, writePreference } from "@/shared/lib"
 import { setTestAuth } from "@/test/auth"
 import { spyOnIndexedDbReads } from "@/test/fixtures/indexeddb-failure"
 import { legendaryEventCharacters } from "@/test/fixtures/legendary-event-characters"
@@ -1292,6 +1293,59 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       expect(screen.getByTestId("token-plan-summary")).toHaveTextContent(
         /^1 token /
       )
+    })
+
+    it("ends the planned team before a battle the grid marks Stop here (apps#1102)", async () => {
+      await seedProgress(runOneProgress)
+      planApi.teams = [deepTeam]
+      planApi.put.mockReturnValue(new Promise(() => {}))
+      const success = vi.spyOn(toast, "success")
+      renderPage("/legendary-events/astarLysander")
+      const card = await screen.findByTestId("next-token-view")
+      expect(card).toHaveAttribute("data-battle", "1")
+
+      act(() => selectTab("progress"))
+      await progressReady()
+      const alpha = required(
+        screen
+          .getAllByTestId("progress-lane")
+          .find((lane) => lane.dataset.lane === "alpha"),
+        "the Alpha grid"
+      )
+      act(() => {
+        fireEvent.pointerDown(
+          within(alpha).getByRole("button", { name: "Mark battle 2" }),
+          { button: 0, ctrlKey: false }
+        )
+      })
+      act(() => {
+        fireEvent.click(screen.getByRole("menuitem", { name: "Stop here" }))
+      })
+
+      // Deep is the plan's team on battle 2: its depth drops to 1 (the battles before), then the
+      // battle's cells are marked; the first write is still in flight.
+      await vi.waitFor(() => expect(planApi.put).toHaveBeenCalledTimes(1))
+      expect(planApi.put).toHaveBeenCalledWith(
+        expect.objectContaining({
+          path: "/api/v1/legendary-event-plans/{eventId}/teams/{teamId}",
+          params: { path: { eventId: "astarLysander", teamId: "deep" } },
+          body: expect.objectContaining({ expectedBattleClears: 1 }),
+        })
+      )
+      expect(success).toHaveBeenCalledWith(
+        "Deep now plays up to battle 1 this run",
+        expect.objectContaining({
+          action: expect.objectContaining({ label: "Undo" }),
+        })
+      )
+      act(() => selectTab("run"))
+      await vi.waitFor(() =>
+        expect(screen.getByTestId("next-token-view")).toHaveAttribute(
+          "data-battle",
+          "0"
+        )
+      )
+      success.mockRestore()
     })
 
     it("names the lane to add a team on when there are no teams", async () => {

@@ -67,8 +67,8 @@
       "endNext": "Fin de la prochaine manche",
       "gain": "+{{value}}",
       "stepThisRun": "<step/> au jeton {{token}} de cette manche",
-      "then": "puis <step/>, {{shards}} <shards/> manquants",
-      "later": "Suivant : <step/> · {{shards}} <shards/> manquants en fin de manche",
+      "then": "puis <step/> (coût : {{cost}} <shards/>), {{shards}} <shards/> manquants",
+      "later": "Suivant : <step/> (coût : {{cost}} <shards/>) · {{shards}} <shards/> manquants en fin de manche",
       "laterAt": "atteint au jeton {{token}} (manche {{run}})",
       "rows": {
         "points": "Points",
@@ -83,9 +83,9 @@
         "bonusDelivery": "la livraison bonus suffit",
         "both": "les pubs et la livraison bonus suffisent"
       },
-      "laterTokens": "Suivant : <step/> · {{short}}",
+      "laterTokens": "Suivant : <step/> (coût : {{cost}} <shards/>) · {{short}}",
       "shardsShortAtEnd": "{{shards}} <shards/> manquants en fin de manche",
-      "thenTokens": "puis <step/>, {{short}} ({{shards}} <shards/>)",
+      "thenTokens": "puis <step/> (coût : {{cost}} <shards/>), {{short}}, {{shards}} <shards/> manquants",
       "countsOn": {
         "ads_one": "compte sur {{count}} jeton de pub",
         "ads_other": "compte sur {{count}} jetons de pub",

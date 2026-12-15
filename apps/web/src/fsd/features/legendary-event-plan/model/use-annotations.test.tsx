@@ -219,6 +219,37 @@ describe("useAnnotations", () => {
     )
   })
 
+  it("undoes a whole-battle Stop here by restoring each cell's earlier mark (apps#1102)", async () => {
+    const { result, cached } = setup(plan(2, [{ ...mark(8, 3, "maybeClear") }]))
+    api.write.mockImplementation(() =>
+      Promise.resolve({ ...cached(), revision: cached().revision + 1 })
+    )
+
+    let undo!: () => void
+    await act(async () => {
+      undo = result.current.markBattleWithUndo("alpha", battle9, "stopHere")
+      await Promise.resolve()
+    })
+    expect(
+      cached().annotations.filter((entry) => entry.status === "stopHere")
+    ).toHaveLength(5)
+    await act(async () => {
+      undo()
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+
+    await vi.waitFor(() =>
+      expect(
+        cached()
+          .annotations.map((entry) => `${entry.objectiveId}:${entry.status}`)
+          .join(",")
+      ).toBe("3:maybeClear")
+    )
+    expect(api.capture).toHaveBeenCalledWith(
+      expect.objectContaining({ status: "stopHere", scope: "battle" })
+    )
+  })
+
   it("adopts the returned plan when a token mark conflicts", async () => {
     const theirs = plan(7, [mark(2, 4, "maybeClear")])
     api.write.mockRejectedValue(

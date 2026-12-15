@@ -67,8 +67,8 @@
       "endNext": "Fin de la próxima ronda",
       "gain": "+{{value}}",
       "stepThisRun": "<step/> en la ficha {{token}} de esta ronda",
-      "then": "después <step/>, faltan {{shards}} <shards/>",
-      "later": "Siguiente: <step/> · faltan {{shards}} <shards/> al final de la ronda",
+      "then": "después <step/> (cuesta {{cost}} <shards/>), faltan {{shards}} <shards/>",
+      "later": "Siguiente: <step/> (cuesta {{cost}} <shards/>) · faltan {{shards}} <shards/> al final de la ronda",
       "laterAt": "se alcanza en la ficha {{token}} (ronda {{run}})",
       "rows": {
         "points": "Puntos",
@@ -83,9 +83,9 @@
         "bonusDelivery": "la entrega extra lo cubre",
         "both": "los anuncios y la entrega extra lo cubren"
       },
-      "laterTokens": "Siguiente: <step/> · {{short}}",
+      "laterTokens": "Siguiente: <step/> (cuesta {{cost}} <shards/>) · {{short}}",
       "shardsShortAtEnd": "faltan {{shards}} <shards/> al final de la ronda",
-      "thenTokens": "después <step/>, {{short}} ({{shards}} <shards/>)",
+      "thenTokens": "después <step/> (cuesta {{cost}} <shards/>), {{short}}, faltan {{shards}} <shards/>",
       "countsOn": {
         "ads_one": "cuenta con {{count}} ficha de anuncio",
         "ads_other": "cuenta con {{count}} fichas de anuncio",
