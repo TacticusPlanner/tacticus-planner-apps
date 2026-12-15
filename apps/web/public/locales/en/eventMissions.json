@@ -2,8 +2,10 @@
   "tasks": {
     "ApplyUpgrades": "[i2p_Plural]Apply {[TARGET_AMOUNT]} Upgrades to your <style=\"Character\">characters</style>[i2p_One]Apply {[TARGET_AMOUNT]} Upgrade to your <style=\"Character\">characters</style>",
     "AttackUnitsInGameModes": "Attack units {[TARGET_AMOUNT]} times in {[GAME_MODES]}",
+    "CollectPiecesOfLoot": "Collect {[TARGET_AMOUNT]} pieces of loot",
     "DealAbilityDamage": "Deal {[TARGET_AMOUNT]} Damage using Abilities",
     "DealDamage": "Deal {[TARGET_AMOUNT]} Damage to enemies in battle",
+    "DealDamageWithHero": "Deal {[TARGET_AMOUNT]} Damage with {[HERO_NAME]}",
     "DefeatWaves": "Defeat {[TARGET_AMOUNT]} waves of enemies in any wave-based game mode",
     "HealHealth": "Restore <style=\"Stat_Health\">{[TARGET_AMOUNT]} Health</style> in battle",
     "Overkill": "<style=\"Overkill\">Overkill</style> {[TARGET_AMOUNT]} enemies in battle",
@@ -13,13 +15,17 @@
     "SlayEnemiesFromHigherElevation": "Defeat {[TARGET_AMOUNT]} enemies from higher elevation",
     "SlayEnemiesOfFactionTrait": "Defeat {[TARGET_AMOUNT]} {[FACTION_TRAIT]} enemies",
     "SlayEnemiesWithFactionTrait": "Defeat {[TARGET_AMOUNT]} enemies with {[FACTION_TRAIT]} units",
+    "SlayEnemiesWithHero": "Defeat {[TARGET_AMOUNT]} enemies with {[HERO_NAME]}",
     "SlayEnemiesWithMeleeAttacks": "Defeat {[TARGET_AMOUNT]} enemies with <style=\"Stat_Melee\">melee</style> attacks",
     "SlayEnemiesWithRangedAttacks": "Defeat {[TARGET_AMOUNT]} enemies with <style=\"Stat_Range\">ranged</style> attacks",
+    "SpendStamina": "Use {[TARGET_AMOUNT]} <style=\"Resource_Stamina\">Energy</style>",
     "Summon": "Summon {[TARGET_AMOUNT]} <style=\"Summon\">units</style> in battle",
     "TraverseHexes": "Traverse {[TARGET_AMOUNT]} hexes with your characters",
+    "UnlockUnit": "Unlock {[HERO_NAME]}",
     "UpgradeAbility": "[i2p_Plural]Upgrade {[TARGET_AMOUNT]} abilities of your <style=\"Character\">Characters</style> or <style=\"MoW\">Machines of War</style>[i2p_One]Upgrade {[TARGET_AMOUNT]} ability of your <style=\"Character\">characters</style> or <style=\"MoW\">Machine of War</style>",
     "UseAbility": "Use abilities {[TARGET_AMOUNT]} times with characters",
-    "UseAbilityWithFactionTrait": "Use abilities {[TARGET_AMOUNT]} times with {[FACTION_TRAIT]} characters"
+    "UseAbilityWithFactionTrait": "Use abilities {[TARGET_AMOUNT]} times with {[FACTION_TRAIT]} characters",
+    "UseAbilityWithHero": "Use abilities {[TARGET_AMOUNT]} times with {[HERO_NAME]}"
   },
   "chains": {
     "August2026Week1FreeMissionChain": "War will never end – {[CHAIN_POSITION]}/{[CHAIN_LENGTH]}",

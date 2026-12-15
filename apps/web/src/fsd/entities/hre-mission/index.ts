@@ -59,7 +59,9 @@ export {
 export {
   type HreRewardRules,
   type HreRules,
+  hreHasChains,
   hreMissionsPending,
+  toHrePayoffRules,
   toHreRules,
 } from "./model/hre-rules"
 export {
@@ -67,3 +69,19 @@ export {
   type HreTeamRule,
   selectTeamPlans,
 } from "./model/hre-team-plan"
+export {
+  HRE_PAYOFF_SOURCES,
+  HRE_PRESETS,
+  HRE_RANK_PICKS,
+  type HreChain,
+  type HrePayoff,
+  type HrePayoffRules,
+  type HrePayoffSourceId,
+  type HrePreset,
+  type HreRankPick,
+  bracketForPick,
+  hrePayoff,
+  hrePointsNeeded,
+  payoffSteps,
+  projectedPoints,
+} from "./model/hre-payoff"
