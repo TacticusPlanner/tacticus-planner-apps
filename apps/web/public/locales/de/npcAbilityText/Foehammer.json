@@ -1,6 +1,6 @@
 {
   "Foehammer": {
-    "description": "Verursacht <style=\"Stat_Hits\">{[nrOfHits]}x</style> <style=\"DMG_Power\">{[minDmg]}-{[maxDmg]} Energieschaden</style> bei einem Gegner innerhalb von {[range]} Reichweite und das Ziel ist bis zum Beginn von <style=\"Faction_SpaceWolves\">Arjac</style>s nächstem Zug <style=\"Debuff_Stunned\">betäubt</style>. Für jeden <style=\"Character\">Charakter</style>, der in diesem Kampf besiegt wurde, verursacht diese Fähigkeit <style=\"Stat_Damage\">+{[extraDmg]} Schaden</style>.\n\nDiese Fähigkeit kann nach dem Einsatz von <style=\"Teleport_Strike\">Tiefschlag</style> verwendet werden.",
+    "description": "Verursacht <style=\"Stat_Hits\">{[nrOfHits]}x</style> <style=\"DMG_Power\">{[minDmg]}-{[maxDmg]} Energieschaden</style> bei einem Gegner innerhalb von {[range]} Reichweite und das Ziel ist bis zum Beginn von <style=\"Faction_SpaceWolves\">Arjac</style>s nächstem Zug <style=\"Debuff_Stunned\">betäubt</style>. Für jeden <style=\"Character\">Charakter</style>, der in diesem Kampf besiegt wurde, verursacht diese Fähigkeit <style=\"Stat_Damage\">+{[extraDmg]} Schaden</style>.\n\nDiese Fähigkeit kann nach dem Einsatz von Arjac als <style=\"Teleport_Strike\">Schocktruppe</style> verwendet werden.",
     "variables": {
       "minDmg": [
         5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25,

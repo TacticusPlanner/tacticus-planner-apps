@@ -3,6 +3,7 @@
   "status": {
     "none": "No Hero Release Event is running or scheduled.",
     "error": "Event data could not be loaded. The rest of Dailies is unaffected.",
+    "missionsPending": "This event's new mission chains (game update 1.45) aren't in the planner yet. Track them in the game for now; the tracker returns in a later update.",
     "retry": "Retry",
     "unknownHero": "Unknown hero",
     "preview": "Preview",

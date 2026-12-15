@@ -59,6 +59,7 @@ export {
 export {
   type HreRewardRules,
   type HreRules,
+  hreMissionsPending,
   toHreRules,
 } from "./model/hre-rules"
 export {

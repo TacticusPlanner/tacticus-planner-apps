@@ -1,0 +1,12 @@
+{
+  "TempleRelics": {
+    "description": "Otorga tres habilidades activas adicionales a <style=\"Faction_BlackTemplars\">Capellán Grimaldus</style>. Cada una de ellas tiene como objetivo una unidad aliada en un radio de 2 hexágonos. Las habilidades son <link=\"tooltip:Keywords/BannerOfTheEmperorVictorious\"><style=\"KEY\">Estandarte del Emperador Victorioso</style></link>, <link=\"tooltip:Keywords/WaterFromTheStoupOfElucidation\"><style=\"KEY\">Agua de la Pila de Esclarecimiento</style></link> y <link=\"tooltip:Keywords/ColumnFromTheMajorAltar\"><style=\"KEY\">Columna del Altar Mayor</style></link>.\nEl objetivo de <i>Columna del Altar Mayor</i> recibe <style=\"Stat_Damage\">-{[dmgReduction]} de Daño</style>.",
+    "variables": {
+      "dmgReduction": [
+        980, 1033, 1086, 1139, 1192, 1244, 1297, 1350, 1403, 1456
+      ]
+    },
+    "constants": {},
+    "scaled": []
+  }
+}

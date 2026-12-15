@@ -1,0 +1,11 @@
+{
+  "TheUnwillingOrb": {
+    "description": "<style=\"Faction_Genestealers\">Xybia</style> verursacht <style=\"Stat_Damage\">+{[extraDmg]} Schaden</style> für jede benachbarte verbündete <style=\"Summon\">Beschwörung</style> und <style=\"Decoy\">Köder</style>. Wenn sie <i>Gedankenkontrolle</i> auf eine gegnerische <style=\"Summon\">Beschwörung</style> anwendet, wechselt das Ziel statt seines normalen Effekts für <style=\"STAT\">{[nrOfRounds]}</style> Runden auf Xybias Seite. <i>Gedankenkontrolle</i> wird außerdem sofort aktualisiert, nachdem sie auf diese Weise eingesetzt wurde.",
+    "variables": {
+      "extraDmg": [295, 311, 327, 343, 359, 375, 391, 406, 422, 438],
+      "nrOfRounds": [2, 2, 2, 3, 3, 3, 4, 4, 4, 5]
+    },
+    "constants": {},
+    "scaled": []
+  }
+}

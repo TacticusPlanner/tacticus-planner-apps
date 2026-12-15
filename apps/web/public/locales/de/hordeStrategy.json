@@ -48,7 +48,7 @@
   },
   "blackTerminator": {
     "strengths": "Seine passive Fähigkeit greift Gegner an, die sich von angrenzenden Feldern wegbewegen, und kann so ganze Wellen automatisch beseitigen.",
-    "howToUse": "Setze Tiefschlag nahe gegnerischer Spawnpunkte ein. Seine passive Fähigkeit löst aus, wenn sich ein Gegner von einem angrenzenden Feld wegbewegt, nicht schon beim Erscheinen; das funktioniert, weil Gegner die Felder neben einem Spawnpunkt oft verlassen. Priorisiere Verbesserungen der passiven Fähigkeit und unterstütze ihn mit Nauseous Rotbone, Wrask oder Abaddon. Auf höheren Schwierigkeitsgraden kann sein Schaden ohne Verbesserungen und Chaos-Buffs nicht ausreichen.",
+    "howToUse": "Setze Schocktruppen nahe gegnerischer Spawnpunkte ein. Seine passive Fähigkeit löst aus, wenn sich ein Gegner von einem angrenzenden Feld wegbewegt, nicht schon beim Erscheinen; das funktioniert, weil Gegner die Felder neben einem Spawnpunkt oft verlassen. Priorisiere Verbesserungen der passiven Fähigkeit und unterstütze ihn mit Nauseous Rotbone, Wrask oder Abaddon. Auf höheren Schwierigkeitsgraden kann sein Schaden ohne Verbesserungen und Chaos-Buffs nicht ausreichen.",
     "relicAdvice": "Dämonenfleischrüstung gewährt Rüstung durch Angriffe und frischt schließlich seine aktive Fähigkeit auf."
   },
   "tauMarksman": {
@@ -82,7 +82,7 @@
   },
   "worldTerminator": {
     "strengths": "Kills im Nahkampf erzeugen wiederholt Schilde für nahe Chaos-Verbündete.",
-    "howToUse": "Setze Tiefschlag zusammen mit anderen Chaos-Fronteinheiten ein und besiege weiter Gegner im Nahkampf."
+    "howToUse": "Setze Schocktruppen zusammen mit anderen Chaos-Fronteinheiten ein und besiege weiter Gegner im Nahkampf."
   },
   "necroOverlord": {
     "strengths": "Kugel der Auferstehung kann mehrere Necronkrieger erzeugen.",

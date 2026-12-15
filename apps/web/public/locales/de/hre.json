@@ -3,6 +3,7 @@
   "status": {
     "none": "Es läuft kein Helden-Release-Event und keins ist geplant.",
     "error": "Die Eventdaten konnten nicht geladen werden. Der Rest der Dailies ist nicht betroffen.",
+    "missionsPending": "Die neuen Missionsketten dieses Events (Spielupdate 1.45) sind noch nicht im Planer. Verfolge sie vorerst im Spiel; der Tracker kommt mit einem späteren Update zurück.",
     "retry": "Erneut versuchen",
     "unknownHero": "Unbekannter Held",
     "preview": "Vorschau",

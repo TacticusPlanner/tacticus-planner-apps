@@ -3,6 +3,7 @@
   "status": {
     "none": "No hay ningún evento de lanzamiento de héroe en curso ni programado.",
     "error": "No se pudieron cargar los datos del evento. El resto de Diarias no se ve afectado.",
+    "missionsPending": "Las nuevas cadenas de misiones de este evento (actualización 1.45 del juego) aún no están en el planificador. Por ahora, síguelas en el juego; el seguimiento volverá en una próxima actualización.",
     "retry": "Reintentar",
     "unknownHero": "Héroe desconocido",
     "preview": "Vista previa",

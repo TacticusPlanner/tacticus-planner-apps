@@ -1,0 +1,31 @@
+{
+  "Shrouding": {
+    "description": "Al comienzo del turno de <style=\"Faction_AdeptusAstartes\">Reszan</style>, todas las unidades adyacentes aliadas obtienen <style=\"Buff_Infiltrate\">Infiltración</style> durante {[nrOfRounds]} ronda. Reszan y todas las unidades afectadas infligen <style=\"Stat_Damage\">+{[extraDmg]} de Daño</style> al atacar a enemigos en <style=\"Buff_Overwatching\">Vigilancia</style> o al atacar desde <link=\"tooltip:Keywords/HighGround\"><style=\"KEY\">terreno elevado</style></link>. Si están en <style=\"Tile_Grass\">hierba alta</style> o adyacentes a un <style=\"Big_Target\">Gran objetivo</style> aliado, los ataques afectados también tienen <style=\"Stat\">+{[extraCritChance]}% de probabilidad de crítico</style> e infligen <style=\"Stat_CritDamage\">+{[extraCritDmg]} de Daño Crítico</style>.",
+    "variables": {
+      "extraCritChance": [
+        15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 17,
+        17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 20,
+        20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20,
+        20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20
+      ],
+      "extraDmg": [
+        10, 12, 14, 16, 18, 20, 23, 25, 27, 30, 32, 34, 36, 39, 41, 43, 46, 48,
+        50, 53, 56, 60, 69, 78, 87, 96, 105, 115, 124, 133, 142, 151, 160, 169,
+        178, 187, 196, 206, 215, 227, 245, 264, 285, 307, 348, 390, 431, 472,
+        513, 554, 560, 568, 575, 585, 595, 605, 615, 628, 640, 653, 668, 683,
+        698, 713, 728
+      ],
+      "extraCritDmg": [
+        10, 12, 14, 16, 18, 20, 23, 25, 27, 30, 32, 34, 36, 39, 41, 43, 46, 48,
+        50, 53, 56, 60, 69, 78, 87, 96, 105, 115, 124, 133, 142, 151, 160, 169,
+        178, 187, 196, 206, 215, 227, 245, 264, 285, 307, 348, 390, 431, 472,
+        513, 554, 560, 568, 575, 585, 595, 605, 615, 628, 640, 653, 668, 683,
+        698, 713, 728
+      ]
+    },
+    "constants": {
+      "nrOfRounds": "1"
+    },
+    "scaled": ["extraDmg", "extraCritDmg"]
+  }
+}

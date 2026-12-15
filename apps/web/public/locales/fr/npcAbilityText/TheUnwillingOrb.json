@@ -1,0 +1,11 @@
+{
+  "TheUnwillingOrb": {
+    "description": "<style=\"Faction_Genestealers\">Xybia</style> inflige <style=\"Stat_Damage\">+{[extraDmg]} Dégâts</style> pour chaque <style=\"Summon\">Invocation</style> et <style=\"Decoy\">Leurre</style> alliés adjacents. Lorsqu’elle utilise <i>Contrôle Nerveux</i> sur une <style=\"Summon\">Invocation</style> ennemie, au lieu d’appliquer son effet normal, la cible passe du côté de Xybia pendant <style=\"STAT\">{[nrOfRounds]}</style> manches. <i>Contrôle Nerveux</i> est également immédiatement réinitialisé après avoir été utilisé de cette façon.",
+    "variables": {
+      "extraDmg": [295, 311, 327, 343, 359, 375, 391, 406, 422, 438],
+      "nrOfRounds": [2, 2, 2, 3, 3, 3, 4, 4, 4, 5]
+    },
+    "constants": {},
+    "scaled": []
+  }
+}

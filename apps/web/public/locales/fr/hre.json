@@ -3,6 +3,7 @@
   "status": {
     "none": "Aucun événement de sortie de héros n'est en cours ni prévu.",
     "error": "Les données de l'événement n'ont pas pu être chargées. Le reste des Quotidiens n'est pas concerné.",
+    "missionsPending": "Les nouvelles chaînes de missions de cet événement (mise à jour 1.45 du jeu) ne sont pas encore dans le planificateur. Suis-les dans le jeu pour l'instant ; le suivi reviendra dans une prochaine mise à jour.",
     "retry": "Réessayer",
     "unknownHero": "Héros inconnu",
     "preview": "Aperçu",

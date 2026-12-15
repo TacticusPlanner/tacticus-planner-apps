@@ -1,0 +1,14 @@
+{
+  "BladeOfTheLaer": {
+    "description": "After <style=\"Faction_EmperorsChildren\">Lucius</style> performs a <style=\"NormalAttack\">normal attack</style> against an enemy <style=\"Character\">character</style> or against a <style=\"Debuff_Taunted\">Taunted</style> enemy, he performs an additional attack, dealing <style=\"Stat_Hits\">{[nrOfHits]}x</style> <style={[DamageProfileTypeStyle]}>{[minDmg]}-{[maxDmg]} {[DamageProfileType]}</style> to an adjacent enemy unit. When Lucius is resurrected, his active ability refreshes.",
+    "variables": {
+      "minDmg": [1075, 1133, 1191, 1249, 1307, 1365, 1423, 1481, 1539, 1597],
+      "maxDmg": [1470, 1549, 1629, 1708, 1787, 1867, 1946, 2025, 2105, 2184]
+    },
+    "constants": {
+      "nrOfHits": "6",
+      "damageProfile": "Power"
+    },
+    "scaled": []
+  }
+}

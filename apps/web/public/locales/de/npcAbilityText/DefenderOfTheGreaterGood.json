@@ -3,14 +3,15 @@
     "description": "Verbündete Einheiten, die an <style=\"Faction_Tau\">Shadowsun</style> oder ihre <style=\"Faction_Tau\">Kommandoverbindungsdrohne</style> angrenzen, verursachen <style=\"Stat_Damage\">+{[extraDmg]} Schaden</style> mit Fernkampfangriffen, mit Ausnahme von Angriffen, die <style=\"DMG_Psychic\">Psi</style>-Schaden verursachen. Betroffene Angriffe können außerdem einen zusätzlichen <style=\"Stat_Hits\">Treffer</style> zufügen – die <style=\"Stat_Chance\">Chance</style> hierfür beträgt <style=\"Stat\">{[chance]} %</style> für jede Runde, die Shadowsun auf dem Schlachtfeld ist. Verbündete Einheiten des <style=\"Faction_Tau\">Sternenreichs der T’au</style>, die sich in bis zu 2 Feldern Entfernung von Shadowsun oder ihrer Kommandoverbindungsdrohne befinden, sind ebenfalls von dieser Fähigkeit betroffen.",
     "variables": {
       "extraDmg": [
-        5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25,
-        26, 28, 30, 35, 39, 44, 48, 53, 57, 62, 66, 71, 75, 80, 85, 89, 94, 98,
-        103, 107, 114, 123, 132, 142, 154, 174, 195, 215, 236, 256, 277, 280,
-        284, 288, 293, 298, 303, 308, 314, 320, 326, 334, 341, 349, 356, 364
+        8, 10, 11, 13, 14, 16, 18, 20, 22, 24, 25, 27, 29, 31, 33, 35, 36, 38,
+        40, 42, 44, 48, 55, 62, 70, 77, 84, 92, 99, 106, 113, 121, 128, 135,
+        143, 150, 157, 164, 172, 182, 196, 211, 228, 246, 279, 312, 344, 377,
+        410, 443, 448, 454, 460, 468, 476, 484, 492, 502, 512, 522, 534, 546,
+        558, 570, 582
       ]
     },
     "constants": {
-      "chance": "25"
+      "chance": "35"
     },
     "scaled": ["extraDmg"]
   }

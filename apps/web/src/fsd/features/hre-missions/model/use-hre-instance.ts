@@ -16,6 +16,7 @@ import {
   listHreInstances,
   resolveHreSelection,
   selectHreInstance,
+  hreMissionsPending,
   toHreRules,
 } from "@/entities/hre-mission"
 import type { HreInstance, HreRules } from "@/entities/hre-mission"
@@ -53,6 +54,9 @@ export type HreInstanceState =
       /** The event's served missions and reward rules; null when the served data lacks a part the
        *  tracker needs (an unknown mission task, say). */
       rules: HreRules | null
+      /** True when `rules` is null because the event's missions aren't served yet (the 1.45 mission
+       *  chains), not because data is missing. */
+      missionsPending?: boolean
       /** The instant the selection was made at, for countdowns (render stays pure). */
       nowMs: number
     }
@@ -157,6 +161,9 @@ export function useHreInstance(
       heroes,
       hero,
       rules,
+      missionsPending:
+        rules === null &&
+        hreMissionsPending(hreRecords, instance?.featuredCharacterId ?? null),
       nowMs,
     }
   }, [read, nowMs, requestedKey])
