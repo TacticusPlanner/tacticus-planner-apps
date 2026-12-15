@@ -57,9 +57,10 @@ export function heroReleaseCurrencyIcon(factionId: string): string | undefined {
 
 // The Legendary Event pays in its featured faction's event currency, the one that faction's Hero
 // Release Events use (the game's G_HRE_CURRENCY terms: Teaching Engrams for Tau, Oaths for the
-// Adeptus Astartes). The Oath has no text glyph, so its resource icon stands in.
+// Adeptus Astartes). The game ships no `Hre_Currency_AdeptusAstartes` glyph, so the Oath uses the
+// May 2026 seasonal event's currency icon, the same red Oath seal.
 const legendaryEventCurrencyFiles: Record<string, string> = {
-  AdeptusAstartes: "liveevents/ui_icon_resource_requisition_AdeptusAstartes",
+  AdeptusAstartes: "liveevents/ui_icon_resource_event_currency_may_2026",
 }
 
 /** The event currency of a Legendary Event featuring `factionId`, or `undefined` when the

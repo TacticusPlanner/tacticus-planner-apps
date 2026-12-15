@@ -34,8 +34,11 @@ describe("legendaryEventCurrencyIcon", () => {
     expect(legendaryEventCurrencyIcon("Tau")).toBe(
       `${base}/fonts/Hre_Currency_Tau.webp`
     )
+  })
+
+  it("uses the Oath seal for the Adeptus Astartes, not the requisition scroll", () => {
     expect(legendaryEventCurrencyIcon("AdeptusAstartes")).toBe(
-      `${base}/liveevents/ui_icon_resource_requisition_AdeptusAstartes.webp`
+      `${base}/liveevents/ui_icon_resource_event_currency_may_2026.webp`
     )
   })
 
