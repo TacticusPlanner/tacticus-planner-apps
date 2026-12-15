@@ -41,3 +41,45 @@ export function unitDamageShare(
   if (excluded.includes(damageType)) return 0
   return sources.filter((type) => type === damageType).length / sources.length
 }
+
+/** Where a unit's damage comes from. */
+type DamageOrigin = "melee" | "ranged" | "active" | "passive"
+
+/** One source of a unit's damage with the types it deals (and, for attacks, its hits). */
+export interface UnitDamageOrigin {
+  origin: DamageOrigin
+  types: string[]
+  hits?: number
+}
+
+/**
+ * A unit's damage by where it comes from (melee attack, ranged attack, active ability, passive
+ * ability), each type once per source; ability damage the unit's damage-profile exclusions name is
+ * left out, as for objectives. Sources without damage are left out.
+ */
+export function unitDamageOrigins(
+  unit: { id: string } & Parameters<typeof characterDamageTypes>[0] & {
+      meleeHits?: number
+      rangedHits?: number | null
+    }
+): UnitDamageOrigin[] {
+  const excluded = DAMAGE_PROFILE_EXCLUSIONS[unit.id] ?? []
+  const abilities = (types: readonly string[] | undefined) => [
+    ...new Set((types ?? []).filter((type) => !excluded.includes(type))),
+  ]
+  const origins: UnitDamageOrigin[] = [
+    {
+      origin: "melee",
+      types: unit.meleeDamage ? [unit.meleeDamage] : [],
+      ...(unit.meleeHits === undefined ? {} : { hits: unit.meleeHits }),
+    },
+    {
+      origin: "ranged",
+      types: unit.rangedDamage ? [unit.rangedDamage] : [],
+      ...(unit.rangedHits == null ? {} : { hits: unit.rangedHits }),
+    },
+    { origin: "active", types: abilities(unit.activeAbilityDamage) },
+    { origin: "passive", types: abilities(unit.passiveAbilityDamage) },
+  ]
+  return origins.filter((entry) => entry.types.length > 0)
+}

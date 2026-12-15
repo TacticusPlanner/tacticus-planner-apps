@@ -230,7 +230,16 @@
   "unitChip": {
     "abilities": "Active {{active}} · Passive {{passive}}",
     "notOwned": "Not owned",
-    "openInLibrary": "Open in Library"
+    "openInLibrary": "Open in Library",
+    "damage": {
+      "title": "Damage types",
+      "melee": "Melee",
+      "ranged": "Ranged",
+      "active": "Active ability",
+      "passive": "Passive ability",
+      "hits_one": "{{count}} hit",
+      "hits_other": "{{count}} hits"
+    }
   },
   "eventBoard": {
     "title": "Teams",
