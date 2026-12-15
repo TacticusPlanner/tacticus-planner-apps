@@ -235,9 +235,10 @@ by the page. The same on mouse and touch.
   `portrait-xs` and `portrait-sm`, `icon` on `portrait-md`, `icon-lg` on `portrait-lg`, `icon-xl`
   on `portrait-xl`. `portraitBadgeSize(size)` (`@/shared/ui`) gives it, so a
   call site never picks a badge size by hand. One exception: where the rank is
-  what the player scans for, a rank icon on a `portrait-sm` is `icon-md`
-  (24px), since its tiers (D1, D2, D3) differ only by small marks that don't
-  read apart at 16px (Legendary Event team cards, REQ-303).
+  what the player scans for, the rank and rarity badges are `icon-md` (24px),
+  since a rank's tiers (D1, D2, D3) differ only by small marks that don't read
+  apart at 16px. The portrait grows to `portrait-md` where the cell has room
+  and stays `portrait-sm` on phones (Legendary Event team cards, REQ-303).
 - No game icon below 16px.
 - Migrating an off-scale size: snap to the nearest step on its ramp (28 → 32,
   36 → 32, 44 → 40, 56/62 → 64). The `icon-md` emblem is chosen by where it

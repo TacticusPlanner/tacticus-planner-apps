@@ -41,6 +41,8 @@ interface LayoutLooks {
   portraitBox: string
   portrait: string
   badge: string
+  /** The rarity badge's size on the portrait, when not the default `icon-sm`. */
+  badgeSize?: "icon-md"
   rank: string
   rankSize: "icon-sm" | "icon" | "icon-md"
   /** Set when the rank icon sits on the portrait's corner (opposite the rarity badge) instead of
@@ -97,20 +99,22 @@ const PICK: LayoutLooks = {
 }
 // Card (team card members, five to a row, feedback Dec 9): the portrait with the rarity badge and
 // the rank icon on its bottom corners (feedback Dec 10: a rank icon in its own column shrank with a
-// narrow card), then the name and the levels under it, centred; the traits under those. The rank
-// icon is `icon-md` (24px), as on the board's tiles and the team editor's rows, not the `icon-sm`
-// badge size: its tiers (I, II, III) differ only by small marks that don't read apart at 16px
-// (REQ-303). The rarity badge stays `icon-sm`.
+// narrow card), then the name and the levels under it, centred; the traits under those. Both
+// badges are `icon-md` (24px), as the rank is on the board's tiles and the team editor's rows: a
+// rank's tiers (I, II, III) differ only by small marks that don't read apart at 16px (REQ-303). A
+// card at least 6rem wide (desktop) shows a `portrait-md` (64px) portrait, so the badges stay about
+// a third of it; a narrower one (phones) keeps `portrait-sm` (40px).
 // The portrait's column takes the width the rank column leaves (none while the rank sits on the
 // portrait): with two auto columns a long name spread its extra width over both, pushing the
 // portrait left of the name's centre (feedback Dec 10).
 const CARD: LayoutLooks = {
   root: "[grid-template-areas:'portrait_rank''name_name''abilities_abilities''traits_traits'] grid-cols-[minmax(0,1fr)_auto] justify-items-center rounded-md border-0 px-0.5 pt-1 pb-0.5 text-center",
-  name: "w-full text-xs/4",
+  name: "mt-1 w-full text-xs/4",
   abilities: "flex-row justify-center gap-1",
   portraitBox: "",
-  portrait: portraitClassName("portrait-sm"),
-  badge: "-bottom-1 -left-1",
+  portrait: `${portraitClassName("portrait-sm")} @[6rem]:size-portrait-md`,
+  badge: "-bottom-1 -left-1.5",
+  badgeSize: "icon-md",
   rank: "-ml-3 self-end",
   rankSize: "icon-md",
   rankOnPortrait: "-right-1.5 -bottom-1",
@@ -313,6 +317,7 @@ export function EventUnitChip({
               <RarityBadge
                 className={cn("absolute", looks.badge)}
                 rarity={rarity}
+                size={looks.badgeSize}
               />
             ) : null}
             {rankOnPortrait ? (
@@ -396,10 +401,12 @@ export function EventUnitChip({
       </span>
     </span>
   )
-  // Only a chip filling a column is a container query's subject: a chip sizing to its content has
-  // no width of its own to query, so it picks its layout by the name alone.
+  // Only a chip filling a column or a card's cell is a container query's subject: a chip sizing to
+  // its content has no width of its own to query, so it picks its layout by the name alone.
   const sized =
-    layout.kind === "tile" || layout.kind === "pick" ? (
+    layout.kind === "tile" ||
+    layout.kind === "pick" ||
+    layout.kind === "card" ? (
       <span className="@container block w-full min-w-0">{chip}</span>
     ) : (
       chip
