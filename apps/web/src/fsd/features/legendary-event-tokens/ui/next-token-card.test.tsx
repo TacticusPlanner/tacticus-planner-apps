@@ -229,7 +229,7 @@ describe("NextTokenCard", () => {
       next: { ...view.next, index: fiveIndex, token: five },
     })
     expect(screen.getByTestId("next-token-stop")).toHaveTextContent(
-      "Try another teamEnd this team after battle 5"
+      "Try another teamNot tried: end this team here"
     )
     fireEvent.click(screen.getByTestId("next-token-stop"))
 
@@ -376,16 +376,16 @@ describe("NextTokenCard", () => {
     expect(onTokenShown).not.toHaveBeenCalled()
   })
 
-  it("marks every cleared cell Stop here, explaining there is no chance with this team", () => {
+  it("marks every cleared cell Stop here, explaining it ends the lost team (REQ-305)", () => {
     renderCard(buildTokenPlanView(workedViewInput()))
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Stop here: Melee has no chance on Alpha battle 3",
+        name: "Stop here: Melee can't win Alpha battle 3. Ends it after battle 2, and marks the battle Stop here only when no other team reaches it",
       })
     )
     const button = screen.getByTestId("next-token-could-not")
-    expect(button).toHaveTextContent("Stop hereNo chance with this team")
+    expect(button).toHaveTextContent("Stop hereLost: end this team here")
     expect(within(button).getByTestId("annotation-mark-icon")).toHaveAttribute(
       "data-mark",
       "stopHere"
@@ -401,16 +401,30 @@ describe("NextTokenCard", () => {
     )
   })
 
-  it("marks the objective cells Maybe clear, explaining it might clear with a retry", () => {
+  it("names Stop here on battle 1 after the objectives it drops", () => {
+    const view = buildTokenPlanView(workedViewInput())
+    if (view.kind !== "ready" || !view.next) throw new Error("no next token")
+    renderCard({
+      ...view,
+      next: { ...view.next, token: { ...view.next.token, battleIndex: 0 } },
+    })
+
+    const button = screen.getByRole("button", {
+      name: "Stop here: Melee can't clear these objectives on Alpha battle 1. Drops them from the team",
+    })
+    expect(button).toHaveTextContent("Stop hereLost: drop these objectives")
+  })
+
+  it("marks the objective cells Maybe clear, explaining every team plays other battles first (REQ-305)", () => {
     renderCard(buildTokenPlanView(workedViewInput()))
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Maybe clear: Melee might clear Alpha battle 3 with a retry",
+        name: "Maybe clear: Melee might win Alpha battle 3 on a retry. Marks the battle, so every team plays other battles first",
       })
     )
     const button = screen.getByTestId("next-token-partly")
-    expect(button).toHaveTextContent("Maybe clearMight clear with a retry")
+    expect(button).toHaveTextContent("Maybe clearRetry later · all teams wait")
     expect(within(button).getByTestId("annotation-mark-icon")).toHaveAttribute(
       "data-mark",
       "maybeClear"
