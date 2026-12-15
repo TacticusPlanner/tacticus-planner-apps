@@ -16420,7 +16420,7 @@
         }
       },
       "GameCatalogOfferReward": {
-        "required": ["type", "min", "max", "bs", "basis", "via"],
+        "required": ["type", "min", "max", "bs", "basis", "via", "icon"],
         "type": "object",
         "properties": {
           "type": {
@@ -16442,6 +16442,9 @@
             "type": "string"
           },
           "via": {
+            "type": ["null", "string"]
+          },
+          "icon": {
             "type": ["null", "string"]
           }
         }

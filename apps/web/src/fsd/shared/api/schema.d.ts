@@ -4412,6 +4412,7 @@ export interface components {
       bs: null | number
       basis: string
       via: null | string
+      icon: null | string
     }
     GameCatalogOhSoCloseOffer: {
       unlock: components["schemas"]["GameCatalogOhSoCloseOfferPrice"]
