@@ -237,8 +237,9 @@ by the page. The same on mouse and touch.
   call site never picks a badge size by hand. One exception: where the rank is
   what the player scans for, the rank and rarity badges are `icon-md` (24px),
   since a rank's tiers (D1, D2, D3) differ only by small marks that don't read
-  apart at 16px. The portrait grows to `portrait-md` where the cell has room
-  and stays `portrait-sm` on phones (Legendary Event team cards, REQ-303).
+  apart at 16px. The portrait grows to `portrait-md` where the cell has room;
+  on phones it stays `portrait-sm` and the two badges sit side by side in a
+  row under it instead of on it (Legendary Event team cards, REQ-303).
 - No game icon below 16px.
 - Migrating an off-scale size: snap to the nearest step on its ramp (28 → 32,
   36 → 32, 44 → 40, 56/62 → 64). The `icon-md` emblem is chosen by where it

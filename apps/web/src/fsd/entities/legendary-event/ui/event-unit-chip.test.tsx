@@ -264,7 +264,9 @@ describe("EventUnitChip details", () => {
     expect(chip).toHaveAttribute("data-layout", "card")
     const rank = chip.querySelector<HTMLElement>('img[src*="Rank_"]')
     const badge = screen.getByTestId("unit-chip-rarity")
-    expect(rank).toHaveClass("size-icon-md", "absolute")
+    // In a row under the portrait on a narrow cell, on its corners from 6rem.
+    expect(rank).toHaveClass("size-icon-md", "@[6rem]:absolute")
+    expect(rank).not.toHaveClass("absolute")
     expect(badge).toHaveClass("size-icon-md")
     expect(rank?.parentElement).toBe(badge.parentElement)
     // 40px on a phone's narrow cell, 64px once the cell is 6rem wide.
