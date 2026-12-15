@@ -292,6 +292,68 @@ describe("planTokens", () => {
     ])
   })
 
+  describe("a tie on one battle goes to the stronger team (apps#1115, REQ-304)", () => {
+    // Battles 1-3 won at full scores with Resilient and Max 2 Hits cleared: only Ultramarines is
+    // left there, so a team covering all three is worth the same as an Ultramarines-only team.
+    const synced = {
+      encounters: [29, 31, 35].map((score) => ({
+        objectivesCleared: [0, 2, 3],
+        highScore: score,
+        encounterPoints: score,
+      })),
+    } as unknown as LegendaryEventLaneRecord
+    const three = {
+      id: "three",
+      name: "Three",
+      objectiveIndexes: [0, 1, 2],
+      depth: 6,
+    }
+    const one = { id: "one", name: "One", objectiveIndexes: [0], depth: 6 }
+
+    it("plays the team with fewer objectives where the others are cleared", () => {
+      const plan = planTokens({
+        lanes: workedLanes({ synced, teams: [three, one] }),
+        startingPoints: 0,
+      })
+
+      // The three-objective team still takes every battle where its extra objectives score.
+      expect(battlesOf(plan, "one")).toEqual([1, 2, 3])
+      expect(battlesOf(plan, "three")).toEqual([4, 5, 6])
+    })
+
+    it("plays the team that reaches further first", () => {
+      const plan = planTokens({
+        lanes: workedLanes({
+          synced,
+          teams: [
+            { ...one, depth: 4 },
+            { ...three, depth: 6 },
+          ],
+        }),
+        startingPoints: 0,
+      })
+
+      expect(battlesOf(plan, "three")).toEqual([1, 2, 3, 4, 5, 6])
+      expect(battlesOf(plan, "one")).toEqual([])
+    })
+
+    it("keeps lane order between equally strong teams", () => {
+      const plan = planTokens({
+        lanes: workedLanes({
+          synced,
+          teams: [
+            { ...one, id: "first" },
+            { ...one, id: "second" },
+          ],
+        }),
+        startingPoints: 0,
+      })
+
+      expect(battlesOf(plan, "first")).toEqual([1, 2, 3, 4, 5, 6])
+      expect(battlesOf(plan, "second")).toEqual([])
+    })
+  })
+
   it("reports the points left per lane after the plan", () => {
     const plan = planTokens({ lanes: workedLanes(), startingPoints: 5000 })
     const alpha = plan.lanes.find((lane) => lane.laneId === "alpha")
