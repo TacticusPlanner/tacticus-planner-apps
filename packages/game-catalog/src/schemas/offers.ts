@@ -5,7 +5,7 @@ import { z } from "zod"
 // rules, chest contents and drop-table expected values.
 
 /** Where an offer reward's Blackstone price comes from. */
-export const offerPriceBasisSchema = z.enum([
+const offerPriceBasisSchema = z.enum([
   "market",
   "projected",
   "currency",
@@ -16,7 +16,7 @@ export const offerPriceBasisSchema = z.enum([
 ])
 
 /** The event an offer belongs to, read from its id. */
-export const offerEventKindSchema = z.enum([
+const offerEventKindSchema = z.enum([
   "heroReleaseEvent",
   "questEvent",
   "battlePass",
@@ -24,7 +24,7 @@ export const offerEventKindSchema = z.enum([
 
 const amountSchema = z.number().int().nonnegative()
 
-export const offerRewardSchema = z.looseObject({
+const offerRewardSchema = z.looseObject({
   type: z.string().min(1),
   min: amountSchema,
   max: amountSchema,
@@ -47,7 +47,3 @@ export const offerSchema = z.looseObject({
   // The sum of priced rewards at the midpoint of their amount, in Blackstone.
   valueBs: z.number().nonnegative(),
 })
-
-export type OfferPriceBasis = z.infer<typeof offerPriceBasisSchema>
-export type OfferEventKind = z.infer<typeof offerEventKindSchema>
-export type OfferReward = z.infer<typeof offerRewardSchema>

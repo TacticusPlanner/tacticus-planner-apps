@@ -57,7 +57,8 @@ const ALL_CATEGORIES = "__all__"
 export function OffersPage() {
   const { t, i18n } = useTranslation("library")
   useTourPageSteps(useLibraryOffersTutorial())
-  const { read, categories, searchText, format } = useLibraryOffers()
+  const { read, categories, categoryLabel, nameOf, searchText, format } =
+    useLibraryOffers()
   const { query, update } = useUrlQuery(
     readLibraryOffersQuery,
     writeLibraryOffersQuery
@@ -106,6 +107,7 @@ export function OffersPage() {
             />
             <CategorySelect
               categories={categories}
+              labelOf={categoryLabel}
               onChange={(category) => update({ category })}
               value={query.category}
             />
@@ -153,7 +155,9 @@ export function OffersPage() {
         />
       ) : (
         <OfferList
+          categoryLabel={categoryLabel}
           format={format}
+          nameOf={nameOf}
           // A new search, category or sort starts again from the first page.
           key={`${query.q}\u0000${query.category}\u0000${query.sort}`}
           offers={listed}
@@ -164,7 +168,9 @@ export function OffersPage() {
         />
       )}
       <OfferDetailsDialog
+        categoryLabel={categoryLabel}
         format={format}
+        nameOf={nameOf}
         offer={selected}
         onCloseAutoFocus={(event) => {
           // Opened from state, not a Radix trigger: hand focus back to the row.
@@ -188,10 +194,14 @@ export function OffersPage() {
 function OfferList({
   offers,
   format,
+  nameOf,
+  categoryLabel,
   onOpen,
 }: {
   offers: LibraryOffer[]
   format: EventRewardFormat
+  nameOf: (offer: LibraryOffer) => string
+  categoryLabel: (category: string) => string
   onOpen: (button: HTMLElement, id: string) => void
 }) {
   const { t } = useTranslation("library")
@@ -209,6 +219,7 @@ function OfferList({
         data-testid="library-offers-count"
       >
         {t("offers.shownOf", {
+          count: offers.length,
           shown: count.format(visible.length),
           total: count.format(offers.length),
         })}
@@ -217,7 +228,9 @@ function OfferList({
         {visible.map((offer) => (
           <li key={offer.id}>
             <OfferRow
+              category={categoryLabel(offer.category)}
               format={format}
+              name={nameOf(offer)}
               offer={offer}
               onOpen={(button) => onOpen(button, offer.id)}
             />
@@ -239,10 +252,12 @@ function OfferList({
 
 function CategorySelect({
   categories,
+  labelOf,
   value,
   onChange,
 }: {
   categories: readonly string[]
+  labelOf: (category: string) => string
   value: string
   onChange: (category: string) => void
 }) {
@@ -267,7 +282,7 @@ function CategorySelect({
           </SelectItem>
           {categories.map((category) => (
             <SelectItem key={category} value={category}>
-              {category}
+              {labelOf(category)}
             </SelectItem>
           ))}
         </SelectContent>

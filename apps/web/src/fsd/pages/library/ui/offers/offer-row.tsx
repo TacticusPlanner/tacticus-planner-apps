@@ -9,7 +9,6 @@ import type { EventRewardFormat } from "@/widgets/event-rewards"
 import {
   isUnpricedReward,
   offerMultiple,
-  offerName,
   offerWorthUsd,
   rewardsByValue,
 } from "../../model/offers/library-offers"
@@ -18,8 +17,8 @@ import type {
   LibraryOfferReward,
 } from "../../model/offers/library-offers"
 
-/** Rewards drawn in a row before "+N". */
-const ROW_REWARDS = 4
+/** Rewards drawn in a row before "+N"; one more than this shows whole, as "+1" saves no room. */
+const ROW_REWARDS = 3
 
 /**
  * One offer in the list: its name and category, its most valuable rewards as icons with amounts,
@@ -27,10 +26,15 @@ const ROW_REWARDS = 4
  */
 export function OfferRow({
   offer,
+  name,
+  category,
   format,
   onOpen,
 }: {
   offer: LibraryOffer
+  /** The offer's shown name and category label. */
+  name: string
+  category: string
   format: EventRewardFormat
   onOpen: (button: HTMLElement) => void
 }) {
@@ -43,7 +47,9 @@ export function OfferRow({
   })
   const multiple = offerMultiple(offer)
   const rewards = rewardsByValue(offer.rewards)
-  const shown = rewards.slice(0, ROW_REWARDS)
+  const shown =
+    rewards.length === ROW_REWARDS + 1 ? rewards : rewards.slice(0, ROW_REWARDS)
+  const hidden = rewards.slice(shown.length)
   const unpriced = offer.rewards.filter(isUnpricedReward).length
   return (
     <Pressable
@@ -54,13 +60,11 @@ export function OfferRow({
       onClick={(event) => onOpen(event.currentTarget)}
     >
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <TruncatedText className="text-sm font-medium">
-          {offerName(offer.id)}
-        </TruncatedText>
+        <TruncatedText className="text-sm font-medium">{name}</TruncatedText>
         <span className="text-xs text-muted-foreground">
           {unpriced > 0
-            ? `${offer.category} · ${t("offers.row.unpriced", { count: unpriced })}`
-            : offer.category}
+            ? `${category} · ${t("offers.row.unpriced", { count: unpriced })}`
+            : category}
         </span>
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {shown.map((reward, index) => (
@@ -70,11 +74,19 @@ export function OfferRow({
               reward={reward}
             />
           ))}
-          {rewards.length > shown.length ? (
+          {hidden.length > 0 ? (
             <span className="text-xs text-muted-foreground">
-              {t("offers.row.moreRewards", {
-                count: rewards.length - shown.length,
-              })}
+              <span aria-hidden>
+                {t("offers.row.moreRewards", { count: hidden.length })}
+              </span>
+              {/* The row is one button, so the hidden rewards are named in its accessible name. */}
+              <span className="sr-only">
+                {t("offers.row.hiddenRewards", {
+                  rewards: hidden
+                    .map((reward) => format.reward(reward.type).label)
+                    .join(", "),
+                })}
+              </span>
             </span>
           ) : null}
         </span>
@@ -107,13 +119,16 @@ export function OfferRow({
               ? "–"
               : t("offers.row.multiple", { multiple: ratio.format(multiple) })}
           </span>
+          <span className="text-xs text-muted-foreground">
+            {t("offers.row.valueForMoney")}
+          </span>
         </span>
       </span>
     </Pressable>
   )
 }
 
-/** A reward's icon and amount; its name is in the icon's alt text. */
+/** A reward's icon and amount, its name in the icon's alt text; a reward with no icon shows its name. */
 function RewardAmount({
   reward,
   format,
@@ -128,8 +143,20 @@ function RewardAmount({
       : `${format.number(reward.min)}–${format.number(reward.max)}`
   return (
     <span className="flex items-center gap-1 text-xs">
-      <EntityIcon alt={display.label} size="icon-lg" src={display.iconUrl} />
-      <span className="tabular-nums">{amount}</span>
+      {display.iconUrl === undefined ? (
+        <span>
+          <span className="tabular-nums">{amount}</span> {display.label}
+        </span>
+      ) : (
+        <>
+          <EntityIcon
+            alt={display.label}
+            size="icon-lg"
+            src={display.iconUrl}
+          />
+          <span className="tabular-nums">{amount}</span>
+        </>
+      )}
     </span>
   )
 }

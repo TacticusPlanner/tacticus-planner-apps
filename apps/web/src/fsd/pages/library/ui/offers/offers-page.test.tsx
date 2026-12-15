@@ -81,6 +81,19 @@ describe("Library Offers", () => {
     )
   })
 
+  it("names offers and categories in the player's words", async () => {
+    await renderPage()
+    await screen.findByTestId("library-offers-list")
+    const [pass, bundle] = screen.getAllByTestId("library-offer-row")
+    expect(pass).toHaveTextContent("Battle pass 44")
+    expect(pass).toHaveTextContent("value for money")
+    expect(bundle).toHaveTextContent("Quest bundle 91")
+    expect(bundle).toHaveTextContent("Quest offers")
+    expect(screen.getByTestId("library-offers-count")).toHaveTextContent(
+      "3 of 3 offers"
+    )
+  })
+
   it("sorts by price and keeps one category", async () => {
     const user = userEvent.setup()
     await renderPage("/library/offers?sort=price")

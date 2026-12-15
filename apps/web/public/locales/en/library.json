@@ -852,13 +852,14 @@
       "worth": "worth {{worth}}",
       "unpriced_one": "{{count}} reward unpriced",
       "unpriced_other": "{{count}} rewards unpriced",
-      "moreRewards": "+{{count}}"
+      "moreRewards": "+{{count}}",
+      "valueForMoney": "value for money",
+      "hiddenRewards": "Also: {{rewards}}"
     },
     "showMore": "Show {{count}} more",
-    "shownOf": "{{shown}} of {{total}} offers",
     "details": {
       "price": "Price",
-      "value": "Value",
+      "value": "Blackstone value",
       "worth": "Worth",
       "multiple": "Value for money",
       "rewards": "Rewards",
@@ -901,6 +902,65 @@
     },
     "reward": {
       "heroUnlock": "Unlock {{unit}}"
-    }
+    },
+    "categories": {
+      "seasonalOffers": "Seasonal offers",
+      "campaignBundles": "Campaign bundles",
+      "dailyOffers": "Daily offers",
+      "hseOffers": "HSE offers",
+      "characterBoosterPacks": "Character booster packs",
+      "crusadeOffers": "Crusade offers",
+      "hreOffers": "HRE offers",
+      "powerLevelOffers": "Power level offers",
+      "projectsOffers": "Project offers",
+      "campaignBossProgressPack": "Campaign boss progress packs",
+      "elderShopOffers": "Elder shop offers",
+      "friendlyBoosters": "Friendly boosters",
+      "expeditionOffers": "Expedition offers",
+      "legOffers": "Legendary event offers",
+      "moweOffers": "Machine of War event offers",
+      "vip": "VIP",
+      "starterPacksAndChasers": "Starter packs and chasers",
+      "battlePass": "Battle pass",
+      "guildOffers": "Guild offers",
+      "lheOffers": "Quest offers",
+      "blackstone": "Blackstone",
+      "welcomeBack": "Welcome back",
+      "blackstoneSubscription": "Blackstone subscription",
+      "balanceTriggeredOffers": "Balance-triggered offers",
+      "factionBoosters": "Faction boosters"
+    },
+    "names": {
+      "battlePass": {
+        "premium": "Battle pass {{number}}",
+        "extraPremium": "Battle pass {{number}} extra premium",
+        "extraPremiumUpgrade": "Battle pass {{number}} extra premium upgrade"
+      },
+      "questBundle": "Quest bundle {{number}}",
+      "hre": {
+        "bundle": "HRE bundle",
+        "ecBonus": "HRE event currency bonus",
+        "weeklyPass": "HRE weekly pass"
+      },
+      "event": "{{name}}, event {{number}}",
+      "week": "{{name}}, week {{week}}",
+      "hreDaily": {
+        "ecFocus": "HRE daily offer: event currency",
+        "ecMixHigh": "HRE daily offer: event currency and energy, high",
+        "ecMixLow": "HRE daily offer: event currency and energy, low",
+        "staminaFocus": "HRE daily offer: energy"
+      },
+      "calendar": {
+        "advent": "Advent calendar, day {{day}}",
+        "seasonal": "{{season}} calendar, day {{day}}"
+      },
+      "season": {
+        "holidays": "Holidays"
+      },
+      "powerLevel": "Power level {{level}}",
+      "variant": "{{name}} ({{variant}})"
+    },
+    "shownOf_one": "{{shown}} of {{total}} offer",
+    "shownOf_other": "{{shown}} of {{total}} offers"
   }
 }

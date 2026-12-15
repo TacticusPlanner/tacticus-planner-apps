@@ -6,7 +6,8 @@ import {
   libraryOffersQueryNarrows,
   offerCategories,
   offerMultiple,
-  offerName,
+  offerCategoryKey,
+  offerNameParts,
   offerSpendTier,
   offerWorthUsd,
   readLibraryOffersQuery,
@@ -14,7 +15,11 @@ import {
   rewardsByValue,
   writeLibraryOffersQuery,
 } from "./library-offers"
-import type { LibraryOffer, LibraryOfferReward } from "./library-offers"
+import type {
+  LibraryOffer,
+  LibraryOfferReward,
+  OfferNameParts,
+} from "./library-offers"
 
 const reward = (
   type: string,
@@ -163,24 +168,81 @@ describe("filterLibraryOffers", () => {
       "Bundles",
     ])
   })
+
+  it("orders categories by their shown label", () => {
+    const labels: Record<string, string> = { Bundles: "Aa bundles" }
+    expect(
+      offerCategories(offers, "en", (category) => labels[category] ?? category)
+    ).toEqual(["Bundles", "Battle Pass", "Blackstone"])
+  })
+
+  it.each([
+    ["HRE Offers", "hreOffers"],
+    ["Starter Packs and Chasers", "starterPacksAndChasers"],
+    ["VIP", "vip"],
+  ])("keys the category %s as %s", (category, key) => {
+    expect(offerCategoryKey(category)).toBe(key)
+  })
 })
 
+const isUnit = (word: string) =>
+  ["adeptCanoness", "astraYarrick"].includes(word)
+
 describe("offer names", () => {
-  it.each([
-    ["realMoneyProduct_hreBundle_w2_47_SHD", "HRE bundle week 2 47"],
-    ["product_bp_44_ep_upgrade", "Battle pass 44 extra premium upgrade"],
-    ["realMoneyProduct_gems_004", "Blackstone 004"],
-    ["product_astartes_daily_bundle_L1_HD", "Astartes daily bundle L1"],
+  it.each<[string, OfferNameParts]>([
+    ["product_bp_44", { kind: "battlePass", number: 44, track: "premium" }],
     [
-      "campaign2_character_unlock_offer_AB",
-      "Campaign2 character unlock offer AB",
+      "product_bp_44_ep_upgrade",
+      { kind: "battlePass", number: 44, track: "extraPremiumUpgrade" },
     ],
+    [
+      "realMoneyProduct_lhe_adventure_bundle_91",
+      { kind: "questBundle", number: 91 },
+    ],
+    [
+      "realMoneyProduct_hreBundle_w2_47_SHD",
+      { kind: "hre", offer: "bundle", week: 2, number: 47 },
+    ],
+    [
+      "realMoneyProduct_hreEcBonus_w1_46_standard",
+      { kind: "hre", offer: "ecBonus", week: 1, number: 46 },
+    ],
+    [
+      "realMoneyProduct_hreDaily_ecMixLow_HD",
+      { kind: "hreDaily", variant: "ecMixLow" },
+    ],
+    [
+      "product_calendar_advent_2026_day_10_L3_M_HD",
+      { kind: "calendar", season: "advent", day: 10, variant: "L3 M" },
+    ],
+    [
+      "product_calendar_seasonal_event_june_2026_day_11_M1_HD",
+      { kind: "calendar", season: "june", day: 11, variant: "M1" },
+    ],
+    [
+      "product_power_level_12_1_002",
+      { kind: "powerLevel", level: 12, variant: "1 002" },
+    ],
+  ])("reads %s", (id, parts) => {
+    expect(offerNameParts(id, isUnit)).toEqual(parts)
+  })
+
+  it.each([
+    ["realMoneyProduct_gems_004", "Blackstone 004"],
+    ["product_astartes_daily_bundle_L1_HD", "astartes daily bundle L1"],
     [
       "product_hero_unlocked_adeptCanoness_v2",
-      "Hero unlocked adept canoness v2",
+      "hero unlocked <adeptCanoness> v2",
     ],
-  ])("names %s as %s", (id, name) => {
-    expect(offerName(id)).toBe(name)
+    ["product_bp_starter", "battle pass starter"],
+  ])("falls back to the words of %s", (id, words) => {
+    const parts = offerNameParts(id, isUnit)
+    if (parts.kind !== "words") throw new Error(`${id} has a template`)
+    expect(
+      parts.words
+        .map((word) => ("unit" in word ? `<${word.unit}>` : word.text))
+        .join(" ")
+    ).toBe(words)
   })
 
   it("reads the spend tier from the id's last part", () => {

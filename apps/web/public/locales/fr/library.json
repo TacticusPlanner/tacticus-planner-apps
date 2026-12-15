@@ -854,13 +854,14 @@
       "worth": "vaut {{worth}}",
       "unpriced_one": "{{count}} récompense sans prix",
       "unpriced_other": "{{count}} récompenses sans prix",
-      "moreRewards": "+{{count}}"
+      "moreRewards": "+{{count}}",
+      "valueForMoney": "rapport qualité-prix",
+      "hiddenRewards": "Aussi : {{rewards}}"
     },
     "showMore": "Afficher {{count}} de plus",
-    "shownOf": "{{shown}} sur {{total}} offres",
     "details": {
       "price": "Prix",
-      "value": "Valeur",
+      "value": "Valeur en Blackstone",
       "worth": "Équivaut à",
       "multiple": "Rapport qualité-prix",
       "rewards": "Récompenses",
@@ -903,6 +904,65 @@
     },
     "reward": {
       "heroUnlock": "Débloquer {{unit}}"
-    }
+    },
+    "categories": {
+      "seasonalOffers": "Offres saisonnières",
+      "campaignBundles": "Packs de campagne",
+      "dailyOffers": "Offres du jour",
+      "hseOffers": "Offres HSE",
+      "characterBoosterPacks": "Packs de boost de personnage",
+      "crusadeOffers": "Offres de croisade",
+      "hreOffers": "Offres HRE",
+      "powerLevelOffers": "Offres de niveau de puissance",
+      "projectsOffers": "Offres de projet",
+      "campaignBossProgressPack": "Packs de progression de boss de campagne",
+      "elderShopOffers": "Offres de la boutique des anciens",
+      "friendlyBoosters": "Boosts amicaux",
+      "expeditionOffers": "Offres d'expédition",
+      "legOffers": "Offres d'événement légendaire",
+      "moweOffers": "Offres d'événement de machine de guerre",
+      "vip": "VIP",
+      "starterPacksAndChasers": "Packs de départ et suites",
+      "battlePass": "Passe de combat",
+      "guildOffers": "Offres de guilde",
+      "lheOffers": "Offres de quête",
+      "blackstone": "Blackstone",
+      "welcomeBack": "Bon retour",
+      "blackstoneSubscription": "Abonnement Blackstone",
+      "balanceTriggeredOffers": "Offres selon le solde",
+      "factionBoosters": "Boosts de faction"
+    },
+    "names": {
+      "battlePass": {
+        "premium": "Passe de combat {{number}}",
+        "extraPremium": "Passe de combat {{number}} extra premium",
+        "extraPremiumUpgrade": "Passe de combat {{number}}, amélioration extra premium"
+      },
+      "questBundle": "Pack de quête {{number}}",
+      "hre": {
+        "bundle": "Pack HRE",
+        "ecBonus": "Bonus de monnaie d'événement HRE",
+        "weeklyPass": "Passe hebdomadaire HRE"
+      },
+      "event": "{{name}}, événement {{number}}",
+      "week": "{{name}}, semaine {{week}}",
+      "hreDaily": {
+        "ecFocus": "Offre HRE du jour : monnaie d'événement",
+        "ecMixHigh": "Offre HRE du jour : monnaie d'événement et énergie, haute",
+        "ecMixLow": "Offre HRE du jour : monnaie d'événement et énergie, basse",
+        "staminaFocus": "Offre HRE du jour : énergie"
+      },
+      "calendar": {
+        "advent": "Calendrier de l'Avent, jour {{day}}",
+        "seasonal": "Calendrier de {{season}}, jour {{day}}"
+      },
+      "season": {
+        "holidays": "fêtes"
+      },
+      "powerLevel": "Niveau de puissance {{level}}",
+      "variant": "{{name}} ({{variant}})"
+    },
+    "shownOf_one": "{{shown}} sur {{total}} offre",
+    "shownOf_other": "{{shown}} sur {{total}} offres"
   }
 }

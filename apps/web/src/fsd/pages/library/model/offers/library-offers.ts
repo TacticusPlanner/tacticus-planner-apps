@@ -16,7 +16,7 @@ export const BLACKSTONE_PER_USD = 130
 export const LIBRARY_OFFERS_PAGE_SIZE = 50
 
 export const LIBRARY_OFFER_SORTS = ["multiple", "value", "price"] as const
-export type LibraryOfferSort = (typeof LIBRARY_OFFER_SORTS)[number]
+type LibraryOfferSort = (typeof LIBRARY_OFFER_SORTS)[number]
 
 /** The Offers list's search, category, sort and open offer, carried in the URL. */
 export type LibraryOffersQuery = {
@@ -76,7 +76,7 @@ export const isUnpricedReward = (reward: LibraryOfferReward) =>
   reward.bs === null
 
 /** A reward's amount at the midpoint of its range. */
-export const rewardAmount = (reward: Pick<LibraryOfferReward, "min" | "max">) =>
+const rewardAmount = (reward: Pick<LibraryOfferReward, "min" | "max">) =>
   (reward.min + reward.max) / 2
 
 /** A reward's whole value in Blackstone (its amount at the midpoint times its price); null when unpriced. */
@@ -92,14 +92,29 @@ export function rewardsByValue(
   )
 }
 
-/** The categories the offers use, by name. */
+/** The categories the offers use, by their shown label (the game's category string by default). */
 export function offerCategories(
   offers: readonly LibraryOffer[],
-  locale: string
+  locale: string,
+  labelOf: (category: string) => string = (category) => category
 ): string[] {
   return [...new Set(offers.map((offer) => offer.category))].toSorted((a, b) =>
-    a.localeCompare(b, locale)
+    labelOf(a).localeCompare(labelOf(b), locale)
   )
+}
+
+/** The locale key of a game category string: its words in camelCase ("HRE Offers" → "hreOffers"). */
+export function offerCategoryKey(category: string): string {
+  return category
+    .split(/[^a-z0-9]+/i)
+    .filter((word) => word !== "")
+    .map((word, index) => {
+      const lower = word.toLowerCase()
+      return index === 0
+        ? lower
+        : lower.charAt(0).toUpperCase() + lower.slice(1)
+    })
+    .join("")
 }
 
 const SORT_KEYS: Record<
@@ -154,7 +169,7 @@ export function offerSpendTier(id: string): OfferSpendTier | undefined {
   return SPEND_TIERS.find((tier) => tier === last)
 }
 
-/** Id parts the game uses that read as words once split. */
+/** Id parts the game uses that read as words once split (the fallback for id shapes with no template). */
 const ID_WORDS: Readonly<Record<string, string>> = {
   hre: "HRE",
   hse: "HSE",
@@ -167,32 +182,151 @@ const ID_WORDS: Readonly<Record<string, string>> = {
   mowe: "MoW event",
 }
 
+/** The daily HRE offer variants the game sells. */
+const HRE_DAILY_VARIANTS = [
+  "ecFocus",
+  "ecMixHigh",
+  "ecMixLow",
+  "staminaFocus",
+] as const
+type HreDailyVariant = (typeof HRE_DAILY_VARIANTS)[number]
+
+/** A word of a fallback name: plain text, or a unit id to show by the unit's name. */
+type OfferNameWord = { text: string } | { unit: string }
+
 /**
- * A readable name from an offer's id, as the game has no names for its offers in the data:
- * prefixes and the spend tier dropped, camelCase and underscores split, `w2` read as "week 2"
- * ("realMoneyProduct_hreBundle_w2_47_SHD" → "HRE bundle week 2 47").
+ * What an offer's name is built from, as the game has no names for its offers in the data: a known
+ * id shape (battle pass, Quest bundle, HRE offer, calendar day, Power Level offer) the UI names with
+ * its own copy, or else the id's words (prefixes and the spend tier dropped, camelCase and
+ * underscores split), with unit ids kept apart so the UI can show the unit's name.
  */
-export function offerName(id: string): string {
-  const parts = id
-    .replace(/^(?:realMoneyProduct|product)_/, "")
-    .split("_")
-    .filter(
-      (part, index, all) => index !== all.length - 1 || !offerSpendTier(part)
-    )
-  const words = parts
-    .flatMap((part) => {
-      const week = /^w(\d+)$/.exec(part)
-      if (week) return [`week ${week[1]}`]
-      return part
-        .replaceAll(/([a-z0-9])([A-Z])/g, "$1 $2")
-        .split(" ")
-        .map((word) => {
-          const known = ID_WORDS[word.toLowerCase()]
-          if (known) return known
-          return /^[A-Z0-9]+$/.test(word) ? word : word.toLowerCase()
-        })
-    })
-    .filter((word) => word !== "")
-  const text = words.join(" ")
-  return text.charAt(0).toUpperCase() + text.slice(1)
+export type OfferNameParts =
+  | {
+      kind: "battlePass"
+      number: number
+      track: "premium" | "extraPremium" | "extraPremiumUpgrade"
+    }
+  | { kind: "questBundle"; number: number }
+  | {
+      kind: "hre"
+      offer: "bundle" | "ecBonus" | "weeklyPass"
+      number: number | null
+      week: number | null
+    }
+  | { kind: "hreDaily"; variant: HreDailyVariant }
+  | {
+      kind: "calendar"
+      /** "advent", a month (`june`) or another season (`holidays`). */
+      season: string
+      day: number
+      /** The id's code for the offer within the day (`M1 L`); "" when none. */
+      variant: string
+    }
+  | { kind: "powerLevel"; level: number; variant: string }
+  | { kind: "words"; words: OfferNameWord[] }
+
+const BATTLE_PASS_ID = /^bp_(\d+)(_ep(_upgrade)?)?$/
+const QUEST_BUNDLE_ID = /^lhe_adventure_bundle_(\d+)$/
+const HRE_ID =
+  /^hre(Bundle|EcBonus|EventWeeklyPass)(?:_w(\d+))?(?:_(\d+))?(?:_standard)?$/
+const HRE_DAILY_ID = /^hreDaily_([A-Za-z]+)$/
+const ADVENT_ID = /^calendar_advent_\d+_day_(\d+)(?:_(.+))?$/
+const SEASONAL_CALENDAR_ID =
+  /^calendar_seasonal_event_([a-z]+)_\d+_day_(\d+)(?:_(.+))?$/
+const POWER_LEVEL_ID = /^power_level_(\d+)_(.+)$/
+
+const HRE_OFFERS = {
+  Bundle: "bundle",
+  EcBonus: "ecBonus",
+  EventWeeklyPass: "weeklyPass",
+} as const
+
+const optionalNumber = (text: string | undefined) =>
+  text === undefined ? null : Number(text)
+
+/** The id without its prefix and spend tier. */
+function offerIdCore(id: string): string {
+  const parts = id.replace(/^(?:realMoneyProduct|product)_/, "").split("_")
+  if (offerSpendTier(id)) parts.pop()
+  return parts.join("_")
+}
+
+/** What the offer's name is built from (see {@link OfferNameParts}); `isUnit` tells unit ids apart. */
+export function offerNameParts(
+  id: string,
+  isUnit: (word: string) => boolean = () => false
+): OfferNameParts {
+  const core = offerIdCore(id)
+  const pass = BATTLE_PASS_ID.exec(core)
+  if (pass) {
+    const track = pass[3]
+      ? "extraPremiumUpgrade"
+      : pass[2]
+        ? "extraPremium"
+        : "premium"
+    return { kind: "battlePass", number: Number(pass[1]), track }
+  }
+  const quest = QUEST_BUNDLE_ID.exec(core)
+  if (quest) return { kind: "questBundle", number: Number(quest[1]) }
+  const hre = HRE_ID.exec(core)
+  if (hre) {
+    const offer = HRE_OFFERS[hre[1] as keyof typeof HRE_OFFERS]
+    return {
+      kind: "hre",
+      offer,
+      week: optionalNumber(hre[2]),
+      number: optionalNumber(hre[3]),
+    }
+  }
+  const daily = HRE_DAILY_ID.exec(core)
+  const variant = HRE_DAILY_VARIANTS.find((known) => known === daily?.[1])
+  if (variant) return { kind: "hreDaily", variant }
+  const advent = ADVENT_ID.exec(core)
+  if (advent) {
+    return {
+      kind: "calendar",
+      season: "advent",
+      day: Number(advent[1]),
+      variant: (advent[2] ?? "").replaceAll("_", " "),
+    }
+  }
+  const seasonal = SEASONAL_CALENDAR_ID.exec(core)
+  if (seasonal?.[1] !== undefined) {
+    return {
+      kind: "calendar",
+      season: seasonal[1],
+      day: Number(seasonal[2]),
+      variant: (seasonal[3] ?? "").replaceAll("_", " "),
+    }
+  }
+  const power = POWER_LEVEL_ID.exec(core)
+  if (power?.[2] !== undefined) {
+    return {
+      kind: "powerLevel",
+      level: Number(power[1]),
+      variant: power[2].replaceAll("_", " "),
+    }
+  }
+  return { kind: "words", words: offerIdWords(core, isUnit) }
+}
+
+/** The id's words: camelCase and underscores split, `w2` read as "week 2", unit ids kept whole. */
+function offerIdWords(
+  core: string,
+  isUnit: (word: string) => boolean
+): OfferNameWord[] {
+  return core.split("_").flatMap((part): OfferNameWord[] => {
+    if (isUnit(part)) return [{ unit: part }]
+    const week = /^w(\d+)$/.exec(part)
+    if (week) return [{ text: `week ${week[1]}` }]
+    return part
+      .replaceAll(/([a-z0-9])([A-Z])/g, "$1 $2")
+      .split(" ")
+      .filter((word) => word !== "")
+      .map((word) => {
+        const known = ID_WORDS[word.toLowerCase()]
+        if (known) return { text: known }
+        return { text: /^[A-Z0-9]+$/.test(word) ? word : word.toLowerCase() }
+      })
+  })
 }

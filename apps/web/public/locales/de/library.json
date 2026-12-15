@@ -852,13 +852,14 @@
       "worth": "Wert {{worth}}",
       "unpriced_one": "{{count}} Belohnung ohne Preis",
       "unpriced_other": "{{count}} Belohnungen ohne Preis",
-      "moreRewards": "+{{count}}"
+      "moreRewards": "+{{count}}",
+      "valueForMoney": "Preis-Leistung",
+      "hiddenRewards": "Außerdem: {{rewards}}"
     },
     "showMore": "{{count}} weitere anzeigen",
-    "shownOf": "{{shown}} von {{total}} Angeboten",
     "details": {
       "price": "Preis",
-      "value": "Wert",
+      "value": "Blackstone-Wert",
       "worth": "Gegenwert",
       "multiple": "Preis-Leistung",
       "rewards": "Belohnungen",
@@ -901,6 +902,65 @@
     },
     "reward": {
       "heroUnlock": "{{unit}} freischalten"
-    }
+    },
+    "categories": {
+      "seasonalOffers": "Saisonangebote",
+      "campaignBundles": "Kampagnenpakete",
+      "dailyOffers": "Tagesangebote",
+      "hseOffers": "HSE-Angebote",
+      "characterBoosterPacks": "Charakter-Boosterpakete",
+      "crusadeOffers": "Kreuzzug-Angebote",
+      "hreOffers": "HRE-Angebote",
+      "powerLevelOffers": "Machtstufen-Angebote",
+      "projectsOffers": "Projektangebote",
+      "campaignBossProgressPack": "Kampagnenboss-Fortschrittspakete",
+      "elderShopOffers": "Ältestenshop-Angebote",
+      "friendlyBoosters": "Freundschafts-Booster",
+      "expeditionOffers": "Expeditionsangebote",
+      "legOffers": "Legendäre-Events-Angebote",
+      "moweOffers": "Kriegsmaschinen-Event-Angebote",
+      "vip": "VIP",
+      "starterPacksAndChasers": "Starterpakete und Folgeangebote",
+      "battlePass": "Battle Pass",
+      "guildOffers": "Gildenangebote",
+      "lheOffers": "Quest-Angebote",
+      "blackstone": "Blackstone",
+      "welcomeBack": "Willkommen zurück",
+      "blackstoneSubscription": "Blackstone-Abo",
+      "balanceTriggeredOffers": "Guthabenabhängige Angebote",
+      "factionBoosters": "Fraktions-Booster"
+    },
+    "names": {
+      "battlePass": {
+        "premium": "Battle Pass {{number}}",
+        "extraPremium": "Battle Pass {{number}} Extra-Premium",
+        "extraPremiumUpgrade": "Battle Pass {{number}} Extra-Premium-Upgrade"
+      },
+      "questBundle": "Quest-Paket {{number}}",
+      "hre": {
+        "bundle": "HRE-Paket",
+        "ecBonus": "HRE-Eventwährungsbonus",
+        "weeklyPass": "HRE-Wochenpass"
+      },
+      "event": "{{name}}, Event {{number}}",
+      "week": "{{name}}, Woche {{week}}",
+      "hreDaily": {
+        "ecFocus": "HRE-Tagesangebot: Eventwährung",
+        "ecMixHigh": "HRE-Tagesangebot: Eventwährung und Energie, hoch",
+        "ecMixLow": "HRE-Tagesangebot: Eventwährung und Energie, niedrig",
+        "staminaFocus": "HRE-Tagesangebot: Energie"
+      },
+      "calendar": {
+        "advent": "Adventskalender, Tag {{day}}",
+        "seasonal": "Kalender {{season}}, Tag {{day}}"
+      },
+      "season": {
+        "holidays": "Feiertage"
+      },
+      "powerLevel": "Machtstufe {{level}}",
+      "variant": "{{name}} ({{variant}})"
+    },
+    "shownOf_one": "{{shown}} von {{total}} Angebot",
+    "shownOf_other": "{{shown}} von {{total}} Angeboten"
   }
 }

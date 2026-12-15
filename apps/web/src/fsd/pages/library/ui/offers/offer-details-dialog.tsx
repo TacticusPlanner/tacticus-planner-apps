@@ -17,7 +17,6 @@ import type { EventRewardFormat } from "@/widgets/event-rewards"
 
 import {
   offerMultiple,
-  offerName,
   offerWorthUsd,
   rewardValueBs,
   rewardsByValue,
@@ -36,6 +35,9 @@ const VIA_KEYS = [
 
 type DetailsProps = {
   offer: LibraryOffer | undefined
+  /** The shown name and category label of an offer. */
+  nameOf: (offer: LibraryOffer) => string
+  categoryLabel: (category: string) => string
   format: EventRewardFormat
   onOpenChange: (open: boolean) => void
   onCloseAutoFocus?: (event: Event) => void
@@ -61,6 +63,8 @@ export function OfferDetailsDialog(props: DetailsProps) {
 
 function DetailsContent({
   offer,
+  nameOf,
+  categoryLabel,
   format,
   onOpenChange,
 }: DetailsProps & { offer: LibraryOffer }) {
@@ -75,9 +79,9 @@ function DetailsContent({
   return (
     <>
       <ResponsiveDialogHeader>
-        <ResponsiveDialogTitle>{offerName(offer.id)}</ResponsiveDialogTitle>
+        <ResponsiveDialogTitle>{nameOf(offer)}</ResponsiveDialogTitle>
         <ResponsiveDialogDescription>
-          {offer.category}
+          {categoryLabel(offer.category)}
         </ResponsiveDialogDescription>
       </ResponsiveDialogHeader>
       <ResponsiveDialogBody className="gap-5">

@@ -795,8 +795,9 @@ describe("syncGameCatalog", () => {
 
   it("refetches the manifest after an upgrade so a dataset the previous build skipped downloads", async () => {
     const manifest = createManifest()
+    // `offers` is optional, so without the upgrade a 304 would read the cache as complete.
     await seedSyncedDbBeforeStores(
-      ["horde-mode-tiers"],
+      ["horde-mode-tiers", "offers"],
       `"${manifest.sourceHash}"`
     )
 
@@ -804,10 +805,11 @@ describe("syncGameCatalog", () => {
     const result = await syncGameCatalog(client)
 
     expect(client.manifestRequests).toEqual([undefined])
-    expect(client.downloaded).toEqual(["horde-mode-tiers"])
+    expect(client.downloaded).toEqual(["horde-mode-tiers", "offers"])
     expect(result.status).toBe("ready")
     expect(result.firstTime).toBe(false)
     expect(await getDatasetRecords("horde-mode-tiers")).toHaveLength(1)
+    expect(await getDatasetRecords("offers")).not.toHaveLength(0)
   })
 
   it("only downloads datasets whose hash changed", async () => {
