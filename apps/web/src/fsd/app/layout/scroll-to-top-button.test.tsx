@@ -73,6 +73,40 @@ describe("ScrollToTopButton", () => {
     })
   })
 
+  it("stays shown when the room it adds at the end of the page drops the ratio under 20%", async () => {
+    // While the button shows, the page gains 60px at the bottom (mobile-layout.css). scrollY 321 of
+    // 1600 is just past 20%; with the room it is 321 of 1660, ~19.3%. Hiding there would take the
+    // room away and show it again, a render loop (React error #185) in production.
+    setPageGeometry({ viewportHeight: 800, scrollHeight: 2400, scrollY: 321 })
+    Object.defineProperty(document.documentElement, "scrollHeight", {
+      configurable: true,
+      get: () => (document.querySelector("[data-scroll-to-top]") ? 2460 : 2400),
+    })
+    render(<ScrollToTopButton />)
+
+    fireEvent.scroll(window)
+
+    await waitFor(() => {
+      expect(screen.getByTestId("scroll-to-top-button")).toBeInTheDocument()
+    })
+  })
+
+  it("hides again once scrolled back well under 20%", async () => {
+    setPageGeometry({ viewportHeight: 800, scrollHeight: 2400, scrollY: 500 })
+    render(<ScrollToTopButton />)
+    fireEvent.scroll(window)
+    await screen.findByTestId("scroll-to-top-button")
+
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 200 })
+    fireEvent.scroll(window)
+
+    await waitFor(() => {
+      expect(
+        screen.queryByTestId("scroll-to-top-button")
+      ).not.toBeInTheDocument()
+    })
+  })
+
   it("scrolls to the top when clicked", async () => {
     setPageGeometry({ viewportHeight: 800, scrollHeight: 2400, scrollY: 500 })
     const scrollTo = vi.fn()
