@@ -4,7 +4,7 @@ import {
   progressionRulesFixture,
 } from "@workspace/game-catalog/testing"
 
-import { toHreRules } from "./hre-rules"
+import { hreMissionsPending, toHreRules } from "./hre-rules"
 
 const progression = [progressionRulesFixture]
 const weirdboy = hreFixture[0]!
@@ -181,5 +181,15 @@ describe("toHreRules", () => {
     }
     expect(toHreRules([unknown], progression, "orksWeirdboy")).toBeUndefined()
     expect(toHreRules(hreFixture, [], "orksWeirdboy")).toBeUndefined()
+  })
+})
+
+describe("hreMissionsPending", () => {
+  it("is true only for an event served without missions (the 1.45 mission chains)", () => {
+    const chains = { ...weirdboy, missions: [] }
+    expect(toHreRules([chains], progression, "orksWeirdboy")).toBeUndefined()
+    expect(hreMissionsPending([chains], "orksWeirdboy")).toBe(true)
+    expect(hreMissionsPending(hreFixture, "orksWeirdboy")).toBe(false)
+    expect(hreMissionsPending([], "orksWeirdboy")).toBe(false)
   })
 })

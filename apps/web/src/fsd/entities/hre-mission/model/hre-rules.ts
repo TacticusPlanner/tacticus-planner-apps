@@ -175,6 +175,16 @@ function recordFor(
   return records.find((record) => record.heroId === heroId) ?? records.at(-1)
 }
 
+/** True when the event featuring `heroId` is served without missions: since game update 1.45 an
+ *  event runs parallel mission chains the catalog doesn't model yet, so its tracker waits for them. */
+export function hreMissionsPending(
+  records: readonly HreStorageModel[],
+  heroId: string | null
+): boolean {
+  const record = recordFor(records, heroId)
+  return record !== undefined && record.missions.length === 0
+}
+
 /** The served rules of the event featuring `heroId`, or undefined when the served data lacks a
  *  part the tracker needs (an unknown task, a missing phase, a missing step). */
 export function toHreRules(

@@ -406,6 +406,16 @@ describe("HRE tab", () => {
     expect(screen.queryByTestId("hre-sections")).toBeNull()
   })
 
+  it("says the mission chains are coming when the event is served without missions", () => {
+    mocks.instance = { ...running(), rules: null, missionsPending: true }
+    renderHre()
+    expect(screen.getByTestId("hre-missions-pending")).toHaveTextContent(
+      "status.missionsPending"
+    )
+    expect(screen.queryByTestId("hre-rules-missing")).toBeNull()
+    expect(screen.queryByTestId("hre-sections")).toBeNull()
+  })
+
   it("shows the retryable error, not the empty state, when the calendar fails", async () => {
     const retry = vi.fn()
     mocks.instance = { status: "error", retry }

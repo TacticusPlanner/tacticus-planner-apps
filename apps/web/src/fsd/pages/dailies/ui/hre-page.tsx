@@ -623,9 +623,15 @@ export function HrePage() {
         {instance && !rules ? (
           <p
             className="text-sm text-muted-foreground"
-            data-testid="hre-rules-missing"
+            data-testid={
+              ready?.missionsPending
+                ? "hre-missions-pending"
+                : "hre-rules-missing"
+            }
           >
-            {t("hre:status.error")}
+            {ready?.missionsPending
+              ? t("hre:status.missionsPending")
+              : t("hre:status.error")}
           </p>
         ) : null}
         {event && past ? (
