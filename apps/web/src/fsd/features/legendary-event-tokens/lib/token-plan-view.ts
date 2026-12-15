@@ -43,6 +43,8 @@ import type {
 import { runTokenSupply } from "./token-supply"
 import type { RunSupply } from "./token-supply"
 import { safestNextToken } from "./safest-next"
+import { safeFirstOrder } from "./safe-first-order"
+import type { SafetyTier } from "./safe-first-order"
 import type { TokenRisk } from "./safest-next"
 import { nextTokenMissions, tokenMissionProgress } from "./token-missions"
 import type {
@@ -59,7 +61,7 @@ import type { PlanByRun } from "./token-runs"
 import { lineupMembers, lineupVariants } from "./lineup-variants"
 import { missionOrder } from "./mission-order"
 import type { MissionOrder } from "./mission-order"
-import type { TokenMarker, Forecast } from "./run-forecast"
+import type { TokenMarker, Forecast, ForecastInput } from "./run-forecast"
 import { required } from "@/shared/lib"
 
 /** A lane's team estimator, as the page builds it from the Stage 5 clear estimates. */
@@ -191,6 +193,9 @@ export interface TokenPlanReady {
   /** The run an upcoming event starts next (`run` null when the run is unknown); null when the
    *  event is active. */
   upcoming: { run: LegendaryEventRun | null } | null
+  /** The plan in Safe first order (spec: Safe-first order): each run's safe clears first, riskier
+   *  battles last, for the same run points; null in the 1-click plan or with an empty plan. */
+  safeFirstOrder: SafeFirstOrder | null
   /** The Missions order of the plan (spec: Missions order) with its forecast markers; null without
    *  a missions source or a token supply. */
   missionOrder:
@@ -430,6 +435,25 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
           enemiesOf: source.enemiesOf,
         })
       : null
+  // Safe first (spec: Safe-first order): not in the 1-click plan, whose runs are projected.
+  const safeFirst = safeFirstView({
+    enabled: !input.perRunDepths,
+    plan: tokenPlan,
+    next,
+    supply,
+    depthByTeam,
+    startingPoints: planInput.startingPoints,
+    forecastInput,
+    missionsOf: (choice) =>
+      source
+        ? nextTokenMissions({
+            next: choice,
+            open: missionsOf(missionRun),
+            membersOf,
+            enemiesOf: source.enemiesOf,
+          })
+        : null,
+  })
   const byRun = supply
     ? splitPlanByRun(
         tokenPlan.tokens.length,
@@ -496,6 +520,7 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
     }),
     forecast,
     byRun,
+    safeFirstOrder: safeFirst,
     missionOrder: ordered
       ? {
           ...ordered,
@@ -523,6 +548,86 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
         : null,
   }
 }
+
+interface SafeFirstOrder {
+  tokens: PlannedToken[]
+  /** The forecast's markers for `tokens`. */
+  markers: TokenMarker[]
+  /** The Next token in this order, with why it is next. */
+  next: NextTokenChoice | null
+  /** The current missions that token progresses. */
+  missions: NextTokenMissions | null
+}
+
+/** The plan with each run's tokens in safe-first order (`safeFirstOrder`); without a token supply
+ *  the whole plan is one run. Null for an empty plan or when not `enabled`. */
+function safeFirstView({
+  enabled,
+  plan,
+  next,
+  supply,
+  depthByTeam,
+  startingPoints,
+  forecastInput,
+  missionsOf,
+}: {
+  /** False in the 1-click plan, whose runs are projected. */
+  enabled: boolean
+  plan: TokenPlan
+  /** The points order's Next token. */
+  next: NextTokenChoice | null
+  supply: readonly RunSupply[] | null
+  depthByTeam: ReadonlyMap<string, TeamClearDepth>
+  startingPoints: number
+  forecastInput: Omit<ForecastInput, "tokens"> | null
+  missionsOf: (choice: NextTokenChoice) => NextTokenMissions | null
+}): SafeFirstOrder | null {
+  if (!enabled || plan.tokens.length === 0) return null
+  const tokens = [
+    ...safeFirstOrder(
+      plan.tokens,
+      supply
+        ? splitPlanByRun(plan.tokens.length, supply).sections
+        : [{ start: 0, count: plan.tokens.length }],
+      (token) => safetyTier(depthByTeam.get(token.teamId), token),
+      startingPoints
+    ),
+  ]
+  const shown = nextToken({ tokens })
+  // Why it is next: safe-first when the points order shows another token, else the same reason.
+  const choice: NextTokenChoice | null =
+    shown && next && !sameToken(shown.token, next.token)
+      ? { ...shown, reason: "safeFirst" }
+      : shown && next
+        ? { ...next, token: shown.token, index: shown.index }
+        : shown
+  return {
+    tokens,
+    markers: forecastInput
+      ? forecastRuns({ ...forecastInput, tokens }).markers
+      : [],
+    next: choice,
+    missions: choice ? missionsOf(choice) : null,
+  }
+}
+
+/** A token's safe-first tier (`safeFirstOrder`): flagged Maybe clear last, a battle past the team's
+ *  safe depth (Likely clear) before it, everything else (safe clears, manual depths) first. */
+export function safetyTier(
+  depth: TeamClearDepth | undefined,
+  token: Pick<PlannedToken, "battleIndex" | "maybe">
+): SafetyTier {
+  if (token.maybe) return 2
+  return tokenClearBand(depth, token.battleIndex) === "likely" ? 1 : 0
+}
+
+const sameToken = (
+  a: Pick<PlannedToken, "laneId" | "battleIndex" | "teamId">,
+  b: Pick<PlannedToken, "laneId" | "battleIndex" | "teamId">
+) =>
+  a.laneId === b.laneId &&
+  a.battleIndex === b.battleIndex &&
+  a.teamId === b.teamId
 
 /** A token's risk from its team's clear depth (`safestNextToken`): past the sure depth is a likely
  *  clear; headroom counts the battles cleared past this one. Null without a depth. */

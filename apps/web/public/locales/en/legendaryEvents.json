@@ -963,7 +963,8 @@
         "mostPointsPlayableNow": "Most points among battles you can play now",
         "safestToMilestone": "Safest battle that still reaches milestone {{milestone}} this run",
         "safestToStep": "Safest battle that still reaches {{step}} (milestone {{milestone}}) this run",
-        "missionsOrder": "Finishes the current mission in the fewest battles, for the same run points"
+        "missionsOrder": "Finishes the current mission in the fewest battles, for the same run points",
+        "safeFirst": "Safe clears first: riskier battles come later this run, for the same run points"
       },
       "upcoming": "{{reason}} for when run {{run}} starts",
       "upcomingUnknown": "{{reason}} for when the next run starts",
@@ -1074,6 +1075,7 @@
       "order": {
         "label": "Order",
         "points": "Points",
+        "safeFirst": "Safe first",
         "missions": "Missions"
       },
       "missions": {

@@ -48,6 +48,25 @@ describe("buildTokenPlanView", () => {
       ["melee", 0, 65],
     ])
     expect(view.plan.totalPoints).toBe(1136)
+    // Safe first: Five's battle 6 is past its safe depth (5), so it is the run's last token.
+    expect(
+      view.safeFirstOrder?.tokens.map((token) => [
+        token.teamId,
+        token.battleIndex,
+        token.runningPoints,
+      ])
+    ).toEqual([
+      ["melee", 2, 5240],
+      ["melee", 3, 5488],
+      ["melee", 4, 5740],
+      ["melee", 1, 5880],
+      ["melee", 0, 5945],
+      ["five", 5, 6136],
+    ])
+    expect(view.safeFirstOrder?.next).toMatchObject({
+      index: 0,
+      reason: "mostPoints",
+    })
     expect(view.next).toMatchObject({
       index: 0,
       reason: "mostPoints",
@@ -152,6 +171,58 @@ describe("buildTokenPlanView", () => {
       reason: "mostPointsPlayableNow",
       token: { battleIndex: 1, points: 140 },
     })
+    // Safe first moves the flagged token and the battles it opens to the end of the run.
+    expect(view.safeFirstOrder?.next).toMatchObject({
+      index: 0,
+      reason: "mostPointsPlayableNow",
+      token: { battleIndex: 1, points: 140 },
+    })
+  })
+
+  it("plays safe clears before a likely clear worth more points in Safe first order", () => {
+    // Alpha battles 1 to 5 are won with Ultramarines; Five's battle 6 (+191) is past its safe
+    // depth of 5, Melee's own objective on battles 1 to 5 (+65 each) is a manual depth.
+    const base = workedViewInput()
+    const won = [29, 31, 35, 39, 41].map((points) => ({
+      objectivesCleared: [0, 1],
+      highScore: points,
+      encounterPoints: points,
+    }))
+    const view = ready(
+      buildTokenPlanView({
+        ...base,
+        progress: {
+          ...(base.progress as LegendaryEventProgress),
+          alpha: { encounters: won } as unknown as LegendaryEventLaneRecord,
+        },
+      })
+    )
+
+    // The points order plays Five's +191 first.
+    expect(view.next).toMatchObject({
+      index: 0,
+      reason: "mostPoints",
+      token: { teamId: "five", battleIndex: 5 },
+    })
+    expect(
+      view.safeFirstOrder?.tokens.map((token) => [
+        token.teamId,
+        token.battleIndex,
+      ])
+    ).toEqual([
+      ["melee", 0],
+      ["melee", 1],
+      ["melee", 2],
+      ["melee", 3],
+      ["melee", 4],
+      ["five", 5],
+    ])
+    expect(view.safeFirstOrder?.next).toMatchObject({
+      index: 0,
+      reason: "safeFirst",
+      token: { teamId: "melee", battleIndex: 0, points: 65 },
+    })
+    expect(view.plan.totalPoints).toBe(5 * 65 + 191)
   })
 
   it("names run 3 as next for Uthar between runs, with runs 1 and 2 Done", () => {

@@ -25,12 +25,14 @@ import { groupUpNext } from "../lib/token-groups"
 import type { NextTokenChoice, PlannedToken } from "../lib/token-plan"
 import {
   missionsNextToken,
-  upNextTokens,
+  safetyTier,
   tokenClearBand,
+  upNextTokens,
 } from "../lib/token-plan-view"
 import type { NextTokenEmpty, TokenPlanView } from "../lib/token-plan-view"
 import { unknownChip } from "../lib/unit-chips"
-import { useMissionsOrder } from "../model/token-plan-order"
+import { useTokenPlanOrder } from "../model/token-plan-order"
+import type { TokenPlanOrder } from "../model/token-plan-order"
 import { useNextTokenShown } from "../model/use-next-token-shown"
 import { useTokenShown } from "../model/use-token-shown"
 import { TokenPlanOrderSwitch } from "./mission-order-view"
@@ -124,23 +126,17 @@ export function NextTokenCard({
   chipOf?: (unitId: string) => EventUnitChipData
 }) {
   const { t } = useTranslation("legendaryEvents")
-  const [byMissions, setByMissions] = useMissionsOrder()
+  const [order, setOrder] = useTokenPlanOrder()
   useNextTokenShown(eventId, view)
+  const { ordered, listed, shown, order: shownAs } = shownOrder(view, order)
   const changed = useChangedFlag(
-    view.kind === "ready" && view.next
-      ? `${view.next.token.laneId}:${view.next.token.battleIndex}:${view.next.token.teamId}`
-      : null
+    shown ? `${shown.laneId}:${shown.battleIndex}:${shown.teamId}` : null
   )
   if (view.kind === "hidden") return null
-  const canOrder = view.kind === "ready" && view.missionOrder !== null
-  const ordered =
-    view.kind === "ready" && byMissions && view.next
-      ? missionsNextToken(view)
-      : null
-  const shownLane =
-    view.kind === "ready" && view.next
-      ? (ordered?.token ?? view.next.token).laneId
-      : null
+  const canOrder =
+    view.kind === "ready" &&
+    (view.missionOrder !== null || view.safeFirstOrder !== null)
+  const shownLane = shown?.laneId ?? null
   // Where the shown token sits in the run (or the plan): "token 1 of 30".
   const runLength =
     view.kind === "ready" ? (view.runEnd ?? view.plan.tokens.length) : 0
@@ -154,8 +150,9 @@ export function NextTokenCard({
         canOrder && view.next ? (
           <span data-testid="next-token-order">
             <TokenPlanOrderSwitch
-              onChange={(order) => setByMissions(order === "missions")}
-              order={ordered ? "missions" : "points"}
+              missions={view.missionOrder !== null}
+              onChange={setOrder}
+              order={shownAs}
             />
           </span>
         ) : view.kind === "loading" ? (
@@ -239,8 +236,8 @@ export function NextTokenCard({
               />
             </div>
           ) : null}
-          {view.kind === "ready" && view.next && !ordered ? (
-            <div className="flex flex-col gap-3" data-order="points">
+          {view.kind === "ready" && listed ? (
+            <div className="flex flex-col gap-3" data-order={shownAs}>
               <TokenView
                 event={event}
                 isMobile={isMobile}
@@ -249,21 +246,21 @@ export function NextTokenCard({
                 onTokenShown={onTokenShown}
                 run={run}
                 chipOf={chipOf}
-                gains={gainsFromProgress(view.missions?.progressed ?? [])}
-                position={{ index: view.next.index + 1, count: runLength }}
-                reason={nextTokenReason(t, view.next)}
-                token={view.next.token}
+                gains={gainsFromProgress(listed.missions?.progressed ?? [])}
+                position={{ index: listed.choice.index + 1, count: runLength }}
+                reason={nextTokenReason(t, listed.choice)}
+                token={listed.choice.token}
                 view={view}
               />
               <UpNext
                 chipOf={chipOf}
                 event={event}
                 isMobile={isMobile}
-                nextIndex={view.next.index}
+                nextIndex={listed.choice.index}
                 onViewPlan={onViewPlan}
                 runEnd={view.runEnd}
                 steps={undefined}
-                tokens={view.plan.tokens}
+                tokens={listed.tokens}
                 total={view.plan.tokens.length}
                 view={view}
               />
@@ -273,6 +270,36 @@ export function NextTokenCard({
       </Card>
     </PageSection>
   )
+}
+
+/** What the card shows in the chosen order (falling back to points when it doesn't exist): the
+ *  Missions order's next token (`ordered`), else the points or Safe first order's next token, its
+ *  missions and tokens (`listed`); `shown` is the token on the card. */
+function shownOrder(view: TokenPlanView, order: TokenPlanOrder) {
+  if (view.kind !== "ready" || !view.next)
+    return {
+      ordered: null,
+      listed: null,
+      shown: null,
+      order: "points" as const,
+    }
+  const ordered = order === "missions" ? missionsNextToken(view) : null
+  if (ordered) return { ordered, listed: null, shown: ordered.token, order }
+  const safe =
+    order === "safeFirst" && view.safeFirstOrder?.next
+      ? view.safeFirstOrder
+      : null
+  const listed = {
+    choice: safe?.next ?? view.next,
+    missions: safe ? safe.missions : view.missions,
+    tokens: safe?.tokens ?? view.plan.tokens,
+  }
+  return {
+    ordered: null,
+    listed,
+    shown: listed.choice.token,
+    order: safe ? ("safeFirst" as const) : ("points" as const),
+  }
 }
 
 /** How long the card is ringed after its token changes. */
@@ -548,7 +575,8 @@ function UpNext({
   const upcoming = groupUpNext(
     upNextTokens({ tokens }, { index: nextIndex }, tokens.length, runEnd),
     UP_NEXT_ROWS,
-    steps !== undefined
+    steps !== undefined,
+    (token) => safetyTier(view.depthByTeam.get(token.teamId), token)
   )
   if (upcoming.length === 0) return null
   return (

@@ -21,6 +21,7 @@ import { lineupMemberIds } from "../lib/lineup-variants"
 import { gainsFromSteps } from "../lib/mission-gains"
 import type { TokenMissionStep } from "../lib/mission-order"
 import type { UpNextGroup } from "../lib/token-groups"
+import { tokenClearBand } from "../lib/token-plan-view"
 import type { TeamClearDepth } from "../lib/token-plan-view"
 import { BattleInfoButton } from "./battle-info"
 import { LineupSwapsLine } from "./lineup-swaps-line"
@@ -139,6 +140,18 @@ export function UpNextTable({
                   data-testid="up-next-maybe"
                 >
                   {t("tokenPlan.plan.maybe")}
+                </span>
+              ) : null}
+              {!token.maybe &&
+              tokenClearBand(
+                depthByTeam.get(token.teamId),
+                token.battleIndex
+              ) === "likely" ? (
+                <span
+                  className="text-xs text-warning-foreground"
+                  data-testid="up-next-likely"
+                >
+                  {t("tokenPlan.nextToken.clear.likely")}
                 </span>
               ) : null}
               {size > 1 ? (

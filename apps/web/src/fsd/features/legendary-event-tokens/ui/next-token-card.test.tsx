@@ -303,6 +303,34 @@ describe("NextTokenCard", () => {
     expect(group).toHaveTextContent("2–3")
   })
 
+  it("tags likely clears up next, and lists them last in Safe first order", () => {
+    renderCard(buildTokenPlanView(workedViewInput()))
+    const fiveRow = () => {
+      const row = screen
+        .getAllByTestId("up-next-row")
+        .find((entry) => entry.dataset.team === "five")
+      if (!row) throw new Error("no Five row")
+      return row
+    }
+
+    // Five's battle 6 is past its safe depth of 5; Melee's rows are safe (manual depth).
+    expect(within(fiveRow()).getByTestId("up-next-likely")).toHaveTextContent(
+      "Likely clear"
+    )
+    expect(screen.getAllByTestId("up-next-likely")).toHaveLength(1)
+    expect(screen.getAllByTestId("up-next-row").at(-1)).not.toBe(fiveRow())
+
+    fireEvent.click(screen.getByRole("radio", { name: "Safe first" }))
+
+    expect(screen.getAllByTestId("up-next-row").at(-1)).toBe(fiveRow())
+    expect(screen.getByTestId("next-token-battle")).toHaveTextContent(
+      "Battle 3"
+    )
+    expect(
+      readPreference(storedPreference("legendaryEvents", "safeFirstOrder"))
+    ).toBe(true)
+  })
+
   it("keeps three columns on a phone, the team and cells under the battle", () => {
     renderCard(buildTokenPlanView(workedViewInput()), { isMobile: true })
     const table = screen.getByTestId("up-next-table")

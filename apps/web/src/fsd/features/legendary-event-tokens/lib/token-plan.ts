@@ -632,6 +632,8 @@ type NextTokenReason =
   | "mostPointsPlayableNow"
   /** The safest battle (or path) that still reaches the run's milestone (`safestNextToken`). */
   | "safestToMilestone"
+  /** A safe clear played before riskier, higher-points battles of the run (`safeFirstOrder`). */
+  | "safeFirst"
 
 export interface NextTokenChoice {
   token: PlannedToken
