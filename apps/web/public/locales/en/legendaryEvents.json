@@ -67,8 +67,8 @@
       "endNext": "End of next run",
       "gain": "+{{value}}",
       "stepThisRun": "<step/> at token {{token}} this run",
-      "then": "then <step/>, {{shards}} <shards/> short",
-      "later": "Next: <step/> · {{shards}} <shards/> short at the end of the run",
+      "then": "then <step/> (costs {{cost}} <shards/>), {{shards}} <shards/> short",
+      "later": "Next: <step/> (costs {{cost}} <shards/>) · {{shards}} <shards/> short at the end of the run",
       "laterAt": "reached at token {{token}} (run {{run}})",
       "rows": {
         "points": "Points",
@@ -83,9 +83,9 @@
         "bonusDelivery": "bonus delivery covers it",
         "both": "the daily ads and bonus delivery cover it"
       },
-      "laterTokens": "Next: <step/> · {{short}}",
+      "laterTokens": "Next: <step/> (costs {{cost}} <shards/>) · {{short}}",
       "shardsShortAtEnd": "{{shards}} <shards/> short at the end of the run",
-      "thenTokens": "then <step/>, {{short}} ({{shards}} <shards/>)",
+      "thenTokens": "then <step/> (costs {{cost}} <shards/>), {{short}}, {{shards}} <shards/> short",
       "countsOn": {
         "ads_one": "counts on {{count}} ad token",
         "ads_other": "counts on {{count}} ad tokens",

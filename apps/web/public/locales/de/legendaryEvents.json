@@ -67,8 +67,8 @@
       "endNext": "Ende nächster Durchlauf",
       "gain": "+{{value}}",
       "stepThisRun": "<step/> bei Token {{token}} in diesem Durchlauf",
-      "then": "danach <step/>, {{shards}} <shards/> fehlen",
-      "later": "Nächstes: <step/> · am Ende des Durchlaufs fehlen {{shards}} <shards/>",
+      "then": "danach <step/> (kostet {{cost}} <shards/>), {{shards}} <shards/> fehlen",
+      "later": "Nächstes: <step/> (kostet {{cost}} <shards/>) · am Ende des Durchlaufs fehlen {{shards}} <shards/>",
       "laterAt": "erreicht bei Token {{token}} (Durchlauf {{run}})",
       "rows": {
         "points": "Punkte",
@@ -83,9 +83,9 @@
         "bonusDelivery": "die Bonuslieferung deckt das",
         "both": "Werbung und Bonuslieferung decken das"
       },
-      "laterTokens": "Nächstes: <step/> · {{short}}",
+      "laterTokens": "Nächstes: <step/> (kostet {{cost}} <shards/>) · {{short}}",
       "shardsShortAtEnd": "am Ende des Durchlaufs fehlen {{shards}} <shards/>",
-      "thenTokens": "danach <step/>, {{short}} ({{shards}} <shards/>)",
+      "thenTokens": "danach <step/> (kostet {{cost}} <shards/>), {{short}}, {{shards}} <shards/> fehlen",
       "countsOn": {
         "ads_one": "braucht {{count}} Werbe-Token",
         "ads_other": "braucht {{count}} Werbe-Token",

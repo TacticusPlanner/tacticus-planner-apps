@@ -455,12 +455,14 @@ export function GoalLine({
               short: t("runStatus.current.tokensShort", {
                 count: then.tokensShort.tokens,
               }),
+              cost: number.format(then.stepShards),
               shards: number.format(then.shardsShort),
             }),
             coveredText(then.tokensShort),
           ]
         : [
             stepText("then", then.step, {
+              cost: number.format(then.stepShards),
               shards: number.format(then.shardsShort),
             }),
           ]
@@ -481,6 +483,7 @@ export function GoalLine({
     return (
       <GlyphLine icon={Flag} testId={testId}>
         {stepText("laterTokens", goal.step, {
+          cost: number.format(goal.stepShards),
           short: shortText(goal.tokensShort),
         })}
         <span
@@ -501,6 +504,7 @@ export function GoalLine({
     <GlyphLine icon={Flag} testId={testId}>
       {joinNodes([
         stepText("later", goal.step, {
+          cost: number.format(goal.stepShards),
           shards: number.format(goal.shardsShort),
         }),
         at,
