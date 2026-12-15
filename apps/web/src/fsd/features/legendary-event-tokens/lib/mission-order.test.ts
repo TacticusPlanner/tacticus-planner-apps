@@ -386,6 +386,14 @@ describe("missionOrder on a damage mission", () => {
     ])
   })
 
+  it("plays the team dealing more damage first when the waves hold both back", () => {
+    // 40,000 health: half Psychic deals 20,000 and a quarter 10,000, both at least the waves'
+    // share (6 of 15), so the waves bound both; the half-Psychic team still deals more.
+    const result = damageOrder([beta("quarter", 0), beta("half", 0)], 40_000)
+
+    expect(orderOf(result)).toEqual(["half1", "quarter1"])
+  })
+
   it("counts the waves of a team without the damage type", () => {
     const result = damageOrder([beta("none", 0)], 20_000)
 
