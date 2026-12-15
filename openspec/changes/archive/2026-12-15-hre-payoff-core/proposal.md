@@ -10,9 +10,9 @@ Companion change: `hre-mission-chains` in `tacticus-planner-api` (served `chains
 - Payoff card: spend preset (Free, Light: premium pass and week 1 Bonus Delivery, Heavy: every pass, delivery and currency bundle), rank bracket (Top 1, 100, 1,000, 10,000, 25,000, Outside), points (projected while running); out: currency by source, crates opened, shards, the tier reached.
 - Points needed per tier: for each tier from unlock to Legendary blue star, the end-of-event points the chosen preset and bracket need, or "not reachable".
 - Today card: the next crate and the currency still needed for it, each chain's next mission.
-- My progress: per-chain "missions done" steppers, saved like today's progress per event; they feed the payoff.
+- My progress: per-chain "missions done" steppers, crates opened and currency held, saved per event; they feed the today card. The payoff projects the end of the event, so it counts every free chain mission.
 - The upcoming event opens by default when none runs, with the payoff in plan mode.
-- A link to Library > Offers for the event's paid offers (once that page exists); the presets take the offers' currency from the served `offers` dataset when present, else from fixed defaults.
+- The presets use fixed offer amounts (pass 180 + 30 a day, Bonus Delivery +10 per payout as an estimate, the 750 bundle). Reading them from the `offers` dataset and linking Library > Offers wait for that page (tacticus-planner-api#356, apps#1129).
 - Analytics: preset and bracket chosen, chain stepper used, payoff viewed by event state.
 
 ## Capabilities

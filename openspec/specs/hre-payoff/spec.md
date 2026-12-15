@@ -1,4 +1,10 @@
-## ADDED Requirements
+# hre-payoff Specification
+
+## Purpose
+
+Where a 1.45 Hero Release Event (mission chains, crates with fixed shards) ends for the featured hero at the player's points, rank and spend, the points each tier needs, and the next steps of a running event.
+
+## Requirements
 
 ### Requirement: A 1.45 event shows the payoff layout
 
@@ -13,8 +19,8 @@ keep the mission tracker layout.
 
 ### Requirement: The payoff counts every currency source
 
-The payoff SHALL add milestone currency for the points, the free chains' currency (missions done while running, all
-when planning), the Battle Pass daily currency per event day, the bracket's daily payouts, both leaderboard chests'
+The payoff SHALL add milestone currency for the end-of-event points (a running event's points so far stretched to the
+whole event at the current pace), every free chain mission's currency, the Battle Pass daily currency per event day, the bracket's daily payouts, both leaderboard chests'
 currency and the preset's paid currency, and show each source.
 
 #### Scenario: Planning an upcoming event
@@ -53,13 +59,24 @@ reaches it under the chosen preset and bracket, or "Not reachable" when even the
 - **GIVEN** made-up rules whose crates hold fewer shards than blue star needs and no chest shards
 - **THEN** blue star reads "Not reachable"
 
-### Requirement: Chain progress feeds the payoff
+### Requirement: Chain progress is saved per event
 
-My progress SHALL show one stepper per free and premium chain (missions done, 0 to its length), saved per event in
-the browser. The payoff SHALL count the currency of the missions done while running, and the today card SHALL name
-each chain's next mission.
+My progress SHALL show one stepper per free and premium chain (missions done, 0 to its length), a crates-opened
+stepper and an optional currency held, saved per event in the browser. The payoff SHALL NOT depend on them: it
+projects the end of the event, where the free chains count in full.
 
-#### Scenario: Two missions done
+#### Scenario: One mission done
 
-- **WHEN** the player sets the damage chain to 2 missions done
-- **THEN** the payoff counts those two missions' currency and the today card shows mission 3's tasks
+- **WHEN** the player sets free chain 1 to 1 mission done
+- **THEN** the step survives a reload and the payoff is unchanged
+
+### Requirement: The today card names the next steps
+
+The today card SHALL name each chain's next mission with its tasks and currency (a premium chain the preset doesn't
+buy says it needs the event pass), and the next crate with its cost, its shards and, when the currency held is known,
+the currency still missing.
+
+#### Scenario: The next mission after one done
+
+- **GIVEN** free chain 1 has 1 mission done
+- **THEN** the today card shows mission 2's tasks

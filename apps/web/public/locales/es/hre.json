@@ -309,8 +309,13 @@
     "preset": "Gasto",
     "presets": {
       "free": "Gratis",
-      "light": "Ligero: pase de la semana 1 y Entrega extra",
-      "heavy": "Alto: cada pase, entrega y paquete"
+      "light": "Ligero",
+      "heavy": "Alto"
+    },
+    "presetHints": {
+      "free": "Sin compras.",
+      "light": "El pase del evento de la semana 1 y la Entrega extra (unos 26 $).",
+      "heavy": "Los pases y Entregas extra de ambas semanas, el Battle Pass premium y el mayor paquete de moneda cada semana (100 $+)."
     },
     "rank": "Puesto en la clasificación",
     "ranks": {

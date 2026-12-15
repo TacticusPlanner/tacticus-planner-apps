@@ -309,8 +309,13 @@
     "preset": "Ausgaben",
     "presets": {
       "free": "Kostenlos",
-      "light": "Leicht: Pass Woche 1 und Bonuslieferung",
-      "heavy": "Viel: jeder Pass, jede Lieferung und jedes Paket"
+      "light": "Leicht",
+      "heavy": "Viel"
+    },
+    "presetHints": {
+      "free": "Keine Käufe.",
+      "light": "Der Eventpass der Woche 1 und die Bonuslieferung (etwa 26 $).",
+      "heavy": "Pässe und Bonuslieferungen beider Wochen, der Premium-Battle-Pass und das größte Währungspaket jede Woche (100 $+)."
     },
     "rank": "Ranglistenplatz",
     "ranks": {

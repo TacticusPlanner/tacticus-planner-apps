@@ -309,8 +309,13 @@
     "preset": "Dépenses",
     "presets": {
       "free": "Gratuit",
-      "light": "Léger : pass semaine 1 et Livraison bonus",
-      "heavy": "Élevé : chaque pass, livraison et pack"
+      "light": "Léger",
+      "heavy": "Élevé"
+    },
+    "presetHints": {
+      "free": "Aucun achat.",
+      "light": "Le pass d'événement de la semaine 1 et la Livraison bonus (environ 26 $).",
+      "heavy": "Les pass et Livraisons bonus des deux semaines, le Battle Pass premium et le plus gros pack de monnaie chaque semaine (100 $+)."
     },
     "rank": "Rang au classement",
     "ranks": {

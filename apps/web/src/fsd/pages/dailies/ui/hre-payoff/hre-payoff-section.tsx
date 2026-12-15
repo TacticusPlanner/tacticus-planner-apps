@@ -15,6 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
+import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import {
   Select,
@@ -62,12 +63,18 @@ import {
 /** The last listed rank, which "Outside" names. */
 const LAST_RANK = HRE_RANK_PICKS.findLast((rank) => rank !== null) ?? 0
 const rankValue = (rank: HreRankPick) => (rank === null ? "outside" : `${rank}`)
+/** A typed whole number, or null when the field is empty or not a whole number from 0. */
+const parseWhole = (value: string): number | null => {
+  const parsed = Number.parseInt(value, 10)
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null
+}
 
 /**
  * Dailies > HRE for a 1.45 event (mission chains): where the event ends for the featured hero at
  * the player's points, rank and spend (currency by source, crates, shards, the tier), the points
  * each tier needs, and on a running event the next crate and each chain's next mission with the
- * chain progress behind them. Desktop: the payoff on the left, the rest on the right.
+ * chain progress behind them. Desktop: the payoff and points per tier on the left, today and My
+ * progress on the right.
  */
 export function HrePayoffSection({
   rules,
@@ -212,10 +219,12 @@ export function HrePayoffSection({
           className="grid grid-cols-2 items-start gap-6"
           data-testid="hre-payoff-sections"
         >
-          <div className="space-y-5">{payoffCard}</div>
+          <div className="space-y-5">
+            {payoffCard}
+            {neededCard}
+          </div>
           <div className="space-y-5">
             {todayCard}
-            {neededCard}
             {progressSection}
           </div>
         </div>
@@ -338,24 +347,26 @@ function PayoffCard({
               />
               {running ? t("payoff.pointsNow") : t("payoff.pointsEnd")}
             </Label>
-            <NumberStepper
-              clearable
+            <Input
               data-testid="hre-payoff-points"
-              labels={{
-                value: running ? t("payoff.pointsNow") : t("payoff.pointsEnd"),
-                decrease: t("payoff.pointsDecrease"),
-                increase: t("payoff.pointsIncrease"),
-                clear: t("payoff.pointsClear"),
-              }}
-              max={10_000_000}
+              id="hre-payoff-points"
+              inputMode="numeric"
               min={0}
-              onChange={actions.setPoints}
+              onChange={(event) =>
+                actions.setPoints(parseWhole(event.target.value))
+              }
               placeholder="0"
-              step={1000}
-              value={points}
+              type="number"
+              value={points ?? ""}
             />
           </div>
         </div>
+        <p
+          className="text-sm text-muted-foreground"
+          data-testid="hre-payoff-preset-hint"
+        >
+          {t(`payoff.presetHints.${preset}`)}
+        </p>
         {projected === null ? null : (
           <p
             className="text-sm text-muted-foreground"
@@ -471,8 +482,8 @@ function PointsNeededCard({
               <span
                 className={
                   points === null
-                    ? "text-muted-foreground"
-                    : "font-medium tabular-nums"
+                    ? "shrink-0 whitespace-nowrap text-muted-foreground"
+                    : "shrink-0 font-medium whitespace-nowrap tabular-nums"
                 }
               >
                 {points === null
@@ -657,22 +668,20 @@ function ChainProgress({
           />
         </div>
         <div className="space-y-1">
-          <Label>{t("payoff.progress.currency")}</Label>
-          <NumberStepper
-            clearable
+          <Label htmlFor="hre-payoff-progress-currency">
+            {t("payoff.progress.currency")}
+          </Label>
+          <Input
             data-testid="hre-payoff-progress-currency"
-            labels={{
-              value: t("payoff.progress.currency"),
-              decrease: t("payoff.progress.decrease"),
-              increase: t("payoff.progress.increase"),
-              clear: t("payoff.pointsClear"),
-            }}
-            max={1_000_000}
+            id="hre-payoff-progress-currency"
+            inputMode="numeric"
             min={0}
-            onChange={actions.setCurrency}
+            onChange={(event) =>
+              actions.setCurrency(parseWhole(event.target.value))
+            }
             placeholder={t("payoff.progress.optional")}
-            step={10}
-            value={progress.currency}
+            type="number"
+            value={progress.currency ?? ""}
           />
         </div>
       </div>

@@ -309,8 +309,13 @@
     "preset": "Spend",
     "presets": {
       "free": "Free",
-      "light": "Light: week 1 pass and Bonus Delivery",
-      "heavy": "Heavy: every pass, delivery and bundle"
+      "light": "Light",
+      "heavy": "Heavy"
+    },
+    "presetHints": {
+      "free": "No purchases.",
+      "light": "The week 1 event pass and Bonus Delivery (about $26).",
+      "heavy": "Both weeks' passes and Bonus Deliveries, the Premium Battle Pass and the largest currency bundle each week ($100+)."
     },
     "rank": "Leaderboard rank",
     "ranks": {
