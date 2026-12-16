@@ -14,6 +14,8 @@ import {
   offerNameParts,
 } from "./library-offers"
 import type { LibraryOffer, OfferNameParts } from "./library-offers"
+import { offerEvent } from "./offer-events"
+import type { OfferEvent } from "./offer-events"
 
 /** The game's rank names in order: a faction upgrade's `Rank<N>` is the N-th (1 = Stone I). */
 const RANKS = [
@@ -44,6 +46,9 @@ const MONTHS = [
   "december",
 ]
 
+const capitalize = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1)
+
 /**
  * The catalog's offers (empty while the API does not serve them yet), their categories, the shown
  * name of each offer and category, and the text the search matches: the offer's name, id, category
@@ -56,6 +61,7 @@ export function useLibraryOffers() {
     "factions",
     "progression",
     "offerTitles",
+    "events",
   ])
   const campaignDisplay = useCampaignDisplay()
   const read = useCatalogDataset("offers")
@@ -130,20 +136,35 @@ export function useLibraryOffers() {
     () => (offers ? offerCategories(offers, language, categoryLabel) : []),
     [offers, language, categoryLabel]
   )
+  // A season's name: a month in the player's language, or the season's own (Holidays, Crescendo).
+  const seasonName = useCallback(
+    (season: string) => {
+      const month = MONTHS.indexOf(season)
+      return month === -1
+        ? t(`library:offers.names.season.${season}` as never, {
+            defaultValue: capitalize(season.replaceAll("_", " ")),
+          })
+        : dateTimeFormat(language, { month: "long" }).format(
+            new Date(2026, month, 1)
+          )
+    },
+    [language, t]
+  )
+  const campaignName = useCallback(
+    (groupId: string) => {
+      const descriptor = campaignDescriptor(
+        campaignIdSchema.parse(groupId),
+        "Standard"
+      )
+      return descriptor ? campaignDisplay.campaignName(descriptor) : groupId
+    },
+    [campaignDisplay]
+  )
   const names = useMemo(() => {
     const unitName = (unit: string) =>
       t(`characters:${unit}` as never, {
         defaultValue: charactersById?.get(unit)?.name ?? unit,
       })
-    const monthFormat = dateTimeFormat(language, { month: "long" })
-    const seasonName = (season: string) => {
-      const month = MONTHS.indexOf(season)
-      return month === -1
-        ? t(`library:offers.names.season.${season}` as never, {
-            defaultValue: season.charAt(0).toUpperCase() + season.slice(1),
-          })
-        : monthFormat.format(new Date(2026, month, 1))
-    }
     const withVariant = (name: string, variant: string) =>
       variant === ""
         ? name
@@ -163,13 +184,6 @@ export function useLibraryOffers() {
             season: seasonName(parts.season),
             day: parts.day,
           })
-    const campaignName = (groupId: string) => {
-      const descriptor = campaignDescriptor(
-        campaignIdSchema.parse(groupId),
-        "Standard"
-      )
-      return descriptor ? campaignDisplay.campaignName(descriptor) : groupId
-    }
     const campaignDetails = (
       parts: Extract<OfferNameParts, { kind: "campaign" }>
     ) =>
@@ -277,34 +291,73 @@ export function useLibraryOffers() {
         name(offerNameParts(offer.id, isUnit), offer),
       ])
     )
-  }, [offers, charactersById, language, t, i18n, campaignDisplay])
+  }, [offers, charactersById, t, i18n, seasonName, campaignName])
   const nameOf = useCallback(
     (offer: Pick<LibraryOffer, "id">) => names.get(offer.id) ?? offer.id,
     [names]
   )
-  // Built once per dataset and language, so typing in the search does not relabel every reward.
-  const searchTexts = useMemo(
-    () =>
-      new Map(
-        (offers ?? []).map((offer) => [
-          offer.id,
-          [
-            names.get(offer.id) ?? "",
-            offer.id,
-            offer.category,
-            categoryLabel(offer.category),
-            ...offer.rewards.flatMap((reward) => [
-              reward.type,
-              format.reward(reward.type).label,
-            ]),
-          ].join(" "),
-        ])
-      ),
-    [offers, format, names, categoryLabel]
+  const eventName = useCallback(
+    (event: OfferEvent): string => {
+      switch (event.kind) {
+        case "season":
+          return t("library:offers.events.names.season", {
+            season: seasonName(event.season),
+            edition: event.edition,
+          })
+        case "advent":
+          return t("library:offers.events.names.advent", { year: event.year })
+        case "hse": {
+          // The Events calendar's name for the HSE where it has one (its ids are kebab-case).
+          const words = event.event.replace("rapidassault", "rapid_assault")
+          return t(
+            `events:definitions.hse-${words.replaceAll("_", "-")}` as never,
+            { defaultValue: capitalize(words.replaceAll("_", " ")) }
+          )
+        }
+        case "campaignEvent":
+          return campaignName(event.groupId)
+        default:
+          return t(`library:offers.events.names.${event.kind}`, {
+            number: event.number,
+          })
+      }
+    },
+    [t, seasonName, campaignName]
   )
+  // Built once per dataset and language, so typing in the search does not relabel every reward.
+  const searchTexts = useMemo(() => {
+    const eventNameOf = (offer: LibraryOffer) => {
+      const event = offerEvent(offer)
+      return event === null ? "" : eventName(event)
+    }
+    return new Map(
+      (offers ?? []).map((offer) => [
+        offer.id,
+        [
+          names.get(offer.id) ?? "",
+          offer.id,
+          offer.category,
+          categoryLabel(offer.category),
+          eventNameOf(offer),
+          ...offer.rewards.flatMap((reward) => [
+            reward.type,
+            format.reward(reward.type).label,
+          ]),
+        ].join(" "),
+      ])
+    )
+  }, [offers, format, names, categoryLabel, eventName])
   const searchText = useCallback(
     (offer: LibraryOffer) => searchTexts.get(offer.id) ?? offer.id,
     [searchTexts]
   )
-  return { read, categories, categoryLabel, nameOf, searchText, format }
+  return {
+    read,
+    categories,
+    categoryLabel,
+    nameOf,
+    searchText,
+    format,
+    eventName,
+  }
 }

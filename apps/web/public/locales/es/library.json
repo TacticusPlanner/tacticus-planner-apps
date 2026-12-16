@@ -833,6 +833,8 @@
       "search": "Buscar ofertas",
       "category": "Categoría",
       "allCategories": "Todas las categorías",
+      "event": "Evento",
+      "allEvents": "Todos los eventos",
       "sort": "Ordenar",
       "sorts": {
         "multiple": "Relación calidad-precio",
@@ -905,17 +907,17 @@
     },
     "noMatch": {
       "title": "No hay ofertas que coincidan",
-      "description": "Prueba otra búsqueda o categoría.",
+      "description": "Prueba otra búsqueda u otro filtro.",
       "clearSearch": "Borrar búsqueda"
     },
     "tour": {
       "find": {
         "title": "Buscar una oferta",
-        "content": "Busca por nombre o recompensa, elige una categoría y ordena por relación calidad-precio, valor en Blackstone o precio."
+        "content": "Busca por nombre, evento o recompensa, elige un tipo de evento o una categoría, y ordena por relación calidad-precio, valor en Blackstone o precio."
       },
-      "offer": {
-        "title": "Abrir una oferta",
-        "content": "Mira cuánto vale cada recompensa en Blackstone y de dónde sale su precio."
+      "event": {
+        "title": "Abrir un evento",
+        "content": "Las ofertas se agrupan por el evento que las vende. Abre uno para ver sus ofertas y luego abre una oferta para ver cuánto vale cada recompensa."
       }
     },
     "reward": {
@@ -993,7 +995,50 @@
         }
       }
     },
-    "shownOf_one": "{{shown}} de {{total}} oferta",
-    "shownOf_other": "{{shown}} de {{total}} ofertas"
+    "events": {
+      "none": "Sin evento",
+      "kinds": {
+        "season": "Evento de temporada",
+        "advent": "Calendario de Adviento",
+        "battlePass": "Pase de batalla",
+        "quest": "Evento de misión",
+        "hre": "Hero Release Event",
+        "legendaryEvent": "Evento legendario",
+        "hse": "Evento de pantalla de inicio",
+        "campaignEvent": "Evento de campaña"
+      },
+      "names": {
+        "season": "{{season}} {{edition}}",
+        "advent": "Calendario de Adviento {{year}}",
+        "battlePass": "Pase de batalla {{number}}",
+        "quest": "Evento de misión {{number}}",
+        "hre": "Hero Release Event {{number}}",
+        "legendaryEvent": "Pase de evento legendario {{number}}"
+      },
+      "offers_one": "{{count}} oferta",
+      "offers_other": "{{count}} ofertas",
+      "days_one": "{{count}} día",
+      "days_other": "{{count}} días",
+      "best": "hasta {{multiple}}×",
+      "shown_one": "{{shown}} de {{total}} ofertas en {{count}} grupo",
+      "shown_other": "{{shown}} de {{total}} ofertas en {{count}} grupos",
+      "headings": {
+        "season": "Eventos de temporada",
+        "advent": "Calendarios de Adviento",
+        "battlePass": "Pases de batalla",
+        "hre": "Hero Release Events",
+        "quest": "Eventos de misión",
+        "legendaryEvent": "Pases de evento legendario",
+        "campaignEvent": "Eventos de campaña",
+        "hse": "Eventos de pantalla de inicio",
+        "none": "Sin evento"
+      },
+      "status": {
+        "running": "Termina el {{date}}",
+        "upcoming": "Empieza el {{date}}",
+        "ended": "Terminó el {{date}}",
+        "endedUndated": "Terminado"
+      }
+    }
   }
 }
