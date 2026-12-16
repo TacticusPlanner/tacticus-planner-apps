@@ -183,15 +183,20 @@ export function useLibraryOffers() {
         : t("library:offers.names.variant", { name, variant })
     // The title the game's shop shows for the offer (generated from the datamine), where it has one.
     // Looked up along the language chain (`en-US`, then `en`): resources load by language only.
+    // A Blackstone daily deal (`…_gems`) has the title of its real-money twin.
     const gameTitle = (offer: LibraryOffer): string | undefined =>
-      i18n.languages
-        .map((code): unknown => i18n.getResource(code, "offerTitles", offer.id))
+      [offer.id, offer.id.replace(/_gems$/, "")]
+        .flatMap((id) =>
+          i18n.languages.map((code): unknown =>
+            i18n.getResource(code, "offerTitles", id)
+          )
+        )
         .find(
           (title): title is string => typeof title === "string" && title !== ""
         )
     const calendarDay = (parts: { season: string; day: number }) =>
-      parts.season === "advent"
-        ? t("library:offers.names.calendar.advent", { day: parts.day })
+      parts.season === "advent" || parts.season === "blackstoneWeek"
+        ? t(`library:offers.names.calendar.${parts.season}`, { day: parts.day })
         : t("library:offers.names.calendar.seasonal", {
             season: seasonName(parts.season),
             day: parts.day,
@@ -232,6 +237,24 @@ export function useLibraryOffers() {
         }
         case "hreDaily":
           return t(`library:offers.names.hreDaily.${parts.variant}`)
+        case "progressChest": {
+          const name = t(
+            parts.crate
+              ? "library:offers.names.progressCrate"
+              : "library:offers.names.progressChest",
+            { number: parts.number }
+          )
+          return parts.week === null
+            ? name
+            : t("library:offers.names.week", { name, week: parts.week })
+        }
+        case "shopChest":
+          return t(`library:offers.names.shopChest.${parts.tier}`)
+        case "refill":
+          return t(`library:offers.names.refill.${parts.resource}`, {
+            pack: parts.pack,
+            step: parts.step,
+          })
         case "calendar":
           return withVariant(calendarDay(parts), parts.variant)
         case "powerLevel":
@@ -369,6 +392,8 @@ export function useLibraryOffers() {
         }
         case "campaignEvent":
           return campaignName(event.groupId)
+        case "blackstoneWeek":
+          return t("library:offers.events.names.blackstoneWeek")
         default:
           return t(`library:offers.events.names.${event.kind}`, {
             number: event.number,

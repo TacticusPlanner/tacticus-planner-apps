@@ -37,7 +37,7 @@
     },
     "offers": {
       "label": "Offers",
-      "description": "Every paid offer, valued in Blackstone and dollars."
+      "description": "Every offer, paid, bought with Blackstone or event currency, or free, valued in Blackstone and dollars."
     }
   },
   "loading": "Loading Library records…",
@@ -862,7 +862,7 @@
     },
     "howToRead": {
       "summary": "How offers are valued",
-      "rate": "Each reward is priced in Blackstone, then the total is turned into dollars at {{rate}} Blackstone per dollar, the rate of the $19.99 Blackstone pack. \"×\" is that worth over the offer's price.",
+      "rate": "Each reward is priced in Blackstone, then the total is turned into dollars at {{rate}} Blackstone per dollar, the rate of the $19.99 Blackstone pack. \"×\" is that worth over the offer's price. An offer bought with Blackstone or an event currency is compared with its cost in Blackstone; a subscription counts every day's delivery.",
       "prices": "Prices come from the game's own Blackstone shops where it sells the item, from a similar item where it doesn't, and from the average contents of a chest or roll. Rewards with no fair price (event points, mode tokens) are left out of the value.",
       "forYou": "Switch Prices to For you to value offers for you: shards your goals need at your cheapest price for them (energy on a campaign node you can raid, or the list price), shards no goal needs at what the Rogue Trader pays ({{surplus}} Blackstone), and energy at the price of the last refill your Daily energy setting buys. Days are that value in days of your daily energy."
     },
@@ -876,7 +876,8 @@
       "valueForMoney": "value for money",
       "hiddenRewards": "Also: {{rewards}}",
       "days_one": "{{days}} day of energy",
-      "days_other": "{{days}} days of energy"
+      "days_other": "{{days}} days of energy",
+      "costBs": "worth"
     },
     "showMore": "Show {{count}} more",
     "details": {
@@ -900,7 +901,10 @@
       "via": {
         "lhe_bundle_bonus": "Bundle bonus, with 3 medals on every battle",
         "battlePassPremium": "Premium track",
-        "battlePassExtraPremium": "Extra premium track"
+        "battlePassExtraPremium": "Extra premium track",
+        "battlePassFree": "Free track",
+        "subscription_one": "{{perDay}} a day for {{count}} day",
+        "subscription_other": "{{perDay}} a day for {{count}} days"
       },
       "valueForYou": "Blackstone value for you",
       "days_one": "Worth {{days}} day of your daily energy.",
@@ -962,13 +966,23 @@
       "welcomeBack": "Welcome back",
       "blackstoneSubscription": "Blackstone subscription",
       "balanceTriggeredOffers": "Balance-triggered offers",
-      "factionBoosters": "Faction boosters"
+      "factionBoosters": "Faction boosters",
+      "blackstoneWeek": "Blackstone Week",
+      "freeGifts": "Free gifts",
+      "blackstoneShop": "Blackstone shop",
+      "blackstoneChests": "Blackstone chests",
+      "hreCrates": "HRE crates",
+      "leChests": "Legendary Event chests",
+      "loyaltyShop": "Loyalty shop",
+      "seasonalEventChests": "Seasonal event chests",
+      "currencyShop": "Currency shop"
     },
     "names": {
       "battlePass": {
         "premium": "Battle pass {{number}}",
         "extraPremium": "Battle pass {{number}} extra premium",
-        "extraPremiumUpgrade": "Battle pass {{number}} extra premium upgrade"
+        "extraPremiumUpgrade": "Battle pass {{number}} extra premium upgrade",
+        "free": "Battle pass {{number}} free track"
       },
       "questBundle": "Quest bundle {{number}}",
       "eventNumber": "event {{number}}",
@@ -987,7 +1001,8 @@
       },
       "calendar": {
         "advent": "Advent calendar, day {{day}}",
-        "seasonal": "{{season}} calendar, day {{day}}"
+        "seasonal": "{{season}} calendar, day {{day}}",
+        "blackstoneWeek": "Blackstone Week, day {{day}}"
       },
       "season": {
         "holidays": "Holidays"
@@ -1005,6 +1020,20 @@
           "small": "small",
           "large": "large"
         }
+      },
+      "progressChest": "Chest {{number}}",
+      "progressCrate": "Crate {{number}}",
+      "shopChest": {
+        "wood": "Regular Crate",
+        "bronze": "Fine Crate",
+        "silver": "Blessed Crate",
+        "gold": "Ancient Crate",
+        "diamond": "Artificer Crate",
+        "mythic": "Mythic Crate"
+      },
+      "refill": {
+        "gold": "Gold pack {{pack}}, refill {{step}}",
+        "energy": "Energy refill {{step}}"
       }
     },
     "events": {
@@ -1012,6 +1041,7 @@
       "kinds": {
         "season": "Seasonal event",
         "advent": "Advent calendar",
+        "blackstoneWeek": "Blackstone Week",
         "battlePass": "Battle pass",
         "quest": "Quest event",
         "hre": "Hero Release Event",
@@ -1022,10 +1052,11 @@
       "names": {
         "season": "{{season}} {{edition}}",
         "advent": "Advent calendar {{year}}",
+        "blackstoneWeek": "Blackstone Week",
         "battlePass": "Battle pass {{number}}",
         "quest": "Quest event {{number}}",
         "hre": "Hero Release Event {{number}}",
-        "legendaryEvent": "Legendary Event pass {{number}}",
+        "legendaryEvent": "Legendary Event {{number}}",
         "withHero": "{{name}} ({{hero}})"
       },
       "offers_one": "{{count}} offer",
@@ -1038,10 +1069,11 @@
       "headings": {
         "season": "Seasonal events",
         "advent": "Advent calendars",
+        "blackstoneWeek": "Blackstone Week",
         "battlePass": "Battle passes",
         "hre": "Hero Release Events",
         "quest": "Quest events",
-        "legendaryEvent": "Legendary Event passes",
+        "legendaryEvent": "Legendary Events",
         "campaignEvent": "Campaign events",
         "hse": "Home screen events",
         "none": "Not tied to an event"

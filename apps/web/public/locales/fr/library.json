@@ -37,7 +37,7 @@
     },
     "offers": {
       "label": "Offres",
-      "description": "Chaque offre payante, estimée en Blackstone et en dollars."
+      "description": "Chaque offre, payante, achetée en Blackstone ou en devise d'événement, ou gratuite, estimée en Blackstone et en dollars."
     }
   },
   "loading": "Chargement des données de la bibliothèque…",
@@ -864,7 +864,7 @@
     },
     "howToRead": {
       "summary": "Comment les offres sont estimées",
-      "rate": "Chaque récompense est estimée en Blackstone, puis le total est converti en dollars à {{rate}} Blackstone par dollar, le taux du pack de Blackstone à 19,99 $. « × » est cette valeur divisée par le prix de l'offre.",
+      "rate": "Chaque récompense est estimée en Blackstone, puis le total est converti en dollars à {{rate}} Blackstone par dollar, le taux du pack de Blackstone à 19,99 $. « × » est cette valeur divisée par le prix de l'offre. Une offre achetée en Blackstone ou en devise d'événement est comparée à son coût en Blackstone ; un abonnement compte la livraison de chaque jour.",
       "prices": "Les prix viennent des boutiques Blackstone du jeu quand il vend l'objet, sinon d'un objet similaire, et du contenu moyen d'un coffre ou d'un tirage. Les récompenses sans prix juste (points d'événement, jetons de mode) ne comptent pas dans la valeur.",
       "forYou": "Passez Prix sur « Pour vous » pour estimer les offres pour vous : les éclats dont vos objectifs ont besoin à votre meilleur prix (l'énergie d'un nœud de campagne que vous pouvez raider, ou le prix catalogue), les éclats dont aucun objectif n'a besoin au prix que paie le Rogue Trader ({{surplus}} Blackstone), et l'énergie au prix de la dernière recharge achetée par votre réglage d'énergie quotidienne. Les jours sont cette valeur en jours de votre énergie quotidienne."
     },
@@ -878,7 +878,8 @@
       "valueForMoney": "rapport qualité-prix",
       "hiddenRewards": "Aussi : {{rewards}}",
       "days_one": "{{days}} jour d'énergie",
-      "days_other": "{{days}} jours d'énergie"
+      "days_other": "{{days}} jours d'énergie",
+      "costBs": "valeur"
     },
     "showMore": "Afficher {{count}} de plus",
     "details": {
@@ -902,7 +903,10 @@
       "via": {
         "lhe_bundle_bonus": "Bonus du pack, avec 3 médailles à chaque combat",
         "battlePassPremium": "Piste premium",
-        "battlePassExtraPremium": "Piste extra premium"
+        "battlePassExtraPremium": "Piste extra premium",
+        "battlePassFree": "Piste gratuite",
+        "subscription_one": "{{perDay}} par jour pendant {{count}} jour",
+        "subscription_other": "{{perDay}} par jour pendant {{count}} jours"
       },
       "valueForYou": "Valeur en Blackstone pour vous",
       "days_one": "Vaut {{days}} jour de votre énergie quotidienne.",
@@ -964,13 +968,23 @@
       "welcomeBack": "Bon retour",
       "blackstoneSubscription": "Abonnement Blackstone",
       "balanceTriggeredOffers": "Offres selon le solde",
-      "factionBoosters": "Boosts de faction"
+      "factionBoosters": "Boosts de faction",
+      "blackstoneWeek": "Semaine Blackstone",
+      "freeGifts": "Cadeaux gratuits",
+      "blackstoneShop": "Boutique Blackstone",
+      "blackstoneChests": "Coffres Blackstone",
+      "hreCrates": "Caisses HRE",
+      "leChests": "Coffres d'événement légendaire",
+      "loyaltyShop": "Boutique de fidélité",
+      "seasonalEventChests": "Coffres d'événement saisonnier",
+      "currencyShop": "Boutique de devises"
     },
     "names": {
       "battlePass": {
         "premium": "Passe de combat {{number}}",
         "extraPremium": "Passe de combat {{number}} extra premium",
-        "extraPremiumUpgrade": "Passe de combat {{number}}, amélioration extra premium"
+        "extraPremiumUpgrade": "Passe de combat {{number}}, amélioration extra premium",
+        "free": "Passe de combat {{number}} piste gratuite"
       },
       "questBundle": "Pack de quête {{number}}",
       "eventNumber": "événement {{number}}",
@@ -989,7 +1003,8 @@
       },
       "calendar": {
         "advent": "Calendrier de l'Avent, jour {{day}}",
-        "seasonal": "Calendrier de {{season}}, jour {{day}}"
+        "seasonal": "Calendrier de {{season}}, jour {{day}}",
+        "blackstoneWeek": "Semaine Blackstone, jour {{day}}"
       },
       "season": {
         "holidays": "fêtes"
@@ -1007,6 +1022,20 @@
           "small": "petit",
           "large": "grand"
         }
+      },
+      "progressChest": "Coffre {{number}}",
+      "progressCrate": "Caisse {{number}}",
+      "shopChest": {
+        "wood": "Caisse normale",
+        "bronze": "Caisse raffinée",
+        "silver": "Caisse bénie",
+        "gold": "Caisse ancienne",
+        "diamond": "Caisse d'artificier",
+        "mythic": "Caisse Mythique"
+      },
+      "refill": {
+        "gold": "Pack d'or {{pack}}, achat {{step}}",
+        "energy": "Recharge d'énergie {{step}}"
       }
     },
     "events": {
@@ -1014,6 +1043,7 @@
       "kinds": {
         "season": "Événement saisonnier",
         "advent": "Calendrier de l'Avent",
+        "blackstoneWeek": "Semaine Blackstone",
         "battlePass": "Passe de combat",
         "quest": "Événement de quête",
         "hre": "Hero Release Event",
@@ -1024,10 +1054,11 @@
       "names": {
         "season": "{{season}} {{edition}}",
         "advent": "Calendrier de l'Avent {{year}}",
+        "blackstoneWeek": "Semaine Blackstone",
         "battlePass": "Passe de combat {{number}}",
         "quest": "Événement de quête {{number}}",
         "hre": "Hero Release Event {{number}}",
-        "legendaryEvent": "Passe d'événement légendaire {{number}}",
+        "legendaryEvent": "Événement légendaire {{number}}",
         "withHero": "{{name}} ({{hero}})"
       },
       "offers_one": "{{count}} offre",
@@ -1040,10 +1071,11 @@
       "headings": {
         "season": "Événements saisonniers",
         "advent": "Calendriers de l'Avent",
+        "blackstoneWeek": "Semaine Blackstone",
         "battlePass": "Passes de combat",
         "hre": "Hero Release Events",
         "quest": "Événements de quête",
-        "legendaryEvent": "Passes d'événement légendaire",
+        "legendaryEvent": "Événements légendaires",
         "campaignEvent": "Événements de campagne",
         "hse": "Événements de l'écran d'accueil",
         "none": "Sans événement"

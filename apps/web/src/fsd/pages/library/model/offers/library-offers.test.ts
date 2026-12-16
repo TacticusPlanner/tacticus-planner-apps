@@ -3,11 +3,13 @@ import { describe, expect, it } from "vitest"
 import {
   DEFAULT_LIBRARY_OFFERS_QUERY,
   filterLibraryOffers,
+  isFreeOffer,
   libraryOffersQueryNarrows,
   offerCategories,
   offerMultiple,
   offerCategoryKey,
   offerNameParts,
+  offerPriceUsd,
   offerSpendTier,
   offerWorthUsd,
   readLibraryOffersQuery,
@@ -64,6 +66,41 @@ describe("offer value", () => {
       3
     )
     expect(offerMultiple({ valueBs: 100, priceUsdCents: 0 })).toBeNull()
+  })
+
+  it("prices a shop product by its cost in Blackstone", () => {
+    const blackstone = { type: "gems", amount: 300, bs: 300 }
+    expect(offerPriceUsd({ priceUsdCents: 0, cost: blackstone })).toBeCloseTo(
+      300 / 130
+    )
+    expect(
+      offerMultiple({ valueBs: 900, priceUsdCents: 0, cost: blackstone })
+    ).toBeCloseTo(3)
+    // A currency with no Blackstone price has no multiple.
+    expect(
+      offerMultiple({
+        valueBs: 900,
+        priceUsdCents: 0,
+        cost: { type: "mystery", amount: 5, bs: null },
+      })
+    ).toBeNull()
+  })
+
+  it("is free with no cost, or a cost of nothing", () => {
+    expect(isFreeOffer({ priceUsdCents: 0, cost: null })).toBe(true)
+    expect(
+      isFreeOffer({
+        priceUsdCents: 0,
+        cost: { type: "free", amount: 0, bs: 0 },
+      })
+    ).toBe(true)
+    expect(
+      isFreeOffer({
+        priceUsdCents: 0,
+        cost: { type: "gems", amount: 25, bs: 25 },
+      })
+    ).toBe(false)
+    expect(isFreeOffer({ priceUsdCents: 499 })).toBe(false)
   })
 
   it("values a range at its midpoint and leaves an unpriced reward out", () => {
@@ -171,6 +208,21 @@ describe("filterLibraryOffers", () => {
     expect(ids({})).toEqual(["rich", "cheap", "mid", "free"])
   })
 
+  it("ranks a shop product by its Blackstone cost against real-money prices", () => {
+    const shop: LibraryOffer = {
+      ...offer("shop", 0, 3900, "Blackstone Shop"),
+      cost: { type: "gems", amount: 1300, bs: 1300 },
+    }
+    const listed = filterLibraryOffers(
+      [...offers, shop],
+      { ...DEFAULT_LIBRARY_OFFERS_QUERY, sort: "price" },
+      searchText,
+      "en"
+    ).map((o) => o.id)
+    // 1,300 Blackstone is $10: between the $9.99 pass and the $19.99 bundle.
+    expect(listed).toEqual(["mid", "shop", "rich", "cheap", "free"])
+  })
+
   it("sorts by value or price, highest first", () => {
     expect(ids({ sort: "value" })).toEqual(["rich", "mid", "cheap", "free"])
     expect(ids({ sort: "price" })).toEqual(["mid", "rich", "cheap", "free"])
@@ -235,6 +287,32 @@ describe("offer names", () => {
     [
       "product_bp_44_ep_upgrade",
       { kind: "battlePass", number: 44, track: "extraPremiumUpgrade" },
+    ],
+    ["product_bp_44_free", { kind: "battlePass", number: 44, track: "free" }],
+    [
+      "product_leg_event_16_progress_chest_07",
+      { kind: "progressChest", number: 7, week: null, crate: false },
+    ],
+    [
+      "product_se_progress_chest_june_2026_week2_12",
+      { kind: "progressChest", number: 12, week: 2, crate: false },
+    ],
+    [
+      "product_hre_progress_chest_1_05",
+      { kind: "progressChest", number: 5, week: null, crate: true },
+    ],
+    ["product_chest_mythic", { kind: "shopChest", tier: "mythic" }],
+    [
+      "product_calendar_blackstone_week_day_3_M2_CU",
+      { kind: "calendar", season: "blackstoneWeek", day: 3, variant: "M2 CU" },
+    ],
+    [
+      "product_gold_002_step7",
+      { kind: "refill", resource: "gold", pack: 2, step: 7 },
+    ],
+    [
+      "product_stamina_00_2",
+      { kind: "refill", resource: "energy", pack: 1, step: 1 },
     ],
     [
       "realMoneyProduct_lhe_adventure_bundle_91",

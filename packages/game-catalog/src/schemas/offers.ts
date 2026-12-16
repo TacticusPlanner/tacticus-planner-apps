@@ -1,8 +1,9 @@
 import { z } from "zod"
 
 // Mirrors the API's served offer (TacticusPlanner.GameCatalog `GameCatalogOffer`): one record per
-// real-money product of the datamine, its rewards priced in Blackstone per unit by the API's curated
-// rules, chest contents and drop-table expected values.
+// real-money product of the datamine, per shop product (bought with Blackstone, an event or loyalty
+// currency, or free) and per battle pass free track, its rewards priced in Blackstone per unit by the
+// API's curated rules, chest contents and drop-table expected values.
 
 /** Where an offer reward's Blackstone price comes from. */
 const offerPriceBasisSchema = z.enum([
@@ -37,6 +38,17 @@ const offerRewardSchema = z.looseObject({
   // The game's icon for a reward that is a drop table: a sprite name under the datamine's
   // `droptables/`. Absent from an API that does not serve it yet.
   icon: z.string().min(1).nullable().optional(),
+  // Set on a subscription's daily delivery: the amount is the total over this many days. Absent from
+  // an API that does not serve it yet.
+  days: z.number().int().positive().nullable().optional(),
+})
+
+/** What a non-money offer costs: a currency (`gems` is Blackstone, `free` for nothing) and amount. */
+const offerCostSchema = z.looseObject({
+  type: z.string().min(1),
+  amount: amountSchema,
+  // That amount in Blackstone; null when the currency has no price, 0 when free.
+  bs: z.number().nonnegative().nullable(),
 })
 
 export const offerSchema = z.looseObject({
@@ -49,4 +61,6 @@ export const offerSchema = z.looseObject({
   rewards: z.array(offerRewardSchema),
   // The sum of priced rewards at the midpoint of their amount, in Blackstone.
   valueBs: z.number().nonnegative(),
+  // Null for a real-money offer; absent from an API that does not serve it yet.
+  cost: offerCostSchema.nullable().optional(),
 })

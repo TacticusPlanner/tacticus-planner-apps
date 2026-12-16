@@ -17,6 +17,7 @@ import type {
   LibraryOfferReward,
 } from "../../model/offers/library-offers"
 import type { ForYouOffer } from "../../model/offers/offer-for-you"
+import { OfferPrice } from "./offer-price"
 
 /** Rewards drawn in a row before "+N"; one more than this shows whole, as "+1" saves no room. */
 const ROW_REWARDS = 3
@@ -51,10 +52,7 @@ export function OfferRow({
     maximumFractionDigits: 1,
   })
   const valueBs = forYou?.valueBs ?? offer.valueBs
-  const multiple = offerMultiple({
-    valueBs,
-    priceUsdCents: offer.priceUsdCents,
-  })
+  const multiple = offerMultiple({ ...offer, valueBs })
   const days = forYou?.days ?? null
   const rewards = rewardsByValue(offer.rewards)
   const shown =
@@ -105,9 +103,7 @@ export function OfferRow({
         <span className="flex flex-col">
           <span className="sr-only">{t("offers.details.price")}</span>
           <span className="text-sm">
-            {offer.priceUsdCents > 0
-              ? usd.format(offer.priceUsdCents / 100)
-              : t("offers.row.free")}
+            <OfferPrice format={format} offer={offer} withBs />
           </span>
         </span>
         <span className="flex flex-col items-end">
