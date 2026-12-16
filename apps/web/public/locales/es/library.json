@@ -957,6 +957,7 @@
         "extraPremiumUpgrade": "Pase de batalla {{number}}, mejora extra prémium"
       },
       "questBundle": "Paquete de misión {{number}}",
+      "eventNumber": "evento {{number}}",
       "hre": {
         "bundle": "Paquete HRE",
         "ecBonus": "Bonificación de moneda de evento HRE",

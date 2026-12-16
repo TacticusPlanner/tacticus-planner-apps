@@ -5,7 +5,7 @@ import { compareCodeUnits } from "../../lib/compare"
 
 // The namespaces `scripts/generate-game-names-i18n.mjs` writes from the pinned datamine.
 const files = import.meta.glob<Record<string, string>>(
-  "../../../../../public/locales/*/{upgrades,abilities,equipmentItems,characters,mows,traits,factions,mythicQuestTasks,terrain}.json",
+  "../../../../../public/locales/*/{upgrades,abilities,equipmentItems,characters,mows,traits,factions,mythicQuestTasks,offerTitles,terrain}.json",
   { eager: true, import: "default" }
 )
 
@@ -26,6 +26,7 @@ describe("game name translations", () => {
       "factions",
       "mows",
       "mythicQuestTasks",
+      "offerTitles",
       "terrain",
       "traits",
       "upgrades",
@@ -103,6 +104,25 @@ describe("game name translations", () => {
       "GRABENKÄMPFER – {[CHAIN_POSITION]}/{[CHAIN_LENGTH]}"
     )
     expect(byLocale.fr?.gameModes.Survival).toBe("Survie")
+  })
+
+  it("titles paid offers as the game's shop does, slots filled and markup dropped", () => {
+    const titles = tables.offerTitles
+    expect(titles?.en?.product_elder_leg_chaos_loot_shd).toBe(
+      "Legendary Chaos Loot"
+    )
+    expect(titles?.de?.product_elder_leg_chaos_loot_shd).toBe(
+      "Legendäre Chaos-Beute"
+    )
+    // `{[EVENT_HERO]}` filled from the view's `unitId` parameter.
+    expect(titles?.en?.realMoneyProduct_lhe_adventure_bundle_91).toBe(
+      "Zapspitta Quest Bundle"
+    )
+    // Only the home screen carousel titles a battle pass ("Ultimate Pass" for the premium one).
+    expect(titles?.en?.product_bp_44).toBeUndefined()
+    for (const title of Object.values(titles?.en ?? {})) {
+      expect(title).not.toMatch(/[<>{}[\]]/)
+    }
   })
 
   it("carries the game's own localized terms", () => {
