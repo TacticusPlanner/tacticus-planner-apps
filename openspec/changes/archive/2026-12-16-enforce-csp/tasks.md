@@ -7,5 +7,5 @@
 
 ## 2. After deploy
 
-- [ ] 2.1 Check PostHog `$csp_violation` events with `$csp_disposition = enforce` for blocked first-party requests during the first days after the production deploy
-- [ ] 2.2 On archive, update the spec Purpose: the policy is enforced, not report-only
+- [x] 2.1 Check PostHog `$csp_violation` events with `$csp_disposition = enforce` for blocked first-party requests during the first days after the production deploy
+- [x] 2.2 On archive, update the spec Purpose: the policy is enforced, not report-only
