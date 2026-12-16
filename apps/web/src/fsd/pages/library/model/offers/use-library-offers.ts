@@ -348,6 +348,35 @@ export function useLibraryOffers() {
       })
     )
   }, [offers, hres])
+  // An event's own name, before its featured hero.
+  const baseEventName = useCallback(
+    (event: OfferEvent): string => {
+      switch (event.kind) {
+        case "season":
+          return t("library:offers.events.names.season", {
+            season: seasonName(event.season),
+            edition: event.edition,
+          })
+        case "advent":
+          return t("library:offers.events.names.advent", { year: event.year })
+        case "hse": {
+          // The Events calendar's name for the HSE where it has one (its ids are kebab-case).
+          const words = event.event.replace("rapidassault", "rapid_assault")
+          return t(
+            `events:definitions.hse-${words.replaceAll("_", "-")}` as never,
+            { defaultValue: capitalize(words.replaceAll("_", " ")) }
+          )
+        }
+        case "campaignEvent":
+          return campaignName(event.groupId)
+        default:
+          return t(`library:offers.events.names.${event.kind}`, {
+            number: event.number,
+          })
+      }
+    },
+    [t, seasonName, campaignName]
+  )
   const eventName = useCallback(
     (event: OfferEvent): string => {
       const hero = eventHeroes.get(offerEventKey(event))
@@ -358,35 +387,8 @@ export function useLibraryOffers() {
             name,
             hero: unitName(hero),
           })
-      function baseEventName(event: OfferEvent): string {
-        switch (event.kind) {
-          case "season":
-            return t("library:offers.events.names.season", {
-              season: seasonName(event.season),
-              edition: event.edition,
-            })
-          case "advent":
-            return t("library:offers.events.names.advent", {
-              year: event.year,
-            })
-          case "hse": {
-            // The Events calendar's name for the HSE where it has one (its ids are kebab-case).
-            const words = event.event.replace("rapidassault", "rapid_assault")
-            return t(
-              `events:definitions.hse-${words.replaceAll("_", "-")}` as never,
-              { defaultValue: capitalize(words.replaceAll("_", " ")) }
-            )
-          }
-          case "campaignEvent":
-            return campaignName(event.groupId)
-          default:
-            return t(`library:offers.events.names.${event.kind}`, {
-              number: event.number,
-            })
-        }
-      }
     },
-    [t, seasonName, campaignName, eventHeroes, unitName]
+    [t, baseEventName, eventHeroes, unitName]
   )
   // The characters and MoWs whose shards or unlock some offer pays, by faction, for the Unit filter.
   const unitGroups = useMemo((): FactionGroup[] => {
