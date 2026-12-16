@@ -839,12 +839,18 @@
         "value": "Valor en Blackstone",
         "price": "Precio"
       },
-      "clearFilters": "Borrar filtros"
+      "clearFilters": "Borrar filtros",
+      "prices": "Precios",
+      "priceModes": {
+        "list": "Lista",
+        "forYou": "Para ti"
+      }
     },
     "howToRead": {
       "summary": "Cómo se valoran las ofertas",
       "rate": "Cada recompensa se valora en Blackstone y el total se pasa a dólares a {{rate}} Blackstone por dólar, la tasa del paquete de Blackstone de 19,99 $. «×» es ese valor dividido entre el precio de la oferta.",
-      "prices": "Los precios salen de las tiendas de Blackstone del juego cuando vende el objeto, si no de un objeto parecido, y del contenido medio de un cofre o tirada. Las recompensas sin un precio justo (puntos de evento, fichas de modo) no cuentan en el valor."
+      "prices": "Los precios salen de las tiendas de Blackstone del juego cuando vende el objeto, si no de un objeto parecido, y del contenido medio de un cofre o tirada. Las recompensas sin un precio justo (puntos de evento, fichas de modo) no cuentan en el valor.",
+      "forYou": "Cambia Precios a «Para ti» para valorar las ofertas para ti: los fragmentos que necesitan tus objetivos a tu precio más barato (la energía de un nodo de campaña que puedes asaltar, o el precio de lista), los fragmentos que ningún objetivo necesita a lo que paga el Rogue Trader ({{surplus}} Blackstone), y la energía al precio de la última recarga que compra tu ajuste de energía diaria. Los días son ese valor en días de tu energía diaria."
     },
     "row": {
       "multiple": "{{multiple}}×",
@@ -854,7 +860,9 @@
       "unpriced_other": "{{count}} recompensas sin precio",
       "moreRewards": "+{{count}}",
       "valueForMoney": "relación calidad-precio",
-      "hiddenRewards": "También: {{rewards}}"
+      "hiddenRewards": "También: {{rewards}}",
+      "days_one": "{{days}} día de energía",
+      "days_other": "{{days}} días de energía"
     },
     "showMore": "Mostrar {{count}} más",
     "details": {
@@ -879,6 +887,16 @@
         "lhe_bundle_bonus": "Bonus del paquete, con 3 medallas en cada batalla",
         "battlePassPremium": "Pista premium",
         "battlePassExtraPremium": "Pista extra premium"
+      },
+      "valueForYou": "Valor en Blackstone para ti",
+      "days_one": "Vale {{days}} día de tu energía diaria.",
+      "days_other": "Vale {{days}} días de tu energía diaria.",
+      "eachSplit": "{{needed}} × {{price}} + {{rest}} × {{restPrice}}",
+      "forYou": {
+        "goal": "Tus objetivos necesitan {{needed}} · tu precio más barato",
+        "surplus": "Ningún objetivo los necesita · tasa del Rogue Trader",
+        "goalAndSurplus": "Tus objetivos necesitan {{needed}} · el resto a la tasa del Rogue Trader",
+        "energy": "Energía a tu precio de recarga"
       }
     },
     "empty": {

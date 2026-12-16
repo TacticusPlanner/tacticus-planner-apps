@@ -1,5 +1,6 @@
 import { useCallback, useId, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { useIsAuthenticated } from "@azure/msal-react"
 import { X } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -19,6 +20,7 @@ import {
   LocalReadFailure,
   PageToolbar,
   SearchField,
+  SegmentedControl,
   ToolbarField,
   useViewPlacement,
 } from "@/shared/ui"
@@ -28,6 +30,7 @@ import {
   BLACKSTONE_PER_USD,
   CLEARED_LIBRARY_OFFER_FILTERS,
   LIBRARY_OFFERS_PAGE_SIZE,
+  LIBRARY_OFFER_PRICES,
   LIBRARY_OFFER_SORTS,
   filterLibraryOffers,
   libraryOffersQueryNarrows,
@@ -38,7 +41,10 @@ import type {
   LibraryOffer,
   LibraryOffersQuery,
 } from "../../model/offers/library-offers"
+import { SURPLUS_SHARD_BS, forYouOffer } from "../../model/offers/offer-for-you"
+import type { ForYouOffer } from "../../model/offers/offer-for-you"
 import { useLibraryOffers } from "../../model/offers/use-library-offers"
+import { useOffersForYou } from "../../model/offers/use-offers-for-you"
 import { useLibraryOffersTutorial } from "./library-offers.tutorial"
 import { OfferDetailsDialog } from "./offer-details-dialog"
 import { OfferRow } from "./offer-row"
@@ -52,11 +58,14 @@ const ALL_CATEGORIES = "__all__"
 /**
  * `/library/offers`: every paid offer of the game data with its rewards valued in Blackstone, the
  * dollars that is worth at the Blackstone pack's rate, and that worth over the price. Search,
- * Category and Sort live in the URL, as does the open offer (`?offer=`). Public: catalog data only.
+ * Category, Sort and Prices live in the URL, as does the open offer (`?offer=`). List prices are
+ * catalog data only; a signed-in player can switch to For you prices, read from their own plan.
  */
 export function OffersPage() {
-  const { t, i18n } = useTranslation("library")
+  const { t } = useTranslation("library")
   useTourPageSteps(useLibraryOffersTutorial())
+  const isAuthenticated = useIsAuthenticated()
+  const decimal = useNumberFormat({ maximumFractionDigits: 2 })
   const { read, categories, categoryLabel, nameOf, searchText, format } =
     useLibraryOffers()
   const { query, update } = useUrlQuery(
@@ -66,25 +75,25 @@ export function OffersPage() {
   const setSearch = useCallback((q: string) => update({ q }), [update])
   // Clear filters remounts the search field, so a draft still waiting on its debounce is dropped.
   const [searchKey, setSearchKey] = useState(0)
-  /** The row that opened the details, to hand focus back to on close. */
-  const opener = useRef<{ button: HTMLElement; id: string } | null>(null)
-  const offers = read.status === "ready" ? read.data : undefined
-  const listed = useMemo(
-    () =>
-      offers
-        ? filterLibraryOffers(offers, query, searchText, i18n.language)
-        : [],
-    [offers, query, searchText, i18n.language]
-  )
-  const selected = query.offer
-    ? offers?.find((offer) => offer.id === query.offer)
-    : undefined
   const clear = () => {
     setSearchKey((key) => key + 1)
     update(CLEARED_LIBRARY_OFFER_FILTERS)
   }
+  // A shared For you link opens on list prices for anyone signed out.
+  const forYou = isAuthenticated && query.prices === "forYou"
 
   if (read.status === "error") return <LocalReadFailure retry={read.retry} />
+
+  const results = {
+    categoryLabel,
+    clear,
+    format,
+    nameOf,
+    offers: read.status === "ready" ? read.data : [],
+    query,
+    searchText,
+    update,
+  }
 
   return (
     <div className="flex flex-col gap-4" data-testid="library-offers-page">
@@ -121,19 +130,114 @@ export function OffersPage() {
         }
         testId="library-offers-toolbar"
         view={
-          <SortSelect
-            onChange={(sort) => update({ sort })}
-            value={query.sort}
-          />
+          <>
+            {isAuthenticated ? (
+              <SegmentedControl
+                label={t("offers.toolbar.prices")}
+                onValueChange={(prices) => update({ prices })}
+                options={LIBRARY_OFFER_PRICES.map((prices) => ({
+                  value: prices,
+                  label: t(`offers.toolbar.priceModes.${prices}`),
+                }))}
+                testId="library-offers-prices"
+                value={query.prices}
+              />
+            ) : null}
+            <SortSelect
+              onChange={(sort) => update({ sort })}
+              value={query.sort}
+            />
+          </>
         }
       />
       <HowToRead summary={t("offers.howToRead.summary")}>
         <p>{t("offers.howToRead.rate", { rate: BLACKSTONE_PER_USD })}</p>
         <p className="mt-2">{t("offers.howToRead.prices")}</p>
+        {isAuthenticated ? (
+          <p className="mt-2">
+            {t("offers.howToRead.forYou", {
+              surplus: decimal.format(SURPLUS_SHARD_BS),
+            })}
+          </p>
+        ) : null}
       </HowToRead>
       {read.status === "loading" ? (
         <Skeleton className="h-64 w-full" />
-      ) : offers?.length === 0 ? (
+      ) : forYou ? (
+        <ForYouResults {...results} />
+      ) : (
+        <OfferResults {...results} />
+      )}
+    </div>
+  )
+}
+
+type ResultsProps = {
+  offers: readonly LibraryOffer[]
+  query: LibraryOffersQuery
+  update: (patch: Partial<LibraryOffersQuery>) => void
+  clear: () => void
+  searchText: (offer: LibraryOffer) => string
+  nameOf: (offer: LibraryOffer) => string
+  categoryLabel: (category: string) => string
+  format: EventRewardFormat
+  /** The player's own values by offer id (For you prices); list prices without. */
+  forYou?: ReadonlyMap<string, ForYouOffer>
+}
+
+/** The offers valued at the signed-in player's own prices, once their plan has loaded. */
+function ForYouResults(props: Omit<ResultsProps, "forYou">) {
+  const state = useOffersForYou()
+  const context = state.status === "ready" ? state.context : undefined
+  const { offers } = props
+  const forYou = useMemo(
+    () =>
+      context
+        ? new Map(
+            offers.map((offer) => [offer.id, forYouOffer(offer, context)])
+          )
+        : undefined,
+    [offers, context]
+  )
+  if (state.status === "error") return <LocalReadFailure retry={state.retry} />
+  if (!forYou) return <Skeleton className="h-64 w-full" />
+  return <OfferResults {...props} forYou={forYou} />
+}
+
+/** The listed offers (or why there are none) and the open offer's details. */
+function OfferResults({
+  offers,
+  query,
+  update,
+  clear,
+  searchText,
+  nameOf,
+  categoryLabel,
+  format,
+  forYou,
+}: ResultsProps) {
+  const { t, i18n } = useTranslation("library")
+  /** The row that opened the details, to hand focus back to on close. */
+  const opener = useRef<{ button: HTMLElement; id: string } | null>(null)
+  const listed = useMemo(
+    () =>
+      filterLibraryOffers(
+        offers,
+        query,
+        searchText,
+        i18n.language,
+        forYou
+          ? (offer) => forYou.get(offer.id)?.valueBs ?? offer.valueBs
+          : undefined
+      ),
+    [offers, query, searchText, i18n.language, forYou]
+  )
+  const selected = query.offer
+    ? offers.find((offer) => offer.id === query.offer)
+    : undefined
+  return (
+    <>
+      {offers.length === 0 ? (
         <EmptyState
           description={t("offers.empty.description")}
           testId="library-offers-empty"
@@ -156,6 +260,7 @@ export function OffersPage() {
       ) : (
         <OfferList
           categoryLabel={categoryLabel}
+          forYou={forYou}
           format={format}
           nameOf={nameOf}
           // A new search, category or sort starts again from the first page.
@@ -169,6 +274,7 @@ export function OffersPage() {
       )}
       <OfferDetailsDialog
         categoryLabel={categoryLabel}
+        forYou={selected ? forYou?.get(selected.id) : undefined}
         format={format}
         nameOf={nameOf}
         offer={selected}
@@ -186,7 +292,7 @@ export function OffersPage() {
           update({ offer: "" })
         }}
       />
-    </div>
+    </>
   )
 }
 
@@ -196,12 +302,14 @@ function OfferList({
   format,
   nameOf,
   categoryLabel,
+  forYou,
   onOpen,
 }: {
   offers: LibraryOffer[]
   format: EventRewardFormat
   nameOf: (offer: LibraryOffer) => string
   categoryLabel: (category: string) => string
+  forYou: ReadonlyMap<string, ForYouOffer> | undefined
   onOpen: (button: HTMLElement, id: string) => void
 }) {
   const { t } = useTranslation("library")
@@ -229,6 +337,7 @@ function OfferList({
           <li key={offer.id}>
             <OfferRow
               category={categoryLabel(offer.category)}
+              forYou={forYou?.get(offer.id)}
               format={format}
               name={nameOf(offer)}
               offer={offer}

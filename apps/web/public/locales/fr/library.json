@@ -841,12 +841,18 @@
         "value": "Valeur en Blackstone",
         "price": "Prix"
       },
-      "clearFilters": "Effacer les filtres"
+      "clearFilters": "Effacer les filtres",
+      "prices": "Prix",
+      "priceModes": {
+        "list": "Liste",
+        "forYou": "Pour vous"
+      }
     },
     "howToRead": {
       "summary": "Comment les offres sont estimées",
       "rate": "Chaque récompense est estimée en Blackstone, puis le total est converti en dollars à {{rate}} Blackstone par dollar, le taux du pack de Blackstone à 19,99 $. « × » est cette valeur divisée par le prix de l'offre.",
-      "prices": "Les prix viennent des boutiques Blackstone du jeu quand il vend l'objet, sinon d'un objet similaire, et du contenu moyen d'un coffre ou d'un tirage. Les récompenses sans prix juste (points d'événement, jetons de mode) ne comptent pas dans la valeur."
+      "prices": "Les prix viennent des boutiques Blackstone du jeu quand il vend l'objet, sinon d'un objet similaire, et du contenu moyen d'un coffre ou d'un tirage. Les récompenses sans prix juste (points d'événement, jetons de mode) ne comptent pas dans la valeur.",
+      "forYou": "Passez Prix sur « Pour vous » pour estimer les offres pour vous : les éclats dont vos objectifs ont besoin à votre meilleur prix (l'énergie d'un nœud de campagne que vous pouvez raider, ou le prix catalogue), les éclats dont aucun objectif n'a besoin au prix que paie le Rogue Trader ({{surplus}} Blackstone), et l'énergie au prix de la dernière recharge achetée par votre réglage d'énergie quotidienne. Les jours sont cette valeur en jours de votre énergie quotidienne."
     },
     "row": {
       "multiple": "{{multiple}}×",
@@ -856,7 +862,9 @@
       "unpriced_other": "{{count}} récompenses sans prix",
       "moreRewards": "+{{count}}",
       "valueForMoney": "rapport qualité-prix",
-      "hiddenRewards": "Aussi : {{rewards}}"
+      "hiddenRewards": "Aussi : {{rewards}}",
+      "days_one": "{{days}} jour d'énergie",
+      "days_other": "{{days}} jours d'énergie"
     },
     "showMore": "Afficher {{count}} de plus",
     "details": {
@@ -881,6 +889,16 @@
         "lhe_bundle_bonus": "Bonus du pack, avec 3 médailles à chaque combat",
         "battlePassPremium": "Piste premium",
         "battlePassExtraPremium": "Piste extra premium"
+      },
+      "valueForYou": "Valeur en Blackstone pour vous",
+      "days_one": "Vaut {{days}} jour de votre énergie quotidienne.",
+      "days_other": "Vaut {{days}} jours de votre énergie quotidienne.",
+      "eachSplit": "{{needed}} × {{price}} + {{rest}} × {{restPrice}}",
+      "forYou": {
+        "goal": "Vos objectifs en demandent {{needed}} · votre meilleur prix",
+        "surplus": "Aucun objectif n'en a besoin · taux du Rogue Trader",
+        "goalAndSurplus": "Vos objectifs en demandent {{needed}} · le reste au taux du Rogue Trader",
+        "energy": "Énergie à votre prix de recharge"
       }
     },
     "empty": {

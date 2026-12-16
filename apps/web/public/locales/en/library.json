@@ -839,12 +839,18 @@
         "value": "Blackstone value",
         "price": "Price"
       },
-      "clearFilters": "Clear filters"
+      "clearFilters": "Clear filters",
+      "prices": "Prices",
+      "priceModes": {
+        "list": "List",
+        "forYou": "For you"
+      }
     },
     "howToRead": {
       "summary": "How offers are valued",
       "rate": "Each reward is priced in Blackstone, then the total is turned into dollars at {{rate}} Blackstone per dollar, the rate of the $19.99 Blackstone pack. \"×\" is that worth over the offer's price.",
-      "prices": "Prices come from the game's own Blackstone shops where it sells the item, from a similar item where it doesn't, and from the average contents of a chest or roll. Rewards with no fair price (event points, mode tokens) are left out of the value."
+      "prices": "Prices come from the game's own Blackstone shops where it sells the item, from a similar item where it doesn't, and from the average contents of a chest or roll. Rewards with no fair price (event points, mode tokens) are left out of the value.",
+      "forYou": "Switch Prices to For you to value offers for you: shards your goals need at your cheapest price for them (energy on a campaign node you can raid, or the list price), shards no goal needs at what the Rogue Trader pays ({{surplus}} Blackstone), and energy at the price of the last refill your Daily energy setting buys. Days are that value in days of your daily energy."
     },
     "row": {
       "multiple": "{{multiple}}×",
@@ -854,7 +860,9 @@
       "unpriced_other": "{{count}} rewards unpriced",
       "moreRewards": "+{{count}}",
       "valueForMoney": "value for money",
-      "hiddenRewards": "Also: {{rewards}}"
+      "hiddenRewards": "Also: {{rewards}}",
+      "days_one": "{{days}} day of energy",
+      "days_other": "{{days}} days of energy"
     },
     "showMore": "Show {{count}} more",
     "details": {
@@ -879,6 +887,16 @@
         "lhe_bundle_bonus": "Bundle bonus, with 3 medals on every battle",
         "battlePassPremium": "Premium track",
         "battlePassExtraPremium": "Extra premium track"
+      },
+      "valueForYou": "Blackstone value for you",
+      "days_one": "Worth {{days}} day of your daily energy.",
+      "days_other": "Worth {{days}} days of your daily energy.",
+      "eachSplit": "{{needed}} × {{price}} + {{rest}} × {{restPrice}}",
+      "forYou": {
+        "goal": "Your goals need {{needed}} · your cheapest price",
+        "surplus": "No goal needs these · Rogue Trader rate",
+        "goalAndSurplus": "Your goals need {{needed}} · the rest at the Rogue Trader rate",
+        "energy": "Energy at your refill price"
       }
     },
     "empty": {

@@ -1131,6 +1131,13 @@ describe("computePlanInsights", () => {
       },
     })
 
+    it("lists the shards the goals need by unit, adding up to the total", () => {
+      const result = computePlanInsights(params(0, 0))
+      expect(result.itemNeeds.shards.get("hero1")).toBe(result.totals.shards)
+      expect(result.totals.shards).toBeGreaterThan(0)
+      expect([...result.itemNeeds.shards.keys()]).toEqual(["hero1"])
+    })
+
     it("spends the unit's shards on the higher-priority goal first", () => {
       const net = computePlanInsights(params(40, 0)).planNetByGoalId
       expect(net.get("a")).toMatchObject({ shards: 0 })

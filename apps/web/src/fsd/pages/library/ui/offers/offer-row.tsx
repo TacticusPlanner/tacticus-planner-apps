@@ -16,19 +16,23 @@ import type {
   LibraryOffer,
   LibraryOfferReward,
 } from "../../model/offers/library-offers"
+import type { ForYouOffer } from "../../model/offers/offer-for-you"
 
 /** Rewards drawn in a row before "+N"; one more than this shows whole, as "+1" saves no room. */
 const ROW_REWARDS = 3
 
 /**
  * One offer in the list: its name and category, its most valuable rewards as icons with amounts,
- * and its price, Blackstone value and value for money. Opens the offer's details.
+ * and its price, Blackstone value and value for money. With the player's own values (For you), the
+ * value and value for money are theirs, and the value also reads as days of their daily energy.
+ * Opens the offer's details.
  */
 export function OfferRow({
   offer,
   name,
   category,
   format,
+  forYou,
   onOpen,
 }: {
   offer: LibraryOffer
@@ -36,6 +40,7 @@ export function OfferRow({
   name: string
   category: string
   format: EventRewardFormat
+  forYou?: ForYouOffer
   onOpen: (button: HTMLElement) => void
 }) {
   const { t } = useTranslation("library")
@@ -45,7 +50,12 @@ export function OfferRow({
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   })
-  const multiple = offerMultiple(offer)
+  const valueBs = forYou?.valueBs ?? offer.valueBs
+  const multiple = offerMultiple({
+    valueBs,
+    priceUsdCents: offer.priceUsdCents,
+  })
+  const days = forYou?.days ?? null
   const rewards = rewardsByValue(offer.rewards)
   const shown =
     rewards.length === ROW_REWARDS + 1 ? rewards : rewards.slice(0, ROW_REWARDS)
@@ -91,7 +101,7 @@ export function OfferRow({
           ) : null}
         </span>
       </span>
-      <span className="grid shrink-0 grid-cols-3 items-baseline gap-3 text-right sm:w-72">
+      <span className="grid shrink-0 grid-cols-3 items-baseline gap-3 text-right sm:w-80">
         <span className="flex flex-col">
           <span className="sr-only">{t("offers.details.price")}</span>
           <span className="text-sm">
@@ -104,11 +114,11 @@ export function OfferRow({
           <span className="sr-only">{t("offers.details.value")}</span>
           <span className="flex items-center justify-end gap-1 text-sm">
             <EntityIcon alt="" size="icon" src={gemIcon()} />
-            {whole.format(offer.valueBs)}
+            {whole.format(valueBs)}
           </span>
           <span className="text-xs text-muted-foreground">
             {t("offers.row.worth", {
-              worth: usd.format(offerWorthUsd(offer)),
+              worth: usd.format(offerWorthUsd({ valueBs })),
             })}
           </span>
         </span>
@@ -122,6 +132,17 @@ export function OfferRow({
           <span className="text-xs text-muted-foreground">
             {t("offers.row.valueForMoney")}
           </span>
+          {days === null ? null : (
+            <span
+              className="text-xs text-muted-foreground sm:whitespace-nowrap"
+              data-testid="library-offer-days"
+            >
+              {t("offers.row.days", {
+                count: Math.round(days * 10) / 10,
+                days: ratio.format(days),
+              })}
+            </span>
+          )}
         </span>
       </span>
     </Pressable>
