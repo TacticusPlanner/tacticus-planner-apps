@@ -835,6 +835,18 @@
       "allCategories": "Todas las categorías",
       "event": "Evento",
       "allEvents": "Todos los eventos",
+      "unit": "Unidad",
+      "unitEmpty": "No se encontró ninguna unidad.",
+      "clearUnit": "Quitar unidad",
+      "reward": "Recompensa",
+      "allRewards": "Todas las recompensas",
+      "rewardKinds": {
+        "orbs": "Orbes",
+        "upgrades": "Mejoras",
+        "items": "Objetos",
+        "abilityBadges": "Insignias de habilidad",
+        "mowComponents": "Componentes de Máquinas de Guerra"
+      },
       "sort": "Ordenar",
       "sorts": {
         "multiple": "Relación calidad-precio",
@@ -913,7 +925,7 @@
     "tour": {
       "find": {
         "title": "Buscar una oferta",
-        "content": "Busca por nombre, evento o recompensa, elige un tipo de evento o una categoría, y ordena por relación calidad-precio, valor en Blackstone o precio."
+        "content": "Busca por nombre, evento o recompensa, elige un tipo de evento, una categoría, un tipo de recompensa o una unidad cuyos fragmentos quieres, y ordena por relación calidad-precio, valor en Blackstone o precio."
       },
       "event": {
         "title": "Abrir un evento",
@@ -1013,7 +1025,8 @@
         "battlePass": "Pase de batalla {{number}}",
         "quest": "Evento de misión {{number}}",
         "hre": "Hero Release Event {{number}}",
-        "legendaryEvent": "Pase de evento legendario {{number}}"
+        "legendaryEvent": "Pase de evento legendario {{number}}",
+        "withHero": "{{name}} ({{hero}})"
       },
       "offers_one": "{{count}} oferta",
       "offers_other": "{{count}} ofertas",

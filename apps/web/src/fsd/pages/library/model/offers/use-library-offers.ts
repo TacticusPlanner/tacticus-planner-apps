@@ -1,7 +1,13 @@
 import { useCallback, useMemo } from "react"
 import { useTranslation } from "react-i18next"
-import { campaignDescriptor, datamineAssetUrl } from "@workspace/game-catalog"
-import { campaignIdSchema } from "@workspace/game-domain"
+import {
+  campaignDescriptor,
+  characterIcon,
+  datamineAssetUrl,
+  mowIcon,
+} from "@workspace/game-catalog"
+import { campaignIdSchema, groupByFaction } from "@workspace/game-domain"
+import type { FactionGroup, FactionId, UnitId } from "@workspace/game-domain"
 
 import { dateTimeFormat, useCampaignDisplay } from "@/shared/lib"
 import { toById, useCatalogDataset } from "@/shared/local-data"
@@ -14,8 +20,10 @@ import {
   offerNameParts,
 } from "./library-offers"
 import type { LibraryOffer, OfferNameParts } from "./library-offers"
-import { offerEvent } from "./offer-events"
+import { featuredHero } from "./offer-event-dates"
+import { groupOffersByEvent, offerEvent, offerEventKey } from "./offer-events"
 import type { OfferEvent } from "./offer-events"
+import { offerRewardUnit } from "./offer-reward-kinds"
 
 /** The game's rank names in order: a faction upgrade's `Rank<N>` is the N-th (1 = Stone I). */
 const RANKS = [
@@ -62,12 +70,16 @@ export function useLibraryOffers() {
     "progression",
     "offerTitles",
     "events",
+    "mows",
   ])
   const campaignDisplay = useCampaignDisplay()
   const read = useCatalogDataset("offers")
   const characters = useCatalogDataset("characters", toById)
   const charactersById =
     characters.status === "ready" ? characters.data : undefined
+  const mows = useCatalogDataset("mows", toById)
+  const mowsById = mows.status === "ready" ? mows.data : undefined
+  const hres = useCatalogDataset("hre")
   const eventFormat = useEventRewardFormat()
   const offers = read.status === "ready" ? read.data : undefined
   // The game's drop-table icon for a reward type, as the API serves it on the rewards.
@@ -296,33 +308,113 @@ export function useLibraryOffers() {
     (offer: Pick<LibraryOffer, "id">) => names.get(offer.id) ?? offer.id,
     [names]
   )
+  // A character's or MoW's name in the player's language.
+  const unitName = useCallback(
+    (unit: string) =>
+      charactersById?.has(unit as UnitId)
+        ? t(`characters:${unit}` as never, {
+            defaultValue: charactersById.get(unit as UnitId)?.name ?? unit,
+          })
+        : t(`mows:${unit}` as never, {
+            defaultValue: mowsById?.get(unit as UnitId)?.name ?? unit,
+          }),
+    [charactersById, mowsById, t]
+  )
+  // The featured hero of each battle pass, Quest event, Hero Release Event and Legendary Event pass:
+  // the HRE's own hero (by its event number), else the hero whose shards the event's offers pay most.
+  const eventHeroes = useMemo(() => {
+    const hreHeroes = new Map(
+      (hres.status === "ready" ? hres.data : []).flatMap(
+        (event): [number, string][] => {
+          // The served HRE carries its event number (`trackingEventNumber`) past the typed fields.
+          const number: unknown = (event as { trackingEventNumber?: unknown })
+            .trackingEventNumber
+          return typeof number === "number" ? [[number, event.heroId]] : []
+        }
+      )
+    )
+    return new Map(
+      groupOffersByEvent(offers ?? []).flatMap((group): [string, string][] => {
+        const { event } = group
+        if (
+          event === null ||
+          !["battlePass", "quest", "hre", "legendaryEvent"].includes(event.kind)
+        )
+          return []
+        const hero =
+          (event.kind === "hre" ? hreHeroes.get(event.number) : undefined) ??
+          featuredHero(group)
+        return hero === undefined ? [] : [[group.key, hero]]
+      })
+    )
+  }, [offers, hres])
   const eventName = useCallback(
     (event: OfferEvent): string => {
-      switch (event.kind) {
-        case "season":
-          return t("library:offers.events.names.season", {
-            season: seasonName(event.season),
-            edition: event.edition,
+      const hero = eventHeroes.get(offerEventKey(event))
+      const name = baseEventName(event)
+      return hero === undefined
+        ? name
+        : t("library:offers.events.names.withHero", {
+            name,
+            hero: unitName(hero),
           })
-        case "advent":
-          return t("library:offers.events.names.advent", { year: event.year })
-        case "hse": {
-          // The Events calendar's name for the HSE where it has one (its ids are kebab-case).
-          const words = event.event.replace("rapidassault", "rapid_assault")
-          return t(
-            `events:definitions.hse-${words.replaceAll("_", "-")}` as never,
-            { defaultValue: capitalize(words.replaceAll("_", " ")) }
-          )
+      function baseEventName(event: OfferEvent): string {
+        switch (event.kind) {
+          case "season":
+            return t("library:offers.events.names.season", {
+              season: seasonName(event.season),
+              edition: event.edition,
+            })
+          case "advent":
+            return t("library:offers.events.names.advent", {
+              year: event.year,
+            })
+          case "hse": {
+            // The Events calendar's name for the HSE where it has one (its ids are kebab-case).
+            const words = event.event.replace("rapidassault", "rapid_assault")
+            return t(
+              `events:definitions.hse-${words.replaceAll("_", "-")}` as never,
+              { defaultValue: capitalize(words.replaceAll("_", " ")) }
+            )
+          }
+          case "campaignEvent":
+            return campaignName(event.groupId)
+          default:
+            return t(`library:offers.events.names.${event.kind}`, {
+              number: event.number,
+            })
         }
-        case "campaignEvent":
-          return campaignName(event.groupId)
-        default:
-          return t(`library:offers.events.names.${event.kind}`, {
-            number: event.number,
-          })
       }
     },
-    [t, seasonName, campaignName]
+    [t, seasonName, campaignName, eventHeroes, unitName]
+  )
+  // The characters and MoWs whose shards or unlock some offer pays, by faction, for the Unit filter.
+  const unitGroups = useMemo((): FactionGroup[] => {
+    const units = new Set(
+      (offers ?? []).flatMap((offer) =>
+        offer.rewards.flatMap((reward) => offerRewardUnit(reward.type) ?? [])
+      )
+    )
+    const members: { id: UnitId; name: string; faction: FactionId }[] = [
+      ...(charactersById?.values() ?? []),
+      ...(mowsById?.values() ?? []),
+    ]
+      .filter((record) => units.has(record.id))
+      .map((record) => ({
+        id: record.id,
+        name: unitName(record.id),
+        faction: record.faction,
+      }))
+    return groupByFaction(
+      members.toSorted((a, b) => a.name.localeCompare(b.name, i18n.language)),
+      (factionId) =>
+        t(`factions:${factionId}` as never, { defaultValue: factionId })
+    )
+  }, [offers, charactersById, mowsById, unitName, t, i18n.language])
+  const unitIcon = useCallback(
+    (unit: UnitId) =>
+      charactersById?.has(unit) ? characterIcon(unit) : mowIcon(unit),
+    [charactersById]
   )
   // Built once per dataset and language, so typing in the search does not relabel every reward.
   const searchTexts = useMemo(() => {
@@ -359,5 +451,7 @@ export function useLibraryOffers() {
     searchText,
     format,
     eventName,
+    unitGroups,
+    unitIcon,
   }
 }

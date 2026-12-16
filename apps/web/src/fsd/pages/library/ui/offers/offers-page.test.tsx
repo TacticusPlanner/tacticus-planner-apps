@@ -233,6 +233,48 @@ describe("Library Offers", () => {
     expect(rowIds()).toEqual(["realMoneyProduct_gems_004"])
   })
 
+  it("names an event with its featured hero", async () => {
+    await seedGameCatalog({
+      characters: [{ id: "orksWeirdboy", name: "Zapspitta", faction: "Orks" }],
+    })
+    await renderPage()
+    const sections = await screen.findAllByTestId(
+      "library-offers-group-section"
+    )
+    expect(
+      within(sections[1] as HTMLElement).getByRole("heading", { level: 3 })
+    ).toHaveTextContent("Quest event 91 (Zapspitta)")
+  })
+
+  it("keeps the offers paying a unit's shards", async () => {
+    const user = userEvent.setup()
+    await renderPage("/library/offers?unit=orksWeirdboy")
+    await screen.findAllByTestId("library-offers-list")
+    expect(rowIds()).toEqual(["realMoneyProduct_lhe_adventure_bundle_91"])
+
+    await user.click(screen.getByRole("button", { name: "Clear unit" }))
+    expect(rowIds()).toHaveLength(3)
+  })
+
+  it("keeps the offers paying a kind of reward", async () => {
+    const user = userEvent.setup()
+    const gems = offers[0] as (typeof offers)[number]
+    await renderPage("/library/offers", [
+      ...offers,
+      {
+        ...gems,
+        id: "realMoneyProduct_orbs_001",
+        rewards: [
+          reward("heroAscensionOrbsLegendaryImperial", 5, 120, "market"),
+        ],
+      },
+    ])
+    await screen.findAllByTestId("library-offers-list")
+    await user.click(screen.getByRole("combobox", { name: "Reward" }))
+    await user.click(await screen.findByRole("option", { name: "Orbs" }))
+    expect(rowIds()).toEqual(["realMoneyProduct_orbs_001"])
+  })
+
   it("searches reward types", async () => {
     await renderPage("/library/offers?q=weirdboy")
     await screen.findAllByTestId("library-offers-list")

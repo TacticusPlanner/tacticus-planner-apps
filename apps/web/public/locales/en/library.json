@@ -835,6 +835,18 @@
       "allCategories": "All categories",
       "event": "Event",
       "allEvents": "All events",
+      "unit": "Unit",
+      "unitEmpty": "No unit found.",
+      "clearUnit": "Clear unit",
+      "reward": "Reward",
+      "allRewards": "All rewards",
+      "rewardKinds": {
+        "orbs": "Orbs",
+        "upgrades": "Upgrades",
+        "items": "Items",
+        "abilityBadges": "Ability badges",
+        "mowComponents": "MoW components"
+      },
       "sort": "Sort",
       "sorts": {
         "multiple": "Value for money",
@@ -913,7 +925,7 @@
     "tour": {
       "find": {
         "title": "Find an offer",
-        "content": "Search by name, event or reward, pick a kind of event or a category, and sort by value for money, Blackstone value or price."
+        "content": "Search by name, event or reward, pick a kind of event, a category, a kind of reward or a unit whose shards you want, and sort by value for money, Blackstone value or price."
       },
       "event": {
         "title": "Open an event",
@@ -1013,7 +1025,8 @@
         "battlePass": "Battle pass {{number}}",
         "quest": "Quest event {{number}}",
         "hre": "Hero Release Event {{number}}",
-        "legendaryEvent": "Legendary Event pass {{number}}"
+        "legendaryEvent": "Legendary Event pass {{number}}",
+        "withHero": "{{name}} ({{hero}})"
       },
       "offers_one": "{{count}} offer",
       "offers_other": "{{count}} offers",

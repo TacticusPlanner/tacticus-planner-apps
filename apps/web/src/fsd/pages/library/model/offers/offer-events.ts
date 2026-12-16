@@ -90,7 +90,7 @@ export function offerEvent(
 }
 
 /** What groups offers of one event: the event without the offer's day. */
-function offerEventKey(event: OfferEvent): string {
+export function offerEventKey(event: OfferEvent): string {
   switch (event.kind) {
     case "season":
       return `season:${event.season}_${event.edition}`

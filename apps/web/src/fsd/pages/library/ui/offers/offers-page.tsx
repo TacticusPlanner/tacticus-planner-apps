@@ -64,6 +64,7 @@ import { useOfferEventDates } from "../../model/offers/use-offer-event-dates"
 import { useOffersForYou } from "../../model/offers/use-offers-for-you"
 import { useLibraryOffersTutorial } from "./library-offers.tutorial"
 import { OfferDetailsDialog } from "./offer-details-dialog"
+import { RewardSelect, UnitFilter } from "./offer-filters"
 import { OfferRow } from "./offer-row"
 
 /** The search writes the URL, so it waits for a pause in typing. */
@@ -97,6 +98,8 @@ export function OffersPage() {
     searchText,
     format,
     eventName,
+    unitGroups,
+    unitIcon,
   } = useLibraryOffers()
   const { query, update } = useUrlQuery(
     readLibraryOffersQuery,
@@ -154,6 +157,16 @@ export function OffersPage() {
               labelOf={categoryLabel}
               onChange={(category) => update({ category })}
               value={query.category}
+            />
+            <RewardSelect
+              onChange={(reward) => update({ reward })}
+              value={query.reward}
+            />
+            <UnitFilter
+              groups={unitGroups}
+              icon={unitIcon}
+              onChange={(unit) => update({ unit })}
+              value={query.unit}
             />
             {libraryOffersQueryNarrows(query) ? (
               <Button onClick={clear} variant="ghost">
@@ -272,9 +285,14 @@ function OfferResults({
   const selected = query.offer
     ? offers.find((offer) => offer.id === query.offer)
     : undefined
-  const listKey = [query.q, query.category, query.event, query.sort].join(
-    "\u0000"
-  )
+  const listKey = [
+    query.q,
+    query.category,
+    query.event,
+    query.unit,
+    query.reward,
+    query.sort,
+  ].join("\u0000")
   const rows: OfferRowsProps = {
     categoryLabel,
     forYou,
@@ -297,7 +315,10 @@ function OfferResults({
         <EmptyState
           actions={
             <Button onClick={clear} variant="outline">
-              {query.category === "" && query.event === ""
+              {query.category === "" &&
+              query.event === "" &&
+              query.unit === "" &&
+              query.reward === ""
                 ? t("offers.noMatch.clearSearch")
                 : t("offers.toolbar.clearFilters")}
             </Button>
