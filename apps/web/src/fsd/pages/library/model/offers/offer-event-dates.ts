@@ -69,7 +69,9 @@ export function offerEventDates(
 }
 
 /** The hero whose shards the group's offers pay most often (a pass's or a Quest bundle's hero). */
-function featuredHero(group: OfferEventGroup): string | undefined {
+export function featuredHero(
+  group: Pick<OfferEventGroup, "offers">
+): string | undefined {
   const counts = new Map<string, number>()
   for (const offer of group.offers) {
     for (const reward of offer.rewards) {

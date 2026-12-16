@@ -100,6 +100,17 @@ describe("offers query", () => {
     )
   })
 
+  it("reads a unit and a known reward kind only", () => {
+    expect(
+      readLibraryOffersQuery(
+        new URLSearchParams("unit=orksWeirdboy&reward=orbs")
+      )
+    ).toMatchObject({ unit: "orksWeirdboy", reward: "orbs" })
+    expect(
+      readLibraryOffersQuery(new URLSearchParams("reward=gold")).reward
+    ).toBe("")
+  })
+
   it("leaves defaults out of the URL", () => {
     const params = writeLibraryOffersQuery(new URLSearchParams(), {
       sort: "multiple",
@@ -121,6 +132,18 @@ describe("offers query", () => {
         category: "VIP",
       })
     ).toBe(true)
+    expect(
+      libraryOffersQueryNarrows({
+        ...DEFAULT_LIBRARY_OFFERS_QUERY,
+        unit: "orksWeirdboy",
+      })
+    ).toBe(true)
+    expect(
+      libraryOffersQueryNarrows({
+        ...DEFAULT_LIBRARY_OFFERS_QUERY,
+        reward: "upgrades",
+      })
+    ).toBe(true)
   })
 })
 
@@ -130,7 +153,7 @@ const searchText = (o: LibraryOffer) =>
 describe("filterLibraryOffers", () => {
   const offers = [
     offer("cheap", 499, 1300, "Blackstone"),
-    offer("rich", 999, 8525, "Battle Pass"),
+    offer("rich", 999, 8525, "Battle Pass", [reward("upgHpR017C", 3, 90)]),
     offer("free", 0, 50, "Bundles"),
     offer("mid", 1999, 5200, "Bundles", [
       reward("shards_orksWeirdboy", 102, 35),
@@ -160,6 +183,16 @@ describe("filterLibraryOffers", () => {
   it("searches the id and reward types, ignoring case", () => {
     expect(ids({ q: "WEIRDBOY" })).toEqual(["mid"])
     expect(ids({ q: " ric " })).toEqual(["rich"])
+  })
+
+  it("keeps offers paying a unit's shards", () => {
+    expect(ids({ unit: "orksWeirdboy" })).toEqual(["mid"])
+    expect(ids({ unit: "astraYarrick" })).toEqual([])
+  })
+
+  it("keeps offers paying a reward kind", () => {
+    expect(ids({ reward: "upgrades" })).toEqual(["rich"])
+    expect(ids({ reward: "orbs" })).toEqual([])
   })
 
   it("lists each category once, by name", () => {

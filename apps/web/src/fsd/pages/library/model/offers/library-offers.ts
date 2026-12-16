@@ -3,6 +3,12 @@ import type { OfferStorageModel } from "@workspace/game-catalog"
 import { firstDifference, readOneOf, writeUrlQuery } from "@/shared/lib"
 
 import { OFFER_EVENT_KINDS, offerEvent } from "./offer-events"
+import {
+  OFFER_REWARD_KINDS,
+  paysRewardKind,
+  paysUnit,
+} from "./offer-reward-kinds"
+import type { OfferRewardKind } from "./offer-reward-kinds"
 
 /** A served offer, as the Offers page reads it. */
 export type LibraryOffer = OfferStorageModel
@@ -31,13 +37,17 @@ type LibraryOfferEventFilter = (typeof LIBRARY_OFFER_EVENT_FILTERS)[number]
 export const LIBRARY_OFFER_PRICES = ["list", "forYou"] as const
 type LibraryOfferPrices = (typeof LIBRARY_OFFER_PRICES)[number]
 
-/** The Offers list's search, category, event kind, sort and open offer, carried in the URL. */
+/** The Offers list's search, filters, sort and open offer, carried in the URL. */
 export type LibraryOffersQuery = {
   q: string
   /** The category to keep; "" for every category. */
   category: string
   /** The kind of event to keep; "" for every offer. */
   event: LibraryOfferEventFilter | ""
+  /** The character or MoW whose shards or unlock the offer pays; "" for every offer. */
+  unit: string
+  /** The kind of reward the offer pays; "" for every offer. */
+  reward: OfferRewardKind | ""
   sort: LibraryOfferSort
   prices: LibraryOfferPrices
   /** The offer whose details are open; "" when none. */
@@ -48,6 +58,8 @@ export const DEFAULT_LIBRARY_OFFERS_QUERY: LibraryOffersQuery = {
   q: "",
   category: "",
   event: "",
+  unit: "",
+  reward: "",
   sort: "multiple",
   prices: "list",
   offer: "",
@@ -57,6 +69,8 @@ export const CLEARED_LIBRARY_OFFER_FILTERS: Partial<LibraryOffersQuery> = {
   q: "",
   category: "",
   event: "",
+  unit: "",
+  reward: "",
 }
 
 export function readLibraryOffersQuery(
@@ -68,6 +82,12 @@ export function readLibraryOffersQuery(
     event: readOneOf(
       params.get("event"),
       [...LIBRARY_OFFER_EVENT_FILTERS, ""] as const,
+      ""
+    ),
+    unit: params.get("unit") ?? "",
+    reward: readOneOf(
+      params.get("reward"),
+      [...OFFER_REWARD_KINDS, ""] as const,
       ""
     ),
     sort: readOneOf(params.get("sort"), LIBRARY_OFFER_SORTS, "multiple"),
@@ -82,7 +102,11 @@ export const writeLibraryOffersQuery = (
 ): URLSearchParams => writeUrlQuery(params, patch, DEFAULT_LIBRARY_OFFERS_QUERY)
 
 export const libraryOffersQueryNarrows = (query: LibraryOffersQuery) =>
-  query.q.trim() !== "" || query.category !== "" || query.event !== ""
+  query.q.trim() !== "" ||
+  query.category !== "" ||
+  query.event !== "" ||
+  query.unit !== "" ||
+  query.reward !== ""
 
 /** What the offer is worth in US dollars at {@link BLACKSTONE_PER_USD}. */
 export const offerWorthUsd = (offer: Pick<LibraryOffer, "valueBs">) =>
@@ -169,7 +193,9 @@ function compareKeys(a: number | null, b: number | null): number {
 
 /**
  * The offers the query keeps, in its sort order (ties by id), valued by `valueOf` (list values by
- * default). The search matches the offer's name, id, category, event and its rewards' types and labels.
+ * default). The search matches the offer's name, id, category, event and its rewards' types and labels;
+ * the unit filter keeps offers that pay the unit's shards or unlock it, the reward filter offers that
+ * pay a reward of its kind.
  */
 export function filterLibraryOffers(
   offers: readonly LibraryOffer[],
@@ -186,6 +212,8 @@ export function filterLibraryOffers(
         (query.category === "" || offer.category === query.category) &&
         (query.event === "" ||
           (offerEvent(offer)?.kind ?? "none") === query.event) &&
+        (query.unit === "" || paysUnit(offer.rewards, query.unit)) &&
+        (query.reward === "" || paysRewardKind(offer.rewards, query.reward)) &&
         (search === "" ||
           searchText(offer).toLocaleLowerCase(locale).includes(search))
     )

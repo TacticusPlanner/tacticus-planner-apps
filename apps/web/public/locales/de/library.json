@@ -835,6 +835,18 @@
       "allCategories": "Alle Kategorien",
       "event": "Event",
       "allEvents": "Alle Events",
+      "unit": "Einheit",
+      "unitEmpty": "Keine Einheit gefunden.",
+      "clearUnit": "Einheit entfernen",
+      "reward": "Belohnung",
+      "allRewards": "Alle Belohnungen",
+      "rewardKinds": {
+        "orbs": "Kugeln",
+        "upgrades": "Upgrades",
+        "items": "Gegenstände",
+        "abilityBadges": "Fähigkeitsabzeichen",
+        "mowComponents": "Kriegsmaschinen-Komponenten"
+      },
       "sort": "Sortieren",
       "sorts": {
         "multiple": "Preis-Leistung",
@@ -913,7 +925,7 @@
     "tour": {
       "find": {
         "title": "Angebot finden",
-        "content": "Suche nach Name, Event oder Belohnung, wähle eine Event-Art oder Kategorie und sortiere nach Preis-Leistung, Blackstone-Wert oder Preis."
+        "content": "Suche nach Name, Event oder Belohnung, wähle eine Event-Art, eine Kategorie, eine Belohnungsart oder eine Einheit, deren Splitter du willst, und sortiere nach Preis-Leistung, Blackstone-Wert oder Preis."
       },
       "event": {
         "title": "Event öffnen",
@@ -1013,7 +1025,8 @@
         "battlePass": "Battle Pass {{number}}",
         "quest": "Quest-Event {{number}}",
         "hre": "Hero Release Event {{number}}",
-        "legendaryEvent": "Pass für Legendäres Event {{number}}"
+        "legendaryEvent": "Pass für Legendäres Event {{number}}",
+        "withHero": "{{name}} ({{hero}})"
       },
       "offers_one": "{{count}} Angebot",
       "offers_other": "{{count}} Angebote",

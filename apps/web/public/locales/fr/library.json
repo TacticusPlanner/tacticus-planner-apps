@@ -837,6 +837,18 @@
       "allCategories": "Toutes les catégories",
       "event": "Événement",
       "allEvents": "Tous les événements",
+      "unit": "Unité",
+      "unitEmpty": "Aucune unité trouvée.",
+      "clearUnit": "Retirer l'unité",
+      "reward": "Récompense",
+      "allRewards": "Toutes les récompenses",
+      "rewardKinds": {
+        "orbs": "Orbes",
+        "upgrades": "Améliorations",
+        "items": "Objets",
+        "abilityBadges": "Insignes de capacité",
+        "mowComponents": "Composants de machines de guerre"
+      },
       "sort": "Trier",
       "sorts": {
         "multiple": "Rapport qualité-prix",
@@ -915,7 +927,7 @@
     "tour": {
       "find": {
         "title": "Trouver une offre",
-        "content": "Cherchez par nom, événement ou récompense, choisissez un type d'événement ou une catégorie, et triez par rapport qualité-prix, valeur en Blackstone ou prix."
+        "content": "Cherchez par nom, événement ou récompense, choisissez un type d'événement, une catégorie, un type de récompense ou une unité dont vous voulez les éclats, et triez par rapport qualité-prix, valeur en Blackstone ou prix."
       },
       "event": {
         "title": "Ouvrir un événement",
@@ -1015,7 +1027,8 @@
         "battlePass": "Passe de combat {{number}}",
         "quest": "Événement de quête {{number}}",
         "hre": "Hero Release Event {{number}}",
-        "legendaryEvent": "Passe d'événement légendaire {{number}}"
+        "legendaryEvent": "Passe d'événement légendaire {{number}}",
+        "withHero": "{{name}} ({{hero}})"
       },
       "offers_one": "{{count}} offre",
       "offers_other": "{{count}} offres",
