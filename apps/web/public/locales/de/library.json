@@ -37,7 +37,7 @@
     },
     "offers": {
       "label": "Angebote",
-      "description": "Jedes kostenpflichtige Angebot, bewertet in Blackstone und Dollar."
+      "description": "Jedes Angebot, ob bezahlt, mit Blackstone oder Event-Währung gekauft oder gratis, bewertet in Blackstone und Dollar."
     }
   },
   "loading": "Bibliotheksdaten werden geladen…",
@@ -862,7 +862,7 @@
     },
     "howToRead": {
       "summary": "So werden Angebote bewertet",
-      "rate": "Jede Belohnung wird in Blackstone bewertet, dann wird die Summe zu {{rate}} Blackstone pro Dollar umgerechnet, dem Kurs des Blackstone-Pakets für 19,99 $. „ד ist dieser Wert geteilt durch den Preis des Angebots.",
+      "rate": "Jede Belohnung wird in Blackstone bewertet, dann wird die Summe zu {{rate}} Blackstone pro Dollar umgerechnet, dem Kurs des Blackstone-Pakets für 19,99 $. „ד ist dieser Wert geteilt durch den Preis des Angebots. Ein Angebot, das mit Blackstone oder Event-Währung gekauft wird, wird mit seinen Kosten in Blackstone verglichen; ein Abo zählt die Lieferung jedes Tages.",
       "prices": "Die Preise stammen aus den Blackstone-Shops des Spiels, wo es den Gegenstand verkauft, sonst von einem ähnlichen Gegenstand und vom durchschnittlichen Inhalt einer Truhe oder Ziehung. Belohnungen ohne fairen Preis (Eventpunkte, Modus-Marken) zählen nicht zum Wert.",
       "forYou": "Stell Preise auf „Für dich“, um Angebote für dich zu bewerten: Splitter, die deine Ziele brauchen, zu deinem günstigsten Preis (Energie auf einem Kampagnenknoten, den du abräumen kannst, oder der Listenpreis), Splitter, die kein Ziel braucht, zu dem, was der Rogue Trader zahlt ({{surplus}} Blackstone), und Energie zum Preis der letzten Auffüllung, die deine Einstellung für tägliche Energie kauft. Tage sind dieser Wert in Tagen deiner täglichen Energie."
     },
@@ -876,7 +876,8 @@
       "valueForMoney": "Preis-Leistung",
       "hiddenRewards": "Außerdem: {{rewards}}",
       "days_one": "{{days}} Tag Energie",
-      "days_other": "{{days}} Tage Energie"
+      "days_other": "{{days}} Tage Energie",
+      "costBs": "Wert"
     },
     "showMore": "{{count}} weitere anzeigen",
     "details": {
@@ -900,7 +901,10 @@
       "via": {
         "lhe_bundle_bonus": "Bundle-Bonus, mit 3 Medaillen in jedem Kampf",
         "battlePassPremium": "Premium-Stufe",
-        "battlePassExtraPremium": "Extra-Premium-Stufe"
+        "battlePassExtraPremium": "Extra-Premium-Stufe",
+        "battlePassFree": "Gratis-Pfad",
+        "subscription_one": "{{perDay}} pro Tag für {{count}} Tag",
+        "subscription_other": "{{perDay}} pro Tag für {{count}} Tage"
       },
       "valueForYou": "Blackstone-Wert für dich",
       "days_one": "Wert von {{days}} Tag deiner täglichen Energie.",
@@ -962,13 +966,23 @@
       "welcomeBack": "Willkommen zurück",
       "blackstoneSubscription": "Blackstone-Abo",
       "balanceTriggeredOffers": "Guthabenabhängige Angebote",
-      "factionBoosters": "Fraktions-Booster"
+      "factionBoosters": "Fraktions-Booster",
+      "blackstoneWeek": "Blackstone-Woche",
+      "freeGifts": "Gratisgeschenke",
+      "blackstoneShop": "Blackstone-Shop",
+      "blackstoneChests": "Blackstone-Truhen",
+      "hreCrates": "HRE-Kisten",
+      "leChests": "Legendäres-Event-Truhen",
+      "loyaltyShop": "Treue-Shop",
+      "seasonalEventChests": "Saison-Event-Truhen",
+      "currencyShop": "Währungs-Shop"
     },
     "names": {
       "battlePass": {
         "premium": "Battle Pass {{number}}",
         "extraPremium": "Battle Pass {{number}} Extra-Premium",
-        "extraPremiumUpgrade": "Battle Pass {{number}} Extra-Premium-Upgrade"
+        "extraPremiumUpgrade": "Battle Pass {{number}} Extra-Premium-Upgrade",
+        "free": "Battle Pass {{number}} Gratis-Pfad"
       },
       "questBundle": "Quest-Paket {{number}}",
       "eventNumber": "Event {{number}}",
@@ -987,7 +1001,8 @@
       },
       "calendar": {
         "advent": "Adventskalender, Tag {{day}}",
-        "seasonal": "Kalender {{season}}, Tag {{day}}"
+        "seasonal": "Kalender {{season}}, Tag {{day}}",
+        "blackstoneWeek": "Blackstone-Woche, Tag {{day}}"
       },
       "season": {
         "holidays": "Feiertage"
@@ -1005,6 +1020,20 @@
           "small": "klein",
           "large": "groß"
         }
+      },
+      "progressChest": "Truhe {{number}}",
+      "progressCrate": "Kiste {{number}}",
+      "shopChest": {
+        "wood": "Gewöhnliche Kiste",
+        "bronze": "Edle Kiste",
+        "silver": "Gesegnete Kiste",
+        "gold": "Uralte Kiste",
+        "diamond": "Artificer-Kiste",
+        "mythic": "Mythische Kiste"
+      },
+      "refill": {
+        "gold": "Goldpaket {{pack}}, Kauf {{step}}",
+        "energy": "Energie-Nachfüllung {{step}}"
       }
     },
     "events": {
@@ -1012,6 +1041,7 @@
       "kinds": {
         "season": "Saison-Event",
         "advent": "Adventskalender",
+        "blackstoneWeek": "Blackstone-Woche",
         "battlePass": "Battle Pass",
         "quest": "Quest-Event",
         "hre": "Hero Release Event",
@@ -1022,10 +1052,11 @@
       "names": {
         "season": "{{season}} {{edition}}",
         "advent": "Adventskalender {{year}}",
+        "blackstoneWeek": "Blackstone-Woche",
         "battlePass": "Battle Pass {{number}}",
         "quest": "Quest-Event {{number}}",
         "hre": "Hero Release Event {{number}}",
-        "legendaryEvent": "Pass für Legendäres Event {{number}}",
+        "legendaryEvent": "Legendäres Event {{number}}",
         "withHero": "{{name}} ({{hero}})"
       },
       "offers_one": "{{count}} Angebot",
@@ -1038,10 +1069,11 @@
       "headings": {
         "season": "Saison-Events",
         "advent": "Adventskalender",
+        "blackstoneWeek": "Blackstone-Woche",
         "battlePass": "Battle Passes",
         "hre": "Hero Release Events",
         "quest": "Quest-Events",
-        "legendaryEvent": "Pässe für Legendäre Events",
+        "legendaryEvent": "Legendäre Events",
         "campaignEvent": "Kampagnen-Events",
         "hse": "Startbildschirm-Events",
         "none": "Keinem Event zugeordnet"

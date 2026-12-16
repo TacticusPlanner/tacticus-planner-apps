@@ -68,6 +68,26 @@ describe("offerEvent", () => {
       "product_campaign_eventCampaign3_pass",
       { kind: "campaignEvent", groupId: "eventCampaign3" },
     ],
+    [
+      "product_calendar_blackstone_week_day_3_M2_CU",
+      { kind: "blackstoneWeek", day: 3 },
+    ],
+    [
+      "product_se_progress_chest_june_2026_week2_12",
+      { kind: "season", season: "june", edition: "2026", day: null },
+    ],
+    [
+      "product_se_progress_chest_november_2026_3",
+      { kind: "season", season: "november", edition: "2026", day: null },
+    ],
+    [
+      "product_loyalty_currency_crescendo_01",
+      { kind: "season", season: "crescendo", edition: "01", day: null },
+    ],
+    [
+      "product_leg_event_16_progress_chest_01",
+      { kind: "legendaryEvent", number: 16 },
+    ],
   ])("reads %s", (id, expected) => {
     expect(offerEvent(offer(id))).toEqual(expected)
   })

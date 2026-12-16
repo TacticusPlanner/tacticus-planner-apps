@@ -553,8 +553,8 @@ function EventGroupSummary({
     ...group.offers.map(
       (offer) =>
         offerMultiple({
+          ...offer,
           valueBs: forYou?.get(offer.id)?.valueBs ?? offer.valueBs,
-          priceUsdCents: offer.priceUsdCents,
         }) ?? 0
     )
   )

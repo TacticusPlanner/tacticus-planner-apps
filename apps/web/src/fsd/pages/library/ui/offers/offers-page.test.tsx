@@ -303,6 +303,75 @@ describe("Library Offers", () => {
     expect(lines[2]).toHaveTextContent("Unpriced")
   })
 
+  it("prices a Blackstone shop product by its cost, and a free track as free", async () => {
+    await renderPage("/library/offers", [
+      {
+        id: "product_chest_mythic",
+        category: "Blackstone Chests",
+        priceUsdCents: 0,
+        eventKind: null,
+        eventNumber: null,
+        eventWeek: null,
+        rewards: [reward("chest_shop_mythic", 1, 7298, "chest")],
+        valueBs: 7298,
+        cost: { type: "gems", amount: 4999, bs: 4999 },
+      },
+      {
+        id: "product_bp_44_free",
+        category: "Battle Pass",
+        priceUsdCents: 0,
+        eventKind: "battlePass",
+        eventNumber: 44,
+        eventWeek: null,
+        rewards: [reward("gems", 300, 1, "market", "battlePassFree")],
+        valueBs: 300,
+        cost: { type: "free", amount: 0, bs: 0 },
+      },
+    ])
+    const rows = await screen.findAllByTestId("library-offer-row")
+    const chest = rows.find(
+      (row) => row.dataset.offerId === "product_chest_mythic"
+    )
+    const track = rows.find(
+      (row) => row.dataset.offerId === "product_bp_44_free"
+    )
+    expect(chest).toHaveTextContent("Mythic Crate")
+    expect(
+      within(chest as HTMLElement).getByTestId("library-offer-cost")
+    ).toHaveTextContent("4,999")
+    expect(chest).toHaveTextContent("1.5×")
+    expect(track).toHaveTextContent("Battle pass 44 free track")
+    expect(track).toHaveTextContent("Free")
+  })
+
+  it("explains a subscription's daily delivery", async () => {
+    const user = userEvent.setup()
+    await renderPage("/library/offers", [
+      {
+        id: "realMoneyProduct_gemsDailyIncome_001",
+        category: "Blackstone Subscription",
+        priceUsdCents: 299,
+        eventKind: null,
+        eventNumber: null,
+        eventWeek: null,
+        rewards: [
+          reward("gems", 200, 1, "market"),
+          {
+            ...reward("gems", 1800, 1, "market", "subscription_gems001"),
+            days: 30,
+          },
+        ],
+        valueBs: 2000,
+        cost: null,
+      },
+    ])
+    await user.click(await screen.findByTestId("library-offer-row"))
+    const details = await screen.findByRole("dialog")
+    const lines = within(details).getAllByTestId("library-offer-reward")
+    expect(lines[0]).toHaveTextContent("1,800")
+    expect(lines[0]).toHaveTextContent("60 a day for 30 days")
+  })
+
   it("offers For you prices only when signed in", async () => {
     await renderPage("/library/offers?prices=forYou")
     await screen.findAllByTestId("library-offers-list")

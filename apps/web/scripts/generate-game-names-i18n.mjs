@@ -585,8 +585,8 @@ tables.gameUi = Object.fromEntries(
 
 // ---- offer titles -------------------------------------------------------------------------------------
 
-// The game names a paid offer only through its shop view: the product's offers (`shop/offers.json`,
-// `realMoneyProductId`) each have views (`shop/productViewConfigs.json`, by offer id) whose layout
+// The game names an offer only through its shop view: the product's offers (`shop/offers.json`,
+// `realMoneyProductId` or `productId`) each have views (`shop/productViewConfigs.json`, by offer id) whose layout
 // (`shop/productViewLayoutConfigs.json`) gives a `HeaderTerm` — a `[term:<language key>]`, or a
 // `{parameter}` the view's `Parameters` ("name=value") set to one. A few products name their term
 // directly (`locaKey`). The title's own `{parameter}` and `{[PARAMETER]}` slots are filled from the
@@ -600,12 +600,15 @@ const shopOffers = config("shop/offers.json")
 const productViews = config("shop/productViewConfigs.json")
 const productLayouts = config("shop/productViewLayoutConfigs.json")
 
+// A shop offer sells a real-money product (`realMoneyProductId`) or a `shop/products.json` product
+// (`productId`: Blackstone Week, loyalty currency, calendar free days), which Library › Offers lists too.
 const offersByProduct = new Map()
 for (const offer of shopOffers) {
-  if (!offer.realMoneyProductId) continue
-  const list = offersByProduct.get(offer.realMoneyProductId) ?? []
+  const productId = offer.realMoneyProductId || offer.productId
+  if (!productId) continue
+  const list = offersByProduct.get(productId) ?? []
   list.push(offer)
-  offersByProduct.set(offer.realMoneyProductId, list)
+  offersByProduct.set(productId, list)
 }
 
 /** A view's `Parameters` ("name=value", "[NAME]=value") as a map, brackets dropped from the names. */
@@ -646,7 +649,7 @@ const parameterText = (locale, value) => {
 /** The product's title term and its parameters, from its direct key or its first titled view. */
 function offerTitleSource(productId) {
   const product = realMoneyProducts[productId]
-  if (product.locaKey && product.locaKey in languages.en) {
+  if (product?.locaKey && product.locaKey in languages.en) {
     return { key: product.locaKey, parameters: new Map() }
   }
   const views = (offersByProduct.get(productId) ?? []).flatMap((offer) =>
@@ -665,7 +668,9 @@ function offerTitleSource(productId) {
   return undefined
 }
 
-const offerTitleSources = Object.keys(realMoneyProducts)
+const offerTitleSources = [
+  ...new Set([...Object.keys(realMoneyProducts), ...offersByProduct.keys()]),
+]
   .sort()
   .map((id) => [id, offerTitleSource(id)])
   .filter(([, source]) => source)

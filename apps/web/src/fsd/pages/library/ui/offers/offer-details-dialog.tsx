@@ -34,12 +34,14 @@ import type {
   ForYouOffer,
   ForYouReward,
 } from "../../model/offers/offer-for-you"
+import { OfferPrice } from "./offer-price"
 
 /** The bonus rewards an expanded reward can come from, each with its own line of copy. */
 const VIA_KEYS = [
   "lhe_bundle_bonus",
   "battlePassPremium",
   "battlePassExtraPremium",
+  "battlePassFree",
 ] as const
 
 type DetailsProps = {
@@ -91,10 +93,7 @@ function DetailsContent({
   })
   const oneDecimal = useNumberFormat({ maximumFractionDigits: 1 })
   const valueBs = forYou?.valueBs ?? offer.valueBs
-  const multiple = offerMultiple({
-    valueBs,
-    priceUsdCents: offer.priceUsdCents,
-  })
+  const multiple = offerMultiple({ ...offer, valueBs })
   const days = forYou?.days ?? null
   return (
     <>
@@ -112,11 +111,7 @@ function DetailsContent({
           <StatTile
             valueClassName="text-lg"
             label={t("offers.details.price")}
-            value={
-              offer.priceUsdCents > 0
-                ? usd.format(offer.priceUsdCents / 100)
-                : t("offers.row.free")
-            }
+            value={<OfferPrice format={format} offer={offer} withBs />}
           />
           <StatTile
             valueClassName="text-lg"
@@ -215,7 +210,17 @@ function RewardLine({
       : `${format.number(reward.min)}–${format.number(reward.max)}`
   const total = mine ? mine.valueBs : rewardValueBs(reward)
   const viaKey = VIA_KEYS.find((key) => key === reward.via)
-  const via = viaKey ? t(`offers.details.via.${viaKey}`) : undefined
+  // A subscription's daily delivery: the amount is the total over its days.
+  const days = reward.days ?? null
+  const via =
+    days === null
+      ? viaKey
+        ? t(`offers.details.via.${viaKey}`)
+        : undefined
+      : t("offers.details.via.subscription", {
+          count: days,
+          perDay: format.number(rewardAmount(reward) / days),
+        })
   const needed = format.number(mine?.needed ?? 0)
   const forYouBases = {
     goal: () => t("offers.details.forYou.goal", { needed }),

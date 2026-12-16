@@ -3924,6 +3924,22 @@ export interface components {
       leaderboard: components["schemas"]["GameCatalogHreLeaderboard"]
       chestShop: components["schemas"]["IReadOnlyListOfGameCatalogHreChest"]
       ohSoCloseOffer: components["schemas"]["GameCatalogOhSoCloseOffer"]
+      /** Format: int32 */
+      trackingEventNumber: null | number
+      chains: components["schemas"]["IReadOnlyListOfGameCatalogHreChain"]
+      battlePass: components["schemas"]["GameCatalogHreBattlePass"]
+    }
+    GameCatalogHreBattlePass: {
+      dailyCurrency: components["schemas"]["IReadOnlyListOfInt32"]
+      /** Format: int32 */
+      weeklyPremiumCurrency: number
+    }
+    GameCatalogHreChain: {
+      id: string
+      group: string
+      category: string
+      premium: boolean
+      missions: components["schemas"]["IReadOnlyListOfGameCatalogHreMission"]
     }
     GameCatalogHreChest: {
       chestId: string
@@ -3933,6 +3949,7 @@ export interface components {
       minShards: number
       /** Format: int32 */
       maxShards: number
+      rewards: components["schemas"]["IReadOnlyListOfString"]
     }
     GameCatalogHreDailyReward: {
       /** Format: int32 */
@@ -4401,6 +4418,14 @@ export interface components {
       rewards: components["schemas"]["IReadOnlyListOfGameCatalogOfferReward"]
       /** Format: double */
       valueBs: number
+      cost?: null | components["schemas"]["GameCatalogOfferCost"]
+    }
+    GameCatalogOfferCost: {
+      type: string
+      /** Format: int32 */
+      amount: number
+      /** Format: double */
+      bs: null | number
     }
     GameCatalogOfferReward: {
       type: string
@@ -4413,6 +4438,8 @@ export interface components {
       basis: string
       via: null | string
       icon: null | string
+      /** Format: int32 */
+      days?: null | number
     }
     GameCatalogOhSoCloseOffer: {
       unlock: components["schemas"]["GameCatalogOhSoCloseOfferPrice"]
@@ -5673,6 +5700,7 @@ export interface components {
     IReadOnlyListOfGameCatalogHeroProgressionRule: components["schemas"]["GameCatalogHeroProgressionRule"][]
     IReadOnlyListOfGameCatalogHordeModeCharacter: components["schemas"]["GameCatalogHordeModeCharacter"][]
     IReadOnlyListOfGameCatalogHordeModeTier: components["schemas"]["GameCatalogHordeModeTier"][]
+    IReadOnlyListOfGameCatalogHreChain: components["schemas"]["GameCatalogHreChain"][]
     IReadOnlyListOfGameCatalogHreChest: components["schemas"]["GameCatalogHreChest"][]
     IReadOnlyListOfGameCatalogHreDailyReward: components["schemas"]["GameCatalogHreDailyReward"][]
     IReadOnlyListOfGameCatalogHreMilestone: components["schemas"]["GameCatalogHreMilestone"][]

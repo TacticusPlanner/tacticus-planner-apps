@@ -112,12 +112,32 @@ export const libraryOffersQueryNarrows = (query: LibraryOffersQuery) =>
 export const offerWorthUsd = (offer: Pick<LibraryOffer, "valueBs">) =>
   offer.valueBs / BLACKSTONE_PER_USD
 
-/** Worth over price (2 = worth twice what it costs); null for a free offer. */
+/** What an offer costs, as the page compares offers: real money, or a shop product's currency. */
+type OfferPrice = Pick<LibraryOffer, "priceUsdCents" | "cost">
+
+/** True when the offer costs nothing: a free gift or a battle pass's free track. */
+export const isFreeOffer = (offer: OfferPrice) =>
+  offer.priceUsdCents <= 0 && (offer.cost == null || offer.cost.amount === 0)
+
+/**
+ * The offer's price in US dollars: its real-money price, or what a shop product's cost is worth in
+ * Blackstone at {@link BLACKSTONE_PER_USD}. 0 for a free offer or a currency with no Blackstone price.
+ */
+export function offerPriceUsd(offer: OfferPrice): number {
+  if (offer.priceUsdCents > 0) return offer.priceUsdCents / 100
+  return (offer.cost?.bs ?? 0) / BLACKSTONE_PER_USD
+}
+
+/**
+ * Worth over price (2 = worth twice what it costs): for a shop product, its value over its cost in
+ * Blackstone. Null for a free offer or a cost with no Blackstone price.
+ */
 export function offerMultiple(
-  offer: Pick<LibraryOffer, "valueBs" | "priceUsdCents">
+  offer: Pick<LibraryOffer, "valueBs"> & OfferPrice
 ): number | null {
-  if (offer.priceUsdCents <= 0) return null
-  return offerWorthUsd(offer) / (offer.priceUsdCents / 100)
+  const price = offerPriceUsd(offer)
+  if (price <= 0) return null
+  return offerWorthUsd(offer) / price
 }
 
 /** True when the reward has no Blackstone price, so the offer's value leaves it out. */
@@ -175,13 +195,9 @@ function sortKey(
   sort: LibraryOfferSort,
   valueOf: OfferValueOf
 ): (offer: LibraryOffer) => number | null {
-  if (sort === "price") return (offer) => offer.priceUsdCents
+  if (sort === "price") return offerPriceUsd
   if (sort === "value") return valueOf
-  return (offer) =>
-    offerMultiple({
-      valueBs: valueOf(offer),
-      priceUsdCents: offer.priceUsdCents,
-    })
+  return (offer) => offerMultiple({ ...offer, valueBs: valueOf(offer) })
 }
 
 /** Highest first; an offer with no key (a free offer's multiple) last. */
@@ -269,8 +285,20 @@ export type OfferNameParts =
   | {
       kind: "battlePass"
       number: number
-      track: "premium" | "extraPremium" | "extraPremiumUpgrade"
+      track: "premium" | "extraPremium" | "extraPremiumUpgrade" | "free"
     }
+  /** An event's progress chest bought with its currency (a Legendary, seasonal or HRE event's). */
+  | {
+      kind: "progressChest"
+      number: number
+      week: number | null
+      /** The game calls the HRE's chests crates. */
+      crate: boolean
+    }
+  /** A Blackstone shop chest, by its tier (`wood` … `mythic`). */
+  | { kind: "shopChest"; tier: ShopChestTier }
+  /** A step of a Blackstone gold or energy refill ladder. */
+  | { kind: "refill"; resource: "gold" | "energy"; pack: number; step: number }
   | { kind: "questBundle"; number: number }
   | {
       kind: "hre"
@@ -281,7 +309,7 @@ export type OfferNameParts =
   | { kind: "hreDaily"; variant: HreDailyVariant }
   | {
       kind: "calendar"
-      /** "advent", a month (`june`) or another season (`holidays`). */
+      /** "advent", "blackstoneWeek", a month (`june`) or another season (`holidays`). */
       season: string
       day: number
       /** The id's code for the offer within the day (`M1 L`); "" when none. */
@@ -304,12 +332,36 @@ export type OfferNameParts =
 export type OfferCampaignKind =
   "heroUnlock" | "pass" | "armaments" | "shards" | "upgrades"
 
-const BATTLE_PASS_ID = /^bp_(\d+)(_ep(_upgrade)?)?$/
+const BATTLE_PASS_ID = /^bp_(\d+)(_ep|_ep_upgrade|_free)?$/
+/** A battle pass offer's track, by the id's suffix (none for the premium pass). */
+const BATTLE_PASS_TRACKS: Readonly<
+  Record<string, Extract<OfferNameParts, { kind: "battlePass" }>["track"]>
+> = {
+  _ep: "extraPremium",
+  _ep_upgrade: "extraPremiumUpgrade",
+  _free: "free",
+}
+/** Progress chests: `leg_event_16_progress_chest_01`, `se_progress_chest_june_2026_week1_3`, … */
+const PROGRESS_CHEST_ID =
+  /^(?:leg_event_\d+_progress_chest|seasonal_event_[a-z_]+_\d+_progress_chest|crescendo_event_[a-z]_progress_chest|se_progress_chest_[a-z_]+_\d+(?:_week(\d+))?|(hre)_progress_chest_\d+)_(\d+)$/
+const SHOP_CHEST_TIERS = [
+  "wood",
+  "bronze",
+  "silver",
+  "gold",
+  "diamond",
+  "mythic",
+] as const
+type ShopChestTier = (typeof SHOP_CHEST_TIERS)[number]
+const SHOP_CHEST_ID = /^chest_([a-z]+)$/
+const GOLD_REFILL_ID = /^gold_(\d+)_step(\d+)(?:_v\d+)?$/
+const ENERGY_REFILL_ID = /^stamina_(\d+)(?:_\d+)?$/
 const QUEST_BUNDLE_ID = /^lhe_adventure_bundle_(\d+)$/
 const HRE_ID =
   /^hre(Bundle|EcBonus|EventWeeklyPass)(?:_w(\d+))?(?:_(\d+))?(?:_standard)?$/
 const HRE_DAILY_ID = /^hreDaily_([A-Za-z]+)$/
 const ADVENT_ID = /^calendar_advent_\d+_day_(\d+)(?:_(.+))?$/
+const BLACKSTONE_WEEK_ID = /^calendar_blackstone_week_day_(\d+)(?:_(.+))?$/
 const SEASONAL_CALENDAR_ID =
   /^calendar_seasonal_event_([a-z]+)_\d+_day_(\d+)(?:_(.+))?$/
 const POWER_LEVEL_ID = /^power_level_(\d+)_(.+)$/
@@ -381,6 +433,42 @@ const HRE_OFFERS = {
 const optionalNumber = (text: string | undefined) =>
   text === undefined ? null : Number(text)
 
+/** A shop product's name parts (progress chest, shop chest, refill step), or undefined for another id. */
+function shopNameParts(core: string): OfferNameParts | undefined {
+  const chest = PROGRESS_CHEST_ID.exec(core)
+  if (chest) {
+    return {
+      kind: "progressChest",
+      number: Number(chest[3]),
+      week: optionalNumber(chest[1]),
+      crate: chest[2] !== undefined,
+    }
+  }
+  const shopChest = SHOP_CHEST_TIERS.find(
+    (tier) => tier === SHOP_CHEST_ID.exec(core)?.[1]
+  )
+  if (shopChest) return { kind: "shopChest", tier: shopChest }
+  const gold = GOLD_REFILL_ID.exec(core)
+  if (gold) {
+    return {
+      kind: "refill",
+      resource: "gold",
+      pack: Number(gold[1]),
+      step: Number(gold[2]),
+    }
+  }
+  const energy = ENERGY_REFILL_ID.exec(core)
+  if (energy) {
+    return {
+      kind: "refill",
+      resource: "energy",
+      pack: 1,
+      step: Number(energy[1]) + 1,
+    }
+  }
+  return undefined
+}
+
 /** The id without its prefix and spend tier. */
 function offerIdCore(id: string): string {
   const parts = id.replace(/^(?:realMoneyProduct|product)_/, "").split("_")
@@ -396,13 +484,11 @@ export function offerNameParts(
   const core = offerIdCore(id)
   const pass = BATTLE_PASS_ID.exec(core)
   if (pass) {
-    const track = pass[3]
-      ? "extraPremiumUpgrade"
-      : pass[2]
-        ? "extraPremium"
-        : "premium"
+    const track = BATTLE_PASS_TRACKS[pass[2] ?? ""] ?? "premium"
     return { kind: "battlePass", number: Number(pass[1]), track }
   }
+  const shop = shopNameParts(core)
+  if (shop) return shop
   const quest = QUEST_BUNDLE_ID.exec(core)
   if (quest) return { kind: "questBundle", number: Number(quest[1]) }
   const hre = HRE_ID.exec(core)
@@ -418,13 +504,13 @@ export function offerNameParts(
   const daily = HRE_DAILY_ID.exec(core)
   const variant = HRE_DAILY_VARIANTS.find((known) => known === daily?.[1])
   if (variant) return { kind: "hreDaily", variant }
-  const advent = ADVENT_ID.exec(core)
-  if (advent) {
+  const calendar = ADVENT_ID.exec(core) ?? BLACKSTONE_WEEK_ID.exec(core)
+  if (calendar) {
     return {
       kind: "calendar",
-      season: "advent",
-      day: Number(advent[1]),
-      variant: (advent[2] ?? "").replaceAll("_", " "),
+      season: core.startsWith("calendar_advent") ? "advent" : "blackstoneWeek",
+      day: Number(calendar[1]),
+      variant: (calendar[2] ?? "").replaceAll("_", " "),
     }
   }
   const seasonal = SEASONAL_CALENDAR_ID.exec(core)
