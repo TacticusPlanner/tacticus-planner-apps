@@ -55,6 +55,7 @@ export function useLibraryOffers() {
     "characters",
     "factions",
     "progression",
+    "offerTitles",
   ])
   const campaignDisplay = useCampaignDisplay()
   const read = useCatalogDataset("offers")
@@ -147,6 +148,43 @@ export function useLibraryOffers() {
       variant === ""
         ? name
         : t("library:offers.names.variant", { name, variant })
+    // The title the game's shop shows for the offer (generated from the datamine), where it has one.
+    // Looked up along the language chain (`en-US`, then `en`): resources load by language only.
+    const gameTitle = (offer: LibraryOffer): string | undefined =>
+      i18n.languages
+        .map((code): unknown => i18n.getResource(code, "offerTitles", offer.id))
+        .find(
+          (title): title is string => typeof title === "string" && title !== ""
+        )
+    const calendarDay = (parts: { season: string; day: number }) =>
+      parts.season === "advent"
+        ? t("library:offers.names.calendar.advent", { day: parts.day })
+        : t("library:offers.names.calendar.seasonal", {
+            season: seasonName(parts.season),
+            day: parts.day,
+          })
+    const campaignName = (groupId: string) => {
+      const descriptor = campaignDescriptor(
+        campaignIdSchema.parse(groupId),
+        "Standard"
+      )
+      return descriptor ? campaignDisplay.campaignName(descriptor) : groupId
+    }
+    const campaignDetails = (
+      parts: Extract<OfferNameParts, { kind: "campaign" }>
+    ) =>
+      [
+        parts.rarity === null
+          ? ""
+          : parts.rarity === "rareToEpic"
+            ? t("library:offers.names.campaign.rareToEpic")
+            : t(`progression:rarities.${parts.rarity}` as never),
+        parts.size === null
+          ? ""
+          : t(`library:offers.names.campaign.size.${parts.size}`),
+      ]
+        .filter((detail) => detail !== "")
+        .join(", ")
     const format = (parts: OfferNameParts, offer: LibraryOffer): string => {
       switch (parts.kind) {
         case "battlePass":
@@ -169,28 +207,14 @@ export function useLibraryOffers() {
         case "hreDaily":
           return t(`library:offers.names.hreDaily.${parts.variant}`)
         case "calendar":
-          return withVariant(
-            parts.season === "advent"
-              ? t("library:offers.names.calendar.advent", { day: parts.day })
-              : t("library:offers.names.calendar.seasonal", {
-                  season: seasonName(parts.season),
-                  day: parts.day,
-                }),
-            parts.variant
-          )
+          return withVariant(calendarDay(parts), parts.variant)
         case "powerLevel":
           return withVariant(
             t("library:offers.names.powerLevel", { level: parts.level }),
             parts.variant
           )
         case "campaign": {
-          const descriptor = campaignDescriptor(
-            campaignIdSchema.parse(parts.groupId),
-            "Standard"
-          )
-          const campaign = descriptor
-            ? campaignDisplay.campaignName(descriptor)
-            : parts.groupId
+          const campaign = campaignName(parts.groupId)
           if (parts.offer === "heroUnlock") {
             const heroes = offer.rewards.flatMap((reward) => {
               const hero = /^hero_(.+)$/.exec(reward.type)?.[1]
@@ -201,19 +225,9 @@ export function useLibraryOffers() {
               heroes: heroes.join(", "),
             })
           }
-          const details = [
-            parts.rarity === null
-              ? ""
-              : parts.rarity === "rareToEpic"
-                ? t("library:offers.names.campaign.rareToEpic")
-                : t(`progression:rarities.${parts.rarity}` as never),
-            parts.size === null
-              ? ""
-              : t(`library:offers.names.campaign.size.${parts.size}`),
-          ].filter((detail) => detail !== "")
           return withVariant(
             t(`library:offers.names.campaign.${parts.offer}`, { campaign }),
-            details.join(", ")
+            campaignDetails(parts)
           )
         }
         case "words": {
@@ -224,14 +238,46 @@ export function useLibraryOffers() {
         }
       }
     }
+    // What tells apart offers that share the game's title: the day of a calendar offer, the level of a
+    // Power Level offer, the event of a Quest bundle, a campaign offer's campaign, rarity and size, the built name
+    // of another event offer. A name built
+    // from the id's words adds nothing (the price tells those apart).
+    const titleDetail = (parts: OfferNameParts, built: string): string => {
+      switch (parts.kind) {
+        case "calendar":
+          return calendarDay(parts)
+        case "powerLevel":
+          return t("library:offers.names.powerLevel", { level: parts.level })
+        case "questBundle":
+          return t("library:offers.names.eventNumber", { number: parts.number })
+        case "campaign":
+          return [campaignName(parts.groupId), campaignDetails(parts)]
+            .filter((detail) => detail !== "")
+            .join(", ")
+        case "words":
+          return ""
+        default:
+          return built
+      }
+    }
+    // The game's own title leads where its shop has one; a campaign hero unlock keeps its built name,
+    // which lists the heroes the game's generic unlock title leaves out.
+    const name = (parts: OfferNameParts, offer: LibraryOffer): string => {
+      const built = format(parts, offer)
+      const title = gameTitle(offer)
+      return title === undefined ||
+        (parts.kind === "campaign" && parts.offer === "heroUnlock")
+        ? built
+        : withVariant(title, titleDetail(parts, built))
+    }
     const isUnit = (word: string) => charactersById?.has(word) ?? false
     return new Map(
       (offers ?? []).map((offer) => [
         offer.id,
-        format(offerNameParts(offer.id, isUnit), offer),
+        name(offerNameParts(offer.id, isUnit), offer),
       ])
     )
-  }, [offers, charactersById, language, t, campaignDisplay])
+  }, [offers, charactersById, language, t, i18n, campaignDisplay])
   const nameOf = useCallback(
     (offer: Pick<LibraryOffer, "id">) => names.get(offer.id) ?? offer.id,
     [names]

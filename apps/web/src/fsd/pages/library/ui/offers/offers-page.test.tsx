@@ -107,17 +107,21 @@ describe("Library Offers", () => {
   it("names offers and categories in the player's words", async () => {
     await renderPage()
     await screen.findByTestId("library-offers-list")
-    const [pass, bundle] = screen.getAllByTestId("library-offer-row")
+    const [pass, bundle, blackstone] =
+      screen.getAllByTestId("library-offer-row")
+    // The game's shop has no title for a battle pass outside its home screen carousel.
     expect(pass).toHaveTextContent("Battle pass 44")
     expect(pass).toHaveTextContent("value for money")
-    expect(bundle).toHaveTextContent("Quest bundle 91")
+    // The game's own title, with the event that tells reruns apart.
+    expect(bundle).toHaveTextContent("Zapspitta Quest Bundle (event 91)")
+    expect(blackstone).toHaveTextContent("Crate of Blackstone")
     expect(bundle).toHaveTextContent("Quest offers")
     expect(screen.getByTestId("library-offers-count")).toHaveTextContent(
       "3 of 3 offers"
     )
   })
 
-  it("names a campaign offer by its campaign and draws a drop table's game icon", async () => {
+  it("names a campaign offer by the game's title and its campaign and draws a drop table's game icon", async () => {
     await renderPage("/library/offers", [
       {
         id: "product_eventCampaign1_upgrades_m_epic_v3",
@@ -136,7 +140,9 @@ describe("Library Offers", () => {
       },
     ])
     const row = await screen.findByTestId("library-offer-row")
-    expect(row).toHaveTextContent("Adeptus Mechanicus upgrades (Epic, large)")
+    expect(row).toHaveTextContent(
+      "Embrace Great Nurgle! (Adeptus Mechanicus, Epic, large)"
+    )
     const icon = within(row).getByRole("img", {
       name: "Death Guard crafted upgrade for Silver III",
     })
