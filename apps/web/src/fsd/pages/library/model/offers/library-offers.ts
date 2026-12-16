@@ -2,6 +2,8 @@ import type { OfferStorageModel } from "@workspace/game-catalog"
 
 import { firstDifference, readOneOf, writeUrlQuery } from "@/shared/lib"
 
+import { OFFER_EVENT_KINDS, offerEvent } from "./offer-events"
+
 /** A served offer, as the Offers page reads it. */
 export type LibraryOffer = OfferStorageModel
 export type LibraryOfferReward = LibraryOffer["rewards"][number]
@@ -18,22 +20,26 @@ export const LIBRARY_OFFERS_PAGE_SIZE = 50
 export const LIBRARY_OFFER_SORTS = ["multiple", "value", "price"] as const
 type LibraryOfferSort = (typeof LIBRARY_OFFER_SORTS)[number]
 
-/** One list, or offers grouped by the event that sells them. */
-export const LIBRARY_OFFER_GROUPS = ["none", "event"] as const
-type LibraryOfferGroup = (typeof LIBRARY_OFFER_GROUPS)[number]
+/** The kinds of event the Event filter keeps, and `none` for offers no event sells. */
+export const LIBRARY_OFFER_EVENT_FILTERS = [
+  ...OFFER_EVENT_KINDS,
+  "none",
+] as const
+type LibraryOfferEventFilter = (typeof LIBRARY_OFFER_EVENT_FILTERS)[number]
 
 /** List prices for everyone, or For you prices for a signed-in player. */
 export const LIBRARY_OFFER_PRICES = ["list", "forYou"] as const
 type LibraryOfferPrices = (typeof LIBRARY_OFFER_PRICES)[number]
 
-/** The Offers list's search, category, sort and open offer, carried in the URL. */
+/** The Offers list's search, category, event kind, sort and open offer, carried in the URL. */
 export type LibraryOffersQuery = {
   q: string
   /** The category to keep; "" for every category. */
   category: string
+  /** The kind of event to keep; "" for every offer. */
+  event: LibraryOfferEventFilter | ""
   sort: LibraryOfferSort
   prices: LibraryOfferPrices
-  group: LibraryOfferGroup
   /** The offer whose details are open; "" when none. */
   offer: string
 }
@@ -41,15 +47,16 @@ export type LibraryOffersQuery = {
 export const DEFAULT_LIBRARY_OFFERS_QUERY: LibraryOffersQuery = {
   q: "",
   category: "",
+  event: "",
   sort: "multiple",
   prices: "list",
-  group: "none",
   offer: "",
 }
 
 export const CLEARED_LIBRARY_OFFER_FILTERS: Partial<LibraryOffersQuery> = {
   q: "",
   category: "",
+  event: "",
 }
 
 export function readLibraryOffersQuery(
@@ -58,9 +65,13 @@ export function readLibraryOffersQuery(
   return {
     q: params.get("q") ?? "",
     category: params.get("category") ?? "",
+    event: readOneOf(
+      params.get("event"),
+      [...LIBRARY_OFFER_EVENT_FILTERS, ""] as const,
+      ""
+    ),
     sort: readOneOf(params.get("sort"), LIBRARY_OFFER_SORTS, "multiple"),
     prices: readOneOf(params.get("prices"), LIBRARY_OFFER_PRICES, "list"),
-    group: readOneOf(params.get("group"), LIBRARY_OFFER_GROUPS, "none"),
     offer: params.get("offer") ?? "",
   }
 }
@@ -71,7 +82,7 @@ export const writeLibraryOffersQuery = (
 ): URLSearchParams => writeUrlQuery(params, patch, DEFAULT_LIBRARY_OFFERS_QUERY)
 
 export const libraryOffersQueryNarrows = (query: LibraryOffersQuery) =>
-  query.q.trim() !== "" || query.category !== ""
+  query.q.trim() !== "" || query.category !== "" || query.event !== ""
 
 /** What the offer is worth in US dollars at {@link BLACKSTONE_PER_USD}. */
 export const offerWorthUsd = (offer: Pick<LibraryOffer, "valueBs">) =>
@@ -158,7 +169,7 @@ function compareKeys(a: number | null, b: number | null): number {
 
 /**
  * The offers the query keeps, in its sort order (ties by id), valued by `valueOf` (list values by
- * default). The search matches the offer's name, id, category and its rewards' types and labels.
+ * default). The search matches the offer's name, id, category, event and its rewards' types and labels.
  */
 export function filterLibraryOffers(
   offers: readonly LibraryOffer[],
@@ -173,6 +184,8 @@ export function filterLibraryOffers(
     .filter(
       (offer) =>
         (query.category === "" || offer.category === query.category) &&
+        (query.event === "" ||
+          (offerEvent(offer)?.kind ?? "none") === query.event) &&
         (search === "" ||
           searchText(offer).toLocaleLowerCase(locale).includes(search))
     )

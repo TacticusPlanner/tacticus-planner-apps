@@ -4,9 +4,11 @@ V1's Product Calendar lists offers by the calendar that sells them (a month's se
 
 ## What Changes
 
-- Library › Offers gets a **Group by: None / Event** control in the toolbar's View slot, carried in the URL (`?group=event`).
-- Grouped by event, the filtered and sorted offers are shown as closed sections, one per event. An event is read from the offer id, or from the API's event fields for HRE, Quest and battle pass offers. The events are: a seasonal event (a month's season, Holidays, Crescendo, with its daily calendar and its pass, bundles and webstore offers), the Advent calendar, a battle pass, a Quest event, a Hero Release Event, a Legendary Event pass, a home screen event and a campaign event. Offers that no event sells come last.
-- A section is titled with the event's name and summarises the event's kind, its number of offers, its calendar days and its best value for money (For you values when they are on). Sections follow the sort, with the event that has the best offer first. A calendar's offers are in day order.
+- Library › Offers always shows offers grouped by event (Severyn: there are too many offers for a flat list). An event is read from the offer id, or from the API's event fields for HRE, Quest and battle pass offers: a seasonal event (a month's season, Holidays, Crescendo, with its daily calendar and its pass, bundles and webstore offers), the Advent calendar, a battle pass, a Quest event, a Hero Release Event, a Legendary Event pass, a home screen event and a campaign event. Offers no event sells are grouped by category.
+- Groups sit under a heading per kind of event (seasonal events, battle passes, campaign events…). Within a kind, running and upcoming events come first, ended ones last, then newest first.
+- Battle passes, Quests and HREs are dated from the events calendar by featured hero; a month's season, Holidays and Advent end by the date in their id. A section says "Ends Dec 20", "Starts Dec 27" or "Ended".
+- A new Event filter (kind of event, or not tied to an event, `?event=`), and the search also matches event names.
+- A section summarises its dates, number of offers, calendar days and best value for money (For you values when they are on). A calendar's offers are in day order; the sort orders offers within a section.
 
 ## Capabilities
 
@@ -16,9 +18,9 @@ None.
 
 ### Modified Capabilities
 
-- `library-offers`: offers can be grouped by event.
+- `library-offers`: offers are grouped by event, ordered by kind, dated, and filterable by kind of event.
 
 ## Impact
 
-- `apps/web/src/fsd/pages/library/model/offers/offer-events.ts` (new), `library-offers.ts`, `use-library-offers.ts` and `ui/offers/offers-page.tsx`, plus the `library` locale strings.
+- `apps/web/src/fsd/pages/library/model/offers/offer-events.ts`, `offer-event-dates.ts` and `use-offer-event-dates.ts` (new), `library-offers.ts`, `use-library-offers.ts` and `ui/offers/offers-page.tsx`, plus the `library` locale strings and the tour.
 - Blackstone Week calendar offers are bought with Blackstone rather than real money, so they are not in the offers dataset and get no group.

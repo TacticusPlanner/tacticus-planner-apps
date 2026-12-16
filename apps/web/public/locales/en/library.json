@@ -833,6 +833,8 @@
       "search": "Search offers",
       "category": "Category",
       "allCategories": "All categories",
+      "event": "Event",
+      "allEvents": "All events",
       "sort": "Sort",
       "sorts": {
         "multiple": "Value for money",
@@ -844,11 +846,6 @@
       "priceModes": {
         "list": "List",
         "forYou": "For you"
-      },
-      "group": "Group by",
-      "groups": {
-        "none": "None",
-        "event": "Event"
       }
     },
     "howToRead": {
@@ -910,17 +907,17 @@
     },
     "noMatch": {
       "title": "No matching offers",
-      "description": "Try another search or category.",
+      "description": "Try another search or filter.",
       "clearSearch": "Clear search"
     },
     "tour": {
       "find": {
         "title": "Find an offer",
-        "content": "Search by name or reward, pick a category, and sort by value for money, Blackstone value or price."
+        "content": "Search by name, event or reward, pick a kind of event or a category, and sort by value for money, Blackstone value or price."
       },
-      "offer": {
-        "title": "Open an offer",
-        "content": "See what each reward is worth in Blackstone and where its price comes from."
+      "event": {
+        "title": "Open an event",
+        "content": "Offers are grouped by the event that sells them. Open one to see its offers, then open an offer to see what each reward is worth."
       }
     },
     "reward": {
@@ -1002,7 +999,7 @@
       "none": "Not tied to an event",
       "kinds": {
         "season": "Seasonal event",
-        "advent": "Calendar",
+        "advent": "Advent calendar",
         "battlePass": "Battle pass",
         "quest": "Quest event",
         "hre": "Hero Release Event",
@@ -1023,10 +1020,25 @@
       "days_one": "{{count}} day",
       "days_other": "{{count}} days",
       "best": "up to {{multiple}}×",
-      "shown_one": "{{offers}} offers in {{count}} group",
-      "shown_other": "{{offers}} offers in {{count}} groups"
-    },
-    "shownOf_one": "{{shown}} of {{total}} offer",
-    "shownOf_other": "{{shown}} of {{total}} offers"
+      "shown_one": "{{shown}} of {{total}} offers in {{count}} group",
+      "shown_other": "{{shown}} of {{total}} offers in {{count}} groups",
+      "headings": {
+        "season": "Seasonal events",
+        "advent": "Advent calendars",
+        "battlePass": "Battle passes",
+        "hre": "Hero Release Events",
+        "quest": "Quest events",
+        "legendaryEvent": "Legendary Event passes",
+        "campaignEvent": "Campaign events",
+        "hse": "Home screen events",
+        "none": "Not tied to an event"
+      },
+      "status": {
+        "running": "Ends {{date}}",
+        "upcoming": "Starts {{date}}",
+        "ended": "Ended {{date}}",
+        "endedUndated": "Ended"
+      }
+    }
   }
 }

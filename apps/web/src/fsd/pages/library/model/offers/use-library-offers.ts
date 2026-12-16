@@ -14,6 +14,7 @@ import {
   offerNameParts,
 } from "./library-offers"
 import type { LibraryOffer, OfferNameParts } from "./library-offers"
+import { offerEvent } from "./offer-events"
 import type { OfferEvent } from "./offer-events"
 
 /** The game's rank names in order: a faction upgrade's `Rank<N>` is the N-th (1 = Stone I). */
@@ -295,33 +296,8 @@ export function useLibraryOffers() {
     (offer: Pick<LibraryOffer, "id">) => names.get(offer.id) ?? offer.id,
     [names]
   )
-  // Built once per dataset and language, so typing in the search does not relabel every reward.
-  const searchTexts = useMemo(
-    () =>
-      new Map(
-        (offers ?? []).map((offer) => [
-          offer.id,
-          [
-            names.get(offer.id) ?? "",
-            offer.id,
-            offer.category,
-            categoryLabel(offer.category),
-            ...offer.rewards.flatMap((reward) => [
-              reward.type,
-              format.reward(reward.type).label,
-            ]),
-          ].join(" "),
-        ])
-      ),
-    [offers, format, names, categoryLabel]
-  )
-  const searchText = useCallback(
-    (offer: LibraryOffer) => searchTexts.get(offer.id) ?? offer.id,
-    [searchTexts]
-  )
   const eventName = useCallback(
-    (event: OfferEvent | null): string => {
-      if (event === null) return t("library:offers.events.none")
+    (event: OfferEvent): string => {
       switch (event.kind) {
         case "season":
           return t("library:offers.events.names.season", {
@@ -347,6 +323,33 @@ export function useLibraryOffers() {
       }
     },
     [t, seasonName, campaignName]
+  )
+  // Built once per dataset and language, so typing in the search does not relabel every reward.
+  const searchTexts = useMemo(() => {
+    const eventNameOf = (offer: LibraryOffer) => {
+      const event = offerEvent(offer)
+      return event === null ? "" : eventName(event)
+    }
+    return new Map(
+      (offers ?? []).map((offer) => [
+        offer.id,
+        [
+          names.get(offer.id) ?? "",
+          offer.id,
+          offer.category,
+          categoryLabel(offer.category),
+          eventNameOf(offer),
+          ...offer.rewards.flatMap((reward) => [
+            reward.type,
+            format.reward(reward.type).label,
+          ]),
+        ].join(" "),
+      ])
+    )
+  }, [offers, format, names, categoryLabel, eventName])
+  const searchText = useCallback(
+    (offer: LibraryOffer) => searchTexts.get(offer.id) ?? offer.id,
+    [searchTexts]
   )
   return {
     read,

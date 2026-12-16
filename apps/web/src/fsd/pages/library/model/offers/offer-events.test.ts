@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest"
 
 import type { LibraryOffer } from "./library-offers"
-import { groupOffersByEvent, offerEvent, offerEventKey } from "./offer-events"
+import {
+  groupOffersByEvent,
+  offerEvent,
+  offerEventSections,
+} from "./offer-events"
 
 const offer = (
   id: string,
@@ -92,12 +96,11 @@ describe("offerEvent", () => {
     expect(
       offerEvent(offer("product_campaign2_character_unlock_offer_A"))
     ).toBeNull()
-    expect(offerEventKey(null)).toBe("")
   })
 })
 
 describe("groupOffersByEvent", () => {
-  it("keeps the sort's group order, puts a calendar in day order and offers with no event last", () => {
+  it("keeps the sort's group order, puts a calendar in day order and groups offers with no event by category last", () => {
     const listed = [
       offer("realMoneyProduct_gems_004"),
       offer("product_calendar_advent_2026_day_2_S1_SHD"),
@@ -110,7 +113,7 @@ describe("groupOffersByEvent", () => {
     expect(groups.map((group) => group.key)).toEqual([
       "advent:2026",
       "battlePass:44",
-      "",
+      "category:Seasonal Offers",
     ])
     expect(groups[0]).toMatchObject({
       event: { kind: "advent", year: "2026", day: null },
@@ -125,6 +128,57 @@ describe("groupOffersByEvent", () => {
       "product_bp_44",
       "product_bp_44_ep",
     ])
-    expect(groups[2]).toMatchObject({ event: null, days: 0 })
+    expect(groups[2]).toMatchObject({
+      event: null,
+      category: "Seasonal Offers",
+      days: 0,
+    })
+  })
+})
+
+const nameOf = (group: { key: string }) => group.key
+
+describe("offerEventSections", () => {
+  const groups = groupOffersByEvent([
+    offer("realMoneyProduct_gems_004"),
+    offer("product_seasonal_event_july_2026_pass"),
+    offer("product_bp_43"),
+    offer("product_seasonal_event_crescendo_01_pass"),
+    offer("product_bp_44"),
+    offer("product_seasonal_event_december_2026_pass"),
+    offer("product_seasonal_event_holidays_2026_pass"),
+  ])
+
+  it("puts each kind of event under its own section, newest first, and offers with no event last", () => {
+    const sections = offerEventSections(groups, nameOf, "en")
+    expect(
+      sections.map((section) => [
+        section.kind,
+        section.groups.map((group) => group.key),
+      ])
+    ).toEqual([
+      [
+        "season",
+        [
+          "season:crescendo_01",
+          "season:holidays_2026",
+          "season:december_2026",
+          "season:july_2026",
+        ],
+      ],
+      ["battlePass", ["battlePass:44", "battlePass:43"]],
+      ["none", ["category:Seasonal Offers"]],
+    ])
+  })
+
+  it("ranks before recency, so a running event goes above a newer ended one", () => {
+    const sections = offerEventSections(groups, nameOf, "en", (group) =>
+      group.key === "battlePass:44" ? 3 : 0
+    )
+    expect(
+      sections
+        .find((section) => section.kind === "battlePass")
+        ?.groups.map((group) => group.key)
+    ).toEqual(["battlePass:43", "battlePass:44"])
   })
 })

@@ -28,6 +28,18 @@ export type OfferEvent =
   /** A campaign event, by its campaign group id (`eventCampaign3`). */
   | { kind: "campaignEvent"; groupId: string }
 
+/** The kinds of event, in the order the page shows them. */
+export const OFFER_EVENT_KINDS = [
+  "season",
+  "advent",
+  "battlePass",
+  "hre",
+  "quest",
+  "legendaryEvent",
+  "campaignEvent",
+  "hse",
+] as const satisfies readonly OfferEvent["kind"][]
+
 const SEASON_ID =
   /^(?:calendar_)?seasonal_event_([a-z]+(?:_[a-z]+)*)_(\d+)(?:_day_(\d+))?(?:_|$)/
 const ADVENT_ID = /^calendar_advent_(\d+)(?:_day_(\d+))?(?:_|$)/
@@ -78,8 +90,7 @@ export function offerEvent(
 }
 
 /** What groups offers of one event: the event without the offer's day. */
-export function offerEventKey(event: OfferEvent | null): string {
-  if (event === null) return ""
+function offerEventKey(event: OfferEvent): string {
   switch (event.kind) {
     case "season":
       return `season:${event.season}_${event.edition}`
@@ -104,22 +115,24 @@ const withoutDay = (event: OfferEvent | null): OfferEvent | null =>
     ? { ...event, day: null }
     : event
 
-/** One event's offers, for the grouped list. */
+/** One event's offers, or one category of the offers no event sells, for the grouped list. */
 export type OfferEventGroup = {
-  /** The event's key ({@link offerEventKey}); "" for the offers no event sells. */
+  /** The event's key ({@link offerEventKey}), or `category:<category>` for offers no event sells. */
   key: string
   /** The event, without a day; null for the offers no event sells. */
   event: OfferEvent | null
+  /** The category of offers no event sells; null for an event's group. */
+  category: string | null
   offers: LibraryOffer[]
   /** The calendar days the offers are sold on (0 when none is a calendar offer). */
   days: number
 }
 
 /**
- * The listed offers grouped by event. `listed` is already filtered and sorted: a group comes in the
- * order of its first offer, so the group with the best offer for the sort leads, and the offers no
- * event sells come last. A calendar's offers are in day order (offers for the whole event first),
- * the sort's order within a day.
+ * The listed offers grouped by event, and the offers no event sells by category after them.
+ * `listed` is already filtered and sorted: a group comes in the order of its first offer, so the
+ * group with the best offer for the sort leads. A calendar's offers are in day order (offers for the
+ * whole event first), the sort's order within a day.
  */
 export function groupOffersByEvent(
   listed: readonly LibraryOffer[],
@@ -129,10 +142,12 @@ export function groupOffersByEvent(
   const rank = new Map(listed.map((offer, index) => [offer.id, index]))
   for (const offer of listed) {
     const event = eventOf(offer)
-    const key = offerEventKey(event)
+    const key =
+      event === null ? `category:${offer.category}` : offerEventKey(event)
     const group = groups.get(key) ?? {
       key,
       event: withoutDay(event),
+      category: event === null ? offer.category : null,
       offers: [],
       days: 0,
     }
@@ -156,7 +171,83 @@ export function groupOffersByEvent(
     }
   })
   return [
-    ...ordered.filter((group) => group.key !== ""),
-    ...ordered.filter((group) => group.key === ""),
+    ...ordered.filter((group) => group.event !== null),
+    ...ordered.filter((group) => group.event === null),
   ]
+}
+
+const MONTHS = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+]
+
+/**
+ * Newest first, as far as the ids tell: a season by year and month (Holidays after December, a season
+ * with no month at the end of its year, one with no year, such as Crescendo, before the dated ones),
+ * a numbered event by number, a campaign event by campaign number. Null for groups the ids can't date
+ * (home screen events, categories), which go by name.
+ */
+function eventRecency(event: OfferEvent | null): number | null {
+  if (event === null) return null
+  switch (event.kind) {
+    case "season": {
+      const year = Number(event.edition)
+      if (year < 1000) return Number.POSITIVE_INFINITY
+      const month =
+        event.season === "holidays" ? 12 : MONTHS.indexOf(event.season)
+      return year * 100 + month
+    }
+    case "advent":
+      return Number(event.year)
+    case "hse":
+      return null
+    case "campaignEvent":
+      return Number(/\d+$/.exec(event.groupId)?.[0] ?? 0)
+    default:
+      return event.number
+  }
+}
+
+/** One kind of event's groups (`none`: the offers no event sells, by category). */
+export type OfferEventSection = {
+  kind: OfferEvent["kind"] | "none"
+  groups: OfferEventGroup[]
+}
+
+/**
+ * The groups by kind of event, in {@link OFFER_EVENT_KINDS} order with the offers no event sells
+ * last, each kind's groups by `rankOf` (running, upcoming, then ended), then newest first (see
+ * {@link eventRecency}), else by name.
+ */
+export function offerEventSections(
+  groups: readonly OfferEventGroup[],
+  nameOf: (group: OfferEventGroup) => string,
+  locale: string,
+  rankOf: (group: OfferEventGroup) => number = () => 0
+): OfferEventSection[] {
+  const kinds = [...OFFER_EVENT_KINDS, "none"] as const
+  return kinds.flatMap((kind): OfferEventSection[] => {
+    const ofKind = groups
+      .filter((group) => (group.event?.kind ?? "none") === kind)
+      .toSorted((a, b) => {
+        const recencyA = eventRecency(a.event)
+        const recencyB = eventRecency(b.event)
+        return firstDifference(
+          rankOf(a) - rankOf(b),
+          recencyA === null || recencyB === null ? 0 : recencyB - recencyA,
+          nameOf(a).localeCompare(nameOf(b), locale)
+        )
+      })
+    return ofKind.length === 0 ? [] : [{ kind, groups: ofKind }]
+  })
 }

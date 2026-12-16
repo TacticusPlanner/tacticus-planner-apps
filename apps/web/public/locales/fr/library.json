@@ -835,6 +835,8 @@
       "search": "Rechercher des offres",
       "category": "Catégorie",
       "allCategories": "Toutes les catégories",
+      "event": "Événement",
+      "allEvents": "Tous les événements",
       "sort": "Trier",
       "sorts": {
         "multiple": "Rapport qualité-prix",
@@ -846,11 +848,6 @@
       "priceModes": {
         "list": "Liste",
         "forYou": "Pour vous"
-      },
-      "group": "Grouper par",
-      "groups": {
-        "none": "Aucun",
-        "event": "Événement"
       }
     },
     "howToRead": {
@@ -912,17 +909,17 @@
     },
     "noMatch": {
       "title": "Aucune offre correspondante",
-      "description": "Essayez une autre recherche ou catégorie.",
+      "description": "Essayez une autre recherche ou un autre filtre.",
       "clearSearch": "Effacer la recherche"
     },
     "tour": {
       "find": {
         "title": "Trouver une offre",
-        "content": "Cherchez par nom ou récompense, choisissez une catégorie et triez par rapport qualité-prix, valeur en Blackstone ou prix."
+        "content": "Cherchez par nom, événement ou récompense, choisissez un type d'événement ou une catégorie, et triez par rapport qualité-prix, valeur en Blackstone ou prix."
       },
-      "offer": {
-        "title": "Ouvrir une offre",
-        "content": "Voyez ce que vaut chaque récompense en Blackstone et d'où vient son prix."
+      "event": {
+        "title": "Ouvrir un événement",
+        "content": "Les offres sont groupées par l'événement qui les vend. Ouvrez-en un pour voir ses offres, puis ouvrez une offre pour voir la valeur de chaque récompense."
       }
     },
     "reward": {
@@ -1004,7 +1001,7 @@
       "none": "Sans événement",
       "kinds": {
         "season": "Événement saisonnier",
-        "advent": "Calendrier",
+        "advent": "Calendrier de l'Avent",
         "battlePass": "Passe de combat",
         "quest": "Événement de quête",
         "hre": "Hero Release Event",
@@ -1025,10 +1022,25 @@
       "days_one": "{{count}} jour",
       "days_other": "{{count}} jours",
       "best": "jusqu'à {{multiple}}×",
-      "shown_one": "{{offers}} offres dans {{count}} groupe",
-      "shown_other": "{{offers}} offres dans {{count}} groupes"
-    },
-    "shownOf_one": "{{shown}} sur {{total}} offre",
-    "shownOf_other": "{{shown}} sur {{total}} offres"
+      "shown_one": "{{shown}} sur {{total}} offres dans {{count}} groupe",
+      "shown_other": "{{shown}} sur {{total}} offres dans {{count}} groupes",
+      "headings": {
+        "season": "Événements saisonniers",
+        "advent": "Calendriers de l'Avent",
+        "battlePass": "Passes de combat",
+        "hre": "Hero Release Events",
+        "quest": "Événements de quête",
+        "legendaryEvent": "Passes d'événement légendaire",
+        "campaignEvent": "Événements de campagne",
+        "hse": "Événements de l'écran d'accueil",
+        "none": "Sans événement"
+      },
+      "status": {
+        "running": "Se termine le {{date}}",
+        "upcoming": "Commence le {{date}}",
+        "ended": "Terminé le {{date}}",
+        "endedUndated": "Terminé"
+      }
+    }
   }
 }

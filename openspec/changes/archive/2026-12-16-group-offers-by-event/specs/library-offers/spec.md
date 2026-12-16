@@ -1,24 +1,76 @@
 ## ADDED Requirements
 
-### Requirement: Offers can be grouped by event
+### Requirement: Offers are grouped by event
 
-The page SHALL offer Group by None (default) or Event, carried in the URL as `group`. Grouped by event, the filtered and sorted offers SHALL be shown in closed sections, one per event that sells them, read from the offer id or from the API's `eventKind` and `eventNumber`. Sections SHALL follow the sort, with the group of the best offer first, and offers that no event sells SHALL come last.
+The page SHALL always show the filtered offers in sections, one per event that sells them, read from the offer id or from the API's `eventKind` and `eventNumber`. Offers that no event sells SHALL be grouped by category. Sections SHALL start closed, except when there are three or fewer, and the sort SHALL order the offers within a section.
 
-#### Scenario: Group by event
+#### Scenario: Grouped page
 
-- **WHEN** the user picks Group by Event with a battle pass, a Quest bundle and a Blackstone pack listed
-- **THEN** the sections are "Battle pass 44", "Quest event 91" and "Not tied to an event", all closed, and opening one lists its offers
+- **WHEN** a battle pass, a Quest bundle and a Blackstone pack are listed
+- **THEN** the sections are "Battle pass 44", "Quest event 91" and "Blackstone", all open
+
+#### Scenario: Many groups start closed
+
+- **WHEN** four groups are listed
+- **THEN** every section is closed, and opening one lists its offers
 
 #### Scenario: Event kinds
 
 - **WHEN** offers of a seasonal event, the Advent calendar, a Hero Release Event, a Legendary Event pass, a home screen event or a campaign event are listed
 - **THEN** each event's offers share one section
 
+### Requirement: Event sections are ordered by kind of event
+
+Sections SHALL be shown under a heading per kind of event, in this order: seasonal events, Advent calendars, battle passes, Hero Release Events, Quest events, Legendary Event passes, campaign events, home screen events, then offers not tied to an event. Within a kind, running and upcoming events SHALL come first and ended events last, then newest first as far as the ids tell, then by name.
+
+#### Scenario: Kind headings
+
+- **WHEN** a battle pass, a Quest bundle and a Blackstone pack are listed
+- **THEN** the headings are "Battle passes", "Quest events" and "Not tied to an event"
+
+#### Scenario: Newest season first
+
+- **WHEN** the July 2026, December 2026 and Holidays 2026 seasons are listed
+- **THEN** Holidays 2026 comes first and July 2026 last
+
 ### Requirement: An event section summarises its offers
 
-An event section SHALL be titled with the event's name and SHALL summarise its kind, its number of offers, its calendar days and its best value for money. A calendar's offers SHALL be listed in day order.
+An event section SHALL be titled with the event's name and SHALL summarise when the event ends, started or ended (when known), its number of offers, its calendar days and its best value for money. A calendar's offers SHALL be listed in day order.
 
 #### Scenario: Calendar days
 
 - **WHEN** Advent calendar offers of days 2, 1 and 2 are listed
 - **THEN** their section lists day 1 first and says 2 days
+
+### Requirement: An event shows whether it has ended
+
+A battle pass, Quest event or Hero Release Event SHALL be dated from the events calendar, matched by its featured hero (for a Hero Release Event, the hero of that event number), and shown as running, upcoming or ended; one numbered below an event the calendar dates SHALL be shown as ended. A month's season SHALL be shown as ended once its month is over, Holidays once the next January is over, and an Advent calendar after Christmas. Other events SHALL show no status.
+
+#### Scenario: Past battle pass
+
+- **WHEN** the events calendar has battle pass 43's hero from Nov 15 to Dec 20, 2026 and today is Dec 16
+- **THEN** its section says "Ends Dec 20"; on Dec 21 it says "Ended Dec 20" and moves below newer passes
+
+#### Scenario: Battle pass the calendar no longer lists
+
+- **WHEN** the events calendar dates battle passes 43 and 44 but not 42
+- **THEN** battle pass 42's section says "Ended"
+
+#### Scenario: Past season
+
+- **WHEN** July 2026 season offers are listed in December 2026
+- **THEN** their section says "Ended"
+
+### Requirement: Offers can be filtered by kind of event
+
+The page SHALL filter offers by kind of event, or by offers not tied to an event, carried in the URL as `event`. The text search SHALL also match an offer's event name.
+
+#### Scenario: Not tied to an event
+
+- **WHEN** the user picks Event "Not tied to an event"
+- **THEN** only offers that no event sells are listed
+
+#### Scenario: Search by event name
+
+- **WHEN** the user searches "quest event"
+- **THEN** the Quest event's offers are listed
